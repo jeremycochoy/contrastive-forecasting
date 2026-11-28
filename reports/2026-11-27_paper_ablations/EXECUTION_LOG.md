@@ -302,3 +302,7 @@ misses: a follower that waits for a checkpoint writes its log only each
 | `g166b_w320e6f6_ab16_no_ema_no_lrep` (row 16) | the changes of rows 11 and 14 together: no EMA teacher and no L_rep | `cf-482-ab16` |
 
 Both run on `code_c886f88e` with the follower of the 13 rows (`ff_code_f14b0a5e`) and score the 8 stops. `make_runs.py --rows 0,16` writes the two deployed run folders byte for byte. `cpu_check.py rows` on both scripts: exit code 0 after 3 steps (row 16 logs no `l_rep`). The figures draw the second reference as a dashed grey curve in each panel, next to the reference.
+
+## The loss files of the no-convolution run
+
+Its `ckpt/` folder on elisa holds four loss files. The run moved to a new box twice, and the second new box used the leg name `_r2` again (85,001 to 166,000), which the copy of the first box's `_r2` (30,001 to 50,900) had on elisa. The first box's leg is kept as `_r20`. The loss figures read all four files: `_losses` (1 to 30,200), `_r20` (30,001 to 50,900), `_r3` (50,001 to 85,100), `_r2` (85,001 to 166,000), so they cover each step.
