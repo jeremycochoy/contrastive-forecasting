@@ -9,6 +9,8 @@ Each CSV has the 97 GIFT-Eval configurations of one model, one row per configura
 | `grey_w64_166k.csv` | Not in the paper any more: run grey (`g166b_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10harm_rollfix`), backbone at 166k, head `h30k_control`. GM-MASE 1.0164. | elisa: `/home/jupyter/cf_runs/hp64/ff/heads/eval/<run>_bb166k_h30k_control/gift/all_results.csv` |
 | `value_space_w64_166k.csv` | Moirai-style value-space model, width 64 (`cf462_mpe_w64`), at 166k. GM-MASE 1.0090. | `reports/2026-11-14_moirai_width64/results/per_config/cf462_mpe_w64_native166k.csv` |
 | `value_space_w384_166k.csv` | Moirai-style value-space model, width 384 (`cf421ew_moirai_k3`), at 166k. GM-MASE 0.9362. | `reports/2026-09-06_moirai_small_size/results/per_config/radar/moirai421ew_native166k.csv` |
+| `ours_w320e6f6_seed1_166k.csv` | Ours, 6 encoder + 6 forecaster layers, width 320 (the #425 reference `g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k`), at 166k. GM-MASE 0.9303, GM-CRPS 0.6595. | elisa `cf_runs/hp64/ff/heads/eval/` |
+| `ours_w320e6f6_seed2_166k.csv` | The same model, a second training with another seed (`g166b_w320e6f6_ab00_ref_seed2` of #482). The file appears when the run ends. | elisa `cf_runs/cf-482/ff/heads/eval/` |
 | `seasonal_naive.csv` | Seasonal naive. | `reports/2026-09-06_moirai_small_size/results/per_config/seasonal_naive.csv` |
 
 To draw the figure again:
@@ -18,4 +20,4 @@ python3 paper/scripts/plot_gift_eval_radar.py
 python3 paper/scripts/plot_gift_eval_radar.py --metric crps
 ```
 
-The second command draws `paper/figures/gift_eval_radar_crps.png`: the same radar with the CRPS (`eval_metrics/mean_weighted_sum_quantile_loss`).
+The second command draws `paper/figures/gift_eval_radar_crps.png`: the CRPS (`eval_metrics/mean_weighted_sum_quantile_loss`) of our two 6+6 trainings and the Moirai copy (`--models 6p6`). `--models paper` draws the four models of the MASE radar instead.
