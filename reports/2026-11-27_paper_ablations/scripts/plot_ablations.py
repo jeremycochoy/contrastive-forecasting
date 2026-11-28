@@ -187,9 +187,12 @@ def plot_steps(lines, out):
         ax.set_title(LABELS[row], color=INK, fontsize=10)
         ax.set_ylim(low - pad, high + pad)
         style(ax)
-    for ax in axes[-1]:
-        ax.set_xlabel("steps (thousands)", color=INK)
-        ax.set_xticks([10, 50, 100, 166])
+    # The step labels go under the lowest panel of each column.
+    for col in range(ncols):
+        last = max(r for r in range(nrows) if r * ncols + col < len(rows))
+        axes[last, col].xaxis.set_tick_params(labelbottom=True)
+        axes[last, col].set_xlabel("steps (thousands)", color=INK)
+    axes[0, 0].set_xticks([10, 50, 100, 166])
     for ax in axes[:, 0]:
         ax.set_ylabel("GM-MASE", color=INK)
     handles, names = axes.flat[0].get_legend_handles_labels()
