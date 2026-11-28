@@ -33,10 +33,18 @@ Each variation has 3 head seeds: 20260722, 20260723 and 20260724. The 15 heads
 train in one process, on the same batches and one backbone pass a step. The
 file of a head holds its seed: `qhead_<tag>_s<seed>_final.pth`.
 
+`--grad-clip 1.0` stays in the jobs, although `CLAUDE.md` says to use no
+grad-clip. It is the setting of the control head, and the trial compares the
+heads with the control head.
+
 The control head (2,512,784 parameters, `head-causal` transformer, 2 layers)
 has GM-Relative MASE 0.9303, GM-Relative CRPS 0.6595 and a training loss of
 0.1653 (mean of the last 1,000 steps). `compile_trial.py` gives these three
 values from its files.
+
+## Selection rule
+
+Selection rule (written on 2026-11-28, before any score). The candidates are the non-linear heads: block, block_wide, block_k3, block_wide_k3. `linear` is the floor and is not selected. For each variation, the score is the mean GM-Relative MASE over the 3 head seeds (97 configs, B4). The lowest mean wins. Two variations tie when the difference of their means is smaller than the larger of their two standard deviations over the seeds. Among tied variations, take the one with the fewest parameters, then the lower K. GM-Relative CRPS is reported and does not select. The GIFT-Eval scores select the variation, so the report states that the selection and the final curves use the same benchmark.
 
 ## How to run it
 
@@ -57,14 +65,18 @@ python3 compile_trial.py --out /tmp/contrastive-forecasting-486/reports/2026-11-
 
 The outputs go to `/home/jupyter/cf_runs/cf-486/trial/`.
 
-- Memory. The first log line with `peak` gives the memory. The GRU of the
-  patch encoder takes 4.81 GiB for 256 windows: a linear head of #425 on the
-  encoder alone has this peak. So a step runs passes of 128 windows
-  (`--pass-rows`). The graph of one head takes at most 0.70 GiB
-  (block_wide_k3, measured on the CPU). From these, the process needs about
-  3 GiB. No GPU run checked it. `EXTRA="--pass-rows 64"` halves the memory of
-  a pass. The speed probe is another process. It has the memory of a control
+- Smoke test (GPU 0 of elisa, 15 heads, 200 steps of 256 windows). The peak is
+  2.6 GiB reserved. The steady state is about 3 steps/s. In each step, the
+  backbone passes (with the copies) take 0.15 s, and the 15 heads take 0.18 s.
+- Memory. The GRU of the patch encoder takes 4.81 GiB for 256 windows: a linear
+  head of #425 on the encoder alone has this peak. So a step runs passes of 128
+  windows (`--pass-rows`). `EXTRA="--pass-rows 64"` halves the memory of a
+  pass. The speed probe is another process. It has the memory of a control
   head (4.9 GiB reserved), and `PROBE_STEPS=0` stops it.
+- Token. The stream reads the Hub with no token (`TOKEN_FILE=none`, the
+  default of `train_trial.sh`). Do not use the token of #482 or the old shared
+  token. `HF_HUB_DISABLE_IMPLICIT_TOKEN=1` stops the cached token of the
+  machine.
 - Scores. A score of a control head took 9 to 16 min on a GPU of elisa
   (11-25 to 11-27). `score_trial.sh` runs one head for each process. A
   rollout that several heads share is not small: it needs a change of the
