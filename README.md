@@ -131,6 +131,12 @@ python scripts/recover.py --device cuda --model-path model.pth --epochs 20000
   `L_align` and `L_rep` with one InfoNCE fraction for each rollout depth.
   Every h key and target of the fraction comes from the EMA teacher.
 
+### Head flags
+
+- [`docs/residual_block_head.md`](docs/residual_block_head.md):
+  `--head-arch resblock`, a head that reads one forecast latent, and the
+  flags that train several heads on one backbone pass.
+
 ### Evaluation flags
 
 - [`docs/forecast_batch_size.md`](docs/forecast_batch_size.md):

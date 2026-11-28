@@ -15,6 +15,11 @@ takes the steps of its solo run: the same batches and the same draws.
 The jobs of one process must read one data stream (``HeadJob.data_key``):
 the same source, seed, vocabulary, batch size, start and number of steps.
 
+The jobs that train a head of one latent (#486) on one backbone share its
+weights and one backbone pass in each step (``HeadJob.pass_key``). Each head
+then steps alone on the frozen latents, and frees its graph before the next
+head. Jobs on several backbones can be in one process.
+
 Usage:
     python scripts/train_forecasting_heads_shared.py --jobs jobs.jsonl
 """
@@ -81,6 +86,9 @@ class Member:
         with contextlib.redirect_stdout(self.out):
             self.job = head_trainer.HeadJob(args)
         self.state = RandomState(self.job.device)
+        # The time of the shared passes that the job needs, and of its own
+        # steps. The pass of a job that makes its own input is in its steps.
+        self.pass_seconds = self.head_seconds = 0.0
 
     @contextlib.contextmanager
     def turn(self):
@@ -118,6 +126,63 @@ def own_copy(batch):
     return batch.clone()
 
 
+def share_backbones(members):
+    """Give the jobs of one backbone pass one copy of the backbone."""
+    shared = {}
+    for member in members:
+        key = member.job.pass_key()
+        if key is not None:
+            member.job.backbone = shared.setdefault(key, member.job.backbone)
+
+
+def step_groups(members):
+    """The members by backbone pass (``HeadJob.pass_key``), in the order of
+    the jobs. A job that makes its own input is a group of one member."""
+    groups = {}
+    for i, member in enumerate(members):
+        key = member.job.pass_key()
+        groups.setdefault(i if key is None else key, []).append(member)
+    return list(groups.values())
+
+
+class Clock:
+    """The seconds between two calls of :meth:`lap`. With ``sync``, each call
+    waits for the work of the GPU."""
+
+    def __init__(self, device, sync):
+        self.device, self.last = device, 0.0
+        self.sync = sync and device.type == "cuda"
+        self.lap()
+
+    def lap(self):
+        if self.sync:
+            torch.cuda.synchronize(self.device)
+        before, self.last = self.last, time.time()
+        return self.last - before
+
+
+def step_group(group, step, batch):
+    """One step of each member of a group: one backbone pass for the batch,
+    the rolled copies that a member reads, then each head alone."""
+    first = group[0].job
+    clock = Clock(first.device, sync=first.latent_run)
+    if not first.latent_run:
+        with group[0].turn() as job:
+            job.train_step(step, own_copy(batch))
+        group[0].head_seconds += clock.lap()
+        return
+    with group[0].turn() as job:
+        latents = job.frozen_pass(step, own_copy(batch))
+        passed = clock.lap()
+        job.roll(latents, max(m.job.depth for m in group))
+        copies = clock.lap()
+    for member in group:
+        with member.turn() as job:
+            job.latent_step(step, latents)
+        member.pass_seconds += passed + (copies if member.job.depth else 0.0)
+        member.head_seconds += clock.lap()
+
+
 def report(done, n_jobs, seconds, recent, device, waited):
     """The step rate of the process, the share of the recent time that it
     waited for a batch of the stream, and its peak GPU memory.
@@ -145,6 +210,7 @@ def report(done, n_jobs, seconds, recent, device, waited):
 def train(members, loader):
     """Each batch of the stream to the step of each job, in turn."""
     first = members[0].job
+    groups = step_groups(members)
     data_iter = iter(loader)
     for member in members:
         with member.turn() as job:
@@ -160,9 +226,8 @@ def train(members, loader):
             data_iter = iter(loader)
             batch = next(data_iter)
         waited += time.time() - asked
-        for member in members:
-            with member.turn() as job:
-                job.train_step(step, own_copy(batch))
+        for group in groups:
+            step_group(group, step, batch)
         done = step - first.start_step
         # The first report also tells queue.sh that the memory of the
         # process is in use.
@@ -173,7 +238,8 @@ def train(members, loader):
             last, last_done, waited = now, done, 0.0
     for member in members:
         with member.turn() as job:
-            job.finish()
+            job.finish(jobs=len(members), pass_seconds=member.pass_seconds,
+                       head_seconds=member.head_seconds)
 
 
 def parse_args():
@@ -190,12 +256,19 @@ def main():
     argvs = read_jobs(path)
     if not argvs:
         raise SystemExit(f"no job in {path}")
-    members = [Member(argv) for argv in argvs]
+    members = []
+    for argv in argvs:
+        members.append(Member(argv))
+        share_backbones(members)
     check_one_stream(members)
     with members[0].turn() as job:
         loader = job.data_loader()
     print(f"[shared] {len(members)} jobs on one stream: "
           + ", ".join(m.job.args.run_name for m in members), flush=True)
+    passes = [g for g in step_groups(members) if g[0].job.latent_run]
+    if passes:
+        print(f"[shared] latent runs: {sum(map(len, passes))}, backbone "
+              f"passes in a step: {len(passes)}", flush=True)
     train(members, loader)
     print("[shared] done", flush=True)
 

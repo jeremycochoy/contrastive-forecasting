@@ -1,0 +1,69 @@
+# `--head-arch resblock`: a head that reads one latent
+
+Scripts: `train_forecasting_head.py` and `train_forecasting_heads_shared.py`
+in `experiments/2026-04-13_gift-eval/scripts/`. Issue:
+[#486](https://github.com/jeremycochoy/contrastive-forecasting/issues/486).
+
+| Flag | Default | Effect |
+|---|---|---|
+| `--head-arch resblock` | `gru` | the residual block |
+| `--head-hidden-dim N` | the backbone width H | the hidden width of the block |
+| `--head-rollout-depth K` | 0 | also train on the K rolled copies of the latent |
+| `--head-seed S` | `--seed` | the seed of the init of the head |
+| `--pass-rows N` | 128 | the windows of one backbone pass |
+
+With these flags absent, each head trains as before, bit for bit.
+
+## The head
+
+`ResidualBlockQuantileHead` in `src/forecasting_head.py` is the residual
+block of TimesFM in the other direction, with no layer normalisation. One
+latent of width H gives 9 quantiles of 16 values:
+
+```
+out = output_layer(SiLU(hidden_layer(x))) + residual_layer(x)
+```
+
+The output at position t depends on the latent at position t only. The head
+trains on the forecast latent f_t of the frozen backbone, and its target is
+the normalised values of patch t + 1. A padded target is in no term.
+
+## The rolled latents
+
+In the eval, the head decodes the latents of the rollout. With K > 0 it also
+trains on f^(1) .. f^(K): the forecaster applied to its own output, with the
+normalised feedback of the eval. Copy j at position t decodes patch
+t + 1 + j. The loss is the mean of the K + 1 pinball losses, and the loss CSV
+gets one more column for each copy.
+
+## One backbone pass for several heads
+
+A run with `--head-arch resblock`, or a linear head with
+`--head-rollout-depth` or `--head-seed`, is a latent run (`src/latent_head.py`).
+The shared trainer gives the latent runs of one backbone one copy of its
+weights and one pass in each step. Each head then takes its step alone, and
+it takes the step of its solo run, bit for bit on one machine.
+
+- The rows of a step come from `--seed`: the stream, and the patch size and
+  the split of a head bank. `--head-seed` moves the init only.
+- Jobs on several backbones, and jobs of the other heads, can be in the same
+  process.
+- The GRU patch encoder takes the memory of a pass: 4.8 GiB for 256 windows
+  of 1,024 values. So a step runs passes of `--pass-rows` windows.
+
+A latent run trains the prediction branch alone. The trainer refuses it with
+`--reconstruction`, `--mixed-rollout`, `--freq-family`, `--head-block-sizes`,
+a head with a mask or a point head.
+
+## The speed record
+
+Each run writes `<run>_speed.json`: the steps per second, the wall time and
+the number of heads in the process. In the shared trainer, `pass_seconds` and
+`head_seconds` give the cost of one head alone: its backbone passes, and its
+own steps. The eval logs its wall time.
+
+## The score
+
+`eval_gift_eval_official.py` builds the head from its keys, alone or in the
+head bank of a mean/std or a multi-patch backbone. Strategy B4 decodes each
+rolled latent alone.

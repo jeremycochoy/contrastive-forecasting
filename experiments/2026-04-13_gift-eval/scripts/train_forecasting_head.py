@@ -22,6 +22,7 @@ Usage:
 import argparse
 import collections
 import csv
+import json
 import math
 import os
 import sys
@@ -44,6 +45,7 @@ from src.forecasting_head import (
     QuantileForecastingHead,
     LinearForecastingHead,
     LinearQuantileForecastingHead,
+    ResidualBlockQuantileHead,
     TransformerQuantileForecastingHead,
     TransformerGaussianForecastingHead,
     ForecastingHeadBank,
@@ -73,6 +75,8 @@ from src.freq_family import (FAMILY_BODIES, FAMILY_MEMBERS, FAMILY_RULES,
 from src.block_head import (BLOCK_SIZES, TRUNK_MODES, BlockSizeHead,
                             block_head_loss, check_block_sizes,
                             row_block_sizes)
+from src.latent_head import (bank_groups, forecaster_groups,
+                             latent_head_losses, row_draws)
 
 
 def lr_multiplier(step: int, total_steps: int, schedule: str,
@@ -286,9 +290,11 @@ def parse_args(argv=None):
     # -- Head architecture --------------------------------------------------
     p.add_argument("--head-arch", default="gru",
                    choices=["gru", "linear", "transformer",
-                            "transformer-gaussian"],
+                            "transformer-gaussian", "resblock"],
                    help="Head architecture. 'gru': default. 'linear': "
-                        "diagnostic single-Linear probe. 'transformer': "
+                        "diagnostic single-Linear probe. 'resblock': the "
+                        "residual block of TimesFM as a decoder of one "
+                        "latent (docs/residual_block_head.md). 'transformer': "
                         "causal/bidir transformer with 9-bin pinball "
                         "quantile output. 'transformer-gaussian': same "
                         "trunk but predicts (μ, log σ²) per step trained "
@@ -374,6 +380,29 @@ def parse_args(argv=None):
                         "the loss stay those of the shared bank. The head "
                         "file names the trunks block_body.<P>.*, and the "
                         "eval reads the mode off these keys.")
+    # -- A head of one latent (src/latent_head.py) ------------------------------
+    p.add_argument("--head-hidden-dim", type=int, default=None,
+                   help="The hidden width of --head-arch resblock. Default: "
+                        "the width of the backbone.")
+    p.add_argument("--head-rollout-depth", type=int, default=0,
+                   help="K, for a head of one latent (linear or resblock): "
+                        "it also trains on the rolled copies f^(1) .. f^(K) "
+                        "of the forecaster latent, with the feedback of the "
+                        "eval. Copy j at position t decodes patch t + 1 + j, "
+                        "and the loss is the mean of the K + 1 pinball "
+                        "losses. Default 0: f^(0) only.")
+    p.add_argument("--head-seed", type=int, default=None,
+                   help="The seed of the init, for a head of one latent. The "
+                        "rows (the stream, the patch size and the split of "
+                        "a head bank) keep --seed. So heads that differ in "
+                        "--head-seed train on the same batches, and "
+                        "train_forecasting_heads_shared.py gives them one "
+                        "backbone pass. Default: --seed.")
+    p.add_argument("--pass-rows", type=int, default=128,
+                   help="For a head of one latent: the windows of one pass "
+                        "of the frozen backbone. A step runs as many passes "
+                        "as it needs. The GRU patch encoder takes 4.8 GiB "
+                        "for 256 windows of 1,024 values.")
     p.add_argument("--amp-dtype", default="none",
                    choices=["none", "bf16", "fp16"],
                    help="Mixed-precision dtype for backbone fwd + head fwd + "
@@ -391,22 +420,22 @@ class CSVLogger:
     With ``append`` False, the logger starts a new file. A run from step 0
     must do so: queue.sh (#425) trains a failed job again from step 1, and
     its CSV must hold one try only. A run that continues from a checkpoint
-    adds its rows.
+    adds its rows. ``extra`` names more columns.
     """
 
     def __init__(self, path: str, flush_every: int = 100,
-                 append: bool = False):
+                 append: bool = False, extra=()):
         self.path = path
         self.flush_every = flush_every
         self._buffer = []
         self._file = open(path, "a" if append else "w", newline="")
         self._writer = csv.writer(self._file)
         if os.path.getsize(path) == 0:
-            self._writer.writerow(["step", "loss", "hf_rows_consumed"])
+            self._writer.writerow(["step", "loss", "hf_rows_consumed", *extra])
             self._file.flush()
 
-    def log(self, step: int, loss: float, hf_rows_consumed: int):
-        self._buffer.append([step, loss, hf_rows_consumed])
+    def log(self, step: int, loss: float, hf_rows_consumed: int, *extra):
+        self._buffer.append([step, loss, hf_rows_consumed, *extra])
         if len(self._buffer) >= self.flush_every:
             self.flush()
 
@@ -442,6 +471,11 @@ def build_head(args, head_config, forecast_len):
                     "linear-probe quantile (9 levels)")
         return (LinearForecastingHead(H=H, forecast_len=forecast_len),
                 "linear-probe MSE (point)")
+    if args.head_arch == "resblock":
+        hidden = args.head_hidden_dim or H
+        return (ResidualBlockQuantileHead(H=H, forecast_len=forecast_len,
+                                          hidden_dim=hidden),
+                f"residual block quantile (hidden {hidden}, 9 levels)")
     if args.head_arch == "transformer":
         if not args.quantile_head:
             raise ValueError(
@@ -489,6 +523,42 @@ def refuse_head_input(args):
                          f"and a {args.head_arch} head takes no mask: pass "
                          f"--head-arch transformer or transformer-gaussian, "
                          f"or --head-train-input f_only.")
+
+
+def is_latent_run(args):
+    """Whether the run trains a head of one latent on the frozen latents of
+    :mod:`src.latent_head` (#486): the residual block, or the linear head
+    with one of the flags of such a run."""
+    return (args.head_arch == "resblock" or args.head_rollout_depth != 0
+            or args.head_seed is not None)
+
+
+def refuse_latent_flags(args):
+    """SystemExit for the flags that a head of one latent cannot train
+    with."""
+    if args.head_hidden_dim is not None and args.head_arch != "resblock":
+        raise SystemExit("--head-hidden-dim is the hidden width of "
+                         "--head-arch resblock.")
+    if not is_latent_run(args):
+        return
+    if args.head_arch not in ("linear", "resblock"):
+        raise SystemExit("--head-rollout-depth and --head-seed train a head "
+                         "that reads one latent: pass --head-arch linear or "
+                         "resblock.")
+    if not args.quantile_head:
+        raise SystemExit("A head of one latent trains on the pinball loss: "
+                         "pass --quantile-head.")
+    for flag, given in (("--reconstruction", args.reconstruction),
+                        ("--mixed-rollout", args.mixed_rollout > 0),
+                        ("--freq-family", args.freq_family),
+                        ("--head-block-sizes", args.head_block_sizes)):
+        if given:
+            raise SystemExit(f"A head of one latent trains the prediction "
+                             f"branch alone: drop {flag}.")
+    if args.head_rollout_depth < 0:
+        raise SystemExit("--head-rollout-depth is 0 or more.")
+    if args.pass_rows < 1:
+        raise SystemExit("--pass-rows is 1 or more.")
 
 
 def family_of_flags(args, use_bank, emit_labels):
@@ -863,6 +933,10 @@ class HeadJob:
         self.freq_vocab = vocab_of_rows(freq_w.shape[0]) if freq_w is not None else "v1"
         self.emit_labels = (args.freq_emb_dim > 0 or args.seasonality_emb_dim > 0)
         refuse_head_input(args)
+        # #486: a head of one latent, on latents that several heads share.
+        refuse_latent_flags(args)
+        self.latent_run, self.depth = is_latent_run(args), args.head_rollout_depth
+        self.config = config
         # The frequency family of the run, and the rows that each member
         # trained.
         self.family = family_of_flags(args, self.use_bank, self.emit_labels)
@@ -872,8 +946,12 @@ class HeadJob:
                                                 self.emit_labels)
         self.size_rows = collections.Counter()
         self.backbone = load_frozen_backbone(args, config, sd, device)
-        head, _ = build_job_head(args, config, head_config, self.use_bank,
-                                 device, self.family, self.block_sizes)
+        if self.latent_run:
+            seed_everything(args.seed if args.head_seed is None
+                            else args.head_seed)
+        head, self.head_kind = build_job_head(
+            args, config, head_config, self.use_bank, device, self.family,
+            self.block_sizes)
         optimizer = optim.AdamW(
             head.parameters(),
             lr=args.lr,
@@ -939,6 +1017,18 @@ class HeadJob:
         return (stream, synth, self.emit_labels, self.C, args.batch_size,
                 self.hf_rows_consumed, self.start_step, args.total_steps)
 
+    def pass_key(self):
+        """What decides the frozen latents of this run, on one data stream.
+        The runs of one key share the backbone and its pass. None for a run
+        that makes its own input (it is not a latent run)."""
+        if not self.latent_run:
+            return None
+        args = self.args
+        return (os.path.abspath(args.backbone_path), args.encoder_source,
+                str(self.device), args.seed, args.forecast_len,
+                args.pass_rows, args.amp_dtype,
+                tuple(sorted((k, str(v)) for k, v in self.config.items())))
+
     def data_loader(self):
         """The data stream of this run."""
         args, C, freq_vocab = self.args, self.C, self.freq_vocab
@@ -989,7 +1079,10 @@ class HeadJob:
         """Open the loss CSV, describe the run and start its clock."""
         args = self.args
         csv_path = os.path.join(args.save_dir, f"{args.run_name}_losses.csv")
-        self.csv_logger = CSVLogger(csv_path, append=self.start_step > 0)
+        # With rolled copies, one more column for the loss of each copy.
+        copies = [f"loss_f{j}" for j in range(self.depth + 1)] if self.depth else ()
+        self.csv_logger = CSVLogger(csv_path, append=self.start_step > 0,
+                                    extra=copies)
         print(f"Loss CSV: {csv_path}")
 
         print(f"\nTraining for {args.total_steps} steps, bs={args.batch_size}, "
@@ -1011,6 +1104,10 @@ class HeadJob:
                   f"each row selects the block size P that it trains. Head "
                   f"P decodes P / {W} consecutive latents into the P values "
                   f"of their block.")
+        if self.latent_run:
+            print(f"Head of one latent: it reads f^(0) to f^({self.depth}), "
+                  f"head seed {args.head_seed}, {args.pass_rows} windows in "
+                  f"one backbone pass.")
         if args.reconstruction:
             print(f"RECONSTRUCTION mode: {args.reconstruction} "
                   f"(head decodes what latent represents, not future)")
@@ -1045,11 +1142,67 @@ class HeadJob:
 
     def train_step(self, step, batch):
         """One optimizer step on one batch of the stream."""
-        args, device = self.args, self.device
-        backbone, head, optimizer = self.backbone, self.head, self.optimizer
-        zero_pad, use_bank = self.zero_pad, self.use_bank
-        patch_sizes = self.patch_sizes
-        head.train()
+        if self.latent_run:
+            groups = self.frozen_pass(step, batch)
+            self.roll(groups, self.depth)
+            self.latent_step(step, groups)
+            return
+        self.prepare_step(step)
+        self.apply_step(step, self.batch_loss(batch))
+
+    def frozen_pass(self, step, batch):
+        """The groups of frozen latents of one batch (:mod:`src.latent_head`),
+        with f^(0) only. :meth:`roll` adds the rolled copies."""
+        x, freq_ids, seasonality_ids = self.on_device(batch)
+        labels = dict(freq_ids=freq_ids, seasonality_ids=seasonality_ids)
+        with self.autocast():
+            if not self.use_bank:
+                return forecaster_groups(self.backbone, x,
+                                         self.args.forecast_len,
+                                         self.args.pass_rows, **labels)
+            with row_draws(self.args.seed, step):
+                return bank_groups(self.backbone, x, self.patch_sizes,
+                                   self.args.pass_rows, **labels)
+
+    def roll(self, groups, depth):
+        """Add the rolled copies up to f^(depth) to the groups."""
+        with self.autocast():
+            for group in groups:
+                group.roll(self.backbone, depth)
+
+    def latent_step(self, step, groups):
+        """One optimizer step on the frozen latents of one batch. The groups
+        can hold more copies than this run reads."""
+        self.prepare_step(step)
+        with self.autocast():
+            losses = latent_head_losses(self.head, groups, self.depth)
+        self.apply_step(step, losses.mean(),
+                        losses.tolist() if self.depth else ())
+
+    def on_device(self, batch):
+        """``(x, freq_ids, seasonality_ids)`` of one batch of the stream, on
+        the device of the run. The ids are None for a batch with no label."""
+        parts = batch if isinstance(batch, tuple) else (batch, None, None)
+        return tuple(None if t is None else t.to(self.device) for t in parts)
+
+    def autocast(self):
+        """The autocast of --amp-dtype."""
+        # AMP autocast wraps the (frozen) backbone forward + head forward +
+        # loss. No GradScaler — matches the contrastive trainer's convention
+        # (bf16's range matches fp32, and for fp16 we skip the scaler too).
+        # Pinball / Gaussian-NLL / MSE losses don't have F.normalize-style
+        # fp32 promotion, so no `to(amp_dtype)` cast trick is needed here
+        # (unlike the contrastive trainer's `f_lat.to(amp_dtype)`).
+        amp_dtype = (torch.bfloat16 if self.args.amp_dtype == "bf16"
+                     else torch.float16 if self.args.amp_dtype == "fp16"
+                     else None)
+        return (torch.amp.autocast('cuda', dtype=amp_dtype)
+                if amp_dtype is not None else _NullContext())
+
+    def prepare_step(self, step):
+        """The state of the head and of the optimizer before one step."""
+        args, optimizer = self.args, self.optimizer
+        self.head.train()
         optimizer.zero_grad()
 
         # Apply schedule before this step's update.
@@ -1058,30 +1211,16 @@ class HeadJob:
             args.warmup_steps, args.decay_start_step, args.final_lr_ratio)
         for g in optimizer.param_groups:
             g["lr"] = args.lr * mult
-
-        if isinstance(batch, tuple):
-            x, freq_ids, seasonality_ids = batch
-            freq_ids = freq_ids.to(device)
-            seasonality_ids = seasonality_ids.to(device)
-        else:
-            x = batch
-            freq_ids = None
-            seasonality_ids = None
         self.hf_rows_consumed += self.rows_per_step
-        x = x.to(device)
 
-        # AMP autocast wraps the (frozen) backbone forward + head forward +
-        # loss. No GradScaler — matches the contrastive trainer's convention
-        # (bf16's range matches fp32, and for fp16 we skip the scaler too).
-        # Pinball / Gaussian-NLL / MSE losses don't have F.normalize-style
-        # fp32 promotion, so no `to(amp_dtype)` cast trick is needed here
-        # (unlike the contrastive trainer's `f_lat.to(amp_dtype)`).
-        amp_dtype = (torch.bfloat16 if args.amp_dtype == "bf16"
-                     else torch.float16 if args.amp_dtype == "fp16"
-                     else None)
-        amp_ctx = (torch.amp.autocast('cuda', dtype=amp_dtype)
-                   if amp_dtype is not None else _NullContext())
-        with amp_ctx:
+    def batch_loss(self, batch):
+        """The loss of one batch of a run that makes its own input."""
+        args, device = self.args, self.device
+        backbone, head = self.backbone, self.head
+        zero_pad, use_bank = self.zero_pad, self.use_bank
+        patch_sizes = self.patch_sizes
+        x, freq_ids, seasonality_ids = self.on_device(batch)
+        with self.autocast():
             if use_bank:
                 # #412: each row reads its patch size and trains that
                 # size's head. loc and scale read the context before the
@@ -1246,7 +1385,12 @@ class HeadJob:
                     loss = (torch.nn.functional.mse_loss(preds, targets)
                             if keep is None
                             else masked_mean((preds - targets) ** 2, keep))
+        return loss
 
+    def apply_step(self, step, loss, copy_losses=()):
+        """The optimizer step of one loss, with its log lines and its saves.
+        ``copy_losses`` holds the loss of each rolled copy."""
+        args, head, optimizer = self.args, self.head, self.optimizer
         # NaN detection -- skip bad batches instead of crashing
         loss_val = loss.item()
         if math.isnan(loss_val) or math.isinf(loss_val):
@@ -1271,7 +1415,7 @@ class HeadJob:
                              + (1 - self.ema_decay) * loss_val)
 
         # Per-step CSV logging
-        self.csv_logger.log(step, loss_val, self.hf_rows_consumed)
+        self.csv_logger.log(step, loss_val, self.hf_rows_consumed, *copy_losses)
 
         # Console logging
         if step % args.log_every == 0:
@@ -1300,8 +1444,38 @@ class HeadJob:
                        self.best_loss_step, args.encoder_source)
             print(f"  -> Saved {path}")
 
-    def finish(self):
-        """Save the final head and close the loss CSV."""
+    def write_speed(self, seconds, jobs=1, pass_seconds=None,
+                    head_seconds=None):
+        """Log the speed of the run and write it to ``<run>_speed.json``.
+
+        ``seconds`` is the wall time of the steps, with the wait for the
+        stream and, in a shared run, with the ``jobs`` of the process. Two
+        times give the cost of this head alone: ``pass_seconds`` of its
+        backbone passes and ``head_seconds`` of its own steps (None when the
+        run did not measure them)."""
+        steps = self.args.total_steps - self.start_step
+        compute = (None if pass_seconds is None
+                   else pass_seconds + head_seconds)
+        record = dict(
+            run=self.args.run_name, head=self.head_kind,
+            head_params=count_parameters(self.head),
+            head_seed=self.args.head_seed, rollout_depth=self.depth,
+            steps=steps,
+            seconds=seconds, steps_per_second=steps / seconds, jobs=jobs,
+            pass_seconds=pass_seconds, head_seconds=head_seconds,
+            compute_steps_per_second=compute and steps / compute,
+            device=(torch.cuda.get_device_name(self.device)
+                    if self.device.type == "cuda" else "cpu"))
+        path = os.path.join(self.args.save_dir,
+                            f"{self.args.run_name}_speed.json")
+        with open(path, "w") as f:
+            json.dump(record, f, indent=1)
+        print(f"Speed: {steps} steps in {seconds:.1f} s "
+              f"({steps / seconds:.2f} steps/s, {jobs} jobs in the process)")
+
+    def finish(self, **timing):
+        """Save the final head and close the loss CSV. ``timing`` goes to
+        :meth:`write_speed`."""
         args, head, optimizer = self.args, self.head, self.optimizer
         path = os.path.join(args.save_dir, f"{args.run_name}_final.pth")
         _save_head(head, optimizer, path, args.total_steps, self.best_loss,
@@ -1319,6 +1493,7 @@ class HeadJob:
         total = time.time() - self.t0
         print(f"\nDone in {total / 3600:.1f}h. "
               f"Best loss={self.best_loss:.6f} at step {self.best_loss_step}")
+        self.write_speed(total, **timing)
 
 
 def main():

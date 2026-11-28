@@ -425,6 +425,41 @@ class LinearQuantileForecastingHead(nn.Module):
         return flat.view(BC, T, self.num_quantiles, self.forecast_len)
 
 
+class ResidualBlockQuantileHead(nn.Module):
+    """The residual block of TimesFM as a decoder of one latent (#486): the
+    block of the TimesFM patch encoder (#482) in the other direction, with no
+    layer normalisation.
+
+    out = output_layer(SiLU(hidden_layer(x))) + residual_layer(x).
+    The output at position t depends on the latent at position t only. The
+    hidden width is ``hidden_dim``, H by default. The module names are the
+    names of TimesFM, so the keys of a head file name this head.
+
+    Input:  (B*C, T, H)
+    Output: (B*C, T, num_quantiles, forecast_len)
+    """
+
+    def __init__(self, H=512, forecast_len=16, hidden_dim=None,
+                 quantile_levels=QUANTILE_LEVELS):
+        super().__init__()
+        self.forecast_len = forecast_len
+        self.quantile_levels = list(quantile_levels)
+        self.num_quantiles = len(self.quantile_levels)
+        hidden, out = hidden_dim or H, forecast_len * self.num_quantiles
+        self.hidden_layer = nn.Sequential(nn.Linear(H, hidden), nn.SiLU())
+        self.output_layer = nn.Linear(hidden, out)
+        self.residual_layer = nn.Linear(H, out)
+
+    def forward(self, x):
+        flat = self.output_layer(self.hidden_layer(x)) + self.residual_layer(x)
+        return flat.unflatten(-1, (self.num_quantiles, self.forecast_len))
+
+    def decode_from(self, seq, start):
+        """The decode of the latents from position ``start`` on
+        (:func:`_b_variant_decode`). It reads no latent before ``start``."""
+        return self(seq[:, start:])
+
+
 def quantile_loss(predicted, target, quantile_levels=QUANTILE_LEVELS):
     """Pinball loss summed over quantiles, averaged over the rest.
 
@@ -1821,7 +1856,8 @@ def _b_variant_decode(head, e_ctx, rolled_f, n_ctx):
     output at position i → values of p[i].
 
     A block head (:mod:`src.block_head`) decodes the rolled latents in
-    blocks of k (``decode_from``): ``(BC, m / k, Q, P)``.
+    blocks of k (``decode_from``): ``(BC, m / k, Q, P)``. The residual block
+    decodes each rolled latent alone (``decode_from`` too).
 
     Args:
         head: ForecastingHead
@@ -1970,7 +2006,7 @@ def forecast_B4(backbone, head, x_context, horizon, device):
 
     is_quantile = isinstance(
         head, (QuantileForecastingHead, LinearQuantileForecastingHead,
-               TransformerQuantileForecastingHead,
+               ResidualBlockQuantileHead, TransformerQuantileForecastingHead,
                TransformerGaussianForecastingHead))
 
     with torch.no_grad():
