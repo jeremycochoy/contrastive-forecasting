@@ -86,5 +86,6 @@ All on the CPU of elisa.
 | `tests/test_486_residual_block_head.py` | 84 passed | the PR |
 | 34 changes of the code that each break one rule of the head, the loss, the trainer, the eval or the scripts | a test fails for each change | `results/mutations_cpu.txt` |
 | Existing heads: 21 kinds of head, solo and shared, 4 steps each, and 5 heads under B4 on 2 configs, on `origin/experiments` and on this branch | equal bit for bit | `results/nonregression_cpu.txt` |
-| The full test suite on `origin/experiments` and on this branch | the same failures | the PR |
+| The full test suite on `origin/experiments` and on this branch | 24 failed and 5,522 passed, then the same 24 failed and 5,605 passed | `results/full_suite_failures.txt` |
+| The heads learn: 5 heads, 300 steps of 32 windows of the real stream, real backbone | the loss on f^(0) goes from 0.43 (step 1) to 0.180 (block, block_wide), 0.183 (the k3 heads) and 0.185 (linear), mean of the last 100 steps. The control head has 0.175 at these steps, with 256 windows | `cf_runs/cf-486/sanity/` |
 | Dry run: `train_trial.sh` (15 heads, 4 steps of 8 windows of the real stream, and the probe), `score_trial.sh` (15 heads, 2 configs), `compile_trial.py` | exit code 0 | `results/dry_run_cpu.txt` |
