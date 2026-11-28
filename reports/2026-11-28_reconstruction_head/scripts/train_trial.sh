@@ -16,7 +16,8 @@
 #   BATCH=256         the windows of one step
 #   EXTRA=""          more flags for each job
 #   PROBE_STEPS=500   0: no speed probe
-#   VRAM_MIB=5500     the free GPU memory that the start waits for, at most VRAM_WAIT s
+#   VRAM_MIB=5500     the free GPU memory that the 15 heads wait for, at most VRAM_WAIT s
+#   PROBE_VRAM_MIB=6500  the same for the probe: the control head reserves 4.9 GiB
 #   TOKEN_FILE        the Hugging Face token of the stream
 #   STREAM_LOCK       one training reads the stream at a time
 set -uo pipefail
@@ -26,6 +27,7 @@ BATCH="${BATCH:-256}"
 EXTRA="${EXTRA:-}"
 PROBE_STEPS="${PROBE_STEPS:-500}"
 VRAM_MIB="${VRAM_MIB:-5500}"
+PROBE_VRAM_MIB="${PROBE_VRAM_MIB:-6500}"
 VRAM_WAIT="${VRAM_WAIT:-7200}"
 TOKEN_FILE="${TOKEN_FILE:-/home/jupyter/contrastive-forecasting/experiments/hf_token.txt}"
 STREAM_LOCK="${STREAM_LOCK:-$BASE/stream.lock}"
@@ -74,7 +76,7 @@ for tag in $(trial_tags); do
   [ -s "$HEADS/$tag/qhead_${tag}_final.pth" ] || { log "no final head: $tag"; rc=1; }
 done
 if [ "$PROBE_STEPS" -gt 0 ]; then
-  train "$BASE/probe" "$PROBE_STEPS" control 20260722 probe --save-every 1000000 --log-every 100 || rc=1
+  VRAM_MIB="$PROBE_VRAM_MIB" train "$BASE/probe" "$PROBE_STEPS" control 20260722 probe --save-every 1000000 --log-every 100 || rc=1
 fi
 log "TRAIN_END rc=$rc"
 exit "$rc"

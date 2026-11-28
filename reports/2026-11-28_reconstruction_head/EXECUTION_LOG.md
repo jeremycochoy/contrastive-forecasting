@@ -63,7 +63,8 @@ The outputs go to `/home/jupyter/cf_runs/cf-486/trial/`.
   (`--pass-rows`). The graph of one head takes at most 0.70 GiB
   (block_wide_k3, measured on the CPU). From these, the process needs about
   3 GiB. No GPU run checked it. `EXTRA="--pass-rows 64"` halves the memory of
-  a pass.
+  a pass. The speed probe is another process. It has the memory of a control
+  head (4.9 GiB reserved), and `PROBE_STEPS=0` stops it.
 - Scores. A score of a control head took 9 to 16 min on a GPU of elisa
   (11-25 to 11-27). `score_trial.sh` runs one head for each process. A
   rollout that several heads share is not small: it needs a change of the
