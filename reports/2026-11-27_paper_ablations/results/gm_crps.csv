@@ -1,0 +1,161 @@
+series,run,stop_k,gm_crps,gm_mase,configs
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,10,0.6925,0.9748,97
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,25,0.6716,0.9445,97
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,50,0.6594,0.939,97
+No synthetic series,g166b_w320e6f6_ab01_no_synth,10,0.7042,0.9845,97
+No synthetic series,g166b_w320e6f6_ab01_no_synth,25,0.6823,0.9607,97
+No synthetic series,g166b_w320e6f6_ab01_no_synth,50,0.6714,0.9532,97
+No synthetic series,g166b_w320e6f6_ab01_no_synth,75,0.6568,0.9285,97
+No synthetic series,g166b_w320e6f6_ab01_no_synth,100,0.6733,0.9367,97
+No synthetic series,g166b_w320e6f6_ab01_no_synth,125,0.6563,0.9274,97
+No synthetic series,g166b_w320e6f6_ab01_no_synth,150,0.6554,0.9212,97
+No synthetic series,g166b_w320e6f6_ab01_no_synth,166,0.6655,0.9301,97
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,10,0.6984,0.9825,97
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,25,0.6854,0.9631,97
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,50,0.6793,0.9544,97
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,75,0.6617,0.934,97
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,100,0.6582,0.9296,97
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,125,0.6635,0.9321,97
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,150,0.6644,0.9313,97
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,166,0.6611,0.9285,97
+No mixup,g166b_w320e6f6_ab03_no_mixup,10,0.6931,0.9793,97
+No mixup,g166b_w320e6f6_ab03_no_mixup,25,0.6831,0.9606,97
+No mixup,g166b_w320e6f6_ab03_no_mixup,50,0.6699,0.9461,97
+No mixup,g166b_w320e6f6_ab03_no_mixup,75,0.6669,0.9446,97
+No mixup,g166b_w320e6f6_ab03_no_mixup,100,0.664,0.9402,97
+No mixup,g166b_w320e6f6_ab03_no_mixup,125,0.6542,0.9372,97
+No mixup,g166b_w320e6f6_ab03_no_mixup,150,0.6669,0.9341,97
+No mixup,g166b_w320e6f6_ab03_no_mixup,166,0.6595,0.9366,97
+Instance normalisation with no target leak,g166b_w320e6f6_ab04_instnorm,10,0.7452,1.0694,97
+Instance normalisation with no target leak,g166b_w320e6f6_ab04_instnorm,25,0.7401,1.0769,97
+Instance normalisation with no target leak,g166b_w320e6f6_ab04_instnorm,50,0.7113,1.0358,97
+Instance normalisation with no target leak,g166b_w320e6f6_ab04_instnorm,75,0.763,1.0802,97
+Instance normalisation with no target leak,g166b_w320e6f6_ab04_instnorm,100,0.7366,1.0639,97
+Instance normalisation with no target leak,g166b_w320e6f6_ab04_instnorm,125,0.7535,1.106,97
+Instance normalisation with no target leak,g166b_w320e6f6_ab04_instnorm,150,0.7078,1.0225,97
+Instance normalisation with no target leak,g166b_w320e6f6_ab04_instnorm,166,0.7513,1.0423,97
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,10,0.6867,0.9839,97
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,25,0.6755,0.9566,97
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,50,0.6712,0.9409,97
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,75,0.6667,0.9323,97
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,100,0.6594,0.9285,97
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,125,0.6589,0.9299,97
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,150,0.6588,0.932,97
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,166,0.6575,0.9262,97
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,10,0.691,0.9798,97
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,25,0.6686,0.9461,97
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,50,0.6683,0.9399,97
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,75,0.6655,0.9319,97
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,100,0.6711,0.9379,97
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,125,0.672,0.9366,97
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,150,0.6691,0.9314,97
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,166,0.6681,0.9324,97
+No sphere,g166b_w320e6f6_ab07_no_sphere,10,0.7005,0.9879,97
+No sphere,g166b_w320e6f6_ab07_no_sphere,25,0.6807,0.9588,97
+No sphere,g166b_w320e6f6_ab07_no_sphere,50,0.6695,0.9353,97
+No sphere,g166b_w320e6f6_ab07_no_sphere,75,0.666,0.9383,97
+No sphere,g166b_w320e6f6_ab07_no_sphere,100,0.6575,0.9296,97
+No sphere,g166b_w320e6f6_ab07_no_sphere,125,0.6603,0.9294,97
+No sphere,g166b_w320e6f6_ab07_no_sphere,150,0.6616,0.9322,97
+No sphere,g166b_w320e6f6_ab07_no_sphere,166,0.667,0.9425,97
+No convolution,g166b_w320e6f6_ab08_no_conv,10,0.7432,1.0463,97
+No convolution,g166b_w320e6f6_ab08_no_conv,25,0.7131,1.0129,97
+No convolution,g166b_w320e6f6_ab08_no_conv,50,0.7114,1.0016,97
+No convolution,g166b_w320e6f6_ab08_no_conv,75,0.7135,1.0131,97
+No convolution,g166b_w320e6f6_ab08_no_conv,100,0.709,0.9998,97
+No convolution,g166b_w320e6f6_ab08_no_conv,125,0.7057,0.9994,97
+No convolution,g166b_w320e6f6_ab08_no_conv,150,0.7112,1.0112,97
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,10,0.7017,0.9918,97
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,25,0.6862,0.9672,97
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,50,0.672,0.9458,97
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,75,0.6558,0.9308,97
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,100,0.6569,0.9302,97
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,125,0.6574,0.9232,97
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,150,0.6562,0.9241,97
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,166,0.6648,0.9349,97
+No dropout,g166b_w320e6f6_ab10_no_dropout,10,0.7579,1.0569,97
+No dropout,g166b_w320e6f6_ab10_no_dropout,25,0.7389,1.0409,97
+No dropout,g166b_w320e6f6_ab10_no_dropout,50,0.7248,1.0202,97
+No dropout,g166b_w320e6f6_ab10_no_dropout,75,0.7342,1.0267,97
+No dropout,g166b_w320e6f6_ab10_no_dropout,100,0.7116,0.9988,97
+No dropout,g166b_w320e6f6_ab10_no_dropout,125,0.6957,0.9742,97
+No dropout,g166b_w320e6f6_ab10_no_dropout,150,0.6915,0.9736,97
+No dropout,g166b_w320e6f6_ab10_no_dropout,166,0.7,0.9868,97
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,10,0.7363,1.0268,97
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,25,0.7005,0.9731,97
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,50,0.6874,0.9558,97
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,75,0.6908,0.9599,97
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,100,0.6939,0.9537,97
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,125,0.6837,0.9465,97
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,150,0.6836,0.9462,97
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,166,0.6878,0.9574,97
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,10,0.7012,0.9815,97
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,25,0.6762,0.9479,97
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,50,0.6824,0.9546,97
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,75,0.6897,0.9524,97
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,100,0.662,0.9356,97
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,125,0.6702,0.9307,97
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,150,0.6714,0.938,97
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,166,0.6709,0.9409,97
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,10,0.719,1.0099,97
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,25,0.7099,1.0017,97
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,50,0.6941,0.9743,97
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,75,0.6784,0.9529,97
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,100,0.6734,0.9426,97
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,125,0.6887,0.9592,97
+No L_rep,g166b_w320e6f6_ab14_no_lrep,10,0.7049,1.0004,97
+No L_rep,g166b_w320e6f6_ab14_no_lrep,25,0.6787,0.9587,97
+No L_rep,g166b_w320e6f6_ab14_no_lrep,50,0.6717,0.9436,97
+No L_rep,g166b_w320e6f6_ab14_no_lrep,75,0.6662,0.9361,97
+No L_rep,g166b_w320e6f6_ab14_no_lrep,100,0.6506,0.9293,97
+No L_rep,g166b_w320e6f6_ab14_no_lrep,125,0.6673,0.9423,97
+No L_rep,g166b_w320e6f6_ab14_no_lrep,150,0.6616,0.9389,97
+No L_rep,g166b_w320e6f6_ab14_no_lrep,166,0.6816,0.9583,97
+Distance 1 only,g166b_w320e6f6_ab15_align_d1,10,0.7699,1.0528,97
+Distance 1 only,g166b_w320e6f6_ab15_align_d1,25,0.7966,1.0965,97
+Distance 1 only,g166b_w320e6f6_ab15_align_d1,50,0.7691,1.0499,97
+Distance 1 only,g166b_w320e6f6_ab15_align_d1,75,0.7443,1.0212,97
+Distance 1 only,g166b_w320e6f6_ab15_align_d1,100,0.7262,0.9962,97
+Distance 1 only,g166b_w320e6f6_ab15_align_d1,125,0.7504,1.0207,97
+Distance 1 only,g166b_w320e6f6_ab15_align_d1,150,0.7601,1.0254,97
+Distance 1 only,g166b_w320e6f6_ab15_align_d1,166,0.7602,1.0277,97
+No EMA teacher and no L_rep,g166b_w320e6f6_ab16_no_ema_no_lrep,10,0.744,1.0278,97
+No EMA teacher and no L_rep,g166b_w320e6f6_ab16_no_ema_no_lrep,25,0.6885,0.9666,97
+No EMA teacher and no L_rep,g166b_w320e6f6_ab16_no_ema_no_lrep,50,0.6793,0.9479,97
+No EMA teacher and no L_rep,g166b_w320e6f6_ab16_no_ema_no_lrep,75,0.6848,0.9568,97
+No SIGReg,g166b_w320e6f6_ab17_no_sigreg,10,0.7031,0.9886,97
+No SIGReg,g166b_w320e6f6_ab17_no_sigreg,25,0.7011,0.9792,97
+No SIGReg,g166b_w320e6f6_ab17_no_sigreg,50,0.6852,0.9616,97
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,10,0.6936,0.9863,97
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,25,0.6766,0.951,97
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,50,0.6627,0.9325,97
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,75,0.6591,0.9336,97
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,100,0.6633,0.9345,97
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,125,0.6733,0.9412,97
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,150,0.6575,0.926,97
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,166,0.6595,0.9303,97
+Reference cooldown cd100to1em6,g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_cd100to1em6,125,0.6636,0.9333,97
+Reference cooldown cd100to1em6,g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_cd100to1em6,150,0.6676,0.9382,97
+Reference cooldown cd100to1em6,g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_cd100to1em6,166,0.6705,0.941,97
+Reference cooldown cd125to1em6,g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_cd125to1em6,140,0.6602,0.926,97
+Reference cooldown cd125to1em6,g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_cd125to1em6,150,0.6656,0.9368,97
+Reference cooldown cd125to1em6,g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_cd125to1em6,166,0.6636,0.9296,97
+Reference cooldown cd125to1em6_seed2,g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_cd125to1em6_seed2,140,0.6615,0.9274,97
+Reference cooldown cd125to1em6_seed2,g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_cd125to1em6_seed2,150,0.6637,0.9315,97
+Reference cooldown cd125to1em6_seed2,g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_cd125to1em6_seed2,166,0.6627,0.9324,97
+"Moirai copy, width 64",cf462_mpe_w64,10,0.7816,1.0857,97
+"Moirai copy, width 64",cf462_mpe_w64,25,0.7482,1.0422,97
+"Moirai copy, width 64",cf462_mpe_w64,50,0.7455,1.0361,97
+"Moirai copy, width 64",cf462_mpe_w64,75,0.7345,1.0221,97
+"Moirai copy, width 64",cf462_mpe_w64,100,0.7337,1.0162,97
+"Moirai copy, width 64",cf462_mpe_w64,125,0.7286,1.0106,97
+"Moirai copy, width 64",cf462_mpe_w64,150,0.7305,1.0128,97
+"Moirai copy, width 64",cf462_mpe_w64,166,0.7287,1.009,97
+"Moirai copy, width 384",cf421ew_moirai_k3,10,0.7339,1.0247,97
+"Moirai copy, width 384",cf421ew_moirai_k3,25,0.7055,0.9841,97
+"Moirai copy, width 384",cf421ew_moirai_k3,50,0.7072,0.9831,97
+"Moirai copy, width 384",cf421ew_moirai_k3,75,0.6941,0.9625,97
+"Moirai copy, width 384",cf421ew_moirai_k3,100,0.6954,0.9555,97
+"Moirai copy, width 384",cf421ew_moirai_k3,125,0.6892,0.9468,97
+"Moirai copy, width 384",cf421ew_moirai_k3,150,0.6865,0.9405,97
+"Moirai copy, width 384",cf421ew_moirai_k3,166,0.6852,0.9362,97
