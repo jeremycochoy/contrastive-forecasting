@@ -28,7 +28,11 @@ def test_the_noise_is_the_largest_gap_of_the_two_references_from_50k_on():
 @pytest.mark.parametrize("gaps, want", [([0.02, 0.03], "worse"), ([-0.03, -0.02], "better"),
                                         ([0.02, 0.003], "no clear difference"), ([], "not scored yet")])
 def test_the_verdict_rule(gaps, want):
-    assert verdicts.verdict(gaps, 0.01) == want
+    assert verdicts.verdict(gaps, 0.01, True) == want
+
+
+def test_a_row_with_no_166k_score_is_partial():
+    assert verdicts.verdict([0.02, 0.03], 0.01, False) == "partial: worse"
 
 
 def test_main_writes_the_table_of_both_metrics(tmp_path):

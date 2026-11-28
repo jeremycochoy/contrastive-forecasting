@@ -10,7 +10,12 @@ as the gaps). It is the largest, not the median: the rule is the stricter one.
 
 A row is "worse" when its smallest gap from 50k on is above the noise, "better" when its
 largest gap from 50k on is below minus the noise, and "no clear difference" otherwise.
-GM-MASE and GM-CRPS each have their own noise and verdict.
+"No clear difference" is not "no effect": the table also gives the mean gap from 50k on and
+the number of stops at which the row is above the reference. A row with no 166k score yet
+gets the verdict "partial". The start at 50k is fixed. It decides one verdict: no SIGReg on h
+is "worse" in GM-MASE from 50k on (its smallest gap is 0.0081), and "no clear difference"
+over all its stops (its gaps at 10k to 25k count more noise). GM-MASE and GM-CRPS each have
+their own noise and verdict.
 
 Inputs: results/ablation_gm_mase.csv (plot_ablations.py) and results/ablation_gm_crps.csv
 (plot_ablations.py --metric crps). Output: results/verdict_table.csv.
@@ -62,15 +67,18 @@ def gap(line):
     return line["value"] - base
 
 
-def verdict(gaps, level):
-    """worse / better / no clear difference, from the gaps at the stops and the noise."""
+def verdict(gaps, level, final):
+    """worse / better / no clear difference, from the gaps at the stops and the noise. A row
+    that has no 166k score yet gives "partial" with it."""
     if not gaps or level is None:
         return "not scored yet"
     if min(gaps) > level:
-        return "worse"
-    if max(gaps) < -level:
-        return "better"
-    return "no clear difference"
+        word = "worse"
+    elif max(gaps) < -level:
+        word = "better"
+    else:
+        word = "no clear difference"
+    return word if final else f"partial: {word}"
 
 
 def rows_of(lines, level, stops, labels):
@@ -80,11 +88,15 @@ def rows_of(lines, level, stops, labels):
         late = [(l["stop_k"], gap(l)) for l in mine if l["stop_k"] >= FROM_STOP]
         last = next((l for l in mine if l["stop_k"] == 166), None)
         gaps = [g for _, g in late]
+        above = sum(gap(l) > 0 for l in mine)  # all its stops: the row is above the reference
         out.append(dict(row=row, name=labels[row], at_166k="" if last is None else f"{last['value']:.4f}",
                         gap_166k="" if last is None else f"{gap(last):+.4f}",
+                        gap_mean=f"{sum(gaps) / len(gaps):+.4f}" if gaps else "",
                         gap_min=f"{min(gaps):+.4f}" if gaps else "", gap_max=f"{max(gaps):+.4f}" if gaps else "",
+                        stops_above=f"{above} of {len(mine)}" if mine else "",
                         stops=" ".join(f"{k}k" for k, _ in late), noise="" if level is None else f"{level:.4f}",
-                        noise_stops=" ".join(f"{k}k" for k in stops), verdict=verdict(gaps, level)))
+                        noise_stops=" ".join(f"{k}k" for k in stops),
+                        verdict=verdict(gaps, level, last is not None)))
     return out
 
 

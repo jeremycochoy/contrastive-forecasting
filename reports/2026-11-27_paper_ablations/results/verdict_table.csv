@@ -1,35 +1,35 @@
-metric,row,name,at_166k,gap_166k,gap_min,gap_max,stops,noise,noise_stops,verdict
-gm_mase,1,No synthetic series,0.9301,-0.0002,-0.0138,+0.0175,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,no clear difference
-gm_mase,2,No crossfade series,0.9285,-0.0018,-0.0091,+0.0187,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,no clear difference
-gm_mase,3,No mixup,0.9366,+0.0063,-0.0040,+0.0104,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,no clear difference
-gm_mase,4,Instance norm.,1.0423,+0.1120,+0.0965,+0.1648,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,worse
-gm_mase,5,No time-scale emb.,0.9262,-0.0041,-0.0113,+0.0060,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,no clear difference
-gm_mase,6,TimesFM patch emb.,0.9324,+0.0021,-0.0047,+0.0054,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,no clear difference
-gm_mase,7,No sphere,0.9425,+0.0122,-0.0118,+0.0122,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,no clear difference
-gm_mase,8,No convolution,1.0083,+0.0780,+0.0582,+0.0852,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,worse
-gm_mase,9,No DropKey,0.9349,+0.0046,-0.0180,+0.0101,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,no clear difference
-gm_mase,10,No dropout,0.9868,+0.0565,+0.0330,+0.0901,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,worse
-gm_mase,11,No EMA teacher,0.9574,+0.0271,+0.0053,+0.0271,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,no clear difference
-gm_mase,12,No SIGReg on e,0.9409,+0.0106,-0.0105,+0.0189,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,no clear difference
-gm_mase,13,No SIGReg on h,0.9494,+0.0191,+0.0081,+0.0386,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,worse
-gm_mase,14,No L_rep,0.9583,+0.0280,-0.0052,+0.0280,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,no clear difference
-gm_mase,15,L_align at distance 1,1.0277,+0.0974,+0.0617,+0.1142,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,worse
-gm_mase,16,"No EMA teacher, no L_rep",,,+0.0108,+0.0213,50k 75k 100k 125k,0.0065,50k 75k,worse
-gm_mase,17,No SIGReg,,,+0.0082,+0.0259,50k 75k,0.0065,50k 75k,worse
-gm_crps,1,No synthetic series,0.6655,+0.0060,-0.0170,+0.0104,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,no clear difference
-gm_crps,2,No crossfade series,0.6611,+0.0016,-0.0098,+0.0183,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,no clear difference
-gm_crps,3,No mixup,0.6595,+0.0000,-0.0191,+0.0094,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,no clear difference
-gm_crps,4,Instance norm.,0.7513,+0.0918,+0.0503,+0.0984,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,worse
-gm_crps,5,No time-scale emb.,0.6575,-0.0020,-0.0144,+0.0102,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,no clear difference
-gm_crps,6,TimesFM patch emb.,0.6681,+0.0086,-0.0013,+0.0116,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,no clear difference
-gm_crps,7,No sphere,0.6670,+0.0075,-0.0130,+0.0085,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,no clear difference
-gm_crps,8,No convolution,0.7157,+0.0562,+0.0324,+0.0562,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,worse
-gm_crps,9,No DropKey,0.6648,+0.0053,-0.0159,+0.0110,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,no clear difference
-gm_crps,10,No dropout,0.7000,+0.0405,+0.0224,+0.0696,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,worse
-gm_crps,11,No EMA teacher,0.6878,+0.0283,+0.0104,+0.0306,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,no clear difference
-gm_crps,12,No SIGReg on e,0.6709,+0.0114,-0.0031,+0.0251,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,no clear difference
-gm_crps,13,No SIGReg on h,0.6873,+0.0278,+0.0101,+0.0333,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,no clear difference
-gm_crps,14,No L_rep,0.6816,+0.0221,-0.0127,+0.0221,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,no clear difference
-gm_crps,15,L_align at distance 1,0.7602,+0.1007,+0.0629,+0.1081,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,worse
-gm_crps,16,"No EMA teacher, no L_rep",,,+0.0075,+0.0223,50k 75k 100k 125k,0.0111,50k 75k,no clear difference
-gm_crps,17,No SIGReg,,,+0.0131,+0.0242,50k 75k,0.0111,50k 75k,worse
+metric,row,name,at_166k,gap_166k,gap_mean,gap_min,gap_max,stops_above,stops,noise,noise_stops,verdict
+gm_mase,1,No synthetic series,0.9301,-0.0002,-0.0012,-0.0138,+0.0175,4 of 8,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,no clear difference
+gm_mase,2,No crossfade series,0.9285,-0.0018,+0.0009,-0.0091,+0.0187,4 of 8,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,no clear difference
+gm_mase,3,No mixup,0.9366,+0.0063,+0.0057,-0.0040,+0.0104,6 of 8,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,no clear difference
+gm_mase,4,Instance norm.,1.0423,+0.1120,+0.1244,+0.0965,+0.1648,8 of 8,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,worse
+gm_mase,5,No time-scale emb.,0.9262,-0.0041,-0.0024,-0.0113,+0.0060,4 of 8,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,no clear difference
+gm_mase,6,TimesFM patch emb.,0.9324,+0.0021,+0.0010,-0.0047,+0.0054,4 of 8,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,no clear difference
+gm_mase,7,No sphere,0.9425,+0.0122,+0.0005,-0.0118,+0.0122,5 of 8,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,no clear difference
+gm_mase,8,No convolution,1.0083,+0.0780,+0.0715,+0.0582,+0.0852,8 of 8,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,worse
+gm_mase,9,No DropKey,0.9349,+0.0046,-0.0026,-0.0180,+0.0101,4 of 8,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,no clear difference
+gm_mase,10,No dropout,0.9868,+0.0565,+0.0627,+0.0330,+0.0901,8 of 8,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,worse
+gm_mase,11,No EMA teacher,0.9574,+0.0271,+0.0192,+0.0053,+0.0271,8 of 8,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,no clear difference
+gm_mase,12,No SIGReg on e,0.9409,+0.0106,+0.0080,-0.0105,+0.0189,7 of 8,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,no clear difference
+gm_mase,13,No SIGReg on h,0.9494,+0.0191,+0.0222,+0.0081,+0.0386,8 of 8,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,worse
+gm_mase,14,No L_rep,0.9583,+0.0280,+0.0074,-0.0052,+0.0280,6 of 8,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,no clear difference
+gm_mase,15,L_align at distance 1,1.0277,+0.0974,+0.0895,+0.0617,+0.1142,8 of 8,50k 75k 100k 125k 150k 166k,0.0065,50k 75k,worse
+gm_mase,16,"No EMA teacher, no L_rep",,,+0.0161,+0.0108,+0.0213,6 of 6,50k 75k 100k 125k,0.0065,50k 75k,partial: worse
+gm_mase,17,No SIGReg,,,+0.0170,+0.0082,+0.0259,4 of 4,50k 75k,0.0065,50k 75k,partial: worse
+gm_crps,1,No synthetic series,0.6655,+0.0060,-0.0001,-0.0170,+0.0104,5 of 8,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,no clear difference
+gm_crps,2,No crossfade series,0.6611,+0.0016,+0.0015,-0.0098,+0.0183,5 of 8,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,no clear difference
+gm_crps,3,No mixup,0.6595,+0.0000,+0.0004,-0.0191,+0.0094,6 of 8,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,no clear difference
+gm_crps,4,Instance norm.,0.7513,+0.0918,+0.0740,+0.0503,+0.0984,8 of 8,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,worse
+gm_crps,5,No time-scale emb.,0.6575,-0.0020,-0.0011,-0.0144,+0.0102,4 of 8,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,no clear difference
+gm_crps,6,TimesFM patch emb.,0.6681,+0.0086,+0.0058,-0.0013,+0.0116,5 of 8,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,no clear difference
+gm_crps,7,No sphere,0.6670,+0.0075,+0.0004,-0.0130,+0.0085,6 of 8,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,no clear difference
+gm_crps,8,No convolution,0.7157,+0.0562,+0.0479,+0.0324,+0.0562,8 of 8,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,worse
+gm_crps,9,No DropKey,0.6648,+0.0053,-0.0027,-0.0159,+0.0110,4 of 8,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,no clear difference
+gm_crps,10,No dropout,0.7000,+0.0405,+0.0464,+0.0224,+0.0696,8 of 8,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,worse
+gm_crps,11,No EMA teacher,0.6878,+0.0283,+0.0247,+0.0104,+0.0306,8 of 8,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,no clear difference
+gm_crps,12,No SIGReg on e,0.6709,+0.0114,+0.0112,-0.0031,+0.0251,6 of 8,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,no clear difference
+gm_crps,13,No SIGReg on h,0.6873,+0.0278,+0.0222,+0.0101,+0.0333,8 of 8,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,no clear difference
+gm_crps,14,No L_rep,0.6816,+0.0221,+0.0033,-0.0127,+0.0221,6 of 8,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,no clear difference
+gm_crps,15,L_align at distance 1,0.7602,+0.1007,+0.0885,+0.0629,+0.1081,8 of 8,50k 75k 100k 125k 150k 166k,0.0111,50k 75k,worse
+gm_crps,16,"No EMA teacher, no L_rep",,,+0.0171,+0.0075,+0.0223,6 of 6,50k 75k 100k 125k,0.0111,50k 75k,partial: no clear difference
+gm_crps,17,No SIGReg,,,+0.0186,+0.0131,+0.0242,4 of 4,50k 75k,0.0111,50k 75k,partial: worse
