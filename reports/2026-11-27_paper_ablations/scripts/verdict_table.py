@@ -12,7 +12,7 @@ A row is "worse" when its smallest gap from 50k on is above the noise, "better" 
 largest gap from 50k on is below minus the noise, and "no clear difference" otherwise.
 "No clear difference" is not "no effect": the table also gives the mean gap from 50k on and
 the number of stops at which the row is above the reference. A row with no 166k score yet
-gets the verdict "partial". The start at 50k is fixed. It decides one verdict: no SIGReg on h
+gets the verdict "partial", with no effect stated. The start at 50k is fixed. It decides one verdict: no SIGReg on h
 is "worse" in GM-MASE from 50k on (its smallest gap is 0.0081), and "no clear difference"
 over all its stops (its gaps at 10k to 25k count more noise). GM-MASE and GM-CRPS each have
 their own noise and verdict.
@@ -69,7 +69,7 @@ def gap(line):
 
 def verdict(gaps, level, final):
     """worse / better / no clear difference, from the gaps at the stops and the noise. A row
-    that has no 166k score yet gives "partial" with it."""
+    with no 166k score yet gives "partial" only: its gaps are in the other columns."""
     if not gaps or level is None:
         return "not scored yet"
     if min(gaps) > level:
@@ -78,7 +78,7 @@ def verdict(gaps, level, final):
         word = "better"
     else:
         word = "no clear difference"
-    return word if final else f"partial: {word}"
+    return word if final else "partial"
 
 
 def rows_of(lines, level, stops, labels):

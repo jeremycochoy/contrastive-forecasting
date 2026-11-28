@@ -19,7 +19,6 @@ Usage: python3 plot_noise.py [--metric mase|crps] [--ref-ff <folder>] [--ablatio
 """
 import argparse
 import importlib.util
-import statistics
 from pathlib import Path
 
 import matplotlib
@@ -92,7 +91,7 @@ def plot_curves(ax, ref, ref2, cools, name="GM-MASE"):
 
 
 def plot_gaps(ax, kinds, name="GM-MASE"):
-    """One row of dots per kind of gap, with a mark at the median. The label gives the stops."""
+    """One row of dots per kind of gap. The label gives the number of gaps and their stops."""
     names = []
     for y, (kind, (values, stops), hue) in enumerate(kinds):
         span = f"{min(stops)}k to {max(stops)}k" if stops else "no stop yet"
@@ -100,9 +99,6 @@ def plot_gaps(ax, kinds, name="GM-MASE"):
         if not values:
             continue
         ax.plot(values, [y] * len(values), "o", color=hue, ms=8, mec="white", mew=1.5)
-        mid = statistics.median(values)
-        ax.plot([mid, mid], [y - 0.2, y + 0.2], color=INK, lw=2)
-        ax.text(mid, y + 0.25, f"median {mid:.4f}", ha="center", fontsize=9, color=INK)
     ax.set_yticks(range(len(kinds)), names)
     ax.set_ylim(-0.6, len(kinds) - 0.3)
     ax.set_xlabel(f"size of the gap in {name}", color=INK)

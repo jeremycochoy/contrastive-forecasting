@@ -4,6 +4,7 @@ training steps (#482), from results/gm_crps.csv (scripts/gm_crps.py).
 Left: GM-MASE. Right: GM-CRPS (GM-Relative CRPS over the 97 GIFT-Eval configurations). Lower
 is better; the dotted line in the MASE panel is the seasonal naive (1). Log scale of steps.
 
+Output: paper/figures/gm_curves_6p6.png.
 Usage: python3 plot_gm_curves.py [--table <gm_crps.csv>] [--out <png>]
 """
 import argparse
@@ -15,6 +16,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
+REPO = HERE.parent.parent.parent
 # (series of gm_crps.csv, label, colour, line style); the second reference is seed 2
 SERIES = [("Reference, seed 1", "Ours, 6+6 layers, width 320 (dark green), seed 1", "#1b7837", "-"),
           ("Reference, seed 2", "Ours, 6+6 layers, width 320 (dark green), seed 2", "#1b7837", "--"),
@@ -35,7 +37,7 @@ def read(path):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--table", type=Path, default=HERE.parent / "results" / "gm_crps.csv")
-    p.add_argument("--out", type=Path, default=HERE.parent / "plots" / "gm_curves_6p6.png")
+    p.add_argument("--out", type=Path, default=REPO / "paper" / "figures" / "gm_curves_6p6.png")
     a = p.parse_args(argv)
     rows = read(a.table)
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.8))

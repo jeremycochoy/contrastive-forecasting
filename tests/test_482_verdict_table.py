@@ -32,7 +32,7 @@ def test_the_verdict_rule(gaps, want):
 
 
 def test_a_row_with_no_166k_score_is_partial():
-    assert verdicts.verdict([0.02, 0.03], 0.01, False) == "partial: worse"
+    assert verdicts.verdict([0.02, 0.03], 0.01, False) == "partial"
 
 
 def test_main_writes_the_table_of_both_metrics(tmp_path):
