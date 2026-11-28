@@ -60,8 +60,10 @@ The outputs go to `/home/jupyter/cf_runs/cf-486/trial/`.
 - Memory. The first log line with `peak` gives the memory. The GRU of the
   patch encoder takes 4.81 GiB for 256 windows: a linear head of #425 on the
   encoder alone has this peak. So a step runs passes of 128 windows
-  (`--pass-rows`), and I expect about 3 GiB. This is an estimate, with no
-  GPU run. `EXTRA="--pass-rows 64"` halves the memory of a pass.
+  (`--pass-rows`). The graph of one head takes at most 0.70 GiB
+  (block_wide_k3, measured on the CPU). From these, the process needs about
+  3 GiB. No GPU run checked it. `EXTRA="--pass-rows 64"` halves the memory of
+  a pass.
 - Scores. A score of a control head took 9 to 16 min on a GPU of elisa
   (11-25 to 11-27). `score_trial.sh` runs one head for each process. A
   rollout that several heads share is not small: it needs a change of the
@@ -82,7 +84,7 @@ All on the CPU of elisa.
 | Check | Result | Record |
 |---|---|---|
 | `tests/test_486_residual_block_head.py` | 84 passed | the PR |
-| 29 changes of the code that each break one rule of the head, the loss, the trainer or the eval | a test fails for each change | `results/mutations_cpu.txt` |
+| 34 changes of the code that each break one rule of the head, the loss, the trainer, the eval or the scripts | a test fails for each change | `results/mutations_cpu.txt` |
 | Existing heads: 21 kinds of head, solo and shared, 4 steps each, and 5 heads under B4 on 2 configs, on `origin/experiments` and on this branch | equal bit for bit | `results/nonregression_cpu.txt` |
 | The full test suite on `origin/experiments` and on this branch | the same failures | the PR |
 | Dry run: `train_trial.sh` (15 heads, 4 steps of 8 windows of the real stream, and the probe), `score_trial.sh` (15 heads, 2 configs), `compile_trial.py` | exit code 0 | `results/dry_run_cpu.txt` |

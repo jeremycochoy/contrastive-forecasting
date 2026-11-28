@@ -1,0 +1,37 @@
+Each line is one change that breaks one rule of the code, in a copy of the branch, and the first test of
+tests/test_486_residual_block_head.py that fails with it (CPU of elisa, 2026-11-28).
+
+make_jobs.py: jobs with another learning rate -> test_the_settings_of_the_jobs_are_those_of_the_control_head
+make_jobs.py: the head seed in --seed -> test_the_settings_of_the_jobs_are_those_of_the_control_head
+compile_trial.py: crps from the mase -> test_compile_writes_one_line_for_each_head_and_the_control
+compile_trial.py: ratio turned over -> test_compile_divides_each_config_by_the_control_head
+compile_trial.py: loss of the first steps -> test_compile_writes_one_line_for_each_head_and_the_control
+src/latent_head.py: target of copy j shifted by one -> test_copy_j_at_position_t_decodes_patch_t_plus_1_plus_j
+src/latent_head.py: keep ignored -> test_a_padded_target_is_in_no_term
+src/latent_head.py: keep not shifted -> test_a_padded_target_is_in_no_term
+src/latent_head.py: raw feedback -> test_the_rolled_copies_use_the_feedback_of_the_eval
+src/latent_head.py: feedback reads the padding -> test_the_rolled_copies_use_the_feedback_of_the_eval
+src/latent_head.py: share of the rows lost -> test_depth_0_of_a_bank_is_the_loss_of_the_bank
+src/latent_head.py: draws from the global state -> test_the_draws_of_the_rows_come_from_the_seed_and_the_step
+src/latent_head.py: draws ignore the step -> test_the_draws_of_the_rows_come_from_the_seed_and_the_step
+src/latent_head.py: bank targets keep all -> test_depth_0_of_a_bank_is_the_loss_of_the_bank
+src/latent_head.py: zero padding not marked -> test_copy_0_is_the_forecaster_latent_of_the_forecast_branch
+src/latent_head.py: labels dropped -> test_copy_0_is_the_forecaster_latent_of_the_forecast_branch
+src/latent_head.py: chunk labels of the first rows -> test_a_pass_of_a_few_rows_gives_the_same_latents
+src/forecasting_head.py: no residual -> test_the_head_is_the_residual_block_in_the_other_direction
+src/forecasting_head.py: a layer norm -> test_the_head_is_the_residual_block_in_the_other_direction
+src/forecasting_head.py: decode reads the context -> test_the_decode_of_the_rolled_latents_reads_no_context
+src/forecasting_head.py: forecast_B4 takes it as a point head -> test_a_batch_of_windows_is_the_windows_one_by_one
+train_forecasting_head.py: head seed does not seed -> test_the_head_seed_moves_the_init_of_the_head_only
+train_forecasting_head.py: no seed before the head -> test_the_head_seed_moves_the_init_of_the_head_only
+train_forecasting_head.py: no rolled copies in a solo run -> test_each_head_of_a_shared_pass_takes_the_steps_of_its_solo_run
+train_forecasting_head.py: loss of f0 only -> test_the_trainer_trains_the_block_on_each_kind_of_backbone
+train_forecasting_head.py: pass key ignores the backbone -> test_the_pass_key_names_what_decides_the_latents
+train_forecasting_head.py: hidden width ignored -> test_the_trainer_trains_the_block_on_each_kind_of_backbone
+train_forecasting_heads_shared.py: no shared pass -> test_the_heads_of_one_backbone_share_one_pass_per_step
+train_forecasting_heads_shared.py: each job keeps its backbone -> test_the_heads_of_one_backbone_share_one_pass_per_step
+train_forecasting_heads_shared.py: copies only to the first depth -> test_the_heads_of_one_backbone_share_one_pass_per_step
+train_forecasting_heads_shared.py: the copies time in each head -> test_a_shared_run_times_the_pass_and_the_step_of_each_head
+train_forecasting_heads_shared.py: the state of the job is not restored -> test_each_head_of_a_shared_pass_takes_the_steps_of_its_solo_run
+eval_gift_eval_official.py: eval misses the block -> test_the_eval_builds_the_block_off_its_keys
+eval_gift_eval_official.py: eval ignores the hidden width -> test_the_eval_builds_the_block_off_its_keys

@@ -41,8 +41,8 @@ gets one more column for each copy.
 A run with `--head-arch resblock`, or a linear head with
 `--head-rollout-depth` or `--head-seed`, is a latent run (`src/latent_head.py`).
 The shared trainer gives the latent runs of one backbone one copy of its
-weights and one pass in each step. Each head then takes its step alone, and
-it takes the step of its solo run, bit for bit on one machine.
+weights and one pass in each step. Each head then takes its step alone. It
+takes the step of its solo run (bit for bit on the CPU).
 
 - The rows of a step come from `--seed`: the stream, and the patch size and
   the split of a head bank. `--head-seed` moves the init only.
