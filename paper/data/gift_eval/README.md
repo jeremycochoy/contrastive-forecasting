@@ -15,4 +15,7 @@ To draw the figure again:
 
 ```bash
 python3 paper/scripts/plot_gift_eval_radar.py
+python3 paper/scripts/plot_gift_eval_radar.py --metric crps
 ```
+
+The second command draws `paper/figures/gift_eval_radar_crps.png`: the same radar with the CRPS (`eval_metrics/mean_weighted_sum_quantile_loss`).
