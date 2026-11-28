@@ -46,6 +46,10 @@ values from its files.
 
 Selection rule (written on 2026-11-28, before any score). The candidates are the non-linear heads: block, block_wide, block_k3, block_wide_k3. `linear` is the floor and is not selected. For each variation, the score is the mean GM-Relative MASE over the 3 head seeds (97 configs, B4). The lowest mean wins. Two variations tie when the difference of their means is smaller than the larger of their two standard deviations over the seeds. Among tied variations, take the one with the fewest parameters, then the lower K. GM-Relative CRPS is reported and does not select. The GIFT-Eval scores select the variation, so the report states that the selection and the final curves use the same benchmark.
 
+The tie, written by the orchestrator on 2026-11-28 at 21:39 UTC, before any
+score: each variation ties with the variation of the lowest mean, and the
+larger of their two standard deviations is the limit.
+
 `trial_variations.csv` gives the mean (`gm_mase`) and the sample standard
 deviation (`gm_mase_std`) of each variation.
 
