@@ -65,6 +65,7 @@ No convolution,g166b_w320e6f6_ab08_no_conv,75,0.7135,1.0131,97
 No convolution,g166b_w320e6f6_ab08_no_conv,100,0.709,0.9998,97
 No convolution,g166b_w320e6f6_ab08_no_conv,125,0.7057,0.9994,97
 No convolution,g166b_w320e6f6_ab08_no_conv,150,0.7112,1.0112,97
+No convolution,g166b_w320e6f6_ab08_no_conv,166,0.7157,1.0083,97
 No DropKey,g166b_w320e6f6_ab09_no_dropkey,10,0.7017,0.9918,97
 No DropKey,g166b_w320e6f6_ab09_no_dropkey,25,0.6862,0.9672,97
 No DropKey,g166b_w320e6f6_ab09_no_dropkey,50,0.672,0.9458,97
@@ -103,6 +104,7 @@ No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,50,0.6941,0.9743,97
 No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,75,0.6784,0.9529,97
 No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,100,0.6734,0.9426,97
 No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,125,0.6887,0.9592,97
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,150,0.6908,0.9594,97
 No L_rep,g166b_w320e6f6_ab14_no_lrep,10,0.7049,1.0004,97
 No L_rep,g166b_w320e6f6_ab14_no_lrep,25,0.6787,0.9587,97
 No L_rep,g166b_w320e6f6_ab14_no_lrep,50,0.6717,0.9436,97
@@ -123,6 +125,7 @@ L_align at distance 1,g166b_w320e6f6_ab15_align_d1,166,0.7602,1.0277,97
 "No EMA teacher, no L_rep",g166b_w320e6f6_ab16_no_ema_no_lrep,25,0.6885,0.9666,97
 "No EMA teacher, no L_rep",g166b_w320e6f6_ab16_no_ema_no_lrep,50,0.6793,0.9479,97
 "No EMA teacher, no L_rep",g166b_w320e6f6_ab16_no_ema_no_lrep,75,0.6848,0.9568,97
+"No EMA teacher, no L_rep",g166b_w320e6f6_ab16_no_ema_no_lrep,100,0.6856,0.9558,97
 No SIGReg,g166b_w320e6f6_ab17_no_sigreg,10,0.7031,0.9886,97
 No SIGReg,g166b_w320e6f6_ab17_no_sigreg,25,0.7011,0.9792,97
 No SIGReg,g166b_w320e6f6_ab17_no_sigreg,50,0.6852,0.9616,97
@@ -143,6 +146,14 @@ Reference cooldown cd125to1em6,g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix
 Reference cooldown cd125to1em6_seed2,g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_cd125to1em6_seed2,140,0.6615,0.9274,97
 Reference cooldown cd125to1em6_seed2,g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_cd125to1em6_seed2,150,0.6637,0.9315,97
 Reference cooldown cd125to1em6_seed2,g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_cd125to1em6_seed2,166,0.6627,0.9324,97
+"Joint loss, tau 0.3 (6+6, width 320)",g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,10,0.7048,0.9856,97
+"Joint loss, tau 0.3 (6+6, width 320)",g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,25,0.6963,0.963,97
+"Joint loss, tau 0.3 (6+6, width 320)",g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,50,0.6761,0.9449,97
+"Joint loss, tau 0.3 (6+6, width 320)",g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,75,0.6859,0.9512,97
+"Joint loss, tau 0.3 (6+6, width 320)",g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,100,0.682,0.9481,97
+"Joint loss, tau 0.3 (6+6, width 320)",g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,125,0.6753,0.9353,97
+"Joint loss, tau 0.3 (6+6, width 320)",g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,150,0.68,0.9427,97
+"Joint loss, tau 0.3 (6+6, width 320)",g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,166,0.6807,0.9394,97
 "Moirai copy, width 64",cf462_mpe_w64,10,0.7816,1.0857,97
 "Moirai copy, width 64",cf462_mpe_w64,25,0.7482,1.0422,97
 "Moirai copy, width 64",cf462_mpe_w64,50,0.7455,1.0361,97

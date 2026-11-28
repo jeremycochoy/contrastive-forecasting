@@ -88,6 +88,7 @@ def follower_series(runs):
     out.append(("Reference, seed 1", runs.REF, HP64))
     for suffix in ("_cd100to1em6", "_cd125to1em6", "_cd125to1em6_seed2"):
         out.append((f"Reference cooldown {suffix[1:]}", runs.REF + suffix, HP64))
+    out.append(("Joint loss, tau 0.3 (6+6, width 320)", TAU03, HP64))
     return [(series, run, {k: ff / "heads" / "eval" / f"{run}_bb{k}k_h30k_control" / "gift"
                            / "all_results.csv" for k in STOPS}, ff) for series, run, ff in out]
 
@@ -114,6 +115,8 @@ def table(naive):
     return lines, worst
 
 
+# The joint loss on the teacher at tau 0.3 (6+6 layers, width 320), of #425
+TAU03 = "g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k"
 GREEN64 = "g166b_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix"
 GREEN384 = "g166b_w384e1f5_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix"
 EVAL = str(HP64 / "heads" / "eval" / "{run}_bb{k}k_h30k_control" / "gift" / "all_results.csv")
