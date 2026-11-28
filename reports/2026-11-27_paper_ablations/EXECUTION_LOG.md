@@ -57,6 +57,9 @@ Each run is the reference with the change of its row only
   real values has no target after its context, and no term reads it (round
   2). The head of a meanstd backbone trains with the uni2ts split (the score
   code does this for each meanstd checkpoint).
+- Row 15. `--train-rollout-depth 0` keeps the align term of distance 1 only. With
+  `--train-rollout-reduce sum`, the other 3 distances at weight 10 leave the loss,
+  about 3 of 4 of its align terms (the last bins of the reference: 18.3 of 24.1).
 - Row 5. `--freq-emb-dim 0 --seasonality-emb-dim 0` also stops the mixup
   (`maybe_mixup` skips a model with no embedding), and the score code cannot
   load such a backbone. The tables at 0 remove the time scale with no other
@@ -283,9 +286,14 @@ misses: a follower that waits for a checkpoint writes its log only each
 - Row 4 has no window filter: a short context can give values of |z| in the
   hundreds after the context. If the run stops with NaN, a fallback is the
   filter of Moirai 2.0 (`--meanstd-z-max 100`), as a stated change.
-- Each run is one seed. The reference curve moves by up to 0.015 between
-  two stops (0.9412 at 125k, 0.9260 at 150k), so a row change smaller than
-  this is within the noise of one run.
+- The noise of one training comes from two full trainings of the reference
+  recipe (seed 1 and seed 2) at the same stop: `results/verdict_table.csv`
+  (scripts/verdict_table.py) gives each row its gap to the mean of the two
+  references, its range over the stops from 50k, the noise (the largest
+  full-training gap from 50k on) and the verdict. A row is "worse" only when
+  its smallest gap is above the noise. The reference alone moves by up to
+  0.015 between two stops (0.9412 at 125k, 0.9260 at 150k): that mixes the
+  noise with its own progress.
 - Row 4 trains on the row path of the trainer (`contrastive_objective`), as
   each meanstd run does. On the reference flags this path gives the losses
   of `forward_step` (`results/rowpath_cpu.txt`). Its GPU memory and speed on
@@ -315,23 +323,23 @@ Its `ckpt/` folder on elisa holds four loss files. The run moved to a new box tw
 
 Each run resumed only from a whole pair (backbone and optimizer). The lines "Resumed from <file> at step <step>" of the trainer logs (the box logs on elisa: `<run>/box_final_<box>/logs/train.log` and the earlier `logs_box*` folders):
 
-| Run | Resumed at |
+| Run | Resumed from (file name, the checkpoint of the run) |
 |---|---|
-| no synthetic series | 30k |
-| no crossfade series | 20k |
-| no mixup | 25k |
-| instance normalisation | step 250 and 5k |
-| no time-scale embedding | 35k |
-| TimesFM patch embedding | 10k |
-| no sphere | 35k |
-| no convolution | 30k, 50k (the move to a new box), 85k (the pause) |
-| no DropKey | 40k |
-| no dropout | 25k |
-| no EMA teacher | 10k and 15k |
-| no SIGReg on e | 40k |
-| no SIGReg on h | 30k and 85k (the pause) |
-| no L_rep | 35k |
-| L_align at distance 1 | 15k |
+| no synthetic series | `_30k.pth` (30k) |
+| no crossfade series | `_20k.pth` (20k) |
+| no mixup | `_25k.pth` (25k) |
+| instance normalisation | `_0k.pth` (step 250) and `_r2_5k.pth` (5k) |
+| no time-scale embedding | `_35k.pth` (35k) |
+| TimesFM patch embedding | `_10k.pth` (10k) |
+| no sphere | `_35k.pth` (35k) |
+| no convolution | `_30k.pth` (30k), `_r2_50k.pth` (50k, the move to a new box), `_r3_85k.pth` (85k, the pause) |
+| no DropKey | `_40k.pth` (40k) |
+| no dropout | `_25k.pth` (25k) |
+| no EMA teacher | `_10k.pth` (10k) and `_r2_15k.pth` (15k) |
+| no SIGReg on e | `_40k.pth` (40k) |
+| no SIGReg on h | `_30k.pth` (30k) and `_r2_85k.pth` (85k, the pause) |
+| no L_rep | `_35k.pth` (35k) |
+| L_align at distance 1 | `_15k.pth` (15k) |
 | second reference, no EMA teacher and no L_rep, no SIGReg | none |
 
 `check_loss_gaps.py` (`results/loss_coverage.txt`) joins the loss files of each run as the figures do: no run has a gap of more than 2 steps from step 1 to its last step.

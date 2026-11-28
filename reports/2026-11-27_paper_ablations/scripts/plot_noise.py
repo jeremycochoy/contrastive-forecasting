@@ -11,9 +11,11 @@ Right: the size of three kinds of gap between two scores, one dot per gap:
 
 Inputs (read only): the score files of #425 in hp64/ff/results (the reference and its
 cooldowns) and of REF2 in cf-482/ff/results (``score_<run>_bb<k>k_h30k_control.txt``).
-Output: plots/noise_of_one_training.png of the report.
+Output: plots/noise_of_one_training.png of the report. With --metric crps: the same
+figure from the GM-CRPS of results/gm_crps.csv, in noise_of_one_training_crps.png.
 
-Usage: python3 plot_noise.py [--ref-ff <folder>] [--ablation-ff <folder>] [--out <report folder>]
+Usage: python3 plot_noise.py [--metric mase|crps] [--ref-ff <folder>] [--ablation-ff <folder>]
+           [--crps-table <gm_crps.csv>] [--out <report folder>]
 """
 import argparse
 import importlib.util
@@ -59,7 +61,20 @@ def gaps(ref, ref2, cool1, cool2):
     return same(ref, ref2), same(cool1, cool2), (step, ks)
 
 
-def plot_curves(ax, ref, ref2, cools):
+def table_curves(path, metric):
+    """The curves from results/gm_crps.csv ({stop: value} of each): the reference, its
+    second training and the cooldowns, with the metric column."""
+    import csv
+    rows = {}
+    with open(path) as f:
+        for r in csv.DictReader(f):
+            rows.setdefault(r["series"], {})[int(r["stop_k"])] = float(r[metric])
+    cool = lambda s: rows.get(f"Reference cooldown {s}", {})
+    return (rows.get("Reference, seed 1", {}), rows.get("Reference, seed 2", {}),
+            [cool("cd100to1em6"), cool("cd125to1em6"), cool("cd125to1em6_seed2")])
+
+
+def plot_curves(ax, ref, ref2, cools, name="GM-MASE"):
     ax.plot(*zip(*ref.items()), color=REF_HUE, lw=2, marker="o", ms=5, label="reference, seed 1")
     if ref2:
         ax.plot(*zip(*ref2.items()), color=REF_HUE, lw=1.6, ls="--", marker="o", ms=5,
@@ -70,18 +85,18 @@ def plot_curves(ax, ref, ref2, cools):
             ax.plot(*zip(*points.items()), color=hue, lw=2, ls="--" if dashed else "-",
                     marker="o", ms=5, mfc="white" if dashed else hue, label=label)
     ax.set_xlabel("steps (thousands)", color=INK)
-    ax.set_ylabel("GM-MASE (lower is better)", color=INK)
+    ax.set_ylabel(f"{name} (lower is better)", color=INK)
     ax.set_title("The reference, its second training and its cooldowns", color=INK, fontsize=11)
     ax.legend(frameon=False, fontsize=9)
     style(ax)
 
 
-def plot_gaps(ax, kinds):
+def plot_gaps(ax, kinds, name="GM-MASE"):
     """One row of dots per kind of gap, with a mark at the median. The label gives the stops."""
     names = []
-    for y, (name, (values, stops), hue) in enumerate(kinds):
+    for y, (kind, (values, stops), hue) in enumerate(kinds):
         span = f"{min(stops)}k to {max(stops)}k" if stops else "no stop yet"
-        names.append(f"{name}\n({len(values)} gaps, {span})")
+        names.append(f"{kind}\n({len(values)} gaps, {span})")
         if not values:
             continue
         ax.plot(values, [y] * len(values), "o", color=hue, ms=8, mec="white", mew=1.5)
@@ -90,7 +105,7 @@ def plot_gaps(ax, kinds):
         ax.text(mid, y + 0.25, f"median {mid:.4f}", ha="center", fontsize=9, color=INK)
     ax.set_yticks(range(len(kinds)), names)
     ax.set_ylim(-0.6, len(kinds) - 0.3)
-    ax.set_xlabel("size of the gap in GM-MASE", color=INK)
+    ax.set_xlabel(f"size of the gap in {name}", color=INK)
     ax.set_title("How far two scores of the same recipe differ", color=INK, fontsize=11)
     style(ax)
 
@@ -99,19 +114,26 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--ref-ff", default=ABL.REF_FF)
     p.add_argument("--ablation-ff", default=ABL.ABLATION_FF)
+    p.add_argument("--metric", choices=("mase", "crps"), default="mase")
+    p.add_argument("--crps-table", type=Path, default=HERE.parent / "results" / "gm_crps.csv")
     p.add_argument("--out", type=Path, default=HERE.parent)
     a = p.parse_args(argv)
-    ref, ref2 = curve(a.ref_ff, REF), curve(a.ablation_ff, REF2)
-    cools = [curve(a.ref_ff, REF + suffix) for suffix, *_ in COOLDOWNS]
+    if a.metric == "crps":
+        ref, ref2, cools = table_curves(a.crps_table, "gm_crps")
+        name, png = "GM-CRPS", "noise_of_one_training_crps.png"
+    else:
+        ref, ref2 = curve(a.ref_ff, REF), curve(a.ablation_ff, REF2)
+        cools = [curve(a.ref_ff, REF + suffix) for suffix, *_ in COOLDOWNS]
+        name, png = "GM-MASE", "noise_of_one_training.png"
     full, seed, step = gaps(ref, ref2, cools[1], cools[2])
     fig, (left, right) = plt.subplots(1, 2, figsize=(13, 4.8), gridspec_kw={"width_ratios": [3, 2]})
-    plot_curves(left, ref, ref2, cools)
+    plot_curves(left, ref, ref2, cools, name)
     plot_gaps(right, [("the reference, stop to stop (progress and noise)", step, REF_HUE),
                       ("2 seeds of a cooldown, same stop", seed, ROW_HUE),
-                      ("2 full trainings, same stop", full, INK)])
+                      ("2 full trainings, same stop", full, INK)], name)
     fig.tight_layout()
     (a.out / "plots").mkdir(parents=True, exist_ok=True)
-    fig.savefig(a.out / "plots" / "noise_of_one_training.png", dpi=130)
+    fig.savefig(a.out / "plots" / png, dpi=130)
     plt.close(fig)
     for name, (values, stops) in (("full-training", full), ("cooldown seed", seed),
                                   ("reference stop to stop", step)):

@@ -40,3 +40,17 @@ def test_main_draws_the_figure_with_a_partial_second_training(tmp_path):
     write(abl_ff, noise.REF2, {10: 0.9748})
     noise.main(["--ref-ff", str(ref_ff), "--ablation-ff", str(abl_ff), "--out", str(out)])
     assert (out / "plots" / "noise_of_one_training.png").stat().st_size > 10_000
+
+
+def test_the_crps_figure_reads_the_crps_table(tmp_path):
+    import csv
+    table, out = tmp_path / "gm_crps.csv", tmp_path / "out"
+    with open(table, "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["series", "run", "stop_k", "gm_crps", "gm_mase", "configs"])
+        for series in ("Reference, seed 1", "Reference, seed 2", "Reference cooldown cd125to1em6",
+                       "Reference cooldown cd125to1em6_seed2"):
+            for k in (10, 50, 140, 150):
+                writer.writerow([series, "r", k, 0.66 + k / 1e5, 0.93, 97])
+    noise.main(["--metric", "crps", "--crps-table", str(table), "--out", str(out)])
+    assert (out / "plots" / "noise_of_one_training_crps.png").stat().st_size > 10_000
