@@ -35,3 +35,28 @@ train_forecasting_heads_shared.py: the copies time in each head -> test_a_shared
 train_forecasting_heads_shared.py: the state of the job is not restored -> test_each_head_of_a_shared_pass_takes_the_steps_of_its_solo_run
 eval_gift_eval_official.py: eval misses the block -> test_the_eval_builds_the_block_off_its_keys
 eval_gift_eval_official.py: eval ignores the hidden width -> test_the_eval_builds_the_block_off_its_keys
+
+The changes of fix round 2 (the code of commit 1d4553e2), with the same test file:
+
+train_forecasting_heads_shared.py: no wait for the GPU in a job that is not a latent run -> test_the_clock_of_each_job_waits_for_the_gpu
+train_forecasting_heads_shared.py: no wait for the GPU at the start of a job -> test_the_clock_of_each_job_waits_for_the_gpu
+train_forecasting_heads_shared.py: no wait for the GPU -> test_the_clock_of_each_job_waits_for_the_gpu
+compile_trial.py: a head with a cut score counts -> test_compile_stops_with_the_name_of_a_head_that_is_not_complete
+compile_trial.py: a head with other configs counts -> test_compile_stops_with_the_name_of_a_head_that_is_not_complete
+compile_trial.py: a head with no file counts -> test_compile_stops_with_the_name_of_a_head_that_is_not_complete
+compile_trial.py: a missing head is left out -> test_compile_stops_with_the_name_of_a_head_that_is_not_complete
+compile_trial.py: the first two seeds only -> test_the_shell_scripts_name_the_heads_as_the_jobs_do
+compile_trial.py: the control head with fewer configs -> test_compile_stops_with_no_probe_or_with_a_cut_control
+compile_trial.py: no probe is accepted -> test_compile_stops_with_no_probe_or_with_a_cut_control
+compile_trial.py: the probe of 29a4a81f -> test_the_speed_probe_is_in_the_folder_that_the_compile_reads
+compile_trial.py: one name only -> test_compile_names_each_head_that_is_not_complete
+compile_trial.py: the dry run flag is ignored -> test_compile_takes_a_dry_run_with_its_flag_only
+train_trial.sh: empty token variables -> test_the_trial_reads_the_stream_with_no_token
+train_trial.sh: the cached token of the machine -> test_the_trial_reads_the_stream_with_no_token
+train_trial.sh: the token of the environment -> test_the_trial_reads_the_stream_with_no_token
+train_trial.sh: a token file by default -> test_the_trial_reads_the_stream_with_no_token
+train_trial.sh: a token file gives no token -> test_a_token_file_gives_the_token_of_the_stream
+train_trial.sh: a second start empties the list of the jobs -> test_a_second_start_keeps_the_jobs_of_the_trial
+trial_env.sh: the probe in the old folder -> test_the_speed_probe_is_in_the_folder_that_the_compile_reads
+latent_head.py: copy j of the next position -> test_the_rolled_copies_use_the_feedback_of_the_eval
+forecasting_head.py: the rollout drops its first latent -> test_the_rolled_copies_are_an_approximation_of_the_eval_rollout

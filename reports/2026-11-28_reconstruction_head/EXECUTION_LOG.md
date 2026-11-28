@@ -46,6 +46,9 @@ values from its files.
 
 Selection rule (written on 2026-11-28, before any score). The candidates are the non-linear heads: block, block_wide, block_k3, block_wide_k3. `linear` is the floor and is not selected. For each variation, the score is the mean GM-Relative MASE over the 3 head seeds (97 configs, B4). The lowest mean wins. Two variations tie when the difference of their means is smaller than the larger of their two standard deviations over the seeds. Among tied variations, take the one with the fewest parameters, then the lower K. GM-Relative CRPS is reported and does not select. The GIFT-Eval scores select the variation, so the report states that the selection and the final curves use the same benchmark.
 
+`trial_variations.csv` gives the mean (`gm_mase`) and the sample standard
+deviation (`gm_mase_std`) of each variation.
+
 ## How to run it
 
 Use a frozen copy of the reviewed commit, because the eval processes read the
@@ -65,9 +68,26 @@ python3 compile_trial.py --out /tmp/contrastive-forecasting-486/reports/2026-11-
 
 The outputs go to `/home/jupyter/cf_runs/cf-486/trial/`.
 
+The 15 heads of the trial started on 2026-11-28 at 20:14 UTC. Their code is
+`code_29a4a81f_notoken`: commit 29a4a81f, with a `train_trial.sh` that reads
+the Hub with no token. The changes after this commit move no value of a head or
+of a score. Two parts must come from the reviewed commit:
+
+1. The speed probe of the control head. The clock of 29a4a81f does not wait for
+   the GPU in a control head, so its speed can be too high. After `TRAIN_END`,
+   start `GPU=0 bash train_trial.sh` of the reviewed commit (GPU 0 has the
+   heads). It trains no head again and writes a new probe in `probe_sync/`. No
+   script reads the probe of 29a4a81f (`probe/`). Other processes use this GPU
+   too, so the speeds of the heads and of the probe depend on their load.
+2. `compile_trial.py`. It stops, with the names, when one of the 15 heads is
+   not complete: a file is missing, or its configs are not the 97 configs of
+   the control head. It also stops with no probe in `probe_sync/`.
+
 - Smoke test (GPU 0 of elisa, 15 heads, 200 steps of 256 windows). The peak is
   2.6 GiB reserved. The steady state is about 3 steps/s. In each step, the
   backbone passes (with the copies) take 0.15 s, and the 15 heads take 0.18 s.
+  The trial itself has 2.80 GiB reserved. It has 3.1 steps/s at step 2,500, and
+  2.5 at step 5,000 with more processes on the GPU.
 - Memory. The GRU of the patch encoder takes 4.81 GiB for 256 windows: a linear
   head of #425 on the encoder alone has this peak. So a step runs passes of 128
   windows (`--pass-rows`). `EXTRA="--pass-rows 64"` halves the memory of a
@@ -75,8 +95,11 @@ The outputs go to `/home/jupyter/cf_runs/cf-486/trial/`.
   head (4.9 GiB reserved), and `PROBE_STEPS=0` stops it.
 - Token. The stream reads the Hub with no token (`TOKEN_FILE=none`, the
   default of `train_trial.sh`). Do not use the token of #482 or the old shared
-  token. `HF_HUB_DISABLE_IMPLICIT_TOKEN=1` stops the cached token of the
-  machine.
+  token. `train_trial.sh` removes the token variables, and
+  `HF_HUB_DISABLE_IMPLICIT_TOKEN=1` stops the cached token of the machine. A
+  test with a stub trainer reads the headers of the stream. The running trial
+  has empty variables, so its requests hold an empty token. The Hub accepts
+  them.
 - Scores. A score of a control head took 9 to 16 min on a GPU of elisa
   (11-25 to 11-27). `score_trial.sh` runs one head for each process. A
   rollout that several heads share is not small: it needs a change of the
@@ -84,6 +107,8 @@ The outputs go to `/home/jupyter/cf_runs/cf-486/trial/`.
 - The speed of the control head on its box is 7.85 steps/s for 30k steps (an
   RTX 5090: 15.6 steps/s at step 1,000 and 7.8 from step 3,000). The speed
   probe of `train_trial.sh` gives its speed on the machine of the trial.
+- Do not compare the eval time of the control head with those of the trial. It
+  is from another machine, and the trial scores two heads at once.
 - Step 4. `make_jobs.py --backbone <name>=<checkpoint>`, once for each
   backbone, gives the jobs of one process. Each backbone takes 64 MB.
   Rows 6 and 8 of #482 need the code of PR #484. In a merge of this branch
@@ -96,9 +121,12 @@ All on the CPU of elisa.
 
 | Check | Result | Record |
 |---|---|---|
-| `tests/test_486_residual_block_head.py` | 84 passed | the PR |
-| 34 changes of the code that each break one rule of the head, the loss, the trainer, the eval or the scripts | a test fails for each change | `results/mutations_cpu.txt` |
+| `tests/test_486_residual_block_head.py` (with `GIFT_EVAL`) | 101 passed | the PR |
+| The other tests of the shared trainer: `test_425_encoder_reconstruction.py`, `test_425_linear_head.py`, `test_freq_family.py`, `test_head_block_sizes.py` | 467 passed | the PR |
+| 56 changes of the code that each break one rule of the head, the loss, the trainer, the eval or the scripts (34, and 22 in fix round 2) | a test fails for each change | `results/mutations_cpu.txt` |
+| Copy j of the K = 3 training against step j of the B4 rollout, on the trial backbone and GIFT-Eval contexts | copy 0 is step 0. Copies 1, 2 and 3 differ by 9%, 14% and 17% of the norm of the step (mean of 271 pairs). The cosine is 0.996, 0.990 and 0.984 | `cf_runs/cf-486/checks/copy_difference.txt` and `.py` |
 | Existing heads: 21 kinds of head, solo and shared, 4 steps each, and 5 heads under B4 on 2 configs, on `origin/experiments` and on this branch | equal bit for bit | `results/nonregression_cpu.txt` |
 | The full test suite on `origin/experiments` and on this branch | 24 failed and 5,522 passed, then the same 24 failed and 5,605 passed | `results/full_suite_failures.txt` |
 | The heads learn: 5 heads, 300 steps of 32 windows of the real stream, real backbone | the loss on f^(0) goes from 0.43 (step 1) to 0.180 (block, block_wide), 0.183 (the k3 heads) and 0.185 (linear), mean of the last 100 steps. The control head has 0.175 at these steps, with 256 windows | `cf_runs/cf-486/sanity/` |
 | Dry run: `train_trial.sh` (15 heads, 4 steps of 8 windows of the real stream, and the probe), `score_trial.sh` (15 heads, 2 configs), `compile_trial.py` | exit code 0 | `results/dry_run_cpu.txt` |
+| Dry run of fix round 2, from a frozen copy of 1d4553e2, with a local corpus in place of the Hub | `train_trial.sh` and `score_trial.sh`: exit code 0. A second start trains no head. `compile_trial.py` stops with the 15 names, and passes with `--configs 2` | `results/dry_run_cpu.txt` |
