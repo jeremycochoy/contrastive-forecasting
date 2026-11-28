@@ -98,7 +98,11 @@ def plot_gaps(ax, kinds, name="GM-MASE"):
         names.append(f"{kind}\n({len(values)} gaps, {span})")
         if not values:
             continue
-        ax.plot(values, [y] * len(values), "o", color=hue, ms=8, mec="white", mew=1.5)
+        offsets = []
+        for v in values:  # dots of near-equal gaps sit above and below the line
+            near = sum(abs(v - u) < 4e-4 for u in values[:len(offsets)])
+            offsets.append(0.13 * ((near + 1) // 2) * (1 if near % 2 else -1) if near else 0.0)
+        ax.plot(values, [y + d for d in offsets], "o", color=hue, ms=8, mec="white", mew=1.5)
     ax.set_yticks(range(len(kinds)), names)
     ax.set_ylim(-0.6, len(kinds) - 0.3)
     ax.set_xlabel(f"size of the gap in {name}", color=INK)

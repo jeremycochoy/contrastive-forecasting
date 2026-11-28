@@ -35,5 +35,5 @@ From 35k to 45k steps, the reference (seed 1) used a stream module that the othe
 | No SIGReg on h | 0.9494 | +0.0191 | +0.0222 | 8 of 8 | worse | 0.6873 | +0.0278 | no clear difference |
 | No L_rep | 0.9583 | +0.0280 | +0.0074 | 6 of 8 | no clear difference | 0.6816 | +0.0221 | no clear difference |
 | L_align at distance 1 (removes 3 of the 4 align terms) | 1.0277 | +0.0974 | +0.0895 | 8 of 8 | worse | 0.7602 | +0.1007 | worse |
-| No EMA teacher, no L_rep | not scored yet | | +0.0161 | 6 of 6 | partial | not scored yet | | partial |
-| No SIGReg | not scored yet | | +0.0170 | 4 of 4 | partial | not scored yet | | partial |
+| No EMA teacher, no L_rep | not scored yet |  | +0.0161 | 6 of 6 | partial | not scored yet |  | partial |
+| No SIGReg | not scored yet |  | +0.0170 | 4 of 4 | partial | not scored yet |  | partial |
