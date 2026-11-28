@@ -25,11 +25,11 @@ def test_the_three_kinds_of_gap():
     ref = {10: 0.98, 50: 0.93, 75: 0.94, 100: 0.935}
     ref2 = {10: 0.97, 50: 0.935}
     cool1, cool2 = {140: 0.926, 150: 0.937}, {140: 0.927, 150: 0.931}
-    full, seed, step = noise.gaps(ref, ref2, cool1, cool2, [ref, cool1])
-    assert full == pytest.approx([0.01, 0.005])
-    assert seed == pytest.approx([0.001, 0.006])
-    # From 50k on: 50 -> 75 and 75 -> 100 of the reference, 140 -> 150 of the cooldown
-    assert step == pytest.approx([0.01, 0.005, 0.011])
+    (full, full_stops), (seed, seed_stops), (step, _) = noise.gaps(ref, ref2, cool1, cool2)
+    assert full == pytest.approx([0.01, 0.005]) and full_stops == [10, 50]
+    assert seed == pytest.approx([0.001, 0.006]) and seed_stops == [140, 150]
+    # From 50k on: 50 -> 75 and 75 -> 100 of the reference only (no cooldown)
+    assert step == pytest.approx([0.01, 0.005])
 
 
 def test_main_draws_the_figure_with_a_partial_second_training(tmp_path):

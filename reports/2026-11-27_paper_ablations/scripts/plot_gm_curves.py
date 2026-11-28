@@ -15,10 +15,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-# (series of gm_crps.csv, label, colour)
-SERIES = [("Reference, seed 1", "Ours, 6+6 layers, width 320 (dark green)", "#1b7837"),
-          ("Joint loss, tau 0.3 (6+6, width 320)", "Ours, joint loss, τ = 0.3, 6+6 layers, width 320", "#7fbf7b"),
-          ("Moirai copy, width 384", "Moirai-style, width 384", "#d55e00")]
+# (series of gm_crps.csv, label, colour, line style); the second reference is seed 2
+SERIES = [("Reference, seed 1", "Ours, 6+6 layers, width 320 (dark green), seed 1", "#1b7837", "-"),
+          ("Reference, seed 2", "Ours, 6+6 layers, width 320 (dark green), seed 2", "#1b7837", "--"),
+          ("Joint loss, tau 0.3 (6+6, width 320)", "Ours, joint loss, τ = 0.3, 6+6 layers, width 320",
+           "#7fbf7b", "-"),
+          ("Moirai copy, width 384", "Moirai-style, width 384", "#d55e00", "-")]
 PANELS = [("gm_mase", "GM-MASE"), ("gm_crps", "GM-CRPS")]
 TICKS = [10, 25, 50, 75, 100, 125, 166]
 INK, GRID = "#191919", "#e6e6e6"
@@ -38,10 +40,11 @@ def main(argv=None):
     rows = read(a.table)
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.8))
     for ax, (key, name) in zip(axes, PANELS):
-        for series, label, colour in SERIES:
+        for series, label, colour, dash in SERIES:
             points = sorted((k, float(r[key])) for (s, k), r in rows.items() if s == series)
             if points:
-                ax.plot(*zip(*points), color=colour, lw=2, marker="o", ms=5, label=label)
+                ax.plot(*zip(*points), color=colour, ls=dash, lw=2, marker="o", ms=5,
+                        mfc="white" if dash == "--" else colour, label=label)
         if key == "gm_mase":  # in CRPS the naive (1) would flatten the curves (0.65 to 0.75)
             ax.axhline(1.0, color="#8c8c8c", ls=":", lw=1.2, label="seasonal naive")
         ax.set_xscale("log")

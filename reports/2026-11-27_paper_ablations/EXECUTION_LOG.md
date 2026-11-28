@@ -306,3 +306,32 @@ Both run on `code_c886f88e` with the follower of the 13 rows (`ff_code_f14b0a5e`
 ## The loss files of the no-convolution run
 
 Its `ckpt/` folder on elisa holds four loss files. The run moved to a new box twice, and the second new box used the leg name `_r2` again (85,001 to 166,000), which the copy of the first box's `_r2` (30,001 to 50,900) had on elisa. The first box's leg is kept as `_r20`. The loss figures read all four files: `_losses` (1 to 30,200), `_r20` (30,001 to 50,900), `_r3` (50,001 to 85,100), `_r2` (85,001 to 166,000), so they cover each step.
+
+## The no-SIGReg run (11-28)
+
+`g166b_w320e6f6_ab17_no_sigreg` (row 17) is the run of the user without SIGReg on e and without SIGReg on h (the changes of the two SIGReg rows together). It runs on `code_c886f88e` with the score folder `ff_code_f14b0a5e`. `cpu_check.py rows` on its script: exit code 0 after 3 steps, with the `sigreg_e` and `sigreg_h` columns empty. Its box `cf-482-ab17` (Oregon) passed the setup checks and started at 10:47 UTC on 11-28 (supervisor 3797). Two earlier boxes were given up before they started: a Minnesota one was preempted, and a Bulgarian one had a slow Hub stream (7.7 MB/s against 57 MB/s on the reference box).
+
+## The resumes of the runs
+
+Each run resumed only from a whole pair (backbone and optimizer). The lines "Resumed from <file> at step <step>" of the trainer logs (the box logs on elisa: `<run>/box_final_<box>/logs/train.log` and the earlier `logs_box*` folders):
+
+| Run | Resumed at |
+|---|---|
+| no synthetic series | 30k |
+| no crossfade series | 20k |
+| no mixup | 25k |
+| instance normalisation | step 250 and 5k |
+| no time-scale embedding | 35k |
+| TimesFM patch embedding | 10k |
+| no sphere | 35k |
+| no convolution | 30k, 50k (the move to a new box), 85k (the pause) |
+| no DropKey | 40k |
+| no dropout | 25k |
+| no EMA teacher | 10k and 15k |
+| no SIGReg on e | 40k |
+| no SIGReg on h | 30k and 85k (the pause) |
+| no L_rep | 35k |
+| L_align at distance 1 | 15k |
+| second reference, no EMA teacher and no L_rep, no SIGReg | none |
+
+`check_loss_gaps.py` (`results/loss_coverage.txt`) joins the loss files of each run as the figures do: no run has a gap of more than 2 steps from step 1 to its last step.

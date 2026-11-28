@@ -6,7 +6,8 @@ at their stops. Each cooldown starts from its stop on the reference curve.
 Right: the size of three kinds of gap between two scores, one dot per gap:
   - two full trainings of the reference at the same stop (the reference and REF2);
   - two seeds of the cooldown from 125k at the same stop (they share the first 125k steps);
-  - one run between two neighbouring stops from 50k on (the reference and the cooldowns).
+  - the reference between two neighbouring stops from 50k on: its own training progress
+    and the noise together (the cooldowns are out: their learning rate falls).
 
 Inputs (read only): the score files of #425 in hp64/ff/results (the reference and its
 cooldowns) and of REF2 in cf-482/ff/results (``score_<run>_bb<k>k_h30k_control.txt``).
@@ -49,14 +50,13 @@ def curve(ff, run):
     return {k: v for k in STOPS if (v := score(ff, run, k)) is not None}
 
 
-def gaps(ref, ref2, cool1, cool2, runs):
-    """(full-training gaps, cooldown seed gaps, neighbouring-stop gaps from 50k on)."""
-    same = lambda a, b: [abs(a[k] - b[k]) for k in a if k in b]
-    step = []
-    for run in runs:
-        ks = [k for k in run if k >= 50]
-        step += [abs(run[b] - run[a]) for a, b in zip(ks, ks[1:])]
-    return same(ref, ref2), same(cool1, cool2), step
+def gaps(ref, ref2, cool1, cool2):
+    """(full-training gaps, cooldown seed gaps, the reference's neighbouring-stop gaps from 50k on),
+    each with the stops it covers."""
+    same = lambda a, b: ([abs(a[k] - b[k]) for k in a if k in b], [k for k in a if k in b])
+    ks = [k for k in ref if k >= 50]
+    step = [abs(ref[b] - ref[a]) for a, b in zip(ks, ks[1:])]
+    return same(ref, ref2), same(cool1, cool2), (step, ks)
 
 
 def plot_curves(ax, ref, ref2, cools):
@@ -77,10 +77,11 @@ def plot_curves(ax, ref, ref2, cools):
 
 
 def plot_gaps(ax, kinds):
-    """One row of dots per kind of gap, with a mark at the median."""
+    """One row of dots per kind of gap, with a mark at the median. The label gives the stops."""
     names = []
-    for y, (name, values, hue) in enumerate(kinds):
-        names.append(f"{name}\n({len(values)} gaps)")
+    for y, (name, (values, stops), hue) in enumerate(kinds):
+        span = f"{min(stops)}k to {max(stops)}k" if stops else "no stop yet"
+        names.append(f"{name}\n({len(values)} gaps, {span})")
         if not values:
             continue
         ax.plot(values, [y] * len(values), "o", color=hue, ms=8, mec="white", mew=1.5)
@@ -102,18 +103,19 @@ def main(argv=None):
     a = p.parse_args(argv)
     ref, ref2 = curve(a.ref_ff, REF), curve(a.ablation_ff, REF2)
     cools = [curve(a.ref_ff, REF + suffix) for suffix, *_ in COOLDOWNS]
-    full, seed, step = gaps(ref, ref2, cools[1], cools[2], [ref] + cools)
+    full, seed, step = gaps(ref, ref2, cools[1], cools[2])
     fig, (left, right) = plt.subplots(1, 2, figsize=(13, 4.8), gridspec_kw={"width_ratios": [3, 2]})
     plot_curves(left, ref, ref2, cools)
-    plot_gaps(right, [("1 run, neighbouring stops from 50k", step, REF_HUE),
+    plot_gaps(right, [("the reference, stop to stop (progress and noise)", step, REF_HUE),
                       ("2 seeds of a cooldown, same stop", seed, ROW_HUE),
                       ("2 full trainings, same stop", full, INK)])
     fig.tight_layout()
     (a.out / "plots").mkdir(parents=True, exist_ok=True)
     fig.savefig(a.out / "plots" / "noise_of_one_training.png", dpi=130)
     plt.close(fig)
-    print(f"full-training gaps {[round(v, 4) for v in full]}; cooldown seed gaps "
-          f"{[round(v, 4) for v in seed]}; neighbouring-stop gaps {[round(v, 4) for v in step]}")
+    for name, (values, stops) in (("full-training", full), ("cooldown seed", seed),
+                                  ("reference stop to stop", step)):
+        print(f"{name} gaps {[round(v, 4) for v in values]} at the stops {stops}")
 
 
 if __name__ == "__main__":
