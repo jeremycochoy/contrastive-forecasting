@@ -20,6 +20,10 @@ weights and one backbone pass in each step (``HeadJob.pass_key``). Each head
 then steps alone on the frozen latents, and frees its graph before the next
 head. Jobs on several backbones can be in one process.
 
+The clock of the speed record waits for the work of the GPU before and after
+the work of each job (:class:`Clock`), a control head too. So the times of two
+jobs compare. The wait changes no value.
+
 Usage:
     python scripts/train_forecasting_heads_shared.py --jobs jobs.jsonl
 """
@@ -146,16 +150,15 @@ def step_groups(members):
 
 
 class Clock:
-    """The seconds between two calls of :meth:`lap`. With ``sync``, each call
-    waits for the work of the GPU."""
+    """The seconds between two calls of :meth:`lap`. Each call waits for the
+    work of the GPU."""
 
-    def __init__(self, device, sync):
+    def __init__(self, device):
         self.device, self.last = device, 0.0
-        self.sync = sync and device.type == "cuda"
         self.lap()
 
     def lap(self):
-        if self.sync:
+        if self.device.type == "cuda":
             torch.cuda.synchronize(self.device)
         before, self.last = self.last, time.time()
         return self.last - before
@@ -165,7 +168,7 @@ def step_group(group, step, batch):
     """One step of each member of a group: one backbone pass for the batch,
     the rolled copies that a member reads, then each head alone."""
     first = group[0].job
-    clock = Clock(first.device, sync=first.latent_run)
+    clock = Clock(first.device)
     if not first.latent_run:
         with group[0].turn() as job:
             job.train_step(step, own_copy(batch))

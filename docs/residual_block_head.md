@@ -36,6 +36,21 @@ normalised feedback of the eval. Copy j at position t decodes patch
 t + 1 + j. The loss is the mean of the K + 1 pinball losses, and the loss CSV
 gets one more column for each copy.
 
+The K = 3 training uses the forecaster's own copies in place of the encoder
+prefix, so it does not use the B4 rollout. The encoder prefix is the encoder
+latents of the patches 0 to t. The rollout keeps it and adds one latent in each
+step. A copy reads the previous copy in its place, as if each forecast latent
+were the encoder latent of its patch (the fixed-point approximation). So one
+pass gives a copy at all positions.
+
+- Copy 0 is step 0 of the rollout. Copies 1, 2 and 3 are not steps 1, 2 and 3.
+- On the trial backbone of #486, the difference is 9%, 14% and 17% of the norm
+  of the step. The cosine of a copy and its step is 0.996, 0.990 and 0.984.
+  These are means over 271 pairs of a GIFT-Eval context and a position t.
+- A test gives the difference on a small backbone, and its cause.
+- With no latent sphere, the norm of the feedback also differs. A copy takes
+  the mean norm of its window, and the rollout takes that of its context.
+
 ## One backbone pass for several heads
 
 A run with `--head-arch resblock`, or a linear head with
@@ -60,7 +75,8 @@ a head with a mask or a point head.
 Each run writes `<run>_speed.json`: the steps per second, the wall time and
 the number of heads in the process. In the shared trainer, `pass_seconds` and
 `head_seconds` give the cost of one head alone: its backbone passes, and its
-own steps. The eval logs its wall time.
+own steps. Their clock waits for the work of the GPU, for each kind of head.
+The eval logs its wall time.
 
 ## The score
 

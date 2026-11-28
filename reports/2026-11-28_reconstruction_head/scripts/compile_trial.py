@@ -1,10 +1,12 @@
 """Compile the trial of #486: the score, the loss and the speed of each head.
 
 Reads the folder of train_trial.sh and score_trial.sh, and the control head
-of #425 (the transformer head of the same backbone, 30k steps). Writes into
+of #425 (the transformer head of the same backbone, 30k steps). It stops, with
+the names, when one of the 15 heads (5 variations x 3 seeds) is not complete:
+a file is missing, or the score is not that of the 97 configs of the control
+head. So each mean is over the same seeds and the same configs. Writes into
 the report folder:
-  results/trial_scores.csv      one line for each head with a score, then the
-                                control head
+  results/trial_scores.csv      one line for each head, then the control head
   results/trial_variations.csv  the mean and the standard deviation of each
                                 variation over its head seeds
   plots/trial_mase_by_horizon.png  for each config, the MASE of a head divided
@@ -23,12 +25,15 @@ The columns of trial_scores.csv:
   compute_steps_per_second, compute_seconds
                      the cost of this head alone: its backbone passes and its
                      own steps, with no wait for the stream. For the control
-                     head, from the speed probe on the machine of the trial.
+                     head, from the speed probe on the machine of the trial
+                     (the folder probe_sync). The probe of commit 29a4a81f (the
+                     folder probe) did not wait for the GPU: no line reads it.
   eval_seconds       the sum of the times of the configs in the eval log
   device             the machine of the training. The control head has its
                      train and eval times from its box.
 
-Usage: python3 compile_trial.py [--base <folder>] [--out <report folder>]
+Usage:     python3 compile_trial.py [--base <folder>] [--out <report folder>]
+A dry run: the same with --steps 4 --configs 2
 """
 import argparse
 import csv
@@ -43,7 +48,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent.parent
 sys.path[:0] = [str(REPO), str(HERE)]
 
-from make_jobs import TRIAL  # noqa: E402
+from make_jobs import SEEDS, TRIAL, head_tag  # noqa: E402
 from src.gift_scores import (CRPS_COLUMN, MASE_COLUMN,  # noqa: E402
                              gm_relative_mase, read_column)
 
@@ -51,16 +56,63 @@ BASE = Path("/home/jupyter/cf_runs/cf-486/trial")
 NAIVE = REPO / "paper" / "data" / "gift_eval" / "seasonal_naive.csv"
 RUN = ("g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_"
        "rollfix_wu10k")
+NAME = f"{RUN}_bb166k"                 # the backbone in a tag (trial_env.sh)
 HP64 = Path("/home/jupyter/cf_runs/hp64/ff")
 CONTROL = HP64 / "heads" / "eval" / f"{RUN}_bb166k_h30k_control"
 CONTROL_LOG = (HP64 / "results_box_1124g320cd" / "waves"
                / "multi_bb166k_1126_111234_3GUS" / "train.log")
-TAG = re.compile(r"_h(?P<steps>\d+k?)_(?P<variation>.+)_s(?P<seed>\d+)$")
+PROBE = "probe_sync"                   # the speed probe of train_trial.sh
+CONFIGS = 97
 LAST = 1000
 PATCH = 16
 # The columns of trial_variations.csv that get a mean and a deviation.
 MEANS = ["gm_mase", "gm_crps", "train_loss", "train_loss_f0",
          "compute_steps_per_second", "eval_seconds"]
+
+
+def trial_heads(steps):
+    """``(tag, variation, seed)`` of each of the 15 heads of the trial."""
+    return [(head_tag(NAME, steps, v, s), v, s) for v in TRIAL for s in SEEDS]
+
+
+def config_problems(table, reference, count):
+    """Why a result table is not that of ``count`` configs of ``reference``."""
+    configs = read_column(table, MASE_COLUMN).keys()
+    other = ", ".join(sorted(configs - reference))
+    return [problem for problem, found in (
+        (f"{len(configs)} configs, not {count}", len(configs) != count),
+        (f"not in the control head: {other}", other)) if found]
+
+
+def head_problems(folder, reference, count):
+    """Why a head is not complete: a file that this script reads is missing,
+    or the configs of the score are not those of the control head."""
+    table, run = folder / "gift" / "all_results.csv", f"qhead_{folder.name}"
+    names = ("gift/all_results.csv", "gift/shard_0/shard.log",
+             f"{run}_losses.csv", f"{run}_speed.json")
+    problems = [f"no {name.replace(run, 'qhead')}" for name in names
+                if not (folder / name).is_file()]
+    if table.is_file():
+        problems += config_problems(table, reference, count)
+    return problems
+
+
+def check_trial(base, control, steps, count):
+    """SystemExit with the name of each head that is not complete. ``count``
+    is the number of configs of each head: 97, or fewer in a dry run."""
+    table = control / "gift" / "all_results.csv"
+    reference = read_column(table, MASE_COLUMN).keys()
+    problems = {"control": config_problems(table, reference, CONFIGS)}
+    probes = list((base / PROBE).glob("*/*_speed.json"))
+    if len(probes) != 1:
+        problems["control"].append(
+            f"{len(probes)} speed probes in {base / PROBE}, not 1")
+    for tag, variation, seed in trial_heads(steps):
+        problems[f"{variation}_s{seed}"] = head_problems(
+            base / "heads" / tag, reference, count)
+    lines = [f"{name}: {', '.join(x)}" for name, x in problems.items() if x]
+    if lines:
+        raise SystemExit("The trial is not complete:\n  " + "\n  ".join(lines))
 
 
 def scores(gift):
@@ -103,11 +155,11 @@ def speed(record):
             "device": record["device"]}
 
 
-def head_line(folder):
+def head_line(folder, variation, seed):
     """The line of one scored head."""
-    tag, match = folder.name, TAG.search(folder.name)
-    return {"head": tag, "variation": match["variation"],
-            "seed": match["seed"], **scores(folder / "gift"),
+    tag = folder.name
+    return {"head": tag, "variation": variation, "seed": seed,
+            **scores(folder / "gift"),
             **losses(folder / f"qhead_{tag}_losses.csv"),
             **speed(json.loads(
                 (folder / f"qhead_{tag}_speed.json").read_text())),
@@ -116,7 +168,7 @@ def head_line(folder):
 
 def control_line(control, log, probe):
     """The line of the control head. Its speed on the trial machine comes
-    from the speed probe, scaled to the 30k steps of the head."""
+    from the one speed probe, scaled to the 30k steps of the head."""
     text = log.read_text()
     (path,) = control.glob("qhead_*_losses.csv")
     steps = sum(1 for _ in open(path)) - 1
@@ -128,11 +180,10 @@ def control_line(control, log, probe):
             "steps_per_second": rate, "train_seconds": steps / rate, "jobs": 1,
             "eval_seconds": eval_seconds(control / "gift"),
             "device": "RTX 5090, the box of #425"}
-    for path in probe.glob("*/*_speed.json"):
-        compute = json.loads(path.read_text())["compute_steps_per_second"]
-        line.update(compute_steps_per_second=compute,
-                    compute_seconds=steps / compute)
-    return line
+    (path,) = probe.glob("*/*_speed.json")
+    compute = json.loads(path.read_text())["compute_steps_per_second"]
+    return dict(line, compute_steps_per_second=compute,
+                compute_seconds=steps / compute)
 
 
 def variation_lines(lines):
@@ -256,23 +307,22 @@ def main(argv=None):
     p.add_argument("--out", type=Path, default=HERE.parent)
     p.add_argument("--control", type=Path, default=CONTROL)
     p.add_argument("--control-log", type=Path, default=CONTROL_LOG)
+    p.add_argument("--steps", type=int, default=30000,
+                   help="the steps of the heads, in their tags")
+    p.add_argument("--configs", type=int, default=CONFIGS,
+                   help="the configs of each head (a dry run scores fewer)")
     a = p.parse_args(argv)
-    scored = sorted(a.base.glob("heads/*/gift/all_results.csv"))
-    lines = [head_line(path.parent.parent) for path in scored]
-    if not lines:
-        raise SystemExit(f"no scored head in {a.base}/heads")
-    lines.sort(key=lambda x: (TRIAL.index(x["variation"]), x["seed"]))
-    control = control_line(a.control, a.control_log, a.base / "probe")
-    for line in lines:
-        if line["configs"] != control["configs"]:
-            print(f"WARNING: {line['head']} has {line['configs']} configs, the "
-                  f"control head has {control['configs']}")
+    check_trial(a.base, a.control, a.steps, a.configs)
+    lines = [head_line(a.base / "heads" / tag, variation, seed)
+             for tag, variation, seed in trial_heads(a.steps)]
+    control = control_line(a.control, a.control_log, a.base / PROBE)
     write_csv(lines + [control], a.out / "results" / "trial_scores.csv")
     write_csv(variation_lines(lines + [control]),
               a.out / "results" / "trial_variations.csv")
     figure(ratios(a.base, lines, a.control), lines,
            a.out / "plots" / "trial_mase_by_horizon.png")
-    print(f"{len(lines)} heads and the control head -> {a.out}")
+    print(f"{len(lines)} heads of {a.configs} configs and the control head -> "
+          f"{a.out}")
 
 
 if __name__ == "__main__":

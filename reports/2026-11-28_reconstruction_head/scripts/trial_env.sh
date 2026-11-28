@@ -13,7 +13,7 @@ SEEDS="${SEEDS:-20260722,20260723,20260724}"           # the head seeds
 STEPS="${STEPS:-30000}"
 GPU="${GPU:-1}"
 DEVICE="${DEVICE:-cuda}"                               # cuda, or cpu for a dry run
-HEADS="$BASE/heads"; RES="$BASE/results"; LOGS="$BASE/logs"
+HEADS="$BASE/heads"; RES="$BASE/results"; LOGS="$BASE/logs"; PROBE="$BASE/probe_sync"
 if [ $(( STEPS % 1000 )) -eq 0 ]; then HK="$(( STEPS / 1000 ))k"; else HK="$STEPS"; fi
 
 log(){ echo "[$(date '+%m-%d %H:%M:%S')] [cf-486] $*"; }

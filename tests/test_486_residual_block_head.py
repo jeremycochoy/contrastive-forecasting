@@ -6,12 +6,14 @@ Groups, all on the CPU:
 1. The head: the block of TimesFM in the other direction, and its output at
    position t reads the latent at position t only.
 2. The frozen latents and the loss: the rolled copies with the feedback of
-   the eval, the target of each copy, the padding, one loss at depth 0 with
-   the forecast branch, the head bank, and the draws of the rows.
+   the eval and their difference from its rollout, the target of each copy,
+   the padding, one loss at depth 0 with the forecast branch, the head bank,
+   and the draws of the rows.
 3. The head trainer: the flags and their refusals, the kinds of backbone,
    the seed of the head, the speed record, and the control head as before.
-4. The shared trainer: one backbone pass for each backbone and step, and
-   each head takes the steps of its solo run, bit for bit.
+4. The shared trainer: one backbone pass for each backbone and step, each
+   head takes the steps of its solo run, bit for bit, and the clock of each
+   job waits for the GPU.
 5. The eval: the head off its keys, B4 one window at a time and in batches,
    the bank of a mean/std backbone, and the wall time.
 6. The scripts of the report.
@@ -19,11 +21,16 @@ Groups, all on the CPU:
 
 from __future__ import annotations
 
+import contextlib
 import csv
+import hashlib
 import importlib.util
 import json
+import os
+import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -201,6 +208,33 @@ def test_the_rolled_copies_use_the_feedback_of_the_eval(make):
         assert torch.allclose(got, copy.squeeze(2), atol=1e-5)
     assert not torch.allclose(group.copies[1], group.copies[3])
     assert not any(t.requires_grad for t in group.copies)
+
+
+def test_the_rolled_copies_are_an_approximation_of_the_eval_rollout():
+    """Copy j at position t and step j of the B4 rollout on the patches 0 to t
+    decode the same patch. Copy 0 is step 0. The next copies are not the
+    steps: the size of the difference, as a share of the norm of the step, is
+    7%, 17% and 27% on this backbone (random weights).
+
+    The cause is the prefix. The rollout keeps the encoder latents of the
+    patches 0 to t, and a copy reads the previous copy in their place. With the
+    previous copy as its prefix, the rollout gives the copy."""
+    model, sizes = sphere_model(), []
+    (group,) = one_size(model, depth=3)
+    for t in (15, 31, 47, 63):
+        context = windows()[:, :(t + 1) * W]
+        e_ctx, _ = extract_encoder_latents(model, context, **LABELS)
+        steps = rollout_latent(model, e_ctx, 4)
+        copies = torch.stack([c[:, t] for c in group.copies], 1)
+        size = (copies - steps).norm(dim=-1) / steps.norm(dim=-1)
+        sizes.append(size[context[:, -1, 0] != 0])      # no padding at patch t
+        for previous, copy in zip(group.copies, group.copies[1:]):
+            (first,) = rollout_latent(model, previous[:, :t + 1], 1).unbind(1)
+            assert torch.allclose(first, copy[:, t], atol=1e-5)
+    sizes = torch.cat(sizes)
+    assert sizes[:, 0].max() < 1e-5 and sizes[:, 1:].min() > 0.02
+    np.testing.assert_allclose(sizes.mean(0), [0, 0.0723, 0.1671, 0.2728],
+                               atol=5e-4)
 
 
 def test_a_smaller_depth_reads_the_first_copies_of_a_larger_one():
@@ -647,6 +681,39 @@ def test_the_frozen_latents_hold_no_graph(tmp_path, corpus_flags):
     assert all(t.grad_fn is None and not t.requires_grad for t in tensors)
 
 
+class GpuMember:
+    """The stub of a job on a GPU. Each call of the job, and each wait for the
+    GPU, goes into ``events``."""
+
+    def __init__(self, events, latent):
+        self.job, self.events = self, events
+        self.latent_run, self.depth = latent, 0
+        self.device = torch.device("cuda")
+        self.pass_seconds = self.head_seconds = 0.0
+
+    def __getattr__(self, name):
+        return lambda *_: self.events.append(name)
+
+    @contextlib.contextmanager
+    def turn(self):
+        yield self
+
+
+@pytest.mark.parametrize("latent,calls", [
+    (False, ["train_step"]),
+    (True, ["frozen_pass", "roll", "latent_step"])])
+def test_the_clock_of_each_job_waits_for_the_gpu(monkeypatch, latent, calls):
+    """The GPU ends its work after the call that starts it. Without a wait at
+    both ends of a job, the work that it starts last (the backward pass and
+    the optimizer step) can end during the wait for the stream, and no clock
+    counts it. The control head is a job that is not a latent run."""
+    shared, events = load_shared_trainer(), []
+    monkeypatch.setattr(torch.cuda, "synchronize",
+                        lambda device: events.append("wait"))
+    shared.step_group([GpuMember(events, latent)], 1, torch.zeros(1))
+    assert events == ["wait"] + [e for call in calls for e in (call, "wait")]
+
+
 @pytest.fixture(scope="module")
 def solo_and_shared(tmp_path_factory, corpus_flags):
     """The five variations on one backbone with a second head seed, the two
@@ -942,6 +1009,92 @@ def test_the_shell_scripts_name_the_heads_as_the_jobs_do(make_jobs):
     *tags, name = r.stdout.split()
     assert tags == [make_jobs.head_tag(name, 30000, v, s)
                     for v in make_jobs.TRIAL for s in make_jobs.SEEDS]
+    # The heads that the compile reads.
+    heads = load_script("compile_trial").trial_heads(30000)
+    assert [tag for tag, _, _ in heads] == tags
+
+
+# In place of python3 for train_trial.sh: make_jobs.py runs, and the trainer
+# becomes the header of the requests that its stream sends. It prints no token
+# of the machine.
+STUB_PYTHON = """#!/bin/bash
+case "$*" in
+  *make_jobs.py*) exec {python} "$@" ;;
+esac
+exec {python} -c "
+from src.gift_pretrain import _session_and_headers
+header = _session_and_headers()[1].get('authorization')
+known = (None, 'Bearer ', 'Bearer hf_file')
+print('authorization:', header if header in known else 'another token')"
+"""
+
+
+def train_trial(tmp_path, **settings):
+    """train_trial.sh with the stub trainer, for one head of a stub backbone.
+    The machine has a token in each place where the Hub client looks."""
+    bin_dir, backbone = tmp_path / "bin", tmp_path / "bb.pth"
+    bin_dir.mkdir(exist_ok=True)
+    (bin_dir / "python3").write_text(STUB_PYTHON.format(python=sys.executable))
+    (bin_dir / "python3").chmod(0o755)
+    backbone.write_text("a backbone")
+    (tmp_path / "cached").write_text("hf_cached")
+    tokens = dict.fromkeys(("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN",
+                            "HUGGINGFACE_TOKEN"), "hf_environment")
+    env = {k: v for k, v in os.environ.items() if k not in (
+        "CODE", "EXTRA", "BATCH", "STREAM_LOCK", "TOKEN_FILE",
+        "HF_HUB_DISABLE_IMPLICIT_TOKEN")}
+    env.update(tokens, HF_TOKEN_PATH=str(tmp_path / "cached"),
+               PATH=f"{bin_dir}:{os.environ['PATH']}", DEVICE="cpu",
+               BB=str(backbone), BASE=str(tmp_path / "trial"), STEPS="4",
+               BB_SHA=hashlib.sha256(b"a backbone").hexdigest(),
+               VARIATIONS="linear", SEEDS="20260722", PROBE_STEPS="0")
+    env.update(settings)
+    r = subprocess.run(["bash", str(REPORT / "scripts" / "train_trial.sh")],
+                       capture_output=True, text=True, env=env, timeout=300)
+    return r, tmp_path / "trial" / "logs"
+
+
+def test_the_trial_reads_the_stream_with_no_token(tmp_path):
+    """The stream sends no token of the environment and no cached token: its
+    requests have no authorization header."""
+    pytest.importorskip("huggingface_hub")
+    r, logs = train_trial(tmp_path)
+    assert "train train: rc=0" in r.stdout, r.stdout + r.stderr
+    assert (logs / "train.log").read_text() == "authorization: None\n"
+
+
+def test_a_token_file_gives_the_token_of_the_stream(tmp_path):
+    pytest.importorskip("huggingface_hub")
+    (tmp_path / "token.txt").write_text("hf_file\n")
+    r, logs = train_trial(tmp_path, TOKEN_FILE=str(tmp_path / "token.txt"))
+    assert "train train: rc=0" in r.stdout, r.stdout + r.stderr
+    assert (logs / "train.log").read_text() == "authorization: Bearer hf_file\n"
+    r, _ = train_trial(tmp_path, TOKEN_FILE=str(tmp_path / "absent.txt"))
+    assert r.returncode == 2 and "ABORT: no token file" in r.stdout
+
+
+def test_the_speed_probe_is_in_the_folder_that_the_compile_reads(tmp_path):
+    pytest.importorskip("huggingface_hub")
+    _, logs = train_trial(tmp_path, PROBE_STEPS="3")
+    (job,) = map(json.loads, (logs / "probe.jsonl").read_text().splitlines())
+    folder = tmp_path / "trial" / load_script("compile_trial").PROBE
+    assert Path(flag_dict(job)["--save-dir"]).parent == folder
+
+
+def test_a_second_start_keeps_the_jobs_of_the_trial(tmp_path):
+    """The Runner starts the script again for the speed probe. No head trains
+    again, and the list of the jobs stays."""
+    pytest.importorskip("huggingface_hub")
+    _, logs = train_trial(tmp_path)
+    jobs = (logs / "train.jsonl").read_text()
+    (job,) = map(json.loads, jobs.splitlines())
+    folder = Path(flag_dict(job)["--save-dir"])
+    folder.mkdir(parents=True)
+    (folder / f"qhead_{folder.name}_final.pth").write_text("a head")
+    r, _ = train_trial(tmp_path, PROBE_STEPS="3")
+    assert "SKIP train" in r.stdout and "train probe: rc=0" in r.stdout
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert (logs / "train.jsonl").read_text() == jobs
 
 
 def naive_table():
@@ -987,15 +1140,28 @@ def speed_file(path, seconds=100.0, **changes):
              compute_steps_per_second=40.0, device="RTX 4090"), **changes)))
 
 
+# GM-Relative MASE of the first seed of each variation. The next seeds have
+# 0.02 and 0.04 more.
+MASE = {"block": 0.95, "block_wide": 0.94, "block_k3": 0.9,
+        "block_wide_k3": 0.89, "linear": 0.97}
+
+
+def trial_tag(variation, seed):
+    """The name of a head of 2,000 steps on the trial backbone."""
+    name = load_script("compile_trial").NAME
+    return load_script("make_jobs").head_tag(name, 2000, variation, seed)
+
+
 @pytest.fixture()
-def trial_folder(tmp_path):
-    """Two variations with two head seeds, and the control head."""
+def trial_folder(tmp_path, make_jobs):
+    """The 15 heads of the trial, the control head and its speed probe."""
     root = tmp_path / "trial" / "heads"
-    for variation, depth, mase in (("block", 0, 0.95), ("block_k3", 3, 0.9)):
-        for seed, by in ((1, 0.0), (2, 0.02)):
-            tag = f"ref_bb166k_h2k_{variation}_s{seed}"
+    for variation, mase in MASE.items():
+        for i, seed in enumerate(make_jobs.SEEDS):
+            tag, by = trial_tag(variation, seed), 0.02 * i
             eval_folder(root / tag / "gift", mase + by, 0.6 + by)
-            loss_file(root / tag / f"qhead_{tag}_losses.csv", 0.17, depth)
+            loss_file(root / tag / f"qhead_{tag}_losses.csv", 0.17,
+                      3 if variation.endswith("k3") else 0)
             speed_file(root / tag / f"qhead_{tag}_speed.json")
     control = tmp_path / "control_head"
     eval_folder(control / "gift", 0.93, 0.66)
@@ -1004,35 +1170,36 @@ def trial_folder(tmp_path):
         "Forecasting head [transformer-q]: 2,512,784 trainable params\n"
         "[shared] 1000 steps: 12.59 steps/s since the start, 15.5 steps/s\n"
         "[shared] 2000 steps: 8.00 steps/s since the start, 7.7 steps/s\n")
-    probe = tmp_path / "trial" / "probe" / "c"
+    probe = tmp_path / "trial" / "probe_sync" / "c"
     probe.mkdir(parents=True)
     speed_file(probe / "qhead_c_speed.json", compute_steps_per_second=10.0)
     return tmp_path
 
 
-def compiled(trial_folder, out):
+def compiled(trial_folder, out, *flags):
     compile_trial = load_script("compile_trial")
     compile_trial.main([
         "--base", str(trial_folder / "trial"), "--out", str(out), "--control",
         str(trial_folder / "control_head"), "--control-log",
-        str(trial_folder / "control.log")])
+        str(trial_folder / "control.log"), "--steps", "2000", *flags])
     return compile_trial
 
 
-def test_compile_writes_one_line_for_each_head_and_the_control(trial_folder,
-                                                               tmp_path):
+def test_compile_writes_one_line_for_each_head_and_the_control(
+        trial_folder, tmp_path, make_jobs):
     pytest.importorskip("gift_eval")
     compiled(trial_folder, tmp_path / "report")
     results = tmp_path / "report" / "results"
     rows = list(csv.DictReader(open(results / "trial_scores.csv")))
     assert [(r["variation"], r["seed"]) for r in rows] == [
-        ("block", "1"), ("block", "2"), ("block_k3", "1"), ("block_k3", "2"),
+        (v, str(s)) for v in make_jobs.TRIAL for s in make_jobs.SEEDS] + [
         ("control", "20260722")]
     assert [float(r["gm_mase"]) for r in rows] == pytest.approx(
-        [0.95, 0.97, 0.9, 0.92, 0.93], rel=1e-5)
+        [MASE[v] + by for v in make_jobs.TRIAL for by in (0.0, 0.02, 0.04)]
+        + [0.93], rel=1e-5)
     assert [float(r["gm_crps"]) for r in rows] == pytest.approx(
-        [0.6, 0.62, 0.6, 0.62, 0.66], rel=1e-5)
-    first, k3, control = rows[0], rows[2], rows[4]
+        [0.6, 0.62, 0.64] * 5 + [0.66], rel=1e-5)
+    first, k3, control = rows[0], rows[6], rows[15]
     assert all(r["configs"] == "97" for r in rows)
     assert float(first["train_loss"]) == pytest.approx(0.17)
     assert float(first["train_loss_f0"]) == pytest.approx(0.17)
@@ -1050,25 +1217,28 @@ def test_compile_writes_one_line_for_each_head_and_the_control(trial_folder,
     assert float(control["compute_seconds"]) == 200.0
 
 
-def test_compile_gives_the_spread_of_each_variation(trial_folder, tmp_path):
+def test_compile_gives_the_spread_of_each_variation(trial_folder, tmp_path,
+                                                    make_jobs):
     pytest.importorskip("gift_eval")
     compiled(trial_folder, tmp_path / "report")
     rows = {r["variation"]: r for r in csv.DictReader(open(
         tmp_path / "report" / "results" / "trial_variations.csv"))}
-    assert list(rows) == ["block", "block_k3", "control"]
-    assert rows["block"]["heads"] == "2"
-    assert float(rows["block"]["gm_mase"]) == pytest.approx(0.96, rel=1e-5)
-    assert float(rows["block"]["gm_mase_std"]) == pytest.approx(
-        0.02 / 2 ** 0.5, rel=1e-4)
+    assert list(rows) == make_jobs.TRIAL + ["control"]
+    for variation in make_jobs.TRIAL:
+        assert rows[variation]["heads"] == "3"
+        assert float(rows[variation]["gm_mase"]) == pytest.approx(
+            MASE[variation] + 0.02, rel=1e-5)
+        assert float(rows[variation]["gm_mase_std"]) == pytest.approx(
+            0.02, rel=1e-4)
     assert rows["control"]["gm_mase_std"] == ""
 
 
 def test_compile_divides_each_config_by_the_control_head(trial_folder,
-                                                         tmp_path):
+                                                         tmp_path, make_jobs):
     pytest.importorskip("gift_eval")
     compile_trial = compiled(trial_folder, tmp_path / "report")
-    lines = [dict(head=f"ref_bb166k_h2k_block_s{s}", variation="block")
-             for s in (1, 2)]
+    lines = [dict(head=trial_tag("block", s), variation="block")
+             for s in make_jobs.SEEDS[:2]]
     table = compile_trial.ratios(trial_folder / "trial", lines,
                                  trial_folder / "control_head")
     assert list(table) == ["block"] and len(table["block"]) == 97
@@ -1079,6 +1249,89 @@ def test_compile_divides_each_config_by_the_control_head(trial_folder,
     assert sum(n for _, _, n in groups) == 97
     plot = tmp_path / "report" / "plots" / "trial_mase_by_horizon.png"
     assert plot.stat().st_size > 10_000
+
+
+def keep_configs(table, keep, rename=None):
+    """Cut a result table to its first ``keep`` configs. ``rename`` is the new
+    name of the first one."""
+    rows = list(csv.DictReader(open(table)))[:keep]
+    if rename is not None:
+        rows[0]["dataset"] = rename
+    with open(table, "w", newline="") as f:
+        writer = csv.DictWriter(f, rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+TABLE = "gift/all_results.csv"
+# What is wrong in the folder of one head, and what the stop says of it.
+BROKEN = {
+    "no folder": (lambda d: shutil.rmtree(d), "no gift/all_results.csv"),
+    "no score": (lambda d: (d / TABLE).unlink(), "no gift/all_results.csv"),
+    "no eval log": (lambda d: (d / "gift/shard_0/shard.log").unlink(),
+                    "no gift/shard_0/shard.log"),
+    "no losses": (lambda d: next(d.glob("*_losses.csv")).unlink(),
+                  "no qhead_losses.csv"),
+    "no speed": (lambda d: next(d.glob("*_speed.json")).unlink(),
+                 "no qhead_speed.json"),
+    "a score that stopped": (lambda d: keep_configs(d / TABLE, 96),
+                             "96 configs, not 97"),
+    "another config": (lambda d: keep_configs(d / TABLE, 97, "a/H/short"),
+                       "not in the control head: a/H/short")}
+
+
+@pytest.mark.parametrize("kind", BROKEN)
+def test_compile_stops_with_the_name_of_a_head_that_is_not_complete(
+        trial_folder, tmp_path, kind):
+    """No mean over other heads, other seeds or other configs."""
+    spoil, why = BROKEN[kind]
+    heads = trial_folder / "trial" / "heads"
+    spoil(heads / trial_tag("block_wide", 20260723))
+    with pytest.raises(SystemExit) as stop:
+        compiled(trial_folder, tmp_path / "report")
+    (line,) = [x for x in str(stop.value).splitlines() if "block" in x]
+    assert "block_wide_s20260723: " in line and why in line
+    assert not (tmp_path / "report").exists()
+
+
+def test_compile_names_each_head_that_is_not_complete(trial_folder, tmp_path):
+    heads = trial_folder / "trial" / "heads"
+    keep_configs(heads / trial_tag("block", 20260722) / TABLE, 3)
+    shutil.rmtree(heads / trial_tag("linear", 20260724))
+    with pytest.raises(SystemExit) as stop:
+        compiled(trial_folder, tmp_path / "report")
+    assert "block_s20260722: 3 configs, not 97" in str(stop.value)
+    assert "linear_s20260724: no gift/all_results.csv" in str(stop.value)
+
+
+def test_compile_stops_with_no_probe_or_with_a_cut_control(trial_folder,
+                                                           tmp_path):
+    """The probe of commit 29a4a81f has a clock that does not wait for the
+    GPU. Its folder `probe` gives no speed."""
+    trial = trial_folder / "trial"
+    (trial / "probe_sync").rename(trial / "probe")
+    with pytest.raises(SystemExit, match="control: 0 speed probes in"):
+        compiled(trial_folder, tmp_path / "report")
+    (trial / "probe").rename(trial / "probe_sync")
+    keep_configs(trial_folder / "control_head" / TABLE, 96)
+    with pytest.raises(SystemExit, match="control: 96 configs, not 97"):
+        compiled(trial_folder, tmp_path / "report")
+
+
+def test_compile_takes_a_dry_run_with_its_flag_only(trial_folder, tmp_path):
+    """score_trial.sh of a dry run gives 2 configs of the control head."""
+    pytest.importorskip("gift_eval")
+    for table in (trial_folder / "trial").glob("heads/*/" + TABLE):
+        keep_configs(table, 2)
+    with pytest.raises(SystemExit, match="2 configs, not 97"):
+        compiled(trial_folder, tmp_path / "report")
+    compiled(trial_folder, tmp_path / "report", "--configs", "2")
+    rows = list(csv.DictReader(open(
+        tmp_path / "report" / "results" / "trial_scores.csv")))
+    assert [r["configs"] for r in rows] == ["2"] * 15 + ["97"]
+    keep_configs(next((trial_folder / "trial").glob("heads/*/" + TABLE)), 1)
+    with pytest.raises(SystemExit, match="1 configs, not 2"):
+        compiled(trial_folder, tmp_path / "report", "--configs", "2")
 
 
 def test_the_horizon_of_a_config_is_the_one_of_gift_eval():
