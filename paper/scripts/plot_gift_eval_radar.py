@@ -4,10 +4,10 @@ Reads the per-config tables in paper/data/gift_eval/ (97 configs each) and
 writes paper/figures/gift_eval_radar.png. The value of a dataset is the
 geometric mean, over its configs, of the MASE of the model divided by the
 MASE of seasonal naive. The legend gives the GM-MASE over the 97 configs.
-With --metric crps: the same for the CRPS (``mean_weighted_sum_quantile_loss``),
-in paper/figures/gift_eval_radar_crps.png, for the two trainings of our 6+6-layer
-model and the Moirai copy. --models paper draws the models of the MASE radar
-instead. A model with no table (a training that is not at 166k yet) is left out.
+The models (default --models 6p6): our two 6+6-layer models at width 320, and the
+Moirai-style model at width 384. With --metric crps: the same for the CRPS
+(``mean_weighted_sum_quantile_loss``), in paper/figures/gift_eval_radar_crps.png.
+--models paper draws the four models of the paper table (Section 6.1) instead.
 
 Usage: python3 paper/scripts/plot_gift_eval_radar.py [--metric mase|crps] [--models paper|6p6]
 """
@@ -26,7 +26,7 @@ DATA = PAPER / "data" / "gift_eval"
 # metric: (column, name of the geometric mean, figure, radial ticks, radial limits, model set)
 METRICS = {
     "mase": ("eval_metrics/MASE[0.5]", "GM-MASE", PAPER / "figures" / "gift_eval_radar.png",
-             [0.75, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0], (0.55, 5.4), "paper"),
+             [0.75, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0], (0.55, 5.4), "6p6"),
     "crps": ("eval_metrics/mean_weighted_sum_quantile_loss", "GM-CRPS",
              PAPER / "figures" / "gift_eval_radar_crps.png",
              [0.25, 0.5, 0.75, 1.0, 1.5, 2.0], (0.22, 2.7), "6p6"),
@@ -40,8 +40,9 @@ PAPER_MODELS = [
     ("green_w384_cd125_166k", "Ours, width 384 (15.0M)", "#0072B2", "-", 1.7),
 ]
 MODEL_SETS = {"paper": PAPER_MODELS, "6p6": [
-    ("ours_w320e6f6_seed1_166k", "Ours, 6+6 layers, width 320, seed 1 (15.5M)", "#0072B2", "-", 1.7),
-    ("ours_w320e6f6_seed2_166k", "Ours, 6+6 layers, width 320, seed 2 (15.5M)", "#56B4E9", "-", 1.7),
+    ("ours_w320e6f6_seed1_166k", "Ours, 6+6 layers, width 320 (15.5M)", "#0072B2", "-", 1.7),
+    ("ours_w320e6f6_joint_tau03_166k", "Ours, joint loss, τ = 0.3, 6+6 layers, width 320 (15.5M)",
+     "#56B4E9", "-", 1.7),
     ("value_space_w384_166k", "Moirai-style, width 384 (14.4M)", "#D55E00", "-", 1.7)]}
 
 
