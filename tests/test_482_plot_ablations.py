@@ -91,3 +91,25 @@ def test_the_second_training_of_the_reference_has_its_column_and_curve(folders, 
     assert [r["reference_seed2"] for r in final] == ["0.929"] * 17
     for name in ("ablation_gm_mase_166k.png", "ablation_gm_mase_steps.png"):
         assert (out / "plots" / name).stat().st_size > 10_000
+
+
+def test_the_crps_figures_read_the_crps_table(tmp_path):
+    path = tmp_path / "gm_crps.csv"
+    row1 = RUNS.run_name(1, RUNS.ROWS[0][1])
+    with open(path, "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["series", "run", "stop_k", "gm_crps", "gm_mase", "configs"])
+        for k in plot.STOPS:
+            writer.writerow(["Reference, seed 1", RUNS.REF, k, 0.66, 0.93, 97])
+            writer.writerow(["No synthetic series", row1, k, 0.67, 0.94, 97])
+        writer.writerow(["Reference, seed 2", plot.REF2, 10, 0.69, 0.97, 97])
+    out = tmp_path / "report"
+    plot.main(["--metric", "crps", "--crps-table", str(path), "--out", str(out)])
+    with open(out / "results" / "ablation_gm_crps.csv") as f:
+        rows = list(csv.DictReader(f))
+    first = [r for r in rows if r["run"] == row1]
+    assert [r["gm_crps"] for r in first] == ["0.67"] * len(plot.STOPS)
+    assert {r["reference"] for r in rows} == {"0.66"}
+    assert [r["reference_seed2"] for r in first][:2] == ["0.69", ""]
+    for name in ("ablation_gm_crps_166k.png", "ablation_gm_crps_steps.png"):
+        assert (out / "plots" / name).stat().st_size > 10_000

@@ -43,6 +43,13 @@ MOIRAI = [("Moirai copy, width 64", "cf462_mpe_w64",
            REPO / "reports/2026-09-06_moirai_small_size/results/per_config/radar/moirai421ew_native{k}k.csv")]
 
 
+def load_script(name):
+    spec = importlib.util.spec_from_file_location(f"{name}_482", HERE / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def load_rows():
     spec = importlib.util.spec_from_file_location("make_runs_482", HERE / "make_runs.py")
     module = importlib.util.module_from_spec(spec)
@@ -63,13 +70,21 @@ def gm_relative(results, naive, column):
     return (math.exp(sum(logs) / len(logs)), len(logs)) if logs else (None, 0)
 
 
+def plain(label):
+    """A label of plot_ablations.py with no TeX: "No $\\mathcal{L}_{\\mathrm{rep}}$" -> "No L_rep"."""
+    for tex, text in ((r"$\mathcal{L}_{\mathrm{rep}}$", "L_rep"),
+                      (r"$\mathcal{L}_{\mathrm{align}}$", "L_align"), ("$e$", "e"), ("$h$", "h")):
+        label = label.replace(tex, text)
+    return label
+
+
 def follower_series(runs):
     """(series, run, {stop: all_results path}, score folder) of the runs scored by the
     follower: the 18 runs of this report, the reference and its cooldowns."""
-    out = []
+    out, labels = [], load_script("plot_ablations").LABELS
     for row in [runs.SEED2] + runs.ROWS:
         name = runs.run_name(row[0], row[1])
-        out.append((row[4] if row[0] else "Reference, seed 2", name, CF482))
+        out.append((plain(labels[row[0]]) if row[0] else "Reference, seed 2", name, CF482))
     out.append(("Reference, seed 1", runs.REF, HP64))
     for suffix in ("_cd100to1em6", "_cd125to1em6", "_cd125to1em6_seed2"):
         out.append((f"Reference cooldown {suffix[1:]}", runs.REF + suffix, HP64))

@@ -12,6 +12,8 @@ Outputs (default: the results/ and plots/ folders of the report):
   results/ablation_gm_mase.csv     one line per row and stop, with the reference
   plots/ablation_gm_mase_166k.png  the GM-MASE of each row at 166k
   plots/ablation_gm_mase_steps.png the GM-MASE of each row against the steps
+With --metric crps: the same files with gm_crps in place of gm_mase, from the
+GM-Relative CRPS of results/gm_crps.csv (scripts/gm_crps.py).
 
 Usage: python3 plot_ablations.py [--ref-ff <folder>] [--ablation-ff <folder>] [--out <report folder>]
 """
@@ -74,6 +76,23 @@ def table(ref_ff, ablation_ff):
     return out
 
 
+def crps_table(path):
+    """The lines of table() with the GM-Relative CRPS of results/gm_crps.csv
+    (scripts/gm_crps.py) in gm_crps, reference and reference_seed2."""
+    runs = load_rows()
+    with open(path) as f:
+        crps = {(r["run"], int(r["stop_k"])): float(r["gm_crps"]) for r in csv.DictReader(f)}
+    out = []
+    for row, short, part, ours, replaced, _ in runs.ROWS:
+        name = runs.run_name(row, short)
+        for k in STOPS:
+            out.append(dict(row=row, run=name, part=part, ours=ours, replaced=replaced,
+                            stop_k=k, gm_crps=crps.get((name, k)),
+                            reference=crps.get((runs.REF, k)),
+                            reference_seed2=crps.get((REF2, k))))
+    return out
+
+
 def write_csv(lines, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", newline="") as f:
@@ -101,8 +120,8 @@ def positions(rows):
     return xs
 
 
-def plot_final(lines, out):
-    """The GM-MASE of each row at 166k, with a stem from the reference line."""
+def plot_final(lines, out, key="gm_mase", name="GM-MASE"):
+    """The metric ``key`` of each row at 166k, with a stem from the reference line."""
     final = [line for line in lines if line["stop_k"] == FINAL]
     ref, ref2 = final[0]["reference"], final[0]["reference_seed2"]
     xs = positions(final)
@@ -118,7 +137,7 @@ def plot_final(lines, out):
         ax.text(max(xs.values()) + 1.4, value, f"reference, seed {seed}: {value:.4f}",
                 color=INK, fontsize=9, ha="right", va="bottom" if above else "top")
     for line in final:
-        x, value = xs[line["row"]], line["gm_mase"]
+        x, value = xs[line["row"]], line[key]
         if value is None:
             ax.text(x, ref if ref is not None else 1.0, "not\nscored\n", color=REF_HUE,
                     fontsize=7, ha="center", va="bottom")
@@ -132,7 +151,7 @@ def plot_final(lines, out):
                 ha="center", color=INK, fontsize=10, fontweight="bold")
     ax.set_xticks([xs[line["row"]] for line in final])
     ax.set_xticklabels([LABELS[line["row"]] for line in final], rotation=35, ha="right")
-    ax.set_ylabel("GM-MASE at 166k (lower is better)", color=INK)
+    ax.set_ylabel(f"{name} at 166k (lower is better)", color=INK)
     ax.set_xlim(min(xs.values()) - 0.6, max(xs.values()) + 1.6)
     style(ax)
     fig.suptitle("Each ablation at 166k steps against the reference", color=INK, y=0.99)
@@ -151,12 +170,12 @@ def band(ax, ref, ref2):
                         alpha=0.25, lw=0, zorder=0, label="noise band (2 seeds)")
 
 
-def plot_steps(lines, out):
+def plot_steps(lines, out, key="gm_mase", name="GM-MASE"):
     """The GM-MASE of each row against the steps, one panel per row, with the
     reference curve in each panel."""
     rows = list(dict.fromkeys(line["row"] for line in lines))
     values = [v for line in lines
-              for v in (line["gm_mase"], line["reference"], line["reference_seed2"])
+              for v in (line[key], line["reference"], line["reference_seed2"])
               if v is not None]
     low, high = (min(values), max(values)) if values else (0.9, 1.0)
     pad = 0.08 * (high - low or 0.05)
@@ -172,8 +191,8 @@ def plot_steps(lines, out):
                if line["reference"] is not None]
         ref2 = [(line["stop_k"], line["reference_seed2"]) for line in mine
                 if line["reference_seed2"] is not None]
-        got = [(line["stop_k"], line["gm_mase"]) for line in mine
-               if line["gm_mase"] is not None]
+        got = [(line["stop_k"], line[key]) for line in mine
+               if line[key] is not None]
         if ref:
             ax.plot(*zip(*ref), color=REF_HUE, lw=2, marker="o", ms=5,
                     label="reference, seed 1")
@@ -196,10 +215,10 @@ def plot_steps(lines, out):
     axes[0, 0].set_xticks([10, 25, 50, 100, 166], ["10", "25", "50", "100", "166"])
     axes[0, 0].minorticks_off()
     for ax in axes[:, 0]:
-        ax.set_ylabel("GM-MASE", color=INK)
+        ax.set_ylabel(name, color=INK)
     handles, names = axes.flat[0].get_legend_handles_labels()
     fig.legend(handles, names, loc="upper right", frameon=False, ncol=2)
-    fig.suptitle("GM-MASE of each ablation against the steps, with the reference",
+    fig.suptitle(f"{name} of each ablation against the steps, with the reference",
                  color=INK, x=0.02, ha="left")
     fig.tight_layout(rect=(0, 0, 1, 0.96))
     fig.savefig(out, dpi=130)
@@ -211,13 +230,17 @@ def main(argv=None):
     p.add_argument("--ref-ff", default=REF_FF)
     p.add_argument("--ablation-ff", default=ABLATION_FF)
     p.add_argument("--out", type=Path, default=HERE.parent)
+    p.add_argument("--metric", choices=("mase", "crps"), default="mase")
+    p.add_argument("--crps-table", type=Path, default=HERE.parent / "results" / "gm_crps.csv")
     a = p.parse_args(argv)
-    lines = table(a.ref_ff, a.ablation_ff)
-    write_csv(lines, a.out / "results" / "ablation_gm_mase.csv")
+    key, name = ("gm_crps", "GM-CRPS") if a.metric == "crps" else ("gm_mase", "GM-MASE")
+    lines = (crps_table(a.crps_table) if a.metric == "crps"
+             else table(a.ref_ff, a.ablation_ff))
+    write_csv(lines, a.out / "results" / f"ablation_{key}.csv")
     (a.out / "plots").mkdir(parents=True, exist_ok=True)
-    plot_final(lines, a.out / "plots" / "ablation_gm_mase_166k.png")
-    plot_steps(lines, a.out / "plots" / "ablation_gm_mase_steps.png")
-    scored = sum(line["gm_mase"] is not None for line in lines)
+    plot_final(lines, a.out / "plots" / f"ablation_{key}_166k.png", key, name)
+    plot_steps(lines, a.out / "plots" / f"ablation_{key}_steps.png", key, name)
+    scored = sum(line[key] is not None for line in lines)
     print(f"{scored} of {len(lines)} row stops scored; wrote {a.out}/results and {a.out}/plots")
 
 
