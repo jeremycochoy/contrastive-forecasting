@@ -25,6 +25,8 @@ The columns of trial_scores.csv:
                      own steps, with no wait for the stream. For the control
                      head, from the speed probe on the machine of the trial.
   eval_seconds       the sum of the times of the configs in the eval log
+  device             the machine of the training. The control head has its
+                     train and eval times from its box.
 
 Usage: python3 compile_trial.py [--base <folder>] [--out <report folder>]
 """
@@ -125,12 +127,11 @@ def control_line(control, log, probe):
             "params": int(params.replace(",", "")), "steps": steps,
             "steps_per_second": rate, "train_seconds": steps / rate, "jobs": 1,
             "eval_seconds": eval_seconds(control / "gift"),
-            "device": "RTX 5090 (the box of #425, with a backbone run)"}
-    for record in map(json.loads, (p.read_text() for p in sorted(
-            probe.glob("*/*_speed.json"))[:1])):
-        compute = record["compute_steps_per_second"]
+            "device": "RTX 5090, the box of #425"}
+    for path in probe.glob("*/*_speed.json"):
+        compute = json.loads(path.read_text())["compute_steps_per_second"]
         line.update(compute_steps_per_second=compute,
-                    compute_seconds=compute and steps / compute)
+                    compute_seconds=steps / compute)
     return line
 
 

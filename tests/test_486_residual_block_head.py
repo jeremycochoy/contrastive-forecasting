@@ -663,12 +663,14 @@ def solo_and_shared(tmp_path_factory, corpus_flags):
         ("bank", "block", 12), ("other", "block_k3", 11)]
 
     def argvs(root):
-        return [latent_argv(root, bb[b], f"{b}_{arm}_{seed}", arm, seed,
-                            *corpus_flags) for b, arm, seed in jobs] + [
-            control_argv(root, bb["ref"], "control", *corpus_flags)]
+        # The control head draws its dropout, and the set-up of each later
+        # job moves the random state.
+        return [control_argv(root, bb["ref"], "control", *corpus_flags)] + [
+            latent_argv(root, bb[b], f"{b}_{arm}_{seed}", arm, seed,
+                        *corpus_flags) for b, arm, seed in jobs]
     train_solos(argvs(folder / "solo"))
     r = train_shared(folder / "shared", argvs(folder / "shared"))
-    names = [f"{b}_{arm}_{seed}" for b, arm, seed in jobs] + ["control"]
+    names = ["control"] + [f"{b}_{arm}_{seed}" for b, arm, seed in jobs]
     return folder, names, r
 
 
