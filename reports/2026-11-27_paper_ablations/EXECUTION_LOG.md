@@ -277,7 +277,9 @@ misses: a follower that waits for a checkpoint writes its log only each
   use the module of 038ea26c from 0 to 166k.
 - A step has 259 rows: 254 real, 2 forked ARMA and 3 crossfade rows. At
   038ea26c, `--batch-size` does not count the crossfade rows (#476 changed
-  this later).
+  this later). The trainer logs of the reference and of the four
+  models of Table 1 of the paper give these counts
+  (`results/rows_of_a_step.txt`).
 - A window has 1,024 values, so 64 patches. The GIFT stream does not read
   `--t-raw 4096`.
 
