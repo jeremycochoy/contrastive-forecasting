@@ -238,6 +238,11 @@ def by_horizon(per_config):
             for h, x in sorted(groups.items())]
 
 
+ZOOM = (0.93, 1.12)                    # the range of the zoomed row
+TICKS = (0.25, 0.33, 0.5, 0.67, 0.8, 0.9, 0.95, 1, 1.05, 1.1, 1.25, 1.5, 2,
+         3, 4)
+
+
 def panel(ax, title, per_config):
     """One variation: a dot for each config, the geometric mean of each
     horizon, and the level of the control head. The horizons are in order,
@@ -251,41 +256,45 @@ def panel(ax, title, per_config):
     ax.plot(list(place.values()), [r for _, r, _ in means], "o", ms=9,
             color="#257de0", mec="white", mew=1.5, zorder=3,
             label="geometric mean of the configs of a horizon")
-    ax.set_title(title, fontsize=10, color="#191919", loc="left")
+    if title:
+        ax.set_title(title, fontsize=10, color="#191919", loc="left")
     ax.set_yscale("log")
     ax.set_xticks(list(place.values()), [f"{h}\n({n})" for h, _, n in means],
                   fontsize=8)
     ax.minorticks_off()
 
 
-def figure(by_variation, lines, path):
-    """Small multiples: one panel for each variation."""
+def row_marks(ax, label):
+    low, high = ax.get_ylim()
+    marks = [t for t in TICKS if low <= t <= high]
+    ax.set_yticks(marks, [f"{t:g}" for t in marks])
+    ax.set_ylabel(label, color="#666666")
+
+
+def figure(by_variation, path):
+    """Small multiples: one panel for each variation. The first row has the
+    full range, and the second row the range of ``ZOOM``."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    fig, axes = plt.subplots(1, len(by_variation), sharey=True, squeeze=False,
-                             figsize=(3.3 * len(by_variation), 4.2))
-    stats = {row["variation"]: row for row in variation_lines(lines)}
-    for ax, (variation, per_config) in zip(axes[0], by_variation.items()):
-        row = stats[variation]
-        spread = row["gm_mase_std"]
-        panel(ax, f"{variation}\nGM-MASE {row['gm_mase']:.4f}" + (
-            f" ± {spread:.4f} ({row['heads']} seeds)" if spread is not None
-            else ""), per_config)
-        for side in ("top", "right"):
-            ax.spines[side].set_visible(False)
-        ax.grid(axis="y", color="#e6e6e6", lw=0.8)
-        ax.tick_params(colors="#666666")
-        ax.set_xlabel("horizon in patches (configs)", color="#666666")
-    low, high = axes[0][0].get_ylim()
-    marks = [t for t in (0.25, 0.33, 0.5, 0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 2,
-                         3, 4) if low <= t <= high]
-    axes[0][0].set_yticks(marks, [f"{t:g}" for t in marks])
-    axes[0][0].set_ylabel("MASE divided by the MASE of the control head",
-                          color="#666666")
+    fig, axes = plt.subplots(2, len(by_variation), sharey="row",
+                             squeeze=False,
+                             figsize=(3.3 * len(by_variation), 7.4))
+    for row, zoom in zip(axes, (None, ZOOM)):
+        for ax, (variation, per_config) in zip(row, by_variation.items()):
+            panel(ax, variation if zoom is None else None, per_config)
+            for side in ("top", "right"):
+                ax.spines[side].set_visible(False)
+            ax.grid(axis="y", color="#e6e6e6", lw=0.8)
+            ax.tick_params(colors="#666666")
+            if zoom:
+                ax.set_ylim(zoom)
+                ax.set_xlabel("horizon in patches (configs)", color="#666666")
+    row_marks(axes[0][0], "MASE divided by the MASE of the control head")
+    row_marks(axes[1][0], f"the same, {ZOOM[0]:g} to {ZOOM[1]:g}")
     handles, labels = axes[0][0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=3, frameon=False)
-    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=150)
 
@@ -319,7 +328,7 @@ def main(argv=None):
     write_csv(lines + [control], a.out / "results" / "trial_scores.csv")
     write_csv(variation_lines(lines + [control]),
               a.out / "results" / "trial_variations.csv")
-    figure(ratios(a.base, lines, a.control), lines,
+    figure(ratios(a.base, lines, a.control),
            a.out / "plots" / "trial_mase_by_horizon.png")
     print(f"{len(lines)} heads of {a.configs} configs and the control head -> "
           f"{a.out}")
