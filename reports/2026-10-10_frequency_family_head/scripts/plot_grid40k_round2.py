@@ -2,7 +2,7 @@
 for the view only: the decisions use the forecast GM-Relative MASE. The best
 cell of the grid (lr 1e-4, EMA start 0.99995) and the changes from it: the
 losses of blue (L_rep 0.05, the L_align depth weights 1/2^j), the lr schedule
-(C: a cosine from 1e-4 to 1e-5 over the 40k steps; W: a warmup to 1e-3 over 4k
+(C: a cosine from 1e-4 to 1e-5 over the 40k steps. W: a warmup to 1e-3 over 4k
 steps, then a cosine to 1e-4), batch 128 at the lr 1e-4, 2e-4, 4e-4 and 8e-4, A:
 batch 128 with the warmup of W, then a cosine to 4e-4, and the SIGReg gate: batch
 128 at lr 4e-4 with the SIGReg window fix of #438, and batch 256 at the lr 4e-4, 8e-4,
@@ -12,7 +12,7 @@ window and SIGReg reading each latent times 1/sqrt(d_model) at L_rep 0.1 and 0.0
 of 500 steps:
 
   1. The lr of each step, from the flags of the run (the formula of
-     scheduled_lr in train.py; the optimizer of each 20k save has this lr).
+     scheduled_lr in train.py. The optimizer of each 20k save has this lr).
   2. L_align at depth 0, before the depth weights (column l_align): it
      compares all runs.
   3. The total loss of the runs with the loss weights and the batch of the best
@@ -20,7 +20,7 @@ of 500 steps:
   4. The total loss of the 80k runs (the user, 11-06: 'I don't have the total loss for the
      80k run'), on its own scale: batch 256 and the SIGReg target of these runs.
 
-The top of the loss panels fits the steps after the warmup (4k); a note gives
+The top of the loss panels fits the steps after the warmup (4k). A note gives
 the runs whose first steps lie above it. The legend gives the forecast
 GM-Relative MASE at 40k of each run. Writes plots/grid40k_round2_dynamics.png.
 
@@ -46,7 +46,7 @@ BIN = 500
 AFTER_WARMUP = 4000
 CONSTANT = (1e-4, 1e-4, STEPS, 0)
 # run -> (label, lr schedule (lr, final lr, end of the anneal, warmup steps),
-# the loss weights and the batch of lr 1e-4, EMA start 0.99995); the colours: ROUND2_COLOURS
+# the loss weights and the batch of lr 1e-4, EMA start 0.99995). The colours: ROUND2_COLOURS
 RUNS = {
     "g40_lr1em4_tau99995": ("lr 1e-4, EMA start 0.99995, constant", CONSTANT, True),
     "g40b_lr1em4_tau99995_rep005h": ("losses of blue: L_rep 0.05, depths 1/2^j", CONSTANT, False),

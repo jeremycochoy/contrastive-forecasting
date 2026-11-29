@@ -38,7 +38,7 @@ results/loss_parts_099995_binned.tsv and plots/loss_composition_099995.png
 first row, the runs with 6 forecaster layers in the second, and orange, lime
 and pink, also with 6 forecaster layers, in the third). A dashed line in the
 colour of the run marks the stop with its lowest forecast GM-Relative MASE
-(results/scores.tsv, control head); a run with no forecast score has no line.
+(results/scores.tsv, control head). A run with no forecast score has no line.
 
 Usage: python3 plot_loss_composition_099995.py
 """
@@ -163,7 +163,7 @@ def logged_parts(files):
 
 
 def binned(steps, parts):
-    """(bin centre, mean parts) of each log-spaced bin with logged steps; the
+    """(bin centre, mean parts) of each log-spaced bin with logged steps. The
     centre of a partial last bin is the geometric centre of its steps."""
     edges = np.geomspace(FIRST, TOTAL, BINS + 1)
     rows = []
@@ -226,7 +226,7 @@ def rescores():
 
 def best_forecasts():
     """{run: (stop in k, GM-Relative MASE, number of scored stops)} of the
-    lowest forecast score of each run (control head); a rescore replaces the
+    lowest forecast score of each run (control head). A rescore replaces the
     bugged score of its stop."""
     rescored, scores = rescores(), {}
     with open(SCORES) as f:

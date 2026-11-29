@@ -7,10 +7,10 @@ rows are the learning rate, the columns the EMA start (--ema-tau).
 
 The second round (the user, 11-02 and 11-03): runs from the cell lr 1e-4,
 EMA start 0.99995, each with one change (the losses of blue or an lr
-schedule); batch 128 at the lr 1e-4, 2e-4, 4e-4 and 8e-4, and with the warmup
+schedule). Batch 128 at the lr 1e-4, 2e-4, 4e-4 and 8e-4, and with the warmup
 of W and a cosine to 4e-4. Batch 256 runs on the fixed code (the user, 11-03):
 the constant lr 4e-4, 8e-4, 1e-3 and 1.6e-3, then L_rep 0.05 at the best of them
-(1e-3; the user's plan of 11-04), and 80k steps at lr 1e-3 with the fixed SIGReg
+(1e-3, the user's plan of 11-04), and 80k steps at lr 1e-3 with the fixed SIGReg
 window at both L_rep weights, SIGReg reading each latent times 1/sqrt(d_model)
 (--sigreg-latent-scale inv_sqrt_d), at the same time (the user, 11-05). A grey
 row is a planned run. Its panel has that cell as its first row.
@@ -45,7 +45,7 @@ SCORES = [Path("/home/jupyter/cf_runs/grid40k/ff/results"),
 TABLE = STUDY / "results" / "grid40k_scores.tsv"
 RESCORES = STUDY / "results" / "grid40k_rescores.tsv"
 OUT = STUDY / "plots" / "grid40k_heatmap.png"
-# learning rate -> (label, run name part); EMA start -> (label, run name part)
+# learning rate -> (label, run name part). EMA start -> (label, run name part)
 LRS = {"5e-5": ("5e-5", "lr5em5"), "1e-4": ("1e-4 (violet)", "lr1em4"),
        "2e-4": ("2e-4", "lr2em4")}
 TAUS = {"0.99995": ("0.99995 (violet)", "tau99995"),
@@ -78,7 +78,7 @@ ROUND2 = {BEST: ("lr 1e-4, EMA start 0.99995\n(no change)", "1e-4"),
           "g80b_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_rollfix": (
               "FIXED ROLLOUT, batch 256, lr 1e-3, L_rep 0.1,\nfixed SIGReg window, SIGReg target:\nlatent norm about √64 = 8, 80k steps,\nLATENT SPHERE (e, h and f at radius 8)", "1e-3")}
 # The planned runs of the search, not started: (row label, when). The user (11-03 about
-# 21:05 UTC): the heatmap shows them; each one moves into ROUND2 when it starts.
+# 21:05 UTC): the heatmap shows them. Each one moves into ROUND2 when it starts.
 PLANNED = []
 # run -> its colour in the radar and in the training figure of the second round
 ROUND2_COLOURS = {BEST: "#d95f02", "g40b_lr1em4_tau99995_rep005h": "#1f77b4",
@@ -177,7 +177,7 @@ def color_scale(*panels):
 
 
 def draw_cells(ax, values, low, high, empty_texts=None, groups=None):
-    """The cells on one colour scale; ``empty_texts`` gives the text of an empty cell (row, column),
+    """The cells on one colour scale. ``empty_texts`` gives the text of an empty cell (row, column),
     ``groups`` the sets of cells that each get a frame on their lowest score (default: all cells)."""
     cmap = plt.get_cmap("viridis_r").copy()
     cmap.set_bad("#eeeeee")

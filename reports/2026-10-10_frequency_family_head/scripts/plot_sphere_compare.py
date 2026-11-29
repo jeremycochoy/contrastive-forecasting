@@ -2,7 +2,7 @@
 contrastive-forecasting #453) and of the same runs without it, at batch 256 (the user, 11-06: "the sphere and
 non-sphere and how they compare to each other"): width 64 to 80k steps and width 384 to 166k steps. The scores
 of the sphere runs use the head path of #454. The points come from results/grid40k_gm_points.tsv and
-results/ss256_gm_points.tsv (arm, stop k, score; stop 0.25: the save at 250 steps). S24 (S36 with 2 encoder and
+results/ss256_gm_points.tsv (arm, stop k, score. Stop 0.25: the save at 250 steps). S24 (S36 with 2 encoder and
 4 forecaster layers, no sphere) is in it too (the user, 11-08: "It's about seeing the specific one we're training,
 so, yeah, you need to add it here").
 

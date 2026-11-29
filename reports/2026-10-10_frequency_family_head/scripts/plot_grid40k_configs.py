@@ -2,8 +2,8 @@
 (the user, 11-03: the datasets that stay above 1 keep the GM-Relative MASE above
 1), in the form of the radars of #419 and #421 (radar_lib.py of
 2026-09-06_moirai_small_size): a dataset's value is the geometric mean, over its
-configs, of the MASE relative to Seasonal Naive (forecast at 40k, head B4); log
-radius; the green ring is 1 (Seasonal Naive), inside is better; the hardest
+configs, of the MASE relative to Seasonal Naive (forecast at 40k, head B4). Log
+radius. The green ring is 1 (Seasonal Naive), inside is better. The hardest
 datasets sit at the top.
 
 Two radars, each with MPE (our copy of Moirai: patch heads, EWMA, new data,

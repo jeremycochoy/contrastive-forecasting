@@ -95,7 +95,7 @@ GRN_EMA099995_REP003_HALVING_COLOUR = "#8c564b"  # no other run of this figure h
 # similar size that we had before"): their forecast in results/grid40k_gm_points.tsv (arm, own stop
 # k, score), placed at the data they saw (batch 256: 4 batch-64 steps for each step, batch 128: 2).
 GRID_POINTS = STUDY / "results" / "grid40k_gm_points.tsv"
-# The one grid run of this figure (the user, 11-06: the heatmap compares the grid runs; this figure
+# The one grid run of this figure (the user, 11-06: the heatmap compares the grid runs. This figure
 # keeps the long runs, and S256 has the most stops of the grid).
 G256_SS = "g80b_lr1em3_tau99995_bs256_rep01_sigfix_ss_rollfix"
 # The 166k-step run of width 384 with the flags of S256 (the user, 11-06): its forecast in
@@ -137,7 +137,7 @@ MPE = "cf421ew_moirai_native"
 FORECAST_ONLY = {MPE}
 OUT = STUDY / "plots" / "forecast_and_reconstruction.png"
 # (arm, legend label, colour, marker): the runs of the figure. Each label opens
-# with the three-letter code of the run (from its colour); a run that changes one
+# with the three-letter code of the run (from its colour). A run that changes one
 # setting of another run names that run by its code. "expected" gives what the
 # user expected of the run before its start (the user, 10-29 and 10-31).
 RUNS = [
@@ -325,7 +325,7 @@ def draw_rings_under_front(ax, points, arm, colour_hex, marker):
 def draw_panel(ax, title, y_range, points, starred=None):
     """One line for each run, and an arrow with the value for each point
     above the y range. The y range goes down to the lowest point. A point out of
-    ``starred`` (a bugged score) gets a light grey disc behind it; MPE has no rollout feedback."""
+    ``starred`` (a bugged score) gets a light grey disc behind it. MPE has no rollout feedback."""
     low = y_range[0]
     for arm, label, colour_hex, marker in RUNS:
         stops = sorted(points.get(arm, {}))
@@ -421,7 +421,7 @@ def normalised_scores(points, starred):
 
 
 def value_label(arm, label, scores):
-    """'GRY  1.0269 at 240k': the lowest score of the run; the FRONT run also gives its last score."""
+    """'GRY  1.0269 at 240k': the lowest score of the run. The FRONT run also gives its last score."""
     best = min(scores, key=scores.get)
     text = f"{run_code(label)}  {scores[best]:.4f} at {best}k"
     last = max(scores)
