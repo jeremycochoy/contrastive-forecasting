@@ -17,6 +17,14 @@
 \usepackage{graphicx}
 \usepackage{placeins}
 
+% Review marks of this revision: \chg{...} wraps every span the revision
+% changed, light green in the PDF and in the paper view. Remove before
+% submission.
+\usepackage{soul}
+\definecolor{chggreen}{RGB}{214,241,214}
+\sethlcolor{chggreen}
+\DeclareRobustCommand{\chg}[1]{\hl{#1}}
+
 % The width of the model: the size of each latent and of each transformer
 % stream, the d_model of a standard transformer.
 \newcommand{\dmodel}{d_{\mathrm{model}}}
@@ -58,6 +66,8 @@
 
 
 \input{sections/ablation}
+% c Committed (b8de6922, then ad1f5ef9 for the STE lint), pushed, and PR #468 squash-merged into experiments (8a4fdb6e). PDF, figures, data and scripts are in it.
+% c Not done: the paper to master. CLAUDE.md says PRs target experiments, never master, and master is "stable base code". Say "master: go" and I open a PR experiments -> master with the paper only (or the whole branch, your choice).
 
 
 
@@ -71,6 +81,10 @@
 
 \bibliographystyle{plainnat}
 \bibliography{references}
+
+
+\appendix
+\input{sections/appendix}
 
 
 

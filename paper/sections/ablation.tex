@@ -3,11 +3,44 @@
 
 Our recipe changes several parts of a standard time-series foundation
 model. Table~\ref{tab:ablation} lists these changes. Each ablation
-starts from our width-384 model of Section~\ref{sec:experiments}, the
-reference, and replaces one change with its standard counterpart. The other settings stay the same. Each run trains for
+starts from \chg{a reference run} and replaces one change with its
+standard counterpart. The other settings stay the same\chg{, except
+for the row marked $^{*}$}. \chg{The reference is the model of}
+Section~\ref{sec:method} \chg{at width $320$, with $6$ encoder layers
+and $6$ forecaster layers. Its learning rate rises to $10^{-3}$ over
+$10{,}000$ steps, then stays constant, with no cooldown, so the stops
+of two runs compare at every step. It is not the width-384 model of}
+Section~\ref{sec:experiments}. Each run trains for
 $166{,}000$ steps, then a new forecast head trains on its backbone
-(Section~\ref{sec:forecast-head}). The scores of the ablations will
-come in a later version of this report.
+(Section~\ref{sec:forecast-head}).
+
+\chg{A second training of the reference, with another seed, has a
+GM-MASE of $0.9299$ at $166{,}000$ steps.} \chg{From $50{,}000$ steps
+on, the scores of the two trainings differ by at most $0.0189$ at the
+same step. We use this largest gap, from one pair of runs, as the
+noise of one training.} \chg{Four ablations are worse than the mean of
+the two trainings by more than this noise at every scored step from
+$50{,}000$ steps on: instance normalisation, no convolution, no
+dropout, and $\mathcal{L}_{\mathrm{align}}$ at distance $1$ only.}
+\chg{For the other ablations, the gap to the mean of the two trainings
+is within this noise at one or more scored steps.} \chg{In GM-CRPS the
+noise of one training is $0.0132$, the same four ablations are worse,
+and the run without the EMA teacher is also worse.}
+
+\chg{Three rows change more than a flag.} \chg{For ``no time-scale
+embedding'', the two embedding tables of}
+Section~\ref{sec:scale-embedding} \chg{stay at zero and do not train.}
+\chg{For ``residual block of TimesFM'', the residual block of TimesFM
+v1 replaces the GRU patch embedding and its layer normalisation, and
+reads each patch, with its time-scale embedding, as one
+vector}~\citep{das2024timesfm}. \chg{For ``student targets with
+stop-gradient'', the teacher takes the student weights after each
+step: the targets of $\mathcal{L}_{\mathrm{align}}$ and the keys of
+$\mathcal{L}_{\mathrm{rep}}$ are the student latents of the full
+context, with stop-gradient, as in SimSiam}~\citep{chen2021simsiam}.
+\chg{The last two rows of} Table~\ref{tab:ablation} \chg{remove two
+parts at once: the EMA teacher together with
+$\mathcal{L}_{\mathrm{rep}}$, and SIGReg on both $e$ and $h$.}
 
 $^{*}$Instance normalisation, as in RevIN~\citep{kim2022revin} and
 Moirai~\citep{woo2024moirai}, needs a context: one mean and one standard
@@ -15,40 +48,89 @@ deviation over the whole window would read the targets
 (Section~\ref{sec:normalisation}). Each series draws a context of one
 patch to half of its window. One mean and one standard deviation over
 the context normalise the whole window, and the losses keep only the
-anchors whose next patch comes after the context.
+anchors whose next patch comes after the context. \chg{The forecast
+head of this ablation uses the uni2ts split, with the last $15\%$ to
+$50\%$ of the window as its target}~\citep{woo2024moirai}.
 
-% The reference row is the run "green-384", cooled down from 125k, at 166k (Section experiments).
+\chg{Appendix}~\ref{app:ablation-curves} \chg{gives the GM-MASE and
+the GM-CRPS of every ablation at each scored stop, with the two
+trainings of the reference.}
+
+% The reference is the #425 run
+% g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k
+% (width 320, 6 + 6 layers, lr constant after the 10k warmup), seed 1, at 166k, no cooldown.
+% Scores: reports/2026-11-27_paper_ablations (ablation_gm_mase.csv, ablation_gm_crps.csv at
+% stop 166k; the noise and the worse rows from verdict_table.csv; the reference GM-CRPS
+% 0.6595 and seed 2 from best_checkpoint.csv).
 \begin{table}[!htb]
   \centering
-  \caption{Ablations of our recipe. Each row replaces one change of
-    our width-384 model with its standard counterpart. GM-MASE on
-    the $97$ configurations of GIFT-Eval after $166{,}000$ steps; lower
-    is better.}
+  \caption{Ablations of our recipe. Each ablation replaces one part of
+    the reference recipe with its standard counterpart. GM-MASE
+    \chg{and GM-CRPS} on the $97$ configurations of GIFT-Eval after
+    $166{,}000$ steps (lower is better).}
   \label{tab:ablation}
   \small
-  \begin{tabular}{llll}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lllll}
     \toprule
-    Part & Our recipe & Replaced by & GM-MASE \\
+    Part & Our recipe & Replaced by & GM-MASE & \chg{GM-CRPS} \\
     \midrule
-    None & Reference: our model at width $384$ & & $0.9401$ \\
+    None & \multicolumn{2}{l}{\chg{Reference: width $320$, $6$ encoder and $6$ forecaster layers}} & \chg{$0.9303$} & \chg{$0.6595$} \\
+    None & \multicolumn{2}{l}{\chg{The same reference, a second training with another seed}} & \chg{$0.9299$} & \chg{$0.6656$} \\
     \midrule
-    Data & Forked ARMA series (Sec.~\ref{sec:data}) & No synthetic series & \\
-    Data & Crossfade series (Sec.~\ref{sec:data}) & No crossfade series & \\
-    Data & Mixup, $p = 0.3$ (Sec.~\ref{sec:data}) & No mixup & \\
+    Data & Forked ARMA series (Sec.~\ref{sec:data}) & No synthetic series & \chg{$0.9301$} & \chg{$0.6655$} \\
+    Data & Crossfade series (Sec.~\ref{sec:data}) & No crossfade series & \chg{$0.9285$} & \chg{$0.6611$} \\
+    Data & Mixup, $p = 0.3$ (Sec.~\ref{sec:data}) & No mixup & \chg{$0.9366$} & \chg{$0.6595$} \\
     \midrule
-    Input & EWMA normalisation & Instance normalisation$^{*}$ & \\
-    Input & Time-scale embedding & No time-scale embedding & \\
-    Input & GRU patch embedding & Residual block of TimesFM & \\
+    Input & EWMA normalisation & Instance normalisation$^{*}$ & \chg{$1.0423$} & \chg{$0.7513$} \\
+    Input & Time-scale embedding & No time-scale embedding & \chg{$0.9262$} & \chg{$0.6575$} \\
+    Input & GRU patch embedding & Residual block of TimesFM & \chg{$0.9324$} & \chg{$0.6681$} \\
     \midrule
-    Model & Latent sphere after each stage & No sphere & \\
-    Model & Depthwise causal convolution & No convolution & \\
-    Model & DropKey in the encoder, $p = 0.7$ & No DropKey & \\
-    Model & Dropout of $0.1$ in the blocks & No dropout & \\
+    Model & Latent sphere after each stage & No sphere & \chg{$0.9425$} & \chg{$0.6670$} \\
+    Model & Depthwise causal convolution & No convolution & \chg{$1.0083$} & \chg{$0.7157$} \\
+    Model & DropKey in the encoder, $p = 0.7$ & No DropKey & \chg{$0.9349$} & \chg{$0.6648$} \\
+    Model & Dropout of $0.1$ in the blocks & No dropout & \chg{$0.9868$} & \chg{$0.7000$} \\
     \midrule
-    Loss & SIGReg on $e$ & No SIGReg on $e$ & \\
-    Loss & SIGReg on $h$ & No SIGReg on $h$ & \\
-    Loss & $\mathcal{L}_{\mathrm{rep}}$ & No $\mathcal{L}_{\mathrm{rep}}$ & \\
-    Loss & $\mathcal{L}_{\mathrm{align}}$ at distances $1$ to $4$ & Distance $1$ only & \\
+    Loss & \chg{EMA teacher} & \chg{Student targets with stop-gradient} & \chg{$0.9574$} & \chg{$0.6878$} \\
+    Loss & SIGReg on $e$ & No SIGReg on $e$ & \chg{$0.9409$} & \chg{$0.6709$} \\
+    Loss & SIGReg on $h$ & No SIGReg on $h$ & \chg{$0.9494$} & \chg{$0.6873$} \\
+    Loss & $\mathcal{L}_{\mathrm{rep}}$ & No $\mathcal{L}_{\mathrm{rep}}$ & \chg{$0.9583$} & \chg{$0.6816$} \\
+    Loss & $\mathcal{L}_{\mathrm{align}}$ at distances $1$ to $4$ & Distance $1$ only \chg{(one of four terms)} & \chg{$1.0277$} & \chg{$0.7602$} \\
+    \midrule
+    Loss & \chg{EMA teacher and $\mathcal{L}_{\mathrm{rep}}$} & \chg{Both removed at once} & \chg{$0.9542$} & \chg{$0.6802$} \\
+    Loss & \chg{SIGReg on $e$ and on $h$} & \chg{No SIGReg at all} & \chg{$0.9501$} & \chg{$0.6730$} \\
     \bottomrule
   \end{tabular}
 \end{table}
+
+\subsection{A joint contrastive loss}
+\label{sec:joint-loss}
+
+\chg{Our recipe trains with two separate contrastive terms,
+$\mathcal{L}_{\mathrm{rep}}$ and $\mathcal{L}_{\mathrm{align}}$}
+(Section~\ref{sec:method}). \chg{We also trained the reference of}
+Table~\ref{tab:ablation} \chg{with one joint contrastive loss in their
+place: one InfoNCE fraction for each rollout depth, at temperature
+$\tau = 0.3$. Each fraction holds the forecast pair and the
+representation pair of its depth, and every key comes from the EMA
+teacher.}
+
+\chg{At $166{,}000$ steps, this run has a GM-MASE of $0.9394$ and a
+GM-CRPS of $0.6807$.} \chg{Its best stop is $125{,}000$ steps, with a
+GM-MASE of $0.9353$ and a GM-CRPS of $0.6753$, close to the
+reference.} \chg{An exponential cooldown from that save does not
+improve it: a GM-MASE of $0.9358$ at $166{,}000$ steps.} \chg{The
+score of this run does not fall as steadily as the score of the
+reference: it rises from $50{,}000$ to $75{,}000$ steps and again from
+$125{,}000$ to $150{,}000$ steps. We understand the convergence of the
+joint loss less than the convergence of the recipe of our selected
+width-384 model. Further research is required.} \chg{Figures}~\ref{fig:gift-radar}
+\chg{and}~\ref{fig:gift-radar-crps} \chg{show this run at its best stop.}
+
+% The joint run (#425):
+% g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k.
+% GM-MASE by stop: 10k 0.9856, 25k 0.9630, 50k 0.9449, 75k 0.9512, 100k 0.9481,
+% 125k 0.9353, 150k 0.9427, 166k 0.9394; its cooldown cd125to1em6: 140k 0.9370,
+% 150k 0.9373, 166k 0.9358 (elisa cf_runs/hp64/ff/results/score_*_h30k_control.txt).
+% Per-config tables: paper/data/gift_eval/ours_w320e6f6_joint_tau03_{125k,166k}.csv;
+% the GM-CRPS values come from these tables against seasonal_naive.csv.

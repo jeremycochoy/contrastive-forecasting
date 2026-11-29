@@ -1,11 +1,15 @@
 \section{Results}
 \label{sec:results}
 
-Table~\ref{tab:gift-eval} gives the GM-MASE of the four models of
+Table~\ref{tab:gift-eval} gives the GM-MASE \chg{and the GM-CRPS} of
+the four models of
 Section~\ref{sec:experiments} after $166{,}000$ steps. At width $64$,
 our model scores $1.0057$ and the Moirai-style model scores $1.0090$.
 At width $384$, our model scores $0.9401$ and the Moirai-style model
-scores $0.9362$. The Moirai-style model at width $64$ has one patch
+scores $0.9362$. \chg{In GM-CRPS the order at width $384$ flips: our
+model scores $0.6768$ and the Moirai-style model $0.6852$. The two
+metrics rank the two models differently, so we report both.} The
+Moirai-style model at width $64$ has one patch
 embedding and one output head for each of its five patch sizes, so it
 has $3.3$ times the parameters of our model.
 
@@ -13,26 +17,32 @@ Figure~\ref{fig:gm-curves} gives the GM-MASE along training. Our
 learning rate is constant, then cools down; the Moirai-style models
 follow a cosine schedule to $0$. At both widths, our model stays close
 to the Moirai-style model. After the cooldown it is below it at width
-$64$, and within $0.004$ of it at width $384$. Figure~\ref{fig:gift-radar} gives the
-relative MASE of each GIFT-Eval dataset.
+$64$, and within $0.004$ of it at width $384$.
+\chg{Figure}~\ref{fig:gm-curves-crps} \chg{gives the same curves in
+GM-CRPS.} Figure~\ref{fig:gift-radar} gives the
+relative MASE of each GIFT-Eval dataset\chg{, and}
+Figure~\ref{fig:gift-radar-crps} \chg{the relative CRPS. Both radars
+also show the joint-loss run of} Section~\ref{sec:joint-loss}
+\chg{at its best stop.}
 
 \begin{table}[t]
   \centering
-  \caption{GM-MASE on the $97$ configurations of GIFT-Eval after
+  \caption{GM-MASE \chg{and GM-CRPS} on the $97$ configurations of
+    GIFT-Eval after
     $166{,}000$ training steps. Lower is better, and seasonal naive
     scores $1$. The layers are the encoder layers plus the forecaster
     layers. Our parameter counts include the forecast head and leave out
     the EMA teacher, which the forecast does not use.}
   \label{tab:gift-eval}
-  \begin{tabular}{lcccc}
+  \begin{tabular}{lccccc}
     \toprule
-    Model & Width & Layers & Parameters & GM-MASE \\
+    Model & Width & Layers & Parameters & GM-MASE & \chg{GM-CRPS} \\
     \midrule
-    Contrastive Forecasting (ours) & $64$ & $1 + 3$ & $0.73$M & $1.0057$ \\
-    Moirai-style, value space & $64$ & $1 + 3$ & $2.4$M & $1.0090$ \\
+    Contrastive Forecasting (ours) & $64$ & $1 + 3$ & $0.73$M & $1.0057$ & \chg{$0.7189$} \\
+    Moirai-style, value space & $64$ & $1 + 3$ & $2.4$M & $1.0090$ & \chg{$0.7287$} \\
     \midrule
-    Contrastive Forecasting (ours) & $384$ & $1 + 5$ & $15.0$M & $0.9401$ \\
-    Moirai-style, value space & $384$ & $3 + 3$ & $14.4$M & $0.9362$ \\
+    Contrastive Forecasting (ours) & $384$ & $1 + 5$ & $15.0$M & $0.9401$ & \chg{$0.6768$} \\
+    Moirai-style, value space & $384$ & $3 + 3$ & $14.4$M & $0.9362$ & \chg{$0.6852$} \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -49,6 +59,15 @@ relative MASE of each GIFT-Eval dataset.
 
 \begin{figure}[t]
   \centering
+  \includegraphics[width=\linewidth]{figures/gm_curves_crps.pdf}
+  \caption{\chg{GM-CRPS over the $97$ configurations at each scored
+    save, for the runs of} Figure~\ref{fig:gm-curves}. \chg{The dashed
+    line is seasonal naive.}}
+  \label{fig:gm-curves-crps}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
   \includegraphics[width=0.92\linewidth]{figures/gift_eval_radar.png}
   \caption{Relative MASE of each GIFT-Eval dataset after $166{,}000$
     steps, with M4 split by frequency: the geometric mean, over the
@@ -56,7 +75,20 @@ relative MASE of each GIFT-Eval dataset.
     of the MASE of the model divided by the MASE of seasonal naive. The
     dotted ring is seasonal naive. Inside the ring is better. The
     hardest datasets are at the top. The legend gives the GM-MASE over
-    the $97$ configurations.}
+    the $97$ configurations. \chg{The purple line is the joint-loss
+    run at its best stop, $125{,}000$ steps.}}
   \label{fig:gift-radar}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/gift_eval_radar_crps.png}
+  \caption{\chg{Relative CRPS of each GIFT-Eval dataset: the geometric
+    mean, over the configurations of the dataset, of the CRPS of the
+    model divided by the CRPS of seasonal naive. The models, the ring
+    and the order of the datasets are those of}
+    Figure~\ref{fig:gift-radar}. \chg{The legend gives the GM-CRPS
+    over the $97$ configurations.}}
+  \label{fig:gift-radar-crps}
 \end{figure}
 

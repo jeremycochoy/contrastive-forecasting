@@ -56,15 +56,17 @@ the early targets that our losses skip
 (Section~\ref{sec:normalisation}).
 
 \paragraph{Training budget.}
-All four models train for $166{,}000$ steps at batch size $256$:
-$251$ real windows, the forked pair and the crossfade triplet
+All four models train for $166{,}000$ steps. \chg{Each step has $259$
+series: $254$ real windows, the forked pair and the crossfade triplet}
 (Section~\ref{sec:data}). The models read $42$ million windows of the
-pretraining corpus, or $18.5\%$ of its values.
+pretraining corpus, or \chg{$18.7\%$} of its values.
 
 \paragraph{Metric.}
 For each of the $97$ configurations, we compute the MASE of the median
 forecast, with the seasonal period of the frequency, and we divide it
 by the MASE of the seasonal naive forecast. The GM-MASE is the
 geometric mean of this ratio over the $97$ configurations. Lower is
-better, and the seasonal naive forecast scores $1$. Each score comes
-from one training run.
+better, and the seasonal naive forecast scores $1$. \chg{The GM-CRPS
+repeats this with the CRPS of the nine quantile forecasts, divided by
+the CRPS of seasonal naive, as on the GIFT-Eval leaderboard.} Each
+score comes from one training run.
