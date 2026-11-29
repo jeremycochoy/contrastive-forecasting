@@ -969,23 +969,36 @@ def create_mixed_composite_dataloader(
     repo_id: str, batch_size: int = 24, C: int = 4,
     mix_ratio: float = 0.5,
     path_in_repo: str = None, split: str = "train",
-    skip_rows: int = 0, T_raw: int = 1024, seed: int | None = None,
-    emit_freq_ids: bool = False,
+    skip_rows: int = 0, T_raw: int = 1024,
+    seed: int | list[int] | None = None, emit_freq_ids: bool = False,
     synth_kwargs: dict | None = None, real_rows=None,
-) -> "MixedCompositeLoader":
+    crossfade_ratio: float = 0.0, zero_padding: bool = False,
+) -> "MixedCompositeLoader | PrefetchIterator":
     """Create an HF + on-the-fly *composite* synth mix, parallel to
     :func:`create_mixed_periodic_dataloader`.
 
     Same factory contract. ``synth_kwargs`` forwards extra recipe knobs to
     :func:`src.synthetic_composite.generate_composite_batch`.
+
+    With ``crossfade_ratio``, the batches are those of
+    :class:`CompositeCrossfadeLoader` (#489), which a thread makes ahead of
+    the trainer: ``round(batch_size * crossfade_ratio)`` crossfade rows leave
+    the real rows, and ``T_raw`` has no effect. ``zero_padding`` says that the
+    real rows carry left zero padding (#419).
     """
     if not 0.0 <= mix_ratio <= 1.0:
         raise ValueError(f"mix_ratio must be in [0, 1], got {mix_ratio}")
 
     synth_bs = int(round(batch_size * mix_ratio))
-    hf_bs = batch_size - synth_bs
+    cross_bs = int(round(batch_size * crossfade_ratio))
+    hf_bs = batch_size - synth_bs - cross_bs
+    if cross_bs > 0 and (hf_bs < 1 or hf_bs + synth_bs < 2):
+        raise ValueError(
+            f"batch_size {batch_size} leaves {hf_bs} real rows after {synth_bs} "
+            f"composite and {cross_bs} crossfade rows. A step needs 1 or more, "
+            f"and 2 or more rows to blend.")
 
-    if mix_ratio == 0.0 and not emit_freq_ids:
+    if mix_ratio == 0.0 and cross_bs == 0 and not emit_freq_ids:
         if real_rows is not None:
             return real_rows(batch_size, False)
         return create_hf_dataloader(
@@ -1005,11 +1018,84 @@ def create_mixed_composite_dataloader(
             while True:
                 yield torch.empty(0, T_raw, C, dtype=torch.float32)
 
+    if cross_bs > 0:
+        return PrefetchIterator(CompositeCrossfadeLoader(
+            hf_loader, synth_bs, cross_bs, C=C, seed=seed,
+            emit_freq_ids=emit_freq_ids, synth_kwargs=synth_kwargs,
+            zero_padding=zero_padding,
+        ))
     return MixedCompositeLoader(
         hf_loader=hf_loader if hf_loader is not None else _EmptyHFLoader(),
         synth_bs=synth_bs, T_raw=T_raw, C=C, seed=seed,
         emit_freq_ids=emit_freq_ids, synth_kwargs=synth_kwargs,
     )
+
+
+def _label_tables():
+    """``(frequency ids, seasonality ids, largest source id)``: the labels of
+    each source id of the HF bundles, for :func:`_real_labels`."""
+    from src.freq_embedding import SOURCE_ID_TO_LABELS
+    max_sid = max(SOURCE_ID_TO_LABELS)
+    freq, seas = torch.zeros(2, max_sid + 1, dtype=torch.long)
+    for sid, (freq_id, seas_id) in SOURCE_ID_TO_LABELS.items():
+        freq[sid], seas[sid] = freq_id, seas_id
+    return freq, seas, max_sid
+
+
+class CompositeCrossfadeLoader:
+    """Batches of real rows, then composite rows, then crossfade rows: the data
+    mix of the Timestral composite run (#489).
+
+    - ``synth_bs`` composite rows (:mod:`src.synthetic_composite`) have the
+      length of the real windows, and their trend slope follows this length
+      (``composite_slope_std``). They carry the labels of the generator.
+    - ``cross_bs`` crossfade rows (:mod:`src.synthetic_crossfade`) each blend 2
+      different rows of the real rows and the composite rows of their batch.
+      They carry the label 0. ``zero_padding`` says that the real rows carry
+      left zero padding (#419), which a blend keeps at 0 (#421).
+
+    The composite rows, then the crossfade rows of a batch draw from one
+    generator, as in Timestral. ``seed`` is an int, or a list of ints.
+    """
+
+    def __init__(self, hf_loader, synth_bs, cross_bs, C=4, seed=None,
+                 emit_freq_ids=False, synth_kwargs=None, zero_padding=False):
+        self.hf_loader, self.C, self.seed = hf_loader, C, seed
+        self.synth_bs, self.cross_bs = synth_bs, cross_bs
+        self.emit_freq_ids, self.zero_padding = emit_freq_ids, zero_padding
+        self.synth_kwargs = dict(synth_kwargs or {})
+        self.label_tables = _label_tables()
+
+    def __iter__(self):
+        rng = np.random.default_rng(self.seed)
+        for hf_batch in self.hf_loader:
+            yield self.mix(hf_batch, rng)
+
+    def mix(self, hf_batch, rng):
+        """The batch of the real rows ``hf_batch``."""
+        from src.synthetic_crossfade import generate_crossfade_batch
+        x_hf, hf_labels = _split_real_batch(hf_batch, self.emit_freq_ids)
+        x_syn, *syn_labels = self.composite_rows(x_hf.shape[1], rng)
+        parents = torch.cat([x_hf, x_syn], dim=0)
+        x_cross, *cross_labels = generate_crossfade_batch(
+            parents, self.cross_bs, rng=rng, return_labels=True,
+            zero_padding=self.zero_padding)
+        x = torch.cat([parents, x_cross], dim=0)
+        if not self.emit_freq_ids:
+            return x
+        real_labels = _real_labels(hf_labels, len(x_hf), *self.label_tables)
+        freq, seas = (torch.cat(ids, dim=0)
+                      for ids in zip(real_labels, syn_labels, cross_labels))
+        return x, freq, seas
+
+    def composite_rows(self, window, rng):
+        """The composite rows of a batch, ``window`` values each, with their
+        frequency ids and seasonality ids."""
+        from src.synthetic_composite import (composite_slope_std,
+                                             generate_composite_batch)
+        return generate_composite_batch(
+            self.synth_bs, T_raw=window, C=self.C, rng=rng, return_labels=True,
+            slope_std=composite_slope_std(window), **self.synth_kwargs)
 
 
 class MixedForkedArmaLoader:

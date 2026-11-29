@@ -243,7 +243,19 @@ def build_parser():
                         "(#325): a monotone blend of two distinct real windows "
                         "from the step's real sub-batch. Stacks with --mix-ratio "
                         "(forked-arma); real fraction = 1 - mix_ratio - "
-                        "crossfade_ratio. Only valid with --synth-kind forked-arma.")
+                        "crossfade_ratio. Needs --synth-kind forked-arma, or "
+                        "--synth-kind composite with --crossfade-parents all.")
+    p.add_argument("--crossfade-parents", choices=("real", "all"),
+                   default="real",
+                   help="The rows that a --crossfade-ratio row blends. 'real' "
+                        "(default): 2 real rows, with --synth-kind "
+                        "forked-arma. 'all' (#489): 2 rows of the real rows "
+                        "and the composite rows of the step, with "
+                        "--synth-kind composite. This is the data mix of the "
+                        "Timestral composite run. The composite rows then "
+                        "have the length of the real windows, their trend "
+                        "slope follows this length, and a resumed leg draws "
+                        "new synthetic rows.")
     p.add_argument("--crossfade-triplets", type=int, default=0,
                    help="Number of explicit (A_norm, B_norm, C) crossfade "
                         "triplets to append ON TOP of the batch (#328): both "
@@ -2025,7 +2037,7 @@ VALUE_SPACE_FLAGS = frozenset((
     "crossfade_triplets", "synth_seed", "synth_kind", "enable_pulse",
     "seas_heavy", "more_primitives", "env_gain_max", "t_raw", "n_channels",
     "mixup_p", "mixup_alpha", "gift_pretrain", "gift_pretrain_index",
-    "gift_pretrain_root",
+    "gift_pretrain_root", "crossfade_parents",
     # The body and the input head.
     "d_model", "n_heads", "num_layers", "num_encoder_layers",
     "forecaster_d_model", "forecaster_n_heads", "forecaster_kind",
@@ -2068,6 +2080,16 @@ def value_space_conflicts(argv=None):
     unread = named_on_command_line(argv) - VALUE_SPACE_FLAGS
     return [action.option_strings[0] for action in build_parser()._actions
             if action.dest in unread]
+
+
+def check_crossfade_parents(args):
+    """Refuse --crossfade-parents all out of the mix of #489."""
+    if args.crossfade_parents == "all" and not (
+            args.synth_kind == "composite" and args.crossfade_ratio > 0
+            and args.crossfade_triplets == 0):
+        raise SystemExit("--crossfade-parents all needs --synth-kind composite "
+                         "and --crossfade-ratio above 0, and it takes no "
+                         "--crossfade-triplets (#489).")
 
 
 def check_gift_pretrain(args):
@@ -2971,6 +2993,7 @@ def main():
                 f"forecaster; got --forecaster-kind {args.forecaster_kind}.")
     multi_patch_sizes = parse_multi_patch_sizes(args)
 
+    check_crossfade_parents(args)
     check_gift_pretrain(args)
     check_mean_std(args)
     check_skip_nan(args)
@@ -3493,7 +3516,9 @@ def main():
 
     # -- Data -----------------------------------------------------------------
     C = args.n_channels
-    if (args.crossfade_ratio > 0 or args.crossfade_triplets > 0) and args.synth_kind != "forked-arma":
+    all_parents = args.crossfade_parents == "all"
+    if (not all_parents and args.synth_kind != "forked-arma"
+            and (args.crossfade_ratio > 0 or args.crossfade_triplets > 0)):
         raise ValueError(
             "--crossfade-ratio / --crossfade-triplets require --synth-kind forked-arma")
     synth_bs = int(round(args.batch_size * args.mix_ratio))
@@ -3518,6 +3543,11 @@ def main():
         synth_seed += rank * 1_000_003
         hf_rows_consumed += rank * max(1, hf_rows_per_step) * 100_003
 
+    if all_parents:
+        # #489: as the stream, a resumed leg draws new rows from its position.
+        # The other paths draw again from their first rows.
+        synth_seed = [synth_seed, hf_rows_consumed]
+
     real_rows = (gift_rows(args, C, hf_rows_consumed)
                  if args.gift_pretrain else None)
     if args.synth_kind == "composite":
@@ -3539,6 +3569,8 @@ def main():
             skip_rows=hf_rows_consumed, T_raw=args.t_raw, seed=synth_seed,
             emit_freq_ids=(args.freq_emb_dim > 0 or args.seasonality_emb_dim > 0),
             synth_kwargs=synth_kwargs or None, real_rows=real_rows,
+            crossfade_ratio=args.crossfade_ratio,
+            zero_padding=args.gift_pretrain,
         )
     elif args.synth_kind == "forked-arma":
         data_loader = create_mixed_forked_arma_dataloader(
@@ -3573,6 +3605,9 @@ def main():
               f"uni2ts sampling, 1,024-value windows, left zero padding, "
               f"frequency vocabulary {args.freq_vocab}, stream seed "
               f"[{args.seed}, {hf_rows_consumed}]")
+    if all_parents:
+        print(f"Data: each crossfade row blends 2 rows of the real rows and "
+              f"the composite rows (#489), synthetic seed {synth_seed}")
     data_iter = iter(data_loader)
     sys.stdout.flush()
 
