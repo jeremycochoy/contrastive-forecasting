@@ -18,8 +18,12 @@ for each quantity:
   training adds 2 x head seconds, and the score adds 2 scores
 
 A GPU-hour is one hour of one GPU. In the trial, 2 scores share the GPU, so
-one score takes half of its time as GPU time. The values "one at a time"
-are upper limits: a score alone is not measured and it can be faster.
+one score takes half of its time as GPU time. The values with one score at a
+time count a score as its full time. A score alone is not measured.
+
+The training is compute time only: the start of a process and the wait for the
+stream are not in it. The control probe is one process with one head of 500
+steps: 104.8 s of wall time for 75.2 s of compute time (speed.json).
 
 Usage: python3 step4_cost.py [--out <report folder>]
 """
@@ -90,12 +94,12 @@ def lines(pass_s, head_s, scores):
          f"{n} x {train:.1f} s"),
         (1, f"scores of {n} checkpoints, {AT_ONCE} at once", score_all,
          "GPU-hours", f"{n} x {score:.1f} s / {AT_ONCE}"),
-        (1, f"scores of {n} checkpoints, one at a time (upper limit)",
+        (1, f"scores of {n} checkpoints, one score at a time",
          score_all_one, "GPU-hours", f"{n} x {score:.1f} s"),
         (1, f"total of {n} checkpoints, {AT_ONCE} scores at once",
          train_all + score_all, "GPU-hours",
          f"{train_all:.1f} + {score_all:.1f}"),
-        (1, f"total of {n} checkpoints, one score at a time (upper limit)",
+        (1, f"total of {n} checkpoints, one score at a time",
          train_all + score_all_one, "GPU-hours",
          f"{train_all:.1f} + {score_all_one:.1f}"),
         (3, f"total of {n} checkpoints with 3 head seeds in one process, "
