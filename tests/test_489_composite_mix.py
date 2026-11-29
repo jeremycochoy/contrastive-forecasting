@@ -217,6 +217,23 @@ def test_the_zero_padding_of_the_real_parents_stays_0():
     assert (leading_zero_count(x[30:60]) == 0).all()      # the composite rows
 
 
+class ZeroRows(RealRows):
+    """Real windows of 0: the stream holds some, and each one is all padding."""
+
+    def batches(self):
+        return [torch.zeros(self.batch_size, self.window, 1)] * 3
+
+
+def test_a_blend_with_a_parent_of_0_is_0():
+    """The longer padding of its 2 parents is the full row (#421), as in Timestral. The trainer
+    reads such a row as padding (test_an_all_zero_series_stays_zero_without_nan of
+    tests/test_419_gift_pretrain.py)."""
+    x, _, _ = first(composite_mix(100, 0.3, 0.4, real=ZeroRows))
+    zero = [bool((row == 0).all()) for row in x[60:]]
+    assert any(zero) and not all(zero)
+    assert not (x[30:60] == 0).all(dim=1).any()           # the composite rows
+
+
 # ── The loader ───────────────────────────────────────────────────────────────
 
 def test_a_thread_makes_the_batches_ahead_of_the_trainer():

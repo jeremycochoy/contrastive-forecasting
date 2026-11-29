@@ -37,7 +37,7 @@ A step of dark green has 254 real rows, 2 forked ARMA rows and 3 crossfade rows 
 - Hugging Face: no token. Each code folder has an empty `hf_token.txt`. `run_wave.sh` and `head_eval_bb.sh` now refuse only a missing token file. That is the one change of the score code (`results/score_code.txt`).
 - HTTP 429 of Hugging Face: a range read tries 20 times, with waits up to 300 s (about 1 hour), and the stream then tries a failed chunk 3 times more. The supervisor starts the trainer up to 20 times. The follower gives each stop 3 tries of its head and of its score, and one more at the end.
 - An error in the thread that makes the batches stops the trainer with an error, and the supervisor starts it again (tests).
-- The rows of 0: a real window that is all 0 is all padding. A blend with such a parent is all 0 too, by the rule of #421, as in Timestral. The trainer masks such a row (`results/data_check.txt`).
+- The rows of 0: a real window that is all 0 is all padding. A blend with such a parent is all 0 too, by the rule of #421, as in Timestral (`tests/test_489_composite_mix.py`). `results/data_check.txt` gives their shares. The trainer masks such a row: the normaliser marks each of its values as padding (`test_an_all_zero_series_stays_zero_without_nan` of `tests/test_419_gift_pretrain.py`), and each loss term equals the one with the padding removed (`tests/test_419_padding_losses.py`).
 - The final save: the run script and the supervisor end when a 166k file exists, as those of dark green. They do not load it. The scripts stay equal to the reference. The run counts as ended only after the 166k backbone and its optimizer file load from S3 (the orchestrator checks this).
 - The package age rule: `setup_base_box.sh` installs only pinned versions. The youngest is 41 days old (`results/package_ages.txt`).
 - The decision rule: `score_table.py` prints the verdict of the rule of issue comment 7258098867 at 75k and at 166k. No script stops a run.
@@ -49,6 +49,7 @@ A step of dark green has 254 real rows, 2 forked ARMA rows and 3 crossfade rows 
 | Parity: the reference flags on `code_c886f88e` and on `code_65d4c937`, CPU, batch 128, 3 steps | equal: 35 columns at each step, and equal to `parity_cpu.txt` of #482 | `results/parity_cpu.txt` |
 | The run script of the training on the run code, CPU, batch 128, 3 steps | exit code 0, 102 real + 13 composite + 13 crossfade rows, no NaN | `results/mix_cpu.txt` |
 | The batches of the mix against Timestral `76e52d6`, seed 20260520, batch 256, window 1,024, the same corpus | 5 of 5 batches equal bit for bit (204 real, 26 composite and 26 crossfade rows), on the run code and on the PR | `results/timestral_equality.txt` |
+| The tests of the mix of the PR (`tests/test_489_composite_mix.py`), and the 6 test files of its paths, on the run code | 48 and 151 passed | `results/tests_run_code.txt` |
 | The older data paths against the code of before | 25 of 25 equal bit for bit, on the PR and on the run code | `results/old_paths.txt` |
 | The cooldown script on the run code, from a save at 125k with its optimizer file (`--resume`), CPU, batch 16, 3 steps | exit code 0. It resumes at 125,000, with new positions of the stream and of the synthetic rows, and the rate is 1e-3 x 0.5^(3 / 4114) after 3 steps | `results/cooldown_cpu.txt` |
 | 300 batches of the real stream with no token, on the run code | the first batch after 37 s (615 range reads), then 16 batches per s, no failed read. 4.2 % of the real rows and 7.1 % of the crossfade rows are all 0 | `results/data_check.txt`, `plots/data_check.png`, `plots/data_check_zoom.png` |
@@ -87,5 +88,6 @@ The orchestrator decides at 166k. On the box of the training (after its last hea
 ## Facts for the report
 
 - Seed 1 of dark green used the stream module of PR #480 from 35k to 45k (#482). This run uses the module of `038ea26c`, as seed 2.
+- A resume restores the CPU random state of torch only. The mixup permutation comes from the CUDA generator, thus a resume does not continue its sequence. The dark green runs have the same limit. State it in the report if the run resumes, and for the cooldown.
 - The PR code carries the same mix lines as the run code (`23821ffb` and its cherry-pick `1797c11d`). The run trains `65d4c937`. The PR code has the later merges of `experiments` too.
 - The labels of the composite rows come with the series: the forked ARMA rows of dark green have the id 0. Thus the difference of the scores is the joint effect of the data package.
