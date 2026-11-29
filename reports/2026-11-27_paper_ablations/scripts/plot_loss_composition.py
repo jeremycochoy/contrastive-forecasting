@@ -96,7 +96,7 @@ PARTS = {
     "rep": ("#ee7fac", r"$0.1\,\mathcal{L}_{\mathrm{rep}}$"),
 }
 SMALL_TERMS = ["sigreg_e", "sigreg_h"]
-X_LABEL = "Training step (batch 256, log scale)"
+X_LABEL = "Training step (log scale)"
 
 
 def first_row(path):
