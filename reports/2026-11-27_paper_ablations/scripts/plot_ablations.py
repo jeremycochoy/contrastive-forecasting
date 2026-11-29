@@ -3,7 +3,9 @@ the reference, from the score files of the follower.
 
 A score file holds one number: the GM-Relative MASE over the 97 GIFT-Eval
 configurations of one stop of one run, with the control head of 30k steps
-(``score_<run>_bb<k>k_h30k_control.txt``). The reference scores are those of
+(``score_<run>_bb<k>k_h30k_control.txt``, 4 decimals). The tables and figures
+use the unrounded value of the 97 result rows (gm_crps.py) where they exist,
+and the score file else. The reference scores are those of
 #425 (hp64/ff, read only). The ablation scores are in cf-482/ff, with the
 scores of a second training of the reference (REF2: the same recipe with
 another seed), which gives the noise of one training.
@@ -19,6 +21,7 @@ Usage: python3 plot_ablations.py [--ref-ff <folder>] [--ablation-ff <folder>] [-
 """
 import argparse
 import csv
+import functools
 import importlib.util
 from pathlib import Path
 
@@ -53,8 +56,20 @@ def load_rows():
     return module
 
 
+@functools.lru_cache(maxsize=None)
+def gm_crps_module():
+    spec = importlib.util.spec_from_file_location("gm_crps_482", HERE / "gm_crps.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def score(ff, run, k):
-    """The GM-MASE of a run at a stop, or None when its score file is not there."""
+    """The GM-MASE of a run at a stop: unrounded from its 97 result rows, else from its score
+    file, or None when both are missing."""
+    raw = gm_crps_module().raw_gm_mase(str(ff), run, k)
+    if raw is not None:
+        return raw
     path = Path(ff) / "results" / f"score_{run}_bb{k}k_h30k_control.txt"
     return float(path.read_text().split()[0]) if path.is_file() else None
 
@@ -99,7 +114,8 @@ def write_csv(lines, path):
         writer = csv.DictWriter(f, fieldnames=list(lines[0]))
         writer.writeheader()
         for line in lines:
-            writer.writerow({k: ("" if v is None else v) for k, v in line.items()})
+            writer.writerow({k: "" if v is None else round(v, 6) if isinstance(v, float) else v
+                             for k, v in line.items()})
 
 
 def style(ax):

@@ -81,6 +81,12 @@ def verdict(gaps, level, final):
     return word if final else "partial"
 
 
+def signed(value):
+    """A gap with its sign and 4 decimals, with no sign for a gap that rounds to 0."""
+    text = f"{value:+.4f}"
+    return "0.0000" if text in ("+0.0000", "-0.0000") else text
+
+
 def rows_of(lines, level, stops, labels):
     out, all_level = [], noise(lines, start=0)[0]
     for row in sorted({l["row"] for l in lines}):
@@ -90,9 +96,9 @@ def rows_of(lines, level, stops, labels):
         gaps = [g for _, g in late]
         above = sum(gap(l) > 0 for l in mine)  # all its stops: the row is above the reference
         out.append(dict(row=row, name=labels[row], at_166k="" if last is None else f"{last['value']:.4f}",
-                        gap_166k="" if last is None else f"{gap(last):+.4f}",
-                        gap_mean=f"{sum(gaps) / len(gaps):+.4f}" if gaps else "",
-                        gap_min=f"{min(gaps):+.4f}" if gaps else "", gap_max=f"{max(gaps):+.4f}" if gaps else "",
+                        gap_166k="" if last is None else signed(gap(last)),
+                        gap_mean=signed(sum(gaps) / len(gaps)) if gaps else "",
+                        gap_min=signed(min(gaps)) if gaps else "", gap_max=signed(max(gaps)) if gaps else "",
                         stops_above=f"{above} of {len(mine)}" if mine else "",
                         stops=" ".join(f"{k}k" for k, _ in late), noise="" if level is None else f"{level:.4f}",
                         noise_stops=" ".join(f"{k}k" for k in stops),

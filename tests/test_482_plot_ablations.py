@@ -63,6 +63,20 @@ def test_a_missing_score_file_reads_as_none(tmp_path):
     assert plot.score(tmp_path, "nothing", 166) is None
 
 
+def test_the_unrounded_score_of_the_result_rows_comes_before_the_score_file(tmp_path):
+    gm = plot.gm_crps_module()
+    naive = list(gm.read(gm.SEASONAL_NAIVE).items())[:4]
+    write_score(tmp_path, "run", 100, 0.5)
+    path = tmp_path / "heads" / "eval" / "run_bb100k_h30k_control" / "gift" / "all_results.csv"
+    path.parent.mkdir(parents=True)
+    with open(path, "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["dataset", gm.MASE])
+        writer.writerows([name, float(row[gm.MASE]) * 0.912345678] for name, row in naive)
+    assert plot.score(tmp_path, "run", 100) == pytest.approx(0.912345678)
+    assert plot.score(tmp_path, "run", 150) is None  # no result rows and no score file
+
+
 def test_main_writes_the_table_and_the_two_figures(folders, tmp_path):
     out = tmp_path / "report"
     plot.main(["--ref-ff", str(folders[0]), "--ablation-ff", str(folders[1]),

@@ -15,8 +15,10 @@ The runs (read only):
     width 384, reports/2026-09-06_moirai_small_size/results/per_config/radar/moirai421ew_native<k>k.csv
 The seasonal naive: paper/data/gift_eval/seasonal_naive.csv.
 
-Check: the GM-Relative MASE from these files must equal the score file of the run and
-stop (4 decimals) where one exists. The script prints the largest difference.
+Check: the GM-Relative MASE from these files, at 4 decimals, must equal the score file of
+the run and stop where one exists. The script prints the largest difference. The results
+file holds 6 decimals, so the derived numbers (gaps, noise, counts) do not depend on the
+rounding.
 
 Outputs: results/gm_crps.csv (series, run, stop_k, gm_crps, gm_mase, configs), and for the
 paper paper/data/gm_curves/gm_crps_by_step.csv: the GM-Relative CRPS of each line of
@@ -26,6 +28,7 @@ Usage: python3 gm_crps.py [--out <report folder>] [--paper-out <folder>]
 """
 import argparse
 import csv
+import functools
 import importlib.util
 import math
 from pathlib import Path
@@ -61,6 +64,19 @@ def gm_relative(results, naive, column):
     logs = [math.log(float(r[column]) / float(naive[c][column]))
             for c, r in results.items() if c in naive]
     return (math.exp(sum(logs) / len(logs)), len(logs)) if logs else (None, 0)
+
+
+@functools.lru_cache(maxsize=None)
+def naive_rows():
+    return read(SEASONAL_NAIVE)
+
+
+@functools.lru_cache(maxsize=None)
+def raw_gm_mase(ff, run, k):
+    """The unrounded GM-Relative MASE of a run at a stop, from its result rows in the score
+    folder ``ff``, or None with no result file."""
+    path = Path(ff) / "heads" / "eval" / f"{run}_bb{k}k_h30k_control" / "gift" / "all_results.csv"
+    return gm_relative(read(path), naive_rows(), MASE)[0] if path.is_file() else None
 
 
 def plain(label):
@@ -100,8 +116,8 @@ def table(naive):
             results = read(path)
             crps, n = gm_relative(results, naive, CRPS)
             mase, _ = gm_relative(results, naive, MASE)
-            lines.append(dict(series=series, run=run, stop_k=k, gm_crps=round(crps, 4),
-                              gm_mase=round(mase, 4), configs=n))
+            lines.append(dict(series=series, run=run, stop_k=k, gm_crps=round(crps, 6),
+                              gm_mase=round(mase, 6), configs=n))
             score = ff and ff / "results" / f"score_{run}_bb{k}k_h30k_control.txt"
             if score and score.is_file():
                 worst = max(worst, abs(round(mase, 4) - float(score.read_text().split()[0])))
