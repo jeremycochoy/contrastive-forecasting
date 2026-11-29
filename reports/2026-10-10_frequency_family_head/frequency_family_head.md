@@ -1,100 +1,10 @@
 # The GRN+EMA runs through training: forecast, reconstruction and loss
 
-## Forecast and reconstruction
-
-![Forecast and reconstruction through training](plots/forecast_and_reconstruction.png)
-
-Grey (EMA 0.99995, 6 forecaster layers, stopped at 440k) has the lowest forecast MASE of the GRN runs: 1.0341 at 240k.
-Magenta (the same with 3 forecaster layers) has its lowest MASE, 1.0723, at 140k.
-Magenta, teal (magenta with the EMA 0.9998), TRQ (teal with the SIGReg window fix) and red are out of this figure, on the request of the user.
-At 200k, the forecast MASE is 1.0467 for yellow (grey with the L_rep weight 0.1 at each step), 1.0351 for grey and 1.0879 for red (EMA 0.9998, the L_rep weight 0.03 at each step, depth j of L_align at the weight 1/2^j).
-DGY (dark grey) is grey from its 240k save, with the learning rate annealed from 5.6e-5 to 0 by a cosine over 48k steps (the cooldown of a WSD schedule).
-Its forecast MASE at 288k is 1.0238, the lowest of the report.
-Its R scores at 288k are 0.0388 (transformer head) and 0.2000 (linear head), between the scores of grey at 240k (0.0304 and 0.1973) and at 300k (0.0429 and 0.2039).
-Violet has its lowest forecast MASE, 1.0779, at 460k.
-At 665k, the end of its training, it gets 1.0799 (1.0977 at 600k).
-Its R scores at 665k are 0.0218 (transformer head) and 0.1323 (linear head).
-Blue (violet with the L_rep weight 0.05 and the depth weights 1/2^j) gets 1.0693 at 140k with the normalised rollout of #446.
-At 100k, it gets 1.1190 with the normalised rollout and 1.1435 with the raw rollout.
-At 140k, with the raw rollout, grey gets 1.0414, yellow 1.0600 and violet 1.1169.
-At 180k, blue gets 1.0482 with the normalised rollout.
-At 200k, blue gets 1.0434 with the normalised rollout, its lowest score.
-At 240k, blue gets 1.0512 (grey 1.0269, yellow 1.0257, violet 1.0614, all with the normalised rollout).
-At 300k, blue gets 1.0504 (grey 1.0008, yellow 1.0245, violet 1.0684, all with the normalised rollout).
-At 360k, blue gets 1.0848 (grey 1.0279, yellow 1.0330, violet 1.0606, all with the normalised rollout).
-At 180k, with the raw rollout, grey gets 1.0421 and yellow 1.0537.
-A light grey disc behind a point marks a bugged score, with the raw rollout.
-The forecast panel also shows one run of the 40k grid at the data it saw, S256: width 64, 1 encoder and 3 forecaster layers, batch 256, lr 1e-3, L_rep 0.1.
-The heatmap compares it with the other runs of the grid.
-With the SIGReg target at a latent norm of about √64 = 8, S256 gets 1.3010 after 250 steps of batch 256 (1k on the axis), 1.0656 at 20k, 1.0481 at 40k steps of batch 256 (160k on the axis), 1.0309 at 60k (240k on the axis) and 1.0281 at 80k (320k on the axis).
-S36 is S256 at width 384 with muP: 3 encoder and 6 forecaster layers, the SIGReg target at a latent norm of about √384 = 19.6, and 166k steps of batch 256 with the EMA ramp over the 166k steps.
-It gets 1.2365 after 250 steps (1k on the axis), 1.0345 at 10k (40k on the axis), 1.0025 at 25k (100k on the axis), 0.9992 at 35k (140k on the axis), 1.0172 at 45k (180k on the axis), 1.0286 at 50k (200k on the axis), 0.9886 at 60k (240k on the axis), 0.9977 at 75k (300k on the axis), 0.9807 at 90k (360k on the axis), 0.9858 at 100k (400k on the axis), 0.9826 at 115k (460k on the axis), 0.9816 at 125k (500k on the axis) and 0.9905 at 150k (600k on the axis).
-At 10k, its short, medium and long scores are 0.9384, 1.1893 and 1.1616, and MPE gets 1.0247.
-At 25k, its short, medium and long scores are 0.9008, 1.1639 and 1.1429, and MPE gets 0.9841.
-At 35k, they are 0.9086, 1.1411 and 1.1223.
-At 45k, they are 0.9013, 1.1924 and 1.1911: the medium and long scores are higher than at 35k, and the training loss of the head is lower (0.1731 against 0.1736 over its last 1k steps).
-At 50k, they are 0.9274, 1.1775 and 1.1787, and MPE gets 0.9831.
-From 45k to 50k, the short score rises and the medium and long scores fall, and the training loss of the head falls to 0.1728.
-At 60k, they are 0.8900, 1.1455 and 1.1233.
-Its GM, 0.9886, is lower than at 35k, and the training loss of the head falls to 0.1723.
-At 75k, they are 0.8950, 1.1572 and 1.1432, and MPE gets 0.9625.
-At 90k, they are 0.8887, 1.1238 and 1.1079: its GM, 0.9807, is the lowest score of S36.
-At 100k, they are 0.8867, 1.1418 and 1.1232, and MPE gets 0.9555.
-At 115k, they are 0.8776, 1.1392 and 1.1393.
-At 125k, they are 0.8737, 1.1412 and 1.1455, and MPE gets 0.9468.
-At 150k, they are 0.8708, 1.1567 and 1.1886, and MPE gets 0.9405.
-From 125k to 150k, the short score falls by 0.3%, and the medium and long scores rise by 1.4% and 3.8%.
-SPH36 is S36 with the latent sphere, scored with the head path of #454: 1.2769 after 250 steps, 1.0856 at 10k, 0.9824 at 25k, 0.9856 at 35k, 1.0013 at 45k, 0.9796 at 50k, 0.9813 at 60k, 0.9829 at 75k, 0.9864 at 90k, 0.9804 at 100k, 0.9834 at 115k and 0.9866 at 125k.
-An open marker shows its point after 250 steps: it comes from a second run with other random numbers than the run.
-S24 is S36 with 2 encoder and 4 forecaster layers.
-After 250 steps, it gets 1.2359 (S36 1.2365), from a save of the run itself.
-At 10k, it gets 1.0478 (short 0.9367, medium 1.2213, long 1.2058).
-At 25k, it gets 1.0152 (short 0.9358, medium 1.1371, long 1.1218).
-At 35k, it gets 1.0298 (short 0.9261, medium 1.1822, long 1.1846).
-From 25k to 35k, the medium and long scores of S24 rise and its short score falls, as for S36 from 35k to 45k.
-At 45k, it gets 1.0294 (short 0.9219, medium 1.1811, long 1.1979).
-At 50k, it gets 1.0784 (short 0.9263, medium 1.3171, long 1.3147).
-Six configs give most of the rise from 45k: the medium and long horizons of electricity, m_dense and solar at the hourly frequency.
-Their scores at 50k are 1.7 to 2.0 times their scores at 45k.
-Without these six configs, the score rises by 0.9%.
-At 60k, it gets 1.0594 (short 0.9226, medium 1.2584, long 1.2811).
-The scores of the six configs fall from 50k, but they stay higher than at 45k.
-Without the six configs, the score changes by 0.1% from 50k.
-At 75k, it gets 1.0262 (short 0.8961, medium 1.2239, long 1.2271).
-From 60k to 75k, the score falls by 3.1%, and by 3.0% without the six configs.
-At 90k, it gets 1.0196 (short 0.8988, medium 1.1928, long 1.2125).
-From 75k to 90k, the score falls by 0.6%, and by less than 0.1% without the six configs.
-At 100k, it gets 1.0833 (short 0.9064, medium 1.3350, long 1.4021), its highest score after 250 steps.
-From 90k to 100k, the score rises by 6.2%, and by 3.7% without the six configs.
-Without the six configs, the medium scores rise by 7.0%, the long scores by 9.3% and the short scores by 0.9%.
-S24 trained again from its 95k save after a restart of the box host at about 97.5k.
-From 95k to 96k, its total loss and L_align are within 1% of the values before the restart, and the training loss of the head stays at 0.1722.
-At 115k, it gets 1.0563 (short 0.8860, medium 1.2982, long 1.3622).
-From 100k to 115k, the score falls by 2.5%, with or without the six configs.
-At 125k, it gets 1.0215 (short 0.8833, medium 1.2136, long 1.2582).
-From 115k to 125k, the score falls by 3.3%, and by 1.3% without the six configs.
-At 150k, it gets 1.0219 (short 0.8834, medium 1.2225, long 1.2506).
-From 125k to 150k, the score rises by less than 0.1%, and by 0.9% without the six configs.
-At 166k, the end of its training, it gets 0.9998 (short 0.8823, medium 1.1692, long 1.1861), its lowest score, and MPE gets 0.9362.
-From 150k to 166k, the score falls by 2.2%, and by 1.5% without the six configs: the medium and long scores fall by 3.0% and 4.0%, and the short score stays the same.
-The scores after 250 steps come from a second run of the first 250 steps of S256 and of S36, with the same flags and seed: in each, the losses of steps 1 to 200 are equal to the losses of the run.
-With the normalised rollout, the best stops of grey (1.0269 at 240k), yellow (1.0304 at 200k) and violet (1.0208 at 460k) are below blue at 180k (1.0482).
-Grey at 200k gets 1.0215 with the normalised rollout, its lowest score.
-
 ## The 6 + 6 models: possibly the best architecture
 
 ![GM-Relative MASE of the width-320 6 + 6 runs and of their cooldowns](plots/w320_6p6_cooldowns.png)
 
 The 6 + 6 models have 6 encoder layers and 6 forecaster layers.
-At width 320, they have 15.5M parameters, and MPE has 14.4M.
-At width 64, they have 1.0M parameters.
-Each run has batch 256 and 166k steps: a warmup of 10k steps to 1e-3, then a constant rate of 1e-3.
-Green at width 320 gets the lowest GM-Relative MASE of the 6 + 6 runs: 0.9260 at 150k.
-At 50k, green gets 0.9325, and MPE gets 0.9831.
-The lowest score of MPE is 0.9362, at 166k.
-Light blue at width 320 gets 0.9313 at 150k and 0.9342 at 166k.
-At width 64, light blue gets 0.9841 at 150k, and green gets 0.9854 at 75k.
-
 L_align compares the rollout of the student with the teacher at different distances, with the cosine.
 Green, light blue and grey give different weights to these distances:
 
@@ -102,7 +12,6 @@ Green, light blue and grey give different weights to these distances:
 - Light blue: the weight 20/2^(d-1) at each distance d from 1 to 32. The total weight is 40.
 - Grey (grey-384, and the runs with the 32 distances of grey): the weight 10/d at each distance d from 1 to 32. The total weight is 40.6.
 
-Thus, the three families keep the same total weight of L_align: approximately 40.
 The tau 0.3 runs have no L_align and no L_rep.
 They use the joint teacher fraction of PR #470: a contrastive loss, one InfoNCE at each rollout depth, with the temperature 0.3.
 
@@ -115,136 +24,61 @@ The conclusion of the user (11-27):
 5. But these models learn very quickly. Sometimes they get their lowest score after only 50k steps.
 6. Possibly these models scale with much less training: much fewer tokens for the same score.
 
-The data for this conclusion:
-
-- At width 320 and 50k, green gets 0.9325 and light blue gets 0.9545. Light blue gets 0.9330 at 75k.
-- At width 64 and 75k, green gets 0.9854 and light blue gets 0.9981. Light blue gets its lowest score, 0.9841, at 150k.
-- At width 384, with 2 encoder layers and 4 forecaster layers, tau 0.3 gets 0.9320 at 50k. This score is lower than the score of MPE at 166k. Then its score increases to 0.9497 at 166k.
-- At width 320, tau 0.3 gets 0.9449 at 50k, 0.9512 at 75k, 0.9353 at 125k and 0.9394 at 166k.
-- At width 64, tau 0.3 gets 1.0000 at 10k, 1.0195 at 50k and 0.9956 at 150k.
-
 ![GM-Relative MASE of green at width 320 and of its two cooldowns from 125k](plots/green320_cooldown_seeds.png)
 
-Each cooldown starts from the 125k checkpoint of its run.
-It divides the learning rate by 2 at each 4,114 steps, to 1e-6 at 166k.
-The maximum difference between the two seeds of the green cooldown is 0.0053, at 150k (0.9368 and 0.9315).
-At width 320 and 166k, the cooldown changes the score of green, light blue and tau 0.3 by less than this difference.
-Green gets 0.9296 and 0.9324 with the cooldown (two seeds), and 0.9303 without it.
-Light blue gets 0.9376 with the cooldown and 0.9342 without it.
-Tau 0.3 gets 0.9358 with the cooldown and 0.9394 without it.
-Only tau 0.3 with the 32 distances of grey gets a larger decrease: 0.9491 with the cooldown and 0.9646 without it.
-At width 64, the cooldown decreases the score at 166k by 0.006 to 0.009 for each run.
-With the cooldown, light blue at width 64 gets 0.9939 at 140k, 0.9901 at 150k and 0.9893 at 166k.
-At 166k, the difference between the two seeds of the green cooldown is 0.004 or less on each horizon.
-On the short horizons, they are lower than green without the cooldown (0.8366 and 0.8403 against 0.8499).
-On the medium horizons, they are higher (1.0772 and 1.0783 against 1.0642).
-On the long horizons, they are also higher (1.0575 and 1.0587 against 1.0308).
-A second cooldown of green starts from the 100k checkpoint and divides the learning rate by 2 at each 6,623 steps.
-It gets 0.9333 at 125k, 0.9382 at 150k and 0.9410 at 166k.
-At 150k and 166k, its score is higher than the scores of the three other green runs: 0.9260 to 0.9368 at 150k, and 0.9296 to 0.9324 at 166k.
-`results/scores_6p6.tsv` holds the GM-Relative MASE of each 6 + 6 run and of MPE at each stop, with the names of the runs.
-It gives the score on the 97 configs and on the short, medium and long horizons.
+The two seeds of the green cooldown differ by 0.0053 at most.
+At 166k, the cooldown from 125k changes the score of each width-320 run by less than this difference.
+Only tau 0.3 with the 32 distances of grey changes more.
 
 ## MPE at 2 times the data
 
 ![GM-Relative MASE of MPE and of MPE at 2 times the data](plots/mpe2x.png)
 
-MPE 2x trains the model of MPE again with 2 times the training data: 332k steps, 2 times the 166k steps of MPE.
-MPE 2x has 256 rows at each step, and MPE has 259.
-The two runs use the schedule of Moirai: a warmup of 10k steps to 1e-3, then one cosine to 0 at the last step.
-The two runs get the same scoring: the A2V strategy with the value heads of each run, on the 97 configs.
-At 332k, MPE 2x gets 0.9275, its lowest score.
-MPE gets its lowest score, 0.9362, at 166k.
-At 332k, MPE 2x is lower than MPE at 166k on each horizon.
-MPE 2x gets 0.8384 on the short horizons, 1.0455 on the medium horizons and 1.0719 on the long horizons.
-MPE gets 0.8495, 1.0516 and 1.0751 on the same horizons.
-MPE 2x gets 0.9629 at 166k.
-At this step, its learning rate is approximately half of its peak, and the learning rate of MPE is 0.
-
-Green at width 320 trains for 166k steps, half the steps of MPE 2x.
-It gets its lowest score, 0.9260, at 150k, and 0.9303 at 166k.
+Green at width 320 trains for half the steps of MPE 2x.
+It gets 0.9260 at 150k and 0.9303 at 166k, and MPE 2x gets 0.9275 at 332k.
 Green is lower than MPE 2x on the long horizons, and higher on the medium horizons.
-On the long horizons, green gets 1.0420 at 150k and 1.0308 at 166k, and MPE 2x gets 1.0719 at 332k.
-On the medium horizons, green gets 1.0731 at 150k and 1.0642 at 166k, and MPE 2x gets 1.0455 at 332k.
-`results/mpe2x_scores.tsv` holds the values of the figure.
 
 ## Pink: the teacher EMA 2 times slower
 
 ![GM-Relative MASE of pink with the teacher EMA 0.99995 and 0.999975, and of their cooldowns](plots/pink_ema.png)
 
-Pink is the tau 0.3 run at width 384, with 2 encoder layers, 4 forecaster layers and the warmup.
-Its teacher EMA starts at 0.99995 and increases linearly to 1.0 at 166k.
-The second run is pink with the EMA start 0.999975 and the same increase to 1.0.
-Thus, at the start, its teacher moves 2 times slower.
-All the other flags are the same.
-With the slower EMA, the GM-Relative MASE is higher at each stop, by 0.0020 to 0.0248.
-Pink gets its lowest score, 0.9320, at 50k.
-The slower EMA gets its lowest score, 0.9427, at 140k with the cooldown.
-At 166k, the slower EMA gets 0.9517, and pink gets 0.9497 without the cooldown.
-With the cooldown at 166k, pink gets 0.9379 and the slower EMA gets 0.9459 (a difference of 0.0080).
-On the short horizons, the slower EMA is higher at each stop.
-On the long horizons, the slower EMA is lower at 100k, 125k and 166k, and at each stop of the cooldown.
-For example, it gets 1.0401 at 125k, and pink gets 1.0641.
-Thus, a teacher EMA 2 times slower does not decrease the GM-Relative MASE of pink.
-`results/pink_ema_scores.tsv` holds the values of the figure.
+A teacher EMA 2 times slower does not decrease the GM-Relative MASE of pink.
 
 ## Cosine schedule and cooldown at width 384
 
 ![GM-Relative MASE of green-384 with three schedules of the learning rate](plots/schedule_cosine_vs_cooldown.png)
 
+The three runs train green at width 384, with 1 encoder and 5 forecaster layers.
 A cosine to 0 does not beat the cooldown, with or without a warmup.
-At 166k, the GM-Relative MASE is 0.9401 with the cooldown.
-It is 0.9443 with the constant start and the cosine, and 0.9538 with the warmup and the cosine.
-At 150k, these scores are 0.9380, 0.9408 and 0.9582.
-The constant start with the cosine gets its lowest score, 0.9379, at 125k.
-The cooldown gets its lowest score, 0.9380, at 150k.
-At 166k, the cooldown gets the lowest score on the short horizons: 0.8394, against 0.8487 and 0.8519.
-On the medium horizons, the constant start with the cosine gets the lowest score: 1.0912.
-The cooldown gets 1.1007 and the warmup with the cosine 1.1073.
-On the long horizons, the cooldown gets 1.0803, the constant start with the cosine 1.0808 and the warmup with the cosine 1.1046.
 
 ![The learning rate of the three schedules](plots/lr_three_arms.png)
 
-The three runs train green-384: the 10-L-ALIGN loss at width 384, with 1 encoder and 5 forecaster layers.
-Each run has batch 256 and 166k steps.
-The warmup increases the rate linearly from 0 to 1e-3 in 10k steps.
-Then one cosine decreases the rate to 0 at 166k (the schedule of Moirai).
-The constant start keeps the rate at 1e-3 to 10k, then uses the same cosine.
-The cooldown keeps the rate at 1e-3 to 125k.
-Then it divides the rate by 2 at each 5k steps, to 166k: an exponential decrease in the last 25% of the steps.
-The cooldown run starts from the 125k checkpoint of green-384, thus its points to 125k are the points of green-384.
-`results/schedule_cosine_vs_cooldown_points.tsv` holds the values of the score figure.
+## Forecast and reconstruction
+
+![Forecast and reconstruction through training](plots/forecast_and_reconstruction.png)
+
+Six configs give most of the rise of S24 from 45k to 50k.
+They are the medium and long horizons of electricity, m_dense and solar, at the hourly frequency.
 
 ## Learning rate
 
 ![Learning rate through training](plots/lr_schedule_099995.png)
 
-The six GRN runs keep the learning rate at 5.6e-5 at each step.
 MPE (Moirai) has batch 256 and a peak of 1e-3, and the figure shows its recipe with the peak at 5.6e-5.
 
 ## EMA momentum of the teacher
 
 ![Half-life of the teacher through training](plots/ema_schedule_099995.png)
 
-The half-life of the teacher of magenta and grey is 13.9k steps at 1k and 33.6k steps at 391k.
 The JEPA lines move the momentum to batch 64 with the EMA scaling rule of Busbridge and others (2023): `momentum ** (64 / batch size)`.
-At batch 64, the half-life starts at 5.5k steps for I-JEPA and at 16.6k steps for V-JEPA.
 
 ## Parts of the total loss
 
 ![Parts of the total loss of magenta, red, brown, grey, yellow, violet, blue, orange, lime and pink](plots/loss_composition_099995.png)
 
-From 11k, L_align at depths 1 to 3 is 78% to 80% of the total loss of magenta and grey.
-For yellow, this part is 39% to 43% from 11k to 213k, and for red 30% to 32% from 11k to 191k.
-The total loss of magenta decreases from 1.24 at 11k to 1.05 at 366k, and grey has its maximum, 1.94, at 124k.
-
 ## Loss terms
 
 ![Each term of the loss of yellow, magenta, grey and red](plots/loss_curves_099995.png)
-
-From step 100, yellow keeps L_rep x its weight between 1.15 and 1.19 up to 209k, and red between 0.35 and 0.36 up to 188k.
-L_align at depths 1 to 3 is 0.89 at 56k and 1.10 at 188k for yellow, 0.93 and 0.96 for magenta, 1.25 and 1.49 for grey, and 0.28 and 0.28 for red (with its depth weights).
-At the same steps, L_align at depth 0 is 0.24 and 0.30 for yellow, 0.24 and 0.25 for magenta, 0.32 and 0.38 for grey, and 0.26 and 0.24 for red.
 
 ## Hyperparameter search
 
@@ -252,209 +86,444 @@ At the same steps, L_align at depth 0 is 0.24 and 0.30 for yellow, 0.24 and 0.25
 
 Each cell is one run of 20k steps at width 64, with 3 encoder and 3 forecaster layers and the same seed.
 The factors scale the init of the last layer's output weights (output factor) and of the patch encoder projections (input factor).
-The best cell is lr 3.2e-4 with the output factor 0 and the input factor 0.3.
 
 ## The 40k grid and its second round
 
 ![The 40k grid and its second round](plots/grid40k_heatmap.png)
 
-Each cell is one run of 40k steps at width 64, with 1 encoder layer, 3 forecaster layers, the flags of violet and the same seed.
-The EMA momentum goes to 1.0 over the 40k steps.
-Of the 6 cells, lr 1e-4 with the EMA start 0.99995 (the settings of violet) has the lowest score, 1.1888.
-The EMA start 0.99995 is better than 0.999975 at each learning rate.
-The second round starts from lr 1e-4 with the EMA start 0.99995.
-A warmup of the learning rate to 1e-3 over 4k steps, then a cosine to 1e-4, gives 1.1823, the lowest score.
-The losses of blue give 1.1891, and a cosine from 1e-4 to 1e-5 gives 1.2063.
-At batch 128, the learning rates 1e-4, 2e-4, 4e-4 and 8e-4 give 1.2124, 1.1926, 1.1842 and 1.2434.
-The lowest score is at 4e-4.
-At batch 128, a warmup to 1e-3 over 4k steps, then a cosine to 4e-4, gives 1.1922.
-The constant learning rate 4e-4 gives 1.1842.
-The same run with the SIGReg window fix of #438 gives 1.2866.
-In this run, SIGReg is about 16.4 from step 200 to 35.5k, 100 to 300 times L_align.
-Between 35.5k and 36.5k, SIGReg falls to about 0.2.
-The batch-256 runs keep the old SIGReg window.
-They train with the normalised rollout feedback of #447, and their scores use the normalised rollout of #446.
-At batch 256, the constant learning rates 4e-4, 8e-4, 1e-3 and 1.6e-3 give 1.0734, 1.0669, 1.0590 and 1.1225.
-The lowest score is at 1e-3.
-Compared with 8e-4, the score at 1e-3 is lower on the medium and long horizons (1.1605 and 1.1546 against 1.1852 and 1.1728).
-At 1e-3, L_rep 0.05 gets 1.0936 at 40k (short 1.0114, medium 1.2092, long 1.2137), above L_rep 0.1 (1.0590).
-Two runs at 1e-3 train now for 80k steps with the SIGReg window fix, with L_rep 0.1 and 0.05.
-With the SIGReg window fix, SIGReg stays at about 8.2 per term on the latents of plain muP.
-Each coordinate of a latent stays at about 1, so a latent has a norm of about √64 = 8.
-The target of SIGReg is a variance of 1/64 per coordinate.
-A start of the patch encoder near zero (`--mup-init-input 0.01`) and a linear ramp of the learning rate over 1k steps did not lower SIGReg.
-The 80k runs now train with `--sigreg-latent-scale inv_sqrt_d`: the SIGReg target becomes a latent norm of about √64 = 8.
-Only SIGReg changes: the model uses the latents as they are, and it stays plain muP.
-In a test of 300 steps, SIGReg on the encoder output falls from 9.4 to 0.09 with this factor.
-At 20k, the 80k run with L_rep 0.1 gets 1.0656 (short 0.9844, medium 1.1831, long 1.1811).
-At 40k, it gets 1.0481 (short 0.9741, medium 1.1572, long 1.1500), the lowest score of the grid.
-At 60k, it gets 1.0309 (short 0.9356, medium 1.1576, long 1.1836).
-At 80k, it gets 1.0281 (short 0.9584, medium 1.1303, long 1.1238), in the right column of the heatmap.
-With L_rep 0.05, the other 80k run gets 1.0770 at 40k (short 0.9769, medium 1.2063, long 1.2416).
-At 80k, it gets 1.0347 (short 0.9351, medium 1.1755, long 1.1874), 0.0066 above the run with L_rep 0.1.
-Its short score is lower: 0.9351 against 0.9584.
-A third 80k run adds `--latent-sphere` to the L_rep 0.1 run (contrastive-forecasting #453): e, h and f go on one sphere of radius 8 after SIGReg.
-In training, the encoder reads e on the sphere.
-The first heads of this run read the encoder output of the raw e: contrastive-forecasting #454 puts e on the sphere in the head path too.
-With the fixed head path, the run gets 1.0658 at 20k (short 0.9884, medium 1.1807, long 1.1724), 0.0002 above the run without the sphere.
-At 40k, it gets 1.0559 (short 0.9508, medium 1.2049, long 1.2175), 0.0078 above the run without the sphere (1.0481).
-With the sphere, the short score is lower (0.9508 against 0.9741), and the medium and long scores are higher (1.2049 against 1.1572, 1.2175 against 1.1500).
-At 80k, it gets 1.0555 (short 0.9451, medium 1.2123, long 1.2276), 0.0274 above the run without the sphere (1.0281).
-From 40k to 80k, the score of the run with the sphere changes by 0.0004, and the score of the run without it falls by 0.0200.
-With the old head path, it got 1.0691 at 20k and 1.0610 at 40k.
-The heatmap row gives the 40k and 80k scores of the fixed head path.
+Each cell is one run of 40k steps at width 64, with 1 encoder and 3 forecaster layers.
+All the cells use the flags of violet and the same seed.
+The batch-256 rows train and get their scores with the fixed rollout, and the other rows with the raw rollout.
+Thus, compare a batch-256 score only with the other batch-256 scores.
 
 ![Forecast of the batch-256 runs, with and without the latent sphere](plots/sphere_compare.png)
-
-The figure compares the runs with the latent sphere and the same runs without it, at batch 256, with the scores of the fixed head path only: width 64 to 80k steps, and width 384 (S36) to 166k steps.
-It also shows S24 (olive), S36 with 2 encoder and 4 forecaster layers.
-The sphere run of width 384 gets 1.2769 after 250 steps and 1.0856 at 10k (short 0.9513, medium 1.2997, long 1.2817).
-S36 gets 1.2365 and 1.0345 (short 0.9384, medium 1.1893, long 1.1616), then 1.0025 at 25k, 0.9992 at 35k, 1.0172 at 45k, 1.0286 at 50k, 0.9886 at 60k, 0.9977 at 75k, 0.9807 at 90k, 0.9858 at 100k, 0.9826 at 115k, 0.9816 at 125k and 0.9905 at 150k.
-At 10k, the sphere run is 0.0511 higher, mostly on the medium and long horizons.
-At 25k, it gets 0.9824 (short 0.8810, medium 1.1481, long 1.1179): 0.0201 lower than S36 and 0.0017 lower than MPE (0.9841).
-At 35k, it gets 0.9856 (short 0.8894, medium 1.1327, long 1.1227), 0.0136 lower than S36.
-At 45k, it gets 1.0013 (short 0.9065, medium 1.1457, long 1.1353), 0.0159 lower than S36.
-At 50k, it gets 0.9796 (short 0.8787, medium 1.1304, long 1.1284): 0.0490 lower than S36 and 0.0035 lower than MPE (0.9831).
-At 60k, it gets 0.9813 (short 0.8745, medium 1.1415, long 1.1407), 0.0073 lower than S36.
-At 75k, it gets 0.9829 (short 0.8724, medium 1.1486, long 1.1496): 0.0148 lower than S36 and 0.0204 higher than MPE (0.9625).
-At 90k, it gets 0.9864 (short 0.8816, medium 1.1431, long 1.1421), 0.0057 higher than S36.
-It is the first stop after 10k where the sphere run is higher than S36.
-At 100k, it gets 0.9804 (short 0.8735, medium 1.1456, long 1.1350): 0.0054 lower than S36 and 0.0249 higher than MPE (0.9555).
-At 115k, it gets 0.9834 (short 0.8851, medium 1.1369, long 1.1205), 0.0008 higher than S36.
-At 125k, it gets 0.9866 (short 0.8916, medium 1.1352, long 1.1175): 0.0050 higher than S36 and 0.0398 higher than MPE (0.9468).
-The linear R head of SPH36, with the head path of #454, gets 0.1705 at 25k, 0.1735 at 35k, 0.1270 at 45k, 0.1410 at 50k, 0.1433 at 60k, 0.1411 at 75k, 0.1688 at 90k, 0.1372 at 100k, 0.1567 at 115k and 0.1328 at 125k (the linear R panel).
-From 35k to 45k, its R score falls by 0.0465 and its forecast score rises by 0.0157.
-From 45k to 50k, its R score rises by 0.0140 and its forecast score falls by 0.0217.
-From 50k to 75k, its R score stays between 0.1410 and 0.1433, and its forecast score between 0.9796 and 0.9829.
-From 75k to 90k, its R score rises by 0.0277 and its forecast score by 0.0035.
-From 90k to 100k, its R score falls by 0.0316 and its forecast score by 0.0060.
-From 100k to 115k, its R score rises by 0.0195 and its forecast score by 0.0030.
-From 115k to 125k, its R score falls by 0.0239 and its forecast score rises by 0.0032.
-The point of the sphere run after 250 steps comes from a second run of its first 250 steps on elisa, with torch 2.8.0.
-The run trained on the box with torch 2.9.1, and the losses already differ at step 1 (55.33 and 55.42), so an open marker shows the point.
-The heatmap has its row.
-With the fixed rollout, batch 128 at 4e-4 gets 1.2440, and 1.1842 with the raw rollout (the middle column).
-This run trained with the raw rollout feedback.
-At 40k, the fixed rollout also gives higher scores for violet (1.1948 against 1.1430) and blue (1.2337 against 1.1944), the two muP runs with the flags of the grid.
-The other scores of the grid use the raw rollout feedback, so compare a batch-256 score only with the other batch-256 scores.
-The largest change is on m4_hourly: 2.29 for batch 256 at 8e-4, 4.89 for batch 128 at 4e-4 and 1.55 for MPE.
 
 ![Relative MASE per GIFT-Eval dataset](plots/grid40k_radar.png)
 
 The radars give the relative MASE of each GIFT-Eval dataset, the geometric mean over its configs.
-19 of the 28 datasets stay above 1 in each of the 6 cells.
-The largest gaps to MPE are m4_hourly (4.87 for lr 1e-4 with the EMA start 0.99995, 1.55 for MPE), electricity (1.58 and 0.97) and solar (1.97 and 1.25).
 
 ![Learning rate and training losses of the second round](plots/grid40k_round2_dynamics.png)
-
-This figure shows the learning rate and the training losses of the second round.
-The decisions use the forecast MASE only.
 
 ## Forecast by horizon
 
 | GM-Relative MASE | DGY, 288k | MPE, 166k | Moirai small 1.1-R |
 |---|---|---|---|
-| short horizon, 55 configs | 0.860 | 0.850 | 0.888 |
-| medium horizon, 21 configs | 1.299 | 1.052 | 1.022 |
-| long horizon, 21 configs | 1.273 | 1.075 | 1.035 |
+| short horizon, 55 configs | 0.876 | 0.850 | 0.888 |
+| medium horizon, 21 configs | 1.158 | 1.052 | 1.022 |
+| long horizon, 21 configs | 1.180 | 1.075 | 1.035 |
 
-At the short horizon, DGY is as good as MPE.
-The gap to MPE is at the medium and long horizons, 10 and 15 times the short horizon.
+At the short horizon, DGY is 3% above MPE and below Moirai small.
+The larger gaps to MPE are at the medium and long horizons, 10 and 15 times the short horizon.
 
 ![Forecasts of DGY and Moirai small on GIFT-Eval test windows](plots/forecast_examples.png)
 
-On m4_hourly (48 hours), DGY and Moirai small both follow the daily cycle.
-On electricity/H/long (720 hours), the median of DGY loses the daily cycle after the first patches, and Moirai small keeps it in window 5.
+On electricity/H/long (720 hours), the median of DGY loses the daily cycle after the first patches.
+In window 5, Moirai small keeps it.
 
 ## Two kinds of collapse
-
-The two figures come from session think-contrastive (scripts `latent_spectrum.py`, `plot_rank_vs_score.py`, `rollout_spread.py`, `plot_rollout_spread.py` and `causality_check.py`, which run on elisa from `/home/jupyter/cf_runs/qkgain_test`).
 
 ### Over long training
 
 ![Forecast and effective rank of the forecaster output through training](plots/rank_vs_score.png)
 
-The effective rank is the exponential of the entropy of the normalised eigenvalues of the covariance of the forecaster output `f`, the features that the forecast head reads.
-It comes from 62 real GIFT-Eval windows of 8 sources, the last 32 patches of each (`results/results_latent_spectrum_stops.tsv`).
-In the run with the EMA from 0.98, the rank of `f` falls from 24.4 at 240k to 7.9 at 460k, and its forecast MASE rises by 0.072 from its best stop.
-At 460k, the top direction holds 66% of the variance of `h` (13% at 240k).
-In the run with the EMA from 0.99, the rank falls from 18.9 at 180k to between 10.5 and 12.8 from 460k, and its forecast MASE rises by 0.139 by 665k.
-Grey and yellow keep a flat rank.
-The rank of violet falls from 16.6 at 180k to 8.9 at 600k.
+The effective rank is the exponential of the entropy of the normalised eigenvalues of the covariance of the forecaster output `f`.
+`f` holds the features that the forecast head reads.
+In the runs with the EMA from 0.98 and from 0.99, the rank of `f` falls and the forecast score rises.
 SIGReg did not see this collapse: its integration window was too narrow (PR #438 fixes it).
 
 ### Over a long forecast
 
 ![The iterated forecast of five models on electricity/H/long](plots/rollout_spread_electricity.png)
 
-On electricity/H/long (45 future patches, 200 test windows, a context of 4096 values), the rolled latent of DGY has a cosine of 0.94 with the latent of the true future at patch 1, 0.74 at patch 10 and 0.72 at patch 45.
-The one-step prediction from the true past stays between 0.91 and 0.94.
-The change of the rolled latent from one patch to the next falls from 0.83 at patch 3 to 0.018 at patch 45, and the true future changes by about 0.93.
-The norm of the rolled latent grows to 11.7 times the norm of the true latent.
-So after about 10 patches the forecast stays on one latent, and the head decodes the same 16 values at each patch.
-The five models show the same pattern (`results/results_rollout_c4096.tsv`, `results/results_rollout_c1024.tsv`, `results/results_rollout_m4.tsv`).
+After about 10 patches, the forecast stays on one latent, and the head decodes the same 16 values at each patch.
 The rollout gives the raw forecaster output back to the forecaster, and L_align (a cosine) does not train the norm of `f`.
 
 ## Caveats of the forecast scores
 
-Each forecast score of this report with a grey disc comes from the eval of this time:
+The eval gives the backbone 1024 context values, and the backbones trained on 4096.
+In a test of grey at 400k, 4096 values give 1.0555, and 1024 values give 1.0331.
 
-- The official eval gives the backbone 1024 context values. The backbones trained on 4096.
+A light grey disc marks a score of the first eval, with two limits:
+
+- The rollout gives the raw forecaster output back to the forecaster. The other scores use the normalised rollout of #446.
 - The forecast head trains on `f` only, and B4 decodes the encoder latent of the context and the rolled `f`.
-- The rollout gives the raw forecaster output back to the forecaster.
 
-Session think-contrastive fixes the second and the third point (#443, #446 and #447).
-With the normalised rollout of #446, grey at 400k gets 1.0331 with 1024 context values and 1.0555 with 4096 values.
-So the eval keeps 1024 values (#449).
-With the normalised rollout, DGY at 288k gets 0.9928, violet at 460k 1.0208, grey at 240k 1.0269 and yellow at 200k 1.0304.
-More stops get the normalised rollout on the box and on elisa: grey at 200k gets 1.0215 (raw rollout 1.0351), blue at 100k 1.1190 (raw rollout 1.1435), violet at 180k 1.0772 (raw rollout 1.1081) and violet at 200k 1.0818 (raw rollout 1.1117).
-Grey at 300k gets 1.0008 with the normalised rollout (raw rollout 1.0370), its lowest score.
-Yellow at 300k gets 1.0245 with the normalised rollout (raw rollout 1.0477).
-Violet at 360k gets 1.0606 with the normalised rollout (raw rollout 1.0874).
-Grey at 400k gets 1.0251 with the normalised rollout (raw rollout 1.0403).
-Violet at 400k gets 1.0552 with the normalised rollout (raw rollout 1.0854).
-Yellow at 240k gets 1.0257 with the normalised rollout (raw rollout 1.0490).
-Violet at 240k gets 1.0614 with the normalised rollout (raw rollout 1.0913).
-Yellow at 400k gets 1.0191 with the normalised rollout (raw rollout 1.0506), its lowest score.
-Grey at 140k gets 1.0416 with the normalised rollout (raw rollout 1.0414).
-Violet at 140k gets 1.0950 with the normalised rollout (raw rollout 1.1169).
-Yellow at 360k gets 1.0330 with the normalised rollout (raw rollout 1.0623).
-Grey at 100k gets 1.0523 with the normalised rollout (raw rollout 1.0442).
-At this stop the normalised rollout gives the higher score, the first stop where it does by more than 0.001.
-Yellow at 140k gets 1.0375 with the normalised rollout (raw rollout 1.0600).
-Grey at 40k gets 1.0672 with the normalised rollout (raw rollout 1.0864).
-Violet at 100k gets 1.1030 with the normalised rollout (raw rollout 1.1379).
-Grey at 360k gets 1.0279 with the normalised rollout (raw rollout 1.0438).
-Yellow at 460k gets 1.0248 with the normalised rollout (raw rollout 1.0508).
-Violet at 300k gets 1.0684 with the normalised rollout (raw rollout 1.1043).
-Grey at 1k gets 1.3061 with the normalised rollout (raw rollout 1.2802).
-For grey, the normalised rollout gives higher scores at 1k and 100k, about the same score at 140k, and lower scores from 180k on.
-Violet at 1k gets 1.3273 with the normalised rollout (raw rollout 1.2903).
-Yellow at 1k gets 1.2973 with the normalised rollout (raw rollout 1.2732).
-Blue at 1k gets 1.3297 with the normalised rollout (raw rollout 1.3023).
-At 1k, the normalised rollout gives a higher score for each of grey, yellow, violet and blue.
-Lime at 400k gets 1.0508 with the normalised rollout (raw rollout 1.0697), below violet at 400k (1.0552).
-Lime at 360k gets 1.0574 with the normalised rollout (raw rollout 1.0790), below violet at 360k (1.0606).
-Lime at 460k gets 1.0520 with the normalised rollout (raw rollout 1.0839), above violet (1.0208) and yellow (1.0248) at 460k.
-Lime at 300k gets 1.0590 with the normalised rollout (raw rollout 1.0861), below violet at 300k (1.0684).
-Lime at 600k gets 1.0572 with the normalised rollout (raw rollout 1.0977).
-With the raw rollout, the score of lime rises after 400k (1.0697, 1.0839 and 1.0977 at 400k, 460k and 600k).
-With the normalised rollout, it stays near 1.05: 1.0508, 1.0520 and 1.0572.
-Yellow at 100k gets 1.0461 with the normalised rollout (raw rollout 1.0754).
-Violet at 40k gets 1.1948 with the normalised rollout (raw rollout 1.1430).
-Yellow at 40k gets 1.0655 with the normalised rollout (raw rollout 1.1053).
-Blue at 40k gets 1.2337 with the normalised rollout (raw rollout 1.1944).
-At 40k, the normalised rollout gives higher scores for violet and blue, and lower scores for grey and yellow.
-At 180k, the stop of a low score of blue, the normalised rollout gives grey 1.0265 (raw rollout 1.0421), yellow 1.0399 (raw rollout 1.0537), blue 1.0482 and violet 1.0772.
-Violet at 665k gets 1.0175 with the normalised rollout (raw rollout 1.0799), its lowest score, below its 1.0208 at 460k.
-Violet at 600k gets 1.0208 with the normalised rollout (raw rollout 1.0977).
-With the raw rollout, the score of violet rises after 460k (1.0779, 1.0977 and 1.0799 at 460k, 600k and 665k).
-With the normalised rollout, it does not rise: 1.0208 at 460k and at 600k, and 1.0175 at 665k.
-With the raw rollout, the same heads give 1.0238, 1.0779, 1.0341 and 1.0467.
-In the line of each run, the score of the normalised rollout replaces the score of the raw rollout at each rescored stop (results/best_stop_rescores.tsv).
-At the other stops, the lines give the scores of the raw rollout, and a light grey disc marks each of these points.
-A box at the lower left of the forecast panel gives the lowest score of each run with the normalised rollout.
-No value is written next to a point, because a value can hide the points near it.
-In the forecast panel, the points with the normalised rollout lie over every line, and a small core of each other point lies over them, so that two runs with almost the same score at a stop both show.
-Where a point with the normalised rollout lies less than 0.0082 (the height of a marker) from a point of a run drawn after it at the same stop, it gets a larger marker.
-Each such run makes it one size larger: at 240k, grey, yellow and S256 show as three nested markers.
+The last table of the annex gives the scores of the raw and of the normalised rollout at the same stops.
+
+## Annex: the values of the figures
+
+The tables give the values of the figures.
+`scripts/annex_tables.py` writes them from the TSV files of `results/`, which also hold the values of the other figures.
+`results/dgy_288k_normalised_config_mase.tsv` holds the MASE of DGY at 288k on each config, with the normalised rollout.
+
+### The 6 + 6 runs, pink and MPE
+
+| Run | Stop (k) | All 97 configs | Short | Medium | Long |
+|---|---|---|---|---|---|
+| MPE | 10 | 1.0247 | 0.9491 | 1.1268 | 1.1391 |
+| MPE | 25 | 0.9841 | 0.9025 | 1.0921 | 1.1125 |
+| MPE | 50 | 0.9831 | 0.8980 | 1.0984 | 1.1155 |
+| MPE | 75 | 0.9625 | 0.8801 | 1.0692 | 1.0953 |
+| MPE | 100 | 0.9555 | 0.8693 | 1.0721 | 1.0905 |
+| MPE | 125 | 0.9468 | 0.8641 | 1.0569 | 1.0774 |
+| MPE | 150 | 0.9405 | 0.8543 | 1.0556 | 1.0779 |
+| MPE | 166 | 0.9362 | 0.8495 | 1.0516 | 1.0751 |
+| width 320, green | 10 | 0.9863 | 0.8845 | 1.1349 | 1.1404 |
+| width 320, green | 25 | 0.9510 | 0.8632 | 1.0925 | 1.0670 |
+| width 320, green | 50 | 0.9325 | 0.8499 | 1.0638 | 1.0420 |
+| width 320, green | 75 | 0.9336 | 0.8471 | 1.0748 | 1.0461 |
+| width 320, green | 100 | 0.9345 | 0.8441 | 1.0825 | 1.0528 |
+| width 320, green | 125 | 0.9412 | 0.8503 | 1.0845 | 1.0655 |
+| width 320, green | 150 | 0.9260 | 0.8368 | 1.0731 | 1.0420 |
+| width 320, green | 166 | 0.9303 | 0.8499 | 1.0642 | 1.0308 |
+| width 320, green: cooldown from 125k, seed 1 | 140 | 0.9260 | 0.8388 | 1.0685 | 1.0399 |
+| width 320, green: cooldown from 125k, seed 1 | 150 | 0.9368 | 0.8444 | 1.0800 | 1.0665 |
+| width 320, green: cooldown from 125k, seed 1 | 166 | 0.9296 | 0.8366 | 1.0772 | 1.0575 |
+| width 320, green: cooldown from 125k, seed 2 | 140 | 0.9274 | 0.8379 | 1.0752 | 1.0437 |
+| width 320, green: cooldown from 125k, seed 2 | 150 | 0.9315 | 0.8371 | 1.0798 | 1.0631 |
+| width 320, green: cooldown from 125k, seed 2 | 166 | 0.9324 | 0.8403 | 1.0783 | 1.0587 |
+| width 320, green: cooldown from 100k | 125 | 0.9333 | 0.8393 | 1.0830 | 1.0622 |
+| width 320, green: cooldown from 100k | 150 | 0.9382 | 0.8412 | 1.0898 | 1.0746 |
+| width 320, green: cooldown from 100k | 166 | 0.9410 | 0.8434 | 1.0924 | 1.0799 |
+| width 320, light blue | 10 | 0.9757 | 0.8802 | 1.1216 | 1.1119 |
+| width 320, light blue | 25 | 0.9570 | 0.8605 | 1.1048 | 1.0950 |
+| width 320, light blue | 50 | 0.9545 | 0.8586 | 1.0945 | 1.0986 |
+| width 320, light blue | 75 | 0.9330 | 0.8416 | 1.0756 | 1.0603 |
+| width 320, light blue | 100 | 0.9315 | 0.8452 | 1.0667 | 1.0492 |
+| width 320, light blue | 125 | 0.9341 | 0.8487 | 1.0636 | 1.0542 |
+| width 320, light blue | 150 | 0.9313 | 0.8449 | 1.0691 | 1.0466 |
+| width 320, light blue | 166 | 0.9342 | 0.8446 | 1.0741 | 1.0582 |
+| width 320, light blue: cooldown from 125k | 140 | 0.9336 | 0.8472 | 1.0662 | 1.0544 |
+| width 320, light blue: cooldown from 125k | 150 | 0.9313 | 0.8424 | 1.0708 | 1.0537 |
+| width 320, light blue: cooldown from 125k | 166 | 0.9376 | 0.8509 | 1.0737 | 1.0556 |
+| width 320, tau 0.3 | 10 | 0.9856 | 0.8973 | 1.1180 | 1.1113 |
+| width 320, tau 0.3 | 25 | 0.9630 | 0.8745 | 1.1130 | 1.0726 |
+| width 320, tau 0.3 | 50 | 0.9449 | 0.8623 | 1.0821 | 1.0484 |
+| width 320, tau 0.3 | 75 | 0.9512 | 0.8592 | 1.1088 | 1.0652 |
+| width 320, tau 0.3 | 100 | 0.9481 | 0.8564 | 1.0988 | 1.0680 |
+| width 320, tau 0.3 | 125 | 0.9353 | 0.8548 | 1.0647 | 1.0401 |
+| width 320, tau 0.3 | 150 | 0.9427 | 0.8473 | 1.1029 | 1.0653 |
+| width 320, tau 0.3 | 166 | 0.9394 | 0.8451 | 1.0975 | 1.0607 |
+| width 320, tau 0.3: cooldown from 125k | 140 | 0.9370 | 0.8470 | 1.0901 | 1.0494 |
+| width 320, tau 0.3: cooldown from 125k | 150 | 0.9373 | 0.8444 | 1.0941 | 1.0555 |
+| width 320, tau 0.3: cooldown from 125k | 166 | 0.9358 | 0.8442 | 1.0919 | 1.0505 |
+| width 320, tau 0.3 with grey's 32 distances | 10 | 0.9982 | 0.9132 | 1.1182 | 1.1250 |
+| width 320, tau 0.3 with grey's 32 distances | 25 | 0.9676 | 0.8804 | 1.0957 | 1.0945 |
+| width 320, tau 0.3 with grey's 32 distances | 50 | 0.9658 | 0.8718 | 1.1066 | 1.1021 |
+| width 320, tau 0.3 with grey's 32 distances | 75 | 0.9645 | 0.8776 | 1.1026 | 1.0805 |
+| width 320, tau 0.3 with grey's 32 distances | 100 | 0.9665 | 0.8683 | 1.1171 | 1.1072 |
+| width 320, tau 0.3 with grey's 32 distances | 125 | 0.9585 | 0.8604 | 1.1080 | 1.1000 |
+| width 320, tau 0.3 with grey's 32 distances | 150 | 0.9663 | 0.8682 | 1.1166 | 1.1066 |
+| width 320, tau 0.3 with grey's 32 distances | 166 | 0.9646 | 0.8684 | 1.1066 | 1.1074 |
+| width 320, tau 0.3 with grey's 32 distances: cooldown from 125k | 140 | 0.9521 | 0.8616 | 1.0925 | 1.0779 |
+| width 320, tau 0.3 with grey's 32 distances: cooldown from 125k | 150 | 0.9457 | 0.8552 | 1.0885 | 1.0696 |
+| width 320, tau 0.3 with grey's 32 distances: cooldown from 125k | 166 | 0.9491 | 0.8601 | 1.0878 | 1.0716 |
+| width 64, green | 10 | 1.0373 | 0.9479 | 1.1734 | 1.1609 |
+| width 64, green | 25 | 1.0149 | 0.9234 | 1.1487 | 1.1486 |
+| width 64, green | 50 | 1.0038 | 0.9065 | 1.1536 | 1.1409 |
+| width 64, green | 75 | 0.9854 | 0.8987 | 1.1163 | 1.1072 |
+| width 64, green | 100 | 0.9880 | 0.8954 | 1.1243 | 1.1233 |
+| width 64, green | 125 | 0.9999 | 0.9004 | 1.1391 | 1.1550 |
+| width 64, green | 150 | 0.9940 | 0.9056 | 1.1263 | 1.1197 |
+| width 64, green | 166 | 1.0033 | 0.9042 | 1.1492 | 1.1499 |
+| width 64, green: cooldown from 125k | 140 | 0.9942 | 0.9037 | 1.1307 | 1.1223 |
+| width 64, green: cooldown from 125k | 150 | 0.9949 | 0.8999 | 1.1371 | 1.1320 |
+| width 64, green: cooldown from 125k | 166 | 0.9949 | 0.9016 | 1.1343 | 1.1293 |
+| width 64, light blue | 10 | 1.0065 | 0.9246 | 1.1274 | 1.1219 |
+| width 64, light blue | 25 | 1.0004 | 0.9200 | 1.1252 | 1.1078 |
+| width 64, light blue | 50 | 0.9972 | 0.9025 | 1.1417 | 1.1314 |
+| width 64, light blue | 75 | 0.9981 | 0.9106 | 1.1302 | 1.1206 |
+| width 64, light blue | 100 | 0.9904 | 0.8984 | 1.1276 | 1.1229 |
+| width 64, light blue | 125 | 0.9905 | 0.9026 | 1.1244 | 1.1131 |
+| width 64, light blue | 150 | 0.9841 | 0.8929 | 1.1260 | 1.1098 |
+| width 64, light blue | 166 | 0.9956 | 0.9006 | 1.1419 | 1.1290 |
+| width 64, light blue: cooldown from 125k | 140 | 0.9939 | 0.9027 | 1.1379 | 1.1170 |
+| width 64, light blue: cooldown from 125k | 150 | 0.9901 | 0.9004 | 1.1313 | 1.1115 |
+| width 64, light blue: cooldown from 125k | 166 | 0.9893 | 0.9014 | 1.1265 | 1.1083 |
+| width 64, tau 0.3 | 10 | 1.0000 | 0.9178 | 1.1156 | 1.1221 |
+| width 64, tau 0.3 | 25 | 1.0104 | 0.9139 | 1.1465 | 1.1584 |
+| width 64, tau 0.3 | 50 | 1.0195 | 0.9308 | 1.1439 | 1.1531 |
+| width 64, tau 0.3 | 75 | 1.0174 | 0.9267 | 1.1356 | 1.1642 |
+| width 64, tau 0.3 | 100 | 1.0084 | 0.9264 | 1.1179 | 1.1361 |
+| width 64, tau 0.3 | 125 | 0.9999 | 0.9237 | 1.1037 | 1.1152 |
+| width 64, tau 0.3 | 150 | 0.9956 | 0.9188 | 1.1153 | 1.0966 |
+| width 64, tau 0.3 | 166 | 1.0040 | 0.9205 | 1.1256 | 1.1243 |
+| width 64, tau 0.3: cooldown from 125k | 140 | 0.9967 | 0.9201 | 1.1117 | 1.1019 |
+| width 64, tau 0.3: cooldown from 125k | 150 | 0.9944 | 0.9132 | 1.1133 | 1.1098 |
+| width 64, tau 0.3: cooldown from 125k | 166 | 0.9954 | 0.9187 | 1.1068 | 1.1043 |
+| pink: width 384, 2 + 4, tau 0.3 | 10 | 0.9744 | 0.8853 | 1.1078 | 1.1017 |
+| pink: width 384, 2 + 4, tau 0.3 | 25 | 0.9495 | 0.8652 | 1.0861 | 1.0589 |
+| pink: width 384, 2 + 4, tau 0.3 | 50 | 0.9320 | 0.8553 | 1.0522 | 1.0337 |
+| pink: width 384, 2 + 4, tau 0.3 | 75 | 0.9416 | 0.8486 | 1.0949 | 1.0632 |
+| pink: width 384, 2 + 4, tau 0.3 | 100 | 0.9377 | 0.8489 | 1.0839 | 1.0525 |
+| pink: width 384, 2 + 4, tau 0.3 | 125 | 0.9397 | 0.8459 | 1.0927 | 1.0641 |
+| pink: width 384, 2 + 4, tau 0.3 | 150 | 0.9393 | 0.8497 | 1.0874 | 1.0554 |
+| pink: width 384, 2 + 4, tau 0.3 | 166 | 0.9497 | 0.8527 | 1.1011 | 1.0861 |
+
+### MPE and MPE 2x
+
+| Run | Stop (k) | All 97 configs | Short | Medium | Long |
+|---|---|---|---|---|---|
+| MPE | 10 | 1.0247 | 0.9491 | 1.1268 | 1.1391 |
+| MPE | 25 | 0.9841 | 0.9025 | 1.0921 | 1.1125 |
+| MPE | 50 | 0.9831 | 0.8980 | 1.0984 | 1.1155 |
+| MPE | 75 | 0.9625 | 0.8801 | 1.0692 | 1.0953 |
+| MPE | 100 | 0.9555 | 0.8693 | 1.0721 | 1.0905 |
+| MPE | 125 | 0.9468 | 0.8641 | 1.0569 | 1.0774 |
+| MPE | 150 | 0.9405 | 0.8543 | 1.0556 | 1.0779 |
+| MPE | 166 | 0.9362 | 0.8495 | 1.0516 | 1.0751 |
+| MPE 2x | 10 | 1.0494 | 0.9706 | 1.1525 | 1.1722 |
+| MPE 2x | 25 | 0.9966 | 0.9149 | 1.1062 | 1.1229 |
+| MPE 2x | 50 | 0.9903 | 0.8979 | 1.1149 | 1.1367 |
+| MPE 2x | 75 | 0.9730 | 0.8906 | 1.0846 | 1.1004 |
+| MPE 2x | 100 | 0.9839 | 0.8984 | 1.1044 | 1.1125 |
+| MPE 2x | 125 | 0.9671 | 0.8775 | 1.0925 | 1.1044 |
+| MPE 2x | 150 | 0.9646 | 0.8769 | 1.0797 | 1.1061 |
+| MPE 2x | 166 | 0.9629 | 0.8762 | 1.0797 | 1.0995 |
+| MPE 2x | 200 | 0.9576 | 0.8698 | 1.0771 | 1.0953 |
+| MPE 2x | 250 | 0.9388 | 0.8522 | 1.0505 | 1.0809 |
+| MPE 2x | 300 | 0.9321 | 0.8422 | 1.0508 | 1.0782 |
+| MPE 2x | 332 | 0.9275 | 0.8384 | 1.0455 | 1.0719 |
+
+### Pink and the teacher EMA 2 times slower
+
+| Run | Stop (k) | All 97 configs | Short | Medium | Long |
+|---|---|---|---|---|---|
+| pink, EMA 0.99995 | 10 | 0.9744 | 0.8853 | 1.1078 | 1.1017 |
+| pink, EMA 0.99995 | 25 | 0.9495 | 0.8652 | 1.0861 | 1.0589 |
+| pink, EMA 0.99995 | 50 | 0.9320 | 0.8553 | 1.0522 | 1.0337 |
+| pink, EMA 0.99995 | 75 | 0.9416 | 0.8486 | 1.0949 | 1.0632 |
+| pink, EMA 0.99995 | 100 | 0.9377 | 0.8489 | 1.0839 | 1.0525 |
+| pink, EMA 0.99995 | 125 | 0.9397 | 0.8459 | 1.0927 | 1.0641 |
+| pink, EMA 0.99995 | 150 | 0.9393 | 0.8497 | 1.0874 | 1.0554 |
+| pink, EMA 0.99995 | 166 | 0.9497 | 0.8527 | 1.1011 | 1.0861 |
+| pink, EMA 0.99995: cooldown | 140 | 0.9354 | 0.8374 | 1.0966 | 1.0664 |
+| pink, EMA 0.99995: cooldown | 150 | 0.9389 | 0.8421 | 1.0978 | 1.0678 |
+| pink, EMA 0.99995: cooldown | 166 | 0.9379 | 0.8401 | 1.0977 | 1.0692 |
+| pink, EMA 0.999975 | 10 | 0.9890 | 0.9037 | 1.1232 | 1.1029 |
+| pink, EMA 0.999975 | 25 | 0.9743 | 0.8933 | 1.0995 | 1.0838 |
+| pink, EMA 0.999975 | 50 | 0.9491 | 0.8748 | 1.0709 | 1.0414 |
+| pink, EMA 0.999975 | 75 | 0.9499 | 0.8607 | 1.0957 | 1.0664 |
+| pink, EMA 0.999975 | 100 | 0.9472 | 0.8656 | 1.0841 | 1.0478 |
+| pink, EMA 0.999975 | 125 | 0.9444 | 0.8645 | 1.0808 | 1.0401 |
+| pink, EMA 0.999975 | 150 | 0.9505 | 0.8661 | 1.0893 | 1.0582 |
+| pink, EMA 0.999975 | 166 | 0.9517 | 0.8607 | 1.1008 | 1.0707 |
+| pink, EMA 0.999975: cooldown | 140 | 0.9427 | 0.8583 | 1.0841 | 1.0481 |
+| pink, EMA 0.999975: cooldown | 150 | 0.9478 | 0.8624 | 1.0889 | 1.0567 |
+| pink, EMA 0.999975: cooldown | 166 | 0.9459 | 0.8596 | 1.0863 | 1.0581 |
+
+### Green at width 384 with three schedules
+
+| Run | Stop (k) | All 97 configs | Short | Medium | Long |
+|---|---|---|---|---|---|
+| warmup 10k, then a cosine to 0 | 10 | 1.1173 | 0.9672 | 1.3516 | 1.3477 |
+| warmup 10k, then a cosine to 0 | 25 | 0.9851 | 0.8776 | 1.1459 | 1.1459 |
+| warmup 10k, then a cosine to 0 | 50 | 0.9840 | 0.8731 | 1.1455 | 1.1560 |
+| warmup 10k, then a cosine to 0 | 75 | 0.9642 | 0.8570 | 1.1184 | 1.1320 |
+| warmup 10k, then a cosine to 0 | 100 | 0.9610 | 0.8554 | 1.1175 | 1.1212 |
+| warmup 10k, then a cosine to 0 | 125 | 0.9499 | 0.8464 | 1.1065 | 1.1030 |
+| warmup 10k, then a cosine to 0 | 150 | 0.9582 | 0.8561 | 1.1152 | 1.1059 |
+| warmup 10k, then a cosine to 0 | 166 | 0.9538 | 0.8519 | 1.1073 | 1.1046 |
+| constant 1e-3 to 10k, then a cosine to 0 | 10 | 1.0056 | 0.9029 | 1.1623 | 1.1538 |
+| constant 1e-3 to 10k, then a cosine to 0 | 25 | 1.0071 | 0.8958 | 1.1621 | 1.1859 |
+| constant 1e-3 to 10k, then a cosine to 0 | 50 | 0.9872 | 0.8700 | 1.1521 | 1.1776 |
+| constant 1e-3 to 10k, then a cosine to 0 | 75 | 0.9586 | 0.8594 | 1.1114 | 1.1009 |
+| constant 1e-3 to 10k, then a cosine to 0 | 100 | 0.9400 | 0.8516 | 1.0797 | 1.0602 |
+| constant 1e-3 to 10k, then a cosine to 0 | 125 | 0.9379 | 0.8460 | 1.0784 | 1.0685 |
+| constant 1e-3 to 10k, then a cosine to 0 | 150 | 0.9408 | 0.8453 | 1.0871 | 1.0779 |
+| constant 1e-3 to 10k, then a cosine to 0 | 166 | 0.9443 | 0.8487 | 1.0912 | 1.0808 |
+| constant 1e-3, then the cooldown from 125k | 10 | 1.0227 | 0.9001 | 1.2018 | 1.2160 |
+| constant 1e-3, then the cooldown from 125k | 25 | 0.9802 | 0.8801 | 1.1340 | 1.1232 |
+| constant 1e-3, then the cooldown from 125k | 50 | 0.9863 | 0.8683 | 1.1545 | 1.1765 |
+| constant 1e-3, then the cooldown from 125k | 75 | 0.9591 | 0.8685 | 1.1045 | 1.0800 |
+| constant 1e-3, then the cooldown from 125k | 100 | 0.9546 | 0.8637 | 1.1018 | 1.0750 |
+| constant 1e-3, then the cooldown from 125k | 125 | 0.9473 | 0.8540 | 1.1059 | 1.0644 |
+| constant 1e-3, then the cooldown from 125k | 140 | 0.9444 | 0.8499 | 1.0982 | 1.0703 |
+| constant 1e-3, then the cooldown from 125k | 150 | 0.9380 | 0.8430 | 1.0903 | 1.0673 |
+| constant 1e-3, then the cooldown from 125k | 166 | 0.9401 | 0.8394 | 1.1007 | 1.0803 |
+
+### The runs of the forecast and reconstruction figure and of the latent sphere figure
+
+| Run | Step (k) | Data seen (k batch-64 steps) | Forecast (B4) | Rollout of the forecast eval | R, transformer head | R, linear head |
+|---|---|---|---|---|---|---|
+| GRY | 1 | 1 | 1.3061 | normalised | 0.0484 | 0.3034 |
+| GRY | 40 | 40 | 1.0672 | normalised | 0.0494 | 0.2034 |
+| GRY | 100 | 100 | 1.0523 | normalised | 0.0354 | 0.2023 |
+| GRY | 140 | 140 | 1.0416 | normalised | 0.0420 | 0.1976 |
+| GRY | 180 | 180 | 1.0265 | normalised | 0.0314 | 0.1977 |
+| GRY | 200 | 200 | 1.0215 | normalised | 0.0325 | 0.1937 |
+| GRY | 240 | 240 | 1.0269 | normalised | 0.0304 | 0.1973 |
+| GRY | 300 | 300 | 1.0008 | normalised | 0.0429 | 0.2039 |
+| GRY | 360 | 360 | 1.0279 | normalised | 0.0471 | 0.2003 |
+| GRY | 400 | 400 | 1.0251 | normalised | 0.0455 | 0.2025 |
+| DGY | 288 | 288 | 0.9928 | normalised | 0.0388 | 0.2000 |
+| YEL | 1 | 1 | 1.2973 | normalised | 0.0687 | 0.3031 |
+| YEL | 40 | 40 | 1.0655 | normalised | 0.0369 | 0.2134 |
+| YEL | 100 | 100 | 1.0461 | normalised | 0.0333 | 0.2036 |
+| YEL | 140 | 140 | 1.0375 | normalised | 0.0246 | 0.1966 |
+| YEL | 180 | 180 | 1.0399 | normalised | 0.0253 | 0.1914 |
+| YEL | 200 | 200 | 1.0304 | normalised | 0.0326 | 0.1894 |
+| YEL | 240 | 240 | 1.0257 | normalised | 0.0255 | 0.1821 |
+| YEL | 300 | 300 | 1.0245 | normalised | 0.0288 | 0.1803 |
+| YEL | 360 | 360 | 1.0330 | normalised | 0.0333 | 0.1789 |
+| YEL | 400 | 400 | 1.0191 | normalised | 0.0294 | 0.1764 |
+| YEL | 460 | 460 | 1.0248 | normalised | 0.0294 | 0.1778 |
+| VIO | 1 | 1 | 1.3273 | normalised | 0.0457 | 0.2208 |
+| VIO | 40 | 40 | 1.1948 | normalised | 0.0392 | 0.1412 |
+| VIO | 100 | 100 | 1.1030 | normalised | 0.0461 | 0.1344 |
+| VIO | 140 | 140 | 1.0950 | normalised | 0.0275 | 0.1246 |
+| VIO | 180 | 180 | 1.0772 | normalised | 0.0244 | 0.1111 |
+| VIO | 200 | 200 | 1.0818 | normalised | 0.0223 | 0.1051 |
+| VIO | 240 | 240 | 1.0614 | normalised | 0.0220 | 0.1022 |
+| VIO | 300 | 300 | 1.0684 | normalised | 0.0188 | 0.0983 |
+| VIO | 360 | 360 | 1.0606 | normalised | 0.0170 | 0.0959 |
+| VIO | 400 | 400 | 1.0552 | normalised | 0.0178 | 0.0992 |
+| VIO | 460 | 460 | 1.0208 | normalised | 0.0189 | 0.1080 |
+| VIO | 600 | 600 | 1.0208 | normalised | 0.0197 | 0.1258 |
+| VIO | 665 | 665 | 1.0175 | normalised | 0.0218 | 0.1323 |
+| BLU | 1 | 1 | 1.3297 | normalised | 0.0442 | 0.2383 |
+| BLU | 40 | 40 | 1.2337 | normalised | 0.0419 | 0.1539 |
+| BLU | 100 | 100 | 1.1190 | normalised | 0.0467 | 0.1545 |
+| BLU | 140 | 140 | 1.0693 | normalised | 0.0572 | 0.1540 |
+| BLU | 180 | 180 | 1.0482 | normalised | 0.0441 | 0.1466 |
+| BLU | 200 | 200 | 1.0434 | normalised | 0.0355 | 0.1381 |
+| BLU | 240 | 240 | 1.0512 | normalised | 0.0322 | 0.1249 |
+| BLU | 300 | 300 | 1.0504 | normalised | 0.0255 | 0.1120 |
+| BLU | 360 | 360 | 1.0848 | normalised |  |  |
+| ORA | 1 | 1 | 1.2728 | raw | 0.0387 | 0.2052 |
+| ORA | 40 | 40 | 1.1793 | raw | 0.0399 | 0.1517 |
+| ORA | 100 | 100 | 1.1412 | raw | 0.0506 | 0.1513 |
+| ORA | 140 | 140 | 1.1380 | raw | 0.0481 | 0.1393 |
+| ORA | 180 | 180 | 1.1267 | raw | 0.0438 | 0.1350 |
+| ORA | 200 | 200 | 1.1157 | raw | 0.0452 | 0.1258 |
+| ORA | 240 | 240 | 1.1044 | raw | 0.0233 | 0.1149 |
+| LIM | 1 | 1 | 1.2952 | raw | 0.0357 | 0.2169 |
+| LIM | 40 | 40 | 1.1555 | raw | 0.0447 | 0.1368 |
+| LIM | 100 | 100 | 1.1486 | raw | 0.0332 | 0.1261 |
+| LIM | 140 | 140 | 1.1318 | raw | 0.0519 | 0.1219 |
+| LIM | 180 | 180 | 1.1155 | raw | 0.0277 | 0.1216 |
+| LIM | 200 | 200 | 1.1108 | raw | 0.0253 | 0.1182 |
+| LIM | 240 | 240 | 1.0986 | raw | 0.0249 | 0.1172 |
+| LIM | 300 | 300 | 1.0590 | normalised | 0.0232 | 0.1091 |
+| LIM | 360 | 360 | 1.0574 | normalised | 0.0240 | 0.1058 |
+| LIM | 400 | 400 | 1.0508 | normalised | 0.0219 | 0.1054 |
+| LIM | 460 | 460 | 1.0520 | normalised | 0.0236 | 0.1041 |
+| LIM | 600 | 600 | 1.0572 | normalised | 0.0192 | 0.1081 |
+| PNK | 1 | 1 | 1.2716 | raw | 0.0376 | 0.2510 |
+| PNK | 40 | 40 | 1.1389 | raw | 0.0333 | 0.1799 |
+| PNK | 100 | 100 | 1.1534 | raw | 0.0232 | 0.1496 |
+| PNK | 140 | 140 | 1.1469 | raw | 0.0218 | 0.1389 |
+| PNK | 180 | 180 | 1.1304 | raw | 0.0224 | 0.1409 |
+| PNK | 200 | 200 | 1.1204 | raw | 0.0246 | 0.1351 |
+| PNK | 240 | 240 | 1.1172 | raw | 0.0287 | 0.1384 |
+| BRN | 1 | 1 | 1.2560 | raw | 0.0543 | 0.3225 |
+| BRN | 40 | 40 | 1.0965 | raw | 0.0385 | 0.2223 |
+| BRN | 100 | 100 | 1.0749 | raw | 0.0511 | 0.2187 |
+| BRN | 140 | 140 | 1.0685 | raw | 0.0508 | 0.2169 |
+| BRN | 180 | 180 | 1.0726 | raw | 0.0411 | 0.2137 |
+| BRN | 200 | 200 | 1.0698 | raw | 0.0434 | 0.2176 |
+| BRN | 240 | 240 | 1.0737 | raw | 0.0437 | 0.2222 |
+| BRN | 300 | 300 | 1.0895 | raw | 0.0438 | 0.2214 |
+| S256 | 0.25 | 1 | 1.3010 | normalised |  |  |
+| S256 | 20 | 80 | 1.0656 | normalised |  |  |
+| S256 | 40 | 160 | 1.0481 | normalised |  |  |
+| S256 | 60 | 240 | 1.0309 | normalised |  |  |
+| S256 | 80 | 320 | 1.0281 | normalised |  |  |
+| S36 | 0.25 | 1 | 1.2365 | normalised |  |  |
+| S36 | 10 | 40 | 1.0345 | normalised |  |  |
+| S36 | 25 | 100 | 1.0025 | normalised |  |  |
+| S36 | 35 | 140 | 0.9992 | normalised |  |  |
+| S36 | 45 | 180 | 1.0172 | normalised |  |  |
+| S36 | 50 | 200 | 1.0286 | normalised |  |  |
+| S36 | 60 | 240 | 0.9886 | normalised |  |  |
+| S36 | 75 | 300 | 0.9977 | normalised |  |  |
+| S36 | 90 | 360 | 0.9807 | normalised |  |  |
+| S36 | 100 | 400 | 0.9858 | normalised |  |  |
+| S36 | 115 | 460 | 0.9826 | normalised |  |  |
+| S36 | 125 | 500 | 0.9816 | normalised |  |  |
+| S36 | 150 | 600 | 0.9905 | normalised |  |  |
+| SPH36 | 0.25 | 1 | 1.2769 | normalised |  |  |
+| SPH36 | 10 | 40 | 1.0856 | normalised |  |  |
+| SPH36 | 25 | 100 | 0.9824 | normalised |  | 0.1705 |
+| SPH36 | 35 | 140 | 0.9856 | normalised |  | 0.1735 |
+| SPH36 | 45 | 180 | 1.0013 | normalised |  | 0.1270 |
+| SPH36 | 50 | 200 | 0.9796 | normalised |  | 0.1410 |
+| SPH36 | 60 | 240 | 0.9813 | normalised |  | 0.1433 |
+| SPH36 | 75 | 300 | 0.9829 | normalised |  | 0.1411 |
+| SPH36 | 90 | 360 | 0.9864 | normalised |  | 0.1688 |
+| SPH36 | 100 | 400 | 0.9804 | normalised |  | 0.1372 |
+| SPH36 | 115 | 460 | 0.9834 | normalised |  | 0.1567 |
+| SPH36 | 125 | 500 | 0.9866 | normalised |  | 0.1328 |
+| S24 | 0.25 | 1 | 1.2359 | normalised |  |  |
+| S24 | 10 | 40 | 1.0478 | normalised |  |  |
+| S24 | 25 | 100 | 1.0152 | normalised |  |  |
+| S24 | 35 | 140 | 1.0298 | normalised |  |  |
+| S24 | 45 | 180 | 1.0294 | normalised |  |  |
+| S24 | 50 | 200 | 1.0784 | normalised |  |  |
+| S24 | 60 | 240 | 1.0594 | normalised |  |  |
+| S24 | 75 | 300 | 1.0262 | normalised |  |  |
+| S24 | 90 | 360 | 1.0196 | normalised |  |  |
+| S24 | 100 | 400 | 1.0833 | normalised |  |  |
+| S24 | 115 | 460 | 1.0563 | normalised |  |  |
+| S24 | 125 | 500 | 1.0215 | normalised |  |  |
+| S24 | 150 | 600 | 1.0219 | normalised |  |  |
+| S24 | 166 | 664 | 0.9998 | normalised |  |  |
+| MPE | 10 | 40 | 1.0247 |  |  |  |
+| MPE | 25 | 100 | 0.9841 |  |  |  |
+| MPE | 50 | 200 | 0.9831 |  |  |  |
+| MPE | 75 | 300 | 0.9625 |  |  |  |
+| MPE | 100 | 400 | 0.9555 |  |  |  |
+| MPE | 125 | 500 | 0.9468 |  |  |  |
+| MPE | 150 | 600 | 0.9405 |  |  |  |
+| MPE | 166 | 664 | 0.9362 |  |  |  |
+| width 64 with the latent sphere | 20 | 80 | 1.0658 | normalised |  |  |
+| width 64 with the latent sphere | 40 | 160 | 1.0559 | normalised |  |  |
+| width 64 with the latent sphere | 80 | 320 | 1.0555 | normalised |  |  |
+
+### The forecast scores of the raw and of the normalised rollout
+
+| Run | Stop (k) | Normalised rollout | Raw rollout |
+|---|---|---|---|
+| GRY | 1 | 1.3061 | 1.2802 |
+| GRY | 40 | 1.0672 | 1.0864 |
+| GRY | 100 | 1.0523 | 1.0442 |
+| GRY | 140 | 1.0416 | 1.0414 |
+| GRY | 180 | 1.0265 | 1.0421 |
+| GRY | 200 | 1.0215 | 1.0351 |
+| GRY | 240 | 1.0269 | 1.0341 |
+| GRY | 300 | 1.0008 | 1.0370 |
+| GRY | 360 | 1.0279 | 1.0438 |
+| GRY | 400 | 1.0251 | 1.0403 |
+| DGY | 288 | 0.9928 | 1.0238 |
+| YEL | 1 | 1.2973 | 1.2732 |
+| YEL | 40 | 1.0655 | 1.1053 |
+| YEL | 100 | 1.0461 | 1.0754 |
+| YEL | 140 | 1.0375 | 1.0600 |
+| YEL | 180 | 1.0399 | 1.0537 |
+| YEL | 200 | 1.0304 | 1.0467 |
+| YEL | 240 | 1.0257 | 1.0490 |
+| YEL | 300 | 1.0245 | 1.0477 |
+| YEL | 360 | 1.0330 | 1.0623 |
+| YEL | 400 | 1.0191 | 1.0506 |
+| YEL | 460 | 1.0248 | 1.0508 |
+| VIO | 1 | 1.3273 | 1.2903 |
+| VIO | 40 | 1.1948 | 1.1430 |
+| VIO | 100 | 1.1030 | 1.1379 |
+| VIO | 140 | 1.0950 | 1.1169 |
+| VIO | 180 | 1.0772 | 1.1081 |
+| VIO | 200 | 1.0818 | 1.1117 |
+| VIO | 240 | 1.0614 | 1.0913 |
+| VIO | 300 | 1.0684 | 1.1043 |
+| VIO | 360 | 1.0606 | 1.0874 |
+| VIO | 400 | 1.0552 | 1.0854 |
+| VIO | 460 | 1.0208 | 1.0779 |
+| VIO | 600 | 1.0208 | 1.0977 |
+| VIO | 665 | 1.0175 | 1.0799 |
+| BLU | 1 | 1.3297 | 1.3023 |
+| BLU | 40 | 1.2337 | 1.1944 |
+| BLU | 100 | 1.1190 | 1.1435 |
+| LIM | 300 | 1.0590 | 1.0861 |
+| LIM | 360 | 1.0574 | 1.0790 |
+| LIM | 400 | 1.0508 | 1.0697 |
+| LIM | 460 | 1.0520 | 1.0839 |
+| LIM | 600 | 1.0572 | 1.0977 |
