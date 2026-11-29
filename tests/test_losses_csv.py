@@ -29,6 +29,7 @@ def test_a_u_column_agrees_within_the_tolerance():
     rows(loss="0.5000001"),                      # another column, by the text
     rows(r2="0.1000001"),                        # the column is no u_* column
     rows(header=["step", "loss", "u_batch", "x"]),   # another header
+    rows(u_batch=""),                                # a blank cell
 ])
 def test_a_real_difference_fails(new):
     with pytest.raises(AssertionError):

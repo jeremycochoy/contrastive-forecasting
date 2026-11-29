@@ -23,7 +23,8 @@ What this file pins:
   left padding.
 * **Without the flag, a k = 3 run is unchanged.** The loss values of
   9e3a0b75, the commit before the flag, and runs of its trainer that write
-  the same losses CSV, byte for byte.
+  the same losses CSV, byte for byte, but for the last digits of the u_*
+  columns (#477).
 * **The CSV writes the columns of the kept depths only.**
 * **Short runs of the real trainer** with --train-rollout-distances 1,2,4.
 """

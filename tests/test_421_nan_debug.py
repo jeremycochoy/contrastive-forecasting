@@ -1,7 +1,8 @@
 """Tests for the NaN diagnostic mode of the trainer (#421): CF_NAN_DEBUG=1.
 
 1. Off (the default), the mode registers nothing and records nothing, and a
-   run writes the losses CSV of the commit before the mode, byte for byte.
+   run writes the losses CSV of the commit before the mode, byte for byte,
+   but for the last digits of the u_* columns (#477).
 2. On, it observes only: a run without a NaN writes the same losses CSV.
 3. On, an injected NaN loss, or a NaN gradient behind a finite loss, stops
    the run before the step with a dump that holds the batch, the loss terms,

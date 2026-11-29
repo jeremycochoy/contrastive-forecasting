@@ -5,7 +5,8 @@ recipe, and the drop of the rows that make a step bad.
 Groups, all on the CPU:
 
 1. The contrastive path without the new parts writes the losses CSV of the
-   base commit byte for byte.
+   base commit byte for byte, but for the last digits of the u_* columns
+   (#477).
 2. A multi-patch contrastive step: a finite loss, a gradient for the patch
    encoder of each size, a teacher that moves by EMA only, and a rollout
    that advances P values per depth at size P.

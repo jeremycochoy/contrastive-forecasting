@@ -16,7 +16,7 @@ A third kind differs in the last digits, and :func:`assert_same_losses`
 compares it within a tolerance:
 
 - Since #477, dim_usage sums the cos² of all pairs on the smaller Gram
-  matrix. So a ``u_*`` column differs from an older commit by about 5e-7 of
+  matrix. So a ``u_*`` column differs from an older commit by about 1e-6 of
   its value.
 """
 import csv
@@ -46,7 +46,7 @@ def all_rows(source):
 def same_value(name, new, old):
     """A cell of a u_* column agrees within the tolerance, any other cell is
     the same text."""
-    if new == old or not DIM_USAGE_COLUMN.match(name):
+    if new == old or not DIM_USAGE_COLUMN.match(name) or not (new and old):
         return new == old
     return math.isclose(float(new), float(old), rel_tol=DIM_USAGE_TOLERANCE)
 
@@ -54,10 +54,10 @@ def same_value(name, new, old):
 def assert_same_losses(new, old):
     """The rows of two losses CSVs (header first) are the same, but for the
     last digits of the u_* columns."""
-    assert new[0] == old[0]
-    assert len(new) == len(old)
+    assert new[0] == old[0], ("header", new[0], old[0])
+    assert len(new) == len(old), ("rows", len(new), len(old))
     for step, (new_row, old_row) in enumerate(zip(new[1:], old[1:]), 1):
-        assert len(new_row) == len(old_row)
+        assert len(new_row) == len(old_row) == len(new[0]), ("cells", step)
         for name, a, b in zip(new[0], new_row, old_row):
             assert same_value(name, a, b), (step, name, a, b)
 
