@@ -2,7 +2,7 @@
 
 ![GM-MASE at 166k steps and at the best checkpoint of each run, with the certainty that each ablation is worse than the reference](plots/ablation_gm_mase_166k_best.png)
 
-The certainty does not include the noise of one training (the gray band), and the same GIFT-Eval scores select each best checkpoint. A bold certainty is for one checkpoint, and a "worse" verdict in the table needs a gap above this noise at each stop from 50k steps on.
+The certainty does not include the noise of one training (the gray band), and the same GIFT-Eval scores select each best checkpoint. A bold certainty is for one checkpoint, and a "worse" verdict needs a gap above this noise at each stop from 50k steps on.
 
 ![The GM-MASE of each ablation at each stop, with the two reference trainings](plots/ablation_gm_mase_steps.png)
 
