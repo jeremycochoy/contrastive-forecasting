@@ -12,3 +12,5 @@
 | 384 | moirai_style | `cf421ew_moirai_native` (paper: `cf421ew_moirai_k3`) | `reports/2026-09-06_moirai_small_size/results/gm_trajectories.tsv` |
 
 The 250-step stop of green (1.2572) is left out.
+
+`gm_crps_by_step.csv`: the GM-Relative CRPS over the same 97 configurations, for each line of `gm_mase_by_step.csv`: the geometric mean of the CRPS of the run (`eval_metrics/mean_weighted_sum_quantile_loss`) over the CRPS of the seasonal naive (`../gift_eval/seasonal_naive.csv`), as on the GIFT-Eval leaderboard. `reports/2026-11-27_paper_ablations/scripts/gm_crps.py` computes it from the per-configuration results of each stop and checks that their GM-MASE equals `gm_mase_by_step.csv`.

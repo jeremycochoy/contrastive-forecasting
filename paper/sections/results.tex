@@ -13,8 +13,15 @@ Figure~\ref{fig:gm-curves} gives the GM-MASE along training. Our
 learning rate is constant, then cools down; the Moirai-style models
 follow a cosine schedule to $0$. At both widths, our model stays close
 to the Moirai-style model. After the cooldown it is below it at width
-$64$, and within $0.004$ of it at width $384$. Figure~\ref{fig:gift-radar} gives the
-relative MASE of each GIFT-Eval dataset.
+$64$, and within $0.004$ of it at width $384$.
+
+Figure~\ref{fig:gift-radar} gives the relative MASE of each GIFT-Eval
+dataset for three models. Two are ours, at width $320$ with $6$ encoder
+and $6$ forecaster layers: the reference of Section~\ref{sec:ablation},
+and the same recipe with a joint loss. The joint loss has one InfoNCE
+fraction for each rollout depth, at temperature $0.3$, in place of
+$\mathcal{L}_{\mathrm{align}}$ and $\mathcal{L}_{\mathrm{rep}}$. The
+third is the Moirai-style model at width $384$.
 
 \begin{table}[t]
   \centering

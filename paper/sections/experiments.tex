@@ -56,10 +56,10 @@ the early targets that our losses skip
 (Section~\ref{sec:normalisation}).
 
 \paragraph{Training budget.}
-All four models train for $166{,}000$ steps at batch size $256$:
-$251$ real windows, the forked pair and the crossfade triplet
+All four models train for $166{,}000$ steps. Each step has $259$ series:
+$254$ real windows, the forked pair and the crossfade triplet
 (Section~\ref{sec:data}). The models read $42$ million windows of the
-pretraining corpus, or $18.5\%$ of its values.
+pretraining corpus, or $18.7\%$ of its values.
 
 \paragraph{Metric.}
 For each of the $97$ configurations, we compute the MASE of the median
