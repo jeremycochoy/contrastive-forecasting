@@ -34,7 +34,8 @@ import torch
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
-from tests.losses_csv import rows_to_compare  # noqa: E402
+from tests.losses_csv import (assert_same_losses,  # noqa: E402
+                              rows_to_compare)
 
 import src.forecasting_head as fh  # noqa: E402
 from src.forecasting_head import mean_std_inputs  # noqa: E402
@@ -579,11 +580,13 @@ def test_off_the_losses_csv_equals_the_commit_before(tmp_path):
     old_root = git_tree("33cd6dbd", tmp_path)
     old = run(old_root, tmp_path / "old", "--mixup-p", "1.0",
               "--total-steps", "3", *data)
+    # 33cd6dbd counts the crossfade triplet on top of the batch, which
+    # --crossfade-triplets-on-top restores (#425).
     new = run(REPO_ROOT, tmp_path / "new", "--mixup-p", "1.0",
-              "--total-steps", "3", *data)
+              "--total-steps", "3", "--crossfade-triplets-on-top", *data)
     assert old.returncode == 0 and new.returncode == 0, new.stderr[-2000:]
-    assert (rows_to_compare(tmp_path / "new" / "r_losses.csv")
-            == rows_to_compare(tmp_path / "old" / "r_losses.csv"))
+    assert_same_losses(rows_to_compare(tmp_path / "new" / "r_losses.csv"),
+                       rows_to_compare(tmp_path / "old" / "r_losses.csv"))
 
 
 # ---------------------------------------------------------------------------

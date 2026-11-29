@@ -33,6 +33,7 @@ from src.checkpoint import (gru_input_bound_of,  # noqa: E402
                             load_backbone_from_checkpoint)
 from src.encoders import GRUEncoder, create_encoder  # noqa: E402
 from src.models import ConfigurableModel  # noqa: E402
+from tests.losses_csv import all_rows, assert_same_losses  # noqa: E402
 
 TRAIN_PY = (REPO_ROOT / "experiments" / "2026-04-27_freq-embedding"
             / "scripts" / "train.py")
@@ -240,7 +241,7 @@ def test_off_the_run_writes_the_csv_of_the_commit_before_the_bound(tmp_path):
     old = run(old_root, tmp_path / "old", "--total-steps", "3")
     new = run(REPO_ROOT, tmp_path / "new", "--total-steps", "3")
     assert old.returncode == 0 and new.returncode == 0, new.stderr[-2000:]
-    assert ((tmp_path / "new" / "r_losses.csv").read_bytes()
-            == (tmp_path / "old" / "r_losses.csv").read_bytes())
+    assert_same_losses(all_rows(tmp_path / "new" / "r_losses.csv"),
+                       all_rows(tmp_path / "old" / "r_losses.csv"))
     rows = list(csv.DictReader(open(tmp_path / "new" / "r_losses.csv")))
     assert len(rows) == 3
