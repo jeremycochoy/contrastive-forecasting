@@ -7,10 +7,14 @@ in `experiments/2026-04-13_gift-eval/scripts/`. Issue:
 | Flag | Default | Effect |
 |---|---|---|
 | `--head-arch resblock` | `gru` | the residual block |
-| `--head-hidden-dim N` | the backbone width H | the hidden width of the block |
+| `--head-hidden-dim N` | the backbone width H | the hidden width of the blocks |
+| `--head-blocks N` | 1 | the residual blocks. The first N - 1 add to the latent |
+| `--head-norm` | `none` | `layer`: a LayerNorm before each block. `sphere`: after each block that adds to the latent, the latent goes back to the norm √H |
+| `--head-block-dropout P` | 0 | the dropout in each block |
 | `--head-rollout-depth K` | 0 | also train on the K rolled copies of the latent |
 | `--head-seed S` | `--seed` | the seed of the init of the head |
 | `--pass-rows N` | 128 | the windows of one backbone pass |
+| `--pass-dtype` | `fp32` | `fp16`: the GRU, the attention, the FFN and the convolution of the frozen pass run in fp16 |
 
 With these flags absent, each head trains as before, bit for bit.
 
@@ -21,6 +25,14 @@ block of TimesFM in the other direction, with no layer normalisation. One
 latent of width H gives 9 quantiles of 16 values:
 
 ```
+out = output_layer(SiLU(hidden_layer(x))) + residual_layer(x)
+```
+
+With `--head-blocks 2` and more, the first blocks add to the latent, as the
+FFN layers of a transformer. The last block is the one above:
+
+```
+x = x + output_layer(SiLU(hidden_layer(x)))          # N - 1 times
 out = output_layer(SiLU(hidden_layer(x))) + residual_layer(x)
 ```
 
@@ -65,6 +77,9 @@ takes the step of its solo run (bit for bit on the CPU).
   process.
 - The GRU patch encoder takes the memory of a pass: 4.8 GiB for 256 windows
   of 1,024 values. So a step runs passes of `--pass-rows` windows.
+- With `--pass-dtype fp16`, a pass of the width-320 backbone takes half the
+  time (41 ms to 20 ms for 256 windows on a free RTX 4090). The latents change
+  by 0.05%. The residual stream, the latents and the head stay in fp32.
 
 A latent run trains the prediction branch alone. The trainer refuses it with
 `--reconstruction`, `--mixed-rollout`, `--freq-family`, `--head-block-sizes`,

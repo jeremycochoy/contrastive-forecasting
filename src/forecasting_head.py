@@ -425,12 +425,38 @@ class LinearQuantileForecastingHead(nn.Module):
         return flat.view(BC, T, self.num_quantiles, self.forecast_len)
 
 
+# The norms of the residual blocks of a ResidualBlockQuantileHead.
+BLOCK_NORMS = ("none", "layer", "sphere")
+
+
+class LatentResidualBlock(nn.Module):
+    """One residual layer on a latent, as the FFN layer of a transformer:
+    ``x + output_layer(SiLU(hidden_layer(norm(x))))``. ``norm`` is a LayerNorm
+    or nothing. The dropout is on the hidden units and on the output."""
+
+    def __init__(self, H, hidden, norm="none", dropout=0.0):
+        super().__init__()
+        self.norm = nn.LayerNorm(H) if norm == "layer" else nn.Identity()
+        self.hidden_layer = nn.Sequential(nn.Linear(H, hidden), nn.SiLU(),
+                                          nn.Dropout(dropout))
+        self.output_layer = nn.Linear(hidden, H)
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, x):
+        out = self.output_layer(self.hidden_layer(self.norm(x)))
+        return x + self.dropout(out)
+
+
 class ResidualBlockQuantileHead(nn.Module):
     """The residual block of TimesFM as a decoder of one latent (#486): the
-    block of the TimesFM patch encoder (#482) in the other direction, with no
-    layer normalisation.
+    block of the TimesFM patch encoder (#482) in the other direction.
 
-    out = output_layer(SiLU(hidden_layer(x))) + residual_layer(x).
+    out = output_layer(SiLU(hidden_layer(norm(x)))) + residual_layer(x).
+    With ``num_blocks`` N > 1, N - 1 :class:`LatentResidualBlock` of the same
+    hidden width come before it, and each one adds to the latent, as in a
+    transformer. ``norm`` (:data:`BLOCK_NORMS`): 'none', 'layer' (a LayerNorm
+    before each block) or 'sphere' (after each latent block, the latent goes
+    back to the norm sqrt(H)). ``dropout`` is in each block.
     The output at position t depends on the latent at position t only. The
     hidden width is ``hidden_dim``, H by default. The module names are the
     names of TimesFM, so the keys of a head file name this head.
@@ -440,18 +466,33 @@ class ResidualBlockQuantileHead(nn.Module):
     """
 
     def __init__(self, H=512, forecast_len=16, hidden_dim=None,
-                 quantile_levels=QUANTILE_LEVELS):
+                 quantile_levels=QUANTILE_LEVELS, num_blocks=1, norm="none",
+                 dropout=0.0):
         super().__init__()
         self.forecast_len = forecast_len
         self.quantile_levels = list(quantile_levels)
         self.num_quantiles = len(self.quantile_levels)
         hidden, out = hidden_dim or H, forecast_len * self.num_quantiles
-        self.hidden_layer = nn.Sequential(nn.Linear(H, hidden), nn.SiLU())
+        self.hidden_layer = nn.Sequential(nn.Linear(H, hidden), nn.SiLU(),
+                                          nn.Dropout(dropout))
         self.output_layer = nn.Linear(hidden, out)
         self.residual_layer = nn.Linear(H, out)
+        self.norm = nn.LayerNorm(H) if norm == "layer" else nn.Identity()
+        self.latent_blocks = nn.ModuleList(
+            LatentResidualBlock(H, hidden, norm, dropout)
+            for _ in range(num_blocks - 1))
+        # A buffer, so the keys of a head file name the sphere too.
+        self.register_buffer("latent_sphere", torch.tensor(True)
+                             if norm == "sphere" else None)
 
     def forward(self, x):
-        flat = self.output_layer(self.hidden_layer(x)) + self.residual_layer(x)
+        for block in self.latent_blocks:
+            x = block(x)
+            if self.latent_sphere is not None:
+                x = x * (math.sqrt(x.shape[-1]) / x.norm(
+                    dim=-1, keepdim=True).clamp_min(1e-12))
+        flat = (self.output_layer(self.hidden_layer(self.norm(x)))
+                + self.residual_layer(x))
         return flat.unflatten(-1, (self.num_quantiles, self.forecast_len))
 
     def decode_from(self, seq, start):

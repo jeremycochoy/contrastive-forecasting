@@ -773,9 +773,16 @@ def build_eval_head(head_sd, forecast_len, args):
     # #486: the names of the layers of the block are its own.
     if "residual_layer.weight" in head_sd:
         hidden = head_sd["hidden_layer.0.weight"].shape[0]
-        print(f"  [eval] auto-detected residual block head (hidden {hidden})")
+        blocks = 1 + len({k.split(".")[1] for k in head_sd
+                          if k.startswith("latent_blocks.")})
+        norm = ("sphere" if "latent_sphere" in head_sd else
+                "layer" if "norm.weight" in head_sd else "none")
+        width = f"{hidden}" if blocks == 1 else f"{blocks} x {hidden}"
+        print(f"  [eval] auto-detected residual block head (hidden {width}"
+              f"{'' if norm == 'none' else f', norm {norm}'})")
         return ResidualBlockQuantileHead(
-            H=head_config["H"], forecast_len=forecast_len, hidden_dim=hidden)
+            H=head_config["H"], forecast_len=forecast_len, hidden_dim=hidden,
+            num_blocks=blocks, norm=norm)
     head_config['forecast_len'] = forecast_len
     # Auto-detect quantile vs MSE: forecast_head.weight shape distinguishes
     #   MSE     : (forecast_len,                hidden_dim or H)

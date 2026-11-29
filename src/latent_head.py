@@ -25,6 +25,8 @@ from dataclasses import dataclass
 import numpy as np
 import torch
 
+from .blocks import DecoderOnlyTransformerLayer
+from .encoders import GRUEncoder
 from .forecasting_head import (ForecastingHeadBank, bank_training_inputs,
                                compute_valid_targets,
                                extract_forecaster_latents,
@@ -59,6 +61,17 @@ class LatentGroup:
         rolled = rollout_forecaster_latents(
             backbone, self.copies[0].unsqueeze(2), depth, scale=scale)
         self.copies = self.copies[:1] + [f.squeeze(2) for f in rolled]
+
+
+def set_pass_dtype(backbone, dtype):
+    """Run the GRU patch encoder, the attention, the FFN and the convolution
+    of a frozen backbone in ``dtype``. The residual stream and the latents
+    stay in fp32."""
+    for module in backbone.modules():
+        if isinstance(module, GRUEncoder):
+            module.patch_emb_dtype = dtype
+        elif isinstance(module, DecoderOnlyTransformerLayer):
+            module.attn_dtype = module.ffn_dtype = module.conv_dtype = dtype
 
 
 def normalised_latents(backbone, x_norm, pass_rows, patch_size=None, **labels):

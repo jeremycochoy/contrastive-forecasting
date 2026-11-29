@@ -45,7 +45,7 @@ from src.forecasting_head import (
     QuantileForecastingHead,
     LinearForecastingHead,
     LinearQuantileForecastingHead,
-    ResidualBlockQuantileHead,
+    BLOCK_NORMS, ResidualBlockQuantileHead,
     TransformerQuantileForecastingHead,
     TransformerGaussianForecastingHead,
     ForecastingHeadBank,
@@ -76,7 +76,7 @@ from src.block_head import (BLOCK_SIZES, TRUNK_MODES, BlockSizeHead,
                             block_head_loss, check_block_sizes,
                             row_block_sizes)
 from src.latent_head import (bank_groups, forecaster_groups,
-                             latent_head_losses, row_draws)
+                             latent_head_losses, row_draws, set_pass_dtype)
 
 
 def lr_multiplier(step: int, total_steps: int, schedule: str,
@@ -384,6 +384,19 @@ def parse_args(argv=None):
     p.add_argument("--head-hidden-dim", type=int, default=None,
                    help="The hidden width of --head-arch resblock. Default: "
                         "the width of the backbone.")
+    p.add_argument("--head-blocks", type=int, default=1,
+                   help="N, the residual blocks of --head-arch resblock. The "
+                        "first N - 1 blocks add to the latent, as in a "
+                        "transformer, and the last one gives the values. "
+                        "Default 1.")
+    p.add_argument("--head-norm", default="none", choices=BLOCK_NORMS,
+                   help="The norm of the blocks of --head-arch resblock. "
+                        "'layer': a LayerNorm before each block. 'sphere': "
+                        "the latent goes back to the norm sqrt(H) after each "
+                        "block that adds to it. Default: no norm.")
+    p.add_argument("--head-block-dropout", type=float, default=0.0,
+                   help="The dropout of the blocks of --head-arch resblock. "
+                        "Default 0.")
     p.add_argument("--head-rollout-depth", type=int, default=0,
                    help="K, for a head of one latent (linear or resblock): "
                         "it also trains on the rolled copies f^(1) .. f^(K) "
@@ -403,6 +416,11 @@ def parse_args(argv=None):
                         "of the frozen backbone. A step runs as many passes "
                         "as it needs. The GRU patch encoder takes 4.8 GiB "
                         "for 256 windows of 1,024 values.")
+    p.add_argument("--pass-dtype", default="fp32", choices=["fp32", "fp16"],
+                   help="For a head of one latent: the precision of the GRU, "
+                        "the attention, the FFN and the convolution in the "
+                        "pass of the frozen backbone. The residual stream, "
+                        "the latents and the head stay in fp32.")
     p.add_argument("--amp-dtype", default="none",
                    choices=["none", "bf16", "fp16"],
                    help="Mixed-precision dtype for backbone fwd + head fwd + "
@@ -472,10 +490,14 @@ def build_head(args, head_config, forecast_len):
         return (LinearForecastingHead(H=H, forecast_len=forecast_len),
                 "linear-probe MSE (point)")
     if args.head_arch == "resblock":
-        hidden = args.head_hidden_dim or H
+        hidden, blocks = args.head_hidden_dim or H, args.head_blocks
+        width = f"{hidden}" if blocks == 1 else f"{blocks} x {hidden}"
         return (ResidualBlockQuantileHead(H=H, forecast_len=forecast_len,
-                                          hidden_dim=hidden),
-                f"residual block quantile (hidden {hidden}, 9 levels)")
+                                          hidden_dim=hidden,
+                                          num_blocks=blocks,
+                                          norm=args.head_norm,
+                                          dropout=args.head_block_dropout),
+                f"residual block quantile (hidden {width}, 9 levels)")
     if args.head_arch == "transformer":
         if not args.quantile_head:
             raise ValueError(
@@ -539,6 +561,14 @@ def refuse_latent_flags(args):
     if args.head_hidden_dim is not None and args.head_arch != "resblock":
         raise SystemExit("--head-hidden-dim is the hidden width of "
                          "--head-arch resblock.")
+    for flag, given in (("--head-blocks", args.head_blocks != 1),
+                        ("--head-norm", args.head_norm != "none"),
+                        ("--head-block-dropout", args.head_block_dropout)):
+        if given and args.head_arch != "resblock":
+            raise SystemExit(f"{flag} is a flag of --head-arch resblock.")
+    if args.pass_dtype != "fp32" and not is_latent_run(args):
+        raise SystemExit("--pass-dtype is the precision of the frozen pass of "
+                         "a head of one latent.")
     if not is_latent_run(args):
         return
     if args.head_arch not in ("linear", "resblock"):
@@ -559,6 +589,10 @@ def refuse_latent_flags(args):
         raise SystemExit("--head-rollout-depth is 0 or more.")
     if args.pass_rows < 1:
         raise SystemExit("--pass-rows is 1 or more.")
+    if args.head_blocks < 1:
+        raise SystemExit("--head-blocks is 1 or more.")
+    if not 0 <= args.head_block_dropout < 1:
+        raise SystemExit("--head-block-dropout is in [0, 1).")
 
 
 def family_of_flags(args, use_bank, emit_labels):
@@ -946,6 +980,8 @@ class HeadJob:
                                                 self.emit_labels)
         self.size_rows = collections.Counter()
         self.backbone = load_frozen_backbone(args, config, sd, device)
+        if args.pass_dtype != "fp32":
+            set_pass_dtype(self.backbone, args.pass_dtype)
         if self.latent_run:
             seed_everything(args.seed if args.head_seed is None
                             else args.head_seed)
@@ -1026,7 +1062,7 @@ class HeadJob:
         args = self.args
         return (os.path.abspath(args.backbone_path), args.encoder_source,
                 str(self.device), args.seed, args.forecast_len,
-                args.pass_rows, args.amp_dtype,
+                args.pass_rows, args.amp_dtype, args.pass_dtype,
                 tuple(sorted((k, str(v)) for k, v in self.config.items())))
 
     def data_loader(self):

@@ -48,8 +48,9 @@ from src.forecasting_head import (ForecastingHeadBank,
                                   forecast_B4_windows, masked_quantile_loss,
                                   rollout_forecaster_latents, rollout_latent,
                                   valid_target_keep)
+from src.encoders import GRUEncoder
 from src.latent_head import (LatentGroup, bank_groups, forecaster_groups,
-                             latent_head_losses, row_draws)
+                             latent_head_losses, row_draws, set_pass_dtype)
 from src.models import ConfigurableModel, count_parameters
 from tests import test_425_encoder_reconstruction as base
 from tests.test_425_encoder_reconstruction import (  # noqa: F401
@@ -71,9 +72,11 @@ def load_script(name):
     return module
 
 
-def resblock(size=W, hidden=None, seed=1):
+def resblock(size=W, hidden=None, seed=1, blocks=1, norm="none", dropout=0.0):
     torch.manual_seed(seed)
-    return ResidualBlockQuantileHead(H=H, forecast_len=size, hidden_dim=hidden)
+    return ResidualBlockQuantileHead(H=H, forecast_len=size, hidden_dim=hidden,
+                                     num_blocks=blocks, norm=norm,
+                                     dropout=dropout)
 
 
 def linear(size=W, seed=1):
@@ -123,8 +126,65 @@ def test_the_hidden_width_is_h_by_default():
         H=320, forecast_len=16, hidden_dim=1280)) == 641_568
 
 
-def test_the_output_at_t_reads_the_latent_at_t_only():
-    head, x, t = resblock(), torch.randn(2, 9, H), 4
+def test_the_first_of_two_blocks_adds_to_the_latent():
+    """x + S1(x), as a transformer, and then the block of one latent."""
+    head, x = resblock(hidden=40, blocks=2), torch.randn(3, 7, H)
+    (first,) = head.latent_blocks
+    inner, outer = first.hidden_layer[0], first.output_layer
+    assert [m.weight.shape for m in (inner, outer)] == [(40, H), (H, 40)]
+    silu = torch.nn.functional.silu
+    h = x + outer(silu(inner(x)))
+    want = (head.output_layer(silu(head.hidden_layer[0](h)))
+            + head.residual_layer(h))
+    assert torch.allclose(head(x), want.view(3, 7, Q, W), atol=1e-6)
+    assert count_parameters(ResidualBlockQuantileHead(
+        H=320, forecast_len=16, hidden_dim=1280, num_blocks=2)) == 1_462_368
+
+
+def test_one_block_keeps_the_keys_and_the_init_of_the_trial_head():
+    """The init of the last block does not depend on the blocks before it."""
+    one, two = resblock(hidden=40), resblock(hidden=40, blocks=2)
+    assert not any(k.startswith("latent_blocks") for k in one.state_dict())
+    for key, value in one.state_dict().items():
+        assert torch.equal(two.state_dict()[key], value), key
+
+
+def test_the_layer_norm_is_before_each_block_and_off_the_residual():
+    head, x = resblock(hidden=40, blocks=2, norm="layer"), torch.randn(3, 7, H)
+    silu, (first,) = torch.nn.functional.silu, head.latent_blocks
+    h = x + first.output_layer(silu(first.hidden_layer[0](first.norm(x))))
+    want = (head.output_layer(silu(head.hidden_layer[0](head.norm(h))))
+            + head.residual_layer(h))
+    assert torch.allclose(head(x), want.view(3, 7, Q, W), atol=1e-6)
+
+
+def test_the_sphere_is_after_each_block_that_adds_to_the_latent():
+    head, x = resblock(hidden=40, blocks=2, norm="sphere"), torch.randn(3, 7, H)
+    plain = resblock(hidden=40, blocks=2)
+    (first,) = head.latent_blocks
+    h = first(x)
+    h = h * (H ** 0.5 / h.norm(dim=-1, keepdim=True))
+    assert torch.allclose(h.norm(dim=-1), torch.full((3, 7), H ** 0.5))
+    plain.latent_blocks = torch.nn.ModuleList()
+    assert torch.allclose(head(x), plain(h), atol=1e-6)
+    # The keys of the file name the sphere.
+    assert "latent_sphere" in head.state_dict()
+
+
+def test_the_dropout_of_the_blocks_is_off_in_the_eval_and_by_default():
+    head, x = resblock(hidden=40, blocks=2, dropout=0.5), torch.randn(3, 7, H)
+    assert not torch.equal(head(x), head(x))
+    plain = resblock(hidden=40, blocks=2)
+    assert torch.equal(head.eval()(x), plain.eval()(x))
+    assert torch.equal(plain.train()(x), plain(x))
+    assert head.state_dict().keys() == plain.state_dict().keys()
+
+
+@pytest.mark.parametrize("blocks,norm", [(1, "none"), (1, "layer"),
+                                         (2, "none"), (2, "layer"),
+                                         (2, "sphere")])
+def test_the_output_at_t_reads_the_latent_at_t_only(blocks, norm):
+    head, x, t = resblock(blocks=blocks, norm=norm), torch.randn(2, 9, H), 4
     moved = x.clone()
     moved[:, t] += 5.0
     before, after = head(x), head(moved)
@@ -438,6 +498,8 @@ def test_the_flags_are_off_by_default():
     args = trainer.parse_args(["--backbone-path", "unused.pth", *CONTROL])
     assert (args.head_rollout_depth, args.head_seed, args.head_hidden_dim) == (
         0, None, None)
+    assert (args.head_blocks, args.head_norm, args.head_block_dropout,
+            args.pass_dtype) == (1, "none", 0.0, "fp32")
     assert not trainer.is_latent_run(args)
     linear_args = trainer.parse_args(["--backbone-path", "unused.pth",
                                       *PROTOCOL, "--head-arch", "linear"])
@@ -456,7 +518,14 @@ def test_the_flags_are_off_by_default():
     ((*BLOCK, "--head-block-sizes", "16,32"), "--head-block-sizes"),
     ((*BLOCK, "--head-train-input", "e_then_f"), "takes no mask"),
     (("--head-arch", "linear", "--head-hidden-dim", "40"),
-     "--head-hidden-dim")])
+     "--head-hidden-dim"),
+    (("--head-arch", "linear", "--head-blocks", "2"), "--head-blocks"),
+    (("--head-arch", "linear", "--head-norm", "layer"), "--head-norm"),
+    (("--head-arch", "linear", "--head-block-dropout", "0.1"),
+     "--head-block-dropout"),
+    ((*BLOCK, "--head-blocks", "0"), "--head-blocks"),
+    ((*BLOCK, "--head-block-dropout", "1"), "--head-block-dropout"),
+    (("--head-arch", "linear", "--pass-dtype", "fp16"), "--pass-dtype")])
 def test_the_trainer_refuses_a_latent_run_that_it_cannot_train(flags, why):
     trainer = base.load_head_trainer()
     arch = () if "--head-arch" in flags else ("--head-arch", "transformer")
@@ -514,6 +583,55 @@ def test_a_run_of_depth_0_keeps_the_columns_of_the_control(tmp_path,
     assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-3000:]
     rows, _ = run_files(tmp_path, "q")
     assert rows[0] == ["step", "loss", "hf_rows_consumed"]
+
+
+def test_the_trainer_builds_the_deep_head(tmp_path):
+    trainer = base.load_head_trainer()
+    args = trainer.parse_args(["--backbone-path", "unused.pth", *PROTOCOL,
+                               *BLOCK, *WIDE, "--head-blocks", "2",
+                               "--head-norm", "layer",
+                               "--head-block-dropout", "0.2"])
+    trainer.refuse_latent_flags(args)
+    head, kind = trainer.build_head(args, {"H": H}, W)
+    (block,) = head.latent_blocks
+    assert block.hidden_layer[0].out_features == 40
+    assert isinstance(block.norm, torch.nn.LayerNorm)
+    assert block.dropout.p == head.hidden_layer[2].p == 0.2
+    assert kind == "residual block quantile (hidden 2 x 40, 9 levels)"
+
+
+@pytest.mark.parametrize("make", [sphere_model, meanstd_model, ewma_model])
+def test_the_fp16_pass_keeps_the_residual_stream_and_the_latents_in_fp32(make):
+    """It reaches the GRU and each layer of the two stacks, and no other
+    part. On the CPU the autocast of the GPU is off: the latents stay."""
+    model, fp32 = make(), make()
+    set_pass_dtype(model, "fp16")
+    stacks = [*model.transformer.layers, *model.transformer.encoder_layers]
+    assert len(stacks) > 1
+    for layer in stacks:
+        assert (layer.attn_dtype, layer.ffn_dtype, layer.conv_dtype) == (
+            "fp16",) * 3
+        assert layer.residual_dtype == "fp32"
+    grus = [m for m in model.modules() if isinstance(m, GRUEncoder)]
+    assert grus and all(m.patch_emb_dtype == "fp16" for m in grus)
+    x = walk(1024, 3).view(1, 1024, 1)
+    for got, want in zip(
+            fh.extract_forecaster_latents(model, x, with_encoder=True),
+            fh.extract_forecaster_latents(fp32, x, with_encoder=True),
+            strict=True):
+        assert got.dtype == torch.float32
+        torch.testing.assert_close(got, want, rtol=1e-5, atol=1e-5)
+
+
+def test_the_pass_dtype_is_in_the_pass_key(tmp_path):
+    """A job with the fp16 pass shares no pass with a job of the fp32 pass."""
+    trainer = base.load_head_trainer()
+    bb = saved(tmp_path, "bb.pth", sphere_model())
+    fp32, fp16 = (job_of(trainer, bb, tmp_path, "block", "--pass-dtype", d)
+                  for d in ("fp32", "fp16"))
+    assert fp32.pass_key() != fp16.pass_key()
+    assert fp32.backbone.transformer.layers[0].attn_dtype == "fp32"
+    assert fp16.backbone.transformer.layers[0].attn_dtype == "fp16"
 
 
 def job_of(trainer, backbone, tmp_path, arm, *flags):
@@ -842,11 +960,14 @@ def b4_args(module, monkeypatch, *extra):
     return base.eval_args(module, monkeypatch, "--strategy", "B4", *extra)
 
 
-@pytest.mark.parametrize("hidden", [None, 40])
+@pytest.mark.parametrize("hidden,blocks,norm,shape", [
+    (None, 1, "none", f"{H}"), (40, 1, "none", "40"), (40, 2, "none", "2 x 40"),
+    (40, 1, "layer", "40, norm layer"), (40, 3, "layer", "3 x 40, norm layer"),
+    (40, 2, "sphere", "2 x 40, norm sphere")])
 def test_the_eval_builds_the_block_off_its_keys(tmp_path, monkeypatch, capsys,
-                                                hidden):
+                                                hidden, blocks, norm, shape):
     module = load_eval_module()
-    trained = resblock(hidden=hidden, seed=9)
+    trained = resblock(hidden=hidden, seed=9, blocks=blocks, norm=norm)
     bb = saved(tmp_path, "bb.pth", sphere_model())
     path = saved(tmp_path, "head.pth", trained)
     args = b4_args(module, monkeypatch, "--backbone-path", bb,
@@ -855,10 +976,12 @@ def test_the_eval_builds_the_block_off_its_keys(tmp_path, monkeypatch, capsys,
     assert isinstance(head, ResidualBlockQuantileHead) and not head.training
     assert head.forecast_len == W
     assert head.hidden_layer[0].out_features == (hidden or H)
+    assert head.state_dict().keys() == trained.state_dict().keys()
     for key, value in trained.state_dict().items():
         assert torch.equal(head.state_dict()[key], value)
-    assert f"residual block head (hidden {hidden or H})" in (
-        capsys.readouterr().out)
+    assert f"residual block head (hidden {shape})" in capsys.readouterr().out
+    x = torch.randn(2, 5, H)
+    assert torch.equal(head(x), trained.eval()(x))
 
 
 @pytest.mark.parametrize("make,sizes", [(meanstd_model, (W,)),
@@ -988,6 +1111,30 @@ def test_the_trial_has_the_five_variations_with_three_head_seeds(make_jobs,
             ("resblock", None, 3), ("resblock", 1280, 3), ("linear", None, 0))
         for seed in (20260722, 20260723, 20260724)}
     assert len({job[job.index("--save-dir") + 1] for job in jobs}) == 15
+
+
+def test_the_jobs_of_the_search_differ_from_the_control_in_the_head_only(
+        make_jobs, tmp_path):
+    """The same data, steps and optimizer as the control head."""
+    trainer = base.load_head_trainer()
+    names = [n for n in make_jobs.VARIATIONS
+             if n not in make_jobs.TRIAL and n != "control"]
+    jobs = trial_jobs(make_jobs, tmp_path, "--variations", ",".join(names),
+                      "--seeds", "20260722")
+    box = flag_dict(json.loads(
+        (REPORT / "results" / "control_job.jsonl").read_text()))
+    head = set(flag_dict(make_jobs.CONTROL)) | {
+        "--head-hidden-dim", "--head-blocks", "--head-norm", "--head-seed",
+        "--head-block-dropout", "--head-rollout-depth", "--pass-dtype"}
+    paths = {"--backbone-path", "--save-dir", "--run-name"}
+    assert len(jobs) == len(names)
+    for job in jobs:
+        args = trainer.parse_args(job)
+        trainer.refuse_latent_flags(args)
+        assert args.pass_dtype == "fp16"
+        assert {k: v for k, v in flag_dict(job).items()
+                if k not in head | paths} == {
+            k: v for k, v in box.items() if k not in head | paths}
 
 
 def test_a_head_with_its_final_file_gets_no_job(make_jobs, tmp_path):

@@ -33,6 +33,23 @@ VARIATIONS = {"block": BLOCK, "block_wide": BLOCK + WIDE,
               "block_k3": BLOCK + K3, "block_wide_k3": BLOCK + WIDE + K3,
               "linear": ["--head-arch", "linear"], "control": CONTROL}
 TRIAL = [name for name in VARIATIONS if name != "control"]
+
+
+def residual(blocks, hidden, *flags):
+    """N residual blocks of a hidden width, on the latents of a fp16 pass."""
+    return [*BLOCK, "--head-hidden-dim", str(hidden), "--head-blocks",
+            str(blocks), "--pass-dtype", "fp16", *flags]
+
+
+# The search after the trial: more blocks, more width, the norm of the blocks.
+LAYER, SPHERE = ["--head-norm", "layer"], ["--head-norm", "sphere"]
+VARIATIONS.update({
+    "b1_w1280": residual(1, 1280), "b2_w1280": residual(2, 1280),
+    "b2_w1280_layer": residual(2, 1280, *LAYER),
+    "b2_w1280_sphere": residual(2, 1280, *SPHERE),
+    "b4_w1280": residual(4, 1280),
+    "b4_w1280_layer": residual(4, 1280, *LAYER),
+    "b1_w5120": residual(1, 5120)})
 SEEDS = [20260722, 20260723, 20260724]
 SHAPE = "--d-model 320 --n-heads 8 --num-layers 6"
 
