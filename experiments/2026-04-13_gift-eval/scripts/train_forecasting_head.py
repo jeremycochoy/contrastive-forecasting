@@ -77,8 +77,8 @@ from src.block_head import (BLOCK_SIZES, TRUNK_MODES, BlockSizeHead,
                             block_head_loss, check_block_sizes,
                             row_block_sizes)
 from src.latent_head import (bank_groups, forecaster_groups,
-                             copy_mean, latent_head_losses, row_draws,
-                             set_pass_dtype)
+                             copy_mean, copy_weights, latent_copy_loss,
+                             latent_head_losses, row_draws, set_pass_dtype)
 
 
 def lr_multiplier(step: int, total_steps: int, schedule: str,
@@ -1245,12 +1245,24 @@ class HeadJob:
 
     def latent_step(self, step, groups):
         """One optimizer step on the frozen latents of one batch. The groups
-        can hold more copies than this run reads."""
+        can hold more copies than this run reads. With rolled copies, each
+        copy has its own backward pass, so one graph is in memory at a time.
+        """
         self.prepare_step(step)
-        with self.autocast():
-            losses = latent_head_losses(self.head, groups, self.depth)
-        self.apply_step(step, copy_mean(losses, self.args.head_copy_share),
-                        losses.tolist() if self.depth else ())
+        if not self.depth:
+            with self.autocast():
+                losses = latent_head_losses(self.head, groups, 0)
+            self.apply_step(step, losses.mean())
+            return
+        share, losses = self.args.head_copy_share, []
+        for j, weight in enumerate(copy_weights(self.depth, share)):
+            with self.autocast():
+                loss = latent_copy_loss(self.head, groups, j)
+            (weight * loss).backward()
+            losses.append(loss.detach())
+        losses = torch.stack(losses)
+        self.apply_step(step, copy_mean(losses, share), losses.tolist(),
+                        backward=False)
 
     def on_device(self, batch):
         """``(x, freq_ids, seasonality_ids)`` of one batch of the stream, on
@@ -1460,9 +1472,10 @@ class HeadJob:
                             else masked_mean((preds - targets) ** 2, keep))
         return loss
 
-    def apply_step(self, step, loss, copy_losses=()):
+    def apply_step(self, step, loss, copy_losses=(), backward=True):
         """The optimizer step of one loss, with its log lines and its saves.
-        ``copy_losses`` holds the loss of each rolled copy."""
+        ``copy_losses`` holds the loss of each rolled copy. ``backward``
+        False: the gradients are already there."""
         args, head, optimizer = self.args, self.head, self.optimizer
         # NaN detection -- skip bad batches instead of crashing
         loss_val = loss.item()
@@ -1475,7 +1488,8 @@ class HeadJob:
             return
 
         # Backward + step
-        loss.backward()
+        if backward:
+            loss.backward()
         if args.grad_clip > 0:
             torch.nn.utils.clip_grad_norm_(head.parameters(), args.grad_clip)
         optimizer.step()

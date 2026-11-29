@@ -158,28 +158,45 @@ def row_draws(seed, step):
         yield
 
 
+def copy_loss(head, group, j):
+    """The pinball loss of copy ``j`` of a group."""
+    latents, n = group.copies[j], group.targets.shape[1] - j
+    if n < 1:
+        raise ValueError(f"depth {j} leaves no target in a window of "
+                         f"{latents.shape[1]} patches")
+    preds, targets = head(latents)[:, :n], group.targets[:, j:]
+    return (quantile_loss(preds, targets) if group.keep is None
+            else masked_quantile_loss(preds, targets, group.keep[:, j:]))
+
+
 def copy_losses(head, group, depth):
     """``(depth + 1,)``: the pinball loss of each copy 0 .. ``depth``."""
-    losses = []
-    for j, latents in enumerate(group.copies[:depth + 1]):
-        n = group.targets.shape[1] - j
-        if n < 1:
-            raise ValueError(f"depth {j} leaves no target in a window of "
-                             f"{latents.shape[1]} patches")
-        preds, targets = head(latents)[:, :n], group.targets[:, j:]
-        losses.append(
-            quantile_loss(preds, targets) if group.keep is None
-            else masked_quantile_loss(preds, targets, group.keep[:, j:]))
-    return torch.stack(losses)
+    return torch.stack([copy_loss(head, group, j) for j in range(depth + 1)])
+
+
+def latent_copy_loss(head, groups, j):
+    """The loss of copy ``j`` of a batch, for one head or for a head bank. A
+    group counts with its share of the rows."""
+    bank = isinstance(head, ForecastingHeadBank)
+    return sum(group.share * copy_loss(
+        head.head_for(group.size) if bank else head, group, j)
+        for group in groups)
+
+
+def copy_weights(depth, share=None):
+    """The weight of each copy 0 .. ``depth`` in the loss of a run. Copy 0 has
+    the weight ``1 - share``, and the copies 1 .. K together have ``share``.
+    None: each copy has the same weight."""
+    if share is None or depth == 0:
+        return [1 / (depth + 1)] * (depth + 1)
+    return [1 - share] + [share / depth] * depth
 
 
 def copy_mean(losses, share=None):
-    """The loss of a run, from the losses of its copies 0 .. K. Copy 0 has the
-    weight ``1 - share``, and the copies 1 .. K together have ``share``. None:
-    each copy has the same weight."""
-    if share is None or len(losses) == 1:
-        return losses.mean()
-    return (1 - share) * losses[0] + share * losses[1:].mean()
+    """The loss of a run, from the losses of its copies 0 .. K, with the
+    weights of :func:`copy_weights`."""
+    weights = copy_weights(len(losses) - 1, share)
+    return sum(w * loss for w, loss in zip(weights, losses))
 
 
 def latent_head_losses(head, groups, depth):

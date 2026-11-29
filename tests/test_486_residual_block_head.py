@@ -50,7 +50,8 @@ from src.forecasting_head import (ForecastingHeadBank,
                                   valid_target_keep)
 from src.encoders import GRUEncoder
 from src.latent_head import (LatentGroup, bank_groups, copy_mean,
-                             forecaster_groups, latent_head_losses, row_draws,
+                             copy_weights, forecaster_groups,
+                             latent_copy_loss, latent_head_losses, row_draws,
                              set_pass_dtype)
 from src.models import ConfigurableModel, count_parameters
 from tests import test_425_encoder_reconstruction as base
@@ -530,6 +531,23 @@ def test_the_copy_share_weights_the_rolled_copies():
     assert copy_mean(losses) == 2.5
     assert copy_mean(losses, 0.25) == 0.75 * 4.0 + 0.25 * 2.0
     assert copy_mean(losses[:1], 0.25) == 4.0
+    assert copy_weights(3) == [0.25] * 4 and copy_weights(0, 0.5) == [1.0]
+    assert copy_weights(2, 0.5) == [0.5, 0.25, 0.25]
+
+
+def test_the_backward_of_each_copy_alone_is_that_of_the_weighted_loss(
+        tmp_path, corpus_flags):
+    """A run with K > 0 makes one backward pass for each copy."""
+    model = sphere_model()
+    x = walk(1024, 5).view(1, 1024, 1).repeat(4, 1, 1)
+    group = forecaster_groups(model, x, W, 128)[0]
+    group.roll(model, 3)
+    heads = [resblock(hidden=40, seed=2) for _ in range(2)]
+    copy_mean(latent_head_losses(heads[0], [group], 3), 0.25).backward()
+    for j, weight in enumerate(copy_weights(3, 0.25)):
+        (weight * latent_copy_loss(heads[1], [group], j)).backward()
+    for a, b in zip(heads[0].parameters(), heads[1].parameters(), strict=True):
+        torch.testing.assert_close(a.grad, b.grad, rtol=1e-4, atol=1e-6)
 
 
 def test_the_flags_are_off_by_default():
