@@ -53,6 +53,43 @@ larger of their two standard deviations is the limit.
 `trial_variations.csv` gives the mean (`gm_mase`) and the sample standard
 deviation (`gm_mase_std`) of each variation.
 
+## The run of the trial
+
+| Step | Result |
+|---|---|
+| Training of the 15 heads (code 29a4a81f, GPU 0 of elisa) | rc=0, 2026-11-28, 20:14 to 23:10 UTC. 10,564 s for the 15 heads in one process |
+| Speed probe (code b1b983e2, `probe_sync/`) | rc=0. The control head has 6.65 compute steps/s |
+| Scores (code b1b983e2, 97 configs, 64 windows in one pass) | 15 heads, `SCORE_END rc=0`. The first head alone, then the other 14 heads, 2 at once |
+| GPU memory of the scores | 1,898 to 1,904 MiB for each process, and at most 3,808 MiB for the two (the limit is 5,500 MiB) |
+| `compile_trial.py` and `select_variation.py` | exit code 0 |
+
+Three notes:
+
+- The eval times (`eval_seconds`, `results/eval_times.txt`) depend on the load of
+  GPU 0 (other processes used it) and on the two scores at once. Do not compare
+  them with the control head.
+- The time of a head in `results/score_trial.out` can include the wait for a slot
+  of `score_trial.sh`. The time of the eval is in `results/eval_times.txt`.
+- `code_29a4a81f_notoken` is the code of the training. `src/` and the eval
+  scripts are equal in this copy and in `code_b1b983e2`.
+
+### The selected variation
+
+The numbers come from `results/trial_variations.csv`, and
+`scripts/select_variation.py` applies the rule (`results/selection.txt`).
+
+| Variation | Parameters | K | GM-MASE, mean of 3 seeds | Std | Difference to the lowest | Limit | Tie |
+|---|---|---|---|---|---|---|---|
+| block | 195,168 | 0 | 0.9456 | 0.0004 | 0.0027 | 0.0015 | no |
+| block_wide | 641,568 | 0 | 0.9430 | 0.0015 | 0 | 0.0015 | yes |
+| block_k3 | 195,168 | 3 | 0.9516 | 0.0007 | 0.0087 | 0.0015 | no |
+| block_wide_k3 | 641,568 | 3 | 0.9492 | 0.0023 | 0.0062 | 0.0023 | no |
+
+The lowest mean is block_wide, and no other candidate ties with it. The selected
+variation is **block_wide** (641,568 parameters, K = 0). Its GM-MASE is 0.9430
+and its GM-CRPS is 0.6691. The control head has 0.9303 and 0.6595. The floor
+`linear` has 0.9756 and 0.6921.
+
 ## How to run it
 
 Use a frozen copy of the reviewed commit, because the eval processes read the
@@ -69,6 +106,11 @@ GPU=1 bash train_trial.sh     # 15 heads, then the speed probe of the control he
 GPU=1 bash score_trial.sh     # 97 configs, SCORE_JOBS=2 heads at once
 python3 compile_trial.py --out /tmp/contrastive-forecasting-486/reports/2026-11-28_reconstruction_head
 ```
+
+Then run two scripts from the report folder of the branch. `select_variation.py`
+writes the selection in `results/selection.txt`. `collect_results.py` copies the
+small files of the trial to `results/`. `--mem-samples` gives it the samples of
+the GPU memory.
 
 The outputs go to `/home/jupyter/cf_runs/cf-486/trial/`.
 
