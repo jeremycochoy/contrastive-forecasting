@@ -110,6 +110,30 @@ and its GM-CRPS is 0.6691. The control head has 0.9303 and 0.6595. The floor
 - After the approval of the user, step 4 starts with the 8 stops of the reference, before the other runs. This first part compares the order of the checkpoints by the new head with the order by the control head (GM-MASE). It takes about 8 GPU-hours (1 head seed).
 - This part did not run.
 
+## The search after the trial
+
+The user ordered a search of the head on 2026-11-29, with full autonomy, and set the target: "Let's try to reach almost same perf as the tef head" (the attention head). The rounds and their code are in `scripts/run_search.sh` and `scripts/make_jobs.py`. Each round is one process on one stream, so the losses of its heads are paired. The seeds are the head seeds 20260722 to 20260724.
+
+- Round 1: 1, 2 and 4 residual blocks. Each block adds to the latent, with no norm, LayerNorm or the sphere. Also 1 block of width 5,120.
+- Round 2: 8 blocks, 8 blocks of width 640, 4 blocks of width 2,560, dropout 0.1.
+- Round 3: 4 blocks with LayerNorm (seeds 2 and 3), the final LayerNorm, 8 blocks of width 640, and the cosine rate with a warm-up. The rate is 1e-3 or 5e-4.
+- Round 4: 4 blocks with LayerNorm and 1 or 3 rolled latents. The weight of the rolled latents is 50% (1 rolled latent), 75% (3) or 25% (3).
+- Round 5: 4 and 8 blocks with LayerNorm, rate 5e-4, warm-up and cosine, with and without dropout 0.1, 3 seeds.
+- Round 6: SwiGLU in the 4-block head, widths 1,280 and 848, 3 seeds, no dropout.
+- Round 7: the 8-block and the 4-block head of round 5 with 3 rolled latents at a weight of 25%, 3 seeds.
+
+### Rule for the head of step 4
+
+Written on 2026-11-29 at 22:00 UTC, before any 3-seed score of rounds 5 to 7.
+
+The candidates are the heads with 3 seeds in rounds 5 to 7, and the 4-block and 8-block heads of round 3 with their 3 seeds. For each candidate, take the mean over the seeds of GM-MASE and of GM-CRPS (97 configs, strategy B4). The attention head has GM-MASE 0.9303 and GM-CRPS 0.6595.
+
+- A candidate is eligible when its mean GM-MASE is at most 0.9303 + 0.0017 and its mean GM-CRPS is at most 0.6595 + 0.0012. The two margins are the standard deviations of the one-seed scores of the 4-block head in round 3, so a difference inside them is noise.
+- Among the eligible heads, take the lowest sum of GM-MASE / 0.9303 and GM-CRPS / 0.6595. If two sums differ by less than 0.0005, take the head with fewer parameters.
+- If no head is eligible, take the lowest sum and say so.
+
+The selection uses the same GIFT-Eval benchmark as step 4, so the report states it.
+
 ## How to run it
 
 Use a frozen copy of the reviewed commit, because the eval processes read the
