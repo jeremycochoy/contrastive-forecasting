@@ -432,19 +432,30 @@ BLOCK_NORMS = ("none", "layer", "final", "sphere")
 class LatentResidualBlock(nn.Module):
     """One residual layer on a latent, as the FFN layer of a transformer:
     ``x + output_layer(SiLU(hidden_layer(norm(x))))``. ``norm`` is a LayerNorm
-    or nothing. The dropout is on the hidden units and on the output."""
+    or nothing. ``gated`` (SwiGLU): the hidden units are the product of the
+    SiLU and a linear gate. The dropout is on the hidden units and on the
+    output."""
 
-    def __init__(self, H, hidden, norm="none", dropout=0.0):
+    def __init__(self, H, hidden, norm="none", dropout=0.0, gated=False):
         super().__init__()
         self.norm = nn.LayerNorm(H) if norm == "layer" else nn.Identity()
         self.hidden_layer = nn.Sequential(nn.Linear(H, hidden), nn.SiLU(),
                                           nn.Dropout(dropout))
         self.output_layer = nn.Linear(hidden, H)
         self.dropout = nn.Dropout(dropout)
+        self.gate_layer = nn.Linear(H, hidden) if gated else None
 
     def forward(self, x):
-        out = self.output_layer(self.hidden_layer(self.norm(x)))
-        return x + self.dropout(out)
+        hidden = gated_hidden(self.hidden_layer, self.gate_layer,
+                              self.norm(x))
+        return x + self.dropout(self.output_layer(hidden))
+
+
+def gated_hidden(hidden_layer, gate_layer, x):
+    """The hidden units of a residual block: ``hidden_layer(x)``, times the
+    linear ``gate_layer(x)`` when the block has one."""
+    hidden = hidden_layer(x)
+    return hidden if gate_layer is None else hidden * gate_layer(x)
 
 
 class ResidualBlockQuantileHead(nn.Module):
@@ -458,7 +469,7 @@ class ResidualBlockQuantileHead(nn.Module):
     before each block, on its branch), 'final' (the same, and the last
     LayerNorm is on the linear branch too) or 'sphere' (after each latent
     block, the latent goes back to the norm sqrt(H)). ``dropout`` is in each
-    block.
+    block. ``gated`` is the SwiGLU of each block, also the last one.
     The output at position t depends on the latent at position t only. The
     hidden width is ``hidden_dim``, H by default. The module names are the
     names of TimesFM, so the keys of a head file name this head.
@@ -469,7 +480,7 @@ class ResidualBlockQuantileHead(nn.Module):
 
     def __init__(self, H=512, forecast_len=16, hidden_dim=None,
                  quantile_levels=QUANTILE_LEVELS, num_blocks=1, norm="none",
-                 dropout=0.0):
+                 dropout=0.0, gated=False):
         super().__init__()
         self.forecast_len = forecast_len
         self.quantile_levels = list(quantile_levels)
@@ -482,8 +493,9 @@ class ResidualBlockQuantileHead(nn.Module):
         pre_norm = "layer" if norm in ("layer", "final") else "none"
         self.norm = nn.Identity() if pre_norm == "none" else nn.LayerNorm(H)
         self.latent_blocks = nn.ModuleList(
-            LatentResidualBlock(H, hidden, pre_norm, dropout)
+            LatentResidualBlock(H, hidden, pre_norm, dropout, gated)
             for _ in range(num_blocks - 1))
+        self.gate_layer = nn.Linear(H, hidden) if gated else None
         # Buffers, so the keys of a head file name these two forms too.
         self.register_buffer("latent_sphere", torch.tensor(True)
                              if norm == "sphere" else None)
@@ -497,7 +509,8 @@ class ResidualBlockQuantileHead(nn.Module):
                 x = x * (math.sqrt(x.shape[-1]) / x.norm(
                     dim=-1, keepdim=True).clamp_min(1e-12))
         branch = self.norm(x)
-        flat = (self.output_layer(self.hidden_layer(branch))
+        hidden = gated_hidden(self.hidden_layer, self.gate_layer, branch)
+        flat = (self.output_layer(hidden)
                 + self.residual_layer(x if self.final_norm is None else branch))
         return flat.unflatten(-1, (self.num_quantiles, self.forecast_len))
 

@@ -37,11 +37,11 @@ TRIAL = [name for name in VARIATIONS if name != "control"]
 
 
 # A head of the search after the trial: b<blocks>_w<hidden width>, then
-# _layer, _final or _sphere (the norm), _drop<percent>, _k<rolled copies>,
+# _layer, _final or _sphere (the norm), _gate (SwiGLU), _drop<percent>, _k<rolled copies>,
 # _c<percent> (the weight of the copies), _lr<rate in 1e-4>, _warm<steps of the
 # warm-up of the rate> and _cosine or _wsd (the schedule of the rate. The
 # control head has a constant rate).
-SEARCH = re.compile(r"b(\d+)_w(\d+)(?:_(layer|final|sphere))?(?:_drop(\d+))?"
+SEARCH = re.compile(r"b(\d+)_w(\d+)(?:_(layer|final|sphere))?(_gate)?(?:_drop(\d+))?"
                     r"(?:_k(\d+))?(?:_c(\d+))?(?:_lr(\d+))?(?:_warm(\d+))?"
                     r"(?:_(cosine|wsd))?")
 
@@ -51,7 +51,7 @@ def head_flags(variation):
     the latents of a fp16 pass."""
     if variation in VARIATIONS:
         return VARIATIONS[variation]
-    (blocks, hidden, norm, drop, depth, share, rate, warm,
+    (blocks, hidden, norm, gate, drop, depth, share, rate, warm,
      schedule) = SEARCH.fullmatch(variation).groups()
     values = {"--head-hidden-dim": hidden, "--head-blocks": blocks,
               "--head-norm": norm, "--head-rollout-depth": depth,
@@ -59,8 +59,9 @@ def head_flags(variation):
               "--head-block-dropout": drop and str(int(drop) / 100),
               "--lr": rate and f"{rate}e-4", "--warmup-steps": warm,
               "--schedule": schedule, "--pass-dtype": "fp16"}
-    return BLOCK + [part for flag, value in values.items() if value
-                    for part in (flag, value)]
+    return BLOCK + (["--head-gated"] if gate else []) + [
+        part for flag, value in values.items() if value
+        for part in (flag, value)]
 SEEDS = [20260722, 20260723, 20260724]
 SHAPE = "--d-model 320 --n-heads 8 --num-layers 6"
 

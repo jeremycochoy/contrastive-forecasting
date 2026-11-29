@@ -785,7 +785,7 @@ def build_eval_head(head_sd, forecast_len, args):
               f"{'' if norm == 'none' else f', norm {norm}'})")
         return ResidualBlockQuantileHead(
             H=head_config["H"], forecast_len=forecast_len, hidden_dim=hidden,
-            num_blocks=blocks, norm=norm)
+            num_blocks=blocks, norm=norm, gated="gate_layer.weight" in head_sd)
     head_config['forecast_len'] = forecast_len
     # Auto-detect quantile vs MSE: forecast_head.weight shape distinguishes
     #   MSE     : (forecast_len,                hidden_dim or H)

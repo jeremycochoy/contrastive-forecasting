@@ -73,11 +73,12 @@ def load_script(name):
     return module
 
 
-def resblock(size=W, hidden=None, seed=1, blocks=1, norm="none", dropout=0.0):
+def resblock(size=W, hidden=None, seed=1, blocks=1, norm="none", dropout=0.0,
+             gated=False):
     torch.manual_seed(seed)
     return ResidualBlockQuantileHead(H=H, forecast_len=size, hidden_dim=hidden,
                                      num_blocks=blocks, norm=norm,
-                                     dropout=dropout)
+                                     dropout=dropout, gated=gated)
 
 
 def linear(size=W, seed=1):
@@ -181,6 +182,23 @@ def test_the_sphere_is_after_each_block_that_adds_to_the_latent():
     assert torch.allclose(head(x), plain(h), atol=1e-6)
     # The keys of the file name the sphere.
     assert "latent_sphere" in head.state_dict()
+
+
+def test_the_gate_multiplies_the_hidden_units_of_each_block():
+    head, x = resblock(hidden=40, blocks=2, gated=True), torch.randn(3, 7, H)
+    plain = resblock(hidden=40, blocks=2)
+    silu, (first,) = torch.nn.functional.silu, head.latent_blocks
+    inner = first.hidden_layer[0]
+    h = x + first.output_layer(silu(inner(x)) * first.gate_layer(x))
+    want = (head.output_layer(silu(head.hidden_layer[0](h)) * head.gate_layer(h))
+            + head.residual_layer(h))
+    assert torch.allclose(head(x), want.view(3, 7, Q, W), atol=1e-6)
+    # A gated head has the keys of the plain head, and the gates more.
+    assert set(head.state_dict()) - set(plain.state_dict()) == {
+        "gate_layer.weight", "gate_layer.bias",
+        "latent_blocks.0.gate_layer.weight", "latent_blocks.0.gate_layer.bias"}
+    for key, value in plain.state_dict().items():
+        assert torch.equal(head.state_dict()[key], value), key
 
 
 def test_the_dropout_of_the_blocks_is_off_in_the_eval_and_by_default():
@@ -520,8 +538,8 @@ def test_the_flags_are_off_by_default():
     assert (args.head_rollout_depth, args.head_seed, args.head_hidden_dim) == (
         0, None, None)
     assert (args.head_blocks, args.head_norm, args.head_block_dropout,
-            args.head_copy_share, args.pass_dtype) == (
-        1, "none", 0.0, None, "fp32")
+            args.head_copy_share, args.head_gated, args.pass_dtype) == (
+        1, "none", 0.0, None, False, "fp32")
     assert not trainer.is_latent_run(args)
     linear_args = trainer.parse_args(["--backbone-path", "unused.pth",
                                       *PROTOCOL, "--head-arch", "linear"])
@@ -545,6 +563,7 @@ def test_the_flags_are_off_by_default():
     (("--head-arch", "linear", "--head-norm", "layer"), "--head-norm"),
     (("--head-arch", "linear", "--head-block-dropout", "0.1"),
      "--head-block-dropout"),
+    (("--head-arch", "linear", "--head-gated"), "--head-gated"),
     ((*BLOCK, "--head-blocks", "0"), "--head-blocks"),
     ((*BLOCK, "--head-norm", "sphere"), "--head-norm sphere"),
     ((*BLOCK, "--head-block-dropout", "1"), "--head-block-dropout"),
@@ -995,10 +1014,13 @@ def b4_args(module, monkeypatch, *extra):
     (40, 1, "layer", "40, norm layer"), (40, 3, "layer", "3 x 40, norm layer"),
     (40, 2, "final", "2 x 40, norm final"),
     (40, 2, "sphere", "2 x 40, norm sphere")])
+@pytest.mark.parametrize("gated", [False, True])
 def test_the_eval_builds_the_block_off_its_keys(tmp_path, monkeypatch, capsys,
-                                                hidden, blocks, norm, shape):
+                                                hidden, blocks, norm, shape,
+                                                gated):
     module = load_eval_module()
-    trained = resblock(hidden=hidden, seed=9, blocks=blocks, norm=norm)
+    trained = resblock(hidden=hidden, seed=9, blocks=blocks, norm=norm,
+                       gated=gated)
     bb = saved(tmp_path, "bb.pth", sphere_model())
     path = saved(tmp_path, "head.pth", trained)
     args = b4_args(module, monkeypatch, "--backbone-path", bb,
@@ -1155,7 +1177,8 @@ def test_the_jobs_of_the_search_differ_from_the_control_in_the_head_only(
     trainer = base.load_head_trainer()
     names = ["b1_w1280", "b2_w1280_sphere", "b4_w1280_layer", "b8_w640",
              "b4_w1280_layer_drop10", "b4_w1280_k3", "b2_w320_layer_drop5_k1",
-             "b4_w1280_layer_k3_c25", "b8_w1280_layer_lr5_warm1000_cosine"]
+             "b4_w1280_layer_k3_c25", "b4_w1280_layer_gate",
+             "b8_w1280_layer_lr5_warm1000_cosine"]
     jobs = trial_jobs(make_jobs, tmp_path, "--variations", ",".join(names),
                       "--seeds", "20260722")
     box = flag_dict(json.loads(
@@ -1163,14 +1186,14 @@ def test_the_jobs_of_the_search_differ_from_the_control_in_the_head_only(
     head = set(flag_dict(make_jobs.CONTROL)) | {
         "--head-hidden-dim", "--head-blocks", "--head-norm", "--head-seed",
         "--head-block-dropout", "--head-rollout-depth", "--head-copy-share",
-        "--pass-dtype"}
+        "--head-gated", "--pass-dtype"}
     rate = {"--lr", "--warmup-steps", "--schedule"}
     paths = {"--backbone-path", "--save-dir", "--run-name"}
     shapes = [(1, 1280, "none", 0.0, 0), (2, 1280, "sphere", 0.0, 0),
               (4, 1280, "layer", 0.0, 0), (8, 640, "none", 0.0, 0),
               (4, 1280, "layer", 0.1, 0), (4, 1280, "none", 0.0, 3),
               (2, 320, "layer", 0.05, 1), (4, 1280, "layer", 0.0, 3),
-              (8, 1280, "layer", 0.0, 0)]
+              (4, 1280, "layer", 0.0, 0), (8, 1280, "layer", 0.0, 0)]
     for job, shape in zip(jobs, shapes, strict=True):
         args = trainer.parse_args(job)
         trainer.refuse_latent_flags(args)
@@ -1178,6 +1201,7 @@ def test_the_jobs_of_the_search_differ_from_the_control_in_the_head_only(
         assert shape == (args.head_blocks, args.head_hidden_dim,
                          args.head_norm, args.head_block_dropout,
                          args.head_rollout_depth)
+        assert args.head_gated == ("--head-gated" in job)
         assert {k: v for k, v in flag_dict(job).items()
                 if k not in head | paths | rate} == {
             k: v for k, v in box.items() if k not in head | paths | rate}

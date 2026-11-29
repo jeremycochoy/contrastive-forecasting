@@ -25,13 +25,16 @@ CONTROL = Path("/home/jupyter/cf_runs/hp64/ff/heads/eval")
 RUN = ("g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_"
        "rollfix_wu10k")
 BLOCK = 500                            # the steps of one point
-LOW = (-0.0026, 0.0030)                # the range of the second row
+LOW = (-0.0036, 0.0030)                # the range of the second row
 SPIKE = 0.22                           # a loss above this is a spike
 COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17",
           "#6a4ce2", "#ec4647"]
 INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
-NAMES = {"layer": "LayerNorm", "final": "LayerNorm, final",
-         "sphere": "sphere"}
+# The readable text of each part of a name of the search (make_jobs.py).
+NAMES = {"layer": "LayerNorm", "final": "final LayerNorm", "sphere": "sphere",
+         "cosine": "cosine rate", "wsd": "final decay of the rate"}
+PARTS = {"drop": "dropout {:.0%}", "k": "{} rolled latents", "c": "copies {}%",
+         "lr": "rate {}e-4", "warm": "warm-up"}
 
 
 def losses(path):
@@ -47,9 +50,13 @@ def label(variation):
     if hidden != "1280":
         parts.append(f"width {hidden}")
     for part in filter(None, rest.split("_")):
-        drop = re.fullmatch(r"drop(\d+)", part)
-        parts.append(f"dropout {int(drop[1]) / 100:g}" if drop
-                     else NAMES.get(part, part))
+        found = re.fullmatch(r"([a-z]+)(\d+)", part)
+        if part in NAMES:
+            parts.append(NAMES[part])
+        elif found and found[1] == "drop":
+            parts.append(f"dropout {int(found[2]) / 100:g}")
+        else:
+            parts.append(PARTS[found[1]].format(int(found[2])))
     return ", ".join(parts)
 
 
@@ -114,11 +121,12 @@ def draw_column(axes, title, runs, control):
     top.set_ylim(0.160, 0.178)
     low.set_ylim(*LOW)
     if getattr(low, "spikes", None):
-        low.text(0.99, 0.02, "loss spikes (triangles)\n" + "\n".join(
-            low.spikes), transform=low.transAxes, ha="right", va="bottom",
+        low.text(0.99, 0.94, "loss spikes (triangles)\n" + "\n".join(
+            low.spikes), transform=low.transAxes, ha="right", va="top",
             fontsize=8, color=MUTED)
     low.set_xlabel("training step", color=MUTED)
-    top.legend(frameon=False, fontsize=8, ncol=2, loc="upper right")
+    low.legend(*top.get_legend_handles_labels(), frameon=False, fontsize=8.5,
+               ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.16))
     for ax in axes:
         style(ax)
         ax.set_xlim(0, 30000)
@@ -132,7 +140,7 @@ def main(argv=None):
     a = p.parse_args(argv)
     control = losses(next(CONTROL.glob(
         f"{RUN}_bb166k_h30k_control/qhead_*_losses.csv")))
-    fig, axes = plt.subplots(2, len(a.heads), figsize=(7.2 * len(a.heads), 8),
+    fig, axes = plt.subplots(2, len(a.heads), figsize=(7.6 * len(a.heads), 9.4),
                              squeeze=False)
     for column, spec in zip(axes.T, a.heads):
         title, rest = spec.split("=", 1)

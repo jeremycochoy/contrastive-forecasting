@@ -10,6 +10,7 @@ in `experiments/2026-04-13_gift-eval/scripts/`. Issue:
 | `--head-hidden-dim N` | the backbone width H | the hidden width of the blocks |
 | `--head-blocks N` | 1 | the residual blocks. The first N - 1 add to the latent |
 | `--head-norm` | `none` | `layer`: a LayerNorm before each block, on its branch. `final`: the same, and the last LayerNorm is on the linear branch too. `sphere`: after each block that adds to the latent, the latent goes back to the norm √H |
+| `--head-gated` | off | SwiGLU: the hidden units of each block are SiLU(hidden) times a linear gate |
 | `--head-block-dropout P` | 0 | the dropout in each block |
 | `--head-rollout-depth K` | 0 | also train on the K rolled copies of the latent |
 | `--head-copy-share S` | the same weight for each copy | the weight of the copies 1 to K together in the loss. Copy 0 has the rest |

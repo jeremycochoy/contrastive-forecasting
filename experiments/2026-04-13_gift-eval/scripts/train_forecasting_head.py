@@ -398,6 +398,10 @@ def parse_args(argv=None):
                         "is on the linear branch too. 'sphere': the latent "
                         "goes back to the norm sqrt(H) after each block that "
                         "adds to it. Default: no norm.")
+    p.add_argument("--head-gated", action="store_true",
+                   help="SwiGLU in the blocks of --head-arch resblock: the "
+                        "hidden units are the product of the SiLU and a "
+                        "linear gate.")
     p.add_argument("--head-block-dropout", type=float, default=0.0,
                    help="The dropout of the blocks of --head-arch resblock. "
                         "Default 0.")
@@ -502,10 +506,12 @@ def build_head(args, head_config, forecast_len):
         norm, dropout = args.head_norm, args.head_block_dropout
         shape = (f"{hidden}" if blocks == 1 else f"{blocks} x {hidden}") + (
             f", norm {norm}" if norm != "none" else "") + (
-            f", dropout {dropout}" if dropout else "")
+            f", dropout {dropout}" if dropout else "") + (
+            ", gated" if args.head_gated else "")
         return (ResidualBlockQuantileHead(
             H=H, forecast_len=forecast_len, hidden_dim=hidden,
-            num_blocks=blocks, norm=norm, dropout=dropout),
+            num_blocks=blocks, norm=norm, dropout=dropout,
+            gated=args.head_gated),
             f"residual block quantile (hidden {shape}, 9 levels)")
     if args.head_arch == "transformer":
         if not args.quantile_head:
@@ -572,7 +578,8 @@ def refuse_block_flags(args):
                          "--head-arch resblock.")
     for flag, given in (("--head-blocks", args.head_blocks != 1),
                         ("--head-norm", args.head_norm != "none"),
-                        ("--head-block-dropout", args.head_block_dropout)):
+                        ("--head-block-dropout", args.head_block_dropout),
+                        ("--head-gated", args.head_gated)):
         if given and args.head_arch != "resblock":
             raise SystemExit(f"{flag} is a flag of --head-arch resblock.")
     if args.head_blocks < 1:
