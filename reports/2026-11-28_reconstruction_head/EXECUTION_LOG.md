@@ -103,6 +103,13 @@ and its GM-CRPS is 0.6691. The control head has 0.9303 and 0.6595. The floor
 - Conditions. The numbers hold for a loaded RTX 4090 (GPU 0 of elisa, 2026-11-28 and 2026-11-29). A free GPU is faster. The control head ran at 7.85 steps/s on a RTX 5090 of #425, against 6.65 steps/s in the speed probe on the loaded RTX 4090. The trial itself ran at 3.1 steps/s, and at 2.5 steps/s when more processes used GPU 0.
 - Not measured. A free RTX 4090: 7.85 and 6.65 come from two GPUs, and 7.85 is a wall-clock rate with the waits for the stream, while 6.65 is a compute rate. A process with one head: its start and its wait for the stream are not in the 3,221 s. A score alone. A backbone other than the reference at 166k. The totals and the 3-seed line are products of the measured times and the counts.
 
+## Step 4: order of the checkpoints
+
+- The trial has one backbone, so it gives no data on the order of the checkpoints.
+- Control scores exist at 130 of the 136 stops of the 17 ablations and at the 8 stops of the reference (checked on 2026-11-29 in `reports/2026-11-27_paper_ablations/results/ablation_gm_mase.csv` of the branch `feature/contrastive-forecasting-482`). The missing 6 are `ab16` at 150k and 166k, and `ab17` at 100k, 125k, 150k and 166k.
+- After the approval of the user, step 4 starts with the 8 stops of the reference, before the other runs. This first part compares the order of the checkpoints by the new head with the order by the control head (GM-MASE). It takes about 8 GPU-hours (1 head seed).
+- This part did not run.
+
 ## How to run it
 
 Use a frozen copy of the reviewed commit, because the eval processes read the
