@@ -1,8 +1,10 @@
-% The block of the encoder and of the forecaster (Section "Encoder and
-% forecaster"). Build: pdflatex arch_block.tex  ->  arch_block.pdf
-% Checked against src/blocks.py at 6674dc92 (the run "grey"): the conv
-% feeds only the attention branch, whose residual adds to the stream as it
-% was before the conv; pre-norm FFN; no final norm before the sphere.
+% The model (top), and the block of the encoder and of the forecaster
+% (bottom). Build: pdflatex arch_block.tex  ->  arch_block.pdf
+% Checked against src/blocks.py, src/encoders.py, src/models.py and src/norm.py
+% at 038ea26c (the reference of the ablations): the conv feeds only the
+% attention branch, whose residual adds to the stream as it was before the
+% conv; pre-norm FFN; no final norm before the sphere. The factor 3 / L of the
+% two residual branches is the depth rule of muP with a base of 3 layers.
 % Colours: the convention of the Transformer figure (attention orange,
 % feed-forward blue, normalisation yellow), as Okabe-Ito tints at 55%.
 % Under simulated protanopia, deuteranopia and tritanopia, every pair of
@@ -17,42 +19,49 @@
 \definecolor{cnorm}{HTML}{F7F097}  % normalisation: yellow
 \definecolor{cattn}{HTML}{F1CA73}  % attention: orange
 \definecolor{cffn}{HTML}{A2D6F3}   % feed-forward: sky blue
+\definecolor{clin}{HTML}{DDDDDD}   % patch embedding: grey
 \begin{document}
 \begin{tikzpicture}[
   font=\footnotesize,
   node distance=2mm,
   box/.style={draw=black!70, rounded corners=1.5pt, align=center, inner sep=1.5pt,
     minimum height=8mm},
+  stack/.style={box, thick},
   op/.style={draw, circle, inner sep=0pt, minimum size=3.4mm},
   arr/.style={-{Stealth[length=1.5mm]}},
   drop/.style={draw=black!60, dashed, rounded corners=1pt, inner sep=1pt,
     font=\scriptsize, text=black!75, minimum height=4.5mm},
   note/.style={font=\scriptsize, text=black!60, align=center},
+  lab/.style={font=\scriptsize, above, inner sep=1.5pt},
 ]
+  % The block.
   \coordinate (in);
   \node[box, fill=cconv, right=3.5mm of in] (conv) {Conv\\[-1pt]{\scriptsize $k_{\mathrm{conv}} = 3$}};
   \node[box, fill=cnorm, right=of conv] (ln1) {LN};
-  \node[box, fill=cattn, right=of ln1] (att) {Attention\\[-1pt]{\scriptsize causal, $8$ heads}};
+  \node[box, fill=cattn, right=of ln1] (att) {Attention\\[-1pt]{\scriptsize causal, $8$ heads}\\[-2pt]{\scriptsize RMSNorm on $Q$, $K$}};
   \node[box, fill=cnorm, right=of att] (rms) {RMSNorm};
   \node[drop, right=of rms] (dp1) {drop};
-  \node[op, right=of dp1] (add1) {$+$};
+  \node[op, right=of dp1] (mul1) {$\times$};
+  \node[op, right=of mul1] (add1) {$+$};
   \node[box, fill=cnorm, right=of add1] (ln2) {LN};
   \node[box, fill=cffn, right=of ln2] (ffn) {FFN\\[-1pt]{\scriptsize $4d_{\mathrm{model}}$, GELU}};
   \node[drop, right=of ffn] (dp2) {drop};
-  \node[op, right=of dp2] (add2) {$+$};
-  \node[box, fill=cnorm, right=4.5mm of add2] (sph) {Sphere\\[-1pt]{\scriptsize $\sqrt{d_{\mathrm{model}}}$}};
-  \coordinate[right=3mm of sph] (out);
+  \node[op, right=of dp2] (mul2) {$\times$};
+  \node[op, right=of mul2] (add2) {$+$};
+  \coordinate[right=3.5mm of add2] (out);
 
   \draw[arr] (in) -- (conv);
-  \foreach \a/\b in {conv/ln1, ln1/att, att/rms, rms/dp1, dp1/add1, add1/ln2,
-                     ln2/ffn, ffn/dp2, dp2/add2, add2/sph, sph/out}
+  \foreach \a/\b in {conv/ln1, ln1/att, att/rms, rms/dp1, dp1/mul1, mul1/add1, add1/ln2,
+                     ln2/ffn, ffn/dp2, dp2/mul2, mul2/add2, add2/out}
     \draw[arr] (\a) -- (\b);
+  \foreach \m in {mul1, mul2}
+    \node[lab] at (\m.north) {$3/L$};
 
   % Residual paths, under the boxes.
   \coordinate (s1) at ($(in)!0.45!(conv.west)$);
-  \draw[arr] (s1) -- ++(0, -6.5mm) -| (add1.south);
+  \draw[arr] (s1) -- ++(0, -7.2mm) -| (add1.south);
   \coordinate (s2) at ($(add1.east)!0.5!(ln2.west)$);
-  \draw[arr] (s2) -- ++(0, -6.5mm) -| (add2.south);
+  \draw[arr] (s2) -- ++(0, -7.2mm) -| (add2.south);
   \fill (s1) circle (0.5pt);
   \fill (s2) circle (0.5pt);
 
@@ -61,11 +70,37 @@
   \node[note, above=0.6mm of ffn] {dropout $0.1$\\[-2pt] after GELU};
 
   % The block repeats L times.
-  \coordinate (lo) at ($(s1) + (0, -6.5mm)$);
+  \coordinate (lo) at ($(s1) + (0, -7.2mm)$);
   \coordinate (hi) at ($(att.north) + (0, 5.6mm)$);
   \node[draw, dashed, rounded corners=2pt, inner sep=1.6mm,
         fit=(conv) (add2) (lo) (hi)] (blk) {};
   \node[note, anchor=south west, text=black, inner sep=1pt] at (blk.south east)
         {$\times L$};
+
+  % The model.
+  \coordinate (xin) at ($(blk.north west) + (0, 15mm)$);
+  \node[box, fill=cnorm, right=5mm of xin] (ewma) {EWMA\\[-1pt]{\scriptsize $s = 128$}};
+  \node[box, fill=clin, right=10.5mm of ewma] (gru) {GRU\\[-1pt]{\scriptsize $2$ layers}};
+  \node[box, fill=clin, right=of gru] (lin) {Linear};
+  \node[op, right=of lin] (plus) {$+$};
+  \node[box, fill=cnorm, right=of plus] (ln) {LN};
+  \node[box, fill=cnorm, right=5mm of ln] (sph0) {Sphere};
+  \node[stack, right=of sph0] (enc) {Encoder\\[-1pt]{\scriptsize $L$ blocks}};
+  \node[box, fill=cnorm, right=5mm of enc] (sph1) {Sphere};
+  \node[stack, right=of sph1] (fcst) {Forecaster\\[-1pt]{\scriptsize $L$ blocks}};
+  \node[box, fill=cnorm, right=of fcst] (sph2) {Sphere};
+  \coordinate[right=5mm of sph2] (xout);
+  \draw[arr] (xin) -- node[lab] {$x_t$} (ewma);
+  \draw[arr] (ewma) -- node[lab, pos=0.42] {patch} (gru);
+  \foreach \a/\b in {gru/lin, lin/plus, plus/ln, sph0/enc, sph1/fcst, fcst/sph2}
+    \draw[arr] (\a) -- (\b);
+  \draw[arr] (ln) -- node[lab] {$e_t$} (sph0);
+  \draw[arr] (enc) -- node[lab] {$h_t$} (sph1);
+  \draw[arr] (sph2) -- node[lab] {$f_t$} (xout);
+  \coordinate (s0) at ($(gru.west) + (-2mm, 0)$);
+  \node[box, fill=clin, minimum height=4.5mm, font=\scriptsize] (skip) at ($(gru)!0.5!(lin) + (0, -8mm)$) {Linear};
+  \draw (s0) |- (skip);
+  \draw[arr] (skip) -| (plus);
+  \fill (s0) circle (0.5pt);
 \end{tikzpicture}
 \end{document}
