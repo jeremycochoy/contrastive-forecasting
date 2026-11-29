@@ -4,14 +4,14 @@ TimesFM-style composite synthetic generator with dual-axis labels.
 Stacks: piecewise linear trend (always on) + ARMA(p,q) (optionally
 integrated → ARIMA(1,p,q)) + two free-spp waves + one seasonality-tied
 wave whose period falls inside the row's seasonality bucket. Each
-non-trend component is gated by an independent Bernoulli; at least one
-non-trend is forced on per channel; the trend is applied either
+non-trend component is gated by an independent Bernoulli. At least one
+non-trend is forced on per channel. The trend is applied either
 multiplicatively (heteroskedastic) or additively (50/50). Per-(b,c)
 exponential envelope (p=0.3) and log-uniform final scale.
 
 Per-row (freq_id, seas_id) labels follow the dual-axis embedding's
 vocabulary. The seas_id is emitted as the row's drawn bucket only when
-the seasonality-tied wave is on for that row; otherwise the row is
+the seasonality-tied wave is on for that row. Otherwise the row is
 labelled with seas_id=0 (no period info), so the embedding row 0
 remains a faithful "label says: no useful period in this signal" prior.
 
@@ -20,10 +20,10 @@ Differences vs the existing pieces in this repo:
         waveform primitives instead of two, no per-component pre-mix
         unit-std normalisation. ARIMA component is internally normalised
         to a random target-std so it mixes against [-1,1] waves without
-        cumsum-blowing-up; the rest of the recipe is range-tuned.
+        cumsum-blowing-up. The rest of the recipe is range-tuned.
     src/synthetic_periodic.py (current on-the-fly): adds ARMA, ARIMA
-        integration, piecewise trend, multiplicative trend; allows
-        multiple components stacked per channel; the seas-tied wave is
+        integration, piecewise trend, multiplicative trend. It allows
+        multiple components stacked per channel. The seas-tied wave is
         gated, so seas_id=0 is sometimes emitted intentionally.
 
 ARMA sampling reuses sample_arma_from_roots / generate_piecewise_linear
@@ -60,7 +60,7 @@ _N_PRIMITIVES = 3
 _N_PRIMITIVES_WITH_PULSE = 4
 
 # Default pulse width in samples. The pulse train fires at every multiple
-# of spp; each fire is a contiguous run of `pulse_width` samples at ±1.
+# of spp. Each fire is a contiguous run of `pulse_width` samples at ±1.
 # Width 1 is a Dirac comb, 2-3 represents a "burst" with brief decay.
 _DEFAULT_PULSE_WIDTH = 1
 
@@ -69,8 +69,8 @@ _DEFAULT_PULSE_WIDTH = 1
 # Trend: piecewise-linear cumsum with slope_std=0.003 gives end-of-T
 # drift std ≈ slope_std·T/√n ≈ 0.003·1024/√5 ≈ 1.4 — comparable to a
 # unit-amplitude sine. ARIMA: sample_arma_from_roots returns ~unit-std
-# innovations through a stable filter (≈1.5–3 std before integration);
-# we *do* normalise it post-cumsum to a random target-std (per user OK)
+# innovations through a stable filter (≈1.5–3 std before integration).
+# We *do* normalise it post-cumsum to a random target-std (per user OK)
 # so cumsum at T=1024 doesn't dominate the mix by an order of magnitude.
 _DEFAULT_SLOPE_STD = 0.003
 _SLOPE_WINDOW = 1024  # the length of the rows that 0.003 is for
@@ -84,11 +84,11 @@ _DEFAULT_P_TREND_MULT = 0.5
 _DEFAULT_P_ENV = 0.3
 _DEFAULT_ENV_GAIN_RANGE = (0.1, 10.0)
 _DEFAULT_SCALE_RANGE = (0.1, 1000.0)
-_DEFAULT_FREE_SPP_RANGE = (4.0, 512.0)  # log-uniform; T_raw=1024 → up to T/2
+_DEFAULT_FREE_SPP_RANGE = (4.0, 512.0)  # log-uniform. T_raw=1024 → up to T/2
 
 # Cap on how many times we retry a NaN-producing ARMA draw before
 # falling back to white noise. statsmodels can emit NaN on some
-# pathological polynomials; in practice the unit-disk + 1/(1+ε) shrink
+# pathological polynomials. In practice the unit-disk + 1/(1+ε) shrink
 # keeps this rare.
 _ARMA_RETRY_LIMIT = 4
 
@@ -174,7 +174,7 @@ def _sample_wave(T: int, rng: Generator,
     if prim == _PRIM_TRIANGLE:
         # Symmetric triangle wave: linearly ramps -1 → +1 → -1 each period.
         # Distinct from saw (only one ramp direction per period).
-        # frac(u) ∈ [0, 1); y = 2 * (1 - 2*|frac - 0.5|) - 1 wraps over a period.
+        # frac(u) ∈ [0, 1), and y = 2 * (1 - 2*|frac - 0.5|) - 1 wraps over a period.
         frac = np.mod(u, 1.0)
         y = 2.0 * (1.0 - 2.0 * np.abs(frac - 0.5)) - 1.0
         if rng.random() < 0.5:
@@ -223,7 +223,7 @@ def _build_one_channel(rng: Generator, T: int,
     """Build one composite channel of length T per the recipe.
 
     Returns the float64 series and a small per-channel meta dict. Per-row
-    state (drawn_seas_id, seas_tied_on) is passed in by the caller; the
+    state (drawn_seas_id, seas_tied_on) is passed in by the caller. The
     other coinflips are independent per channel. Trend is always on.
     Enforces "at least one non-trend on" by force-on'ing a uniform pick
     from {ARMA, free-wave, free-wave, ...} when all per-channel coinflips
@@ -352,11 +352,11 @@ def generate_composite_batch(
       * a Bernoulli(``p_seas_tied``) deciding whether every channel of
         the row carries a seasonality-tied wave whose spp falls in the
         bucket's range. The emitted ``seas_id`` is the drawn bucket only
-        when the row's seas-tied wave is on; otherwise it is 0 (the
+        when the row's seas-tied wave is on. Otherwise it is 0 (the
         embedding's no-period-info sentinel).
 
     Per-channel state (independent per (b, c)):
-      * trend (always on); ARMA on/off; two free-spp waves on/off
+      * trend (always on), ARMA on/off, two free-spp waves on/off
       * if all three per-channel non-trend coinflips give "off" AND the
         row-level seas-tied wave is also off, one of {ARMA, free1, free2}
         is force-on'd uniformly so every channel has ≥1 non-trend
@@ -372,10 +372,10 @@ def generate_composite_batch(
         Standard. ``seed`` is ignored when ``rng`` is given.
     p_arma, p_free, p_seas_tied, p_integrate, p_trend_mult, p_env
         Bernoulli probabilities for each component / decision. Defaults
-        match the recipe spec; tunable for the HP-search phase.
+        match the recipe spec. Tunable for the HP-search phase.
     slope_std
         Piecewise-linear-trend slope std. Default 0.003 — low because the
-        trend is not pre-normalised; chosen so cumsum'd typical magnitude
+        trend is not pre-normalised. Chosen so cumsum'd typical magnitude
         is comparable to a [-1, 1] wave.
     arma_dimension
         Max AR/MA order (uniform draw on [1, dimension]). Default 8 —
@@ -391,7 +391,7 @@ def generate_composite_batch(
         synthetic_periodic API.
     return_meta
         If True, also returns a per-row meta dict of bookkeeping flags
-        (drawn vs emitted seas, per-row seas_tied_on, etc.). Useful for
+        (drawn vs emitted seas, per-row seas_tied_on and others). Useful for
         coverage tests and plotting.
 
     Returns
