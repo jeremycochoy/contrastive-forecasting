@@ -59,8 +59,8 @@ deviation (`gm_mase_std`) of each variation.
 |---|---|
 | Training of the 15 heads (code 29a4a81f, GPU 0 of elisa) | rc=0, 2026-11-28, 20:14 to 23:10 UTC. 10,564 s for the 15 heads in one process |
 | Speed probe (code b1b983e2, `probe_sync/`) | rc=0. The control head has 6.65 compute steps/s |
-| Scores (code b1b983e2, 97 configs, 64 windows in one pass) | 15 heads, `SCORE_END rc=0`. The first head alone, then the other 14 heads, 2 at once |
-| GPU memory of the scores | 1,898 to 1,904 MiB for each process, and at most 3,808 MiB for the two (the limit is 5,500 MiB) |
+| Scores (code b1b983e2, 97 configs, 64 windows in one pass) | 15 heads, `SCORE_END rc=0`. The first head ran alone for its first 267 s (about 20 of its 97 configs), to measure the memory. Then the other 14 heads ran, 2 at once, and the first head ran with the second until its end |
+| GPU memory of the scores | 1,898 to 1,904 MiB for each process, and at most 3,808 MiB for the two (the limit is 5,500 MiB). The first score had 1,902 MiB before the second started |
 | `compile_trial.py` and `select_variation.py` | exit code 0 |
 
 Three notes:
@@ -84,6 +84,10 @@ The numbers come from `results/trial_variations.csv`, and
 | block_wide | 641,568 | 0 | 0.9430 | 0.0015 | 0 | 0.0015 | yes |
 | block_k3 | 195,168 | 3 | 0.9516 | 0.0007 | 0.0087 | 0.0015 | no |
 | block_wide_k3 | 641,568 | 3 | 0.9492 | 0.0023 | 0.0062 | 0.0023 | no |
+
+The std is the spread over 3 head seeds, which move the init of the head only.
+The backbone and the data stream are the same for each head. The GIFT-Eval
+scores select the variation, so the final curves of step 4 use the same benchmark.
 
 The lowest mean is block_wide, and no other candidate ties with it. The selected
 variation is **block_wide** (641,568 parameters, K = 0). Its GM-MASE is 0.9430

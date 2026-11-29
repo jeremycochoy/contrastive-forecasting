@@ -12,8 +12,8 @@ runs in it. Writes into the report folder:
   results/eval_times.txt  the time of the scores and the GPU memory of the
                      eval process, of each head
   results/train_trial.out, probe_sync.out, score_trial.out  the logs of the
-                     runs (score_trial.out holds the first score, alone, then
-                     the scores of the other 14 heads),
+                     runs (score_trial.out holds the log of the first score,
+                     then the log of the other 14 heads),
                      results/train_log_excerpt.txt the first and the last 40
                      lines of train.log, without the progress lines
 The paths in these files are relative: the folder of the trial is written as
