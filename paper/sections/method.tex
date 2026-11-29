@@ -136,11 +136,12 @@ pre-norm residual connection. The convolution follows the observation
 of Elhage et al.~\citep{elhage2021circuits} that a short-range
 depthwise convolution lets induction-head-like circuits form without
 the second attention layer that the canonical induction circuit
-requires. Our models have $1$ encoder layer and $3$ or $5$ forecaster
-layers (Section~\ref{sec:experiments}).
+requires. \chg{Our model has $6$ encoder layers and $6$ forecaster
+layers} (Section~\ref{sec:experiments}).
 The initialisation follows muP~\citep{yang2022mup}. The base model has
-width $64$ and $3$ layers in each stack, so at our width the muP width
-rules change nothing. Each weight starts at the PyTorch initialisation
+width $64$ and $3$ layers in each stack\chg{. At our width $320$, the
+muP rules scale the learning rate of the hidden weights by
+$64 / 320$.} Each weight starts at the PyTorch initialisation
 times a factor that depends on its class:
 \[
   \text{input}\ \times 0.3, \qquad
@@ -149,16 +150,17 @@ times a factor that depends on its class:
 \]
 The input weights are the projections of the patch embedding, and the
 output weights write the output of the last layer of each stack. The
-residual branches of a stack of $L$ layers are multiplied by $3 / L$:
-$3$ in the encoder, and $1$ in a forecaster of $3$ layers.
+residual branches of a stack of $L$ layers are multiplied by $3 / L$\chg{,
+so by $1 / 2$ in each of our stacks of $6$ layers}.
 
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/arch_block.pdf}
-  \caption{The block of the encoder and of the forecaster. LN is a layer
-    normalisation. A stack repeats the block $L$ times ($1$ in the
-    encoder, $3$ or $5$ in the forecaster), then puts its output on the sphere
+  \caption{\chg{The model (top), and the block of the encoder and of
+    the forecaster (bottom).} LN is a layer
+    normalisation. A stack repeats the block $L$ times (\chg{$6$ in the
+    encoder and $6$ in the forecaster}), then puts its output on the sphere
     of radius $\sqrt{\dmodel}$. A dashed box marks a dropout of $0.1$.
     DropKey and dropout act only during training.}
   \label{fig:block}

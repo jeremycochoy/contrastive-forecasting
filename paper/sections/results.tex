@@ -92,12 +92,33 @@ also show the joint-loss run of} Section~\ref{sec:joint-loss}
 
 \chg{Our recipe trains with two separate contrastive terms,
 $\mathcal{L}_{\mathrm{rep}}$ and $\mathcal{L}_{\mathrm{align}}$}
-(Section~\ref{sec:method}). \chg{As a variation of the architecture,
+(Section~\ref{sec:method}). \chg{As a variation of the recipe,
 we also trained our model with one joint contrastive loss in their
-place: one InfoNCE fraction for each rollout depth, at temperature
-$\tau = 0.3$. Each fraction holds the forecast pair and the
-representation pair of its depth, and every key comes from the EMA
-teacher.}
+place: one InfoNCE fraction for each forecast distance, with every
+key and every target from the EMA teacher.} \chg{For the anchor
+$(b, t)$ and the distance $d$, the forecast pair ties
+$f^{(d-1)}_{b,t}$ to $h^T_{b,t+d}$, the representation pair ties
+$h_{b,t}$ to $h^T_{b,t}$, and both pairs sit in the numerator:}
+\begin{equation*}
+  \mathcal{L}_{\mathrm{joint}} \;=\; \sum_{d=1}^{4}\;
+  -\frac{1}{|\mathcal{A}_d|} \sum_{(b,t) \in \mathcal{A}_d}
+  \log \frac{e^{\mathrm{sim}(f^{(d-1)}_{b,t},\, h^T_{b,t+d}) / \tau}
+   + e^{\mathrm{sim}(h_{b,t},\, h^T_{b,t}) / \tau}}
+  {e^{\mathrm{sim}(f^{(d-1)}_{b,t},\, h^T_{b,t+d}) / \tau}
+   + e^{\mathrm{sim}(h_{b,t},\, h^T_{b,t}) / \tau}
+   + \sum_{q,\,k} e^{\mathrm{sim}(q,\, k) / \tau}},
+\end{equation*}
+\chg{with the temperature $\tau = 0.3$ and $\mathcal{A}_d$ the
+anchors with a real patch at distance $d$. The inner sum runs over
+the queries of all the anchors at time $t$ and over their negative
+keys: the keys of $\mathcal{L}_{\mathrm{rep}}$, the teacher latents
+$h^T_{b',t+d}$ of the other series, and the forecast
+$f^{(d-1)}_{b,t+1}$ of the next patch of the same series. All the
+anchors at time $t$ share this sum, as in
+$\mathcal{L}_{\mathrm{rep}}$.} \chg{The loss keeps the two SIGReg
+terms of} Equation~\eqref{eq:loss-total} \chg{and replaces
+$0.1\, \mathcal{L}_{\mathrm{rep}} + 10\, \mathcal{L}_{\mathrm{align}}$
+with $\mathcal{L}_{\mathrm{joint}}$, at weight $1$.}
 
 \chg{At $166{,}000$ steps this run has a GM-MASE of $0.9394$ and a
 GM-CRPS of $0.6807$. Its best stop is $125{,}000$ steps: GM-MASE
@@ -112,6 +133,10 @@ stop.}
 
 % The joint run (#425):
 % g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k.
+% The loss: docs/joint_teacher_loss.md on feature/joint-teacher-fraction (PR #470).
+% Its train.log: --loss-shape cosine_similarity_batch_joint_teacher --tau 0.3
+% --align-loss-weight 0.0 --train-rollout-depth 3 --train-rollout-reduce sum,
+% SIGReg on e and h at weight 1 (the two SIGReg terms stay).
 % GM-MASE by stop: 10k 0.9856, 25k 0.9630, 50k 0.9449, 75k 0.9512, 100k 0.9481,
 % 125k 0.9353, 150k 0.9427, 166k 0.9394; its cooldown cd125to1em6: 140k 0.9370,
 % 150k 0.9373, 166k 0.9358 (elisa cf_runs/hp64/ff/results/score_*_h30k_control.txt).
