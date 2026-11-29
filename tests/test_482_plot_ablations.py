@@ -77,7 +77,7 @@ def test_the_unrounded_score_of_the_result_rows_comes_before_the_score_file(tmp_
     assert plot.score(tmp_path, "run", 150) is None  # no result rows and no score file
 
 
-def test_main_writes_the_table_and_the_two_figures(folders, tmp_path):
+def test_main_writes_the_table_and_the_step_figure(folders, tmp_path):
     out = tmp_path / "report"
     plot.main(["--ref-ff", str(folders[0]), "--ablation-ff", str(folders[1]),
                "--out", str(out)])
@@ -87,8 +87,7 @@ def test_main_writes_the_table_and_the_two_figures(folders, tmp_path):
     final = [r for r in rows if r["stop_k"] == "166"]
     assert [r["reference"] for r in final] == ["0.9303"] * 17
     assert final[3]["gm_mase"] == ""  # row 4 has no 166k score
-    for name in ("ablation_gm_mase_166k.png", "ablation_gm_mase_steps.png"):
-        assert (out / "plots" / name).stat().st_size > 10_000
+    assert (out / "plots" / "ablation_gm_mase_steps.png").stat().st_size > 10_000
 
 
 def test_the_second_training_of_the_reference_has_its_column_and_curve(folders, tmp_path):
@@ -103,8 +102,7 @@ def test_the_second_training_of_the_reference_has_its_column_and_curve(folders, 
     with open(out / "results" / "ablation_gm_mase.csv") as f:
         final = [r for r in csv.DictReader(f) if r["stop_k"] == "166"]
     assert [r["reference_seed2"] for r in final] == ["0.929"] * 17
-    for name in ("ablation_gm_mase_166k.png", "ablation_gm_mase_steps.png"):
-        assert (out / "plots" / name).stat().st_size > 10_000
+    assert (out / "plots" / "ablation_gm_mase_steps.png").stat().st_size > 10_000
 
 
 def test_the_crps_figures_read_the_crps_table(tmp_path):
@@ -125,5 +123,4 @@ def test_the_crps_figures_read_the_crps_table(tmp_path):
     assert [r["gm_crps"] for r in first] == ["0.67"] * len(plot.STOPS)
     assert {r["reference"] for r in rows} == {"0.66"}
     assert [r["reference_seed2"] for r in first][:2] == ["0.69", ""]
-    for name in ("ablation_gm_crps_166k.png", "ablation_gm_crps_steps.png"):
-        assert (out / "plots" / name).stat().st_size > 10_000
+    assert (out / "plots" / "ablation_gm_crps_steps.png").stat().st_size > 10_000

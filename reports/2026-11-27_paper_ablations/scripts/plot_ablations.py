@@ -1,5 +1,6 @@
-"""The figures of the paper ablations (#482): the GM-MASE of each row against
-the reference, from the score files of the follower.
+"""The score table of the paper ablations (#482) and their figure against the steps:
+the GM-MASE of each row and of the reference, from the score files of the follower.
+(plot_comparison.py draws the scores at 166k steps and at the best checkpoint.)
 
 A score file holds one number: the GM-Relative MASE over the 97 GIFT-Eval
 configurations of one stop of one run, with the control head of 30k steps
@@ -12,7 +13,6 @@ another seed), which gives the noise of one training.
 
 Outputs (default: the results/ and plots/ folders of the report):
   results/ablation_gm_mase.csv     one line per row and stop, with the reference
-  plots/ablation_gm_mase_166k.png  the GM-MASE of each row at 166k
   plots/ablation_gm_mase_steps.png the GM-MASE of each row against the steps
 With --metric crps: the same files with gm_crps in place of gm_mase, from the
 GM-Relative CRPS of results/gm_crps.csv (scripts/gm_crps.py).
@@ -31,7 +31,6 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 STOPS = [10, 25, 50, 75, 100, 125, 150, 166]
-FINAL = 166
 REF_FF = "/home/jupyter/cf_runs/hp64/ff"
 ABLATION_FF = "/home/jupyter/cf_runs/cf-482/ff"
 # The second training of the reference: --seed 20260521 (the reference: 20260520).
@@ -126,56 +125,6 @@ def style(ax):
     ax.tick_params(colors=INK, labelsize=9)
 
 
-def positions(rows):
-    """The x of each row: one gap between two parts of the table."""
-    xs, x, last = {}, 0.0, None
-    for line in rows:
-        if last is not None and line["part"] != last:
-            x += 0.8
-        xs[line["row"]], x, last = x, x + 1.0, line["part"]
-    return xs
-
-
-def plot_final(lines, out, key="gm_mase", name="GM-MASE"):
-    """The metric ``key`` of each row at 166k, with a stem from the mean of the two references."""
-    final = [line for line in lines if line["stop_k"] == FINAL]
-    ref, ref2 = final[0]["reference"], final[0]["reference_seed2"]
-    xs = positions(final)
-    fig, ax = plt.subplots(figsize=(11, 5.2))
-    left, right = min(xs.values()) - 0.6, max(xs.values()) + 0.5  # the lines end before their labels
-    refs = [(value, seed, dash) for value, seed, dash in ((ref, 1, "--"), (ref2, 2, ":")) if value is not None]
-    base = sum(value for value, _, _ in refs) / len(refs) if refs else None
-    if len(refs) == 2:
-        ax.fill_between([left, right], min(ref, ref2), max(ref, ref2), color=REF_HUE, alpha=0.25, lw=0, zorder=0)
-    for value, _, dash in refs:
-        ax.hlines(value, left, right, color=REF_HUE, ls=dash, lw=1.5, zorder=1)
-    if refs:
-        labels = [f"reference, seed {seed}: {value:.4f}" for value, seed, _ in sorted(refs, reverse=True)]
-        ax.text(right + 0.2, base, "\n".join(labels), color=INK, fontsize=9, ha="left", va="center")
-    for line in final:
-        x, value = xs[line["row"]], line[key]
-        if value is None:
-            ax.text(x, base if base is not None else 1.0, "not\nscored\n", color=REF_HUE,
-                    fontsize=7, ha="center", va="bottom")
-            continue
-        if base is not None:
-            ax.plot([x, x], [base, value], color=ROW_HUE, lw=2, zorder=2)
-        ax.plot(x, value, "o", color=ROW_HUE, ms=8, mec="white", mew=2, zorder=3)
-    for part in dict.fromkeys(line["part"] for line in final):
-        span = [xs[line["row"]] for line in final if line["part"] == part]
-        ax.text(sum(span) / len(span), 1.02, part, transform=ax.get_xaxis_transform(),
-                ha="center", color=INK, fontsize=10, fontweight="bold")
-    ax.set_xticks([xs[line["row"]] for line in final])
-    ax.set_xticklabels([LABELS[line["row"]] for line in final], rotation=35, ha="right")
-    ax.set_ylabel(f"{name} at 166k (lower is better)", color=INK)
-    ax.set_xlim(min(xs.values()) - 0.6, max(xs.values()) + 4.9)  # room for the labels of the references
-    style(ax)
-    fig.suptitle("Each ablation at 166k steps against the reference", color=INK, y=0.99)
-    fig.tight_layout()
-    fig.savefig(out, dpi=130)
-    plt.close(fig)
-
-
 def band(ax, ref, ref2):
     """The range of the two references: the area between the two reference
     trainings ({stop: GM-MASE} each), at the stops where both have a score."""
@@ -254,7 +203,6 @@ def main(argv=None):
              else table(a.ref_ff, a.ablation_ff))
     write_csv(lines, a.out / "results" / f"ablation_{key}.csv")
     (a.out / "plots").mkdir(parents=True, exist_ok=True)
-    plot_final(lines, a.out / "plots" / f"ablation_{key}_166k.png", key, name)
     plot_steps(lines, a.out / "plots" / f"ablation_{key}_steps.png", key, name)
     scored = sum(line[key] is not None for line in lines)
     print(f"{scored} of {len(lines)} row stops scored; wrote {a.out}/results and {a.out}/plots")

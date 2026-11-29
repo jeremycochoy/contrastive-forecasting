@@ -296,6 +296,18 @@ misses: a follower that waits for a checkpoint writes its log only each
   its smallest gap is above the noise. The reference alone moves by up to
   0.015 between two stops (0.9412 at 125k, 0.9260 at 150k): that mixes the
   noise with its own progress.
+- The certainty values come from `results/best_checkpoint.csv`
+  (scripts/best_checkpoint.py): 100,000 draws of the 23 GIFT-Eval datasets
+  (the 6 M4 sets are one dataset). Each draw selects the best checkpoint of
+  each run again: its stop with the lowest GM-MASE, for both metrics. The
+  values give the effect of the choice of the datasets. They do not give the
+  noise of a second training: with the same draws, the second training of
+  the reference is worse than the first one in 86 % (GM-CRPS) and 48 %
+  (GM-MASE) of the draws at 166k, and in 91 % and 72 % at the best
+  checkpoints. Use the noise of one training (the band of the figures) with
+  each certainty value.
+- `scripts/plot_comparison.py` draws the two figures of these values. Run
+  `best_checkpoint.py` and `verdict_table.py` first, then `report_table.py`.
 - Row 4 trains on the row path of the trainer (`contrastive_objective`), as
   each meanstd run does. On the reference flags this path gives the losses
   of `forward_step` (`results/rowpath_cpu.txt`).
