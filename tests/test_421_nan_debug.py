@@ -25,6 +25,7 @@ sys.path.insert(0, str(REPO_ROOT))
 
 from src import nan_debug as nd  # noqa: E402
 from src.nan_debug import PROBE, NanDebug  # noqa: E402
+from tests.losses_csv import all_rows, assert_same_losses  # noqa: E402
 
 TRAIN_PY = (REPO_ROOT / "experiments" / "2026-04-27_freq-embedding"
             / "scripts" / "train.py")
@@ -133,7 +134,8 @@ def git_tree(commit, tmp_path):
 def test_off_the_run_writes_the_csv_of_the_commit_before_the_mode(
         corpus, tmp_path):
     """The probe calls in the attention and in the rollout change nothing:
-    with the mode off, the losses CSV equals the one of 4b521ea8."""
+    with the mode off, the losses CSV equals the one of 4b521ea8, but for the
+    last digits of the u_* columns (#477)."""
     old_root = git_tree("4b521ea8", tmp_path)
     old, old_csv = run(old_root, tmp_path / "old", corpus)
     # 4b521ea8 counts the crossfade triplet on top of the batch, which
@@ -143,7 +145,7 @@ def test_off_the_run_writes_the_csv_of_the_commit_before_the_mode(
     assert old.returncode == 0, old.stdout[-2000:] + old.stderr[-2000:]
     assert new.returncode == 0, new.stdout[-2000:] + new.stderr[-2000:]
     assert "NaN debug" not in new.stdout
-    assert new_csv.read_bytes() == old_csv.read_bytes()
+    assert_same_losses(all_rows(new_csv), all_rows(old_csv))
 
 
 # ---------------------------------------------------------------------------

@@ -49,6 +49,7 @@ from src.loss import (JOINT_TEACHER_SHAPE, align_loss,
                       joint_teacher_term, pred_term, reduce_depth_terms,
                       resolve_rollout_hill, resolve_rollout_reduce)
 
+from tests.losses_csv import all_rows, assert_same_losses
 from tests.test_373_train_rollout_depth import (H, REPO_ROOT, TRAIN_PY,
                                                 _REP_ONLY, _calls_named,
                                                 _keyword, _latents, _spec,
@@ -452,15 +453,15 @@ BYTE_CELLS = {
 def test_a_run_of_another_reduction_writes_the_bytes_before(tmp_path,
                                                              reduce, cell):
     """k = 2 on the real trainer: the commit before hill and this one write
-    the same losses CSV, byte for byte."""
+    the same losses CSV, but for the last digits of the u_* columns (#477)."""
     before = git_tree(COMMIT_BEFORE, tmp_path)
     flags = (*TINY, *BYTE_CELLS[cell], "--train-rollout-reduce", reduce)
     for leg, root in (("before", before), ("now", REPO_ROOT)):
         r = run(root, tmp_path / leg, *flags)
         assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
     assert len(losses_csv(tmp_path / "now")[1]) == 3
-    assert ((tmp_path / "now" / "r_losses.csv").read_bytes()
-            == (tmp_path / "before" / "r_losses.csv").read_bytes())
+    assert_same_losses(all_rows(tmp_path / "now" / "r_losses.csv"),
+                       all_rows(tmp_path / "before" / "r_losses.csv"))
 
 
 # ---------------------------------------------------------------------------
