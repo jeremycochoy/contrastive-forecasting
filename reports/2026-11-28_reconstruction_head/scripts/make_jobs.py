@@ -20,6 +20,7 @@ It skips a head that has its final file.
 """
 import argparse
 import json
+import re
 import shlex
 from pathlib import Path
 
@@ -35,21 +36,24 @@ VARIATIONS = {"block": BLOCK, "block_wide": BLOCK + WIDE,
 TRIAL = [name for name in VARIATIONS if name != "control"]
 
 
-def residual(blocks, hidden, *flags):
-    """N residual blocks of a hidden width, on the latents of a fp16 pass."""
-    return [*BLOCK, "--head-hidden-dim", str(hidden), "--head-blocks",
-            str(blocks), "--pass-dtype", "fp16", *flags]
+# A head of the search after the trial: b<blocks>_w<hidden width>, then
+# _layer or _sphere (the norm), _drop<percent> and _k<rolled copies>.
+SEARCH = re.compile(r"b(\d+)_w(\d+)(?:_(layer|sphere))?(?:_drop(\d+))?"
+                    r"(?:_k(\d+))?")
 
 
-# The search after the trial: more blocks, more width, the norm of the blocks.
-LAYER, SPHERE = ["--head-norm", "layer"], ["--head-norm", "sphere"]
-VARIATIONS.update({
-    "b1_w1280": residual(1, 1280), "b2_w1280": residual(2, 1280),
-    "b2_w1280_layer": residual(2, 1280, *LAYER),
-    "b2_w1280_sphere": residual(2, 1280, *SPHERE),
-    "b4_w1280": residual(4, 1280),
-    "b4_w1280_layer": residual(4, 1280, *LAYER),
-    "b1_w5120": residual(1, 5120)})
+def head_flags(variation):
+    """The flags of the head of a variation. A head of the search trains on
+    the latents of a fp16 pass."""
+    if variation in VARIATIONS:
+        return VARIATIONS[variation]
+    blocks, hidden, norm, drop, depth = SEARCH.fullmatch(variation).groups()
+    values = {"--head-hidden-dim": hidden, "--head-blocks": blocks,
+              "--head-norm": norm, "--head-rollout-depth": depth,
+              "--head-block-dropout": drop and str(int(drop) / 100),
+              "--pass-dtype": "fp16"}
+    return BLOCK + [part for flag, value in values.items() if value
+                    for part in (flag, value)]
 SEEDS = [20260722, 20260723, 20260724]
 SHAPE = "--d-model 320 --n-heads 8 --num-layers 6"
 
@@ -66,7 +70,7 @@ def head_tag(backbone, steps, variation, seed):
 
 def job_flags(checkpoint, heads, tag, variation, seed, a):
     """The flags of one job of the head trainer."""
-    head = VARIATIONS[variation] + (
+    head = head_flags(variation) + (
         [] if variation == "control" else ["--head-seed", str(seed)])
     return [
         "--backbone-path", str(checkpoint), "--encoder-source", "student",

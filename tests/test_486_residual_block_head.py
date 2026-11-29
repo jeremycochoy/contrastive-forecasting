@@ -1117,8 +1117,8 @@ def test_the_jobs_of_the_search_differ_from_the_control_in_the_head_only(
         make_jobs, tmp_path):
     """The same data, steps and optimizer as the control head."""
     trainer = base.load_head_trainer()
-    names = [n for n in make_jobs.VARIATIONS
-             if n not in make_jobs.TRIAL and n != "control"]
+    names = ["b1_w1280", "b2_w1280_sphere", "b4_w1280_layer", "b8_w640",
+             "b4_w1280_layer_drop10", "b4_w1280_k3", "b2_w320_layer_drop5_k1"]
     jobs = trial_jobs(make_jobs, tmp_path, "--variations", ",".join(names),
                       "--seeds", "20260722")
     box = flag_dict(json.loads(
@@ -1127,11 +1127,17 @@ def test_the_jobs_of_the_search_differ_from_the_control_in_the_head_only(
         "--head-hidden-dim", "--head-blocks", "--head-norm", "--head-seed",
         "--head-block-dropout", "--head-rollout-depth", "--pass-dtype"}
     paths = {"--backbone-path", "--save-dir", "--run-name"}
-    assert len(jobs) == len(names)
-    for job in jobs:
+    shapes = [(1, 1280, "none", 0.0, 0), (2, 1280, "sphere", 0.0, 0),
+              (4, 1280, "layer", 0.0, 0), (8, 640, "none", 0.0, 0),
+              (4, 1280, "layer", 0.1, 0), (4, 1280, "none", 0.0, 3),
+              (2, 320, "layer", 0.05, 1)]
+    for job, shape in zip(jobs, shapes, strict=True):
         args = trainer.parse_args(job)
         trainer.refuse_latent_flags(args)
         assert args.pass_dtype == "fp16"
+        assert shape == (args.head_blocks, args.head_hidden_dim,
+                         args.head_norm, args.head_block_dropout,
+                         args.head_rollout_depth)
         assert {k: v for k, v in flag_dict(job).items()
                 if k not in head | paths} == {
             k: v for k, v in box.items() if k not in head | paths}
