@@ -134,8 +134,8 @@ def plot_final(lines, out, key="gm_mase", name="GM-MASE"):
             continue
         ax.axhline(value, color=REF_HUE, ls=dash, lw=1.5, zorder=1)
         above = other is None or value >= other
-        ax.text(max(xs.values()) + 1.4, value, f"reference, seed {seed}: {value:.4f}",
-                color=INK, fontsize=9, ha="right", va="bottom" if above else "top")
+        ax.text(max(xs.values()) + 0.7, value, f"reference, seed {seed}: {value:.4f}",
+                color=INK, fontsize=9, ha="left", va="bottom" if above else "top")
     for line in final:
         x, value = xs[line["row"]], line[key]
         if value is None:
@@ -152,7 +152,7 @@ def plot_final(lines, out, key="gm_mase", name="GM-MASE"):
     ax.set_xticks([xs[line["row"]] for line in final])
     ax.set_xticklabels([LABELS[line["row"]] for line in final], rotation=35, ha="right")
     ax.set_ylabel(f"{name} at 166k (lower is better)", color=INK)
-    ax.set_xlim(min(xs.values()) - 0.6, max(xs.values()) + 1.6)
+    ax.set_xlim(min(xs.values()) - 0.6, max(xs.values()) + 4.9)  # room for the labels of the references
     style(ax)
     fig.suptitle("Each ablation at 166k steps against the reference", color=INK, y=0.99)
     fig.tight_layout()

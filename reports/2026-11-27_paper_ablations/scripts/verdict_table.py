@@ -12,10 +12,10 @@ A row is "worse" when its smallest gap from 50k on is above the noise, "better" 
 largest gap from 50k on is below minus the noise, and "no clear difference" otherwise.
 "No clear difference" is not "no effect": the table also gives the mean gap from 50k on and
 the number of stops at which the row is above the reference. A row with no 166k score yet
-gets the verdict "partial", with no effect stated. The start at 50k is fixed. It decides one verdict: no SIGReg on h
-is "worse" in GM-MASE from 50k on (its smallest gap is 0.0081), and "no clear difference"
-over all its stops (its gaps at 10k to 25k count more noise). GM-MASE and GM-CRPS each have
-their own noise and verdict.
+gets the verdict "partial", with no effect stated. The start at 50k is fixed. The column
+verdict_all_stops gives the verdict of the same rule over all the stops (from 10k on), and the
+script prints each row whose verdict differs. GM-MASE and GM-CRPS each have their own noise
+and verdict.
 
 Inputs: results/ablation_gm_mase.csv (plot_ablations.py) and results/ablation_gm_crps.csv
 (plot_ablations.py --metric crps). Output: results/verdict_table.csv.
@@ -54,10 +54,10 @@ def read(path, key):
                 for r in csv.DictReader(f)]
 
 
-def noise(lines):
-    """(largest |reference - second reference| at a stop from 50k on, those stops)."""
+def noise(lines, start=FROM_STOP):
+    """(largest |reference - second reference| at a stop from ``start`` on, those stops)."""
     gaps = {l["stop_k"]: abs(l["ref"] - l["ref2"]) for l in lines
-            if l["ref"] is not None and l["ref2"] is not None and l["stop_k"] >= FROM_STOP}
+            if l["ref"] is not None and l["ref2"] is not None and l["stop_k"] >= start}
     return (max(gaps.values()), sorted(gaps)) if gaps else (None, [])
 
 
@@ -82,7 +82,7 @@ def verdict(gaps, level, final):
 
 
 def rows_of(lines, level, stops, labels):
-    out = []
+    out, all_level = [], noise(lines, start=0)[0]
     for row in sorted({l["row"] for l in lines}):
         mine = [l for l in lines if l["row"] == row and l["value"] is not None]
         late = [(l["stop_k"], gap(l)) for l in mine if l["stop_k"] >= FROM_STOP]
@@ -96,7 +96,8 @@ def rows_of(lines, level, stops, labels):
                         stops_above=f"{above} of {len(mine)}" if mine else "",
                         stops=" ".join(f"{k}k" for k, _ in late), noise="" if level is None else f"{level:.4f}",
                         noise_stops=" ".join(f"{k}k" for k in stops),
-                        verdict=verdict(gaps, level, last is not None)))
+                        verdict=verdict(gaps, level, last is not None),
+                        verdict_all_stops=verdict([gap(l) for l in mine], all_level, last is not None)))
     return out
 
 
@@ -119,6 +120,9 @@ def main(argv=None):
         n = [r["noise"] for r in table if r["metric"] == m][0]
         print(f"{m}: noise {n} ({[r['noise_stops'] for r in table if r['metric'] == m][0]}); "
               f"verdicts {sorted({r['verdict'] for r in table if r['metric'] == m})}")
+        for r in table:
+            if r["metric"] == m and r["verdict"] != r["verdict_all_stops"]:
+                print(f"  {r['name']}: {r['verdict']} from 50k on, {r['verdict_all_stops']} over all its stops")
     print(f"wrote {path}")
 
 

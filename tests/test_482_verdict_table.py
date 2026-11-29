@@ -35,6 +35,13 @@ def test_a_row_with_no_166k_score_is_partial():
     assert verdicts.verdict([0.02, 0.03], 0.01, False) == "partial"
 
 
+def test_the_verdict_over_all_stops_uses_the_gaps_and_the_noise_of_all_stops():
+    lines = [line(1, 10, 0.95, 0.94, 0.90), line(1, 50, 0.96, 0.93, 0.936), line(1, 166, 0.96, 0.93, None)]
+    (row,) = verdicts.rows_of(lines, *verdicts.noise(lines), {1: "row 1"})
+    assert row["verdict"] == "worse"  # from 50k on: gaps 0.027 and 0.03 against 0.006
+    assert row["verdict_all_stops"] == "no clear difference"  # the 10k gap is 0.03 against the noise 0.04
+
+
 def test_main_writes_the_table_of_both_metrics(tmp_path):
     for key, name in verdicts.METRICS:
         path = tmp_path / "results" / name
