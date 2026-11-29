@@ -14,7 +14,8 @@ We work with univariate series: each variate of a multivariate series
 is a separate series. A training window has $T = 1024$ values. We
 normalise it (Section~\ref{sec:normalisation}) and cut it into
 $T_p = T / W = 64$ non-overlapping patches of $W = 16$ values. Each
-stage of the model writes one latent of size $\dmodel$ for each patch.
+stage of the model writes one latent of size $\dmodel$ for each patch
+(Figure~\ref{fig:block}).
 \begin{itemize}
 \item The patch embedding maps patch $t$ to the embedding $e_t$
   (Section~\ref{sec:patch-embedding}).
@@ -156,7 +157,8 @@ $3$ in the encoder, and $1$ in a forecaster of $3$ layers.
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/arch_block.pdf}
-  \caption{The block of the encoder and of the forecaster. LN is a layer
+  \caption{The model (left), and the block of the encoder and of the
+    forecaster (right). LN is a layer
     normalisation. A stack repeats the block $L$ times ($1$ in the
     encoder, $3$ or $5$ in the forecaster), then puts its output on the sphere
     of radius $\sqrt{\dmodel}$. A dashed box marks a dropout of $0.1$.
