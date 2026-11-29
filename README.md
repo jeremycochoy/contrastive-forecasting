@@ -136,6 +136,14 @@ python scripts/recover.py --device cuda --model-path model.pth --epochs 20000
   `--meanstd-no-leak` and `--ema-tau 0`. The score code reads the patch
   encoder and the convolution of a backbone from its checkpoint.
 
+### Data flags
+
+- [`docs/data_mix_flags.md`](docs/data_mix_flags.md) —
+  `--crossfade-parents all`, the data mix of the Timestral composite run
+  (#489): real rows, composite rows, and crossfade rows that blend both.
+- [`docs/model_spec_flags.md`](docs/model_spec_flags.md) — `--batch-size`,
+  which counts every row of a step, and `--crossfade-triplets-on-top`.
+
 ### Evaluation flags
 
 - [`docs/forecast_batch_size.md`](docs/forecast_batch_size.md):
