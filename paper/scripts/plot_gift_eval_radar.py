@@ -4,12 +4,12 @@ Reads the per-config tables in paper/data/gift_eval/ (97 configs each) and
 writes paper/figures/gift_eval_radar.png. The value of a dataset is the
 geometric mean, over its configs, of the MASE of the model divided by the
 MASE of seasonal naive. The legend gives the GM-MASE over the 97 configs.
-The models (default --models paper): the four models of the paper table
-(Section 6.1) and the joint-loss run at its best stop (125k, Section 7.1).
+The models (default --models paper): our width-320 model with 6 encoder and
+6 forecaster layers, the joint-loss run at its best stop (125k), and the
+Moirai-style model at width 384.
 With --metric crps: the same for the CRPS
 (``mean_weighted_sum_quantile_loss``), in paper/figures/gift_eval_radar_crps.png.
---models 6p6 draws our two 6+6-layer models at width 320 and the Moirai-style
-model at width 384 instead.
+--models 6p6 draws the joint-loss run at 166k in place of its best stop.
 
 Usage: python3 paper/scripts/plot_gift_eval_radar.py [--metric mase|crps] [--models paper|6p6]
 """
@@ -36,11 +36,9 @@ METRICS = {
 
 # (table, legend label, colour, line style, line width)
 PAPER_MODELS = [
-    ("value_space_w64_166k", "Moirai-style, width 64 (2.4M)", "#E69F00", "-", 1.3),
-    ("green_w64_cd135_166k", "Ours, width 64 (0.73M parameters)", "#56B4E9", "-", 1.3),
     ("value_space_w384_166k", "Moirai-style, width 384 (14.4M)", "#D55E00", "-", 1.7),
-    ("green_w384_cd125_166k", "Ours, width 384 (15.0M)", "#0072B2", "-", 1.7),
-    # The joint loss of Section 7.1, at its best stop (125k; the others are at 166k).
+    ("ours_w320e6f6_seed1_166k", "Ours, width 320, 6+6 layers (15.5M)", "#0072B2", "-", 1.7),
+    # The joint loss (the Results extra), at its best stop (125k; the others are at 166k).
     ("ours_w320e6f6_joint_tau03_125k", "Ours, joint loss τ = 0.3, width 320 (15.5M), 125k steps",
      "#CC79A7", "-", 1.7),
 ]

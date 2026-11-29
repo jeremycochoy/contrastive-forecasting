@@ -41,3 +41,11 @@ width,series,step_k,gm_mase
 384,moirai_style,125,0.9468
 384,moirai_style,150,0.9405
 384,moirai_style,166,0.9362
+320,ours,10,0.9863
+320,ours,25,0.9510
+320,ours,50,0.9325
+320,ours,75,0.9336
+320,ours,100,0.9345
+320,ours,125,0.9412
+320,ours,150,0.9260
+320,ours,166,0.9303

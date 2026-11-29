@@ -21,4 +21,4 @@ python3 paper/scripts/plot_gift_eval_radar.py
 python3 paper/scripts/plot_gift_eval_radar.py --metric crps
 ```
 
-The first command draws `paper/figures/gift_eval_radar.png` (MASE) and the second `paper/figures/gift_eval_radar_crps.png` (CRPS, `eval_metrics/mean_weighted_sum_quantile_loss`). Both draw the four models of the table of Section 6.1 and the joint-loss run at its best stop (`--models paper`, the default). `--models 6p6` draws our two 6 + 6 models and the Moirai copy instead.
+The first command draws `paper/figures/gift_eval_radar.png` (MASE) and the second `paper/figures/gift_eval_radar_crps.png` (CRPS, `eval_metrics/mean_weighted_sum_quantile_loss`). Both draw our 6 + 6 model at width 320, the joint-loss run at its best stop and the Moirai copy at width 384 (`--models paper`, the default). `--models 6p6` draws the joint-loss run at 166k in place of its best stop.

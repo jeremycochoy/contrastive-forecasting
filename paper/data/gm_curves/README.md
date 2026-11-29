@@ -10,9 +10,10 @@
 | 384 | ours | green-384, `g166b_w384e1f5_..._align10_rollfix` | elisa `cf_runs/hp64/ff/results` |
 | 384 | ours_cooldown | green-384, exponential cooldown from its 125k save (`..._cd125`) | same folder |
 | 384 | moirai_style | `cf421ew_moirai_native` (paper: `cf421ew_moirai_k3`) | `reports/2026-09-06_moirai_small_size/results/gm_trajectories.tsv` |
+| 320 | ours | the #425 reference `g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k`, seed 1, constant lr (no cooldown) | `reports/2026-11-27_paper_ablations/results/ablation_gm_mase.csv` (`reference` column; CRPS: `ablation_gm_crps.csv`) |
 
 The 250-step stop of green (1.2572) is left out.
 
 `gm_crps_by_step.csv`: the GM-Relative CRPS over the same 97 configurations, for each line of `gm_mase_by_step.csv`: the geometric mean of the CRPS of the run (`eval_metrics/mean_weighted_sum_quantile_loss`) over the CRPS of the seasonal naive (`../gift_eval/seasonal_naive.csv`), as on the GIFT-Eval leaderboard. `reports/2026-11-27_paper_ablations/scripts/gm_crps.py` computes it from the per-configuration results of each stop and checks that their GM-MASE equals `gm_mase_by_step.csv`.
 
-`plot_gm_curves.py` draws `paper/figures/gm_curves.pdf` from the MASE table and, with `--metric crps`, `paper/figures/gm_curves_crps.pdf` from the CRPS table.
+`plot_gm_curves.py` draws `paper/figures/gm_curves.pdf` from the MASE table and, with `--metric crps`, `paper/figures/gm_curves_crps.pdf` from the CRPS table. The figure draws the 320 `ours` rows and the 384 `moirai_style` rows; the width-64 rows and the cooldown rows stay as data.

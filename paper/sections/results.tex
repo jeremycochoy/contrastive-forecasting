@@ -1,23 +1,18 @@
 \section{Results}
 \label{sec:results}
 
-Table~\ref{tab:gift-eval} gives the GM-MASE \chg{and the GM-CRPS} of
-the four models of
-Section~\ref{sec:experiments} after $166{,}000$ steps. At width $64$,
-our model scores $1.0057$ and the Moirai-style model scores $1.0090$.
-At width $384$, our model scores $0.9401$ and the Moirai-style model
-scores $0.9362$. \chg{In GM-CRPS the order at width $384$ flips: our
-model scores $0.6768$ and the Moirai-style model $0.6852$. The two
-metrics rank the two models differently, so we report both.} The
-Moirai-style model at width $64$ has one patch
-embedding and one output head for each of its five patch sizes, so it
-has $3.3$ times the parameters of our model.
+Table~\ref{tab:gift-eval} gives the GM-MASE \chg{and the GM-CRPS of
+our model and of the Moirai-style value-space model of}
+Section~\ref{sec:experiments} \chg{at width $384$, after $166{,}000$
+steps.} \chg{Our model here has width $320$, $6$ encoder and $6$
+forecaster layers, and a constant learning rate after the warmup,
+with no cooldown; it is the reference of}
+Section~\ref{sec:ablation}. \chg{It scores below the Moirai-style
+model on both metrics.}
 
-Figure~\ref{fig:gm-curves} gives the GM-MASE along training. Our
-learning rate is constant, then cools down; the Moirai-style models
-follow a cosine schedule to $0$. At both widths, our model stays close
-to the Moirai-style model. After the cooldown it is below it at width
-$64$, and within $0.004$ of it at width $384$.
+Figure~\ref{fig:gm-curves} gives the GM-MASE along training. \chg{Our
+learning rate is constant; the Moirai-style model follows a cosine
+schedule to $0$. Our model is below it at every scored stop.}
 \chg{Figure}~\ref{fig:gm-curves-crps} \chg{gives the same curves in
 GM-CRPS.} Figure~\ref{fig:gift-radar} gives the
 relative MASE of each GIFT-Eval dataset\chg{, and}
@@ -25,6 +20,9 @@ Figure~\ref{fig:gift-radar-crps} \chg{the relative CRPS. Both radars
 also show the joint-loss run of} Section~\ref{sec:joint-loss}
 \chg{at its best stop.}
 
+% Scores: paper/data/gift_eval/{ours_w320e6f6_seed1_166k,value_space_w384_166k}.csv
+% against seasonal_naive.csv. The by-step curves: paper/data/gm_curves/ (the 320
+% rows come from the reference column of reports/2026-11-27_paper_ablations).
 \begin{table}[t]
   \centering
   \caption{GM-MASE \chg{and GM-CRPS} on the $97$ configurations of
@@ -38,10 +36,7 @@ also show the joint-loss run of} Section~\ref{sec:joint-loss}
     \toprule
     Model & Width & Layers & Parameters & GM-MASE & \chg{GM-CRPS} \\
     \midrule
-    Contrastive Forecasting (ours) & $64$ & $1 + 3$ & $0.73$M & $1.0057$ & \chg{$0.7189$} \\
-    Moirai-style, value space & $64$ & $1 + 3$ & $2.4$M & $1.0090$ & \chg{$0.7287$} \\
-    \midrule
-    Contrastive Forecasting (ours) & $384$ & $1 + 5$ & $15.0$M & $0.9401$ & \chg{$0.6768$} \\
+    Contrastive Forecasting (ours) & \chg{$320$} & \chg{$6 + 6$} & \chg{$15.5$M} & \chg{$0.9303$} & \chg{$0.6595$} \\
     Moirai-style, value space & $384$ & $3 + 3$ & $14.4$M & $0.9362$ & \chg{$0.6852$} \\
     \bottomrule
   \end{tabular}
@@ -49,19 +44,19 @@ also show the joint-loss run of} Section~\ref{sec:joint-loss}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{figures/gm_curves.pdf}
-  \caption{GM-MASE over the $97$ configurations at each scored save,
-    for width $64$ (left) and width $384$ (right). The dotted line marks
-    the step from which our learning rate cools down. The dashed line is
-    seasonal naive.}
+  \includegraphics[width=0.62\linewidth]{figures/gm_curves.pdf}
+  \caption{GM-MASE over the $97$ configurations at each scored
+    \chg{stop: our model (width $320$, $6+6$ layers, constant learning
+    rate) and the Moirai-style model (width $384$, cosine schedule).}
+    The dashed line is seasonal naive.}
   \label{fig:gm-curves}
 \end{figure}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{figures/gm_curves_crps.pdf}
+  \includegraphics[width=0.62\linewidth]{figures/gm_curves_crps.pdf}
   \caption{\chg{GM-CRPS over the $97$ configurations at each scored
-    save, for the runs of} Figure~\ref{fig:gm-curves}. \chg{The dashed
+    stop, for the runs of} Figure~\ref{fig:gm-curves}. \chg{The dashed
     line is seasonal naive.}}
   \label{fig:gm-curves-crps}
 \end{figure}
@@ -92,3 +87,33 @@ also show the joint-loss run of} Section~\ref{sec:joint-loss}
   \label{fig:gift-radar-crps}
 \end{figure}
 
+\subsection{A joint contrastive loss}
+\label{sec:joint-loss}
+
+\chg{Our recipe trains with two separate contrastive terms,
+$\mathcal{L}_{\mathrm{rep}}$ and $\mathcal{L}_{\mathrm{align}}$}
+(Section~\ref{sec:method}). \chg{As a variation of the architecture,
+we also trained our model with one joint contrastive loss in their
+place: one InfoNCE fraction for each rollout depth, at temperature
+$\tau = 0.3$. Each fraction holds the forecast pair and the
+representation pair of its depth, and every key comes from the EMA
+teacher.}
+
+\chg{At $166{,}000$ steps this run has a GM-MASE of $0.9394$ and a
+GM-CRPS of $0.6807$. Its best stop is $125{,}000$ steps: GM-MASE
+$0.9353$, GM-CRPS $0.6753$, close to our model.} \chg{An exponential
+cooldown from that save does not improve it.} \chg{The score of this
+run does not fall as steadily as the score of our model: it rises
+twice late in training. We understand the convergence of the joint
+loss less than the convergence of our recipe. Further research is
+required.} \chg{Figures}~\ref{fig:gift-radar}
+\chg{and}~\ref{fig:gift-radar-crps} \chg{show this run at its best
+stop.}
+
+% The joint run (#425):
+% g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k.
+% GM-MASE by stop: 10k 0.9856, 25k 0.9630, 50k 0.9449, 75k 0.9512, 100k 0.9481,
+% 125k 0.9353, 150k 0.9427, 166k 0.9394; its cooldown cd125to1em6: 140k 0.9370,
+% 150k 0.9373, 166k 0.9358 (elisa cf_runs/hp64/ff/results/score_*_h30k_control.txt).
+% Per-config tables: paper/data/gift_eval/ours_w320e6f6_joint_tau03_{125k,166k}.csv;
+% the GM-CRPS values come from these tables against seasonal_naive.csv.
