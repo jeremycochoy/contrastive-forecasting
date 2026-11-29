@@ -40,7 +40,6 @@ def build(path):
              "|---|---|---|---|---|---|---|---|---|"]
     for name in names:
         m, c = data[(name, "gm_mase")], data[(name, "gm_crps")]
-        scored = bool(m["at_166k"])
         lines.append("| " + " | ".join([
             EXTRA.get(name, name), m["at_166k"] or "not scored yet", m["gap_166k"], m["gap_mean"], m["stops_above"],
             m["verdict"], c["at_166k"] or "not scored yet", c["gap_166k"], c["verdict"]]) + " |")

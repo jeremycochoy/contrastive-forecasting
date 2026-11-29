@@ -50,13 +50,6 @@ def load_script(name):
     return module
 
 
-def load_rows():
-    spec = importlib.util.spec_from_file_location("make_runs_482", HERE / "make_runs.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 def read(path):
     """{configuration: row} of an all_results CSV."""
     with open(path) as f:
@@ -96,7 +89,7 @@ def follower_series(runs):
 def table(naive):
     """One dict per series, run and stop with a results file, and the largest gap between
     the GM-MASE of the file and the score file of the follower."""
-    runs, lines, worst = load_rows(), [], 0.0
+    runs, lines, worst = load_script("make_runs"), [], 0.0
     sources = follower_series(runs) + [
         (series, run, {k: Path(str(pattern).format(k=k)) for k in STOPS}, None)
         for series, run, pattern in MOIRAI]

@@ -103,7 +103,7 @@ def main(argv=None):
     parser.add_argument("--models", choices=sorted(MODEL_SETS), default=None)
     a = parser.parse_args(argv)
     column, gm_name, out, ticks, limits, models = METRICS[a.metric]
-    models = [m for m in MODEL_SETS[a.models or models] if (DATA / f"{m[0]}.csv").is_file()]
+    models = MODEL_SETS[a.models or models]
     print("models:", ", ".join(m[0] for m in models))
     naive = read_metric("seasonal_naive", column)
     logs = {name: relative_logs(name, naive, column) for name, *_ in models}
