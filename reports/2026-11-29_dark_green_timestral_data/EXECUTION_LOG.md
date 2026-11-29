@@ -51,7 +51,7 @@ A step of dark green has 254 real rows, 2 forked ARMA rows and 3 crossfade rows 
 | The batches of the mix against Timestral `76e52d6`, seed 20260520, batch 256, window 1,024, the same corpus | 5 of 5 batches equal bit for bit (204 real, 26 composite and 26 crossfade rows), on the run code and on the PR | `results/timestral_equality.txt` |
 | The older data paths against the code of before | 25 of 25 equal bit for bit, on the PR and on the run code | `results/old_paths.txt` |
 | The cooldown script on the run code, from a save at 125k with its optimizer file (`--resume`), CPU, batch 16, 3 steps | exit code 0. It resumes at 125,000, with new positions of the stream and of the synthetic rows, and the rate is 1e-3 x 0.5^(3 / 4114) after 3 steps | `results/cooldown_cpu.txt` |
-| A batch of the real stream with no token, on the run code | see the record | `results/data_check.txt`, `plots/data_check.png` |
+| 300 batches of the real stream with no token, on the run code | the first batch after 37 s (615 range reads), then 16 batches per s, no failed read. 4.2 % of the real rows and 7.1 % of the crossfade rows are all 0 | `results/data_check.txt`, `plots/data_check.png`, `plots/data_check_zoom.png` |
 | The score code against `ff_code_f14b0a5e` | 2 scripts, `DEPLOYED_COMMIT` and the token file differ | `results/score_code.txt` |
 | The S3 copies from end to end, with the options of the run | 6 of 6 steps pass (a new box with only the newest pair keeps the optimizer file of 125k), S3 clean at the end | `results/box_copy_s3_check.txt` |
 
@@ -82,7 +82,7 @@ The orchestrator decides at 166k. On the box of the training (after its last hea
 
 ## The figures
 
-`score_table.py` writes `results/scores.csv` and prints the tables. `plot_scores.py` draws `plots/scores.png`: GM-MASE and GM-CRPS at each stop, against the two dark green trainings, with the cooldowns. `data_check.py` draws a batch of the loader (`plots/data_check.png`).
+`score_table.py` writes `results/scores.csv` and prints the tables. `plot_scores.py` draws `plots/scores.png`: GM-MASE and GM-CRPS at each stop, against the two dark green trainings, with the cooldowns. `data_check.py` draws a batch of the loader at 2 scales (`plots/data_check.png`, `plots/data_check_zoom.png`).
 
 ## Facts for the report
 

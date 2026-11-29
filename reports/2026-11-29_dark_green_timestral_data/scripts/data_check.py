@@ -10,9 +10,10 @@ seasonality id). The script also prints, over --batches batches, the share of th
 kind that are all 0 (a blend with an all-0 parent is all 0, #421) and that start with zeros, then
 the rate of the batches and the range reads of the stream.
 
-Output: plots/data_check.png.
+Outputs: plots/data_check.png (the full rows) and plots/data_check_zoom.png (the same rows, 128
+values from the middle).
 Usage: HF_TOKEN= python3 data_check.py [--code <cf code folder>] [--root <folder> --index <file>]
-           [--batches 50] [--out <png>]
+           [--batches 50] [--out <folder>]
 """
 import argparse
 import importlib.util
@@ -28,6 +29,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 COLUMNS, ROWS_OF_KIND = 6, 2
+# {file: the values of a row to draw}
+SPANS = {"data_check.png": (0, 1024), "data_check_zoom.png": (448, 576)}
 HUES = {"real": "#5f5f5f", "composite": "#257de0", "crossfade": "#1b7837"}
 
 
@@ -51,20 +54,21 @@ def picks():
     return out
 
 
-def draw(batch, path):
-    """The figure: 2 lines of panels for each kind."""
+def draw(batch, path, span):
+    """The figure: 2 lines of panels for each kind, the values ``span`` of each row."""
     x, freq, seas = batch
     fig, axes = plt.subplots(len(CK.KINDS) * ROWS_OF_KIND, COLUMNS, figsize=(3.0 * COLUMNS, 10.5))
     for panel, (kind, row) in enumerate((k, r) for k, rows in picks().items() for r in rows):
         ax = axes[panel // COLUMNS][panel % COLUMNS]
-        ax.plot(x[row, :, 0].numpy(), color=HUES[kind], lw=0.8)
+        ax.plot(range(*span), x[row, slice(*span), 0].numpy(), color=HUES[kind], lw=0.8)
         ax.set_title(f"{kind}, row {row} (freq {int(freq[row])}, seas {int(seas[row])})",
                      fontsize=8, color="#191919")
         ax.tick_params(labelsize=7, colors="#5f5f5f")
         for side in ("top", "right"):
             ax.spines[side].set_visible(False)
     fig.suptitle("One batch of the run: real rows (gray), composite rows (blue) and crossfade rows "
-                 "(green), 1,024 values each, before the normalisation", fontsize=11)
+                 f"(green), the values {span[0]} to {span[1]} of 1,024, before the normalisation",
+                 fontsize=11)
     fig.tight_layout(rect=(0, 0, 1, 0.97))
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=110)
@@ -117,7 +121,7 @@ def main(argv=None):
     p.add_argument("--root", default=None, help="a local corpus in place of Hugging Face")
     p.add_argument("--index", default=None, help="the record-batch index of the corpus")
     p.add_argument("--batches", type=int, default=50, help="the batches of the shares")
-    p.add_argument("--out", type=Path, default=HERE.parent / "plots" / "data_check.png")
+    p.add_argument("--out", type=Path, default=HERE.parent / "plots", help="the folder of the figures")
     a = p.parse_args(argv)
     sys.path.insert(0, a.code)
     reads = count_reads()
@@ -127,8 +131,9 @@ def main(argv=None):
     rest, seconds = timed(itertools.islice(batches, a.batches - 1))
     counts = ", ".join(f"{n} {kind}" for kind, n in CK.KINDS)
     print(f"batch {tuple(batch[0].shape)}: {counts} rows of {batch[0].shape[1]} values")
-    draw(batch, a.out)
-    print(f"wrote {a.out}")
+    for name, span in SPANS.items():
+        draw(batch, a.out / name, span)
+        print(f"wrote {a.out / name}")
     for kind, (n, zero, start) in zero_shares([batch, *rest]).items():
         print(f"{kind}: {n} rows of {a.batches} batches, {zero:.2%} are all 0, "
               f"{start:.2%} start with a 0")

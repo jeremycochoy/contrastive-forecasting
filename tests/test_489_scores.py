@@ -212,13 +212,14 @@ def test_the_data_check_draws_a_batch_of_the_loader(tmp_path):
     from tests.test_419_gift_pretrain import build_corpus, write_index
     (tmp_path / "corpus").mkdir()
     root, index, _ = build_corpus(tmp_path / "corpus")
-    out = tmp_path / "data_check.png"
+    out = tmp_path / "plots"
     r = subprocess.run(
         [sys.executable, str(REPORT / "scripts" / "data_check.py"), "--root", str(root),
          "--index", str(write_index(tmp_path, index)), "--batches", "2", "--out", str(out)],
         capture_output=True, text=True, timeout=300)
     assert r.returncode == 0, r.stdout + r.stderr
-    assert out.stat().st_size > 50_000
+    assert {f.name for f in out.iterdir()} == {"data_check.png", "data_check_zoom.png"}
+    assert all(f.stat().st_size > 50_000 for f in out.iterdir())
     assert "204 real, 26 composite, 26 crossfade rows of 1024 values" in r.stdout
     assert "real: 408 rows of 2 batches" in r.stdout
     assert "composite: 52 rows of 2 batches, 0.00% are all 0, 0.00% start with a 0" in r.stdout
