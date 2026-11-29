@@ -37,9 +37,12 @@ TRIAL = [name for name in VARIATIONS if name != "control"]
 
 
 # A head of the search after the trial: b<blocks>_w<hidden width>, then
-# _layer or _sphere (the norm), _drop<percent> and _k<rolled copies>.
+# _layer or _sphere (the norm), _drop<percent>, _k<rolled copies>, _lr<rate
+# in 1e-4>, _warm<steps of the warm-up of the rate> and _cosine or _wsd (the
+# schedule of the rate. The control head has a constant rate).
 SEARCH = re.compile(r"b(\d+)_w(\d+)(?:_(layer|sphere))?(?:_drop(\d+))?"
-                    r"(?:_k(\d+))?")
+                    r"(?:_k(\d+))?(?:_lr(\d+))?(?:_warm(\d+))?"
+                    r"(?:_(cosine|wsd))?")
 
 
 def head_flags(variation):
@@ -47,11 +50,13 @@ def head_flags(variation):
     the latents of a fp16 pass."""
     if variation in VARIATIONS:
         return VARIATIONS[variation]
-    blocks, hidden, norm, drop, depth = SEARCH.fullmatch(variation).groups()
+    (blocks, hidden, norm, drop, depth, rate, warm,
+     schedule) = SEARCH.fullmatch(variation).groups()
     values = {"--head-hidden-dim": hidden, "--head-blocks": blocks,
               "--head-norm": norm, "--head-rollout-depth": depth,
               "--head-block-dropout": drop and str(int(drop) / 100),
-              "--pass-dtype": "fp16"}
+              "--lr": rate and f"{rate}e-4", "--warmup-steps": warm,
+              "--schedule": schedule, "--pass-dtype": "fp16"}
     return BLOCK + [part for flag, value in values.items() if value
                     for part in (flag, value)]
 SEEDS = [20260722, 20260723, 20260724]
