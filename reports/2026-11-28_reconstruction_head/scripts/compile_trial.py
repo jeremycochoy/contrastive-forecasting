@@ -239,23 +239,43 @@ def by_horizon(per_config):
 
 
 ZOOM = (0.93, 1.12)                    # the range of the zoomed row
-TICKS = (0.25, 0.33, 0.5, 0.67, 0.8, 0.9, 0.95, 1, 1.05, 1.1, 1.25, 1.5, 2,
-         3, 4)
+TICKS = (0.9, 1, 1.25, 1.5, 2)         # the full row
+ZOOM_TICKS = (0.95, 1, 1.05, 1.1)      # the zoomed row
 
 
-def panel(ax, title, per_config):
+def clipped(ax, xs, ys, zoom, style):
+    """The points inside ``zoom`` as dots, and each point outside it as a
+    triangle on the edge of the range."""
+    for marker, keep in (
+            ("o", [(x, y) for x, y in zip(xs, ys)
+                   if zoom[0] <= y <= zoom[1]]),
+            ("^", [(x, zoom[1]) for x, y in zip(xs, ys) if y > zoom[1]]),
+            ("v", [(x, zoom[0]) for x, y in zip(xs, ys) if y < zoom[0]])):
+        if keep:
+            ax.plot([x for x, _ in keep], [y for _, y in keep], marker,
+                    clip_on=marker == "o", **style)
+
+
+def panel(ax, title, per_config, zoom=None):
     """One variation: a dot for each config, the geometric mean of each
     horizon, and the level of the control head. The horizons are in order,
-    with the number of configs of each one under it."""
+    with the number of configs of each one under it. With ``zoom``, a point
+    outside the range becomes a triangle on the edge."""
     means = by_horizon(per_config)
     place = {h: i for i, (h, _, _) in enumerate(means)}
     ax.axhline(1.0, color="#666666", lw=1.2, zorder=1, label="control head")
-    ax.plot([place[horizon_patches(c)] for c in per_config],
-            list(per_config.values()), "o", ms=5, mfc="#9dc8f7", mec="white",
-            mew=0.6, zorder=2, label="one config")
-    ax.plot(list(place.values()), [r for _, r, _ in means], "o", ms=9,
-            color="#257de0", mec="white", mew=1.5, zorder=3,
-            label="geometric mean of the configs of a horizon")
+    series = (
+        ([place[horizon_patches(c)] for c in per_config],
+         list(per_config.values()), "one config",
+         dict(ms=5, mfc="#9dc8f7", mec="white", mew=0.6, zorder=2)),
+        (list(place.values()), [r for _, r, _ in means],
+         "geometric mean of the configs of a horizon",
+         dict(ms=9, color="#257de0", mec="white", mew=1.5, zorder=3)))
+    for xs, ys, label, style in series:
+        if zoom is None:
+            ax.plot(xs, ys, "o", label=label, **style)
+        else:
+            clipped(ax, xs, ys, zoom, style)
     if title:
         ax.set_title(title, fontsize=10, color="#191919", loc="left")
     ax.set_yscale("log")
@@ -264,9 +284,9 @@ def panel(ax, title, per_config):
     ax.minorticks_off()
 
 
-def row_marks(ax, label):
+def row_marks(ax, label, ticks):
     low, high = ax.get_ylim()
-    marks = [t for t in TICKS if low <= t <= high]
+    marks = [t for t in ticks if low <= t <= high]
     ax.set_yticks(marks, [f"{t:g}" for t in marks])
     ax.set_ylabel(label, color="#666666")
 
@@ -282,7 +302,7 @@ def figure(by_variation, path):
                              figsize=(3.3 * len(by_variation), 7.4))
     for row, zoom in zip(axes, (None, ZOOM)):
         for ax, (variation, per_config) in zip(row, by_variation.items()):
-            panel(ax, variation if zoom is None else None, per_config)
+            panel(ax, variation if zoom is None else None, per_config, zoom)
             for side in ("top", "right"):
                 ax.spines[side].set_visible(False)
             ax.grid(axis="y", color="#e6e6e6", lw=0.8)
@@ -290,8 +310,11 @@ def figure(by_variation, path):
             if zoom:
                 ax.set_ylim(zoom)
                 ax.set_xlabel("horizon in patches (configs)", color="#666666")
-    row_marks(axes[0][0], "MASE divided by the MASE of the control head")
-    row_marks(axes[1][0], f"the same, {ZOOM[0]:g} to {ZOOM[1]:g}")
+    row_marks(axes[0][0], "MASE divided by the MASE of the control head",
+              TICKS)
+    row_marks(axes[1][0],
+              "MASE divided by the MASE\nof the control head (zoom)",
+              ZOOM_TICKS)
     handles, labels = axes[0][0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=3, frameon=False)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
