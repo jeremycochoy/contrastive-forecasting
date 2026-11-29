@@ -6,15 +6,19 @@ flags, the seed and the position 0 of the training). The real rows come from Hug
 token, or from a local corpus (--root, --index). The figure shows the values as the trainer gets
 them, before the sign flip, the mixup and the normalisation. The left zero padding of a real row
 stays in the blends. Each panel gives its row in the batch and its labels (frequency id,
-seasonality id).
+seasonality id). The script also prints, over --batches batches, the share of the rows of each
+kind that are all 0 (a blend with an all-0 parent is all 0, #421) and that start with zeros, then
+the rate of the batches and the range reads of the stream.
 
 Output: plots/data_check.png.
 Usage: HF_TOKEN= python3 data_check.py [--code <cf code folder>] [--root <folder> --index <file>]
-           [--out <png>]
+           [--batches 50] [--out <png>]
 """
 import argparse
 import importlib.util
+import itertools
 import sys
+import time
 from pathlib import Path
 
 import matplotlib
@@ -67,19 +71,70 @@ def draw(batch, path):
     plt.close(fig)
 
 
+def zero_shares(batches):
+    """{kind: (rows, share of all-0 rows, share of rows that start with a 0)}."""
+    import torch
+    rows = {kind: [] for kind, _ in CK.KINDS}
+    for x, _, _ in batches:
+        for kind, part in CK.parts(x).items():
+            rows[kind].append(part[:, :, 0])
+    out = {}
+    for kind, parts in rows.items():
+        x = torch.cat(parts)
+        out[kind] = (len(x), (x == 0).all(dim=1).float().mean().item(),
+                     (x[:, 0] == 0).float().mean().item())
+    return out
+
+
+def count_reads():
+    """Count the range reads of the stream: {"tries": n, "failed": n}, as they come."""
+    from src import gift_pretrain
+    counts, read = {"tries": 0, "failed": 0}, gift_pretrain._get_range
+
+    def counted(*args):
+        data, error = read(*args)
+        counts["tries"] += 1
+        counts["failed"] += error is not None
+        return data, error
+    gift_pretrain._get_range = counted
+    return counts
+
+
+def timed(batches):
+    """(the batches, the seconds of each one)."""
+    out, seconds = [], []
+    start = time.perf_counter()
+    for batch in batches:
+        out.append(batch)
+        seconds.append(time.perf_counter() - start)
+        start = time.perf_counter()
+    return out, seconds
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--code", default=str(REPO), help="the cf code folder")
     p.add_argument("--root", default=None, help="a local corpus in place of Hugging Face")
     p.add_argument("--index", default=None, help="the record-batch index of the corpus")
+    p.add_argument("--batches", type=int, default=50, help="the batches of the shares")
     p.add_argument("--out", type=Path, default=HERE.parent / "plots" / "data_check.png")
     a = p.parse_args(argv)
     sys.path.insert(0, a.code)
-    batch = next(CK.cf_batches(a.root, a.index))
+    reads = count_reads()
+    batches = CK.cf_batches(a.root, a.index)
+    (batch,), (first,) = timed(itertools.islice(batches, 1))
+    opening = dict(reads)
+    rest, seconds = timed(itertools.islice(batches, a.batches - 1))
     counts = ", ".join(f"{n} {kind}" for kind, n in CK.KINDS)
     print(f"batch {tuple(batch[0].shape)}: {counts} rows of {batch[0].shape[1]} values")
     draw(batch, a.out)
     print(f"wrote {a.out}")
+    for kind, (n, zero, start) in zero_shares([batch, *rest]).items():
+        print(f"{kind}: {n} rows of {a.batches} batches, {zero:.2%} are all 0, "
+              f"{start:.2%} start with a 0")
+    print(f"first batch after {first:.0f} s and {opening['tries']} range reads, then {len(rest)} "
+          f"batches in {sum(seconds):.0f} s ({len(rest) / sum(seconds):.1f} per s, "
+          f"{reads['tries'] - opening['tries']} range reads, {reads['failed']} failed tries)")
 
 
 if __name__ == "__main__":

@@ -104,7 +104,7 @@ def stop_saves(run, names, stops):
     return {step: name for step, name in last_saves(run, names).items() if step in stops}
 
 
-def optimizers_to_keep(run, names, stops, keep=()):
+def optimizers_to_copy(run, names, stops, keep=()):
     """The optimizer file of the newest stop and of each stop of ``keep``."""
     found = stop_saves(run, names, stops)
     return [optimizer_of(found[k]) for k in sorted(found) if k in keep or k == max(found)]
@@ -112,10 +112,10 @@ def optimizers_to_keep(run, names, stops, keep=()):
 
 def to_copy(run, names, stops, keep=(), every=False):
     """The files to copy, in order: the backbone of each stop, then the
-    ``optimizers_to_keep``. With ``every``, then the backbone of each other
+    ``optimizers_to_copy``. With ``every``, then the backbone of each other
     save."""
     found = stop_saves(run, names, stops)
-    out = [found[k] for k in sorted(found)] + optimizers_to_keep(run, names, stops, keep)
+    out = [found[k] for k in sorted(found)] + optimizers_to_copy(run, names, stops, keep)
     if every:
         out += [name for k, name in last_saves(run, names).items() if k not in found]
     return out
@@ -255,13 +255,23 @@ def recorded(record):
         return set()
 
 
-def drop_older_optimizers(client, prefix, kept):
+def is_optimizer_of(run, name, steps):
+    """True for the optimizer file of a save at one of the steps, of any start."""
+    order = checkpoint_order(run, name.replace("_optimizer.pth", ".pth"))
+    return name.endswith("_optimizer.pth") and order is not None and order[0] in steps
+
+
+def drop_older_optimizers(client, prefix, newest, keep=()):
     """Delete each optimizer file under the ckpt prefix of a run but the
-    files ``kept``. Returns the deleted keys."""
+    file ``newest`` and the files of the steps of ``keep``. The names in S3
+    give these steps: the folder of a new box does not hold the older saves.
+    Returns the deleted keys."""
     if not CKPT_PREFIX.fullmatch(prefix):
         raise ValueError(f"{prefix}: not the ckpt prefix of a run")
+    run = prefix.split("/")[-2]
     older = [f"{prefix}/{name}" for name in s3_objects(client, prefix)
-             if name.endswith("_optimizer.pth") and name not in kept]
+             if name.endswith("_optimizer.pth") and name != newest
+             and not is_optimizer_of(run, name, keep)]
     for key in older:
         client.delete_object(Bucket=BUCKET, Key=key)
     return older
@@ -283,8 +293,7 @@ def copy_poll(box, client, run, stops, box_h, record, log, card=CARD, keep=(),
             done.add(key)
     pair = newest_stop_pair(run, names, stops)
     if pair and all(f"{prefix}/{name}" in done for name in pair):
-        older = drop_older_optimizers(client, prefix,
-                                      optimizers_to_keep(run, names, stops, keep))
+        older = drop_older_optimizers(client, prefix, pair[1], keep)
         if older:
             log(f"{pair[1]}: the newest pair in S3; deleted {older}")
 

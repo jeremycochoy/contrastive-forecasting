@@ -65,6 +65,44 @@ def test_the_optimizer_file_of_125k_stays_at_the_next_stop(tmp_path):
         f"{RUN}_50k.pth", *save(125), *save(150)])
 
 
+def new_box_with(tmp_path, held, *steps):
+    """A new box that holds only the saves at ``steps``, and an S3 with the
+    files ``held`` of the old box. The record of the copies is empty."""
+    s3 = MemoryS3({f"{PREFIX}/{name}": name.encode() * 50 for name in held})
+    box = MemoryBox(s3, {})
+    put_saves(box, *steps)
+    return box, s3
+
+
+def test_a_new_box_keeps_the_optimizer_file_of_125k_in_s3(tmp_path):
+    """After a resume, the folder of the new box holds only the newest pair:
+    the list of the files to keep comes from the names in S3."""
+    held = [f"{RUN}_100k.pth", *save(125), *save(150)]
+    box, s3 = new_box_with(tmp_path, held, 150)
+    poll(box, s3, tmp_path, keep=(125,))
+    assert sorted(s3.objects) == sorted(f"{PREFIX}/{name}" for name in held)
+
+
+def test_a_new_box_that_goes_on_to_166k_keeps_the_optimizer_file_of_125k(tmp_path):
+    held = [*save(125), *save(150)]
+    box, s3 = new_box_with(tmp_path, held, 150)
+    poll(box, s3, tmp_path, keep=(125,))
+    box.files.update({f"{BOX_DIR}/{n}": n.encode() * 50 for n in save(166, start=2)})
+    bc.copy_poll(box, s3, RUN, (*STOPS, 166), "/box", tmp_path / "record.tsv",
+                 lambda line: None, card=CARD, keep=(125,))
+    assert sorted(s3.objects) == sorted(f"{PREFIX}/{name}" for name in [
+        *save(125), f"{RUN}_150k.pth", *save(166, start=2)])
+
+
+def test_a_new_box_keeps_the_optimizer_file_of_each_start_at_125k(tmp_path):
+    """Also of a start whose backbone is not in S3."""
+    held = [*save(125), save(125, start=2)[1], *save(150), save(100)[1]]
+    box, s3 = new_box_with(tmp_path, held, 150)
+    poll(box, s3, tmp_path, keep=(125,))
+    assert sorted(s3.objects) == sorted(f"{PREFIX}/{name}" for name in [
+        *save(125), save(125, start=2)[1], *save(150)])
+
+
 def test_with_no_kept_step_only_the_newest_optimizer_file_stays(tmp_path):
     s3 = MemoryS3()
     box = MemoryBox(s3, {})
@@ -87,7 +125,7 @@ def test_each_save_goes_to_s3_with_every(tmp_path):
 def test_the_tool_deletes_nothing_of_another_card_prefix():
     for prefix in ("manual/cf_runs/cf-489", "manual/other/cf-489/x/ckpt"):
         with pytest.raises(ValueError):
-            bc.drop_older_optimizers(MemoryS3(), prefix, ["x"])
+            bc.drop_older_optimizers(MemoryS3(), prefix, "x")
 
 
 def test_the_seed_of_a_new_box_reads_the_card():

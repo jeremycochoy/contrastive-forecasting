@@ -130,10 +130,34 @@ def test_the_setup_of_the_cooldown_works_on_the_box_of_the_training(env):
     assert (Path(env["BOX_H"]) / f"setup_done_{cooldown}").exists() and done_file(env).exists()
 
 
-def test_the_base_setup_copies_no_code_and_no_token():
+def base_code():
+    """The lines of setup_base_box.sh that run."""
     text = (SCRIPTS / "setup_base_box.sh").read_text()
-    code = "\n".join(line for line in text.splitlines() if not line.startswith("#"))
-    assert "token" not in code and "ff/code" not in code
+    return "\n".join(line for line in text.splitlines() if not line.startswith("#"))
+
+
+def test_the_base_setup_copies_no_code_and_no_token():
+    assert "token" not in base_code() and "ff/code" not in base_code()
+
+
+def test_pip_installs_only_the_pinned_file_under_the_age_rule():
+    installs = [line for line in base_code().splitlines() if "pip install" in line]
+    assert len(installs) == 1 and installs[0].count("pip install") == 1
+    assert "PIP_UPLOADED_PRIOR_TO=P7D pip install -q --no-deps -r " in installs[0]
+
+
+def test_the_base_setup_gives_gift_eval_to_python(tmp_path):
+    """The command of the .pth file, as the box gets it, with the site folder in tmp_path."""
+    write(tmp_path / "ssh", '#!/bin/bash\necho "${@: -1}" >> "$SSH_LOG"\n', 0o755)
+    line = next(line for line in base_code().splitlines() if "gift_eval_src.pth" in line)
+    env = dict(os.environ, PATH=f"{tmp_path}:{os.environ['PATH']}", BOX="b", BOX_PORT="1",
+               SSH_LOG=str(tmp_path / "log"))
+    subprocess.run(["bash", "-c", f'x() {{ ssh "$BOX" "$@"; }}\n{line}'], env=env, check=True)
+    command = (tmp_path / "log").read_text().split("; echo gift-eval rc")[0]
+    write(tmp_path / "site.py", f"def getsitepackages():\n    return [{str(tmp_path)!r}]\n")
+    command = command.replace("python3 -c '", f"python3 -c 'import sys; sys.path.insert(0, \"{tmp_path}\"); sys.modules.pop(\"site\", None); ")
+    subprocess.run(["bash", "-c", command], check=True)
+    assert (tmp_path / "gift_eval_src.pth").read_text() == "/root/workspaces/gift-eval/src\n"
 
 
 # ── The scripts of #482 that the run uses ────────────────────────────────────

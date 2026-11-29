@@ -10,8 +10,10 @@ Each test makes its own rows. No test reads a stream from Hugging Face.
 """
 import os
 import re
+import shutil
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 import numpy as np
@@ -227,6 +229,60 @@ def test_a_second_pass_gives_the_batches_again():
     assert len(one) == 3 and all(torch.equal(a, b) for a, b in zip(one, two))
 
 
+# ── An error in the thread that makes the batches ────────────────────────────
+
+class DyingRows(RealRows):
+    """Real rows that fail after their first batch."""
+
+    def __iter__(self):
+        yield next(super().__iter__())
+        raise RuntimeError("the stream failed")
+
+
+class DyingStream(DyingRows):
+    """The same rows behind a thread, as the GiftEvalPretrain stream."""
+
+    def __iter__(self):
+        return iter(PrefetchIterator(DyingRows(self.batch_size, self.emit_labels)))
+
+
+def outcome_of(call, seconds=60):
+    """The error of ``call``, or None. It fails when the call does not end: a trainer would
+    then wait for ever, and the supervisor would not start it again."""
+    done = []
+
+    def run():
+        try:
+            call()
+            done.append(None)
+        except Exception as error:
+            done.append(error)
+    thread = threading.Thread(target=run, daemon=True)
+    thread.start()
+    thread.join(seconds)
+    assert done, f"no batch and no error in {seconds} s"
+    return done[0]
+
+
+@pytest.mark.parametrize("rows", [DyingRows, DyingStream])
+def test_an_error_of_the_real_rows_raises_in_the_trainer(rows):
+    batches = iter(composite_mix(real=rows))
+    assert outcome_of(lambda: next(batches)) is None       # the batch before the error
+    error = outcome_of(lambda: next(batches))
+    assert isinstance(error, RuntimeError) and str(error) == "the stream failed"
+
+
+@pytest.mark.parametrize("module, name", [
+    ("src.synthetic_composite", "generate_composite_batch"),
+    ("src.synthetic_crossfade", "generate_crossfade_batch")])
+def test_an_error_of_a_generator_raises_in_the_trainer(monkeypatch, module, name):
+    def fail(*args, **kwargs):
+        raise FloatingPointError("the generator failed")
+    monkeypatch.setattr(sys.modules[module], name, fail)
+    error = outcome_of(lambda: first(composite_mix()))
+    assert isinstance(error, FloatingPointError)
+
+
 # ── The seed of a leg ────────────────────────────────────────────────────────
 
 def test_a_leg_at_another_position_draws_new_synthetic_rows():
@@ -346,6 +402,19 @@ def test_a_resumed_leg_draws_from_the_seed_and_its_position(legs):
     in each of 3 steps."""
     seeds = [SYNTH_SEED.search(out).groups() for out in legs]
     assert seeds == [("20270520", "0"), ("20270520", "48")]
+
+
+def test_the_trainer_ends_with_an_error_when_the_stream_fails(gift, tmp_path):
+    """The corpus loses the file of a source: each read of it fails."""
+    flags = dict(zip(gift[::2], gift[1::2]))
+    root = tmp_path / "corpus"
+    shutil.copytree(flags["--gift-pretrain-root"], root)
+    for path in root.glob("era5_*/*.arrow"):
+        path.unlink()
+    r = run_trainer(*TINY, *MIX, "--gift-pretrain-root", str(root), "--gift-pretrain-index",
+                    flags["--gift-pretrain-index"], "--total-steps", "3", "--save-dir",
+                    str(tmp_path), "--run-name", "broken")
+    assert r.returncode != 0 and "FileNotFoundError" in r.stderr, r.stdout + r.stderr
 
 
 def test_the_older_paths_keep_their_fixed_seed(gift, tmp_path):

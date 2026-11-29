@@ -1,0 +1,10 @@
+# 300 batches of the loader of the run (#489) from the real stream, with no Hugging Face token (scripts/data_check.py).
+# The run code 65d4c937 on elisa (CPU, load average about 57 on 32 cores): HF_TOKEN= HUGGING_FACE_HUB_TOKEN= python3 data_check.py --code <code_65d4c937> --batches 300
+# The figure of the first batch: plots/data_check.png. The training needs 2.5 to 3.2 batches per second.
+batch (256, 1024, 1): 204 real, 26 composite, 26 crossfade rows of 1024 values
+wrote /tmp/contrastive-forecasting-489/reports/2026-11-29_dark_green_timestral_data/plots/data_check.png
+real: 61200 rows of 300 batches, 4.15% are all 0, 21.37% start with a 0
+composite: 7800 rows of 300 batches, 0.00% are all 0, 0.00% start with a 0
+crossfade: 7800 rows of 300 batches, 7.09% are all 0, 34.51% start with a 0
+first batch after 42 s and 607 range reads, then 299 batches in 22 s (13.8 per s, 129 range reads, 0 failed tries)
+exit 0

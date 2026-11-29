@@ -95,16 +95,84 @@ def test_the_comparison_gives_the_gap_to_the_mean_of_the_2_trainings(ff):
     mean = (row["seed_1"] + row["seed_2"]) / 2
     assert row["run"] == pytest.approx(0.92, abs=1e-6)
     assert row["gap"] == pytest.approx(0.92 - mean, abs=1e-6)
-    assert row["below_both"] and not row["above_both"]
-    assert lines[75]["run"] == pytest.approx(0.95, abs=1e-6) and lines[75]["above_both"]
+    assert row["side"] == "below both"
+    assert lines[75]["run"] == pytest.approx(0.95, abs=1e-6)
+    assert lines[75]["side"] == "above both"
     assert sorted(lines) == [75, 166]
 
 
-def test_the_noise_is_the_largest_gap_of_the_2_trainings_from_50k(ff):
-    """The values of #482: 0.0189 GM-MASE and 0.0132 GM-CRPS."""
+# ── The decision rule (issue comment 7258098867, before the first score) ──────
+
+def test_the_noise_of_the_rule_is_the_noise_of_482(ff):
+    """The largest gap of the 2 dark green trainings at a stop from 50k on."""
     lines = st.table(ff)
-    assert round(st.noise(lines, "gm_mase"), 4) == 0.0189
-    assert round(st.noise(lines, "gm_crps"), 4) == 0.0132
+    for metric, noise in (("gm_mase", 0.0189), ("gm_crps", 0.0132)):
+        one, two = (st.values(lines, f"Dark green, seed {i}", metric) for i in (1, 2))
+        gaps = [abs(one[k] - two[k]) for k in one if k in two and k >= 50]
+        assert st.NOISE[metric] == noise == round(max(gaps), 4)
+
+
+@pytest.mark.parametrize("metric, k, threshold", [
+    ("gm_mase", 50, 0.9547), ("gm_mase", 75, 0.9555),
+    ("gm_crps", 50, 0.6743), ("gm_crps", 75, 0.6779)])
+def test_the_thresholds_are_those_of_the_rule(metric, k, threshold):
+    assert st.threshold(st.dark_green_lines(), metric, k) == threshold
+
+
+def scored(tmp_path, **scores):
+    """The lines of a run with these scores: k50=(GM-MASE, GM-CRPS), ..."""
+    for name, (mase, crps) in scores.items():
+        write_result(tmp_path, RUN, int(name[1:]), mase, crps)
+    return st.table(tmp_path)
+
+
+WORSE, EQUAL = (0.97, 0.69), (0.93, 0.66)
+# At both stops of the 75k gate: the GM-MASE only, or the GM-CRPS only, is above its threshold.
+MASE_ONLY, CRPS_ONLY = (0.97, 0.66), (0.93, 0.69)
+
+
+@pytest.mark.parametrize("at_50, at_75, verdict", [
+    (WORSE, WORSE, "stop the run"),
+    (EQUAL, EQUAL, "continue to 166k"),
+    (WORSE, EQUAL, "continue to 166k"),          # one stop at or under the threshold
+    (EQUAL, WORSE, "continue to 166k"),
+    (MASE_ONLY, MASE_ONLY, "continue to 166k"),  # one metric only
+    (CRPS_ONLY, CRPS_ONLY, "continue to 166k"),
+    ((0.9547, 0.6743), (0.9555, 0.6779), "continue to 166k"),    # the thresholds
+    ((0.9548, 0.6744), (0.9556, 0.6780), "stop the run")])
+def test_the_rule_at_75k(tmp_path, at_50, at_75, verdict):
+    lines = scored(tmp_path, k10=WORSE, k25=WORSE, k50=at_50, k75=at_75)
+    assert st.decision(lines, 75) == verdict
+
+
+def test_the_rule_at_75k_does_not_read_10k_and_25k(tmp_path):
+    assert st.decision(scored(tmp_path, k10=EQUAL, k25=EQUAL, k50=WORSE, k75=WORSE),
+                       75) == "stop the run"
+
+
+def test_a_stop_with_no_score_gives_no_decision(tmp_path):
+    lines = scored(tmp_path, k50=WORSE)
+    assert st.decision(lines, 75) is None and st.decision(lines, 166) is None
+
+
+ALL_STOPS = ("k50", "k75", "k100", "k125", "k150", "k166")
+
+
+@pytest.mark.parametrize("better, verdict", [
+    ((), "no cooldown"), (("k50",), "make the cooldown"), (("k166",), "make the cooldown")])
+def test_the_rule_at_166k_reads_each_stop_from_50k(tmp_path, better, verdict):
+    scores = {k: EQUAL if k in better else (0.98, 0.70) for k in ALL_STOPS}
+    assert st.decision(scored(tmp_path, **scores), 166) == verdict
+
+
+def test_the_command_prints_the_rule_and_the_plain_reading(tmp_path, capsys):
+    for name, (mase, crps) in dict(k50=WORSE, k75=WORSE).items():
+        write_result(tmp_path / "ff", RUN, int(name[1:]), mase, crps)
+    st.main(["--ff", str(tmp_path / "ff"), "--out", str(tmp_path / "report")])
+    out = capsys.readouterr().out
+    assert "Rule at 75k: stop the run" in out and "Rule at 166k: no decision yet" in out
+    assert "GM-MASE: worse (50k 0.9700 above 0.9547, 75k 0.9700 above 0.9555)" in out
+    assert "Information only: 4 of 4 scores are above both dark green seeds" in out
 
 
 def test_the_command_writes_the_table_and_prints_the_gaps(ff, tmp_path, capsys):
@@ -147,8 +215,22 @@ def test_the_data_check_draws_a_batch_of_the_loader(tmp_path):
     out = tmp_path / "data_check.png"
     r = subprocess.run(
         [sys.executable, str(REPORT / "scripts" / "data_check.py"), "--root", str(root),
-         "--index", str(write_index(tmp_path, index)), "--out", str(out)],
+         "--index", str(write_index(tmp_path, index)), "--batches", "2", "--out", str(out)],
         capture_output=True, text=True, timeout=300)
     assert r.returncode == 0, r.stdout + r.stderr
     assert out.stat().st_size > 50_000
     assert "204 real, 26 composite, 26 crossfade rows of 1024 values" in r.stdout
+    assert "real: 408 rows of 2 batches" in r.stdout
+    assert "composite: 52 rows of 2 batches, 0.00% are all 0, 0.00% start with a 0" in r.stdout
+
+
+def test_the_shares_count_the_rows_of_0_and_the_rows_that_start_with_0():
+    import torch
+    dc = load("data_check")
+    x = torch.ones(256, 8, 1)
+    x[:51, :3] = 0                       # 51 of 204 real rows start with zeros
+    x[230:243] = 0                       # 13 of 26 crossfade rows are all 0
+    shares = dc.zero_shares([(x, None, None)] * 2)
+    assert shares["real"] == (408, 0.0, 0.25)
+    assert shares["composite"] == (52, 0.0, 0.0)
+    assert shares["crossfade"] == (52, 0.5, 0.5)

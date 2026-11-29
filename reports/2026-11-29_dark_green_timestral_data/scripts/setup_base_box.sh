@@ -1,9 +1,14 @@
 #!/bin/bash
 # The base of a rented box of #489: the python packages of cf-recon (its pip freeze without torch
-# and the NVIDIA packages, which the image has), gift-eval (editable) and the GIFT-Eval data of
-# elisa. It is setup_hp64_box.sh of #425 with no score code: that script copies the score code
-# with the shared Hugging Face token, and the box of #489 gets no token. setup_box.sh runs it and
-# checks its lines.
+# and the NVIDIA packages, which the image has), gift-eval and the GIFT-Eval data of elisa. It is
+# setup_hp64_box.sh of #425 with these changes:
+#   - No score code: that script copies the score code with the shared Hugging Face token, and the
+#     box of #489 gets no token.
+#   - The package age rule. pip installs only the pinned versions of the file, with no dependency
+#     (package_ages.py: each one is more than 7 days old), and a pip that has the option refuses a
+#     newer version. A .pth file gives gift-eval to python. "pip install -e" of #425 makes a build
+#     environment with the newest hatchling of PyPI.
+# setup_box.sh runs it and checks its lines.
 #   BOX=root@<ip> BOX_PORT=<port> bash setup_base_box.sh
 set -uo pipefail
 EB="${EB:-/home/jupyter/cf_runs/rescore_normalised/extra_box}"
@@ -18,7 +23,8 @@ log "box: $(x 'nvidia-smi --query-gpu=name,memory.total,driver_version --format=
 x "mkdir -p /workspace/hp64/ff /root/workspaces" || exit 2
 rsync -a -e "$XS" "$EB/requirements_extra_b.txt" "$BOX:/workspace/requirements_extra_b.txt" < /dev/null || exit 2
 rsync -a -e "$XS" "$EB/gift-eval/" "$BOX:/root/workspaces/gift-eval/" < /dev/null && log "gift-eval copied"
-x "pip install -q --no-deps -r /workspace/requirements_extra_b.txt > /workspace/pip_install.log 2>&1; echo pip rc \$?; pip install -q --no-deps -e /root/workspaces/gift-eval >> /workspace/pip_install.log 2>&1; echo gift-eval rc \$?; tail -n 3 /workspace/pip_install.log"
+x "PIP_UPLOADED_PRIOR_TO=P7D pip install -q --no-deps -r /workspace/requirements_extra_b.txt > /workspace/pip_install.log 2>&1; echo pip rc \$?; tail -n 3 /workspace/pip_install.log; pip --version"
+x "python3 -c 'import site; open(site.getsitepackages()[0] + \"/gift_eval_src.pth\", \"w\").write(\"/root/workspaces/gift-eval/src\\n\")'; echo gift-eval rc \$?"
 rsync -a --partial -e "$XS" "$DATA/" "$BOX:/workspace/gift-eval-data/" < /dev/null \
   && log "GIFT-Eval data copied: $(x 'du -sh /workspace/gift-eval-data' | cut -f1)"
 sums='find . -type f -print0 | LC_ALL=C sort -z | xargs -0 md5sum | md5sum'

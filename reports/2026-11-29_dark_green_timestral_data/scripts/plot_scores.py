@@ -4,8 +4,8 @@
 
 Blue: the run of #489. Green: the two dark green trainings (the dashed line is seed 2). The thin
 dotted lines are the cooldowns, each one from the 125k score of its training. The gray band is the
-mean of the two dark green trainings, plus and minus the noise of one training (their largest gap
-at a stop from 50k on, #482). Lower is better.
+mean of the two dark green trainings, plus and minus the noise of one training (#482,
+score_table.NOISE). Lower is better.
 
 Output: plots/scores.png.
 Usage: python3 plot_scores.py [--table <scores.csv>] [--out <report folder>]
@@ -63,18 +63,18 @@ def curves(lines, metric):
     return out
 
 
-def band_label(lines):
-    sizes = ", ".join(f"{ST.noise(lines, metric):.4f} {name}" for metric, name in ST.METRICS)
+def band_label():
+    sizes = ", ".join(f"{ST.NOISE[metric]} {name}" for metric, name in ST.METRICS)
     return f"mean of the 2 dark green trainings ± the noise of one training ({sizes})"
 
 
 def draw_band(ax, lines, metric):
     """The mean of the 2 dark green trainings, plus and minus the noise of one training."""
-    one, two = (ST.values(lines, f"Dark green, seed {i}", metric) for i in (1, 2))
-    noise, stops = ST.noise(lines, metric), sorted(set(one) & set(two))
+    one, two = ST.seeds(lines, metric)
+    noise, stops = ST.NOISE[metric], sorted(set(one) & set(two))
     mean = [(one[k] + two[k]) / 2 for k in stops]
     ax.fill_between(stops, [m - noise for m in mean], [m + noise for m in mean], color=BAND,
-                    alpha=0.18, lw=0, zorder=0, label=band_label(lines))
+                    alpha=0.18, lw=0, zorder=0, label=band_label())
 
 
 def draw_panel(ax, lines, metric, name):

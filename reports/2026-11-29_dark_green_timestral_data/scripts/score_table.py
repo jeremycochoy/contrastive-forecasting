@@ -9,13 +9,20 @@ divided by the value of the seasonal naive (gm_crps.py of #482). Lower is better
   - The two dark green trainings and the two cooldowns from 125k of seed 1:
     results/gm_crps.csv of #482.
 
-Output: results/scores.csv (series, run, stop_k, gm_mase, gm_crps, configs). The script prints a
-table of each metric: the run, the two trainings, and the gap of the run to their mean.
+The script prints a table of each metric, then the decision rule of issue comment 7258098867 of
+#489, which was fixed before the first score. A metric is worse when its score is above its
+threshold at each stop of a gate. The threshold is the mean of the two dark green trainings plus
+the noise of one training (NOISE), at 4 decimals. The gate at 75k reads 50k and 75k. The gate at
+166k reads the 6 stops from 50k on. The run stops at 75k, or gets no cooldown at 166k, only when
+both metrics are worse. The script prints the verdict. A person decides.
+
+Output: results/scores.csv (series, run, stop_k, gm_mase, gm_crps, configs).
 Usage: python3 score_table.py [--ff <score folder>] [--out <report folder>]
 """
 import argparse
 import csv
 import importlib.util
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -32,7 +39,11 @@ DARK_GREEN = {"Reference, seed 1": "Dark green, seed 1",
 RUNS = [("Timestral data", RUN, (10, 25, 50, 75, 100, 125, 150, 166)),
         ("Timestral data, cooldown", RUN + "_cd125to1em6", (140, 150, 166))]
 METRICS = [("gm_mase", "GM-MASE"), ("gm_crps", "GM-CRPS")]
-FROM_STOP = 50          # the noise of one training reads the stops from 50k on (#482)
+# The noise of one training (#482): the largest gap of the 2 dark green trainings from 50k on.
+NOISE = {"gm_mase": 0.0189, "gm_crps": 0.0132}
+# {gate: (its stops, the verdict when both metrics are worse, the other verdict)}
+GATES = {75: ((50, 75), "stop the run", "continue to 166k"),
+         166: ((50, 75, 100, 125, 150, 166), "no cooldown", "make the cooldown")}
 CONFIGS = 97
 
 
@@ -97,36 +108,84 @@ def values(lines, series, metric):
     return {line["stop_k"]: line[metric] for line in lines if line["series"] == series}
 
 
-def noise(lines, metric):
-    """The noise of one training: the largest gap of the 2 dark green trainings at a stop, from
-    50k on (verdict_table.py of #482)."""
-    one, two = (values(lines, f"Dark green, seed {i}", metric) for i in (1, 2))
-    return max(abs(one[k] - two[k]) for k in one if k in two and k >= FROM_STOP)
+def seeds(lines, metric):
+    """The 2 dark green trainings, as {stop: value} each."""
+    return [values(lines, f"Dark green, seed {i}", metric) for i in (1, 2)]
+
+
+def threshold(lines, metric, k):
+    """The mean of the 2 dark green scores at a stop plus the noise of one training, from 4
+    decimals to 4 decimals: the thresholds of the issue comment."""
+    one, two = (Decimal(f"{seed[k]:.4f}") for seed in seeds(lines, metric))
+    total = (one + two) / 2 + Decimal(str(NOISE[metric]))
+    return float(total.quantize(Decimal("0.0001"), ROUND_HALF_UP))
+
+
+def above(lines, metric, stops):
+    """{stop: (score at 4 decimals, threshold)} of the run at the stops, None with a stop that
+    has no score."""
+    run = values(lines, "Timestral data", metric)
+    if not all(k in run for k in stops):
+        return None
+    return {k: (round(run[k], 4), threshold(lines, metric, k)) for k in stops}
+
+
+def is_worse(lines, metric, stops):
+    """True when the score is above its threshold at each stop. None with no decision yet."""
+    found = above(lines, metric, stops)
+    return None if found is None else all(score > limit for score, limit in found.values())
+
+
+def decision(lines, gate):
+    """The verdict of a gate, or None when a stop of the gate has no score."""
+    stops, both_worse, other = GATES[gate]
+    worse = [is_worse(lines, metric, stops) for metric, _ in METRICS]
+    return None if None in worse else both_worse if all(worse) else other
 
 
 def comparison(lines, metric):
     """One row for each scored stop of the run: its value, the 2 dark green trainings, the gap to
-    their mean, and if the run is above both (worse) or below both (better)."""
-    run = values(lines, "Timestral data", metric)
-    one, two = (values(lines, f"Dark green, seed {i}", metric) for i in (1, 2))
-    return [dict(stop_k=k, run=v, seed_1=one[k], seed_2=two[k], gap=v - (one[k] + two[k]) / 2,
-                 above_both=v > max(one[k], two[k]), below_both=v < min(one[k], two[k]))
-            for k, v in sorted(run.items()) if k in one and k in two]
+    their mean, and its side of the 2 trainings."""
+    run, (one, two) = values(lines, "Timestral data", metric), seeds(lines, metric)
+    out = []
+    for k, v in sorted(run.items()):
+        low, high = min(one[k], two[k]), max(one[k], two[k])
+        side = "above both" if v > high else "below both" if v < low else "between"
+        out.append(dict(stop_k=k, run=v, seed_1=one[k], seed_2=two[k],
+                        gap=v - (one[k] + two[k]) / 2, side=side))
+    return out
 
 
 def print_comparison(lines, metric, name):
-    print(f"\n{name}: noise of one training {noise(lines, metric):.4f}")
-    print(f"| Stop | Timestral data | Dark green, seed 1 | Dark green, seed 2 | "
-          f"Gap to their mean | Against both |\n|---|---|---|---|---|---|")
+    print(f"\n{name}, noise of one training {NOISE[metric]}")
+    print("| Stop | Timestral data | Dark green, seed 1 | Dark green, seed 2 | Gap to their mean | "
+          "Threshold (mean + noise) | Side of the 2 seeds |\n|---|---|---|---|---|---|---|")
     for r in comparison(lines, metric):
-        side = "worse" if r["above_both"] else "better" if r["below_both"] else "between"
         print(f"| {r['stop_k']}k | {r['run']:.4f} | {r['seed_1']:.4f} | {r['seed_2']:.4f} | "
-              f"{r['gap']:+.4f} | {side} |")
+              f"{r['gap']:+.4f} | {threshold(lines, metric, r['stop_k']):.4f} | {r['side']} |")
     for series in ("Timestral data, cooldown", "Dark green, cooldown 1",
                    "Dark green, cooldown 2"):
         points = values(lines, series, metric)
         if points:
             print(f"{series}: " + ", ".join(f"{k}k {v:.4f}" for k, v in sorted(points.items())))
+
+
+def print_rule(lines):
+    """The verdict of each gate, then the plain reading for information."""
+    for gate, (stops, _, _) in GATES.items():
+        print(f"\nRule at {gate}k: {decision(lines, gate) or 'no decision yet'}")
+        for metric, name in METRICS:
+            found = above(lines, metric, stops)
+            if found is None:
+                print(f"{name}: a stop of {', '.join(f'{k}k' for k in stops)} has no score")
+                continue
+            worse = "worse" if is_worse(lines, metric, stops) else "not worse"
+            print(f"{name}: {worse} (" + ", ".join(
+                f"{k}k {score:.4f} {'above' if score > limit else 'at or under'} {limit:.4f}"
+                for k, (score, limit) in found.items()) + ")")
+    sides = [r["side"] for metric, _ in METRICS for r in comparison(lines, metric)]
+    print(f"\nInformation only: {sides.count('above both')} of {len(sides)} scores are above both "
+          "dark green seeds (all the stops, with no margin)")
 
 
 def write_csv(lines, path):
@@ -147,6 +206,7 @@ def main(argv=None):
     print(f"wrote {a.out / 'results' / 'scores.csv'}: {len(lines)} lines")
     for metric, name in METRICS:
         print_comparison(lines, metric, name)
+    print_rule(lines)
 
 
 if __name__ == "__main__":
