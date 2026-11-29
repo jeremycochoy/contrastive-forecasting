@@ -109,7 +109,7 @@ def verdict_noise(values, stops):
 
 def plot_gaps(ax, kinds, name="GM-MASE", level=None):
     """One row of dots per kind of gap. The label gives the number of gaps and their stops.
-    level: the noise of the verdicts, a dashed line."""
+    level: the noise of one training of the verdicts, a dashed line."""
     names = []
     for y, (kind, (values, stops), hue) in enumerate(kinds):
         span = f"{min(stops)}k to {max(stops)}k" if stops else "no stop yet"
@@ -120,7 +120,7 @@ def plot_gaps(ax, kinds, name="GM-MASE", level=None):
             ax.plot(v, y + d, "o", color=hue, mfc=fill, mec=edge, ms=size, mew=1.5)
     if level is not None:
         ax.axvline(level, color=INK, lw=1, ls="--", zorder=0)
-        ax.text(level, len(kinds) - 0.42, f"noise of the verdicts: {level:.4f} ", color=INK,
+        ax.text(level, len(kinds) - 0.42, f"noise of one training: {level:.4f} ", color=INK,
                 fontsize=8.5, ha="right", va="center")
     ax.set_yticks(range(len(kinds)), names)
     ax.xaxis.set_major_locator(plt.MaxNLocator(5))

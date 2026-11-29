@@ -4,12 +4,22 @@
 Our recipe changes several parts of a standard time-series foundation
 model. Table~\ref{tab:ablation} lists these changes. Each ablation
 starts from the reference and replaces one change with its standard
-counterpart. The other settings stay the same. The reference is the
-model of Section~\ref{sec:method} at width $320$, with $6$ encoder
-layers and $6$ forecaster layers. Its learning rate rises to $10^{-3}$
-over $10{,}000$ steps, then stays constant, with no cooldown. Each run
-trains for $166{,}000$ steps, then a new forecast head trains on its
-backbone (Section~\ref{sec:forecast-head}).
+counterpart. The other settings stay the same, except for the row
+marked $^{*}$. The reference is the model of Section~\ref{sec:method}
+at width $320$, with $6$ encoder layers and $6$ forecaster layers. Its
+learning rate rises to $10^{-3}$ over $10{,}000$ steps, then stays
+constant, with no cooldown. Each run trains for $166{,}000$ steps, then
+a new forecast head trains on its backbone
+(Section~\ref{sec:forecast-head}).
+
+A second training of the reference, with another seed, scores $0.9299$
+at $166{,}000$ steps. From $50{,}000$ steps on, the two trainings differ
+by up to $0.0190$ at the same step. This is the noise of one training,
+from one pair of trainings. Four ablations are worse than the mean of
+the two trainings by more than this noise at each scored step from
+$50{,}000$ steps on: instance normalisation, no convolution, no dropout,
+and $\mathcal{L}_{\mathrm{align}}$ at distance $1$ only. For the other
+rows, the gap is within the noise at one step or more.
 
 $^{*}$Instance normalisation, as in RevIN~\citep{kim2022revin} and
 Moirai~\citep{woo2024moirai}, needs a context: one mean and one standard
@@ -17,26 +27,28 @@ deviation over the whole window would read the targets
 (Section~\ref{sec:normalisation}). Each series draws a context of one
 patch to half of its window. One mean and one standard deviation over
 the context normalise the whole window, and the losses keep only the
-anchors whose next patch comes after the context.
+anchors whose next patch comes after the context. The forecast head of
+this row trains on another split: its target is the last $15\%$ to
+$50\%$ of the window, as in uni2ts~\citep{woo2024moirai}.
 
 % The reference row is the run
 % g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k
 % (width 320, 6 + 6 layers, constant learning rate after the warmup) at 166k, seed 1, with no cooldown.
-% The scores: reports/2026-11-27_paper_ablations/results/ablation_gm_mase.csv (stop 166k).
+% The scores: reports/2026-11-27_paper_ablations/results/ablation_gm_mase.csv (stop 166k, column reference_seed2
+% for the second training). The noise and the worse rows: results/verdict_table.csv of the same folder.
 \begin{table}[!htb]
   \centering
   \caption{Ablations of our recipe. Each row replaces one change of
-    the reference, our model at width $320$ with $6$ encoder layers and $6$
-    forecaster layers, with its standard counterpart. GM-MASE on
-    the $97$ configurations of GIFT-Eval after $166{,}000$ steps; lower
-    is better.}
+    the reference with its standard counterpart. GM-MASE on the $97$
+    configurations of GIFT-Eval after $166{,}000$ steps; lower is
+    better.}
   \label{tab:ablation}
   \small
   \begin{tabular}{llll}
     \toprule
     Part & Our recipe & Replaced by & GM-MASE \\
     \midrule
-    None & Reference: our model at width $320$, $6 + 6$ layers & & $0.9303$ \\
+    None & \multicolumn{2}{l}{Reference: width $320$, $6$ encoder layers, $6$ forecaster layers} & $0.9303$ \\
     \midrule
     Data & Forked ARMA series (Sec.~\ref{sec:data}) & No synthetic series & $0.9301$ \\
     Data & Crossfade series (Sec.~\ref{sec:data}) & No crossfade series & $0.9285$ \\
@@ -55,7 +67,7 @@ anchors whose next patch comes after the context.
     Loss & SIGReg on $e$ & No SIGReg on $e$ & $0.9409$ \\
     Loss & SIGReg on $h$ & No SIGReg on $h$ & $0.9494$ \\
     Loss & $\mathcal{L}_{\mathrm{rep}}$ & No $\mathcal{L}_{\mathrm{rep}}$ & $0.9583$ \\
-    Loss & $\mathcal{L}_{\mathrm{align}}$ at distances $1$ to $4$ & Distance $1$ only & $1.0277$ \\
+    Loss & $\mathcal{L}_{\mathrm{align}}$ at distances $1$ to $4$ & Distance $1$ only (one term of four) & $1.0277$ \\
     \bottomrule
   \end{tabular}
 \end{table}

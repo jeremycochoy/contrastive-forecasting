@@ -31,30 +31,30 @@ No mixup,g166b_w320e6f6_ab03_no_mixup,100,0.664,0.9402,97
 No mixup,g166b_w320e6f6_ab03_no_mixup,125,0.6542,0.9372,97
 No mixup,g166b_w320e6f6_ab03_no_mixup,150,0.6669,0.9341,97
 No mixup,g166b_w320e6f6_ab03_no_mixup,166,0.6595,0.9366,97
-Instance norm.,g166b_w320e6f6_ab04_instnorm,10,0.7452,1.0694,97
-Instance norm.,g166b_w320e6f6_ab04_instnorm,25,0.7401,1.0769,97
-Instance norm.,g166b_w320e6f6_ab04_instnorm,50,0.7113,1.0358,97
-Instance norm.,g166b_w320e6f6_ab04_instnorm,75,0.763,1.0802,97
-Instance norm.,g166b_w320e6f6_ab04_instnorm,100,0.7366,1.0639,97
-Instance norm.,g166b_w320e6f6_ab04_instnorm,125,0.7535,1.106,97
-Instance norm.,g166b_w320e6f6_ab04_instnorm,150,0.7078,1.0225,97
-Instance norm.,g166b_w320e6f6_ab04_instnorm,166,0.7513,1.0423,97
-No time-scale emb.,g166b_w320e6f6_ab05_no_timescale,10,0.6867,0.9839,97
-No time-scale emb.,g166b_w320e6f6_ab05_no_timescale,25,0.6755,0.9566,97
-No time-scale emb.,g166b_w320e6f6_ab05_no_timescale,50,0.6712,0.9409,97
-No time-scale emb.,g166b_w320e6f6_ab05_no_timescale,75,0.6667,0.9323,97
-No time-scale emb.,g166b_w320e6f6_ab05_no_timescale,100,0.6594,0.9285,97
-No time-scale emb.,g166b_w320e6f6_ab05_no_timescale,125,0.6589,0.9299,97
-No time-scale emb.,g166b_w320e6f6_ab05_no_timescale,150,0.6588,0.932,97
-No time-scale emb.,g166b_w320e6f6_ab05_no_timescale,166,0.6575,0.9262,97
-TimesFM patch emb.,g166b_w320e6f6_ab06_timesfm_patch,10,0.691,0.9798,97
-TimesFM patch emb.,g166b_w320e6f6_ab06_timesfm_patch,25,0.6686,0.9461,97
-TimesFM patch emb.,g166b_w320e6f6_ab06_timesfm_patch,50,0.6683,0.9399,97
-TimesFM patch emb.,g166b_w320e6f6_ab06_timesfm_patch,75,0.6655,0.9319,97
-TimesFM patch emb.,g166b_w320e6f6_ab06_timesfm_patch,100,0.6711,0.9379,97
-TimesFM patch emb.,g166b_w320e6f6_ab06_timesfm_patch,125,0.672,0.9366,97
-TimesFM patch emb.,g166b_w320e6f6_ab06_timesfm_patch,150,0.6691,0.9314,97
-TimesFM patch emb.,g166b_w320e6f6_ab06_timesfm_patch,166,0.6681,0.9324,97
+Instance normalization,g166b_w320e6f6_ab04_instnorm,10,0.7452,1.0694,97
+Instance normalization,g166b_w320e6f6_ab04_instnorm,25,0.7401,1.0769,97
+Instance normalization,g166b_w320e6f6_ab04_instnorm,50,0.7113,1.0358,97
+Instance normalization,g166b_w320e6f6_ab04_instnorm,75,0.763,1.0802,97
+Instance normalization,g166b_w320e6f6_ab04_instnorm,100,0.7366,1.0639,97
+Instance normalization,g166b_w320e6f6_ab04_instnorm,125,0.7535,1.106,97
+Instance normalization,g166b_w320e6f6_ab04_instnorm,150,0.7078,1.0225,97
+Instance normalization,g166b_w320e6f6_ab04_instnorm,166,0.7513,1.0423,97
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,10,0.6867,0.9839,97
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,25,0.6755,0.9566,97
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,50,0.6712,0.9409,97
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,75,0.6667,0.9323,97
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,100,0.6594,0.9285,97
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,125,0.6589,0.9299,97
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,150,0.6588,0.932,97
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,166,0.6575,0.9262,97
+TimesFM patch embedding,g166b_w320e6f6_ab06_timesfm_patch,10,0.691,0.9798,97
+TimesFM patch embedding,g166b_w320e6f6_ab06_timesfm_patch,25,0.6686,0.9461,97
+TimesFM patch embedding,g166b_w320e6f6_ab06_timesfm_patch,50,0.6683,0.9399,97
+TimesFM patch embedding,g166b_w320e6f6_ab06_timesfm_patch,75,0.6655,0.9319,97
+TimesFM patch embedding,g166b_w320e6f6_ab06_timesfm_patch,100,0.6711,0.9379,97
+TimesFM patch embedding,g166b_w320e6f6_ab06_timesfm_patch,125,0.672,0.9366,97
+TimesFM patch embedding,g166b_w320e6f6_ab06_timesfm_patch,150,0.6691,0.9314,97
+TimesFM patch embedding,g166b_w320e6f6_ab06_timesfm_patch,166,0.6681,0.9324,97
 No sphere,g166b_w320e6f6_ab07_no_sphere,10,0.7005,0.9879,97
 No sphere,g166b_w320e6f6_ab07_no_sphere,25,0.6807,0.9588,97
 No sphere,g166b_w320e6f6_ab07_no_sphere,50,0.6695,0.9353,97

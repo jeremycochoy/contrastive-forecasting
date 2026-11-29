@@ -18,8 +18,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent.parent
 # (series of gm_crps.csv, label, colour, line style). The second reference is seed 2
-SERIES = [("Reference, seed 1", "Ours, 6+6 layers, width 320 (dark green), seed 1", "#1b7837", "-"),
-          ("Reference, seed 2", "Ours, 6+6 layers, width 320 (dark green), seed 2", "#1b7837", "--"),
+SERIES = [("Reference, seed 1", "Ours, 6+6 layers, width 320, seed 1", "#1b7837", "-"),
+          ("Reference, seed 2", "Ours, 6+6 layers, width 320, seed 2", "#1b7837", "--"),
           ("Joint loss, tau 0.3 (6+6, width 320)", "Ours, joint loss, τ = 0.3, 6+6 layers, width 320",
            "#7fbf7b", "-"),
           ("Moirai copy, width 384", "Moirai-style, width 384", "#d55e00", "-")]

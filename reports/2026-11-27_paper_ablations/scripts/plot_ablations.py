@@ -35,7 +35,7 @@ ABLATION_FF = "/home/jupyter/cf_runs/cf-482/ff"
 REF2 = "g166b_w320e6f6_ab00_ref_seed2"
 # The short label of each row, for the axes.
 LABELS = {1: "No synthetic series", 2: "No crossfade series", 3: "No mixup",
-          4: "Instance norm.", 5: "No time-scale emb.", 6: "TimesFM patch emb.",
+          4: "Instance normalization", 5: "No time-scale embedding", 6: "TimesFM patch embedding",
           7: "No sphere", 8: "No convolution", 9: "No DropKey", 10: "No dropout",
           11: "No EMA teacher", 12: "No SIGReg on $e$", 13: "No SIGReg on $h$",
           14: r"No $\mathcal{L}_{\mathrm{rep}}$",
@@ -121,29 +121,29 @@ def positions(rows):
 
 
 def plot_final(lines, out, key="gm_mase", name="GM-MASE"):
-    """The metric ``key`` of each row at 166k, with a stem from the reference line."""
+    """The metric ``key`` of each row at 166k, with a stem from the mean of the two references."""
     final = [line for line in lines if line["stop_k"] == FINAL]
     ref, ref2 = final[0]["reference"], final[0]["reference_seed2"]
     xs = positions(final)
     fig, ax = plt.subplots(figsize=(11, 5.2))
     left, right = min(xs.values()) - 0.6, max(xs.values()) + 0.5  # the lines end before their labels
     refs = [(value, seed, dash) for value, seed, dash in ((ref, 1, "--"), (ref2, 2, ":")) if value is not None]
+    base = sum(value for value, _, _ in refs) / len(refs) if refs else None
     if len(refs) == 2:
         ax.fill_between([left, right], min(ref, ref2), max(ref, ref2), color=REF_HUE, alpha=0.25, lw=0, zorder=0)
     for value, _, dash in refs:
         ax.hlines(value, left, right, color=REF_HUE, ls=dash, lw=1.5, zorder=1)
     if refs:
         labels = [f"reference, seed {seed}: {value:.4f}" for value, seed, _ in sorted(refs, reverse=True)]
-        ax.text(right + 0.2, sum(value for value, _, _ in refs) / len(refs), "\n".join(labels),
-                color=INK, fontsize=9, ha="left", va="center")
+        ax.text(right + 0.2, base, "\n".join(labels), color=INK, fontsize=9, ha="left", va="center")
     for line in final:
         x, value = xs[line["row"]], line[key]
         if value is None:
-            ax.text(x, ref if ref is not None else 1.0, "not\nscored\n", color=REF_HUE,
+            ax.text(x, base if base is not None else 1.0, "not\nscored\n", color=REF_HUE,
                     fontsize=7, ha="center", va="bottom")
             continue
-        if ref is not None:
-            ax.plot([x, x], [ref, value], color=ROW_HUE, lw=2, zorder=2)
+        if base is not None:
+            ax.plot([x, x], [base, value], color=ROW_HUE, lw=2, zorder=2)
         ax.plot(x, value, "o", color=ROW_HUE, ms=8, mec="white", mew=2, zorder=3)
     for part in dict.fromkeys(line["part"] for line in final):
         span = [xs[line["row"]] for line in final if line["part"] == part]
@@ -161,13 +161,13 @@ def plot_final(lines, out, key="gm_mase", name="GM-MASE"):
 
 
 def band(ax, ref, ref2):
-    """The noise band of one training: the area between the two reference
+    """The range of the two references: the area between the two reference
     trainings ({stop: GM-MASE} each), at the stops where both have a score."""
     ks = [k for k in STOPS if k in ref and k in ref2]
     if len(ks) > 1:
         ax.fill_between(ks, [min(ref[k], ref2[k]) for k in ks],
                         [max(ref[k], ref2[k]) for k in ks], color=REF_HUE,
-                        alpha=0.25, lw=0, zorder=0, label="noise band (2 seeds)")
+                        alpha=0.25, lw=0, zorder=0, label="range of the 2 seeds")
 
 
 def plot_steps(lines, out, key="gm_mase", name="GM-MASE"):

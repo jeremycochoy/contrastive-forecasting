@@ -1,9 +1,10 @@
 """The verdict table of paper_ablations.md (#482), from results/verdict_table.csv
 (scripts/verdict_table.py): replaces the table at the end of the report.
 
-The columns: the change, the GM-MASE at 166k, its gap to the reference at 166k, its mean gap
-from 50k on, its stops above the reference, its verdict with the noise, and the same four
-for the GM-CRPS (value, gap and verdict). A row with no 166k score gives "not scored yet".
+The columns: the change, the GM-MASE at 166k, its gap (the row minus the mean of the two
+references) at 166k, its mean gap from 50k on, its stops above this mean, its verdict with the
+noise, and the value, gap and verdict of the GM-CRPS. A row with no 166k score gives
+"not scored yet".
 Two labels state what the row changes besides its name (notes on the rows in EXECUTION_LOG.md).
 
 Usage: python3 report_table.py [--report <paper_ablations.md>] [--table <verdict_table.csv>]
@@ -13,7 +14,9 @@ import csv
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-EXTRA = {"Instance norm.": "Instance normalization (also changes the loss anchors, and trains the head on the uni2ts split)",
+EXTRA = {"Instance normalization":
+         "Instance normalization (the losses keep only the anchors whose next patch comes after the context, "
+         "and the head trains on the uni2ts split between context and target)",
          "L_align at distance 1": "L_align at distance 1 (removes 3 of the 4 align terms)"}
 
 
@@ -28,8 +31,10 @@ def build(path):
     names = list(dict.fromkeys(name for name, _ in data))
     mase = data[(names[0], "gm_mase")]
     crps = data[(names[0], "gm_crps")]
-    lines = ["| Change | GM-MASE, 166k | Gap to the reference | Mean gap from 50k on | Stops above the reference | "
-             f"GM-MASE verdict (noise of one training: {mase['noise']}) | GM-CRPS, 166k | Gap to the reference | "
+    lines = ["| Change | GM-MASE, 166k | GM-MASE gap, 166k (row minus the mean of the two references) | "
+             "Mean GM-MASE gap from 50k on | GM-MASE stops above the mean of the two references | "
+             "GM-MASE verdict (noise of one training, the largest gap between the two references from 50k on: "
+             f"{mase['noise']}) | GM-CRPS, 166k | GM-CRPS gap, 166k | "
              f"GM-CRPS verdict (noise of one training: {crps['noise']}) |",
              "|---|---|---|---|---|---|---|---|---|"]
     for name in names:
