@@ -126,16 +126,16 @@ def plot_final(lines, out, key="gm_mase", name="GM-MASE"):
     ref, ref2 = final[0]["reference"], final[0]["reference_seed2"]
     xs = positions(final)
     fig, ax = plt.subplots(figsize=(11, 5.2))
-    if ref is not None and ref2 is not None:
-        ax.axhspan(min(ref, ref2), max(ref, ref2), color=REF_HUE, alpha=0.25, lw=0, zorder=0)
-    # The label of the higher reference line goes above it, the other below.
-    for value, other, seed, dash in ((ref, ref2, 1, "--"), (ref2, ref, 2, ":")):
-        if value is None:
-            continue
-        ax.axhline(value, color=REF_HUE, ls=dash, lw=1.5, zorder=1)
-        above = other is None or value >= other
-        ax.text(max(xs.values()) + 0.7, value, f"reference, seed {seed}: {value:.4f}",
-                color=INK, fontsize=9, ha="left", va="bottom" if above else "top")
+    left, right = min(xs.values()) - 0.6, max(xs.values()) + 0.5  # the lines end before their labels
+    refs = [(value, seed, dash) for value, seed, dash in ((ref, 1, "--"), (ref2, 2, ":")) if value is not None]
+    if len(refs) == 2:
+        ax.fill_between([left, right], min(ref, ref2), max(ref, ref2), color=REF_HUE, alpha=0.25, lw=0, zorder=0)
+    for value, _, dash in refs:
+        ax.hlines(value, left, right, color=REF_HUE, ls=dash, lw=1.5, zorder=1)
+    if refs:
+        labels = [f"reference, seed {seed}: {value:.4f}" for value, seed, _ in sorted(refs, reverse=True)]
+        ax.text(right + 0.2, sum(value for value, _, _ in refs) / len(refs), "\n".join(labels),
+                color=INK, fontsize=9, ha="left", va="center")
     for line in final:
         x, value = xs[line["row"]], line[key]
         if value is None:

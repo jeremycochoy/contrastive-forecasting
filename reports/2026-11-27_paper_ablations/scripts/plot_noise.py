@@ -123,6 +123,7 @@ def plot_gaps(ax, kinds, name="GM-MASE", level=None):
         ax.text(level, len(kinds) - 0.42, f"noise of the verdicts: {level:.4f} ", color=INK,
                 fontsize=8.5, ha="right", va="center")
     ax.set_yticks(range(len(kinds)), names)
+    ax.xaxis.set_major_locator(plt.MaxNLocator(5))
     ax.set_ylim(-0.6, len(kinds) - 0.3)
     ax.set_xlabel(f"size of the gap in {name}", color=INK)
     ax.set_title("How far two scores of the same recipe differ", color=INK, fontsize=11)

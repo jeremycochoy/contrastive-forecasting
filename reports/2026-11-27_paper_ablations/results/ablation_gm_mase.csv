@@ -5,133 +5,133 @@ row,run,part,ours,replaced,stop_k,gm_mase,reference,reference_seed2
 1,g166b_w320e6f6_ab01_no_synth,Data,Forked ARMA series,No synthetic series,75,0.9285,0.9336,0.9396
 1,g166b_w320e6f6_ab01_no_synth,Data,Forked ARMA series,No synthetic series,100,0.9367,0.9345,0.9455
 1,g166b_w320e6f6_ab01_no_synth,Data,Forked ARMA series,No synthetic series,125,0.9274,0.9412,0.9431
-1,g166b_w320e6f6_ab01_no_synth,Data,Forked ARMA series,No synthetic series,150,0.9212,0.926,
-1,g166b_w320e6f6_ab01_no_synth,Data,Forked ARMA series,No synthetic series,166,0.9301,0.9303,
+1,g166b_w320e6f6_ab01_no_synth,Data,Forked ARMA series,No synthetic series,150,0.9212,0.926,0.945
+1,g166b_w320e6f6_ab01_no_synth,Data,Forked ARMA series,No synthetic series,166,0.9301,0.9303,0.9299
 2,g166b_w320e6f6_ab02_no_crossfade,Data,Crossfade series,No crossfade series,10,0.9825,0.9863,0.9748
 2,g166b_w320e6f6_ab02_no_crossfade,Data,Crossfade series,No crossfade series,25,0.9631,0.951,0.9445
 2,g166b_w320e6f6_ab02_no_crossfade,Data,Crossfade series,No crossfade series,50,0.9544,0.9325,0.939
 2,g166b_w320e6f6_ab02_no_crossfade,Data,Crossfade series,No crossfade series,75,0.934,0.9336,0.9396
 2,g166b_w320e6f6_ab02_no_crossfade,Data,Crossfade series,No crossfade series,100,0.9296,0.9345,0.9455
 2,g166b_w320e6f6_ab02_no_crossfade,Data,Crossfade series,No crossfade series,125,0.9321,0.9412,0.9431
-2,g166b_w320e6f6_ab02_no_crossfade,Data,Crossfade series,No crossfade series,150,0.9313,0.926,
-2,g166b_w320e6f6_ab02_no_crossfade,Data,Crossfade series,No crossfade series,166,0.9285,0.9303,
+2,g166b_w320e6f6_ab02_no_crossfade,Data,Crossfade series,No crossfade series,150,0.9313,0.926,0.945
+2,g166b_w320e6f6_ab02_no_crossfade,Data,Crossfade series,No crossfade series,166,0.9285,0.9303,0.9299
 3,g166b_w320e6f6_ab03_no_mixup,Data,"Mixup, p = 0.3",No mixup,10,0.9793,0.9863,0.9748
 3,g166b_w320e6f6_ab03_no_mixup,Data,"Mixup, p = 0.3",No mixup,25,0.9606,0.951,0.9445
 3,g166b_w320e6f6_ab03_no_mixup,Data,"Mixup, p = 0.3",No mixup,50,0.9461,0.9325,0.939
 3,g166b_w320e6f6_ab03_no_mixup,Data,"Mixup, p = 0.3",No mixup,75,0.9446,0.9336,0.9396
 3,g166b_w320e6f6_ab03_no_mixup,Data,"Mixup, p = 0.3",No mixup,100,0.9402,0.9345,0.9455
 3,g166b_w320e6f6_ab03_no_mixup,Data,"Mixup, p = 0.3",No mixup,125,0.9372,0.9412,0.9431
-3,g166b_w320e6f6_ab03_no_mixup,Data,"Mixup, p = 0.3",No mixup,150,0.9341,0.926,
-3,g166b_w320e6f6_ab03_no_mixup,Data,"Mixup, p = 0.3",No mixup,166,0.9366,0.9303,
+3,g166b_w320e6f6_ab03_no_mixup,Data,"Mixup, p = 0.3",No mixup,150,0.9341,0.926,0.945
+3,g166b_w320e6f6_ab03_no_mixup,Data,"Mixup, p = 0.3",No mixup,166,0.9366,0.9303,0.9299
 4,g166b_w320e6f6_ab04_instnorm,Input,EWMA normalisation,Instance normalisation with no target leak,10,1.0694,0.9863,0.9748
 4,g166b_w320e6f6_ab04_instnorm,Input,EWMA normalisation,Instance normalisation with no target leak,25,1.0769,0.951,0.9445
 4,g166b_w320e6f6_ab04_instnorm,Input,EWMA normalisation,Instance normalisation with no target leak,50,1.0358,0.9325,0.939
 4,g166b_w320e6f6_ab04_instnorm,Input,EWMA normalisation,Instance normalisation with no target leak,75,1.0802,0.9336,0.9396
 4,g166b_w320e6f6_ab04_instnorm,Input,EWMA normalisation,Instance normalisation with no target leak,100,1.0639,0.9345,0.9455
 4,g166b_w320e6f6_ab04_instnorm,Input,EWMA normalisation,Instance normalisation with no target leak,125,1.106,0.9412,0.9431
-4,g166b_w320e6f6_ab04_instnorm,Input,EWMA normalisation,Instance normalisation with no target leak,150,1.0225,0.926,
-4,g166b_w320e6f6_ab04_instnorm,Input,EWMA normalisation,Instance normalisation with no target leak,166,1.0423,0.9303,
+4,g166b_w320e6f6_ab04_instnorm,Input,EWMA normalisation,Instance normalisation with no target leak,150,1.0225,0.926,0.945
+4,g166b_w320e6f6_ab04_instnorm,Input,EWMA normalisation,Instance normalisation with no target leak,166,1.0423,0.9303,0.9299
 5,g166b_w320e6f6_ab05_no_timescale,Input,Time-scale embedding,No time-scale embedding,10,0.9839,0.9863,0.9748
 5,g166b_w320e6f6_ab05_no_timescale,Input,Time-scale embedding,No time-scale embedding,25,0.9566,0.951,0.9445
 5,g166b_w320e6f6_ab05_no_timescale,Input,Time-scale embedding,No time-scale embedding,50,0.9409,0.9325,0.939
 5,g166b_w320e6f6_ab05_no_timescale,Input,Time-scale embedding,No time-scale embedding,75,0.9323,0.9336,0.9396
 5,g166b_w320e6f6_ab05_no_timescale,Input,Time-scale embedding,No time-scale embedding,100,0.9285,0.9345,0.9455
 5,g166b_w320e6f6_ab05_no_timescale,Input,Time-scale embedding,No time-scale embedding,125,0.9299,0.9412,0.9431
-5,g166b_w320e6f6_ab05_no_timescale,Input,Time-scale embedding,No time-scale embedding,150,0.932,0.926,
-5,g166b_w320e6f6_ab05_no_timescale,Input,Time-scale embedding,No time-scale embedding,166,0.9262,0.9303,
+5,g166b_w320e6f6_ab05_no_timescale,Input,Time-scale embedding,No time-scale embedding,150,0.932,0.926,0.945
+5,g166b_w320e6f6_ab05_no_timescale,Input,Time-scale embedding,No time-scale embedding,166,0.9262,0.9303,0.9299
 6,g166b_w320e6f6_ab06_timesfm_patch,Input,GRU patch embedding,Residual block of TimesFM,10,0.9798,0.9863,0.9748
 6,g166b_w320e6f6_ab06_timesfm_patch,Input,GRU patch embedding,Residual block of TimesFM,25,0.9461,0.951,0.9445
 6,g166b_w320e6f6_ab06_timesfm_patch,Input,GRU patch embedding,Residual block of TimesFM,50,0.9399,0.9325,0.939
 6,g166b_w320e6f6_ab06_timesfm_patch,Input,GRU patch embedding,Residual block of TimesFM,75,0.9319,0.9336,0.9396
 6,g166b_w320e6f6_ab06_timesfm_patch,Input,GRU patch embedding,Residual block of TimesFM,100,0.9379,0.9345,0.9455
 6,g166b_w320e6f6_ab06_timesfm_patch,Input,GRU patch embedding,Residual block of TimesFM,125,0.9366,0.9412,0.9431
-6,g166b_w320e6f6_ab06_timesfm_patch,Input,GRU patch embedding,Residual block of TimesFM,150,0.9314,0.926,
-6,g166b_w320e6f6_ab06_timesfm_patch,Input,GRU patch embedding,Residual block of TimesFM,166,0.9324,0.9303,
+6,g166b_w320e6f6_ab06_timesfm_patch,Input,GRU patch embedding,Residual block of TimesFM,150,0.9314,0.926,0.945
+6,g166b_w320e6f6_ab06_timesfm_patch,Input,GRU patch embedding,Residual block of TimesFM,166,0.9324,0.9303,0.9299
 7,g166b_w320e6f6_ab07_no_sphere,Model,Latent sphere after each stage,No sphere,10,0.9879,0.9863,0.9748
 7,g166b_w320e6f6_ab07_no_sphere,Model,Latent sphere after each stage,No sphere,25,0.9588,0.951,0.9445
 7,g166b_w320e6f6_ab07_no_sphere,Model,Latent sphere after each stage,No sphere,50,0.9353,0.9325,0.939
 7,g166b_w320e6f6_ab07_no_sphere,Model,Latent sphere after each stage,No sphere,75,0.9383,0.9336,0.9396
 7,g166b_w320e6f6_ab07_no_sphere,Model,Latent sphere after each stage,No sphere,100,0.9296,0.9345,0.9455
 7,g166b_w320e6f6_ab07_no_sphere,Model,Latent sphere after each stage,No sphere,125,0.9294,0.9412,0.9431
-7,g166b_w320e6f6_ab07_no_sphere,Model,Latent sphere after each stage,No sphere,150,0.9322,0.926,
-7,g166b_w320e6f6_ab07_no_sphere,Model,Latent sphere after each stage,No sphere,166,0.9425,0.9303,
+7,g166b_w320e6f6_ab07_no_sphere,Model,Latent sphere after each stage,No sphere,150,0.9322,0.926,0.945
+7,g166b_w320e6f6_ab07_no_sphere,Model,Latent sphere after each stage,No sphere,166,0.9425,0.9303,0.9299
 8,g166b_w320e6f6_ab08_no_conv,Model,Depthwise causal convolution,No convolution,10,1.0463,0.9863,0.9748
 8,g166b_w320e6f6_ab08_no_conv,Model,Depthwise causal convolution,No convolution,25,1.0129,0.951,0.9445
 8,g166b_w320e6f6_ab08_no_conv,Model,Depthwise causal convolution,No convolution,50,1.0016,0.9325,0.939
 8,g166b_w320e6f6_ab08_no_conv,Model,Depthwise causal convolution,No convolution,75,1.0131,0.9336,0.9396
 8,g166b_w320e6f6_ab08_no_conv,Model,Depthwise causal convolution,No convolution,100,0.9998,0.9345,0.9455
 8,g166b_w320e6f6_ab08_no_conv,Model,Depthwise causal convolution,No convolution,125,0.9994,0.9412,0.9431
-8,g166b_w320e6f6_ab08_no_conv,Model,Depthwise causal convolution,No convolution,150,1.0112,0.926,
-8,g166b_w320e6f6_ab08_no_conv,Model,Depthwise causal convolution,No convolution,166,1.0083,0.9303,
+8,g166b_w320e6f6_ab08_no_conv,Model,Depthwise causal convolution,No convolution,150,1.0112,0.926,0.945
+8,g166b_w320e6f6_ab08_no_conv,Model,Depthwise causal convolution,No convolution,166,1.0083,0.9303,0.9299
 9,g166b_w320e6f6_ab09_no_dropkey,Model,"DropKey in the encoder, p = 0.7",No DropKey,10,0.9918,0.9863,0.9748
 9,g166b_w320e6f6_ab09_no_dropkey,Model,"DropKey in the encoder, p = 0.7",No DropKey,25,0.9672,0.951,0.9445
 9,g166b_w320e6f6_ab09_no_dropkey,Model,"DropKey in the encoder, p = 0.7",No DropKey,50,0.9458,0.9325,0.939
 9,g166b_w320e6f6_ab09_no_dropkey,Model,"DropKey in the encoder, p = 0.7",No DropKey,75,0.9308,0.9336,0.9396
 9,g166b_w320e6f6_ab09_no_dropkey,Model,"DropKey in the encoder, p = 0.7",No DropKey,100,0.9302,0.9345,0.9455
 9,g166b_w320e6f6_ab09_no_dropkey,Model,"DropKey in the encoder, p = 0.7",No DropKey,125,0.9232,0.9412,0.9431
-9,g166b_w320e6f6_ab09_no_dropkey,Model,"DropKey in the encoder, p = 0.7",No DropKey,150,0.9241,0.926,
-9,g166b_w320e6f6_ab09_no_dropkey,Model,"DropKey in the encoder, p = 0.7",No DropKey,166,0.9349,0.9303,
+9,g166b_w320e6f6_ab09_no_dropkey,Model,"DropKey in the encoder, p = 0.7",No DropKey,150,0.9241,0.926,0.945
+9,g166b_w320e6f6_ab09_no_dropkey,Model,"DropKey in the encoder, p = 0.7",No DropKey,166,0.9349,0.9303,0.9299
 10,g166b_w320e6f6_ab10_no_dropout,Model,Dropout of 0.1 in the blocks,No dropout,10,1.0569,0.9863,0.9748
 10,g166b_w320e6f6_ab10_no_dropout,Model,Dropout of 0.1 in the blocks,No dropout,25,1.0409,0.951,0.9445
 10,g166b_w320e6f6_ab10_no_dropout,Model,Dropout of 0.1 in the blocks,No dropout,50,1.0202,0.9325,0.939
 10,g166b_w320e6f6_ab10_no_dropout,Model,Dropout of 0.1 in the blocks,No dropout,75,1.0267,0.9336,0.9396
 10,g166b_w320e6f6_ab10_no_dropout,Model,Dropout of 0.1 in the blocks,No dropout,100,0.9988,0.9345,0.9455
 10,g166b_w320e6f6_ab10_no_dropout,Model,Dropout of 0.1 in the blocks,No dropout,125,0.9742,0.9412,0.9431
-10,g166b_w320e6f6_ab10_no_dropout,Model,Dropout of 0.1 in the blocks,No dropout,150,0.9736,0.926,
-10,g166b_w320e6f6_ab10_no_dropout,Model,Dropout of 0.1 in the blocks,No dropout,166,0.9868,0.9303,
+10,g166b_w320e6f6_ab10_no_dropout,Model,Dropout of 0.1 in the blocks,No dropout,150,0.9736,0.926,0.945
+10,g166b_w320e6f6_ab10_no_dropout,Model,Dropout of 0.1 in the blocks,No dropout,166,0.9868,0.9303,0.9299
 11,g166b_w320e6f6_ab11_no_ema,Loss,EMA teacher,Student targets with stop-gradient,10,1.0268,0.9863,0.9748
 11,g166b_w320e6f6_ab11_no_ema,Loss,EMA teacher,Student targets with stop-gradient,25,0.9731,0.951,0.9445
 11,g166b_w320e6f6_ab11_no_ema,Loss,EMA teacher,Student targets with stop-gradient,50,0.9558,0.9325,0.939
 11,g166b_w320e6f6_ab11_no_ema,Loss,EMA teacher,Student targets with stop-gradient,75,0.9599,0.9336,0.9396
 11,g166b_w320e6f6_ab11_no_ema,Loss,EMA teacher,Student targets with stop-gradient,100,0.9537,0.9345,0.9455
 11,g166b_w320e6f6_ab11_no_ema,Loss,EMA teacher,Student targets with stop-gradient,125,0.9465,0.9412,0.9431
-11,g166b_w320e6f6_ab11_no_ema,Loss,EMA teacher,Student targets with stop-gradient,150,0.9462,0.926,
-11,g166b_w320e6f6_ab11_no_ema,Loss,EMA teacher,Student targets with stop-gradient,166,0.9574,0.9303,
+11,g166b_w320e6f6_ab11_no_ema,Loss,EMA teacher,Student targets with stop-gradient,150,0.9462,0.926,0.945
+11,g166b_w320e6f6_ab11_no_ema,Loss,EMA teacher,Student targets with stop-gradient,166,0.9574,0.9303,0.9299
 12,g166b_w320e6f6_ab12_no_sigreg_e,Loss,SIGReg on e,No SIGReg on e,10,0.9815,0.9863,0.9748
 12,g166b_w320e6f6_ab12_no_sigreg_e,Loss,SIGReg on e,No SIGReg on e,25,0.9479,0.951,0.9445
 12,g166b_w320e6f6_ab12_no_sigreg_e,Loss,SIGReg on e,No SIGReg on e,50,0.9546,0.9325,0.939
 12,g166b_w320e6f6_ab12_no_sigreg_e,Loss,SIGReg on e,No SIGReg on e,75,0.9524,0.9336,0.9396
 12,g166b_w320e6f6_ab12_no_sigreg_e,Loss,SIGReg on e,No SIGReg on e,100,0.9356,0.9345,0.9455
 12,g166b_w320e6f6_ab12_no_sigreg_e,Loss,SIGReg on e,No SIGReg on e,125,0.9307,0.9412,0.9431
-12,g166b_w320e6f6_ab12_no_sigreg_e,Loss,SIGReg on e,No SIGReg on e,150,0.938,0.926,
-12,g166b_w320e6f6_ab12_no_sigreg_e,Loss,SIGReg on e,No SIGReg on e,166,0.9409,0.9303,
+12,g166b_w320e6f6_ab12_no_sigreg_e,Loss,SIGReg on e,No SIGReg on e,150,0.938,0.926,0.945
+12,g166b_w320e6f6_ab12_no_sigreg_e,Loss,SIGReg on e,No SIGReg on e,166,0.9409,0.9303,0.9299
 13,g166b_w320e6f6_ab13_no_sigreg_h,Loss,SIGReg on h,No SIGReg on h,10,1.0099,0.9863,0.9748
 13,g166b_w320e6f6_ab13_no_sigreg_h,Loss,SIGReg on h,No SIGReg on h,25,1.0017,0.951,0.9445
 13,g166b_w320e6f6_ab13_no_sigreg_h,Loss,SIGReg on h,No SIGReg on h,50,0.9743,0.9325,0.939
 13,g166b_w320e6f6_ab13_no_sigreg_h,Loss,SIGReg on h,No SIGReg on h,75,0.9529,0.9336,0.9396
 13,g166b_w320e6f6_ab13_no_sigreg_h,Loss,SIGReg on h,No SIGReg on h,100,0.9426,0.9345,0.9455
 13,g166b_w320e6f6_ab13_no_sigreg_h,Loss,SIGReg on h,No SIGReg on h,125,0.9592,0.9412,0.9431
-13,g166b_w320e6f6_ab13_no_sigreg_h,Loss,SIGReg on h,No SIGReg on h,150,0.9594,0.926,
-13,g166b_w320e6f6_ab13_no_sigreg_h,Loss,SIGReg on h,No SIGReg on h,166,0.9494,0.9303,
+13,g166b_w320e6f6_ab13_no_sigreg_h,Loss,SIGReg on h,No SIGReg on h,150,0.9594,0.926,0.945
+13,g166b_w320e6f6_ab13_no_sigreg_h,Loss,SIGReg on h,No SIGReg on h,166,0.9494,0.9303,0.9299
 14,g166b_w320e6f6_ab14_no_lrep,Loss,L_rep,No L_rep,10,1.0004,0.9863,0.9748
 14,g166b_w320e6f6_ab14_no_lrep,Loss,L_rep,No L_rep,25,0.9587,0.951,0.9445
 14,g166b_w320e6f6_ab14_no_lrep,Loss,L_rep,No L_rep,50,0.9436,0.9325,0.939
 14,g166b_w320e6f6_ab14_no_lrep,Loss,L_rep,No L_rep,75,0.9361,0.9336,0.9396
 14,g166b_w320e6f6_ab14_no_lrep,Loss,L_rep,No L_rep,100,0.9293,0.9345,0.9455
 14,g166b_w320e6f6_ab14_no_lrep,Loss,L_rep,No L_rep,125,0.9423,0.9412,0.9431
-14,g166b_w320e6f6_ab14_no_lrep,Loss,L_rep,No L_rep,150,0.9389,0.926,
-14,g166b_w320e6f6_ab14_no_lrep,Loss,L_rep,No L_rep,166,0.9583,0.9303,
+14,g166b_w320e6f6_ab14_no_lrep,Loss,L_rep,No L_rep,150,0.9389,0.926,0.945
+14,g166b_w320e6f6_ab14_no_lrep,Loss,L_rep,No L_rep,166,0.9583,0.9303,0.9299
 15,g166b_w320e6f6_ab15_align_d1,Loss,L_align at distances 1 to 4,Distance 1 only,10,1.0528,0.9863,0.9748
 15,g166b_w320e6f6_ab15_align_d1,Loss,L_align at distances 1 to 4,Distance 1 only,25,1.0965,0.951,0.9445
 15,g166b_w320e6f6_ab15_align_d1,Loss,L_align at distances 1 to 4,Distance 1 only,50,1.0499,0.9325,0.939
 15,g166b_w320e6f6_ab15_align_d1,Loss,L_align at distances 1 to 4,Distance 1 only,75,1.0212,0.9336,0.9396
 15,g166b_w320e6f6_ab15_align_d1,Loss,L_align at distances 1 to 4,Distance 1 only,100,0.9962,0.9345,0.9455
 15,g166b_w320e6f6_ab15_align_d1,Loss,L_align at distances 1 to 4,Distance 1 only,125,1.0207,0.9412,0.9431
-15,g166b_w320e6f6_ab15_align_d1,Loss,L_align at distances 1 to 4,Distance 1 only,150,1.0254,0.926,
-15,g166b_w320e6f6_ab15_align_d1,Loss,L_align at distances 1 to 4,Distance 1 only,166,1.0277,0.9303,
+15,g166b_w320e6f6_ab15_align_d1,Loss,L_align at distances 1 to 4,Distance 1 only,150,1.0254,0.926,0.945
+15,g166b_w320e6f6_ab15_align_d1,Loss,L_align at distances 1 to 4,Distance 1 only,166,1.0277,0.9303,0.9299
 16,g166b_w320e6f6_ab16_no_ema_no_lrep,Loss,EMA teacher and L_rep,No EMA teacher and no L_rep,10,1.0278,0.9863,0.9748
 16,g166b_w320e6f6_ab16_no_ema_no_lrep,Loss,EMA teacher and L_rep,No EMA teacher and no L_rep,25,0.9666,0.951,0.9445
 16,g166b_w320e6f6_ab16_no_ema_no_lrep,Loss,EMA teacher and L_rep,No EMA teacher and no L_rep,50,0.9479,0.9325,0.939
 16,g166b_w320e6f6_ab16_no_ema_no_lrep,Loss,EMA teacher and L_rep,No EMA teacher and no L_rep,75,0.9568,0.9336,0.9396
 16,g166b_w320e6f6_ab16_no_ema_no_lrep,Loss,EMA teacher and L_rep,No EMA teacher and no L_rep,100,0.9558,0.9345,0.9455
 16,g166b_w320e6f6_ab16_no_ema_no_lrep,Loss,EMA teacher and L_rep,No EMA teacher and no L_rep,125,0.952,0.9412,0.9431
-16,g166b_w320e6f6_ab16_no_ema_no_lrep,Loss,EMA teacher and L_rep,No EMA teacher and no L_rep,150,0.9441,0.926,
-16,g166b_w320e6f6_ab16_no_ema_no_lrep,Loss,EMA teacher and L_rep,No EMA teacher and no L_rep,166,0.9542,0.9303,
+16,g166b_w320e6f6_ab16_no_ema_no_lrep,Loss,EMA teacher and L_rep,No EMA teacher and no L_rep,150,0.9441,0.926,0.945
+16,g166b_w320e6f6_ab16_no_ema_no_lrep,Loss,EMA teacher and L_rep,No EMA teacher and no L_rep,166,0.9542,0.9303,0.9299
 17,g166b_w320e6f6_ab17_no_sigreg,Loss,SIGReg on e and on h,No SIGReg,10,0.9886,0.9863,0.9748
 17,g166b_w320e6f6_ab17_no_sigreg,Loss,SIGReg on e and on h,No SIGReg,25,0.9792,0.951,0.9445
 17,g166b_w320e6f6_ab17_no_sigreg,Loss,SIGReg on e and on h,No SIGReg,50,0.9616,0.9325,0.939
 17,g166b_w320e6f6_ab17_no_sigreg,Loss,SIGReg on e and on h,No SIGReg,75,0.9448,0.9336,0.9396
 17,g166b_w320e6f6_ab17_no_sigreg,Loss,SIGReg on e and on h,No SIGReg,100,0.9472,0.9345,0.9455
 17,g166b_w320e6f6_ab17_no_sigreg,Loss,SIGReg on e and on h,No SIGReg,125,0.9501,0.9412,0.9431
-17,g166b_w320e6f6_ab17_no_sigreg,Loss,SIGReg on e and on h,No SIGReg,150,,0.926,
-17,g166b_w320e6f6_ab17_no_sigreg,Loss,SIGReg on e and on h,No SIGReg,166,,0.9303,
+17,g166b_w320e6f6_ab17_no_sigreg,Loss,SIGReg on e and on h,No SIGReg,150,0.9527,0.926,0.945
+17,g166b_w320e6f6_ab17_no_sigreg,Loss,SIGReg on e and on h,No SIGReg,166,0.9501,0.9303,0.9299
