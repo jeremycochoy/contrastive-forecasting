@@ -73,6 +73,7 @@ _DEFAULT_PULSE_WIDTH = 1
 # we *do* normalise it post-cumsum to a random target-std (per user OK)
 # so cumsum at T=1024 doesn't dominate the mix by an order of magnitude.
 _DEFAULT_SLOPE_STD = 0.003
+_SLOPE_WINDOW = 1024  # the length of the rows that 0.003 is for
 _DEFAULT_ARMA_DIMENSION = 8
 _DEFAULT_ARMA_TARGET_STD_RANGE = (0.5, 3.0)
 _DEFAULT_P_ARMA = 0.5
@@ -90,6 +91,17 @@ _DEFAULT_FREE_SPP_RANGE = (4.0, 512.0)  # log-uniform; T_raw=1024 → up to T/2
 # pathological polynomials; in practice the unit-disk + 1/(1+ε) shrink
 # keeps this rare.
 _ARMA_RETRY_LIMIT = 4
+
+
+def composite_slope_std(window: int) -> float:
+    """The ``slope_std`` of a composite row of ``window`` values (#489):
+    0.003 * 1,024 / ``window``.
+
+    The trend is the sum of its slopes, thus it increases with the window. The
+    default 0.003 is for rows of 1,024 values. With this value, the trend has
+    the size of that trend at each window, as in the Timestral composite run.
+    """
+    return _DEFAULT_SLOPE_STD * _SLOPE_WINDOW / window
 
 
 def _as_rng(seed_or_rng) -> Generator:
