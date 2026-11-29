@@ -145,6 +145,29 @@ At 150k and 166k, its score is higher than the scores of the three other green r
 `results/scores_6p6.tsv` holds the GM-Relative MASE of each 6 + 6 run and of MPE at each stop, with the names of the runs.
 It gives the score on the 97 configs and on the short, medium and long horizons.
 
+## MPE at 2 times the data
+
+![GM-Relative MASE of MPE and of MPE at 2 times the data](plots/mpe2x.png)
+
+MPE 2x trains the model of MPE again with 2 times the training data: 332k steps, 2 times the 166k steps of MPE.
+MPE 2x has 256 rows at each step, and MPE has 259.
+The two runs use the schedule of Moirai: a warmup of 10k steps to 1e-3, then one cosine to 0 at the last step.
+The two runs get the same scoring: the A2V strategy with the value heads of each run, on the 97 configs.
+At 332k, MPE 2x gets 0.9275, its lowest score.
+MPE gets its lowest score, 0.9362, at 166k.
+At 332k, MPE 2x is lower than MPE at 166k on each horizon.
+MPE 2x gets 0.8384 on the short horizons, 1.0455 on the medium horizons and 1.0719 on the long horizons.
+MPE gets 0.8495, 1.0516 and 1.0751 on the same horizons.
+MPE 2x gets 0.9629 at 166k.
+At this step, its learning rate is approximately half of its peak, and the learning rate of MPE is 0.
+
+Green at width 320 trains for 166k steps, half the steps of MPE 2x.
+It gets its lowest score, 0.9260, at 150k, and 0.9303 at 166k.
+Green is lower than MPE 2x on the long horizons, and higher on the medium horizons.
+On the long horizons, green gets 1.0420 at 150k and 1.0308 at 166k, and MPE 2x gets 1.0719 at 332k.
+On the medium horizons, green gets 1.0731 at 150k and 1.0642 at 166k, and MPE 2x gets 1.0455 at 332k.
+`results/mpe2x_scores.tsv` holds the values of the figure.
+
 ## Pink: the teacher EMA 2 times slower
 
 ![GM-Relative MASE of pink with the teacher EMA 0.99995 and 0.999975, and of their cooldowns](plots/pink_ema.png)
