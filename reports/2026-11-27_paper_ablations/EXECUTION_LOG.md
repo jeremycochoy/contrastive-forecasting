@@ -1,7 +1,7 @@
 # Execution log: the paper ablations (#482)
 
-This file is the plan of the runs and the record of the checks. The report
-file comes later.
+This file is the plan of the runs and the record of the checks. The report is
+`paper_ablations.md`.
 
 ## The code
 
@@ -281,11 +281,11 @@ misses: a follower that waits for a checkpoint writes its log only each
 - A window has 1,024 values, so 64 patches. The GIFT stream does not read
   `--t-raw 4096`.
 
-## Risks
+## Risks, and their outcome
 
 - Row 4 has no window filter: a short context can give values of |z| in the
-  hundreds after the context. If the run stops with NaN, a fallback is the
-  filter of Moirai 2.0 (`--meanstd-z-max 100`), as a stated change.
+  hundreds after the context. Its loss has no NaN and no infinite value, so
+  the run used no filter.
 - The noise of one training comes from two full trainings of the reference
   recipe (seed 1 and seed 2) at the same stop: `results/verdict_table.csv`
   (scripts/verdict_table.py) gives each row its gap to the mean of the two
@@ -296,11 +296,10 @@ misses: a follower that waits for a checkpoint writes its log only each
   noise with its own progress.
 - Row 4 trains on the row path of the trainer (`contrastive_objective`), as
   each meanstd run does. On the reference flags this path gives the losses
-  of `forward_step` (`results/rowpath_cpu.txt`). Its GPU memory and speed on
-  the box are not known yet.
+  of `forward_step` (`results/rowpath_cpu.txt`).
 - Row 6 has no layer normalisation after the patch encoder. At the start,
   SIGReg on e is about 110, against 12.5 for row 4
-  (`results/rows_cpu_r2.txt`). Watch its first steps after the warmup.
+  (`results/rows_cpu_r2.txt`). Its loss has no NaN and no infinite value.
 
 ## Two extra runs of the user (11-28)
 
