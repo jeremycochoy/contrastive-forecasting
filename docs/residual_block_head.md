@@ -21,20 +21,24 @@ With these flags absent, each head trains as before, bit for bit.
 ## The head
 
 `ResidualBlockQuantileHead` in `src/forecasting_head.py` is the residual
-block of TimesFM in the other direction, with no layer normalisation. One
-latent of width H gives 9 quantiles of 16 values:
+block of TimesFM in the other direction. One latent of width H gives 9
+quantiles of 16 values:
 
 ```
-out = output_layer(SiLU(hidden_layer(x))) + residual_layer(x)
+out = output_layer(SiLU(hidden_layer(norm(x)))) + residual_layer(x)
 ```
 
-With `--head-blocks 2` and more, the first blocks add to the latent, as the
-FFN layers of a transformer. The last block is the one above:
+With `--head-blocks N`, N - 1 blocks come before it. They add to the latent, as
+the FFN layers of a transformer:
 
 ```
-x = x + output_layer(SiLU(hidden_layer(x)))          # N - 1 times
-out = output_layer(SiLU(hidden_layer(x))) + residual_layer(x)
+x = sphere(x + output_layer(SiLU(hidden_layer(norm(x)))))
 ```
+
+By default there is no `norm` and no `sphere`. With `--head-norm layer`, `norm`
+is a LayerNorm in each block, also the last one. With `--head-norm sphere`, the
+latent goes back to the norm √H after each block that adds to it. The last
+block has no sphere, so this flag needs 2 blocks or more.
 
 The output at position t depends on the latent at position t only. The head
 trains on the forecast latent f_t of the frozen backbone, and its target is

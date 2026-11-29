@@ -491,13 +491,14 @@ def build_head(args, head_config, forecast_len):
                 "linear-probe MSE (point)")
     if args.head_arch == "resblock":
         hidden, blocks = args.head_hidden_dim or H, args.head_blocks
-        width = f"{hidden}" if blocks == 1 else f"{blocks} x {hidden}"
-        return (ResidualBlockQuantileHead(H=H, forecast_len=forecast_len,
-                                          hidden_dim=hidden,
-                                          num_blocks=blocks,
-                                          norm=args.head_norm,
-                                          dropout=args.head_block_dropout),
-                f"residual block quantile (hidden {width}, 9 levels)")
+        norm, dropout = args.head_norm, args.head_block_dropout
+        shape = (f"{hidden}" if blocks == 1 else f"{blocks} x {hidden}") + (
+            f", norm {norm}" if norm != "none" else "") + (
+            f", dropout {dropout}" if dropout else "")
+        return (ResidualBlockQuantileHead(
+            H=H, forecast_len=forecast_len, hidden_dim=hidden,
+            num_blocks=blocks, norm=norm, dropout=dropout),
+            f"residual block quantile (hidden {shape}, 9 levels)")
     if args.head_arch == "transformer":
         if not args.quantile_head:
             raise ValueError(
@@ -555,9 +556,9 @@ def is_latent_run(args):
             or args.head_seed is not None)
 
 
-def refuse_latent_flags(args):
-    """SystemExit for the flags that a head of one latent cannot train
-    with."""
+def refuse_block_flags(args):
+    """SystemExit for the flags of the residual blocks that a head cannot
+    have."""
     if args.head_hidden_dim is not None and args.head_arch != "resblock":
         raise SystemExit("--head-hidden-dim is the hidden width of "
                          "--head-arch resblock.")
@@ -566,6 +567,19 @@ def refuse_latent_flags(args):
                         ("--head-block-dropout", args.head_block_dropout)):
         if given and args.head_arch != "resblock":
             raise SystemExit(f"{flag} is a flag of --head-arch resblock.")
+    if args.head_blocks < 1:
+        raise SystemExit("--head-blocks is 1 or more.")
+    if args.head_norm == "sphere" and args.head_blocks == 1:
+        raise SystemExit("--head-norm sphere acts after each block that adds "
+                         "to the latent: pass --head-blocks 2 or more.")
+    if not 0 <= args.head_block_dropout < 1:
+        raise SystemExit("--head-block-dropout is in [0, 1).")
+
+
+def refuse_latent_flags(args):
+    """SystemExit for the flags that a head of one latent cannot train
+    with."""
+    refuse_block_flags(args)
     if args.pass_dtype != "fp32" and not is_latent_run(args):
         raise SystemExit("--pass-dtype is the precision of the frozen pass of "
                          "a head of one latent.")
@@ -589,10 +603,6 @@ def refuse_latent_flags(args):
         raise SystemExit("--head-rollout-depth is 0 or more.")
     if args.pass_rows < 1:
         raise SystemExit("--pass-rows is 1 or more.")
-    if args.head_blocks < 1:
-        raise SystemExit("--head-blocks is 1 or more.")
-    if not 0 <= args.head_block_dropout < 1:
-        raise SystemExit("--head-block-dropout is in [0, 1).")
 
 
 def family_of_flags(args, use_bank, emit_labels):
@@ -1143,7 +1153,7 @@ class HeadJob:
         if self.latent_run:
             print(f"Head of one latent: it reads f^(0) to f^({self.depth}), "
                   f"head seed {args.head_seed}, {args.pass_rows} windows in "
-                  f"one backbone pass.")
+                  f"one backbone pass, in {args.pass_dtype}.")
         if args.reconstruction:
             print(f"RECONSTRUCTION mode: {args.reconstruction} "
                   f"(head decodes what latent represents, not future)")
@@ -1496,6 +1506,7 @@ class HeadJob:
             run=self.args.run_name, head=self.head_kind,
             head_params=count_parameters(self.head),
             head_seed=self.args.head_seed, rollout_depth=self.depth,
+            pass_dtype=self.args.pass_dtype if self.latent_run else None,
             steps=steps,
             seconds=seconds, steps_per_second=steps / seconds, jobs=jobs,
             pass_seconds=pass_seconds, head_seconds=head_seconds,

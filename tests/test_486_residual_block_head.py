@@ -450,10 +450,12 @@ CONTROL = [flag for i, flag in enumerate(base.HEAD_PROTOCOL)
                flag, base.HEAD_PROTOCOL[max(i - 1, 0)])]
 # The variations of the trial, at the tiny shape.
 BLOCK, WIDE = ("--head-arch", "resblock"), ("--head-hidden-dim", "40")
+DEEP = BLOCK + WIDE + ("--head-blocks", "3", "--head-norm", "layer",
+                       "--head-block-dropout", "0.2")
 ARMS = {"block": BLOCK, "block_wide": BLOCK + WIDE,
         "block_k3": BLOCK + ("--head-rollout-depth", "3"),
         "block_wide_k3": BLOCK + WIDE + ("--head-rollout-depth", "3"),
-        "linear": ("--head-arch", "linear")}
+        "linear": ("--head-arch", "linear"), "deep_drop": DEEP}
 STEPS = 4
 
 
@@ -524,6 +526,7 @@ def test_the_flags_are_off_by_default():
     (("--head-arch", "linear", "--head-block-dropout", "0.1"),
      "--head-block-dropout"),
     ((*BLOCK, "--head-blocks", "0"), "--head-blocks"),
+    ((*BLOCK, "--head-norm", "sphere"), "--head-norm sphere"),
     ((*BLOCK, "--head-block-dropout", "1"), "--head-block-dropout"),
     (("--head-arch", "linear", "--pass-dtype", "fp16"), "--pass-dtype")])
 def test_the_trainer_refuses_a_latent_run_that_it_cannot_train(flags, why):
@@ -597,10 +600,12 @@ def test_the_trainer_builds_the_deep_head(tmp_path):
     assert block.hidden_layer[0].out_features == 40
     assert isinstance(block.norm, torch.nn.LayerNorm)
     assert block.dropout.p == head.hidden_layer[2].p == 0.2
-    assert kind == "residual block quantile (hidden 2 x 40, 9 levels)"
+    assert kind == ("residual block quantile (hidden 2 x 40, norm layer, "
+                    "dropout 0.2, 9 levels)")
 
 
-@pytest.mark.parametrize("make", [sphere_model, meanstd_model, ewma_model])
+@pytest.mark.parametrize("make", [sphere_model, meanstd_model, ewma_model,
+                                  bank_model])
 def test_the_fp16_pass_keeps_the_residual_stream_and_the_latents_in_fp32(make):
     """It reaches the GRU and each layer of the two stacks, and no other
     part. On the CPU the autocast of the GPU is off: the latents stay."""
@@ -615,10 +620,11 @@ def test_the_fp16_pass_keeps_the_residual_stream_and_the_latents_in_fp32(make):
     grus = [m for m in model.modules() if isinstance(m, GRUEncoder)]
     assert grus and all(m.patch_emb_dtype == "fp16" for m in grus)
     x = walk(1024, 3).view(1, 1024, 1)
-    for got, want in zip(
-            fh.extract_forecaster_latents(model, x, with_encoder=True),
-            fh.extract_forecaster_latents(fp32, x, with_encoder=True),
-            strict=True):
+    kwargs = dict(with_encoder=True, patch_size=16) if (
+        model.multi_patch_sizes) else dict(with_encoder=True)
+    for got, want in zip(fh.extract_forecaster_latents(model, x, **kwargs),
+                         fh.extract_forecaster_latents(fp32, x, **kwargs),
+                         strict=True):
         assert got.dtype == torch.float32
         torch.testing.assert_close(got, want, rtol=1e-5, atol=1e-5)
 
@@ -845,7 +851,8 @@ def solo_and_shared(tmp_path_factory, corpus_flags):
         ("ref", "block_k3", 12), ("ref", "linear", 12),
         ("row4", "block", 11), ("row4", "block_k3", 12),
         ("row4", "linear", 12), ("bank", "block_wide_k3", 11),
-        ("bank", "block", 12), ("other", "block_k3", 11)]
+        ("bank", "block", 12), ("other", "block_k3", 11),
+        ("row4", "deep_drop", 12)]
 
     def argvs(root):
         # The control head draws its dropout, and the set-up of each later
@@ -865,8 +872,8 @@ def test_each_head_of_a_shared_pass_takes_the_steps_of_its_solo_run(
     assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-3000:]
     for name in names:
         base.assert_same_run(folder / "solo", folder / "shared", name)
-    assert "14 jobs on one stream" in r.stdout
-    assert "latent runs: 13, backbone passes in a step: 4" in r.stdout
+    assert "16 jobs on one stream" in r.stdout
+    assert "latent runs: 15, backbone passes in a step: 4" in r.stdout
 
 
 def test_the_variations_train_other_heads(solo_and_shared):
@@ -885,7 +892,7 @@ def test_a_shared_run_times_the_pass_and_the_step_of_each_head(
     flat, rolled, control = (speed_of(folder / "shared", name) for name in (
         "ref_block_11", "ref_block_k3_11", "control"))
     for speed in (flat, rolled):
-        assert speed["jobs"] == 14 and speed["head_seconds"] > 0
+        assert speed["jobs"] == 16 and speed["head_seconds"] > 0
         compute = speed["pass_seconds"] + speed["head_seconds"]
         assert 0 < compute < speed["seconds"]
         assert speed["compute_steps_per_second"] == pytest.approx(
@@ -984,16 +991,21 @@ def test_the_eval_builds_the_block_off_its_keys(tmp_path, monkeypatch, capsys,
     assert torch.equal(head(x), trained.eval()(x))
 
 
-@pytest.mark.parametrize("make,sizes", [(meanstd_model, (W,)),
-                                        (bank_model, SIZES)])
-def test_the_eval_builds_a_bank_of_blocks_and_scores_b4(tmp_path, monkeypatch,
-                                                        make, sizes):
+def deep(size=W, seed=1):
+    return resblock(size, hidden=24, seed=seed, blocks=3, norm="layer")
+
+
+@pytest.mark.parametrize("make,sizes,kind", [
+    (meanstd_model, (W,), resblock), (bank_model, SIZES, resblock),
+    (bank_model, SIZES, deep)])
+def test_the_eval_builds_a_bank_of_blocks_and_scores_b4(
+        tmp_path, monkeypatch, make, sizes, kind):
     """The bank of a mean/std backbone under B4, one window at a time and in
     batches (--forecast-batch-size)."""
     import pandas as pd
     module = load_eval_module()
     bb = saved(tmp_path, "bb.pth", make())
-    path = saved(tmp_path, "head.pth", bank_of(resblock, sizes))
+    path = saved(tmp_path, "head.pth", bank_of(kind, sizes))
     args = b4_args(module, monkeypatch, "--backbone-path", bb, "--head-path",
                    path, "--forecast-batch-size", "64")
     backbone, bank = module.load_models(args, CPU)
