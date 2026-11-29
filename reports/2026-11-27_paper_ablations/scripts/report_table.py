@@ -22,7 +22,7 @@ EXTRA = {"Instance normalization":
          "Instance normalization (the losses use only the anchors whose next patch follows the context, and "
          "the head target is the last 15 % to 50 % of the window, as in uni2ts)",
          "L_align at distance 1": "L_align at distance 1 (removes 3 of the 4 align terms)",
-         "Reference, seed 2": "Reference, seed 2 (certainty: against seed 1)"}
+         "Reference, seed 2": "Reference, seed 2 (certainty that seed 2 is worse than seed 1)"}
 
 
 def load_script(name):
@@ -44,11 +44,10 @@ def rows(path):
 def build_best(path):
     """The lines of the second table."""
     data = rows(path)
-    gap = "gap (score minus the mean of the two references at their best checkpoints)"
+    gap = "gap (run score minus mean of both references, each at its best checkpoint)"
     lines = [HEADS[1] + "".join(
-        f" {name} at the best checkpoint | {name} {gap} | Certainty that {name} is worse at the best checkpoint | "
-        f"Certainty that {name} is worse at 166k steps |" for name in ("GM-MASE", "GM-CRPS")),
-        "|" + "---|" * 10]
+        f" {name} | {name} {gap} | Certainty of higher {name} (best checkpoint) | "
+        f"Certainty of higher {name} (166k steps) |" for name in ("GM-MASE", "GM-CRPS")), "|" + "---|" * 10]
     for name in dict.fromkeys(name for name, _ in data):
         cells = [EXTRA.get(name, name), f"{data[(name, 'gm_mase')]['best_stop_k']}k"]
         for metric in ("gm_mase", "gm_crps"):

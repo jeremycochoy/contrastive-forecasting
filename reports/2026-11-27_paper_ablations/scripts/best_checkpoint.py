@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-SEED = 482
+DRAWS, SEED = 100_000, 482
 REFERENCES = ["Reference, seed 1", "Reference, seed 2"]  # the first two runs of each array
 
 
@@ -122,7 +122,7 @@ def table(runs, sums, counts, draws):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--out", type=Path, default=HERE.parent)
-    p.add_argument("--draws", type=int, default=100_000)
+    p.add_argument("--draws", type=int, default=DRAWS)
     a = p.parse_args(argv)
     runs = run_list()
     sums, counts = load_sums(runs, GM.naive_rows())

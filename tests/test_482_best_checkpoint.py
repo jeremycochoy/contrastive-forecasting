@@ -21,6 +21,15 @@ best, plot = load("best_checkpoint"), load("plot_comparison")
 ONE = np.array([1.0, 1.0])  # two datasets with one configuration each
 
 
+def write_results(path, values, factor=1):
+    """The results of one run and stop: the MASE values, and the CRPS values ``factor`` times larger."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["dataset", best.GM.MASE, best.GM.CRPS])
+        writer.writerows([name, value, value * factor] for name, value in values.items())
+
+
 def test_the_configurations_of_one_dataset_and_the_m4_sets_stay_together():
     assert [best.dataset(c) for c in ("m4_weekly/W/short", "m4_daily/D/short", "ett1/15T/long", "ett1/H/short")] \
         == ["m4", "m4", "ett1", "ett1"]
@@ -42,6 +51,34 @@ def test_a_draw_weights_the_datasets_and_selects_the_best_checkpoint_again():
     assert drawn["gm_mase"]["best"][0] == pytest.approx([0.8, 0.8])
 
 
+def test_the_gap_is_against_both_references_and_the_certainty_of_seed_2_against_seed_1():
+    arrays = np.log([[[1.0, 1.0]], [[1.1, 1.1]], [[1.2, 1.2]]])
+    runs = [("", "Reference, seed 1", "", ""), ("", "Reference, seed 2", "", ""), (1, "row", "", "")]
+    lines = best.table(runs, {"gm_mase": arrays, "gm_crps": -arrays}, ONE, 100)
+    seed2 = {r["metric"]: r["certainty_166k"] for r in lines if r["name"] == "Reference, seed 2"}
+    assert seed2 == {"gm_mase": "1.00000", "gm_crps": "0.00000"}
+    (row,) = [r for r in lines if r["name"] == "row" and r["metric"] == "gm_mase"]
+    assert (row["gap_166k"], row["gap_best"]) == ("+0.150000", "+0.150000")
+
+
+def test_each_configuration_counts_once_in_the_geometric_mean(tmp_path, monkeypatch):
+    """Dataset a has two configurations and the M4 sets count as one dataset of three."""
+    naive = {name: {best.GM.MASE: v, best.GM.CRPS: 2 * v} for name, v in
+             (("a/H/short", 2.0), ("a/D/short", 4.0), ("m4_daily/D/short", 1.0), ("m4_weekly/W/short", 8.0),
+              ("m4_yearly/A/short", 5.0))}
+    ratios = dict(zip(naive, (0.5, 0.9, 1.2, 0.7, 1.1)))
+    for k in best.ABL.STOPS:
+        write_results(tmp_path / "heads" / "eval" / f"run_bb{k}k_h30k_control" / "gift" / "all_results.csv",
+                      {n: r * naive[n][best.GM.MASE] for n, r in ratios.items()}, factor=2)
+    sums, counts = best.load_sums([("", "run", tmp_path, "run")] * 3, naive)
+    assert counts.tolist() == [2.0, 3.0]
+    seen, _ = best.compare(sums, counts, np.ones((1, 2)))
+    for metric in ("gm_mase", "gm_crps"):
+        assert seen[metric]["166k"][0, 0] == pytest.approx(np.prod(list(ratios.values())) ** (1 / 5))
+    drawn, _ = best.compare(sums, counts, np.array([[2.0, 0.0]]))
+    assert drawn["gm_mase"]["166k"][0, 0] == pytest.approx((0.5 * 0.9) ** 0.5)
+
+
 def test_the_certainty_is_the_share_of_draws_with_a_positive_gap():
     worse_on = {"both": [1.2, 1.2], "none": [0.9, 0.9], "the first": [1.2, 0.9]}
     arrays = np.log([[[1.0, 1.0]]] * 2 + [[values] for values in worse_on.values()])
@@ -61,14 +98,6 @@ def test_the_certainty_is_the_share_of_draws_with_a_positive_gap():
                                         ("0.98782", "98.8 %"), ("0.51", "51 %"), ("0.0421", "4.2 %")])
 def test_a_certainty_as_a_percentage(text, want):
     assert best.percent(text) == want
-
-
-def write_results(path, values):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", newline="") as f:
-        writer = csv.writer(f)
-        writer.writerow(["dataset", best.GM.MASE, best.GM.CRPS])
-        writer.writerows([name, value, value] for name, value in values.items())
 
 
 @pytest.fixture

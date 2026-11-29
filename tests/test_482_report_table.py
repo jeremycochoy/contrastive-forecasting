@@ -49,4 +49,4 @@ def test_the_two_tables_are_replaced_and_the_text_around_them_stays(tmp_path):
     assert "noise of one training: 0.0065" in text
     assert "| No mixup | 150k | 0.9341 | +0.0061 | >99.9 % | >99.9 % | 0.9341 |" in text
     assert "| Reference, seed 1 | 150k | 0.9341 |  |  |  | 0.9341 |  |  |  |" in text
-    assert "| Reference, seed 2 (certainty: against seed 1) | 150k | 0.9341 |  | 72 % | 72 % |" in text
+    assert "| Reference, seed 2 (certainty that seed 2 is worse than seed 1) | 150k | 0.9341 |  | 72 % | 72 % |" in text

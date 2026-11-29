@@ -301,13 +301,12 @@ misses: a follower that waits for a checkpoint writes its log only each
   (the 6 M4 sets are one dataset). Each draw selects the best checkpoint of
   each run again: its stop with the lowest GM-MASE, for both metrics. The
   values give the effect of the choice of the datasets. They do not give the
-  noise of a second training: with the same draws, the second training of
-  the reference is worse than the first one in 86 % (GM-CRPS) and 48 %
-  (GM-MASE) of the draws at 166k, and in 91 % and 72 % at the best
-  checkpoints. Use the noise of one training (the band of the figures) with
-  each certainty value.
-- `scripts/plot_comparison.py` draws the two figures of these values. Run
-  `best_checkpoint.py` and `verdict_table.py` first, then `report_table.py`.
+  noise of a second training. The lines "Reference, seed 2" compare the two
+  trainings of the reference. Use the noise of one training (the band of the
+  figures) with each certainty value.
+- `scripts/plot_comparison.py` draws the two figures of these values. The
+  order of the scripts: `best_checkpoint.py` and `verdict_table.py`, then
+  `plot_comparison.py` and `report_table.py`.
 - Row 4 trains on the row path of the trainer (`contrastive_objective`), as
   each meanstd run does. On the reference flags this path gives the losses
   of `forward_step` (`results/rowpath_cpu.txt`).

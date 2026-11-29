@@ -114,27 +114,34 @@ def part_names(ax, ys):
 
 
 def legend(fig, noise):
+    """The marks, the band and the definition of the certainty, in three lines under the panels."""
     dot = dict(ls="", marker="o", color=REF_HUE)
+    place = dict(loc="lower center", frameon=False, fontsize=9.5)
     fig.legend(handles=[
         Line2D([], [], label="reference, seed 1", ms=5.5, **dot),
         Line2D([], [], label="reference, seed 2", ms=9.5, mfc="none", mew=1.6, **dot),
         Line2D([], [], label="mean of the two references", color=REF_HUE, lw=1.6),
-        Patch(label=f"± noise of one training ({noise:.4f})", facecolor=REF_HUE, alpha=0.2),
-        Line2D([], [], label="ablation (bold: outside the band)", ls="", marker="o", color=ROW_HUE, ms=8)],
-        loc="lower center", ncol=5, frameon=False, fontsize=9.5)
+        Line2D([], [], label="ablation (bold certainty: outside the band)", ls="", marker="o", color=ROW_HUE,
+               ms=8)], ncol=4, bbox_to_anchor=(0.5, 0.062), **place)
+    fig.legend(handles=[Patch(facecolor=REF_HUE, alpha=0.2, label="± noise of one training: the largest gap between "
+                              f"the two references at the same step, from 50k steps on ({noise:.4f})")],
+               bbox_to_anchor=(0.5, 0.033), **place)
+    fig.text(0.5, 0.016, f"certainty: the share of {BEST.DRAWS:,} random draws of the 23 GIFT-Eval datasets, with "
+             "replacement, in which the score is above the mean of the two references (for seed 2: above seed 1)",
+             color=INK, fontsize=9.5, ha="center", va="center")
 
 
 def draw(out, metric, name):
     references, rows, noise = read(out, metric)
     ys = positions(rows)
-    fig, axes = plt.subplots(1, 2, figsize=(13, 7.4), sharex=True, sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(13, 7.9), sharex=True, sharey=True)
     for ax, (place, title) in zip(axes, PANELS):
         panel(ax, place, references, rows, ys, noise)
         style(ax, title, name, ys)
     part_names(axes[0], ys)
     legend(fig, noise)
     fig.suptitle(f"{name} of each ablation against the reference", color=INK, fontsize=13, y=0.975)
-    fig.subplots_adjust(left=0.17, right=0.855, top=0.87, bottom=0.135, wspace=0.3)
+    fig.subplots_adjust(left=0.17, right=0.855, top=0.88, bottom=0.175, wspace=0.3)
     fig.savefig(out / "plots" / f"ablation_{metric}_166k_best.png", dpi=130)
     plt.close(fig)
 

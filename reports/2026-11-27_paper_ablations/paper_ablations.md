@@ -1,12 +1,12 @@
 # Ablations of the reference recipe
 
-![The GM-MASE of each ablation against the reference, at 166k steps and at the best checkpoint, with the certainty that it is worse](plots/ablation_gm_mase_166k_best.png)
+![GM-MASE at 166k steps and at the best checkpoint of each run, with the certainty that each ablation is worse than the reference](plots/ablation_gm_mase_166k_best.png)
 
-The certainty that a change is worse is the share of 100,000 random draws of the GIFT-Eval datasets in which its score is above the mean of the two references. It does not include the noise of one training (the grey band), and the same GIFT-Eval scores select each best checkpoint.
+The certainty does not include the noise of one training (the gray band), and the same GIFT-Eval scores select each best checkpoint. A bold certainty is for one checkpoint, and a "worse" verdict in the table needs a gap above this noise at each stop from 50k steps on.
 
 ![The GM-MASE of each ablation at each stop, with the two reference trainings](plots/ablation_gm_mase_steps.png)
 
-![The GM-CRPS of each ablation against the reference, at 166k steps and at the best checkpoint, with the certainty that it is worse](plots/ablation_gm_crps_166k_best.png)
+![GM-CRPS at 166k steps and at the best checkpoint of each run, with the certainty that each ablation is worse than the reference](plots/ablation_gm_crps_166k_best.png)
 
 ![The GM-CRPS of each ablation at each stop, with the two reference trainings](plots/ablation_gm_crps_steps.png)
 
@@ -42,10 +42,10 @@ From 35k to 45k steps, the reference (seed 1) used a stream module that the othe
 
 ## Best checkpoint of each run
 
-| Run | Best checkpoint (steps) | GM-MASE at the best checkpoint | GM-MASE gap (score minus the mean of the two references at their best checkpoints) | Certainty that GM-MASE is worse at the best checkpoint | Certainty that GM-MASE is worse at 166k steps | GM-CRPS at the best checkpoint | GM-CRPS gap (score minus the mean of the two references at their best checkpoints) | Certainty that GM-CRPS is worse at the best checkpoint | Certainty that GM-CRPS is worse at 166k steps |
+| Run | Best checkpoint (steps) | GM-MASE | GM-MASE gap (run score minus mean of both references, each at its best checkpoint) | Certainty of higher GM-MASE (best checkpoint) | Certainty of higher GM-MASE (166k steps) | GM-CRPS | GM-CRPS gap (run score minus mean of both references, each at its best checkpoint) | Certainty of higher GM-CRPS (best checkpoint) | Certainty of higher GM-CRPS (166k steps) |
 |---|---|---|---|---|---|---|---|---|---|
 | Reference, seed 1 | 150k | 0.9260 |  |  |  | 0.6575 |  |  |  |
-| Reference, seed 2 (certainty: against seed 1) | 166k | 0.9299 |  | 72 % | 48 % | 0.6656 |  | 91 % | 86 % |
+| Reference, seed 2 (certainty that seed 2 is worse than seed 1) | 166k | 0.9299 |  | 72 % | 48 % | 0.6656 |  | 91 % | 86 % |
 | No synthetic series | 150k | 0.9212 | -0.0068 | 6 % | 49 % | 0.6554 | -0.0062 | 10 % | 69 % |
 | No crossfade series | 166k | 0.9285 | +0.0005 | 41 % | 40 % | 0.6611 | -0.0004 | 30 % | 41 % |
 | No mixup | 150k | 0.9341 | +0.0061 | 79 % | 76 % | 0.6669 | +0.0054 | 63 % | 34 % |
