@@ -778,6 +778,7 @@ def build_eval_head(head_sd, forecast_len, args):
         blocks = 1 + len({k.split(".")[1] for k in head_sd
                           if k.startswith("latent_blocks.")})
         norm = ("sphere" if "latent_sphere" in head_sd else
+                "final" if "final_norm" in head_sd else
                 "layer" if "norm.weight" in head_sd else "none")
         width = f"{hidden}" if blocks == 1 else f"{blocks} x {hidden}"
         print(f"  [eval] auto-detected residual block head (hidden {width}"

@@ -392,9 +392,11 @@ def parse_args(argv=None):
                         "Default 1.")
     p.add_argument("--head-norm", default="none", choices=BLOCK_NORMS,
                    help="The norm of the blocks of --head-arch resblock. "
-                        "'layer': a LayerNorm before each block. 'sphere': "
-                        "the latent goes back to the norm sqrt(H) after each "
-                        "block that adds to it. Default: no norm.")
+                        "'layer': a LayerNorm before each block, on its "
+                        "branch. 'final': the same, and the last LayerNorm "
+                        "is on the linear branch too. 'sphere': the latent "
+                        "goes back to the norm sqrt(H) after each block that "
+                        "adds to it. Default: no norm.")
     p.add_argument("--head-block-dropout", type=float, default=0.0,
                    help="The dropout of the blocks of --head-arch resblock. "
                         "Default 0.")

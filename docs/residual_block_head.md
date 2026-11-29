@@ -9,7 +9,7 @@ in `experiments/2026-04-13_gift-eval/scripts/`. Issue:
 | `--head-arch resblock` | `gru` | the residual block |
 | `--head-hidden-dim N` | the backbone width H | the hidden width of the blocks |
 | `--head-blocks N` | 1 | the residual blocks. The first N - 1 add to the latent |
-| `--head-norm` | `none` | `layer`: a LayerNorm before each block. `sphere`: after each block that adds to the latent, the latent goes back to the norm √H |
+| `--head-norm` | `none` | `layer`: a LayerNorm before each block, on its branch. `final`: the same, and the last LayerNorm is on the linear branch too. `sphere`: after each block that adds to the latent, the latent goes back to the norm √H |
 | `--head-block-dropout P` | 0 | the dropout in each block |
 | `--head-rollout-depth K` | 0 | also train on the K rolled copies of the latent |
 | `--head-seed S` | `--seed` | the seed of the init of the head |
@@ -36,7 +36,8 @@ x = sphere(x + output_layer(SiLU(hidden_layer(norm(x)))))
 ```
 
 By default there is no `norm` and no `sphere`. With `--head-norm layer`, `norm`
-is a LayerNorm in each block, also the last one. With `--head-norm sphere`, the
+is a LayerNorm in each block, also the last one. With `--head-norm final`, the
+`residual_layer` of the last block reads `norm(x)` too. With `--head-norm sphere`, the
 latent goes back to the norm √H after each block that adds to it. The last
 block has no sphere, so this flag needs 2 blocks or more.
 

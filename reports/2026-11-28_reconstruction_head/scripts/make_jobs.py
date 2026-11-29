@@ -37,10 +37,10 @@ TRIAL = [name for name in VARIATIONS if name != "control"]
 
 
 # A head of the search after the trial: b<blocks>_w<hidden width>, then
-# _layer or _sphere (the norm), _drop<percent>, _k<rolled copies>, _lr<rate
+# _layer, _final or _sphere (the norm), _drop<percent>, _k<rolled copies>, _lr<rate
 # in 1e-4>, _warm<steps of the warm-up of the rate> and _cosine or _wsd (the
 # schedule of the rate. The control head has a constant rate).
-SEARCH = re.compile(r"b(\d+)_w(\d+)(?:_(layer|sphere))?(?:_drop(\d+))?"
+SEARCH = re.compile(r"b(\d+)_w(\d+)(?:_(layer|final|sphere))?(?:_drop(\d+))?"
                     r"(?:_k(\d+))?(?:_lr(\d+))?(?:_warm(\d+))?"
                     r"(?:_(cosine|wsd))?")
 

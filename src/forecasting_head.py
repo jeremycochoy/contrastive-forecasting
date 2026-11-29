@@ -426,7 +426,7 @@ class LinearQuantileForecastingHead(nn.Module):
 
 
 # The norms of the residual blocks of a ResidualBlockQuantileHead.
-BLOCK_NORMS = ("none", "layer", "sphere")
+BLOCK_NORMS = ("none", "layer", "final", "sphere")
 
 
 class LatentResidualBlock(nn.Module):
@@ -455,8 +455,10 @@ class ResidualBlockQuantileHead(nn.Module):
     With ``num_blocks`` N > 1, N - 1 :class:`LatentResidualBlock` of the same
     hidden width come before it, and each one adds to the latent, as in a
     transformer. ``norm`` (:data:`BLOCK_NORMS`): 'none', 'layer' (a LayerNorm
-    before each block) or 'sphere' (after each latent block, the latent goes
-    back to the norm sqrt(H)). ``dropout`` is in each block.
+    before each block, on its branch), 'final' (the same, and the last
+    LayerNorm is on the linear branch too) or 'sphere' (after each latent
+    block, the latent goes back to the norm sqrt(H)). ``dropout`` is in each
+    block.
     The output at position t depends on the latent at position t only. The
     hidden width is ``hidden_dim``, H by default. The module names are the
     names of TimesFM, so the keys of a head file name this head.
@@ -477,13 +479,16 @@ class ResidualBlockQuantileHead(nn.Module):
                                           nn.Dropout(dropout))
         self.output_layer = nn.Linear(hidden, out)
         self.residual_layer = nn.Linear(H, out)
-        self.norm = nn.LayerNorm(H) if norm == "layer" else nn.Identity()
+        pre_norm = "layer" if norm in ("layer", "final") else "none"
+        self.norm = nn.Identity() if pre_norm == "none" else nn.LayerNorm(H)
         self.latent_blocks = nn.ModuleList(
-            LatentResidualBlock(H, hidden, norm, dropout)
+            LatentResidualBlock(H, hidden, pre_norm, dropout)
             for _ in range(num_blocks - 1))
-        # A buffer, so the keys of a head file name the sphere too.
+        # Buffers, so the keys of a head file name these two forms too.
         self.register_buffer("latent_sphere", torch.tensor(True)
                              if norm == "sphere" else None)
+        self.register_buffer("final_norm", torch.tensor(True)
+                             if norm == "final" else None)
 
     def forward(self, x):
         for block in self.latent_blocks:
@@ -491,8 +496,9 @@ class ResidualBlockQuantileHead(nn.Module):
             if self.latent_sphere is not None:
                 x = x * (math.sqrt(x.shape[-1]) / x.norm(
                     dim=-1, keepdim=True).clamp_min(1e-12))
-        flat = (self.output_layer(self.hidden_layer(self.norm(x)))
-                + self.residual_layer(x))
+        branch = self.norm(x)
+        flat = (self.output_layer(self.hidden_layer(branch))
+                + self.residual_layer(x if self.final_norm is None else branch))
         return flat.unflatten(-1, (self.num_quantiles, self.forecast_len))
 
     def decode_from(self, seq, start):

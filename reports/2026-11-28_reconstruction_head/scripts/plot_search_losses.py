@@ -30,7 +30,8 @@ SPIKE = 0.22                           # a loss above this is a spike
 COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17",
           "#6a4ce2", "#ec4647"]
 INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
-NAMES = {"layer": "LayerNorm", "sphere": "sphere"}
+NAMES = {"layer": "LayerNorm", "final": "LayerNorm, final",
+         "sphere": "sphere"}
 
 
 def losses(path):

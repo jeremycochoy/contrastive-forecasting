@@ -158,6 +158,17 @@ def test_the_layer_norm_is_before_each_block_and_off_the_residual():
     assert torch.allclose(head(x), want.view(3, 7, Q, W), atol=1e-6)
 
 
+def test_the_final_norm_is_on_both_branches_of_the_last_block():
+    head, x = resblock(hidden=40, blocks=2, norm="final"), torch.randn(3, 7, H)
+    silu, (first,) = torch.nn.functional.silu, head.latent_blocks
+    h = head.norm(x + first.output_layer(silu(first.hidden_layer[0](
+        first.norm(x)))))
+    want = (head.output_layer(silu(head.hidden_layer[0](h)))
+            + head.residual_layer(h))
+    assert torch.allclose(head(x), want.view(3, 7, Q, W), atol=1e-6)
+    assert "final_norm" in head.state_dict()
+
+
 def test_the_sphere_is_after_each_block_that_adds_to_the_latent():
     head, x = resblock(hidden=40, blocks=2, norm="sphere"), torch.randn(3, 7, H)
     plain = resblock(hidden=40, blocks=2)
@@ -182,7 +193,7 @@ def test_the_dropout_of_the_blocks_is_off_in_the_eval_and_by_default():
 
 @pytest.mark.parametrize("blocks,norm", [(1, "none"), (1, "layer"),
                                          (2, "none"), (2, "layer"),
-                                         (2, "sphere")])
+                                         (2, "final"), (2, "sphere")])
 def test_the_output_at_t_reads_the_latent_at_t_only(blocks, norm):
     head, x, t = resblock(blocks=blocks, norm=norm), torch.randn(2, 9, H), 4
     moved = x.clone()
@@ -970,6 +981,7 @@ def b4_args(module, monkeypatch, *extra):
 @pytest.mark.parametrize("hidden,blocks,norm,shape", [
     (None, 1, "none", f"{H}"), (40, 1, "none", "40"), (40, 2, "none", "2 x 40"),
     (40, 1, "layer", "40, norm layer"), (40, 3, "layer", "3 x 40, norm layer"),
+    (40, 2, "final", "2 x 40, norm final"),
     (40, 2, "sphere", "2 x 40, norm sphere")])
 def test_the_eval_builds_the_block_off_its_keys(tmp_path, monkeypatch, capsys,
                                                 hidden, blocks, norm, shape):
