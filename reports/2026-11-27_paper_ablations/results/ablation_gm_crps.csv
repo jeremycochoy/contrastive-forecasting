@@ -4,7 +4,7 @@ row,run,part,ours,replaced,stop_k,gm_crps,reference,reference_seed2
 1,g166b_w320e6f6_ab01_no_synth,Data,Forked ARMA series,No synthetic series,50,0.6714,0.6627,0.6594
 1,g166b_w320e6f6_ab01_no_synth,Data,Forked ARMA series,No synthetic series,75,0.6568,0.6591,0.6702
 1,g166b_w320e6f6_ab01_no_synth,Data,Forked ARMA series,No synthetic series,100,0.6733,0.6633,0.67
-1,g166b_w320e6f6_ab01_no_synth,Data,Forked ARMA series,No synthetic series,125,0.6563,0.6733,
+1,g166b_w320e6f6_ab01_no_synth,Data,Forked ARMA series,No synthetic series,125,0.6563,0.6733,0.6636
 1,g166b_w320e6f6_ab01_no_synth,Data,Forked ARMA series,No synthetic series,150,0.6554,0.6575,
 1,g166b_w320e6f6_ab01_no_synth,Data,Forked ARMA series,No synthetic series,166,0.6655,0.6595,
 2,g166b_w320e6f6_ab02_no_crossfade,Data,Crossfade series,No crossfade series,10,0.6984,0.6936,0.6925
@@ -12,7 +12,7 @@ row,run,part,ours,replaced,stop_k,gm_crps,reference,reference_seed2
 2,g166b_w320e6f6_ab02_no_crossfade,Data,Crossfade series,No crossfade series,50,0.6793,0.6627,0.6594
 2,g166b_w320e6f6_ab02_no_crossfade,Data,Crossfade series,No crossfade series,75,0.6617,0.6591,0.6702
 2,g166b_w320e6f6_ab02_no_crossfade,Data,Crossfade series,No crossfade series,100,0.6582,0.6633,0.67
-2,g166b_w320e6f6_ab02_no_crossfade,Data,Crossfade series,No crossfade series,125,0.6635,0.6733,
+2,g166b_w320e6f6_ab02_no_crossfade,Data,Crossfade series,No crossfade series,125,0.6635,0.6733,0.6636
 2,g166b_w320e6f6_ab02_no_crossfade,Data,Crossfade series,No crossfade series,150,0.6644,0.6575,
 2,g166b_w320e6f6_ab02_no_crossfade,Data,Crossfade series,No crossfade series,166,0.6611,0.6595,
 3,g166b_w320e6f6_ab03_no_mixup,Data,"Mixup, p = 0.3",No mixup,10,0.6931,0.6936,0.6925
@@ -20,7 +20,7 @@ row,run,part,ours,replaced,stop_k,gm_crps,reference,reference_seed2
 3,g166b_w320e6f6_ab03_no_mixup,Data,"Mixup, p = 0.3",No mixup,50,0.6699,0.6627,0.6594
 3,g166b_w320e6f6_ab03_no_mixup,Data,"Mixup, p = 0.3",No mixup,75,0.6669,0.6591,0.6702
 3,g166b_w320e6f6_ab03_no_mixup,Data,"Mixup, p = 0.3",No mixup,100,0.664,0.6633,0.67
-3,g166b_w320e6f6_ab03_no_mixup,Data,"Mixup, p = 0.3",No mixup,125,0.6542,0.6733,
+3,g166b_w320e6f6_ab03_no_mixup,Data,"Mixup, p = 0.3",No mixup,125,0.6542,0.6733,0.6636
 3,g166b_w320e6f6_ab03_no_mixup,Data,"Mixup, p = 0.3",No mixup,150,0.6669,0.6575,
 3,g166b_w320e6f6_ab03_no_mixup,Data,"Mixup, p = 0.3",No mixup,166,0.6595,0.6595,
 4,g166b_w320e6f6_ab04_instnorm,Input,EWMA normalisation,Instance normalisation with no target leak,10,0.7452,0.6936,0.6925
@@ -28,7 +28,7 @@ row,run,part,ours,replaced,stop_k,gm_crps,reference,reference_seed2
 4,g166b_w320e6f6_ab04_instnorm,Input,EWMA normalisation,Instance normalisation with no target leak,50,0.7113,0.6627,0.6594
 4,g166b_w320e6f6_ab04_instnorm,Input,EWMA normalisation,Instance normalisation with no target leak,75,0.763,0.6591,0.6702
 4,g166b_w320e6f6_ab04_instnorm,Input,EWMA normalisation,Instance normalisation with no target leak,100,0.7366,0.6633,0.67
-4,g166b_w320e6f6_ab04_instnorm,Input,EWMA normalisation,Instance normalisation with no target leak,125,0.7535,0.6733,
+4,g166b_w320e6f6_ab04_instnorm,Input,EWMA normalisation,Instance normalisation with no target leak,125,0.7535,0.6733,0.6636
 4,g166b_w320e6f6_ab04_instnorm,Input,EWMA normalisation,Instance normalisation with no target leak,150,0.7078,0.6575,
 4,g166b_w320e6f6_ab04_instnorm,Input,EWMA normalisation,Instance normalisation with no target leak,166,0.7513,0.6595,
 5,g166b_w320e6f6_ab05_no_timescale,Input,Time-scale embedding,No time-scale embedding,10,0.6867,0.6936,0.6925
@@ -36,7 +36,7 @@ row,run,part,ours,replaced,stop_k,gm_crps,reference,reference_seed2
 5,g166b_w320e6f6_ab05_no_timescale,Input,Time-scale embedding,No time-scale embedding,50,0.6712,0.6627,0.6594
 5,g166b_w320e6f6_ab05_no_timescale,Input,Time-scale embedding,No time-scale embedding,75,0.6667,0.6591,0.6702
 5,g166b_w320e6f6_ab05_no_timescale,Input,Time-scale embedding,No time-scale embedding,100,0.6594,0.6633,0.67
-5,g166b_w320e6f6_ab05_no_timescale,Input,Time-scale embedding,No time-scale embedding,125,0.6589,0.6733,
+5,g166b_w320e6f6_ab05_no_timescale,Input,Time-scale embedding,No time-scale embedding,125,0.6589,0.6733,0.6636
 5,g166b_w320e6f6_ab05_no_timescale,Input,Time-scale embedding,No time-scale embedding,150,0.6588,0.6575,
 5,g166b_w320e6f6_ab05_no_timescale,Input,Time-scale embedding,No time-scale embedding,166,0.6575,0.6595,
 6,g166b_w320e6f6_ab06_timesfm_patch,Input,GRU patch embedding,Residual block of TimesFM,10,0.691,0.6936,0.6925
@@ -44,7 +44,7 @@ row,run,part,ours,replaced,stop_k,gm_crps,reference,reference_seed2
 6,g166b_w320e6f6_ab06_timesfm_patch,Input,GRU patch embedding,Residual block of TimesFM,50,0.6683,0.6627,0.6594
 6,g166b_w320e6f6_ab06_timesfm_patch,Input,GRU patch embedding,Residual block of TimesFM,75,0.6655,0.6591,0.6702
 6,g166b_w320e6f6_ab06_timesfm_patch,Input,GRU patch embedding,Residual block of TimesFM,100,0.6711,0.6633,0.67
-6,g166b_w320e6f6_ab06_timesfm_patch,Input,GRU patch embedding,Residual block of TimesFM,125,0.672,0.6733,
+6,g166b_w320e6f6_ab06_timesfm_patch,Input,GRU patch embedding,Residual block of TimesFM,125,0.672,0.6733,0.6636
 6,g166b_w320e6f6_ab06_timesfm_patch,Input,GRU patch embedding,Residual block of TimesFM,150,0.6691,0.6575,
 6,g166b_w320e6f6_ab06_timesfm_patch,Input,GRU patch embedding,Residual block of TimesFM,166,0.6681,0.6595,
 7,g166b_w320e6f6_ab07_no_sphere,Model,Latent sphere after each stage,No sphere,10,0.7005,0.6936,0.6925
@@ -52,7 +52,7 @@ row,run,part,ours,replaced,stop_k,gm_crps,reference,reference_seed2
 7,g166b_w320e6f6_ab07_no_sphere,Model,Latent sphere after each stage,No sphere,50,0.6695,0.6627,0.6594
 7,g166b_w320e6f6_ab07_no_sphere,Model,Latent sphere after each stage,No sphere,75,0.666,0.6591,0.6702
 7,g166b_w320e6f6_ab07_no_sphere,Model,Latent sphere after each stage,No sphere,100,0.6575,0.6633,0.67
-7,g166b_w320e6f6_ab07_no_sphere,Model,Latent sphere after each stage,No sphere,125,0.6603,0.6733,
+7,g166b_w320e6f6_ab07_no_sphere,Model,Latent sphere after each stage,No sphere,125,0.6603,0.6733,0.6636
 7,g166b_w320e6f6_ab07_no_sphere,Model,Latent sphere after each stage,No sphere,150,0.6616,0.6575,
 7,g166b_w320e6f6_ab07_no_sphere,Model,Latent sphere after each stage,No sphere,166,0.667,0.6595,
 8,g166b_w320e6f6_ab08_no_conv,Model,Depthwise causal convolution,No convolution,10,0.7432,0.6936,0.6925
@@ -60,7 +60,7 @@ row,run,part,ours,replaced,stop_k,gm_crps,reference,reference_seed2
 8,g166b_w320e6f6_ab08_no_conv,Model,Depthwise causal convolution,No convolution,50,0.7114,0.6627,0.6594
 8,g166b_w320e6f6_ab08_no_conv,Model,Depthwise causal convolution,No convolution,75,0.7135,0.6591,0.6702
 8,g166b_w320e6f6_ab08_no_conv,Model,Depthwise causal convolution,No convolution,100,0.709,0.6633,0.67
-8,g166b_w320e6f6_ab08_no_conv,Model,Depthwise causal convolution,No convolution,125,0.7057,0.6733,
+8,g166b_w320e6f6_ab08_no_conv,Model,Depthwise causal convolution,No convolution,125,0.7057,0.6733,0.6636
 8,g166b_w320e6f6_ab08_no_conv,Model,Depthwise causal convolution,No convolution,150,0.7112,0.6575,
 8,g166b_w320e6f6_ab08_no_conv,Model,Depthwise causal convolution,No convolution,166,0.7157,0.6595,
 9,g166b_w320e6f6_ab09_no_dropkey,Model,"DropKey in the encoder, p = 0.7",No DropKey,10,0.7017,0.6936,0.6925
@@ -68,7 +68,7 @@ row,run,part,ours,replaced,stop_k,gm_crps,reference,reference_seed2
 9,g166b_w320e6f6_ab09_no_dropkey,Model,"DropKey in the encoder, p = 0.7",No DropKey,50,0.672,0.6627,0.6594
 9,g166b_w320e6f6_ab09_no_dropkey,Model,"DropKey in the encoder, p = 0.7",No DropKey,75,0.6558,0.6591,0.6702
 9,g166b_w320e6f6_ab09_no_dropkey,Model,"DropKey in the encoder, p = 0.7",No DropKey,100,0.6569,0.6633,0.67
-9,g166b_w320e6f6_ab09_no_dropkey,Model,"DropKey in the encoder, p = 0.7",No DropKey,125,0.6574,0.6733,
+9,g166b_w320e6f6_ab09_no_dropkey,Model,"DropKey in the encoder, p = 0.7",No DropKey,125,0.6574,0.6733,0.6636
 9,g166b_w320e6f6_ab09_no_dropkey,Model,"DropKey in the encoder, p = 0.7",No DropKey,150,0.6562,0.6575,
 9,g166b_w320e6f6_ab09_no_dropkey,Model,"DropKey in the encoder, p = 0.7",No DropKey,166,0.6648,0.6595,
 10,g166b_w320e6f6_ab10_no_dropout,Model,Dropout of 0.1 in the blocks,No dropout,10,0.7579,0.6936,0.6925
@@ -76,7 +76,7 @@ row,run,part,ours,replaced,stop_k,gm_crps,reference,reference_seed2
 10,g166b_w320e6f6_ab10_no_dropout,Model,Dropout of 0.1 in the blocks,No dropout,50,0.7248,0.6627,0.6594
 10,g166b_w320e6f6_ab10_no_dropout,Model,Dropout of 0.1 in the blocks,No dropout,75,0.7342,0.6591,0.6702
 10,g166b_w320e6f6_ab10_no_dropout,Model,Dropout of 0.1 in the blocks,No dropout,100,0.7116,0.6633,0.67
-10,g166b_w320e6f6_ab10_no_dropout,Model,Dropout of 0.1 in the blocks,No dropout,125,0.6957,0.6733,
+10,g166b_w320e6f6_ab10_no_dropout,Model,Dropout of 0.1 in the blocks,No dropout,125,0.6957,0.6733,0.6636
 10,g166b_w320e6f6_ab10_no_dropout,Model,Dropout of 0.1 in the blocks,No dropout,150,0.6915,0.6575,
 10,g166b_w320e6f6_ab10_no_dropout,Model,Dropout of 0.1 in the blocks,No dropout,166,0.7,0.6595,
 11,g166b_w320e6f6_ab11_no_ema,Loss,EMA teacher,Student targets with stop-gradient,10,0.7363,0.6936,0.6925
@@ -84,7 +84,7 @@ row,run,part,ours,replaced,stop_k,gm_crps,reference,reference_seed2
 11,g166b_w320e6f6_ab11_no_ema,Loss,EMA teacher,Student targets with stop-gradient,50,0.6874,0.6627,0.6594
 11,g166b_w320e6f6_ab11_no_ema,Loss,EMA teacher,Student targets with stop-gradient,75,0.6908,0.6591,0.6702
 11,g166b_w320e6f6_ab11_no_ema,Loss,EMA teacher,Student targets with stop-gradient,100,0.6939,0.6633,0.67
-11,g166b_w320e6f6_ab11_no_ema,Loss,EMA teacher,Student targets with stop-gradient,125,0.6837,0.6733,
+11,g166b_w320e6f6_ab11_no_ema,Loss,EMA teacher,Student targets with stop-gradient,125,0.6837,0.6733,0.6636
 11,g166b_w320e6f6_ab11_no_ema,Loss,EMA teacher,Student targets with stop-gradient,150,0.6836,0.6575,
 11,g166b_w320e6f6_ab11_no_ema,Loss,EMA teacher,Student targets with stop-gradient,166,0.6878,0.6595,
 12,g166b_w320e6f6_ab12_no_sigreg_e,Loss,SIGReg on e,No SIGReg on e,10,0.7012,0.6936,0.6925
@@ -92,7 +92,7 @@ row,run,part,ours,replaced,stop_k,gm_crps,reference,reference_seed2
 12,g166b_w320e6f6_ab12_no_sigreg_e,Loss,SIGReg on e,No SIGReg on e,50,0.6824,0.6627,0.6594
 12,g166b_w320e6f6_ab12_no_sigreg_e,Loss,SIGReg on e,No SIGReg on e,75,0.6897,0.6591,0.6702
 12,g166b_w320e6f6_ab12_no_sigreg_e,Loss,SIGReg on e,No SIGReg on e,100,0.662,0.6633,0.67
-12,g166b_w320e6f6_ab12_no_sigreg_e,Loss,SIGReg on e,No SIGReg on e,125,0.6702,0.6733,
+12,g166b_w320e6f6_ab12_no_sigreg_e,Loss,SIGReg on e,No SIGReg on e,125,0.6702,0.6733,0.6636
 12,g166b_w320e6f6_ab12_no_sigreg_e,Loss,SIGReg on e,No SIGReg on e,150,0.6714,0.6575,
 12,g166b_w320e6f6_ab12_no_sigreg_e,Loss,SIGReg on e,No SIGReg on e,166,0.6709,0.6595,
 13,g166b_w320e6f6_ab13_no_sigreg_h,Loss,SIGReg on h,No SIGReg on h,10,0.719,0.6936,0.6925
@@ -100,7 +100,7 @@ row,run,part,ours,replaced,stop_k,gm_crps,reference,reference_seed2
 13,g166b_w320e6f6_ab13_no_sigreg_h,Loss,SIGReg on h,No SIGReg on h,50,0.6941,0.6627,0.6594
 13,g166b_w320e6f6_ab13_no_sigreg_h,Loss,SIGReg on h,No SIGReg on h,75,0.6784,0.6591,0.6702
 13,g166b_w320e6f6_ab13_no_sigreg_h,Loss,SIGReg on h,No SIGReg on h,100,0.6734,0.6633,0.67
-13,g166b_w320e6f6_ab13_no_sigreg_h,Loss,SIGReg on h,No SIGReg on h,125,0.6887,0.6733,
+13,g166b_w320e6f6_ab13_no_sigreg_h,Loss,SIGReg on h,No SIGReg on h,125,0.6887,0.6733,0.6636
 13,g166b_w320e6f6_ab13_no_sigreg_h,Loss,SIGReg on h,No SIGReg on h,150,0.6908,0.6575,
 13,g166b_w320e6f6_ab13_no_sigreg_h,Loss,SIGReg on h,No SIGReg on h,166,0.6873,0.6595,
 14,g166b_w320e6f6_ab14_no_lrep,Loss,L_rep,No L_rep,10,0.7049,0.6936,0.6925
@@ -108,7 +108,7 @@ row,run,part,ours,replaced,stop_k,gm_crps,reference,reference_seed2
 14,g166b_w320e6f6_ab14_no_lrep,Loss,L_rep,No L_rep,50,0.6717,0.6627,0.6594
 14,g166b_w320e6f6_ab14_no_lrep,Loss,L_rep,No L_rep,75,0.6662,0.6591,0.6702
 14,g166b_w320e6f6_ab14_no_lrep,Loss,L_rep,No L_rep,100,0.6506,0.6633,0.67
-14,g166b_w320e6f6_ab14_no_lrep,Loss,L_rep,No L_rep,125,0.6673,0.6733,
+14,g166b_w320e6f6_ab14_no_lrep,Loss,L_rep,No L_rep,125,0.6673,0.6733,0.6636
 14,g166b_w320e6f6_ab14_no_lrep,Loss,L_rep,No L_rep,150,0.6616,0.6575,
 14,g166b_w320e6f6_ab14_no_lrep,Loss,L_rep,No L_rep,166,0.6816,0.6595,
 15,g166b_w320e6f6_ab15_align_d1,Loss,L_align at distances 1 to 4,Distance 1 only,10,0.7699,0.6936,0.6925
@@ -116,7 +116,7 @@ row,run,part,ours,replaced,stop_k,gm_crps,reference,reference_seed2
 15,g166b_w320e6f6_ab15_align_d1,Loss,L_align at distances 1 to 4,Distance 1 only,50,0.7691,0.6627,0.6594
 15,g166b_w320e6f6_ab15_align_d1,Loss,L_align at distances 1 to 4,Distance 1 only,75,0.7443,0.6591,0.6702
 15,g166b_w320e6f6_ab15_align_d1,Loss,L_align at distances 1 to 4,Distance 1 only,100,0.7262,0.6633,0.67
-15,g166b_w320e6f6_ab15_align_d1,Loss,L_align at distances 1 to 4,Distance 1 only,125,0.7504,0.6733,
+15,g166b_w320e6f6_ab15_align_d1,Loss,L_align at distances 1 to 4,Distance 1 only,125,0.7504,0.6733,0.6636
 15,g166b_w320e6f6_ab15_align_d1,Loss,L_align at distances 1 to 4,Distance 1 only,150,0.7601,0.6575,
 15,g166b_w320e6f6_ab15_align_d1,Loss,L_align at distances 1 to 4,Distance 1 only,166,0.7602,0.6595,
 16,g166b_w320e6f6_ab16_no_ema_no_lrep,Loss,EMA teacher and L_rep,No EMA teacher and no L_rep,10,0.744,0.6936,0.6925
@@ -124,7 +124,7 @@ row,run,part,ours,replaced,stop_k,gm_crps,reference,reference_seed2
 16,g166b_w320e6f6_ab16_no_ema_no_lrep,Loss,EMA teacher and L_rep,No EMA teacher and no L_rep,50,0.6793,0.6627,0.6594
 16,g166b_w320e6f6_ab16_no_ema_no_lrep,Loss,EMA teacher and L_rep,No EMA teacher and no L_rep,75,0.6848,0.6591,0.6702
 16,g166b_w320e6f6_ab16_no_ema_no_lrep,Loss,EMA teacher and L_rep,No EMA teacher and no L_rep,100,0.6856,0.6633,0.67
-16,g166b_w320e6f6_ab16_no_ema_no_lrep,Loss,EMA teacher and L_rep,No EMA teacher and no L_rep,125,0.6808,0.6733,
+16,g166b_w320e6f6_ab16_no_ema_no_lrep,Loss,EMA teacher and L_rep,No EMA teacher and no L_rep,125,0.6808,0.6733,0.6636
 16,g166b_w320e6f6_ab16_no_ema_no_lrep,Loss,EMA teacher and L_rep,No EMA teacher and no L_rep,150,0.6732,0.6575,
 16,g166b_w320e6f6_ab16_no_ema_no_lrep,Loss,EMA teacher and L_rep,No EMA teacher and no L_rep,166,0.6802,0.6595,
 17,g166b_w320e6f6_ab17_no_sigreg,Loss,SIGReg on e and on h,No SIGReg,10,0.7031,0.6936,0.6925
@@ -132,6 +132,6 @@ row,run,part,ours,replaced,stop_k,gm_crps,reference,reference_seed2
 17,g166b_w320e6f6_ab17_no_sigreg,Loss,SIGReg on e and on h,No SIGReg,50,0.6852,0.6627,0.6594
 17,g166b_w320e6f6_ab17_no_sigreg,Loss,SIGReg on e and on h,No SIGReg,75,0.6777,0.6591,0.6702
 17,g166b_w320e6f6_ab17_no_sigreg,Loss,SIGReg on e and on h,No SIGReg,100,0.6732,0.6633,0.67
-17,g166b_w320e6f6_ab17_no_sigreg,Loss,SIGReg on e and on h,No SIGReg,125,,0.6733,
+17,g166b_w320e6f6_ab17_no_sigreg,Loss,SIGReg on e and on h,No SIGReg,125,0.6829,0.6733,0.6636
 17,g166b_w320e6f6_ab17_no_sigreg,Loss,SIGReg on e and on h,No SIGReg,150,,0.6575,
 17,g166b_w320e6f6_ab17_no_sigreg,Loss,SIGReg on e and on h,No SIGReg,166,,0.6595,

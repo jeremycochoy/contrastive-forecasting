@@ -3,7 +3,9 @@
 Left: the GM-MASE of the reference, of its second training (another seed, REF2 of
 plot_ablations.py) and of the 3 cooldowns of #425 (from 100k, and from 125k with 2 seeds),
 at their stops. Each cooldown starts from its stop on the reference curve.
-Right: the size of three kinds of gap between two scores, one dot per gap:
+Right: the size of three kinds of gap between two scores, one dot per gap (hollow: a stop
+before 50k). The dashed line is the noise that verdict_table.py uses: the largest
+full-training gap from 50k on.
   - two full trainings of the reference at the same stop (the reference and REF2)
   - two seeds of the cooldown from 125k at the same stop (they share the first 125k steps)
   - the reference between two neighbouring stops from 50k on: its own training progress
@@ -36,6 +38,7 @@ def load_script(name):
 
 
 ABL = load_script("plot_ablations")
+FROM_STOP = load_script("verdict_table").FROM_STOP
 REF, REF2, score = load_script("make_runs").REF, ABL.REF2, ABL.score
 INK, REF_HUE, ROW_HUE, style = ABL.INK, ABL.REF_HUE, ABL.ROW_HUE, ABL.style
 COOL_HUE = "#e07b25"
@@ -90,19 +93,35 @@ def plot_curves(ax, ref, ref2, cools, name="GM-MASE"):
     style(ax)
 
 
-def plot_gaps(ax, kinds, name="GM-MASE"):
-    """One row of dots per kind of gap. The label gives the number of gaps and their stops."""
+def dot_offsets(values):
+    """Vertical offsets that separate the dots of near-equal gaps: above and below the line."""
+    offsets = []
+    for v in values:
+        near = sum(abs(v - u) < 7e-4 for u in values[:len(offsets)])
+        offsets.append(0.13 * ((near + 1) // 2) * (1 if near % 2 else -1) if near else 0.0)
+    return offsets
+
+
+def verdict_noise(values, stops):
+    """The largest gap from 50k on (the noise of verdict_table.py), or None."""
+    return max((v for v, k in zip(values, stops) if k >= FROM_STOP), default=None)
+
+
+def plot_gaps(ax, kinds, name="GM-MASE", level=None):
+    """One row of dots per kind of gap. The label gives the number of gaps and their stops.
+    level: the noise of the verdicts, a dashed line."""
     names = []
     for y, (kind, (values, stops), hue) in enumerate(kinds):
         span = f"{min(stops)}k to {max(stops)}k" if stops else "no stop yet"
-        names.append(f"{kind}\n({len(values)} gaps, {span})")
-        if not values:
-            continue
-        offsets = []
-        for v in values:  # dots of near-equal gaps sit above and below the line
-            near = sum(abs(v - u) < 4e-4 for u in values[:len(offsets)])
-            offsets.append(0.13 * ((near + 1) // 2) * (1 if near % 2 else -1) if near else 0.0)
-        ax.plot(values, [y + d for d in offsets], "o", color=hue, ms=8, mec="white", mew=1.5)
+        early = any(k < FROM_STOP for k in stops)
+        names.append(f"{kind}\n({len(values)} gaps, {span}{f'; hollow: before {FROM_STOP}k' if early else ''})")
+        for v, k, d in zip(values, stops, dot_offsets(values)):
+            fill, edge, size = (hue, "white", 8) if k >= FROM_STOP else ("white", hue, 6.5)
+            ax.plot(v, y + d, "o", color=hue, mfc=fill, mec=edge, ms=size, mew=1.5)
+    if level is not None:
+        ax.axvline(level, color=INK, lw=1, ls="--", zorder=0)
+        ax.text(level, len(kinds) - 0.42, f"noise of the verdicts: {level:.4f} ", color=INK,
+                fontsize=8.5, ha="right", va="center")
     ax.set_yticks(range(len(kinds)), names)
     ax.set_ylim(-0.6, len(kinds) - 0.3)
     ax.set_xlabel(f"size of the gap in {name}", color=INK)
@@ -130,7 +149,7 @@ def main(argv=None):
     plot_curves(left, ref, ref2, cools, name)
     plot_gaps(right, [("the reference, stop to stop (progress and noise)", step, REF_HUE),
                       ("2 seeds of a cooldown, same stop", seed, ROW_HUE),
-                      ("2 full trainings, same stop", full, INK)], name)
+                      ("2 full trainings, same stop", full, INK)], name, verdict_noise(*full))
     fig.tight_layout()
     (a.out / "plots").mkdir(parents=True, exist_ok=True)
     fig.savefig(a.out / "plots" / png, dpi=130)

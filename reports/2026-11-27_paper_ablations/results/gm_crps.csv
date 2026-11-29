@@ -4,6 +4,7 @@ series,run,stop_k,gm_crps,gm_mase,configs
 "Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,50,0.6594,0.939,97
 "Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,75,0.6702,0.9396,97
 "Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,100,0.67,0.9455,97
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,125,0.6636,0.9431,97
 No synthetic series,g166b_w320e6f6_ab01_no_synth,10,0.7042,0.9845,97
 No synthetic series,g166b_w320e6f6_ab01_no_synth,25,0.6823,0.9607,97
 No synthetic series,g166b_w320e6f6_ab01_no_synth,50,0.6714,0.9532,97
@@ -137,6 +138,7 @@ No SIGReg,g166b_w320e6f6_ab17_no_sigreg,25,0.7011,0.9792,97
 No SIGReg,g166b_w320e6f6_ab17_no_sigreg,50,0.6852,0.9616,97
 No SIGReg,g166b_w320e6f6_ab17_no_sigreg,75,0.6777,0.9448,97
 No SIGReg,g166b_w320e6f6_ab17_no_sigreg,100,0.6732,0.9472,97
+No SIGReg,g166b_w320e6f6_ab17_no_sigreg,125,0.6829,0.9501,97
 "Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,10,0.6936,0.9863,97
 "Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,25,0.6766,0.951,97
 "Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,50,0.6627,0.9325,97
