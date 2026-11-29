@@ -18,12 +18,12 @@ From 35k to 45k steps, the reference (seed 1) used a stream module that the othe
 
 ![The total and the SIGReg parts of the training loss, log scale](plots/loss_small_terms.png)
 
-| Change | GM-MASE, 166k | GM-MASE gap, 166k (row minus the mean of the two references) | Mean GM-MASE gap from 50k on | GM-MASE stops above the mean of the two references | GM-MASE verdict (noise of one training, the largest gap between the two references from 50k on: 0.0190) | GM-CRPS, 166k | GM-CRPS gap, 166k | GM-CRPS verdict (noise of one training: 0.0132) |
+| Change | GM-MASE at 166k steps | GM-MASE gap at 166k steps (score minus the mean of the two references) | Mean GM-MASE gap from 50k steps on | Scored steps with GM-MASE above the mean of the two references | GM-MASE verdict (noise of one training: the largest gap between the two references from 50k steps on, 0.0190) | GM-CRPS at 166k steps | GM-CRPS gap at 166k steps (score minus the mean of the two references) | GM-CRPS verdict (noise of one training: 0.0132) |
 |---|---|---|---|---|---|---|---|---|
 | No synthetic series | 0.9301 | +0.0000 | -0.0038 | 4 of 8 | no clear difference | 0.6655 | +0.0030 | no clear difference |
 | No crossfade series | 0.9285 | -0.0016 | -0.0017 | 3 of 8 | no clear difference | 0.6611 | -0.0014 | no clear difference |
 | No mixup | 0.9366 | +0.0065 | +0.0031 | 5 of 8 | no clear difference | 0.6595 | -0.0030 | no clear difference |
-| Instance normalization (the losses keep only the anchors whose next patch comes after the context, and the head trains on the uni2ts split between context and target) | 1.0423 | +0.1122 | +0.1218 | 8 of 8 | worse | 0.7513 | +0.0887 | worse |
+| Instance normalization (the losses use only the anchors whose next patch follows the context, and the head target is the last 15 % to 50 % of the window, as in uni2ts) | 1.0423 | +0.1122 | +0.1218 | 8 of 8 | worse | 0.7513 | +0.0887 | worse |
 | No time-scale embedding | 0.9262 | -0.0039 | -0.0050 | 3 of 8 | no clear difference | 0.6575 | -0.0050 | no clear difference |
 | TimesFM patch embedding | 0.9324 | +0.0023 | -0.0017 | 2 of 8 | no clear difference | 0.6681 | +0.0056 | no clear difference |
 | No sphere | 0.9425 | +0.0124 | -0.0021 | 4 of 8 | no clear difference | 0.6670 | +0.0045 | no clear difference |

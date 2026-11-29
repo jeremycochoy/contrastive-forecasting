@@ -1,9 +1,9 @@
 """The verdict table of paper_ablations.md (#482), from results/verdict_table.csv
 (scripts/verdict_table.py): replaces the table at the end of the report.
 
-The columns: the change, the GM-MASE at 166k, its gap (the row minus the mean of the two
-references) at 166k, its mean gap from 50k on, its stops above this mean, its verdict with the
-noise, and the value, gap and verdict of the GM-CRPS. A row with no 166k score gives
+The columns: the change, the GM-MASE at 166k steps, its gap (the score minus the mean of the two
+references) at 166k, its mean gap from 50k on, its scored steps above this mean, its verdict with
+the noise, and the value, gap and verdict of the GM-CRPS. A row with no 166k score gives
 "not scored yet".
 Two labels state what the row changes besides its name (notes on the rows in EXECUTION_LOG.md).
 
@@ -15,8 +15,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 EXTRA = {"Instance normalization":
-         "Instance normalization (the losses keep only the anchors whose next patch comes after the context, "
-         "and the head trains on the uni2ts split between context and target)",
+         "Instance normalization (the losses use only the anchors whose next patch follows the context, and "
+         "the head target is the last 15 % to 50 % of the window, as in uni2ts)",
          "L_align at distance 1": "L_align at distance 1 (removes 3 of the 4 align terms)"}
 
 
@@ -31,10 +31,11 @@ def build(path):
     names = list(dict.fromkeys(name for name, _ in data))
     mase = data[(names[0], "gm_mase")]
     crps = data[(names[0], "gm_crps")]
-    lines = ["| Change | GM-MASE, 166k | GM-MASE gap, 166k (row minus the mean of the two references) | "
-             "Mean GM-MASE gap from 50k on | GM-MASE stops above the mean of the two references | "
-             "GM-MASE verdict (noise of one training, the largest gap between the two references from 50k on: "
-             f"{mase['noise']}) | GM-CRPS, 166k | GM-CRPS gap, 166k | "
+    gap = "gap at 166k steps (score minus the mean of the two references)"
+    lines = [f"| Change | GM-MASE at 166k steps | GM-MASE {gap} | Mean GM-MASE gap from 50k steps on | "
+             "Scored steps with GM-MASE above the mean of the two references | "
+             "GM-MASE verdict (noise of one training: the largest gap between the two references from 50k steps on, "
+             f"{mase['noise']}) | GM-CRPS at 166k steps | GM-CRPS {gap} | "
              f"GM-CRPS verdict (noise of one training: {crps['noise']}) |",
              "|---|---|---|---|---|---|---|---|---|"]
     for name in names:

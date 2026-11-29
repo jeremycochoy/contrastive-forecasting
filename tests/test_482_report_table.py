@@ -28,8 +28,7 @@ def test_the_table_is_replaced_and_the_text_around_it_stays(tmp_path):
     report.main(["--report", str(md), "--table", str(table)])
     text = md.read_text()
     assert text.startswith("# Title") and text.endswith("end\n")
-    assert "Instance normalization (the losses keep only the anchors whose next patch comes after the context, " in text
-    assert "the head trains on the uni2ts split between context and target)" in text
-    assert "row minus the mean of the two references" in text
+    assert "Instance normalization (the losses use only the anchors whose next patch follows the context, " in text
+    assert "score minus the mean of the two references" in text
     assert "| No SIGReg | not scored yet |" in text and "| old |" not in text
     assert "noise of one training: 0.0065" in text
