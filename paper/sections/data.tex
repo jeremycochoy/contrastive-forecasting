@@ -31,10 +31,10 @@ variates of the row, as in Moirai, and each kept variate becomes a
 separate univariate series. The covariates of a row train like its
 target variates. A series shorter than the window gets zeros on its
 left, and the normalisation of Section~\ref{sec:normalisation} treats
-these zeros as padding. A run of $166{,}000$ steps reads $251$ real
+these zeros as padding. A run of $166{,}000$ steps reads $254$ real
 windows at each step: $42$ million windows, or $43$ billion window
-values. This is $18.5\%$ of the values of the corpus. The zero padding
-is about a tenth of the window values, so the run reads about $38$
+values. This is $18.7\%$ of the values of the corpus. The zero padding
+is about a tenth of the window values, so the run reads about $39$
 billion real values.
 
 \paragraph{Synthetic series.}
@@ -75,9 +75,9 @@ around a midpoint. The midpoint is uniform in the window, and the
 width of the transition is log-uniform between $1/128$ of the window
 and the full window (Figure~\ref{fig:crossfade}).
 
-The batch is the same at every step: $256$ series, of which $251$ real
+The batch is the same at every step: $259$ series, of which $254$ real
 windows, the forked ARMA pair and the three crossfade series
-($251 + 2 + 3 = 256$).
+($254 + 2 + 3 = 259$).
 
 \begin{figure}[t]
   \centering
