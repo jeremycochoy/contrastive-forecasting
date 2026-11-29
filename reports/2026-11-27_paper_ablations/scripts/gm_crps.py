@@ -21,7 +21,7 @@ stop (4 decimals) where one exists. The script prints the largest difference.
 Outputs: results/gm_crps.csv (series, run, stop_k, gm_crps, gm_mase, configs), and for the
 paper paper/data/gm_curves/gm_crps_by_step.csv: the GM-Relative CRPS of each line of
 gm_mase_by_step.csv (the same width, series and stop). The GM-MASE of those files must equal
-gm_mase_by_step.csv; the script prints the largest difference.
+gm_mase_by_step.csv. The script prints the largest difference.
 Usage: python3 gm_crps.py [--out <report folder>] [--paper-out <folder>]
 """
 import argparse

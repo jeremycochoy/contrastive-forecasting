@@ -4,8 +4,8 @@ Left: the GM-MASE of the reference, of its second training (another seed, REF2 o
 plot_ablations.py) and of the 3 cooldowns of #425 (from 100k, and from 125k with 2 seeds),
 at their stops. Each cooldown starts from its stop on the reference curve.
 Right: the size of three kinds of gap between two scores, one dot per gap:
-  - two full trainings of the reference at the same stop (the reference and REF2);
-  - two seeds of the cooldown from 125k at the same stop (they share the first 125k steps);
+  - two full trainings of the reference at the same stop (the reference and REF2)
+  - two seeds of the cooldown from 125k at the same stop (they share the first 125k steps)
   - the reference between two neighbouring stops from 50k on: its own training progress
     and the noise together (the cooldowns are out: their learning rate falls).
 

@@ -2,7 +2,7 @@
 training steps (#482), from results/gm_crps.csv (scripts/gm_crps.py).
 
 Left: GM-MASE. Right: GM-CRPS (GM-Relative CRPS over the 97 GIFT-Eval configurations). Lower
-is better; the dotted line in the MASE panel is the seasonal naive (1). Log scale of steps.
+is better. The dotted line in the MASE panel is the seasonal naive (1). Log scale of steps.
 
 Output: paper/figures/gm_curves_6p6.png.
 Usage: python3 plot_gm_curves.py [--table <gm_crps.csv>] [--out <png>]
@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent.parent
-# (series of gm_crps.csv, label, colour, line style); the second reference is seed 2
+# (series of gm_crps.csv, label, colour, line style). The second reference is seed 2
 SERIES = [("Reference, seed 1", "Ours, 6+6 layers, width 320 (dark green), seed 1", "#1b7837", "-"),
           ("Reference, seed 2", "Ours, 6+6 layers, width 320 (dark green), seed 2", "#1b7837", "--"),
           ("Joint loss, tau 0.3 (6+6, width 320)", "Ours, joint loss, τ = 0.3, 6+6 layers, width 320",
