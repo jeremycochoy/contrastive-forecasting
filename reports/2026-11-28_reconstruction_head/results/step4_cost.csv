@@ -1,0 +1,9 @@
+variation,k,head_seeds,quantity,value,unit,how
+block_wide,0,1,training time of one checkpoint,3221.1,s,pass 2968.3 s + head 252.9 s
+block_wide,0,1,score time of one checkpoint,763.8,s,"mean of the 3 block_wide scores (804.5, 742.1, 744.9 s), 2 at once on a loaded RTX 4090"
+block_wide,0,1,training of 152 checkpoints,136.0,GPU-hours,152 x 3221.1 s
+block_wide,0,1,"scores of 152 checkpoints, 2 at once",16.1,GPU-hours,152 x 763.8 s / 2
+block_wide,0,1,"scores of 152 checkpoints, one at a time (upper limit)",32.3,GPU-hours,152 x 763.8 s
+block_wide,0,1,"total of 152 checkpoints, 2 scores at once",152.1,GPU-hours,136.0 + 16.1
+block_wide,0,1,"total of 152 checkpoints, one score at a time (upper limit)",168.3,GPU-hours,136.0 + 32.3
+block_wide,0,3,"total of 152 checkpoints with 3 head seeds in one process, 2 scores at once",205.7,GPU-hours,each checkpoint: training 3726.8 s (pass + 3 x head) and 3 scores of 763.8 s. 157.4 + 48.4 (one score at a time: 254.1)

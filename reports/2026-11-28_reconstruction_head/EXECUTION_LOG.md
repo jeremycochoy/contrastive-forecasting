@@ -94,6 +94,15 @@ variation is **block_wide** (641,568 parameters, K = 0). Its GM-MASE is 0.9430
 and its GM-CRPS is 0.6691. The control head has 0.9303 and 0.6595. The floor
 `linear` has 0.9756 and 0.6921.
 
+## Step 4: cost
+
+- Count. Step 4 has 152 checkpoints: 19 runs x 8 stops. The runs are the reference, its second training `ab00`, and the 17 ablations `ab01` to `ab17` of #482. The stops are 10k, 25k, 50k, 75k, 100k, 125k, 150k and 166k steps. At 01:13 UTC on 2026-11-29, the S3 record of #482 has no checkpoint of `ab00` and `ab17` at 125k, 150k and 166k.
+- One checkpoint (`block_wide`, K = 0, 1 head seed, `results/step4_cost.csv` by `scripts/step4_cost.py`). The training takes 3,221 s: 2,968 s of backbone passes and 253 s of the steps of the head. The score takes 764 s (mean of the 3 `block_wide` scores, 2 at once). In step 4, each checkpoint has its own backbone, so heads of different checkpoints share no pass.
+- 152 checkpoints. The training takes 136.0 GPU-hours. The scores take 16.1 GPU-hours with 2 at once (as in the trial), and at most 32.3 one at a time. The total is 152.1 GPU-hours, and at most 168.3.
+- 3 head seeds in one process. The heads share the pass, so for each checkpoint the training adds 2 x 253 s, and the score adds 2 x 764 s. The total is 205.7 GPU-hours with 2 scores at once, and at most 254.1.
+- Conditions. The numbers hold for a loaded RTX 4090 (GPU 0 of elisa, 2026-11-28 and 2026-11-29). A free GPU is faster. The control head ran at 7.85 steps/s on a RTX 5090 of #425, against 6.65 steps/s in the speed probe on the loaded RTX 4090. The trial itself ran at 3.1 steps/s, and at 2.5 steps/s when more processes used GPU 0.
+- Not measured. A free RTX 4090: 7.85 and 6.65 come from two GPUs, and 7.85 is a wall-clock rate with the waits for the stream, while 6.65 is a compute rate. A process with one head: its start and its wait for the stream are not in the 3,221 s. A score alone. A backbone other than the reference at 166k. The totals and the 3-seed line are products of the measured times and the counts.
+
 ## How to run it
 
 Use a frozen copy of the reviewed commit, because the eval processes read the
