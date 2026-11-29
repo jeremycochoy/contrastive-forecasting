@@ -12,6 +12,7 @@ in `experiments/2026-04-13_gift-eval/scripts/`. Issue:
 | `--head-norm` | `none` | `layer`: a LayerNorm before each block, on its branch. `final`: the same, and the last LayerNorm is on the linear branch too. `sphere`: after each block that adds to the latent, the latent goes back to the norm √H |
 | `--head-block-dropout P` | 0 | the dropout in each block |
 | `--head-rollout-depth K` | 0 | also train on the K rolled copies of the latent |
+| `--head-copy-share S` | the same weight for each copy | the weight of the copies 1 to K together in the loss. Copy 0 has the rest |
 | `--head-seed S` | `--seed` | the seed of the init of the head |
 | `--pass-rows N` | 128 | the windows of one backbone pass |
 | `--pass-dtype` | `fp32` | `fp16`: the GRU, the attention, the FFN and the convolution of the frozen pass run in fp16 |

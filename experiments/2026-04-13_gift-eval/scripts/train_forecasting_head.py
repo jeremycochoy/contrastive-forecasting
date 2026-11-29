@@ -77,7 +77,8 @@ from src.block_head import (BLOCK_SIZES, TRUNK_MODES, BlockSizeHead,
                             block_head_loss, check_block_sizes,
                             row_block_sizes)
 from src.latent_head import (bank_groups, forecaster_groups,
-                             latent_head_losses, row_draws, set_pass_dtype)
+                             copy_mean, latent_head_losses, row_draws,
+                             set_pass_dtype)
 
 
 def lr_multiplier(step: int, total_steps: int, schedule: str,
@@ -407,6 +408,10 @@ def parse_args(argv=None):
                         "eval. Copy j at position t decodes patch t + 1 + j, "
                         "and the loss is the mean of the K + 1 pinball "
                         "losses. Default 0: f^(0) only.")
+    p.add_argument("--head-copy-share", type=float, default=None,
+                   help="The weight of the copies 1 .. K together in the "
+                        "loss, for --head-rollout-depth K. Copy 0 has the "
+                        "rest. Default: each copy has the same weight.")
     p.add_argument("--head-seed", type=int, default=None,
                    help="The seed of the init, for a head of one latent. The "
                         "rows (the stream, the patch size and the split of "
@@ -604,6 +609,10 @@ def refuse_latent_flags(args):
                              f"branch alone: drop {flag}.")
     if args.head_rollout_depth < 0:
         raise SystemExit("--head-rollout-depth is 0 or more.")
+    share = args.head_copy_share
+    if share is not None and not (args.head_rollout_depth and 0 < share < 1):
+        raise SystemExit("--head-copy-share is in (0, 1), for a run with "
+                         "--head-rollout-depth 1 or more.")
     if args.pass_rows < 1:
         raise SystemExit("--pass-rows is 1 or more.")
 
@@ -1233,7 +1242,7 @@ class HeadJob:
         self.prepare_step(step)
         with self.autocast():
             losses = latent_head_losses(self.head, groups, self.depth)
-        self.apply_step(step, losses.mean(),
+        self.apply_step(step, copy_mean(losses, self.args.head_copy_share),
                         losses.tolist() if self.depth else ())
 
     def on_device(self, batch):

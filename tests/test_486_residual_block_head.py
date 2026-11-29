@@ -49,8 +49,9 @@ from src.forecasting_head import (ForecastingHeadBank,
                                   rollout_forecaster_latents, rollout_latent,
                                   valid_target_keep)
 from src.encoders import GRUEncoder
-from src.latent_head import (LatentGroup, bank_groups, forecaster_groups,
-                             latent_head_losses, row_draws, set_pass_dtype)
+from src.latent_head import (LatentGroup, bank_groups, copy_mean,
+                             forecaster_groups, latent_head_losses, row_draws,
+                             set_pass_dtype)
 from src.models import ConfigurableModel, count_parameters
 from tests import test_425_encoder_reconstruction as base
 from tests.test_425_encoder_reconstruction import (  # noqa: F401
@@ -506,13 +507,21 @@ def speed_of(folder, name):
     return json.loads((folder / name / f"{name}_speed.json").read_text())
 
 
+def test_the_copy_share_weights_the_rolled_copies():
+    losses = torch.tensor([4.0, 1.0, 2.0, 3.0])
+    assert copy_mean(losses) == 2.5
+    assert copy_mean(losses, 0.25) == 0.75 * 4.0 + 0.25 * 2.0
+    assert copy_mean(losses[:1], 0.25) == 4.0
+
+
 def test_the_flags_are_off_by_default():
     trainer = base.load_head_trainer()
     args = trainer.parse_args(["--backbone-path", "unused.pth", *CONTROL])
     assert (args.head_rollout_depth, args.head_seed, args.head_hidden_dim) == (
         0, None, None)
     assert (args.head_blocks, args.head_norm, args.head_block_dropout,
-            args.pass_dtype) == (1, "none", 0.0, "fp32")
+            args.head_copy_share, args.pass_dtype) == (
+        1, "none", 0.0, None, "fp32")
     assert not trainer.is_latent_run(args)
     linear_args = trainer.parse_args(["--backbone-path", "unused.pth",
                                       *PROTOCOL, "--head-arch", "linear"])
@@ -539,6 +548,9 @@ def test_the_flags_are_off_by_default():
     ((*BLOCK, "--head-blocks", "0"), "--head-blocks"),
     ((*BLOCK, "--head-norm", "sphere"), "--head-norm sphere"),
     ((*BLOCK, "--head-block-dropout", "1"), "--head-block-dropout"),
+    ((*BLOCK, "--head-copy-share", "0.5"), "--head-copy-share"),
+    ((*BLOCK, "--head-rollout-depth", "1", "--head-copy-share", "1"),
+     "--head-copy-share"),
     (("--head-arch", "linear", "--pass-dtype", "fp16"), "--pass-dtype")])
 def test_the_trainer_refuses_a_latent_run_that_it_cannot_train(flags, why):
     trainer = base.load_head_trainer()
@@ -1143,20 +1155,22 @@ def test_the_jobs_of_the_search_differ_from_the_control_in_the_head_only(
     trainer = base.load_head_trainer()
     names = ["b1_w1280", "b2_w1280_sphere", "b4_w1280_layer", "b8_w640",
              "b4_w1280_layer_drop10", "b4_w1280_k3", "b2_w320_layer_drop5_k1",
-             "b8_w1280_layer_lr5_warm1000_cosine"]
+             "b4_w1280_layer_k3_c25", "b8_w1280_layer_lr5_warm1000_cosine"]
     jobs = trial_jobs(make_jobs, tmp_path, "--variations", ",".join(names),
                       "--seeds", "20260722")
     box = flag_dict(json.loads(
         (REPORT / "results" / "control_job.jsonl").read_text()))
     head = set(flag_dict(make_jobs.CONTROL)) | {
         "--head-hidden-dim", "--head-blocks", "--head-norm", "--head-seed",
-        "--head-block-dropout", "--head-rollout-depth", "--pass-dtype"}
+        "--head-block-dropout", "--head-rollout-depth", "--head-copy-share",
+        "--pass-dtype"}
     rate = {"--lr", "--warmup-steps", "--schedule"}
     paths = {"--backbone-path", "--save-dir", "--run-name"}
     shapes = [(1, 1280, "none", 0.0, 0), (2, 1280, "sphere", 0.0, 0),
               (4, 1280, "layer", 0.0, 0), (8, 640, "none", 0.0, 0),
               (4, 1280, "layer", 0.1, 0), (4, 1280, "none", 0.0, 3),
-              (2, 320, "layer", 0.05, 1), (8, 1280, "layer", 0.0, 0)]
+              (2, 320, "layer", 0.05, 1), (4, 1280, "layer", 0.0, 3),
+              (8, 1280, "layer", 0.0, 0)]
     for job, shape in zip(jobs, shapes, strict=True):
         args = trainer.parse_args(job)
         trainer.refuse_latent_flags(args)

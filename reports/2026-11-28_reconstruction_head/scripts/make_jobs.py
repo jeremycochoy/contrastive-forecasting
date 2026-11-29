@@ -37,11 +37,12 @@ TRIAL = [name for name in VARIATIONS if name != "control"]
 
 
 # A head of the search after the trial: b<blocks>_w<hidden width>, then
-# _layer, _final or _sphere (the norm), _drop<percent>, _k<rolled copies>, _lr<rate
-# in 1e-4>, _warm<steps of the warm-up of the rate> and _cosine or _wsd (the
-# schedule of the rate. The control head has a constant rate).
+# _layer, _final or _sphere (the norm), _drop<percent>, _k<rolled copies>,
+# _c<percent> (the weight of the copies), _lr<rate in 1e-4>, _warm<steps of the
+# warm-up of the rate> and _cosine or _wsd (the schedule of the rate. The
+# control head has a constant rate).
 SEARCH = re.compile(r"b(\d+)_w(\d+)(?:_(layer|final|sphere))?(?:_drop(\d+))?"
-                    r"(?:_k(\d+))?(?:_lr(\d+))?(?:_warm(\d+))?"
+                    r"(?:_k(\d+))?(?:_c(\d+))?(?:_lr(\d+))?(?:_warm(\d+))?"
                     r"(?:_(cosine|wsd))?")
 
 
@@ -50,10 +51,11 @@ def head_flags(variation):
     the latents of a fp16 pass."""
     if variation in VARIATIONS:
         return VARIATIONS[variation]
-    (blocks, hidden, norm, drop, depth, rate, warm,
+    (blocks, hidden, norm, drop, depth, share, rate, warm,
      schedule) = SEARCH.fullmatch(variation).groups()
     values = {"--head-hidden-dim": hidden, "--head-blocks": blocks,
               "--head-norm": norm, "--head-rollout-depth": depth,
+              "--head-copy-share": share and str(int(share) / 100),
               "--head-block-dropout": drop and str(int(drop) / 100),
               "--lr": rate and f"{rate}e-4", "--warmup-steps": warm,
               "--schedule": schedule, "--pass-dtype": "fp16"}

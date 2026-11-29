@@ -173,10 +173,19 @@ def copy_losses(head, group, depth):
     return torch.stack(losses)
 
 
+def copy_mean(losses, share=None):
+    """The loss of a run, from the losses of its copies 0 .. K. Copy 0 has the
+    weight ``1 - share``, and the copies 1 .. K together have ``share``. None:
+    each copy has the same weight."""
+    if share is None or len(losses) == 1:
+        return losses.mean()
+    return (1 - share) * losses[0] + share * losses[1:].mean()
+
+
 def latent_head_losses(head, groups, depth):
     """``(depth + 1,)``: the loss of each copy of a batch, for one head or for
     a head bank. A group counts with its share of the rows. The loss of a run
-    is the mean of them."""
+    is :func:`copy_mean` of them."""
     bank = isinstance(head, ForecastingHeadBank)
     return sum(group.share * copy_losses(
         head.head_for(group.size) if bank else head, group, depth)
