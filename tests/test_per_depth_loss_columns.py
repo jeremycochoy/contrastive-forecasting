@@ -31,6 +31,7 @@ import torch
 from src.loss import (JOINT_TEACHER_SHAPE, align_loss,
                       contrastive_latent_loss, joint_teacher_term, pred_term,
                       reduce_depth_terms)
+from tests.losses_csv import all_rows, assert_same_losses
 from tests.test_412_ours_moirai import git_tree, run
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -393,7 +394,8 @@ def test_a_new_run_writes_a_column_for_each_copy(tmp_path, cell, terms):
 def test_a_csv_from_before_the_columns_resumes_under_its_header(tmp_path):
     """The commit before the columns trains two steps. Its CSV then takes
     two more steps from its checkpoint: once on that commit and once on this
-    one. This commit adds no column, and it writes the same bytes."""
+    one. This commit adds no column, and it writes the same text, but for
+    the last digits of the u_* columns (#477)."""
     before = git_tree(COMMIT_BEFORE, tmp_path)
     flags = (*TINY, *REP_ONLY_CELL, "--save-every", "2")
     first = run(before, tmp_path / "first", *flags, "--total-steps", "2")
@@ -408,5 +410,5 @@ def test_a_csv_from_before_the_columns_resumes_under_its_header(tmp_path):
     header, rows = losses_csv(tmp_path / "new")
     assert header == losses_csv(tmp_path / "first")[0]
     assert [row["step"] for row in rows] == ["1", "2", "3", "4"]
-    assert ((tmp_path / "new" / "r_losses.csv").read_bytes()
-            == (tmp_path / "old" / "r_losses.csv").read_bytes())
+    assert_same_losses(all_rows(tmp_path / "new" / "r_losses.csv"),
+                       all_rows(tmp_path / "old" / "r_losses.csv"))
