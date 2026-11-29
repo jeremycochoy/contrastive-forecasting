@@ -1,5 +1,5 @@
-% The model (left), and the block of the encoder and of the forecaster
-% (right). Build: pdflatex arch_block.tex  ->  arch_block.pdf
+% The model (top), and the block of the encoder and of the forecaster
+% (bottom). Build: pdflatex arch_block.tex  ->  arch_block.pdf
 % Checked against src/blocks.py, src/encoders.py, src/models.py and src/norm.py
 % at 038ea26c (the reference of the ablations): the conv feeds only the
 % attention branch, whose residual adds to the stream as it was before the
@@ -19,93 +19,88 @@
 \definecolor{cnorm}{HTML}{F7F097}  % normalisation: yellow
 \definecolor{cattn}{HTML}{F1CA73}  % attention: orange
 \definecolor{cffn}{HTML}{A2D6F3}   % feed-forward: sky blue
-\definecolor{clin}{HTML}{DDDDDD}   % patch embedding, factor: grey
-\newcommand{\dm}{d_{\mathrm{model}}}
-\newcommand{\sub}[1]{\\[-1pt]{\scriptsize #1}}
+\definecolor{clin}{HTML}{DDDDDD}   % patch embedding: grey
 \begin{document}
 \begin{tikzpicture}[
   font=\footnotesize,
-  node distance=2.1mm,
-  box/.style={draw=black!70, rounded corners=1.5pt, align=flush center, inner sep=1.5pt,
-    minimum height=5.4mm, text width=58mm},
-  half/.style={box, text width=34mm},
-  stack/.style={box, very thick, minimum height=6.5mm},
+  node distance=2mm,
+  box/.style={draw=black!70, rounded corners=1.5pt, align=center, inner sep=1.5pt,
+    minimum height=8mm},
+  stack/.style={box, thick},
   op/.style={draw, circle, inner sep=0pt, minimum size=3.4mm},
   arr/.style={-{Stealth[length=1.5mm]}},
-  drop/.style={draw=black!60, dashed, rounded corners=1pt, inner sep=1.5pt, align=flush center,
-    font=\scriptsize, text=black!75, minimum height=4.5mm, text width=58mm},
+  drop/.style={draw=black!60, dashed, rounded corners=1pt, inner sep=1pt,
+    font=\scriptsize, text=black!75, minimum height=4.5mm},
   note/.style={font=\scriptsize, text=black!60, align=center},
-  lat/.style={font=\footnotesize, anchor=west, inner sep=2pt},
+  lab/.style={font=\scriptsize, above, inner sep=1.5pt},
 ]
-  % The model.
-  \node[box] (win) {window of $T = 1024$ values};
-  \node[box, fill=cnorm, below=of win] (ewma) {EWMA normalisation, span $s = 128$};
-  \node[box, below=of ewma] (pat) {patch of $W' = 22$ numbers\sub{$16$ values, $3$ frequency, $3$ seasonal period}};
-  \node[half, fill=clin, below=5mm of pat.south west, anchor=north west] (gru) {GRU\sub{$2$ layers, $2 \times 128$ units}};
-  \node[half, fill=clin, below=of gru] (proj) {Linear $256 \to \dm$};
-  \path let \p1 = (gru.north), \p2 = (proj.south), \p3 = (pat.east) in
-    node[box, fill=clin, text width=18mm, minimum height=\y1-\y2, anchor=north east] (skip) at (\x3, \y1) {Linear\sub{$22 \to \dm$}};
-  \node[op] (plus) at ($(pat |- proj.south) + (0, -4.4mm)$) {$+$};
-  \node[box, fill=cnorm, below=of plus] (ln) {LN};
-  \node[box, fill=cnorm, below=4.4mm of ln] (sph0) {Sphere $\sqrt{\dm}$};
-  \node[stack, below=of sph0] (enc) {Encoder: $L$ blocks};
-  \node[box, fill=cnorm, below=4.4mm of enc] (sph1) {Sphere $\sqrt{\dm}$};
-  \node[stack, below=of sph1] (fcst) {Forecaster: $L$ blocks};
-  \node[box, fill=cnorm, below=of fcst] (sph2) {Sphere $\sqrt{\dm}$};
-  \node[box, below=4.4mm of sph2] (head) {Forecast head\sub{trained on the frozen model}};
-  \node[box, below=of head] (out) {$9$ quantiles of $W = 16$ values};
-
-  \foreach \a/\b in {win/ewma, ewma/pat, gru/proj, plus/ln, sph0/enc, sph1/fcst, fcst/sph2, head/out}
-    \draw[arr] (\a) -- (\b);
-  \draw[arr] (ln) -- node[lat] {$e_t$} (sph0);
-  \draw[arr] (enc) -- node[lat] {$h_t$} (sph1);
-  \draw[arr] (sph2) -- node[lat] {$f_t$} (head);
-  \coordinate (split) at ($(pat.south) + (0, -2.4mm)$);
-  \draw (pat) -- (split);
-  \draw[arr] (split) -| (gru);
-  \draw[arr] (split) -| (skip);
-  \fill (split) circle (0.5pt);
-  \draw[arr] (proj) |- (plus);
-  \draw[arr] (skip) |- (plus);
-
   % The block.
-  \coordinate (in) at ($(win.north) + (75.5mm, 0)$);
-  \node[box, fill=cconv, below=5mm of in] (conv) {Depthwise causal conv\sub{$k_{\mathrm{conv}} = 3$, attention branch only}};
-  \node[box, fill=cnorm, below=of conv] (ln1) {LN};
-  \node[box, fill=cattn, below=of ln1] (qkv) {Linear $\dm \to 3\dm$: $Q$, $K$, $V$};
-  \node[box, fill=cnorm, below=of qkv] (qk) {RMSNorm on $Q$ and $K$, each head};
-  \node[box, fill=cattn, below=of qk] (att) {Causal attention, $8$ heads\sub{DropKey $0.7$ on the keys (encoder)}\sub{dropout $0.1$ on the weights}};
-  \node[box, fill=cattn, below=of att] (wo) {Linear $\dm \to \dm$};
-  \node[box, fill=cnorm, below=of wo] (rms) {RMSNorm};
-  \node[drop, below=of rms] (dp1) {dropout $0.1$};
-  \node[box, fill=clin, below=of dp1] (fac1) {$\times\,3/L$};
-  \node[op, below=of fac1] (add1) {$+$};
-  \node[box, fill=cnorm, below=5mm of add1] (ln2) {LN};
-  \node[box, fill=cffn, below=of ln2] (up) {Linear $\dm \to 4\dm$};
-  \node[box, fill=cffn, below=of up] (gelu) {GELU, dropout $0.1$};
-  \node[box, fill=cffn, below=of gelu] (down) {Linear $4\dm \to \dm$};
-  \node[drop, below=of down] (dp2) {dropout $0.1$};
-  \node[box, fill=clin, below=of dp2] (fac2) {$\times\,3/L$};
-  \node[op, below=of fac2] (add2) {$+$};
+  \coordinate (in);
+  \node[box, fill=cconv, right=3.5mm of in] (conv) {Conv\\[-1pt]{\scriptsize $k_{\mathrm{conv}} = 3$}};
+  \node[box, fill=cnorm, right=of conv] (ln1) {LN};
+  \node[box, fill=cattn, right=of ln1] (att) {Attention\\[-1pt]{\scriptsize causal, $8$ heads}\\[-2pt]{\scriptsize RMSNorm on $Q$, $K$}};
+  \node[box, fill=cnorm, right=of att] (rms) {RMSNorm};
+  \node[drop, right=of rms] (dp1) {drop};
+  \node[op, right=of dp1] (mul1) {$\times$};
+  \node[op, right=of mul1] (add1) {$+$};
+  \node[box, fill=cnorm, right=of add1] (ln2) {LN};
+  \node[box, fill=cffn, right=of ln2] (ffn) {FFN\\[-1pt]{\scriptsize $4d_{\mathrm{model}}$, GELU}};
+  \node[drop, right=of ffn] (dp2) {drop};
+  \node[op, right=of dp2] (mul2) {$\times$};
+  \node[op, right=of mul2] (add2) {$+$};
+  \coordinate[right=3.5mm of add2] (out);
 
-  \foreach \a/\b in {conv/ln1, ln1/qkv, qkv/qk, qk/att, att/wo, wo/rms, rms/dp1, dp1/fac1, fac1/add1,
-                     add1/ln2, ln2/up, up/gelu, gelu/down, down/dp2, dp2/fac2, fac2/add2}
-    \draw[arr] (\a) -- (\b);
   \draw[arr] (in) -- (conv);
-  \draw[arr] (add2) -- ++(0, -6mm);
+  \foreach \a/\b in {conv/ln1, ln1/att, att/rms, rms/dp1, dp1/mul1, mul1/add1, add1/ln2,
+                     ln2/ffn, ffn/dp2, dp2/mul2, mul2/add2, add2/out}
+    \draw[arr] (\a) -- (\b);
+  \foreach \m in {mul1, mul2}
+    \node[lab] at (\m.north) {$3/L$};
 
-  % Residual paths, at the right of the boxes.
-  \coordinate (s1) at ($(conv.north) + (0, 2mm)$);
-  \coordinate (s2) at ($(ln2.north) + (0, 2.4mm)$);
-  \coordinate (edge) at ($(conv.east) + (3.5mm, 0)$);
-  \draw[arr] (s1) -| (edge |- add1) -- (add1);
-  \draw[arr] (s2) -| (edge |- add2) -- (add2);
+  % Residual paths, under the boxes.
+  \coordinate (s1) at ($(in)!0.45!(conv.west)$);
+  \draw[arr] (s1) -- ++(0, -7.2mm) -| (add1.south);
+  \coordinate (s2) at ($(add1.east)!0.5!(ln2.west)$);
+  \draw[arr] (s2) -- ++(0, -7.2mm) -| (add2.south);
   \fill (s1) circle (0.5pt);
   \fill (s2) circle (0.5pt);
 
+  % Regularisation during training.
+  \node[note, above=0.6mm of att] {DropKey $0.7$ on the keys (encoder),\\[-2pt] dropout $0.1$ on the weights};
+  \node[note, above=0.6mm of ffn] {dropout $0.1$\\[-2pt] after GELU};
+
   % The block repeats L times.
+  \coordinate (lo) at ($(s1) + (0, -7.2mm)$);
+  \coordinate (hi) at ($(att.north) + (0, 5.6mm)$);
   \node[draw, dashed, rounded corners=2pt, inner sep=1.6mm,
-        fit=(conv) (s1) (add2) (edge) (dp2)] (blk) {};
-  \node[note, anchor=south west, text=black, inner sep=1pt] at ($(blk.north west) + (0, 0.3mm)$) {block};
+        fit=(conv) (add2) (lo) (hi)] (blk) {};
+  \node[note, anchor=south west, text=black, inner sep=1pt] at (blk.south east)
+        {$\times L$};
+
+  % The model.
+  \coordinate (xin) at ($(blk.north west) + (0, 15mm)$);
+  \node[box, fill=cnorm, right=5mm of xin] (ewma) {EWMA\\[-1pt]{\scriptsize $s = 128$}};
+  \node[box, fill=clin, right=10.5mm of ewma] (gru) {GRU\\[-1pt]{\scriptsize $2$ layers}};
+  \node[box, fill=clin, right=of gru] (lin) {Linear};
+  \node[op, right=of lin] (plus) {$+$};
+  \node[box, fill=cnorm, right=of plus] (ln) {LN};
+  \node[box, fill=cnorm, right=5mm of ln] (sph0) {Sphere};
+  \node[stack, right=of sph0] (enc) {Encoder\\[-1pt]{\scriptsize $L$ blocks}};
+  \node[box, fill=cnorm, right=5mm of enc] (sph1) {Sphere};
+  \node[stack, right=of sph1] (fcst) {Forecaster\\[-1pt]{\scriptsize $L$ blocks}};
+  \node[box, fill=cnorm, right=of fcst] (sph2) {Sphere};
+  \coordinate[right=5mm of sph2] (xout);
+  \draw[arr] (xin) -- node[lab] {$x_t$} (ewma);
+  \draw[arr] (ewma) -- node[lab, pos=0.42] {patch} (gru);
+  \foreach \a/\b in {gru/lin, lin/plus, plus/ln, sph0/enc, sph1/fcst, fcst/sph2}
+    \draw[arr] (\a) -- (\b);
+  \draw[arr] (ln) -- node[lab] {$e_t$} (sph0);
+  \draw[arr] (enc) -- node[lab] {$h_t$} (sph1);
+  \draw[arr] (sph2) -- node[lab] {$f_t$} (xout);
+  \coordinate (s0) at ($(gru.west) + (-2mm, 0)$);
+  \node[box, fill=clin, minimum height=4.5mm, font=\scriptsize] (skip) at ($(gru)!0.5!(lin) + (0, -8mm)$) {Linear};
+  \draw (s0) |- (skip);
+  \draw[arr] (skip) -| (plus);
+  \fill (s0) circle (0.5pt);
 \end{tikzpicture}
 \end{document}
