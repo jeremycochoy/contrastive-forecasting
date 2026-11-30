@@ -1,7 +1,8 @@
 """Tests for the NaN diagnostic mode of the trainer (#421): CF_NAN_DEBUG=1.
 
 1. Off (the default), the mode registers nothing and records nothing, and a
-   run writes the losses CSV of the commit before the mode, byte for byte.
+   run writes the losses CSV of the commit before the mode, byte for byte,
+   but for the last digits of the u_* columns (#477).
 2. On, it observes only: a run without a NaN writes the same losses CSV.
 3. On, an injected NaN loss, or a NaN gradient behind a finite loss, stops
    the run before the step with a dump that holds the batch, the loss terms,
@@ -25,6 +26,7 @@ sys.path.insert(0, str(REPO_ROOT))
 
 from src import nan_debug as nd  # noqa: E402
 from src.nan_debug import PROBE, NanDebug  # noqa: E402
+from tests.losses_csv import all_rows, assert_same_losses  # noqa: E402
 
 TRAIN_PY = (REPO_ROOT / "experiments" / "2026-04-27_freq-embedding"
             / "scripts" / "train.py")
@@ -133,14 +135,18 @@ def git_tree(commit, tmp_path):
 def test_off_the_run_writes_the_csv_of_the_commit_before_the_mode(
         corpus, tmp_path):
     """The probe calls in the attention and in the rollout change nothing:
-    with the mode off, the losses CSV equals the one of 4b521ea8."""
+    with the mode off, the losses CSV equals the one of 4b521ea8, but for the
+    last digits of the u_* columns (#477)."""
     old_root = git_tree("4b521ea8", tmp_path)
     old, old_csv = run(old_root, tmp_path / "old", corpus)
-    new, new_csv = run(REPO_ROOT, tmp_path / "new", corpus)
+    # 4b521ea8 counts the crossfade triplet on top of the batch, which
+    # --crossfade-triplets-on-top restores (#425).
+    new, new_csv = run(REPO_ROOT, tmp_path / "new", corpus,
+                       flags=TINY_RUN + ("--crossfade-triplets-on-top",))
     assert old.returncode == 0, old.stdout[-2000:] + old.stderr[-2000:]
     assert new.returncode == 0, new.stdout[-2000:] + new.stderr[-2000:]
     assert "NaN debug" not in new.stdout
-    assert new_csv.read_bytes() == old_csv.read_bytes()
+    assert_same_losses(all_rows(new_csv), all_rows(old_csv))
 
 
 # ---------------------------------------------------------------------------
@@ -188,14 +194,16 @@ def test_a_nan_gradient_stops_the_run_before_the_step(grad_dump):
 def test_the_dump_holds_the_batch_after_every_transform(grad_dump):
     batch = torch.load(grad_dump[2], weights_only=False)["batch"]
     B, T, C = batch["values"].shape
-    assert (B, T, C) == (8 + 3, 1024, 1)
+    # --batch-size counts every row (#425): 4 real rows, 1 synthetic row and
+    # the 3 rows of the triplet make the 8 rows of the batch.
+    assert (B, T, C) == (8, 1024, 1)
     for key in ("x_norm", "padding", "loc", "scale", "loaded"):
         assert batch[key].shape[0] == B
     for key in ("patch_size", "max_z", "freq_ids", "seasonality_ids", "kept"):
         assert batch[key].shape == (B,)
     assert batch["split"].shape == (B, C)
     assert batch["sign_flipped"].shape == (B, C)
-    assert batch["row_kind"] == (["real"] * 6 + ["forked-arma"] * 2
+    assert batch["row_kind"] == (["real"] * 4 + ["forked-arma"] * 1
                                  + ["triplet A", "triplet B", "triplet C"])
     assert set(batch["mixup"]) == {"weight", "partner"}
     assert sorted(batch["mixup"]["partner"].tolist()) == list(range(B))

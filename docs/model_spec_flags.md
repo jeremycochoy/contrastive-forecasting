@@ -27,6 +27,7 @@ The run needs terms that take a row mask:
 |---|---|
 | `L_rep`, with or without MoCo keys | `--loss-shape cosine_similarity_batch_rep_only`, `--moco-rep-keys` |
 | `L_pred` and `L_rep`, with or without MoCo negatives and keys | `--loss-shape cosine_similarity_batch_split_pred_rep`, `--moco-negatives`, `--moco-rep-keys` |
+| the joint teacher fraction, on one patch size ([`joint_teacher_loss.md`](joint_teacher_loss.md)) | `--loss-shape cosine_similarity_batch_joint_teacher` |
 | `L_align`, in the loss or alone | `--align-loss-weight` |
 | the CPC auxiliary | `--cpc-infonce-weight` with `--cpc-infonce-negs matched` |
 | SIGReg | `--sigreg-embedding`, `--sigreg-encoding` |
@@ -71,7 +72,9 @@ On the contrastive objective:
   at the horizon of the anchor. The two agree when all the rows have one
   size.
 - In the losses CSV, `l_pred`, `l_rep` and `sigreg_*` come from the whole
-  step, and `l_align` adds up by the share of the rows.
+  step, and `l_align` adds up by the share of the rows. The copies at each
+  rollout depth do the same: `l_pred_d*` from the whole step, `l_align_d*`
+  by the share of the rows.
 - A step whose rows all read one size runs the whole objective on that
   group, as a single-size run does.
 - Up to 10-01, every term ran on the rows of its group only. So L_rep, its
@@ -417,3 +420,69 @@ The trainer refuses `--head-block-trunks separate` with no
 In the wave scripts, `CF_HEAD_BLOCK_TRUNKS=separate` of `head_eval_bb.sh`
 adds the flag, and the tag must end in `_ff_blocks_sep`. The arm
 `blocks_sep` of `run_wave.sh` is the arm `blocks` with this knob.
+
+## `--train-rollout-reduce hill`, `--train-rollout-hill-scale S` and `--train-rollout-hill-power P`
+
+Flags of `train.py`. Config keys: `train_rollout_reduce`,
+`train_rollout_hill_scale` and `train_rollout_hill_power`. The full
+reference of the rollout depth is
+[`train_rollout_depth.md`](train_rollout_depth.md).
+
+| flag | type | default | values |
+|---|---|---|---|
+| `--train-rollout-reduce` | word | `sum` | `sum`, `mean`, `halving`, `harmonic`, `hill` |
+| `--train-rollout-hill-scale S` | float | none | above 0 |
+| `--train-rollout-hill-power P` | float | none | above 0 |
+
+`--train-rollout-depth k` makes `k + 1` copies of each term that ties the
+forecast f to the latent h. `hill` gives the copy of depth j the weight
+`w_j = 1 / (1 + (j / S)^P)`. Copy 0 is the forecast 1 patch ahead, and its
+weight is 1. The weight is 1/2 at depth S. P sets how fast the weight falls
+after depth S. With S = 4 and P = 4, the depths 0 to 4 get the weights 1,
+0.996, 0.941, 0.760 and 0.5. Depth 31 gets 0.0003.
+
+The weights apply to each f-bearing term:
+
+- `L_align`, in the loss or alone
+- `L_pred` of the split shape
+- the joint teacher fraction
+- the CPC auxiliary
+- the other f-bearing terms of the main loss
+
+The terms that carry no f (`L_rep`, SIGReg, `align_moco`) enter once, at
+their weight.
+
+The trainer refuses these command lines before step 1, and the message
+names the flag:
+
+- `hill` without `--train-rollout-hill-scale` or without
+  `--train-rollout-hill-power`. Neither number has a default.
+- A scale or a power that is not above 0.
+- One of the two flags with another reduction.
+- `hill` with `--train-rollout-distances`: the weight follows the place of
+  a copy in the list, and that list leaves depths out.
+- The two flags with `--value-space-objective`, which reads neither.
+
+Interactions:
+
+- At `--train-rollout-depth 0` there is one copy, so `hill` gives the loss
+  of `sum`.
+- The columns `l_align_d<j>`, `l_pred_d<j>` and `l_joint_d<j>` of the losses
+  CSV hold the copies without a weight. The loss holds copy j at `w_j`
+  times the weight of its term.
+
+Example: the copies of depths 0 to 31, with S = 4 and P = 4.
+
+```bash
+python3 experiments/2026-04-27_freq-embedding/scripts/train.py ... \
+  --train-rollout-depth 31 --train-rollout-reduce hill \
+  --train-rollout-hill-scale 4 --train-rollout-hill-power 4
+```
+
+## `--batch-size` and `--crossfade-triplets-on-top`
+
+`--batch-size N` (integer) counts every row of a training step: the real rows, the synthetic rows of `--mix-ratio`, the crossfade rows of `--crossfade-ratio`, and the 3 rows of each `--crossfade-triplets` triplet. The loader samples N - 3 x triplets rows and appends the triplet rows. The synthetic and crossfade counts are rounded fractions of the sampled rows. Example: `--batch-size 256 --mix-ratio 0.0078125 --crossfade-triplets 1` gives 251 real rows, 2 synthetic rows and 3 triplet rows, 256 rows in all.
+
+`--crossfade-triplets-on-top` (a switch, off by default) restores the older count: the loader samples N rows and appends the triplet rows, so a step holds N + 3 x triplets rows. Use it to repeat or to resume a run that trained with that count: without it, a resume of such a run gets 3 x triplets fewer real rows per step. Without `--crossfade-triplets`, the switch changes nothing.
+
+Limits: the trainer refuses a batch that leaves no real row.

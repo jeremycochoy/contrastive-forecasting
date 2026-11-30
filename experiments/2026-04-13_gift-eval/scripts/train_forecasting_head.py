@@ -32,7 +32,8 @@ import torch
 import torch.optim as optim
 
 from src.models import ConfigurableModel, count_parameters
-from src.checkpoint import (gru_input_bound_of, multi_patch_sizes_of,
+from src.checkpoint import (depthwise_conv_of, encoder_type_of,
+                            gru_input_bound_of, multi_patch_sizes_of,
                             prepare_backbone_state_dict,
                             reconstruction_latent_of, save_atomic,
                             save_encoder_source)
@@ -611,6 +612,14 @@ def backbone_config(args, sd):
         config["forecaster_n_heads"] = args.forecaster_n_heads
     if args.encoder_type is not None:
         config["encoder_type"] = args.encoder_type
+    # #482: the checkpoint names its patch encoder and the kernel of its
+    # convolution. It wins over the flags and the defaults.
+    detected = (encoder_type_of(sd, config["encoder_type"]),
+                depthwise_conv_of(sd, config["depthwise_conv"]))
+    if detected != (config["encoder_type"], config["depthwise_conv"]):
+        print(f"  [head-train] the checkpoint names encoder_type={detected[0]} "
+              f"and depthwise_conv={detected[1]}")
+    config["encoder_type"], config["depthwise_conv"] = detected
 
     # Auto-detect freq_emb_dim and seasonality_emb_dim from the checkpoint
     # if not explicitly set.
@@ -1100,11 +1109,11 @@ class HeadJob:
                 # row. Then the rows of each block size P decode their
                 # blocks of P / W latents with the output layer of P. With
                 # separate trunks, the rows of P read the trunk of P.
-                f_bc, x_norm = extract_forecaster_latents(
+                f_bc, x_norm, e_bc = extract_forecaster_latents(
                     backbone, x, freq_ids=freq_ids,
-                    seasonality_ids=seasonality_ids)
+                    seasonality_ids=seasonality_ids, with_encoder=True)
                 seq, mask, start = forecast_head_input(
-                    backbone, x, f_bc, args.head_train_input,
+                    backbone, x, f_bc, args.head_train_input, e_bc=e_bc,
                     freq_ids=freq_ids, seasonality_ids=seasonality_ids)
                 keep = ~backbone.rev_norm.pad_mask if zero_pad else None
                 row_sizes = self.row_sizes(freq_ids, x.shape[0])
@@ -1185,9 +1194,9 @@ class HeadJob:
 
             elif args.reconstruction == 'forecaster':
                 # Forecaster reconstruction: f[t] → patch t+1 values
-                f_bc, x_norm = extract_forecaster_latents(
+                f_bc, x_norm, e_bc = extract_forecaster_latents(
                     backbone, x, freq_ids=freq_ids,
-                    seasonality_ids=seasonality_ids)
+                    seasonality_ids=seasonality_ids, with_encoder=True)
                 targets, T_valid = compute_reconstruction_targets(
                     x_norm, W=W, output_len=args.forecast_len, mode='forecaster')
                 targets = targets.to(device)
@@ -1197,7 +1206,7 @@ class HeadJob:
                 # mask the head copied the target: ema_loss fell below 0.12
                 # against the true plateau of about 0.19).
                 seq, mask, start = forecast_head_input(
-                    backbone, x, f_bc, args.head_train_input,
+                    backbone, x, f_bc, args.head_train_input, e_bc=e_bc,
                     freq_ids=freq_ids, seasonality_ids=seasonality_ids)
                 preds = decode_forecast_head(head, seq, mask, start)
                 f_slice = slice(0, T_valid)
@@ -1218,11 +1227,11 @@ class HeadJob:
                 # The prediction branch: f_t decodes the values of patch
                 # t + 1. --head-train-input e_then_f gives the head the
                 # layout that B4 decodes at eval (forecast_head_input).
-                f_bc, x_norm = extract_forecaster_latents(
+                f_bc, x_norm, e_bc = extract_forecaster_latents(
                     backbone, x, freq_ids=freq_ids,
-                    seasonality_ids=seasonality_ids)
+                    seasonality_ids=seasonality_ids, with_encoder=True)
                 seq, mask, start = forecast_head_input(
-                    backbone, x, f_bc, args.head_train_input,
+                    backbone, x, f_bc, args.head_train_input, e_bc=e_bc,
                     freq_ids=freq_ids, seasonality_ids=seasonality_ids)
                 targets, T_valid = compute_valid_targets(
                     x_norm, W=W, forecast_len=args.forecast_len)

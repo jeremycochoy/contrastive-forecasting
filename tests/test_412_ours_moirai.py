@@ -5,7 +5,8 @@ recipe, and the drop of the rows that make a step bad.
 Groups, all on the CPU:
 
 1. The contrastive path without the new parts writes the losses CSV of the
-   base commit byte for byte.
+   base commit byte for byte, but for the last digits of the u_* columns
+   (#477).
 2. A multi-patch contrastive step: a finite loss, a gradient for the patch
    encoder of each size, a teacher that moves by EMA only, and a rollout
    that advances P values per depth at size P.
@@ -38,7 +39,8 @@ import torch
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
-from tests.losses_csv import rows_without_q_random  # noqa: E402
+from tests.losses_csv import (assert_same_losses,  # noqa: E402
+                              rows_to_compare)
 
 import src.forecasting_head as fh  # noqa: E402
 from src.checkpoint import multi_patch_sizes_of  # noqa: E402
@@ -180,15 +182,18 @@ def test_the_cyan_run_writes_the_losses_csv_of_the_base_commit(tmp_path):
     old = run(git_tree(BASE_COMMIT, tmp_path), tmp_path / "old", *CYAN_EWMA,
               *data)
     # The cyan recipe runs SIGReg on e and h. The base commit has the bound
-    # W = 6/sqrt(K), which --sigreg-legacy-window restores, and it feeds the
-    # rollout depth back raw, which --train-rollout-feedback raw restores.
+    # W = 6/sqrt(K), which --sigreg-legacy-window restores, it feeds the
+    # rollout depth back raw, which --train-rollout-feedback raw restores, and
+    # it counts the crossfade triplet on top of the batch, which
+    # --crossfade-triplets-on-top restores.
     new = run(REPO_ROOT, tmp_path / "new", *CYAN_EWMA, "--sigreg-legacy-window",
-              "--train-rollout-feedback", "raw", *data)
+              "--train-rollout-feedback", "raw", "--crossfade-triplets-on-top",
+              *data)
     assert old.returncode == 0, old.stdout[-2000:] + old.stderr[-2000:]
     assert new.returncode == 0, new.stdout[-2000:] + new.stderr[-2000:]
     assert len(losses(tmp_path / "new")) == 3
-    assert (rows_without_q_random(tmp_path / "new" / "r_losses.csv")
-            == rows_without_q_random(tmp_path / "old" / "r_losses.csv"))
+    assert_same_losses(rows_to_compare(tmp_path / "new" / "r_losses.csv"),
+                       rows_to_compare(tmp_path / "old" / "r_losses.csv"))
 
 
 def test_the_objective_by_row_with_one_group_trains_as_before(tmp_path):

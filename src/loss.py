@@ -54,17 +54,22 @@ _NORMALIZED_FORM_SHAPES = (
 #          distance d = j + 1 gets 1/d: 1, 1/2, 1/3, 1/4 at k = 3. Depth 0
 #          keeps its weight, so the f-side carries 1 + 1/2 + ... + 1/(k + 1)
 #          times its k = 0 weight (4.06 at k = 31).
-# At k = 0 there is one copy and the four reductions agree exactly. The mean,
-# the halving and the harmonic weights weigh the f-bearing copies ONLY: the
-# terms that carry no f enter once, at their configured weight, under every
-# reduction.
+#   'hill' adds copy j at the weight 1 / (1 + (j / s)^p), with the scale s
+#          (`train_rollout_hill_scale`) and the power p
+#          (`train_rollout_hill_power`). The weight is 1 at depth 0 and 1/2
+#          at depth s, and p sets how fast it falls past s: 1, 0.996, 0.941,
+#          0.760, 0.5, ..., 0.0003 at k = 31 with s = p = 4.
+# At k = 0 there is one copy and the five reductions agree exactly. The mean
+# and the weights of the halving, the harmonic and the hill reductions weigh
+# the f-bearing copies ONLY: the terms that carry no f enter once, at their
+# configured weight, under every reduction.
 #
 # A None entry in the list f^(1)..f^(k) is a depth that the run leaves out
 # (`--train-rollout-distances`). Each copy loop skips it and keeps the true
 # depth j of the other entries. The sum adds the copies that enter, and the
-# mean divides by their count. The halving and the harmonic weights weigh a
-# copy by its place in the list, so a list with a None entry refuses them
-# (`resolve_rollout_reduce`).
+# mean divides by their count. The halving, the harmonic and the hill
+# weights weigh a copy by its place in the list, so a list with a None entry
+# refuses them (`resolve_rollout_reduce`).
 #
 # Every copy runs the SAME code path as depth 0, on views where every h index
 # has shifted by j — so f^(j) lands wherever f^(0) lands, in the same role,
@@ -99,6 +104,18 @@ def _record_term(term_out, name, value):
     if term_out is not None:
         term_out[name] = float(value.detach()) if torch.is_tensor(value) \
             else float(value)
+
+
+def _record_depth_term(term_out, name, depth, value):
+    """Write the UNWEIGHTED copy ``depth`` of an f-bearing term as
+    ``<name>_d<depth>`` (#373). Copy 0 also keeps the key ``<name>``.
+
+    A depth that the run leaves out (--train-rollout-distances) builds no
+    copy, so it gets no key.
+    """
+    _record_term(term_out, f'{name}_d{depth}', value)
+    if depth == 0 and term_out is not None:
+        term_out[name] = term_out[f'{name}_d0']
 
 
 def rollout_depth_views(forecasted_latent, original_latent, depth,
@@ -145,9 +162,9 @@ def resolve_rollout_depth(depth_override, config_depth, rollout_latents,
     return depth
 
 
-ROLLOUT_REDUCTIONS = ('sum', 'mean', 'halving', 'harmonic')
+ROLLOUT_REDUCTIONS = ('sum', 'mean', 'halving', 'harmonic', 'hill')
 # The reductions that weigh copy j by its place j in the list.
-PLACE_WEIGHTED_REDUCTIONS = ('halving', 'harmonic')
+PLACE_WEIGHTED_REDUCTIONS = ('halving', 'harmonic', 'hill')
 
 
 def resolve_rollout_reduce(reduce_override, config_reduce,
@@ -156,8 +173,9 @@ def resolve_rollout_reduce(reduce_override, config_reduce,
 
     `'sum'` (default) is #373's objective. `'mean'` divides the copies by
     k + 1, so the f-side holds its k = 0 weight at every depth. `'halving'`
-    weighs copy j by 1 / 2^j and `'harmonic'` by 1 / (j + 1), depth 0
-    included at 1. The function argument wins over the training-config key
+    weighs copy j by 1 / 2^j, `'harmonic'` by 1 / (j + 1) and `'hill'` by
+    1 / (1 + (j / s)^p) (:func:`resolve_rollout_hill`), depth 0 included at
+    1. The function argument wins over the training-config key
     `train_rollout_reduce`, the precedence every other run-level knob here
     uses.
 
@@ -166,8 +184,8 @@ def resolve_rollout_reduce(reduce_override, config_reduce,
 
     `rollout_latents` is the list f^(1)..f^(k) of the call. A None entry is
     a depth that the run leaves out (`--train-rollout-distances`). The
-    halving and the harmonic weights weigh a copy by its place in the list,
-    so they raise then.
+    halving, the harmonic and the hill weights weigh a copy by its place in
+    the list, so they raise then.
     """
     reduce = config_reduce if reduce_override is None else reduce_override
     if reduce is None:
@@ -186,22 +204,67 @@ def resolve_rollout_reduce(reduce_override, config_reduce,
     return reduce
 
 
-def reduce_depth_terms(terms, reduce):
+# The config keys of the scale s and the power p of the 'hill' reduction.
+HILL_KEYS = ('train_rollout_hill_scale', 'train_rollout_hill_power')
+
+
+def config_rollout_hill(train_config):
+    """``(s, p)`` of the 'hill' reduction from the training config. A key
+    that the config does not set gives None."""
+    return tuple(train_config.get(key) for key in HILL_KEYS)
+
+
+def resolve_rollout_hill(reduce, hill):
+    """The checked ``(s, p)`` of the 'hill' reduction, or None under another
+    reduction, which reads neither number.
+
+    ``hill`` is the pair of the call: the config keys
+    (:func:`config_rollout_hill`), or the argument ``depth_hill`` of a loss
+    function that reads no training config. 'hill' has no default: a
+    missing number, or a number that is not above 0, raises and names
+    itself.
+    """
+    if reduce != 'hill':
+        return None
+    scale, power = (None, None) if hill is None else hill
+    for key, value in zip(HILL_KEYS, (scale, power)):
+        if value is None or not value > 0:
+            raise ValueError(
+                f"train_rollout_reduce='hill' needs {key} above 0 (flag "
+                f"--{key.replace('_', '-')}). Got {value!r}.")
+    return float(scale), float(power)
+
+
+def hill_weight(depth, scale, power):
+    """The weight 1 / (1 + (j / s)^p) of copy j under 'hill'. It is 1 at
+    depth 0 and 1/2 at depth s. The power p sets how fast it falls past s.
+    """
+    try:
+        return 1.0 / (1.0 + (depth / scale) ** power)
+    except OverflowError:       # (j / s)^p is above the float range
+        return 0.0
+
+
+def reduce_depth_terms(terms, reduce, hill=None):
     """Combine the k + 1 copies of an f-bearing term (#401).
 
     `terms[0]` is the depth-0 copy. One copy returns itself, so k = 0 is
     unchanged under every reduction. `'halving'` adds copy j at 1 / 2^j,
-    and `'harmonic'` at 1 / (j + 1).
+    `'harmonic'` at 1 / (j + 1), and `'hill'` at :func:`hill_weight`, with
+    ``hill = (s, p)`` (:func:`resolve_rollout_hill` checks it).
     `terms` holds only the copies that enter: a depth that the run leaves
     out (`--train-rollout-distances`) has no entry, and the mean divides by
     the count of the entries.
     """
+    hill = resolve_rollout_hill(reduce, hill)
     total = terms[0]
     for depth, term in enumerate(terms[1:], start=1):
         if reduce == 'halving':
             term = term * 0.5 ** depth
         elif reduce == 'harmonic':
             term = term / (depth + 1)
+        elif reduce == 'hill':
+            term = term * hill_weight(depth, *hill)
         total = total + term
     if reduce in ('sum', *PLACE_WEIGHTED_REDUCTIONS) or len(terms) == 1:
         return total
@@ -507,8 +570,10 @@ def grid_pred_term(groups, spec, *, tau_override=None, moco_negatives=None,
 
     ``groups``: see :func:`pred_pairs` and :func:`grid_pairs`. Each depth
     copy runs on one grid. ``depth_reduce`` (else the config key) combines
-    the copies (:func:`reduce_depth_terms`). ``term_out`` receives the
-    unweighted depth-0 copy as ``l_pred``. Weight 0: a zero and no key.
+    the copies (:func:`reduce_depth_terms`). The 'hill' reduction reads its
+    scale and power from the config keys. ``term_out`` receives the
+    unweighted copy of each depth j as ``l_pred_d<j>``, and the depth-0
+    copy also as ``l_pred``. Weight 0: a zero and no key.
     A depth that is None in the ``rollout`` of the groups enters no copy
     (--train-rollout-distances). The groups of one step leave out the same
     depths.
@@ -525,12 +590,11 @@ def grid_pred_term(groups, spec, *, tau_override=None, moco_negatives=None,
             continue
         pairs = grid_pairs(groups, depth, moco, stopgrad)
         copy = masked_mean(*pred_anchor_losses(pairs, tau))
-        if depth == 0:
-            _record_term(term_out, 'l_pred', copy)
+        _record_depth_term(term_out, 'l_pred', depth, copy)
         copies.append(weight * copy)
     return reduce_depth_terms(copies, resolve_rollout_reduce(
         depth_reduce, train_config.get('train_rollout_reduce'),
-        groups[0].rollout))
+        groups[0].rollout), config_rollout_hill(train_config))
 
 
 def pred_term(forecasted_latent, original_latent, spec, pad_patches, *,
@@ -553,6 +617,159 @@ def pred_term(forecasted_latent, original_latent, spec, pad_patches, *,
     return grid_pred_term([group], spec, tau_override=tau_override,
                           moco_negatives=moco_negatives,
                           depth_reduce=depth_reduce, term_out=term_out)
+
+
+# --- The joint teacher fraction ---------------------------------------------
+#
+# ``cosine_similarity_batch_joint_teacher`` replaces L_align and L_rep with
+# one InfoNCE fraction for each rollout depth j. The anchor (b, t, c) holds
+# two positives, the forecast pair and the representation pair:
+#
+#   F_j = cos(f^(j)_t, hT_{t+1+j}) / tau        R = cos(h_t, hT_t) / tau
+#
+# hT is the EMA teacher. It gives every h key and every h target, and it
+# takes no gradient. One tau divides every pair. Both positives are in the
+# numerator and in the denominator. The denominator also holds the negatives
+# of every real anchor of the batch at (t, c): the h families of L_rep (xx,
+# hh_all, xs_allt) and the f families of L_pred (cross-batch, next forecast).
+#
+#   L_j = mean over the real anchors of
+#         logsumexp(F_j, R, total_j[t, c]) - logsumexp(F_j, R)
+#
+# The h families do not change with j. They are computed once, for the
+# anchors t = 0..T-2, and depth j reads the first T-1-j of them.
+
+JOINT_TEACHER_SHAPE = 'cosine_similarity_batch_joint_teacher'
+
+
+def joint_teacher_tau(train_config, tau_override=None):
+    """The one tau of the joint fraction: ``tau_override``, else the config
+    key ``contrastive_divergence_temperature``. The shape has no second tau,
+    so a config with another ``contrastive_divergence_temperature_rep``
+    raises."""
+    tau = train_config.get('contrastive_divergence_temperature', 1.0)
+    tau_rep = train_config.get('contrastive_divergence_temperature_rep')
+    if tau_rep is not None and float(tau_rep) != float(tau):
+        raise ValueError(
+            f"{JOINT_TEACHER_SHAPE} divides every pair by one tau. Got "
+            f"contrastive_divergence_temperature={tau} and "
+            f"contrastive_divergence_temperature_rep={tau_rep}. Drop "
+            "--tau-rep, or give it the value of --tau.")
+    return tau if tau_override is None else tau_override
+
+
+def _joint_group(forecasted_latent, original_latent, teacher_original_latent,
+                 rollout_latents, pad_patches):
+    """The latents of the joint fraction as one group of :func:`pred_pairs`.
+    The teacher takes no gradient. No padding gives an all-False mask."""
+    if teacher_original_latent is None:
+        raise ValueError(
+            f"{JOINT_TEACHER_SHAPE} needs an EMA teacher: pass "
+            "teacher_original_latent (--ema-embedding / --ema-encoder at "
+            "training time).")
+    rollout = list(rollout_latents or ())
+    steps = original_latent.shape[1]
+    if len(rollout) + 2 > steps:
+        raise ValueError(
+            f"train_rollout_depth={len(rollout)} needs at least "
+            f"{len(rollout) + 2} time steps to keep one anchor. Got {steps}.")
+    pad = pad_patches if pad_patches is not None else torch.zeros(
+        original_latent.shape[:3], dtype=torch.bool,
+        device=original_latent.device)
+    return SimpleNamespace(f=forecasted_latent, o=original_latent,
+                           teacher=teacher_original_latent.detach(),
+                           rollout=rollout, pad=pad)
+
+
+def _joint_h_terms(group, tau):
+    """``(log_rep, log_neg)``, each ``[B, T-1, C]``, for the anchors h_t,
+    t = 0..T-2: R, and the h families of each anchor with teacher keys. The
+    teacher goes first in the xx family, so that family sums over the keys
+    of each student anchor."""
+    h = F.normalize(group.o, p=2, dim=-1)
+    teacher = F.normalize(group.teacher, p=2, dim=-1)
+    anchor, pad_x = h[:, :-1], group.pad[:, :-1]
+    negs = torch.stack([
+        _xx_lse_masked(teacher[:, :-1], anchor, pad_x, tau),
+        _hh_all_lse_masked(anchor, teacher, group.pad, tau),
+        _xs_allt_lse_masked(anchor, teacher, group.pad, tau,
+                            _xs_allt_chunk_for_mask())])
+    log_rep = cosine_similarity_from_normalized(anchor, teacher[:, :-1]) / tau
+    return log_rep, torch.logsumexp(negs, dim=0)
+
+
+def _joint_pooled_negatives(pairs, log_neg_h, tau):
+    """``[1, L, C]``: the negatives of every real anchor at (t, c), pooled
+    over the batch. ``log_neg_h`` holds the h families of each anchor h_t.
+    The cross-batch and next-forecast families of its forecast come from
+    ``pairs``."""
+    negs = torch.stack([
+        log_neg_h,
+        _zy_lse_masked(pairs['zy'], pairs['anchor'], pairs['zy_drop'], tau),
+        _cross_batch_lse_masked(pairs['anchor'], pairs['key'],
+                                pairs['key_drop'], tau)])
+    per_anchor = torch.logsumexp(negs, dim=0).masked_fill(
+        pairs['drop'], NEG_INF)
+    return torch.logsumexp(per_anchor, dim=0, keepdim=True)
+
+
+def _joint_depth_copy(pairs, log_rep, log_neg_h, tau):
+    """L_j, the joint fraction of one depth, as the mean over its real
+    anchors. ``pairs`` holds the forecast pairs of the depth
+    (:func:`pred_pairs`), and the h terms come from :func:`_joint_h_terms`."""
+    steps = pairs['anchor'].shape[1]
+    log_f = cosine_similarity_from_normalized(
+        pairs['pos'], pairs['anchor']) / tau
+    pos = torch.stack([log_f, log_rep[:, :steps]])
+    total = _joint_pooled_negatives(pairs, log_neg_h[:, :steps], tau)
+    log_denom = torch.logsumexp(
+        torch.cat([pos, total.expand_as(log_f).unsqueeze(0)]), dim=0)
+    return masked_mean(log_denom - torch.logsumexp(pos, dim=0),
+                       ~pairs['drop'])
+
+
+def _joint_copies(group, h_terms, tau, term_out):
+    """L_j of each depth that enters, depth 0 first. A None entry of the
+    rollout builds no copy. ``term_out`` receives the copy of each depth j
+    as ``l_joint_d<j>``, and the depth-0 copy also as ``l_joint``."""
+    copies = []
+    for depth in range(len(group.rollout) + 1):
+        if depth and group.rollout[depth - 1] is None:
+            continue
+        pairs = pred_pairs(group, depth, moco_negatives=True,
+                           stopgrad_positive=False)
+        copies.append(_joint_depth_copy(pairs, *h_terms, tau))
+        _record_depth_term(term_out, 'l_joint', depth, copies[-1])
+    return copies
+
+
+def joint_teacher_term(forecasted_latent, original_latent, spec, pad_patches,
+                       *, teacher_original_latent, rollout_latents=None,
+                       tau_override=None, depth_reduce=None, term_out=None):
+    """The loss of ``cosine_similarity_batch_joint_teacher``, at weight 1:
+    one joint fraction for each rollout depth (see the section comment).
+
+    ``rollout_latents``: f^(1)..f^(k). A None entry is a depth that the run
+    leaves out (--train-rollout-distances), and it builds no copy.
+    ``depth_reduce`` (else the config key ``train_rollout_reduce``)
+    combines the copies (:func:`reduce_depth_terms`). The 'hill' reduction
+    reads its scale and power from the config keys. ``pad_patches``
+    (#419): ``[B, T, C]`` bool, True on a padded patch. No padded position
+    enters as an anchor, a key or a positive. None: no padding. ``term_out``
+    receives the copy of each depth j as ``l_joint_d<j>``, and the depth-0
+    copy also as ``l_joint``. The shape reads no ``rep_loss_weight`` and no
+    ``pred_loss_weight``. The trainer adds L_align and the other add-ons.
+    """
+    train_config = spec.train_configuration
+    tau = joint_teacher_tau(train_config, tau_override)
+    reduce = resolve_rollout_reduce(
+        depth_reduce, train_config.get('train_rollout_reduce'),
+        rollout_latents)
+    group = _joint_group(forecasted_latent, original_latent,
+                         teacher_original_latent, rollout_latents, pad_patches)
+    copies = _joint_copies(group, _joint_h_terms(group, tau), tau, term_out)
+    return reduce_depth_terms(copies, reduce,
+                              config_rollout_hill(train_config))
 
 
 def _cpc_time_lse_masked(q_a, e, pad_e):
@@ -870,7 +1087,8 @@ def cpc_multistep_cpcnegs_loss(forecasted_multi, original_latent, tau,
 
 def cpc_infonce_aux_loss(forecasted_latent, original_latent, w1,
                          cross_batch_chunk=256, rollout_latents=None,
-                         depth_reduce='sum', pad_patches=None):
+                         depth_reduce='sum', pad_patches=None,
+                         depth_hill=None):
     """CPC InfoNCE auxiliary term (van den Oord and others 2018, Eq. 4, k=1), #344.
 
     Predict the next-step encoder embedding ``e_{t+1}`` from the
@@ -929,6 +1147,8 @@ def cpc_infonce_aux_loss(forecasted_latent, original_latent, w1,
         pad_patches: ``[B, T, C]`` bool, the zero-padded patches (#419).
             Given, no padded position enters as an anchor, a positive or a
             negative (:func:`cpc_infonce_aux_masked`). None: unchanged.
+        depth_hill: ``(s, p)`` of ``depth_reduce='hill'``
+            (:func:`resolve_rollout_hill`). Another reduction reads none.
 
     Returns: scalar loss (mean over B, C, t).
     """
@@ -945,7 +1165,7 @@ def cpc_infonce_aux_loss(forecasted_latent, original_latent, w1,
         return _cpc_aux_masked_copies(
             forecasted_latent, original_latent, w1, pad_patches,
             int(os.environ.get('CPC_CB_CHUNK', str(cross_batch_chunk))),
-            rollout_latents, depth_reduce)
+            rollout_latents, depth_reduce, depth_hill)
     neg_inf = float('-inf')
     e = F.normalize(original_latent, p=2, dim=-1)        # [B,T,C,H] unit embeddings e_j
     q = w1(forecasted_latent)                            # [B,T,C,H] W_1 h_t (raw scale)
@@ -1004,11 +1224,12 @@ def cpc_infonce_aux_loss(forecasted_latent, original_latent, w1,
         copies.append(cpc_infonce_aux_loss(
             f_view, e_view, w1, cross_batch_chunk=cross_batch_chunk))
     return reduce_depth_terms(
-        copies, resolve_rollout_reduce(depth_reduce, None, rollout_latents))
+        copies, resolve_rollout_reduce(depth_reduce, None, rollout_latents),
+        depth_hill)
 
 
 def _cpc_aux_masked_copies(forecasted_latent, original_latent, w1, pad,
-                           chunk, rollout_latents, depth_reduce):
+                           chunk, rollout_latents, depth_reduce, depth_hill):
     """The k + 1 rollout copies of :func:`cpc_infonce_aux_masked` (#419)."""
     copies = [cpc_infonce_aux_masked(forecasted_latent, original_latent, w1,
                                      pad, 0, chunk)]
@@ -1020,12 +1241,13 @@ def _cpc_aux_masked_copies(forecasted_latent, original_latent, w1, pad,
         copies.append(cpc_infonce_aux_masked(f_view, e_view, w1, pad, depth,
                                              chunk))
     return reduce_depth_terms(
-        copies, resolve_rollout_reduce(depth_reduce, None, rollout_latents))
+        copies, resolve_rollout_reduce(depth_reduce, None, rollout_latents),
+        depth_hill)
 
 
 def cpc_infonce_all_loss(forecasted_latent, original_latent, w1, source_chunk=8,
                          marginal_only=True, rollout_latents=None,
-                         depth_reduce='sum'):
+                         depth_reduce='sum', depth_hill=None):
     """CPC InfoNCE with the FULL marginal-proposal negative set (#348).
 
     The paper-faithful CPC InfoNCE (van den Oord and others 2018, Eq. 4): predict
@@ -1054,10 +1276,11 @@ def cpc_infonce_all_loss(forecasted_latent, original_latent, w1, source_chunk=8,
     exact and chunk-size independent (chunk size only trades memory for kernel
     launches). Env override: ``CPC_ALL_CHUNK``.
 
-    Args mirror :func:`cpc_infonce_aux_loss`, ``rollout_latents`` (#373) and
-    ``depth_reduce`` (#401) included: each depth rebuilds the whole term from
-    ``W_1 c^(j)_t`` against ``z_{t+1+j}``, and the k + 1 copies combine by the
-    sum (default) or by the mean. Returns a scalar (mean over B, C, t).
+    Args mirror :func:`cpc_infonce_aux_loss`, ``rollout_latents`` (#373),
+    ``depth_reduce`` (#401) and ``depth_hill`` included: each depth rebuilds
+    the whole term from ``W_1 c^(j)_t`` against ``z_{t+1+j}``, and the k + 1
+    copies combine by the sum (default) or by the mean. Returns a scalar
+    (mean over B, C, t).
     """
     if forecasted_latent.dim() != 4:
         raise ValueError(
@@ -1133,7 +1356,8 @@ def cpc_infonce_all_loss(forecasted_latent, original_latent, w1, source_chunk=8,
             f_view, e_view, w1, source_chunk=source_chunk,
             marginal_only=marginal_only))
     return reduce_depth_terms(
-        copies, resolve_rollout_reduce(depth_reduce, None, rollout_latents))
+        copies, resolve_rollout_reduce(depth_reduce, None, rollout_latents),
+        depth_hill)
 
 
 def sigreg_loss(z, sigma2=None, M=1024, T_knots=17, W=None,
@@ -1278,7 +1502,7 @@ def align_pair_losses(forecasted_latent, target, kind):
 def align_loss(forecasted_latent, original_latent, weight=1.0,
                target_latent=None, rollout_latents=None,
                depth_reduce='sum', pad_patches=None, term_out=None,
-               kind='cosine'):
+               kind='cosine', depth_index=0, depth_hill=None):
     """BYOL/SimSiam alignment term, standalone (#344 follow-up arm).
 
     ``L_align = weight · (2 − 2·cos(f_t, sg(h_{t+1}))).mean()`` — pull the
@@ -1303,13 +1527,18 @@ def align_loss(forecasted_latent, original_latent, weight=1.0,
     which holds the term at its k = 0 weight at every depth. A None entry
     is a depth that the run leaves out (--train-rollout-distances): it
     builds no copy, and the reduction reads the other copies only.
+    ``depth_hill``: ``(s, p)`` of ``depth_reduce='hill'``
+    (:func:`resolve_rollout_hill`). Another reduction reads none.
 
     ``pad_patches`` (#419): ``[B, T, C]`` bool, the zero-padded patches of
     the positions of ``forecasted_latent``. Given, the mean runs over the
     pairs with a real anchor f_t only. None: every pair, as before.
 
-    ``term_out`` (#412): receives the unweighted depth-0 value as
-    ``l_align``, as :func:`contrastive_latent_loss` records it.
+    ``term_out`` (#412): receives the unweighted copy of each depth j as
+    ``l_align_d<j>``, and the depth-0 copy also as ``l_align``, as
+    :func:`contrastive_latent_loss` records them. ``depth_index`` is the
+    depth of the copy that this call computes. The loop over the depths
+    below sets it. A caller leaves it at 0.
 
     ``kind`` (:data:`ALIGN_LOSS_KINDS`, --align-loss-kind): ``'cosine'``
     (default) is the term above. ``'l2_raw'`` is
@@ -1327,7 +1556,7 @@ def align_loss(forecasted_latent, original_latent, weight=1.0,
         depth0 = pair_losses.mean()
     else:
         depth0 = masked_mean(pair_losses, ~pad_patches[:, :-1])
-    _record_term(term_out, 'l_align', depth0)
+    _record_depth_term(term_out, 'l_align', depth_index, depth0)
     copies = [weight * depth0]
     for depth, f_depth in enumerate(rollout_latents or (), start=1):
         if f_depth is None:         # left out (--train-rollout-distances)
@@ -1337,9 +1566,11 @@ def align_loss(forecasted_latent, original_latent, weight=1.0,
         copies.append(align_loss(
             f_view, o_view, weight, target_latent=target_view,
             pad_patches=(None if pad_patches is None
-                         else pad_patches[:, :f_view.shape[1]]), kind=kind))
+                         else pad_patches[:, :f_view.shape[1]]),
+            term_out=term_out, kind=kind, depth_index=depth))
     return reduce_depth_terms(
-        copies, resolve_rollout_reduce(depth_reduce, None, rollout_latents))
+        copies, resolve_rollout_reduce(depth_reduce, None, rollout_latents),
+        depth_hill)
 
 
 def align_moco_loss(original_latent, teacher_original_latent, tau=0.10, weight=1.0):
@@ -1694,10 +1925,11 @@ def contrastive_latent_loss(predicted_position, validation, spec,
     ``l_align`` — as plain floats. A term the call skips leaves NO key, so a
     reader tells "the term was off" from "the term read 0". The training
     script writes the three to ``<run>_losses.csv``, where the total loss
-    alone cannot say which term moves. Only the outermost call fills it: a
-    rollout-depth copy (``depth_index > 0``) and the ``mean``-reduction
-    f-side probe both pass None, so ``l_align`` is the depth-0 copy's value
-    and the ``cos_err_d*`` columns carry the rest of the depths.
+    alone cannot say which term moves. ``l_pred`` and ``l_align`` are the
+    depth-0 copies. A rollout-depth copy (``depth_index = j``) writes its
+    own copies of the two as ``l_pred_d<j>`` and ``l_align_d<j>``, and the
+    depth-0 call writes them as ``l_pred_d0`` and ``l_align_d0`` too. The
+    ``mean``-reduction f-side probe passes None.
 
     Rollout depth (#373. Config key ``train_rollout_depth``, default 0 →
     historical objective unchanged). ``rollout_latents`` carries
@@ -1721,6 +1953,8 @@ def contrastive_latent_loss(predicted_position, validation, spec,
     The mean covers the f-bearing copies only: the terms that carry no ``f``
     enter once at their configured weight under both reductions.
     ``train_rollout_reduce`` is the function-arg override of the config key.
+    ``'hill'`` reads its scale and power from the config keys
+    ``train_rollout_hill_scale`` and ``train_rollout_hill_power``.
 
     ``f_terms_only``: return the f-bearing part of THIS call alone, the part
     a depth copy carries. It is what the mean divides — the depth-0 call
@@ -1755,11 +1989,19 @@ def contrastive_latent_loss(predicted_position, validation, spec,
     reduce = resolve_rollout_reduce(
         train_rollout_reduce, train_config.get('train_rollout_reduce'),
         rollout_latents)
+    hill = resolve_rollout_hill(reduce, config_rollout_hill(train_config))
 
     # True when this call must carry the f-bearing terms and nothing else:
     # every rollout-depth copy (depth_index > 0), and the depth-0 f-side the
     # `mean` reduction subtracts before it divides (#401).
     f_only = bool(depth_index) or bool(f_terms_only)
+
+    # The joint teacher fraction has its own function, which the trainer
+    # calls. This dispatch does not take the shape.
+    if train_config.get('loss_shape') == JOINT_TEACHER_SHAPE:
+        raise NotImplementedError(
+            f"loss_shape={JOINT_TEACHER_SHAPE!r} has its own function, "
+            "joint_teacher_term. contrastive_latent_loss does not take it.")
 
     # #419: the padding mask is wired into the rep_only shape alone. Any
     # other shape would train on the padding and say nothing, so it raises.
@@ -2654,7 +2896,7 @@ def contrastive_latent_loss(predicted_position, validation, spec,
                 dim=0,
             )
             loss_pred = (log_denom_pred - log_pos).mean()
-            _record_term(term_out, 'l_pred', loss_pred)
+            _record_depth_term(term_out, 'l_pred', depth_index, loss_pred)
         else:
             loss_pred = zero_scalar
 
@@ -3499,7 +3741,7 @@ def contrastive_latent_loss(predicted_position, validation, spec,
             # #419: the pairs with a real anchor f_t. Their targets are real.
             loss_align = masked_mean(2.0 - 2.0 * cos_align,
                                      ~pad_patches[:, :-1])
-        _record_term(term_out, 'l_align', loss_align)
+        _record_depth_term(term_out, 'l_align', depth_index, loss_align)
         loss = loss + align_w * loss_align
 
     if sub_floor and pad_patches is not None:
@@ -3543,8 +3785,10 @@ def contrastive_latent_loss(predicted_position, validation, spec,
     # branch, same modifiers, same add-ons — on views where f is f^(j) and
     # every h index has shifted by j, so the copy cannot silently keep a
     # depth-0 tensor. `depth_index=j` drops the terms that carry no f, which
-    # the call above already counted once. A None entry is a depth that the
-    # run leaves out (--train-rollout-distances): it makes no copy.
+    # the call above already counted once. The copy writes its f-bearing
+    # terms to `term_out` as `l_pred_d<j>` and `l_align_d<j>`. A None entry
+    # is a depth that the run leaves out (--train-rollout-distances): it
+    # makes no copy.
     depth_copies = []
     for j, f_depth in enumerate(rollout_latents or (), start=1):
         if f_depth is None:
@@ -3564,15 +3808,17 @@ def contrastive_latent_loss(predicted_position, validation, spec,
             train_rollout_depth=0,
             depth_index=j,
             rep_loss_weight=rep_loss_weight,
+            term_out=term_out,
             pad_patches=(None if pad_patches is None
                          else pad_patches[:, :f_view.shape[1]])))
 
     if depth_copies and reduce in ('sum', *PLACE_WEIGHTED_REDUCTIONS):
         # #373's objective, byte for byte: the copies are added to a `loss`
-        # that already holds both sides. The halving adds them at 1 / 2^j and
-        # the harmonic weights at 1 / (j + 1). Depth 0 keeps the weight 1 of
-        # both sides, so they need no probe.
-        loss = reduce_depth_terms([loss] + depth_copies, reduce)
+        # that already holds both sides. The halving adds them at 1 / 2^j,
+        # the harmonic weights at 1 / (j + 1) and the hill weights at
+        # 1 / (1 + (j / s)^p). Depth 0 keeps the weight 1 of both sides, so
+        # they need no probe.
+        loss = reduce_depth_terms([loss] + depth_copies, reduce, hill)
     elif depth_copies:
         # #401 `mean`. The division covers the f-bearing copies only, so the
         # f-side of depth 0 has to be told apart from the h-side it is added

@@ -48,11 +48,13 @@ from src.dataloader import (
     create_mixed_composite_dataloader,
     create_mixed_forked_arma_dataloader,
     create_hf_dataloader,
+    step_rows,
 )
 from src.loss import (contrastive_latent_loss, rep_only_term,
                       grid_pred_term, pred_term, cpc_infonce_aux_loss,
                       cpc_infonce_all_loss, align_loss, align_moco_loss,
-                      sigreg_loss, ALIGN_LOSS_KINDS)
+                      sigreg_loss, ALIGN_LOSS_KINDS, JOINT_TEACHER_SHAPE,
+                      joint_teacher_term)
 from src.checkpoint import (gru_input_bound_of, load_training_state,
                             save_training_state)
 from src.dist_utils import (
@@ -122,7 +124,8 @@ REP_WEIGHT_SHAPES = ("cosine_similarity_batch_split_pred_rep",
 # The main shapes that take a row mask (#419, #412): no padded position and
 # no inert row enters their terms.
 SPLIT_SHAPE = "cosine_similarity_batch_split_pred_rep"
-ROW_MASK_SHAPES = ("cosine_similarity_batch_rep_only", SPLIT_SHAPE)
+ROW_MASK_SHAPES = ("cosine_similarity_batch_rep_only", SPLIT_SHAPE,
+                   JOINT_TEACHER_SHAPE)
 
 T_RAW = 1024  # Default. Overridden by --t-raw CLI flag.
 
@@ -284,11 +287,16 @@ def build_parser():
                         "crossfade_ratio. Only valid with --synth-kind forked-arma.")
     p.add_argument("--crossfade-triplets", type=int, default=0,
                    help="Number of explicit (A_norm, B_norm, C) crossfade "
-                        "triplets to append ON TOP of the batch (#328): both "
-                        "z-normalised parents plus their monotone blend, 3 rows "
-                        "per triplet, additive (total batch = batch_size + "
-                        "3*crossfade_triplets). Drawn from the real sub-batch; "
-                        "complements --crossfade-ratio (which adds C-only rows).")
+                        "triplets in the batch (#328): both z-normalised parents "
+                        "plus their monotone blend, 3 rows per triplet. They count "
+                        "in --batch-size: the loader samples 3*crossfade_triplets "
+                        "fewer rows, so a step holds batch_size rows. Drawn from "
+                        "the real sub-batch; complements --crossfade-ratio (which "
+                        "adds C-only rows).")
+    p.add_argument("--crossfade-triplets-on-top", action="store_true",
+                   help="Count the --crossfade-triplets rows on top of "
+                        "--batch-size, as the older runs did: a step then holds "
+                        "batch_size + 3*crossfade_triplets rows.")
     p.add_argument("--synth-seed", type=int, default=None)
     p.add_argument("--t-raw", type=int, default=T_RAW,
                    help="Raw window length (T) per sample. Default 1024 "
@@ -411,10 +419,21 @@ def build_parser():
                         "p) — much harder for a position counter to recover "
                         "than the layer-independent case where the union of "
                         "visible-at-some-layer is large.")
+    p.add_argument("--dropout", type=float, default=MODEL_CONFIG["dropout"],
+                   help="The dropout of the blocks of the encoder and of the "
+                        "forecaster (#482): on the attention weights, on the "
+                        "attention output, in the hidden layer of the "
+                        "feed-forward network and on its output. Default "
+                        "0.1, the value of every earlier run. 0 removes "
+                        "it. DropKey (--encoder-dropkey) is a separate "
+                        "flag.")
     p.add_argument("--encoder-type", default=MODEL_CONFIG["encoder_type"],
                    choices=["mlp", "mlp_wide", "residual_silu", "gru", "conv",
-                            "transformer"],
+                            "transformer", "timesfm"],
                    help="Patch encoder type. Default 'gru' (matches all backbone-beta runs). "
+                        "'timesfm' is the residual block of TimesFM: an MLP "
+                        "of the patch vector plus a linear map, with no "
+                        "layer normalisation (#482). "
                         "'transformer' replaces GRU+skip with a small decoder-only "
                         "causal transformer (Linear(W'->H) + N layers attending over T).")
     p.add_argument("--enc-num-layers", type=int, default=4,
@@ -540,6 +559,14 @@ def build_parser():
                    help="Seasonality embedding dim (0 = disabled).")
     p.add_argument("--freq-emb-dim", type=int, default=3,
                    help="Frequency embedding dimension (0 disables it).")
+    p.add_argument("--zero-time-scale-embedding", action="store_true",
+                   help="The frequency and seasonality embeddings stay at 0 "
+                        "and do not train (#482), so the model reads no time "
+                        "scale. The tables keep their shapes in the model "
+                        "and in the checkpoint, so the forecast heads load "
+                        "the backbone as before, and the mixup runs as "
+                        "before. Needs --freq-emb-dim or "
+                        "--seasonality-emb-dim above 0. Default off.")
     p.add_argument("--freq-vocab", default="v1", choices=["v1", "v2"],
                    help="Frequency classes (#419). v1: the 10 classes up to "
                         "weekly. v2 keeps them at their ids and adds every "
@@ -573,6 +600,22 @@ def build_parser():
                         "none of its values reaches the model. The default, "
                         "100, keeps 99.2%% of the GiftEvalPretrain windows "
                         "(reports/2026-09-28_meanstd_z). 0 turns it off.")
+    p.add_argument("--meanstd-no-leak", action="store_true",
+                   help="With --rev-norm-kind meanstd and the contrastive "
+                        "objective: instance normalisation with no target "
+                        "leak (#482, #475). Each window draws a context of "
+                        "1 patch to half of its whole real patches, in "
+                        "place of the uni2ts split. One mean and one "
+                        "standard deviation over the context normalise the "
+                        "whole window, and every term (L_align at each "
+                        "distance, L_rep with its keys, SIGReg) keeps only "
+                        "the anchors whose next patch starts after the "
+                        "context. A window with fewer than two whole "
+                        "patches of real values has no target after its "
+                        "context, and no term reads it. The checkpoint and "
+                        "the eval are those of "
+                        "meanstd. Set --meanstd-z-max 0 for no window "
+                        "filter. Default off.")
     p.add_argument("--skip-nan-samples", action="store_true",
                    help="With --value-space-objective (#421), or a "
                         "contrastive objective whose terms take a row mask "
@@ -657,6 +700,7 @@ def build_parser():
                             "cosine_similarity_batch_full_hh_negs_xshh_allt",
                             "cosine_similarity_batch_split_pred_rep",
                             "cosine_similarity_batch_rep_only",
+                            JOINT_TEACHER_SHAPE,
                             "cpc_multistep",
                             "cpc_multistep_cpcnegs",
                             "cosine_similarity",
@@ -666,8 +710,15 @@ def build_parser():
                         "is the paper-described loss with cross-time negatives "
                         "(h[b,t-1,c] <-> h[b,t,c] and cross-channel time terms) "
                         "— re-introduced after being dropped during ARMA-era tuning. "
-                        "Only 'cosine_similarity_batch_rep_only' and "
-                        "'cosine_similarity_batch_split_pred_rep' take a row "
+                        f"'{JOINT_TEACHER_SHAPE}' replaces L_align and L_rep "
+                        "with one InfoNCE fraction per rollout depth: the "
+                        "forecast pair and the representation pair are both "
+                        "in the numerator and in the denominator, and every "
+                        "h key and target comes from the EMA teacher "
+                        "(docs/joint_teacher_loss.md). "
+                        "Only 'cosine_similarity_batch_rep_only', "
+                        "'cosine_similarity_batch_split_pred_rep' and "
+                        f"'{JOINT_TEACHER_SHAPE}' take a row "
                         "mask, which --gift-pretrain and the contrastive "
                         "objective by row (#419, #412) need.")
     p.add_argument("--pos-in-denominator", action="store_true",
@@ -863,8 +914,10 @@ def build_parser():
                         "Not defined for --forecaster-kind cpc/linear_cpc. "
                         "Refused when NO term of the run ties f to h, since "
                         "every depth would then add exactly zero. Adds "
-                        "cos_err_d0..dk to the losses CSV. Full reference: "
-                        "docs/train_rollout_depth.md.")
+                        "cos_err_d0..dk to the losses CSV, and the "
+                        "unweighted copies l_pred_d0..dk, l_align_d0..dk "
+                        "and l_joint_d0..dk of the terms the run builds. "
+                        "Full reference: docs/train_rollout_depth.md.")
     p.add_argument("--train-rollout-feedback", choices=list(ROLLOUT_FEEDBACKS),
                    default="normalised",
                    help="How --train-rollout-depth feeds each copy of the "
@@ -877,7 +930,7 @@ def build_parser():
                         "before this flag. Resume an older run with raw, or "
                         "its objective changes at the resume.")
     p.add_argument("--train-rollout-reduce",
-                   choices=["sum", "mean", "halving", "harmonic"],
+                   choices=["sum", "mean", "halving", "harmonic", "hill"],
                    default="sum",
                    help="How the k + 1 copies of every f-bearing term combine "
                         "(#401). 'sum' (default) is #373's objective: the "
@@ -892,10 +945,24 @@ def build_parser():
                         "at k = 3), depth 0 included at 1, so the nearest "
                         "depths weigh the most. 'harmonic' adds copy j at the "
                         "weight 1 / (j + 1), so the distance d = j + 1 gets "
-                        "1/d (1, 1/2, 1/3, ..., 1/32 at k = 31). At k = 0 "
-                        "there is one copy and the four agree exactly, so "
+                        "1/d (1, 1/2, 1/3, ..., 1/32 at k = 31). 'hill' adds "
+                        "copy j at the weight 1 / (1 + (j / s)^p), with s and "
+                        "p from --train-rollout-hill-scale and "
+                        "--train-rollout-hill-power: 1 at depth 0, 1/2 at "
+                        "depth s. At k = 0 "
+                        "there is one copy and the five agree exactly, so "
                         "every published run reproduces under each. "
                         "docs/train_rollout_depth.md.")
+    p.add_argument("--train-rollout-hill-scale", type=float, default=None,
+                   help="s of --train-rollout-reduce hill, a number above 0: "
+                        "the depth j whose copy gets the weight 1/2. "
+                        "Required with hill, refused with any other "
+                        "reduction. docs/train_rollout_depth.md.")
+    p.add_argument("--train-rollout-hill-power", type=float, default=None,
+                   help="p of --train-rollout-reduce hill, a number above 0: "
+                        "how fast the weight 1 / (1 + (j / s)^p) falls past "
+                        "depth s. Required with hill, refused with any other "
+                        "reduction. docs/train_rollout_depth.md.")
     p.add_argument("--train-rollout-distances", type=rollout_distances_arg,
                    default=None,
                    help="Comma-separated distances d, for example "
@@ -906,7 +973,8 @@ def build_parser():
                         "columns. The list must hold 1. --train-rollout-depth "
                         "0 (default) becomes max(d) - 1. Another depth must "
                         "be max(d) - 1. Not with --train-rollout-reduce "
-                        "halving or harmonic, or --value-space-objective. "
+                        "halving, harmonic or hill, or "
+                        "--value-space-objective. "
                         "Default: off, "
                         "every depth 0..k enters. "
                         "docs/train_rollout_depth.md.")
@@ -946,6 +1014,10 @@ def build_parser():
                         "the weight the teacher keeps on its own previous "
                         "value in θ_T ← α·θ_T + (1−α)·θ_S. Higher α = slower "
                         "teacher. Constant unless --ema-tau-end is given. "
+                        "0 (#482) gives a teacher with no moving average: "
+                        "after each step it takes the student weights, so "
+                        "the targets are the student latents of the full "
+                        "context, with stop-gradient. "
                         "Default 0.99 (half-life ln(0.5)/ln(α) ≈ 69 "
                         "steps). (#353)")
     p.add_argument("--ema-tau-end", type=float, default=None,
@@ -1255,17 +1327,22 @@ def raw_rollout_depths(model, f, o, args, pad=None):
     return forecaster_depths(model, f, o, args, pad, raw=True)
 
 
-def group_padding(pad_mask, rows, size, active, shape, start_mask=None):
+def group_padding(pad_mask, rows, size, active, shape, start_mask=None,
+                  no_target=None):
     """``[n, T, C]`` bool: the patches of one group that no term may read
     (#419, #412), its zero padding, the patches whose next patch starts in
-    the EWMA's first window (start_window_anchors) and every patch of an
-    inert row. None when the group has none. ``shape`` is the step's
-    ``[B, T_raw, C]``."""
+    the EWMA's first window or in the context (start_window_anchors), every
+    patch of a window with no target (``no_target``, ``[B, 1, C]``, #482)
+    and every patch of an inert row. None when the group has none.
+    ``shape`` is the step's ``[B, T_raw, C]``."""
     pad = (None if pad_mask is None
            else patch_padding(take_rows(pad_mask, rows), size))
     if start_mask is not None:
         start = start_window_anchors(take_rows(start_mask, rows), size)
         pad = start if pad is None else pad | start
+    if no_target is not None:
+        whole = take_rows(no_target, rows).expand(-1, shape[1] // size, -1)
+        pad = whole if pad is None else pad | whole
     if active is None:
         return pad
     inert = ~take_rows(active, rows).view(-1, 1, 1)
@@ -1276,13 +1353,19 @@ def group_padding(pad_mask, rows, size, active, shape, start_mask=None):
     return pad | inert
 
 
+def add_terms(total, part, share):
+    """Add one group's unweighted terms to ``total``, weighted by its share
+    of the rows (#412). A term starts at 0.0."""
+    for name, term in part.items():
+        total[name] = total.get(name, 0.0) + share * term
+
+
 def add_values(total, part, share):
     """Add one group's term values to the step's, weighted by its share
     (#412). A value stays NaN until a group computes it."""
     for key, value in part.items():
         if key == "terms":
-            for name, term in value.items():
-                total[key][name] = total[key].get(name, 0.0) + share * term
+            add_terms(total[key], value, share)
         elif not math.isnan(value):
             base = 0.0 if math.isnan(total[key]) else total[key]
             total[key] = base + share * value
@@ -1415,11 +1498,13 @@ def pred_groups(lats, pads, live):
 def group_align_terms(lats, pads, counts, args, values):
     """L_align of each group on its own grid (#412), with its rollout
     depths, weighted by the group's share of the active rows. Writes the
-    unweighted depth-0 value to ``values["terms"]["l_align"]``."""
+    unweighted values to ``values["terms"]``: ``l_align``, the depth-0
+    copy, and ``l_align_d<j>``, the copy of each depth j. Each one adds up
+    by the share of the group."""
     if args.align_loss_weight <= 0:
         return 0.0
     n = sum(counts.values())
-    total, logged = 0.0, 0.0
+    total, logged = 0.0, {}
     for size, lat in lats.items():
         if not counts[size]:
             continue
@@ -1432,10 +1517,11 @@ def group_align_terms(lats, pads, counts, args, values):
         total = total + share * align_loss(
             f, lat.o, args.align_loss_weight, target_latent=target,
             rollout_latents=depths,
-            depth_reduce=args.train_rollout_reduce, pad_patches=pads[size],
+            depth_reduce=args.train_rollout_reduce,
+            depth_hill=rollout_hill(args), pad_patches=pads[size],
             term_out=part, kind=args.align_loss_kind)
-        logged += share * part["l_align"]
-    values["terms"]["l_align"] = logged
+        add_terms(logged, part, share)
+    values["terms"].update(logged)
     return total
 
 
@@ -1523,7 +1609,8 @@ def contrastive_objective(model, inputs, args, multi_patch_sizes, active=None,
                                   x_norm.shape))
             for size, rows in groups.items()}
     pads = {size: group_padding(inputs["pad_mask"], rows, size, active,
-                                x_norm.shape, inputs.get("start_mask"))
+                                x_norm.shape, inputs.get("start_mask"),
+                                inputs.get("no_target"))
             for size, rows in groups.items()}
     counts = {size: (len(lats[size].o) if active is None
                      else int(take_rows(active, rows).sum()))
@@ -1691,6 +1778,21 @@ def announce_dropped(kind, step, found, seconds, meta, args, extra=""):
           f"without them. Rows: {path}")
     print("\n".join(lines), flush=True)
     return len(culprits)
+
+
+def zero_time_scale_embedding_(model):
+    """Set the frequency and seasonality tables of ``model`` to 0 and freeze
+    them (#482): the model then reads no time scale. Returns the count of
+    tables. A frozen table gets no gradient, so AdamW and its weight decay
+    leave it at 0."""
+    tables = [m.embedding.weight for m in (model.freq_embedding,
+                                           model.seasonality_embedding)
+              if m is not None]
+    with torch.no_grad():
+        for table in tables:
+            table.zero_()
+            table.requires_grad_(False)
+    return len(tables)
 
 
 def random_sign_flip(x):
@@ -2059,7 +2161,7 @@ def resolve_rollout_distances(args):
             f"--train-rollout-distances {given}: the largest distance, "
             f"{distances[-1]}, needs depth {depth}. Drop "
             f"--train-rollout-depth, or set it to {depth}.")
-    if args.train_rollout_reduce in ("halving", "harmonic"):
+    if args.train_rollout_reduce in ("halving", "harmonic", "hill"):
         raise SystemExit(
             f"--train-rollout-reduce {args.train_rollout_reduce} weighs each "
             "copy by its place in the list. --train-rollout-distances leaves "
@@ -2073,11 +2175,57 @@ def resolve_rollout_distances(args):
     args.train_rollout_depth = depth
 
 
+def check_rollout_hill(args):
+    """Refuse --train-rollout-hill-scale and --train-rollout-hill-power
+    without --train-rollout-reduce hill, and hill without both of them above
+    0. A bad line raises SystemExit, and the message names the flag."""
+    hill = args.train_rollout_reduce == "hill"
+    for flag, value in (("--train-rollout-hill-scale",
+                         args.train_rollout_hill_scale),
+                        ("--train-rollout-hill-power",
+                         args.train_rollout_hill_power)):
+        if not hill and value is not None:
+            raise SystemExit(
+                f"{flag} sets a weight of --train-rollout-reduce hill, and "
+                f"this run uses --train-rollout-reduce "
+                f"{args.train_rollout_reduce}. Add --train-rollout-reduce "
+                f"hill, or drop {flag}.")
+        if hill and (value is None or not value > 0):
+            raise SystemExit(
+                f"--train-rollout-reduce hill needs {flag} above 0. Got "
+                f"{value}. Copy j gets the weight 1 / (1 + (j / s)^p), and "
+                "s and p have no default.")
+
+
+def rollout_hill(args):
+    """``(s, p)`` of --train-rollout-reduce hill, for the loss functions
+    that read no training config (their argument ``depth_hill``). Both are
+    None on a run of another reduction."""
+    return (getattr(args, "train_rollout_hill_scale", None),
+            getattr(args, "train_rollout_hill_power", None))
+
+
 def kept_rollout_depths(args):
     """The depths j = d - 1 of --train-rollout-distances, depth 0 first, or
     None when the flag is off and every depth 0..k enters."""
     distances = getattr(args, "train_rollout_distances", None)
     return None if distances is None else [d - 1 for d in distances]
+
+
+def term_depth_columns(args):
+    """The losses CSV columns of the unweighted terms at each rollout
+    depth: ``<term>_d<j>`` for each f-bearing term the run builds and each
+    depth j that enters, term by term. A k = 0 run writes none: its one
+    copy is the ``<term>`` column."""
+    if not args.train_rollout_depth:
+        return []
+    depths = kept_rollout_depths(args) or range(args.train_rollout_depth + 1)
+    main = not args.no_main_contrastive_loss
+    built = (("l_pred", main and args.loss_shape == SPLIT_SHAPE
+              and args.pred_loss_weight != 0),
+             ("l_align", args.align_loss_weight > 0),
+             ("l_joint", main and args.loss_shape == JOINT_TEACHER_SHAPE))
+    return [f"{term}_d{j}" for term, on in built if on for j in depths]
 
 
 def rollout_depth_has_no_consumer(args):
@@ -2140,7 +2288,8 @@ VALUE_SPACE_FLAGS = frozenset((
     "grad_clip", "weight_decay", "adam_beta1", "adam_beta2", "seed",
     # The data.
     "hf_repo", "hf_path", "split", "mix_ratio", "crossfade_ratio",
-    "crossfade_triplets", "synth_seed", "synth_kind", "enable_pulse",
+    "crossfade_triplets", "crossfade_triplets_on_top", "synth_seed",
+    "synth_kind", "enable_pulse",
     "seas_heavy", "more_primitives", "env_gain_max", "t_raw", "n_channels",
     "mixup_p", "mixup_alpha", "gift_pretrain", "gift_pretrain_index",
     "gift_pretrain_root",
@@ -2216,8 +2365,8 @@ def gift_contrastive_gap(args):
     """The first contrastive setting of this run that cannot skip the zero
     padding (#419), or None. Masked: the rep_only L_rep with or without MoCo
     keys, L_pred and L_rep of the split shape with or without MoCo
-    negatives and keys (#412), L_align (in the loss or alone), the matched
-    CPC auxiliary and both SIGReg terms."""
+    negatives and keys (#412), the joint teacher fraction, L_align (in the
+    loss or alone), the matched CPC auxiliary and both SIGReg terms."""
     if (not args.no_main_contrastive_loss
             and args.loss_shape not in ROW_MASK_SHAPES):
         return f"--loss-shape {args.loss_shape}"
@@ -2246,8 +2395,8 @@ def row_mask_refusal(flag, args):
     The value-space objective reads each row on its own. The contrastive
     objective takes the Moirai parts by row, through the masks of #419, so
     each of its terms must take one: L_rep of the rep_only shape, with or
-    without MoCo keys, L_pred and L_rep of the split shape, L_align, the
-    matched CPC auxiliary and SIGReg.
+    without MoCo keys, L_pred and L_rep of the split shape, the joint
+    teacher fraction, L_align, the matched CPC auxiliary and SIGReg.
     """
     if args.value_space_objective:
         return None
@@ -2257,8 +2406,7 @@ def row_mask_refusal(flag, args):
     return (f"{flag} reaches the contrastive objective by row (#412), and "
             f"{gap} takes no row mask. Use --value-space-objective, or the "
             f"contrastive terms that take one: --loss-shape "
-            f"cosine_similarity_batch_rep_only or "
-            f"cosine_similarity_batch_split_pred_rep, with their add-ons.")
+            f"{' or '.join(ROW_MASK_SHAPES)}, with their add-ons.")
 
 
 def check_patch_stats(args):
@@ -2351,6 +2499,12 @@ def check_mean_std(args):
         raise SystemExit("--meanstd-z-max filters the windows of "
                          "--rev-norm-kind meanstd (#421). Add it, or drop "
                          "the flag.")
+    if args.meanstd_no_leak and (args.rev_norm_kind != "meanstd"
+                                 or args.value_space_objective):
+        raise SystemExit("--meanstd-no-leak draws the context of "
+                         "--rev-norm-kind meanstd for the contrastive "
+                         "objective (#482). Add --rev-norm-kind meanstd, or "
+                         "drop the flag.")
     if args.meanstd_z_max < 0:
         raise SystemExit("--meanstd-z-max is 0 (off) or a positive bound.")
     if args.gru_input_bound < 0:
@@ -2358,6 +2512,80 @@ def check_mean_std(args):
     if args.gru_input_bound and args.encoder_type != "gru":
         raise SystemExit("--gru-input-bound bounds the input of the GRU patch "
                          "encoder. Use --encoder-type gru, or drop it.")
+
+
+def run_tau(args):
+    """The tau of the run: --tau, else the 0.07 of LOSS_SPEC."""
+    return 0.07 if args.tau is None else args.tau
+
+
+# The refusals of the joint teacher fraction: each reason, and the test of
+# the command line that sets it off.
+JOINT_TEACHER_REFUSALS = (
+    ("no EMA teacher. Every h key and target comes from the teacher: add "
+     "--ema-embedding and/or --ema-encoder",
+     lambda a: not (a.ema_embedding or a.ema_encoder)),
+    ("--multi-patch-sizes. The fraction runs on one patch size",
+     lambda a: a.multi_patch_sizes is not None),
+    ("WORLD_SIZE > 1. The fraction runs in one process",
+     lambda a: int(os.environ.get("WORLD_SIZE", "1")) > 1),
+    ("--subtract-contrastive-floor. The fraction has no floor",
+     lambda a: a.subtract_contrastive_floor),
+    ("--pos-in-denominator. The positives are always in the denominator",
+     lambda a: a.pos_in_denominator),
+    ("--moco-negatives or --moco-rep-keys. The keys always come from the "
+     "teacher",
+     lambda a: a.moco_negatives or a.moco_rep_keys),
+    ("--rep-loss-weight other than 1, or --rep-loss-weight-end. The "
+     "fraction has weight 1 and reads no rep weight",
+     lambda a: a.rep_loss_weight != 1.0 or a.rep_loss_weight_end is not None),
+    ("--pred-loss-weight other than 1. The fraction has weight 1",
+     lambda a: a.pred_loss_weight != 1.0),
+    ("--tau-rep with a value other than --tau. One tau divides every pair",
+     lambda a: a.tau_rep is not None and a.tau_rep != run_tau(a)),
+    ("--forecaster-kind other than transformer. The fraction reads one "
+     "forecast per position",
+     lambda a: a.forecaster_kind != "transformer"),
+    ("XSHH_ALLT_FUSED=1 or XSHH_ALLT_SHARD=1. These kernels take no "
+     "padding mask",
+     lambda a: "1" in (os.environ.get("XSHH_ALLT_FUSED"),
+                       os.environ.get("XSHH_ALLT_SHARD"))),
+)
+
+
+def check_joint_teacher(args):
+    """Refuse at start-up a command line that the joint teacher fraction
+    cannot run. The message lists every clash."""
+    if args.loss_shape != JOINT_TEACHER_SHAPE:
+        return
+    clashes = [why for why, test in JOINT_TEACHER_REFUSALS if test(args)]
+    if clashes:
+        raise SystemExit(f"--loss-shape {JOINT_TEACHER_SHAPE} does not run "
+                         "with this command line:\n  - "
+                         + "\n  - ".join(clashes))
+
+
+def step_start_mask(args, model, target_mask):
+    """``[B, T_raw, C]`` bool, the ``start_mask`` of the step inputs: the
+    values whose patch no term may take as the next patch of an anchor
+    (``group_padding``). Under --meanstd-no-leak (#482) the context:
+    an anchor whose next patch starts in it reads statistics of its target.
+    Else the first window of the EWMA, or None."""
+    if args.meanstd_no_leak:
+        return ~target_mask
+    return getattr(model.rev_norm, "start_mask", None)
+
+
+def no_target_windows(args, target_mask):
+    """``[B, 1, C]`` bool, the ``no_target`` of the step inputs: the windows
+    that no term may read (``group_padding``), or None. Under
+    --meanstd-no-leak (#482) a window with no target after its context:
+    no patch of it starts after the context, so no anchor of it may enter a
+    term, and none of its latents may enter one as a key or a sample (#475:
+    the rule holds for every term). None on every other run."""
+    if not args.meanstd_no_leak:
+        return None
+    return ~target_mask.any(dim=1, keepdim=True)
 
 
 def contrastive_padding(model, args):
@@ -2443,7 +2671,7 @@ def real_positions(latent, pad_patches):
 
 
 @torch.no_grad()
-def tau_reference(f_lat, o_lat, pad_patches, args):
+def tau_reference(f_lat, o_lat, pad_patches, args, teacher=None):
     """The ``loss_tau_ref`` column: the main contrastive loss at a fixed
     τ = 0.07, with no gradient. Comparable across runs whatever --tau or
     --learnable-tau says.
@@ -2457,9 +2685,14 @@ def tau_reference(f_lat, o_lat, pad_patches, args):
     keys or negatives. Depth 0 only, on a --train-rollout-depth run too
     (#373), so one curve compares across k. It skips the padding as the
     loss does, where its shape can (#419). The split shape takes its masked
-    terms for that (#412).
+    terms for that (#412). The joint teacher fraction has teacher keys by
+    definition, so its reference is its depth-0 fraction on ``teacher``.
     """
     tau = torch.tensor(0.07, device=f_lat.device, dtype=f_lat.dtype)
+    if args.loss_shape == JOINT_TEACHER_SHAPE:
+        return joint_teacher_term(
+            f_lat.detach(), o_lat.detach(), LOSS_SPEC, pad_patches,
+            teacher_original_latent=teacher, tau_override=tau).item()
     if pad_patches is not None and args.loss_shape == SPLIT_SHAPE:
         ref = (pred_term(f_lat.detach(), o_lat.detach(), LOSS_SPEC,
                          pad_patches, tau_override=tau, moco_negatives=False)
@@ -2495,6 +2728,8 @@ def configure_loss_spec(args):
     LOSS_SPEC.train_configuration["rep_loss_weight"] = args.rep_loss_weight
     LOSS_SPEC.train_configuration["train_rollout_depth"] = args.train_rollout_depth
     LOSS_SPEC.train_configuration["train_rollout_reduce"] = args.train_rollout_reduce
+    LOSS_SPEC.train_configuration["train_rollout_hill_scale"] = args.train_rollout_hill_scale
+    LOSS_SPEC.train_configuration["train_rollout_hill_power"] = args.train_rollout_hill_power
     # The record of the run: the loss reads the kept depths off the None
     # entries of its depth list (``drop_unlisted_depths``), not off this key.
     LOSS_SPEC.train_configuration["train_rollout_distances"] = args.train_rollout_distances
@@ -2512,9 +2747,12 @@ def main_contrastive_term(lat, args, rep_w_now, tau, pad_patches, terms):
     """The main contrastive loss of one forward, or L_align alone under
     --no-main-contrastive-loss. ``rep_w_now`` is the L_rep weight of the
     step (#409). ``terms`` receives the unweighted terms the loss computes.
-    The split shape on a padded batch runs its masked terms (#412)."""
+    The split shape on a padded batch runs its masked terms (#412). The
+    joint teacher fraction runs its own function, padding or not."""
     if args.no_main_contrastive_loss:
         return lat.f.new_zeros(()) + align_term(lat, args, pad_patches)
+    if args.loss_shape == JOINT_TEACHER_SHAPE:
+        return joint_term(lat, args, tau, pad_patches, terms)
     if pad_patches is not None and args.loss_shape == SPLIT_SHAPE:
         return split_masked_term(lat, args, rep_w_now, tau, pad_patches,
                                  terms)
@@ -2548,6 +2786,18 @@ def split_masked_term(lat, args, rep_w, tau, pad_patches, terms):
     return loss + align_term(lat, args, pad_patches, terms)
 
 
+def joint_term(lat, args, tau, pad_patches, terms):
+    """The joint teacher fraction of one forward with its rollout depths
+    (``joint_teacher_term``), at weight 1, and L_align when it is on.
+    ``contrastive_latent_loss`` does not take the shape."""
+    loss = joint_teacher_term(
+        lat.f, lat.o, LOSS_SPEC, pad_patches,
+        teacher_original_latent=lat.teacher, rollout_latents=lat.rollout,
+        tau_override=tau, depth_reduce=args.train_rollout_reduce,
+        term_out=terms)
+    return loss + align_term(lat, args, pad_patches, terms)
+
+
 def align_term(lat, args, pad_patches, terms=None):
     """L_align of one forward, weighted, with its rollout depths (#373), or
     0.0 when it is off. ``terms`` receives its unweighted depth-0 value."""
@@ -2564,7 +2814,8 @@ def align_term(lat, args, pad_patches, terms=None):
     return align_loss(
         f, lat.o, args.align_loss_weight, target_latent=target,
         rollout_latents=depths, depth_reduce=args.train_rollout_reduce,
-        pad_patches=pad_patches, term_out=terms, kind=args.align_loss_kind)
+        depth_hill=rollout_hill(args), pad_patches=pad_patches,
+        term_out=terms, kind=args.align_loss_kind)
 
 
 def align_inputs(lat, args):
@@ -2595,11 +2846,13 @@ def cpc_aux_term(model, lat, args, pad_patches):
     if args.cpc_infonce_negs == "matched":
         return cpc_infonce_aux_loss(
             lat.f, lat.o, model.cpc_w1, rollout_latents=lat.rollout,
-            depth_reduce=args.train_rollout_reduce, pad_patches=pad_patches)
+            depth_reduce=args.train_rollout_reduce,
+            depth_hill=rollout_hill(args), pad_patches=pad_patches)
     return cpc_infonce_all_loss(
         lat.f, lat.o, model.cpc_w1,
         marginal_only=(args.cpc_infonce_negs == "cross"),
-        rollout_latents=lat.rollout, depth_reduce=args.train_rollout_reduce)
+        rollout_latents=lat.rollout, depth_reduce=args.train_rollout_reduce,
+        depth_hill=rollout_hill(args))
 
 
 def raw_forecast(lat):
@@ -2643,8 +2896,8 @@ def contrastive_terms(model, lat, args, rep_w, tau, pad_patches):
     ``lat`` holds the latents ``f``, ``o``, ``teacher``, ``e`` and
     ``rollout``. ``tau`` is the learnable temperature, None for the spec's.
     Returns ``(loss, values)``: ``values["terms"]`` holds the unweighted
-    L_pred / L_rep / L_align the loss computed, and each add-on its value
-    (NaN when it is off).
+    L_pred / L_rep / L_align the loss computed, with the copy of each
+    rollout depth, and each add-on its value (NaN when it is off).
     """
     values = no_contrastive_values()
     loss = main_contrastive_term(lat, args, rep_w, tau, pad_patches,
@@ -2699,12 +2952,22 @@ class CSVLogger:
     def __init__(self, path, flush_every=100, tau_ref_column=True,
                  rollout_depth=0, depth_column_prefix="cos_err_d",
                  dropped_column=False, nan_column=False, rms_column=False,
-                 sigreg_f_column=False, depth_columns=None):
+                 sigreg_f_column=False, depth_columns=None,
+                 joint_column=False, term_depth_columns=()):
         self.path = path
+        # term_depth_columns: the names of the trailing columns of the
+        # unweighted terms at each rollout depth (the function
+        # `term_depth_columns`). The last columns, so the columns of every
+        # other run keep their place.
+        self.term_depth_columns = list(term_depth_columns)
         # sigreg_f_column: a trailing `sigreg_f` column, the SIGReg term on
         # the forecaster output (--sigreg-forecast). Last, so the columns of
         # every other run keep their place.
         self.sigreg_f_column = bool(sigreg_f_column)
+        # joint_column: a trailing `l_joint` column, the depth-0 copy of the
+        # joint teacher fraction, unweighted. Only a run of that shape
+        # writes it, so every other CSV keeps its schema.
+        self.joint_column = bool(joint_column)
         # dropped_column (#421): a trailing `meanstd_dropped` column, the
         # share of the step's windows the mean/std filter dropped. Only a
         # run with --meanstd-z-max on writes it, so every other CSV keeps
@@ -2785,9 +3048,10 @@ class CSVLogger:
         # term the loss computed this step, blank for a term it skipped.
         # Before #409 the CSV carried the total alone, so a report had to
         # read L_rep as the residual of every other term. l_align is the
-        # depth-0 copy: the `cos_err_d*` columns carry the other depths,
-        # and the column is blank under --no-main-contrastive-loss, where
-        # L_align is added outside the main loss.
+        # depth-0 copy, and the `l_align_d*` columns of a
+        # --train-rollout-depth run hold every copy. The column is blank
+        # under --no-main-contrastive-loss on one patch size, where L_align
+        # is added outside the main loss.
         header += ["rep_w", "l_pred", "l_rep", "l_align"]
         # Per-depth forecast error (#373), only on --train-rollout-depth runs.
         if self.rollout_depth:
@@ -2801,6 +3065,9 @@ class CSVLogger:
             header += ["patch_rms"]
         if self.sigreg_f_column:
             header += ["sigreg_f"]
+        if self.joint_column:
+            header += ["l_joint"]
+        header += self._term_depth_header(path, len(header))
         if os.path.getsize(path) == 0:
             self._writer.writerow(header)
             self._file.flush()
@@ -2827,6 +3094,19 @@ class CSVLogger:
                     f"corrupt the file). Pick a fresh --run-name or "
                     f"move the old CSV aside.")
 
+    def _term_depth_header(self, path, base_length):
+        """The term-depth columns this logger writes. A resume keeps the
+        header of its CSV: when the CSV does not end with these columns, the
+        logger writes none of them. A CSV from before these columns then
+        takes the rows of the resume. The column count check still applies.
+        """
+        if os.path.getsize(path):
+            with open(path, newline="") as f:
+                existing = next(csv.reader(f), [])
+            if existing[base_length:] != self.term_depth_columns:
+                self.term_depth_columns = []
+        return self.term_depth_columns
+
     def log(self, step, loss, gap, gap_ratio, ff, fp, tp, cross_batch,
             hf_rows_consumed, synth_rows_consumed, mixup_applied,
             r2_random, r2_naive, u_temporal, u_batch, auc, top1, top3,
@@ -2837,7 +3117,9 @@ class CSVLogger:
             rep_w=None, l_pred=None, l_rep=None, l_align=None,
             cos_err_depths=None, meanstd_dropped=None, nan_dropped=None,
             spike_dropped=None, grad_norm=None, patch_rms=None,
-            sigreg_f=None):
+            sigreg_f=None, l_joint=None, terms=None):
+        """Buffer one row. ``terms``: the unweighted terms of the step by
+        name, which the term-depth columns read. A missing term is blank."""
         if not self._enabled:
             return
         row = [step, loss]
@@ -2869,6 +3151,10 @@ class CSVLogger:
             row.append('' if patch_rms is None else patch_rms)
         if self.sigreg_f_column:
             row.append('' if sigreg_f is None else sigreg_f)
+        if self.joint_column:
+            row.append('' if l_joint is None else l_joint)
+        row += [(terms or {}).get(name, '')
+                for name in self.term_depth_columns]
         self._buffer.append(row)
         if len(self._buffer) >= self.flush_every:
             self.flush()
@@ -3161,6 +3447,7 @@ def main():
               f"forecaster composes to depth {args.train_rollout_depth}, and "
               f"the copies at depths {kept_rollout_depths(args)} enter the "
               f"loss.", flush=True)
+    check_rollout_hill(args)
 
     # #415: the value-space objective replaces the contrastive one outright.
     # Refuse every flag it does not read here, before the device, the model
@@ -3179,6 +3466,8 @@ def main():
             raise SystemExit(
                 "--value-space-objective needs the single-step transformer "
                 f"forecaster; got --forecaster-kind {args.forecaster_kind}.")
+    # Before the patch sizes, so a joint run names its own clashes first.
+    check_joint_teacher(args)
     multi_patch_sizes = parse_multi_patch_sizes(args)
 
     check_gift_pretrain(args)
@@ -3268,6 +3557,9 @@ def main():
             .format(args.depthwise_conv, args.deprecated_depthwise_conv))
     model_config["depthwise_conv"] = args.depthwise_conv
     model_config["deprecated_depthwise_conv"] = args.deprecated_depthwise_conv
+    if not 0.0 <= args.dropout < 1.0:
+        raise SystemExit(f"--dropout must be in [0, 1); got {args.dropout!r}.")
+    model_config["dropout"] = args.dropout
     # Forecaster bottleneck (#286 follow-up, v13). When None on both the
     # ConfigurableModel side defaults them to (H, nhead) — full no-op for
     # all pre-v13 runs / checkpoints. v13: 128 + 4 (vs encoder H=384 / 6).
@@ -3321,6 +3613,7 @@ def main():
         "cosine_similarity_batch_full_hh_negs_xshh_allt",
         "cosine_similarity_batch_split_pred_rep",
         "cosine_similarity_batch_rep_only",
+        JOINT_TEACHER_SHAPE,
     )
     # The shape restriction is about the teacher's h_{t+1} REPLACING the
     # student's positive inside contrastive_latent_loss. Under
@@ -3333,8 +3626,8 @@ def main():
         raise SystemExit(
             "--ema-embedding/--ema-encoder only implemented for "
             f"--loss-shape in {_EMA_LOSS_SHAPES}.")
-    if (args.ema_embedding or args.ema_encoder) and not (0.0 < args.ema_tau < 1.0):
-        raise SystemExit("--ema-tau must be in (0, 1); got "
+    if (args.ema_embedding or args.ema_encoder) and not (0.0 <= args.ema_tau < 1.0):
+        raise SystemExit("--ema-tau must be in [0, 1); got "
                          f"{args.ema_tau!r}.")
     # Parse --extra-save-steps at validation time (not deep in the training
     # loop) so a malformed value fails immediately instead of after model +
@@ -3498,6 +3791,11 @@ def main():
                          "(muP, docs/mup.md).")
     if not 0.5 <= args.mup_depth_alpha <= 1.0:
         raise SystemExit(f"--mup-depth-alpha must be in [0.5, 1], not {args.mup_depth_alpha}.")
+    if args.zero_time_scale_embedding and not (args.freq_emb_dim > 0
+                                               or args.seasonality_emb_dim > 0):
+        raise SystemExit("--zero-time-scale-embedding needs a time-scale "
+                         "embedding: --freq-emb-dim or --seasonality-emb-dim "
+                         "above 0.")
     model = ConfigurableModel(**model_config).to(device)
     if args.latent_sphere:
         print(f"Latent sphere: e, h and f at radius sqrt({args.d_model}) = "
@@ -3512,6 +3810,10 @@ def main():
         weight_decay=args.weight_decay,
         betas=(args.adam_beta1, args.adam_beta2),
     )
+    if args.zero_time_scale_embedding:
+        # After the init (muP included): the tables stay at 0 (#482).
+        n = zero_time_scale_embedding_(model)
+        print(f"Time-scale embedding: {n} table(s) at 0, frozen (#482)")
 
     start_step = 0
     best_gap, best_gap_step = -float("inf"), 0
@@ -3630,11 +3932,19 @@ def main():
         counted = ("the loss counts only the patches after it"
                    if args.value_space_objective
                    else "the contrastive terms keep every real position")
-        print(f"Scaling (#421): the mean/std scaling of Moirai 1.0. Each "
-              f"window draws a target fraction r ~ U[0.15, 0.5] of its whole "
-              f"patches of real values. loc and scale come from the observed "
-              f"values before the split, and {counted}. A size needs two "
-              f"whole patches of real values (uni2ts GetPatchSize).")
+        if args.meanstd_no_leak:
+            print("Scaling (#482): instance normalisation with no target "
+                  "leak. Each window draws a context of 1 patch to half of "
+                  "its whole patches of real values. loc and scale come from "
+                  "the context, and each term keeps only the anchors whose "
+                  "next patch starts after it. No term reads a window with "
+                  "no target after its context.")
+        else:
+            print(f"Scaling (#421): the mean/std scaling of Moirai 1.0. Each "
+                  f"window draws a target fraction r ~ U[0.15, 0.5] of its whole "
+                  f"patches of real values. loc and scale come from the observed "
+                  f"values before the split, and {counted}. A size needs two "
+                  f"whole patches of real values (uni2ts GetPatchSize).")
         if args.meanstd_z_max > 0:
             print(f"Window filter (#421, Moirai 2.0): a window whose target "
                   f"part holds a |z| above {args.meanstd_z_max:g} leaves the "
@@ -3666,7 +3976,9 @@ def main():
                         and args.meanstd_z_max > 0),
         nan_column=args.skip_nan_samples,
         rms_column=args.patch_rms_weight > 0,
-        sigreg_f_column=args.sigreg_forecast)
+        sigreg_f_column=args.sigreg_forecast,
+        joint_column=args.loss_shape == JOINT_TEACHER_SHAPE,
+        term_depth_columns=term_depth_columns(args))
     print(f"Loss CSV: {csv_path}")
 
     # Latent-drift probe (rank-0 only). Fixed ARMA batch drawn once and
@@ -3710,11 +4022,13 @@ def main():
     if (args.crossfade_ratio > 0 or args.crossfade_triplets > 0) and args.synth_kind != "forked-arma":
         raise ValueError(
             "--crossfade-ratio / --crossfade-triplets require --synth-kind forked-arma")
-    synth_bs = int(round(args.batch_size * args.mix_ratio))
+    # --batch-size counts every row of a step, the triplet rows too (#425): the
+    # loader samples rows["sampled"] rows and appends the triplets.
     # Crossfade rows are blended FROM the real rows (they consume no extra HF
     # rows), so they shrink hf_bs but not hf_rows_per_step's per-real accounting.
-    cross_bs = int(round(args.batch_size * args.crossfade_ratio))
-    hf_bs = args.batch_size - synth_bs - cross_bs
+    rows = step_rows(args.batch_size, args.mix_ratio, args.crossfade_ratio,
+                     args.crossfade_triplets, args.crossfade_triplets_on_top)
+    synth_bs, cross_bs, hf_bs = rows["synth"], rows["cross"], rows["real"]
     hf_rows_per_step = hf_bs * C
     synth_rows_per_step = synth_bs * C
     if args.resume and restored.get("hf_rows_consumed", 0) > 0:
@@ -3747,7 +4061,7 @@ def main():
             synth_kwargs["env_gain_range"] = (1.0 / args.env_gain_max,
                                                args.env_gain_max)
         data_loader = create_mixed_composite_dataloader(
-            repo_id=args.hf_repo, batch_size=args.batch_size, C=C,
+            repo_id=args.hf_repo, batch_size=rows["sampled"], C=C,
             mix_ratio=args.mix_ratio,
             path_in_repo=args.hf_path, split=args.split,
             skip_rows=hf_rows_consumed, T_raw=args.t_raw, seed=synth_seed,
@@ -3756,7 +4070,7 @@ def main():
         )
     elif args.synth_kind == "forked-arma":
         data_loader = create_mixed_forked_arma_dataloader(
-            repo_id=args.hf_repo, batch_size=args.batch_size, C=C,
+            repo_id=args.hf_repo, batch_size=rows["sampled"], C=C,
             mix_ratio=args.mix_ratio, crossfade_ratio=args.crossfade_ratio,
             cross_triplets=args.crossfade_triplets,
             path_in_repo=args.hf_path, split=args.split,
@@ -3768,7 +4082,7 @@ def main():
         )
     else:
         data_loader = create_mixed_periodic_dataloader(
-            repo_id=args.hf_repo, batch_size=args.batch_size, C=C,
+            repo_id=args.hf_repo, batch_size=rows["sampled"], C=C,
             mix_ratio=args.mix_ratio,
             path_in_repo=args.hf_path, split=args.split,
             skip_rows=hf_rows_consumed, T_raw=args.t_raw, seed=synth_seed,
@@ -3776,12 +4090,12 @@ def main():
             real_rows=real_rows,
         )
     real_frac = (1 - args.mix_ratio - args.crossfade_ratio) * 100
-    trip_rows = 3 * args.crossfade_triplets
+    trip_rows = rows["triplet"]
     print(f"Data: MIX {real_frac:.0f}% HF + {args.mix_ratio*100:.0f}% synth "
           f"({args.synth_kind}) + {args.crossfade_ratio*100:.0f}% crossfade "
           f"+ {args.crossfade_triplets} triplet(s)={trip_rows} rows, "
           f"hf_bs={hf_bs}, synth_bs={synth_bs}, cross_bs={cross_bs}, "
-          f"total_bs={args.batch_size + trip_rows}")
+          f"total_bs={rows['total']}")
     if args.gift_pretrain:
         print(f"Data: the real rows are Salesforce/GiftEvalPretrain (#419), "
               f"uni2ts sampling, 1,024-value windows, left zero padding, "
@@ -3970,7 +4284,8 @@ def main():
                 # the patches after it only. The contrastive terms keep
                 # every real position (#412).
                 x_norm, sample_sizes, target_mask = mean_std_inputs(
-                    model, x, freq_ids, multi_patch_sizes)
+                    model, x, freq_ids, multi_patch_sizes,
+                    short_context=args.meanstd_no_leak)
                 pad_mask = model.rev_norm.pad_mask
                 if args.skip_nan_samples:
                     # #421: the rows as the step reads them, for the report
@@ -4020,7 +4335,8 @@ def main():
             step_inputs = dict(
                 x_norm=x_norm, sample_sizes=sample_sizes,
                 target_mask=target_mask, pad_mask=pad_mask,
-                start_mask=getattr(model.rev_norm, "start_mask", None),
+                start_mask=step_start_mask(args, model, target_mask),
+                no_target=no_target_windows(args, target_mask),
                 freq_ids=freq_ids, freq_embs=freq_embs,
                 seasonality_ids=seasonality_ids,
                 seasonality_embs=seasonality_embs)
@@ -4219,7 +4535,8 @@ def main():
         # latents, which is what tells whether a value-trained cell separates
         # futures from pasts.
         loss_tau_ref_val = (None if args.value_space_objective
-                            else tau_reference(f_lat, o_lat, pad_patches, args))
+                            else tau_reference(f_lat, o_lat, pad_patches, args,
+                                               teacher_o_lat))
         t_fwd_end = time.perf_counter()
 
         if nan_debug is not None:
@@ -4313,7 +4630,7 @@ def main():
                 sigreg_h_val = step_values["sigreg_h"]
                 sigreg_f_val = step_values["sigreg_f"]
                 loss_tau_ref_val = tau_reference(f_lat, o_lat, pad_patches,
-                                                 args)
+                                                 args, row_extra.teacher)
             else:
                 value_depths = row_extra
         if step_skipped and not far_skipped:
@@ -4472,7 +4789,8 @@ def main():
                                       if args.skip_spike_samples > 0 else None),
                        grad_norm=step_grad_norm,
                        patch_rms=(getattr(model, "last_patch_rms", None)
-                                  if args.patch_rms_weight > 0 else None))
+                                  if args.patch_rms_weight > 0 else None),
+                       l_joint=loss_terms.get('l_joint'), terms=loss_terms)
 
         if step % args.log_every == 0 and is_main_process():
             elapsed = time.time() - t0

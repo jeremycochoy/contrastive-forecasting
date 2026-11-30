@@ -1,0 +1,24 @@
+The rows of one training step of the models of the paper, from the line "Data: MIX ..." of their trainer logs.
+hf_bs: real windows. synth_bs: forked ARMA series. The 3 crossfade rows come on top of --batch-size 256 (code before #476).
+
+ours, width 64, base
+  ~/cf_runs/hp64/g166b_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix/logs/train.log, line 11
+  MIX 99% HF + 1% synth (forked-arma) + 0% crossfade + 1 triplet(s)=3 rows, hf_bs=254, synth_bs=2, cross_bs=0, total_bs=259
+ours, width 64, cooldown from 135k
+  ~/cf_runs/hp64/g166b_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_cd135/logs/train.log, line 15
+  MIX 99% HF + 1% synth (forked-arma) + 0% crossfade + 1 triplet(s)=3 rows, hf_bs=254, synth_bs=2, cross_bs=0, total_bs=259
+ours, width 384, base
+  ~/cf_runs/hp64/g166b_w384e1f5_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix/logs/train.log, line 11
+  MIX 99% HF + 1% synth (forked-arma) + 0% crossfade + 1 triplet(s)=3 rows, hf_bs=254, synth_bs=2, cross_bs=0, total_bs=259
+ours, width 384, cooldown from 125k
+  ~/cf_runs/hp64/g166b_w384e1f5_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_cd125/logs_box/train.log, line 15
+  MIX 99% HF + 1% synth (forked-arma) + 0% crossfade + 1 triplet(s)=3 rows, hf_bs=254, synth_bs=2, cross_bs=0, total_bs=259
+ours, width 320, 6+6, the reference of #482
+  ~/cf_runs/hp64/g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k/logs_box/train.log, line 13
+  MIX 99% HF + 1% synth (forked-arma) + 0% crossfade + 1 triplet(s)=3 rows, hf_bs=254, synth_bs=2, cross_bs=0, total_bs=259
+Moirai-style, width 64
+  ~/cf_runs/cf462/logs/train.log, line 10
+  MIX 99% HF + 1% synth (forked-arma) + 0% crossfade + 1 triplet(s)=3 rows, hf_bs=254, synth_bs=2, cross_bs=0, total_bs=259
+Moirai-style, width 384
+  s3://model.artifacts/manual/checkpoints_backup/cf-412/vast_lr100x_results/cf-421ew/run_cf421ew_moirai_k3.log, line 10
+  MIX 99% HF + 1% synth (forked-arma) + 0% crossfade + 1 triplet(s)=3 rows, hf_bs=254, synth_bs=2, cross_bs=0, total_bs=259
