@@ -752,6 +752,8 @@ def test_each_run_writes_its_speed(tmp_path, corpus_flags):
             STEPS / speed["seconds"], rel=1e-3)
         assert speed["device"] == "cpu" and speed["jobs"] == 1
         assert speed["head_params"] == (params or speed["head_params"])
+        # A solo run has no clock of the two parts.
+        assert (speed["pass_seconds"], speed["clock_sync"]) == (None, None)
     assert f"Speed: {STEPS} steps in" in r.stdout
 
 
@@ -896,6 +898,25 @@ def test_the_clock_of_each_job_waits_for_the_gpu(monkeypatch, latent, calls):
                         lambda device: events.append("wait"))
     shared.step_group([GpuMember(events, latent)], 1, torch.zeros(1))
     assert events == ["wait"] + [e for call in calls for e in (call, "wait")]
+
+
+@pytest.mark.parametrize("flags,sync", [((), True),
+                                        (("--no-clock-sync",), False)])
+def test_the_speed_record_says_if_the_clock_waited_for_the_gpu(
+        tmp_path, corpus_flags, flags, sync):
+    """With --no-clock-sync, ``head_seconds`` holds the time of the backbone
+    pass. Each record of the process says if its clock waited for the GPU."""
+    bb = saved(tmp_path, "bb.pth", sphere_model())
+    jobs = tmp_path / "jobs.jsonl"
+    jobs.write_text("".join(json.dumps(latent_argv(
+        tmp_path, bb, name, "block", 1, *corpus_flags)) + "\n"
+        for name in ("a", "b")))
+    r = subprocess.run([sys.executable, str(base.SHARED_PY), "--jobs",
+                        str(jobs), *flags], capture_output=True, text=True,
+                       env=base.trainer_env(), timeout=900)
+    assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-3000:]
+    assert [speed_of(tmp_path, name)["clock_sync"] for name in "ab"] == [
+        sync, sync]
 
 
 @pytest.fixture(scope="module")

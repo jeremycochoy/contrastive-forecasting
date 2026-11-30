@@ -1532,14 +1532,15 @@ class HeadJob:
             print(f"  -> Saved {path}")
 
     def write_speed(self, seconds, jobs=1, pass_seconds=None,
-                    head_seconds=None):
+                    head_seconds=None, clock_sync=None):
         """Log the speed of the run and write it to ``<run>_speed.json``.
 
         ``seconds`` is the wall time of the steps, with the wait for the
         stream and, in a shared run, with the ``jobs`` of the process. Two
         times give the cost of this head alone: ``pass_seconds`` of its
         backbone passes and ``head_seconds`` of its own steps (None when the
-        run did not measure them)."""
+        run did not measure them). ``clock_sync`` False: the clock of the two
+        times did not wait for the GPU, so only their sum is usable."""
         steps = self.args.total_steps - self.start_step
         compute = (None if pass_seconds is None
                    else pass_seconds + head_seconds)
@@ -1551,6 +1552,7 @@ class HeadJob:
             steps=steps,
             seconds=seconds, steps_per_second=steps / seconds, jobs=jobs,
             pass_seconds=pass_seconds, head_seconds=head_seconds,
+            clock_sync=clock_sync,
             compute_steps_per_second=compute and steps / compute,
             device=(torch.cuda.get_device_name(self.device)
                     if self.device.type == "cuda" else "cpu"))

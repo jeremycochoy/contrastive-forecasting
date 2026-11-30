@@ -22,7 +22,8 @@ head. Jobs on several backbones can be in one process.
 
 The clock of the speed record waits for the work of the GPU before and after
 the work of each job (:class:`Clock`), a control head too. So the times of two
-jobs compare. The wait changes no value.
+jobs compare. The wait changes no value. ``--no-clock-sync`` stops the wait:
+see its help.
 
 Usage:
     python scripts/train_forecasting_heads_shared.py --jobs jobs.jsonl
@@ -244,7 +245,7 @@ def train(members, loader):
     for member in members:
         with member.turn() as job:
             job.finish(jobs=len(members), pass_seconds=member.pass_seconds,
-                       head_seconds=member.head_seconds)
+                       head_seconds=member.head_seconds, clock_sync=Clock.sync)
 
 
 def parse_args():
@@ -255,8 +256,11 @@ def parse_args():
                         "of train_forecasting_head.py.")
     p.add_argument("--no-clock-sync", action="store_true",
                    help="The clock of the speed record does not wait for the "
-                        "GPU, so the steps overlap. The times of the parts "
-                        "are then those of the launches.")
+                        "GPU, so the steps overlap. A head then waits for the "
+                        "GPU when it reads its loss, so head_seconds gets the "
+                        "time of the backbone pass. Only seconds and the sum "
+                        "of pass_seconds and head_seconds are usable. The "
+                        "record has clock_sync false.")
     return p.parse_args()
 
 

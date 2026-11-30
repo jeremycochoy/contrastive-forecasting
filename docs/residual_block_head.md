@@ -97,8 +97,14 @@ a head with a mask or a point head.
 Each run writes `<run>_speed.json`: the steps per second, the wall time and
 the number of heads in the process. In the shared trainer, `pass_seconds` and
 `head_seconds` give the cost of one head alone: its backbone passes, and its
-own steps. Their clock waits for the work of the GPU, for each kind of head.
-The eval logs its wall time.
+own steps. Their clock waits for the work of the GPU, for each kind of head,
+and `clock_sync` is true. A solo run measures no parts: `pass_seconds`,
+`head_seconds` and `clock_sync` are null. The eval logs its wall time.
+
+With `--no-clock-sync`, the clock does not wait, and `clock_sync` is false. A
+head then waits for the GPU when it reads its loss, so `head_seconds` gets the
+time of the backbone pass. Only `seconds` and the sum of `pass_seconds` and
+`head_seconds` are usable.
 
 ## The score
 
