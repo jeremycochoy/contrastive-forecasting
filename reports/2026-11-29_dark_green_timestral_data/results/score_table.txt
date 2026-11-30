@@ -1,4 +1,4 @@
-wrote /tmp/contrastive-forecasting-489/reports/2026-11-29_dark_green_timestral_data/results/scores.csv: 30 lines
+wrote /tmp/contrastive-forecasting-489/reports/2026-11-29_dark_green_timestral_data/results/scores.csv: 33 lines
 
 GM-MASE, noise of one training 0.0189
 | Stop | Timestral data | Dark green, seed 1 | Dark green, seed 2 | Gap to their mean | Threshold (mean + noise) | Side of the 2 seeds |
@@ -11,6 +11,7 @@ GM-MASE, noise of one training 0.0189
 | 125k | 0.9229 | 0.9412 | 0.9431 | -0.0192 | 0.9611 | below both |
 | 150k | 0.9187 | 0.9260 | 0.9450 | -0.0168 | 0.9544 | below both |
 | 166k | 0.9197 | 0.9303 | 0.9299 | -0.0104 | 0.9490 | below both |
+Timestral data, cooldown: 140k 0.9174, 150k 0.9210, 166k 0.9131
 Dark green, cooldown 1: 140k 0.9260, 150k 0.9368, 166k 0.9296
 Dark green, cooldown 2: 140k 0.9274, 150k 0.9315, 166k 0.9324
 
@@ -25,6 +26,7 @@ GM-CRPS, noise of one training 0.0132
 | 125k | 0.6536 | 0.6733 | 0.6636 | -0.0148 | 0.6817 | below both |
 | 150k | 0.6472 | 0.6575 | 0.6707 | -0.0169 | 0.6773 | below both |
 | 166k | 0.6480 | 0.6595 | 0.6656 | -0.0145 | 0.6758 | below both |
+Timestral data, cooldown: 140k 0.6535, 150k 0.6550, 166k 0.6482
 Dark green, cooldown 1: 140k 0.6602, 150k 0.6655, 166k 0.6636
 Dark green, cooldown 2: 140k 0.6615, 150k 0.6637, 166k 0.6627
 

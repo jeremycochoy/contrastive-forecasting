@@ -103,7 +103,24 @@ The orchestrator decides at 166k. On the box of the training (after its last hea
 
 The two decisions use the rule of issue comment 7258098867. `results/score_table.txt` gives the verdicts. The records: `results/run_record.txt`, `results/s3_saves.txt`, `results/per_config/` and `results/train_losses_every_500.csv`.
 
-The cooldown started on the same box at 2026-11-30 11:30:25 UTC (PR comment 7277907295). A later round adds its artefacts.
+The cooldown started on the same box at 2026-11-30 11:30:25 UTC (PR comment 7277907295). The next section gives its record.
+
+## The cooldown
+
+`g166b_w320e6f6_timestral_mix_cd125to1em6` trained on the box of the run (63198114), after the 166k score of the run.
+
+| What | Value |
+|---|---|
+| Start | 2026-11-30 11:30:25 UTC, start 1 of 20 of the supervisor |
+| Resume | the 125k save of the run with its optimizer state, at step 125,000. The stream and the synthetic rows continue at position 25,500,000 (125,000 x 204 real rows) |
+| Rate | 1e-3 x 0.5^((step - 125000) / 4114), thus 1.0e-6 at 166k. The 130k optimizer file holds 4.30665e-4, the value of the formula |
+| End | 2026-11-30 16:06:02 UTC, code 0: steps 125,000 to 166,000 in 4.6 h, with one start |
+| Scores | 3 of 3 stops (140k, 150k, 166k), `WAVE_END rc=0` at each stop. The last one at 2026-11-30 16:35:33 UTC |
+| Hub and values | 0 HTTP 401, 403 or 429, 0 retries of a chunk and 0 NaN in `train.log`. One range read failed one time, and its second try passed |
+| Final save | the 166k backbone and its optimizer file load from S3: md5 = ETag, all values finite, step 166000 (the orchestrator, 2026-11-30 16:13 UTC) |
+| S3 | 9 backbones (130k to 166k) and the optimizer file of 166k in `ckpt/`. The logs in `logs/` (13 objects) |
+
+The records: `results/run_record_cooldown.txt`, `results/s3_saves.txt`, `results/per_config/` and `results/train_losses_every_500_cooldown.csv`.
 
 ## Facts for the report
 

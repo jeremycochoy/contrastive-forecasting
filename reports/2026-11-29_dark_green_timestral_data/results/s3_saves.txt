@@ -1,4 +1,4 @@
-# The S3 objects of g166b_w320e6f6_timestral_mix (#489): bucket model.artifacts, region us-west-2, the default boto3 client, read 2026-11-30 12:24 UTC (scripts/s3_logs.py record).
+# The S3 objects of g166b_w320e6f6_timestral_mix (#489): bucket model.artifacts, region us-west-2, the default boto3 client, read 2026-11-30 16:56 UTC (scripts/s3_logs.py record).
 # The ETag of an object in one part is the md5 of its bytes.
 
 ## s3://model.artifacts/manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix/ckpt/: 38 objects
@@ -83,3 +83,49 @@ optimizer states: 144 parameters, all finite: True | step: 166000
 backbones: [0, 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160, 165, 166]
 other: []
 [exited with code 0]
+
+# The S3 objects of g166b_w320e6f6_timestral_mix_cd125to1em6 (#489): bucket model.artifacts, region us-west-2, the default boto3 client, read 2026-11-30 16:57 UTC (scripts/s3_logs.py record).
+# The ETag of an object in one part is the md5 of its bytes.
+
+## s3://model.artifacts/manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/ckpt/: 10 objects
+key	bytes	ETag
+manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/ckpt/g166b_w320e6f6_timestral_mix_cd125to1em6_130k.pth	93448667	be273c2be20bf115193128cb074f420b
+manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/ckpt/g166b_w320e6f6_timestral_mix_cd125to1em6_135k.pth	93448667	5d8eb1077762b3d630dc3c31b58fb453
+manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/ckpt/g166b_w320e6f6_timestral_mix_cd125to1em6_140k.pth	93448667	45fc00ab3f09353b32fe98fc9b69f0ae
+manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/ckpt/g166b_w320e6f6_timestral_mix_cd125to1em6_145k.pth	93448667	3b1276c990400c02e6288d3b2d9e4d85
+manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/ckpt/g166b_w320e6f6_timestral_mix_cd125to1em6_150k.pth	93448667	13cef90b29ce6f8d348d295f9c14e7d1
+manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/ckpt/g166b_w320e6f6_timestral_mix_cd125to1em6_155k.pth	93448667	ad64cd27568f576f6b86eedbf594fb6c
+manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/ckpt/g166b_w320e6f6_timestral_mix_cd125to1em6_160k.pth	93448667	0defba3b369afa807f2a82478b51c728
+manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/ckpt/g166b_w320e6f6_timestral_mix_cd125to1em6_165k.pth	93448667	f4b1ddccf7c4e1229a25a5367dfd6464
+manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/ckpt/g166b_w320e6f6_timestral_mix_cd125to1em6_166k.pth	93448667	54e0942d64eb217322ac9619ac80dd50
+manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/ckpt/g166b_w320e6f6_timestral_mix_cd125to1em6_166k_optimizer.pth	122211053	1806d0319cac2df35568c2d8192487ff
+
+## s3://model.artifacts/manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/logs/: 13 objects (scripts/s3_logs.py upload)
+key	bytes	ETag	source on elisa
+manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/logs/follower/follow_g166b_w320e6f6_timestral_mix_cd125to1em6.log	1392	b4678b2a26cd2a6e6427921e9f15af63	/home/jupyter/cf_runs/cf-489/ff/results_box_tsmix_cd/follow_g166b_w320e6f6_timestral_mix_cd125to1em6.log
+manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/logs/follower/follow_tsmix_cd_box.log	3628	2897061b6a0312e33c9a8fb69fc604e8	/home/jupyter/cf_runs/cf-489/ff/results_box_tsmix_cd/follow_tsmix_cd_box.log
+manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/logs/follower/heads.log	1733	4dc90d8260488f6139caa709f505c46d	/home/jupyter/cf_runs/cf-489/ff/results_box_tsmix_cd/heads.log
+manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/logs/follower/scores.log	4495	014bca000620d71583e6a075113edec4	/home/jupyter/cf_runs/cf-489/ff/results_box_tsmix_cd/scores.log
+manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/logs/follower/stops.log	6228	5cdd0a63bc46fc765f3d05eeb7535ece	/home/jupyter/cf_runs/cf-489/ff/results_box_tsmix_cd/stops.log
+manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/logs/follower/waves/multi_bb140k_1130_125330_vBEw/train.log	26414	daf2613e9e55094b8040a316f679015e	/home/jupyter/cf_runs/cf-489/ff/results_box_tsmix_cd/waves/multi_bb140k_1130_125330_vBEw/train.log
+manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/logs/follower/waves/multi_bb150k_1130_141437_2qIf/train.log	28805	248742ab524b5653a38c81a4106eec88	/home/jupyter/cf_runs/cf-489/ff/results_box_tsmix_cd/waves/multi_bb150k_1130_141437_2qIf/train.log
+manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/logs/follower/waves/multi_bb166k_1130_160639_usNL/train.log	26787	15abc0440f8885bde82aa48d1920db0d	/home/jupyter/cf_runs/cf-489/ff/results_box_tsmix_cd/waves/multi_bb166k_1130_160639_usNL/train.log
+manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/logs/g166b_w320e6f6_timestral_mix_cd125to1em6_attn_amplitude.csv	252160	e5cd52c66f3194578ffe80c6ed9f9ed5	/home/jupyter/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/ckpt/g166b_w320e6f6_timestral_mix_cd125to1em6_attn_amplitude.csv
+manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/logs/g166b_w320e6f6_timestral_mix_cd125to1em6_latent_drift.csv	2684	7da9c4bebcb856dd76dddd502b08c553	/home/jupyter/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/ckpt/g166b_w320e6f6_timestral_mix_cd125to1em6_latent_drift.csv
+manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/logs/g166b_w320e6f6_timestral_mix_cd125to1em6_losses.csv.gz	10317367	69c56eb8aebc47075c475d05f292bab1	/home/jupyter/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/ckpt/g166b_w320e6f6_timestral_mix_cd125to1em6_losses.csv (gzip, mtime 0)
+manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/logs/supervise.log	172	786edd3946fb2462895492c2003e9ed6	/home/jupyter/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/logs_box/supervise.log
+manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/logs/train.log.gz	11689	df1e7ba4af06dffd854b5bde22003700	/home/jupyter/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/logs_box/train.log (gzip, mtime 0)
+
+## The load check of the orchestrator: /home/jupyter/cf_runs/cf-489/orchestrator/s3_check/check_cd_166k.txt
+# S3 load check of the cooldown 166k pair (the final save) and the S3 listing of the cooldown, run by the orchestrator, 2026-11-30 16:13 UTC
+g166b_w320e6f6_timestral_mix_cd125to1em6_166k.pth bytes 93448667 S3 93448667 ETag "54e0942d64eb217322ac9619ac80dd50" md5 54e0942d64eb217322ac9619ac80dd50
+g166b_w320e6f6_timestral_mix_cd125to1em6_166k_optimizer.pth bytes 122211053 S3 122211053 ETag "1806d0319cac2df35568c2d8192487ff" md5 1806d0319cac2df35568c2d8192487ff
+ 
+backbone: 290 entries, 23821203 numbers, all finite: True
+optimizer file keys: ['optimizer_state_dict', 'step', 'best_val_ff', 'best_step', 'best_loss', 'best_loss_step', 'ema_loss', 'ema_gap', 'hf_rows_consumed', 'synth_rows_consumed', 'rng_state_torch', 'rng_state_numpy', 'lr_schedule', 'spike_norms']
+optimizer states: 144 parameters, all finite: True | step: 166000
+ 
+[exited with code 0]
+10 objects in S3 (manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/ckpt/); optimizer files: ['g166b_w320e6f6_timestral_mix_cd125to1em6_166k_optimizer.pth']
+backbones: [130, 135, 140, 145, 150, 155, 160, 165, 166]
+other: []

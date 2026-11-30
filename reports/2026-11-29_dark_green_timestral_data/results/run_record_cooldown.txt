@@ -1,0 +1,40 @@
+# The run record of g166b_w320e6f6_timestral_mix_cd125to1em6 (#489), from its logs on elisa (read only). scripts/run_record.py writes it.
+
+## supervise.log (/home/jupyter/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/logs_box/supervise.log): each line
+2026-11-30T11:30:25Z supervise: start 1 of 20
+2026-11-30T16:06:02Z supervise: the trainer ended with code 0
+2026-11-30T16:08:02Z supervise: the 166k checkpoint exists, end
+
+## train.log (/home/jupyter/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/logs_box/train.log): the resume
+  [checkpoint] Restored optimizer from /workspace/hp64/g166b_w320e6f6_timestral_mix_cd125to1em6/init/g166b_w320e6f6_timestral_mix_125k_optimizer.pth (step=125000, best_ff=0.2213)
+  [lr] WARNING: the checkpoint holds (0.001, 0.001, 166000, 10000, 'cosine', 0, 0) and the command line names (0.001, 0.0, 166000, 10000, 'exponential', 125000, 4114). The command line wins.
+Resumed from /workspace/hp64/g166b_w320e6f6_timestral_mix_cd125to1em6/init/g166b_w320e6f6_timestral_mix_125k.pth at step 125000
+
+## train.log (/home/jupyter/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/logs_box/train.log): the settings and the data mix
+Training for 166000 steps, bs=256, lr=0.001, T=4096, C=1, mix_ratio=0.1, freq_emb_dim=3, seasonality_emb_dim=3, mixup_p=0.3, rev_norm_kind=ewma(span=128), patch_stats=none, encoder_type=gru
+Data: MIX 80% HF + 10% synth (composite) + 10% crossfade + 0 triplet(s)=0 rows, hf_bs=204, synth_bs=26, cross_bs=26, total_bs=256
+Data: the real rows are Salesforce/GiftEvalPretrain (#419), uni2ts sampling, 1,024-value windows, left zero padding, frequency vocabulary v2, stream seed [20260520, 25500000]
+Data: each crossfade row blends 2 rows of the real rows and the composite rows (#489), synthetic seed [20270520, 25500000]
+
+## the rate after the resume (/home/jupyter/cf_runs/cf-489/logs/rate_130k_cf-489-tsmix_cd.log, read_rate.py on the box)
+step 130000: base rates [0.000430664951], 1e-3 x 0.5^((130000 - 125000) / 4114) = 0.000430664951, equal: True
+hf_rows_consumed 26520000 (step x 204 = 26520000), lr_schedule {'lr_start': 0.001, 'lr_final': 0.0, 'cosine_steps': 166000, 'warmup_steps': 10000, 'decay_shape': 'exponential', 'decay_start': 125000, 'half_life': 4114}
+
+## train.log: the end of the training
+Done in 4.6h. Best gap=0.2385 at step 154600, Best loss=13.7571 at step 1200
+
+## train.log: the count of the lines that match a pattern (659 lines)
+HTTP 401: 0 (pattern HTTP 401\b|\b401 Client Error)
+HTTP 403: 0 (pattern HTTP 403\b|\b403 Client Error)
+HTTP 429: 0 (pattern HTTP 429\b|\b429 Client Error)
+lines of the stream module: 1 (pattern \[gift_pretrain\])
+failed range reads (each one read again): 1 (pattern failed, try \d+/)
+retries of a chunk: 0 (pattern failed, retry \d+/)
+NaN (any case): 0 (pattern (?i)\bnan\b)
+tracebacks: 0 (pattern Traceback)
+a bare 401, 403 or 429 that is not an HTTP answer: 0 lines
+
+## the log of the follower (/home/jupyter/cf_runs/cf-489/ff/results_box_tsmix_cd/follow_g166b_w320e6f6_timestral_mix_cd125to1em6.log): the WAVE_END line of each stop
+[11-30 13:50:26] [freq_family g166b_w320e6f6_timestral_mix_cd125to1em6 140k] WAVE_END rc=0
+[11-30 15:10:26] [freq_family g166b_w320e6f6_timestral_mix_cd125to1em6 150k] WAVE_END rc=0
+[11-30 16:35:33] [freq_family g166b_w320e6f6_timestral_mix_cd125to1em6 166k] WAVE_END rc=0
