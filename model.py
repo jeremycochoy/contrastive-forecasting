@@ -117,7 +117,7 @@ class MeanStdNorm(nn.Module):
 class GRUEncoder(nn.Module):
     """Each patch is a sequence of W values for a bidirectional GRU of 2 layers. The last
     hidden states, a projection and a skip of the patch give e. The GRU of the student runs
-    under a gradient checkpoint, as in the paper runs (the activations of 65,000 sequences)."""
+    under a gradient checkpoint, as in the paper runs (at batch 256: 16,384 sequences of a patch)."""
 
     def __init__(self, W, H, hidden=128):
         super().__init__()
