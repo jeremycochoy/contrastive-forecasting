@@ -193,6 +193,50 @@ def test_the_verdict_of_482_waits_for_each_stop_from_50k(tmp_path):
     assert st.verdict_482(scored(tmp_path, k50=BETTER, k75=BETTER), "gm_mase") is None
 
 
+COOLDOWN = RUN + "_cd125to1em6"
+# The scores of the cooldown of the run at 140k, 150k and 166k (GM-MASE, GM-CRPS).
+COOLDOWN_SCORES = {140: (0.9174, 0.6535), 150: (0.9210, 0.6550), 166: (0.9131, 0.6482)}
+
+
+def cooled(tmp_path, scores):
+    """The lines of a cooldown of the run with these scores: {stop: (GM-MASE, GM-CRPS)}."""
+    for k, (mase, crps) in scores.items():
+        write_result(tmp_path, COOLDOWN, k, mase, crps)
+    return st.table(tmp_path)
+
+
+def test_the_verdict_of_the_cooldown_reads_the_2_dark_green_cooldowns(tmp_path):
+    lines = cooled(tmp_path, COOLDOWN_SCORES)
+    assert st.verdict_cooldown(lines, "gm_mase") == ("no clear difference", [], [])
+    # GM-CRPS at 166k: 0.6482 under 0.6500, the mean of 0.6636 and 0.6627 minus 0.0132.
+    assert st.verdict_cooldown(lines, "gm_crps") == ("no clear difference", [166], [])
+
+
+@pytest.mark.parametrize("scores, word", [((0.90, 0.63), "better"), ((0.96, 0.69), "worse")])
+def test_the_verdict_of_the_cooldown_needs_each_of_its_3_stops(tmp_path, scores, word):
+    lines = cooled(tmp_path, {k: scores for k in (140, 150, 166)})
+    stops = [140, 150, 166]
+    for metric, _ in st.METRICS:
+        assert st.verdict_cooldown(lines, metric) == (
+            (word, stops, []) if word == "better" else (word, [], stops))
+
+
+def test_the_verdict_of_the_cooldown_waits_for_each_of_its_stops(tmp_path):
+    lines = cooled(tmp_path, {140: (0.90, 0.63), 150: (0.90, 0.63)})
+    assert st.verdict_cooldown(lines, "gm_mase") is None
+
+
+def test_the_command_prints_the_verdict_of_the_cooldown(tmp_path, capsys):
+    cooled(tmp_path / "ff", COOLDOWN_SCORES)
+    st.main(["--ff", str(tmp_path / "ff"), "--out", str(tmp_path / "report")])
+    out = capsys.readouterr().out
+    assert "Verdict of the cooldown with the same rule" in out
+    assert ("GM-CRPS: no clear difference. Under the mean minus the noise at 1 of 3 stops "
+            "(166k), above the mean plus the noise at 0 of 3 (no stop). Gaps to their mean: "
+            "140k -0.0074, 150k -0.0096, 166k -0.0150") in out
+    assert "GM-MASE: a stop from 50k on has no score" in out
+
+
 def test_the_command_prints_the_verdict_of_482(tmp_path, capsys):
     for name in ALL_STOPS:
         write_result(tmp_path / "ff", RUN, int(name[1:]), *(BETTER if name != "k50" else EQUAL))

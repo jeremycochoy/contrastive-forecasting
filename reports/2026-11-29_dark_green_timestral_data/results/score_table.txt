@@ -43,3 +43,7 @@ Information only: 4 of 16 scores are above both dark green seeds (all the stops,
 Verdict of #482 (a gap to the mean of the 2 dark green trainings beyond the noise of one training, on the same side, at each stop from 50k on)
 GM-MASE: no clear difference. Under the mean minus the noise at 3 of 6 stops (75k, 100k, 125k), above the mean plus the noise at 0 of 6 (no stop)
 GM-CRPS: no clear difference. Under the mean minus the noise at 4 of 6 stops (100k, 125k, 150k, 166k), above the mean plus the noise at 0 of 6 (no stop)
+
+Verdict of the cooldown with the same rule (a gap to the mean of the 2 dark green cooldowns beyond the noise of one training, on the same side, at each of the 3 stops of the cooldown)
+GM-MASE: no clear difference. Under the mean minus the noise at 0 of 3 stops (no stop), above the mean plus the noise at 0 of 3 (no stop). Gaps to their mean: 140k -0.0093, 150k -0.0131, 166k -0.0179
+GM-CRPS: no clear difference. Under the mean minus the noise at 1 of 3 stops (166k), above the mean plus the noise at 0 of 3 (no stop). Gaps to their mean: 140k -0.0073, 150k -0.0096, 166k -0.0150

@@ -17,7 +17,9 @@ the noise of one training (NOISE), at 4 decimals. The gate at 75k reads 50k and 
 both metrics are worse. The script prints the verdict. A person decides.
 Last, it prints the verdict of #482 on the whole training for each metric: "better" or "worse"
 only when the score is beyond the noise on the same side at each of the 6 stops from 50k on,
-else "no clear difference", with the stops beyond the noise on each side.
+else "no clear difference", with the stops beyond the noise on each side. Then the same rule on
+the cooldown of the run against the 2 dark green cooldowns, at its 3 stops, with the noise of
+one training and the gap to their mean at each stop.
 
 Output: results/scores.csv (series, run, stop_k, gm_mase, gm_crps, configs).
 Usage: python3 score_table.py [--ff <score folder>] [--out <report folder>]
@@ -119,9 +121,7 @@ def seeds(lines, metric):
 def threshold(lines, metric, k):
     """The mean of the 2 dark green scores at a stop plus the noise of one training, from 4
     decimals to 4 decimals: the thresholds of the issue comment."""
-    one, two = (Decimal(f"{seed[k]:.4f}") for seed in seeds(lines, metric))
-    total = (one + two) / 2 + Decimal(str(NOISE[metric]))
-    return float(total.quantize(Decimal("0.0001"), ROUND_HALF_UP))
+    return bound(seeds(lines, metric), metric, k, 1)
 
 
 def above(lines, metric, stops):
@@ -142,24 +142,47 @@ def is_worse(lines, metric, stops):
 def floor(lines, metric, k):
     """The mean of the 2 dark green scores at a stop minus the noise of one training: the mirror
     of the threshold, with the same rounding."""
-    one, two = (Decimal(f"{seed[k]:.4f}") for seed in seeds(lines, metric))
-    total = (one + two) / 2 - Decimal(str(NOISE[metric]))
+    return bound(seeds(lines, metric), metric, k, -1)
+
+
+def bound(pair, metric, k, sign):
+    """The mean of 2 reference scores at a stop (4 decimals) plus sign x the noise of one
+    training, at 4 decimals."""
+    one, two = (Decimal(f"{series[k]:.4f}") for series in pair)
+    total = (one + two) / 2 + sign * Decimal(str(NOISE[metric]))
     return float(total.quantize(Decimal("0.0001"), ROUND_HALF_UP))
 
 
-def verdict_482(lines, metric):
-    """The verdict of #482 on the whole training: (word, stops under the floor, stops above the
-    threshold) over the 6 stops from 50k on, or None when one of them has no score. The word is
-    "better" or "worse" only when each of the 6 stops is beyond the noise on the same side."""
-    stops = GATES[166][0]
-    run = values(lines, "Timestral data", metric)
+def verdict(run, pair, metric, stops):
+    """(word, stops under the mean minus the noise, stops above the mean plus the noise) of a run
+    against 2 references, or None when a stop has no score. The word is "better" or "worse" only
+    when each stop is beyond the noise on the same side."""
     if not all(k in run for k in stops):
         return None
-    low = [k for k in stops if round(run[k], 4) < floor(lines, metric, k)]
-    high = [k for k in stops if round(run[k], 4) > threshold(lines, metric, k)]
+    low = [k for k in stops if round(run[k], 4) < bound(pair, metric, k, -1)]
+    high = [k for k in stops if round(run[k], 4) > bound(pair, metric, k, 1)]
     word = ("better" if len(low) == len(stops) else "worse" if len(high) == len(stops)
             else "no clear difference")
     return word, low, high
+
+
+def verdict_482(lines, metric):
+    """The verdict of #482 on the whole training, over the 6 stops from 50k on."""
+    run = values(lines, "Timestral data", metric)
+    return verdict(run, seeds(lines, metric), metric, GATES[166][0])
+
+
+def cooldowns(lines, metric):
+    """The cooldown of the run and the 2 dark green cooldowns, as {stop: value} each."""
+    return (values(lines, "Timestral data, cooldown", metric),
+            [values(lines, f"Dark green, cooldown {i}", metric) for i in (1, 2)])
+
+
+def verdict_cooldown(lines, metric):
+    """The same rule on the cooldown of the run against the 2 dark green cooldowns, over the 3
+    stops of the cooldown, with the noise of one training."""
+    run, pair = cooldowns(lines, metric)
+    return verdict(run, pair, metric, RUNS[1][2])
 
 
 def decision(lines, gate):
@@ -221,13 +244,32 @@ def print_verdict(lines):
           "one training, on the same side, at each stop from 50k on)")
     for metric, name in METRICS:
         found = verdict_482(lines, metric)
+        print(f"{name}: " + ("a stop from 50k on has no score" if found is None
+                             else verdict_words(found, 6)))
+    print_cooldown(lines)
+
+
+def print_cooldown(lines):
+    """The same rule on the cooldown, with the gap to the mean of the 2 dark green cooldowns."""
+    print("\nVerdict of the cooldown with the same rule (a gap to the mean of the 2 dark green "
+          "cooldowns beyond the noise of one training, on the same side, at each of the 3 stops "
+          "of the cooldown)")
+    for metric, name in METRICS:
+        found = verdict_cooldown(lines, metric)
         if found is None:
-            print(f"{name}: a stop from 50k on has no score")
+            print(f"{name}: a stop of the cooldown has no score")
             continue
-        word, low, high = found
-        print(f"{name}: {word}. Under the mean minus the noise at {len(low)} of 6 stops "
-              f"({stop_names(low)}), above the mean plus the noise at {len(high)} of 6 "
-              f"({stop_names(high)})")
+        run, (one, two) = cooldowns(lines, metric)
+        gaps = ", ".join(f"{k}k {run[k] - (one[k] + two[k]) / 2:+.4f}" for k in sorted(run))
+        print(f"{name}: {verdict_words(found, 3)}. Gaps to their mean: {gaps}")
+
+
+def verdict_words(found, count):
+    """'<word>. Under the mean minus the noise at ...' of a verdict over <count> stops."""
+    word, low, high = found
+    return (f"{word}. Under the mean minus the noise at {len(low)} of {count} stops "
+            f"({stop_names(low)}), above the mean plus the noise at {len(high)} of {count} "
+            f"({stop_names(high)})")
 
 
 def stop_names(stops):
