@@ -1,0 +1,40 @@
+# The values of the radars at 166k steps (radar.py)
+
+## GM-Relative MASE per dataset at 166k steps (seed 1, seed 2, Timestral data, side)
+bitbrains_fast_storage	0.8866	0.8943	0.8878	between
+bitbrains_rnd	0.9973	1.0089	0.9994	between
+bizitobs_application	3.3816	2.8903	2.9552	between
+bizitobs_l2c	0.6874	0.6850	0.6684	below both
+bizitobs_service	3.3693	3.1705	2.9242	below both
+car_parts	0.9637	0.9856	0.8250	below both
+covid_deaths	1.2897	1.2986	1.2463	below both
+electricity	0.9015	0.9097	0.9136	above both
+ett1	0.9281	0.9197	0.9197	between
+ett2	0.9364	0.9220	0.9163	below both
+hierarchical_sales	0.6860	0.6872	0.6885	above both
+hospital	0.8672	0.8699	0.8527	below both
+jena_weather	0.8065	0.7946	0.7930	below both
+kdd_cup_2018	0.7416	0.7541	0.7478	between
+loop_seattle	0.7605	0.7793	0.7788	between
+m4_daily	1.1250	1.1200	1.0989	below both
+m4_hourly	1.4331	1.3965	1.2636	below both
+m4_monthly	0.8450	0.8533	0.8382	below both
+m4_quarterly	0.9115	0.8436	0.8589	between
+m4_weekly	1.1566	1.0177	0.9664	below both
+m4_yearly	1.1760	1.0648	1.1169	between
+m_dense	0.5837	0.5880	0.5967	above both
+restaurant	0.6816	0.6841	0.6881	above both
+saugeen	0.8376	0.8642	0.8440	between
+solar	1.1803	1.2054	1.1827	between
+sz_taxi	0.7564	0.7593	0.7632	above both
+temperature_rain	0.6916	0.6906	0.6919	above both
+us_births	0.5850	0.6942	0.6673	between
+
+## GM-Relative MASE per domain at 166k steps (seed 1, seed 2, Timestral data, side)
+Econ/Fin	1.0913	1.0337	1.0128	below both
+Energy	0.9806	0.9820	0.9768	below both
+Healthcare	0.7414	0.8231	0.7941	between
+Nature	0.7865	0.7895	0.7833	below both
+Sales	0.7457	0.7512	0.7202	below both
+Transport	0.7076	0.7179	0.7215	above both
+Web/CloudOps	1.2560	1.2192	1.1957	below both
