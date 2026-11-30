@@ -9,7 +9,7 @@ figure says its step and its height.
 
 Usage:
     python3 plot_search_losses.py --out <png> \\
-        --heads <base folder>:<variation>,<variation> [--heads ...]
+        --heads <title>=<base folder>:<variation>,<variation> [--heads ...]
 """
 import argparse
 import csv
@@ -32,7 +32,8 @@ COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17",
 INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
 # The readable text of each part of a name of the search (make_jobs.py).
 NAMES = {"layer": "LayerNorm", "final": "final LayerNorm", "sphere": "sphere",
-         "cosine": "cosine rate", "wsd": "final decay of the rate"}
+         "gate": "SwiGLU", "cosine": "cosine rate",
+         "wsd": "final decay of the rate"}
 PARTS = {"drop": "dropout {:.0%}", "k": "{} rolled latents", "c": "copies {}%",
          "lr": "rate {}e-4", "warm": "warm-up"}
 

@@ -1257,6 +1257,20 @@ def test_a_head_with_its_final_file_gets_no_job(make_jobs, tmp_path):
     assert len(jobs) == 5 and not any(tag in " ".join(job) for job in jobs)
 
 
+@pytest.mark.parametrize("name,text", [
+    ("b4_w848_layer_gate_lr5_warm1000_cosine", "4 blocks, width 848, "
+     "LayerNorm, SwiGLU, rate 5e-4, warm-up, cosine rate"),
+    ("b2_w1280_sphere_gate_drop10_k3_c25_wsd", "2 blocks, sphere, SwiGLU, "
+     "dropout 0.1, 3 rolled latents, copies 25%, final decay of the rate")])
+def test_the_plot_of_the_search_labels_each_part_of_a_name(make_jobs, name,
+                                                           text):
+    plot = load_script("plot_search_losses")
+    assert make_jobs.SEARCH.fullmatch(name)
+    assert plot.label(name) == text
+    assert ("--heads <title>=<base folder>:<variation>,<variation>"
+            in plot.__doc__)
+
+
 def test_the_shell_scripts_name_the_heads_as_the_jobs_do(make_jobs):
     scripts = REPORT / "scripts"
     for name in ("trial_env", "train_trial", "score_trial"):
