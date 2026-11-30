@@ -42,8 +42,8 @@ function is a global minimum of its loss. Contrastive learning with
 explicit negatives is the classical anti-collapse remedy, and has
 been used at scale for time-series representation learning
 (CPC~\citep{oord2018cpc}, TS2Vec~\citep{yue2022ts2vec}), but to our
-knowledge no published time-series foundation model uses it as a
-primary forecasting objective.
+knowledge no published time-series foundation model \chgb{combines it
+with a forecasting objective in latent space}.
 
 We ask whether a time-series forecasting model can be trained
 directly in latent space with an explicit contrastive objective, and
