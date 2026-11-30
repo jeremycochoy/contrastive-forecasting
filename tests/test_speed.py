@@ -1,6 +1,7 @@
 """The speed of the training step of the default recipe on a GPU, against a stored bound.
 
-A change that makes the step slower fails this test. Run it on a GPU that no other job uses.
+A change that makes the step slower fails this test. The bound is for one GPU model: on another
+model the test skips and gives its rate. Run it on a GPU that no other job uses.
 """
 import re
 import sys
@@ -14,8 +15,8 @@ sys.path.insert(0, str(ROOT))
 import train  # noqa: E402
 
 DATA = Path(__file__).resolve().parent / "data"
-# The steps per second of the default recipe at batch 64 on one RTX 4090 (#497), less 20 %.
-MIN_STEPS_PER_S = None
+# The steps per second of the default recipe at batch 64 on this GPU (#497), less 20 %.
+GPU, MIN_STEPS_PER_S = "NVIDIA GeForce RTX 4090", None
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a GPU")
@@ -24,4 +25,6 @@ def test_speed(tmp_path, capsys):
                 "--save-at", "", "--save-dir", str(tmp_path), "--run-name", "t",
                 "--data-root", str(DATA / "corpus"), "--data-index", str(DATA / "index.json.gz")])
     rate = float(re.findall(r"([\d.]+) steps/s", capsys.readouterr().out)[-1])
+    if torch.cuda.get_device_name() != GPU:
+        pytest.skip(f"the bound is for {GPU}: this {torch.cuda.get_device_name()} gives {rate:.2f} steps/s")
     assert rate >= MIN_STEPS_PER_S

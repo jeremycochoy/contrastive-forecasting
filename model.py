@@ -15,7 +15,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.checkpoint import checkpoint
 
-DTYPES = {"fp32": torch.float32, "bf16": torch.bfloat16}
+DTYPES = {"fp32": torch.float32, "fp16": torch.float16, "bf16": torch.bfloat16}
 
 
 def autocast(dtype):
@@ -121,7 +121,7 @@ class GRUEncoder(nn.Module):
 
     def __init__(self, W, H, hidden=128):
         super().__init__()
-        self.W = W
+        self.W, self.dtype = W, "fp32"   # load_backbone sets the precision of a frozen pass
         self.gru = nn.GRU(input_size=1, hidden_size=hidden, num_layers=2, batch_first=True,
                           bidirectional=True)
         self.proj = nn.Linear(hidden * 2, H)
@@ -133,7 +133,7 @@ class GRUEncoder(nn.Module):
         return torch.cat([hidden[-2], hidden[-1]], dim=-1)
 
     def forward(self, x):                                   # x: [B, T, C, W]
-        with autocast("fp32"):
+        with autocast(self.dtype):
             flat = x.reshape(-1, self.W, 1)
             if self.training:
                 h = checkpoint(self.last_hidden, flat, use_reentrant=False)
@@ -563,12 +563,16 @@ def config_of(state):
                 value_quantiles=state[heads[0]].shape[0] // int(heads[0].split(".")[1]) if heads else 0)
 
 
-def load_backbone(path, device="cpu", dtype="bf16"):
-    """A saved backbone, in eval mode. ``dtype``: the attention, feed-forward and convolution
-    precision of its training (bf16 for our models, fp32 for the Moirai-style model)."""
+def load_backbone(path, device="cpu", dtype="fp32"):
+    """A saved backbone, in eval mode. ``dtype``: the precision of its pass. The heads and the
+    scores of the paper read fp32. fp16 runs the GRU, the attention, the feed-forward net and
+    the convolution in fp16: the frozen pass of the head without attention."""
     state = torch.load(path, map_location="cpu", weights_only=False)
     state = {k: v for k, v in state.items() if not k.startswith("channel_mixing_module.")}
     model = Backbone(**config_of(state), dtype=dtype)
+    for module in model.modules():
+        if isinstance(module, GRUEncoder):
+            module.dtype = dtype
     for name, layer in model.named_modules():
         if isinstance(layer, Layer):
             layer.set_scales(state.get(f"{name}.attn_logit_scale"),

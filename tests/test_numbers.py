@@ -1,9 +1,12 @@
 """The numbers of 3 training steps of a small model, for each loss, against stored numbers.
 
 The stored numbers come from the code of the paper runs: the parity tool of #497 showed that this
-code gives them bit for bit. The columns and the row count must be equal, and each value within a
-relative 1e-5: another CPU type sums in another order (about 1e-7). A change of the training moves
-a value much more. The corpus of tests/data has 2 small sources in the layout of GiftEvalPretrain.
+code gives them bit for bit. A warmup of 1 step and an EMA momentum of 0.9 let the optimizer step,
+the weight decay and the teacher update move the values (in the warmup of 10,000 steps a change
+of the weight decay moves no bit). The columns and the row count must be equal, and each value
+within a relative 5e-5: another CPU kernel sums in another order (up to 3.3e-6). The weakest
+change of the training that #497 measured, no weight decay, moves a value by 1.8e-4. The corpus
+of tests/data has 2 small sources in the layout of GiftEvalPretrain.
 """
 import csv
 import json
@@ -22,14 +25,14 @@ DATA = Path(__file__).resolve().parent / "data"
 SMALL = ["--steps", "3", "--batch-size", "8", "--width", "128", "--encoder-layers", "1",
          "--forecaster-layers", "2", "--device", "cpu", "--log-every", "1", "--save-every", "1000",
          "--save-at", "", "--run-name", "t", "--data-root", str(DATA / "corpus"),
-         "--data-index", str(DATA / "index.json.gz")]
+         "--data-index", str(DATA / "index.json.gz"), "--warmup", "1", "--ema-tau", "0.9"]
 RECIPES = {"align": [], "contrastive": ["--loss", "contrastive"],
            "values": ["--loss", "values", "--mix", "paper", "--arma-ratio", "0.25"]}
 
 
 def close(a, b):
     try:
-        return math.isclose(float(a), float(b), rel_tol=1e-5)
+        return math.isclose(float(a), float(b), rel_tol=5e-5)
     except ValueError:
         return a == b
 
