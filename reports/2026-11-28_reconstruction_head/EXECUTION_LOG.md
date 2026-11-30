@@ -134,6 +134,8 @@ The candidates are the heads with 3 seeds in rounds 5 to 7, and the 4-block and 
 
 The selection uses the same GIFT-Eval benchmark as step 4, so the report states it.
 
+**Note, 2026-11-30.** The rule names "the 4-block and 8-block heads of round 3 with their 3 seeds", but `b8_w1280_layer` (round 2) and `b8_w640_layer` (round 3) have 1 seed each. On that seed, their GM-MASE (0.9357 and 0.9401) is above the limit 0.9320, so they are not eligible. Each 8-block head with 1 seed has a sum of 1.9982 or more, against 1.9868 for the selected head. The ExperimentReviewer recomputed the rule from `results/search_scores.csv` (PR #487, 13:04 UTC). The selected head does not change: `b8_w1280_layer_k3_c25_lr5_warm1000_cosine`.
+
 ### Search artefacts
 
 Written on 2026-11-30 on the CPU, from the 7 folders of the search. Run from the report folder:

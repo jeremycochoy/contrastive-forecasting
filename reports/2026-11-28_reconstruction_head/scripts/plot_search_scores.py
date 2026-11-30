@@ -101,10 +101,10 @@ def main(argv=None):
     axes[0].set_ylim(-0.6, len(order) - 0.4)
     axes[1].legend(handles=legend_handles(), frameon=False, fontsize=9,
                    loc="center right")
-    fig.text(0.01, 0.005, "Bold: the head of step 4. Width 1280 when not "
-             "given. No norm when not given. No rate part: constant rate "
-             "1e-3, as the attention head. (25%): the weight of the rolled "
-             "latents in the loss.", fontsize=8.5, color=MUTED)
+    fig.text(0.01, 0.005, "Bold: the head of step 4. When not given: width "
+             "1280, no norm, rate 1e-3, no warm-up, constant rate. (25%): "
+             "the weight of the rolled latents in the loss. The attention "
+             "head has a constant rate 1e-3.", fontsize=8.5, color=MUTED)
     fig.tight_layout(rect=(0, 0.02, 1, 1))
     fig.savefig(a.out, dpi=140)
     print(f"-> {a.out}")
