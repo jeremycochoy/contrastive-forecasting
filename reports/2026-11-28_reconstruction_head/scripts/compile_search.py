@@ -13,7 +13,7 @@ The columns:
                        All heads read one stream, so the steps are the same
                        batches. The control head trains with dropout 0.1, so
                        its loss holds it
-  spikes               the steps after 200 with a loss 0.02 above the loss of
+  spikes               the steps after 2,000 (the warm-up is over) with a loss 0.02 above the loss of
                        block_wide of the trial at the same step
   steps_per_second     the speed of the process that trained the head
 
@@ -37,7 +37,7 @@ from src.gift_scores import CRPS_COLUMN, MASE_COLUMN, read_column  # noqa: E402
 
 TRIAL = Path("/home/jupyter/cf_runs/cf-486/trial")
 SPIKE = 0.02
-START = 200
+START = 2000
 
 
 def loss_list(path):

@@ -134,6 +134,13 @@ The candidates are the heads with 3 seeds in rounds 5 to 7, and the 4-block and 
 
 The selection uses the same GIFT-Eval benchmark as step 4, so the report states it.
 
+## Step 4: the runs
+
+The user, 2026-11-30 at 09:38 UTC: "Maybe we rescore only the two green run?" Step 4 scores the two dark green runs only: the reference (seed 1) and `g166b_w320e6f6_ab00_ref_seed2` (seed 2), at the 8 stops each. The ablations and the run with tau 0.3 keep the scores of the attention head of #482.
+
+- The head: 8 blocks with LayerNorm, the cosine rate (5e-4, warm-up of 1,000 steps), 3 rolled latents at a weight of 25%, head seed 20260722 (`b8_w1280_layer_k3_c25_lr5_warm1000_cosine`). Over 3 head seeds on the reference at 166k it has GM-MASE 0.9287 and GM-CRPS 0.6519. The attention head has 0.9303 and 0.6595.
+- The script: `scripts/run_step4.sh`. Each GPU of elisa runs two processes of two stops. One run takes about 4.5 hours on the two GPUs (about 9 GPU-hours).
+
 ## How to run it
 
 Use a frozen copy of the reviewed commit, because the eval processes read the
