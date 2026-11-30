@@ -1,6 +1,6 @@
-# From 50,000 backbone steps on, a head of 8 residual blocks scores inside the training noise of the attention head
+# From 50,000 backbone steps on, a head of 8 residual blocks and the attention head differ by less than the training noise
 
-The search scores 27 variations and selects a head of 8 residual blocks (the selection rule is in the Protocol). From 50,000 backbone steps on, its gaps to the attention head on the two reference trainings stay inside the training noise (the largest absolute gap of a score between the two trainings at the same stop, from 50k on).
+The search scores 27 variations and selects a head of 8 residual blocks (the selection rule is in the Protocol). From 50,000 backbone steps on, its gaps to the attention head on the two reference trainings stay inside the training noise (of one head: the largest absolute difference of a score between the two trainings at the same stop, from 50k on). The band and the bold cells use the smaller noise of the two heads.
 
 ![The two reference trainings scored with each head](plots/step4_reference_curves.png)
 
@@ -10,19 +10,19 @@ The search scores 27 variations and selects a head of 8 residual blocks (the sel
 
 *The gap at each checkpoint, the selected head minus the attention head, with the band of ± the smaller training noise of the two heads (`results/step4_head_gaps.csv`, `scripts/plot_step4_gaps.py`).*
 
-From 50k on, the selected head has a higher GM-MASE on 9 of the 12 checkpoints and a lower GM-CRPS on 8 of 12. The two heads rank the 16 checkpoints with a Spearman correlation of 0.86 (GM-MASE) and 0.82 (GM-CRPS), and 0.71 (GM-MASE) and 0.64 (GM-CRPS) from 50k on. The selection and the curves above use the same 97 GIFT-Eval configs.
+From 50k on, the selected head has a higher GM-MASE on 9 of the 12 checkpoints and a lower GM-CRPS on 8 of 12. From 50k on, the two heads rank the 12 checkpoints with a Spearman correlation of 0.71 (GM-MASE) and 0.64 (GM-CRPS). The selection and the curves above use the same 97 GIFT-Eval configs.
 
 ![The scores of the 45 heads of the search](plots/search_scores.png)
 
 *GM-MASE and GM-CRPS of the 45 heads after 30,000 steps (`results/search_scores.csv`, `scripts/plot_search_scores.py`).*
 
-A rolled latent is the output of the forecaster applied again to its own output, and f^(0) is the direct output. At the checkpoint of the search (166,000 steps of seed 1), the selected head has the GM-MASE of the attention head inside the margin of the selection rule, and a lower GM-CRPS.
+A rolled latent is the output of the forecaster applied again to its own output, and f^(0) is the direct output. At the search checkpoint (166,000 steps of seed 1), the selected head is inside the GM-MASE margin of the selection rule and has a lower GM-CRPS than the attention head.
 
 ![The training losses of the main heads of the search](plots/search_loss_curves.png)
 
 *Training loss of the main heads, and its difference to the attention head (`results/search_losses.csv`, `scripts/plot_search_losses.py`).*
 
-A spike (a loss 0.02 above the trial head `block_wide` of "Annex: the scores" at the same step, after step 2,000) occurs only at the constant rate 1e-3 (`spikes` of `results/search_scores.csv`).
+A spike (a loss 0.02 above the trial head `block_wide` at the same step, after step 2,000) occurs only at the constant rate 1e-3 (`spikes` of `results/search_scores.csv`, `block_wide` in "Annex: the scores").
 
 ![The training loss of each head against its GM-MASE](plots/loss_vs_score.png)
 

@@ -54,7 +54,7 @@ def main(argv=None):
                     label=series[len("Reference, "):])
         log_steps(ax)
         ax.set_xlabel("backbone steps (thousands, log scale)", color=INK)
-        ax.set_ylabel(f"{name} gap", color=INK)
+        ax.set_ylabel(f"{name} gap (below 0: selected head better)", color=INK)
         ax.set_title(name, color=INK, fontsize=11)
         style(ax)
     handles, names = axes[0].get_legend_handles_labels()
