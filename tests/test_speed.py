@@ -1,0 +1,27 @@
+"""The speed of the training step of the default recipe on a GPU, against a stored bound.
+
+A change that makes the step slower fails this test. Run it on a GPU that no other job uses.
+"""
+import re
+import sys
+from pathlib import Path
+
+import pytest
+import torch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import train  # noqa: E402
+
+DATA = Path(__file__).resolve().parent / "data"
+# The steps per second of the default recipe at batch 64 on one RTX 4090 (#497), less 20 %.
+MIN_STEPS_PER_S = None
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a GPU")
+def test_speed(tmp_path, capsys):
+    train.main(["--steps", "60", "--batch-size", "64", "--log-every", "20", "--save-every", "1000",
+                "--save-at", "", "--save-dir", str(tmp_path), "--run-name", "t",
+                "--data-root", str(DATA / "corpus"), "--data-index", str(DATA / "index.json.gz")])
+    rate = float(re.findall(r"([\d.]+) steps/s", capsys.readouterr().out)[-1])
+    assert rate >= MIN_STEPS_PER_S

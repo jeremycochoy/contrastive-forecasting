@@ -27,8 +27,8 @@
 # tokens, so the names the report cites do not move.
 #
 # `eval_cell_identity.py` is the same grammar for the Python readers.
-# tests/test_eval_cell_identity.py generates every name both ways and
-# requires them to agree.
+# A test generated every name both ways and required them to agree
+# (tests/test_eval_cell_identity.py, deleted with the old code in #497).
 
 # The head seed every wave, and so every committed cell, was measured under —
 # #379's literal. Moving it renames every cell.

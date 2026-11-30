@@ -31,23 +31,23 @@ MIXES = {
     "paper": dict(arma_ratio=2 / 256, composite_ratio=0.0, crossfade_ratio=0.0, triplets=1),
     "real": dict(arma_ratio=0.0, composite_ratio=0.0, crossfade_ratio=0.0, triplets=0),
 }
-# The recipe of each loss. A flag on the command line wins over the value of the recipe.
+# The recipe of each loss. A flag on the command line wins over the value of the recipe. The
+# values after the schedule are not flags: the precision of the attention, the feed-forward net and
+# the convolution, muP, the EMA teacher, the gradient clip (0: none), and tau of the contrastive
+# term. values: the Moirai-style baseline of the paper, with 5 patch sizes and their value heads.
+_OURS = dict(width=320, encoder_layers=6, forecaster_layers=6, schedule="constant", latent_sphere="true",
+             precision="bf16", mup=True, teacher=True, grad_clip=0.0)
 LOSSES = {
-    "align": dict(width=320, encoder_layers=6, forecaster_layers=6, schedule="constant",
-                  latent_sphere="true"),
-    "contrastive": dict(width=320, encoder_layers=6, forecaster_layers=6, schedule="constant",
-                        latent_sphere="true"),
+    "align": dict(_OURS, tau=1.0),
+    "contrastive": dict(_OURS, tau=0.3),
     "values": dict(width=384, encoder_layers=3, forecaster_layers=3, schedule="cosine",
-                   latent_sphere="false"),
+                   latent_sphere="false", precision="fp32", mup=False, teacher=False, grad_clip=1.0),
 }
-# The values of a recipe that are not flags.
 ALIGN_WEIGHT = 10.0         # L_align at each depth
-TAU = {"align": 1.0, "contrastive": 0.3}   # L_rep, and the single contrastive loss
 MUP = dict(base_width=64, base_layers=3, init_input=0.3, init_output=0.0)
 EMA_TAU_END = 1.0           # the EMA momentum ramps to 1 over the run
 MIXUP_ALPHA = 0.2
 BETAS, WEIGHT_DECAY = (0.9, 0.98), 0.1
-GRAD_CLIP = 1.0             # --loss values only
 
 
 def parse_args(argv=None):
@@ -168,7 +168,7 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, e
     if args.loss == "align":
         total = h.new_zeros(())
         if args.rep_weight:
-            terms["l_rep"] = L.rep_loss(h, teacher, pad, TAU["align"])
+            terms["l_rep"] = L.rep_loss(h, teacher, pad, args.tau)
             total = args.rep_weight * terms["l_rep"]
         for j, f_j in enumerate([f] + rollout):
             T = f_j.shape[1] - j
@@ -176,7 +176,7 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, e
             terms[f"l_align_d{j}"] = la
             total = total + ALIGN_WEIGHT * la
     else:
-        copies = L.contrastive_losses(f, h, teacher, rollout, pad, TAU["contrastive"])
+        copies = L.contrastive_losses(f, h, teacher, rollout, pad, args.tau)
         terms = {f"l_joint_d{j}": c for j, c in enumerate(copies)}
         total = copies[0]
         for c in copies[1:]:
@@ -423,13 +423,12 @@ def build(args, device):
     config = dict(width=args.width, heads=args.heads, encoder_layers=args.encoder_layers,
                   forecaster_layers=args.forecaster_layers, patch_embedding=args.patch_embedding,
                   dropout=args.dropout, dropkey=args.dropkey, conv=args.conv_kernel,
-                  dtype="fp32" if args.loss == "values" else "bf16",
-                  sphere=args.latent_sphere == "true", norm=args.norm)
+                  dtype=args.precision, sphere=args.latent_sphere == "true", norm=args.norm)
     if args.loss == "values":
         config.update(patch_sizes=M.PATCH_SIZES, value_quantiles=len(L.QUANTILES))
     model = M.Backbone(**config)
-    mults = M.mup_setup(model, config, **MUP) if args.loss != "values" else {}
-    if args.loss != "values":
+    mults = M.mup_setup(model, config, **MUP) if args.mup else {}
+    if args.teacher:
         model.make_teacher()
     model.to(device)
     groups = {}
@@ -505,8 +504,7 @@ def main(argv=None):
           f"rows, loss {args.loss}", flush=True)
     save_at = {int(s) for s in args.save_at.split(",") if s}
     guard, skipped_in_a_row = SpikeGuard(), 0
-    if args.resume and args.loss == "values":
-        guard.norms = state.get("spike_norms") or []
+    guard.norms = (state or {}).get("spike_norms") or []
     log = open(os.path.join(args.save_dir, f"{name}_losses.csv"), "a", newline="")
     writer = None
     t_last, timing = time.time(), 0.0
@@ -531,8 +529,8 @@ def main(argv=None):
             skipped_in_a_row = skipped_in_a_row + 1 if skipped else 0
             if skipped_in_a_row == 10:
                 raise SystemExit(f"step {step}: 10 steps in a row with each row bad")
-            if not skipped:
-                torch.nn.utils.clip_grad_norm_(model.parameters(), GRAD_CLIP)
+            if args.grad_clip and not skipped:
+                torch.nn.utils.clip_grad_norm_(model.parameters(), args.grad_clip)
         else:
             loss, terms, pad = latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs,
                                                 args, ema_tau)
@@ -542,13 +540,13 @@ def main(argv=None):
             loss.backward()
         if not skipped:
             opt.step()
-        if args.loss != "values":
+        if args.teacher:
             model.update_teacher(ema_tau)
         paper_draw(pad)
         timing += time.perf_counter() - t_step
         row = {"step": step, "loss": loss_val, "hf_rows_consumed": rows_done[0],
                "synth_rows_consumed": rows_done[1], "mixup_applied": int(mix is not None)}
-        if args.loss != "values":
+        if args.teacher:
             row["ema_tau"] = ema_tau
         if args.loss == "align":
             row["rep_w"] = args.rep_weight
