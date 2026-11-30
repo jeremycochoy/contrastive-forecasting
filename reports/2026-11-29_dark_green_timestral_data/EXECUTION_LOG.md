@@ -125,6 +125,6 @@ The records: `results/run_record_cooldown.txt`, `results/s3_saves.txt`, `results
 ## Facts for the report
 
 - Seed 1 of dark green used the stream module of PR #480 from 35k to 45k (#482). This run uses the module of `038ea26c`, as seed 2.
-- A resume restores the CPU random state of torch only. The mixup permutation comes from the CUDA generator, thus a resume does not continue its sequence. The dark green runs have the same limit. State it in the report if the run resumes, and for the cooldown.
+- A resume restores the CPU random states of torch and of numpy. A resume does not restore the CUDA random state. The mixup permutation comes from the CUDA generator, thus a resume does not continue its sequence. The dark green runs have the same limit. State it in the report if the run resumes, and for the cooldown.
 - The PR code carries the same mix lines as the run code (`23821ffb` and its cherry-pick `1797c11d`). The run trains `65d4c937`. The PR code has the later merges of `experiments` too.
 - The labels of the composite rows come with the series: the forked ARMA rows of dark green have the id 0. Thus the difference of the scores is the joint effect of the data package.
