@@ -36,7 +36,7 @@ TAU03 = "g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollf
 METRICS = [("gm_mase", "GM-MASE"), ("gm_crps", "GM-CRPS")]
 # The hue of each head (a validated pair: blue and vermillion)
 HEADS = [("new head", "#257de0"), ("attention head", "#d55e00")]
-TICKS = [10, 25, 50, 75, 100, 125, 166]
+TICKS = [10, 25, 50, 75, 100, 125, 150, 166]
 
 
 def plot_ablations():
@@ -65,8 +65,11 @@ def read(path):
 
 
 def log_steps(ax, ticks=TICKS):
+    """Log scale with the ticks of the stops. On the log axis, 150 and 166
+    are too near for two labels on one line: the label 150 goes one line
+    lower."""
     ax.set_xscale("log")
-    ax.set_xticks(ticks, [str(t) for t in ticks])
+    ax.set_xticks(ticks, ["\n150" if t == 150 else str(t) for t in ticks])
     ax.minorticks_off()
 
 

@@ -1,0 +1,5 @@
+metric,runs,stops,checkpoints,spearman,noise,above_noise
+gm_mase,the two references,all,16,0.8647,0.0186,4 of 16
+gm_mase,the two references,from 50k on,12,0.7133,0.0186,0 of 12
+gm_crps,the two references,all,16,0.8206,0.0105,1 of 16
+gm_crps,the two references,from 50k on,12,0.6364,0.0105,0 of 12

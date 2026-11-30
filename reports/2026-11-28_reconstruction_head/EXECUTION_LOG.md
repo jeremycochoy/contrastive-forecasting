@@ -108,7 +108,7 @@ and its GM-CRPS is 0.6691. The control head has 0.9303 and 0.6595. The floor
 - The trial has one backbone, so it gives no data on the order of the checkpoints.
 - Control scores exist at 130 of the 136 stops of the 17 ablations and at the 8 stops of the reference (checked on 2026-11-29 in `reports/2026-11-27_paper_ablations/results/ablation_gm_mase.csv` of the branch `feature/contrastive-forecasting-482`). The missing 6 are `ab16` at 150k and 166k, and `ab17` at 100k, 125k, 150k and 166k.
 - After the approval of the user, step 4 starts with the 8 stops of the reference, before the other runs. This first part compares the order of the checkpoints by the new head with the order by the control head (GM-MASE). It takes about 8 GPU-hours (1 head seed).
-- This part ran with the head of the search, on both reference trainings: `plots/step4_reference_curves.png` (section "Step 4").
+- This part ran with the head of the search, on both reference trainings: `plots/step4_reference_curves.png` and `results/step4_agreement.csv` (section "Step 4").
 
 ## The search after the trial
 
@@ -193,12 +193,16 @@ export CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
 nice -n 19 python3 scripts/collect_step4.py --out . /home/jupyter/cf_runs/cf-486/step4b
 nice -n 19 python3 scripts/plot_step4.py
 nice -n 19 python3 scripts/step4_noise.py
+nice -n 19 python3 scripts/step4_agreement.py
 ```
 
 - `collect_step4.py` writes `results/step4_scores.csv` and `results/step4_per_config/<run>.csv`. It stops when a GM-MASE does not round to its score file. At 18:55 UTC: 16 stops of 2 runs. The per-config files and `paper/data/gift_eval/seasonal_naive.csv` give each GM value again (largest difference 5e-7, the rounding to 6 decimals). At 166k, seed 1 has the 97 values of the search head with the same head seed, bit for bit (`search_per_config.csv`).
 - `plot_step4.py` draws `plots/step4_reference_curves.png`. When tau 0.3 or an ablation has a score, it also draws `plots/step4_ablation_gm_mase_steps.png` and `plots/step4_ablation_gm_crps_steps.png`. A test with stand-in rows (the attention-head scores of #482) drew the 18 panels.
 - `step4_noise.py` writes `results/step4_noise.csv` with the function `noise()` of #482. For the attention head, it gives the values of #482 again (0.0189 and 0.0132), or it stops.
-- To add the later scores, run the same 3 commands. Give each step-4 folder to `collect_step4.py`.
+- `step4_agreement.py` compares the two heads on the checkpoints that both scored. `results/step4_agreement.csv` gives the Spearman correlation of the checkpoints between the two heads, over all the stops and from 50k on. `results/step4_head_gaps.csv` gives the gap at each checkpoint (new head minus attention head). It flags a gap above the noise of one training, the smaller noise of the two heads in `step4_noise.csv`.
+- At 19:15 UTC, on the 16 stops of the 2 references: Spearman 0.86 (GM-MASE) and 0.82 (GM-CRPS), and 0.71 and 0.64 from 50k on. 4 of 16 GM-MASE gaps and 1 of 16 GM-CRPS gaps are above the noise (0.0186 and 0.0105). All 5 are at 10k or 25k, and the new head is worse at each.
+- When tau 0.3 or an ablation has the scores of both heads, `step4_agreement.py` adds the lines "all runs". A test with stand-in rows (the attention-head scores of `ab01` and `ab14` of #482, plus 0.01 or 0.02) gave these lines. The lines of the references did not change.
+- To add the later scores, run the same 4 commands. Give each step-4 folder to `collect_step4.py`.
 
 ## How to run it
 
