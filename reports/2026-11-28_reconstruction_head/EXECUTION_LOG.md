@@ -183,6 +183,7 @@ The runs:
 
 - Done: the two reference trainings, 8 of 8 stops each. Seed 1 (`g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k`) ran from 05:20 to 11:12 UTC on 2026-11-30. Seed 2 (`g166b_w320e6f6_ab00_ref_seed2`) ran from 09:59 to 17:24 UTC.
 - Running at 20:37 UTC: tau 0.3 and the 17 ablations on the box (`box/launch_box.sh`), and the stops 75k and 166k of `ab04`, `ab08`, `ab10` and `ab15` on elisa (`step4b/queue_extra.sh`). The box skips a stop that has an elisa score when its piece starts. A later PR adds these scores.
+- At 21:21 UTC, the box stopped the 3 data ablations (`ab01_no_synth`, `ab02_no_crossfade`, `ab03_no_mixup`) on the order of the user: "Ignore the data ablation we know data it's useful". They get no step-4 score.
 - The files on elisa, in `/home/jupyter/cf_runs/cf-486/step4b/<run>/`: `heads/<tag>/` (the head `qhead_<tag>_final.pth`, its losses, `gift/all_results.csv`), `results/score_<tag>.txt` (GM-MASE, 4 decimals) and `logs/` (`train_<stops>.log`, the jobs `train_<stops>.jsonl`, `score_<tag>.log`). The tag is `<run>_bb<k>k_h30k_<head>_s20260722`.
 - The box: on the order of the user, the orchestrator rented a box with 8 RTX 5090 GPUs, and it ran step 4 from 12:18 UTC. It stopped at vast credit 0 at about 18:20 UTC with no score, because the head trainer has no resume (its files: `/home/jupyter/cf_runs/cf-486/box/`). After the top-up of the user, `box/restart_box.sh` started it again at 19:34 UTC, and each stop trains again from step 0.
 

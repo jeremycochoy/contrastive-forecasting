@@ -25,7 +25,7 @@ The script stops with an error, with the name, when:
   - the GM-MASE does not round to the value of the score file (4 decimals)
   - the configs are not the 97 configs of the attention head
   - a score file has another head (variation, seed or steps)
-  - two folders have a score of the same run and stop.
+  - two folders have a score of the same run and stop
 
 Usage:  python3 collect_step4.py --out <report folder> <step-4 folder> ...
 """

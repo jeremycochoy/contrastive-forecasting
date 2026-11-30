@@ -11,8 +11,7 @@ stops). Outputs, in plots/ of the report folder:
                               each other run of step4_scores.csv (the
                               ablations, the joint loss at tau 0.3) against
                               the two references, all with the selected head.
-                              The
-                              style of ablation_gm_mase_steps.png of #482
+                              The style of ablation_gm_mase_steps.png of #482
                               (plot_ablations.py). The script draws them when
                               one of these runs has a score.
 Lower is better. Log scale of steps.
