@@ -39,12 +39,12 @@ PAPER_MODELS = [
     ("value_space_w384_166k", "Moirai-style, width 384 (14.4M)", "#D55E00", "-", 1.7),
     ("ours_w320e6f6_seed1_166k", "Ours, width 320, 6+6 layers (15.5M)", "#0072B2", "-", 1.7),
     # The joint loss (the Results extra), at its best stop (125k; the others are at 166k).
-    ("ours_w320e6f6_joint_tau03_125k", "Ours, joint loss τ = 0.3, width 320 (15.5M), 125k steps",
+    ("ours_w320e6f6_joint_tau03_125k", "Ours, single contrastive loss, width 320 (15.5M), best stop",
      "#CC79A7", "-", 1.7),
 ]
 MODEL_SETS = {"paper": PAPER_MODELS, "6p6": [
     ("ours_w320e6f6_seed1_166k", "Ours, 6+6 layers, width 320 (15.5M)", "#0072B2", "-", 1.7),
-    ("ours_w320e6f6_joint_tau03_166k", "Ours, joint loss, τ = 0.3, 6+6 layers, width 320 (15.5M)",
+    ("ours_w320e6f6_joint_tau03_166k", "Ours, single contrastive loss, 6+6 layers, width 320 (15.5M)",
      "#56B4E9", "-", 1.7),
     ("value_space_w384_166k", "Moirai-style, width 384 (14.4M)", "#D55E00", "-", 1.7)]}
 

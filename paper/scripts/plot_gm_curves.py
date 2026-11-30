@@ -32,6 +32,7 @@ INK, MUTED = "#222222", "#888888"
 SERIES = [
     ((384, "moirai_style"), "Moirai-style, value space (width 384)", "#D55E00", "s"),
     ((320, "ours"), "ours (width 320, 6+6 layers)", "#0072B2", "o"),
+    ((320, "joint_tau03"), "ours, single contrastive loss", "#CC79A7", "^"),
 ]
 
 
@@ -55,7 +56,7 @@ def main():
     for key, label, colour, marker in SERIES:
         ax.plot(*zip(*data[key]), color=colour, lw=1.4, marker=marker, ms=3.5,
                 label=label)
-    ax.axhline(1.0, color=MUTED, lw=0.8, ls="--")
+    ax.axhline(1.0, color=MUTED, lw=0.8, ls="--", label="seasonal naive")
     ax.set_xlabel("training step (thousands)", fontsize=7)
     ax.set_xlim(0, 172)
     ax.tick_params(labelsize=6, colors=MUTED)

@@ -14,9 +14,12 @@ and experiment notebooks are available at
 \paragraph{\chg{Our model.}}
 \chg{Our model is} the model of Section~\ref{sec:method}, trained with the
 loss of Equation~\eqref{eq:loss-total} on the data of
-Section~\ref{sec:data}\chg{, at $\dmodel = 320$ with $6$ encoder
+Section~\ref{sec:data}\chg{. It has $\dmodel = 320$, $6$ encoder
 layers and $6$ forecaster layers.} The muP base stays at width $64$, so
-the learning rate transfers. \chg{It trains} with AdamW ($\beta_1 = 0.9$,
+the learning rate transfers. \chg{The residual scale $3 / L$ of}
+Section~\ref{sec:method} \chg{follows the depth rule of CompleteP with
+base $3$, so the rate transfers across depth
+too}~\citep{dey2025completep}. \chg{It trains} with AdamW ($\beta_1 = 0.9$,
 $\beta_2 = 0.98$) and a weight decay of $0.1$, for the budget below.
 \chg{The learning rate rises to $10^{-3}$ over the first $10{,}000$
 steps, then stays constant to the end of training.} The forecast head of Section~\ref{sec:forecast-head} then trains
@@ -35,7 +38,7 @@ $128$, and each series draws its patch size from the range of its
 frequency.
 Each output head predicts the $9$ quantiles of the next patch, and the
 loss is the pinball loss on the normalised values. Like our model,
-\chg{it also runs} on its own forecasts: the model reads its median
+\chg{it runs} on its own forecasts: the model reads its median
 forecast up to $3$ times, and the loss adds the pinball loss of each
 depth. The learning rate rises to $10^{-3}$ over $10{,}000$ steps,
 then a cosine takes it to $0$ at step $166{,}000$. \chg{The model has
@@ -44,13 +47,12 @@ million parameters, the size of Moirai small.} \chg{The baseline
 differs} from our run in a few more ways: \chg{it clips} the gradient
 norm at $1$, \chg{it skips} the windows with NaN values or extreme
 spikes, and \chg{it runs} the attention, the feed-forward network and
-the convolution in fp32, where our model \chg{runs them in bf16}.
+the convolution in fp32\chg{. Our} model \chg{runs them in bf16}.
 
 \paragraph{Training budget.}
-\chg{Both models} train for $166{,}000$ steps. \chg{Each step has $259$
-series: $254$ real windows, the forked pair and the crossfade triplet}
-(Section~\ref{sec:data}). The models read $42$ million windows of the
-pretraining corpus, or \chg{$18.7\%$} of its values.
+\chg{Both models train for $166{,}000$ steps. They read $42$ million
+windows of the pretraining corpus, about $20\%$ of its values.}
+% c The Moirai-style run cf421ew_moirai_k3 is from October, before the fix of 23 Nov (#476): it likely has 254 real windows per step (259 in all), so 18.7%. Still 42 M windows. Say so in the text, or leave it?
 
 \paragraph{Metric.}
 For each of the $97$ configurations, we compute the MASE of the median
@@ -59,5 +61,6 @@ by the MASE of the seasonal naive forecast. The GM-MASE is the
 geometric mean of this ratio over the $97$ configurations. Lower is
 better, and the seasonal naive forecast scores $1$. \chg{The GM-CRPS
 repeats this with the CRPS of the nine quantile forecasts, divided by
-the CRPS of seasonal naive, as on the GIFT-Eval leaderboard.} Each
-score comes from one training run.
+the CRPS of seasonal naive, as on the GIFT-Eval leaderboard.}
+\chg{Each score comes from one training run, except the scores of our
+model: they are the mean of two trainings} (Section~\ref{sec:ablation}).

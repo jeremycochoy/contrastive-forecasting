@@ -19,11 +19,17 @@
 
 % Review marks of this revision: \chg{...} wraps every span the revision
 % changed, light green in the PDF and in the paper view. Remove before
-% submission.
+% submission. A build with NOCHG defined shows the same text with no mark:
+%   latexmk -pdf -jobname=main_nochg \
+%     -pdflatex='pdflatex %O "\def\NOCHG{1}\input{%S}"' main.tex
 \usepackage{soul}
 \definecolor{chggreen}{RGB}{214,241,214}
 \sethlcolor{chggreen}
-\DeclareRobustCommand{\chg}[1]{\hl{#1}}
+\ifdefined\NOCHG
+  \DeclareRobustCommand{\chg}[1]{#1}
+\else
+  \DeclareRobustCommand{\chg}[1]{\hl{#1}}
+\fi
 
 % The width of the model: the size of each latent and of each transformer
 % stream, the d_model of a standard transformer.
@@ -66,8 +72,6 @@
 
 
 \input{sections/ablation}
-% c Committed (b8de6922, then ad1f5ef9 for the STE lint), pushed, and PR #468 squash-merged into experiments (8a4fdb6e). PDF, figures, data and scripts are in it.
-% c Not done: the paper to master. CLAUDE.md says PRs target experiments, never master, and master is "stable base code". Say "master: go" and I open a PR experiments -> master with the paper only (or the whole branch, your choice).
 
 
 
@@ -89,3 +93,5 @@
 
 
 \end{document}
+% c There is two apendix, but only one link to the firs tone.
+% c Fixed: the Forecast head section (method.tex) now ends with a link to Appendix B.

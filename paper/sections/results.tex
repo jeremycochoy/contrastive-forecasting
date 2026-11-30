@@ -3,21 +3,28 @@
 
 Table~\ref{tab:gift-eval} gives the GM-MASE \chg{and the GM-CRPS of
 our model and of the Moirai-style value-space model of}
-Section~\ref{sec:experiments} \chg{at width $384$, after $166{,}000$
-steps.} \chg{Our model here has width $320$, $6$ encoder and $6$
-forecaster layers, and a constant learning rate after the warmup,
-with no cooldown; it is the reference of}
-Section~\ref{sec:ablation}. \chg{It scores below the Moirai-style
-model on both metrics.}
+Section~\ref{sec:experiments} \chg{after $166{,}000$
+steps.} \chg{Our model has width $320$, $6$ encoder and $6$ forecaster
+layers, and a constant learning rate after the warmup. It is the
+reference of}
+Section~\ref{sec:ablation}. \chg{Its scores are the mean of two
+trainings with different seeds, $\pm$ half the noise of one training}
+(Section~\ref{sec:ablation})\chg{; the Moirai-style model has one
+training. In GM-CRPS our model is clearly below the Moirai-style model. In
+GM-MASE it is also below, but the gap is within the noise of one
+training.}
 
 Figure~\ref{fig:gm-curves} gives the GM-MASE along training. \chg{Our
-learning rate is constant; the Moirai-style model follows a cosine
+learning rate is constant. The Moirai-style model follows a cosine
 schedule to $0$. Our model is below it at every scored stop.}
 \chg{Figure}~\ref{fig:gm-curves-crps} \chg{gives the same curves in
-GM-CRPS.} Figure~\ref{fig:gift-radar} gives the
+GM-CRPS.} \chg{Both figures also show the run with the single
+contrastive loss of} Section~\ref{sec:joint-loss}\chg{.}
+Figure~\ref{fig:gift-radar} gives the
 relative MASE of each GIFT-Eval dataset\chg{, and}
 Figure~\ref{fig:gift-radar-crps} \chg{the relative CRPS. Both radars
-also show the joint-loss run of} Section~\ref{sec:joint-loss}
+also show our model trained with the single contrastive loss of}
+Section~\ref{sec:joint-loss}
 \chg{at its best stop.}
 
 % Scores: paper/data/gift_eval/{ours_w320e6f6_seed1_166k,value_space_w384_166k}.csv
@@ -26,8 +33,7 @@ also show the joint-loss run of} Section~\ref{sec:joint-loss}
 \begin{table}[t]
   \centering
   \caption{GM-MASE \chg{and GM-CRPS} on the $97$ configurations of
-    GIFT-Eval after
-    $166{,}000$ training steps. Lower is better, and seasonal naive
+    GIFT-Eval. Lower is better, and seasonal naive
     scores $1$. The layers are the encoder layers plus the forecaster
     layers. Our parameter counts include the forecast head and leave out
     the EMA teacher, which the forecast does not use.}
@@ -36,10 +42,16 @@ also show the joint-loss run of} Section~\ref{sec:joint-loss}
     \toprule
     Model & Width & Layers & Parameters & GM-MASE & \chg{GM-CRPS} \\
     \midrule
-    Contrastive Forecasting (ours) & \chg{$320$} & \chg{$6 + 6$} & \chg{$15.5$M} & \chg{$0.9303$} & \chg{$0.6595$} \\
-    Moirai-style, value space & $384$ & $3 + 3$ & $14.4$M & $0.9362$ & \chg{$0.6852$} \\
+    Contrastive Forecasting (ours) & \chg{$320$} & \chg{$6 + 6$} & \chg{$15.5$M} & \chg{$0.930 \pm 0.009$} & \chg{$0.663 \pm 0.007$} \\
+    Moirai-style, value space & $384$ & $3 + 3$ & $14.4$M & $0.936$ & \chg{$0.685$} \\
+    \chg{Ours, single contrastive loss} & \chg{$320$} & \chg{$6 + 6$} & \chg{$15.5$M} & \chg{$0.939$} & \chg{$0.681$} \\
     \bottomrule
   \end{tabular}
+% Ours: mean of seeds 1 and 2 at 166k (0.930348/0.929853 MASE, 0.659453/0.665556
+% CRPS), +- half the noise of one training (0.0189/2, 0.0132/2), as in ablation.tex.
+% Single loss: ours_w320e6f6_joint_tau03_166k.csv at 166k (0.9394 / 0.6807), one
+% training, same 166k stop as the other rows (its best stop is in Section 6.1).
+
 \end{table}
 
 \begin{figure}[t]
@@ -47,8 +59,8 @@ also show the joint-loss run of} Section~\ref{sec:joint-loss}
   \includegraphics[width=0.62\linewidth]{figures/gm_curves.pdf}
   \caption{GM-MASE over the $97$ configurations at each scored
     \chg{stop: our model (width $320$, $6+6$ layers, constant learning
-    rate) and the Moirai-style model (width $384$, cosine schedule).}
-    The dashed line is seasonal naive.}
+    rate), the Moirai-style model (width $384$, cosine schedule), and
+    our model with the single contrastive loss.}}
   \label{fig:gm-curves}
 \end{figure}
 
@@ -56,24 +68,24 @@ also show the joint-loss run of} Section~\ref{sec:joint-loss}
   \centering
   \includegraphics[width=0.62\linewidth]{figures/gm_curves_crps.pdf}
   \caption{\chg{GM-CRPS over the $97$ configurations at each scored
-    stop, for the runs of} Figure~\ref{fig:gm-curves}. \chg{The dashed
-    line is seasonal naive.}}
+    stop, for the runs of} Figure~\ref{fig:gm-curves}.}
   \label{fig:gm-curves-crps}
 \end{figure}
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.92\linewidth]{figures/gift_eval_radar.png}
-  \caption{Relative MASE of each GIFT-Eval dataset after $166{,}000$
-    steps, with M4 split by frequency: the geometric mean, over the
+  \caption{Relative MASE of each GIFT-Eval dataset, with M4 split by
+    frequency: the geometric mean, over the
     configurations of the dataset,
     of the MASE of the model divided by the MASE of seasonal naive. The
     dotted ring is seasonal naive. Inside the ring is better. The
     hardest datasets are at the top. The legend gives the GM-MASE over
-    the $97$ configurations. \chg{The purple line is the joint-loss
-    run at its best stop, $125{,}000$ steps.}}
+    the $97$ configurations. \chg{The purple line is our model trained
+    with the single contrastive loss, at its best stop.}}
   \label{fig:gift-radar}
 \end{figure}
+
 
 \begin{figure}[t]
   \centering
@@ -82,54 +94,19 @@ also show the joint-loss run of} Section~\ref{sec:joint-loss}
     mean, over the configurations of the dataset, of the CRPS of the
     model divided by the CRPS of seasonal naive. The models, the ring
     and the order of the datasets are those of}
-    Figure~\ref{fig:gift-radar}. \chg{The legend gives the GM-CRPS
-    over the $97$ configurations.}}
+    Figure~\ref{fig:gift-radar}.}
   \label{fig:gift-radar-crps}
 \end{figure}
 
-\subsection{A joint contrastive loss}
-\label{sec:joint-loss}
+\subsection{The single contrastive loss}
 
-\chg{Our recipe trains with two separate contrastive terms,
-$\mathcal{L}_{\mathrm{rep}}$ and $\mathcal{L}_{\mathrm{align}}$}
-(Section~\ref{sec:method}). \chg{As a variation of the recipe,
-we also trained our model with one joint contrastive loss in their
-place: one InfoNCE fraction for each forecast distance, with every
-key and every target from the EMA teacher.} \chg{For the anchor
-$(b, t)$ and the distance $d$, the forecast pair ties
-$f^{(d-1)}_{b,t}$ to $h^T_{b,t+d}$, the representation pair ties
-$h_{b,t}$ to $h^T_{b,t}$, and both pairs sit in the numerator:}
-\begin{equation*}
-  \mathcal{L}_{\mathrm{joint}} \;=\; \sum_{d=1}^{4}\;
-  -\frac{1}{|\mathcal{A}_d|} \sum_{(b,t) \in \mathcal{A}_d}
-  \log \frac{e^{\mathrm{sim}(f^{(d-1)}_{b,t},\, h^T_{b,t+d}) / \tau}
-   + e^{\mathrm{sim}(h_{b,t},\, h^T_{b,t}) / \tau}}
-  {e^{\mathrm{sim}(f^{(d-1)}_{b,t},\, h^T_{b,t+d}) / \tau}
-   + e^{\mathrm{sim}(h_{b,t},\, h^T_{b,t}) / \tau}
-   + \sum_{q,\,k} e^{\mathrm{sim}(q,\, k) / \tau}},
-\end{equation*}
-\chg{with the temperature $\tau = 0.3$ and $\mathcal{A}_d$ the
-anchors with a real patch at distance $d$. The inner sum runs over
-the queries of all the anchors at time $t$ and over their negative
-keys: the keys of $\mathcal{L}_{\mathrm{rep}}$, the teacher latents
-$h^T_{b',t+d}$ of the other series, and the forecast
-$f^{(d-1)}_{b,t+1}$ of the next patch of the same series. All the
-anchors at time $t$ share this sum, as in
-$\mathcal{L}_{\mathrm{rep}}$.} \chg{The loss keeps the two SIGReg
-terms of} Equation~\eqref{eq:loss-total} \chg{and replaces
-$0.1\, \mathcal{L}_{\mathrm{rep}} + 10\, \mathcal{L}_{\mathrm{align}}$
-with $\mathcal{L}_{\mathrm{joint}}$, at weight $1$.}
-
-\chg{At $166{,}000$ steps this run has a GM-MASE of $0.9394$ and a
-GM-CRPS of $0.6807$. Its best stop is $125{,}000$ steps: GM-MASE
-$0.9353$, GM-CRPS $0.6753$, close to our model.} \chg{An exponential
-cooldown from that save does not improve it.} \chg{The score of this
-run does not fall as steadily as the score of our model: it rises
-twice late in training. We understand the convergence of the joint
-loss less than the convergence of our recipe. Further research is
-required.} \chg{Figures}~\ref{fig:gift-radar}
-\chg{and}~\ref{fig:gift-radar-crps} \chg{show this run at its best
-stop.}
+\chg{We also trained our model with the single contrastive loss of}
+Section~\ref{sec:joint-loss}\chg{.} \chg{This run reaches its best score at $125{,}000$ steps: a GM-MASE of
+$0.935$ and a GM-CRPS of $0.675$, close to our model. Later in
+training its score rises again, so} Figures~\ref{fig:gift-radar}
+\chg{and}~\ref{fig:gift-radar-crps} \chg{show it at that stop. We
+understand the convergence of this loss less well than that of our
+recipe, and it needs further study.}
 
 % The joint run (#425):
 % g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k.

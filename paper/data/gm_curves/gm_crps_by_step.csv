@@ -49,3 +49,11 @@ width,series,step_k,gm_crps
 320,ours,125,0.6733
 320,ours,150,0.6575
 320,ours,166,0.6595
+320,joint_tau03,10,0.7048
+320,joint_tau03,25,0.6963
+320,joint_tau03,50,0.6761
+320,joint_tau03,75,0.6859
+320,joint_tau03,100,0.6820
+320,joint_tau03,125,0.6753
+320,joint_tau03,150,0.6800
+320,joint_tau03,166,0.6807

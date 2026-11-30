@@ -6,7 +6,7 @@ predicts the next patch of a series. Following JEPA, it predicts the
 latent of that patch rather than its raw values, so it does not have to
 reproduce the noise of the series. A contrastive loss with negatives
 makes the latents of different patches and series stay apart, so the
-latents keep as much information about the series as they can, and
+latents keep as much information about the series as they can\chg{.}
 SIGReg keeps them from collapsing (Section~\ref{sec:method}).
 The whole
 model trains without labels. To show that its latent forecasts hold the

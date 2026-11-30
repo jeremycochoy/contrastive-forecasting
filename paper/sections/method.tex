@@ -157,7 +157,7 @@ so by $1 / 2$ in each of our stacks of $6$ layers}.
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/arch_block.pdf}
-  \caption{\chg{The model (top), and the block of the encoder and of
+  \caption{\chg{The model (top), and the block of the encoder and
     the forecaster (bottom).} LN is a layer
     normalisation. A stack repeats the block $L$ times (\chg{$6$ in the
     encoder and $6$ in the forecaster}), then puts its output on the sphere
@@ -283,6 +283,39 @@ the teacher latent under a von Mises--Fisher distribution centred on
 the forecast: $\mathcal{L}_{\mathrm{align}}$ is a cross-entropy on the
 sphere. This is the next-token objective of a language model.
 
+\paragraph{A single contrastive loss.}
+\label{sec:joint-loss}
+\chg{Our recipe trains with two separate contrastive terms,
+$\mathcal{L}_{\mathrm{rep}}$ and $\mathcal{L}_{\mathrm{align}}$. As a variant of the recipe,
+we also train our model with one single contrastive loss in their
+place,
+$\mathcal{L}_{\mathrm{contrastive}}$: one InfoNCE fraction for each forecast distance, with every
+key and every target from the EMA teacher.} \chg{For the anchor
+$(b, t)$ and the distance $d$, the forecast pair ties
+$f^{(d-1)}_{b,t}$ to $h^T_{b,t+d}$, the representation pair ties
+$h_{b,t}$ to $h^T_{b,t}$, and both pairs sit in the numerator:}
+\begin{equation*}
+  \mathcal{L}_{\mathrm{contrastive}} \;=\; \sum_{d=1}^{4}\;
+  -\frac{1}{|\mathcal{A}_d|} \sum_{(b,t) \in \mathcal{A}_d}
+  \log \frac{e^{\mathrm{sim}(f^{(d-1)}_{b,t},\, h^T_{b,t+d}) / \tau}
+   + e^{\mathrm{sim}(h_{b,t},\, h^T_{b,t}) / \tau}}
+  {e^{\mathrm{sim}(f^{(d-1)}_{b,t},\, h^T_{b,t+d}) / \tau}
+   + e^{\mathrm{sim}(h_{b,t},\, h^T_{b,t}) / \tau}
+   + \sum_{q,\,k} e^{\mathrm{sim}(q,\, k) / \tau}},
+\end{equation*}
+\chg{with the temperature $\tau = 0.3$ and $\mathcal{A}_d$ the
+anchors with a real patch at distance $d$. The inner sum runs over
+the queries of all the anchors at time $t$ and over their negative
+keys: the keys of $\mathcal{L}_{\mathrm{rep}}$, the teacher latents
+$h^T_{b',t+d}$ of the other series, and the forecast
+$f^{(d-1)}_{b,t+1}$ of the next patch of the same series. All the
+anchors at time $t$ share this sum, as in
+$\mathcal{L}_{\mathrm{rep}}$.} \chg{The loss keeps the two SIGReg
+terms of} Equation~\eqref{eq:loss-total} \chg{and replaces
+$0.1\, \mathcal{L}_{\mathrm{rep}} + 10\, \mathcal{L}_{\mathrm{align}}$
+with $\mathcal{L}_{\mathrm{contrastive}}$, at weight $1$.}
+
+
 \subsection{Forecast head}
 \label{sec:forecast-head}
 
@@ -328,7 +361,8 @@ loss, and the head keeps the early anchors that the backbone losses
 skip (Section~\ref{sec:normalisation}). A dropout of $0.1$ applies
 in its blocks during training, at the same places as in the backbone
 (Section~\ref{sec:forecaster}). Section~\ref{sec:experiments} gives
-its optimiser settings.
+its optimiser settings. \chg{Appendix}~\ref{app:head-no-attn} \chg{compares this head
+with a head that reads one forecast latent and has no attention.}
 
 \begin{figure}[t]
   \centering

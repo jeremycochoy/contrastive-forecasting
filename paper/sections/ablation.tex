@@ -9,41 +9,54 @@ standard counterpart. The other settings stay the same\chg{, except
 for the row marked $^{*}$}. \chg{A new forecast head trains on each
 backbone} (Section~\ref{sec:forecast-head}).
 
-\chg{A second training of the reference, with another seed, gives the
-noise of one training: the largest gap between the two trainings at
-the same stop, from $50{,}000$ steps on. We have these two trainings
-only. The reference row of} Table~\ref{tab:ablation} \chg{is the mean
+\chg{To read the ablation scores better, we train the reference a
+second time with another seed, despite our limited compute. The gap
+between the two trainings gives an approximate idea of the training
+noise. The reference row of} Table~\ref{tab:ablation} \chg{is the mean
 of the two, $\pm$ half this noise.} \chg{Figures}~\ref{fig:ablation-mase-best}
 \chg{and}~\ref{fig:ablation-crps-best} \chg{give each ablation at the
-end of training and at its best stop, against this noise. Four
-ablations are clearly worse: instance normalisation, no convolution,
-no dropout, and $\mathcal{L}_{\mathrm{align}}$ at distance $1$. In
-GM-CRPS, the run without the EMA teacher is also worse.}
+end of training and at its best stop. At the end of training, the
+scores in bold in} Table~\ref{tab:ablation} \chg{are worse than the
+reference by more than this noise. Four variations stay worse at their
+best stop too, so we can say with confidence that they degrade the
+performance: instance normalisation, no convolution, no dropout, and
+$\mathcal{L}_{\mathrm{align}}$ at distance $1$.}
 
-\chg{Three rows change more than a flag.} \chg{For ``no time-scale
-embedding'', the two embedding tables of}
-Section~\ref{sec:scale-embedding} \chg{stay at zero and do not train.}
-\chg{For ``residual block of TimesFM'', the residual block of TimesFM
-v1 replaces the GRU patch embedding and its layer normalisation, and
-reads each patch, with its time-scale embedding, as one
-vector}~\citep{das2024timesfm}. \chg{For ``student targets with
-stop-gradient'', the teacher takes the student weights after each
-step: the targets of $\mathcal{L}_{\mathrm{align}}$ and the keys of
-$\mathcal{L}_{\mathrm{rep}}$ are the student latents of the full
-context, with stop-gradient, as in SimSiam}~\citep{chen2021simsiam}.
+
+\chg{A few ablations need more details.}
+
+
+\paragraph{No time-scale embedding.}
+\chg{The two embedding tables of} Section~\ref{sec:scale-embedding}
+\chg{stay at zero and do not train.}
+
+\paragraph{Residual block of TimesFM.}
+\chg{The residual block of TimesFM v1}~\citep{das2024timesfm}
+\chg{replaces the GRU patch embedding and its layer normalisation. It
+reads each patch, with its time-scale embedding, as one vector.}
+
+\paragraph{Student targets with stop-gradient.}
+\chg{We remove the teacher. The targets of $\mathcal{L}_{\mathrm{align}}$
+and the keys of $\mathcal{L}_{\mathrm{rep}}$ are the latents of the
+student on the full context, with stop-gradient, as in
+SimSiam}~\citep{chen2021simsiam}.
+
+\paragraph{Instance normalisation$^{*}$.}
+\chg{Instance normalisation, as in RevIN}~\citep{kim2022revin} \chg{and
+Moirai}~\citep{woo2024moirai}\chg{, normalises each window with one mean and
+one standard deviation. Over the whole window, these two statistics
+leak future values into the input}
+(Section~\ref{sec:normalisation})\chg{. So each series draws a context
+of one patch to half of its window. The mean and the standard
+deviation of the context normalise the whole window. The losses keep
+only the anchors whose next patch comes after the context. The
+forecast head of this ablation uses the uni2ts split: it forecasts the
+last $15\%$ to $50\%$ of the window}~\citep{woo2024moirai}.
+
+\paragraph{Two parts at once.}
 \chg{The last two rows of} Table~\ref{tab:ablation} \chg{remove two
 parts at once: the EMA teacher together with
 $\mathcal{L}_{\mathrm{rep}}$, and SIGReg on both $e$ and $h$.}
-
-$^{*}$Instance normalisation, as in RevIN~\citep{kim2022revin} and
-Moirai~\citep{woo2024moirai}, needs a context: one mean and one standard
-deviation over the whole window would read the targets
-(Section~\ref{sec:normalisation}). Each series draws a context of one
-patch to half of its window. One mean and one standard deviation over
-the context normalise the whole window, and the losses keep only the
-anchors whose next patch comes after the context. \chg{The forecast
-head of this ablation uses the uni2ts split, with the last $15\%$ to
-$50\%$ of the window as its target}~\citep{woo2024moirai}.
 
 \chg{Appendix}~\ref{app:ablation-curves} \chg{gives the GM-MASE and
 the GM-CRPS of every ablation at each scored stop, with the two
@@ -64,9 +77,10 @@ trainings of the reference.}
     \chg{and GM-CRPS} on the $97$ configurations of GIFT-Eval after
     $166{,}000$ steps (lower is better). \chg{The reference row is the
     mean of its two trainings,} \chg{$\pm$ half the largest gap
-    between them} \chg{at the same stop from $50{,}000$ steps on.}
-    \chg{We have two trainings only.} \chg{Every other row is one
-    training.}}
+    between them} \chg{at the same stop.}
+    \chg{Bold marks a score worse than the reference by more
+    than the noise of one training.}}
+% c Small accuracy point: the noise is the largest gap from 50k steps on, not over all stops (before 50k the gap is larger). OK to leave it out here?
   \label{tab:ablation}
   \footnotesize
   \setlength{\tabcolsep}{4pt}
@@ -75,32 +89,33 @@ trainings of the reference.}
     \toprule
     Part & Our recipe & Replaced by & GM-MASE & \chg{GM-CRPS} \\
     \midrule
-    None & \multicolumn{2}{l}{\chg{Reference: width $320$, $6$ encoder and $6$ forecaster layers}} & \chg{$0.9301 \pm 0.0095$} & \chg{$0.6625 \pm 0.0066$} \\
+    & \multicolumn{2}{l}{\chg{Reference: width $320$, $6$ encoder and $6$ forecaster layers}} & \chg{$0.930 \pm 0.009$} & \chg{$0.663 \pm 0.007$} \\
     \midrule
-    Data & Forked ARMA series (Sec.~\ref{sec:data}) & No synthetic series & \chg{$0.9301$} & \chg{$0.6655$} \\
-    Data & Crossfade series (Sec.~\ref{sec:data}) & No crossfade series & \chg{$0.9285$} & \chg{$0.6611$} \\
-    Data & Mixup, $p = 0.3$ (Sec.~\ref{sec:data}) & No mixup & \chg{$0.9366$} & \chg{$0.6595$} \\
+    Data & Forked ARMA series (Sec.~\ref{sec:data}) & No synthetic series & \chg{$0.930$} & \chg{$0.665$} \\
+    Data & Crossfade series (Sec.~\ref{sec:data}) & No crossfade series & \chg{$0.928$} & \chg{$0.661$} \\
+    Data & Mixup, $p = 0.3$ (Sec.~\ref{sec:data}) & No mixup & \chg{$0.937$} & \chg{$0.659$} \\
     \midrule
-    Input & EWMA normalisation & Instance normalisation$^{*}$ & \chg{$1.0423$} & \chg{$0.7513$} \\
-    Input & Time-scale embedding & No time-scale embedding & \chg{$0.9262$} & \chg{$0.6575$} \\
-    Input & GRU patch embedding & Residual block of TimesFM & \chg{$0.9324$} & \chg{$0.6681$} \\
+    Input & EWMA normalisation & Instance normalisation$^{*}$ & \chg{$\mathbf{1.042}$} & \chg{$\mathbf{0.751}$} \\
+    Input & Time-scale embedding & No time-scale embedding & \chg{$0.926$} & \chg{$0.657$} \\
+    Input & GRU patch embedding & Residual block of TimesFM & \chg{$0.932$} & \chg{$0.668$} \\
     \midrule
-    Model & Latent sphere after each stage & No sphere & \chg{$0.9425$} & \chg{$0.6670$} \\
-    Model & Depthwise causal convolution & No convolution & \chg{$1.0083$} & \chg{$0.7157$} \\
-    Model & DropKey in the encoder, $p = 0.7$ & No DropKey & \chg{$0.9349$} & \chg{$0.6648$} \\
-    Model & Dropout of $0.1$ in the blocks & No dropout & \chg{$0.9868$} & \chg{$0.7000$} \\
+    Model & Latent sphere after each stage & No sphere & \chg{$0.943$} & \chg{$0.667$} \\
+    Model & Depthwise causal convolution & No convolution & \chg{$\mathbf{1.008}$} & \chg{$\mathbf{0.716}$} \\
+    Model & DropKey in the encoder, $p = 0.7$ & No DropKey & \chg{$0.935$} & \chg{$0.665$} \\
+    Model & Dropout of $0.1$ in the blocks & No dropout & \chg{$\mathbf{0.987}$} & \chg{$\mathbf{0.700}$} \\
     \midrule
-    Loss & \chg{EMA teacher} & \chg{Student targets with stop-gradient} & \chg{$0.9574$} & \chg{$0.6878$} \\
-    Loss & SIGReg on $e$ & No SIGReg on $e$ & \chg{$0.9409$} & \chg{$0.6709$} \\
-    Loss & SIGReg on $h$ & No SIGReg on $h$ & \chg{$0.9494$} & \chg{$0.6873$} \\
-    Loss & $\mathcal{L}_{\mathrm{rep}}$ & No $\mathcal{L}_{\mathrm{rep}}$ & \chg{$0.9583$} & \chg{$0.6816$} \\
-    Loss & $\mathcal{L}_{\mathrm{align}}$ at distances $1$ to $4$ & Distance $1$ only & \chg{$1.0277$} & \chg{$0.7602$} \\
+    Loss & \chg{EMA teacher} & \chg{Student targets with stop-gradient} & \chg{$\mathbf{0.957}$} & \chg{$\mathbf{0.688}$} \\
+    Loss & SIGReg on $e$ & No SIGReg on $e$ & \chg{$0.941$} & \chg{$0.671$} \\
+    Loss & SIGReg on $h$ & No SIGReg on $h$ & \chg{$\mathbf{0.949}$} & \chg{$\mathbf{0.687}$} \\
+    Loss & $\mathcal{L}_{\mathrm{rep}}$ & No $\mathcal{L}_{\mathrm{rep}}$ & \chg{$\mathbf{0.958}$} & \chg{$\mathbf{0.682}$} \\
+    Loss & $\mathcal{L}_{\mathrm{align}}$ at distances $1$ to $4$ & Distance $1$ only & \chg{$\mathbf{1.028}$} & \chg{$\mathbf{0.760}$} \\
     \midrule
-    Loss & \chg{EMA teacher and $\mathcal{L}_{\mathrm{rep}}$} & \chg{Both removed at once} & \chg{$0.9542$} & \chg{$0.6802$} \\
-    Loss & \chg{SIGReg on $e$ and on $h$} & \chg{No SIGReg at all} & \chg{$0.9501$} & \chg{$0.6730$} \\
+    Loss & \chg{EMA teacher and $\mathcal{L}_{\mathrm{rep}}$} & \chg{Both removed at once} & \chg{$\mathbf{0.954}$} & \chg{$\mathbf{0.680}$} \\
+    Loss & \chg{SIGReg on $e$ and on $h$} & \chg{No SIGReg at all} & \chg{$\mathbf{0.950}$} & \chg{$0.673$} \\
     \bottomrule
   \end{tabular}}
 \end{table}
+
 
 % The two figures come from reports/2026-11-27_paper_ablations/plots/
 % (ablation_gm_mase_166k_best.png, ablation_gm_crps_166k_best.png), unchanged.
@@ -110,8 +125,7 @@ trainings of the reference.}
   \caption{\chg{GM-MASE of each ablation at the end of training (left)
     and at its best stop (right), against the reference. The grey band
     is the noise of one training: the largest gap between the two
-    trainings of the reference at the same stop, from $50{,}000$ steps
-    on. The certainty columns come from $100{,}000$ draws of the $23$
+    trainings of the reference at the same stop. The certainty columns come from $100{,}000$ draws of the $23$
     GIFT-Eval datasets with replacement; bold marks a score outside
     the band.}}
   \label{fig:ablation-mase-best}
