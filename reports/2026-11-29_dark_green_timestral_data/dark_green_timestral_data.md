@@ -1,6 +1,6 @@
 # Dark green trained on the Timestral data mix: no clear difference
 
-Dark green trained on the Timestral data mix has a lower GM-MASE and GM-CRPS than both dark green trainings from 75k steps on. The gap is larger than the noise of one training at some stops only, thus the rule of the paper ablations gives no clear difference. The run is dark green (the reference recipe of the [paper ablations](../2026-11-27_paper_ablations/paper_ablations.md)) trained on the [Timestral data mix](#the-two-data-packages), with the label "Timestral data" in the figures and tables.
+The run, dark green trained on the Timestral data mix, has a lower GM-MASE and GM-CRPS than both dark green trainings from 75k steps on. The gap is larger than the noise of one training at some stops only, thus the verdict rule of the paper ablations gives no clear difference. The run is dark green (the reference recipe of the [paper ablations](../2026-11-27_paper_ablations/paper_ablations.md)) trained on the [Timestral data mix](#the-two-data-packages), with the label "Timestral data" in the figures and tables.
 
 ![GM-MASE and GM-CRPS at each stop](plots/scores.png)
 
@@ -13,7 +13,7 @@ The noise of one training is the largest gap between the 2 dark green trainings 
 
 ![GM-Relative MASE per dataset and per domain at 166k steps](plots/radar_166k.png)
 
-The run is below both trainings on 11 of the 28 datasets (between the 2 trainings on 11, above both on 6), with the largest relative gaps (the run divided by the mean of the 2 trainings) on car_parts, m4_weekly and m4_hourly (at 166k, `results/radar_166k.txt`).
+At 166k the run is below both trainings on 11 of the 28 datasets (between the 2 trainings on 11, above both on 6), with the largest relative gaps (the run divided by the mean of the 2 trainings) on car_parts, m4_weekly and m4_hourly (`results/radar_166k.txt`).
 
 ![The weighted parts of the training loss of the run and the 2 dark green trainings](plots/loss_composition.png)
 
@@ -27,7 +27,7 @@ Some real rows and some crossfade rows of the batch hold only zeros (see "All-0 
 
 ## The certainty that the run is worse
 
-The certainty that the run is worse is the share of the 100,000 draws in which the gap of the run is positive. Each draw takes the 23 GIFT-Eval datasets (the 6 M4 sets count as 1 dataset) with replacement (`scripts/certainty.py`, `results/certainty.csv`):
+The certainty that the run is worse is the share of the 100,000 draws in which the gap of the run is positive. Each draw takes the 23 GIFT-Eval datasets (the 6 M4 datasets count as 1 dataset) with replacement (`scripts/certainty.py`, `results/certainty.csv`):
 
 | Comparison | Metric | Gap at 166k | Share of draws worse at 166k | Gap at the best stop | Share of draws worse at the best stop |
 |---|---|---|---|---|---|
@@ -89,13 +89,14 @@ The cooldowns of dark green, each from the 125k checkpoint of seed 1:
 | Fact | Value |
 |---|---|
 | Decision rules, fixed before the first score (issue comment 7258098867) | At 75k: continue to 166k. At 166k: make the cooldown. Both decisions apply because both metrics are at or under their thresholds at each stop from 50k on (`results/score_table.txt`) |
+| Verdict rule of the paper ablations | a clear difference needs a gap to the mean of the 2 dark green trainings larger than the noise of one training, on the same side, at each stop from 50k on (`results/score_table.txt`) |
 | Above both dark green trainings | 4 of 16 scores, all before 75k (`results/score_table.txt`) |
 | Seed of the run | 20260520 (`results/run_record.txt`) |
 | GM-Relative MASE | the MASE of the model divided by the MASE of the seasonal naive, as a geometric mean over the configurations of a group (1 = seasonal naive, `scripts/radar.py`) |
 | Best stop of a run | the stop with the lowest GM-MASE of the 8 stops. Both metrics use this stop (`scripts/certainty.py`): 75k for the run, 150k for seed 1, 166k for seed 2 (`results/certainty.csv`) |
 | What the certainty measures | it gives only the effect of the choice of the datasets. The noise of one training gives the effect of a second training (`scripts/certainty.py`) |
 | Parts of the training loss | 10 ℒ_align at distance 1 and at distances 2 to 4 (the distance = the rollout step), SIGReg on e and on h at the weight 1, and 0.1 ℒ_rep (`scripts/loss_composition.py`) |
-| Loss comparison | the batches of the run and of the 2 dark green trainings hold different rows, thus a direct comparison of their training losses is not valid |
+| Loss comparison | the batches of the run and of the 2 dark green trainings hold different rows, thus a lower training loss of the run does not show a better forecast |
 | All-0 rows | 4.15 % of the real rows and 7.09 % of the crossfade rows in 300 batches hold only zeros (`results/data_check.txt`). The normalizer of the trainer marks each value of such a row as padding (`tests/test_419_gift_pretrain.py`: `assert (out == 0).all() and skip.pad_mask.all()`) |
 | Data check before the start | the 2 data-check figures (`plots/data_check.png`, `plots/data_check_zoom.png`) went to the chat at 16:50 UTC and to the issue (comment 7259290250) at 16:56 UTC on 2026-11-29. The training started at 17:09 UTC (`results/run_record.txt`). No approval is on record |
 | Joint effect | the score difference is the joint effect of all the changes in the data package, and no measurement here separates them |
@@ -104,7 +105,7 @@ The cooldowns of dark green, each from the 125k checkpoint of seed 1:
 | Equality to Timestral | 5 of 5 batches equal bit for bit against `timestral-reproduction 76e52d6` (`results/timestral_equality.txt`) |
 | Score code | `842eb5eb`: the score code of the paper ablations, which accepts an empty Hugging Face token. The box had no token (`results/score_code.txt`) |
 | Forecast head | the attention head of the paper ablations, trainer md5 `6d3a59a1` (`results/score_code.txt`) |
-| Second head check | A score with the head without attention (8 residual blocks) would add a second check. The user decided on 2026-11-30 not to make it, for lack of compute |
+| Second head check | A score with the head without attention (8 residual blocks) can give a second check. The user decided on 2026-11-30 not to make this score, for lack of compute |
 | Resume rule of the synthetic rows | each training leg (a start, a resume or the cooldown) draws its synthetic rows with the random key [seed + 10000, count of the real rows used so far]. The base run had one start and no resume ([EXECUTION_LOG.md](EXECUTION_LOG.md)) |
 | Training | one box (1 x RTX 5090, [EXECUTION_LOG.md](EXECUTION_LOG.md)), 166,000 steps in 17.8 h (`results/run_record.txt`) |
 | Saves | 36 backbones and the optimizer files of 125k and 166k in `s3://model.artifacts/manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix/ckpt/`. The 166k pair loads with md5 = ETag, all values finite, step 166000 (`results/s3_saves.txt`) |
