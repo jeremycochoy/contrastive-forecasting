@@ -282,11 +282,14 @@ $\kappa$, and up to a scale and a constant, each term $2 - 2\cos(f, h^T)$ is thu
 the teacher latent under a von Mises--Fisher distribution centred on
 the forecast: $\mathcal{L}_{\mathrm{align}}$ is a cross-entropy on the
 sphere. This is the next-token objective of a language model.
+\chgb{$\mathcal{L}_{\mathrm{align}}$ has no negatives: SIGReg and
+$\mathcal{L}_{\mathrm{rep}}$ prevent the collapse.}
 
 \paragraph{A single contrastive loss.}
 \label{sec:joint-loss}
-\chg{Our recipe trains with two separate contrastive terms,
-$\mathcal{L}_{\mathrm{rep}}$ and $\mathcal{L}_{\mathrm{align}}$. As a variant of the recipe,
+\chgb{Our recipe trains with a contrastive loss on the representation,
+$\mathcal{L}_{\mathrm{rep}}$, and an alignment loss on the forecasts,
+$\mathcal{L}_{\mathrm{align}}$.} \chg{As a variant of the recipe,
 we also train our model with one single contrastive loss in their
 place,
 $\mathcal{L}_{\mathrm{contrastive}}$: one InfoNCE}\chgb{-style}\chg{ fraction for each forecast distance, with every
