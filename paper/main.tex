@@ -17,6 +17,20 @@
 \usepackage{graphicx}
 \usepackage{placeins}
 
+% Review marks of this revision: \chg{...} wraps every span the revision
+% changed, light green in the PDF and in the paper view. Remove before
+% submission. A build with NOCHG defined shows the same text with no mark:
+%   latexmk -pdf -jobname=main_nochg \
+%     -pdflatex='pdflatex %O "\def\NOCHG{1}\input{%S}"' main.tex
+\usepackage{soul}
+\definecolor{chggreen}{RGB}{214,241,214}
+\sethlcolor{chggreen}
+\ifdefined\NOCHG
+  \DeclareRobustCommand{\chg}[1]{#1}
+\else
+  \DeclareRobustCommand{\chg}[1]{\hl{#1}}
+\fi
+
 % The width of the model: the size of each latent and of each transformer
 % stream, the d_model of a standard transformer.
 \newcommand{\dmodel}{d_{\mathrm{model}}}
@@ -73,5 +87,11 @@
 \bibliography{references}
 
 
+\appendix
+\input{sections/appendix}
+
+
 
 \end{document}
+% c There is two apendix, but only one link to the firs tone.
+% c Fixed: the Forecast head section (method.tex) now ends with a link to Appendix B.

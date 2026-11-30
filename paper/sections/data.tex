@@ -31,11 +31,9 @@ variates of the row, as in Moirai, and each kept variate becomes a
 separate univariate series. The covariates of a row train like its
 target variates. A series shorter than the window gets zeros on its
 left, and the normalisation of Section~\ref{sec:normalisation} treats
-these zeros as padding. A run of $166{,}000$ steps reads $254$ real
+these zeros as padding. A run of $166{,}000$ steps reads \chg{$251$} real
 windows at each step: $42$ million windows, or $43$ billion window
-values. This is $18.7\%$ of the values of the corpus. The zero padding
-is about a tenth of the window values, so the run reads about $39$
-billion real values.
+values. This is \chg{$18.5\%$} of the values of the corpus.
 
 \paragraph{Synthetic series.}
 Each batch holds two synthetic series, a \emph{forked ARMA} pair. The
@@ -75,16 +73,15 @@ around a midpoint. The midpoint is uniform in the window, and the
 width of the transition is log-uniform between $1/128$ of the window
 and the full window (Figure~\ref{fig:crossfade}).
 
-Each batch has $259$ series: $254$ real windows, the forked ARMA pair
-and the three crossfade series ($254 + 2 + 3 = 259$).
+\chg{Each step has $256$ series: $251$ real windows, the forked ARMA
+pair and the three crossfade series ($251 + 2 + 3 = 256$).}
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.6\linewidth]{figures/synthetic_crossfade.pdf}
-  \caption{A crossfade $C$ of two series $A$ and $B$. In training, $A$
-    and $B$ are real windows of the batch. Here $A$ is the first future
-    of Figure~\ref{fig:forked-arma} and $B$ is one more ARIMA draw, and
-    the transition is wide so that the blend is visible.}
+  \caption{A crossfade $C$ (thick) of two series $A$ and $B$ (thin).
+    \chg{The bottom panel gives the weight $s_t$.} In
+    training, $A$ and $B$ are real windows of the batch.}
   \label{fig:crossfade}
 \end{figure}
 
@@ -103,5 +100,8 @@ the longer zero padding of its two series. The TSMixup of
 Chronos~\citep{ansari2024chronos} mixes up to $k$ series after a
 scaling of each series; our mixup mixes two raw series. Before the
 mixup, each series changes sign with probability $0.5$.
+
+
+
 
 

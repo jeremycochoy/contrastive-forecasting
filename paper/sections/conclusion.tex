@@ -6,7 +6,7 @@ predicts the next patch of a series. Following JEPA, it predicts the
 latent of that patch rather than its raw values, so it does not have to
 reproduce the noise of the series. A contrastive loss with negatives
 makes the latents of different patches and series stay apart, so the
-latents keep as much information about the series as they can, and
+latents keep as much information about the series as they can\chg{.}
 SIGReg keeps them from collapsing (Section~\ref{sec:method}).
 The whole
 model trains without labels. To show that its latent forecasts hold the
@@ -15,13 +15,13 @@ read, we freeze the model and train only a small head that maps the
 latent forecasts back to values.
 
 On GIFT-Eval (Section~\ref{sec:results}), our model forecasts as well
-as a value-space model trained with the same data and the same budget,
-at both widths. The task is harder for it: its backbone never sees a
+as a value-space model trained with the same data and the same
+budget. The task is harder for it: its backbone never sees a
 loss on the values, and only the head, trained afterwards, reads
 the values out of the latent forecasts. We take this result as evidence
 that forecasting in latent space is a viable way to train a time-series
-foundation model. Section~\ref{sec:ablation} measures the effect of
-each part of our recipe.
+foundation model. Section~\ref{sec:ablation} \chg{measures} the
+effect of each part of our recipe.
 
 The evaluation is still narrow. A latent space that keeps the information
 of the series should also serve other tasks, such as the
