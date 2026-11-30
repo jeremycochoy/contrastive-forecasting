@@ -108,7 +108,7 @@ and its GM-CRPS is 0.6691. The control head has 0.9303 and 0.6595. The floor
 - The trial has one backbone, so it gives no data on the order of the checkpoints.
 - Control scores exist at 130 of the 136 stops of the 17 ablations and at the 8 stops of the reference (checked on 2026-11-29 in `reports/2026-11-27_paper_ablations/results/ablation_gm_mase.csv` of the branch `feature/contrastive-forecasting-482`). The missing 6 are `ab16` at 150k and 166k, and `ab17` at 100k, 125k, 150k and 166k.
 - After the approval of the user, step 4 starts with the 8 stops of the reference, before the other runs. This first part compares the order of the checkpoints by the new head with the order by the control head (GM-MASE). It takes about 8 GPU-hours (1 head seed).
-- This part did not run.
+- This part ran with the head of the search, on both reference trainings: `plots/step4_reference_curves.png` (section "Step 4").
 
 ## The search after the trial
 
@@ -158,12 +158,47 @@ python3 scripts/plot_loss_vs_score.py         # plots/loss_vs_score.png
 - The search uses `--pass-dtype fp16`: the GRU, the attention, the FFN and the convolution in fp16, and the residual stream in fp32. No line of `pass_precision.json` has this exact policy.
 - The script of `pass_precision.json` is not in the repository, because it reads the frozen copy `code_b1b983e2` and the jobs file of the trial, and it needs a GPU. It is `/home/jupyter/cf_runs/cf-486/bench_precision/bench_pass.py`, with its log `bench_pass.log` (2026-11-29).
 
-## Step 4: the runs
+## Step 4
 
-The user, 2026-11-30 at 09:38 UTC: "Maybe we rescore only the two green run?", then at 09:40 UTC: "You can also rescore tau 0.3 please :)" and "so actually 3 full runs :D". Step 4 scores 3 runs at their 8 stops: the reference (seed 1), `g166b_w320e6f6_ab00_ref_seed2` (seed 2) and the joint loss at tau 0.3 (`g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k`). The attention heads of the 3 runs have the same flags. The ablations keep the scores of the attention head of #482.
+The approval of the user, in the chat:
 
-- The head: 8 blocks with LayerNorm, the cosine rate (5e-4, warm-up of 1,000 steps), 3 rolled latents at a weight of 25%, head seed 20260722 (`b8_w1280_layer_k3_c25_lr5_warm1000_cosine`). Over 3 head seeds on the reference at 166k it has GM-MASE 0.9287 and GM-CRPS 0.6519. The attention head has 0.9303 and 0.6595.
-- The script: `scripts/run_step4.sh`. Each GPU of elisa runs two processes of two stops. One run takes about 4.5 hours on the two GPUs (about 9 GPU-hours).
+- 2026-11-29, 21:33 UTC: "Once you found the right head that equal or beat both gm mase and crps, you can start rescoring the two dark green on it. Then the ablation."
+- 2026-11-30, 09:39 UTC: "Yep, then you can add to the report self review etc."
+- 09:40 UTC: "You can also rescore tau 0.3 please :)" and "so actually 3 full runs :D"
+- 11:47 UTC: "You know what I allow you to rent a machine, to move faster. And then you can start rescoring the ablation ones where the result is uncertain, like No L_Rep, or No DropKey, etc."
+
+The head and the code:
+
+- The head: `b8_w1280_layer_k3_c25_lr5_warm1000_cosine`, head seed 20260722, 30,000 steps of 256 windows. Its flags: `--head-arch resblock --head-hidden-dim 1280 --head-blocks 8 --head-norm layer --head-rollout-depth 3 --head-copy-share 0.25 --lr 5e-4 --warmup-steps 1000 --schedule cosine --pass-dtype fp16 --head-seed 20260722`. The other flags are those of the attention head (`make_jobs.py`).
+- The code: the frozen copy `/home/jupyter/cf_runs/cf-486/code_bad16d85` (commit bad16d85). `scripts/run_step4.sh` of the branch is the same file. After bad16d85, the branch changes 2 trainer files only (the speed record and a refusal). The implementation review of 83306a27 found that these changes move no value of a head.
+- One process trains the heads of 2 stops of one run on one stream. Then it scores each head on the 97 configs (B4). Each GPU of elisa runs 2 processes. The command for one stop:
+
+```bash
+cd /home/jupyter/cf_runs/cf-486/code_bad16d85/reports/2026-11-28_reconstruction_head/scripts
+CODE=/home/jupyter/cf_runs/cf-486/code_bad16d85 STEP4=/home/jupyter/cf_runs/cf-486/step4b SCORE_JOBS=2 \
+  VARIATION=b8_w1280_layer_k3_c25_lr5_warm1000_cosine GPU=0 bash run_step4.sh g166b_w320e6f6_ab00_ref_seed2 166
+```
+
+The runs:
+
+- Done: the two reference trainings, 8 of 8 stops each. Seed 1 (`g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k`) ran from 05:20 to 11:12 UTC on 2026-11-30. Seed 2 (`g166b_w320e6f6_ab00_ref_seed2`) ran from 09:59 to 17:24 UTC.
+- Running at 18:51 UTC: tau 0.3, then the 17 ablations (`step4b/queue_extra.sh` and `step4b/queue_next.sh`, order in `step4b/pieces_next.txt`).
+- The files on elisa, in `/home/jupyter/cf_runs/cf-486/step4b/<run>/`: `heads/<tag>/` (the head `qhead_<tag>_final.pth`, its losses, `gift/all_results.csv`), `results/score_<tag>.txt` (GM-MASE, 4 decimals) and `logs/` (`train_<stops>.log`, the jobs `train_<stops>.jsonl`, `score_<tag>.log`). The tag is `<run>_bb<k>k_h30k_<head>_s20260722`.
+- The box: on the order of the user, the orchestrator rented a box with 8 RTX 5090 GPUs, and it ran step 4 from 12:18 UTC. It stopped at vast credit 0 at about 18:20 UTC with no score, because the head trainer has no resume (its files: `/home/jupyter/cf_runs/cf-486/box/`).
+
+The artefacts, on the CPU, from the report folder:
+
+```bash
+export CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
+nice -n 19 python3 scripts/collect_step4.py --out . /home/jupyter/cf_runs/cf-486/step4b
+nice -n 19 python3 scripts/plot_step4.py
+nice -n 19 python3 scripts/step4_noise.py
+```
+
+- `collect_step4.py` writes `results/step4_scores.csv` and `results/step4_per_config/<run>.csv`. It stops when a GM-MASE does not round to its score file. At 18:55 UTC: 16 stops of 2 runs. The per-config files and `paper/data/gift_eval/seasonal_naive.csv` give each GM value again (largest difference 5e-7, the rounding to 6 decimals). At 166k, seed 1 has the 97 values of the search head with the same head seed, bit for bit (`search_per_config.csv`).
+- `plot_step4.py` draws `plots/step4_reference_curves.png`. When tau 0.3 or an ablation has a score, it also draws `plots/step4_ablation_gm_mase_steps.png` and `plots/step4_ablation_gm_crps_steps.png`. A test with stand-in rows (the attention-head scores of #482) drew the 18 panels.
+- `step4_noise.py` writes `results/step4_noise.csv` with the function `noise()` of #482. For the attention head, it gives the values of #482 again (0.0189 and 0.0132), or it stops.
+- To add the later scores, run the same 3 commands. Give each step-4 folder to `collect_step4.py`.
 
 ## How to run it
 
