@@ -1,52 +1,54 @@
 \section{Results}
 \label{sec:results}
 
-Table~\ref{tab:gift-eval} gives the GM-MASE \chg{and the GM-CRPS of
-our model and of the Moirai-style value-space model of}
-Section~\ref{sec:experiments} \chg{after $166{,}000$
-steps.} \chg{Our model has width $320$, $6$ encoder and $6$ forecaster
+Table~\ref{tab:gift-eval} gives the GM-MASE and the GM-CRPS of
+our model and of the Moirai-style value-space model of
+Section~\ref{sec:experiments} after $166{,}000$
+steps. Our model has width $320$, $6$ encoder and $6$ forecaster
 layers, and a constant learning rate after the warmup. It is the
-reference of}
-Section~\ref{sec:ablation}. \chg{Its scores are the mean of two
-trainings with different seeds, $\pm$ half the noise of one training}
-(Section~\ref{sec:ablation})\chg{; the Moirai-style model has one
+reference of
+Section~\ref{sec:ablation}. Its scores are the mean of two
+trainings with different seeds, $\pm$ half the noise of one training
+(Section~\ref{sec:ablation}); the Moirai-style model has one
 training. In GM-CRPS our model is clearly below the Moirai-style model. In
 GM-MASE it is also below, but the gap is within the noise of one
-training.}
+training.
 
-Figure~\ref{fig:gm-curves} gives the GM-MASE along training. \chg{Our
+Figure~\ref{fig:gm-curves} gives the GM-MASE along training. Our
 learning rate is constant. The Moirai-style model follows a cosine
-schedule to $0$. Our model is below it at every scored stop.}
-\chg{Figure}~\ref{fig:gm-curves-crps} \chg{gives the same curves in
-GM-CRPS.} \chg{Both figures also show the run with the single
-contrastive loss of} Section~\ref{sec:joint-loss}\chg{.}
+schedule to $0$. Our model is below it at every scored stop.
+Figure~\ref{fig:gm-curves-crps} gives the same curves in
+GM-CRPS. Both figures also show the run with the single
+contrastive loss of Section~\ref{sec:joint-loss}.
 Figure~\ref{fig:gift-radar} gives the
-relative MASE of each GIFT-Eval dataset\chg{, and}
-Figure~\ref{fig:gift-radar-crps} \chg{the relative CRPS. Both radars
-also show our model trained with the single contrastive loss of}
+relative MASE of each GIFT-Eval dataset, and
+Figure~\ref{fig:gift-radar-crps} the relative CRPS. Both radars
+also show our model trained with the single contrastive loss of
 Section~\ref{sec:joint-loss}
-\chg{at its best stop.}
+at its best stop. Appendix~\ref{app:horizon} gives the scores of these models
+and of the ablations on each forecast horizon.
 
 % Scores: paper/data/gift_eval/{ours_w320e6f6_seed1_166k,value_space_w384_166k}.csv
 % against seasonal_naive.csv. The by-step curves: paper/data/gm_curves/ (the 320
 % rows come from the reference column of reports/2026-11-27_paper_ablations).
 \begin{table}[t]
   \centering
-  \caption{GM-MASE \chg{and GM-CRPS} on the $97$ configurations of
+  \caption{GM-MASE and GM-CRPS on the $97$ configurations of
     GIFT-Eval. Lower is better, and seasonal naive
     scores $1$. The layers are the encoder layers plus the forecaster
-    layers. \chgb{Our parameter counts leave out the forecast head and
+    layers. Our parameter counts leave out the forecast head and
     the EMA teacher. The Moirai-style count includes its output heads:
-    they are part of the model.} \chgb{Appendix}~\ref{app:parameters}
-    \chgb{gives the exact counts.}}
+    they are part of the model. Appendix~\ref{app:parameters}
+    gives the exact counts.}
   \label{tab:gift-eval}
+  \setlength{\tabcolsep}{5pt}
   \begin{tabular}{lccccc}
     \toprule
-    Model & Width & Layers & Parameters & GM-MASE & \chg{GM-CRPS} \\
+    Model & Width & Layers & Parameters & GM-MASE & GM-CRPS \\
     \midrule
-    Contrastive Forecasting (ours) & \chg{$320$} & \chg{$6 + 6$} & \chg{$15.5$M} & \chg{$0.930 \pm 0.009$} & \chg{$0.663 \pm 0.007$} \\
-    Moirai-style, value space & $384$ & $3 + 3$ & $14.4$M & $0.936$ & \chg{$0.685$} \\
-    \chg{Ours, single contrastive loss} & \chg{$320$} & \chg{$6 + 6$} & \chg{$15.5$M} & \chg{$0.939$} & \chg{$0.681$} \\
+    Latent Forecasting (ours) & $320$ & $6 + 6$ & $15.5$M & $0.930 \pm 0.009$ & $0.663 \pm 0.007$ \\
+    Moirai-style, value space & $384$ & $3 + 3$ & $14.4$M & $0.936$ & $0.685$ \\
+    Ours, single contrastive loss & $320$ & $6 + 6$ & $15.5$M & $0.939$ & $0.681$ \\
     \bottomrule
   \end{tabular}
 % Ours: mean of seeds 1 and 2 at 166k (0.930348/0.929853 MASE, 0.659453/0.665556
@@ -60,17 +62,17 @@ Section~\ref{sec:joint-loss}
   \centering
   \includegraphics[width=0.62\linewidth]{figures/gm_curves.pdf}
   \caption{GM-MASE over the $97$ configurations at each scored
-    \chg{stop: our model (width $320$, $6+6$ layers, constant learning
+    stop: our model (width $320$, $6+6$ layers, constant learning
     rate), the Moirai-style model (width $384$, cosine schedule), and
-    our model with the single contrastive loss.}}
+    our model with the single contrastive loss.}
   \label{fig:gm-curves}
 \end{figure}
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.62\linewidth]{figures/gm_curves_crps.pdf}
-  \caption{\chg{GM-CRPS over the $97$ configurations at each scored
-    stop, for the runs of} Figure~\ref{fig:gm-curves}.}
+  \caption{GM-CRPS over the $97$ configurations at each scored
+    stop, for the runs of Figure~\ref{fig:gm-curves}.}
   \label{fig:gm-curves-crps}
 \end{figure}
 
@@ -83,8 +85,8 @@ Section~\ref{sec:joint-loss}
     of the MASE of the model divided by the MASE of seasonal naive. The
     dotted ring is seasonal naive. Inside the ring is better. The
     hardest datasets are at the top. The legend gives the GM-MASE over
-    the $97$ configurations. \chg{The purple line is our model trained
-    with the single contrastive loss, at its best stop.}}
+    the $97$ configurations. The purple line is our model trained
+    with the single contrastive loss, at its best stop.}
   \label{fig:gift-radar}
 \end{figure}
 
@@ -92,24 +94,24 @@ Section~\ref{sec:joint-loss}
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.92\linewidth]{figures/gift_eval_radar_crps.png}
-  \caption{\chg{Relative CRPS of each GIFT-Eval dataset: the geometric
+  \caption{Relative CRPS of each GIFT-Eval dataset: the geometric
     mean, over the configurations of the dataset, of the CRPS of the
     model divided by the CRPS of seasonal naive. The models, the ring
-    and the order of the datasets are those of}
+    and the order of the datasets are those of
     Figure~\ref{fig:gift-radar}.}
   \label{fig:gift-radar-crps}
 \end{figure}
 
 \subsection{The single contrastive loss}
 
-\chg{We also trained our model with the single contrastive loss of}
-Section~\ref{sec:joint-loss}\chg{.} \chg{This run reaches its best score at $125{,}000$ steps: a GM-MASE of
+We also trained our model with the single contrastive loss of
+Section~\ref{sec:joint-loss}. This run reaches its best score at $125{,}000$ steps: a GM-MASE of
 $0.935$ and a GM-CRPS of $0.675$, close to our model. Later in
-training its score rises again, so} Figures~\ref{fig:gift-radar}
-\chg{and}~\ref{fig:gift-radar-crps} \chg{show it at that stop.}
-\chgb{The best stop is picked on the benchmark itself.} \chg{We
+training its score rises again, so Figures~\ref{fig:gift-radar}
+and~\ref{fig:gift-radar-crps} show it at that stop.
+The best stop is picked on the benchmark itself. We
 understand the convergence of this loss less well than that of our
-recipe, and it needs further study.}
+recipe, and it needs further study.
 
 % The joint run (#425):
 % g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k.

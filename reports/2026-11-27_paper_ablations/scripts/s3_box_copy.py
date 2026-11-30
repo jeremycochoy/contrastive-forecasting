@@ -1,4 +1,4 @@
-"""The S3 copies of an ablation run of #482, sent by the box itself.
+"""The S3 copies of a run of #482 (and of #489), sent by the box itself.
 
 The uplink of elisa is too slow for the checkpoints, so elisa sends no .pth
 bytes. For each file, elisa makes a presigned URL for its key, and the box
@@ -13,6 +13,9 @@ is a whole zip file (the format of torch.save).
         yet goes to S3, then the optimizer file of the newest stop. When the
         record names the two files of the newest stop, the older optimizer
         files of the run leave S3. The backbones stay.
+        --keep-optimizer "125": the optimizer file of these stops also goes to
+        S3, and stays. --every-save: the backbone of each other save too, after
+        these files (#489).
     python3 s3_box_copy.py seed <run> <box> <port>
         Put the newest pair of the run in S3 (a backbone and its optimizer
         file) in the ckpt folder of the run on a new box, with the ETag
@@ -20,9 +23,14 @@ is a whole zip file (the format of torch.save).
         with a .pth file of the run. At a failure it removes both files of
         the pair from the box and ends with exit code 1: start the box only
         after exit code 0.
+    python3 s3_box_copy.py init <run> <box> <port> --step 125 --to-run <cooldown run>
+        Put the pair of the run at this step in the init/ folder of the
+        cooldown run on the box, as <run>_125k.pth and
+        <run>_125k_optimizer.pth (#489). The checks are those of seed.
 
-Keys: s3://model.artifacts/manual/cf_runs/cf-482/<run>/ckpt/<file>. The
-client reads the AWS profile of the pullers (upload_and_delete_pth.py).
+Keys: s3://model.artifacts/manual/cf_runs/<card>/<run>/ckpt/<file>, with
+--card cf-482 as the default. The client reads the AWS profile of the pullers
+(upload_and_delete_pth.py).
 """
 import argparse
 import math
@@ -37,7 +45,8 @@ REGION = "us-west-2"
 EXPIRY = 900                               # s, the life of a presigned URL
 BOX_H = "/workspace/hp64"
 STOPS = (10, 25, 50, 75, 100, 125, 150, 166)
-CKPT_PREFIX = re.compile(r"manual/cf_runs/cf-482/[^/]+/ckpt")
+CARD = "cf-482"
+CKPT_PREFIX = re.compile(r"manual/cf_runs/cf-\d+/[^/]+/ckpt")
 MIB = 1 << 20
 # The part sizes of a multipart upload (upload_and_delete_runs_v2.py): the
 # pullers of round 1 sent the stop backbones in parts.
@@ -84,31 +93,40 @@ def saves(run, names):
             if checkpoint_order(run, n) and n[:-4] + "_optimizer.pth" in names}
 
 
-def stop_saves(run, names, stops):
-    """{step: backbone} of each stop with a whole save. At one step the last
+def last_saves(run, names):
+    """{step: backbone} of each step with a whole save. At one step the last
     start wins, as in the run script and the follower."""
-    found = {}
-    for (step, _), name in sorted(saves(run, names).items()):
-        if step in stops:
-            found[step] = name
-    return found
+    return {step: name for (step, _), name in sorted(saves(run, names).items())}
 
 
-def to_copy(run, names, stops):
-    """The files to copy, in order: the backbone of each stop, then the
-    optimizer file of the newest stop."""
+def stop_saves(run, names, stops):
+    """The ``last_saves`` of the stops."""
+    return {step: name for step, name in last_saves(run, names).items() if step in stops}
+
+
+def optimizers_to_copy(run, names, stops, keep=()):
+    """The optimizer file of the newest stop and of each stop of ``keep``."""
     found = stop_saves(run, names, stops)
-    if not found:
-        return []
-    return [found[k] for k in sorted(found)] + [optimizer_of(found[max(found)])]
+    return [optimizer_of(found[k]) for k in sorted(found) if k in keep or k == max(found)]
+
+
+def to_copy(run, names, stops, keep=(), every=False):
+    """The files to copy, in order: the backbone of each stop, then the
+    ``optimizers_to_copy``. With ``every``, then the backbone of each other
+    save."""
+    found = stop_saves(run, names, stops)
+    out = [found[k] for k in sorted(found)] + optimizers_to_copy(run, names, stops, keep)
+    if every:
+        out += [name for k, name in last_saves(run, names).items() if k not in found]
+    return out
 
 
 def optimizer_of(backbone):
     return backbone[:-4] + "_optimizer.pth"
 
 
-def ckpt_prefix(run):
-    return f"manual/cf_runs/cf-482/{run}/ckpt"
+def ckpt_prefix(run, card=CARD):
+    return f"manual/cf_runs/{card}/{run}/ckpt"
 
 
 # --- The URLs ------------------------------------------------------------------
@@ -237,26 +255,37 @@ def recorded(record):
         return set()
 
 
-def drop_older_optimizers(client, prefix, newest):
+def is_optimizer_of(run, name, steps):
+    """True for the optimizer file of a save at one of the steps, of any start."""
+    order = checkpoint_order(run, name.replace("_optimizer.pth", ".pth"))
+    return name.endswith("_optimizer.pth") and order is not None and order[0] in steps
+
+
+def drop_older_optimizers(client, prefix, newest, keep=()):
     """Delete each optimizer file under the ckpt prefix of a run but the
-    file ``newest``. Returns the deleted keys."""
+    file ``newest`` and the files of the steps of ``keep``. The names in S3
+    give these steps: the folder of a new box does not hold the older saves.
+    Returns the deleted keys."""
     if not CKPT_PREFIX.fullmatch(prefix):
-        raise ValueError(f"{prefix}: not the ckpt prefix of a run of #482")
+        raise ValueError(f"{prefix}: not the ckpt prefix of a run")
+    run = prefix.split("/")[-2]
     older = [f"{prefix}/{name}" for name in s3_objects(client, prefix)
-             if name.endswith("_optimizer.pth") and name != newest]
+             if name.endswith("_optimizer.pth") and name != newest
+             and not is_optimizer_of(run, name, keep)]
     for key in older:
         client.delete_object(Bucket=BUCKET, Key=key)
     return older
 
 
-def copy_poll(box, client, run, stops, box_h, record, log):
+def copy_poll(box, client, run, stops, box_h, record, log, card=CARD, keep=(),
+              every=False):
     """Copy the files of ``to_copy`` that the record does not name, then
     delete the older optimizer files when the record names the newest
     pair."""
-    folder, prefix = f"{box_h}/{run}/ckpt", ckpt_prefix(run)
+    folder, prefix = f"{box_h}/{run}/ckpt", ckpt_prefix(run, card)
     names = box.run(f"ls {shlex.quote(folder)}").stdout.split()
     done = recorded(record)
-    for name in to_copy(run, names, stops):
+    for name in to_copy(run, names, stops, keep, every):
         key = f"{prefix}/{name}"
         if key not in done and copy_file(box, client, key, f"{folder}/{name}", log):
             with open(record, "a") as f:
@@ -264,7 +293,7 @@ def copy_poll(box, client, run, stops, box_h, record, log):
             done.add(key)
     pair = newest_stop_pair(run, names, stops)
     if pair and all(f"{prefix}/{name}" in done for name in pair):
-        older = drop_older_optimizers(client, prefix, pair[1])
+        older = drop_older_optimizers(client, prefix, pair[1], keep)
         if older:
             log(f"{pair[1]}: the newest pair in S3; deleted {older}")
 
@@ -278,35 +307,58 @@ def newest_stop_pair(run, names, stops):
     return found[max(found)], optimizer_of(found[max(found)])
 
 
-# --- The seed of a new box --------------------------------------------------
+# --- The seed of a new box, and of a cooldown ---------------------------------
 
-def seed(box, client, run, box_h, log):
+def seed(box, client, run, box_h, log, card=CARD):
     """Put the newest pair of the run in S3 in its ckpt folder on the box.
     Returns the name of the pair. At a failure no file of the pair stays
     on the box: with a half pair the run script starts from step 0."""
-    folder, prefix = f"{box_h}/{run}/ckpt", ckpt_prefix(run)
+    folder, prefix = f"{box_h}/{run}/ckpt", ckpt_prefix(run, card)
     check_new_box(box, run, box_h, folder)
     held = s3_objects(client, prefix)
     whole = saves(run, held)
     if not whole:
         raise SystemExit(f"no pair of {run} in s3://{BUCKET}/{prefix}/")
-    pair = (whole[max(whole)], optimizer_of(whole[max(whole)]))
+    newest = whole[max(whole)]
+    pair_to_box(box, client, prefix, held, folder,
+                {name: name for name in (newest, optimizer_of(newest))})
+    log(f"{newest[:-4]}: the pair on the box, each ETag = the S3 object; "
+        "the run script resumes from it")
+    return newest[:-4]
+
+
+def init(box, client, run, to_run, step, box_h, log, card=CARD):
+    """Put the pair of the run in S3 at ``step`` (thousands) in the init/
+    folder of the cooldown run ``to_run`` on the box, under the names of the
+    first start. The run script of the cooldown starts from it."""
+    folder, prefix = f"{box_h}/{to_run}/init", ckpt_prefix(run, card)
+    check_new_box(box, to_run, box_h, folder)
+    held = s3_objects(client, prefix)
+    found = last_saves(run, held).get(step)
+    if found is None:
+        raise SystemExit(f"no pair of {run} at {step}k in s3://{BUCKET}/{prefix}/")
+    name = f"{run}_{step}k.pth"
+    pair_to_box(box, client, prefix, held, folder,
+                {found: name, optimizer_of(found): optimizer_of(name)})
+    log(f"{found[:-4]}: the pair on the box in {folder}, each ETag = the S3 object")
+
+
+def pair_to_box(box, client, prefix, held, folder, pair):
+    """Download the 2 files of a pair ({name in S3: name on the box}) to
+    ``folder``. At a failure no file of the pair stays on the box."""
     box.run(f"mkdir -p {shlex.quote(folder)}")
     try:
-        for name in pair:
-            get_to_box(box, client, f"{prefix}/{name}", f"{folder}/{name}", held[name])
+        for name, new in pair.items():
+            get_to_box(box, client, f"{prefix}/{name}", f"{folder}/{new}", held[name])
     except SystemExit:
-        box.run("rm -f " + " ".join(shlex.quote(f"{folder}/{name}{end}")
-                                    for name in pair for end in ("", ".part")))
+        box.run("rm -f " + " ".join(shlex.quote(f"{folder}/{new}{end}")
+                                    for new in pair.values() for end in ("", ".part")))
         raise
-    log(f"{pair[0][:-4]}: the pair on the box, each ETag = the S3 object; "
-        "the run script resumes from it")
-    return pair[0][:-4]
 
 
 def check_new_box(box, run, box_h, folder):
-    """Stop the seed on a box with no successful setup_box.sh of the run, or
-    with a .pth file in the ckpt folder of the run."""
+    """Stop on a box with no successful setup_box.sh of the run, or with a
+    .pth file in ``folder``."""
     setup = box.run(f"cut -d' ' -f1-2 {box_h}/setup_done_{run}").stdout.strip()
     if setup != f"run {run}":
         raise SystemExit(f"no successful setup_box.sh of {run} on the box")
@@ -331,13 +383,20 @@ def get_to_box(box, client, key, path, held):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("cmd", choices=("copy", "seed"))
+    p.add_argument("cmd", choices=("copy", "seed", "init"))
     p.add_argument("run")
     p.add_argument("box", help="the ssh target, root@<ip>")
     p.add_argument("port")
     p.add_argument("--record", help="copy: the record of the S3 copies")
     p.add_argument("--stops", default=" ".join(map(str, STOPS)))
     p.add_argument("--box-h", default=BOX_H, help="the folder of the runs on the box")
+    p.add_argument("--card", default=CARD, help="the folder of the card in manual/cf_runs/")
+    p.add_argument("--keep-optimizer", default="",
+                   help="copy: the stops whose optimizer file goes to S3 and stays")
+    p.add_argument("--every-save", action="store_true",
+                   help="copy: the backbone of each other save too")
+    p.add_argument("--step", type=int, help="init: the step, in thousands")
+    p.add_argument("--to-run", help="init: the cooldown run")
     a = p.parse_args(argv)
     import boto3
     client = boto3.client("s3", region_name=REGION, config=signing_config())
@@ -349,9 +408,14 @@ def main(argv=None):
         if not a.record:
             raise SystemExit("copy needs --record")
         copy_poll(box, client, a.run, {int(s) for s in a.stops.split()}, a.box_h,
-                  a.record, log)
+                  a.record, log, card=a.card,
+                  keep={int(s) for s in a.keep_optimizer.split()}, every=a.every_save)
+    elif a.cmd == "init":
+        if not a.to_run or a.step is None:
+            raise SystemExit("init needs --step and --to-run")
+        init(box, client, a.run, a.to_run, a.step, a.box_h, log, card=a.card)
     else:
-        seed(box, client, a.run, a.box_h, log)
+        seed(box, client, a.run, a.box_h, log, card=a.card)
     return 0
 
 

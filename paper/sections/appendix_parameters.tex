@@ -6,7 +6,7 @@
 % (2,512,784; its speed probe control_probe confirms the count). Sum: 17,974,555.
 % The Moirai-style total is the 14.4M of Table 1. Its five output heads are the
 % linear maps 384 -> 9 p for p in {8,16,32,64,128}: 384*9*248 + 9*248 = 859,320.
-\chgb{The backbone of our model has $15{,}461{,}771$ parameters: the
+The backbone of our model has $15{,}461{,}771$ parameters: the
 patch embedding, the encoder and the forecaster, without the EMA
 teacher. The forecast head has $2{,}512{,}784$ parameters. The
 forecast at inference uses both: $17{,}974{,}555$ parameters. The
@@ -14,7 +14,7 @@ model with the single contrastive loss has the same architecture, so
 the same counts. The Moirai-style model has $14.4$ million
 parameters, with its five patch embeddings and its five output
 heads. The output heads hold about $0.9$ million of them, so the
-model has about $13.5$ million parameters without its heads.}
+model has about $13.5$ million parameters without its heads.
 
 % Backbone rate: the sps lines of the #425 reference train.log (median 1.9; seed 2
 % of #482: 2.1); 166,000 / 1.9 = 87,368 s = 24.3 h. Its card: the box logs of the
@@ -26,11 +26,10 @@ model has about $13.5$ million parameters without its heads.}
 % cf_runs/hp64/box/mpe2x_final_1129/box_files/logs/train.log, median 0.8 sps over
 % 1,660 lines; box repair 11-24 15:31, last log write 11-29 09:52 (114 h);
 % RTX 4080 in setup_mpe2x_1124.log. Half of 115 h: 57 h for 166k steps.
-\chgb{The backbone trains at $1.9$ steps per second on one RTX 5090:
+The backbone trains at $1.9$ steps per second on one RTX 5090:
 about $24$ hours for the $166{,}000$ steps. The forecast head trains
 at $4.8$ steps per second on one RTX 4090: about two hours for its
 $30{,}000$ steps. For the Moirai-style model, we use a second
 training of the same model for $332{,}000$ steps, on one RTX 4080. It
 ran at $0.8$ steps per second for about $115$ hours, so about $57$
-hours for $166{,}000$ steps. The GPUs differ, so the times do not
-compare directly.}
+hours for $166{,}000$ steps.

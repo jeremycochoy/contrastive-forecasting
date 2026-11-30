@@ -1,7 +1,7 @@
-\section{Contrastive Forecasting}
+\section{Latent Forecasting}
 \label{sec:method}
 
-Contrastive Forecasting predicts the next patch of a series in latent
+Latent Forecasting predicts the next patch of a series in latent
 space. The model has three stages: a patch embedding, an encoder and a
 forecaster. A small head, trained after the model, maps the latent
 forecasts back to values. The subsections below define each part, then
@@ -136,12 +136,12 @@ pre-norm residual connection. The convolution follows the observation
 of Elhage et al.~\citep{elhage2021circuits} that a short-range
 depthwise convolution lets induction-head-like circuits form without
 the second attention layer that the canonical induction circuit
-requires. \chg{Our model has $6$ encoder layers and $6$ forecaster
-layers} (Section~\ref{sec:experiments}).
+requires. Our model has $6$ encoder layers and $6$ forecaster
+layers (Section~\ref{sec:experiments}).
 The initialisation follows muP~\citep{yang2022mup}. The base model has
-width $64$ and $3$ layers in each stack\chg{. At our width $320$, the
+width $64$ and $3$ layers in each stack. At our width $320$, the
 muP rules scale the learning rate of the hidden weights by
-$64 / 320$.} Each weight starts at the PyTorch initialisation
+$64 / 320$. Each weight starts at the PyTorch initialisation
 times a factor that depends on its class:
 \[
   \text{input}\ \times 0.3, \qquad
@@ -150,17 +150,17 @@ times a factor that depends on its class:
 \]
 The input weights are the projections of the patch embedding, and the
 output weights write the output of the last layer of each stack. The
-residual branches of a stack of $L$ layers are multiplied by $3 / L$\chg{,
-so by $1 / 2$ in each of our stacks of $6$ layers}.
+residual branches of a stack of $L$ layers are multiplied by $3 / L$,
+so by $1 / 2$ in each of our stacks of $6$ layers.
 
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/arch_block.pdf}
-  \caption{\chg{The model (top), and the block of the encoder and
-    the forecaster (bottom).} LN is a layer
-    normalisation. A stack repeats the block $L$ times (\chg{$6$ in the
-    encoder and $6$ in the forecaster}), then puts its output on the sphere
+  \caption{The model (top), and the block of the encoder and
+    the forecaster (bottom). LN is a layer
+    normalisation. A stack repeats the block $L$ times ($6$ in the
+    encoder and $6$ in the forecaster), then puts its output on the sphere
     of radius $\sqrt{\dmodel}$. A dashed box marks a dropout of $0.1$.
     DropKey and dropout act only during training.}
   \label{fig:block}
@@ -282,23 +282,23 @@ $\kappa$, and up to a scale and a constant, each term $2 - 2\cos(f, h^T)$ is thu
 the teacher latent under a von Mises--Fisher distribution centred on
 the forecast: $\mathcal{L}_{\mathrm{align}}$ is a cross-entropy on the
 sphere. This is the next-token objective of a language model.
-\chgb{$\mathcal{L}_{\mathrm{align}}$ has no negatives: SIGReg and
-$\mathcal{L}_{\mathrm{rep}}$ prevent the collapse.}
+$\mathcal{L}_{\mathrm{align}}$ has no negatives: SIGReg and
+$\mathcal{L}_{\mathrm{rep}}$ prevent the collapse.
 
-\paragraph{A single contrastive loss.}
+\paragraph{Contrastive Forecasting: a single contrastive loss.}
 \label{sec:joint-loss}
-\chgb{Our recipe trains with a contrastive loss on the representation,
+Our recipe trains with a contrastive loss on the representation,
 $\mathcal{L}_{\mathrm{rep}}$, and an alignment loss on the forecasts,
-$\mathcal{L}_{\mathrm{align}}$.} \chg{As a variant of the recipe,
+$\mathcal{L}_{\mathrm{align}}$. As a variant of the recipe,
 we also train our model with one single contrastive loss in their
 place,
-$\mathcal{L}_{\mathrm{contrastive}}$: one InfoNCE}\chgb{-style}\chg{ fraction for each forecast distance, with every
-key and every target from the EMA teacher.} \chg{For the anchor
+$\mathcal{L}_{\mathrm{contrastive}}$: one InfoNCE-style fraction for each forecast distance, with every
+key and every target from the EMA teacher. For the anchor
 $(b, t)$ and the distance $d$, the forecast pair ties
 $f^{(d-1)}_{b,t}$ to $h^T_{b,t+d}$, the representation pair ties
-$h_{b,t}$ to $h^T_{b,t}$, and both pairs sit in the numerator:}
+$h_{b,t}$ to $h^T_{b,t}$, and both pairs sit in the numerator:
 \begin{equation*}
-  \mathcal{L}_{\mathrm{contrastive}} \;=\; \sum_{d=1}^{4}\;
+  \mathcal{L}_{\mathrm{contrastive}} = \sum_{d=1}^{4}
   -\frac{1}{|\mathcal{A}_d|} \sum_{(b,t) \in \mathcal{A}_d}
   \log \frac{e^{\mathrm{sim}(f^{(d-1)}_{b,t},\, h^T_{b,t+d}) / \tau}
    + e^{\mathrm{sim}(h_{b,t},\, h^T_{b,t}) / \tau}}
@@ -306,17 +306,17 @@ $h_{b,t}$ to $h^T_{b,t}$, and both pairs sit in the numerator:}
    + e^{\mathrm{sim}(h_{b,t},\, h^T_{b,t}) / \tau}
    + \sum_{q,\,k} e^{\mathrm{sim}(q,\, k) / \tau}},
 \end{equation*}
-\chg{with the temperature $\tau = 0.3$ and $\mathcal{A}_d$ the
+with the temperature $\tau = 0.3$ and $\mathcal{A}_d$ the
 anchors with a real patch at distance $d$. The inner sum runs over
 the queries of all the anchors at time $t$ and over their negative
 keys: the keys of $\mathcal{L}_{\mathrm{rep}}$, the teacher latents
 $h^T_{b',t+d}$ of the other series, and the forecast
 $f^{(d-1)}_{b,t+1}$ of the next patch of the same series. All the
 anchors at time $t$ share this sum, as in
-$\mathcal{L}_{\mathrm{rep}}$.} \chg{The loss keeps the two SIGReg
-terms of} Equation~\eqref{eq:loss-total} \chg{and replaces
+$\mathcal{L}_{\mathrm{rep}}$. The loss keeps the two SIGReg
+terms of Equation~\eqref{eq:loss-total} and replaces
 $0.1\, \mathcal{L}_{\mathrm{rep}} + 10\, \mathcal{L}_{\mathrm{align}}$
-with $\mathcal{L}_{\mathrm{contrastive}}$, at weight $1$.}
+with $\mathcal{L}_{\mathrm{contrastive}}$, at weight $1$.
 
 
 \subsection{Forecast head}
@@ -328,7 +328,7 @@ transformer (Figure~\ref{fig:head-block}) with $2$ layers, width
 $\dmodel$, $n_{\mathrm{head}} = 8$ attention heads and no positional
 encoding. For each input token, a linear map gives $9$ quantiles, at
 the levels $0.1, 0.2, \ldots, 0.9$, of the $W$ values of one patch. The
-head has \chgb{$2{,}512{,}784$} parameters.
+head has $2{,}512{,}784$ parameters.
 
 \begin{figure}[t]
   \centering
@@ -364,8 +364,8 @@ loss, and the head keeps the early anchors that the backbone losses
 skip (Section~\ref{sec:normalisation}). A dropout of $0.1$ applies
 in its blocks during training, at the same places as in the backbone
 (Section~\ref{sec:forecaster}). Section~\ref{sec:experiments} gives
-its optimiser settings. \chg{Appendix}~\ref{app:head-no-attn} \chg{compares this head
-with a head that reads one forecast latent and has no attention.}
+its optimiser settings. Appendix~\ref{app:head-no-attn} compares this head
+with a head that reads one forecast latent and has no attention.
 
 \begin{figure}[t]
   \centering
