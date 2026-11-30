@@ -1,0 +1,6 @@
+0 jobs -> cf_runs/cf-486/trial/logs/train.jsonl.new
+[11-28 23:12:39] [cf-486] SKIP train: each head has its final file
+1 jobs -> cf_runs/cf-486/trial/logs/probe.jsonl.new
+[11-28 23:12:39] [cf-486] train probe: 1 heads, 500 steps, cuda 0, code cf_runs/cf-486/code_b1b983e2 -> cf_runs/cf-486/trial/logs/probe.log
+[11-28 23:14:28] [cf-486] train probe: rc=0
+[11-28 23:14:28] [cf-486] TRAIN_END rc=0

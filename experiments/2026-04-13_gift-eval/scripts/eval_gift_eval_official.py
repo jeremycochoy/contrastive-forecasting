@@ -78,6 +78,7 @@ from src.forecasting_head import (
     head_bank_sizes,
     native_value_head,
     reconstruct_windows,
+    ResidualBlockQuantileHead,
     ROLLOUT_FEEDBACKS,
     rollout_steps,
     windows_per_pass,
@@ -767,9 +768,24 @@ def block_config_head(blocks, config_name, freq):
 
 def build_eval_head(head_sd, forecast_len, args):
     """An empty head of the kind ``head_sd`` holds, decoding
-    ``forecast_len`` values: GRU, linear probe or transformer, point,
-    quantile or Gaussian, read off the keys and the output width."""
+    ``forecast_len`` values: GRU, linear probe, residual block or
+    transformer, point, quantile or Gaussian, read off the keys and the
+    output width."""
     head_config = dict(HEAD_CONFIG)
+    # #486: the names of the layers of the block are its own.
+    if "residual_layer.weight" in head_sd:
+        hidden = head_sd["hidden_layer.0.weight"].shape[0]
+        blocks = 1 + len({k.split(".")[1] for k in head_sd
+                          if k.startswith("latent_blocks.")})
+        norm = ("sphere" if "latent_sphere" in head_sd else
+                "final" if "final_norm" in head_sd else
+                "layer" if "norm.weight" in head_sd else "none")
+        width = f"{hidden}" if blocks == 1 else f"{blocks} x {hidden}"
+        print(f"  [eval] auto-detected residual block head (hidden {width}"
+              f"{'' if norm == 'none' else f', norm {norm}'})")
+        return ResidualBlockQuantileHead(
+            H=head_config["H"], forecast_len=forecast_len, hidden_dim=hidden,
+            num_blocks=blocks, norm=norm, gated="gate_layer.weight" in head_sd)
     head_config['forecast_len'] = forecast_len
     # Auto-detect quantile vs MSE: forecast_head.weight shape distinguishes
     #   MSE     : (forecast_len,                hidden_dim or H)
@@ -1101,6 +1117,7 @@ def load_models(args, device):
 
 
 def main():
+    started = time.time()
     args = parse_args()
     device = torch.device(args.device)
     # The eval spent 75% of its time in gluonts, on the seasonal error of the
@@ -1333,6 +1350,8 @@ def main():
         tee("=" * 90)
 
     print(f"Summary saved to {summary_path}")
+    print(f"Wall time of the eval: {time.time() - started:.1f} s, "
+          f"{count} configs")
 
 
 if __name__ == "__main__":

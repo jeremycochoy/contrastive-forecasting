@@ -1,0 +1,118 @@
+The dry run of the trial scripts on the CPU of elisa, 2026-11-28, with the real backbone and the real stream.
+
+== DEVICE=cpu STEPS=4 BATCH=8 PROBE_STEPS=3 train_trial.sh
+15 jobs -> dry_run/logs/train.jsonl
+[11-28 19:35:04] [cf-486] train train: 15 heads, 4 steps, cpu , code /tmp/contrastive-forecasting-486 -> dry_run/logs/train.log
+[11-28 19:35:45] [cf-486] train train: rc=0
+1 jobs -> dry_run/logs/probe.jsonl
+[11-28 19:35:45] [cf-486] train probe: 1 heads, 3 steps, cpu , code /tmp/contrastive-forecasting-486 -> dry_run/logs/probe.log
+[11-28 19:36:24] [cf-486] train probe: rc=0
+[11-28 19:36:24] [cf-486] TRAIN_END rc=0
+rc=0
+
+== the lines [shared] of its log
+[shared] latent runs: 15, backbone passes in a step: 1
+[shared] 1 steps: 0.03 steps/s since the start, 0.03 steps/s over the last 1, 0.5 job steps/s, the stream took 98% of that time, 0.00 GiB on the GPU (a CPU run)
+[shared] done
+
+== EVAL_DEVICE=cpu, 2 configs, SCORE_JOBS=3, score_trial.sh
+[11-28 19:36:24] [cf-486] score: 15 heads, 3 at once, device=cpu configs=2 filter=^(hospital|us_births/M)/short$ fbs=64
+[11-28 19:37:16] [cf-486] score <run>_bb166k_h4_block_s20260723: 2.2189 (52 s)
+[11-28 19:37:16] [cf-486] score <run>_bb166k_h4_block_s20260722: 2.1335 (52 s)
+[11-28 19:37:20] [cf-486] score <run>_bb166k_h4_block_s20260724: 2.1892 (56 s)
+[11-28 19:38:07] [cf-486] score <run>_bb166k_h4_block_wide_s20260722: 2.2582 (51 s)
+[11-28 19:38:08] [cf-486] score <run>_bb166k_h4_block_wide_s20260723: 1.9743 (52 s)
+[11-28 19:38:12] [cf-486] score <run>_bb166k_h4_block_wide_s20260724: 2.3983 (52 s)
+[11-28 19:38:54] [cf-486] score <run>_bb166k_h4_block_k3_s20260722: 2.1473 (47 s)
+[11-28 19:38:58] [cf-486] score <run>_bb166k_h4_block_k3_s20260723: 2.2211 (50 s)
+[11-28 19:38:59] [cf-486] score <run>_bb166k_h4_block_k3_s20260724: 2.2052 (47 s)
+[11-28 19:39:39] [cf-486] score <run>_bb166k_h4_block_wide_k3_s20260722: 2.2766 (45 s)
+[11-28 19:39:43] [cf-486] score <run>_bb166k_h4_block_wide_k3_s20260723: 1.9977 (45 s)
+[11-28 19:39:45] [cf-486] score <run>_bb166k_h4_block_wide_k3_s20260724: 2.4091 (46 s)
+[11-28 19:40:25] [cf-486] score <run>_bb166k_h4_linear_s20260722: 1.8208 (46 s)
+[11-28 19:40:27] [cf-486] score <run>_bb166k_h4_linear_s20260723: 1.9729 (44 s)
+[11-28 19:40:28] [cf-486] score <run>_bb166k_h4_linear_s20260724: 1.9466 (43 s)
+[11-28 19:40:28] [cf-486] SCORE_END rc=0
+rc=0
+
+== compile_trial.py (rc=0): results/trial_variations.csv (heads of 4 steps, 2 configs)
+variation,heads,params,gm_mase,gm_mase_std,gm_crps,gm_crps_std,train_loss,train_loss_std,train_loss_f0,train_loss_f0_std,compute_steps_per_second,compute_steps_per_second_std,eval_seconds,eval_seconds_std
+block,3,195168,2.18054,0.0433258,3.02512,0.091375,0.408406,0.00457752,0.408406,0.00457752,3.8797,0.0540755,45.8667,2.10792
+block_wide,3,641568,2.21026,0.216045,2.91069,0.0778324,0.385933,0.00248927,0.385933,0.00248927,3.801,0.0234502,44.9,0.9
+block_k3,3,195168,2.19122,0.0388399,3.04618,0.0905713,0.406917,0.00366417,0.41113,0.00461977,2.24421,0.00109094,41.4667,1.6773
+block_wide_k3,3,641568,2.22779,0.210018,2.94499,0.0798086,0.387746,0.000594635,0.390892,0.00266544,2.12133,0.0102866,39.2,0.953939
+linear,3,46224,1.91344,0.0812638,2.91695,0.121389,0.411832,0.00236345,0.411832,0.00236345,3.96094,0.00565072,38.4,1.05357
+control,1,2512784,0.930348,,0.659453,,0.165306,,0.165306,,2.02691,,660.2,
+
+
+The dry run of fix round 2 (cf_runs/cf-486/checks/dry_run2.sh), from a frozen copy of commit 1d4553e2, on the CPU of elisa, 2026-11-28. The real backbone, and a local test corpus in place of the Hub.
+
+== DEVICE=cpu STEPS=4 BATCH=8 PROBE_STEPS=3 train_trial.sh, local corpus
+15 jobs -> dry_run2/logs/train.jsonl.new
+[11-28 20:39:24] [cf-486] train train: 15 heads, 4 steps, cpu , code dry_run2/code -> dry_run2/logs/train.log
+[11-28 20:39:34] [cf-486] train train: rc=0
+1 jobs -> dry_run2/logs/probe.jsonl.new
+[11-28 20:39:34] [cf-486] train probe: 1 heads, 3 steps, cpu , code dry_run2/code -> dry_run2/logs/probe.log
+[11-28 20:39:41] [cf-486] train probe: rc=0
+[11-28 20:39:41] [cf-486] TRAIN_END rc=0
+rc=0
+== the lines [shared] of its log
+[shared] latent runs: 15, backbone passes in a step: 1
+[shared] 1 steps: 0.72 steps/s since the start, 0.72 steps/s over the last 1, 10.9 job steps/s, the stream took 18% of that time, 0.00 GiB on the GPU (a CPU run)
+[shared] done
+[shared] 1 steps: 1.29 steps/s since the start, 1.29 steps/s over the last 1, 1.3 job steps/s, the stream took 32% of that time, 0.00 GiB on the GPU (a CPU run)
+[shared] done
+== a second start: no head trains again
+0 jobs -> dry_run2/logs/train.jsonl.new
+[11-28 20:39:41] [cf-486] SKIP train: each head has its final file
+0 jobs -> dry_run2/logs/probe.jsonl.new
+[11-28 20:39:41] [cf-486] SKIP probe: each head has its final file
+[11-28 20:39:41] [cf-486] TRAIN_END rc=0
+rc=0
+== EVAL_DEVICE=cpu, 2 configs, SCORE_JOBS=3, score_trial.sh
+[11-28 20:39:41] [cf-486] score: 15 heads, 3 at once, device=cpu configs=2 filter=^(hospital|us_births/M)/short$ fbs=64
+[11-28 20:40:35] [cf-486] score <run>_bb166k_h4_block_s20260722: 2.1870 (54 s)
+[11-28 20:40:37] [cf-486] score <run>_bb166k_h4_block_s20260723: 2.2032 (56 s)
+[11-28 20:40:38] [cf-486] score <run>_bb166k_h4_block_s20260724: 2.0815 (57 s)
+[11-28 20:41:33] [cf-486] score <run>_bb166k_h4_block_wide_s20260722: 2.1246 (58 s)
+[11-28 20:41:35] [cf-486] score <run>_bb166k_h4_block_wide_s20260724: 2.2910 (57 s)
+[11-28 20:41:39] [cf-486] score <run>_bb166k_h4_block_wide_s20260723: 2.0898 (62 s)
+[11-28 20:42:31] [cf-486] score <run>_bb166k_h4_block_k3_s20260722: 2.2023 (58 s)
+[11-28 20:42:33] [cf-486] score <run>_bb166k_h4_block_k3_s20260723: 2.2033 (58 s)
+[11-28 20:42:34] [cf-486] score <run>_bb166k_h4_block_k3_s20260724: 2.1196 (55 s)
+[11-28 20:43:27] [cf-486] score <run>_bb166k_h4_block_wide_k3_s20260722: 2.1182 (56 s)
+[11-28 20:43:29] [cf-486] score <run>_bb166k_h4_block_wide_k3_s20260723: 2.1243 (56 s)
+[11-28 20:43:31] [cf-486] score <run>_bb166k_h4_block_wide_k3_s20260724: 2.2967 (57 s)
+[11-28 20:44:21] [cf-486] score <run>_bb166k_h4_linear_s20260722: 1.7906 (54 s)
+[11-28 20:44:26] [cf-486] score <run>_bb166k_h4_linear_s20260723: 1.9366 (57 s)
+[11-28 20:44:27] [cf-486] score <run>_bb166k_h4_linear_s20260724: 1.9166 (56 s)
+[11-28 20:44:27] [cf-486] SCORE_END rc=0
+rc=0
+== compile_trial.py --steps 4: it must stop
+The trial is not complete:
+  block_s20260722: 2 configs, not 97
+  block_s20260723: 2 configs, not 97
+  block_s20260724: 2 configs, not 97
+  block_wide_s20260722: 2 configs, not 97
+  block_wide_s20260723: 2 configs, not 97
+  block_wide_s20260724: 2 configs, not 97
+  block_k3_s20260722: 2 configs, not 97
+  block_k3_s20260723: 2 configs, not 97
+  block_k3_s20260724: 2 configs, not 97
+  block_wide_k3_s20260722: 2 configs, not 97
+  block_wide_k3_s20260723: 2 configs, not 97
+  block_wide_k3_s20260724: 2 configs, not 97
+  linear_s20260722: 2 configs, not 97
+  linear_s20260723: 2 configs, not 97
+  linear_s20260724: 2 configs, not 97
+rc=1
+== compile_trial.py --steps 4 --configs 2
+15 heads of 2 configs and the control head -> dry_run2/report
+rc=0
+variation,heads,params,gm_mase,gm_mase_std,gm_crps,gm_crps_std,train_loss,train_loss_std,train_loss_f0,train_loss_f0_std,compute_steps_per_second,compute_steps_per_second_std,eval_seconds,eval_seconds_std
+block,3,195168,2.15723,0.0660583,2.73671,0.0376536,0.414626,0.00339902,0.414626,0.00339902,3.12308,0.0160137,48.2667,1.66533
+block_wide,3,641568,2.16846,0.107515,2.52788,0.0582586,0.39461,0.00360242,0.39461,0.00360242,3.02113,0.0686824,50.9333,2.13854
+block_k3,3,195168,2.17503,0.0480324,2.73983,0.0343749,0.408832,0.00540577,0.415978,0.00334407,1.85377,0.024712,49.6333,1.24231
+block_wide_k3,3,641568,2.17975,0.101293,2.55222,0.0626152,0.391111,0.00534469,0.396295,0.0036724,1.74467,0.0300788,49.2,0.655744
+linear,3,46224,1.88125,0.0791808,2.7007,0.122561,0.429361,0.00586982,0.429361,0.00586982,3.16549,0.00496632,48.4333,1.5695
+control,1,2512784,0.930348,,0.659453,,0.165306,,0.165306,,1.71952,,660.2,

@@ -144,6 +144,12 @@ python scripts/recover.py --device cuda --model-path model.pth --epochs 20000
 - [`docs/model_spec_flags.md`](docs/model_spec_flags.md) — `--batch-size`,
   which counts every row of a step, and `--crossfade-triplets-on-top`.
 
+### Head flags
+
+- [`docs/residual_block_head.md`](docs/residual_block_head.md):
+  `--head-arch resblock`, a head that reads one forecast latent, and the
+  flags that train several heads on one backbone pass.
+
 ### Evaluation flags
 
 - [`docs/forecast_batch_size.md`](docs/forecast_batch_size.md):

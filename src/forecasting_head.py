@@ -425,6 +425,101 @@ class LinearQuantileForecastingHead(nn.Module):
         return flat.view(BC, T, self.num_quantiles, self.forecast_len)
 
 
+# The norms of the residual blocks of a ResidualBlockQuantileHead.
+BLOCK_NORMS = ("none", "layer", "final", "sphere")
+
+
+class LatentResidualBlock(nn.Module):
+    """One residual layer on a latent, as the FFN layer of a transformer:
+    ``x + output_layer(SiLU(hidden_layer(norm(x))))``. ``norm`` is a LayerNorm
+    or nothing. ``gated`` (SwiGLU): the hidden units are the product of the
+    SiLU and a linear gate. The dropout is on the hidden units and on the
+    output."""
+
+    def __init__(self, H, hidden, norm="none", dropout=0.0, gated=False):
+        super().__init__()
+        self.norm = nn.LayerNorm(H) if norm == "layer" else nn.Identity()
+        self.hidden_layer = nn.Sequential(nn.Linear(H, hidden), nn.SiLU(),
+                                          nn.Dropout(dropout))
+        self.output_layer = nn.Linear(hidden, H)
+        self.dropout = nn.Dropout(dropout)
+        self.gate_layer = nn.Linear(H, hidden) if gated else None
+
+    def forward(self, x):
+        hidden = gated_hidden(self.hidden_layer, self.gate_layer,
+                              self.norm(x))
+        return x + self.dropout(self.output_layer(hidden))
+
+
+def gated_hidden(hidden_layer, gate_layer, x):
+    """The hidden units of a residual block: ``hidden_layer(x)``, times the
+    linear ``gate_layer(x)`` when the block has one."""
+    hidden = hidden_layer(x)
+    return hidden if gate_layer is None else hidden * gate_layer(x)
+
+
+class ResidualBlockQuantileHead(nn.Module):
+    """The residual block of TimesFM as a decoder of one latent (#486): the
+    block of the TimesFM patch encoder (#482) in the other direction.
+
+    out = output_layer(SiLU(hidden_layer(norm(x)))) + residual_layer(x).
+    With ``num_blocks`` N > 1, N - 1 :class:`LatentResidualBlock` of the same
+    hidden width come before it, and each one adds to the latent, as in a
+    transformer. ``norm`` (:data:`BLOCK_NORMS`): 'none', 'layer' (a LayerNorm
+    before each block, on its branch), 'final' (the same, and the last
+    LayerNorm is on the linear branch too) or 'sphere' (after each latent
+    block, the latent goes back to the norm sqrt(H)). ``dropout`` is in each
+    block. ``gated`` is the SwiGLU of each block, also the last one.
+    The output at position t depends on the latent at position t only. The
+    hidden width is ``hidden_dim``, H by default. The module names are the
+    names of TimesFM, so the keys of a head file name this head.
+
+    Input:  (B*C, T, H)
+    Output: (B*C, T, num_quantiles, forecast_len)
+    """
+
+    def __init__(self, H=512, forecast_len=16, hidden_dim=None,
+                 quantile_levels=QUANTILE_LEVELS, num_blocks=1, norm="none",
+                 dropout=0.0, gated=False):
+        super().__init__()
+        self.forecast_len = forecast_len
+        self.quantile_levels = list(quantile_levels)
+        self.num_quantiles = len(self.quantile_levels)
+        hidden, out = hidden_dim or H, forecast_len * self.num_quantiles
+        self.hidden_layer = nn.Sequential(nn.Linear(H, hidden), nn.SiLU(),
+                                          nn.Dropout(dropout))
+        self.output_layer = nn.Linear(hidden, out)
+        self.residual_layer = nn.Linear(H, out)
+        pre_norm = "layer" if norm in ("layer", "final") else "none"
+        self.norm = nn.Identity() if pre_norm == "none" else nn.LayerNorm(H)
+        self.latent_blocks = nn.ModuleList(
+            LatentResidualBlock(H, hidden, pre_norm, dropout, gated)
+            for _ in range(num_blocks - 1))
+        self.gate_layer = nn.Linear(H, hidden) if gated else None
+        # Buffers, so the keys of a head file name these two forms too.
+        self.register_buffer("latent_sphere", torch.tensor(True)
+                             if norm == "sphere" else None)
+        self.register_buffer("final_norm", torch.tensor(True)
+                             if norm == "final" else None)
+
+    def forward(self, x):
+        for block in self.latent_blocks:
+            x = block(x)
+            if self.latent_sphere is not None:
+                x = x * (math.sqrt(x.shape[-1]) / x.norm(
+                    dim=-1, keepdim=True).clamp_min(1e-12))
+        branch = self.norm(x)
+        hidden = gated_hidden(self.hidden_layer, self.gate_layer, branch)
+        flat = (self.output_layer(hidden)
+                + self.residual_layer(x if self.final_norm is None else branch))
+        return flat.unflatten(-1, (self.num_quantiles, self.forecast_len))
+
+    def decode_from(self, seq, start):
+        """The decode of the latents from position ``start`` on
+        (:func:`_b_variant_decode`). It reads no latent before ``start``."""
+        return self(seq[:, start:])
+
+
 def quantile_loss(predicted, target, quantile_levels=QUANTILE_LEVELS):
     """Pinball loss summed over quantiles, averaged over the rest.
 
@@ -1848,7 +1943,8 @@ def _b_variant_decode(head, e_ctx, rolled_f, n_ctx):
     output at position i → values of p[i].
 
     A block head (:mod:`src.block_head`) decodes the rolled latents in
-    blocks of k (``decode_from``): ``(BC, m / k, Q, P)``.
+    blocks of k (``decode_from``): ``(BC, m / k, Q, P)``. The residual block
+    decodes each rolled latent alone (``decode_from`` too).
 
     Args:
         head: ForecastingHead
@@ -1997,7 +2093,7 @@ def forecast_B4(backbone, head, x_context, horizon, device):
 
     is_quantile = isinstance(
         head, (QuantileForecastingHead, LinearQuantileForecastingHead,
-               TransformerQuantileForecastingHead,
+               ResidualBlockQuantileHead, TransformerQuantileForecastingHead,
                TransformerGaussianForecastingHead))
 
     with torch.no_grad():
