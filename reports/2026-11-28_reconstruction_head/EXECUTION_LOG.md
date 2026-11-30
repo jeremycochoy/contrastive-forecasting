@@ -134,6 +134,28 @@ The candidates are the heads with 3 seeds in rounds 5 to 7, and the 4-block and 
 
 The selection uses the same GIFT-Eval benchmark as step 4, so the report states it.
 
+### Search artefacts
+
+Written on 2026-11-30 on the CPU, from the 7 folders of the search. Run from the report folder:
+
+```bash
+export CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
+B=/home/jupyter/cf_runs/cf-486
+S="$B/search $B/search2 $B/search3 $B/search4 $B/search5 $B/search6 $B/search7"
+python3 scripts/compile_search.py --out . $S  # results/search_scores.csv
+python3 scripts/collect_search.py --out . $S  # results/search_losses.csv, search_per_config.csv
+cp $B/bench_precision/pass.json results/pass_precision.json
+python3 scripts/plot_search_scores.py         # plots/search_scores.png
+python3 scripts/plot_search_losses.py         # plots/search_loss_curves.png
+python3 scripts/plot_loss_vs_score.py         # plots/loss_vs_score.png
+```
+
+- `search_scores.csv` has 45 heads (27 variations) and the attention head. Each has the 97 configs.
+- `src/gift_scores.py` gives each GM value of `search_scores.csv` again from `search_per_config.csv` and `paper/data/gift_eval/seasonal_naive.csv` (largest difference 2.2e-16). The mean of the last 10 rows of `search_losses.csv` is `train_loss` (largest difference 2.1e-7).
+- `pass_precision.json`: for each precision of the frozen backbone pass, and passes of 128 or 256 rows, the median time of one step of 256 windows (`ms`), the time of the GRU patch encoder in it (`gru_ms`), the peak memory (`peak_gib`), and the cosine and the relative difference of the latents f against fp32 + TF32 with 128 rows. The windows are random walks with a season, not the stream.
+- The search uses `--pass-dtype fp16`: the GRU, the attention, the FFN and the convolution in fp16, and the residual stream in fp32. No line of `pass_precision.json` has this exact policy.
+- The script of `pass_precision.json` is not in the repository, because it reads the frozen copy `code_b1b983e2` and the jobs file of the trial, and it needs a GPU. It is `/home/jupyter/cf_runs/cf-486/bench_precision/bench_pass.py`, with its log `bench_pass.log` (2026-11-29).
+
 ## Step 4: the runs
 
 The user, 2026-11-30 at 09:38 UTC: "Maybe we rescore only the two green run?", then at 09:40 UTC: "You can also rescore tau 0.3 please :)" and "so actually 3 full runs :D". Step 4 scores 3 runs at their 8 stops: the reference (seed 1), `g166b_w320e6f6_ab00_ref_seed2` (seed 2) and the joint loss at tau 0.3 (`g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k`). The attention heads of the 3 runs have the same flags. The ablations keep the scores of the attention head of #482.

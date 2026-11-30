@@ -1264,14 +1264,15 @@ def test_a_head_with_its_final_file_gets_no_job(make_jobs, tmp_path):
     ("b4_w848_layer_gate_lr5_warm1000_cosine", "4 blocks, width 848, "
      "LayerNorm, SwiGLU, rate 5e-4, warm-up, cosine rate"),
     ("b2_w1280_sphere_gate_drop10_k3_c25_wsd", "2 blocks, sphere, SwiGLU, "
-     "dropout 0.1, 3 rolled latents, copies 25%, final decay of the rate")])
+     "dropout 0.1, 3 rolled latents (25%), final decay of the rate"),
+    ("b4_w1280_layer_k1", "4 blocks, LayerNorm, 1 rolled latent (50%)"),
+    ("b1_w1280_final_k3", "1 block, final LayerNorm, 3 rolled latents (75%)")])
 def test_the_plot_of_the_search_labels_each_part_of_a_name(make_jobs, name,
                                                            text):
     plot = load_script("plot_search_losses")
     assert make_jobs.SEARCH.fullmatch(name)
     assert plot.label(name) == text
-    assert ("--heads <title>=<base folder>:<variation>,<variation>"
-            in plot.__doc__)
+    assert "--heads <title>=<variation>,<variation>" in plot.__doc__
 
 
 def test_the_shell_scripts_name_the_heads_as_the_jobs_do(make_jobs):
