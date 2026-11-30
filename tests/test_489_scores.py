@@ -165,6 +165,43 @@ def test_the_rule_at_166k_reads_each_stop_from_50k(tmp_path, better, verdict):
     assert st.decision(scored(tmp_path, **scores), 166) == verdict
 
 
+BETTER = (0.90, 0.63)  # under the mean of the 2 trainings minus the noise at each stop from 50k
+
+
+@pytest.mark.parametrize("beyond, expected", [
+    (ALL_STOPS, ("better", [50, 75, 100, 125, 150, 166], [])),
+    (ALL_STOPS[1:], ("no clear difference", [75, 100, 125, 150, 166], [])),
+    ((), ("no clear difference", [], []))])
+def test_the_verdict_of_482_needs_each_stop_from_50k(tmp_path, beyond, expected):
+    lines = scored(tmp_path, **{k: BETTER if k in beyond else EQUAL for k in ALL_STOPS})
+    assert st.verdict_482(lines, "gm_mase") == expected
+
+
+def test_the_verdict_of_482_is_worse_with_each_stop_above_the_threshold(tmp_path):
+    lines = scored(tmp_path, **{k: (0.98, 0.70) for k in ALL_STOPS})
+    assert st.verdict_482(lines, "gm_crps") == ("worse", [], [50, 75, 100, 125, 150, 166])
+
+
+def test_the_floor_mirrors_the_threshold(tmp_path):
+    lines = scored(tmp_path, k50=EQUAL)
+    for metric, _ in st.METRICS:
+        noise = 2 * st.NOISE[metric]
+        assert st.threshold(lines, metric, 50) - st.floor(lines, metric, 50) == pytest.approx(noise)
+
+
+def test_the_verdict_of_482_waits_for_each_stop_from_50k(tmp_path):
+    assert st.verdict_482(scored(tmp_path, k50=BETTER, k75=BETTER), "gm_mase") is None
+
+
+def test_the_command_prints_the_verdict_of_482(tmp_path, capsys):
+    for name in ALL_STOPS:
+        write_result(tmp_path / "ff", RUN, int(name[1:]), *(BETTER if name != "k50" else EQUAL))
+    st.main(["--ff", str(tmp_path / "ff"), "--out", str(tmp_path / "report")])
+    out = capsys.readouterr().out
+    assert ("GM-MASE: no clear difference. Under the mean minus the noise at 5 of 6 stops "
+            "(75k, 100k, 125k, 150k, 166k), above the mean plus the noise at 0 of 6 (no stop)") in out
+
+
 def test_the_command_prints_the_rule_and_the_plain_reading(tmp_path, capsys):
     for name, (mase, crps) in dict(k50=WORSE, k75=WORSE).items():
         write_result(tmp_path / "ff", RUN, int(name[1:]), mase, crps)

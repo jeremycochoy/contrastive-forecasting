@@ -37,3 +37,7 @@ GM-MASE: not worse (50k 0.9302 at or under 0.9547, 75k 0.9155 at or under 0.9555
 GM-CRPS: not worse (50k 0.6643 at or under 0.6743, 75k 0.6586 at or under 0.6779, 100k 0.6503 at or under 0.6799, 125k 0.6536 at or under 0.6817, 150k 0.6472 at or under 0.6773, 166k 0.6480 at or under 0.6758)
 
 Information only: 4 of 16 scores are above both dark green seeds (all the stops, with no margin)
+
+Verdict of #482 (a gap to the mean of the 2 dark green trainings beyond the noise of one training, on the same side, at each stop from 50k on)
+GM-MASE: no clear difference. Under the mean minus the noise at 3 of 6 stops (75k, 100k, 125k), above the mean plus the noise at 0 of 6 (no stop)
+GM-CRPS: no clear difference. Under the mean minus the noise at 4 of 6 stops (100k, 125k, 150k, 166k), above the mean plus the noise at 0 of 6 (no stop)

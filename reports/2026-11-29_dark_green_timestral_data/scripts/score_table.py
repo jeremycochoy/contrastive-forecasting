@@ -15,6 +15,9 @@ threshold at each stop of a gate. The threshold is the mean of the two dark gree
 the noise of one training (NOISE), at 4 decimals. The gate at 75k reads 50k and 75k. The gate at
 166k reads the 6 stops from 50k on. The run stops at 75k, or gets no cooldown at 166k, only when
 both metrics are worse. The script prints the verdict. A person decides.
+Last, it prints the verdict of #482 on the whole training for each metric: "better" or "worse"
+only when the score is beyond the noise on the same side at each of the 6 stops from 50k on,
+else "no clear difference", with the stops beyond the noise on each side.
 
 Output: results/scores.csv (series, run, stop_k, gm_mase, gm_crps, configs).
 Usage: python3 score_table.py [--ff <score folder>] [--out <report folder>]
@@ -136,6 +139,29 @@ def is_worse(lines, metric, stops):
     return None if found is None else all(score > limit for score, limit in found.values())
 
 
+def floor(lines, metric, k):
+    """The mean of the 2 dark green scores at a stop minus the noise of one training: the mirror
+    of the threshold, with the same rounding."""
+    one, two = (Decimal(f"{seed[k]:.4f}") for seed in seeds(lines, metric))
+    total = (one + two) / 2 - Decimal(str(NOISE[metric]))
+    return float(total.quantize(Decimal("0.0001"), ROUND_HALF_UP))
+
+
+def verdict_482(lines, metric):
+    """The verdict of #482 on the whole training: (word, stops under the floor, stops above the
+    threshold) over the 6 stops from 50k on, or None when one of them has no score. The word is
+    "better" or "worse" only when each of the 6 stops is beyond the noise on the same side."""
+    stops = GATES[166][0]
+    run = values(lines, "Timestral data", metric)
+    if not all(k in run for k in stops):
+        return None
+    low = [k for k in stops if round(run[k], 4) < floor(lines, metric, k)]
+    high = [k for k in stops if round(run[k], 4) > threshold(lines, metric, k)]
+    word = ("better" if len(low) == len(stops) else "worse" if len(high) == len(stops)
+            else "no clear difference")
+    return word, low, high
+
+
 def decision(lines, gate):
     """The verdict of a gate, or None when a stop of the gate has no score."""
     stops, both_worse, other = GATES[gate]
@@ -186,6 +212,27 @@ def print_rule(lines):
     sides = [r["side"] for metric, _ in METRICS for r in comparison(lines, metric)]
     print(f"\nInformation only: {sides.count('above both')} of {len(sides)} scores are above both "
           "dark green seeds (all the stops, with no margin)")
+    print_verdict(lines)
+
+
+def print_verdict(lines):
+    """The verdict of #482 for each metric, with the stops beyond the noise on each side."""
+    print("\nVerdict of #482 (a gap to the mean of the 2 dark green trainings beyond the noise of "
+          "one training, on the same side, at each stop from 50k on)")
+    for metric, name in METRICS:
+        found = verdict_482(lines, metric)
+        if found is None:
+            print(f"{name}: a stop from 50k on has no score")
+            continue
+        word, low, high = found
+        print(f"{name}: {word}. Under the mean minus the noise at {len(low)} of 6 stops "
+              f"({stop_names(low)}), above the mean plus the noise at {len(high)} of 6 "
+              f"({stop_names(high)})")
+
+
+def stop_names(stops):
+    """The stops as '75k, 100k', or 'no stop'."""
+    return ", ".join(f"{k}k" for k in stops) or "no stop"
 
 
 def write_csv(lines, path):
