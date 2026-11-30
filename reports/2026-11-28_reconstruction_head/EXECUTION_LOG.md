@@ -136,7 +136,7 @@ The selection uses the same GIFT-Eval benchmark as step 4, so the report states 
 
 ## Step 4: the runs
 
-The user, 2026-11-30 at 09:38 UTC: "Maybe we rescore only the two green run?" Step 4 scores the two dark green runs only: the reference (seed 1) and `g166b_w320e6f6_ab00_ref_seed2` (seed 2), at the 8 stops each. The ablations and the run with tau 0.3 keep the scores of the attention head of #482.
+The user, 2026-11-30 at 09:38 UTC: "Maybe we rescore only the two green run?", then at 09:40 UTC: "You can also rescore tau 0.3 please :)" and "so actually 3 full runs :D". Step 4 scores 3 runs at their 8 stops: the reference (seed 1), `g166b_w320e6f6_ab00_ref_seed2` (seed 2) and the joint loss at tau 0.3 (`g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k`). The attention heads of the 3 runs have the same flags. The ablations keep the scores of the attention head of #482.
 
 - The head: 8 blocks with LayerNorm, the cosine rate (5e-4, warm-up of 1,000 steps), 3 rolled latents at a weight of 25%, head seed 20260722 (`b8_w1280_layer_k3_c25_lr5_warm1000_cosine`). Over 3 head seeds on the reference at 166k it has GM-MASE 0.9287 and GM-CRPS 0.6519. The attention head has 0.9303 and 0.6595.
 - The script: `scripts/run_step4.sh`. Each GPU of elisa runs two processes of two stops. One run takes about 4.5 hours on the two GPUs (about 9 GPU-hours).
