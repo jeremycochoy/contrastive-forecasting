@@ -6,9 +6,9 @@ each 100 steps, for the head seed 20260722 of each variation. One column for
 each group of heads. The first row has the loss, and the second row the loss
 minus the loss of the attention head. Each point is the mean of 500 steps. All
 heads read one stream, so the difference of two heads at one step is on the
-same batches. After the warm-up (step 2,000), the highest point above the
-range of the second row gets a triangle, and the figure gives its step and its
-height. Each variation keeps its color in all columns.
+same batches. After the warm-up (step 2,000), each point above the range of
+the second row gets a triangle, and the figure gives its step and its height.
+Each variation keeps its color in all columns.
 
 Usage:
     python3 plot_search_losses.py [--losses <csv>] [--out <png>] \\
@@ -100,16 +100,14 @@ def difference(values, control):
 
 
 def mark_high(ax, name, color, steps, values):
-    """A triangle at the top of the panel at the highest point after START,
-    when it is above the range. The text of the point goes to the list of the
-    panel."""
-    late = [i for i, step in enumerate(steps) if step > START]
-    top = max(late, key=values.__getitem__)
-    if values[top] > LOW[1]:
-        ax.plot([steps[top]], [LOW[1] * 0.97], marker="^", ms=8, color=color,
-                mec="white", clip_on=False, zorder=6)
-        ax.high = getattr(ax, "high", []) + [
-            f"{name}: +{values[top]:.3f} at step {steps[top]:,.0f}"]
+    """A triangle at the top of the panel at each point after START that is
+    above the range. The text of each point goes to the list of the panel."""
+    for i, step in enumerate(steps):
+        if step > START and values[i] > LOW[1]:
+            ax.plot([step], [LOW[1] * 0.97], marker="^", ms=8, color=color,
+                    mec="white", clip_on=False, zorder=6)
+            ax.high = getattr(ax, "high", []) + [
+                f"{name}: +{values[i]:.3f} at step {step:,.0f}"]
 
 
 def style(ax):
