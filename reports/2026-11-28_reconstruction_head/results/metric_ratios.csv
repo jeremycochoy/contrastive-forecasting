@@ -1,0 +1,17 @@
+ratio,metric,term,configs,value,low,high
+block_wide_k3 / block_wide,gm_mase,all,97,1.0065,1.0012,1.0126
+block_wide_k3 / block_wide,gm_mase,short,55,1.0121,1.0032,1.0218
+block_wide_k3 / block_wide,gm_mase,medium,21,0.9977,0.9932,1.0017
+block_wide_k3 / block_wide,gm_mase,long,21,1.0010,0.9977,1.0046
+block_wide_k3 / block_wide,gm_crps,all,97,0.9931,0.9860,1.0003
+block_wide_k3 / block_wide,gm_crps,short,55,1.0018,0.9908,1.0129
+block_wide_k3 / block_wide,gm_crps,medium,21,0.9791,0.9702,0.9873
+block_wide_k3 / block_wide,gm_crps,long,21,0.9846,0.9749,0.9934
+block / block_wide,gm_mase,all,97,1.0028,1.0009,1.0048
+block / block_wide,gm_mase,short,55,1.0043,1.0011,1.0077
+block / block_wide,gm_mase,medium,21,1.0013,0.9993,1.0045
+block / block_wide,gm_mase,long,21,1.0004,0.9988,1.0022
+block / block_wide,gm_crps,all,97,1.0020,1.0003,1.0038
+block / block_wide,gm_crps,short,55,1.0039,1.0012,1.0068
+block / block_wide,gm_crps,medium,21,0.9997,0.9978,1.0019
+block / block_wide,gm_crps,long,21,0.9991,0.9970,1.0014

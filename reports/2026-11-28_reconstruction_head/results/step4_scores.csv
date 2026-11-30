@@ -1,0 +1,17 @@
+series,run,stop_k,gm_mase,gm_crps,configs
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,10,1.018251,0.707254,97
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,25,0.969955,0.679758,97
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,50,0.952997,0.663343,97
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,75,0.949296,0.665376,97
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,100,0.952366,0.665940,97
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,125,0.951687,0.667124,97
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,150,0.952256,0.668059,97
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,166,0.939290,0.662570,97
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,10,1.020293,0.701013,97
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,25,0.970228,0.676205,97
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,50,0.946540,0.664018,97
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,75,0.943721,0.658379,97
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,100,0.933753,0.656689,97
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,125,0.941060,0.663942,97
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,150,0.937843,0.658020,97
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,166,0.927433,0.652094,97
