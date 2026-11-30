@@ -1,0 +1,6 @@
+# The time of the synthetic rows of a batch (#489, A2): scripts/time_rows.py on elisa (CPU, OMP_NUM_THREADS=3), load average 44.62 on 32 cores.
+# The rows take more than 10 ms, thus a thread makes the batches (PrefetchIterator), as in Timestral.
+26 composite rows: median 8.6 ms, mean 8.8 ms, largest 18.3 ms (200 batches)
+26 crossfade rows: median 14.1 ms, mean 15.9 ms, largest 41.0 ms (200 batches)
+the synthetic rows of a batch: median 22.9 ms, mean 24.7 ms, largest 50.7 ms (200 batches)
+the wait of the trainer for a batch (steps of 0.35 s): median 0.3 ms, mean 0.5 ms, largest 5.6 ms (60 batches)

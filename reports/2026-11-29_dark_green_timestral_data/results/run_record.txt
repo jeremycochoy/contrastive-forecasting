@@ -1,0 +1,38 @@
+# The run record of g166b_w320e6f6_timestral_mix (#489), from its logs on elisa (read only). scripts/run_record.py writes it.
+
+## supervise.log (/home/jupyter/cf_runs/cf-489/g166b_w320e6f6_timestral_mix/logs_box/supervise.log): each line
+2026-11-29T17:09:56Z supervise: start 1 of 20
+2026-11-30T10:55:26Z supervise: the trainer ended with code 0
+2026-11-30T10:57:26Z supervise: the 166k checkpoint exists, end
+
+## train.log (/home/jupyter/cf_runs/cf-489/g166b_w320e6f6_timestral_mix/logs_box/train.log): the settings and the data mix
+Training for 166000 steps, bs=256, lr=0.001, T=4096, C=1, mix_ratio=0.1, freq_emb_dim=3, seasonality_emb_dim=3, mixup_p=0.3, rev_norm_kind=ewma(span=128), patch_stats=none, encoder_type=gru
+Data: MIX 80% HF + 10% synth (composite) + 10% crossfade + 0 triplet(s)=0 rows, hf_bs=204, synth_bs=26, cross_bs=26, total_bs=256
+Data: the real rows are Salesforce/GiftEvalPretrain (#419), uni2ts sampling, 1,024-value windows, left zero padding, frequency vocabulary v2, stream seed [20260520, 0]
+Data: each crossfade row blends 2 rows of the real rows and the composite rows (#489), synthetic seed [20270520, 0]
+
+## train.log: the end of the training
+Done in 17.8h. Best gap=0.2290 at step 134000, Best loss=13.7571 at step 1200
+
+## train.log: the count of the lines that match a pattern (2733 lines)
+HTTP 401: 0 (pattern HTTP 401\b|\b401 Client Error)
+HTTP 403: 0 (pattern HTTP 403\b|\b403 Client Error)
+HTTP 429: 0 (pattern HTTP 429\b|\b429 Client Error)
+lines of the stream module: 0 (pattern \[gift_pretrain\])
+failed range reads (each one read again): 0 (pattern failed, try \d+/)
+retries of a chunk: 0 (pattern failed, retry \d+/)
+NaN (any case): 0 (pattern (?i)\bnan\b)
+tracebacks: 0 (pattern Traceback)
+a bare 401, 403 or 429 that is not an HTTP answer: 2 lines
+  timing: data=3.4ms  fwd=223.1ms  bwd=202.6ms  total=429.9ms
+  timing: data=3.2ms  fwd=221.9ms  bwd=203.4ms  total=429.2ms
+
+## the log of the follower (/home/jupyter/cf_runs/cf-489/ff/results_box_tsmix/follow_g166b_w320e6f6_timestral_mix.log): the WAVE_END line of each stop
+[11-29 18:58:21] [freq_family g166b_w320e6f6_timestral_mix 10k] WAVE_END rc=0
+[11-29 20:44:48] [freq_family g166b_w320e6f6_timestral_mix 25k] WAVE_END rc=0
+[11-29 23:25:44] [freq_family g166b_w320e6f6_timestral_mix 50k] WAVE_END rc=0
+[11-30 02:03:04] [freq_family g166b_w320e6f6_timestral_mix 75k] WAVE_END rc=0
+[11-30 04:43:14] [freq_family g166b_w320e6f6_timestral_mix 100k] WAVE_END rc=0
+[11-30 07:21:19] [freq_family g166b_w320e6f6_timestral_mix 125k] WAVE_END rc=0
+[11-30 10:00:01] [freq_family g166b_w320e6f6_timestral_mix 150k] WAVE_END rc=0
+[11-30 11:24:55] [freq_family g166b_w320e6f6_timestral_mix 166k] WAVE_END rc=0

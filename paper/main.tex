@@ -17,12 +17,31 @@
 \usepackage{graphicx}
 \usepackage{placeins}
 
+% Review marks: \chg{...} light green, \chgb{...} light blue, in the PDF
+% and in the paper view. The arXiv version of 2026-11-30 has no mark left.
+% A build with NOCHG defined shows the text with no mark:
+%   latexmk -pdf -jobname=main_nochg \
+%     -pdflatex='pdflatex %O "\def\NOCHG{1}\input{%S}"' main.tex
+\usepackage{soul}
+\definecolor{chggreen}{RGB}{214,241,214}
+\sethlcolor{chggreen}
+% \chgb{...}: the marks of the review round of 2026-11-30, light blue.
+\definecolor{chgblue}{RGB}{214,228,241}
+\ifdefined\NOCHG
+  \DeclareRobustCommand{\chg}[1]{#1}
+  \DeclareRobustCommand{\chgb}[1]{#1}
+\else
+  \DeclareRobustCommand{\chg}[1]{\hl{#1}}
+  \DeclareRobustCommand{\chgb}[1]{\begingroup\sethlcolor{chgblue}\hl{#1}\endgroup}
+\fi
+
 % The width of the model: the size of each latent and of each transformer
 % stream, the d_model of a standard transformer.
 \newcommand{\dmodel}{d_{\mathrm{model}}}
 
 
-\title{Contrastive Forecasting: Initial Technical Report}
+\title{Don't Forecast the Noise: Latent-Space Pretraining for
+  Time-Series Foundation Models}
 
 \author{%
   Jeremy Sylvain Cochoy \\
@@ -71,6 +90,21 @@
 
 \bibliographystyle{plainnat}
 \bibliography{references}
+
+
+\appendix
+\input{sections/appendix_ablation_curves}
+
+
+\FloatBarrier
+\input{sections/appendix_head}
+
+\FloatBarrier
+\input{sections/appendix_parameters}
+
+\FloatBarrier
+\input{sections/appendix_horizon}
+
 
 
 

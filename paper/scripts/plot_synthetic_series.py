@@ -27,6 +27,7 @@ T = 1024
 BOUND = 0.95
 BURN_IN = 200
 BLUE, VERMILLION, INK, MUTED = "#0072B2", "#D55E00", "#222222", "#888888"
+PURPLE = "#CC79A7"
 
 
 def clip_l1(c):
@@ -74,10 +75,44 @@ def crossfade(rng, a, b):
     return (1 - s) * a + s * b
 
 
-def _wide(rng):
-    mid = rng.uniform(0, T)
-    width = T * np.exp(rng.uniform(np.log(1 / 128), 0))
-    return 0.35 * T < mid < 0.65 * T and width > 0.4 * T
+def plot_crossfade(a, b):
+    """C copies A up to k, blends A into B from k to 2k, then copies B.
+
+    k = T/3: one draw of the training distribution (midpoint T/2, width
+    T/3), picked so that the three parts are easy to see.
+    """
+    k = T // 3
+    t = np.arange(T)
+    s = np.clip((t - k) / k, 0.0, 1.0)
+    c = (1 - s) * a + s * b
+    fig, (ax, axs) = plt.subplots(
+        2, 1, figsize=(3.9, 2.3), sharex=True,
+        gridspec_kw={"height_ratios": [3, 1], "hspace": 0.12})
+    for x in (ax, axs):
+        x.axvspan(k, 2 * k, color="#eeeeee", lw=0)
+        x.tick_params(labelsize=6, colors=MUTED)
+        x.set_xlim(0, T)
+    # A and B thin and faint. C is thick and takes the colour of the
+    # series it copies: blue where C = A, vermillion where C = B, and a
+    # mix of the two (purple) in the transition.
+    ax.plot(t, a, color=BLUE, lw=0.6, alpha=0.6, label="A")
+    ax.plot(t, b, color=VERMILLION, lw=0.6, alpha=0.6, label="B")
+    for lo, hi, col, lab in ((0, k, BLUE, "crossfade C"), (k, 2 * k, PURPLE, None),
+                             (2 * k, T, VERMILLION, None)):
+        ax.plot(t[lo:hi + 1], c[lo:hi + 1], color=col, lw=1.4, label=lab)
+    top = ax.get_ylim()[1]
+    for x0, txt, col in ((k / 2, "C = A", BLUE), (1.5 * k, "transition", PURPLE),
+                         (2.5 * k, "C = B", VERMILLION)):
+        ax.text(x0, top, txt, ha="center", va="top", fontsize=7, color=col)
+    axs.plot(t, s, color=INK, lw=1.0)
+    axs.set_ylim(-0.1, 1.1)
+    axs.set_yticks([0, 1])
+    axs.set_ylabel("$s_t$", fontsize=7)
+    axs.set_xlabel("step", fontsize=7)
+    fig.subplots_adjust(left=0.1, right=0.98, top=0.97, bottom=0.17)
+    fig.savefig(OUT_DIR / "synthetic_crossfade.pdf")
+    plt.close(fig)
+    print(f"wrote {OUT_DIR / 'synthetic_crossfade.pdf'}")
 
 
 def main():
@@ -87,11 +122,6 @@ def main():
     # generator. Both at zero mean and unit variance, as in training.
     a = zscore(s1)
     b = zscore(forked_arma(np.random.default_rng(11))[0][0])
-    # A draw with a wide transition near the middle, so that the figure
-    # shows the blend (the training draw is the same distribution).
-    seed = next(k for k in range(1000)
-                if _wide(np.random.default_rng(k)))
-    c = crossfade(np.random.default_rng(seed), a, b)
     t = np.arange(T)
 
     plt.rcParams.update({"font.size": 8, "legend.handlelength": 1.6,
@@ -116,14 +146,8 @@ def main():
         ax.axvline(fork, color=MUTED, lw=0.6, ls=":")
         ax.legend(frameon=False, fontsize=7, loc="lower left")
 
-    def blend(ax):
-        ax.plot(t, a, color=BLUE, lw=0.8, alpha=0.7, label="A")
-        ax.plot(t, b, color=VERMILLION, lw=0.8, alpha=0.7, label="B")
-        ax.plot(t, c, color=INK, lw=1.0, label="crossfade C")
-        ax.legend(frameon=False, fontsize=7, loc="lower right", ncol=3)
-
     save(forked, "synthetic_forked_arma.pdf")
-    save(blend, "synthetic_crossfade.pdf")
+    plot_crossfade(a, b)
 
 if __name__ == "__main__":
     main()

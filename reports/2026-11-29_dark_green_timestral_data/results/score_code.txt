@@ -1,0 +1,29 @@
+# The score code of the run (#489): /home/jupyter/cf_runs/cf-489/ff_code_842eb5eb (branch run/cf-489-heads, 842eb5eb), made by scripts/make_head_code.sh.
+# It is the score code of the 13 rows of #482 (ff_code_f14b0a5e) with the empty token accepted. The head trainer: train_heads_tf32.py, md5 6d3a59a1.
+
+## diff -rq ff_code_f14b0a5e ff_code_842eb5eb (with no __pycache__)
+Files /home/jupyter/cf_runs/cf-482/ff_code_f14b0a5e/DEPLOYED_COMMIT and /home/jupyter/cf_runs/cf-489/ff_code_842eb5eb/DEPLOYED_COMMIT differ
+Files /home/jupyter/cf_runs/cf-482/ff_code_f14b0a5e/experiments/hf_token.txt and /home/jupyter/cf_runs/cf-489/ff_code_842eb5eb/experiments/hf_token.txt differ
+Files /home/jupyter/cf_runs/cf-482/ff_code_f14b0a5e/reports/2026-08-08_rollout_depth/scripts/head_eval_bb.sh and /home/jupyter/cf_runs/cf-489/ff_code_842eb5eb/reports/2026-08-08_rollout_depth/scripts/head_eval_bb.sh differ
+Files /home/jupyter/cf_runs/cf-482/ff_code_f14b0a5e/reports/2026-10-10_frequency_family_head/scripts/run_wave.sh and /home/jupyter/cf_runs/cf-489/ff_code_842eb5eb/reports/2026-10-10_frequency_family_head/scripts/run_wave.sh differ
+
+## the change of the 2 scripts
+--- f14b0a5e reports/2026-08-08_rollout_depth/scripts/head_eval_bb.sh
++++ 842eb5eb reports/2026-08-08_rollout_depth/scripts/head_eval_bb.sh
+@@ -171 +171,2 @@
+-[ -n "$HF_TOKEN" ] || { echo "ABORT: empty HF_TOKEN" >&2; exit 2; }
++# An empty token file: no token, and the reads of the Hub are anonymous (#489).
++[ -f "$WT/experiments/hf_token.txt" ] || { echo "ABORT: no Hugging Face token file in $WT/experiments" >&2; exit 2; }
+--- f14b0a5e reports/2026-10-10_frequency_family_head/scripts/run_wave.sh
++++ 842eb5eb reports/2026-10-10_frequency_family_head/scripts/run_wave.sh
+@@ -218 +218,2 @@
+-  [ -s "$CODE/experiments/hf_token.txt" ] || { log "ABORT: no Hugging Face token in $CODE/experiments"; return 1; }
++  # An empty file: no token, and the reads of the Hub are anonymous (#489).
++  [ -f "$CODE/experiments/hf_token.txt" ] || { log "ABORT: no Hugging Face token file in $CODE/experiments"; return 1; }
+
+## DEPLOYED_COMMIT
+a416b3ae + #489 patch 842eb5eb21a7a78fe7f1dd9acf12e492c0acf1e3
+
+## the token files of the 2 code folders (bytes)
+0 /home/jupyter/cf_runs/cf-489/code_65d4c937/experiments/hf_token.txt
+0 /home/jupyter/cf_runs/cf-489/ff_code_842eb5eb/experiments/hf_token.txt

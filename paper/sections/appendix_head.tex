@@ -1,0 +1,33 @@
+\section{A head without attention}
+\label{app:head-no-attn}
+
+The forecast head of Section~\ref{sec:forecast-head} reads
+the latents of all the past patches. We also trained a head that
+reads one forecast latent and nothing else. It is a stack of $8$
+residual blocks of TimesFM~\citep{das2024timesfm}, with a
+hidden width of $1280$ and a layer normalisation before each
+block. The stack runs in the other direction: one latent gives the
+$9$ quantiles of its patch. The head trains on the frozen backbone
+with the data and the budget of the forecast head, and also on the
+three rolled latents, which carry a quarter of the loss.
+
+Figure~\ref{fig:gm-curves-head} gives the GM-MASE of our
+model at each scored stop, with each head. The two heads are close
+from $100{,}000$ steps on, except at $150{,}000$. At the last stop
+the head without attention scores $0.9274$, against $0.9303$ for the
+forecast head. The gap is largest at the early stops.
+
+% The head-without-attention scores: elisa cf_runs/cf-486/step4b/<ref run>/
+% results/score_*_h30k_b8_w1280_layer_k3_c25_lr5_warm1000_cosine_s20260722.txt
+% (#486 step 4; the head of the search: 8 blocks, hidden 1280, pre-LayerNorm,
+% 3 rolled latents at 25% of the loss; docs/residual_block_head.md on PR #487).
+% The forecast-head rows are the (320, ours) rows of
+% data/gm_curves/gm_mase_by_step.csv, as in Figure 2.
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.62\linewidth]{figures/gm_curves_head.pdf}
+  \caption{GM-MASE of our model at each scored stop, with the
+    forecast head of Section~\ref{sec:forecast-head} and with
+    the head without attention of Appendix~\ref{app:head-no-attn}.}
+  \label{fig:gm-curves-head}
+\end{figure}

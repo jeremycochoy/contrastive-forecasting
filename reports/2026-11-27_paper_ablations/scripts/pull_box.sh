@@ -15,6 +15,7 @@
 # ff/results_box_<short>/, and, for each new score of this run, its eval folder
 # (with machine.txt) into ff/heads/eval/<tag>/ and then its score file into
 # ff/results/. The file stop_pull_<short> in CF/logs ends it.
+# S3_ARGS gives more options to s3_box_copy.py copy (#489: another card, all the saves).
 #   RUN=<run> SHORT=<short> LABEL=<label> ID=<vast id> BOX=root@<ip> BOX_PORT=<port> \
 #     setsid -f nohup bash pull_box.sh >> $CF/logs/pull_<short>.log 2>&1 < /dev/null
 set -uo pipefail
@@ -22,6 +23,7 @@ CF="${CF:-/home/jupyter/cf_runs/cf-482}"; FF=$CF/ff
 RUN="${RUN:?}"; SHORT="${SHORT:?}"; LABEL="${LABEL:?}"; ID="${ID:?}"
 BOX="${BOX:?}"; BOX_PORT="${BOX_PORT:?}"; MAX_HOURS="${MAX_HOURS:-48}"
 STOPS="${STOPS:-10 25 50 75 100 125 150 166}"
+S3_ARGS="${S3_ARGS:-}"
 PY="${PY:-/home/jupyter/rnd/.venv/bin/python3}"  # boto3
 H="${BOX_H:-/workspace/hp64}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -37,7 +39,7 @@ while [ "$(date +%s)" -lt "$end" ] && [ ! -e "$CF/logs/stop_pull_$SHORT" ]; do
   timeout 1200 rsync -a --partial --exclude='*.pth' -e "$XS" "$BOX:$H/$RUN/ckpt/" "$CKPT/" < /dev/null \
     || log "pull of ckpt failed (rc $?)"
   timeout 3600 "$PY" "$HERE/s3_box_copy.py" copy "$RUN" "$BOX" "$BOX_PORT" --stops "$STOPS" \
-    --box-h "$H" --record "$CF/$RUN/s3_box_record.tsv" || log "S3 copy failed (rc $?); next poll"
+    --box-h "$H" --record "$CF/$RUN/s3_box_record.tsv" $S3_ARGS || log "S3 copy failed (rc $?); next poll"
   timeout 600 rsync -a -e "$XS" "$BOX:$H/$RUN/logs/" "$CF/$RUN/logs_box/" < /dev/null \
     || log "pull of logs failed (rc $?)"
   timeout 600 rsync -a --exclude 'evalslots/' -e "$XS" "$BOX:$H/ff/results/" "$MIRROR/" < /dev/null \
