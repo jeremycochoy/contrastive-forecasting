@@ -224,7 +224,8 @@ check_inputs(){
   [ -f "$RUNNER" ] || { log "ABORT: no runner at $RUNNER. Run deploy.sh."; return 1; }
   [ -f "$TRAINER" ] || { log "ABORT: no shared trainer at $TRAINER. Run deploy.sh."; return 1; }
   [ -f "$COLLECT" ] || { log "ABORT: no collect script at $COLLECT. Run deploy.sh."; return 1; }
-  [ -s "$CODE/experiments/hf_token.txt" ] || { log "ABORT: no Hugging Face token in $CODE/experiments"; return 1; }
+  # An empty file: no token, and the reads of the Hub are anonymous (#489).
+  [ -f "$CODE/experiments/hf_token.txt" ] || { log "ABORT: no Hugging Face token file in $CODE/experiments"; return 1; }
   [ -d "$GIFT_EVAL" ] || { log "ABORT: no GIFT-Eval data at $GIFT_EVAL"; return 1; }
   [[ "$EXPECT" =~ ^[0-9]+$ ]] \
     || { log "ABORT: FF_EVAL_FILTER needs FF_EVAL_EXPECT, the count of its configs"; return 1; }

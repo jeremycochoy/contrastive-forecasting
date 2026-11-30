@@ -201,7 +201,8 @@ export PYTHONPATH="$WT" PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export GIFT_EVAL="${GIFT_EVAL:-$HOME/workspaces/gift-eval-data}"
 export HF_TOKEN="$(cat "$WT/experiments/hf_token.txt" 2>/dev/null)"
 export HUGGING_FACE_HUB_TOKEN="$HF_TOKEN"
-[ -n "$HF_TOKEN" ] || { echo "ABORT: empty HF_TOKEN" >&2; exit 2; }
+# An empty token file: no token, and the reads of the Hub are anonymous (#489).
+[ -f "$WT/experiments/hf_token.txt" ] || { echo "ABORT: no Hugging Face token file in $WT/experiments" >&2; exit 2; }
 
 log(){ echo "[$(date '+%m-%d %H:%M:%S')] [$TAG] $*" | tee -a "$LOG" "$RES/stops.log"; }
 
