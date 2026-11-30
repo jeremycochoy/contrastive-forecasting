@@ -111,6 +111,7 @@ class MeanStdNorm(nn.Module):
         self.mean, self.stdev, self.pad_mask = loc.float(), torch.sqrt(var + 1e-5).float(), pad
         return ((x - self.mean) / self.stdev).masked_fill(pad, 0.0)
 
+
 # ----------------------------------------------------------------------------- patch encoders
 
 class GRUEncoder(nn.Module):
@@ -401,9 +402,10 @@ class Backbone(nn.Module):
     def update_teacher(self, tau):
         """theta_T <- tau * theta_T + (1 - tau) * theta_S. At tau = 0 the teacher takes the
         student weights (ablation row 11)."""
-        pairs = zip([*self.teacher_input_to_latent.parameters(), *self.teacher_encoder_layers.parameters()],
-                    [*self.transformer.input_to_latent.parameters(), *self.transformer.encoder_layers.parameters()])
-        for t, s in pairs:
+        teacher = [*self.teacher_input_to_latent.parameters(), *self.teacher_encoder_layers.parameters()]
+        student = [*self.transformer.input_to_latent.parameters(),
+                   *self.transformer.encoder_layers.parameters()]
+        for t, s in zip(teacher, student):
             if tau == 0.0:
                 t.copy_(s)
             else:
@@ -553,7 +555,8 @@ def config_of(state):
         ("gru.weight_ih_l0", "residual_layer.weight")))
     heads = [k for k in keys if k.startswith("value_heads.") and k.endswith(".weight")]
     return dict(width=width, heads=width // state["transformer.encoder_layers.0.q_norm.weight"].shape[0],
-                encoder_layers=count("transformer.encoder_layers."), forecaster_layers=count("transformer.layers."),
+                encoder_layers=count("transformer.encoder_layers."),
+                forecaster_layers=count("transformer.layers."),
                 patch_embedding="gru" if any(".gru." in k for k in keys) else "timesfm",
                 conv=0 if conv is None else conv.shape[-1], sphere="transformer.latent_sphere" in keys,
                 norm="instance" if "rev_norm.mean_std_scaling" in keys else "ewma", patch_sizes=tuple(sizes),
@@ -568,7 +571,8 @@ def load_backbone(path, device="cpu", dtype="bf16"):
     model = Backbone(**config_of(state), dtype=dtype)
     for name, layer in model.named_modules():
         if isinstance(layer, Layer):
-            layer.set_scales(state.get(f"{name}.attn_logit_scale"), state.get(f"{name}.residual_branch_scale"))
+            layer.set_scales(state.get(f"{name}.attn_logit_scale"),
+                             state.get(f"{name}.residual_branch_scale"))
     if any(k.startswith("teacher_") for k in state):
         model.make_teacher()
     model.load_state_dict(state)

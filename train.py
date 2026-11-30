@@ -53,7 +53,7 @@ GRAD_CLIP = 1.0             # --loss values only
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--steps", type=int, default=166000, help="the length of the run")
-    p.add_argument("--batch-size", type=int, default=256, help="the rows of a step, of each kind")
+    p.add_argument("--batch-size", type=int, default=256, help="the rows of a step, all kinds together")
     p.add_argument("--seed", type=int, default=20260520)
     p.add_argument("--mix", choices=MIXES, default="timestral")
     p.add_argument("--arma-ratio", type=float, help="the share of forked ARMA rows")
@@ -337,7 +337,8 @@ def drop_bad_rows(model, inp, depth, rng, bad):
     B, device = inp["x_norm"].shape[0], inp["x_norm"].device
     norms = torch.nan_to_num(torch.linalg.vector_norm(inp["x_norm"].grad.detach().flatten(1).double(), dim=1),
                              nan=float("inf"))
-    ranked, outliers = norms.argsort(descending=True).tolist(), (~(norms <= 100.0 * norms.median())).nonzero().view(-1).tolist()
+    ranked = norms.argsort(descending=True).tolist()
+    outliers = (~(norms <= 100.0 * norms.median())).nonzero().view(-1).tolist()
     inp, last = dict(inp, x_norm=inp["x_norm"].detach()), {}
 
     def is_bad(rows):
@@ -395,6 +396,7 @@ def value_step(model, x, freq_ids, seas_ids, freq_embs, seas_embs, mix, args, gu
     pad = M.patch_padding(model.rev_norm.pad_mask[(sizes == size).nonzero().squeeze(1).to(x.device)], size)
     return loss, {**terms, **dropped, "grad_norm": norm}, skipped, pad
 
+
 # ----------------------------------------------------------------------------- the run
 
 def lr_at(step, args):
@@ -435,9 +437,11 @@ def build(args, device):
         if name.startswith("teacher_"):
             continue
         lr_m, wd_m = mults.get(name, (1.0, 1.0))
-        groups.setdefault((lr_m, wd_m), {"params": [], "lr": args.lr * lr_m,
-                                         "weight_decay": WEIGHT_DECAY * wd_m, "lr_mult": lr_m})
-        groups[(lr_m, wd_m)]["params"].append(p)
+        group = groups.setdefault((lr_m, wd_m), {"params": [], "lr": args.lr * lr_m,
+                                                 "weight_decay": WEIGHT_DECAY * wd_m})
+        if mults:
+            group["lr_mult"] = lr_m
+        group["params"].append(p)
     opt = torch.optim.AdamW(list(groups.values()), lr=args.lr, weight_decay=WEIGHT_DECAY, betas=BETAS)
     if args.time_scale_embedding == "zero":                  # ablation row 5: no time scale
         with torch.no_grad():
@@ -477,21 +481,24 @@ def main(argv=None):
     np.random.seed(args.seed)
     os.makedirs(args.save_dir, exist_ok=True)
     name = run_name(args.save_dir, args.run_name)
-    model, opt = build(args, device)
+    state = (torch.load(args.resume[:-4] + "_optimizer.pth", map_location=device, weights_only=False)
+             if args.resume else None)
     start, rows_done = 0, [0, 0]
-    if args.resume:
-        model.load_state_dict(torch.load(args.resume, map_location=device))
-        state = torch.load(args.resume[:-4] + "_optimizer.pth", map_location=device, weights_only=False)
-        opt.load_state_dict(state["optimizer_state_dict"])
+    if state:
         start, rows_done = state["step"], [state["hf_rows_consumed"], state["synth_rows_consumed"]]
-        torch.set_rng_state(state["rng_state_torch"].cpu())
-        np.random.set_state(state["rng_state_numpy"])
-        print(f"resumed {args.resume} at step {start}")
+    # The stream starts here: its first reads of the Hub overlap the build of the model.
     shares = dict(mix=args.mix, arma_ratio=args.arma_ratio, composite_ratio=args.composite_ratio,
                   crossfade_ratio=args.crossfade_ratio, triplets=args.triplets)
     rows = data.step_rows(args.batch_size, **shares)
     batches = data.batches(args.batch_size, **shares, seed=args.seed, position=rows_done[0],
                            index=args.data_index, root=args.data_root)
+    model, opt = build(args, device)
+    if state:
+        model.load_state_dict(torch.load(args.resume, map_location=device))
+        opt.load_state_dict(state["optimizer_state_dict"])
+        torch.set_rng_state(state["rng_state_torch"].cpu())
+        np.random.set_state(state["rng_state_numpy"])
+        print(f"resumed {args.resume} at step {start}")
     print(f"{name}: {sum(p.numel() for n, p in model.named_parameters() if not n.startswith('teacher_')):,} "
           f"parameters, {args.steps} steps of {rows['real']} real + {rows['arma']} forked ARMA + "
           f"{rows['composite']} composite + {rows['cross']} crossfade + {rows['triplet']} triplet "
@@ -507,7 +514,7 @@ def main(argv=None):
         t_step = time.perf_counter()
         lr = lr_at(step, args)
         for g in opt.param_groups:
-            g["lr"] = lr * g["lr_mult"]
+            g["lr"] = lr * g.get("lr_mult", 1.0)
         model.train()
         opt.zero_grad()
         x, freq_ids, seas_ids = next(batches)
