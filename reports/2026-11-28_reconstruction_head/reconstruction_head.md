@@ -1,82 +1,86 @@
-# A residual-block head on one forecast latent has a GM-MASE between the linear head and the transformer control head
+# A head of 8 residual blocks has the GM-MASE of the attention head and a lower GM-CRPS
 
-On one frozen forecast latent, the residual-block head has lower GM-MASE than the `linear` head and higher GM-MASE than the transformer control head.
+The search of the head selects 8 residual blocks of width 1,280: GM-MASE 0.9287 ± 0.0013 over 3 head seeds, equal to the attention head (0.9303, 1 seed) inside the noise, and GM-CRPS 0.6519 ± 0.0006 against 0.6595. The search trained 45 heads of 27 variations on the same frozen backbone and scored each head on the same 97 GIFT-Eval configs.
 
-![GM-MASE and GM-CRPS of the 5 variations](plots/trial_summary.png)
+![The scores of the 45 heads of the search](plots/search_scores.png)
 
-*The 5 variations after 30,000 steps: 3 head seeds, their mean ± 1 std, and the control head. Strategy B4 on the 97 GIFT-Eval configs, the reference backbone (width 320, 166,000 steps) frozen (`scripts/plot_summary.py`).*
+*The heads after 30,000 steps: a dot for each head seed, a diamond and a bar for the mean ± 1 std of 3 seeds, a vertical line for the attention head (`results/search_scores.csv`, `scripts/plot_search_scores.py`).*
 
-The [selection rule](EXECUTION_LOG.md) selects `block_wide` for its lowest mean GM-MASE, but the gap to the one-seed control head has no standard deviation.
+The GM-MASE gap of 0.0016 is below the 0.0017 margin of the selection rule, and the rule selected this head from the 27 variations on these same 97 configs.
 
-![The MASE of each config against the horizon](plots/trial_mase_by_horizon.png)
+![The training losses of the main heads of the search](plots/search_loss_curves.png)
 
-*The MASE of each config divided by the MASE of the control head, against the horizon in patches of 16 values (row 2 shows a point outside 0.93 to 1.12 as a triangle at the edge). From `scripts/compile_trial.py`.*
+*The training loss (head seed 20260722, mean of 500 steps) and its difference to the attention head on the same batches (`results/search_losses.csv`, `scripts/plot_search_losses.py`).*
 
-The 1-patch horizon carries 62% of the sum of the log MASE ratios (`block_wide` / control head). Its config `us_births/M/short` carries 43% of the full gap, and `block_wide` still has the higher GM-MASE without this config (`results/horizon_gap.csv`).
+The loss spikes occur only at the constant rate 1e-3, and the heads with the warm-up and the cosine rate have none (`spikes` of `results/search_scores.csv`).
 
-![The score ratios of the variations](plots/metric_ratios.png)
+![The training loss of each head against its GM-MASE](plots/loss_vs_score.png)
 
-*The 16 metric ratios: geometric means over the 3 head seeds and configs, with 95% bootstrap intervals over configs (`results/metric_ratios.csv`, `scripts/metric_ratios.py`, `scripts/plot_summary.py`).*
+*The training loss of each head of the search against its GM-MASE (`results/search_scores.csv`, `scripts/plot_loss_vs_score.py`).*
 
-For `block_wide`, K = 3 lowers GM-CRPS at medium and long horizons, and raises GM-MASE at short horizons and across all 97 configs combined. The GM-CRPS ratio interval across all 97 configs includes 1.
+The training loss is a weak guide to GM-MASE: Pearson r = +0.47 and Spearman ρ = +0.37 over the 45 heads, and +0.59 and +0.55 over the 38 heads with no dropout.
 
-## The compute time of one head
+## The cost of the selected head
 
-![The compute time of the training of one head](plots/compute_time.png)
+The selected head trained at 1.82 steps/s (`steps_per_second` of `results/search_scores.csv`), in the process of its round: 6 heads with one shared fp16 backbone pass a step. In the pass benchmark, the policies with the GRU in fp16 take 20.0 to 24.6 ms for a step of 256 windows, against 41.0 ms in fp32 + TF32 (the trial).
 
-*The training of one head: the backbone passes and the steps of the head (`results/speed.json`, head seed 20260722). From `scripts/plot_summary.py`.*
+| Policy of the frozen pass | Step (ms) | GRU in it (ms) | Peak memory (GiB) | Largest relative change of the latents |
+|---|---|---|---|---|
+| fp32 + TF32 (the trial) | 41.0 | 23.8 | 2.51 | 0 (the reference) |
+| GRU fp16 | 24.6 | 7.9 | 1.41 | 0.0011 |
+| attention, FFN, conv fp16 | 36.9 | 23.8 | 2.57 | 0.0004 |
+| attention, FFN, conv bf16 (the backbone training) | 36.9 | 23.8 | 2.57 | 0.0034 |
+| GRU fp16, attention, FFN, conv bf16 | 20.5 | 7.8 | 1.41 | 0.0034 |
+| all fp16 | 20.0 | 7.8 | 1.41 | 0.0012 |
+| GRU bf16, the rest bf16 | 20.0 | 7.9 | 1.41 | 0.0059 |
 
-A `block_wide` head takes about 70% of the compute time of the control head (compute time only: no process start and no wait for the data stream). The two times come from different loads of the GPU, so the ratio is approximate.
+*The median step of 256 windows in 2 passes of 128 rows, on windows of a random walk with a season (`results/pass_precision.json`). No row is the exact policy of the search (`--pass-dtype fp16`: the GRU, the attention, the FFN and the convolution in fp16, and the residual stream in fp32).*
+
+The first round of the search was a trial of 5 variations, and its rule selected the wide residual block of width 1,280 before the deeper rounds (the scores in the annex).
 
 ## Protocol
 
-- The head: the residual block of TimesFM as a decoder. One forecast latent of the frozen backbone gives 9 quantiles of 16 values ([`docs/residual_block_head.md`](../../docs/residual_block_head.md)). A rolled latent f^(j) results from j additional forecaster applications after the direct output f^(0), with each application using the previous output. K counts additional rolled latents in training: K = 3 uses f^(0) through f^(3), and evaluation uses the B4 rollout.
-- The backbone: the reference run `g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k` (width 320) at 166,000 steps.
-- The training: the settings of the control head (`results/control_job.jsonl`): 30,000 steps of 256 windows, AdamW at 1e-3, grad-clip 1.0, the pinball loss, and TF32. The 15 heads (5 variations x 3 head seeds: 20260722 to 20260724) train in one process, with one backbone pass a step. The 3 head seeds change only the head's initial weights: the backbone and the data stream are the same.
-- The control head: the 2-layer transformer of 2,512,784 parameters, on the same backbone, with one seed. The gap reflects differences in input (`e_then_f`: encoder latents followed by forecast latents), architecture, size, and dropout (0.1) between the control and the 5 variations.
+- The head: the residual block of TimesFM as a decoder. One forecast latent of the frozen backbone gives 9 quantiles of 16 values ([`docs/residual_block_head.md`](../../docs/residual_block_head.md)). The selected head: `--head-arch resblock --head-hidden-dim 1280 --head-blocks 8 --head-norm layer --head-rollout-depth 3 --head-copy-share 0.25 --lr 5e-4 --warmup-steps 1000 --schedule cosine --pass-dtype fp16` (6,392,288 parameters). A rolled latent f^(j) results from j applications of the forecaster to its own output after the direct output f^(0), and `--head-copy-share 0.25` gives the 3 rolled latents 25% of the loss.
+- The backbone: the reference run `g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k` (width 320) at 166,000 steps, frozen.
+- The training: the settings of the attention head (`results/control_job.jsonl`): 30,000 steps of 256 windows, AdamW, grad-clip 1.0, the pinball loss, and TF32, with the rate flags of each variation on top. Each round of the search is one process on one stream, so the losses of its heads are paired. The 3 head seeds (20260722 to 20260724) change only the initial weights of the head. The 7 rounds and their variations are in [`EXECUTION_LOG.md`](EXECUTION_LOG.md).
+- The attention head: the 2-layer transformer of 2,512,784 parameters on the same backbone (1 seed), trained with dropout 0.1 on the encoder latents followed by the forecast latents.
 - The score: `eval_gift_eval_official.py`, strategy B4, 97 GIFT-Eval configs, 64 windows in one pass. B4 reads the context and rolls out one forecast latent for each patch of the horizon. GM-MASE and GM-CRPS are the geometric means over the configs of the metric divided by the metric of Seasonal Naive.
-- The selection rule, written before any score ([`EXECUTION_LOG.md`](EXECUTION_LOG.md)): the lowest mean GM-MASE over the 3 head seeds. Mean scores tie when their difference is below the larger standard deviation, with ties favoring fewer parameters and then lower K. The selection and the later checkpoint curves use the same benchmark.
-- The commands, each block from a frozen copy of its commit ([`EXECUTION_LOG.md`](EXECUTION_LOG.md) has the copy command and the checks). The training (GPU 0 of elisa, 2026-11-28), at commit 29a4a81f with the no-token `train_trial.sh`:
+- The selection rule ([`EXECUTION_LOG.md`](EXECUTION_LOG.md), written before any 3-seed score of rounds 5 to 7): a candidate is eligible when its mean GM-MASE is at most 0.9303 + 0.0017 and its mean GM-CRPS is at most 0.6595 + 0.0012, with the margins the standard deviations of the one-seed scores of the 4-block head in round 3. Among the eligible heads, the lowest sum of GM-MASE / 0.9303 and GM-CRPS / 0.6595 wins, and a difference below 0.0005 goes to fewer parameters. The two 8-block heads of round 3 in the candidate list have 1 seed and are not eligible on it. The selection and the later checkpoint curves use the same benchmark.
+- The commands (the folders, the frozen code copies and the checks are in [`EXECUTION_LOG.md`](EXECUTION_LOG.md)). The training and the scores of one round:
 
   ```bash
-  GPU=0 bash train_trial.sh    # the 15 heads
+  GPU=1 BASE=<round folder> bash run_search.sh <variation>:<seed>[,<seed>] ...
   ```
 
-  The speed probe and the scores, at commit b1b983e2:
+  The tables and the figures, from the report folder:
 
   ```bash
-  GPU=0 bash train_trial.sh    # trains no head again, writes the probe
-  GPU=0 bash score_trial.sh    # 97 configs for each head
+  B=/home/jupyter/cf_runs/cf-486
+  S="$B/search $B/search2 $B/search3 $B/search4 $B/search5 $B/search6 $B/search7"
+  python3 scripts/compile_search.py --out . $S
+  python3 scripts/collect_search.py --out . $S
+  cp $B/bench_precision/pass.json results/pass_precision.json
+  python3 scripts/plot_search_scores.py
+  python3 scripts/plot_search_losses.py
+  python3 scripts/plot_loss_vs_score.py
   ```
 
-  The tables and the figures, at this commit:
+## Annex: the scores
 
-  ```bash
-  python3 compile_trial.py --out <report folder>
-  python3 select_variation.py
-  python3 metric_ratios.py
-  python3 horizon_gap.py --control <control all_results.csv>
-  python3 plot_summary.py
-  ```
+| Head | Parameters | GM-MASE | GM-CRPS |
+|---|---|---|---|
+| 8 blocks, LayerNorm, 3 rolled latents (25%), rate 5e-4, warm-up, cosine | 6,392,288 | 0.9287 ± 0.0013 | 0.6519 ± 0.0006 |
+| attention head | 2,512,784 | 0.9303 | 0.6595 |
 
-## Annex: the scores and the times
+*The selected head: mean ± 1 std over the 3 head seeds (`results/search_scores.csv`). The attention head has 1 seed.*
 
-| Variation | Hidden width | K | Parameters | GM-MASE | GM-CRPS | Training loss |
+| Variation of the trial | Hidden width | K | Parameters | GM-MASE | GM-CRPS | Training loss |
 |---|---|---|---|---|---|---|
 | `block` | 320 | 0 | 195,168 | 0.9456 ± 0.0004 | 0.6704 ± 0.0002 | 0.1686 |
-| `block_wide` (selected) | 1,280 | 0 | 641,568 | 0.9430 ± 0.0015 | 0.6691 ± 0.0004 | 0.1681 |
+| `block_wide` | 1,280 | 0 | 641,568 | 0.9430 ± 0.0015 | 0.6691 ± 0.0004 | 0.1681 |
 | `block_k3` | 320 | 3 | 195,168 | 0.9516 ± 0.0007 | 0.6663 ± 0.0007 | 0.1928 |
 | `block_wide_k3` | 1,280 | 3 | 641,568 | 0.9492 ± 0.0023 | 0.6645 ± 0.0018 | 0.1924 |
 | `linear` | | 0 | 46,224 | 0.9756 ± < 0.0001 | 0.6921 ± < 0.0001 | 0.1762 |
-| control head | | | 2,512,784 | 0.9303 | 0.6595 | |
+| attention head | | | 2,512,784 | 0.9303 | 0.6595 | |
 
-*Mean ± 1 std over the 3 head seeds (`results/trial_variations.csv`). The training loss is the mean of the last 1,000 steps (with K = 3, the mean over the 4 rolled copies). The loss of the control head is not comparable (dropout and another input), so its cell is empty.*
-
-| Head | Training compute time (s) | Backbone passes (s) | Head updates (s) | Evaluation time (s) |
-|---|---|---|---|---|
-| `block_wide` | 3,221 | 2,968 | 253 | 764 (mean of 3, two scores at once) |
-| control head | 4,512 (30,000 steps at 6.65 steps/s) | not measured | not measured | 660 (RTX 5090, another box, do not compare) |
-
-*From `results/speed.json` (head seed 20260722), `results/step4_cost.csv` and `results/trial_scores.csv`. The control rate is the 500-step probe on the same GPU, under another load.*
-
-The differences and the tie limits of the selection are in `results/selection.txt`.
+*The trial: mean ± 1 std over the 3 head seeds (`results/trial_variations.csv`). K counts the rolled latents in training. The training loss is the mean of the last 1,000 steps (with K = 3, the mean over the 4 rolled copies). The loss of the attention head is not comparable (dropout and another input), so its cell is empty.*
