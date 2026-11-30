@@ -20,8 +20,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from plot_step4 import INK, METRICS, SEED_HUES, log_steps, style  # noqa: E402
+from plot_step4 import INK, METRICS, SEED1, SEED2, log_steps, style  # noqa: E402
 
+HUE = "#257de0"   # the blue of the selected head in plot_step4.py
 BAND = "#8c8c8c"  # the gray of the reference band of #482
 
 
@@ -48,10 +49,10 @@ def main(argv=None):
         ax.axhspan(-noise[key], noise[key], color=BAND, alpha=0.25, lw=0,
                    zorder=0, label="± the training noise")
         ax.axhline(0.0, color=INK, ls=":", lw=1.0)
-        for series, hue in SEED_HUES.items():  # the hue of each training in plot_step4.py
+        for series, hollow in ((SEED1, False), (SEED2, True)):  # the markers of plot_step4.py
             points = sorted(gaps[key][series].items())
-            ax.plot(*zip(*points), color=hue, lw=2, marker="o", ms=6,
-                    label=series[len("Reference, "):])
+            ax.plot(*zip(*points), color=HUE, lw=2, marker="o", ms=6,
+                    mfc="white" if hollow else HUE, label=series[len("Reference, "):])
         log_steps(ax)
         ax.set_xlabel("backbone steps (thousands, log scale)", color=INK)
         ax.set_ylabel(f"{name} gap (below 0: selected head better)", color=INK)

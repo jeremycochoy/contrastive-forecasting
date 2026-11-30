@@ -6,10 +6,6 @@ The search scores 27 variations and selects a head of 8 residual blocks (the sel
 
 *GM-MASE and GM-CRPS of the two reference trainings of the backbone (seed 1 and seed 2), 8 stops each, with the selected head and with the attention head (`results/step4_scores.csv`, `reports/2026-11-27_paper_ablations/results/gm_crps.csv`, `scripts/plot_step4.py`).*
 
-![The gap between the two heads at each checkpoint](plots/step4_head_gaps.png)
-
-*The gap at each checkpoint, the selected head minus the attention head, with the band of ± the smaller training noise of the two heads (`results/step4_head_gaps.csv`, `scripts/plot_step4_gaps.py`).*
-
 From 50k on, the selected head has a higher GM-MASE on 9 of the 12 checkpoints and a lower GM-CRPS on 8 of 12. From 50k on, the two heads rank the 12 checkpoints with a Spearman correlation of 0.71 (GM-MASE) and 0.64 (GM-CRPS). The selection and the curves above use the same 97 GIFT-Eval configs.
 
 ![The scores of the 45 heads of the search](plots/search_scores.png)
@@ -29,6 +25,12 @@ A spike (a loss 0.02 above the trial head `block_wide` at the same step, after s
 *The training loss of each head of the search against its GM-MASE (`results/search_scores.csv`, `scripts/plot_loss_vs_score.py`).*
 
 The training loss is a weak guide to GM-MASE.
+
+## The gap between the two heads
+
+![The gap between the two heads at each checkpoint](plots/step4_head_gaps.png)
+
+*The gap at each checkpoint, the selected head minus the attention head, with the band of ± the smaller training noise of the two heads (`results/step4_head_gaps.csv`, `scripts/plot_step4_gaps.py`).*
 
 ## Protocol
 
