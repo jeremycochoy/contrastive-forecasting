@@ -37,7 +37,7 @@ A step of dark green has 254 real rows, 2 forked ARMA rows and 3 crossfade rows 
 - Hugging Face: no token. Each code folder has an empty `hf_token.txt`. `run_wave.sh` and `head_eval_bb.sh` now refuse only a missing token file. That is the one change of the score code (`results/score_code.txt`).
 - HTTP 429 of Hugging Face: a range read tries 20 times, with waits up to 300 s (about 1 hour), and the stream then tries a failed chunk 3 times more. The supervisor starts the trainer up to 20 times. The follower gives each stop 3 tries of its head and of its score, and one more at the end.
 - An error in the thread that makes the batches stops the trainer with an error, and the supervisor starts it again (tests).
-- The rows of 0: a real window that is all 0 is all padding. A blend with such a parent is all 0 too, by the rule of #421, as in Timestral (`tests/test_489_composite_mix.py`). `results/data_check.txt` gives their shares. The trainer masks such a row: the normaliser marks each of its values as padding (`test_an_all_zero_series_stays_zero_without_nan` of `tests/test_419_gift_pretrain.py`), and each loss term equals the one with the padding removed (`tests/test_419_padding_losses.py`).
+- The rows of 0: an all-0 real row holds only 0 values of the data. On the box, 4,031 of the 98,548 cut windows are all 0, and 116 of them are also padded. Thus the padding is not the cause (Runner round 1, PR comment 7259636829 of 2026-11-29 17:22). A blend with such a parent is all 0 too, by the rule of #421, as in Timestral (`tests/test_489_composite_mix.py`). `results/data_check.txt` gives their shares. The trainer masks such a row: the normaliser marks each of its values as padding (`test_an_all_zero_series_stays_zero_without_nan` of `tests/test_419_gift_pretrain.py`), and each loss term equals the one with the padding removed (`tests/test_419_padding_losses.py`).
 - The final save: the run script and the supervisor end when a 166k file exists, as those of dark green. They do not load it. The scripts stay equal to the reference. The run counts as ended only after the 166k backbone and its optimizer file load from S3 (the orchestrator checks this).
 - The package age rule: `setup_base_box.sh` installs only pinned versions. The youngest is 41 days old (`results/package_ages.txt`).
 - The decision rule: `score_table.py` prints the verdict of the rule of issue comment 7258098867 at 75k and at 166k. No script stops a run.
@@ -84,6 +84,25 @@ The orchestrator decides at 166k. On the box of the training (after its last hea
 ## The figures
 
 `score_table.py` writes `results/scores.csv` and prints the tables. `plot_scores.py` draws `plots/scores.png`: GM-MASE and GM-CRPS at each stop, against the two dark green trainings, with the cooldowns. `data_check.py` draws a batch of the loader at 2 scales (`plots/data_check.png`, `plots/data_check_zoom.png`).
+
+## The run
+
+`g166b_w320e6f6_timestral_mix` trained on box 63198114 (`cf-489-tsmix`, 1 x RTX 5090, machine 143669, Puerto Rico, 0.6867 USD/h, download 0 USD/GB).
+
+| What | Value |
+|---|---|
+| Start | 2026-11-29 17:09:56 UTC, start 1 of 20 of the supervisor |
+| End | 2026-11-30 10:55:26 UTC, code 0: 166,000 steps in 17.8 h, with one start |
+| Scores | 8 of 8 stops, `WAVE_END rc=0` at each stop. The last one at 2026-11-30 11:24:55 UTC |
+| Hub and values | 0 HTTP 401, 403 or 429, 0 retries and 0 NaN in `train.log` |
+| 75k decision | continue to 166k (PR comment 7267470024) |
+| 166k decision | make the cooldown (PR comment 7277018286) |
+| Final save | the 166k backbone and its optimizer file load from S3: md5 = ETag, all values finite, step 166000 (the orchestrator, 2026-11-30 11:05 UTC). The 125k pair, the start of the cooldown, passes the same check |
+| S3 | 36 backbones and the optimizer files of 125k and 166k in `ckpt/`. The logs in `logs/` (18 objects) |
+
+The two decisions use the rule of issue comment 7258098867. `results/score_table.txt` gives the verdicts. The records: `results/run_record.txt`, `results/s3_saves.txt`, `results/per_config/` and `results/train_losses_every_500.csv`.
+
+The cooldown started on the same box at 2026-11-30 11:30:25 UTC (PR comment 7277907295). A later round adds its artefacts.
 
 ## Facts for the report
 
