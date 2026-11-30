@@ -25,10 +25,14 @@
 \usepackage{soul}
 \definecolor{chggreen}{RGB}{214,241,214}
 \sethlcolor{chggreen}
+% \chgb{...}: the marks of the review round of 2026-11-30, light blue.
+\definecolor{chgblue}{RGB}{214,228,241}
 \ifdefined\NOCHG
   \DeclareRobustCommand{\chg}[1]{#1}
+  \DeclareRobustCommand{\chgb}[1]{#1}
 \else
   \DeclareRobustCommand{\chg}[1]{\hl{#1}}
+  \DeclareRobustCommand{\chgb}[1]{\begingroup\sethlcolor{chgblue}\hl{#1}\endgroup}
 \fi
 
 % The width of the model: the size of each latent and of each transformer
@@ -88,10 +92,14 @@
 
 
 \appendix
-\input{sections/appendix}
+\input{sections/appendix_ablation_curves}
+
+
+\input{sections/appendix_head}
+
+\input{sections/appendix_parameters}
+
 
 
 
 \end{document}
-% c There is two apendix, but only one link to the firs tone.
-% c Fixed: the Forecast head section (method.tex) now ends with a link to Appendix B.

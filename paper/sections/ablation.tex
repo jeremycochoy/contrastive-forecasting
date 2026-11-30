@@ -13,12 +13,14 @@ backbone} (Section~\ref{sec:forecast-head}).
 second time with another seed, despite our limited compute. The gap
 between the two trainings gives an approximate idea of the training
 noise. The reference row of} Table~\ref{tab:ablation} \chg{is the mean
-of the two, $\pm$ half this noise.} \chg{Figures}~\ref{fig:ablation-mase-best}
+of the two, $\pm$ half this noise.} \chgb{At $166{,}000$ steps the two
+trainings score $0.9303$ and $0.9299$ in GM-MASE, $0.6595$ and
+$0.6656$ in GM-CRPS.} \chg{Figures}~\ref{fig:ablation-mase-best}
 \chg{and}~\ref{fig:ablation-crps-best} \chg{give each ablation at the
 end of training and at its best stop. At the end of training, the
 scores in bold in} Table~\ref{tab:ablation} \chg{are worse than the
 reference by more than this noise. Four variations stay worse at their
-best stop too, so we can say with confidence that they degrade the
+best stop too, so we can say that they degrade the
 performance: instance normalisation, no convolution, no dropout, and
 $\mathcal{L}_{\mathrm{align}}$ at distance $1$.}
 
@@ -80,7 +82,6 @@ trainings of the reference.}
     between them} \chg{at the same stop.}
     \chg{Bold marks a score worse than the reference by more
     than the noise of one training.}}
-% c Small accuracy point: the noise is the largest gap from 50k steps on, not over all stops (before 50k the gap is larger). OK to leave it out here?
   \label{tab:ablation}
   \footnotesize
   \setlength{\tabcolsep}{4pt}
@@ -126,8 +127,10 @@ trainings of the reference.}
     and at its best stop (right), against the reference. The grey band
     is the noise of one training: the largest gap between the two
     trainings of the reference at the same stop. The certainty columns come from $100{,}000$ draws of the $23$
-    GIFT-Eval datasets with replacement; bold marks a score outside
-    the band.}}
+    GIFT-Eval datasets with replacement.} \chgb{They say how stable
+    the gap is across the datasets, they do
+    not measure the noise of training.} \chg{Bold marks a score
+    outside the band.}}
   \label{fig:ablation-mase-best}
 \end{figure}
 

@@ -2,8 +2,8 @@
   Current time-series foundation models forecast in value space,
   following the language-modelling recipe of next-token prediction.
   Because the observed series is one realisation of a stochastic
-  process, a value-space loss asks the model to reproduce intrinsic
-  noise that no model can predict. We propose \emph{Contrastive
+  process, a value-space loss \chgb{trains the model against targets
+  that carry} intrinsic noise that no model can predict. We propose \emph{Contrastive
   Forecasting}, a training framework in which a patch embedding, an
   encoder and a causal forecaster are trained jointly to predict the
   next patch in latent space. The forecasts align with the latents of
@@ -16,7 +16,6 @@
   training a \chg{forecasting model} in latent space only. The downstream forecast
   in value space \chg{matches} the performance of a value-space model
   trained with the rest of our recipe.
-  % c "keeps most of" no longer fits: we score 0.93 vs 0.94, so I wrote "matches" (the MASE gap is within noise).
   After training on \chg{about $20\%$} of the
   GIFT-Eval pretraining corpus, \chg{our model scores a GM-MASE of
   $0.93$. A Moirai-style
