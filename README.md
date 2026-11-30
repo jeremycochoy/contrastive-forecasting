@@ -157,7 +157,8 @@ git clone https://github.com/SalesforceAIResearch/gift-eval && pip install --upl
 
 `score.py` writes `gift_eval_results/all_results.csv` (one row for each of the 97 configurations)
 and `summary.txt` (GM-MASE and GM-CRPS, each divided by the seasonal naive of
-`paper/data/gift_eval/seasonal_naive.csv`).
+`paper/data/gift_eval/seasonal_naive.csv`). After a stop, `--resume` keeps the rows of
+`all_results.csv` and scores the other configurations.
 
 ## Tests
 

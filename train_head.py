@@ -283,7 +283,7 @@ def main(argv=None):
     print(f"{name}: {args.head} head, {sum(p.numel() for p in head.parameters()):,} parameters, "
           f"{args.steps} steps of {args.batch_size} windows", flush=True)
     weights = [1 - COPY_SHARE] + [COPY_SHARE / depth] * depth if depth else [1.0]
-    t_last = time.time()
+    t_last, skips = time.time(), 0
     for step in range(start + 1, args.steps + 1):
         for g in opt.param_groups:
             g["lr"] = recipe["lr"] * lr_scale(step - 1, recipe, args.steps)
@@ -307,8 +307,10 @@ def main(argv=None):
             (weight * part).backward()
             losses.append(part.detach())
         loss = sum(w * part for w, part in zip(weights, losses)).item()
-        if not math.isfinite(loss):
-            raise SystemExit(f"step {step}: the loss is {loss}")
+        if not math.isfinite(loss):   # as the paper heads: no step, no row, no save for this batch
+            skips += 1
+            print(f"  [step {step}] NaN/Inf loss detected, skipping batch (total skips: {skips})", flush=True)
+            continue
         torch.nn.utils.clip_grad_norm_(head.parameters(), GRAD_CLIP)
         opt.step()
         writer.writerow([step, loss, rows] + ([part.item() for part in losses] if depth else []))

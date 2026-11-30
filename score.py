@@ -93,6 +93,8 @@ def parse_args(argv=None):
     p.add_argument("--configs", help="a regular expression: only the configurations "
                                      "<dataset>/<term> that it finds")
     p.add_argument("--device", default="cuda")
+    p.add_argument("--resume", action="store_true",
+                   help="keep the rows of <out>/all_results.csv and score the other configurations")
     p.add_argument("--data", default=os.environ.get("GIFT_EVAL"),
                    help="the GIFT-Eval data (default: $GIFT_EVAL)")
     return p.parse_args(argv)
@@ -302,14 +304,21 @@ def main(argv=None):
     if head is None and backbone.value_heads is None:
         raise SystemExit("this backbone has no value head: give --head")
     os.makedirs(args.out, exist_ok=True)
-    scores = {}
-    with open(os.path.join(args.out, "all_results.csv"), "w", newline="") as f:
+    path, scores = os.path.join(args.out, "all_results.csv"), {}
+    if args.resume and os.path.exists(path):
+        with open(path) as f:
+            rows = list(csv.reader(f))[1:]
+        scores = {row[0]: dict(zip(COLUMNS, map(float, row[2:2 + len(COLUMNS)]))) for row in rows}
+    with open(path, "a" if scores else "w", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow(["dataset", "model"] + [f"eval_metrics/{c}" for c in COLUMNS]
-                        + ["domain", "num_variates"])
+        if not scores:
+            writer.writerow(["dataset", "model"] + [f"eval_metrics/{c}" for c in COLUMNS]
+                            + ["domain", "num_variates"])
         for dataset_name, term in configs(args.configs):
             t0 = time.time()
             name, key = config_name(dataset_name, term)
+            if name in scores:      # --resume: scored before
+                continue
             multivariate = Dataset(name=dataset_name, term=term, to_univariate=False).target_dim > 1
             dataset = Dataset(name=dataset_name, term=term, to_univariate=multivariate)
             forecaster = Forecaster(backbone, head, dataset.prediction_length, dataset.freq, device)
