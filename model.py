@@ -359,8 +359,7 @@ class Backbone(nn.Module):
         return mask.unsqueeze(1).expand(-1, self.nhead, -1, -1).reshape(N * self.nhead, T, T)
 
     def forward(self, xr):
-        """[B, T, C, P + 6] -> (f, h, e), each [B, T, C, H]. f is the forecast of the next h.
-        f before the sphere stays at ``self.f_raw``."""
+        """[B, T, C, P + 6] -> (f, h, e), each [B, T, C, H]. f is the forecast of the next h."""
         e = self.transformer.input_to_latent(xr)
         B, T, C, H = e.shape
         x = self.sphere(e).permute(0, 2, 1, 3).reshape(B * C, T, H)

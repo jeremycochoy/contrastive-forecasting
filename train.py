@@ -85,7 +85,8 @@ def parse_args(argv=None):
     p.add_argument("--run-name", default="run")
     p.add_argument("--save-dir", default="checkpoints")
     p.add_argument("--save-every", type=int, default=5000)
-    p.add_argument("--save-at", default="250,1000", help="more steps with a numbered save")
+    p.add_argument("--save-at", default="250,1000,166000",
+                   help="more steps with a numbered save <run>_<k>k.pth, one in each block of 1,000 steps")
     p.add_argument("--log-every", type=int, default=200)
     p.add_argument("--resume", help="a numbered save; its _optimizer.pth must exist")
     p.add_argument("--data-root", help="a local copy of GiftEvalPretrain (tests)")
@@ -100,6 +101,11 @@ def parse_args(argv=None):
         p.error("--composite-ratio and --crossfade-ratio need --mix timestral")
     if a.mix == "real" and a.arma_ratio:
         p.error("--mix real has no synthetic row")
+    if a.loss == "values" and a.norm == "instance":
+        p.error("--loss values reads the EWMA normalisation only")
+    blocks = [int(s) // 1000 for s in a.save_at.split(",") if s]
+    if len(set(blocks)) < len(blocks):
+        p.error("--save-at: 2 steps in one block of 1,000 steps write one file")
     return a
 
 
@@ -405,7 +411,7 @@ def lr_at(step, args):
         return args.lr * step / args.warmup
     if args.schedule == "constant":
         return args.lr
-    span = args.steps - args.warmup
+    span = max(args.steps - args.warmup, 1)
     t = min(max(step - args.warmup, 0), span)
     return 0.5 * args.lr * (1.0 + math.cos(math.pi * t / span))
 
@@ -451,8 +457,9 @@ def build(args, device):
 
 
 def run_name(save_dir, name):
-    """A resumed run writes new files: <name>_r2, then _r3, ..."""
-    taken = lambda n: any(f.startswith(n + "_") and f.endswith(".pth") for f in os.listdir(save_dir))
+    """A resumed run, or a run after a stop, writes new files: <name>_r2, then _r3, ..."""
+    taken = lambda n: any(f.startswith(n + "_") and f.endswith((".pth", "_losses.csv"))
+                          for f in os.listdir(save_dir))
     if not taken(name):
         return name
     k = 2
@@ -508,6 +515,13 @@ def main(argv=None):
     log = open(os.path.join(args.save_dir, f"{name}_losses.csv"), "a", newline="")
     writer = None
     t_last, timing = time.time(), 0.0
+
+    def stop(why):  # the state at the bad step: a resume reads other rows, so keep it
+        log.close()
+        save(os.path.join(args.save_dir, f"{name}_EMERGENCY_{step}.pth"), model, opt, step,
+             rows_done, guard.norms)
+        raise SystemExit(f"step {step}: {why}")
+
     for step in range(start + 1, args.steps + 1):
         t_step = time.perf_counter()
         lr = lr_at(step, args)
@@ -528,7 +542,7 @@ def main(argv=None):
             loss_val = loss.item()
             skipped_in_a_row = skipped_in_a_row + 1 if skipped else 0
             if skipped_in_a_row == 10:
-                raise SystemExit(f"step {step}: 10 steps in a row with each row bad")
+                stop("10 steps in a row with each row bad")
             if args.grad_clip and not skipped:
                 torch.nn.utils.clip_grad_norm_(model.parameters(), args.grad_clip)
         else:
@@ -536,7 +550,7 @@ def main(argv=None):
                                                 args, ema_tau)
             loss_val = loss.item()
             if not math.isfinite(loss_val):
-                raise SystemExit(f"step {step}: the loss is {loss_val}")
+                stop(f"the loss is {loss_val}")
             loss.backward()
         if not skipped:
             opt.step()

@@ -94,9 +94,14 @@ drops the rows of a step with a NaN or a gradient norm spike.
 
 ### Saves and resume
 
-A run writes `<run>_losses.csv`, `<run>_<k>k.pth` every `--save-every` steps and at `--save-at`, and
-`<run>_final.pth`. Each save has its `_optimizer.pth`: the optimizer, the step, the stream position
-and the generators. `--resume <run>_<k>k.pth` continues a run. The new files are `<run>_r2_*`.
+A run writes `<run>_losses.csv`, `<run>_<k>k.pth` every `--save-every` steps and at `--save-at`
+(250, 1,000 and 166,000 by default), and `<run>_final.pth`. Each save has its `_optimizer.pth`: the
+optimizer, the step, the stream position and the generators. A stop on a NaN loss writes
+`<run>_EMERGENCY_<step>.pth`.
+
+`--steps` is the length of the full run: the cosine and the EMA ramp follow it. A run in parts keeps
+the same flags and adds `--resume <run>_<k>k.pth`. The resumed run writes `<run>_r2_*`, and its stream
+reads new windows from its position.
 
 ## Heads and scores
 
