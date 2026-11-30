@@ -64,6 +64,25 @@ def test_the_radars_draw_the_run_and_the_2_trainings(folders, tmp_path):
                 "--out", str(tmp_path / "report")])
     assert (tmp_path / "report" / "plots" / "radar_domains.png").is_file()
     assert (tmp_path / "report" / "plots" / "radar_166k.png").is_file()
+    # No per-config file of the cooldown: no cooldown radar.
+    assert not (tmp_path / "report" / "plots" / "radar_cooldown_166k.png").is_file()
+
+
+def test_the_cooldown_radar_draws_the_3_cooldowns(folders, tmp_path):
+    seed1, seed2, per_config = folders
+    cd1 = tmp_path / "cd1_bb{k}k" / "gift" / "all_results.csv"
+    cd2 = tmp_path / "cd2_bb{k}k" / "gift" / "all_results.csv"
+    write_results(Path(str(cd1).format(k=166)), 0.95)
+    write_results(Path(str(cd2).format(k=166)), 0.97)
+    write_results(per_config / f"{radar.CD_RUN}_bb166k.csv", 0.91)
+    radar.main(["--seed1", str(seed1), "--seed2", str(seed2), "--per-config", str(per_config),
+                "--cd1", str(cd1.parent.parent), "--cd2", str(cd2.parent.parent),
+                "--out", str(tmp_path / "report")])
+    assert (tmp_path / "report" / "plots" / "radar_cooldown_166k.png").is_file()
+    text = (tmp_path / "report" / "results" / "radar_cooldown_166k.txt").read_text()
+    assert "Dark green, cooldown 1, Dark green, cooldown 2, Timestral data, cooldown" in text
+    # The cooldown of the run is at 0.91 of the naive, the references at 0.95 and 0.97.
+    assert "ett1\t0.9500\t0.9700\t0.9100\tbelow both" in text
 
 
 def test_a_stop_with_other_than_97_configurations_stops_the_radar(folders, tmp_path):

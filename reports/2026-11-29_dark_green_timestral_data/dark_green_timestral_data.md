@@ -1,10 +1,10 @@
 # Dark green trained on the Timestral data mix: no clear difference
 
-The run, dark green trained on the Timestral data mix, has a lower GM-MASE and GM-CRPS than both dark green trainings from 75k steps on. The gap is larger than the noise of one training at some stops only, thus the verdict rule of the paper ablations gives no clear difference. The run is dark green (the reference recipe of the [paper ablations](../2026-11-27_paper_ablations/paper_ablations.md)) trained on the [Timestral data mix](#the-two-data-packages), with the label "Timestral data" in the figures and tables.
+The run, dark green trained on the Timestral data mix, has a lower GM-MASE and GM-CRPS than both dark green trainings from 75k steps on. The gap is larger than the noise of one training at some stops only, thus the verdict rule of the paper ablations gives no clear difference. The cooldown of the run is below the 2 dark green cooldowns at its 3 stops, and the same rule gives no clear difference. The run is dark green (the reference recipe of the [paper ablations](../2026-11-27_paper_ablations/paper_ablations.md)) trained on the [Timestral data mix](#the-two-data-packages), with the label "Timestral data" in the figures and tables.
 
 ![GM-MASE and GM-CRPS at each stop](plots/scores.png)
 
-The noise of one training is the largest gap between the 2 dark green trainings at a stop from 50k on. The gap of the run to the mean of the 2 trainings is larger than this noise at the stops in the list below (`results/score_table.txt`):
+The gap of the run to the mean of the 2 trainings is larger than the noise of one training (the largest gap between the 2 trainings at a stop from 50k on) at these stops (`results/score_table.txt`):
 
 - GM-MASE: 3 of 6 (75k, 100k, 125k)
 - GM-CRPS: 4 of 6 (100k, 125k, 150k, 166k)
@@ -14,6 +14,8 @@ The noise of one training is the largest gap between the 2 dark green trainings 
 ![GM-Relative MASE per dataset and per domain at 166k steps](plots/radar_166k.png)
 
 At 166k the run is below both trainings on 11 of 28 datasets (between the 2 trainings on 11, above both on 6), with the largest relative gaps on car_parts, m4_weekly and m4_hourly (`results/radar_166k.txt`).
+
+![GM-Relative MASE of the 3 cooldowns per dataset and per domain at 166k steps](plots/radar_cooldown_166k.png)
 
 ![The weighted parts of the training loss of the run and the 2 dark green trainings](plots/loss_composition.png)
 
@@ -76,13 +78,26 @@ GM-CRPS at each stop, noise of one training 0.0132 (`results/score_table.txt`):
 | 150k | 0.6472 | 0.6575 | 0.6707 | -0.0169 | 0.6773 | below both |
 | 166k | 0.6480 | 0.6595 | 0.6656 | -0.0145 | 0.6758 | below both |
 
-The cooldowns of dark green, each from the 125k checkpoint of seed 1:
+The cooldowns, all with one rate recipe: the cooldown of the run from its own 125k save, the 2 dark green cooldowns from the 125k save of seed 1. Verdict of the cooldown with the same rule (a gap to the mean of the 2 dark green cooldowns beyond the noise, on the same side, at each of the 3 stops): no clear difference on both metrics (`results/score_table.txt`):
 
-| Stop | Cooldown 1 GM-MASE | Cooldown 2 GM-MASE | Cooldown 1 GM-CRPS | Cooldown 2 GM-CRPS |
+- GM-MASE: under the mean minus the noise at 0 of 3 stops, above the mean plus the noise at 0 of 3
+- GM-CRPS: under the mean minus the noise at 1 of 3 stops (166k), above the mean plus the noise at 0 of 3
+
+GM-MASE of the cooldowns, noise of one training 0.0189 (`results/score_table.txt`):
+
+| Stop | Timestral data, cooldown | Dark green, cooldown 1 | Dark green, cooldown 2 | Gap to their mean |
 |---|---|---|---|---|
-| 140k | 0.9260 | 0.9274 | 0.6602 | 0.6615 |
-| 150k | 0.9368 | 0.9315 | 0.6655 | 0.6637 |
-| 166k | 0.9296 | 0.9324 | 0.6636 | 0.6627 |
+| 140k | 0.9174 | 0.9260 | 0.9274 | -0.0093 |
+| 150k | 0.9210 | 0.9368 | 0.9315 | -0.0131 |
+| 166k | 0.9131 | 0.9296 | 0.9324 | -0.0179 |
+
+GM-CRPS of the cooldowns, noise of one training 0.0132 (`results/score_table.txt`):
+
+| Stop | Timestral data, cooldown | Dark green, cooldown 1 | Dark green, cooldown 2 | Gap to their mean |
+|---|---|---|---|---|
+| 140k | 0.6535 | 0.6602 | 0.6615 | -0.0073 |
+| 150k | 0.6550 | 0.6655 | 0.6637 | -0.0096 |
+| 166k | 0.6482 | 0.6636 | 0.6627 | -0.0150 |
 
 ## The facts of the run
 
@@ -108,6 +123,7 @@ The cooldowns of dark green, each from the 125k checkpoint of seed 1:
 | Forecast head | the attention head of the paper ablations, trainer md5 `6d3a59a1` (`results/score_code.txt`) |
 | Second head check | A score with the head without attention (8 residual blocks) can give a second check. The user decided on 2026-11-30 not to make this score, for lack of compute |
 | Resume rule of the synthetic rows | each training leg (a start, a resume or the cooldown) draws its synthetic rows with the random key [seed + 10000, count of the real rows used so far]. The base run had one start and no resume ([EXECUTION_LOG.md](EXECUTION_LOG.md)) |
-| Training | one box (1 x RTX 5090, [EXECUTION_LOG.md](EXECUTION_LOG.md)), 166,000 steps in 17.8 h (`results/run_record.txt`) |
-| Saves | 36 backbones and the optimizer files of 125k and 166k in `s3://model.artifacts/manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix/ckpt/`. The 166k pair loads with md5 = ETag, all values finite, step 166000 (`results/s3_saves.txt`) |
+| The resume of the cooldown, 2 limits of the cooldown comparison only | the cooldown of the run draws new synthetic rows (synthetic seed [20270520, 25500000]), and its stream continues at position 25,500,000 (`results/run_record_cooldown.txt`). The dark green cooldowns used the forked ARMA path, which starts again at its first draws ([docs/data_mix_flags.md](../../docs/data_mix_flags.md)). A resume restores the CPU random state of torch only, thus the mixup permutation (the CUDA generator) does not continue its sequence. The dark green runs have the same limit ([EXECUTION_LOG.md](EXECUTION_LOG.md)) |
+| Training | one box (1 x RTX 5090, [EXECUTION_LOG.md](EXECUTION_LOG.md)), 166,000 steps in 17.8 h (`results/run_record.txt`). The cooldown: one start, steps 125,000 to 166,000 in 4.6 h on the same box (`results/run_record_cooldown.txt`) |
+| Saves | 36 backbones and the optimizer files of 125k and 166k in `s3://model.artifacts/manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix/ckpt/`. The cooldown: 9 backbones (130k to 166k) and the 166k optimizer file in `s3://model.artifacts/manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix_cd125to1em6/ckpt/`. Each 166k pair loads with md5 = ETag, all values finite, step 166000 (`results/s3_saves.txt`, the cooldown pair at 16:13 UTC) |
 | The run scripts, the checks, the tests and the box flow | [EXECUTION_LOG.md](EXECUTION_LOG.md). Each figure script is in `scripts/`, with its inputs in its docstring |

@@ -7,18 +7,24 @@ seasonal naive. Closer to the centre is better. The dataset of a configuration i
 before the first "/".
 
 Inputs (read only):
-  - The run: results/per_config/<run>_bb<k>k.csv of this report, one file per stop.
+  - The run and its cooldown: results/per_config/<run>_bb<k>k.csv of this report.
   - The two dark green trainings: their result rows in the score folders of #425 (seed 1)
     and #482 (seed 2), heads/eval/<run>_bb<k>k_h30k_control/gift/all_results.csv.
+  - The two dark green cooldowns: their result rows in the score folders of #425.
   - The seasonal naive: paper/data/gift_eval/seasonal_naive.csv.
 A stop with other than the 97 configurations in a file stops the script.
 
 Outputs:
-  plots/radar_domains.png   one per-domain radar per stop of the run, one domain order
-                            in all the panels (the mean over the stops and the series)
-  plots/radar_166k.png      the per-dataset and the per-domain radar at 166k
-  results/radar_166k.txt    the values of the radars at 166k
-Usage: python3 radar.py [--seed1 <eval folder>] [--seed2 <eval folder>] [--out <folder>]
+  plots/radar_domains.png        one per-domain radar per stop of the run, one domain
+                                 order in all the panels (the mean over the stops and
+                                 the series)
+  plots/radar_166k.png           the per-dataset and the per-domain radar at 166k
+  results/radar_166k.txt         the values of the radars at 166k
+  plots/radar_cooldown_166k.png  the same two radars for the 3 cooldowns at 166k,
+                                 with results/radar_cooldown_166k.txt (only when the
+                                 per-config file of the cooldown exists)
+Usage: python3 radar.py [--seed1 <eval folder>] [--seed2 <eval folder>]
+                        [--cd1 <eval folder>] [--cd2 <eval folder>] [--out <folder>]
 """
 import argparse
 import csv
@@ -38,13 +44,21 @@ STOPS = [10, 25, 50, 75, 100, 125, 150, 166]
 SEED1 = ("/home/jupyter/cf_runs/hp64/ff/heads/eval/g166b_w320e6f6_lr1em3_tau99995_bs256_"
          "rep01_sigfix_ss_sphere_align10_rollfix_wu10k_bb{k}k_h30k_control")
 SEED2 = "/home/jupyter/cf_runs/cf-482/ff/heads/eval/g166b_w320e6f6_ab00_ref_seed2_bb{k}k_h30k_control"
+CD_RUN = RUN + "_cd125to1em6"
+CD1 = ("/home/jupyter/cf_runs/hp64/ff/heads/eval/g166b_w320e6f6_lr1em3_tau99995_bs256_"
+       "rep01_sigfix_ss_sphere_align10_rollfix_wu10k_cd125to1em6_bb{k}k_h30k_control")
+CD2 = ("/home/jupyter/cf_runs/hp64/ff/heads/eval/g166b_w320e6f6_lr1em3_tau99995_bs256_"
+       "rep01_sigfix_ss_sphere_align10_rollfix_wu10k_cd125to1em6_seed2_bb{k}k_h30k_control")
 NAIVE = REPO / "paper" / "data" / "gift_eval" / "seasonal_naive.csv"
 MASE = "eval_metrics/MASE[0.5]"
 CONFIGS = 97
 GREEN, BLUE, INK, GREY = "#1b7837", "#257de0", "#191919", "#666666"
 # series -> (hue, line style, marker). The hues of plot_scores.py.
 STYLE = {"Dark green, seed 1": (GREEN, "-", "o"), "Dark green, seed 2": (GREEN, (0, (4, 2)), "s"),
-         "Timestral data": (BLUE, "-", "D")}
+         "Timestral data": (BLUE, "-", "D"),
+         "Dark green, cooldown 1": (GREEN, "-", "o"),
+         "Dark green, cooldown 2": (GREEN, (0, (4, 2)), "s"),
+         "Timestral data, cooldown": (BLUE, "-", "D")}
 
 
 def mase_rows(path):
@@ -61,6 +75,13 @@ def sources(a, k):
     return {"Dark green, seed 1": mase_rows(Path(str(a.seed1).format(k=k)) / "gift" / "all_results.csv"),
             "Dark green, seed 2": mase_rows(Path(str(a.seed2).format(k=k)) / "gift" / "all_results.csv"),
             "Timestral data": mase_rows(a.per_config / f"{RUN}_bb{k}k.csv")}
+
+
+def cooldown_sources(a):
+    """{series: its result rows} of the 3 cooldowns at 166k."""
+    return {"Dark green, cooldown 1": mase_rows(Path(str(a.cd1).format(k=166)) / "gift" / "all_results.csv"),
+            "Dark green, cooldown 2": mase_rows(Path(str(a.cd2).format(k=166)) / "gift" / "all_results.csv"),
+            "Timestral data, cooldown": mase_rows(a.per_config / f"{CD_RUN}_bb166k.csv")}
 
 
 def gm(values):
@@ -162,44 +183,43 @@ def plot_domains(a, panels, order):
     save(fig, a.out / "plots" / "radar_domains.png")
 
 
-def write_values(a, series, name):
-    """One line per group at 166k: the three series, and the side of the 2 trainings."""
-    path = a.out / "results" / "radar_166k.txt"
-    path.parent.mkdir(parents=True, exist_ok=True)
+def write_values(series, name, path):
+    """One line per group at 166k: the three series, and the side of the 2 references."""
     with open(path, "a") as f:
         f.write(f"\n## GM-Relative MASE per {name} at 166k steps "
-                "(seed 1, seed 2, Timestral data, side)\n")
-        for group in sorted(series["Timestral data"]):
-            one, two, run = (series[s][group] for s in STYLE)
+                f"({', '.join(series)}, side)\n")
+        labels = list(series)
+        for group in sorted(series[labels[-1]]):
+            one, two, run = (series[label][group] for label in labels)
             side = ("above both" if run > max(one, two)
                     else "below both" if run < min(one, two) else "between")
             f.write(f"{group}\t{one:.4f}\t{two:.4f}\t{run:.4f}\t{side}\n")
 
 
-def plot_166k(a, naive, order):
+def plot_166k(a, naive, order, rows, stem, title):
     """The per-dataset and the per-domain radar at 166k, domains in the fixed order."""
     fig, axes = plt.subplots(1, 2, figsize=(16.4, 8.0), subplot_kw=dict(polar=True), dpi=110)
-    rows = sources(a, 166)
-    (a.out / "results" / "radar_166k.txt").parent.mkdir(parents=True, exist_ok=True)
-    (a.out / "results" / "radar_166k.txt").write_text(
-        "# The values of the radars at 166k steps (radar.py)\n")
+    path = a.out / "results" / f"{stem}.txt"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f"# {title.split(' (')[0]}: the values of the radars (radar.py)\n")
     for ax, (key, name) in zip(axes, [(dataset_of, "dataset"), (domain_of, "domain")]):
         series = {label: groups(r, naive, key) for label, r in rows.items()}
         count = len(next(iter(series.values())))
-        write_values(a, series, name)
+        write_values(series, name, path)
         draw(ax, series, bell(series) if name == "dataset" else order,
              f"Per {name} ({count} {name}s)", title_pad=34)
     legend(fig, axes[0], 4)
-    fig.suptitle("GM-Relative MASE at 166k steps (closer to the centre is better)",
-                 fontsize=13, color=INK)
+    fig.suptitle(title, fontsize=13, color=INK)
     fig.tight_layout(rect=(0, 0.07, 1, 0.96))
-    save(fig, a.out / "plots" / "radar_166k.png")
+    save(fig, a.out / "plots" / f"{stem}.png")
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--seed1", default=SEED1, help="the eval folder pattern of seed 1")
     p.add_argument("--seed2", default=SEED2, help="the eval folder pattern of seed 2")
+    p.add_argument("--cd1", default=CD1, help="the eval folder pattern of cooldown 1")
+    p.add_argument("--cd2", default=CD2, help="the eval folder pattern of cooldown 2")
     p.add_argument("--per-config", type=Path, default=HERE.parent / "results" / "per_config")
     p.add_argument("--naive", type=Path, default=NAIVE)
     p.add_argument("--out", type=Path, default=HERE.parent, help="the report folder")
@@ -209,7 +229,14 @@ def main(argv=None):
     panels = domain_panels(a, naive)
     order = domain_order(panels)
     plot_domains(a, panels, order)
-    plot_166k(a, naive, order)
+    plot_166k(a, naive, order, sources(a, 166), "radar_166k",
+              "GM-Relative MASE at 166k steps (closer to the centre is better)")
+    if (a.per_config / f"{CD_RUN}_bb166k.csv").is_file():
+        plot_166k(a, naive, order, cooldown_sources(a), "radar_cooldown_166k",
+                  "GM-Relative MASE of the cooldowns at 166k steps "
+                  "(closer to the centre is better)")
+    else:
+        print(f"no {a.per_config / f'{CD_RUN}_bb166k.csv'}: no cooldown radar")
 
 
 if __name__ == "__main__":

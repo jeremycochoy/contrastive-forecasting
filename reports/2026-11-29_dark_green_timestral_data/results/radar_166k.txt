@@ -1,6 +1,6 @@
-# The values of the radars at 166k steps (radar.py)
+# GM-Relative MASE at 166k steps: the values of the radars (radar.py)
 
-## GM-Relative MASE per dataset at 166k steps (seed 1, seed 2, Timestral data, side)
+## GM-Relative MASE per dataset at 166k steps (Dark green, seed 1, Dark green, seed 2, Timestral data, side)
 bitbrains_fast_storage	0.8866	0.8943	0.8878	between
 bitbrains_rnd	0.9973	1.0089	0.9994	between
 bizitobs_application	3.3816	2.8903	2.9552	between
@@ -30,7 +30,7 @@ sz_taxi	0.7564	0.7593	0.7632	above both
 temperature_rain	0.6916	0.6906	0.6919	above both
 us_births	0.5850	0.6942	0.6673	between
 
-## GM-Relative MASE per domain at 166k steps (seed 1, seed 2, Timestral data, side)
+## GM-Relative MASE per domain at 166k steps (Dark green, seed 1, Dark green, seed 2, Timestral data, side)
 Econ/Fin	1.0913	1.0337	1.0128	below both
 Energy	0.9806	0.9820	0.9768	below both
 Healthcare	0.7414	0.8231	0.7941	between
