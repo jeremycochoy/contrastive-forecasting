@@ -167,3 +167,16 @@ def sigreg(z, pad, M=1024, knots=17, chunk=2048):
     trap = z.new_full((knots,), h)
     trap[0] = trap[-1] = 0.5 * h
     return (integrand * trap).sum(dim=-1).mean()
+
+
+QUANTILES = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)
+
+
+def pinball(predicted, target, keep):
+    """The quantile loss of the 9 levels over the kept target values. predicted: (..., Q, P),
+    target and keep: (..., P)."""
+    err = target.unsqueeze(-2) - predicted
+    q = predicted.new_tensor(list(QUANTILES)).view(*([1] * (predicted.dim() - 2)), -1, 1)
+    loss = torch.maximum(q * err, (q - 1) * err)
+    w = keep.unsqueeze(-2).to(loss.dtype)
+    return (loss * w).sum() / (w.sum() * loss.shape[-2]).clamp(min=1.0)

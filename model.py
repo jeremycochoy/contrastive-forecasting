@@ -7,6 +7,7 @@ layers. The module names are the names of the paper checkpoints, so each paper s
 """
 import copy
 import math
+import re
 from collections import OrderedDict
 
 import torch
@@ -87,6 +88,28 @@ class EWMNorm(nn.Module):
             x = (x - self.mean) / self.stdev.clamp(min=self.eps)
             return x.masked_fill(self.pad_mask, 0.0)
 
+
+class MeanStdNorm(nn.Module):
+    """The instance normalisation of ablation row 4: one mean and one standard deviation over the
+    context of each window, which ends at ``context_end``. No value after the context enters
+    them (the mean/std scaling of Moirai 1.0, in float64)."""
+
+    def __init__(self):
+        super().__init__()
+        self.register_buffer("mean_std_scaling", torch.ones((), dtype=torch.bool))
+        self.register_buffer("leading_zero_pad", torch.ones((), dtype=torch.bool))
+        self.mean = self.stdev = self.pad_mask = None
+
+    def forward(self, x, context_end):
+        t = torch.arange(x.shape[1], device=x.device).view(1, -1, 1)
+        pad = t < leading_zero_count(x)
+        x64, obs = x.to(torch.float64), (~pad & (t < context_end)).to(torch.float64)
+        div = lambda a, b: a / torch.where(b == 0, torch.ones_like(b), b)
+        n = obs.sum(dim=1, keepdim=True)
+        loc = div((x64 * obs).sum(dim=1, keepdim=True), n)
+        var = div((((x64 - loc) ** 2) * obs).sum(dim=1, keepdim=True), n - 1)
+        self.mean, self.stdev, self.pad_mask = loc.float(), torch.sqrt(var + 1e-5).float(), pad
+        return ((x - self.mean) / self.stdev).masked_fill(pad, 0.0)
 
 # ----------------------------------------------------------------------------- patch encoders
 
@@ -260,7 +283,7 @@ class Backbone(nn.Module):
     def __init__(self, width=320, heads=8, encoder_layers=6, forecaster_layers=6, patch=16,
                  patch_sizes=(), patch_embedding="gru", dropout=0.1, dropkey=0.7, conv=3,
                  dtype="bf16", sphere=True, teacher=True, n_freqs=15, n_seasonalities=10,
-                 label_dim=3, value_quantiles=0):
+                 label_dim=3, value_quantiles=0, norm="ewma"):
         super().__init__()
         self.width, self.nhead, self.W, self.dropkey = width, heads, patch, dropkey
         self.patch_sizes = tuple(sorted(patch_sizes)) or (patch,)
@@ -269,7 +292,7 @@ class Backbone(nn.Module):
             self.value_quantiles = value_quantiles
             self.value_heads = nn.ModuleDict(
                 {str(p): nn.Linear(width, value_quantiles * p) for p in self.patch_sizes})
-        self.rev_norm = EWMNorm(patch_size=patch)
+        self.rev_norm = EWMNorm(patch_size=patch) if norm == "ewma" else MeanStdNorm()
         self.freq_embedding = LabelEmbedding(n_freqs, label_dim)
         self.seasonality_embedding = LabelEmbedding(n_seasonalities, label_dim)
         make = {"gru": GRUEncoder, "timesfm": TimesFMEncoder}[patch_embedding]
@@ -484,3 +507,69 @@ def mup_setup(model, config, base_width=64, base_layers=3, init_input=0.3, init_
                              branch_scale=base_layers / n if n != base_layers else None)
     return {name: ((1.0 / m_in, m_in) if kind in (HIDDEN, OUTPUT) and bias_of is None else (1.0, 1.0))
             for name, (kind, m_in, bias_of) in rules.items()}
+
+
+# ----------------------------------------------------------------------------- Moirai patch sizes
+
+PATCH_SIZES = (8, 16, 32, 64, 128)
+# The patch sizes that a series of each frequency class can take in training (uni2ts
+# DefaultPatchSizeConstraints), and its one size at inference.
+TRAIN_RANGE = {"S": (64, 128), "T": (32, 128), "H": (32, 64), "D": (16, 32), "B": (16, 32),
+               "W": (16, 32), "M": (8, 32), "Q": (8, 8), "Y": (8, 8), None: (8, 128)}
+INFERENCE_SIZE = {"S": 128, "T": 64, "H": 32, "D": 16, "B": 16, "W": 16, "M": 16, "Q": 8, "Y": 8}
+BASE_CLASS = {"S": "S", "T": "T", "MIN": "T", "H": "H", "BH": "H", "D": "D", "B": "B", "C": "B",
+              "W": "W", "M": "M", "SM": "M", "Q": "Q", "Y": "Y", "A": "Y"}
+
+
+def frequency_class(freq):
+    """The Moirai class of a frequency string ("15T", "W-SUN", "YE-DEC"), or None."""
+    match = re.fullmatch(r"\s*\d*\s*([A-Za-z]+)(?:-\w+)?\s*", str(freq))
+    if match is None or match.group(1) in ("ms", "us", "ns"):
+        return None
+    base = match.group(1).upper()
+    for key in (base, base[:-1] if base[-1] in "SE" else None, base[1:],
+                base[1:-1] if base[-1] in "SE" else None):
+        if key in BASE_CLASS:
+            return BASE_CLASS[key]
+    return None
+
+
+def train_sizes(freq):
+    low, high = TRAIN_RANGE[frequency_class(freq)]
+    return tuple(p for p in PATCH_SIZES if low <= p <= high)
+
+
+# ----------------------------------------------------------------------------- a saved backbone
+
+def config_of(state):
+    """The Backbone arguments of a saved state dict (each save of the paper loads): the keys
+    and the shapes give the width, the heads, the layers, the patch embedding, the convolution,
+    the sphere, the normalisation, the patch sizes and the value heads."""
+    keys = state.keys()
+    count = lambda prefix: len({k[len(prefix):].split(".")[0] for k in keys if k.startswith(prefix)})
+    width = state["transformer.encoder_layers.0.norm1.weight"].shape[0]
+    conv = state.get("transformer.encoder_layers.0.depthwise_conv.conv.weight")
+    sizes = sorted(int(k.split(".")[2]) for k in keys if k.startswith("encoder.encoders.") and k.endswith(
+        ("gru.weight_ih_l0", "residual_layer.weight")))
+    heads = [k for k in keys if k.startswith("value_heads.") and k.endswith(".weight")]
+    return dict(width=width, heads=width // state["transformer.encoder_layers.0.q_norm.weight"].shape[0],
+                encoder_layers=count("transformer.encoder_layers."), forecaster_layers=count("transformer.layers."),
+                patch_embedding="gru" if any(".gru." in k for k in keys) else "timesfm",
+                conv=0 if conv is None else conv.shape[-1], sphere="transformer.latent_sphere" in keys,
+                norm="instance" if "rev_norm.mean_std_scaling" in keys else "ewma", patch_sizes=tuple(sizes),
+                value_quantiles=state[heads[0]].shape[0] // int(heads[0].split(".")[1]) if heads else 0)
+
+
+def load_backbone(path, device="cpu", dtype="bf16"):
+    """A saved backbone, in eval mode. ``dtype``: the attention, feed-forward and convolution
+    precision of its training (bf16 for our models, fp32 for the Moirai-style model)."""
+    state = torch.load(path, map_location="cpu", weights_only=False)
+    state = {k: v for k, v in state.items() if not k.startswith("channel_mixing_module.")}
+    model = Backbone(**config_of(state), dtype=dtype)
+    for name, layer in model.named_modules():
+        if isinstance(layer, Layer):
+            layer.set_scales(state.get(f"{name}.attn_logit_scale"), state.get(f"{name}.residual_branch_scale"))
+    if any(k.startswith("teacher_") for k in state):
+        model.make_teacher()
+    model.load_state_dict(state)
+    return model.to(device).eval()
