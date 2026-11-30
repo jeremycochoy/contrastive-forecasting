@@ -61,7 +61,7 @@ if [ -s "$jobs" ] && [ -z "${SKIP_TRAIN:-}" ]; then
   log "$RUN: train $(grep -c . "$jobs") heads, $DEVICE $GPU, $VARIATION, code $CODE"
   env "${NO_TOKEN[@]}" PYTHONPATH="$CODE" CUDA_VISIBLE_DEVICES="$GPU" PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
     OMP_NUM_THREADS="${OMP_NUM_THREADS:-4}" MKL_NUM_THREADS="${MKL_NUM_THREADS:-4}" \
-    python3 -u "$TRAINER" --jobs "$jobs" >>"$LOGS/train.log" 2>&1 </dev/null || { log "$RUN: train FAILED, see $LOGS/train.log"; exit 1; }
+    python3 -u "$TRAINER" --jobs "$jobs" --no-clock-sync >>"$LOGS/train.log" 2>&1 </dev/null || { log "$RUN: train FAILED, see $LOGS/train.log"; exit 1; }
 fi
 log "$RUN: TRAIN_END"
 fail=0

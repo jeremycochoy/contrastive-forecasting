@@ -151,14 +151,16 @@ def step_groups(members):
 
 class Clock:
     """The seconds between two calls of :meth:`lap`. Each call waits for the
-    work of the GPU."""
+    work of the GPU, when ``sync`` is set."""
+
+    sync = True
 
     def __init__(self, device):
         self.device, self.last = device, 0.0
         self.lap()
 
     def lap(self):
-        if self.device.type == "cuda":
+        if self.sync and self.device.type == "cuda":
             torch.cuda.synchronize(self.device)
         before, self.last = self.last, time.time()
         return self.last - before
@@ -251,11 +253,17 @@ def parse_args():
     p.add_argument("--jobs", required=True,
                    help="One JSON list per line: the flags of one solo run "
                         "of train_forecasting_head.py.")
+    p.add_argument("--no-clock-sync", action="store_true",
+                   help="The clock of the speed record does not wait for the "
+                        "GPU, so the steps overlap. The times of the parts "
+                        "are then those of the launches.")
     return p.parse_args()
 
 
 def main():
-    path = parse_args().jobs
+    args = parse_args()
+    Clock.sync = not args.no_clock_sync
+    path = args.jobs
     argvs = read_jobs(path)
     if not argvs:
         raise SystemExit(f"no job in {path}")
