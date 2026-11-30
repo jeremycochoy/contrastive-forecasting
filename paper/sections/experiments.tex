@@ -52,7 +52,6 @@ the convolution in fp32\chg{. Our} model \chg{runs them in bf16}.
 \paragraph{Training budget.}
 \chg{Both models train for $166{,}000$ steps. They read $42$ million
 windows of the pretraining corpus, about $20\%$ of its values.}
-% c The Moirai-style run cf421ew_moirai_k3 is from October, before the fix of 23 Nov (#476): it likely has 254 real windows per step (259 in all), so 18.7%. Still 42 M windows. Say so in the text, or leave it?
 
 \paragraph{Metric.}
 For each of the $97$ configurations, we compute the MASE of the median

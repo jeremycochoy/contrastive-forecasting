@@ -35,8 +35,10 @@ Section~\ref{sec:joint-loss}
   \caption{GM-MASE \chg{and GM-CRPS} on the $97$ configurations of
     GIFT-Eval. Lower is better, and seasonal naive
     scores $1$. The layers are the encoder layers plus the forecaster
-    layers. Our parameter counts include the forecast head and leave out
-    the EMA teacher, which the forecast does not use.}
+    layers. \chgb{Our parameter counts leave out the forecast head and
+    the EMA teacher. The Moirai-style count includes its output heads:
+    they are part of the model.} \chgb{Appendix}~\ref{app:parameters}
+    \chgb{gives the exact counts.}}
   \label{tab:gift-eval}
   \begin{tabular}{lccccc}
     \toprule
@@ -104,7 +106,8 @@ Section~\ref{sec:joint-loss}
 Section~\ref{sec:joint-loss}\chg{.} \chg{This run reaches its best score at $125{,}000$ steps: a GM-MASE of
 $0.935$ and a GM-CRPS of $0.675$, close to our model. Later in
 training its score rises again, so} Figures~\ref{fig:gift-radar}
-\chg{and}~\ref{fig:gift-radar-crps} \chg{show it at that stop. We
+\chg{and}~\ref{fig:gift-radar-crps} \chg{show it at that stop.}
+\chgb{The best stop is picked on the benchmark itself.} \chg{We
 understand the convergence of this loss less well than that of our
 recipe, and it needs further study.}
 

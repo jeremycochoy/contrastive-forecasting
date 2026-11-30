@@ -289,7 +289,7 @@ sphere. This is the next-token objective of a language model.
 $\mathcal{L}_{\mathrm{rep}}$ and $\mathcal{L}_{\mathrm{align}}$. As a variant of the recipe,
 we also train our model with one single contrastive loss in their
 place,
-$\mathcal{L}_{\mathrm{contrastive}}$: one InfoNCE fraction for each forecast distance, with every
+$\mathcal{L}_{\mathrm{contrastive}}$: one InfoNCE}\chgb{-style}\chg{ fraction for each forecast distance, with every
 key and every target from the EMA teacher.} \chg{For the anchor
 $(b, t)$ and the distance $d$, the forecast pair ties
 $f^{(d-1)}_{b,t}$ to $h^T_{b,t+d}$, the representation pair ties
@@ -325,7 +325,7 @@ transformer (Figure~\ref{fig:head-block}) with $2$ layers, width
 $\dmodel$, $n_{\mathrm{head}} = 8$ attention heads and no positional
 encoding. For each input token, a linear map gives $9$ quantiles, at
 the levels $0.1, 0.2, \ldots, 0.9$, of the $W$ values of one patch. The
-head has $109{,}456$ parameters.
+head has \chgb{$2{,}512{,}784$} parameters.
 
 \begin{figure}[t]
   \centering
