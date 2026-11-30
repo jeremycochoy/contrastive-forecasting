@@ -1,0 +1,169 @@
+"""The losses of the paper on the latents.
+
+Each latent is [B, T, C, H]. ``pad`` [B, T, C] marks the patches that no term reads: the left
+padding of the stream and the anchors whose next patch starts the statistics of the EWMA.
+
+- L_align: 2 - 2 cos(f_t, sg(h^T_{t+1})), at each rollout depth.
+- L_rep: an InfoNCE of h_t against the teacher key h^T_t. The negatives are the other channels
+  (xx), the other times of the series (hh) and every time of the other series (xs).
+- The single contrastive loss: one InfoNCE fraction for each depth, with the forecast pair and
+  the representation pair in the numerator (docs of the paper, Section "joint loss").
+- SIGReg: the distance of the latents to an isotropic Gaussian, on random projections.
+"""
+import math
+
+import torch
+import torch.nn.functional as F
+from torch.utils.checkpoint import checkpoint
+
+NEG_INF = float("-inf")
+XS_CHUNK = 8                      # the rows of one chunk of the xs family (the paper runs)
+
+
+def cos(a, b):
+    return (a * b).sum(dim=-1)
+
+
+def masked_mean(values, keep):
+    return values.masked_fill(~keep, 0.0).sum() / keep.sum().clamp(min=1)
+
+
+# ----------------------------------------------------------------------------- negative families
+
+def xx_lse(anchor, key, pad, tau):
+    """log sum exp over the other channels c' of each anchor (b, t, c)."""
+    C = anchor.shape[2]
+    sims = cos(anchor.unsqueeze(3), key.unsqueeze(2))
+    drop = torch.eye(C, dtype=torch.bool, device=sims.device).view(1, 1, C, C)
+    drop = drop | pad.unsqueeze(3) | pad.unsqueeze(2)
+    return torch.logsumexp((sims / tau).masked_fill(drop, NEG_INF), dim=2)
+
+
+def hh_lse(anchor, key, pad, tau):
+    """log sum exp over the other times l != t of the series of each anchor."""
+    T = key.shape[1]
+    sims = torch.matmul(anchor.permute(0, 2, 1, 3), key.permute(0, 2, 3, 1))
+    t_idx = torch.arange(T - 1, device=sims.device).view(T - 1, 1)
+    l_idx = torch.arange(T, device=sims.device).view(1, T)
+    drop = (l_idx == t_idx).view(1, 1, T - 1, T) | pad.permute(0, 2, 1).unsqueeze(2)
+    return torch.logsumexp((sims / tau).masked_fill(drop, NEG_INF), dim=3).permute(0, 2, 1)
+
+
+def xs_chunk_lse(anchor, src, drop, tau):
+    gram = torch.matmul(anchor.unsqueeze(1), src.permute(0, 1, 3, 2).unsqueeze(0)) / tau
+    return torch.logsumexp(torch.logsumexp(gram.masked_fill(drop, NEG_INF), dim=4), dim=1)
+
+
+def xs_lse(anchor, key, pad, tau):
+    """log sum exp over every time of the other series. The sum runs over chunks of 8 source
+    rows, each under a gradient checkpoint: the full [B, B, T, T] Gram matrix never exists."""
+    anchor = anchor.permute(0, 2, 1, 3).contiguous()
+    src = key.permute(0, 2, 1, 3).contiguous()
+    src_pad = pad.permute(0, 2, 1)
+    B, C, T = src_pad.shape
+    rows = torch.arange(B, device=anchor.device)
+    run = None
+    for s in range(0, B, XS_CHUNK):
+        e = min(s + XS_CHUNK, B)
+        same = (rows.view(B, 1) == rows[s:e].view(1, e - s)).view(B, e - s, 1, 1, 1)
+        drop = same | src_pad[s:e].reshape(1, e - s, C, 1, T)
+        lse = checkpoint(xs_chunk_lse, anchor, src[s:e], drop, tau, use_reentrant=False)
+        run = lse if run is None else torch.logsumexp(torch.stack([run, lse], dim=0), dim=0)
+    return run.permute(0, 2, 1)
+
+
+def zy_lse(zy, anchor, drop, tau):
+    """log sum exp over the next forecasts f_{t+1, c'} of each anchor f_t."""
+    sims = cos(zy.unsqueeze(3), anchor.unsqueeze(2))
+    return torch.logsumexp((sims / tau).masked_fill(drop.unsqueeze(3), NEG_INF), dim=2)
+
+
+def cross_batch_lse(anchor, key, drop, tau):
+    """log sum exp over the keys of the other rows at the time of the anchor."""
+    B = anchor.shape[0]
+    sims = torch.matmul(anchor.permute(1, 2, 0, 3), key.permute(1, 2, 0, 3).transpose(-2, -1)
+                        ).permute(2, 3, 0, 1).contiguous()
+    drop = torch.eye(B, dtype=torch.bool, device=sims.device).view(B, B, 1, 1) | drop.unsqueeze(0)
+    return torch.logsumexp((sims / tau).masked_fill(drop, NEG_INF), dim=1)
+
+
+def h_negatives(anchor, key, pad, tau, key_first=False):
+    """The 3 h families of each anchor h_t, t = 0 .. T-2: [3, B, T-1, C]."""
+    pad_x = pad[:, :-1]
+    xx = xx_lse(key[:, :-1], anchor, pad_x, tau) if key_first else xx_lse(anchor, key[:, :-1], pad_x, tau)
+    return torch.stack([xx, hh_lse(anchor, key, pad, tau), xs_lse(anchor, key, pad, tau)])
+
+
+# ----------------------------------------------------------------------------- the terms
+
+def rep_loss(h, teacher, pad, tau=1.0):
+    """L_rep: each anchor h_t against its teacher key h^T_t. The denominator pools the negatives
+    of every real anchor at (t, c) over the rows of the batch."""
+    h, key = F.normalize(h, p=2, dim=-1), F.normalize(teacher, p=2, dim=-1)
+    anchor, pad_x = h[:, :-1], pad[:, :-1]
+    per_anchor = torch.logsumexp(h_negatives(anchor, key, pad, tau), dim=0).masked_fill(pad_x, NEG_INF)
+    total = torch.logsumexp(per_anchor, dim=0, keepdim=True)
+    log_pos = cos(anchor, key[:, :-1]) / tau
+    denom = torch.logsumexp(torch.stack([log_pos, total.expand_as(log_pos)], dim=0), dim=0)
+    return masked_mean(denom - log_pos, ~pad_x)
+
+
+def align_loss(f, teacher, pad):
+    """L_align of one depth: f [B, L, C, H] against the teacher h of the next patch."""
+    f, target = F.normalize(f, p=2, dim=-1), F.normalize(teacher, p=2, dim=-1)
+    return masked_mean(2.0 - 2.0 * cos(f[:, :-1], target[:, 1:].detach()), ~pad[:, :-1])
+
+
+def contrastive_losses(f, h, teacher, rollout, pad, tau=0.3):
+    """The single contrastive loss: [L_0, .., L_k], one fraction for each depth. The
+    positives: the forecast pair (f^(j)_t, h^T_{t+1+j}) and the representation pair
+    (h_t, h^T_t). The negatives: the 3 h families, the next forecasts and the other rows."""
+    anchor_h = F.normalize(h, p=2, dim=-1)[:, :-1]
+    teacher = F.normalize(teacher.detach(), p=2, dim=-1)
+    negs_h = h_negatives(anchor_h, teacher, pad, tau, key_first=True)
+    log_rep = cos(anchor_h, teacher[:, :-1]) / tau
+    log_neg_h = torch.logsumexp(negs_h, dim=0)
+    copies = []
+    for j, f_j in enumerate([f] + list(rollout)):
+        T = f_j.shape[1] - j
+        fore, key = F.normalize(f_j if j == 0 else f_j[:, :T], p=2, dim=-1), teacher[:, j:]
+        pad_f, pad_h = pad[:, :T], pad[:, j:]
+        anchor, drop = fore[:, :-1], pad_f[:, :-1] | pad_h[:, 1:]
+        steps = anchor.shape[1]
+        log_f = cos(key[:, 1:], anchor) / tau
+        pos = torch.stack([log_f, log_rep[:, :steps]])
+        negs = torch.stack([log_neg_h[:, :steps], zy_lse(fore[:, 1:], anchor, pad_f[:, 1:], tau),
+                            cross_batch_lse(anchor, key[:, 1:], pad_h[:, 1:], tau)])
+        total = torch.logsumexp(torch.logsumexp(negs, dim=0).masked_fill(drop, NEG_INF), dim=0, keepdim=True)
+        log_denom = torch.logsumexp(torch.cat([pos, total.expand_as(log_f).unsqueeze(0)]), dim=0)
+        copies.append(masked_mean(log_denom - torch.logsumexp(pos, dim=0), ~drop))
+    return copies
+
+
+def sigreg(z, pad, M=1024, knots=17, chunk=2048):
+    """SIGReg of the real latents z [B, T, C, K] at the scale 1 / sqrt(K): the distance of the
+    characteristic function of M random projections to that of N(0, 1/K)."""
+    K = z.shape[-1]
+    z = (1.0 / math.sqrt(K)) * z[~pad]
+    sigma2 = 1.0 / K
+    W = 6.0 / math.sqrt(sigma2)
+    z = z.reshape(-1, K)
+    N = z.shape[0]
+    a = F.normalize(torch.randn(M, K, device=z.device, dtype=z.dtype), p=2, dim=-1)
+    s = a @ z.t()
+    omega = torch.linspace(-W, W, knots, device=z.device, dtype=z.dtype)
+
+    def phi(s_chunk, omega):
+        ws = s_chunk.unsqueeze(-1) * omega
+        return torch.cos(ws).sum(dim=1), torch.sin(ws).sum(dim=1)
+
+    phi_re, phi_im = z.new_zeros(M, knots), z.new_zeros(M, knots)
+    for start in range(0, N, chunk):
+        re, im = checkpoint(phi, s[:, start:start + chunk], omega, use_reentrant=False)
+        phi_re, phi_im = phi_re + re, phi_im + im
+    phi_re, phi_im = phi_re / N, phi_im / N
+    integrand = (phi_re - torch.exp(-0.5 * sigma2 * omega.pow(2))).pow(2) + phi_im.pow(2)
+    h = 2.0 * W / (knots - 1)
+    trap = z.new_full((knots,), h)
+    trap[0] = trap[-1] = 0.5 * h
+    return (integrand * trap).sum(dim=-1).mean()
