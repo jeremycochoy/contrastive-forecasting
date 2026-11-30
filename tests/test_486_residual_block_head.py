@@ -588,6 +588,9 @@ def test_the_flags_are_off_by_default():
     ((*BLOCK, "--head-copy-share", "0.5"), "--head-copy-share"),
     ((*BLOCK, "--head-rollout-depth", "1", "--head-copy-share", "1"),
      "--head-copy-share"),
+    (("--head-arch", "gru", "--head-copy-share", "0.3"), "--head-copy-share"),
+    (("--head-arch", "linear", "--head-copy-share", "0.3"),
+     "--head-copy-share"),
     (("--head-arch", "linear", "--pass-dtype", "fp16"), "--pass-dtype")])
 def test_the_trainer_refuses_a_latent_run_that_it_cannot_train(flags, why):
     trainer = base.load_head_trainer()

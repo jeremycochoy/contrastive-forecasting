@@ -598,6 +598,10 @@ def refuse_latent_flags(args):
     if args.pass_dtype != "fp32" and not is_latent_run(args):
         raise SystemExit("--pass-dtype is the precision of the frozen pass of "
                          "a head of one latent.")
+    share = args.head_copy_share
+    if share is not None and not (args.head_rollout_depth and 0 < share < 1):
+        raise SystemExit("--head-copy-share is in (0, 1), for a run with "
+                         "--head-rollout-depth 1 or more.")
     if not is_latent_run(args):
         return
     if args.head_arch not in ("linear", "resblock"):
@@ -616,10 +620,6 @@ def refuse_latent_flags(args):
                              f"branch alone: drop {flag}.")
     if args.head_rollout_depth < 0:
         raise SystemExit("--head-rollout-depth is 0 or more.")
-    share = args.head_copy_share
-    if share is not None and not (args.head_rollout_depth and 0 < share < 1):
-        raise SystemExit("--head-copy-share is in (0, 1), for a run with "
-                         "--head-rollout-depth 1 or more.")
     if args.pass_rows < 1:
         raise SystemExit("--pass-rows is 1 or more.")
 
