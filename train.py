@@ -34,8 +34,10 @@ MIXES = {
 # The recipe of each loss. A flag on the command line wins over the value of the recipe. These
 # values are not flags: the precision of the attention, the feed-forward net and the convolution,
 # muP, the EMA teacher, the gradient clip (0: none), and tau of the contrastive term. values: the
-# Moirai-style baseline of the paper, with 5 patch sizes and their value heads.
+# Moirai-style baseline of the paper, with 5 patch sizes and their value heads. It reads none of the
+# flags of LATENT_FLAGS.
 _OURS = dict(width=320, encoder_layers=6, forecaster_layers=6, schedule="constant", latent_sphere="true",
+             ema_tau=0.99995, sigreg_e=1.0, sigreg_h=1.0, negatives=L.NEGATIVES, horizon_weights="equal",
              precision="bf16", mup=True, teacher=True, grad_clip=0.0)
 LOSSES = {
     "align": dict(_OURS, align_weight=10.0, rep_weight=0.1, tau=1.0),
@@ -43,6 +45,8 @@ LOSSES = {
     "values": dict(width=384, encoder_layers=3, forecaster_layers=3, schedule="cosine",
                    latent_sphere="false", precision="fp32", mup=False, teacher=False, grad_clip=1.0),
 }
+LATENT_FLAGS = ("ema_tau", "sigreg_e", "sigreg_h", "negatives", "horizon_weights", "align_weight",
+                "rep_weight")
 MUP = dict(base_width=64, base_layers=3, init_input=0.3, init_output=0.0)
 EMA_TAU_END = 1.0           # the EMA momentum ramps to 1 over the run
 MIXUP_ALPHA = 0.2
@@ -72,19 +76,20 @@ def parse_args(argv=None):
     p.add_argument("--conv-kernel", type=int, default=3)
     p.add_argument("--dropkey", type=float, default=0.7)
     p.add_argument("--dropout", type=float, default=0.1)
-    p.add_argument("--ema-tau", type=float, default=0.99995, help="0: the teacher copies the student")
-    p.add_argument("--sigreg-e", type=float, default=1.0, help="the weight of SIGReg on e")
-    p.add_argument("--sigreg-h", type=float, default=1.0, help="the weight of SIGReg on h")
-    p.add_argument("--align-weight", type=float, help="the weight of L_align at each horizon")
-    p.add_argument("--rep-weight", type=float, help="the weight of L_rep (--loss align)")
-    p.add_argument("--negatives", default=",".join(L.NEGATIVES),
-                   help="the negative families: channels (the other channels of the row), times (the "
+    p.add_argument("--ema-tau", type=float,
+                   help="the EMA momentum (0.99995). 0: the teacher copies the student")
+    p.add_argument("--sigreg-e", type=float, help="the weight of SIGReg on e (1)")
+    p.add_argument("--sigreg-h", type=float, help="the weight of SIGReg on h (1)")
+    p.add_argument("--align-weight", type=float, help="the weight of L_align at each horizon (align: 10)")
+    p.add_argument("--rep-weight", type=float, help="the weight of L_rep (align: 0.1)")
+    p.add_argument("--negatives", type=lambda s: tuple(s.split(",")),
+                   help="the negative families (all): channels (the other channels of the row), times (the "
                         "other times of the series), series (each time of the other series), forecasts "
                         "(the next forecasts), rows (the other rows at the same time). L_rep reads the "
                         "first 3")
     p.add_argument("--horizons", type=int, default=4, help="the patches ahead that the loss forecasts")
-    p.add_argument("--horizon-weights", choices=("equal", "halving"), default="equal",
-                   help="the weight of horizon i, from i = 0: 1 (equal), or 1/2^i (halving)")
+    p.add_argument("--horizon-weights", choices=("equal", "halving"),
+                   help="the weight of horizon i, from i = 0: 1 (equal, the default), or 1/2^i (halving)")
     p.add_argument("--channels", type=int, default=1, help="the windows (channels) of a row")
     p.add_argument("--lr", type=float, default=1e-3)
     p.add_argument("--warmup", type=int, default=10000)
@@ -111,15 +116,16 @@ def parse_args(argv=None):
         p.error("--mix real has no synthetic row")
     if a.horizons < 1 or a.channels < 1:
         p.error("--horizons and --channels count from 1")
-    if a.loss != "align" and a.rep_weight is not None:
+    if a.loss == "values":
+        given = ["--" + k.replace("_", "-") for k in LATENT_FLAGS if getattr(a, k) is not None]
+        if given:
+            p.error(f"--loss values reads no {', '.join(given)}")
+    if a.loss == "contrastive" and a.rep_weight is not None:
         p.error("--rep-weight needs --loss align")
-    a.negatives = tuple(a.negatives.split(","))
-    if not set(a.negatives) <= set(L.NEGATIVES):
+    if not set(a.negatives or ()) <= set(L.NEGATIVES):
         p.error(f"--negatives: a list of {','.join(L.NEGATIVES)}")
     if a.loss == "align" and a.rep_weight and not set(a.negatives) & set(L.H_FAMILIES):
         p.error("L_rep needs channels, times or series in --negatives")
-    if a.loss == "values" and a.horizon_weights != "equal":
-        p.error("--loss values sums its horizons")
     if a.loss == "values" and a.norm == "instance":
         p.error("--loss values reads the EWMA normalisation only")
     blocks = [int(s) // 1000 for s in a.save_at.split(",") if s]
@@ -184,7 +190,7 @@ def horizon_sum(copies, args, total=None):
     return total
 
 
-def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, ema_tau):
+def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args):
     """The loss of --loss align or contrastive, and its terms for the CSV."""
     if args.norm == "instance":
         x_norm, start, no_target = instance_inputs(model, x)
@@ -567,7 +573,7 @@ def main(argv=None):
         rows_done[1] += (rows["arma"] + rows["composite"]) * args.channels
         x = sign_flip(x.to(device))
         x, freq_embs, seas_embs, mix = mixup(x, freq_ids, seas_ids, model, args.mixup_p)
-        ema_tau, skipped = ema_tau_at(step, args), False
+        ema_tau, skipped = ema_tau_at(step, args) if args.teacher else None, False
         if args.loss == "values":
             loss, terms, skipped, pad = value_step(model, x, freq_ids, seas_ids, freq_embs,
                                                    seas_embs, mix, args, guard)
@@ -578,8 +584,7 @@ def main(argv=None):
             if args.grad_clip and not skipped:
                 torch.nn.utils.clip_grad_norm_(model.parameters(), args.grad_clip)
         else:
-            loss, terms, pad = latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs,
-                                                args, ema_tau)
+            loss, terms, pad = latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args)
             loss_val = loss.item()
             if not math.isfinite(loss_val):
                 stop(f"the loss is {loss_val}")

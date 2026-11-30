@@ -281,19 +281,18 @@ class Stack(nn.Module):
 
 class Backbone(nn.Module):
     """The model of the paper. ``sphere``: each latent e, h and f at the norm sqrt(width).
-    ``teacher``: an EMA copy of the patch encoder and of the encoder layers.
-    ``patch_sizes``: the 5 patch sizes of the Moirai-style model, with a value head each."""
+    ``patch_sizes``: the 5 patch sizes of the Moirai-style model, with a value head each.
+    make_teacher() adds the EMA teacher."""
 
     def __init__(self, width=320, heads=8, encoder_layers=6, forecaster_layers=6, patch=16,
                  patch_sizes=(), patch_embedding="gru", dropout=0.1, dropkey=0.7, conv=3,
-                 dtype="bf16", sphere=True, teacher=True, n_freqs=15, n_seasonalities=10,
+                 dtype="bf16", sphere=True, n_freqs=15, n_seasonalities=10,
                  label_dim=3, value_quantiles=0, norm="ewma"):
         super().__init__()
         self.width, self.nhead, self.W, self.dropkey = width, heads, patch, dropkey
         self.patch_sizes = tuple(sorted(patch_sizes)) or (patch,)
         self.value_heads = None
         if value_quantiles:
-            self.value_quantiles = value_quantiles
             self.value_heads = nn.ModuleDict(
                 {str(p): nn.Linear(width, value_quantiles * p) for p in self.patch_sizes})
         self.rev_norm = EWMNorm(patch_size=patch) if norm == "ewma" else MeanStdNorm()
@@ -314,7 +313,6 @@ class Backbone(nn.Module):
         # The paper runs built an unused channel-mixing module here, with 2 random matrices.
         # Draw them: the random numbers of each later step then stay those of the paper runs.
         torch.randn(width, width), torch.randn(width, width)
-        self.has_teacher = teacher
 
     def make_teacher(self):
         """The EMA teacher: a copy of the patch encoder and of the encoder layers. It takes no

@@ -87,7 +87,8 @@ def freq_labels(freq):
 # ----------------------------------------------------------------------------- the stream
 
 HF_REPO = "Salesforce/GiftEvalPretrain"
-# The byte offsets of each record batch of the dataset, at one revision of the dataset.
+# The byte offsets of each record batch of the dataset, at one revision of the dataset. The tool
+# scripts/build_gift_pretrain_index.py of the old code made the file (commit 6784692c).
 INDEX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gift_pretrain_index.json.gz")
 FIELDS = ("target", "past_feat_dynamic_real")  # each variate of the 2 fields is a series
 MAX_DIM = 128  # uni2ts SampleDimension(max_dim=128)

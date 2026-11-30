@@ -7,7 +7,8 @@ the weight decay and the teacher update move the values (in the warmup of 10,000
 of the weight decay moves no bit). The columns and the row count must be equal, and each value
 within a relative 5e-5: another CPU kernel sums in another order (up to 3.3e-6). The weakest
 change of the training that #497 measured, no weight decay, moves a value by 1.8e-4. The corpus
-of tests/data has 2 small sources in the layout of GiftEvalPretrain.
+of tests/data has 2 small sources in the layout of GiftEvalPretrain. The corpus, its index and the
+numbers come from the code at e75fc994 (the old code), which these tests can not run again.
 """
 import csv
 import json
@@ -26,11 +27,12 @@ DATA = Path(__file__).resolve().parent / "data"
 SMALL = ["--steps", "3", "--batch-size", "8", "--width", "128", "--encoder-layers", "1",
          "--forecaster-layers", "2", "--device", "cpu", "--log-every", "1", "--save-every", "1000",
          "--save-at", "", "--run-name", "t", "--data-root", str(DATA / "corpus"),
-         "--data-index", str(DATA / "index.json.gz"), "--warmup", "1", "--ema-tau", "0.9"]
-RECIPES = {"align": [], "contrastive": ["--loss", "contrastive"],
+         "--data-index", str(DATA / "index.json.gz"), "--warmup", "1"]
+EMA = ["--ema-tau", "0.9"]  # the latent losses: the teacher moves in 3 steps
+RECIPES = {"align": EMA, "contrastive": ["--loss", "contrastive"] + EMA,
            "values": ["--loss", "values", "--mix", "paper", "--arma-ratio", "0.25"],
            "additions": ["--loss", "contrastive", "--channels", "2", "--horizons", "8",
-                         "--horizon-weights", "halving", "--align-weight", "5"]}
+                         "--horizon-weights", "halving", "--align-weight", "5"] + EMA}
 
 
 def close(a, b):

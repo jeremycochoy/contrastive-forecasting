@@ -1,9 +1,10 @@
 # Contrastive Forecasting
 
-This code trains the models of the paper *Contrastive Forecasting*. A small transformer reads a time
-series as patches. It learns to forecast the latent of the next patch: an alignment loss, a
-contrastive loss on the latents, and SIGReg. A forecast head then decodes the latents into values,
-and the GIFT-Eval benchmark gives the scores.
+This code trains the models of the paper *Don't Forecast the Noise: Latent-Space Pretraining for
+Time-Series Foundation Models*. A small transformer reads a time series as patches. It learns to
+forecast the latent of the next patch: an alignment loss, a contrastive loss on the latents, and
+SIGReg. A forecast head then decodes the latents into values, and the GIFT-Eval benchmark gives the
+scores.
 
 | File | What it holds |
 |---|---|
@@ -96,19 +97,22 @@ All our synthetic data: `--arma-ratio 0.1`. `--batch-size` counts every row of a
 
 `--loss values` is the value-space baseline of the paper: 5 patch sizes (8 to 128) with a value head
 each, the pinball loss at each rollout depth, fp32, no muP, a gradient clip of 1, and a guard that
-drops the rows of a step with a NaN or a gradient norm spike.
+drops the rows of a step with a NaN or a gradient norm spike. It has no teacher and no latent loss,
+so it refuses `--ema-tau`, `--sigreg-e`, `--sigreg-h`, `--align-weight`, `--rep-weight`,
+`--negatives` and `--horizon-weights`.
 
 ### Horizons, channels and the mix of terms
 
-No run of the paper uses these values. They have their proof of parity with the code of the paper
-runs (PR #508).
+The first 2 rows are runs of the paper (ablation row 15, and the τ = 0.3 model). The other values
+have no run of the paper. Each value has its proof of parity with the code of the paper runs (PR
+#508), except a subset of `--negatives` (`tests/test_negatives.py` tests it).
 
 | Run | Command |
 |---|---|
 | 1 horizon: the next patch only | `python3 train.py --horizons 1` |
 | 4 horizons, the single contrastive loss of τ = 0.3 | `python3 train.py --loss contrastive` |
 | 32 horizons at the weights 1/2^i | `python3 train.py --horizons 32 --horizon-weights halving` (also with `--loss contrastive`) |
-| 4 channels in a row, with the channel negatives | `python3 train.py --channels 4` |
+| 4 channels in a row, with the channel negatives (64 rows: 256 windows a step, as the default) | `python3 train.py --channels 4 --batch-size 64` |
 | L_align added to the single contrastive loss | `python3 train.py --loss contrastive --align-weight 10` |
 | The contrastive loss without the negatives of the other rows | `python3 train.py --loss contrastive --negatives channels,times,series,forecasts` |
 
@@ -143,7 +147,7 @@ The scores need the GIFT-Eval data and library:
 ```bash
 huggingface-cli download Salesforce/GiftEval --repo-type=dataset --local-dir <folder>
 export GIFT_EVAL=<folder>               # or score.py --data <folder>
-git clone https://github.com/SalesforceAIResearch/gift-eval && pip install -e gift-eval
+git clone https://github.com/SalesforceAIResearch/gift-eval && pip install --uploaded-prior-to=P7D -e gift-eval
 ```
 
 | Model | Command |

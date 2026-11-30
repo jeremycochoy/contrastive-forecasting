@@ -7,7 +7,8 @@
 The head reads latents of the frozen backbone. At each patch t, it gives 9 quantiles of the 16
 values of patch t + 1. A step reads 256 windows of GiftEvalPretrain (the real rows of the
 stream of the backbone) and takes one AdamW step on the pinball loss. A padded value is in no
-term. TF32 is on, as in the paper runs. To score the head:
+term. TF32 is on, as in the paper runs. A resumed run (--resume) reads new windows, and draws new
+dropout masks and new context ends, as the head trainer of the paper runs did. To score the head:
 
     python3 score.py --backbone X.pth --head <save dir>/<run>_final.pth
 """
