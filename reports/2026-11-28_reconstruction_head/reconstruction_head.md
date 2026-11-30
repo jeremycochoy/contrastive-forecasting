@@ -1,6 +1,6 @@
 # From 50,000 backbone steps on, a head of 8 residual blocks and the attention head differ by less than the training noise
 
-The search scores 27 variations and selects a head of 8 residual blocks (the selection rule is in the Protocol). From 50,000 backbone steps on, its gaps to the attention head on the two reference trainings stay inside the training noise (of one head: the largest absolute difference of a score between the two trainings at the same stop, from 50k on). The band and the bold cells use the smaller noise of the two heads.
+The search scores 27 variations and selects a head of 8 residual blocks (the selection rule is in the Protocol). From 50,000 backbone steps on, the gap between the two heads stays inside the smaller of their two training noises, on both reference trainings. The training noise of a head is the largest absolute difference of a score between the two trainings at the same stop, from 50k on.
 
 ![The two reference trainings scored with each head](plots/step4_reference_curves.png)
 
