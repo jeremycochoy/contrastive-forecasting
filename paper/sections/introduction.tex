@@ -22,8 +22,8 @@ since each is a sub-task of the same prediction problem. The
 next-patch analogue should inherit this property for time series.
 The choice of value space, however, is suboptimal: the
 observed series is one realisation of a stochastic process, so
-\chgb{the targets of a value-space loss carry} the intrinsic noise of
-that process. \chgb{No model can predict this noise,}
+the targets of a value-space loss carry the intrinsic noise of
+that process. No model can predict this noise,
 and the training loss never reaches zero, even on processes whose
 predictable component the model captures perfectly.
 
@@ -42,27 +42,27 @@ function is a global minimum of its loss. Contrastive learning with
 explicit negatives is the classical anti-collapse remedy, and has
 been used at scale for time-series representation learning
 (CPC~\citep{oord2018cpc}, TS2Vec~\citep{yue2022ts2vec}), but to our
-knowledge no published time-series foundation model \chgb{combines it
-with a forecasting objective in latent space}.
+knowledge no published time-series foundation model combines it
+with a forecasting objective in latent space.
 
 We ask whether a time-series forecasting model can be trained
 directly in latent space with an explicit contrastive objective, and
 how its forecasts compare with those of a value-space model. The rest
 of the paper proposes a candidate architecture and evaluates it on
 the GIFT-Eval benchmark, against value-space models trained with the
-same data \chgb{for the same number of training steps}.
+same data for the same number of training steps.
 
 The contributions of the paper are the following.
 \begin{itemize}
-\item A training framework, \emph{Contrastive Forecasting}, in which
+\item A training framework, \emph{Latent Forecasting}, in which
   a patch embedding, an encoder and a causal forecaster are trained
   jointly in latent space. The forecasts align with the latents of an
-  EMA teacher, an InfoNCE\chgb{-style} objective contrasts the latents of different
+  EMA teacher, an InfoNCE-style objective contrasts the latents of different
   patches and series, while SIGReg prevents the collapse
   (Section~\ref{sec:method}). The framework is decoupled from the
   choice of encoder and forecaster architecture.
 \item A comparison on GIFT-Eval with Moirai-style value-space models
-  trained with the same data \chgb{for the same number of training
-  steps} (Section~\ref{sec:results}), and \chg{the ablations of
-  our recipe} (Section~\ref{sec:ablation}).
+  trained with the same data for the same number of training
+  steps (Section~\ref{sec:results}), and the ablations of
+  our recipe (Section~\ref{sec:ablation}).
 \end{itemize}

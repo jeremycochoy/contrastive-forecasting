@@ -1,0 +1,112 @@
+\section{Scores by forecast horizon}
+\label{app:horizon}
+
+GIFT-Eval sorts its $97$ configurations into three terms: $55$
+short-term, $21$ medium-term and $21$ long-term configurations. A
+medium-term forecast has $10$ times as many steps as the short-term
+forecast of the same dataset, and a long-term forecast $15$
+times~\citep{aksu2024gifteval}. Table~\ref{tab:horizon} gives the
+GM-MASE and the GM-CRPS of each term after $166{,}000$ steps, for the
+models of Table~\ref{tab:gift-eval} and the ablations of
+Table~\ref{tab:ablation}. Figure~\ref{fig:horizon-models} gives the
+scores of the models on each term at each scored stop.
+Figures~\ref{fig:horizon-ablations-mase}
+and~\ref{fig:horizon-ablations-crps} give the gap between each
+ablation and the reference on each term.
+
+A term has fewer configurations than the full benchmark, so its
+scores are noisier. On the long term, the two trainings of the
+reference differ by $0.020$ in GM-MASE and by $0.030$ in GM-CRPS.
+
+In GM-MASE, our model and the Moirai-style model score almost the
+same on the short term. The Moirai-style model is lower on the medium
+term, and our model on the long term. In GM-CRPS, the Moirai-style
+model is lower on the short term, and our model on the medium and the
+long terms.
+
+Of the four ablations with the largest losses in
+Table~\ref{tab:ablation}, three lose much more on the medium and the
+long terms than on the short term: no convolution, no dropout and
+$\mathcal{L}_{\mathrm{align}}$ at distance $1$ only. With no dropout
+or with $\mathcal{L}_{\mathrm{align}}$ at distance $1$ only, the
+short-term scores are even lower than those of both trainings of the
+reference. The fourth, instance normalisation, loses most on the short
+term.
+
+% Scores: paper/data/horizon/gm_by_term.csv (paper/scripts/horizon_scores.py, from the
+% per-configuration results of elisa cf_runs/{hp64,cf-482}/ff/heads/eval/ and the
+% Moirai-style copy of reports/2026-09-06_moirai_small_size; the term "all" gives back
+% the scores of Tables 1 and 2). Figures: paper/scripts/plot_horizon.py. The term
+% multipliers 1, 10 and 15: Term.multiplier in gift_eval/data.py of the GIFT-Eval code.
+\begin{table}[!htb]
+  \centering
+  \caption{GM-MASE and GM-CRPS on each GIFT-Eval term after $166{,}000$
+    steps. Lower is better, and seasonal naive scores $1$. The short,
+    medium and long terms have $55$, $21$ and $21$ configurations. The
+    ablations are the rows of Table~\ref{tab:ablation}, in the same
+    order.}
+  \label{tab:horizon}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lcccccc}
+    \toprule
+    & \multicolumn{3}{c}{GM-MASE} & \multicolumn{3}{c}{GM-CRPS} \\
+    \cmidrule(lr){2-4} \cmidrule(lr){5-7}
+    Model & Short & Medium & Long & Short & Medium & Long \\
+    \midrule
+    Latent Forecasting (ours), seed $1$ & $0.850$ & $1.064$ & $1.031$ & $0.655$ & $0.700$ & $0.633$ \\
+    Latent Forecasting (ours), seed $2$ & $0.843$ & $1.064$ & $1.051$ & $0.648$ & $0.717$ & $0.663$ \\
+    Moirai-style, value space & $0.849$ & $1.052$ & $1.075$ & $0.641$ & $0.747$ & $0.749$ \\
+    Ours, single contrastive loss & $0.845$ & $1.098$ & $1.061$ & $0.655$ & $0.754$ & $0.680$ \\
+    \midrule
+    No synthetic series & $0.844$ & $1.072$ & $1.040$ & $0.649$ & $0.723$ & $0.655$ \\
+    No crossfade series & $0.838$ & $1.077$ & $1.048$ & $0.648$ & $0.710$ & $0.648$ \\
+    No mixup & $0.853$ & $1.070$ & $1.047$ & $0.646$ & $0.707$ & $0.648$ \\
+    \midrule
+    Instance normalisation & $0.980$ & $1.111$ & $1.149$ & $0.770$ & $0.728$ & $0.728$ \\
+    No time-scale embedding & $0.847$ & $1.051$ & $1.031$ & $0.647$ & $0.703$ & $0.641$ \\
+    Residual block of TimesFM & $0.847$ & $1.065$ & $1.048$ & $0.656$ & $0.716$ & $0.654$ \\
+    \midrule
+    No sphere & $0.857$ & $1.085$ & $1.051$ & $0.657$ & $0.716$ & $0.647$ \\
+    No convolution & $0.870$ & $1.224$ & $1.222$ & $0.664$ & $0.812$ & $0.769$ \\
+    No DropKey & $0.849$ & $1.081$ & $1.042$ & $0.652$ & $0.719$ & $0.648$ \\
+    No dropout & $0.837$ & $1.209$ & $1.238$ & $0.638$ & $0.803$ & $0.778$ \\
+    \midrule
+    Student targets with stop-gradient & $0.865$ & $1.108$ & $1.080$ & $0.663$ & $0.757$ & $0.688$ \\
+    No SIGReg on $e$ & $0.845$ & $1.092$ & $1.075$ & $0.650$ & $0.730$ & $0.671$ \\
+    No SIGReg on $h$ & $0.860$ & $1.095$ & $1.068$ & $0.664$ & $0.756$ & $0.685$ \\
+    No $\mathcal{L}_{\mathrm{rep}}$ & $0.850$ & $1.126$ & $1.117$ & $0.648$ & $0.752$ & $0.706$ \\
+    $\mathcal{L}_{\mathrm{align}}$ at distance $1$ only & $0.832$ & $1.348$ & $1.365$ & $0.636$ & $0.979$ & $0.941$ \\
+    \midrule
+    EMA teacher and $\mathcal{L}_{\mathrm{rep}}$ removed & $0.859$ & $1.103$ & $1.086$ & $0.654$ & $0.745$ & $0.687$ \\
+    No SIGReg at all & $0.880$ & $1.060$ & $1.042$ & $0.667$ & $0.709$ & $0.655$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\linewidth]{figures/horizon_models.pdf}
+  \caption{GM-MASE (top) and GM-CRPS (bottom) on each GIFT-Eval term
+    at each scored stop: the two trainings of our model, our model with
+    the single contrastive loss, and the Moirai-style model. The dotted
+    line is seasonal naive.}
+  \label{fig:horizon-models}
+\end{figure}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\linewidth]{figures/horizon_ablations_mase.pdf}
+  \caption{The GM-MASE of each ablation minus that of the reference, on
+    each term, at each scored stop. The reference is the mean of its
+    two trainings. Above the dashed line, the ablation is worse. Each
+    panel has its own scale.}
+  \label{fig:horizon-ablations-mase}
+\end{figure}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\linewidth]{figures/horizon_ablations_crps.pdf}
+  \caption{The same gaps in GM-CRPS.}
+  \label{fig:horizon-ablations-crps}
+\end{figure}

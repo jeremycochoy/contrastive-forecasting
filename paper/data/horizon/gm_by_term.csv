@@ -1,0 +1,673 @@
+series,run,stop_k,term,configs,gm_mase,gm_crps
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,10,all,97,0.98634,0.693567
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,10,short,55,0.884508,0.673273
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,10,medium,21,1.1349,0.743306
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,10,long,21,1.140359,0.699499
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,25,all,97,0.951024,0.676556
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,25,short,55,0.863216,0.6632
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,25,medium,21,1.092472,0.726152
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,25,long,21,1.066994,0.664138
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,50,all,97,0.932486,0.662702
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,50,short,55,0.849912,0.656059
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,50,medium,21,1.06384,0.702254
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,50,long,21,1.042013,0.642098
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,75,all,97,0.933584,0.659076
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,75,short,55,0.847077,0.650584
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,75,medium,21,1.074846,0.700734
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,75,long,21,1.046077,0.641314
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,100,all,97,0.934473,0.663316
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,100,short,55,0.844139,0.649858
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,100,medium,21,1.082509,0.716542
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,100,long,21,1.05279,0.647907
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,125,all,97,0.94115,0.673259
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,125,short,55,0.850305,0.656374
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,125,medium,21,1.084505,0.728527
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,125,long,21,1.06548,0.664979
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,150,all,97,0.926034,0.657518
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,150,short,55,0.836802,0.646712
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,150,medium,21,1.073123,0.706009
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,150,long,21,1.041967,0.639518
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,166,all,97,0.930348,0.659453
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,166,short,55,0.849887,0.654784
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,166,medium,21,1.064188,0.699711
+"Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,166,long,21,1.030764,0.633186
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,10,all,97,0.974784,0.692547
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,10,short,55,0.875037,0.670768
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,10,medium,21,1.124703,0.742246
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,10,long,21,1.120892,0.702578
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,25,all,97,0.944484,0.671556
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,25,short,55,0.859741,0.657835
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,25,medium,21,1.081421,0.720036
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,25,long,21,1.055167,0.661137
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,50,all,97,0.939013,0.659424
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,50,short,55,0.851838,0.646973
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,50,medium,21,1.071633,0.7011
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,50,long,21,1.061991,0.651974
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,75,all,97,0.939641,0.670223
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,75,short,55,0.852459,0.652034
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,75,medium,21,1.071375,0.722356
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,75,long,21,1.063499,0.668314
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,100,all,97,0.945533,0.669996
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,100,short,55,0.85197,0.651183
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,100,medium,21,1.093202,0.724525
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,100,long,21,1.07441,0.667554
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,125,all,97,0.943101,0.663565
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,125,short,55,0.851596,0.64624
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,125,medium,21,1.085433,0.716289
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,125,long,21,1.070539,0.658826
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,150,all,97,0.944969,0.670693
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,150,short,55,0.848119,0.64988
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,150,medium,21,1.098952,0.727959
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,150,long,21,1.07857,0.671118
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,166,all,97,0.929853,0.665556
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,166,short,55,0.843123,0.647814
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,166,medium,21,1.06359,0.716918
+"Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,166,long,21,1.050573,0.663182
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,10,all,97,0.985634,0.704784
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,10,short,55,0.897253,0.68576
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,10,medium,21,1.118039,0.756596
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,10,long,21,1.111305,0.705296
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,25,all,97,0.963003,0.696271
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,25,short,55,0.874484,0.673505
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,25,medium,21,1.112953,0.765963
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,25,long,21,1.072638,0.690493
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,50,all,97,0.944867,0.676079
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,50,short,55,0.86226,0.659754
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,50,medium,21,1.082147,0.733641
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,50,long,21,1.048377,0.664221
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,75,all,97,0.951235,0.685933
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,75,short,55,0.859224,0.662044
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,75,medium,21,1.108774,0.758439
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,75,long,21,1.065236,0.680712
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,100,all,97,0.948124,0.681956
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,100,short,55,0.856398,0.657356
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,100,medium,21,1.098763,0.752142
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,100,long,21,1.067977,0.680775
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,125,all,97,0.935322,0.675309
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,125,short,55,0.854824,0.659762
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,125,medium,21,1.064687,0.729453
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,125,long,21,1.040074,0.664506
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,150,all,97,0.942688,0.679986
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,150,short,55,0.847325,0.654635
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,150,medium,21,1.102941,0.754505
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,150,long,21,1.065348,0.676945
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,166,all,97,0.939391,0.680687
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,166,short,55,0.845092,0.654708
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,166,medium,21,1.097511,0.754136
+Single contrastive loss,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,166,long,21,1.060742,0.68031
+No synthetic series,g166b_w320e6f6_ab01_no_synth,10,all,97,0.984461,0.704198
+No synthetic series,g166b_w320e6f6_ab01_no_synth,10,short,55,0.872798,0.666625
+No synthetic series,g166b_w320e6f6_ab01_no_synth,10,medium,21,1.154571,0.775115
+No synthetic series,g166b_w320e6f6_ab01_no_synth,10,long,21,1.150567,0.738568
+No synthetic series,g166b_w320e6f6_ab01_no_synth,25,all,97,0.960714,0.682327
+No synthetic series,g166b_w320e6f6_ab01_no_synth,25,short,55,0.873773,0.66936
+No synthetic series,g166b_w320e6f6_ab01_no_synth,25,medium,21,1.088878,0.720756
+No synthetic series,g166b_w320e6f6_ab01_no_synth,25,long,21,1.08668,0.679234
+No synthetic series,g166b_w320e6f6_ab01_no_synth,50,all,97,0.953238,0.671377
+No synthetic series,g166b_w320e6f6_ab01_no_synth,50,short,55,0.858701,0.656347
+No synthetic series,g166b_w320e6f6_ab01_no_synth,50,medium,21,1.091108,0.709937
+No synthetic series,g166b_w320e6f6_ab01_no_synth,50,long,21,1.094799,0.673702
+No synthetic series,g166b_w320e6f6_ab01_no_synth,75,all,97,0.92847,0.656837
+No synthetic series,g166b_w320e6f6_ab01_no_synth,75,short,55,0.843613,0.648136
+No synthetic series,g166b_w320e6f6_ab01_no_synth,75,medium,21,1.059391,0.693982
+No synthetic series,g166b_w320e6f6_ab01_no_synth,75,long,21,1.045916,0.643776
+No synthetic series,g166b_w320e6f6_ab01_no_synth,100,all,97,0.936692,0.673341
+No synthetic series,g166b_w320e6f6_ab01_no_synth,100,short,55,0.84118,0.647324
+No synthetic series,g166b_w320e6f6_ab01_no_synth,100,medium,21,1.084052,0.730749
+No synthetic series,g166b_w320e6f6_ab01_no_synth,100,long,21,1.072692,0.687896
+No synthetic series,g166b_w320e6f6_ab01_no_synth,125,all,97,0.927445,0.656286
+No synthetic series,g166b_w320e6f6_ab01_no_synth,125,short,55,0.846508,0.648132
+No synthetic series,g166b_w320e6f6_ab01_no_synth,125,medium,21,1.066899,0.704407
+No synthetic series,g166b_w320e6f6_ab01_no_synth,125,long,21,1.024039,0.631808
+No synthetic series,g166b_w320e6f6_ab01_no_synth,150,all,97,0.921159,0.65538
+No synthetic series,g166b_w320e6f6_ab01_no_synth,150,short,55,0.835812,0.642546
+No synthetic series,g166b_w320e6f6_ab01_no_synth,150,medium,21,1.06064,0.705265
+No synthetic series,g166b_w320e6f6_ab01_no_synth,150,long,21,1.03203,0.641398
+No synthetic series,g166b_w320e6f6_ab01_no_synth,166,all,97,0.93006,0.665525
+No synthetic series,g166b_w320e6f6_ab01_no_synth,166,short,55,0.844082,0.649002
+No synthetic series,g166b_w320e6f6_ab01_no_synth,166,medium,21,1.071872,0.72259
+No synthetic series,g166b_w320e6f6_ab01_no_synth,166,long,21,1.040425,0.654686
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,10,all,97,0.982492,0.698383
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,10,short,55,0.875414,0.671668
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,10,medium,21,1.144326,0.757471
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,10,long,21,1.141201,0.713158
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,25,all,97,0.963141,0.685368
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,25,short,55,0.867076,0.662687
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,25,medium,21,1.107096,0.73642
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,25,long,21,1.103337,0.696626
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,50,all,97,0.954389,0.679344
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,50,short,55,0.858019,0.659066
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,50,medium,21,1.099285,0.728914
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,50,long,21,1.095001,0.685447
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,75,all,97,0.933955,0.661744
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,75,short,55,0.850329,0.651971
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,75,medium,21,1.072541,0.712152
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,75,long,21,1.039765,0.639337
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,100,all,97,0.929599,0.658201
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,100,short,55,0.846304,0.650363
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,100,medium,21,1.069166,0.70741
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,100,long,21,1.033526,0.631934
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,125,all,97,0.932134,0.663494
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,125,short,55,0.843357,0.649563
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,125,medium,21,1.080252,0.715426
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,125,long,21,1.045379,0.650496
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,150,all,97,0.931285,0.664422
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,150,short,55,0.840848,0.650541
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,150,medium,21,1.080507,0.715416
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,150,long,21,1.048896,0.652147
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,166,all,97,0.928453,0.661126
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,166,short,55,0.837591,0.648483
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,166,medium,21,1.077104,0.709564
+No crossfade series,g166b_w320e6f6_ab02_no_crossfade,166,long,21,1.048107,0.647948
+No mixup,g166b_w320e6f6_ab03_no_mixup,10,all,97,0.9793,0.693137
+No mixup,g166b_w320e6f6_ab03_no_mixup,10,short,55,0.877945,0.668856
+No mixup,g166b_w320e6f6_ab03_no_mixup,10,medium,21,1.133767,0.751614
+No mixup,g166b_w320e6f6_ab03_no_mixup,10,long,21,1.126102,0.701782
+No mixup,g166b_w320e6f6_ab03_no_mixup,25,all,97,0.960574,0.68307
+No mixup,g166b_w320e6f6_ab03_no_mixup,25,short,55,0.876538,0.669756
+No mixup,g166b_w320e6f6_ab03_no_mixup,25,medium,21,1.094868,0.730236
+No mixup,g166b_w320e6f6_ab03_no_mixup,25,long,21,1.071108,0.672755
+No mixup,g166b_w320e6f6_ab03_no_mixup,50,all,97,0.946131,0.669868
+No mixup,g166b_w320e6f6_ab03_no_mixup,50,short,55,0.861587,0.658996
+No mixup,g166b_w320e6f6_ab03_no_mixup,50,medium,21,1.073848,0.711771
+No mixup,g166b_w320e6f6_ab03_no_mixup,50,long,21,1.065195,0.658035
+No mixup,g166b_w320e6f6_ab03_no_mixup,75,all,97,0.94463,0.666948
+No mixup,g166b_w320e6f6_ab03_no_mixup,75,short,55,0.859871,0.657736
+No mixup,g166b_w320e6f6_ab03_no_mixup,75,medium,21,1.074358,0.703417
+No mixup,g166b_w320e6f6_ab03_no_mixup,75,long,21,1.062447,0.65583
+No mixup,g166b_w320e6f6_ab03_no_mixup,100,all,97,0.940214,0.66401
+No mixup,g166b_w320e6f6_ab03_no_mixup,100,short,55,0.855553,0.652706
+No mixup,g166b_w320e6f6_ab03_no_mixup,100,medium,21,1.072555,0.70574
+No mixup,g166b_w320e6f6_ab03_no_mixup,100,long,21,1.055266,0.653485
+No mixup,g166b_w320e6f6_ab03_no_mixup,125,all,97,0.937218,0.654249
+No mixup,g166b_w320e6f6_ab03_no_mixup,125,short,55,0.854895,0.649806
+No mixup,g166b_w320e6f6_ab03_no_mixup,125,medium,21,1.072709,0.69641
+No mixup,g166b_w320e6f6_ab03_no_mixup,125,long,21,1.041774,0.625707
+No mixup,g166b_w320e6f6_ab03_no_mixup,150,all,97,0.934052,0.666921
+No mixup,g166b_w320e6f6_ab03_no_mixup,150,short,55,0.852264,0.653337
+No mixup,g166b_w320e6f6_ab03_no_mixup,150,medium,21,1.06815,0.71929
+No mixup,g166b_w320e6f6_ab03_no_mixup,150,long,21,1.038341,0.652607
+No mixup,g166b_w320e6f6_ab03_no_mixup,166,all,97,0.936572,0.659499
+No mixup,g166b_w320e6f6_ab03_no_mixup,166,short,55,0.853182,0.646417
+No mixup,g166b_w320e6f6_ab03_no_mixup,166,medium,21,1.069714,0.706927
+No mixup,g166b_w320e6f6_ab03_no_mixup,166,long,21,1.046855,0.648399
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,10,all,97,1.069364,0.745166
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,10,short,55,0.975666,0.720958
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,10,medium,21,1.197749,0.789891
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,10,long,21,1.213916,0.766485
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,25,all,97,1.076908,0.740067
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,25,short,55,1.005021,0.719545
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,25,medium,21,1.166811,0.777272
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,25,long,21,1.191071,0.758499
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,50,all,97,1.035761,0.711343
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,50,short,55,0.977934,0.699129
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,50,medium,21,1.098719,0.729672
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,50,long,21,1.134952,0.725655
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,75,all,97,1.080219,0.763044
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,75,short,55,0.998067,0.749435
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,75,medium,21,1.175892,0.786206
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,75,long,21,1.220745,0.776307
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,100,all,97,1.063905,0.736554
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,100,short,55,0.994752,0.725917
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,100,medium,21,1.142674,0.749337
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,100,long,21,1.181216,0.752106
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,125,all,97,1.10599,0.753542
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,125,short,55,1.052175,0.7647
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,125,medium,21,1.167551,0.742254
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,125,long,21,1.193889,0.736113
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,150,all,97,1.022475,0.707781
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,150,short,55,0.983032,0.714608
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,150,medium,21,1.063937,0.701264
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,150,long,21,1.089271,0.696621
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,166,all,97,1.042302,0.751306
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,166,short,55,0.979893,0.76971
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,166,medium,21,1.111428,0.728068
+Instance normalisation,g166b_w320e6f6_ab04_instnorm,166,long,21,1.149037,0.727674
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,10,all,97,0.983946,0.686671
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,10,short,55,0.878989,0.667332
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,10,medium,21,1.145608,0.742618
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,10,long,21,1.135556,0.684268
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,25,all,97,0.95661,0.675517
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,25,short,55,0.871482,0.66182
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,25,medium,21,1.092887,0.725972
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,25,long,21,1.068823,0.663212
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,50,all,97,0.940879,0.671231
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,50,short,55,0.853186,0.653348
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,50,medium,21,1.077797,0.720628
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,50,long,21,1.061241,0.671042
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,75,all,97,0.932349,0.66669
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,75,short,55,0.844205,0.646963
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,75,medium,21,1.075921,0.725817
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,75,long,21,1.047946,0.662498
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,100,all,97,0.928493,0.659438
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,100,short,55,0.847179,0.651103
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,100,medium,21,1.050989,0.699497
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,100,long,21,1.042812,0.642733
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,125,all,97,0.929855,0.65891
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,125,short,55,0.846612,0.648408
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,125,medium,21,1.062389,0.701412
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,125,long,21,1.040452,0.645587
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,150,all,97,0.931989,0.658792
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,150,short,55,0.849091,0.646684
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,150,medium,21,1.068962,0.713042
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,150,long,21,1.037091,0.638972
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,166,all,97,0.92622,0.657541
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,166,short,55,0.847266,0.647424
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,166,medium,21,1.050681,0.702973
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,166,long,21,1.031098,0.640536
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,10,all,97,0.979762,0.691034
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,10,short,55,0.883314,0.670247
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,10,medium,21,1.126492,0.744478
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,10,long,21,1.117849,0.694843
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,25,all,97,0.946147,0.668558
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,25,short,55,0.861379,0.654169
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,25,medium,21,1.082183,0.71574
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,25,long,21,1.057741,0.661105
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,50,all,97,0.939883,0.668255
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,50,short,55,0.857736,0.65805
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,50,medium,21,1.069142,0.711734
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,50,long,21,1.049886,0.653238
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,75,all,97,0.93186,0.665534
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,75,short,55,0.853002,0.657452
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,75,medium,21,1.060666,0.711772
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,75,long,21,1.032041,0.642536
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,100,all,97,0.93793,0.671061
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,100,short,55,0.846779,0.65495
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,100,medium,21,1.076722,0.724943
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,100,long,21,1.067887,0.662003
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,125,all,97,0.936579,0.671951
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,125,short,55,0.849185,0.658163
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,125,medium,21,1.075063,0.722493
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,125,long,21,1.054567,0.659818
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,150,all,97,0.931381,0.669137
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,150,short,55,0.841396,0.65513
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,150,medium,21,1.075485,0.721296
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,150,long,21,1.052495,0.656111
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,166,all,97,0.932371,0.668068
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,166,short,55,0.847367,0.656212
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,166,medium,21,1.065193,0.715652
+Residual block of TimesFM,g166b_w320e6f6_ab06_timesfm_patch,166,long,21,1.048299,0.653592
+No sphere,g166b_w320e6f6_ab07_no_sphere,10,all,97,0.987862,0.700467
+No sphere,g166b_w320e6f6_ab07_no_sphere,10,short,55,0.894092,0.677264
+No sphere,g166b_w320e6f6_ab07_no_sphere,10,medium,21,1.128283,0.754789
+No sphere,g166b_w320e6f6_ab07_no_sphere,10,long,21,1.123097,0.710011
+No sphere,g166b_w320e6f6_ab07_no_sphere,25,all,97,0.958752,0.680733
+No sphere,g166b_w320e6f6_ab07_no_sphere,25,short,55,0.874461,0.667113
+No sphere,g166b_w320e6f6_ab07_no_sphere,25,medium,21,1.091497,0.727999
+No sphere,g166b_w320e6f6_ab07_no_sphere,25,long,21,1.071672,0.671137
+No sphere,g166b_w320e6f6_ab07_no_sphere,50,all,97,0.935307,0.669541
+No sphere,g166b_w320e6f6_ab07_no_sphere,50,short,55,0.846675,0.653366
+No sphere,g166b_w320e6f6_ab07_no_sphere,50,medium,21,1.07923,0.725215
+No sphere,g166b_w320e6f6_ab07_no_sphere,50,long,21,1.052044,0.659025
+No sphere,g166b_w320e6f6_ab07_no_sphere,75,all,97,0.93827,0.665957
+No sphere,g166b_w320e6f6_ab07_no_sphere,75,short,55,0.849491,0.654865
+No sphere,g166b_w320e6f6_ab07_no_sphere,75,medium,21,1.076623,0.710274
+No sphere,g166b_w320e6f6_ab07_no_sphere,75,long,21,1.060851,0.652486
+No sphere,g166b_w320e6f6_ab07_no_sphere,100,all,97,0.929642,0.657469
+No sphere,g166b_w320e6f6_ab07_no_sphere,100,short,55,0.850338,0.653784
+No sphere,g166b_w320e6f6_ab07_no_sphere,100,medium,21,1.057266,0.690427
+No sphere,g166b_w320e6f6_ab07_no_sphere,100,long,21,1.032446,0.63537
+No sphere,g166b_w320e6f6_ab07_no_sphere,125,all,97,0.929385,0.660305
+No sphere,g166b_w320e6f6_ab07_no_sphere,125,short,55,0.845851,0.650944
+No sphere,g166b_w320e6f6_ab07_no_sphere,125,medium,21,1.068225,0.702711
+No sphere,g166b_w320e6f6_ab07_no_sphere,125,long,21,1.03479,0.644101
+No sphere,g166b_w320e6f6_ab07_no_sphere,150,all,97,0.932201,0.661649
+No sphere,g166b_w320e6f6_ab07_no_sphere,150,short,55,0.845441,0.649694
+No sphere,g166b_w320e6f6_ab07_no_sphere,150,medium,21,1.076401,0.705869
+No sphere,g166b_w320e6f6_ab07_no_sphere,150,long,21,1.042708,0.650535
+No sphere,g166b_w320e6f6_ab07_no_sphere,166,all,97,0.942535,0.66704
+No sphere,g166b_w320e6f6_ab07_no_sphere,166,short,55,0.856823,0.656827
+No sphere,g166b_w320e6f6_ab07_no_sphere,166,medium,21,1.085479,0.716481
+No sphere,g166b_w320e6f6_ab07_no_sphere,166,long,21,1.050555,0.646621
+No convolution,g166b_w320e6f6_ab08_no_conv,10,all,97,1.046268,0.743243
+No convolution,g166b_w320e6f6_ab08_no_conv,10,short,55,0.927271,0.703339
+No convolution,g166b_w320e6f6_ab08_no_conv,10,medium,21,1.226764,0.81682
+No convolution,g166b_w320e6f6_ab08_no_conv,10,long,21,1.224216,0.781457
+No convolution,g166b_w320e6f6_ab08_no_conv,25,all,97,1.012904,0.713139
+No convolution,g166b_w320e6f6_ab08_no_conv,25,short,55,0.910623,0.69298
+No convolution,g166b_w320e6f6_ab08_no_conv,25,medium,21,1.168139,0.760619
+No convolution,g166b_w320e6f6_ab08_no_conv,25,long,21,1.1607,0.720773
+No convolution,g166b_w320e6f6_ab08_no_conv,50,all,97,1.00157,0.711414
+No convolution,g166b_w320e6f6_ab08_no_conv,50,short,55,0.888618,0.676287
+No convolution,g166b_w320e6f6_ab08_no_conv,50,medium,21,1.171872,0.78024
+No convolution,g166b_w320e6f6_ab08_no_conv,50,long,21,1.171075,0.740649
+No convolution,g166b_w320e6f6_ab08_no_conv,75,all,97,1.013074,0.713518
+No convolution,g166b_w320e6f6_ab08_no_conv,75,short,55,0.896461,0.682364
+No convolution,g166b_w320e6f6_ab08_no_conv,75,medium,21,1.194436,0.781032
+No convolution,g166b_w320e6f6_ab08_no_conv,75,long,21,1.183629,0.732692
+No convolution,g166b_w320e6f6_ab08_no_conv,100,all,97,0.999792,0.709039
+No convolution,g166b_w320e6f6_ab08_no_conv,100,short,55,0.872252,0.66848
+No convolution,g166b_w320e6f6_ab08_no_conv,100,medium,21,1.197363,0.785324
+No convolution,g166b_w320e6f6_ab08_no_conv,100,long,21,1.19349,0.74695
+No convolution,g166b_w320e6f6_ab08_no_conv,125,all,97,0.999408,0.705691
+No convolution,g166b_w320e6f6_ab08_no_conv,125,short,55,0.866688,0.661593
+No convolution,g166b_w320e6f6_ab08_no_conv,125,medium,21,1.202996,0.78545
+No convolution,g166b_w320e6f6_ab08_no_conv,125,long,21,1.205836,0.750769
+No convolution,g166b_w320e6f6_ab08_no_conv,150,all,97,1.011211,0.711219
+No convolution,g166b_w320e6f6_ab08_no_conv,150,short,55,0.87327,0.664495
+No convolution,g166b_w320e6f6_ab08_no_conv,150,medium,21,1.234409,0.801492
+No convolution,g166b_w320e6f6_ab08_no_conv,150,long,21,1.216302,0.754051
+No convolution,g166b_w320e6f6_ab08_no_conv,166,all,97,1.008276,0.715729
+No convolution,g166b_w320e6f6_ab08_no_conv,166,short,55,0.869858,0.663542
+No convolution,g166b_w320e6f6_ab08_no_conv,166,medium,21,1.224416,0.811731
+No convolution,g166b_w320e6f6_ab08_no_conv,166,long,21,1.222343,0.769481
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,10,all,97,0.991772,0.701679
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,10,short,55,0.877914,0.671053
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,10,medium,21,1.167088,0.768818
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,10,long,21,1.159907,0.719808
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,25,all,97,0.967197,0.68618
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,25,short,55,0.865585,0.663032
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,25,medium,21,1.124726,0.742342
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,25,long,21,1.112331,0.693912
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,50,all,97,0.945809,0.671982
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,50,short,55,0.845072,0.647041
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,50,medium,21,1.095804,0.726325
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,50,long,21,1.096403,0.68644
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,75,all,97,0.930814,0.655834
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,75,short,55,0.842336,0.647746
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,75,medium,21,1.067634,0.692862
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,75,long,21,1.054173,0.641292
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,100,all,97,0.930227,0.656904
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,100,short,55,0.850925,0.653277
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,100,medium,21,1.063301,0.698839
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,100,long,21,1.027713,0.626504
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,125,all,97,0.923175,0.657354
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,125,short,55,0.835689,0.642237
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,125,medium,21,1.068502,0.711042
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,125,long,21,1.035232,0.645902
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,150,all,97,0.924141,0.656238
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,150,short,55,0.842066,0.645083
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,150,medium,21,1.061758,0.704872
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,150,long,21,1.02622,0.639019
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,166,all,97,0.934874,0.664828
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,166,short,55,0.848627,0.651676
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,166,medium,21,1.080711,0.719219
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,166,long,21,1.042059,0.647564
+No dropout,g166b_w320e6f6_ab10_no_dropout,10,all,97,1.056869,0.757918
+No dropout,g166b_w320e6f6_ab10_no_dropout,10,short,55,0.882287,0.674306
+No dropout,g166b_w320e6f6_ab10_no_dropout,10,medium,21,1.34177,0.907624
+No dropout,g166b_w320e6f6_ab10_no_dropout,10,long,21,1.335754,0.8596
+No dropout,g166b_w320e6f6_ab10_no_dropout,25,all,97,1.040918,0.73888
+No dropout,g166b_w320e6f6_ab10_no_dropout,25,short,55,0.875685,0.665147
+No dropout,g166b_w320e6f6_ab10_no_dropout,25,medium,21,1.306794,0.870762
+No dropout,g166b_w320e6f6_ab10_no_dropout,25,long,21,1.303871,0.825703
+No dropout,g166b_w320e6f6_ab10_no_dropout,50,all,97,1.020198,0.72481
+No dropout,g166b_w320e6f6_ab10_no_dropout,50,short,55,0.849085,0.654103
+No dropout,g166b_w320e6f6_ab10_no_dropout,50,medium,21,1.290249,0.845973
+No dropout,g166b_w320e6f6_ab10_no_dropout,50,long,21,1.304732,0.812539
+No dropout,g166b_w320e6f6_ab10_no_dropout,75,all,97,1.026735,0.734197
+No dropout,g166b_w320e6f6_ab10_no_dropout,75,short,55,0.849459,0.654329
+No dropout,g166b_w320e6f6_ab10_no_dropout,75,medium,21,1.305336,0.862102
+No dropout,g166b_w320e6f6_ab10_no_dropout,75,long,21,1.326734,0.845401
+No dropout,g166b_w320e6f6_ab10_no_dropout,100,all,97,0.998763,0.711582
+No dropout,g166b_w320e6f6_ab10_no_dropout,100,short,55,0.836357,0.642444
+No dropout,g166b_w320e6f6_ab10_no_dropout,100,medium,21,1.240384,0.822137
+No dropout,g166b_w320e6f6_ab10_no_dropout,100,long,21,1.280033,0.804941
+No dropout,g166b_w320e6f6_ab10_no_dropout,125,all,97,0.974198,0.695683
+No dropout,g166b_w320e6f6_ab10_no_dropout,125,short,55,0.837758,0.644244
+No dropout,g166b_w320e6f6_ab10_no_dropout,125,medium,21,1.167197,0.775219
+No dropout,g166b_w320e6f6_ab10_no_dropout,125,long,21,1.207178,0.763436
+No dropout,g166b_w320e6f6_ab10_no_dropout,150,all,97,0.973579,0.691471
+No dropout,g166b_w320e6f6_ab10_no_dropout,150,short,55,0.842017,0.64905
+No dropout,g166b_w320e6f6_ab10_no_dropout,150,medium,21,1.167355,0.767285
+No dropout,g166b_w320e6f6_ab10_no_dropout,150,long,21,1.187603,0.735537
+No dropout,g166b_w320e6f6_ab10_no_dropout,166,all,97,0.986788,0.699959
+No dropout,g166b_w320e6f6_ab10_no_dropout,166,short,55,0.837248,0.637927
+No dropout,g166b_w320e6f6_ab10_no_dropout,166,medium,21,1.209336,0.80345
+No dropout,g166b_w320e6f6_ab10_no_dropout,166,long,21,1.238289,0.777568
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,10,all,97,1.026788,0.736321
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,10,short,55,0.912856,0.70544
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,10,medium,21,1.202321,0.798861
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,10,long,21,1.193216,0.75927
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,25,all,97,0.973074,0.700548
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,25,short,55,0.877413,0.676062
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,25,medium,21,1.127159,0.771324
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,25,long,21,1.101569,0.698406
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,50,all,97,0.955792,0.687439
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,50,short,55,0.863093,0.661668
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,50,medium,21,1.108856,0.758939
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,50,long,21,1.076193,0.688212
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,75,all,97,0.959942,0.690796
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,75,short,55,0.872532,0.673244
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,75,medium,21,1.108929,0.755562
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,75,long,21,1.067041,0.675622
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,100,all,97,0.953717,0.693931
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,100,short,55,0.86248,0.666616
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,100,medium,21,1.095676,0.758927
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,100,long,21,1.080267,0.704871
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,125,all,97,0.946541,0.68373
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,125,short,55,0.854034,0.660183
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,125,medium,21,1.093203,0.749916
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,125,long,21,1.072892,0.683313
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,150,all,97,0.946242,0.683578
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,150,short,55,0.848801,0.657448
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,150,medium,21,1.106251,0.755701
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,150,long,21,1.075869,0.684794
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,166,all,97,0.957385,0.687839
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,166,short,55,0.864608,0.663128
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,166,medium,21,1.108446,0.756568
+Student targets with stop-gradient,g166b_w320e6f6_ab11_no_ema,166,long,21,1.079937,0.688243
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,10,all,97,0.981514,0.70122
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,10,short,55,0.874042,0.67118
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,10,medium,21,1.135255,0.756688
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,10,long,21,1.149755,0.728777
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,25,all,97,0.94791,0.676199
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,25,short,55,0.860945,0.665297
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,25,medium,21,1.085698,0.723526
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,25,long,21,1.064827,0.659448
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,50,all,97,0.954621,0.682428
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,50,short,55,0.854867,0.650644
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,50,medium,21,1.1078,0.754653
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,50,long,21,1.09834,0.699224
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,75,all,97,0.952389,0.689699
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,75,short,55,0.853459,0.656479
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,75,medium,21,1.097233,0.755421
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,75,long,21,1.101741,0.716604
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,100,all,97,0.935626,0.661954
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,100,short,55,0.84998,0.648509
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,100,medium,21,1.074912,0.711549
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,100,long,21,1.047196,0.649818
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,125,all,97,0.930747,0.670199
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,125,short,55,0.837713,0.648866
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,125,medium,21,1.078738,0.728944
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,125,long,21,1.058118,0.670669
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,150,all,97,0.938011,0.67136
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,150,short,55,0.848891,0.654607
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,150,medium,21,1.070498,0.71844
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,150,long,21,1.067531,0.670292
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,166,all,97,0.940864,0.670934
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,166,short,55,0.844555,0.649881
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,166,medium,21,1.092339,0.729557
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,166,long,21,1.075294,0.670756
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,10,all,97,1.009911,0.719027
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,10,short,55,0.897987,0.680613
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,10,medium,21,1.178593,0.792781
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,10,long,21,1.177085,0.752986
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,25,all,97,1.001678,0.709933
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,25,short,55,0.883391,0.671349
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,25,medium,21,1.177332,0.783019
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,25,long,21,1.184386,0.745116
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,50,all,97,0.974284,0.694108
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,50,short,55,0.864192,0.663199
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,50,medium,21,1.13629,0.753025
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,50,long,21,1.143589,0.720873
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,75,all,97,0.952879,0.678397
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,75,short,55,0.856475,0.65769
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,75,medium,21,1.096888,0.727921
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,75,long,21,1.094549,0.685717
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,100,all,97,0.942617,0.673447
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,100,short,55,0.866715,0.660888
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,100,medium,21,1.064537,0.724311
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,100,long,21,1.039916,0.657802
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,125,all,97,0.959208,0.688659
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,125,short,55,0.870977,0.666247
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,125,medium,21,1.092577,0.746348
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,125,long,21,1.084245,0.692948
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,150,all,97,0.959373,0.690826
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,150,short,55,0.868639,0.665226
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,150,medium,21,1.100683,0.75706
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,150,long,21,1.084723,0.695917
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,166,all,97,0.949371,0.687255
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,166,short,55,0.859574,0.663578
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,166,medium,21,1.094583,0.7558
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,166,long,21,1.068176,0.685025
+No L_rep,g166b_w320e6f6_ab14_no_lrep,10,all,97,1.000386,0.704932
+No L_rep,g166b_w320e6f6_ab14_no_lrep,10,short,55,0.89272,0.680431
+No L_rep,g166b_w320e6f6_ab14_no_lrep,10,medium,21,1.156977,0.758005
+No L_rep,g166b_w320e6f6_ab14_no_lrep,10,long,21,1.165544,0.719216
+No L_rep,g166b_w320e6f6_ab14_no_lrep,25,all,97,0.958706,0.678719
+No L_rep,g166b_w320e6f6_ab14_no_lrep,25,short,55,0.864704,0.664565
+No L_rep,g166b_w320e6f6_ab14_no_lrep,25,medium,21,1.10942,0.728697
+No L_rep,g166b_w320e6f6_ab14_no_lrep,25,long,21,1.085564,0.66804
+No L_rep,g166b_w320e6f6_ab14_no_lrep,50,all,97,0.943578,0.671733
+No L_rep,g166b_w320e6f6_ab14_no_lrep,50,short,55,0.851609,0.654407
+No L_rep,g166b_w320e6f6_ab14_no_lrep,50,medium,21,1.084869,0.722801
+No L_rep,g166b_w320e6f6_ab14_no_lrep,50,long,21,1.073554,0.668494
+No L_rep,g166b_w320e6f6_ab14_no_lrep,75,all,97,0.936132,0.666221
+No L_rep,g166b_w320e6f6_ab14_no_lrep,75,short,55,0.83977,0.643546
+No L_rep,g166b_w320e6f6_ab14_no_lrep,75,medium,21,1.086567,0.724897
+No L_rep,g166b_w320e6f6_ab14_no_lrep,75,long,21,1.071951,0.670423
+No L_rep,g166b_w320e6f6_ab14_no_lrep,100,all,97,0.929263,0.650648
+No L_rep,g166b_w320e6f6_ab14_no_lrep,100,short,55,0.839785,0.642907
+No L_rep,g166b_w320e6f6_ab14_no_lrep,100,medium,21,1.071836,0.691617
+No L_rep,g166b_w320e6f6_ab14_no_lrep,100,long,21,1.050292,0.631594
+No L_rep,g166b_w320e6f6_ab14_no_lrep,125,all,97,0.942255,0.667255
+No L_rep,g166b_w320e6f6_ab14_no_lrep,125,short,55,0.840906,0.642578
+No L_rep,g166b_w320e6f6_ab14_no_lrep,125,medium,21,1.098927,0.723744
+No L_rep,g166b_w320e6f6_ab14_no_lrep,125,long,21,1.088441,0.678986
+No L_rep,g166b_w320e6f6_ab14_no_lrep,150,all,97,0.93893,0.661626
+No L_rep,g166b_w320e6f6_ab14_no_lrep,150,short,55,0.840578,0.640161
+No L_rep,g166b_w320e6f6_ab14_no_lrep,150,medium,21,1.086468,0.711169
+No L_rep,g166b_w320e6f6_ab14_no_lrep,150,long,21,1.084201,0.671065
+No L_rep,g166b_w320e6f6_ab14_no_lrep,166,all,97,0.958333,0.681561
+No L_rep,g166b_w320e6f6_ab14_no_lrep,166,short,55,0.849956,0.647957
+No L_rep,g166b_w320e6f6_ab14_no_lrep,166,medium,21,1.125984,0.751543
+No L_rep,g166b_w320e6f6_ab14_no_lrep,166,long,21,1.116874,0.705609
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,10,all,97,1.05278,0.769885
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,10,short,55,0.871147,0.663118
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,10,medium,21,1.35243,0.958772
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,10,long,21,1.345756,0.913994
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,25,all,97,1.096465,0.796598
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,25,short,55,0.874309,0.664367
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,25,medium,21,1.475099,1.027893
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,25,long,21,1.474686,0.993102
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,50,all,97,1.049853,0.769149
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,50,short,55,0.849902,0.648021
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,50,medium,21,1.371054,0.975113
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,50,long,21,1.398062,0.950338
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,75,all,97,1.021217,0.74431
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,75,short,55,0.830347,0.631837
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,75,medium,21,1.321835,0.935572
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,75,long,21,1.356442,0.909436
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,100,all,97,0.996248,0.726156
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,100,short,55,0.82735,0.628931
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,100,medium,21,1.265553,0.894831
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,100,long,21,1.275717,0.858653
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,125,all,97,1.020654,0.750426
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,125,short,55,0.822962,0.626283
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,125,medium,21,1.335175,0.958247
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,125,long,21,1.37119,0.943694
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,150,all,97,1.025383,0.760111
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,150,short,55,0.82902,0.633379
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,150,medium,21,1.340922,0.973159
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,150,long,21,1.368237,0.957269
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,166,all,97,1.027738,0.760205
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,166,short,55,0.831573,0.636131
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,166,medium,21,1.347595,0.979446
+L_align at distance 1 only,g166b_w320e6f6_ab15_align_d1,166,long,21,1.364934,0.940922
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,10,all,97,1.027781,0.743987
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,10,short,55,0.93259,0.716768
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,10,medium,21,1.180761,0.808857
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,10,long,21,1.153954,0.754491
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,25,all,97,0.966589,0.688528
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,25,short,55,0.884217,0.680177
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,25,medium,21,1.102304,0.738325
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,25,long,21,1.070272,0.662943
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,50,all,97,0.947891,0.67932
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,50,short,55,0.864128,0.667242
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,50,medium,21,1.083582,0.728543
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,50,long,21,1.056548,0.663896
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,75,all,97,0.956803,0.684812
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,75,short,55,0.859619,0.659524
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,75,medium,21,1.109818,0.748926
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,75,long,21,1.091998,0.691037
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,100,all,97,0.955793,0.685626
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,100,short,55,0.856799,0.652637
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,100,medium,21,1.107909,0.757518
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,100,long,21,1.097964,0.706105
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,125,all,97,0.952031,0.680826
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,125,short,55,0.855855,0.653865
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,125,medium,21,1.102748,0.748075
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,125,long,21,1.086326,0.688789
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,150,all,97,0.944076,0.673156
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,150,short,55,0.849525,0.647945
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,150,medium,21,1.098624,0.744259
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,150,long,21,1.069541,0.672857
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,166,all,97,0.954197,0.680215
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,166,short,55,0.859076,0.654245
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,166,medium,21,1.103303,0.745393
+EMA teacher and L_rep removed,g166b_w320e6f6_ab16_no_ema_no_lrep,166,long,21,1.086493,0.687359
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,10,all,97,0.988558,0.703127
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,10,short,55,0.886543,0.677255
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,10,medium,21,1.139569,0.759832
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,10,long,21,1.140644,0.717782
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,25,all,97,0.979176,0.701137
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,25,short,55,0.871035,0.665094
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,25,medium,21,1.13864,0.769458
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,25,long,21,1.144059,0.73358
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,50,all,97,0.961616,0.68519
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,50,short,55,0.872002,0.670042
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,50,medium,21,1.09982,0.733982
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,50,long,21,1.086304,0.678211
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,75,all,97,0.944832,0.677664
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,75,short,55,0.866996,0.66497
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,75,medium,21,1.065822,0.722198
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,75,long,21,1.049091,0.668158
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,100,all,97,0.947231,0.67321
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,100,short,55,0.870515,0.665579
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,100,medium,21,1.063678,0.711002
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,100,long,21,1.052368,0.656746
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,125,all,97,0.950096,0.682865
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,125,short,55,0.873671,0.669019
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,125,medium,21,1.068331,0.729979
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,125,long,21,1.052481,0.674
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,150,all,97,0.952675,0.675268
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,150,short,55,0.876559,0.664502
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,150,medium,21,1.073208,0.719942
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,150,long,21,1.051766,0.660597
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,166,all,97,0.950111,0.672978
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,166,short,55,0.879636,0.666545
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,166,medium,21,1.059964,0.709297
+No SIGReg at all,g166b_w320e6f6_ab17_no_sigreg,166,long,21,1.042125,0.654783
+"Moirai-style, value space",cf421ew_moirai_k3,10,all,97,1.024728,0.733865
+"Moirai-style, value space",cf421ew_moirai_k3,10,short,55,0.949114,0.700023
+"Moirai-style, value space",cf421ew_moirai_k3,10,medium,21,1.126823,0.784108
+"Moirai-style, value space",cf421ew_moirai_k3,10,long,21,1.139068,0.777247
+"Moirai-style, value space",cf421ew_moirai_k3,25,all,97,0.984138,0.70547
+"Moirai-style, value space",cf421ew_moirai_k3,25,short,55,0.902544,0.666626
+"Moirai-style, value space",cf421ew_moirai_k3,25,medium,21,1.092092,0.762657
+"Moirai-style, value space",cf421ew_moirai_k3,25,long,21,1.112491,0.756912
+"Moirai-style, value space",cf421ew_moirai_k3,50,all,97,0.983135,0.707205
+"Moirai-style, value space",cf421ew_moirai_k3,50,short,55,0.898018,0.664589
+"Moirai-style, value space",cf421ew_moirai_k3,50,medium,21,1.098432,0.765994
+"Moirai-style, value space",cf421ew_moirai_k3,50,long,21,1.11546,0.768348
+"Moirai-style, value space",cf421ew_moirai_k3,75,all,97,0.962473,0.694116
+"Moirai-style, value space",cf421ew_moirai_k3,75,short,55,0.880061,0.654828
+"Moirai-style, value space",cf421ew_moirai_k3,75,medium,21,1.069199,0.746191
+"Moirai-style, value space",cf421ew_moirai_k3,75,long,21,1.095309,0.752122
+"Moirai-style, value space",cf421ew_moirai_k3,100,all,97,0.955451,0.69535
+"Moirai-style, value space",cf421ew_moirai_k3,100,short,55,0.869339,0.652987
+"Moirai-style, value space",cf421ew_moirai_k3,100,medium,21,1.072097,0.754719
+"Moirai-style, value space",cf421ew_moirai_k3,100,long,21,1.090473,0.7553
+"Moirai-style, value space",cf421ew_moirai_k3,125,all,97,0.946762,0.689237
+"Moirai-style, value space",cf421ew_moirai_k3,125,short,55,0.864102,0.648634
+"Moirai-style, value space",cf421ew_moirai_k3,125,medium,21,1.056892,0.749102
+"Moirai-style, value space",cf421ew_moirai_k3,125,long,21,1.077369,0.743459
+"Moirai-style, value space",cf421ew_moirai_k3,150,all,97,0.940496,0.686469
+"Moirai-style, value space",cf421ew_moirai_k3,150,short,55,0.85428,0.642944
+"Moirai-style, value space",cf421ew_moirai_k3,150,medium,21,1.05556,0.746117
+"Moirai-style, value space",cf421ew_moirai_k3,150,long,21,1.077937,0.749795
+"Moirai-style, value space",cf421ew_moirai_k3,166,all,97,0.936195,0.685172
+"Moirai-style, value space",cf421ew_moirai_k3,166,short,55,0.849478,0.640994
+"Moirai-style, value space",cf421ew_moirai_k3,166,medium,21,1.051554,0.746503
+"Moirai-style, value space",cf421ew_moirai_k3,166,long,21,1.075136,0.748821

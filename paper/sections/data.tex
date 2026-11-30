@@ -31,9 +31,9 @@ variates of the row, as in Moirai, and each kept variate becomes a
 separate univariate series. The covariates of a row train like its
 target variates. A series shorter than the window gets zeros on its
 left, and the normalisation of Section~\ref{sec:normalisation} treats
-these zeros as padding. A run of $166{,}000$ steps reads \chg{$254$} real
+these zeros as padding. A run of $166{,}000$ steps reads $254$ real
 windows at each step: $42$ million windows, or $43$ billion window
-values. This is \chg{$18.7\%$} of the values of the corpus.
+values. This is $18.7\%$ of the values of the corpus.
 
 \paragraph{Synthetic series.}
 Each batch holds two synthetic series, a \emph{forked ARMA} pair. The
@@ -73,14 +73,14 @@ around a midpoint. The midpoint is uniform in the window, and the
 width of the transition is log-uniform between $1/128$ of the window
 and the full window (Figure~\ref{fig:crossfade}).
 
-\chg{Each step has $259$ series: $254$ real windows, the forked ARMA
-pair and the three crossfade series ($254 + 2 + 3 = 259$).}
+Each step has $259$ series: $254$ real windows, the forked ARMA
+pair and the three crossfade series ($254 + 2 + 3 = 259$).
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.6\linewidth]{figures/synthetic_crossfade.pdf}
   \caption{A crossfade $C$ (thick) of two series $A$ and $B$ (thin).
-    \chg{The bottom panel gives the weight $s_t$.} In
+    The bottom panel gives the weight $s_t$. In
     training, $A$ and $B$ are real windows of the batch.}
   \label{fig:crossfade}
 \end{figure}
