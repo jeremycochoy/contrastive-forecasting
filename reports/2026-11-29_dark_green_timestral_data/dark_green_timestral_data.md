@@ -13,7 +13,7 @@ The noise of one training is the largest gap between the 2 dark green trainings 
 
 ![GM-Relative MASE per dataset and per domain at 166k steps](plots/radar_166k.png)
 
-At 166k the run is below both trainings on 11 of the 28 datasets (between the 2 trainings on 11, above both on 6), with the largest relative gaps (the run divided by the mean of the 2 trainings) on car_parts, m4_weekly and m4_hourly (`results/radar_166k.txt`).
+At 166k the run is below both trainings on 11 of 28 datasets (between the 2 trainings on 11, above both on 6), with the largest relative gaps on car_parts, m4_weekly and m4_hourly (`results/radar_166k.txt`).
 
 ![The weighted parts of the training loss of the run and the 2 dark green trainings](plots/loss_composition.png)
 
@@ -89,14 +89,15 @@ The cooldowns of dark green, each from the 125k checkpoint of seed 1:
 | Fact | Value |
 |---|---|
 | Decision rules, fixed before the first score (issue comment 7258098867) | At 75k: continue to 166k. At 166k: make the cooldown. Both decisions apply because both metrics are at or under their thresholds at each stop from 50k on (`results/score_table.txt`) |
-| Verdict rule of the paper ablations | a clear difference needs a gap to the mean of the 2 dark green trainings larger than the noise of one training, on the same side, at each stop from 50k on (`results/score_table.txt`) |
+| Verdict rule of the paper ablations | a clear difference needs a gap larger than the noise of one training at each stop from 50k on. The gap is between the run and the mean of the 2 dark green trainings. The run must be on the same side of the mean at each stop (`results/score_table.txt`) |
 | Above both dark green trainings | 4 of 16 scores, all before 75k (`results/score_table.txt`) |
 | Seed of the run | 20260520 (`results/run_record.txt`) |
 | GM-Relative MASE | the MASE of the model divided by the MASE of the seasonal naive, as a geometric mean over the configurations of a group (1 = seasonal naive, `scripts/radar.py`) |
+| Relative gap of a dataset | the GM-Relative MASE of the run divided by the mean of the 2 trainings (`results/radar_166k.txt`) |
 | Best stop of a run | the stop with the lowest GM-MASE of the 8 stops. Both metrics use this stop (`scripts/certainty.py`): 75k for the run, 150k for seed 1, 166k for seed 2 (`results/certainty.csv`) |
 | What the certainty measures | it gives only the effect of the choice of the datasets. The noise of one training gives the effect of a second training (`scripts/certainty.py`) |
 | Parts of the training loss | 10 ℒ_align at distance 1 and at distances 2 to 4 (the distance = the rollout step), SIGReg on e and on h at the weight 1, and 0.1 ℒ_rep (`scripts/loss_composition.py`) |
-| Loss comparison | the batches of the run and of the 2 dark green trainings hold different rows, thus a lower training loss of the run does not show a better forecast |
+| Loss comparison | the batches of the run and of the 2 dark green trainings hold different rows. Thus a lower training loss of the run does not show a better forecast |
 | All-0 rows | 4.15 % of the real rows and 7.09 % of the crossfade rows in 300 batches hold only zeros (`results/data_check.txt`). The normalizer of the trainer marks each value of such a row as padding (`tests/test_419_gift_pretrain.py`: `assert (out == 0).all() and skip.pad_mask.all()`) |
 | Data check before the start | the 2 data-check figures (`plots/data_check.png`, `plots/data_check_zoom.png`) went to the chat at 16:50 UTC and to the issue (comment 7259290250) at 16:56 UTC on 2026-11-29. The training started at 17:09 UTC (`results/run_record.txt`). No approval is on record |
 | Joint effect | the score difference is the joint effect of all the changes in the data package, and no measurement here separates them |
