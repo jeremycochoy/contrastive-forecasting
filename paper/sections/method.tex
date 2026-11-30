@@ -298,7 +298,7 @@ $(b, t)$ and the distance $d$, the forecast pair ties
 $f^{(d-1)}_{b,t}$ to $h^T_{b,t+d}$, the representation pair ties
 $h_{b,t}$ to $h^T_{b,t}$, and both pairs sit in the numerator:}
 \begin{equation*}
-  \mathcal{L}_{\mathrm{contrastive}} \;=\; \sum_{d=1}^{4}\;
+  \mathcal{L}_{\mathrm{contrastive}} = \sum_{d=1}^{4}
   -\frac{1}{|\mathcal{A}_d|} \sum_{(b,t) \in \mathcal{A}_d}
   \log \frac{e^{\mathrm{sim}(f^{(d-1)}_{b,t},\, h^T_{b,t+d}) / \tau}
    + e^{\mathrm{sim}(h_{b,t},\, h^T_{b,t}) / \tau}}
