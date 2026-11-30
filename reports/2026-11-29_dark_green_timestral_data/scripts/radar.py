@@ -17,7 +17,7 @@ A stop with other than the 97 configurations in a file stops the script.
 Outputs:
   plots/radar_domains.png        one per-domain radar per stop of the run, one domain
                                  order in all the panels (the mean over the stops and
-                                 the series)
+                                 the series), with results/radar_domains.txt
   plots/radar_166k.png           the per-dataset and the per-domain radar at 166k
   results/radar_166k.txt         the values of the radars at 166k
   plots/radar_cooldown_166k.png  the same two radars for the 3 cooldowns at 166k,
@@ -173,6 +173,11 @@ def save(fig, path):
 
 def plot_domains(a, panels, order):
     """One per-domain radar per stop, with one domain order in all the panels."""
+    path = a.out / "results" / "radar_domains.txt"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("# GM-Relative MASE per domain at each stop: the values of the radars (radar.py)\n")
+    for k, series in panels:
+        write_values(series, "domain", path, stop=f"{k}k")
     fig, axes = plt.subplots(2, 4, figsize=(19.5, 10.6), subplot_kw=dict(polar=True), dpi=110)
     for ax, (k, series) in zip(axes.flat, panels):
         draw(ax, series, order, f"{k}k steps", label_size=8, title_pad=24)
@@ -183,10 +188,10 @@ def plot_domains(a, panels, order):
     save(fig, a.out / "plots" / "radar_domains.png")
 
 
-def write_values(series, name, path):
-    """One line per group at 166k: the three series, and the side of the 2 references."""
+def write_values(series, name, path, stop="166k"):
+    """One line per group at one stop: the three series, and the side of the 2 references."""
     with open(path, "a") as f:
-        f.write(f"\n## GM-Relative MASE per {name} at 166k steps "
+        f.write(f"\n## GM-Relative MASE per {name} at {stop} steps "
                 f"({', '.join(series)}, side)\n")
         labels = list(series)
         for group in sorted(series[labels[-1]]):

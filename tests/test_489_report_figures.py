@@ -85,6 +85,19 @@ def test_the_cooldown_radar_draws_the_3_cooldowns(folders, tmp_path):
     assert "ett1\t0.9500\t0.9700\t0.9100\tbelow both" in text
 
 
+def test_the_domain_values_of_each_stop_go_to_a_text_file(folders, tmp_path):
+    seed1, seed2, per_config = folders
+    radar.main(["--seed1", str(seed1), "--seed2", str(seed2), "--per-config", str(per_config),
+                "--out", str(tmp_path / "report")])
+    text = (tmp_path / "report" / "results" / "radar_domains.txt").read_text()
+    for k in STOPS:
+        assert f"## GM-Relative MASE per domain at {k}k steps" in text
+    # The run is at 0.90 of the naive at 75k, the trainings at 0.95 and 0.97.
+    assert "Energy\t0.9500\t0.9700\t0.9000\tbelow both" in text
+    # The run is below both trainings at each of the 7 domains of each of the 8 stops.
+    assert text.count("below both") == 7 * len(STOPS)
+
+
 def test_a_stop_with_other_than_97_configurations_stops_the_radar(folders, tmp_path):
     seed1, seed2, per_config = folders
     path = per_config / f"{RUN}_bb166k.csv"

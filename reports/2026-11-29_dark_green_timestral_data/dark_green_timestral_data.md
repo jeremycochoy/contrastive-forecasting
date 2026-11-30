@@ -1,6 +1,6 @@
 # Dark green trained on the Timestral data mix: no clear difference
 
-The run, dark green trained on the Timestral data mix, has a lower GM-MASE and GM-CRPS than both dark green trainings from 75k steps on. The gap is larger than the noise of one training at some stops only, thus the verdict rule of the paper ablations gives no clear difference. The cooldown of the run is below the 2 dark green cooldowns at its 3 stops, and the same rule gives no clear difference. The run is dark green (the reference recipe of the [paper ablations](../2026-11-27_paper_ablations/paper_ablations.md)) trained on the [Timestral data mix](#the-two-data-packages), with the label "Timestral data" in the figures and tables.
+The run, dark green trained on the Timestral data mix, has a lower GM-MASE and GM-CRPS than both dark green trainings from 75k steps on. The gap is larger than the noise of one training at some stops only, thus the verdict rule of the paper ablations gives no clear difference. The cooldown of the run is below the 2 dark green cooldowns at its 3 stops, and the same rule gives no clear difference.
 
 ![GM-MASE and GM-CRPS at each stop](plots/scores.png)
 
@@ -11,11 +11,15 @@ The gap of the run to the mean of the 2 trainings is larger than the noise of on
 
 ![GM-Relative MASE per GIFT-Eval domain at each stop](plots/radar_domains.png)
 
+The run is below both trainings on 2, 4, 5, 6, 6, 5, 4 and 5 of the 7 domains at the 8 stops (`results/radar_domains.txt`).
+
 ![GM-Relative MASE per dataset and per domain at 166k steps](plots/radar_166k.png)
 
 At 166k the run is below both trainings on 11 of 28 datasets (between the 2 trainings on 11, above both on 6), with the largest relative gaps on car_parts, m4_weekly and m4_hourly (`results/radar_166k.txt`).
 
 ![GM-Relative MASE of the 3 cooldowns per dataset and per domain at 166k steps](plots/radar_cooldown_166k.png)
+
+At 166k the cooldown of the run is below both dark green cooldowns on 10 of 28 datasets, between the 2 on 4, and above both on 14 (`results/radar_cooldown_166k.txt`).
 
 ![The weighted parts of the training loss of the run and the 2 dark green trainings](plots/loss_composition.png)
 
@@ -103,6 +107,7 @@ GM-CRPS of the cooldowns, noise of one training 0.0132 (`results/score_table.txt
 
 | Fact | Value |
 |---|---|
+| The run | dark green (the reference recipe of the [paper ablations](../2026-11-27_paper_ablations/paper_ablations.md)) trained on the [Timestral data mix](#the-two-data-packages), with the label "Timestral data" in the figures and tables |
 | Decision rules, fixed before the first score (issue comment 7258098867) | At 75k: continue to 166k. At 166k: make the cooldown. Both decisions apply because both metrics are at or under their thresholds at each stop from 50k on (`results/score_table.txt`) |
 | Verdict rule of the paper ablations | a clear difference needs a gap larger than the noise of one training at each stop from 50k on. The gap is between the run and the mean of the 2 dark green trainings. The run must be on the same side of the mean at each stop (`results/score_table.txt`) |
 | Verdict rule of the cooldown | the same rule compares the cooldown of the run to the mean of the 2 dark green cooldowns. A clear difference needs a gap larger than the noise at each of the 3 stops, always on the same side of the mean (`results/score_table.txt`) |
