@@ -105,7 +105,7 @@ GM-CRPS of the cooldowns, noise of one training 0.0132 (`results/score_table.txt
 |---|---|
 | Decision rules, fixed before the first score (issue comment 7258098867) | At 75k: continue to 166k. At 166k: make the cooldown. Both decisions apply because both metrics are at or under their thresholds at each stop from 50k on (`results/score_table.txt`) |
 | Verdict rule of the paper ablations | a clear difference needs a gap larger than the noise of one training at each stop from 50k on. The gap is between the run and the mean of the 2 dark green trainings. The run must be on the same side of the mean at each stop (`results/score_table.txt`) |
-| Verdict rule of the cooldown | the same rule compares the cooldown of the run to the mean of the 2 dark green cooldowns. A clear difference needs a gap beyond the noise, on the same side, at each of the 3 stops (`results/score_table.txt`) |
+| Verdict rule of the cooldown | the same rule compares the cooldown of the run to the mean of the 2 dark green cooldowns. A clear difference needs a gap larger than the noise at each of the 3 stops, always on the same side of the mean (`results/score_table.txt`) |
 | Above both dark green trainings | 4 of 16 scores, all before 75k (`results/score_table.txt`) |
 | Seed of the run | 20260520 (`results/run_record.txt`) |
 | GM-Relative MASE | the MASE of the model divided by the MASE of the seasonal naive, as a geometric mean over the configurations of a group (1 = seasonal naive, `scripts/radar.py`) |
