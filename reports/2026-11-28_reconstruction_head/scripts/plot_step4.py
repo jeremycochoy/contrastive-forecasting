@@ -36,8 +36,10 @@ ABLATIONS = REPO / "reports" / "2026-11-27_paper_ablations"
 SEED1, SEED2 = "Reference, seed 1", "Reference, seed 2"
 TAU03 = "g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k"
 METRICS = [("gm_mase", "GM-MASE"), ("gm_crps", "GM-CRPS")]
-# The hue of each head (a validated pair: blue and vermillion)
-HEADS = [("selected head", "#257de0"), ("attention head", "#d55e00")]
+# One hue for each training (a validated pair: blue and vermillion)
+SEED_HUES = {SEED1: "#257de0", SEED2: "#d55e00"}
+# One line style for each head: solid for the selected head, dashed for the attention head
+HEADS = [("selected head", "-"), ("attention head", "--")]
 TICKS = [10, 25, 50, 75, 100, 125, 150, 166]
 
 
@@ -79,12 +81,12 @@ def reference_figure(new, attention, out):
     """The two reference trainings with each head: one panel for each metric."""
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.8))
     for ax, (key, name) in zip(axes, METRICS):
-        for (head, hue), curves in zip(HEADS, (new, attention)):
-            for series, dashed in ((SEED1, False), (SEED2, True)):
+        for series, hue in SEED_HUES.items():
+            for (head, line), curves in zip(HEADS, (new, attention)):
                 points = sorted(curves.get(series, {}).get(key, {}).items())
                 if points:
-                    ax.plot(*zip(*points), color=hue, lw=2, ls="--" if dashed else "-",
-                            marker="o", ms=6, mfc="white" if dashed else hue,
+                    ax.plot(*zip(*points), color=hue, lw=2, ls=line, marker="o", ms=6,
+                            mfc=hue if line == "-" else "white",
                             label=f"{head}, {series[len('Reference, '):]}")
         if key == "gm_mase":
             ax.axhline(1.0, color="#8c8c8c", ls=":", lw=1.2, label="seasonal naive")
