@@ -1,15 +1,17 @@
 """The step-4 curves of #486: GM-MASE and GM-CRPS against the backbone steps.
 
-Inputs: results/step4_scores.csv (collect_step4.py: the new head) and
+Inputs: results/step4_scores.csv (collect_step4.py: the selected head) and
 results/gm_crps.csv of #482 (the attention head: the same runs, the same
 stops). Outputs, in plots/ of the report folder:
   step4_reference_curves.png  the two reference trainings (seed 1 and seed 2)
-                              with the new head and with the attention head.
+                              with the selected head and with the attention
+                              head.
                               Left GM-MASE, right GM-CRPS.
   step4_ablation_gm_mase_steps.png, step4_ablation_gm_crps_steps.png
                               each other run of step4_scores.csv (the
                               ablations, the joint loss at tau 0.3) against
-                              the two references, all with the new head. The
+                              the two references, all with the selected head.
+                              The
                               style of ablation_gm_mase_steps.png of #482
                               (plot_ablations.py). The script draws them when
                               one of these runs has a score.
@@ -35,7 +37,7 @@ SEED1, SEED2 = "Reference, seed 1", "Reference, seed 2"
 TAU03 = "g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k"
 METRICS = [("gm_mase", "GM-MASE"), ("gm_crps", "GM-CRPS")]
 # The hue of each head (a validated pair: blue and vermillion)
-HEADS = [("new head", "#257de0"), ("attention head", "#d55e00")]
+HEADS = [("selected head", "#257de0"), ("attention head", "#d55e00")]
 TICKS = [10, 25, 50, 75, 100, 125, 150, 166]
 
 
@@ -117,7 +119,8 @@ def order(item):
 
 def ablation_figure(new, runs, key, name, out):
     """Each other run of step4_scores.csv against the two references, all
-    with the new head: one panel for each run. Returns the number of panels."""
+    with the selected head: one panel for each run. Returns the number of
+    panels."""
     others = sorted(((s, r) for s, r in runs.items() if s not in (SEED1, SEED2)),
                     key=order)
     if not others:
@@ -155,7 +158,7 @@ def ablation_figure(new, runs, key, name, out):
         ax.set_ylabel(f"{name} (lower is better)", color=INK)
     handles, names = axes.flat[0].get_legend_handles_labels()
     fig.legend(handles, names, loc="upper right", frameon=False, ncol=2)
-    fig.suptitle(f"{name} with the new head, against the two references", color=INK,
+    fig.suptitle(f"{name} with the selected head, against the two references", color=INK,
                  x=0.02, ha="left")
     fig.tight_layout(rect=(0, 0, 1, 1 - 0.6 / (2.6 * nrows + 0.9)))
     fig.savefig(out, dpi=130)
