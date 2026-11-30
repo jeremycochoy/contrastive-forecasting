@@ -4,7 +4,7 @@ attention head.
 Reads results/search_scores.csv (compile_search.py). One row for each
 variation, in the order of the mean GM-MASE. A dot for each head seed. For 3
 seeds, also the mean (a diamond) and one standard deviation (a bar). The
-attention head is the vertical line. The head of step 4 has a bold label and
+attention head is the vertical line. The selected head has a bold label and
 a gray band.
 
 Usage:  python3 plot_search_scores.py [--scores <csv>] [--out <png>]
@@ -101,7 +101,7 @@ def main(argv=None):
     axes[0].set_ylim(-0.6, len(order) - 0.4)
     axes[1].legend(handles=legend_handles(), frameon=False, fontsize=9,
                    loc="center right")
-    fig.text(0.01, 0.005, "Bold: the head of step 4. When not given: width "
+    fig.text(0.01, 0.005, "Bold: the selected head. When not given: width "
              "1280, no norm, rate 1e-3, no warm-up, constant rate. (25%): "
              "the weight of the rolled latents in the loss. The attention "
              "head has a constant rate 1e-3.", fontsize=8.5, color=MUTED)
