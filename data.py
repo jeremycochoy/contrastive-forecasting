@@ -1,8 +1,9 @@
 """The data of each training step: the real rows of GiftEvalPretrain, the synthetic rows, the
 crossfade rows.
 
-A step batch is x [B, 1024, 1] float32, with the frequency id and the seasonality id of each row
-([B] int64). The rows of a step come from one of 3 mixes, in this order:
+A step batch is x [B, 1024, C] float32, with the frequency id and the seasonality id of each row
+([B] int64). A row holds C channels: C windows of the stream (the labels are those of the first
+window), or C synthetic series. The rows of a step come from one of 3 mixes, in this order:
 
 - "timestral" (the default, the mix of the Timestral trainings): the real rows, the forked ARMA
   rows, the composite rows, then the crossfade rows. Each crossfade row blends 2 rows of the
@@ -25,7 +26,7 @@ A series shorter than the window gets zeros on its left. So do the missing value
 first value. The forward fill replaces the later missing values.
 
 The same arguments give the same batches. The stream seed is [seed, position], and position is
-the count of real rows that the run read before (0 at a new run). Thus a resumed run reads new
+the count of real windows that the run read before (0 at a new run). Thus a resumed run reads new
 rows. The synthetic rows of "timestral" use the seed [seed + 10,000, position]. The synthetic
 rows of "paper" use the seed seed + 10,000, also after a resume.
 """
@@ -462,10 +463,11 @@ def windows(fams, pools, rng):
         yield from ((w, k) for w in got)
 
 
-def real_batches(batch_size, seed, index=None, root=None):
-    """Batches of real rows without end: x [B, 1024, 1] float32, and the frequency ids and the
-    seasonality ids of the family of each row. A shuffle buffer of 4,096 windows spreads the
-    variates of one draw and the rows of one record batch over many batches."""
+def real_batches(batch_size, seed, index=None, root=None, channels=1):
+    """Batches of real rows without end: x [B, 1024, C] float32 (C consecutive windows a row), and
+    the frequency ids and the seasonality ids of the family of the first window of each row. A
+    shuffle buffer of 4,096 windows spreads the variates of one draw and the rows of one record
+    batch over many batches."""
     index = load_index(index)
     fams = families(index)
     labels = np.array([freq_labels(f["freq"]) for f in fams], dtype=np.int64)
@@ -475,14 +477,14 @@ def real_batches(batch_size, seed, index=None, root=None):
     buf = [next(items) for _ in range(SHUFFLE_WINDOWS)]
     while True:
         batch = []
-        for _ in range(batch_size):
+        for _ in range(batch_size * channels):
             i = int(shuffle.integers(SHUFFLE_WINDOWS))
             batch.append(buf[i])
             buf[i] = next(items)
-        family = [k for _, k in batch]
-        x = np.stack([w for w, _ in batch]).reshape(batch_size, WINDOW, 1)
-        yield (torch.from_numpy(x), torch.from_numpy(labels[family, 0]),
-               torch.from_numpy(labels[family, 1]))
+        family = [k for _, k in batch[::channels]]
+        x = np.stack([w for w, _ in batch]).reshape(batch_size, channels, WINDOW)
+        yield (torch.from_numpy(np.ascontiguousarray(x.transpose(0, 2, 1))),
+               torch.from_numpy(labels[family, 0]), torch.from_numpy(labels[family, 1]))
 
 
 def return_large_buffers():
@@ -503,27 +505,28 @@ SEASONALITY_PERIODS = [(1024.0, 4096.0), (2.0, 4.0), (5.0, 8.0), (9.0, 16.0), (1
                        (513.0, 1024.0)]
 
 
-def composite_rows(n, rng):
-    """n composite rows (TimesFM style) with their labels: x [n, 1024, 1] float32, frequency ids,
-    seasonality ids. A row adds a piecewise linear trend to some parts (an ARMA series, 2 free
-    waves, a wave of the period of its seasonality). Then an exponential envelope (p = 0.3) and
-    a log-uniform scale in [0.1, 1000] change the row. The seasonality id is 0 when the row has
-    no seasonality wave."""
+def composite_rows(n, rng, channels=1):
+    """n composite rows (TimesFM style) with their labels: x [n, 1024, C] float32, frequency ids,
+    seasonality ids. A series adds a piecewise linear trend to some parts (an ARMA series, 2 free
+    waves, a wave of the period of the seasonality of its row). Then an exponential envelope
+    (p = 0.3) and a log-uniform scale in [0.1, 1000] change the series. The seasonality id is 0
+    when the row has no seasonality wave."""
     seasonality = rng.integers(0, N_SEASONALITIES, size=n).astype(np.int64)
     freq = rng.integers(1, 10, size=n).astype(np.int64)  # the 9 known ids of vocabulary v1
     tied = rng.random(size=n) < 0.5
-    out = np.empty((n, WINDOW))
-    for b in range(n):
-        out[b] = composite_row(rng, int(seasonality[b]), bool(tied[b]))
-    envelope = rng.random(size=n) < 0.3
-    gain = np.exp(rng.uniform(np.log(0.1), np.log(10.0), size=n))
+    out = np.empty((n * channels, WINDOW))  # the channels of a row share its seasonality
+    for i in range(n * channels):
+        out[i] = composite_row(rng, int(seasonality[i // channels]), bool(tied[i // channels]))
+    envelope = rng.random(size=n * channels) < 0.3
+    gain = np.exp(rng.uniform(np.log(0.1), np.log(10.0), size=n * channels))
     t = np.arange(WINDOW, dtype=np.float64).reshape(1, WINDOW)
-    rise = np.exp((np.log(gain) / (WINDOW - 1)).reshape(n, 1) * t)
-    out = np.where(envelope.reshape(n, 1), out * rise, out)
-    out = out * np.exp(rng.uniform(np.log(0.1), np.log(1000.0), size=n)).reshape(n, 1)
-    x = torch.from_numpy(out.astype(np.float32).reshape(n, WINDOW, 1))
+    rise = np.exp((np.log(gain) / (WINDOW - 1)).reshape(-1, 1) * t)
+    out = np.where(envelope.reshape(-1, 1), out * rise, out)
+    out = out * np.exp(rng.uniform(np.log(0.1), np.log(1000.0), size=n * channels)).reshape(-1, 1)
+    x = out.astype(np.float32).reshape(n, channels, WINDOW).transpose(0, 2, 1)
     seasonality = np.where(tied, seasonality, 0).astype(np.int64)
-    return x, torch.from_numpy(freq), torch.from_numpy(seasonality)
+    return (torch.from_numpy(np.ascontiguousarray(x)), torch.from_numpy(freq),
+            torch.from_numpy(seasonality))
 
 
 def composite_row(rng, seasonality, tied):
@@ -606,16 +609,18 @@ def root_polynomial(rng, n):
     return np.real(np.poly(roots / 1.1))
 
 
-def forked_arma_rows(n, rng):
-    """n forked ARIMA rows, x [n, 1024, 1] float32. The rows 2k and 2k + 1 have the same values
-    up to a fork in [256, 768]. Then they continue the same ARMA state, each with new noise and
-    with coefficients changed by N(0, 0.05). A cumulative sum makes them ARIMA (d = 1)."""
-    x = np.zeros((n, WINDOW, 1), dtype=np.float32)
-    for k in range((n + 1) // 2):
-        a, b = forked_pair(rng, int(rng.integers(256, 769)))
-        x[2 * k, :, 0] = a
-        if 2 * k + 1 < n:
-            x[2 * k + 1, :, 0] = b
+def forked_arma_rows(n, rng, channels=1):
+    """n forked ARIMA rows, x [n, 1024, C] float32. In each channel, the rows 2k and 2k + 1 have
+    the same values up to a fork in [256, 768]. Then they continue the same ARMA state, each with
+    new noise and with coefficients changed by N(0, 0.05). A cumulative sum makes them ARIMA
+    (d = 1)."""
+    x = np.zeros((n, WINDOW, channels), dtype=np.float32)
+    for c in range(channels):
+        for k in range((n + 1) // 2):
+            a, b = forked_pair(rng, int(rng.integers(256, 769)))
+            x[2 * k, :, c] = a
+            if 2 * k + 1 < n:
+                x[2 * k + 1, :, c] = b
     return torch.cumsum(torch.from_numpy(x), dim=1)
 
 
@@ -646,22 +651,24 @@ def stable(coefficients):
 # ----------------------------------------------------------------------------- the crossfade
 
 def padding(row):
-    """The count of zeros before the first nonzero value of a [1024, 1] row."""
-    nonzero = torch.nonzero(row[:, 0])
-    return int(nonzero[0]) if len(nonzero) else len(row)
+    """For each channel of a [1024, C] row, the count of zeros before its first nonzero value."""
+    nonzero = row != 0
+    return torch.where(nonzero.any(dim=0), nonzero.float().argmax(dim=0), len(row)).tolist()
 
 
 def zscore(row):
-    """A [1024, 1] row with its real values (after its left padding) z-scored. The padding stays
-    0. Real values that are all equal stay the same: their z-score is 0, which reads as padding."""
-    z = padding(row)
-    real, out = row[z:], torch.zeros_like(row)
-    if len(real) and bool((real != real[0]).any()):
-        mean = real.mean(dim=0, keepdim=True)
-        std = real.std(dim=0, unbiased=False, keepdim=True)
-        out[z:] = (real - mean) / std.clamp_min(1e-6)
-    else:
-        out[z:] = real
+    """A [1024, C] row with the real values of each channel (after its left padding) z-scored.
+    The padding stays 0. Real values that are all equal stay the same: their z-score is 0, which
+    reads as padding."""
+    out = torch.zeros_like(row)
+    for c, z in enumerate(padding(row)):
+        real = row[z:, c:c + 1]
+        if len(real) and bool((real != real[0]).any()):
+            mean = real.mean(dim=0, keepdim=True)
+            std = real.std(dim=0, unbiased=False, keepdim=True)
+            out[z:, c:c + 1] = (real - mean) / std.clamp_min(1e-6)
+        else:
+            out[z:, c:c + 1] = real
     return out
 
 
@@ -673,8 +680,8 @@ def two_rows(rng, n):
 
 def blend(rows, ia, ib, a, b, rng):
     """(1 - s) a + s b. The crossfade s goes from 0 to 1 around a midpoint m ~ U(0, 1024), over
-    a width that is log-uniform in [8, 1024]. The blend keeps the longer left padding of the rows
-    ia and ib at 0."""
+    a width that is log-uniform in [8, 1024]. All the channels share s. In each channel, the blend
+    keeps the longer left padding of the rows ia and ib at 0."""
     m = float(rng.uniform(0.0, WINDOW))
     w = float(np.exp(rng.uniform(np.log(WINDOW / 128.0), np.log(WINDOW))))
     low = min(max(m - w / 2.0, 0.0), float(WINDOW))
@@ -682,13 +689,14 @@ def blend(rows, ia, ib, a, b, rng):
     s = (np.arange(WINDOW, dtype=np.float32) - low) / max(high - low, 1e-6)
     s = torch.from_numpy(np.clip(s, 0.0, 1.0).astype(np.float32)).unsqueeze(-1)
     c = (1.0 - s) * a + s * b
-    c[:max(padding(rows[ia]), padding(rows[ib]))] = 0.0
+    for channel, z in enumerate(map(max, padding(rows[ia]), padding(rows[ib]))):
+        c[:z, channel] = 0.0
     return c
 
 
 def crossfade_rows(rows, n, rng):
     """n rows, each a blend of 2 different rows of `rows`, z-scored."""
-    out = rows.new_zeros((n, WINDOW, 1))
+    out = rows.new_zeros((n, WINDOW, rows.shape[2]))
     for k in range(n):
         ia, ib = two_rows(rng, len(rows))
         out[k] = blend(rows, ia, ib, zscore(rows[ia]), zscore(rows[ib]), rng)
@@ -697,7 +705,7 @@ def crossfade_rows(rows, n, rng):
 
 def triplet_rows(real, n, rng):
     """n triplets (A, B, C): 2 different real rows A and B, z-scored, then C, their blend."""
-    out = real.new_zeros((3 * n, WINDOW, 1))
+    out = real.new_zeros((3 * n, WINDOW, real.shape[2]))
     for k in range(n):
         ia, ib = two_rows(rng, len(real))
         a, b = zscore(real[ia]), zscore(real[ib])
@@ -737,15 +745,16 @@ def step_rows(batch_size, mix, arma_ratio, composite_ratio, crossfade_ratio, tri
 
 
 def batches(batch_size, mix, arma_ratio, composite_ratio, crossfade_ratio, triplets, seed,
-            position=0, index=None, root=None):
-    """The step batches without end: (x [B, 1024, 1] float32, frequency ids [B] int64,
+            position=0, index=None, root=None, channels=1):
+    """The step batches without end: (x [B, 1024, C] float32, frequency ids [B] int64,
     seasonality ids [B] int64). A thread makes the real rows, and a second thread makes the
     batches. They start at this call, before the trainer asks for a batch.
 
     mix: "timestral", "paper" or "real" (step_rows gives the arguments of each mix). position:
-    the count of real rows that the run read before. index, root: a local copy of the dataset."""
+    the count of real windows that the run read before (real rows * C at each step). index,
+    root: a local copy of the dataset. channels: C, the windows of a row."""
     rows = step_rows(batch_size, mix, arma_ratio, composite_ratio, crossfade_ratio, triplets)
-    real = prefetch(real_batches(rows["real"], [seed, position], index, root), 8)
+    real = prefetch(real_batches(rows["real"], [seed, position], index, root, channels), 8)
     if mix == "timestral":
         rng = np.random.default_rng([seed + 10_000, position])
         return prefetch((timestral_step(r, rows, rng) for r in real), 2)
@@ -757,8 +766,9 @@ def timestral_step(real, rows, rng):
     """The real rows, the forked ARMA rows, the composite rows, then the crossfade rows that blend
     2 rows of the 3 other kinds. The forked ARMA rows and the crossfade rows have the id 0."""
     x, freq, seasonality = real
-    arma = forked_arma_rows(rows["arma"], rng)
-    composite, composite_freq, composite_seasonality = composite_rows(rows["composite"], rng)
+    arma = forked_arma_rows(rows["arma"], rng, x.shape[2])
+    composite, composite_freq, composite_seasonality = composite_rows(rows["composite"], rng,
+                                                                      x.shape[2])
     parents = torch.cat([x, arma, composite])
     no_arma, no_cross = (torch.zeros(rows[k], dtype=torch.int64) for k in ("arma", "cross"))
     return (torch.cat([parents, crossfade_rows(parents, rows["cross"], rng)]),
@@ -770,7 +780,7 @@ def paper_step(real, rows, rng):
     """The real rows, the forked ARMA rows, then the triplets of the real rows. The forked ARMA
     rows and the triplet rows have the id 0."""
     x, freq, seasonality = real
-    arma = forked_arma_rows(rows["arma"], rng)
+    arma = forked_arma_rows(rows["arma"], rng, x.shape[2])
     none = torch.zeros(rows["arma"] + rows["triplet"], dtype=torch.int64)
     return (torch.cat([x, arma, triplet_rows(x, rows["triplet"] // 3, rng)]),
             torch.cat([freq, none]), torch.cat([seasonality, none]))

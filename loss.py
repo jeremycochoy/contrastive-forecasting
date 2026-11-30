@@ -4,10 +4,13 @@ Each latent is [B, T, C, H]. ``pad`` [B, T, C] marks the patches that no term re
 padding of the stream and the anchors whose next patch starts the statistics of the EWMA.
 
 - L_align: 2 - 2 cos(f_t, sg(h^T_{t+1})), at each rollout depth.
-- L_rep: an InfoNCE of h_t against the teacher key h^T_t. The negatives are the other channels
-  (xx), the other times of the series (hh) and every time of the other series (xs).
+- L_rep: an InfoNCE of h_t against the teacher key h^T_t. The negative families: the other
+  channels of the row (channels, xx), the other times of the series (times, hh) and each time of
+  the other series (series, xs).
 - The single contrastive loss: one InfoNCE fraction for each depth, with the forecast pair and
-  the representation pair in the numerator (docs of the paper, Section "joint loss").
+  the representation pair in the numerator (docs of the paper, Section "joint loss"). It adds 2
+  negative families: the next forecasts (forecasts, zy) and the other rows at the same time
+  (rows, cross-batch).
 - SIGReg: the distance of the latents to an isotropic Gaussian, on random projections.
 """
 import math
@@ -18,6 +21,8 @@ from torch.utils.checkpoint import checkpoint
 
 NEG_INF = float("-inf")
 XS_CHUNK = 8                      # the rows of one chunk of the xs family (the paper runs)
+H_FAMILIES = ("channels", "times", "series")
+NEGATIVES = H_FAMILIES + ("forecasts", "rows")
 
 
 def cos(a, b):
@@ -87,21 +92,28 @@ def cross_batch_lse(anchor, key, drop, tau):
     return torch.logsumexp((sims / tau).masked_fill(drop, NEG_INF), dim=1)
 
 
-def h_negatives(anchor, key, pad, tau, key_first=False):
-    """The 3 h families of each anchor h_t, t = 0 .. T-2: [3, B, T-1, C]."""
-    pad_x = pad[:, :-1]
-    xx = xx_lse(key[:, :-1], anchor, pad_x, tau) if key_first else xx_lse(anchor, key[:, :-1], pad_x, tau)
-    return torch.stack([xx, hh_lse(anchor, key, pad, tau), xs_lse(anchor, key, pad, tau)])
+def h_negatives(anchor, key, pad, tau, negatives, key_first=False):
+    """The kept h families of each anchor h_t, t = 0 .. T-2: a list of [B, T-1, C]."""
+    pad_x, out = pad[:, :-1], []
+    if "channels" in negatives:
+        a, k = (key[:, :-1], anchor) if key_first else (anchor, key[:, :-1])
+        out.append(xx_lse(a, k, pad_x, tau))
+    if "times" in negatives:
+        out.append(hh_lse(anchor, key, pad, tau))
+    if "series" in negatives:
+        out.append(xs_lse(anchor, key, pad, tau))
+    return out
 
 
 # ----------------------------------------------------------------------------- the terms
 
-def rep_loss(h, teacher, pad, tau=1.0):
+def rep_loss(h, teacher, pad, tau=1.0, negatives=NEGATIVES):
     """L_rep: each anchor h_t against its teacher key h^T_t. The denominator pools the negatives
     of every real anchor at (t, c) over the rows of the batch."""
     h, key = F.normalize(h, p=2, dim=-1), F.normalize(teacher, p=2, dim=-1)
     anchor, pad_x = h[:, :-1], pad[:, :-1]
-    per_anchor = torch.logsumexp(h_negatives(anchor, key, pad, tau), dim=0).masked_fill(pad_x, NEG_INF)
+    negs = torch.stack(h_negatives(anchor, key, pad, tau, negatives))
+    per_anchor = torch.logsumexp(negs, dim=0).masked_fill(pad_x, NEG_INF)
     total = torch.logsumexp(per_anchor, dim=0, keepdim=True)
     log_pos = cos(anchor, key[:, :-1]) / tau
     denom = torch.logsumexp(torch.stack([log_pos, total.expand_as(log_pos)], dim=0), dim=0)
@@ -114,15 +126,15 @@ def align_loss(f, teacher, pad):
     return masked_mean(2.0 - 2.0 * cos(f[:, :-1], target[:, 1:].detach()), ~pad[:, :-1])
 
 
-def contrastive_losses(f, h, teacher, rollout, pad, tau=0.3):
+def contrastive_losses(f, h, teacher, rollout, pad, tau=0.3, negatives=NEGATIVES):
     """The single contrastive loss: [L_0, .., L_k], one fraction for each depth. The
     positives: the forecast pair (f^(j)_t, h^T_{t+1+j}) and the representation pair
-    (h_t, h^T_t). The negatives: the 3 h families, the next forecasts and the other rows."""
+    (h_t, h^T_t). The negatives: the kept families of NEGATIVES."""
     anchor_h = F.normalize(h, p=2, dim=-1)[:, :-1]
     teacher = F.normalize(teacher.detach(), p=2, dim=-1)
-    negs_h = h_negatives(anchor_h, teacher, pad, tau, key_first=True)
+    negs_h = h_negatives(anchor_h, teacher, pad, tau, negatives, key_first=True)
     log_rep = cos(anchor_h, teacher[:, :-1]) / tau
-    log_neg_h = torch.logsumexp(negs_h, dim=0)
+    log_neg_h = [torch.logsumexp(torch.stack(negs_h), dim=0)] if negs_h else []
     copies = []
     for j, f_j in enumerate([f] + list(rollout)):
         T = f_j.shape[1] - j
@@ -132,9 +144,13 @@ def contrastive_losses(f, h, teacher, rollout, pad, tau=0.3):
         steps = anchor.shape[1]
         log_f = cos(key[:, 1:], anchor) / tau
         pos = torch.stack([log_f, log_rep[:, :steps]])
-        negs = torch.stack([log_neg_h[:, :steps], zy_lse(fore[:, 1:], anchor, pad_f[:, 1:], tau),
-                            cross_batch_lse(anchor, key[:, 1:], pad_h[:, 1:], tau)])
-        total = torch.logsumexp(torch.logsumexp(negs, dim=0).masked_fill(drop, NEG_INF), dim=0, keepdim=True)
+        negs = [n[:, :steps] for n in log_neg_h]
+        if "forecasts" in negatives:
+            negs.append(zy_lse(fore[:, 1:], anchor, pad_f[:, 1:], tau))
+        if "rows" in negatives:
+            negs.append(cross_batch_lse(anchor, key[:, 1:], pad_h[:, 1:], tau))
+        negs = torch.logsumexp(torch.stack(negs), dim=0).masked_fill(drop, NEG_INF)
+        total = torch.logsumexp(negs, dim=0, keepdim=True)
         log_denom = torch.logsumexp(torch.cat([pos, total.expand_as(log_f).unsqueeze(0)]), dim=0)
         copies.append(masked_mean(log_denom - torch.logsumexp(pos, dim=0), ~drop))
     return copies

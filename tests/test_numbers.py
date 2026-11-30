@@ -1,4 +1,5 @@
-"""The numbers of 3 training steps of a small model, for each loss, against stored numbers.
+"""The numbers of 3 training steps of a small model, for each loss and for the additions together
+(2 channels, 8 horizons at the weights 1/2^i, L_align on the contrastive loss), against stored numbers.
 
 The stored numbers come from the code of the paper runs: the parity tool of #497 showed that this
 code gives them bit for bit. A warmup of 1 step and an EMA momentum of 0.9 let the optimizer step,
@@ -27,7 +28,9 @@ SMALL = ["--steps", "3", "--batch-size", "8", "--width", "128", "--encoder-layer
          "--save-at", "", "--run-name", "t", "--data-root", str(DATA / "corpus"),
          "--data-index", str(DATA / "index.json.gz"), "--warmup", "1", "--ema-tau", "0.9"]
 RECIPES = {"align": [], "contrastive": ["--loss", "contrastive"],
-           "values": ["--loss", "values", "--mix", "paper", "--arma-ratio", "0.25"]}
+           "values": ["--loss", "values", "--mix", "paper", "--arma-ratio", "0.25"],
+           "additions": ["--loss", "contrastive", "--channels", "2", "--horizons", "8",
+                         "--horizon-weights", "halving", "--align-weight", "5"]}
 
 
 def close(a, b):

@@ -31,19 +31,18 @@ MIXES = {
     "paper": dict(arma_ratio=2 / 256, composite_ratio=0.0, crossfade_ratio=0.0, triplets=1),
     "real": dict(arma_ratio=0.0, composite_ratio=0.0, crossfade_ratio=0.0, triplets=0),
 }
-# The recipe of each loss. A flag on the command line wins over the value of the recipe. The
-# values after the schedule are not flags: the precision of the attention, the feed-forward net and
-# the convolution, muP, the EMA teacher, the gradient clip (0: none), and tau of the contrastive
-# term. values: the Moirai-style baseline of the paper, with 5 patch sizes and their value heads.
+# The recipe of each loss. A flag on the command line wins over the value of the recipe. These
+# values are not flags: the precision of the attention, the feed-forward net and the convolution,
+# muP, the EMA teacher, the gradient clip (0: none), and tau of the contrastive term. values: the
+# Moirai-style baseline of the paper, with 5 patch sizes and their value heads.
 _OURS = dict(width=320, encoder_layers=6, forecaster_layers=6, schedule="constant", latent_sphere="true",
              precision="bf16", mup=True, teacher=True, grad_clip=0.0)
 LOSSES = {
-    "align": dict(_OURS, tau=1.0),
-    "contrastive": dict(_OURS, tau=0.3),
+    "align": dict(_OURS, align_weight=10.0, rep_weight=0.1, tau=1.0),
+    "contrastive": dict(_OURS, align_weight=0.0, tau=0.3),
     "values": dict(width=384, encoder_layers=3, forecaster_layers=3, schedule="cosine",
                    latent_sphere="false", precision="fp32", mup=False, teacher=False, grad_clip=1.0),
 }
-ALIGN_WEIGHT = 10.0         # L_align at each depth
 MUP = dict(base_width=64, base_layers=3, init_input=0.3, init_output=0.0)
 EMA_TAU_END = 1.0           # the EMA momentum ramps to 1 over the run
 MIXUP_ALPHA = 0.2
@@ -76,8 +75,17 @@ def parse_args(argv=None):
     p.add_argument("--ema-tau", type=float, default=0.99995, help="0: the teacher copies the student")
     p.add_argument("--sigreg-e", type=float, default=1.0, help="the weight of SIGReg on e")
     p.add_argument("--sigreg-h", type=float, default=1.0, help="the weight of SIGReg on h")
-    p.add_argument("--rep-weight", type=float, default=0.1, help="the weight of L_rep")
-    p.add_argument("--rollout-depth", type=int, default=3)
+    p.add_argument("--align-weight", type=float, help="the weight of L_align at each horizon")
+    p.add_argument("--rep-weight", type=float, help="the weight of L_rep (--loss align)")
+    p.add_argument("--negatives", default=",".join(L.NEGATIVES),
+                   help="the negative families: channels (the other channels of the row), times (the "
+                        "other times of the series), series (each time of the other series), forecasts "
+                        "(the next forecasts), rows (the other rows at the same time). L_rep reads the "
+                        "first 3")
+    p.add_argument("--horizons", type=int, default=4, help="the patches ahead that the loss forecasts")
+    p.add_argument("--horizon-weights", choices=("equal", "halving"), default="equal",
+                   help="the weight of horizon i, from i = 0: 1 (equal), or 1/2^i (halving)")
+    p.add_argument("--channels", type=int, default=1, help="the windows (channels) of a row")
     p.add_argument("--lr", type=float, default=1e-3)
     p.add_argument("--warmup", type=int, default=10000)
     p.add_argument("--schedule", choices=("constant", "cosine"))
@@ -101,6 +109,17 @@ def parse_args(argv=None):
         p.error("--composite-ratio and --crossfade-ratio need --mix timestral")
     if a.mix == "real" and a.arma_ratio:
         p.error("--mix real has no synthetic row")
+    if a.horizons < 1 or a.channels < 1:
+        p.error("--horizons and --channels count from 1")
+    if a.loss != "align" and a.rep_weight is not None:
+        p.error("--rep-weight needs --loss align")
+    a.negatives = tuple(a.negatives.split(","))
+    if not set(a.negatives) <= set(L.NEGATIVES):
+        p.error(f"--negatives: a list of {','.join(L.NEGATIVES)}")
+    if a.loss == "align" and a.rep_weight and not set(a.negatives) & set(L.H_FAMILIES):
+        p.error("L_rep needs channels, times or series in --negatives")
+    if a.loss == "values" and a.horizon_weights != "equal":
+        p.error("--loss values sums its horizons")
     if a.loss == "values" and a.norm == "instance":
         p.error("--loss values reads the EWMA normalisation only")
     blocks = [int(s) // 1000 for s in a.save_at.split(",") if s]
@@ -156,6 +175,15 @@ def instance_inputs(model, x):
     return model.rev_norm(x, ends), ~target, ~target.any(dim=1, keepdim=True)
 
 
+def horizon_sum(copies, args, total=None):
+    """total + the copies of a term, one for each horizon j, at the weight 1, or 1/2^j under
+    halving. The sums run in the order of the paper code."""
+    for j, c in enumerate(copies):
+        c = c * 0.5 ** j if args.horizon_weights == "halving" and j else c
+        total = c if total is None else total + c
+    return total
+
+
 def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, ema_tau):
     """The loss of --loss align or contrastive, and its terms for the CSV."""
     if args.norm == "instance":
@@ -169,24 +197,28 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, e
     pad = zero_pad | start_window_anchors(start, model.W)
     if no_target is not None:
         pad = pad | no_target.expand(-1, pad.shape[1], -1)
-    rollout = model.rollout(f, M.window_latent_norm(h, zero_pad), args.rollout_depth)
-    terms = {}
-    if args.loss == "align":
-        total = h.new_zeros(())
-        if args.rep_weight:
-            terms["l_rep"] = L.rep_loss(h, teacher, pad, args.tau)
-            total = args.rep_weight * terms["l_rep"]
+    rollout = model.rollout(f, M.window_latent_norm(h, zero_pad), args.horizons - 1)
+    terms, total = {}, h.new_zeros(())
+    if args.loss == "contrastive":
+        copies = L.contrastive_losses(f, h, teacher, rollout, pad, args.tau, args.negatives)
+        terms = {f"l_joint_d{j}": c for j, c in enumerate(copies)}
+        total = horizon_sum(copies, args)
+    elif args.rep_weight:
+        terms["l_rep"] = L.rep_loss(h, teacher, pad, args.tau, args.negatives)
+        total = args.rep_weight * terms["l_rep"]
+    if args.align_weight:
+        copies = []
         for j, f_j in enumerate([f] + rollout):
             T = f_j.shape[1] - j
             la = L.align_loss(f_j if j == 0 else f_j[:, :T], teacher[:, j:], pad[:, :T])
             terms[f"l_align_d{j}"] = la
-            total = total + ALIGN_WEIGHT * la
-    else:
-        copies = L.contrastive_losses(f, h, teacher, rollout, pad, args.tau)
-        terms = {f"l_joint_d{j}": c for j, c in enumerate(copies)}
-        total = copies[0]
-        for c in copies[1:]:
-            total = total + c
+            copies.append(args.align_weight * la)
+        # The paper code adds the copies of L_align one by one to L_rep, but as one sum to the joint
+        # loss. Each order of the sums keeps the bits of its runs.
+        if args.loss == "align":
+            total = horizon_sum(copies, args, total)
+        else:
+            total = total + horizon_sum(copies, args)
     for name, weight, z in (("sigreg_e", args.sigreg_e, e), ("sigreg_h", args.sigreg_h, h)):
         if weight:
             terms[name] = L.sigreg(z, pad)
@@ -373,20 +405,20 @@ def value_step(model, x, freq_ids, seas_ids, freq_embs, seas_embs, mix, args, gu
     inp = dict(x_norm=x_norm.detach().requires_grad_(True), pad=model.rev_norm.pad_mask, sizes=sizes,
                freq_ids=freq_ids, seas_ids=seas_ids, freq_embs=freq_embs, seas_embs=seas_embs, mix=mix)
     rng = (torch.get_rng_state(), torch.cuda.get_rng_state(x.device) if x.is_cuda else None)
-    loss, per_depth = value_objective(model, inp, args.rollout_depth)
+    loss, per_depth = value_objective(model, inp, args.horizons - 1)
     loss.backward()
     B, dropped, skipped, norm = x.shape[0], {"nan_dropped": 0, "spike_dropped": 0}, False, None
     if not finite_step(loss.item(), model):
         if not all(bool(torch.isfinite(p).all()) for p in model.parameters()):
             raise SystemExit("the weights are not finite: no row to drop can help")
-        culprits, out = drop_bad_rows(model, inp, args.rollout_depth, rng,
+        culprits, out = drop_bad_rows(model, inp, args.horizons - 1, rng,
                                       lambda v, n: not finite_step(v, model))
         dropped["nan_dropped"], skipped = (-1, True) if out is None else (len(culprits), False)
         loss, per_depth = out or (loss, per_depth)
     if not skipped:
         norm = grad_norm(model)
         if not math.isfinite(norm) or norm > guard.threshold(B, B):
-            culprits, out = drop_bad_rows(model, inp, args.rollout_depth, rng, lambda v, n: (
+            culprits, out = drop_bad_rows(model, inp, args.horizons - 1, rng, lambda v, n: (
                 not finite_step(v, model) or grad_norm(model) > guard.threshold(n, B)))
             dropped["spike_dropped"], skipped = (-1, True) if out is None else (len(culprits), False)
             loss, per_depth = out or (loss, per_depth)
@@ -497,7 +529,7 @@ def main(argv=None):
                   crossfade_ratio=args.crossfade_ratio, triplets=args.triplets)
     rows = data.step_rows(args.batch_size, **shares)
     batches = data.batches(args.batch_size, **shares, seed=args.seed, position=rows_done[0],
-                           index=args.data_index, root=args.data_root)
+                           index=args.data_index, root=args.data_root, channels=args.channels)
     model, opt = build(args, device)
     if state:
         model.load_state_dict(torch.load(args.resume, map_location=device))
@@ -531,8 +563,8 @@ def main(argv=None):
         opt.zero_grad()
         x, freq_ids, seas_ids = next(batches)
         freq_ids, seas_ids = freq_ids.to(device), seas_ids.to(device)
-        rows_done[0] += rows["real"]
-        rows_done[1] += rows["arma"] + rows["composite"]
+        rows_done[0] += rows["real"] * args.channels          # the stream counts windows
+        rows_done[1] += (rows["arma"] + rows["composite"]) * args.channels
         x = sign_flip(x.to(device))
         x, freq_embs, seas_embs, mix = mixup(x, freq_ids, seas_ids, model, args.mixup_p)
         ema_tau, skipped = ema_tau_at(step, args), False

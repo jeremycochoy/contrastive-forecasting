@@ -12,7 +12,7 @@ and the GIFT-Eval benchmark gives the scores.
 | `loss.py` | L_align, L_rep, the single contrastive loss, SIGReg, the pinball loss |
 | `data.py` | the GiftEvalPretrain stream and the synthetic rows of a step |
 | `train_head.py` | the forecast heads on a frozen backbone |
-| `gift_eval.py` | the GIFT-Eval scores |
+| `score.py` | the GIFT-Eval scores |
 
 ## Package age rule
 
@@ -59,7 +59,7 @@ The ablations of the paper: dark green and one change.
 | 12 | no SIGReg on e | `--mix paper --sigreg-e 0` |
 | 13 | no SIGReg on h | `--mix paper --sigreg-h 0` |
 | 14 | no L_rep | `--mix paper --rep-weight 0` |
-| 15 | L_align at distance 1 only | `--mix paper --rollout-depth 0` |
+| 15 | L_align at distance 1 only | `--mix paper --horizons 1` |
 | 16 | no EMA teacher and no L_rep | `--mix paper --ema-tau 0 --rep-weight 0` |
 | 17 | no SIGReg | `--mix paper --sigreg-e 0 --sigreg-h 0` |
 
@@ -84,13 +84,35 @@ All our synthetic data: `--arma-ratio 0.1`. `--batch-size` counts every row of a
 | `--patch-embedding`, `--norm`, `--time-scale-embedding`, `--latent-sphere` | `gru`, `ewma`, `learned`, `true` | |
 | `--conv-kernel`, `--dropkey`, `--dropout` | 3, 0.7, 0.1 | |
 | `--ema-tau` | 0.99995 | the EMA momentum, a linear ramp to 1. 0: the teacher copies the student |
-| `--sigreg-e`, `--sigreg-h`, `--rep-weight`, `--rollout-depth` | 1, 1, 0.1, 3 | |
+| `--align-weight` | 10 (`align`), 0 (`contrastive`) | the weight of L_align at each horizon. Above 0 with `--loss contrastive`, the loss adds L_align |
+| `--rep-weight` | 0.1 | the weight of L_rep (`--loss align` only) |
+| `--sigreg-e`, `--sigreg-h` | 1, 1 | the weights of SIGReg on e and on h |
+| `--negatives` | all 5 | the negative families to keep, a list of `channels` (the other channels of the row), `times` (the other times of the series), `series` (each time of the other series), `forecasts` (the next forecasts), `rows` (the other rows at the same time). L_rep reads the first 3 |
+| `--horizons` | 4 | the patches ahead that the loss forecasts. 1: the next patch only |
+| `--horizon-weights` | `equal` | `equal`: each horizon has the weight 1. `halving`: horizon i has the weight 1/2^i, from i = 0. L_rep and SIGReg have no horizon |
+| `--channels` | 1 | the windows (channels) of a row. `--batch-size` counts rows |
 | `--lr`, `--warmup`, `--schedule` | 1e-3, 10000, `constant` | `values`: `cosine` to 0 |
 | `--run-name`, `--save-dir`, `--save-every`, `--save-at`, `--log-every`, `--resume` | | the run |
 
 `--loss values` is the value-space baseline of the paper: 5 patch sizes (8 to 128) with a value head
 each, the pinball loss at each rollout depth, fp32, no muP, a gradient clip of 1, and a guard that
 drops the rows of a step with a NaN or a gradient norm spike.
+
+### Horizons, channels and the mix of terms
+
+No run of the paper uses these values. They have their proof of parity with the code of the paper
+runs (PR #508).
+
+| Run | Command |
+|---|---|
+| 1 horizon: the next patch only | `python3 train.py --horizons 1` |
+| 4 horizons, the single contrastive loss of τ = 0.3 | `python3 train.py --loss contrastive` |
+| 32 horizons at the weights 1/2^i | `python3 train.py --horizons 32 --horizon-weights halving` (also with `--loss contrastive`) |
+| 4 channels in a row, with the channel negatives | `python3 train.py --channels 4` |
+| L_align added to the single contrastive loss | `python3 train.py --loss contrastive --align-weight 10` |
+| The contrastive loss without the negatives of the other rows | `python3 train.py --loss contrastive --negatives channels,times,series,forecasts` |
+
+At 1 channel the family `channels` is empty.
 
 ### Saves and resume
 
@@ -105,7 +127,33 @@ reads new windows from its position.
 
 ## Heads and scores
 
-(from the helper)
+A head decodes the latents of a frozen backbone into 9 quantiles of the next 16 values. The paper
+heads train for 30,000 steps at batch 256 on the real rows of GiftEvalPretrain.
+
+| Head | Command |
+|---|---|
+| The attention head of the paper | `python3 train_head.py --backbone X.pth` |
+| The head without attention (Appendix B) | `python3 train_head.py --backbone X.pth --head resblock` |
+| The linear head (PR #487) | `python3 train_head.py --backbone X.pth --head linear` |
+
+The head goes to `checkpoints/<backbone name>_<head>_final.pth`.
+
+The scores need the GIFT-Eval data and library:
+
+```bash
+huggingface-cli download Salesforce/GiftEval --repo-type=dataset --local-dir <folder>
+export GIFT_EVAL=<folder>               # or score.py --data <folder>
+git clone https://github.com/SalesforceAIResearch/gift-eval && pip install -e gift-eval
+```
+
+| Model | Command |
+|---|---|
+| Our models (strategy B4) | `python3 score.py --backbone X.pth --head <head>_final.pth` |
+| The Moirai-style model (A2V, its own value heads) | `python3 score.py --backbone M.pth` |
+
+`score.py` writes `gift_eval_results/all_results.csv` (one row for each of the 97 configurations)
+and `summary.txt` (GM-MASE and GM-CRPS, each divided by the seasonal naive of
+`paper/data/gift_eval/seasonal_naive.csv`).
 
 ## Tests
 
@@ -114,7 +162,8 @@ CUDA_VISIBLE_DEVICES= python3 -m pytest tests
 ```
 
 `tests/test_numbers.py` trains a few steps of a small model and compares each value with stored
-numbers. `tests/test_speed.py` measures the steps per second on a GPU.
+numbers. `tests/test_negatives.py` checks a subset of `--negatives`. `tests/test_speed.py` measures the
+steps per second on a GPU.
 
 ## Code Exploration
 
