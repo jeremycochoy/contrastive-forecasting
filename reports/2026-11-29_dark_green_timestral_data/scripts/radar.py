@@ -14,7 +14,8 @@ Inputs (read only):
 A stop with other than the 97 configurations in a file stops the script.
 
 Outputs:
-  plots/radar_domains.png   one per-domain radar per stop of the run
+  plots/radar_domains.png   one per-domain radar per stop of the run, one domain order
+                            in all the panels (the mean over the stops and the series)
   plots/radar_166k.png      the per-dataset and the per-domain radar at 166k
   results/radar_166k.txt    the values of the radars at 166k
 Usage: python3 radar.py [--seed1 <eval folder>] [--seed2 <eval folder>] [--out <folder>]
@@ -90,6 +91,18 @@ def bell(series):
     return order[:1] + order[1::2] + order[2::2][::-1]
 
 
+def domain_panels(a, naive):
+    """[(stop, {series: {domain: GM-Relative MASE}})] at each stop."""
+    return [(k, {name: groups(rows, naive, domain_of) for name, rows in sources(a, k).items()})
+            for k in STOPS]
+
+
+def domain_order(panels):
+    """One bell order of the domains for all the panels: the mean over the stops and series."""
+    merged = {f"{name} {k}k": vals for k, series in panels for name, vals in series.items()}
+    return bell(merged)
+
+
 def draw(ax, series, order, title, label_size=9, title_pad=30):
     ang = [i / len(order) * 2 * math.pi for i in range(len(order))]
     for name, vals in series.items():
@@ -137,12 +150,11 @@ def save(fig, path):
     print(f"wrote {path}")
 
 
-def plot_domains(a, naive):
-    """One per-domain radar per stop."""
+def plot_domains(a, panels, order):
+    """One per-domain radar per stop, with one domain order in all the panels."""
     fig, axes = plt.subplots(2, 4, figsize=(19.5, 10.6), subplot_kw=dict(polar=True), dpi=110)
-    for ax, k in zip(axes.flat, STOPS):
-        series = {name: groups(rows, naive, domain_of) for name, rows in sources(a, k).items()}
-        draw(ax, series, bell(series), f"{k}k steps", label_size=8, title_pad=24)
+    for ax, (k, series) in zip(axes.flat, panels):
+        draw(ax, series, order, f"{k}k steps", label_size=8, title_pad=24)
     legend(fig, axes.flat[0], 4)
     fig.suptitle("GM-Relative MASE per domain at each stop (closer to the centre is better)",
                  fontsize=13, color=INK)
@@ -164,8 +176,8 @@ def write_values(a, series, name):
             f.write(f"{group}\t{one:.4f}\t{two:.4f}\t{run:.4f}\t{side}\n")
 
 
-def plot_166k(a, naive):
-    """The per-dataset and the per-domain radar at 166k."""
+def plot_166k(a, naive, order):
+    """The per-dataset and the per-domain radar at 166k, domains in the fixed order."""
     fig, axes = plt.subplots(1, 2, figsize=(16.4, 8.0), subplot_kw=dict(polar=True), dpi=110)
     rows = sources(a, 166)
     (a.out / "results" / "radar_166k.txt").parent.mkdir(parents=True, exist_ok=True)
@@ -175,7 +187,8 @@ def plot_166k(a, naive):
         series = {label: groups(r, naive, key) for label, r in rows.items()}
         count = len(next(iter(series.values())))
         write_values(a, series, name)
-        draw(ax, series, bell(series), f"Per {name} ({count} {name}s)", title_pad=34)
+        draw(ax, series, bell(series) if name == "dataset" else order,
+             f"Per {name} ({count} {name}s)", title_pad=34)
     legend(fig, axes[0], 4)
     fig.suptitle("GM-Relative MASE at 166k steps (closer to the centre is better)",
                  fontsize=13, color=INK)
@@ -193,8 +206,10 @@ def main(argv=None):
     a = p.parse_args(argv)
     with open(a.naive) as f:
         naive = {r["dataset"]: (float(r[MASE]), r["domain"]) for r in csv.DictReader(f)}
-    plot_domains(a, naive)
-    plot_166k(a, naive)
+    panels = domain_panels(a, naive)
+    order = domain_order(panels)
+    plot_domains(a, panels, order)
+    plot_166k(a, naive, order)
 
 
 if __name__ == "__main__":

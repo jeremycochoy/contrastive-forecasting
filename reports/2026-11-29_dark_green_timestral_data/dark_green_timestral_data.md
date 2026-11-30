@@ -1,52 +1,58 @@
-# Dark green on the data of the Timestral composite run: no clear difference
+# Dark green trained on the Timestral data mix: no clear difference
 
-One dark green training (the reference recipe of the [paper ablations](../2026-11-27_paper_ablations/paper_ablations.md), seed 20260520) trained on the data of the Timestral composite run. From 50k steps on its GM-MASE is below both dark green trainings, and its GM-CRPS from 75k on. With the verdict rule of the paper ablations, both metrics give no clear difference. The gap to their mean is beyond the noise of one training (the largest gap between the 2 trainings from 50k on: 0.0189 GM-MASE, 0.0132 GM-CRPS) at 3 of 6 stops (GM-MASE) and 4 of 6 (GM-CRPS).
+The run, dark green (the reference recipe of the [paper ablations](../2026-11-27_paper_ablations/paper_ablations.md)) trained on the [Timestral data mix](#the-two-data-packages), has the label "Timestral data" in the figures and tables. From 75k steps on, its GM-MASE and GM-CRPS are below the 2 dark green trainings. The gap is larger than the noise of one training at some stops only, thus the verdict rule of the paper ablations gives no clear difference.
 
-![GM-MASE and GM-CRPS at each stop: the run (blue), the two dark green trainings, their cooldowns, and the band of the noise of one training](plots/scores.png)
+![GM-MASE and GM-CRPS at each stop](plots/scores.png)
 
-The certainty that the run is worse, from 100,000 draws of the 23 GIFT-Eval datasets with replacement (`scripts/certainty.py`, `results/certainty.csv`):
+The noise of one training is the largest gap between the 2 dark green trainings at a stop from 50k on. The gap of the run to the mean of the 2 trainings is larger than this noise at these stops (`results/score_table.txt`):
 
-| Metric | Run at 166k | Gap to the mean of the 2 trainings | Certainty worse at 166k | Best checkpoint (lowest GM-MASE) | Run at its best | Gap (each run at its own best) | Certainty worse at the best |
-|---|---|---|---|---|---|---|---|
-| GM-MASE | 0.9197 | -0.0104 | 1.4 % | 75k | 0.9155 | -0.0124 | <0.1 % |
-| GM-CRPS | 0.6480 | -0.0145 | <0.1 % | 75k | 0.6586 | -0.0030 | 8 % |
-| Seed 2 against seed 1, same recipe | | | GM-MASE 48 %, GM-CRPS 86 % | | | | GM-MASE 72 %, GM-CRPS 90 % |
+- GM-MASE: 3 of 6 (75k, 100k, 125k)
+- GM-CRPS: 4 of 6 (100k, 125k, 150k, 166k)
 
-The draws give the effect of the choice of the datasets, and the noise of one training gives the effect of a second training.
+![GM-Relative MASE per GIFT-Eval domain at each stop](plots/radar_domains.png)
 
-![GM-Relative MASE per GIFT-Eval domain at each stop: the run against the two trainings, ring = seasonal naive](plots/radar_domains.png)
-
-At 166k the run is below both trainings in 5 of the 7 domains, with the largest gaps on Econ/Fin, Web/CloudOps and Sales (`results/radar_166k.txt`).
+At 166k the run is below both dark green trainings in 5 of 7 domains, with the largest gaps on Econ/Fin, Web/CloudOps and Sales (`results/radar_166k.txt`).
 
 ![GM-Relative MASE per dataset and per domain at 166k steps](plots/radar_166k.png)
 
-![The weighted parts of the training loss of the run and the two dark green trainings](plots/loss_composition.png)
+At 166k the run is below both trainings on 11 of the 28 datasets (between on 11, above both on 6), with the largest gaps on car_parts, m4_hourly and m4_weekly (`results/radar_166k.txt`).
 
-![One batch of the loader from the real stream with no token: 204 real, 26 composite and 26 crossfade rows of 1,024 values](plots/data_check.png)
+![The weighted parts of the training loss of the run and the 2 dark green trainings](plots/loss_composition.png)
 
-![The same batch at the values 448 to 576](plots/data_check_zoom.png)
+The run ends with a lower total training loss than both dark green trainings, mostly in the alignment term at distances 2 to 4 (`results/loss_parts_binned.tsv`, bin 159077).
 
-An all-0 real row holds only 0 values of the data (4.15 % of the real rows and 7.09 % of the crossfade rows in 300 batches, `results/data_check.txt`), and the normaliser of the trainer marks each of its values as padding.
+![One batch of the loader, real stream with no Hugging Face token](plots/data_check.png)
+
+![The same batch, positions 448 to 576 of each row](plots/data_check_zoom.png)
+
+## The certainty that the run is worse
+
+The certainty that the run is worse: the share of 100,000 draws, with replacement, of the 23 GIFT-Eval datasets in which the gap of the run is positive (`scripts/certainty.py`, `results/certainty.csv`):
+
+| Comparison | Metric | Gap at 166k | Share of draws worse at 166k | Gap at the best stop | Share of draws worse at the best stop |
+|---|---|---|---|---|---|
+| The run against the mean of the 2 dark green trainings | GM-MASE | -0.0104 | 1.4 % | -0.0124 | <0.1 % |
+| The run against the mean of the 2 dark green trainings | GM-CRPS | -0.0145 | <0.1 % | -0.0030 | 8 % |
+| Dark green seed 2 against seed 1 (certainty that seed 2 is worse) | GM-MASE | | 48 % | | 72 % |
+| Dark green seed 2 against seed 1 (certainty that seed 2 is worse) | GM-CRPS | | 86 % | | 90 % |
 
 ## The two data packages
 
-| | Dark green | This run |
+| | Dark green | The run |
 |---|---|---|
-| Rows of a step | 254 real + 2 forked ARMA + 3 crossfade = 259 | 204 real + 26 composite + 26 crossfade = 256 |
+| Rows of a step | 254 real + 2 forked ARMA + 3 crossfade = 259 (256 x 0.0078125 = 2, plus 1 triplet of 3 rows) | 80 % real + 10 % composite + 10 % crossfade: 204 + 26 + 26 = 256 (`results/run_record.txt`) |
+| The synthetic kind | forked ARMA row: a synthetic ARIMA series, the 2 rows of a pair share a prefix and then diverge (`src/synthetic_forked_arma.py`) | composite row: a synthetic series of a piecewise linear trend, an ARMA part and waves (`src/synthetic_composite.py`) |
+| Crossfade rows | 1 triplet of 3 rows, each row a blend of 2 real rows, label 0 | each row a blend of 2 rows from the real and composite rows of the step, label 0 |
 | Labels of the synthetic rows | 0 | the frequency and seasonality ids of the generator |
-| Crossfade rows | 1 triplet (3 rows), each row a blend of 2 real rows, label 0 | each row a blend of 2 rows of the real and the composite rows, label 0 |
 | Flags | `--synth-kind forked-arma --mix-ratio 0.0078125 --crossfade-triplets 1` | `--synth-kind composite --mix-ratio 0.1 --crossfade-ratio 0.1 --crossfade-parents all` ([docs/data_mix_flags.md](../../docs/data_mix_flags.md)) |
-| Trend slope std of a composite row | | 0.003 ([docs/data_mix_flags.md](../../docs/data_mix_flags.md)) |
 | Equal in both | real rows from GiftEvalPretrain, 1,024-value windows, mixup on 30 % of the steps | same (`results/run_record.txt`) |
-| The nearest ablation | the paper ablations ran dark green with 256 rows and no crossfade rows: GM-MASE 0.9285 at 166k, no clear difference | |
-
-The difference of the scores is the joint effect of this data package, and no measurement here separates its components.
+| The nearest ablation | the paper ablations ran dark green with 256 rows and no crossfade rows: GM-MASE 0.9285 at 166k, no clear difference (`../2026-11-27_paper_ablations/results/ablation_gm_mase.csv`, row `g166b_w320e6f6_ab02_no_crossfade`) | |
 
 ## The scores at each stop
 
-GM-MASE, noise of one training 0.0189 (`results/score_table.txt`):
+GM-MASE at each stop, noise of one training 0.0189 (`results/score_table.txt`):
 
-| Stop | Timestral data | Dark green, seed 1 | Dark green, seed 2 | Gap to their mean | Threshold (mean + noise) | Side of the 2 seeds |
+| Stop | Timestral data | Dark green, seed 1 | Dark green, seed 2 | Gap to their mean | Threshold (mean + noise) | Run against the 2 seeds |
 |---|---|---|---|---|---|---|
 | 10k | 0.9844 | 0.9863 | 0.9748 | +0.0038 | 0.9995 | between |
 | 25k | 0.9580 | 0.9510 | 0.9445 | +0.0103 | 0.9667 | above both |
@@ -57,9 +63,9 @@ GM-MASE, noise of one training 0.0189 (`results/score_table.txt`):
 | 150k | 0.9187 | 0.9260 | 0.9450 | -0.0168 | 0.9544 | below both |
 | 166k | 0.9197 | 0.9303 | 0.9299 | -0.0104 | 0.9490 | below both |
 
-GM-CRPS, noise of one training 0.0132:
+GM-CRPS at each stop, noise of one training 0.0132 (`results/score_table.txt`):
 
-| Stop | Timestral data | Dark green, seed 1 | Dark green, seed 2 | Gap to their mean | Threshold (mean + noise) | Side of the 2 seeds |
+| Stop | Timestral data | Dark green, seed 1 | Dark green, seed 2 | Gap to their mean | Threshold (mean + noise) | Run against the 2 seeds |
 |---|---|---|---|---|---|---|
 | 10k | 0.7087 | 0.6936 | 0.6925 | +0.0156 | 0.7063 | above both |
 | 25k | 0.6843 | 0.6766 | 0.6716 | +0.0102 | 0.6873 | above both |
@@ -70,7 +76,7 @@ GM-CRPS, noise of one training 0.0132:
 | 150k | 0.6472 | 0.6575 | 0.6707 | -0.0169 | 0.6773 | below both |
 | 166k | 0.6480 | 0.6595 | 0.6656 | -0.0145 | 0.6758 | below both |
 
-The cooldowns of dark green, each from the 125k save of seed 1:
+The cooldowns of dark green, each from the 125k checkpoint of seed 1:
 
 | Stop | Cooldown 1 GM-MASE | Cooldown 2 GM-MASE | Cooldown 1 GM-CRPS | Cooldown 2 GM-CRPS |
 |---|---|---|---|---|
@@ -82,17 +88,24 @@ The cooldowns of dark green, each from the 125k save of seed 1:
 
 | Fact | Value |
 |---|---|
-| Decision rules, fixed before any score (issue comment 7258098867 of the card) | at 75k: continue to 166k. At 166k: make the cooldown. Both metrics at or under their thresholds at each stop from 50k on (`results/score_table.txt`) |
-| Literal reading of the card | 4 of 16 scores are above both dark green seeds (all the stops, with no margin) |
-| Trainings | one training (seed 20260520) against the two dark green trainings |
-| Run code | `65d4c937`: the code of dark green seed 2 (`c886f88e`) plus the data mix and the rate decay flags of the cooldown |
-| Parity of the codes | the reference flags on both codes give equal steps on the CPU, 35 columns at each of 3 steps (`results/parity_cpu.txt`) |
+| Decision rules, fixed before the first score (issue comment 7258098867) | At 75k: continue to 166k. At 166k: make the cooldown. Both decisions apply because both metrics are at or under their thresholds at each stop from 50k on (`results/score_table.txt`) |
+| Above both dark green trainings | 4 of 16 scores, all before 75k (`results/score_table.txt`) |
+| Seed of the run | 20260520 (`results/run_record.txt`) |
+| GM-Relative MASE | the geometric mean, over the configurations of a group, of the MASE of the model divided by the MASE of the seasonal naive (1 = seasonal naive, `scripts/radar.py`) |
+| Best stop of a run | its stop with the lowest GM-MASE, of the 8 stops, for both metrics (`scripts/certainty.py`): 75k for the run, 150k for seed 1, 166k for seed 2 (`results/certainty.csv`) |
+| Reach of the certainty | it gives only the effect of the choice of the datasets. The noise of one training gives the effect of a second training (`scripts/certainty.py`) |
+| Parts of the training loss | 10 ℒ_align at the distances 1 and 2 to 4 (the distance = the rollout step), SIGReg on e and on h at the weight 1, and 0.1 ℒ_rep (`scripts/loss_composition.py`) |
+| Loss comparison | the batches of the run and of the 2 dark green trainings hold different rows, thus the training losses do not compare like for like |
+| All-0 rows | 4.15 % of the real rows and 7.09 % of the crossfade rows in 300 batches hold only zeros (`results/data_check.txt`). The normaliser of the trainer marks each value of such a row as padding (`tests/test_419_gift_pretrain.py`: `assert (out == 0).all() and skip.pad_mask.all()`) |
+| Data check before the start | the 2 figures above went to the chat at 16:50 UTC and to the issue (comment 7259290250) at 16:56 UTC on 2026-11-29. The training started at 17:09 UTC (`results/run_record.txt`). No approval is on record |
+| Joint effect | the score difference is the joint effect of all the changes in the data package, and no measurement here separates them |
+| Run code | `65d4c937`: the code of dark green seed 2 (`c886f88e`) plus the data mix and the rate decay flags of the cooldown ([EXECUTION_LOG.md](EXECUTION_LOG.md)) |
+| Parity of the codes | the reference flags on both codes give equal steps on the CPU: all 35 columns of the loss log are equal at each of 3 steps (`results/parity_cpu.txt`) |
 | Equality to Timestral | 5 of 5 batches equal bit for bit against `timestral-reproduction 76e52d6` (`results/timestral_equality.txt`) |
-| Score code | `842eb5eb`: the score code of the paper ablations with the empty token accepted, no token on the box (`results/score_code.txt`) |
-| Forecast head | the attention head of the paper ablations: transformer, 2 causal layers, 8 heads, 30k steps, trainer md5 `6d3a59a1` |
-| Second head check | a score with the head without attention (8 residual blocks) was not made, for lack of compute (the user, 2026-11-30) |
-| Resume rule of the synthetic rows | a leg draws from [seed + 10000, position of the real rows]. The base run had one start and no resume |
-| Training | one box (1 x RTX 5090), 166,000 steps in 17.8 h, 0 NaN and 0 lines of HTTP 401, 403 or 429 in the trainer log (`results/run_record.txt`) |
-| Tests | 5,929 passed, 3 skipped, 4 failed, and the same 4 fail on the base (`results/tests_full_suite.txt`) |
-| Saves | 36 backbones and the optimizer files of 125k and 166k in S3. The 166k pair loads with md5 = ETag, all values finite, step 166000 (`results/s3_saves.txt`) |
-| The run scripts, the checks and the box flow | [EXECUTION_LOG.md](EXECUTION_LOG.md). Each figure script is in `scripts/`, with its inputs in its docstring |
+| Score code | `842eb5eb`: the score code of the paper ablations, which accepts an empty Hugging Face token. The box had no token (`results/score_code.txt`) |
+| Forecast head | the attention head of the paper ablations, trainer md5 `6d3a59a1` (`results/score_code.txt`) |
+| Second head check | No score with the head without attention (8 residual blocks). The user stopped this check on 2026-11-30 for lack of compute |
+| Resume rule of the synthetic rows | each training leg (a start, a resume or the cooldown) draws its synthetic rows from [seed + 10000, count of the real rows used so far]. The base run had one start and no resume ([EXECUTION_LOG.md](EXECUTION_LOG.md)) |
+| Training | one box (1 x RTX 5090, [EXECUTION_LOG.md](EXECUTION_LOG.md)), 166,000 steps in 17.8 h (`results/run_record.txt`) |
+| Saves | 36 backbones and the optimizer files of 125k and 166k in `s3://model.artifacts/manual/cf_runs/cf-489/g166b_w320e6f6_timestral_mix/ckpt/`. The 166k pair loads with md5 = ETag, all values finite, step 166000 (`results/s3_saves.txt`) |
+| The run scripts, the checks, the tests and the box flow | [EXECUTION_LOG.md](EXECUTION_LOG.md). Each figure script is in `scripts/`, with its inputs in its docstring |

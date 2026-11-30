@@ -55,6 +55,7 @@ A step of dark green has 254 real rows, 2 forked ARMA rows and 3 crossfade rows 
 | 300 batches of the real stream with no token, on the run code | the first batch after 37 s (615 range reads), then 16 batches per s, no failed read. 4.2 % of the real rows and 7.1 % of the crossfade rows are all 0 | `results/data_check.txt`, `plots/data_check.png`, `plots/data_check_zoom.png` |
 | The score code against `ff_code_f14b0a5e` | 2 scripts, `DEPLOYED_COMMIT` and the token file differ | `results/score_code.txt` |
 | The S3 copies from end to end, with the options of the run | 6 of 6 steps pass (a new box with only the newest pair keeps the optimizer file of 125k), S3 clean at the end | `results/box_copy_s3_check.txt` |
+| The full test suite of the PR, CPU | 5,929 passed, 3 skipped, 4 failed, and the same 4 fail on the base | `results/tests_full_suite.txt` |
 
 ## The flow of one box
 
