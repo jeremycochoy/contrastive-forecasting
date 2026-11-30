@@ -1,4 +1,5 @@
-"""The annex of frequency_family_head.md: the values of the score figures, as Markdown tables.
+"""The annex of frequency_family_head.md: the values of the score figures and of the forecast by horizon, as Markdown
+tables.
 
 The values come from the TSV files of results/. The points of plots/forecast_and_reconstruction.png come from the
 functions of plot_green_scores.py, thus the table gives the same points as the figure.
@@ -92,6 +93,7 @@ def main():
         table("The runs of the forecast and reconstruction figure and of the latent sphere figure",
               ["Run", "Step (k)", "Data seen (k batch-64 steps)", "Forecast (B4)", "Rollout of the forecast eval",
                "R, transformer head", "R, linear head"], green_rows() + sphere_w64_rows()),
+        horizon_table("DGY, MPE and Moirai small 1.1-R by horizon", "horizon_scores.tsv", "label", "stop_k"),
         table("The forecast scores of the raw and of the normalised rollout",
               ["Run", "Stop (k)", "Normalised rollout", "Raw rollout"], rollout_rows()),
     ]))

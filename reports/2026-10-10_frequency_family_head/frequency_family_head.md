@@ -10,7 +10,7 @@ Green, light blue and grey give different weights to these distances:
 
 - Green: the weight 10 at each distance from 1 to 4, thus the sum of the 4 terms. The total weight is 40.
 - Light blue: the weight 20/2^(d-1) at each distance d from 1 to 32. The total weight is 40.
-- Grey (grey-384, and the runs with the 32 distances of grey): the weight 10/d at each distance d from 1 to 32. The total weight is 40.6.
+- Grey: the weight 10/d at each distance d from 1 to 32. The total weight is 40.6.
 
 The tau 0.3 runs have no L_align and no L_rep.
 They use the joint teacher fraction of PR #470: a contrastive loss, one InfoNCE at each rollout depth, with the temperature 0.3.
@@ -26,23 +26,23 @@ The conclusion of the user (11-27):
 
 ![GM-Relative MASE of green at width 320 and of its two cooldowns from 125k](plots/green320_cooldown_seeds.png)
 
-The two seeds of the green cooldown differ by 0.0053 at most.
-At 166k, the cooldown from 125k changes the score of each width-320 run by less than this difference.
-Only tau 0.3 with the 32 distances of grey changes more.
+On the 97 configs, the two seeds of the green cooldown differ by 0.0053 at most.
+At 166k, the cooldown from 125k changes green, light blue and tau 0.3 by less than this difference (first figure).
+It changes tau 0.3 with the 32 distances of grey by more.
 
 ## MPE at 2 times the data
 
 ![GM-Relative MASE of MPE and of MPE at 2 times the data](plots/mpe2x.png)
 
 Green at width 320 trains for half the steps of MPE 2x.
-It gets 0.9260 at 150k and 0.9303 at 166k, and MPE 2x gets 0.9275 at 332k.
+At 150k and at 166k, green and MPE 2x at 332k differ by less than 0.0053, the seed difference of the green cooldown.
 Green is lower than MPE 2x on the long horizons, and higher on the medium horizons.
 
 ## Pink: the teacher EMA 2 times slower
 
 ![GM-Relative MASE of pink with the teacher EMA 0.99995 and 0.999975, and of their cooldowns](plots/pink_ema.png)
 
-A teacher EMA 2 times slower does not decrease the GM-Relative MASE of pink.
+A teacher EMA 2 times slower increases the GM-Relative MASE of pink at each stop.
 
 ## Cosine schedule and cooldown at width 384
 
@@ -57,7 +57,11 @@ A cosine to 0 does not beat the cooldown, with or without a warmup.
 
 ![Forecast and reconstruction through training](plots/forecast_and_reconstruction.png)
 
-Six configs give most of the rise of S24 from 45k to 50k.
+A light grey disc marks a score with the raw rollout: the rollout gives the raw forecaster output back to the forecaster.
+For these scores, the forecast head also trains on `f` only, and B4 decodes the encoder latent of the context and the rolled `f`.
+The other forecast scores of the figure use the normalised rollout.
+
+Six configs give most of the rise of S24 from 180k to 200k in the figure (its steps 45k to 50k).
 They are the medium and long horizons of electricity, m_dense and solar, at the hourly frequency.
 
 ## Learning rate
@@ -74,11 +78,11 @@ The JEPA lines move the momentum to batch 64 with the EMA scaling rule of Busbri
 
 ## Parts of the total loss
 
-![Parts of the total loss of magenta, red, brown, grey, yellow, violet, blue, orange, lime and pink](plots/loss_composition_099995.png)
+![Parts of the total loss of each run](plots/loss_composition_099995.png)
 
 ## Loss terms
 
-![Each term of the loss of yellow, magenta, grey and red](plots/loss_curves_099995.png)
+![Each term of the loss through training](plots/loss_curves_099995.png)
 
 ## Hyperparameter search
 
@@ -91,70 +95,33 @@ The factors scale the init of the last layer's output weights (output factor) an
 
 ![The 40k grid and its second round](plots/grid40k_heatmap.png)
 
-Each cell is one run of 40k steps at width 64, with 1 encoder and 3 forecaster layers.
-All the cells use the flags of violet and the same seed.
-The batch-256 rows train and get their scores with the fixed rollout, and the other rows with the raw rollout.
+Each run has width 64, 1 encoder and 3 forecaster layers, the other flags of violet and the same seed.
+The batch-256 rows train and get their scores with the normalised rollout.
+The other cells train and get their scores with the raw rollout.
+The middle column of the second round scores one of these runs with the normalised rollout.
 Thus, compare a batch-256 score only with the other batch-256 scores.
 
 ![Forecast of the batch-256 runs, with and without the latent sphere](plots/sphere_compare.png)
 
 ![Relative MASE per GIFT-Eval dataset](plots/grid40k_radar.png)
 
-The radars give the relative MASE of each GIFT-Eval dataset, the geometric mean over its configs.
-
 ![Learning rate and training losses of the second round](plots/grid40k_round2_dynamics.png)
 
 ## Forecast by horizon
 
-| GM-Relative MASE | DGY, 288k | MPE, 166k | Moirai small 1.1-R |
-|---|---|---|---|
-| short horizon, 55 configs | 0.876 | 0.850 | 0.888 |
-| medium horizon, 21 configs | 1.158 | 1.052 | 1.022 |
-| long horizon, 21 configs | 1.180 | 1.075 | 1.035 |
-
-At the short horizon, DGY is 3% above MPE and below Moirai small.
-The larger gaps to MPE are at the medium and long horizons, 10 and 15 times the short horizon.
-
-![Forecasts of DGY and Moirai small on GIFT-Eval test windows](plots/forecast_examples.png)
-
-On electricity/H/long (720 hours), the median of DGY loses the daily cycle after the first patches.
-In window 5, Moirai small keeps it.
-
-## Two kinds of collapse
-
-### Over long training
-
-![Forecast and effective rank of the forecaster output through training](plots/rank_vs_score.png)
-
-The effective rank is the exponential of the entropy of the normalised eigenvalues of the covariance of the forecaster output `f`.
-`f` holds the features that the forecast head reads.
-In the runs with the EMA from 0.98 and from 0.99, the rank of `f` falls and the forecast score rises.
-SIGReg did not see this collapse: its integration window was too narrow (PR #438 fixes it).
-
-### Over a long forecast
-
-![The iterated forecast of five models on electricity/H/long](plots/rollout_spread_electricity.png)
-
-After about 10 patches, the forecast stays on one latent, and the head decodes the same 16 values at each patch.
-The rollout gives the raw forecaster output back to the forecaster, and L_align (a cosine) does not train the norm of `f`.
+At the short horizon, DGY at 288k is lower than Moirai small 1.1-R and higher than MPE.
+At the medium and long horizons, DGY is higher than both.
 
 ## Caveats of the forecast scores
 
 The eval gives the backbone 1024 context values, and the backbones trained on 4096.
-In a test of grey at 400k, 4096 values give 1.0555, and 1024 values give 1.0331.
-
-A light grey disc marks a score of the first eval, with two limits:
-
-- The rollout gives the raw forecaster output back to the forecaster. The other scores use the normalised rollout of #446.
-- The forecast head trains on `f` only, and B4 decodes the encoder latent of the context and the rolled `f`.
-
-The last table of the annex gives the scores of the raw and of the normalised rollout at the same stops.
 
 ## Annex: the values of the figures
 
-The tables give the values of the figures.
+The tables give the values of the figures and of the forecast by horizon.
 `scripts/annex_tables.py` writes them from the TSV files of `results/`, which also hold the values of the other figures.
 `results/dgy_288k_normalised_config_mase.tsv` holds the MASE of DGY at 288k on each config, with the normalised rollout.
+`results/s24_relative_mase_45k_50k.tsv` holds the relative MASE of S24 on each config at its steps 45k and 50k.
 
 ### The 6 + 6 runs, pink and MPE
 
@@ -479,6 +446,14 @@ The tables give the values of the figures.
 | width 64 with the latent sphere | 20 | 80 | 1.0658 | normalised |  |  |
 | width 64 with the latent sphere | 40 | 160 | 1.0559 | normalised |  |  |
 | width 64 with the latent sphere | 80 | 320 | 1.0555 | normalised |  |  |
+
+### DGY, MPE and Moirai small 1.1-R by horizon
+
+| Run | Stop (k) | All 97 configs | Short | Medium | Long |
+|---|---|---|---|---|---|
+| DGY, normalised rollout | 288 | 0.9928 | 0.8764 | 1.1578 | 1.1802 |
+| MPE | 166 | 0.9362 | 0.8495 | 1.0516 | 1.0751 |
+| Moirai small 1.1-R |  | 0.9461 | 0.8880 | 1.0215 | 1.0345 |
 
 ### The forecast scores of the raw and of the normalised rollout
 
