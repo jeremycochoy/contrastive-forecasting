@@ -6,6 +6,7 @@ forecast of the next h. The teacher is an EMA copy of the patch encoder and of t
 layers. The module names are the names of the paper checkpoints, so each paper save loads.
 """
 import copy
+import functools
 import math
 import re
 from collections import OrderedDict
@@ -26,10 +27,12 @@ def autocast(dtype):
     return torch.amp.autocast("cuda", dtype=DTYPES[dtype], enabled=True)
 
 
+@functools.lru_cache(maxsize=64)
 def causal_mask(T, device=None):
-    mask = (torch.triu(torch.ones(T, T)) == 1).transpose(0, 1)
-    mask = mask.float().masked_fill(mask == 0, float("-inf")).masked_fill(mask == 1, 0.0)
-    return mask if device is None else mask.to(device)
+    """[T, T]: 0 on and below the diagonal, -inf above. One copy for each T and device: a new copy
+    from the CPU at each call would make the CPU wait for the GPU."""
+    mask = (torch.triu(torch.ones(T, T, device=device)) == 1).transpose(0, 1)
+    return mask.float().masked_fill(mask == 0, float("-inf")).masked_fill(mask == 1, 0.0)
 
 
 # ----------------------------------------------------------------------------- normalisation
