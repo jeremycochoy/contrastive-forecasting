@@ -11,7 +11,7 @@ The gap of the run to the mean of the 2 trainings is larger than the noise of on
 
 ![GM-Relative MASE per GIFT-Eval domain at each stop](plots/radar_domains.png)
 
-The run is below both trainings on 2, 4, 5, 6, 6, 5, 4 and 5 of the 7 domains at the 8 stops (`results/radar_domains.txt`).
+The run is below both trainings on Econ/Fin, Sales and Web/CloudOps at each stop from 25k on, and never below both on Transport (`results/radar_domains.txt`).
 
 ![GM-Relative MASE per dataset and per domain at 166k steps](plots/radar_166k.png)
 
@@ -19,7 +19,7 @@ At 166k the run is below both trainings on 11 of 28 datasets (between the 2 trai
 
 ![GM-Relative MASE of the 3 cooldowns per dataset and per domain at 166k steps](plots/radar_cooldown_166k.png)
 
-At 166k the cooldown of the run is below both dark green cooldowns on 10 of 28 datasets, between the 2 on 4, and above both on 14 (`results/radar_cooldown_166k.txt`).
+At 166k the cooldown of the run is below both dark green cooldowns on 10 of 28 datasets and above both on 14 (`results/radar_cooldown_166k.txt`).
 
 ![The weighted parts of the training loss of the run and the 2 dark green trainings](plots/loss_composition.png)
 
