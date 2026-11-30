@@ -16,7 +16,9 @@ RUN="${1:?usage: run_step4.sh <run> [<stop k> ...]}"; shift
 STOPS=("$@"); [ "${#STOPS[@]}" -gt 0 ] || STOPS=(10 25 50 75 100 125 150 166)
 VARIATION="${VARIATION:?the variation of the head}"; SEED="${SEED:-20260722}"
 STEP4="${STEP4:-/home/jupyter/cf_runs/cf-486/step4}"; MANIFEST="$STEP4/checkpoints.tsv"
-BASE="$STEP4/$RUN"; HEADS="$BASE/heads"; RES="$BASE/results"; LOGS="$BASE/logs"; CKPT="$BASE/ckpt"
+BASE="$STEP4/$RUN"; HEADS="$BASE/heads"; RES="$BASE/results"; LOGS="$BASE/logs"
+# Two processes can score different stops of one run: each one has its own folder of checkpoints and its own logs.
+PART="$(IFS=_; echo "${STOPS[*]}")"; CKPT="$BASE/ckpt_$PART"
 SCORE_JOBS="${SCORE_JOBS:-2}"; BATCH="${BATCH:-256}"
 NO_TOKEN=(-u HF_TOKEN -u HUGGING_FACE_HUB_TOKEN -u HUGGINGFACE_TOKEN HF_HUB_DISABLE_IMPLICIT_TOKEN=1)
 TRAINER="$CODE/reports/2026-10-10_frequency_family_head/scripts/train_heads_tf32.py"
@@ -46,7 +48,7 @@ score_one(){  # <stop>: the 97-config score of the head of a stop
     bash "$EVAL_LOCAL" "$t" "$k" student "$(checkpoint "$k")" "$dir/qhead_${t}_final.pth" "$dir" "$RES/score_$t.txt" >>"$LOGS/score_$t.log" 2>&1 </dev/null
 }
 
-jobs="$LOGS/train.jsonl"; : >"$jobs"; todo=()
+jobs="$LOGS/train_$PART.jsonl"; : >"$jobs"; todo=()
 for k in "${STOPS[@]}"; do
   if [ -s "$RES/score_$(tag "$k").txt" ]; then log "$RUN ${k}k has its score"; continue; fi
   fetch "$k" || exit 1
@@ -61,7 +63,7 @@ if [ -s "$jobs" ] && [ -z "${SKIP_TRAIN:-}" ]; then
   log "$RUN: train $(grep -c . "$jobs") heads, $DEVICE $GPU, $VARIATION, code $CODE"
   env "${NO_TOKEN[@]}" PYTHONPATH="$CODE" CUDA_VISIBLE_DEVICES="$GPU" PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
     OMP_NUM_THREADS="${OMP_NUM_THREADS:-4}" MKL_NUM_THREADS="${MKL_NUM_THREADS:-4}" \
-    python3 -u "$TRAINER" --jobs "$jobs" --no-clock-sync >>"$LOGS/train.log" 2>&1 </dev/null || { log "$RUN: train FAILED, see $LOGS/train.log"; exit 1; }
+    python3 -u "$TRAINER" --jobs "$jobs" --no-clock-sync >>"$LOGS/train_$PART.log" 2>&1 </dev/null || { log "$RUN: train FAILED, see $LOGS/train_$PART.log"; exit 1; }
 fi
 log "$RUN: TRAIN_END"
 fail=0
