@@ -114,7 +114,7 @@ def fetch(path, start, end, revision, root):
             f.seek(start)
             return f.read(end - start)
     url = hf_hub_url(HF_REPO, path, repo_type="dataset", revision=revision)
-    headers = build_hf_headers(token=os.environ.get("HF_TOKEN") or False)
+    headers = build_hf_headers()  # the token of HF_TOKEN, else of `huggingface-cli login`
     headers["Range"] = f"bytes={start}-{end - 1}"
     for attempt in range(FETCH_TRIES):
         try:
@@ -707,8 +707,7 @@ def triplet_rows(real, n, rng):
 
 # ----------------------------------------------------------------------------- the batches
 
-def step_rows(batch_size, mix, arma_ratio=0.0, composite_ratio=0.0, crossfade_ratio=0.0,
-              triplets=0):
+def step_rows(batch_size, mix, arma_ratio, composite_ratio, crossfade_ratio, triplets):
     """The rows of one step by kind: real, arma, composite, cross, triplet. The batch size counts
     each row, and the real rows are the rest. A mix reads only its own arguments:
 
@@ -737,8 +736,8 @@ def step_rows(batch_size, mix, arma_ratio=0.0, composite_ratio=0.0, crossfade_ra
     return {"real": real, "arma": arma, "composite": composite, "cross": cross, "triplet": triplet}
 
 
-def batches(batch_size=256, mix="timestral", arma_ratio=0.0, composite_ratio=0.1,
-            crossfade_ratio=0.1, triplets=0, seed=20260520, position=0, index=None, root=None):
+def batches(batch_size, mix, arma_ratio, composite_ratio, crossfade_ratio, triplets, seed,
+            position=0, index=None, root=None):
     """The step batches without end: (x [B, 1024, 1] float32, frequency ids [B] int64,
     seasonality ids [B] int64). A thread makes the real rows, and a second thread makes the
     batches. They start at this call, before the trainer asks for a batch.

@@ -407,7 +407,7 @@ def lr_at(step, args):
         return args.lr
     span = args.steps - args.warmup
     t = min(max(step - args.warmup, 0), span)
-    return 0.0 + 0.5 * (args.lr - 0.0) * (1.0 + math.cos(math.pi * t / span))
+    return 0.5 * args.lr * (1.0 + math.cos(math.pi * t / span))
 
 
 def ema_tau_at(step, args):

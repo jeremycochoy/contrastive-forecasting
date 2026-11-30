@@ -15,7 +15,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.checkpoint import checkpoint
 
-DTYPES = {"fp32": torch.float32, "fp16": torch.float16, "bf16": torch.bfloat16}
+DTYPES = {"fp32": torch.float32, "bf16": torch.bfloat16}
 
 
 def autocast(dtype):
@@ -302,6 +302,7 @@ class Backbone(nn.Module):
             self.encoder = EncoderBank({p: make(p + tail, width) for p in self.patch_sizes}, tail)
         else:
             self.encoder = make(patch + tail, width)
+        # The patch encoder has 2 names in a save: encoder.* and transformer.input_to_latent.*
         self.transformer = Stack(self.encoder, width, heads, encoder_layers, forecaster_layers,
                                  dropout, conv, dtype)
         self.sphere_on = sphere
