@@ -41,7 +41,7 @@ TRIAL = [name for name in VARIATIONS if name != "control"]
 # _c<percent> (the weight of the copies), _lr<rate in 1e-4>, _warm<steps of the
 # warm-up of the rate> and _cosine or _wsd (the schedule of the rate. The
 # control head has a constant rate). A last _fp32 trains the head on the latents
-# of a fp32 pass; with no _fp32, the pass is in fp16.
+# of a fp32 pass. With no _fp32, the pass is in fp16.
 SEARCH = re.compile(r"b(\d+)_w(\d+)(?:_(layer|final|sphere))?(_gate)?(?:_drop(\d+))?"
                     r"(?:_k(\d+))?(?:_c(\d+))?(?:_lr(\d+))?(?:_warm(\d+))?"
                     r"(?:_(cosine|wsd))?(_fp32)?")
