@@ -19,7 +19,8 @@ import train  # noqa: E402
 DATA = Path(__file__).resolve().parent / "data"
 # The median rate of the code of #497 in 3 turns against the old code, at batch 64 (the default
 # recipe, the local corpus): 2.01 steps/s on 2026-12-01, an RTX 4090 of elisa with a job of another
-# session on it, a CPU load of 46 to 50 on 32 threads. The bound is half of it.
+# session on it, a CPU load of 46 to 50 on 32 threads. The bound is half of it. The same run at a
+# CPU load of 2 to 4 gives 5.26 steps/s: the load of the machine moves the rate.
 GPU, MIN_STEPS_PER_S = "NVIDIA GeForce RTX 4090", 1.0
 
 
