@@ -15,6 +15,10 @@ scores.
 | `train_head.py` | the forecast heads on a frozen backbone |
 | `score.py` | the GIFT-Eval scores |
 
+On the branch `experiments`, the folders `experiments/`, `reports/`, `scripts/` and `docs/` hold the
+records of the paper runs and their tools. Those runs used the old code, whose last version is commit
+`fd14114a`. Their scripts and their texts name the files and the flags of that code.
+
 ## Package age rule
 
 Do not install a PyPI, npm, Cargo or Go package version that is less than 7 days old. A new release can contain malware.
