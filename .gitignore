@@ -18,6 +18,8 @@ __pycache__/
 # Trained model weights, and the files of a run (train.py --save-dir, default checkpoints/)
 *.pth
 checkpoints/
+# The scores of score.py (--out, default gift_eval_results/)
+gift_eval_results/
 
 # Generated figures (kept in report/images/ if needed)
 fig_*.png
