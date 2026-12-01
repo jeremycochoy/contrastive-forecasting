@@ -1252,6 +1252,24 @@ def test_the_jobs_of_the_search_differ_from_the_control_in_the_head_only(
             else (5e-4, 1000, "cosine"))
 
 
+def test_fp32_at_the_end_of_a_name_changes_the_pass_and_the_name_only(
+        make_jobs, tmp_path):
+    """The fp32 check of the step-4 heads: the same head, seed, data and
+    steps as the fp16 head, with a fp32 pass and a name of its own."""
+    trainer = base.load_head_trainer()
+    name = "b8_w1280_layer_k3_c25_lr5_warm1000_cosine"
+    fp16, fp32 = (trial_jobs(make_jobs, tmp_path, "--variations", v,
+                             "--seeds", "20260722")[0]
+                  for v in (name, f"{name}_fp32"))
+    assert trainer.parse_args(fp16).pass_dtype == "fp16"
+    assert trainer.parse_args(fp32).pass_dtype == "fp32"
+    names = {"--save-dir", "--run-name", "--pass-dtype"}
+    assert {k: v for k, v in flag_dict(fp16).items() if k not in names} == {
+        k: v for k, v in flag_dict(fp32).items() if k not in names}
+    assert flag_dict(fp32)["--run-name"] == flag_dict(fp16)["--run-name"].replace(
+        "_cosine_s", "_cosine_fp32_s")
+
+
 def test_a_head_with_its_final_file_gets_no_job(make_jobs, tmp_path):
     tag = make_jobs.head_tag("bb", 30000, "linear", 20260723)
     (tmp_path / tag).mkdir()

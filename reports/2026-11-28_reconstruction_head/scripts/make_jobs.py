@@ -40,25 +40,26 @@ TRIAL = [name for name in VARIATIONS if name != "control"]
 # _layer, _final or _sphere (the norm), _gate (SwiGLU), _drop<percent>, _k<rolled copies>,
 # _c<percent> (the weight of the copies), _lr<rate in 1e-4>, _warm<steps of the
 # warm-up of the rate> and _cosine or _wsd (the schedule of the rate. The
-# control head has a constant rate).
+# control head has a constant rate). A last _fp32 trains the head on the latents
+# of a fp32 pass; with no _fp32, the pass is in fp16.
 SEARCH = re.compile(r"b(\d+)_w(\d+)(?:_(layer|final|sphere))?(_gate)?(?:_drop(\d+))?"
                     r"(?:_k(\d+))?(?:_c(\d+))?(?:_lr(\d+))?(?:_warm(\d+))?"
-                    r"(?:_(cosine|wsd))?")
+                    r"(?:_(cosine|wsd))?(_fp32)?")
 
 
 def head_flags(variation):
     """The flags of the head of a variation. A head of the search trains on
-    the latents of a fp16 pass."""
+    the latents of a fp16 pass, or of a fp32 pass with _fp32."""
     if variation in VARIATIONS:
         return VARIATIONS[variation]
     (blocks, hidden, norm, gate, drop, depth, share, rate, warm,
-     schedule) = SEARCH.fullmatch(variation).groups()
+     schedule, fp32) = SEARCH.fullmatch(variation).groups()
     values = {"--head-hidden-dim": hidden, "--head-blocks": blocks,
               "--head-norm": norm, "--head-rollout-depth": depth,
               "--head-copy-share": share and str(int(share) / 100),
               "--head-block-dropout": drop and str(int(drop) / 100),
               "--lr": rate and f"{rate}e-4", "--warmup-steps": warm,
-              "--schedule": schedule, "--pass-dtype": "fp16"}
+              "--schedule": schedule, "--pass-dtype": "fp32" if fp32 else "fp16"}
     return BLOCK + (["--head-gated"] if gate else []) + [
         part for flag, value in values.items() if value
         for part in (flag, value)]
