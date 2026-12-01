@@ -36,15 +36,15 @@ The training loss is a weak guide to GM-MASE.
 
 ![GM-MASE of the joint loss and the 14 ablations with the selected head](plots/step4_ablation_gm_mase_steps.png)
 
-*GM-MASE at the 8 stops with the selected head, against the two references (`results/step4_scores.csv`, `scripts/plot_step4.py`).*
+*GM-MASE of the joint loss and the 14 ablations at the 8 stops, with the selected head, against the two references (`results/step4_scores.csv`, `scripts/plot_step4.py`).*
 
 ![GM-CRPS of the joint loss and the 14 ablations with the selected head](plots/step4_ablation_gm_crps_steps.png)
 
 *GM-CRPS of the same runs (`results/step4_scores.csv`, `scripts/plot_step4.py`).*
 
-The two heads differ on Instance normalization (the two metrics, below), No SIGReg on h (the two metrics) and No EMA teacher (GM-CRPS). The Spearman correlations of the two heads are in the annex.
+The two heads give different verdicts on Instance normalization (the two metrics, below), No SIGReg on h (the two metrics) and No EMA teacher (GM-CRPS). The Spearman correlations of the two heads are in "Annex: the two reference trainings".
 
-The joint loss (tau 0.3) replaces L_align and L_rep with one InfoNCE fraction for each rollout depth ([`docs/joint_teacher_loss.md`](../../docs/joint_teacher_loss.md)). It trains the backbone as well as the contrastive loss of the two references: no clear difference on the two metrics. From 50k on, its GM-CRPS gap to the reference mean is positive at each stop (mean +0.0096, noise 0.0105).
+The joint loss (temperature tau 0.3) replaces L_align and L_rep with one InfoNCE fraction for each rollout depth ([`docs/joint_teacher_loss.md`](../../docs/joint_teacher_loss.md)). The joint loss and the contrastive loss of the two references work equally well with the selected head: no clear difference on the two metrics. From 50k on, its GM-CRPS gap to the reference mean is positive at each stop (mean +0.0096, noise 0.0105).
 
 Instance normalization, with the fp16 pass: no clear difference on GM-MASE (margin -0.0151) and better on GM-CRPS (margin +0.0011), against worse on both metrics with the attention head. Its 8 heads skipped the same 83 batches with a NaN or Inf loss, and no other run skipped a batch (`results/step4_skip_steps.csv`).
 
@@ -66,7 +66,7 @@ Instance normalization, with the fp16 pass: no clear difference on GM-MASE (marg
   python3 scripts/plot_step4.py && python3 scripts/plot_step4_gaps.py
   ```
 
-- The ablation and joint-loss runs: the 14 non-data ablations of [the ablation study](../2026-11-27_paper_ablations/paper_ablations.md) and the joint-loss run `g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k` (tau 0.3), with the same 8 stops, head, head seed (20260722) and frozen code as the two reference trainings. The 3 data ablations of the study (no synthetic series, no crossfade series, no mixup) have no score with the selected head. The verdict of a run: the rule of the ablation study with the training noise of the selected head (0.0186 GM-MASE, 0.0105 GM-CRPS). The gap of a run at a stop is its score minus the mean of the two references at that stop. A run is "worse" when its smallest gap from 50k on is above the noise, "better" when its largest gap from 50k on is below minus the noise, and "no clear difference" otherwise. The margin of a verdict is the larger of (smallest gap - noise) and (-noise - largest gap): positive for "worse" and "better", negative for "no clear difference".
+- The ablation and joint-loss runs: the 14 non-data ablations of [the ablation study](../2026-11-27_paper_ablations/paper_ablations.md) and the joint-loss run `g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k` (tau 0.3). They use the same 8 stops, head, head seed (20260722) and frozen code as the two reference trainings. The 3 data ablations of the study (no synthetic series, no crossfade series, no mixup) have no score with the selected head. The verdict of a run: the rule of the ablation study with the training noise of the selected head (0.0186 GM-MASE, 0.0105 GM-CRPS). The gap of a run at a stop is its score minus the mean of the two references at that stop. A run is "worse" when its smallest gap from 50k on is above the noise, "better" when its largest gap from 50k on is below minus the noise, and "no clear difference" otherwise. The margin of a verdict is the larger of (smallest gap - noise) and (-noise - largest gap): positive for "worse" and "better", negative for "no clear difference".
 - The commands (the folders, the frozen code copies and the checks are in [`EXECUTION_LOG.md`](EXECUTION_LOG.md)). The training and the scores of one round:
 
   ```bash
@@ -143,7 +143,7 @@ Instance normalization, with the fp16 pass: no clear difference on GM-MASE (marg
 | No SIGReg | no clear difference | +0.0104 to +0.0382 | +0.0193 | no clear difference | +0.0063 to +0.0257 | +0.0122 |
 | Joint loss (tau 0.3) | no clear difference | -0.0138 to +0.0092 | -0.0008 | no clear difference | +0.0022 to +0.0161 | +0.0096 |
 
-*The verdict of each run, with the range and the mean of its gap to the reference mean from 50k on, with the selected head (`results/step4_verdicts.csv`). Bold: the two heads give different verdicts, in the order selected head / attention head.*
+*The verdict of each run with the selected head, and the range and the mean of its gap to the reference mean from 50k on (`results/step4_verdicts.csv`). Bold: the two heads give different verdicts, in the order selected head / attention head.*
 
 ## Annex: the cost of the selected head
 
