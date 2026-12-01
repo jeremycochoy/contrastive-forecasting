@@ -17,7 +17,7 @@ scores.
 
 On the branch `experiments`, the folders `experiments/`, `reports/`, `scripts/` and `docs/` hold the
 records of the paper runs and their tools. Those runs used the old code, whose last version is commit
-`fd14114a`. Their scripts and their texts name the files and the flags of that code.
+`ea755fc5`. Their scripts and their texts name the files and the flags of that code.
 
 ## Package age rule
 
