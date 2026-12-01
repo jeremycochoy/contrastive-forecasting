@@ -1724,3 +1724,199 @@ def test_a_step4_stop_with_two_sources_or_no_source_stops(step4_folders,
     with pytest.raises(SystemExit, match=f"no source of {STEP4_RUN} at 75k"):
         collect.collect_step4([box], out)
     assert not out.exists()
+
+
+def test_the_margin_is_the_signed_distance_of_the_deciding_gap_to_the_noise():
+    """step4_verdicts.py: positive for "worse" and "better", negative or 0
+    for "no clear difference", and its size is the distance to the
+    nearest threshold."""
+    verdicts = load_script("step4_verdicts")
+    assert verdicts.margin([0.03, 0.05], 0.02) == pytest.approx(0.01)
+    assert verdicts.margin([-0.05, -0.03], 0.02) == pytest.approx(0.01)
+    assert verdicts.margin([0.015, 0.03], 0.02) == pytest.approx(-0.005)
+    assert verdicts.margin([-0.03, -0.018], 0.02) == pytest.approx(-0.002)
+    rng = np.random.default_rng(0)
+    for _ in range(200):
+        gaps = list(rng.normal(0, 0.02, 6))
+        word = verdicts.RULE.verdict(gaps, 0.02, True)
+        assert (verdicts.margin(gaps, 0.02) > 0) == (word != "no clear difference")
+
+
+def skip_log(path, run, stops, steps=(), starts=1, variation=None):
+    """A train log of step 4: the lines "Training for" of the heads of
+    ``stops`` and, in each start, a skip line of each head at each step."""
+    collect = load_script("collect_step4")
+    variation = variation or collect.VARIATION
+    tags = [f"{run}_bb{k}k_h30k_{variation}_s{collect.SEED}" for k in stops]
+    lines = []
+    for _ in range(starts):
+        lines.append("train_heads_tf32: TF32 on in matmul and cuDNN\n")
+        lines += [f"[qhead_{t}] Training for 30000 steps, bs=256\n" for t in tags]
+        lines += [f"[qhead_{t}]   [step {s}] NaN/Inf loss detected, skipping "
+                  f"batch (total skips: {i + 1})\n"
+                  for i, s in enumerate(steps) for t in tags]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(lines))
+
+
+def scores_file(path, stops_of_run):
+    """A step4_scores.csv with one line for each run and stop."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["series", "run", "stop_k", "gm_mase", "gm_crps",
+                         "configs"])
+        for run, stops in stops_of_run.items():
+            writer.writerows([run, run, k, 0.95, 0.66, 97] for k in stops)
+
+
+def test_the_skip_steps_of_each_head_are_in_one_line(tmp_path, capsys):
+    """step4_skips.py: one line for each head with skips, with its steps.
+    A step of two starts is one step. A run with no skip has no line."""
+    skips = load_script("step4_skips")
+    elisa, box, out = tmp_path / "step4b", tmp_path / "step4box", tmp_path / "out"
+    scores_file(out / "results" / "step4_scores.csv",
+                {"g166b_x_ab04": [10, 25, 75, 166], "g166b_x_ab05": [10, 25]})
+    skip_log(elisa / "g166b_x_ab04/logs/train_75_166.log", "g166b_x_ab04",
+             [75, 166], [92, 500])
+    skip_log(box / "g166b_x_ab04/logs/train_10_25.log", "g166b_x_ab04",
+             [10, 25], [92, 500], starts=2)
+    skip_log(box / "g166b_x_ab05/logs/train_10_25.log", "g166b_x_ab05", [10, 25])
+    skips.main(["--scores", str(out / "results" / "step4_scores.csv"),
+                "--out", str(out), str(elisa), str(box)])
+    rows = list(csv.DictReader(open(out / "results" / "step4_skip_steps.csv")))
+    assert [(r["run"], r["stop_k"], r["folder"], r["skipped_batches"], r["steps"])
+            for r in rows] == [("g166b_x_ab04", str(k), folder, "2", "92 500")
+                               for k, folder in ((10, "step4box"), (25, "step4box"),
+                                                 (75, "step4b"), (166, "step4b"))]
+    assert "g166b_x_ab04: 4 of 4 heads skip, the same steps" in capsys.readouterr().out
+    lines = list(csv.DictReader(open(out / "results" / "step4_skips.csv")))
+    assert [(l["folder"], l["run"], l["skipped_batches"]) for l in lines] == [
+        ("step4b", "g166b_x_ab04", "2"), ("step4box", "g166b_x_ab04", "2"),
+        ("step4box", "g166b_x_ab05", "0")]
+    skip_log(elisa / "g166b_x_ab04/logs/train_75_166.log", "g166b_x_ab04",
+             [75, 166], [92, 501])
+    skips.main(["--scores", str(out / "results" / "step4_scores.csv"),
+                "--out", str(out), str(elisa), str(box)])
+    assert "4 of 4 heads skip, not the same steps" in capsys.readouterr().out
+
+
+# The fp32 check of ab04 (step4_fp32.py). The two references have a gap of
+# 0.01 (GM-MASE) and 0.005 (GM-CRPS): the noise of the rule. The fp16 run is
+# "no clear difference" on GM-MASE (margin -0.008) and "better" on GM-CRPS
+# (+0.0011). The fp32 run has 0.0005 less GM-MASE and 0.002 more GM-CRPS.
+FP32_STOPS = [10, 25, 50, 75, 100, 125, 150, 166]
+FP16_GAPS = {"gm_mase": [0.02, 0.01, -0.004, -0.006, -0.005, -0.003, -0.002, -0.007],
+             "gm_crps": [0.01, 0.005, -0.0062, -0.0061, -0.007, -0.008, -0.009,
+                         -0.0075]}
+REFS = {"gm_mase": (0.95, 0.96), "gm_crps": (0.66, 0.665)}
+FP32_SHIFT = {"gm_mase": -0.0005, "gm_crps": 0.002}
+
+
+def fp16_value(metric, i):
+    return sum(REFS[metric]) / 2 + FP16_GAPS[metric][i]
+
+
+@pytest.fixture()
+def fp32_check(tmp_path, monkeypatch):
+    """A report folder with the files of the fp16 run, and a fp32 folder
+    with the 8 fp32 heads: their scores and 2 train logs. The fp32 head of
+    25k skips one batch (step 92, in 2 starts)."""
+    fp32 = load_script("step4_fp32")
+    run = fp32.RUN
+    eval_folder(tmp_path / "control" / "gift", 0.93, 0.66)
+    monkeypatch.setattr(fp32.collect_step4, "CONTROL", tmp_path / "control")
+    results = tmp_path / "report" / "results"
+    results.mkdir(parents=True)
+    with open(results / "step4_scores.csv", "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["series", "run", "stop_k", "gm_mase", "gm_crps", "configs"])
+        for seed, (series, name) in enumerate(((fp32.step4_verdicts.SEED1, "ref1"),
+                                              (fp32.step4_verdicts.SEED2, "ref2"))):
+            writer.writerows([series, name, k, f"{REFS['gm_mase'][seed]:.6f}",
+                              f"{REFS['gm_crps'][seed]:.6f}", 97] for k in FP32_STOPS)
+        writer.writerows(["Instance normalization", run, k,
+                          f"{fp16_value('gm_mase', i):.6f}",
+                          f"{fp16_value('gm_crps', i):.6f}", 97]
+                         for i, k in enumerate(FP32_STOPS))
+    (results / "search_scores.csv").write_text(
+        "variation,seed,gm_mase,gm_crps\n"
+        + "".join(f"{fp32.SELECTED},{s},{m},{c}\n" for s, m, c in (
+            (1, 0.927, 0.652), (2, 0.928, 0.6525), (3, 0.929, 0.653)))
+        + "b4_w1280,1,0.99,0.70\n")
+    (results / "step4_skip_steps.csv").write_text(
+        "run,stop_k,folder,log,skipped_batches,steps\n"
+        + "".join(f"{run},{k},step4b,train.log,3,92 295 527\n" for k in FP32_STOPS)
+        + "g166b_x_ab05,10,step4b,train.log,5,1 2 3 4 5\n")
+    (results / "step4_verdicts.csv").write_text(
+        "metric,row,verdict,margin\ngm_mase,4,no clear difference,-0.0080\n"
+        "gm_mase,5,worse,+0.0100\ngm_crps,4,better,+0.0011\n")
+    folder = tmp_path / "step4_fp32"
+    for i, k in enumerate(FP32_STOPS):
+        tag = f"{run}_bb{k}k{fp32.HEAD}"
+        mase, crps = (fp16_value(m, i) + FP32_SHIFT[m] for m in fp32.METRICS)
+        eval_folder(folder / run / "heads" / tag / "gift", mase, crps)
+        score = folder / run / "results" / f"score_{tag}.txt"
+        score.parent.mkdir(parents=True, exist_ok=True)
+        score.write_text(f"{mase:.4f}\n")
+    logs = folder / run / "logs"
+    skip_log(logs / "train_10_25_50_75.log", run, [10, 25, 50, 75],
+             variation=fp32.VARIATION)
+    with open(logs / "train_10_25_50_75.log", "a") as f:
+        for start in range(2):
+            f.write(f"[qhead_{run}_bb25k{fp32.HEAD}]   [step 92] NaN/Inf loss "
+                    f"detected, skipping batch (total skips: 1)\n")
+    skip_log(logs / "train_100_125_150_166.log", run, [100, 125, 150, 166],
+             variation=fp32.VARIATION)
+    return fp32, tmp_path / "report", folder
+
+
+def test_the_fp32_check_gives_each_stop_and_both_verdicts(fp32_check):
+    fp32, report, folder = fp32_check
+    fp32.main(["--out", str(report), str(folder)])
+    rows = list(csv.DictReader(open(report / "results" / "step4_fp32.csv")))
+    assert list(rows[0]) == fp32.COLUMNS
+    assert [(r["metric"], int(r["stop_k"])) for r in rows] == [
+        (m, k) for m in fp32.METRICS for k in FP32_STOPS]
+    for r in rows:
+        m, i = r["metric"], FP32_STOPS.index(int(r["stop_k"]))
+        assert float(r["fp16"]) == pytest.approx(fp16_value(m, i), abs=1e-6)
+        assert float(r["fp32"]) == pytest.approx(fp16_value(m, i) + FP32_SHIFT[m],
+                                                 abs=1e-6)
+        assert float(r["fp32_minus_fp16"]) == pytest.approx(FP32_SHIFT[m], abs=2e-6)
+        # the standard deviation of the 3 seeds of the selected head only
+        assert r["head_seed_noise"] == {"gm_mase": "0.0010", "gm_crps": "0.0005"}[m]
+        assert r["above_noise"] == {"gm_mase": "no", "gm_crps": "yes"}[m]
+        assert r["skipped_fp16"] == "3"
+        assert r["skipped_fp32"] == ("1" if r["stop_k"] == "25" else "0")
+    verdicts = {(r["metric"], r["verdict_fp16"], r["margin_fp16"], r["verdict_fp32"],
+                 r["margin_fp32"]) for r in rows}
+    assert verdicts == {
+        ("gm_mase", "no clear difference", "-0.0080", "no clear difference", "-0.0075"),
+        ("gm_crps", "better", "+0.0011", "no clear difference", "-0.0009")}
+
+
+def test_the_fp32_check_stops_with_a_missing_stop_or_head(fp32_check):
+    fp32, report, folder = fp32_check
+    args = ["--out", str(report), str(folder)]
+    last = next((folder / fp32.RUN / "results").glob("score_*_bb166k_*.txt"))
+    last.rename(folder / "removed.txt")
+    with pytest.raises(SystemExit, match="no fp32 score at 166k"):
+        fp32.main(args)
+    fp32.main(["--allow-missing", *args])
+    rows = list(csv.DictReader(open(report / "results" / "step4_fp32.csv")))
+    assert len(rows) == 2 * 7
+    assert {(r["verdict_fp32"], r["margin_fp32"]) for r in rows} == {("partial", "")}
+    (folder / "removed.txt").rename(last)
+    (folder / fp32.RUN / "logs" / "train_100_125_150_166.log").unlink()
+    with pytest.raises(SystemExit, match="no train log .* 100k, 125k, 150k, 166k"):
+        fp32.main(args)
+
+
+def test_the_fp32_check_stops_when_the_fp16_verdict_is_not_the_one_of_step4(
+        fp32_check):
+    fp32, report, folder = fp32_check
+    path = report / "results" / "step4_verdicts.csv"
+    path.write_text(path.read_text().replace("better,+0.0011", "better,+0.0010"))
+    with pytest.raises(SystemExit, match="gm_crps: fp16 margin [+]0.0011"):
+        fp32.main(["--out", str(report), str(folder)])

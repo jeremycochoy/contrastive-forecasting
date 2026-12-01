@@ -66,9 +66,10 @@ def series_names():
         return {r["run"]: r["series"] for r in csv.DictReader(f)}
 
 
-def scored_stops(folders):
-    """``(run, stop k, score file, gift folder)`` of each stop, from its
-    source: the one folder with the head folder of the stop."""
+def scored_stops(folders, variation=VARIATION):
+    """``(run, stop k, score file, gift folder)`` of each stop of the head
+    ``variation``, from its source: the one folder with the head folder of
+    the stop."""
     sources, copies = {}, {}
     for folder in map(Path, folders):
         for path in sorted(folder.glob("*/results/score_*.txt")):
@@ -77,9 +78,9 @@ def scored_stops(folders):
             if name is None or name["run"] != run:
                 raise SystemExit(f"{path}: not a score file of {run}")
             head = (name["steps"], name["variation"], name["seed"])
-            if head != (HEAD_STEPS, VARIATION, SEED):
+            if head != (HEAD_STEPS, variation, SEED):
                 raise SystemExit(f"{path}: the head is not h{HEAD_STEPS}_"
-                                 f"{VARIATION}_s{SEED}")
+                                 f"{variation}_s{SEED}")
             key = (run, int(name["k"]))
             tag = path.name[len("score_"):-len(".txt")]
             heads = path.parent.parent / "heads" / tag

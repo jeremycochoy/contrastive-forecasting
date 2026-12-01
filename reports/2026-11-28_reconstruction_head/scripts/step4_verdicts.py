@@ -17,12 +17,20 @@ Next to it, the verdict of the attention head:
 To check this second path, the script gives the 14 rows of the ablations in
 verdict_table.csv of #482 again from gm_crps.csv. It stops when a cell differs.
 
+The margin of a verdict (margin()): the signed distance of its deciding gap to
+the noise, the larger of (smallest gap - noise) and (-noise - largest gap),
+from the unrounded gaps of the rule. Positive: the verdict is "worse" or
+"better", and its gap passes the threshold by this value. Negative or 0: the
+verdict is "no clear difference", and the nearest threshold is at this
+distance. A run with no 166k score has no margin.
+
 Inputs: results/step4_scores.csv and results/step4_noise.csv, and
 results/gm_crps.csv and results/verdict_table.csv of #482.
 Output: results/step4_verdicts.csv, one line for each metric and run (not the
 two references): the columns of verdict_table.csv of #482 (the column row is
-empty for tau 0.3), then verdict_attention_head and attention_source (the file
-of #482 that gives it).
+empty for tau 0.3) with the column margin after verdict, then
+verdict_attention_head, margin_attention_head and attention_source (the file
+of #482 that gives the verdict of the attention head).
 
 Usage: python3 step4_verdicts.py [--scores <csv>] [--out <report folder>]
 """
@@ -66,15 +74,33 @@ def rule_lines(path, series, metric, key):
                  ref2=refs.get(k, {}).get("ref2")) for k, v in sorted(mine.items())]
 
 
+def margin(gaps, level):
+    """The signed distance of the deciding gap to the noise ``level``:
+    positive for "worse" or "better", negative or 0 for "no clear
+    difference"."""
+    return max(min(gaps) - level, -level - max(gaps))
+
+
+def rule_row(lines, level, stops, metric, name, row):
+    """The line of verdict_table.py of the lines of rows_of() of one run (one
+    key), with the margin of its verdict after the column verdict."""
+    (line,) = RULE.rows_of(lines, level, stops, {lines[0]["row"]: name})
+    gaps = [RULE.gap(l) for l in lines if l["stop_k"] >= RULE.FROM_STOP]
+    out = {"metric": metric}
+    for column, value in dict(line, row=row).items():
+        out[column] = value
+        if column == "verdict":
+            final = value in ("worse", "better", "no clear difference")
+            out["margin"] = RULE.signed(margin(gaps, level)) if final else ""
+    return out
+
+
 def verdict_row(path, series, run, metric, name):
     """The line of verdict_table.py of one run: its gaps against the two
     references of the same table, and the noise of that table."""
     level, stops = RULE.noise(references(path, metric))
-    key = row_of(run) or 0
-    lines = rule_lines(path, series, metric, key)
-    (line,) = RULE.rows_of(lines, level, stops, {key: name})
-    line["row"] = row_of(run) or ""
-    return dict(metric=metric, **line)
+    lines = rule_lines(path, series, metric, row_of(run) or 0)
+    return rule_row(lines, level, stops, metric, name, row_of(run) or "")
 
 
 def table_482():
@@ -112,21 +138,22 @@ def main(argv=None):
             line = verdict_row(a.scores, series, run, metric, name)
             if row:
                 check = verdict_row(ATTENTION, series, run, metric, name)
-                for column, value in check.items():
-                    if str(value) != old[metric, row][column]:
-                        raise SystemExit(f"{name}, {metric}: {column} {value} from "
-                                         f"gm_crps.csv, {old[metric, row][column]} in "
+                for column, value in old[metric, row].items():
+                    if str(check[column]) != value:
+                        raise SystemExit(f"{name}, {metric}: {column} {check[column]} "
+                                         f"from gm_crps.csv, {value} in "
                                          f"verdict_table.csv of #482")
                 attention, source = old[metric, row]["verdict"], "verdict_table.csv"
             elif attention_runs.get(series) == run and [
                     l["stop_k"] for l in rule_lines(ATTENTION, series, metric, 0)] == STOPS:
-                attention = verdict_row(ATTENTION, series, run, metric, name)["verdict"]
-                source = "gm_crps.csv"
+                check = verdict_row(ATTENTION, series, run, metric, name)
+                attention, source = check["verdict"], "gm_crps.csv"
             else:
-                attention, source = "", ""
+                check, attention, source = {"margin": ""}, "", ""
                 print(f"{name}, {metric}: gm_crps.csv of #482 has not the 8 stops, "
                       f"no verdict of the attention head")
             out.append(dict(line, verdict_attention_head=attention,
+                            margin_attention_head=check["margin"],
                             attention_source=source))
     path = a.out / "results" / "step4_verdicts.csv"
     with open(path, "w", newline="") as f:
@@ -136,7 +163,10 @@ def main(argv=None):
     for line in out:
         mark = "" if line["verdict"] == line["verdict_attention_head"] else "  <- differs"
         print(f"{line['metric']}  {line['name']:28s} selected head: {line['verdict']:20s} "
-              f"attention head: {line['verdict_attention_head']}{mark}")
+              f"{line['margin']:>8s}  attention head: {line['verdict_attention_head']:20s} "
+              f"{line['margin_attention_head']:>8s}{mark}")
+    same = sum(l["verdict"] == l["verdict_attention_head"] for l in out)
+    print(f"the same verdict in {same} of {len(out)} lines")
     print(f"wrote {path}")
 
 

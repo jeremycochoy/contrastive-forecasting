@@ -57,7 +57,7 @@ def label(variation):
     The percent is the weight of the rolled latents in the loss: the value of
     _c, else the same weight for each copy (K / (K + 1) for the K copies)."""
     (blocks, hidden, norm, gate, drop, depth, share, rate, warm,
-     schedule) = SEARCH.fullmatch(variation).groups()
+     schedule, fp32) = SEARCH.fullmatch(variation).groups()
     parts = [f"{blocks} block{'s' if blocks != '1' else ''}"]
     if hidden != "1280":
         parts.append(f"width {hidden}")
@@ -77,6 +77,8 @@ def label(variation):
         parts.append("warm-up")
     if schedule:
         parts.append(SCHEDULES[schedule])
+    if fp32:
+        parts.append("fp32 pass")
     return ", ".join(parts)
 
 
