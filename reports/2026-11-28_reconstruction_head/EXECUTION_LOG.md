@@ -284,6 +284,26 @@ The fp32 check of `ab04` (option c of the Fable expert):
 - With no 166k score, `step4_fp32.py` stops. With `--allow-missing`, it writes 14 lines with the verdict "partial". On the real folder before the first fp32 score (read only), it stops with "no fp32 score".
 - `tests/test_486_residual_block_head.py` has 6 new tests: the margin, the skipped steps and the fp32 check. A change of each of 6 parts of the new code makes a test fail. The full file (with `GIFT_EVAL`, on the CPU): 161 passed.
 
+### The yardstick of the fp32 check and the missing stops
+
+Round 9: the gaps of the ExperimentReviewer (PR #510, comment 7307555182) and the decision of the orchestrator. Written on 2026-12-01 on the CPU of elisa, from the report folder:
+
+```bash
+export CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
+B=/home/jupyter/cf_runs/cf-486
+nice -n 19 python3 scripts/check_step4_fp32.py $B/step4b $B/step4box  # 3 checks, no output file
+# after the fp32 scores, by the orchestrator (no change):
+nice -n 19 python3 scripts/step4_fp32.py $B/step4_fp32            # results/step4_fp32.csv
+```
+
+- The yardstick of fp32 minus fp16 (the decision of the orchestrator) is the head-seed noise of the selected head itself. It is the standard deviation of its 3 head seeds in `results/search_scores.csv`, the "±" of the Annex of the report: 0.001290 GM-MASE and 0.000554 GM-CRPS (0.0013 and 0.0006).
+- The 0.0012 GM-CRPS of the expert answer is not the yardstick. It is a margin of the selection rule: the head-seed noise of the 4-block head `b4_w1280_layer` (0.0017 GM-MASE, 0.0012 GM-CRPS).
+- `step4_fp32.py` computes the noise from `search_scores.csv`, with no fixed number. `step4_fp32.csv` gives it with 6 decimals. The new column `head_seed_noise_source` gives the file, the head and its 3 seeds. `above_noise` compares the unrounded values.
+- Missing stops (`--allow-missing`). The new column `fp32_missing_stops` names the stops with no fp32 score. When one of them is at 50k or later, `verdict_fp32` is "partial" with no margin. This is the rule of #482 for a row with no 166k score: no effect stated. A missing 10k or 25k stop is not in the rule, so the verdict stays.
+- `check_step4_fp32.py` has a check 3: a second copy of the 8 fp16 heads, with no 75k score. It gives 14 lines, the fp32 verdict "partial" with no margin, and "75k" in `fp32_missing_stops`. With the script of 2b8f6b6b, the same input gives GM-CRPS "better (+0.0011)", and the CSV does not show the missing stop. Checks 1 and 2 give the values of round 8.
+- `tests/test_486_residual_block_head.py` has 4 new tests: a missing 75k or 10k score, the noise of the selected head only, and the noise of the real `search_scores.csv`. A change of each of 8 parts of the new code makes a test fail, for example the noise of the 4-block head, a fixed 0.0012, or no "partial". The full file (with `GIFT_EVAL`, on the CPU): 165 passed.
+- The fp32 run (read only). At 10:08 UTC, the fp32 heads are at step 3,000 (GPU 0) and 2,500 (GPU 1), with 0 skips. At these steps, the fp16 heads had 7 and 6 skips.
+
 ## How to run it
 
 Use a frozen copy of the reviewed commit, because the eval processes read the

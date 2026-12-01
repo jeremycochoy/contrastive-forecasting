@@ -13,10 +13,14 @@ For each metric (GM-MASE, GM-CRPS) and each stop of ab04, one line:
   - fp32: the score of the fp32 head, with the functions and the checks of
     collect_step4.py (the 97 configs of the attention head, the GM-MASE of
     the score file).
-  - fp32_minus_fp16, and head_seed_noise: the standard deviation of the
-    scores of the 3 head seeds of the selected head (results/search_scores.csv:
-    0.0013 GM-MASE, 0.0006 GM-CRPS). above_noise is "yes" when the absolute
-    difference is above this noise.
+  - fp32_minus_fp16, and head_seed_noise: the head-seed noise of the selected
+    head itself, the standard deviation of the scores of its head seeds in
+    results/search_scores.csv (the "±" of the Annex of the report). The script
+    computes it from this file and writes it with 6 decimals (on 2026-12-01:
+    0.001290 GM-MASE, 0.000554 GM-CRPS). head_seed_noise_source gives the
+    file, the head and its seeds. It is not the margin of the selection rule
+    (0.0012 GM-CRPS): that is the head-seed noise of the 4-block head.
+    above_noise is "yes" when the absolute difference is above this noise.
   - skipped_fp16: the skipped batches of the fp16 head
     (results/step4_skip_steps.csv, 0 for a head with no line). skipped_fp32:
     those of the fp32 head, from the train logs of the fp32 folder
@@ -27,10 +31,15 @@ For each metric (GM-MASE, GM-CRPS) and each stop of ab04, one line:
     two references of results/step4_scores.csv (fp16 heads) and their noise
     (0.0186 GM-MASE, 0.0105 GM-CRPS). Each metric has one verdict, so its
     lines repeat it.
+  - fp32_missing_stops: the stops of ab04 with no fp32 score (--allow-missing),
+    empty when all stops have one. When one of them is at 50k or later,
+    verdict_fp32 is "partial" with no margin: the rule of #482 for a row with
+    no 166k score (no effect stated). A missing 10k or 25k stop is not in the
+    rule, so the verdict stays.
 
 The script stops with an error, with the names, when:
   - a stop of ab04 has no fp32 score (--allow-missing: the lines of the
-    scored stops only; with no 166k score the verdict is "partial", as in #482)
+    scored stops only, and fp32_missing_stops names the other stops)
   - no train log of the fp32 folder trains a scored fp32 head
   - verdict_fp16 or margin_fp16 is not that of results/step4_verdicts.csv.
 
@@ -61,17 +70,22 @@ VARIATION = SELECTED + "_fp32"
 HEAD = f"_h{collect_step4.HEAD_STEPS}_{VARIATION}_s{collect_step4.SEED}"
 COLUMNS = ["metric", "stop_k", "fp16", "fp32", "fp32_minus_fp16",
            "head_seed_noise", "above_noise", "skipped_fp16", "skipped_fp32",
-           "verdict_fp16", "margin_fp16", "verdict_fp32", "margin_fp32"]
+           "verdict_fp16", "margin_fp16", "verdict_fp32", "margin_fp32",
+           "fp32_missing_stops", "head_seed_noise_source"]
 
 
-def head_seed_noise(path):
-    """{metric: the standard deviation of the scores of the head seeds of the
-    selected head} in search_scores.csv, and the number of seeds."""
+def head_seed_noise(path, variation=SELECTED):
+    """({metric: the standard deviation of the scores of the head seeds of
+    ``variation``} in search_scores.csv, the source of these values)."""
+    path = Path(path)
     with open(path) as f:
-        rows = [r for r in csv.DictReader(f) if r["variation"] == SELECTED]
+        rows = [r for r in csv.DictReader(f) if r["variation"] == variation]
     if len(rows) < 2:
-        raise SystemExit(f"{path}: {len(rows)} head seed of {SELECTED}")
-    return {m: statistics.stdev(float(r[m]) for r in rows) for m in METRICS}, len(rows)
+        raise SystemExit(f"{path}: {len(rows)} head seed of {variation}")
+    noise = {m: statistics.stdev(float(r[m]) for r in rows) for m in METRICS}
+    seeds = " ".join(r["seed"] for r in rows)
+    return noise, (f"{path.parent.name}/{path.name}: the standard deviation of "
+                   f"the {len(rows)} head seeds of {variation} ({seeds})")
 
 
 def fp16_scores(path):
@@ -163,7 +177,10 @@ def main(argv=None):
         raise SystemExit(f"{RUN}: no fp32 score at "
                          f"{', '.join(f'{k}k' for k in missing)}")
     stops = sorted(fp32)
-    noise, seeds = head_seed_noise(results / "search_scores.csv")
+    # A missing stop of the rule (from 50k on) gives "partial", as a missing
+    # 166k score does in #482: no effect stated.
+    late = [k for k in missing if k >= step4_verdicts.RULE.FROM_STOP]
+    noise, source = head_seed_noise(results / "search_scores.csv")
     skips16 = fp16_skips(results / "step4_skip_steps.csv")
     skips32 = fp32_skips(a.folder, stops)
     out = []
@@ -171,29 +188,35 @@ def main(argv=None):
         v16 = verdict_of(scores, metric, {k: v[metric] for k, v in fp16.items()})
         check_fp16(results / "step4_verdicts.csv", metric, v16)
         v32 = verdict_of(scores, metric, {k: fp32[k][metric] for k in stops})
+        if late:
+            v32 = dict(v32, verdict="partial", margin="")
         for k in stops:
             diff = fp32[k][metric] - fp16[k][metric]
             out.append(dict(
                 metric=metric, stop_k=k, fp16=f"{fp16[k][metric]:.6f}",
                 fp32=f"{fp32[k][metric]:.6f}", fp32_minus_fp16=f"{diff:+.6f}",
-                head_seed_noise=f"{noise[metric]:.4f}",
+                head_seed_noise=f"{noise[metric]:.6f}",
                 above_noise="yes" if abs(diff) > noise[metric] else "no",
                 skipped_fp16=skips16.get(k, 0), skipped_fp32=len(skips32[k]),
                 verdict_fp16=v16["verdict"], margin_fp16=v16["margin"],
-                verdict_fp32=v32["verdict"], margin_fp32=v32["margin"]))
+                verdict_fp32=v32["verdict"], margin_fp32=v32["margin"],
+                fp32_missing_stops=" ".join(f"{k}k" for k in missing),
+                head_seed_noise_source=source))
         mine = [l for l in out if l["metric"] == metric]
         diffs = [float(l["fp32_minus_fp16"]) for l in mine]
         print(f"{metric}: fp32 - fp16 from {min(diffs):+.4f} to {max(diffs):+.4f}, "
-              f"above the head-seed noise {noise[metric]:.4f} at "
+              f"above the head-seed noise {noise[metric]:.6f} at "
               f"{sum(l['above_noise'] == 'yes' for l in mine)} of {len(mine)} stops. "
               f"Verdict fp16: {v16['verdict']} ({v16['margin']}), "
               f"fp32: {v32['verdict']} ({v32['margin']})")
-    print(f"head-seed noise: {seeds} seeds of {SELECTED} in search_scores.csv")
+    print(f"head-seed noise: {source}")
     print(f"skipped batches, fp16: {[skips16.get(k, 0) for k in stops]}, "
           f"fp32: {[len(skips32[k]) for k in stops]} (stops {stops})")
     if missing:
         print(f"no fp32 score at {', '.join(f'{k}k' for k in missing)}: "
-              f"the fp32 verdict uses the stops {stops} only")
+              + ("the fp32 verdict is partial" if late else
+                 f"the fp32 verdict has all its stops from "
+                 f"{step4_verdicts.RULE.FROM_STOP}k on"))
     path = results / "step4_fp32.csv"
     with open(path, "w", newline="") as f:
         writer = csv.DictWriter(f, COLUMNS)

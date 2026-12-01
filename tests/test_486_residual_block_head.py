@@ -1885,10 +1885,14 @@ def test_the_fp32_check_gives_each_stop_and_both_verdicts(fp32_check):
                                                  abs=1e-6)
         assert float(r["fp32_minus_fp16"]) == pytest.approx(FP32_SHIFT[m], abs=2e-6)
         # the standard deviation of the 3 seeds of the selected head only
-        assert r["head_seed_noise"] == {"gm_mase": "0.0010", "gm_crps": "0.0005"}[m]
+        assert r["head_seed_noise"] == {"gm_mase": "0.001000", "gm_crps": "0.000500"}[m]
+        assert r["head_seed_noise_source"] == (
+            f"results/search_scores.csv: the standard deviation of the 3 head "
+            f"seeds of {fp32.SELECTED} (1 2 3)")
         assert r["above_noise"] == {"gm_mase": "no", "gm_crps": "yes"}[m]
         assert r["skipped_fp16"] == "3"
         assert r["skipped_fp32"] == ("1" if r["stop_k"] == "25" else "0")
+        assert r["fp32_missing_stops"] == ""
     verdicts = {(r["metric"], r["verdict_fp16"], r["margin_fp16"], r["verdict_fp32"],
                  r["margin_fp32"]) for r in rows}
     assert verdicts == {
@@ -1906,11 +1910,77 @@ def test_the_fp32_check_stops_with_a_missing_stop_or_head(fp32_check):
     fp32.main(["--allow-missing", *args])
     rows = list(csv.DictReader(open(report / "results" / "step4_fp32.csv")))
     assert len(rows) == 2 * 7
-    assert {(r["verdict_fp32"], r["margin_fp32"]) for r in rows} == {("partial", "")}
+    assert {(r["verdict_fp32"], r["margin_fp32"], r["fp32_missing_stops"])
+            for r in rows} == {("partial", "", "166k")}
     (folder / "removed.txt").rename(last)
     (folder / fp32.RUN / "logs" / "train_100_125_150_166.log").unlink()
     with pytest.raises(SystemExit, match="no train log .* 100k, 125k, 150k, 166k"):
         fp32.main(args)
+
+
+@pytest.mark.parametrize("stop,verdicts", [
+    (75, {("gm_mase", "partial", ""), ("gm_crps", "partial", "")}),
+    (10, {("gm_mase", "no clear difference", "-0.0075"),
+          ("gm_crps", "no clear difference", "-0.0009")})])
+def test_a_missing_stop_from_50k_on_makes_the_fp32_verdict_partial(
+        fp32_check, stop, verdicts):
+    """The rule of #482 for a row with no 166k score: "partial", no effect
+    stated. With no 75k score (a deciding stop of the fp16 "better"), the
+    verdict of the other stops looks complete, so it must be "partial". A
+    stop before 50k is not in the rule. The CSV names the missing stop."""
+    fp32, report, folder = fp32_check
+    args = ["--out", str(report), str(folder)]
+    score = next((folder / fp32.RUN / "results").glob(f"score_*_bb{stop}k_*.txt"))
+    score.unlink()
+    with pytest.raises(SystemExit, match=f"no fp32 score at {stop}k$"):
+        fp32.main(args)
+    fp32.main(["--allow-missing", *args])
+    rows = list(csv.DictReader(open(report / "results" / "step4_fp32.csv")))
+    assert [int(r["stop_k"]) for r in rows] == [k for k in FP32_STOPS if k != stop] * 2
+    assert {(r["metric"], r["verdict_fp32"], r["margin_fp32"]) for r in rows} == verdicts
+    assert {r["fp32_missing_stops"] for r in rows} == {f"{stop}k"}
+    assert {(r["verdict_fp16"], r["margin_fp16"]) for r in rows} == {
+        ("no clear difference", "-0.0080"), ("better", "+0.0011")}
+
+
+def test_the_head_seed_noise_is_that_of_the_seeds_of_the_selected_head(
+        fp32_check):
+    """The yardstick of fp32 minus fp16 comes from search_scores.csv: the
+    standard deviation of the head seeds of the selected head only. Here the
+    GM-CRPS noise 0.003 is above the shift 0.002, so above_noise is "no". The
+    4-block head has a spread of 0.02 and does not count."""
+    fp32, report, folder = fp32_check
+    (report / "results" / "search_scores.csv").write_text(
+        "variation,seed,gm_mase,gm_crps\n"
+        + "".join(f"{fp32.SELECTED},{s},{m},{c}\n" for s, m, c in (
+            (11, 0.926, 0.649), (12, 0.928, 0.652), (13, 0.930, 0.655)))
+        + "".join(f"b4_w1280_layer,{s},{m},{c}\n" for s, m, c in (
+            (11, 0.90, 0.60), (12, 0.92, 0.62), (13, 0.94, 0.64))))
+    fp32.main(["--out", str(report), str(folder)])
+    rows = list(csv.DictReader(open(report / "results" / "step4_fp32.csv")))
+    for r in rows:
+        assert r["head_seed_noise"] == {"gm_mase": "0.002000",
+                                        "gm_crps": "0.003000"}[r["metric"]]
+        assert r["above_noise"] == "no"
+        assert r["head_seed_noise_source"] == (
+            f"results/search_scores.csv: the standard deviation of the 3 head "
+            f"seeds of {fp32.SELECTED} (11 12 13)")
+
+
+def test_the_head_seed_noise_of_the_search_is_the_one_of_the_annex():
+    """On the real search_scores.csv: 0.0013 GM-MASE and 0.0006 GM-CRPS, the
+    "±" of the selected head in the Annex of the report. The 4-block head of
+    round 3 gives 0.0017 and 0.0012, the margins of the selection rule."""
+    fp32 = load_script("step4_fp32")
+    path = REPORT / "results" / "search_scores.csv"
+    noise, source = fp32.head_seed_noise(path)
+    assert {m: f"{v:.4f}" for m, v in noise.items()} == {
+        "gm_mase": "0.0013", "gm_crps": "0.0006"}
+    assert source.endswith(f"3 head seeds of {fp32.SELECTED} "
+                           f"(20260722 20260723 20260724)")
+    noise4, _ = fp32.head_seed_noise(path, "b4_w1280_layer")
+    assert {m: f"{v:.4f}" for m, v in noise4.items()} == {
+        "gm_mase": "0.0017", "gm_crps": "0.0012"}
 
 
 def test_the_fp32_check_stops_when_the_fp16_verdict_is_not_the_one_of_step4(
