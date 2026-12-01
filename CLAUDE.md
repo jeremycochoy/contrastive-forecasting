@@ -66,16 +66,16 @@ export HUGGING_FACE_HUB_TOKEN="$HF_TOKEN"
 - **Sync frequency: 15 min fixed.** A single tick takes 2–5 min over the vast.ai scp proxy.
 - **Atomic writes only.** Download to `.tmp`, size-check per file class, `mv` over old copy. Sync_loop also rotates one-deep (`.pth` → `.pth.prev` before new file lands), so a corrupt-but-large-enough fetch still leaves the prior good copy.
 - **Per-class size thresholds** (never one floor for everything): backbone ~80 MB, optimizer ~150 MB, head ~2.4 MB, losses CSV a few KB. Blanket 70 MB floor on `*.pth` silently drops 2.4 MB head checkpoints (PR #45).
-- **Sync at minimum**: `*_best_gap.pth`, `*_best_gap_optimizer.pth`, `*_best_loss.pth`, `*_best_loss_optimizer.pth`, `*_losses.csv`, training log, periodic `*_Nk.pth` + `*_Nk_optimizer.pth`. **Always sync optimizer files** — without them, resume loses step counter, RNG state, AdamW momentum.
+- **Sync at minimum**: `*_final.pth`, `*_final_optimizer.pth`, `*_losses.csv`, training log, periodic `*_Nk.pth` + `*_Nk_optimizer.pth`. **Always sync optimizer files** — without them, resume loses step counter, RNG state, AdamW momentum.
 - Use `scp`, not `rsync` (macOS rsync v2.6.9 is unreliable through the vast.ai proxy). For one-off pulls, **use `experiments/2026-04-27_periodic-synth-mix/scripts/safe_pull.sh <host> <port> <remote> <local> [min_bytes]`**, never raw `scp` — raw scp writes directly to the destination, so a mid-transfer drop corrupts the prior good copy.
 - Sync loop also watches for NaN, process death, completion.
 - **After launching ANY background process, verify the first output before reporting it as running** — wait for the first cycle, check the log, confirm correct results. Don't assume similar scripts work in this environment.
 - **Verify sync by `ls`, not by reading `sync.log`.** A missing `✗` line can mean the pattern didn't match (silent bug). After at least one full tick, confirm by name and size that every remote file class exists locally (backbone `.pth`, backbone `_optimizer.pth`, head `.pth`, head `_optimizer.pth`, losses CSV, run log). Re-test every time the sync code changes.
 
 ## Checkpoint Safety Rules
-1. **After any long training run completes**, immediately copy the best checkpoint to a permanent name (e.g. `20L_H1024_2M_final.pth`). Don't rely on `_best.pth` or periodic saves alone.
-2. **Never reuse `--save-path` when resuming.** Always a new, distinct path. `safe_save_path()` catches conflicts but be explicit.
-3. **Before launching a continuation run**, verify the save path doesn't overlap with any existing checkpoint or its companions (`_best.pth`, `_optimizer.pth`).
+1. **After any long training run completes**, immediately copy the final checkpoint (`<run>_final.pth`) to a permanent name (e.g. `20L_H1024_2M_final.pth`). Don't rely on periodic saves alone.
+2. **Never reuse the save path (`--save-dir` and `--run-name`) when resuming.** Always a new, distinct path. `run_name()` catches conflicts (it adds `_r2`) but be explicit.
+3. **Before launching a continuation run**, verify the save path doesn't overlap with any existing checkpoint or its companion `_optimizer.pth`.
 4. **Sync directories live in the main checkout, never in an auxiliary worktree.** Local sync target (and any local `--save-dir`) must be an absolute path under the main repo, e.g. `/Users/.../trading/contrastive-forecasting/sync_<run_name>/`. `git worktree remove [--force]` deletes ALL untracked files in the worktree directory — Apr 2026: tearing down a code-review worktree with `--force` deleted the only local copy of an 80 MB span=512 backbone after the remote was already destroyed. Code work in worktrees is fine; valuable untracked state is not.
 5. **Before `git worktree remove [--force]`**, run `git -C <worktree> status -uall` (or `ls`) and move anything irreplaceable back to the main checkout. If in doubt, ask.
 
