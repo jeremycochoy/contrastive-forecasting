@@ -9,7 +9,8 @@ scores.
 | File | What it holds |
 |---|---|
 | `train.py` | the flags, the recipes, the training loop, the saves and the resume |
-| `model.py` | the backbone: patch encoder, encoder, forecaster, EMA teacher, muP |
+| `model.py` | the backbone: patch encoder, encoder, forecaster, EMA teacher, muP, and the Timestral backbone |
+| `timestral_blocks.py` | the blocks of Timestral: the layer, RoPE, the query tokens, the 21 quantiles |
 | `loss.py` | L_align, L_rep, the single contrastive loss, SIGReg, the pinball loss |
 | `data.py` | the GiftEvalPretrain stream and the synthetic rows of a step |
 | `train_head.py` | the forecast heads on a frozen backbone |
@@ -36,7 +37,9 @@ export HF_TOKEN=<a read token of Hugging Face>   # the stream reads Salesforce/G
 
 `python3 train.py` trains the default recipe: our model (width 320, 6 encoder and 6 forecaster
 layers) on the Timestral data mix, 166,000 steps at batch 256. A step holds 204 real rows, 26
-composite rows and 26 crossfade rows.
+composite rows and 26 crossfade rows. Since #513, all trainings have no DropKey and no time-scale
+embedding. `--mix paper` sets the values of the paper runs again (DropKey 0.7, the learned
+time-scale embedding), thus each paper command below trains the paper model.
 
 | Model | Command |
 |---|---|
@@ -73,7 +76,7 @@ The ablations of the paper: dark green and one change.
 | `--mix` | The rows of a step |
 |---|---|
 | `timestral` (default) | real rows, then forked ARMA rows (`--arma-ratio`, 0), composite rows (`--composite-ratio`, 0.1) and crossfade rows (`--crossfade-ratio`, 0.1) that blend 2 rows of the step |
-| `paper` | real rows, forked ARMA rows (`--arma-ratio`, 2/256) and crossfade triplets of real rows (`--triplets`, 1) |
+| `paper` | real rows, forked ARMA rows (`--arma-ratio`, 2/256) and crossfade triplets of real rows (`--triplets`, 1). Also `--dropkey 0.7 --time-scale-embedding learned`, the model of the paper runs |
 | `real` | real rows only |
 
 All our synthetic data: `--arma-ratio 0.1`. `--batch-size` counts every row of a step.
@@ -85,9 +88,10 @@ All our synthetic data: `--arma-ratio 0.1`. `--batch-size` counts every row of a
 | `--steps` | 166000 | the length of the run. The EMA ramp and the cosine follow it |
 | `--batch-size`, `--seed` | 256, 20260520 | |
 | `--loss` | `align` | `align`: 10 × L_align + 0.1 × L_rep + SIGReg. `contrastive`: the single contrastive loss, τ = 0.3. `values`: the Moirai-style recipe (below) |
+| `--arch` | `ours` | the backbone. `timestral`: the blocks of Timestral ([below](#the-timestral-backbone)) |
 | `--width`, `--encoder-layers`, `--forecaster-layers`, `--heads` | 320, 6, 6, 8 | the model (`values`: 384, 3, 3) |
-| `--patch-embedding`, `--norm`, `--time-scale-embedding`, `--latent-sphere` | `gru`, `ewma`, `learned`, `true` | |
-| `--conv-kernel`, `--dropkey`, `--dropout` | 3, 0.7, 0.1 | |
+| `--patch-embedding`, `--norm`, `--time-scale-embedding`, `--latent-sphere` | `gru`, `ewma`, `zero`, `true` | `--mix paper`: `learned` |
+| `--conv-kernel`, `--dropkey`, `--dropout` | 3, 0, 0.1 | `--mix paper`: DropKey 0.7 |
 | `--ema-tau` | 0.99995 | the EMA momentum, a linear ramp to 1. 0: the teacher copies the student |
 | `--align-weight` | 10 (`align`), 0 (`contrastive`) | the weight of L_align at each horizon. Above 0 with `--loss contrastive`, the loss adds L_align |
 | `--rep-weight` | 0.1 | the weight of L_rep (`--loss align` only) |
@@ -122,6 +126,65 @@ have no run of the paper. Each value has its proof of parity with the code of th
 
 At 1 channel the family `channels` is empty.
 
+### The Timestral backbone
+
+`--arch timestral` puts the blocks of Timestral in our model. The patch encoder, the encoder (6
+layers), the forecaster (6 layers), the EMA teacher, the losses and the data stay ours. The blocks
+come from the code of Timestral (`timestral_blocks.py`, and `CausalNorm` and `PatchEmbedding` of
+`model.py`). `reports/2026-12-01_timestral_backbone/scripts/parity.py` shows that each block gives
+the output of the Timestral code.
+
+- The input block: the mean and the standard deviation of the observed values up to the end of
+  each patch, then the asinh. A patch gives its 16 values and 16 flags of the missing values to a
+  residual block. No norm follows it.
+- A layer: RMSNorm, our conv of kernel 3, RoPE on half of each head, the causal attention with a
+  sigmoid gate, RMSNorm, and a SwiGLU feed-forward net of 8/3 times the width. The blocks 4, 8 and
+  12 (the encoder, then the forecaster) also have the variate attention. Each channel is a series
+  of its own, thus the variate attention reads only its own channel.
+- Heads of 64 values (5 heads at width 320), no dropout, no DropKey, no muP. h and f leave their
+  stack through an RMSNorm. A token does not read the left padding of its window.
+- The head of a Timestral backbone gives the 21 quantiles of Timestral, 0.01 to 0.99, which cannot
+  cross.
+
+Each flag below turns one block of our model on again. The table gives the value of
+`--arch timestral`.
+
+| Flag | Default | Effect | Example |
+|---|---|---|---|
+| `--query-tokens` | off | The forecaster reads the latents h, then one query token (a learned vector) for each patch. The query token of patch p forecasts the latent of p from the patches before its forecast block. In training, random blocks of 1 to `--horizons` patches tile each window, as in Timestral. Without the flag, the forecaster rolls out as ours | `python3 train.py --arch timestral --query-tokens` |
+| `--norm ewma` | `timestral` | our EWMA normaliser in place of the input block | `python3 train.py --arch timestral --norm ewma` |
+| `--patch-embedding gru` | `timestral` | our GRU patch encoder, with its LayerNorm. It reads the values of a patch, without flags | `python3 train.py --arch timestral --patch-embedding gru` |
+| `--time-scale-embedding learned` | `zero` | the 3 + 3 numbers of the frequency and the seasonality in each patch | `python3 train.py --arch timestral --time-scale-embedding learned` |
+| `--latent-sphere true` | `false` | our sphere on e, on the input of the forecaster and on f | `python3 train.py --arch timestral --latent-sphere true` |
+| `--qk-norm true` | `false` | our RMSNorm of Q and K on each head | `python3 train.py --arch timestral --qk-norm true` |
+| `--attn-out-norm true` | `false` | our RMSNorm of the output of the attention | `python3 train.py --arch timestral --attn-out-norm true` |
+| `--block-norm layer` | `rms` | our LayerNorm without bias before the attention and before the feed-forward net | `python3 train.py --arch timestral --block-norm layer` |
+| `--ffn gelu` | `swiglu` | our feed-forward net: GELU, 4 times the width | `python3 train.py --arch timestral --ffn gelu` |
+| `--dropout 0.1` | 0 | our dropout in the attention, in the feed-forward net and after each branch | `python3 train.py --arch timestral --dropout 0.1` |
+| `--dropkey 0.7` | 0 | DropKey in the encoder | `python3 train.py --arch timestral --dropkey 0.7` |
+| `--mup true` | `false` | our muP: the init, the rate of each weight, the attention scale and the branch factor 3 / layers | `python3 train.py --arch timestral --mup true --heads 8` |
+| `--heads 8` | width / 64 | our 8 heads of 40 values | `python3 train.py --arch timestral --heads 8` |
+| `--conv-kernel 0` | 3 | no conv | `python3 train.py --arch timestral --conv-kernel 0` |
+
+The limits:
+
+- `--arch timestral` reads no `--loss values`, `--norm instance` or `--patch-embedding timesfm`.
+  `--query-tokens`, `--qk-norm`, `--attn-out-norm`, `--block-norm`, `--ffn` and `--mup` need it.
+- RoPE needs a head size (width / heads) that is a multiple of 4. A width that is not a multiple
+  of 64 needs `--heads`. `--mup true` needs `--heads` that divides 16: its base model has the
+  width 64.
+- With `--query-tokens`, the loss of horizon j reads the query token at place j of a block. With
+  blocks of 1 to 4 patches, the 4 horizons get 40 %, 30 %, 20 % and 10 % of the tokens.
+- The B4 score reads at most the last 64 latents (the training windows): RoPE saw no longer
+  distance.
+
+The runs of #513 (run 1, then run 2 with the single contrastive loss):
+
+```bash
+python3 train.py --arch timestral --query-tokens --run-name timestral_query_align
+python3 train.py --arch timestral --query-tokens --loss contrastive --run-name timestral_query_tau03
+```
+
 ### Saves and resume
 
 A run writes `<run>_losses.csv`, `<run>_<k>k.pth` every `--save-every` steps and at `--save-at`
@@ -136,15 +199,22 @@ reads new windows from its position.
 ## Heads and scores
 
 A head decodes the latents of a frozen backbone into 9 quantiles of the next 16 values. The paper
-heads train for 30,000 steps at batch 256 on the real rows of GiftEvalPretrain.
+heads train for 30,000 steps at batch 256 on the real rows of GiftEvalPretrain. Since #513, the
+default head is the head without attention of #486: it reads one forecast latent.
 
 | Head | Command |
 |---|---|
-| The attention head of the paper | `python3 train_head.py --backbone X.pth` |
-| The head without attention (Appendix B) | `python3 train_head.py --backbone X.pth --head resblock` |
+| The head without attention (Appendix B, #486) | `python3 train_head.py --backbone X.pth` |
+| The attention head of the paper | `python3 train_head.py --backbone X.pth --head attention` |
 | The linear head (PR #487) | `python3 train_head.py --backbone X.pth --head linear` |
 
 The head goes to `checkpoints/<backbone name>_<head>_final.pth`.
+
+The head of a Timestral backbone gives the 21 quantiles of Timestral. With the input block of
+Timestral, the target of the latent of patch t is in the frame of the statistics at the end of
+patch t, with the asinh. The score inverts the frame at the end of the context. With
+`--query-tokens`, copy j of the head (j = 0 to 3) is the output of query token j of the block of 4
+patches that starts after patch t: the latent that the score decodes at place j of a block.
 
 The scores need the GIFT-Eval data and library:
 
@@ -164,15 +234,25 @@ and `summary.txt` (GM-MASE and GM-CRPS, each divided by the seasonal naive of
 `paper/data/gift_eval/seasonal_naive.csv`). After a stop, `--resume` keeps the rows of
 `all_results.csv` and scores the other configurations.
 
+With a Timestral backbone, B4 reads at most the last 64 latents. With `--query-tokens`, one pass
+gives the latents of the next 4 patches (`--horizons`), and these go back in as latents at the mean
+norm of h, as the rolled latents of our model. The CRPS reads the 9 levels of the paper, 0.1 to
+0.9, which are 9 of the 21 levels: thus GM-CRPS compares with the scores of our model. MSIS reads
+the levels 0.025 and 0.975, thus it changes with the levels of the head.
+
 ## Tests
 
 ```bash
 python3 -m pytest tests
 ```
 
-The tests take about 30 s on a machine with a GPU. `tests/test_numbers.py` trains 3 steps of a small
+The tests take about 50 s on a machine with a GPU. `tests/test_numbers.py` trains 3 steps of a small
 model for each loss, then 3 steps of each head, on the CPU. It compares each value with stored numbers
 of the code of the paper runs. `tests/test_negatives.py` checks a subset of `--negatives`.
+`tests/test_timestral.py` trains a small Timestral backbone, its head and its B4 forecast with each
+flag of the Timestral backbone. It also checks that the query tokens of the training, of the head
+and of the score give the same forecasts. `tests/test_timestral_blocks.py` checks each block of
+Timestral against its definition, and `tests/test_defaults.py` the defaults and the paper commands.
 `tests/test_speed.py` measures the steps per second of the default model on a GPU: it takes about
 1,400 MiB of GPU memory for 3 s, and it does not run on a machine with no GPU.
 

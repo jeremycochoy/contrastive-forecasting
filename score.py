@@ -8,6 +8,11 @@ one patch at a time, and the head decodes each rolled latent into 9 quantiles of
 windows go through the model together. A2V: the Moirai-style model forecasts one patch with its
 own value head, and reads its median back as values, until the horizon is full.
 
+A Timestral backbone (TimestralBackbone.roll_out): its forecaster reads at most the last 64
+latents. With the query tokens, one pass gives the latents of a block of patches. Its head gives
+the 21 quantiles of Timestral. Each forecast holds them, and the CRPS reads the 9 levels of the
+paper, 0.1 to 0.9, which are 9 of the 21: thus GM-CRPS stays the metric of the other models.
+
 Each configuration gives one row of all_results.csv, in the format of the GIFT-Eval leaderboard.
 summary.txt gives GM-MASE and GM-CRPS: the geometric means over the configurations of the MASE
 and of the CRPS, each divided by the value of the seasonal naive.
@@ -43,7 +48,7 @@ FORECAST_BATCH = 64          # the windows of one B4 pass (fewer for a long hori
 MODEL_NAME = "contrastive_tiny"   # the model column of the paper tables
 NAIVE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "paper", "data", "gift_eval",
                      "seasonal_naive.csv")
-LEVELS = list(L.QUANTILES)
+LEVELS = list(L.QUANTILES)   # the levels of the CRPS: those of the paper, also for a head of 21 levels
 
 # The 97 configurations: each dataset has a short term, and these have a medium and a long term.
 SHORT = ("m4_yearly m4_quarterly m4_monthly m4_weekly m4_daily m4_hourly electricity/15T "
@@ -166,8 +171,11 @@ def context(item):
     return torch.from_numpy(padded)[:, None]
 
 
-def encode(backbone, xr):
-    """h [n, T, H]: the latents of the encoder layers (one channel)."""
+def encode(backbone, xr, pad=None):
+    """h [n, T, H]: the latents of the encoder layers (one channel). ``pad`` [n, T, 1]: the
+    patches of left padding (a Timestral backbone)."""
+    if isinstance(backbone, M.TimestralBackbone):
+        return backbone.encode(xr, pad)[0][:, :, 0]
     x = backbone.sphere(backbone.transformer.input_to_latent(xr))[:, :, 0]
     mask = M.causal_mask(x.shape[1], x.device)
     for layer in backbone.transformer.encoder_layers:
@@ -178,6 +186,8 @@ def encode(backbone, xr):
 def roll_out(backbone, h, real, steps):
     """[n, steps, H]: the latents after the context. Each output of the forecaster goes back in
     as the next latent, at the mean norm of h over the real patches of its window."""
+    if isinstance(backbone, M.TimestralBackbone):
+        return backbone.roll_out(h, real, steps)
     norms = h.float().norm(dim=-1)
     count = real.sum(1)
     mean = (norms * real).sum(1) / count.clamp_min(1)
@@ -199,6 +209,7 @@ class Forecaster:
     def __init__(self, backbone, head, horizon, freq, device):
         self.backbone, self.head, self.horizon, self.device = backbone, head, horizon, device
         self.labels = data.freq_labels(freq)
+        self.levels = LEVELS if head is None else list(head.levels)
         if head is None:
             self.size, self.batch = M.INFERENCE_SIZE[M.frequency_class(freq)], 1
         else:
@@ -220,13 +231,14 @@ class Forecaster:
     def forecasts(self, items):
         x = torch.stack([context(item) for item in items]).to(self.device)
         raw = self.b4(x) if self.head is not None else self.a2v(x)
+        median = self.levels.index(0.5)
         for item, quantiles in zip(items, raw):
             quantiles = quantiles[:, :, 0].astype(np.float64)
             quantiles = np.nan_to_num(quantiles, nan=0.0, posinf=0.0, neginf=0.0)
             # The median is the mean forecast too.
-            yield QuantileForecast(np.concatenate([quantiles[Q // 2:Q // 2 + 1], quantiles]),
+            yield QuantileForecast(np.concatenate([quantiles[median:median + 1], quantiles]),
                                    start_date=forecast_start(item),
-                                   forecast_keys=["mean"] + [str(q) for q in LEVELS],
+                                   forecast_keys=["mean"] + [str(q) for q in self.levels],
                                    item_id=item.get("item_id", None))
 
     def ids(self, n):
@@ -234,21 +246,25 @@ class Forecaster:
 
     @torch.no_grad()
     def b4(self, x):
-        """[n, 9, horizon, 1]: the quantiles of n windows. The resblock head decodes the rolled
+        """[n, Q, horizon, 1]: the Q quantiles of n windows. The resblock head decodes the rolled
         latents alone. The other heads read the context too (the attention head through a causal
         mask): the positions after the context are the forecast."""
         backbone, (n, T_raw, _) = self.backbone, x.shape
         norm = backbone.rev_norm
         x_norm = norm(x, T_raw) if isinstance(norm, M.MeanStdNorm) else norm(x)
-        h = encode(backbone, backbone.inputs(x_norm, *self.ids(n)))
-        real = ~M.patch_padding(norm.pad_mask, P)[:, :, 0]
+        pad = M.patch_padding(norm.pad_mask, P)
+        h = encode(backbone, backbone.inputs(x_norm, *self.ids(n), pad=norm.pad_mask), pad)
+        real = ~pad[:, :, 0]
         seq = torch.cat([h, roll_out(backbone, h, real, self.steps)], dim=1)
         T = h.shape[1]
         out = self.head(seq[:, T:]) if isinstance(self.head, ResBlockHead) else self.head(seq)[:, T:]
-        values = out.movedim(1, -2).reshape(n, 1, Q, -1)[..., :self.horizon]
-        # The statistics of the normaliser at the last value of the context of each window.
+        values = out.movedim(1, -2).reshape(n, 1, len(self.levels), -1)[..., :self.horizon]
+        # The statistics of the normaliser at the last value of the context of each window. The
+        # input block of Timestral also takes the asinh: sinh inverts it.
         stdev, mean = (t[:, -1, :].reshape(n, 1, 1, 1) for t in (norm.stdev, norm.mean))
-        values = values * stdev.clamp(min=1e-5) + mean
+        if isinstance(norm, M.CausalNorm):
+            values = torch.sinh(values)
+        values = values * stdev.clamp(min=getattr(norm, "eps", 1e-5)) + mean
         return values.permute(0, 2, 3, 1).cpu().numpy()
 
     @torch.no_grad()

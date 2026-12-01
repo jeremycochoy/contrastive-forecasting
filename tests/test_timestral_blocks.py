@@ -1,0 +1,167 @@
+"""The blocks of the Timestral backbone (timestral_blocks.py) against a direct computation of their definitions. The
+parity with the code of Timestral is in reports/2026-12-01_timestral_backbone/scripts/parity.py: it needs the
+timestral package, which the tests do not install."""
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+import torch
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import model as M  # noqa: E402
+import timestral_blocks as TB  # noqa: E402
+
+
+def padded_series(pads=(20, 0), T=64, seed=0):
+    """[len(pads), T, 1]: random values with `pad` zeros on the left of each row."""
+    g = torch.Generator().manual_seed(seed)
+    x = 5.0 + 3.0 * torch.randn(len(pads), T, 1, generator=g)
+    for row, pad in enumerate(pads):
+        x[row, :pad] = 0.0
+    return x
+
+
+def test_causal_norm_uses_the_values_up_to_the_end_of_each_patch():
+    x, P = padded_series(), 16
+    norm = M.CausalNorm(patch_size=P)
+    x_norm = norm(x)
+    for row, pad in enumerate((20, 0)):
+        for t in range(pad, x.shape[1]):
+            end = (t // P + 1) * P
+            real = x[row, pad:end, 0].double().numpy()
+            mean, std = real.mean(), real.std(ddof=1) if len(real) > 1 else 0.0
+            std = max(std, TB.MIN_SCALE)
+            assert norm.mean[row, t, 0].item() == pytest.approx(mean, rel=1e-6)
+            assert norm.stdev[row, t, 0].item() == pytest.approx(std, rel=1e-5)
+            expected = math.asinh((x[row, t, 0].item() - mean) / std)
+            assert x_norm[row, t, 0].item() == pytest.approx(expected, rel=1e-5, abs=1e-5)
+    assert bool((x_norm[0, :20] == 0).all()) and bool(norm.pad_mask[0, :20].all())
+    assert not bool(norm.pad_mask[0, 20:].any()) and not bool(norm.pad_mask[1].any())
+
+
+def test_monotone_quantiles():
+    raw = torch.randn(7, 3, len(TB.QUANTILES), generator=torch.Generator().manual_seed(1))
+    out = TB.monotone_quantiles(raw)
+    m = TB.QUANTILES.index(0.5)
+    assert torch.equal(out[..., m], raw[..., m])
+    assert bool((out[..., 1:] >= out[..., :-1]).all())
+    gap = TB.QUANTILE_WIDTH * (TB.QUANTILES[m + 1] - TB.QUANTILES[m]) * F.softplus(raw[..., m + 1])
+    torch.testing.assert_close(out[..., m + 1] - out[..., m], gap)
+    gap = TB.QUANTILE_WIDTH * (TB.QUANTILES[1] - TB.QUANTILES[0]) * F.softplus(raw[..., 0])
+    torch.testing.assert_close(out[..., 1] - out[..., 0], gap)
+
+
+def test_rope_depends_on_the_distance_of_the_positions():
+    g = torch.Generator().manual_seed(2)
+    q, k = torch.randn(1, 2, 3, 16, generator=g), torch.randn(1, 2, 3, 16, generator=g)
+    rope = TB.Rotary(16)
+
+    def score(shift):
+        cos, sin = rope.tables(torch.tensor([3, 10]) + shift)
+        qr, kr = TB.rotate(q, cos, sin), TB.rotate(k, cos, sin)
+        return (qr[0, 1] * kr[0, 0]).sum(-1)
+    torch.testing.assert_close(score(0), score(40))
+    cos, sin = rope.tables(torch.tensor([5]))
+    assert torch.equal(cos[0, 4:8], torch.ones(4)) and torch.equal(sin[0, 4:8], torch.zeros(4))  # 8 of 16 rotate
+
+
+def test_the_masks_of_the_query_tokens():
+    # One row of 6 patches: patch 0 is left padding. The blocks are [1, 2], [3] and [4, 5].
+    valid = torch.tensor([[False, True, True, True, True, True]])
+    anchor = torch.tensor([[0, 1, 1, 3, 4, 4]])
+    active = torch.tensor([[False, True, True, True, True, True]])
+    mask = TB.dhf_mask(anchor, active, valid)[0]
+    ctx, q = mask[:6, :6], mask[6:, :6]
+    assert torch.equal(ctx, TB.context_mask(valid)[0])
+    assert torch.equal(ctx[3], torch.tensor([False, True, True, True, False, False]))
+    assert torch.equal(ctx[0], torch.tensor([True, False, False, False, False, False]))
+    assert not bool(mask[:6, 6:].any())                                      # a context token never reads a query
+    assert torch.equal(q[2], torch.tensor([False, False, False, False, False, False]))   # reads before patch 1: none
+    assert torch.equal(q[3], torch.tensor([False, True, True, False, False, False]))
+    assert torch.equal(q[5], torch.tensor([False, True, True, True, False, False]))
+    qq = mask[6:, 6:]
+    assert torch.equal(qq[2], torch.tensor([False, True, True, False, False, False]))   # its block, up to itself
+    assert torch.equal(qq[5], torch.tensor([False, False, False, False, True, True]))
+    forecast = TB.forecast_mask(valid, 2)[0]
+    assert torch.equal(forecast[6:, :6], valid.expand(2, 6)) and torch.equal(forecast[6:, 6:], torch.ones(2, 2).tril() > 0)
+
+
+def test_the_blocks_tile_the_patches_after_the_start():
+    torch.manual_seed(3)
+    start = torch.tensor([1, 4, 9])
+    anchor, active = TB.sample_blocks(start, 40, 4)
+    p = torch.arange(40)
+    assert torch.equal(active, p[None] >= start[:, None])
+    gap = p[None] - anchor
+    assert bool(((gap >= 0) & (gap < 4))[active].all())
+    assert bool((anchor[active] >= start.repeat_interleave(active.sum(1))).all())
+    anchor, active = TB.shifted_blocks(2, 10, 4, 1)
+    assert torch.equal(anchor[0], torch.tensor([-3, 1, 1, 1, 1, 5, 5, 5, 5, 9])) and bool(active.all())
+
+
+def test_the_conv_reads_its_stream_only():
+    g = torch.Generator().manual_seed(4)
+    weight, x = torch.randn(8, 1, 3, generator=g), torch.randn(2, 12, 8, generator=g)
+    valid = torch.ones(2, 6, dtype=torch.bool)
+    anchor, active = TB.shifted_blocks(2, 6, 3, 0)
+    mask = TB.dhf_mask(anchor, active, valid)
+    out = TB.masked_conv(x, weight, mask, 6)
+    # The context stream with all keys valid is the conv of the paper model.
+    conv = torch.nn.Conv1d(8, 8, 3, groups=8, bias=False)
+    conv.weight.data.copy_(weight)
+    torch.testing.assert_close(out[:, :6], conv(F.pad(x[:, :6].transpose(1, 2), (2, 0))).transpose(1, 2))
+    y = x.clone()
+    y[:, :6] = torch.randn(2, 6, 8, generator=g)
+    torch.testing.assert_close(TB.masked_conv(y, weight, mask, 6)[:, 6:], out[:, 6:])   # a query reads no context
+    # The query of a new block reads no query of the block before it: here patches 3 and 0 start a block.
+    torch.testing.assert_close(out[:, 9], x[:, 9] * weight[:, 0, 2])
+    # A context token reads no key of the left padding.
+    valid[:, :2] = False
+    out = TB.masked_conv(x, weight, TB.dhf_mask(anchor, active, valid), 6)
+    torch.testing.assert_close(out[:, 3], x[:, 3] * weight[:, 0, 2] + x[:, 2] * weight[:, 0, 1])
+
+
+def test_the_variate_attention_reads_its_own_row():
+    # In the Timestral runs on our data, each channel is a series of its own (to_rows of timestral-reproduction).
+    attn = TB.Attention(16, 2, is_time=False)
+    x = torch.randn(3, 5, 16, generator=torch.Generator().manual_seed(5))
+    cos, sin = TB.Rotary(8).tables(torch.arange(5))
+    v = attn.wQKV(x).reshape(3, 5, 3, 8, 2)[:, :, 2].transpose(-1, -2).reshape(3, 5, 16)
+    torch.testing.assert_close(attn(x, None, cos, sin), attn.wO(v * attn.gate(x).sigmoid()))
+
+
+@pytest.mark.parametrize("variate", [False, True])
+def test_a_layer_is_causal(variate):
+    torch.manual_seed(6)
+    layer = TB.TimestralLayer(32, 2, variate=variate, dtype="fp32").eval()
+    x, valid = torch.randn(2, 10, 32), torch.ones(2, 10, dtype=torch.bool)
+    cos, sin = TB.Rotary(16).tables(torch.arange(10))
+    out = layer(x, TB.context_mask(valid), cos, sin)
+    y = x.clone()
+    y[:, 6:] = torch.randn(2, 4, 32)
+    torch.testing.assert_close(layer(y, TB.context_mask(valid), cos, sin)[:, :6], out[:, :6])
+    assert np.isfinite(out.detach().numpy()).all()
+
+
+@pytest.mark.parametrize("flag", [dict(qk_norm=True), dict(attn_out_norm=True), dict(block_norm="layer"),
+                                  dict(ffn="gelu"), dict(dropout=0.1), dict(ffn="gelu", dropout=0.1)])
+def test_each_flag_of_our_blocks_in_a_layer(flag):
+    # The flag puts our block in the layer, and the layer trains: a finite output and finite gradients.
+    torch.manual_seed(7)
+    layer = TB.TimestralLayer(32, 2, variate=True, dtype="fp32", **flag).train()
+    checks = {"qk_norm": lambda: isinstance(layer.attns[0].q_norm, torch.nn.RMSNorm),
+              "attn_out_norm": lambda: isinstance(layer.attn_out_rms, torch.nn.RMSNorm),
+              "block_norm": lambda: all(isinstance(n, torch.nn.LayerNorm) for n in [*layer.attn_norms, layer.mlp_norm]),
+              "ffn": lambda: isinstance(layer.mlp, TB.GeluMLP)}
+    assert all(checks[k]() for k in flag if k in checks)
+    x, valid = torch.randn(2, 10, 32, requires_grad=True), torch.ones(2, 10, dtype=torch.bool)
+    cos, sin = TB.Rotary(16).tables(torch.arange(10))
+    out = layer(x, TB.context_mask(valid), cos, sin)
+    out.square().mean().backward()
+    assert bool(torch.isfinite(out).all()) and all(bool(torch.isfinite(p.grad).all()) for p in layer.parameters()
+                                                   if p.grad is not None)
+    if "dropout" in flag:   # two passes in training draw different masks
+        assert not torch.equal(out, layer(x, TB.context_mask(valid), cos, sin))

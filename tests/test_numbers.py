@@ -42,12 +42,14 @@ SMALL = ["--steps", "3", "--seed", "2", "--width", "128", "--encoder-layers", "1
          "--save-at", "", "--run-name", "t", "--warmup", "1"] + CORPUS
 ROWS = ["--batch-size", "4", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25"]  # 2 real, 1 composite, 1 crossfade
 EMA = ["--ema-tau", "0.9"]  # the latent losses: the teacher moves in 3 steps
-RECIPES = {"align": ROWS + EMA, "contrastive": ["--loss", "contrastive"] + ROWS + EMA,
+# The defaults of the code of the paper runs. The numbers of the Timestral mix come from them. --mix paper sets them.
+OLD_DEFAULTS = ["--dropkey", "0.7", "--time-scale-embedding", "learned"]
+RECIPES = {"align": ROWS + EMA + OLD_DEFAULTS, "contrastive": ["--loss", "contrastive"] + ROWS + EMA + OLD_DEFAULTS,
            # the paper mix: 2 real rows, 1 forked ARMA row and the 3 rows of 1 triplet
            "values": ["--loss", "values", "--mix", "paper", "--arma-ratio", "0.25", "--horizons", "2",
                       "--batch-size", "6"],
            "additions": ["--loss", "contrastive", "--channels", "2", "--horizons", "8",
-                         "--horizon-weights", "halving", "--align-weight", "5"] + ROWS + EMA}
+                         "--horizon-weights", "halving", "--align-weight", "5"] + ROWS + EMA + OLD_DEFAULTS}
 HEAD = ["--steps", "3", "--batch-size", "4", "--device", "cpu", "--run-name", "h"] + CORPUS
 
 

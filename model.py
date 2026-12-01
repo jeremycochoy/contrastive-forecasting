@@ -4,9 +4,13 @@ A window of values [B, T_raw, 1] becomes T patches. The patch encoder (a GRU ove
 of a patch) gives e. The encoder layers give h. The forecaster layers read h and give f, the
 forecast of the next h. The teacher is an EMA copy of the patch encoder and of the encoder
 layers. The module names are the names of the paper checkpoints, so each paper save loads.
+
+TimestralBackbone has the same parts with the blocks of Timestral (timestral_blocks.py), and
+the query tokens of Timestral as an option of its forecaster.
 """
 import copy
 import functools
+import json
 import math
 import re
 from collections import OrderedDict
@@ -15,6 +19,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.checkpoint import checkpoint
+
+import timestral_blocks as TB
 
 DTYPES = {"fp32": torch.float32, "fp16": torch.float16, "bf16": torch.bfloat16}
 
@@ -115,6 +121,49 @@ class MeanStdNorm(nn.Module):
         return ((x - self.mean) / self.stdev).masked_fill(pad, 0.0)
 
 
+def causal_stats(x, observed, patch, min_scale=TB.MIN_SCALE):
+    """(mean, standard deviation), each [B, T, C] like x: at each value, the statistics of the
+    observed values up to the end of its patch. Welford sums in float64, the Bessel correction,
+    and the floor ``min_scale`` (timestral scaler.py, compute_causal_statistics and
+    causal_patch_loc_scale)."""
+    with torch.no_grad():
+        x64, w = x.to(torch.float64), observed.to(torch.float64)
+        count = torch.cumsum(w, dim=1).clamp_min(1.0)
+        means = torch.cumsum(w * x64, dim=1) / count
+        before = torch.zeros_like(means)
+        before[:, 1:] = means[:, :-1]
+        m2 = torch.cumsum((x64 - before) * (x64 - means) * w, dim=1)
+        scales = torch.sqrt(m2 / (count - 1.0).clamp(min=1.0)).clamp(min=min_scale)
+        B, T, C = x.shape
+        end = lambda s: s.to(x.dtype).view(B, T // patch, patch, C)[:, :, -1:].expand(-1, -1, patch, -1)
+        return end(means).reshape(B, T, C), end(scales).reshape(B, T, C)
+
+
+class CausalNorm(nn.Module):
+    """The input block of Timestral: asinh((x - mean) / std), with the statistics of
+    ``causal_stats``. The left zero padding is missing: it stays 0, and no statistic reads it
+    (timestral scaler.py, apply_affine_asinh_masked). The attributes have the names of the other
+    normalisers: mean and stdev at each value, pad_mask, and start_mask, which is pad_mask: no
+    statistic reads a later patch, thus there is no start window. The buffer marks the block in
+    a save."""
+
+    def __init__(self, patch_size=16, min_scale=TB.MIN_SCALE):
+        super().__init__()
+        self.patch_size, self.eps = patch_size, min_scale
+        self.register_buffer("causal_asinh", torch.ones((), dtype=torch.bool))
+        self.mean = self.stdev = self.pad_mask = self.start_mask = None
+
+    def forward(self, x):
+        with autocast("fp32"):
+            x = x.float()
+            t = torch.arange(x.shape[1], device=x.device).view(1, -1, 1)
+            pad = t < leading_zero_count(x)
+            self.mean, self.stdev = causal_stats(x, ~pad, self.patch_size, self.eps)
+            self.pad_mask = self.start_mask = pad
+            scaled = ((x - self.mean) / self.stdev.clamp_min(torch.finfo(x.dtype).eps)).masked_fill(pad, 0.0)
+            return torch.where(pad, scaled, scaled.asinh())
+
+
 # ----------------------------------------------------------------------------- patch encoders
 
 class GRUEncoder(nn.Module):
@@ -157,6 +206,24 @@ class TimesFMEncoder(nn.Module):
 
     def forward(self, x):
         return self.output_layer(self.hidden_layer(x)) + self.residual_layer(x)
+
+
+class PatchEmbedding(nn.Module):
+    """The patch embedding of Timestral: output(silu(hidden(x))) + residual(x), with biases and
+    a hidden width of 4 times the width. The input of a patch: its values, the flags of its
+    missing values, then the labels when the model reads them (timestral model.py,
+    PatchRepresentation, and layers.py, ResidualBlock). No norm follows it."""
+
+    def __init__(self, inputs, width):
+        super().__init__()
+        self.hidden_layer = nn.Linear(inputs, 4 * width)
+        self.output_layer = nn.Linear(4 * width, width)
+        self.residual_layer = nn.Linear(inputs, width)
+
+    def forward(self, x):
+        with autocast("fp32"):
+            x = x.float()
+            return self.output_layer(F.silu(self.hidden_layer(x))) + self.residual_layer(x)
 
 
 class EncoderBank(nn.Module):
@@ -203,6 +270,8 @@ class Layer(nn.Module):
     QK-norm and an RMS norm of the attention output. The residual stream is fp32. The
     attention, the feed-forward net and the convolution run in ``dtype``. ``attn_scale`` and
     ``branch_scale`` come from muP (None: no muP)."""
+
+    output_weights = ("self_attn.out_proj.weight", "linear2.weight")   # muP: zero at init in the last layer
 
     def __init__(self, d, nhead, dropout=0.1, conv=3, dtype="bf16"):
         super().__init__()
@@ -282,7 +351,10 @@ class Stack(nn.Module):
 class Backbone(nn.Module):
     """The model of the paper. ``sphere``: each latent e, h and f at the norm sqrt(width).
     ``patch_sizes``: the 5 patch sizes of the Moirai-style model, with a value head each.
-    make_teacher() adds the EMA teacher."""
+    make_teacher() adds the EMA teacher. The arguments ``pad`` and ``valid`` of the methods are
+    for TimestralBackbone: this model reads the left padding as patches of zeros."""
+
+    arch, query_tokens = "ours", False
 
     def __init__(self, width=320, heads=8, encoder_layers=6, forecaster_layers=6, patch=16,
                  patch_sizes=(), patch_embedding="gru", dropout=0.1, dropkey=0.7, conv=3,
@@ -314,19 +386,26 @@ class Backbone(nn.Module):
         # Draw them: the random numbers of each later step then stay those of the paper runs.
         torch.randn(width, width), torch.randn(width, width)
 
+    def student_parts(self):
+        """{the name of the teacher copy: the part of the student}: the patch encoder and the
+        encoder layers."""
+        return {"teacher_input_to_latent": self.transformer.input_to_latent,
+                "teacher_encoder_layers": self.transformer.encoder_layers}
+
     def make_teacher(self):
-        """The EMA teacher: a copy of the patch encoder and of the encoder layers. It takes no
-        gradient and stays in eval mode (no DropKey, no dropout)."""
-        self.teacher_input_to_latent = copy.deepcopy(self.transformer.input_to_latent)
-        self.teacher_encoder_layers = copy.deepcopy(self.transformer.encoder_layers)
-        for p in [*self.teacher_input_to_latent.parameters(), *self.teacher_encoder_layers.parameters()]:
-            p.requires_grad_(False)
+        """The EMA teacher: a copy of the parts of ``student_parts``. It takes no gradient and
+        stays in eval mode (no DropKey, no dropout)."""
+        for name, part in self.student_parts().items():
+            setattr(self, name, copy.deepcopy(part))
+        for name in self.student_parts():
+            for p in getattr(self, name).parameters():
+                p.requires_grad_(False)
 
     def train(self, mode=True):
         super().train(mode)
         if hasattr(self, "teacher_encoder_layers"):
-            self.teacher_input_to_latent.eval()
-            self.teacher_encoder_layers.eval()
+            for name in self.student_parts():
+                getattr(self, name).eval()
         return self
 
     def sphere(self, x):
@@ -337,12 +416,17 @@ class Backbone(nn.Module):
         return (x32 * (radius / x32.norm(dim=-1, keepdim=True).clamp_min(1e-12))).to(x.dtype)
 
     def inputs(self, x_norm, freq_ids, seasonality_ids, freq_embs=None, seasonality_embs=None,
-               patch=None):
+               patch=None, pad=None):
         """[B, T_raw, C] -> [B, T, C, P + 6]: the patches and the 2 label embeddings. Mixup
         gives the embeddings, else the ids give them."""
         B, T_raw, C = x_norm.shape
         P = patch or self.W
         x = x_norm.view(B, T_raw // P, P, C).permute(0, 1, 3, 2)
+        return self.add_labels(x, freq_ids, seasonality_ids, freq_embs, seasonality_embs)
+
+    def add_labels(self, x, freq_ids, seasonality_ids, freq_embs=None, seasonality_embs=None):
+        """[B, T, C, F] -> [B, T, C, F + 6]: each patch with the 2 label embeddings of its row."""
+        B, C = x.shape[0], x.shape[2]
         for table, ids, embs in ((self.freq_embedding, freq_ids, freq_embs),
                                  (self.seasonality_embedding, seasonality_ids, seasonality_embs)):
             embs = table(ids) if embs is None else embs
@@ -359,7 +443,7 @@ class Backbone(nn.Module):
                            causal.unsqueeze(0).expand(N, -1, -1))
         return mask.unsqueeze(1).expand(-1, self.nhead, -1, -1).reshape(N * self.nhead, T, T)
 
-    def forward(self, xr):
+    def forward(self, xr, pad=None):
         """[B, T, C, P + 6] -> (f, h, e), each [B, T, C, H]. f is the forecast of the next h."""
         e = self.transformer.input_to_latent(xr)
         B, T, C, H = e.shape
@@ -375,7 +459,7 @@ class Backbone(nn.Module):
         unflat = lambda t: t.reshape(B, C, T, H).permute(0, 2, 1, 3)
         return unflat(f), unflat(h), e
 
-    def forecaster(self, x):
+    def forecaster(self, x, valid=None):
         """The forecaster layers on [B * C, T, H], at the sphere in and out. In training, each
         layer but the last runs under a gradient checkpoint, as in the paper runs."""
         mask = causal_mask(x.shape[1], x.device)
@@ -389,7 +473,7 @@ class Backbone(nn.Module):
         return self.sphere(x.float())
 
     @torch.no_grad()
-    def teacher(self, xr):
+    def teacher(self, xr, pad=None):
         """The targets h of the teacher: the full context, no DropKey, no dropout."""
         x = self.sphere(self.teacher_input_to_latent(xr))
         B, T, C, H = x.shape
@@ -403,24 +487,24 @@ class Backbone(nn.Module):
     def update_teacher(self, tau):
         """theta_T <- tau * theta_T + (1 - tau) * theta_S. At tau = 0 the teacher takes the
         student weights (ablation row 11)."""
-        teacher = [*self.teacher_input_to_latent.parameters(), *self.teacher_encoder_layers.parameters()]
-        student = [*self.transformer.input_to_latent.parameters(),
-                   *self.transformer.encoder_layers.parameters()]
+        teacher = [p for name in self.student_parts() for p in getattr(self, name).parameters()]
+        student = [p for part in self.student_parts().values() for p in part.parameters()]
         for t, s in zip(teacher, student):
             if tau == 0.0:
                 t.copy_(s)
             else:
                 t.mul_(tau).add_(s.detach(), alpha=1.0 - tau)
 
-    def rollout(self, f, scale, depth):
+    def rollout(self, f, scale, depth, valid=None):
         """f^(1) .. f^(depth): the forecaster on its own output. Each copy goes back in at the
-        norm ``scale`` [B, 1, C, 1], the mean norm of h over the real patches of its window."""
+        norm ``scale`` [B, 1, C, 1], the mean norm of h over the real patches of its window.
+        ``valid`` [B * C, T]: the keys of the forecaster (TimestralBackbone)."""
         B, T, C, H = f.shape
         seq = f.permute(0, 2, 1, 3).reshape(B * C, T, H)
         norm = scale.permute(0, 2, 1, 3).reshape(B * C, 1, 1).to(seq.dtype)
         out = []
         for _ in range(depth):
-            seq = self.forecaster(seq * (norm / seq.norm(dim=-1, keepdim=True).clamp_min(1e-12)))
+            seq = self.forecaster(seq * (norm / seq.norm(dim=-1, keepdim=True).clamp_min(1e-12)), valid)
             out.append(seq.reshape(B, C, T, H).permute(0, 2, 1, 3))
         return out
 
@@ -432,6 +516,220 @@ def window_latent_norm(latents, pad):
     count = real.sum(1, keepdim=True)
     mean_real = (norms * real).sum(1, keepdim=True) / count.clamp_min(1)
     return torch.where(count > 0, mean_real, norms.mean(1, keepdim=True)).unsqueeze(-1)
+
+
+# ----------------------------------------------------------------------------- the Timestral backbone
+
+class TimestralStack(nn.Module):
+    """The patch encoder, the encoder layers and the forecaster layers of TimestralBackbone, with
+    the RMSNorm at the end of each stack, the RoPE tables and the query vector. Block i, counted
+    from 1 over the encoder then the forecaster, has the variate attention when i is a multiple of
+    4: with 4 + 4 layers, the blocks 4 and 8 of Timestral-5M."""
+
+    def __init__(self, patch_encoder, width, heads, n_encoder, n_forecaster, query_tokens, **layer):
+        super().__init__()
+        variate = lambda i: (i + 1) % TB.VARIATE_EVERY == 0
+        self.input_to_latent = patch_encoder
+        self.encoder_layers = nn.ModuleList(
+            [TB.TimestralLayer(width, heads, variate(i), **layer) for i in range(n_encoder)])
+        self.layers = nn.ModuleList(
+            [TB.TimestralLayer(width, heads, variate(n_encoder + i), **layer) for i in range(n_forecaster)])
+        self.encoder_norm, self.forecaster_norm = TB.RMSNorm(width), TB.RMSNorm(width)
+        self.rope = TB.Rotary(width // heads)
+        if query_tokens:   # zeros at init, as forecast_query of Timestral
+            self.forecast_query = nn.Parameter(torch.zeros(width))
+
+
+class TimestralBackbone(Backbone):
+    """The blocks of Timestral in our model (issue #513): the patch encoder, the encoder, the
+    forecaster and the EMA teacher of Backbone, with the input block, the patch embedding and the
+    layers of Timestral (timestral_blocks.py). A context token reads the patches from the first
+    real patch of its window on. h and f leave their stack through an RMSNorm.
+
+    ``query_tokens``: the forecaster reads the latents h, then one query token for each patch.
+    The query token of patch p gives the forecast of the latent of p from the patches before its
+    forecast block (``queries``). The blocks have 1 to ``block_size`` patches.
+
+    The flags of our blocks: ``norm`` "ewma", ``patch_embedding`` "gru", ``labels`` (the label
+    embeddings in each patch), ``sphere``, ``qk_norm``, ``attn_out_norm``, ``block_norm``
+    "layer", ``ffn`` "gelu", ``dropout``, ``dropkey``, and muP (mup_setup). A save holds the
+    arguments (the buffer arch_config)."""
+
+    arch = "timestral"
+
+    def __init__(self, width=320, heads=5, encoder_layers=6, forecaster_layers=6, patch=16,
+                 patch_embedding="timestral", dropout=0.0, dropkey=0.0, conv=3, dtype="bf16",
+                 sphere=False, norm="timestral", labels=False, query_tokens=False, block_size=4,
+                 qk_norm=False, attn_out_norm=False, block_norm="rms", ffn="swiglu", window=64,
+                 n_freqs=15, n_seasonalities=10, label_dim=3):
+        nn.Module.__init__(self)
+        config = dict(arch=self.arch, width=width, heads=heads, encoder_layers=encoder_layers,
+                      forecaster_layers=forecaster_layers, patch=patch, patch_embedding=patch_embedding,
+                      dropout=dropout, dropkey=dropkey, conv=conv, sphere=sphere, norm=norm, labels=labels,
+                      query_tokens=query_tokens, block_size=block_size, qk_norm=qk_norm,
+                      attn_out_norm=attn_out_norm, block_norm=block_norm, ffn=ffn, window=window)
+        self.width, self.nhead, self.W, self.dropkey = width, heads, patch, dropkey
+        self.patch_sizes, self.value_heads = (patch,), None
+        self.labels, self.query_tokens, self.block_size, self.window = labels, query_tokens, block_size, window
+        self.rev_norm = CausalNorm(patch) if norm == "timestral" else EWMNorm(patch_size=patch)
+        self.freq_embedding = LabelEmbedding(n_freqs, label_dim)
+        self.seasonality_embedding = LabelEmbedding(n_seasonalities, label_dim)
+        tail = 2 * label_dim if labels else 0
+        self.encoder = (PatchEmbedding(2 * patch + tail, width) if patch_embedding == "timestral"
+                        else GRUEncoder(patch + tail, width))
+        self.transformer = TimestralStack(
+            self.encoder, width, heads, encoder_layers, forecaster_layers, query_tokens, conv=conv,
+            dropout=dropout, dtype=dtype, qk_norm=qk_norm, attn_out_norm=attn_out_norm,
+            block_norm=block_norm, ffn=ffn)
+        self.sphere_on = sphere
+        if sphere:
+            self.transformer.register_buffer("latent_sphere", torch.ones(()))
+        self.register_buffer("arch_config", torch.tensor(list(json.dumps(config).encode()), dtype=torch.uint8))
+
+    def student_parts(self):
+        return {**super().student_parts(), "teacher_encoder_norm": self.transformer.encoder_norm}
+
+    def inputs(self, x_norm, freq_ids, seasonality_ids, freq_embs=None, seasonality_embs=None,
+               patch=None, pad=None):
+        """[B, T_raw, C] -> [B, T, C, F]: the values of each patch, then the flags of its missing
+        values (the Timestral patch embedding: ``pad`` [B, T_raw, C], the left padding), then the
+        2 label embeddings (with ``labels``)."""
+        B, T_raw, C = x_norm.shape
+        to_patches = lambda t: t.view(B, T_raw // self.W, self.W, C).permute(0, 1, 3, 2)
+        x = to_patches(x_norm)
+        if isinstance(self.transformer.input_to_latent, PatchEmbedding):
+            flags = torch.zeros_like(x_norm) if pad is None else pad.to(x_norm.dtype)
+            x = torch.cat([x, to_patches(flags)], dim=-1)
+        if self.labels:
+            x = self.add_labels(x, freq_ids, seasonality_ids, freq_embs, seasonality_embs)
+        return x
+
+    def valid_keys(self, pad, N, T, device):
+        """[N, T]: the keys of the context of each row (TB.key_validity). ``pad`` [B, T, C]: the
+        patches of left padding, or None (no padding)."""
+        if pad is None:
+            return torch.ones(N, T, dtype=torch.bool, device=device)
+        return TB.key_validity(pad.to(device).permute(0, 2, 1).reshape(N, T))
+
+    def encode(self, xr, pad=None, teacher=False):
+        """(h, e), each [B, T, C, H]: the latents of the encoder after its RMSNorm, and the patch
+        embeddings. In training, the encoder of the student drops keys (DropKey)."""
+        parts = ("teacher_input_to_latent", "teacher_encoder_layers", "teacher_encoder_norm") if teacher else (
+            "input_to_latent", "encoder_layers", "encoder_norm")
+        encoder, layers, norm = (getattr(self if teacher else self.transformer, n) for n in parts)
+        e = encoder(xr)
+        B, T, C, H = e.shape
+        x = self.sphere(e).permute(0, 2, 1, 3).reshape(B * C, T, H)
+        mask = TB.context_mask(self.valid_keys(pad, B * C, T, x.device))
+        if self.training and not teacher and self.dropkey > 0:
+            below = torch.tril(torch.ones(T, T, device=x.device, dtype=torch.bool), diagonal=-1)
+            mask = mask & ~((torch.rand(B * C, T, T, device=x.device) < self.dropkey) & below)
+        cos, sin = self.transformer.rope.tables(torch.arange(T, device=x.device))
+        for layer in layers:
+            x = layer(x, mask, cos, sin)
+        return norm(x.float()).reshape(B, C, T, H).permute(0, 2, 1, 3), e
+
+    def forward(self, xr, pad=None):
+        """[B, T, C, F] -> (f, h, e), each [B, T, C, H]. f is the forecast of the next h. With the
+        query tokens, f is None: ``queries`` gives the forecasts."""
+        h, e = self.encode(xr, pad)
+        if self.query_tokens:
+            return None, h, e
+        B, T, C, H = h.shape
+        f = self.forecaster(h.permute(0, 2, 1, 3).reshape(B * C, T, H), self.valid_keys(pad, B * C, T, h.device))
+        return f.reshape(B, C, T, H).permute(0, 2, 1, 3), h, e
+
+    @torch.no_grad()
+    def teacher(self, xr, pad=None):
+        """The targets h of the teacher: the full context, no DropKey, no dropout."""
+        return self.encode(xr, pad, teacher=True)[0]
+
+    def run_forecaster(self, x, mask, positions, n_ctx=None):
+        """The forecaster layers on [N, S, H] with the mask [N, S, S] and the RoPE positions [S],
+        then its RMSNorm and the sphere. The first ``n_ctx`` tokens are the context, and the
+        output is that of the query tokens after them (None: all the tokens). In training, each
+        layer but the last runs under a gradient checkpoint."""
+        cos, sin = self.transformer.rope.tables(positions)
+        n = len(self.transformer.layers)
+        for i, layer in enumerate(self.transformer.layers):
+            if self.training and x.requires_grad and i < n - 1:
+                x = checkpoint(layer, x, mask, cos, sin, n_ctx, use_reentrant=False)
+            else:
+                x = layer(x, mask, cos, sin, n_ctx)
+        return self.sphere(self.transformer.forecaster_norm((x if n_ctx is None else x[:, n_ctx:]).float()))
+
+    def forecaster(self, x, valid=None):
+        """f [N, T, H]: the forecaster layers on the latents [N, T, H]. f_t is the forecast of the
+        latent of patch t + 1. ``valid`` [N, T]: the keys (None: all)."""
+        N, T, _ = x.shape
+        valid = torch.ones(N, T, dtype=torch.bool, device=x.device) if valid is None else valid
+        return self.run_forecaster(self.sphere(x), TB.context_mask(valid), torch.arange(T, device=x.device))
+
+    def with_queries(self, ctx, k):
+        """[N, L + k, H]: the latents ctx [N, L, H], then k query tokens, on the sphere when the
+        model has it."""
+        query = self.transformer.forecast_query.to(ctx.dtype).expand(ctx.shape[0], k, -1)
+        return self.sphere(torch.cat([ctx, query], dim=1))
+
+    def queries(self, h, valid, anchor, active):
+        """[N, T, H]: the output of the query token of each patch, in the forecast blocks of
+        ``anchor`` and ``active`` [N, T] (TB.dhf_mask). h [N, T, H]: the latents of the encoder,
+        valid [N, T]: the keys. A query token has the position of its patch."""
+        T = h.shape[1]
+        positions = torch.arange(T, device=h.device).repeat(2)
+        return self.run_forecaster(self.with_queries(h, T), TB.dhf_mask(anchor, active, valid), positions, T)
+
+    def forecast_block(self, ctx, valid, k):
+        """[N, k, H]: the outputs of k query tokens after the latents ctx [N, L, H], the forecasts
+        of the latents of the next k patches. valid [N, L]: the keys."""
+        L = ctx.shape[1]
+        positions = torch.arange(L + k, device=ctx.device)
+        return self.run_forecaster(self.with_queries(ctx, k), TB.forecast_mask(valid, k), positions, L)
+
+    def query_copies(self, h, valid, depth):
+        """[c_0, .., c_depth], each [N, T, H]: c_j at patch t is the forecast of the latent of patch
+        t + 1 + j by the query token j of the block that starts at patch t + 1 (zeros where
+        t + 1 + j >= T). One pass for each of the depth + 1 shifts of blocks of depth + 1 patches.
+        The head trains on these copies, as on the rolled copies of the forecaster."""
+        N, T, H = h.shape
+        K = depth + 1
+        anchor = torch.cat([TB.shifted_blocks(N, T, K, s, h.device)[0] for s in range(K)])
+        q = self.queries(h.repeat(K, 1, 1), valid.repeat(K, 1), anchor, torch.ones_like(anchor, dtype=torch.bool))
+        q = q.view(K, N, T, H)
+        copies = []
+        for j in range(K):
+            t = torch.arange(T - 1 - j, device=h.device)
+            copies.append(F.pad(q[(t + 1) % K, :, t + 1 + j].permute(1, 0, 2), (0, 0, 0, j + 1)))
+        return copies
+
+    @torch.no_grad()
+    def roll_out(self, h, real, steps):
+        """[n, steps, H]: the latents after the context h [n, T, H] (strategy B4 of score.py).
+        ``real`` [n, T]: the real patches. Each forecast goes back in as the next latent, at the
+        mean norm of h over the real patches. The forecaster reads at most the last ``window``
+        latents, the length of the training windows: RoPE saw no longer distance. With the query
+        tokens, one pass gives a block of ``block_size`` latents, else one latent."""
+        norms = h.float().norm(dim=-1)
+        count = real.sum(1)
+        mean = (norms * real).sum(1) / count.clamp_min(1)
+        scale = torch.where(count > 0, mean, norms.mean(1)).view(-1, 1, 1)
+        seq, valid, out, done = h, TB.key_validity(~real), [], 0
+        while done < steps:
+            ctx, ctx_valid = seq[:, -self.window:], valid[:, -self.window:]
+            k = min(self.block_size, steps - done) if self.query_tokens else 1
+            tokens = (self.forecast_block(ctx, ctx_valid, k) if self.query_tokens
+                      else self.forecaster(ctx, ctx_valid)[:, -1:])
+            out.append(tokens)
+            done += k
+            fed = tokens * (scale / tokens.float().norm(dim=-1, keepdim=True).clamp_min(1e-12))
+            seq = torch.cat([seq, fed.to(seq.dtype)], dim=1)
+            valid = torch.cat([valid, torch.ones_like(valid[:, :k])], dim=1)
+        return torch.cat(out, dim=1)[:, :steps]
+
+
+def build_backbone(arch="ours", **config):
+    """The backbone of an architecture: "ours" (Backbone) or "timestral" (TimestralBackbone)."""
+    return TimestralBackbone(**config) if arch == "timestral" else Backbone(**config)
 
 
 # ----------------------------------------------------------------------------- muP
@@ -478,13 +776,13 @@ def mup_setup(model, config, base_width=64, base_layers=3, init_input=0.3, init_
     the init scales, the attention logit scale and the residual branch scale. Returns
     {name: (lr multiplier, weight decay multiplier)} of each parameter."""
     with torch.random.fork_rng(devices=[]), torch.device("meta"):
-        base = Backbone(**dict(config, width=base_width))
-        delta = Backbone(**dict(config, width=2 * base_width))
+        base = build_backbone(**dict(config, width=base_width))
+        delta = build_backbone(**dict(config, width=2 * base_width))
     rules = mup_rules(model, base, delta)
-    stacks = {"transformer.encoder_layers.": len(model.transformer.encoder_layers),
-              "transformer.layers.": len(model.transformer.layers)}
-    last = {f"{s}{n - 1}.{w}" for s, n in stacks.items() if n
-            for w in ("self_attn.out_proj.weight", "linear2.weight")}
+    stacks = {"transformer.encoder_layers.": model.transformer.encoder_layers,
+              "transformer.layers.": model.transformer.layers}
+    last = {f"{s}{len(layers) - 1}.{w}" for s, layers in stacks.items() if len(layers)
+            for w in layers[-1].output_weights}
     params = dict(model.named_parameters())
     with torch.no_grad():
         for name, (kind, m_in, bias_of) in rules.items():
@@ -545,9 +843,12 @@ def train_sizes(freq):
 # ----------------------------------------------------------------------------- a saved backbone
 
 def config_of(state):
-    """The Backbone arguments of a saved state dict (each save of the paper loads): the keys
-    and the shapes give the width, the heads, the layers, the patch embedding, the convolution,
-    the sphere, the normalisation, the patch sizes and the value heads."""
+    """The arguments of build_backbone for a saved state dict (each save of the paper loads):
+    the keys and the shapes give the width, the heads, the layers, the patch embedding, the
+    convolution, the sphere, the normalisation, the patch sizes and the value heads. A save of
+    TimestralBackbone holds its arguments."""
+    if "arch_config" in state:
+        return json.loads(bytes(state["arch_config"].tolist()).decode())
     keys = state.keys()
     count = lambda prefix: len({k[len(prefix):].split(".")[0] for k in keys if k.startswith(prefix)})
     width = state["transformer.encoder_layers.0.norm1.weight"].shape[0]
@@ -570,12 +871,12 @@ def load_backbone(path, device="cpu", dtype="fp32"):
     the convolution in fp16: the frozen pass of the head without attention."""
     state = torch.load(path, map_location="cpu", weights_only=False)
     state = {k: v for k, v in state.items() if not k.startswith("channel_mixing_module.")}
-    model = Backbone(**config_of(state), dtype=dtype)
+    model = build_backbone(**config_of(state), dtype=dtype)
     for module in model.modules():
         if isinstance(module, GRUEncoder):
             module.dtype = dtype
     for name, layer in model.named_modules():
-        if isinstance(layer, Layer):
+        if isinstance(layer, (Layer, TB.TimestralLayer)):
             layer.set_scales(state.get(f"{name}.attn_logit_scale"),
                              state.get(f"{name}.residual_branch_scale"))
     if any(k.startswith("teacher_") for k in state):
