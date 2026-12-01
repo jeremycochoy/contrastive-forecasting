@@ -167,12 +167,14 @@ and `summary.txt` (GM-MASE and GM-CRPS, each divided by the seasonal naive of
 ## Tests
 
 ```bash
-CUDA_VISIBLE_DEVICES= python3 -m pytest tests
+python3 -m pytest tests
 ```
 
-`tests/test_numbers.py` trains a few steps of a small model and compares each value with stored
-numbers. `tests/test_negatives.py` checks a subset of `--negatives`. `tests/test_speed.py` measures the
-steps per second on a GPU.
+The tests take about 30 s on a machine with a GPU. `tests/test_numbers.py` trains 3 steps of a small
+model for each loss, then 3 steps of each head, on the CPU. It compares each value with stored numbers
+of the code of the paper runs. `tests/test_negatives.py` checks a subset of `--negatives`.
+`tests/test_speed.py` measures the steps per second of the default model on a GPU: it takes about
+1,400 MiB of GPU memory for 3 s, and it does not run on a machine with no GPU.
 
 ## Code Exploration
 
