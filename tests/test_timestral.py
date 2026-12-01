@@ -1,7 +1,8 @@
 """The Timestral backbone (--arch timestral) end to end: the training, the head and the B4 score, with the default
 blocks, with the query tokens, and with each flag that turns one of our blocks on again. Then the proofs that the
-query tokens of the training, of the head and of the B4 decode give the same forecasts, and that no forecast reads
-a later value. The models are small: a test of a code path does not need the full width."""
+query tokens of the training, of the head and of the B4 decode give the same forecasts, that no forecast reads a
+later value, and that the advance decode is B4 up to 4 patches. The models are small: a test of a code path does not
+need the full width."""
 import csv
 import math
 import sys
@@ -142,6 +143,35 @@ def test_no_forecast_reads_a_later_value(query_tokens):
             torch.testing.assert_close(copies_y[j][:, :40], copies_x[j][:, :40])
     else:
         torch.testing.assert_close(model.forecaster(h_y, valid)[:, :40], model.forecaster(h_x, valid)[:, :40])
+
+
+@torch.no_grad()
+def test_the_advance_decode_is_b4_up_to_4_patches_then_reads_its_medians():
+    model, x = tiny_backbone(), contexts()
+    torch.manual_seed(1)
+    head = train_head.make_head("resblock", model.width, TB.QUANTILES).eval()
+    forecast = lambda x, horizon, decode: score.Forecaster(model, head, horizon, "H", torch.device("cpu"),
+                                                           decode).quantiles(x)
+    for horizon in (16, 40, 64):   # 1 to 4 patches: one pass
+        assert np.array_equal(forecast(x, horizon, "b4"), forecast(x, horizon, "advance"))
+    b4, advance = forecast(x, 80, "b4"), forecast(x, 80, "advance")
+    torch.testing.assert_close(advance[:, :, :64], b4[:, :, :64])
+    assert not np.allclose(advance[:, :, 64:], b4[:, :, 64:])
+    # Patch 5 comes from a second pass: B4 on the last 1,024 values, which end with the medians of the patches 1 to 4.
+    medians = torch.from_numpy(advance[:, TB.QUANTILES.index(0.5), :64])
+    assert np.array_equal(advance[:, :, 64:], forecast(torch.cat([x, medians], dim=1)[:, -1024:], 16, "b4"))
+
+
+def test_other_models_refuse_the_advance_decode(tmp_path):
+    head = tmp_path / "head.pth"
+    torch.save(train_head.make_head("resblock", 32, TB.QUANTILES).state_dict(), head)
+    models = {"ours": M.build_backbone(width=32, heads=2, encoder_layers=1, forecaster_layers=1),
+              "timestral": tiny_backbone(query_tokens=False)}
+    for name, model in models.items():
+        torch.save(model.state_dict(), tmp_path / f"{name}.pth")
+        with pytest.raises(SystemExit, match="--decode advance"):
+            score.main(["--backbone", str(tmp_path / f"{name}.pth"), "--head", str(head), "--decode", "advance",
+                        "--device", "cpu", "--data", str(tmp_path)])
 
 
 def test_the_head_targets_of_the_timestral_input_block():

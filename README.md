@@ -228,10 +228,12 @@ git clone https://github.com/SalesforceAIResearch/gift-eval && pip install --upl
 |---|---|
 | Our models (strategy B4) | `python3 score.py --backbone X.pth --head <head>_final.pth` |
 | The Moirai-style model (A2V, its own value heads) | `python3 score.py --backbone M.pth` |
+| A Timestral backbone with `--query-tokens`, the decode of Timestral | `python3 score.py --backbone X.pth --head <head>_final.pth --decode advance` |
 
 `score.py` writes `gift_eval_results/all_results.csv` (one row for each of the 97 configurations)
-and `summary.txt` (GM-MASE and GM-CRPS, each divided by the seasonal naive of
-`paper/data/gift_eval/seasonal_naive.csv`). After a stop, `--resume` keeps the rows of
+and `summary.txt`. `summary.txt` gives GM-MASE and GM-CRPS, each divided by the seasonal naive of
+`paper/data/gift_eval/seasonal_naive.csv`. It gives them for the 97 configurations, then for the 55
+short, the 21 medium and the 21 long terms. After a stop, `--resume` keeps the rows of
 `all_results.csv` and scores the other configurations.
 
 With a Timestral backbone, B4 reads at most the last 64 latents. With `--query-tokens`, one pass
@@ -239,6 +241,28 @@ gives the latents of the next 4 patches (`--horizons`), and these go back in as 
 norm of h, as the rolled latents of our model. The CRPS reads the 9 levels of the paper, 0.1 to
 0.9, which are 9 of the 21 levels: thus GM-CRPS compares with the scores of our model. MSIS reads
 the levels 0.025 and 0.975, thus it changes with the levels of the head.
+
+`--decode` selects the decode of a head. The default, `b4`, is the decode above. `--decode advance`
+is the decode of Timestral (`timestral/forecaster.py:396`), for a Timestral backbone with
+`--query-tokens`. One pass of B4 gives the next 4 patches at most, in the frame at the end of its
+context. Their medians go on the end of the values, the window keeps its last 1,024 values, and the
+next pass starts. Thus no forecast goes back in as a latent: the training of the query tokens has no
+such latent. For a horizon of 4 patches or less (the 55 short terms), the 2 decodes give the same
+forecast. The limits:
+
+- Another backbone, or a score without `--head`, stops with an error.
+- Each pass encodes its context again: a horizon of 57 patches takes 15 passes. On an RTX 4090 of
+  elisa, a full score takes about 1 min more than with B4
+  (`reports/2026-12-01_timestral_backbone/results/decode_time.txt`).
+- The decode has no refine step of Timestral (`_refine_block`): the head trains the 4 patches of a
+  block in one frame.
+- The default folder is `gift_eval_results_advance/`, thus the results of B4 stay.
+
+```bash
+H=checkpoints/timestral_query_align_50k_resblock_final.pth
+python3 score.py --backbone checkpoints/timestral_query_align_50k.pth --head $H                    # B4
+python3 score.py --backbone checkpoints/timestral_query_align_50k.pth --head $H --decode advance   # advance
+```
 
 ## Tests
 
@@ -251,8 +275,10 @@ model for each loss, then 3 steps of each head, on the CPU. It compares each val
 of the code of the paper runs. `tests/test_negatives.py` checks a subset of `--negatives`.
 `tests/test_timestral.py` trains a small Timestral backbone, its head and its B4 forecast with each
 flag of the Timestral backbone. It also checks that the query tokens of the training, of the head
-and of the score give the same forecasts. `tests/test_timestral_blocks.py` checks each block of
-Timestral against its definition, and `tests/test_defaults.py` the defaults and the paper commands.
+and of the score give the same forecasts, and that the advance decode is B4 up to 4 patches, then B4
+on the values with its medians. `tests/test_timestral_blocks.py` checks each block of Timestral
+against its definition, and `tests/test_defaults.py` the defaults and the paper commands.
+`tests/test_score.py` checks the terms of `summary.txt`.
 `tests/test_speed.py` measures the steps per second of the default model on a GPU: it takes about
 1,400 MiB of GPU memory for 3 s, and it does not run on a machine with no GPU.
 
