@@ -1,0 +1,338 @@
+"""The GIFT-Eval scores of a backbone of the paper, on the 97 configurations.
+
+    python3 score.py --backbone X.pth --head Y.pth   # our models: strategy B4
+    python3 score.py --backbone Z.pth                # the Moirai-style model: A2V
+
+B4: the encoder reads the last 1,024 values of a window. The forecaster rolls the latents out,
+one patch at a time, and the head decodes each rolled latent into 9 quantiles of 16 values. 64
+windows go through the model together. A2V: the Moirai-style model forecasts one patch with its
+own value head, and reads its median back as values, until the horizon is full.
+
+Each configuration gives one row of all_results.csv, in the format of the GIFT-Eval leaderboard.
+summary.txt gives GM-MASE and GM-CRPS: the geometric means over the configurations of the MASE
+and of the CRPS, each divided by the value of the seasonal naive.
+"""
+import argparse
+import csv
+import math
+import os
+import re
+import time
+import warnings
+
+import gluonts.model.evaluation
+import numpy as np
+import torch
+from gluonts.dataset.util import forecast_start
+from gluonts.ev.metrics import (MAE, MAPE, MASE, MSE, MSIS, ND, NRMSE, RMSE, SMAPE,
+                                MeanWeightedSumQuantileLoss)
+from gluonts.model import evaluate_model
+from gluonts.model.forecast import Quantile, QuantileForecast
+from gluonts.time_feature import get_seasonality
+from gift_eval.data import Dataset
+
+import data
+import loss as L
+import model as M
+from train_head import P, Q, ResBlockHead, load_head
+
+warnings.filterwarnings("ignore", category=FutureWarning)   # pandas: the old frequency names
+
+CONTEXT = 1024               # the values that the backbone reads before a forecast
+FORECAST_BATCH = 64          # the windows of one B4 pass (fewer for a long horizon)
+MODEL_NAME = "contrastive_tiny"   # the model column of the paper tables
+NAIVE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "paper", "data", "gift_eval",
+                     "seasonal_naive.csv")
+LEVELS = list(L.QUANTILES)
+
+# The 97 configurations: each dataset has a short term, and these have a medium and a long term.
+SHORT = ("m4_yearly m4_quarterly m4_monthly m4_weekly m4_daily m4_hourly electricity/15T "
+         "electricity/H electricity/D electricity/W solar/10T solar/H solar/D solar/W hospital "
+         "covid_deaths us_births/D us_births/M us_births/W saugeenday/D saugeenday/M saugeenday/W "
+         "temperature_rain_with_missing kdd_cup_2018_with_missing/H kdd_cup_2018_with_missing/D "
+         "car_parts_with_missing restaurant hierarchical_sales/D hierarchical_sales/W "
+         "LOOP_SEATTLE/5T LOOP_SEATTLE/H LOOP_SEATTLE/D SZ_TAXI/15T SZ_TAXI/H M_DENSE/H M_DENSE/D "
+         "ett1/15T ett1/H ett1/D ett1/W ett2/15T ett2/H ett2/D ett2/W jena_weather/10T "
+         "jena_weather/H jena_weather/D bitbrains_fast_storage/5T bitbrains_fast_storage/H "
+         "bitbrains_rnd/5T bitbrains_rnd/H bizitobs_application bizitobs_service bizitobs_l2c/5T "
+         "bizitobs_l2c/H").split()
+MED_LONG = ("electricity/15T electricity/H solar/10T solar/H kdd_cup_2018_with_missing/H "
+            "LOOP_SEATTLE/5T LOOP_SEATTLE/H SZ_TAXI/15T M_DENSE/H ett1/15T ett1/H ett2/15T ett2/H "
+            "jena_weather/10T jena_weather/H bitbrains_fast_storage/5T bitbrains_rnd/5T "
+            "bizitobs_application bizitobs_service bizitobs_l2c/5T bizitobs_l2c/H").split()
+PRETTY = {"saugeenday": "saugeen", "temperature_rain_with_missing": "temperature_rain",
+          "kdd_cup_2018_with_missing": "kdd_cup_2018", "car_parts_with_missing": "car_parts"}
+# (domain, frequency of a dataset name with no frequency, variates) of each dataset.
+DATASETS = {
+    "m4_yearly": ("Econ/Fin", "A", 1), "m4_quarterly": ("Econ/Fin", "Q", 1),
+    "m4_monthly": ("Econ/Fin", "M", 1), "m4_weekly": ("Econ/Fin", "W", 1),
+    "m4_daily": ("Econ/Fin", "D", 1), "m4_hourly": ("Econ/Fin", "H", 1),
+    "electricity": ("Energy", "W", 1), "ett1": ("Energy", "W", 7), "ett2": ("Energy", "W", 7),
+    "solar": ("Energy", "W", 1), "hospital": ("Healthcare", "M", 1),
+    "covid_deaths": ("Healthcare", "D", 1), "us_births": ("Healthcare", "M", 1),
+    "saugeen": ("Nature", "M", 1), "temperature_rain": ("Nature", "D", 1),
+    "kdd_cup_2018": ("Nature", "D", 1), "jena_weather": ("Nature", "D", 21),
+    "car_parts": ("Sales", "M", 1), "restaurant": ("Sales", "D", 1),
+    "hierarchical_sales": ("Sales", "W-WED", 1), "loop_seattle": ("Transport", "D", 1),
+    "sz_taxi": ("Transport", "H", 1), "m_dense": ("Transport", "D", 1),
+    "bitbrains_fast_storage": ("Web/CloudOps", "H", 2), "bitbrains_rnd": ("Web/CloudOps", "H", 2),
+    "bizitobs_application": ("Web/CloudOps", "10S", 2),
+    "bizitobs_service": ("Web/CloudOps", "10S", 2), "bizitobs_l2c": ("Web/CloudOps", "H", 7),
+}
+METRICS = [MSE(forecast_type="mean"), MSE(forecast_type=0.5), MAE(), MASE(), MAPE(), SMAPE(),
+           MSIS(), RMSE(), NRMSE(), ND(), MeanWeightedSumQuantileLoss(quantile_levels=LEVELS)]
+COLUMNS = ["MSE[mean]", "MSE[0.5]", "MAE[0.5]", "MASE[0.5]", "MAPE[0.5]", "sMAPE[0.5]", "MSIS",
+           "RMSE[mean]", "NRMSE[mean]", "ND[0.5]", "mean_weighted_sum_quantile_loss"]
+
+
+def parse_args(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("--backbone", required=True, help="a save of train.py")
+    p.add_argument("--head", help="a head of train_head.py. None: the value heads of the backbone")
+    p.add_argument("--out", default="gift_eval_results", help="the folder of the results")
+    p.add_argument("--configs", help="a regular expression: only the configurations "
+                                     "<dataset>/<term> that it finds")
+    p.add_argument("--device", default="cuda")
+    p.add_argument("--resume", action="store_true",
+                   help="keep the rows of <out>/all_results.csv and score the other configurations")
+    p.add_argument("--data", default=os.environ.get("GIFT_EVAL"),
+                   help="the GIFT-Eval data (default: $GIFT_EVAL)")
+    return p.parse_args(argv)
+
+
+# ----------------------------------------------------------------------------- gluonts
+
+def seasonal_error(series, seasonality, time_axis=0):
+    """gluonts.ev.ts_stats.seasonal_error, with slices in place of np.take: the same floats.
+    On a long history, np.take took most of the time of the eval."""
+    n = series.shape[time_axis]
+    s = 1 if seasonality > n else seasonality
+    part = lambda a, b: series[(slice(None),) * (time_axis % series.ndim) + (slice(a, b),)]
+    return np.abs(part(s, n) - part(0, n - s)).mean(axis=time_axis, keepdims=True)
+
+
+_PARSE, _FROM_STR, _PARSED = Quantile.parse, Quantile.from_str, {}
+
+
+def parsed_once(parser, quantile):
+    """The metrics ask each forecast for its quantiles many times, and gluonts parses a
+    quantile name each time. Keep each result: a parse depends on its argument only."""
+    if type(quantile) not in (float, str):
+        return parser(quantile)
+    key = (parser, type(quantile), repr(quantile))
+    if key not in _PARSED:
+        _PARSED[key] = parser(quantile)
+    return _PARSED[key]
+
+
+def fast_gluonts():
+    gluonts.model.evaluation.seasonal_error = seasonal_error
+    Quantile.parse = classmethod(lambda cls, quantile: parsed_once(_PARSE, quantile))
+    Quantile.from_str = classmethod(lambda cls, quantile: parsed_once(_FROM_STR, quantile))
+
+
+def configs(pattern=None):
+    """[(dataset, term)] of the 97 configurations, in the order of the paper tables."""
+    out = [(name, term) for name in sorted(set(SHORT + MED_LONG))
+           for term in (("short", "medium", "long") if name in MED_LONG else ("short",))]
+    return [(d, t) for d, t in out if pattern is None or re.search(pattern, f"{d}/{t}")]
+
+
+def config_name(dataset, term):
+    """("<pretty dataset>/<frequency>/<term>", the key of DATASETS)."""
+    key, _, freq = dataset.partition("/")
+    key = PRETTY.get(key.lower(), key.lower())
+    return f"{key}/{freq or DATASETS[key][1]}/{term}", key
+
+
+# ----------------------------------------------------------------------------- the forecasts
+
+def context(item):
+    """[1024, 1]: the last 1,024 values of a window, with zeros on the left of a shorter one.
+    The missing values before the first value become padding, as in training. A later
+    missing value takes the value before it."""
+    target = np.asarray(item["target"], dtype=np.float32)
+    missing = np.isnan(target)
+    if missing.all():
+        target = np.zeros_like(target)
+    elif missing.any():
+        first = int(np.argmax(~missing))
+        target, missing = target[first:], missing[first:]
+        last = np.where(missing, 0, np.arange(len(target)))
+        np.maximum.accumulate(last, out=last)
+        target = target[last]
+    target = target[-CONTEXT:]
+    padded = np.concatenate([np.zeros(CONTEXT - len(target), np.float32), target])
+    return torch.from_numpy(padded)[:, None]
+
+
+def encode(backbone, xr):
+    """h [n, T, H]: the latents of the encoder layers (one channel)."""
+    x = backbone.sphere(backbone.transformer.input_to_latent(xr))[:, :, 0]
+    mask = M.causal_mask(x.shape[1], x.device)
+    for layer in backbone.transformer.encoder_layers:
+        x = layer(x, mask)
+    return x
+
+
+def roll_out(backbone, h, real, steps):
+    """[n, steps, H]: the latents after the context. Each output of the forecaster goes back in
+    as the next latent, at the mean norm of h over the real patches of its window."""
+    norms = h.float().norm(dim=-1)
+    count = real.sum(1)
+    mean = (norms * real).sum(1) / count.clamp_min(1)
+    scale = torch.where(count > 0, mean, norms.mean(1)).view(-1, 1, 1)
+    seq, rolled = h, []
+    for _ in range(steps):
+        token = backbone.forecaster(seq)[:, -1:]
+        rolled.append(token)
+        fed = token * (scale / token.float().norm(dim=-1, keepdim=True).clamp_min(1e-12))
+        seq = torch.cat([seq, fed.to(seq.dtype)], dim=1)
+    return torch.cat(rolled, dim=1)
+
+
+class Forecaster:
+    """The gluonts predictor of one configuration: B4 with a head, else A2V. B4 forecasts
+    FORECAST_BATCH windows at a time. A pass holds at most the latents of FORECAST_BATCH windows
+    with a horizon as long as the context, so a long horizon gets fewer windows."""
+
+    def __init__(self, backbone, head, horizon, freq, device):
+        self.backbone, self.head, self.horizon, self.device = backbone, head, horizon, device
+        self.labels = data.freq_labels(freq)
+        if head is None:
+            self.size, self.batch = M.INFERENCE_SIZE[M.frequency_class(freq)], 1
+        else:
+            n_ctx = CONTEXT // P
+            self.steps = math.ceil(horizon / P)
+            self.batch = max(1, min(FORECAST_BATCH,
+                                    2 * FORECAST_BATCH * n_ctx // (n_ctx + self.steps)))
+
+    def predict(self, dataset):
+        items = []
+        for item in dataset:
+            items.append(item)
+            if len(items) == self.batch:
+                yield from self.forecasts(items)
+                items = []
+        if items:
+            yield from self.forecasts(items)
+
+    def forecasts(self, items):
+        x = torch.stack([context(item) for item in items]).to(self.device)
+        raw = self.b4(x) if self.head is not None else self.a2v(x)
+        for item, quantiles in zip(items, raw):
+            quantiles = quantiles[:, :, 0].astype(np.float64)
+            quantiles = np.nan_to_num(quantiles, nan=0.0, posinf=0.0, neginf=0.0)
+            # The median is the mean forecast too.
+            yield QuantileForecast(np.concatenate([quantiles[Q // 2:Q // 2 + 1], quantiles]),
+                                   start_date=forecast_start(item),
+                                   forecast_keys=["mean"] + [str(q) for q in LEVELS],
+                                   item_id=item.get("item_id", None))
+
+    def ids(self, n):
+        return [torch.full((n,), i, dtype=torch.long, device=self.device) for i in self.labels]
+
+    @torch.no_grad()
+    def b4(self, x):
+        """[n, 9, horizon, 1]: the quantiles of n windows. The resblock head decodes the rolled
+        latents alone. The other heads read the context too (the attention head through a causal
+        mask): the positions after the context are the forecast."""
+        backbone, (n, T_raw, _) = self.backbone, x.shape
+        norm = backbone.rev_norm
+        x_norm = norm(x, T_raw) if isinstance(norm, M.MeanStdNorm) else norm(x)
+        h = encode(backbone, backbone.inputs(x_norm, *self.ids(n)))
+        real = ~M.patch_padding(norm.pad_mask, P)[:, :, 0]
+        seq = torch.cat([h, roll_out(backbone, h, real, self.steps)], dim=1)
+        T = h.shape[1]
+        out = self.head(seq[:, T:]) if isinstance(self.head, ResBlockHead) else self.head(seq)[:, T:]
+        values = out.movedim(1, -2).reshape(n, 1, Q, -1)[..., :self.horizon]
+        # The statistics of the normaliser at the last value of the context of each window.
+        stdev, mean = (t[:, -1, :].reshape(n, 1, 1, 1) for t in (norm.stdev, norm.mean))
+        values = values * stdev.clamp(min=1e-5) + mean
+        return values.permute(0, 2, 3, 1).cpu().numpy()
+
+    @torch.no_grad()
+    def a2v(self, x):
+        """[1, 9, horizon, 1] of one window. The value head of the patch size of the frequency
+        gives 9 quantiles of the next patch. Its median goes on the end of the context, and the
+        context drops as many values at its start."""
+        backbone, size, out, left = self.backbone, self.size, [], self.horizon
+        value_head = backbone.value_heads[str(size)]
+        while left > 0:
+            f, _, _ = backbone(backbone.inputs(backbone.rev_norm(x), *self.ids(1), patch=size))
+            # The head reads each position, as the paper eval did. The last one is the forecast.
+            q = value_head(f[:, :, 0]).unflatten(-1, (Q, size))[:, -1]
+            q = q * backbone.rev_norm.stdev[:, -1:, :].clamp(min=1e-5) + backbone.rev_norm.mean[:, -1:, :]
+            out.append(q[..., :min(size, left)].cpu())
+            left -= size
+            if left > 0:
+                x = torch.cat([x[:, size:], q[:, Q // 2, :size].T.unsqueeze(0)], dim=1)
+        return torch.cat(out, dim=-1).permute(1, 2, 0).numpy()[None]
+
+
+# ----------------------------------------------------------------------------- the run
+
+def summary(scores, path):
+    """summary.txt: the MASE of each configuration over the seasonal naive, then GM-MASE and
+    GM-CRPS over the configurations with a naive value."""
+    with open(NAIVE) as f:
+        naive = {row["dataset"]: row for row in csv.DictReader(f)}
+    lines = [f"{'Config':<45} {'MASE':>8} {'SN_MASE':>8} {'Relative':>10}"]
+    logs = {"MASE[0.5]": [], "mean_weighted_sum_quantile_loss": []}
+    for name, res in sorted(scores.items()):
+        sn = float(naive[name]["eval_metrics/MASE[0.5]"]) if name in naive else float("nan")
+        lines.append(f"{name:<45} {res['MASE[0.5]']:>8.4f} {sn:>8.4f} {res['MASE[0.5]'] / sn:>10.4f}")
+        if sn > 0:
+            for column, values in logs.items():
+                values.append(np.log(res[column] / float(naive[name][f"eval_metrics/{column}"])))
+    for label, column in (("GM-MASE", "MASE[0.5]"), ("GM-CRPS", "mean_weighted_sum_quantile_loss")):
+        lines.append(f"{label} ({len(logs[column])} configs): {np.exp(np.mean(logs[column])):.4f}")
+    with open(path, "w") as f:
+        f.write("\n".join(lines) + "\n")
+    print("\n".join(lines[-2:]), flush=True)
+
+
+def main(argv=None):
+    started, args = time.time(), parse_args(argv)
+    if not args.data:
+        raise SystemExit("give --data <the GIFT-Eval data folder>, or set GIFT_EVAL")
+    os.environ["GIFT_EVAL"] = args.data   # the library reads its folder from this variable
+    fast_gluonts()
+    device = torch.device(args.device)
+    backbone = M.load_backbone(args.backbone, device, "fp32")   # the precision of the paper scores
+    head = None if args.head is None else load_head(args.head, backbone.width).to(device)
+    if head is None and backbone.value_heads is None:
+        raise SystemExit("this backbone has no value head: give --head")
+    os.makedirs(args.out, exist_ok=True)
+    path, scores = os.path.join(args.out, "all_results.csv"), {}
+    if args.resume and os.path.exists(path):
+        with open(path) as f:
+            rows = list(csv.reader(f))[1:]
+        scores = {row[0]: dict(zip(COLUMNS, map(float, row[2:2 + len(COLUMNS)]))) for row in rows}
+    with open(path, "a" if scores else "w", newline="") as f:
+        writer = csv.writer(f)
+        if not scores:
+            writer.writerow(["dataset", "model"] + [f"eval_metrics/{c}" for c in COLUMNS]
+                            + ["domain", "num_variates"])
+        for dataset_name, term in configs(args.configs):
+            t0 = time.time()
+            name, key = config_name(dataset_name, term)
+            if name in scores:      # --resume: scored before
+                continue
+            multivariate = Dataset(name=dataset_name, term=term, to_univariate=False).target_dim > 1
+            dataset = Dataset(name=dataset_name, term=term, to_univariate=multivariate)
+            forecaster = Forecaster(backbone, head, dataset.prediction_length, dataset.freq, device)
+            res = evaluate_model(forecaster, test_data=dataset.test_data, metrics=METRICS,
+                                 batch_size=512, axis=None, mask_invalid_label=True,
+                                 allow_nan_forecast=False, seasonality=get_seasonality(dataset.freq))
+            scores[name] = {c: res[c][0] for c in COLUMNS}
+            domain, _, variates = DATASETS[key]
+            writer.writerow([name, MODEL_NAME] + [res[c][0] for c in COLUMNS] + [domain, variates])
+            f.flush()
+            print(f"{name:<45} MASE={scores[name]['MASE[0.5]']:8.4f}  ({time.time() - t0:.1f} s)", flush=True)
+    summary(scores, os.path.join(args.out, "summary.txt"))
+    print(f"{len(scores)} configurations in {time.time() - started:.0f} s", flush=True)
+
+
+if __name__ == "__main__":
+    main()

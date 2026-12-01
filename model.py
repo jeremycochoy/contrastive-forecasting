@@ -1,0 +1,584 @@
+"""The backbone: a patch encoder, a causal encoder, a causal forecaster, and an EMA teacher.
+
+A window of values [B, T_raw, 1] becomes T patches. The patch encoder (a GRU over the values
+of a patch) gives e. The encoder layers give h. The forecaster layers read h and give f, the
+forecast of the next h. The teacher is an EMA copy of the patch encoder and of the encoder
+layers. The module names are the names of the paper checkpoints, so each paper save loads.
+"""
+import copy
+import functools
+import math
+import re
+from collections import OrderedDict
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from torch.utils.checkpoint import checkpoint
+
+DTYPES = {"fp32": torch.float32, "fp16": torch.float16, "bf16": torch.bfloat16}
+
+
+def autocast(dtype):
+    """The precision of a part of the model. The contexts nest: a layer sets fp32 for its
+    residual stream, and its attention, feed-forward and convolution set their own dtype."""
+    if dtype == "fp32":
+        return torch.amp.autocast("cuda", enabled=False)
+    return torch.amp.autocast("cuda", dtype=DTYPES[dtype], enabled=True)
+
+
+@functools.lru_cache(maxsize=64)
+def causal_mask(T, device=None):
+    """[T, T]: 0 on and below the diagonal, -inf above. One copy for each T and device: a new copy
+    from the CPU at each call would make the CPU wait for the GPU."""
+    mask = (torch.triu(torch.ones(T, T, device=device)) == 1).transpose(0, 1)
+    return mask.float().masked_fill(mask == 0, float("-inf")).masked_fill(mask == 1, 0.0)
+
+
+# ----------------------------------------------------------------------------- normalisation
+
+def leading_zero_count(x):
+    """The count of zeros before the first nonzero value of each series, [B, 1, C]."""
+    nonzero = x != 0
+    first = nonzero.float().argmax(dim=1, keepdim=True)
+    return torch.where(nonzero.any(dim=1, keepdim=True), first, torch.full_like(first, x.shape[1]))
+
+
+def zero_union_padding(values, *sources):
+    """``values`` with the longest left padding of ``sources`` set to 0 (mixup)."""
+    z = torch.stack([leading_zero_count(s) for s in sources]).amax(dim=0)
+    t = torch.arange(values.shape[1], device=values.device).view(1, -1, 1)
+    return values.masked_fill(t < z, 0.0)
+
+
+def patch_padding(pad_mask, W):
+    """[B, T_raw, C] padding of the values -> [B, T, C]: a patch is padding when each value is."""
+    B, T_raw, C = pad_mask.shape
+    return pad_mask.reshape(B, T_raw // W, W, C).all(dim=2)
+
+
+class EWMNorm(nn.Module):
+    """The EWMA normaliser. The statistics start from the first patch of real values and skip
+    the left zero padding of the stream. The padding stays 0. The span is 128 values."""
+
+    def __init__(self, span=128, patch_size=16, eps=1e-5):
+        super().__init__()
+        self.alpha, self.patch_size, self.eps = 2.0 / (span + 1.0), patch_size, eps
+        self.register_buffer("leading_zero_pad", torch.ones((), dtype=torch.bool))
+        self.mean = self.stdev = self.pad_mask = self.start_mask = None
+
+    def forward(self, x):
+        with autocast("fp32"):
+            T = x.shape[1]
+            z = leading_zero_count(x)
+            t = torch.arange(T, device=x.device).view(1, T, 1)
+            xs = x.gather(1, (t + z).clamp(max=T - 1)).to(torch.float64)
+            n_real, W = T - z, self.patch_size
+            head = xs[:, :W]
+            keep = (torch.arange(head.shape[1], device=xs.device).view(1, -1, 1) < n_real).to(xs.dtype)
+            count = keep.sum(dim=1, keepdim=True).clamp(min=1)
+            init_mean = (head * keep).sum(dim=1, keepdim=True) / count
+            init_var = ((head - init_mean) ** 2 * keep).sum(dim=1, keepdim=True) / count
+            steps = torch.arange(T, device=x.device, dtype=torch.float64)
+            decay = ((1.0 - self.alpha) ** steps).view(1, T, 1)
+            inv_decay, shift = 1.0 / decay, decay * (1.0 - self.alpha)
+            mean = self.alpha * torch.cumsum(xs * inv_decay, dim=1) * decay + shift * init_mean
+            var = self.alpha * torch.cumsum((xs - mean) ** 2 * inv_decay, dim=1) * decay + shift * init_var
+            back = (t - z).clamp(min=0)
+            self.mean = mean.gather(1, back).to(x.dtype).detach()
+            self.stdev = torch.sqrt(var.gather(1, back)).to(x.dtype).detach()
+            self.pad_mask, self.start_mask = t < z, t < z + W
+            x = (x - self.mean) / self.stdev.clamp(min=self.eps)
+            return x.masked_fill(self.pad_mask, 0.0)
+
+
+class MeanStdNorm(nn.Module):
+    """The instance normalisation of ablation row 4: one mean and one standard deviation over the
+    context of each window, which ends at ``context_end``. No value after the context enters
+    them (the mean/std scaling of Moirai 1.0, in float64)."""
+
+    def __init__(self):
+        super().__init__()
+        self.register_buffer("mean_std_scaling", torch.ones((), dtype=torch.bool))
+        self.register_buffer("leading_zero_pad", torch.ones((), dtype=torch.bool))
+        self.mean = self.stdev = self.pad_mask = None
+
+    def forward(self, x, context_end):
+        t = torch.arange(x.shape[1], device=x.device).view(1, -1, 1)
+        pad = t < leading_zero_count(x)
+        x64, obs = x.to(torch.float64), (~pad & (t < context_end)).to(torch.float64)
+        div = lambda a, b: a / torch.where(b == 0, torch.ones_like(b), b)
+        n = obs.sum(dim=1, keepdim=True)
+        loc = div((x64 * obs).sum(dim=1, keepdim=True), n)
+        var = div((((x64 - loc) ** 2) * obs).sum(dim=1, keepdim=True), n - 1)
+        self.mean, self.stdev, self.pad_mask = loc.float(), torch.sqrt(var + 1e-5).float(), pad
+        return ((x - self.mean) / self.stdev).masked_fill(pad, 0.0)
+
+
+# ----------------------------------------------------------------------------- patch encoders
+
+class GRUEncoder(nn.Module):
+    """Each patch is a sequence of W values for a bidirectional GRU of 2 layers. The last
+    hidden states, a projection and a skip of the patch give e. The GRU of the student runs
+    under a gradient checkpoint, as in the paper runs (at batch 256: 16,384 sequences of a patch)."""
+
+    def __init__(self, W, H, hidden=128):
+        super().__init__()
+        self.W, self.dtype = W, "fp32"   # load_backbone sets the precision of a frozen pass
+        self.gru = nn.GRU(input_size=1, hidden_size=hidden, num_layers=2, batch_first=True,
+                          bidirectional=True)
+        self.proj = nn.Linear(hidden * 2, H)
+        self.skip = nn.Linear(W, H)
+        self.layer_norm = nn.LayerNorm(H)
+
+    def last_hidden(self, flat):
+        _, hidden = self.gru(flat)
+        return torch.cat([hidden[-2], hidden[-1]], dim=-1)
+
+    def forward(self, x):                                   # x: [B, T, C, W]
+        with autocast(self.dtype):
+            flat = x.reshape(-1, self.W, 1)
+            if self.training:
+                h = checkpoint(self.last_hidden, flat, use_reentrant=False)
+            else:
+                h = self.last_hidden(flat)
+            h = self.proj(h).reshape(*x.shape[:-1], -1)
+            return self.layer_norm(h + self.skip(x))
+
+
+class TimesFMEncoder(nn.Module):
+    """The residual block of TimesFM as the patch encoder (ablation row 6). No layer norm."""
+
+    def __init__(self, W, H):
+        super().__init__()
+        self.hidden_layer = nn.Sequential(nn.Linear(W, H), nn.SiLU())
+        self.output_layer = nn.Linear(H, H)
+        self.residual_layer = nn.Linear(W, H)
+
+    def forward(self, x):
+        return self.output_layer(self.hidden_layer(x)) + self.residual_layer(x)
+
+
+class EncoderBank(nn.Module):
+    """One patch encoder for each patch size (the Moirai-style model). The input width names
+    the patch size: P values and the 6 values of the time-scale embedding."""
+
+    def __init__(self, encoders, tail):
+        super().__init__()
+        self.tail = tail
+        self.encoders = nn.ModuleDict({str(p): encoders[p] for p in sorted(encoders)})
+
+    def forward(self, x):
+        return self.encoders[str(x.shape[-1] - self.tail)](x)
+
+
+class LabelEmbedding(nn.Module):
+    """A small table of the frequency or the seasonality ids (3 values for each id)."""
+
+    def __init__(self, n, dim):
+        super().__init__()
+        self.embedding = nn.Embedding(n, dim)
+        nn.init.normal_(self.embedding.weight, std=0.02)
+
+    def forward(self, ids):
+        return self.embedding(ids)
+
+
+# ----------------------------------------------------------------------------- transformer layer
+
+class CausalConv(nn.Module):
+    """A depthwise causal convolution over the patches, padded on the left."""
+
+    def __init__(self, d, kernel):
+        super().__init__()
+        self.kernel = kernel
+        self.conv = nn.Conv1d(d, d, kernel_size=kernel, groups=d, bias=False)
+
+    def forward(self, x):
+        return self.conv(F.pad(x, (self.kernel - 1, 0)))
+
+
+class Layer(nn.Module):
+    """A pre-norm causal transformer layer. The convolution feeds the attention input only.
+    QK-norm and an RMS norm of the attention output. The residual stream is fp32. The
+    attention, the feed-forward net and the convolution run in ``dtype``. ``attn_scale`` and
+    ``branch_scale`` come from muP (None: no muP)."""
+
+    def __init__(self, d, nhead, dropout=0.1, conv=3, dtype="bf16"):
+        super().__init__()
+        self.nhead, self.dtype, self.p = nhead, dtype, dropout
+        self.attn_scale = self.branch_scale = None
+        self.self_attn = nn.MultiheadAttention(d, nhead, dropout=dropout, batch_first=True, bias=False)
+        self.q_norm = nn.RMSNorm(d // nhead)
+        self.k_norm = nn.RMSNorm(d // nhead)
+        self.attn_out_rms = nn.RMSNorm(d)
+        self.linear1 = nn.Linear(d, 4 * d, bias=False)
+        self.dropout = nn.Dropout(dropout)
+        self.linear2 = nn.Linear(4 * d, d, bias=False)
+        self.norm1 = nn.LayerNorm(d, bias=False)
+        self.norm2 = nn.LayerNorm(d, bias=False)
+        self.dropout1 = nn.Dropout(dropout)
+        self.dropout2 = nn.Dropout(dropout)
+        self.depthwise_conv = CausalConv(d, conv) if conv > 0 else None
+
+    def set_scales(self, attn_scale=None, branch_scale=None):
+        """The muP scales. They are buffers, so a save holds them."""
+        device = self.self_attn.in_proj_weight.device
+        if attn_scale is not None:
+            self.register_buffer("attn_logit_scale", torch.tensor(float(attn_scale), device=device))
+            self.attn_scale = float(attn_scale)
+        if branch_scale is not None:
+            self.register_buffer("residual_branch_scale", torch.tensor(float(branch_scale), device=device))
+            self.branch_scale = float(branch_scale)
+
+    def branch(self, out):
+        return out if self.branch_scale is None else out * self.branch_scale
+
+    def attention(self, x, mask):
+        B, T, d = x.shape
+        hd = d // self.nhead
+        mha = self.self_attn
+        with autocast(self.dtype):
+            q, k, v = F.linear(x, mha.in_proj_weight, mha.in_proj_bias).split(d, dim=-1)
+            q, k, v = (t.view(B, T, self.nhead, hd).transpose(1, 2) for t in (q, k, v))
+            q, k = self.q_norm(q).to(v.dtype), self.k_norm(k).to(v.dtype)
+            if mask.dim() == 3:                             # DropKey: [B * nhead, T, T]
+                mask = mask.reshape(B, self.nhead, T, T)
+            out = F.scaled_dot_product_attention(
+                q, k, v, attn_mask=mask.to(v.dtype), dropout_p=self.p if self.training else 0.0,
+                scale=self.attn_scale)
+            out = F.linear(out.transpose(1, 2).reshape(B, T, d), mha.out_proj.weight, mha.out_proj.bias)
+        return self.dropout1(self.attn_out_rms(out.float()))
+
+    def forward(self, x, mask):
+        with autocast("fp32"):
+            y = x
+            if self.depthwise_conv is not None:
+                with autocast(self.dtype):
+                    y = self.depthwise_conv(x.transpose(1, 2)).transpose(1, 2)
+                y = y.float()
+            x = x + self.branch(self.attention(self.norm1(y), mask))
+            y = self.norm2(x)
+            with autocast(self.dtype):
+                y = self.linear2(self.dropout(F.gelu(self.linear1(y))))
+            return x + self.branch(self.dropout2(y.float()))
+
+
+# ----------------------------------------------------------------------------- the backbone
+
+class Stack(nn.Module):
+    """The patch encoder, the encoder layers and the forecaster layers. Its name in a save is
+    ``transformer``."""
+
+    def __init__(self, patch_encoder, d, nhead, n_encoder, n_forecaster, dropout, conv, dtype):
+        super().__init__()
+        self.input_to_latent = patch_encoder
+        self.encoder_layers = nn.ModuleList(
+            [Layer(d, nhead, dropout, conv, dtype) for _ in range(n_encoder)])
+        self.layers = nn.ModuleList(
+            [Layer(d, nhead, dropout, conv, dtype) for _ in range(n_forecaster)])
+
+
+class Backbone(nn.Module):
+    """The model of the paper. ``sphere``: each latent e, h and f at the norm sqrt(width).
+    ``patch_sizes``: the 5 patch sizes of the Moirai-style model, with a value head each.
+    make_teacher() adds the EMA teacher."""
+
+    def __init__(self, width=320, heads=8, encoder_layers=6, forecaster_layers=6, patch=16,
+                 patch_sizes=(), patch_embedding="gru", dropout=0.1, dropkey=0.7, conv=3,
+                 dtype="bf16", sphere=True, n_freqs=15, n_seasonalities=10,
+                 label_dim=3, value_quantiles=0, norm="ewma"):
+        super().__init__()
+        self.width, self.nhead, self.W, self.dropkey = width, heads, patch, dropkey
+        self.patch_sizes = tuple(sorted(patch_sizes)) or (patch,)
+        self.value_heads = None
+        if value_quantiles:
+            self.value_heads = nn.ModuleDict(
+                {str(p): nn.Linear(width, value_quantiles * p) for p in self.patch_sizes})
+        self.rev_norm = EWMNorm(patch_size=patch) if norm == "ewma" else MeanStdNorm()
+        self.freq_embedding = LabelEmbedding(n_freqs, label_dim)
+        self.seasonality_embedding = LabelEmbedding(n_seasonalities, label_dim)
+        make = {"gru": GRUEncoder, "timesfm": TimesFMEncoder}[patch_embedding]
+        tail = 2 * label_dim
+        if patch_sizes:
+            self.encoder = EncoderBank({p: make(p + tail, width) for p in self.patch_sizes}, tail)
+        else:
+            self.encoder = make(patch + tail, width)
+        # The patch encoder has 2 names in a save: encoder.* and transformer.input_to_latent.*
+        self.transformer = Stack(self.encoder, width, heads, encoder_layers, forecaster_layers,
+                                 dropout, conv, dtype)
+        self.sphere_on = sphere
+        if sphere:
+            self.transformer.register_buffer("latent_sphere", torch.ones(()))
+        # The paper runs built an unused channel-mixing module here, with 2 random matrices.
+        # Draw them: the random numbers of each later step then stay those of the paper runs.
+        torch.randn(width, width), torch.randn(width, width)
+
+    def make_teacher(self):
+        """The EMA teacher: a copy of the patch encoder and of the encoder layers. It takes no
+        gradient and stays in eval mode (no DropKey, no dropout)."""
+        self.teacher_input_to_latent = copy.deepcopy(self.transformer.input_to_latent)
+        self.teacher_encoder_layers = copy.deepcopy(self.transformer.encoder_layers)
+        for p in [*self.teacher_input_to_latent.parameters(), *self.teacher_encoder_layers.parameters()]:
+            p.requires_grad_(False)
+
+    def train(self, mode=True):
+        super().train(mode)
+        if hasattr(self, "teacher_encoder_layers"):
+            self.teacher_input_to_latent.eval()
+            self.teacher_encoder_layers.eval()
+        return self
+
+    def sphere(self, x):
+        if not self.sphere_on:
+            return x
+        x32 = x.float()
+        radius = math.sqrt(x.shape[-1])
+        return (x32 * (radius / x32.norm(dim=-1, keepdim=True).clamp_min(1e-12))).to(x.dtype)
+
+    def inputs(self, x_norm, freq_ids, seasonality_ids, freq_embs=None, seasonality_embs=None,
+               patch=None):
+        """[B, T_raw, C] -> [B, T, C, P + 6]: the patches and the 2 label embeddings. Mixup
+        gives the embeddings, else the ids give them."""
+        B, T_raw, C = x_norm.shape
+        P = patch or self.W
+        x = x_norm.view(B, T_raw // P, P, C).permute(0, 1, 3, 2)
+        for table, ids, embs in ((self.freq_embedding, freq_ids, freq_embs),
+                                 (self.seasonality_embedding, seasonality_ids, seasonality_embs)):
+            embs = table(ids) if embs is None else embs
+            x = torch.cat([x, embs.view(B, 1, 1, -1).expand(B, x.shape[1], C, embs.shape[-1])], dim=-1)
+        return x
+
+    def dropkey_mask(self, T, N, device):
+        """The causal mask of the encoder layers, with each key below the diagonal dropped with
+        the probability ``dropkey``. One draw for each row, shared by the heads and the layers."""
+        causal = causal_mask(T, device)
+        below = torch.tril(torch.ones(T, T, device=device, dtype=torch.bool), diagonal=-1)
+        drop = (torch.rand(N, T, T, device=device) < self.dropkey) & below.unsqueeze(0)
+        mask = torch.where(drop, torch.tensor(float("-inf"), device=device),
+                           causal.unsqueeze(0).expand(N, -1, -1))
+        return mask.unsqueeze(1).expand(-1, self.nhead, -1, -1).reshape(N * self.nhead, T, T)
+
+    def forward(self, xr):
+        """[B, T, C, P + 6] -> (f, h, e), each [B, T, C, H]. f is the forecast of the next h."""
+        e = self.transformer.input_to_latent(xr)
+        B, T, C, H = e.shape
+        x = self.sphere(e).permute(0, 2, 1, 3).reshape(B * C, T, H)
+        mask = causal_mask(T, x.device)
+        if self.training and self.dropkey > 0:
+            mask = self.dropkey_mask(T, B * C, x.device)
+        for layer in self.transformer.encoder_layers:
+            x = layer(x, mask)
+        x = x.float()
+        h = x.clone()
+        f = self.forecaster(x)
+        unflat = lambda t: t.reshape(B, C, T, H).permute(0, 2, 1, 3)
+        return unflat(f), unflat(h), e
+
+    def forecaster(self, x):
+        """The forecaster layers on [B * C, T, H], at the sphere in and out. In training, each
+        layer but the last runs under a gradient checkpoint, as in the paper runs."""
+        mask = causal_mask(x.shape[1], x.device)
+        x = self.sphere(x)
+        n = len(self.transformer.layers)
+        for i, layer in enumerate(self.transformer.layers):
+            if self.training and x.requires_grad and i < n - 1:
+                x = checkpoint(layer, x, mask, use_reentrant=False)
+            else:
+                x = layer(x, mask)
+        return self.sphere(x.float())
+
+    @torch.no_grad()
+    def teacher(self, xr):
+        """The targets h of the teacher: the full context, no DropKey, no dropout."""
+        x = self.sphere(self.teacher_input_to_latent(xr))
+        B, T, C, H = x.shape
+        x = x.permute(0, 2, 1, 3).reshape(B * C, T, H).float()
+        mask = causal_mask(T, x.device)
+        for layer in self.teacher_encoder_layers:
+            x = layer(x, mask)
+        return x.float().reshape(B, C, T, H).permute(0, 2, 1, 3)
+
+    @torch.no_grad()
+    def update_teacher(self, tau):
+        """theta_T <- tau * theta_T + (1 - tau) * theta_S. At tau = 0 the teacher takes the
+        student weights (ablation row 11)."""
+        teacher = [*self.teacher_input_to_latent.parameters(), *self.teacher_encoder_layers.parameters()]
+        student = [*self.transformer.input_to_latent.parameters(),
+                   *self.transformer.encoder_layers.parameters()]
+        for t, s in zip(teacher, student):
+            if tau == 0.0:
+                t.copy_(s)
+            else:
+                t.mul_(tau).add_(s.detach(), alpha=1.0 - tau)
+
+    def rollout(self, f, scale, depth):
+        """f^(1) .. f^(depth): the forecaster on its own output. Each copy goes back in at the
+        norm ``scale`` [B, 1, C, 1], the mean norm of h over the real patches of its window."""
+        B, T, C, H = f.shape
+        seq = f.permute(0, 2, 1, 3).reshape(B * C, T, H)
+        norm = scale.permute(0, 2, 1, 3).reshape(B * C, 1, 1).to(seq.dtype)
+        out = []
+        for _ in range(depth):
+            seq = self.forecaster(seq * (norm / seq.norm(dim=-1, keepdim=True).clamp_min(1e-12)))
+            out.append(seq.reshape(B, C, T, H).permute(0, 2, 1, 3))
+        return out
+
+
+def window_latent_norm(latents, pad):
+    """[B, 1, C, 1]: the mean norm of the latents over the real patches of each window."""
+    norms = latents.detach().float().norm(dim=-1)
+    real = ~pad.to(norms.device)
+    count = real.sum(1, keepdim=True)
+    mean_real = (norms * real).sum(1, keepdim=True) / count.clamp_min(1)
+    return torch.where(count > 0, mean_real, norms.mean(1, keepdim=True)).unsqueeze(-1)
+
+
+# ----------------------------------------------------------------------------- muP
+
+HIDDEN, OUTPUT, INPUT, FIXED = "hidden", "output", "input", "fixed"
+
+
+def mup_rules(model, base, delta):
+    """{name: (class, fan-in multiplier, the weight of a bias)} of each parameter. The class
+    comes from the shapes at the base width and at 2 times the base width."""
+    ref = [{n: tuple(p.shape) for n, p in m.named_parameters()} for m in (base, delta)]
+    rules = OrderedDict()
+    for mod_name, module in model.named_modules():
+        for name, p in module.named_parameters(recurse=False):
+            full = f"{mod_name}.{name}" if mod_name else name
+            shapes = (tuple(p.shape), ref[0][full], ref[1][full])
+            if isinstance(module, (nn.Linear, nn.Conv1d)) and name == "bias":
+                w = module.weight
+                m_in = math.prod(w.shape[1:]) / math.prod(ref[0][f"{mod_name}.weight"][1:])
+                rules[full] = (mup_class(shapes, (0,), ()), m_in, f"{mod_name}.weight")
+                continue
+            if p.dim() < 2:
+                out_dims, in_dims = tuple(range(p.dim())), ()
+            elif isinstance(module, nn.Embedding):
+                out_dims, in_dims = (1,), (0,)
+            else:
+                out_dims, in_dims = (0,), tuple(range(1, p.dim()))
+            m_in = (math.prod(shapes[0][d] for d in in_dims) / math.prod(shapes[1][d] for d in in_dims)
+                    if in_dims else 1.0)
+            rules[full] = (mup_class(shapes, out_dims, in_dims), m_in, None)
+    return rules
+
+
+def mup_class(shapes, out_dims, in_dims):
+    scales = lambda d: shapes[0][d] != shapes[1][d] or shapes[2][d] != shapes[1][d]
+    out_scales, in_scales = any(scales(d) for d in out_dims), any(scales(d) for d in in_dims)
+    if out_scales and in_scales:
+        return HIDDEN
+    return OUTPUT if in_scales else INPUT if out_scales else FIXED
+
+
+def mup_setup(model, config, base_width=64, base_layers=3, init_input=0.3, init_output=0.0):
+    """muP with a base width (Tensor Programs V) and the depth rule of CompleteP (base 3 layers):
+    the init scales, the attention logit scale and the residual branch scale. Returns
+    {name: (lr multiplier, weight decay multiplier)} of each parameter."""
+    with torch.random.fork_rng(devices=[]), torch.device("meta"):
+        base = Backbone(**dict(config, width=base_width))
+        delta = Backbone(**dict(config, width=2 * base_width))
+    rules = mup_rules(model, base, delta)
+    stacks = {"transformer.encoder_layers.": len(model.transformer.encoder_layers),
+              "transformer.layers.": len(model.transformer.layers)}
+    last = {f"{s}{n - 1}.{w}" for s, n in stacks.items() if n
+            for w in ("self_attn.out_proj.weight", "linear2.weight")}
+    params = dict(model.named_parameters())
+    with torch.no_grad():
+        for name, (kind, m_in, bias_of) in rules.items():
+            if bias_of is not None:
+                scale = math.sqrt(m_in)
+            elif params[name].dim() < 2:
+                scale = 1.0
+            elif name in last or kind == OUTPUT:
+                scale = init_output / math.sqrt(m_in) if kind == OUTPUT else init_output
+            elif kind == HIDDEN:
+                scale = 1.0
+            elif kind == INPUT and not name.startswith(tuple(stacks)):
+                scale = init_input
+            else:
+                scale = 1.0
+            if scale != 1.0:
+                params[name].mul_(scale)
+    hd, base_hd = config["width"] // config["heads"], base_width // config["heads"]
+    for stack, n in ((model.transformer.encoder_layers, len(model.transformer.encoder_layers)),
+                     (model.transformer.layers, len(model.transformer.layers))):
+        for layer in stack:
+            layer.set_scales(attn_scale=math.sqrt(base_hd) / hd if hd != base_hd else None,
+                             branch_scale=base_layers / n if n != base_layers else None)
+    return {name: ((1.0 / m_in, m_in) if kind in (HIDDEN, OUTPUT) and bias_of is None else (1.0, 1.0))
+            for name, (kind, m_in, bias_of) in rules.items()}
+
+
+# ----------------------------------------------------------------------------- Moirai patch sizes
+
+PATCH_SIZES = (8, 16, 32, 64, 128)
+# The patch sizes that a series of each frequency class can take in training (uni2ts
+# DefaultPatchSizeConstraints), and its one size at inference.
+TRAIN_RANGE = {"S": (64, 128), "T": (32, 128), "H": (32, 64), "D": (16, 32), "B": (16, 32),
+               "W": (16, 32), "M": (8, 32), "Q": (8, 8), "Y": (8, 8), None: (8, 128)}
+INFERENCE_SIZE = {"S": 128, "T": 64, "H": 32, "D": 16, "B": 16, "W": 16, "M": 16, "Q": 8, "Y": 8}
+BASE_CLASS = {"S": "S", "T": "T", "MIN": "T", "H": "H", "BH": "H", "D": "D", "B": "B", "C": "B",
+              "W": "W", "M": "M", "SM": "M", "Q": "Q", "Y": "Y", "A": "Y"}
+
+
+def frequency_class(freq):
+    """The Moirai class of a frequency string ("15T", "W-SUN", "YE-DEC"), or None."""
+    match = re.fullmatch(r"\s*\d*\s*([A-Za-z]+)(?:-\w+)?\s*", str(freq))
+    if match is None or match.group(1) in ("ms", "us", "ns"):
+        return None
+    base = match.group(1).upper()
+    for key in (base, base[:-1] if base[-1] in "SE" else None, base[1:],
+                base[1:-1] if base[-1] in "SE" else None):
+        if key in BASE_CLASS:
+            return BASE_CLASS[key]
+    return None
+
+
+def train_sizes(freq):
+    low, high = TRAIN_RANGE[frequency_class(freq)]
+    return tuple(p for p in PATCH_SIZES if low <= p <= high)
+
+
+# ----------------------------------------------------------------------------- a saved backbone
+
+def config_of(state):
+    """The Backbone arguments of a saved state dict (each save of the paper loads): the keys
+    and the shapes give the width, the heads, the layers, the patch embedding, the convolution,
+    the sphere, the normalisation, the patch sizes and the value heads."""
+    keys = state.keys()
+    count = lambda prefix: len({k[len(prefix):].split(".")[0] for k in keys if k.startswith(prefix)})
+    width = state["transformer.encoder_layers.0.norm1.weight"].shape[0]
+    conv = state.get("transformer.encoder_layers.0.depthwise_conv.conv.weight")
+    sizes = sorted(int(k.split(".")[2]) for k in keys if k.startswith("encoder.encoders.") and k.endswith(
+        ("gru.weight_ih_l0", "residual_layer.weight")))
+    heads = [k for k in keys if k.startswith("value_heads.") and k.endswith(".weight")]
+    return dict(width=width, heads=width // state["transformer.encoder_layers.0.q_norm.weight"].shape[0],
+                encoder_layers=count("transformer.encoder_layers."),
+                forecaster_layers=count("transformer.layers."),
+                patch_embedding="gru" if any(".gru." in k for k in keys) else "timesfm",
+                conv=0 if conv is None else conv.shape[-1], sphere="transformer.latent_sphere" in keys,
+                norm="instance" if "rev_norm.mean_std_scaling" in keys else "ewma", patch_sizes=tuple(sizes),
+                value_quantiles=state[heads[0]].shape[0] // int(heads[0].split(".")[1]) if heads else 0)
+
+
+def load_backbone(path, device="cpu", dtype="fp32"):
+    """A saved backbone, in eval mode. ``dtype``: the precision of its pass. The heads and the
+    scores of the paper read fp32. fp16 runs the GRU, the attention, the feed-forward net and
+    the convolution in fp16: the frozen pass of the head without attention."""
+    state = torch.load(path, map_location="cpu", weights_only=False)
+    state = {k: v for k, v in state.items() if not k.startswith("channel_mixing_module.")}
+    model = Backbone(**config_of(state), dtype=dtype)
+    for module in model.modules():
+        if isinstance(module, GRUEncoder):
+            module.dtype = dtype
+    for name, layer in model.named_modules():
+        if isinstance(layer, Layer):
+            layer.set_scales(state.get(f"{name}.attn_logit_scale"),
+                             state.get(f"{name}.residual_branch_scale"))
+    if any(k.startswith("teacher_") for k in state):
+        model.make_teacher()
+    model.load_state_dict(state)
+    return model.to(device).eval()

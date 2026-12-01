@@ -5,16 +5,9 @@
 - Two RTX 4090 GPUs (24GB each). Pick the most free GPU at runtime.
 
 ## Checkpoint Safety Rules
-1. **After any long training run completes**, immediately copy the best checkpoint to a clearly named permanent file (e.g., `20L_H1024_2M_final.pth`). Never rely on `_best.pth` or periodic saves as the only copy.
-2. **Never reuse `--save-path` when resuming training.** Always use a new, distinct path. The code has `safe_save_path()` to catch conflicts, but don't rely on it alone — be explicit.
-3. **Before launching a continuation run**, verify the save path doesn't overlap with any existing checkpoint or its companions (`_best.pth`, `_optimizer.pth`).
-
-## Training Conventions
-- Contrastive backbone: `train_contrastive_v2.py`
-- Recovery head: `train_parameter_recovery_v2.py` (frozen backbone)
-- Recovery metric: MSE-based improvement ratio (Nx over zero-baseline), 4 AR + 4 MA coefficients
-- Best recovery head: GRU h=128, 2 layers, MSE loss (~676K params)
-- LR scaling for depth: multiply base LR by `sqrt(base_layers / new_layers)` when increasing depth
+1. **After any long training run completes**, immediately copy the final checkpoint (`<run>_final.pth`) to a clearly named permanent file (e.g., `20L_H1024_2M_final.pth`). Never rely on periodic saves as the only copy.
+2. **Never reuse the save path (`--save-dir` and `--run-name`) when resuming training.** Always use a new, distinct path. The code has `run_name()` to catch conflicts (it adds `_r2`), but don't rely on it alone — be explicit.
+3. **Before launching a continuation run**, verify the save path doesn't overlap with any existing checkpoint or its companion `_optimizer.pth`.
 
 ## Git Workflow
 - `master`: base code

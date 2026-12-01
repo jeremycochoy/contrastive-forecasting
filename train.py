@@ -1,0 +1,624 @@
+"""Train a backbone of the paper.
+
+    python3 train.py                          # the default: dark green on the Timestral mix
+    python3 train.py --mix paper              # dark green, the model of the paper
+    python3 train.py --loss contrastive       # the single contrastive loss, tau = 0.3
+    python3 train.py --loss values            # the Moirai-style value-space baseline
+
+Each step: a batch of real and synthetic windows, the forward of the student and of the EMA
+teacher, the loss, one AdamW step, the EMA update. The losses CSV, the numbered saves and the
+resume make a run of 166,000 steps on a rented box safe.
+"""
+import argparse
+import csv
+import math
+import os
+import time
+
+import numpy as np
+import torch
+
+import data
+import loss as L
+import model as M
+
+# The data of a step: the shares of the synthetic rows. A flag on the command line wins over the
+# value of the mix. timestral: the real rows, forked ARMA rows, composite rows, and crossfade
+# rows that blend 2 rows of the step (the Timestral runs). paper: the real rows, forked ARMA
+# rows, and crossfade triplets of real rows (dark green). real: no synthetic row.
+MIXES = {
+    "timestral": dict(arma_ratio=0.0, composite_ratio=0.1, crossfade_ratio=0.1, triplets=0),
+    "paper": dict(arma_ratio=2 / 256, composite_ratio=0.0, crossfade_ratio=0.0, triplets=1),
+    "real": dict(arma_ratio=0.0, composite_ratio=0.0, crossfade_ratio=0.0, triplets=0),
+}
+# The recipe of each loss. A flag on the command line wins over the value of the recipe. These
+# values are not flags: the precision of the attention, the feed-forward net and the convolution,
+# muP, the EMA teacher, the gradient clip (0: none), and tau of the contrastive term. values: the
+# Moirai-style baseline of the paper, with 5 patch sizes and their value heads. It reads none of the
+# flags of LATENT_FLAGS.
+_OURS = dict(width=320, encoder_layers=6, forecaster_layers=6, schedule="constant", latent_sphere="true",
+             ema_tau=0.99995, sigreg_e=1.0, sigreg_h=1.0, negatives=L.NEGATIVES, horizon_weights="equal",
+             precision="bf16", mup=True, teacher=True, grad_clip=0.0)
+LOSSES = {
+    "align": dict(_OURS, align_weight=10.0, rep_weight=0.1, tau=1.0),
+    "contrastive": dict(_OURS, align_weight=0.0, tau=0.3),
+    "values": dict(width=384, encoder_layers=3, forecaster_layers=3, schedule="cosine",
+                   latent_sphere="false", precision="fp32", mup=False, teacher=False, grad_clip=1.0),
+}
+LATENT_FLAGS = ("ema_tau", "sigreg_e", "sigreg_h", "negatives", "horizon_weights", "align_weight",
+                "rep_weight")
+MUP = dict(base_width=64, base_layers=3, init_input=0.3, init_output=0.0)
+EMA_TAU_END = 1.0           # the EMA momentum ramps to 1 over the run
+MIXUP_ALPHA = 0.2
+BETAS, WEIGHT_DECAY = (0.9, 0.98), 0.1
+
+
+def parse_args(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("--steps", type=int, default=166000, help="the length of the run")
+    p.add_argument("--batch-size", type=int, default=256, help="the rows of a step, all kinds together")
+    p.add_argument("--seed", type=int, default=20260520)
+    p.add_argument("--mix", choices=MIXES, default="timestral")
+    p.add_argument("--arma-ratio", type=float, help="the share of forked ARMA rows")
+    p.add_argument("--composite-ratio", type=float, help="the share of composite rows (timestral)")
+    p.add_argument("--crossfade-ratio", type=float, help="the share of crossfade rows (timestral)")
+    p.add_argument("--triplets", type=int, help="the crossfade triplets of a step (paper)")
+    p.add_argument("--mixup-p", type=float, default=0.3)
+    p.add_argument("--loss", choices=LOSSES, default="align")
+    p.add_argument("--width", type=int)
+    p.add_argument("--encoder-layers", type=int)
+    p.add_argument("--forecaster-layers", type=int)
+    p.add_argument("--heads", type=int, default=8)
+    p.add_argument("--patch-embedding", choices=("gru", "timesfm"), default="gru")
+    p.add_argument("--norm", choices=("ewma", "instance"), default="ewma")
+    p.add_argument("--time-scale-embedding", choices=("learned", "zero"), default="learned")
+    p.add_argument("--latent-sphere", choices=("true", "false"))
+    p.add_argument("--conv-kernel", type=int, default=3)
+    p.add_argument("--dropkey", type=float, default=0.7)
+    p.add_argument("--dropout", type=float, default=0.1)
+    p.add_argument("--ema-tau", type=float,
+                   help="the EMA momentum (0.99995). 0: the teacher copies the student")
+    p.add_argument("--sigreg-e", type=float, help="the weight of SIGReg on e (1)")
+    p.add_argument("--sigreg-h", type=float, help="the weight of SIGReg on h (1)")
+    p.add_argument("--align-weight", type=float, help="the weight of L_align at each horizon (align: 10)")
+    p.add_argument("--rep-weight", type=float, help="the weight of L_rep (align: 0.1)")
+    p.add_argument("--negatives", type=lambda s: tuple(s.split(",")),
+                   help="the negative families (all): channels (the other channels of the row), times (the "
+                        "other times of the series), series (each time of the other series), forecasts "
+                        "(the next forecasts), rows (the other rows at the same time). L_rep reads the "
+                        "first 3")
+    p.add_argument("--horizons", type=int, default=4, help="the patches ahead that the loss forecasts")
+    p.add_argument("--horizon-weights", choices=("equal", "halving"),
+                   help="the weight of horizon i, from i = 0: 1 (equal, the default), or 1/2^i (halving)")
+    p.add_argument("--channels", type=int, default=1, help="the windows (channels) of a row")
+    p.add_argument("--lr", type=float, default=1e-3)
+    p.add_argument("--warmup", type=int, default=10000)
+    p.add_argument("--schedule", choices=("constant", "cosine"))
+    p.add_argument("--device", default="cuda")
+    p.add_argument("--run-name", default="run")
+    p.add_argument("--save-dir", default="checkpoints")
+    p.add_argument("--save-every", type=int, default=5000)
+    p.add_argument("--save-at", default="250,1000,166000",
+                   help="more steps with a numbered save <run>_<k>k.pth, one in each block of 1,000 steps")
+    p.add_argument("--log-every", type=int, default=200)
+    p.add_argument("--resume", help="a numbered save; its _optimizer.pth must exist")
+    p.add_argument("--data-root", help="a local copy of GiftEvalPretrain (tests)")
+    p.add_argument("--data-index", help="the record-batch index of --data-root")
+    a = p.parse_args(argv)
+    for k, v in {**MIXES[a.mix], **LOSSES[a.loss]}.items():
+        if getattr(a, k, None) is None:
+            setattr(a, k, v)
+    if a.mix != "paper" and a.triplets:
+        p.error("--triplets needs --mix paper")
+    if a.mix != "timestral" and (a.composite_ratio or a.crossfade_ratio):
+        p.error("--composite-ratio and --crossfade-ratio need --mix timestral")
+    if a.mix == "real" and a.arma_ratio:
+        p.error("--mix real has no synthetic row")
+    if a.horizons < 1 or a.channels < 1:
+        p.error("--horizons and --channels count from 1")
+    if a.loss == "values":
+        given = ["--" + k.replace("_", "-") for k in LATENT_FLAGS if getattr(a, k) is not None]
+        if given:
+            p.error(f"--loss values reads no {', '.join(given)}")
+    if a.loss == "contrastive" and a.rep_weight is not None:
+        p.error("--rep-weight needs --loss align")
+    if not set(a.negatives or ()) <= set(L.NEGATIVES):
+        p.error(f"--negatives: a list of {','.join(L.NEGATIVES)}")
+    if a.loss == "align" and a.rep_weight and not set(a.negatives) & set(L.H_FAMILIES):
+        p.error("L_rep needs channels, times or series in --negatives")
+    if a.loss == "values" and a.norm == "instance":
+        p.error("--loss values reads the EWMA normalisation only")
+    blocks = [int(s) // 1000 for s in a.save_at.split(",") if s]
+    if len(set(blocks)) < len(blocks):
+        p.error("--save-at: 2 steps in one block of 1,000 steps write one file")
+    return a
+
+
+# ----------------------------------------------------------------------------- the step
+
+def sign_flip(x):
+    """Each series times +1 or -1."""
+    B, _, C = x.shape
+    signs = torch.where(torch.rand(B, 1, C, device=x.device) < 0.5,
+                        torch.ones(1, device=x.device), -torch.ones(1, device=x.device))
+    return x * signs
+
+
+def mixup(x, freq_ids, seas_ids, model, p):
+    """With the probability p, each row blends with a random partner row, and the label
+    embeddings blend with the same weight. The longer left padding of the 2 rows stays 0.
+    Returns (x, the 2 blended embeddings, a function that makes them again), or Nones."""
+    if p <= 0 or torch.rand(()).item() >= p:
+        return x, None, None, None
+    a = float(torch.distributions.Beta(MIXUP_ALPHA, MIXUP_ALPHA).sample())
+    idx = torch.randperm(x.shape[0], device=x.device)
+    x_mix = M.zero_union_padding(a * x + (1 - a) * x[idx], x, x[idx])
+
+    def embs():                                  # again on a new graph for each pass of a guard
+        return [a * t(ids) + (1 - a) * t(ids[idx])
+                for t, ids in ((model.freq_embedding, freq_ids), (model.seasonality_embedding, seas_ids))]
+    return x_mix, *embs(), embs
+
+
+def start_window_anchors(start_mask, P):
+    """[B, T, C]: the patches whose next patch starts in the first window of the EWMA."""
+    nxt = start_mask[:, P::P]
+    return torch.cat([nxt, nxt.new_zeros(nxt.shape[0], 1, nxt.shape[2])], dim=1)
+
+
+def instance_inputs(model, x):
+    """Ablation row 4: each window draws the end of its context, from 1 patch to half of its
+    real patches, and the mean and the standard deviation of the context normalise it. A window
+    with less than 2 real patches has no target. Returns (x_norm, the context, the windows with
+    no target)."""
+    B, T_raw, _ = x.shape
+    P, lengths = model.W, T_raw - M.leading_zero_count(x).cpu()
+    u = torch.rand((B, 1, 1), dtype=torch.float64)
+    n = lengths // P
+    ends = (T_raw // P - n + 1 + (u * (n // 2).clamp(min=1)).long()) * P
+    ends = torch.where(lengths < 2 * P, T_raw, ends).to(x.device)
+    target = torch.arange(T_raw, device=x.device).view(1, -1, 1) >= ends
+    return model.rev_norm(x, ends), ~target, ~target.any(dim=1, keepdim=True)
+
+
+def horizon_sum(copies, args, total=None):
+    """total + the copies of a term, one for each horizon j, at the weight 1, or 1/2^j under
+    halving. The sums run in the order of the paper code."""
+    for j, c in enumerate(copies):
+        c = c * 0.5 ** j if args.horizon_weights == "halving" and j else c
+        total = c if total is None else total + c
+    return total
+
+
+def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args):
+    """The loss of --loss align or contrastive, and its terms for the CSV."""
+    if args.norm == "instance":
+        x_norm, start, no_target = instance_inputs(model, x)
+    else:
+        x_norm, start, no_target = model.rev_norm(x), model.rev_norm.start_mask, None
+    xr = model.inputs(x_norm, freq_ids, seas_ids, freq_embs, seas_embs)
+    f, h, e = model(xr)
+    teacher = model.teacher(xr)
+    zero_pad = M.patch_padding(model.rev_norm.pad_mask, model.W)
+    pad = zero_pad | start_window_anchors(start, model.W)
+    if no_target is not None:
+        pad = pad | no_target.expand(-1, pad.shape[1], -1)
+    rollout = model.rollout(f, M.window_latent_norm(h, zero_pad), args.horizons - 1)
+    terms, total = {}, h.new_zeros(())
+    if args.loss == "contrastive":
+        copies = L.contrastive_losses(f, h, teacher, rollout, pad, args.tau, args.negatives)
+        terms = {f"l_joint_d{j}": c for j, c in enumerate(copies)}
+        total = horizon_sum(copies, args)
+    elif args.rep_weight:
+        terms["l_rep"] = L.rep_loss(h, teacher, pad, args.tau, args.negatives)
+        total = args.rep_weight * terms["l_rep"]
+    if args.align_weight:
+        copies = []
+        for j, f_j in enumerate([f] + rollout):
+            T = f_j.shape[1] - j
+            la = L.align_loss(f_j if j == 0 else f_j[:, :T], teacher[:, j:], pad[:, :T])
+            terms[f"l_align_d{j}"] = la
+            copies.append(args.align_weight * la)
+        # The paper code adds the copies of L_align one by one to L_rep, but as one sum to the joint
+        # loss. Each order of the sums keeps the bits of its runs.
+        if args.loss == "align":
+            total = horizon_sum(copies, args, total)
+        else:
+            total = total + horizon_sum(copies, args)
+    for name, weight, z in (("sigreg_e", args.sigreg_e, e), ("sigreg_h", args.sigreg_h, h)):
+        if weight:
+            terms[name] = L.sigreg(z, pad)
+            total = total + weight * terms[name]
+    return total, terms, pad
+
+
+def paper_draw(pad):
+    """The paper runs logged a diagnostic after each step that drew a permutation of the rows
+    with no padded patch, on the device. Keep the draw: the masks of each later step stay those
+    of the paper runs."""
+    clean = int((~pad.reshape(pad.shape[0], -1).any(dim=1)).sum())
+    n = clean if clean >= 2 else pad.shape[0]
+    if n > 1:
+        torch.randperm(n, device=pad.device)
+
+
+# ----------------------------------------------------------------------------- the value objective
+
+def draw_patch_sizes(freq_ids):
+    """One patch size for each row: uniform over the sizes of its frequency class."""
+    ids = freq_ids.detach().cpu().long()
+    out = torch.empty(len(ids), dtype=torch.long)
+    for i in ids.unique().tolist():
+        rows = (ids == i).nonzero().squeeze(1)
+        choices = torch.tensor(M.train_sizes(data.FREQ_NAMES[i]))
+        out[rows] = choices[torch.randint(len(choices), (len(rows),))]
+    return out
+
+
+def value_group(model, x, pad, keep, P, depth, labels):
+    """The pinball loss of the rows of patch size P at each depth. Depth j reads the median
+    forecast of depth j - 1, and predicts the patch j further. The padding stays 0."""
+    B, T_raw, C = x.shape
+    T, x_in, depths = T_raw // P, x, []
+    patches = lambda t, j: t.view(B, T, P, C).permute(0, 1, 3, 2)[:, 1 + j:]
+    for j in range(depth + 1):
+        f, _, _ = model(model.inputs(x_in, *labels, patch=P))
+        v_hat = model.value_heads[str(P)](f.float()).reshape(B, T, C, len(L.QUANTILES), P)
+        n = T - 1 - j
+        depths.append(L.pinball(v_hat[:, :n], patches(x, j), patches(keep, j)))
+        if j < depth:
+            x_in = v_hat[:, :, :, len(L.QUANTILES) // 2].permute(0, 1, 3, 2).reshape(B, T * P, C)
+            shifted = torch.zeros_like(pad)
+            shifted[:, :T_raw - (j + 1) * P] = pad[:, (j + 1) * P:]
+            x_in = x_in.masked_fill(shifted, 0.0)
+    loss = depths[0]
+    for d in depths[1:]:
+        loss = loss + d
+    return loss, depths
+
+
+def value_objective(model, inp, depth, active=None):
+    """The Moirai-style loss and its depths. The rows of each patch size train as one group,
+    with the weight of their count. ``active``: the other rows read zeros and count for nothing
+    (a pass of a guard)."""
+    x, pad, sizes = inp["x_norm"], inp["pad"], inp["sizes"]
+    embs = (inp["freq_embs"], inp["seas_embs"])
+    keep = ~pad
+    if active is not None:
+        x = x.masked_fill(~active.view(-1, 1, 1), 0.0)
+        if inp["mix"] is not None:
+            embs = inp["mix"]()
+        keep = ~pad & active.view(-1, 1, 1).expand_as(x)
+    n = x.shape[0] if active is None else int(active.sum())
+    loss, per_depth = 0.0, [0.0] * (depth + 1)
+    for P in sizes.unique().tolist():
+        rows = (sizes == P).nonzero().squeeze(1)
+        take = lambda t: None if t is None else t[rows.to(t.device)]
+        labels = (take(inp["freq_ids"]), take(inp["seas_ids"]), take(embs[0]), take(embs[1]))
+        g_loss, g_depths = value_group(model, take(x), take(pad), take(keep), P, depth, labels)
+        share = (len(rows) if active is None else int(active[rows.to(active.device)].sum())) / n
+        loss = loss + share * g_loss
+        per_depth = [a + share * b for a, b in zip(per_depth, g_depths)]
+    return loss, per_depth
+
+
+# ----------------------------------------------------------------------------- the guards of the values
+
+class SpikeGuard:
+    """A step is a spike when its gradient norm is above 10 times the median of the last 200
+    clean steps (the clip norm 1 before 50 of them). A pass with n of the B rows has a noisier
+    gradient, so its limit grows with sqrt(B / n). A save keeps the history."""
+
+    def __init__(self, factor=10.0, prior=1.0):
+        self.factor, self.prior, self.norms = factor, prior, []
+
+    def threshold(self, n, B):
+        ref = self.prior if len(self.norms) < 50 else sorted(self.norms)[len(self.norms) // 2]
+        return self.factor * ref * math.sqrt(B / n)
+
+    def record(self, norm):
+        if math.isfinite(norm):
+            self.norms = (self.norms + [norm])[-200:]
+
+
+def grad_norm(model):
+    norms = [torch.linalg.vector_norm(p.grad.detach()) for p in model.parameters() if p.grad is not None]
+    return float(torch.linalg.vector_norm(torch.stack(norms))) if norms else 0.0
+
+
+def finite_step(loss_val, model):
+    flags = [torch.isfinite(p.grad).all() for p in model.parameters() if p.grad is not None]
+    return math.isfinite(loss_val) and (bool(torch.stack(flags).all()) if flags else True)
+
+
+def find_culprits(is_bad, rows, ranked, outliers):
+    """The rows to drop so that the pass with the other rows is clean. A bisection: each bad
+    half is split again down to single rows. It first tries the pass without the outliers of
+    the input gradient, then without the top 1, 2, 4 ... 64 rows of its norm. Returns
+    (culprits, clean): clean is False only when every row is bad."""
+    def search(part, context):
+        if len(part) == 1:
+            return list(part)
+        first, second = part[:len(part) // 2], part[len(part) // 2:]
+        first_bad, second_bad = is_bad(context + first), is_bad(context + second)
+        if not (first_bad or second_bad):
+            return search(second, context + first)
+        return ((search(first, context) if first_bad else [])
+                + (search(second, context) if second_bad else []))
+
+    kept, culprits = list(rows), []
+    part, context = kept, []
+    outliers = [r for r in outliers if r in set(rows)]
+    if outliers and len(outliers) < len(kept):
+        rest = [r for r in kept if r not in set(outliers)]
+        if not is_bad(rest):
+            if len(outliers) == 1:
+                return outliers, True
+            part, context, ranked = outliers, rest, ()
+    ranked, k = [r for r in ranked if r in set(rows)], 1
+    while k <= min(64, len(ranked), len(kept) - 1):
+        rest = [r for r in kept if r not in set(ranked[:k])]
+        if not is_bad(rest):
+            if k == 1:
+                return ranked[:1], True
+            part, context = ranked[:k], rest
+            break
+        k *= 2
+    while True:
+        found = search(part, context)
+        culprits += found
+        kept = [r for r in kept if r not in set(found)]
+        if not kept:
+            return culprits, False
+        if not is_bad(kept):
+            return culprits, True
+        part, context = kept, []
+
+
+def drop_bad_rows(model, inp, depth, rng, bad):
+    """The step without the rows that make it bad. Each pass restores the random state of the
+    step, so each row draws the same masks. Returns (culprits, the last pass or None)."""
+    B, device = inp["x_norm"].shape[0], inp["x_norm"].device
+    norms = torch.nan_to_num(torch.linalg.vector_norm(inp["x_norm"].grad.detach().flatten(1).double(), dim=1),
+                             nan=float("inf"))
+    ranked = norms.argsort(descending=True).tolist()
+    outliers = (~(norms <= 100.0 * norms.median())).nonzero().view(-1).tolist()
+    inp, last = dict(inp, x_norm=inp["x_norm"].detach()), {}
+
+    def is_bad(rows):
+        active = torch.zeros(B, dtype=torch.bool, device=device)
+        active[list(rows)] = True
+        model.zero_grad(set_to_none=True)
+        torch.set_rng_state(rng[0])
+        if rng[1] is not None:
+            torch.cuda.set_rng_state(rng[1], device)
+        last["out"] = value_objective(model, inp, depth, active)
+        last["out"][0].backward()
+        return bad(last["out"][0].item(), len(rows))
+
+    culprits, clean = find_culprits(is_bad, range(B), ranked, outliers)
+    if not clean:
+        model.zero_grad(set_to_none=True)
+    return culprits, last["out"] if clean else None
+
+
+def value_step(model, x, freq_ids, seas_ids, freq_embs, seas_embs, mix, args, guard):
+    """The forward and the backward of --loss values, with the guards: a step with a NaN, then a
+    step whose gradient norm is a spike, drops only the rows that cause it. Returns (loss, the
+    terms for the CSV, skipped, the padding of the paper draw)."""
+    x_norm = model.rev_norm(x)
+    sizes = draw_patch_sizes(freq_ids)
+    inp = dict(x_norm=x_norm.detach().requires_grad_(True), pad=model.rev_norm.pad_mask, sizes=sizes,
+               freq_ids=freq_ids, seas_ids=seas_ids, freq_embs=freq_embs, seas_embs=seas_embs, mix=mix)
+    rng = (torch.get_rng_state(), torch.cuda.get_rng_state(x.device) if x.is_cuda else None)
+    loss, per_depth = value_objective(model, inp, args.horizons - 1)
+    loss.backward()
+    B, dropped, skipped, norm = x.shape[0], {"nan_dropped": 0, "spike_dropped": 0}, False, None
+    if not finite_step(loss.item(), model):
+        if not all(bool(torch.isfinite(p).all()) for p in model.parameters()):
+            raise SystemExit("the weights are not finite: no row to drop can help")
+        culprits, out = drop_bad_rows(model, inp, args.horizons - 1, rng,
+                                      lambda v, n: not finite_step(v, model))
+        dropped["nan_dropped"], skipped = (-1, True) if out is None else (len(culprits), False)
+        loss, per_depth = out or (loss, per_depth)
+    if not skipped:
+        norm = grad_norm(model)
+        if not math.isfinite(norm) or norm > guard.threshold(B, B):
+            culprits, out = drop_bad_rows(model, inp, args.horizons - 1, rng, lambda v, n: (
+                not finite_step(v, model) or grad_norm(model) > guard.threshold(n, B)))
+            dropped["spike_dropped"], skipped = (-1, True) if out is None else (len(culprits), False)
+            loss, per_depth = out or (loss, per_depth)
+            norm = None if out is None else grad_norm(model)
+        if norm is not None:
+            guard.record(norm)
+    if dropped["nan_dropped"] or dropped["spike_dropped"]:
+        print(f"  rows dropped: {dropped}", flush=True)
+    terms = {f"val_err_d{j}": d for j, d in enumerate(per_depth)}
+    # The draw of the paper diagnostic reads the rows of patch size 16, else of the largest group.
+    found, counts = sizes.unique(return_counts=True)
+    size = 16 if bool((found == 16).any()) else int(found[counts.argmax()])
+    pad = M.patch_padding(model.rev_norm.pad_mask[(sizes == size).nonzero().squeeze(1).to(x.device)], size)
+    return loss, {**terms, **dropped, "grad_norm": norm}, skipped, pad
+
+
+# ----------------------------------------------------------------------------- the run
+
+def lr_at(step, args):
+    """A linear warmup, then a constant rate, or a cosine to 0 at the last step."""
+    if step < args.warmup:
+        return args.lr * step / args.warmup
+    if args.schedule == "constant":
+        return args.lr
+    span = max(args.steps - args.warmup, 1)
+    t = min(max(step - args.warmup, 0), span)
+    return 0.5 * args.lr * (1.0 + math.cos(math.pi * t / span))
+
+
+def ema_tau_at(step, args):
+    """The EMA momentum: a linear ramp from --ema-tau to 1 over the run. 0 stays 0."""
+    if args.ema_tau == 0:
+        return 0.0
+    frac = min(max(step / args.steps, 0.0), 1.0)
+    return float(args.ema_tau) + frac * (EMA_TAU_END - float(args.ema_tau))
+
+
+def build(args, device):
+    """The model and its AdamW. muP sets the init and the rate of each parameter group."""
+    config = dict(width=args.width, heads=args.heads, encoder_layers=args.encoder_layers,
+                  forecaster_layers=args.forecaster_layers, patch_embedding=args.patch_embedding,
+                  dropout=args.dropout, dropkey=args.dropkey, conv=args.conv_kernel,
+                  dtype=args.precision, sphere=args.latent_sphere == "true", norm=args.norm)
+    if args.loss == "values":
+        config.update(patch_sizes=M.PATCH_SIZES, value_quantiles=len(L.QUANTILES))
+    model = M.Backbone(**config)
+    mults = M.mup_setup(model, config, **MUP) if args.mup else {}
+    if args.teacher:
+        model.make_teacher()
+    model.to(device)
+    groups = {}
+    for name, p in model.named_parameters():
+        if name.startswith("teacher_"):
+            continue
+        lr_m, wd_m = mults.get(name, (1.0, 1.0))
+        group = groups.setdefault((lr_m, wd_m), {"params": [], "lr": args.lr * lr_m,
+                                                 "weight_decay": WEIGHT_DECAY * wd_m})
+        if mults:
+            group["lr_mult"] = lr_m
+        group["params"].append(p)
+    opt = torch.optim.AdamW(list(groups.values()), lr=args.lr, weight_decay=WEIGHT_DECAY, betas=BETAS)
+    if args.time_scale_embedding == "zero":                  # ablation row 5: no time scale
+        with torch.no_grad():
+            for table in (model.freq_embedding, model.seasonality_embedding):
+                table.embedding.weight.zero_()
+                table.embedding.weight.requires_grad_(False)
+    return model, opt
+
+
+def run_name(save_dir, name):
+    """A resumed run, or a run after a stop, writes new files: <name>_r2, then _r3, ..."""
+    taken = lambda n: any(f.startswith(n + "_") and f.endswith((".pth", "_losses.csv"))
+                          for f in os.listdir(save_dir))
+    if not taken(name):
+        return name
+    k = 2
+    while taken(f"{name}_r{k}"):
+        k += 1
+    return f"{name}_r{k}"
+
+
+def save(path, model, opt, step, rows, spike_norms):
+    """The model, then its training state: the optimizer, the step, the rows that the stream
+    gave, the CPU generators and the history of the spike guard. A resume reads both files."""
+    torch.save(model.state_dict(), path)
+    torch.save({"optimizer_state_dict": opt.state_dict(), "step": step,
+                "hf_rows_consumed": rows[0], "synth_rows_consumed": rows[1],
+                "rng_state_torch": torch.get_rng_state(), "rng_state_numpy": np.random.get_state(),
+                "spike_norms": spike_norms or None}, path[:-4] + "_optimizer.pth")
+    print(f"  -> saved {path}", flush=True)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    device = torch.device(args.device)
+    torch.manual_seed(args.seed)
+    torch.cuda.manual_seed_all(args.seed)
+    np.random.seed(args.seed)
+    os.makedirs(args.save_dir, exist_ok=True)
+    name = run_name(args.save_dir, args.run_name)
+    state = (torch.load(args.resume[:-4] + "_optimizer.pth", map_location=device, weights_only=False)
+             if args.resume else None)
+    start, rows_done = 0, [0, 0]
+    if state:
+        start, rows_done = state["step"], [state["hf_rows_consumed"], state["synth_rows_consumed"]]
+    # The stream starts here: its first reads of the Hub overlap the build of the model.
+    shares = dict(mix=args.mix, arma_ratio=args.arma_ratio, composite_ratio=args.composite_ratio,
+                  crossfade_ratio=args.crossfade_ratio, triplets=args.triplets)
+    rows = data.step_rows(args.batch_size, **shares)
+    batches = data.batches(args.batch_size, **shares, seed=args.seed, position=rows_done[0],
+                           index=args.data_index, root=args.data_root, channels=args.channels)
+    model, opt = build(args, device)
+    if state:
+        model.load_state_dict(torch.load(args.resume, map_location=device))
+        opt.load_state_dict(state["optimizer_state_dict"])
+        torch.set_rng_state(state["rng_state_torch"].cpu())
+        np.random.set_state(state["rng_state_numpy"])
+        print(f"resumed {args.resume} at step {start}")
+    print(f"{name}: {sum(p.numel() for n, p in model.named_parameters() if not n.startswith('teacher_')):,} "
+          f"parameters, {args.steps} steps of {rows['real']} real + {rows['arma']} forked ARMA + "
+          f"{rows['composite']} composite + {rows['cross']} crossfade + {rows['triplet']} triplet "
+          f"rows, loss {args.loss}", flush=True)
+    save_at = {int(s) for s in args.save_at.split(",") if s}
+    guard, skipped_in_a_row = SpikeGuard(), 0
+    guard.norms = (state or {}).get("spike_norms") or []
+    log = open(os.path.join(args.save_dir, f"{name}_losses.csv"), "a", newline="")
+    writer = None
+    t_last, timing = time.time(), 0.0
+
+    def stop(why):  # the state at the bad step: a resume reads other rows, so keep it
+        log.close()
+        save(os.path.join(args.save_dir, f"{name}_EMERGENCY_{step}.pth"), model, opt, step,
+             rows_done, guard.norms)
+        raise SystemExit(f"step {step}: {why}")
+
+    for step in range(start + 1, args.steps + 1):
+        t_step = time.perf_counter()
+        lr = lr_at(step, args)
+        for g in opt.param_groups:
+            g["lr"] = lr * g.get("lr_mult", 1.0)
+        model.train()
+        opt.zero_grad()
+        x, freq_ids, seas_ids = next(batches)
+        freq_ids, seas_ids = freq_ids.to(device), seas_ids.to(device)
+        rows_done[0] += rows["real"] * args.channels          # the stream counts windows
+        rows_done[1] += (rows["arma"] + rows["composite"]) * args.channels
+        x = sign_flip(x.to(device))
+        x, freq_embs, seas_embs, mix = mixup(x, freq_ids, seas_ids, model, args.mixup_p)
+        ema_tau, skipped = ema_tau_at(step, args) if args.teacher else None, False
+        if args.loss == "values":
+            loss, terms, skipped, pad = value_step(model, x, freq_ids, seas_ids, freq_embs,
+                                                   seas_embs, mix, args, guard)
+            loss_val = loss.item()
+            skipped_in_a_row = skipped_in_a_row + 1 if skipped else 0
+            if skipped_in_a_row == 10:
+                stop("10 steps in a row with each row bad")
+            if args.grad_clip and not skipped:
+                torch.nn.utils.clip_grad_norm_(model.parameters(), args.grad_clip)
+        else:
+            loss, terms, pad = latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args)
+            loss_val = loss.item()
+            if not math.isfinite(loss_val):
+                stop(f"the loss is {loss_val}")
+            loss.backward()
+        if not skipped:
+            opt.step()
+        if args.teacher:
+            model.update_teacher(ema_tau)
+        paper_draw(pad)
+        timing += time.perf_counter() - t_step
+        row = {"step": step, "loss": loss_val, "hf_rows_consumed": rows_done[0],
+               "synth_rows_consumed": rows_done[1], "mixup_applied": int(mix is not None)}
+        if args.teacher:
+            row["ema_tau"] = ema_tau
+        if args.loss == "align":
+            row["rep_w"] = args.rep_weight
+        row.update({k: v.item() if torch.is_tensor(v) else v for k, v in terms.items()})
+        if writer is None:
+            writer = csv.DictWriter(log, fieldnames=list(row))
+            writer.writeheader()
+        writer.writerow(row)
+        if step % args.log_every == 0:
+            n = min(args.log_every, step - start)
+            sps = n / (time.time() - t_last)
+            print(f"[{step:>7d}] loss={loss_val:.4f}  lr={lr:.3g}  {sps:.2f} steps/s  "
+                  f"step={timing / n * 1000:.0f}ms  ETA {(args.steps - step) / sps / 3600:.1f}h", flush=True)
+            t_last, timing = time.time(), 0.0
+            log.flush()
+        if step % args.save_every == 0 or step in save_at:
+            save(os.path.join(args.save_dir, f"{name}_{step // 1000}k.pth"), model, opt, step,
+                 rows_done, guard.norms)
+    log.close()
+    save(os.path.join(args.save_dir, f"{name}_final.pth"), model, opt, args.steps, rows_done, guard.norms)
+
+
+if __name__ == "__main__":
+    main()
