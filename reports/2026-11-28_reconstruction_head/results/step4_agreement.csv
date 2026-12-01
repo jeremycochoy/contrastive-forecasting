@@ -1,5 +1,77 @@
 metric,runs,stops,checkpoints,spearman,noise,above_noise
 gm_mase,the two references,all,16,0.8647,0.0186,4 of 16
 gm_mase,the two references,from 50k on,12,0.7133,0.0186,0 of 12
+gm_mase,"Reference, seed 1",all,8,0.6667,0.0186,2 of 8
+gm_mase,"Reference, seed 1",from 50k on,6,0.2000,0.0186,0 of 6
+gm_mase,"Reference, seed 2",all,8,0.6429,0.0186,2 of 8
+gm_mase,"Reference, seed 2",from 50k on,6,0.4286,0.0186,0 of 6
+gm_mase,Instance normalization,all,8,0.2857,0.0186,7 of 8
+gm_mase,Instance normalization,from 50k on,6,0.2571,0.0186,6 of 6
+gm_mase,No time-scale embedding,all,8,0.8095,0.0186,1 of 8
+gm_mase,No time-scale embedding,from 50k on,6,0.5429,0.0186,0 of 6
+gm_mase,TimesFM patch embedding,all,8,0.7381,0.0186,2 of 8
+gm_mase,TimesFM patch embedding,from 50k on,6,0.3714,0.0186,0 of 6
+gm_mase,No sphere,all,8,0.8810,0.0186,2 of 8
+gm_mase,No sphere,from 50k on,6,0.7143,0.0186,1 of 6
+gm_mase,No convolution,all,8,0.7619,0.0186,2 of 8
+gm_mase,No convolution,from 50k on,6,0.6571,0.0186,1 of 6
+gm_mase,No DropKey,all,8,0.9762,0.0186,2 of 8
+gm_mase,No DropKey,from 50k on,6,0.9429,0.0186,0 of 6
+gm_mase,No dropout,all,8,0.9762,0.0186,2 of 8
+gm_mase,No dropout,from 50k on,6,0.9429,0.0186,1 of 6
+gm_mase,No EMA teacher,all,8,0.7381,0.0186,0 of 8
+gm_mase,No EMA teacher,from 50k on,6,0.3714,0.0186,0 of 6
+gm_mase,No SIGReg on e,all,8,0.9286,0.0186,3 of 8
+gm_mase,No SIGReg on e,from 50k on,6,1.0000,0.0186,1 of 6
+gm_mase,No SIGReg on h,all,8,0.8333,0.0186,7 of 8
+gm_mase,No SIGReg on h,from 50k on,6,0.6000,0.0186,6 of 6
+gm_mase,No L_rep,all,8,1.0000,0.0186,1 of 8
+gm_mase,No L_rep,from 50k on,6,1.0000,0.0186,0 of 6
+gm_mase,L_align at distance 1,all,8,0.9286,0.0186,1 of 8
+gm_mase,L_align at distance 1,from 50k on,6,0.8286,0.0186,0 of 6
+gm_mase,"No EMA teacher, no L_rep",all,8,0.8333,0.0186,0 of 8
+gm_mase,"No EMA teacher, no L_rep",from 50k on,6,0.6000,0.0186,0 of 6
+gm_mase,No SIGReg,all,8,0.5952,0.0186,3 of 8
+gm_mase,No SIGReg,from 50k on,6,0.0857,0.0186,2 of 6
+gm_mase,"Joint loss, tau 0.3 (6+6, width 320)",all,8,1.0000,0.0186,0 of 8
+gm_mase,"Joint loss, tau 0.3 (6+6, width 320)",from 50k on,6,1.0000,0.0186,0 of 6
+gm_mase,all runs,all,136,0.7388,0.0186,37 of 136
+gm_mase,all runs,from 50k on,102,0.6473,0.0186,18 of 102
 gm_crps,the two references,all,16,0.8206,0.0105,1 of 16
 gm_crps,the two references,from 50k on,12,0.6364,0.0105,0 of 12
+gm_crps,"Reference, seed 1",all,8,0.6905,0.0105,0 of 8
+gm_crps,"Reference, seed 1",from 50k on,6,0.2571,0.0105,0 of 6
+gm_crps,"Reference, seed 2",all,8,0.7857,0.0105,1 of 8
+gm_crps,"Reference, seed 2",from 50k on,6,0.4857,0.0105,0 of 6
+gm_crps,Instance normalization,all,8,0.1905,0.0105,7 of 8
+gm_crps,Instance normalization,from 50k on,6,0.3714,0.0105,6 of 6
+gm_crps,No time-scale embedding,all,8,0.9286,0.0105,0 of 8
+gm_crps,No time-scale embedding,from 50k on,6,0.8286,0.0105,0 of 6
+gm_crps,TimesFM patch embedding,all,8,0.8095,0.0105,0 of 8
+gm_crps,TimesFM patch embedding,from 50k on,6,0.8857,0.0105,0 of 6
+gm_crps,No sphere,all,8,0.9048,0.0105,1 of 8
+gm_crps,No sphere,from 50k on,6,0.7714,0.0105,0 of 6
+gm_crps,No convolution,all,8,0.5476,0.0105,0 of 8
+gm_crps,No convolution,from 50k on,6,0.3714,0.0105,0 of 6
+gm_crps,No DropKey,all,8,0.8810,0.0105,1 of 8
+gm_crps,No DropKey,from 50k on,6,0.7143,0.0105,0 of 6
+gm_crps,No dropout,all,8,0.9762,0.0105,1 of 8
+gm_crps,No dropout,from 50k on,6,0.9429,0.0105,0 of 6
+gm_crps,No EMA teacher,all,8,0.8095,0.0105,6 of 8
+gm_crps,No EMA teacher,from 50k on,6,0.5429,0.0105,4 of 6
+gm_crps,No SIGReg on e,all,8,0.9524,0.0105,1 of 8
+gm_crps,No SIGReg on e,from 50k on,6,0.8857,0.0105,0 of 6
+gm_crps,No SIGReg on h,all,8,0.9286,0.0105,3 of 8
+gm_crps,No SIGReg on h,from 50k on,6,0.8286,0.0105,2 of 6
+gm_crps,No L_rep,all,8,0.9524,0.0105,0 of 8
+gm_crps,No L_rep,from 50k on,6,0.9429,0.0105,0 of 6
+gm_crps,L_align at distance 1,all,8,0.9762,0.0105,6 of 8
+gm_crps,L_align at distance 1,from 50k on,6,1.0000,0.0105,5 of 6
+gm_crps,"No EMA teacher, no L_rep",all,8,0.8571,0.0105,3 of 8
+gm_crps,"No EMA teacher, no L_rep",from 50k on,6,0.6571,0.0105,2 of 6
+gm_crps,No SIGReg,all,8,0.8571,0.0105,1 of 8
+gm_crps,No SIGReg,from 50k on,6,0.6571,0.0105,0 of 6
+gm_crps,"Joint loss, tau 0.3 (6+6, width 320)",all,8,0.9524,0.0105,0 of 8
+gm_crps,"Joint loss, tau 0.3 (6+6, width 320)",from 50k on,6,0.8857,0.0105,0 of 6
+gm_crps,all runs,all,136,0.7495,0.0105,31 of 136
+gm_crps,all runs,from 50k on,102,0.6629,0.0105,19 of 102

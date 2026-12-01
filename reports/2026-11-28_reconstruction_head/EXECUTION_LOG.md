@@ -207,6 +207,109 @@ nice -n 19 python3 scripts/plot_step4_gaps.py
 - When tau 0.3 or an ablation has the scores of both heads, `step4_agreement.py` adds the lines "all runs". A test with stand-in rows (the attention-head scores of `ab01` and `ab14` of #482, plus 0.01 or 0.02) gave these lines. The lines of the references did not change.
 - To add the later scores, run the same 5 commands. Give each step-4 folder to `collect_step4.py`.
 
+### The box run, 2026-11-30 to 2026-12-01
+
+The box trained and scored tau 0.3 and the 14 ablations: 112 stops. elisa did the stops 75k and 166k of `ab04`, `ab08`, `ab10` and `ab15` (`step4b/queue_extra.sh`): 8 stops. The scripts of the box are in `/home/jupyter/cf_runs/cf-486/box/`.
+
+- `ab17_no_sigreg` at 150k and 166k: the two heads completed their training in the first box run, before the stop at credit 0. After the restart, the trainer skipped them, because their final heads existed. Then the piece scored them (19:53 UTC). Same code, same seed.
+- At 22:44 UTC (`box/rebalance_box.sh`) and at 05:39 UTC on 2026-12-01 (`box/rebalance2_box.sh`), the orchestrator moved stops that had not started to other GPUs of the box. Only the grouping of the stops in processes changed: same code, same seed, same steps.
+- In the night, the Hub answered 429 (Too Many Requests) to the box streams in short episodes. The stream (`src/gift_pretrain.py`) tries a chunk 20 times over about 58 minutes. It recovered each time, and no training failed. `results/step4_skips.csv` gives the 429 lines of each training.
+- `box/final_copy_box.sh` copied the step-4 folder of the box to `/home/jupyter/cf_runs/cf-486/step4box/`, and it checked the MD5 of its 1,651 files (`box/md5_box.txt`). Then the orchestrator destroyed the box (2026-12-01, 09:02 UTC, after 21 h 4 min, $142.00). The logs of the box are in `step4box/logs/`: one `.out` for each piece, `gpu<N>.out`, `rebalance.out` and `rebalance2.out`.
+- The head weights of the box are on S3, not on elisa: `s3://model.artifacts/manual/cf_runs/cf-486/<run>/heads/<tag>/`. `box/upload_manifest.tsv` gives the size and the MD5 of each file, and `box/s3_verify.py` checked each file. The upload has 360 files (12.1 GB):
+  - the final and the best weights of the 112 box heads
+  - the best weights of the 24 heads of the 3 stopped data ablations
+  - 112 optimizer states: the best and the final states of 44 box heads, and the best states of the 24 heads of the data ablations.
+- `run_step4.sh` and its box copy `run_step4_box.sh` deleted the optimizer states of 92 heads at the end of their pieces: the 24 heads of elisa and 68 heads of the box. From 06:37 UTC, `box/keep_optimizers_box.sh` kept the others. The disk cleanup of elisa by the orchestrator (`search/clean_snapshots.sh`, now retired) deleted the optimizer states and the best weights of the search heads. In PR #510, commit 7f645231 makes `run_step4.sh` keep the optimizer states. The user: "Optimiser state are important".
+- The trainer skips a batch with a NaN or Inf loss, and it logs the skip. Each of the 8 heads of `ab04_instnorm` skipped the batches of the same 83 steps of 30,000, on elisa and on the box. The last skip is at step 29,982. On elisa, the count was 18 at step 7,220. The 8 attention heads of `ab04` in #482 logged 0 skips (`/home/jupyter/cf_runs/cf-482/ff/results_box_ab04/waves/`). No other step-4 training has a skip.
+
+### The source of each stop
+
+- `step4box/<run>/results/` also holds copies of the 8 elisa score files of `step4b` (`step4b/sync_extra_scores.sh`), so that the box skipped these stops. These stops have no head folder in `step4box`. The 8 copies have the MD5 of the elisa files.
+- The rule: a stop takes its score file and its eval table from the one folder that has its head folder `<run>/heads/<tag>/`. Thus a stop with a head folder in `step4box` takes its files from `step4box`, and a stop with no head folder in `step4box` takes them from `step4b`. Each stop has exactly one source.
+- `collect_step4.py` applies the rule. It stops with an error when two folders have the head folder of one stop, when no folder has it, or when a copy does not have the bytes of the score file of its source. Two tests with temporary folders check this in `tests/test_486_residual_block_head.py`. Both tests fail on the script before the rule.
+- `step4box` also has the folders of the 3 stopped data ablations, with head folders and no score file. They give no line.
+
+### The artefacts of tau 0.3 and the 14 ablations
+
+Written on 2026-12-01 on the CPU of elisa, from the report folder:
+
+```bash
+export CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
+B=/home/jupyter/cf_runs/cf-486
+nice -n 19 python3 scripts/collect_step4.py --out . $B/step4b $B/step4box
+nice -n 19 python3 scripts/plot_step4.py
+nice -n 19 python3 scripts/step4_noise.py
+nice -n 19 python3 scripts/step4_verdicts.py
+nice -n 19 python3 scripts/step4_agreement.py
+nice -n 19 python3 scripts/step4_skips.py $B/step4b $B/step4box
+```
+
+- `collect_step4.py`: 136 stops of 17 runs, 8 stops each. `step4b` is the source of 24 stops: the 2 references, and 75k and 166k of `ab04`, `ab08`, `ab10` and `ab15`. `step4box` is the source of the other 112. The 16 lines of the references did not change. The per-config files give each GM value again (largest difference 5e-7).
+- `plot_step4.py` draws `plots/step4_ablation_gm_mase_steps.png` and `plots/step4_ablation_gm_crps_steps.png`, 15 panels each. It draws `plots/step4_reference_curves.png` again, with the same bytes. `step4_noise.py` gives the same `results/step4_noise.csv`.
+- `step4_verdicts.py` writes `results/step4_verdicts.csv`: the verdict of each run with the selected head. It uses the rule and the functions of `verdict_table.py` of #482, with the noise of the selected head (0.0186 GM-MASE, 0.0105 GM-CRPS). The column `verdict_attention_head` is the verdict of #482. tau 0.3 is not a row of #482, so the script applies the same rule to its 8 stops in `gm_crps.csv` of #482. The same code gives the 28 ablation lines of `verdict_table.csv` of #482 again, cell for cell.
+- `step4_agreement.py` now adds one line for each run to `results/step4_agreement.csv`, between the lines of the two references and the lines of all runs. The 4 lines of the references did not change.
+- `step4_skips.py` writes `results/step4_skips.csv`: one line for each train log (41 logs). The logs of each run train each of its scored stops once.
+- Verdicts: the two heads give the same verdict in 25 of 30 cases (15 runs, 2 metrics). The selected head differs for `ab04` (GM-MASE: no clear difference, GM-CRPS: better, against worse for both), `ab13` (worse for both metrics, against no clear difference) and `ab11` (GM-CRPS: no clear difference, against worse).
+- Agreement: over the 136 checkpoints, the Spearman correlation of the two heads is 0.74 (GM-MASE) and 0.75 (GM-CRPS). From 50k on (102 checkpoints), it is 0.65 and 0.66.
+- The full test file `tests/test_486_residual_block_head.py` (with `GIFT_EVAL`, on the CPU): 155 passed.
+
+### The margins, the skipped steps and the fp32 check of `ab04`
+
+Round 8: the gaps of the ExperimentReviewer (PR #510, comment 7306574553) and the answer of the Fable expert (comment 7306854603). Written on 2026-12-01 on the CPU of elisa, from the report folder:
+
+```bash
+export CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
+B=/home/jupyter/cf_runs/cf-486
+nice -n 19 python3 scripts/step4_verdicts.py                      # adds the margins
+nice -n 19 python3 scripts/step4_skips.py $B/step4b $B/step4box   # adds step4_skip_steps.csv
+nice -n 19 python3 scripts/check_step4_fp32.py $B/step4b $B/step4box  # a check, no output file
+# after the fp32 scores (about 19:00 UTC), by the orchestrator:
+nice -n 19 python3 scripts/step4_fp32.py $B/step4_fp32            # results/step4_fp32.csv
+```
+
+- Margins. `step4_verdicts.csv` has 2 new columns: `margin` (the selected head) and `margin_attention_head`. A margin is the signed distance of the deciding gap to the noise: the larger of (smallest gap - noise) and (-noise - largest gap). It is positive for "worse" and "better", and negative for "no clear difference". The script uses the unrounded gaps, so `ab04` GM-CRPS has +0.0011 (0.00105). The 4-decimal gaps of the file give 0.0010. The other columns did not change.
+- The same verdict in 25 of 30 cases. The margins of the 5 different verdicts (selected head / attention head): `ab04` GM-MASE -0.0151 / +0.0680, `ab04` GM-CRPS +0.0011 / +0.0305, `ab11` GM-CRPS -0.0012 / +0.0021, `ab13` GM-MASE +0.0083 / -0.0163, `ab13` GM-CRPS +0.0104 / -0.0064. Each of the 25 same verdicts has a margin of 0.0035 or more with both heads.
+- Skipped steps. `step4_skip_steps.csv` has one line for each head with skips: the 8 heads of `ab04`. All 8 heads skip the same 83 steps, from step 92 to step 29,982, on elisa (75k and 166k) and on the box (the other 6 stops). `step4_skips.csv` has the same bytes.
+- `plot_search_losses.py`. Commit 221ce3fb added the group `_fp32` to the pattern of the names, and the label function did not read it (4 tests failed). The label now adds "fp32 pass". No head of the search has `_fp32`, so the plots do not change.
+
+The fp32 check of `ab04` (option c of the Fable expert):
+
+- Reason. Each of the 8 fp16 heads of `ab04` skipped the batches of the same 83 steps (NaN or Inf loss). The GM-CRPS verdict "better" of `ab04`, the only "better" of the 14 ablations, passes the threshold by 0.0010 only (0.00105). The attention head of #482 gives "worse", and its 8 heads of `ab04` had 0 skips.
+- The run. The orchestrator trains the 8 heads of `ab04` again on a fp32 pass: the variation `b8_w1280_layer_k3_c25_lr5_warm1000_cosine_fp32` (commit 221ce3fb), with the same head seed, steps and stream. The code is `/home/jupyter/cf_runs/cf-486/code_bad16d85_fp32`. The folder is `/home/jupyter/cf_runs/cf-486/step4_fp32`, with the layout of `step4b`. In `run_fp32.sh`, GPU 0 trains 10k to 75k and GPU 1 trains 100k to 166k, from 09:36 UTC. The scores come at about 19:00 UTC.
+- At 09:52 UTC, the fp32 heads are at step 1,000 (GPU 1) and 1,500 (GPU 0), with 0 skips. The fp16 heads had 3 skips before step 1,000 (steps 92, 295 and 527).
+- `step4_fp32.py` writes `results/step4_fp32.csv`, one line for each metric and stop of `ab04`: the fp16 and the fp32 score, the difference fp32 minus fp16, the head-seed noise, the skipped batches of each head, and the verdict and margin of the run with each head. The head-seed noise is the standard deviation of the scores of the 3 head seeds of the selected head (`search_scores.csv`): 0.0013 GM-MASE and 0.0006 GM-CRPS. The verdict uses the rule of #482 with the two fp16 references and their noise (0.0186 and 0.0105).
+- `check_step4_fp32.py` runs `step4_fp32.py` in a temporary folder, on the 8 fp16 heads of `ab04` under the fp32 name (score files, eval tables, train logs):
+  - The copy: differences of 0, 83 skips for each head, and the verdicts and margins of `step4_verdicts.csv`.
+  - The CRPS of each config x 1.003 and no skip line: GM-CRPS +0.0019 to +0.0022, above the head-seed noise at 8 of 8 stops, the verdict "no clear difference" (-0.0009), 0 skips.
+- With no 166k score, `step4_fp32.py` stops. With `--allow-missing`, it writes 14 lines with the verdict "partial". On the real folder before the first fp32 score (read only), it stops with "no fp32 score".
+- `tests/test_486_residual_block_head.py` has 6 new tests: the margin, the skipped steps and the fp32 check. A change of each of 6 parts of the new code makes a test fail. The full file (with `GIFT_EVAL`, on the CPU): 161 passed.
+
+### The yardstick of the fp32 check and the missing stops
+
+Round 9: the gaps of the ExperimentReviewer (PR #510, comment 7307555182) and the decision of the orchestrator. Written on 2026-12-01 on the CPU of elisa, from the report folder:
+
+```bash
+export CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
+B=/home/jupyter/cf_runs/cf-486
+nice -n 19 python3 scripts/check_step4_fp32.py $B/step4b $B/step4box  # 3 checks, no output file
+# after the fp32 scores, by the orchestrator (no change):
+nice -n 19 python3 scripts/step4_fp32.py $B/step4_fp32            # results/step4_fp32.csv
+```
+
+- The yardstick of fp32 minus fp16 (the decision of the orchestrator) is the head-seed noise of the selected head itself. It is the standard deviation of its 3 head seeds in `results/search_scores.csv`, the "±" of the Annex of the report: 0.001290 GM-MASE and 0.000554 GM-CRPS (0.0013 and 0.0006).
+- The 0.0012 GM-CRPS of the expert answer is not the yardstick. It is a margin of the selection rule: the head-seed noise of the 4-block head `b4_w1280_layer` (0.0017 GM-MASE, 0.0012 GM-CRPS).
+- `step4_fp32.py` computes the noise from `search_scores.csv`, with no fixed number. `step4_fp32.csv` gives it with 6 decimals. The new column `head_seed_noise_source` gives the file, the head and its 3 seeds. `above_noise` compares the unrounded values.
+- Missing stops (`--allow-missing`). The new column `fp32_missing_stops` names the stops with no fp32 score. When one of them is at 50k or later, `verdict_fp32` is "partial" with no margin. This is the rule of #482 for a row with no 166k score: no effect stated. A missing 10k or 25k stop is not in the rule, so the verdict stays.
+- `check_step4_fp32.py` has a check 3: a second copy of the 8 fp16 heads, with no 75k score. It gives 14 lines, the fp32 verdict "partial" with no margin, and "75k" in `fp32_missing_stops`. With the script of 2b8f6b6b, the same input gives GM-CRPS "better (+0.0011)", and the CSV does not show the missing stop. Checks 1 and 2 give the values of round 8.
+- `tests/test_486_residual_block_head.py` has 4 new tests: a missing 75k or 10k score, the noise of the selected head only, and the noise of the real `search_scores.csv`. A change of each of 8 parts of the new code makes a test fail, for example the noise of the 4-block head, a fixed 0.0012, or no "partial". The full file (with `GIFT_EVAL`, on the CPU): 165 passed.
+- The fp32 run (read only). At 10:08 UTC, the fp32 heads are at step 3,000 (GPU 0) and 2,500 (GPU 1), with 0 skips. At these steps, the fp16 heads had 7 and 6 skips.
+
+### The stop of the fp32 check
+
+- At 12:22 UTC, the orchestrator stopped the fp32 run on the order of the user. No fp32 head finished, and no fp32 score exists. The `ab04` rows keep the fp16 scores and verdicts.
+- At the stop, the fp32 heads were at step 13,500 (GPU 0) and 12,000 (GPU 1), with 0 skips. At these steps, the fp16 heads had 36 and 32 skips (`results/step4_skip_steps.csv`). The train logs stay in `/home/jupyter/cf_runs/cf-486/step4_fp32/g166b_w320e6f6_ab04_instnorm/logs`.
+- The orchestrator removed `step4_fp32.py`, `check_step4_fp32.py` and their tests, and the name part `_fp32` of commit 221ce3fb (`make_jobs.py`, `plot_search_losses.py` and its test). The full test file (with `GIFT_EVAL`, on the CPU): 157 passed.
+
 ## How to run it
 
 Use a frozen copy of the reviewed commit, because the eval processes read the

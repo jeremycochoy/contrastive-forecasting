@@ -21,11 +21,20 @@ the run in results/gm_crps.csv of #482 (the attention head), so the two files
 join on it. A run or a stop with no score file is not in the outputs: later
 batches come in.
 
+The source of a stop. The box copy (step4box) also holds copies of the 8 elisa
+score files of step4b (sync_extra_scores.sh), with no head folder. So a stop
+takes its score file and its eval table from the one folder that has its head
+folder <run>/heads/<tag>/. A score file with no head folder next to it is a
+copy: it must have the bytes of the score file of the source. A head folder
+with no score file (the 3 stopped data ablations) gives no line.
+
 The script stops with an error, with the name, when:
   - the GM-MASE does not round to the value of the score file (4 decimals)
   - the configs are not the 97 configs of the attention head
   - a score file has another head (variation, seed or steps)
-  - two folders have a score of the same run and stop
+  - two folders have the head folder of the same run and stop (two sources)
+  - no folder has the head folder of a score file (no source)
+  - a copy does not have the bytes of the score file of its source
 
 Usage:  python3 collect_step4.py --out <report folder> <step-4 folder> ...
 """
@@ -57,9 +66,11 @@ def series_names():
         return {r["run"]: r["series"] for r in csv.DictReader(f)}
 
 
-def scored_stops(folders):
-    """``(run, stop k, score file, gift folder)`` of each score file."""
-    found = {}
+def scored_stops(folders, variation=VARIATION):
+    """``(run, stop k, score file, gift folder)`` of each stop of the head
+    ``variation``, from its source: the one folder with the head folder of
+    the stop."""
+    sources, copies = {}, {}
     for folder in map(Path, folders):
         for path in sorted(folder.glob("*/results/score_*.txt")):
             run = path.parent.parent.name
@@ -67,16 +78,28 @@ def scored_stops(folders):
             if name is None or name["run"] != run:
                 raise SystemExit(f"{path}: not a score file of {run}")
             head = (name["steps"], name["variation"], name["seed"])
-            if head != (HEAD_STEPS, VARIATION, SEED):
+            if head != (HEAD_STEPS, variation, SEED):
                 raise SystemExit(f"{path}: the head is not h{HEAD_STEPS}_"
-                                 f"{VARIATION}_s{SEED}")
+                                 f"{variation}_s{SEED}")
             key = (run, int(name["k"]))
-            if key in found:
-                raise SystemExit(f"two scores of {run} at {key[1]}k: "
-                                 f"{found[key][0]} and {path}")
             tag = path.name[len("score_"):-len(".txt")]
-            found[key] = (path, path.parent.parent / "heads" / tag / "gift")
-    return [(run, k, *found[run, k]) for run, k in sorted(found)]
+            heads = path.parent.parent / "heads" / tag
+            if not heads.is_dir():
+                copies.setdefault(key, []).append(path)
+            elif key in sources:
+                raise SystemExit(f"two sources of {run} at {key[1]}k: "
+                                 f"{sources[key][0]} and {path}")
+            else:
+                sources[key] = (path, heads / "gift")
+    for (run, k), paths in sorted(copies.items()):
+        if (run, k) not in sources:
+            raise SystemExit(f"no source of {run} at {k}k: no folder has its "
+                             f"head folder ({paths[0]})")
+        for path in paths:
+            if path.read_bytes() != sources[run, k][0].read_bytes():
+                raise SystemExit(f"{path}: not the score file of its source "
+                                 f"{sources[run, k][0]}")
+    return [(run, k, *sources[run, k]) for run, k in sorted(sources)]
 
 
 def stop_line(series, run, k, score, gift, configs):
@@ -116,7 +139,11 @@ def collect_step4(folders, out):
     configs = read_column(CONTROL / "gift" / "all_results.csv",
                           MASE_COLUMN).keys()
     series, lines, per_run = series_names(), [], {}
-    for run, k, score, gift in scored_stops(folders):
+    stops = scored_stops(folders)
+    for folder in map(Path, folders):
+        print(f"{folder}: the source of "
+              f"{sum(s.parents[2] == folder for _, _, s, _ in stops)} stops")
+    for run, k, score, gift in stops:
         lines.append(stop_line(series, run, k, score, gift, configs))
         per_run.setdefault(run, []).extend(config_rows(k, gift))
     results = Path(out) / "results"

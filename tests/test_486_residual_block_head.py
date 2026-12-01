@@ -1632,3 +1632,152 @@ def test_the_horizon_of_a_config_is_the_one_of_gift_eval():
             assert compile_trial.horizon_patches(config) == -(-length // W)
             checked += 1
     assert checked == 18
+
+
+# The source of a step-4 stop (collect_step4.py). The box copy has copies of
+# the elisa score files, with no head folder next to them.
+STEP4_RUN = "g166b_x_ab99_test"
+
+
+def step4_stop(folder, k, mase, crps=0.66, head=True):
+    """One stop of a step-4 folder: its score file and, with ``head``, its
+    head folder with the eval table. Returns the score file."""
+    collect = load_script("collect_step4")
+    tag = (f"{STEP4_RUN}_bb{k}k_h{collect.HEAD_STEPS}_{collect.VARIATION}"
+           f"_s{collect.SEED}")
+    if head:
+        eval_folder(folder / STEP4_RUN / "heads" / tag / "gift", mase, crps)
+    score = folder / STEP4_RUN / "results" / f"score_{tag}.txt"
+    score.parent.mkdir(parents=True, exist_ok=True)
+    score.write_text(f"{mase:.4f}\n")
+    return score
+
+
+@pytest.fixture()
+def step4_folders(tmp_path, monkeypatch):
+    """elisa: 75k and 166k. The box copy: 10k and 25k, the copies of the 2
+    elisa score files, and a stopped run with a head folder and no score."""
+    collect = load_script("collect_step4")
+    eval_folder(tmp_path / "control" / "gift", 0.93, 0.66)
+    monkeypatch.setattr(collect, "CONTROL", tmp_path / "control")
+    elisa, box = tmp_path / "step4b", tmp_path / "step4box"
+    for k, mase in ((75, 0.95), (166, 0.94)):
+        step4_stop(elisa, k, mase, crps=0.65)
+        step4_stop(box, k, mase, head=False)
+    for k, mase in ((10, 1.02), (25, 0.97)):
+        step4_stop(box, k, mase, crps=0.70)
+    (box / "g166b_x_ab98_stopped" / "heads" / "a_tag").mkdir(parents=True)
+    return collect, elisa, box
+
+
+def test_each_step4_stop_comes_from_the_folder_of_its_head(step4_folders,
+                                                           tmp_path):
+    collect, elisa, box = step4_folders
+    for folders in ([elisa, box], [box, elisa]):
+        out = tmp_path / f"report_{folders[0].name}"
+        collect.collect_step4(folders, out)
+        rows = list(csv.DictReader(open(out / "results/step4_scores.csv")))
+        assert [(r["run"], r["stop_k"]) for r in rows] == [
+            (STEP4_RUN, str(k)) for k in (10, 25, 75, 166)]
+        assert [float(r["gm_mase"]) for r in rows] == pytest.approx(
+            [1.02, 0.97, 0.95, 0.94], rel=1e-6)
+        # The eval table of each stop is that of its source.
+        assert [float(r["gm_crps"]) for r in rows] == pytest.approx(
+            [0.70, 0.70, 0.65, 0.65], rel=1e-6)
+        configs = out / "results" / "step4_per_config"
+        assert sorted(p.name for p in configs.iterdir()) == [
+            f"{STEP4_RUN}.csv"]
+        assert len(list(csv.DictReader(open(
+            configs / f"{STEP4_RUN}.csv")))) == 4 * 97
+
+
+def test_a_step4_stop_with_two_sources_or_no_source_stops(step4_folders,
+                                                          tmp_path):
+    collect, elisa, box = step4_folders
+    out = tmp_path / "report"
+    copy = step4_stop(box, 75, 0.95)  # the box also has the head of 75k
+    with pytest.raises(SystemExit, match=f"two sources of {STEP4_RUN} at 75k"):
+        collect.collect_step4([elisa, box], out)
+    shutil.rmtree(copy.parents[1] / "heads" / copy.stem[len("score_"):])
+    copy.write_text("0.9600\n")
+    with pytest.raises(SystemExit, match="not the score file of its source"):
+        collect.collect_step4([elisa, box], out)
+    copy.write_text("0.9500\n")
+    with pytest.raises(SystemExit, match=f"no source of {STEP4_RUN} at 75k"):
+        collect.collect_step4([box], out)
+    assert not out.exists()
+
+
+def test_the_margin_is_the_signed_distance_of_the_deciding_gap_to_the_noise():
+    """step4_verdicts.py: positive for "worse" and "better", negative or 0
+    for "no clear difference", and its size is the distance to the
+    nearest threshold."""
+    verdicts = load_script("step4_verdicts")
+    assert verdicts.margin([0.03, 0.05], 0.02) == pytest.approx(0.01)
+    assert verdicts.margin([-0.05, -0.03], 0.02) == pytest.approx(0.01)
+    assert verdicts.margin([0.015, 0.03], 0.02) == pytest.approx(-0.005)
+    assert verdicts.margin([-0.03, -0.018], 0.02) == pytest.approx(-0.002)
+    rng = np.random.default_rng(0)
+    for _ in range(200):
+        gaps = list(rng.normal(0, 0.02, 6))
+        word = verdicts.RULE.verdict(gaps, 0.02, True)
+        assert (verdicts.margin(gaps, 0.02) > 0) == (word != "no clear difference")
+
+
+def skip_log(path, run, stops, steps=(), starts=1, variation=None):
+    """A train log of step 4: the lines "Training for" of the heads of
+    ``stops`` and, in each start, a skip line of each head at each step."""
+    collect = load_script("collect_step4")
+    variation = variation or collect.VARIATION
+    tags = [f"{run}_bb{k}k_h30k_{variation}_s{collect.SEED}" for k in stops]
+    lines = []
+    for _ in range(starts):
+        lines.append("train_heads_tf32: TF32 on in matmul and cuDNN\n")
+        lines += [f"[qhead_{t}] Training for 30000 steps, bs=256\n" for t in tags]
+        lines += [f"[qhead_{t}]   [step {s}] NaN/Inf loss detected, skipping "
+                  f"batch (total skips: {i + 1})\n"
+                  for i, s in enumerate(steps) for t in tags]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(lines))
+
+
+def scores_file(path, stops_of_run):
+    """A step4_scores.csv with one line for each run and stop."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["series", "run", "stop_k", "gm_mase", "gm_crps",
+                         "configs"])
+        for run, stops in stops_of_run.items():
+            writer.writerows([run, run, k, 0.95, 0.66, 97] for k in stops)
+
+
+def test_the_skip_steps_of_each_head_are_in_one_line(tmp_path, capsys):
+    """step4_skips.py: one line for each head with skips, with its steps.
+    A step of two starts is one step. A run with no skip has no line."""
+    skips = load_script("step4_skips")
+    elisa, box, out = tmp_path / "step4b", tmp_path / "step4box", tmp_path / "out"
+    scores_file(out / "results" / "step4_scores.csv",
+                {"g166b_x_ab04": [10, 25, 75, 166], "g166b_x_ab05": [10, 25]})
+    skip_log(elisa / "g166b_x_ab04/logs/train_75_166.log", "g166b_x_ab04",
+             [75, 166], [92, 500])
+    skip_log(box / "g166b_x_ab04/logs/train_10_25.log", "g166b_x_ab04",
+             [10, 25], [92, 500], starts=2)
+    skip_log(box / "g166b_x_ab05/logs/train_10_25.log", "g166b_x_ab05", [10, 25])
+    skips.main(["--scores", str(out / "results" / "step4_scores.csv"),
+                "--out", str(out), str(elisa), str(box)])
+    rows = list(csv.DictReader(open(out / "results" / "step4_skip_steps.csv")))
+    assert [(r["run"], r["stop_k"], r["folder"], r["skipped_batches"], r["steps"])
+            for r in rows] == [("g166b_x_ab04", str(k), folder, "2", "92 500")
+                               for k, folder in ((10, "step4box"), (25, "step4box"),
+                                                 (75, "step4b"), (166, "step4b"))]
+    assert "g166b_x_ab04: 4 of 4 heads skip, the same steps" in capsys.readouterr().out
+    lines = list(csv.DictReader(open(out / "results" / "step4_skips.csv")))
+    assert [(l["folder"], l["run"], l["skipped_batches"]) for l in lines] == [
+        ("step4b", "g166b_x_ab04", "2"), ("step4box", "g166b_x_ab04", "2"),
+        ("step4box", "g166b_x_ab05", "0")]
+    skip_log(elisa / "g166b_x_ab04/logs/train_75_166.log", "g166b_x_ab04",
+             [75, 166], [92, 501])
+    skips.main(["--scores", str(out / "results" / "step4_scores.csv"),
+                "--out", str(out), str(elisa), str(box)])
+    assert "4 of 4 heads skip, not the same steps" in capsys.readouterr().out
