@@ -13,7 +13,8 @@ on the CPU: on a GPU, the last bits of a value change with the model of the GPU.
 The corpus of tests/data has 2 small sources in the layout of GiftEvalPretrain: 3 hourly series,
 and 3 yearly series that are shorter than 2 patches, thus they have no target. In the index, the
 hourly source has 2 times the weight of the yearly source. The corpus, its index and the numbers
-come from the code at e75fc994 (the old code), which these tests can not run again.
+come from the old code, which these tests can not run again. Its last commit on the branch
+experiments is ea755fc5.
 """
 import csv
 import json
