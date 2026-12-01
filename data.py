@@ -795,7 +795,7 @@ def prefetch(items, depth):
     def put(item):  # False when the consumer stopped
         while not stop.is_set():
             try:
-                out.put(item, timeout=0.5)
+                out.put(item, timeout=0.05)
                 return True
             except queue.Full:
                 pass

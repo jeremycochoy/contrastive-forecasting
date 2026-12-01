@@ -1,14 +1,19 @@
 """The numbers of 3 training steps of a small model, for each loss and for the additions together
-(2 channels, 8 horizons at the weights 1/2^i, L_align on the contrastive loss), against stored numbers.
+(2 channels, 8 horizons at the weights 1/2^i, L_align on the contrastive loss), and of 3 steps of
+each forecast head on the model of the align case, against stored numbers.
 
 The stored numbers come from the code of the paper runs: the parity tool of #497 showed that this
 code gives them bit for bit. A warmup of 1 step and an EMA momentum of 0.9 let the optimizer step,
 the weight decay and the teacher update move the values (in the warmup of 10,000 steps a change
 of the weight decay moves no bit). The columns and the row count must be equal, and each value
-within a relative 5e-5: another CPU kernel sums in another order (up to 3.3e-6). The weakest
-change of the training that #497 measured, no weight decay, moves a value by 1.8e-4. The corpus
-of tests/data has 2 small sources in the layout of GiftEvalPretrain. The corpus, its index and the
-numbers come from the code at e75fc994 (the old code), which these tests can not run again.
+within a relative 5e-5: another CPU kernel sums in another order (up to 8.1e-7). The weakest
+change of the training that #497 measured, no weight decay, moves a value by 1.7e-4. The tests run
+on the CPU: on a GPU, the last bits of a value change with the model of the GPU.
+
+The corpus of tests/data has 2 small sources in the layout of GiftEvalPretrain: 3 hourly series,
+and 3 yearly series that are shorter than 2 patches, thus they have no target. In the index, the
+hourly source has 2 times the weight of the yearly source. The corpus, its index and the numbers
+come from the code at e75fc994 (the old code), which these tests can not run again.
 """
 import csv
 import json
@@ -22,17 +27,27 @@ import torch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import train  # noqa: E402
+import train_head  # noqa: E402
 
 DATA = Path(__file__).resolve().parent / "data"
-SMALL = ["--steps", "3", "--batch-size", "8", "--width", "128", "--encoder-layers", "1",
+NUMBERS = json.loads((DATA / "numbers.json").read_text())
+CORPUS = ["--data-root", str(DATA / "corpus"), "--data-index", str(DATA / "index.json.gz")]
+# A case holds the fewest rows of each kind: the GRU of the patch encoder takes most of the time,
+# and its time grows with the rows. The width changes the time little, and at width 16 a value
+# moved by 1.7e-3 from one CPU kernel to another. Seed 2 gives, at each step of each case,
+# 2 rows or more with targets, and at 1 step or more a short series and a mixup.
+SMALL = ["--steps", "3", "--seed", "2", "--width", "128", "--encoder-layers", "1",
          "--forecaster-layers", "2", "--device", "cpu", "--log-every", "1", "--save-every", "1000",
-         "--save-at", "", "--run-name", "t", "--data-root", str(DATA / "corpus"),
-         "--data-index", str(DATA / "index.json.gz"), "--warmup", "1"]
+         "--save-at", "", "--run-name", "t", "--warmup", "1"] + CORPUS
+ROWS = ["--batch-size", "4", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25"]  # 2 real, 1 composite, 1 crossfade
 EMA = ["--ema-tau", "0.9"]  # the latent losses: the teacher moves in 3 steps
-RECIPES = {"align": EMA, "contrastive": ["--loss", "contrastive"] + EMA,
-           "values": ["--loss", "values", "--mix", "paper", "--arma-ratio", "0.25"],
+RECIPES = {"align": ROWS + EMA, "contrastive": ["--loss", "contrastive"] + ROWS + EMA,
+           # the paper mix: 2 real rows, 1 forked ARMA row and the 3 rows of 1 triplet
+           "values": ["--loss", "values", "--mix", "paper", "--arma-ratio", "0.25", "--horizons", "2",
+                      "--batch-size", "6"],
            "additions": ["--loss", "contrastive", "--channels", "2", "--horizons", "8",
-                         "--horizon-weights", "halving", "--align-weight", "5"] + EMA}
+                         "--horizon-weights", "halving", "--align-weight", "5"] + ROWS + EMA}
+HEAD = ["--steps", "3", "--batch-size", "4", "--device", "cpu", "--run-name", "h"] + CORPUS
 
 
 def close(a, b):
@@ -42,12 +57,37 @@ def close(a, b):
         return a == b
 
 
-@pytest.mark.parametrize("recipe", RECIPES)
-def test_numbers(recipe, tmp_path):
-    torch.set_num_threads(1)
-    train.main(RECIPES[recipe] + SMALL + ["--save-dir", str(tmp_path)])
-    with open(tmp_path / "t_losses.csv") as f:
+def check(losses_csv, expected):
+    with open(losses_csv) as f:
         rows = list(csv.DictReader(f))
-    expected = json.loads((DATA / "numbers.json").read_text())[recipe]
     assert [list(r) for r in rows] == [list(r) for r in expected]
     assert all(close(r[k], e[k]) for r, e in zip(rows, expected) for k in e)
+
+
+@pytest.fixture(scope="module")
+def trained(tmp_path_factory):
+    """trained(recipe): the folder of the 3 steps of a case. Each case trains one time."""
+    folders = {}
+
+    def folder(recipe):
+        if recipe not in folders:
+            folders[recipe] = tmp_path_factory.mktemp(recipe)
+            torch.set_num_threads(1)
+            train.main(RECIPES[recipe] + SMALL + ["--save-dir", str(folders[recipe])])
+        return folders[recipe]
+    return folder
+
+
+@pytest.mark.parametrize("recipe", RECIPES)
+def test_numbers(recipe, trained):
+    # A loss term at 0 is a step with no target: such numbers would test less.
+    assert all(float(e[k]) for e in NUMBERS[recipe] for k in e if k.startswith(("l_", "val_err", "sigreg")))
+    check(trained(recipe) / "t_losses.csv", NUMBERS[recipe])
+
+
+@pytest.mark.parametrize("head", train_head.HEADS)
+def test_head_numbers(head, trained, tmp_path):
+    torch.set_num_threads(1)
+    train_head.main(["--backbone", str(trained("align") / "t_final.pth"), "--head", head,
+                     "--save-dir", str(tmp_path)] + HEAD)
+    check(tmp_path / "h_losses.csv", NUMBERS[head])
