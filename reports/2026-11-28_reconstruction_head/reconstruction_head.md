@@ -1,6 +1,6 @@
-# From 50,000 steps on, a head of 8 residual blocks and the attention head differ by less than the training noise on the two references and give the same verdict on 25 of the 30 verdicts of the ablations and the joint loss
+# From 50,000 backbone steps on, a head of 8 residual blocks and the attention head differ by less than the training noise on the two reference trainings
 
-The search scores 27 variations and selects a head of 8 residual blocks (the selection rule is in the Protocol). From 50,000 backbone steps on, the gap between the two heads stays inside the smaller of their two training noises, on both reference trainings. The training noise of a head is the largest absolute difference of a score between the two trainings at the same stop, from 50k on.
+The search scores 27 variations and selects a head of 8 residual blocks (the selection rule is in the Protocol). From 50,000 backbone steps on, the gap between the two heads stays inside the smaller of their two training noises, on both reference trainings. The training noise of a head is the largest absolute difference of a score between the two trainings at the same stop, from 50k on. The two heads give the same verdict for 25 of the 30 run-metric pairs of the joint loss and the 14 ablations (15 runs, 2 metrics).
 
 ![The two reference trainings scored with each head](plots/step4_reference_curves.png)
 
@@ -32,19 +32,19 @@ The training loss is a weak guide to GM-MASE.
 
 *The gap at each checkpoint, the selected head minus the attention head, with the band of ± the smaller training noise of the two heads (`results/step4_head_gaps.csv`, `scripts/plot_step4_gaps.py`).*
 
-## Tau 0.3 and the 14 ablations with the selected head
+## The joint loss and the 14 ablations with the selected head
 
-![GM-MASE of tau 0.3 and the 14 ablations with the selected head](plots/step4_ablation_gm_mase_steps.png)
+![GM-MASE of the joint loss and the 14 ablations with the selected head](plots/step4_ablation_gm_mase_steps.png)
 
-*GM-MASE at the 8 stops of the joint loss (tau 0.3) and the 14 non-data ablations of [the ablation study](../2026-11-27_paper_ablations/paper_ablations.md), with the selected head, against the two references (`results/step4_scores.csv`, `scripts/plot_step4.py`). The 3 data ablations of the study have no score with the selected head.*
+*GM-MASE at the 8 stops with the selected head, against the two references (`results/step4_scores.csv`, `scripts/plot_step4.py`).*
 
-![GM-CRPS of tau 0.3 and the 14 ablations with the selected head](plots/step4_ablation_gm_crps_steps.png)
+![GM-CRPS of the joint loss and the 14 ablations with the selected head](plots/step4_ablation_gm_crps_steps.png)
 
 *GM-CRPS of the same runs (`results/step4_scores.csv`, `scripts/plot_step4.py`).*
 
-The two heads give the same verdict on 25 of the 30 verdicts (15 runs, 2 metrics). They differ on Instance normalization (the two metrics, below), on No SIGReg on h (worse with the selected head, no clear difference with the attention head, the two metrics) and on No EMA teacher (no clear difference with the selected head, worse with the attention head, GM-CRPS). Over the 136 checkpoints of the 17 runs, the Spearman correlation of the two heads is 0.7388 on GM-MASE and 0.7495 on GM-CRPS (0.6473 and 0.6629 from 50k on).
+The two heads differ on Instance normalization (the two metrics, below), No SIGReg on h (the two metrics) and No EMA teacher (GM-CRPS). The Spearman correlations of the two heads are in the annex.
 
-The joint loss (tau 0.3) trains the backbone as well as the contrastive loss of the two references: no clear difference on the two metrics. From 50k on, its gap to the reference mean is between -0.0138 and +0.0092 on GM-MASE (mean -0.0008, noise 0.0186), and positive at each stop on GM-CRPS (mean +0.0096, smallest +0.0022, noise 0.0105).
+The joint loss (tau 0.3) replaces L_align and L_rep with one InfoNCE fraction for each rollout depth ([`docs/joint_teacher_loss.md`](../../docs/joint_teacher_loss.md)). It trains the backbone as well as the contrastive loss of the two references: no clear difference on the two metrics. From 50k on, its GM-CRPS gap to the reference mean is positive at each stop (mean +0.0096, noise 0.0105).
 
 Instance normalization, with the fp16 pass: no clear difference on GM-MASE (margin -0.0151) and better on GM-CRPS (margin +0.0011), against worse on both metrics with the attention head. Its 8 heads skipped the same 83 batches with a NaN or Inf loss, and no other run skipped a batch (`results/step4_skip_steps.csv`).
 
@@ -66,7 +66,7 @@ Instance normalization, with the fp16 pass: no clear difference on GM-MASE (marg
   python3 scripts/plot_step4.py && python3 scripts/plot_step4_gaps.py
   ```
 
-- The ablation and joint-loss runs: the 14 non-data ablations of [the ablation study](../2026-11-27_paper_ablations/paper_ablations.md) and the joint loss (tau 0.3), at the same 8 stops, with the same head, head seed (20260722) and frozen code as the two reference trainings. The verdict of a run: the rule of the ablation study with the training noise of the selected head (0.0186 GM-MASE, 0.0105 GM-CRPS). The gap of a run at a stop is its score minus the mean of the two references at that stop. A run is "worse" when its smallest gap from 50k on is above the noise, "better" when its largest gap from 50k on is below minus the noise, and "no clear difference" otherwise. The margin of a verdict is the signed distance of its deciding gap to the noise: positive for "worse" and "better", negative for "no clear difference".
+- The ablation and joint-loss runs: the 14 non-data ablations of [the ablation study](../2026-11-27_paper_ablations/paper_ablations.md) and the joint-loss run `g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k` (tau 0.3), with the same 8 stops, head, head seed (20260722) and frozen code as the two reference trainings. The 3 data ablations of the study (no synthetic series, no crossfade series, no mixup) have no score with the selected head. The verdict of a run: the rule of the ablation study with the training noise of the selected head (0.0186 GM-MASE, 0.0105 GM-CRPS). The gap of a run at a stop is its score minus the mean of the two references at that stop. A run is "worse" when its smallest gap from 50k on is above the noise, "better" when its largest gap from 50k on is below minus the noise, and "no clear difference" otherwise. The margin of a verdict is the larger of (smallest gap - noise) and (-noise - largest gap): positive for "worse" and "better", negative for "no clear difference".
 - The commands (the folders, the frozen code copies and the checks are in [`EXECUTION_LOG.md`](EXECUTION_LOG.md)). The training and the scores of one round:
 
   ```bash
@@ -110,36 +110,40 @@ Instance normalization, with the fp16 pass: no clear difference on GM-MASE (marg
 
 *The fall of each score from the 10k stop to the 166k stop, and the training noise of each head (`results/step4_scores.csv`, `results/step4_head_gaps.csv`, `results/step4_noise.csv`).*
 
-| Metric | Stops | Checkpoints | Spearman |
-|---|---|---|---|
-| GM-MASE | all | 16 | 0.8647 |
-| GM-MASE | from 50k on | 12 | 0.7133 |
-| GM-CRPS | all | 16 | 0.8206 |
-| GM-CRPS | from 50k on | 12 | 0.6364 |
-
-*The Spearman rank correlation of the checkpoints between the two heads (`results/step4_agreement.csv`).*
-
-## Annex: the verdicts of tau 0.3 and the 14 ablations
-
-| Run | Verdict, GM-MASE | Gap, GM-MASE | Verdict, GM-CRPS | Gap, GM-CRPS |
+| Runs | Metric | Stops | Checkpoints | Spearman |
 |---|---|---|---|---|
-| Instance normalization | **no clear difference / worse** | -0.0300 to -0.0036 | **better / worse** | -0.0291 to -0.0115 |
-| No time-scale embedding | no clear difference | -0.0161 to +0.0031 | no clear difference | -0.0162 to +0.0031 |
-| TimesFM patch embedding | no clear difference | -0.0103 to +0.0144 | no clear difference | -0.0053 to +0.0091 |
-| No sphere | no clear difference | -0.0041 to +0.0236 | no clear difference | -0.0034 to +0.0141 |
-| No convolution | worse | +0.0570 to +0.0773 | worse | +0.0336 to +0.0492 |
-| No DropKey | no clear difference | -0.0159 to +0.0092 | no clear difference | -0.0119 to +0.0125 |
-| No dropout | worse | +0.0274 to +0.0924 | worse | +0.0232 to +0.0698 |
-| No EMA teacher | no clear difference | +0.0047 to +0.0177 | **no clear difference / worse** | +0.0093 to +0.0219 |
-| No SIGReg on e | no clear difference | +0.0001 to +0.0286 | no clear difference | +0.0019 to +0.0270 |
-| No SIGReg on h | **worse / no clear difference** | +0.0269 to +0.0550 | **worse / no clear difference** | +0.0208 to +0.0434 |
-| No L_rep | no clear difference | -0.0036 to +0.0313 | no clear difference | -0.0122 to +0.0239 |
-| L_align at distance 1 | worse | +0.0523 to +0.0964 | worse | +0.0553 to +0.0911 |
-| No EMA teacher, no L_rep | no clear difference | +0.0006 to +0.0173 | no clear difference | +0.0069 to +0.0178 |
-| No SIGReg | no clear difference | +0.0104 to +0.0382 | no clear difference | +0.0063 to +0.0257 |
-| Joint loss, tau 0.3 | no clear difference | -0.0138 to +0.0092 | no clear difference | +0.0022 to +0.0161 |
+| the two references | GM-MASE | all | 16 | 0.8647 |
+| the two references | GM-MASE | from 50k on | 12 | 0.7133 |
+| the two references | GM-CRPS | all | 16 | 0.8206 |
+| the two references | GM-CRPS | from 50k on | 12 | 0.6364 |
+| all 17 runs | GM-MASE | all | 136 | 0.7388 |
+| all 17 runs | GM-MASE | from 50k on | 102 | 0.6473 |
+| all 17 runs | GM-CRPS | all | 136 | 0.7495 |
+| all 17 runs | GM-CRPS | from 50k on | 102 | 0.6629 |
 
-*The verdict of each run and the range of its gap to the reference mean from 50k on, with the selected head (`results/step4_verdicts.csv`). Bold: the verdicts of the two heads differ, the selected head / the attention head. The training noise of the selected head: 0.0186 (GM-MASE) and 0.0105 (GM-CRPS).*
+*The Spearman rank correlation of the checkpoints between the two heads (`results/step4_agreement.csv`). The 17 runs: the two references, the joint loss and the 14 ablations.*
+
+## Annex: the verdicts of the joint loss and the 14 ablations
+
+| Run | Verdict, GM-MASE | Gap, GM-MASE | Mean gap, GM-MASE | Verdict, GM-CRPS | Gap, GM-CRPS | Mean gap, GM-CRPS |
+|---|---|---|---|---|---|---|
+| Instance normalization | **no clear difference / worse** | -0.0300 to -0.0036 | -0.0107 | **better / worse** | -0.0291 to -0.0115 | -0.0180 |
+| No time-scale embedding | no clear difference | -0.0161 to +0.0031 | -0.0060 | no clear difference | -0.0162 to +0.0031 | -0.0063 |
+| TimesFM patch embedding | no clear difference | -0.0103 to +0.0144 | +0.0031 | no clear difference | -0.0053 to +0.0091 | +0.0037 |
+| No sphere | no clear difference | -0.0041 to +0.0236 | +0.0031 | no clear difference | -0.0034 to +0.0141 | +0.0037 |
+| No convolution | worse | +0.0570 to +0.0773 | +0.0683 | worse | +0.0336 to +0.0492 | +0.0433 |
+| No DropKey | no clear difference | -0.0159 to +0.0092 | -0.0056 | no clear difference | -0.0119 to +0.0125 | -0.0041 |
+| No dropout | worse | +0.0274 to +0.0924 | +0.0620 | worse | +0.0232 to +0.0698 | +0.0464 |
+| No EMA teacher | no clear difference | +0.0047 to +0.0177 | +0.0114 | **no clear difference / worse** | +0.0093 to +0.0219 | +0.0144 |
+| No SIGReg on e | no clear difference | +0.0001 to +0.0286 | +0.0143 | no clear difference | +0.0019 to +0.0270 | +0.0119 |
+| No SIGReg on h | **worse / no clear difference** | +0.0269 to +0.0550 | +0.0420 | **worse / no clear difference** | +0.0208 to +0.0434 | +0.0317 |
+| No L_rep | no clear difference | -0.0036 to +0.0313 | +0.0070 | no clear difference | -0.0122 to +0.0239 | +0.0046 |
+| L_align at distance 1 | worse | +0.0523 to +0.0964 | +0.0744 | worse | +0.0553 to +0.0911 | +0.0737 |
+| No EMA teacher, no L_rep | no clear difference | +0.0006 to +0.0173 | +0.0061 | no clear difference | +0.0069 to +0.0178 | +0.0107 |
+| No SIGReg | no clear difference | +0.0104 to +0.0382 | +0.0193 | no clear difference | +0.0063 to +0.0257 | +0.0122 |
+| Joint loss (tau 0.3) | no clear difference | -0.0138 to +0.0092 | -0.0008 | no clear difference | +0.0022 to +0.0161 | +0.0096 |
+
+*The verdict of each run, with the range and the mean of its gap to the reference mean from 50k on, with the selected head (`results/step4_verdicts.csv`). Bold: the two heads give different verdicts, in the order selected head / attention head.*
 
 ## Annex: the cost of the selected head
 
