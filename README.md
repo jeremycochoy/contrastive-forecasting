@@ -272,7 +272,9 @@ python3 -m pytest tests
 
 The tests take about 40 s on a machine with a GPU. `tests/test_numbers.py` trains 3 steps of a small
 model for each loss, then 3 steps of each head, on the CPU. It compares each value with stored numbers
-of the code of the paper runs. `tests/test_negatives.py` checks a subset of `--negatives`.
+of the code of the paper runs. Then `score.py` scores each head with B4 on the corpus of the tests:
+`all_results.csv` must agree with the rows of the code before #513.
+`tests/test_negatives.py` checks a subset of `--negatives`.
 `tests/test_timestral.py` trains a small Timestral backbone, its head and its B4 forecast with each
 flag of the Timestral backbone. It also checks that the query tokens of the training, of the head
 and of the score give the same forecasts, and that the advance decode is B4 up to 4 patches, then B4

@@ -1,6 +1,7 @@
 """The numbers of 3 training steps of a small model, for each loss and for the additions together
-(2 channels, 8 horizons at the weights 1/2^i, L_align on the contrastive loss), and of 3 steps of
-each forecast head on the model of the align case, against stored numbers.
+(2 channels, 8 horizons at the weights 1/2^i, L_align on the contrastive loss), of 3 steps of
+each forecast head on the model of the align case, and of the B4 score of each head, against
+stored numbers.
 
 The stored numbers come from the code of the paper runs: the parity tool of #497 showed that this
 code gives them bit for bit. A warmup of 1 step and an EMA momentum of 0.9 let the optimizer step,
@@ -15,6 +16,12 @@ and 3 yearly series that are shorter than 2 patches, thus they have no target. I
 hourly source has 2 times the weight of the yearly source. The corpus, its index and the numbers
 come from the old code, which these tests can not run again. Its last commit on the branch
 experiments is ea755fc5.
+
+The B4 score: score.py reads the 2 sources of the corpus as 2 configurations of GIFT-Eval.
+m4_hourly has 3 windows of 1,452 values and a forecast of 48 values (3 patches). m4_yearly has 3
+windows of 6 to 25 values, thus left padding, and a forecast of 6 values. The rows of
+all_results.csv come from the code of the branch experiments at abdfdf0d, before #513 changed
+score.py.
 """
 import csv
 import json
@@ -22,11 +29,13 @@ import math
 import sys
 from pathlib import Path
 
+import datasets
 import pytest
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+import score  # noqa: E402
 import train  # noqa: E402
 import train_head  # noqa: E402
 
@@ -69,15 +78,21 @@ def check(losses_csv, expected):
 
 @pytest.fixture(scope="module")
 def trained(tmp_path_factory):
-    """trained(recipe): the folder of the 3 steps of a case. Each case trains one time."""
+    """trained(case): the folder of the 3 steps of a case: a recipe, or a head on the model of the
+    align case. Each case trains one time."""
     folders = {}
 
-    def folder(recipe):
-        if recipe not in folders:
-            folders[recipe] = tmp_path_factory.mktemp(recipe)
+    def folder(case):
+        if case not in folders:
+            path = tmp_path_factory.mktemp(case)
             torch.set_num_threads(1)
-            train.main(RECIPES[recipe] + SMALL + ["--save-dir", str(folders[recipe])])
-        return folders[recipe]
+            if case in RECIPES:
+                train.main(RECIPES[case] + SMALL + ["--save-dir", str(path)])
+            else:
+                train_head.main(["--backbone", str(folder("align") / "t_final.pth"), "--head", case,
+                                 "--save-dir", str(path)] + HEAD)
+            folders[case] = path
+        return folders[case]
     return folder
 
 
@@ -89,8 +104,19 @@ def test_numbers(recipe, trained):
 
 
 @pytest.mark.parametrize("head", train_head.HEADS)
-def test_head_numbers(head, trained, tmp_path):
+def test_head_numbers(head, trained):
+    check(trained(head) / "h_losses.csv", NUMBERS[head])
+
+
+@pytest.mark.filterwarnings("ignore::FutureWarning")   # as score.py: pandas gives a warning for the frequency names
+@pytest.mark.parametrize("head", train_head.HEADS)
+def test_b4_numbers(head, trained, tmp_path, monkeypatch):
+    for source, name in (("tiny_hourly", "m4_hourly"), ("tiny_yearly", "m4_yearly")):
+        arrow = DATA / "corpus" / source / "data-00000-of-00001.arrow"
+        datasets.Dataset.from_file(str(arrow)).save_to_disk(str(tmp_path / name))
+    monkeypatch.setenv("GIFT_EVAL", str(tmp_path))   # score.main sets it: monkeypatch cancels the change after the test
     torch.set_num_threads(1)
-    train_head.main(["--backbone", str(trained("align") / "t_final.pth"), "--head", head,
-                     "--save-dir", str(tmp_path)] + HEAD)
-    check(tmp_path / "h_losses.csv", NUMBERS[head])
+    score.main(["--backbone", str(trained("align") / "t_final.pth"), "--head", str(trained(head) / "h_final.pth"),
+                "--configs", "^m4_(hourly|yearly)/short$", "--data", str(tmp_path), "--out", str(tmp_path / "out"),
+                "--device", "cpu"])
+    check(tmp_path / "out" / "all_results.csv", NUMBERS["b4"][head])

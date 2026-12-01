@@ -273,5 +273,115 @@
    "loss": "0.4322851300239563",
    "hf_rows_consumed": "12"
   }
- ]
+ ],
+ "b4": {
+  "attention": [
+   {
+    "dataset": "m4_hourly/H/short",
+    "model": "contrastive_tiny",
+    "eval_metrics/MSE[mean]": "1.093598183923759",
+    "eval_metrics/MSE[0.5]": "1.093598183923759",
+    "eval_metrics/MAE[0.5]": "0.849784056086921",
+    "eval_metrics/MASE[0.5]": "0.7599649421846966",
+    "eval_metrics/MAPE[0.5]": "0.5237045915132837",
+    "eval_metrics/sMAPE[0.5]": "0.5397145419378893",
+    "eval_metrics/MSIS": "21.71834194635987",
+    "eval_metrics/RMSE[mean]": "1.045752448681694",
+    "eval_metrics/NRMSE[mean]": "0.1022023596289311",
+    "eval_metrics/ND[0.5]": "0.08305018631953749",
+    "eval_metrics/mean_weighted_sum_quantile_loss": "0.0686315256246417",
+    "domain": "Econ/Fin",
+    "num_variates": "1"
+   },
+   {
+    "dataset": "m4_yearly/A/short",
+    "model": "contrastive_tiny",
+    "eval_metrics/MSE[mean]": "1.6370798879199557",
+    "eval_metrics/MSE[0.5]": "1.6370798879199557",
+    "eval_metrics/MAE[0.5]": "1.0443522135416667",
+    "eval_metrics/MASE[0.5]": "0.8622916831526451",
+    "eval_metrics/MAPE[0.5]": "0.00020889324503738208",
+    "eval_metrics/sMAPE[0.5]": "0.00020887208922398717",
+    "eval_metrics/MSIS": "23.915138587521206",
+    "eval_metrics/RMSE[mean]": "1.2794842273040945",
+    "eval_metrics/NRMSE[mean]": "0.00025590357625800695",
+    "eval_metrics/ND[0.5]": "0.0002088759365806236",
+    "eval_metrics/mean_weighted_sum_quantile_loss": "0.00016435364286635895",
+    "domain": "Econ/Fin",
+    "num_variates": "1"
+   }
+  ],
+  "resblock": [
+   {
+    "dataset": "m4_hourly/H/short",
+    "model": "contrastive_tiny",
+    "eval_metrics/MSE[mean]": "1.5803852999971095",
+    "eval_metrics/MSE[0.5]": "1.5803852999971095",
+    "eval_metrics/MAE[0.5]": "1.0217231416867838",
+    "eval_metrics/MASE[0.5]": "0.9149012949580153",
+    "eval_metrics/MAPE[0.5]": "0.8170888720598103",
+    "eval_metrics/sMAPE[0.5]": "0.6015759415586978",
+    "eval_metrics/MSIS": "67.70520161629769",
+    "eval_metrics/RMSE[mean]": "1.2571337637646638",
+    "eval_metrics/NRMSE[mean]": "0.12286085219108603",
+    "eval_metrics/ND[0.5]": "0.09985395310287065",
+    "eval_metrics/mean_weighted_sum_quantile_loss": "0.09408233046829133",
+    "domain": "Econ/Fin",
+    "num_variates": "1"
+   },
+   {
+    "dataset": "m4_yearly/A/short",
+    "model": "contrastive_tiny",
+    "eval_metrics/MSE[mean]": "1.5914709832933214",
+    "eval_metrics/MSE[0.5]": "1.5914709832933214",
+    "eval_metrics/MAE[0.5]": "1.0912000868055556",
+    "eval_metrics/MASE[0.5]": "0.9039829410096516",
+    "eval_metrics/MAPE[0.5]": "0.0002182469062356916",
+    "eval_metrics/sMAPE[0.5]": "0.00021823577169819916",
+    "eval_metrics/MSIS": "47.21588843494462",
+    "eval_metrics/RMSE[mean]": "1.2615351692653365",
+    "eval_metrics/NRMSE[mean]": "0.0002523136702282478",
+    "eval_metrics/ND[0.5]": "0.00021824575767921673",
+    "eval_metrics/mean_weighted_sum_quantile_loss": "0.00020635645962640238",
+    "domain": "Econ/Fin",
+    "num_variates": "1"
+   }
+  ],
+  "linear": [
+   {
+    "dataset": "m4_hourly/H/short",
+    "model": "contrastive_tiny",
+    "eval_metrics/MSE[mean]": "1.228046078137803",
+    "eval_metrics/MSE[0.5]": "1.228046078137803",
+    "eval_metrics/MAE[0.5]": "0.8801421738850573",
+    "eval_metrics/MASE[0.5]": "0.7871882444789113",
+    "eval_metrics/MAPE[0.5]": "0.5157739980492511",
+    "eval_metrics/sMAPE[0.5]": "0.515930110736109",
+    "eval_metrics/MSIS": "58.860260248519275",
+    "eval_metrics/RMSE[mean]": "1.1081724045191719",
+    "eval_metrics/NRMSE[mean]": "0.10830271997957244",
+    "eval_metrics/ND[0.5]": "0.08601711341282224",
+    "eval_metrics/mean_weighted_sum_quantile_loss": "0.08405284592555311",
+    "domain": "Econ/Fin",
+    "num_variates": "1"
+   },
+   {
+    "dataset": "m4_yearly/A/short",
+    "model": "contrastive_tiny",
+    "eval_metrics/MSE[mean]": "1.7199126482009888",
+    "eval_metrics/MSE[0.5]": "1.7199126482009888",
+    "eval_metrics/MAE[0.5]": "1.150146484375",
+    "eval_metrics/MASE[0.5]": "0.9519137645538768",
+    "eval_metrics/MAPE[0.5]": "0.00023004627766145126",
+    "eval_metrics/sMAPE[0.5]": "0.00023002906846225431",
+    "eval_metrics/MSIS": "46.34659178047329",
+    "eval_metrics/RMSE[mean]": "1.311454401876401",
+    "eval_metrics/NRMSE[mean]": "0.0002622977793533309",
+    "eval_metrics/ND[0.5]": "0.00023003534728387387",
+    "eval_metrics/mean_weighted_sum_quantile_loss": "0.0001788403037954133",
+    "domain": "Econ/Fin",
+    "num_variates": "1"
+   }
+  ]
+ }
 }
