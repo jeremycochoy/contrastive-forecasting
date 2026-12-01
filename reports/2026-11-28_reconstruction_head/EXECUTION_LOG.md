@@ -304,6 +304,12 @@ nice -n 19 python3 scripts/step4_fp32.py $B/step4_fp32            # results/step
 - `tests/test_486_residual_block_head.py` has 4 new tests: a missing 75k or 10k score, the noise of the selected head only, and the noise of the real `search_scores.csv`. A change of each of 8 parts of the new code makes a test fail, for example the noise of the 4-block head, a fixed 0.0012, or no "partial". The full file (with `GIFT_EVAL`, on the CPU): 165 passed.
 - The fp32 run (read only). At 10:08 UTC, the fp32 heads are at step 3,000 (GPU 0) and 2,500 (GPU 1), with 0 skips. At these steps, the fp16 heads had 7 and 6 skips.
 
+### The stop of the fp32 check
+
+- At 12:22 UTC, the orchestrator stopped the fp32 run on the order of the user. No fp32 head finished, and no fp32 score exists. The `ab04` rows keep the fp16 scores and verdicts.
+- At the stop, the fp32 heads were at step 13,500 (GPU 0) and 12,000 (GPU 1), with 0 skips. At these steps, the fp16 heads had 36 and 32 skips (`results/step4_skip_steps.csv`). The train logs stay in `/home/jupyter/cf_runs/cf-486/step4_fp32/g166b_w320e6f6_ab04_instnorm/logs`.
+- The orchestrator removed `step4_fp32.py`, `check_step4_fp32.py` and their tests, and the name part `_fp32` of commit 221ce3fb (`make_jobs.py`, `plot_search_losses.py` and its test). The full test file (with `GIFT_EVAL`, on the CPU): 157 passed.
+
 ## How to run it
 
 Use a frozen copy of the reviewed commit, because the eval processes read the
