@@ -1,7 +1,9 @@
 """The speed of the training step of the default recipe on a GPU, against a stored bound.
 
-A change that makes the step slower fails this test. The bound is for one GPU model: on another
-model the test skips and gives its rate. Run it on a GPU that no other job uses.
+The test stops only a large loss of speed: the bound is half the rate of the code of #497. The
+exact check of a change is the comparison of 2 commits in turns (old, new, old, new) on the same
+GPU. The bound is for one GPU model: on another model the test skips and gives its rate. Run it on
+a GPU that no other job uses.
 """
 import re
 import sys
@@ -15,8 +17,10 @@ sys.path.insert(0, str(ROOT))
 import train  # noqa: E402
 
 DATA = Path(__file__).resolve().parent / "data"
-# The steps per second of the default recipe at batch 64 on this GPU (#497), less 20 %.
-GPU, MIN_STEPS_PER_S = "NVIDIA GeForce RTX 4090", None
+# The median rate of the code of #497 in 3 turns against the old code, at batch 64 (the default
+# recipe, the local corpus): 2.01 steps/s on 2026-12-01, an RTX 4090 of elisa with a job of another
+# session on it, a CPU load of 46 to 50 on 32 threads. The bound is half of it.
+GPU, MIN_STEPS_PER_S = "NVIDIA GeForce RTX 4090", 1.0
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a GPU")
