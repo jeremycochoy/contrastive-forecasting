@@ -44,7 +44,7 @@ The training loss is a weak guide to GM-MASE.
 
 The two heads give different verdicts on Instance normalization (the two metrics, below), No SIGReg on h (the two metrics) and No EMA teacher (GM-CRPS). The Spearman correlations of the two heads are in "Annex: the two reference trainings".
 
-The joint loss (temperature tau 0.3) replaces L_align and L_rep with one InfoNCE fraction for each rollout depth ([`docs/joint_teacher_loss.md`](https://github.com/jeremycochoy/contrastive-forecasting/blob/fd14114a/docs/joint_teacher_loss.md)). The joint loss and the contrastive loss of the two references work equally well with the selected head: no clear difference on the two metrics. From 50k on, its GM-CRPS gap to the reference mean is positive at each stop (mean +0.0096, noise 0.0105).
+The joint loss (temperature tau 0.3) replaces L_align and L_rep with one InfoNCE fraction for each rollout depth ([`docs/joint_teacher_loss.md`](https://github.com/jeremycochoy/contrastive-forecasting/blob/fd14114a/docs/joint_teacher_loss.md)). The joint loss and the contrastive loss of the two references work equally well with the selected head: no clear difference on the two metrics. From 50k on, the GM-CRPS gap of the joint loss to the reference mean is positive at each stop (mean +0.0096, noise 0.0105).
 
 Instance normalization, with the fp16 pass: no clear difference on GM-MASE (margin -0.0151) and better on GM-CRPS (margin +0.0011), against worse on both metrics with the attention head. Its 8 heads skipped the same 83 batches with a NaN or Inf loss, and no other run skipped a batch (`results/step4_skip_steps.csv`).
 
