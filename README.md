@@ -1,10 +1,10 @@
 # Contrastive Forecasting
 
-This code trains the models of the paper *Don't Forecast the Noise: Latent-Space Pretraining for
-Time-Series Foundation Models*. A small transformer reads a time series as patches. It learns to
-forecast the latent of the next patch: an alignment loss, a contrastive loss on the latents, and
-SIGReg. A forecast head then decodes the latents into values, and the GIFT-Eval benchmark gives the
-scores.
+This code trains the models of the paper [*Don't Forecast the Noise: Latent-Space Pretraining for
+Time-Series Foundation Models*](https://arxiv.org/abs/2611.41588). A small transformer reads a time
+series as patches. It learns to forecast the latent of the next patch: an alignment loss, a
+contrastive loss on the latents, and SIGReg. A forecast head then decodes the latents into values,
+and the GIFT-Eval benchmark gives the scores.
 
 | File | What it holds |
 |---|---|
@@ -199,12 +199,14 @@ This code is provided for research purposes. While the code can be used freely, 
 If you use this code in your research, please cite:
 
 ```bibtex
-@software{contrastive_forecasting,
-  title={Contrastive Forecasting: A Contrastive Learning Approach to Time Series Forecasting},
-  author={Jeremy Cochoy},
-  year={2025},
-  url={https://github.com/jeremycochoy/contrastive-forecasting},
-  note={Research code for contrastive learning in time series forecasting}
+@misc{cochoy2026dontforecastnoiselatentspace,
+  title={Don't Forecast the Noise: Latent-Space Pretraining for Time-Series Foundation Models},
+  author={Jeremy Sylvain Cochoy},
+  year={2026},
+  eprint={2611.41588},
+  archivePrefix={arXiv},
+  primaryClass={cs.LG},
+  url={https://arxiv.org/abs/2611.41588}
 }
 ```
 
