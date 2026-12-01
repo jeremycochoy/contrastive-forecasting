@@ -1,0 +1,42 @@
+folder,run,stops,log,starts,skipped_batches,lines_429
+step4b,g166b_w320e6f6_ab00_ref_seed2,10 25,train_10_25.log,1,0,0
+step4b,g166b_w320e6f6_ab00_ref_seed2,50 75,train_50_75.log,1,0,0
+step4b,g166b_w320e6f6_ab00_ref_seed2,100 125,train_100_125.log,1,0,0
+step4b,g166b_w320e6f6_ab00_ref_seed2,150 166,train_150_166.log,1,0,0
+step4b,g166b_w320e6f6_ab04_instnorm,75 166,train_75_166.log,1,83,0
+step4b,g166b_w320e6f6_ab08_no_conv,75 166,train_75_166.log,1,0,0
+step4b,g166b_w320e6f6_ab10_no_dropout,75 166,train_75_166.log,1,0,0
+step4b,g166b_w320e6f6_ab15_align_d1,75 166,train_75_166.log,1,0,0
+step4b,g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,10 25,train_10_25.log,1,0,0
+step4b,g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,50 75,train_50_75.log,1,0,0
+step4b,g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,100 125,train_100_125.log,1,0,0
+step4b,g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,150 166,train_150_166.log,1,0,0
+step4box,g166b_w320e6f6_ab04_instnorm,10 25 50,train_10_25_50_75.log,1,83,815
+step4box,g166b_w320e6f6_ab04_instnorm,100 125 150,train_100_125_150_166.log,1,83,728
+step4box,g166b_w320e6f6_ab05_no_timescale,10 25 50 75 100 125 150 166,train_10_25_50_75_100_125_150_166.log,2,0,1017
+step4box,g166b_w320e6f6_ab06_timesfm_patch,10 25 50 75 100 125 150 166,train_10_25_50_75_100_125_150_166.log,2,0,839
+step4box,g166b_w320e6f6_ab07_no_sphere,10 25 50 75 100 125 150 166,train_10_25_50_75_100_125_150_166.log,2,0,1057
+step4box,g166b_w320e6f6_ab08_no_conv,10 25 50,train_10_25_50_75.log,1,0,859
+step4box,g166b_w320e6f6_ab08_no_conv,100,train_100.log,1,0,452
+step4box,g166b_w320e6f6_ab08_no_conv,125,train_125.log,1,0,370
+step4box,g166b_w320e6f6_ab08_no_conv,150,train_150.log,1,0,415
+step4box,g166b_w320e6f6_ab09_no_dropkey,10 25 50 75 100 125 150 166,train_10_25_50_75_100_125_150_166.log,2,0,1135
+step4box,g166b_w320e6f6_ab10_no_dropout,10 25 50,train_10_25_50.log,1,0,395
+step4box,g166b_w320e6f6_ab10_no_dropout,100 125 150,train_100_125_150.log,1,0,455
+step4box,g166b_w320e6f6_ab11_no_ema,10 25 50 75 100 125 150 166,train_10_25_50_75_100_125_150_166.log,2,0,381
+step4box,g166b_w320e6f6_ab12_no_sigreg_e,10 25 50 75 100 125,train_10_25_50_75_100_125.log,2,0,469
+step4box,g166b_w320e6f6_ab12_no_sigreg_e,150 166,train_150_166.log,2,0,397
+step4box,g166b_w320e6f6_ab13_no_sigreg_h,10 25 50 75 100 125,train_10_25_50_75_100_125.log,2,0,369
+step4box,g166b_w320e6f6_ab13_no_sigreg_h,150 166,train_150_166.log,2,0,395
+step4box,g166b_w320e6f6_ab14_no_lrep,10 25 50 75 100 125,train_10_25_50_75_100_125.log,2,0,377
+step4box,g166b_w320e6f6_ab14_no_lrep,150 166,train_150_166.log,2,0,400
+step4box,g166b_w320e6f6_ab15_align_d1,10 25 50,train_10_25_50.log,1,0,447
+step4box,g166b_w320e6f6_ab15_align_d1,100,train_100.log,1,0,713
+step4box,g166b_w320e6f6_ab15_align_d1,125,train_125.log,1,0,881
+step4box,g166b_w320e6f6_ab15_align_d1,150,train_150.log,1,0,782
+step4box,g166b_w320e6f6_ab16_no_ema_no_lrep,10 25 50 75 100 125,train_10_25_50_75_100_125.log,2,0,445
+step4box,g166b_w320e6f6_ab16_no_ema_no_lrep,150 166,train_150_166.log,2,0,0
+step4box,g166b_w320e6f6_ab17_no_sigreg,10 25 50 75 100 125,train_10_25_50_75_100_125.log,2,0,422
+step4box,g166b_w320e6f6_ab17_no_sigreg,150 166,train_150_166.log,1,0,0
+step4box,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,10 25 50 75 100 125,train_10_25_50_75_100_125.log,2,0,401
+step4box,g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,150 166,train_150_166.log,2,0,0

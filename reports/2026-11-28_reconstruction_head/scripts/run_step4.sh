@@ -75,6 +75,7 @@ for k in "${todo[@]}"; do
 done
 wait || fail=1
 for k in "${todo[@]}"; do [ -s "$RES/score_$(tag "$k").txt" ] || fail=1; done
-if [ "$fail" = 0 ]; then rm -rf "$CKPT"; find "$HEADS" -name '*_optimizer.pth' -delete; fi
+# The optimizer state of each head stays next to it (the user: "Optimiser state are important").
+if [ "$fail" = 0 ]; then rm -rf "$CKPT"; fi
 log "$RUN: STEP4_END rc=$fail"
 exit "$fail"
