@@ -246,7 +246,7 @@ the levels 0.025 and 0.975, thus it changes with the levels of the head.
 python3 -m pytest tests
 ```
 
-The tests take about 50 s on a machine with a GPU. `tests/test_numbers.py` trains 3 steps of a small
+The tests take about 40 s on a machine with a GPU. `tests/test_numbers.py` trains 3 steps of a small
 model for each loss, then 3 steps of each head, on the CPU. It compares each value with stored numbers
 of the code of the paper runs. `tests/test_negatives.py` checks a subset of `--negatives`.
 `tests/test_timestral.py` trains a small Timestral backbone, its head and its B4 forecast with each
