@@ -1632,3 +1632,77 @@ def test_the_horizon_of_a_config_is_the_one_of_gift_eval():
             assert compile_trial.horizon_patches(config) == -(-length // W)
             checked += 1
     assert checked == 18
+
+
+# The source of a step-4 stop (collect_step4.py). The box copy has copies of
+# the elisa score files, with no head folder next to them.
+STEP4_RUN = "g166b_x_ab99_test"
+
+
+def step4_stop(folder, k, mase, crps=0.66, head=True):
+    """One stop of a step-4 folder: its score file and, with ``head``, its
+    head folder with the eval table. Returns the score file."""
+    collect = load_script("collect_step4")
+    tag = (f"{STEP4_RUN}_bb{k}k_h{collect.HEAD_STEPS}_{collect.VARIATION}"
+           f"_s{collect.SEED}")
+    if head:
+        eval_folder(folder / STEP4_RUN / "heads" / tag / "gift", mase, crps)
+    score = folder / STEP4_RUN / "results" / f"score_{tag}.txt"
+    score.parent.mkdir(parents=True, exist_ok=True)
+    score.write_text(f"{mase:.4f}\n")
+    return score
+
+
+@pytest.fixture()
+def step4_folders(tmp_path, monkeypatch):
+    """elisa: 75k and 166k. The box copy: 10k and 25k, the copies of the 2
+    elisa score files, and a stopped run with a head folder and no score."""
+    collect = load_script("collect_step4")
+    eval_folder(tmp_path / "control" / "gift", 0.93, 0.66)
+    monkeypatch.setattr(collect, "CONTROL", tmp_path / "control")
+    elisa, box = tmp_path / "step4b", tmp_path / "step4box"
+    for k, mase in ((75, 0.95), (166, 0.94)):
+        step4_stop(elisa, k, mase, crps=0.65)
+        step4_stop(box, k, mase, head=False)
+    for k, mase in ((10, 1.02), (25, 0.97)):
+        step4_stop(box, k, mase, crps=0.70)
+    (box / "g166b_x_ab98_stopped" / "heads" / "a_tag").mkdir(parents=True)
+    return collect, elisa, box
+
+
+def test_each_step4_stop_comes_from_the_folder_of_its_head(step4_folders,
+                                                           tmp_path):
+    collect, elisa, box = step4_folders
+    for folders in ([elisa, box], [box, elisa]):
+        out = tmp_path / f"report_{folders[0].name}"
+        collect.collect_step4(folders, out)
+        rows = list(csv.DictReader(open(out / "results/step4_scores.csv")))
+        assert [(r["run"], r["stop_k"]) for r in rows] == [
+            (STEP4_RUN, str(k)) for k in (10, 25, 75, 166)]
+        assert [float(r["gm_mase"]) for r in rows] == pytest.approx(
+            [1.02, 0.97, 0.95, 0.94], rel=1e-6)
+        # The eval table of each stop is that of its source.
+        assert [float(r["gm_crps"]) for r in rows] == pytest.approx(
+            [0.70, 0.70, 0.65, 0.65], rel=1e-6)
+        configs = out / "results" / "step4_per_config"
+        assert sorted(p.name for p in configs.iterdir()) == [
+            f"{STEP4_RUN}.csv"]
+        assert len(list(csv.DictReader(open(
+            configs / f"{STEP4_RUN}.csv")))) == 4 * 97
+
+
+def test_a_step4_stop_with_two_sources_or_no_source_stops(step4_folders,
+                                                          tmp_path):
+    collect, elisa, box = step4_folders
+    out = tmp_path / "report"
+    copy = step4_stop(box, 75, 0.95)  # the box also has the head of 75k
+    with pytest.raises(SystemExit, match=f"two sources of {STEP4_RUN} at 75k"):
+        collect.collect_step4([elisa, box], out)
+    shutil.rmtree(copy.parents[1] / "heads" / copy.stem[len("score_"):])
+    copy.write_text("0.9600\n")
+    with pytest.raises(SystemExit, match="not the score file of its source"):
+        collect.collect_step4([elisa, box], out)
+    copy.write_text("0.9500\n")
+    with pytest.raises(SystemExit, match=f"no source of {STEP4_RUN} at 75k"):
+        collect.collect_step4([box], out)
+    assert not out.exists()

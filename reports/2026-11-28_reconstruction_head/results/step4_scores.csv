@@ -7,6 +7,118 @@ series,run,stop_k,gm_mase,gm_crps,configs
 "Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,125,0.951687,0.667124,97
 "Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,150,0.952256,0.668059,97
 "Reference, seed 2",g166b_w320e6f6_ab00_ref_seed2,166,0.939290,0.662570,97
+Instance normalization,g166b_w320e6f6_ab04_instnorm,10,1.074073,0.749896,97
+Instance normalization,g166b_w320e6f6_ab04_instnorm,25,0.985411,0.688496,97
+Instance normalization,g166b_w320e6f6_ab04_instnorm,50,0.945273,0.652059,97
+Instance normalization,g166b_w320e6f6_ab04_instnorm,75,0.934583,0.650348,97
+Instance normalization,g166b_w320e6f6_ab04_instnorm,100,0.939499,0.643340,97
+Instance normalization,g166b_w320e6f6_ab04_instnorm,125,0.937505,0.645248,97
+Instance normalization,g166b_w320e6f6_ab04_instnorm,150,0.915060,0.633977,97
+Instance normalization,g166b_w320e6f6_ab04_instnorm,166,0.927810,0.639962,97
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,10,1.003482,0.687186,97
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,25,0.970279,0.672822,97
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,50,0.952834,0.666747,97
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,75,0.942061,0.659871,97
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,100,0.935735,0.654680,97
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,125,0.930323,0.649300,97
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,150,0.933500,0.652487,97
+No time-scale embedding,g166b_w320e6f6_ab05_no_timescale,166,0.933562,0.651975,97
+TimesFM patch embedding,g166b_w320e6f6_ab06_timesfm_patch,10,1.012147,0.700144,97
+TimesFM patch embedding,g166b_w320e6f6_ab06_timesfm_patch,25,0.976156,0.676874,97
+TimesFM patch embedding,g166b_w320e6f6_ab06_timesfm_patch,50,0.954345,0.665476,97
+TimesFM patch embedding,g166b_w320e6f6_ab06_timesfm_patch,75,0.936246,0.656612,97
+TimesFM patch embedding,g166b_w320e6f6_ab06_timesfm_patch,100,0.947967,0.667755,97
+TimesFM patch embedding,g166b_w320e6f6_ab06_timesfm_patch,125,0.947379,0.669969,97
+TimesFM patch embedding,g166b_w320e6f6_ab06_timesfm_patch,150,0.949068,0.668422,97
+TimesFM patch embedding,g166b_w320e6f6_ab06_timesfm_patch,166,0.947732,0.666474,97
+No sphere,g166b_w320e6f6_ab07_no_sphere,10,1.019047,0.713403,97
+No sphere,g166b_w320e6f6_ab07_no_sphere,25,0.975184,0.688062,97
+No sphere,g166b_w320e6f6_ab07_no_sphere,50,0.948904,0.671212,97
+No sphere,g166b_w320e6f6_ab07_no_sphere,75,0.943613,0.661278,97
+No sphere,g166b_w320e6f6_ab07_no_sphere,100,0.938969,0.658440,97
+No sphere,g166b_w320e6f6_ab07_no_sphere,125,0.943137,0.662155,97
+No sphere,g166b_w320e6f6_ab07_no_sphere,150,0.951122,0.670422,97
+No sphere,g166b_w320e6f6_ab07_no_sphere,166,0.956916,0.671393,97
+No convolution,g166b_w320e6f6_ab08_no_conv,10,1.073284,0.746637,97
+No convolution,g166b_w320e6f6_ab08_no_conv,25,1.013503,0.708472,97
+No convolution,g166b_w320e6f6_ab08_no_conv,50,1.020448,0.712160,97
+No convolution,g166b_w320e6f6_ab08_no_conv,75,1.018355,0.704966,97
+No convolution,g166b_w320e6f6_ab08_no_conv,100,1.008927,0.706734,97
+No convolution,g166b_w320e6f6_ab08_no_conv,125,1.003367,0.699173,97
+No convolution,g166b_w320e6f6_ab08_no_conv,150,1.012159,0.702699,97
+No convolution,g166b_w320e6f6_ab08_no_conv,166,1.010694,0.706563,97
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,10,1.041083,0.721305,97
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,25,0.994320,0.690840,97
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,50,0.958989,0.676131,97
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,75,0.935398,0.653349,97
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,100,0.937301,0.653113,97
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,125,0.930499,0.653678,97
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,150,0.931294,0.654392,97
+No DropKey,g166b_w320e6f6_ab09_no_dropkey,166,0.937312,0.657383,97
+No dropout,g166b_w320e6f6_ab10_no_dropout,10,1.101961,0.774911,97
+No dropout,g166b_w320e6f6_ab10_no_dropout,25,1.055551,0.737369,97
+No dropout,g166b_w320e6f6_ab10_no_dropout,50,1.042155,0.733459,97
+No dropout,g166b_w320e6f6_ab10_no_dropout,75,1.035846,0.730478,97
+No dropout,g166b_w320e6f6_ab10_no_dropout,100,1.016922,0.715957,97
+No dropout,g166b_w320e6f6_ab10_no_dropout,125,0.976376,0.689073,97
+No dropout,g166b_w320e6f6_ab10_no_dropout,150,0.972444,0.686271,97
+No dropout,g166b_w320e6f6_ab10_no_dropout,166,0.992379,0.695895,97
+No EMA teacher,g166b_w320e6f6_ab11_no_ema,10,1.018930,0.715401,97
+No EMA teacher,g166b_w320e6f6_ab11_no_ema,25,0.972939,0.690026,97
+No EMA teacher,g166b_w320e6f6_ab11_no_ema,50,0.958348,0.678444,97
+No EMA teacher,g166b_w320e6f6_ab11_no_ema,75,0.964244,0.677697,97
+No EMA teacher,g166b_w320e6f6_ab11_no_ema,100,0.959540,0.683255,97
+No EMA teacher,g166b_w320e6f6_ab11_no_ema,125,0.951596,0.676092,97
+No EMA teacher,g166b_w320e6f6_ab11_no_ema,150,0.949786,0.672355,97
+No EMA teacher,g166b_w320e6f6_ab11_no_ema,166,0.949136,0.671492,97
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,10,1.024516,0.712532,97
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,25,0.983615,0.682883,97
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,50,0.978408,0.690646,97
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,75,0.962618,0.683731,97
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,100,0.951364,0.664156,97
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,125,0.946440,0.667399,97
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,150,0.952707,0.667540,97
+No SIGReg on e,g166b_w320e6f6_ab12_no_sigreg_e,166,0.958384,0.670684,97
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,10,1.029106,0.729670,97
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,25,1.015622,0.717284,97
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,50,0.997716,0.702650,97
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,75,0.987883,0.690984,97
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,100,0.969948,0.682162,97
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,125,0.983978,0.692675,97
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,150,0.988092,0.694014,97
+No SIGReg on h,g166b_w320e6f6_ab13_no_sigreg_h,166,0.988332,0.700770,97
+No L_rep,g166b_w320e6f6_ab14_no_lrep,10,1.018234,0.702916,97
+No L_rep,g166b_w320e6f6_ab14_no_lrep,25,0.979093,0.682085,97
+No L_rep,g166b_w320e6f6_ab14_no_lrep,50,0.954438,0.669396,97
+No L_rep,g166b_w320e6f6_ab14_no_lrep,75,0.944808,0.664302,97
+No L_rep,g166b_w320e6f6_ab14_no_lrep,100,0.939427,0.649115,97
+No L_rep,g166b_w320e6f6_ab14_no_lrep,125,0.952485,0.668758,97
+No L_rep,g166b_w320e6f6_ab14_no_lrep,150,0.950115,0.667316,97
+No L_rep,g166b_w320e6f6_ab14_no_lrep,166,0.964683,0.681262,97
+L_align at distance 1,g166b_w320e6f6_ab15_align_d1,10,1.089948,0.818457,97
+L_align at distance 1,g166b_w320e6f6_ab15_align_d1,25,1.094842,0.799587,97
+L_align at distance 1,g166b_w320e6f6_ab15_align_d1,50,1.046132,0.754790,97
+L_align at distance 1,g166b_w320e6f6_ab15_align_d1,75,1.014601,0.725531,97
+L_align at distance 1,g166b_w320e6f6_ab15_align_d1,100,0.995359,0.716590,97
+L_align at distance 1,g166b_w320e6f6_ab15_align_d1,125,1.014012,0.735408,97
+L_align at distance 1,g166b_w320e6f6_ab15_align_d1,150,1.013738,0.737547,97
+L_align at distance 1,g166b_w320e6f6_ab15_align_d1,166,1.026858,0.745286,97
+"No EMA teacher, no L_rep",g166b_w320e6f6_ab16_no_ema_no_lrep,10,1.029958,0.731039,97
+"No EMA teacher, no L_rep",g166b_w320e6f6_ab16_no_ema_no_lrep,25,0.975993,0.682760,97
+"No EMA teacher, no L_rep",g166b_w320e6f6_ab16_no_ema_no_lrep,50,0.951399,0.670671,97
+"No EMA teacher, no L_rep",g166b_w320e6f6_ab16_no_ema_no_lrep,75,0.955889,0.673383,97
+"No EMA teacher, no L_rep",g166b_w320e6f6_ab16_no_ema_no_lrep,100,0.949788,0.674565,97
+"No EMA teacher, no L_rep",g166b_w320e6f6_ab16_no_ema_no_lrep,125,0.946969,0.673154,97
+"No EMA teacher, no L_rep",g166b_w320e6f6_ab16_no_ema_no_lrep,150,0.945796,0.669974,97
+"No EMA teacher, no L_rep",g166b_w320e6f6_ab16_no_ema_no_lrep,166,0.950685,0.675118,97
+No SIGReg,g166b_w320e6f6_ab17_no_sigreg,10,1.024155,0.716497,97
+No SIGReg,g166b_w320e6f6_ab17_no_sigreg,25,0.985489,0.697727,97
+No SIGReg,g166b_w320e6f6_ab17_no_sigreg,50,0.988006,0.689371,97
+No SIGReg,g166b_w320e6f6_ab17_no_sigreg,75,0.957583,0.672950,97
+No SIGReg,g166b_w320e6f6_ab17_no_sigreg,100,0.966857,0.676390,97
+No SIGReg,g166b_w320e6f6_ab17_no_sigreg,125,0.956764,0.674000,97
+No SIGReg,g166b_w320e6f6_ab17_no_sigreg,150,0.957491,0.669343,97
+No SIGReg,g166b_w320e6f6_ab17_no_sigreg,166,0.953023,0.663880,97
 "Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,10,1.020293,0.701013,97
 "Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,25,0.970228,0.676205,97
 "Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,50,0.946540,0.664018,97
@@ -15,3 +127,11 @@ series,run,stop_k,gm_mase,gm_crps,configs
 "Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,125,0.941060,0.663942,97
 "Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,150,0.937843,0.658020,97
 "Reference, seed 1",g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k,166,0.927433,0.652094,97
+"Joint loss, tau 0.3 (6+6, width 320)",g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,10,0.993487,0.699237,97
+"Joint loss, tau 0.3 (6+6, width 320)",g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,25,0.967815,0.688015,97
+"Joint loss, tau 0.3 (6+6, width 320)",g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,50,0.940568,0.665864,97
+"Joint loss, tau 0.3 (6+6, width 320)",g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,75,0.953293,0.676154,97
+"Joint loss, tau 0.3 (6+6, width 320)",g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,100,0.952229,0.677414,97
+"Joint loss, tau 0.3 (6+6, width 320)",g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,125,0.932594,0.669437,97
+"Joint loss, tau 0.3 (6+6, width 320)",g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,150,0.940340,0.670315,97
+"Joint loss, tau 0.3 (6+6, width 320)",g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k,166,0.940131,0.671047,97

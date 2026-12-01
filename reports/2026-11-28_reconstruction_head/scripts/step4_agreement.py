@@ -6,9 +6,10 @@ A checkpoint is one stop of one run. The scores of the two heads:
 For GM-MASE and GM-CRPS, on the checkpoints that both heads scored:
   - the Spearman rank correlation of the checkpoints between the two heads,
     over all the stops and over the stops from 50k on (the start of the noise
-    rule of #482). The two reference trainings have their own lines. When
-    other runs (tau 0.3, the ablations) have the scores of both heads, the
-    lines "all runs" add them to the references.
+    rule of #482). The two reference trainings together have their own
+    lines. When other runs (tau 0.3, the ablations) have the scores of both
+    heads, each run alone has its lines (the series in the column runs), and
+    the lines "all runs" take all the checkpoints together.
   - the gap at each checkpoint: new head minus attention head. Lower is
     better, so a positive gap means that the new head is worse. The flag
     above_noise is "yes" when the absolute gap is above the noise of one
@@ -95,9 +96,12 @@ def gap_lines(new, attention, noise):
 
 
 def rank_lines(gaps):
-    """One line for each metric, set of runs and set of stops."""
+    """One line for each metric, set of runs and set of stops: the two
+    references together, then each run alone, then all runs."""
     sets = [("the two references", lambda line: line["series"] in REFERENCES)]
     if any(line["series"] not in REFERENCES for line in gaps):
+        sets += [(series, lambda line, series=series: line["series"] == series)
+                 for series in dict.fromkeys(line["series"] for line in gaps)]
         sets.append(("all runs", lambda line: True))
     out = []
     for metric in METRICS:

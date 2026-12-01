@@ -207,6 +207,52 @@ nice -n 19 python3 scripts/plot_step4_gaps.py
 - When tau 0.3 or an ablation has the scores of both heads, `step4_agreement.py` adds the lines "all runs". A test with stand-in rows (the attention-head scores of `ab01` and `ab14` of #482, plus 0.01 or 0.02) gave these lines. The lines of the references did not change.
 - To add the later scores, run the same 5 commands. Give each step-4 folder to `collect_step4.py`.
 
+### The box run, 2026-11-30 to 2026-12-01
+
+The box trained and scored tau 0.3 and the 14 ablations: 112 stops. elisa did the stops 75k and 166k of `ab04`, `ab08`, `ab10` and `ab15` (`step4b/queue_extra.sh`): 8 stops. The scripts of the box are in `/home/jupyter/cf_runs/cf-486/box/`.
+
+- `ab17_no_sigreg` at 150k and 166k: the two heads completed their training in the first box run, before the stop at credit 0. After the restart, the trainer skipped them, because their final heads existed. Then the piece scored them (19:53 UTC). Same code, same seed.
+- At 22:44 UTC (`box/rebalance_box.sh`) and at 05:39 UTC on 2026-12-01 (`box/rebalance2_box.sh`), the orchestrator moved stops that had not started to other GPUs of the box. Only the grouping of the stops in processes changed: same code, same seed, same steps.
+- In the night, the Hub answered 429 (Too Many Requests) to the box streams in short episodes. The stream (`src/gift_pretrain.py`) tries a chunk 20 times over about 58 minutes. It recovered each time, and no training failed. `results/step4_skips.csv` gives the 429 lines of each training.
+- `box/final_copy_box.sh` copied the step-4 folder of the box to `/home/jupyter/cf_runs/cf-486/step4box/`, and it checked the MD5 of its 1,651 files (`box/md5_box.txt`). Then the orchestrator destroyed the box (2026-12-01, 09:02 UTC, after 21 h 4 min, $142.00). The logs of the box are in `step4box/logs/`: one `.out` for each piece, `gpu<N>.out`, `rebalance.out` and `rebalance2.out`.
+- The head weights of the box are on S3, not on elisa: `s3://model.artifacts/manual/cf_runs/cf-486/<run>/heads/<tag>/`. `box/upload_manifest.tsv` gives the size and the MD5 of each file, and `box/s3_verify.py` checked each file. The upload has 360 files (12.1 GB):
+  - the final and the best weights of the 112 box heads
+  - the best weights of the 24 heads of the 3 stopped data ablations
+  - 112 optimizer states: the best and the final states of 44 box heads, and the best states of the 24 heads of the data ablations.
+- `run_step4.sh` and its box copy `run_step4_box.sh` deleted the optimizer states of 92 heads at the end of their pieces: the 24 heads of elisa and 68 heads of the box. From 06:37 UTC, `box/keep_optimizers_box.sh` kept the others. The disk cleanup of elisa by the orchestrator (`search/clean_snapshots.sh`, now retired) deleted the optimizer states and the best weights of the search heads. In PR #510, commit 7f645231 makes `run_step4.sh` keep the optimizer states. The user: "Optimiser state are important".
+- The trainer skips a batch with a NaN or Inf loss, and it logs the skip. Each of the 8 heads of `ab04_instnorm` skipped the batches of the same 83 steps of 30,000, on elisa and on the box. The last skip is at step 29,982. On elisa, the count was 18 at step 7,220. The 8 attention heads of `ab04` in #482 logged 0 skips (`/home/jupyter/cf_runs/cf-482/ff/results_box_ab04/waves/`). No other step-4 training has a skip.
+
+### The source of each stop
+
+- `step4box/<run>/results/` also holds copies of the 8 elisa score files of `step4b` (`step4b/sync_extra_scores.sh`), so that the box skipped these stops. These stops have no head folder in `step4box`. The 8 copies have the MD5 of the elisa files.
+- The rule: a stop takes its score file and its eval table from the one folder that has its head folder `<run>/heads/<tag>/`. Thus a stop with a head folder in `step4box` takes its files from `step4box`, and a stop with no head folder in `step4box` takes them from `step4b`. Each stop has exactly one source.
+- `collect_step4.py` applies the rule. It stops with an error when two folders have the head folder of one stop, when no folder has it, or when a copy does not have the bytes of the score file of its source. Two tests with temporary folders check this in `tests/test_486_residual_block_head.py`. Both tests fail on the script before the rule.
+- `step4box` also has the folders of the 3 stopped data ablations, with head folders and no score file. They give no line.
+
+### The artefacts of tau 0.3 and the 14 ablations
+
+Written on 2026-12-01 on the CPU of elisa, from the report folder:
+
+```bash
+export CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
+B=/home/jupyter/cf_runs/cf-486
+nice -n 19 python3 scripts/collect_step4.py --out . $B/step4b $B/step4box
+nice -n 19 python3 scripts/plot_step4.py
+nice -n 19 python3 scripts/step4_noise.py
+nice -n 19 python3 scripts/step4_verdicts.py
+nice -n 19 python3 scripts/step4_agreement.py
+nice -n 19 python3 scripts/step4_skips.py $B/step4b $B/step4box
+```
+
+- `collect_step4.py`: 136 stops of 17 runs, 8 stops each. `step4b` is the source of 24 stops: the 2 references, and 75k and 166k of `ab04`, `ab08`, `ab10` and `ab15`. `step4box` is the source of the other 112. The 16 lines of the references did not change. The per-config files give each GM value again (largest difference 5e-7).
+- `plot_step4.py` draws `plots/step4_ablation_gm_mase_steps.png` and `plots/step4_ablation_gm_crps_steps.png`, 15 panels each. It draws `plots/step4_reference_curves.png` again, with the same bytes. `step4_noise.py` gives the same `results/step4_noise.csv`.
+- `step4_verdicts.py` writes `results/step4_verdicts.csv`: the verdict of each run with the selected head. It uses the rule and the functions of `verdict_table.py` of #482, with the noise of the selected head (0.0186 GM-MASE, 0.0105 GM-CRPS). The column `verdict_attention_head` is the verdict of #482. tau 0.3 is not a row of #482, so the script applies the same rule to its 8 stops in `gm_crps.csv` of #482. The same code gives the 28 ablation lines of `verdict_table.csv` of #482 again, cell for cell.
+- `step4_agreement.py` now adds one line for each run to `results/step4_agreement.csv`, between the lines of the two references and the lines of all runs. The 4 lines of the references did not change.
+- `step4_skips.py` writes `results/step4_skips.csv`: one line for each train log (41 logs). The logs of each run train each of its scored stops once.
+- Verdicts: the two heads give the same verdict in 25 of 30 cases (15 runs, 2 metrics). The selected head differs for `ab04` (GM-MASE: no clear difference, GM-CRPS: better, against worse for both), `ab13` (worse for both metrics, against no clear difference) and `ab11` (GM-CRPS: no clear difference, against worse).
+- Agreement: over the 136 checkpoints, the Spearman correlation of the two heads is 0.74 (GM-MASE) and 0.75 (GM-CRPS). From 50k on (102 checkpoints), it is 0.65 and 0.66.
+- The full test file `tests/test_486_residual_block_head.py` (with `GIFT_EVAL`, on the CPU): 155 passed.
+
 ## How to run it
 
 Use a frozen copy of the reviewed commit, because the eval processes read the
