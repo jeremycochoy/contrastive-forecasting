@@ -24,8 +24,9 @@ all_results.csv come from the code of the branch experiments at abdfdf0d, before
 score.py.
 
 The Timestral backbone with the query tokens (#513) has no paper run. Its numbers come from the code of
-#513 with the forecast blocks of 1 to 8 patches and the pooled loss terms: the training of each loss,
-the resblock head and its B4 score. They stop a change of these numbers that nobody wants.
+#513 with the forecast blocks of 1 to 8 patches, the pooled loss terms and the fused kernel of the
+attention: the training of each loss, the resblock head and its B4 score. They stop a change of these
+numbers that nobody wants.
 """
 import csv
 import json

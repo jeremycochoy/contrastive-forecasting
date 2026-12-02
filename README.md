@@ -302,8 +302,9 @@ the same block, and the frame of the head targets. The checks of the blocks and 
 score also run at 4,096 values. `tests/test_window.py` checks `--window 4096`: the flag, its limits,
 the left padding, the synthetic rows and one training step. Then it checks the rows of the head,
 one B4 pass and the cut of the context.
-`tests/test_timestral_blocks.py` checks each block of Timestral against its definition, and
-`tests/test_defaults.py` the defaults and the paper commands.
+`tests/test_timestral_blocks.py` checks each block of Timestral against its definition, and that
+the attention runs a fused kernel on the CPU and on a GPU. `tests/test_defaults.py` checks the
+defaults and the paper commands.
 `tests/test_score.py` checks the terms of `summary.txt`.
 `tests/test_speed.py` measures the steps per second of the default model on a GPU: it takes about
 1,400 MiB of GPU memory for 3 s, and it does not run on a machine with no GPU.

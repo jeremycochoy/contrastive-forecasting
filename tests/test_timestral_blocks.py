@@ -9,10 +9,13 @@ import numpy as np
 import pytest
 import torch
 import torch.nn.functional as F
+from torch.nn.attention import SDPBackend, sdpa_kernel
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import model as M  # noqa: E402
 import timestral_blocks as TB  # noqa: E402
+
+FUSED = [SDPBackend.FLASH_ATTENTION, SDPBackend.EFFICIENT_ATTENTION, SDPBackend.CUDNN_ATTENTION]
 
 
 def padded_series(pads=(20, 0), T=64, seed=0):
@@ -131,6 +134,33 @@ def test_the_variate_attention_reads_its_own_row():
     cos, sin = TB.Rotary(8).tables(torch.arange(5))
     v = attn.wQKV(x).reshape(3, 5, 3, 8, 2)[:, :, 2].transpose(-1, -2).reshape(3, 5, 16)
     torch.testing.assert_close(attn(x, None, cos, sin), attn.wO(v * attn.gate(x).sigmoid()))
+
+
+@pytest.mark.parametrize("device", ["cpu", pytest.param("cuda", marks=pytest.mark.skipif(
+    not torch.cuda.is_available(), reason="needs a GPU"))])
+def test_the_attention_runs_a_fused_kernel(device):
+    # The math kernel of scaled_dot_product_attention keeps the attention weights of each head in memory. A fused
+    # kernel needs a stride of 1 on the head size, as q, k and v of Timestral have (layers.py, Attention._qkv). It gives
+    # the output and the gradients of the math kernel: to 1e-5 of the largest value in fp32 on the CPU, and to 1e-2 in
+    # bf16 on a GPU (the largest gap over 20 seeds: 1.1e-3 for the output, 2.5e-3 for the gradients).
+    torch.manual_seed(8)
+    layer = TB.TimestralLayer(128, 2).to(device).train()   # a head size of 64, as in run 1
+    x = torch.randn(3, 24, 128, device=device, requires_grad=True)
+    pad = torch.zeros(3, 24, dtype=torch.bool, device=device)
+    pad[0, :5] = True
+    mask = TB.context_mask(TB.key_validity(pad))
+    cos, sin = TB.Rotary(64).to(device).tables(torch.arange(24))
+
+    def run(backends):
+        x.grad = None
+        with sdpa_kernel(backends):
+            out = layer(x, mask, cos, sin)
+            out.square().mean().backward()
+        return out.detach(), x.grad
+
+    tolerance = 1e-2 if device == "cuda" else 1e-5
+    for fused, reference in zip(run(FUSED), run([SDPBackend.MATH])):
+        torch.testing.assert_close(fused, reference, rtol=0, atol=tolerance * reference.abs().max().item())
 
 
 @pytest.mark.parametrize("variate", [False, True])

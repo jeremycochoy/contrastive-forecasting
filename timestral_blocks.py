@@ -95,6 +95,9 @@ class Attention(nn.Module):
         if not self.is_time:
             out = v.reshape(N, S, width)
         else:
+            # A stride of 1 on the head size, as in Timestral (layers.py, Attention._qkv): the fused kernels of
+            # scaled_dot_product_attention need it. Without it, the math kernel runs and keeps the attention weights.
+            q, k, v = q.contiguous(), k.contiguous(), v.contiguous()
             if self.q_norm is not None:
                 q, k = self.q_norm(q).to(v.dtype), self.k_norm(k).to(v.dtype)
             q, k = rotate(q, cos, sin), rotate(k, cos, sin)
