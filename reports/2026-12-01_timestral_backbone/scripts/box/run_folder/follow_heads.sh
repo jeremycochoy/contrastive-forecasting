@@ -56,6 +56,11 @@ for k in $STOPS; do
     while [ "$(box_heads)" -ge "$MAX_HEADS" ]; do sleep 30; done
     sleep 10   # a head of an earlier follower writes its <k>k.done right after its python3 process
   fi
+  if pgrep -f -- "train_head[.]py --backbone $save " > /dev/null; then
+    log "${k}k: a head of an earlier follower trains on this save: wait"
+    while pgrep -f -- "train_head[.]py --backbone $save " > /dev/null; do sleep 30; done
+    sleep 10
+  fi
   [ -s "$R/heads/${k}k.done" ] && { log "${k}k: done meanwhile (a head of an earlier follower)"; continue; }
   head_job "$k" "$save" &
   sleep 60   # the python3 process of the head starts before the next count

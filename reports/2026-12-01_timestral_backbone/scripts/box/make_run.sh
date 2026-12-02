@@ -28,13 +28,13 @@ GIFT_EVAL=/workspace/gift-eval-data
 HF_TOKEN_FILE=/root/.cf513_hf_token
 STOP_K=\${STOP_K:-100}
 STOPS="\${STOPS:-10 25 50 75 100}"
-# The trainer, at most MAX_HEADS heads and one score at one time: 4 + 1 x 3 + 4 = 11 threads at most
+# The trainer, at most MAX_HEADS heads and one score at one time: 4 + 2 x 3 + 4 = 14 threads at most
 # (cpu.max of cf-513: 1536000 100000, 15.36 CPUs). setup_box.sh checks the CPU quota of the box.
-# Round 3: 1 head at a time, because the boxes share the anonymous Hub limit of one IP (orchestrator).
+# Round 3: 2 heads again with the Hub token (1 head while the boxes shared the anonymous limit of one IP).
 TRAIN_THREADS=4
 HEAD_THREADS=3
 SCORE_THREADS=4
-MAX_HEADS=1
+MAX_HEADS=2
 ENV
 cat > "$DIR/score.env" <<ENV
 # cf#513: the score code and the decodes of score_loop.sh, read again at each pass. The results go to
