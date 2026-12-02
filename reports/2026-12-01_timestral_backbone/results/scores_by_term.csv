@@ -279,3 +279,11 @@ timestral_align,long,crps,25,0.7181
 timestral_align,long,crps,50,0.717
 timestral_align,long,crps,75,0.7138
 timestral_align,long,crps,100,0.6528
+timestral_tau,all,mase,10,0.8889
+timestral_tau,all,crps,10,0.6265
+timestral_tau,short,mase,10,0.808
+timestral_tau,short,crps,10,0.5994
+timestral_tau,medium,mase,10,0.9961
+timestral_tau,medium,crps,10,0.6738
+timestral_tau,long,mase,10,1.0187
+timestral_tau,long,crps,10,0.6542
