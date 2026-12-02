@@ -3,7 +3,9 @@
     python3 plot_scores_terms.py   # from reports/2026-12-01_timestral_backbone/scripts/
 
 Writes plots/scores_by_term.png and results/scores_by_term.csv (the values of the figure). The lines
-of #513 use the B4 decode, the decode of the references.
+of #513 use the B4 decode, the decode of the references. The 2 horizontal lines come from
+results/timestral_refs.csv: the released Timestral-5M and our best Timestral-5M training (the composite
+run with its cooldown, at 166k), both scored in value space with the same seasonal naive.
 
 The per-term scores of the references come from their per-configuration scores over the seasonal
 naive, as summary() of score.py computes them. The script checks that the 97-configuration values
@@ -24,6 +26,11 @@ REPO = EXP.parent.parent
 RUN_SCORES = EXP / "results" / "scores.csv"
 REF_DIR = REPO / "reports" / "2026-11-28_reconstruction_head" / "results"
 NAIVE = REPO / "paper" / "data" / "gift_eval" / "seasonal_naive.csv"
+TIMESTRAL_REFS = EXP / "results" / "timestral_refs.csv"
+LEVELS = [  # (key, legend name, hue): the horizontal lines
+    ("released", "Released Timestral-5M", "#191919"),
+    ("best", "Our best Timestral-5M training", "#257de0"),
+]
 RUNS = {"timestral_align": "timestral_query_align", "timestral_tau": "timestral_query_tau03"}
 STOPS = [10, 25, 50, 75, 100]
 TERMS = [("all", "all 97 configurations"), ("short", "short term (55)"), ("medium", "medium term (21)"),
@@ -93,8 +100,11 @@ def style(ax):
     ax.tick_params(colors=INK2, labelsize=8.5)
 
 
-def panel(ax, lines, term, metric):
+def panel(ax, lines, term, metric, levels):
     style(ax)
+    for key, name, hue in LEVELS:
+        ax.axhline(levels[(key, term, metric)], color=hue, linewidth=1.2, linestyle=(0, (5, 3)), label=name,
+                   zorder=1)
     for key, name, hue, marker in LINES:
         y = np.array(lines[key][(term, metric)], dtype=float)
         ok = np.isfinite(y)
@@ -111,6 +121,7 @@ def panel(ax, lines, term, metric):
 
 def main():
     lines = reference_scores(REF_DIR, naive_table(NAIVE))
+    levels = pd.read_csv(TIMESTRAL_REFS).set_index(["line", "term", "metric"]).gm.to_dict()
     for key, run in RUNS.items():
         lines[key] = run_scores(RUN_SCORES, run)
     rows = [(key, term, metric, k, v) for key, vals in lines.items() for (term, metric), ys in vals.items()
@@ -121,7 +132,7 @@ def main():
     for r, (metric, label) in enumerate(METRICS):
         for c, (term, term_label) in enumerate(TERMS):
             ax = axes[r, c]
-            panel(ax, lines, term, metric)
+            panel(ax, lines, term, metric, levels)
             ax.set_title(f"{label}, {term_label}", color=INK, fontsize=10.5, loc="left")
             if c == 0:
                 ax.set_ylabel(f"{label}, lower is better", color=INK2, fontsize=9)
@@ -130,7 +141,8 @@ def main():
     handles, labels = axes[0, 0].get_legend_handles_labels()
     blocks = (("Timestral backbone", tuple(n for n in ("L_align, horizons 1 to 4", "Joint loss tau 0.3, horizons 1 to 4") if n in labels), 0.9),
               ("Our backbone", ("L_align (dark green)", "L_align, each seed", "Joint loss, tau 0.3",
-                                "L_align, no DropKey", "L_align, no time-scale embedding"), 0.74))
+                                "L_align, no DropKey", "L_align, no time-scale embedding"), 0.74),
+              ("Timestral, value space", tuple(n for _, n, _ in LEVELS), 0.42))
     for title, names, top in blocks:
         idx = [labels.index(n) for n in names]
         fig.legend([handles[i] for i in idx], names, title=title, loc="upper left", bbox_to_anchor=(0.835, top),
