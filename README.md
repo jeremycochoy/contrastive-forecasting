@@ -188,8 +188,9 @@ The limits:
   block of K patches, it reads at most the last 64 - K latents (56 for K = 8), then at most K query
   tokens.
 
-The runs of #513 (run 1, then run 2 with the single contrastive loss). Each run stops after its
-save at 100k steps: `--steps 166000` gives the EMA ramp of the reference runs at each save.
+The 2 runs of #513: L_align, and the joint loss with tau 0.3. `--steps 166000` gives the EMA ramp
+of the reference runs at each save. `train.py` does not stop at 100k: stop each run by hand right
+after its 100k save, when `<run name>_100k.pth` and `<run name>_100k_optimizer.pth` both load.
 
 ```bash
 python3 train.py --arch timestral --query-tokens --steps 166000 --run-name timestral_dhf8_align
