@@ -3,15 +3,18 @@
     python3 score.py --backbone X.pth --head Y.pth   # our models: strategy B4
     python3 score.py --backbone Z.pth                # the Moirai-style model: A2V
 
-B4: the encoder reads the last 1,024 values of a window. The forecaster rolls the latents out,
-one patch at a time, and the head decodes each rolled latent into 9 quantiles of 16 values. 64
-windows go through the model together. A2V: the Moirai-style model forecasts one patch with its
-own value head, and reads its median back as values, until the horizon is full.
+B4: the encoder reads the last values of a window, as many as the training window of the
+backbone: 1,024, or the --window of a Timestral backbone. --context cuts them to fewer values.
+The forecaster rolls the latents out, one patch at a time, and the head decodes each rolled
+latent into 9 quantiles of 16 values. 64 windows go through the model together. A2V: the
+Moirai-style model forecasts one patch with its own value head, and reads its median back as
+values, until the horizon is full.
 
-A Timestral backbone (TimestralBackbone.roll_out): its forecaster reads at most the last 64
-latents. With the query tokens, one pass puts the query tokens of a block of at most K patches
-(the forecast block of the training, 8) after at most the last 64 - K latents, and the query
-latents go back in as latents for the next pass.
+A Timestral backbone (TimestralBackbone.roll_out): its forecaster reads at most the last T
+latents, T the patches of its training window (64 at 1,024 values). With the query tokens, one
+pass puts the query tokens of a block of at most K patches (the forecast block of the training: 8
+at 1,024 values, 32 at 4,096) after at most the last T - K latents, and the query latents go
+back in as latents for the next pass.
 Its head gives the 21 quantiles of Timestral. Each forecast holds them, and the CRPS reads the 9
 levels of the paper, 0.1 to 0.9, which are 9 of the 21: thus GM-CRPS stays the metric of the
 other models.
@@ -47,7 +50,6 @@ from train_head import P, Q, ResBlockHead, load_head
 
 warnings.filterwarnings("ignore", category=FutureWarning)   # pandas: the old frequency names
 
-CONTEXT = 1024               # the values that the backbone reads before a forecast
 FORECAST_BATCH = 64          # the windows of one B4 pass (fewer for a long horizon)
 MODEL_NAME = "contrastive_tiny"   # the model column of the paper tables
 NAIVE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "paper", "data", "gift_eval",
@@ -108,6 +110,9 @@ def parse_args(argv=None):
                    help="keep the rows of <out>/all_results.csv and score the other configurations")
     p.add_argument("--data", default=os.environ.get("GIFT_EVAL"),
                    help="the GIFT-Eval data (default: $GIFT_EVAL)")
+    p.add_argument("--context", type=int,
+                   help="B4: the values that the backbone reads before a forecast, a multiple of 16 up to the training "
+                        "window of the backbone (default: that window, 1024 or the --window of a Timestral backbone)")
     return p.parse_args(argv)
 
 
@@ -158,8 +163,8 @@ def config_name(dataset, term):
 
 # ----------------------------------------------------------------------------- the forecasts
 
-def context(item):
-    """[1024, 1]: the last 1,024 values of a window, with zeros on the left of a shorter one.
+def context(item, length):
+    """[length, 1]: the last `length` values of a window, with zeros on the left of a shorter one.
     The missing values before the first value become padding, as in training. A later
     missing value takes the value before it."""
     target = np.asarray(item["target"], dtype=np.float32)
@@ -172,8 +177,8 @@ def context(item):
         last = np.where(missing, 0, np.arange(len(target)))
         np.maximum.accumulate(last, out=last)
         target = target[last]
-    target = target[-CONTEXT:]
-    padded = np.concatenate([np.zeros(CONTEXT - len(target), np.float32), target])
+    target = target[-length:]
+    padded = np.concatenate([np.zeros(length - len(target), np.float32), target])
     return torch.from_numpy(padded)[:, None]
 
 
@@ -210,16 +215,18 @@ def roll_out(backbone, h, real, steps):
 class Forecaster:
     """The gluonts predictor of one configuration: B4 with a head, else A2V. B4 forecasts
     FORECAST_BATCH windows at a time. A pass holds at most the latents of FORECAST_BATCH windows
-    with a horizon as long as the context, so a long horizon gets fewer windows."""
+    with a horizon as long as the context, so a long horizon gets fewer windows. ``context``: the
+    values that the backbone reads (None: its training window)."""
 
-    def __init__(self, backbone, head, horizon, freq, device):
+    def __init__(self, backbone, head, horizon, freq, device, context=None):
         self.backbone, self.head, self.horizon, self.device = backbone, head, horizon, device
+        self.context = context or backbone.window * P
         self.labels = data.freq_labels(freq)
         self.levels = LEVELS if head is None else list(head.levels)
         if head is None:
             self.size, self.batch = M.INFERENCE_SIZE[M.frequency_class(freq)], 1
         else:
-            n_ctx = CONTEXT // P
+            n_ctx = self.context // P
             self.steps = math.ceil(horizon / P)
             self.batch = max(1, min(FORECAST_BATCH,
                                     2 * FORECAST_BATCH * n_ctx // (n_ctx + self.steps)))
@@ -235,7 +242,7 @@ class Forecaster:
             yield from self.forecasts(items)
 
     def forecasts(self, items):
-        x = torch.stack([context(item) for item in items]).to(self.device)
+        x = torch.stack([context(item, self.context) for item in items]).to(self.device)
         raw = self.b4(x) if self.head is not None else self.a2v(x)
         median = self.levels.index(0.5)
         for item, quantiles in zip(items, raw):
@@ -334,6 +341,11 @@ def main(argv=None):
     head = None if args.head is None else load_head(args.head, backbone.width).to(device)
     if head is None and backbone.value_heads is None:
         raise SystemExit("this backbone has no value head: give --head")
+    if args.context is not None and head is None:
+        raise SystemExit("--context needs --head: the value heads of the Moirai-style model read their 1,024 values")
+    if args.context is not None and (args.context % P or not 0 < args.context <= backbone.window * P):
+        raise SystemExit(f"--context: a multiple of {P} values, 1 to {backbone.window} patches (the training window of "
+                         "the backbone)")
     os.environ["GIFT_EVAL"] = args.data   # the library reads its folder from this variable
     fast_gluonts()
     os.makedirs(args.out, exist_ok=True)
@@ -351,7 +363,7 @@ def main(argv=None):
                 continue
             multivariate = Dataset(name=dataset_name, term=term, to_univariate=False).target_dim > 1
             dataset = Dataset(name=dataset_name, term=term, to_univariate=multivariate)
-            forecaster = Forecaster(backbone, head, dataset.prediction_length, dataset.freq, device)
+            forecaster = Forecaster(backbone, head, dataset.prediction_length, dataset.freq, device, args.context)
             res = evaluate_model(forecaster, test_data=dataset.test_data, metrics=METRICS,
                                  batch_size=512, axis=None, mask_invalid_label=True,
                                  allow_nan_forecast=False, seasonality=get_seasonality(dataset.freq))

@@ -352,9 +352,10 @@ class Backbone(nn.Module):
     """The model of the paper. ``sphere``: each latent e, h and f at the norm sqrt(width).
     ``patch_sizes``: the 5 patch sizes of the Moirai-style model, with a value head each.
     make_teacher() adds the EMA teacher. The arguments ``pad`` and ``valid`` of the methods are
-    for TimestralBackbone: this model reads the left padding as patches of zeros."""
+    for TimestralBackbone: this model reads the left padding as patches of zeros. ``window``: the
+    patches of a training window (1,024 values), which the head and the score read."""
 
-    arch, query_tokens = "ours", False
+    arch, query_tokens, window = "ours", False, 64
 
     def __init__(self, width=320, heads=8, encoder_layers=6, forecaster_layers=6, patch=16,
                  patch_sizes=(), patch_embedding="gru", dropout=0.1, dropkey=0.7, conv=3,

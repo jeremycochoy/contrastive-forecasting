@@ -152,7 +152,8 @@ Each flag below turns one block of our model on again. The table gives the value
 | Flag | Default | Effect | Example |
 |---|---|---|---|
 | `--query-tokens` | off | The forecaster reads the latents h, then one query token (a learned vector) for each patch. The query token of patch p forecasts the latent of p from the patches before its forecast block. In training, random blocks of 1 to `--forecast-block` patches tile each window, as in Timestral. One pooled term of each loss reads all the query tokens. Without the flag, the forecaster rolls out as ours | `python3 train.py --arch timestral --query-tokens` |
-| `--forecast-block` | 8 | With `--query-tokens`: the longest forecast block, in patches. The length of each block is uniform from 1 to this value. 8 is 12.5 % of the 64 patches of a window, the share of Timestral (32 of 256 patches) | `python3 train.py --arch timestral --query-tokens --forecast-block 4` |
+| `--forecast-block` | 12.5 % of the patches of `--window`: 8 (1,024 values), 32 (4,096 values) | With `--query-tokens`: the longest forecast block, in patches. The length of each block is uniform from 1 to this value. 12.5 % is the share of Timestral (32 of 256 patches) | `python3 train.py --arch timestral --query-tokens --forecast-block 4` |
+| `--window` | 1024 | The values of a training row, in patches of 16. It sets the real rows, the synthetic rows and the window of the backbone. A shorter series gets zeros on its left. The head and the score read the window of the backbone | `python3 train.py --arch timestral --query-tokens --window 4096` |
 | `--norm ewma` | `timestral` | our EWMA normaliser in place of the input block | `python3 train.py --arch timestral --norm ewma` |
 | `--patch-embedding gru` | `timestral` | our GRU patch encoder, with its LayerNorm. It reads the values of a patch, without flags | `python3 train.py --arch timestral --patch-embedding gru` |
 | `--time-scale-embedding learned` | `zero` | the 3 + 3 numbers of the frequency and the seasonality in each patch | `python3 train.py --arch timestral --time-scale-embedding learned` |
@@ -181,12 +182,19 @@ The limits:
   times the weight of one horizon: 40 × L_align (`--loss align`, also 0.1 × L_rep), or 4 × the
   joint loss (`--loss contrastive`). SIGReg on e and on h keeps the weight 1. The losses CSV
   gives `l_align` or `l_joint`.
-- `--forecast-block` needs `--query-tokens`, and it is 1 to 63. The query tokens have no horizon,
-  thus they refuse `--horizons` and `--horizon-weights`.
-- In training, the distance of 2 tokens is at most 63, and RoPE saw no longer distance. Thus a
-  pass of the B4 score reads at most the last 64 latents. With `--query-tokens` and a forecast
-  block of K patches, it reads at most the last 64 - K latents (56 for K = 8), then at most K query
-  tokens.
+- `--window` is a multiple of 16, with 2 patches or more. A value other than 1,024 needs
+  `--arch timestral`: a save of our backbone does not hold its window.
+- With `--window`, the synthetic rows keep their shape over the longer row, as in
+  timestral-reproduction. The fork of a forked ARMA pair is in [window / 4, 3 window / 4]. The
+  crossfade width is in [window / 128, window]. The slopes of a composite trend have the standard
+  deviation 0.003 × 1,024 / window. The periods of the waves do not change.
+- `--forecast-block` needs `--query-tokens`, and it is 1 to the patches of the window minus 1 (63
+  at 1,024 values, 255 at 4,096). The query tokens have no horizon, thus they refuse `--horizons`
+  and `--horizon-weights`.
+- In training, the distance of 2 tokens is at most T - 1, with T the patches of the window (64
+  at 1,024 values). RoPE saw no longer distance. Thus a pass of the B4 score reads at most the
+  last T latents. With `--query-tokens` and a forecast block of K patches, it reads at most the
+  last T - K latents (56 at 1,024 values, 224 at 4,096), then at most K query tokens.
 
 The 2 runs of #513: L_align, and the joint loss with tau 0.3. `--steps 166000` gives the EMA ramp
 of the reference runs at each save. `train.py` does not stop at 100k: stop each run by hand right
@@ -195,6 +203,15 @@ after its 100k save, when `<run name>_100k.pth` and `<run name>_100k_optimizer.p
 ```bash
 python3 train.py --arch timestral --query-tokens --steps 166000 --run-name timestral_dhf8_align
 python3 train.py --arch timestral --query-tokens --steps 166000 --loss contrastive --run-name timestral_dhf8_tau03
+```
+
+The same 2 runs on rows of 4,096 values, at the same batch of 256 rows. A step holds about 25 GB
+on the GPU: an RTX 5090 (32 GB) holds it, an RTX 4090 (24 GB) does not. A step takes about 4 times
+the time of a step of 1,024 values.
+
+```bash
+python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --run-name timestral_w4096_align
+python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --run-name timestral_w4096_tau03
 ```
 
 ### Saves and resume
@@ -220,7 +237,8 @@ default head is the head without attention of #486: it reads one forecast latent
 | The attention head of the paper | `python3 train_head.py --backbone X.pth --head attention` |
 | The linear head (PR #487) | `python3 train_head.py --backbone X.pth --head linear` |
 
-The head goes to `checkpoints/<backbone name>_<head>_final.pth`.
+The head goes to `checkpoints/<backbone name>_<head>_final.pth`. A step of the head reads rows of
+the window of the backbone: 1,024 values, or the `--window` of a Timestral backbone.
 
 The head of a Timestral backbone gives the 21 quantiles of Timestral. With the input block of
 Timestral, the target of the latent of patch t is in the frame of the statistics at the end of
@@ -242,7 +260,13 @@ git clone https://github.com/SalesforceAIResearch/gift-eval && pip install --upl
 | Model | Command |
 |---|---|
 | Our models (strategy B4) | `python3 score.py --backbone X.pth --head <head>_final.pth` |
+| A backbone of `--window 4096`, with the context of dark green (1,024 values) | `python3 score.py --backbone X.pth --head <head>_final.pth --context 1024` |
 | The Moirai-style model (A2V, its own value heads) | `python3 score.py --backbone M.pth` |
+
+B4 reads the last values of each window, as many as the window of the backbone: 1,024, or the
+`--window` of a Timestral backbone. `--context N` (default: that window) cuts the context to the
+last N values. N is a multiple of 16, up to the window of the backbone, and `--context` needs
+`--head`.
 
 `score.py` writes `gift_eval_results/all_results.csv` (one row for each of the 97 configurations)
 and `summary.txt`. `summary.txt` gives GM-MASE and GM-CRPS, each divided by the seasonal naive of
@@ -250,12 +274,13 @@ and `summary.txt`. `summary.txt` gives GM-MASE and GM-CRPS, each divided by the 
 short, the 21 medium and the 21 long terms. After a stop, `--resume` keeps the rows of
 `all_results.csv` and scores the other configurations.
 
-With a Timestral backbone, B4 reads at most the last 64 latents. With `--query-tokens`, a pass puts
-min(K, the latents left) query tokens after at most the last 64 - K latents (K: `--forecast-block`
-of the training, 8 by default). The query latents go back in as latents for the next pass, at the
-mean norm of h, as the rolled latents of our model. The CRPS reads the 9 levels of the paper, 0.1 to
-0.9, which are 9 of the 21 levels: thus GM-CRPS compares with the scores of our model. MSIS reads
-the levels 0.025 and 0.975, thus it changes with the levels of the head.
+With a Timestral backbone, B4 reads at most the last T latents, with T the patches of its window
+(64 at 1,024 values). With `--query-tokens`, a pass puts min(K, the latents left) query tokens after
+at most the last T - K latents. K is the `--forecast-block` of the training: by default 8 at 1,024
+values and 32 at 4,096. The query latents go back in as latents for the next pass, at the mean norm
+of h, as the rolled latents of our model. The CRPS reads the 9 levels of the paper, 0.1 to 0.9, which are 9
+of the 21 levels: thus GM-CRPS compares with the scores of our model. MSIS reads the levels 0.025
+and 0.975, thus it changes with the levels of the head.
 
 ## Tests
 
@@ -268,12 +293,16 @@ model for each loss, then 3 steps of each head, on the CPU. It compares each val
 of the code of the paper runs. Then `score.py` scores each head with B4 on the corpus of the tests:
 `all_results.csv` must agree with the rows of the code before #513. The Timestral backbone with
 `--query-tokens` has stored numbers of the code of #513, for each loss, the resblock head and B4.
-`tests/test_negatives.py` checks a subset of `--negatives`. `tests/test_timestral.py` trains a small
-Timestral backbone, its head and its B4 forecast with each flag of the Timestral backbone. It also
-checks that the pooled loss is the mean over the query tokens, that a query token reads only the
-patches before its block, that a pass of the score gives the query tokens of the training for the
-same block, and the frame of the head targets. `tests/test_timestral_blocks.py` checks each block of
-Timestral against its definition, and `tests/test_defaults.py` the defaults and the paper commands.
+`tests/test_negatives.py` checks a subset of `--negatives`. `tests/test_timestral.py` trains a
+small Timestral backbone, its head and its B4 forecast with each flag of the Timestral backbone. It
+also checks that the pooled loss is the mean over the query tokens, that a query token reads only
+the patches before its block, that a pass of the score gives the query tokens of the training for
+the same block, and the frame of the head targets. The checks of the blocks and of a pass of the
+score also run at 4,096 values. `tests/test_window.py` checks `--window 4096`: the flag, its limits,
+the left padding, the synthetic rows and one training step. Then it checks the rows of the head,
+one B4 pass and the cut of the context.
+`tests/test_timestral_blocks.py` checks each block of Timestral against its definition, and
+`tests/test_defaults.py` the defaults and the paper commands.
 `tests/test_score.py` checks the terms of `summary.txt`.
 `tests/test_speed.py` measures the steps per second of the default model on a GPU: it takes about
 1,400 MiB of GPU memory for 3 s, and it does not run on a machine with no GPU.

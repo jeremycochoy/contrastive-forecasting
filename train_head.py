@@ -6,7 +6,8 @@
 
 The head reads latents of the frozen backbone. At each patch t, it gives 9 quantiles of the 16
 values of patch t + 1. A step reads 256 windows of GiftEvalPretrain (the real rows of the
-stream of the backbone) and takes one AdamW step on the pinball loss. A padded value is in no
+stream of the backbone, of the window of the backbone: 1,024 values, or the --window of a
+Timestral backbone) and takes one AdamW step on the pinball loss. A padded value is in no
 term. TF32 is on, as in the paper runs. A resumed run (--resume) reads new windows, and draws new
 dropout masks and new context ends, as the head trainer of the paper runs did.
 
@@ -386,14 +387,14 @@ def main(argv=None):
         print(f"resumed {args.resume} at step {start}")
     rows = start * args.batch_size   # the windows that the stream gave, a resume reads new ones
     batches = data.prefetch(data.real_batches(args.batch_size, [args.seed, rows], args.data_index,
-                                              args.data_root), 8)
+                                              args.data_root, window=backbone.window * P), 8)
     os.makedirs(args.save_dir, exist_ok=True)
     name = run_name(args.save_dir, args.run_name or f"{os.path.basename(args.backbone)[:-4]}_{args.head}")
     log = open(os.path.join(args.save_dir, f"{name}_losses.csv"), "w", newline="")
     writer = csv.writer(log)
     writer.writerow(["step", "loss", "hf_rows_consumed"] + [f"loss_f{j}" for j in range(depth + 1) if depth])
     print(f"{name}: {args.head} head, {sum(p.numel() for p in head.parameters()):,} parameters, "
-          f"{args.steps} steps of {args.batch_size} windows", flush=True)
+          f"{args.steps} steps of {args.batch_size} windows of {backbone.window * P} values", flush=True)
     weights = [1 - COPY_SHARE] + [COPY_SHARE / depth] * depth if depth else [1.0]
     t_last, skips = time.time(), 0
     for step in range(start + 1, args.steps + 1):

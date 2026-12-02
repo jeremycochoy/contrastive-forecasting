@@ -46,12 +46,14 @@ ARCHS = {
                       mup="false", qk_norm="false", attn_out_norm="false", block_norm="rms", ffn="swiglu"),
 }
 TIMESTRAL_FLAGS = ("query_tokens", "forecast_block", "qk_norm", "attn_out_norm", "block_norm", "ffn", "mup")
-# --query-tokens (#513): random forecast blocks of 1 to FORECAST_BLOCK patches tile each window, as in
-# Timestral. 8 patches are 12.5 % of the 64 patches of a window, the share of Timestral (32 of 256).
-# One pooled term of each loss over all the query tokens replaces the 4 terms of the horizons of our
-# forecaster. It has 4 times the weight of one horizon (40 x L_align, 4 x the joint loss): thus the
-# loss keeps the size of the loss of our forecaster.
-FORECAST_BLOCK, POOLED_WEIGHT = 8, 4.0
+# --query-tokens (#513): random forecast blocks of 1 to --forecast-block patches tile each window, as in
+# Timestral. The default block is 1 of each FORECAST_PART patches of the window (12.5 %), the share of
+# Timestral (32 of 256): 8 patches of a window of 1,024 values, 32 of 4,096. One pooled term of each loss
+# over all the query tokens replaces the 4 terms of the horizons of our forecaster. It has 4 times the
+# weight of one horizon (40 x L_align, 4 x the joint loss): thus the loss keeps the size of the loss of
+# our forecaster.
+FORECAST_PART, POOLED_WEIGHT = 8, 4.0
+PATCH = 16                  # the values of a patch
 HORIZONS = 4                # our forecaster: the patches ahead that the loss forecasts
 # The recipe of each loss. A flag on the command line wins over the value of the recipe. These
 # values are not flags: the precision of the attention, the feed-forward net and the convolution,
@@ -94,7 +96,10 @@ def parse_args(argv=None):
                         "1 to --forecast-block patches (Timestral), with one pooled term of each loss. Without it, "
                         "the forecaster rolls out as ours")
     p.add_argument("--forecast-block", type=int,
-                   help=f"--query-tokens: the longest forecast block, in patches ({FORECAST_BLOCK}), 1 to 63")
+                   help="--query-tokens: the longest forecast block, in patches, 1 to the patches of --window - 1. "
+                        "Default: 12.5 %% of the patches of the window (8 of 64, 32 of 256)")
+    p.add_argument("--window", type=int, default=data.WINDOW,
+                   help="the values of a row, a multiple of 16 (1024). Another value needs --arch timestral")
     p.add_argument("--width", type=int)
     p.add_argument("--encoder-layers", type=int)
     p.add_argument("--forecaster-layers", type=int)
@@ -149,8 +154,10 @@ def parse_args(argv=None):
     given = ["--" + k.replace("_", "-") for k in TIMESTRAL_FLAGS
              if getattr(a, k) is not None and getattr(a, k) is not False]
     horizon_flags = [f"--{k.replace('_', '-')}" for k in ("horizons", "horizon_weights") if getattr(a, k) is not None]
+    if a.window % PATCH or a.window < 2 * PATCH:
+        p.error(f"--window: a multiple of {PATCH} values, with 2 patches or more")
     for preset in (ARCHS[a.arch], LOSSES[a.loss], MIXES[a.mix], DEFAULTS,
-                   dict(horizons=HORIZONS, forecast_block=FORECAST_BLOCK)):
+                   dict(horizons=HORIZONS, forecast_block=max(1, a.window // PATCH // FORECAST_PART))):
         for k, v in preset.items():
             if getattr(a, k, None) is None:
                 setattr(a, k, v)
@@ -190,6 +197,9 @@ def check_arch(p, a, given):
                   if getattr(a, k) == "timestral"]
         if given:
             p.error(f"{', '.join(given)} needs --arch timestral")
+        if a.window != data.WINDOW:
+            p.error(f"--window {a.window} needs --arch timestral: a save of our backbone does not hold its window, "
+                    f"thus its head and its score read {data.WINDOW} values")
         return
     if a.loss == "values" or a.norm == "instance" or a.patch_embedding == "timesfm":
         p.error("--arch timestral reads no --loss values, --norm instance or --patch-embedding timesfm")
@@ -213,7 +223,7 @@ def check_query_tokens(p, a, given, horizon_flags):
         if "--forecast-block" in given:
             p.error("--forecast-block needs --query-tokens")
         return
-    window = data.WINDOW // 16
+    window = a.window // PATCH
     if not 1 <= a.forecast_block < window:
         p.error(f"--forecast-block: 1 to {window - 1} patches. A pass of the score reads {window} - K latents")
     if horizon_flags:
@@ -611,7 +621,7 @@ def build(args, device):
         config.update(arch="timestral", labels=args.time_scale_embedding == "learned",
                       query_tokens=args.query_tokens, block_size=args.forecast_block, qk_norm=args.qk_norm,
                       attn_out_norm=args.attn_out_norm, block_norm=args.block_norm, ffn=args.ffn,
-                      window=data.WINDOW // 16)   # the patches of a training window
+                      window=args.window // PATCH)   # the patches of a training window
     model = M.build_backbone(**config)
     mults = M.mup_setup(model, config, **MUP) if args.mup else {}
     if args.teacher:
@@ -677,7 +687,7 @@ def main(argv=None):
                   crossfade_ratio=args.crossfade_ratio, triplets=args.triplets)
     rows = data.step_rows(args.batch_size, **shares)
     batches = data.batches(args.batch_size, **shares, seed=args.seed, position=rows_done[0],
-                           index=args.data_index, root=args.data_root, channels=args.channels)
+                           index=args.data_index, root=args.data_root, channels=args.channels, window=args.window)
     model, opt = build(args, device)
     if state:
         model.load_state_dict(torch.load(args.resume, map_location=device))
@@ -688,7 +698,7 @@ def main(argv=None):
     print(f"{name}: {sum(p.numel() for n, p in model.named_parameters() if not n.startswith('teacher_')):,} "
           f"parameters, {args.steps} steps of {rows['real']} real + {rows['arma']} forked ARMA + "
           f"{rows['composite']} composite + {rows['cross']} crossfade + {rows['triplet']} triplet "
-          f"rows, loss {args.loss}", flush=True)
+          f"rows of {args.window} values, loss {args.loss}", flush=True)
     save_at = {int(s) for s in args.save_at.split(",") if s}
     guard, skipped_in_a_row = SpikeGuard(), 0
     guard.norms = (state or {}).get("spike_norms") or []

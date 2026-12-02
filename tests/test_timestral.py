@@ -47,10 +47,10 @@ def rows(path):
         return list(csv.DictReader(f))
 
 
-def contexts(n=2, seed=0):
-    """[n, 1024, 1] contexts in the layout of score.context: the first one has 300 zeros of left padding."""
+def contexts(n=2, seed=0, window=1024):
+    """[n, window, 1] contexts in the layout of score.context: the first one has 300 zeros of left padding."""
     g = torch.Generator().manual_seed(seed)
-    x = 10.0 + torch.cumsum(torch.randn(n, 1024, 1, generator=g), dim=1)
+    x = 10.0 + torch.cumsum(torch.randn(n, window, 1, generator=g), dim=1)
     x[0, :300] = 0.0
     return x
 
@@ -84,7 +84,7 @@ def test_the_score_reads_the_9_paper_levels_of_the_timestral_quantiles():
     forecaster = score.Forecaster(backbone, head.eval(), 32, "H", torch.device("cpu"))
     start = pd.Period("2020-01-01 00:00", freq="h")
     items = [{"target": c[:, 0].numpy(), "start": start} for c in contexts()]
-    raw = forecaster.b4(torch.stack([score.context(item) for item in items]))
+    raw = forecaster.b4(torch.stack([score.context(item, forecaster.context) for item in items]))
     for item, forecast, quantiles in zip(items, forecaster.forecasts(items), raw):
         for level in L.QUANTILES:   # the levels of GM-CRPS: exact values, no interpolation
             assert np.array_equal(forecast.quantile(level), quantiles[TB.QUANTILES.index(level), :, 0])
@@ -93,16 +93,17 @@ def test_the_score_reads_the_9_paper_levels_of_the_timestral_quantiles():
 
 # ----------------------------------------------------------------------------- the query tokens
 
-def tiny_backbone(**flags):
+def tiny_backbone(window=1024, **flags):
+    """A backbone of a window of `window` values, with forecast blocks of 12.5 % of its patches (8 or 32)."""
     torch.manual_seed(0)
     config = dict(arch="timestral", width=32, heads=2, encoder_layers=2, forecaster_layers=2, dtype="fp32",
-                  query_tokens=True, block_size=8)
+                  query_tokens=True, block_size=window // 128, window=window // 16)
     return M.build_backbone(**{**config, **flags}).eval()
 
 
 def latents(model, x):
-    """(h [N, T, H], valid [N, T]) of the contexts x [N, 1024, 1]. The padding is on the left, thus valid marks the real
-    patches."""
+    """(h [N, T, H], valid [N, T]) of the contexts x [N, T * 16, 1]. The padding is on the left, thus valid marks the
+    real patches."""
     x_norm = model.rev_norm(x)
     pad = M.patch_padding(model.rev_norm.pad_mask, model.W)
     ids = [torch.zeros(len(x), dtype=torch.long)] * 2
@@ -157,48 +158,52 @@ def test_the_pooled_loss_is_the_mean_over_the_query_tokens(loss, monkeypatch):
     torch.testing.assert_close(total, 4 * terms["l_joint"] + terms["sigreg_e"] + terms["sigreg_h"])
 
 
-@pytest.mark.parametrize("query_tokens", [False, True])
+@pytest.mark.parametrize("query_tokens, window", [(False, 1024), (True, 1024), (True, 4096)])
 @torch.no_grad()
-def test_no_forecast_reads_a_later_value(query_tokens):
-    model = tiny_backbone(query_tokens=query_tokens)
-    x = contexts()
+def test_no_forecast_reads_a_later_value(query_tokens, window):
+    model = tiny_backbone(window, query_tokens=query_tokens)
+    x = contexts(window=window)
     y = x.clone()
-    y[:, 40 * 16:] += torch.randn(2, 1024 - 40 * 16, 1)   # new values from patch 40 on
+    p = window // 16 * 5 // 8   # patch 40 of 64, or 160 of 256
+    y[:, p * 16:] += torch.randn(2, window - p * 16, 1)   # new values from patch p on
     h_x, valid = latents(model, x)
     h_y, _ = latents(model, y)
-    torch.testing.assert_close(h_y[:, :40], h_x[:, :40])
+    torch.testing.assert_close(h_y[:, :p], h_x[:, :p])
     if query_tokens:
-        # A query token reads only the patches before its block: the tokens of each block that starts at patch 40 or
+        # A query token reads only the patches before its block: the tokens of each block that starts at patch p or
         # before do not change. The tokens of the later blocks read the new values.
         torch.manual_seed(1)
         q_x, anchor, active = model.tiled_queries(h_x, ~valid)
         torch.manual_seed(1)
         q_y, _, _ = model.tiled_queries(h_y, ~valid)
-        assert bool((anchor[active] <= 40).any()) and bool((anchor[active] > 40).any())
-        torch.testing.assert_close(q_y[anchor <= 40], q_x[anchor <= 40])
-        assert not torch.allclose(q_y[anchor > 40], q_x[anchor > 40])
+        assert bool((anchor[active] <= p).any()) and bool((anchor[active] > p).any())
+        torch.testing.assert_close(q_y[anchor <= p], q_x[anchor <= p])
+        assert not torch.allclose(q_y[anchor > p], q_x[anchor > p])
     else:
-        torch.testing.assert_close(model.forecaster(h_y, valid)[:, :40], model.forecaster(h_x, valid)[:, :40])
+        torch.testing.assert_close(model.forecaster(h_y, valid)[:, :p], model.forecaster(h_x, valid)[:, :p])
 
 
+@pytest.mark.parametrize("window", [1024, 4096])
 @torch.no_grad()
-def test_a_score_pass_gives_the_query_tokens_of_the_training_for_the_same_block():
-    model = tiny_backbone()
-    h, valid = latents(model, contexts())
-    # The blocks of 8 patches [0, 8), [8, 16), ..., [56, 64) in a training pass.
-    q = model.queries(h, valid, *TB.shifted_blocks(2, 64, 8, 0))
-    for start in (40, 56):   # a pass of B4 after the context of the block: 8 query tokens
-        torch.testing.assert_close(model.roll_out(h[:, :start], valid[:, :start], 8), q[:, start:start + 8],
+def test_a_score_pass_gives_the_query_tokens_of_the_training_for_the_same_block(window):
+    model = tiny_backbone(window)
+    T, K = window // 16, window // 128   # 64 patches in blocks of 8, or 256 patches in blocks of 32
+    h, valid = latents(model, contexts(window=window))
+    # The blocks of K patches [0, K), [K, 2K), ..., [T - K, T) in a training pass.
+    q = model.queries(h, valid, *TB.shifted_blocks(2, T, K, 0))
+    for start in (T - 3 * K, T - K):   # a pass of B4 after the context of the block: K query tokens
+        torch.testing.assert_close(model.roll_out(h[:, :start], valid[:, :start], K), q[:, start:start + K],
                                    rtol=1e-5, atol=1e-5)
-    # A pass reads at most the last 64 - 8 = 56 latents: the distance of 2 tokens stays at most 63, as in training.
-    out = model.roll_out(h, valid, 16)
-    torch.testing.assert_close(out[:, :8], model.roll_out(h[:, 8:], valid[:, 8:], 8))
-    # The 8 query latents go back in as latents, at the mean norm of h over the real patches, for the next pass.
+    # A pass reads at most the last T - K latents (56 or 224): the distance of 2 tokens stays at most T - 1, as in
+    # training.
+    out = model.roll_out(h, valid, 2 * K)
+    torch.testing.assert_close(out[:, :K], model.roll_out(h[:, K:], valid[:, K:], K))
+    # The K query latents go back in as latents, at the mean norm of h over the real patches, for the next pass.
     norms = h.norm(dim=-1)
     scale = ((norms * valid).sum(1) / valid.sum(1)).view(-1, 1, 1)
-    seq = torch.cat([h, out[:, :8] * scale / out[:, :8].norm(dim=-1, keepdim=True)], dim=1)[:, -56:]
-    seq_valid = torch.cat([valid, torch.ones_like(valid[:, :8])], dim=1)[:, -56:]
-    torch.testing.assert_close(out[:, 8:], model.roll_out(seq, seq_valid, 8))
+    seq = torch.cat([h, out[:, :K] * scale / out[:, :K].norm(dim=-1, keepdim=True)], dim=1)[:, K - T:]
+    seq_valid = torch.cat([valid, torch.ones_like(valid[:, :K])], dim=1)[:, K - T:]
+    torch.testing.assert_close(out[:, K:], model.roll_out(seq, seq_valid, K))
 
 
 def test_the_attention_head_refuses_the_query_tokens(tmp_path):

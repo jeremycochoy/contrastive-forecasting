@@ -1,0 +1,168 @@
+"""The windows of --window (#513): rows of 4,096 values, the forecast block of 12.5 % of the patches of a window, and
+the head and the B4 score of a backbone of 4,096 values, with the cut of the score context to the last 1,024 values.
+The stored numbers of test_numbers.py prove that the default window of 1,024 values keeps the numbers of the code
+before the flag. test_timestral.py checks the masks of the query tokens and a pass of the score at 4,096 values. The
+models are small and run on the CPU: a test of a shape or of a code path does not need the full width."""
+import csv
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+import torch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import data  # noqa: E402
+import model as M  # noqa: E402
+import score  # noqa: E402
+import timestral_blocks as TB  # noqa: E402
+import train  # noqa: E402
+import train_head  # noqa: E402
+
+DATA = Path(__file__).resolve().parent / "data"
+INDEX, CORPUS_ROOT = str(DATA / "index.json.gz"), str(DATA / "corpus")
+CORPUS = ["--data-root", CORPUS_ROOT, "--data-index", INDEX]
+W = 4096
+# 2 real rows, 1 composite row and 1 crossfade row of 4,096 values. The series of the corpus have 1,500 values or
+# less, thus each real row has left padding.
+TINY = ["--arch", "timestral", "--query-tokens", "--window", str(W), "--width", "32", "--heads", "2",
+        "--encoder-layers", "1", "--forecaster-layers", "1", "--steps", "2", "--batch-size", "4",
+        "--composite-ratio", "0.25", "--crossfade-ratio", "0.25", "--seed", "2", "--warmup", "1", "--device", "cpu",
+        "--log-every", "1", "--save-every", "1000", "--save-at", "", "--run-name", "t"] + CORPUS
+HEAD = ["--head", "resblock", "--steps", "1", "--batch-size", "4", "--device", "cpu", "--run-name", "h"] + CORPUS
+HORIZON = 640   # 40 patches: 2 passes of query tokens (32 + 8)
+
+
+# ----------------------------------------------------------------------------- the flags
+
+def test_the_window_sets_the_forecast_block():
+    # 12.5 % of the patches of a window, the share of Timestral (32 of 256 patches).
+    assert train.parse_args([]).window == 1024
+    for window, block in ((1024, 8), (W, 32)):
+        args = train.parse_args(["--arch", "timestral", "--query-tokens", "--window", str(window)])
+        assert (args.window, args.forecast_block) == (window, block)
+    args = train.parse_args(["--arch", "timestral", "--query-tokens", "--window", str(W), "--forecast-block", "255"])
+    assert args.forecast_block == 255
+
+
+@pytest.mark.parametrize("flags, error", [
+    (["--window", str(W)], "needs --arch timestral"),
+    (["--arch", "timestral", "--window", "4100"], "a multiple of 16"),
+    (["--arch", "timestral", "--window", "16"], "a multiple of 16"),
+    (["--arch", "timestral", "--query-tokens", "--window", str(W), "--forecast-block", "256"], "1 to 255 patches")])
+def test_the_limits_of_the_window(flags, error, capsys):
+    # A window other than 1,024 values needs the Timestral backbone: a save of our backbone does not hold its window.
+    # A window is a multiple of 16 values, with 2 patches or more. A forecast block is shorter than the window.
+    with pytest.raises(SystemExit):
+        train.parse_args(flags)
+    assert error in capsys.readouterr().err
+
+
+# ----------------------------------------------------------------------------- the rows
+
+def test_the_left_padding_of_a_row_of_4096_values():
+    series = np.arange(1.0, 1501.0, dtype=np.float32)
+    series[:10] = np.nan   # the missing values before the first value become padding too
+    row = data.cut_window(series, 0, W)
+    assert row.shape == (W,) and not row[:W - 1490].any() and np.array_equal(row[W - 1490:], series[10:])
+    # Each series of the corpus is shorter than the window: a row holds all of its series after the zeros.
+    x, _, _ = next(data.real_batches(8, 0, INDEX, CORPUS_ROOT, window=W))
+    real = (x != 0).sum(dim=1).view(-1)
+    assert x.shape == (8, W, 1) and set(real.tolist()) <= {1500, 12, 31, 25}
+    assert torch.equal(M.leading_zero_count(x).view(-1), W - real)
+
+
+def test_the_synthetic_rows_of_4096_values():
+    rng = np.random.default_rng(0)
+    composite, _, _ = data.composite_rows(2, rng, window=W)
+    arma = data.forked_arma_rows(4, rng, window=W)
+    cross = data.crossfade_rows(torch.cat([composite, arma]), 2, rng)
+    for rows, n in ((composite, 2), (arma, 4), (cross, 2)):
+        assert rows.shape == (n, W, 1) and bool(torch.isfinite(rows).all())
+    # The rows 2k and 2k + 1 share their values up to a fork in [1,024, 3,072]: [256, 768] at 1,024 values.
+    for k in range(2):
+        fork = int((arma[2 * k] != arma[2 * k + 1]).view(-1).float().argmax())
+        assert W // 4 <= fork <= 3 * W // 4 and torch.equal(arma[2 * k, :fork], arma[2 * k + 1, :fork])
+
+
+def test_the_trend_of_a_composite_row_keeps_its_size():
+    # The slopes have the standard deviation 0.003 * 1,024 / window (timestral-reproduction, composite_slope_std): the
+    # trend at the end of 4,096 values has the size of the trend at the end of 1,024 values, not 4 times this size.
+    end = lambda window: np.std([data.piecewise_trend(np.random.default_rng(i), window)[-1] for i in range(2000)])
+    assert end(W) == pytest.approx(end(1024), rel=0.1)
+
+
+# ----------------------------------------------------------------------------- the training, the head and the score
+
+@pytest.fixture(scope="module")
+def trained(tmp_path_factory):
+    """The folder of 2 training steps of a small Timestral backbone with the query tokens, then of 1 head step."""
+    path = tmp_path_factory.mktemp("window")
+    torch.set_num_threads(1)
+    train.main(TINY + ["--save-dir", str(path)])
+    train_head.main(["--backbone", str(path / "t_final.pth"), "--save-dir", str(path)] + HEAD)
+    return path
+
+
+def test_one_training_step_of_4096_values(trained):
+    with open(trained / "t_losses.csv") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 2 and all(math.isfinite(float(r["loss"])) for r in rows)
+    assert any(float(r["l_align"]) for r in rows)
+    backbone = M.load_backbone(str(trained / "t_final.pth"))   # the save holds the window and the forecast block
+    assert (backbone.window, backbone.block_size) == (W // 16, 32)
+
+
+def test_the_head_reads_rows_of_the_window_of_its_backbone(trained, tmp_path, monkeypatch):
+    shapes, normalise = [], train_head.normalise
+    monkeypatch.setattr(train_head, "normalise", lambda b, x: shapes.append(tuple(x.shape)) or normalise(b, x))
+    train_head.main(["--backbone", str(trained / "t_final.pth"), "--save-dir", str(tmp_path)] + HEAD)
+    assert shapes == [(4, W, 1)]
+
+
+def contexts(n, window, seed=0):
+    """[n, window, 1] random walks. The first one has 300 zeros of left padding."""
+    g = torch.Generator().manual_seed(seed)
+    x = 10.0 + torch.cumsum(torch.randn(n, window, 1, generator=g), dim=1)
+    x[0, :300] = 0.0
+    return x
+
+
+def forecaster(trained, context=None):
+    backbone = M.load_backbone(str(trained / "t_final.pth"))
+    head = train_head.load_head(str(trained / "h_final.pth"), backbone.width)
+    return score.Forecaster(backbone, head, HORIZON, "H", torch.device("cpu"), context)
+
+
+@torch.no_grad()
+def test_one_score_pass_of_4096_values(trained):
+    # The context of the window of the backbone. A pass puts up to 32 query tokens after at most the last 224 latents:
+    # test_timestral.py checks the passes.
+    b4 = forecaster(trained)
+    assert b4.context == W
+    out = b4.b4(contexts(2, W))
+    assert out.shape == (2, len(TB.QUANTILES), HORIZON, 1) and np.isfinite(out).all()
+    assert (np.diff(out, axis=1) >= 0).all()   # the quantiles do not cross
+
+
+@torch.no_grad()
+def test_the_score_can_cut_the_context_to_the_last_1024_values(trained):
+    start = pd.Period("2020-01-01 00:00", freq="h")
+    target = contexts(1, 5000)[0, :, 0].numpy()
+    changed = target.copy()
+    changed[:5000 - 1024] += 1.0   # a change before the last 1,024 values
+    median = lambda b4, values: next(b4.forecasts([{"target": values, "start": start}])).quantile(0.5)
+    full, cut = forecaster(trained), forecaster(trained, 1024)
+    assert cut.context == 1024
+    assert np.array_equal(median(cut, target), median(cut, changed))
+    assert not np.allclose(median(full, target), median(full, changed))
+
+
+@pytest.mark.parametrize("context, error", [("8192", "1 to 256 patches"), ("1000", "a multiple of 16")])
+def test_the_limits_of_the_score_context(trained, tmp_path, context, error):
+    with pytest.raises(SystemExit, match=error):
+        score.main(["--backbone", str(trained / "t_final.pth"), "--head", str(trained / "h_final.pth"),
+                    "--context", context, "--data", str(tmp_path), "--device", "cpu"])
