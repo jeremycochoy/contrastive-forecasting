@@ -22,6 +22,10 @@ m4_hourly has 3 windows of 1,452 values and a forecast of 48 values (3 patches).
 windows of 6 to 25 values, thus left padding, and a forecast of 6 values. The rows of
 all_results.csv come from the code of the branch experiments at abdfdf0d, before #513 changed
 score.py.
+
+The Timestral backbone with the query tokens (#513) has no paper run. Its numbers come from the code of
+#513 with the forecast blocks of 1 to 8 patches and the pooled loss terms: the training of each loss,
+the resblock head and its B4 score. They stop a change of these numbers that nobody wants.
 """
 import csv
 import json
@@ -58,8 +62,12 @@ RECIPES = {"align": ROWS + EMA + OLD_DEFAULTS, "contrastive": ["--loss", "contra
            "values": ["--loss", "values", "--mix", "paper", "--arma-ratio", "0.25", "--horizons", "2",
                       "--batch-size", "6"],
            "additions": ["--loss", "contrastive", "--channels", "2", "--horizons", "8",
-                         "--horizon-weights", "halving", "--align-weight", "5"] + ROWS + EMA + OLD_DEFAULTS}
+                         "--horizon-weights", "halving", "--align-weight", "5"] + ROWS + EMA + OLD_DEFAULTS,
+           "timestral_align": ["--arch", "timestral", "--query-tokens"] + ROWS + EMA,
+           "timestral_contrastive": ["--arch", "timestral", "--query-tokens", "--loss", "contrastive"] + ROWS + EMA}
 HEAD = ["--steps", "3", "--batch-size", "4", "--device", "cpu", "--run-name", "h"] + CORPUS
+# The heads: (the backbone case, the head). The heads of the paper read the model of the align case.
+HEADS = {**{head: ("align", head) for head in train_head.HEADS}, "timestral_resblock": ("timestral_align", "resblock")}
 
 
 def close(a, b):
@@ -89,7 +97,8 @@ def trained(tmp_path_factory):
             if case in RECIPES:
                 train.main(RECIPES[case] + SMALL + ["--save-dir", str(path)])
             else:
-                train_head.main(["--backbone", str(folder("align") / "t_final.pth"), "--head", case,
+                backbone, head = HEADS[case]
+                train_head.main(["--backbone", str(folder(backbone) / "t_final.pth"), "--head", head,
                                  "--save-dir", str(path)] + HEAD)
             folders[case] = path
         return folders[case]
@@ -103,20 +112,21 @@ def test_numbers(recipe, trained):
     check(trained(recipe) / "t_losses.csv", NUMBERS[recipe])
 
 
-@pytest.mark.parametrize("head", train_head.HEADS)
+@pytest.mark.parametrize("head", HEADS)
 def test_head_numbers(head, trained):
     check(trained(head) / "h_losses.csv", NUMBERS[head])
 
 
 @pytest.mark.filterwarnings("ignore::FutureWarning")   # as score.py: pandas gives a warning for the frequency names
-@pytest.mark.parametrize("head", train_head.HEADS)
+@pytest.mark.parametrize("head", HEADS)
 def test_b4_numbers(head, trained, tmp_path, monkeypatch):
     for source, name in (("tiny_hourly", "m4_hourly"), ("tiny_yearly", "m4_yearly")):
         arrow = DATA / "corpus" / source / "data-00000-of-00001.arrow"
         datasets.Dataset.from_file(str(arrow)).save_to_disk(str(tmp_path / name))
     monkeypatch.setenv("GIFT_EVAL", str(tmp_path))   # score.main sets it: monkeypatch cancels the change after the test
     torch.set_num_threads(1)
-    score.main(["--backbone", str(trained("align") / "t_final.pth"), "--head", str(trained(head) / "h_final.pth"),
+    backbone = trained(HEADS[head][0]) / "t_final.pth"
+    score.main(["--backbone", str(backbone), "--head", str(trained(head) / "h_final.pth"),
                 "--configs", "^m4_(hourly|yearly)/short$", "--data", str(tmp_path), "--out", str(tmp_path / "out"),
                 "--device", "cpu"])
     check(tmp_path / "out" / "all_results.csv", NUMBERS["b4"][head])

@@ -31,10 +31,29 @@ def test_a_flag_wins_over_the_paper_mix():
 
 @pytest.mark.parametrize("flags", [["--query-tokens"], ["--qk-norm", "true"], ["--attn-out-norm", "true"],
                                    ["--block-norm", "layer"], ["--ffn", "gelu"], ["--mup", "true"],
-                                   ["--norm", "timestral"], ["--patch-embedding", "timestral"]])
+                                   ["--norm", "timestral"], ["--patch-embedding", "timestral"],
+                                   ["--forecast-block", "8"]])
 def test_the_timestral_flags_need_the_timestral_backbone(flags):
     with pytest.raises(SystemExit):
         train.parse_args(flags)
+
+
+def test_the_forecast_block_of_the_query_tokens():
+    # 8 of the 64 patches of a window: the share of Timestral (32 of 256 patches).
+    assert train.parse_args(["--arch", "timestral", "--query-tokens"]).forecast_block == 8
+    assert train.parse_args(["--arch", "timestral", "--query-tokens", "--forecast-block", "4"]).forecast_block == 4
+    assert train.parse_args([]).horizons == 4
+
+
+@pytest.mark.parametrize("flags", [["--forecast-block", "8"], ["--query-tokens", "--horizons", "8"],
+                                   ["--query-tokens", "--horizon-weights", "halving"],
+                                   ["--query-tokens", "--forecast-block", "0"],
+                                   ["--query-tokens", "--forecast-block", "64"]])
+def test_the_limits_of_the_query_tokens(flags):
+    # --forecast-block needs --query-tokens. The query tokens have one pooled term: no horizon. A pass of the score
+    # reads 64 - K latents: K is 1 to 63.
+    with pytest.raises(SystemExit):
+        train.parse_args(["--arch", "timestral"] + flags)
 
 
 def test_the_defaults_of_the_timestral_backbone():

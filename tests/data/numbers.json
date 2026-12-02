@@ -211,6 +211,82 @@
    "sigreg_h": "16.9970760345459"
   }
  ],
+ "timestral_align": [
+  {
+   "step": "1",
+   "loss": "112.4603042602539",
+   "hf_rows_consumed": "2",
+   "synth_rows_consumed": "1",
+   "mixup_applied": "0",
+   "ema_tau": "0.9333333333333333",
+   "rep_w": "0.1",
+   "l_rep": "6.100315570831299",
+   "l_align": "2.0140674114227295",
+   "sigreg_e": "26.14809226989746",
+   "sigreg_h": "5.13947868347168"
+  },
+  {
+   "step": "2",
+   "loss": "95.75186157226562",
+   "hf_rows_consumed": "4",
+   "synth_rows_consumed": "2",
+   "mixup_applied": "0",
+   "ema_tau": "0.9666666666666667",
+   "rep_w": "0.1",
+   "l_rep": "6.063498020172119",
+   "l_align": "1.8421863317489624",
+   "sigreg_e": "19.11981964111328",
+   "sigreg_h": "2.338238477706909"
+  },
+  {
+   "step": "3",
+   "loss": "93.45738220214844",
+   "hf_rows_consumed": "6",
+   "synth_rows_consumed": "3",
+   "mixup_applied": "1",
+   "ema_tau": "1.0",
+   "rep_w": "0.1",
+   "l_rep": "3.385765314102173",
+   "l_align": "1.5732781887054443",
+   "sigreg_e": "26.34337615966797",
+   "sigreg_h": "3.8443024158477783"
+  }
+ ],
+ "timestral_contrastive": [
+  {
+   "step": "1",
+   "loss": "49.8309326171875",
+   "hf_rows_consumed": "2",
+   "synth_rows_consumed": "1",
+   "mixup_applied": "0",
+   "ema_tau": "0.9333333333333333",
+   "l_joint": "4.635839939117432",
+   "sigreg_e": "26.14809226989746",
+   "sigreg_h": "5.13947868347168"
+  },
+  {
+   "step": "2",
+   "loss": "37.3730583190918",
+   "hf_rows_consumed": "4",
+   "synth_rows_consumed": "2",
+   "mixup_applied": "0",
+   "ema_tau": "0.9666666666666667",
+   "l_joint": "4.255355358123779",
+   "sigreg_e": "18.483016967773438",
+   "sigreg_h": "1.8686168193817139"
+  },
+  {
+   "step": "3",
+   "loss": "34.50953674316406",
+   "hf_rows_consumed": "6",
+   "synth_rows_consumed": "3",
+   "mixup_applied": "1",
+   "ema_tau": "1.0",
+   "l_joint": "1.7297669649124146",
+   "sigreg_e": "24.95029640197754",
+   "sigreg_h": "2.640171527862549"
+  }
+ ],
  "attention": [
   {
    "step": "1",
@@ -271,6 +347,23 @@
   {
    "step": "3",
    "loss": "0.4322851300239563",
+   "hf_rows_consumed": "12"
+  }
+ ],
+ "timestral_resblock": [
+  {
+   "step": "1",
+   "loss": "0.303156316280365",
+   "hf_rows_consumed": "4"
+  },
+  {
+   "step": "2",
+   "loss": "0.2956762909889221",
+   "hf_rows_consumed": "8"
+  },
+  {
+   "step": "3",
+   "loss": "0.3122611343860626",
    "hf_rows_consumed": "12"
   }
  ],
@@ -379,6 +472,42 @@
     "eval_metrics/NRMSE[mean]": "0.0002622977793533309",
     "eval_metrics/ND[0.5]": "0.00023003534728387387",
     "eval_metrics/mean_weighted_sum_quantile_loss": "0.0001788403037954133",
+    "domain": "Econ/Fin",
+    "num_variates": "1"
+   }
+  ],
+  "timestral_resblock": [
+   {
+    "dataset": "m4_hourly/H/short",
+    "model": "contrastive_tiny",
+    "eval_metrics/MSE[mean]": "2.096304831000237",
+    "eval_metrics/MSE[0.5]": "2.096304831000237",
+    "eval_metrics/MAE[0.5]": "1.0730836454313248",
+    "eval_metrics/MASE[0.5]": "0.9596863366727904",
+    "eval_metrics/MAPE[0.5]": "0.9920003828353651",
+    "eval_metrics/sMAPE[0.5]": "0.5143380669441546",
+    "eval_metrics/MSIS": "13.029728823953782",
+    "eval_metrics/RMSE[mean]": "1.4478621588397969",
+    "eval_metrics/NRMSE[mean]": "0.14150091566833717",
+    "eval_metrics/ND[0.5]": "0.10487346291232878",
+    "eval_metrics/mean_weighted_sum_quantile_loss": "0.08745610357413955",
+    "domain": "Econ/Fin",
+    "num_variates": "1"
+   },
+   {
+    "dataset": "m4_yearly/A/short",
+    "model": "contrastive_tiny",
+    "eval_metrics/MSE[mean]": "2.151072714063856",
+    "eval_metrics/MSE[0.5]": "2.151072714063856",
+    "eval_metrics/MAE[0.5]": "1.2023654513888888",
+    "eval_metrics/MASE[0.5]": "0.9759260904912479",
+    "eval_metrics/MAPE[0.5]": "0.00024049362021687256",
+    "eval_metrics/sMAPE[0.5]": "0.00024046739263749715",
+    "eval_metrics/MSIS": "12.761720753304079",
+    "eval_metrics/RMSE[mean]": "1.4666535767057796",
+    "eval_metrics/NRMSE[mean]": "0.0002933384307530065",
+    "eval_metrics/ND[0.5]": "0.00024047941538740125",
+    "eval_metrics/mean_weighted_sum_quantile_loss": "0.0001931563632079713",
     "domain": "Econ/Fin",
     "num_variates": "1"
    }

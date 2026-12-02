@@ -126,11 +126,11 @@ def align_loss(f, teacher, pad):
     return masked_mean(2.0 - 2.0 * cos(f[:, :-1], target[:, 1:].detach()), ~pad[:, :-1])
 
 
-def contrastive_losses(f, h, teacher, rollout, pad, tau=0.3, negatives=NEGATIVES, drops=None):
+def contrastive_losses(f, h, teacher, rollout, pad, tau=0.3, negatives=NEGATIVES, no_forecast=None):
     """The single contrastive loss: [L_0, .., L_k], one fraction for each depth. The
     positives: the forecast pair (f^(j)_t, h^T_{t+1+j}) and the representation pair
-    (h_t, h^T_t). The negatives: the kept families of NEGATIVES. ``drops``: for each depth j,
-    the anchors t [B, T, C] with no forecast f^(j)_t (the query tokens), or None."""
+    (h_t, h^T_t). The negatives: the kept families of NEGATIVES. ``no_forecast`` [B, T, C]: the
+    anchors t with no forecast f_t, for an f with no rollout (the query tokens), or None."""
     anchor_h = F.normalize(h, p=2, dim=-1)[:, :-1]
     teacher = F.normalize(teacher.detach(), p=2, dim=-1)
     negs_h = h_negatives(anchor_h, teacher, pad, tau, negatives, key_first=True)
@@ -141,8 +141,8 @@ def contrastive_losses(f, h, teacher, rollout, pad, tau=0.3, negatives=NEGATIVES
         T = f_j.shape[1] - j
         fore, key = F.normalize(f_j if j == 0 else f_j[:, :T], p=2, dim=-1), teacher[:, j:]
         pad_f, pad_h = pad[:, :T], pad[:, j:]
-        if drops is not None:
-            pad_f = pad_f | drops[j][:, :T]
+        if no_forecast is not None:
+            pad_f = pad_f | no_forecast
         anchor, drop = fore[:, :-1], pad_f[:, :-1] | pad_h[:, 1:]
         steps = anchor.shape[1]
         log_f = cos(key[:, 1:], anchor) / tau

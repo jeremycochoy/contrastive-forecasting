@@ -45,7 +45,14 @@ ARCHS = {
     "timestral": dict(norm="timestral", patch_embedding="timestral", dropout=0.0, latent_sphere="false",
                       mup="false", qk_norm="false", attn_out_norm="false", block_norm="rms", ffn="swiglu"),
 }
-TIMESTRAL_FLAGS = ("query_tokens", "qk_norm", "attn_out_norm", "block_norm", "ffn", "mup")
+TIMESTRAL_FLAGS = ("query_tokens", "forecast_block", "qk_norm", "attn_out_norm", "block_norm", "ffn", "mup")
+# --query-tokens (#513): random forecast blocks of 1 to FORECAST_BLOCK patches tile each window, as in
+# Timestral. 8 patches are 12.5 % of the 64 patches of a window, the share of Timestral (32 of 256).
+# One pooled term of each loss over all the query tokens replaces the 4 terms of the horizons of our
+# forecaster. It has 4 times the weight of one horizon (40 x L_align, 4 x the joint loss): thus the
+# loss keeps the size of the loss of our forecaster.
+FORECAST_BLOCK, POOLED_WEIGHT = 8, 4.0
+HORIZONS = 4                # our forecaster: the patches ahead that the loss forecasts
 # The recipe of each loss. A flag on the command line wins over the value of the recipe. These
 # values are not flags: the precision of the attention, the feed-forward net and the convolution,
 # muP, the EMA teacher, the gradient clip (0: none), and tau of the contrastive term. values: the
@@ -83,8 +90,11 @@ def parse_args(argv=None):
     p.add_argument("--arch", choices=ARCHS, default="ours",
                    help="the backbone: ours, or timestral (the blocks of Timestral in our model)")
     p.add_argument("--query-tokens", action="store_true",
-                   help="timestral: the forecaster reads a query token for each patch, in forecast blocks of 1 to "
-                        "--horizons patches (Timestral). Without it, the forecaster rolls out as ours")
+                   help="timestral: the forecaster reads a query token for each patch, in random forecast blocks of "
+                        "1 to --forecast-block patches (Timestral), with one pooled term of each loss. Without it, "
+                        "the forecaster rolls out as ours")
+    p.add_argument("--forecast-block", type=int,
+                   help=f"--query-tokens: the longest forecast block, in patches ({FORECAST_BLOCK}), 1 to 63")
     p.add_argument("--width", type=int)
     p.add_argument("--encoder-layers", type=int)
     p.add_argument("--forecaster-layers", type=int)
@@ -108,14 +118,17 @@ def parse_args(argv=None):
                    help="the EMA momentum (0.99995). 0: the teacher copies the student")
     p.add_argument("--sigreg-e", type=float, help="the weight of SIGReg on e (1)")
     p.add_argument("--sigreg-h", type=float, help="the weight of SIGReg on h (1)")
-    p.add_argument("--align-weight", type=float, help="the weight of L_align at each horizon (align: 10)")
+    p.add_argument("--align-weight", type=float,
+                   help="the weight of L_align at each horizon (align: 10). The pooled term of --query-tokens has "
+                        f"{POOLED_WEIGHT:g} times this weight")
     p.add_argument("--rep-weight", type=float, help="the weight of L_rep (align: 0.1)")
     p.add_argument("--negatives", type=lambda s: tuple(s.split(",")),
                    help="the negative families (all): channels (the other channels of the row), times (the "
                         "other times of the series), series (each time of the other series), forecasts "
                         "(the next forecasts), rows (the other rows at the same time). L_rep reads the "
                         "first 3")
-    p.add_argument("--horizons", type=int, default=4, help="the patches ahead that the loss forecasts")
+    p.add_argument("--horizons", type=int,
+                   help=f"our forecaster: the patches ahead that the loss forecasts ({HORIZONS})")
     p.add_argument("--horizon-weights", choices=("equal", "halving"),
                    help="the weight of horizon i, from i = 0: 1 (equal, the default), or 1/2^i (halving)")
     p.add_argument("--channels", type=int, default=1, help="the windows (channels) of a row")
@@ -133,12 +146,16 @@ def parse_args(argv=None):
     p.add_argument("--data-root", help="a local copy of GiftEvalPretrain (tests)")
     p.add_argument("--data-index", help="the record-batch index of --data-root")
     a = p.parse_args(argv)
-    given = ["--" + k.replace("_", "-") for k in TIMESTRAL_FLAGS if getattr(a, k) not in (None, False)]
-    for preset in (ARCHS[a.arch], LOSSES[a.loss], MIXES[a.mix], DEFAULTS):
+    given = ["--" + k.replace("_", "-") for k in TIMESTRAL_FLAGS
+             if getattr(a, k) is not None and getattr(a, k) is not False]
+    horizon_flags = [f"--{k.replace('_', '-')}" for k in ("horizons", "horizon_weights") if getattr(a, k) is not None]
+    for preset in (ARCHS[a.arch], LOSSES[a.loss], MIXES[a.mix], DEFAULTS,
+                   dict(horizons=HORIZONS, forecast_block=FORECAST_BLOCK)):
         for k, v in preset.items():
             if getattr(a, k, None) is None:
                 setattr(a, k, v)
     check_arch(p, a, given)
+    check_query_tokens(p, a, given, horizon_flags)
     if a.mix != "paper" and a.triplets:
         p.error("--triplets needs --mix paper")
     if a.mix != "timestral" and (a.composite_ratio or a.crossfade_ratio):
@@ -187,6 +204,21 @@ def check_arch(p, a, given):
     if a.mup and (base % a.heads or (base // a.heads) % 4):
         p.error(f"--mup true needs --heads that divides {base // 4}: the base model of muP has the width {base}, "
                 "and RoPE needs a head size that is a multiple of 4")
+
+
+def check_query_tokens(p, a, given, horizon_flags):
+    """Stop on --forecast-block without --query-tokens, on a forecast block out of its limits, and on
+    a flag of the horizons of our forecaster with --query-tokens (it has no horizon)."""
+    if not a.query_tokens:
+        if "--forecast-block" in given:
+            p.error("--forecast-block needs --query-tokens")
+        return
+    window = data.WINDOW // 16
+    if not 1 <= a.forecast_block < window:
+        p.error(f"--forecast-block: 1 to {window - 1} patches. A pass of the score reads {window} - K latents")
+    if horizon_flags:
+        p.error(f"--query-tokens has one pooled term and no horizon: it reads no {', '.join(horizon_flags)}. "
+                "--forecast-block sets its blocks")
 
 
 # ----------------------------------------------------------------------------- the step
@@ -258,10 +290,23 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args):
     pad = zero_pad | start_window_anchors(start, model.W)
     if no_target is not None:
         pad = pad | no_target.expand(-1, pad.shape[1], -1)
-    forecasts, drops = horizon_forecasts(model, f, h, zero_pad, args.horizons)
+    if model.query_tokens:
+        terms, total = pooled_terms(*query_forecasts(model, h, zero_pad), h, teacher, pad, args)
+    else:
+        terms, total = horizon_terms(horizon_forecasts(model, f, h, zero_pad, args.horizons), h, teacher, pad, args)
+    for name, weight, z in (("sigreg_e", args.sigreg_e, e), ("sigreg_h", args.sigreg_h, h)):
+        if weight:
+            terms[name] = L.sigreg(z, pad)
+            total = total + weight * terms[name]
+    return total, terms, pad
+
+
+def horizon_terms(forecasts, h, teacher, pad, args):
+    """(terms, total) of our forecaster: the terms of each horizon j, with the forecasts of
+    horizon_forecasts."""
     terms, total = {}, h.new_zeros(())
     if args.loss == "contrastive":
-        copies = L.contrastive_losses(forecasts[0], h, teacher, forecasts[1:], pad, args.tau, args.negatives, drops)
+        copies = L.contrastive_losses(forecasts[0], h, teacher, forecasts[1:], pad, args.tau, args.negatives)
         terms = {f"l_joint_d{j}": c for j, c in enumerate(copies)}
         total = horizon_sum(copies, args)
     elif args.rep_weight:
@@ -271,8 +316,7 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args):
         copies = []
         for j, f_j in enumerate(forecasts):
             T = f_j.shape[1] - j
-            pad_j = pad if drops is None else pad | drops[j]
-            la = L.align_loss(f_j if j == 0 else f_j[:, :T], teacher[:, j:], pad_j[:, :T])
+            la = L.align_loss(f_j if j == 0 else f_j[:, :T], teacher[:, j:], pad[:, :T])
             terms[f"l_align_d{j}"] = la
             copies.append(args.align_weight * la)
         # The paper code adds the copies of L_align one by one to L_rep, but as one sum to the joint
@@ -281,39 +325,48 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args):
             total = horizon_sum(copies, args, total)
         else:
             total = total + horizon_sum(copies, args)
-    for name, weight, z in (("sigreg_e", args.sigreg_e, e), ("sigreg_h", args.sigreg_h, h)):
-        if weight:
-            terms[name] = L.sigreg(z, pad)
-            total = total + weight * terms[name]
-    return total, terms, pad
+    return terms, total
 
 
 def horizon_forecasts(model, f, h, zero_pad, horizons):
-    """(forecasts, drops). forecasts: one [B, T, C, H] tensor for each horizon j: at patch t, the
-    forecast of the latent of patch t + 1 + j from the patches up to t. drops: for each j, the
-    patches t [B, T, C] with no such forecast, or None when each patch has one.
-
-    Without the query tokens, the forecasts are f and the rolled copies of the forecaster. With
-    them, random forecast blocks of 1 to ``horizons`` patches tile each window from the patch after
-    its first real patch (TB.sample_blocks), and the query token of patch p forecasts the latent of
-    p from the patches before its block. Thus at horizon j, the patch t has a forecast when a block
-    starts at t + 1 and holds t + 1 + j."""
-    B, T, C, H = h.shape
+    """One [B, T, C, H] tensor for each horizon j: at patch t, the forecast of the latent of patch
+    t + 1 + j from the patches up to t. f, then the rolled copies of the forecaster."""
+    B, T, C, _ = h.shape
     valid = TB.key_validity(zero_pad.permute(0, 2, 1).reshape(B * C, T))
-    if not model.query_tokens:
-        return [f] + model.rollout(f, M.window_latent_norm(h, zero_pad), horizons - 1, valid), None
-    first = (~zero_pad).permute(0, 2, 1).reshape(B * C, T).float().argmax(dim=1)
-    anchor, active = TB.sample_blocks(first + 1, T, horizons)
-    q = model.queries(h.permute(0, 2, 1, 3).reshape(B * C, T, H), valid, anchor, active)
+    return [f] + model.rollout(f, M.window_latent_norm(h, zero_pad), horizons - 1, valid)
+
+
+def query_forecasts(model, h, zero_pad):
+    """(f, no_forecast): the query tokens in the layout of the forecast f of our forecaster. One pass
+    of random forecast blocks (TimestralBackbone.tiled_queries) gives a query token to each patch
+    after the first real patch. It forecasts the latent of its patch from the patches before its
+    block. f [B, T, C, H] at patch t is the query token of patch t + 1: thus the losses pair it with
+    the teacher latent of patch t + 1, as the forecast f_t of our forecaster. no_forecast [B, T, C]:
+    the patches t with no query token at patch t + 1."""
+    B, T, C, H = h.shape
+    q, _, active = model.tiled_queries(h.transpose(1, 2).reshape(B * C, T, H),
+                                       zero_pad.transpose(1, 2).reshape(B * C, T))
+    f = torch.cat([q[:, 1:], q.new_zeros(B * C, 1, H)], dim=1)
+    no_forecast = torch.cat([~active[:, 1:], active.new_ones(B * C, 1)], dim=1)
     unflat = lambda t: t.reshape(B, C, T, *t.shape[2:]).transpose(1, 2)
-    forecasts, drops = [], []
-    for j in range(horizons):
-        t = torch.arange(T - 1 - j, device=h.device)
-        has = active[:, t + 1 + j] & (anchor[:, t + 1 + j] == t + 1)
-        has = torch.cat([has, has.new_zeros(B * C, j + 1)], dim=1)
-        forecasts.append(unflat(torch.cat([q[:, 1 + j:], q.new_zeros(B * C, j + 1, H)], dim=1)))
-        drops.append(unflat(~has))
-    return forecasts, drops
+    return unflat(f), unflat(no_forecast)
+
+
+def pooled_terms(f, no_forecast, h, teacher, pad, args):
+    """(terms, total) of the query tokens (query_forecasts): one term of each loss over all the
+    query tokens, each token at the weight 1. A term has POOLED_WEIGHT times the weight of one
+    horizon of our forecaster."""
+    terms, total = {}, h.new_zeros(())
+    if args.loss == "contrastive":
+        terms["l_joint"] = L.contrastive_losses(f, h, teacher, [], pad, args.tau, args.negatives, no_forecast)[0]
+        total = POOLED_WEIGHT * terms["l_joint"]
+    elif args.rep_weight:
+        terms["l_rep"] = L.rep_loss(h, teacher, pad, args.tau, args.negatives)
+        total = args.rep_weight * terms["l_rep"]
+    if args.align_weight:
+        terms["l_align"] = L.align_loss(f, teacher, pad | no_forecast)
+        total = total + POOLED_WEIGHT * args.align_weight * terms["l_align"]
+    return terms, total
 
 
 def paper_draw(pad):
@@ -556,7 +609,7 @@ def build(args, device):
         config.update(patch_sizes=M.PATCH_SIZES, value_quantiles=len(L.QUANTILES))
     if args.arch == "timestral":
         config.update(arch="timestral", labels=args.time_scale_embedding == "learned",
-                      query_tokens=args.query_tokens, block_size=args.horizons, qk_norm=args.qk_norm,
+                      query_tokens=args.query_tokens, block_size=args.forecast_block, qk_norm=args.qk_norm,
                       attn_out_norm=args.attn_out_norm, block_norm=args.block_norm, ffn=args.ffn,
                       window=data.WINDOW // 16)   # the patches of a training window
     model = M.build_backbone(**config)

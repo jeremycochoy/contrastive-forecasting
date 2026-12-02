@@ -12,8 +12,9 @@ dropout masks and new context ends, as the head trainer of the paper runs did.
 
 The head of a Timestral backbone gives the 21 quantiles of Timestral, which cannot cross. With the
 input block of Timestral, a target of patch t is in the frame of the statistics at the end of
-patch t, the frame that the score inverts. With the query tokens, the copies of the forecast are
-the query tokens of the blocks that start at patch t + 1. To score the head:
+patch t, the frame that the score inverts. With the query tokens, the head reads one pass of random
+forecast blocks, as the backbone trained: each query token at the weight 1, and the target of each
+block in the frame of the end of its context. To score the head:
 
     python3 score.py --backbone X.pth --head <save dir>/<run>_final.pth
 """
@@ -233,16 +234,41 @@ def frozen_latents(backbone, x_norm, freq_ids, seas_ids, rows, pad_mask=None):
 def forecast_copies(backbone, f, h, pad, depth):
     """[c_0, .., c_depth], each [B, T, H]: c_j at patch t decodes patch t + 1 + j. The forecast f
     and its rolled copies: each copy goes back in at the mean norm of h over the real patches.
-    With the query tokens, the copies of TimestralBackbone.query_copies. ``pad`` [B, T, 1]: the
-    patches of left padding."""
+    ``pad`` [B, T, 1]: the patches of left padding."""
     valid = TB.key_validity(pad[:, :, 0])
-    if backbone.query_tokens:
-        return backbone.query_copies(h, valid, depth)
     copies = [f]
     if depth:
         scale = M.window_latent_norm(h.unsqueeze(2), pad)
         copies += [c[:, :, 0] for c in backbone.rollout(f.unsqueeze(2), scale, depth, valid)]
     return copies
+
+
+@torch.no_grad()
+def query_pass(backbone, h, pad, x, x_norm, keep):
+    """([q], [(values, keep)]): one pass of random forecast blocks of the frozen backbone with the
+    query tokens, as in its training (TimestralBackbone.tiled_queries). q [B, T, H]: the query token
+    of each patch, which the head decodes into the values of its patch (query_targets). ``pad``
+    [B, T, 1]: the patches of left padding."""
+    q, anchor, active = backbone.tiled_queries(h, pad[:, :, 0])
+    return [q], [query_targets(backbone.rev_norm, x, x_norm, keep, anchor, active)]
+
+
+def query_targets(norm, x, x_norm, keep, anchor, active):
+    """(values, keep), each [B * C, T, 16]: at patch p, the values of patch p, and the values that
+    the loss counts: the real values of the patches in a forecast block (``anchor``, ``active``).
+    With the input block of Timestral, the values are asinh((x - mean) / std), with the statistics
+    at the end of the patch before the block of p: the frame of the end of the context of a B4
+    pass, which score.py inverts. Else they are those of ``x_norm``, and ``keep`` [B, T_raw, C]
+    gives the values that a target can count (normalise)."""
+    B, T_raw, C = x.shape
+    rows = lambda t: t.permute(0, 2, 1).reshape(B * C, T_raw // P, P)
+    if not isinstance(norm, M.CausalNorm):
+        return rows(x_norm), rows(keep) & active[..., None]
+    frame = (anchor - 1).clamp(min=0)
+    mean, std = (rows(s)[:, :, -1].gather(1, frame)[..., None] for s in (norm.mean, norm.stdev))
+    keep = rows(~norm.pad_mask) & active[..., None]
+    values = (rows(x.float()) - mean) / std.clamp_min(torch.finfo(torch.float32).eps)
+    return torch.where(keep, values.asinh(), torch.zeros_like(values)), keep
 
 
 def copy_targets(norm, x, depth, x_norm=None, keep=None):
@@ -329,7 +355,7 @@ def save(path, head, opt, step):
 
 def main(argv=None):
     args = parse_args(argv)
-    recipe, depth = HEADS[args.head], HEADS[args.head]["copies"]
+    recipe = HEADS[args.head]
     torch.backends.cuda.matmul.allow_tf32 = True   # as the paper heads trained
     torch.backends.cudnn.allow_tf32 = True
     device = torch.device(args.device)
@@ -340,6 +366,10 @@ def main(argv=None):
                          "python3 score.py --backbone X.pth")
     if args.head != "attention" and isinstance(backbone.rev_norm, M.MeanStdNorm):
         raise SystemExit(f"--head {args.head} reads a backbone with the EWMA normaliser")
+    if args.head == "attention" and backbone.query_tokens:
+        raise SystemExit("--head attention reads the forecasts of our forecaster: a backbone with query tokens "
+                         "trains --head resblock or --head linear")
+    depth = 0 if backbone.query_tokens else recipe["copies"]   # the query tokens: one term
     if args.head != "attention":
         # The paper heads of one latent took the seed again after the backbone was built, so
         # their init does not depend on the backbone.
@@ -377,8 +407,12 @@ def main(argv=None):
             pad_mask = backbone.rev_norm.pad_mask
             f, h = frozen_latents(backbone, x_norm, freq_ids, seas_ids,
                                   len(x) if args.head == "attention" else PASS_ROWS, pad_mask)
-            targets = copy_targets(backbone.rev_norm, x, depth, x_norm, keep)
-            copies = forecast_copies(backbone, f, h, M.patch_padding(pad_mask, P), depth)
+            pad = M.patch_padding(pad_mask, P)
+            if backbone.query_tokens:
+                copies, targets = query_pass(backbone, h, pad, x, x_norm, keep)
+            else:
+                targets = copy_targets(backbone.rev_norm, x, depth, x_norm, keep)
+                copies = forecast_copies(backbone, f, h, pad, depth)
         # Each copy has its own backward pass, so one graph is in memory at a time.
         losses = []
         for j, weight in enumerate(weights):

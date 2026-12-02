@@ -548,7 +548,7 @@ class TimestralBackbone(Backbone):
 
     ``query_tokens``: the forecaster reads the latents h, then one query token for each patch.
     The query token of patch p gives the forecast of the latent of p from the patches before its
-    forecast block (``queries``). The blocks have 1 to ``block_size`` patches.
+    forecast block (``queries``). The blocks have 1 to ``block_size`` patches (``tiled_queries``).
 
     The flags of our blocks: ``norm`` "ewma", ``patch_embedding`` "gru", ``labels`` (the label
     embeddings in each patch), ``sphere``, ``qk_norm``, ``attn_out_norm``, ``block_norm``
@@ -559,7 +559,7 @@ class TimestralBackbone(Backbone):
 
     def __init__(self, width=320, heads=5, encoder_layers=6, forecaster_layers=6, patch=16,
                  patch_embedding="timestral", dropout=0.0, dropkey=0.0, conv=3, dtype="bf16",
-                 sphere=False, norm="timestral", labels=False, query_tokens=False, block_size=4,
+                 sphere=False, norm="timestral", labels=False, query_tokens=False, block_size=8,
                  qk_norm=False, attn_out_norm=False, block_norm="rms", ffn="swiglu", window=64,
                  n_freqs=15, n_seasonalities=10, label_dim=3):
         nn.Module.__init__(self)
@@ -679,6 +679,16 @@ class TimestralBackbone(Backbone):
         positions = torch.arange(T, device=h.device).repeat(2)
         return self.run_forecaster(self.with_queries(h, T), TB.dhf_mask(anchor, active, valid), positions, T)
 
+    def tiled_queries(self, h, pad):
+        """(q, anchor, active), each [N, T, ...]: one pass of the query tokens, as in training. Random
+        forecast blocks of 1 to ``block_size`` patches tile each row from the patch after its first
+        real patch (TB.sample_blocks). h [N, T, H]: the latents of the encoder, pad [N, T]: the
+        patches of left padding. q: the output of the query token of each patch, active: the
+        patches in a block."""
+        first = (~pad).float().argmax(dim=1)
+        anchor, active = TB.sample_blocks(first + 1, h.shape[1], self.block_size)
+        return self.queries(h, TB.key_validity(pad), anchor, active), anchor, active
+
     def forecast_block(self, ctx, valid, k):
         """[N, k, H]: the outputs of k query tokens after the latents ctx [N, L, H], the forecasts
         of the latents of the next k patches. valid [N, L]: the keys."""
@@ -686,36 +696,23 @@ class TimestralBackbone(Backbone):
         positions = torch.arange(L + k, device=ctx.device)
         return self.run_forecaster(self.with_queries(ctx, k), TB.forecast_mask(valid, k), positions, L)
 
-    def query_copies(self, h, valid, depth):
-        """[c_0, .., c_depth], each [N, T, H]: c_j at patch t is the forecast of the latent of patch
-        t + 1 + j by the query token j of the block that starts at patch t + 1 (zeros where
-        t + 1 + j >= T). One pass for each of the depth + 1 shifts of blocks of depth + 1 patches.
-        The head trains on these copies, as on the rolled copies of the forecaster."""
-        N, T, H = h.shape
-        K = depth + 1
-        anchor = torch.cat([TB.shifted_blocks(N, T, K, s, h.device)[0] for s in range(K)])
-        q = self.queries(h.repeat(K, 1, 1), valid.repeat(K, 1), anchor, torch.ones_like(anchor, dtype=torch.bool))
-        q = q.view(K, N, T, H)
-        copies = []
-        for j in range(K):
-            t = torch.arange(T - 1 - j, device=h.device)
-            copies.append(F.pad(q[(t + 1) % K, :, t + 1 + j].permute(1, 0, 2), (0, 0, 0, j + 1)))
-        return copies
-
     @torch.no_grad()
     def roll_out(self, h, real, steps):
         """[n, steps, H]: the latents after the context h [n, T, H] (strategy B4 of score.py).
         ``real`` [n, T]: the real patches. Each forecast goes back in as the next latent, at the
-        mean norm of h over the real patches. The forecaster reads at most the last ``window``
-        latents, the length of the training windows: RoPE saw no longer distance. With the query
-        tokens, one pass gives a block of ``block_size`` latents, else one latent."""
+        mean norm of h over the real patches. In training, the distance of 2 tokens is at most
+        ``window`` - 1, and RoPE saw no longer distance. Thus without the query tokens, a pass
+        reads at most the last ``window`` latents and gives one latent. With the query tokens, a
+        pass puts min(``block_size``, the latents left) query tokens after at most the last
+        ``window`` - ``block_size`` latents."""
         norms = h.float().norm(dim=-1)
         count = real.sum(1)
         mean = (norms * real).sum(1) / count.clamp_min(1)
         scale = torch.where(count > 0, mean, norms.mean(1)).view(-1, 1, 1)
         seq, valid, out, done = h, TB.key_validity(~real), [], 0
+        n_ctx = self.window - self.block_size if self.query_tokens else self.window
         while done < steps:
-            ctx, ctx_valid = seq[:, -self.window:], valid[:, -self.window:]
+            ctx, ctx_valid = seq[:, -n_ctx:], valid[:, -n_ctx:]
             k = min(self.block_size, steps - done) if self.query_tokens else 1
             tokens = (self.forecast_block(ctx, ctx_valid, k) if self.query_tokens
                       else self.forecaster(ctx, ctx_valid)[:, -1:])

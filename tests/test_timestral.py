@@ -1,8 +1,8 @@
 """The Timestral backbone (--arch timestral) end to end: the training, the head and the B4 score, with the default
-blocks, with the query tokens, and with each flag that turns one of our blocks on again. Then the proofs that the
-query tokens of the training, of the head and of the B4 decode give the same forecasts, that no forecast reads a
-later value, and that the advance decode is B4 up to 4 patches. The models are small: a test of a code path does not
-need the full width."""
+blocks, with the query tokens, and with each flag that turns one of our blocks on again. Then the proofs for the query
+tokens: the pooled losses are the mean over the query tokens, no forecast reads a later value, a pass of the B4 score
+gives the query tokens of the training for the same block, and the head reads each query token in the frame of the end
+of the context of its block. The models are small: a test of a code path does not need the full width."""
 import csv
 import math
 import sys
@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 import pytest
 import torch
+import torch.nn.functional as F
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -38,7 +39,7 @@ CASES = {"default": [], "query tokens": ["--query-tokens"], "contrastive": ["--l
          "norm ewma": ["--norm", "ewma"], "gru": ["--patch-embedding", "gru"],
          "time scale": ["--time-scale-embedding", "learned"], "sphere": ["--latent-sphere", "true", "--query-tokens"],
          "our layer": OUR_LAYER, "dropkey": ["--dropkey", "0.7"], "mup": ["--mup", "true", "--query-tokens"]}
-HORIZON = 80   # 5 patches: 2 blocks of query tokens, and more latents than the window of 64 holds
+HORIZON = 160   # 10 patches: 2 passes of query tokens (8 + 2), and more latents than the window of 64 holds
 
 
 def rows(path):
@@ -64,9 +65,12 @@ def test_train_head_score(case, tmp_path):
         assert any(float(r[term]) for r in losses)
     backbone_path = str(tmp_path / "t_final.pth")
     train_head.main(["--backbone", backbone_path, "--save-dir", str(tmp_path)] + HEAD)
-    assert all(math.isfinite(float(r["loss"])) for r in rows(tmp_path / "h_losses.csv"))
+    head_losses = rows(tmp_path / "h_losses.csv")
+    assert all(math.isfinite(float(r["loss"])) for r in head_losses)
     backbone = M.load_backbone(backbone_path)
     assert isinstance(backbone, M.TimestralBackbone) and backbone.query_tokens == ("--query-tokens" in CASES[case])
+    if backbone.query_tokens:   # one term: each query token at the weight 1
+        assert list(head_losses[0]) == ["step", "loss", "hf_rows_consumed"]
     head = train_head.load_head(str(tmp_path / "h_final.pth"), backbone.width)
     forecaster = score.Forecaster(backbone, head, HORIZON, "H", torch.device("cpu"))
     out = forecaster.b4(contexts())
@@ -92,12 +96,13 @@ def test_the_score_reads_the_9_paper_levels_of_the_timestral_quantiles():
 def tiny_backbone(**flags):
     torch.manual_seed(0)
     config = dict(arch="timestral", width=32, heads=2, encoder_layers=2, forecaster_layers=2, dtype="fp32",
-                  query_tokens=True, block_size=4)
+                  query_tokens=True, block_size=8)
     return M.build_backbone(**{**config, **flags}).eval()
 
 
 def latents(model, x):
-    """(h [N, T, H], valid [N, T]) of the contexts x [N, 1024, 1]."""
+    """(h [N, T, H], valid [N, T]) of the contexts x [N, 1024, 1]. The padding is on the left, thus valid marks the real
+    patches."""
     x_norm = model.rev_norm(x)
     pad = M.patch_padding(model.rev_norm.pad_mask, model.W)
     ids = [torch.zeros(len(x), dtype=torch.long)] * 2
@@ -105,26 +110,51 @@ def latents(model, x):
     return h[:, :, 0], TB.key_validity(pad[:, :, 0])
 
 
-@torch.no_grad()
-def test_the_query_tokens_of_training_are_those_of_the_decode():
-    model = tiny_backbone()
-    h, valid = latents(model, contexts())
-    # Blocks of 3 patches from patch 23: the block [41, 44) reads the patches before 41.
-    anchor, active = TB.shifted_blocks(2, 64, 3, 23)
-    q = model.queries(h, valid, anchor, active)
-    block = model.forecast_block(h[:, :41], valid[:, :41], 3)
-    torch.testing.assert_close(q[:, 41:44], block, rtol=1e-5, atol=1e-5)
+def pooled_objective(loss, monkeypatch):
+    """(total, terms, h, h^T, q, active) of one step of the latent loss with the query tokens, on one row with left
+    padding: the negatives of the other rows and of the other channels are empty. q [T, H]: the query tokens of the
+    forecast blocks of the step."""
+    args = train.parse_args(["--arch", "timestral", "--query-tokens", "--loss", loss, "--width", "32", "--heads", "2",
+                             "--encoder-layers", "1", "--forecaster-layers", "1", "--device", "cpu"])
+    torch.manual_seed(0)
+    model, _ = train.build(args, torch.device("cpu"))
+    blocks, sample = [], TB.sample_blocks
+    monkeypatch.setattr(TB, "sample_blocks", lambda *a, **k: blocks.append(sample(*a, **k)) or blocks[-1])
+    x, ids = contexts(1), torch.zeros(1, dtype=torch.long)
+    total, terms, _ = train.latent_objective(model.train(), x, ids, ids, None, None, args)
+    with torch.no_grad():
+        pad = M.patch_padding(model.rev_norm.pad_mask, model.W)
+        xr = model.inputs(model.rev_norm(x), ids, ids, pad=model.rev_norm.pad_mask)
+        h, teacher = model.encode(xr, pad)[0][0, :, 0], model.teacher(xr, pad)[0, :, 0]
+        (anchor, active), = blocks
+        q = model.queries(h[None], TB.key_validity(pad[:, :, 0]), anchor, active)[0]
+    return total, terms, h, teacher, q, active[0]
 
 
-@torch.no_grad()
-def test_the_copies_of_the_head_are_the_forecasts_of_the_decode():
-    model = tiny_backbone()
-    h, valid = latents(model, contexts())
-    copies = model.query_copies(h, valid, 3)
-    for t in (30, 50, 59):
-        block = model.forecast_block(h[:, :t + 1], valid[:, :t + 1], 4)
-        for j in range(4):
-            torch.testing.assert_close(copies[j][:, t], block[:, j], rtol=1e-5, atol=1e-5)
+@pytest.mark.parametrize("loss", ["align", "contrastive"])
+def test_the_pooled_loss_is_the_mean_over_the_query_tokens(loss, monkeypatch):
+    # The query token of patch p forecasts the teacher latent of patch p. Its terms: L_align, or the fraction of the
+    # joint loss with the representation pair of patch p - 1, the other times of the series, and the next query token.
+    total, terms, h, teacher, q, active = pooled_objective(loss, monkeypatch)
+    cos, tau = lambda a, b: F.cosine_similarity(a, b, dim=-1), 0.3
+    tokens = active.nonzero().view(-1).tolist()   # each patch after the first real patch, here 19 to 63
+    assert tokens == list(range(19, 64))
+    if loss == "align":
+        expected = torch.stack([2 - 2 * cos(q[p], teacher[p]) for p in tokens]).mean()
+        assert set(terms) == {"l_rep", "l_align", "sigreg_e", "sigreg_h"}
+        torch.testing.assert_close(terms["l_align"], expected, rtol=1e-5, atol=1e-6)
+        torch.testing.assert_close(total, 40 * terms["l_align"] + 0.1 * terms["l_rep"] + terms["sigreg_e"]
+                                   + terms["sigreg_h"])
+        return
+    fractions = []
+    for p in tokens:
+        pos = torch.stack([cos(q[p], teacher[p]), cos(h[p - 1], teacher[p - 1])]) / tau
+        negs = [cos(h[p - 1], teacher[t]) / tau for t in range(18, 64) if t != p - 1]
+        negs += [cos(q[p + 1], q[p]) / tau] if p + 1 < 64 else []
+        fractions.append(torch.logsumexp(torch.cat([pos, torch.stack(negs)]), 0) - torch.logsumexp(pos, 0))
+    assert set(terms) == {"l_joint", "sigreg_e", "sigreg_h"}
+    torch.testing.assert_close(terms["l_joint"], torch.stack(fractions).mean(), rtol=1e-5, atol=1e-6)
+    torch.testing.assert_close(total, 4 * terms["l_joint"] + terms["sigreg_e"] + terms["sigreg_h"])
 
 
 @pytest.mark.parametrize("query_tokens", [False, True])
@@ -138,47 +168,51 @@ def test_no_forecast_reads_a_later_value(query_tokens):
     h_y, _ = latents(model, y)
     torch.testing.assert_close(h_y[:, :40], h_x[:, :40])
     if query_tokens:
-        copies_x, copies_y = model.query_copies(h_x, valid, 3), model.query_copies(h_y, valid, 3)
-        for j in range(4):
-            torch.testing.assert_close(copies_y[j][:, :40], copies_x[j][:, :40])
+        # A query token reads only the patches before its block: the tokens of each block that starts at patch 40 or
+        # before do not change. The tokens of the later blocks read the new values.
+        torch.manual_seed(1)
+        q_x, anchor, active = model.tiled_queries(h_x, ~valid)
+        torch.manual_seed(1)
+        q_y, _, _ = model.tiled_queries(h_y, ~valid)
+        assert bool((anchor[active] <= 40).any()) and bool((anchor[active] > 40).any())
+        torch.testing.assert_close(q_y[anchor <= 40], q_x[anchor <= 40])
+        assert not torch.allclose(q_y[anchor > 40], q_x[anchor > 40])
     else:
         torch.testing.assert_close(model.forecaster(h_y, valid)[:, :40], model.forecaster(h_x, valid)[:, :40])
 
 
 @torch.no_grad()
-def test_the_advance_decode_is_b4_up_to_4_patches_then_reads_its_medians():
-    model, x = tiny_backbone(), contexts()
-    torch.manual_seed(1)
-    head = train_head.make_head("resblock", model.width, TB.QUANTILES).eval()
-    forecast = lambda x, horizon, decode: score.Forecaster(model, head, horizon, "H", torch.device("cpu"),
-                                                           decode).quantiles(x)
-    for horizon in (16, 40, 64):   # 1 to 4 patches: one pass
-        assert np.array_equal(forecast(x, horizon, "b4"), forecast(x, horizon, "advance"))
-    b4, advance = forecast(x, 80, "b4"), forecast(x, 80, "advance")
-    torch.testing.assert_close(advance[:, :, :64], b4[:, :, :64])
-    assert not np.allclose(advance[:, :, 64:], b4[:, :, 64:])
-    # Patch 5 comes from a second pass: B4 on the last 1,024 values, which end with the medians of the patches 1 to 4.
-    medians = torch.from_numpy(advance[:, TB.QUANTILES.index(0.5), :64])
-    assert np.array_equal(advance[:, :, 64:], forecast(torch.cat([x, medians], dim=1)[:, -1024:], 16, "b4"))
+def test_a_score_pass_gives_the_query_tokens_of_the_training_for_the_same_block():
+    model = tiny_backbone()
+    h, valid = latents(model, contexts())
+    # The blocks of 8 patches [0, 8), [8, 16), ..., [56, 64) in a training pass.
+    q = model.queries(h, valid, *TB.shifted_blocks(2, 64, 8, 0))
+    for start in (40, 56):   # a pass of B4 after the context of the block: 8 query tokens
+        torch.testing.assert_close(model.roll_out(h[:, :start], valid[:, :start], 8), q[:, start:start + 8],
+                                   rtol=1e-5, atol=1e-5)
+    # A pass reads at most the last 64 - 8 = 56 latents: the distance of 2 tokens stays at most 63, as in training.
+    out = model.roll_out(h, valid, 16)
+    torch.testing.assert_close(out[:, :8], model.roll_out(h[:, 8:], valid[:, 8:], 8))
+    # The 8 query latents go back in as latents, at the mean norm of h over the real patches, for the next pass.
+    norms = h.norm(dim=-1)
+    scale = ((norms * valid).sum(1) / valid.sum(1)).view(-1, 1, 1)
+    seq = torch.cat([h, out[:, :8] * scale / out[:, :8].norm(dim=-1, keepdim=True)], dim=1)[:, -56:]
+    seq_valid = torch.cat([valid, torch.ones_like(valid[:, :8])], dim=1)[:, -56:]
+    torch.testing.assert_close(out[:, 8:], model.roll_out(seq, seq_valid, 8))
 
 
-def test_other_models_refuse_the_advance_decode(tmp_path):
-    head = tmp_path / "head.pth"
-    torch.save(train_head.make_head("resblock", 32, TB.QUANTILES).state_dict(), head)
-    models = {"ours": M.build_backbone(width=32, heads=2, encoder_layers=1, forecaster_layers=1),
-              "timestral": tiny_backbone(query_tokens=False)}
-    for name, model in models.items():
-        torch.save(model.state_dict(), tmp_path / f"{name}.pth")
-        with pytest.raises(SystemExit, match="--decode advance"):
-            score.main(["--backbone", str(tmp_path / f"{name}.pth"), "--head", str(head), "--decode", "advance",
-                        "--device", "cpu", "--data", str(tmp_path)])
+def test_the_attention_head_refuses_the_query_tokens(tmp_path):
+    torch.save(tiny_backbone().state_dict(), tmp_path / "q.pth")
+    with pytest.raises(SystemExit, match="--head attention"):
+        train_head.main(["--backbone", str(tmp_path / "q.pth"), "--save-dir", str(tmp_path)] + HEAD
+                        + ["--head", "attention"])
 
 
 def test_the_head_targets_of_the_timestral_input_block():
-    # A target of copy j at patch t: the values of patch t + 1 + j in the frame of the statistics at the end of
-    # patch t, with the asinh. The B4 score inverts this frame at the end of the context.
     norm, x = M.CausalNorm(16), contexts()
     norm(x)
+    # Without the query tokens, a target of copy j at patch t: the values of patch t + 1 + j in the frame of the
+    # statistics at the end of patch t, with the asinh. The B4 score inverts this frame at the end of the context.
     targets = train_head.copy_targets(norm, x, 2)
     t, j = 30, 2
     loc, scale = norm.mean[1, t * 16 + 15, 0], norm.stdev[1, t * 16 + 15, 0]
@@ -186,3 +220,12 @@ def test_the_head_targets_of_the_timestral_input_block():
     values, keep = targets[j]
     torch.testing.assert_close(values[1, t], expected)
     assert bool(keep[1, t].all()) and not bool(keep[0, 16].any())   # patch 17 of row 0 is in the left padding
+    # With the query tokens, the target of the query token of patch p: the values of patch p in the frame of the
+    # statistics at the end of the patch before its block, the end of the context of the B4 pass.
+    anchor, active = TB.shifted_blocks(2, 64, 8, 2)   # the blocks [2, 10), [10, 18), ..., [42, 50), ..., [58, 64)
+    active[:, :5] = False
+    values, keep = train_head.query_targets(norm, x, None, None, anchor, active)
+    loc, scale = norm.mean[1, 41 * 16 + 15, 0], norm.stdev[1, 41 * 16 + 15, 0]
+    torch.testing.assert_close(values[1, 45], torch.asinh((x[1, 45 * 16:46 * 16, 0] - loc) / scale))
+    assert bool(keep[1, 45].all()) and bool(keep[1, 5].all())
+    assert not bool(keep[1, 4].any()) and not bool(keep[0, 17].any())   # no query token, and the left padding
