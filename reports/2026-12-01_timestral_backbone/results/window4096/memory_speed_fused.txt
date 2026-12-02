@@ -1,0 +1,75 @@
+# The peak GPU memory and the speed of one training step at --window 4096 with the fused attention kernel, and the peak
+# of a head on such a save (#513, implement brief round 6). The new code: 919421ab. The old code: 223eba6a, with the
+# math kernel (the attention of 1080cb66). GPU 1 of elisa (RTX 4090, 24,564 MiB), 2026-12-02 22:05 to 22:16 UTC. Other
+# jobs held about 12 GB of the GPU and 99 % of its time. Script: scripts/fused_w4096.sh.
+# The training step: window_memory.py (the step of train.py on random walks with no left padding, 1 step of warmup,
+# then 20 or 10 steps). Peak: torch.cuda.max_memory_reserved, without the CUDA context. The peak of each process in
+# nvidia-smi (scripts/gpu_peak_probe.py) is 472 to 474 MiB more: the CUDA context. The new code ran with
+# --kernel fused: scaled_dot_product_attention could not run the math kernel.
+
+## Training step, the new code, --arch timestral --query-tokens --window 4096
+loss         rows  reserved_MiB  allocated_MiB  steps/s
+align          16          2056           1941     6.50
+align          32          3158           2903     4.16
+align          64          5338           4817     1.75
+contrastive    16          2056           1941     6.37
+contrastive    32          3158           2904     4.14
+contrastive    64          5338           4823     1.74
+Line through 16, 32, 64 rows, both losses: reserved 966 MiB + 68.3 MiB/row, allocated 982 MiB + 60.0 MiB/row.
+  256 rows: 18,461 MiB reserved (16,349 allocated), 18,935 MiB with the CUDA context.
+  The math kernel: 24,253 MiB reserved at 256 rows (memory_speed.txt).
+  The cross-batch term of the joint loss grows with the square of the rows. It adds about 0.3 GB at 256 rows, which
+  the line does not show.
+Step time: 0.0090 s/row from 16 to 64 rows, thus about 2.3 s at 256 rows on this shared GPU.
+
+## Speed in turns, align, the same GPU
+round  4096 values x 64 rows, old  4096 values x 64 rows, new  1024 values x 256 rows, old
+    1               1.309 steps/s               1.801 steps/s                1.516 steps/s
+    2               1.300 steps/s               1.702 steps/s                1.467 steps/s
+At 64 rows, the fused kernel gives 1.38 and 1.31 times the speed of the math kernel, with 5,344 against 6,684 MiB.
+A step of 256 rows of 4,096 values is 4 steps of 64 rows: 3.37 and 3.45 times a step of 256 rows of 1,024 values
+(4.63 and 4.52 with the math kernel). An RTX 5090 gave 4.5 steps/s at 1,024 values (run 3 alone): thus about
+1.3 steps/s at 4,096 values, and 100k steps in about 21 h.
+
+## The resblock head on smoke_w4096_align_2k.pth, 30 steps of the Hub stream, in turns
+Peak of the process (gpu_peak_probe.py, 0.5 s samples), with the CUDA context:
+rows   new code   old code
+  64   2758 MiB   2654 MiB
+ 128   4884 MiB   4498 MiB
+ 192   6990 MiB   6918 MiB
+The new code adds 2,126 MiB, then 2,106 MiB, for each 64 rows. A line through its 3 points gives 9,109 MiB at
+256 rows. No GPU of elisa had room for a head of 256 rows by the rules of gpu-booking.
+The fused kernel does not make the head smaller. The 8,988 MiB of round 5 (smoke_w4096/e2e_check.txt) is the peak of
+the head and of the 2 B4 scores after it.
+
+## One run of 256 rows and one head on an RTX 5090 (32,607 MiB)
+18,935 + 9,109 = 28,044 MiB: they fit, and 4,563 MiB stay free. With the math kernel: about 24,700 + 9,000 MiB.
+An RTX 4090 (24,564 MiB) holds the run alone, but not the run and the head.
+
+## Raw rows
+{"window": 4096, "batch": 16, "loss": "align", "forecast_block": 32, "peak_reserved_mib": 2056.0, "peak_allocated_mib": 1940.6591796875, "steps_per_s": 6.497863050796172, "finite": true, "kernel": "fused"}
+{"window": 4096, "batch": 32, "loss": "align", "forecast_block": 32, "peak_reserved_mib": 3158.0, "peak_allocated_mib": 2902.5390625, "steps_per_s": 4.157380164530636, "finite": true, "kernel": "fused"}
+{"window": 4096, "batch": 64, "loss": "align", "forecast_block": 32, "peak_reserved_mib": 5338.0, "peak_allocated_mib": 4817.3828125, "steps_per_s": 1.7459213656790114, "finite": true, "kernel": "fused"}
+{"process": "fused_align", "peak_mib": 5812}
+{"window": 4096, "batch": 16, "loss": "contrastive", "forecast_block": 32, "peak_reserved_mib": 2056.0, "peak_allocated_mib": 1941.14599609375, "steps_per_s": 6.37242013889835, "finite": true, "kernel": "fused"}
+{"window": 4096, "batch": 32, "loss": "contrastive", "forecast_block": 32, "peak_reserved_mib": 3158.0, "peak_allocated_mib": 2904.13525390625, "steps_per_s": 4.1383421639906794, "finite": true, "kernel": "fused"}
+{"window": 4096, "batch": 64, "loss": "contrastive", "forecast_block": 32, "peak_reserved_mib": 5338.0, "peak_allocated_mib": 4823.06494140625, "steps_per_s": 1.740996154362505, "finite": true, "kernel": "fused"}
+{"process": "fused_contrastive", "peak_mib": 5812}
+{"window": 4096, "batch": 64, "loss": "align", "forecast_block": 32, "peak_reserved_mib": 6684.0, "peak_allocated_mib": 5771.82958984375, "steps_per_s": 1.309362640835069, "finite": true}
+{"process": "turns1_old_w4096", "peak_mib": 7156}
+{"window": 4096, "batch": 64, "loss": "align", "forecast_block": 32, "peak_reserved_mib": 5344.0, "peak_allocated_mib": 4816.6005859375, "steps_per_s": 1.800827425043443, "finite": true, "kernel": "fused"}
+{"process": "turns1_new_w4096", "peak_mib": 5818}
+{"window": 1024, "batch": 256, "loss": "align", "forecast_block": 8, "peak_reserved_mib": 5568.0, "peak_allocated_mib": 5153.42041015625, "steps_per_s": 1.5160412363247162, "finite": true}
+{"process": "turns1_old_w1024", "peak_mib": 6040}
+{"window": 4096, "batch": 64, "loss": "align", "forecast_block": 32, "peak_reserved_mib": 6684.0, "peak_allocated_mib": 5771.82958984375, "steps_per_s": 1.2999456967143037, "finite": true}
+{"process": "turns2_old_w4096", "peak_mib": 7156}
+{"window": 4096, "batch": 64, "loss": "align", "forecast_block": 32, "peak_reserved_mib": 5344.0, "peak_allocated_mib": 4816.6005859375, "steps_per_s": 1.702133296738169, "finite": true, "kernel": "fused"}
+{"process": "turns2_new_w4096", "peak_mib": 5818}
+{"window": 1024, "batch": 256, "loss": "align", "forecast_block": 8, "peak_reserved_mib": 5568.0, "peak_allocated_mib": 5153.42041015625, "steps_per_s": 1.4674014674207245, "finite": true}
+{"process": "turns2_old_w1024", "peak_mib": 6040}
+{"process": "head_new_b64", "peak_mib": 2758, "last_log": "[ 30] loss=0.2388 lr=1.45e-05 8.12 steps/s ETA 0.0h"}
+{"process": "head_old_b64", "peak_mib": 2654, "last_log": "[ 30] loss=0.2388 lr=1.45e-05 6.46 steps/s ETA 0.0h"}
+{"process": "head_new_b128", "peak_mib": 4884, "last_log": "[ 30] loss=0.2524 lr=1.45e-05 3.79 steps/s ETA 0.0h"}
+{"process": "head_old_b128", "peak_mib": 4498, "last_log": "[ 30] loss=0.2524 lr=1.45e-05 2.55 steps/s ETA 0.0h"}
+{"process": "head_new_b192", "peak_mib": 6990, "last_log": "[ 30] loss=0.2505 lr=1.45e-05 2.43 steps/s ETA 0.0h"}
+{"process": "head_old_b192", "peak_mib": 6918, "last_log": "[ 30] loss=0.2505 lr=1.45e-05 0.88 steps/s ETA 0.0h"}

@@ -4,7 +4,7 @@
 # 5 or 6 steps after 1 step of warmup). Peak: torch.cuda.max_memory_reserved, without the CUDA context (448 MiB for
 # one process with torch and the attention kernels).
 
-## Peak memory, the code of this PR (the attention of 1080cb66), --arch timestral --query-tokens --window 4096
+## Peak memory, the code 223eba6a (the attention of 1080cb66), --arch timestral --query-tokens --window 4096
 loss         rows  reserved_MiB  allocated_MiB
 align          16          2300           2176
 align          32          3840           3374
@@ -22,7 +22,7 @@ Below 8 rows the line does not hold: SIGReg reads its latents in chunks of up to
 the backward of one chunk grows with the rows up to 8 rows. Thus a line through 4 and 8 rows gives 171 MiB/row.
 The first runs, align: 4 rows 968 MiB, 8 rows 1654 MiB. Then 8 rows 1644 MiB, 16 rows 2314 MiB, 32 rows 3788 MiB.
 
-## Speed, the code of this PR, align, in turns on the same GPU
+## Speed, the code 223eba6a, align, in turns on the same GPU
 round  4096 values x 64 rows  1024 values x 256 rows   (the same values in a step)
     1           0.745 steps/s            0.757 steps/s
     2           0.716 steps/s            0.794 steps/s
@@ -31,12 +31,12 @@ The step time is linear in the rows from 16 rows on: 0.36, 0.70, 1.45 s at 16, 3
 An RTX 5090 gave 4.5 steps/s at 1,024 values (run 3 alone): about 1.1 steps/s at 4,096 values,
 100k steps in about 26 h.
 
-## Option, not in this PR: the fused attention kernel
+## Option: the fused attention kernel (round 6 took it: memory_speed_fused.txt)
 The layout of wQKV of Timestral gives the head size of q, k and v a stride of 5 (the heads). The fused kernels of
 scaled_dot_product_attention need a stride of 1, thus the attention runs the math path. With
 q, k, v = (t.transpose(1, 2).contiguous() for t in (q, k, v)) in timestral_blocks.Attention.forward, the memory-
 efficient kernel runs. align, 64 rows of 4,096 values, in turns:
-round  this PR                    fused kernel
+round  223eba6a                  fused kernel
     1  0.703 steps/s, 6684 MiB   0.893 steps/s, 5344 MiB
     2  0.671 steps/s, 6684 MiB   0.890 steps/s, 5344 MiB
 The fused kernel changes the rounding of the attention against the code 1080cb66 of the runs of 1,024 values.
