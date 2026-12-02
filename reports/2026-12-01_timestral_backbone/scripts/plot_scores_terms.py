@@ -44,10 +44,10 @@ REF_RUNS = {"seed1": "Reference, seed 1", "seed2": "Reference, seed 2",
             "tau": "Joint loss, tau 0.3 (6+6, width 320)", "nodk": "No DropKey", "notse": "No time-scale embedding"}
 LINES = [  # (key, legend name, hue, marker). The 4 hues of the Timestral lines: the validator of the
     # dataviz skill gives a worst OKLab Delta E of 8.3 (CVD, red to green, with distinct markers) and
-    # 15.0 (normal vision, sky to teal) to each other and to the other 6 hues.
+    # 18.1 (normal vision, red to magenta) to each other and to the other 6 hues.
     ("timestral_dhf8_align", "L_align, horizons 1 to 8", "#ec4647", "X"),
     ("timestral_dhf8_tau", "Joint loss tau 0.3, horizons 1 to 8", "#bb1891", "h"),
-    ("timestral_align", "L_align, horizons 1 to 4", "#57b7f2", "s"),
+    ("timestral_align", "L_align, horizons 1 to 4", "#fb8ad8", "s"),
     ("timestral_tau", "Joint loss tau 0.3, horizons 1 to 4", "#7c3f11", "o"),
     ("green", "L_align (dark green)", GREEN, "D"),
     ("tau", "Joint loss, tau 0.3", "#6a4ce2", "^"),

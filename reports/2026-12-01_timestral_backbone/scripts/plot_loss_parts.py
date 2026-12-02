@@ -19,11 +19,11 @@ import pandas as pd  # noqa: E402
 HERE = Path(__file__).resolve().parent
 EXP = HERE.parent                                   # reports/2026-12-01_timestral_backbone
 INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
-# No hue of plot_scores_terms.py returns here. The validator of the dataviz skill, on the pairs
-# inside each panel: worst OKLab Delta E 9.9 (CVD) and 18.3 (normal vision).
+# No hue of plot_scores_terms.py or of data_check_plot.py returns here. The validator of the
+# dataviz skill, on the pairs inside each panel: worst OKLab Delta E 9.9 (CVD) and 16.5 (normal vision).
 ALIGN = [("align", "40 × L_align", "#e34a7b"), ("sigreg_e", "SIGReg on e", "#00a0c8"),
          ("rep", "0.1 × L_rep", "#93a01f"), ("sigreg_h", "SIGReg on h", "#7ce0a3")]
-JOINT = [("joint", "4 × joint loss, tau 0.3", "#f47230"), ("sigreg_e", "SIGReg on e", "#00a0c8"),
+JOINT = [("joint", "4 × joint loss, tau 0.3", "#f9d60c"), ("sigreg_e", "SIGReg on e", "#00a0c8"),
          ("sigreg_h", "SIGReg on h", "#7ce0a3")]
 
 
