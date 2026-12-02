@@ -4,7 +4,7 @@ batch of the loader of the run, and the mixup of that batch, at 2 scales.
 Each kind has 2 lines of 6 panels, spread over the rows of the kind. A mixup panel shows the blended
 row (dark) and its 2 parents (gray): row i and its partner idx[i], with the weight a of the blend.
 The values are those of the loader, before the sign flip and the normalisation.
-Outputs: <out>/data_check.png (the 1,024 values) and <out>/data_check_zoom.png (values 448 to 576).
+Output: <out>/data_check.png (the 1,024 values).
     python3 data_check_plot.py <file.pt> <out folder>
 """
 import sys
@@ -16,7 +16,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import torch  # noqa: E402
 
 COLUMNS, LINES = 6, 2
-SPANS = {"data_check.png": (0, 1024), "data_check_zoom.png": (448, 576)}
+SPANS = {"data_check.png": (0, 1024)}
 # The categorical slots 1 to 3 of the reference palette (validated, all pairs, light mode). Each
 # panel title names its kind, so the color is not the only key.
 HUES = {"real": "#257de0", "composite": "#f47230", "cross": "#00b894"}
@@ -59,12 +59,7 @@ def draw(d, path, span):
             ax.spines[side].set_visible(False)
         for side in ("left", "bottom"):
             ax.spines[side].set_color("#cccccc")
-    rows = ", ".join(f"{n} {NAMES[k]}" for k, n in d["kinds"])
-    fig.suptitle(f"The first batch of the loader of the run ({rows} rows, batch {d['batch_size']}), values "
-                 f"{span[0]} to {span[1]} of 1,024, before the sign flip and the normalisation. Mixup panels: "
-                 f"the blend (dark), row i (gray) and its partner (gray, dashed). The training blends a batch "
-                 f"with the probability {d['mixup_p']}.", fontsize=9, color=INK, wrap=True)
-    fig.tight_layout(rect=(0, 0, 1, 0.965))
+    fig.tight_layout()
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=100)
     plt.close(fig)

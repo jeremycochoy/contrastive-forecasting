@@ -1,0 +1,7 @@
+# The test suite of the code of the final runs (commit b08318fa), on elisa, GPU visible.
+# Source: PR #515 comment 7347786650 («Agent Implementer claude-opus-5-5 writing», round 4):
+#   "**Tests** `python3 -m pytest tests`, GPU visible: 83 passed in 45 s, no skip. The stored
+#   numbers of our backbone do not change. `test_numbers.py` had no Timestral numbers: I added
+#   them from this code (2 losses, resblock head, B4). Each of 5 faults that I put in the code
+#   makes a new test fail."
+python3 -m pytest tests: 83 passed in 45 s, no skip (code b08318fa)
