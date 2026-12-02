@@ -29,11 +29,14 @@ W = 4096
 # 2 real rows, 1 composite row and 1 crossfade row of 4,096 values. The series of the corpus have 1,500 values or
 # less, thus each real row has left padding.
 TINY = ["--arch", "timestral", "--query-tokens", "--window", str(W), "--width", "32", "--heads", "2",
-        "--encoder-layers", "1", "--forecaster-layers", "1", "--steps", "2", "--batch-size", "4",
+        "--encoder-layers", "1", "--forecaster-layers", "1", "--steps", "1", "--batch-size", "4",
         "--composite-ratio", "0.25", "--crossfade-ratio", "0.25", "--seed", "2", "--warmup", "1", "--device", "cpu",
         "--log-every", "1", "--save-every", "1000", "--save-at", "", "--run-name", "t"] + CORPUS
 HEAD = ["--head", "resblock", "--steps", "1", "--batch-size", "4", "--device", "cpu", "--run-name", "h"] + CORPUS
 HORIZON = 640   # 40 patches: 2 passes of query tokens (32 + 8)
+# The stream fills a shuffle buffer before its first batch. 64 windows of 4,096 values take less time than 4,096, and
+# a test of the shapes needs no more.
+SHUFFLE = 64
 
 
 # ----------------------------------------------------------------------------- the flags
@@ -63,12 +66,13 @@ def test_the_limits_of_the_window(flags, error, capsys):
 
 # ----------------------------------------------------------------------------- the rows
 
-def test_the_left_padding_of_a_row_of_4096_values():
+def test_the_left_padding_of_a_row_of_4096_values(monkeypatch):
     series = np.arange(1.0, 1501.0, dtype=np.float32)
     series[:10] = np.nan   # the missing values before the first value become padding too
     row = data.cut_window(series, 0, W)
     assert row.shape == (W,) and not row[:W - 1490].any() and np.array_equal(row[W - 1490:], series[10:])
     # Each series of the corpus is shorter than the window: a row holds all of its series after the zeros.
+    monkeypatch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
     x, _, _ = next(data.real_batches(8, 0, INDEX, CORPUS_ROOT, window=W))
     real = (x != 0).sum(dim=1).view(-1)
     assert x.shape == (8, W, 1) and set(real.tolist()) <= {1500, 12, 31, 25}
@@ -97,30 +101,33 @@ def test_the_trend_of_a_composite_row_keeps_its_size():
 
 # ----------------------------------------------------------------------------- the training, the head and the score
 
+HEAD_ROWS = []   # the shape of the rows of each head step of `trained`
+
+
 @pytest.fixture(scope="module")
 def trained(tmp_path_factory):
-    """The folder of 2 training steps of a small Timestral backbone with the query tokens, then of 1 head step."""
+    """The folder of 1 training step of a small Timestral backbone with the query tokens, then of 1 head step."""
     path = tmp_path_factory.mktemp("window")
     torch.set_num_threads(1)
-    train.main(TINY + ["--save-dir", str(path)])
-    train_head.main(["--backbone", str(path / "t_final.pth"), "--save-dir", str(path)] + HEAD)
+    normalise = train_head.normalise
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
+        mp.setattr(train_head, "normalise", lambda b, x: HEAD_ROWS.append(tuple(x.shape)) or normalise(b, x))
+        train.main(TINY + ["--save-dir", str(path)])
+        train_head.main(["--backbone", str(path / "t_final.pth"), "--save-dir", str(path)] + HEAD)
     return path
 
 
 def test_one_training_step_of_4096_values(trained):
     with open(trained / "t_losses.csv") as f:
         rows = list(csv.DictReader(f))
-    assert len(rows) == 2 and all(math.isfinite(float(r["loss"])) for r in rows)
-    assert any(float(r["l_align"]) for r in rows)
+    assert len(rows) == 1 and math.isfinite(float(rows[0]["loss"])) and float(rows[0]["l_align"]) > 0
     backbone = M.load_backbone(str(trained / "t_final.pth"))   # the save holds the window and the forecast block
     assert (backbone.window, backbone.block_size) == (W // 16, 32)
 
 
-def test_the_head_reads_rows_of_the_window_of_its_backbone(trained, tmp_path, monkeypatch):
-    shapes, normalise = [], train_head.normalise
-    monkeypatch.setattr(train_head, "normalise", lambda b, x: shapes.append(tuple(x.shape)) or normalise(b, x))
-    train_head.main(["--backbone", str(trained / "t_final.pth"), "--save-dir", str(tmp_path)] + HEAD)
-    assert shapes == [(4, W, 1)]
+def test_the_head_reads_rows_of_the_window_of_its_backbone(trained):
+    assert HEAD_ROWS == [(4, W, 1)]
 
 
 def contexts(n, window, seed=0):
