@@ -14,7 +14,10 @@ set -uo pipefail
 R="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$R/run.env"
 log() { echo "$(date -u +%FT%TZ) score: $*"; }
+# Round 3 (the user, 2026-12-02): a read token of the Hub on each box, in the file HF_TOKEN_FILE of run.env
+# (root only; never in a log). With no file: the anonymous stream.
 unset HF_TOKEN HUGGING_FACE_HUB_TOKEN
+if [ -s "${HF_TOKEN_FILE:-/nonexistent}" ]; then HF_TOKEN=$(cat "$HF_TOKEN_FILE"); export HF_TOKEN HUGGING_FACE_HUB_TOKEN="$HF_TOKEN"; fi
 next_score() {  # "k decode save head out" of the first score to make, or nothing
   local k d save head out
   for k in $STOPS; do

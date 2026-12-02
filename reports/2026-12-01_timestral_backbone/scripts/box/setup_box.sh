@@ -53,6 +53,12 @@ done
 log "code $CODE: commit $(git -C "$CF/$CODE" rev-parse HEAD)"
 x "rm -f $DONE; mkdir -p $H" || fail "no ssh to $BOX"
 x "command -v curl" > /dev/null || fail "no curl on the box: the S3 copies need it"
+# The CPU quota (cpu.max of the cgroup: <quota> <period>, or max) against the threads of run.env.
+need=$(source "$CF/box_train/$RUN/run.env" && echo $((TRAIN_THREADS + MAX_HEADS * HEAD_THREADS + SCORE_THREADS)))
+read -r quota period nproc < <(x 'echo $(cat /sys/fs/cgroup/cpu.max) $(nproc)')
+cpus=$( [ "$quota" = max ] && echo "$nproc" || echo "scale=2; $quota / $period" | bc)
+[ "$(echo "$cpus >= $need" | bc)" = 1 ] || fail "CPU quota $cpus CPUs (cpu.max $quota $period) < $need threads of run.env"
+log "CPU quota $cpus CPUs (cpu.max $quota $period, nproc $nproc) >= $need threads of run.env"
 base_setup
 copy "$CF/$CODE" "$H/$CODE" --delete
 copy "$CF/box_train/$RUN" "$H/$RUN" ""

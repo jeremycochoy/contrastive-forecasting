@@ -1,0 +1,7 @@
+2026-12-02T18:43:19Z outbound IP of cf-513d: 158.174.46.70 (cf-513 and cf-513c: 180.189.55.38; cf-513b: 122.117.118.68): differs
+2026-12-02T18:43:27Z hub gate: one read of 32 MB 27.3 MB/s (33554432 bytes); 8 parallel reads of 16 MB: 134 MB in 6.1 s = 22.0 MB/s in total (gate 30)
+2026-12-02T18:43:27Z hub gate: FAIL
+2026-12-02T18:43:52Z hub gate: one read of 32 MB 25.1 MB/s (33554432 bytes); 8 parallel reads of 16 MB: 134 MB in 1.9 s = 69.6 MB/s in total (gate 30)
+2026-12-02T18:43:52Z hub gate: PASS
+2026-12-02T18:43:56Z hub gate: one read of 32 MB 28.2 MB/s (33554432 bytes); 8 parallel reads of 16 MB: 134 MB in 1.8 s = 72.7 MB/s in total (gate 30)
+2026-12-02T18:43:56Z hub gate: PASS

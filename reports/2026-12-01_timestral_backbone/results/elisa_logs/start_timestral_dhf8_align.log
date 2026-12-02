@@ -1,0 +1,3 @@
+2026-12-02T16:07:53Z cf-513: started on the box: supervise, stop_at, follow_heads, score_loop: 78962 79028 79046 79068
+2026-12-02T16:07:53Z cf-513: elisa puller started (log /home/jupyter/cf_runs/cf-513/logs/pull_timestral_dhf8_align.log)
+2026-12-02T16:07:54Z cf-513: boxes.tsv: cf-513	-p 44377 root@180.189.55.38	timestral_dhf8_align	78962 79028 79046 79068

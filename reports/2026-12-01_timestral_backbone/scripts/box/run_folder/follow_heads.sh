@@ -4,6 +4,8 @@
 #   python3 train_head.py --backbone <save> --head resblock
 #   (the defaults: 30,000 steps, batch 256, head seed 20260722; the head code is CODE of run.env)
 # At most MAX_HEADS heads train at one time on the box, so the head of a stop can overlap the next stop.
+# Round 3: MAX_HEADS=1 (the boxes share the anonymous Hub limit of one IP). A new follower can start
+# while the head of an earlier follower trains: it waits, then skips a stop whose <k>k.done exists.
 # The limit counts the heads of all runs of the box (run 2 of cf#513 trains next to the last heads of
 # run 1): a new head waits while MAX_HEADS train_head.py processes run on the box. A head
 # has 3 tries. A head that ends writes heads/<k>k.done ("save <path>", "head <path>"): score_loop.sh
@@ -13,7 +15,10 @@ set -uo pipefail
 R="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$R/run.env"
 log() { echo "$(date -u +%FT%TZ) heads: $*"; }
+# Round 3 (the user, 2026-12-02): a read token of the Hub on each box, in the file HF_TOKEN_FILE of run.env
+# (root only; never in a log). With no file: the anonymous stream.
 unset HF_TOKEN HUGGING_FACE_HUB_TOKEN
+if [ -s "${HF_TOKEN_FILE:-/nonexistent}" ]; then HF_TOKEN=$(cat "$HF_TOKEN_FILE"); export HF_TOKEN HUGGING_FACE_HUB_TOKEN="$HF_TOKEN"; fi
 save_of() {  # the whole save of stop $1 (the newest start), or nothing
   local k=$1 f
   for f in $(ls -r "$R"/checkpoints/"$RUN"_r[0-9]*_"$k"k_optimizer.pth 2> /dev/null) "$R/checkpoints/${RUN}_${k}k_optimizer.pth"; do
@@ -49,7 +54,9 @@ for k in $STOPS; do
   if [ "$(box_heads)" -ge "$MAX_HEADS" ]; then
     log "${k}k: $MAX_HEADS heads train on the box: wait"
     while [ "$(box_heads)" -ge "$MAX_HEADS" ]; do sleep 30; done
+    sleep 10   # a head of an earlier follower writes its <k>k.done right after its python3 process
   fi
+  [ -s "$R/heads/${k}k.done" ] && { log "${k}k: done meanwhile (a head of an earlier follower)"; continue; }
   head_job "$k" "$save" &
   sleep 60   # the python3 process of the head starts before the next count
 done

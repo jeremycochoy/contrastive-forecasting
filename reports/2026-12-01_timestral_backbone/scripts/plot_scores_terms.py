@@ -3,7 +3,8 @@
     python3 plot_scores_terms.py   # from reports/2026-12-01_timestral_backbone/scripts/
 
 Writes plots/scores_by_term.png and results/scores_by_term.csv (the values of the figure). The lines
-of #513 use the B4 decode, the decode of the references. The 2 horizontal lines come from
+of #513 use the B4 decode, the decode of the references. Horizons 1 to 4: the query tokens of rounds 1 and 2
+(stopped runs). Horizons 1 to 8: the query tokens in blocks of 1 to 8 patches (round 3). The 2 horizontal lines come from
 results/timestral_refs.csv: the released Timestral-5M and our best Timestral-5M training (the composite
 run with its cooldown, at 166k), both scored in value space with the same seasonal naive.
 
@@ -31,7 +32,8 @@ LEVELS = [  # (key, legend name, hue): the horizontal lines
     ("released", "Released Timestral-5M", "#191919"),
     ("best", "Our best Timestral-5M training", "#257de0"),
 ]
-RUNS = {"timestral_align": "timestral_query_align", "timestral_tau": "timestral_query_tau03"}
+RUNS = {"timestral_align": "timestral_query_align", "timestral_tau": "timestral_query_tau03",
+        "timestral_dhf8_align": "timestral_dhf8_align", "timestral_dhf8_tau": "timestral_dhf8_tau03"}
 STOPS = [10, 25, 50, 75, 100]
 TERMS = [("all", "all 97 configurations"), ("short", "short term (55)"), ("medium", "medium term (21)"),
          ("long", "long term (21)")]
@@ -40,7 +42,10 @@ INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 GREEN = "#008a17"
 REF_RUNS = {"seed1": "Reference, seed 1", "seed2": "Reference, seed 2",
             "tau": "Joint loss, tau 0.3 (6+6, width 320)", "nodk": "No DropKey", "notse": "No time-scale embedding"}
-LINES = [  # (key, legend name, hue, marker)
+LINES = [  # (key, legend name, hue, marker). The 2 hues of horizons 1 to 8: the validator of the dataviz
+    # skill gives a worst OKLab Delta E of 17.7 (normal vision) and 11.8 (protan, deutan) to the other 9 hues.
+    ("timestral_dhf8_align", "L_align, horizons 1 to 8", "#84353b", "X"),
+    ("timestral_dhf8_tau", "Joint loss tau 0.3, horizons 1 to 8", "#bb1891", "h"),
     ("timestral_align", "L_align, horizons 1 to 4", "#ec4647", "s"),
     ("timestral_tau", "Joint loss tau 0.3, horizons 1 to 4", "#ee7fac", "o"),
     ("green", "L_align (dark green)", GREEN, "D"),
@@ -110,7 +115,8 @@ def panel(ax, lines, term, metric, levels):
         ok = np.isfinite(y)
         if not ok.any():
             continue
-        ax.plot(np.array(STOPS)[ok], y[ok], color=hue, marker=marker, markersize=5, linewidth=1.5, label=name, zorder=3)
+        top = 4 if key.startswith("timestral_dhf8") else 3  # the runs of round 3 on top of the others
+        ax.plot(np.array(STOPS)[ok], y[ok], color=hue, marker=marker, markersize=5, linewidth=1.5, label=name, zorder=top)
     s1, s2 = (np.array(lines[s][(term, metric)], dtype=float) for s in ("seed1", "seed2"))
     for x, a, b in zip(STOPS, s1, s2):
         ax.plot([x, x], [a, b], color=GREEN, linewidth=0.9, zorder=2)
@@ -139,10 +145,12 @@ def main():
             if r == 1:
                 ax.set_xlabel("Training step", color=INK2, fontsize=9)
     handles, labels = axes[0, 0].get_legend_handles_labels()
-    blocks = (("Timestral backbone", tuple(n for n in ("L_align, horizons 1 to 4", "Joint loss tau 0.3, horizons 1 to 4") if n in labels), 0.9),
+    timestral = ("L_align, horizons 1 to 8", "Joint loss tau 0.3, horizons 1 to 8", "L_align, horizons 1 to 4",
+                 "Joint loss tau 0.3, horizons 1 to 4")
+    blocks = (("Timestral backbone", tuple(n for n in timestral if n in labels), 0.93),
               ("Our backbone", ("L_align (dark green)", "L_align, each seed", "Joint loss, tau 0.3",
-                                "L_align, no DropKey", "L_align, no time-scale embedding"), 0.74),
-              ("Timestral, value space", tuple(n for _, n, _ in LEVELS), 0.42))
+                                "L_align, no DropKey", "L_align, no time-scale embedding"), 0.69),
+              ("Timestral, value space", tuple(n for _, n, _ in LEVELS), 0.36))
     for title, names, top in blocks:
         idx = [labels.index(n) for n in names]
         fig.legend([handles[i] for i in idx], names, title=title, loc="upper left", bbox_to_anchor=(0.835, top),

@@ -1,0 +1,17 @@
+2026-12-02T15:11:32Z code code_1080cb66: commit 1080cb667da37d86a1c6003b14b3bbf54a951c65
+2026-12-02T15:11:42Z CPU quota 15.36 CPUs (cpu.max 1536000 100000, nproc 16) >= 14 threads of run.env
+2026-12-02T15:11:47Z box: NVIDIA GeForce RTX 5090, 32607 MiB, 580.178.04 1536000 100000 16 overlay              60G    5G       56G   7% / 2.9.1+cu130 
+2026-12-02T15:12:00Z gift-eval copied
+pip rc 0
+pip 25.2 from /opt/conda/lib/python3.11/site-packages/pip (python 3.11)
+gift-eval rc 0
+2026-12-02T15:12:16Z GIFT-Eval data copied: 1.5G
+2026-12-02T15:12:26Z GIFT-Eval data md5 match
+2.9.1+cu130 True
+imports rc 0
+2026-12-02T15:12:31Z base end
+2026-12-02T15:14:25Z /workspace/cf513/code_1080cb66 md5 match b1ac0d25b4543b667a8693ed3c1c498f
+2026-12-02T15:14:34Z /workspace/cf513/timestral_dhf8_align md5 match 2d84ee5b63c193e4a086e274ff362690
+2026-12-02T15:14:38Z no Hugging Face token on the box
+2026-12-02T15:14:43Z setup_box end: /workspace/cf513/setup_done_timestral_dhf8_align written
+setup exit 0

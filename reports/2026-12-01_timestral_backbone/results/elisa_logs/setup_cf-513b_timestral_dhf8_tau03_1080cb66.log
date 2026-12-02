@@ -1,0 +1,13 @@
+2026-12-02T15:35:01Z code code_1080cb66: commit 1080cb667da37d86a1c6003b14b3bbf54a951c65
+2026-12-02T15:35:13Z CPU quota 26.87 CPUs (cpu.max 2687999 100000, nproc 224) >= 14 threads of run.env
+2026-12-02T15:35:19Z box: NVIDIA GeForce RTX 5090, 32607 MiB, 580.178.04 2687999 100000 224 overlay              60G    2G       59G   3% / 2.9.1+cu130 
+2026-12-02T15:36:30Z gift-eval copied
+pip rc 0
+pip 25.2 from /opt/conda/lib/python3.11/site-packages/pip (python 3.11)
+gift-eval rc 0
+2026-12-02T15:48:33Z GIFT-Eval data copied: 1.5G
+2026-12-02T15:48:46Z GIFT-Eval data md5 match
+2.9.1+cu130 True
+imports rc 0
+2026-12-02T15:48:54Z base end
+rsync error: received SIGINT, SIGTERM, or SIGHUP (code 20) at rsync.c(895) [sender=3.2.8]

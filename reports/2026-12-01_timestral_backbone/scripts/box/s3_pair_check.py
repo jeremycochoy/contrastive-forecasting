@@ -4,7 +4,8 @@ on S3. The files go to a temporary folder of elisa, then leave it.
 1. The rnd venv (boto3): download both files, then compare the md5 of each file with its S3 ETag.
 2. /usr/bin/python3 (torch, CPU): the backbone loads with M.load_backbone of the run code, all its
    values are finite; the optimizer file loads, its moments are finite, and it gives the step.
-    python3 s3_pair_check.py <run> <step in thousands> [<run code folder>]
+    python3 s3_pair_check.py <run> <step in thousands> [<run code folder>] [<file stem>]
+The file stem is <run> (default) or the name of a later start, <run>_r2 (a resumed run).
 """
 import subprocess
 import sys
@@ -13,7 +14,8 @@ import tempfile
 RUN, K = sys.argv[1], int(sys.argv[2])
 CODE = sys.argv[3] if len(sys.argv) > 3 else "/home/jupyter/cf_runs/cf-513/code_f7afc6e3"
 PREFIX = f"manual/cf_runs/cf-513/{RUN}/ckpt/"
-NAMES = [f"{RUN}_{K}k.pth", f"{RUN}_{K}k_optimizer.pth"]
+STEM = sys.argv[4] if len(sys.argv) > 4 else RUN
+NAMES = [f"{STEM}_{K}k.pth", f"{STEM}_{K}k_optimizer.pth"]
 VENV = "/home/jupyter/rnd/.venv/bin/python3"
 
 with tempfile.TemporaryDirectory(dir="/home/jupyter/cf_runs/cf-513") as d:

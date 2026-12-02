@@ -1,0 +1,10 @@
+2026-12-02 16:20:10	manual/cf_runs/cf-513/timestral_dhf8_tau03/ckpt/timestral_dhf8_tau03_0k.pth
+2026-12-02 16:20:52	manual/cf_runs/cf-513/timestral_dhf8_tau03/ckpt/timestral_dhf8_tau03_1k.pth
+2026-12-02 16:56:47	manual/cf_runs/cf-513/timestral_dhf8_tau03/ckpt/timestral_dhf8_tau03_5k.pth
+2026-12-02 16:57:50	manual/cf_runs/cf-513/timestral_dhf8_tau03/ckpt/timestral_dhf8_tau03_5k_optimizer.pth
+2026-12-02 17:47:49	manual/cf_runs/cf-513/timestral_dhf8_tau03/ckpt/timestral_dhf8_tau03_r2_10k.pth
+2026-12-02 17:48:08	manual/cf_runs/cf-513/timestral_dhf8_tau03/ckpt/timestral_dhf8_tau03_r2_10k_optimizer.pth
+2026-12-02 18:31:18	manual/cf_runs/cf-513/timestral_dhf8_tau03/ckpt/timestral_dhf8_tau03_r2_15k.pth
+2026-12-02 19:15:16	manual/cf_runs/cf-513/timestral_dhf8_tau03/heads/timestral_dhf8_tau03_r2_10k_resblock_final.pth
+2026-12-02 19:16:47	manual/cf_runs/cf-513/timestral_dhf8_tau03/ckpt/timestral_dhf8_tau03_r2_20k.pth
+2026-12-02 19:17:07	manual/cf_runs/cf-513/timestral_dhf8_tau03/ckpt/timestral_dhf8_tau03_r2_20k_optimizer.pth

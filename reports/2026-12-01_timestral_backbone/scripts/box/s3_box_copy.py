@@ -330,16 +330,19 @@ def newest_stop_pair(run, names, stops):
 
 # --- The seed of a new box, and of a cooldown ---------------------------------
 
-def seed(box, client, run, box_h, log, card=CARD):
-    """Put the newest pair of the run in S3 in its ckpt folder on the box.
+def seed(box, client, run, box_h, log, card=CARD, folder_name="ckpt", step=None):
+    """Put the newest pair of the run in S3 (or the pair at ``step``, in
+    thousands) in its save folder on the box (cf#513: --folder checkpoints).
     Returns the name of the pair. At a failure no file of the pair stays
     on the box: with a half pair the run script starts from step 0."""
-    folder, prefix = f"{box_h}/{run}/ckpt", ckpt_prefix(run, card)
+    folder, prefix = f"{box_h}/{run}/{folder_name}", ckpt_prefix(run, card)
     check_new_box(box, run, box_h, folder)
     held = s3_objects(client, prefix)
-    whole = saves(run, held)
+    whole = {k: n for (k, _), n in sorted(saves(run, held).items())}
+    if step is not None:
+        whole = {k: n for k, n in whole.items() if k == step}
     if not whole:
-        raise SystemExit(f"no pair of {run} in s3://{BUCKET}/{prefix}/")
+        raise SystemExit(f"no pair of {run} (step {step}) in s3://{BUCKET}/{prefix}/")
     newest = whole[max(whole)]
     pair_to_box(box, client, prefix, held, folder,
                 {name: name for name in (newest, optimizer_of(newest))})
@@ -413,13 +416,14 @@ def main(argv=None):
     p.add_argument("--box-h", default=BOX_H, help="the folder of the runs on the box")
     p.add_argument("--card", default=CARD, help="the folder of the card in manual/cf_runs/")
     p.add_argument("--keep-optimizer", default="",
-                   help="copy: the stops whose optimizer file goes to S3 and stays")
+                   help="copy: the stops whose optimizer file goes to S3 and stays (spaces or commas: "
+                        "pull_box.sh splits S3_ARGS at the spaces)")
     p.add_argument("--every-save", action="store_true",
                    help="copy: the backbone of each other save too")
-    p.add_argument("--step", type=int, help="init: the step, in thousands")
+    p.add_argument("--step", type=int, help="init, seed: the step, in thousands")
     p.add_argument("--to-run", help="init: the cooldown run")
     p.add_argument("--folder", default="ckpt",
-                   help="copy: the save folder in the run folder of the box (cf#513: checkpoints)")
+                   help="copy, seed: the save folder in the run folder of the box (cf#513: checkpoints)")
     p.add_argument("--heads", action="store_true",
                    help="copy: also the head finals of heads/checkpoints/ (cf#513)")
     a = p.parse_args(argv)
@@ -432,16 +436,16 @@ def main(argv=None):
     if a.cmd == "copy":
         if not a.record:
             raise SystemExit("copy needs --record")
-        copy_poll(box, client, a.run, {int(s) for s in a.stops.split()}, a.box_h,
+        copy_poll(box, client, a.run, {int(s) for s in a.stops.replace(",", " ").split()}, a.box_h,
                   a.record, log, card=a.card,
-                  keep={int(s) for s in a.keep_optimizer.split()}, every=a.every_save,
+                  keep={int(s) for s in a.keep_optimizer.replace(",", " ").split()}, every=a.every_save,
                   folder_name=a.folder, heads=a.heads)
     elif a.cmd == "init":
         if not a.to_run or a.step is None:
             raise SystemExit("init needs --step and --to-run")
         init(box, client, a.run, a.to_run, a.step, a.box_h, log, card=a.card)
     else:
-        seed(box, client, a.run, a.box_h, log, card=a.card)
+        seed(box, client, a.run, a.box_h, log, card=a.card, folder_name=a.folder, step=a.step)
     return 0
 
 

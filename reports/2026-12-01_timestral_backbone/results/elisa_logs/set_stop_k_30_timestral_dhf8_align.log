@@ -1,0 +1,3 @@
+2026-12-02T18:47:33Z /workspace/cf513/timestral_dhf8_align/run.env md5 match: STOP_K=${STOP_K:-30}
+2026-12-02T18:47:41Z stop_at.sh 79028 of timestral_dhf8_align stopped
+2026-12-02T18:47:55Z stop_at.sh of timestral_dhf8_align: 129725: 2026-12-02T18:47:45Z stop_at: waiting for the 30k save of timestral_dhf8_align

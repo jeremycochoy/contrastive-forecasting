@@ -1,0 +1,33 @@
+2026-12-02T16:07:54Z start: timestral_dhf8_align from cf-513 (63561833), stops 10 25 50 75 100
+/home/jupyter/cf_runs/cf-513/tools_r4/pull_box.sh: line 44: /home/jupyter/cf_runs/cf-513/timestral_dhf8_align/s3_box_record.tsv: No such file or directory
+2026-12-02T16:08:28Z poll: 0 scores, 0 heads on elisa, 0 S3 objects
+2026-12-02T16:18:58Z timestral_dhf8_align: timestral_dhf8_align_0k.pth: in S3, ETag 7fe5281e9e0db6b0ce3f35dcc8177b6e = the box file
+2026-12-02T16:19:13Z timestral_dhf8_align: timestral_dhf8_align_1k.pth: in S3, ETag 6ccc2abe412755ae6fae2f5bcce67939 = the box file
+2026-12-02T16:19:38Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-02T16:30:05Z timestral_dhf8_align: timestral_dhf8_align_5k.pth: in S3, ETag 71776fb46c757b7a5f1c9e8188682171 = the box file
+2026-12-02T16:30:31Z poll: 0 scores, 0 heads on elisa, 3 S3 objects
+2026-12-02T16:41:07Z poll: 0 scores, 0 heads on elisa, 3 S3 objects
+2026-12-02T16:51:36Z timestral_dhf8_align: timestral_dhf8_align_10k.pth: in S3, ETag dd58b184a8494e815bab8e1ce1b1b251 = the box file
+2026-12-02T16:51:54Z timestral_dhf8_align: timestral_dhf8_align_10k_optimizer.pth: in S3, ETag 00161319158256ba56ddbea4a6cfce43 = the box file
+2026-12-02T16:52:22Z poll: 0 scores, 0 heads on elisa, 5 S3 objects
+2026-12-02T17:03:03Z poll: 0 scores, 0 heads on elisa, 5 S3 objects
+2026-12-02T17:13:45Z poll: 0 scores, 0 heads on elisa, 5 S3 objects
+2026-12-02T17:24:16Z timestral_dhf8_align: timestral_dhf8_align_15k.pth: in S3, ETag dda080dafc707cfc3ade0aeb7f37964f = the box file
+2026-12-02T17:24:46Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-02T17:35:27Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-02T17:46:08Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-02T17:56:50Z timestral_dhf8_align: timestral_dhf8_align_10k_resblock_final.pth: in S3, ETag 09f0da725ff7bdb8024e4cec18aefa68 = the box file
+2026-12-02T17:57:24Z poll: 0 scores, 1 heads on elisa, 7 S3 objects
+2026-12-02T18:07:54Z timestral_dhf8_align: timestral_dhf8_align_20k.pth: in S3, ETag 77c6a6e28e2b1f2d0aed37ee3fac6d41 = the box file
+2026-12-02T18:08:22Z poll: 1 scores, 1 heads on elisa, 8 S3 objects
+2026-12-02T18:18:52Z timestral_dhf8_align: timestral_dhf8_align_25k.pth: in S3, ETag 3084505c9a2df8ec4bc0157eae1916a4 = the box file
+2026-12-02T18:19:11Z timestral_dhf8_align: timestral_dhf8_align_25k_optimizer.pth: in S3, ETag c339ceca92eb1c96efc69851198f1d33 = the box file
+2026-12-02T18:19:17Z timestral_dhf8_align: timestral_dhf8_align_25k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_dhf8_align/ckpt/timestral_dhf8_align_10k_optimizer.pth']
+2026-12-02T18:19:42Z poll: 1 scores, 1 heads on elisa, 10 S3 objects
+2026-12-02T18:30:23Z poll: 1 scores, 1 heads on elisa, 10 S3 objects
+2026-12-02T18:41:12Z poll: 1 scores, 1 heads on elisa, 10 S3 objects
+2026-12-02T18:51:54Z poll: 1 scores, 1 heads on elisa, 10 S3 objects
+2026-12-02T18:53:08Z start: timestral_dhf8_align from cf-513 (63561833), stops 10 25 50 75 100
+2026-12-02T18:53:47Z poll: 1 scores, 1 heads on elisa, 10 S3 objects
+2026-12-02T19:04:30Z poll: 1 scores, 1 heads on elisa, 10 S3 objects
+2026-12-02T19:15:16Z poll: 1 scores, 1 heads on elisa, 12 S3 objects

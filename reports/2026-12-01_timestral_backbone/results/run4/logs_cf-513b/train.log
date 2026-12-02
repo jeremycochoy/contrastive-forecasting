@@ -1,0 +1,48 @@
+2026-12-02T16:08:07Z run.sh: python3 /workspace/cf513/code_1080cb66/train.py --arch timestral --query-tokens --steps 166000 --loss contrastive --run-name timestral_dhf8_tau03  (threads 4)
+timestral_dhf8_tau03: 17,990,475 parameters, 166000 steps of 204 real + 0 forked ARMA + 26 composite + 26 crossfade + 0 triplet rows, loss contrastive
+[    200] loss=86.7671  lr=2e-05  1.92 steps/s  step=520ms  ETA 24.0h
+  -> saved checkpoints/timestral_dhf8_tau03_0k.pth
+[    400] loss=67.6626  lr=4e-05  3.77 steps/s  step=263ms  ETA 12.2h
+[    600] loss=60.0070  lr=6e-05  3.74 steps/s  step=267ms  ETA 12.3h
+[    800] loss=55.2652  lr=8e-05  3.60 steps/s  step=277ms  ETA 12.7h
+[   1000] loss=55.9805  lr=0.0001  1.97 steps/s  step=507ms  ETA 23.2h
+  -> saved checkpoints/timestral_dhf8_tau03_1k.pth
+[   1200] loss=54.8402  lr=0.00012  2.60 steps/s  step=383ms  ETA 17.6h
+[   1400] loss=52.3086  lr=0.00014  3.61 steps/s  step=277ms  ETA 12.7h
+[   1600] loss=51.6766  lr=0.00016  3.29 steps/s  step=304ms  ETA 13.9h
+[   1800] loss=52.8224  lr=0.00018  3.14 steps/s  step=318ms  ETA 14.5h
+[   2000] loss=50.6296  lr=0.0002  3.56 steps/s  step=281ms  ETA 12.8h
+[   2200] loss=52.4011  lr=0.00022  2.81 steps/s  step=355ms  ETA 16.2h
+[   2400] loss=50.1898  lr=0.00024  1.65 steps/s  step=605ms  ETA 27.5h
+[   2600] loss=51.1045  lr=0.00026  0.64 steps/s  step=1558ms  ETA 70.7h
+[   2800] loss=51.0203  lr=0.00028  2.93 steps/s  step=342ms  ETA 15.5h
+[   3000] loss=51.8661  lr=0.0003  1.76 steps/s  step=570ms  ETA 25.8h
+[   3200] loss=49.5457  lr=0.00032  0.62 steps/s  step=1608ms  ETA 72.7h
+[   3400] loss=50.9250  lr=0.00034  0.80 steps/s  step=1253ms  ETA 56.6h
+[   3600] loss=50.5986  lr=0.00036  1.97 steps/s  step=507ms  ETA 22.9h
+[   3800] loss=49.4799  lr=0.00038  1.60 steps/s  step=623ms  ETA 28.1h
+[   4000] loss=50.7553  lr=0.0004  3.20 steps/s  step=313ms  ETA 14.1h
+[   4200] loss=50.5136  lr=0.00042  2.97 steps/s  step=337ms  ETA 15.1h
+[   4400] loss=49.6290  lr=0.00044  1.39 steps/s  step=721ms  ETA 32.4h
+[   4600] loss=50.7580  lr=0.00046  1.03 steps/s  step=967ms  ETA 43.4h
+[   4800] loss=50.8392  lr=0.00048  1.58 steps/s  step=633ms  ETA 28.4h
+[   5000] loss=50.3086  lr=0.0005  2.32 steps/s  step=431ms  ETA 19.3h
+  -> saved checkpoints/timestral_dhf8_tau03_5k.pth
+[   5200] loss=50.2800  lr=0.00052  3.18 steps/s  step=312ms  ETA 14.0h
+[   5400] loss=50.0158  lr=0.00054  3.64 steps/s  step=275ms  ETA 12.3h
+[   5600] loss=50.4311  lr=0.00056  3.59 steps/s  step=279ms  ETA 12.4h
+[   5800] loss=49.2380  lr=0.00058  3.78 steps/s  step=264ms  ETA 11.8h
+[   6000] loss=49.4131  lr=0.0006  3.77 steps/s  step=265ms  ETA 11.8h
+[   6200] loss=49.6296  lr=0.00062  3.64 steps/s  step=274ms  ETA 12.2h
+[   6400] loss=50.5336  lr=0.00064  3.73 steps/s  step=268ms  ETA 11.9h
+[   6600] loss=51.1874  lr=0.00066  3.63 steps/s  step=276ms  ETA 12.2h
+[   6800] loss=49.2300  lr=0.00068  3.60 steps/s  step=278ms  ETA 12.3h
+[   7000] loss=49.8159  lr=0.0007  3.65 steps/s  step=274ms  ETA 12.1h
+[   7200] loss=48.5662  lr=0.00072  2.37 steps/s  step=421ms  ETA 18.6h
+[   7400] loss=49.0573  lr=0.00074  3.54 steps/s  step=283ms  ETA 12.5h
+[   7600] loss=49.8489  lr=0.00076  3.64 steps/s  step=275ms  ETA 12.1h
+[   7800] loss=50.1340  lr=0.00078  3.69 steps/s  step=271ms  ETA 11.9h
+[   8000] loss=49.8137  lr=0.0008  3.61 steps/s  step=277ms  ETA 12.1h
+[   8200] loss=51.3217  lr=0.00082  3.41 steps/s  step=293ms  ETA 12.9h
+[   8400] loss=50.3971  lr=0.00084  3.49 steps/s  step=286ms  ETA 12.5h
+[   8600] loss=49.3057  lr=0.00086  3.72 steps/s  step=269ms  ETA 11.8h

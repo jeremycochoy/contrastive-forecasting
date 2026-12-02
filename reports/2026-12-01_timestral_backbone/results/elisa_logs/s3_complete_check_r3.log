@@ -1,0 +1,10 @@
+timestral_query_align: S3 = the box for 28 of 28 files: 22 backbones (timestral_query_align_0k.pth to timestral_query_align_100k.pth), the optimizer files ['timestral_query_align_100k_optimizer.pth'], 5 head finals (the elisa copies: same md5)
+timestral_query_align: not in S3 by design, optimizer files of the other saves: 21
+timestral_query_align: not in S3 by design, head files before the final (and head optimizer files): 65
+timestral_query_align: COMPLETE
+exit 0
+timestral_query_tau03: S3 = the box for 8 of 8 files: 6 backbones (timestral_query_tau03_0k.pth to timestral_query_tau03_20k.pth), the optimizer files ['timestral_query_tau03_10k_optimizer.pth'], 1 head finals (the elisa copies: same md5)
+timestral_query_tau03: not in S3 by design, optimizer files of the other saves: 5
+timestral_query_tau03: not in S3 by design, head files before the final (and head optimizer files): 13
+timestral_query_tau03: COMPLETE
+exit 0

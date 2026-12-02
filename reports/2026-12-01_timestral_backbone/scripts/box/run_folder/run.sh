@@ -10,10 +10,13 @@ R="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$R/run.env"
 cd "$R" || exit 2
 export OMP_NUM_THREADS=$TRAIN_THREADS MKL_NUM_THREADS=$TRAIN_THREADS OPENBLAS_NUM_THREADS=$TRAIN_THREADS
-unset HF_TOKEN HUGGING_FACE_HUB_TOKEN   # the anonymous stream (brief of cf#513)
+# Round 3 (the user, 2026-12-02): a read token of the Hub on each box, in the file HF_TOKEN_FILE of run.env
+# (root only; never in a log). With no file: the anonymous stream.
+unset HF_TOKEN HUGGING_FACE_HUB_TOKEN
+if [ -s "${HF_TOKEN_FILE:-/nonexistent}" ]; then HF_TOKEN=$(cat "$HF_TOKEN_FILE"); export HF_TOKEN HUGGING_FACE_HUB_TOKEN="$HF_TOKEN"; fi
 resume=()
 [ $# -ge 1 ] && resume=(--resume "$1")
-echo "$(date -u +%FT%TZ) run.sh: python3 $CODE/train.py $FLAGS ${resume[*]+${resume[*]}} (threads $TRAIN_THREADS)"
+echo "$(date -u +%FT%TZ) run.sh: python3 $CODE/train.py $FLAGS ${resume[*]+${resume[*]}} (threads $TRAIN_THREADS, Hub token: $([ -n "${HF_TOKEN:-}" ] && echo yes || echo no))"
 python3 "$CODE/train.py" $FLAGS ${resume[@]+"${resume[@]}"} &
 pid=$!
 echo "$pid" > "$R/trainer.pid"

@@ -1,7 +1,12 @@
 """The first steps of a run of cf#513 from its losses CSV: the NaN and inf count, the mean of sigreg_e,
-sigreg_h, the loss and the l_ terms in windows of steps, and the share of the steps with a mixup
-against the binomial 95 % range of p = 0.3. The l_ terms: l_align_d0 and l_rep (--loss align, run 1),
-l_joint_d0 to l_joint_d3 (--loss contrastive, run 2).
+sigreg_h, the loss and the l_ terms in windows of steps, the share of the steps with a mixup against
+the binomial 95 % range of p = 0.3, and the check that the weighted parts give the loss column.
+The l_ terms and their weights in the loss (train.py):
+  - query tokens in blocks of 1 to 8 patches (round 3): one pooled term, 40 x l_align + rep_w x l_rep
+    (--loss align), or 4 x l_joint (--loss contrastive);
+  - horizons 1 to 4 (rounds 1 and 2): 10 x (l_align_d0 + .. + l_align_d3) + rep_w x l_rep, or
+    l_joint_d0 + .. + l_joint_d3.
+  - SIGReg: 1 x sigreg_e + 1 x sigreg_h.
     python3 first_steps.py <run>_losses.csv [last step, default 2000]
 """
 import sys
@@ -15,7 +20,11 @@ d = d[d.step <= last]
 num = d.select_dtypes("number")
 print(f"rows {len(d)}, steps {d.step.min()} to {d.step.max()}; NaN or inf values in any column: "
       f"{int((~np.isfinite(num.values)).sum())}")
-terms = [c for c in ("l_align_d0", "l_rep") if c in d] + sorted(c for c in d if c.startswith("l_joint_d"))
+terms = ([c for c in ("l_align", "l_joint") if c in d] + sorted(c for c in d if c.startswith("l_align_d"))
+         + sorted(c for c in d if c.startswith("l_joint_d")) + [c for c in ("l_rep",) if c in d])
+weight = {"l_align": 40.0, "l_joint": 4.0, "sigreg_e": 1.0, "sigreg_h": 1.0}
+weight.update({c: 10.0 for c in terms if c.startswith("l_align_d")})
+weight.update({c: 1.0 for c in terms if c.startswith("l_joint_d")})
 width = {c: max(8, len(c) + 1) for c in terms}
 print(f"step 1: loss {d.loss.iloc[0]:.3f}, sigreg_e {d.sigreg_e.iloc[0]:.3f}, sigreg_h {d.sigreg_h.iloc[0]:.3f}, "
       + ", ".join(f"{c} {d[c].iloc[0]:.4f}" for c in terms))
@@ -31,3 +40,9 @@ m, n = d.mixup_applied, len(d)
 half = 1.96 * np.sqrt(0.3 * 0.7 / n)
 print(f"mixup on {int(m.sum())} of {n} steps = {m.mean():.3f} (p = 0.3, binomial 95 % range {0.3 - half:.3f} to {0.3 + half:.3f})")
 print(f"ema_tau {d.ema_tau.iloc[0]:.8f} at step 1, {d.ema_tau.iloc[-1]:.8f} at step {d.step.iloc[-1]}")
+parts = {c: (d.rep_w if c == "l_rep" else weight[c]) * d[c] for c in terms + ["sigreg_e", "sigreg_h"]}
+gap = (d.loss - sum(parts.values())).abs()
+names = " + ".join(("rep_w" if c == "l_rep" else f"{weight[c]:g}") + f" x {c}" for c in parts)
+print(f"loss = {names}: largest gap {gap.max():.2e} (step {int(d.step[gap.idxmax()])}), "
+      f"largest relative gap {(gap / d.loss.abs()).max():.2e}; "
+      f"{'the parts give the loss' if (gap / d.loss.abs()).max() < 1e-4 else 'THE PARTS DO NOT GIVE THE LOSS'}")

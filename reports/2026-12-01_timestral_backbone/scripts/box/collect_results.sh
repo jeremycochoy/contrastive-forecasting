@@ -15,6 +15,10 @@ mkdir -p "$DEST/logs" "$DEST/eval" "$DEST/heads"
 cp -p "$CF/box_train/$RUN/run.env" "$CF/box_train/$RUN/score.env" "$DEST/"
 [ -s "$L/s3_box_record.tsv" ] && cp -p "$L/s3_box_record.tsv" "$DEST/"
 cp -p "$L"/logs_box/*.log "$DEST/logs/" 2> /dev/null || true
+for d in "$L"/logs_box_*/; do  # the logs of an earlier box of the run (round 3: logs_box_cf-513b)
+  [ -d "$d" ] || continue
+  mkdir -p "$DEST/logs_${d#"$L"/logs_box_}" && cp -p "$d"*.log "$DEST/logs_${d#"$L"/logs_box_}" 2> /dev/null || true
+done
 for d in "$L"/eval/*k/*_*/; do
   [ -s "$d/gift_eval_results/summary.txt" ] || continue
   out="$DEST/eval/$(basename "$(dirname "$d")")/$(basename "$d")"
