@@ -1,0 +1,59 @@
+# The peak GPU memory and the speed of one training step at --window 4096 (#513, implement brief round 5)
+# GPU 0 of elisa (RTX 4090, 24,564 MiB), 2026-12-02 21:00 to 21:40 UTC. Other jobs held 7 to 15 GB of the GPU and
+# 100 % of its time. Script: scripts/window_memory.py (the step of train.py on random walks with no left padding,
+# 5 or 6 steps after 1 step of warmup). Peak: torch.cuda.max_memory_reserved, without the CUDA context (448 MiB for
+# one process with torch and the attention kernels).
+
+## Peak memory, the code of this PR (the attention of 1080cb66), --arch timestral --query-tokens --window 4096
+loss         rows  reserved_MiB  allocated_MiB
+align          16          2300           2176
+align          32          3840           3374
+align          64          6700           5772
+contrastive    16          2300           2176
+contrastive    32          3840           3375
+contrastive    64          6700           5777
+align: line through 16, 32, 64 rows: reserved 870 MiB + 91.3 MiB/row, allocated 977 MiB + 74.9 MiB/row
+  128 rows: 12561 MiB reserved. 256 rows: 24253 MiB reserved (20156 allocated)
+contrastive: line through 16, 32, 64 rows: reserved 870 MiB + 91.3 MiB/row, allocated 975 MiB + 75.0 MiB/row
+  128 rows: 12561 MiB reserved. 256 rows: 24253 MiB reserved (20184 allocated)
+256 rows with the CUDA context: about 24,700 MiB. An RTX 5090 has 32,607 MiB: 256 rows fit, with no gradient
+accumulation. An RTX 4090 (24,564 MiB) does not hold them.
+Below 8 rows the line does not hold: SIGReg reads its latents in chunks of up to 2,048 (8 rows of 256 patches), and
+the backward of one chunk grows with the rows up to 8 rows. Thus a line through 4 and 8 rows gives 171 MiB/row.
+The first runs, align: 4 rows 968 MiB, 8 rows 1654 MiB. Then 8 rows 1644 MiB, 16 rows 2314 MiB, 32 rows 3788 MiB.
+
+## Speed, the code of this PR, align, in turns on the same GPU
+round  4096 values x 64 rows  1024 values x 256 rows   (the same values in a step)
+    1           0.745 steps/s            0.757 steps/s
+    2           0.716 steps/s            0.794 steps/s
+The step time is linear in the rows from 16 rows on: 0.36, 0.70, 1.45 s at 16, 32, 64 rows.
+256 rows of 4,096 values: about 4 x 1.37 s = 5.5 s, 4.2 times the 1.29 s of 256 rows of 1,024 values.
+An RTX 5090 gave 4.5 steps/s at 1,024 values (run 3 alone): about 1.1 steps/s at 4,096 values,
+100k steps in about 26 h.
+
+## Option, not in this PR: the fused attention kernel
+The layout of wQKV of Timestral gives the head size of q, k and v a stride of 5 (the heads). The fused kernels of
+scaled_dot_product_attention need a stride of 1, thus the attention runs the math path. With
+q, k, v = (t.transpose(1, 2).contiguous() for t in (q, k, v)) in timestral_blocks.Attention.forward, the memory-
+efficient kernel runs. align, 64 rows of 4,096 values, in turns:
+round  this PR                    fused kernel
+    1  0.703 steps/s, 6684 MiB   0.893 steps/s, 5344 MiB
+    2  0.671 steps/s, 6684 MiB   0.890 steps/s, 5344 MiB
+The fused kernel changes the rounding of the attention against the code 1080cb66 of the runs of 1,024 values.
+
+## Raw rows
+{"window": 4096, "batch": 4, "loss": "align", "forecast_block": 32, "peak_reserved_mib": 968.0, "peak_allocated_mib": 929.44921875, "steps_per_s": 3.4689250761745485, "finite": true}
+{"window": 4096, "batch": 8, "loss": "align", "forecast_block": 32, "peak_reserved_mib": 1654.0, "peak_allocated_mib": 1567.0009765625, "steps_per_s": 4.003327075539571, "finite": true}
+{"window": 4096, "batch": 16, "loss": "align", "forecast_block": 32, "peak_reserved_mib": 2300.0, "peak_allocated_mib": 2175.50830078125, "steps_per_s": 2.81630600643341, "finite": true}
+{"window": 4096, "batch": 32, "loss": "align", "forecast_block": 32, "peak_reserved_mib": 3840.0, "peak_allocated_mib": 3373.904296875, "steps_per_s": 1.4343943162213089, "finite": true}
+{"window": 4096, "batch": 64, "loss": "align", "forecast_block": 32, "peak_reserved_mib": 6700.0, "peak_allocated_mib": 5771.66015625, "steps_per_s": 0.6908973308154435, "finite": true}
+{"window": 4096, "batch": 16, "loss": "contrastive", "forecast_block": 32, "peak_reserved_mib": 2300.0, "peak_allocated_mib": 2175.9951171875, "steps_per_s": 3.164011982644119, "finite": true}
+{"window": 4096, "batch": 32, "loss": "contrastive", "forecast_block": 32, "peak_reserved_mib": 3840.0, "peak_allocated_mib": 3375.240234375, "steps_per_s": 1.4508733832087923, "finite": true}
+{"window": 4096, "batch": 64, "loss": "contrastive", "forecast_block": 32, "peak_reserved_mib": 6700.0, "peak_allocated_mib": 5777.34228515625, "steps_per_s": 0.7071813396210012, "finite": true}
+{"window": 4096, "batch": 8, "loss": "align", "forecast_block": 32, "peak_reserved_mib": 1644.0, "peak_allocated_mib": 1568.6572265625, "steps_per_s": 3.5190942656603834, "finite": true}
+{"window": 4096, "batch": 16, "loss": "align", "forecast_block": 32, "peak_reserved_mib": 2314.0, "peak_allocated_mib": 2176.5556640625, "steps_per_s": 2.693795970407117, "finite": true}
+{"window": 4096, "batch": 32, "loss": "align", "forecast_block": 32, "peak_reserved_mib": 3788.0, "peak_allocated_mib": 3380.6171875, "steps_per_s": 1.5733066342651738, "finite": true}
+{"window": 4096, "batch": 64, "loss": "align", "steps_per_s": 0.7450459799968717, "peak_reserved_mib": 6684.0, "peak_allocated_mib": 5771.82958984375}
+{"window": 1024, "batch": 256, "loss": "align", "steps_per_s": 0.7574870826368975, "peak_reserved_mib": 5568.0, "peak_allocated_mib": 5153.42041015625}
+{"window": 4096, "batch": 64, "loss": "align", "steps_per_s": 0.7164106067358217, "peak_reserved_mib": 6684.0, "peak_allocated_mib": 5771.82958984375}
+{"window": 1024, "batch": 256, "loss": "align", "steps_per_s": 0.7941844443963114, "peak_reserved_mib": 5568.0, "peak_allocated_mib": 5153.42041015625}
