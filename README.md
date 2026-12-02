@@ -207,7 +207,8 @@ python3 train.py --arch timestral --query-tokens --steps 166000 --loss contrasti
 
 The same 2 runs on rows of 4,096 values, at the same batch of 256 rows. A step holds about 25 GB
 on the GPU: an RTX 5090 (32 GB) holds it, an RTX 4090 (24 GB) does not. A step takes about 4 times
-the time of a step of 1,024 values.
+the time of a step of 1,024 values. A head of such a backbone holds about 9 GB, and its step also
+takes about 4 times the time. Thus train the heads on a different GPU, not on the box of a run.
 
 ```bash
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --run-name timestral_w4096_align
