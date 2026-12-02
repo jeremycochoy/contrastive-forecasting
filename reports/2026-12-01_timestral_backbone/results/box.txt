@@ -1,0 +1,11 @@
+# The box of cf#513 (rented 2026-12-01 19:31 UTC with scripts/box/rent_box.sh, vastrun-kit)
+label cf-513, vast instance 63561833, machine 100608, host 406325, South Korea (KR)
+offer 36984451: verified, reliability 0.9961, on-demand 0.4943 USD/h (0.5044 USD/h with the disk), download and upload 0.0052 USD/GB, end date 12.8 days after the rental
+1 x RTX 5090 (32,607 MiB), driver 580.178.04, CUDA 13.0, image pytorch/pytorch:2.9.1-cuda13.0-cudnn9-runtime (torch 2.9.1+cu130)
+cpu.max 1536000 100000 (15.36 CPUs of 16), RAM 30 GB, disk 60 GB
+ssh root@180.189.55.38 -p 44377 (direct). Ping from elisa: 5 of 5, 374 ms
+Hub tests with no token (logs/hub_test_cf-513.log): GIFT-Eval data 40 of 40 HTTP 206, GiftEvalPretrain 40 of 40 HTTP 206 (no 401, 403 or 429), 3 range reads of 32 MB at 12.5, 22.5 and 23.0 MB/s
+GIFT-Eval data from the Hub: 175 files, 1,522 MB, 0 size mismatches, md5 of the tree = the elisa copy
+Packages: requirements_extra_b.txt of #489 (pinned, --no-deps), python 3.11.14, numpy 1.26.4, pandas 2.3.3, scipy 1.17.1, pyarrow 17.0.0, huggingface_hub 0.36.0, gluonts 0.15.1; pytest 8.3.5 and iniconfig 2.0.0 for the test suite
+No Hugging Face token on the box (setup_box.sh checks the login environment, the HF cache and the hf_token files)
+Owner in Tonk: orchestrate: jeremycochoy/contrastive-forecasting#513 (machine cf-513, GPU booking of 20,000 MiB). No script destroys the box.

@@ -1,0 +1,40 @@
+2026-12-01T20:03:12Z start: timestral_query_align from cf-513 (63561833), stops 10 25 50 75 100
+/home/jupyter/cf_runs/cf-513/tools/pull_box.sh: line 44: /home/jupyter/cf_runs/cf-513/timestral_query_align/s3_box_record.tsv: No such file or directory
+2026-12-01T20:03:57Z poll: 0 scores, 0 heads on elisa, 0 S3 objects
+2026-12-01T20:14:45Z timestral_query_align: timestral_query_align_0k.pth: in S3, ETag 7a6da21f4025dab94bf06566d71ab940 = the box file
+2026-12-01T20:15:07Z timestral_query_align: timestral_query_align_1k.pth: in S3, ETag f4113c31c96cbdd1307e2d110d82cb9c = the box file
+2026-12-01T20:15:39Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-01T20:26:16Z timestral_query_align: timestral_query_align_5k.pth: in S3, ETag 0addbc8856c3f2c32472b957b8eb9013 = the box file
+2026-12-01T20:26:48Z poll: 0 scores, 0 heads on elisa, 3 S3 objects
+2026-12-01T20:37:54Z poll: 0 scores, 0 heads on elisa, 3 S3 objects
+2026-12-01T20:48:29Z timestral_query_align: timestral_query_align_10k.pth: in S3, ETag 1859ecbdf1bfd909798efe14ca9928fa = the box file
+2026-12-01T20:51:17Z timestral_query_align: timestral_query_align_10k_optimizer.pth: in S3, ETag 47f51d585a7f0b4bcecf3c32862faaf5 = the box file
+2026-12-01T20:51:52Z poll: 0 scores, 0 heads on elisa, 5 S3 objects
+2026-12-01T21:02:47Z poll: 0 scores, 0 heads on elisa, 5 S3 objects
+2026-12-01T21:13:32Z poll: 0 scores, 0 heads on elisa, 5 S3 objects
+2026-12-01T21:24:04Z timestral_query_align: timestral_query_align_15k.pth: in S3, ETag f9d48dd21ead428fb18105329f3abdc0 = the box file
+2026-12-01T21:24:31Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-01T21:35:10Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-01T21:45:48Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-01T21:56:16Z timestral_query_align: timestral_query_align_20k.pth: in S3, ETag 2c787b81a6552833c1acf8d6daf409b7 = the box file
+2026-12-01T21:56:43Z poll: 0 scores, 0 heads on elisa, 7 S3 objects
+2026-12-01T22:07:23Z poll: 0 scores, 0 heads on elisa, 7 S3 objects
+2026-12-01T22:18:00Z poll: 0 scores, 0 heads on elisa, 7 S3 objects
+2026-12-01T22:28:37Z poll: 0 scores, 0 heads on elisa, 7 S3 objects
+2026-12-01T22:39:07Z timestral_query_align: timestral_query_align_25k.pth: in S3, ETag 53aaf4a5f86357b6d039cccf4214c2ab = the box file
+2026-12-01T22:39:26Z timestral_query_align: timestral_query_align_25k_optimizer.pth: in S3, ETag 5896b6f3f2110f95060130a25ec5765b = the box file
+2026-12-01T22:39:30Z timestral_query_align: timestral_query_align_25k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_query_align/ckpt/timestral_query_align_10k_optimizer.pth']
+2026-12-01T22:39:53Z poll: 0 scores, 0 heads on elisa, 9 S3 objects
+2026-12-01T22:50:30Z poll: 0 scores, 0 heads on elisa, 9 S3 objects
+2026-12-01T23:01:07Z poll: 0 scores, 0 heads on elisa, 9 S3 objects
+2026-12-01T23:11:45Z poll: 0 scores, 0 heads on elisa, 9 S3 objects
+2026-12-01T23:22:22Z poll: 0 scores, 0 heads on elisa, 9 S3 objects
+2026-12-01T23:33:04Z timestral_query_align: timestral_query_align_30k.pth: in S3, ETag 25a08049179d60563c3ba9b3ee444f8d = the box file
+2026-12-01T23:33:31Z poll: 0 scores, 0 heads on elisa, 10 S3 objects
+2026-12-01T23:44:08Z poll: 0 scores, 0 heads on elisa, 10 S3 objects
+2026-12-01T23:54:46Z poll: 0 scores, 0 heads on elisa, 10 S3 objects
+2026-12-02T00:05:24Z poll: 0 scores, 0 heads on elisa, 10 S3 objects
+2026-12-02T00:16:15Z timestral_query_align: timestral_query_align_10k_resblock_final.pth: in S3, ETag ee78eb5fd2200c362d6c5b9f2dfc299e = the box file
+2026-12-02T00:17:00Z poll: 0 scores, 1 heads on elisa, 11 S3 objects
+2026-12-02T00:27:27Z timestral_query_align: timestral_query_align_35k.pth: in S3, ETag 16d0d7ef6689cb32f2e3289e36f1bd11 = the box file
+2026-12-02T00:27:55Z poll: 2 scores, 1 heads on elisa, 12 S3 objects

@@ -1,0 +1,6 @@
+2026-12-01T20:03:04Z score: start: timestral_query_align, stops 10 25 50 75 100
+2026-12-01T20:33:05Z score: start: timestral_query_align, stops 10 25 50 75 100
+2026-12-02T00:10:06Z score: 10k b4 f1038995: try 1: score.py --backbone /workspace/cf513/timestral_query_align/checkpoints/timestral_query_align_10k.pth --head /workspace/cf513/timestral_query_align/heads/checkpoints/timestral_query_align_10k_resblock_final.pth --decode b4 --out /workspace/cf513/timestral_query_align/eval/10k/b4_f1038995/gift_eval_results
+2026-12-02T00:17:24Z score: STOP 10k b4 f1038995: GM-MASE (97 configs): 0.8729 GM-CRPS (97 configs): 0.6098 
+2026-12-02T00:17:24Z score: 10k advance f1038995: try 1: score.py --backbone /workspace/cf513/timestral_query_align/checkpoints/timestral_query_align_10k.pth --head /workspace/cf513/timestral_query_align/heads/checkpoints/timestral_query_align_10k_resblock_final.pth --decode advance --out /workspace/cf513/timestral_query_align/eval/10k/advance_f1038995/gift_eval_results
+2026-12-02T00:26:40Z score: STOP 10k advance f1038995: GM-MASE (97 configs): 0.8449 GM-CRPS (97 configs): 0.6057 

@@ -1,0 +1,7 @@
+2026-12-01T20:03:00Z heads: start: timestral_query_align, stops 10 25 50 75 100, at most 2 heads at one time
+2026-12-01T20:40:50Z heads: 10k: save /workspace/cf513/timestral_query_align/checkpoints/timestral_query_align_10k.pth
+2026-12-01T20:40:50Z heads: 10k: try 1: train_head.py --backbone /workspace/cf513/timestral_query_align/checkpoints/timestral_query_align_10k.pth --head resblock
+2026-12-01T22:32:40Z heads: 25k: save /workspace/cf513/timestral_query_align/checkpoints/timestral_query_align_25k.pth
+2026-12-01T22:32:40Z heads: 25k: try 1: train_head.py --backbone /workspace/cf513/timestral_query_align/checkpoints/timestral_query_align_25k.pth --head resblock
+2026-12-02T00:09:54Z heads: 10k: try 1: exit code 0
+2026-12-02T00:09:54Z heads: 10k: head done: /workspace/cf513/timestral_query_align/heads/checkpoints/timestral_query_align_10k_resblock_final.pth

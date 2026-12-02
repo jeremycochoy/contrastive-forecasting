@@ -1,0 +1,10 @@
+2026-12-01T20:31:45Z /workspace/cf513/code_f1038995 md5 match c5582091c76c27b91223c3e525991643 (commit f1038995411e15894e985d9ec8d9fa4b662065fc)
+2026-12-01T20:31:51Z ABORT: a score of timestral_query_align runs: try again later
+2026-12-01T20:32:23Z /workspace/cf513/code_f1038995 md5 match c5582091c76c27b91223c3e525991643 (commit f1038995411e15894e985d9ec8d9fa4b662065fc)
+2026-12-01T20:32:32Z score loop stopped
+2026-12-01T20:32:46Z /workspace/cf513/timestral_query_align/score_loop.sh md5 match
+2026-12-01T20:33:02Z /workspace/cf513/timestral_query_align/score.env md5 match
+2026-12-01T20:33:12Z score loop started again: 5483
+SCORE_CODE=/workspace/cf513/code_f1038995
+DECODES="b4 advance"
+DECODE_FLAG=1

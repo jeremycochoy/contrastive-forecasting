@@ -1,0 +1,12 @@
+2026-12-01 20:14:45	manual/cf_runs/cf-513/timestral_query_align/ckpt/timestral_query_align_0k.pth
+2026-12-01 20:15:07	manual/cf_runs/cf-513/timestral_query_align/ckpt/timestral_query_align_1k.pth
+2026-12-01 20:26:16	manual/cf_runs/cf-513/timestral_query_align/ckpt/timestral_query_align_5k.pth
+2026-12-01 20:48:29	manual/cf_runs/cf-513/timestral_query_align/ckpt/timestral_query_align_10k.pth
+2026-12-01 20:51:17	manual/cf_runs/cf-513/timestral_query_align/ckpt/timestral_query_align_10k_optimizer.pth
+2026-12-01 21:24:04	manual/cf_runs/cf-513/timestral_query_align/ckpt/timestral_query_align_15k.pth
+2026-12-01 21:56:16	manual/cf_runs/cf-513/timestral_query_align/ckpt/timestral_query_align_20k.pth
+2026-12-01 22:39:07	manual/cf_runs/cf-513/timestral_query_align/ckpt/timestral_query_align_25k.pth
+2026-12-01 22:39:26	manual/cf_runs/cf-513/timestral_query_align/ckpt/timestral_query_align_25k_optimizer.pth
+2026-12-01 23:33:04	manual/cf_runs/cf-513/timestral_query_align/ckpt/timestral_query_align_30k.pth
+2026-12-02 00:16:15	manual/cf_runs/cf-513/timestral_query_align/heads/timestral_query_align_10k_resblock_final.pth
+2026-12-02 00:27:27	manual/cf_runs/cf-513/timestral_query_align/ckpt/timestral_query_align_35k.pth
