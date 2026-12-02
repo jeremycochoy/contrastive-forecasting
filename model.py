@@ -721,7 +721,7 @@ class TimestralBackbone(Backbone):
             done += k
             fed = tokens * (scale / tokens.float().norm(dim=-1, keepdim=True).clamp_min(1e-12))
             seq = torch.cat([seq, fed.to(seq.dtype)], dim=1)
-            valid = torch.cat([valid, torch.ones_like(valid[:, :k])], dim=1)
+            valid = torch.cat([valid, valid.new_ones(valid.shape[0], k)], dim=1)   # k new latents, also after a short context
         return torch.cat(out, dim=1)[:, :steps]
 
 

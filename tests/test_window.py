@@ -173,3 +173,22 @@ def test_the_limits_of_the_score_context(trained, tmp_path, context, error):
     with pytest.raises(SystemExit, match=error):
         score.main(["--backbone", str(trained / "t_final.pth"), "--head", str(trained / "h_final.pth"),
                     "--context", context, "--data", str(tmp_path), "--device", "cpu"])
+
+
+@torch.no_grad()
+def test_a_context_shorter_than_a_block_keeps_the_mask_of_the_next_pass(trained):
+    # 16 values: 1 latent of context, then 2 passes of query tokens (32 + 8). The second pass reads the 32 latents of
+    # the first pass: the mask must mark each of them.
+    out = forecaster(trained, 16).b4(contexts(2, 16))
+    assert out.shape == (2, len(TB.QUANTILES), HORIZON, 1) and np.isfinite(out).all()
+
+
+def test_a_resume_refuses_the_scores_of_another_context(trained, tmp_path):
+    out = tmp_path / "scores"
+    out.mkdir()
+    (out / "context.txt").write_text("4096\n")
+    with pytest.raises(SystemExit, match="a context of 4096 values, not 1024"):
+        score.main(["--backbone", str(trained / "t_final.pth"), "--head", str(trained / "h_final.pth"),
+                    "--context", "1024", "--resume", "--out", str(out), "--data", str(tmp_path), "--device", "cpu"])
+    score.check_context(str(out), 1024, resume=False)   # a new score of the folder writes its own context
+    assert (out / "context.txt").read_text() == "1024\n"

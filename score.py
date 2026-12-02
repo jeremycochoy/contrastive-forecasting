@@ -98,6 +98,17 @@ COLUMNS = ["MSE[mean]", "MSE[0.5]", "MAE[0.5]", "MASE[0.5]", "MAPE[0.5]", "sMAPE
            "RMSE[mean]", "NRMSE[mean]", "ND[0.5]", "mean_weighted_sum_quantile_loss"]
 
 
+def check_context(out, context, resume):
+    """<out>/context.txt holds the values of the context of the scores in <out>. A --resume keeps the rows of <out>:
+    stop when they come from another context. Then write the context of this score."""
+    path = os.path.join(out, "context.txt")
+    before = open(path).read().strip() if os.path.exists(path) else None
+    if resume and before not in (None, str(context)):
+        raise SystemExit(f"{out} holds the scores of a context of {before} values, not {context}: give another --out")
+    with open(path, "w") as f:
+        f.write(f"{context}\n")
+
+
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--backbone", required=True, help="a save of train.py")
@@ -349,6 +360,7 @@ def main(argv=None):
     os.environ["GIFT_EVAL"] = args.data   # the library reads its folder from this variable
     fast_gluonts()
     os.makedirs(args.out, exist_ok=True)
+    check_context(args.out, args.context or backbone.window * P, args.resume)
     path = os.path.join(args.out, "all_results.csv")
     scores = read_scores(path) if args.resume and os.path.exists(path) else {}
     with open(path, "a" if scores else "w", newline="") as f:

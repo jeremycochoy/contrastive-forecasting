@@ -273,7 +273,8 @@ last N values. N is a multiple of 16, up to the window of the backbone, and `--c
 and `summary.txt`. `summary.txt` gives GM-MASE and GM-CRPS, each divided by the seasonal naive of
 `paper/data/gift_eval/seasonal_naive.csv`. It gives them for the 97 configurations, then for the 55
 short, the 21 medium and the 21 long terms. After a stop, `--resume` keeps the rows of
-`all_results.csv` and scores the other configurations.
+`all_results.csv` and scores the other configurations. The folder keeps the context of its scores in
+`context.txt`, and `--resume` stops on a folder of another context: give each context its own `--out`.
 
 With a Timestral backbone, B4 reads at most the last T latents, with T the patches of its window
 (64 at 1,024 values). With `--query-tokens`, a pass puts min(K, the latents left) query tokens after
