@@ -1,3 +1,9 @@
 run,stop_k,decode,score_sha,gm_mase,gm_crps,configs,short_gm_mase,short_gm_crps,medium_gm_mase,medium_gm_crps,long_gm_mase,long_gm_crps
 timestral_query_align,10,advance,f1038995,0.8449,0.6057,97,0.7678,0.5681,0.9443,0.6559,0.9714,0.6613
 timestral_query_align,10,b4,f1038995,0.8729,0.6098,97,0.7678,0.5681,1.0027,0.6618,1.0634,0.6762
+timestral_query_align,25,advance,f1038995,0.8483,0.6115,97,0.7544,0.5574,0.9795,0.6859,0.9989,0.6949
+timestral_query_align,25,b4,f1038995,0.8627,0.6172,97,0.7544,0.5574,0.9944,0.6929,1.0637,0.7181
+timestral_query_align,50,advance,f1038995,0.8552,0.6102,97,0.7635,0.558,0.9839,0.6853,1.0005,0.6865
+timestral_query_align,50,b4,f1038995,0.8666,0.6167,97,0.7635,0.558,0.9931,0.6895,1.0536,0.717
+timestral_query_align,75,advance,f1038995,0.8594,0.62,97,0.7569,0.5571,0.9952,0.7029,1.0349,0.7237
+timestral_query_align,75,b4,f1038995,0.8591,0.6118,97,0.7569,0.5571,0.9745,0.6704,1.0551,0.7138

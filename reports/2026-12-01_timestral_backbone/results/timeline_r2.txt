@@ -1,0 +1,25 @@
+# Estimated times (UTC) of the next events of run 2 and of the last jobs of run 1, 2026-12-02 08:42 UTC (scripts/box/timeline_r2.py): the GPU shared in equal parts,
+# run 2 at step 2000, 2.20 steps/s next to one head (4.4 alone); head 2.83 steps/s next to the trainer (5.66 alone); a score 2.8 min of the GPU alone (round 1); the run 1 100k head at 2500 of 30000 steps.
+Wed 09:42 UTC  run 2: 10k save
+Wed 12:14 UTC  run 1: 100k head
+Wed 12:23 UTC  run 1: 100k score 1 of 2
+Wed 12:31 UTC  run 1: 100k score 2 of 2
+Wed 12:32 UTC  run 2: 25k save
+Wed 14:07 UTC  run 2: 10k head
+Wed 14:15 UTC  run 2: 10k score 1 of 2
+Wed 14:23 UTC  run 2: 10k score 2 of 2
+Wed 16:06 UTC  run 2: 25k head
+Wed 16:12 UTC  run 2: 25k score 1 of 2
+Wed 16:17 UTC  run 2: 25k score 2 of 2
+Wed 16:18 UTC  run 2: 50k save
+Wed 19:15 UTC  run 2: 50k head
+Wed 19:20 UTC  run 2: 50k score 1 of 2
+Wed 19:26 UTC  run 2: 50k score 2 of 2
+Wed 19:27 UTC  run 2: 75k save
+Wed 22:23 UTC  run 2: 75k head
+Wed 22:29 UTC  run 2: 75k score 1 of 2
+Wed 22:35 UTC  run 2: 75k score 2 of 2
+Wed 22:35 UTC  run 2: 100k save
+Thu 00:04 UTC  run 2: 100k head
+Thu 00:07 UTC  run 2: 100k score 1 of 2
+Thu 00:09 UTC  run 2: 100k score 2 of 2

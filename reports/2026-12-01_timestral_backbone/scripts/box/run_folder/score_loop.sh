@@ -5,7 +5,9 @@
 # eval/<k>k/<decode>_<sha8 of SCORE_CODE>/:
 #   python3 score.py --backbone <save> --head <head>_final.pth [--decode <decode>] --out <that folder>/gift_eval_results
 # (--decode only with DECODE_FLAG=1; GIFT_EVAL is the GIFT-Eval data of the box). One score at one
-# time, then it reads score.env again. A score has 3 tries (a later try adds --resume). The result
+# time on the box: a score starts only when 2 counts 90 s apart find no score.py of any run on the box
+# (run 2 of cf#513 scores next to the last scores of run 1, whose loop does not count). Then it reads
+# score.env again. A score has 3 tries (a later try adds --resume). The result
 # goes to results/score_<save>_<decode>_<sha8>.txt and to the log. The file score_stop ends the loop.
 #   cd <run folder> && setsid -f nohup bash score_loop.sh >> logs/score_loop.log 2>&1 < /dev/null
 set -uo pipefail
@@ -26,14 +28,23 @@ next_score() {  # "k decode save head out" of the first score to make, or nothin
     done
   done
 }
+box_scores() {  # the count of the scores on the box, of all runs
+  pgrep -c -f 'python3 .*/[s]core[.]py ' || true
+}
 mkdir -p "$R/eval" "$R/results"
 log "start: $RUN, stops $STOPS"
-failed=""
+waiting=""
 while [ ! -e "$R/score_stop" ]; do
   source "$R/score.env"
   SHA=$(basename "$SCORE_CODE"); SHA=${SHA#code_}; SHA=${SHA:0:8}
+  k=""; d=""; save=""; head=""; out=""
   read -r k d save head out < <(next_score) || true
   if [ -z "${out:-}" ]; then sleep 60; continue; fi
+  if [ "$(box_scores)" -gt 0 ] || { sleep 90; [ "$(box_scores)" -gt 0 ]; }; then
+    [ "$waiting" = "$out" ] || log "${k}k $d $SHA: a score of another run runs on the box: wait"
+    waiting=$out; sleep 60; continue
+  fi
+  waiting=""
   mkdir -p "$out"
   t=$(( $(cat "$out/tries" 2> /dev/null || echo 0) + 1 )); echo "$t" > "$out/tries"
   flags=""; [ "$DECODE_FLAG" = 1 ] && flags="--decode $d"; [ "$t" -gt 1 ] && flags="$flags --resume"

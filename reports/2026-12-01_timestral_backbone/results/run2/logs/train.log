@@ -1,0 +1,10 @@
+2026-12-02T08:24:25Z run.sh: python3 /workspace/cf513/code_f7afc6e3/train.py --arch timestral --query-tokens --loss contrastive --run-name timestral_query_tau03  (threads 4)
+timestral_query_tau03: 17,990,475 parameters, 166000 steps of 204 real + 0 forked ARMA + 26 composite + 26 crossfade + 0 triplet rows, loss contrastive
+[    200] loss=80.7602  lr=2e-05  1.08 steps/s  step=926ms  ETA 42.8h
+  -> saved checkpoints/timestral_query_tau03_0k.pth
+[    400] loss=61.6604  lr=4e-05  2.15 steps/s  step=462ms  ETA 21.4h
+[    600] loss=53.9919  lr=6e-05  2.24 steps/s  step=444ms  ETA 20.5h
+[    800] loss=49.2953  lr=8e-05  2.21 steps/s  step=450ms  ETA 20.7h
+[   1000] loss=49.9615  lr=0.0001  2.22 steps/s  step=448ms  ETA 20.6h
+  -> saved checkpoints/timestral_query_tau03_1k.pth
+[   1200] loss=48.8909  lr=0.00012  2.19 steps/s  step=453ms  ETA 20.9h

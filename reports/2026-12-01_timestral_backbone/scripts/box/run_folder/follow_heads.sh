@@ -3,7 +3,9 @@
 # whole save of the stop, then train the head of #486 on it, from heads/ of this folder:
 #   python3 train_head.py --backbone <save> --head resblock
 #   (the defaults: 30,000 steps, batch 256, head seed 20260722; the head code is CODE of run.env)
-# At most MAX_HEADS heads train at one time, so the head of a stop can overlap the next stop. A head
+# At most MAX_HEADS heads train at one time on the box, so the head of a stop can overlap the next stop.
+# The limit counts the heads of all runs of the box (run 2 of cf#513 trains next to the last heads of
+# run 1): a new head waits while MAX_HEADS train_head.py processes run on the box. A head
 # has 3 tries. A head that ends writes heads/<k>k.done ("save <path>", "head <path>"): score_loop.sh
 # reads it. The heads stay in heads/checkpoints/ (the puller copies the finals to elisa and S3).
 #   cd <run folder> && setsid -f nohup bash follow_heads.sh >> logs/follow_heads.log 2>&1 < /dev/null
@@ -17,6 +19,9 @@ save_of() {  # the whole save of stop $1 (the newest start), or nothing
   for f in $(ls -r "$R"/checkpoints/"$RUN"_r[0-9]*_"$k"k_optimizer.pth 2> /dev/null) "$R/checkpoints/${RUN}_${k}k_optimizer.pth"; do
     [ -e "$f" ] && { echo "${f%_optimizer.pth}.pth"; return; }
   done
+}
+box_heads() {  # the count of the head trainers on the box, of all runs
+  pgrep -c -f 'python3 .*/[t]rain_head[.]py ' || true
 }
 head_job() {  # the head of the save $2 of stop $1
   local k=$1 save=$2 name t head=""
@@ -34,14 +39,19 @@ head_job() {  # the head of the save $2 of stop $1
   log "${k}k: head done: $head"
 }
 mkdir -p "$R/heads"
-log "start: $RUN, stops $STOPS, at most $MAX_HEADS heads at one time"
+log "start: $RUN, stops $STOPS, at most $MAX_HEADS heads at one time on the box"
 for k in $STOPS; do
   [ -s "$R/heads/${k}k.done" ] && { log "${k}k: done before"; continue; }
   until save=$(save_of "$k"); [ -n "$save" ]; do sleep 30; done
   sleep 20   # the trainer writes the optimizer file after the backbone
   log "${k}k: save $save"
   while [ "$(jobs -rp | wc -l)" -ge "$MAX_HEADS" ]; do sleep 30; done
+  if [ "$(box_heads)" -ge "$MAX_HEADS" ]; then
+    log "${k}k: $MAX_HEADS heads train on the box: wait"
+    while [ "$(box_heads)" -ge "$MAX_HEADS" ]; do sleep 30; done
+  fi
   head_job "$k" "$save" &
+  sleep 60   # the python3 process of the head starts before the next count
 done
 wait
 log "end: all stops"

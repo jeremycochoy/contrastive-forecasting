@@ -7,6 +7,9 @@
 #      of the tools goes to the run folder (md5 check), score.env gets SCORE_CODE, DECODES and
 #      DECODE_FLAG=1 (a new file, then a rename), and the loop starts again. The copies on elisa
 #      ($CF/box_train/<run>) get the same 2 files.
+# The score loop of the run is the session leader "bash score_loop.sh" with the run folder as its
+# folder: the script stops no loop of another run of the box. When no loop of the run runs (a run
+# that start_run.sh did not start yet), the script changes the 2 files and starts no loop.
 #   BOX=root@<ip> BOX_PORT=<port> RUN=<run> SCORE=code_<sha8> DECODES="b4 advance" bash switch_score_code.sh
 set -uo pipefail
 BOX="${BOX:?}"; PORT="${BOX_PORT:?}"; RUN="${RUN:?}"; SCORE="${SCORE:?}"; DECODES="${DECODES:?}"
@@ -28,9 +31,17 @@ a=$(cd "$CF/$SCORE" && bash -c "$SUMS"); b=$(x "cd $H/$SCORE && $SUMS")
 [ -n "$b" ] && [ "$a" = "$b" ] || fail "$H/$SCORE md5 MISMATCH $a $b"
 log "$H/$SCORE md5 match $a (commit $(git -C "$CF/$SCORE" rev-parse HEAD))"
 [ "$(x "pgrep -c -f 'python3 .*[s]core[.]py --backbone $R/' || true")" = 0 ] || fail "a score of $RUN runs: try again later"
-x "pkill -f '^bash score_loop.sh' -n; sleep 1; pgrep -c -f '^bash score_loop.sh' || true" | tail -n 1 | grep -qx 0 \
-  || fail "the score loop still runs (or another run has one: stop by PID)"
-log "score loop stopped"
+loop_of_run() {  # the PID of the score loop of the run folder $R, or nothing
+  x "for p in \$(pgrep -f '^bash score_loop.sh'); do [ \"\$(readlink /proc/\$p/cwd)\" = '$R' ] && [ \"\$(ps -o sid= -p \$p | tr -d ' ')\" = \"\$p\" ] && echo \$p; done; true"
+}
+pid=$(loop_of_run)
+if [ -n "$pid" ]; then
+  x "kill $pid; sleep 1"
+  [ -z "$(loop_of_run)" ] || fail "the score loop $pid of $RUN still runs"
+  log "score loop $pid of $RUN stopped"
+else
+  log "no score loop of $RUN runs: the files change, and no loop starts"
+fi
 cp "$HERE/run_folder/score_loop.sh" "$CF/box_train/$RUN/score_loop.sh"
 printf '# cf#513, %s: the score code and the decodes of score_loop.sh, read again at each pass. The results go\n# to eval/<k>k/<decode>_<sha8 of SCORE_CODE>/gift_eval_results/ (--out). DECODE_FLAG=1 gives score.py --decode <decode>.\nSCORE_CODE=%s\nDECODES="%s"\nDECODE_FLAG=1\n' \
   "$(date -u +%FT%TZ)" "$H/$SCORE" "$DECODES" > "$CF/box_train/$RUN/score.env"
@@ -40,6 +51,8 @@ for f in score_loop.sh score.env; do
   x "mv $R/$f.new $R/$f" || fail "mv of $f failed"
   log "$R/$f md5 match"
 done
-x "cd $R && setsid -f nohup bash score_loop.sh >> logs/score_loop.log 2>&1 < /dev/null"; sleep 3
-log "score loop started again: $(x "pgrep -f '^bash score_loop.sh' -n")"
+if [ -n "$pid" ]; then
+  x "cd $R && setsid -f nohup bash score_loop.sh >> logs/score_loop.log 2>&1 < /dev/null"; sleep 3
+  log "score loop of $RUN started again: $(loop_of_run)"
+fi
 x "cat $R/score.env | grep -v '^#'"

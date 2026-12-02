@@ -1,1 +1,3 @@
 2026-12-01T20:02:55Z stop_at: waiting for the 100k save of timestral_query_align
+2026-12-02T08:23:44Z stop_at: timestral_query_align_100k.pth and its optimizer file load (step 100000): stop file written, SIGTERM to the trainer 3708
+2026-12-02T08:24:14Z stop_at: end

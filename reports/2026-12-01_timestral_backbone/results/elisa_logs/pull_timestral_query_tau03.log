@@ -1,0 +1,6 @@
+2026-12-02T08:24:41Z start: timestral_query_tau03 from cf-513 (63561833), stops 10 25 50 75 100
+/home/jupyter/cf_runs/cf-513/tools_r3/pull_box.sh: line 44: /home/jupyter/cf_runs/cf-513/timestral_query_tau03/s3_box_record.tsv: No such file or directory
+2026-12-02T08:25:15Z poll: 0 scores, 0 heads on elisa, 0 S3 objects
+2026-12-02T08:35:43Z timestral_query_tau03: timestral_query_tau03_0k.pth: in S3, ETag 8d7cd84572a2325f81b146f1fe049296 = the box file
+2026-12-02T08:35:59Z timestral_query_tau03: timestral_query_tau03_1k.pth: in S3, ETag d1bfbd3dbb98960c658a814a3a87a484 = the box file
+2026-12-02T08:36:26Z poll: 0 scores, 0 heads on elisa, 2 S3 objects

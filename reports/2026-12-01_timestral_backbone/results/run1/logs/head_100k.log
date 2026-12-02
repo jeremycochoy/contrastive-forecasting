@@ -1,0 +1,4 @@
+timestral_query_align_100k_resblock: resblock head, 6,699,872 parameters, 30000 steps of 256 windows
+[   500] loss=0.1299  lr=0.000249  1.89 steps/s  ETA 4.3h
+[  1000] loss=0.1257  lr=0.0005  2.81 steps/s  ETA 2.9h
+[  1500] loss=0.1175  lr=0.0005  2.83 steps/s  ETA 2.8h
