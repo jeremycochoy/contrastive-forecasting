@@ -1,0 +1,13 @@
+# The resblock head, 200 steps on smoke_dhf8_align_2k.pth (GPU 1 of elisa, fp16 pass), then B4 on 3 configurations.
+$ python3 train_head.py --backbone ../smoke_dhf8_align_2k.pth --steps 200 --log-every 50 --save-every 1000000 --save-dir ../heads
+step,loss,hf_rows_consumed
+1,0.33600491285324097,256
+50,0.23667317628860474,12800
+100,0.23092852532863617,25600
+150,0.21051649749279022,38400
+200,0.2071903944015503,51200
+$ python3 score.py --backbone ../smoke_dhf8_align_2k.pth --head ../heads/smoke_dhf8_align_2k_resblock_final.pth --configs '^(m4_hourly/short|bizitobs_application/long|bizitobs_service/long)$' --out ../eval_check
+dataset,eval_metrics/MSE[0.5],eval_metrics/MAE[0.5],eval_metrics/ND[0.5]
+bizitobs_application/10S/long,28188713.210140314,3251.274912126329,0.1253886776434808
+bizitobs_service/10S/long,216813.85730585552,166.05993508519163,0.12302250871379582
+m4_hourly/H/short,5226223.606343576,377.378166075202,0.05152044943081737

@@ -1,0 +1,4 @@
+old_align: 17,990,475 parameters, 166000 steps of 204 real + 0 forked ARMA + 26 composite + 26 crossfade + 0 triplet rows, loss align
+[    100] loss=99.5809  lr=1e-05  0.95 steps/s  step=1051ms  ETA 48.6h
+[    200] loss=77.6419  lr=2e-05  1.32 steps/s  step=753ms  ETA 34.8h
+[    300] loss=61.2445  lr=3e-05  1.32 steps/s  step=756ms  ETA 34.9h
