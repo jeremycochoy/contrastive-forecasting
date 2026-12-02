@@ -1,1 +1,3 @@
 2026-12-02T08:24:31Z heads: start: timestral_query_tau03, stops 10 25 50 75 100, at most 2 heads at one time on the box
+2026-12-02T09:42:52Z heads: 10k: save /workspace/cf513/timestral_query_tau03/checkpoints/timestral_query_tau03_10k.pth
+2026-12-02T09:42:52Z heads: 10k: try 1: train_head.py --backbone /workspace/cf513/timestral_query_tau03/checkpoints/timestral_query_tau03_10k.pth --head resblock

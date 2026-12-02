@@ -17,3 +17,6 @@
 2026-12-02T08:15:19Z heads: 75k: head done: /workspace/cf513/timestral_query_align/heads/checkpoints/timestral_query_align_75k_resblock_final.pth
 2026-12-02T08:24:14Z heads: 100k: save /workspace/cf513/timestral_query_align/checkpoints/timestral_query_align_100k.pth
 2026-12-02T08:24:14Z heads: 100k: try 1: train_head.py --backbone /workspace/cf513/timestral_query_align/checkpoints/timestral_query_align_100k.pth --head resblock
+2026-12-02T12:10:55Z heads: 100k: try 1: exit code 0
+2026-12-02T12:10:55Z heads: 100k: head done: /workspace/cf513/timestral_query_align/heads/checkpoints/timestral_query_align_100k_resblock_final.pth
+2026-12-02T12:10:55Z heads: end: all stops

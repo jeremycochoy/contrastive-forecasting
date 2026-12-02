@@ -29,3 +29,4 @@
 2026-12-02 08:24:14	manual/cf_runs/cf-513/timestral_query_align/ckpt/timestral_query_align_100k.pth
 2026-12-02 08:24:32	manual/cf_runs/cf-513/timestral_query_align/ckpt/timestral_query_align_100k_optimizer.pth
 2026-12-02 08:24:47	manual/cf_runs/cf-513/timestral_query_align/heads/timestral_query_align_75k_resblock_final.pth
+2026-12-02 12:19:45	manual/cf_runs/cf-513/timestral_query_align/heads/timestral_query_align_100k_resblock_final.pth

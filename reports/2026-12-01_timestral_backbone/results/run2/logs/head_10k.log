@@ -1,0 +1,37 @@
+timestral_query_tau03_10k_resblock: resblock head, 6,699,872 parameters, 30000 steps of 256 windows
+[   500] loss=0.1405  lr=0.000249  1.54 steps/s  ETA 5.3h
+[  1000] loss=0.1359  lr=0.0005  1.87 steps/s  ETA 4.3h
+[  1500] loss=0.1295  lr=0.0005  1.87 steps/s  ETA 4.2h
+[  2000] loss=0.1296  lr=0.000499  1.87 steps/s  ETA 4.2h
+[  2500] loss=0.1304  lr=0.000497  1.87 steps/s  ETA 4.1h
+[  3000] loss=0.1247  lr=0.000495  1.87 steps/s  ETA 4.0h
+[  3500] loss=0.1329  lr=0.000492  1.87 steps/s  ETA 3.9h
+[  4000] loss=0.1296  lr=0.000488  1.87 steps/s  ETA 3.9h
+[  4500] loss=0.1207  lr=0.000484  1.87 steps/s  ETA 3.8h
+[  5000] loss=0.1302  lr=0.000479  1.87 steps/s  ETA 3.7h
+  -> saved checkpoints/timestral_query_tau03_10k_resblock_5k.pth
+[  5500] loss=0.1309  lr=0.000474  1.87 steps/s  ETA 3.6h
+[  6000] loss=0.1241  lr=0.000468  1.87 steps/s  ETA 3.6h
+[  6500] loss=0.1285  lr=0.000461  1.87 steps/s  ETA 3.5h
+[  7000] loss=0.1301  lr=0.000454  1.87 steps/s  ETA 3.4h
+[  7500] loss=0.1263  lr=0.000447  1.87 steps/s  ETA 3.3h
+[  8000] loss=0.1372  lr=0.000438  1.87 steps/s  ETA 3.3h
+[  8500] loss=0.1270  lr=0.00043  1.87 steps/s  ETA 3.2h
+[  9000] loss=0.1281  lr=0.000421  1.87 steps/s  ETA 3.1h
+[  9500] loss=0.1225  lr=0.000411  1.87 steps/s  ETA 3.0h
+[ 10000] loss=0.1337  lr=0.000401  1.87 steps/s  ETA 3.0h
+  -> saved checkpoints/timestral_query_tau03_10k_resblock_10k.pth
+[ 10500] loss=0.1299  lr=0.000391  1.87 steps/s  ETA 2.9h
+[ 11000] loss=0.1317  lr=0.00038  1.87 steps/s  ETA 2.8h
+[ 11500] loss=0.1397  lr=0.000369  1.87 steps/s  ETA 2.7h
+[ 12000] loss=0.1263  lr=0.000358  1.87 steps/s  ETA 2.7h
+[ 12500] loss=0.1280  lr=0.000347  1.87 steps/s  ETA 2.6h
+[ 13000] loss=0.1197  lr=0.000335  1.87 steps/s  ETA 2.5h
+[ 13500] loss=0.1229  lr=0.000323  1.87 steps/s  ETA 2.4h
+[ 14000] loss=0.1271  lr=0.000311  1.87 steps/s  ETA 2.4h
+[ 14500] loss=0.1268  lr=0.000299  1.87 steps/s  ETA 2.3h
+[ 15000] loss=0.1294  lr=0.000287  1.87 steps/s  ETA 2.2h
+  -> saved checkpoints/timestral_query_tau03_10k_resblock_15k.pth
+[ 15500] loss=0.1171  lr=0.000275  1.87 steps/s  ETA 2.2h
+[ 16000] loss=0.1321  lr=0.000263  1.87 steps/s  ETA 2.1h
+[ 16500] loss=0.1237  lr=0.000251  2.15 steps/s  ETA 1.7h

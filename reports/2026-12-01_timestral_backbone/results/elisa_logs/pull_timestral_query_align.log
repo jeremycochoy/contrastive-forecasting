@@ -105,3 +105,25 @@
 2026-12-02T08:24:47Z timestral_query_align: timestral_query_align_100k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_query_align/ckpt/timestral_query_align_75k_optimizer.pth']
 2026-12-02T08:25:16Z poll: 7 scores, 4 heads on elisa, 31 S3 objects
 2026-12-02T08:35:52Z poll: 8 scores, 4 heads on elisa, 31 S3 objects
+2026-12-02T08:46:27Z poll: 8 scores, 4 heads on elisa, 31 S3 objects
+2026-12-02T08:57:02Z poll: 8 scores, 4 heads on elisa, 31 S3 objects
+2026-12-02T09:07:38Z poll: 8 scores, 4 heads on elisa, 31 S3 objects
+2026-12-02T09:18:53Z poll: 8 scores, 4 heads on elisa, 31 S3 objects
+2026-12-02T09:29:29Z poll: 8 scores, 4 heads on elisa, 31 S3 objects
+2026-12-02T09:40:04Z poll: 8 scores, 4 heads on elisa, 31 S3 objects
+2026-12-02T09:50:39Z poll: 8 scores, 4 heads on elisa, 31 S3 objects
+2026-12-02T10:01:15Z poll: 8 scores, 4 heads on elisa, 31 S3 objects
+2026-12-02T10:11:51Z poll: 8 scores, 4 heads on elisa, 31 S3 objects
+2026-12-02T10:22:27Z poll: 8 scores, 4 heads on elisa, 31 S3 objects
+2026-12-02T10:33:03Z poll: 8 scores, 4 heads on elisa, 31 S3 objects
+2026-12-02T10:43:38Z poll: 8 scores, 4 heads on elisa, 31 S3 objects
+2026-12-02T10:54:13Z poll: 8 scores, 4 heads on elisa, 31 S3 objects
+2026-12-02T11:04:49Z poll: 8 scores, 4 heads on elisa, 31 S3 objects
+2026-12-02T11:15:24Z poll: 8 scores, 4 heads on elisa, 31 S3 objects
+2026-12-02T11:25:59Z poll: 8 scores, 4 heads on elisa, 31 S3 objects
+2026-12-02T11:36:35Z poll: 8 scores, 4 heads on elisa, 31 S3 objects
+2026-12-02T11:47:30Z poll: 8 scores, 4 heads on elisa, 31 S3 objects
+2026-12-02T11:58:45Z poll: 8 scores, 4 heads on elisa, 31 S3 objects
+2026-12-02T12:09:20Z poll: 8 scores, 4 heads on elisa, 31 S3 objects
+2026-12-02T12:19:45Z timestral_query_align: timestral_query_align_100k_resblock_final.pth: in S3, ETag b979b4f34eb0e2e4e42b04530460d32d = the box file
+2026-12-02T12:20:06Z poll: 9 scores, 5 heads on elisa, 32 S3 objects

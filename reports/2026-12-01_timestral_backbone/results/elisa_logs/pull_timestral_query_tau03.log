@@ -4,3 +4,35 @@
 2026-12-02T08:35:43Z timestral_query_tau03: timestral_query_tau03_0k.pth: in S3, ETag 8d7cd84572a2325f81b146f1fe049296 = the box file
 2026-12-02T08:35:59Z timestral_query_tau03: timestral_query_tau03_1k.pth: in S3, ETag d1bfbd3dbb98960c658a814a3a87a484 = the box file
 2026-12-02T08:36:26Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-02T08:47:01Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-02T08:57:42Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-02T09:08:09Z timestral_query_tau03: timestral_query_tau03_5k.pth: in S3, ETag fb1b452a05d964ecac88cbe06fbafb7a = the box file
+2026-12-02T09:08:33Z poll: 0 scores, 0 heads on elisa, 3 S3 objects
+2026-12-02T09:19:23Z poll: 0 scores, 0 heads on elisa, 3 S3 objects
+2026-12-02T09:29:58Z poll: 0 scores, 0 heads on elisa, 3 S3 objects
+2026-12-02T09:40:33Z poll: 0 scores, 0 heads on elisa, 3 S3 objects
+2026-12-02T09:50:59Z timestral_query_tau03: timestral_query_tau03_10k.pth: in S3, ETag 711f8fd674a7eb66e3d0531a81a44441 = the box file
+2026-12-02T09:51:17Z timestral_query_tau03: timestral_query_tau03_10k_optimizer.pth: in S3, ETag 056954931d70285fb3e8f213ab2c38d4 = the box file
+2026-12-02T09:51:43Z poll: 0 scores, 0 heads on elisa, 5 S3 objects
+2026-12-02T10:02:19Z poll: 0 scores, 0 heads on elisa, 5 S3 objects
+2026-12-02T10:12:56Z poll: 0 scores, 0 heads on elisa, 5 S3 objects
+2026-12-02T10:23:33Z poll: 0 scores, 0 heads on elisa, 5 S3 objects
+client_loop: send disconnect: Broken pipe
+rsync: connection unexpectedly closed (104566 bytes received so far) [receiver]
+rsync error: error in rsync protocol data stream (code 12) at io.c(262) [receiver=3.2.8]
+rsync: connection unexpectedly closed (99 bytes received so far) [generator]
+rsync error: unexplained error (code 255) at io.c(262) [generator=3.2.8]
+rsync: [generator] write error: Broken pipe (32)
+2026-12-02T10:34:14Z pull of checkpoints failed (rc 255)
+2026-12-02T10:34:53Z poll: 0 scores, 0 heads on elisa, 5 S3 objects
+2026-12-02T10:45:22Z timestral_query_tau03: timestral_query_tau03_15k.pth: in S3, ETag cccf8868102300d5b01ab540003295a7 = the box file
+2026-12-02T10:45:48Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-02T10:56:39Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-02T11:07:16Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-02T11:17:53Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-02T11:28:29Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-02T11:38:56Z timestral_query_tau03: timestral_query_tau03_20k.pth: in S3, ETag a3ca49afb621b652ed17e2edc9cd2437 = the box file
+2026-12-02T11:39:24Z poll: 0 scores, 0 heads on elisa, 7 S3 objects
+2026-12-02T11:50:00Z poll: 0 scores, 0 heads on elisa, 7 S3 objects
+2026-12-02T12:00:37Z poll: 0 scores, 0 heads on elisa, 7 S3 objects
+2026-12-02T12:11:14Z poll: 0 scores, 0 heads on elisa, 7 S3 objects

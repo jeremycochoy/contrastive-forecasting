@@ -34,7 +34,7 @@ def run_scores(run_dir):
                                       text, re.M)}
         if "MASE" in gm and "CRPS" in gm:
             out.append((k, decode, sha, gm["MASE"][0], gm["CRPS"][0], gm["MASE"][1], terms))
-    return out
+    return sorted(out, key=lambda r: (r[0], r[1], r[2]))
 
 
 def main():
