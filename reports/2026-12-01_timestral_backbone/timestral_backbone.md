@@ -101,7 +101,7 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 - The `--arch timestral` option uses asinh input scaling, a sliding mean, Timestral blocks (RMSNorm, RoPE, attention gate, SwiGLU), our kernel-3 convolution, Timestral normalization, and 21 quantiles.
 - Options for individual model components: `--patch-embedding`, `--norm`, `--qk-norm`, `--attn-out-norm`, `--block-norm`, `--ffn`, `--dropout`, `--dropkey`, `--time-scale-embedding`, `--mup`.
 - `--query-tokens` uses learned query vectors: random blocks of 1 to `--forecast-block` patches cover each window. The default block limit is 12.5 % of the window's patches. L_align and the joint loss each have one term over all query tokens.
-- `--window 4096` trains on rows of 4,096 values and runs the attention with the fused kernel (`results/window4096/memory_speed_fused.txt`).
+- `--window 4096` trains on rows of 4,096 values. From code `76227923` on, the time attention uses a fused kernel at each window, with the same math (`results/window4096/parity_fused.txt`, `results/window4096/memory_speed_fused.txt`).
 - Default settings for all training runs: no DropKey, no time-scale embedding, and the resblock reconstruction head.
 
 ## Training servers and checkpoints
