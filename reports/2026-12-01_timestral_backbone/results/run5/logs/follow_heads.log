@@ -1,0 +1,5 @@
+2026-12-03T00:33:20Z heads: start: timestral_w4096_align, stops 10 25 50 75 100, at most 1 heads at one time on the box
+2026-12-03T04:53:12Z heads: 10k: save /workspace/cf513/timestral_w4096_align/checkpoints/timestral_w4096_align_10k.pth
+2026-12-03T04:53:12Z heads: 10k: try 1: train_head.py --backbone /workspace/cf513/timestral_w4096_align/checkpoints/timestral_w4096_align_10k.pth --head resblock
+2026-12-03T08:16:22Z heads: 10k: try 1: exit code 0
+2026-12-03T08:16:22Z heads: 10k: head done: /workspace/cf513/timestral_w4096_align/heads/checkpoints/timestral_w4096_align_10k_resblock_final.pth
