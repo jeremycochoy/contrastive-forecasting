@@ -1,6 +1,6 @@
 # The Timestral backbone with L_align and a window of 4,096 values gives the best GM-MASE and GM-CRPS of this experiment
 
-With a window of 4,096 values and L_align, the Timestral backbone scores GM-MASE 0.829 and GM-CRPS 0.570 at 10k steps: the best scores of this experiment, below the window 1,024 runs at each of their stops. The distance to our best Timestral-5M training is 0.029 / 0.029 (GM-MASE / GM-CRPS), and to the released Timestral-5M 0.114 / 0.083.
+At 10k steps, Timestral with L_align and a 4,096-value window has the experiment's lowest GM-MASE and GM-CRPS, below all 1,024-value results. Our best Timestral-5M training scores 0.029 lower on both metrics, while released Timestral-5M scores 0.114 lower on GM-MASE and 0.083 lower on GM-CRPS.
 
 ![](plots/scores_by_term.png)
 *GM-MASE and GM-CRPS at each stop, for all configurations and for each term, with the window 4,096 runs at their first stop (10k).*
@@ -17,11 +17,16 @@ With a window of 4,096 values and L_align, the Timestral backbone scores GM-MASE
 
 After the window 1,024 runs, the user chose to repeat both losses from zero with rows of 4,096 values: "It would make sense to redo both with 4096 once they are finished. OK? It may improve the score." and "Our patch are still 16 values." Each run has its 10k scores, and its 25k to 100k stops follow.
 
-Against the same loss at a window of 1,024 values at 10k, the GM-MASE of L_align is 4.5 % lower: 12 to 13 % lower on the medium and long terms (19 of 21 configurations each), 2 % higher on the short term (`results/per_config_10k_run5_run6.txt`). With the last 1,024 values only (`--context 1024`), the gap is 1.1 %: most of the gain needs the longer context.
+At 10k, the 4,096-value L_align run differs from the 1,024-value L_align run in GM-MASE (`results/per_config_10k_run5_run6.txt`):
+- 4.5 % lower overall,
+- 12 to 13 % lower on the medium and long terms, with lower MASE on 19 of 21 configurations in each term,
+- 2 % higher on the short term.
+
+With the last 1,024 values only (`--context 1024`), the gap is 1.1 %: most of the gain needs the longer context.
 
 ## The window 1,024 runs at their 100k stop
 
-L_align has its best GM-MASE, 0.844, at 50k and 75k, and 0.853 / 0.596 at 100k. The joint loss tau 0.3 is worse at each stop after 10k, from 0.895 / 0.621 to 1.085 / 0.774 at 100k, and above dark green from 50k on.
+L_align reaches its lowest GM-MASE at 50k and 75k, then worsens at 100k. For joint loss tau 0.3, both scores worsen at each stop after 10k and exceed dark green (our L_align reference) from 50k onward.
 
 ## The parts of the training loss
 
@@ -41,6 +46,23 @@ The batch contains 204 real, 26 composite and 26 crossfade rows of 1,024 values,
 
 The user stopped the 2 runs with blocks of 1 to 4 patches because the blocks were too short: "we should have potentially full context C (is it 1024 or 4096 ?) divided by 16: so C/16 blocks, so there should be this number minus 1 quries token", and "If you ar enot doing this then likely we have to stop and redo the runs."
 
+## The switch to the fast code
+
+The user: "I think you want to immediately merge the code, then work to write a version of the code identique same numbers but around 10x faster (or at least 2x faster) and benchmark and prov it's faster, then switch the box to this new version of the code." The fast code `0ea3a758` has the same math, with Triton kernels for the series negatives and the SIGReg sums, and compiled layers. The joint loss run changed to the fast code at its 25k save, and the L_align run at its 30k save. Each check ran on the run's RTX 5090, at 256 rows of 4,096 values (`results/speed/switch/switch_summary.tsv`).
+
+| Check at the switch save | Joint loss tau 0.3, at 25k | L_align, at 30k |
+|---|---|---|
+| Gradient difference, fast code against old code | 7.5e-4 | 7.5e-3 |
+| Gradient difference, old code bf16 against fp32 (the bf16 rounding) | 1.4e-3 | 7.3e-3 |
+| Speed of the old code (steps/s, 2 turns) | 0.43, 0.37 | 0.54, 0.53 |
+| Speed of the fast code (steps/s, 2 turns) | 1.60, 1.42 | 2.09, 1.88 |
+| Peak memory of one old-code step (MiB) | 20,140 | 20,136 |
+| Peak memory of one fast-code step (MiB) | 14,390 | 13,860 |
+| First steps after the switch | 600 steps, 0 NaN or infinite values | 718 steps, 0 NaN or infinite values |
+| Mean loss shift after the switch (in old-code standard deviations) | −0.03 | −0.26 |
+
+The gradient difference between the 2 codes has the size of the bf16 rounding of the old code.
+
 ## The score table
 
 Each difference is the run's score minus the mean of dark green (2 seeds) at the same stop. The verdict rule uses training-noise thresholds of 0.0186 for GM-MASE and 0.0105 for GM-CRPS (`results/score_table.txt`). Context 1,024 for a window 4,096 run: the same save, scored with the last 1,024 values (`--context 1024`). The 2 Timestral-5M rows are in value space: the model forecasts the values, not the latents.
@@ -52,6 +74,7 @@ Each difference is the run's score minus the mean of dark green (2 seeds) at the
 | Timestral backbone, joint loss tau 0.3, horizons 1 to 32, window 4,096 | 10k | 4,096 | 0.861 | 0.592 | −0.158 | −0.112 |
 | Timestral backbone, joint loss tau 0.3, horizons 1 to 32, window 4,096 | 10k | 1,024 | 0.877 | 0.605 | −0.142 | −0.099 |
 | Timestral backbone, L_align, horizons 1 to 8 | 50k | 1,024 | 0.844 | 0.591 | −0.106 | −0.072 |
+| Timestral backbone, L_align, horizons 1 to 8 | 75k | 1,024 | 0.844 | 0.589 | −0.102 | −0.073 |
 | Timestral backbone, L_align, horizons 1 to 8 | 100k | 1,024 | 0.853 | 0.596 | −0.090 | −0.066 |
 | Timestral backbone, joint loss tau 0.3, horizons 1 to 8 | 10k | 1,024 | 0.895 | 0.621 | −0.125 | −0.083 |
 | Timestral backbone, joint loss tau 0.3, horizons 1 to 8 | 100k | 1,024 | 1.085 | 0.774 | +0.142 | +0.113 |
@@ -71,8 +94,8 @@ Each difference is the run's score minus the mean of dark green (2 seeds) at the
 | The test suite (code `b08318fa`) | `results/tests_b08318fa.txt` | 83 passed in 45 s, no skip |
 | The test suite (code `76227923`) | `results/tests_76227923.txt` | 103 passed, no skip |
 | First 2,000 training steps of each run | `first_2000_steps.txt` in `results/run3/` to `results/run6/` | 0 NaN or infinite values, weighted components sum to the total loss |
-| The GPU check before each window 4,096 run | `results/run5/gpu_check/gpu_check.txt`, `results/run6/gpu_check/gpu_check.txt` | one training step next to one head step, 256 rows of 4,096 values each: peaks of 28,354 and 28,358 MiB of 32,607 MiB, PASS |
-| The first save (5k) of each window 4,096 run | `results/run5/first_save_check/first_save_check.txt`, `results/run6/first_save_check/first_save_check.txt` | the pair loads, and the raw B4 values are finite at both contexts (0 NaN or infinite values in 854,077,959 values), PASS |
+| The GPU check before each window 4,096 run | `results/run5/gpu_check/gpu_check.txt`, `results/run6/gpu_check/gpu_check.txt` | one backbone training step while head training runs, each with 256 rows of 4,096 values: sums of peak memory use of 28,354 and 28,358 MiB out of 32,607 MiB, PASS |
+| The first save (5k) of each window 4,096 run | `results/run5/first_save_check/first_save_check.txt`, `results/run6/first_save_check/first_save_check.txt` | the backbone and optimizer files load, and the raw B4 values are finite at both contexts (0 NaN or infinite values in 854,077,959 values), PASS |
 
 ## Setup
 
@@ -91,7 +114,7 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
   - Context: 1,024 values (64 patches of 16 values), or 4,096 values (256 patches) with `--window 4096`
   - Learning rate: 1e-3
   - EMA tau: a linear ramp of the teacher momentum from 0.99995 to 1 over `--steps 166000`
-  - Speed of a window 4,096 run: 0.73 steps/s alone on an RTX 5090
+  - Speed of a window 4,096 run with the old code `76227923`: 0.73 steps/s alone on an RTX 5090 (`results/run5/logs/train.log`)
 - Stopped runs: the same commands with run names `timestral_query_align` and `timestral_query_tau03`, using code with blocks of 1 to 4 patches.
 - Scores: at each stop, we train a resblock head and evaluate with B4 on the 97 GIFT-Eval configurations (`results/scores.csv`). Evaluation code: `f1038995` for the stopped runs, `1080cb66` for the runs with horizons 1 to 8, and `76227923` for the window 4,096 runs (the full window and `--context 1024`).
 - Reference scores for dark green (2 seeds), joint loss (tau 0.3), no DropKey, and no time-scale embedding: `reports/2026-11-28_reconstruction_head/results/step4_scores.csv`. Timestral-5M reference scores: `results/timestral_refs.csv`.
@@ -114,4 +137,4 @@ The user put a read token on each server: "Give the box a token. We have two tok
 | cf-513b (vast 63711520) | RTX 5090 | Taiwan | 0.6513 | 0.0013 | joint loss tau 0.3, horizons 1 to 8, steps 1 to 8,670 |
 | cf-513c (vast 63723533) | RTX 5090 | South Korea | 0.5044 | 0.0052 | joint loss tau 0.3, horizons 1 to 8, from its 5k save, then joint loss tau 0.3, horizons 1 to 32, window 4,096 |
 
-S3 files (MD5 matches ETag): `manual/cf_runs/cf-513/<run>/ckpt/` holds each save and the optimizer file of each scored save, and `heads/` holds the resblock head of each save (`results/run3/s3_pair_check_10k.txt`, `results/run3/s3_pair_check_100k.txt`, `results/run4/s3_pair_check_r2_10k.txt`, `results/run4/s3_pair_check_100k.txt`, `results/s3_pair_check_100k.txt`).
+S3 files (MD5 matches ETag): `manual/cf_runs/cf-513/<run>/ckpt/` holds each save, and `heads/` holds the resblock head of each save. For the window 1,024 runs, it also holds the optimizer file of each scored save (`results/run3/s3_pair_check_10k.txt`, `results/run3/s3_pair_check_100k.txt`, `results/run4/s3_pair_check_r2_10k.txt`, `results/run4/s3_pair_check_100k.txt`, `results/s3_pair_check_100k.txt`). For the window 4,096 runs, it keeps the optimizer file of the newest stop and of 100k only (`results/run5/s3_pair_check_25k.txt`, `results/run6/s3_pair_check_25k.txt`).
