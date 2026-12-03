@@ -1,0 +1,5 @@
+# The test suite of 76227923 on elisa (GPU 0 visible, 4 threads), 2026-12-03 09:49 UTC: CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 nice -n 19 /usr/bin/python3 -m pytest tests
+........................................................................ [ 69%]
+...............................                                          [100%]
+103 passed in 410.82s (0:06:50)
+pytest exit code 0
