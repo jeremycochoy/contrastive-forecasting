@@ -141,6 +141,13 @@ def parse_args(argv=None):
     p.add_argument("--warmup", type=int, default=10000)
     p.add_argument("--schedule", choices=("constant", "cosine"))
     p.add_argument("--device", default="cuda")
+    p.add_argument("--compile", choices=("true", "false"),
+                   help="--arch timestral on a GPU: torch.compile of each layer, with the numbers of the layers to the "
+                        "bf16 rounding (default: true with --dropout 0, else false). The first step compiles for about "
+                        "1 minute")
+    p.add_argument("--kernels", choices=("fused", "torch"), default="fused",
+                   help="the series negatives and the sums of SIGReg: fused (the kernels of kernels.py on a GPU, the "
+                        "numbers of torch to the float32 rounding) or torch (the code of loss.py)")
     p.add_argument("--run-name", default="run")
     p.add_argument("--save-dir", default="checkpoints")
     p.add_argument("--save-every", type=int, default=5000)
@@ -163,6 +170,9 @@ def parse_args(argv=None):
                 setattr(a, k, v)
     check_arch(p, a, given)
     check_query_tokens(p, a, given, horizon_flags)
+    if a.compile == "true" and (a.arch != "timestral" or a.dropout > 0):
+        p.error("--compile true needs --arch timestral and --dropout 0: the compiled layers draw other dropout masks")
+    a.compile = a.arch == "timestral" and a.dropout == 0 if a.compile is None else a.compile == "true"
     if a.mix != "paper" and a.triplets:
         p.error("--triplets needs --mix paper")
     if a.mix != "timestral" and (a.composite_ratio or a.crossfade_ratio):
@@ -294,6 +304,8 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args):
     else:
         x_norm, start, no_target = model.rev_norm(x), model.rev_norm.start_mask, None
     zero_pad = M.patch_padding(model.rev_norm.pad_mask, model.W)
+    # The CPU draws the forecast blocks from the first real patches: their copy starts here, before the forward.
+    first = M.HostCopy(TB.first_real(rows_of(zero_pad))) if model.query_tokens else None
     xr = model.inputs(x_norm, freq_ids, seas_ids, freq_embs, seas_embs, pad=model.rev_norm.pad_mask)
     f, h, e = model(xr, zero_pad)
     teacher = model.teacher(xr, zero_pad)
@@ -301,7 +313,7 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args):
     if no_target is not None:
         pad = pad | no_target.expand(-1, pad.shape[1], -1)
     if model.query_tokens:
-        terms, total = pooled_terms(*query_forecasts(model, h, zero_pad), h, teacher, pad, args)
+        terms, total = pooled_terms(*query_forecasts(model, h, zero_pad, first), h, teacher, pad, args)
     else:
         terms, total = horizon_terms(horizon_forecasts(model, f, h, zero_pad, args.horizons), h, teacher, pad, args)
     for name, weight, z in (("sigreg_e", args.sigreg_e, e), ("sigreg_h", args.sigreg_h, h)):
@@ -346,16 +358,21 @@ def horizon_forecasts(model, f, h, zero_pad, horizons):
     return [f] + model.rollout(f, M.window_latent_norm(h, zero_pad), horizons - 1, valid)
 
 
-def query_forecasts(model, h, zero_pad):
+def rows_of(pad):
+    """[B, T, C] -> [B * C, T]: one row for each channel of each window."""
+    return pad.transpose(1, 2).reshape(-1, pad.shape[1])
+
+
+def query_forecasts(model, h, zero_pad, first=None):
     """(f, no_forecast): the query tokens in the layout of the forecast f of our forecaster. One pass
     of random forecast blocks (TimestralBackbone.tiled_queries) gives a query token to each patch
     after the first real patch. It forecasts the latent of its patch from the patches before its
     block. f [B, T, C, H] at patch t is the query token of patch t + 1: thus the losses pair it with
     the teacher latent of patch t + 1, as the forecast f_t of our forecaster. no_forecast [B, T, C]:
-    the patches t with no query token at patch t + 1."""
+    the patches t with no query token at patch t + 1. ``first``: a HostCopy of the first real patch
+    of each row (tiled_queries)."""
     B, T, C, H = h.shape
-    q, _, active = model.tiled_queries(h.transpose(1, 2).reshape(B * C, T, H),
-                                       zero_pad.transpose(1, 2).reshape(B * C, T))
+    q, _, active = model.tiled_queries(h.transpose(1, 2).reshape(B * C, T, H), rows_of(zero_pad), first)
     f = torch.cat([q[:, 1:], q.new_zeros(B * C, 1, H)], dim=1)
     no_forecast = torch.cat([~active[:, 1:], active.new_ones(B * C, 1)], dim=1)
     unflat = lambda t: t.reshape(B, C, T, *t.shape[2:]).transpose(1, 2)
@@ -379,14 +396,29 @@ def pooled_terms(f, no_forecast, h, teacher, pad, args):
     return terms, total
 
 
-def paper_draw(pad):
+def clean_rows(pad):
+    """The count of the rows with no padded patch, on the device of pad."""
+    return (~pad.reshape(pad.shape[0], -1).any(dim=1)).sum()
+
+
+def paper_draw(pad, clean=None):
     """The paper runs logged a diagnostic after each step that drew a permutation of the rows
     with no padded patch, on the device. Keep the draw: the masks of each later step stay those
-    of the paper runs."""
-    clean = int((~pad.reshape(pad.shape[0], -1).any(dim=1)).sum())
+    of the paper runs. ``clean``: the count of these rows (clean_rows), else this function reads it
+    from the device."""
+    clean = int(clean_rows(pad)) if clean is None else clean
     n = clean if clean >= 2 else pad.shape[0]
     if n > 1:
         torch.randperm(n, device=pad.device)
+
+
+def host_values(loss, terms, pad):
+    """(the loss, {term: value}, the count of clean_rows) on the CPU, from one copy: the only wait of the step for
+    the GPU. The values are those of .item()."""
+    names = [k for k, v in terms.items() if torch.is_tensor(v)]
+    parts = [loss.detach()] + [terms[k].detach() for k in names] + [clean_rows(pad)]
+    values = torch.stack([v.double().reshape(()) for v in parts]).tolist()
+    return values[0], {**terms, **dict(zip(names, values[1:-1]))}, int(values[-1])
 
 
 # ----------------------------------------------------------------------------- the value objective
@@ -627,6 +659,8 @@ def build(args, device):
     if args.teacher:
         model.make_teacher()
     model.to(device)
+    if args.compile and device.type == "cuda":
+        M.compile_layers(model)
     groups = {}
     for name, p in model.named_parameters():
         if name.startswith("teacher_"):
@@ -671,6 +705,7 @@ def save(path, model, opt, step, rows, spike_norms):
 
 def main(argv=None):
     args = parse_args(argv)
+    L.KERNELS = args.kernels
     device = torch.device(args.device)
     torch.manual_seed(args.seed)
     torch.cuda.manual_seed_all(args.seed)
@@ -719,13 +754,12 @@ def main(argv=None):
             g["lr"] = lr * g.get("lr_mult", 1.0)
         model.train()
         opt.zero_grad()
-        x, freq_ids, seas_ids = next(batches)
-        freq_ids, seas_ids = freq_ids.to(device), seas_ids.to(device)
+        x, freq_ids, seas_ids = (M.to_device(t, device) for t in next(batches))
         rows_done[0] += rows["real"] * args.channels          # the stream counts windows
         rows_done[1] += (rows["arma"] + rows["composite"]) * args.channels
-        x = sign_flip(x.to(device))
+        x = sign_flip(x)
         x, freq_embs, seas_embs, mix = mixup(x, freq_ids, seas_ids, model, args.mixup_p)
-        ema_tau, skipped = ema_tau_at(step, args) if args.teacher else None, False
+        ema_tau, skipped, clean = ema_tau_at(step, args) if args.teacher else None, False, None
         if args.loss == "values":
             loss, terms, skipped, pad = value_step(model, x, freq_ids, seas_ids, freq_embs,
                                                    seas_embs, mix, args, guard)
@@ -737,15 +771,15 @@ def main(argv=None):
                 torch.nn.utils.clip_grad_norm_(model.parameters(), args.grad_clip)
         else:
             loss, terms, pad = latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args)
-            loss_val = loss.item()
+            loss.backward()   # the backward changes no weight: a bad loss stops the run with the weights before it
+            loss_val, terms, clean = host_values(loss, terms, pad)
             if not math.isfinite(loss_val):
                 stop(f"the loss is {loss_val}")
-            loss.backward()
         if not skipped:
             opt.step()
         if args.teacher:
             model.update_teacher(ema_tau)
-        paper_draw(pad)
+        paper_draw(pad, clean)
         timing += time.perf_counter() - t_step
         row = {"step": step, "loss": loss_val, "hf_rows_consumed": rows_done[0],
                "synth_rows_consumed": rows_done[1], "mixup_applied": int(mix is not None)}

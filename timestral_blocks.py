@@ -276,17 +276,23 @@ def forecast_mask(valid, k):
     return torch.cat([top, torch.cat([valid[:, None, :].expand(N, k, L), causal], dim=2)], dim=1)
 
 
+def first_real(pad):
+    """[N]: the first patch of each row that is not left padding, 0 for a row of padding only. ``pad`` [N, T]."""
+    return (~pad).float().argmax(dim=1)
+
+
 def sample_blocks(start, T, K, generator=None):
     """(anchor, active), each [N, T]: forecast blocks of 1 to K patches, each length uniform, that tile the patches
     ``start`` .. T - 1 of each row. A patch before ``start`` is in no block and has the anchor 0
-    (timestral-reproduction dhf.py, sample_block_anchors). The draw is on the CPU."""
-    N, p = start.shape[0], torch.arange(T)
+    (timestral-reproduction dhf.py, sample_block_anchors). The draw is on the CPU. The output is on the device of
+    ``start``: a start on a GPU makes the CPU wait for the GPU."""
+    N, p, first = start.shape[0], torch.arange(T), start.cpu()
     lengths = torch.randint(1, K + 1, (N, T), generator=generator)
-    starts = start.cpu()[:, None] + lengths.cumsum(-1) - lengths
+    starts = first[:, None] + lengths.cumsum(-1) - lengths
     is_start = torch.zeros(N, T + 1, dtype=torch.bool)
     is_start.scatter_(1, starts.clamp(max=T), True)
     anchor = torch.where(is_start[:, :T], p, -1).cummax(dim=-1).values
-    active = p[None] >= start.cpu()[:, None]
+    active = p[None] >= first[:, None]
     return torch.where(active, anchor, 0).to(start.device), active.to(start.device)
 
 
