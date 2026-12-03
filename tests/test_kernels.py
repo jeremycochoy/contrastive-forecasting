@@ -1,0 +1,112 @@
+"""The fused kernels of kernels.py against the torch code of loss.py (#513, implement brief round 7): the series
+negatives, the sums of SIGReg, and the losses that read them. The values and the gradients agree to the float32
+rounding. The fused losses make no step wait for the GPU. The kernels need a GPU: on the CPU, loss.py runs its torch
+code, which test_numbers.py tests.
+"""
+import sys
+from pathlib import Path
+
+import pytest
+import torch
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import kernels  # noqa: E402
+import loss as L  # noqa: E402
+
+pytestmark = pytest.mark.skipif(not torch.cuda.is_available(), reason="the kernels need a GPU")
+
+
+@pytest.fixture(autouse=True)
+def float32_products(monkeypatch):
+    """The float32 products of train.py: train_head.main turns TF32 on for the rest of the process."""
+    monkeypatch.setattr(torch.backends.cuda.matmul, "allow_tf32", False)
+
+
+def latents(B, T, C, H, seed=0):
+    """(h, the teacher key, the padding) on the GPU: the first third of row 0 and the whole row 2 are padding."""
+    g = torch.Generator().manual_seed(seed)
+    h = F.normalize(torch.randn(B, T, C, H, generator=g), dim=-1)
+    key = F.normalize(torch.randn(B, T, C, H, generator=g), dim=-1)
+    pad = torch.zeros(B, T, C, dtype=torch.bool)
+    pad[0, :T // 3] = True
+    if B > 2:
+        pad[2] = True
+    return h.cuda(), key.cuda(), pad.cuda()
+
+
+def both(fn, monkeypatch, *inputs):
+    """[(value, the gradients of the inputs)] of fn with the torch code, then with the fused kernels."""
+    out = []
+    for mode in ("torch", "fused"):
+        monkeypatch.setattr(L, "KERNELS", mode)
+        leaves = [t.detach().clone().requires_grad_(t.dtype.is_floating_point and i == 0) for i, t in enumerate(inputs)]
+        value = fn(*leaves)
+        weight = torch.randn(value.shape, generator=torch.Generator().manual_seed(1)).cuda()
+        (torch.where(torch.isfinite(value), value, 0) * weight).sum().backward()
+        out.append((value.detach(), leaves[0].grad))
+    return out
+
+
+def rel(a, b):
+    return float((a - b).norm() / b.norm())
+
+
+@pytest.mark.parametrize("B,T,C,H,tau", [(6, 33, 1, 320, 1.0), (5, 17, 2, 70, 0.3), (1, 9, 1, 64, 1.0)])
+def test_series_negatives(B, T, C, H, tau, monkeypatch):
+    """The TF32 products of the kernel: the log sum exp to 2e-4 of its value, the gradient to 3e-3 of its norm."""
+    h, key, pad = latents(B, T, C, H)
+    (v0, g0), (v1, g1) = both(lambda a, k, p: L.xs_lse(a, k, p, tau), monkeypatch, h[:, :-1], key, pad)
+    assert torch.equal(torch.isinf(v0), torch.isinf(v1))   # B = 1: no other row, each value is -inf
+    torch.testing.assert_close(v1[torch.isfinite(v0)], v0[torch.isfinite(v0)], rtol=2e-4, atol=0)
+    assert rel(g1, g0) < 3e-3 if g0.norm() > 0 else float(g1.norm()) == 0.0
+
+
+def test_series_negatives_need_a_teacher_key():
+    h, key, pad = latents(3, 9, 1, 64)
+    with pytest.raises(ValueError, match="no gradient"):
+        kernels.series_lse(h[:, :-1], key.requires_grad_(True), pad, 1.0)
+
+
+@pytest.mark.parametrize("B,T,C,H", [(4, 40, 1, 320), (3, 20, 2, 64)])
+def test_sigreg(B, T, C, H, monkeypatch):
+    h, _, pad = latents(B, T, C, H)
+    values = []
+    for mode in ("torch", "fused"):
+        monkeypatch.setattr(L, "KERNELS", mode)
+        z = (3.0 * h).detach().requires_grad_(True)
+        torch.manual_seed(5)                       # the random projections of SIGReg
+        value = L.sigreg(z, pad, M=256)
+        value.backward()
+        values.append((value.detach(), z.grad))
+    (v0, g0), (v1, g1) = values
+    torch.testing.assert_close(v1, v0, rtol=1e-5, atol=0)
+    torch.testing.assert_close(g1, g0, rtol=1e-4, atol=1e-7)
+    assert float(g1[pad].abs().max()) == 0.0       # a padded latent takes no gradient
+
+
+@pytest.mark.parametrize("loss", ["rep", "joint"])
+def test_losses(loss, monkeypatch):
+    h, key, pad = latents(6, 33, 1, 128)
+    f = F.normalize(h + 0.3 * torch.randn_like(h), dim=-1)
+    if loss == "rep":
+        fn = lambda h_, k_, p_: L.rep_loss(h_, k_, p_, 1.0)
+    else:
+        fn = lambda h_, k_, p_: torch.stack(L.contrastive_losses(f, h_, k_, [], p_, 0.3))
+    (v0, g0), (v1, g1) = both(fn, monkeypatch, h, key, pad)
+    torch.testing.assert_close(v1, v0, rtol=1e-5, atol=1e-6)
+    assert rel(g1, g0) < 3e-3
+
+
+def test_fused_losses_do_not_wait_for_the_gpu(monkeypatch):
+    """No sync in the forward and the backward of the fused SIGReg and series negatives."""
+    monkeypatch.setattr(L, "KERNELS", "fused")
+    h, key, pad = latents(6, 33, 1, 128)
+    z = h.detach().requires_grad_(True)
+    L.sigreg(z, pad).backward()                    # the first call compiles the kernels
+    torch.cuda.synchronize()
+    torch.cuda.set_sync_debug_mode("error")
+    try:
+        (L.sigreg(z, pad) + L.rep_loss(z, key, pad)).backward()
+    finally:
+        torch.cuda.set_sync_debug_mode("default")

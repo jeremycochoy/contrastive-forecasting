@@ -226,6 +226,26 @@ optimizer, the step, the stream position and the generators. A stop on a NaN los
 the same flags and adds `--resume <run>_<k>k.pth`. The resumed run writes `<run>_r2_*`, and its stream
 reads new windows from its position.
 
+### Speed
+
+On a GPU, a step of the Timestral backbone runs fused kernels and compiled layers (#513). The math,
+the weights, the data order and the saves do not change. A save of the old code resumes in the new
+code, and the reverse. The loss parts and the gradients agree with the old code to the bf16 rounding:
+the new step is as near to a float32 step as the old step is
+(`reports/2026-12-01_timestral_backbone/results/speed/`). A step waits for the GPU one time, after
+the backward. The batch goes to the GPU from pinned memory.
+
+| Flag | Default | Effect | Limits | Example |
+|---|---|---|---|---|
+| `--kernels` (`train.py`) | `fused` | The series negatives and the sums of SIGReg run the Triton kernels of `kernels.py`: one pass, with no Gram matrix of [B, B, T, T] values in memory. The products of the series negatives are TF32: at the size of the runs, their log sum exp moves by at most 1e-5 of its value. The other values agree to the float32 rounding. `torch`: the code of `loss.py` | A GPU and Triton. On the CPU, `loss.py` runs its torch code | `python3 train.py --arch timestral --query-tokens --kernels torch` |
+| `--compile` (`train.py`) | `true` with `--arch timestral` and `--dropout 0`, else `false` | `torch.compile` of each layer of the Timestral backbone: the small kernels of a layer fuse into few kernels. The first step compiles for about 1 minute | `--arch timestral` on a GPU. `true` needs `--dropout 0`: a compiled layer draws other dropout masks. The compile needs a C compiler and `networkx`, which come with a pip or conda torch | `python3 train.py --arch timestral --query-tokens --compile false` |
+| `--compile` (`train_head.py`) | `true` | `torch.compile` of the resblock or linear head, and of the layers of a frozen Timestral backbone. The numbers change less than the TF32 rounding of the head | A GPU. The attention head of the paper stays eager. The first steps compile for about 1 minute | `python3 train_head.py --backbone X.pth --compile false` |
+
+At 4,096 values, the new step holds about 14 GB at 256 rows (a line through 16 to 64 rows), the
+old step about 19 GB. `score.py` does not change: its float32 pass spends its time in the float32
+products and in GluonTS, and a compiled pass gave 1.14 times the speed of a batch, less than its
+compile time on most configurations.
+
 ## Heads and scores
 
 A head decodes the latents of a frozen backbone into 9 quantiles of the next 16 values. The paper
@@ -290,7 +310,7 @@ and 0.975, thus it changes with the levels of the head.
 python3 -m pytest tests
 ```
 
-The tests take about 50 s on a machine with a GPU. `tests/test_numbers.py` trains 3 steps of a small
+The tests take about 50 s on a machine with a GPU (117 tests in 47.5 s on a shared RTX 4090 of elisa). `tests/test_numbers.py` trains 3 steps of a small
 model for each loss, then 3 steps of each head, on the CPU. It compares each value with stored numbers
 of the code of the paper runs. Then `score.py` scores each head with B4 on the corpus of the tests:
 `all_results.csv` must agree with the rows of the code before #513. The Timestral backbone with
@@ -308,7 +328,13 @@ the attention runs a fused kernel on the CPU and on a GPU. `tests/test_defaults.
 defaults and the paper commands.
 `tests/test_score.py` checks the terms of `summary.txt`.
 `tests/test_speed.py` measures the steps per second of the default model on a GPU: it takes about
-1,400 MiB of GPU memory for 3 s, and it does not run on a machine with no GPU.
+1,400 MiB of GPU memory for 3 s. It also checks the fast step of `--arch timestral`: no wait for the
+GPU in its forward and backward, the same forecast blocks, the same values in the losses CSV, a
+compiled layer that changes the numbers less than the bf16 rounding, and a compiled head that
+changes them less than the TF32 rounding of the head. `tests/test_kernels.py` checks the fused kernels against the torch code
+of `loss.py`: the values, the gradients, and no wait for the GPU in their forward and backward. The
+GPU tests do not run on a machine with no GPU. The first run on a machine compiles their kernels
+(about 1 minute). Later runs read the caches of Triton and of torch.compile.
 
 ## Code Exploration
 

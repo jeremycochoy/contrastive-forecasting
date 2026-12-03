@@ -71,6 +71,10 @@ def parse_args(argv=None):
     p.add_argument("--resume", help="a numbered save; its _optimizer.pth must exist")
     p.add_argument("--data-root", help="a local copy of GiftEvalPretrain (tests)")
     p.add_argument("--data-index", help="the record-batch index of --data-root")
+    p.add_argument("--compile", choices=("true", "false"), default="true",
+                   help="on a GPU: torch.compile of the resblock or linear head and of the layers of a Timestral "
+                        "backbone (true), with their numbers to the rounding of the pass. The first steps compile for "
+                        "about 1 minute")
     return p.parse_args(argv)
 
 
@@ -245,12 +249,12 @@ def forecast_copies(backbone, f, h, pad, depth):
 
 
 @torch.no_grad()
-def query_pass(backbone, h, pad, x, x_norm, keep):
+def query_pass(backbone, h, pad, x, x_norm, keep, first=None):
     """([q], [(values, keep)]): one pass of random forecast blocks of the frozen backbone with the
     query tokens, as in its training (TimestralBackbone.tiled_queries). q [B, T, H]: the query token
     of each patch, which the head decodes into the values of its patch (query_targets). ``pad``
-    [B, T, 1]: the patches of left padding."""
-    q, anchor, active = backbone.tiled_queries(h, pad[:, :, 0])
+    [B, T, 1]: the patches of left padding. ``first``: a HostCopy of their first real patches."""
+    q, anchor, active = backbone.tiled_queries(h, pad[:, :, 0], first)
     return [q], [query_targets(backbone.rev_norm, x, x_norm, keep, anchor, active)]
 
 
@@ -376,6 +380,11 @@ def main(argv=None):
         # their init does not depend on the backbone.
         torch.manual_seed(args.seed)
     head = make_head(args.head, backbone.width, head_levels(backbone)).to(device).train()
+    if args.compile == "true" and device.type == "cuda":
+        if args.head != "attention":   # the attention head of the paper stays as it trained
+            head.compile(dynamic=False)
+        if backbone.arch == "timestral":
+            M.compile_layers(backbone, frozen=True)
     opt = torch.optim.AdamW(head.parameters(), lr=recipe["lr"], betas=BETAS,
                             weight_decay=WEIGHT_DECAY, eps=EPS)
     start = 0
@@ -401,16 +410,18 @@ def main(argv=None):
         for g in opt.param_groups:
             g["lr"] = recipe["lr"] * lr_scale(step - 1, recipe, args.steps)
         opt.zero_grad()
-        x, freq_ids, seas_ids = (t.to(device) for t in next(batches))
+        x, freq_ids, seas_ids = (M.to_device(t, device) for t in next(batches))
         rows += args.batch_size
         with torch.no_grad():
             x_norm, keep = normalise(backbone, x)
             pad_mask = backbone.rev_norm.pad_mask
+            pad = M.patch_padding(pad_mask, P)
+            # The CPU draws the forecast blocks from the first real patches: their copy starts before the pass.
+            first = M.HostCopy(TB.first_real(pad[:, :, 0])) if backbone.query_tokens else None
             f, h = frozen_latents(backbone, x_norm, freq_ids, seas_ids,
                                   len(x) if args.head == "attention" else PASS_ROWS, pad_mask)
-            pad = M.patch_padding(pad_mask, P)
             if backbone.query_tokens:
-                copies, targets = query_pass(backbone, h, pad, x, x_norm, keep)
+                copies, targets = query_pass(backbone, h, pad, x, x_norm, keep, first)
             else:
                 targets = copy_targets(backbone.rev_norm, x, depth, x_norm, keep)
                 copies = forecast_copies(backbone, f, h, pad, depth)
@@ -421,14 +432,15 @@ def main(argv=None):
                     else copy_loss(head, copies[j], *targets[j]))
             (weight * part).backward()
             losses.append(part.detach())
-        loss = sum(w * part for w, part in zip(weights, losses)).item()
+        # One copy to the CPU: the step waits for the GPU here only.
+        loss, *parts = torch.stack([sum(w * part for w, part in zip(weights, losses))] + losses).tolist()
         if not math.isfinite(loss):   # as the paper heads: no step, no row, no save for this batch
             skips += 1
             print(f"  [step {step}] NaN/Inf loss detected, skipping batch (total skips: {skips})", flush=True)
             continue
         torch.nn.utils.clip_grad_norm_(head.parameters(), GRAD_CLIP)
         opt.step()
-        writer.writerow([step, loss, rows] + ([part.item() for part in losses] if depth else []))
+        writer.writerow([step, loss, rows] + (parts if depth else []))
         if step % args.log_every == 0:
             sps = min(args.log_every, step - start) / (time.time() - t_last)
             print(f"[{step:>6d}] loss={loss:.4f}  lr={opt.param_groups[0]['lr']:.3g}  {sps:.2f} steps/s  "

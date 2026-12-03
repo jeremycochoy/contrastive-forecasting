@@ -1,0 +1,68 @@
+code /home/jupyter/cf_runs/cf-513/speed/code_b343f20d, 32 rows, loss align 
+GPU NVIDIA GeForce RTX 4090, torch 2.8.0+cu128, peak reserved 3320 MiB
+step wall time (profiled steps): 0.317 0.293 0.269 s
+step wall time (steps 2 to 10): 0.307 0.281 0.233 0.228 0.201 0.212 0.184 0.185 0.260 s
+data wait in the profiled steps: 0.000 0.000 0.000 s
+GPU kernels: 224.9 ms a step, 77% of the wall time
+
+part                            CPU ms    GPU ms   calls
+query pass (forecaster)           26.8      29.7     1.0
+loss: SIGReg                      45.5      29.4     2.0
+student encoder                   15.0      16.5     1.0
+loss: pooled terms                 5.6      15.8     1.0
+loss: L_rep                        5.1      15.7     1.0
+teacher encoder                   12.6      13.5     1.0
+loss: series negatives             3.3      13.2     1.0
+paper draw                        27.2       2.7     1.0
+batch: sign flip                   0.7       2.3     1.0
+input block                        1.5       0.8     1.0
+EMA update                         3.4       0.3     1.0
+batch: mixup                       0.5       0.3     1.0
+loss: times negatives              0.4       0.1     1.0
+loss: L_align                      0.4       0.1     1.0
+loss: channel negatives            0.4       0.0     1.0
+backward                         140.4       0.0     1.0
+data wait                          0.2       0.0     1.0
+optimizer step                     2.6       0.0     1.0
+
+ GPU ms a step   calls  kernel
+          23.1     344  void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>
+          16.7     340  void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_inter
+          16.1      86  void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_functor<float, float, float>::ope
+          10.4      12  fmha_cutlassB_bf16_aligned_64x64_k64_seqaligned_sm80(PyTorchMemEffAttention::AttentionBackwardKernel<cutlass::arch::Sm80, cutlass::bfloat16_t, true, f
+           8.6     161  Memcpy DtoD (Device -> Device)
+           8.6      25  void at::native::vectorized_elementwise_kernel<4, at::native::cos_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}
+           7.4      18  void at::native::vectorized_elementwise_kernel<4, at::native::sin_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}
+           7.4      12  void at::native::vectorized_elementwise_kernel<4, at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#7}
+           6.6      23  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_bf16_128x256_32x3_tn_align2>(cutlass_80_tensorop_bf16_s16816gemm_bf16_128x256_32x3_tn_align2
+           5.7      23  fmha_cutlassF_bf16_aligned_64x64_rf_sm80(PyTorchMemEffAttention::AttentionKernel<cutlass::bfloat16_t, cutlass::arch::Sm80, true, 64, 64, 64, true, tru
+           5.6     163  void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()
+           5.3     158  void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std
+           5.2       1  Optimizer.step#AdamW.step
+           4.7      41  void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<float> >(at::TensorIteratorBase&, at::nativ
+           4.5      12  void cutlass::Kernel2<cutlass_75_tensorop_bf16_s1688gemm_bf16_128x64_nt_align1>(cutlass_75_tensorop_bf16_s1688gemm_bf16_128x64_nt_align1::Params)
+           4.5      42  void at::native::vectorized_elementwise_kernel<4, at::native::exp_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}
+           4.4       9  ampere_sgemm_128x128_nn
+           4.4      12  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_bf16_64x128_64x3_nt_align2>(cutlass_80_tensorop_bf16_s16816gemm_bf16_64x128_64x3_nt_align2::
+           4.3      70  void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::binary_internal::
+           4.1       1  void cutlass::Kernel2<cutlass_80_simt_sgemm_128x256_8x4_nt_align1>(cutlass_80_simt_sgemm_128x256_8x4_nt_align1::Params)
+           4.1      26  void at::native::vectorized_elementwise_kernel<4, at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std
+           4.1       5  ampere_sgemm_128x128_tn
+           3.7      28  ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_stages_32x1_tn
+           3.7     137  void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()
+           3.6     175  void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, 
+           2.6      70  void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::ope
+           2.4      49  void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<2u>, unsigned int, 4, 64, 64>(at::native::(a
+           2.3     328  void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*,
+           2.3      45  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_nn_align8>(cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_nn_
+           2.2      15  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_nt_align8>(cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_nt_
+           2.2     166  void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()
+           2.2     240  void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::a
+           2.2      12  void at::native::(anonymous namespace)::CatArrayBatchedCopy_alignedK_contig<at::native::(anonymous namespace)::OpaqueType<2u>, unsigned int, 4, 128, 1
+           2.0       2  void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous nam
+           2.0       2  void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous nam
+           1.9      23  void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::silu_kernel(at::TensorIteratorBase&)
+           1.8      79  void at::native::reduce_kernel<128, 4, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_functor<float, float, float>::ope
+           1.6      12  void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::silu_backward_kernel(at::TensorItera
+           1.6      16  void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::masked_fill_kernel(at::TensorIterato
+           1.4      59  void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBas

@@ -1,0 +1,16 @@
+300 steps of each code from the save timestral_w4096_tau03_10k.pth: step 10000, Hub rows 2040000, synthetic rows 260000
+first step: old 10001, new 10001. Hub rows after it: old 2040026, new 2040026
+  step: the same at each step
+  hf_rows_consumed: the same at each step
+  synth_rows_consumed: the same at each step
+  mixup_applied: the same at each step
+  ema_tau: the same at each step
+
+term          step 1    median   largest    block means, largest
+loss         1.2e-05   6.5e-04   7.0e-03                 3.3e-04
+l_joint      1.3e-05   4.0e-04   3.4e-03                 4.7e-04
+sigreg_e     0.0e+00   3.3e-03   5.5e-02                 2.8e-03
+sigreg_h     5.8e-06   1.1e-02   8.6e-02                 8.2e-03
+
+the noise of the data: the loss moves by 6.6e-02 of its mean from one step to the next (old code)
+block means of the loss (50 steps): 38.5098/38.5068, 38.7691/38.7818, 38.8311/38.8306, 38.7842/38.7821, 38.1409/38.1374, 38.4535/38.4422 (old/new)

@@ -33,6 +33,32 @@ def autocast(dtype):
     return torch.amp.autocast("cuda", dtype=DTYPES[dtype], enabled=True)
 
 
+def to_device(t, device):
+    """t on the device. From the CPU to a GPU, the copy goes through pinned memory: the CPU does not wait for it."""
+    device = torch.device(device)
+    if device.type == "cuda" and t.device.type == "cpu":
+        return t.pin_memory().to(device, non_blocking=True)
+    return t.to(device)
+
+
+class HostCopy:
+    """A copy of a tensor on the CPU. The GPU makes the copy of a GPU tensor after the work before it in its queue,
+    and the CPU goes on: get() waits for the copy only, not for the later work of the GPU."""
+
+    def __init__(self, t):
+        self.value, self.event = t, None
+        if t.is_cuda:
+            self.value = torch.empty(t.shape, dtype=t.dtype, pin_memory=True)
+            self.value.copy_(t, non_blocking=True)
+            self.event = torch.cuda.Event()
+            self.event.record()
+
+    def get(self):
+        if self.event is not None:
+            self.event.synchronize()
+        return self.value
+
+
 @functools.lru_cache(maxsize=64)
 def causal_mask(T, device=None):
     """[T, T]: 0 on and below the diagonal, -inf above. One copy for each T and device: a new copy
@@ -680,14 +706,15 @@ class TimestralBackbone(Backbone):
         positions = torch.arange(T, device=h.device).repeat(2)
         return self.run_forecaster(self.with_queries(h, T), TB.dhf_mask(anchor, active, valid), positions, T)
 
-    def tiled_queries(self, h, pad):
+    def tiled_queries(self, h, pad, first=None):
         """(q, anchor, active), each [N, T, ...]: one pass of the query tokens, as in training. Random
         forecast blocks of 1 to ``block_size`` patches tile each row from the patch after its first
         real patch (TB.sample_blocks). h [N, T, H]: the latents of the encoder, pad [N, T]: the
         patches of left padding. q: the output of the query token of each patch, active: the
-        patches in a block."""
-        first = (~pad).float().argmax(dim=1)
-        anchor, active = TB.sample_blocks(first + 1, h.shape[1], self.block_size)
+        patches in a block. ``first``: a HostCopy of TB.first_real(pad), made before. With it, the
+        draw on the CPU does not wait for the GPU."""
+        start = (TB.first_real(pad) if first is None else first.get()) + 1
+        anchor, active = (to_device(t, h.device) for t in TB.sample_blocks(start, h.shape[1], self.block_size))
         return self.queries(h, TB.key_validity(pad), anchor, active), anchor, active
 
     def forecast_block(self, ctx, valid, k):
@@ -723,6 +750,23 @@ class TimestralBackbone(Backbone):
             seq = torch.cat([seq, fed.to(seq.dtype)], dim=1)
             valid = torch.cat([valid, valid.new_ones(valid.shape[0], k)], dim=1)   # k new latents, also after a short context
         return torch.cat(out, dim=1)[:, :steps]
+
+
+def compile_layers(model, frozen=False):
+    """torch.compile of each Timestral layer of the model (TB.TimestralLayer), for a GPU: the many small kernels of a
+    layer fuse into few kernels. The numbers of a layer change less than its bf16 rounding. The first call of each
+    kind of pass compiles it: about 1 minute for a run. Call it after make_teacher: a copy of a compiled layer runs
+    the original layer. The compiled layers draw other dropout masks, thus a model in training needs dropout 0.
+    ``frozen``: the model only runs in eval mode (a head), with no dropout. One graph for each size of a pass."""
+    layers = [m for m in model.modules() if isinstance(m, TB.TimestralLayer)]
+    if not frozen and any(layer.p > 0 for layer in layers):
+        raise ValueError("the compiled layers need dropout 0: they draw other dropout masks than the eager layers")
+    # One compiled graph for each kind of pass: the encoder, the teacher, the forecaster, with or without the variate
+    # attention, and the passes of a head. The default limit of 8 would run the next kinds without compile.
+    torch._dynamo.config.recompile_limit = max(torch._dynamo.config.recompile_limit, 64)
+    for layer in layers:
+        layer.compile(dynamic=False)
+    return model
 
 
 def build_backbone(arch="ours", **config):

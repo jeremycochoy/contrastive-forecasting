@@ -19,10 +19,20 @@ import torch
 import torch.nn.functional as F
 from torch.utils.checkpoint import checkpoint
 
+import kernels
+
 NEG_INF = float("-inf")
 XS_CHUNK = 8                      # the rows of one chunk of the xs family (the paper runs)
 H_FAMILIES = ("channels", "times", "series")
 NEGATIVES = H_FAMILIES + ("forecasts", "rows")
+# "fused": the series negatives and the sums of SIGReg run the kernels of kernels.py on a GPU, with the numbers of
+# the torch code up to the float32 rounding. "torch": the torch code below. train.py --kernels sets it.
+KERNELS = "fused"
+
+
+def fused(*tensors):
+    """True when the fused kernels run on these tensors (KERNELS, a GPU)."""
+    return KERNELS == "fused" and kernels.available(*tensors)
 
 
 def cos(a, b):
@@ -61,7 +71,10 @@ def xs_chunk_lse(anchor, src, drop, tau):
 
 def xs_lse(anchor, key, pad, tau):
     """log sum exp over every time of the other series. The sum runs over chunks of 8 source
-    rows, each under a gradient checkpoint: the full [B, B, T, T] Gram matrix never exists."""
+    rows, each under a gradient checkpoint: the full [B, B, T, T] Gram matrix never exists.
+    The fused kernel (kernels.series_lse) gives these numbers in one pass."""
+    if fused(anchor, key) and not key.requires_grad:
+        return kernels.series_lse(anchor, key, pad, tau)
     anchor = anchor.permute(0, 2, 1, 3).contiguous()
     src = key.permute(0, 2, 1, 3).contiguous()
     src_pad = pad.permute(0, 2, 1)
@@ -161,13 +174,19 @@ def contrastive_losses(f, h, teacher, rollout, pad, tau=0.3, negatives=NEGATIVES
 
 def sigreg(z, pad, M=1024, knots=17, chunk=2048):
     """SIGReg of the real latents z [B, T, C, K] at the scale 1 / sqrt(K): the distance of the
-    characteristic function of M random projections to that of N(0, 1/K)."""
+    characteristic function of M random projections to that of N(0, 1/K). The fused kernel
+    (kernels.ecf) reads all the latents, with the weight 0 for the padding: thus no step waits for
+    the count of the real latents."""
     K = z.shape[-1]
-    z = (1.0 / math.sqrt(K)) * z[~pad]
     sigma2 = 1.0 / K
     W = 6.0 / math.sqrt(sigma2)
-    z = z.reshape(-1, K)
-    N = z.shape[0]
+    keep = (~pad).reshape(-1) if fused(z) else None
+    if keep is None:
+        z = ((1.0 / math.sqrt(K)) * z[~pad]).reshape(-1, K)
+        N = z.shape[0]
+    else:
+        z = (1.0 / math.sqrt(K)) * z.reshape(-1, K)
+        N = keep.sum()
     a = F.normalize(torch.randn(M, K, device=z.device, dtype=z.dtype), p=2, dim=-1)
     s = a @ z.t()
     omega = torch.linspace(-W, W, knots, device=z.device, dtype=z.dtype)
@@ -176,15 +195,18 @@ def sigreg(z, pad, M=1024, knots=17, chunk=2048):
         ws = s_chunk.unsqueeze(-1) * omega
         return torch.cos(ws).sum(dim=1), torch.sin(ws).sum(dim=1)
 
-    phi_re, phi_im = z.new_zeros(M, knots), z.new_zeros(M, knots)
-    for start in range(0, N, chunk):
-        re, im = checkpoint(phi, s[:, start:start + chunk], omega, use_reentrant=False)
-        phi_re, phi_im = phi_re + re, phi_im + im
+    if keep is None:
+        phi_re, phi_im = z.new_zeros(M, knots), z.new_zeros(M, knots)
+        for start in range(0, N, chunk):
+            re, im = checkpoint(phi, s[:, start:start + chunk], omega, use_reentrant=False)
+            phi_re, phi_im = phi_re + re, phi_im + im
+    else:
+        phi_re, phi_im = kernels.ecf(s, omega, keep)
     phi_re, phi_im = phi_re / N, phi_im / N
     integrand = (phi_re - torch.exp(-0.5 * sigma2 * omega.pow(2))).pow(2) + phi_im.pow(2)
     h = 2.0 * W / (knots - 1)
-    trap = z.new_full((knots,), h)
-    trap[0] = trap[-1] = 0.5 * h
+    knot = torch.arange(knots, device=z.device)   # the trapezoid weights, with no copy from the CPU
+    trap = torch.where((knot == 0) | (knot == knots - 1), z.new_full((), 0.5 * h), z.new_full((), h))
     return (integrand * trap).sum(dim=-1).mean()
 
 

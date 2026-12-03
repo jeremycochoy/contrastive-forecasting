@@ -1,0 +1,63 @@
+## align: the bf16 rounding (old bf16 against old fp32)
+align_old_fp32.pt (fp32) against align_old_bf16.pt (bf16), 32 rows, mixup False
+loss part                  a             b   relative difference
+loss                37.84631      37.84672             1.079e-05
+l_rep               11.33116      11.33115             1.262e-06
+l_align            0.8360481     0.8360578             1.155e-05
+sigreg_e            3.023457      3.023457             0.000e+00
+sigreg_h             0.24781     0.2478389             1.168e-04
+gradients: 117 tensors, all together: |b - a| / |a| = 1.003e-02, cosine 0.99994999
+largest |b - a| / |a| of one tensor: transformer.encoder_layers.2.attn_norms.0.scale 1.419e-02, transformer.layers.1.attns.0.gate.weight 1.386e-02, transformer.layers.2.attns.0.gate.weight 1.333e-02, transformer.forecaster_norm.scale 1.313e-02, transformer.layers.2.attn_norms.0.scale 1.301e-02
+
+## align: the new code (new against old bf16)
+align_old_bf16.pt (bf16) against align_new_bf16.pt (bf16), 32 rows, mixup False
+loss part                  a             b   relative difference
+loss                37.84672      37.84626             1.210e-05
+l_rep               11.33115      11.33116             7.575e-07
+l_align            0.8360578     0.8360474             1.248e-05
+sigreg_e            3.023457      3.023457             0.000e+00
+sigreg_h           0.2478389     0.2477903             1.961e-04
+gradients: 117 tensors, all together: |b - a| / |a| = 1.009e-02, cosine 0.99994907
+largest |b - a| / |a| of one tensor: transformer.layers.1.attns.0.gate.weight 1.391e-02, transformer.layers.1.attns.0.wQKV.weight 1.337e-02, transformer.encoder_layers.0.attns.0.gate.weight 1.337e-02, transformer.layers.1.time_conv.weight 1.323e-02, transformer.encoder_layers.1.attns.0.wQKV.weight 1.295e-02
+
+## align: the new code against fp32 (new against old fp32)
+align_old_fp32.pt (fp32) against align_new_bf16.pt (bf16), 32 rows, mixup False
+loss part                  a             b   relative difference
+loss                37.84631      37.84626             1.310e-06
+l_rep               11.33116      11.33116             5.050e-07
+l_align            0.8360481     0.8360474             9.268e-07
+sigreg_e            3.023457      3.023457             0.000e+00
+sigreg_h             0.24781     0.2477903             7.937e-05
+gradients: 117 tensors, all together: |b - a| / |a| = 8.980e-03, cosine 0.99995980
+largest |b - a| / |a| of one tensor: transformer.forecaster_norm.scale 1.299e-02, transformer.layers.5.mlp.w3.weight 1.207e-02, transformer.layers.2.attns.0.gate.weight 1.178e-02, transformer.layers.2.attn_norms.0.scale 1.166e-02, transformer.layers.3.attns.0.wQKV.weight 1.141e-02
+
+## contrastive: the bf16 rounding (old bf16 against old fp32)
+contrastive_old_fp32.pt (fp32) against contrastive_old_bf16.pt (bf16), 32 rows, mixup False
+loss part                  a             b   relative difference
+loss                37.83402      37.83408             1.613e-06
+l_joint             8.561992      8.561997             6.683e-07
+sigreg_e            3.093164      3.093164             0.000e+00
+sigreg_h           0.4928932     0.4929333             8.138e-05
+gradients: 117 tensors, all together: |b - a| / |a| = 3.703e-03, cosine 0.99999315
+largest |b - a| / |a| of one tensor: transformer.layers.3.time_conv.weight 6.690e-02, transformer.layers.3.attns.0.gate.weight 4.795e-02, transformer.layers.4.attns.0.wQKV.weight 4.452e-02, transformer.layers.3.attns.0.wQKV.weight 4.382e-02, transformer.layers.1.attn_norms.0.scale 4.275e-02
+
+## contrastive: the new code (new against old bf16)
+contrastive_old_bf16.pt (bf16) against contrastive_new_bf16.pt (bf16), 32 rows, mixup False
+loss part                  a             b   relative difference
+loss                37.83408      37.83342             1.764e-05
+l_joint             8.561997      8.561838             1.860e-05
+sigreg_e            3.093164      3.093164             0.000e+00
+sigreg_h           0.4929333     0.4929006             6.620e-05
+gradients: 117 tensors, all together: |b - a| / |a| = 5.457e-03, cosine 0.99998515
+largest |b - a| / |a| of one tensor: transformer.layers.3.time_conv.weight 1.008e-01, transformer.layers.3.attns.0.gate.weight 7.442e-02, transformer.layers.1.attns.0.gate.weight 7.221e-02, transformer.layers.3.attns.0.wQKV.weight 7.150e-02, transformer.layers.4.attns.0.wQKV.weight 6.775e-02
+
+## contrastive: the new code against fp32 (new against old fp32)
+contrastive_old_fp32.pt (fp32) against contrastive_new_bf16.pt (bf16), 32 rows, mixup False
+loss part                  a             b   relative difference
+loss                37.83402      37.83342             1.603e-05
+l_joint             8.561992      8.561838             1.793e-05
+sigreg_e            3.093164      3.093164             0.000e+00
+sigreg_h           0.4928932     0.4929006             1.518e-05
+gradients: 117 tensors, all together: |b - a| / |a| = 2.793e-03, cosine 0.99999613
+largest |b - a| / |a| of one tensor: transformer.layers.3.time_conv.weight 4.031e-02, transformer.layers.1.attns.0.gate.weight 3.679e-02, transformer.layers.3.attns.0.wQKV.weight 3.299e-02, transformer.layers.3.attns.0.gate.weight 3.153e-02, transformer.layers.4.attns.0.wQKV.weight 2.996e-02
+

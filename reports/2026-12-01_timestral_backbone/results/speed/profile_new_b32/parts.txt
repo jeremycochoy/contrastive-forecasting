@@ -1,0 +1,21 @@
+profile_new_b32: 78.0 GPU ms a step
+    44.3 ms   57%  backward: model and other
+    11.0 ms   14%  forward: query pass (forecaster)
+     9.1 ms   12%  forward: loss: series negatives
+     4.9 ms    6%  forward: loss: SIGReg
+     2.9 ms    4%  forward: student encoder
+     2.8 ms    4%  forward: teacher encoder
+     1.5 ms    2%  forward: Optimizer.step#AdamW.step
+     0.8 ms    1%  forward: input block
+     0.2 ms    0%  forward: EMA update
+     0.1 ms    0%  forward: loss: L_rep
+     0.1 ms    0%  forward: loss: times negatives
+     0.1 ms    0%  forward: loss: L_align
+     0.1 ms    0%  forward: other
+     0.1 ms    0%  backward: negatives (log sum exp)
+     0.0 ms    0%  forward: loss: channel negatives
+     0.0 ms    0%  forward: batch: mixup
+     0.0 ms    0%  forward: batch: sign flip
+     0.0 ms    0%  forward: paper draw
+     0.0 ms    0%  forward: loss: pooled terms
+     0.0 ms    0%  forward: backward

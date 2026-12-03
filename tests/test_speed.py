@@ -1,9 +1,14 @@
-"""The speed of the training step of the default model on a GPU, against a stored bound.
+"""The speed of the training step on a GPU, and the parts of the fast step of #513 (implement brief round 7).
 
-The test stops only a large loss of speed. At 8 rows, most of the time of a step is its fixed cost:
-the calls of the model, of the loss and of the stream. Thus one bound holds on each recent GPU. The
-exact check of a change is the comparison of 2 commits in turns (old, new, old, new) on the same
-GPU, at the batch of the run. The test takes about 1,400 MiB of GPU memory for 3 s.
+test_speed stops only a large loss of speed of the default model. At 8 rows, most of the time of a step is its fixed
+cost: the calls of the model, of the loss and of the stream. Thus one bound holds on each recent GPU. The exact check
+of a change is the comparison of 2 commits in turns (old, new, old, new) on the same GPU, at the batch of the run. The
+test takes about 1,400 MiB of GPU memory for 3 s.
+
+The parts of the fast step: a step waits for the GPU one time, after the backward, for one copy of the loss, the loss
+terms and the count of the paper draw. The forward and the backward make no sync, and the random draws do not change.
+A compiled layer changes the numbers less than the bf16 rounding, and a compiled head changes them less than the TF32
+rounding of the head.
 """
 import re
 import sys
@@ -14,20 +19,142 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+import loss as L  # noqa: E402
+import model as M  # noqa: E402
+import timestral_blocks as TB  # noqa: E402
 import train  # noqa: E402
+import train_head  # noqa: E402
 
 DATA = Path(__file__).resolve().parent / "data"
+CORPUS = ["--data-root", str(DATA / "corpus"), "--data-index", str(DATA / "index.json.gz")]
+GPU = pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a GPU")
 # The code of #497 gives 5.6 to 6.5 steps/s on an RTX 4090 of elisa (2026-12-01, 5 runs, a job of
 # another session on the GPU, a CPU load of 8 to 12 on 32 threads). The bound leaves room for a slower
 # GPU and for a machine with more load.
 MIN_STEPS_PER_S = 1.0
 
 
-@pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a GPU")
+@GPU
 def test_speed(tmp_path, capsys):
     train.main(["--steps", "10", "--batch-size", "8", "--log-every", "5", "--save-every", "1000",
-                "--save-at", "", "--save-dir", str(tmp_path), "--run-name", "t",
-                "--data-root", str(DATA / "corpus"), "--data-index", str(DATA / "index.json.gz")])
+                "--save-at", "", "--save-dir", str(tmp_path), "--run-name", "t"] + CORPUS)
     # The last rate is that of the steps 6 to 10: step 1 holds the start of CUDA.
     rate = float(re.findall(r"([\d.]+) steps/s", capsys.readouterr().out)[-1])
     assert rate >= MIN_STEPS_PER_S
+
+
+SMALL = ["--arch", "timestral", "--query-tokens", "--width", "64", "--heads", "2", "--encoder-layers", "1",
+         "--forecaster-layers", "2", "--window", "256", "--batch-size", "4"]
+
+
+def batch(device, rows=4, window=256):
+    """Random walks with left padding in rows 1 and 2: 37 and 130 zeros."""
+    g = torch.Generator().manual_seed(0)
+    x = 10.0 + torch.cumsum(torch.randn(rows, window, 1, generator=g), dim=1)
+    x[1, :37] = 0.0
+    x[2, :130] = 0.0
+    return x.to(device), torch.zeros(rows, dtype=torch.long, device=device)
+
+
+@torch.no_grad()   # no gradient checkpoint: with a GPU, the bf16 autocast of a layer starts CUDA in the checkpoint
+def test_the_blocks_of_an_early_copy_are_those_of_the_padding():
+    """tiled_queries with a HostCopy of the first real patches draws the blocks of tiled_queries without it."""
+    args = train.parse_args(SMALL + ["--device", "cpu"])
+    torch.manual_seed(0)
+    model, _ = train.build(args, torch.device("cpu"))
+    x, ids = batch("cpu")
+    model.rev_norm(x)
+    pad = M.patch_padding(model.rev_norm.pad_mask, model.W)[:, :, 0]
+    h = torch.randn(4, pad.shape[1], 64)
+    out = []
+    for first in (None, M.HostCopy(TB.first_real(pad))):
+        torch.manual_seed(1)
+        out.append(model.tiled_queries(h, pad, first))
+    for a, b in zip(*out):
+        assert torch.equal(a, b)
+
+
+def test_one_copy_gives_the_values_of_item():
+    loss = torch.tensor(1.2345678, dtype=torch.float32)
+    terms = {"l_rep": torch.tensor(0.1234567), "l_align": torch.tensor(3.3333333), "sigreg_e": torch.tensor(7e-5)}
+    pad = torch.tensor([[False, False], [True, False], [False, False]])
+    loss_val, values, clean = train.host_values(loss, terms, pad)
+    assert loss_val == loss.item() and clean == 2
+    assert values == {k: v.item() for k, v in terms.items()}
+
+
+@pytest.fixture
+def float32_products(monkeypatch):
+    """The float32 products of train.py: train_head.main turns TF32 on for the rest of the process."""
+    monkeypatch.setattr(torch.backends.cuda.matmul, "allow_tf32", False)
+    monkeypatch.setattr(torch.backends.cudnn, "allow_tf32", False)
+
+
+def one_step(args, sync_check=False):
+    """(loss, the gradients, the keys of the save) of one step of a new model with fixed seeds. ``sync_check``: the
+    step runs 2 times, the second time with an error at each sync (the first time compiles)."""
+    torch.manual_seed(0)
+    model, _ = train.build(args, torch.device("cuda"))
+    x, ids = batch("cuda")
+    for check in (False, True) if sync_check else (False,):
+        model.zero_grad(set_to_none=True)
+        torch.manual_seed(1)
+        torch.cuda.manual_seed_all(1)
+        if check:
+            torch.cuda.synchronize()
+            torch.cuda.set_sync_debug_mode("error")
+        try:
+            loss, terms, _ = train.latent_objective(model.train(), train.sign_flip(x), ids, ids, None, None, args)
+            loss.backward()
+        finally:
+            torch.cuda.set_sync_debug_mode("default")
+    assert set(terms) == {"l_rep", "l_align", "sigreg_e", "sigreg_h"}
+    grads = torch.cat([p.grad.flatten() for p in model.parameters() if p.grad is not None])
+    return loss.item(), grads, list(model.state_dict())
+
+
+@GPU
+def test_the_compiled_step_waits_for_no_sync_and_changes_the_numbers_less_than_bf16(float32_products, monkeypatch):
+    """One step with the compiled layers and the fused kernels makes no sync in its forward and its backward. Against
+    the same step with the eager layers, the loss and the gradients differ less than the step in bf16 and the step in
+    float32 differ. The save keeps its keys."""
+    monkeypatch.setattr(L, "KERNELS", "fused")
+    out = {"compiled": one_step(train.parse_args(SMALL + ["--compile", "true"]), sync_check=True),
+           "eager": one_step(train.parse_args(SMALL + ["--compile", "false"]))}
+    fp32 = train.parse_args(SMALL + ["--compile", "false"])
+    fp32.precision = "fp32"
+    out["fp32"] = one_step(fp32)
+    rel = lambda a, b: float((out[a][1] - out[b][1]).norm() / out[b][1].norm())
+    assert abs(out["compiled"][0] - out["eager"][0]) <= 1e-4 * abs(out["eager"][0])
+    assert rel("compiled", "eager") <= 2 * rel("eager", "fp32")
+    assert out["compiled"][2] == out["eager"][2]
+
+
+def test_compile_needs_no_dropout():
+    assert train.parse_args(SMALL).compile is True
+    assert train.parse_args(SMALL + ["--dropout", "0.1"]).compile is False
+    assert train.parse_args(["--arch", "ours"]).compile is False
+    with pytest.raises(SystemExit):
+        train.parse_args(SMALL + ["--dropout", "0.1", "--compile", "true"])
+
+
+@GPU
+def test_the_compiled_head_changes_the_numbers_less_than_tf32(monkeypatch):
+    """The resblock head of 21 quantiles (the head of a Timestral backbone), with the TF32 products of train_head.py:
+    the compiled head and the eager head differ less than 2 times the eager head with TF32 and in float32 differ."""
+    torch.manual_seed(0)
+    latents, targets = torch.randn(8, 32, 64, device="cuda"), torch.randn(8, 32, 16, device="cuda")
+    keep = torch.rand(8, 32, 16, device="cuda") > 0.2
+    out = {}
+    for name, compiled, tf32 in (("eager", False, True), ("compiled", True, True), ("fp32", False, False)):
+        monkeypatch.setattr(torch.backends.cuda.matmul, "allow_tf32", tf32)
+        torch.manual_seed(1)
+        head = train_head.make_head("resblock", 64, TB.QUANTILES).cuda().train()
+        if compiled:
+            head.compile(dynamic=False)
+        loss = train_head.copy_loss(head, latents, targets, keep)
+        loss.backward()
+        out[name] = (loss.item(), torch.cat([p.grad.flatten() for p in head.parameters()]))
+    rel = lambda a, b: float((out[a][1] - out[b][1]).norm() / out[b][1].norm())
+    assert abs(out["compiled"][0] - out["eager"][0]) <= 2 * abs(out["eager"][0] - out["fp32"][0]) + 1e-6
+    assert rel("compiled", "eager") <= 2 * rel("eager", "fp32")
