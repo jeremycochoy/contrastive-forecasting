@@ -48,14 +48,14 @@ The user stopped the 2 runs with blocks of 1 to 4 patches because the blocks wer
 
 ## The switch to the fast code
 
-The user: "I think you want to immediately merge the code, then work to write a version of the code identique same numbers but around 10x faster (or at least 2x faster) and benchmark and prov it's faster, then switch the box to this new version of the code." The fast code `0ea3a758` has the same math, with Triton kernels for the series negatives and the SIGReg sums, and compiled layers. The joint loss run changed to the fast code at its 25k save, and the L_align run at its 30k save. Each check ran on the run's RTX 5090, at 256 rows of 4,096 values (`results/speed/switch/switch_summary.tsv`).
+The user: "I think you want to immediately merge the code, then work to write a version of the code identique same numbers but around 10x faster (or at least 2x faster) and benchmark and prov it's faster, then switch the box to this new version of the code." The fast code `0ea3a758` has the same math, with Triton kernels for the series negatives and the SIGReg sums, and compiled layers. The joint loss run changed to the fast code at its 25k save, and the L_align run at its 30k save. Each check ran on the run's RTX 5090, at 256 rows of 4,096 values (`results/speed/switch/switch_summary.tsv`). A head training ran on the same GPU during the speed measurements.
 
 | Check at the switch save | Joint loss tau 0.3, at 25k | L_align, at 30k |
 |---|---|---|
-| Gradient difference, fast code against old code | 7.5e-4 | 7.5e-3 |
-| Gradient difference, old code bf16 against fp32 (the bf16 rounding) | 1.4e-3 | 7.3e-3 |
-| Speed of the old code (steps/s, 2 turns) | 0.43, 0.37 | 0.54, 0.53 |
-| Speed of the fast code (steps/s, 2 turns) | 1.60, 1.42 | 2.09, 1.88 |
+| Relative L2 gradient difference, fast code against old code (‖fast − old‖ / ‖old‖) | 7.5e-4 | 7.5e-3 |
+| Relative L2 gradient difference, old code bf16 against fp32 (the bf16 rounding) | 1.4e-3 | 7.3e-3 |
+| Speed of the old code (steps/s, 2 measurements) | 0.43, 0.37 | 0.54, 0.53 |
+| Speed of the fast code (steps/s, 2 measurements) | 1.60, 1.42 | 2.09, 1.88 |
 | Peak memory of one old-code step (MiB) | 20,140 | 20,136 |
 | Peak memory of one fast-code step (MiB) | 14,390 | 13,860 |
 | First steps after the switch | 600 steps, 0 NaN or infinite values | 718 steps, 0 NaN or infinite values |
@@ -137,4 +137,4 @@ The user put a read token on each server: "Give the box a token. We have two tok
 | cf-513b (vast 63711520) | RTX 5090 | Taiwan | 0.6513 | 0.0013 | joint loss tau 0.3, horizons 1 to 8, steps 1 to 8,670 |
 | cf-513c (vast 63723533) | RTX 5090 | South Korea | 0.5044 | 0.0052 | joint loss tau 0.3, horizons 1 to 8, from its 5k save, then joint loss tau 0.3, horizons 1 to 32, window 4,096 |
 
-S3 files (MD5 matches ETag): `manual/cf_runs/cf-513/<run>/ckpt/` holds each save, and `heads/` holds the resblock head of each save. For the window 1,024 runs, it also holds the optimizer file of each scored save (`results/run3/s3_pair_check_10k.txt`, `results/run3/s3_pair_check_100k.txt`, `results/run4/s3_pair_check_r2_10k.txt`, `results/run4/s3_pair_check_100k.txt`, `results/s3_pair_check_100k.txt`). For the window 4,096 runs, it keeps the optimizer file of the newest stop and of 100k only (`results/run5/s3_pair_check_25k.txt`, `results/run6/s3_pair_check_25k.txt`).
+S3 files (MD5 matches ETag): `manual/cf_runs/cf-513/<run>/ckpt/` holds each save, and `heads/` holds the resblock head of each save. For the window 1,024 runs, `ckpt/` also holds the optimizer file of each scored save (`results/run3/s3_pair_check_10k.txt`, `results/run3/s3_pair_check_100k.txt`, `results/run4/s3_pair_check_r2_10k.txt`, `results/run4/s3_pair_check_100k.txt`, `results/s3_pair_check_100k.txt`). For the window 4,096 runs, `ckpt/` keeps the optimizer file of the newest stop and of 100k only (`results/run5/s3_pair_check_25k.txt`, `results/run6/s3_pair_check_25k.txt`).
