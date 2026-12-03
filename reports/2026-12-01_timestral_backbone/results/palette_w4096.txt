@@ -1,0 +1,36 @@
+The 2 new hues of plots/scores_by_term.png against each other line of the figure (OKLab Delta E x 100, the
+functions of validate_palette.py of the dataviz skill). Normal: unsimulated vision (floor 15). CVD: min(protan,
+deutan), Machado 2009 at severity 1 (target 8). Contrast: WCAG against the white surface.
+
+L_align, horizons 1 to 32, window 4,096 #040f93: OKLCH L 0.312, C 0.199; contrast 14.0:1
+  #191919 Released Timestral-5M                                normal  22.2  CVD  21.7
+  #257de0 Our best Timestral-5M training                       normal  28.3  CVD  23.8
+  #ec4647 L_align, horizons 1 to 8                             normal  47.4  CVD  27.8
+  #bb1891 Joint loss tau 0.3, horizons 1 to 8                  normal  34.6  CVD  10.6
+  #fb8ad8 L_align, horizons 1 to 4                             normal  51.8  CVD  36.9
+  #7c3f11 Joint loss tau 0.3, horizons 1 to 4                  normal  31.6  CVD  24.6
+  #008a17 L_align (dark green)                                 normal  40.7  CVD  35.1
+  #6a4ce2 Joint loss, tau 0.3                                  normal  23.8  CVD  19.0
+  #f2a600 L_align, no DropKey                                  normal  59.1  CVD  48.7
+  #00b894 L_align, no time-scale embedding                     normal  45.7  CVD  40.7
+  #5c0c58 Joint loss tau 0.3, horizons 1 to 32, window 4,096   normal  19.2  CVD  10.6
+
+Joint loss tau 0.3, horizons 1 to 32, window 4,096 #5c0c58: OKLCH L 0.338, C 0.140; contrast 12.7:1
+  #191919 Released Timestral-5M                                normal  18.7  CVD  12.5
+  #257de0 Our best Timestral-5M training                       normal  31.9  CVD  26.4
+  #ec4647 L_align, horizons 1 to 8                             normal  34.0  CVD  27.9
+  #bb1891 Joint loss tau 0.3, horizons 1 to 8                  normal  22.0  CVD  16.2
+  #fb8ad8 L_align, horizons 1 to 4                             normal  44.3  CVD  43.2
+  #7c3f11 Joint loss tau 0.3, horizons 1 to 4                  normal  18.9  CVD  18.1
+  #008a17 L_align (dark green)                                 normal  38.3  CVD  26.7
+  #6a4ce2 Joint loss, tau 0.3                                  normal  25.1  CVD  24.3
+  #f2a600 L_align, no DropKey                                  normal  50.4  CVD  50.3
+  #00b894 L_align, no time-scale embedding                     normal  45.0  CVD  36.6
+  #040f93 L_align, horizons 1 to 32, window 4,096              normal  19.2  CVD  10.6
+
+worst for L_align, horizons 1 to 32, window 4,096: normal 19.2 (Joint loss tau 0.3, horizons 1 to 32, window 4,096), CVD 10.6 (Joint loss tau 0.3, horizons 1 to 8)
+
+worst for Joint loss tau 0.3, horizons 1 to 32, window 4,096: normal 18.7 (Released Timestral-5M), CVD 10.6 (L_align, horizons 1 to 32, window 4,096)
+
+Both hues are darker than the lightness band of the validator (L 0.43 to 0.78), as the black line of the figure.
+No hue in that band clears both floors against all 10 lines and the other new hue.

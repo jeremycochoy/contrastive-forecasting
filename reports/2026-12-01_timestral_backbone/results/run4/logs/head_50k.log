@@ -1,0 +1,68 @@
+timestral_dhf8_tau03_r3_50k_resblock: resblock head, 6,699,872 parameters, 30000 steps of 256 windows
+[   500] loss=0.1867  lr=0.000249  4.26 steps/s  ETA 1.9h
+[  1000] loss=0.1854  lr=0.0005  8.51 steps/s  ETA 0.9h
+[  1500] loss=0.1796  lr=0.0005  8.33 steps/s  ETA 1.0h
+[  2000] loss=0.1791  lr=0.000499  9.10 steps/s  ETA 0.9h
+[  2500] loss=0.1807  lr=0.000497  8.85 steps/s  ETA 0.9h
+[  3000] loss=0.1724  lr=0.000495  9.17 steps/s  ETA 0.8h
+[  3500] loss=0.1817  lr=0.000492  9.52 steps/s  ETA 0.8h
+[  4000] loss=0.1737  lr=0.000488  9.28 steps/s  ETA 0.8h
+[  4500] loss=0.1722  lr=0.000484  9.03 steps/s  ETA 0.8h
+[  5000] loss=0.1767  lr=0.000479  8.63 steps/s  ETA 0.8h
+  -> saved checkpoints/timestral_dhf8_tau03_r3_50k_resblock_5k.pth
+[  5500] loss=0.1773  lr=0.000474  9.33 steps/s  ETA 0.7h
+[  6000] loss=0.1658  lr=0.000468  9.62 steps/s  ETA 0.7h
+[  6500] loss=0.1713  lr=0.000461  9.50 steps/s  ETA 0.7h
+[  7000] loss=0.1680  lr=0.000454  9.60 steps/s  ETA 0.7h
+[  7500] loss=0.1699  lr=0.000447  9.66 steps/s  ETA 0.6h
+[  8000] loss=0.1868  lr=0.000438  9.54 steps/s  ETA 0.6h
+[  8500] loss=0.1741  lr=0.00043  9.85 steps/s  ETA 0.6h
+[  9000] loss=0.1744  lr=0.000421  8.92 steps/s  ETA 0.7h
+[  9500] loss=0.1650  lr=0.000411  9.47 steps/s  ETA 0.6h
+[ 10000] loss=0.1780  lr=0.000401  8.93 steps/s  ETA 0.6h
+  -> saved checkpoints/timestral_dhf8_tau03_r3_50k_resblock_10k.pth
+[ 10500] loss=0.1682  lr=0.000391  9.21 steps/s  ETA 0.6h
+[ 11000] loss=0.1755  lr=0.00038  9.43 steps/s  ETA 0.6h
+[ 11500] loss=0.1909  lr=0.000369  8.82 steps/s  ETA 0.6h
+[ 12000] loss=0.1801  lr=0.000358  9.69 steps/s  ETA 0.5h
+[ 12500] loss=0.1757  lr=0.000347  9.26 steps/s  ETA 0.5h
+[ 13000] loss=0.1666  lr=0.000335  9.46 steps/s  ETA 0.5h
+[ 13500] loss=0.1753  lr=0.000323  9.27 steps/s  ETA 0.5h
+[ 14000] loss=0.1727  lr=0.000311  9.58 steps/s  ETA 0.5h
+[ 14500] loss=0.1697  lr=0.000299  8.96 steps/s  ETA 0.5h
+[ 15000] loss=0.1748  lr=0.000287  9.26 steps/s  ETA 0.4h
+  -> saved checkpoints/timestral_dhf8_tau03_r3_50k_resblock_15k.pth
+[ 15500] loss=0.1631  lr=0.000275  9.60 steps/s  ETA 0.4h
+[ 16000] loss=0.1813  lr=0.000263  9.23 steps/s  ETA 0.4h
+[ 16500] loss=0.1718  lr=0.000251  9.41 steps/s  ETA 0.4h
+[ 17000] loss=0.1737  lr=0.000239  9.37 steps/s  ETA 0.4h
+[ 17500] loss=0.1767  lr=0.000227  9.62 steps/s  ETA 0.4h
+[ 18000] loss=0.1701  lr=0.000215  8.91 steps/s  ETA 0.4h
+[ 18500] loss=0.1734  lr=0.000203  9.31 steps/s  ETA 0.3h
+[ 19000] loss=0.1776  lr=0.000192  9.58 steps/s  ETA 0.3h
+[ 19500] loss=0.1697  lr=0.000181  9.94 steps/s  ETA 0.3h
+[ 20000] loss=0.1725  lr=0.00017  9.33 steps/s  ETA 0.3h
+  -> saved checkpoints/timestral_dhf8_tau03_r3_50k_resblock_20k.pth
+[ 20500] loss=0.1696  lr=0.000159  9.30 steps/s  ETA 0.3h
+[ 21000] loss=0.1695  lr=0.000149  9.05 steps/s  ETA 0.3h
+[ 21500] loss=0.1720  lr=0.000139  9.67 steps/s  ETA 0.2h
+[ 22000] loss=0.1834  lr=0.000129  9.75 steps/s  ETA 0.2h
+[ 22500] loss=0.1783  lr=0.00012  9.41 steps/s  ETA 0.2h
+[ 23000] loss=0.1743  lr=0.000112  10.16 steps/s  ETA 0.2h
+[ 23500] loss=0.1778  lr=0.000104  9.53 steps/s  ETA 0.2h
+[ 24000] loss=0.1771  lr=9.59e-05  9.76 steps/s  ETA 0.2h
+[ 24500] loss=0.1764  lr=8.88e-05  9.03 steps/s  ETA 0.2h
+[ 25000] loss=0.1761  lr=8.22e-05  9.25 steps/s  ETA 0.2h
+  -> saved checkpoints/timestral_dhf8_tau03_r3_50k_resblock_25k.pth
+[ 25500] loss=0.1728  lr=7.62e-05  9.64 steps/s  ETA 0.1h
+[ 26000] loss=0.1756  lr=7.08e-05  8.63 steps/s  ETA 0.1h
+[ 26500] loss=0.1674  lr=6.6e-05  8.68 steps/s  ETA 0.1h
+[ 27000] loss=0.1795  lr=6.18e-05  8.92 steps/s  ETA 0.1h
+[ 27500] loss=0.1730  lr=5.82e-05  9.55 steps/s  ETA 0.1h
+[ 28000] loss=0.1793  lr=5.53e-05  9.83 steps/s  ETA 0.1h
+[ 28500] loss=0.1771  lr=5.3e-05  9.53 steps/s  ETA 0.0h
+[ 29000] loss=0.1700  lr=5.13e-05  9.75 steps/s  ETA 0.0h
+[ 29500] loss=0.1758  lr=5.03e-05  9.72 steps/s  ETA 0.0h
+[ 30000] loss=0.1797  lr=5e-05  9.42 steps/s  ETA 0.0h
+  -> saved checkpoints/timestral_dhf8_tau03_r3_50k_resblock_30k.pth
+  -> saved checkpoints/timestral_dhf8_tau03_r3_50k_resblock_final.pth

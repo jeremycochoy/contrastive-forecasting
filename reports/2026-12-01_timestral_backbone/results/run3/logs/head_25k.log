@@ -436,3 +436,36 @@ timestral_dhf8_align_25k_resblock: resblock head, 6,699,872 parameters, 30000 st
 [ 15000] loss=0.1675  lr=0.000287  9.20 steps/s  ETA 0.5h
   -> saved checkpoints/timestral_dhf8_align_25k_resblock_15k.pth
 [ 15500] loss=0.1550  lr=0.000275  9.56 steps/s  ETA 0.4h
+[ 16000] loss=0.1746  lr=0.000263  9.03 steps/s  ETA 0.4h
+[ 16500] loss=0.1639  lr=0.000251  9.60 steps/s  ETA 0.4h
+[ 17000] loss=0.1669  lr=0.000239  9.48 steps/s  ETA 0.4h
+[ 17500] loss=0.1693  lr=0.000227  9.75 steps/s  ETA 0.4h
+[ 18000] loss=0.1623  lr=0.000215  9.15 steps/s  ETA 0.4h
+[ 18500] loss=0.1656  lr=0.000203  9.28 steps/s  ETA 0.3h
+[ 19000] loss=0.1704  lr=0.000192  9.59 steps/s  ETA 0.3h
+[ 19500] loss=0.1626  lr=0.000181  9.31 steps/s  ETA 0.3h
+[ 20000] loss=0.1653  lr=0.00017  9.52 steps/s  ETA 0.3h
+  -> saved checkpoints/timestral_dhf8_align_25k_resblock_20k.pth
+[ 20500] loss=0.1626  lr=0.000159  9.25 steps/s  ETA 0.3h
+[ 21000] loss=0.1626  lr=0.000149  9.11 steps/s  ETA 0.3h
+[ 21500] loss=0.1649  lr=0.000139  9.76 steps/s  ETA 0.2h
+[ 22000] loss=0.1762  lr=0.000129  9.85 steps/s  ETA 0.2h
+[ 22500] loss=0.1719  lr=0.00012  8.98 steps/s  ETA 0.2h
+[ 23000] loss=0.1662  lr=0.000112  10.04 steps/s  ETA 0.2h
+[ 23500] loss=0.1710  lr=0.000104  9.36 steps/s  ETA 0.2h
+[ 24000] loss=0.1696  lr=9.59e-05  9.21 steps/s  ETA 0.2h
+[ 24500] loss=0.1701  lr=8.88e-05  9.43 steps/s  ETA 0.2h
+[ 25000] loss=0.1686  lr=8.22e-05  9.99 steps/s  ETA 0.1h
+  -> saved checkpoints/timestral_dhf8_align_25k_resblock_25k.pth
+[ 25500] loss=0.1656  lr=7.62e-05  9.54 steps/s  ETA 0.1h
+[ 26000] loss=0.1654  lr=7.08e-05  8.65 steps/s  ETA 0.1h
+[ 26500] loss=0.1598  lr=6.6e-05  9.08 steps/s  ETA 0.1h
+[ 27000] loss=0.1736  lr=6.18e-05  8.98 steps/s  ETA 0.1h
+[ 27500] loss=0.1645  lr=5.82e-05  9.39 steps/s  ETA 0.1h
+[ 28000] loss=0.1721  lr=5.53e-05  9.93 steps/s  ETA 0.1h
+[ 28500] loss=0.1715  lr=5.3e-05  9.49 steps/s  ETA 0.0h
+[ 29000] loss=0.1628  lr=5.13e-05  9.77 steps/s  ETA 0.0h
+[ 29500] loss=0.1680  lr=5.03e-05  9.89 steps/s  ETA 0.0h
+[ 30000] loss=0.1723  lr=5e-05  9.62 steps/s  ETA 0.0h
+  -> saved checkpoints/timestral_dhf8_align_25k_resblock_30k.pth
+  -> saved checkpoints/timestral_dhf8_align_25k_resblock_final.pth

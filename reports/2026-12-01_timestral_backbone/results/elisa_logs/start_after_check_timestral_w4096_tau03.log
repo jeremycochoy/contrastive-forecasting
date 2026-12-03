@@ -1,0 +1,33 @@
+2026-12-02T23:35:35Z start_after_check: timestral_w4096_tau03 after the stop of timestral_dhf8_tau03 (/workspace/cf513/timestral_dhf8_tau03/stop and no trainer of timestral_dhf8_tau03), poll 30 s, at most 8 h; code /workspace/cf513/code_76227923
+2026-12-02T23:35:38Z start_after_check: box: nostop 1
+root@180.189.55.43: Permission denied (publickey).
+2026-12-02T23:50:10Z start_after_check: box: no answer
+root@180.189.55.43: Permission denied (publickey).
+root@180.189.55.43: Permission denied (publickey).
+root@180.189.55.43: Permission denied (publickey).
+root@180.189.55.43: Permission denied (publickey).
+root@180.189.55.43: Permission denied (publickey).
+root@180.189.55.43: Permission denied (publickey).
+root@180.189.55.43: Permission denied (publickey).
+root@180.189.55.43: Permission denied (publickey).
+root@180.189.55.43: Permission denied (publickey).
+root@180.189.55.43: Permission denied (publickey).
+root@180.189.55.43: Permission denied (publickey).
+root@180.189.55.43: Permission denied (publickey).
+root@180.189.55.43: Permission denied (publickey).
+2026-12-02T23:57:46Z start_after_check: box: nostop 1
+2026-12-03T01:26:34Z start_after_check: box: stop 0
+2026-12-03T01:26:34Z start_after_check: timestral_dhf8_tau03 stopped: wait 180 s, then GPU room: 28900 MiB free and no score.py, at most 90 min
+2026-12-03T01:29:37Z start_after_check: box: GPU total,used 32607,2954 MiB (free 29653), score.py 0, train_head.py 1
+2026-12-03T01:29:37Z start_after_check: GPU room: gpu_check_box.sh /workspace/cf513/code_76227923 contrastive (the head of the smoke save of 4,096 values)
+2026-12-03T01:31:06Z start_after_check: GPU total 32607 MiB
+2026-12-03T01:31:06Z start_after_check: training step, 256 rows of 4,096 values: peak of the process 19766 MiB (nvidia-smi, with the CUDA context); torch reserved 19162 MiB, allocated 17852 MiB; 0.245 steps/s next to the head; finite loss: True
+2026-12-03T01:31:06Z start_after_check: head step, 256 rows of 4,096 values: peak of the process 8592 MiB (nvidia-smi, with the CUDA context)
+2026-12-03T01:31:06Z start_after_check: sum of the 2 peaks: 28358 MiB of 32607 MiB (4249 MiB free)
+2026-12-03T01:31:06Z start_after_check: total GPU memory during the training step (all processes of the box): max 31322 MiB (31 samples)
+2026-12-03T01:31:06Z start_after_check: GPU CHECK: PASS
+2026-12-03T01:31:06Z start_after_check: start_run.sh timestral_w4096_tau03
+2026-12-03T01:31:33Z cf-513c: started on the box: supervise, stop_at, follow_heads, score_loop: 75068 75136 75154 75177
+2026-12-03T01:31:33Z cf-513c: elisa puller started (log /home/jupyter/cf_runs/cf-513/logs/pull_timestral_w4096_tau03.log)
+2026-12-03T01:31:33Z cf-513c: boxes.tsv: cf-513c	-p 24685 root@180.189.55.43	timestral_w4096_tau03	75068 75136 75154 75177
+2026-12-03T01:31:33Z start_after_check: start_run.sh exit code 0

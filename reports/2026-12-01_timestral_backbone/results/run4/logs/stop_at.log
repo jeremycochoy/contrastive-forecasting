@@ -1,2 +1,7 @@
 2026-12-02T17:15:03Z stop_at: waiting for the 100k save of timestral_dhf8_tau03
 2026-12-02T18:48:27Z stop_at: waiting for the 20k save of timestral_dhf8_tau03
+2026-12-02T19:15:58Z stop_at: timestral_dhf8_tau03_r2_20k.pth and its optimizer file load (step 20000): stop file written, SIGTERM to the trainer 3548
+2026-12-02T19:16:28Z stop_at: end
+2026-12-02T19:17:53Z stop_at: waiting for the 100k save of timestral_dhf8_tau03
+2026-12-03T01:26:25Z stop_at: timestral_dhf8_tau03_r3_100k.pth and its optimizer file load (step 100000): stop file written, SIGTERM to the trainer 54605
+2026-12-03T01:26:55Z stop_at: end

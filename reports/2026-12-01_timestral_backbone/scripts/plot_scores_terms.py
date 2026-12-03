@@ -4,7 +4,9 @@
 
 Writes plots/scores_by_term.png and results/scores_by_term.csv (the values of the figure). The lines
 of #513 use the B4 decode, the decode of the references. Horizons 1 to 4: the query tokens of rounds 1 and 2
-(stopped runs). Horizons 1 to 8: the query tokens in blocks of 1 to 8 patches (round 3). The 2 horizontal lines come from
+(stopped runs). Horizons 1 to 8: the query tokens in blocks of 1 to 8 patches (round 3). Horizons 1 to 32, window 4,096:
+the same design on rows of 4,096 values, in blocks of 1 to 32 patches (round 4; the full context, decode b4; the scores
+with --context 1024 stay in results/scores.csv as decode b4_c1024). The 2 horizontal lines come from
 results/timestral_refs.csv: the released Timestral-5M and our best Timestral-5M training (the composite
 run with its cooldown, at 166k), both scored in value space with the same seasonal naive.
 
@@ -33,7 +35,8 @@ LEVELS = [  # (key, legend name, hue): the horizontal lines
     ("best", "Our best Timestral-5M training", "#257de0"),
 ]
 RUNS = {"timestral_align": "timestral_query_align", "timestral_tau": "timestral_query_tau03",
-        "timestral_dhf8_align": "timestral_dhf8_align", "timestral_dhf8_tau": "timestral_dhf8_tau03"}
+        "timestral_dhf8_align": "timestral_dhf8_align", "timestral_dhf8_tau": "timestral_dhf8_tau03",
+        "timestral_w4096_align": "timestral_w4096_align", "timestral_w4096_tau": "timestral_w4096_tau03"}
 STOPS = [10, 25, 50, 75, 100]
 TERMS = [("all", "all 97 configurations"), ("short", "short term (55)"), ("medium", "medium term (21)"),
          ("long", "long term (21)")]
@@ -44,7 +47,11 @@ REF_RUNS = {"seed1": "Reference, seed 1", "seed2": "Reference, seed 2",
             "tau": "Joint loss, tau 0.3 (6+6, width 320)", "nodk": "No DropKey", "notse": "No time-scale embedding"}
 LINES = [  # (key, legend name, hue, marker). The 4 hues of the Timestral lines: the validator of the
     # dataviz skill gives a worst OKLab Delta E of 8.3 (CVD, red to green, with distinct markers) and
-    # 18.1 (normal vision, red to magenta) to each other and to the other 6 hues.
+    # 18.1 (normal vision, red to magenta) to each other and to the other 6 hues. The 2 hues of window 4,096:
+    # a worst Delta E of 10.6 (CVD) and 18.7 (normal vision) to each other and to all other lines
+    # (results/palette_w4096.txt). They are darker than the lightness band of the validator, as the black line.
+    ("timestral_w4096_align", "L_align, horizons 1 to 32, window 4,096", "#040f93", "*"),
+    ("timestral_w4096_tau", "Joint loss tau 0.3, horizons 1 to 32, window 4,096", "#5c0c58", "p"),
     ("timestral_dhf8_align", "L_align, horizons 1 to 8", "#ec4647", "X"),
     ("timestral_dhf8_tau", "Joint loss tau 0.3, horizons 1 to 8", "#bb1891", "h"),
     ("timestral_align", "L_align, horizons 1 to 4", "#fb8ad8", "s"),
@@ -116,7 +123,7 @@ def panel(ax, lines, term, metric, levels):
         ok = np.isfinite(y)
         if not ok.any():
             continue
-        top = 4 if key.startswith("timestral_dhf8") else 3  # the runs of round 3 on top of the others
+        top = 4 if key.startswith(("timestral_dhf8", "timestral_w4096")) else 3  # rounds 3 and 4 on top
         ax.plot(np.array(STOPS)[ok], y[ok], color=hue, marker=marker, markersize=5, linewidth=1.5, label=name, zorder=top)
     s1, s2 = (np.array(lines[s][(term, metric)], dtype=float) for s in ("seed1", "seed2"))
     for x, a, b in zip(STOPS, s1, s2):
@@ -135,7 +142,7 @@ def main():
             for k, v in zip(STOPS, ys) if np.isfinite(v)]
     pd.DataFrame(rows, columns=["line", "term", "metric", "stop_k", "gm"]).round(6).to_csv(
         EXP / "results" / "scores_by_term.csv", index=False)
-    fig, axes = plt.subplots(2, 4, figsize=(17, 7.2))
+    fig, axes = plt.subplots(2, 4, figsize=(18.6, 7.2))
     for r, (metric, label) in enumerate(METRICS):
         for c, (term, term_label) in enumerate(TERMS):
             ax = axes[r, c]
@@ -146,7 +153,8 @@ def main():
             if r == 1:
                 ax.set_xlabel("Training step", color=INK2, fontsize=9)
     handles, labels = axes[0, 0].get_legend_handles_labels()
-    timestral = ("L_align, horizons 1 to 8", "Joint loss tau 0.3, horizons 1 to 8", "L_align, horizons 1 to 4",
+    timestral = ("L_align, horizons 1 to 32, window 4,096", "Joint loss tau 0.3, horizons 1 to 32, window 4,096",
+                 "L_align, horizons 1 to 8", "Joint loss tau 0.3, horizons 1 to 8", "L_align, horizons 1 to 4",
                  "Joint loss tau 0.3, horizons 1 to 4")
     blocks = (("Timestral backbone", tuple(n for n in timestral if n in labels), 0.93),
               ("Our backbone", ("L_align (dark green)", "L_align, each seed", "Joint loss, tau 0.3",
@@ -154,9 +162,9 @@ def main():
               ("Timestral, value space", tuple(n for _, n, _ in LEVELS), 0.36))
     for title, names, top in blocks:
         idx = [labels.index(n) for n in names]
-        fig.legend([handles[i] for i in idx], names, title=title, loc="upper left", bbox_to_anchor=(0.835, top),
+        fig.legend([handles[i] for i in idx], names, title=title, loc="upper left", bbox_to_anchor=(0.765, top),
                    frameon=False, fontsize=9, labelcolor=INK, title_fontsize=9.5, alignment="left")
-    fig.tight_layout(rect=(0, 0, 0.83, 1))
+    fig.tight_layout(rect=(0, 0, 0.76, 1))
     fig.savefig(EXP / "plots" / "scores_by_term.png", dpi=150)
 
 

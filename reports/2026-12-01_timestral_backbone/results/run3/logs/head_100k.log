@@ -1,0 +1,68 @@
+timestral_dhf8_align_r2_100k_resblock: resblock head, 6,699,872 parameters, 30000 steps of 256 windows
+[   500] loss=0.1736  lr=0.000249  4.72 steps/s  ETA 1.7h
+[  1000] loss=0.1737  lr=0.0005  10.15 steps/s  ETA 0.8h
+[  1500] loss=0.1663  lr=0.0005  7.32 steps/s  ETA 1.1h
+[  2000] loss=0.1663  lr=0.000499  8.75 steps/s  ETA 0.9h
+[  2500] loss=0.1679  lr=0.000497  7.84 steps/s  ETA 1.0h
+[  3000] loss=0.1624  lr=0.000495  8.79 steps/s  ETA 0.9h
+[  3500] loss=0.1702  lr=0.000492  8.96 steps/s  ETA 0.8h
+[  4000] loss=0.1611  lr=0.000488  8.73 steps/s  ETA 0.8h
+[  4500] loss=0.1581  lr=0.000484  8.42 steps/s  ETA 0.8h
+[  5000] loss=0.1652  lr=0.000479  9.05 steps/s  ETA 0.8h
+  -> saved checkpoints/timestral_dhf8_align_r2_100k_resblock_5k.pth
+[  5500] loss=0.1632  lr=0.000474  8.84 steps/s  ETA 0.8h
+[  6000] loss=0.1547  lr=0.000468  9.25 steps/s  ETA 0.7h
+[  6500] loss=0.1602  lr=0.000461  8.91 steps/s  ETA 0.7h
+[  7000] loss=0.1572  lr=0.000454  9.17 steps/s  ETA 0.7h
+[  7500] loss=0.1581  lr=0.000447  9.11 steps/s  ETA 0.7h
+[  8000] loss=0.1760  lr=0.000438  9.13 steps/s  ETA 0.7h
+[  8500] loss=0.1613  lr=0.00043  9.22 steps/s  ETA 0.6h
+[  9000] loss=0.1618  lr=0.000421  8.63 steps/s  ETA 0.7h
+[  9500] loss=0.1521  lr=0.000411  8.78 steps/s  ETA 0.6h
+[ 10000] loss=0.1686  lr=0.000401  8.84 steps/s  ETA 0.6h
+  -> saved checkpoints/timestral_dhf8_align_r2_100k_resblock_10k.pth
+[ 10500] loss=0.1592  lr=0.000391  8.70 steps/s  ETA 0.6h
+[ 11000] loss=0.1622  lr=0.00038  9.12 steps/s  ETA 0.6h
+[ 11500] loss=0.1795  lr=0.000369  8.61 steps/s  ETA 0.6h
+[ 12000] loss=0.1686  lr=0.000358  9.01 steps/s  ETA 0.6h
+[ 12500] loss=0.1632  lr=0.000347  9.08 steps/s  ETA 0.5h
+[ 13000] loss=0.1577  lr=0.000335  8.94 steps/s  ETA 0.5h
+[ 13500] loss=0.1637  lr=0.000323  9.08 steps/s  ETA 0.5h
+[ 14000] loss=0.1604  lr=0.000311  9.03 steps/s  ETA 0.5h
+[ 14500] loss=0.1586  lr=0.000299  8.79 steps/s  ETA 0.5h
+[ 15000] loss=0.1643  lr=0.000287  8.82 steps/s  ETA 0.5h
+  -> saved checkpoints/timestral_dhf8_align_r2_100k_resblock_15k.pth
+[ 15500] loss=0.1522  lr=0.000275  8.98 steps/s  ETA 0.4h
+[ 16000] loss=0.1711  lr=0.000263  8.72 steps/s  ETA 0.4h
+[ 16500] loss=0.1601  lr=0.000251  8.94 steps/s  ETA 0.4h
+[ 17000] loss=0.1635  lr=0.000239  8.91 steps/s  ETA 0.4h
+[ 17500] loss=0.1668  lr=0.000227  9.22 steps/s  ETA 0.4h
+[ 18000] loss=0.1590  lr=0.000215  8.76 steps/s  ETA 0.4h
+[ 18500] loss=0.1616  lr=0.000203  8.43 steps/s  ETA 0.4h
+[ 19000] loss=0.1664  lr=0.000192  9.08 steps/s  ETA 0.3h
+[ 19500] loss=0.1596  lr=0.000181  9.24 steps/s  ETA 0.3h
+[ 20000] loss=0.1607  lr=0.00017  8.99 steps/s  ETA 0.3h
+  -> saved checkpoints/timestral_dhf8_align_r2_100k_resblock_20k.pth
+[ 20500] loss=0.1593  lr=0.000159  8.79 steps/s  ETA 0.3h
+[ 21000] loss=0.1585  lr=0.000149  8.90 steps/s  ETA 0.3h
+[ 21500] loss=0.1621  lr=0.000139  9.38 steps/s  ETA 0.3h
+[ 22000] loss=0.1720  lr=0.000129  9.11 steps/s  ETA 0.2h
+[ 22500] loss=0.1667  lr=0.00012  8.93 steps/s  ETA 0.2h
+[ 23000] loss=0.1620  lr=0.000112  9.54 steps/s  ETA 0.2h
+[ 23500] loss=0.1687  lr=0.000104  8.98 steps/s  ETA 0.2h
+[ 24000] loss=0.1662  lr=9.59e-05  9.27 steps/s  ETA 0.2h
+[ 24500] loss=0.1676  lr=8.88e-05  8.90 steps/s  ETA 0.2h
+[ 25000] loss=0.1656  lr=8.22e-05  9.38 steps/s  ETA 0.1h
+  -> saved checkpoints/timestral_dhf8_align_r2_100k_resblock_25k.pth
+[ 25500] loss=0.1629  lr=7.62e-05  9.16 steps/s  ETA 0.1h
+[ 26000] loss=0.1614  lr=7.08e-05  8.03 steps/s  ETA 0.1h
+[ 26500] loss=0.1567  lr=6.6e-05  8.44 steps/s  ETA 0.1h
+[ 27000] loss=0.1711  lr=6.18e-05  8.46 steps/s  ETA 0.1h
+[ 27500] loss=0.1591  lr=5.82e-05  9.04 steps/s  ETA 0.1h
+[ 28000] loss=0.1683  lr=5.53e-05  9.35 steps/s  ETA 0.1h
+[ 28500] loss=0.1679  lr=5.3e-05  9.05 steps/s  ETA 0.0h
+[ 29000] loss=0.1585  lr=5.13e-05  9.28 steps/s  ETA 0.0h
+[ 29500] loss=0.1639  lr=5.03e-05  9.29 steps/s  ETA 0.0h
+[ 30000] loss=0.1683  lr=5e-05  8.86 steps/s  ETA 0.0h
+  -> saved checkpoints/timestral_dhf8_align_r2_100k_resblock_30k.pth
+  -> saved checkpoints/timestral_dhf8_align_r2_100k_resblock_final.pth

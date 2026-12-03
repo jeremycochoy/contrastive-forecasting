@@ -2,3 +2,5 @@
 2026-12-02T19:06:46Z supervise: the trainer ended with code 143
 2026-12-02T19:06:46Z supervise: stop file, end
 2026-12-02T19:08:55Z supervise: start 1 of 20: resume from /workspace/cf513/timestral_dhf8_align/checkpoints/timestral_dhf8_align_30k.pth (step 30000)
+2026-12-03T00:28:27Z supervise: the trainer ended with code 143
+2026-12-03T00:28:27Z supervise: stop file, end

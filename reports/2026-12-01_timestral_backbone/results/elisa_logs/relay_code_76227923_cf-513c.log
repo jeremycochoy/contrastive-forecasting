@@ -1,0 +1,7 @@
+2026-12-02T23:19:04Z relay_code.py md5 c89093e8c6f7f6fec4f67b5495fd80a2
+source: /workspace/relay_code_76227923.tar, 423,475,200 bytes, 6260 files, md5 5bb3f7558c15b21cbc7b00a6bd03ac2e
+S3: manual/cf_runs/cf-513/relay/code_76227923.tar, ETag 5bb3f7558c15b21cbc7b00a6bd03ac2e = the tar of the source box
+target: /workspace/cf513/code_76227923, 6260 files, the tar md5 = the source
+the tar left both boxes and S3 (manual/cf_runs/cf-513/relay/code_76227923.tar)
+relay exit 0
+2026-12-02T23:21:13Z

@@ -3,3 +3,5 @@
 2026-12-02T19:06:46Z stop_at: timestral_dhf8_align_30k.pth and its optimizer file load (step 30000): stop file written, SIGTERM to the trainer 78992
 2026-12-02T19:07:16Z stop_at: end
 2026-12-02T19:08:39Z stop_at: waiting for the 100k save of timestral_dhf8_align
+2026-12-03T00:28:26Z stop_at: timestral_dhf8_align_r2_100k.pth and its optimizer file load (step 100000): stop file written, SIGTERM to the trainer 131317
+2026-12-03T00:28:56Z stop_at: end

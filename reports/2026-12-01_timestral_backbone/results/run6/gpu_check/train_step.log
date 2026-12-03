@@ -1,0 +1,6 @@
+{"window": 4096, "batch": 256, "loss": "contrastive", "forecast_block": 32, "peak_reserved_mib": 19162.0, "peak_allocated_mib": 17851.892578125, "steps_per_s": 0.2445657249813853, "finite": true, "kernel": "fused"}
+/workspace/cf513/code_76227923/reports/2026-12-01_timestral_backbone/scripts/window_memory.py:81: RankWarning: Polyfit may be poorly conditioned
+  slope, base = np.polyfit(sizes, [r[key] for r in rows], 1)
+/workspace/cf513/code_76227923/reports/2026-12-01_timestral_backbone/scripts/window_memory.py:81: RankWarning: Polyfit may be poorly conditioned
+  slope, base = np.polyfit(sizes, [r[key] for r in rows], 1)
+{"peak_reserved_mib": {"base_mib": 9581.0, "mib_per_row": 37.425781249999986, "at_128": 14371.499999999998, "at_256": 19161.999999999996}, "peak_allocated_mib": {"base_mib": 8925.946289062498, "mib_per_row": 34.86697769165037, "at_128": 13388.919433593746, "at_256": 17851.892578124993}}
