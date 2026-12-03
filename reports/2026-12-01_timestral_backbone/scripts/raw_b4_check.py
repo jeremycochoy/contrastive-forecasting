@@ -1,5 +1,5 @@
-"""The raw B4 forecasts of a backbone, before score.py replaces NaN and inf with 0 (#513, run brief of round 4; Sol,
-PR comment of round 6).
+"""The raw B4 forecasts of a backbone, before score.py replaces NaN and inf with 0 (#513, run brief of round 4, and
+the PR comment of Sol in round 6).
 
 It runs main() of score.py with the arguments after --, and wraps 2 methods of score.Forecaster. __init__ gives each
 configuration its own counts. b4 counts each raw array [n, Q, horizon, 1] of a pass: Forecaster.forecasts receives

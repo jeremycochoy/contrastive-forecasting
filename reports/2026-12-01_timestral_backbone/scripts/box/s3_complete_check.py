@@ -2,9 +2,9 @@
 .pth files (runner brief, round 3, phase A). Read only on the box and on S3.
 
 S3 must hold, each with the bytes of the box file (S3 ETag = the ETag that the box computes):
-  - each backbone save <run>[_r<n>]_<k>k.pth of checkpoints/;
+  - each backbone save <run>[_r<n>]_<k>k.pth of checkpoints/.
   - the optimizer file of the newest stop, and of 100k when the box has it (s3_box_copy.py keeps only
-    these optimizer files);
+    these optimizer files).
   - each head final <save>_resblock[_r<n>]_final.pth of heads/checkpoints/, and its copy on elisa
     ($CF/<run>/heads/checkpoints/) must have the same md5.
 The other .pth files of the box are not in S3 by design: the optimizer files of the other saves, and

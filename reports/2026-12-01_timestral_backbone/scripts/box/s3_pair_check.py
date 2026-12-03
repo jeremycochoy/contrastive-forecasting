@@ -3,7 +3,7 @@ on S3. The files go to a temporary folder of elisa, then leave it.
 
 1. The rnd venv (boto3): download both files, then compare the md5 of each file with its S3 ETag.
 2. /usr/bin/python3 (torch, CPU): the backbone loads with M.load_backbone of the run code, all its
-   values are finite; the optimizer file loads, its moments are finite, and it gives the step.
+   values are finite. The optimizer file loads, its moments are finite, and it gives the step.
     python3 s3_pair_check.py <run> <step in thousands> [<run code folder>] [<file stem>]
 The file stem is <run> (default) or the name of a later start, <run>_r2 (a resumed run).
 """

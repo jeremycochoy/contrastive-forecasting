@@ -3,7 +3,7 @@ sigreg_h, the loss and the l_ terms in windows of steps, the share of the steps 
 the binomial 95 % range of p = 0.3, and the check that the weighted parts give the loss column.
 The l_ terms and their weights in the loss (train.py):
   - query tokens in blocks of 1 to 8 patches (round 3): one pooled term, 40 x l_align + rep_w x l_rep
-    (--loss align), or 4 x l_joint (--loss contrastive);
+    (--loss align), or 4 x l_joint (--loss contrastive).
   - horizons 1 to 4 (rounds 1 and 2): 10 x (l_align_d0 + .. + l_align_d3) + rep_w x l_rep, or
     l_joint_d0 + .. + l_joint_d3.
   - SIGReg: 1 x sigreg_e + 1 x sigreg_h.

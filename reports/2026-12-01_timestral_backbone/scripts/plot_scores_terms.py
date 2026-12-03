@@ -5,8 +5,8 @@
 Writes plots/scores_by_term.png and results/scores_by_term.csv (the values of the figure). The lines
 of #513 use the B4 decode, the decode of the references. Horizons 1 to 4: the query tokens of rounds 1 and 2
 (stopped runs). Horizons 1 to 8: the query tokens in blocks of 1 to 8 patches (round 3). Horizons 1 to 32, window 4,096:
-the same design on rows of 4,096 values, in blocks of 1 to 32 patches (round 4; the full context, decode b4; the scores
-with --context 1024 stay in results/scores.csv as decode b4_c1024). The 2 horizontal lines come from
+the same design on rows of 4,096 values, in blocks of 1 to 32 patches (round 4, the full context, decode b4). The scores
+with --context 1024 stay in results/scores.csv as decode b4_c1024. The 2 horizontal lines come from
 results/timestral_refs.csv: the released Timestral-5M and our best Timestral-5M training (the composite
 run with its cooldown, at 166k), both scored in value space with the same seasonal naive.
 
