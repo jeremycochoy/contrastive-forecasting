@@ -1,0 +1,11 @@
+2026-12-03T12:47:06Z /home/jupyter/cf_runs/cf-513/code_0ea3a758: commit 0ea3a7583b41ec485530c2c0d1d32c53645a1584 (A faster training step with the same numbers: fused kernels, compiled layers, on)
+sparse rule: /* !/experiments/, git status clean, no experiments/
+md5 of the tree (6468 files, no .git, no __pycache__): 19d3e9d7c3329d8bb57be768e580e023
+6a512ae48e420686e5ad5c4ed32601e9  train.py
+3eeb818614d31c86b46fa7f6dfdfad9c  train_head.py
+89af5797e3cecc0ab72db29e65eb110a  score.py
+071391fcff3429ebe00b6de7b433e807  data.py
+314b052ec290d73f2a18214a263b7231  model.py
+9c80c4d652425c037d6c0769ac6b5db0  loss.py
+e6618a71d4bf7660393a36d7ed1c0c67  timestral_blocks.py
+74ea0d6b938bd24a2e568dbc348f0f69  gift_pretrain_index.json.gz

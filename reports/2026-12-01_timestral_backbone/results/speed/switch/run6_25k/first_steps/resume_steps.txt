@@ -1,0 +1,16 @@
+new code: rows 600, steps 25001 to 25600 (the first step after the save of step 25000: True); NaN or inf values in any column: 0
+old code: the last 2000 steps before the switch, steps 23001 to 25000
+        steps  rows       loss    l_joint   sigreg_e   sigreg_h
+     old mean  2000    53.4092    12.4981     3.2479     0.1687
+      old std  2000     1.1280     0.2299     0.3580     0.0108
+  25001-25010    10    52.9889    12.4179     3.1403     0.1770
+  25011-25100    90    53.4191    12.5348     3.1143     0.1655
+  25101-25250   150    53.1845    12.4678     3.1442     0.1691
+  25251-25500   250    53.4448    12.5282     3.1668     0.1654
+  25501-25600   100    53.4650    12.5291     3.1808     0.1678
+loss: old 1 % to 99 % range 50.790 to 55.031; 98.3% of the new steps inside it; mean of the new steps 53.372 against the old mean 53.409 (-0.03 old std, the noise of one step; std of the mean of the new steps 0.046)
+mixup on 156 of 600 new steps = 0.260 (p = 0.3, binomial 95 % range 0.263 to 0.337)
+ema_tau: old 0.99995753 at step 25000, new 0.99995753 at step 25001
+loss = 4 x l_joint + 1 x sigreg_e + 1 x sigreg_h: largest relative gap 7.05e-08; the parts give the loss
+rows of the stream: old hf_rows_consumed 5100000 at step 25000, new 5100204 at step 25001 (step of rows 204)
+old code, steps 1 to 25000: mixup share 0.2982; in 41 windows of 600 steps: min 0.263, max 0.327, std 0.0148 (binomial std 0.0187); windows outside 0.263 to 0.337: 0
