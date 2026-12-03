@@ -1,0 +1,17 @@
+2026-12-02T23:35:35Z start_after_check: timestral_w4096_align after the stop of timestral_dhf8_align (/workspace/cf513/timestral_dhf8_align/stop and no trainer of timestral_dhf8_align), poll 30 s, at most 8 h; code /workspace/cf513/code_76227923
+2026-12-02T23:35:38Z start_after_check: box: nostop 1
+2026-12-03T00:28:31Z start_after_check: box: stop 0
+2026-12-03T00:28:31Z start_after_check: timestral_dhf8_align stopped: wait 180 s, then GPU room: 28900 MiB free and no score.py, at most 90 min
+2026-12-03T00:31:34Z start_after_check: box: GPU total,used 32607,2954 MiB (free 29653), score.py 0, train_head.py 1
+2026-12-03T00:31:34Z start_after_check: GPU room: gpu_check_box.sh /workspace/cf513/code_76227923 align (the head of the smoke save of 4,096 values)
+2026-12-03T00:33:01Z start_after_check: GPU total 32607 MiB
+2026-12-03T00:33:01Z start_after_check: training step, 256 rows of 4,096 values: peak of the process 19762 MiB (nvidia-smi, with the CUDA context); torch reserved 19158 MiB, allocated 17852 MiB; 0.235 steps/s next to the head; finite loss: True
+2026-12-03T00:33:01Z start_after_check: head step, 256 rows of 4,096 values: peak of the process 8592 MiB (nvidia-smi, with the CUDA context)
+2026-12-03T00:33:01Z start_after_check: sum of the 2 peaks: 28354 MiB of 32607 MiB (4253 MiB free)
+2026-12-03T00:33:01Z start_after_check: total GPU memory during the training step (all processes of the box): max 31318 MiB (32 samples)
+2026-12-03T00:33:01Z start_after_check: GPU CHECK: PASS
+2026-12-03T00:33:01Z start_after_check: start_run.sh timestral_w4096_align
+2026-12-03T00:33:30Z cf-513: started on the box: supervise, stop_at, follow_heads, score_loop: 149307 149378 149396 149419
+2026-12-03T00:33:30Z cf-513: elisa puller started (log /home/jupyter/cf_runs/cf-513/logs/pull_timestral_w4096_align.log)
+2026-12-03T00:33:30Z cf-513: boxes.tsv: cf-513	-p 44377 root@180.189.55.38	timestral_w4096_align	149307 149378 149396 149419
+2026-12-03T00:33:30Z start_after_check: start_run.sh exit code 0

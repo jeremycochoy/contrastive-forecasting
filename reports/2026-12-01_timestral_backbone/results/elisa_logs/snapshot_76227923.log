@@ -1,0 +1,11 @@
+2026-12-02T22:46:27Z /home/jupyter/cf_runs/cf-513/code_76227923: commit 76227923445acf71d72f887488f8b1a7f05cff17 (Score of #513: the mask after a short context, and --resume stops on another con)
+sparse rule: /* !/experiments/, git status clean, no experiments/
+md5 of the tree (6260 files, no .git, no __pycache__): 0fd8dcb224ce39dc37f4b95bb9dd0272
+4600efc25c7c8dee2889c0b0662a4b23  train.py
+f78c790739b4ba099348f00e2ae062f0  train_head.py
+89af5797e3cecc0ab72db29e65eb110a  score.py
+071391fcff3429ebe00b6de7b433e807  data.py
+dde8c9272830bc5f990da229891821d5  model.py
+87918e1e11c96dcca5fa1b2972c151be  loss.py
+9a885546f39372c420161c05d3ae19fc  timestral_blocks.py
+74ea0d6b938bd24a2e568dbc348f0f69  gift_pretrain_index.json.gz

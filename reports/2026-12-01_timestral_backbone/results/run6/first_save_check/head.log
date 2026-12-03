@@ -1,0 +1,6 @@
+timestral_w4096_tau03_5k_resblock: resblock head, 6,699,872 parameters, 200 steps of 64 windows of 4096 values
+[    50] loss=0.2395  lr=2.45e-05  0.87 steps/s  ETA 0.0h
+[   100] loss=0.2348  lr=4.95e-05  7.14 steps/s  ETA 0.0h
+[   150] loss=0.2064  lr=7.45e-05  7.78 steps/s  ETA 0.0h
+[   200] loss=0.2276  lr=9.95e-05  9.18 steps/s  ETA 0.0h
+  -> saved /workspace/cf513/first_save/timestral_w4096_tau03/head/timestral_w4096_tau03_5k_resblock_final.pth

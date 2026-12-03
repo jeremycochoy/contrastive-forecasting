@@ -3,14 +3,26 @@
     python3 score.py --backbone X.pth --head Y.pth   # our models: strategy B4
     python3 score.py --backbone Z.pth                # the Moirai-style model: A2V
 
-B4: the encoder reads the last 1,024 values of a window. The forecaster rolls the latents out,
-one patch at a time, and the head decodes each rolled latent into 9 quantiles of 16 values. 64
-windows go through the model together. A2V: the Moirai-style model forecasts one patch with its
-own value head, and reads its median back as values, until the horizon is full.
+B4: the encoder reads the last values of a window, as many as the training window of the
+backbone: 1,024, or the --window of a Timestral backbone. --context cuts them to fewer values.
+The forecaster rolls the latents out, one patch at a time, and the head decodes each rolled
+latent into 9 quantiles of 16 values. 64 windows go through the model together. A2V: the
+Moirai-style model forecasts one patch with its own value head, and reads its median back as
+values, until the horizon is full.
+
+A Timestral backbone (TimestralBackbone.roll_out): its forecaster reads at most the last T
+latents, T the patches of its training window (64 at 1,024 values). With the query tokens, one
+pass puts the query tokens of a block of at most K patches (the forecast block of the training: 8
+at 1,024 values, 32 at 4,096) after at most the last T - K latents, and the query latents go
+back in as latents for the next pass.
+Its head gives the 21 quantiles of Timestral. Each forecast holds them, and the CRPS reads the 9
+levels of the paper, 0.1 to 0.9, which are 9 of the 21: thus GM-CRPS stays the metric of the
+other models.
 
 Each configuration gives one row of all_results.csv, in the format of the GIFT-Eval leaderboard.
 summary.txt gives GM-MASE and GM-CRPS: the geometric means over the configurations of the MASE
-and of the CRPS, each divided by the value of the seasonal naive.
+and of the CRPS, each divided by the value of the seasonal naive. Then it gives the 2 values of
+each term: short, medium and long.
 """
 import argparse
 import csv
@@ -38,12 +50,13 @@ from train_head import P, Q, ResBlockHead, load_head
 
 warnings.filterwarnings("ignore", category=FutureWarning)   # pandas: the old frequency names
 
-CONTEXT = 1024               # the values that the backbone reads before a forecast
 FORECAST_BATCH = 64          # the windows of one B4 pass (fewer for a long horizon)
 MODEL_NAME = "contrastive_tiny"   # the model column of the paper tables
 NAIVE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "paper", "data", "gift_eval",
                      "seasonal_naive.csv")
-LEVELS = list(L.QUANTILES)
+LEVELS = list(L.QUANTILES)   # the levels of the CRPS: those of the paper, also for a head of 21 levels
+GM = {"GM-MASE": "MASE[0.5]", "GM-CRPS": "mean_weighted_sum_quantile_loss"}   # summary.txt: the columns
+TERMS = ("short", "medium", "long")
 
 # The 97 configurations: each dataset has a short term, and these have a medium and a long term.
 SHORT = ("m4_yearly m4_quarterly m4_monthly m4_weekly m4_daily m4_hourly electricity/15T "
@@ -85,6 +98,17 @@ COLUMNS = ["MSE[mean]", "MSE[0.5]", "MAE[0.5]", "MASE[0.5]", "MAPE[0.5]", "sMAPE
            "RMSE[mean]", "NRMSE[mean]", "ND[0.5]", "mean_weighted_sum_quantile_loss"]
 
 
+def check_context(out, context, resume):
+    """<out>/context.txt holds the values of the context of the scores in <out>. A --resume keeps the rows of <out>:
+    stop when they come from another context. Then write the context of this score."""
+    path = os.path.join(out, "context.txt")
+    before = open(path).read().strip() if os.path.exists(path) else None
+    if resume and before not in (None, str(context)):
+        raise SystemExit(f"{out} holds the scores of a context of {before} values, not {context}: give another --out")
+    with open(path, "w") as f:
+        f.write(f"{context}\n")
+
+
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--backbone", required=True, help="a save of train.py")
@@ -97,6 +121,9 @@ def parse_args(argv=None):
                    help="keep the rows of <out>/all_results.csv and score the other configurations")
     p.add_argument("--data", default=os.environ.get("GIFT_EVAL"),
                    help="the GIFT-Eval data (default: $GIFT_EVAL)")
+    p.add_argument("--context", type=int,
+                   help="B4: the values that the backbone reads before a forecast, a multiple of 16 up to the training "
+                        "window of the backbone (default: that window, 1024 or the --window of a Timestral backbone)")
     return p.parse_args(argv)
 
 
@@ -147,8 +174,8 @@ def config_name(dataset, term):
 
 # ----------------------------------------------------------------------------- the forecasts
 
-def context(item):
-    """[1024, 1]: the last 1,024 values of a window, with zeros on the left of a shorter one.
+def context(item, length):
+    """[length, 1]: the last `length` values of a window, with zeros on the left of a shorter one.
     The missing values before the first value become padding, as in training. A later
     missing value takes the value before it."""
     target = np.asarray(item["target"], dtype=np.float32)
@@ -161,13 +188,16 @@ def context(item):
         last = np.where(missing, 0, np.arange(len(target)))
         np.maximum.accumulate(last, out=last)
         target = target[last]
-    target = target[-CONTEXT:]
-    padded = np.concatenate([np.zeros(CONTEXT - len(target), np.float32), target])
+    target = target[-length:]
+    padded = np.concatenate([np.zeros(length - len(target), np.float32), target])
     return torch.from_numpy(padded)[:, None]
 
 
-def encode(backbone, xr):
-    """h [n, T, H]: the latents of the encoder layers (one channel)."""
+def encode(backbone, xr, pad=None):
+    """h [n, T, H]: the latents of the encoder layers (one channel). ``pad`` [n, T, 1]: the
+    patches of left padding (a Timestral backbone)."""
+    if isinstance(backbone, M.TimestralBackbone):
+        return backbone.encode(xr, pad)[0][:, :, 0]
     x = backbone.sphere(backbone.transformer.input_to_latent(xr))[:, :, 0]
     mask = M.causal_mask(x.shape[1], x.device)
     for layer in backbone.transformer.encoder_layers:
@@ -178,6 +208,8 @@ def encode(backbone, xr):
 def roll_out(backbone, h, real, steps):
     """[n, steps, H]: the latents after the context. Each output of the forecaster goes back in
     as the next latent, at the mean norm of h over the real patches of its window."""
+    if isinstance(backbone, M.TimestralBackbone):
+        return backbone.roll_out(h, real, steps)
     norms = h.float().norm(dim=-1)
     count = real.sum(1)
     mean = (norms * real).sum(1) / count.clamp_min(1)
@@ -194,15 +226,18 @@ def roll_out(backbone, h, real, steps):
 class Forecaster:
     """The gluonts predictor of one configuration: B4 with a head, else A2V. B4 forecasts
     FORECAST_BATCH windows at a time. A pass holds at most the latents of FORECAST_BATCH windows
-    with a horizon as long as the context, so a long horizon gets fewer windows."""
+    with a horizon as long as the context, so a long horizon gets fewer windows. ``context``: the
+    values that the backbone reads (None: its training window)."""
 
-    def __init__(self, backbone, head, horizon, freq, device):
+    def __init__(self, backbone, head, horizon, freq, device, context=None):
         self.backbone, self.head, self.horizon, self.device = backbone, head, horizon, device
+        self.context = context or backbone.window * P
         self.labels = data.freq_labels(freq)
+        self.levels = LEVELS if head is None else list(head.levels)
         if head is None:
             self.size, self.batch = M.INFERENCE_SIZE[M.frequency_class(freq)], 1
         else:
-            n_ctx = CONTEXT // P
+            n_ctx = self.context // P
             self.steps = math.ceil(horizon / P)
             self.batch = max(1, min(FORECAST_BATCH,
                                     2 * FORECAST_BATCH * n_ctx // (n_ctx + self.steps)))
@@ -218,15 +253,16 @@ class Forecaster:
             yield from self.forecasts(items)
 
     def forecasts(self, items):
-        x = torch.stack([context(item) for item in items]).to(self.device)
+        x = torch.stack([context(item, self.context) for item in items]).to(self.device)
         raw = self.b4(x) if self.head is not None else self.a2v(x)
+        median = self.levels.index(0.5)
         for item, quantiles in zip(items, raw):
             quantiles = quantiles[:, :, 0].astype(np.float64)
             quantiles = np.nan_to_num(quantiles, nan=0.0, posinf=0.0, neginf=0.0)
             # The median is the mean forecast too.
-            yield QuantileForecast(np.concatenate([quantiles[Q // 2:Q // 2 + 1], quantiles]),
+            yield QuantileForecast(np.concatenate([quantiles[median:median + 1], quantiles]),
                                    start_date=forecast_start(item),
-                                   forecast_keys=["mean"] + [str(q) for q in LEVELS],
+                                   forecast_keys=["mean"] + [str(q) for q in self.levels],
                                    item_id=item.get("item_id", None))
 
     def ids(self, n):
@@ -234,21 +270,25 @@ class Forecaster:
 
     @torch.no_grad()
     def b4(self, x):
-        """[n, 9, horizon, 1]: the quantiles of n windows. The resblock head decodes the rolled
+        """[n, Q, horizon, 1]: the Q quantiles of n windows. The resblock head decodes the rolled
         latents alone. The other heads read the context too (the attention head through a causal
         mask): the positions after the context are the forecast."""
         backbone, (n, T_raw, _) = self.backbone, x.shape
         norm = backbone.rev_norm
         x_norm = norm(x, T_raw) if isinstance(norm, M.MeanStdNorm) else norm(x)
-        h = encode(backbone, backbone.inputs(x_norm, *self.ids(n)))
-        real = ~M.patch_padding(norm.pad_mask, P)[:, :, 0]
+        pad = M.patch_padding(norm.pad_mask, P)
+        h = encode(backbone, backbone.inputs(x_norm, *self.ids(n), pad=norm.pad_mask), pad)
+        real = ~pad[:, :, 0]
         seq = torch.cat([h, roll_out(backbone, h, real, self.steps)], dim=1)
         T = h.shape[1]
         out = self.head(seq[:, T:]) if isinstance(self.head, ResBlockHead) else self.head(seq)[:, T:]
-        values = out.movedim(1, -2).reshape(n, 1, Q, -1)[..., :self.horizon]
-        # The statistics of the normaliser at the last value of the context of each window.
+        values = out.movedim(1, -2).reshape(n, 1, len(self.levels), -1)[..., :self.horizon]
+        # The statistics of the normaliser at the last value of the context of each window. The
+        # input block of Timestral also takes the asinh: sinh inverts it.
         stdev, mean = (t[:, -1, :].reshape(n, 1, 1, 1) for t in (norm.stdev, norm.mean))
-        values = values * stdev.clamp(min=1e-5) + mean
+        if isinstance(norm, M.CausalNorm):
+            values = torch.sinh(values)
+        values = values * stdev.clamp(min=getattr(norm, "eps", 1e-5)) + mean
         return values.permute(0, 2, 3, 1).cpu().numpy()
 
     @torch.no_grad()
@@ -272,43 +312,57 @@ class Forecaster:
 
 # ----------------------------------------------------------------------------- the run
 
+def read_scores(path):
+    """{configuration: {column: value}}: the rows of an all_results.csv."""
+    with open(path) as f:
+        rows = list(csv.reader(f))[1:]
+    return {row[0]: dict(zip(COLUMNS, map(float, row[2:2 + len(COLUMNS)]))) for row in rows}
+
+
 def summary(scores, path):
     """summary.txt: the MASE of each configuration over the seasonal naive, then GM-MASE and
-    GM-CRPS over the configurations with a naive value."""
+    GM-CRPS over the configurations with a naive value, then over those of each term."""
     with open(NAIVE) as f:
         naive = {row["dataset"]: row for row in csv.DictReader(f)}
     lines = [f"{'Config':<45} {'MASE':>8} {'SN_MASE':>8} {'Relative':>10}"]
-    logs = {"MASE[0.5]": [], "mean_weighted_sum_quantile_loss": []}
+    logs = {}   # {configuration: {column: the log of its value over the value of the seasonal naive}}
     for name, res in sorted(scores.items()):
         sn = float(naive[name]["eval_metrics/MASE[0.5]"]) if name in naive else float("nan")
         lines.append(f"{name:<45} {res['MASE[0.5]']:>8.4f} {sn:>8.4f} {res['MASE[0.5]'] / sn:>10.4f}")
         if sn > 0:
-            for column, values in logs.items():
-                values.append(np.log(res[column] / float(naive[name][f"eval_metrics/{column}"])))
-    for label, column in (("GM-MASE", "MASE[0.5]"), ("GM-CRPS", "mean_weighted_sum_quantile_loss")):
-        lines.append(f"{label} ({len(logs[column])} configs): {np.exp(np.mean(logs[column])):.4f}")
+            logs[name] = {c: np.log(res[c] / float(naive[name][f"eval_metrics/{c}"])) for c in GM.values()}
+    gm = lambda names, column: np.exp(np.mean([logs[name][column] for name in names]))
+    tail = [f"{label} ({len(logs)} configs): {gm(logs, column):.4f}" for label, column in GM.items()]
+    for term in TERMS:
+        names = [name for name in logs if name.endswith(f"/{term}")]
+        if names:
+            tail.append(f"{term} ({len(names)} configs): "
+                        + ", ".join(f"{label} {gm(names, column):.4f}" for label, column in GM.items()))
     with open(path, "w") as f:
-        f.write("\n".join(lines) + "\n")
-    print("\n".join(lines[-2:]), flush=True)
+        f.write("\n".join(lines + tail) + "\n")
+    print("\n".join(tail), flush=True)
 
 
 def main(argv=None):
     started, args = time.time(), parse_args(argv)
     if not args.data:
         raise SystemExit("give --data <the GIFT-Eval data folder>, or set GIFT_EVAL")
-    os.environ["GIFT_EVAL"] = args.data   # the library reads its folder from this variable
-    fast_gluonts()
     device = torch.device(args.device)
     backbone = M.load_backbone(args.backbone, device, "fp32")   # the precision of the paper scores
     head = None if args.head is None else load_head(args.head, backbone.width).to(device)
     if head is None and backbone.value_heads is None:
         raise SystemExit("this backbone has no value head: give --head")
+    if args.context is not None and head is None:
+        raise SystemExit("--context needs --head: the value heads of the Moirai-style model read their 1,024 values")
+    if args.context is not None and (args.context % P or not 0 < args.context <= backbone.window * P):
+        raise SystemExit(f"--context: a multiple of {P} values, 1 to {backbone.window} patches (the training window of "
+                         "the backbone)")
+    os.environ["GIFT_EVAL"] = args.data   # the library reads its folder from this variable
+    fast_gluonts()
     os.makedirs(args.out, exist_ok=True)
-    path, scores = os.path.join(args.out, "all_results.csv"), {}
-    if args.resume and os.path.exists(path):
-        with open(path) as f:
-            rows = list(csv.reader(f))[1:]
-        scores = {row[0]: dict(zip(COLUMNS, map(float, row[2:2 + len(COLUMNS)]))) for row in rows}
+    check_context(args.out, args.context or backbone.window * P, args.resume)
+    path = os.path.join(args.out, "all_results.csv")
+    scores = read_scores(path) if args.resume and os.path.exists(path) else {}
     with open(path, "a" if scores else "w", newline="") as f:
         writer = csv.writer(f)
         if not scores:
@@ -321,7 +375,7 @@ def main(argv=None):
                 continue
             multivariate = Dataset(name=dataset_name, term=term, to_univariate=False).target_dim > 1
             dataset = Dataset(name=dataset_name, term=term, to_univariate=multivariate)
-            forecaster = Forecaster(backbone, head, dataset.prediction_length, dataset.freq, device)
+            forecaster = Forecaster(backbone, head, dataset.prediction_length, dataset.freq, device, args.context)
             res = evaluate_model(forecaster, test_data=dataset.test_data, metrics=METRICS,
                                  batch_size=512, axis=None, mask_invalid_label=True,
                                  allow_nan_forecast=False, seasonality=get_seasonality(dataset.freq))

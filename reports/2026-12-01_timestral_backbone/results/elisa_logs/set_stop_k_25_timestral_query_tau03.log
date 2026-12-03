@@ -1,0 +1,4 @@
+2026-12-02T11:58:36Z /workspace/cf513/timestral_query_tau03/run.env md5 match: STOP_K=${STOP_K:-25}
+2026-12-02T11:58:45Z stop_at.sh 47967 of timestral_query_tau03 stopped
+2026-12-02T11:58:59Z stop_at.sh of timestral_query_tau03: 70396: 2026-12-02T11:58:49Z stop_at: waiting for the 25k save of timestral_query_tau03
+exit 0

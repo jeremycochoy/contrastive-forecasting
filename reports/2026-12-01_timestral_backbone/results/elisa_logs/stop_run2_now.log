@@ -1,0 +1,9 @@
+2026-12-02T12:08:56Z stop file written: /workspace/cf513/timestral_query_tau03/stop (supervise.sh starts no trainer)
+2026-12-02T12:08:56Z SIGTERM to the trainer 47931 of timestral_query_tau03 (user: stop run 2 now, no resume)
+2026-12-02T12:08:57Z the trainer 47931 ended
+2026-12-02T12:08:57Z stop_at.sh 70396 of timestral_query_tau03 stopped (no 25k save comes)
+2026-12-02T12:08:59Z trainers of run 2: []; supervise 47901 alive: no
+2026-12-02T08:24:25Z supervise: start 1 of 20: a new run
+2026-12-02T12:08:57Z supervise: the trainer ended with code 143
+2026-12-02T12:08:57Z supervise: stop file, end
+[  22800] loss=42.8768  lr=0.001  1.45 steps/s  step=686ms  ETA 27.4h

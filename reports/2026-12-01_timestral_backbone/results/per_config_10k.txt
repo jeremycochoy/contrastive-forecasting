@@ -1,0 +1,14 @@
+run: eval/10k/b4_f1038995/gift_eval_results/all_results.csv (97 configurations), stop 10k
+vs dark green seed 1 MASE: 97 configurations, ratio 0.8555, run lower on 80; long 0.894 (14 of 21 lower), medium 0.843 (17 of 21 lower), short 0.846 (49 of 55 lower)
+vs dark green seed 1 CRPS: 97 configurations, ratio 0.8699, run lower on 77; long 0.941 (12 of 21 lower), medium 0.872 (15 of 21 lower), short 0.843 (50 of 55 lower)
+vs dark green seed 2 MASE: 97 configurations, ratio 0.8572, run lower on 80; long 0.910 (14 of 21 lower), medium 0.845 (17 of 21 lower), short 0.843 (49 of 55 lower)
+vs dark green seed 2 CRPS: 97 configurations, ratio 0.8622, run lower on 79; long 0.945 (14 of 21 lower), medium 0.868 (16 of 21 lower), short 0.830 (49 of 55 lower)
+vs tau 0.3           MASE: 97 configurations, ratio 0.8786, run lower on 83; long 0.944 (15 of 21 lower), medium 0.877 (17 of 21 lower), short 0.856 (51 of 55 lower)
+vs tau 0.3           CRPS: 97 configurations, ratio 0.8721, run lower on 80; long 0.972 (11 of 21 lower), medium 0.881 (17 of 21 lower), short 0.833 (52 of 55 lower)
+run: eval/10k/advance_f1038995/gift_eval_results/all_results.csv (97 configurations), stop 10k
+vs dark green seed 1 MASE: 97 configurations, ratio 0.8281, run lower on 85; long 0.817 (17 of 21 lower), medium 0.794 (19 of 21 lower), short 0.846 (49 of 55 lower)
+vs dark green seed 1 CRPS: 97 configurations, ratio 0.8640, run lower on 76; long 0.920 (11 of 21 lower), medium 0.865 (15 of 21 lower), short 0.843 (50 of 55 lower)
+vs dark green seed 2 MASE: 97 configurations, ratio 0.8298, run lower on 85; long 0.831 (17 of 21 lower), medium 0.796 (19 of 21 lower), short 0.843 (49 of 55 lower)
+vs dark green seed 2 CRPS: 97 configurations, ratio 0.8564, run lower on 74; long 0.924 (10 of 21 lower), medium 0.860 (15 of 21 lower), short 0.830 (49 of 55 lower)
+vs tau 0.3           MASE: 97 configurations, ratio 0.8505, run lower on 86; long 0.862 (17 of 21 lower), medium 0.826 (18 of 21 lower), short 0.856 (51 of 55 lower)
+vs tau 0.3           CRPS: 97 configurations, ratio 0.8662, run lower on 77; long 0.950 (11 of 21 lower), medium 0.873 (14 of 21 lower), short 0.833 (52 of 55 lower)

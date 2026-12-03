@@ -126,10 +126,11 @@ def align_loss(f, teacher, pad):
     return masked_mean(2.0 - 2.0 * cos(f[:, :-1], target[:, 1:].detach()), ~pad[:, :-1])
 
 
-def contrastive_losses(f, h, teacher, rollout, pad, tau=0.3, negatives=NEGATIVES):
+def contrastive_losses(f, h, teacher, rollout, pad, tau=0.3, negatives=NEGATIVES, no_forecast=None):
     """The single contrastive loss: [L_0, .., L_k], one fraction for each depth. The
     positives: the forecast pair (f^(j)_t, h^T_{t+1+j}) and the representation pair
-    (h_t, h^T_t). The negatives: the kept families of NEGATIVES."""
+    (h_t, h^T_t). The negatives: the kept families of NEGATIVES. ``no_forecast`` [B, T, C]: the
+    anchors t with no forecast f_t, for an f with no rollout (the query tokens), or None."""
     anchor_h = F.normalize(h, p=2, dim=-1)[:, :-1]
     teacher = F.normalize(teacher.detach(), p=2, dim=-1)
     negs_h = h_negatives(anchor_h, teacher, pad, tau, negatives, key_first=True)
@@ -140,6 +141,8 @@ def contrastive_losses(f, h, teacher, rollout, pad, tau=0.3, negatives=NEGATIVES
         T = f_j.shape[1] - j
         fore, key = F.normalize(f_j if j == 0 else f_j[:, :T], p=2, dim=-1), teacher[:, j:]
         pad_f, pad_h = pad[:, :T], pad[:, j:]
+        if no_forecast is not None:
+            pad_f = pad_f | no_forecast
         anchor, drop = fore[:, :-1], pad_f[:, :-1] | pad_h[:, 1:]
         steps = anchor.shape[1]
         log_f = cos(key[:, 1:], anchor) / tau
@@ -188,11 +191,11 @@ def sigreg(z, pad, M=1024, knots=17, chunk=2048):
 QUANTILES = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)
 
 
-def pinball(predicted, target, keep):
-    """The quantile loss of the 9 levels over the kept target values. predicted: (..., Q, P),
-    target and keep: (..., P)."""
+def pinball(predicted, target, keep, levels=QUANTILES):
+    """The quantile loss of the levels (the 9 levels of the paper) over the kept target values.
+    predicted: (..., Q, P), target and keep: (..., P)."""
     err = target.unsqueeze(-2) - predicted
-    q = predicted.new_tensor(list(QUANTILES)).view(*([1] * (predicted.dim() - 2)), -1, 1)
+    q = predicted.new_tensor(list(levels)).view(*([1] * (predicted.dim() - 2)), -1, 1)
     loss = torch.maximum(q * err, (q - 1) * err)
     w = keep.unsqueeze(-2).to(loss.dtype)
     return (loss * w).sum() / (w.sum() * loss.shape[-2]).clamp(min=1.0)

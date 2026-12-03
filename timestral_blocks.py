@@ -1,0 +1,318 @@
+"""The blocks of the Timestral backbone, copied from the code of Timestral.
+
+The sources: the released package `timestral` (github.com/mistralai/timestral at a534bdbd), and the repository
+jeremycochoy/timestral-reproduction at 7b6bfa2 for the conv of our model in a Timestral block (`conv.py`) and for the
+forecast blocks of the training (`dhf.py`). Each block names its source. A block reads one row for each channel of
+each window, [N, S, H] with S tokens.
+
+- The input block is in model.py (`CausalNorm`, `PatchEmbedding`).
+- A layer: RMSNorm, the conv of our model (kernel 3) on the input of the time attention, RoPE on half of the head
+  dimensions, a causal attention with a sigmoid gate, the variate attention in each fourth block, RMSNorm, then a
+  SwiGLU feed-forward net (`TimestralLayer`).
+- The query tokens: one learned vector. A query token gives the forecast of the latent of its patch. In training,
+  random forecast blocks of 1 to K patches tile the window (`sample_blocks`, `dhf_mask`).
+- The quantiles: the 21 levels of Timestral-5M, which cannot cross (`monotone_quantiles`).
+"""
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+# config.json of mistralai/Timestral-5M: the quantile levels, the width factor of the quantiles, the norms, RoPE.
+QUANTILES = (0.01, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9,
+             0.95, 0.99)
+QUANTILE_WIDTH = 3.0
+MIN_SCALE = 1e-6               # the floor of the standard deviation of the input block
+NORM_EPS = 1e-6                # the epsilon of RMSNorm
+ROPE_THETA, ROPE_SHARE = 10000.0, 0.5   # RoPE turns this share of the dimensions of each head
+HEAD_SIZE = 64                 # the head size of Timestral-5M (192 / 3). A model of a different width keeps it.
+VARIATE_EVERY = 4              # blocks 4 and 8 of Timestral-5M have the variate attention
+
+
+# ----------------------------------------------------------------------------- the layer
+
+class RMSNorm(nn.Module):
+    """The RMSNorm of Timestral, with a learned scale (timestral layers.py, RMSNorm)."""
+
+    def __init__(self, dim, eps=NORM_EPS):
+        super().__init__()
+        self.eps = eps
+        self.scale = nn.Parameter(torch.ones(dim))
+
+    def forward(self, x):
+        xf = x.float()
+        return (xf * torch.rsqrt(xf.pow(2).mean(-1, keepdim=True) + self.eps)).type_as(x) * self.scale
+
+
+class Rotary(nn.Module):
+    """RoPE that turns a part of each head: the first ROPE_SHARE of the frequencies of a head turn, the others have
+    the frequency 0 (timestral layers.py, SinCosRoPE)."""
+
+    def __init__(self, head_dim, base=ROPE_THETA, share=ROPE_SHARE):
+        super().__init__()
+        rotary = int(head_dim * share)
+        if rotary < 2 or rotary % 2:
+            raise ValueError(f"RoPE needs an even count of turned dimensions: head size {head_dim}")
+        inv_freq = torch.zeros(head_dim // 2)
+        idx = torch.arange(0, rotary, 2, dtype=torch.float32)
+        inv_freq[:rotary // 2] = 1.0 / (base ** (idx / rotary))
+        self.register_buffer("inv_freq", inv_freq, persistent=False)
+
+    def tables(self, positions):
+        """(cos, sin), each [S, head_dim] in float32, for the integer positions [S]."""
+        freqs = positions.to(self.inv_freq.device).float()[:, None] * self.inv_freq[None, :]
+        emb = torch.cat([freqs, freqs], dim=-1)
+        return emb.cos(), emb.sin()
+
+
+def rotate(x, cos, sin):
+    """x [N, S, heads, head_dim] turned by RoPE (timestral layers.py, _apply_rotary and _rotate_half)."""
+    half = x.shape[-1] // 2
+    turned = torch.cat([-x[..., half:], x[..., :half]], dim=-1)
+    cos, sin = cos[None, :, None].to(x.dtype), sin[None, :, None].to(x.dtype)
+    return x * cos + turned * sin
+
+
+class Attention(nn.Module):
+    """The attention of Timestral with the sigmoid gate (timestral layers.py, Attention). The time attention reads
+    the keys of its mask, with RoPE. The variate attention reads the rows of the same series. Each channel of our
+    rows is a series of its own (to_rows of timestral-reproduction), thus a variate attention reads its own row: its
+    output is the gated value of the token. ``qk_norm``: our RMSNorm of Q and K on each head."""
+
+    def __init__(self, width, heads, is_time=True, qk_norm=False):
+        super().__init__()
+        self.heads, self.is_time = heads, is_time
+        self.wQKV = nn.Linear(width, 3 * width, bias=False)
+        self.wO = nn.Linear(width, width, bias=False)
+        self.gate = nn.Linear(width, width, bias=False)
+        self.q_norm = nn.RMSNorm(width // heads) if qk_norm else None
+        self.k_norm = nn.RMSNorm(width // heads) if qk_norm else None
+
+    def forward(self, x, mask, cos, sin, scale=None, dropout=0.0):
+        """x [N, S, H], mask [N, S, S] (True: can read) -> [N, S, H]. The layout of wQKV is (q k v, head size, heads),
+        as in the weights of Timestral."""
+        N, S, width = x.shape
+        q, k, v = self.wQKV(x).reshape(N, S, 3, width // self.heads, self.heads).permute(2, 0, 1, 4, 3).unbind(0)
+        if not self.is_time:
+            out = v.reshape(N, S, width)
+        else:
+            # A stride of 1 on the head size, as in Timestral (layers.py, Attention._qkv): the fused kernels of
+            # scaled_dot_product_attention need it. Without it, the math kernel runs and keeps the attention weights.
+            q, k, v = q.contiguous(), k.contiguous(), v.contiguous()
+            if self.q_norm is not None:
+                q, k = self.q_norm(q).to(v.dtype), self.k_norm(k).to(v.dtype)
+            q, k = rotate(q, cos, sin), rotate(k, cos, sin)
+            out = F.scaled_dot_product_attention(q.transpose(1, 2), k.transpose(1, 2), v.transpose(1, 2),
+                                                 attn_mask=mask[:, None], dropout_p=dropout, scale=scale)
+            out = out.transpose(1, 2).reshape(N, S, width)
+        return self.wO(out * self.gate(x).sigmoid())
+
+
+class SwiGLU(nn.Module):
+    """w3(gate * silu(up)) with one input projection w12 (timestral layers.py, FusedSwiGLU). ``dropout``: our dropout
+    in the feed-forward net."""
+
+    def __init__(self, width, hidden, dropout=0.0):
+        super().__init__()
+        self.w12 = nn.Linear(width, 2 * hidden, bias=False)
+        self.w3 = nn.Linear(hidden, width, bias=False)
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, x):
+        gate, up = self.w12(x).chunk(2, dim=-1)
+        return self.w3(self.dropout(gate * F.silu(up)))
+
+
+class GeluMLP(nn.Module):
+    """The feed-forward net of our model: GELU, 4 times the width, dropout in it."""
+
+    def __init__(self, width, dropout=0.0):
+        super().__init__()
+        self.linear1 = nn.Linear(width, 4 * width, bias=False)
+        self.linear2 = nn.Linear(4 * width, width, bias=False)
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, x):
+        return self.linear2(self.dropout(F.gelu(self.linear1(x))))
+
+
+class TimestralLayer(nn.Module):
+    """A block of Timestral (timestral layers.py, TransformerBlock) with the conv of our model on the input of the time
+    attention (timestral-reproduction conv.py, ConvBlock). The time attention, the variate attention when the block has
+    it, then the feed-forward net: each one a pre-norm residual branch. The residual stream is fp32, and the attention,
+    the feed-forward net and the gate run in ``dtype``.
+
+    The flags of our blocks: ``qk_norm``, ``attn_out_norm`` (RMSNorm of the output of the time attention),
+    ``block_norm`` "layer" (LayerNorm without bias in place of RMSNorm), ``ffn`` "gelu", ``dropout``. muP sets
+    ``attn_scale`` and ``branch_scale`` (None: no muP)."""
+
+    def __init__(self, width, heads, variate=False, conv=3, dropout=0.0, dtype="bf16", qk_norm=False,
+                 attn_out_norm=False, block_norm="rms", ffn="swiglu"):
+        super().__init__()
+        norm = (lambda: RMSNorm(width)) if block_norm == "rms" else (lambda: nn.LayerNorm(width, bias=False))
+        self.dtype, self.p = dtype, dropout
+        self.attn_scale = self.branch_scale = None
+        self.attn_norms = nn.ModuleList([norm() for _ in range(1 + variate)])
+        self.attns = nn.ModuleList([Attention(width, heads, True, qk_norm)]
+                                   + ([Attention(width, heads, False)] if variate else []))
+        self.mlp_norm = norm()
+        self.mlp = SwiGLU(width, round(8 * width / 3), dropout) if ffn == "swiglu" else GeluMLP(width, dropout)
+        self.attn_out_rms = nn.RMSNorm(width) if attn_out_norm else None
+        self.time_conv = nn.Conv1d(width, width, conv, groups=width, bias=False) if conv else None
+        self.dropout = nn.Dropout(dropout)
+        self.output_weights = ([f"attns.{i}.wO.weight" for i in range(len(self.attns))]
+                               + ["mlp.w3.weight" if ffn == "swiglu" else "mlp.linear2.weight"])
+
+    def set_scales(self, attn_scale=None, branch_scale=None):
+        """The muP scales. They are buffers, so a save holds them."""
+        device = self.attns[0].wQKV.weight.device
+        if attn_scale is not None:
+            self.register_buffer("attn_logit_scale", torch.tensor(float(attn_scale), device=device))
+            self.attn_scale = float(attn_scale)
+        if branch_scale is not None:
+            self.register_buffer("residual_branch_scale", torch.tensor(float(branch_scale), device=device))
+            self.branch_scale = float(branch_scale)
+
+    def branch(self, out):
+        out = self.dropout(out)
+        return out if self.branch_scale is None else out * self.branch_scale
+
+    def forward(self, x, mask, cos, sin, n_ctx=None):
+        """x [N, S, H], mask [N, S, S]. The first ``n_ctx`` tokens are the context stream, the others the query
+        stream (None: all are context)."""
+        with torch.amp.autocast("cuda", enabled=False):
+            x = x.float()
+            for norm, attn in zip(self.attn_norms, self.attns):
+                y = x
+                if attn.is_time and self.time_conv is not None:
+                    y = masked_conv(x, self.time_conv.weight.float(), mask, n_ctx)
+                with autocast(self.dtype):
+                    out = attn(norm(y), mask, cos, sin, self.attn_scale, self.p if self.training else 0.0)
+                out = out.float()
+                if attn.is_time and self.attn_out_rms is not None:
+                    out = self.attn_out_rms(out)
+                x = x + self.branch(out)
+            y = self.mlp_norm(x)
+            with autocast(self.dtype):
+                y = self.mlp(y)
+            return x + self.branch(y.float())
+
+
+def autocast(dtype):
+    """The precision of a part of a layer: fp32, or the autocast to fp16 or bf16."""
+    if dtype == "fp32":
+        return torch.amp.autocast("cuda", enabled=False)
+    return torch.amp.autocast("cuda", dtype={"fp16": torch.float16, "bf16": torch.bfloat16}[dtype], enabled=True)
+
+
+# ----------------------------------------------------------------------------- the conv of our model in the streams
+
+def diagonal_below(mask, lag):
+    """[N, S]: mask[:, t, t - lag] of a [N, S, S] mask, and False for the first ``lag`` tokens."""
+    out = mask.new_zeros(mask.shape[:2])
+    if lag < mask.shape[-1]:
+        out[:, lag:] = mask.diagonal(offset=-lag, dim1=-2, dim2=-1)
+    return out
+
+
+def lag_mask(mask, n_ctx, lag):
+    """[N, S]: True where token t can read the token t - ``lag`` of its own stream (timestral-reproduction conv.py,
+    lag_mask)."""
+    if n_ctx is None or n_ctx == mask.shape[-1]:
+        return diagonal_below(mask, lag)
+    return torch.cat([diagonal_below(mask[:, :n_ctx, :n_ctx], lag), diagonal_below(mask[:, n_ctx:, n_ctx:], lag)],
+                     dim=-1)
+
+
+def masked_conv(x, weight, mask, n_ctx=None):
+    """The depthwise causal conv of our model on [N, S, H], with the [H, 1, K] weight of nn.Conv1d: the tap of the
+    token t - k has the weight weight[:, 0, K - 1 - k]. A tap reads 0 where the attention of token t cannot read that
+    token of its stream (timestral-reproduction conv.py, causal_conv). Thus a context token reads no left padding,
+    and a query token reads only the query tokens of its block."""
+    kernel = weight.shape[-1]
+    out = x * weight[:, 0, kernel - 1]
+    for lag in range(1, kernel):
+        before = F.pad(x, (0, 0, lag, 0))[:, :x.shape[1]]
+        out = out + before * lag_mask(mask, n_ctx, lag)[..., None] * weight[:, 0, kernel - 1 - lag]
+    return out
+
+
+# ----------------------------------------------------------------------------- the masks and the forecast blocks
+
+def key_validity(pad):
+    """[N, T]: a patch is a key from the first patch with a real value on (timestral masks.py,
+    compute_enc_key_validity with attend_missing_patches). ``pad`` [N, T]: the patches of left padding."""
+    return (~pad).cummax(dim=-1).values
+
+
+def context_mask(valid):
+    """[N, T, T]: causal over the valid keys, the diagonal always open (timestral masks.py, enc_causal_mask)."""
+    T = valid.shape[-1]
+    causal = torch.tril(torch.ones(T, T, dtype=torch.bool, device=valid.device))
+    return (causal[None] & valid[:, None, :]) | torch.eye(T, dtype=torch.bool, device=valid.device)[None]
+
+
+def dhf_mask(anchor, active, valid):
+    """[N, 2T, 2T]: the T context tokens, then the T query tokens. A context token reads the context mask. A query
+    token reads the valid context tokens before its block, and the query tokens of its block up to itself
+    (timestral-reproduction dhf.py, build_dhf_time_mask). ``anchor``: the first patch of the block of each query.
+    ``active``: the queries in a block."""
+    N, T = active.shape
+    j = torch.arange(T, device=active.device).view(1, 1, T)
+    eye = torch.eye(T, dtype=torch.bool, device=active.device)
+    causal = torch.tril(torch.ones(T, T, dtype=torch.bool, device=active.device))
+    query_ctx = active[:, :, None] & (j < anchor[:, :, None]) & valid[:, None, :]
+    same = anchor[:, :, None] == anchor[:, None, :]
+    query_query = (same & causal[None] & active[:, :, None] & active[:, None, :]) | eye[None]
+    top = torch.cat([context_mask(valid), torch.zeros(N, T, T, dtype=torch.bool, device=active.device)], dim=2)
+    return torch.cat([top, torch.cat([query_ctx, query_query], dim=2)], dim=1)
+
+
+def forecast_mask(valid, k):
+    """[N, L + k, L + k]: L context tokens, then k query tokens that read each valid context token and the query
+    tokens before them (timestral masks.py, build_forecast_time_mask)."""
+    N, L = valid.shape
+    top = torch.cat([context_mask(valid), torch.zeros(N, L, k, dtype=torch.bool, device=valid.device)], dim=2)
+    causal = torch.tril(torch.ones(k, k, dtype=torch.bool, device=valid.device))[None].expand(N, k, k)
+    return torch.cat([top, torch.cat([valid[:, None, :].expand(N, k, L), causal], dim=2)], dim=1)
+
+
+def sample_blocks(start, T, K, generator=None):
+    """(anchor, active), each [N, T]: forecast blocks of 1 to K patches, each length uniform, that tile the patches
+    ``start`` .. T - 1 of each row. A patch before ``start`` is in no block and has the anchor 0
+    (timestral-reproduction dhf.py, sample_block_anchors). The draw is on the CPU."""
+    N, p = start.shape[0], torch.arange(T)
+    lengths = torch.randint(1, K + 1, (N, T), generator=generator)
+    starts = start.cpu()[:, None] + lengths.cumsum(-1) - lengths
+    is_start = torch.zeros(N, T + 1, dtype=torch.bool)
+    is_start.scatter_(1, starts.clamp(max=T), True)
+    anchor = torch.where(is_start[:, :T], p, -1).cummax(dim=-1).values
+    active = p[None] >= start.cpu()[:, None]
+    return torch.where(active, anchor, 0).to(start.device), active.to(start.device)
+
+
+def shifted_blocks(N, T, K, shift, device=None):
+    """(anchor, active), each [N, T]: blocks of K patches that start at each patch p with p = shift (mod K). Each
+    query is in a block."""
+    p = torch.arange(T, device=device)
+    anchor = (p - (p - shift) % K)[None].expand(N, T)
+    return anchor, torch.ones(N, T, dtype=torch.bool, device=device)
+
+
+# ----------------------------------------------------------------------------- the quantiles
+
+def monotone_quantiles(raw, levels=QUANTILES, width=QUANTILE_WIDTH):
+    """Quantiles that cannot cross, along the last axis of ``raw``. The median is free. Each other level is the level
+    before it toward the median, plus or minus width * (the gap of the 2 levels) * softplus(raw) (timestral
+    model.py, monotone_quantiles)."""
+    m = levels.index(0.5)
+    gaps = [0.0] * len(levels)
+    for i in range(m + 1, len(levels)):
+        gaps[i] = levels[i] - levels[i - 1]
+    for i in range(m):
+        gaps[i] = levels[i + 1] - levels[i]
+    inc = width * torch.tensor(gaps, device=raw.device, dtype=raw.dtype) * F.softplus(raw)
+    median = raw[..., m:m + 1]
+    up = torch.cumsum(inc[..., m + 1:], dim=-1)
+    down = torch.flip(torch.cumsum(torch.flip(inc[..., :m], dims=[-1]), dim=-1), dims=[-1])
+    big = torch.finfo(raw.dtype).max
+    return torch.cat([median - down, median, median + up], dim=-1).clamp(min=-big, max=big)

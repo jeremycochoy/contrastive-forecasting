@@ -1,0 +1,20 @@
+2026-12-02T05:38:46Z /home/jupyter/cf_runs/cf-513/box_train/timestral_query_tau03: follow_heads.sh run.env run.sh score.env score_loop.sh stop_at.sh supervise.sh 
+# cf#513, 2026-12-02T05:38:46Z: the run, its command (the PR comment of the reviewed sha) and its box.
+RUN=timestral_query_tau03
+FLAGS="--arch timestral --query-tokens --loss contrastive --run-name timestral_query_tau03"
+CODE=/workspace/cf513/code_f7afc6e3
+GIFT_EVAL=/workspace/gift-eval-data
+STOP_K=${STOP_K:-100}
+STOPS="${STOPS:-10 25 50 75 100}"
+# cpu.max of the box: 1536000 100000 (15.36 CPUs). The trainer, at most MAX_HEADS heads and one
+# score at one time: 4 + 2 x 3 + 4 = 14 threads at most.
+TRAIN_THREADS=4
+HEAD_THREADS=3
+SCORE_THREADS=4
+MAX_HEADS=2
+# cf#513: the score code and the decodes of score_loop.sh, read again at each pass. The results go to
+# eval/<k>k/<decode>_<sha8 of SCORE_CODE>/. DECODE_FLAG=1 gives score.py --decode <decode> (a score
+# code with that option). code_f7afc6e3 has one decode, B4, and no option.
+SCORE_CODE=/workspace/cf513/code_f7afc6e3
+DECODES="b4"
+DECODE_FLAG=0

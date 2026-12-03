@@ -1,14 +1,21 @@
 """Train a forecast head on a frozen backbone of the paper.
 
-    python3 train_head.py --backbone X.pth                   # the attention head of the paper
-    python3 train_head.py --backbone X.pth --head resblock   # the head without attention (Appendix B)
-    python3 train_head.py --backbone X.pth --head linear     # one linear layer (PR #487)
+    python3 train_head.py --backbone X.pth                    # the head without attention (Appendix B, #486)
+    python3 train_head.py --backbone X.pth --head attention   # the attention head of the paper
+    python3 train_head.py --backbone X.pth --head linear      # one linear layer (PR #487)
 
 The head reads latents of the frozen backbone. At each patch t, it gives 9 quantiles of the 16
 values of patch t + 1. A step reads 256 windows of GiftEvalPretrain (the real rows of the
-stream of the backbone) and takes one AdamW step on the pinball loss. A padded value is in no
+stream of the backbone, of the window of the backbone: 1,024 values, or the --window of a
+Timestral backbone) and takes one AdamW step on the pinball loss. A padded value is in no
 term. TF32 is on, as in the paper runs. A resumed run (--resume) reads new windows, and draws new
-dropout masks and new context ends, as the head trainer of the paper runs did. To score the head:
+dropout masks and new context ends, as the head trainer of the paper runs did.
+
+The head of a Timestral backbone gives the 21 quantiles of Timestral, which cannot cross. With the
+input block of Timestral, a target of patch t is in the frame of the statistics at the end of
+patch t, the frame that the score inverts. With the query tokens, the head reads one pass of random
+forecast blocks, as the backbone trained: each query token at the weight 1, and the target of each
+block in the frame of the end of its context. To score the head:
 
     python3 score.py --backbone X.pth --head <save dir>/<run>_final.pth
 """
@@ -24,9 +31,10 @@ import torch.nn as nn
 import data
 import loss as L
 import model as M
+import timestral_blocks as TB
 from train import run_name
 
-Q, P = len(L.QUANTILES), 16   # 9 quantiles of the 16 values of a patch
+Q, P = len(L.QUANTILES), 16   # 9 quantiles of the 16 values of a patch (21 for a Timestral backbone)
 
 # The recipe of each head, from the paper runs. The attention head reads the encoder latents
 # of the window, then its forecast latents. The other heads read one forecast latent. The
@@ -50,7 +58,7 @@ PASS_ROWS = 128
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--backbone", required=True, help="a save of train.py")
-    p.add_argument("--head", choices=HEADS, default="attention")
+    p.add_argument("--head", choices=HEADS, default="resblock")
     p.add_argument("--steps", type=int, default=30000)
     p.add_argument("--batch-size", type=int, default=256)
     p.add_argument("--seed", type=int, default=20260722, help="the stream and the init of the head")
@@ -68,29 +76,48 @@ def parse_args(argv=None):
 
 # ----------------------------------------------------------------------------- the heads
 
-class AttentionHead(nn.Module):
+class QuantileOutput(nn.Module):
+    """The output of a head: the 9 quantile levels of the paper, or the 21 levels of Timestral,
+    which cannot cross (TB.monotone_quantiles). A head with the levels of Timestral holds them
+    in the buffer quantile_levels, so its save gives them."""
+
+    def set_levels(self, levels):
+        self.levels = tuple(levels)
+        if self.levels != L.QUANTILES:
+            self.register_buffer("quantile_levels", torch.tensor(self.levels, dtype=torch.float64))
+
+    def quantiles(self, out):
+        """[..., Q * 16] -> [..., Q, 16]."""
+        out = out.unflatten(-1, (len(self.levels), P))
+        if self.levels == L.QUANTILES:
+            return out
+        return TB.monotone_quantiles(out.transpose(-1, -2), self.levels).transpose(-1, -2)
+
+
+class AttentionHead(QuantileOutput):
     """The attention head of the paper: 2 pre-norm transformer layers (8 heads, a feed-forward
     net of 4 times the width, dropout 0.1), a layer norm, and a linear map to 9 x 16 values.
     The module names are those of the paper heads, so each paper head loads."""
 
-    def __init__(self, width, layers=2):
+    def __init__(self, width, layers=2, levels=L.QUANTILES):
         super().__init__()
+        self.set_levels(levels)
         layer = nn.TransformerEncoderLayer(width, 8, dim_feedforward=4 * width, dropout=0.1,
                                            activation="gelu", batch_first=True, norm_first=True)
         # The layers start as copies of one layer, as in the paper heads.
         self.transformer = nn.TransformerEncoder(layer, layers, enable_nested_tensor=False)
         self.norm = nn.LayerNorm(width)
-        self.forecast_head = nn.Linear(width, Q * P)
+        self.forecast_head = nn.Linear(width, len(levels) * P)
 
     def forward(self, x, mask=None):
-        """[N, T, H] -> [N, T, 9, 16]. ``mask`` [T, T] (True blocks), else a causal mask."""
+        """[N, T, H] -> [N, T, Q, 16]. ``mask`` [T, T] (True blocks), else a causal mask."""
         if mask is None:
             T = x.shape[1]
             mask = torch.triu(torch.ones(T, T, device=x.device, dtype=torch.bool), diagonal=1)
             x = self.transformer(x, mask=mask, is_causal=True)
         else:
             x = self.transformer(x, mask=mask, is_causal=False)
-        return self.forecast_head(self.norm(x)).unflatten(-1, (Q, P))
+        return self.quantiles(self.forecast_head(self.norm(x)))
 
 
 class LatentBlock(nn.Module):
@@ -106,38 +133,44 @@ class LatentBlock(nn.Module):
         return x + self.output_layer(self.hidden_layer(self.norm(x)))
 
 
-class ResBlockHead(nn.Module):
+class ResBlockHead(QuantileOutput):
     """The head without attention (Appendix B): 7 latent blocks, then the residual block of
-    TimesFM in the other direction. One latent gives the 9 x 16 values of its next patch."""
+    TimesFM in the other direction. One latent gives the Q x 16 values of its next patch."""
 
-    def __init__(self, width, hidden=1280, blocks=8):
+    def __init__(self, width, hidden=1280, blocks=8, levels=L.QUANTILES):
         super().__init__()
+        self.set_levels(levels)
         self.hidden_layer = nn.Sequential(nn.Linear(width, hidden), nn.SiLU())
-        self.output_layer = nn.Linear(hidden, Q * P)
-        self.residual_layer = nn.Linear(width, Q * P)
+        self.output_layer = nn.Linear(hidden, len(levels) * P)
+        self.residual_layer = nn.Linear(width, len(levels) * P)
         self.norm = nn.LayerNorm(width)
         self.latent_blocks = nn.ModuleList(LatentBlock(width, hidden) for _ in range(blocks - 1))
 
     def forward(self, x):
         for block in self.latent_blocks:
             x = block(x)
-        out = self.output_layer(self.hidden_layer(self.norm(x))) + self.residual_layer(x)
-        return out.unflatten(-1, (Q, P))
+        return self.quantiles(self.output_layer(self.hidden_layer(self.norm(x))) + self.residual_layer(x))
 
 
-class LinearHead(nn.Module):
-    """One linear map from a latent to the 9 x 16 values of its next patch."""
+class LinearHead(QuantileOutput):
+    """One linear map from a latent to the Q x 16 values of its next patch."""
 
-    def __init__(self, width):
+    def __init__(self, width, levels=L.QUANTILES):
         super().__init__()
-        self.forecast_head = nn.Linear(width, Q * P)
+        self.set_levels(levels)
+        self.forecast_head = nn.Linear(width, len(levels) * P)
 
     def forward(self, x):
-        return self.forecast_head(x).unflatten(-1, (Q, P))
+        return self.quantiles(self.forecast_head(x))
 
 
-def make_head(kind, width):
-    return {"attention": AttentionHead, "resblock": ResBlockHead, "linear": LinearHead}[kind](width)
+def make_head(kind, width, levels=L.QUANTILES):
+    return {"attention": AttentionHead, "resblock": ResBlockHead, "linear": LinearHead}[kind](width, levels=levels)
+
+
+def head_levels(backbone):
+    """The quantile levels of the heads of a backbone: those of Timestral for a Timestral backbone."""
+    return TB.QUANTILES if backbone.arch == "timestral" else L.QUANTILES
 
 
 def load_head(path, width):
@@ -147,12 +180,13 @@ def load_head(path, width):
     state = torch.load(path, map_location="cpu", weights_only=True)
     state = {k.removeprefix("heads.16."): v for k, v in state.items()}
     count = lambda prefix, i: len({k.split(".")[i] for k in state if k.startswith(prefix)})
+    levels = tuple(state["quantile_levels"].tolist()) if "quantile_levels" in state else L.QUANTILES
     if "residual_layer.weight" in state:
-        head = ResBlockHead(width, state["hidden_layer.0.weight"].shape[0], 1 + count("latent_blocks.", 1))
+        head = ResBlockHead(width, state["hidden_layer.0.weight"].shape[0], 1 + count("latent_blocks.", 1), levels)
     elif count("transformer.layers.", 2):
-        head = AttentionHead(width, count("transformer.layers.", 2))
+        head = AttentionHead(width, count("transformer.layers.", 2), levels)
     else:
-        head = LinearHead(width)
+        head = LinearHead(width, levels)
     head.load_state_dict(state)
     return head.eval()
 
@@ -184,12 +218,87 @@ def normalise(backbone, x):
 
 
 @torch.no_grad()
-def frozen_latents(backbone, x_norm, freq_ids, seas_ids, rows):
+def frozen_latents(backbone, x_norm, freq_ids, seas_ids, rows, pad_mask=None):
     """(f, h) [B, T, H]: the forecast and the encoder latents of the frozen backbone (one
-    channel), in passes of ``rows`` windows."""
-    passes = [backbone(backbone.inputs(x_norm[i:i + rows], freq_ids[i:i + rows], seas_ids[i:i + rows]))
-              for i in range(0, len(x_norm), rows)]
-    return torch.cat([f[:, :, 0] for f, _, _ in passes]), torch.cat([h[:, :, 0] for _, h, _ in passes])
+    channel), in passes of ``rows`` windows. ``pad_mask`` [B, T_raw, 1]: the left padding. f is
+    None with the query tokens."""
+    passes = []
+    for i in range(0, len(x_norm), rows):
+        pad = None if pad_mask is None else pad_mask[i:i + rows]
+        xr = backbone.inputs(x_norm[i:i + rows], freq_ids[i:i + rows], seas_ids[i:i + rows], pad=pad)
+        passes.append(backbone(xr, None if pad is None else M.patch_padding(pad, P)))
+    h = torch.cat([h[:, :, 0] for _, h, _ in passes])
+    return None if backbone.query_tokens else torch.cat([f[:, :, 0] for f, _, _ in passes]), h
+
+
+@torch.no_grad()
+def forecast_copies(backbone, f, h, pad, depth):
+    """[c_0, .., c_depth], each [B, T, H]: c_j at patch t decodes patch t + 1 + j. The forecast f
+    and its rolled copies: each copy goes back in at the mean norm of h over the real patches.
+    ``pad`` [B, T, 1]: the patches of left padding."""
+    valid = TB.key_validity(pad[:, :, 0])
+    copies = [f]
+    if depth:
+        scale = M.window_latent_norm(h.unsqueeze(2), pad)
+        copies += [c[:, :, 0] for c in backbone.rollout(f.unsqueeze(2), scale, depth, valid)]
+    return copies
+
+
+@torch.no_grad()
+def query_pass(backbone, h, pad, x, x_norm, keep):
+    """([q], [(values, keep)]): one pass of random forecast blocks of the frozen backbone with the
+    query tokens, as in its training (TimestralBackbone.tiled_queries). q [B, T, H]: the query token
+    of each patch, which the head decodes into the values of its patch (query_targets). ``pad``
+    [B, T, 1]: the patches of left padding."""
+    q, anchor, active = backbone.tiled_queries(h, pad[:, :, 0])
+    return [q], [query_targets(backbone.rev_norm, x, x_norm, keep, anchor, active)]
+
+
+def query_targets(norm, x, x_norm, keep, anchor, active):
+    """(values, keep), each [B * C, T, 16]: at patch p, the values of patch p, and the values that
+    the loss counts: the real values of the patches in a forecast block (``anchor``, ``active``).
+    With the input block of Timestral, the values are asinh((x - mean) / std), with the statistics
+    at the end of the patch before the block of p: the frame of the end of the context of a B4
+    pass, which score.py inverts. Else they are those of ``x_norm``, and ``keep`` [B, T_raw, C]
+    gives the values that a target can count (normalise)."""
+    B, T_raw, C = x.shape
+    rows = lambda t: t.permute(0, 2, 1).reshape(B * C, T_raw // P, P)
+    if not isinstance(norm, M.CausalNorm):
+        return rows(x_norm), rows(keep) & active[..., None]
+    frame = (anchor - 1).clamp(min=0)
+    mean, std = (rows(s)[:, :, -1].gather(1, frame)[..., None] for s in (norm.mean, norm.stdev))
+    keep = rows(~norm.pad_mask) & active[..., None]
+    values = (rows(x.float()) - mean) / std.clamp_min(torch.finfo(torch.float32).eps)
+    return torch.where(keep, values.asinh(), torch.zeros_like(values)), keep
+
+
+def copy_targets(norm, x, depth, x_norm=None, keep=None):
+    """[(values, keep)] for j = 0 .. depth, each [B * C, T - 1 - j, 16]: at patch t, the values of
+    patch t + 1 + j, and the values that the loss counts. ``keep`` [B, T_raw, C]: the values that
+    a target can count (normalise). With the input block of Timestral, the values are in the frame
+    of the statistics at the end of patch t, with the asinh (frame_targets). Else they are those
+    of ``x_norm``."""
+    if isinstance(norm, M.CausalNorm):
+        return [frame_targets(norm, x, j) for j in range(depth + 1)]
+    targets, keep = next_patches(x_norm), next_patches(keep.float()) > 0.5
+    return [(targets[:, j:], keep[:, j:]) for j in range(depth + 1)]
+
+
+def frame_targets(norm, x, j):
+    """(values, keep), each [B * C, T - 1 - j, 16]: at patch t, asinh((x - mean) / std) of the
+    values of patch t + 1 + j, with the statistics of the CausalNorm ``norm`` at the end of patch
+    t. score.py inverts this frame at the end of the context. A target needs a real value in
+    patch t: else its frame holds no value."""
+    B, T_raw, C = x.shape
+    n = T_raw // P - 1 - j
+    patches = lambda t: t.view(B, T_raw // P, P, C)
+    real = patches(~norm.pad_mask)
+    mean, std = (patches(s)[:, :n, -1:] for s in (norm.mean, norm.stdev))
+    keep = real[:, 1 + j:] & real[:, :n].any(dim=2, keepdim=True)
+    values = (patches(x.float())[:, 1 + j:] - mean) / std.clamp_min(torch.finfo(torch.float32).eps)
+    values = torch.where(keep, values.asinh(), torch.zeros_like(values))
+    layout = lambda t: t.permute(0, 3, 1, 2).reshape(B * C, n, P)
+    return layout(values), layout(keep)
 
 
 def next_patches(values):
@@ -214,13 +323,13 @@ def attention_loss(head, f, h, targets, keep):
     """The outputs at the positions of f are the forecasts."""
     T = f.shape[1]
     preds = head(torch.cat([h, f], dim=1), e_then_f_mask(T, f.device))[:, T:]
-    return L.pinball(preds[:, :targets.shape[1]], targets, keep)
+    return L.pinball(preds[:, :targets.shape[1]], targets, keep, head.levels)
 
 
-def copy_loss(head, latents, targets, keep, j):
-    """The loss of copy j of the forecast: at patch t, it decodes patch t + 1 + j."""
-    n = targets.shape[1] - j
-    return L.pinball(head(latents)[:, :n], targets[:, j:], keep[:, j:])
+def copy_loss(head, latents, targets, keep):
+    """The loss of a copy of the forecast: at patch t, it decodes the targets of patch t
+    (copy_targets)."""
+    return L.pinball(head(latents)[:, :targets.shape[1]], targets, keep, head.levels)
 
 
 def lr_scale(step, recipe, steps):
@@ -247,7 +356,7 @@ def save(path, head, opt, step):
 
 def main(argv=None):
     args = parse_args(argv)
-    recipe, depth = HEADS[args.head], HEADS[args.head]["copies"]
+    recipe = HEADS[args.head]
     torch.backends.cuda.matmul.allow_tf32 = True   # as the paper heads trained
     torch.backends.cudnn.allow_tf32 = True
     device = torch.device(args.device)
@@ -258,11 +367,15 @@ def main(argv=None):
                          "python3 score.py --backbone X.pth")
     if args.head != "attention" and isinstance(backbone.rev_norm, M.MeanStdNorm):
         raise SystemExit(f"--head {args.head} reads a backbone with the EWMA normaliser")
+    if args.head == "attention" and backbone.query_tokens:
+        raise SystemExit("--head attention reads the forecasts of our forecaster: a backbone with query tokens "
+                         "trains --head resblock or --head linear")
+    depth = 0 if backbone.query_tokens else recipe["copies"]   # the query tokens: one term
     if args.head != "attention":
         # The paper heads of one latent took the seed again after the backbone was built, so
         # their init does not depend on the backbone.
         torch.manual_seed(args.seed)
-    head = make_head(args.head, backbone.width).to(device).train()
+    head = make_head(args.head, backbone.width, head_levels(backbone)).to(device).train()
     opt = torch.optim.AdamW(head.parameters(), lr=recipe["lr"], betas=BETAS,
                             weight_decay=WEIGHT_DECAY, eps=EPS)
     start = 0
@@ -274,14 +387,14 @@ def main(argv=None):
         print(f"resumed {args.resume} at step {start}")
     rows = start * args.batch_size   # the windows that the stream gave, a resume reads new ones
     batches = data.prefetch(data.real_batches(args.batch_size, [args.seed, rows], args.data_index,
-                                              args.data_root), 8)
+                                              args.data_root, window=backbone.window * P), 8)
     os.makedirs(args.save_dir, exist_ok=True)
     name = run_name(args.save_dir, args.run_name or f"{os.path.basename(args.backbone)[:-4]}_{args.head}")
     log = open(os.path.join(args.save_dir, f"{name}_losses.csv"), "w", newline="")
     writer = csv.writer(log)
     writer.writerow(["step", "loss", "hf_rows_consumed"] + [f"loss_f{j}" for j in range(depth + 1) if depth])
     print(f"{name}: {args.head} head, {sum(p.numel() for p in head.parameters()):,} parameters, "
-          f"{args.steps} steps of {args.batch_size} windows", flush=True)
+          f"{args.steps} steps of {args.batch_size} windows of {backbone.window * P} values", flush=True)
     weights = [1 - COPY_SHARE] + [COPY_SHARE / depth] * depth if depth else [1.0]
     t_last, skips = time.time(), 0
     for step in range(start + 1, args.steps + 1):
@@ -292,18 +405,20 @@ def main(argv=None):
         rows += args.batch_size
         with torch.no_grad():
             x_norm, keep = normalise(backbone, x)
+            pad_mask = backbone.rev_norm.pad_mask
             f, h = frozen_latents(backbone, x_norm, freq_ids, seas_ids,
-                                  len(x) if args.head == "attention" else PASS_ROWS)
-            targets, keep = next_patches(x_norm), next_patches(keep.float()) > 0.5
-            copies = [f]
-            if depth:   # each copy goes back in at the mean norm of h over the real patches
-                scale = M.window_latent_norm(h.unsqueeze(2), M.patch_padding(backbone.rev_norm.pad_mask, P))
-                copies += [c[:, :, 0] for c in backbone.rollout(f.unsqueeze(2), scale, depth)]
+                                  len(x) if args.head == "attention" else PASS_ROWS, pad_mask)
+            pad = M.patch_padding(pad_mask, P)
+            if backbone.query_tokens:
+                copies, targets = query_pass(backbone, h, pad, x, x_norm, keep)
+            else:
+                targets = copy_targets(backbone.rev_norm, x, depth, x_norm, keep)
+                copies = forecast_copies(backbone, f, h, pad, depth)
         # Each copy has its own backward pass, so one graph is in memory at a time.
         losses = []
         for j, weight in enumerate(weights):
-            part = (attention_loss(head, f, h, targets, keep) if args.head == "attention"
-                    else copy_loss(head, copies[j], targets, keep, j))
+            part = (attention_loss(head, copies[0], h, *targets[0]) if args.head == "attention"
+                    else copy_loss(head, copies[j], *targets[j]))
             (weight * part).backward()
             losses.append(part.detach())
         loss = sum(w * part for w, part in zip(weights, losses)).item()

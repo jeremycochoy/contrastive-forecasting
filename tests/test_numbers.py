@@ -1,6 +1,7 @@
 """The numbers of 3 training steps of a small model, for each loss and for the additions together
-(2 channels, 8 horizons at the weights 1/2^i, L_align on the contrastive loss), and of 3 steps of
-each forecast head on the model of the align case, against stored numbers.
+(2 channels, 8 horizons at the weights 1/2^i, L_align on the contrastive loss), of 3 steps of
+each forecast head on the model of the align case, and of the B4 score of each head, against
+stored numbers.
 
 The stored numbers come from the code of the paper runs: the parity tool of #497 showed that this
 code gives them bit for bit. A warmup of 1 step and an EMA momentum of 0.9 let the optimizer step,
@@ -15,6 +16,17 @@ and 3 yearly series that are shorter than 2 patches, thus they have no target. I
 hourly source has 2 times the weight of the yearly source. The corpus, its index and the numbers
 come from the old code, which these tests can not run again. Its last commit on the branch
 experiments is ea755fc5.
+
+The B4 score: score.py reads the 2 sources of the corpus as 2 configurations of GIFT-Eval.
+m4_hourly has 3 windows of 1,452 values and a forecast of 48 values (3 patches). m4_yearly has 3
+windows of 6 to 25 values, thus left padding, and a forecast of 6 values. The rows of
+all_results.csv come from the code of the branch experiments at abdfdf0d, before #513 changed
+score.py.
+
+The Timestral backbone with the query tokens (#513) has no paper run. Its numbers come from the code of
+#513 with the forecast blocks of 1 to 8 patches, the pooled loss terms and the fused kernel of the
+attention: the training of each loss, the resblock head and its B4 score. They stop a change of these
+numbers that nobody wants.
 """
 import csv
 import json
@@ -22,11 +34,13 @@ import math
 import sys
 from pathlib import Path
 
+import datasets
 import pytest
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+import score  # noqa: E402
 import train  # noqa: E402
 import train_head  # noqa: E402
 
@@ -42,13 +56,19 @@ SMALL = ["--steps", "3", "--seed", "2", "--width", "128", "--encoder-layers", "1
          "--save-at", "", "--run-name", "t", "--warmup", "1"] + CORPUS
 ROWS = ["--batch-size", "4", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25"]  # 2 real, 1 composite, 1 crossfade
 EMA = ["--ema-tau", "0.9"]  # the latent losses: the teacher moves in 3 steps
-RECIPES = {"align": ROWS + EMA, "contrastive": ["--loss", "contrastive"] + ROWS + EMA,
+# The defaults of the code of the paper runs. The numbers of the Timestral mix come from them. --mix paper sets them.
+OLD_DEFAULTS = ["--dropkey", "0.7", "--time-scale-embedding", "learned"]
+RECIPES = {"align": ROWS + EMA + OLD_DEFAULTS, "contrastive": ["--loss", "contrastive"] + ROWS + EMA + OLD_DEFAULTS,
            # the paper mix: 2 real rows, 1 forked ARMA row and the 3 rows of 1 triplet
            "values": ["--loss", "values", "--mix", "paper", "--arma-ratio", "0.25", "--horizons", "2",
                       "--batch-size", "6"],
            "additions": ["--loss", "contrastive", "--channels", "2", "--horizons", "8",
-                         "--horizon-weights", "halving", "--align-weight", "5"] + ROWS + EMA}
+                         "--horizon-weights", "halving", "--align-weight", "5"] + ROWS + EMA + OLD_DEFAULTS,
+           "timestral_align": ["--arch", "timestral", "--query-tokens"] + ROWS + EMA,
+           "timestral_contrastive": ["--arch", "timestral", "--query-tokens", "--loss", "contrastive"] + ROWS + EMA}
 HEAD = ["--steps", "3", "--batch-size", "4", "--device", "cpu", "--run-name", "h"] + CORPUS
+# The heads: (the backbone case, the head). The heads of the paper read the model of the align case.
+HEADS = {**{head: ("align", head) for head in train_head.HEADS}, "timestral_resblock": ("timestral_align", "resblock")}
 
 
 def close(a, b):
@@ -67,15 +87,22 @@ def check(losses_csv, expected):
 
 @pytest.fixture(scope="module")
 def trained(tmp_path_factory):
-    """trained(recipe): the folder of the 3 steps of a case. Each case trains one time."""
+    """trained(case): the folder of the 3 steps of a case: a recipe, or a head on the model of the
+    align case. Each case trains one time."""
     folders = {}
 
-    def folder(recipe):
-        if recipe not in folders:
-            folders[recipe] = tmp_path_factory.mktemp(recipe)
+    def folder(case):
+        if case not in folders:
+            path = tmp_path_factory.mktemp(case)
             torch.set_num_threads(1)
-            train.main(RECIPES[recipe] + SMALL + ["--save-dir", str(folders[recipe])])
-        return folders[recipe]
+            if case in RECIPES:
+                train.main(RECIPES[case] + SMALL + ["--save-dir", str(path)])
+            else:
+                backbone, head = HEADS[case]
+                train_head.main(["--backbone", str(folder(backbone) / "t_final.pth"), "--head", head,
+                                 "--save-dir", str(path)] + HEAD)
+            folders[case] = path
+        return folders[case]
     return folder
 
 
@@ -86,9 +113,21 @@ def test_numbers(recipe, trained):
     check(trained(recipe) / "t_losses.csv", NUMBERS[recipe])
 
 
-@pytest.mark.parametrize("head", train_head.HEADS)
-def test_head_numbers(head, trained, tmp_path):
+@pytest.mark.parametrize("head", HEADS)
+def test_head_numbers(head, trained):
+    check(trained(head) / "h_losses.csv", NUMBERS[head])
+
+
+@pytest.mark.filterwarnings("ignore::FutureWarning")   # as score.py: pandas gives a warning for the frequency names
+@pytest.mark.parametrize("head", HEADS)
+def test_b4_numbers(head, trained, tmp_path, monkeypatch):
+    for source, name in (("tiny_hourly", "m4_hourly"), ("tiny_yearly", "m4_yearly")):
+        arrow = DATA / "corpus" / source / "data-00000-of-00001.arrow"
+        datasets.Dataset.from_file(str(arrow)).save_to_disk(str(tmp_path / name))
+    monkeypatch.setenv("GIFT_EVAL", str(tmp_path))   # score.main sets it: monkeypatch cancels the change after the test
     torch.set_num_threads(1)
-    train_head.main(["--backbone", str(trained("align") / "t_final.pth"), "--head", head,
-                     "--save-dir", str(tmp_path)] + HEAD)
-    check(tmp_path / "h_losses.csv", NUMBERS[head])
+    backbone = trained(HEADS[head][0]) / "t_final.pth"
+    score.main(["--backbone", str(backbone), "--head", str(trained(head) / "h_final.pth"),
+                "--configs", "^m4_(hourly|yearly)/short$", "--data", str(tmp_path), "--out", str(tmp_path / "out"),
+                "--device", "cpu"])
+    check(tmp_path / "out" / "all_results.csv", NUMBERS["b4"][head])

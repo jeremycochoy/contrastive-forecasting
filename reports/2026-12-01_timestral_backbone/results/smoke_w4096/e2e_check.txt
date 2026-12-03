@@ -1,0 +1,47 @@
+# The end to end check of a backbone of 4,096 values (scripts/e2e_w4096.sh <run folder> 0), GPU 0 of elisa, code 9bf1de39.
+# The resblock head, 200 steps of 256 rows of 4,096 values on smoke_w4096_align_2k.pth (fp16 pass), then B4 on 3
+# configurations: with the context of the window of the backbone (4,096 values), then with --context 1024.
+$ python3 train_head.py --backbone ../smoke_w4096_align_2k.pth --steps 200 --log-every 50 --save-every 1000000 --save-dir ../heads
+smoke_w4096_align_2k_resblock: resblock head, 6,699,872 parameters, 200 steps of 256 windows of 4096 values
+[    50] loss=0.2393  lr=2.45e-05  0.44 steps/s  ETA 0.1h
+[   100] loss=0.2304  lr=4.95e-05  0.61 steps/s  ETA 0.0h
+[   150] loss=0.2048  lr=7.45e-05  0.61 steps/s  ETA 0.0h
+[   200] loss=0.2066  lr=9.95e-05  0.61 steps/s  ETA 0.0h
+step,loss
+1,0.32861876487731934
+50,0.23931851983070374
+100,0.2303992211818695
+150,0.2047867774963379
+200,0.2066025584936142
+Peak GPU memory of the head process (scripts/gpu_peak_probe.py, 1 s samples): 8988 MiB, with the CUDA context.
+
+$ python3 score.py --backbone ../smoke_w4096_align_2k.pth --head ../heads/smoke_w4096_align_2k_resblock_final.pth --configs '^(m4_hourly/short|bizitobs_application/long|bizitobs_service/long)$' --out ../eval_w4096
+dataset,eval_metrics/MASE[0.5],eval_metrics/mean_weighted_sum_quantile_loss
+bizitobs_application/10S/long,7.350294255315503,0.08174262506678416
+bizitobs_service/10S/long,3.680888438269552,0.08544601356800387
+m4_hourly/H/short,8.120734823212663,0.08119314788024491
+GM-MASE (3 configs): 3.4761
+GM-CRPS (3 configs): 1.8346
+short (1 configs): GM-MASE 6.8058, GM-CRPS 2.1610
+long (2 configs): GM-MASE 2.4843, GM-CRPS 1.6904
+
+$ (the same) --out ../eval_c1024 --context 1024
+dataset,eval_metrics/MASE[0.5],eval_metrics/mean_weighted_sum_quantile_loss
+bizitobs_application/10S/long,8.023870071427256,0.08772890233227976
+bizitobs_service/10S/long,4.0845511075434,0.09228542434600549
+m4_hourly/H/short,8.120733735611427,0.08119305888458234
+GM-MASE (3 configs): 3.7056
+GM-CRPS (3 configs): 1.9271
+short (1 configs): GM-MASE 6.8058, GM-CRPS 2.1610
+long (2 configs): GM-MASE 2.7343, GM-CRPS 1.8199
+
+m4_hourly: each window holds less than 1,024 values, thus both contexts read the same values. The MASE agrees to 6
+digits: the real patches have other positions in the 2 contexts, and the rounding of RoPE changes. The windows of the
+2 bizitobs configurations are longer than 1,024 values.
+
+# The speed of the head, 60 steps of 64 rows, in turns on GPU 0 (shared): steps/s of steps 41 to 60, peak of the process
+round 1, smoke_w4096_align_2k (4,096 values): 2.69 steps/s
+round 1, smoke_dhf8_align_2k (1,024 values): 10.54 steps/s
+round 2, smoke_w4096_align_2k (4,096 values): 2.68 steps/s
+round 2, smoke_dhf8_align_2k (1,024 values): 10.49 steps/s
+peak: 2,654 MiB (4,096 values), 1,198 MiB (1,024 values). A head step of 4,096 values takes 3.9 times a step of 1,024 values.

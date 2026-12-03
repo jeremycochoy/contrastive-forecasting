@@ -21,16 +21,40 @@ import torch
 import data
 import loss as L
 import model as M
+import timestral_blocks as TB
 
 # The data of a step: the shares of the synthetic rows. A flag on the command line wins over the
 # value of the mix. timestral: the real rows, forked ARMA rows, composite rows, and crossfade
 # rows that blend 2 rows of the step (the Timestral runs). paper: the real rows, forked ARMA
-# rows, and crossfade triplets of real rows (dark green). real: no synthetic row.
+# rows, and crossfade triplets of real rows (dark green). The paper runs also had DropKey 0.7 and
+# the learned time-scale embedding, which are not the defaults now: the paper mix sets them, so
+# each paper command of README.md trains the paper model. real: no synthetic row.
 MIXES = {
     "timestral": dict(arma_ratio=0.0, composite_ratio=0.1, crossfade_ratio=0.1, triplets=0),
-    "paper": dict(arma_ratio=2 / 256, composite_ratio=0.0, crossfade_ratio=0.0, triplets=1),
+    "paper": dict(arma_ratio=2 / 256, composite_ratio=0.0, crossfade_ratio=0.0, triplets=1, dropkey=0.7,
+                  time_scale_embedding="learned"),
     "real": dict(arma_ratio=0.0, composite_ratio=0.0, crossfade_ratio=0.0, triplets=0),
 }
+# The defaults of all trainings (issue #513): no DropKey, no time-scale embedding.
+DEFAULTS = dict(dropkey=0.0, time_scale_embedding="zero")
+# The blocks of each backbone. A flag wins over the backbone, which wins over the loss. timestral:
+# the blocks of Timestral, with our conv of kernel 3 (--conv-kernel). Its heads have the head size
+# of Timestral (64), and its flags of TIMESTRAL_FLAGS turn our blocks on again.
+ARCHS = {
+    "ours": dict(heads=8, norm="ewma", patch_embedding="gru", dropout=0.1),
+    "timestral": dict(norm="timestral", patch_embedding="timestral", dropout=0.0, latent_sphere="false",
+                      mup="false", qk_norm="false", attn_out_norm="false", block_norm="rms", ffn="swiglu"),
+}
+TIMESTRAL_FLAGS = ("query_tokens", "forecast_block", "qk_norm", "attn_out_norm", "block_norm", "ffn", "mup")
+# --query-tokens (#513): random forecast blocks of 1 to --forecast-block patches tile each window, as in
+# Timestral. The default block is 1 of each FORECAST_PART patches of the window (12.5 %), the share of
+# Timestral (32 of 256): 8 patches of a window of 1,024 values, 32 of 4,096. One pooled term of each loss
+# over all the query tokens replaces the 4 terms of the horizons of our forecaster. It has 4 times the
+# weight of one horizon (40 x L_align, 4 x the joint loss): thus the loss keeps the size of the loss of
+# our forecaster.
+FORECAST_PART, POOLED_WEIGHT = 8, 4.0
+PATCH = 16                  # the values of a patch
+HORIZONS = 4                # our forecaster: the patches ahead that the loss forecasts
 # The recipe of each loss. A flag on the command line wins over the value of the recipe. These
 # values are not flags: the precision of the attention, the feed-forward net and the convolution,
 # muP, the EMA teacher, the gradient clip (0: none), and tau of the contrastive term. values: the
@@ -65,29 +89,51 @@ def parse_args(argv=None):
     p.add_argument("--triplets", type=int, help="the crossfade triplets of a step (paper)")
     p.add_argument("--mixup-p", type=float, default=0.3)
     p.add_argument("--loss", choices=LOSSES, default="align")
+    p.add_argument("--arch", choices=ARCHS, default="ours",
+                   help="the backbone: ours, or timestral (the blocks of Timestral in our model)")
+    p.add_argument("--query-tokens", action="store_true",
+                   help="timestral: the forecaster reads a query token for each patch, in random forecast blocks of "
+                        "1 to --forecast-block patches (Timestral), with one pooled term of each loss. Without it, "
+                        "the forecaster rolls out as ours")
+    p.add_argument("--forecast-block", type=int,
+                   help="--query-tokens: the longest forecast block, in patches, 1 to the patches of --window - 1. "
+                        "Default: 12.5 %% of the patches of the window (8 of 64, 32 of 256)")
+    p.add_argument("--window", type=int, default=data.WINDOW,
+                   help="the values of a row, a multiple of 16 (1024). Another value needs --arch timestral")
     p.add_argument("--width", type=int)
     p.add_argument("--encoder-layers", type=int)
     p.add_argument("--forecaster-layers", type=int)
-    p.add_argument("--heads", type=int, default=8)
-    p.add_argument("--patch-embedding", choices=("gru", "timesfm"), default="gru")
-    p.add_argument("--norm", choices=("ewma", "instance"), default="ewma")
-    p.add_argument("--time-scale-embedding", choices=("learned", "zero"), default="learned")
+    p.add_argument("--heads", type=int, help="ours: 8. timestral: width / 64")
+    p.add_argument("--patch-embedding", choices=("gru", "timesfm", "timestral"), help="ours: gru")
+    p.add_argument("--norm", choices=("ewma", "instance", "timestral"), help="ours: ewma")
+    p.add_argument("--time-scale-embedding", choices=("learned", "zero"), help="zero (paper mix: learned)")
     p.add_argument("--latent-sphere", choices=("true", "false"))
     p.add_argument("--conv-kernel", type=int, default=3)
-    p.add_argument("--dropkey", type=float, default=0.7)
-    p.add_argument("--dropout", type=float, default=0.1)
+    p.add_argument("--dropkey", type=float, help="0 (paper mix: 0.7)")
+    p.add_argument("--dropout", type=float, help="ours: 0.1. timestral: 0")
+    p.add_argument("--qk-norm", choices=("true", "false"), help="timestral: our RMSNorm of Q and K (false)")
+    p.add_argument("--attn-out-norm", choices=("true", "false"),
+                   help="timestral: our RMSNorm of the output of the attention (false)")
+    p.add_argument("--block-norm", choices=("rms", "layer"),
+                   help="timestral: the norm before the attention and the feed-forward net (rms)")
+    p.add_argument("--ffn", choices=("swiglu", "gelu"), help="timestral: the feed-forward net (swiglu)")
+    p.add_argument("--mup", choices=("true", "false"), help="timestral: our muP (false). It needs --heads that "
+                                                            "divides 16, for example --heads 8")
     p.add_argument("--ema-tau", type=float,
                    help="the EMA momentum (0.99995). 0: the teacher copies the student")
     p.add_argument("--sigreg-e", type=float, help="the weight of SIGReg on e (1)")
     p.add_argument("--sigreg-h", type=float, help="the weight of SIGReg on h (1)")
-    p.add_argument("--align-weight", type=float, help="the weight of L_align at each horizon (align: 10)")
+    p.add_argument("--align-weight", type=float,
+                   help="the weight of L_align at each horizon (align: 10). The pooled term of --query-tokens has "
+                        f"{POOLED_WEIGHT:g} times this weight")
     p.add_argument("--rep-weight", type=float, help="the weight of L_rep (align: 0.1)")
     p.add_argument("--negatives", type=lambda s: tuple(s.split(",")),
                    help="the negative families (all): channels (the other channels of the row), times (the "
                         "other times of the series), series (each time of the other series), forecasts "
                         "(the next forecasts), rows (the other rows at the same time). L_rep reads the "
                         "first 3")
-    p.add_argument("--horizons", type=int, default=4, help="the patches ahead that the loss forecasts")
+    p.add_argument("--horizons", type=int,
+                   help=f"our forecaster: the patches ahead that the loss forecasts ({HORIZONS})")
     p.add_argument("--horizon-weights", choices=("equal", "halving"),
                    help="the weight of horizon i, from i = 0: 1 (equal, the default), or 1/2^i (halving)")
     p.add_argument("--channels", type=int, default=1, help="the windows (channels) of a row")
@@ -105,9 +151,18 @@ def parse_args(argv=None):
     p.add_argument("--data-root", help="a local copy of GiftEvalPretrain (tests)")
     p.add_argument("--data-index", help="the record-batch index of --data-root")
     a = p.parse_args(argv)
-    for k, v in {**MIXES[a.mix], **LOSSES[a.loss]}.items():
-        if getattr(a, k, None) is None:
-            setattr(a, k, v)
+    given = ["--" + k.replace("_", "-") for k in TIMESTRAL_FLAGS
+             if getattr(a, k) is not None and getattr(a, k) is not False]
+    horizon_flags = [f"--{k.replace('_', '-')}" for k in ("horizons", "horizon_weights") if getattr(a, k) is not None]
+    if a.window % PATCH or a.window < 2 * PATCH:
+        p.error(f"--window: a multiple of {PATCH} values, with 2 patches or more")
+    for preset in (ARCHS[a.arch], LOSSES[a.loss], MIXES[a.mix], DEFAULTS,
+                   dict(horizons=HORIZONS, forecast_block=max(1, a.window // PATCH // FORECAST_PART))):
+        for k, v in preset.items():
+            if getattr(a, k, None) is None:
+                setattr(a, k, v)
+    check_arch(p, a, given)
+    check_query_tokens(p, a, given, horizon_flags)
     if a.mix != "paper" and a.triplets:
         p.error("--triplets needs --mix paper")
     if a.mix != "timestral" and (a.composite_ratio or a.crossfade_ratio):
@@ -132,6 +187,48 @@ def parse_args(argv=None):
     if len(set(blocks)) < len(blocks):
         p.error("--save-at: 2 steps in one block of 1,000 steps write one file")
     return a
+
+
+def check_arch(p, a, given):
+    """Stop on a flag of the Timestral backbone with our backbone, and on a value out of the limits
+    of the Timestral backbone. Then the flags of the blocks are bools."""
+    if a.arch == "ours":
+        given += [f"--{k.replace('_', '-')} timestral" for k in ("norm", "patch_embedding")
+                  if getattr(a, k) == "timestral"]
+        if given:
+            p.error(f"{', '.join(given)} needs --arch timestral")
+        if a.window != data.WINDOW:
+            p.error(f"--window {a.window} needs --arch timestral: a save of our backbone does not hold its window, "
+                    f"thus its head and its score read {data.WINDOW} values")
+        return
+    if a.loss == "values" or a.norm == "instance" or a.patch_embedding == "timesfm":
+        p.error("--arch timestral reads no --loss values, --norm instance or --patch-embedding timesfm")
+    if a.heads is None:
+        if a.width % TB.HEAD_SIZE:
+            p.error(f"--arch timestral: give --heads, or a width that is a multiple of {TB.HEAD_SIZE}")
+        a.heads = a.width // TB.HEAD_SIZE
+    if a.width % a.heads or (a.width // a.heads) % 4:
+        p.error("--arch timestral: RoPE needs a head size (width / heads) that is a multiple of 4")
+    a.mup, a.qk_norm, a.attn_out_norm = (getattr(a, k) == "true" for k in ("mup", "qk_norm", "attn_out_norm"))
+    base = MUP["base_width"]
+    if a.mup and (base % a.heads or (base // a.heads) % 4):
+        p.error(f"--mup true needs --heads that divides {base // 4}: the base model of muP has the width {base}, "
+                "and RoPE needs a head size that is a multiple of 4")
+
+
+def check_query_tokens(p, a, given, horizon_flags):
+    """Stop on --forecast-block without --query-tokens, on a forecast block out of its limits, and on
+    a flag of the horizons of our forecaster with --query-tokens (it has no horizon)."""
+    if not a.query_tokens:
+        if "--forecast-block" in given:
+            p.error("--forecast-block needs --query-tokens")
+        return
+    window = a.window // PATCH
+    if not 1 <= a.forecast_block < window:
+        p.error(f"--forecast-block: 1 to {window - 1} patches. A pass of the score reads {window} - K latents")
+    if horizon_flags:
+        p.error(f"--query-tokens has one pooled term and no horizon: it reads no {', '.join(horizon_flags)}. "
+                "--forecast-block sets its blocks")
 
 
 # ----------------------------------------------------------------------------- the step
@@ -196,17 +293,30 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args):
         x_norm, start, no_target = instance_inputs(model, x)
     else:
         x_norm, start, no_target = model.rev_norm(x), model.rev_norm.start_mask, None
-    xr = model.inputs(x_norm, freq_ids, seas_ids, freq_embs, seas_embs)
-    f, h, e = model(xr)
-    teacher = model.teacher(xr)
     zero_pad = M.patch_padding(model.rev_norm.pad_mask, model.W)
+    xr = model.inputs(x_norm, freq_ids, seas_ids, freq_embs, seas_embs, pad=model.rev_norm.pad_mask)
+    f, h, e = model(xr, zero_pad)
+    teacher = model.teacher(xr, zero_pad)
     pad = zero_pad | start_window_anchors(start, model.W)
     if no_target is not None:
         pad = pad | no_target.expand(-1, pad.shape[1], -1)
-    rollout = model.rollout(f, M.window_latent_norm(h, zero_pad), args.horizons - 1)
+    if model.query_tokens:
+        terms, total = pooled_terms(*query_forecasts(model, h, zero_pad), h, teacher, pad, args)
+    else:
+        terms, total = horizon_terms(horizon_forecasts(model, f, h, zero_pad, args.horizons), h, teacher, pad, args)
+    for name, weight, z in (("sigreg_e", args.sigreg_e, e), ("sigreg_h", args.sigreg_h, h)):
+        if weight:
+            terms[name] = L.sigreg(z, pad)
+            total = total + weight * terms[name]
+    return total, terms, pad
+
+
+def horizon_terms(forecasts, h, teacher, pad, args):
+    """(terms, total) of our forecaster: the terms of each horizon j, with the forecasts of
+    horizon_forecasts."""
     terms, total = {}, h.new_zeros(())
     if args.loss == "contrastive":
-        copies = L.contrastive_losses(f, h, teacher, rollout, pad, args.tau, args.negatives)
+        copies = L.contrastive_losses(forecasts[0], h, teacher, forecasts[1:], pad, args.tau, args.negatives)
         terms = {f"l_joint_d{j}": c for j, c in enumerate(copies)}
         total = horizon_sum(copies, args)
     elif args.rep_weight:
@@ -214,7 +324,7 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args):
         total = args.rep_weight * terms["l_rep"]
     if args.align_weight:
         copies = []
-        for j, f_j in enumerate([f] + rollout):
+        for j, f_j in enumerate(forecasts):
             T = f_j.shape[1] - j
             la = L.align_loss(f_j if j == 0 else f_j[:, :T], teacher[:, j:], pad[:, :T])
             terms[f"l_align_d{j}"] = la
@@ -225,11 +335,48 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args):
             total = horizon_sum(copies, args, total)
         else:
             total = total + horizon_sum(copies, args)
-    for name, weight, z in (("sigreg_e", args.sigreg_e, e), ("sigreg_h", args.sigreg_h, h)):
-        if weight:
-            terms[name] = L.sigreg(z, pad)
-            total = total + weight * terms[name]
-    return total, terms, pad
+    return terms, total
+
+
+def horizon_forecasts(model, f, h, zero_pad, horizons):
+    """One [B, T, C, H] tensor for each horizon j: at patch t, the forecast of the latent of patch
+    t + 1 + j from the patches up to t. f, then the rolled copies of the forecaster."""
+    B, T, C, _ = h.shape
+    valid = TB.key_validity(zero_pad.permute(0, 2, 1).reshape(B * C, T))
+    return [f] + model.rollout(f, M.window_latent_norm(h, zero_pad), horizons - 1, valid)
+
+
+def query_forecasts(model, h, zero_pad):
+    """(f, no_forecast): the query tokens in the layout of the forecast f of our forecaster. One pass
+    of random forecast blocks (TimestralBackbone.tiled_queries) gives a query token to each patch
+    after the first real patch. It forecasts the latent of its patch from the patches before its
+    block. f [B, T, C, H] at patch t is the query token of patch t + 1: thus the losses pair it with
+    the teacher latent of patch t + 1, as the forecast f_t of our forecaster. no_forecast [B, T, C]:
+    the patches t with no query token at patch t + 1."""
+    B, T, C, H = h.shape
+    q, _, active = model.tiled_queries(h.transpose(1, 2).reshape(B * C, T, H),
+                                       zero_pad.transpose(1, 2).reshape(B * C, T))
+    f = torch.cat([q[:, 1:], q.new_zeros(B * C, 1, H)], dim=1)
+    no_forecast = torch.cat([~active[:, 1:], active.new_ones(B * C, 1)], dim=1)
+    unflat = lambda t: t.reshape(B, C, T, *t.shape[2:]).transpose(1, 2)
+    return unflat(f), unflat(no_forecast)
+
+
+def pooled_terms(f, no_forecast, h, teacher, pad, args):
+    """(terms, total) of the query tokens (query_forecasts): one term of each loss over all the
+    query tokens, each token at the weight 1. A term has POOLED_WEIGHT times the weight of one
+    horizon of our forecaster."""
+    terms, total = {}, h.new_zeros(())
+    if args.loss == "contrastive":
+        terms["l_joint"] = L.contrastive_losses(f, h, teacher, [], pad, args.tau, args.negatives, no_forecast)[0]
+        total = POOLED_WEIGHT * terms["l_joint"]
+    elif args.rep_weight:
+        terms["l_rep"] = L.rep_loss(h, teacher, pad, args.tau, args.negatives)
+        total = args.rep_weight * terms["l_rep"]
+    if args.align_weight:
+        terms["l_align"] = L.align_loss(f, teacher, pad | no_forecast)
+        total = total + POOLED_WEIGHT * args.align_weight * terms["l_align"]
+    return terms, total
 
 
 def paper_draw(pad):
@@ -470,7 +617,12 @@ def build(args, device):
                   dtype=args.precision, sphere=args.latent_sphere == "true", norm=args.norm)
     if args.loss == "values":
         config.update(patch_sizes=M.PATCH_SIZES, value_quantiles=len(L.QUANTILES))
-    model = M.Backbone(**config)
+    if args.arch == "timestral":
+        config.update(arch="timestral", labels=args.time_scale_embedding == "learned",
+                      query_tokens=args.query_tokens, block_size=args.forecast_block, qk_norm=args.qk_norm,
+                      attn_out_norm=args.attn_out_norm, block_norm=args.block_norm, ffn=args.ffn,
+                      window=args.window // PATCH)   # the patches of a training window
+    model = M.build_backbone(**config)
     mults = M.mup_setup(model, config, **MUP) if args.mup else {}
     if args.teacher:
         model.make_teacher()
@@ -535,7 +687,7 @@ def main(argv=None):
                   crossfade_ratio=args.crossfade_ratio, triplets=args.triplets)
     rows = data.step_rows(args.batch_size, **shares)
     batches = data.batches(args.batch_size, **shares, seed=args.seed, position=rows_done[0],
-                           index=args.data_index, root=args.data_root, channels=args.channels)
+                           index=args.data_index, root=args.data_root, channels=args.channels, window=args.window)
     model, opt = build(args, device)
     if state:
         model.load_state_dict(torch.load(args.resume, map_location=device))
@@ -546,7 +698,7 @@ def main(argv=None):
     print(f"{name}: {sum(p.numel() for n, p in model.named_parameters() if not n.startswith('teacher_')):,} "
           f"parameters, {args.steps} steps of {rows['real']} real + {rows['arma']} forked ARMA + "
           f"{rows['composite']} composite + {rows['cross']} crossfade + {rows['triplet']} triplet "
-          f"rows, loss {args.loss}", flush=True)
+          f"rows of {args.window} values, loss {args.loss}", flush=True)
     save_at = {int(s) for s in args.save_at.split(",") if s}
     guard, skipped_in_a_row = SpikeGuard(), 0
     guard.norms = (state or {}).get("spike_norms") or []

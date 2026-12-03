@@ -1,0 +1,4 @@
+2026-12-02T16:42:48Z hub test, GIFT-Eval data:      40 206 (failures: 0 of 40)
+2026-12-02T16:43:02Z hub test, training corpus GiftEvalPretrain:      40 206 (failures: 0 of 40; codes 401/403/429: 0)
+2026-12-02T16:43:10Z stream speed: 3 range reads of 32 MB: 23.3, 23.1, 21.3 MB/s
+2026-12-02T16:43:10Z hub tests pass

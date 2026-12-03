@@ -1,0 +1,40 @@
+# The run code of cf#513 (the reviewed sha of the orchestrator, 2026-12-01)
+commit f7afc6e3b83720b6d166a74c9bb9c1f503171a94 (PR #515)
+elisa: /home/jupyter/cf_runs/cf-513/code_f7afc6e3, a detached worktree of /home/jupyter/contrastive-forecasting, sparse rule '/*' '!/experiments/', git status clean
+md5 of the tree (5,989 files, no .git, no __pycache__): e85e99cbccbac4bbbc4f743c435b15dd, on elisa and on the box (/workspace/cf513/code_f7afc6e3)
+7cf4f5fa4c41856e66227b0450f3eebf  train.py
+23249d65a44914d8331e6a83091b0ac6  train_head.py
+c941d92d059a1d92e437f2fe0d7062de  score.py
+2c8479f1e81b9c6ad5e484c03690968c  data.py
+99bcfe9f31eef890fea3140832067be0  model.py
+b59f99a4fb1177529c402b58f6a7ac63  loss.py
+33802df3be98098d996f8fbf44a67a2f  timestral_blocks.py
+74ea0d6b938bd24a2e568dbc348f0f69  gift_pretrain_index.json.gz
+Run 1: python3 train.py --arch timestral --query-tokens --run-name timestral_query_align (the defaults: --steps 166000, --loss align, --mix timestral, rate 1e-3 after 10,000 warmup steps, a save every 5,000 steps); stop_at.sh ends it right after its 100k save
+Head: python3 train_head.py --backbone <save> --head resblock (30,000 steps, batch 256, seed 20260722). Score: python3 score.py --backbone <save> --head <head>_final.pth (B4, 97 configurations)
+
+# The score code (the second reviewed sha of the orchestrator, 2026-12-01 20:27 UTC)
+commit f1038995411e15894e985d9ec8d9fa4b662065fc: score.py --decode b4 and --decode advance, and the GM values of each term in summary.txt
+elisa: /home/jupyter/cf_runs/cf-513/code_f1038995 (same sparse rule), md5 of the tree (5,993 files): c5582091c76c27b91223c3e525991643, on elisa and on the box
+296b67e8665506ceb01836d2e1b8f166  score.py (train.py, train_head.py, model.py, data.py: the md5 of f7afc6e3)
+The head of each stop trains on f7afc6e3. score_loop.sh scores each head 2 times with f1038995:
+python3 score.py --backbone <save> --head <head>_final.pth --decode b4 --out eval/<k>k/b4_f1038995/gift_eval_results
+python3 score.py --backbone <save> --head <head>_final.pth --decode advance --out eval/<k>k/advance_f1038995/gift_eval_results
+switch_score_code.sh made the change at 20:33 UTC, before the first head ended (no score ran on f7afc6e3).
+
+# The run code of round 3 (the reviewed sha of the orchestrator, 2026-12-02; round 5 review 7348189068: clean pass)
+commit 1080cb667da37d86a1c6003b14b3bbf54a951c65: the code of b08318fa (1080cb66 changes README.md only)
+elisa: /home/jupyter/cf_runs/cf-513/code_1080cb66 (scripts/box/make_snapshot.sh, sparse rule '/*' '!/experiments/'), git status clean
+md5 of the tree (6,149 files, no .git, no __pycache__): b1ac0d25b4543b667a8693ed3c1c498f on elisa, cf-513, cf-513b and cf-513c
+a7bf794c337751a1653631af01438825  train.py
+9d0b2e19a0c28defe4144c5fa349307b  train_head.py
+5a2ca9091083d97d59a8cd8ad8984fd4  score.py
+2c8479f1e81b9c6ad5e484c03690968c  data.py
+a523c5737cba04046031b0344224c9d7  model.py
+87918e1e11c96dcca5fa1b2972c151be  loss.py
+33802df3be98098d996f8fbf44a67a2f  timestral_blocks.py
+74ea0d6b938bd24a2e568dbc348f0f69  gift_pretrain_index.json.gz
+Run 3: python3 train.py --arch timestral --query-tokens --steps 166000 --run-name timestral_dhf8_align
+Run 4: python3 train.py --arch timestral --query-tokens --steps 166000 --loss contrastive --run-name timestral_dhf8_tau03
+stop_at.sh ends each run right after its 100k save. Head: train_head.py --backbone <save> --head resblock (30,000 steps, seed 20260722).
+Score: score.py --backbone <save> --head <head>_final.pth (B4, 97 configurations). Training, heads and scores: this code only.

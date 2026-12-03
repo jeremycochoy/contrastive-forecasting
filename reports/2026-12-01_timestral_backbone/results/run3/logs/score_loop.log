@@ -1,0 +1,13 @@
+2026-12-02T16:07:47Z score: start: timestral_dhf8_align, stops 10 25 50 75 100
+2026-12-02T17:54:17Z score: 10k b4 1080cb66: try 1: score.py --backbone /workspace/cf513/timestral_dhf8_align/checkpoints/timestral_dhf8_align_10k.pth --head /workspace/cf513/timestral_dhf8_align/heads/checkpoints/timestral_dhf8_align_10k_resblock_final.pth  --out /workspace/cf513/timestral_dhf8_align/eval/10k/b4_1080cb66/gift_eval_results
+2026-12-02T17:58:26Z score: STOP 10k b4 1080cb66: GM-MASE (97 configs): 0.8682 GM-CRPS (97 configs): 0.6099 
+2026-12-02T18:51:28Z score: start: timestral_dhf8_align, stops 10 25 50 75 100
+2026-12-02T19:42:59Z score: 25k b4 1080cb66: try 1: score.py --backbone /workspace/cf513/timestral_dhf8_align/checkpoints/timestral_dhf8_align_25k.pth --head /workspace/cf513/timestral_dhf8_align/heads/checkpoints/timestral_dhf8_align_25k_resblock_final.pth  --out /workspace/cf513/timestral_dhf8_align/eval/25k/b4_1080cb66/gift_eval_results
+2026-12-02T19:47:49Z score: STOP 25k b4 1080cb66: GM-MASE (97 configs): 0.8600 GM-CRPS (97 configs): 0.6035 
+2026-12-02T19:50:45Z score: start: timestral_dhf8_align, stops 10 25 50 75 100
+2026-12-02T21:33:15Z score: 50k b4 1080cb66: try 1: score.py --backbone /workspace/cf513/timestral_dhf8_align/checkpoints/timestral_dhf8_align_r2_50k.pth --head /workspace/cf513/timestral_dhf8_align/heads/checkpoints/timestral_dhf8_align_r2_50k_resblock_final.pth  --out /workspace/cf513/timestral_dhf8_align/eval/50k/b4_1080cb66/gift_eval_results
+2026-12-02T21:38:06Z score: STOP 50k b4 1080cb66: GM-MASE (97 configs): 0.8441 GM-CRPS (97 configs): 0.5915 
+2026-12-02T23:30:37Z score: 75k b4 1080cb66: try 1: score.py --backbone /workspace/cf513/timestral_dhf8_align/checkpoints/timestral_dhf8_align_r2_75k.pth --head /workspace/cf513/timestral_dhf8_align/heads/checkpoints/timestral_dhf8_align_r2_75k_resblock_final.pth  --out /workspace/cf513/timestral_dhf8_align/eval/75k/b4_1080cb66/gift_eval_results
+2026-12-02T23:35:26Z score: STOP 75k b4 1080cb66: GM-MASE (97 configs): 0.8445 GM-CRPS (97 configs): 0.5893 
+2026-12-03T01:27:58Z score: 100k b4 1080cb66: try 1: score.py --backbone /workspace/cf513/timestral_dhf8_align/checkpoints/timestral_dhf8_align_r2_100k.pth --head /workspace/cf513/timestral_dhf8_align/heads/checkpoints/timestral_dhf8_align_r2_100k_resblock_final.pth  --out /workspace/cf513/timestral_dhf8_align/eval/100k/b4_1080cb66/gift_eval_results
+2026-12-03T01:32:58Z score: STOP 100k b4 1080cb66: GM-MASE (97 configs): 0.8532 GM-CRPS (97 configs): 0.5958 

@@ -1,0 +1,23 @@
+smoke_w4096_tau03: 17,990,475 parameters, 166000 steps of 16 real + 0 forked ARMA + 2 composite + 2 crossfade + 0 triplet rows of 4096 values, loss contrastive
+[    100] loss=79.7532  lr=1e-05  1.02 steps/s  step=976ms  ETA 45.3h
+[    200] loss=79.0241  lr=2e-05  1.93 steps/s  step=511ms  ETA 23.9h
+[    300] loss=65.5086  lr=3e-05  1.95 steps/s  step=506ms  ETA 23.6h
+[    400] loss=54.5336  lr=4e-05  1.93 steps/s  step=511ms  ETA 23.8h
+[    500] loss=52.0107  lr=5e-05  1.95 steps/s  step=505ms  ETA 23.5h
+[    600] loss=41.9352  lr=6e-05  1.95 steps/s  step=505ms  ETA 23.5h
+[    700] loss=47.2712  lr=7e-05  1.93 steps/s  step=512ms  ETA 23.8h
+[    800] loss=43.8324  lr=8e-05  1.94 steps/s  step=509ms  ETA 23.7h
+[    900] loss=43.0086  lr=9e-05  1.94 steps/s  step=509ms  ETA 23.7h
+[   1000] loss=43.1976  lr=0.0001  1.96 steps/s  step=502ms  ETA 23.3h
+[   1100] loss=40.0329  lr=0.00011  1.95 steps/s  step=504ms  ETA 23.4h
+[   1200] loss=40.3614  lr=0.00012  1.94 steps/s  step=508ms  ETA 23.6h
+[   1300] loss=44.3187  lr=0.00013  1.97 steps/s  step=501ms  ETA 23.2h
+[   1400] loss=36.2381  lr=0.00014  1.97 steps/s  step=502ms  ETA 23.3h
+[   1500] loss=38.8829  lr=0.00015  1.96 steps/s  step=503ms  ETA 23.3h
+[   1600] loss=35.4811  lr=0.00016  1.96 steps/s  step=503ms  ETA 23.3h
+[   1700] loss=35.1554  lr=0.00017  1.94 steps/s  step=508ms  ETA 23.5h
+[   1800] loss=39.8017  lr=0.00018  1.96 steps/s  step=502ms  ETA 23.2h
+[   1900] loss=42.0915  lr=0.00019  1.95 steps/s  step=507ms  ETA 23.4h
+[   2000] loss=41.6721  lr=0.0002  1.95 steps/s  step=504ms  ETA 23.3h
+  -> saved /home/jupyter/cf_runs/cf-513/smoke_w4096/smoke_w4096_tau03_2k.pth
+stopped after the 2k save: 2026-12-02 21:33:18 UTC
