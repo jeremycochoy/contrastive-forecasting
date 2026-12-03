@@ -1,0 +1,3 @@
+bench: 17,990,475 parameters, 21 steps of 204 real + 0 forked ARMA + 26 composite + 26 crossfade + 0 triplet rows of 4096 values, loss align
+  -> saved /tmp/tmpqasz6x60/bench_final.pth
+{"label": "new2", "code": "/workspace/cf513/code_0ea3a758", "batch_size": 256, "loss": "align", "data": "fixed", "extra": "", "gpu": "NVIDIA GeForce RTX 5090", "torch": "2.9.1+cu130", "steps_counted": 15, "median_step_s": 0.46482354681938887, "steps_per_s": 1.8846930512668052, "peak_reserved_mib": 13254.0, "utc": "2026-12-03 15:57:03"}
