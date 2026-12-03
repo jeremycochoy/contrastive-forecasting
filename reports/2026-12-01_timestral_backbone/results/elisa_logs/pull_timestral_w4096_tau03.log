@@ -1,0 +1,21 @@
+2026-12-03T01:31:33Z start: timestral_w4096_tau03 from cf-513c (63723533), stops 10 25 50 75 100
+/home/jupyter/cf_runs/cf-513/tools_r11/pull_box.sh: line 44: /home/jupyter/cf_runs/cf-513/timestral_w4096_tau03/s3_box_record.tsv: No such file or directory
+2026-12-03T01:32:07Z poll: 0 scores, 0 heads on elisa, 0 S3 objects
+/home/jupyter/cf_runs/cf-513/tools_r11/pull_box.sh: line 44: /home/jupyter/cf_runs/cf-513/timestral_w4096_tau03/s3_box_record.tsv: No such file or directory
+2026-12-03T01:42:41Z poll: 0 scores, 0 heads on elisa, 0 S3 objects
+2026-12-03T01:53:07Z timestral_w4096_tau03: timestral_w4096_tau03_0k.pth: in S3, ETag fbcc1b0243012b5675a09f6d3df493c8 = the box file
+2026-12-03T01:53:31Z poll: 0 scores, 0 heads on elisa, 1 S3 objects
+2026-12-03T02:04:17Z poll: 0 scores, 0 heads on elisa, 1 S3 objects
+2026-12-03T02:14:42Z timestral_w4096_tau03: timestral_w4096_tau03_1k.pth: in S3, ETag b432efc42e9f606c39c9ce3670011aa8 = the box file
+2026-12-03T02:15:08Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-03T02:25:43Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-03T02:36:36Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-03T02:47:10Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-03T02:57:44Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-03T03:08:27Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-03T03:19:24Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-03T03:29:58Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-03T03:40:37Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-03T03:51:11Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-03T04:01:38Z timestral_w4096_tau03: timestral_w4096_tau03_5k.pth: in S3, ETag f998ee61edcd9c5de9746b2e665c6260 = the box file
+2026-12-03T04:02:03Z poll: 0 scores, 0 heads on elisa, 3 S3 objects
