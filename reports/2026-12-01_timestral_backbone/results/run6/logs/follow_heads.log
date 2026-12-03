@@ -3,3 +3,4 @@
 2026-12-03T05:51:45Z heads: 10k: try 1: train_head.py --backbone /workspace/cf513/timestral_w4096_tau03/checkpoints/timestral_w4096_tau03_10k.pth --head resblock
 2026-12-03T09:21:27Z heads: 10k: try 1: exit code 0
 2026-12-03T09:21:27Z heads: 10k: head done: /workspace/cf513/timestral_w4096_tau03/heads/checkpoints/timestral_w4096_tau03_10k_resblock_final.pth
+2026-12-03T13:07:46Z heads: follow_heads.sh 75154 ended by the runner of round 5 (the switch to the fast code): follow_heads_fast.sh takes the stops 25 50 75 100

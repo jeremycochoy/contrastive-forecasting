@@ -1,1 +1,4 @@
 2026-12-03T01:31:20Z stop_at: waiting for the 100k save of timestral_w4096_tau03
+2026-12-03T21:46:06Z stop_at: waiting for the 80k save of timestral_w4096_tau03
+2026-12-03T21:59:22Z stop_at: timestral_w4096_tau03_r2_80k.pth and its optimizer file load (step 80000): stop file written, SIGTERM to the trainer 126343
+2026-12-03T21:59:52Z stop_at: end

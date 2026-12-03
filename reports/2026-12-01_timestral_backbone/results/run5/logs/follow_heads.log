@@ -3,3 +3,8 @@
 2026-12-03T04:53:12Z heads: 10k: try 1: train_head.py --backbone /workspace/cf513/timestral_w4096_align/checkpoints/timestral_w4096_align_10k.pth --head resblock
 2026-12-03T08:16:22Z heads: 10k: try 1: exit code 0
 2026-12-03T08:16:22Z heads: 10k: head done: /workspace/cf513/timestral_w4096_align/heads/checkpoints/timestral_w4096_align_10k_resblock_final.pth
+2026-12-03T12:18:04Z heads: 25k: save /workspace/cf513/timestral_w4096_align/checkpoints/timestral_w4096_align_25k.pth
+2026-12-03T12:18:04Z heads: 25k: try 1: train_head.py --backbone /workspace/cf513/timestral_w4096_align/checkpoints/timestral_w4096_align_25k.pth --head resblock
+2026-12-03T13:35:05Z heads: follow_heads.sh 149396 ended by the runner of round 5 (the switch to the fast code); its 25k head (PID 195037) ends with the old code; follow_heads_fast.sh takes the stops 50 75 100
+2026-12-03T15:29:37Z heads: 25k: try 1: exit code 0
+2026-12-03T15:29:37Z heads: 25k: head done: /workspace/cf513/timestral_w4096_align/heads/checkpoints/timestral_w4096_align_25k_resblock_final.pth

@@ -3,14 +3,15 @@
 
 S3 must hold, each with the bytes of the box file (S3 ETag = the ETag that the box computes):
   - each backbone save <run>[_r<n>]_<k>k.pth of checkpoints/.
-  - the optimizer file of the newest stop, and of 100k when the box has it (s3_box_copy.py keeps only
-    these optimizer files).
+  - the optimizer file of the newest stop, and of each step of --keep-optimizer (default: 100) when the
+    box has it (s3_box_copy.py keeps only these optimizer files). Round 6 of the runner (the stop at
+    80k): --stops "10 25 50 75 80" --keep-optimizer "75 100", for the 75k and the 80k optimizer files.
   - each head final <save>_resblock[_r<n>]_final.pth of heads/checkpoints/, and its copy on elisa
     ($CF/<run>/heads/checkpoints/) must have the same md5.
 The other .pth files of the box are not in S3 by design: the optimizer files of the other saves, and
 the head files before the final. The script lists them by class. Exit code 0 when S3 holds all the
 files above, else 1.
-    python3 s3_complete_check.py <run> <box> <port> [--stops "10 25 50 75 100"]
+    python3 s3_complete_check.py <run> <box> <port> [--stops "10 25 50 75 100"] [--keep-optimizer "100"]
 """
 import argparse
 import hashlib
@@ -39,6 +40,7 @@ def main():
     p.add_argument("box")
     p.add_argument("port")
     p.add_argument("--stops", default="10 25 50 75 100")
+    p.add_argument("--keep-optimizer", default="100", help="the steps of the other optimizer files that S3 keeps")
     p.add_argument("--box-h", default="/workspace/cf513")
     p.add_argument("--card", default="cf-513")
     a = p.parse_args()
@@ -54,7 +56,8 @@ def main():
 
     backbones = sorted((n for n in names if S.checkpoint_order(run, n)), key=lambda n: S.checkpoint_order(run, n))
     found = S.stop_saves(run, names, stops)
-    keep = [S.optimizer_of(found[k]) for k in sorted(found) if k == max(found) or k == 100]
+    kept = {int(s) for s in a.keep_optimizer.replace(",", " ").split()}
+    keep = [S.optimizer_of(found[k]) for k in sorted(found) if k == max(found) or k in kept]
     finals = S.head_finals(run, head_names)
     must = [(ckpt, n, in_ckpt) for n in backbones + keep] + [(heads, n, in_heads) for n in finals]
     bad = 0

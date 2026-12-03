@@ -1,0 +1,15 @@
+timestral_w4096_align_r2_75k_resblock: resblock head, 6,699,872 parameters, 30000 steps of 256 windows of 4096 values
+[   500] loss=0.1692  lr=0.000249  1.91 steps/s  ETA 4.3h
+[  1000] loss=0.1712  lr=0.0005  2.51 steps/s  ETA 3.2h
+[  1500] loss=0.1730  lr=0.0005  2.56 steps/s  ETA 3.1h
+[  2000] loss=0.1538  lr=0.000499  2.69 steps/s  ETA 2.9h
+[  2500] loss=0.1713  lr=0.000497  2.71 steps/s  ETA 2.8h
+[  3000] loss=0.1615  lr=0.000495  2.63 steps/s  ETA 2.9h
+[  3500] loss=0.1518  lr=0.000492  2.56 steps/s  ETA 2.9h
+[  4000] loss=0.1593  lr=0.000488  2.68 steps/s  ETA 2.7h
+[  4500] loss=0.1661  lr=0.000484  2.63 steps/s  ETA 2.7h
+[  5000] loss=0.1613  lr=0.000479  2.73 steps/s  ETA 2.5h
+  -> saved checkpoints/timestral_w4096_align_r2_75k_resblock_5k.pth
+[  5500] loss=0.1624  lr=0.000474  2.71 steps/s  ETA 2.5h
+[  6000] loss=0.1551  lr=0.000468  2.80 steps/s  ETA 2.4h
+[  6500] loss=0.1628  lr=0.000461  2.77 steps/s  ETA 2.4h
