@@ -1,0 +1,15 @@
+# The test suite of 0ea3a758 on elisa (cf#513 round 5), from /home/jupyter/cf_runs/cf-513/code_0ea3a758:
+# CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 nice -n 19 /usr/bin/python3 -m pytest -p no:cacheprovider tests -q -rs
+........................................................................ [ 61%]
+..............................................                           [100%]
+=============================== warnings summary ===============================
+tests/test_kernels.py::test_fused_losses_do_not_wait_for_the_gpu
+  /home/jupyter/.local/lib/python3.10/site-packages/torch/cuda/__init__.py:1193: UserWarning: Synchronization debug mode is a prototype feature and does not yet detect all synchronizing operations (Triggered internally at /pytorch/torch/csrc/cuda/Module.cpp:976.)
+    torch._C._cuda_set_sync_debug_mode(debug_mode)
+
+-- Docs: https://docs.pytest.org/en/stable/warnings.html
+118 passed, 1 warning in 71.04s (0:01:11)
+
+real	1m13.688s
+user	0m53.380s
+sys	0m20.691s
