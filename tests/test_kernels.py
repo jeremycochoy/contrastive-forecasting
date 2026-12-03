@@ -52,9 +52,11 @@ def rel(a, b):
     return float((a - b).norm() / b.norm())
 
 
-@pytest.mark.parametrize("B,T,C,H,tau", [(6, 33, 1, 320, 1.0), (5, 17, 2, 70, 0.3), (1, 9, 1, 64, 1.0)])
+@pytest.mark.parametrize("B,T,C,H,tau", [(6, 33, 1, 320, 1.0), (5, 17, 2, 70, 0.3), (1, 9, 1, 64, 1.0),
+                                         (4, 9, 1, 640, 1.0)])
 def test_series_negatives(B, T, C, H, tau, monkeypatch):
-    """The TF32 products of the kernel: the log sum exp to 2e-4 of its value, the gradient to 3e-3 of its norm."""
+    """The TF32 products of the kernel: the log sum exp to 2e-4 of its value, the gradient to 3e-3 of its norm.
+    A latent wider than 512 dimensions runs the torch code."""
     h, key, pad = latents(B, T, C, H)
     (v0, g0), (v1, g1) = both(lambda a, k, p: L.xs_lse(a, k, p, tau), monkeypatch, h[:, :-1], key, pad)
     assert torch.equal(torch.isinf(v0), torch.isinf(v1))   # B = 1: no other row, each value is -inf
