@@ -111,12 +111,12 @@ def latents(model, x):
     return h[:, :, 0], TB.key_validity(pad[:, :, 0])
 
 
-def pooled_objective(loss, monkeypatch):
+def pooled_objective(loss, monkeypatch, *flags):
     """(total, terms, h, h^T, q, active) of one step of the latent loss with the query tokens, on one row with left
     padding: the negatives of the other rows and of the other channels are empty. q [T, H]: the query tokens of the
     forecast blocks of the step."""
     args = train.parse_args(["--arch", "timestral", "--query-tokens", "--loss", loss, "--width", "32", "--heads", "2",
-                             "--encoder-layers", "1", "--forecaster-layers", "1", "--device", "cpu"])
+                             "--encoder-layers", "1", "--forecaster-layers", "1", "--device", "cpu", *flags])
     torch.manual_seed(0)
     model, _ = train.build(args, torch.device("cpu"))
     blocks, sample = [], TB.sample_blocks
@@ -234,3 +234,21 @@ def test_the_head_targets_of_the_timestral_input_block():
     torch.testing.assert_close(values[1, 45], torch.asinh((x[1, 45 * 16:46 * 16, 0] - loc) / scale))
     assert bool(keep[1, 45].all()) and bool(keep[1, 5].all())
     assert not bool(keep[1, 4].any()) and not bool(keep[0, 17].any())   # no query token, and the left padding
+
+
+def test_the_contrastive_weight_sets_the_weight_of_the_pooled_contrastive_term(monkeypatch):
+    # 1 x contrastive + 0.025 x SIGReg on e + 0.25 x SIGReg on h is the loss of 4, 0.1 and 1, divided by 4.
+    old_total, old_terms = pooled_objective("contrastive", monkeypatch, "--sigreg-e", "0.1")[:2]
+    total, terms = pooled_objective("contrastive", monkeypatch, "--contrastive-weight", "1", "--sigreg-e", "0.025",
+                                    "--sigreg-h", "0.25")[:2]
+    for name in ("l_joint", "sigreg_e", "sigreg_h"):
+        torch.testing.assert_close(terms[name], old_terms[name])
+    torch.testing.assert_close(total, terms["l_joint"] + 0.025 * terms["sigreg_e"] + 0.25 * terms["sigreg_h"])
+    torch.testing.assert_close(4 * total, old_total)
+
+
+@pytest.mark.parametrize("flags", [["--loss", "align", "--query-tokens"], ["--loss", "contrastive"],
+                                   ["--loss", "values", "--query-tokens"]])
+def test_the_contrastive_weight_needs_the_pooled_contrastive_term(flags):
+    with pytest.raises(SystemExit):
+        train.parse_args(["--arch", "timestral", "--contrastive-weight", "1", *flags])

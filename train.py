@@ -65,12 +65,12 @@ _OURS = dict(width=320, encoder_layers=6, forecaster_layers=6, schedule="constan
              precision="bf16", mup=True, teacher=True, grad_clip=0.0)
 LOSSES = {
     "align": dict(_OURS, align_weight=10.0, rep_weight=0.1, tau=1.0),
-    "contrastive": dict(_OURS, align_weight=0.0, tau=0.3),
+    "contrastive": dict(_OURS, align_weight=0.0, tau=0.3, contrastive_weight=POOLED_WEIGHT),
     "values": dict(width=384, encoder_layers=3, forecaster_layers=3, schedule="cosine",
                    latent_sphere="false", precision="fp32", mup=False, teacher=False, grad_clip=1.0),
 }
 LATENT_FLAGS = ("ema_tau", "sigreg_e", "sigreg_h", "negatives", "horizon_weights", "align_weight",
-                "rep_weight")
+                "rep_weight", "contrastive_weight")
 MUP = dict(base_width=64, base_layers=3, init_input=0.3, init_output=0.0)
 EMA_TAU_END = 1.0           # the EMA momentum ramps to 1 over the run
 MIXUP_ALPHA = 0.2
@@ -123,6 +123,9 @@ def parse_args(argv=None):
                    help="the EMA momentum (0.99995). 0: the teacher copies the student")
     p.add_argument("--sigreg-e", type=float, help="the weight of SIGReg on e (1)")
     p.add_argument("--sigreg-h", type=float, help="the weight of SIGReg on h (1)")
+    p.add_argument("--contrastive-weight", type=float,
+                   help="--loss contrastive --query-tokens: the weight of the pooled contrastive term "
+                        f"({POOLED_WEIGHT:g}, the weight of the 4 horizons of our forecaster)")
     p.add_argument("--align-weight", type=float,
                    help="the weight of L_align at each horizon (align: 10). The pooled term of --query-tokens has "
                         f"{POOLED_WEIGHT:g} times this weight")
@@ -158,6 +161,8 @@ def parse_args(argv=None):
     p.add_argument("--data-root", help="a local copy of GiftEvalPretrain (tests)")
     p.add_argument("--data-index", help="the record-batch index of --data-root")
     a = p.parse_args(argv)
+    if a.contrastive_weight is not None and (a.loss != "contrastive" or not a.query_tokens):
+        p.error("--contrastive-weight needs --loss contrastive and --query-tokens")
     given = ["--" + k.replace("_", "-") for k in TIMESTRAL_FLAGS
              if getattr(a, k) is not None and getattr(a, k) is not False]
     horizon_flags = [f"--{k.replace('_', '-')}" for k in ("horizons", "horizon_weights") if getattr(a, k) is not None]
@@ -381,12 +386,13 @@ def query_forecasts(model, h, zero_pad, first=None):
 
 def pooled_terms(f, no_forecast, h, teacher, pad, args):
     """(terms, total) of the query tokens (query_forecasts): one term of each loss over all the
-    query tokens, each token at the weight 1. A term has POOLED_WEIGHT times the weight of one
-    horizon of our forecaster."""
+    query tokens, each token at the weight 1. The contrastive term has the weight --contrastive-weight
+    (POOLED_WEIGHT by default), and L_align has POOLED_WEIGHT times --align-weight: POOLED_WEIGHT is
+    the count of the horizons of our forecaster."""
     terms, total = {}, h.new_zeros(())
     if args.loss == "contrastive":
         terms["l_joint"] = L.contrastive_losses(f, h, teacher, [], pad, args.tau, args.negatives, no_forecast)[0]
-        total = POOLED_WEIGHT * terms["l_joint"]
+        total = args.contrastive_weight * terms["l_joint"]
     elif args.rep_weight:
         terms["l_rep"] = L.rep_loss(h, teacher, pad, args.tau, args.negatives)
         total = args.rep_weight * terms["l_rep"]
