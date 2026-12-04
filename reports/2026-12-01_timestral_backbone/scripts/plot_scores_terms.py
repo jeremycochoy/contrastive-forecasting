@@ -36,6 +36,8 @@ LEVELS = [  # (key, legend name, hue): the horizontal lines
     ("released", "Released Timestral-5M", "#191919"),
     ("best", "Our best Timestral-5M training", "#257de0"),
 ]
+NOISE = {"mase": 0.0186, "crps": 0.0105}  # the training-noise thresholds of the score table
+BAND = "± noise threshold"  # around the "best" line, in the "all 97 configurations" panels only
 RUNS = {"timestral_align": "timestral_query_align", "timestral_tau": "timestral_query_tau03",
         "timestral_dhf8_align": "timestral_dhf8_align", "timestral_dhf8_tau": "timestral_dhf8_tau03",
         "timestral_w4096_align": "timestral_w4096_align", "timestral_w4096_tau": "timestral_w4096_tau03"}
@@ -120,8 +122,11 @@ def style(ax):
 def panel(ax, lines, term, metric, levels):
     style(ax)
     for key, name, hue in LEVELS:
-        ax.axhline(levels[(key, term, metric)], color=hue, linewidth=1.2, linestyle=(0, (5, 3)), label=name,
-                   zorder=1)
+        level = levels[(key, term, metric)]
+        ax.axhline(level, color=hue, linewidth=1.2, linestyle=(0, (5, 3)), label=name, zorder=1)
+        if key == "best" and term == "all":
+            ax.axhspan(level - NOISE[metric], level + NOISE[metric], color=hue, alpha=0.13,
+                       linewidth=0, label=BAND, zorder=0)
     for key, name, hue, marker in LINES:
         y = np.array(lines[key][(term, metric)], dtype=float)
         ok = np.isfinite(y)
@@ -169,7 +174,7 @@ def main():
     blocks = (("Timestral backbone", tuple(n for n in timestral if n in labels), 0.93),
               ("Our backbone", ("L_align (dark green)", "L_align, each seed", "Contrastive loss, tau 0.3",
                                 "L_align, no DropKey", "L_align, no time-scale embedding"), 0.69),
-              ("Timestral, value space", tuple(n for _, n, _ in LEVELS), 0.36))
+              ("Timestral, value space", tuple(n for _, n, _ in LEVELS) + (BAND,), 0.36))
     for title, names, top in blocks:
         idx = [labels.index(n) for n in names]
         fig.legend([handles[i] for i in idx], names, title=title, loc="upper left", bbox_to_anchor=(0.765, top),

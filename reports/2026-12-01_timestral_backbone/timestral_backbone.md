@@ -1,6 +1,6 @@
 # The Timestral backbone with L_align and a window of 4,096 values matches our best Timestral-5M training on GM-MASE
 
-L_align at window 4,096 matches our best Timestral-5M training on GM-MASE (`plots/scores_w4096.png` below shows the 2 lines). Released Timestral-5M stays lower.
+From 25k to 75k, L_align at window 4,096 matches our best Timestral-5M training on GM-MASE, within the noise threshold. Released Timestral-5M stays lower.
 
 ![](plots/scores_by_term.png)
 *GM-MASE and GM-CRPS overall and by term: through 75k for the window 4,096 runs, only 10k for the stopped contrastive loss run with horizons 1 to 4, and through 100k for the other runs.*
@@ -13,19 +13,25 @@ L_align at window 4,096 matches our best Timestral-5M training on GM-MASE (`plot
 
 "We never use the values as input."
 
+## The 2 runs with a window of 4,096 values
+
+After the window 1,024 runs, the user chose to repeat both losses from zero with rows of 4,096 values: "It would make sense to redo both with 4096 once they are finished. OK? It may improve the score." and "Our patch are still 16 values."
+
+From 25k to 75k, score changes stay within the noise thresholds for L_align (GM-MASE +0.0148, GM-CRPS −0.0049) but exceed them for the contrastive loss (GM-MASE +0.0453, GM-CRPS +0.0196). At 75k, ratios to the window 1,024 run with the same loss are 0.966 / 0.938 for L_align and 0.846 / 0.830 for the contrastive loss (GM-MASE / GM-CRPS, `results/per_config_75k_run5_run6.txt`). L_align improves long-term MASE (ratio 0.889, lower on 17 of 21 configurations) and medium-term MASE (ratio 0.908, lower on 17 of 21), while short-term MASE increases 2 %. At 75k with `--context 1024`, L_align has ratios of 0.991 GM-MASE and 0.975 GM-CRPS: the longer context provides most of the improvement.
+
 ## The contrastive loss runs with a lower weight on SIGReg on e
 
-Through 25k, the 4 / 0.1 / 1 run scores the same as the reference within the noise thresholds. Run labels list the weights in this order: contrastive loss / SIGReg on patch embeddings e / SIGReg on latents h.
+Through 25k, the 4 / 0.1 / 1 run scores within the noise thresholds of the reference. Run labels list the weights in this order: contrastive loss / SIGReg on patch embeddings e / SIGReg on latents h. SIGReg on e and on h is the distance of the patch embeddings e and of the latents h to an isotropic Gaussian.
 
 ![](plots/scores_w4096.png)
-*Full-context GM-MASE and GM-CRPS for the window 4,096 runs (`results/scores.csv`, `results/<run>/scores.csv`), with both Timestral-5M reference scores. The band is ± the noise threshold (0.0186 GM-MASE, 0.0105 GM-CRPS) around the reference.*
+*Full-context GM-MASE and GM-CRPS of the window 4,096 runs (`results/scores.csv`, `results/<run>/scores.csv`).*
 
-The reference (4 / 1 / 1) is the window 4,096 contrastive loss run. The 4 / 0.1 / 1 run starts at step 0 with the reference command plus `--sigreg-e 0.1`. The scores of this run end at the 25k save.
+The reference (4 / 1 / 1) is the window 4,096 contrastive loss run. The band extends one noise threshold (0.0186 GM-MASE, 0.0105 GM-CRPS) above and below the 4 / 1 / 1 line (`results/score_table.txt`). The 4 / 0.1 / 1 run starts at step 0 with the reference command plus `--sigreg-e 0.1`. The scores of this run end at the 25k save.
 
 ![](plots/loss_parts_w4096_weights.png)
 *Weighted parts of the training loss for the 3 contrastive loss runs (`results/<run>/loss_parts.txt`).*
 
-The 1 / 0.025 / 0.25 run starts at step 0 and uses the loss of the 4 / 0.1 / 1 run divided by 4. Up to step 8,870, the contrastive loss of the 2 runs is the same within 1.2e-3 (largest relative difference, `results/timestral_w4096_tau03_cw1/same_steps_vs_timestral_w4096_tau03_sigrege01.txt`).
+The 1 / 0.025 / 0.25 run starts at step 0 and uses the loss of the 4 / 0.1 / 1 run divided by 4. Through step 8,870, the largest relative difference in the contrastive loss of the 2 runs is 1.2e-3 (`results/timestral_w4096_tau03_cw1/same_steps_vs_timestral_w4096_tau03_sigrege01.txt`).
 
 ## The window 1,024 runs at their 100k stop
 
@@ -36,15 +42,9 @@ The L_align score changes stay inside the noise thresholds from 50k to 100k. For
 ![](plots/loss_parts.png)
 *Weighted parts of the training loss for the window 1,024 runs (top, to 100k) and the window 4,096 runs (bottom, to 80k), with a line at the code switch.*
 
-Each panel stacks the weighted parts, averaged in bins on a logarithmic step scale. L_align is 2 minus 2 times the cosine similarity between the forecast latent and the next-patch teacher latent. L_rep applies InfoNCE to each latent and its teacher latent. The contrastive loss is one InfoNCE fraction with the forecast pair and the representation pair in the numerator, at the temperature tau 0.3. SIGReg on e and on h is the distance of the patch embeddings e and of the latents h to an isotropic Gaussian.
+Each panel stacks the weighted parts, averaged in bins on a logarithmic step scale. L_align is 2 minus 2 times the cosine similarity between the forecast latent and the next-patch teacher latent. L_rep applies InfoNCE to each latent and its teacher latent. The contrastive loss is one InfoNCE fraction with the forecast pair and the representation pair in the numerator, at the temperature tau 0.3.
 
 The window 4,096 parts have the same shape as the window 1,024 parts of the same loss. The L_align level is the same. The contrastive loss part is about 8 % higher (49.9 against 46.1 near the last stop, `results/loss_parts_binned.csv`). Each part keeps the same level through the code switch.
-
-## The 2 runs with a window of 4,096 values
-
-After the window 1,024 runs, the user chose to repeat both losses from zero with rows of 4,096 values: "It would make sense to redo both with 4096 once they are finished. OK? It may improve the score." and "Our patch are still 16 values." Both runs stopped right after their 80k save to cut the data cost (0.0052 USD/GB).
-
-From 25k to 75k, score changes stay within the noise thresholds for L_align (GM-MASE +0.0148, GM-CRPS −0.0049) but exceed them for the contrastive loss (GM-MASE +0.0453, GM-CRPS +0.0196). At 75k, ratios to the window 1,024 run with the same loss are 0.966 / 0.938 for L_align and 0.846 / 0.830 for the contrastive loss (GM-MASE / GM-CRPS, `results/per_config_75k_run5_run6.txt`). L_align improves long-term MASE (ratio 0.889, lower on 17 of 21 configurations) and medium-term MASE (ratio 0.908, lower on 17 of 21), while short-term MASE increases 2 %. At 75k with `--context 1024`, L_align has ratios of 0.991 GM-MASE and 0.975 GM-CRPS: the longer context provides most of the improvement.
 
 ## The data check
 
@@ -116,7 +116,7 @@ Each difference is the run's score minus the mean of dark green (2 seeds) at the
 | The GPU check before each window 4,096 run | `results/run5/gpu_check/gpu_check.txt`, `results/run6/gpu_check/gpu_check.txt` | one backbone training step while head training runs, each with 256 rows of 4,096 values: sums of peak memory use of 28,354 and 28,358 MiB out of 32,607 MiB, PASS |
 | The first save (5k) of each window 4,096 run | `results/run5/first_save_check/first_save_check.txt`, `results/run6/first_save_check/first_save_check.txt` | the backbone and optimizer files load, and the raw B4 values are finite at both contexts (0 NaN or infinite values in 854,077,959 values), PASS |
 
-## Tables
+## Scores and loss parts of the window 4,096 runs
 
 | Stop | L_align, horizons 1 to 32, window 4,096 | with `--context 1024` | L_align, horizons 1 to 8 | Contrastive loss tau 0.3, horizons 1 to 32, window 4,096 | with `--context 1024` | Contrastive loss tau 0.3, horizons 1 to 8 |
 |---|---|---|---|---|---|---|
@@ -132,7 +132,7 @@ Each difference is the run's score minus the mean of dark green (2 seeds) at the
 | 10k | 0.8837 | 0.8773 | +0.0064 | 0.6038 | 0.6048 | −0.0010 |
 | 25k | 0.8519 | 0.8568 | −0.0049 | 0.5884 | 0.5953 | −0.0069 |
 
-*Scores and differences (4 / 0.1 / 1 minus the reference) with `--context 1024`, at the same stop (`results/timestral_w4096_tau03_sigrege01/scores.csv`, `results/scores.csv`). The figure above shows the full-context scores.*
+*Scores and differences (4 / 0.1 / 1 minus the reference) with `--context 1024`, at the same stop (`results/timestral_w4096_tau03_sigrege01/scores.csv`, `results/scores.csv`).*
 
 | Run | 4 × contrastive loss | Weighted SIGReg on e | Weighted SIGReg on h |
 |---|---|---|---|
