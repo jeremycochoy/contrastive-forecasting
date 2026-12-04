@@ -6,6 +6,9 @@ From 25k to 75k, L_align at window 4,096 matches our best Timestral-5M training 
 *GM-MASE and GM-CRPS overall and by term: through 75k for the window 4,096 runs, only 10k for the stopped contrastive loss run with horizons 1 to 4, and through 100k for the other runs.*
 
 - The query tokens are learned vectors: the query token of a patch gives the forecast latent of that patch.
+- L_align is 2 minus 2 times the cosine similarity between the forecast latent and the next-patch teacher latent.
+- L_rep applies InfoNCE to each latent and its teacher latent.
+- The contrastive loss is one InfoNCE fraction with the forecast pair and the representation pair in the numerator, at the temperature tau 0.3.
 - The run labels "horizons 1 to N" give the random training-block lengths in patches: blocks of 1 to 8 patches at a window of 1,024 values (64 patches of 16 values), blocks of 1 to 32 patches at a window of 4,096 values (256 patches).
 - The terms split the 97 GIFT-Eval configurations into 55 short, 21 medium and 21 long.
 - The Timestral-5M references use a longer context than our runs.
@@ -15,13 +18,11 @@ From 25k to 75k, L_align at window 4,096 matches our best Timestral-5M training 
 
 ## The 2 runs with a window of 4,096 values
 
-After the window 1,024 runs, the user chose to repeat both losses from zero with rows of 4,096 values: "It would make sense to redo both with 4096 once they are finished. OK? It may improve the score." and "Our patch are still 16 values."
-
 From 25k to 75k, score changes stay within the noise thresholds for L_align (GM-MASE +0.0148, GM-CRPS −0.0049) but exceed them for the contrastive loss (GM-MASE +0.0453, GM-CRPS +0.0196). At 75k, ratios to the window 1,024 run with the same loss are 0.966 / 0.938 for L_align and 0.846 / 0.830 for the contrastive loss (GM-MASE / GM-CRPS, `results/per_config_75k_run5_run6.txt`). L_align improves long-term MASE (ratio 0.889, lower on 17 of 21 configurations) and medium-term MASE (ratio 0.908, lower on 17 of 21), while short-term MASE increases 2 %. At 75k with `--context 1024`, L_align has ratios of 0.991 GM-MASE and 0.975 GM-CRPS: the longer context provides most of the improvement.
 
 ## The contrastive loss runs with a lower weight on SIGReg on e
 
-Through 25k, the 4 / 0.1 / 1 run scores within the noise thresholds of the reference. Run labels list the weights in this order: contrastive loss / SIGReg on patch embeddings e / SIGReg on latents h. SIGReg on e and on h is the distance of the patch embeddings e and of the latents h to an isotropic Gaussian.
+Through 25k, the 4 / 0.1 / 1 run scores within the noise thresholds of the reference. Run labels list the weights in this order: contrastive loss / SIGReg on patch embeddings e / SIGReg on latents h. The 2 SIGReg terms measure the distance of the patch embeddings e and of the latents h to an isotropic Gaussian.
 
 ![](plots/scores_w4096.png)
 *Full-context GM-MASE and GM-CRPS of the window 4,096 runs (`results/scores.csv`, `results/<run>/scores.csv`).*
@@ -42,7 +43,7 @@ The L_align score changes stay inside the noise thresholds from 50k to 100k. For
 ![](plots/loss_parts.png)
 *Weighted parts of the training loss for the window 1,024 runs (top, to 100k) and the window 4,096 runs (bottom, to 80k), with a line at the code switch.*
 
-Each panel stacks the weighted parts, averaged in bins on a logarithmic step scale. L_align is 2 minus 2 times the cosine similarity between the forecast latent and the next-patch teacher latent. L_rep applies InfoNCE to each latent and its teacher latent. The contrastive loss is one InfoNCE fraction with the forecast pair and the representation pair in the numerator, at the temperature tau 0.3.
+Each panel stacks the weighted parts, averaged in bins on a logarithmic step scale.
 
 The window 4,096 parts have the same shape as the window 1,024 parts of the same loss. The L_align level is the same. The contrastive loss part is about 8 % higher (49.9 against 46.1 near the last stop, `results/loss_parts_binned.csv`). Each part keeps the same level through the code switch.
 
