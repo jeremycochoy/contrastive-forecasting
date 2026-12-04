@@ -1,7 +1,7 @@
 #!/bin/bash
 # Round 5 of cf#513 (the switch to the fast code): a copy of score_loop.sh that reads score_fast.env (the fast
 # code and the stops after the switch) at each pass. score.env of the old loop keeps the stops up to the switch.
-# The score loop of the run of this folder (cf#513). At each pass it reads score.env (SCORE_CODE,
+# The score loop of the run of this folder (cf#513). At each pass it reads score_fast.env (SCORE_CODE,
 # DECODES, DECODE_FLAG, CONTEXTS), so a new score code needs no new start. For each stop with a head
 # (heads/<k>k.done), each decode and each context, with no summary yet, it runs one score, from
 # eval/<k>k/<label>_<sha8 of SCORE_CODE>/:
@@ -12,7 +12,7 @@
 # (run 2 of cf#513 scores next to the last scores of run 1, whose loop does not count). Then it reads
 # score.env again. A score has 3 tries (a later try adds --resume). The result
 # goes to results/score_<save>_<decode>_<sha8>.txt and to the log. The file score_stop ends the loop.
-#   cd <run folder> && setsid -f nohup bash score_loop.sh >> logs/score_loop.log 2>&1 < /dev/null
+#   cd <run folder> && setsid -f nohup bash score_loop_fast.sh >> logs/score_loop_fast.log 2>&1 < /dev/null
 set -uo pipefail
 R="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$R/run.env"

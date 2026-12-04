@@ -2,10 +2,10 @@
 # Round 5 of cf#513 (the switch to the fast code): a copy of supervise.sh that reads run_fast.env and starts
 # run_fast.sh. It never starts a run from zero: with no whole save, it ends with exit code 1.
 # Keeps the trainer of this folder alive (cf#513, after supervise_<run>.sh of #489). When the trainer
-# ends before the stop, it starts run.sh again with --resume <the newest whole save> (a backbone and
+# ends before the stop, it starts run_fast.sh again with --resume <the newest whole save> (a backbone and
 # its optimizer file that both load). It ends at the file stop (stop_at.sh writes it after the save of
 # STOP_K), at an EMERGENCY save (a NaN loss: no new start), or after MAX_STARTS starts.
-#   cd <run folder> && setsid -f nohup bash supervise.sh >> logs/supervise.log 2>&1 < /dev/null
+#   cd <run folder> && setsid -f nohup bash supervise_fast.sh >> logs/supervise_fast.log 2>&1 < /dev/null
 set -uo pipefail
 R="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$R/run_fast.env"

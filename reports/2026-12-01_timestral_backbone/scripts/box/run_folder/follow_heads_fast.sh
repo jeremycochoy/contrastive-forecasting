@@ -5,7 +5,7 @@
 # The head follower of the run of this folder (cf#513). At each stop of STOPS, in order: wait for the
 # whole save of the stop, then train the head of #486 on it, from heads/ of this folder:
 #   python3 train_head.py --backbone <save> --head resblock
-#   (the defaults: 30,000 steps, batch 256, head seed 20260722; the head code is CODE of run.env)
+#   (the defaults: 30,000 steps, batch 256, head seed 20260722; the head code is CODE of run_fast.env)
 # At most MAX_HEADS heads train at one time on the box, so the head of a stop can overlap the next stop.
 # Round 3: MAX_HEADS=1 (the boxes share the anonymous Hub limit of one IP). A new follower can start
 # while the head of an earlier follower trains: it waits, then skips a stop whose <k>k.done exists.
@@ -13,7 +13,7 @@
 # run 1): a new head waits while MAX_HEADS train_head.py processes run on the box. A head
 # has 3 tries. A head that ends writes heads/<k>k.done ("save <path>", "head <path>"): score_loop.sh
 # reads it. The heads stay in heads/checkpoints/ (the puller copies the finals to elisa and S3).
-#   cd <run folder> && setsid -f nohup bash follow_heads.sh >> logs/follow_heads.log 2>&1 < /dev/null
+#   cd <run folder> && setsid -f nohup bash follow_heads_fast.sh >> logs/follow_heads_fast.log 2>&1 < /dev/null
 set -uo pipefail
 R="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$R/run_fast.env"
