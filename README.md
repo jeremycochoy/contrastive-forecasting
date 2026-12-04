@@ -182,7 +182,10 @@ The limits:
   the 4 terms of the horizons, and its mean reads each query token at the weight 1. The term has 4
   times the weight of one horizon: 40 × L_align (`--loss align`, also 0.1 × L_rep), or 4 × the
   joint loss (`--loss contrastive`). SIGReg on e and on h keeps the weight 1. The losses CSV
-  gives `l_align` or `l_joint`.
+  gives `l_align` or `l_joint`. With `--loss contrastive`, it also gives the 2 positive pairs of
+  the fraction, with no gradient: `cos_forecast` and `cos_latent` are the mean cosines of the
+  forecast pair and of the representation pair. `gap_forecast` + `gap_latent` is the gap of the
+  numerator to its maximum (both cosines at 1), split between the 2 pairs (`loss.positive_parts`).
 - `--window` is a multiple of 16, with 2 patches or more. A value other than 1,024 needs
   `--arch timestral`: a save of our backbone does not hold its window.
 - With `--window`, the synthetic rows keep their shape over the longer row, as in

@@ -393,6 +393,7 @@ def pooled_terms(f, no_forecast, h, teacher, pad, args):
     if args.loss == "contrastive":
         terms["l_joint"] = L.contrastive_losses(f, h, teacher, [], pad, args.tau, args.negatives, no_forecast)[0]
         total = args.contrastive_weight * terms["l_joint"]
+        terms.update(L.positive_parts(f, h, teacher, pad, args.tau, no_forecast))   # the CSV only
     elif args.rep_weight:
         terms["l_rep"] = L.rep_loss(h, teacher, pad, args.tau, args.negatives)
         total = args.rep_weight * terms["l_rep"]
