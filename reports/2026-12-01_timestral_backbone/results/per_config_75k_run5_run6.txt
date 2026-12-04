@@ -1,0 +1,51 @@
+# The 75k scores of runs 5 and 6 (window 4,096; code 0ea3a758) configuration by configuration, B4 with the full
+# context (b4) and with --context 1024 (b4_c1024). First against the references of #486 (scripts/box/per_config.py),
+# then against the run of 1,024 values with the same loss at 75k (scripts/per_config_pair.py: run 3 or run 4).
+
+run: results/run5/eval/75k/b4_0ea3a758/all_results.csv (97 configurations), stop 75k
+vs dark green seed 1 MASE: 97 configurations, ratio 0.8644, run lower on 79; long 0.840 (19 of 21 lower), medium 0.805 (19 of 21 lower), short 0.898 (41 of 55 lower)
+vs dark green seed 1 CRPS: 97 configurations, ratio 0.8399, run lower on 81; long 0.838 (19 of 21 lower), medium 0.778 (19 of 21 lower), short 0.865 (43 of 55 lower)
+vs dark green seed 2 MASE: 97 configurations, ratio 0.8593, run lower on 82; long 0.829 (20 of 21 lower), medium 0.801 (20 of 21 lower), short 0.895 (42 of 55 lower)
+vs dark green seed 2 CRPS: 97 configurations, ratio 0.8310, run lower on 81; long 0.817 (18 of 21 lower), medium 0.766 (20 of 21 lower), short 0.863 (43 of 55 lower)
+vs tau 0.3           MASE: 97 configurations, ratio 0.8557, run lower on 79; long 0.838 (19 of 21 lower), medium 0.787 (20 of 21 lower), short 0.891 (40 of 55 lower)
+vs tau 0.3           CRPS: 97 configurations, ratio 0.8178, run lower on 82; long 0.812 (19 of 21 lower), medium 0.738 (20 of 21 lower), short 0.853 (43 of 55 lower)
+
+run: results/run5/eval/75k/b4_c1024_0ea3a758/all_results.csv (97 configurations), stop 75k
+vs dark green seed 1 MASE: 97 configurations, ratio 0.8865, run lower on 78; long 0.884 (17 of 21 lower), medium 0.840 (19 of 21 lower), short 0.906 (42 of 55 lower)
+vs dark green seed 1 CRPS: 97 configurations, ratio 0.8723, run lower on 74; long 0.881 (15 of 21 lower), medium 0.858 (17 of 21 lower), short 0.874 (42 of 55 lower)
+vs dark green seed 2 MASE: 97 configurations, ratio 0.8813, run lower on 82; long 0.873 (18 of 21 lower), medium 0.837 (20 of 21 lower), short 0.902 (44 of 55 lower)
+vs dark green seed 2 CRPS: 97 configurations, ratio 0.8632, run lower on 80; long 0.859 (16 of 21 lower), medium 0.844 (19 of 21 lower), short 0.872 (45 of 55 lower)
+vs tau 0.3           MASE: 97 configurations, ratio 0.8776, run lower on 77; long 0.882 (17 of 21 lower), medium 0.822 (20 of 21 lower), short 0.898 (40 of 55 lower)
+vs tau 0.3           CRPS: 97 configurations, ratio 0.8494, run lower on 79; long 0.854 (17 of 21 lower), medium 0.814 (18 of 21 lower), short 0.862 (44 of 55 lower)
+
+run: results/run6/eval/75k/b4_0ea3a758/all_results.csv (97 configurations), stop 75k
+vs dark green seed 1 MASE: 97 configurations, ratio 0.9270, run lower on 61; long 0.910 (14 of 21 lower), medium 0.862 (19 of 21 lower), short 0.960 (28 of 55 lower)
+vs dark green seed 1 CRPS: 97 configurations, ratio 0.9085, run lower on 62; long 0.902 (14 of 21 lower), medium 0.842 (18 of 21 lower), short 0.938 (30 of 55 lower)
+vs dark green seed 2 MASE: 97 configurations, ratio 0.9215, run lower on 66; long 0.899 (17 of 21 lower), medium 0.858 (19 of 21 lower), short 0.956 (30 of 55 lower)
+vs dark green seed 2 CRPS: 97 configurations, ratio 0.8989, run lower on 64; long 0.879 (15 of 21 lower), medium 0.829 (18 of 21 lower), short 0.935 (31 of 55 lower)
+vs tau 0.3           MASE: 97 configurations, ratio 0.9177, run lower on 68; long 0.909 (16 of 21 lower), medium 0.843 (19 of 21 lower), short 0.952 (33 of 55 lower)
+vs tau 0.3           CRPS: 97 configurations, ratio 0.8846, run lower on 71; long 0.874 (16 of 21 lower), medium 0.799 (20 of 21 lower), short 0.924 (35 of 55 lower)
+
+run: results/run6/eval/75k/b4_c1024_0ea3a758/all_results.csv (97 configurations), stop 75k
+vs dark green seed 1 MASE: 97 configurations, ratio 0.9364, run lower on 59; long 0.925 (14 of 21 lower), medium 0.869 (17 of 21 lower), short 0.968 (28 of 55 lower)
+vs dark green seed 1 CRPS: 97 configurations, ratio 0.9259, run lower on 63; long 0.941 (15 of 21 lower), medium 0.866 (17 of 21 lower), short 0.944 (31 of 55 lower)
+vs dark green seed 2 MASE: 97 configurations, ratio 0.9309, run lower on 66; long 0.914 (18 of 21 lower), medium 0.865 (18 of 21 lower), short 0.964 (30 of 55 lower)
+vs dark green seed 2 CRPS: 97 configurations, ratio 0.9161, run lower on 64; long 0.917 (15 of 21 lower), medium 0.852 (18 of 21 lower), short 0.941 (31 of 55 lower)
+vs tau 0.3           MASE: 97 configurations, ratio 0.9270, run lower on 65; long 0.924 (14 of 21 lower), medium 0.849 (18 of 21 lower), short 0.960 (33 of 55 lower)
+vs tau 0.3           CRPS: 97 configurations, ratio 0.9015, run lower on 71; long 0.912 (17 of 21 lower), medium 0.821 (18 of 21 lower), short 0.930 (36 of 55 lower)
+
+A: run5 (b4), 75k (97 configurations); B: run3 (b4), 75k (97 configurations); 97 in both
+MASE: ratio A / B 0.9660, A lower on 58 of 97; long 0.889 (17 of 21 lower), medium 0.908 (17 of 21 lower), short 1.021 (24 of 55 lower)
+CRPS: ratio A / B 0.9383, A lower on 67 of 97; long 0.839 (20 of 21 lower), medium 0.861 (19 of 21 lower), short 1.012 (28 of 55 lower)
+
+A: run5 (b4_c1024), 75k (97 configurations); B: run3 (b4), 75k (97 configurations); 97 in both
+MASE: ratio A / B 0.9907, A lower on 51 of 97; long 0.935 (17 of 21 lower), medium 0.948 (16 of 21 lower), short 1.030 (18 of 55 lower)
+CRPS: ratio A / B 0.9746, A lower on 65 of 97; long 0.883 (20 of 21 lower), medium 0.949 (18 of 21 lower), short 1.023 (27 of 55 lower)
+
+A: run6 (b4), 75k (97 configurations); B: run4 (b4), 75k (97 configurations); 97 in both
+MASE: ratio A / B 0.8461, A lower on 78 of 97; long 0.860 (20 of 21 lower), medium 0.846 (19 of 21 lower), short 0.841 (39 of 55 lower)
+CRPS: ratio A / B 0.8298, A lower on 77 of 97; long 0.828 (20 of 21 lower), medium 0.800 (20 of 21 lower), short 0.842 (37 of 55 lower)
+
+A: run6 (b4_c1024), 75k (97 configurations); B: run4 (b4), 75k (97 configurations); 97 in both
+MASE: ratio A / B 0.8547, A lower on 73 of 97; long 0.874 (18 of 21 lower), medium 0.853 (18 of 21 lower), short 0.848 (37 of 55 lower)
+CRPS: ratio A / B 0.8457, A lower on 72 of 97; long 0.864 (18 of 21 lower), medium 0.823 (20 of 21 lower), short 0.848 (34 of 55 lower)
