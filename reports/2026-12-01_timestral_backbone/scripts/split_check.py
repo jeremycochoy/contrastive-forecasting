@@ -8,7 +8,7 @@ Run from the repository root at the commit of the run, as pull_check.py (--rows 
 The positives part splits exactly along the straight path from (s_f, s_r) to (1, 1):
   forecast part = (1 - s_f) / tau x mean_t w_f(t), latent part = (1 - s_r) / tau x mean_t (1 - w_f(t)),
   with w_f(t) = sigmoid((1 - t) (s_f - s_r) / tau), the share of the forecast pair along the path.
-K of each anchor: the same batch with all vectors 0, thus each denominator is 2 + K.
+Compute K for each anchor with all vectors in the batch set to 0, so that each denominator is 2 + K.
 """
 import argparse
 import json

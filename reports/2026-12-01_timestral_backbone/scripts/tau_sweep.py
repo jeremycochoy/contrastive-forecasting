@@ -1,9 +1,10 @@
-"""The pull of the 2 positive pairs as a function of tau, on one save, with its cosines held (cf#513).
+"""The pull of the 2 positive pairs as a function of tau, with the cosines of one save kept the same (cf#513).
 
 Run from the repository root at the commit of the run, as pull_check.py (--save <the 50k save>).
-One forward of the training step for each batch. Then for each tau: the fraction at this tau (pull_check.pooled_fraction), the share of each
-pair in the numerator, and the gradient norm of each pair alone on the student weights (the parts of
-pull_check.measure at this tau).
+Run one forward pass of the training step for each batch. Then compute, for each tau:
+  - the contrastive fraction at this tau (pull_check.pooled_fraction)
+  - the share of each pair in the numerator
+  - the gradient norm of each pair alone on the student weights (the parts of pull_check.measure at this tau).
 """
 import argparse
 import json

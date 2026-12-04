@@ -43,12 +43,12 @@ The numerator of the contrastive fraction holds 2 positive pairs: the forecast p
 ![](plots/pull_cw1.png)
 *The cosine, the share of the pull and the gradient norm of each pair, at each save of the 1 / 0.025 / 0.25 run (`results/pull_check/pull_cw1.json`, the same 2 batches of 16 rows).*
 
-From 10k on, the representation pair has a cosine of 0.95 to 0.99 and takes 73 % to 80 % of the pull. Its gradient on the encoder (the patch embedding and the encoder layers) is 2.1 to 3.4 times that of the forecast pair. The forecast cosine falls from 0.55 at 10k to 0.45 at 50k. The mean of p stays below 0.001 at each save: the pull on the positives does not saturate. From 20k on, the gap of the numerator to its maximum (both cosines at 1) splits into 0.39 to 0.42 for the forecast pair and 0.04 to 0.02 for the representation pair (`results/pull_check/split_cw1.json`, 64 rows, and `split_cw1_256.json`, 256 rows).
+From 10k on, the representation pair has a cosine of 0.95 to 0.99 and takes 73 % to 80 % of the pull. The gradient norm of the representation pair on the encoder (the patch embedding and the encoder layers) is 2.1 to 3.3 times the gradient norm of the forecast pair. The forecast cosine falls from 0.55 at 10k to 0.45 at 50k. The mean of p stays below 0.001 at each save: the pull on the positives does not saturate (`results/pull_check/pull_cw1.json`). From 20k on, the gap of the numerator to its maximum (both cosines at 1) splits into 0.39 to 0.44 for the forecast pair and 0.04 to 0.02 for the representation pair (`results/pull_check/split_cw1.json`, 64 rows, and `split_cw1_256.json`, 256 rows).
 
 ![](plots/tau_sweep_50k.png)
-*The pull at the 50k save as a function of tau, with the cosines of the save held (`results/pull_check/tau_sweep_50k.json`).*
+*The pull as a function of tau, with the cosines of the 50k save kept the same (`results/pull_check/tau_sweep_50k.json`).*
 
-At the 50k save with its cosines held, the forecast pair passes the representation pair on the encoder at tau 2.35. For this reason, the run `timestral_w4096_tau25_cw1` trains since 2026-12-04 with the command of the 1 / 0.025 / 0.25 run plus `--tau 2.5`. It has no scores yet.
+With the cosines of the 50k save kept the same, the forecast pair has the larger encoder gradient norm above tau 2.35. For this reason, the run `timestral_w4096_tau25_cw1` trains since 2026-12-04 with the command of the 1 / 0.025 / 0.25 run plus `--tau 2.5`. It has no scores yet.
 
 ## The window 1,024 runs at their 100k stop
 
