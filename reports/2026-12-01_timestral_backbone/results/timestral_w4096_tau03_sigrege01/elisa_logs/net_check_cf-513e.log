@@ -1,0 +1,20 @@
+2026-12-04T10:20:47Z non-Hub test, 8 parallel reads of 25 MB from speed.cloudflare.com:
+2026-12-04T10:20:47Z   total 200 MB in 8.0 s = 25.1 MB/s; per read MB/s: 27.1 16.0 10.8 10.5 9.3 9.1 6.4 3.1
+2026-12-04T10:21:18Z jobs alone                                   total box download  23.4 MB/s
+2026-12-04T10:21:18Z jobs + 8 Cloudflare reads                    total box download  17.3 MB/s
+2026-12-04T10:21:18Z jobs + 8 Hub range reads (gate file)         total box download  34.2 MB/s
+2026-12-04T10:21:18Z jobs alone again                             total box download  26.9 MB/s
+2026-12-04T10:22:55Z eth0: rx_dropped 0 rx_errors 0 speed 10000 Mb/s
+2026-12-04T10:22:55Z TCP InSegs , RetransSegs 
+2026-12-04T10:22:55Z TCP InSegs , RetransSegs  (10 s later)
+2026-12-04T10:27:55Z jobs alone: 75.1 MB/s
+2026-12-04T10:27:55Z jobs alone: 80.0 MB/s
+2026-12-04T10:27:55Z jobs alone: 65.4 MB/s
+2026-12-04T10:27:55Z [  17400] loss=49.1185  lr=0.001  2.06 steps/s  step=485ms  ETA 20.0h
+2026-12-04T10:27:55Z [  17600] loss=51.3418  lr=0.001  1.50 steps/s  step=667ms  ETA 27.5h
+2026-12-04T10:27:55Z [  17800] loss=51.1382  lr=0.001  1.00 steps/s  step=996ms  ETA 41.0h
+2026-12-04T10:27:55Z [  18000] loss=50.5812  lr=0.001  1.70 steps/s  step=590ms  ETA 24.2h
+2026-12-04T10:27:55Z [ 15000] loss=0.1785  lr=0.000287  1.30 steps/s  ETA 3.2h
+2026-12-04T10:27:55Z [ 15500] loss=0.1849  lr=0.000275  1.02 steps/s  ETA 3.9h
+2026-12-04T10:27:55Z [ 16000] loss=0.1626  lr=0.000263  1.08 steps/s  ETA 3.6h
+2026-12-04T10:27:55Z 100 99 100 99 99 100 99 100 99 99
