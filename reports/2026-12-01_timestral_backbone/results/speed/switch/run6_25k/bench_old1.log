@@ -1,0 +1,3 @@
+bench: 17,990,475 parameters, 21 steps of 204 real + 0 forked ARMA + 26 composite + 26 crossfade + 0 triplet rows of 4096 values, loss contrastive
+  -> saved /tmp/tmpfntibeqa/bench_final.pth
+{"label": "old1", "code": "/workspace/cf513/code_76227923", "batch_size": 256, "loss": "contrastive", "data": "fixed", "extra": "", "gpu": "NVIDIA GeForce RTX 5090", "torch": "2.9.1+cu130", "steps_counted": 15, "median_step_s": 2.39614050835371, "steps_per_s": 0.42997232315042844, "peak_reserved_mib": 19536.0, "utc": "2026-12-03 13:20:20"}

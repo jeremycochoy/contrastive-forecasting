@@ -1,0 +1,13 @@
+a /workspace/cf513/timestral_w4096_tau03/switch/parity_old_bf16.pt (bf16, kernels torch (old code), compile False) against b /workspace/cf513/timestral_w4096_tau03/switch/parity_new.pt (bf16, kernels fused, compile True)
+256 rows, batch md5 71f0399eb13bcc514716241cbb529a57 / 71f0399eb13bcc514716241cbb529a57, mixup False / False, step 25001 / 25001, lr 0.001 / 0.001, ema_tau 0.9999575304216868 / 0.9999575304216868
+loss part                  a             b   relative difference
+loss                  54.119      54.11846             9.939e-06
+l_joint             12.75705      12.75692             1.047e-05
+sigreg_e            2.920375      2.920375             8.164e-08
+sigreg_h           0.1704071     0.1704042             1.696e-05
+gradients: 117 tensors, all finite True, all together |b - a| / |a| = 7.459e-04, cosine 0.99999972
+  largest |b - a| / |a| of one tensor: transformer.layers.3.mlp.w3.weight 2.531e-02, transformer.layers.2.mlp_norm.scale 2.458e-02, transformer.layers.1.attns.1.gate.weight 2.445e-02
+weights before the update: max |b - a| = 0.000e+00 (the same save)
+weights after one update: max |b - a| = 4.414e-05, |b - a| / |a| = 3.292e-06, all finite True
+the update (after - before): |a| / |weights| = 5.305e-04; |update b - update a| / |update a| = 6.205e-03, cosine 0.99998075
+time of the step with its update: a 1.94 s, b 23.26 s (the first step of each process; b compiles if compile); peak torch allocated a 17851 MiB, b 11994 MiB

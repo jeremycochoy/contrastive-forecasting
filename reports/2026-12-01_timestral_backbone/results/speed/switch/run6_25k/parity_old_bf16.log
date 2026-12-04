@@ -1,0 +1,4 @@
+/workspace/cf513/switch/parity_update.py:65: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  return dict(loss=loss.item(), terms={k: float(v) for k, v in terms.items()}, grads=grads, before=before,
+/workspace/cf513/timestral_w4096_tau03/switch/parity_old_bf16.pt: loss 54.119, l_joint 12.75705, sigreg_e 2.920375, sigreg_h 0.1704071; 1.9 s, peak allocated 17851 MiB

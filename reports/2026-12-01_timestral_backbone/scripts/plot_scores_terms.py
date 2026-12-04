@@ -2,7 +2,9 @@
 
     python3 plot_scores_terms.py   # from reports/2026-12-01_timestral_backbone/scripts/
 
-Writes plots/scores_by_term.png and results/scores_by_term.csv (the values of the figure). The lines
+Writes plots/scores_by_term.png and results/scores_by_term.csv: the values of the figure (context "full"),
+then the B4 scores with --context 1024 of the runs that have them (context "1024", not drawn). The column
+score_code gives the code (sha8) of each score of #513. The references of #486 have no code. The lines
 of #513 use the B4 decode, the decode of the references. Horizons 1 to 4: the query tokens of rounds 1 and 2
 (stopped runs). Horizons 1 to 8: the query tokens in blocks of 1 to 8 patches (round 3). Horizons 1 to 32, window 4,096:
 the same design on rows of 4,096 values, in blocks of 1 to 32 patches (round 4, the full context, decode b4). The scores
@@ -96,11 +98,13 @@ def reference_scores(ref_dir, naive):
     return out
 
 
-def run_scores(path, run):
-    s = pd.read_csv(path)
-    s = s[(s.run == run) & (s.decode == "b4")].set_index("stop_k")
+def run_scores(path, run, decode="b4"):
+    """({(term, metric): [value at each stop]}, [score code at each stop]) of one decode label of the run."""
+    s = pd.read_csv(path, dtype={"score_sha": str})
+    s = s[(s.run == run) & (s.decode == decode)].set_index("stop_k")
     col = lambda term, metric: f"gm_{metric}" if term == "all" else f"{term}_gm_{metric}"
-    return {(t, m): [s[col(t, m)].get(k, np.nan) for k in STOPS] for t, _ in TERMS for m, _ in METRICS}
+    vals = {(t, m): [s[col(t, m)].get(k, np.nan) for k in STOPS] for t, _ in TERMS for m, _ in METRICS}
+    return vals, [s.score_sha.get(k, "") for k in STOPS]
 
 
 def style(ax):
@@ -136,11 +140,17 @@ def panel(ax, lines, term, metric, levels):
 def main():
     lines = reference_scores(REF_DIR, naive_table(NAIVE))
     levels = pd.read_csv(TIMESTRAL_REFS).set_index(["line", "term", "metric"]).gm.to_dict()
+    codes = {}
     for key, run in RUNS.items():
-        lines[key] = run_scores(RUN_SCORES, run)
-    rows = [(key, term, metric, k, v) for key, vals in lines.items() for (term, metric), ys in vals.items()
-            for k, v in zip(STOPS, ys) if np.isfinite(v)]
-    pd.DataFrame(rows, columns=["line", "term", "metric", "stop_k", "gm"]).round(6).to_csv(
+        lines[key], codes[key] = run_scores(RUN_SCORES, run)
+    rows = [(key, term, metric, k, v, "full", codes.get(key, [""] * len(STOPS))[i])
+            for key, vals in lines.items() for (term, metric), ys in vals.items()
+            for i, (k, v) in enumerate(zip(STOPS, ys)) if np.isfinite(v)]
+    for key, run in RUNS.items():  # --context 1024: not drawn
+        vals, code = run_scores(RUN_SCORES, run, "b4_c1024")
+        rows += [(key, term, metric, k, v, "1024", code[i]) for (term, metric), ys in vals.items()
+                 for i, (k, v) in enumerate(zip(STOPS, ys)) if np.isfinite(v)]
+    pd.DataFrame(rows, columns=["line", "term", "metric", "stop_k", "gm", "context", "score_code"]).round(6).to_csv(
         EXP / "results" / "scores_by_term.csv", index=False)
     fig, axes = plt.subplots(2, 4, figsize=(18.6, 7.2))
     for r, (metric, label) in enumerate(METRICS):

@@ -10,7 +10,8 @@
 #     summary.txt, score.log) to <run>/eval/, and from heads/ the head finals, the head losses CSV
 #     and the <k>k.done files to <run>/heads/.
 # rsync writes each file to a temporary name, then renames it: a cut transfer keeps the old copy.
-# The file stop_pull_<run> in $CF/logs ends it.
+# The file STOP_FILE (default: $CF/logs/stop_pull_<run>) ends it. SLEEP: the seconds between 2 polls.
+# Round 6 of the runner (the stop at 80k): a second loop of a run needs its own STOP_FILE.
 #   RUN=<run> LABEL=<label> ID=<vast id> BOX=root@<ip> BOX_PORT=<port> \
 #     setsid -f nohup bash pull_box.sh >> $CF/logs/pull_<run>.log 2>&1 < /dev/null
 set -uo pipefail
@@ -21,6 +22,8 @@ STOPS="${STOPS:-10 25 50 75 100}"
 S3_ARGS="${S3_ARGS:---card cf-513 --keep-optimizer 100 --every-save --folder checkpoints --heads}"
 PY="${PY:-/home/jupyter/rnd/.venv/bin/python3}"  # boto3
 H="${BOX_H:-/workspace/cf513}"
+SLEEP="${SLEEP:-600}"
+STOP_FILE="${STOP_FILE:-$CF/logs/stop_pull_$RUN}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=20 -o LogLevel=ERROR"
 XS="ssh -p $BOX_PORT $OPTS"
@@ -29,8 +32,8 @@ log() { echo "$(date -u +%FT%TZ) $*"; }
 
 end=$(( $(date +%s) + MAX_HOURS * 3600 ))
 mkdir -p "$L/checkpoints" "$L/logs_box" "$L/results_box" "$L/eval" "$L/heads"
-log "start: $RUN from $LABEL ($ID), stops $STOPS"
-while [ "$(date +%s)" -lt "$end" ] && [ ! -e "$CF/logs/stop_pull_$RUN" ]; do
+log "start: $RUN from $LABEL ($ID), stops $STOPS, S3 args $S3_ARGS, a poll each $SLEEP s, stop file $STOP_FILE"
+while [ "$(date +%s)" -lt "$end" ] && [ ! -e "$STOP_FILE" ]; do
   timeout 1200 rsync -a --exclude='*.pth' -e "$XS" "$BOX:$H/$RUN/checkpoints/" "$L/checkpoints/" < /dev/null \
     || log "pull of checkpoints failed (rc $?)"
   timeout 3600 "$PY" "$HERE/s3_box_copy.py" copy "$RUN" "$BOX" "$BOX_PORT" --stops "$STOPS" \
@@ -42,6 +45,6 @@ while [ "$(date +%s)" -lt "$end" ] && [ ! -e "$CF/logs/stop_pull_$RUN" ]; do
   timeout 900 rsync -a --include='*/' --include='*_final.pth' --include='*.csv' --include='*.done' --exclude='*' \
     -e "$XS" "$BOX:$H/$RUN/heads/" "$L/heads/" < /dev/null || log "pull of heads failed (rc $?)"
   log "poll: $(ls "$L"/results_box/score_*.txt 2> /dev/null | wc -l) scores, $(ls "$L"/heads/checkpoints/*_final.pth 2> /dev/null | wc -l) heads on elisa, $(wc -l < "$L/s3_box_record.tsv" 2> /dev/null || echo 0) S3 objects"
-  sleep 600
+  sleep "$SLEEP"
 done
 log "end"

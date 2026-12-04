@@ -1,1 +1,4 @@
 2026-12-03T00:33:14Z supervise: start 1 of 20: a new run
+2026-12-03T15:53:17Z supervise: the trainer ended with code 143
+2026-12-03T15:53:17Z supervise: stop file, end
+2026-12-03T15:57:41Z supervise: round 5 of cf#513: the switch to the fast code; supervise_fast.sh resumes the run (logs/supervise_fast.log)

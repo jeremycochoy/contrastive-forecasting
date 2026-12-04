@@ -1,0 +1,26 @@
+2026-12-03T22:32:16Z start: timestral_w4096_align from cf-513 (63561833), stops 10 25 50 75 80, S3 args --card cf-513 --keep-optimizer 75,100 --every-save --folder checkpoints --heads, a poll each 300 s, stop file /home/jupyter/cf_runs/cf-513/logs/stop_pull_r13_timestral_w4096_align
+2026-12-03T22:33:01Z timestral_w4096_align: timestral_w4096_align_r2_80k_optimizer.pth: in S3, ETag 5d49da7e868873968661b8db3e3db783 = the box file
+2026-12-03T22:33:27Z poll: 6 scores, 3 heads on elisa, 26 S3 objects
+2026-12-03T22:39:01Z poll: 6 scores, 3 heads on elisa, 26 S3 objects
+2026-12-03T22:44:36Z poll: 6 scores, 3 heads on elisa, 26 S3 objects
+2026-12-03T22:50:13Z poll: 6 scores, 3 heads on elisa, 26 S3 objects
+2026-12-03T22:55:48Z poll: 6 scores, 3 heads on elisa, 26 S3 objects
+2026-12-03T23:01:26Z poll: 6 scores, 3 heads on elisa, 26 S3 objects
+2026-12-03T23:07:21Z poll: 6 scores, 3 heads on elisa, 26 S3 objects
+2026-12-03T23:13:16Z poll: 6 scores, 3 heads on elisa, 26 S3 objects
+2026-12-03T23:19:11Z poll: 6 scores, 3 heads on elisa, 26 S3 objects
+2026-12-03T23:24:46Z poll: 6 scores, 3 heads on elisa, 26 S3 objects
+2026-12-03T23:30:22Z poll: 6 scores, 3 heads on elisa, 26 S3 objects
+2026-12-03T23:35:57Z poll: 6 scores, 3 heads on elisa, 26 S3 objects
+2026-12-03T23:41:32Z poll: 6 scores, 3 heads on elisa, 26 S3 objects
+2026-12-03T23:47:24Z poll: 6 scores, 3 heads on elisa, 26 S3 objects
+2026-12-03T23:53:04Z poll: 6 scores, 3 heads on elisa, 26 S3 objects
+2026-12-03T23:58:41Z poll: 6 scores, 3 heads on elisa, 26 S3 objects
+2026-12-04T00:04:17Z poll: 6 scores, 3 heads on elisa, 26 S3 objects
+2026-12-04T00:09:52Z poll: 6 scores, 3 heads on elisa, 26 S3 objects
+2026-12-04T00:15:28Z poll: 6 scores, 3 heads on elisa, 26 S3 objects
+2026-12-04T00:21:16Z poll: 6 scores, 4 heads on elisa, 26 S3 objects
+2026-12-04T00:26:41Z timestral_w4096_align: timestral_w4096_align_r2_75k_resblock_final.pth: in S3, ETag 52c6a8c0cde73e11ebf2802de84275ce = the box file
+2026-12-04T00:27:03Z poll: 6 scores, 4 heads on elisa, 27 S3 objects
+2026-12-04T00:32:38Z poll: 8 scores, 4 heads on elisa, 27 S3 objects
+2026-12-04T00:37:38Z end

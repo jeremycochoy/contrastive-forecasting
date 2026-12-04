@@ -1,0 +1,29 @@
+timestral_w4096_align (L_align, horizons 1 to 32, window 4,096)
+  stop: stop_at.log: timestral_w4096_align_r2_80k.pth and its optimizer file load (step 80000): stop file written, SIGTERM to the trainer 218808
+  stop: supervise_fast.log ends with the stop file: True; the _r2 losses file ends at step 80000
+  stop: newest backbone in S3 timestral_w4096_align_r2_80k.pth, with ['timestral_w4096_align_r2_80k_optimizer.pth']; no head and no score at 80k (the stop save)
+  stop  head final (in S3)                                   head steps  label     code      GM-MASE GM-CRPS configs
+   10k  timestral_w4096_align_10k_resblock_final.pth yes          30000  b4        76227923   0.8287  0.5696      97
+   10k  timestral_w4096_align_10k_resblock_final.pth yes          30000  b4_c1024  76227923   0.8588  0.5929      97
+   25k  timestral_w4096_align_25k_resblock_final.pth yes          30000  b4        76227923   0.8010  0.5578      97
+   25k  timestral_w4096_align_25k_resblock_final.pth yes          30000  b4_c1024  76227923   0.8328  0.5768      97
+   50k  timestral_w4096_align_r2_50k_resblock_final.pth yes       30000  b4        0ea3a758   0.8143  0.5586      97
+   50k  timestral_w4096_align_r2_50k_resblock_final.pth yes       30000  b4_c1024  0ea3a758   0.8368  0.5856      97
+   75k  timestral_w4096_align_r2_75k_resblock_final.pth yes       30000  b4        0ea3a758   0.8158  0.5529      97
+   75k  timestral_w4096_align_r2_75k_resblock_final.pth yes       30000  b4_c1024  0ea3a758   0.8366  0.5743      97
+
+timestral_w4096_tau03 (Joint loss tau 0.3, horizons 1 to 32, window 4,096)
+  stop: stop_at.log: timestral_w4096_tau03_r2_80k.pth and its optimizer file load (step 80000): stop file written, SIGTERM to the trainer 126343
+  stop: supervise_fast.log ends with the stop file: True; the _r2 losses file ends at step 80000
+  stop: newest backbone in S3 timestral_w4096_tau03_r2_80k.pth, with ['timestral_w4096_tau03_r2_80k_optimizer.pth']; no head and no score at 80k (the stop save)
+  stop  head final (in S3)                                   head steps  label     code      GM-MASE GM-CRPS configs
+   10k  timestral_w4096_tau03_10k_resblock_final.pth yes          30000  b4        76227923   0.8614  0.5918      97
+   10k  timestral_w4096_tau03_10k_resblock_final.pth yes          30000  b4_c1024  76227923   0.8773  0.6048      97
+   25k  timestral_w4096_tau03_25k_resblock_final.pth yes          30000  b4        76227923   0.8295  0.5785      97
+   25k  timestral_w4096_tau03_25k_resblock_final.pth yes          30000  b4_c1024  76227923   0.8568  0.5953      97
+   50k  timestral_w4096_tau03_r2_50k_resblock_final.pth yes       30000  b4        0ea3a758   0.8510  0.5958      97
+   50k  timestral_w4096_tau03_r2_50k_resblock_final.pth yes       30000  b4_c1024  0ea3a758   0.8689  0.6055      97
+   75k  timestral_w4096_tau03_r2_75k_resblock_final.pth yes       30000  b4        0ea3a758   0.8748  0.5981      97
+   75k  timestral_w4096_tau03_r2_75k_resblock_final.pth yes       30000  b4_c1024  0ea3a758   0.8837  0.6096      97
+
+ALL CHECKS PASS
