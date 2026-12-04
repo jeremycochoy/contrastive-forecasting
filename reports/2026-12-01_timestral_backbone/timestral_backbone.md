@@ -22,7 +22,7 @@ From 25k to 75k, score changes stay within the noise thresholds for L_align (GM-
 
 ## The contrastive loss runs with a lower weight on SIGReg on e
 
-Through 25k, the 4 / 0.1 / 1 run scores within the noise thresholds of the reference. Run labels list the weights in this order: contrastive loss / SIGReg on patch embeddings e / SIGReg on latents h. The 2 SIGReg terms measure the distance of the patch embeddings e and of the latents h to an isotropic Gaussian.
+Through 25k, the 4 / 0.1 / 1 run scores within the noise thresholds of the reference. At 10k, the 1 / 0.025 / 0.25 run scores within the noise thresholds of the reference, at the full context and with `--context 1024` (`results/timestral_w4096_tau03_cw1/scores.csv`, `results/scores.csv`). Run labels list the weights in this order: contrastive loss / SIGReg on patch embeddings e / SIGReg on latents h. The 2 SIGReg terms measure the distance of the patch embeddings e and of the latents h to an isotropic Gaussian.
 
 ![](plots/scores_w4096.png)
 *Full-context GM-MASE and GM-CRPS of the window 4,096 runs (`results/scores.csv`, `results/<run>/scores.csv`).*
@@ -32,7 +32,7 @@ The reference (4 / 1 / 1) is the window 4,096 contrastive loss run. The band ext
 ![](plots/loss_parts_w4096_weights.png)
 *Weighted parts of the training loss for the 3 contrastive loss runs (`results/<run>/loss_parts.txt`).*
 
-The 1 / 0.025 / 0.25 run starts at step 0 and uses the loss of the 4 / 0.1 / 1 run divided by 4. Through step 8,870, the largest relative difference in the contrastive loss of the 2 runs is 1.2e-3 (`results/timestral_w4096_tau03_cw1/same_steps_vs_timestral_w4096_tau03_sigrege01.txt`).
+The 1 / 0.025 / 0.25 run starts at step 0 and uses the loss of the 4 / 0.1 / 1 run divided by 4. Through step 23,470, the largest relative difference in the contrastive loss of the 2 runs is 1.24e-3 (`results/timestral_w4096_tau03_cw1/same_steps_vs_timestral_w4096_tau03_sigrege01.txt`). The 2 runs follow the same training path: at 10k, the score difference (1 / 0.025 / 0.25 minus 4 / 0.1 / 1) is −0.0178 / −0.0072 at the full context and −0.0139 / −0.0063 with `--context 1024` (GM-MASE / GM-CRPS, `results/timestral_w4096_tau03_cw1/scores.csv`, `results/timestral_w4096_tau03_sigrege01/scores.csv`).
 
 ## The window 1,024 runs at their 100k stop
 
@@ -128,12 +128,13 @@ Each difference is the run's score minus the mean of dark green (2 seeds) at the
 
 *GM-MASE / GM-CRPS at each stop (B4, `results/scores.csv`), with the window 1,024 runs at the same stops.*
 
-| Stop | GM-MASE 4 / 0.1 / 1 | GM-MASE 4 / 1 / 1 | Difference | GM-CRPS 4 / 0.1 / 1 | GM-CRPS 4 / 1 / 1 | Difference |
-|---|---|---|---|---|---|---|
-| 10k | 0.8837 | 0.8773 | +0.0064 | 0.6038 | 0.6048 | −0.0010 |
-| 25k | 0.8519 | 0.8568 | −0.0049 | 0.5884 | 0.5953 | −0.0069 |
+| Run | Stop | GM-MASE | GM-MASE 4 / 1 / 1 | Difference | GM-CRPS | GM-CRPS 4 / 1 / 1 | Difference |
+|---|---|---|---|---|---|---|---|
+| 4 / 0.1 / 1 | 10k | 0.8837 | 0.8773 | +0.0064 | 0.6038 | 0.6048 | −0.0010 |
+| 4 / 0.1 / 1 | 25k | 0.8519 | 0.8568 | −0.0049 | 0.5884 | 0.5953 | −0.0069 |
+| 1 / 0.025 / 0.25 | 10k | 0.8698 | 0.8773 | −0.0075 | 0.5975 | 0.6048 | −0.0073 |
 
-*Scores and differences (4 / 0.1 / 1 minus the reference) with `--context 1024`, at the same stop (`results/timestral_w4096_tau03_sigrege01/scores.csv`, `results/scores.csv`).*
+*Scores and differences (the run minus the reference 4 / 1 / 1) with `--context 1024`, at the same stop (`results/timestral_w4096_tau03_sigrege01/scores.csv`, `results/timestral_w4096_tau03_cw1/scores.csv`, `results/scores.csv`).*
 
 | Run | 4 × contrastive loss | Weighted SIGReg on e | Weighted SIGReg on h |
 |---|---|---|---|
