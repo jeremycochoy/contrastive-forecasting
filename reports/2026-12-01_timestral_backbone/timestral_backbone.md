@@ -32,7 +32,7 @@ The reference (4 / 1 / 1) is the window 4,096 contrastive loss run. The band ext
 ![](plots/loss_parts_w4096_weights.png)
 *Weighted parts of the training loss for the 3 contrastive loss runs (`results/<run>/loss_parts.txt`).*
 
-The 1 / 0.025 / 0.25 run starts at step 0 and uses the loss of the 4 / 0.1 / 1 run divided by 4. Through step 23,470, the largest relative difference in the contrastive loss of the 2 runs is 1.24e-3 (`results/timestral_w4096_tau03_cw1/same_steps_vs_timestral_w4096_tau03_sigrege01.txt`). The 2 runs follow the same training path: at 10k, the score difference (1 / 0.025 / 0.25 minus 4 / 0.1 / 1) is −0.0178 / −0.0072 at the full context and −0.0139 / −0.0063 with `--context 1024` (GM-MASE / GM-CRPS, `results/timestral_w4096_tau03_cw1/scores.csv`, `results/timestral_w4096_tau03_sigrege01/scores.csv`).
+The 1 / 0.025 / 0.25 run starts at step 0 and uses the loss of the 4 / 0.1 / 1 run divided by 4. Through step 23,470, the largest relative difference in the contrastive loss of the 2 runs is 1.24e-3 (`results/timestral_w4096_tau03_cw1/same_steps_vs_timestral_w4096_tau03_sigrege01.txt`). At 10k, the score differences (1 / 0.025 / 0.25 minus 4 / 0.1 / 1) stay within the noise thresholds at the full context and with `--context 1024` (`results/timestral_w4096_tau03_cw1/scores.csv`, `results/timestral_w4096_tau03_sigrege01/scores.csv`).
 
 ## The window 1,024 runs at their 100k stop
 
