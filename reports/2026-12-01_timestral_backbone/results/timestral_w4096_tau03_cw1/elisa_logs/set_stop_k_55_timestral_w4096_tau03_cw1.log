@@ -1,0 +1,24 @@
+2026-12-04T21:37:13Z order of the user (orchestrator message, about 21:37 UTC): stop the trainer of timestral_w4096_tau03_cw1 right after its 55k save, by PID
+2026-12-04T21:37:13Z now: [  54200] loss=12.3004  lr=0.001  1.29 steps/s  step=773ms  ; 55k files: 0
+2026-12-04T21:37:13Z stop_at.sh 29321 stopped (it waited for the 166k save)
+2026-12-04T21:37:16Z stop_at.sh 77247 runs with STOP_K=55: 2026-12-04T21:37:13Z stop_at: waiting for the 55k save of timestral_w4096_tau03_cw1
+2026-12-04T21:37:16Z trainer.pid 29301
+2026-12-04T12:50:24Z stop_at: waiting for the 166k save of timestral_w4096_tau03_cw1
+2026-12-04T21:37:13Z stop_at: waiting for the 55k save of timestral_w4096_tau03_cw1
+2026-12-04T21:45:44Z stop_at: timestral_w4096_tau03_cw1_55k.pth and its optimizer file load (step 55000): stop file written, SIGTERM to the trainer 29301
+2026-12-04T21:46:14Z stop_at: end
+step 55000
+2026-12-04T12:50:23Z supervise: start 1 of 20: a new run
+2026-12-04T21:45:45Z supervise: the trainer ended with code 143
+2026-12-04T21:45:45Z supervise: stop file, end
+[  55000] loss=12.4209  lr=0.001  1.57 steps/s  step=636ms  
+[  55000] loss=12.4209  lr=0.001  1.57 steps/s  step=636ms  ETA 19.6h
+  -> saved checkpoints/timestral_w4096_tau03_cw1_55k.pth
+-rw-r--r-- 1 root root 107926547 Dec  4 20:47 timestral_w4096_tau03_cw1_50k.pth
+-rw-r--r-- 1 root root 144042623 Dec  4 20:47 timestral_w4096_tau03_cw1_50k_optimizer.pth
+-rw-r--r-- 1 root root 107926547 Dec  4 21:45 timestral_w4096_tau03_cw1_55k.pth
+-rw-r--r-- 1 root root 144042623 Dec  4 21:45 timestral_w4096_tau03_cw1_55k_optimizer.pth
+trainer alive: no; heads 1
+2026-12-04T21:47:51Z puller 1457696 of timestral_w4096_tau03_cw1 stopped in its sleep (its keep list would delete a 55k optimizer file); a new puller follows with --keep-optimizer 50,55,75,100,125,150,166
+2026-12-04T21:48:07Z timestral_w4096_tau03_cw1: timestral_w4096_tau03_cw1_55k.pth: in S3, ETag a041fe186957c7d129db210e82bb8abd = the box file
+2026-12-04T21:48:37Z timestral_w4096_tau03_cw1: timestral_w4096_tau03_cw1_55k_optimizer.pth: in S3, ETag 6b2176fa6ee638c6742c398dffb3203e = the box file

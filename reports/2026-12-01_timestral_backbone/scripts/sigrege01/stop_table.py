@@ -30,10 +30,11 @@ REF = "timestral_w4096_tau03"
 NOISE = {"GM-MASE": 0.0186, "GM-CRPS": 0.0105}
 LABELS = (("b4", "full (4,096)"), ("b4_c1024", "1,024"))
 STOPS = (10, 25, 50, 75, 100, 125, 150, 166)
-NAMES = {  # the content of each run: the weight of the contrastive loss, of SIGReg on e and of SIGReg on h
-    "timestral_w4096_tau03": "4 / 1 / 1 (reference)",
-    "timestral_w4096_tau03_sigrege01": "4 / 0.1 / 1 (stopped at 28,600 steps)",
-    "timestral_w4096_tau03_cw1": "1 / 0.025 / 0.25",
+NAMES = {  # the content of each run: the weights of the contrastive loss, of SIGReg on e and of SIGReg on h, and tau
+    "timestral_w4096_tau03": "4 / 1 / 1, tau 0.3 (reference)",
+    "timestral_w4096_tau03_sigrege01": "4 / 0.1 / 1, tau 0.3 (stopped at 28,600 steps)",
+    "timestral_w4096_tau03_cw1": "1 / 0.025 / 0.25, tau 0.3 (stopped at 55,000 steps)",
+    "timestral_w4096_tau25_cw1": "1 / 0.025 / 0.25, tau 2.5",
 }
 
 
@@ -121,8 +122,8 @@ def main():
     p.add_argument("--same-path")
     a = p.parse_args()
     runs = [a.run, REF] + a.also
-    rows = [f"**{a.k}k stop** of `{a.run}` ({NAMES.get(a.run, a.run)}). Each run is named by its weights: contrastive "
-            "loss / SIGReg on e / SIGReg on h.", ""] + stop_part(a.k, a.run, [REF] + a.also)
+    rows = [f"**{a.k}k stop** of `{a.run}` ({NAMES.get(a.run, a.run)}). Each run is named by its weights (contrastive "
+            "loss / SIGReg on e / SIGReg on h) and its tau.", ""] + stop_part(a.k, a.run, [REF] + a.also)
     if a.same_path:
         checks = []
         for label, cname in LABELS:

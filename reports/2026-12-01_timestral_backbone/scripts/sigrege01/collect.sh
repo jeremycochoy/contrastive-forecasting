@@ -13,7 +13,7 @@
 #   6. the elisa logs of the run (the snapshot, the run folder, the setup, the start, the puller, the box checks) and
 #      the runner scripts (waiters, box queries).
 # No .pth file and no token.
-#   bash collect.sh [timestral_w4096_tau03_sigrege01 | timestral_w4096_tau03_cw1]
+#   bash collect.sh [timestral_w4096_tau03_sigrege01 | timestral_w4096_tau03_cw1 | timestral_w4096_tau25_cw1]
 set -euo pipefail
 CF="${CF:-/home/jupyter/cf_runs/cf-513}"
 RUN="${1:-timestral_w4096_tau03_sigrege01}"
@@ -23,11 +23,18 @@ EXP="$(cd "$HERE/../.." && pwd)"
 DEST="$EXP/results/$RUN"
 REF_CSV=("$EXP/results/run6/timestral_w4096_tau03_losses.csv.gz" "$EXP/results/run6/timestral_w4096_tau03_r2_losses.csv.gz")
 csvs() { ls "$CF/$1"/checkpoints/"$1"_losses.csv "$CF/$1"/checkpoints/"$1"_r[0-9]*_losses.csv 2> /dev/null || true; }
+weights_of() {  # the weights of the contrastive loss, of SIGReg on e and of SIGReg on h of a run
+  case "$1" in timestral_w4096_tau03) echo 4,1,1 ;; *_sigrege01) echo 4,0.1,1 ;; *_cw1) echo 1,0.025,0.25 ;; esac
+}
+# SAME: a run on the same path (same seed, data and loss up to a scale): a check, not a second sample.
+# ALSO: another run to compare, with the noise verdicts.
 case "$RUN" in
-  timestral_w4096_tau03_sigrege01) W=4,0.1,1; SAME=(); LOGS=("$CF"/logs/*cf-513e*.log "$CF/logs/snapshot_fc028619.log") ;;
-  timestral_w4096_tau03_cw1) W=1,0.025,0.25; SAME=("$S1"); LOGS=("$CF/logs/snapshot_092c5df1.log") ;;
+  timestral_w4096_tau03_sigrege01) SAME=(); ALSO=(); LOGS=("$CF"/logs/*cf-513e*.log "$CF/logs/snapshot_fc028619.log") ;;
+  timestral_w4096_tau03_cw1) SAME=("$S1"); ALSO=(); LOGS=("$CF/logs/snapshot_092c5df1.log") ;;
+  timestral_w4096_tau25_cw1) SAME=(); ALSO=(timestral_w4096_tau03_cw1); LOGS=("$CF/logs/snapshot_731e47d3.log") ;;
   *) echo "unknown run $RUN"; exit 2 ;;
 esac
+W=$(weights_of "$RUN")
 bash "$EXP/scripts/box/collect_results.sh" "$RUN" "$DEST"
 python3 "$EXP/scripts/box/score_table.py" "$CF/$RUN" "$EXP/../2026-11-28_reconstruction_head/results/step4_scores.csv" \
   "$DEST/scores.csv" > "$DEST/score_table.txt"
@@ -35,9 +42,9 @@ sed -i 's/\r$//' "$DEST/scores.csv"
 mapfile -t new_csv < <(csvs "$RUN")
 python3 "$HERE/loss_parts.py" "${new_csv[@]}" --new-weights "$W" --ref "${REF_CSV[@]}" --ref-weights 4,1,1 \
   --new-name "$RUN" --ref-name timestral_w4096_tau03 --out "$DEST/loss_parts.txt" > /dev/null
-for other in "${SAME[@]}"; do
+for other in "${SAME[@]}" "${ALSO[@]}"; do
   mapfile -t other_csv < <(csvs "$other")
-  python3 "$HERE/loss_parts.py" "${new_csv[@]}" --new-weights "$W" --ref "${other_csv[@]}" --ref-weights 4,0.1,1 \
+  python3 "$HERE/loss_parts.py" "${new_csv[@]}" --new-weights "$W" --ref "${other_csv[@]}" --ref-weights "$(weights_of "$other")" \
     --new-name "$RUN" --ref-name "$other" --out "$DEST/loss_parts_vs_$other.txt" > /dev/null
 done
 if [ "$RUN" = timestral_w4096_tau03_cw1 ]; then  # the same path as the stopped run, step by step (same_steps.py)
@@ -46,7 +53,8 @@ if [ "$RUN" = timestral_w4096_tau03_cw1 ]; then  # the same path as the stopped 
 fi
 for k in 10 25 50 75 100 125 150 166; do
   if ls "$CF/$RUN/eval/${k}k"/b4_*/gift_eval_results/summary.txt > /dev/null 2>&1; then
-    python3 "$HERE/stop_table.py" "$k" --run "$RUN" ${SAME[@]+--same-path "${SAME[@]}"} > "$DEST/stop_${k}k.md"
+    python3 "$HERE/stop_table.py" "$k" --run "$RUN" ${SAME[@]+--same-path "${SAME[@]}"} ${ALSO[@]+--also "${ALSO[@]}"} \
+      > "$DEST/stop_${k}k.md"
   fi
 done
 bash "$HERE/score_code_check.sh" "$(git -C "$HERE" rev-parse --show-toplevel)" "$DEST/score_code_check" > /dev/null
