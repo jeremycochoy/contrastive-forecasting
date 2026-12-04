@@ -249,6 +249,7 @@ def test_the_contrastive_weight_sets_the_weight_of_the_pooled_contrastive_term(m
 
 @pytest.mark.parametrize("flags", [["--loss", "align", "--query-tokens"], ["--loss", "contrastive"],
                                    ["--loss", "values", "--query-tokens"]])
-def test_the_contrastive_weight_needs_the_pooled_contrastive_term(flags):
+def test_the_contrastive_weight_needs_the_pooled_contrastive_term(flags, capsys):
     with pytest.raises(SystemExit):
         train.parse_args(["--arch", "timestral", "--contrastive-weight", "1", *flags])
+    assert "--contrastive-weight needs --loss contrastive and --query-tokens" in capsys.readouterr().err
