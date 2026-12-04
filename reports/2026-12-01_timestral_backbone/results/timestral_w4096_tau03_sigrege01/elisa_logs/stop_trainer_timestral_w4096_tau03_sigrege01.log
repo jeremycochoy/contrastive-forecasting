@@ -1,0 +1,10 @@
+2026-12-04T12:43:59Z order of the user (orchestrator message): stop the trainer at its current step; the last save is 25k
+2026-12-04T12:43:59Z before: [  28600] loss=50.7170  lr=0.001  1.30 steps/s  step=772ms  ; saves: 0k 1k 5k 10k 15k 20k 25k
+2026-12-04T12:43:59Z stop file written (supervise.sh starts no new trainer)
+2026-12-04T12:43:59Z SIGTERM to the trainer 4030
+2026-12-04T12:44:19Z the trainer 4030 ended
+2026-12-04T12:44:19Z stop_at.sh 4045 stopped (it waited for the 166k save)
+2026-12-04T12:44:00Z supervise: the trainer ended with code 143
+2026-12-04T12:44:00Z supervise: stop file, end
+2026-12-04T12:45:25Z processes: trainer 0, heads 1, supervise 0, stop_at 0, follower 3, score loop 1
+2026-12-04T12:45:25Z after: [  28600] loss=50.7170  lr=0.001  1.30 steps/s  step=772ms  ; [  28600] loss=50.7170  lr=0.001  1.30 steps/s  step=772ms  ETA 29.5h

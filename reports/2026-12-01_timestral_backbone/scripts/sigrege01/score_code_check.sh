@@ -1,5 +1,5 @@
 #!/bin/bash
-# The code of the B4 scores of cf#513 at the 3 commits that scored the window 4,096 joint loss runs: 76227923 (the 10k
+# The code of the B4 scores of cf#513 at the 3 commits that scored the window 4,096 contrastive loss runs: 76227923 (the 10k
 # and 25k scores of the reference timestral_w4096_tau03), 0ea3a758 (its 50k and 75k scores) and fc028619 (each score
 # of timestral_w4096_tau03_sigrege01). For each Python file at the root of the repository that score.py reads (score.py,
 # train_head.py for the head, model.py, timestral_blocks.py and kernels.py for the backbone, data.py, loss.py): the md5

@@ -1,35 +1,46 @@
-"""The tables of one stop of timestral_w4096_tau03_sigrege01 (cf#513) against the reference timestral_w4096_tau03.
+"""The tables of one stop of a contrastive loss run of cf#513 at window 4,096 against the reference timestral_w4096_tau03
+and, with --also, against other runs.
 
-The new run: the summary.txt of each B4 score in the elisa pull folder ($CF/<run>/eval/<k>k/<label>_<sha8>/
-gift_eval_results/). The reference: the committed summary.txt files of results/run6/eval/<k>k/<label>_<sha8>/ of the
-report folder (score code 76227923 at 10k and 25k, 0ea3a758 at 50k and 75k). Label b4: the full context of 4,096
-values. Label b4_c1024: --context 1024. Lower is better.
+The runs: the summary.txt of each B4 score in the elisa pull folder of the run ($CF/<run>/eval/<k>k/<label>_<sha8>/
+gift_eval_results/; the collect step copies it to results/<run>/eval/<k>k/<label>_<sha8>/ of the report folder). The
+reference: the committed summary.txt files of results/run6/eval/<k>k/<label>_<sha8>/ (score code 76227923 at 10k and
+25k, 0ea3a758 at 50k and 75k). Label b4: the full context of 4,096 values. Label b4_c1024: --context 1024. Lower is
+better.
 
 It prints 3 Markdown parts:
-  1. The stop: GM-MASE and GM-CRPS of both runs at both contexts, the difference (new minus reference) and its verdict
-     against the noise thresholds of the report (0.0186 GM-MASE, 0.0105 GM-CRPS), and the reference files.
-  2. The curves: the full context scores of both runs at each stop with a score.
+  1. The stop: GM-MASE and GM-CRPS of the run and of each compared run at both contexts, the difference (the run minus
+     the compared run) and its verdict against the noise thresholds of the report (0.0186 GM-MASE, 0.0105 GM-CRPS),
+     and the files of the compared scores.
+  2. The curves: the full context scores of each run at each stop with a score.
   3. The divergence test of the user: a run diverges when its full context GM-MASE at 50k or later is worse than at its
      best stop (up to that stop) by more than 0.0186.
-    python3 stop_table.py <k>
+    python3 stop_table.py <k> [--run timestral_w4096_tau03_sigrege01] [--also <run> ...]
 """
+import argparse
 import os
 import re
-import sys
 from pathlib import Path
 
 CF = Path(os.environ.get("CF", "/home/jupyter/cf_runs/cf-513"))
 EXP = Path(__file__).resolve().parents[2]
-NEW, REF = "timestral_w4096_tau03_sigrege01", "timestral_w4096_tau03"
-NEW_EVAL, REF_EVAL = CF / NEW / "eval", EXP / "results" / "run6" / "eval"
+REF = "timestral_w4096_tau03"
 NOISE = {"GM-MASE": 0.0186, "GM-CRPS": 0.0105}
 LABELS = (("b4", "full (4,096)"), ("b4_c1024", "1,024"))
 STOPS = (10, 25, 50, 75, 100, 125, 150, 166)
+NAMES = {  # the content of each run: the weight of the contrastive term, of SIGReg on e and of SIGReg on h
+    "timestral_w4096_tau03": "4 / 1 / 1 (reference)",
+    "timestral_w4096_tau03_sigrege01": "4 / 0.1 / 1 (stopped at 28,600 steps)",
+    "timestral_w4096_tau03_cw1": "1 / 0.025 / 0.25",
+}
 
 
-def summary(eval_dir, k, label):
-    """({metric: value}, path, sha8) of the score of the stop k with this label, or None."""
-    folder = eval_dir / f"{k}k"
+def eval_dir(run):
+    return EXP / "results" / "run6" / "eval" if run == REF else CF / run / "eval"
+
+
+def summary(run, k, label):
+    """({metric: value}, path in the report folder, sha8) of the score of run at stop k with this label, or None."""
+    folder = eval_dir(run) / f"{k}k"
     if not folder.is_dir():
         return None
     for d in sorted(folder.iterdir()):
@@ -40,7 +51,9 @@ def summary(eval_dir, k, label):
             if path.is_file():
                 text = path.read_text()
                 values = {x: float(re.search(rf"^{x} \(97 configs\): ([0-9.]+)", text, re.M).group(1)) for x in NOISE}
-                return values, path, m.group(1)
+                shown = (path.relative_to(EXP) if run == REF
+                         else Path("results") / run / "eval" / f"{k}k" / d.name / "summary.txt")
+                return values, shown, m.group(1)
     return None
 
 
@@ -52,33 +65,34 @@ def verdict(diff, metric):
     return "within noise"
 
 
-def stop_part(k):
-    rows = ["| Context | GM-MASE new | GM-MASE ref | Diff | GM-CRPS new | GM-CRPS ref | Diff |",
-            "|---|---|---|---|---|---|---|"]
+def stop_part(k, run, others):
+    rows = ["| Context | Compared run | GM-MASE run | GM-MASE compared | Diff | GM-CRPS run | GM-CRPS compared | Diff |",
+            "|---|---|---|---|---|---|---|---|"]
     files = []
-    for label, name in LABELS:
-        new, ref = summary(NEW_EVAL, k, label), summary(REF_EVAL, k, label)
-        if new is None:
-            rows.append(f"| {name} | no score yet |  |  |  |  |  |")
-            continue
-        cells = [name]
-        for x in NOISE:
-            d = None if ref is None else new[0][x] - ref[0][x]
-            cells += [f"{new[0][x]:.4f}", "-" if ref is None else f"{ref[0][x]:.4f}",
-                      "-" if d is None else f"{d:+.4f} ({verdict(d, x)})"]
-        rows.append("| " + " | ".join(cells) + " |")
-        if ref is not None:
-            files.append(f"`{ref[1].relative_to(EXP)}` (score code {ref[2]})")
-    rows.append("")
-    rows.append("Reference files: " + (", ".join(files) if files else "none at this stop") + ".")
+    for label, cname in LABELS:
+        new = summary(run, k, label)
+        for other in others:
+            ref = summary(other, k, label)
+            if new is None:
+                rows.append(f"| {cname} | {NAMES.get(other, other)} | no score yet |  |  |  |  |  |")
+                continue
+            cells = [cname, NAMES.get(other, other)]
+            for x in NOISE:
+                d = None if ref is None else new[0][x] - ref[0][x]
+                cells += [f"{new[0][x]:.4f}", "-" if ref is None else f"{ref[0][x]:.4f}",
+                          "-" if d is None else f"{d:+.4f} ({verdict(d, x)})"]
+            rows.append("| " + " | ".join(cells) + " |")
+            if ref is not None:
+                files.append(f"`{ref[1]}` (score code {ref[2]})")
+    rows += ["", "Compared files: " + (", ".join(files) if files else "none at this stop") + "."]
     return rows
 
 
-def curve(eval_dir):
+def curve(run):
     """{k: (gm_mase, gm_crps)} of the full context scores."""
     out = {}
     for k in STOPS:
-        s = summary(eval_dir, k, "b4")
+        s = summary(run, k, "b4")
         if s:
             out[k] = (s[0]["GM-MASE"], s[0]["GM-CRPS"])
     return out
@@ -96,24 +110,34 @@ def test(c):
     return out
 
 
-def main(k):
-    rows = [f"**{k}k stop**", ""] + stop_part(k)
-    new, ref = curve(NEW_EVAL), curve(REF_EVAL)
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("k", type=int)
+    p.add_argument("--run", default="timestral_w4096_tau03_sigrege01")
+    p.add_argument("--also", nargs="*", default=[])
+    a = p.parse_args()
+    runs = [a.run, REF] + a.also
+    rows = [f"**{a.k}k stop** of `{a.run}` ({NAMES.get(a.run, a.run)}). Each run is named by its weights: contrastive "
+            "term / SIGReg on e / SIGReg on h.", ""] + stop_part(a.k, a.run, [REF] + a.also)
+    curves = {r: curve(r) for r in runs}
+    shown = [s for s in STOPS if any(s in c for c in curves.values())]
     rows += ["", "Full context curves (GM-MASE / GM-CRPS):", "",
-             "| Run | " + " | ".join(f"{s}k" for s in STOPS if s in new or s in ref) + " |",
-             "|---|" + "---|" * len([s for s in STOPS if s in new or s in ref])]
-    for name, c in (("new", new), ("reference", ref)):
-        cells = [f"{c[s][0]:.4f} / {c[s][1]:.4f}" if s in c else "-" for s in STOPS if s in new or s in ref]
-        rows.append(f"| {name} | " + " | ".join(cells) + " |")
+             "| Run | " + " | ".join(f"{s}k" for s in shown) + " |", "|---|" + "---|" * len(shown)]
+    for r in runs:
+        cells = [f"{curves[r][s][0]:.4f} / {curves[r][s][1]:.4f}" if s in curves[r] else "-" for s in shown]
+        rows.append(f"| {NAMES.get(r, r)} | " + " | ".join(cells) + " |")
     rows += ["", "Divergence test (GM-MASE at 50k or later minus the best stop up to it, limit +0.0186):"]
-    for name, c in (("new", new), ("reference", ref)):
-        t = test(c)
-        best = min(c, key=lambda s: c[s][0]) if c else None
-        text = "; ".join(f"{s}k: {d:+.4f} against {b}k, {v}" for s, (b, d, v) in t.items())
-        rows.append(f"- {name}: best stop so far {best}k ({c[best][0]:.4f}); "
+    for r in runs:
+        c = curves[r]
+        if not c:
+            rows.append(f"- {NAMES.get(r, r)}: no score yet.")
+            continue
+        best = min(c, key=lambda s: c[s][0])
+        text = "; ".join(f"{s}k: {d:+.4f} against {b}k, {v}" for s, (b, d, v) in test(c).items())
+        rows.append(f"- {NAMES.get(r, r)}: best stop so far {best}k ({c[best][0]:.4f}); "
                     + (text if text else "no stop at 50k or later yet") + ".")
     print("\n".join(rows))
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]))
+    main()

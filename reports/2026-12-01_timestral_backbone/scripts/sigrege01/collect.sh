@@ -1,36 +1,56 @@
 #!/bin/bash
-# Copy the raw artefacts of timestral_w4096_tau03_sigrege01 (cf#513) from elisa into the results folder of the
-# report, for a commit at a stop:
+# Copy the raw artefacts of one contrastive loss run of cf#513 at window 4,096 from elisa into the results folder of
+# the report (results/<run>/), for a commit at a stop:
 #   1. collect_results.sh of scripts/box (run.env, score.env, the box logs, the S3 record, the eval folders of each
 #      score, the losses CSV of the trainer and of each head with gzip -n);
 #   2. scores.csv of the run (score_table.py of scripts/box: each stop and context, with the per-term scores);
-#   3. loss_parts.txt: the weighted loss parts of the run and of the reference over the same step ranges
-#      (loss_parts.py, with the committed losses CSVs of the reference in results/run6/);
-#   4. stop_<k>k.md for each stop with a score: the tables of the PR comment of the stop (stop_table.py);
+#   3. loss_parts*.txt: the weighted loss parts of the run and of a compared run over the same step ranges
+#      (loss_parts.py; the reference timestral_w4096_tau03 from its committed losses CSVs in results/run6/);
+#   4. stop_<k>k.md for each stop with a score: the tables of the PR comment of the stop (stop_table.py), and for
+#      timestral_w4096_tau03_cw1 same_steps_vs_timestral_w4096_tau03_sigrege01.txt (same_steps.py);
 #   5. score_code_check.txt and .diff: the score code at 76227923, 0ea3a758 and fc028619 (score_code_check.sh);
-#   6. the elisa logs of the run (the puller, the box checks) and the runner scripts (waiter, box query).
+#   6. the elisa logs of the run (the snapshot, the run folder, the setup, the start, the puller, the box checks) and
+#      the runner scripts (waiters, box queries).
 # No .pth file and no token.
-#   bash collect.sh
+#   bash collect.sh [timestral_w4096_tau03_sigrege01 | timestral_w4096_tau03_cw1]
 set -euo pipefail
 CF="${CF:-/home/jupyter/cf_runs/cf-513}"
-RUN=timestral_w4096_tau03_sigrege01
+RUN="${1:-timestral_w4096_tau03_sigrege01}"
+S1=timestral_w4096_tau03_sigrege01
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 EXP="$(cd "$HERE/../.." && pwd)"
 DEST="$EXP/results/$RUN"
+REF_CSV=("$EXP/results/run6/timestral_w4096_tau03_losses.csv.gz" "$EXP/results/run6/timestral_w4096_tau03_r2_losses.csv.gz")
+csvs() { ls "$CF/$1"/checkpoints/"$1"_losses.csv "$CF/$1"/checkpoints/"$1"_r[0-9]*_losses.csv 2> /dev/null || true; }
+case "$RUN" in
+  timestral_w4096_tau03_sigrege01) W=4,0.1,1; ALSO=(); LOGS=("$CF"/logs/*cf-513e*.log "$CF/logs/snapshot_fc028619.log") ;;
+  timestral_w4096_tau03_cw1) W=1,0.025,0.25; ALSO=("$S1"); LOGS=("$CF/logs/snapshot_092c5df1.log") ;;
+  *) echo "unknown run $RUN"; exit 2 ;;
+esac
 bash "$EXP/scripts/box/collect_results.sh" "$RUN" "$DEST"
 python3 "$EXP/scripts/box/score_table.py" "$CF/$RUN" "$EXP/../2026-11-28_reconstruction_head/results/step4_scores.csv" \
   "$DEST/scores.csv" > "$DEST/score_table.txt"
 sed -i 's/\r$//' "$DEST/scores.csv"
-mapfile -t new_csv < <(ls "$CF/$RUN"/checkpoints/"$RUN"_losses.csv "$CF/$RUN"/checkpoints/"$RUN"_r[0-9]*_losses.csv 2> /dev/null)
-python3 "$HERE/loss_parts.py" "${new_csv[@]}" --ref "$EXP/results/run6/timestral_w4096_tau03_losses.csv.gz" \
-  "$EXP/results/run6/timestral_w4096_tau03_r2_losses.csv.gz" --out "$DEST/loss_parts.txt" > /dev/null
+mapfile -t new_csv < <(csvs "$RUN")
+python3 "$HERE/loss_parts.py" "${new_csv[@]}" --new-weights "$W" --ref "${REF_CSV[@]}" --ref-weights 4,1,1 \
+  --new-name "$RUN" --ref-name timestral_w4096_tau03 --out "$DEST/loss_parts.txt" > /dev/null
+for other in "${ALSO[@]}"; do
+  mapfile -t other_csv < <(csvs "$other")
+  python3 "$HERE/loss_parts.py" "${new_csv[@]}" --new-weights "$W" --ref "${other_csv[@]}" --ref-weights 4,0.1,1 \
+    --new-name "$RUN" --ref-name "$other" --out "$DEST/loss_parts_vs_$other.txt" > /dev/null
+done
+if [ "$RUN" = timestral_w4096_tau03_cw1 ]; then  # the same path as the stopped run, step by step (same_steps.py)
+  python3 "$HERE/same_steps.py" "$CF/$RUN/checkpoints/${RUN}_losses.csv" "$CF/$S1/checkpoints/${S1}_losses.csv" \
+    > "$DEST/same_steps_vs_$S1.txt"
+fi
 for k in 10 25 50 75 100 125 150 166; do
-  ls "$CF/$RUN/eval/${k}k"/b4_*/gift_eval_results/summary.txt > /dev/null 2>&1 && python3 "$HERE/stop_table.py" "$k" > "$DEST/stop_${k}k.md"
+  if ls "$CF/$RUN/eval/${k}k"/b4_*/gift_eval_results/summary.txt > /dev/null 2>&1; then
+    python3 "$HERE/stop_table.py" "$k" --run "$RUN" ${ALSO[@]+--also "${ALSO[@]}"} > "$DEST/stop_${k}k.md"
+  fi
 done
 bash "$HERE/score_code_check.sh" "$(git -C "$HERE" rev-parse --show-toplevel)" "$DEST/score_code_check" > /dev/null
 mkdir -p "$DEST/elisa_logs"
-cp -p "$CF/logs/pull_$RUN.log" "$DEST/elisa_logs/"
-for f in "$CF"/logs/*cf-513e*.log; do cp -p "$f" "$DEST/elisa_logs/"; done
-cp -p "$CF"/runner/wait_sigrege01*.sh "$CF"/runner/query_sigrege01*.sh "$HERE/"
+for f in "$CF"/logs/*"$RUN"*.log "${LOGS[@]}"; do [ -e "$f" ] && cp -p "$f" "$DEST/elisa_logs/"; done
+cp -p "$CF"/runner/wait_sigrege01*.sh "$CF"/runner/query_sigrege01*.sh "$CF"/runner/wait_run.sh "$CF"/runner/query_run.sh "$HERE/"
 if grep -r -l -E 'hf_[A-Za-z0-9]{20,}' "$DEST" "$HERE"; then echo "ABORT: a token in the files above"; exit 2; fi
 echo "$(date -u +%FT%TZ) $DEST: $(find "$DEST" -type f | wc -l) files, $(du -sh "$DEST" | cut -f1)"

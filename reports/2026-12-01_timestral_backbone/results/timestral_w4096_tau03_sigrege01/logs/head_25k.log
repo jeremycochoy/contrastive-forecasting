@@ -1,0 +1,27 @@
+timestral_w4096_tau03_sigrege01_25k_resblock: resblock head, 6,699,872 parameters, 30000 steps of 256 windows of 4096 values
+[   500] loss=0.1826  lr=0.000249  0.31 steps/s  ETA 26.7h
+[  1000] loss=0.1868  lr=0.0005  4.41 steps/s  ETA 1.8h
+[  1500] loss=0.1837  lr=0.0005  4.58 steps/s  ETA 1.7h
+[  2000] loss=0.1667  lr=0.000499  4.52 steps/s  ETA 1.7h
+[  2500] loss=0.1827  lr=0.000497  4.56 steps/s  ETA 1.7h
+[  3000] loss=0.1742  lr=0.000495  3.99 steps/s  ETA 1.9h
+[  3500] loss=0.1631  lr=0.000492  4.38 steps/s  ETA 1.7h
+[  4000] loss=0.1699  lr=0.000488  4.30 steps/s  ETA 1.7h
+[  4500] loss=0.1809  lr=0.000484  4.59 steps/s  ETA 1.5h
+[  5000] loss=0.1741  lr=0.000479  4.53 steps/s  ETA 1.5h
+  -> saved checkpoints/timestral_w4096_tau03_sigrege01_25k_resblock_5k.pth
+[  5500] loss=0.1779  lr=0.000474  4.58 steps/s  ETA 1.5h
+[  6000] loss=0.1738  lr=0.000468  4.58 steps/s  ETA 1.5h
+[  6500] loss=0.1739  lr=0.000461  4.58 steps/s  ETA 1.4h
+[  7000] loss=0.1684  lr=0.000454  4.58 steps/s  ETA 1.4h
+[  7500] loss=0.1803  lr=0.000447  4.58 steps/s  ETA 1.4h
+[  8000] loss=0.1731  lr=0.000438  4.58 steps/s  ETA 1.3h
+[  8500] loss=0.1750  lr=0.00043  4.58 steps/s  ETA 1.3h
+[  9000] loss=0.1788  lr=0.000421  4.58 steps/s  ETA 1.3h
+[  9500] loss=0.1912  lr=0.000411  4.58 steps/s  ETA 1.2h
+[ 10000] loss=0.1621  lr=0.000401  5.17 steps/s  ETA 1.1h
+  -> saved checkpoints/timestral_w4096_tau03_sigrege01_25k_resblock_10k.pth
+[ 10500] loss=0.1779  lr=0.000391  6.35 steps/s  ETA 0.9h
+[ 11000] loss=0.1725  lr=0.00038  5.55 steps/s  ETA 1.0h
+[ 11500] loss=0.1631  lr=0.000369  5.23 steps/s  ETA 1.0h
+[ 12000] loss=0.1737  lr=0.000358  5.45 steps/s  ETA 0.9h

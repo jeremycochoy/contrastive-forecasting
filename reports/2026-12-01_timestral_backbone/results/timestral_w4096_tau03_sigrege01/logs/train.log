@@ -143,3 +143,23 @@ timestral_w4096_tau03_sigrege01: 17,990,475 parameters, 166000 steps of 204 real
 [  24400] loss=49.5369  lr=0.001  2.26 steps/s  step=442ms  ETA 17.4h
 [  24600] loss=51.2173  lr=0.001  2.21 steps/s  step=452ms  ETA 17.8h
 [  24800] loss=51.0570  lr=0.001  2.32 steps/s  step=431ms  ETA 16.9h
+[  25000] loss=50.9487  lr=0.001  2.70 steps/s  step=370ms  ETA 14.5h
+  -> saved checkpoints/timestral_w4096_tau03_sigrege01_25k.pth
+[  25200] loss=50.3988  lr=0.001  1.09 steps/s  step=917ms  ETA 35.9h
+[  25400] loss=50.9426  lr=0.001  0.55 steps/s  step=1810ms  ETA 70.7h
+[  25600] loss=50.6873  lr=0.001  0.47 steps/s  step=2129ms  ETA 83.0h
+[  25800] loss=50.4796  lr=0.001  0.48 steps/s  step=2103ms  ETA 81.9h
+[  26000] loss=50.6003  lr=0.001  0.66 steps/s  step=1511ms  ETA 58.8h
+[  26200] loss=49.4381  lr=0.001  1.31 steps/s  step=761ms  ETA 29.5h
+[  26400] loss=50.1455  lr=0.001  1.31 steps/s  step=765ms  ETA 29.7h
+[  26600] loss=50.9484  lr=0.001  1.31 steps/s  step=764ms  ETA 29.6h
+[  26800] loss=48.7823  lr=0.001  1.51 steps/s  step=664ms  ETA 25.7h
+[  27000] loss=50.7602  lr=0.001  1.36 steps/s  step=737ms  ETA 28.5h
+[  27200] loss=50.7840  lr=0.001  1.30 steps/s  step=770ms  ETA 29.7h
+[  27400] loss=50.6571  lr=0.001  1.30 steps/s  step=766ms  ETA 29.5h
+[  27600] loss=48.8715  lr=0.001  1.29 steps/s  step=773ms  ETA 29.7h
+[  27800] loss=50.6100  lr=0.001  1.29 steps/s  step=774ms  ETA 29.7h
+[  28000] loss=49.8047  lr=0.001  1.29 steps/s  step=773ms  ETA 29.6h
+[  28200] loss=49.6980  lr=0.001  1.29 steps/s  step=773ms  ETA 29.6h
+[  28400] loss=49.7824  lr=0.001  1.29 steps/s  step=773ms  ETA 29.5h
+[  28600] loss=50.7170  lr=0.001  1.30 steps/s  step=772ms  ETA 29.5h
