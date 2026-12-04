@@ -3,7 +3,7 @@
 Both window 4,096 runs (at the full window) score below the window 1,024 run with the same loss at each stop from 10k to 75k, by more than the noise thresholds (0.0186 GM-MASE, 0.0105 GM-CRPS). On GM-MASE, the L_align run is inside the noise threshold of our best Timestral-5M training from 25k to 75k (0.801 at 25k against 0.800). Released Timestral-5M stays lower (0.715).
 
 ![](plots/scores_by_term.png)
-*GM-MASE and GM-CRPS overall and by term, through 75k for the window 4,096 runs and through 100k for the other runs.*
+*GM-MASE and GM-CRPS overall and by term: through 75k for the window 4,096 runs, only 10k for the stopped joint loss run with horizons 1 to 4, and through 100k for the other runs.*
 
 - The query tokens are learned vectors: the query token of a patch gives the forecast latent of that patch.
 - The run labels "horizons 1 to N" give the random training-block lengths in patches: blocks of 1 to 8 patches at a window of 1,024 values (64 patches of 16 values), blocks of 1 to 32 patches at a window of 4,096 values (256 patches).
@@ -30,15 +30,14 @@ From 25k to 75k, score changes stay within the noise thresholds for L_align (GM-
 
 ## The window 1,024 runs at their 100k stop
 
-L_align reaches its lowest GM-MASE at 50k and 75k, then worsens at 100k. For joint loss tau 0.3, both scores worsen at each stop after 10k and exceed dark green (our L_align reference) from 50k onward.
+The L_align scores stay inside the noise thresholds from 50k to 100k. For joint loss tau 0.3, both scores worsen at each stop after 10k and exceed dark green (our L_align reference) from 50k onward.
 
 ## The parts of the training loss
 
 ![](plots/loss_parts.png)
 *Weighted parts of the training loss for the window 1,024 runs (top, to 100k) and the window 4,096 runs (bottom, to 80k), with a line at the code switch.*
 
-Each panel stacks the weighted parts, averaged in bins on a logarithmic step scale. L_align is 2 minus 2 times the cosine similarity between the forecast latent and the next-patch teacher latent. L_rep applies InfoNCE to each latent and its teacher latent. The joint loss is one InfoNCE fraction with the forecast pair and the representation pair in the numerator, at the temperature tau 0.3. SIGReg on e and on h is the distance of the patch embeddings e and of the latents h to an isotropic Gaussian. "40 × L_align" gives more than half of the loss from step 303 on, and "4 × joint loss, tau 0.3" from step 136 on.
-
+Each panel stacks the weighted parts, averaged in bins on a logarithmic step scale. L_align is 2 minus 2 times the cosine similarity between the forecast latent and the next-patch teacher latent. L_rep applies InfoNCE to each latent and its teacher latent. The joint loss is one InfoNCE fraction with the forecast pair and the representation pair in the numerator, at the temperature tau 0.3. SIGReg on e and on h is the distance of the patch embeddings e and of the latents h to an isotropic Gaussian.
 The window 4,096 parts have the same shape as the window 1,024 parts of the same loss. The L_align level is the same. The joint loss part is about 8 % higher (49.9 against 46.1 near the last stop, `results/loss_parts_binned.csv`). Each part keeps the same level through the code switch.
 
 ## The data check
@@ -134,7 +133,7 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
   - Learning rate: 1e-3
   - EMA tau: a linear ramp of the teacher momentum from 0.99995 to 1 over `--steps 166000`
   - Speed of a window 4,096 run with the old code `76227923`: 0.73 steps/s alone on an RTX 5090 (`results/run5/logs/train.log`)
-  - Speed of a window 4,096 run with the fast code `0ea3a758`: 2.66 to 2.71 steps/s alone on an RTX 5090 (`results/run5/logs/train.log`, `results/run6/logs/train.log`)
+  - Speed with the fast code `0ea3a758`, alone on an RTX 5090, most frequent value in each log: 2.71 steps/s for L_align (`results/run5/logs/train.log`) and 2.67 steps/s for the joint loss (`results/run6/logs/train.log`)
 - Stopped runs: the same commands with run names `timestral_query_align` and `timestral_query_tau03`, using code with blocks of 1 to 4 patches.
 - Scores: at each stop, we train a resblock head and evaluate with B4 on the 97 GIFT-Eval configurations (`results/scores.csv`). Evaluation code: `f1038995` for the stopped runs, `1080cb66` for the runs with horizons 1 to 8, and `76227923` (10k, 25k) or `0ea3a758` (50k, 75k) for the window 4,096 runs (the full window and `--context 1024`).
 - Reference scores for dark green (2 seeds), joint loss (tau 0.3), no DropKey, and no time-scale embedding: `reports/2026-11-28_reconstruction_head/results/step4_scores.csv`. Timestral-5M reference scores: `results/timestral_refs.csv`.
@@ -157,4 +156,4 @@ The user put a read token on each server: "Give the box a token. We have two tok
 | cf-513b (vast 63711520) | RTX 5090 | Taiwan | 0.6513 | 0.0013 | joint loss tau 0.3, horizons 1 to 8, steps 1 to 8,670 |
 | cf-513c (vast 63723533) | RTX 5090 | South Korea | 0.5044 | 0.0052 | joint loss tau 0.3, horizons 1 to 8, from its 5k save, then joint loss tau 0.3, horizons 1 to 32, window 4,096 |
 
-S3 files (MD5 matches ETag): `manual/cf_runs/cf-513/<run>/ckpt/` holds each save, and `heads/` holds the resblock head of each save. For the window 1,024 runs, `ckpt/` also holds the optimizer file of each scored save (`results/run3/s3_pair_check_10k.txt`, `results/run3/s3_pair_check_100k.txt`, `results/run4/s3_pair_check_r2_10k.txt`, `results/run4/s3_pair_check_100k.txt`, `results/s3_pair_check_100k.txt`). For the window 4,096 runs, `ckpt/` keeps the 75k and 80k optimizer files (`results/run5/s3_complete_check.txt`, `results/run6/s3_complete_check.txt`), so a later session can resume from 80k.
+S3 files (MD5 matches ETag): `manual/cf_runs/cf-513/<run>/ckpt/` holds each save, and `heads/` holds the resblock head of each scored stop only (for each window 4,096 run: 4 head finals for 18 backbones, `results/run5/s3_complete_check.txt`). The runs with horizons 1 to 8 keep the optimizer file of each scored save (`results/run3/s3_pair_check_10k.txt`, `results/run3/s3_pair_check_100k.txt`, `results/run4/s3_pair_check_r2_10k.txt`, `results/run4/s3_pair_check_100k.txt`), and the stopped L_align run keeps its 100k optimizer file (`results/s3_pair_check_100k.txt`). For the window 4,096 runs, `ckpt/` keeps the 75k and 80k optimizer files (`results/run5/s3_complete_check.txt`, `results/run6/s3_complete_check.txt`), so a later session can resume from 80k.
