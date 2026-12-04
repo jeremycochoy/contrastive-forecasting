@@ -11,14 +11,14 @@
 # while the head of an earlier follower trains: it waits, then skips a stop whose <k>k.done exists.
 # The limit counts the heads of all runs of the box (run 2 of cf#513 trains next to the last heads of
 # run 1): a new head waits while MAX_HEADS train_head.py processes run on the box. A head
-# has 3 tries. A head that ends writes heads/<k>k.done ("save <path>", "head <path>"): score_loop.sh
-# reads it. The heads stay in heads/checkpoints/ (the puller copies the finals to elisa and S3).
+# has 3 tries. A head that ends writes heads/<k>k.done ("save <path>", "head <path>"): the score loops
+# read it. The heads stay in heads/checkpoints/ (the puller copies the finals to elisa and S3).
 #   cd <run folder> && setsid -f nohup bash follow_heads_fast.sh >> logs/follow_heads_fast.log 2>&1 < /dev/null
 set -uo pipefail
 R="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$R/run_fast.env"
 log() { echo "$(date -u +%FT%TZ) heads: $*"; }
-# Round 3 (the user, 2026-12-02): a read token of the Hub on each box, in the file HF_TOKEN_FILE of run.env
+# Round 3 (the user, 2026-12-02): a read token of the Hub on each box, in the file HF_TOKEN_FILE of run_fast.env
 # (root only; never in a log). With no file: the anonymous stream.
 unset HF_TOKEN HUGGING_FACE_HUB_TOKEN
 if [ -s "${HF_TOKEN_FILE:-/nonexistent}" ]; then HF_TOKEN=$(cat "$HF_TOKEN_FILE"); export HF_TOKEN HUGGING_FACE_HUB_TOKEN="$HF_TOKEN"; fi

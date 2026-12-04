@@ -3,7 +3,7 @@
 # One start of the trainer of the run of this folder (cf#513). run_fast.env gives the command of the PR
 # comment (FLAGS) and the code folder. The trainer writes its saves and its losses CSV to
 # checkpoints/ of this folder (the default --save-dir). With an argument (the newest whole save,
-# from supervise.sh), the start adds --resume <save>: the trainer then writes <run>_r<n>_*.
+# from supervise_fast.sh), the start adds --resume <save>: the trainer then writes <run>_r<n>_*.
 # The trainer PID goes to trainer.pid (stop_at.sh reads it). The exit code is that of the trainer.
 #   bash run_fast.sh [<save to resume>]
 set -uo pipefail
