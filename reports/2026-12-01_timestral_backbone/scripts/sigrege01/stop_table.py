@@ -2,7 +2,7 @@
 and, with --also, against other runs.
 
 The runs: the summary.txt of each B4 score in the elisa pull folder of the run ($CF/<run>/eval/<k>k/<label>_<sha8>/
-gift_eval_results/; the collect step copies it to results/<run>/eval/<k>k/<label>_<sha8>/ of the report folder). The
+gift_eval_results/. The collect step copies it to results/<run>/eval/<k>k/<label>_<sha8>/ of the report folder). The
 reference: the committed summary.txt files of results/run6/eval/<k>k/<label>_<sha8>/ (score code 76227923 at 10k and
 25k, 0ea3a758 at 50k and 75k). Label b4: the full context of 4,096 values. Label b4_c1024: --context 1024. Lower is
 better.

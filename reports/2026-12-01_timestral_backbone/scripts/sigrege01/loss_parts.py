@@ -2,7 +2,7 @@
 step ranges.
 
 The loss of a step is c x l_joint + w_e x sigreg_e + w_h x sigreg_h (train.py: c = --contrastive-weight, 4 by default,
-the weight of the pooled contrastive term of --query-tokens; w_e = --sigreg-e; w_h = --sigreg-h). Give the weights of
+the weight of the pooled contrastive term of --query-tokens, w_e = --sigreg-e, w_h = --sigreg-h). Give the weights of
 each run as "c,w_e,w_h". The script checks this formula on each row of each CSV, and prints the largest difference to
 the logged loss.
 Defaults: the new run timestral_w4096_tau03_sigrege01 (4, 0.1, 1) and the reference timestral_w4096_tau03 (4, 1, 1).

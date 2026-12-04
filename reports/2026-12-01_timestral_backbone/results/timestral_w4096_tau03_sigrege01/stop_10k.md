@@ -11,9 +11,9 @@ Full context curves (GM-MASE / GM-CRPS):
 
 | Run | 10k | 25k | 50k | 75k |
 |---|---|---|---|---|
-| 4 / 0.1 / 1 (stopped at 28,600 steps) | 0.8750 / 0.5962 | - | - | - |
+| 4 / 0.1 / 1 (stopped at 28,600 steps) | 0.8750 / 0.5962 | 0.8294 / 0.5753 | - | - |
 | 4 / 1 / 1 (reference) | 0.8614 / 0.5918 | 0.8295 / 0.5785 | 0.8510 / 0.5958 | 0.8748 / 0.5981 |
 
 Divergence test (GM-MASE at 50k or later minus the best stop up to it, limit +0.0186):
-- 4 / 0.1 / 1 (stopped at 28,600 steps): best stop so far 10k (0.8750); no stop at 50k or later yet.
+- 4 / 0.1 / 1 (stopped at 28,600 steps): best stop so far 25k (0.8294); no stop at 50k or later yet.
 - 4 / 1 / 1 (reference): best stop so far 25k (0.8295); 50k: +0.0215 against 25k, diverges; 75k: +0.0453 against 25k, diverges.

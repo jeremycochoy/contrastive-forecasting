@@ -1,2 +1,41 @@
 2026-12-04T12:50:23Z run.sh: python3 /workspace/cf513/code_092c5df1/train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 1 --sigreg-e 0.025 --sigreg-h 0.25 --run-name timestral_w4096_tau03_cw1  (threads 4, Hub token: yes)
 timestral_w4096_tau03_cw1: 17,990,475 parameters, 166000 steps of 204 real + 0 forked ARMA + 26 composite + 26 crossfade + 0 triplet rows of 4096 values, loss contrastive
+[    200] loss=14.6589  lr=2e-05  1.04 steps/s  step=966ms  ETA 44.5h
+  -> saved checkpoints/timestral_w4096_tau03_cw1_0k.pth
+[    400] loss=13.5454  lr=4e-05  1.29 steps/s  step=775ms  ETA 35.7h
+[    600] loss=13.0294  lr=6e-05  1.29 steps/s  step=776ms  ETA 35.7h
+[    800] loss=13.5884  lr=8e-05  1.29 steps/s  step=774ms  ETA 35.5h
+[   1000] loss=13.2517  lr=0.0001  1.34 steps/s  step=745ms  ETA 34.1h
+  -> saved checkpoints/timestral_w4096_tau03_cw1_1k.pth
+[   1200] loss=13.4117  lr=0.00012  1.39 steps/s  step=717ms  ETA 32.9h
+[   1400] loss=13.2729  lr=0.00014  1.30 steps/s  step=767ms  ETA 35.1h
+[   1600] loss=13.3737  lr=0.00016  1.29 steps/s  step=772ms  ETA 35.3h
+[   1800] loss=13.1062  lr=0.00018  1.29 steps/s  step=775ms  ETA 35.4h
+[   2000] loss=12.8269  lr=0.0002  1.29 steps/s  step=774ms  ETA 35.3h
+[   2200] loss=12.7189  lr=0.00022  1.29 steps/s  step=775ms  ETA 35.3h
+[   2400] loss=12.7459  lr=0.00024  1.31 steps/s  step=766ms  ETA 34.8h
+[   2600] loss=12.8795  lr=0.00026  1.29 steps/s  step=772ms  ETA 35.1h
+[   2800] loss=13.1052  lr=0.00028  1.29 steps/s  step=773ms  ETA 35.1h
+[   3000] loss=12.6566  lr=0.0003  1.32 steps/s  step=759ms  ETA 34.3h
+[   3200] loss=13.0697  lr=0.00032  1.29 steps/s  step=773ms  ETA 34.9h
+[   3400] loss=13.0087  lr=0.00034  1.29 steps/s  step=773ms  ETA 34.9h
+[   3600] loss=13.1617  lr=0.00036  1.29 steps/s  step=775ms  ETA 35.0h
+[   3800] loss=13.0099  lr=0.00038  1.30 steps/s  step=770ms  ETA 34.7h
+[   4000] loss=13.0912  lr=0.0004  1.33 steps/s  step=752ms  ETA 33.8h
+[   4200] loss=12.5359  lr=0.00042  2.18 steps/s  step=458ms  ETA 20.6h
+[   4400] loss=12.5708  lr=0.00044  1.33 steps/s  step=750ms  ETA 33.7h
+[   4600] loss=13.0953  lr=0.00046  1.31 steps/s  step=762ms  ETA 34.2h
+[   4800] loss=12.9778  lr=0.00048  1.42 steps/s  step=702ms  ETA 31.4h
+[   5000] loss=12.5887  lr=0.0005  1.70 steps/s  step=587ms  ETA 26.2h
+  -> saved checkpoints/timestral_w4096_tau03_cw1_5k.pth
+[   5200] loss=12.9980  lr=0.00052  1.33 steps/s  step=752ms  ETA 33.6h
+[   5400] loss=12.9748  lr=0.00054  1.29 steps/s  step=773ms  ETA 34.5h
+[   5600] loss=12.3548  lr=0.00056  2.37 steps/s  step=422ms  ETA 18.8h
+[   5800] loss=12.9473  lr=0.00058  2.70 steps/s  step=370ms  ETA 16.5h
+[   6000] loss=12.9928  lr=0.0006  1.81 steps/s  step=553ms  ETA 24.6h
+[   6200] loss=13.0802  lr=0.00062  1.90 steps/s  step=526ms  ETA 23.3h
+[   6400] loss=12.8075  lr=0.00064  1.87 steps/s  step=535ms  ETA 23.7h
+[   6600] loss=12.8406  lr=0.00066  1.86 steps/s  step=538ms  ETA 23.8h
+[   6800] loss=12.9226  lr=0.00068  1.78 steps/s  step=562ms  ETA 24.9h
+[   7000] loss=12.9891  lr=0.0007  2.67 steps/s  step=375ms  ETA 16.6h
+[   7200] loss=12.9841  lr=0.00072  2.29 steps/s  step=436ms  ETA 19.2h

@@ -8,3 +8,5 @@
 2026-12-04T12:44:00Z supervise: stop file, end
 2026-12-04T12:45:25Z processes: trainer 0, heads 1, supervise 0, stop_at 0, follower 3, score loop 1
 2026-12-04T12:45:25Z after: [  28600] loss=50.7170  lr=0.001  1.30 steps/s  step=772ms  ; [  28600] loss=50.7170  lr=0.001  1.30 steps/s  step=772ms  ETA 29.5h
+2026-12-04T14:18:52Z follower 4084 of timestral_w4096_tau03_sigrege01 stopped (all its heads are done)
+2026-12-04T14:19:57Z processes of timestral_w4096_tau03_sigrege01: follower 0, score loop 0, head 0, score 0; 2026-12-04T14:19:52Z score: score_stop file: end
