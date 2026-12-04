@@ -1,9 +1,9 @@
 # The Timestral backbone with L_align and a window of 4,096 values matches our best Timestral-5M training on GM-MASE
 
-At each stop from 10k to 75k, each window 4,096 run (at the full window) scores below the window 1,024 run with the same loss, beyond the noise thresholds (0.0186 GM-MASE, 0.0105 GM-CRPS). The L_align run reaches GM-MASE 0.801 at 25k (our best Timestral-5M training: 0.800) and GM-CRPS 0.553 at 75k (0.541), and released Timestral-5M stays lower (0.715 / 0.486).
+Both window 4,096 runs (at the full window) score below the window 1,024 run with the same loss at each stop from 10k to 75k, by more than the noise thresholds (0.0186 GM-MASE, 0.0105 GM-CRPS). On GM-MASE, the L_align run is inside the noise threshold of our best Timestral-5M training from 25k to 75k (0.801 at 25k against 0.800). Released Timestral-5M stays lower (0.715).
 
 ![](plots/scores_by_term.png)
-*GM-MASE and GM-CRPS for all configurations and for each term, at the stops 10k, 25k, 50k and 75k for the window 4,096 runs, and 10k, 25k, 50k, 75k and 100k for the other runs.*
+*GM-MASE and GM-CRPS overall and by term, through 75k for the window 4,096 runs and through 100k for the other runs.*
 
 - The query tokens are learned vectors: the query token of a patch gives the forecast latent of that patch.
 - The run labels "horizons 1 to N" give the random training-block lengths in patches: blocks of 1 to 8 patches at a window of 1,024 values (64 patches of 16 values), blocks of 1 to 32 patches at a window of 4,096 values (256 patches).
@@ -15,7 +15,7 @@ At each stop from 10k to 75k, each window 4,096 run (at the full window) scores 
 
 ## The 2 runs with a window of 4,096 values
 
-After the window 1,024 runs, the user chose to repeat both losses from zero with rows of 4,096 values: "It would make sense to redo both with 4096 once they are finished. OK? It may improve the score." and "Our patch are still 16 values." Both runs stopped right after their 80k save, to cut the data cost of about 215 GB for each hour and each server (0.0052 USD/GB).
+After the window 1,024 runs, the user chose to repeat both losses from zero with rows of 4,096 values: "It would make sense to redo both with 4096 once they are finished. OK? It may improve the score." and "Our patch are still 16 values." Both runs stopped right after their 80k save to cut the data cost (0.0052 USD/GB).
 
 | Stop | L_align, horizons 1 to 32, window 4,096 | with `--context 1024` | L_align, horizons 1 to 8 | Joint loss tau 0.3, horizons 1 to 32, window 4,096 | with `--context 1024` | Joint loss tau 0.3, horizons 1 to 8 |
 |---|---|---|---|---|---|---|
@@ -26,7 +26,7 @@ After the window 1,024 runs, the user chose to repeat both losses from zero with
 
 *GM-MASE / GM-CRPS at each stop (B4, `results/scores.csv`), with the window 1,024 runs at the same stops.*
 
-From 25k to 75k, the L_align run moves +0.0148 GM-MASE and −0.0049 GM-CRPS, inside the noise thresholds, and the joint loss run moves +0.0453 and +0.0196, outside them. At 75k, against the window 1,024 run with the same loss, the L_align ratios are 0.966 GM-MASE and 0.938 GM-CRPS, and the joint loss ratios are 0.846 and 0.830 (`results/per_config_75k_run5_run6.txt`). The L_align gain is on the long and medium terms (MASE ratios 0.889 and 0.908, lower on 17 of 21 configurations in each), with a short term 2 % higher. With `--context 1024`, the 75k L_align ratios are 0.991 and 0.975: most of the gain needs the longer context.
+From 25k to 75k, score changes stay within the noise thresholds for L_align (GM-MASE +0.0148, GM-CRPS −0.0049) but exceed them for the joint loss (GM-MASE +0.0453, GM-CRPS +0.0196). At 75k, ratios to the window 1,024 run with the same loss are 0.966 / 0.938 for L_align and 0.846 / 0.830 for the joint loss (GM-MASE / GM-CRPS, `results/per_config_75k_run5_run6.txt`). L_align improves long-term MASE (ratio 0.889, lower on 17 of 21 configurations) and medium-term MASE (ratio 0.908, lower on 17 of 21), while short-term MASE increases 2 %. At 75k with `--context 1024`, L_align has ratios of 0.991 GM-MASE and 0.975 GM-CRPS: the longer context provides most of the improvement.
 
 ## The window 1,024 runs at their 100k stop
 
@@ -35,9 +35,11 @@ L_align reaches its lowest GM-MASE at 50k and 75k, then worsens at 100k. For joi
 ## The parts of the training loss
 
 ![](plots/loss_parts.png)
-*The weighted parts of the training loss: the window 1,024 runs (top, to 100k) and the window 4,096 runs (bottom, to 80k), with a line at the switch to the fast code.*
+*Weighted parts of the training loss for the window 1,024 runs (top, to 100k) and the window 4,096 runs (bottom, to 80k), with a line at the code switch.*
 
-Each panel stacks the weighted parts, averaged in bins on a logarithmic step scale. L_align is 2 minus 2 times the cosine similarity between the forecast latent and the next-patch teacher latent. L_rep applies InfoNCE to each latent and its teacher latent. The joint loss is one InfoNCE fraction with the forecast pair and the representation pair in the numerator, at the temperature tau 0.3. SIGReg on e and on h is the distance of the patch embeddings e and of the latents h to an isotropic Gaussian. "40 × L_align" gives more than half of the loss from step 303 on, and "4 × joint loss, tau 0.3" from step 136 on. The window 4,096 parts have the same shape and level as the window 1,024 parts of the same loss. Each part continues at its level across the switch line.
+Each panel stacks the weighted parts, averaged in bins on a logarithmic step scale. L_align is 2 minus 2 times the cosine similarity between the forecast latent and the next-patch teacher latent. L_rep applies InfoNCE to each latent and its teacher latent. The joint loss is one InfoNCE fraction with the forecast pair and the representation pair in the numerator, at the temperature tau 0.3. SIGReg on e and on h is the distance of the patch embeddings e and of the latents h to an isotropic Gaussian. "40 × L_align" gives more than half of the loss from step 303 on, and "4 × joint loss, tau 0.3" from step 136 on.
+
+The window 4,096 parts have the same shape as the window 1,024 parts of the same loss. The L_align level is the same. The joint loss part is about 8 % higher (49.9 against 46.1 near the last stop, `results/loss_parts_binned.csv`). Each part keeps the same level through the code switch.
 
 ## The data check
 
@@ -65,7 +67,7 @@ The user: "I think you want to immediately merge the code, then work to write a 
 | First steps after the switch | 600 steps, 0 NaN or infinite values | 718 steps, 0 NaN or infinite values |
 | Mean loss shift after the switch (in old-code standard deviations) | −0.03 | −0.26 |
 
-The gradient difference between the 2 codes has the size of the bf16 rounding of the old code. The stops 50k and 75k are the first scores after the switch. Three checks let the report compare stops across the switch: the table above, the head code check (`results/speed/head_pair.txt`: the same Hub rows for 150 steps, largest relative loss difference 1.4e-05), and `score.py`, which the fast code does not change.
+The gradient difference between the 2 codes has the size of the bf16 rounding of the old code. The 50k and 75k evaluations give the first scores after the code switch. The table above, the head comparison (the same training rows for 150 steps, largest relative loss difference 1.4e-05, `results/speed/head_pair.txt`), and unchanged `score.py` support score comparisons across the code switch.
 
 ## The score table
 
@@ -102,7 +104,7 @@ Each difference is the run's score minus the mean of dark green (2 seeds) at the
 | The test suite (code `b08318fa`) | `results/tests_b08318fa.txt` | 83 passed in 45 s, no skip |
 | The test suite (code `76227923`) | `results/tests_76227923.txt` | 103 passed, no skip |
 | The test suite (fast code `0ea3a758`) | `results/speed/switch/tests_0ea3a758.txt` | 118 passed in 71 s, no skip |
-| The stop of each window 4,096 run | `results/stops_check_w4096.txt` | each trainer stopped right after its 80k save, and each stop from 10k to 75k has its head and its 2 B4 scores, ALL CHECKS PASS |
+| The stop of each window 4,096 run | `results/stops_check_w4096.txt` | each trainer stopped right after its 80k save, with a head and 2 B4 scores for each stop from 10k to 75k: ALL CHECKS PASS |
 | The 80k save of each window 4,096 run in S3 | `results/run5/s3_pair_check_80k.txt`, `results/run6/s3_pair_check_80k.txt` | md5 = ETag, the backbone and optimizer files load at step 80,000, all values finite, PASS |
 | All S3 files of each window 4,096 run | `results/run5/s3_complete_check.txt`, `results/run6/s3_complete_check.txt` | COMPLETE, 24 of 24 files for each run |
 | First 2,000 training steps of each run | `first_2000_steps.txt` in `results/run3/` to `results/run6/` | 0 NaN or infinite values, weighted components sum to the total loss |
@@ -134,7 +136,7 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
   - Speed of a window 4,096 run with the old code `76227923`: 0.73 steps/s alone on an RTX 5090 (`results/run5/logs/train.log`)
   - Speed of a window 4,096 run with the fast code `0ea3a758`: 2.66 to 2.71 steps/s alone on an RTX 5090 (`results/run5/logs/train.log`, `results/run6/logs/train.log`)
 - Stopped runs: the same commands with run names `timestral_query_align` and `timestral_query_tau03`, using code with blocks of 1 to 4 patches.
-- Scores: at each stop, we train a resblock head and evaluate with B4 on the 97 GIFT-Eval configurations (`results/scores.csv`). Evaluation code: `f1038995` for the stopped runs, `1080cb66` for the runs with horizons 1 to 8, and for the window 4,096 runs (the full window and `--context 1024`) `76227923` at the stops 10k and 25k and `0ea3a758` at the stops 50k and 75k.
+- Scores: at each stop, we train a resblock head and evaluate with B4 on the 97 GIFT-Eval configurations (`results/scores.csv`). Evaluation code: `f1038995` for the stopped runs, `1080cb66` for the runs with horizons 1 to 8, and `76227923` (10k, 25k) or `0ea3a758` (50k, 75k) for the window 4,096 runs (the full window and `--context 1024`).
 - Reference scores for dark green (2 seeds), joint loss (tau 0.3), no DropKey, and no time-scale embedding: `reports/2026-11-28_reconstruction_head/results/step4_scores.csv`. Timestral-5M reference scores: `results/timestral_refs.csv`.
 
 ## Code
