@@ -32,3 +32,24 @@
 2026-12-04T16:40:34Z poll: 0 scores, 0 heads on elisa, 7 S3 objects
 2026-12-04T16:50:49Z timestral_w4096_tau03_cw1: timestral_w4096_tau03_cw1_10k_resblock_final.pth: in S3, ETag 95841d340e605a1b471f6bbb13a2f480 = the box file
 2026-12-04T16:51:07Z poll: 0 scores, 1 heads on elisa, 8 S3 objects
+2026-12-04T17:01:25Z poll: 2 scores, 1 heads on elisa, 8 S3 objects
+2026-12-04T17:11:41Z timestral_w4096_tau03_cw1: timestral_w4096_tau03_cw1_25k.pth: in S3, ETag 6597c2944c14a9bd7db6bf7fcb888df2 = the box file
+2026-12-04T17:11:53Z timestral_w4096_tau03_cw1: timestral_w4096_tau03_cw1_25k_optimizer.pth: in S3, ETag 8ea9d176e0d612a5d7cf7a1a1655b7b9 = the box file
+2026-12-04T17:11:55Z timestral_w4096_tau03_cw1: timestral_w4096_tau03_cw1_25k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau03_cw1/ckpt/timestral_w4096_tau03_cw1_10k_optimizer.pth']
+2026-12-04T17:12:08Z poll: 2 scores, 1 heads on elisa, 10 S3 objects
+2026-12-04T17:22:31Z poll: 2 scores, 1 heads on elisa, 10 S3 objects
+2026-12-04T17:32:54Z poll: 2 scores, 1 heads on elisa, 10 S3 objects
+2026-12-04T17:43:17Z poll: 2 scores, 1 heads on elisa, 10 S3 objects
+2026-12-04T17:53:41Z poll: 2 scores, 1 heads on elisa, 10 S3 objects
+2026-12-04T18:04:07Z poll: 2 scores, 1 heads on elisa, 10 S3 objects
+2026-12-04T18:14:26Z timestral_w4096_tau03_cw1: timestral_w4096_tau03_cw1_30k.pth: in S3, ETag 2dc3210194a3a526e66eaced6dc402e6 = the box file
+2026-12-04T18:14:43Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-04T18:25:13Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-04T18:35:37Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-04T18:45:58Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-04T18:56:22Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-04T19:06:47Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-04T19:17:12Z timestral_w4096_tau03_cw1: timestral_w4096_tau03_cw1_35k.pth: in S3, ETag f360e0b0ade23d28d8f2281b9eb2d827 = the box file
+2026-12-04T19:17:23Z timestral_w4096_tau03_cw1: timestral_w4096_tau03_cw1_25k_resblock_final.pth: in S3, ETag 9a839d114a2a653d475d92c995ff1b88 = the box file
+2026-12-04T19:17:58Z poll: 2 scores, 2 heads on elisa, 13 S3 objects
+2026-12-04T19:28:58Z poll: 3 scores, 2 heads on elisa, 13 S3 objects
