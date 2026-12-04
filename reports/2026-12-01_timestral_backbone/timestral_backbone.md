@@ -8,7 +8,7 @@ From 25k to 75k, L_align at window 4,096 matches our best Timestral-5M training 
 - The query tokens are learned vectors: the query token of a patch gives the forecast latent of that patch.
 - L_align is 2 minus 2 times the cosine similarity between the forecast latent and the next-patch teacher latent.
 - L_rep applies InfoNCE to each latent and its teacher latent.
-- The contrastive loss is one InfoNCE fraction with the forecast pair and the representation pair in the numerator, at the temperature tau 0.3.
+- The contrastive loss is one InfoNCE fraction at the temperature tau 0.3. Its numerator holds the pair of L_align (the forecast latent and the next-patch teacher latent) and the pair of L_rep (a latent and its teacher latent).
 - The run labels "horizons 1 to N" give the random training-block lengths in patches: blocks of 1 to 8 patches at a window of 1,024 values (64 patches of 16 values), blocks of 1 to 32 patches at a window of 4,096 values (256 patches).
 - The terms split the 97 GIFT-Eval configurations into 55 short, 21 medium and 21 long.
 - The Timestral-5M references use a longer context than our runs.
