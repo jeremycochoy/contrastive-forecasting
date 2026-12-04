@@ -24,6 +24,8 @@ From 25k to 75k, score changes stay within the noise thresholds for L_align (GM-
 
 Through 25k, the 4 / 0.1 / 1 run scores within the noise thresholds of the reference. The 1 / 0.025 / 0.25 run scores within the noise thresholds of the reference at the full context (10k and 25k) and with `--context 1024` (10k). With `--context 1024` at 25k, its GM-CRPS is lower than the reference by 0.0127 (0.5826 against 0.5953). This is more than the noise threshold of 0.0105. Its GM-MASE difference (−0.0080) is within the threshold (`results/timestral_w4096_tau03_cw1/scores.csv`, `results/scores.csv`). Run labels list the weights in this order: contrastive loss / SIGReg on patch embeddings e / SIGReg on latents h. The 2 SIGReg terms measure the distance of the patch embeddings e and of the latents h to an isotropic Gaussian.
 
+At 50k, the 1 / 0.025 / 0.25 run diverges. Its full-context GM-MASE is 0.0189 above its 25k score (threshold 0.0186), and its GM-CRPS is 0.0439 above (threshold 0.0105). Its 50k GM-CRPS is 0.0199 above the reference (`results/timestral_w4096_tau03_cw1/stop_50k.md`, `results/scores.csv`).
+
 ![](plots/scores_w4096.png)
 *Full-context GM-MASE and GM-CRPS of the window 4,096 runs (`results/scores.csv`, `results/<run>/scores.csv`).*
 
@@ -33,6 +35,20 @@ The reference (4 / 1 / 1) is the window 4,096 contrastive loss run. The band ext
 *Weighted parts of the training loss for the 3 contrastive loss runs (`results/<run>/loss_parts.txt`).*
 
 The 1 / 0.025 / 0.25 run starts at step 0 and uses the loss of the 4 / 0.1 / 1 run divided by 4. The largest relative difference in the contrastive loss of the 2 runs is 1.24e-3 through step 28,670, the last step of the 4 / 0.1 / 1 run (`results/timestral_w4096_tau03_cw1/same_steps_vs_timestral_w4096_tau03_sigrege01.txt`). At 10k and 25k, the score differences (1 / 0.025 / 0.25 minus 4 / 0.1 / 1) stay within the noise thresholds at the full context and with `--context 1024` (`results/timestral_w4096_tau03_cw1/scores.csv`, `results/timestral_w4096_tau03_sigrege01/scores.csv`).
+
+## The pull of the 2 positive pairs on the 1 / 0.025 / 0.25 run
+
+The numerator of the contrastive fraction holds 2 positive pairs: the forecast pair s_f = cos(f_t, h^T_t+1) and the representation pair s_r = cos(h_t, h^T_t), with h^T the teacher latent. The pull on each pair is (1 / tau) × (1 − p) × its share of the numerator, with p the value of the fraction. Thus the ratio of the 2 pulls is e^((s_f − s_r) / tau).
+
+![](plots/pull_cw1.png)
+*The cosine, the share of the pull and the gradient norm of each pair, at each save of the 1 / 0.025 / 0.25 run (`results/pull_check/pull_cw1.json`, the same 2 batches of 16 rows).*
+
+From 10k on, the representation pair has a cosine of 0.95 to 0.99 and takes 73 % to 80 % of the pull. Its gradient on the encoder (the patch embedding and the encoder layers) is 2.1 to 3.4 times that of the forecast pair. The forecast cosine falls from 0.55 at 10k to 0.45 at 50k. The mean of p stays below 0.001 at each save: the pull on the positives does not saturate. From 20k on, the gap of the numerator to its maximum (both cosines at 1) splits into 0.39 to 0.42 for the forecast pair and 0.04 to 0.02 for the representation pair (`results/pull_check/split_cw1.json`, 64 rows, and `split_cw1_256.json`, 256 rows).
+
+![](plots/tau_sweep_50k.png)
+*The pull at the 50k save as a function of tau, with the cosines of the save held (`results/pull_check/tau_sweep_50k.json`).*
+
+At the 50k save with its cosines held, the forecast pair passes the representation pair on the encoder at tau 2.35. For this reason, the run `timestral_w4096_tau25_cw1` trains since 2026-12-04 with the command of the 1 / 0.025 / 0.25 run plus `--tau 2.5`. It has no scores yet.
 
 ## The window 1,024 runs at their 100k stop
 
@@ -134,6 +150,7 @@ Each difference is the run's score minus the mean of dark green (2 seeds) at the
 | 4 / 0.1 / 1 | 25k | 0.8519 | 0.8568 | −0.0049 | 0.5884 | 0.5953 | −0.0069 |
 | 1 / 0.025 / 0.25 | 10k | 0.8698 | 0.8773 | −0.0075 | 0.5975 | 0.6048 | −0.0073 |
 | 1 / 0.025 / 0.25 | 25k | 0.8488 | 0.8568 | −0.0080 | 0.5826 | 0.5953 | −0.0127 |
+| 1 / 0.025 / 0.25 | 50k | 0.8554 | 0.8689 | −0.0135 | 0.6162 | 0.6055 | +0.0107 |
 
 *Scores and differences (the run minus the reference 4 / 1 / 1) with `--context 1024`, at the same stop (`results/timestral_w4096_tau03_sigrege01/scores.csv`, `results/timestral_w4096_tau03_cw1/scores.csv`, `results/scores.csv`).*
 
@@ -164,8 +181,13 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 # The user stopped the run after step 28,670 (results/timestral_w4096_tau03_sigrege01/loss_parts.txt).
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --sigreg-e 0.1 --run-name timestral_w4096_tau03_sigrege01
 
-# code 092c5df1, from step 0: the same loss divided by 4
+# code 092c5df1, from step 0: the same loss divided by 4.
+# The user stopped the run after its 55k save (results/timestral_w4096_tau03_cw1/stop_50k.md).
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 1 --sigreg-e 0.025 --sigreg-h 0.25 --run-name timestral_w4096_tau03_cw1
+
+# code 731e47d3, from step 0: the command of the 1 / 0.025 / 0.25 run plus --tau 2.5.
+# The run trains since 2026-12-04 and has no scores yet (results/timestral_w4096_tau25_cw1/logs/train.log).
+python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 1 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --run-name timestral_w4096_tau25_cw1
 ```
 
 - Training settings:
@@ -180,8 +202,8 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
   - Stopped runs: `f1038995`
   - Runs with horizons 1 to 8: `1080cb66`
   - Window 4,096 runs, at the full window and with `--context 1024`: `76227923` at 10k and 25k, `0ea3a758` at 50k and 75k
-  - Runs with a lower weight on SIGReg on e: `fc028619` at each stop.
-- Across `76227923`, `0ea3a758` and `fc028619`:
+  - Runs with a lower weight on SIGReg on e: `fc028619` (the 4 / 0.1 / 1 run) and `092c5df1` (the 1 / 0.025 / 0.25 run) at each stop.
+- Across `76227923`, `0ea3a758`, `fc028619` and `092c5df1` (the last 2: the same scoring files):
   - `score.py` and `data.py` are the same
   - the head training difference stays within the bf16 rounding (`results/timestral_w4096_tau03_sigrege01/score_code_check.txt`).
 - Reference scores for dark green (2 seeds), contrastive loss (tau 0.3), no DropKey, and no time-scale embedding: `reports/2026-11-28_reconstruction_head/results/step4_scores.csv`. Timestral-5M reference scores: `results/timestral_refs.csv`.
@@ -191,6 +213,8 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 - The `--arch timestral` option uses asinh input scaling, a sliding mean, Timestral blocks (RMSNorm, RoPE, attention gate, SwiGLU), our kernel-3 convolution, Timestral normalization, and 21 quantiles.
 - Options for individual model components: `--patch-embedding`, `--norm`, `--qk-norm`, `--attn-out-norm`, `--block-norm`, `--ffn`, `--dropout`, `--dropkey`, `--time-scale-embedding`, `--mup`.
 - Loss weights: `--sigreg-e` and `--sigreg-h` set the weights of the 2 SIGReg terms (default 1 each). `--contrastive-weight` (code `092c5df1`) sets the weight of the contrastive loss term over all query tokens (default 4).
+- `--tau` (code `731e47d3`) sets the temperature of the contrastive fraction and of L_rep (default 0.3 for the contrastive loss, 1 for L_align).
+- With the contrastive loss and query tokens, the losses CSV logs the 2 positive pairs (code `b805bb0d`): `cos_forecast` and `cos_latent`, the mean cosine of each pair, and `gap_forecast` and `gap_latent`, the split gap of the numerator to its maximum.
 - `--query-tokens` uses learned query vectors: random blocks of 1 to `--forecast-block` patches cover each window. The default block limit is 12.5 % of the window's patches. L_align and the contrastive loss each have one term over all query tokens.
 - `--window 4096` trains on rows of 4,096 values. From code `76227923` on, the time attention uses a fused kernel at each window, with the same math (`results/window4096/parity_fused.txt`, `results/window4096/memory_speed_fused.txt`).
 - Default settings for all training runs: no DropKey, no time-scale embedding, and the resblock reconstruction head.
