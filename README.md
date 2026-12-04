@@ -96,6 +96,7 @@ All our synthetic data: `--arma-ratio 0.1`. `--batch-size` counts every row of a
 | `--align-weight` | 10 (`align`), 0 (`contrastive`) | the weight of L_align at each horizon. Above 0 with `--loss contrastive`, the loss adds L_align. The pooled term of `--query-tokens` has 4 times this weight |
 | `--rep-weight` | 0.1 | the weight of L_rep (`--loss align` only) |
 | `--sigreg-e`, `--sigreg-h` | 1, 1 | the weights of SIGReg on e and on h |
+| `--tau` | 0.3 (`contrastive`), 1 (`align`) | the temperature of the contrastive fraction and of L_rep. Above 0 |
 | `--contrastive-weight` | 4 | `--loss contrastive --query-tokens`: the weight of the pooled contrastive term, the weight of the 4 horizons of our forecaster. `--contrastive-weight 1 --sigreg-e 0.25 --sigreg-h 0.25` gives the default loss divided by 4 |
 | `--negatives` | all 5 | the negative families to keep, a list of `channels` (the other channels of the row), `times` (the other times of the series), `series` (each time of the other series), `forecasts` (the next forecasts), `rows` (the other rows at the same time). L_rep reads the first 3 |
 | `--horizons` | 4 | our forecaster: the patches ahead that the loss forecasts. 1: the next patch only |
@@ -108,7 +109,7 @@ All our synthetic data: `--arma-ratio 0.1`. `--batch-size` counts every row of a
 each, the pinball loss at each rollout depth, fp32, no muP, a gradient clip of 1, and a guard that
 drops the rows of a step with a NaN or a gradient norm spike. It has no teacher and no latent loss,
 so it refuses `--ema-tau`, `--sigreg-e`, `--sigreg-h`, `--align-weight`, `--rep-weight`,
-`--contrastive-weight`, `--negatives` and `--horizon-weights`.
+`--contrastive-weight`, `--tau`, `--negatives` and `--horizon-weights`.
 
 ### Horizons, channels and the mix of terms
 

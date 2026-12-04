@@ -186,14 +186,14 @@ def positive_parts(f, h, teacher, pad, tau, no_forecast=None):
         fore = F.normalize(f, p=2, dim=-1)[:, :-1]
         pad_f = pad if no_forecast is None else pad | no_forecast
         keep = ~(pad_f[:, :-1] | pad[:, 1:])
-        s_f, s_r = cos(key[:, 1:], fore).double(), cos(anchor_h, key[:, :-1]).double()
+        s_f, s_r = cos(key[:, 1:], fore).float(), cos(anchor_h, key[:, :-1]).float()
         a = (s_f - s_r) / tau
-        small = a.abs() < 1e-6
+        small = a.abs() < 1e-3                          # the series 1/2 + a/8 - a^3/192: below the fp32 rounding
         a_safe = torch.where(small, torch.ones_like(a), a)
-        share = torch.where(small, torch.full_like(a, 0.5), (F.softplus(a_safe) - math.log(2)) / a_safe)
+        share = torch.where(small, 0.5 + a / 8, (F.softplus(a_safe) - math.log(2)) / a_safe)
         parts = {"cos_forecast": s_f, "cos_latent": s_r, "gap_forecast": (1 - s_f) / tau * share,
                  "gap_latent": (1 - s_r) / tau * (1 - share)}
-        return {name: masked_mean(v, keep).float() for name, v in parts.items()}
+        return {name: masked_mean(v, keep) for name, v in parts.items()}
 
 
 def sigreg(z, pad, M=1024, knots=17, chunk=2048):

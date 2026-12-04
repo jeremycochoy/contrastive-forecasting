@@ -57,7 +57,8 @@ PATCH = 16                  # the values of a patch
 HORIZONS = 4                # our forecaster: the patches ahead that the loss forecasts
 # The recipe of each loss. A flag on the command line wins over the value of the recipe. These
 # values are not flags: the precision of the attention, the feed-forward net and the convolution,
-# muP, the EMA teacher, the gradient clip (0: none), and tau of the contrastive term. values: the
+# muP, the EMA teacher and the gradient clip (0: none). tau: the temperature of the contrastive
+# fraction and of L_rep (--tau). values: the
 # Moirai-style baseline of the paper, with 5 patch sizes and their value heads. It reads none of the
 # flags of LATENT_FLAGS.
 _OURS = dict(width=320, encoder_layers=6, forecaster_layers=6, schedule="constant", latent_sphere="true",
@@ -70,7 +71,7 @@ LOSSES = {
                    latent_sphere="false", precision="fp32", mup=False, teacher=False, grad_clip=1.0),
 }
 LATENT_FLAGS = ("ema_tau", "sigreg_e", "sigreg_h", "negatives", "horizon_weights", "align_weight",
-                "rep_weight", "contrastive_weight")
+                "rep_weight", "contrastive_weight", "tau")
 MUP = dict(base_width=64, base_layers=3, init_input=0.3, init_output=0.0)
 EMA_TAU_END = 1.0           # the EMA momentum ramps to 1 over the run
 MIXUP_ALPHA = 0.2
@@ -126,6 +127,8 @@ def parse_args(argv=None):
     p.add_argument("--contrastive-weight", type=float,
                    help="--loss contrastive --query-tokens: the weight of the pooled contrastive term "
                         f"({POOLED_WEIGHT:g}, the weight of the 4 horizons of our forecaster)")
+    p.add_argument("--tau", type=float,
+                   help="the temperature of the contrastive fraction (contrastive: 0.3) and of L_rep (align: 1)")
     p.add_argument("--align-weight", type=float,
                    help="the weight of L_align at each horizon (align: 10). The pooled term of --query-tokens has "
                         f"{POOLED_WEIGHT:g} times this weight")
@@ -190,6 +193,8 @@ def parse_args(argv=None):
         given = ["--" + k.replace("_", "-") for k in LATENT_FLAGS if getattr(a, k) is not None]
         if given:
             p.error(f"--loss values reads no {', '.join(given)}")
+    if a.tau is not None and a.tau <= 0:
+        p.error("--tau is above 0")
     if a.loss == "contrastive" and a.rep_weight is not None:
         p.error("--rep-weight needs --loss align")
     if not set(a.negatives or ()) <= set(L.NEGATIVES):

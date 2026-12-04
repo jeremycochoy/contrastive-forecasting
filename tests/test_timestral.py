@@ -132,12 +132,12 @@ def pooled_objective(loss, monkeypatch, *flags):
     return total, terms, h, teacher, q, active[0]
 
 
-@pytest.mark.parametrize("loss", ["align", "contrastive"])
-def test_the_pooled_loss_is_the_mean_over_the_query_tokens(loss, monkeypatch):
+@pytest.mark.parametrize("loss, tau", [("align", None), ("contrastive", None), ("contrastive", 2.5)])
+def test_the_pooled_loss_is_the_mean_over_the_query_tokens(loss, tau, monkeypatch):
     # The query token of patch p forecasts the teacher latent of patch p. Its terms: L_align, or the fraction of the
     # joint loss with the representation pair of patch p - 1, the other times of the series, and the next query token.
-    total, terms, h, teacher, q, active = pooled_objective(loss, monkeypatch)
-    cos, tau = lambda a, b: F.cosine_similarity(a, b, dim=-1), 0.3
+    total, terms, h, teacher, q, active = pooled_objective(loss, monkeypatch, *(("--tau", str(tau)) if tau else ()))
+    cos, tau = lambda a, b: F.cosine_similarity(a, b, dim=-1), tau or 0.3
     tokens = active.nonzero().view(-1).tolist()   # each patch after the first real patch, here 19 to 63
     assert tokens == list(range(19, 64))
     if loss == "align":
@@ -266,7 +266,8 @@ def test_the_2_gaps_split_the_gap_of_the_numerator_along_the_straight_path():
     # the share of its pair in the numerator along the straight path from (s_f, s_r) to (1, 1).
     g, tau = torch.Generator().manual_seed(0), 0.3
     f, h, teacher = (torch.randn(3, 9, 2, 8, generator=g, dtype=torch.float64) for _ in range(3))
-    f[0, 2], h[0, 2] = teacher[0, 3], teacher[0, 2]     # s_f = s_r = 1: the share is 1/2
+    f[0, 2], h[0, 2] = teacher[0, 3], teacher[0, 2]     # s_f = s_r = 1: both gaps are 0
+    teacher[0, 5], h[0, 5] = teacher[0, 6], f[0, 5]     # s_f = s_r < 1: the share is 1/2
     pad, no_forecast = torch.zeros(3, 9, 2, dtype=torch.bool), torch.zeros(3, 9, 2, dtype=torch.bool)
     pad[1, :3], no_forecast[2, 5] = True, True          # the left padding, a patch with no query token
     parts = L.positive_parts(f, h, teacher, pad, tau, no_forecast)
@@ -283,3 +284,15 @@ def test_the_2_gaps_split_the_gap_of_the_numerator_along_the_straight_path():
     whole = math.log(2) + 1 / tau - torch.logaddexp(s_f / tau, s_r / tau)
     torch.testing.assert_close(parts["gap_forecast"] + parts["gap_latent"], whole[keep].mean().float(),
                                rtol=1e-5, atol=1e-6)
+
+
+def test_tau_sets_the_temperature_of_the_contrastive_fraction_and_of_l_rep(capsys):
+    base = ["--arch", "timestral", "--query-tokens"]
+    assert train.parse_args(base + ["--loss", "contrastive"]).tau == 0.3
+    assert train.parse_args(base + ["--loss", "align"]).tau == 1.0
+    assert train.parse_args(base + ["--loss", "contrastive", "--tau", "2.5"]).tau == 2.5
+    for flags, message in ((base + ["--loss", "contrastive", "--tau", "0"], "--tau is above 0"),
+                           (["--loss", "values", "--tau", "1"], "--loss values reads no --tau")):
+        with pytest.raises(SystemExit):
+            train.parse_args(flags)
+        assert message in capsys.readouterr().err
