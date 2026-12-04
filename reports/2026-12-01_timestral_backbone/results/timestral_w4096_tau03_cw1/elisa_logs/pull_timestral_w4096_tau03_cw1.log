@@ -75,3 +75,11 @@
 2026-12-04T21:48:48Z start: timestral_w4096_tau03_cw1 from cf-513e (64029082), stops 10 25 50 75 100 125 150 166, S3 args --card cf-513 --keep-optimizer 50,55,75,100,125,150,166 --every-save --folder checkpoints --heads, a poll each 600 s, stop file /home/jupyter/cf_runs/cf-513/logs/stop_pull_timestral_w4096_tau03_cw1_r2
 2026-12-04T21:49:08Z poll: 4 scores, 2 heads on elisa, 19 S3 objects
 2026-12-04T21:59:29Z poll: 4 scores, 2 heads on elisa, 19 S3 objects
+2026-12-04T22:09:51Z poll: 4 scores, 2 heads on elisa, 19 S3 objects
+2026-12-04T22:20:19Z poll: 4 scores, 2 heads on elisa, 19 S3 objects
+2026-12-04T22:30:40Z poll: 4 scores, 2 heads on elisa, 19 S3 objects
+2026-12-04T22:40:59Z poll: 4 scores, 2 heads on elisa, 19 S3 objects
+2026-12-04T22:51:20Z poll: 4 scores, 2 heads on elisa, 19 S3 objects
+2026-12-04T23:01:35Z timestral_w4096_tau03_cw1: timestral_w4096_tau03_cw1_50k_resblock_final.pth: in S3, ETag bc0eff63d495ec748ff71950181e15b2 = the box file
+2026-12-04T23:01:54Z poll: 4 scores, 3 heads on elisa, 20 S3 objects
+2026-12-04T23:12:17Z poll: 5 scores, 3 heads on elisa, 20 S3 objects

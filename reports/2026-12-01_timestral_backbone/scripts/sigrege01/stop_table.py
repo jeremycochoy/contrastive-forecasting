@@ -133,7 +133,9 @@ def main():
                               f"GM-CRPS {new[0]['GM-CRPS'] - old[0]['GM-CRPS']:+.4f}")
         rows += ["", f"Same path check, not a second sample: `{a.run}` has the same seed and data as `{a.same_path}`, "
                  "and the same loss up to a scale. Difference at this stop (this run minus "
-                 f"`{a.same_path}`):"] + (checks if checks else ["- no score of both runs at this stop."])
+                 f"`{a.same_path}`):"] + (checks if checks else [
+                     f"- no score of `{a.same_path}` at this stop." if summary(a.run, a.k, "b4")
+                     else "- no score of this run at this stop yet."])
     curves = {r: curve(r) for r in runs + ([a.same_path] if a.same_path else [])}
     shown = [s for s in STOPS if any(s in c for c in curves.values())]
     rows += ["", "Full context curves (GM-MASE / GM-CRPS):", "",

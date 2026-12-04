@@ -15,10 +15,10 @@ Full context curves (GM-MASE / GM-CRPS):
 
 | Run | 10k | 25k | 50k | 75k |
 |---|---|---|---|---|
-| 1 / 0.025 / 0.25, tau 0.3 (stopped at 55,000 steps) | 0.8572 / 0.5890 | 0.8229 / 0.5718 | - | - |
+| 1 / 0.025 / 0.25, tau 0.3 (stopped at 55,000 steps) | 0.8572 / 0.5890 | 0.8229 / 0.5718 | 0.8418 / 0.6157 | - |
 | 4 / 1 / 1, tau 0.3 (reference) | 0.8614 / 0.5918 | 0.8295 / 0.5785 | 0.8510 / 0.5958 | 0.8748 / 0.5981 |
 | 4 / 0.1 / 1, tau 0.3 (stopped at 28,600 steps) | 0.8750 / 0.5962 | 0.8294 / 0.5753 | - | - |
 
 Divergence test (GM-MASE at 50k or later minus the best stop up to it, limit +0.0186):
-- 1 / 0.025 / 0.25, tau 0.3 (stopped at 55,000 steps): best stop so far 25k (0.8229); no stop at 50k or later yet.
+- 1 / 0.025 / 0.25, tau 0.3 (stopped at 55,000 steps): best stop so far 25k (0.8229); 50k: +0.0189 against 25k, diverges.
 - 4 / 1 / 1, tau 0.3 (reference): best stop so far 25k (0.8295); 50k: +0.0215 against 25k, diverges; 75k: +0.0453 against 25k, diverges.
