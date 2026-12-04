@@ -2,7 +2,7 @@
 seed and a fixed batch, to compare 2 code folders (cf#513, run brief round 5: Sol's parity check at the switch).
 
 A copy of scripts/speed/parity_step.py of 0ea3a758 with the update of train.main added: after the backward, AdamW
-loads the optimizer file of the save, takes the lr of the step after the save, and makes one step; then the EMA
+loads the optimizer file of the save, takes the lr of the step after the save, and makes one step. Then the EMA
 update of the teacher. --precision fp32 runs the old code with no bf16: the difference of bf16 and fp32 is the scale
 of the bf16 rounding.
 

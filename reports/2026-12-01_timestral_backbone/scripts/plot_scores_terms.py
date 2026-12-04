@@ -4,7 +4,7 @@
 
 Writes plots/scores_by_term.png and results/scores_by_term.csv: the values of the figure (context "full"),
 then the B4 scores with --context 1024 of the runs that have them (context "1024", not drawn). The column
-score_code gives the code (sha8) of each score of #513; the references of #486 have no code. The lines
+score_code gives the code (sha8) of each score of #513. The references of #486 have no code. The lines
 of #513 use the B4 decode, the decode of the references. Horizons 1 to 4: the query tokens of rounds 1 and 2
 (stopped runs). Horizons 1 to 8: the query tokens in blocks of 1 to 8 patches (round 3). Horizons 1 to 32, window 4,096:
 the same design on rows of 4,096 values, in blocks of 1 to 32 patches (round 4, the full context, decode b4). The scores
