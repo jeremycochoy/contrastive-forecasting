@@ -30,7 +30,7 @@ From 25k to 75k, score changes stay within the noise thresholds for L_align (GM-
 
 ## The window 1,024 runs at their 100k stop
 
-The L_align scores stay inside the noise thresholds from 50k to 100k. For joint loss tau 0.3, both scores worsen at each stop after 10k and exceed dark green (our L_align reference) from 50k onward.
+The L_align score changes stay inside the noise thresholds from 50k to 100k. For joint loss tau 0.3, both scores worsen at each stop after 10k and exceed dark green (our L_align reference) from 50k onward.
 
 ## The parts of the training loss
 
@@ -38,6 +38,7 @@ The L_align scores stay inside the noise thresholds from 50k to 100k. For joint 
 *Weighted parts of the training loss for the window 1,024 runs (top, to 100k) and the window 4,096 runs (bottom, to 80k), with a line at the code switch.*
 
 Each panel stacks the weighted parts, averaged in bins on a logarithmic step scale. L_align is 2 minus 2 times the cosine similarity between the forecast latent and the next-patch teacher latent. L_rep applies InfoNCE to each latent and its teacher latent. The joint loss is one InfoNCE fraction with the forecast pair and the representation pair in the numerator, at the temperature tau 0.3. SIGReg on e and on h is the distance of the patch embeddings e and of the latents h to an isotropic Gaussian.
+
 The window 4,096 parts have the same shape as the window 1,024 parts of the same loss. The L_align level is the same. The joint loss part is about 8 % higher (49.9 against 46.1 near the last stop, `results/loss_parts_binned.csv`). Each part keeps the same level through the code switch.
 
 ## The data check
@@ -156,4 +157,4 @@ The user put a read token on each server: "Give the box a token. We have two tok
 | cf-513b (vast 63711520) | RTX 5090 | Taiwan | 0.6513 | 0.0013 | joint loss tau 0.3, horizons 1 to 8, steps 1 to 8,670 |
 | cf-513c (vast 63723533) | RTX 5090 | South Korea | 0.5044 | 0.0052 | joint loss tau 0.3, horizons 1 to 8, from its 5k save, then joint loss tau 0.3, horizons 1 to 32, window 4,096 |
 
-S3 files (MD5 matches ETag): `manual/cf_runs/cf-513/<run>/ckpt/` holds each save, and `heads/` holds the resblock head of each scored stop only (for each window 4,096 run: 4 head finals for 18 backbones, `results/run5/s3_complete_check.txt`). The runs with horizons 1 to 8 keep the optimizer file of each scored save (`results/run3/s3_pair_check_10k.txt`, `results/run3/s3_pair_check_100k.txt`, `results/run4/s3_pair_check_r2_10k.txt`, `results/run4/s3_pair_check_100k.txt`), and the stopped L_align run keeps its 100k optimizer file (`results/s3_pair_check_100k.txt`). For the window 4,096 runs, `ckpt/` keeps the 75k and 80k optimizer files (`results/run5/s3_complete_check.txt`, `results/run6/s3_complete_check.txt`), so a later session can resume from 80k.
+On S3, `manual/cf_runs/cf-513/<run>/ckpt/` holds each save (MD5 matches ETag). `heads/` holds the resblock head of each scored stop only: for each window 4,096 run, 4 heads for 18 saves (`results/run5/s3_complete_check.txt`). The runs with horizons 1 to 8 keep the optimizer file of each scored save (the S3 pair checks in `results/run3/` and `results/run4/`). The stopped L_align run keeps its 100k optimizer file (`results/s3_pair_check_100k.txt`). For the window 4,096 runs, `ckpt/` keeps the 75k and 80k optimizer files (`results/run5/s3_complete_check.txt`, `results/run6/s3_complete_check.txt`), so a later session can resume from 80k.
