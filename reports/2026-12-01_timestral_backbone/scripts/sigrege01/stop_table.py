@@ -14,7 +14,10 @@ It prints 3 Markdown parts:
   2. The curves: the full context scores of each run at each stop with a score.
   3. The divergence test of the user: a run diverges when its full context GM-MASE at 50k or later is worse than at its
      best stop (up to that stop) by more than 0.0186.
-    python3 stop_table.py <k> [--run timestral_w4096_tau03_sigrege01] [--also <run> ...]
+With --same-path <run>: that run has the same seed and data, and the same loss up to a scale (AdamW does not see the
+scale). Its scores give a check of the same path at a stop (the difference, with no noise verdict), never a second
+sample and never a mean. Its curve is shown, with no divergence test.
+    python3 stop_table.py <k> [--run timestral_w4096_tau03_sigrege01] [--also <run> ...] [--same-path <run>]
 """
 import argparse
 import os
@@ -27,7 +30,7 @@ REF = "timestral_w4096_tau03"
 NOISE = {"GM-MASE": 0.0186, "GM-CRPS": 0.0105}
 LABELS = (("b4", "full (4,096)"), ("b4_c1024", "1,024"))
 STOPS = (10, 25, 50, 75, 100, 125, 150, 166)
-NAMES = {  # the content of each run: the weight of the contrastive term, of SIGReg on e and of SIGReg on h
+NAMES = {  # the content of each run: the weight of the contrastive loss, of SIGReg on e and of SIGReg on h
     "timestral_w4096_tau03": "4 / 1 / 1 (reference)",
     "timestral_w4096_tau03_sigrege01": "4 / 0.1 / 1 (stopped at 28,600 steps)",
     "timestral_w4096_tau03_cw1": "1 / 0.025 / 0.25",
@@ -115,15 +118,26 @@ def main():
     p.add_argument("k", type=int)
     p.add_argument("--run", default="timestral_w4096_tau03_sigrege01")
     p.add_argument("--also", nargs="*", default=[])
+    p.add_argument("--same-path")
     a = p.parse_args()
     runs = [a.run, REF] + a.also
     rows = [f"**{a.k}k stop** of `{a.run}` ({NAMES.get(a.run, a.run)}). Each run is named by its weights: contrastive "
-            "term / SIGReg on e / SIGReg on h.", ""] + stop_part(a.k, a.run, [REF] + a.also)
-    curves = {r: curve(r) for r in runs}
+            "loss / SIGReg on e / SIGReg on h.", ""] + stop_part(a.k, a.run, [REF] + a.also)
+    if a.same_path:
+        checks = []
+        for label, cname in LABELS:
+            new, old = summary(a.run, a.k, label), summary(a.same_path, a.k, label)
+            if new and old:
+                checks.append(f"- {cname}: GM-MASE {new[0]['GM-MASE'] - old[0]['GM-MASE']:+.4f}, "
+                              f"GM-CRPS {new[0]['GM-CRPS'] - old[0]['GM-CRPS']:+.4f}")
+        rows += ["", f"Same path check, not a second sample: `{a.run}` has the same seed and data as `{a.same_path}`, "
+                 "and the same loss up to a scale. Difference at this stop (this run minus "
+                 f"`{a.same_path}`):"] + (checks if checks else ["- no score of both runs at this stop."])
+    curves = {r: curve(r) for r in runs + ([a.same_path] if a.same_path else [])}
     shown = [s for s in STOPS if any(s in c for c in curves.values())]
     rows += ["", "Full context curves (GM-MASE / GM-CRPS):", "",
              "| Run | " + " | ".join(f"{s}k" for s in shown) + " |", "|---|" + "---|" * len(shown)]
-    for r in runs:
+    for r in runs + ([a.same_path] if a.same_path else []):
         cells = [f"{curves[r][s][0]:.4f} / {curves[r][s][1]:.4f}" if s in curves[r] else "-" for s in shown]
         rows.append(f"| {NAMES.get(r, r)} | " + " | ".join(cells) + " |")
     rows += ["", "Divergence test (GM-MASE at 50k or later minus the best stop up to it, limit +0.0186):"]

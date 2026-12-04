@@ -1,4 +1,4 @@
-**25k stop** of `timestral_w4096_tau03_sigrege01` (4 / 0.1 / 1 (stopped at 28,600 steps)). Each run is named by its weights: contrastive term / SIGReg on e / SIGReg on h.
+**25k stop** of `timestral_w4096_tau03_sigrege01` (4 / 0.1 / 1 (stopped at 28,600 steps)). Each run is named by its weights: contrastive loss / SIGReg on e / SIGReg on h.
 
 | Context | Compared run | GM-MASE run | GM-MASE compared | Diff | GM-CRPS run | GM-CRPS compared | Diff |
 |---|---|---|---|---|---|---|---|
