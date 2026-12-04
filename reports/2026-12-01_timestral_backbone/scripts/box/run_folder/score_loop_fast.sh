@@ -11,7 +11,7 @@
 # time on the box: a score starts only when 2 counts 90 s apart find no score.py of any run on the box
 # (run 2 of cf#513 scores next to the last scores of run 1, whose loop does not count). Then it reads
 # score_fast.env again. A score has 3 tries (a later try adds --resume). The result
-# goes to results/score_<save>_<decode>_<sha8>.txt and to the log. The file score_stop ends the loop.
+# goes to results/score_<save>_<label>_<sha8>.txt and to the log. The file score_stop ends the loop.
 #   cd <run folder> && setsid -f nohup bash score_loop_fast.sh >> logs/score_loop_fast.log 2>&1 < /dev/null
 set -uo pipefail
 R="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
