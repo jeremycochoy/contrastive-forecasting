@@ -12,9 +12,8 @@ Each run is named by its weights: contrastive loss / SIGReg on e / SIGReg on h.
    4 / 1 / 1 reference line.
 2. plots/loss_parts_w4096_weights.png: the weighted parts of the training loss for the
    4 contrastive loss runs, averaged in bins on a logarithmic step scale. The y-axis
-   range of the third panel is 1/4 of the range in the first 2 panels, because this run
-   divides the loss of the 4 / 0.1 / 1 run by 4. The fourth panel (the tau 2.5 run) has
-   its own y range, because its contrastive loss has a different size.
+   range of the last 2 panels is 1/4 of the range in the first 2 panels, because the
+   weights of these 2 runs are the weights of the 4 / 0.1 / 1 run divided by 4.
 
 The 3 added hues keep the minimum OKLab color differences (Delta E x 100) against each
 other and against the 4 other hues of the scores figure:
@@ -55,7 +54,7 @@ PARTS = [  # (results folder, file stem, weights, tau, panel title, the switch l
     ("timestral_w4096_tau03_cw1", "timestral_w4096_tau03_cw1", (1, 0.025, 0.25), 0.3,
      "1 / 0.025 / 0.25 (y axis: 1/4)", False),
     ("timestral_w4096_tau25_cw1", "timestral_w4096_tau25_cw1", (1, 0.025, 0.25), 2.5,
-     "1 / 0.025 / 0.25, tau 2.5 (own y axis)", False),
+     "1 / 0.025 / 0.25, tau 2.5 (y axis: 1/4)", False),
 ]
 METRICS = [("mase", "GM-MASE"), ("crps", "GM-CRPS")]
 NOISE = {"mase": 0.0186, "crps": 0.0105}  # the training-noise thresholds of the score table
@@ -98,10 +97,7 @@ def loss_figure():
     xmax = parts[0][2]
     for i, (ax, (binned, keys, last), (_, _, _, _, title, has_switch)) in enumerate(zip(axes, parts, PARTS)):
         LP.panel(ax, binned, keys, f"{title}, to step {last / 1000:.1f}k", xmax, switch if has_switch else None)
-        if i == 3:
-            ax.set_ylim(0, binned[["joint", "sigreg_e", "sigreg_h"]].sum(axis=1).max() * 1.05)
-        else:
-            ax.set_ylim(0, top / 4 if i == 2 else top)
+        ax.set_ylim(0, top / 4 if i >= 2 else top)
     axes[0].set_ylabel("Weighted part of the loss", color=LP.INK2, fontsize=9)
     fig.tight_layout()
     fig.savefig(EXP / "plots" / "loss_parts_w4096_weights.png", dpi=150)
