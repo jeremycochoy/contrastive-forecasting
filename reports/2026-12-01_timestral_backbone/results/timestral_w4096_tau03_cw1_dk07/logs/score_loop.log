@@ -1,1 +1,5 @@
 2026-12-05T13:53:41Z score: start: timestral_w4096_tau03_cw1_dk07, stops 10 25 50 75 100 125 150 166
+2026-12-05T18:04:12Z score: 10k b4 731e47d3: try 1: score.py --backbone /workspace/cf513/timestral_w4096_tau03_cw1_dk07/checkpoints/timestral_w4096_tau03_cw1_dk07_10k.pth --head /workspace/cf513/timestral_w4096_tau03_cw1_dk07/heads/checkpoints/timestral_w4096_tau03_cw1_dk07_10k_resblock_final.pth  --out /workspace/cf513/timestral_w4096_tau03_cw1_dk07/eval/10k/b4_731e47d3/gift_eval_results
+2026-12-05T18:13:14Z score: STOP 10k b4 731e47d3: GM-MASE (97 configs): 0.8521 GM-CRPS (97 configs): 0.5916 
+2026-12-05T18:14:44Z score: 10k b4_c1024 731e47d3: try 1: score.py --backbone /workspace/cf513/timestral_w4096_tau03_cw1_dk07/checkpoints/timestral_w4096_tau03_cw1_dk07_10k.pth --head /workspace/cf513/timestral_w4096_tau03_cw1_dk07/heads/checkpoints/timestral_w4096_tau03_cw1_dk07_10k_resblock_final.pth  --context 1024 --out /workspace/cf513/timestral_w4096_tau03_cw1_dk07/eval/10k/b4_c1024_731e47d3/gift_eval_results
+2026-12-05T18:20:13Z score: STOP 10k b4_c1024 731e47d3: GM-MASE (97 configs): 0.8750 GM-CRPS (97 configs): 0.6023 
