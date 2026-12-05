@@ -48,9 +48,11 @@ From 10k on, the representation pair has a cosine of 0.95 to 0.99 and takes 73 %
 ![](plots/tau_sweep_50k.png)
 *The pull as a function of tau, with the cosines of the 50k save kept the same (`results/pull_check/tau_sweep_50k.json`).*
 
-With the cosines of the 50k save kept the same, the forecast pair has the larger encoder gradient norm above tau 2.35. For this reason, the 1 / 0.025 / 0.25, tau 2.5 run (`timestral_w4096_tau25_cw1`) trains since 2026-12-04 with the command of the 1 / 0.025 / 0.25 run plus `--tau 2.5`. At its 10k stop, its GM-MASE at the full context is 0.8404. This is better than the reference (0.8614, −0.0210, threshold 0.0186) and within the noise of the 1 / 0.025 / 0.25 run at tau 0.3 (0.8572, −0.0168). Its GM-CRPS is 0.5891, within the noise of both (0.5918 and 0.5890). With `--context 1024`, both scores are within the noise of both runs (0.8588 / 0.6068, `results/timestral_w4096_tau25_cw1/stop_10k.md`).
+With the cosines of the 50k save kept the same, the forecast pair has the larger encoder gradient norm above tau 2.35. For this reason, the 1 / 0.025 / 0.25, tau 2.5 run (`timestral_w4096_tau25_cw1`) trains since 2026-12-04 with the command of the 1 / 0.025 / 0.25 run plus `--tau 2.5`. At its 10k stop, its full-context GM-MASE (0.8404) is better than the reference (0.8614, −0.0210, threshold 0.0186). Its 3 other scores are within the noise of the reference and of the 1 / 0.025 / 0.25 run at tau 0.3 (`results/timestral_w4096_tau25_cw1/stop_10k.md`).
 
-The losses CSV of the tau 2.5 run logs the cosine of each pair, on the steps with `mixup_applied == 0`, here in bins of 2,500 steps. The forecast cosine rises to 0.65 (2,500 to 5,000), then falls to 0.51 (20,000 to 22,500). The representation cosine rises from 0.62 (0 to 2,500) to 0.94 (20,000 to 22,500) (`results/timestral_w4096_tau25_cw1/timestral_w4096_tau25_cw1_losses.csv.gz`). At the 20k save, the tau 0.3 run had a forecast cosine of 0.48 to 0.51 and a representation cosine of 0.98 (`results/pull_check/pull_cw1.json`, 2 batches of 16 rows). The 2 measurements use different rows.
+At its 25k stop, its GM-MASE at the full context is 0.8135, within the noise of the reference (0.8295, −0.0160) and of the 1 / 0.025 / 0.25 run at tau 0.3 (0.8229, −0.0094). Its GM-CRPS is 0.5593, better than both (0.5785, −0.0192, and 0.5718, −0.0125, threshold 0.0105). With `--context 1024` (0.8399 / 0.5822), its GM-CRPS is better than the reference (0.5953, −0.0131), and its 3 other differences are within the noise (`results/timestral_w4096_tau25_cw1/stop_25k.md`). At 25k, both full-context scores are within the noise of L_align at window 4,096 (0.8010 / 0.5578, +0.0125 / +0.0015, `results/scores.csv`). Its GM-MASE is also within the noise of our best Timestral-5M training (0.7998, +0.0137, `results/timestral_refs.csv`).
+
+The losses CSV of the tau 2.5 run logs the cosine of each pair, on the steps with `mixup_applied == 0`, here in bins of 2,500 steps. The forecast cosine rises to 0.65 (2,500 to 5,000), then falls to 0.46 (35,000 to 37,500). The representation cosine rises from 0.62 (0 to 2,500) to 0.96 (35,000 to 37,500) (`results/timestral_w4096_tau25_cw1/timestral_w4096_tau25_cw1_losses.csv.gz`). At the 35k save, the tau 0.3 run had a forecast cosine of 0.46 to 0.47 and a representation cosine of 0.99 (`results/pull_check/pull_cw1.json`, 2 batches of 16 rows). The 2 measurements use different rows.
 
 ## The window 1,024 runs at their 100k stop
 
@@ -154,6 +156,7 @@ Each difference is the run's score minus the mean of dark green (2 seeds) at the
 | 1 / 0.025 / 0.25 | 25k | 0.8488 | 0.8568 | −0.0080 | 0.5826 | 0.5953 | −0.0127 |
 | 1 / 0.025 / 0.25 | 50k | 0.8554 | 0.8689 | −0.0135 | 0.6162 | 0.6055 | +0.0107 |
 | 1 / 0.025 / 0.25, tau 2.5 | 10k | 0.8588 | 0.8773 | −0.0185 | 0.6068 | 0.6048 | +0.0020 |
+| 1 / 0.025 / 0.25, tau 2.5 | 25k | 0.8399 | 0.8568 | −0.0169 | 0.5822 | 0.5953 | −0.0131 |
 
 *Scores and differences (the run minus the reference 4 / 1 / 1) with `--context 1024`, at the same stop (`results/timestral_w4096_tau03_sigrege01/scores.csv`, `results/timestral_w4096_tau03_cw1/scores.csv`, `results/timestral_w4096_tau25_cw1/scores.csv`, `results/scores.csv`).*
 
@@ -189,8 +192,8 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 1 --sigreg-e 0.025 --sigreg-h 0.25 --run-name timestral_w4096_tau03_cw1
 
 # code 731e47d3, from step 0: the command of the 1 / 0.025 / 0.25 run plus --tau 2.5.
-# The run trains since 2026-12-04. Its 10k stop scores 0.8404 GM-MASE and 0.5891 GM-CRPS
-# at the full context (results/timestral_w4096_tau25_cw1/stop_10k.md).
+# The run trains since 2026-12-04. Its 25k stop scores 0.8135 GM-MASE and 0.5593 GM-CRPS
+# at the full context (results/timestral_w4096_tau25_cw1/stop_25k.md).
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 1 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --run-name timestral_w4096_tau25_cw1
 ```
 
