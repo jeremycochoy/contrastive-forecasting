@@ -60,7 +60,7 @@ At 100k, its last stop, its full-context GM-MASE is 0.0355 above its 25k score (
 
 The 2 losses files of the tau 2.5 run log the cosine of each pair, on the steps with `mixup_applied == 0`, here in bins of 2,500 steps. The forecast cosine rises to 0.65 (2,500 to 5,000), then falls to 0.42 in the last complete bin (97,500 to 100,000). The representation cosine rises from 0.62 (0 to 2,500) to 0.98 in the same bin (`results/timestral_w4096_tau25_cw1/timestral_w4096_tau25_cw1_losses.csv.gz` and `timestral_w4096_tau25_cw1_r2_losses.csv.gz`). At the 50k save, the tau 0.3 run had a forecast cosine of 0.44 to 0.46 and a representation cosine of 0.99 (`results/pull_check/pull_cw1.json`, 2 batches of 16 rows). The 2 measurements use different rows.
 
-The 1 / 0.025 / 0.25, DropKey 0.7 run (`timestral_w4096_tau03_cw1_dk07`) trains since 2026-12-05 with the command of the 1 / 0.025 / 0.25 run plus `--dropkey 0.7`. DropKey is the only change against that run, which diverges at 50k. The run has no scores yet. Its seed and its data rows are the same as in the 1 / 0.025 / 0.25 run, but the GPU draws of the SIGReg projections and of the sign flips differ from step 1 on, because the DropKey mask draws before them (`results/timestral_w4096_tau03_cw1_dk07/first_rows_check.txt`).
+The 1 / 0.025 / 0.25, DropKey 0.7 run (`timestral_w4096_tau03_cw1_dk07`) trains since 2026-12-05 with the command of the 1 / 0.025 / 0.25 run plus `--dropkey 0.7`. That run diverges at 50k. The run has no scores yet. Its seed and its data rows are the same as in the 1 / 0.025 / 0.25 run. From step 1 on, the random SIGReg projections and the random sign flips differ from that run, because the code draws the DropKey mask on the GPU before them (`results/timestral_w4096_tau03_cw1_dk07/first_rows_check.txt`).
 
 ## The window 1,024 runs at their 100k stop
 
@@ -251,7 +251,7 @@ The user put a read token on each server: "Give the box a token. We have two tok
 | cf-513 (vast 63561833) | RTX 5090 | South Korea | 0.5044 | 0.0052 | the 2 stopped runs, then L_align, horizons 1 to 8, then L_align, horizons 1 to 32, window 4,096 |
 | cf-513b (vast 63711520) | RTX 5090 | Taiwan | 0.6513 | 0.0013 | contrastive loss tau 0.3, horizons 1 to 8, steps 1 to 8,670 |
 | cf-513c (vast 63723533) | RTX 5090 | South Korea | 0.5044 | 0.0052 | contrastive loss tau 0.3, horizons 1 to 8, from its 5k save, then contrastive loss tau 0.3, horizons 1 to 32, window 4,096 |
-| cf-513e (vast 64029082) | RTX 5090 | Virginia | 0.6167 | 0.0026 | the 4 / 0.1 / 1 run, then the 1 / 0.025 / 0.25 run, then the 1 / 0.025 / 0.25, tau 2.5 run, then the 1 / 0.025 / 0.25, DropKey 0.7 run (the weights contrastive loss / SIGReg on e / SIGReg on h) |
+| cf-513e (vast 64029082) | RTX 5090 | Virginia | 0.6167 | 0.0026 | the 4 / 0.1 / 1 run (the weights contrastive loss / SIGReg on e / SIGReg on h), then the 1 / 0.025 / 0.25 run, then the 1 / 0.025 / 0.25, tau 2.5 run, then the 1 / 0.025 / 0.25, DropKey 0.7 run |
 
 *The cf-513e prices come from `results/timestral_w4096_tau03_sigrege01/elisa_logs/download_rate_cf-513e.log`.*
 
