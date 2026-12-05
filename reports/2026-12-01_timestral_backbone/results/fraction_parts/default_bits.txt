@@ -1,0 +1,8 @@
+old code: 731e47d3 (the code before round 8, /home/jupyter/cf_runs/cf-513/round8/code_old)
+new code: 7b60af6a (the worktree with the loss.py and train.py of 7b60af6a)
+align: 3 rows, 14 old columns equal as text: True; weights equal: True; AdamW state equal: True; new columns: none
+contrastive: 3 rows, 12 old columns equal as text: True; weights equal: True; AdamW state equal: True; new columns: none
+values: 3 rows, 10 old columns equal as text: True; weights equal: True; AdamW state equal: True; new columns: none
+additions: 3 rows, 24 old columns equal as text: True; weights equal: True; AdamW state equal: True; new columns: none
+timestral_align: 3 rows, 11 old columns equal as text: True; weights equal: True; AdamW state equal: True; new columns: none
+timestral_contrastive: 3 rows, 13 old columns equal as text: True; weights equal: True; AdamW state equal: True; new columns: l_floor, gap_negatives
