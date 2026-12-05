@@ -1,0 +1,18 @@
+timestral_w4096_tau25_cw20, the first 400 logged steps (code 151f228f)
+columns: step, loss, hf_rows_consumed, synth_rows_consumed, mixup_applied, ema_tau, l_joint, cos_forecast, cos_latent, gap_forecast, gap_latent, l_floor, gap_negatives, sigreg_e, sigreg_h
+largest |loss - (20 x l_joint + 0.025 x sigreg_e + 0.25 x sigreg_h)| over these steps: 4.51e-05
+largest |l_joint - (l_floor + gap_forecast + gap_latent + gap_negatives)| over these steps: 3.49e-06
+non-finite values in these 6 columns: 0
+cos_forecast  min -0.048915, max 0.623095, step 1 -0.0487846, last 0.589522
+cos_latent    min 0.750086, max 0.999989, step 1 0.999989, last 0.757145
+gap_forecast  min 0.072900, max 0.187871, step 1 0.187857, last 0.079308
+gap_latent    min 0.000002, max 0.050378, step 1 2.33847e-06, last 0.0491445
+l_floor       min 14.186514, max 15.161494, step 1 15.106, last 14.4657
+gap_negatives min -0.020935, max 0.092698, step 1 0.0925939, last -0.0162289
+step 1 against timestral_w4096_tau25_cw1 (weight 1; the same code numbers, seed, data and tau; the weight acts from the first update on):
+  l_joint      weight 20: 15.386483192443848, weight 1: 15.386483192443848
+  sigreg_e     weight 20: 60.97401428222656, weight 1: 60.97401428222656
+  sigreg_h     weight 20: 8.36941146850586, weight 1: 8.36941146850586
+  cos_forecast weight 20: -0.04878462105989456, weight 1: -0.04878462105989456
+  cos_latent   weight 20: 0.9999894499778748, weight 1: 0.9999894499778748
+Note: gap_negatives is below 0 when the negatives have cosines below 0 (the denominator is then below its floor).

@@ -1,0 +1,9 @@
+2026-12-05T22:20:31Z order of the user (run_tau25_ema0_brief.md, the change of the orchestrator at 21:04 UTC, run_tau25_cw20_brief.md): stop the trainer of timestral_w4096_tau03_cw1_dk07 right after its 50k save, by PID; checks done (S3 pair check of the 50k save)
+2026-12-05T22:20:31Z now: [  50200] loss=12.7213  lr=0.001  2.68 steps/s  step=373ms  
+2026-12-05T22:20:31Z stop file written (supervise.sh starts no new trainer)
+2026-12-05T22:20:31Z SIGTERM to the trainer 43960
+2026-12-05T22:20:51Z the trainer 43960 ended
+2026-12-05T22:20:51Z stop_at.sh 43987 stopped (it waited for the 166k save)
+2026-12-05T22:20:31Z supervise: the trainer ended with code 143
+2026-12-05T22:20:31Z supervise: stop file, end
+2026-12-05T22:21:56Z processes: trainer 0, heads 1; 2026-12-05T22:19:42Z heads: 50k: try 1: train_head.py --backbone /workspace/cf513/timestral_w4096_tau03_cw1_dk07/checkpo

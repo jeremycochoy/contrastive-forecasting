@@ -14,7 +14,7 @@
 #      the runner scripts (waiters, box queries).
 # No .pth file and no token.
 #   bash collect.sh [timestral_w4096_tau03_sigrege01 | timestral_w4096_tau03_cw1 | timestral_w4096_tau25_cw1 |
-#                    timestral_w4096_tau03_cw1_dk07]
+#                    timestral_w4096_tau03_cw1_dk07 | timestral_w4096_tau25_cw20]
 set -euo pipefail
 CF="${CF:-/home/jupyter/cf_runs/cf-513}"
 RUN="${1:-timestral_w4096_tau03_sigrege01}"
@@ -25,7 +25,7 @@ DEST="$EXP/results/$RUN"
 REF_CSV=("$EXP/results/run6/timestral_w4096_tau03_losses.csv.gz" "$EXP/results/run6/timestral_w4096_tau03_r2_losses.csv.gz")
 csvs() { ls "$CF/$1"/checkpoints/"$1"_losses.csv "$CF/$1"/checkpoints/"$1"_r[0-9]*_losses.csv 2> /dev/null || true; }
 weights_of() {  # the weights of the contrastive loss, of SIGReg on e and of SIGReg on h of a run
-  case "$1" in timestral_w4096_tau03) echo 4,1,1 ;; *_sigrege01) echo 4,0.1,1 ;; *_cw1 | *_cw1_dk07) echo 1,0.025,0.25 ;; esac
+  case "$1" in timestral_w4096_tau03) echo 4,1,1 ;; *_sigrege01) echo 4,0.1,1 ;; *_cw1 | *_cw1_dk07) echo 1,0.025,0.25 ;; *_cw20) echo 20,0.025,0.25 ;; esac
 }
 # SAME: a run on the same path (same seed, data and loss up to a scale): a check, not a second sample.
 # ALSO: another run to compare, with the noise verdicts.
@@ -34,6 +34,7 @@ case "$RUN" in
   timestral_w4096_tau03_cw1) SAME=("$S1"); ALSO=(); LOGS=("$CF/logs/snapshot_092c5df1.log") ;;
   timestral_w4096_tau25_cw1) SAME=(); ALSO=(timestral_w4096_tau03_cw1); LOGS=("$CF/logs/snapshot_731e47d3.log") ;;
   timestral_w4096_tau03_cw1_dk07) SAME=(); ALSO=(timestral_w4096_tau03_cw1); LOGS=("$CF/logs/snapshot_731e47d3.log") ;;
+  timestral_w4096_tau25_cw20) SAME=(); ALSO=(timestral_w4096_tau25_cw1); LOGS=("$CF/logs/snapshot_151f228f.log") ;;
   *) echo "unknown run $RUN"; exit 2 ;;
 esac
 W=$(weights_of "$RUN")
