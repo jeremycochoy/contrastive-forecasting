@@ -8,9 +8,9 @@ padding of the stream and the anchors whose next patch starts the statistics of 
   channels of the row (channels, xx), the other times of the series (times, hh) and each time of
   the other series (series, xs).
 - The single contrastive loss: one InfoNCE fraction for each depth, with the forecast pair and
-  the representation pair in the numerator (docs of the paper, Section "joint loss"). It adds 2
-  negative families: the next forecasts (forecasts, zy) and the other rows at the same time
-  (rows, cross-batch).
+  the representation pair in the numerator (docs of the paper, Section "joint loss"), or the
+  forecast pair only (train.py --representation-pair false). It adds 2 negative families: the
+  next forecasts (forecasts, zy) and the other rows at the same time (rows, cross-batch).
 - SIGReg: the distance of the latents to an isotropic Gaussian, on random projections.
 """
 import math
@@ -140,15 +140,17 @@ def align_loss(f, teacher, pad):
     return masked_mean(2.0 - 2.0 * cos(f[:, :-1], target[:, 1:].detach()), ~pad[:, :-1])
 
 
-def contrastive_losses(f, h, teacher, rollout, pad, tau=0.3, negatives=NEGATIVES, no_forecast=None):
+def contrastive_losses(f, h, teacher, rollout, pad, tau=0.3, negatives=NEGATIVES, no_forecast=None, rep_pair=True,
+                       return_floor=False):
     """The single contrastive loss: [L_0, .., L_k], one fraction for each depth. The
-    positives: the forecast pair (f^(j)_t, h^T_{t+1+j}) and the representation pair
+    positives: the forecast pair (f^(j)_t, h^T_{t+1+j}) and, if ``rep_pair``, the representation pair
     (h_t, h^T_t). The negatives: the kept families of NEGATIVES. ``no_forecast`` [B, T, C]: the
-    anchors t with no forecast f_t, for an f with no rollout (the query tokens), or None."""
+    anchors t with no forecast f_t, for an f with no rollout (the query tokens), or None.
+    ``return_floor``: also return the floor of L_0 and its negatives part (floor_parts)."""
     anchor_h = F.normalize(h, p=2, dim=-1)[:, :-1]
     teacher = F.normalize(teacher.detach(), p=2, dim=-1)
     negs_h = h_negatives(anchor_h, teacher, pad, tau, negatives, key_first=True)
-    log_rep = cos(anchor_h, teacher[:, :-1]) / tau
+    log_rep = cos(anchor_h, teacher[:, :-1]) / tau if rep_pair else None
     log_neg_h = [torch.logsumexp(torch.stack(negs_h), dim=0)] if negs_h else []
     copies = []
     for j, f_j in enumerate([f] + list(rollout)):
@@ -160,7 +162,7 @@ def contrastive_losses(f, h, teacher, rollout, pad, tau=0.3, negatives=NEGATIVES
         anchor, drop = fore[:, :-1], pad_f[:, :-1] | pad_h[:, 1:]
         steps = anchor.shape[1]
         log_f = cos(key[:, 1:], anchor) / tau
-        pos = torch.stack([log_f, log_rep[:, :steps]])
+        pos = torch.stack([log_f, log_rep[:, :steps]]) if rep_pair else log_f.unsqueeze(0)
         negs = [n[:, :steps] for n in log_neg_h]
         if "forecasts" in negatives:
             negs.append(zy_lse(fore[:, 1:], anchor, pad_f[:, 1:], tau))
@@ -170,29 +172,69 @@ def contrastive_losses(f, h, teacher, rollout, pad, tau=0.3, negatives=NEGATIVES
         total = torch.logsumexp(negs, dim=0, keepdim=True)
         log_denom = torch.logsumexp(torch.cat([pos, total.expand_as(log_f).unsqueeze(0)]), dim=0)
         copies.append(masked_mean(log_denom - torch.logsumexp(pos, dim=0), ~drop))
-    return copies
+        if j == 0 and return_floor:
+            floor = floor_parts(log_denom, ~drop, negative_counts(pad, pad_f, negatives), len(pos), tau)
+    return (copies, floor) if return_floor else copies
 
 
-def positive_parts(f, h, teacher, pad, tau, no_forecast=None):
+def negative_counts(pad, pad_f, negatives=NEGATIVES):
+    """[B, T-1, C]: the count of the negatives of each anchor t of the fraction of depth 0, in the kept families, with
+    the masks of h_negatives (key_first), zy_lse and cross_batch_lse. ``pad_f``: pad and the anchors with no forecast.
+    The counts come from the masks only, thus the GPU does almost no work and no step waits for it."""
+    real, real_f = (~pad).long(), (~pad_f).long()
+    real_x, times = real[:, :-1], real.sum(1, keepdim=True)      # times [B, 1, C]: the real times of each series
+    count = torch.zeros_like(real_x)
+    if "channels" in negatives:
+        count = count + real_x * (real_x.sum(2, keepdim=True) - 1)
+    if "times" in negatives:
+        count = count + times - real_x
+    if "series" in negatives:
+        count = count + times.sum(0, keepdim=True) - times
+    if "forecasts" in negatives:
+        count = count + real_f[:, 1:].sum(2, keepdim=True)
+    if "rows" in negatives:
+        count = count + real[:, 1:].sum(0, keepdim=True) - real[:, 1:]
+    return count
+
+
+def floor_parts(log_denom, keep, counts, positives, tau):
+    """The 2 parts of the negatives of a fraction, for the losses CSV only (no gradient). K: the count of the negatives
+    of an anchor, the sum of ``counts`` (negative_counts) over the kept anchors of its time and channel, as the
+    denominator pools them. P: ``positives``, the count of the positive pairs. l_floor: the mean of the fraction with
+    each positive pair at cosine 1 and each negative at cosine 0, log(1 + K e^(-1/tau) / P). gap_negatives: the mean
+    of log_denom - log(P e^(1/tau) + K), the negatives above the floor. Thus the fraction is l_floor + gap_negatives +
+    the gap of the numerator to its maximum (gap_forecast + gap_latent of positive_parts)."""
+    with torch.no_grad():
+        pooled = (counts * keep).sum(0, keepdim=True).to(log_denom.dtype)
+        floor = torch.log1p(pooled * (math.exp(-1 / tau) / positives)).expand_as(log_denom)
+        above = log_denom - (1 / tau + math.log(positives)) - floor
+        return {"l_floor": masked_mean(floor, keep), "gap_negatives": masked_mean(above, keep)}
+
+
+def positive_parts(f, h, teacher, pad, tau, no_forecast=None, rep_pair=True):
     """The 2 positive pairs of the contrastive fraction with no rollout, for the losses CSV only (no
     gradient). cos_forecast and cos_latent: the mean cosines s_f of the forecast pair and s_r of the
     representation pair. gap_forecast + gap_latent = the mean of log(2 e^(1/tau)) - log(e^(s_f/tau) +
     e^(s_r/tau)): the gap of the numerator to its maximum, both cosines at 1. The 2 gaps split it along the
     straight path from (s_f, s_r) to (1, 1): on it, the share of the forecast pair in the numerator has
-    the mean (softplus(a) - log 2) / a, a = (s_f - s_r) / tau. The anchors and the masks are those of
-    contrastive_losses."""
+    the mean (softplus(a) - log 2) / a, a = (s_f - s_r) / tau. With no representation pair (``rep_pair``
+    False), the numerator is e^(s_f/tau): gap_forecast = (1 - s_f) / tau and gap_latent = 0. The anchors and
+    the masks are those of contrastive_losses."""
     with torch.no_grad():
         anchor_h, key = F.normalize(h, p=2, dim=-1)[:, :-1], F.normalize(teacher, p=2, dim=-1)
         fore = F.normalize(f, p=2, dim=-1)[:, :-1]
         pad_f = pad if no_forecast is None else pad | no_forecast
         keep = ~(pad_f[:, :-1] | pad[:, 1:])
         s_f, s_r = cos(key[:, 1:], fore).float(), cos(anchor_h, key[:, :-1]).float()
-        a = (s_f - s_r) / tau
-        small = a.abs() < 1e-3                          # the series 1/2 + a/8 - a^3/192: below the fp32 rounding
-        a_safe = torch.where(small, torch.ones_like(a), a)
-        share = torch.where(small, 0.5 + a / 8, (F.softplus(a_safe) - math.log(2)) / a_safe)
-        parts = {"cos_forecast": s_f, "cos_latent": s_r, "gap_forecast": (1 - s_f) / tau * share,
-                 "gap_latent": (1 - s_r) / tau * (1 - share)}
+        parts = {"cos_forecast": s_f, "cos_latent": s_r}
+        if rep_pair:
+            a = (s_f - s_r) / tau
+            small = a.abs() < 1e-3                          # the series 1/2 + a/8 - a^3/192: below the fp32 rounding
+            a_safe = torch.where(small, torch.ones_like(a), a)
+            share = torch.where(small, 0.5 + a / 8, (F.softplus(a_safe) - math.log(2)) / a_safe)
+            parts.update(gap_forecast=(1 - s_f) / tau * share, gap_latent=(1 - s_r) / tau * (1 - share))
+        else:
+            parts.update(gap_forecast=(1 - s_f) / tau, gap_latent=torch.zeros_like(s_r))
         return {name: masked_mean(v, keep) for name, v in parts.items()}
 
 
