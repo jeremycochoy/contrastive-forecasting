@@ -32,7 +32,7 @@ At 50k, the 1 / 0.025 / 0.25 run diverges. Its full-context GM-MASE is 0.0189 ab
 The reference (4 / 1 / 1) is the window 4,096 contrastive loss run. The band extends one noise threshold (0.0186 GM-MASE, 0.0105 GM-CRPS) above and below the 4 / 1 / 1 line (`results/score_table.txt`). The 4 / 0.1 / 1 run starts at step 0 with the reference command plus `--sigreg-e 0.1`. The scores of this run end at the 25k save.
 
 ![](plots/loss_parts_w4096_weights.png)
-*Weighted parts of the training loss for the 4 contrastive loss runs (`results/<run>/loss_parts.txt`).*
+*Weighted parts of the training loss for the 5 contrastive loss runs (`results/<run>/loss_parts.txt`).*
 
 The 1 / 0.025 / 0.25 run starts at step 0 and uses the loss of the 4 / 0.1 / 1 run divided by 4. The largest relative difference in the contrastive loss of the 2 runs is 1.24e-3 through step 28,670, the last step of the 4 / 0.1 / 1 run (`results/timestral_w4096_tau03_cw1/same_steps_vs_timestral_w4096_tau03_sigrege01.txt`). At 10k and 25k, the score differences (1 / 0.025 / 0.25 minus 4 / 0.1 / 1) stay within the noise thresholds at the full context and with `--context 1024` (`results/timestral_w4096_tau03_cw1/scores.csv`, `results/timestral_w4096_tau03_sigrege01/scores.csv`).
 
