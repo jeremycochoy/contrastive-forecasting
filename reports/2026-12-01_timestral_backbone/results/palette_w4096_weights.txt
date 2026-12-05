@@ -32,6 +32,4 @@ All pairs:
 #257de0 #0000ee  normal 20.9  CVD 13.7  (Our best Timestral-5M training / 1 / 0.025 / 0.25, tau 2.5)
 
 Every pair clears both floors. The preview hue #00a0c8 failed against #257de0 (normal 11.1) and is
-not used. A preview check of #0000ee against #040f93 gave CVD 6.1, but the validator gives
-CVD 15.8 (and normal 15.3) for this pair. Each run also has its own marker, and the tau 2.5 run
-also has a dashed line.
+not used. Each run also has its own marker, and the tau 2.5 run also has a dashed line.
