@@ -173,6 +173,29 @@ def contrastive_losses(f, h, teacher, rollout, pad, tau=0.3, negatives=NEGATIVES
     return copies
 
 
+def positive_parts(f, h, teacher, pad, tau, no_forecast=None):
+    """The 2 positive pairs of the contrastive fraction with no rollout, for the losses CSV only (no
+    gradient). cos_forecast and cos_latent: the mean cosines s_f of the forecast pair and s_r of the
+    representation pair. gap_forecast + gap_latent = the mean of log(2 e^(1/tau)) - log(e^(s_f/tau) +
+    e^(s_r/tau)): the gap of the numerator to its maximum, both cosines at 1. The 2 gaps split it along the
+    straight path from (s_f, s_r) to (1, 1): on it, the share of the forecast pair in the numerator has
+    the mean (softplus(a) - log 2) / a, a = (s_f - s_r) / tau. The anchors and the masks are those of
+    contrastive_losses."""
+    with torch.no_grad():
+        anchor_h, key = F.normalize(h, p=2, dim=-1)[:, :-1], F.normalize(teacher, p=2, dim=-1)
+        fore = F.normalize(f, p=2, dim=-1)[:, :-1]
+        pad_f = pad if no_forecast is None else pad | no_forecast
+        keep = ~(pad_f[:, :-1] | pad[:, 1:])
+        s_f, s_r = cos(key[:, 1:], fore).float(), cos(anchor_h, key[:, :-1]).float()
+        a = (s_f - s_r) / tau
+        small = a.abs() < 1e-3                          # the series 1/2 + a/8 - a^3/192: below the fp32 rounding
+        a_safe = torch.where(small, torch.ones_like(a), a)
+        share = torch.where(small, 0.5 + a / 8, (F.softplus(a_safe) - math.log(2)) / a_safe)
+        parts = {"cos_forecast": s_f, "cos_latent": s_r, "gap_forecast": (1 - s_f) / tau * share,
+                 "gap_latent": (1 - s_r) / tau * (1 - share)}
+        return {name: masked_mean(v, keep) for name, v in parts.items()}
+
+
 def sigreg(z, pad, M=1024, knots=17, chunk=2048):
     """SIGReg of the real latents z [B, T, C, K] at the scale 1 / sqrt(K): the distance of the
     characteristic function of M random projections to that of N(0, 1/K). The fused kernel

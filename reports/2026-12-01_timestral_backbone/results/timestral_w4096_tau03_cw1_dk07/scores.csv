@@ -1,0 +1,3 @@
+run,stop_k,decode,score_sha,gm_mase,gm_crps,configs,short_gm_mase,short_gm_crps,medium_gm_mase,medium_gm_crps,long_gm_mase,long_gm_crps
+timestral_w4096_tau03_cw1_dk07,10,b4,731e47d3,0.8521,0.5916,97,0.8233,0.6134,0.8753,0.5702,0.9076,0.5583
+timestral_w4096_tau03_cw1_dk07,10,b4_c1024,731e47d3,0.875,0.6023,97,0.8288,0.6154,0.9261,0.595,0.953,0.5765

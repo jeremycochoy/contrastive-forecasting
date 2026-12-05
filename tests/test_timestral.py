@@ -111,12 +111,12 @@ def latents(model, x):
     return h[:, :, 0], TB.key_validity(pad[:, :, 0])
 
 
-def pooled_objective(loss, monkeypatch):
+def pooled_objective(loss, monkeypatch, *flags):
     """(total, terms, h, h^T, q, active) of one step of the latent loss with the query tokens, on one row with left
     padding: the negatives of the other rows and of the other channels are empty. q [T, H]: the query tokens of the
     forecast blocks of the step."""
     args = train.parse_args(["--arch", "timestral", "--query-tokens", "--loss", loss, "--width", "32", "--heads", "2",
-                             "--encoder-layers", "1", "--forecaster-layers", "1", "--device", "cpu"])
+                             "--encoder-layers", "1", "--forecaster-layers", "1", "--device", "cpu", *flags])
     torch.manual_seed(0)
     model, _ = train.build(args, torch.device("cpu"))
     blocks, sample = [], TB.sample_blocks
@@ -132,12 +132,12 @@ def pooled_objective(loss, monkeypatch):
     return total, terms, h, teacher, q, active[0]
 
 
-@pytest.mark.parametrize("loss", ["align", "contrastive"])
-def test_the_pooled_loss_is_the_mean_over_the_query_tokens(loss, monkeypatch):
+@pytest.mark.parametrize("loss, tau", [("align", None), ("contrastive", None), ("contrastive", 2.5)])
+def test_the_pooled_loss_is_the_mean_over_the_query_tokens(loss, tau, monkeypatch):
     # The query token of patch p forecasts the teacher latent of patch p. Its terms: L_align, or the fraction of the
     # joint loss with the representation pair of patch p - 1, the other times of the series, and the next query token.
-    total, terms, h, teacher, q, active = pooled_objective(loss, monkeypatch)
-    cos, tau = lambda a, b: F.cosine_similarity(a, b, dim=-1), 0.3
+    total, terms, h, teacher, q, active = pooled_objective(loss, monkeypatch, *(("--tau", str(tau)) if tau else ()))
+    cos, tau = lambda a, b: F.cosine_similarity(a, b, dim=-1), tau or 0.3
     tokens = active.nonzero().view(-1).tolist()   # each patch after the first real patch, here 19 to 63
     assert tokens == list(range(19, 64))
     if loss == "align":
@@ -147,14 +147,20 @@ def test_the_pooled_loss_is_the_mean_over_the_query_tokens(loss, monkeypatch):
         torch.testing.assert_close(total, 40 * terms["l_align"] + 0.1 * terms["l_rep"] + terms["sigreg_e"]
                                    + terms["sigreg_h"])
         return
-    fractions = []
+    fractions, cosines, gaps = [], [], []
     for p in tokens:
         pos = torch.stack([cos(q[p], teacher[p]), cos(h[p - 1], teacher[p - 1])]) / tau
         negs = [cos(h[p - 1], teacher[t]) / tau for t in range(18, 64) if t != p - 1]
         negs += [cos(q[p + 1], q[p]) / tau] if p + 1 < 64 else []
         fractions.append(torch.logsumexp(torch.cat([pos, torch.stack(negs)]), 0) - torch.logsumexp(pos, 0))
-    assert set(terms) == {"l_joint", "sigreg_e", "sigreg_h"}
+        cosines.append(pos * tau)
+        gaps.append(math.log(2) + 1 / tau - torch.logsumexp(pos, 0))
+    assert set(terms) == {"l_joint", "cos_forecast", "cos_latent", "gap_forecast", "gap_latent", "sigreg_e", "sigreg_h"}
     torch.testing.assert_close(terms["l_joint"], torch.stack(fractions).mean(), rtol=1e-5, atol=1e-6)
+    cos_forecast, cos_latent = torch.stack(cosines).mean(0)
+    torch.testing.assert_close(terms["cos_forecast"], cos_forecast, rtol=1e-5, atol=1e-6)
+    torch.testing.assert_close(terms["cos_latent"], cos_latent, rtol=1e-5, atol=1e-6)
+    torch.testing.assert_close(terms["gap_forecast"] + terms["gap_latent"], torch.stack(gaps).mean(), rtol=1e-5, atol=1e-6)
     torch.testing.assert_close(total, 4 * terms["l_joint"] + terms["sigreg_e"] + terms["sigreg_h"])
 
 
@@ -234,3 +240,59 @@ def test_the_head_targets_of_the_timestral_input_block():
     torch.testing.assert_close(values[1, 45], torch.asinh((x[1, 45 * 16:46 * 16, 0] - loc) / scale))
     assert bool(keep[1, 45].all()) and bool(keep[1, 5].all())
     assert not bool(keep[1, 4].any()) and not bool(keep[0, 17].any())   # no query token, and the left padding
+
+
+def test_the_contrastive_weight_sets_the_weight_of_the_pooled_contrastive_term(monkeypatch):
+    # 1 x contrastive + 0.025 x SIGReg on e + 0.25 x SIGReg on h is the loss of 4, 0.1 and 1, divided by 4.
+    old_total, old_terms = pooled_objective("contrastive", monkeypatch, "--sigreg-e", "0.1")[:2]
+    total, terms = pooled_objective("contrastive", monkeypatch, "--contrastive-weight", "1", "--sigreg-e", "0.025",
+                                    "--sigreg-h", "0.25")[:2]
+    for name in ("l_joint", "sigreg_e", "sigreg_h"):
+        torch.testing.assert_close(terms[name], old_terms[name])
+    torch.testing.assert_close(total, terms["l_joint"] + 0.025 * terms["sigreg_e"] + 0.25 * terms["sigreg_h"])
+    torch.testing.assert_close(4 * total, old_total)
+
+
+@pytest.mark.parametrize("flags", [["--loss", "align", "--query-tokens"], ["--loss", "contrastive"],
+                                   ["--loss", "values", "--query-tokens"]])
+def test_the_contrastive_weight_needs_the_pooled_contrastive_term(flags, capsys):
+    with pytest.raises(SystemExit):
+        train.parse_args(["--arch", "timestral", "--contrastive-weight", "1", *flags])
+    assert "--contrastive-weight needs --loss contrastive and --query-tokens" in capsys.readouterr().err
+
+
+def test_the_2_gaps_split_the_gap_of_the_numerator_along_the_straight_path():
+    # gap_forecast + gap_latent = log(2 e^(1/tau)) - log(e^(s_f/tau) + e^(s_r/tau)), and each gap is the integral of
+    # the share of its pair in the numerator along the straight path from (s_f, s_r) to (1, 1).
+    g, tau = torch.Generator().manual_seed(0), 0.3
+    f, h, teacher = (torch.randn(3, 9, 2, 8, generator=g, dtype=torch.float64) for _ in range(3))
+    f[0, 2], h[0, 2] = teacher[0, 3], teacher[0, 2]     # s_f = s_r = 1: both gaps are 0
+    teacher[0, 5], h[0, 5] = teacher[0, 6], f[0, 5]     # s_f = s_r < 1: the share is 1/2
+    pad, no_forecast = torch.zeros(3, 9, 2, dtype=torch.bool), torch.zeros(3, 9, 2, dtype=torch.bool)
+    pad[1, :3], no_forecast[2, 5] = True, True          # the left padding, a patch with no query token
+    parts = L.positive_parts(f, h, teacher, pad, tau, no_forecast)
+    n = lambda x: F.normalize(x, dim=-1)
+    s_f, s_r = (n(teacher)[:, 1:] * n(f)[:, :-1]).sum(-1), (n(h)[:, :-1] * n(teacher)[:, :-1]).sum(-1)
+    keep = ~((pad | no_forecast)[:, :-1] | pad[:, 1:])
+    t = (torch.arange(4000, dtype=torch.float64) + 0.5) / 4000
+    on_path = lambda s: s.unsqueeze(-1) + t * (1 - s.unsqueeze(-1))
+    share = torch.sigmoid((on_path(s_f) - on_path(s_r)) / tau).mean(-1)
+    expected = {"cos_forecast": s_f, "cos_latent": s_r, "gap_forecast": (1 - s_f) / tau * share,
+                "gap_latent": (1 - s_r) / tau * (1 - share)}
+    for name, v in expected.items():
+        torch.testing.assert_close(parts[name], v[keep].mean().float(), rtol=1e-5, atol=1e-6)
+    whole = math.log(2) + 1 / tau - torch.logaddexp(s_f / tau, s_r / tau)
+    torch.testing.assert_close(parts["gap_forecast"] + parts["gap_latent"], whole[keep].mean().float(),
+                               rtol=1e-5, atol=1e-6)
+
+
+def test_tau_sets_the_temperature_of_the_contrastive_fraction_and_of_l_rep(capsys):
+    base = ["--arch", "timestral", "--query-tokens"]
+    assert train.parse_args(base + ["--loss", "contrastive"]).tau == 0.3
+    assert train.parse_args(base + ["--loss", "align"]).tau == 1.0
+    assert train.parse_args(base + ["--loss", "contrastive", "--tau", "2.5"]).tau == 2.5
+    for flags, message in ((base + ["--loss", "contrastive", "--tau", "0"], "--tau is above 0"),
+                           (["--loss", "values", "--tau", "1"], "--loss values reads no --tau")):
+        with pytest.raises(SystemExit):
+            train.parse_args(flags)
+        assert message in capsys.readouterr().err

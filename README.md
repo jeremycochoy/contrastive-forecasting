@@ -96,6 +96,8 @@ All our synthetic data: `--arma-ratio 0.1`. `--batch-size` counts every row of a
 | `--align-weight` | 10 (`align`), 0 (`contrastive`) | the weight of L_align at each horizon. Above 0 with `--loss contrastive`, the loss adds L_align. The pooled term of `--query-tokens` has 4 times this weight |
 | `--rep-weight` | 0.1 | the weight of L_rep (`--loss align` only) |
 | `--sigreg-e`, `--sigreg-h` | 1, 1 | the weights of SIGReg on e and on h |
+| `--tau` | 0.3 (`contrastive`), 1 (`align`) | the temperature of the contrastive fraction and of L_rep. Above 0 |
+| `--contrastive-weight` | 4 | `--loss contrastive --query-tokens`: the weight of the pooled contrastive term, the weight of the 4 horizons of our forecaster. `--contrastive-weight 1 --sigreg-e 0.25 --sigreg-h 0.25` gives the default loss divided by 4 |
 | `--negatives` | all 5 | the negative families to keep, a list of `channels` (the other channels of the row), `times` (the other times of the series), `series` (each time of the other series), `forecasts` (the next forecasts), `rows` (the other rows at the same time). L_rep reads the first 3 |
 | `--horizons` | 4 | our forecaster: the patches ahead that the loss forecasts. 1: the next patch only |
 | `--horizon-weights` | `equal` | `equal`: each horizon has the weight 1. `halving`: horizon i has the weight 1/2^i, from i = 0. L_rep and SIGReg have no horizon |
@@ -107,7 +109,7 @@ All our synthetic data: `--arma-ratio 0.1`. `--batch-size` counts every row of a
 each, the pinball loss at each rollout depth, fp32, no muP, a gradient clip of 1, and a guard that
 drops the rows of a step with a NaN or a gradient norm spike. It has no teacher and no latent loss,
 so it refuses `--ema-tau`, `--sigreg-e`, `--sigreg-h`, `--align-weight`, `--rep-weight`,
-`--negatives` and `--horizon-weights`.
+`--contrastive-weight`, `--tau`, `--negatives` and `--horizon-weights`.
 
 ### Horizons, channels and the mix of terms
 
@@ -181,7 +183,10 @@ The limits:
   the 4 terms of the horizons, and its mean reads each query token at the weight 1. The term has 4
   times the weight of one horizon: 40 × L_align (`--loss align`, also 0.1 × L_rep), or 4 × the
   joint loss (`--loss contrastive`). SIGReg on e and on h keeps the weight 1. The losses CSV
-  gives `l_align` or `l_joint`.
+  gives `l_align` or `l_joint`. With `--loss contrastive`, it also gives the 2 positive pairs of
+  the fraction, with no gradient: `cos_forecast` and `cos_latent` are the mean cosines of the
+  forecast pair and of the representation pair. `gap_forecast` + `gap_latent` is the gap of the
+  numerator to its maximum (both cosines at 1), split between the 2 pairs (`loss.positive_parts`).
 - `--window` is a multiple of 16, with 2 patches or more. A value other than 1,024 needs
   `--arch timestral`: a save of our backbone does not hold its window.
 - With `--window`, the synthetic rows keep their shape over the longer row, as in
