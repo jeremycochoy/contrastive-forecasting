@@ -29,3 +29,4 @@
 2026-12-05 13:23:10	manual/cf_runs/cf-513/timestral_w4096_tau25_cw1/ckpt/timestral_w4096_tau25_cw1_r2_95k.pth
 2026-12-05 13:51:11	manual/cf_runs/cf-513/timestral_w4096_tau25_cw1/ckpt/timestral_w4096_tau25_cw1_r2_100k.pth
 2026-12-05 13:51:27	manual/cf_runs/cf-513/timestral_w4096_tau25_cw1/ckpt/timestral_w4096_tau25_cw1_r2_100k_optimizer.pth
+2026-12-05 15:58:30	manual/cf_runs/cf-513/timestral_w4096_tau25_cw1/heads/timestral_w4096_tau25_cw1_r2_100k_resblock_final.pth
