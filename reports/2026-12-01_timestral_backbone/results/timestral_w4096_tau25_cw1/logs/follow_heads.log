@@ -3,3 +3,7 @@
 2026-12-04T23:35:12Z heads: 10k: try 1: train_head.py --backbone /workspace/cf513/timestral_w4096_tau25_cw1/checkpoints/timestral_w4096_tau25_cw1_10k.pth --head resblock
 2026-12-05T01:45:17Z heads: 10k: try 1: exit code 0
 2026-12-05T01:45:17Z heads: 10k: head done: /workspace/cf513/timestral_w4096_tau25_cw1/heads/checkpoints/timestral_w4096_tau25_cw1_10k_resblock_final.pth
+2026-12-05T02:10:03Z heads: 25k: save /workspace/cf513/timestral_w4096_tau25_cw1/checkpoints/timestral_w4096_tau25_cw1_25k.pth
+2026-12-05T02:10:03Z heads: 25k: try 1: train_head.py --backbone /workspace/cf513/timestral_w4096_tau25_cw1/checkpoints/timestral_w4096_tau25_cw1_25k.pth --head resblock
+2026-12-05T04:12:36Z heads: 25k: try 1: exit code 0
+2026-12-05T04:12:36Z heads: 25k: head done: /workspace/cf513/timestral_w4096_tau25_cw1/heads/checkpoints/timestral_w4096_tau25_cw1_25k_resblock_final.pth
