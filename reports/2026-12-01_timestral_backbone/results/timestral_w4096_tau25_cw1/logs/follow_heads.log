@@ -1,1 +1,5 @@
 2026-12-04T21:53:21Z heads: start: timestral_w4096_tau25_cw1, stops 10 25 50 75 100 125 150 166, at most 1 heads at one time on the box
+2026-12-04T23:35:12Z heads: 10k: save /workspace/cf513/timestral_w4096_tau25_cw1/checkpoints/timestral_w4096_tau25_cw1_10k.pth
+2026-12-04T23:35:12Z heads: 10k: try 1: train_head.py --backbone /workspace/cf513/timestral_w4096_tau25_cw1/checkpoints/timestral_w4096_tau25_cw1_10k.pth --head resblock
+2026-12-05T01:45:17Z heads: 10k: try 1: exit code 0
+2026-12-05T01:45:17Z heads: 10k: head done: /workspace/cf513/timestral_w4096_tau25_cw1/heads/checkpoints/timestral_w4096_tau25_cw1_10k_resblock_final.pth
