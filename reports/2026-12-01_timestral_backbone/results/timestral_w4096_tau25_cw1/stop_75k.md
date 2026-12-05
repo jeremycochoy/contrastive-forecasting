@@ -1,0 +1,23 @@
+**75k stop** of `timestral_w4096_tau25_cw1` (1 / 0.025 / 0.25, tau 2.5). Each run is named by its weights (contrastive loss / SIGReg on e / SIGReg on h) and its tau.
+
+| Context | Compared run | GM-MASE run | GM-MASE compared | Diff | GM-CRPS run | GM-CRPS compared | Diff |
+|---|---|---|---|---|---|---|---|
+| full (4,096) | 4 / 1 / 1, tau 0.3 (reference) | 0.8403 | 0.8748 | -0.0345 (better) | 0.5778 | 0.5981 | -0.0203 (better) |
+| full (4,096) | 1 / 0.025 / 0.25, tau 0.3 (stopped at 55,000 steps) | 0.8403 | - | - | 0.5778 | - | - |
+| 1,024 | 4 / 1 / 1, tau 0.3 (reference) | 0.8667 | 0.8837 | -0.0170 (within noise) | 0.5966 | 0.6096 | -0.0130 (better) |
+| 1,024 | 1 / 0.025 / 0.25, tau 0.3 (stopped at 55,000 steps) | 0.8667 | - | - | 0.5966 | - | - |
+
+Compared files: `results/run6/eval/75k/b4_0ea3a758/summary.txt` (score code 0ea3a758), `results/run6/eval/75k/b4_c1024_0ea3a758/summary.txt` (score code 0ea3a758).
+
+Full context curves (GM-MASE / GM-CRPS):
+
+| Run | 10k | 25k | 50k | 75k |
+|---|---|---|---|---|
+| 1 / 0.025 / 0.25, tau 2.5 | 0.8404 / 0.5891 | 0.8135 / 0.5593 | 0.8218 / 0.5606 | 0.8403 / 0.5778 |
+| 4 / 1 / 1, tau 0.3 (reference) | 0.8614 / 0.5918 | 0.8295 / 0.5785 | 0.8510 / 0.5958 | 0.8748 / 0.5981 |
+| 1 / 0.025 / 0.25, tau 0.3 (stopped at 55,000 steps) | 0.8572 / 0.5890 | 0.8229 / 0.5718 | 0.8418 / 0.6157 | - |
+
+Divergence test (GM-MASE at 50k or later minus the best stop up to it, limit +0.0186):
+- 1 / 0.025 / 0.25, tau 2.5: best stop so far 25k (0.8135); 50k: +0.0083 against 25k, no divergence; 75k: +0.0268 against 25k, diverges.
+- 4 / 1 / 1, tau 0.3 (reference): best stop so far 25k (0.8295); 50k: +0.0215 against 25k, diverges; 75k: +0.0453 against 25k, diverges.
+- 1 / 0.025 / 0.25, tau 0.3 (stopped at 55,000 steps): best stop so far 25k (0.8229); 50k: +0.0189 against 25k, diverges.
