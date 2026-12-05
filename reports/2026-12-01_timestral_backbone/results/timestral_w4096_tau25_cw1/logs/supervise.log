@@ -1,2 +1,4 @@
 2026-12-04T21:53:18Z supervise: start 1 of 20: a new run
 2026-12-05T04:50:17Z supervise: start 1 of 20: resume from /workspace/cf513/timestral_w4096_tau25_cw1/checkpoints/timestral_w4096_tau25_cw1_35k.pth (step 35000)
+2026-12-05T13:51:56Z supervise: the trainer ended with code 143
+2026-12-05T13:51:56Z supervise: stop file, end
