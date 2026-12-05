@@ -1,12 +1,13 @@
-The 7 hues of plots/scores_w4096.png against each other (OKLab Delta E x 100, deltaE of
+The 8 hues of plots/scores_w4096.png against each other (OKLab Delta E x 100, deltaE of
 validate_palette.js of the dataviz skill). Normal: unsimulated vision (floor 15). CVD: min(protan,
 deutan), Machado 2009 at severity 1 (floor 8). Each run is named by its weights: contrastive loss /
 SIGReg on e / SIGReg on h. A run with no tau in its label uses tau 0.3.
 
 Added hues:
-#009999 4 / 0.1 / 1                 OKLCH L 0.618, C 0.106; contrast 3.5:1 against white
-#c85f00 1 / 0.025 / 0.25            OKLCH L 0.603, C 0.157; contrast 4.1:1 against white
-#0000ee 1 / 0.025 / 0.25, tau 2.5   OKLCH L 0.429, C 0.297; contrast 9.4:1 against white
+#009999 4 / 0.1 / 1                       OKLCH L 0.618, C 0.106; contrast 3.5:1 against white
+#c85f00 1 / 0.025 / 0.25                  OKLCH L 0.603, C 0.157; contrast 4.1:1 against white
+#0000ee 1 / 0.025 / 0.25, tau 2.5         OKLCH L 0.429, C 0.297; contrast 9.4:1 against white
+#a82848 1 / 0.025 / 0.25, DropKey 0.7     OKLCH L 0.490, C 0.164; contrast 6.9:1 against white
 
 All pairs:
 #040f93 #5c0c58  normal 19.2  CVD 10.6  (L_align, window 4,096 / 4 / 1 / 1)
@@ -15,21 +16,28 @@ All pairs:
 #040f93 #191919  normal 22.2  CVD 21.7  (L_align, window 4,096 / Released Timestral-5M)
 #040f93 #257de0  normal 28.3  CVD 23.8  (L_align, window 4,096 / Our best Timestral-5M training)
 #040f93 #0000ee  normal 15.3  CVD 15.8  (L_align, window 4,096 / 1 / 0.025 / 0.25, tau 2.5)
+#040f93 #a82848  normal 34.2  CVD 17.7  (L_align, window 4,096 / 1 / 0.025 / 0.25, DropKey 0.7)
 #5c0c58 #009999  normal 36.2  CVD 27.8  (4 / 1 / 1 / 4 / 0.1 / 1)
 #5c0c58 #c85f00  normal 32.8  CVD 31.5  (4 / 1 / 1 / 1 / 0.025 / 0.25)
 #5c0c58 #191919  normal 18.7  CVD 12.5  (4 / 1 / 1 / Released Timestral-5M)
 #5c0c58 #257de0  normal 31.9  CVD 26.4  (4 / 1 / 1 / Our best Timestral-5M training)
 #5c0c58 #0000ee  normal 28.8  CVD 24.3  (4 / 1 / 1 / 1 / 0.025 / 0.25, tau 2.5)
+#5c0c58 #a82848  normal 18.7  CVD 14.9  (4 / 1 / 1 / 1 / 0.025 / 0.25, DropKey 0.7)
 #009999 #c85f00  normal 25.1  CVD 16.3  (4 / 0.1 / 1 / 1 / 0.025 / 0.25)
 #009999 #191919  normal 41.8  CVD 40.2  (4 / 0.1 / 1 / Released Timestral-5M)
 #009999 #257de0  normal 15.2  CVD 14.7  (4 / 0.1 / 1 / Our best Timestral-5M training)
 #009999 #0000ee  normal 33.6  CVD 27.2  (4 / 0.1 / 1 / 1 / 0.025 / 0.25, tau 2.5)
+#009999 #a82848  normal 29.8  CVD 13.9  (4 / 0.1 / 1 / 1 / 0.025 / 0.25, DropKey 0.7)
 #c85f00 #191919  normal 42.1  CVD 34.2  (1 / 0.025 / 0.25 / Released Timestral-5M)
 #c85f00 #257de0  normal 32.2  CVD 27.7  (1 / 0.025 / 0.25 / Our best Timestral-5M training)
 #c85f00 #0000ee  normal 47.1  CVD 35.8  (1 / 0.025 / 0.25 / 1 / 0.025 / 0.25, tau 2.5)
+#c85f00 #a82848  normal 15.7  CVD 14.2  (1 / 0.025 / 0.25 / 1 / 0.025 / 0.25, DropKey 0.7)
 #191919 #257de0  normal 41.5  CVD 40.1  (Released Timestral-5M / Our best Timestral-5M training)
 #191919 #0000ee  normal 36.7  CVD 36.8  (Released Timestral-5M / 1 / 0.025 / 0.25, tau 2.5)
+#191919 #a82848  normal 32.1  CVD 19.5  (Released Timestral-5M / 1 / 0.025 / 0.25, DropKey 0.7)
 #257de0 #0000ee  normal 20.9  CVD 13.7  (Our best Timestral-5M training / 1 / 0.025 / 0.25, tau 2.5)
+#257de0 #a82848  normal 30.3  CVD 23.4  (Our best Timestral-5M training / 1 / 0.025 / 0.25, DropKey 0.7)
+#0000ee #a82848  normal 38.5  CVD 27.4  (1 / 0.025 / 0.25, tau 2.5 / 1 / 0.025 / 0.25, DropKey 0.7)
 
 Every pair clears both floors. The preview hue #00a0c8 failed against #257de0 (normal 11.1) and is
 not used. Each run also has its own marker, and the tau 2.5 run also has a dashed line.

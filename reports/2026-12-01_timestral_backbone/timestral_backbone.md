@@ -60,7 +60,7 @@ At 100k, its last stop, its full-context GM-MASE is 0.0355 above its 25k score (
 
 The 2 losses files of the tau 2.5 run log the cosine of each pair, on the steps with `mixup_applied == 0`, here in bins of 2,500 steps. The forecast cosine rises to 0.65 (2,500 to 5,000), then falls to 0.42 in the last complete bin (97,500 to 100,000). The representation cosine rises from 0.62 (0 to 2,500) to 0.98 in the same bin (`results/timestral_w4096_tau25_cw1/timestral_w4096_tau25_cw1_losses.csv.gz` and `timestral_w4096_tau25_cw1_r2_losses.csv.gz`). At the 50k save, the tau 0.3 run had a forecast cosine of 0.44 to 0.46 and a representation cosine of 0.99 (`results/pull_check/pull_cw1.json`, 2 batches of 16 rows). The 2 measurements use different rows.
 
-The 1 / 0.025 / 0.25, DropKey 0.7 run (`timestral_w4096_tau03_cw1_dk07`) trains since 2026-12-05 with the command of the 1 / 0.025 / 0.25 run plus `--dropkey 0.7`. That run diverges at 50k. The DropKey run has no scores yet. Its seed and its data rows are the same as in the 1 / 0.025 / 0.25 run. From step 1 on, the random SIGReg projections and the random sign flips differ from that run, because the code draws the DropKey mask on the GPU before them (`results/timestral_w4096_tau03_cw1_dk07/first_rows_check.txt`).
+The 1 / 0.025 / 0.25, DropKey 0.7 run (`timestral_w4096_tau03_cw1_dk07`) trains since 2026-12-05 with the command of the 1 / 0.025 / 0.25 run plus `--dropkey 0.7`. That run diverges at 50k. At the 10k stop of the DropKey run, its full-context GM-MASE is 0.8521 and its GM-CRPS is 0.5916. Its 4 scores (the full context and `--context 1024`) are within the noise of the reference and of the 1 / 0.025 / 0.25 run (`results/timestral_w4096_tau03_cw1_dk07/stop_10k.md`). Its seed and its data rows are the same as in the 1 / 0.025 / 0.25 run. From step 1 on, the random SIGReg projections and the random sign flips differ from that run, because the code draws the DropKey mask on the GPU before them (`results/timestral_w4096_tau03_cw1_dk07/first_rows_check.txt`).
 
 ## The window 1,024 runs at their 100k stop
 
@@ -167,8 +167,9 @@ Each difference is the run's score minus the mean of dark green (2 seeds) at the
 | 1 / 0.025 / 0.25, tau 2.5 | 25k | 0.8399 | 0.8568 | −0.0169 | 0.5822 | 0.5953 | −0.0131 |
 | 1 / 0.025 / 0.25, tau 2.5 | 50k | 0.8573 | 0.8689 | −0.0116 | 0.5857 | 0.6055 | −0.0198 |
 | 1 / 0.025 / 0.25, tau 2.5 | 75k | 0.8667 | 0.8837 | −0.0170 | 0.5966 | 0.6096 | −0.0130 |
+| 1 / 0.025 / 0.25, DropKey 0.7 | 10k | 0.8750 | 0.8773 | −0.0023 | 0.6023 | 0.6048 | −0.0025 |
 
-*Scores and differences (the run minus the reference 4 / 1 / 1) with `--context 1024`, at the same stop (`results/timestral_w4096_tau03_sigrege01/scores.csv`, `results/timestral_w4096_tau03_cw1/scores.csv`, `results/timestral_w4096_tau25_cw1/scores.csv`, `results/scores.csv`).*
+*Scores and differences (the run minus the reference 4 / 1 / 1) with `--context 1024`, at the same stop (`results/timestral_w4096_tau03_sigrege01/scores.csv`, `results/timestral_w4096_tau03_cw1/scores.csv`, `results/timestral_w4096_tau25_cw1/scores.csv`, `results/timestral_w4096_tau03_cw1_dk07/scores.csv`, `results/scores.csv`).*
 
 | Run | 4 × contrastive loss | Weighted SIGReg on e | Weighted SIGReg on h |
 |---|---|---|---|
@@ -209,7 +210,8 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 1 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --run-name timestral_w4096_tau25_cw1
 
 # code 731e47d3, from step 0: the command of the 1 / 0.025 / 0.25 run plus --dropkey 0.7.
-# The run trains since 2026-12-05.
+# The run trains since 2026-12-05. Its 10k stop scores 0.8521 GM-MASE and 0.5916 GM-CRPS
+# at the full context (results/timestral_w4096_tau03_cw1_dk07/stop_10k.md).
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 1 --sigreg-e 0.025 --sigreg-h 0.25 --dropkey 0.7 --run-name timestral_w4096_tau03_cw1_dk07
 ```
 

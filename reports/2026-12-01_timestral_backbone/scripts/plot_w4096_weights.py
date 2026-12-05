@@ -11,11 +11,11 @@ Each run is named by its weights: contrastive loss / SIGReg on e / SIGReg on h.
    A band of +/- the noise threshold (0.0186 GM-MASE, 0.0105 GM-CRPS) surrounds the
    4 / 1 / 1 reference line.
 2. plots/loss_parts_w4096_weights.png: the weighted parts of the training loss for the
-   4 contrastive loss runs, averaged in bins on a logarithmic step scale. The y-axis
-   range of the last 2 panels is 1/4 of the range in the first 2 panels, because the
-   weights of these 2 runs are the weights of the 4 / 0.1 / 1 run divided by 4.
+   5 contrastive loss runs, averaged in bins on a logarithmic step scale. The y-axis
+   range of the last 3 panels is 1/4 of the range in the first 2 panels, because the
+   weights of these 3 runs are the weights of the 4 / 0.1 / 1 run divided by 4.
 
-The 3 added hues keep the minimum OKLab color differences (Delta E x 100) against each
+The 4 added hues keep the minimum OKLab color differences (Delta E x 100) against each
 other and against the 4 other hues of the scores figure:
 - 15 for normal vision
 - 8 for color vision deficiency (CVD)
@@ -47,6 +47,8 @@ LINES = [  # (scores csv, run, legend name, hue, marker, line style)
      "1 / 0.025 / 0.25", "#c85f00", "<", "-"),
     (RES / "timestral_w4096_tau25_cw1" / "scores.csv", "timestral_w4096_tau25_cw1",
      "1 / 0.025 / 0.25, tau 2.5", "#0000ee", "v", "--"),
+    (RES / "timestral_w4096_tau03_cw1_dk07" / "scores.csv", "timestral_w4096_tau03_cw1_dk07",
+     "1 / 0.025 / 0.25, DropKey 0.7", "#a82848", "d", "-"),
 ]
 PARTS = [  # (results folder, file stem, weights, tau, panel title, the switch line of the reference)
     ("run6", "timestral_w4096_tau03", (4, 1, 1), 0.3, "4 / 1 / 1 (reference)", True),
@@ -55,6 +57,8 @@ PARTS = [  # (results folder, file stem, weights, tau, panel title, the switch l
      "1 / 0.025 / 0.25 (y axis: 1/4)", False),
     ("timestral_w4096_tau25_cw1", "timestral_w4096_tau25_cw1", (1, 0.025, 0.25), 2.5,
      "1 / 0.025 / 0.25, tau 2.5 (y axis: 1/4)", False),
+    ("timestral_w4096_tau03_cw1_dk07", "timestral_w4096_tau03_cw1_dk07", (1, 0.025, 0.25), 0.3,
+     "1 / 0.025 / 0.25, DropKey 0.7 (y axis: 1/4)", False),
 ]
 METRICS = [("mase", "GM-MASE"), ("crps", "GM-CRPS")]
 NOISE = {"mase": 0.0186, "crps": 0.0105}  # the training-noise thresholds of the score table
@@ -90,7 +94,7 @@ def loss_parts(folder, stem, weights, tau):
 def loss_figure():
     parts = [loss_parts(folder, stem, w, tau) for folder, stem, w, tau, _, _ in PARTS]
     switch = LP.switch_step(RES / PARTS[0][0], PARTS[0][1])
-    fig, axes = plt.subplots(1, 4, figsize=(24.8, 4.8))
+    fig, axes = plt.subplots(1, 5, figsize=(31.0, 4.8))
     fig.suptitle("Weighted parts of the training loss, by weights (contrastive / SIGReg e / SIGReg h)",
                  x=0.01, ha="left", color=LP.INK, fontsize=12.5)
     top = max(p[0][["joint", "sigreg_e", "sigreg_h"]].sum(axis=1).max() for p in parts[:2]) * 1.05
