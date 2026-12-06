@@ -2,9 +2,9 @@
 
     python3 plot_loss_parts.py   # from reports/2026-12-01_timestral_backbone/scripts/
 
-Top row: the 2 runs with blocks of 1 to 8 patches, results/run3 (L_align) and results/run4 (joint loss
+Top row: the 2 runs with blocks of 1 to 8 patches, results/run3 (L_align) and results/run4 (contrastive loss
 tau 0.3). Bottom row: the 2 runs with blocks of 1 to 32 patches on windows of 4,096 values, results/run5
-(L_align) and results/run6 (joint loss tau 0.3). Writes plots/loss_parts.png and
+(L_align) and results/run6 (contrastive loss tau 0.3). Writes plots/loss_parts.png and
 results/loss_parts_binned.csv (the values of the figure).
 
 A resume writes a new _rK file. The script joins the files by step: each earlier file keeps only the
@@ -28,13 +28,13 @@ INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 # dataviz skill, on the pairs inside each panel: worst OKLab Delta E 9.9 (CVD) and 16.5 (normal vision).
 ALIGN = [("align", "40 × L_align", "#e34a7b"), ("sigreg_e", "SIGReg on e", "#00a0c8"),
          ("rep", "0.1 × L_rep", "#93a01f"), ("sigreg_h", "SIGReg on h", "#7ce0a3")]
-JOINT = [("joint", "4 × joint loss, tau 0.3", "#f9d60c"), ("sigreg_e", "SIGReg on e", "#00a0c8"),
+JOINT = [("joint", "4 × contrastive loss, tau 0.3", "#f9d60c"), ("sigreg_e", "SIGReg on e", "#00a0c8"),
          ("sigreg_h", "SIGReg on h", "#7ce0a3")]
 PANELS = [  # (results folder, file stem, loss, title, switch to the fast code)
     ("run3", "timestral_dhf8_align", "align", "L_align, horizons 1 to 8", False),
-    ("run4", "timestral_dhf8_tau03", "joint", "Joint loss tau 0.3, horizons 1 to 8", False),
+    ("run4", "timestral_dhf8_tau03", "joint", "Contrastive loss tau 0.3, horizons 1 to 8", False),
     ("run5", "timestral_w4096_align", "align", "L_align, horizons 1 to 32, window 4,096", True),
-    ("run6", "timestral_w4096_tau03", "joint", "Joint loss tau 0.3, horizons 1 to 32, window 4,096", True),
+    ("run6", "timestral_w4096_tau03", "joint", "Contrastive loss tau 0.3, horizons 1 to 32, window 4,096", True),
 ]
 
 

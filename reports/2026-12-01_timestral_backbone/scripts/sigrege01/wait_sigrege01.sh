@@ -1,0 +1,62 @@
+#!/bin/bash
+# The waiter of the runner for timestral_w4096_tau03_sigrege01 (cf#513) on cf-513e. Each POLL s it reads the box
+# over ssh and the elisa puller log. It prints one line for each new fact, and it ends (so the runner wakes up) at:
+#   - SCORES <k>k: the 2 B4 scores (full context and --context 1024) of a stop are done;
+#   - an anomaly: no ssh for 3 polls, a new start of the trainer, an EMERGENCY save, a new FAILED line of the heads or
+#     the scores, a new Traceback in train.log, no trainer and no stop file, no puller poll for 25 min;
+#   - STOP FILE: the run ended (stop_at.sh wrote the stop file);
+#   - HEARTBEAT: MAX_MIN minutes with no other end (the status of the run).
+# The state file keeps the facts that were reported, so a new waiter reports only new facts.
+#   bash wait_sigrege01.sh   (as a background task of the runner)
+set -uo pipefail
+CF=/home/jupyter/cf_runs/cf-513
+RUN=timestral_w4096_tau03_sigrege01
+BOX=root@76.100.228.184; PORT=25099
+STATE=$CF/runner/wait_sigrege01.state
+PULL_LOG=$CF/logs/pull_$RUN.log
+POLL="${POLL:-120}"; MAX_MIN="${MAX_MIN:-60}"
+O="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=20 -o BatchMode=yes -o LogLevel=ERROR"
+touch "$STATE"
+get() { grep -m1 "^$1 " "$STATE" | cut -d' ' -f2-; }
+put() { { grep -v "^$1 " "$STATE"; echo "$1 $2"; } > "$STATE.tmp" && mv "$STATE.tmp" "$STATE"; }
+end=$(( $(date +%s) + MAX_MIN * 60 )); fails=0
+while :; do
+  q=$(timeout 90 ssh -n -p "$PORT" $O "$BOX" "bash /workspace/cf513/query_sigrege01.sh" 2>/dev/null)
+  if [ -z "$q" ]; then
+    fails=$((fails + 1))
+    [ "$fails" -ge 3 ] && { echo "$(date -u +%FT%TZ) ANOMALY: no ssh answer from cf-513e for $fails polls"; exit 0; }
+    sleep "$POLL"; continue
+  fi
+  fails=0
+  val() { sed -n "s/^$1 //p" <<< "$q"; }
+  read -r step loss sps <<< "$(val train)"
+  status="step $step, loss $loss, $sps steps/s, trainer alive $(val alive), saves [$(val saves)], heads [$(val heads)], scores [$(val scores)], head log [$(val headstep)], gpu MiB,% $(val gpu), S3 objects $(wc -l < $CF/$RUN/s3_box_record.tsv 2>/dev/null || echo 0)"
+  now=$(date -u +%FT%TZ)
+  # anomalies
+  for key in starts emergency failed tb; do
+    v=$(val $key); old=$(get $key); old=${old:-$([ $key = starts ] && echo 1 || echo 0)}
+    if [ -n "$v" ] && [ "$v" -gt "$old" ]; then put $key "$v"; echo "$now ANOMALY: $key $old -> $v; $status"; exit 0; fi
+  done
+  if [ "$(val stop)" = 1 ]; then
+    [ "$(get stopfile)" = 1 ] || { put stopfile 1; echo "$now STOP FILE: the run ended; $status"; exit 0; }
+  elif [ "$(val alive)" = 0 ]; then
+    # supervise.sh sleeps 60 s between 2 starts: report only a second poll with no trainer
+    if [ "$(get noalive)" = 1 ]; then put noalive 0; echo "$now ANOMALY: no trainer and no stop file for 2 polls; $status"; exit 0; fi
+    put noalive 1
+  else
+    put noalive 0
+  fi
+  last_poll=$(grep 'poll:' "$PULL_LOG" | tail -n 1 | cut -c1-20)
+  if [ -n "$last_poll" ] && [ $(( $(date +%s) - $(date -d "$last_poll" +%s) )) -gt 1500 ]; then
+    [ "$(get pullwarn)" = "$last_poll" ] || { put pullwarn "$last_poll"; echo "$now ANOMALY: the last puller poll is $last_poll; $status"; exit 0; }
+  fi
+  # the scores of a stop
+  for k in 10 25 50 75 100 125 150 166; do
+    s=" $(val scores) "
+    if [[ "$s" == *" $k:b4 "* && "$s" == *" $k:b4_c1024 "* ]] && ! grep -q -x "done $k" "$STATE"; then
+      echo "done $k" >> "$STATE"; echo "$now SCORES ${k}k: $status"; exit 0
+    fi
+  done
+  [ "$(date +%s)" -lt "$end" ] || { echo "$now HEARTBEAT: $status"; exit 0; }
+  sleep "$POLL"
+done

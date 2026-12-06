@@ -1,11 +1,14 @@
 # The Timestral backbone with L_align and a window of 4,096 values matches our best Timestral-5M training on GM-MASE
 
-Both window 4,096 runs (at the full window) score below the window 1,024 run with the same loss at each stop from 10k to 75k, by more than the noise thresholds (0.0186 GM-MASE, 0.0105 GM-CRPS). On GM-MASE, the L_align run is inside the noise threshold of our best Timestral-5M training from 25k to 75k (0.801 at 25k against 0.800). Released Timestral-5M stays lower (0.715).
+From 25k to 75k, L_align at window 4,096 matches our best Timestral-5M training on GM-MASE, within the noise threshold. Released Timestral-5M stays lower. At tau 2.5, the contrastive loss run diverges at 75k. The 4 / 1 / 1 reference and the 1 / 0.025 / 0.25 run at tau 0.3 diverge at 50k, one stop earlier. With DropKey 0.7, the 1 / 0.025 / 0.25 run does not diverge at 50k, its last stop. At 25k and 50k, the full-context scores of the tau 2.5 run are within the noise of L_align at window 4,096. At 25k, the 20 / 0.025 / 0.25, tau 2.5 run has the lowest full-context GM-MASE and GM-CRPS of all the Timestral backbone runs of the report. Both scores are within the noise of L_align at window 4,096 and of our best Timestral-5M training.
 
 ![](plots/scores_by_term.png)
-*GM-MASE and GM-CRPS overall and by term: through 75k for the window 4,096 runs, only 10k for the stopped joint loss run with horizons 1 to 4, and through 100k for the other runs.*
+*GM-MASE and GM-CRPS overall and by term: through 75k for the window 4,096 runs, only 10k for the stopped contrastive loss run with horizons 1 to 4, and through 100k for the other runs.*
 
 - The query tokens are learned vectors: the query token of a patch gives the forecast latent of that patch.
+- L_align is 2 minus 2 times the cosine similarity between the forecast latent and the next-patch teacher latent.
+- L_rep applies InfoNCE to each latent and its teacher latent.
+- The contrastive loss is one InfoNCE fraction at the temperature tau 0.3. Its numerator holds the pair of L_align (the forecast latent and the next-patch teacher latent) and the pair of L_rep (a latent and its teacher latent).
 - The run labels "horizons 1 to N" give the random training-block lengths in patches: blocks of 1 to 8 patches at a window of 1,024 values (64 patches of 16 values), blocks of 1 to 32 patches at a window of 4,096 values (256 patches).
 - The terms split the 97 GIFT-Eval configurations into 55 short, 21 medium and 21 long.
 - The Timestral-5M references use a longer context than our runs.
@@ -15,31 +18,75 @@ Both window 4,096 runs (at the full window) score below the window 1,024 run wit
 
 ## The 2 runs with a window of 4,096 values
 
-After the window 1,024 runs, the user chose to repeat both losses from zero with rows of 4,096 values: "It would make sense to redo both with 4096 once they are finished. OK? It may improve the score." and "Our patch are still 16 values." Both runs stopped right after their 80k save to cut the data cost (0.0052 USD/GB).
+From 25k to 75k, score changes stay within the noise thresholds for L_align (GM-MASE +0.0148, GM-CRPS −0.0049) but exceed them for the contrastive loss (GM-MASE +0.0453, GM-CRPS +0.0196). At 75k, ratios to the window 1,024 run with the same loss are 0.966 / 0.938 for L_align and 0.846 / 0.830 for the contrastive loss (GM-MASE / GM-CRPS, `results/per_config_75k_run5_run6.txt`). L_align improves long-term MASE (ratio 0.889, lower on 17 of 21 configurations) and medium-term MASE (ratio 0.908, lower on 17 of 21), while short-term MASE increases 2 %. At 75k with `--context 1024`, L_align has ratios of 0.991 GM-MASE and 0.975 GM-CRPS: the longer context provides most of the improvement.
 
-| Stop | L_align, horizons 1 to 32, window 4,096 | with `--context 1024` | L_align, horizons 1 to 8 | Joint loss tau 0.3, horizons 1 to 32, window 4,096 | with `--context 1024` | Joint loss tau 0.3, horizons 1 to 8 |
-|---|---|---|---|---|---|---|
-| 10k | 0.8287 / 0.5696 | 0.8588 / 0.5929 | 0.8682 / 0.6099 | 0.8614 / 0.5918 | 0.8773 / 0.6048 | 0.8945 / 0.6214 |
-| 25k | 0.8010 / 0.5578 | 0.8328 / 0.5768 | 0.8600 / 0.6035 | 0.8295 / 0.5785 | 0.8568 / 0.5953 | 0.9430 / 0.6598 |
-| 50k | 0.8143 / 0.5586 | 0.8368 / 0.5856 | 0.8441 / 0.5915 | 0.8510 / 0.5958 | 0.8689 / 0.6055 | 1.0004 / 0.7053 |
-| 75k | 0.8158 / 0.5529 | 0.8366 / 0.5743 | 0.8445 / 0.5893 | 0.8748 / 0.5981 | 0.8837 / 0.6096 | 1.0339 / 0.7208 |
+## The contrastive loss runs with a lower weight on SIGReg on e
 
-*GM-MASE / GM-CRPS at each stop (B4, `results/scores.csv`), with the window 1,024 runs at the same stops.*
+Through 25k, the 4 / 0.1 / 1 run scores within the noise thresholds of the reference. The 1 / 0.025 / 0.25 run scores within the noise thresholds of the reference at the full context (10k and 25k) and with `--context 1024` (10k). With `--context 1024` at 25k, its GM-CRPS is lower than the reference by 0.0127 (0.5826 against 0.5953). This is more than the noise threshold of 0.0105. Its GM-MASE difference (−0.0080) is within the threshold (`results/timestral_w4096_tau03_cw1/scores.csv`, `results/scores.csv`). Run labels list the weights in this order: contrastive loss / SIGReg on patch embeddings e / SIGReg on latents h. A run with no tau in its label uses tau 0.3. The 2 SIGReg terms measure the distance of the patch embeddings e and of the latents h to an isotropic Gaussian.
 
-From 25k to 75k, score changes stay within the noise thresholds for L_align (GM-MASE +0.0148, GM-CRPS −0.0049) but exceed them for the joint loss (GM-MASE +0.0453, GM-CRPS +0.0196). At 75k, ratios to the window 1,024 run with the same loss are 0.966 / 0.938 for L_align and 0.846 / 0.830 for the joint loss (GM-MASE / GM-CRPS, `results/per_config_75k_run5_run6.txt`). L_align improves long-term MASE (ratio 0.889, lower on 17 of 21 configurations) and medium-term MASE (ratio 0.908, lower on 17 of 21), while short-term MASE increases 2 %. At 75k with `--context 1024`, L_align has ratios of 0.991 GM-MASE and 0.975 GM-CRPS: the longer context provides most of the improvement.
+At 50k, the 1 / 0.025 / 0.25 run diverges. Its full-context GM-MASE is 0.0189 above its 25k score (threshold 0.0186), and its GM-CRPS is 0.0439 above (threshold 0.0105). Its 50k GM-CRPS is 0.0199 above the reference (`results/timestral_w4096_tau03_cw1/stop_50k.md`, `results/scores.csv`).
+
+![](plots/scores_w4096.png)
+*Full-context GM-MASE and GM-CRPS of the window 4,096 runs (`results/scores.csv`, `results/<run>/scores.csv`).*
+
+The reference (4 / 1 / 1) is the window 4,096 contrastive loss run. The band extends one noise threshold (0.0186 GM-MASE, 0.0105 GM-CRPS) above and below the 4 / 1 / 1 line (`results/score_table.txt`). The 4 / 0.1 / 1 run starts at step 0 with the reference command plus `--sigreg-e 0.1`. The scores of this run end at the 25k save.
+
+![](plots/loss_parts_w4096_weights.png)
+*Weighted parts of the training loss for the 6 contrastive loss runs (`results/<run>/loss_parts.txt`).*
+
+The 1 / 0.025 / 0.25 run starts at step 0 and uses the loss of the 4 / 0.1 / 1 run divided by 4. The largest relative difference in the contrastive loss of the 2 runs is 1.24e-3 through step 28,670, the last step of the 4 / 0.1 / 1 run (`results/timestral_w4096_tau03_cw1/same_steps_vs_timestral_w4096_tau03_sigrege01.txt`). At 10k and 25k, the score differences (1 / 0.025 / 0.25 minus 4 / 0.1 / 1) stay within the noise thresholds at the full context and with `--context 1024` (`results/timestral_w4096_tau03_cw1/scores.csv`, `results/timestral_w4096_tau03_sigrege01/scores.csv`).
+
+## The pull of the 2 positive pairs on the 1 / 0.025 / 0.25 run
+
+The numerator of the contrastive fraction holds 2 positive pairs: the forecast pair s_f = cos(f_t, h^T_t+1) and the representation pair s_r = cos(h_t, h^T_t), with h^T the teacher latent. The pull on each pair is (1 / tau) × (1 − p) × its share of the numerator, with p the value of the fraction. Thus the ratio of the 2 pulls is e^((s_f − s_r) / tau).
+
+![](plots/pull_cw1.png)
+*The cosine, the share of the pull and the gradient norm of each pair, at each save of the 1 / 0.025 / 0.25 run (`results/pull_check/pull_cw1.json`, the same 2 batches of 16 rows).*
+
+From 10k on, the representation pair has a cosine of 0.95 to 0.99 and takes 73 % to 80 % of the pull. The gradient norm of the representation pair on the encoder (the patch embedding and the encoder layers) is 2.1 to 3.3 times the gradient norm of the forecast pair. The forecast cosine falls from 0.55 at 10k to 0.45 at 50k. The mean of p stays below 0.001 at each save: the pull on the positives does not saturate (`results/pull_check/pull_cw1.json`). From 20k on, the gap of the numerator to its maximum (both cosines at 1) splits into 0.39 to 0.44 for the forecast pair and 0.04 to 0.02 for the representation pair (`results/pull_check/split_cw1.json`, 64 rows, and `split_cw1_256.json`, 256 rows).
+
+![](plots/tau_sweep_50k.png)
+*The pull as a function of tau, with the cosines of the 50k save kept the same (`results/pull_check/tau_sweep_50k.json`).*
+
+With the cosines of the 50k save kept the same, the forecast pair has the larger encoder gradient norm above tau 2.35. For this reason, the 1 / 0.025 / 0.25, tau 2.5 run (`timestral_w4096_tau25_cw1`) trains since 2026-12-04 with the command of the 1 / 0.025 / 0.25 run plus `--tau 2.5`. At its 10k stop, its full-context GM-MASE (0.8404) is better than the reference (0.8614, −0.0210, threshold 0.0186). Its 3 other scores are within the noise of the reference and of the 1 / 0.025 / 0.25 run at tau 0.3 (`results/timestral_w4096_tau25_cw1/stop_10k.md`).
+
+At its 25k stop, its full-context GM-MASE (0.8135) is within the noise of the reference and of the 1 / 0.025 / 0.25 run at tau 0.3. Its GM-CRPS (0.5593) is better than both, by 0.0192 and 0.0125 (threshold 0.0105). With `--context 1024`, its GM-CRPS is better than the reference by 0.0131, and its 3 other differences are within the noise (`results/timestral_w4096_tau25_cw1/stop_25k.md`). At 25k, both full-context scores are within the noise of L_align at window 4,096 (+0.0125 / +0.0015, `results/scores.csv`). The GM-MASE of the tau 2.5 run is also within the noise of our best Timestral-5M training (0.7998, +0.0137, `results/timestral_refs.csv`).
+
+At its 50k stop, the run does not diverge: its full-context GM-MASE is 0.0083 above its 25k score (threshold 0.0186). The 1 / 0.025 / 0.25 run at tau 0.3 diverges at 50k (section "The contrastive loss runs with a lower weight on SIGReg on e"). At the full context, its 50k GM-MASE and GM-CRPS are better than the reference and than the 1 / 0.025 / 0.25 run at tau 0.3. With `--context 1024`, its GM-MASE is within the noise of both runs, and its GM-CRPS is better than both (−0.0198 and −0.0305) (`results/timestral_w4096_tau25_cw1/stop_50k.md`). Both full-context scores are within the noise of L_align at window 4,096 at 50k (+0.0075 / +0.0020, `results/scores.csv`).
+
+At its 75k stop, the run diverges. Its full-context GM-MASE is 0.0268 above its 25k score (threshold 0.0186), and its GM-CRPS is 0.0185 above (threshold 0.0105). At the full context, its 75k scores are still better than the reference (−0.0345 GM-MASE, −0.0203 GM-CRPS). With `--context 1024`, its GM-MASE is within the noise of the reference (−0.0170), and its GM-CRPS is better (−0.0130) (`results/timestral_w4096_tau25_cw1/stop_75k.md`). At the full context, its 75k scores are worse than L_align at window 4,096 by more than the noise (+0.0245 GM-MASE, +0.0249 GM-CRPS, `results/scores.csv`).
+
+At 100k, its last stop, its full-context GM-MASE is 0.0355 above its 25k score (threshold 0.0186). The reference has no 100k stop (`results/timestral_w4096_tau25_cw1/stop_100k.md`). The run diverges from 75k on, so it stopped right after its 100k save. The user: "If it also diverge, then we can try to bring back drop keys."
+
+The 2 losses files of the tau 2.5 run log the cosine of each pair, on the steps with `mixup_applied == 0`, here in bins of 2,500 steps. The forecast cosine rises to 0.65 (2,500 to 5,000), then falls to 0.42 in the last complete bin (97,500 to 100,000). The representation cosine rises from 0.62 (0 to 2,500) to 0.98 in the same bin (`results/timestral_w4096_tau25_cw1/timestral_w4096_tau25_cw1_losses.csv.gz` and `timestral_w4096_tau25_cw1_r2_losses.csv.gz`). At the 50k save, the tau 0.3 run had a forecast cosine of 0.44 to 0.46 and a representation cosine of 0.99 (`results/pull_check/pull_cw1.json`, 2 batches of 16 rows). The 2 measurements use different rows.
+
+The 1 / 0.025 / 0.25, DropKey 0.7 run (`timestral_w4096_tau03_cw1_dk07`) trains since 2026-12-05 with the command of the 1 / 0.025 / 0.25 run plus `--dropkey 0.7`. That run diverges at 50k. At the 10k stop of the DropKey run, its full-context GM-MASE is 0.8521 and its GM-CRPS is 0.5916. Its 4 scores (the full context and `--context 1024`) are within the noise of the reference and of the 1 / 0.025 / 0.25 run (`results/timestral_w4096_tau03_cw1_dk07/stop_10k.md`). Its seed and its data rows are the same as in the 1 / 0.025 / 0.25 run. From step 1 on, the random SIGReg projections and the random sign flips differ from that run, because the code draws the DropKey mask on the GPU before them (`results/timestral_w4096_tau03_cw1_dk07/first_rows_check.txt`).
+
+At its 25k stop, the DropKey run has a full-context GM-MASE of 0.8345 and a GM-CRPS of 0.5762. Both are within the noise of the reference and of the 1 / 0.025 / 0.25 run. With `--context 1024`, its GM-CRPS is worse than the 1 / 0.025 / 0.25 run by 0.0186 (threshold 0.0105). Its 3 other differences are within the noise (`results/timestral_w4096_tau03_cw1_dk07/stop_25k.md`).
+
+At its 50k stop, the DropKey run has a full-context GM-MASE of 0.8290 and a GM-CRPS of 0.5797. 50k is its best stop: its GM-MASE is 0.0055 below its 25k score, so the run does not diverge (threshold 0.0186). At the full context, both scores are better than the reference (−0.0220 GM-MASE, −0.0161 GM-CRPS). Against the 1 / 0.025 / 0.25 run, which diverges at 50k, its GM-MASE is within the noise (−0.0128) and its GM-CRPS is better (−0.0360). With `--context 1024`, its 4 differences are within the noise (`results/timestral_w4096_tau03_cw1_dk07/stop_50k.md`). The run stopped right after its 50k save. The user: "Let's stop the drop key now, later if you have comoute you can resume to confirm it diverge."
+
+![](plots/loss_changes.png)
+*The weighted parts of the training loss of the 2 tau 2.5 runs, on the steps with no mixup, in bins of 2,500 steps. Top row: the change of each part since the bin 2,500 to 5,000. Bottom row: the rate of this change per 10,000 steps. For the weight-20 run, the negatives part is `gap_negatives`, the negatives term minus the logged floor `l_floor`, so the sum of the parts of this run leaves out 20 × `l_floor`. For the weight-1 run, the negatives part is `l_joint` minus the 2 gaps, and it includes the floor (`results/loss_changes.txt`).*
+
+Between the bin 47,500 to 50,000 and the bin 97,500 to 100,000, the sum of the weighted parts falls by 0.027. The part 0.025 × SIGReg on e gives 0.023 of this fall. The forecast pair gap (`gap_forecast`) rises by 0.003 (`results/loss_changes.txt`). The user: "OK, at tau 2.5 we need the contrastive loss to be 20x bigger I think. So we just redo the same tau 2.5 with a factor 20. That's it." The 20 / 0.025 / 0.25, tau 2.5 run (`timestral_w4096_tau25_cw20`) trains since 2026-12-05 on the code `151f228f`, from step 0. Its command is the command of the tau 2.5 run, with `--contrastive-weight 20` in place of 1. At step 1, its `l_joint`, `sigreg_e`, `sigreg_h` and the 2 cosines are equal to step 1 of the tau 2.5 run (`results/timestral_w4096_tau25_cw20/first_rows_check.txt`). The bin means of 20 × `l_floor` of this run change from bin to bin between 299.74 and 300.11, with no trend (column `l_floor` of `results/timestral_w4096_tau25_cw20/timestral_w4096_tau25_cw20_losses.csv.gz`).
+
+At its 10k stop, the weight-20 run has a full-context GM-MASE of 0.8266 and a GM-CRPS of 0.5671. Both scores are better than the reference (−0.0348 GM-MASE, −0.0247 GM-CRPS). Against the tau 2.5 run with the weight 1, at 10k, its GM-MASE is within the noise (−0.0138) and its GM-CRPS is better (−0.0220). With `--context 1024`, its GM-CRPS is better than the reference (−0.0157) and than the tau 2.5 run with the weight 1 (−0.0177). Its GM-MASE is within the noise of the 2 runs (`results/timestral_w4096_tau25_cw20/stop_10k.md`). At 10k, the 2 full-context scores are within the noise of L_align at window 4,096 (−0.0021 GM-MASE, −0.0025 GM-CRPS, `results/scores.csv`).
+
+At its 25k stop, the weight-20 run has a full-context GM-MASE of 0.7910 and a GM-CRPS of 0.5480. Both scores are better than the reference (−0.0385 GM-MASE, −0.0305 GM-CRPS) and than the tau 2.5 run with the weight 1 (−0.0225 GM-MASE, −0.0113 GM-CRPS). With `--context 1024`, both scores are better than the reference (−0.0235 GM-MASE, −0.0273 GM-CRPS). With `--context 1024`, against the tau 2.5 run with the weight 1, its GM-MASE is within the noise (−0.0066) and its GM-CRPS is better (−0.0142) (`results/timestral_w4096_tau25_cw20/stop_25k.md`). At 25k, the 2 full-context scores are within the noise of L_align at window 4,096 (−0.0100 GM-MASE, −0.0098 GM-CRPS, `results/scores.csv`) and of our best Timestral-5M training (−0.0088 GM-MASE, +0.0073 GM-CRPS, `results/timestral_refs.csv`). The 2 full-context scores are the lowest of all the Timestral backbone runs of the report, at any stop (`results/scores.csv` and the `scores.csv` of each run folder).
 
 ## The window 1,024 runs at their 100k stop
 
-The L_align score changes stay inside the noise thresholds from 50k to 100k. For joint loss tau 0.3, both scores worsen at each stop after 10k and exceed dark green (our L_align reference) from 50k onward.
+The L_align score changes stay inside the noise thresholds from 50k to 100k. For contrastive loss tau 0.3, both scores worsen at each stop after 10k and exceed dark green (our L_align reference) from 50k onward.
 
 ## The parts of the training loss
 
 ![](plots/loss_parts.png)
 *Weighted parts of the training loss for the window 1,024 runs (top, to 100k) and the window 4,096 runs (bottom, to 80k), with a line at the code switch.*
 
-Each panel stacks the weighted parts, averaged in bins on a logarithmic step scale. L_align is 2 minus 2 times the cosine similarity between the forecast latent and the next-patch teacher latent. L_rep applies InfoNCE to each latent and its teacher latent. The joint loss is one InfoNCE fraction with the forecast pair and the representation pair in the numerator, at the temperature tau 0.3. SIGReg on e and on h is the distance of the patch embeddings e and of the latents h to an isotropic Gaussian.
+Each panel stacks the weighted parts, averaged in bins on a logarithmic step scale.
 
-The window 4,096 parts have the same shape as the window 1,024 parts of the same loss. The L_align level is the same. The joint loss part is about 8 % higher (49.9 against 46.1 near the last stop, `results/loss_parts_binned.csv`). Each part keeps the same level through the code switch.
+The window 4,096 parts have the same shape as the window 1,024 parts of the same loss. The L_align level is the same. The contrastive loss part is about 8 % higher (49.9 against 46.1 near the last stop, `results/loss_parts_binned.csv`). Each part keeps the same level through the code switch.
 
 ## The data check
 
@@ -54,9 +101,9 @@ The user stopped the 2 runs with blocks of 1 to 4 patches because the blocks wer
 
 ## The switch to the fast code
 
-The user: "I think you want to immediately merge the code, then work to write a version of the code identique same numbers but around 10x faster (or at least 2x faster) and benchmark and prov it's faster, then switch the box to this new version of the code." The fast code `0ea3a758` has the same math, with Triton kernels for the series negatives and the SIGReg sums, and compiled layers. The joint loss run changed to the fast code at its 25k save, and the L_align run at its 30k save. Each check ran on the run's RTX 5090, at 256 rows of 4,096 values (`results/speed/switch/switch_summary.tsv`). A head training ran on the same GPU during the speed measurements.
+The user: "I think you want to immediately merge the code, then work to write a version of the code identique same numbers but around 10x faster (or at least 2x faster) and benchmark and prov it's faster, then switch the box to this new version of the code." The fast code `0ea3a758` has the same math, with Triton kernels for the series negatives and the SIGReg sums, and compiled layers. The contrastive loss run changed to the fast code at its 25k save, and the L_align run at its 30k save. Each check ran on the run's RTX 5090, at 256 rows of 4,096 values (`results/speed/switch/switch_summary.tsv`). A head training ran on the same GPU during the speed measurements.
 
-| Check at the switch save | Joint loss tau 0.3, at 25k | L_align, at 30k |
+| Check at the switch save | Contrastive loss tau 0.3, at 25k | L_align, at 30k |
 |---|---|---|
 | Relative L2 gradient difference, fast code against old code (‖fast − old‖ / ‖old‖) | 7.5e-4 | 7.5e-3 |
 | Relative L2 gradient difference, old code bf16 against fp32 (the bf16 rounding) | 1.4e-3 | 7.3e-3 |
@@ -79,19 +126,19 @@ Each difference is the run's score minus the mean of dark green (2 seeds) at the
 | Timestral backbone, L_align, horizons 1 to 32, window 4,096 | 25k | 1,024 | 0.833 | 0.577 | −0.137 | −0.101 |
 | Timestral backbone, L_align, horizons 1 to 32, window 4,096 | 75k | 4,096 | 0.816 | 0.553 | −0.131 | −0.109 |
 | Timestral backbone, L_align, horizons 1 to 32, window 4,096 | 75k | 1,024 | 0.837 | 0.574 | −0.110 | −0.088 |
-| Timestral backbone, joint loss tau 0.3, horizons 1 to 32, window 4,096 | 25k | 4,096 | 0.830 | 0.579 | −0.141 | −0.100 |
-| Timestral backbone, joint loss tau 0.3, horizons 1 to 32, window 4,096 | 25k | 1,024 | 0.857 | 0.595 | −0.113 | −0.083 |
-| Timestral backbone, joint loss tau 0.3, horizons 1 to 32, window 4,096 | 75k | 4,096 | 0.875 | 0.598 | −0.072 | −0.064 |
-| Timestral backbone, joint loss tau 0.3, horizons 1 to 32, window 4,096 | 75k | 1,024 | 0.884 | 0.610 | −0.063 | −0.052 |
+| Timestral backbone, contrastive loss tau 0.3, horizons 1 to 32, window 4,096 | 25k | 4,096 | 0.830 | 0.579 | −0.141 | −0.100 |
+| Timestral backbone, contrastive loss tau 0.3, horizons 1 to 32, window 4,096 | 25k | 1,024 | 0.857 | 0.595 | −0.113 | −0.083 |
+| Timestral backbone, contrastive loss tau 0.3, horizons 1 to 32, window 4,096 | 75k | 4,096 | 0.875 | 0.598 | −0.072 | −0.064 |
+| Timestral backbone, contrastive loss tau 0.3, horizons 1 to 32, window 4,096 | 75k | 1,024 | 0.884 | 0.610 | −0.063 | −0.052 |
 | Timestral backbone, L_align, horizons 1 to 8 | 50k | 1,024 | 0.844 | 0.591 | −0.106 | −0.072 |
 | Timestral backbone, L_align, horizons 1 to 8 | 75k | 1,024 | 0.844 | 0.589 | −0.102 | −0.073 |
 | Timestral backbone, L_align, horizons 1 to 8 | 100k | 1,024 | 0.853 | 0.596 | −0.090 | −0.066 |
-| Timestral backbone, joint loss tau 0.3, horizons 1 to 8 | 10k | 1,024 | 0.895 | 0.621 | −0.125 | −0.083 |
-| Timestral backbone, joint loss tau 0.3, horizons 1 to 8 | 100k | 1,024 | 1.085 | 0.774 | +0.142 | +0.113 |
+| Timestral backbone, contrastive loss tau 0.3, horizons 1 to 8 | 10k | 1,024 | 0.895 | 0.621 | −0.125 | −0.083 |
+| Timestral backbone, contrastive loss tau 0.3, horizons 1 to 8 | 100k | 1,024 | 1.085 | 0.774 | +0.142 | +0.113 |
 | Timestral backbone, L_align, horizons 1 to 4 (stopped after its 100k save) | 100k | 1,024 | 0.848 | 0.594 | −0.095 | −0.068 |
-| Timestral backbone, joint loss tau 0.3, horizons 1 to 4 (stopped at step 22,848) | 10k | 1,024 | 0.889 | 0.627 | −0.130 | −0.078 |
+| Timestral backbone, contrastive loss tau 0.3, horizons 1 to 4 (stopped at step 22,848) | 10k | 1,024 | 0.889 | 0.627 | −0.130 | −0.078 |
 | Our backbone, L_align (dark green, mean of 2 seeds) | 10k, 100k | 1,024 | 1.019, 0.943 | 0.704, 0.661 | | |
-| Our backbone, joint loss tau 0.3 | 10k, 100k | 1,024 | 0.993, 0.952 | 0.699, 0.677 | | |
+| Our backbone, contrastive loss tau 0.3 | 10k, 100k | 1,024 | 0.993, 0.952 | 0.699, 0.677 | | |
 | Our best Timestral-5M training (value space, at 166k) | — | 8,192 | 0.800 | 0.541 | | |
 | Released Timestral-5M (value space) | — | 8,192 | 0.715 | 0.486 | | |
 
@@ -111,6 +158,43 @@ Each difference is the run's score minus the mean of dark green (2 seeds) at the
 | The GPU check before each window 4,096 run | `results/run5/gpu_check/gpu_check.txt`, `results/run6/gpu_check/gpu_check.txt` | one backbone training step while head training runs, each with 256 rows of 4,096 values: sums of peak memory use of 28,354 and 28,358 MiB out of 32,607 MiB, PASS |
 | The first save (5k) of each window 4,096 run | `results/run5/first_save_check/first_save_check.txt`, `results/run6/first_save_check/first_save_check.txt` | the backbone and optimizer files load, and the raw B4 values are finite at both contexts (0 NaN or infinite values in 854,077,959 values), PASS |
 
+## Scores and loss parts of the window 4,096 runs
+
+| Stop | L_align, horizons 1 to 32, window 4,096 | with `--context 1024` | L_align, horizons 1 to 8 | Contrastive loss tau 0.3, horizons 1 to 32, window 4,096 | with `--context 1024` | Contrastive loss tau 0.3, horizons 1 to 8 |
+|---|---|---|---|---|---|---|
+| 10k | 0.8287 / 0.5696 | 0.8588 / 0.5929 | 0.8682 / 0.6099 | 0.8614 / 0.5918 | 0.8773 / 0.6048 | 0.8945 / 0.6214 |
+| 25k | 0.8010 / 0.5578 | 0.8328 / 0.5768 | 0.8600 / 0.6035 | 0.8295 / 0.5785 | 0.8568 / 0.5953 | 0.9430 / 0.6598 |
+| 50k | 0.8143 / 0.5586 | 0.8368 / 0.5856 | 0.8441 / 0.5915 | 0.8510 / 0.5958 | 0.8689 / 0.6055 | 1.0004 / 0.7053 |
+| 75k | 0.8158 / 0.5529 | 0.8366 / 0.5743 | 0.8445 / 0.5893 | 0.8748 / 0.5981 | 0.8837 / 0.6096 | 1.0339 / 0.7208 |
+
+*GM-MASE / GM-CRPS at each stop (B4, `results/scores.csv`), with the window 1,024 runs at the same stops.*
+
+| Run | Stop | GM-MASE | GM-MASE 4 / 1 / 1 | Difference | GM-CRPS | GM-CRPS 4 / 1 / 1 | Difference |
+|---|---|---|---|---|---|---|---|
+| 4 / 0.1 / 1 | 10k | 0.8837 | 0.8773 | +0.0064 | 0.6038 | 0.6048 | −0.0010 |
+| 4 / 0.1 / 1 | 25k | 0.8519 | 0.8568 | −0.0049 | 0.5884 | 0.5953 | −0.0069 |
+| 1 / 0.025 / 0.25 | 10k | 0.8698 | 0.8773 | −0.0075 | 0.5975 | 0.6048 | −0.0073 |
+| 1 / 0.025 / 0.25 | 25k | 0.8488 | 0.8568 | −0.0080 | 0.5826 | 0.5953 | −0.0127 |
+| 1 / 0.025 / 0.25 | 50k | 0.8554 | 0.8689 | −0.0135 | 0.6162 | 0.6055 | +0.0107 |
+| 1 / 0.025 / 0.25, tau 2.5 | 10k | 0.8588 | 0.8773 | −0.0185 | 0.6068 | 0.6048 | +0.0020 |
+| 1 / 0.025 / 0.25, tau 2.5 | 25k | 0.8399 | 0.8568 | −0.0169 | 0.5822 | 0.5953 | −0.0131 |
+| 1 / 0.025 / 0.25, tau 2.5 | 50k | 0.8573 | 0.8689 | −0.0116 | 0.5857 | 0.6055 | −0.0198 |
+| 1 / 0.025 / 0.25, tau 2.5 | 75k | 0.8667 | 0.8837 | −0.0170 | 0.5966 | 0.6096 | −0.0130 |
+| 1 / 0.025 / 0.25, DropKey 0.7 | 10k | 0.8750 | 0.8773 | −0.0023 | 0.6023 | 0.6048 | −0.0025 |
+| 1 / 0.025 / 0.25, DropKey 0.7 | 25k | 0.8605 | 0.8568 | +0.0037 | 0.6012 | 0.5953 | +0.0059 |
+| 1 / 0.025 / 0.25, DropKey 0.7 | 50k | 0.8603 | 0.8689 | −0.0086 | 0.6067 | 0.6055 | +0.0012 |
+| 20 / 0.025 / 0.25, tau 2.5 | 10k | 0.8616 | 0.8773 | −0.0157 | 0.5891 | 0.6048 | −0.0157 |
+| 20 / 0.025 / 0.25, tau 2.5 | 25k | 0.8333 | 0.8568 | −0.0235 | 0.5680 | 0.5953 | −0.0273 |
+
+*Scores and differences (the run minus the reference 4 / 1 / 1) with `--context 1024`, at the same stop (`results/timestral_w4096_tau03_sigrege01/scores.csv`, `results/timestral_w4096_tau03_cw1/scores.csv`, `results/timestral_w4096_tau25_cw1/scores.csv`, `results/timestral_w4096_tau03_cw1_dk07/scores.csv`, `results/timestral_w4096_tau25_cw20/scores.csv`, `results/scores.csv`).*
+
+| Run | 4 × contrastive loss | Weighted SIGReg on e | Weighted SIGReg on h |
+|---|---|---|---|
+| 4 / 0.1 / 1 | 49.850 | 0.373 | 0.158 |
+| 4 / 1 / 1 (reference) | 49.952 | 3.296 | 0.171 |
+
+*Weighted means over steps 20,001 to 25,000 (`results/timestral_w4096_tau03_sigrege01/loss_parts.txt`).*
+
 ## Setup
 
 ```bash
@@ -126,6 +210,31 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 # stopped right after its 80k save (results/elisa_logs/set_stop_k_80_<run>.log).
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --run-name timestral_w4096_align --resume checkpoints/timestral_w4096_align_30k.pth
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --run-name timestral_w4096_tau03 --resume checkpoints/timestral_w4096_tau03_25k.pth
+
+# code fc028619 (a frozen snapshot), from step 0: the reference command plus --sigreg-e 0.1.
+# The user stopped the run after step 28,670 (results/timestral_w4096_tau03_sigrege01/loss_parts.txt).
+python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --sigreg-e 0.1 --run-name timestral_w4096_tau03_sigrege01
+
+# code 092c5df1, from step 0: the same loss divided by 4.
+# The user stopped the run after its 55k save (results/timestral_w4096_tau03_cw1/stop_50k.md).
+python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 1 --sigreg-e 0.025 --sigreg-h 0.25 --run-name timestral_w4096_tau03_cw1
+
+# code 731e47d3, from step 0: the command of the 1 / 0.025 / 0.25 run plus --tau 2.5.
+# Its last stop, 100k, scores 0.8490 GM-MASE and 0.5805 GM-CRPS at the full context
+# (results/timestral_w4096_tau25_cw1/stop_100k.md). The run diverges from 75k on, and it
+# stopped right after its 100k save. After a reboot of the host on 2026-12-05, the run
+# continued from its 35k save with its optimizer states (the files timestral_w4096_tau25_cw1_r2_*).
+python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 1 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --run-name timestral_w4096_tau25_cw1
+
+# code 731e47d3, from step 0: the command of the 1 / 0.025 / 0.25 run plus --dropkey 0.7.
+# Its 50k stop scores 0.8290 GM-MASE and 0.5797 GM-CRPS at the full context
+# (results/timestral_w4096_tau03_cw1_dk07/stop_50k.md). The run stopped right after its 50k save.
+python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 1 --sigreg-e 0.025 --sigreg-h 0.25 --dropkey 0.7 --run-name timestral_w4096_tau03_cw1_dk07
+
+# code 151f228f, from step 0: the command of the 1 / 0.025 / 0.25, tau 2.5 run with --contrastive-weight 20.
+# Its 25k stop scores 0.7910 GM-MASE and 0.5480 GM-CRPS at the full context
+# (results/timestral_w4096_tau25_cw20/stop_25k.md). The run trains since 2026-12-05.
+python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --run-name timestral_w4096_tau25_cw20
 ```
 
 - Training settings:
@@ -134,18 +243,29 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
   - Learning rate: 1e-3
   - EMA tau: a linear ramp of the teacher momentum from 0.99995 to 1 over `--steps 166000`
   - Speed of a window 4,096 run with the old code `76227923`: 0.73 steps/s alone on an RTX 5090 (`results/run5/logs/train.log`)
-  - Speed with the fast code `0ea3a758`, alone on an RTX 5090, most frequent value in each log: 2.71 steps/s for L_align (`results/run5/logs/train.log`) and 2.67 steps/s for the joint loss (`results/run6/logs/train.log`)
+  - Speed with the fast code `0ea3a758`, alone on an RTX 5090, most frequent value in each log: 2.71 steps/s for L_align (`results/run5/logs/train.log`) and 2.67 steps/s for the contrastive loss (`results/run6/logs/train.log`)
 - Stopped runs: the same commands with run names `timestral_query_align` and `timestral_query_tau03`, using code with blocks of 1 to 4 patches.
-- Scores: at each stop, we train a resblock head and evaluate with B4 on the 97 GIFT-Eval configurations (`results/scores.csv`). Evaluation code: `f1038995` for the stopped runs, `1080cb66` for the runs with horizons 1 to 8, and `76227923` (10k, 25k) or `0ea3a758` (50k, 75k) for the window 4,096 runs (the full window and `--context 1024`).
-- Reference scores for dark green (2 seeds), joint loss (tau 0.3), no DropKey, and no time-scale embedding: `reports/2026-11-28_reconstruction_head/results/step4_scores.csv`. Timestral-5M reference scores: `results/timestral_refs.csv`.
+- Scores: at each stop, we train a resblock head and evaluate with B4 on the 97 GIFT-Eval configurations (`results/scores.csv`). Evaluation code:
+  - Stopped runs: `f1038995`
+  - Runs with horizons 1 to 8: `1080cb66`
+  - Window 4,096 runs, at the full window and with `--context 1024`: `76227923` at 10k and 25k, `0ea3a758` at 50k and 75k
+  - Runs with a lower weight on SIGReg on e: `fc028619` (the 4 / 0.1 / 1 run) and `092c5df1` (the 1 / 0.025 / 0.25 run) at each stop.
+- Across `76227923`, `0ea3a758`, `fc028619` and `092c5df1` (the last 2: the same scoring files):
+  - `score.py` and `data.py` are the same
+  - the head training difference stays within the bf16 rounding (`results/timestral_w4096_tau03_sigrege01/score_code_check.txt`).
+- Reference scores for dark green (2 seeds), contrastive loss (tau 0.3), no DropKey, and no time-scale embedding: `reports/2026-11-28_reconstruction_head/results/step4_scores.csv`. Timestral-5M reference scores: `results/timestral_refs.csv`.
 
 ## Code
 
 - The `--arch timestral` option uses asinh input scaling, a sliding mean, Timestral blocks (RMSNorm, RoPE, attention gate, SwiGLU), our kernel-3 convolution, Timestral normalization, and 21 quantiles.
 - Options for individual model components: `--patch-embedding`, `--norm`, `--qk-norm`, `--attn-out-norm`, `--block-norm`, `--ffn`, `--dropout`, `--dropkey`, `--time-scale-embedding`, `--mup`.
-- `--query-tokens` uses learned query vectors: random blocks of 1 to `--forecast-block` patches cover each window. The default block limit is 12.5 % of the window's patches. L_align and the joint loss each have one term over all query tokens.
+- Loss weights: `--sigreg-e` and `--sigreg-h` set the weights of the 2 SIGReg terms (default 1 each). `--contrastive-weight` (code `092c5df1`) sets the weight of the contrastive loss term over all query tokens (default 4).
+- `--tau` (code `731e47d3`) sets the temperature of the contrastive fraction and of L_rep (default 0.3 for the contrastive loss, 1 for L_align).
+- With the contrastive loss and query tokens, the losses CSV logs the 2 positive pairs (code `b805bb0d`): `cos_forecast` and `cos_latent`, the mean cosine of each pair, and `gap_forecast` and `gap_latent`, the split gap of the numerator to its maximum. Code `7b60af6a` adds `l_floor` and `gap_negatives`. `l_floor` is the contrastive loss of the batch with the positive pairs at cosine 1 and each negative at cosine 0. `gap_negatives` is the part of the negatives above that floor (below 0 when the denominator is below its floor). Then `l_joint` = `l_floor` + `gap_forecast` + `gap_latent` + `gap_negatives`. With the default options, the old columns of the losses CSV and the model weights do not change. The step time changes by +0.01 % (`results/fraction_parts/checks.txt`).
+- `--representation-pair` (code `7b60af6a`): the default keeps the representation pair. With `false`, the contrastive fraction drops the pair (h_t, h^T_t) from its numerator and from its denominator. No run of this report uses `false`.
+- `--query-tokens` uses learned query vectors: random blocks of 1 to `--forecast-block` patches cover each window. The default block limit is 12.5 % of the window's patches. L_align and the contrastive loss each have one term over all query tokens.
 - `--window 4096` trains on rows of 4,096 values. From code `76227923` on, the time attention uses a fused kernel at each window, with the same math (`results/window4096/parity_fused.txt`, `results/window4096/memory_speed_fused.txt`).
-- Default settings for all training runs: no DropKey, no time-scale embedding, and the resblock reconstruction head.
+- Default settings for all training runs: no DropKey (except the DropKey run, `--dropkey 0.7`), no time-scale embedding, and the resblock reconstruction head.
 
 ## Training servers and checkpoints
 
@@ -154,7 +274,10 @@ The user put a read token on each server: "Give the box a token. We have two tok
 | Server | GPU | Location | Rental cost (USD/h) | Data cost (USD/GB) | Runs |
 |---|---|---|---|---|---|
 | cf-513 (vast 63561833) | RTX 5090 | South Korea | 0.5044 | 0.0052 | the 2 stopped runs, then L_align, horizons 1 to 8, then L_align, horizons 1 to 32, window 4,096 |
-| cf-513b (vast 63711520) | RTX 5090 | Taiwan | 0.6513 | 0.0013 | joint loss tau 0.3, horizons 1 to 8, steps 1 to 8,670 |
-| cf-513c (vast 63723533) | RTX 5090 | South Korea | 0.5044 | 0.0052 | joint loss tau 0.3, horizons 1 to 8, from its 5k save, then joint loss tau 0.3, horizons 1 to 32, window 4,096 |
+| cf-513b (vast 63711520) | RTX 5090 | Taiwan | 0.6513 | 0.0013 | contrastive loss tau 0.3, horizons 1 to 8, steps 1 to 8,670 |
+| cf-513c (vast 63723533) | RTX 5090 | South Korea | 0.5044 | 0.0052 | contrastive loss tau 0.3, horizons 1 to 8, from its 5k save, then contrastive loss tau 0.3, horizons 1 to 32, window 4,096 |
+| cf-513e (vast 64029082) | RTX 5090 | Virginia | 0.6167 | 0.0026 | the 4 / 0.1 / 1 run (the weights contrastive loss / SIGReg on e / SIGReg on h), then the 1 / 0.025 / 0.25 run, then the 1 / 0.025 / 0.25, tau 2.5 run, then the 1 / 0.025 / 0.25, DropKey 0.7 run, then the 20 / 0.025 / 0.25, tau 2.5 run |
+
+*The cf-513e prices come from `results/timestral_w4096_tau03_sigrege01/elisa_logs/download_rate_cf-513e.log`.*
 
 On S3, `manual/cf_runs/cf-513/<run>/ckpt/` holds each save (MD5 matches ETag). `heads/` holds the resblock head of each scored stop only: for each window 4,096 run, 4 heads for 18 saves (`results/run5/s3_complete_check.txt`). The runs with horizons 1 to 8 keep the optimizer file of each scored save (the S3 pair checks in `results/run3/` and `results/run4/`). The stopped L_align run keeps its 100k optimizer file (`results/s3_pair_check_100k.txt`). For the window 4,096 runs, `ckpt/` keeps the 75k and 80k optimizer files (`results/run5/s3_complete_check.txt`, `results/run6/s3_complete_check.txt`), so a later session can resume from 80k.

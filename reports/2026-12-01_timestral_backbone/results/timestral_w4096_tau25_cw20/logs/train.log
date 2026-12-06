@@ -1,0 +1,46 @@
+2026-12-06T14:38:53Z run.sh: python3 /workspace/cf513/code_151f228f/train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --run-name timestral_w4096_tau25_cw20 --resume /workspace/cf513/timestral_w4096_tau25_cw20/checkpoints/timestral_w4096_tau25_cw20_50k.pth (threads 4, Hub token: yes)
+resumed /workspace/cf513/timestral_w4096_tau25_cw20/checkpoints/timestral_w4096_tau25_cw20_50k.pth at step 50000
+timestral_w4096_tau25_cw20_r2: 17,990,475 parameters, 166000 steps of 204 real + 0 forked ARMA + 26 composite + 26 crossfade + 0 triplet rows of 4096 values, loss contrastive
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+[  50200] loss=301.0790  lr=0.001  0.92 steps/s  step=1090ms  ETA 35.1h
+[  50400] loss=304.1446  lr=0.001  1.62 steps/s  step=617ms  ETA 19.8h
+[  50600] loss=293.8831  lr=0.001  1.71 steps/s  step=584ms  ETA 18.7h
+[  50800] loss=290.2552  lr=0.001  1.65 steps/s  step=606ms  ETA 19.4h
+[  51000] loss=301.6330  lr=0.001  1.64 steps/s  step=612ms  ETA 19.5h
+[  51200] loss=299.7115  lr=0.001  1.56 steps/s  step=640ms  ETA 20.4h
+[  51400] loss=300.5000  lr=0.001  1.58 steps/s  step=634ms  ETA 20.2h
+[  51600] loss=301.2296  lr=0.001  1.57 steps/s  step=637ms  ETA 20.3h
+[  51800] loss=289.9057  lr=0.001  1.57 steps/s  step=638ms  ETA 20.2h
+[  52000] loss=290.1006  lr=0.001  1.56 steps/s  step=641ms  ETA 20.3h
+[  52200] loss=303.8165  lr=0.001  1.65 steps/s  step=607ms  ETA 19.2h
+[  52400] loss=302.5968  lr=0.001  1.54 steps/s  step=648ms  ETA 20.5h
+[  52600] loss=290.7723  lr=0.001  1.54 steps/s  step=649ms  ETA 20.4h
+[  52800] loss=302.7798  lr=0.001  1.58 steps/s  step=633ms  ETA 19.9h
+[  53000] loss=301.1404  lr=0.001  1.50 steps/s  step=665ms  ETA 20.9h
+[  53200] loss=302.5496  lr=0.001  1.46 steps/s  step=684ms  ETA 21.4h
+[  53400] loss=304.2027  lr=0.001  1.56 steps/s  step=640ms  ETA 20.0h
+[  53600] loss=303.3261  lr=0.001  1.57 steps/s  step=637ms  ETA 19.9h
+[  53800] loss=295.6190  lr=0.001  1.54 steps/s  step=649ms  ETA 20.2h
+[  54000] loss=287.3900  lr=0.001  1.52 steps/s  step=660ms  ETA 20.5h
+[  54200] loss=296.2721  lr=0.001  1.51 steps/s  step=662ms  ETA 20.6h
+[  54400] loss=298.4905  lr=0.001  1.50 steps/s  step=667ms  ETA 20.7h
+[  54600] loss=301.3165  lr=0.001  1.53 steps/s  step=653ms  ETA 20.2h
+[  54800] loss=300.1015  lr=0.001  1.55 steps/s  step=645ms  ETA 19.9h
+[  55000] loss=290.8374  lr=0.001  1.48 steps/s  step=677ms  ETA 20.9h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_r2_55k.pth
+[  55200] loss=300.3261  lr=0.001  1.51 steps/s  step=659ms  ETA 20.3h
+[  55400] loss=302.1849  lr=0.001  1.53 steps/s  step=652ms  ETA 20.0h
+[  55600] loss=301.3879  lr=0.001  1.54 steps/s  step=651ms  ETA 20.0h
+[  55800] loss=295.1614  lr=0.001  1.52 steps/s  step=660ms  ETA 20.2h
+[  56000] loss=301.3581  lr=0.001  1.53 steps/s  step=652ms  ETA 19.9h

@@ -36,6 +36,8 @@ LEVELS = [  # (key, legend name, hue): the horizontal lines
     ("released", "Released Timestral-5M", "#191919"),
     ("best", "Our best Timestral-5M training", "#257de0"),
 ]
+NOISE = {"mase": 0.0186, "crps": 0.0105}  # the training-noise thresholds of the score table
+BAND = "± noise threshold"  # around the "best" line, in the "all 97 configurations" panels only
 RUNS = {"timestral_align": "timestral_query_align", "timestral_tau": "timestral_query_tau03",
         "timestral_dhf8_align": "timestral_dhf8_align", "timestral_dhf8_tau": "timestral_dhf8_tau03",
         "timestral_w4096_align": "timestral_w4096_align", "timestral_w4096_tau": "timestral_w4096_tau03"}
@@ -45,7 +47,7 @@ TERMS = [("all", "all 97 configurations"), ("short", "short term (55)"), ("mediu
 METRICS = [("mase", "GM-MASE"), ("crps", "GM-CRPS")]
 INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 GREEN = "#008a17"
-REF_RUNS = {"seed1": "Reference, seed 1", "seed2": "Reference, seed 2",
+REF_RUNS = {"seed1": "Reference, seed 1", "seed2": "Reference, seed 2",  # series names of step4_scores.csv
             "tau": "Joint loss, tau 0.3 (6+6, width 320)", "nodk": "No DropKey", "notse": "No time-scale embedding"}
 LINES = [  # (key, legend name, hue, marker). The 4 hues of the Timestral lines: the validator of the
     # dataviz skill gives a worst OKLab Delta E of 8.3 (CVD, red to green, with distinct markers) and
@@ -53,13 +55,13 @@ LINES = [  # (key, legend name, hue, marker). The 4 hues of the Timestral lines:
     # a worst Delta E of 10.6 (CVD) and 18.7 (normal vision) to each other and to all other lines
     # (results/palette_w4096.txt). They are darker than the lightness band of the validator, as the black line.
     ("timestral_w4096_align", "L_align, horizons 1 to 32, window 4,096", "#040f93", "*"),
-    ("timestral_w4096_tau", "Joint loss tau 0.3, horizons 1 to 32, window 4,096", "#5c0c58", "p"),
+    ("timestral_w4096_tau", "Contrastive loss tau 0.3, horizons 1 to 32, window 4,096", "#5c0c58", "p"),
     ("timestral_dhf8_align", "L_align, horizons 1 to 8", "#ec4647", "X"),
-    ("timestral_dhf8_tau", "Joint loss tau 0.3, horizons 1 to 8", "#bb1891", "h"),
+    ("timestral_dhf8_tau", "Contrastive loss tau 0.3, horizons 1 to 8", "#bb1891", "h"),
     ("timestral_align", "L_align, horizons 1 to 4", "#fb8ad8", "s"),
-    ("timestral_tau", "Joint loss tau 0.3, horizons 1 to 4", "#7c3f11", "o"),
+    ("timestral_tau", "Contrastive loss tau 0.3, horizons 1 to 4", "#7c3f11", "o"),
     ("green", "L_align (dark green)", GREEN, "D"),
-    ("tau", "Joint loss, tau 0.3", "#6a4ce2", "^"),
+    ("tau", "Contrastive loss, tau 0.3", "#6a4ce2", "^"),
     ("nodk", "L_align, no DropKey", "#f2a600", "v"),
     ("notse", "L_align, no time-scale embedding", "#00b894", "P"),
 ]
@@ -120,8 +122,11 @@ def style(ax):
 def panel(ax, lines, term, metric, levels):
     style(ax)
     for key, name, hue in LEVELS:
-        ax.axhline(levels[(key, term, metric)], color=hue, linewidth=1.2, linestyle=(0, (5, 3)), label=name,
-                   zorder=1)
+        level = levels[(key, term, metric)]
+        ax.axhline(level, color=hue, linewidth=1.2, linestyle=(0, (5, 3)), label=name, zorder=1)
+        if key == "best" and term == "all":
+            ax.axhspan(level - NOISE[metric], level + NOISE[metric], color=hue, alpha=0.13,
+                       linewidth=0, label=BAND, zorder=0)
     for key, name, hue, marker in LINES:
         y = np.array(lines[key][(term, metric)], dtype=float)
         ok = np.isfinite(y)
@@ -163,13 +168,13 @@ def main():
             if r == 1:
                 ax.set_xlabel("Training step", color=INK2, fontsize=9)
     handles, labels = axes[0, 0].get_legend_handles_labels()
-    timestral = ("L_align, horizons 1 to 32, window 4,096", "Joint loss tau 0.3, horizons 1 to 32, window 4,096",
-                 "L_align, horizons 1 to 8", "Joint loss tau 0.3, horizons 1 to 8", "L_align, horizons 1 to 4",
-                 "Joint loss tau 0.3, horizons 1 to 4")
+    timestral = ("L_align, horizons 1 to 32, window 4,096", "Contrastive loss tau 0.3, horizons 1 to 32, window 4,096",
+                 "L_align, horizons 1 to 8", "Contrastive loss tau 0.3, horizons 1 to 8", "L_align, horizons 1 to 4",
+                 "Contrastive loss tau 0.3, horizons 1 to 4")
     blocks = (("Timestral backbone", tuple(n for n in timestral if n in labels), 0.93),
-              ("Our backbone", ("L_align (dark green)", "L_align, each seed", "Joint loss, tau 0.3",
+              ("Our backbone", ("L_align (dark green)", "L_align, each seed", "Contrastive loss, tau 0.3",
                                 "L_align, no DropKey", "L_align, no time-scale embedding"), 0.69),
-              ("Timestral, value space", tuple(n for _, n, _ in LEVELS), 0.36))
+              ("Timestral, value space", tuple(n for _, n, _ in LEVELS) + (BAND,), 0.36))
     for title, names, top in blocks:
         idx = [labels.index(n) for n in names]
         fig.legend([handles[i] for i in idx], names, title=title, loc="upper left", bbox_to_anchor=(0.765, top),

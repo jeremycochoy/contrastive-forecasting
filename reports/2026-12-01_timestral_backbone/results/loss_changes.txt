@@ -1,0 +1,21 @@
+# The bin means of each weighted part of the training loss, on the steps with no mixup
+# (plot_loss_changes.py). Bins of 2,500 steps. The 3 contrastive parts are multiplied by
+# the weight of the contrastive loss of the run.
+
+timestral_w4096_tau25_cw1
+part                               2,500-5,000    47,500-50,000   97,500-100,000    2,500-5,000 to 47,500-50,000 47,500-50,000 to 97,500-100,000
+forecast pair gap                       0.0676           0.1047           0.1078                         +0.0371                         +0.0031
+representation pair gap                 0.0558           0.0065           0.0042                         -0.0493                         -0.0023
+negatives part                         15.0014          14.9932          14.9917                         -0.0081                         -0.0015
+0.025 × SIGReg on e                     0.1047           0.0654           0.0429                         -0.0393                         -0.0225
+0.25 × SIGReg on h                      0.0283           0.0098           0.0064                         -0.0185                         -0.0034
+total (the sum of the parts)           15.2578          15.1797          15.1531                         -0.0780                         -0.0267
+
+timestral_w4096_tau25_cw20
+part                               2,500-5,000    47,500-50,000   97,500-100,000    2,500-5,000 to 47,500-50,000 47,500-50,000 to 97,500-100,000
+forecast pair gap                       1.2769                -                -                               -                               -
+representation pair gap                 0.5602                -                -                               -                               -
+negatives part                         -0.1526                -                -                               -                               -
+0.025 × SIGReg on e                     0.1178                -                -                               -                               -
+0.25 × SIGReg on h                      0.2196                -                -                               -                               -
+total (the sum of the parts)            2.0219                -                -                               -                               -

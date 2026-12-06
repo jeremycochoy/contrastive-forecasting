@@ -1,0 +1,15 @@
+2026-12-06T15:48:14Z destroy cf-513e (64029082): exited since about 07:00 UTC (vast.ai stopped all instances, account credit 0) and preempted at its restart (14:27). The S3 copies of its 5 runs pass the check (logs/check_before_destroy_cf-513e.log). Its root-only token file could not be removed first (no ssh to an exited instance); the destroy removes its whole disk. The orchestrator agreed (after the first new save of timestral_w4096_tau25_cw20 on cf-513f, r2_55k, is in S3).
+Instance 64029082 has no marker — it was provisioned outside vastrun-kit. Re-run with --force to destroy anyway.
+ID        Label                  Status   GPU       Uptime   Cost/h   Spent   SSH Address       
+64029082  cf-513e                exited   RTX 5090  56h 21m  $0.6167  $34.76  ssh1.vast.ai:12804
+64303019  timestral-repro-1-32k  running  RTX 5090  17h 44m  $0.9194  $16.31  ssh9.vast.ai:14918
+64413922  cf-513f                running  RTX 5090  1h 20m   $1.0111  $1.35   ssh9.vast.ai:19284
+2026-12-06T15:48:31Z no marker (the kit reads none for the exited instance): --force, as for cf-513c on 2026-12-04; identity: rent_cf-513e.log (my vastrun-provision returned 64029082, label cf-513e, RTX 5090, image pytorch/pytorch:2.9.1-cuda13.0-cudnn9-runtime)
+Destroyed instance 64029082
+  Label:  cf-513e
+  GPU:    1× RTX 5090
+  Uptime: 56h 22m
+  Spent:  $34.76
+ID        Label                  Status   GPU       Uptime   Cost/h   Spent   SSH Address       
+64303019  timestral-repro-1-32k  running  RTX 5090  17h 44m  $0.9194  $16.32  ssh9.vast.ai:14918
+64413922  cf-513f                running  RTX 5090  1h 20m   $1.0111  $1.36   ssh9.vast.ai:19284

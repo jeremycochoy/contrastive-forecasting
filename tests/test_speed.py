@@ -91,8 +91,8 @@ def float32_products(monkeypatch):
 
 
 def one_step(args, sync_check=False):
-    """(loss, the gradients, the keys of the save) of one step of a new model with fixed seeds. ``sync_check``: the
-    step runs 2 times, the second time with an error at each sync (the first time compiles)."""
+    """(loss, the gradients, the keys of the save, the names of the terms) of one step of a new model with fixed seeds.
+    ``sync_check``: the step runs 2 times, the second time with an error at each sync (the first time compiles)."""
     torch.manual_seed(0)
     model, _ = train.build(args, torch.device("cuda"))
     x, ids = batch("cuda")
@@ -108,9 +108,8 @@ def one_step(args, sync_check=False):
             loss.backward()
         finally:
             torch.cuda.set_sync_debug_mode("default")
-    assert set(terms) == {"l_rep", "l_align", "sigreg_e", "sigreg_h"}
     grads = torch.cat([p.grad.flatten() for p in model.parameters() if p.grad is not None])
-    return loss.item(), grads, list(model.state_dict())
+    return loss.item(), grads, list(model.state_dict()), set(terms)
 
 
 @GPU
@@ -128,6 +127,18 @@ def test_the_compiled_step_waits_for_no_sync_and_changes_the_numbers_less_than_b
     assert abs(out["compiled"][0] - out["eager"][0]) <= 1e-4 * abs(out["eager"][0])
     assert rel("compiled", "eager") <= 2 * rel("eager", "fp32")
     assert out["compiled"][2] == out["eager"][2]
+    assert out["compiled"][3] == {"l_rep", "l_align", "sigreg_e", "sigreg_h"}
+
+
+@GPU
+@pytest.mark.parametrize("pair", ["true", "false"])
+def test_the_contrastive_step_and_its_csv_parts_wait_for_no_sync(pair, float32_products, monkeypatch):
+    """The contrastive loss and its parts of the losses CSV (the cosines, the gaps, the floor and the negatives part)
+    make no sync in the forward and the backward, with and without the representation pair."""
+    monkeypatch.setattr(L, "KERNELS", "fused")
+    args = train.parse_args(SMALL + ["--loss", "contrastive", "--representation-pair", pair])
+    terms = one_step(args, sync_check=True)[3]
+    assert {"l_joint", "cos_latent", "gap_latent", "l_floor", "gap_negatives"} <= terms
 
 
 def test_compile_needs_no_dropout():
