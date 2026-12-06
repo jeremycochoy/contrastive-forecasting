@@ -1029,3 +1029,20 @@ rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
 2026-12-06T15:46:25Z start: timestral_w4096_tau25_cw20 from cf-513f (64413922), stops 5 10 15 20 25 30 35 40 45 50 55 60 65 70 75 80 85 90 95 100 105 110 115 120 125 130 135 140 145 150 155 160 165 166, S3 args --card cf-513 --keep-optimizer 50,75,100,125,150,166 --every-save --folder checkpoints --heads, a poll each 600 s, stop file /home/jupyter/cf_runs/cf-513/logs/stop_pull_timestral_w4096_tau25_cw20_cf-513f
 2026-12-06T15:46:47Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_55k_optimizer.pth: in S3, ETag d8e21635f2ef8c2bda5429551c8d3993 = the box file
 2026-12-06T15:46:54Z poll: 4 scores, 2 heads on elisa, 19 S3 objects
+2026-12-06T15:57:04Z poll: 4 scores, 2 heads on elisa, 19 S3 objects
+2026-12-06T16:07:14Z poll: 4 scores, 2 heads on elisa, 19 S3 objects
+2026-12-06T16:17:24Z poll: 4 scores, 2 heads on elisa, 19 S3 objects
+2026-12-06T16:27:34Z poll: 4 scores, 2 heads on elisa, 19 S3 objects
+2026-12-06T16:37:53Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_60k.pth: in S3, ETag b54bb617cac758ac8fdb195340d3379f = the box file
+2026-12-06T16:38:14Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_60k_optimizer.pth: in S3, ETag 430e654a698485c409bccc06434f15cf = the box file
+2026-12-06T16:38:15Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_60k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20/ckpt/timestral_w4096_tau25_cw20_r2_55k_optimizer.pth']
+2026-12-06T16:38:20Z poll: 4 scores, 2 heads on elisa, 21 S3 objects
+2026-12-06T16:48:31Z poll: 4 scores, 2 heads on elisa, 21 S3 objects
+2026-12-06T16:58:41Z poll: 4 scores, 2 heads on elisa, 21 S3 objects
+2026-12-06T17:08:50Z poll: 4 scores, 2 heads on elisa, 21 S3 objects
+2026-12-06T17:19:02Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_50k_resblock_final.pth: in S3, ETag 775ec5dbfe8b2e7b2b34232ab38f6746 = the box file
+2026-12-06T17:19:15Z poll: 4 scores, 3 heads on elisa, 22 S3 objects
+2026-12-06T17:29:33Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_65k.pth: in S3, ETag c4eafc5ed947e746a1ecbbe0800a93d7 = the box file
+2026-12-06T17:29:50Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_65k_optimizer.pth: in S3, ETag 0bc32adcf9575c161e7894f72841cc9a = the box file
+2026-12-06T17:29:51Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_65k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20/ckpt/timestral_w4096_tau25_cw20_r2_60k_optimizer.pth']
+2026-12-06T17:29:57Z poll: 5 scores, 3 heads on elisa, 24 S3 objects
