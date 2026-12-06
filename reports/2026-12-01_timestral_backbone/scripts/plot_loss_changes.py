@@ -42,6 +42,7 @@ COLS = [p for p, _, _, _ in PARTS] + ["total"]
 def parts(run, weight):
     """The bin means of each weighted part, from the bin 2,500-5,000 on (the joined losses files)."""
     d = LP.read_run(RES / run, run)
+    last = int(d.step.max())                          # the last logged step of the run
     d = d[d.mixup_applied == 0]
     negatives = d.gap_negatives if "gap_negatives" in d else d.l_joint - d.gap_forecast - d.gap_latent
     d = d.assign(forecast=weight * d.gap_forecast, representation=weight * d.gap_latent,
@@ -50,7 +51,8 @@ def parts(run, weight):
     d["bin"] = d.step // BIN
     g = d.groupby("bin")
     b = g[COLS].mean()
-    return b[(b.index >= 1) & (g.size() >= 0.5 * g.size().median())]   # no partial last bin
+    full = (b.index + 1) * BIN - 1 <= last           # the run reached the last step of the bin
+    return b[(b.index >= 1) & full]                   # no partial last bin
 
 
 def panel(ax, x, series, title, ylabel):
