@@ -2,14 +2,15 @@
 
     python3 plot_loss_changes.py   # from reports/2026-12-01_timestral_backbone/scripts/
 
-Each part: the forecast pair gap, the representation pair gap, the negatives part (gap_negatives when
-the CSV logs it, else l_joint minus the 2 gaps: the floor cancels in a change), 0.025 x SIGReg on e and
-0.25 x SIGReg on h. The 3 contrastive parts are multiplied by the weight of the contrastive loss of the
-run. Steps with no mixup, bins of 2,500 steps, no partial last bin. Row 1: the change since the bin
-2,500-5,000 (above 0: the part grew). Row 2: the rate, per 10,000 steps, over 3 bins (above 0: the part
-rises at that time). One column for each tau 2.5 run with a losses file in results/. Writes
-plots/loss_changes.png and results/loss_changes.txt (the bin means at the bins 2,500-5,000,
-47,500-50,000 and 97,500-100,000, and the changes between them).
+Each part: the forecast pair gap, the representation pair gap, the negatives part, 0.025 x SIGReg on e
+and 0.25 x SIGReg on h. The negatives part is gap_negatives when the CSV logs it. Else it is l_joint
+minus the 2 gaps, which includes l_floor, and l_floor changes with the negative count of each batch. The
+3 contrastive parts are multiplied by the weight of the contrastive loss of the run. Steps with no mixup,
+bins of 2,500 steps, no partial last bin. Row 1: the change since the bin 2,500-5,000 (above 0: the part
+grew). Row 2: the rate, per 10,000 steps, over 3 bins (above 0: the part rises at that time). One column
+for each tau 2.5 run with a losses file in results/. Writes plots/loss_changes.png and
+results/loss_changes.txt (the bin means at the bins 2,500-5,000, 47,500-50,000 and 97,500-100,000, and
+the changes between them).
 """
 import sys
 from pathlib import Path
