@@ -1,6 +1,6 @@
 # The Timestral backbone with L_align and a window of 4,096 values matches our best Timestral-5M training on GM-MASE
 
-From 25k to 75k, L_align at window 4,096 matches our best Timestral-5M training on GM-MASE, within the noise threshold. Released Timestral-5M stays lower. At tau 2.5, the contrastive loss run diverges at 75k. The 4 / 1 / 1 reference and the 1 / 0.025 / 0.25 run at tau 0.3 diverge at 50k, one stop earlier. At 25k and 50k, the full-context scores of the tau 2.5 run are within the noise of L_align at window 4,096.
+From 25k to 75k, L_align at window 4,096 matches our best Timestral-5M training on GM-MASE, within the noise threshold. Released Timestral-5M stays lower. At tau 2.5, the contrastive loss run diverges at 75k. The 4 / 1 / 1 reference and the 1 / 0.025 / 0.25 run at tau 0.3 diverge at 50k, one stop earlier. With DropKey 0.7, the 1 / 0.025 / 0.25 run does not diverge at 50k, its last stop. At 25k and 50k, the full-context scores of the tau 2.5 run are within the noise of L_align at window 4,096.
 
 ![](plots/scores_by_term.png)
 *GM-MASE and GM-CRPS overall and by term: through 75k for the window 4,096 runs, only 10k for the stopped contrastive loss run with horizons 1 to 4, and through 100k for the other runs.*
@@ -63,6 +63,13 @@ The 2 losses files of the tau 2.5 run log the cosine of each pair, on the steps 
 The 1 / 0.025 / 0.25, DropKey 0.7 run (`timestral_w4096_tau03_cw1_dk07`) trains since 2026-12-05 with the command of the 1 / 0.025 / 0.25 run plus `--dropkey 0.7`. That run diverges at 50k. At the 10k stop of the DropKey run, its full-context GM-MASE is 0.8521 and its GM-CRPS is 0.5916. Its 4 scores (the full context and `--context 1024`) are within the noise of the reference and of the 1 / 0.025 / 0.25 run (`results/timestral_w4096_tau03_cw1_dk07/stop_10k.md`). Its seed and its data rows are the same as in the 1 / 0.025 / 0.25 run. From step 1 on, the random SIGReg projections and the random sign flips differ from that run, because the code draws the DropKey mask on the GPU before them (`results/timestral_w4096_tau03_cw1_dk07/first_rows_check.txt`).
 
 At its 25k stop, the DropKey run has a full-context GM-MASE of 0.8345 and a GM-CRPS of 0.5762. Both are within the noise of the reference and of the 1 / 0.025 / 0.25 run. With `--context 1024`, its GM-CRPS is worse than the 1 / 0.025 / 0.25 run by 0.0186 (threshold 0.0105). Its 3 other differences are within the noise (`results/timestral_w4096_tau03_cw1_dk07/stop_25k.md`).
+
+At its 50k stop, the DropKey run has a full-context GM-MASE of 0.8290 and a GM-CRPS of 0.5797. 50k is its best stop: its GM-MASE is 0.0055 below its 25k score, so the run does not diverge (threshold 0.0186). At the full context, both scores are better than the reference (−0.0220 GM-MASE, −0.0161 GM-CRPS). Against the 1 / 0.025 / 0.25 run, which diverges at 50k, its GM-MASE is within the noise (−0.0128) and its GM-CRPS is better (−0.0360). With `--context 1024`, its 4 differences are within the noise (`results/timestral_w4096_tau03_cw1_dk07/stop_50k.md`). The trainer stopped right after its 50k save. The user: "Let's stop the drop key now, later if you have comoute you can resume to confirm it diverge."
+
+![](plots/loss_changes.png)
+*The weighted parts of the training loss of the tau 2.5 run: the change of each part since the bin 2,500 to 5,000 (top row) and its rate per 10,000 steps (bottom row), on the steps with no mixup, in bins of 2,500 steps (`results/loss_changes.txt`).*
+
+From the bin 47,500 to 50,000 to the bin 97,500 to 100,000, the sum of the weighted parts falls by 0.027. The part 0.025 × SIGReg on e gives 0.022 of this fall. The forecast pair gap rises by 0.003 (`results/loss_changes.txt`). The user: "OK, at tau 2.5 we need the contrastive loss to be 20x bigger I think. So we just redo the same tau 2.5 with a factor 20. That's it." The 20 / 0.025 / 0.25, tau 2.5 run (`timestral_w4096_tau25_cw20`) trains since 2026-12-05 on the code `151f228f`, from step 0, with the command of the tau 2.5 run and `--contrastive-weight 20` in place of 1. At step 1, its `l_joint`, `sigreg_e`, `sigreg_h` and the 2 cosines are equal to step 1 of the tau 2.5 run (`results/timestral_w4096_tau25_cw20/first_rows_check.txt`). Its first scores come at its 10k stop.
 
 ## The window 1,024 runs at their 100k stop
 
@@ -171,6 +178,7 @@ Each difference is the run's score minus the mean of dark green (2 seeds) at the
 | 1 / 0.025 / 0.25, tau 2.5 | 75k | 0.8667 | 0.8837 | −0.0170 | 0.5966 | 0.6096 | −0.0130 |
 | 1 / 0.025 / 0.25, DropKey 0.7 | 10k | 0.8750 | 0.8773 | −0.0023 | 0.6023 | 0.6048 | −0.0025 |
 | 1 / 0.025 / 0.25, DropKey 0.7 | 25k | 0.8605 | 0.8568 | +0.0037 | 0.6012 | 0.5953 | +0.0059 |
+| 1 / 0.025 / 0.25, DropKey 0.7 | 50k | 0.8603 | 0.8689 | −0.0086 | 0.6067 | 0.6055 | +0.0012 |
 
 *Scores and differences (the run minus the reference 4 / 1 / 1) with `--context 1024`, at the same stop (`results/timestral_w4096_tau03_sigrege01/scores.csv`, `results/timestral_w4096_tau03_cw1/scores.csv`, `results/timestral_w4096_tau25_cw1/scores.csv`, `results/timestral_w4096_tau03_cw1_dk07/scores.csv`, `results/scores.csv`).*
 
@@ -213,9 +221,13 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 1 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --run-name timestral_w4096_tau25_cw1
 
 # code 731e47d3, from step 0: the command of the 1 / 0.025 / 0.25 run plus --dropkey 0.7.
-# The run trains since 2026-12-05. Its 25k stop scores 0.8345 GM-MASE and 0.5762 GM-CRPS
-# at the full context (results/timestral_w4096_tau03_cw1_dk07/stop_25k.md).
+# Its 50k stop scores 0.8290 GM-MASE and 0.5797 GM-CRPS at the full context
+# (results/timestral_w4096_tau03_cw1_dk07/stop_50k.md). The run stopped right after its 50k save.
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 1 --sigreg-e 0.025 --sigreg-h 0.25 --dropkey 0.7 --run-name timestral_w4096_tau03_cw1_dk07
+
+# code 151f228f, from step 0: the command of the 1 / 0.025 / 0.25, tau 2.5 run with --contrastive-weight 20.
+# The run trains since 2026-12-05.
+python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --run-name timestral_w4096_tau25_cw20
 ```
 
 - Training settings:
@@ -242,7 +254,8 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 - Options for individual model components: `--patch-embedding`, `--norm`, `--qk-norm`, `--attn-out-norm`, `--block-norm`, `--ffn`, `--dropout`, `--dropkey`, `--time-scale-embedding`, `--mup`.
 - Loss weights: `--sigreg-e` and `--sigreg-h` set the weights of the 2 SIGReg terms (default 1 each). `--contrastive-weight` (code `092c5df1`) sets the weight of the contrastive loss term over all query tokens (default 4).
 - `--tau` (code `731e47d3`) sets the temperature of the contrastive fraction and of L_rep (default 0.3 for the contrastive loss, 1 for L_align).
-- With the contrastive loss and query tokens, the losses CSV logs the 2 positive pairs (code `b805bb0d`): `cos_forecast` and `cos_latent`, the mean cosine of each pair, and `gap_forecast` and `gap_latent`, the split gap of the numerator to its maximum.
+- With the contrastive loss and query tokens, the losses CSV logs the 2 positive pairs (code `b805bb0d`): `cos_forecast` and `cos_latent`, the mean cosine of each pair, and `gap_forecast` and `gap_latent`, the split gap of the numerator to its maximum. Code `7b60af6a` adds `l_floor`, the contrastive loss of the batch with the positive pairs at cosine 1 and each negative at cosine 0, and `gap_negatives`, the part of the negatives above that floor (below 0 when the denominator is below its floor). Then `l_joint` = `l_floor` + `gap_forecast` + `gap_latent` + `gap_negatives`. The default numbers do not change, and the step time changes by +0.01 % (`results/fraction_parts/checks.txt`).
+- `--representation-pair` (code `7b60af6a`): the default keeps the representation pair. With `false`, the contrastive fraction drops the pair (h_t, h^T_t) from its numerator and from its denominator. No run of this report uses `false`.
 - `--query-tokens` uses learned query vectors: random blocks of 1 to `--forecast-block` patches cover each window. The default block limit is 12.5 % of the window's patches. L_align and the contrastive loss each have one term over all query tokens.
 - `--window 4096` trains on rows of 4,096 values. From code `76227923` on, the time attention uses a fused kernel at each window, with the same math (`results/window4096/parity_fused.txt`, `results/window4096/memory_speed_fused.txt`).
 - Default settings for all training runs: no DropKey (except the DropKey run, `--dropkey 0.7`), no time-scale embedding, and the resblock reconstruction head.
@@ -256,7 +269,7 @@ The user put a read token on each server: "Give the box a token. We have two tok
 | cf-513 (vast 63561833) | RTX 5090 | South Korea | 0.5044 | 0.0052 | the 2 stopped runs, then L_align, horizons 1 to 8, then L_align, horizons 1 to 32, window 4,096 |
 | cf-513b (vast 63711520) | RTX 5090 | Taiwan | 0.6513 | 0.0013 | contrastive loss tau 0.3, horizons 1 to 8, steps 1 to 8,670 |
 | cf-513c (vast 63723533) | RTX 5090 | South Korea | 0.5044 | 0.0052 | contrastive loss tau 0.3, horizons 1 to 8, from its 5k save, then contrastive loss tau 0.3, horizons 1 to 32, window 4,096 |
-| cf-513e (vast 64029082) | RTX 5090 | Virginia | 0.6167 | 0.0026 | the 4 / 0.1 / 1 run (the weights contrastive loss / SIGReg on e / SIGReg on h), then the 1 / 0.025 / 0.25 run, then the 1 / 0.025 / 0.25, tau 2.5 run, then the 1 / 0.025 / 0.25, DropKey 0.7 run |
+| cf-513e (vast 64029082) | RTX 5090 | Virginia | 0.6167 | 0.0026 | the 4 / 0.1 / 1 run (the weights contrastive loss / SIGReg on e / SIGReg on h), then the 1 / 0.025 / 0.25 run, then the 1 / 0.025 / 0.25, tau 2.5 run, then the 1 / 0.025 / 0.25, DropKey 0.7 run, then the 20 / 0.025 / 0.25, tau 2.5 run |
 
 *The cf-513e prices come from `results/timestral_w4096_tau03_sigrege01/elisa_logs/download_rate_cf-513e.log`.*
 

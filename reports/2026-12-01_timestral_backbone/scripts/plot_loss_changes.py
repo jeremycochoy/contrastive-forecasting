@@ -1,0 +1,113 @@
+"""The change over time of each weighted part of the training loss, for the tau 2.5 runs.
+
+    python3 plot_loss_changes.py   # from reports/2026-12-01_timestral_backbone/scripts/
+
+Each part: the forecast pair gap, the representation pair gap, the negatives part (gap_negatives when
+the CSV logs it, else l_joint minus the 2 gaps: the floor cancels in a change), 0.025 x SIGReg on e and
+0.25 x SIGReg on h. The 3 contrastive parts are multiplied by the weight of the contrastive loss of the
+run. Steps with no mixup, bins of 2,500 steps, no partial last bin. Row 1: the change since the bin
+2,500-5,000 (above 0: the part grew). Row 2: the rate, per 10,000 steps, over 3 bins (above 0: the part
+rises at that time). One column for each tau 2.5 run with a losses file in results/. Writes
+plots/loss_changes.png and results/loss_changes.txt (the bin means at the bins 2,500-5,000,
+47,500-50,000 and 97,500-100,000, and the changes between them).
+"""
+import sys
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+EXP = HERE.parent                                   # reports/2026-12-01_timestral_backbone
+RES = EXP / "results"
+sys.path.insert(0, str(HERE))
+import plot_loss_parts as LP  # noqa: E402
+
+BIN = 2_500
+TXT_BINS = (1, 19, 39)                               # 2,500-5,000, 47,500-50,000, 97,500-100,000
+RUNS = (("timestral_w4096_tau25_cw1", 1, "tau 2.5, weights 1, 0.025, 0.25"),
+        ("timestral_w4096_tau25_cw20", 20, "tau 2.5, weights 20, 0.025, 0.25"))
+PARTS = (("forecast", "forecast pair gap", "#e8590c", "o"),
+         ("representation", "representation pair gap", "#6a4ce2", "s"),
+         ("negatives", "negatives part", "#c2409c", "D"),
+         ("sigreg_e", "0.025 × SIGReg on e", "#1a8fc8", "^"),
+         ("sigreg_h", "0.25 × SIGReg on h", "#2f9e5e", "v"))
+COLS = [p for p, _, _, _ in PARTS] + ["total"]
+
+
+def parts(run, weight):
+    """The bin means of each weighted part, from the bin 2,500-5,000 on (the joined losses files)."""
+    d = LP.read_run(RES / run, run)
+    d = d[d.mixup_applied == 0]
+    negatives = d.gap_negatives if "gap_negatives" in d else d.l_joint - d.gap_forecast - d.gap_latent
+    d = d.assign(forecast=weight * d.gap_forecast, representation=weight * d.gap_latent,
+                 negatives=weight * negatives, sigreg_e=0.025 * d.sigreg_e, sigreg_h=0.25 * d.sigreg_h)
+    d["total"] = d[[p for p, _, _, _ in PARTS]].sum(axis=1)
+    d["bin"] = d.step // BIN
+    g = d.groupby("bin")
+    b = g[COLS].mean()
+    return b[(b.index >= 1) & (g.size() >= 0.5 * g.size().median())]   # no partial last bin
+
+
+def panel(ax, x, series, title, ylabel):
+    for (p, name, hue, marker) in PARTS:
+        ax.plot(x, series[p], color=hue, marker=marker, markersize=3.5, markevery=4 if len(x) > 12 else 1,
+                linewidth=1.8, label=name)
+    ax.plot(x, series["total"], color=LP.INK, linestyle="--", linewidth=1.6, label="total")
+    ax.axhline(0, color=LP.INK2, linewidth=1)
+    ax.set_title(title, loc="left", color=LP.INK, fontsize=10.5)
+    ax.set_ylabel(ylabel, color=LP.INK2, fontsize=9)
+    ax.grid(color="#e6e6e3", linewidth=0.8)
+    ax.tick_params(colors=LP.INK2, labelsize=8.5)
+    ax.set_xticks(np.arange(0, 100_001, 25_000), ["0", "25k", "50k", "75k", "100k"])
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+
+
+def text_block(run, b):
+    """The bin means at the bins of TXT_BINS, and the changes between them."""
+    bins = [i for i in TXT_BINS if i in b.index]
+    span = {i: f"{i * BIN:,}-{(i + 1) * BIN:,}" for i in bins}
+    lines = [run]
+    head = "part".ljust(29) + "".join(span[i].rjust(17) for i in bins)
+    head += "".join(f"{span[a]} to {span[b_]}".rjust(32) for a, b_ in zip(bins, bins[1:]))
+    lines.append(head)
+    for p, name, _, _ in PARTS + (("total", "total (the sum of the parts)", "", ""),):
+        row = name.ljust(29) + "".join(f"{b.loc[i, p]:17.4f}" for i in bins)
+        row += "".join(f"{b.loc[j, p] - b.loc[i, p]:+32.4f}" for i, j in zip(bins, bins[1:]))
+        lines.append(row)
+    return "\n".join(lines)
+
+
+def main():
+    runs = [r for r in RUNS if (RES / r[0] / f"{r[0]}_losses.csv.gz").exists()]
+    fig, axes = plt.subplots(2, len(runs), figsize=(7.4 * len(runs), 8.2), sharex=True, squeeze=False)
+    blocks = ["# The bin means of each weighted part of the training loss, on the steps with no mixup\n"
+              "# (plot_loss_changes.py). Bins of 2,500 steps. The 3 contrastive parts are multiplied by\n"
+              "# the weight of the contrastive loss of the run."]
+    for c, (run, weight, label) in enumerate(runs):
+        b = parts(run, weight)
+        x = ((b.index + 0.5) * BIN).to_numpy()
+        change = b - b.iloc[0]
+        rate = (b.shift(-1) - b.shift(1)) / (2 * BIN) * 10_000
+        panel(axes[0, c], x, change, f"{label}: change since steps 2.5k-5k", "Change of the weighted part")
+        panel(axes[1, c], x, rate, f"{label}: rate", "Change per 10,000 steps")
+        axes[1, c].set_xlabel("Training step", color=LP.INK2, fontsize=9)
+        axes[0, c].set_xlim(0, 101_000)
+        blocks.append(text_block(run, b))
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, ncol=2, frameon=False, fontsize=9, labelcolor=LP.INK, loc="upper right",
+               bbox_to_anchor=(0.995, 0.995))
+    fig.suptitle("Each part of the training loss over time\nabove 0: the part grew (row 1),\nor rises at "
+                 "that time (row 2)\nSteps with no mixup, bins of 2,500 steps\nNegatives part: gap_negatives "
+                 "when logged,\nelse l_joint − the 2 gaps", x=0.01, y=0.99, ha="left", va="top", color=LP.INK,
+                 fontsize=12)
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    fig.savefig(EXP / "plots" / "loss_changes.png", dpi=150)
+    (RES / "loss_changes.txt").write_text("\n\n".join(blocks) + "\n")
+
+
+if __name__ == "__main__":
+    main()
