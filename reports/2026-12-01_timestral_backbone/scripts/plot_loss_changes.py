@@ -109,7 +109,7 @@ def main():
     fig.suptitle("Each part of the training loss over time\nabove 0: the part grew (row 1), or rises at "
                  "that time (row 2)\nSteps with no mixup, bins of 2,500 steps\nNegatives part: weight 20, "
                  "gap_negatives, the negatives term minus the logged floor (its total leaves out 20 × l_floor).\nWeight 1, "
-                 "l_joint − the 2 gaps, which includes the floor", x=0.01, y=0.99, ha="left", va="top", color=LP.INK,
+                 "the contrastive loss minus the 2 gaps, which includes the floor", x=0.01, y=0.99, ha="left", va="top", color=LP.INK,
                  fontsize=12)
     fig.tight_layout()
     fig.savefig(EXP / "plots" / "loss_changes.png", dpi=150)

@@ -9,7 +9,7 @@
 #      values at the same time). Its folder goes to $CF/gpu_check/<run>/.
 #   4. "GPU CHECK: PASS": start_run.sh for RUN. Else no start, and exit code 1.
 # NEED_MIB: the peaks of round 6 (memory_speed_fused.txt), 18,935 MiB for the run and 9,109 MiB for the head, plus
-# 300 MiB for the cross-batch term of the joint loss and 556 MiB of margin.
+# 300 MiB for the cross-batch term of the contrastive loss and 556 MiB of margin.
 #   AFTER=<run of today> RUN=<new run> LOSS=<align|contrastive> LABEL=<label> ID=<vast id> BOX=root@<ip> \
 #     BOX_PORT=<port> setsid -f nohup bash start_after_check.sh >> $CF/logs/start_after_check_<run>.log 2>&1 < /dev/null
 set -uo pipefail

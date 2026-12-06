@@ -13,9 +13,9 @@ total (the sum of the parts)           15.2578          15.1797          15.1531
 
 timestral_w4096_tau25_cw20
 part                               2,500-5,000    47,500-50,000   97,500-100,000    2,500-5,000 to 47,500-50,000 47,500-50,000 to 97,500-100,000
-forecast pair gap                       1.2769                -                -                               -                               -
-representation pair gap                 0.5602                -                -                               -                               -
-negatives part                         -0.1526                -                -                               -                               -
-0.025 × SIGReg on e                     0.1178                -                -                               -                               -
-0.25 × SIGReg on h                      0.2196                -                -                               -                               -
-total (the sum of the parts)            2.0219                -                -                               -                               -
+forecast pair gap                       1.2769           1.6787                -                         +0.4018                               -
+representation pair gap                 0.5602           0.0277                -                         -0.5324                               -
+negatives part                         -0.1526           0.0287                -                         +0.1813                               -
+0.025 × SIGReg on e                     0.1178           0.0958                -                         -0.0220                               -
+0.25 × SIGReg on h                      0.2196           0.0578                -                         -0.1618                               -
+total (the sum of the parts)            2.0219           1.8887                -                         -0.1332                               -

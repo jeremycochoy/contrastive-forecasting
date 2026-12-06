@@ -19,7 +19,7 @@ from pathlib import Path
 
 EXP = Path(__file__).resolve().parent.parent
 RUNS = [("run5", "timestral_w4096_align", "L_align, horizons 1 to 32, window 4,096"),
-        ("run6", "timestral_w4096_tau03", "Joint loss tau 0.3, horizons 1 to 32, window 4,096")]
+        ("run6", "timestral_w4096_tau03", "Contrastive loss tau 0.3, horizons 1 to 32, window 4,096")]
 STOPS = [10, 25, 50, 75]
 STOP_K = 80
 HEAD_STEPS = 30000

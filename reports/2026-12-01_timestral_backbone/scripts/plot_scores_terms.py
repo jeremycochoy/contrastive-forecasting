@@ -48,6 +48,7 @@ METRICS = [("mase", "GM-MASE"), ("crps", "GM-CRPS")]
 INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 GREEN = "#008a17"
 REF_RUNS = {"seed1": "Reference, seed 1", "seed2": "Reference, seed 2",  # series names of step4_scores.csv
+            # "Joint loss" is the stored series name in that CSV. The figures and the text write "contrastive loss".
             "tau": "Joint loss, tau 0.3 (6+6, width 320)", "nodk": "No DropKey", "notse": "No time-scale embedding"}
 LINES = [  # (key, legend name, hue, marker). The 4 hues of the Timestral lines: the validator of the
     # dataviz skill gives a worst OKLab Delta E of 8.3 (CVD, red to green, with distinct markers) and
@@ -94,7 +95,7 @@ def reference_scores(ref_dir, naive):
             diff = np.nanmax(np.abs(np.array(vals[("all", metric)]) - [check[f"gm_{metric}"].get(k, np.nan) for k in STOPS]))
             assert diff < 1e-5, (series, metric, diff)
         n = d.groupby("stop_k").size()
-        print(f"{series}: configs per stop {sorted(set(n))}, 97-config values match step4_scores.csv")
+        print(f"{key}: configs per stop {sorted(set(n))}, 97-config values match step4_scores.csv")
         out[key] = vals
     out["green"] = {k: list((np.array(out["seed1"][k]) + np.array(out["seed2"][k])) / 2) for k in out["seed1"]}
     return out
