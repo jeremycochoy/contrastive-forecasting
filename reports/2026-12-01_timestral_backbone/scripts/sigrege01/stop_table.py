@@ -37,6 +37,7 @@ NAMES = {  # the content of each run: the weights of the contrastive loss, of SI
     "timestral_w4096_tau25_cw1": "1 / 0.025 / 0.25, tau 2.5 (stopped at 100,200 steps)",
     "timestral_w4096_tau03_cw1_dk07": "1 / 0.025 / 0.25, tau 0.3, DropKey 0.7 (stopped at 50,200 steps)",
     "timestral_w4096_tau25_cw20": "20 / 0.025 / 0.25, tau 2.5",
+    "timestral_w4096_tau25_cw20_ema_const": "20 / 0.025 / 0.25, tau 2.5, constant EMA",
 }
 
 
