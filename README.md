@@ -92,7 +92,8 @@ All our synthetic data: `--arma-ratio 0.1`. `--batch-size` counts every row of a
 | `--width`, `--encoder-layers`, `--forecaster-layers`, `--heads` | 320, 6, 6, 8 | the model (`values`: 384, 3, 3) |
 | `--patch-embedding`, `--norm`, `--time-scale-embedding`, `--latent-sphere` | `gru`, `ewma`, `zero`, `true` | `--mix paper`: `learned` |
 | `--conv-kernel`, `--dropkey`, `--dropout` | 3, 0, 0.1 | `--mix paper`: DropKey 0.7 |
-| `--ema-tau` | 0.99995 | the EMA momentum, a linear ramp to 1. 0: the teacher copies the student |
+| `--ema-tau` | 0.99995 | the EMA momentum, a linear ramp to 1 (`--ema-schedule`). 0: the teacher copies the student |
+| `--ema-schedule` | `ramp` | `ramp`: the EMA momentum goes linearly from `--ema-tau` to 1 at the last step of `--steps`. At that step, the teacher stops changing. `constant`: the momentum stays at `--ema-tau` at each step. With `--ema-tau 0`, the momentum is 0 with each value: the teacher copies the student. The losses CSV logs the momentum of each step (`ema_tau`). `--loss values` has no teacher and refuses this flag. Example: `python3 train.py --loss contrastive --ema-schedule constant` |
 | `--align-weight` | 10 (`align`), 0 (`contrastive`) | the weight of L_align at each horizon. Above 0 with `--loss contrastive`, the loss adds L_align. The pooled term of `--query-tokens` has 4 times this weight |
 | `--rep-weight` | 0.1 | the weight of L_rep (`--loss align` only) |
 | `--sigreg-e`, `--sigreg-h` | 1, 1 | the weights of SIGReg on e and on h |
@@ -109,8 +110,9 @@ All our synthetic data: `--arma-ratio 0.1`. `--batch-size` counts every row of a
 `--loss values` is the value-space baseline of the paper: 5 patch sizes (8 to 128) with a value head
 each, the pinball loss at each rollout depth, fp32, no muP, a gradient clip of 1, and a guard that
 drops the rows of a step with a NaN or a gradient norm spike. It has no teacher and no latent loss,
-so it refuses `--ema-tau`, `--sigreg-e`, `--sigreg-h`, `--align-weight`, `--rep-weight`,
-`--contrastive-weight`, `--tau`, `--representation-pair`, `--negatives` and `--horizon-weights`.
+so it refuses `--ema-tau`, `--ema-schedule`, `--sigreg-e`, `--sigreg-h`, `--align-weight`,
+`--rep-weight`, `--contrastive-weight`, `--tau`, `--representation-pair`, `--negatives` and
+`--horizon-weights`.
 
 ### Horizons, channels and the mix of terms
 

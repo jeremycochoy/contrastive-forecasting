@@ -62,18 +62,18 @@ HORIZONS = 4                # our forecaster: the patches ahead that the loss fo
 # Moirai-style baseline of the paper, with 5 patch sizes and their value heads. It reads none of the
 # flags of LATENT_FLAGS.
 _OURS = dict(width=320, encoder_layers=6, forecaster_layers=6, schedule="constant", latent_sphere="true",
-             ema_tau=0.99995, sigreg_e=1.0, sigreg_h=1.0, negatives=L.NEGATIVES, horizon_weights="equal",
-             precision="bf16", mup=True, teacher=True, grad_clip=0.0)
+             ema_tau=0.99995, ema_schedule="ramp", sigreg_e=1.0, sigreg_h=1.0, negatives=L.NEGATIVES,
+             horizon_weights="equal", precision="bf16", mup=True, teacher=True, grad_clip=0.0)
 LOSSES = {
     "align": dict(_OURS, align_weight=10.0, rep_weight=0.1, tau=1.0),
     "contrastive": dict(_OURS, align_weight=0.0, tau=0.3, contrastive_weight=POOLED_WEIGHT, representation_pair="true"),
     "values": dict(width=384, encoder_layers=3, forecaster_layers=3, schedule="cosine",
                    latent_sphere="false", precision="fp32", mup=False, teacher=False, grad_clip=1.0),
 }
-LATENT_FLAGS = ("ema_tau", "sigreg_e", "sigreg_h", "negatives", "horizon_weights", "align_weight",
+LATENT_FLAGS = ("ema_tau", "ema_schedule", "sigreg_e", "sigreg_h", "negatives", "horizon_weights", "align_weight",
                 "rep_weight", "contrastive_weight", "tau")
 MUP = dict(base_width=64, base_layers=3, init_input=0.3, init_output=0.0)
-EMA_TAU_END = 1.0           # the EMA momentum ramps to 1 over the run
+EMA_TAU_END = 1.0           # --ema-schedule ramp: the EMA momentum ramps to 1 over the run
 MIXUP_ALPHA = 0.2
 BETAS, WEIGHT_DECAY = (0.9, 0.98), 0.1
 
@@ -122,6 +122,9 @@ def parse_args(argv=None):
                                                             "divides 16, for example --heads 8")
     p.add_argument("--ema-tau", type=float,
                    help="the EMA momentum (0.99995). 0: the teacher copies the student")
+    p.add_argument("--ema-schedule", choices=("ramp", "constant"),
+                   help="the EMA momentum of each step: a linear ramp from --ema-tau to 1 at the last step (ramp). "
+                        "constant: --ema-tau at each step")
     p.add_argument("--sigreg-e", type=float, help="the weight of SIGReg on e (1)")
     p.add_argument("--sigreg-h", type=float, help="the weight of SIGReg on h (1)")
     p.add_argument("--contrastive-weight", type=float,
@@ -657,9 +660,12 @@ def lr_at(step, args):
 
 
 def ema_tau_at(step, args):
-    """The EMA momentum: a linear ramp from --ema-tau to 1 over the run. 0 stays 0."""
+    """The EMA momentum: a linear ramp from --ema-tau to 1 over the run, or --ema-tau at each step with
+    --ema-schedule constant. 0 stays 0."""
     if args.ema_tau == 0:
         return 0.0
+    if args.ema_schedule == "constant":
+        return float(args.ema_tau)
     frac = min(max(step / args.steps, 0.0), 1.0)
     return float(args.ema_tau) + frac * (EMA_TAU_END - float(args.ema_tau))
 
