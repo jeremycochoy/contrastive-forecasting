@@ -3,14 +3,15 @@
     python3 plot_loss_changes.py   # from reports/2026-12-01_timestral_backbone/scripts/
 
 Each part: the forecast pair gap, the representation pair gap, the negatives part, 0.025 x SIGReg on e
-and 0.25 x SIGReg on h. The negatives part is gap_negatives when the CSV logs it. Else it is l_joint
-minus the 2 gaps, which includes l_floor, and l_floor changes with the negative count of each batch. The
-3 contrastive parts are multiplied by the weight of the contrastive loss of the run. Steps with no mixup,
+and 0.25 x SIGReg on h. The negatives part is gap_negatives when the CSV logs it. This gap is above the
+logged floor, so the total of that column leaves out weight x l_floor. Else it is l_joint minus the
+2 gaps, which includes l_floor, and l_floor changes with the negative count of each batch. The 3
+contrastive parts are multiplied by the weight of the contrastive loss of the run. Steps with no mixup,
 bins of 2,500 steps, no partial last bin. Row 1: the change since the bin 2,500-5,000 (above 0: the part
 grew). Row 2: the rate, per 10,000 steps, over 3 bins (above 0: the part rises at that time). One column
 for each tau 2.5 run with a losses file in results/. Writes plots/loss_changes.png and
 results/loss_changes.txt (the bin means at the bins 2,500-5,000, 47,500-50,000 and 97,500-100,000, and
-the changes between them).
+the changes between them, with "-" for a bin that the run does not reach yet).
 """
 import sys
 from pathlib import Path
@@ -68,16 +69,18 @@ def panel(ax, x, series, title, ylabel):
 
 
 def text_block(run, b):
-    """The bin means at the bins of TXT_BINS, and the changes between them."""
-    bins = [i for i in TXT_BINS if i in b.index]
+    """The bin means at the bins of TXT_BINS, and the changes between them. "-": a bin not reached."""
+    bins = list(TXT_BINS)
     span = {i: f"{i * BIN:,}-{(i + 1) * BIN:,}" for i in bins}
     lines = [run]
     head = "part".ljust(29) + "".join(span[i].rjust(17) for i in bins)
     head += "".join(f"{span[a]} to {span[b_]}".rjust(32) for a, b_ in zip(bins, bins[1:]))
     lines.append(head)
     for p, name, _, _ in PARTS + (("total", "total (the sum of the parts)", "", ""),):
-        row = name.ljust(29) + "".join(f"{b.loc[i, p]:17.4f}" for i in bins)
-        row += "".join(f"{b.loc[j, p] - b.loc[i, p]:+32.4f}" for i, j in zip(bins, bins[1:]))
+        row = name.ljust(29)
+        row += "".join(f"{b.loc[i, p]:17.4f}" if i in b.index else "-".rjust(17) for i in bins)
+        row += "".join(f"{b.loc[j, p] - b.loc[i, p]:+32.4f}" if i in b.index and j in b.index else "-".rjust(32)
+                       for i, j in zip(bins, bins[1:]))
         lines.append(row)
     return "\n".join(lines)
 
@@ -101,9 +104,10 @@ def main():
     handles, labels = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles, labels, ncol=2, frameon=False, fontsize=9, labelcolor=LP.INK, loc="upper right",
                bbox_to_anchor=(0.995, 0.995))
-    fig.suptitle("Each part of the training loss over time\nabove 0: the part grew (row 1),\nor rises at "
-                 "that time (row 2)\nSteps with no mixup, bins of 2,500 steps\nNegatives part: gap_negatives "
-                 "when logged,\nelse l_joint − the 2 gaps", x=0.01, y=0.99, ha="left", va="top", color=LP.INK,
+    fig.suptitle("Each part of the training loss over time\nabove 0: the part grew (row 1), or rises at "
+                 "that time (row 2)\nSteps with no mixup, bins of 2,500 steps\nNegatives part: weight 20, "
+                 "gap_negatives above the logged floor (its total leaves out 20 × l_floor). Weight 1, "
+                 "l_joint − the 2 gaps, with the floor", x=0.01, y=0.99, ha="left", va="top", color=LP.INK,
                  fontsize=12)
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     fig.savefig(EXP / "plots" / "loss_changes.png", dpi=150)

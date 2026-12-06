@@ -10,3 +10,12 @@ negatives part                         15.0014          14.9932          14.9917
 0.025 × SIGReg on e                     0.1047           0.0654           0.0429                         -0.0393                         -0.0225
 0.25 × SIGReg on h                      0.0283           0.0098           0.0064                         -0.0185                         -0.0034
 total (the sum of the parts)           15.2578          15.1797          15.1531                         -0.0780                         -0.0267
+
+timestral_w4096_tau25_cw20
+part                               2,500-5,000    47,500-50,000   97,500-100,000    2,500-5,000 to 47,500-50,000 47,500-50,000 to 97,500-100,000
+forecast pair gap                       1.2769                -                -                               -                               -
+representation pair gap                 0.5602                -                -                               -                               -
+negatives part                         -0.1526                -                -                               -                               -
+0.025 × SIGReg on e                     0.1178                -                -                               -                               -
+0.25 × SIGReg on h                      0.2196                -                -                               -                               -
+total (the sum of the parts)            2.0219                -                -                               -                               -

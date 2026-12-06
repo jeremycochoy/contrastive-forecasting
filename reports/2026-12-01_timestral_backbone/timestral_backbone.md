@@ -32,7 +32,7 @@ At 50k, the 1 / 0.025 / 0.25 run diverges. Its full-context GM-MASE is 0.0189 ab
 The reference (4 / 1 / 1) is the window 4,096 contrastive loss run. The band extends one noise threshold (0.0186 GM-MASE, 0.0105 GM-CRPS) above and below the 4 / 1 / 1 line (`results/score_table.txt`). The 4 / 0.1 / 1 run starts at step 0 with the reference command plus `--sigreg-e 0.1`. The scores of this run end at the 25k save.
 
 ![](plots/loss_parts_w4096_weights.png)
-*Weighted parts of the training loss for the 5 contrastive loss runs (`results/<run>/loss_parts.txt`).*
+*Weighted parts of the training loss for the 6 contrastive loss runs (`results/<run>/loss_parts.txt`).*
 
 The 1 / 0.025 / 0.25 run starts at step 0 and uses the loss of the 4 / 0.1 / 1 run divided by 4. The largest relative difference in the contrastive loss of the 2 runs is 1.24e-3 through step 28,670, the last step of the 4 / 0.1 / 1 run (`results/timestral_w4096_tau03_cw1/same_steps_vs_timestral_w4096_tau03_sigrege01.txt`). At 10k and 25k, the score differences (1 / 0.025 / 0.25 minus 4 / 0.1 / 1) stay within the noise thresholds at the full context and with `--context 1024` (`results/timestral_w4096_tau03_cw1/scores.csv`, `results/timestral_w4096_tau03_sigrege01/scores.csv`).
 
@@ -67,9 +67,9 @@ At its 25k stop, the DropKey run has a full-context GM-MASE of 0.8345 and a GM-C
 At its 50k stop, the DropKey run has a full-context GM-MASE of 0.8290 and a GM-CRPS of 0.5797. 50k is its best stop: its GM-MASE is 0.0055 below its 25k score, so the run does not diverge (threshold 0.0186). At the full context, both scores are better than the reference (−0.0220 GM-MASE, −0.0161 GM-CRPS). Against the 1 / 0.025 / 0.25 run, which diverges at 50k, its GM-MASE is within the noise (−0.0128) and its GM-CRPS is better (−0.0360). With `--context 1024`, its 4 differences are within the noise (`results/timestral_w4096_tau03_cw1_dk07/stop_50k.md`). The run stopped right after its 50k save. The user: "Let's stop the drop key now, later if you have comoute you can resume to confirm it diverge."
 
 ![](plots/loss_changes.png)
-*The weighted parts of the training loss of the tau 2.5 run, on the steps with no mixup, in bins of 2,500 steps. Top row: the change of each part since the bin 2,500 to 5,000. Bottom row: the rate of this change per 10,000 steps (`results/loss_changes.txt`).*
+*The weighted parts of the training loss of the 2 tau 2.5 runs, on the steps with no mixup, in bins of 2,500 steps. Top row: the change of each part since the bin 2,500 to 5,000. Bottom row: the rate of this change per 10,000 steps. The negatives part of the weight-20 run is `gap_negatives`, above the logged floor, so its total leaves out 20 × `l_floor`. The bin means of 20 × `l_floor` change from bin to bin, with no trend, because the negative count changes from batch to batch. The negatives part of the weight-1 run is `l_joint` minus the 2 gaps, with the floor (`results/loss_changes.txt`).*
 
-Between the bin 47,500 to 50,000 and the bin 97,500 to 100,000, the sum of the weighted parts falls by 0.027. The part 0.025 × SIGReg on e gives 0.023 of this fall. The forecast pair gap (`gap_forecast`) rises by 0.003 (`results/loss_changes.txt`). The user: "OK, at tau 2.5 we need the contrastive loss to be 20x bigger I think. So we just redo the same tau 2.5 with a factor 20. That's it." The 20 / 0.025 / 0.25, tau 2.5 run (`timestral_w4096_tau25_cw20`) trains since 2026-12-05 on the code `151f228f`, from step 0. Its command is the command of the tau 2.5 run, with `--contrastive-weight 20` in place of 1. At step 1, its `l_joint`, `sigreg_e`, `sigreg_h` and the 2 cosines are equal to step 1 of the tau 2.5 run (`results/timestral_w4096_tau25_cw20/first_rows_check.txt`). Its first scores come at its 10k stop.
+Between the bin 47,500 to 50,000 and the bin 97,500 to 100,000, the sum of the weighted parts falls by 0.027. The part 0.025 × SIGReg on e gives 0.023 of this fall. The forecast pair gap (`gap_forecast`) rises by 0.003 (`results/loss_changes.txt`). The user: "OK, at tau 2.5 we need the contrastive loss to be 20x bigger I think. So we just redo the same tau 2.5 with a factor 20. That's it." The 20 / 0.025 / 0.25, tau 2.5 run (`timestral_w4096_tau25_cw20`) trains since 2026-12-05 on the code `151f228f`, from step 0. Its command is the command of the tau 2.5 run, with `--contrastive-weight 20` in place of 1. At step 1, its `l_joint`, `sigreg_e`, `sigreg_h` and the 2 cosines are equal to step 1 of the tau 2.5 run (`results/timestral_w4096_tau25_cw20/first_rows_check.txt`). At its 10k stop, its full-context GM-MASE is 0.8266 and its GM-CRPS is 0.5671. Both scores are better than the reference (−0.0348 GM-MASE, −0.0247 GM-CRPS). Against the tau 2.5 run with the weight 1, at 10k, its GM-MASE is within the noise (−0.0138) and its GM-CRPS is better (−0.0220). With `--context 1024`, its GM-CRPS is better than the reference (−0.0157) and than the tau 2.5 run with the weight 1 (−0.0177). Its GM-MASE is within the noise of the 2 runs (`results/timestral_w4096_tau25_cw20/stop_10k.md`). At 10k, the 2 full-context scores are within the noise of L_align at window 4,096 (−0.0021 GM-MASE, −0.0025 GM-CRPS, with L_align at 0.8287 / 0.5696, `results/scores.csv`).
 
 ## The window 1,024 runs at their 100k stop
 
@@ -179,8 +179,9 @@ Each difference is the run's score minus the mean of dark green (2 seeds) at the
 | 1 / 0.025 / 0.25, DropKey 0.7 | 10k | 0.8750 | 0.8773 | −0.0023 | 0.6023 | 0.6048 | −0.0025 |
 | 1 / 0.025 / 0.25, DropKey 0.7 | 25k | 0.8605 | 0.8568 | +0.0037 | 0.6012 | 0.5953 | +0.0059 |
 | 1 / 0.025 / 0.25, DropKey 0.7 | 50k | 0.8603 | 0.8689 | −0.0086 | 0.6067 | 0.6055 | +0.0012 |
+| 20 / 0.025 / 0.25, tau 2.5 | 10k | 0.8616 | 0.8773 | −0.0157 | 0.5891 | 0.6048 | −0.0157 |
 
-*Scores and differences (the run minus the reference 4 / 1 / 1) with `--context 1024`, at the same stop (`results/timestral_w4096_tau03_sigrege01/scores.csv`, `results/timestral_w4096_tau03_cw1/scores.csv`, `results/timestral_w4096_tau25_cw1/scores.csv`, `results/timestral_w4096_tau03_cw1_dk07/scores.csv`, `results/scores.csv`).*
+*Scores and differences (the run minus the reference 4 / 1 / 1) with `--context 1024`, at the same stop (`results/timestral_w4096_tau03_sigrege01/scores.csv`, `results/timestral_w4096_tau03_cw1/scores.csv`, `results/timestral_w4096_tau25_cw1/scores.csv`, `results/timestral_w4096_tau03_cw1_dk07/scores.csv`, `results/timestral_w4096_tau25_cw20/scores.csv`, `results/scores.csv`).*
 
 | Run | 4 × contrastive loss | Weighted SIGReg on e | Weighted SIGReg on h |
 |---|---|---|---|
@@ -226,7 +227,8 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 1 --sigreg-e 0.025 --sigreg-h 0.25 --dropkey 0.7 --run-name timestral_w4096_tau03_cw1_dk07
 
 # code 151f228f, from step 0: the command of the 1 / 0.025 / 0.25, tau 2.5 run with --contrastive-weight 20.
-# The run trains since 2026-12-05.
+# Its 10k stop scores 0.8266 GM-MASE and 0.5671 GM-CRPS at the full context
+# (results/timestral_w4096_tau25_cw20/stop_10k.md). The run trains since 2026-12-05.
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --run-name timestral_w4096_tau25_cw20
 ```
 

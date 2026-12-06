@@ -1,4 +1,4 @@
-The 8 hues of plots/scores_w4096.png against each other (OKLab Delta E x 100, deltaE of
+The 9 hues of plots/scores_w4096.png against each other (OKLab Delta E x 100, deltaE of
 validate_palette.js of the dataviz skill). Normal: unsimulated vision (floor 15). CVD: min(protan,
 deutan), Machado 2009 at severity 1 (floor 8). Each run is named by its weights: contrastive loss /
 SIGReg on e / SIGReg on h. A run with no tau in its label uses tau 0.3.
@@ -8,6 +8,7 @@ Added hues:
 #c85f00 1 / 0.025 / 0.25                  OKLCH L 0.603, C 0.157; contrast 4.1:1 against white
 #0000ee 1 / 0.025 / 0.25, tau 2.5         OKLCH L 0.429, C 0.297; contrast 9.4:1 against white
 #a82848 1 / 0.025 / 0.25, DropKey 0.7     OKLCH L 0.490, C 0.164; contrast 6.9:1 against white
+#8800b8 20 / 0.025 / 0.25, tau 2.5        OKLCH L 0.476, C 0.237; contrast 7.7:1 against white
 
 All pairs:
 #040f93 #5c0c58  normal 19.2  CVD 10.6  (L_align, window 4,096 / 4 / 1 / 1)
@@ -38,6 +39,15 @@ All pairs:
 #257de0 #0000ee  normal 20.9  CVD 13.7  (Our best Timestral-5M training / 1 / 0.025 / 0.25, tau 2.5)
 #257de0 #a82848  normal 30.3  CVD 23.4  (Our best Timestral-5M training / 1 / 0.025 / 0.25, DropKey 0.7)
 #0000ee #a82848  normal 38.5  CVD 27.4  (1 / 0.025 / 0.25, tau 2.5 / 1 / 0.025 / 0.25, DropKey 0.7)
+#040f93 #8800b8  normal 24.3  CVD 9.1   (L_align, window 4,096 / 20 / 0.025 / 0.25, tau 2.5)
+#5c0c58 #8800b8  normal 17.8  CVD 17.0  (4 / 1 / 1 / 20 / 0.025 / 0.25, tau 2.5)
+#009999 #8800b8  normal 33.3  CVD 19.8  (4 / 0.1 / 1 / 20 / 0.025 / 0.25, tau 2.5)
+#c85f00 #8800b8  normal 32.9  CVD 30.4  (1 / 0.025 / 0.25 / 20 / 0.025 / 0.25, tau 2.5)
+#191919 #8800b8  normal 35.4  CVD 30.4  (Released Timestral-5M / 20 / 0.025 / 0.25, tau 2.5)
+#257de0 #8800b8  normal 23.6  CVD 10.5  (Our best Timestral-5M training / 20 / 0.025 / 0.25, tau 2.5)
+#0000ee #8800b8  normal 23.1  CVD 8.7   (1 / 0.025 / 0.25, tau 2.5 / 20 / 0.025 / 0.25, tau 2.5)
+#a82848 #8800b8  normal 20.8  CVD 19.4  (1 / 0.025 / 0.25, DropKey 0.7 / 20 / 0.025 / 0.25, tau 2.5)
 
 Every pair clears both floors. The preview hue #00a0c8 failed against #257de0 (normal 11.1) and is
-not used. Each run also has its own marker, and the tau 2.5 run also has a dashed line.
+not used. Each run also has its own marker, and the 2 tau 2.5 runs also have a
+dashed line.
