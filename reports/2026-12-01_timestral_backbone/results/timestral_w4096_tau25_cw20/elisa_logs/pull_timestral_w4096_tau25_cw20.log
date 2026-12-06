@@ -1018,3 +1018,14 @@ rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
 2026-12-06T14:38:41Z puller 1852866 of timestral_w4096_tau25_cw20 (cf-513e, root@76.100.228.184) stopped: the run moves to cf-513f
 2026-12-06T14:38:58Z start: timestral_w4096_tau25_cw20 from cf-513f (64413922), stops 50 75 100 125 150 166, S3 args --card cf-513 --keep-optimizer 75,100,125,150,166 --every-save --folder checkpoints --heads, a poll each 600 s, stop file /home/jupyter/cf_runs/cf-513/logs/stop_pull_timestral_w4096_tau25_cw20_cf-513f
 2026-12-06T14:39:06Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+2026-12-06T14:49:15Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+2026-12-06T14:59:25Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+2026-12-06T15:09:37Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+2026-12-06T15:19:48Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+2026-12-06T15:29:57Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+2026-12-06T15:40:15Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_55k.pth: in S3, ETag 18cccfcd6f2a3b82081f57cd9fdbdc54 = the box file
+2026-12-06T15:40:21Z poll: 4 scores, 2 heads on elisa, 18 S3 objects
+2026-12-06T15:46:25Z puller 332178 of timestral_w4096_tau25_cw20 stopped in its sleep: a new puller copies the optimizer file of each 5k save (the order of the user: resume from the freshest checkpoint)
+2026-12-06T15:46:25Z start: timestral_w4096_tau25_cw20 from cf-513f (64413922), stops 5 10 15 20 25 30 35 40 45 50 55 60 65 70 75 80 85 90 95 100 105 110 115 120 125 130 135 140 145 150 155 160 165 166, S3 args --card cf-513 --keep-optimizer 50,75,100,125,150,166 --every-save --folder checkpoints --heads, a poll each 600 s, stop file /home/jupyter/cf_runs/cf-513/logs/stop_pull_timestral_w4096_tau25_cw20_cf-513f
+2026-12-06T15:46:47Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_55k_optimizer.pth: in S3, ETag d8e21635f2ef8c2bda5429551c8d3993 = the box file
+2026-12-06T15:46:54Z poll: 4 scores, 2 heads on elisa, 19 S3 objects
