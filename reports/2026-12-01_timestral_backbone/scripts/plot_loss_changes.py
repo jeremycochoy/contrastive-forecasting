@@ -3,13 +3,13 @@
     python3 plot_loss_changes.py   # from reports/2026-12-01_timestral_backbone/scripts/
 
 Each part: the forecast pair gap, the representation pair gap, the negatives part, 0.025 x SIGReg on e
-and 0.25 x SIGReg on h. The negatives part is gap_negatives when the CSV logs it. This gap is above the
-logged floor, so the total of that column leaves out weight x l_floor. Else it is l_joint minus the
-2 gaps, which includes l_floor, and l_floor changes with the negative count of each batch. The 3
-contrastive parts are multiplied by the weight of the contrastive loss of the run. Steps with no mixup,
-bins of 2,500 steps, no partial last bin. Row 1: the change since the bin 2,500-5,000 (above 0: the part
-grew). Row 2: the rate, per 10,000 steps, over 3 bins (above 0: the part rises at that time). One column
-for each tau 2.5 run with a losses file in results/. Writes plots/loss_changes.png and
+and 0.25 x SIGReg on h. The negatives part is gap_negatives when the CSV logs it. This gap is the
+negatives term minus the logged floor, so the total of that column leaves out weight x l_floor. Else it
+is l_joint minus the 2 gaps, which includes l_floor, and l_floor changes with the negative count of each
+batch. The 3 contrastive parts are multiplied by the weight of the contrastive loss of the run. Steps
+with no mixup, bins of 2,500 steps, no partial last bin. Row 1: the change since the bin 2,500-5,000
+(above 0: the part grew). Row 2: the rate, per 10,000 steps, over 3 bins (above 0: the part rises at that
+time). One column for each tau 2.5 run with a losses file in results/. Writes plots/loss_changes.png and
 results/loss_changes.txt (the bin means at the bins 2,500-5,000, 47,500-50,000 and 97,500-100,000, and
 the changes between them, with "-" for a bin that the run does not reach yet).
 """
@@ -106,8 +106,8 @@ def main():
                bbox_to_anchor=(0.995, 0.995))
     fig.suptitle("Each part of the training loss over time\nabove 0: the part grew (row 1), or rises at "
                  "that time (row 2)\nSteps with no mixup, bins of 2,500 steps\nNegatives part: weight 20, "
-                 "gap_negatives above the logged floor (its total leaves out 20 × l_floor). Weight 1, "
-                 "l_joint − the 2 gaps, with the floor", x=0.01, y=0.99, ha="left", va="top", color=LP.INK,
+                 "gap_negatives, the negatives term minus the logged floor (its total leaves out 20 × l_floor).\nWeight 1, "
+                 "l_joint − the 2 gaps, which includes the floor", x=0.01, y=0.99, ha="left", va="top", color=LP.INK,
                  fontsize=12)
     fig.tight_layout()
     fig.savefig(EXP / "plots" / "loss_changes.png", dpi=150)
