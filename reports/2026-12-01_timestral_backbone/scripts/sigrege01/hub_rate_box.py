@@ -1,6 +1,6 @@
 """The box side of hub_rate.sh (cf#513): 4 range reads of <MB> MB in each file of <url>... at the same time (curl),
-spread over each file. It prints: the bytes that curl received, the bytes of the network interfaces, the seconds, and
-"token" or "anonymous". The token of /root/.cf513_hf_token goes to curl through a root-only header file, which it
+spread over each file. It prints: the bytes that curl received, the bytes of the network interfaces, the seconds,
+"token" or "anonymous", and the bytes of the reads (a file below <MB> MB gives a shorter read). The token of /root/.cf513_hf_token goes to curl through a root-only header file, which it
 removes at the end.
     python3 hub_rate_box.py <MB> <url> <url> <url> <url>
 """
@@ -33,11 +33,12 @@ def main():
             h.write("Authorization: Bearer " + t.read().strip() + "\n")
         auth = ["-H", "@" + header]
     try:
-        cmds = []
+        cmds, expected = [], 0
         for url in urls:
             n = size(url)
             for i in range(4):
                 start = max(0, min(i * n // 4, n - mb))
+                expected += min(mb, n - start)
                 cmds.append(["curl", "-s", "-L", "-m", "300", *auth, "-r", f"{start}-{start + mb - 1}",
                              "-o", "/dev/null", "-w", "%{size_download}", url])
         a, s = rx(), time.time()
@@ -47,7 +48,7 @@ def main():
     finally:
         if auth:
             os.remove(header)
-    print(got, b - a, f"{e - s:.2f}", "token" if auth else "anonymous")
+    print(got, b - a, f"{e - s:.2f}", "token" if auth else "anonymous", expected)
 
 
 if __name__ == "__main__":

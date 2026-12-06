@@ -9,11 +9,11 @@
 #   - STOP FILE: the run ended (stop_at.sh wrote the stop file);
 #   - HEARTBEAT: MAX_MIN minutes with no other end (the status of the run).
 # The state file keeps the facts that were reported, so a new waiter reports only new facts.
-#   RUN=<run> bash wait_run.sh   (as a background task of the runner; wait_sigrege01_v2.sh with the run name in RUN)
+#   RUN=<run> [BOX=root@<ip> PORT=<port>] bash wait_run.sh   (as a background task of the runner; wait_sigrege01_v2.sh with the run name in RUN)
 set -uo pipefail
 CF=/home/jupyter/cf_runs/cf-513
 RUN="${RUN:?}"
-BOX=root@76.100.228.184; PORT=25099
+BOX="${BOX:-root@195.139.71.84}"; PORT="${PORT:-50716}"   # cf-513f from 2026-12-06 14:38 UTC (cf-513e: root@76.100.228.184 -p 25099)
 STATE=$CF/runner/wait_$RUN.state
 PULL_LOG=$CF/logs/pull_$RUN.log
 POLL="${POLL:-120}"; MAX_MIN="${MAX_MIN:-60}"

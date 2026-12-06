@@ -27,3 +27,4 @@ DECODE_FLAG=0
 # The score of a context <n> goes to eval/<k>k/<decode>_c<n>_<sha8 of SCORE_CODE>/ (decode label <decode>_c<n>).
 CONTEXTS="full 1024"
 2026-12-05T21:53:52Z run.env edited: STOP_K=${STOP_K:-166} STOPS="${STOPS:-10 25 50 75 100 125 150 166}"
+2026-12-06T14:32:27Z run.env edited for cf-513f: STOP_K=${STOP_K:-166} STOPS="${STOPS:-50 75 100 125 150 166}"

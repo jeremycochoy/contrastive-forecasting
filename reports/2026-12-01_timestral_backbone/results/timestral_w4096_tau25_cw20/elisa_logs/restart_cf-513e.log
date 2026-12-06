@@ -1,0 +1,2 @@
+Error: Instance 64029082 did not reach 'running' after restart (reason: preempted). Check with vastrun-status; clean up with vastrun-destroy 64029082 --force.
+{'actual_status': 'exited', 'intended_status': 'stopped', 'public_ipaddr': '76.100.228.184', 'ports': None, 'ssh_host': 'ssh1.vast.ai', 'ssh_port': 12804, 'gpu_name': 'RTX 5090'}

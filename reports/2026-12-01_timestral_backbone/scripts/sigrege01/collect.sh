@@ -34,7 +34,9 @@ case "$RUN" in
   timestral_w4096_tau03_cw1) SAME=("$S1"); ALSO=(); LOGS=("$CF/logs/snapshot_092c5df1.log") ;;
   timestral_w4096_tau25_cw1) SAME=(); ALSO=(timestral_w4096_tau03_cw1); LOGS=("$CF/logs/snapshot_731e47d3.log") ;;
   timestral_w4096_tau03_cw1_dk07) SAME=(); ALSO=(timestral_w4096_tau03_cw1); LOGS=("$CF/logs/snapshot_731e47d3.log") ;;
-  timestral_w4096_tau25_cw20) SAME=(); ALSO=(timestral_w4096_tau25_cw1); LOGS=("$CF/logs/snapshot_151f228f.log") ;;
+  timestral_w4096_tau25_cw20) SAME=(); ALSO=(timestral_w4096_tau25_cw1)
+    # the move to cf-513f (2026-12-06): the logs of the new box and of the failed restart of cf-513e
+    LOGS=("$CF/logs/snapshot_151f228f.log" "$CF"/logs/*cf-513f*.log "$CF/logs/restart_cf-513e.log") ;;
   *) echo "unknown run $RUN"; exit 2 ;;
 esac
 W=$(weights_of "$RUN")

@@ -21,9 +21,9 @@ print(' '.join('https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/reso
 [ -n "$urls" ] || { log "ABORT: no file in $INDEX"; exit 2; }
 timeout 60 scp -q -P "$PORT" $O "$HERE/hub_rate_box.py" "$BOX:/tmp/hub_rate_box.py" || { log "ABORT: no scp to the box"; exit 2; }
 out=$(timeout 600 ssh -n -p "$PORT" $O "$BOX" "python3 /tmp/hub_rate_box.py $MB $urls" 2>&1)
-read -r got nic secs mode <<< "$out"
-[[ "${got:-}" =~ ^[0-9]+$ && "${secs:-}" =~ ^[0-9.]+$ ]] || { log "ABORT: no answer from the box ($out)"; exit 2; }
+read -r got nic secs mode expected <<< "$out"
+[[ "${got:-}" =~ ^[0-9]+$ && "${secs:-}" =~ ^[0-9.]+$ && "${expected:-}" =~ ^[0-9]+$ ]] || { log "ABORT: no answer from the box ($out)"; exit 2; }
 rate=$(python3 -c "print('%.1f' % ($nic / $secs / 1e6))")
-log "hub rate ($mode): 16 parallel range reads of $MB MB: $(python3 -c "print('%.0f' % ($got / 1e6))") MB of $(python3 -c "print('%.0f' % (16 * $MB * 1.048576))") MB in $(python3 -c "print('%.1f' % $secs)") s; network interfaces $rate MB/s (gate $MIN)"
-python3 -c "import sys; sys.exit(0 if $rate >= $MIN and $got >= 16 * $MB * 1048576 * 0.99 else 1)" && { log "hub rate: PASS"; exit 0; }
+log "hub rate ($mode): 16 parallel range reads of up to $MB MB: $(python3 -c "print('%.0f' % ($got / 1e6))") MB of $(python3 -c "print('%.0f' % ($expected / 1e6))") MB in $(python3 -c "print('%.1f' % $secs)") s; network interfaces $rate MB/s (gate $MIN)"
+python3 -c "import sys; sys.exit(0 if $rate >= $MIN and $got >= $expected * 0.99 else 1)" && { log "hub rate: PASS"; exit 0; }
 log "hub rate: FAIL"; exit 1
