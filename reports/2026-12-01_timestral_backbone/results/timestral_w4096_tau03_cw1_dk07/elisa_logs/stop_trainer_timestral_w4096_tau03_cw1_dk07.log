@@ -7,3 +7,4 @@
 2026-12-05T22:20:31Z supervise: the trainer ended with code 143
 2026-12-05T22:20:31Z supervise: stop file, end
 2026-12-05T22:21:56Z processes: trainer 0, heads 1; 2026-12-05T22:19:42Z heads: 50k: try 1: train_head.py --backbone /workspace/cf513/timestral_w4096_tau03_cw1_dk07/checkpo
+2026-12-06T00:48:22Z follower 44021 of timestral_w4096_tau03_cw1_dk07 stopped (its heads are done, no head after 50k)

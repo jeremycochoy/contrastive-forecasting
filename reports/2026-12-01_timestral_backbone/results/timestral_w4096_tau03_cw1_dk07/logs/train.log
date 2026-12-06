@@ -262,3 +262,4 @@ timestral_w4096_tau03_cw1_dk07: 17,990,475 parameters, 166000 steps of 204 real 
 [  49800] loss=12.8332  lr=0.001  2.69 steps/s  step=371ms  ETA 12.0h
 [  50000] loss=12.7092  lr=0.001  2.69 steps/s  step=372ms  ETA 12.0h
   -> saved checkpoints/timestral_w4096_tau03_cw1_dk07_50k.pth
+[  50200] loss=12.7213  lr=0.001  2.68 steps/s  step=373ms  ETA 12.0h

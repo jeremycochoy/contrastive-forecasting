@@ -1,4 +1,4 @@
-**10k stop** of `timestral_w4096_tau03_cw1_dk07` (1 / 0.025 / 0.25, tau 0.3, DropKey 0.7). Each run is named by its weights (contrastive loss / SIGReg on e / SIGReg on h) and its tau.
+**10k stop** of `timestral_w4096_tau03_cw1_dk07` (1 / 0.025 / 0.25, tau 0.3, DropKey 0.7 (stopped at 50,200 steps)). Each run is named by its weights (contrastive loss / SIGReg on e / SIGReg on h) and its tau.
 
 | Context | Compared run | GM-MASE run | GM-MASE compared | Diff | GM-CRPS run | GM-CRPS compared | Diff |
 |---|---|---|---|---|---|---|---|
@@ -13,11 +13,11 @@ Full context curves (GM-MASE / GM-CRPS):
 
 | Run | 10k | 25k | 50k | 75k |
 |---|---|---|---|---|
-| 1 / 0.025 / 0.25, tau 0.3, DropKey 0.7 | 0.8521 / 0.5916 | 0.8345 / 0.5762 | - | - |
+| 1 / 0.025 / 0.25, tau 0.3, DropKey 0.7 (stopped at 50,200 steps) | 0.8521 / 0.5916 | 0.8345 / 0.5762 | 0.8290 / 0.5797 | - |
 | 4 / 1 / 1, tau 0.3 (reference) | 0.8614 / 0.5918 | 0.8295 / 0.5785 | 0.8510 / 0.5958 | 0.8748 / 0.5981 |
 | 1 / 0.025 / 0.25, tau 0.3 (stopped at 55,000 steps) | 0.8572 / 0.5890 | 0.8229 / 0.5718 | 0.8418 / 0.6157 | - |
 
 Divergence test (GM-MASE at 50k or later minus the best stop up to it, limit +0.0186):
-- 1 / 0.025 / 0.25, tau 0.3, DropKey 0.7: best stop so far 25k (0.8345); no stop at 50k or later yet.
+- 1 / 0.025 / 0.25, tau 0.3, DropKey 0.7 (stopped at 50,200 steps): best stop so far 50k (0.8290); 50k: +0.0000 against 50k, no divergence.
 - 4 / 1 / 1, tau 0.3 (reference): best stop so far 25k (0.8295); 50k: +0.0215 against 25k, diverges; 75k: +0.0453 against 25k, diverges.
 - 1 / 0.025 / 0.25, tau 0.3 (stopped at 55,000 steps): best stop so far 25k (0.8229); 50k: +0.0189 against 25k, diverges.
