@@ -3,7 +3,7 @@
 From 25k to 100k, the full-context GM-MASE of the 20 / 0.025 / 0.25, tau 2.5 run is within the noise of our best Timestral-5M training (0.7998, `results/timestral_refs.csv`). The differences are between −0.0118 and −0.0006. At 75k, its GM-MASE (0.7880, `results/timestral_w4096_tau25_cw20/scores.csv`) is the lowest of all the Timestral backbone runs of the report, at any stop. Released Timestral-5M (0.7146, `results/timestral_refs.csv`) stays lower. The run diverges at 125k: its full-context GM-MASE (0.8116) is 0.0236 above its best stop (75k), more than the noise threshold (0.0186). Its GM-CRPS is 0.0393 above its 25k score (`results/timestral_w4096_tau25_cw20/stop_125k.md`).
 
 ![](plots/scores_w4096.png)
-*Full-context GM-MASE and GM-CRPS of the window 4,096 runs (`results/scores.csv`, `results/<run>/scores.csv`). The reference (4 / 1 / 1) is the window 4,096 contrastive loss run. The 2 bands extend one noise threshold (0.0186 GM-MASE, 0.0105 GM-CRPS) above and below the 4 / 1 / 1 line and the line of our best Timestral-5M training (`results/score_table.txt`).*
+*Full-context GM-MASE and GM-CRPS of the window 4,096 runs (`results/scores.csv`, `results/<run>/scores.csv`). The reference (4 / 1 / 1) is the window 4,096 contrastive loss run. The 2 bands extend one noise threshold (0.0186 GM-MASE, 0.0105 GM-CRPS) above and below the 4 / 1 / 1 line and the line of our best Timestral-5M training (`results/score_table.txt`). The no-teacher points are above the scale: each panel shows them on its top edge, with their values.*
 
 From 25k to 75k, L_align at window 4,096 matches our best Timestral-5M training on GM-MASE, within the noise threshold. The 1 / 0.025 / 0.25, tau 2.5 run diverges at 75k. The 4 / 1 / 1 reference and the 1 / 0.025 / 0.25 run at tau 0.3 diverge at 50k, one stop earlier. With DropKey 0.7, the 1 / 0.025 / 0.25 run does not diverge at 50k, its last stop. At 25k and 50k, the full-context scores of the 1 / 0.025 / 0.25, tau 2.5 run are within the noise of L_align at window 4,096. At 25k, the 20 / 0.025 / 0.25, tau 2.5 run has the lowest full-context GM-CRPS of all the Timestral backbone runs of the report.
 
@@ -117,6 +117,12 @@ The user, on a divergence of the 2 new runs (2026-12-07 13:56:18 UTC): "If the f
 At its 10k stop, the no-teacher run has a full-context GM-MASE of 1.4902 and a GM-CRPS of 1.0542. With `--context 1024`, its scores are 1.4354 GM-MASE and 0.9985 GM-CRPS. These 4 scores are worse than the 4 scores of each other run of the report at 10k (`results/timestral_w4096_tau25_cw20_ema0/scores.csv`, `results/scores.csv` and the `scores.csv` of each run folder). The head of its 10k stop ends its training at a loss of 0.2427, against 0.1778 for the head of the constant teacher momentum run and 0.1779 for the head of the weight-20 run. The head log has no NaN or Inf lines. On the steps 9,001 to 10,000, the mean cosine of its representation pair (`cos_latent`) is 0.9994, and the mean gap of this pair (`gap_latent`) is 0.0001 (the weight-20 run: 0.9594 and 0.0084). On the same steps, its mean `cos_forecast` is 0.6706 (the weight-20 run: 0.6467) (`results/timestral_w4096_tau25_cw20_ema0/check_10k.txt`).
 
 At its 10k stop, the weight-100 run has a full-context GM-MASE of 0.8371 and a GM-CRPS of 0.5776. Against the weight-20 run at 10k, its GM-MASE is +0.0105, within the noise, and its GM-CRPS is +0.0105, equal to the noise threshold (0.0105) at 4 decimals. With `--context 1024`, its scores are 0.8750 GM-MASE and 0.6012 GM-CRPS. Against the weight-20 run at 10k with `--context 1024`, its GM-MASE is +0.0134, within the noise, and its GM-CRPS is +0.0121, worse beyond the noise (`results/timestral_w4096_tau25_cw100/stop_10k.md`).
+
+At its 25k stop, the no-teacher run has a full-context GM-MASE of 1.6220 and a GM-CRPS of 1.1157, higher than its 10k scores (1.4902 and 1.0542). With `--context 1024`, its scores are 1.4830 GM-MASE and 1.0111 GM-CRPS (at 10k: 1.4354 and 0.9985). These 4 scores are worse than the 25k scores of the weight-20 run, of the constant teacher momentum run and of the reference (`results/timestral_w4096_tau25_cw20_ema0/stop_25k.md`, `results/timestral_w4096_tau25_cw20_ema0/scores.csv`). The head of its 25k stop ends its training at a loss of 0.2506, against 0.1734 for the constant teacher momentum run and 0.1735 for the weight-20 run. On the steps 24,001 to 25,000, its mean contrastive loss (`l_joint`) is 14.9135, against 14.9475 for the weight-20 run, and its mean `cos_forecast` is 0.7563, against 0.5701 (`results/timestral_w4096_tau25_cw20_ema0/check_25k.txt`). Thus its contrastive loss is lower and its scores are worse.
+
+The orchestrator agent stopped the no-teacher run at step 43,111, at 21:50 UTC on 2026-12-07, on the answer of the Fable expert (PR comment 7497181953): the 4 scores of the run at 25k are worse than at 10k (`results/timestral_w4096_tau25_cw20_ema0/elisa_logs/stop_trainer_timestral_w4096_tau25_cw20_ema0.log`). Its 40k save pair (the backbone and the optimizer states) is complete in S3 as the resume point (`results/timestral_w4096_tau25_cw20_ema0/s3_pair_check_40k.txt`).
+
+At its 25k stop, the weight-100 run has a full-context GM-MASE of 0.8169 and a GM-CRPS of 0.5630, lower than its 10k scores (0.8371 and 0.5776). Against the weight-20 run at 25k, its GM-MASE is +0.0259 and its GM-CRPS is +0.0150, both worse beyond the noise. With `--context 1024`, its scores are 0.8416 GM-MASE and 0.5769 GM-CRPS. Against the weight-20 run at 25k with `--context 1024`, its GM-MASE is +0.0083 and its GM-CRPS is +0.0089, both within the noise (`results/timestral_w4096_tau25_cw100/stop_25k.md`, `results/timestral_w4096_tau25_cw100/scores.csv`).
 
 ## The window 1,024 runs at their 100k stop
 
@@ -234,7 +240,9 @@ Each difference is the run's score minus the mean of dark green (2 seeds) at the
 | 20 / 0.025 / 0.25, tau 2.5, constant teacher momentum | 25k | 0.8345 | 0.8568 | −0.0223 | 0.5737 | 0.5953 | −0.0216 |
 | 20 / 0.025 / 0.25, tau 2.5, constant teacher momentum | 50k | 0.8423 | 0.8689 | −0.0266 | 0.5797 | 0.6055 | −0.0258 |
 | 20 / 0.025 / 0.25, tau 2.5, no teacher | 10k | 1.4354 | 0.8773 | +0.5581 | 0.9985 | 0.6048 | +0.3937 |
+| 20 / 0.025 / 0.25, tau 2.5, no teacher | 25k | 1.4830 | 0.8568 | +0.6262 | 1.0111 | 0.5953 | +0.4158 |
 | 100 / 0.025 / 0.25, tau 2.5 | 10k | 0.8750 | 0.8773 | −0.0023 | 0.6012 | 0.6048 | −0.0036 |
+| 100 / 0.025 / 0.25, tau 2.5 | 25k | 0.8416 | 0.8568 | −0.0152 | 0.5769 | 0.5953 | −0.0184 |
 
 *Scores and differences (the run minus the reference 4 / 1 / 1) with `--context 1024`, at the same stop (`results/timestral_w4096_tau03_sigrege01/scores.csv`, `results/timestral_w4096_tau03_cw1/scores.csv`, `results/timestral_w4096_tau25_cw1/scores.csv`, `results/timestral_w4096_tau03_cw1_dk07/scores.csv`, `results/timestral_w4096_tau25_cw20/scores.csv`, `results/timestral_w4096_tau25_cw20_ema_const/scores.csv`, `results/timestral_w4096_tau25_cw20_ema0/scores.csv`, `results/timestral_w4096_tau25_cw100/scores.csv`, `results/scores.csv`).*
 
@@ -294,15 +302,14 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --ema-schedule constant --run-name timestral_w4096_tau25_cw20_ema_const
 
 # code f12494bc, from step 0: the command of the weight-20 run plus --ema-tau 0 (no teacher).
-# Its 10k stop scores 1.4902 GM-MASE and 1.0542 GM-CRPS at the full context
-# (results/timestral_w4096_tau25_cw20_ema0/stop_10k.md). The run trains since 2026-12-07
-# on cf-513f, in place of the constant teacher momentum run.
+# Its last scored stop, 25k, scores 1.6220 GM-MASE and 1.1157 GM-CRPS at the full context
+# (results/timestral_w4096_tau25_cw20_ema0/stop_25k.md). The run stopped at step 43,111.
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --ema-tau 0 --run-name timestral_w4096_tau25_cw20_ema0
 
 # code f12494bc, from step 0: the command of the weight-20 run with --contrastive-weight 100 and
-# the teacher ramp. Its 10k stop scores 0.8371 GM-MASE and 0.5776 GM-CRPS at the full context
-# (results/timestral_w4096_tau25_cw100/stop_10k.md). The run trains since 2026-12-07 on a second
-# server, cf-513i.
+# the teacher ramp. Its last scored stop, 25k, scores 0.8169 GM-MASE and 0.5630 GM-CRPS at the
+# full context (results/timestral_w4096_tau25_cw100/stop_25k.md). The run trains since 2026-12-07
+# on a second server, cf-513i.
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 100 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --run-name timestral_w4096_tau25_cw100
 ```
 
@@ -349,7 +356,7 @@ From 2026-12-02 18:49 UTC on, each server except cf-513b has a Hugging Face read
 | cf-513b (vast 63711520) | RTX 5090 | Taiwan | 0.6513 | 0.0013 | contrastive loss tau 0.3, horizons 1 to 8, steps 1 to 8,670 |
 | cf-513c (vast 63723533) | RTX 5090 | South Korea | 0.5044 | 0.0052 | contrastive loss tau 0.3, horizons 1 to 8, from its 5k save, then contrastive loss tau 0.3, horizons 1 to 32, window 4,096 |
 | cf-513e (vast 64029082) | RTX 5090 | Virginia | 0.6167 | 0.0026 | the 4 / 0.1 / 1 run (the weights contrastive loss / SIGReg on e / SIGReg on h), then the 1 / 0.025 / 0.25 run, then the 1 / 0.025 / 0.25, tau 2.5 run, then the 1 / 0.025 / 0.25, DropKey 0.7 run, then the 20 / 0.025 / 0.25, tau 2.5 run to step 52,175 |
-| cf-513f (vast 64413922) | RTX 5090 | Norway | 1.0111 | 0.00013 | the 20 / 0.025 / 0.25, tau 2.5 run, from its 50k save to its 145k save, then the constant teacher momentum run (`timestral_w4096_tau25_cw20_ema_const`) from step 0, then the no-teacher run (`timestral_w4096_tau25_cw20_ema0`) from step 0 |
+| cf-513f (vast 64413922) | RTX 5090 | Norway | 1.0111 | 0.00013 | the 20 / 0.025 / 0.25, tau 2.5 run, from its 50k save to its 145k save, then the constant teacher momentum run (`timestral_w4096_tau25_cw20_ema_const`) from step 0, then the no-teacher run (`timestral_w4096_tau25_cw20_ema0`) from step 0 to step 43,111 |
 | cf-513i (vast 64592766) | RTX 5090 | Pennsylvania | 0.6014 | 0.0026 | the weight-100 run (`timestral_w4096_tau25_cw100`) from step 0 |
 
 *The cf-513e prices come from `results/timestral_w4096_tau03_sigrege01/elisa_logs/download_rate_cf-513e.log`. The cf-513f prices come from `results/timestral_w4096_tau25_cw20/elisa_logs/rent_cf-513f.log`. The cf-513i rental cost comes from `results/timestral_w4096_tau25_cw100/elisa_logs/rent_cf-513i_m17419.log`, and its data cost from the line of the vast.ai offer 63522177 in `results/timestral_w4096_tau25_cw100/elisa_logs/search_cw100_1434.log`. The last cf-513e step of the 20 / 0.025 / 0.25, tau 2.5 run comes from `results/timestral_w4096_tau25_cw20/elisa_logs/resume_check_timestral_w4096_tau25_cw20_cf-513f.log`.*

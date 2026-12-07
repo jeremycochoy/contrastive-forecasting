@@ -10,6 +10,9 @@ Each run is named by its weights: contrastive loss / SIGReg on e / SIGReg on h.
    results/<run>/scores.csv for the 2 new runs. The figure omits runs without scores.
    A band of +/- the noise threshold (0.0186 GM-MASE, 0.0105 GM-CRPS) surrounds the
    4 / 1 / 1 reference line, and another one the line of our best Timestral-5M training.
+   The y limits of each panel come from the other lines and bands: the no-teacher run
+   (scores above the scale) appears as its marker on the top edge, with its value as a
+   label, and keeps its legend row.
 2. plots/loss_parts_w4096_weights.png: the weighted parts of the training loss for the
    6 contrastive loss runs, in 2 rows of 3 panels, averaged in bins on a logarithmic
    step scale. The y-axis range of a panel scales with the weight of its contrastive
@@ -75,6 +78,7 @@ PARTS = [  # (results folder, file stem, weights, tau, panel title, the switch l
 METRICS = [("mase", "GM-MASE"), ("crps", "GM-CRPS")]
 NOISE = {"mase": 0.0186, "crps": 0.0105}  # the training-noise thresholds of the score table
 REFERENCE = "4 / 1 / 1 (reference)"
+NO_TEACHER = "20 / 0.025 / 0.25, tau 2.5, no teacher"
 BAND = "4 / 1 / 1 ± noise threshold"
 BEST_BAND = "Our best training ± noise threshold"
 
@@ -137,13 +141,31 @@ def scores_figure():
                  x=0.01, ha="left", color=SC.INK, fontsize=12.5)
     for ax, (metric, label) in zip(axes, METRICS):
         SC.style(ax)
+        shown = []  # the values that set the y limits: every line and band except the no-teacher run
         for key, name, hue in SC.LEVELS:
             level = levels[(key, "all", metric)]
             ax.axhline(level, color=hue, linewidth=1.2, linestyle=(0, (5, 3)), label=name, zorder=1)
+            shown.append(level)
             if key == "best":  # the summary compares the runs with this line
                 ax.axhspan(level - NOISE[metric], level + NOISE[metric], color=hue, alpha=0.10, linewidth=0,
                            label=BEST_BAND, zorder=0)
+                shown += [level - NOISE[metric], level + NOISE[metric]]
         for s, name, hue, marker, style in runs:
+            if name == NO_TEACHER:
+                continue
+            band = NOISE[metric] if name == REFERENCE else 0
+            shown += [(s[f"gm_{metric}"] - band).min(), (s[f"gm_{metric}"] + band).max()]
+        pad = (max(shown) - min(shown)) * 0.06
+        top = max(shown) + pad
+        ax.set_ylim(min(shown) - pad, top)
+        for s, name, hue, marker, style in runs:
+            if name == NO_TEACHER:  # above the scale: its marker on the top edge, its value as a label
+                ax.plot(s.stop_k, [top] * len(s), color=hue, marker=marker, markersize=6,
+                        linestyle="none", clip_on=False, label=name, zorder=4)
+                for k, v in zip(s.stop_k, s[f"gm_{metric}"]):
+                    ax.annotate(f"{v:.2f}", (k, top), xytext=(6, -9), textcoords="offset points",
+                                color=hue, fontsize=8, annotation_clip=False)
+                continue
             if name == REFERENCE:
                 ax.fill_between(s.stop_k, s[f"gm_{metric}"] - NOISE[metric], s[f"gm_{metric}"] + NOISE[metric],
                                 color=hue, alpha=0.13, linewidth=0, label=BAND, zorder=2)
