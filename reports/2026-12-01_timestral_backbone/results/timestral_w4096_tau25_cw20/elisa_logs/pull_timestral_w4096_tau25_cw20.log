@@ -1120,3 +1120,40 @@ rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
 2026-12-07T01:04:19Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_115k_optimizer.pth: in S3, ETag f11911dde77516a92d62a67cd1baae4a = the box file
 2026-12-07T01:04:20Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_115k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20/ckpt/timestral_w4096_tau25_cw20_r2_110k_optimizer.pth']
 2026-12-07T01:04:25Z poll: 9 scores, 5 heads on elisa, 46 S3 objects
+2026-12-07T01:14:35Z poll: 10 scores, 5 heads on elisa, 46 S3 objects
+2026-12-07T01:24:44Z poll: 10 scores, 5 heads on elisa, 46 S3 objects
+2026-12-07T01:35:04Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_120k.pth: in S3, ETag dffa17a5296dc80b869015063565b252 = the box file
+2026-12-07T01:35:24Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_120k_optimizer.pth: in S3, ETag ec2f624bcfc78d5df74646b0723114ca = the box file
+2026-12-07T01:35:27Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_120k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20/ckpt/timestral_w4096_tau25_cw20_r2_115k_optimizer.pth']
+2026-12-07T01:35:35Z poll: 10 scores, 5 heads on elisa, 48 S3 objects
+2026-12-07T01:45:44Z poll: 10 scores, 5 heads on elisa, 48 S3 objects
+2026-12-07T01:55:54Z poll: 10 scores, 5 heads on elisa, 48 S3 objects
+2026-12-07T02:06:03Z poll: 10 scores, 5 heads on elisa, 48 S3 objects
+2026-12-07T02:16:21Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_125k.pth: in S3, ETag b22d839a2120558aa65939790c175bc8 = the box file
+2026-12-07T02:16:39Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_125k_optimizer.pth: in S3, ETag 438446a8b608e5788654e00c95808c8d = the box file
+2026-12-07T02:16:41Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_125k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20/ckpt/timestral_w4096_tau25_cw20_r2_120k_optimizer.pth']
+2026-12-07T02:16:48Z poll: 10 scores, 5 heads on elisa, 50 S3 objects
+2026-12-07T02:26:59Z poll: 10 scores, 5 heads on elisa, 50 S3 objects
+2026-12-07T02:37:13Z poll: 10 scores, 5 heads on elisa, 50 S3 objects
+2026-12-07T02:47:22Z poll: 10 scores, 5 heads on elisa, 50 S3 objects
+2026-12-07T02:57:49Z poll: 10 scores, 5 heads on elisa, 50 S3 objects
+2026-12-07T03:08:16Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_130k.pth: in S3, ETag da5244d83741972965111a180064edb0 = the box file
+2026-12-07T03:08:45Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_130k_optimizer.pth: in S3, ETag 0df7653eb4479b8b63d8f0c13ec03b85 = the box file
+2026-12-07T03:08:53Z poll: 10 scores, 5 heads on elisa, 52 S3 objects
+2026-12-07T03:19:03Z poll: 10 scores, 5 heads on elisa, 52 S3 objects
+2026-12-07T03:29:15Z poll: 10 scores, 5 heads on elisa, 52 S3 objects
+2026-12-07T03:39:28Z poll: 10 scores, 5 heads on elisa, 52 S3 objects
+2026-12-07T03:49:38Z poll: 10 scores, 5 heads on elisa, 52 S3 objects
+2026-12-07T03:59:58Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_135k.pth: in S3, ETag deca29b8928e135dc2d64b68df3a6f2c = the box file
+2026-12-07T04:00:16Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_135k_optimizer.pth: in S3, ETag 98a41bd7333c6c197c18798f2359d24b = the box file
+2026-12-07T04:00:17Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_135k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20/ckpt/timestral_w4096_tau25_cw20_r2_130k_optimizer.pth']
+2026-12-07T04:00:23Z poll: 10 scores, 5 heads on elisa, 54 S3 objects
+2026-12-07T04:10:33Z poll: 10 scores, 5 heads on elisa, 54 S3 objects
+2026-12-07T04:20:43Z poll: 10 scores, 5 heads on elisa, 54 S3 objects
+2026-12-07T04:30:54Z poll: 10 scores, 5 heads on elisa, 54 S3 objects
+2026-12-07T04:41:05Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_125k_resblock_final.pth: in S3, ETag ffa3a2e66c2f275798c88f2effa753e1 = the box file
+2026-12-07T04:41:22Z poll: 10 scores, 6 heads on elisa, 55 S3 objects
+2026-12-07T04:51:39Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_140k.pth: in S3, ETag 6d8fadfb0edbb13ee72ab1d3dbe3068a = the box file
+2026-12-07T04:51:56Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_140k_optimizer.pth: in S3, ETag 0d937fc054c5198fd6602aedeca950f5 = the box file
+2026-12-07T04:51:57Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_140k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20/ckpt/timestral_w4096_tau25_cw20_r2_135k_optimizer.pth']
+2026-12-07T04:52:02Z poll: 11 scores, 6 heads on elisa, 57 S3 objects
