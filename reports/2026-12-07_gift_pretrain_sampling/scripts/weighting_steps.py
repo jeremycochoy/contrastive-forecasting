@@ -1,6 +1,6 @@
 """Steps for one pass of every GiftEvalPretrain source under 4 source weightings (window 8,192, 204 rows a step).
 
-    python weighting_steps.py   # needs numpy; reads the index of timestral_repro and gift_row_lengths.npz
+    python weighting_steps.py   # needs numpy. Reads the index of timestral_repro and gift_row_lengths.npz
 
 A pass is the mean count of visits of a value (values read / values held), with the sampler of coverage.py.
 Weightings: the Moirai weights (the sampler now), the same weight for each of the 152 sources, the same weight for

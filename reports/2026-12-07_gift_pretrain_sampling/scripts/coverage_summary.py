@@ -1,6 +1,6 @@
 """The headline numbers and the compact table of the report, from coverage.csv of coverage.py.
 
-    python coverage_summary.py   # needs pandas; reads ../results/coverage.csv
+    python coverage_summary.py   # needs pandas. Reads ../results/coverage.csv
 
 Prints, for the D2Z run: the passes over the corpus (values read / values held), the share of the values seen,
 the same for ERA5 and CMIP6, and a Markdown table of the 8 most-read sources, the ERA5 and CMIP6 families, and

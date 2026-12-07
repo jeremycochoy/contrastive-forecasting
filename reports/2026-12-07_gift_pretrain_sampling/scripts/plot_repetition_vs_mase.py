@@ -1,6 +1,6 @@
 """How often the D2Z run saw pretraining data like each GIFT-Eval test dataset, and its GM-relative MASE there.
 
-    python plot_repetition_vs_mase.py   # needs pandas and matplotlib; run coverage.py first
+    python plot_repetition_vs_mase.py   # needs pandas and matplotlib. Run coverage.py first
 
 The GIFT-Eval test datasets are not in GiftEvalPretrain. Thus a test dataset (one name and frequency) gets the
 pretraining sources of the same domain and the same frequency. Its x is the passes of these sources in the D2Z run

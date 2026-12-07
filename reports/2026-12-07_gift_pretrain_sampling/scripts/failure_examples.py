@@ -27,7 +27,7 @@ from timestral_repro.data import gift_stream_factory
 from timestral_repro.ewma import load_forecaster
 
 WINDOW = 8192
-SHORT_HORIZON = {"A": 6, "Q": 8, "M": 18, "W": 13, "D": 14}  # GIFT-Eval (M4); 48 for the other frequencies
+SHORT_HORIZON = {"A": 6, "Q": 8, "M": 18, "W": 13, "D": 14}  # GIFT-Eval (M4). 48 for the other frequencies
 INDEX = "/workspace/tr/timestral_repro/cf/gift_pretrain_index.json.gz"
 
 

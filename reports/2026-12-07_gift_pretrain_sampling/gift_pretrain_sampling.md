@@ -1,6 +1,6 @@
 # The sampling of GiftEvalPretrain: what the D2Z run saw, and the BLAST rebalance
 
-The D2Z run read the GiftEvalPretrain corpus 1.7 times, but it saw only 18 % of the values. ERA5 and CMIP6 hold 87 % of the values and get 0.3 % of the draws, and the most-read sources get 544 passes.
+The D2Z run (332,000 steps with the Moirai weights) read the GiftEvalPretrain corpus 1.7 times, but it saw only 18 % of the values. ERA5 and CMIP6 hold 87 % of the values and get 0.3 % of the draws, and the most-read sources get 544 passes.
 
 ## What the Moirai weights do
 

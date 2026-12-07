@@ -1,10 +1,10 @@
 """How much of each GiftEvalPretrain source a run of timestral_repro saw, with the sampler of cf/gift_pretrain.py.
 
-    python coverage.py   # needs numpy and pandas; reads the index of timestral_repro and gift_row_lengths.npz
+    python coverage.py   # needs numpy and pandas. Reads the index of timestral_repro and gift_row_lengths.npz
 
 The sampler (a copy of Moirai 1.0, uni2ts lotsa_v1_weighted): a family f (a source, or all the ERA5 or CMIP6 years)
-with probability slots_f / sum, slots = ceil(rows x weight); a row uniformly (ERA5, CMIP6) or in proportion to its
-length; n ~ U{1..cap} variates per field; one crop start, uniform. Each draw is with replacement. Thus a value at
+with probability slots_f / sum, slots = ceil(rows x weight). Then a row uniformly (ERA5, CMIP6) or in proportion to its
+length. Then n ~ U{1..cap} variates per field, and one crop start, uniform. Each draw is with replacement. Thus a value at
 position t of a row gets Poisson(lambda_t) visits in a run, lambda_t = draws_f x P(row) x E[n]/d x
 covers(t) / (L - W + 1), where covers(t) = min(t + 1, L - t, W, L - W + 1) counts the crop starts that cover t (a row
 shorter than the window W is read whole by each draw of it).

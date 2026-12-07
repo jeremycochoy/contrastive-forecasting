@@ -1,10 +1,10 @@
 """The worst training windows of 2 models, with the forecasts of both: the released Timestral-5M (blue) and the D2Z
 save of step 320,000 (red).
 
-    python plot_failure_pairs.py   # needs numpy and matplotlib; reads failure_pairs.pkl of failure_pairs.py
+    python plot_failure_pairs.py   # needs numpy and matplotlib. Reads failure_pairs.pkl of failure_pairs.py
 
 For each model: the 12 sources with its highest median error ratio to seasonal naive (5 windows or more), and the
-window of each source where this model has its highest ratio. The grid holds the union of these windows; a window
+window of each source where this model has its highest ratio. The grid holds the union of these windows. A window
 that both models picked has one panel. A panel shows the last 6 horizons of context, the truth, the median and the
 10 % to 90 % band of each model, and the seasonal naive forecast (grey). The y axis shows the range of the forecast
 region and of the last 2 horizons of context. Writes failure_pairs.png.
