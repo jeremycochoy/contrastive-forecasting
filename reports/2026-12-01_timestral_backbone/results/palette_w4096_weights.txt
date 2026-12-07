@@ -1,4 +1,4 @@
-The 10 hues of plots/scores_w4096.png against each other (OKLab Delta E x 100, deltaE of
+The 12 hues of plots/scores_w4096.png against each other (OKLab Delta E x 100, deltaE of
 validate_palette.js of the dataviz skill). Normal: unsimulated vision (floor 15). CVD: min(protan,
 deutan), Machado 2009 at severity 1 (floor 8). Each run is named by its weights: contrastive loss /
 SIGReg on e / SIGReg on h. A run with no tau in its label uses tau 0.3.
@@ -10,6 +10,8 @@ Added hues:
 #a82848 1 / 0.025 / 0.25, DropKey 0.7     OKLCH L 0.490, C 0.164; contrast 6.9:1 against white
 #8800b8 20 / 0.025 / 0.25, tau 2.5        OKLCH L 0.476, C 0.237; contrast 7.7:1 against white
 #ff2277 20 / 0.025 / 0.25, tau 2.5, constant teacher momentum  OKLCH L 0.651, C 0.248; contrast 3.7:1 against white
+#445500 20 / 0.025 / 0.25, tau 2.5, no teacher  OKLCH L 0.420, C 0.102; contrast 8.3:1 against white
+#225588 100 / 0.025 / 0.25, tau 2.5             OKLCH L 0.441, C 0.100; contrast 7.7:1 against white
 
 All pairs:
 #040f93 #5c0c58  normal 19.2  CVD 10.6  (L_align, window 4,096 / 4 / 1 / 1)
@@ -57,7 +59,29 @@ All pairs:
 #0000ee #ff2277  normal 48.0  CVD 22.7  (1 / 0.025 / 0.25, tau 2.5 / 20 / 0.025 / 0.25, tau 2.5, constant teacher momentum)
 #a82848 #ff2277  normal 18.3  CVD 12.1  (1 / 0.025 / 0.25, DropKey 0.7 / 20 / 0.025 / 0.25, tau 2.5, constant teacher momentum)
 #8800b8 #ff2277  normal 28.1  CVD 17.7  (20 / 0.025 / 0.25, tau 2.5 / 20 / 0.025 / 0.25, tau 2.5, constant teacher momentum)
+#040f93 #445500  normal 30.7  CVD 26.2  (L_align, window 4,096 / 20 / 0.025 / 0.25, tau 2.5, no teacher)
+#5c0c58 #445500  normal 24.9  CVD 16.7  (4 / 1 / 1 / 20 / 0.025 / 0.25, tau 2.5, no teacher)
+#009999 #445500  normal 23.4  CVD 22.3  (4 / 0.1 / 1 / 20 / 0.025 / 0.25, tau 2.5, no teacher)
+#c85f00 #445500  normal 24.2  CVD 11.3  (1 / 0.025 / 0.25 / 20 / 0.025 / 0.25, tau 2.5, no teacher)
+#191919 #445500  normal 23.0  CVD 22.6  (Released Timestral-5M / 20 / 0.025 / 0.25, tau 2.5, no teacher)
+#257de0 #445500  normal 30.5  CVD 29.7  (Our best Timestral-5M training / 20 / 0.025 / 0.25, tau 2.5, no teacher)
+#0000ee #445500  normal 38.3  CVD 34.7  (1 / 0.025 / 0.25, tau 2.5 / 20 / 0.025 / 0.25, tau 2.5, no teacher)
+#a82848 #445500  normal 23.2  CVD 8.6   (1 / 0.025 / 0.25, DropKey 0.7 / 20 / 0.025 / 0.25, tau 2.5, no teacher)
+#8800b8 #445500  normal 34.2  CVD 25.0  (20 / 0.025 / 0.25, tau 2.5 / 20 / 0.025 / 0.25, tau 2.5, no teacher)
+#ff2277 #445500  normal 38.3  CVD 15.0  (20 / 0.025 / 0.25, tau 2.5, constant teacher momentum / 20 / 0.025 / 0.25, tau 2.5, no teacher)
+#040f93 #225588  normal 16.6  CVD 12.5  (L_align, window 4,096 / 100 / 0.025 / 0.25, tau 2.5)
+#5c0c58 #225588  normal 18.8  CVD 10.3  (4 / 1 / 1 / 100 / 0.025 / 0.25, tau 2.5)
+#009999 #225588  normal 20.2  CVD 19.5  (4 / 0.1 / 1 / 100 / 0.025 / 0.25, tau 2.5)
+#c85f00 #225588  normal 30.1  CVD 21.0  (1 / 0.025 / 0.25 / 100 / 0.025 / 0.25, tau 2.5)
+#191919 #225588  normal 24.9  CVD 24.0  (Released Timestral-5M / 100 / 0.025 / 0.25, tau 2.5)
+#257de0 #225588  normal 16.6  CVD 16.1  (Our best Timestral-5M training / 100 / 0.025 / 0.25, tau 2.5)
+#0000ee #225588  normal 20.1  CVD 16.8  (1 / 0.025 / 0.25, tau 2.5 / 100 / 0.025 / 0.25, tau 2.5)
+#a82848 #225588  normal 23.6  CVD 10.6  (1 / 0.025 / 0.25, DropKey 0.7 / 100 / 0.025 / 0.25, tau 2.5)
+#8800b8 #225588  normal 21.2  CVD 7.6   (20 / 0.025 / 0.25, tau 2.5 / 100 / 0.025 / 0.25, tau 2.5)
+#ff2277 #225588  normal 37.0  CVD 9.1   (20 / 0.025 / 0.25, tau 2.5, constant teacher momentum / 100 / 0.025 / 0.25, tau 2.5)
+#445500 #225588  normal 18.4  CVD 17.8  (20 / 0.025 / 0.25, tau 2.5, no teacher / 100 / 0.025 / 0.25, tau 2.5)
 
-Every pair clears both floors. The preview hue #00a0c8 failed against #257de0 (normal 11.1) and is
-not used. Each run also has its own marker, and the 3 tau 2.5 runs also have a
-dashed line.
+Every pair clears the normal floor 15. Every pair clears the CVD floor 8, except #8800b8 against
+#225588 (CVD 7.6, in the 6 to 8 band of the validator): the dashed line and the own marker of each
+of the 2 runs carry the difference. The preview hue #00a0c8 failed against #257de0 (normal 11.1)
+and is not used. Each run also has its own marker, and the 5 tau 2.5 runs also have a dashed line.
