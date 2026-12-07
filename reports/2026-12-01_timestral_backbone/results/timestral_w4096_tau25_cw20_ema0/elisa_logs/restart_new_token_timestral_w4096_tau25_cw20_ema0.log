@@ -8,3 +8,4 @@
 2026-12-07T13:58:53Z processes left in the folder: 3; trainers of the run: 0
 2026-12-07T13:58:53Z folder moved to timestral_w4096_tau25_cw20_ema0_oldtoken (all files kept); setup_done_timestral_w4096_tau25_cw20_ema0 removed
 2026-12-07T13:58:53Z the head of ema_const runs on: 1 head
+2026-12-07T14:53:42Z correction: the order on the Hub token came from the words of the user of 2026-12-07 13:48:04 UTC ("If you use the old token, try switching on the new. if you use the nw token, thats not a token issue.", audit/user_words_513.md), through the orchestrator. The time "14:1x UTC" above is wrong.

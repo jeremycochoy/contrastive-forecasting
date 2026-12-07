@@ -28,3 +28,4 @@ DECODE_FLAG=0
 CONTEXTS="full 1024"
 2026-12-07T13:35:55Z run.env edited: STOP_K=${STOP_K:-166} STOPS="${STOPS:-10 25 50 75 100 125 150 166}"
 2026-12-07T13:59:09Z run.env: HF_TOKEN_FILE=/root/.cf513_hf_token_new (the order of the user on the Hub token)
+2026-12-07T14:53:42Z correction: the order on the Hub token came from the words of the user of 2026-12-07 13:48:04 UTC ("If you use the old token, try switching on the new. if you use the nw token, thats not a token issue.", audit/user_words_513.md), through the orchestrator. The time "14:1x UTC" above is wrong.
