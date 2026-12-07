@@ -47,13 +47,15 @@ python3 "$EXP/scripts/box/score_table.py" "$CF/$RUN" "$EXP/../2026-11-28_reconst
   "$DEST/scores.csv" > "$DEST/score_table.txt"
 sed -i 's/\r$//' "$DEST/scores.csv"
 mapfile -t new_csv < <(csvs "$RUN")
-python3 "$HERE/loss_parts.py" "${new_csv[@]}" --new-weights "$W" --ref "${REF_CSV[@]}" --ref-weights 4,1,1 \
-  --new-name "$RUN" --ref-name timestral_w4096_tau03 --out "$DEST/loss_parts.txt" > /dev/null
-for other in "${SAME[@]}" "${ALSO[@]}"; do
-  mapfile -t other_csv < <(csvs "$other")
-  python3 "$HERE/loss_parts.py" "${new_csv[@]}" --new-weights "$W" --ref "${other_csv[@]}" --ref-weights "$(weights_of "$other")" \
-    --new-name "$RUN" --ref-name "$other" --out "$DEST/loss_parts_vs_$other.txt" > /dev/null
-done
+if [ "${#new_csv[@]}" -gt 0 ]; then  # a new run has no losses CSV on elisa before the first poll of its puller
+  python3 "$HERE/loss_parts.py" "${new_csv[@]}" --new-weights "$W" --ref "${REF_CSV[@]}" --ref-weights 4,1,1 \
+    --new-name "$RUN" --ref-name timestral_w4096_tau03 --out "$DEST/loss_parts.txt" > /dev/null
+  for other in "${SAME[@]}" "${ALSO[@]}"; do
+    mapfile -t other_csv < <(csvs "$other")
+    python3 "$HERE/loss_parts.py" "${new_csv[@]}" --new-weights "$W" --ref "${other_csv[@]}" --ref-weights "$(weights_of "$other")" \
+      --new-name "$RUN" --ref-name "$other" --out "$DEST/loss_parts_vs_$other.txt" > /dev/null
+  done
+fi
 if [ "$RUN" = timestral_w4096_tau03_cw1 ]; then  # the same path as the stopped run, step by step (same_steps.py)
   python3 "$HERE/same_steps.py" "$CF/$RUN/checkpoints/${RUN}_losses.csv" "$CF/$S1/checkpoints/${S1}_losses.csv" \
     > "$DEST/same_steps_vs_$S1.txt"
