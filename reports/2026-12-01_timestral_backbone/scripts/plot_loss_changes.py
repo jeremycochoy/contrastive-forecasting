@@ -55,7 +55,7 @@ def parts(run, weight):
     return b[(b.index >= 1) & full]                   # no partial last bin
 
 
-def panel(ax, x, series, title, ylabel):
+def panel(ax, x, series, title, ylabel, xmax):
     for (p, name, hue, marker) in PARTS:
         ax.plot(x, series[p], color=hue, marker=marker, markersize=3.5, markevery=4 if len(x) > 12 else 1,
                 linewidth=1.8, label=name)
@@ -65,7 +65,8 @@ def panel(ax, x, series, title, ylabel):
     ax.set_ylabel(ylabel, color=LP.INK2, fontsize=9)
     ax.grid(color="#e6e6e3", linewidth=0.8)
     ax.tick_params(colors=LP.INK2, labelsize=8.5)
-    ax.set_xticks(np.arange(0, 100_001, 25_000), ["0", "25k", "50k", "75k", "100k"])
+    ticks = np.arange(0, xmax + 1, 25_000)
+    ax.set_xticks(ticks, ["0"] + [f"{t // 1000}k" for t in ticks[1:]])
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
 
@@ -89,19 +90,20 @@ def text_block(run, b):
 
 def main():
     runs = [r for r in RUNS if (RES / r[0] / f"{r[0]}_losses.csv.gz").exists()]
-    fig, axes = plt.subplots(2, len(runs), figsize=(7.4 * len(runs), 8.2), sharex=True, squeeze=False)
+    data = [(run, weight, label, parts(run, weight)) for run, weight, label in runs]
+    xmax = max((int(b.index.max()) + 1) * BIN for _, _, _, b in data)  # the end of the last full bin
+    fig, axes = plt.subplots(2, len(data), figsize=(7.4 * len(data), 8.2), sharex=True, squeeze=False)
     blocks = ["# The bin means of each weighted part of the training loss, on the steps with no mixup\n"
               "# (plot_loss_changes.py). Bins of 2,500 steps. The 3 contrastive parts are multiplied by\n"
               "# the weight of the contrastive loss of the run."]
-    for c, (run, weight, label) in enumerate(runs):
-        b = parts(run, weight)
+    for c, (run, weight, label, b) in enumerate(data):
         x = ((b.index + 0.5) * BIN).to_numpy()
         change = b - b.iloc[0]
         rate = (b.shift(-1) - b.shift(1)) / (2 * BIN) * 10_000
-        panel(axes[0, c], x, change, f"{label}: change since steps 2.5k-5k", "Change of the weighted part")
-        panel(axes[1, c], x, rate, f"{label}: rate", "Change per 10,000 steps")
+        panel(axes[0, c], x, change, f"{label}: change since steps 2.5k-5k", "Change of the weighted part", xmax)
+        panel(axes[1, c], x, rate, f"{label}: rate", "Change per 10,000 steps", xmax)
         axes[1, c].set_xlabel("Training step", color=LP.INK2, fontsize=9)
-        axes[0, c].set_xlim(0, 101_000)
+        axes[0, c].set_xlim(0, xmax + 1_000)
         blocks.append(text_block(run, b))
     handles, labels = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles, labels, ncol=3, frameon=False, fontsize=9, labelcolor=LP.INK, loc="upper right",
