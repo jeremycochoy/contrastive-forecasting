@@ -21,8 +21,8 @@ import pandas as pd
 from matplotlib.lines import Line2D
 
 HERE = Path(__file__).parent
-SCORES = HERE.parent / "score_runs_box" / "composite8h_d2z-step320000" / "all_results.csv"
-NAIVE = Path("/home/jupyter/timestral-reproduction/timestral_repro/seasonal_naive_all_results.csv")
+SCORES = HERE.parent / "results" / "d2z_step320000_all_results.csv"
+NAIVE = HERE.parent / "results" / "seasonal_naive_all_results.csv"
 INK, SECONDARY, GRID = "#191919", "#666666", "#e7e7e7"
 NO_MATCH_X = 0.025
 # Okabe-Ito hues, without the yellow (too light on white).
@@ -61,7 +61,7 @@ def sources() -> pd.DataFrame:
     import json
     index = json.load(gzip.open("/home/jupyter/timestral-reproduction/timestral_repro/cf/gift_pretrain_index.json.gz",
                                 "rt"))["sources"]
-    table = pd.read_csv(HERE / "coverage.csv")
+    table = pd.read_csv(HERE.parent / "results" / "coverage.csv")
     table["domain"] = [("Nature" if s.startswith(("era5_", "cmip6_")) else DOMAIN_OF[s]) for s in table["source"]]
     table["freq"] = [freq(index[s]["freq"]) for s in table["source"]]
     table["read"] = table["passes_d2z"] * table["values"]
@@ -118,6 +118,7 @@ def main() -> None:
     draw(left, alone, [0.08 + 0.5 * (i % 3) for i in range(len(alone))])  # 3 columns, so that close labels part
     left.set_xlim(0, 1.6)
     left.set_xticks([])
+    left.set_xlabel("3 columns, only to separate the labels", color=SECONDARY)
     left.set_title("No pretraining source of the\nsame domain and frequency", color=INK, fontsize=11, loc="left")
     left.set_ylabel("GM-relative MASE of the D2Z save of step 320,000 (lower is better)", color=SECONDARY)
     draw(ax, matched, list(matched["passes"]))
@@ -131,14 +132,15 @@ def main() -> None:
     ax.set_xlabel("passes over the pretraining sources of the same domain and frequency in the D2Z run "
                   "(values read / values held, log scale)", color=SECONDARY)
     rho = matched["passes"].rank().corr(matched["rel"].rank())
-    ax.set_title(f"Spearman correlation {rho:+.2f} on these {len(matched)} test datasets", color=INK, fontsize=11,
+    ax.set_title(f"Test datasets with a matching pretraining source ({len(matched)})", color=INK, fontsize=11,
                  loc="left")
+    ax.text(0.02, 0.02, f"Spearman correlation {rho:+.2f}", color=INK, fontsize=10, transform=ax.transAxes)
     handles = [Line2D([], [], marker="o", linestyle="none", markersize=9, color=h) for h in HUES.values()]
     ax.legend(handles, list(HUES), title="domain", frameon=False, fontsize=10, loc="upper right")
     fig.suptitle("GIFT-Eval test datasets: how often the D2Z run saw similar pretraining data, and its score there",
                  color=INK, fontsize=14, x=0.01, ha="left")
     fig.tight_layout()
-    fig.savefig(HERE / "repetition_vs_mase.png", dpi=100)
+    fig.savefig(HERE.parent / "plots" / "repetition_vs_mase.png", dpi=100)
     plt.close(fig)
 
 

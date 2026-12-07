@@ -68,7 +68,7 @@ def panel(ax, names: tuple, pickers: list, source: str, example: tuple) -> None:
 
 
 def main() -> None:
-    data = pickle.load(open(HERE / "failure_pairs.pkl", "rb"))
+    data = pickle.load(open(HERE.parent / "results" / "failure_pairs.pkl", "rb"))
     found = panels(data)
     cols = 4
     rows = -(-len(found) // cols)
@@ -86,7 +86,7 @@ def main() -> None:
     fig.suptitle(f"The worst training windows of each model, with the forecasts of both ({len(data['rows']):,} windows "
                  f"of GiftEvalPretrain; x: steps from the forecast start)", color=INK, fontsize=14)
     fig.tight_layout(rect=(0, 0.05, 1, 0.97))
-    fig.savefig(HERE / "failure_pairs.png", dpi=90)
+    fig.savefig(HERE.parent / "plots" / "failure_pairs.png", dpi=90)
     plt.close(fig)
     print(f"{len(found)} panels")
 

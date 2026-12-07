@@ -45,7 +45,7 @@ def main() -> None:
             color=SECONDARY, fontsize=9)
     ax.scatter(t["value_share"], t["draw_share"], s=45, c=[HUES[d] for d in t["domain"]], edgecolor="white",
                linewidth=0.8, zorder=3)
-    for prefix, text, dy in (("era5_", "ERA5, 30 years", 14), ("cmip6_", "CMIP6, 33 years", -18)):
+    for prefix, text, dy in (("era5_", "ERA5, 30 sources", 14), ("cmip6_", "CMIP6, 33 sources", -18)):
         part = t[t["source"].str.startswith(prefix)]
         ax.annotate(text, (part["value_share"].median(), part["draw_share"].median()), xytext=(-12, dy),
                     textcoords="offset points", fontsize=10, color=INK, ha="right")
@@ -58,15 +58,14 @@ def main() -> None:
     ax.set_ylim(5e-7, 0.2)
     ax.set_xlabel("share of the values of GiftEvalPretrain (log scale)", color=SECONDARY)
     ax.set_ylabel("share of the draws with the Moirai weights (log scale)", color=SECONDARY)
-    ax.set_title("The Moirai weights: draws in proportion to the values, a cap for the large sources, "
-                 "and ERA5 and CMIP6 almost off", color=INK, fontsize=13, loc="left")
+    ax.set_title("Moirai weights: share of the draws against share of the values", color=INK, fontsize=13, loc="left")
     handles = [Line2D([], [], marker="o", linestyle="none", markersize=8, color=h) for h in HUES.values()]
     ax.legend(handles, list(HUES), title="domain", frameon=False, fontsize=10, loc="lower right")
     ax.grid(color=GRID, linewidth=0.6)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     fig.tight_layout()
-    fig.savefig(HERE / "moirai_weights.png", dpi=100)
+    fig.savefig(HERE.parent / "plots" / "moirai_weights.png", dpi=100)
     plt.close(fig)
     print(capped[["source", "value_share"]].to_string(index=False))
 

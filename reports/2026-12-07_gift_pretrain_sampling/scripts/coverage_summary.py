@@ -30,8 +30,9 @@ def amount(values: float) -> str:
 
 
 def line(entry: dict) -> str:
+    passes = f"{entry['passes_d2z']:,.2f}" if entry["passes_d2z"] < 1 else f"{entry['passes_d2z']:,.1f}"
     return (f"| {entry['source']} | {amount(entry['values'])} | {entry['draw_share'] * 100:.3g} % "
-            f"| {entry['passes_d2z']:,.1f} | {entry['seen_d2z']:.0%} |")
+            f"| {passes} | {entry['seen_d2z']:.0%} |")
 
 
 def main() -> None:

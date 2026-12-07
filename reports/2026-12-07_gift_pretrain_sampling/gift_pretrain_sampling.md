@@ -1,12 +1,32 @@
-# The sampling of GiftEvalPretrain: what the D2Z run saw, and the BLAST rebalance
+# The Moirai weights let the D2Z run see 18 % of the GiftEvalPretrain values
 
-The D2Z run (332,000 steps with the Moirai weights) read the GiftEvalPretrain corpus 1.7 times, but it saw only 18 % of the values. ERA5 and CMIP6 hold 87 % of the values and get 0.3 % of the draws, and the most-read sources get 544 passes.
+The D2Z run (a linear decay of the learning rate to 0 over 332,000 steps) read the GiftEvalPretrain corpus 1.7 times, but it saw 18 % of its values. ERA5 and CMIP6 hold 87 % of the values and get 0.3 % of the draws.
 
-## What the Moirai weights do
+![Share of the draws against share of the values, for each source](plots/moirai_weights.png)
 
-![Share of the draws of each source against its share of the values: a cap at 4.6 % and ERA5 and CMIP6 far below the diagonal](plots/moirai_weights.png)
+The Moirai weights (the source weights of Moirai 1.0, uni2ts `lotsa_v1_weighted`) give draws in proportion to the values, with a cap of 4.6 % for each source: thus ERA5 and CMIP6 lie far below the diagonal. Passes = values read / values held. Values seen = the share of the values that the run read at least once.
 
-Coverage of the D2Z run (332,000 steps, window 8,192, 204 GiftEvalPretrain rows a step). Passes = values read / values held. The 8 most-read sources, then the 2 largest families:
+## Repetition against the GIFT-Eval score
+
+![GM-relative MASE of the D2Z save of step 320,000 on each GIFT-Eval test dataset, against the passes over the matching pretraining sources](plots/repetition_vs_mase.png)
+
+The GM-relative MASE (the geometric mean of MASE divided by the MASE of seasonal naive, lower is better) shows almost no relation to the passes.
+
+## The worst training windows of the two models
+
+![The worst training windows of the released Timestral-5M and the D2Z save of step 320,000](plots/failure_pairs.png)
+
+After a spike (kaggle_web_traffic_weekly, weather), the D2Z save forecasts too high with a wide band, and the released model stays near the truth. In lcl, the D2Z save forecasts a flat line, and the released model copies the periodic spikes with the lower error. The released model repeats a past level shift of bdg-2_bear, and the D2Z save does not. The truth of subseasonal_precip is almost flat at zero, thus the naive error is almost zero and both ratios become very large.
+
+## Decisions
+
+- The Moirai weights stay the default sampler of timestral_repro.
+- `--gift-sampler blast` gives the BLAST balance.
+- The next GiftEvalPretrain run uses BLAST with an 80/20 mix, and starts from the pure synthetic pretrain. Its design waits for the OK of the user.
+
+## Tables
+
+Coverage of the D2Z run: the 8 most-read sources, then the 2 largest families (`results/coverage_summary.txt`).
 
 | source | values | share of the draws | passes | values seen |
 |---|---|---|---|---|
@@ -18,53 +38,34 @@ Coverage of the D2Z run (332,000 steps, window 8,192, 204 GiftEvalPretrain rows 
 | sceaux | 34,223 | 0.00567 % | 540.1 | 100% |
 | smart | 95,709 | 0.0158 % | 538.7 | 100% |
 | bdg-2_panther | 919,800 | 0.152 % | 538.6 | 100% |
-| ERA5 (30 sources) | 96.6 B | 0.153 % | 0.1 | 11% |
-| CMIP6 (33 sources) | 104.6 B | 0.139 % | 0.1 | 10% |
+| ERA5 (30 sources) | 96.6 B | 0.153 % | 0.12 | 11% |
+| CMIP6 (33 sources) | 104.6 B | 0.139 % | 0.10 | 10% |
 | all 152 sources | 231.0 B | 100 % | 1.7 | 18% |
 
-Steps for one pass of every source, with 4 weightings of the sources (window 8,192, 204 rows a step):
+The steps for one pass of every source, with 4 weightings of the sources (`results/weighting_steps.txt`).
 
 | weighting | steps for 1 pass of every source | most-read source after 332,000 steps (passes) |
 |---|---|---|
-| Moirai weights (now) | 3,175,265 | elecdemand (544.3) |
+| Moirai weights (now) | 3,175,265 | pdb, elecdemand, gfc14_load (544.3) |
 | same weight for each of the 152 sources | 16,225,467 | elecdemand (18,369.1) |
 | same weight for each of the 91 families | 1,816,424 | elecdemand (164,084.2) |
 | in proportion to the size of each family | 150,915 | every source (2.2) |
 
-## Repetition against the GIFT-Eval score
+The BLAST sampler groups the rows into cells, by the bins of 9 metric values of the series (trend, seasonality, volatility and others), and draws a cell uniformly, then a row of the cell. One draw of each row in expectation needs S = C × n_max / d steps (C cells, n_max the rows of the largest cell). Here d = 204.8 draws a step, `DRAWS_PER_STEP = 0.8 × 256` of `build_blast_cells.py` (80 % of a batch of 256 rows, the mix of the next run), and the D2Z run had 204 rows a step.
 
-![GM-relative MASE of the best D2Z save on each GIFT-Eval test dataset, against the passes over the pretraining sources of the same domain and frequency: Spearman correlation -0.20](plots/repetition_vs_mase.png)
+The 3 cell maps below come from the 30,187-row sample of the corpus (3,339,925 rows with the weights, `results/faithful_seed0.log`): 2 maps with the STL jumps of the BLAST code ("faithful", UMAP seeds 0 and 1) and 1 map with jumps of a tenth of the STL window ("tenth"). Tenth fails 2 of the 4 checks against faithful (`results/report_tenth.txt`), and the expert review accepted it: each mismatch is one bin of the seasonal strength, and its C lies between the C of the 2 faithful seeds. On the sample, one draw of each row in expectation needs 557,694 to 661,706 steps, the S of the 3 maps. The last 2 columns give the expected share of the rows with a cell that are drawn at least once.
 
-## The worst training windows of the two models
-
-![The worst windows of each model among 8,000 training windows: truth (black), released Timestral-5M (blue), D2Z save of step 320,000 (red), seasonal naive (dotted grey)](plots/failure_pairs.png)
-
-After a spike (kaggle_web_traffic_weekly, weather), the D2Z save forecasts too high with a wide band, and the released model stays near the truth (1.1x and 1.5x the naive error, against 12.8x and 4.8x). The released model repeats a past level shift of bdg-2_bear (13.6x, the D2Z save 0.8x). The truth of subseasonal_precip is almost flat at zero, thus the naive error is almost zero and both ratios become very large.
-
-## The BLAST rebalance
-
-The BLAST sampler groups the rows into cells and draws a cell uniformly, then a row of the cell. One draw of each row in expectation needs S = C × n_max / d steps (C cells, n_max the rows of the largest cell, d = 204.8 draws a step).
-
-The 3 cell maps of the 30,187-row sample of the corpus (3.34 M rows with the source weights). Coverage: the mean over the rows of the chance of one draw or more.
-
-| map | metric time of a row | cells C | n_max | S (steps) | coverage at 332,000 steps | coverage at S |
-|---|---|---|---|---|---|---|
-| faithful, seed 0 | 20.9 s | 3,772 | 35,927 | 661,706 | 88.3 % | 96.5 % |
-| faithful, seed 1 | 20.9 s | 3,179 | 35,928 | 557,694 | 89.5 % | 95.6 % |
-| tenth, seed 0 | 1.89 s | 3,359 | 35,927 | 589,255 | 89.9 % | 96.4 % |
-
-## Decisions
-
-| decision |
-|---|
-| The Moirai weights stay the default sampler of timestral_repro. |
-| `--gift-sampler blast` (PR 23 of timestral-reproduction) gives the BLAST balance. |
-| The next GiftEvalPretrain run uses BLAST with an 80/20 mix, and starts from the pure synthetic pretrain. Its design waits for the OK of the user. |
+| map | cells C | n_max | S (steps) | rows drawn at least once at 332,000 steps | rows drawn at least once at S |
+|---|---|---|---|---|---|
+| faithful, seed 0 | 3,772 | 35,927 | 661,706 | 88.3 % | 96.5 % |
+| faithful, seed 1 | 3,179 | 35,928 | 557,694 | 89.5 % | 95.6 % |
+| tenth, seed 0 | 3,359 | 35,927 | 589,255 | 89.9 % | 96.4 % |
 
 ## Protocol
 
-- The D2Z run: 332,000 steps on GiftEvalPretrain, window 8,192, 204 rows a step, the Moirai weights (uni2ts `lotsa_v1_weighted`). Setup: [the report of the run](https://github.com/jeremycochoy/timestral-reproduction/blob/master/reports/2026-12-05_timestral_5m_linear_decay/timestral_5m_linear_decay.md).
-- The forecasts and scores use the D2Z save of step 320,000 (the lowest total GM-relative MASE of the run) and the released Timestral-5M.
-- `scripts/coverage.py` computes the expected passes and the seen share of each source, from the index `gift_pretrain_index.json.gz` (md5 `74ea0d6b938bd24a2e568dbc348f0f69`, the same file at the root of this repo) and the row lengths. `scripts/coverage_summary.py` makes the first table from `results/coverage.csv`, and `scripts/weighting_steps.py` writes the second (`results/weighting_steps.txt`).
-- `scripts/failure_pairs.py` ran on a GPU box: it scored both checkpoints on the same 8,000 training windows (a seed that no training used), and `scripts/plot_failure_pairs.py` drew the figure.
-- The BLAST cell maps come from the gate run of 2026-12-07 on the sample (`results/report_tenth.txt` and the 3 map logs in `results/`).
+- The D2Z run: 332,000 steps on GiftEvalPretrain, window 8,192, 204 GiftEvalPretrain rows a step, the Moirai weights. Setup: [the report of the run](https://github.com/jeremycochoy/timestral-reproduction/blob/master/reports/2026-12-05_timestral_5m_linear_decay/timestral_5m_linear_decay.md).
+- The forecasts and scores use the released Timestral-5M and the D2Z save of step 320,000, the lowest GM-relative MASE of the 18 scored steps (`results/d2z_steps_gm_mase.csv`). One eval separates steps 320,000 and 332,000 by 0.0004.
+- `scripts/coverage.py` computes the expected passes and the seen share of each source, from the index `gift_pretrain_index.json.gz` (md5 `74ea0d6b938bd24a2e568dbc348f0f69`, the same file at the root of this repo) and the row lengths `scripts/gift_row_lengths.npz`. `scripts/coverage_summary.py` makes the coverage table from `results/coverage.csv`, and `scripts/weighting_steps.py` the weightings table.
+- `scripts/plot_repetition_vs_mase.py` reads the per-config MASE of the save (`results/d2z_step320000_all_results.csv`) and of seasonal naive (`results/seasonal_naive_all_results.csv`).
+- `scripts/failure_pairs.py` scored both checkpoints on the same 8,000 training windows, with the seed 4242 (the trainings used the seeds 0 and 1). `scripts/plot_failure_pairs.py` drew the figure from `results/failure_pairs.pkl`.
+- The BLAST cell maps come from the check of the tenth map against the faithful maps (2026-12-07) on the sample: `results/report_tenth.txt` and the 3 map logs in `results/`.
