@@ -1,0 +1,8 @@
+timestral_w4096_tau25_cw100: 1236 steps (1 to 1236); weights c 100, w_e 0.025, w_h 0.25; largest |loss - (c x l_joint + w_e x sigreg_e + w_h x sigreg_h)| over all steps: 1.79e-04
+timestral_w4096_tau03: 80000 steps (1 to 80000); weights c 4, w_e 1, w_h 1; largest |loss - (c x l_joint + w_e x sigreg_e + w_h x sigreg_h)| over all steps: 7.63e-06
+Means over the steps of each range, up to step 1236 (the last step of both runs):
+          steps |                         run |     loss | c x l_joint | w_e x SIGReg(e) | w_h x SIGReg(h) |  l_joint | SIGReg(e) | SIGReg(h)
+         1-1000 | timestral_w4096_tau25_cw100 | 1497.154 |    1495.269 |           0.987 |          0.8973 |  14.9527 |    39.493 |    3.5890
+         1-1000 |       timestral_w4096_tau03 |   76.965 |      52.354 |          23.660 |          0.9515 |  13.0884 |    23.660 |    0.9515
+      1001-1236 | timestral_w4096_tau25_cw100 | 1491.187 |    1489.885 |           0.470 |          0.8321 |  14.8989 |    18.796 |    3.3285
+      1001-1236 |       timestral_w4096_tau03 |   59.886 |      51.550 |           7.880 |          0.4562 |  12.8876 |     7.880 |    0.4562

@@ -12,8 +12,8 @@ It prints 3 Markdown parts:
      the compared run) and its verdict against the noise thresholds of the report (0.0186 GM-MASE, 0.0105 GM-CRPS),
      and the files of the compared scores.
   2. The curves: the full context scores of each run at each stop with a score.
-  3. The divergence test of the user: a run diverges when its full context GM-MASE at 50k or later is worse than at its
-     best stop (up to that stop) by more than 0.0186.
+  3. The divergence test (a rule of the orchestrator): a run diverges when its full context GM-MASE at 50k or later
+     is worse than at its best stop (up to that stop) by more than 0.0186.
 With --same-path <run>: that run has the same seed and data, and the same loss up to a scale (AdamW does not see the
 scale). Its scores give a check of the same path at a stop (the difference, with no noise verdict), never a second
 sample and never a mean. Its curve is shown, with no divergence test.
@@ -37,7 +37,9 @@ NAMES = {  # the content of each run: the weights of the contrastive loss, of SI
     "timestral_w4096_tau25_cw1": "1 / 0.025 / 0.25, tau 2.5 (stopped at 100,200 steps)",
     "timestral_w4096_tau03_cw1_dk07": "1 / 0.025 / 0.25, tau 0.3, DropKey 0.7 (stopped at 50,200 steps)",
     "timestral_w4096_tau25_cw20": "20 / 0.025 / 0.25, tau 2.5 (stopped at 145,200 steps)",
-    "timestral_w4096_tau25_cw20_ema_const": "20 / 0.025 / 0.25, tau 2.5, constant EMA",
+    "timestral_w4096_tau25_cw20_ema_const": "20 / 0.025 / 0.25, tau 2.5, constant EMA (stopped at 53,508 steps)",
+    "timestral_w4096_tau25_cw20_ema0": "20 / 0.025 / 0.25, tau 2.5, no teacher",
+    "timestral_w4096_tau25_cw100": "100 / 0.025 / 0.25, tau 2.5",
 }
 
 

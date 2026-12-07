@@ -64,3 +64,24 @@
 2026-12-07T11:57:17Z timestral_w4096_tau25_cw20_ema_const: timestral_w4096_tau25_cw20_ema_const_40k_optimizer.pth: in S3, ETag 43676cdcf0f4197c6dfe944f17266d30 = the box file
 2026-12-07T11:57:19Z timestral_w4096_tau25_cw20_ema_const: timestral_w4096_tau25_cw20_ema_const_40k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_ema_const/ckpt/timestral_w4096_tau25_cw20_ema_const_35k_optimizer.pth']
 2026-12-07T11:57:23Z poll: 3 scores, 2 heads on elisa, 20 S3 objects
+2026-12-07T12:07:32Z poll: 4 scores, 2 heads on elisa, 20 S3 objects
+2026-12-07T12:17:41Z poll: 4 scores, 2 heads on elisa, 20 S3 objects
+2026-12-07T12:27:49Z poll: 4 scores, 2 heads on elisa, 20 S3 objects
+2026-12-07T12:38:06Z timestral_w4096_tau25_cw20_ema_const: timestral_w4096_tau25_cw20_ema_const_45k.pth: in S3, ETag 23f16661f25951955c336f1e8924aff2 = the box file
+2026-12-07T12:38:23Z timestral_w4096_tau25_cw20_ema_const: timestral_w4096_tau25_cw20_ema_const_45k_optimizer.pth: in S3, ETag ae0bf530741fd6898f6f75ce445dc61a = the box file
+2026-12-07T12:38:25Z timestral_w4096_tau25_cw20_ema_const: timestral_w4096_tau25_cw20_ema_const_45k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_ema_const/ckpt/timestral_w4096_tau25_cw20_ema_const_40k_optimizer.pth']
+2026-12-07T12:38:29Z poll: 4 scores, 2 heads on elisa, 22 S3 objects
+2026-12-07T12:48:39Z poll: 4 scores, 2 heads on elisa, 22 S3 objects
+2026-12-07T12:58:48Z poll: 4 scores, 2 heads on elisa, 22 S3 objects
+2026-12-07T13:09:09Z timestral_w4096_tau25_cw20_ema_const: timestral_w4096_tau25_cw20_ema_const_50k_optimizer.pth: in S3, ETag 8cbbb27d5d49ff47a8685049363cb521 = the box file
+2026-12-07T13:09:15Z poll: 4 scores, 2 heads on elisa, 25 S3 objects
+2026-12-07T13:19:25Z poll: 4 scores, 2 heads on elisa, 25 S3 objects
+2026-12-07T13:29:47Z poll: 4 scores, 2 heads on elisa, 25 S3 objects
+2026-12-07T13:40:01Z poll: 4 scores, 2 heads on elisa, 25 S3 objects
+2026-12-07T13:50:19Z poll: 4 scores, 2 heads on elisa, 25 S3 objects
+2026-12-07T14:00:32Z poll: 4 scores, 2 heads on elisa, 25 S3 objects
+2026-12-07T14:10:42Z poll: 4 scores, 2 heads on elisa, 25 S3 objects
+2026-12-07T14:20:59Z poll: 4 scores, 2 heads on elisa, 25 S3 objects
+2026-12-07T14:31:13Z poll: 4 scores, 2 heads on elisa, 25 S3 objects
+2026-12-07T14:41:27Z poll: 4 scores, 2 heads on elisa, 25 S3 objects
+2026-12-07T14:51:36Z poll: 4 scores, 2 heads on elisa, 25 S3 objects

@@ -1,0 +1,19 @@
+2026-12-07T13:59:56Z run.sh: python3 /workspace/cf513/code_f12494bc/train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --ema-tau 0 --run-name timestral_w4096_tau25_cw20_ema0  (threads 4, Hub token: yes)
+timestral_w4096_tau25_cw20_ema0: 17,990,475 parameters, 166000 steps of 204 real + 0 forked ARMA + 26 composite + 26 crossfade + 0 triplet rows of 4096 values, loss contrastive
+[    200] loss=302.7466  lr=2e-05  1.17 steps/s  step=854ms  ETA 39.3h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_ema0_0k.pth
+[    400] loss=292.6785  lr=4e-05  1.57 steps/s  step=637ms  ETA 29.4h
+[    600] loss=289.6972  lr=6e-05  1.55 steps/s  step=646ms  ETA 29.7h
+[    800] loss=303.5629  lr=8e-05  1.64 steps/s  step=611ms  ETA 28.1h
+[   1000] loss=298.7256  lr=0.0001  1.63 steps/s  step=613ms  ETA 28.1h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_ema0_1k.pth
+[   1200] loss=303.7415  lr=0.00012  1.50 steps/s  step=665ms  ETA 30.5h
+[   1400] loss=301.6902  lr=0.00014  1.56 steps/s  step=639ms  ETA 29.2h
+[   1600] loss=304.6270  lr=0.00016  1.33 steps/s  step=750ms  ETA 34.2h
+[   1800] loss=299.5003  lr=0.00018  0.85 steps/s  step=1182ms  ETA 53.9h
+[   2000] loss=293.9582  lr=0.0002  0.86 steps/s  step=1168ms  ETA 53.2h
+[   2200] loss=292.6786  lr=0.00022  1.22 steps/s  step=822ms  ETA 37.4h
+[   2400] loss=293.3641  lr=0.00024  1.18 steps/s  step=846ms  ETA 38.5h
+[   2600] loss=297.0210  lr=0.00026  0.85 steps/s  step=1170ms  ETA 53.1h
+[   2800] loss=302.2186  lr=0.00028  0.97 steps/s  step=1030ms  ETA 46.7h
+[   3000] loss=293.1710  lr=0.0003  1.34 steps/s  step=747ms  ETA 33.8h

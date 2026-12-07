@@ -1,0 +1,4 @@
+2026-12-07T13:58:20Z cf-513f: new token file /root/.cf513_hf_token_new, mode 600, owner root, 37 bytes (source: hf_token_agent.txt of cf-482, 37 bytes), same content as the source, differs from the old token file
+2026-12-07T14:00:38Z the trainer uses the NEW token
+2026-12-07T14:00:38Z the trainer does not use the old token
+2026-12-07T14:00:38Z head_50k of ema_const uses the OLD token (unchanged)

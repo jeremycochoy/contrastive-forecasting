@@ -1,0 +1,11 @@
+timestral_w4096_tau25_cw20_ema0 (start of 2026-12-07 14:00 UTC, new token, code f12494bc), the first 2438 logged steps
+ema_tau: step 1 0.0, step 2438 0.0; distinct values over these steps: 1 (0.0 .. 0.0)
+largest |loss - (20 x l_joint + 0.025 x sigreg_e + 0.25 x sigreg_h)|: 4.45e-05
+largest |l_joint - (l_floor + gap_forecast + gap_latent + gap_negatives)|: 3.53e-06
+non-finite values in 10 columns: 0
+cos_forecast  min -0.048869, max 0.471757, step 1 -0.0487846, last 0.435981
+cos_latent    min 0.999966, max 0.999990, step 1 0.999989, last 0.999983
+step 1 against timestral_w4096_tau25_cw20 (EMA ramp; the same code numbers, seed and data; the teacher update acts after step 1):
+  equal at step 1: loss, l_joint, cos_forecast, cos_latent, gap_forecast, gap_latent, l_floor, gap_negatives, sigreg_e, sigreg_h
+  different at step 1: ema_tau (this run 0.0, timestral_w4096_tau25_cw20 0.9999500003012048)
+step-1 losses: loss 311.34637451171875, l_joint 15.386483192443848, sigreg_e 60.97401428222656, sigreg_h 8.36941146850586
