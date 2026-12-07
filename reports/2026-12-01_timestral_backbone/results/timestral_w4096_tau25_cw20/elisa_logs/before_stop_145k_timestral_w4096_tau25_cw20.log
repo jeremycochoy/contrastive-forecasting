@@ -1,0 +1,9 @@
+2026-12-07T05:21:45Z the 145k pair loads on the box: timestral_w4096_tau25_cw20_r2_145k.pth step 145000; trainer at [ 145000] lo
+2026-12-07T05:22:02Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_145k.pth: in S3, ETag 70d467415732341ced0332dc5adbfb42 = the box file
+2026-12-07T05:22:21Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_145k_optimizer.pth: in S3, ETag b3bf6e63c241547e122103456641aa3f = the box file
+2026-12-07T05:22:22Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_145k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20/ckpt/timestral_w4096_tau25_cw20_r2_140k_optimizer.pth']
+timestral_w4096_tau25_cw20_r2_145k.pth: 107,927,477 bytes, md5 70d467415732341ced0332dc5adbfb42 = ETag: True
+timestral_w4096_tau25_cw20_r2_145k_optimizer.pth: 144,046,077 bytes, md5 b3bf6e63c241547e122103456641aa3f = ETag: True 
+backbone: 186 tensors, 27,423,806 values, all finite: True; M.load_backbone: TimestralBackbone, query tokens True
+optimizer file: step 145000, real windows 29,580,000, synthetic rows 3,770,000, 117 parameter states, all finite: True 
+2026-12-07T05:23:13Z checks done: the runner stops the trainer now

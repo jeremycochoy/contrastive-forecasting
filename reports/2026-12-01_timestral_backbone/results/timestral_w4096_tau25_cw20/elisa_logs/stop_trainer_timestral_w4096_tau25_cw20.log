@@ -1,0 +1,11 @@
+2026-12-07T05:23:26Z the plan of the user (2026-12-06, about 17:50 UTC): timestral_w4096_tau25_cw20 diverges at 125k; stop its trainer right after its next save (145k), by PID; checks done (S3 pair check of the 145k save)
+2026-12-07T05:23:26Z now: [ 145200] loss=290.3272  lr=0.001  2.43 steps/s  step=411ms 
+2026-12-07T05:23:26Z stop file written (supervise.sh starts no new trainer)
+2026-12-07T05:23:26Z SIGTERM to the trainer 3938
+2026-12-07T05:23:46Z the trainer 3938 ended
+2026-12-07T05:23:46Z stop_at.sh 3915 stopped
+2026-12-07T05:23:46Z follow_heads.sh 3944 stopped
+2026-12-07T05:23:46Z score_stop file written (all scores of the run are done)
+2026-12-07T05:23:27Z supervise: the trainer ended with code 143
+2026-12-07T05:23:27Z supervise: stop file, end
+2026-12-07T05:24:51Z processes of the run: trainer 0, heads 0, scores 0

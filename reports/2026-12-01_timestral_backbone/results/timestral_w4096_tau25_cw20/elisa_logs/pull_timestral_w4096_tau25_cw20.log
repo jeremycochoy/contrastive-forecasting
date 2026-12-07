@@ -1157,3 +1157,6 @@ rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
 2026-12-07T04:51:56Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_140k_optimizer.pth: in S3, ETag 0d937fc054c5198fd6602aedeca950f5 = the box file
 2026-12-07T04:51:57Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_140k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20/ckpt/timestral_w4096_tau25_cw20_r2_135k_optimizer.pth']
 2026-12-07T04:52:02Z poll: 11 scores, 6 heads on elisa, 57 S3 objects
+2026-12-07T05:02:12Z poll: 12 scores, 6 heads on elisa, 57 S3 objects
+2026-12-07T05:12:21Z poll: 12 scores, 6 heads on elisa, 57 S3 objects
+2026-12-07T05:22:36Z poll: 12 scores, 6 heads on elisa, 59 S3 objects
