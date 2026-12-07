@@ -1,4 +1,4 @@
-# The Timestral backbone matches our best Timestral-5M training on GM-MASE with the contrastive loss at tau 2.5 and the weight 20, at a window of 4,096 values
+# At a window of 4,096 values, the Timestral backbone with the contrastive loss at tau 2.5 and the weight 20 matches our best Timestral-5M training on GM-MASE
 
 From 25k to 100k, the full-context GM-MASE of the 20 / 0.025 / 0.25, tau 2.5 run is within the noise of our best Timestral-5M training (0.7998, `results/timestral_refs.csv`). The differences are between −0.0118 and −0.0006. At 75k, its GM-MASE (0.7880, `results/timestral_w4096_tau25_cw20/scores.csv`) is the lowest of all the Timestral backbone runs of the report, at any stop. Released Timestral-5M (0.7146, `results/timestral_refs.csv`) stays lower. The run does not diverge at 50k, 75k and 100k (`results/timestral_w4096_tau25_cw20/stop_100k.md`). At 100k, its 2 full-context scores (0.7981 / 0.5565) are the lowest of all the Timestral backbone runs with a 100k stop (`results/scores.csv`, `results/timestral_w4096_tau25_cw1/scores.csv`).
 
