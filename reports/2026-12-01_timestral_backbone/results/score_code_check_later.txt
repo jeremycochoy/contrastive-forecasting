@@ -1,0 +1,62 @@
+The scoring code of the last 4 window 4,096 runs, from the SCORE_CODE line of
+results/<run>/score.env:
+  731e47d3  timestral_w4096_tau25_cw1 and timestral_w4096_tau03_cw1_dk07
+  151f228f  timestral_w4096_tau25_cw20
+  f12494bc  timestral_w4096_tau25_cw20_ema_const
+
+This check compares the files that the scoring uses, at these codes and at the
+earlier codes 0ea3a758, fc028619 and 092c5df1 (results/timestral_w4096_tau03_sigrege01/
+score_code_check.txt covers 76227923 against 0ea3a758, fc028619 and 092c5df1).
+
+1. The md5 of each file, at each code. Command, from the repository root:
+
+     for f in score.py train_head.py model.py timestral_blocks.py kernels.py data.py loss.py; do
+       for c in 0ea3a758 fc028619 092c5df1 731e47d3 151f228f f12494bc; do
+         echo "$f $c $(git show $c:$f | md5sum | cut -d' ' -f1)"
+       done
+     done
+
+   The same md5 at each of the 6 codes:
+     score.py             89af5797e3cecc0ab72db29e65eb110a
+     train_head.py        3eeb818614d31c86b46fa7f6dfdfad9c
+     model.py             314b052ec290d73f2a18214a263b7231
+     timestral_blocks.py  e6618a71d4bf7660393a36d7ed1c0c67
+     kernels.py           cb7da807c59ac5ef32db05df3e144591
+     data.py              071391fcff3429ebe00b6de7b433e807
+
+   loss.py changes between the codes:
+     9c80c4d652425c037d6c0769ac6b5db0  at 0ea3a758, fc028619 and 092c5df1
+     27c99e2ba1f735ce7fef599a37ef4e4c  at 731e47d3
+     686be5f2cc083b67c42016ee8b59726a  at 151f228f and f12494bc
+
+2. The names of loss.py that the scoring uses. Command, at each code:
+
+     git show <code>:score.py | grep -oE "L\.[A-Za-z_]+" | sort -u
+     git show <code>:train_head.py | grep -oE "L\.[A-Za-z_]+" | sort -u
+
+   score.py uses L.QUANTILES. train_head.py uses L.pinball and L.QUANTILES.
+   The same names at each of the 6 codes.
+
+3. The 2 definitions are the same at each code. Command, at each code:
+
+     git show <code>:loss.py | python3 -c "
+     import sys, ast, hashlib
+     tree = ast.parse(sys.stdin.read())
+     parts = []
+     for node in tree.body:
+         if isinstance(node, ast.FunctionDef) and node.name == 'pinball':
+             parts.append(ast.unparse(node))
+         if isinstance(node, ast.Assign) and any(getattr(t, 'id', '') == 'QUANTILES' for t in node.targets):
+             parts.append(ast.unparse(node))
+     print(hashlib.md5('\n'.join(parts).encode()).hexdigest())"
+
+   md5 of pinball + QUANTILES: 19caf88de214fcbebdc293228453ece7 at each of the 6 codes.
+
+4. train_head.py also imports run_name from train.py. Command:
+
+     git diff 151f228f f12494bc -- train.py
+
+   The diff (11 insertions, 5 deletions) touches no run_name line.
+
+Result: from 0ea3a758 to f12494bc, the scoring files are the same, and the 2 names of
+loss.py that the scoring uses are the same.

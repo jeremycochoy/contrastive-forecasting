@@ -98,6 +98,8 @@ At its 125k stop, the weight-20 run has a full-context GM-MASE of 0.8116 and a G
 
 The divergence test compares the run with its own best stop. Against our best Timestral-5M training (0.7998 / 0.5407, `results/timestral_refs.csv`), the 125k GM-MASE of the weight-20 run is within the noise (+0.0118), and its GM-CRPS is worse (+0.0466). Against its 75k stop, its short-term GM-MASE rises by 0.0052, its medium-term GM-MASE by 0.0531 and its long-term GM-MASE by 0.0467 (`results/timestral_w4096_tau25_cw20/scores.csv`, the columns `short_gm_mase`, `medium_gm_mase` and `long_gm_mase`). As the user planned, the run stopped right after its 145k save. The same command with `--ema-schedule constant` trains from step 0 on the same server since 2026-12-07.
 
+The constant teacher momentum run (`timestral_w4096_tau25_cw20_ema_const`) keeps its teacher momentum at 0.99995 at each logged step, to step 26,437 (the column `ema_tau` of `results/timestral_w4096_tau25_cw20_ema_const/timestral_w4096_tau25_cw20_ema_const_losses.csv.gz`). At step 1, its losses are equal to step 1 of the weight-20 run (`results/timestral_w4096_tau25_cw20_ema_const/first_rows_check.txt`). At its 10k stop, its full-context GM-MASE is 0.8256 and its GM-CRPS is 0.5669. Both differences to the weight-20 run at 10k are within the noise (−0.0010 GM-MASE, −0.0002 GM-CRPS). With `--context 1024`, its scores are 0.8617 GM-MASE and 0.5886 GM-CRPS. Both differences to the weight-20 run at 10k with `--context 1024` are within the noise (+0.0001 GM-MASE, −0.0005 GM-CRPS) (`results/timestral_w4096_tau25_cw20_ema_const/stop_10k.md`, `results/timestral_w4096_tau25_cw20_ema_const/scores.csv`).
+
 ## The window 1,024 runs at their 100k stop
 
 The L_align score changes stay inside the noise thresholds from 50k to 100k. For contrastive loss tau 0.3, both scores worsen at each stop after 10k and exceed dark green (our L_align reference) from 50k onward.
@@ -210,8 +212,9 @@ Each difference is the run's score minus the mean of dark green (2 seeds) at the
 | 20 / 0.025 / 0.25, tau 2.5 | 25k | 0.8333 | 0.8568 | −0.0235 | 0.5680 | 0.5953 | −0.0273 |
 | 20 / 0.025 / 0.25, tau 2.5 | 50k | 0.8375 | 0.8689 | −0.0314 | 0.5779 | 0.6055 | −0.0276 |
 | 20 / 0.025 / 0.25, tau 2.5 | 75k | 0.8343 | 0.8837 | −0.0494 | 0.5825 | 0.6096 | −0.0271 |
+| 20 / 0.025 / 0.25, tau 2.5, constant teacher momentum | 10k | 0.8617 | 0.8773 | −0.0156 | 0.5886 | 0.6048 | −0.0162 |
 
-*Scores and differences (the run minus the reference 4 / 1 / 1) with `--context 1024`, at the same stop (`results/timestral_w4096_tau03_sigrege01/scores.csv`, `results/timestral_w4096_tau03_cw1/scores.csv`, `results/timestral_w4096_tau25_cw1/scores.csv`, `results/timestral_w4096_tau03_cw1_dk07/scores.csv`, `results/timestral_w4096_tau25_cw20/scores.csv`, `results/scores.csv`).*
+*Scores and differences (the run minus the reference 4 / 1 / 1) with `--context 1024`, at the same stop (`results/timestral_w4096_tau03_sigrege01/scores.csv`, `results/timestral_w4096_tau03_cw1/scores.csv`, `results/timestral_w4096_tau25_cw1/scores.csv`, `results/timestral_w4096_tau03_cw1_dk07/scores.csv`, `results/timestral_w4096_tau25_cw20/scores.csv`, `results/timestral_w4096_tau25_cw20_ema_const/scores.csv`, `results/scores.csv`).*
 
 | Run | 4 × contrastive loss | Weighted SIGReg on e | Weighted SIGReg on h |
 |---|---|---|---|
@@ -264,7 +267,8 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --run-name timestral_w4096_tau25_cw20
 
 # code f12494bc, from step 0: the command of the weight-20 run plus --ema-schedule constant.
-# The run trains since 2026-12-07 on cf-513f.
+# Its 10k stop scores 0.8256 GM-MASE and 0.5669 GM-CRPS at the full context
+# (results/timestral_w4096_tau25_cw20_ema_const/stop_10k.md). The run trains since 2026-12-07 on cf-513f.
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --ema-schedule constant --run-name timestral_w4096_tau25_cw20_ema_const
 ```
 
@@ -281,9 +285,11 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
   - Runs with horizons 1 to 8: `1080cb66`
   - Window 4,096 runs, at the full window and with `--context 1024`: `76227923` at 10k and 25k, `0ea3a758` at 50k and 75k
   - Runs with a lower weight on SIGReg on e: `fc028619` (the 4 / 0.1 / 1 run) and `092c5df1` (the 1 / 0.025 / 0.25 run) at each stop.
+  - The last 4 window 4,096 runs: `731e47d3` (the 1 / 0.025 / 0.25, tau 2.5 run and the DropKey run), `151f228f` (the weight-20 run) and `f12494bc` (the constant teacher momentum run), at each stop (the `SCORE_CODE` line of `results/<run>/score.env`).
 - Across `76227923`, `0ea3a758`, `fc028619` and `092c5df1` (the last 2: the same scoring files):
   - `score.py` and `data.py` are the same
   - the head training difference stays within the bf16 rounding (`results/timestral_w4096_tau03_sigrege01/score_code_check.txt`).
+  - From `0ea3a758` to `f12494bc`, the scoring files are the same, and the 2 names of `loss.py` that the scoring uses are the same (`results/score_code_check_later.txt`).
 - Reference scores for dark green (2 seeds), contrastive loss (tau 0.3), no DropKey, and no time-scale embedding: `reports/2026-11-28_reconstruction_head/results/step4_scores.csv`. Timestral-5M reference scores: `results/timestral_refs.csv`.
 
 ## Code

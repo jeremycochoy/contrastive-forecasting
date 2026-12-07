@@ -16,11 +16,11 @@ Each run is named by its weights: contrastive loss / SIGReg on e / SIGReg on h.
    loss, divided by 4 (the weight of the reference): 1/4 for the weight 1, x 5 for the
    weight 20.
 
-The 5 added hues keep the minimum OKLab color differences (Delta E x 100) against each
+The 6 added hues keep the minimum OKLab color differences (Delta E x 100) against each
 other and against the 4 other hues of the scores figure:
 - 15 for normal vision
 - 8 for color vision deficiency (CVD)
-(results/palette_w4096_weights.txt). The 2 tau 2.5 runs also have a dashed line, and
+(results/palette_w4096_weights.txt). The 3 tau 2.5 runs also have a dashed line, and
 each has its own marker.
 """
 import sys
@@ -52,6 +52,8 @@ LINES = [  # (scores csv, run, legend name, hue, marker, line style)
      "1 / 0.025 / 0.25, DropKey 0.7", "#a82848", "d", "-"),
     (RES / "timestral_w4096_tau25_cw20" / "scores.csv", "timestral_w4096_tau25_cw20",
      "20 / 0.025 / 0.25, tau 2.5", "#8800b8", "H", "--"),
+    (RES / "timestral_w4096_tau25_cw20_ema_const" / "scores.csv", "timestral_w4096_tau25_cw20_ema_const",
+     "20 / 0.025 / 0.25, tau 2.5, constant teacher momentum", "#ff2277", "s", "--"),
 ]
 PARTS = [  # (results folder, file stem, weights, tau, panel title, the switch line of the reference)
     ("run6", "timestral_w4096_tau03", (4, 1, 1), 0.3, "4 / 1 / 1 (reference)", True),
@@ -125,7 +127,7 @@ def scores_figure():
             continue
         runs.append((s, name, hue, marker, style))
     stops = sorted({int(k) for s, _, _, _, _ in runs for k in s.stop_k})
-    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.4))
+    fig, axes = plt.subplots(1, 2, figsize=(13.6, 4.4))
     fig.suptitle("Scores at window 4,096, by weights (contrastive / SIGReg e / SIGReg h)",
                  x=0.01, ha="left", color=SC.INK, fontsize=12.5)
     for ax, (metric, label) in zip(axes, METRICS):
@@ -156,8 +158,8 @@ def scores_figure():
         names += [n, BEST_BAND] if key == "best" else [n]
     order = [labels.index(n) for n in names]
     fig.legend([handles[i] for i in order], [labels[i] for i in order], loc="upper left",
-               bbox_to_anchor=(0.705, 0.86), frameon=False, fontsize=9, labelcolor=SC.INK)
-    fig.tight_layout(rect=(0, 0, 0.70, 0.94))
+               bbox_to_anchor=(0.655, 0.86), frameon=False, fontsize=9, labelcolor=SC.INK)
+    fig.tight_layout(rect=(0, 0, 0.65, 0.94))
     fig.savefig(EXP / "plots" / "scores_w4096.png", dpi=150)
 
 
