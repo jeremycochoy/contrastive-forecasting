@@ -9,7 +9,7 @@ Each run is named by its weights: contrastive loss / SIGReg on e / SIGReg on h.
    results/timestral_refs.csv. The scores come from results/scores.csv, and from
    results/<run>/scores.csv for the 2 new runs. The figure omits runs without scores.
    A band of +/- the noise threshold (0.0186 GM-MASE, 0.0105 GM-CRPS) surrounds the
-   4 / 1 / 1 reference line.
+   4 / 1 / 1 reference line, and another one the line of our best Timestral-5M training.
 2. plots/loss_parts_w4096_weights.png: the weighted parts of the training loss for the
    6 contrastive loss runs, in 2 rows of 3 panels, averaged in bins on a logarithmic
    step scale. The y-axis range of a panel scales with the weight of its contrastive
@@ -68,7 +68,8 @@ PARTS = [  # (results folder, file stem, weights, tau, panel title, the switch l
 METRICS = [("mase", "GM-MASE"), ("crps", "GM-CRPS")]
 NOISE = {"mase": 0.0186, "crps": 0.0105}  # the training-noise thresholds of the score table
 REFERENCE = "4 / 1 / 1 (reference)"
-BAND = "± noise threshold"
+BAND = "4 / 1 / 1 ± noise threshold"
+BEST_BAND = "Our best training ± noise threshold"
 
 
 def times(w, name):
@@ -130,8 +131,11 @@ def scores_figure():
     for ax, (metric, label) in zip(axes, METRICS):
         SC.style(ax)
         for key, name, hue in SC.LEVELS:
-            ax.axhline(levels[(key, "all", metric)], color=hue, linewidth=1.2, linestyle=(0, (5, 3)),
-                       label=name, zorder=1)
+            level = levels[(key, "all", metric)]
+            ax.axhline(level, color=hue, linewidth=1.2, linestyle=(0, (5, 3)), label=name, zorder=1)
+            if key == "best":  # the summary compares the runs with this line
+                ax.axhspan(level - NOISE[metric], level + NOISE[metric], color=hue, alpha=0.10, linewidth=0,
+                           label=BEST_BAND, zorder=0)
         for s, name, hue, marker, style in runs:
             if name == REFERENCE:
                 ax.fill_between(s.stop_k, s[f"gm_{metric}"] - NOISE[metric], s[f"gm_{metric}"] + NOISE[metric],
@@ -148,7 +152,9 @@ def scores_figure():
         names.append(n)
         if n == REFERENCE:
             names.append(BAND)
-    order = [labels.index(n) for n in names] + [labels.index(n) for _, n, _ in SC.LEVELS]
+    for key, n, _ in SC.LEVELS:
+        names += [n, BEST_BAND] if key == "best" else [n]
+    order = [labels.index(n) for n in names]
     fig.legend([handles[i] for i in order], [labels[i] for i in order], loc="upper left",
                bbox_to_anchor=(0.705, 0.86), frameon=False, fontsize=9, labelcolor=SC.INK)
     fig.tight_layout(rect=(0, 0, 0.70, 0.94))
