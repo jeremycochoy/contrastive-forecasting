@@ -58,5 +58,6 @@ score_code_check.txt covers 76227923 against 0ea3a758, fc028619 and 092c5df1).
 
    The diff (11 insertions, 5 deletions) touches no run_name line.
 
-Result: from 0ea3a758 to f12494bc, the scoring files are the same, and the 2 names of
-loss.py that the scoring uses are the same.
+Result: from 0ea3a758 to f12494bc, score.py, train_head.py, model.py, timestral_blocks.py,
+kernels.py and data.py are the same. loss.py changes. The scoring uses only 2 definitions of
+loss.py, pinball and QUANTILES, and these are the same at each code.

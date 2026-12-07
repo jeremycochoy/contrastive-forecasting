@@ -285,11 +285,11 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
   - Runs with horizons 1 to 8: `1080cb66`
   - Window 4,096 runs, at the full window and with `--context 1024`: `76227923` at 10k and 25k, `0ea3a758` at 50k and 75k
   - Runs with a lower weight on SIGReg on e: `fc028619` (the 4 / 0.1 / 1 run) and `092c5df1` (the 1 / 0.025 / 0.25 run) at each stop.
-  - The last 4 window 4,096 runs: `731e47d3` (the 1 / 0.025 / 0.25, tau 2.5 run and the DropKey run), `151f228f` (the weight-20 run) and `f12494bc` (the constant teacher momentum run), at each stop (the `SCORE_CODE` line of `results/<run>/score.env`).
+  - Later window 4,096 runs: `731e47d3` (the 1 / 0.025 / 0.25, tau 2.5 run and the DropKey run), `151f228f` (the weight-20 run) and `f12494bc` (the constant teacher momentum run), at each stop (the `SCORE_CODE` line of `results/<run>/score.env`).
 - Across `76227923`, `0ea3a758`, `fc028619` and `092c5df1` (the last 2: the same scoring files):
   - `score.py` and `data.py` are the same
   - the head training difference stays within the bf16 rounding (`results/timestral_w4096_tau03_sigrege01/score_code_check.txt`).
-  - From `0ea3a758` to `f12494bc`, the scoring files are the same, and the 2 names of `loss.py` that the scoring uses are the same (`results/score_code_check_later.txt`).
+- From `0ea3a758` to `f12494bc`, `score.py`, `train_head.py`, `model.py`, `timestral_blocks.py`, `kernels.py` and `data.py` are the same. `loss.py` changes. The scoring uses only 2 definitions of `loss.py`, `pinball` and `QUANTILES`, and these are the same at each code (`results/score_code_check_later.txt`).
 - Reference scores for dark green (2 seeds), contrastive loss (tau 0.3), no DropKey, and no time-scale embedding: `reports/2026-11-28_reconstruction_head/results/step4_scores.csv`. Timestral-5M reference scores: `results/timestral_refs.csv`.
 
 ## Code
