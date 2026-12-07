@@ -98,7 +98,7 @@ At its 125k stop, the weight-20 run has a full-context GM-MASE of 0.8116 and a G
 
 The divergence test compares the run with its own best stop. Against our best Timestral-5M training (0.7998 / 0.5407, `results/timestral_refs.csv`), the 125k GM-MASE of the weight-20 run is within the noise (+0.0118), and its GM-CRPS is worse (+0.0466). Against its 75k stop, its short-term GM-MASE rises by 0.0052, its medium-term GM-MASE by 0.0531 and its long-term GM-MASE by 0.0467 (`results/timestral_w4096_tau25_cw20/scores.csv`, the columns `short_gm_mase`, `medium_gm_mase` and `long_gm_mase`).
 
-The orchestrator agent stopped this run right after its next save, the 145k save. The order of the user for the next run (2026-12-06 17:44 UTC): "If it diverge you keep the box and rerun the same without the Ema, OK?" and "I mean without the teacher schedule." The first run after the divergence kept the teacher with a constant momentum (`--ema-schedule constant`): a wrong reading of this order. The user (2026-12-07 13:30 UTC): "we said no teacher."
+After the 125k stop, the orchestrator agent stopped the weight-20 run right after its next save, the 145k save (`results/timestral_w4096_tau25_cw20/elisa_logs/stop_trainer_timestral_w4096_tau25_cw20.log`, 2026-12-07 05:23 UTC). The order of the user for the next run (2026-12-06 17:44 UTC): "If it diverge you keep the box and rerun the same without the Ema, OK?" and "I mean without the teacher schedule." The first run after the divergence kept the teacher with a constant momentum (`--ema-schedule constant`): a wrong reading of this order. The user (2026-12-07 13:30 UTC): "we said no teacher."
 
 The constant teacher momentum run (`timestral_w4096_tau25_cw20_ema_const`) keeps its teacher momentum at 0.99995 at each logged step, to step 41,473 (the column `ema_tau` of `results/timestral_w4096_tau25_cw20_ema_const/timestral_w4096_tau25_cw20_ema_const_losses.csv.gz`). At step 1, its losses are equal to step 1 of the weight-20 run (`results/timestral_w4096_tau25_cw20_ema_const/first_rows_check.txt`). At its 10k stop, its full-context GM-MASE is 0.8256 and its GM-CRPS is 0.5669. Both differences to the weight-20 run at 10k are within the noise (−0.0010 GM-MASE, −0.0002 GM-CRPS). With `--context 1024`, its scores are 0.8617 GM-MASE and 0.5886 GM-CRPS. Both differences to the weight-20 run at 10k with `--context 1024` are within the noise (+0.0001 GM-MASE, −0.0005 GM-CRPS) (`results/timestral_w4096_tau25_cw20_ema_const/stop_10k.md`, `results/timestral_w4096_tau25_cw20_ema_const/scores.csv`).
 
@@ -312,7 +312,7 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 
 ## Training servers and checkpoints
 
-From 2026-12-02 18:49 UTC on, each server has a Hugging Face read token (`results/elisa_logs/token_r3.log`). cf-513b had no token. The user (2026-12-02 18:43 UTC): "Give the box a token. We have two tokens on different accounts". The user, on the per-GB data prices: "The data cost is for the machine!!!"
+From 2026-12-02 18:49 UTC on, each server except cf-513b has a Hugging Face read token (`results/elisa_logs/token_r3.log`, the `HF_TOKEN_FILE` line of each `run.env`). The user (2026-12-02 18:43 UTC): "Give the box a token. We have two tokens on different accounts". The user, on the per-GB data prices: "The data cost is for the machine!!!"
 
 | Server | GPU | Location | Rental cost (USD/h) | Data cost (USD/GB) | Runs |
 |---|---|---|---|---|---|
