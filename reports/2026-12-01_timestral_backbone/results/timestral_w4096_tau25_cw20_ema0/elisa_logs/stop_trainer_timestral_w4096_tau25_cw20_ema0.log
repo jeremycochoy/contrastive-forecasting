@@ -1,0 +1,16 @@
+2026-12-07T21:50:11Z order of the orchestrator (2026-12-07 about 21:48 UTC; its source: the Fable expert, PR #518 comment 7497181953; the user, 2026-12-07 13:56:18 UTC: "If the ema 0 also diverge, you can also stop autonomously."): stop the trainer of timestral_w4096_tau25_cw20_ema0 now, after the S3 pair check of its last 5k save (40k, s3_pair_check_40k.txt); keep every file
+2026-12-07T21:50:12Z now: [  43000] loss=299.6586  lr=0.001  2.46 steps/s  step=406ms  ETA 13.9h
+2026-12-07T21:50:12Z stop file written (supervise.sh starts no new trainer)
+2026-12-07T21:50:12Z SIGTERM to the trainer 163458
+2026-12-07T21:50:13Z the trainer 163458 ended
+2026-12-07T21:50:13Z stop_at.sh leader 163444 stopped (no stop after 40k)
+2026-12-07T21:50:13Z follow_heads.sh leader 163473 stopped (no stop after 40k)
+2026-12-07T21:50:13Z score_loop.sh leader 163501 stopped (no stop after 40k)
+2026-12-07T21:50:13Z supervise: the trainer ended with code 143
+2026-12-07T21:50:13Z supervise: stop file, end
+2026-12-07T21:50:16Z processes: trainer 0, heads 0, scores 0
+2026-12-07T21:50:16Z last logged step: 43111
+EMERGENCY saves: 0
+2026-12-07T21:50:29Z score_loop.sh leader 104973 of timestral_w4096_tau25_cw20_ema_const stopped (all its scores are done): the box is idle
+2026-12-07T21:50:29Z run loops left on the box: 0
+2026-12-07T21:50:29Z GPU: 2 MiB, 100 %

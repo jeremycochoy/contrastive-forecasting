@@ -1,0 +1,4 @@
+timestral_w4096_tau25_cw20_ema0: S3 = the box for 15 of 15 files: 10 backbones (timestral_w4096_tau25_cw20_ema0_0k.pth to timestral_w4096_tau25_cw20_ema0_40k.pth), the optimizer files ['timestral_w4096_tau25_cw20_ema0_10k_optimizer.pth', 'timestral_w4096_tau25_cw20_ema0_25k_optimizer.pth', 'timestral_w4096_tau25_cw20_ema0_40k_optimizer.pth'], 2 head finals (the elisa copies: same md5)
+timestral_w4096_tau25_cw20_ema0: not in S3 by design, optimizer files of the other saves: 7
+timestral_w4096_tau25_cw20_ema0: not in S3 by design, head files before the final (and head optimizer files): 26
+timestral_w4096_tau25_cw20_ema0: COMPLETE

@@ -71,3 +71,4 @@
 2026-12-07T21:35:36Z timestral_w4096_tau25_cw20_ema0: timestral_w4096_tau25_cw20_ema0_40k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_ema0/ckpt/timestral_w4096_tau25_cw20_ema0_35k_optimizer.pth']
 2026-12-07T21:35:41Z poll: 3 scores, 2 heads on elisa, 20 S3 objects
 2026-12-07T21:45:51Z poll: 4 scores, 2 heads on elisa, 20 S3 objects
+2026-12-07T21:56:00Z poll: 4 scores, 2 heads on elisa, 20 S3 objects

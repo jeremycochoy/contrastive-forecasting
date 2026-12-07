@@ -1,0 +1,6 @@
+2026-12-07T21:49:39Z the 40k pair loads on the box: timestral_w4096_tau25_cw20_ema0_40k.pth step 40000; trainer at [  43000] lo
+timestral_w4096_tau25_cw20_ema0_40k.pth: 107,927,663 bytes, md5 67753afcfa7cfdebf9905384705264a8 = ETag: True
+timestral_w4096_tau25_cw20_ema0_40k_optimizer.pth: 144,044,771 bytes, md5 97b0e9606926ef857e29374626351246 = ETag: True 
+backbone: 186 tensors, 27,423,806 values, all finite: True; M.load_backbone: TimestralBackbone, query tokens True
+optimizer file: step 40000, real windows 8,160,000, synthetic rows 1,040,000, 117 parameter states, all finite: True 
+2026-12-07T21:49:55Z checks done: the runner stops the trainer now

@@ -222,3 +222,6 @@ timestral_w4096_tau25_cw20_ema0: 17,990,475 parameters, 166000 steps of 204 real
 [  42000] loss=299.7592  lr=0.001  2.48 steps/s  step=404ms  ETA 13.9h
 [  42200] loss=299.5547  lr=0.001  2.53 steps/s  step=395ms  ETA 13.6h
 [  42400] loss=301.6476  lr=0.001  2.50 steps/s  step=400ms  ETA 13.7h
+[  42600] loss=300.1677  lr=0.001  2.50 steps/s  step=400ms  ETA 13.7h
+[  42800] loss=288.7285  lr=0.001  2.48 steps/s  step=404ms  ETA 13.8h
+[  43000] loss=299.6586  lr=0.001  2.46 steps/s  step=406ms  ETA 13.9h
