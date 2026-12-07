@@ -1,0 +1,76 @@
+timestral_w4096_tau25_cw100_10k_resblock: resblock head, 6,699,872 parameters, 30000 steps of 256 windows of 4096 values
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+[   500] loss=0.1830  lr=0.000249  2.72 steps/s  ETA 3.0h
+[  1000] loss=0.1858  lr=0.0005  4.02 steps/s  ETA 2.0h
+[  1500] loss=0.1850  lr=0.0005  3.92 steps/s  ETA 2.0h
+[  2000] loss=0.1663  lr=0.000499  3.94 steps/s  ETA 2.0h
+[  2500] loss=0.1837  lr=0.000497  3.94 steps/s  ETA 1.9h
+[  3000] loss=0.1749  lr=0.000495  3.91 steps/s  ETA 1.9h
+[  3500] loss=0.1644  lr=0.000492  3.93 steps/s  ETA 1.9h
+[  4000] loss=0.1717  lr=0.000488  3.93 steps/s  ETA 1.8h
+[  4500] loss=0.1796  lr=0.000484  3.96 steps/s  ETA 1.8h
+[  5000] loss=0.1735  lr=0.000479  3.89 steps/s  ETA 1.8h
+  -> saved checkpoints/timestral_w4096_tau25_cw100_10k_resblock_5k.pth
+[  5500] loss=0.1775  lr=0.000474  3.95 steps/s  ETA 1.7h
+[  6000] loss=0.1716  lr=0.000468  3.89 steps/s  ETA 1.7h
+[  6500] loss=0.1741  lr=0.000461  3.94 steps/s  ETA 1.7h
+[  7000] loss=0.1686  lr=0.000454  3.92 steps/s  ETA 1.6h
+[  7500] loss=0.1814  lr=0.000447  3.92 steps/s  ETA 1.6h
+[  8000] loss=0.1749  lr=0.000438  3.92 steps/s  ETA 1.6h
+[  8500] loss=0.1762  lr=0.00043  3.95 steps/s  ETA 1.5h
+[  9000] loss=0.1808  lr=0.000421  3.95 steps/s  ETA 1.5h
+[  9500] loss=0.1915  lr=0.000411  3.92 steps/s  ETA 1.5h
+[ 10000] loss=0.1617  lr=0.000401  3.97 steps/s  ETA 1.4h
+  -> saved checkpoints/timestral_w4096_tau25_cw100_10k_resblock_10k.pth
+[ 10500] loss=0.1786  lr=0.000391  3.73 steps/s  ETA 1.5h
+[ 11000] loss=0.1729  lr=0.00038  3.95 steps/s  ETA 1.3h
+[ 11500] loss=0.1643  lr=0.000369  3.96 steps/s  ETA 1.3h
+[ 12000] loss=0.1757  lr=0.000358  3.95 steps/s  ETA 1.3h
+[ 12500] loss=0.1785  lr=0.000347  3.95 steps/s  ETA 1.2h
+[ 13000] loss=0.1723  lr=0.000335  3.93 steps/s  ETA 1.2h
+[ 13500] loss=0.1711  lr=0.000323  3.94 steps/s  ETA 1.2h
+[ 14000] loss=0.1768  lr=0.000311  3.97 steps/s  ETA 1.1h
+[ 14500] loss=0.1770  lr=0.000299  3.98 steps/s  ETA 1.1h
+[ 15000] loss=0.1751  lr=0.000287  3.93 steps/s  ETA 1.1h
+  -> saved checkpoints/timestral_w4096_tau25_cw100_10k_resblock_15k.pth
+[ 15500] loss=0.1823  lr=0.000275  4.00 steps/s  ETA 1.0h
+[ 16000] loss=0.1606  lr=0.000263  3.92 steps/s  ETA 1.0h
+[ 16500] loss=0.1710  lr=0.000251  3.96 steps/s  ETA 0.9h
+[ 17000] loss=0.1827  lr=0.000239  3.76 steps/s  ETA 1.0h
+[ 17500] loss=0.1726  lr=0.000227  3.96 steps/s  ETA 0.9h
+[ 18000] loss=0.1728  lr=0.000215  3.95 steps/s  ETA 0.8h
+[ 18500] loss=0.1870  lr=0.000203  3.94 steps/s  ETA 0.8h
+[ 19000] loss=0.1702  lr=0.000192  3.94 steps/s  ETA 0.8h
+[ 19500] loss=0.1947  lr=0.000181  3.97 steps/s  ETA 0.7h
+[ 20000] loss=0.1766  lr=0.00017  3.96 steps/s  ETA 0.7h
+  -> saved checkpoints/timestral_w4096_tau25_cw100_10k_resblock_20k.pth
+[ 20500] loss=0.1680  lr=0.000159  3.97 steps/s  ETA 0.7h
+[ 21000] loss=0.1710  lr=0.000149  3.97 steps/s  ETA 0.6h
+[ 21500] loss=0.1650  lr=0.000139  3.90 steps/s  ETA 0.6h
+[ 22000] loss=0.1669  lr=0.000129  3.93 steps/s  ETA 0.6h
+[ 22500] loss=0.1787  lr=0.00012  3.94 steps/s  ETA 0.5h
+[ 23000] loss=0.1732  lr=0.000112  3.97 steps/s  ETA 0.5h
+[ 23500] loss=0.1779  lr=0.000104  3.94 steps/s  ETA 0.5h
+[ 24000] loss=0.1678  lr=9.59e-05  3.95 steps/s  ETA 0.4h
+[ 24500] loss=0.1676  lr=8.88e-05  3.94 steps/s  ETA 0.4h
+[ 25000] loss=0.1727  lr=8.22e-05  3.96 steps/s  ETA 0.4h
+  -> saved checkpoints/timestral_w4096_tau25_cw100_10k_resblock_25k.pth
+[ 25500] loss=0.1709  lr=7.62e-05  3.94 steps/s  ETA 0.3h
+[ 26000] loss=0.1798  lr=7.08e-05  3.91 steps/s  ETA 0.3h
+[ 26500] loss=0.1624  lr=6.6e-05  3.94 steps/s  ETA 0.2h
+[ 27000] loss=0.1761  lr=6.18e-05  3.95 steps/s  ETA 0.2h
+[ 27500] loss=0.1705  lr=5.82e-05  3.96 steps/s  ETA 0.2h
+[ 28000] loss=0.1690  lr=5.53e-05  3.93 steps/s  ETA 0.1h
+[ 28500] loss=0.1730  lr=5.3e-05  3.92 steps/s  ETA 0.1h
+[ 29000] loss=0.1685  lr=5.13e-05  3.92 steps/s  ETA 0.1h
+[ 29500] loss=0.1867  lr=5.03e-05  3.96 steps/s  ETA 0.0h
+[ 30000] loss=0.1782  lr=5e-05  3.94 steps/s  ETA 0.0h
+  -> saved checkpoints/timestral_w4096_tau25_cw100_10k_resblock_30k.pth
+  -> saved checkpoints/timestral_w4096_tau25_cw100_10k_resblock_final.pth
