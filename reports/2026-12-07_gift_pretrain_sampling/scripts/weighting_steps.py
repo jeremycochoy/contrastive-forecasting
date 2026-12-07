@@ -5,7 +5,8 @@
 A pass is the mean count of visits of a value (values read / values held), with the sampler of coverage.py.
 Weightings: the Moirai weights (the sampler now), the same weight for each of the 152 sources, the same weight for
 each family (ERA5 and CMIP6 count as 1 each), and a weight in proportion to the size of each family (its values
-over the values that one draw of it reads, so that each source gets the same passes). Writes weighting_steps.txt.
+over the values that one draw of it reads, so that each source gets the same passes).
+Writes ../results/weighting_steps.txt.
 """
 
 import gzip
@@ -78,13 +79,14 @@ def main() -> None:
                "same weight for each of the 152 sources": {k: len(f["members"]) / len(index) for k, f in fams.items()},
                f"same weight for each of the {len(fams)} families": {k: 1 / len(fams) for k in fams},
                "in proportion to the size of each family": size_weights(fams, lengths)}
-    lines = ["weighting | steps for 1 pass of every source | most-read source after 332,000 steps (passes)"]
+    lines = ["weighting | steps for 1 pass of every source | most-read sources after 332,000 steps (passes)"]
     for label, prob in schemes.items():
         result = passes(fams, prob, lengths)
         slowest, largest = min(result, key=result.get), max(result, key=result.get)
-        most_read = "every source" if result[largest] < 1.01 * result[slowest] else largest
+        tied = [name for name in result if result[name] >= 0.999 * result[largest]]  # equal to 0.1 %
+        most_read = "every source" if len(tied) == len(result) else ", ".join(tied)
         lines.append(f"{label} | {STEPS / result[slowest]:,.0f} | {most_read} ({result[largest]:,.1f})")
-    (HERE / "weighting_steps.txt").write_text("\n".join(lines) + "\n")
+    (HERE.parent / "results" / "weighting_steps.txt").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
 

@@ -16,7 +16,7 @@ The GM-relative MASE (the geometric mean of MASE divided by the MASE of seasonal
 
 ![The worst training windows of the released Timestral-5M and the D2Z save of step 320,000](plots/failure_pairs.png)
 
-After a spike (kaggle_web_traffic_weekly, weather), the D2Z save forecasts too high with a wide band, and the released model stays near the truth. In lcl, the D2Z save forecasts a flat line, and the released model copies the periodic spikes with the lower error. The released model repeats a past level shift of bdg-2_bear, and the D2Z save does not. The truth of subseasonal_precip is almost flat at zero, thus the naive error is almost zero and both ratios become very large.
+After a spike (kaggle_web_traffic_weekly, extended_web_traffic_with_missing), the D2Z save forecasts too high with a wide band, and the released model stays near the truth. In lcl, the D2Z save forecasts a flat line, and the released model copies the periodic spikes with the lower error. The released model repeats a past level shift of bdg-2_bear, and the D2Z save does not. The truth of subseasonal_precip is almost flat at zero, thus the naive error is almost zero and both ratios become very large.
 
 ## Decisions
 
@@ -44,14 +44,14 @@ Coverage of the D2Z run: the 8 most-read sources, then the 2 largest families (`
 
 The steps for one pass of every source, with 4 weightings of the sources (`results/weighting_steps.txt`).
 
-| weighting | steps for 1 pass of every source | most-read source after 332,000 steps (passes) |
+| weighting | steps for 1 pass of every source | most-read sources after 332,000 steps (passes) |
 |---|---|---|
-| Moirai weights (now) | 3,175,265 | pdb, elecdemand, gfc14_load (544.3) |
-| same weight for each of the 152 sources | 16,225,467 | elecdemand (18,369.1) |
-| same weight for each of the 91 families | 1,816,424 | elecdemand (164,084.2) |
+| Moirai weights (now) | 3,175,265 | elecdemand, gfc14_load, pdb (544.3) |
+| same weight for each of the 152 sources | 16,225,467 | elecdemand, gfc14_load, pdb (18,369.1) |
+| same weight for each of the 91 families | 1,816,424 | elecdemand, gfc14_load, pdb (164,084.2) |
 | in proportion to the size of each family | 150,915 | every source (2.2) |
 
-The BLAST sampler groups the rows into cells, by the bins of 9 metric values of the series (trend, seasonality, volatility and others), and draws a cell uniformly, then a row of the cell. One draw of each row in expectation needs S = C × n_max / d steps (C cells, n_max the rows of the largest cell). Here d = 204.8 draws a step, `DRAWS_PER_STEP = 0.8 × 256` of `build_blast_cells.py` (80 % of a batch of 256 rows, the mix of the next run), and the D2Z run had 204 rows a step.
+The BLAST sampler bins 9 metric values of each row into a code of 61 values, puts the codes on a 2-D UMAP plane, and gives each row the cell of its code on a 100 × 100 grid. It draws a cell uniformly, then a row of the cell. One draw of each row in expectation needs S = C × n_max / d steps (C cells, n_max the rows of the largest cell). Here d = 204.8 draws a step, `DRAWS_PER_STEP = 0.8 × 256` of `build_blast_cells.py` (80 % of a batch of 256 rows, the mix of the next run), and the D2Z run had 204 rows a step.
 
 The 3 cell maps below come from the 30,187-row sample of the corpus (3,339,925 rows with the weights, `results/faithful_seed0.log`): 2 maps with the STL jumps of the BLAST code ("faithful", UMAP seeds 0 and 1) and 1 map with jumps of a tenth of the STL window ("tenth"). Tenth fails 2 of the 4 checks against faithful (`results/report_tenth.txt`), and the expert review accepted it: each mismatch is one bin of the seasonal strength, and its C lies between the C of the 2 faithful seeds. On the sample, one draw of each row in expectation needs 557,694 to 661,706 steps, the S of the 3 maps. The last 2 columns give the expected share of the rows with a cell that are drawn at least once.
 
