@@ -1,3 +1,42 @@
 2026-12-07T05:25:06Z start: timestral_w4096_tau25_cw20_ema_const from cf-513f (64413922), stops 5 10 15 20 25 30 35 40 45 50 55 60 65 70 75 80 85 90 95 100 105 110 115 120 125 130 135 140 145 150 155 160 165 166, S3 args --card cf-513 --keep-optimizer 10,25,50,75,100,125,150,166 --every-save --folder checkpoints --heads, a poll each 600 s, stop file /home/jupyter/cf_runs/cf-513/logs/stop_pull_timestral_w4096_tau25_cw20_ema_const
 /home/jupyter/cf_runs/cf-513/tools_sigrege01/pull_box.sh: line 47: /home/jupyter/cf_runs/cf-513/timestral_w4096_tau25_cw20_ema_const/s3_box_record.tsv: No such file or directory
 2026-12-07T05:25:16Z poll: 0 scores, 0 heads on elisa, 0 S3 objects
+2026-12-07T05:35:33Z timestral_w4096_tau25_cw20_ema_const: timestral_w4096_tau25_cw20_ema_const_0k.pth: in S3, ETag f53eb464a6aec74bf77c9c6b143c6158 = the box file
+2026-12-07T05:35:47Z timestral_w4096_tau25_cw20_ema_const: timestral_w4096_tau25_cw20_ema_const_1k.pth: in S3, ETag 47b995a9f5b15971cd04ec3b61444fc9 = the box file
+2026-12-07T05:35:53Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-07T05:46:05Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-07T05:56:14Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-07T06:06:33Z timestral_w4096_tau25_cw20_ema_const: timestral_w4096_tau25_cw20_ema_const_5k.pth: in S3, ETag 2f9ccabc0d1a08726d863592b9fa9a8d = the box file
+2026-12-07T06:06:50Z timestral_w4096_tau25_cw20_ema_const: timestral_w4096_tau25_cw20_ema_const_5k_optimizer.pth: in S3, ETag 168804f9402742bd5bc533c6713b302a = the box file
+2026-12-07T06:06:57Z poll: 0 scores, 0 heads on elisa, 4 S3 objects
+2026-12-07T06:17:07Z poll: 0 scores, 0 heads on elisa, 4 S3 objects
+2026-12-07T06:27:17Z poll: 0 scores, 0 heads on elisa, 4 S3 objects
+2026-12-07T06:37:34Z timestral_w4096_tau25_cw20_ema_const: timestral_w4096_tau25_cw20_ema_const_10k.pth: in S3, ETag 109cdd7b60540368bdbee796db38090b = the box file
+2026-12-07T06:38:02Z timestral_w4096_tau25_cw20_ema_const: timestral_w4096_tau25_cw20_ema_const_10k_optimizer.pth: in S3, ETag 81d7090fa392c6248f97467fcb8dbddb = the box file
+2026-12-07T06:38:03Z timestral_w4096_tau25_cw20_ema_const: timestral_w4096_tau25_cw20_ema_const_10k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_ema_const/ckpt/timestral_w4096_tau25_cw20_ema_const_5k_optimizer.pth']
+2026-12-07T06:38:13Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-07T06:48:22Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-07T06:58:34Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-07T07:08:45Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-07T07:19:02Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-07T07:29:28Z timestral_w4096_tau25_cw20_ema_const: timestral_w4096_tau25_cw20_ema_const_15k.pth: in S3, ETag 765d06897aef38454c0c13366cdc8d0f = the box file
+2026-12-07T07:29:47Z timestral_w4096_tau25_cw20_ema_const: timestral_w4096_tau25_cw20_ema_const_15k_optimizer.pth: in S3, ETag 73de8211f4ad34d66b9b938e6f9e1741 = the box file
+2026-12-07T07:29:54Z poll: 0 scores, 0 heads on elisa, 8 S3 objects
+2026-12-07T07:40:08Z poll: 0 scores, 0 heads on elisa, 8 S3 objects
+2026-12-07T07:50:18Z poll: 0 scores, 0 heads on elisa, 8 S3 objects
+2026-12-07T08:00:28Z poll: 0 scores, 0 heads on elisa, 8 S3 objects
+2026-12-07T08:10:37Z poll: 0 scores, 0 heads on elisa, 8 S3 objects
+2026-12-07T08:20:47Z poll: 0 scores, 0 heads on elisa, 8 S3 objects
+2026-12-07T08:31:06Z timestral_w4096_tau25_cw20_ema_const: timestral_w4096_tau25_cw20_ema_const_20k.pth: in S3, ETag 72ebf2485eab250e1250272f2d577491 = the box file
+2026-12-07T08:31:24Z timestral_w4096_tau25_cw20_ema_const: timestral_w4096_tau25_cw20_ema_const_20k_optimizer.pth: in S3, ETag 2b64e8f3f2875f01ce43920183137a8d = the box file
+2026-12-07T08:31:25Z timestral_w4096_tau25_cw20_ema_const: timestral_w4096_tau25_cw20_ema_const_20k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_ema_const/ckpt/timestral_w4096_tau25_cw20_ema_const_15k_optimizer.pth']
+2026-12-07T08:31:31Z poll: 0 scores, 0 heads on elisa, 10 S3 objects
+2026-12-07T08:41:41Z poll: 0 scores, 0 heads on elisa, 10 S3 objects
+2026-12-07T08:51:51Z poll: 0 scores, 0 heads on elisa, 10 S3 objects
+2026-12-07T09:02:00Z poll: 0 scores, 0 heads on elisa, 10 S3 objects
+2026-12-07T09:12:12Z timestral_w4096_tau25_cw20_ema_const: timestral_w4096_tau25_cw20_ema_const_10k_resblock_final.pth: in S3, ETag a80ab6ea3cc90641966594108db0fd28 = the box file
+2026-12-07T09:12:21Z poll: 0 scores, 1 heads on elisa, 11 S3 objects
+2026-12-07T09:22:38Z timestral_w4096_tau25_cw20_ema_const: timestral_w4096_tau25_cw20_ema_const_25k.pth: in S3, ETag 4102ae6211e5389caa7f612395821434 = the box file
+2026-12-07T09:22:55Z timestral_w4096_tau25_cw20_ema_const: timestral_w4096_tau25_cw20_ema_const_25k_optimizer.pth: in S3, ETag bb8ed40f36e5642cf60f2e7f2c7cefd0 = the box file
+2026-12-07T09:22:56Z timestral_w4096_tau25_cw20_ema_const: timestral_w4096_tau25_cw20_ema_const_25k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_ema_const/ckpt/timestral_w4096_tau25_cw20_ema_const_20k_optimizer.pth']
+2026-12-07T09:23:01Z poll: 1 scores, 1 heads on elisa, 13 S3 objects

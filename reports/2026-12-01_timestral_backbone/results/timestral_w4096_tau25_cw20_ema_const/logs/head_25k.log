@@ -1,0 +1,7 @@
+timestral_w4096_tau25_cw20_ema_const_25k_resblock: resblock head, 6,699,872 parameters, 30000 steps of 256 windows of 4096 values
+[   500] loss=0.1774  lr=0.000249  2.12 steps/s  ETA 3.9h
+[  1000] loss=0.1794  lr=0.0005  3.09 steps/s  ETA 2.6h
+[  1500] loss=0.1804  lr=0.0005  3.32 steps/s  ETA 2.4h
+[  2000] loss=0.1613  lr=0.000499  3.36 steps/s  ETA 2.3h
+[  2500] loss=0.1789  lr=0.000497  3.43 steps/s  ETA 2.2h
+[  3000] loss=0.1695  lr=0.000495  3.39 steps/s  ETA 2.2h
