@@ -1,0 +1,17 @@
+corpus: 1.7 passes, 18% of the values seen
+ERA5 and CMIP6: 87% of the values, 0.3% of the draws, 0.11 passes, 11% of their values seen
+most-read source: pdb (544.3 passes)
+
+| source | values | share of the draws | passes | values seen |
+|---|---|---|---|---|
+| pdb | 35,040 | 0.00292 % | 544.3 | 100% |
+| elecdemand | 17,520 | 0.00292 % | 544.3 | 100% |
+| gfc14_load | 17,520 | 0.00292 % | 544.3 | 100% |
+| spain | 70,128 | 0.00581 % | 540.5 | 100% |
+| elf | 21,792 | 0.00361 % | 540.2 | 100% |
+| sceaux | 34,223 | 0.00567 % | 540.1 | 100% |
+| smart | 95,709 | 0.0158 % | 538.7 | 100% |
+| bdg-2_panther | 919,800 | 0.152 % | 538.6 | 100% |
+| ERA5 (30 sources) | 96.6 B | 0.153 % | 0.1 | 11% |
+| CMIP6 (33 sources) | 104.6 B | 0.139 % | 0.1 | 10% |
+| all 152 sources | 231.0 B | 100 % | 1.7 | 18% |
