@@ -1,0 +1,2 @@
+2026-12-08T14:13:59Z run.sh: python3 /workspace/cf513/code_3ca9ebd8/train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --forecast-negatives matched --run-name timestral_w4096_tau25_cw20_matched  (threads 4, Hub token: yes)
+timestral_w4096_tau25_cw20_matched: 17,990,475 parameters, 166000 steps of 204 real + 0 forked ARMA + 26 composite + 26 crossfade + 0 triplet rows of 4096 values, loss contrastive

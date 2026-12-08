@@ -1,0 +1,11 @@
+2026-12-08T14:10:55Z /home/jupyter/cf_runs/cf-513/code_3ca9ebd8: commit 3ca9ebd8cdc7a72bb8c98c23f9a1351111c705d8 (Checks of round 10 of #513: the default numbers, the step time and the memory of)
+sparse rule: /* !/experiments/, git status clean, no experiments/
+md5 of the tree (7217 files, no .git, no __pycache__): b53aa8031efe7cb4014903438739b96f
+1508363432c29201bc40cc26b958a692  train.py
+3eeb818614d31c86b46fa7f6dfdfad9c  train_head.py
+89af5797e3cecc0ab72db29e65eb110a  score.py
+071391fcff3429ebe00b6de7b433e807  data.py
+314b052ec290d73f2a18214a263b7231  model.py
+82fcf858d3d8eaf7b677bcbb13a68846  loss.py
+e6618a71d4bf7660393a36d7ed1c0c67  timestral_blocks.py
+74ea0d6b938bd24a2e568dbc348f0f69  gift_pretrain_index.json.gz

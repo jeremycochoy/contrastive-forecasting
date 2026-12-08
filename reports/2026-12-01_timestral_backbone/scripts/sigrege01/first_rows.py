@@ -4,7 +4,9 @@ compared run.
 It reads the first N logged steps of the losses CSV of the new start. It prints the ema_tau values, the largest error of
 loss = c x l_joint + e x sigreg_e + h x sigreg_h, the largest error of
 l_joint = l_floor + gap_forecast + gap_latent + gap_negatives, the count of non-finite values, and the columns that are
-equal or different at step 1 against the compared run.
+equal or different at step 1 against the compared run. With the columns of --forecast-negatives matched (k_f, k_h,
+negatives_f, negatives_h), it also prints the largest error of negatives_f + negatives_h = l_floor + gap_negatives, the
+rows where k_f and k_h are not equal, and l_floor at step 1 against the compared run (log 2 more is expected).
 
     python3 first_rows.py --csv <new losses CSV> --name <run> --weights c,e,h --ref-csv <losses CSV> --ref-name <run>
         [--note "<what is the same and what is different>"] [--n 400]
@@ -16,6 +18,7 @@ import math
 PARTS = ["l_floor", "gap_forecast", "gap_latent", "gap_negatives"]
 COLS = ["loss", "l_joint", "cos_forecast", "cos_latent", "gap_forecast", "gap_latent", "l_floor", "gap_negatives",
         "sigreg_e", "sigreg_h", "ema_tau"]
+MATCHED = ["k_f", "k_h", "negatives_f", "negatives_h"]
 
 
 def rows(path, n):
@@ -63,6 +66,15 @@ def main():
     print("  different at step 1: %s" % ("; ".join(diff) or "none"))
     print("step-1 losses: loss %s, l_joint %s, sigreg_e %s, sigreg_h %s" % (
         first["loss"], first["l_joint"], first["sigreg_e"], first["sigreg_h"]))
+    if all(k in first for k in MATCHED):  # --forecast-negatives matched (code 656ccc9d): the 2 sides of the negatives
+        err_neg = max(abs(float(r["negatives_f"]) + float(r["negatives_h"]) - float(r["l_floor"])
+                          - float(r["gap_negatives"])) for r in new)
+        rel = [abs(float(r["k_f"]) - float(r["k_h"])) / max(float(r["k_h"]), 1e-12) for r in new]
+        print("largest |negatives_f + negatives_h - (l_floor + gap_negatives)|: %.3g" % err_neg)
+        print("k_f and k_h: step 1 %s and %s; rows with a relative difference above 1e-6: %d of %d (largest %.3g)" % (
+            first["k_f"], first["k_h"], sum(1 for d in rel if d > 1e-6), len(new), max(rel)))
+        print("l_floor at step 1: this run %s, %s %s, difference %.4f (log 2 = %.4f)" % (
+            first["l_floor"], a.ref_name, ref["l_floor"], float(first["l_floor"]) - float(ref["l_floor"]), math.log(2)))
 
 
 if __name__ == "__main__":

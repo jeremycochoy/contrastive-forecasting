@@ -747,3 +747,24 @@ timestral_w4096_tau25_cw100: 17,990,475 parameters, 166000 steps of 204 real + 0
 [ 140600] loss=1457.4309  lr=0.001  2.40 steps/s  step=416ms  ETA 2.9h
 [ 140800] loss=1441.8407  lr=0.001  2.40 steps/s  step=416ms  ETA 2.9h
 [ 141000] loss=1511.9644  lr=0.001  2.42 steps/s  step=414ms  ETA 2.9h
+[ 141200] loss=1508.6088  lr=0.001  2.43 steps/s  step=411ms  ETA 2.8h
+[ 141400] loss=1497.1703  lr=0.001  2.45 steps/s  step=409ms  ETA 2.8h
+[ 141600] loss=1512.0984  lr=0.001  2.41 steps/s  step=414ms  ETA 2.8h
+[ 141800] loss=1461.0729  lr=0.001  2.44 steps/s  step=410ms  ETA 2.8h
+[ 142000] loss=1471.9384  lr=0.001  2.44 steps/s  step=410ms  ETA 2.7h
+[ 142200] loss=1473.0914  lr=0.001  2.39 steps/s  step=418ms  ETA 2.8h
+[ 142400] loss=1505.1469  lr=0.001  2.39 steps/s  step=418ms  ETA 2.7h
+[ 142600] loss=1467.5496  lr=0.001  2.38 steps/s  step=420ms  ETA 2.7h
+[ 142800] loss=1521.6084  lr=0.001  2.39 steps/s  step=419ms  ETA 2.7h
+[ 143000] loss=1509.0713  lr=0.001  2.38 steps/s  step=420ms  ETA 2.7h
+[ 143200] loss=1469.4510  lr=0.001  2.10 steps/s  step=475ms  ETA 3.0h
+[ 143400] loss=1507.6154  lr=0.001  1.99 steps/s  step=503ms  ETA 3.2h
+[ 143600] loss=1510.0493  lr=0.001  2.38 steps/s  step=421ms  ETA 2.6h
+[ 143800] loss=1497.3374  lr=0.001  2.38 steps/s  step=421ms  ETA 2.6h
+[ 144000] loss=1491.7255  lr=0.001  2.37 steps/s  step=423ms  ETA 2.6h
+[ 144200] loss=1507.0308  lr=0.001  2.38 steps/s  step=420ms  ETA 2.5h
+[ 144400] loss=1513.2642  lr=0.001  2.21 steps/s  step=452ms  ETA 2.7h
+[ 144600] loss=1505.4865  lr=0.001  2.34 steps/s  step=427ms  ETA 2.5h
+[ 144800] loss=1512.5754  lr=0.001  2.42 steps/s  step=414ms  ETA 2.4h
+[ 145000] loss=1452.9639  lr=0.001  2.44 steps/s  step=409ms  ETA 2.4h
+  -> saved checkpoints/timestral_w4096_tau25_cw100_145k.pth

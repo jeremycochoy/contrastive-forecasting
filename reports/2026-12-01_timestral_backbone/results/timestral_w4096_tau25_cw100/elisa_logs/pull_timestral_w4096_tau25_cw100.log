@@ -217,3 +217,6 @@
 2026-12-08T13:40:55Z timestral_w4096_tau25_cw100: timestral_w4096_tau25_cw100_140k_optimizer.pth: in S3, ETag dfba6cf8f88352f260696c7a8a30e31b = the box file
 2026-12-08T13:40:57Z timestral_w4096_tau25_cw100: timestral_w4096_tau25_cw100_140k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw100/ckpt/timestral_w4096_tau25_cw100_135k_optimizer.pth']
 2026-12-08T13:41:07Z poll: 12 scores, 6 heads on elisa, 64 S3 objects
+2026-12-08T13:51:26Z poll: 12 scores, 6 heads on elisa, 64 S3 objects
+2026-12-08T14:01:44Z poll: 12 scores, 6 heads on elisa, 64 S3 objects
+2026-12-08T14:12:01Z poll: 12 scores, 6 heads on elisa, 66 S3 objects
