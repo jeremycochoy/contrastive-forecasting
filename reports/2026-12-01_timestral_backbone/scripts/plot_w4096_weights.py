@@ -19,13 +19,14 @@ Each run is named by its weights: contrastive loss / SIGReg on e / SIGReg on h.
    loss, divided by 4 (the weight of the reference): 1/4 for the weight 1, x 5 for the
    weight 20.
 
-The 8 added hues keep the minimum OKLab color differences (Delta E x 100) against each
+The 9 added hues keep the minimum OKLab color differences (Delta E x 100) against each
 other and against the 4 other hues of the scores figure:
 - 15 for normal vision
-- 8 for color vision deficiency (CVD), except #225588 against #8800b8 (7.6): the dashed
-  line and the own marker of each of the 2 runs carry the difference
-(results/palette_w4096_weights.txt). The 5 tau 2.5 runs also have a dashed line, and
-each has its own marker.
+- 8 for color vision deficiency (CVD), except #225588 against #8800b8 (7.6) and #cc33cc
+  against #257de0 (7.5): the line style and the own marker of each of these runs carry
+  the difference
+(results/palette_w4096_weights.txt). The 5 tau 2.5 runs with a dashed line and the
+matched-negatives run with a dash-dot line each have their own marker.
 """
 import sys
 from pathlib import Path
@@ -62,6 +63,8 @@ LINES = [  # (scores csv, run, legend name, hue, marker, line style)
      "20 / 0.025 / 0.25, tau 2.5, no teacher", "#445500", "X", "--"),
     (RES / "timestral_w4096_tau25_cw100" / "scores.csv", "timestral_w4096_tau25_cw100",
      "100 / 0.025 / 0.25, tau 2.5", "#225588", "P", "--"),
+    (RES / "timestral_w4096_tau25_cw20_matched" / "scores.csv", "timestral_w4096_tau25_cw20_matched",
+     "20 / 0.025 / 0.25, tau 2.5, matched negatives", "#cc33cc", "o", "-."),
 ]
 PARTS = [  # (results folder, file stem, weights, tau, panel title, the switch line of the reference)
     ("run6", "timestral_w4096_tau03", (4, 1, 1), 0.3, "4 / 1 / 1 (reference)", True),
