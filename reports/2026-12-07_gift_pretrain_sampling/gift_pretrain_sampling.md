@@ -53,13 +53,16 @@ The steps for one pass of every source, with 4 weightings of the sources (`resul
 
 The BLAST sampler bins 9 metric values of each row into a code of 61 values, puts the codes on a 2-D UMAP plane, and gives each row the cell of its code on a 100 × 100 grid. It draws a cell uniformly, then a row of the cell. One draw of each row in expectation needs S = C × n_max / d steps (C cells, n_max the rows of the largest cell). Here d = 204.8 draws a step, `DRAWS_PER_STEP = 0.8 × 256` of `build_blast_cells.py` (80 % of a batch of 256 rows, the mix of the next run), and the D2Z run had 204 rows a step.
 
-The 3 cell maps below come from the 30,187-row sample of the corpus (3,339,925 rows with the weights, `results/faithful_seed0.log`): 2 maps with the STL jumps of the BLAST code ("faithful", UMAP seeds 0 and 1) and 1 map with jumps of a tenth of the STL window ("tenth"). Tenth fails 2 of the 4 checks against faithful (`results/report_tenth.txt`), and the expert review accepted it: each mismatch is one bin of the seasonal strength, and its C lies between the C of the 2 faithful seeds. On the sample, one draw of each row in expectation needs 557,694 to 661,706 steps, the S of the 3 maps. The last 2 columns give the expected share of the rows with a cell that are drawn at least once.
+The first 3 cell maps below come from the 30,187-row sample of the corpus (3,339,925 rows with the weights, `results/faithful_seed0.log`): 2 maps with the STL jumps of the BLAST code ("faithful", UMAP seeds 0 and 1) and 1 map with jumps of a tenth of the STL window ("tenth"). Tenth fails 2 of the 4 checks against faithful (`results/report_tenth.txt`), and the expert review accepted it: each mismatch is one bin of the seasonal strength, and its C lies between the C of the 2 faithful seeds. The last map ("full", `results/full.cells.log`) comes from all the 3,339,925 rows, with no weights. With the full map, one draw of each row in expectation needs 755,106 steps, 2.3 times the 332,000 steps of the D2Z run. The last 2 columns give the expected share of the rows with a cell that are drawn at least once.
 
 | map | cells C | n_max | S (steps) | rows drawn at least once at 332,000 steps | rows drawn at least once at S |
 |---|---|---|---|---|---|
 | faithful, seed 0 | 3,772 | 35,927 | 661,706 | 88.3 % | 96.5 % |
 | faithful, seed 1 | 3,179 | 35,928 | 557,694 | 89.5 % | 95.6 % |
 | tenth, seed 0 | 3,359 | 35,927 | 589,255 | 89.9 % | 96.4 % |
+| full (tenth, seed 0) | 4,797 | 32,238 | 755,106 | 91.6 % | 97.8 % |
+
+The rows with the most draws are the 152 rows alone in their cell, with 14,174 expected draws each at 332,000 steps. Most come from azure_vm_traces_2017 (58), borg_cluster_data_2011 (24), extended_web_traffic_with_missing (16) and wiki-rolling_nips (16) (`results/single_row_cells.txt`).
 
 ## Protocol
 
@@ -68,4 +71,5 @@ The 3 cell maps below come from the 30,187-row sample of the corpus (3,339,925 r
 - `scripts/coverage.py` computes the expected passes and the seen share of each source, from the index `gift_pretrain_index.json.gz` (md5 `74ea0d6b938bd24a2e568dbc348f0f69`, the same file at the root of this repo) and the row lengths `scripts/gift_row_lengths.npz`. `scripts/coverage_summary.py` makes the coverage table from `results/coverage.csv`, and `scripts/weighting_steps.py` the weightings table.
 - `scripts/plot_repetition_vs_mase.py` reads the per-config MASE of the save (`results/d2z_step320000_all_results.csv`) and of seasonal naive (`results/seasonal_naive_all_results.csv`).
 - `scripts/failure_pairs.py` scored both checkpoints on the same 8,000 training windows, with the seed 4242 (the trainings used the seeds 0 and 1). `scripts/plot_failure_pairs.py` drew the figure from `results/failure_pairs.pkl`.
-- The BLAST cell maps come from the check of the tenth map against the faithful maps (2026-12-07) on the sample: `results/report_tenth.txt` and the 3 map logs in `results/`.
+- The BLAST cell maps of the sample come from the check of the tenth map against the faithful maps (2026-12-07): `results/report_tenth.txt` and the 3 map logs in `results/`.
+- The full map: the metric job ran on the box from 2026-12-07 07:22 to 2026-12-08 12:13 UTC on 14 processes, with `--stl-jumps tenth`. The job folder (metrics, plane, map and logs) is at `s3://data.artifacts/gift_eval_pretrain/blast_full/`. `scripts/single_row_cells.py` reads `blast_cells.npz` and `job.json` of the job folder and writes `results/single_row_cells.txt`.
