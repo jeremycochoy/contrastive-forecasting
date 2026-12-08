@@ -1,4 +1,4 @@
-The 12 hues of plots/scores_w4096.png against each other (OKLab Delta E x 100, deltaE of
+The 13 hues of plots/scores_w4096.png against each other (OKLab Delta E x 100, deltaE of
 validate_palette.js of the dataviz skill). Normal: unsimulated vision (floor 15). CVD: min(protan,
 deutan), Machado 2009 at severity 1 (floor 8). Each run is named by its weights: contrastive loss /
 SIGReg on e / SIGReg on h. A run with no tau in its label uses tau 0.3.
@@ -12,6 +12,7 @@ Added hues:
 #ff2277 20 / 0.025 / 0.25, tau 2.5, constant teacher momentum  OKLCH L 0.651, C 0.248; contrast 3.7:1 against white
 #445500 20 / 0.025 / 0.25, tau 2.5, no teacher  OKLCH L 0.420, C 0.102; contrast 8.3:1 against white
 #225588 100 / 0.025 / 0.25, tau 2.5             OKLCH L 0.441, C 0.100; contrast 7.7:1 against white
+#cc33cc 20 / 0.025 / 0.25, tau 2.5, matched negatives  OKLCH L 0.613, C 0.246; contrast 4.3:1 against white
 
 All pairs:
 #040f93 #5c0c58  normal 19.2  CVD 10.6  (L_align, window 4,096 / 4 / 1 / 1)
@@ -80,8 +81,21 @@ All pairs:
 #8800b8 #225588  normal 21.2  CVD 7.6   (20 / 0.025 / 0.25, tau 2.5 / 100 / 0.025 / 0.25, tau 2.5)
 #ff2277 #225588  normal 37.0  CVD 9.1   (20 / 0.025 / 0.25, tau 2.5, constant teacher momentum / 100 / 0.025 / 0.25, tau 2.5)
 #445500 #225588  normal 18.4  CVD 17.8  (20 / 0.025 / 0.25, tau 2.5, no teacher / 100 / 0.025 / 0.25, tau 2.5)
+#040f93 #cc33cc  normal 38.3  CVD 17.7  (L_align, window 4,096 / 20 / 0.025 / 0.25, tau 2.5, matched negatives)
+#5c0c58 #cc33cc  normal 29.5  CVD 26.0  (4 / 1 / 1 / 20 / 0.025 / 0.25, tau 2.5, matched negatives)
+#009999 #cc33cc  normal 32.7  CVD 8.1  (4 / 0.1 / 1 / 20 / 0.025 / 0.25, tau 2.5, matched negatives)
+#c85f00 #cc33cc  normal 27.5  CVD 24.2  (1 / 0.025 / 0.25 / 20 / 0.025 / 0.25, tau 2.5, matched negatives)
+#191919 #cc33cc  normal 46.9  CVD 37.2  (Released Timestral-5M / 20 / 0.025 / 0.25, tau 2.5, matched negatives)
+#257de0 #cc33cc  normal 25.7  CVD 7.5  (Our best Timestral-5M training / 20 / 0.025 / 0.25, tau 2.5, matched negatives)
+#0000ee #cc33cc  normal 34.4  CVD 8.6  (1 / 0.025 / 0.25, tau 2.5 / 20 / 0.025 / 0.25, tau 2.5, matched negatives)
+#a82848 #cc33cc  normal 21.0  CVD 19.5  (1 / 0.025 / 0.25, DropKey 0.7 / 20 / 0.025 / 0.25, tau 2.5, matched negatives)
+#8800b8 #cc33cc  normal 15.2  CVD 8.8  (20 / 0.025 / 0.25, tau 2.5 / 20 / 0.025 / 0.25, tau 2.5, matched negatives)
+#ff2277 #cc33cc  normal 16.7  CVD 15.1  (20 / 0.025 / 0.25, tau 2.5, constant teacher momentum / 20 / 0.025 / 0.25, tau 2.5, matched negatives)
+#445500 #cc33cc  normal 39.1  CVD 27.0  (20 / 0.025 / 0.25, tau 2.5, no teacher / 20 / 0.025 / 0.25, tau 2.5, matched negatives)
+#225588 #cc33cc  normal 29.8  CVD 11.7  (100 / 0.025 / 0.25, tau 2.5 / 20 / 0.025 / 0.25, tau 2.5, matched negatives)
 
 Every pair clears the normal floor 15. Every pair clears the CVD floor 8, except #8800b8 against
-#225588 (CVD 7.6, in the 6 to 8 band of the validator): the dashed line and the own marker of each
-of the 2 runs carry the difference. The preview hue #00a0c8 failed against #257de0 (normal 11.1)
+#225588 (CVD 7.6) and #257de0 against #cc33cc (CVD 7.5), both in the 6 to 8 band of the validator:
+the line style (dashed, or dash-dot for the matched-negatives run) and the own marker of each run
+carry the difference. The preview hue #00a0c8 failed against #257de0 (normal 11.1)
 and is not used. Each run also has its own marker, and the 5 tau 2.5 runs also have a dashed line.
