@@ -9,7 +9,8 @@
 #      (loss_parts.py; the reference timestral_w4096_tau03 from its committed losses CSVs in results/run6/);
 #   4. stop_<k>k.md for each stop with a score: the tables of the PR comment of the stop (stop_table.py), and for
 #      timestral_w4096_tau03_cw1 same_steps_vs_timestral_w4096_tau03_sigrege01.txt (same_steps.py);
-#   5. score_code_check.txt and .diff: the score code at 76227923, 0ea3a758 and fc028619 (score_code_check.sh);
+#   5. score_code_check.txt and .diff: the score code of the run against the score codes of its compared runs (CODES;
+#      default 76227923, 0ea3a758 and fc028619, score_code_check.sh);
 #   6. the elisa logs of the run (the snapshot, the run folder, the setup, the start, the puller, the box checks) and
 #      the runner scripts (waiters, box queries).
 # No .pth file and no token.
@@ -50,6 +51,12 @@ case "$RUN" in
     LOGS=("$CF/logs/snapshot_3ca9ebd8.log" "$CF/logs/seed_code_3ca9ebd8_cf-513i.log") ;;
   *) echo "unknown run $RUN"; exit 2 ;;
 esac
+# CODES: the score code of the run, then the score codes of its compared runs (score_code_check.sh; none: its default).
+case "$RUN" in
+  timestral_w4096_tau25_cw20_matched) CODES=(3ca9ebd8 f12494bc 151f228f) ;;
+  timestral_w4096_tau25_cw20_ema_const | timestral_w4096_tau25_cw20_ema0 | timestral_w4096_tau25_cw100) CODES=(f12494bc 151f228f) ;;
+  *) CODES=() ;;
+esac
 W=$(weights_of "$RUN")
 bash "$EXP/scripts/box/collect_results.sh" "$RUN" "$DEST"
 python3 "$EXP/scripts/box/score_table.py" "$CF/$RUN" "$EXP/../2026-11-28_reconstruction_head/results/step4_scores.csv" \
@@ -75,7 +82,7 @@ for k in 10 25 50 75 100 125 150 166; do
       > "$DEST/stop_${k}k.md"
   fi
 done
-bash "$HERE/score_code_check.sh" "$(git -C "$HERE" rev-parse --show-toplevel)" "$DEST/score_code_check" > /dev/null
+bash "$HERE/score_code_check.sh" "$(git -C "$HERE" rev-parse --show-toplevel)" "$DEST/score_code_check" ${CODES[@]+"${CODES[@]}"} > /dev/null
 mkdir -p "$DEST/elisa_logs"
 # The logs of the run: <name>_<run>.log and <name>_<run>_<sha8>.log (a longer run name with the same start does not match).
 H8='[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'

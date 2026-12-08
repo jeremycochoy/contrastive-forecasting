@@ -2,3 +2,41 @@
 /home/jupyter/cf_runs/cf-513/tools_sigrege01/pull_box.sh: line 47: /home/jupyter/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched/s3_box_record.tsv: No such file or directory
 2026-12-08T14:14:27Z poll: 0 scores, 0 heads on elisa, 0 S3 objects
 2026-12-08T14:24:41Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_0k.pth: in S3, ETag d179fda32288d9a6e7fb25b6b88cebd4 = the box file
+2026-12-08T14:24:50Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_1k.pth: in S3, ETag 7429299daeeb4c23e9b5b2971cbca647 = the box file
+2026-12-08T14:25:01Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-08T14:35:17Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-08T14:45:33Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-08T14:55:49Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-08T15:06:12Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_5k.pth: in S3, ETag 77878b92fdcc7b2ad0a2d4bbe4602789 = the box file
+2026-12-08T15:06:22Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_5k_optimizer.pth: in S3, ETag 84c9e587bbde00b7b337e9afb341c56a = the box file
+2026-12-08T15:06:34Z poll: 0 scores, 0 heads on elisa, 4 S3 objects
+2026-12-08T15:16:57Z poll: 0 scores, 0 heads on elisa, 4 S3 objects
+2026-12-08T15:27:14Z poll: 0 scores, 0 heads on elisa, 4 S3 objects
+2026-12-08T15:37:31Z poll: 0 scores, 0 heads on elisa, 4 S3 objects
+2026-12-08T15:47:48Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_10k.pth: in S3, ETag a4aff33348f6ec418dc38284b0a7644d = the box file
+2026-12-08T15:47:59Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_10k_optimizer.pth: in S3, ETag 1f1f3a310f9e49ed2368cd18141c2a11 = the box file
+2026-12-08T15:48:01Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_10k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched/ckpt/timestral_w4096_tau25_cw20_matched_5k_optimizer.pth']
+2026-12-08T15:48:12Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-08T15:58:31Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-08T16:08:50Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-08T16:19:17Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-08T16:29:36Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-08T16:39:56Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-08T16:50:16Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-08T17:00:32Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_15k.pth: in S3, ETag 517544125298b612e6947c12a260ccca = the box file
+2026-12-08T17:00:45Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_15k_optimizer.pth: in S3, ETag fe8d8c36023684a23197879a2254d0d9 = the box file
+2026-12-08T17:00:59Z poll: 0 scores, 0 heads on elisa, 8 S3 objects
+2026-12-08T17:11:18Z poll: 0 scores, 0 heads on elisa, 8 S3 objects
+2026-12-08T17:21:39Z poll: 0 scores, 0 heads on elisa, 8 S3 objects
+2026-12-08T17:31:58Z poll: 0 scores, 0 heads on elisa, 8 S3 objects
+2026-12-08T17:42:20Z poll: 0 scores, 0 heads on elisa, 8 S3 objects
+2026-12-08T17:52:39Z poll: 0 scores, 0 heads on elisa, 8 S3 objects
+2026-12-08T18:03:00Z poll: 0 scores, 0 heads on elisa, 8 S3 objects
+2026-12-08T18:13:17Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_20k.pth: in S3, ETag ee989448bf36b5d20141a974faebb597 = the box file
+2026-12-08T18:13:26Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_20k_optimizer.pth: in S3, ETag 9597cfbe46c2c5ac594afcf0e1d66ec1 = the box file
+2026-12-08T18:13:28Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_20k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched/ckpt/timestral_w4096_tau25_cw20_matched_15k_optimizer.pth']
+2026-12-08T18:13:40Z poll: 0 scores, 0 heads on elisa, 10 S3 objects
+2026-12-08T18:23:53Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_10k_resblock_final.pth: in S3, ETag 9531938783278dace13ce646ac5a229e = the box file
+2026-12-08T18:24:07Z poll: 0 scores, 1 heads on elisa, 11 S3 objects
+2026-12-08T18:34:26Z poll: 1 scores, 1 heads on elisa, 11 S3 objects
+2026-12-08T18:44:44Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
