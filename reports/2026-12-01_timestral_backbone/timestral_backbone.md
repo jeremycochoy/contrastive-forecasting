@@ -132,6 +132,20 @@ At its 100k stop, the weight-100 run has a full-context GM-MASE of 0.8088 and a 
 
 At its 125k stop, the weight-100 run has a full-context GM-MASE of 0.8116 and a GM-CRPS of 0.5671. Its GM-MASE is 0.0028 above its best stop by GM-MASE (100k, 0.8088), within the noise threshold (0.0186), so the run does not diverge at 125k. Against the weight-20 run at 125k, the stop where that run diverges, its GM-MASE is the same at 4 decimals and its GM-CRPS is −0.0202, better beyond the noise. With `--context 1024`, its scores are 0.8342 GM-MASE and 0.5835 GM-CRPS. Against the weight-20 run at 125k with `--context 1024`, its GM-MASE is −0.0056, within the noise, and its GM-CRPS is −0.0158, better beyond the noise. The reference has no 125k stop (`results/timestral_w4096_tau25_cw100/stop_125k.md`, `results/timestral_w4096_tau25_cw100/scores.csv`).
 
+The weight-100 run stopped at step 145,140 on 2026-12-08 at 14:10 UTC, right after its 145k save, on the order of the user (13:16:36 UTC): "Yeh you can add a different loss mode so that we have the proper pairing of negative. Both as many from each side (the forecast vs representation side). Then stop and rerun the model with coefficient 20 and ema with this setup." Its 145k save pair (the backbone and the optimizer states) is complete in S3 as the resume point (`results/timestral_w4096_tau25_cw100/elisa_logs/stop_trainer_timestral_w4096_tau25_cw100.log`, `results/timestral_w4096_tau25_cw100/s3_pair_check_145k.txt`).
+
+## The weight-20 run with matched negatives
+
+The denominator of the contrastive fraction pools the negatives of 2 anchors. The forecast anchor f_t has 2 families of negatives: the next forecasts (`forecasts`) and the other rows of the batch at the same time (`rows`). The representation anchor h_t has 3 families: the other channels (`channels`), the other times of its series (`times`) and the other series (`series`). On a batch of 256 rows of 4,096 values, `k_f` is 40,686 and `k_h` is 10,048,092: the f side has 0.4 % of the pooled negatives, and `negatives_f` is 0.057 of the negatives term 15.08 (`l_floor` + `gap_negatives`). With `matched` on the same batch, `k_f` = `k_h` = 10,048,092, and `negatives_f` is 7.487 against `negatives_h` 8.238 (`results/matched_negatives/checks.txt`).
+
+The user (2026-12-08 13:13:46 UTC): "So I think for each <h,h> pair of negative  we should have the <f,h> pair matching." The user (13:16:59 UTC): "And when you count negative, split the negative count into the f negative and the h negatives. Thanks."
+
+The mode `--forecast-negatives matched` (code `656ccc9d`) gives the fraction, for each negative pair (h_t+1, h^T_x) of the h side, the pair (f_t, h^T_x). Thus f_t gets the families `channels`, `times` and `series` of h_t+1: its positive h^T_t+1 is out, and h^T_t is in. The f side then has no `forecasts` and no `rows` family. The 2 sides have as many negatives, except at the left padding. The numerator does not change. The default `paper` keeps its numbers bit for bit (`results/matched_negatives/default_bits.txt`).
+
+A step with `matched` takes 0.587 s against 0.471 s on an RTX 4090 (+25 %), and it uses 178 MiB more GPU memory (`results/matched_negatives/checks.txt`). On cf-513i, the matched run makes 1.91 steps/s in its first 10 minutes, against 2.35 steps/s for the weight-100 run on the same server (`results/timestral_w4096_tau25_cw20_matched/elisa_logs/speed_first10min_timestral_w4096_tau25_cw20_matched.log`, `results/timestral_w4096_tau25_cw100/elisa_logs/speed_first10min_timestral_w4096_tau25_cw100.log`).
+
+The run `timestral_w4096_tau25_cw20_matched` uses the command of the weight-20 run (the teacher ramp) plus `--forecast-negatives matched`, on the code `3ca9ebd8`, from step 0 at 14:13:59 UTC on 2026-12-08 on cf-513i (`results/timestral_w4096_tau25_cw20_matched/run.env`). Over its first 1,029 logged steps, `k_f` equals `k_h` at each step, and `negatives_f` + `negatives_h` equals `l_floor` + `gap_negatives` (largest difference 3.8e-06). At step 1, its `l_floor` is 0.6892 above the weight-20 run (log 2 = 0.6931), because K is 2 times larger. Thus its contrastive loss value does not compare with the other runs (`results/timestral_w4096_tau25_cw20_matched/first_rows_check.txt`).
+
 ## The window 1,024 runs at their 100k stop
 
 The L_align score changes stay inside the noise thresholds from 50k to 100k. For contrastive loss tau 0.3, both scores worsen at each stop after 10k and exceed dark green (our L_align reference) from 50k onward.
@@ -318,9 +332,13 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 
 # code f12494bc, from step 0: the command of the weight-20 run with --contrastive-weight 100 and
 # the teacher ramp. Its last scored stop, 125k, scores 0.8116 GM-MASE and 0.5671 GM-CRPS at the
-# full context (results/timestral_w4096_tau25_cw100/stop_125k.md). The run trains since 2026-12-07
-# on a second server, cf-513i.
+# full context (results/timestral_w4096_tau25_cw100/stop_125k.md). The run stopped at step 145,140,
+# right after its 145k save.
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 100 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --run-name timestral_w4096_tau25_cw100
+
+# code 3ca9ebd8, from step 0: the command of the weight-20 run plus --forecast-negatives matched.
+# The run trains since 2026-12-08 on cf-513i.
+python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --forecast-negatives matched --run-name timestral_w4096_tau25_cw20_matched
 ```
 
 - Training settings:
@@ -352,6 +370,7 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 - `--ema-schedule` (code `f12494bc`) sets the schedule of the teacher momentum. The default `ramp` keeps the linear ramp from `--ema-tau` to 1 at the last step. `constant` keeps the momentum at `--ema-tau` at each step. The default keeps the old numbers bit for bit (`results/ema_schedule/checks.txt`). The weight-20 run diverges at 125k, and it stopped right after its 145k save. `timestral_w4096_tau25_cw20_ema_const`, the same command with `--ema-schedule constant`, trained from step 0 on 2026-12-07 and stopped at step 53,508.
 - With the contrastive loss and query tokens, the losses CSV logs the 2 positive pairs (code `b805bb0d`): `cos_forecast` and `cos_latent`, the mean cosine of each pair, and `gap_forecast` and `gap_latent`, the split gap of the numerator to its maximum. Code `7b60af6a` adds `l_floor` and `gap_negatives`. `l_floor` is the contrastive loss of the batch with the positive pairs at cosine 1 and each negative at cosine 0. `gap_negatives` is the part of the negatives above that floor (below 0 when the denominator is below its floor). Then `l_joint` = `l_floor` + `gap_forecast` + `gap_latent` + `gap_negatives`. With the default options, the old columns of the losses CSV and the model weights do not change. The step time changes by +0.01 % (`results/fraction_parts/checks.txt`).
 - `--representation-pair` (code `7b60af6a`): the default keeps the representation pair. With `false`, the contrastive fraction drops the pair (h_t, h^T_t) from its numerator and from its denominator. No run of this report uses `false`.
+- `--forecast-negatives` (code `656ccc9d`) sets the negatives of the forecast f_t: `paper` (the default) or `matched`. The same code adds 4 columns to the losses CSV: `k_f` and `k_h`, the pooled counts of the 2 sides (K = `k_f` + `k_h`), and `negatives_f` and `negatives_h`, `l_floor` + `gap_negatives` split by the share of each side in the sum over the negatives. With the default, the old columns of the losses CSV, the weights and the AdamW state do not change (`results/matched_negatives/default_bits.txt`).
 - `--query-tokens` uses learned query vectors: random blocks of 1 to `--forecast-block` patches cover each window. The default block limit is 12.5 % of the window's patches. L_align and the contrastive loss each have one term over all query tokens.
 - `--window 4096` trains on rows of 4,096 values. From code `76227923` on, the time attention uses a fused kernel at each window, with the same math (`results/window4096/parity_fused.txt`, `results/window4096/memory_speed_fused.txt`).
 - Default settings for all training runs: no DropKey (except the DropKey run, `--dropkey 0.7`), no time-scale embedding, and the resblock reconstruction head.
@@ -367,7 +386,7 @@ From 2026-12-02 18:49 UTC on, each server except cf-513b has a Hugging Face read
 | cf-513c (vast 63723533) | RTX 5090 | South Korea | 0.5044 | 0.0052 | contrastive loss tau 0.3, horizons 1 to 8, from its 5k save, then contrastive loss tau 0.3, horizons 1 to 32, window 4,096 |
 | cf-513e (vast 64029082) | RTX 5090 | Virginia | 0.6167 | 0.0026 | the 4 / 0.1 / 1 run (the weights contrastive loss / SIGReg on e / SIGReg on h), then the 1 / 0.025 / 0.25 run, then the 1 / 0.025 / 0.25, tau 2.5 run, then the 1 / 0.025 / 0.25, DropKey 0.7 run, then the 20 / 0.025 / 0.25, tau 2.5 run to step 52,175 |
 | cf-513f (vast 64413922) | RTX 5090 | Norway | 1.0111 | 0.00013 | the 20 / 0.025 / 0.25, tau 2.5 run, from its 50k save to its 145k save, then the constant teacher momentum run (`timestral_w4096_tau25_cw20_ema_const`) from step 0, then the no-teacher run (`timestral_w4096_tau25_cw20_ema0`) from step 0 to step 43,111 |
-| cf-513i (vast 64592766) | RTX 5090 | Pennsylvania | 0.6014 | 0.0026 | the weight-100 run (`timestral_w4096_tau25_cw100`) from step 0 |
+| cf-513i (vast 64592766) | RTX 5090 | Pennsylvania | 0.6014 | 0.0026 | the weight-100 run (`timestral_w4096_tau25_cw100`) from step 0 to step 145,140, then the weight-20 run with matched negatives (`timestral_w4096_tau25_cw20_matched`) from step 0 |
 
 *The cf-513e prices come from `results/timestral_w4096_tau03_sigrege01/elisa_logs/download_rate_cf-513e.log`. The cf-513f prices come from `results/timestral_w4096_tau25_cw20/elisa_logs/rent_cf-513f.log`. The cf-513i rental cost comes from `results/timestral_w4096_tau25_cw100/elisa_logs/rent_cf-513i_m17419.log`, and its data cost from the line of the vast.ai offer 63522177 in `results/timestral_w4096_tau25_cw100/elisa_logs/search_cw100_1434.log`. The last cf-513e step of the 20 / 0.025 / 0.25, tau 2.5 run comes from `results/timestral_w4096_tau25_cw20/elisa_logs/resume_check_timestral_w4096_tau25_cw20_cf-513f.log`.*
 
