@@ -1,0 +1,61 @@
+2026-12-08T03:02:06Z destroy cf-513f (64413922): idle since the stop of the no-teacher run (2026-12-07 21:50 UTC); checks in check_before_destroy_cf-513f.log
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /home/jupyter/vastrun-kit/src/vastrun_kit/cli/destroy.py:134 in main         │
+│                                                                              │
+│   131 │   │   │   "Pass --force to destroy by ID alone (e.g. when you don't  │
+│       know the label)."                                                      │
+│   132 │   │   )                                                              │
+│   133 │                                                                      │
+│ ❱ 134 │   snap = instances.find_instance(instance_id)                        │
+│   135 │   if snap is None:                                                   │
+│   136 │   │   raise _fail(f"Instance {instance_id} not found.")              │
+│   137                                                                        │
+│                                                                              │
+│ /home/jupyter/vastrun-kit/src/vastrun_kit/instances.py:20 in find_instance   │
+│                                                                              │
+│   17                                                                         │
+│   18 def find_instance(inst_id: int) -> dict | None:                         │
+│   19 │   """Return the row whose `id == inst_id`, or None if absent. Raises  │
+│      propagate."""                                                           │
+│ ❱ 20 │   for row in list_instances():                                        │
+│   21 │   │   if row.get("id") == inst_id:                                    │
+│   22 │   │   │   return row                                                  │
+│   23 │   return None                                                         │
+│                                                                              │
+│ /home/jupyter/vastrun-kit/src/vastrun_kit/instances.py:15 in list_instances  │
+│                                                                              │
+│   12                                                                         │
+│   13 def list_instances() -> list[dict]:                                     │
+│   14 │   """Return the parsed `vastai show instances --raw` payload (may be  │
+│      empty)."""                                                              │
+│ ❱ 15 │   return vastai_cli.run_vastai_raw(["show", "instances"])             │
+│   16                                                                         │
+│   17                                                                         │
+│   18 def find_instance(inst_id: int) -> dict | None:                         │
+│                                                                              │
+│ /home/jupyter/vastrun-kit/src/vastrun_kit/vastai_cli.py:57 in run_vastai_raw │
+│                                                                              │
+│   54 │   │   msg = (err.strip() or out.strip() or "non-zero                  │
+│      exit").splitlines()[0]                                                  │
+│   55 │   │   raise errors.VastaiCliError(f"`vastai {pretty}` failed: {msg}") │
+│   56 │   if not out.strip():                                                 │
+│ ❱ 57 │   │   raise errors.VastaiCliError(                                    │
+│   58 │   │   │   f"`vastai {pretty}` returned empty stdout (CLI bug — do not │
+│      retry blindly)"                                                         │
+│   59 │   │   )                                                               │
+│   60 │   try:                                                                │
+╰──────────────────────────────────────────────────────────────────────────────╯
+VastaiCliError: `vastai show instances` returned empty stdout (CLI bug — do not 
+retry blindly)
+rc=1
+2026-12-08T03:04:48Z the installed kit fails: vastai show instances (v0) answers HTTP 410 (deprecated); destroy with the fixed kit code of branch fix/instances-v1 (worktree /tmp/vastrun-kit-instances-v1, show instances-v1)
+Destroyed instance 64413922
+  Label:  cf-513f
+  GPU:    1× RTX 5090
+  Uptime: 36h 36m
+  Spent:  $37.02
+rc=0
+ID        Label                  Status   GPU       Uptime   Cost/h   Spent   SSH Address       
+64303019  timestral-repro-1-32k  running  RTX 5090  53h 1m   $0.9194  $48.75  ssh9.vast.ai:14918
+64592766  cf-513i                running  RTX 5090  12h 28m  $0.6167  $7.70   ssh3.vast.ai:19854
+Total: 2 instance(s)

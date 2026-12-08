@@ -1,0 +1,9 @@
+2026-12-08T03:02:03Z the checks of cf-513f (vast 64413922) before its destroy, by the orchestrator of cf#513
+identity: rent_cf-513f.log (results/timestral_w4096_tau25_cw20/elisa_logs): 'Instance 64413922 ready', 'Label: cf-513f', 'id 64413922 status running direct ssh 195.139.71.84 50716 dph 1.011'
+box state at 03:01 UTC: GPU memory 2 MiB, no training, head or score process
+timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20: COMPLETE
+timestral_w4096_tau25_cw20_ema_const: timestral_w4096_tau25_cw20_ema_const: COMPLETE
+timestral_w4096_tau25_cw20_ema0: timestral_w4096_tau25_cw20_ema0: COMPLETE
+timestral_w4096_tau25_cw20_ema0_oldtoken: the first start of 13:49-13:58 UTC (old token), replaced by the start from step 0 with the new token; it holds only a 0k pair and small logs
+small files (< 20 MB, 199 files, logs, env files, summaries, loss files) archived on elisa: /home/jupyter/cf_runs/cf-513/box_archive/cf-513f_small_files_2026-12-08.tar.gz
+decision: the expert agent (PR #518 comment 7497181953): keep cf-513f idle until about 03:00 UTC for a possible run with --representation-pair false, then destroy it after the ownership check; no word of the user on that run by 03:01 UTC
