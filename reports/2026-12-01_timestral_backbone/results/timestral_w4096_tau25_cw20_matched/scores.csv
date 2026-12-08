@@ -1,3 +1,5 @@
 run,stop_k,decode,score_sha,gm_mase,gm_crps,configs,short_gm_mase,short_gm_crps,medium_gm_mase,medium_gm_crps,long_gm_mase,long_gm_crps
 timestral_w4096_tau25_cw20_matched,10,b4,3ca9ebd8,0.8342,0.5664,97,0.7967,0.5837,0.8729,0.5496,0.899,0.5395
 timestral_w4096_tau25_cw20_matched,10,b4_c1024,3ca9ebd8,0.8611,0.5905,97,0.801,0.5886,0.9346,0.597,0.9587,0.5892
+timestral_w4096_tau25_cw20_matched,25,b4,3ca9ebd8,0.8001,0.5525,97,0.7696,0.5693,0.8201,0.5314,0.864,0.5312
+timestral_w4096_tau25_cw20_matched,25,b4_c1024,3ca9ebd8,0.8326,0.5719,97,0.7751,0.5751,0.9021,0.5707,0.9267,0.5646
