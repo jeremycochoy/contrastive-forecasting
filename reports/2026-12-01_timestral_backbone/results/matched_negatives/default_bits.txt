@@ -1,0 +1,8 @@
+old code: 5b15bb76 (the code before round 10, /home/jupyter/cf_runs/cf-513/round10/code_old)
+new code: 656ccc9d (/home/jupyter/cf_runs/cf-513/round10/code_new)
+align: 3 rows, 14 old columns equal as text: True; weights equal: True; AdamW state equal: True; new columns: none
+contrastive: 3 rows, 12 old columns equal as text: True; weights equal: True; AdamW state equal: True; new columns: none
+values: 3 rows, 10 old columns equal as text: True; weights equal: True; AdamW state equal: True; new columns: none
+additions: 3 rows, 24 old columns equal as text: True; weights equal: True; AdamW state equal: True; new columns: none
+timestral_align: 3 rows, 11 old columns equal as text: True; weights equal: True; AdamW state equal: True; new columns: none
+timestral_contrastive: 3 rows, 15 old columns equal as text: True; weights equal: True; AdamW state equal: True; new columns: k_f, k_h, negatives_f, negatives_h
