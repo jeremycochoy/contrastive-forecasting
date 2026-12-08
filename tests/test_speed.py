@@ -131,14 +131,16 @@ def test_the_compiled_step_waits_for_no_sync_and_changes_the_numbers_less_than_b
 
 
 @GPU
-@pytest.mark.parametrize("pair", ["true", "false"])
-def test_the_contrastive_step_and_its_csv_parts_wait_for_no_sync(pair, float32_products, monkeypatch):
-    """The contrastive loss and its parts of the losses CSV (the cosines, the gaps, the floor and the negatives part)
-    make no sync in the forward and the backward, with and without the representation pair."""
+@pytest.mark.parametrize("flags", [[], ["--representation-pair", "false"], ["--forecast-negatives", "matched"]])
+def test_the_contrastive_step_and_its_csv_parts_wait_for_no_sync(flags, float32_products, monkeypatch):
+    """The contrastive loss and its parts of the losses CSV (the cosines, the gaps, the floor, the negatives part and
+    its 2 sides) make no sync in the forward and the backward: the default fraction, the fraction with no
+    representation pair, and the fraction with the matched negatives of the forecast."""
     monkeypatch.setattr(L, "KERNELS", "fused")
-    args = train.parse_args(SMALL + ["--loss", "contrastive", "--representation-pair", pair])
+    args = train.parse_args(SMALL + ["--loss", "contrastive"] + flags)
     terms = one_step(args, sync_check=True)[3]
-    assert {"l_joint", "cos_latent", "gap_latent", "l_floor", "gap_negatives"} <= terms
+    assert {"l_joint", "cos_latent", "gap_latent", "l_floor", "gap_negatives", "k_f", "k_h", "negatives_f",
+            "negatives_h"} <= terms
 
 
 def test_compile_needs_no_dropout():

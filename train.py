@@ -66,7 +66,8 @@ _OURS = dict(width=320, encoder_layers=6, forecaster_layers=6, schedule="constan
              horizon_weights="equal", precision="bf16", mup=True, teacher=True, grad_clip=0.0)
 LOSSES = {
     "align": dict(_OURS, align_weight=10.0, rep_weight=0.1, tau=1.0),
-    "contrastive": dict(_OURS, align_weight=0.0, tau=0.3, contrastive_weight=POOLED_WEIGHT, representation_pair="true"),
+    "contrastive": dict(_OURS, align_weight=0.0, tau=0.3, contrastive_weight=POOLED_WEIGHT, representation_pair="true",
+                        forecast_negatives="paper"),
     "values": dict(width=384, encoder_layers=3, forecaster_layers=3, schedule="cosine",
                    latent_sphere="false", precision="fp32", mup=False, teacher=False, grad_clip=1.0),
 }
@@ -135,6 +136,10 @@ def parse_args(argv=None):
     p.add_argument("--representation-pair", choices=("true", "false"),
                    help="--loss contrastive: the pair (h_t, h^T_t) in the numerator and in the denominator of the "
                         "contrastive fraction (true). false: the forecast pair is the only positive pair")
+    p.add_argument("--forecast-negatives", choices=L.FORECAST_NEGATIVES,
+                   help="--loss contrastive: the negatives of the forecast f_t in the contrastive fraction. paper (the "
+                        "default): the next forecasts and the other rows (forecasts, rows). matched: for each negative "
+                        "(h_{t+1}, h^T_x) of h, the negative (f_t, h^T_x), thus f_t has as many negatives as h_t")
     p.add_argument("--align-weight", type=float,
                    help="the weight of L_align at each horizon (align: 10). The pooled term of --query-tokens has "
                         f"{POOLED_WEIGHT:g} times this weight")
@@ -174,6 +179,11 @@ def parse_args(argv=None):
         p.error("--contrastive-weight needs --loss contrastive and --query-tokens")
     if a.representation_pair is not None and a.loss != "contrastive":
         p.error("--representation-pair needs --loss contrastive")
+    if a.forecast_negatives is not None and a.loss != "contrastive":
+        p.error("--forecast-negatives needs --loss contrastive")
+    if a.forecast_negatives == "matched" and set(a.negatives or ()) & {"forecasts", "rows"}:
+        p.error("--forecast-negatives matched has no forecasts and no rows family: --negatives selects channels, times "
+                "and series")
     given = ["--" + k.replace("_", "-") for k in TIMESTRAL_FLAGS
              if getattr(a, k) is not None and getattr(a, k) is not False]
     horizon_flags = [f"--{k.replace('_', '-')}" for k in ("horizons", "horizon_weights") if getattr(a, k) is not None]
@@ -347,7 +357,8 @@ def horizon_terms(forecasts, h, teacher, pad, args):
     terms, total = {}, h.new_zeros(())
     if args.loss == "contrastive":
         copies = L.contrastive_losses(forecasts[0], h, teacher, forecasts[1:], pad, args.tau, args.negatives,
-                                      rep_pair=args.representation_pair == "true")
+                                      rep_pair=args.representation_pair == "true",
+                                      matched=args.forecast_negatives == "matched")
         terms = {f"l_joint_d{j}": c for j, c in enumerate(copies)}
         total = horizon_sum(copies, args)
     elif args.rep_weight:
@@ -403,12 +414,13 @@ def pooled_terms(f, no_forecast, h, teacher, pad, args):
     query tokens, each token at the weight 1. The contrastive term has the weight --contrastive-weight
     (POOLED_WEIGHT by default), and L_align has POOLED_WEIGHT times --align-weight: POOLED_WEIGHT is
     the count of the horizons of our forecaster. For the CSV only, the terms also hold the parts of the
-    contrastive fraction: l_joint = l_floor + gap_forecast + gap_latent + gap_negatives."""
+    contrastive fraction: l_joint = l_floor + gap_forecast + gap_latent + gap_negatives, and the 2 sides
+    of the negatives: l_floor + gap_negatives = negatives_f + negatives_h, K = k_f + k_h."""
     terms, total = {}, h.new_zeros(())
     if args.loss == "contrastive":
         rep_pair = args.representation_pair == "true"
         copies, floor = L.contrastive_losses(f, h, teacher, [], pad, args.tau, args.negatives, no_forecast, rep_pair,
-                                             return_floor=True)
+                                             return_floor=True, matched=args.forecast_negatives == "matched")
         terms["l_joint"] = copies[0]
         total = args.contrastive_weight * terms["l_joint"]
         terms.update(L.positive_parts(f, h, teacher, pad, args.tau, no_forecast, rep_pair))   # the CSV only

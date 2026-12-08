@@ -132,13 +132,18 @@ def pooled_objective(loss, monkeypatch, *flags):
     return total, terms, h, teacher, q, active[0]
 
 
-@pytest.mark.parametrize("loss, tau, pair", [("align", None, None), ("contrastive", None, None),
-                                             ("contrastive", 2.5, None), ("contrastive", 2.5, "false")])
-def test_the_pooled_loss_is_the_mean_over_the_query_tokens(loss, tau, pair, monkeypatch):
+@pytest.mark.parametrize("loss, tau, pair, fneg", [("align", None, None, None), ("contrastive", None, None, None),
+                                                   ("contrastive", 2.5, None, None),
+                                                   ("contrastive", 2.5, "false", None),
+                                                   ("contrastive", 2.5, None, "matched")])
+def test_the_pooled_loss_is_the_mean_over_the_query_tokens(loss, tau, pair, fneg, monkeypatch):
     # The query token of patch p forecasts the teacher latent of patch p. Its terms: L_align, or the fraction of the
     # joint loss with the representation pair of patch p - 1 (not with --representation-pair false), the other times
-    # of the series, and the next query token. One row: the negatives of the anchor are all the negatives of its time.
+    # of the series of h_{p-1} (the h side), and the next query token (the f side). With --forecast-negatives matched,
+    # the f side is the other times of the series of h_p. One row: the negatives of the anchor are all the negatives
+    # of its time.
     flags = (("--tau", str(tau)) if tau else ()) + (("--representation-pair", pair) if pair else ())
+    flags += ("--forecast-negatives", fneg) if fneg else ()
     total, terms, h, teacher, q, active = pooled_objective(loss, monkeypatch, *flags)
     cos, tau = lambda a, b: F.cosine_similarity(a, b, dim=-1), tau or 0.3
     tokens = active.nonzero().view(-1).tolist()   # each patch after the first real patch, here 19 to 63
@@ -151,20 +156,34 @@ def test_the_pooled_loss_is_the_mean_over_the_query_tokens(loss, tau, pair, monk
                                    + terms["sigreg_h"])
         return
     P = 1 if pair == "false" else 2
-    fractions, cosines, gaps, floors, above = [], [], [], [], []
+    fractions, cosines, gaps, floors, above, counts, split = [], [], [], [], [], [], []
     for p in tokens:
         pairs = torch.stack([cos(q[p], teacher[p]), cos(h[p - 1], teacher[p - 1])])
         pos = pairs[:P] / tau
-        negs = [cos(h[p - 1], teacher[t]) / tau for t in range(18, 64) if t != p - 1]
-        negs += [cos(q[p + 1], q[p]) / tau] if p + 1 < 64 else []
-        log_denom = torch.logsumexp(torch.cat([pos, torch.stack(negs)]), 0)
+        negs_h = [cos(h[p - 1], teacher[t]) / tau for t in range(18, 64) if t != p - 1]
+        if fneg == "matched":
+            negs_f = [cos(q[p], teacher[t]) / tau for t in range(18, 64) if t != p]
+        else:
+            negs_f = [cos(q[p + 1], q[p]) / tau] if p + 1 < 64 else []
+        negs = torch.stack(negs_f + negs_h)
+        log_denom = torch.logsumexp(torch.cat([pos, negs]), 0)
         fractions.append(log_denom - torch.logsumexp(pos, 0))
         cosines.append(pairs)
         gaps.append(math.log(P) + 1 / tau - torch.logsumexp(pos, 0))
         floors.append(math.log1p(len(negs) * math.exp(-1 / tau) / P))
         above.append(log_denom - math.log(P * math.exp(1 / tau) + len(negs)))
+        counts.append([len(negs_f), len(negs_h)])
+        share_f = torch.exp(torch.logsumexp(negs[:len(negs_f)], 0) - torch.logsumexp(negs, 0))
+        split.append(torch.stack([share_f, 1 - share_f]) * (log_denom - math.log(P) - 1 / tau))
     assert set(terms) == {"l_joint", "cos_forecast", "cos_latent", "gap_forecast", "gap_latent", "l_floor",
-                          "gap_negatives", "sigreg_e", "sigreg_h"}
+                          "gap_negatives", "k_f", "k_h", "negatives_f", "negatives_h", "sigreg_e", "sigreg_h"}
+    k_f, k_h = torch.tensor(counts, dtype=torch.float32).mean(0)
+    assert (float(terms["k_f"]), float(terms["k_h"])) == (float(k_f), float(k_h))
+    if fneg == "matched":   # one row with no padding after the first real patch: as many negatives on each side
+        assert terms["k_f"] == terms["k_h"] == 45
+    negatives_f, negatives_h = torch.stack(split).mean(0)
+    torch.testing.assert_close(terms["negatives_f"], negatives_f, rtol=1e-5, atol=1e-6)
+    torch.testing.assert_close(terms["negatives_h"], negatives_h, rtol=1e-5, atol=1e-6)
     torch.testing.assert_close(terms["l_joint"], torch.stack(fractions).mean(), rtol=1e-5, atol=1e-6)
     cos_forecast, cos_latent = torch.stack(cosines).mean(0)
     torch.testing.assert_close(terms["cos_forecast"], cos_forecast, rtol=1e-5, atol=1e-6)
@@ -321,11 +340,13 @@ def test_the_representation_pair_needs_the_contrastive_loss(capsys):
         assert "--representation-pair needs --loss contrastive" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("flags", [[], ["--representation-pair", "false", "--ema-tau", "0"]])
+@pytest.mark.parametrize("flags", [[], ["--representation-pair", "false", "--ema-tau", "0"],
+                                   ["--forecast-negatives", "matched"]])
 def test_the_parts_of_the_losses_csv_add_up_to_l_joint(flags, tmp_path):
-    # At each step, l_joint = l_floor + gap_forecast + gap_latent + gap_negatives, to the fp32 rounding. With no
-    # representation pair, gap_latent is 0, and cos_latent stays. With --ema-tau 0, the teacher copies the student
-    # after each step: the representation pair is the trivial pair, at cosine 1.
+    # At each step, l_joint = l_floor + gap_forecast + gap_latent + gap_negatives, and negatives_f + negatives_h =
+    # l_floor + gap_negatives, to the fp32 rounding. With no representation pair, gap_latent is 0, and cos_latent stays.
+    # With --ema-tau 0, the teacher copies the student after each step: the representation pair is the trivial pair,
+    # at cosine 1.
     torch.set_num_threads(1)
     train.main(TINY + ["--loss", "contrastive", "--query-tokens", "--save-dir", str(tmp_path)] + flags)
     losses = rows(tmp_path / "t_losses.csv")
@@ -333,5 +354,7 @@ def test_the_parts_of_the_losses_csv_add_up_to_l_joint(flags, tmp_path):
     for r in losses:
         parts = [float(r[k]) for k in ("l_floor", "gap_forecast", "gap_latent", "gap_negatives")]
         assert math.isclose(sum(parts), float(r["l_joint"]), rel_tol=1e-6, abs_tol=1e-6)
-        if flags:
+        sides = float(r["negatives_f"]) + float(r["negatives_h"])
+        assert math.isclose(sides, parts[0] + parts[3], rel_tol=1e-6, abs_tol=1e-6)
+        if "--ema-tau" in flags:
             assert parts[2] == 0.0 and abs(float(r["cos_latent"]) - 1) < 1e-5

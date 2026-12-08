@@ -99,6 +99,7 @@ All our synthetic data: `--arma-ratio 0.1`. `--batch-size` counts every row of a
 | `--sigreg-e`, `--sigreg-h` | 1, 1 | the weights of SIGReg on e and on h |
 | `--tau` | 0.3 (`contrastive`), 1 (`align`) | the temperature of the contrastive fraction and of L_rep. Above 0 |
 | `--representation-pair` | `true` | `--loss contrastive` only. `true`: the representation pair (h_t, h^T_t) is in the numerator and in the denominator of the contrastive fraction. `false`: the fraction keeps the forecast pair as its only positive pair, and the negatives of all kept families. With `--ema-tau 0`, the teacher copies the student, thus the representation pair is at cosine 1: a constant term |
+| `--forecast-negatives` | `paper` | `--loss contrastive` only. The negatives of the forecast f_t (the f side) in the contrastive fraction. `paper`: the next forecasts (`forecasts`) and the keys of the other rows at the same time (`rows`). `matched`: for each negative (h_{t+1}, h^T_x) of the h side, the negative (f_t, h^T_x). Thus f_t has the families `channels`, `times` and `series` of h_{t+1}. Its positive h^T_{t+1} is not a negative, but h^T_t is. The 2 sides then have as many negatives, except at the left padding. The numerator does not change. `matched` refuses `forecasts` and `rows` in `--negatives`. It runs the series family 2 times, thus a step is slower ([Speed](#speed)). Example: `python3 train.py --arch timestral --query-tokens --loss contrastive --forecast-negatives matched` |
 | `--contrastive-weight` | 4 | `--loss contrastive --query-tokens`: the weight of the pooled contrastive term, the weight of the 4 horizons of our forecaster. `--contrastive-weight 1 --sigreg-e 0.25 --sigreg-h 0.25` gives the default loss divided by 4 |
 | `--negatives` | all 5 | the negative families to keep, a list of `channels` (the other channels of the row), `times` (the other times of the series), `series` (each time of the other series), `forecasts` (the next forecasts), `rows` (the other rows at the same time). L_rep reads the first 3 |
 | `--horizons` | 4 | our forecaster: the patches ahead that the loss forecasts. 1: the next patch only |
@@ -111,15 +112,15 @@ All our synthetic data: `--arma-ratio 0.1`. `--batch-size` counts every row of a
 each, the pinball loss at each rollout depth, fp32, no muP, a gradient clip of 1, and a guard that
 drops the rows of a step with a NaN or a gradient norm spike. It has no teacher and no latent loss,
 so it refuses `--ema-tau`, `--ema-schedule`, `--sigreg-e`, `--sigreg-h`, `--align-weight`,
-`--rep-weight`, `--contrastive-weight`, `--tau`, `--representation-pair`, `--negatives` and
-`--horizon-weights`.
+`--rep-weight`, `--contrastive-weight`, `--tau`, `--representation-pair`, `--forecast-negatives`,
+`--negatives` and `--horizon-weights`.
 
 ### Horizons, channels and the mix of terms
 
 The first 2 rows are runs of the paper (ablation row 15, and the τ = 0.3 model). The other values
 have no run of the paper. Each value has its proof of parity with the code of the paper runs (PR
-#508), except a subset of `--negatives` and `--representation-pair false`. `tests/test_negatives.py`
-and `tests/test_fraction.py` test them.
+#508), except a subset of `--negatives`, `--representation-pair false` and `--forecast-negatives
+matched`. `tests/test_negatives.py` and `tests/test_fraction.py` test them.
 
 | Run | Command |
 |---|---|
@@ -130,6 +131,7 @@ and `tests/test_fraction.py` test them.
 | L_align added to the single contrastive loss | `python3 train.py --loss contrastive --align-weight 10` |
 | The contrastive loss without the negatives of the other rows | `python3 train.py --loss contrastive --negatives channels,times,series,forecasts` |
 | The contrastive loss without the representation pair, with a teacher that copies the student | `python3 train.py --loss contrastive --ema-tau 0 --representation-pair false` |
+| The contrastive loss with the matched negatives of the forecast | `python3 train.py --loss contrastive --forecast-negatives matched` |
 
 At 1 channel the family `channels` is empty.
 
@@ -200,10 +202,17 @@ The limits:
   - `l_floor` = log(1 + K e^(-1/tau) / P): the loss with each positive pair at cosine 1 and each
     negative at cosine 0.
   - `gap_negatives` = log(denominator) - log(P e^(1/tau) + K): the negatives above that floor.
+  - `k_f` and `k_h`: K of the f side (the negatives of f_t, `--forecast-negatives`) and of the h
+    side (the negatives of h_t: `channels`, `times`, `series`). The CSV gives the means over the
+    kept anchors, thus K = `k_f` + `k_h`. With `--forecast-negatives paper`, the f side is
+    `forecasts` + `rows`.
+  - `negatives_f` and `negatives_h`: `l_floor` + `gap_negatives`, split by the share of each side
+    in the sum of the negatives of the denominator.
 
   At each step, `l_joint` = `l_floor` + `gap_forecast` + `gap_latent` + `gap_negatives`, to the
-  fp32 rounding. With `--representation-pair false`, `gap_latent` is 0. `cos_latent` stays: it is
-  the cosine of the pair that the fraction does not read.
+  fp32 rounding. Also, `negatives_f` + `negatives_h` = `l_floor` + `gap_negatives`. With
+  `--representation-pair false`, `gap_latent` is 0. `cos_latent` stays: it is the cosine of the pair
+  that the fraction does not read.
 - `--window` is a multiple of 16, with 2 patches or more. A value other than 1,024 needs
   `--arch timestral`: a save of our backbone does not hold its window.
 - With `--window`, the synthetic rows keep their shape over the longer row, as in
@@ -267,6 +276,11 @@ At 4,096 values, the new step holds about 14 GB at 256 rows (a line through 16 t
 old step about 19 GB. `score.py` does not change: its float32 pass spends its time in the float32
 products and in GluonTS, and a compiled pass gave 1.14 times the speed of a batch, less than its
 compile time on most configurations.
+
+`--forecast-negatives matched` runs the series family 2 times. At 256 rows of 4,096 values (the
+command of `timestral_w4096_tau25_cw20`), a step on an RTX 4090 takes 0.587 s in place of 0.471 s
+(+25 %). The peak GPU memory grows by 178 MiB
+(`reports/2026-12-01_timestral_backbone/results/matched_negatives/checks.txt`).
 
 ## Heads and scores
 
@@ -332,14 +346,15 @@ and 0.975, thus it changes with the levels of the head.
 python3 -m pytest tests
 ```
 
-The tests take about 50 s on a machine with a GPU (137 tests in 45.6 s on a shared RTX 4090 of elisa). `tests/test_numbers.py` trains 3 steps of a small
+The tests take about 50 s on a machine with a GPU (157 tests in 52.7 s on a shared RTX 4090 of elisa). `tests/test_numbers.py` trains 3 steps of a small
 model for each loss, then 3 steps of each head, on the CPU. It compares each value with stored numbers
 of the code of the paper runs. Then `score.py` scores each head with B4 on the corpus of the tests:
 `all_results.csv` must agree with the rows of the code before #513. The Timestral backbone with
 `--query-tokens` has stored numbers of the code of #513, for each loss, the resblock head and B4.
 `tests/test_negatives.py` checks a subset of `--negatives`. `tests/test_fraction.py` checks the
-contrastive fraction without the representation pair, `l_floor` and `gap_negatives` against a loop
-over the anchors. It also checks the count of the negatives against the count with all vectors at 0.
+contrastive fraction without the representation pair and with `--forecast-negatives matched`, and
+the parts of the negatives in the losses CSV, against a loop over the anchors. It also checks the
+count of each side against the count with all vectors at 0, and against a direct count.
 `tests/test_timestral.py` trains a small Timestral backbone, its head and its B4 forecast with each
 flag of the Timestral backbone. It also checks that the pooled loss is the mean over the query
 tokens, that a query token reads only the patches before its block, that a pass of the score gives
