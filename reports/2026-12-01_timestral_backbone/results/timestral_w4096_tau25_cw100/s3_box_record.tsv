@@ -16,3 +16,14 @@
 2026-12-07 20:58:25	manual/cf_runs/cf-513/timestral_w4096_tau25_cw100/ckpt/timestral_w4096_tau25_cw100_35k.pth
 2026-12-07 20:58:34	manual/cf_runs/cf-513/timestral_w4096_tau25_cw100/ckpt/timestral_w4096_tau25_cw100_35k_optimizer.pth
 2026-12-07 20:58:41	manual/cf_runs/cf-513/timestral_w4096_tau25_cw100/heads/timestral_w4096_tau25_cw100_25k_resblock_final.pth
+2026-12-07 21:40:14	manual/cf_runs/cf-513/timestral_w4096_tau25_cw100/ckpt/timestral_w4096_tau25_cw100_40k.pth
+2026-12-07 21:40:24	manual/cf_runs/cf-513/timestral_w4096_tau25_cw100/ckpt/timestral_w4096_tau25_cw100_40k_optimizer.pth
+2026-12-07 22:11:26	manual/cf_runs/cf-513/timestral_w4096_tau25_cw100/ckpt/timestral_w4096_tau25_cw100_45k.pth
+2026-12-07 22:11:39	manual/cf_runs/cf-513/timestral_w4096_tau25_cw100/ckpt/timestral_w4096_tau25_cw100_45k_optimizer.pth
+2026-12-07 22:52:59	manual/cf_runs/cf-513/timestral_w4096_tau25_cw100/ckpt/timestral_w4096_tau25_cw100_50k.pth
+2026-12-07 22:53:10	manual/cf_runs/cf-513/timestral_w4096_tau25_cw100/ckpt/timestral_w4096_tau25_cw100_50k_optimizer.pth
+2026-12-07 23:55:42	manual/cf_runs/cf-513/timestral_w4096_tau25_cw100/ckpt/timestral_w4096_tau25_cw100_55k.pth
+2026-12-07 23:55:51	manual/cf_runs/cf-513/timestral_w4096_tau25_cw100/ckpt/timestral_w4096_tau25_cw100_55k_optimizer.pth
+2026-12-08 00:58:17	manual/cf_runs/cf-513/timestral_w4096_tau25_cw100/ckpt/timestral_w4096_tau25_cw100_60k.pth
+2026-12-08 00:58:28	manual/cf_runs/cf-513/timestral_w4096_tau25_cw100/ckpt/timestral_w4096_tau25_cw100_60k_optimizer.pth
+2026-12-08 01:08:54	manual/cf_runs/cf-513/timestral_w4096_tau25_cw100/heads/timestral_w4096_tau25_cw100_50k_resblock_final.pth
