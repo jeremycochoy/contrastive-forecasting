@@ -126,6 +126,8 @@ At its 25k stop, the weight-100 run has a full-context GM-MASE of 0.8169 and a G
 
 At its 50k stop, the weight-100 run has a full-context GM-MASE of 0.8162 and a GM-CRPS of 0.5620, lower than its 25k scores (0.8169 and 0.5630). 50k is its best stop: its GM-MASE is 0.0007 below its 25k score, so the run does not diverge at 50k (threshold 0.0186). Against the weight-20 run at 50k, its GM-MASE is +0.0170 and its GM-CRPS is +0.0041, both within the noise. With `--context 1024`, its scores are 0.8466 GM-MASE and 0.5809 GM-CRPS. Against the weight-20 run at 50k with `--context 1024`, its GM-MASE is +0.0091 and its GM-CRPS is +0.0030, both within the noise (`results/timestral_w4096_tau25_cw100/stop_50k.md`, `results/timestral_w4096_tau25_cw100/scores.csv`).
 
+At its 75k stop, the weight-100 run has a full-context GM-MASE of 0.8221 and a GM-CRPS of 0.5687. Its GM-MASE is 0.0059 above its best stop (50k, 0.8162), within the noise threshold (0.0186), so the run does not diverge at 75k. Against the weight-20 run at 75k, its GM-MASE is +0.0341, worse beyond the noise, and its GM-CRPS is +0.0085, within the noise. With `--context 1024`, its scores are 0.8501 GM-MASE and 0.5836 GM-CRPS. Against the weight-20 run at 75k with `--context 1024`, its GM-MASE is +0.0158 and its GM-CRPS is +0.0011, both within the noise (`results/timestral_w4096_tau25_cw100/stop_75k.md`, `results/timestral_w4096_tau25_cw100/scores.csv`).
+
 ## The window 1,024 runs at their 100k stop
 
 The L_align score changes stay inside the noise thresholds from 50k to 100k. For contrastive loss tau 0.3, both scores worsen at each stop after 10k and exceed dark green (our L_align reference) from 50k onward.
@@ -246,6 +248,7 @@ Each difference is the run's score minus the mean of dark green (2 seeds) at the
 | 100 / 0.025 / 0.25, tau 2.5 | 10k | 0.8750 | 0.8773 | −0.0023 | 0.6012 | 0.6048 | −0.0036 |
 | 100 / 0.025 / 0.25, tau 2.5 | 25k | 0.8416 | 0.8568 | −0.0152 | 0.5769 | 0.5953 | −0.0184 |
 | 100 / 0.025 / 0.25, tau 2.5 | 50k | 0.8466 | 0.8689 | −0.0223 | 0.5809 | 0.6055 | −0.0246 |
+| 100 / 0.025 / 0.25, tau 2.5 | 75k | 0.8501 | 0.8837 | −0.0336 | 0.5836 | 0.6096 | −0.0260 |
 
 *Scores and differences (the run minus the reference 4 / 1 / 1) with `--context 1024`, at the same stop (`results/timestral_w4096_tau03_sigrege01/scores.csv`, `results/timestral_w4096_tau03_cw1/scores.csv`, `results/timestral_w4096_tau25_cw1/scores.csv`, `results/timestral_w4096_tau03_cw1_dk07/scores.csv`, `results/timestral_w4096_tau25_cw20/scores.csv`, `results/timestral_w4096_tau25_cw20_ema_const/scores.csv`, `results/timestral_w4096_tau25_cw20_ema0/scores.csv`, `results/timestral_w4096_tau25_cw100/scores.csv`, `results/scores.csv`).*
 
@@ -310,8 +313,8 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --ema-tau 0 --run-name timestral_w4096_tau25_cw20_ema0
 
 # code f12494bc, from step 0: the command of the weight-20 run with --contrastive-weight 100 and
-# the teacher ramp. Its last scored stop, 50k, scores 0.8162 GM-MASE and 0.5620 GM-CRPS at the
-# full context (results/timestral_w4096_tau25_cw100/stop_50k.md). The run trains since 2026-12-07
+# the teacher ramp. Its last scored stop, 75k, scores 0.8221 GM-MASE and 0.5687 GM-CRPS at the
+# full context (results/timestral_w4096_tau25_cw100/stop_75k.md). The run trains since 2026-12-07
 # on a second server, cf-513i.
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 100 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --run-name timestral_w4096_tau25_cw100
 ```
