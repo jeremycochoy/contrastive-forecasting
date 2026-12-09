@@ -156,7 +156,9 @@ At its 75k stop, the matched run has a full-context GM-MASE of 0.8140 and a GM-C
 
 At its 100k stop, the matched run has a full-context GM-MASE of 0.8163 and a GM-CRPS of 0.5606. The differences to its 75k scores (0.8140 and 0.5624) are +0.0023 and −0.0018, both within the noise. Its GM-MASE is 0.0162 above its best stop (25k, 0.8001), within the noise threshold (0.0186), so the run does not diverge at 100k. Against the weight-20 run at 100k, its GM-MASE is +0.0182 and its GM-CRPS is +0.0041, both within the noise. With `--context 1024` (0.8431 / 0.5828), its GM-MASE is +0.0015 and its GM-CRPS is +0.0026 against the weight-20 run at 100k, both within the noise. The reference has no 100k stop (`results/timestral_w4096_tau25_cw20_matched/stop_100k.md`, `results/timestral_w4096_tau25_cw20_matched/scores.csv`).
 
-At its 125k stop, the matched run has a full-context GM-MASE of 0.8282 and a GM-CRPS of 0.5641. The differences to its 100k scores (0.8163 and 0.5606) are +0.0119 and +0.0035, both within the noise. Its GM-MASE is 0.0281 above its best stop (25k, 0.8001), more than the noise threshold (0.0186), so the run diverges at 125k, the stop where the weight-20 run diverges. Against the weight-20 run at 125k, its GM-MASE is +0.0166, within the noise, and its GM-CRPS is −0.0232, better beyond the noise. With `--context 1024`, its scores are 0.8499 GM-MASE and 0.5875 GM-CRPS. Against the weight-20 run at 125k with `--context 1024`, its GM-MASE is +0.0101, within the noise, and its GM-CRPS is −0.0118, better beyond the noise. The reference has no 125k stop. The run continues to train (`results/timestral_w4096_tau25_cw20_matched/stop_125k.md`, `results/timestral_w4096_tau25_cw20_matched/scores.csv`).
+At its 125k stop, the matched run has a full-context GM-MASE of 0.8282 and a GM-CRPS of 0.5641. The differences to its 100k scores (0.8163 and 0.5606) are +0.0119 and +0.0035, both within the noise. Its GM-MASE is 0.0281 above its best stop (25k, 0.8001), more than the noise threshold (0.0186), so the run diverges at 125k, the stop where the weight-20 run diverges. Against the weight-20 run at 125k, its GM-MASE is +0.0166, within the noise, and its GM-CRPS is −0.0232, better beyond the noise. With `--context 1024`, its scores are 0.8499 GM-MASE and 0.5875 GM-CRPS. Against the weight-20 run at 125k with `--context 1024`, its GM-MASE is +0.0101, within the noise, and its GM-CRPS is −0.0118, better beyond the noise. The reference has no 125k stop (`results/timestral_w4096_tau25_cw20_matched/stop_125k.md`, `results/timestral_w4096_tau25_cw20_matched/scores.csv`).
+
+At its 150k stop, the matched run has a full-context GM-MASE of 0.8159 and a GM-CRPS of 0.5631. The differences to its 125k scores (0.8282 and 0.5641) are −0.0123 and −0.0010, both within the noise. Its GM-MASE is 0.0158 above its best stop (25k, 0.8001), within the noise threshold (0.0186), so the test finds no divergence at 150k. With `--context 1024`, its scores are 0.8457 GM-MASE and 0.5784 GM-CRPS. The differences to its 125k scores with `--context 1024` (0.8499 and 0.5875) are −0.0042 and −0.0091, both within the noise. No other run of the report has a 150k stop: the reference has none, and the weight-20 and weight-100 runs stopped right after their 145k saves. The run continues to train (`results/timestral_w4096_tau25_cw20_matched/stop_150k.md`, `results/timestral_w4096_tau25_cw20_matched/scores.csv`).
 
 ## The weight-20 run with matched negatives and no representation pair
 
@@ -370,9 +372,9 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 100 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --run-name timestral_w4096_tau25_cw100
 
 # code 3ca9ebd8, from step 0: the command of the weight-20 run plus --forecast-negatives matched.
-# Its last scored stop, 125k, scores 0.8282 GM-MASE and 0.5641 GM-CRPS at the full context, and the
-# run diverges there (results/timestral_w4096_tau25_cw20_matched/stop_125k.md). The run trains since
-# 2026-12-08 on cf-513i.
+# Its last scored stop, 150k, scores 0.8159 GM-MASE and 0.5631 GM-CRPS at the full context
+# (results/timestral_w4096_tau25_cw20_matched/stop_150k.md). The run diverges at 125k. The run trains
+# since 2026-12-08 on cf-513i.
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --forecast-negatives matched --run-name timestral_w4096_tau25_cw20_matched
 
 # code 3ca9ebd8, from step 0: the command of the matched run plus --representation-pair false
