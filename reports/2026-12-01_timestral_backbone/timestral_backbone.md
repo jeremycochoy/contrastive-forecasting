@@ -170,7 +170,7 @@ The gradient check of the expert agent runs on the 100k save of the matched run 
 
 The run started on 2026-12-09 at 14:41:01 UTC, from step 0, on cf-513j (an RTX 4090), on the code `3ca9ebd8`, at 1.66 to 1.67 steps/s in its first 10 minutes (`results/timestral_w4096_tau25_cw20_matched_norep/elisa_logs/speed_first10min_timestral_w4096_tau25_cw20_matched_norep.log`). At step 1, its `l_floor` is 0.6931 (log 2) above the control, and its `gap_latent` is 0 (`results/timestral_w4096_tau25_cw20_matched_norep/first_rows_check.txt`). The SIGReg values of step 1 differ from the control, because the CUDA random draws of one seed differ between the RTX 4090 and the RTX 5090 (`results/timestral_w4096_tau25_cw20_matched_norep/elisa_logs/rng_check_cf-513i_cf-513j.log`).
 
-In steps 901 to 1,000, its `cos_latent` is 0.25 (the control: 0.85) and its `cos_forecast` is 0.62 (the control: 0.39) (`results/timestral_w4096_tau25_cw20_matched_norep/alarm_cos_latent.txt`). The run continues to train.
+Over steps 901 to 1,000, its mean `cos_latent` is 0.25 (the control: 0.85) and its mean `cos_forecast` is 0.62 (the control: 0.39) (`results/timestral_w4096_tau25_cw20_matched_norep/alarm_cos_latent.txt`). The run continues to train.
 
 ## The window 1,024 runs at their 100k stop
 
