@@ -35,9 +35,9 @@ export HF_TOKEN=<a read token of Hugging Face>   # the stream reads Salesforce/G
 
 ### A local copy of GiftEvalPretrain
 
-With `--data-root <folder>`, the stream of `train.py` and `train_head.py` reads a local copy of the dataset,
-not the Hub. Download the copy at the revision of the package index `gift_pretrain_index.json.gz`, in the
-high-performance mode of Xet:
+With `--data-root <folder>`, the stream of `train.py` and `train_head.py` reads a local copy of the dataset.
+Download the copy at the revision of the package index `gift_pretrain_index.json.gz`, in the high-performance
+mode of Xet:
 
 ```bash
 HF_XET_HIGH_PERFORMANCE=1 HF_TOKEN=<token> hf download Salesforce/GiftEvalPretrain --repo-type dataset \
