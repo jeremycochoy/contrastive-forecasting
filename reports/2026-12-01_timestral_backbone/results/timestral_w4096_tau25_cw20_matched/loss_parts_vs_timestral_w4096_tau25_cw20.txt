@@ -1,6 +1,6 @@
-timestral_w4096_tau25_cw20_matched: 61740 steps (1 to 61740); weights c 20, w_e 0.025, w_h 0.25; largest |loss - (c x l_joint + w_e x sigreg_e + w_h x sigreg_h)| over all steps: 4.55e-05
+timestral_w4096_tau25_cw20_matched: 87456 steps (1 to 87456); weights c 20, w_e 0.025, w_h 0.25; largest |loss - (c x l_joint + w_e x sigreg_e + w_h x sigreg_h)| over all steps: 4.55e-05
 timestral_w4096_tau25_cw20: 145104 steps (1 to 145104); weights c 20, w_e 0.025, w_h 0.25; largest |loss - (c x l_joint + w_e x sigreg_e + w_h x sigreg_h)| over all steps: 4.56e-05
-Means over the steps of each range, up to step 61740 (the last step of both runs):
+Means over the steps of each range, up to step 87456 (the last step of both runs):
           steps |                                run |     loss | c x l_joint | w_e x SIGReg(e) | w_h x SIGReg(h) |  l_joint | SIGReg(e) | SIGReg(h)
          1-1000 | timestral_w4096_tau25_cw20_matched |  315.024 |     313.890 |           0.775 |          0.3601 |  15.6945 |    30.987 |    1.4403
          1-1000 |         timestral_w4096_tau25_cw20 |  300.507 |     299.324 |           0.775 |          0.4072 |  14.9662 |    31.005 |    1.6288
@@ -22,5 +22,7 @@ Means over the steps of each range, up to step 61740 (the last step of both runs
     40001-50000 |         timestral_w4096_tau25_cw20 |  298.984 |     298.832 |           0.092 |          0.0599 |  14.9416 |     3.689 |    0.2396
     50001-60000 | timestral_w4096_tau25_cw20_matched |  312.766 |     312.614 |           0.093 |          0.0592 |  15.6307 |     3.739 |    0.2368
     50001-60000 |         timestral_w4096_tau25_cw20 |  298.901 |     298.751 |           0.094 |          0.0559 |  14.9376 |     3.760 |    0.2235
-    60001-61740 | timestral_w4096_tau25_cw20_matched |  312.721 |     312.571 |           0.093 |          0.0569 |  15.6285 |     3.724 |    0.2275
-    60001-61740 |         timestral_w4096_tau25_cw20 |  298.852 |     298.704 |           0.094 |          0.0541 |  14.9352 |     3.760 |    0.2162
+    60001-75000 | timestral_w4096_tau25_cw20_matched |  312.723 |     312.576 |           0.093 |          0.0549 |  15.6288 |     3.703 |    0.2195
+    60001-75000 |         timestral_w4096_tau25_cw20 |  298.767 |     298.622 |           0.093 |          0.0518 |  14.9311 |     3.725 |    0.2073
+    75001-87456 | timestral_w4096_tau25_cw20_matched |  312.613 |     312.469 |           0.092 |          0.0512 |  15.6235 |     3.685 |    0.2048
+    75001-87456 |         timestral_w4096_tau25_cw20 |  298.985 |     298.843 |           0.093 |          0.0486 |  14.9422 |     3.728 |    0.1944
