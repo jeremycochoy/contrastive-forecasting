@@ -152,6 +152,8 @@ At its 25k stop, the matched run has a full-context GM-MASE of 0.8001 and a GM-C
 
 At its 50k stop, the matched run has a full-context GM-MASE of 0.8184 and a GM-CRPS of 0.5700, higher than its 25k scores (0.8001 and 0.5525). Its GM-MASE is 0.0183 above its best stop (25k, 0.8001), within the noise threshold (0.0186), so the run does not diverge at 50k. Its GM-CRPS is 0.0175 above its 25k score, more than the threshold (0.0105). Against the weight-20 run at 50k, its GM-MASE is +0.0192 and its GM-CRPS is +0.0121, both worse beyond the noise. With `--context 1024`, its scores are 0.8480 GM-MASE and 0.5849 GM-CRPS. Against the weight-20 run at 50k with `--context 1024`, its GM-MASE is +0.0105 and its GM-CRPS is +0.0070, both within the noise (`results/timestral_w4096_tau25_cw20_matched/stop_50k.md`, `results/timestral_w4096_tau25_cw20_matched/scores.csv`).
 
+At its 75k stop, the matched run has a full-context GM-MASE of 0.8140 and a GM-CRPS of 0.5624, lower than its 50k scores (0.8184 and 0.5700), both within the noise. Its GM-MASE is 0.0139 above its best stop (25k, 0.8001), within the noise threshold (0.0186), so the run does not diverge at 75k. Against the weight-20 run at 75k, its GM-MASE is +0.0260, worse beyond the noise, and its GM-CRPS is +0.0022, within the noise. With `--context 1024`, its scores are 0.8471 GM-MASE and 0.5803 GM-CRPS. Against the weight-20 run at 75k with `--context 1024`, its GM-MASE is +0.0128 and its GM-CRPS is −0.0022, both within the noise (`results/timestral_w4096_tau25_cw20_matched/stop_75k.md`, `results/timestral_w4096_tau25_cw20_matched/scores.csv`).
+
 ## The window 1,024 runs at their 100k stop
 
 The L_align score changes stay inside the noise thresholds from 50k to 100k. For contrastive loss tau 0.3, both scores worsen at each stop after 10k and exceed dark green (our L_align reference) from 50k onward.
@@ -276,6 +278,7 @@ Each difference is the run's score minus the mean of dark green (2 seeds) at the
 | 20 / 0.025 / 0.25, tau 2.5, matched negatives | 10k | 0.8611 | 0.8773 | −0.0162 | 0.5905 | 0.6048 | −0.0143 |
 | 20 / 0.025 / 0.25, tau 2.5, matched negatives | 25k | 0.8326 | 0.8568 | −0.0242 | 0.5719 | 0.5953 | −0.0234 |
 | 20 / 0.025 / 0.25, tau 2.5, matched negatives | 50k | 0.8480 | 0.8689 | −0.0209 | 0.5849 | 0.6055 | −0.0206 |
+| 20 / 0.025 / 0.25, tau 2.5, matched negatives | 75k | 0.8471 | 0.8837 | −0.0366 | 0.5803 | 0.6096 | −0.0293 |
 
 *Scores and differences (the run minus the reference 4 / 1 / 1) with `--context 1024`, at the same stop (`results/timestral_w4096_tau03_sigrege01/scores.csv`, `results/timestral_w4096_tau03_cw1/scores.csv`, `results/timestral_w4096_tau25_cw1/scores.csv`, `results/timestral_w4096_tau03_cw1_dk07/scores.csv`, `results/timestral_w4096_tau25_cw20/scores.csv`, `results/timestral_w4096_tau25_cw20_ema_const/scores.csv`, `results/timestral_w4096_tau25_cw20_ema0/scores.csv`, `results/timestral_w4096_tau25_cw100/scores.csv`, `results/timestral_w4096_tau25_cw20_matched/scores.csv`, `results/scores.csv`).*
 
@@ -346,8 +349,8 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 100 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --run-name timestral_w4096_tau25_cw100
 
 # code 3ca9ebd8, from step 0: the command of the weight-20 run plus --forecast-negatives matched.
-# Its last scored stop, 50k, scores 0.8184 GM-MASE and 0.5700 GM-CRPS at the full context
-# (results/timestral_w4096_tau25_cw20_matched/stop_50k.md). The run trains since 2026-12-08 on cf-513i.
+# Its last scored stop, 75k, scores 0.8140 GM-MASE and 0.5624 GM-CRPS at the full context
+# (results/timestral_w4096_tau25_cw20_matched/stop_75k.md). The run trains since 2026-12-08 on cf-513i.
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --forecast-negatives matched --run-name timestral_w4096_tau25_cw20_matched
 ```
 
