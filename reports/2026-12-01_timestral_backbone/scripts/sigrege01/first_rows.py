@@ -54,6 +54,7 @@ def main():
     err_id = max(abs(float(r["l_joint"]) - sum(float(r[p]) for p in PARTS)) for r in new)
     print("largest |loss - (%g x l_joint + %g x sigreg_e + %g x sigreg_h)|: %.3g" % (c, e, h, err_loss))
     print("largest |l_joint - (l_floor + gap_forecast + gap_latent + gap_negatives)|: %.3g" % err_id)
+    print("largest |gap_latent|: %.3g (0 with --representation-pair false)" % max(abs(float(r["gap_latent"])) for r in new))
     bad = sum(1 for r in new for k in COLS[:-1] if not math.isfinite(float(r[k])))
     print("non-finite values in %d columns: %d" % (len(COLS) - 1, bad))
     for k in ("cos_forecast", "cos_latent"):

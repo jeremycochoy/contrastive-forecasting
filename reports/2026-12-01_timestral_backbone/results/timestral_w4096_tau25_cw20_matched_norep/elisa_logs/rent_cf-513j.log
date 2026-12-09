@@ -1,0 +1,4 @@
+14:10:08 try 1: no 1-GPU offer of machine 147270 (end date 2 days away, CUDA 13.0, download cost 0.001 USD/GB)
+14:10:30 try 2: no 1-GPU offer of machine 147270 (end date 2 days away, CUDA 13.0, download cost 0.001 USD/GB)
+14:10:52 try 3: offer 64862458
+Error: Instance 64941312 did not reach 'running' (reason: doa). Check with vastrun-status; clean up with vastrun-destroy 64941312 --force.

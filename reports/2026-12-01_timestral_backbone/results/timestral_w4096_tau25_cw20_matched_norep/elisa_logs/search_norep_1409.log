@@ -1,0 +1,14 @@
+2026-12-09T14:09:25Z 100 offers, 1 pass (dph <= 0.75, download <= 0.001 USD/GB, CUDA 13, end date 2 days, rel 0.98, 12 CPUs, 50 GB)
+ 64862458 m147270 4090     Indonesia, ID          dph 0.401 dl$/GB 0.00000 down    725 cpu 32.0 ram   63 rel 0.990 days 181
+2026-12-09T14:09:42Z 11 pass the wide filters (download <= 0.004, CUDA 12.8, rel 0.97); effective = dph + 160 GB/h x download price
+ 64862458 m147270 4090 Indonesia, ID        dph 0.401 dl$/GB 0.0000 eff 0.402 down    725 cpu 32.0 ram   63 rel 0.990 cuda 13.2 days 181
+ 58141488 m102270 4090 Montana, US          dph 0.435 dl$/GB 0.0013 eff 0.644 down    445 cpu 12.0 ram   63 rel 0.975 cuda 13.2 days 37
+ 62515049 m57509  4090 Poland, PL           dph 0.362 dl$/GB 0.0026 eff 0.779 down   1266 cpu 24.0 ram   31 rel 0.990 cuda 13.0 days 16
+ 61073994 m154968 5090 Taiwan, TW           dph 0.593 dl$/GB 0.0013 eff 0.801 down    348 cpu 14.0 ram   31 rel 0.996 cuda 13.0 days 37
+ 63930980 m16356  4090 South Korea, KR      dph 0.401 dl$/GB 0.0026 eff 0.818 down    849 cpu 14.0 ram   31 rel 0.998 cuda 13.3 days 22
+ 63175881 m141700 4090 Texas, US            dph 0.405 dl$/GB 0.0026 eff 0.821 down  32435 cpu 32.0 ram  126 rel 0.998 cuda 13.2 days 365
+ 64532379 m138228 4090 Malaysia, MY         dph 0.428 dl$/GB 0.0026 eff 0.845 down    916 cpu 18.3 ram   72 rel 0.994 cuda 13.0 days 29
+ 36643057 m67876  4090 United Kingdom, GB   dph 0.470 dl$/GB 0.0026 eff 0.887 down   7922 cpu 20.0 ram   63 rel 0.991 cuda 13.4 days 112
+ 63429006 m17066  5090 Pennsylvania, US     dph 0.601 dl$/GB 0.0026 eff 1.018 down    707 cpu 16.0 ram   63 rel 0.994 cuda 13.2 days 23
+ 61892911 m113569 5090 Illinois, US         dph 0.615 dl$/GB 0.0039 eff 1.240 down    880 cpu 20.0 ram   38 rel 0.988 cuda 13.2 days 14
+ 61868604 m56143  5090 Florida, US          dph 0.702 dl$/GB 0.0035 eff 1.263 down   2293 cpu 21.3 ram   82 rel 0.988 cuda 13.2 days 16

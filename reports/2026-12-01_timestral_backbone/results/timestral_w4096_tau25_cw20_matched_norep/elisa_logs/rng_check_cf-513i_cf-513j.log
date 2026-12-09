@@ -1,0 +1,2 @@
+NVIDIA GeForce RTX 5090 | cuda randn sum -1252.122070 first [-0.924662, -0.425344, -2.643846] | cpu randn sum -1237.817871
+NVIDIA GeForce RTX 4090 | cuda randn sum -1435.791016 first [-0.924662, -0.425344, -2.643846] | cpu randn sum -1237.818237
