@@ -172,6 +172,8 @@ The run started on 2026-12-09 at 14:41:01 UTC, from step 0, on cf-513j (an RTX 4
 
 Over steps 901 to 1,000, its mean `cos_latent` is 0.25 (the control: 0.85) and its mean `cos_forecast` is 0.62 (the control: 0.39) (`results/timestral_w4096_tau25_cw20_matched_norep/alarm_cos_latent.txt`). The run continues to train.
 
+At its 10k stop, the run with no representation pair has a full-context GM-MASE of 0.8246 and a GM-CRPS of 0.5690. Against the matched run at 10k, its control, its GM-MASE is −0.0096 and its GM-CRPS is +0.0026, both within the noise. With `--context 1024`, its scores are 0.8508 GM-MASE and 0.5867 GM-CRPS. Against the matched run at 10k with `--context 1024`, its GM-MASE is −0.0103 and its GM-CRPS is −0.0038, both within the noise (`results/timestral_w4096_tau25_cw20_matched_norep/stop_10k.md`, `results/timestral_w4096_tau25_cw20_matched_norep/scores.csv`). Over the steps 15,001 to 19,290, its mean SIGReg on h is 0.085, against 0.373 for the control (`results/timestral_w4096_tau25_cw20_matched_norep/loss_parts_vs_timestral_w4096_tau25_cw20_matched.txt`).
+
 ## The window 1,024 runs at their 100k stop
 
 The L_align score changes stay inside the noise thresholds from 50k to 100k. For contrastive loss tau 0.3, both scores worsen at each stop after 10k and exceed dark green (our L_align reference) from 50k onward.
@@ -297,8 +299,9 @@ Each difference is the run's score minus the mean of dark green (2 seeds) at the
 | 20 / 0.025 / 0.25, tau 2.5, matched negatives | 25k | 0.8326 | 0.8568 | −0.0242 | 0.5719 | 0.5953 | −0.0234 |
 | 20 / 0.025 / 0.25, tau 2.5, matched negatives | 50k | 0.8480 | 0.8689 | −0.0209 | 0.5849 | 0.6055 | −0.0206 |
 | 20 / 0.025 / 0.25, tau 2.5, matched negatives | 75k | 0.8471 | 0.8837 | −0.0366 | 0.5803 | 0.6096 | −0.0293 |
+| 20 / 0.025 / 0.25, tau 2.5, matched negatives, no representation pair | 10k | 0.8508 | 0.8773 | −0.0265 | 0.5867 | 0.6048 | −0.0181 |
 
-*Scores and differences (the run minus the reference 4 / 1 / 1) with `--context 1024`, at the same stop (`results/timestral_w4096_tau03_sigrege01/scores.csv`, `results/timestral_w4096_tau03_cw1/scores.csv`, `results/timestral_w4096_tau25_cw1/scores.csv`, `results/timestral_w4096_tau03_cw1_dk07/scores.csv`, `results/timestral_w4096_tau25_cw20/scores.csv`, `results/timestral_w4096_tau25_cw20_ema_const/scores.csv`, `results/timestral_w4096_tau25_cw20_ema0/scores.csv`, `results/timestral_w4096_tau25_cw100/scores.csv`, `results/timestral_w4096_tau25_cw20_matched/scores.csv`, `results/scores.csv`).*
+*Scores and differences (the run minus the reference 4 / 1 / 1) with `--context 1024`, at the same stop (`results/timestral_w4096_tau03_sigrege01/scores.csv`, `results/timestral_w4096_tau03_cw1/scores.csv`, `results/timestral_w4096_tau25_cw1/scores.csv`, `results/timestral_w4096_tau03_cw1_dk07/scores.csv`, `results/timestral_w4096_tau25_cw20/scores.csv`, `results/timestral_w4096_tau25_cw20_ema_const/scores.csv`, `results/timestral_w4096_tau25_cw20_ema0/scores.csv`, `results/timestral_w4096_tau25_cw100/scores.csv`, `results/timestral_w4096_tau25_cw20_matched/scores.csv`, `results/timestral_w4096_tau25_cw20_matched_norep/scores.csv`, `results/scores.csv`).*
 
 | Run | 4 × contrastive loss | Weighted SIGReg on e | Weighted SIGReg on h |
 |---|---|---|---|
@@ -373,7 +376,9 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --forecast-negatives matched --run-name timestral_w4096_tau25_cw20_matched
 
 # code 3ca9ebd8, from step 0: the command of the matched run plus --representation-pair false
-# (the order of the user of 2026-12-09 14:11:55 UTC). The run trains since 2026-12-09 on cf-513j.
+# (the order of the user of 2026-12-09 14:11:55 UTC). Its last scored stop, 10k, scores 0.8246 GM-MASE
+# and 0.5690 GM-CRPS at the full context (results/timestral_w4096_tau25_cw20_matched_norep/stop_10k.md).
+# The run trains since 2026-12-09 on cf-513j.
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --forecast-negatives matched --representation-pair false --run-name timestral_w4096_tau25_cw20_matched_norep
 ```
 

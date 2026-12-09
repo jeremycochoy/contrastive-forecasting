@@ -26,7 +26,9 @@ other and against the 4 other hues of the scores figure:
   against #257de0 (7.5): the line style and the own marker of each of these runs carry
   the difference
 (results/palette_w4096_weights.txt). The 5 tau 2.5 runs with a dashed line and the
-matched-negatives run with a dash-dot line each have their own marker.
+matched-negatives run with a dash-dot line each have their own marker. The run with no
+representation pair reuses #cc33cc, the hue of its control, with its own marker and a
+dotted line: no 14th hue clears 15 against the 13 hues (results/palette_w4096_weights.txt).
 """
 import sys
 from pathlib import Path
@@ -65,6 +67,8 @@ LINES = [  # (scores csv, run, legend name, hue, marker, line style)
      "100 / 0.025 / 0.25, tau 2.5", "#225588", "P", "--"),
     (RES / "timestral_w4096_tau25_cw20_matched" / "scores.csv", "timestral_w4096_tau25_cw20_matched",
      "20 / 0.025 / 0.25, tau 2.5, matched negatives", "#cc33cc", "o", "-."),
+    (RES / "timestral_w4096_tau25_cw20_matched_norep" / "scores.csv", "timestral_w4096_tau25_cw20_matched_norep",
+     "20 / 0.025 / 0.25, tau 2.5, matched negatives,\nno representation pair", "#cc33cc", "^", ":"),
 ]
 PARTS = [  # (results folder, file stem, weights, tau, panel title, the switch line of the reference)
     ("run6", "timestral_w4096_tau03", (4, 1, 1), 0.3, "4 / 1 / 1 (reference)", True),
