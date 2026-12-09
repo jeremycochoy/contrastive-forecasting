@@ -30,7 +30,7 @@ def test_the_xet_download_reads_the_revision_of_the_index():
     assert words[words.index("download") + 1] == data.HF_REPO
     assert (flags["--repo-type"], flags["--revision"]) == ("dataset", index["revision"])
     assert "HF_XET_HIGH_PERFORMANCE=1" in words and "--local-dir" in flags
-    # hf download skips the files that match an --exclude pattern with this function.
+    # hf download uses this function to apply the patterns of --exclude.
     excludes = [pattern for flag, pattern in zip(words, words[1:]) if flag == "--exclude"]
     paths = [file[0] for source in index["sources"].values() for file in source["files"]]
     assert list(filter_repo_objects(paths, ignore_patterns=excludes)) == paths

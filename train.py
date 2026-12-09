@@ -155,7 +155,8 @@ def parse_args(argv=None):
                    help="more steps with a numbered save <run>_<k>k.pth, one in each block of 1,000 steps")
     p.add_argument("--log-every", type=int, default=200)
     p.add_argument("--resume", help="a numbered save; its _optimizer.pth must exist")
-    p.add_argument("--data-root", help="a local copy of GiftEvalPretrain (tests)")
+    p.add_argument("--data-root", help="a local copy of GiftEvalPretrain that the stream reads in place of the Hub "
+                                       "(README.md gives the download)")
     p.add_argument("--data-index", help="the record-batch index of --data-root")
     a = p.parse_args(argv)
     given = ["--" + k.replace("_", "-") for k in TIMESTRAL_FLAGS
