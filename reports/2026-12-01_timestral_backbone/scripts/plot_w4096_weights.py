@@ -28,7 +28,7 @@ other and against the 4 other hues of the scores figure:
 (results/palette_w4096_weights.txt). The 5 tau 2.5 runs with a dashed line and the
 matched-negatives run with a dash-dot line each have their own marker. The run with no
 representation pair reuses #cc33cc, the hue of its control, with its own marker and a
-dotted line: no 14th hue clears 15 against the 13 hues (results/palette_w4096_weights.txt).
+dotted line: the 2 runs are one family (results/palette_w4096_weights.txt).
 """
 import sys
 from pathlib import Path

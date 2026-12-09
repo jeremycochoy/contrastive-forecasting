@@ -99,4 +99,4 @@ Every pair clears the normal floor 15. Every pair clears the CVD floor 8, except
 the line style (dashed, or dash-dot for the matched-negatives run) and the own marker of each run
 carry the difference. The preview hue #00a0c8 failed against #257de0 (normal 11.1)
 and is not used. Each run also has its own marker, and the 5 tau 2.5 runs also have a dashed line.
-The run with no representation pair also uses #cc33cc, the hue of its control (the matched run), because no 14th hue clears the normal floor 15 against the 13 hues (the best hue that is not black reaches 13.9): the 2 runs are one family in one hue, told apart by the marker (^ against o) and the line style (dotted against dash-dot).
+The run with no representation pair also uses #cc33cc, the hue of its control (the matched run): the 2 runs are one family (the run and its control) in one hue, told apart by the marker (^ against o) and the line style (dotted against dash-dot).
