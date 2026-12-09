@@ -33,6 +33,22 @@ pip install --uploaded-prior-to=P7D torch numpy pandas scipy pyarrow huggingface
 export HF_TOKEN=<a read token of Hugging Face>   # the stream reads Salesforce/GiftEvalPretrain
 ```
 
+### A local copy of GiftEvalPretrain
+
+With `--data-root <folder>`, the stream of `train.py` and `train_head.py` reads a local copy of the dataset.
+Download the copy at the revision of the package index `gift_pretrain_index.json.gz`, in the high-performance
+mode of Xet:
+
+```bash
+HF_XET_HIGH_PERFORMANCE=1 HF_TOKEN=<token> hf download Salesforce/GiftEvalPretrain --repo-type dataset \
+  --revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874 --local-dir <folder> --max-workers 8 \
+  --exclude "*/cache-*.arrow"
+```
+
+On a rented machine of timestral-reproduction, this mode with 8 workers increased the download speed from
+47 MB/s to 230 MB/s. The copy holds 924 GB. `--exclude` skips 6 cache files (51 GB) that the index does not
+read. The byte offsets of the index are correct for this revision only.
+
 ## Train a backbone
 
 `python3 train.py` trains the default recipe: our model (width 320, 6 encoder and 6 forecaster
@@ -327,6 +343,8 @@ one B4 pass and the cut of the context.
 the attention runs a fused kernel on the CPU and on a GPU. `tests/test_defaults.py` checks the
 defaults and the paper commands.
 `tests/test_score.py` checks the terms of `summary.txt`.
+`tests/test_local_copy.py` checks that the download of a local copy reads the revision of the package index,
+and each file of the index.
 `tests/test_speed.py` measures the steps per second of the default model on a GPU: it takes about
 1,400 MiB of GPU memory for 3 s. It also checks the fast step of `--arch timestral`: no wait for the
 GPU in its forward and backward, the same forecast blocks, the same values in the losses CSV, a

@@ -69,7 +69,8 @@ def parse_args(argv=None):
     p.add_argument("--save-every", type=int, default=5000)
     p.add_argument("--log-every", type=int, default=500)
     p.add_argument("--resume", help="a numbered save; its _optimizer.pth must exist")
-    p.add_argument("--data-root", help="a local copy of GiftEvalPretrain (tests)")
+    p.add_argument("--data-root", help="a local copy of GiftEvalPretrain that the stream reads in place of the Hub "
+                                       "(README.md gives the download)")
     p.add_argument("--data-index", help="the record-batch index of --data-root")
     p.add_argument("--compile", choices=("true", "false"), default="true",
                    help="on a GPU: torch.compile of the resblock or linear head and of the layers of a Timestral "
