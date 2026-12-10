@@ -259,7 +259,7 @@ def query_pass(backbone, h, pad, x, x_norm, keep, first=None, series=None):
     """([q], [(values, keep)]): one pass of random forecast blocks of the frozen backbone with the
     query tokens, as in its training (TimestralBackbone.tiled_queries). q [B, T, H]: the query token
     of each patch, which the head decodes into the values of its patch (query_targets). ``pad``
-    [B, T, 1]: the patches of left padding. ``first``: a HostCopy of their first real patches.
+    [B, T, 1]: the patches of left padding. ``first``: a HostCopy of M.first_patches.
     ``series`` (--covariates): the rows of a series share their blocks, and the loss reads the
     target rows only."""
     q, anchor, active = backbone.tiled_queries(h, pad[:, :, 0], first, series)
@@ -433,7 +433,7 @@ def main(argv=None):
             pad_mask = backbone.rev_norm.pad_mask
             pad = M.patch_padding(pad_mask, P)
             # The CPU draws the forecast blocks from the first real patches: their copy starts before the pass.
-            first = M.HostCopy(TB.first_real(pad[:, :, 0])) if backbone.query_tokens else None
+            first = M.HostCopy(M.first_patches(pad[:, :, 0], series)) if backbone.query_tokens else None
             f, h = frozen_latents(backbone, x_norm, freq_ids, seas_ids,
                                   len(x) if args.head == "attention" else PASS_ROWS, pad_mask, series)
             if backbone.query_tokens:

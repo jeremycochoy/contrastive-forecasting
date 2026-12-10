@@ -269,7 +269,9 @@ with and without the flag. With the flag:
 - The variate attention reads the rows of the series, with the mask of the released code
   (`variate_firewall` with the target rows): a past covariate row reads no target row. This
   applies in the student, in the teacher and in the query stream. The rows of a series share their
-  forecast blocks. If not, a target reads covariate values from inside its block.
+  forecast blocks. If not, a target reads covariate values from inside its block. The blocks start
+  after the first real patch of the series. A row of zeros only does not move this start, as in the
+  released code (`group_first_observed_patch`).
 - A past covariate row is no anchor of L_align: the score reads no forecast of a covariate. It
   stays in L_rep and in SIGReg on e and on h, and its teacher keys stay negatives of the other
   rows. The other rows of its series are in the `series` family. The `channels` family is empty.
@@ -442,7 +444,10 @@ series, one start, the roles), the padding rows, the share of the past covariate
 index, the batches of before with no flag, the variate mask, and the leak test: the gradient of the
 forecasts of a target block to the covariate values from the start of that block on is 0. It also
 checks the anchors of L_align, the constant positive of L_rep against a direct computation, a
-training, the head, and the multivariate score of a series with a covariate.
+training, the head, and the multivariate score of a series with a covariate. It also checks 4
+special conditions. A padding row gets no loss and no gradient. A row of zeros only does not move
+the start of the blocks of its series. The query tokens of a row that starts after its series are
+finite. A mixup step keeps the rows, the roles and the series ids of the draws.
 `tests/test_speed.py` measures the steps per second of the default model on a GPU: it takes about
 1,400 MiB of GPU memory for 3 s. It also checks the fast step of `--arch timestral`: no wait for the
 GPU in its forward and backward, the same forecast blocks, the same values in the losses CSV, a

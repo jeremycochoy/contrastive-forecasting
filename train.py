@@ -360,7 +360,7 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, s
         x_norm, start, no_target = model.rev_norm(x), model.rev_norm.start_mask, None
     zero_pad = M.patch_padding(model.rev_norm.pad_mask, model.W)
     # The CPU draws the forecast blocks from the first real patches: their copy starts here, before the forward.
-    first = M.HostCopy(TB.first_real(rows_of(zero_pad))) if model.query_tokens else None
+    first = M.HostCopy(M.first_patches(rows_of(zero_pad), series)) if model.query_tokens else None
     xr = model.inputs(x_norm, freq_ids, seas_ids, freq_embs, seas_embs, pad=model.rev_norm.pad_mask)
     f, h, e = model(xr, zero_pad) if series is None else model(xr, zero_pad, series)
     teacher = model.teacher(xr, zero_pad) if series is None else model.teacher(xr, zero_pad, series)
@@ -426,8 +426,8 @@ def query_forecasts(model, h, zero_pad, first=None, series=None):
     after the first real patch. It forecasts the latent of its patch from the patches before its
     block. f [B, T, C, H] at patch t is the query token of patch t + 1: thus the losses pair it with
     the teacher latent of patch t + 1, as the forecast f_t of our forecaster. no_forecast [B, T, C]:
-    the patches t with no query token at patch t + 1. ``first``: a HostCopy of the first real patch
-    of each row (tiled_queries). ``series`` (--covariates, C = 1): the M.Series of the rows. Each
+    the patches t with no query token at patch t + 1. ``first``: a HostCopy of M.first_patches
+    (tiled_queries). ``series`` (--covariates, C = 1): the M.Series of the rows. Each
     patch of a past covariate row has no forecast: the released rule, the score reads no forecast
     of a covariate."""
     B, T, C, H = h.shape

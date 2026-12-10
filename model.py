@@ -563,11 +563,20 @@ class Series:
 
     def blocks(self, start, T, K):
         """(anchor, active), each [N, T] on the CPU: the forecast blocks of TB.sample_blocks, one draw for each
-        series, which starts after the first real patch of its rows (``start`` [N], the patch after the first real
-        patch of each row)."""
+        series, which starts after the first real patch of its rows. ``start`` [N]: first_patches + 1, the patch
+        after the first real patch of each row, and T + 1 for a row of padding only. Thus a series of padding rows
+        only has no block."""
         first = torch.full((self.count,), T, dtype=start.dtype).scatter_reduce(0, self.inverse, start, "amin")
         anchor, active = TB.sample_blocks(first, T, K)
         return anchor[self.inverse], active[self.inverse]
+
+
+def first_patches(pad, series=None):
+    """[N]: the first real patch of each row (TB.first_real), after which tiled_queries draws the forecast blocks.
+    With ``series``, a row of padding only gives T: thus it does not move the start of its series (Series.blocks), as
+    the released group_first_observed_patch ignores a row with no observed value. ``pad`` [N, T]."""
+    first = TB.first_real(pad)
+    return first if series is None else torch.where(pad.all(dim=1), pad.shape[1], first)
 
 
 class TimestralStack(nn.Module):
@@ -744,10 +753,10 @@ class TimestralBackbone(Backbone):
         forecast blocks of 1 to ``block_size`` patches tile each row from the patch after its first
         real patch (TB.sample_blocks). h [N, T, H]: the latents of the encoder, pad [N, T]: the
         patches of left padding. q: the output of the query token of each patch, active: the
-        patches in a block. ``first``: a HostCopy of TB.first_real(pad), made before. With it, the
-        draw on the CPU does not wait for the GPU. ``series``: the rows of a series share their
-        blocks (Series.blocks), else a target reads covariate values from inside its block."""
-        start = (TB.first_real(pad) if first is None else first.get()) + 1
+        patches in a block. ``first``: a HostCopy of first_patches(pad, series), made before. With
+        it, the draw on the CPU does not wait for the GPU. ``series``: the rows of a series share
+        their blocks (Series.blocks), else a target reads covariate values from inside its block."""
+        start = (first_patches(pad, series) if first is None else first.get()) + 1
         draw = TB.sample_blocks(start, h.shape[1], self.block_size) if series is None else series.blocks(
             start.cpu(), h.shape[1], self.block_size)
         anchor, active = (to_device(t, h.device) for t in draw)

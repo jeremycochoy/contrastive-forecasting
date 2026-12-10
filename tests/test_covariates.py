@@ -242,6 +242,46 @@ def test_the_rows_of_a_series_share_their_forecast_blocks():
     assert active[1].tolist() == [False] + [True] * 7    # the blocks of the series start after its first patch
 
 
+def test_a_row_of_zeros_only_does_not_move_the_start_of_its_series(monkeypatch):
+    """The released group_first_observed_patch ignores a row with no observed value. Thus the blocks of a series with
+    a target row that starts at patch 5 and a covariate row of zeros only start after patch 5, as the blocks of the
+    same target alone. This applies in a training step (latent_objective) and in tiled_queries alone."""
+    t, c = data.ROLE_TARGET, data.ROLE_PAST_COV
+    model = tiny_backbone().train()
+    x = torch.randn(3, 128, 1).cumsum(1) + 10.0
+    x[0, :80] = 0.0                                       # the target starts at patch 5
+    x[1] = 0.0                                            # its covariate: zeros only
+    x[2] = x[0]                                           # the same target, alone in its series
+    series = series_of([0, 0, 1], [t, c, t])
+    after_patch_5 = [False] * 6 + [True] * 2
+    blocks, sample = [], TB.sample_blocks
+    monkeypatch.setattr(TB, "sample_blocks", lambda *a, **k: blocks.append(sample(*a, **k)) or blocks[-1])
+    ids = torch.zeros(3, dtype=torch.long)
+    args = train.parse_args(["--arch", "timestral", "--query-tokens", "--covariates"])
+    train.latent_objective(model, x, ids, ids, None, None, args, series)
+    (_, active), = blocks                                 # one row for each series
+    assert active.tolist() == [after_patch_5] * 2
+    h, pad = latents(model, x, series)
+    assert model.tiled_queries(h, pad, series=series)[2].tolist() == [after_patch_5] * 3
+
+
+def test_the_query_tokens_of_a_row_that_starts_after_its_series_are_finite():
+    """The blocks of a series start after the first real patch of its first row. Thus a row that starts after it has
+    query tokens before its own first real patch, with no valid key in its row. Their outputs and gradients are
+    finite, and so are those of the rows that read them."""
+    model = tiny_backbone()
+    x = torch.randn(3, 128, 1).cumsum(1) + 10.0
+    x[1, :48] = 0.0                                       # a target that starts at patch 3
+    x[2, :80] = 0.0                                       # a covariate that starts at patch 5
+    series = series_of([0, 0, 0], [data.ROLE_TARGET, data.ROLE_TARGET, data.ROLE_PAST_COV])
+    h, pad = latents(model, x, series)
+    q, _, active = model.tiled_queries(h, pad, series=series)
+    assert active[:, 1:].all() and pad[1, :3].all() and pad[2, :5].all()
+    params = [p for p in model.parameters() if p.requires_grad]
+    grads = torch.autograd.grad(q.sum(), params, allow_unused=True)
+    assert bool(q.isfinite().all()) and all(g is None or bool(g.isfinite().all()) for g in grads)
+
+
 def test_a_target_block_reads_no_covariate_value_inside_it_and_a_covariate_reads_no_target():
     """The leak test: the gradient of the forecasts of a block of a target row to the covariate values from the
     start of that block on is 0. Before the block, it is not 0: the target reads its covariate."""
@@ -290,6 +330,42 @@ def test_a_covariate_row_is_no_anchor_of_l_align_and_stays_in_l_rep_and_sigreg()
     assert g_rep[1].abs().sum() > 0
     g_sig, = torch.autograd.grad(L.sigreg(hh, pad4), hh)
     assert g_sig[1].abs().sum() > 0
+
+
+def test_a_padding_row_gets_no_loss_and_no_gradient():
+    """A training step with a padding row (zeros only, a target, a series of its own: collate_draws). The loss and
+    the gradients are finite. Each patch of the row is padding, and no term of the loss reads its latents e and h or
+    its query tokens."""
+    t, c = data.ROLE_TARGET, data.ROLE_PAST_COV
+    model = tiny_backbone().train()
+    x = torch.randn(4, 128, 1).cumsum(1) + 10.0
+    x[3] = 0.0
+    series = series_of([0, 0, 1, -1], [t, c, t, t])
+    seen, forward, tiled = {}, model.forward, model.tiled_queries
+
+    def keep(name, z):
+        z.retain_grad()
+        seen[name] = z
+        return z
+
+    def spy_forward(*a, **k):
+        f, h, e = forward(*a, **k)
+        return f, keep("h", h), keep("e", e)
+
+    def spy_tiled(*a, **k):
+        q, anchor, active = tiled(*a, **k)
+        return keep("q", q), anchor, active
+    model.forward, model.tiled_queries = spy_forward, spy_tiled
+    ids = torch.zeros(4, dtype=torch.long)
+    args = train.parse_args(["--arch", "timestral", "--query-tokens", "--covariates"])
+    total, _, pad = train.latent_objective(model, x, ids, ids, None, None, args, series)
+    total.backward()
+    assert bool(total.isfinite()) and all(bool(p.grad.isfinite().all()) for p in model.parameters()
+                                          if p.grad is not None)
+    assert pad[3].all() and not pad[:3].all()
+    for name in ("e", "h", "q"):
+        grad = seen[name].grad
+        assert not grad[3].any() and grad[:3].abs().sum() > 0, name
 
 
 def rep_case(B=2, T=3, H=4, seed=0):
@@ -385,6 +461,60 @@ def test_a_training_with_covariates_and_the_constant_positive(trained):
     header = rows[0].split(",")
     assert len(rows) == 3 and {"l_rep", "l_align", "sigreg_e", "sigreg_h"} <= set(header)
     assert all(math.isfinite(float(r.split(",")[header.index(k)])) for r in rows[1:] for k in ("loss", "l_rep"))
+
+
+def test_a_mixup_step_keeps_the_rows_the_roles_and_the_series_ids_of_the_draws(corpus, tmp_path, monkeypatch):
+    """One training step of --covariates with the mixup (--mixup-p 1). The real rows of the step are the first batch
+    of real_draw_batches, with its series ids and roles. The synthetic rows after them are targets, each a series of
+    its own. The mixup mixes each row with a partner row at the same time index. The loss reads the mixed rows and
+    the series ids and roles of the step."""
+    monkeypatch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
+    index, root = corpus
+    steps, mixes, calls = [], [], []
+    batches, mixup, objective = data.batches, train.mixup, train.latent_objective
+
+    def spy_batches(*a, **k):
+        return (steps.append(b) or b for b in batches(*a, **k))
+
+    def spy_mixup(x, *a):
+        state = torch.get_rng_state()
+        out = mixup(x, *a)
+        mixes.append((x, out[0], state))
+        return out
+
+    def spy_objective(model, x, *a):
+        calls.append((x, a[-1]))
+        return objective(model, x, *a)
+    monkeypatch.setattr(data, "batches", spy_batches)
+    monkeypatch.setattr(train, "mixup", spy_mixup)
+    monkeypatch.setattr(train, "latent_objective", spy_objective)
+    argv = ["--arch", "timestral", "--query-tokens", "--covariates", "--mixup-p", "1", "--window", "256", "--width",
+            "32", "--heads", "2", "--encoder-layers", "2", "--forecaster-layers", "2", "--steps", "1", "--batch-size",
+            "8", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25", "--seed", "3", "--device", "cpu",
+            "--save-every", "1000", "--save-at", "", "--run-name", "m", "--save-dir", str(tmp_path), "--data-root",
+            root, "--data-index", index]
+    train.main(argv)
+    args = train.parse_args(argv)
+    real = data.step_rows(8, mix=args.mix, arma_ratio=args.arma_ratio, composite_ratio=args.composite_ratio,
+                          crossfade_ratio=args.crossfade_ratio, triplets=args.triplets)["real"]
+    (x, freq, seasonality, group_ids, roles), = steps
+    draw = next(data.real_draw_batches(real, [args.seed, 0], index, root, args.window))
+    assert x.shape == (8, 256, 1) and torch.equal(x[:real], draw[0])
+    for got, want in zip((freq, seasonality, group_ids, roles), draw[1:]):
+        assert torch.equal(got[:real], want)
+    later = group_ids[real:].tolist()
+    assert bool((roles[real:] == data.ROLE_TARGET).all())
+    assert len(set(later)) == 8 - real and not set(later) & set(group_ids[:real].tolist())
+    (before, after, state), = mixes
+    assert torch.equal(before.abs(), x.abs())                       # the rows of the step, after the sign flip
+    with torch.random.fork_rng(devices=[]):                        # the draws of the mixup again
+        torch.set_rng_state(state)
+        torch.rand(())
+        a = float(torch.distributions.Beta(train.MIXUP_ALPHA, train.MIXUP_ALPHA).sample())
+        partner = torch.randperm(8)
+    assert torch.equal(after, M.zero_union_padding(a * before + (1 - a) * before[partner], before, before[partner]))
+    (seen, series), = calls
+    assert torch.equal(seen, after) and torch.equal(series.ids, group_ids) and torch.equal(series.roles, roles)
 
 
 # ----------------------------------------------------------------------------- the head and the score
