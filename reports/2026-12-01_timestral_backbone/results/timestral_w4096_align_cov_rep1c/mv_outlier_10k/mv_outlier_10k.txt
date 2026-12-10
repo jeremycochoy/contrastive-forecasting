@@ -1,0 +1,36 @@
+The multivariate MASE outliers of the 10k stop of timestral_w4096_align_cov_rep1c (code 8b6a790b), round 5 of
+--covariates (#513): bitbrains_fast_storage/5T/long, bitbrains_rnd/5T/long and bitbrains_rnd/5T/medium.
+
+Verdict: the scorer is correct. The model gives a very large forecast for 5 windows, and MASE makes them dominate.
+
+score.py of 8b6a790b with the 10k backbone and resblock head of S3 gives the values of the runner (score_univariate,
+score_multivariate):
+
+configuration                    MASE univariate  MASE multivariate
+bitbrains_fast_storage/5T/long            0.9545            54.2715
+bitbrains_rnd/5T/long                     3.4114            13.3436
+bitbrains_rnd/5T/medium                   4.4727             9.6126
+
+1. 5 of the 4,500 windows give all the excess of the multivariate MASE (series_*.csv.gz: the MASE of each window
+   and target variate in the 2 protocols, mv_outlier.py). The mean MASE of the other windows is lower in the
+   multivariate protocol: 0.936 against 0.953, 3.388 against 3.406, 4.470 against 4.476.
+2. In each of the 5 windows, the target (2 proportional variates) is zeros with a few nonzero values. Our models read
+   the zeros before the first nonzero value as left padding, thus the target starts at patch 212 to 246 of 256. Its
+   label is zeros or near zeros, and its seasonal error is 0.0002 to 0.02. The multivariate median goes up to 148 to
+   3,511, and the univariate median stays below 0.06. MASE divides the error by the seasonal error: window 2262 of
+   bitbrains_fast_storage/5T/long (fastStorage_1118) gives a MASE of 127,131 and 98 % of the sum of its
+   configuration. Of the 42 windows with a target that starts after patch 200 (and has a real value), 5 give such
+   a forecast.
+3. Covariate 0 (dense, from 10^4 to 10^6) causes the large forecast (window_*.txt, mv_window.py). The targets with
+   covariate 0 alone give it. All the rows but covariate 0 give a normal forecast. The variate attention of the
+   encoder alone gives a normal forecast. That of the rollout alone gives a part (a median up to 3.5, 152 and 205),
+   and the 2 together give the full value. With the covariates cut to the start of the target, 2 of 3 windows still
+   give it.
+4. The scorer computes what the model computes in training. On window 2262, the first pass of the rollout gives the
+   query tokens of the training pass of the model with the same series: largest difference 2.3e-6, the same median
+   3,511 (training_path_*.txt, mv_training_path.py). The head trained on this path (train_head.py --covariates).
+   The rows, the roles, the series ids, the context of 4,096 values and the normalisation of each row are those of
+   the training. No forecast is NaN or inf. A new test pins the rollout to the training pass with covariates, with a
+   target that starts after its covariate (tests/test_covariates.py).
+5. The GM-CRPS of the 3 configurations is better in the multivariate protocol, 0.5440 against 0.5942: the CRPS
+   divides by the sum of the absolute labels of a configuration, thus the near-zero windows count little.
