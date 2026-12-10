@@ -47,3 +47,14 @@
 2026-12-10 15:14:35	manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep/ckpt/timestral_w4096_tau25_cw20_matched_norep_105k.pth
 2026-12-10 15:14:44	manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep/ckpt/timestral_w4096_tau25_cw20_matched_norep_105k_optimizer.pth
 2026-12-10 16:07:07	manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep/heads/timestral_w4096_tau25_cw20_matched_norep_100k_resblock_final.pth
+2026-12-10 16:38:36	manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep/ckpt/timestral_w4096_tau25_cw20_matched_norep_110k.pth
+2026-12-10 16:38:46	manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep/ckpt/timestral_w4096_tau25_cw20_matched_norep_110k_optimizer.pth
+2026-12-10 17:31:20	manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep/ckpt/timestral_w4096_tau25_cw20_matched_norep_115k.pth
+2026-12-10 17:31:33	manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep/ckpt/timestral_w4096_tau25_cw20_matched_norep_115k_optimizer.pth
+2026-12-10 18:13:34	manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep/ckpt/timestral_w4096_tau25_cw20_matched_norep_120k.pth
+2026-12-10 18:13:44	manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep/ckpt/timestral_w4096_tau25_cw20_matched_norep_120k_optimizer.pth
+2026-12-10 19:06:22	manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep/ckpt/timestral_w4096_tau25_cw20_matched_norep_125k.pth
+2026-12-10 19:06:33	manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep/ckpt/timestral_w4096_tau25_cw20_matched_norep_125k_optimizer.pth
+2026-12-10 20:51:19	manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep/ckpt/timestral_w4096_tau25_cw20_matched_norep_130k.pth
+2026-12-10 20:51:29	manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep/ckpt/timestral_w4096_tau25_cw20_matched_norep_130k_optimizer.pth
+2026-12-10 21:43:53	manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep/heads/timestral_w4096_tau25_cw20_matched_norep_125k_resblock_final.pth
