@@ -1,0 +1,3 @@
+timestral_w4096_align_cov_rep1c_0k_optimizer.pth: step 250, 117 optimizer states, 0 non-finite tensors: all finite
+timestral_w4096_align_cov_rep1c_1k_optimizer.pth: step 1000, 117 optimizer states, 0 non-finite tensors: all finite
+OK

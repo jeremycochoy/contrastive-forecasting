@@ -1,0 +1,25 @@
+2026-12-10T15:38:13Z run.sh: python3 /workspace/cf513/code_8b6a790b/train.py --arch timestral --query-tokens --window 4096 --steps 166000 --covariates --rep-weight 1 --rep-positive constant --run-name timestral_w4096_align_cov_rep1c  (threads 4, Hub token: yes)
+timestral_w4096_align_cov_rep1c: 17,990,475 parameters, 166000 steps of 204 real + 0 forked ARMA + 26 composite + 26 crossfade + 0 triplet rows of 4096 values, loss align
+first batch: 163 target rows, 41 past covariate rows, 0 padding rows of the 204 GiftEvalPretrain rows
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/compile_fx.py:312: UserWarning: TensorFloat32 tensor cores for float32 matrix multiplication available but not enabled. Consider setting `torch.set_float32_matmul_precision('high')` for better performance.
+  warnings.warn(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+[    200] loss=97.4124  lr=2e-05  0.75 steps/s  step=1341ms  ETA 61.8h
+  -> saved checkpoints/timestral_w4096_align_cov_rep1c_0k.pth
+[    400] loss=69.3320  lr=4e-05  2.51 steps/s  step=397ms  ETA 18.3h
+[    600] loss=60.2482  lr=6e-05  2.53 steps/s  step=396ms  ETA 18.2h
+[    800] loss=54.7947  lr=8e-05  2.51 steps/s  step=398ms  ETA 18.3h
+[   1000] loss=52.9874  lr=0.0001  2.53 steps/s  step=395ms  ETA 18.1h
+  -> saved checkpoints/timestral_w4096_align_cov_rep1c_1k.pth
+[   1200] loss=49.8027  lr=0.00012  2.53 steps/s  step=394ms  ETA 18.1h

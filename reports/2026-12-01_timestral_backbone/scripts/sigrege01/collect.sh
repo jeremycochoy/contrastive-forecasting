@@ -55,13 +55,13 @@ case "$RUN" in
     LOGS=("$CF"/logs/*cf-513k*.log "$CF"/logs/search_dk025_*.log) ;;
   timestral_w4096_align_cov_rep1c) SAME=(); ALSO=(timestral_w4096_align); PARTS=0  # L_align, --covariates, cf-513m
     # the start of cf-513l (forecast_query exp_avg_sq inf) is results/timestral_w4096_align_cov_rep1c_fqinf/
-    LOGS=("$CF"/logs/*cf-513m*.log "$CF"/logs/search_rep1c_5090_*.log "$CF/logs/snapshot_a6e80a78.log") ;;
+    LOGS=("$CF"/logs/*cf-513m*.log "$CF"/logs/search_rep1c_5090_*.log "$CF/logs/snapshot_8b6a790b.log") ;;
   *) echo "unknown run $RUN"; exit 2 ;;
 esac
 # CODES: the score code of the run, then the score codes of its compared runs (score_code_check.sh; none: its default).
 case "$RUN" in
   timestral_w4096_tau25_cw20_matched) CODES=(3ca9ebd8 f12494bc 151f228f) ;;
-  timestral_w4096_align_cov_rep1c) CODES=(a6e80a78 76227923 0ea3a758) ;;   # its scores, the scores of timestral_w4096_align
+  timestral_w4096_align_cov_rep1c) CODES=(8b6a790b 76227923 0ea3a758) ;;   # its scores, the scores of timestral_w4096_align
   timestral_w4096_tau25_cw20_matched_norep | timestral_w4096_tau25_cw20_matched_norep_dk025) CODES=(3ca9ebd8 3ca9ebd8) ;;
     # the run and its control: the same score code
   timestral_w4096_tau25_cw20_ema_const | timestral_w4096_tau25_cw20_ema0 | timestral_w4096_tau25_cw100) CODES=(f12494bc 151f228f) ;;

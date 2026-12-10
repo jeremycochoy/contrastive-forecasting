@@ -1,0 +1,27 @@
+md5 (first 8 characters) of each file at each commit; '-' = no file
+file                 8b6a790b   76227923   0ea3a758  
+score.py             dd685ee4   89af5797   89af5797  
+train_head.py        bea22358   f78c7907   3eeb8186  
+model.py             dc9e9a08   dde8c927   314b052e  
+timestral_blocks.py  2cbaad20   9a885546   e6618a71  
+kernels.py           cb7da807   -          cb7da807  
+data.py              4af82d07   071391fc   071391fc  
+loss.py              93df08b1   87918e1e   9c80c4d6  
+
+git diff --stat 8b6a790b 76227923:
+ data.py             | 153 +++------------------------
+ kernels.py          | 299 ----------------------------------------------------
+ loss.py             | 226 +++++++--------------------------------
+ model.py            | 166 ++++++-----------------------
+ score.py            | 119 +++++----------------
+ timestral_blocks.py |  76 +++----------
+ train_head.py       |  60 +++--------
+ 7 files changed, 138 insertions(+), 961 deletions(-)
+
+git diff --stat 76227923 0ea3a758:
+ kernels.py          | 299 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+ loss.py             |  45 ++++++--
+ model.py            |  52 ++++++++-
+ timestral_blocks.py |  14 ++-
+ train_head.py       |  28 +++--
+ 5 files changed, 411 insertions(+), 27 deletions(-)
