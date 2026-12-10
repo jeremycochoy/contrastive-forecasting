@@ -231,15 +231,18 @@ def latents(model, x, series):
 
 
 def test_the_rows_of_a_series_share_their_forecast_blocks():
+    """The rows of a series share their blocks. A query token is active only when it reads a valid key of its row
+    before its block. Thus a row that starts after its series has no active query token in a block that starts at
+    or before its first real patch."""
     model = tiny_backbone()
     x = torch.randn(5, 128, 1)
     x[1, :40] = 0.0                                       # row 1 starts at patch 2: its series starts at patch 0
     series = series_of([3, 3, -1, 7, 7], [0, 1, 0, 0, 1])
     h, pad = latents(model, x, series)
     _, anchor, active = model.tiled_queries(h, pad, series=series)
-    assert torch.equal(anchor[0], anchor[1]) and torch.equal(active[0], active[1])
-    assert torch.equal(anchor[3], anchor[4]) and torch.equal(active[3], active[4])
-    assert active[1].tolist() == [False] + [True] * 7    # the blocks of the series start after its first patch
+    assert torch.equal(anchor[0], anchor[1]) and torch.equal(anchor[3], anchor[4]) and torch.equal(active[3], active[4])
+    assert active[0].tolist() == [False] + [True] * 7    # the blocks of the series start after its first patch
+    assert active[1].tolist() == (anchor[1] > 2).tolist()
 
 
 def test_a_row_of_zeros_only_does_not_move_the_start_of_its_series(monkeypatch):
@@ -262,24 +265,75 @@ def test_a_row_of_zeros_only_does_not_move_the_start_of_its_series(monkeypatch):
     (_, active), = blocks                                 # one row for each series
     assert active.tolist() == [after_patch_5] * 2
     h, pad = latents(model, x, series)
-    assert model.tiled_queries(h, pad, series=series)[2].tolist() == [after_patch_5] * 3
+    no_token = [False] * 8                                # the row of zeros reads no real key
+    assert model.tiled_queries(h, pad, series=series)[2].tolist() == [after_patch_5, no_token, after_patch_5]
 
 
 def test_the_query_tokens_of_a_row_that_starts_after_its_series_are_finite():
     """The blocks of a series start after the first real patch of its first row. Thus a row that starts after it has
-    query tokens before its own first real patch, with no valid key in its row. Their outputs and gradients are
-    finite, and so are those of the rows that read them."""
+    query tokens with no valid key of its row before their block: they are not active. The outputs and the gradients
+    of all the query tokens are finite."""
     model = tiny_backbone()
     x = torch.randn(3, 128, 1).cumsum(1) + 10.0
     x[1, :48] = 0.0                                       # a target that starts at patch 3
     x[2, :80] = 0.0                                       # a covariate that starts at patch 5
     series = series_of([0, 0, 0], [data.ROLE_TARGET, data.ROLE_TARGET, data.ROLE_PAST_COV])
     h, pad = latents(model, x, series)
-    q, _, active = model.tiled_queries(h, pad, series=series)
-    assert active[:, 1:].all() and pad[1, :3].all() and pad[2, :5].all()
+    q, anchor, active = model.tiled_queries(h, pad, series=series)
+    assert active[0, 1:].all() and pad[1, :3].all() and pad[2, :5].all()
+    assert active[1].tolist() == (anchor[1] > 3).tolist() and active[2].tolist() == (anchor[2] > 5).tolist()
     params = [p for p in model.parameters() if p.requires_grad]
     grads = torch.autograd.grad(q.sum(), params, allow_unused=True)
     assert bool(q.isfinite().all()) and all(g is None or bool(g.isfinite().all()) for g in grads)
+
+
+def test_a_query_token_that_reads_no_real_key_is_no_key_of_the_variate_attention():
+    """At a query token, the variate attention reads a row only when the query token of that row reads a valid key of
+    its row before its block. At a context token, it reads only a valid key (timestral masks.py,
+    build_two_stream_variate_mask). The diagonal stays open."""
+    t, c = data.ROLE_TARGET, data.ROLE_PAST_COV
+    valid = torch.tensor([[True] * 4, [False, False, True, True]])      # the covariate starts at patch 2
+    anchor = torch.tensor([[0, 1, 1, 3]] * 2)
+    active = torch.tensor([[False, True, True, True]] * 2)
+    reading = TB.reading_queries(anchor, active, valid)
+    assert reading.tolist() == [[False, True, True, True], [False, False, False, True]]
+    mask = TB.variate_mask(torch.tensor([0, 0]), torch.tensor([t, c]), valid, 4, reading)
+    assert mask[4:, 0, 1].tolist() == [False, False, False, True]      # the target reads its covariate at patch 3
+    assert mask[4:, 0, 0].all() and mask[4:, 1, 1].all()               # the diagonal
+    assert mask[:4, 0, 1].tolist() == [False, False, True, True]       # the context tokens: the valid keys
+
+
+@pytest.mark.parametrize("late", ["covariate", "target", "zeros"])
+def test_the_gradient_of_forecast_query_stays_bounded_when_a_row_starts_after_its_series(late):
+    """A row that starts after its series has query tokens with no valid key of their row before their block.
+    forecast_query is 0 at init: such a token stays 0 in the forecaster, and the RMSNorm of 0 multiplies a gradient
+    by 1 / sqrt(eps) = 1,000 at each layer. The run timestral_w4096_align_cov_rep1c had an inf AdamW state of
+    forecast_query (#513, round 4). In 3 AdamW steps, the gradient of forecast_query stays below 10 times its
+    gradient on the same rows with no late start, and each AdamW state stays finite. zeros: a covariate row of zeros
+    only (round 2)."""
+    t, c = data.ROLE_TARGET, data.ROLE_PAST_COV
+    args = train.parse_args(["--arch", "timestral", "--query-tokens", "--covariates", "--rep-weight", "1",
+                             "--rep-positive", "constant", "--window", "128", "--forecast-block", "4", "--width",
+                             "32", "--heads", "2", "--encoder-layers", "4", "--forecaster-layers", "4", "--device",
+                             "cpu", "--compile", "false"])
+    torch.manual_seed(0)
+    model, opt = train.build(args, torch.device("cpu"))
+    full = torch.randn(4, 128, 1).cumsum(1) + 10.0
+    x = full.clone()
+    row, values = {"covariate": (1, 80), "target": (0, 48), "zeros": (1, 128)}[late]
+    x[row, :values] = 0.0
+    series, ids = series_of([0, 0, 1, 1], [t, c, t, c]), torch.zeros(4, dtype=torch.long)
+    query = model.transformer.forecast_query
+
+    def largest_gradient(rows):
+        opt.zero_grad()
+        train.latent_objective(model, rows, ids, ids, None, None, args, series)[0].backward()
+        return float(query.grad.abs().max())
+    for _ in range(3):
+        bound = 10 * largest_gradient(full)
+        assert largest_gradient(x) <= bound
+        opt.step()
+    assert all(bool(v.isfinite().all()) for state in opt.state.values() for v in state.values() if v.dim())
 
 
 def test_a_target_block_reads_no_covariate_value_inside_it_and_a_covariate_reads_no_target():

@@ -691,9 +691,10 @@ class TimestralBackbone(Backbone):
         return norm(x.float()).reshape(B, C, T, H).permute(0, 2, 1, 3), e
 
     @staticmethod
-    def variate_mask(series, valid, n_query=0):
-        """TB.variate_mask of the rows of ``series``, or None with no series. ``valid`` [N, T]: the keys."""
-        return None if series is None else TB.variate_mask(series.ids, series.roles, valid, n_query)
+    def variate_mask(series, valid, n_query=0, query_keys=None):
+        """TB.variate_mask of the rows of ``series``, or None with no series. ``valid`` [N, T]: the keys.
+        ``query_keys`` [N, n_query]: the query tokens that are keys (None: all)."""
+        return None if series is None else TB.variate_mask(series.ids, series.roles, valid, n_query, query_keys)
 
     def forward(self, xr, pad=None, series=None):
         """[B, T, C, F] -> (f, h, e), each [B, T, C, H]. f is the forecast of the next h. With the
@@ -742,11 +743,12 @@ class TimestralBackbone(Backbone):
     def queries(self, h, valid, anchor, active, series=None):
         """[N, T, H]: the output of the query token of each patch, in the forecast blocks of
         ``anchor`` and ``active`` [N, T] (TB.dhf_mask). h [N, T, H]: the latents of the encoder,
-        valid [N, T]: the keys. A query token has the position of its patch. ``series``: see encode."""
+        valid [N, T]: the keys. A query token has the position of its patch. ``series``: see encode.
+        The variate attention reads the active query tokens only."""
         T = h.shape[1]
         positions = torch.arange(T, device=h.device).repeat(2)
         return self.run_forecaster(self.with_queries(h, T), TB.dhf_mask(anchor, active, valid), positions, T,
-                                   self.variate_mask(series, valid, T))
+                                   self.variate_mask(series, valid, T, active))
 
     def tiled_queries(self, h, pad, first=None, series=None):
         """(q, anchor, active), each [N, T, ...]: one pass of the query tokens, as in training. Random
@@ -755,20 +757,28 @@ class TimestralBackbone(Backbone):
         patches of left padding. q: the output of the query token of each patch, active: the
         patches in a block. ``first``: a HostCopy of first_patches(pad, series), made before. With
         it, the draw on the CPU does not wait for the GPU. ``series``: the rows of a series share
-        their blocks (Series.blocks), else a target reads covariate values from inside its block."""
+        their blocks (Series.blocks), else a target reads covariate values from inside its block.
+        A query token of a row that starts after its series is active only when it reads a valid
+        key of its row before its block (TB.reading_queries)."""
         start = (first_patches(pad, series) if first is None else first.get()) + 1
         draw = TB.sample_blocks(start, h.shape[1], self.block_size) if series is None else series.blocks(
             start.cpu(), h.shape[1], self.block_size)
         anchor, active = (to_device(t, h.device) for t in draw)
-        return self.queries(h, TB.key_validity(pad), anchor, active, series), anchor, active
+        valid = TB.key_validity(pad)
+        if series is not None:
+            active = TB.reading_queries(anchor, active, valid)
+        return self.queries(h, valid, anchor, active, series), anchor, active
 
     def forecast_block(self, ctx, valid, k, series=None):
         """[N, k, H]: the outputs of k query tokens after the latents ctx [N, L, H], the forecasts
-        of the latents of the next k patches. valid [N, L]: the keys. ``series``: see encode."""
+        of the latents of the next k patches. valid [N, L]: the keys. ``series``: see encode. A
+        query token reads each valid key of its row: the variate attention reads it only when its
+        row has a valid key, as in training (TB.reading_queries)."""
         L = ctx.shape[1]
         positions = torch.arange(L + k, device=ctx.device)
+        reading = None if series is None else valid.any(dim=1, keepdim=True).expand(-1, k)
         return self.run_forecaster(self.with_queries(ctx, k), TB.forecast_mask(valid, k), positions, L,
-                                   self.variate_mask(series, valid, k))
+                                   self.variate_mask(series, valid, k, reading))
 
     @torch.no_grad()
     def roll_out(self, h, real, steps, series=None):

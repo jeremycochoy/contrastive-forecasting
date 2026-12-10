@@ -272,6 +272,11 @@ with and without the flag. With the flag:
   forecast blocks. If not, a target reads covariate values from inside its block. The blocks start
   after the first real patch of the series. A row of zeros only does not move this start, as in the
   released code (`group_first_observed_patch`).
+- A query token is active only when it reads a valid key of its row before its block. Thus a row
+  that starts after its series has no forecast in its first blocks, and the variate attention does
+  not read these query tokens. The released code applies this rule to the context tokens. Without
+  it, such a token stays 0 (`forecast_query` is 0 at init), and the RMSNorm of 0 multiplies its
+  gradient by 1,000 at each layer: the AdamW state of `forecast_query` became inf.
 - A past covariate row is no anchor of L_align: the score reads no forecast of a covariate. It
   stays in L_rep and in SIGReg on e and on h, and its teacher keys stay negatives of the other
   rows. The other rows of its series are in the `series` family. The `channels` family is empty.
@@ -447,7 +452,9 @@ checks the anchors of L_align, the constant positive of L_rep against a direct c
 training, the head, and the multivariate score of a series with a covariate. It also checks 4
 special conditions. A padding row gets no loss and no gradient. A row of zeros only does not move
 the start of the blocks of its series. The query tokens of a row that starts after its series are
-finite. A mixup step keeps the rows, the roles and the series ids of the draws.
+finite. A mixup step keeps the rows, the roles and the series ids of the draws. With a row that
+starts after its series, the gradient of `forecast_query` stays bounded and each AdamW state stays
+finite.
 `tests/test_speed.py` measures the steps per second of the default model on a GPU: it takes about
 1,400 MiB of GPU memory for 3 s. It also checks the fast step of `--arch timestral`: no wait for the
 GPU in its forward and backward, the same forecast blocks, the same values in the losses CSV, a

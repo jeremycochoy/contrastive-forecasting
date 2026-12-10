@@ -258,16 +258,28 @@ def variate_firewall(roles):
     return ~target[:, None] & target[None, :]
 
 
-def variate_mask(group_ids, roles, valid, n_query=0):
+def variate_mask(group_ids, roles, valid, n_query=0, query_keys=None):
     """[T + n_query, N, N]: True where the row of the query can read the row of the key at a token. A row reads the
     rows of its series (``group_ids`` [N]), behind the firewall (``roles`` [N]). At a context token, the key row must
-    be a valid key (``valid`` [N, T]). At a query token, each row is valid. The diagonal is always open (timestral
-    masks.py, build_two_stream_variate_mask)."""
+    be a valid key (``valid`` [N, T]). At a query token, the key row must be in ``query_keys`` [N, n_query]
+    (reading_queries), or each row with None. The diagonal is always open (timestral masks.py,
+    build_two_stream_variate_mask)."""
     N = valid.shape[0]
     allowed = (group_ids[:, None] == group_ids[None, :]) & ~variate_firewall(roles)
-    keys = torch.cat([valid, valid.new_ones(N, n_query)], dim=1).transpose(0, 1)
+    query_keys = valid.new_ones(N, n_query) if query_keys is None else query_keys
+    keys = torch.cat([valid, query_keys], dim=1).transpose(0, 1)
     eye = torch.eye(N, dtype=torch.bool, device=valid.device)
     return (allowed[None] & keys[:, None, :]) | eye[None]
+
+
+def reading_queries(anchor, active, valid):
+    """[N, T]: the query tokens in a block (``active``) that read a valid key of their row before their block
+    (``anchor``, ``valid`` [N, T]). With --covariates, a row that starts after its series has query tokens that read
+    no real value: no context, and a past covariate reads no target. forecast_query is 0 at init, thus such a token
+    stays 0, and each RMSNorm of 0 multiplies its gradient by 1 / sqrt(NORM_EPS). Thus no loss and no variate
+    attention reads it (contrastive-forecasting#513, an inf AdamW state of forecast_query)."""
+    before = torch.cat([valid.new_zeros(valid.shape[0], 1), valid[:, :-1]], dim=1).cummax(dim=1).values
+    return active & before.gather(1, anchor)
 
 
 def key_validity(pad):
