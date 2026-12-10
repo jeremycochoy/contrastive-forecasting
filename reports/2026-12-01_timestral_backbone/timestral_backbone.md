@@ -186,6 +186,8 @@ At its 75k stop, the run with no representation pair has a full-context GM-MASE 
 
 At its 100k stop, the run with no representation pair has a full-context GM-MASE of 0.8063 and a GM-CRPS of 0.5553. The differences to its 75k scores (0.7991 and 0.5518) are +0.0072 and +0.0035, both within the noise. Its GM-MASE is 0.0173 above its 25k score (0.7890), which is its best stop. This is within the noise threshold (0.0186), so the test finds no divergence at 100k. Against the control at 100k, its GM-MASE is −0.0100 and its GM-CRPS is −0.0053, both within the noise. With `--context 1024`, its scores are 0.8426 GM-MASE and 0.5760 GM-CRPS. Against the control at 100k with `--context 1024`, its GM-MASE is −0.0005 and its GM-CRPS is −0.0068, both within the noise (`results/timestral_w4096_tau25_cw20_matched_norep/stop_100k.md`, `results/timestral_w4096_tau25_cw20_matched_norep/scores.csv`). Over the steps 95,001 to 100,000 (all rows, with and without mixup), its mean `cos_latent` is 0.82, against 0.995 for the control (`results/timestral_w4096_tau25_cw20_matched_norep/cosines_100k.txt`).
 
+At its 125k stop, the run with no representation pair has a full-context GM-MASE of 0.8069 and a GM-CRPS of 0.5527. The differences to its 100k scores (0.8063 and 0.5553) are +0.0006 and −0.0026, both within the noise. Its GM-MASE is 0.0179 above its 25k score (0.7890), which is its best stop. This is within the noise threshold (0.0186), so the test finds no divergence at 125k. Against the control at 125k, its GM-MASE is −0.0213 and its GM-CRPS is −0.0114, both better beyond the noise. With `--context 1024`, its scores are 0.8336 GM-MASE and 0.5718 GM-CRPS. Against the control at 125k with `--context 1024`, its GM-MASE is −0.0163, within the noise, and its GM-CRPS is −0.0157, better beyond the noise (`results/timestral_w4096_tau25_cw20_matched_norep/stop_125k.md`, `results/timestral_w4096_tau25_cw20_matched_norep/scores.csv`). Over the steps 120,001 to 125,000 (all rows, with and without mixup), its mean `cos_latent` is 0.83, against 0.996 for the control (`results/timestral_w4096_tau25_cw20_matched_norep/cosines_125k.txt`).
+
 ## The run with no representation pair plus DropKey 0.25
 
 The user (2026-12-10 12:48:53 UTC): "I think a negative result from the fork will teach us nothing, because it could just be the initial condition being wrong. so we need a fresh restart if we want to test this..." The user (2026-12-10 12:49:10 UTC): "And I'm not sure if 70% is resonable, thats a bit too agressive. even dropout is 10%." The user (2026-12-10 12:54:01 UTC): "We can try a fresh run, with dropkey (no covariate here) on top of the current one running. We can train for 50k steps. I think it should be enough to see if it's significatively different. And we will go with 25% drop I think. it's already quite high."
@@ -222,18 +224,21 @@ The run started again on 2026-12-10 at 15:38:13 UTC, from step 0, on cf-513m (an
 | Stop | GM-MASE / GM-CRPS, run | baseline | with `--context 1024`, run | baseline | multivariate protocol, run |
 |---|---|---|---|---|---|
 | 10k | 0.8255 / 0.5643 | 0.8287 / 0.5696 | 0.8557 / 0.5866 | 0.8588 / 0.5929 | 0.8820 / 0.5648 |
+| 25k | 0.8180 / 0.5587 | 0.8010 / 0.5578 | 0.8463 / 0.5882 | 0.8328 / 0.5768 | 0.8280 / 0.5607 |
 
 *GM-MASE / GM-CRPS of the run (`results/timestral_w4096_align_cov_rep1c/scores.csv`, multivariate protocol: its row `b4_mv`) and of the baseline `timestral_w4096_align` (`results/scores.csv`), at the full context and with `--context 1024`. The baseline has no multivariate score. Noise thresholds: 0.0186 GM-MASE and 0.0105 GM-CRPS (`results/score_table.txt`).*
 
 At the 10k stop at the full context, the differences to the baseline are −0.0032 GM-MASE and −0.0053 GM-CRPS. With `--context 1024`, the differences are −0.0031 GM-MASE and −0.0063 GM-CRPS. All 4 differences are within the noise thresholds (`results/timestral_w4096_align_cov_rep1c/stop_10k.md`).
 
-The multivariate protocol (`score.py --mode multivariate --copy-from`) scores the target variates of a series together with their past covariates. 46 of the 97 configurations have a multivariate value of their own, and the other 51 copy their univariate row (`results/timestral_w4096_align_cov_rep1c/mv_vs_univariate_10k.txt`). At 10k, the multivariate protocol gives 0.8820 GM-MASE and 0.5648 GM-CRPS. Against the univariate protocol of the same run (0.8255 and 0.5643), the differences are +0.0565 GM-MASE and +0.0005 GM-CRPS. One configuration gives most of the GM-MASE difference: `bitbrains_fast_storage/5T/long`, with a MASE of 54.27, against 0.9545 in the univariate protocol. Without this configuration, the GM-MASE is 0.8461 in the multivariate protocol and 0.8254 in the univariate protocol.
+The multivariate protocol (`score.py --mode multivariate --copy-from`) scores the target variates of a series together with their past covariates. 47 of the 97 configurations have a multivariate value of their own, and the other 50 copy their univariate row (`results/timestral_w4096_align_cov_rep1c/eval/10k/b4_8b6a790b/all_results.csv`, `results/timestral_w4096_align_cov_rep1c/eval/10k/b4_mv_8b6a790b/all_results.csv`, and `results/timestral_w4096_align_cov_rep1c/mv_vs_univariate_10k.txt`, corrected in `d82c1b42`). At 10k, the multivariate protocol gives 0.8820 GM-MASE and 0.5648 GM-CRPS. Against the univariate protocol of the same run (0.8255 and 0.5643), the differences are +0.0565 GM-MASE and +0.0005 GM-CRPS. One configuration gives most of the GM-MASE difference: `bitbrains_fast_storage/5T/long`, with a MASE of 54.27, against 0.9545 in the univariate protocol. Without this configuration, the GM-MASE is 0.8461 in the multivariate protocol and 0.8254 in the univariate protocol.
 
 The cause (`results/timestral_w4096_align_cov_rep1c/mv_outlier_10k/mv_outlier_10k.txt`):
 
 - The 3 bitbrains configurations with the largest ratio of multivariate MASE to univariate MASE have 4,500 windows. In 5 of these windows, the target is zeros with a few nonzero values. The model reads the zeros before the first nonzero value as left padding. Thus the target starts at patch 212 to 246 of 256, and its seasonal error is 0.0002 to 0.02.
 - In each of these 5 windows, the largest value of the multivariate median forecast is between 148 and 3,511. The univariate median forecast is at most 0.0604. Covariate 0 (values from 10^4 to 10^6) gives the large forecast through the variate attention. MASE divides the error by the seasonal error: one window gives 98 % of the MASE sum of its configuration.
 - The scorer computes what the model computes in training: the query tokens of the first rollout pass are those of the training pass (largest difference 2.3e-6). On the other windows of the 3 configurations, the mean multivariate MASE is lower than the mean univariate MASE. The multivariate GM-CRPS of the 3 configurations is 0.5440, against 0.5942 in the univariate protocol.
+
+At its 25k stop, the run has a full-context GM-MASE of 0.8180 and a GM-CRPS of 0.5587. Against the baseline at 25k, its GM-MASE is +0.0170 and its GM-CRPS is +0.0009, both within the noise. With `--context 1024`, its scores are 0.8463 GM-MASE and 0.5882 GM-CRPS. Against the baseline at 25k with `--context 1024`, its GM-MASE is +0.0135, within the noise. Its GM-CRPS is +0.0114, worse than the baseline beyond the noise (the noise threshold of GM-CRPS is 0.0105). In the multivariate protocol at 25k, its scores are 0.8280 GM-MASE and 0.5607 GM-CRPS. Against the univariate protocol of the same stop (0.8180 and 0.5587), the differences are +0.0100 GM-MASE and +0.0020 GM-CRPS. `bitbrains_fast_storage/5T/long` has a MASE of 2.58 in the multivariate protocol, against 0.94 in the univariate protocol. Without this configuration, the GM-MASE is 0.8194 in the multivariate protocol and 0.8179 in the univariate protocol (`results/timestral_w4096_align_cov_rep1c/stop_25k.md`, `results/timestral_w4096_align_cov_rep1c/scores.csv`, `results/timestral_w4096_align_cov_rep1c/mv_vs_univariate_25k.txt`).
 
 ## The window 1,024 runs at their 100k stop
 
@@ -442,8 +447,8 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --forecast-negatives matched --run-name timestral_w4096_tau25_cw20_matched
 
 # code 3ca9ebd8, from step 0: the command of the matched run plus --representation-pair false
-# (the order of the user of 2026-12-09 14:11:55 UTC). Its last scored stop, 100k, scores 0.8063 GM-MASE
-# and 0.5553 GM-CRPS at the full context (results/timestral_w4096_tau25_cw20_matched_norep/stop_100k.md).
+# (the order of the user of 2026-12-09 14:11:55 UTC). Its last scored stop, 125k, scores 0.8069 GM-MASE
+# and 0.5527 GM-CRPS at the full context (results/timestral_w4096_tau25_cw20_matched_norep/stop_125k.md).
 # The run trains since 2026-12-09 on cf-513j.
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --forecast-negatives matched --representation-pair false --run-name timestral_w4096_tau25_cw20_matched_norep
 
@@ -456,8 +461,8 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 
 # code 8b6a790b, from step 0: the command of the L_align, horizons 1 to 32, window 4,096 run plus
 # --covariates --rep-weight 1 --rep-positive constant (the order of the user of 2026-12-10 13:03:38 UTC),
-# to its 80k save. Its last scored stop, 10k, scores 0.8255 GM-MASE and 0.5643 GM-CRPS at the full
-# context (results/timestral_w4096_align_cov_rep1c/stop_10k.md). The run trains since 2026-12-10 on
+# to its 80k save. Its last scored stop, 25k, scores 0.8180 GM-MASE and 0.5587 GM-CRPS at the full
+# context (results/timestral_w4096_align_cov_rep1c/stop_25k.md). The run trains since 2026-12-10 on
 # cf-513m. The first start, on the code b587ca3f, failed (results/timestral_w4096_align_cov_rep1c_fqinf).
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --covariates --rep-weight 1 --rep-positive constant --run-name timestral_w4096_align_cov_rep1c
 ```
