@@ -180,6 +180,8 @@ At its 10k stop, the run with no representation pair has a full-context GM-MASE 
 
 At its 25k stop, the run with no representation pair has a full-context GM-MASE of 0.7890 and a GM-CRPS of 0.5474, lower than its 10k scores (0.8246 and 0.5690). Against the control at 25k, its GM-MASE is −0.0111 and its GM-CRPS is −0.0051, both within the noise. With `--context 1024`, its scores are 0.8276 GM-MASE and 0.5732 GM-CRPS. Against the control at 25k with `--context 1024`, its GM-MASE is −0.0050 and its GM-CRPS is +0.0013, both within the noise (`results/timestral_w4096_tau25_cw20_matched_norep/stop_25k.md`, `results/timestral_w4096_tau25_cw20_matched_norep/scores.csv`). Over the steps 20,001 to 25,000, its mean `cos_latent` is 0.62, against 0.99 for the control (`results/timestral_w4096_tau25_cw20_matched_norep/timestral_w4096_tau25_cw20_matched_norep_losses.csv.gz`, `results/timestral_w4096_tau25_cw20_matched/timestral_w4096_tau25_cw20_matched_losses.csv.gz`).
 
+At its 50k stop, the run with no representation pair has a full-context GM-MASE of 0.8055 and a GM-CRPS of 0.5490. The differences to its 25k scores (0.7890 and 0.5474) are +0.0165 and +0.0016, both within the noise. Its GM-MASE is 0.0165 above its best stop (25k, 0.7890), within the noise threshold (0.0186), so the test finds no divergence at 50k. Against the control at 50k, its GM-MASE is −0.0129, within the noise, and its GM-CRPS is −0.0210, better beyond the noise. With `--context 1024`, its scores are 0.8300 GM-MASE and 0.5670 GM-CRPS. Against the control at 50k with `--context 1024`, its GM-MASE is −0.0180, within the noise, and its GM-CRPS is −0.0179, better beyond the noise (`results/timestral_w4096_tau25_cw20_matched_norep/stop_50k.md`, `results/timestral_w4096_tau25_cw20_matched_norep/scores.csv`). Over the steps 45,001 to 50,000 (all rows), its mean `cos_latent` is 0.68, against 0.99 for the control (`results/timestral_w4096_tau25_cw20_matched_norep/cosines_50k.txt`).
+
 ## The window 1,024 runs at their 100k stop
 
 The L_align score changes stay inside the noise thresholds from 50k to 100k. For contrastive loss tau 0.3, both scores worsen at each stop after 10k and exceed dark green (our L_align reference) from 50k onward.
@@ -307,6 +309,7 @@ Each difference is the run's score minus the mean of dark green (2 seeds) at the
 | 20 / 0.025 / 0.25, tau 2.5, matched negatives | 75k | 0.8471 | 0.8837 | −0.0366 | 0.5803 | 0.6096 | −0.0293 |
 | 20 / 0.025 / 0.25, tau 2.5, matched negatives, no representation pair | 10k | 0.8508 | 0.8773 | −0.0265 | 0.5867 | 0.6048 | −0.0181 |
 | 20 / 0.025 / 0.25, tau 2.5, matched negatives, no representation pair | 25k | 0.8276 | 0.8568 | −0.0292 | 0.5732 | 0.5953 | −0.0221 |
+| 20 / 0.025 / 0.25, tau 2.5, matched negatives, no representation pair | 50k | 0.8300 | 0.8689 | −0.0389 | 0.5670 | 0.6055 | −0.0385 |
 
 *Scores and differences (the run minus the reference 4 / 1 / 1) with `--context 1024`, at the same stop (`results/timestral_w4096_tau03_sigrege01/scores.csv`, `results/timestral_w4096_tau03_cw1/scores.csv`, `results/timestral_w4096_tau25_cw1/scores.csv`, `results/timestral_w4096_tau03_cw1_dk07/scores.csv`, `results/timestral_w4096_tau25_cw20/scores.csv`, `results/timestral_w4096_tau25_cw20_ema_const/scores.csv`, `results/timestral_w4096_tau25_cw20_ema0/scores.csv`, `results/timestral_w4096_tau25_cw100/scores.csv`, `results/timestral_w4096_tau25_cw20_matched/scores.csv`, `results/timestral_w4096_tau25_cw20_matched_norep/scores.csv`, `results/scores.csv`).*
 
@@ -383,8 +386,8 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --forecast-negatives matched --run-name timestral_w4096_tau25_cw20_matched
 
 # code 3ca9ebd8, from step 0: the command of the matched run plus --representation-pair false
-# (the order of the user of 2026-12-09 14:11:55 UTC). Its last scored stop, 25k, scores 0.7890 GM-MASE
-# and 0.5474 GM-CRPS at the full context (results/timestral_w4096_tau25_cw20_matched_norep/stop_25k.md).
+# (the order of the user of 2026-12-09 14:11:55 UTC). Its last scored stop, 50k, scores 0.8055 GM-MASE
+# and 0.5490 GM-CRPS at the full context (results/timestral_w4096_tau25_cw20_matched_norep/stop_50k.md).
 # The run trains since 2026-12-09 on cf-513j.
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --forecast-negatives matched --representation-pair false --run-name timestral_w4096_tau25_cw20_matched_norep
 ```
