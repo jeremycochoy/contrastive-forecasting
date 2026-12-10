@@ -433,9 +433,15 @@ def cut_window(series, start, window=WINDOW):
     return out
 
 
-def draw_windows(rng, block, dims, window=WINDOW):
-    """The windows of `window` values of one draw: a row, a start, then the variates of each field
-    (uni2ts SampleDimension: n ~ U{1 .. cap}, cap = min(D, 128 * D // the sum of the dims))."""
+def variate_cap(d, dims):
+    """The most variates that a draw takes of a field of d variates (uni2ts SampleDimension)."""
+    return max(1, min(d, MAX_DIM * d // sum(dims)))
+
+
+def draw_group(rng, block, dims, window=WINDOW):
+    """(window, field) pairs of `window` values of one draw: a row, a start, then the variates of each field
+    (uni2ts SampleDimension: n ~ U{1 .. cap}, cap = min(D, 128 * D // the sum of the dims)). Field 0 is the
+    target, field 1 the past covariates."""
     row = block.pick_row(rng)
     _, starts, ends = block.fields[0]
     start = int(rng.integers(0, max(int(ends[row, 0] - starts[row, 0]) - window, 0) + 1))
@@ -443,26 +449,38 @@ def draw_windows(rng, block, dims, window=WINDOW):
     for field, d in enumerate(dims):
         if d == 0:
             continue
-        cap = max(1, min(d, MAX_DIM * d // sum(dims)))
         values, starts, ends = block.fields[field]
-        for j in rng.choice(d, size=int(rng.integers(1, cap + 1)), replace=False):
+        for j in rng.choice(d, size=int(rng.integers(1, variate_cap(d, dims) + 1)), replace=False):
             piece = cut_window(values[starts[row, j]:ends[row, j]], start, window)
             if piece is not None:
-                out.append(piece)
+                out.append((piece, field))
     return out
 
 
-def windows(fams, pools, rng, window=WINDOW):
-    """(window, family index) pairs, in the order of the draws, without end."""
+def draw_windows(rng, block, dims, window=WINDOW):
+    """The windows of `window` values of one draw (draw_group), with no field."""
+    return [piece for piece, _ in draw_group(rng, block, dims, window)]
+
+
+def draws(fams, pools, rng, window=WINDOW):
+    """(the (window, field) pairs of a draw, family index), in the order of the draws, without end. A draw with
+    no window gives nothing."""
     slots = np.array([f["slots"] for f in fams], dtype=np.float64)
     cdf = np.cumsum(slots / slots.sum())
     while True:
         k = min(int(np.searchsorted(cdf, rng.random(), side="right")), len(fams) - 1)
         block, slot = pools[k].pick(rng)
-        got = draw_windows(rng, block, fams[k]["dims"], window)
+        got = draw_group(rng, block, fams[k]["dims"], window)
         # A draw without a window costs 1 window, so that a chunk of empty rows does not stay.
         pools[k].charge(slot, max(1, len(got)))
-        yield from ((w, k) for w in got)
+        if got:
+            yield got, k
+
+
+def windows(fams, pools, rng, window=WINDOW):
+    """(window, family index) pairs, in the order of the draws, without end."""
+    for got, k in draws(fams, pools, rng, window):
+        yield from ((w, k) for w, _ in got)
 
 
 def real_batches(batch_size, seed, index=None, root=None, channels=1, window=WINDOW):
@@ -487,6 +505,95 @@ def real_batches(batch_size, seed, index=None, root=None, channels=1, window=WIN
         x = np.stack([w for w, _ in batch]).reshape(batch_size, channels, window)
         yield (torch.from_numpy(np.ascontiguousarray(x.transpose(0, 2, 1))),
                torch.from_numpy(labels[family, 0]), torch.from_numpy(labels[family, 1]))
+
+
+# ----------------------------------------------------------------------------- the draws of --covariates
+
+# The role of each row of a draw (the roles of timestral model.py): a window of the target, or of a past covariate
+# (`past_feat_dynamic_real`). GiftEvalPretrain has no known-future covariate.
+ROLE_TARGET, ROLE_PAST_COV = 0, 1
+FIELD_ROLES = (ROLE_TARGET, ROLE_PAST_COV)   # the roles of the fields, in the order of FIELDS
+WAIT_LIMIT = 64   # a step puts aside this count of draws or less (pack_groups), then padding rows fill it
+
+
+def pack_groups(groups, rows, size=len):
+    """Lists of whole groups with `rows` rows or less in all, from the iterator `groups` (timestral-reproduction
+    data.py). size(group): the rows of a group. A group that does not fit in the free rows of a list waits, and the
+    next list takes the waiting groups first, in their order. A list stops when it has `rows` rows, or when
+    WAIT_LIMIT groups wait from it."""
+    waiting = collections.deque()
+    while True:
+        batch, free, later = [], rows, []
+        while free and len(later) < WAIT_LIMIT:
+            group = waiting.popleft() if waiting else next(groups)
+            if size(group) <= free:
+                batch.append(group)
+                free -= size(group)
+            else:
+                later.append(group)
+        waiting.extendleft(reversed(later))
+        yield batch
+
+
+def collate_draws(groups, rows, window, labels):
+    """(x [rows, window, 1], frequency ids, seasonality ids, series ids, roles) of a list of draws, each (the
+    (window, field) pairs, family index). The rows of a draw are one series, with the labels of its family. Padding
+    rows fill the free rows: no value, the labels 0, the role ROLE_TARGET, and each a series of its own with a
+    negative id (-1, -2 ...). A padding row has no observed value, thus no loss reads it."""
+    pieces = [(w, field, k) for got, k in groups for w, field in got]
+    padding = rows - len(pieces)
+    x = np.zeros((rows, window, 1), dtype=np.float32)
+    if pieces:
+        x[:len(pieces), :, 0] = np.stack([w for w, _, _ in pieces])
+    family = np.array([k for _, _, k in pieces], dtype=np.int64)
+    freq, seasonality = (np.concatenate([labels[family, i], np.zeros(padding, dtype=np.int64)]) for i in (0, 1))
+    sizes = torch.tensor([len(got) for got, _ in groups], dtype=torch.int64)
+    group_ids = torch.cat([torch.arange(len(groups)).repeat_interleave(sizes), -1 - torch.arange(padding)])
+    roles = torch.tensor([FIELD_ROLES[field] for _, field, _ in pieces] + [ROLE_TARGET] * padding, dtype=torch.int64)
+    return torch.from_numpy(x), torch.from_numpy(freq), torch.from_numpy(seasonality), group_ids, roles
+
+
+def largest_draw(fams):
+    """The most rows that one draw of the families can give."""
+    return max(sum(variate_cap(d, f["dims"]) for d in f["dims"] if d) for f in fams)
+
+
+def real_draw_batches(batch_size, seed, index=None, root=None, window=WINDOW):
+    """The batches of real rows of --covariates without end: collate_draws of whole draws. A shuffle buffer of
+    4,096 draws mixes the draws, not the windows (timestral-reproduction GroupStream). A step holds exactly
+    `batch_size` rows: whole draws (pack_groups), then padding rows."""
+    index = load_index(index)
+    fams = families(index)
+    largest = largest_draw(fams)
+    if largest > batch_size:
+        raise ValueError(f"a draw of the index can give {largest} rows, more than the {batch_size} real rows of a "
+                         "step: --covariates needs more real rows")
+    return draw_stream(batch_size, seed, index, fams, root, window)
+
+
+def draw_stream(batch_size, seed, index, fams, root, window):
+    """The generator of real_draw_batches, after its checks."""
+    labels = np.array([freq_labels(f["freq"]) for f in fams], dtype=np.int64)
+    rngs, shuffle = map(np.random.default_rng, np.random.SeedSequence(seed).spawn(2))
+    return_large_buffers()
+    items = draws(fams, open_pools(fams, index["revision"], root, rngs, window), rngs, window)
+    size = SHUFFLE_WINDOWS
+    buf = [next(items) for _ in range(size)]
+
+    def shuffled():
+        while True:
+            i = int(shuffle.integers(size))
+            yield buf[i]
+            buf[i] = next(items)
+    for groups in pack_groups(shuffled(), batch_size, size=lambda group: len(group[0])):
+        yield collate_draws(groups, batch_size, window, labels)
+
+
+def role_counts(group_ids, roles):
+    """{"target", "past_covariate", "padding"}: the rows of each kind of a batch of real rows (collate_draws)."""
+    padding = int((group_ids < 0).sum())
+    covariate = int((roles == ROLE_PAST_COV).sum())
+    return {"target": len(roles) - covariate - padding, "past_covariate": covariate, "padding": padding}
 
 
 def return_large_buffers():
@@ -760,7 +867,7 @@ def step_rows(batch_size, mix, arma_ratio, composite_ratio, crossfade_ratio, tri
 
 
 def batches(batch_size, mix, arma_ratio, composite_ratio, crossfade_ratio, triplets, seed,
-            position=0, index=None, root=None, channels=1, window=WINDOW):
+            position=0, index=None, root=None, channels=1, window=WINDOW, covariates=False):
     """The step batches without end: (x [B, window, C] float32, frequency ids [B] int64,
     seasonality ids [B] int64). A thread makes the real rows, and a second thread makes the
     batches. They start at this call, before the trainer asks for a batch.
@@ -768,14 +875,30 @@ def batches(batch_size, mix, arma_ratio, composite_ratio, crossfade_ratio, tripl
     mix: "timestral", "paper" or "real" (step_rows gives the arguments of each mix). position:
     the count of real windows that the run read before (real rows * C at each step). index,
     root: a local copy of the dataset. channels: C, the windows of a row. window: the values of
-    a row."""
+    a row. covariates (--covariates, C = 1): the real rows are whole draws (real_draw_batches),
+    and a batch also has the series id and the role of each row ([B] int64 each). The other
+    rows are targets, each a series of its own."""
     rows = step_rows(batch_size, mix, arma_ratio, composite_ratio, crossfade_ratio, triplets)
-    real = prefetch(real_batches(rows["real"], [seed, position], index, root, channels, window), 8)
+    if covariates:
+        real = prefetch(real_draw_batches(rows["real"], [seed, position], index, root, window), 8)
+    else:
+        real = prefetch(real_batches(rows["real"], [seed, position], index, root, channels, window), 8)
     if mix == "timestral":
         rng = np.random.default_rng([seed + 10_000, position])
-        return prefetch((timestral_step(r, rows, rng) for r in real), 2)
+        return prefetch((with_series(timestral_step(r[:3], rows, rng), r[3:]) for r in real), 2)
     rng = np.random.default_rng(seed + 10_000)
-    return prefetch((paper_step(r, rows, rng) for r in real), 2)
+    return prefetch((with_series(paper_step(r[:3], rows, rng), r[3:]) for r in real), 2)
+
+
+def with_series(step, series):
+    """The batch `step`, then the series ids and the roles of its rows. ``series``: (series ids, roles) of the
+    real rows, which come first, or () with no --covariates. Each later row is a target, and a series of its own."""
+    if not series:
+        return step
+    group_ids, roles = series
+    added = len(step[0]) - len(group_ids)
+    new_ids = max(int(group_ids.max()), -1) + 1 + torch.arange(added)
+    return (*step, torch.cat([group_ids, new_ids]), torch.cat([roles, torch.full((added,), ROLE_TARGET)]))
 
 
 def timestral_step(real, rows, rng):

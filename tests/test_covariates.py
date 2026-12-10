@@ -1,0 +1,376 @@
+"""The covariates of --covariates (#513) and the constant positive of L_rep (--rep-positive constant).
+
+With --covariates, a draw of GiftEvalPretrain is one series: its target rows and its past covariate rows
+(`past_feat_dynamic_real`), cut at one start. The variate attention of the Timestral backbone reads the rows of
+the same series behind the firewall of the released code: a past covariate row reads no target row. The rows of
+a series share their forecast blocks. A past covariate row is no anchor of L_align, and it stays in L_rep and
+SIGReg. The tests of timestral-reproduction (`--covariates`) are the model of these tests. The models are small
+and run on the CPU.
+"""
+import gzip
+import hashlib
+import itertools
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import pyarrow as pa
+import pytest
+import torch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import data  # noqa: E402
+import loss as L  # noqa: E402
+import model as M  # noqa: E402
+import timestral_blocks as TB  # noqa: E402
+import train  # noqa: E402
+
+DATA = Path(__file__).resolve().parent / "data"
+INDEX, CORPUS_ROOT = str(DATA / "index.json.gz"), str(DATA / "corpus")
+LENGTH = 700   # the values of a row of the corpus with covariates
+SHUFFLE = 64   # a small shuffle buffer: the tests need no more
+
+
+# ----------------------------------------------------------------------------- a corpus with covariates
+
+def write_source(root, name, freq, target_dim, cov_dim, rows):
+    """One record batch of `rows` rows in `<root>/<name>/data.arrow`, and its entry of the index. Each value tells
+    where it comes from: 100,000 * (row + 1) + 10,000 * (variate + 1) + t + 1, and the variate of a covariate is
+    5. Thus each value is above 0, and a window tells its row, its variate and its last time."""
+    flt = pa.list_(pa.float32())
+    fields = [("target", flt if target_dim == 1 else pa.list_(flt, target_dim))]
+    if cov_dim:
+        fields.append(("past_feat_dynamic_real", pa.list_(flt, cov_dim)))
+    schema = pa.schema(fields)
+    t = np.arange(LENGTH, dtype=np.float64) + 1
+    value = lambda r, v: (100_000 * (r + 1) + 10_000 * (v + 1) + t).astype(np.float32).tolist()
+    target = [[value(r, v) for v in range(target_dim)] if target_dim > 1 else value(r, 0) for r in range(rows)]
+    columns = [pa.array(target, type=schema.field("target").type)]
+    if cov_dim:
+        columns.append(pa.array([[value(r, 4)] * cov_dim for r in range(rows)], type=schema.field(1).type))
+    (root / name).mkdir(parents=True)
+    path = root / name / "data.arrow"
+    with pa.ipc.new_stream(str(path), schema) as writer:
+        writer.write_batch(pa.record_batch(columns, schema=schema))
+    size = path.stat().st_size
+    return {"freq": freq, "weight": 1.0, "uniform": False, "rows": rows, "target_dim": target_dim,
+            "cov_dim": cov_dim, "files": [[f"{name}/data.arrow", 0]], "batches": [[0, 0, size, rows]]}
+
+
+@pytest.fixture(scope="module")
+def corpus(tmp_path_factory):
+    """(index path, root): 4 hourly rows with 2 target variates and 1 covariate, and 4 daily univariate rows."""
+    root = tmp_path_factory.mktemp("covariates")
+    index = {"revision": None, "max_dim": 128,
+             "sources": {"cov_hourly": write_source(root, "cov_hourly", "H", 2, 1, 4),
+                         "plain_daily": write_source(root, "plain_daily", "D", 1, 0, 4)}}
+    with gzip.open(root / "index.json.gz", "wt") as f:
+        json.dump(index, f)
+    return str(root / "index.json.gz"), str(root)
+
+
+def origin(window):
+    """(row, variate, last time) of a window of the corpus with covariates."""
+    last = int(window[-1])
+    return last // 100_000, last // 10_000 % 10 - 1, last % 10_000
+
+
+def draw_batches(corpus, n, batch_size=16, window=64, seed=0):
+    index, root = corpus
+    return list(itertools.islice(data.real_draw_batches(batch_size, [seed, 0], index, root, window), n))
+
+
+# ----------------------------------------------------------------------------- the stream
+
+def test_the_rows_of_a_draw_share_their_series_their_start_and_their_roles(corpus, monkeypatch):
+    monkeypatch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
+    seen_covariate = seen_two = False
+    for x, freq, seasonality, group_ids, roles in draw_batches(corpus, 6):
+        assert x.shape == (16, 64, 1) and group_ids.shape == roles.shape == freq.shape == (16,)
+        for g in group_ids.unique().tolist():
+            rows = (group_ids == g).nonzero().squeeze(1).tolist()
+            if g < 0:            # a padding row: no value, a target, a series of its own
+                assert len(rows) == 1 and not x[rows[0]].any() and roles[rows[0]] == data.ROLE_TARGET
+                continue
+            where = [origin(x[r, :, 0].numpy()) for r in rows]
+            assert len({(row, last) for row, _, last in where}) == 1          # one row of the corpus, one start
+            assert len({(int(freq[r]), int(seasonality[r])) for r in rows}) == 1
+            for r, (_, variate, _) in zip(rows, where):
+                assert roles[r] == (data.ROLE_PAST_COV if variate == 4 else data.ROLE_TARGET)
+            assert [variate == 4 for _, variate, _ in where] == sorted(variate == 4 for _, variate, _ in where)
+            seen_covariate |= any(variate == 4 for _, variate, _ in where)
+            seen_two |= sum(variate != 4 for _, variate, _ in where) == 2
+    assert seen_covariate and seen_two
+
+
+def test_a_step_packs_whole_draws_and_a_draw_that_does_not_fit_waits_for_the_next_step():
+    groups = [[1, 2, 3], [4, 5], [6], [7, 8, 9], [10]]
+    steps = list(itertools.islice(data.pack_groups(iter(groups + [[0]] * 20), 4), 3))
+    assert steps[:2] == [[[1, 2, 3], [6]], [[4, 5], [10], [0]]]
+
+
+def test_a_step_puts_aside_64_draws_or_less_and_each_draw_comes_out_one_time_in_order():
+    def draws():
+        for k in itertools.count():
+            yield [k] * (3 if k % 2 else 1)
+    steps = list(itertools.islice(data.pack_groups(draws(), 4), 100))
+    out = [g[0] for step in steps for g in step]
+    assert sorted(out) == list(range(len(out))) and all(sum(map(len, s)) <= 4 for s in steps)
+
+
+def test_padding_rows_fill_the_free_rows_of_a_step():
+    labels = np.array([[7, 3], [8, 2]], dtype=np.int64)
+    w = lambda v: np.full(8, v, dtype=np.float32)
+    x, freq, seasonality, group_ids, roles = data.collate_draws(
+        [([(w(1), 0), (w(2), 1)], 1), ([(w(3), 0)], 0)], 5, 8, labels)
+    assert x[:, :, 0].tolist() == [[1] * 8, [2] * 8, [3] * 8, [0] * 8, [0] * 8]
+    assert group_ids.tolist() == [0, 0, 1, -1, -2]
+    assert roles.tolist() == [data.ROLE_TARGET, data.ROLE_PAST_COV, data.ROLE_TARGET, data.ROLE_TARGET,
+                              data.ROLE_TARGET]
+    assert freq.tolist() == [8, 8, 7, 0, 0] and seasonality.tolist() == [2, 2, 3, 0, 0]
+    assert data.role_counts(group_ids, roles) == {"target": 2, "past_covariate": 1, "padding": 2}
+
+
+def test_a_step_must_hold_the_largest_draw_of_the_index(corpus):
+    # A draw of cov_hourly can give 3 rows: the 2 target variates and the covariate.
+    with pytest.raises(ValueError, match="3 rows"):
+        next(data.real_draw_batches(2, [0, 0], *corpus, window=64))
+
+
+def test_the_steps_add_the_synthetic_rows_as_targets_each_a_series_of_its_own(corpus, monkeypatch):
+    monkeypatch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
+    index, root = corpus
+    stream = data.batches(8, "timestral", 0.0, 0.25, 0.25, 0, seed=0, index=index, root=root, window=64,
+                          covariates=True)
+    x, freq, seasonality, group_ids, roles = next(stream)
+    assert x.shape == (8, 64, 1) and roles.shape == group_ids.shape == (8,)
+    assert bool((roles[4:] == data.ROLE_TARGET).all())
+    assert len(set(group_ids[4:].tolist())) == 4 and not set(group_ids[4:].tolist()) & set(group_ids[:4].tolist())
+
+
+def test_the_first_batch_of_the_full_index_has_about_24_percent_of_past_covariate_rows(monkeypatch):
+    """The draws of the full index, with values of the dims of each family in place of the reads of the Hub: about
+    24 % of the 204 GiftEvalPretrain rows of the first batch are past covariates (timestral-reproduction: 48)."""
+    def fake_pools(fams, revision, root, rng, window):
+        pools = []
+        for family in fams:
+            fields = []
+            for d in family["dims"]:
+                if d:
+                    values = np.ones(2 * d * 2 * window, dtype=np.float32)
+                    starts = np.arange(2 * d, dtype=np.int64).reshape(2, d) * 2 * window
+                    fields.append((values, starts, starts + 2 * window))
+            pool = data.ResidentPool([])
+            pool.blocks, pool.cdf = [data.Block(fields, True)], np.ones(1)
+            pools.append(pool)
+        return pools
+    monkeypatch.setattr(data, "open_pools", fake_pools)
+    _, _, _, group_ids, roles = next(data.real_draw_batches(204, [20260520, 0], window=16))
+    counts = data.role_counts(group_ids, roles)
+    assert sum(counts.values()) == 204 and counts["padding"] <= 4
+    assert 0.17 <= counts["past_covariate"] / 204 <= 0.31
+
+
+@pytest.mark.parametrize("kwargs, digest", [
+    (dict(batch_size=8, mix="timestral", arma_ratio=0.25, composite_ratio=0.25, crossfade_ratio=0.25, triplets=0),
+     "58047ef928849c22"),
+    (dict(batch_size=9, mix="paper", arma_ratio=0.25, composite_ratio=0.0, crossfade_ratio=0.0, triplets=1),
+     "fced49c7a7865dd4"),
+    (dict(batch_size=6, mix="timestral", arma_ratio=0.0, composite_ratio=0.2, crossfade_ratio=0.2, triplets=0,
+          channels=2, window=256), "8312a17b88bb8566")])
+def test_without_the_flag_the_batches_stay_the_same_bit_for_bit(kwargs, digest, monkeypatch):
+    """The digests of 3 batches of the code before --covariates (commit baf99a03)."""
+    monkeypatch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
+    h = hashlib.sha256()
+    for batch in itertools.islice(data.batches(seed=2, index=INDEX, root=CORPUS_ROOT, **kwargs), 3):
+        assert len(batch) == 3
+        for t in batch:
+            h.update(t.numpy().tobytes())
+    assert h.hexdigest()[:16] == digest
+
+
+# ----------------------------------------------------------------------------- the masks and the leak
+
+def series_of(group_ids, roles):
+    return M.Series(torch.tensor(group_ids), torch.tensor(roles), "cpu")
+
+
+def test_a_past_covariate_row_reads_no_target_row():
+    # Rows: series 0 (a target, 2 past covariates), series 1 (a target). Row 2 starts at patch 2.
+    t, c = data.ROLE_TARGET, data.ROLE_PAST_COV
+    valid = torch.ones(4, 3, dtype=torch.bool)
+    valid[2, :2] = False
+    mask = TB.variate_mask(torch.tensor([0, 0, 0, 1]), torch.tensor([t, c, c, t]), valid, n_query=3)
+    assert mask.shape == (6, 4, 4)
+    assert not mask[:, 1:3, 0].any()                      # a covariate reads no target
+    assert mask[:, 0, 1].all() and mask[:, 1, 2].any()     # a target reads its covariates, and so does a covariate
+    assert not mask[:, :3, 3].any() and not mask[:, 3, :3].any()          # no row of another series
+    assert mask[:, range(4), range(4)].all()                              # the diagonal is always open
+    assert mask[:2, 0, 2].tolist() == [False, False] and mask[2:, 0, 2].all()   # a context key must be valid
+
+
+def tiny_backbone(**kwargs):
+    torch.manual_seed(0)
+    config = dict(width=32, heads=2, encoder_layers=4, forecaster_layers=4, query_tokens=True, block_size=4,
+                  window=8, dtype="fp32")
+    model = M.TimestralBackbone(**{**config, **kwargs})
+    model.make_teacher()
+    return model.eval()
+
+
+def latents(model, x, series):
+    """(h [N, T, H], the padding [N, T]) of the student, with x [N, T_raw, 1] (rows of one channel)."""
+    x_norm = model.rev_norm(x)
+    zero_pad = M.patch_padding(model.rev_norm.pad_mask, model.W)
+    xr = model.inputs(x_norm, None, None, pad=model.rev_norm.pad_mask)
+    h, _ = model.encode(xr, zero_pad, series=series)
+    return h[:, :, 0], zero_pad[:, :, 0]
+
+
+def test_the_rows_of_a_series_share_their_forecast_blocks():
+    model = tiny_backbone()
+    x = torch.randn(5, 128, 1)
+    x[1, :40] = 0.0                                       # row 1 starts at patch 2: its series starts at patch 0
+    series = series_of([3, 3, -1, 7, 7], [0, 1, 0, 0, 1])
+    h, pad = latents(model, x, series)
+    _, anchor, active = model.tiled_queries(h, pad, series=series)
+    assert torch.equal(anchor[0], anchor[1]) and torch.equal(active[0], active[1])
+    assert torch.equal(anchor[3], anchor[4]) and torch.equal(active[3], active[4])
+    assert active[1].tolist() == [False] + [True] * 7    # the blocks of the series start after its first patch
+
+
+def test_a_target_block_reads_no_covariate_value_inside_it_and_a_covariate_reads_no_target():
+    """The leak test: the gradient of the forecasts of a block of a target row to the covariate values from the
+    start of that block on is 0. Before the block, it is not 0: the target reads its covariate."""
+    model = tiny_backbone()
+    x = torch.randn(3, 128, 1).cumsum(1).requires_grad_(True)
+    series = series_of([0, 0, 1], [data.ROLE_TARGET, data.ROLE_PAST_COV, data.ROLE_TARGET])
+    torch.manual_seed(5)
+    h, pad = latents(model, x, series)
+    q, anchor, _ = model.tiled_queries(h, pad, series=series)
+    b = int(anchor[0, -1])
+    assert b >= 2
+    grad, = torch.autograd.grad(q[0, anchor[0] == b].sum(), x, retain_graph=True)
+    assert not grad[1, b * model.W:].any() and grad[1, :b * model.W].abs().sum() > 0
+    assert not grad[2].any()                                                   # no other series
+    grad, = torch.autograd.grad(h[1].sum() + q[1].sum(), x)
+    assert not grad[0].any() and grad[1].abs().sum() > 0                       # the covariate reads no target
+
+
+def test_without_series_the_variate_attention_reads_its_own_row():
+    model = tiny_backbone()
+    x = torch.randn(3, 128, 1)
+    alone, _ = latents(model, x, None)
+    one_each, _ = latents(model, x, series_of([0, 1, 2], [0, 0, 0]))
+    assert torch.allclose(alone, one_each, atol=1e-5)
+
+
+# ----------------------------------------------------------------------------- the losses
+
+def test_a_covariate_row_is_no_anchor_of_l_align_and_stays_in_l_rep_and_sigreg():
+    model = tiny_backbone()
+    torch.manual_seed(1)
+    x = torch.randn(4, 128, 1).cumsum(1)
+    series = series_of([0, 0, 1, 2], [0, 1, 0, 0])
+    h, pad = latents(model, x, series)
+    h4, pad4 = h.unsqueeze(2), pad.unsqueeze(2)
+    f, no_forecast = train.query_forecasts(model, h4, pad4, series=series)
+    assert no_forecast[1].all() and not no_forecast[0, :-1].all()
+    f = f.detach().requires_grad_(True)
+    hh = h4.detach().requires_grad_(True)
+    teacher = torch.randn_like(hh)
+    args = train.parse_args(["--arch", "timestral", "--query-tokens", "--covariates"])
+    terms, total = train.pooled_terms(f, no_forecast, hh, teacher, pad4, args)
+    g_align, = torch.autograd.grad(terms["l_align"], f, retain_graph=True)
+    assert not g_align[1].any() and g_align[0].abs().sum() > 0
+    g_rep, = torch.autograd.grad(terms["l_rep"], hh, retain_graph=True)
+    assert g_rep[1].abs().sum() > 0
+    g_sig, = torch.autograd.grad(L.sigreg(hh, pad4), hh)
+    assert g_sig[1].abs().sum() > 0
+
+
+def rep_case(B=2, T=3, H=4, seed=0):
+    g = torch.Generator().manual_seed(seed)
+    h = torch.randn(B, T, 1, H, generator=g).requires_grad_(True)
+    teacher = torch.randn(B, T, 1, H, generator=g).requires_grad_(True)
+    pad = torch.zeros(B, T, 1, dtype=torch.bool)
+    pad[1:, 0] = True                     # the second row starts at time 1
+    return h, teacher, pad
+
+
+def test_the_pair_positive_of_l_rep_is_the_default_bit_for_bit():
+    h, teacher, pad = rep_case()
+    assert torch.equal(L.rep_loss(h, teacher, pad, 1.0), L.rep_loss(h, teacher, pad, 1.0, positive="pair"))
+
+
+def test_the_constant_positive_of_l_rep_against_a_direct_computation():
+    """L_rep = log(e^(1/tau) + N) - 1/tau for each real anchor, N the pooled sum of the negatives of the real
+    anchors of its time (the times family and the series family)."""
+    h, teacher, pad = rep_case()
+    tau, negatives = 0.5, ("times", "series")
+    got = L.rep_loss(h, teacher, pad, tau, negatives, positive="constant").detach()
+    a = torch.nn.functional.normalize(h.detach(), dim=-1)[:, :, 0]
+    k = torch.nn.functional.normalize(teacher.detach(), dim=-1)[:, :, 0]
+    B, T = a.shape[:2]
+    real = ~pad[:, :, 0]
+    out = []
+    for t in range(T - 1):
+        pooled = 0.0
+        for b in range(B):
+            if not real[b, t]:
+                continue
+            pooled += sum(math.exp(float(a[b, t] @ k[b, l]) / tau) for l in range(T) if l != t and real[b, l])
+            pooled += sum(math.exp(float(a[b, t] @ k[o, l]) / tau)
+                          for o in range(B) if o != b for l in range(T) if real[o, l])
+        out += [math.log(math.exp(1 / tau) + pooled) - 1 / tau for b in range(B) if real[b, t]]
+    assert math.isclose(float(got), sum(out) / len(out), rel_tol=1e-5)
+    assert float(got) >= 0.0
+
+
+def test_no_gradient_goes_through_the_positive_pair_of_the_constant_mode():
+    # One anchor (t = 0) and the times family: the key h^T_0 is only its positive key.
+    h, teacher, pad = rep_case(B=1, T=2)
+    for positive, zero in (("constant", True), ("pair", False)):
+        g, = torch.autograd.grad(L.rep_loss(h, teacher, pad, 1.0, ("times",), positive=positive), teacher)
+        assert (not g[:, 0].any()) == zero and g[:, 1].abs().sum() > 0
+
+
+# ----------------------------------------------------------------------------- the flags and a training
+
+@pytest.mark.parametrize("flags, error", [
+    (["--covariates"], "needs --arch timestral --query-tokens"),
+    (["--arch", "timestral", "--covariates"], "needs --arch timestral --query-tokens"),
+    (["--arch", "timestral", "--query-tokens", "--covariates", "--loss", "contrastive"],
+     "the contrastive loss has no rule for the covariate rows"),
+    (["--arch", "timestral", "--query-tokens", "--covariates", "--channels", "2"], "one row for each variate"),
+    (["--rep-positive", "constant", "--loss", "contrastive"], "--rep-positive needs --loss align"),
+    (["--rep-positive", "constant", "--rep-weight", "0"], "a weight of L_rep above 0")])
+def test_the_limits_of_the_flags(flags, error, capsys):
+    with pytest.raises(SystemExit):
+        train.parse_args(flags)
+    assert error in capsys.readouterr().err
+
+
+def test_the_defaults_of_the_flags():
+    args = train.parse_args([])
+    assert (args.covariates, args.rep_positive) == (False, "pair")
+
+
+def test_a_training_with_covariates_and_the_constant_positive(corpus, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
+    index, root = corpus
+    train.main(["--arch", "timestral", "--query-tokens", "--covariates", "--rep-weight", "1", "--rep-positive",
+                "constant", "--window", "256", "--width", "32", "--heads", "2", "--encoder-layers", "2",
+                "--forecaster-layers", "2", "--steps", "2", "--batch-size", "8", "--composite-ratio", "0.25",
+                "--crossfade-ratio", "0.25", "--seed", "1", "--warmup", "1", "--device", "cpu", "--log-every", "1",
+                "--save-every", "1000", "--save-at", "", "--run-name", "t", "--save-dir", str(tmp_path),
+                "--data-root", root, "--data-index", index])
+    out = capsys.readouterr().out
+    assert "first batch: " in out and " past covariate rows" in out
+    rows = (tmp_path / "t_losses.csv").read_text().splitlines()
+    header = rows[0].split(",")
+    assert len(rows) == 3 and {"l_rep", "l_align", "sigreg_e", "sigreg_h"} <= set(header)
+    assert all(math.isfinite(float(v)) for r in rows[1:] for v in r.split(",")[1:3])

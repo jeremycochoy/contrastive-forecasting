@@ -29,6 +29,7 @@ XS_CHUNK = 8                      # the rows of one chunk of the xs family (the 
 H_FAMILIES = ("channels", "times", "series")
 NEGATIVES = H_FAMILIES + ("forecasts", "rows")
 FORECAST_NEGATIVES = ("paper", "matched")   # the f side of the contrastive fraction (train.py --forecast-negatives)
+REP_POSITIVES = ("pair", "constant")         # the positive of L_rep (train.py --rep-positive)
 # "fused": the series negatives and the sums of SIGReg run the kernels of kernels.py on a GPU, with the numbers of
 # the torch code up to the float32 rounding. "torch": the torch code below. train.py --kernels sets it.
 KERNELS = "fused"
@@ -146,15 +147,20 @@ def f_negatives(fore, anchor, key, pad, pad_f, tau, negatives, depth=0, matched=
 
 # ----------------------------------------------------------------------------- the terms
 
-def rep_loss(h, teacher, pad, tau=1.0, negatives=NEGATIVES):
+def rep_loss(h, teacher, pad, tau=1.0, negatives=NEGATIVES, positive="pair"):
     """L_rep: each anchor h_t against its teacher key h^T_t. The denominator pools the negatives
-    of every real anchor at (t, c) over the rows of the batch."""
+    of every real anchor at (t, c) over the rows of the batch. ``positive`` (train.py --rep-positive):
+    "pair", the cosine of the pair (h_t, h^T_t), or "constant", the cosine 1 with no gradient. Thus
+    the constant mode gives log(e^(1/tau) + the negatives) - 1/tau: it pushes the negatives only."""
     h, key = F.normalize(h, p=2, dim=-1), F.normalize(teacher, p=2, dim=-1)
     anchor, pad_x = h[:, :-1], pad[:, :-1]
     negs = torch.stack(h_negatives(anchor, key, pad, tau, negatives))
     per_anchor = torch.logsumexp(negs, dim=0).masked_fill(pad_x, NEG_INF)
     total = torch.logsumexp(per_anchor, dim=0, keepdim=True)
-    log_pos = cos(anchor, key[:, :-1]) / tau
+    if positive == "constant":
+        log_pos = anchor.new_full(anchor.shape[:-1], 1.0 / tau)
+    else:
+        log_pos = cos(anchor, key[:, :-1]) / tau
     denom = torch.logsumexp(torch.stack([log_pos, total.expand_as(log_pos)], dim=0), dim=0)
     return masked_mean(denom - log_pos, ~pad_x)
 

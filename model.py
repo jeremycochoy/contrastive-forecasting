@@ -547,6 +547,29 @@ def window_latent_norm(latents, pad):
 
 # ----------------------------------------------------------------------------- the Timestral backbone
 
+class Series:
+    """The series of the rows of a batch of --covariates (data.py): ``ids`` and ``roles`` [N] on the device of the
+    model, and ``inverse`` [N] on the CPU, the index of the series of each row in 0 .. ``count`` - 1. The rows of a
+    series read each other in the variate attention (TB.variate_mask) and share their forecast blocks."""
+
+    def __init__(self, group_ids, roles, device):
+        _, self.inverse = torch.unique(group_ids.cpu(), return_inverse=True)
+        self.count = int(self.inverse.max()) + 1 if len(self.inverse) else 0
+        self.ids, self.roles = to_device(group_ids, device), to_device(roles, device)
+
+    def covariate(self):
+        """[N]: the past covariate rows."""
+        return self.roles == TB.ROLE_PAST_COV
+
+    def blocks(self, start, T, K):
+        """(anchor, active), each [N, T] on the CPU: the forecast blocks of TB.sample_blocks, one draw for each
+        series, which starts after the first real patch of its rows (``start`` [N], the patch after the first real
+        patch of each row)."""
+        first = torch.full((self.count,), T, dtype=start.dtype).scatter_reduce(0, self.inverse, start, "amin")
+        anchor, active = TB.sample_blocks(first, T, K)
+        return anchor[self.inverse], active[self.inverse]
+
+
 class TimestralStack(nn.Module):
     """The patch encoder, the encoder layers and the forecaster layers of TimestralBackbone, with
     the RMSNorm at the end of each stack, the RoPE tables and the query vector. Block i, counted
@@ -638,28 +661,35 @@ class TimestralBackbone(Backbone):
             return torch.ones(N, T, dtype=torch.bool, device=device)
         return TB.key_validity(pad.to(device).permute(0, 2, 1).reshape(N, T))
 
-    def encode(self, xr, pad=None, teacher=False):
+    def encode(self, xr, pad=None, teacher=False, series=None):
         """(h, e), each [B, T, C, H]: the latents of the encoder after its RMSNorm, and the patch
-        embeddings. In training, the encoder of the student drops keys (DropKey)."""
+        embeddings. In training, the encoder of the student drops keys (DropKey). ``series``: the
+        Series of the rows of --covariates (C = 1), else None: each row is a series of its own."""
         parts = ("teacher_input_to_latent", "teacher_encoder_layers", "teacher_encoder_norm") if teacher else (
             "input_to_latent", "encoder_layers", "encoder_norm")
         encoder, layers, norm = (getattr(self if teacher else self.transformer, n) for n in parts)
         e = encoder(xr)
         B, T, C, H = e.shape
         x = self.sphere(e).permute(0, 2, 1, 3).reshape(B * C, T, H)
-        mask = TB.context_mask(self.valid_keys(pad, B * C, T, x.device))
+        valid = self.valid_keys(pad, B * C, T, x.device)
+        mask, variate = TB.context_mask(valid), self.variate_mask(series, valid)
         if self.training and not teacher and self.dropkey > 0:
             below = torch.tril(torch.ones(T, T, device=x.device, dtype=torch.bool), diagonal=-1)
             mask = mask & ~((torch.rand(B * C, T, T, device=x.device) < self.dropkey) & below)
         cos, sin = self.transformer.rope.tables(torch.arange(T, device=x.device))
         for layer in layers:
-            x = layer(x, mask, cos, sin)
+            x = layer(x, mask, cos, sin) if variate is None else layer(x, mask, cos, sin, variate_mask=variate)
         return norm(x.float()).reshape(B, C, T, H).permute(0, 2, 1, 3), e
 
-    def forward(self, xr, pad=None):
+    @staticmethod
+    def variate_mask(series, valid, n_query=0):
+        """TB.variate_mask of the rows of ``series``, or None with no series. ``valid`` [N, T]: the keys."""
+        return None if series is None else TB.variate_mask(series.ids, series.roles, valid, n_query)
+
+    def forward(self, xr, pad=None, series=None):
         """[B, T, C, F] -> (f, h, e), each [B, T, C, H]. f is the forecast of the next h. With the
-        query tokens, f is None: ``queries`` gives the forecasts."""
-        h, e = self.encode(xr, pad)
+        query tokens, f is None: ``queries`` gives the forecasts. ``series``: see encode."""
+        h, e = self.encode(xr, pad, series=series)
         if self.query_tokens:
             return None, h, e
         B, T, C, H = h.shape
@@ -667,22 +697,24 @@ class TimestralBackbone(Backbone):
         return f.reshape(B, C, T, H).permute(0, 2, 1, 3), h, e
 
     @torch.no_grad()
-    def teacher(self, xr, pad=None):
+    def teacher(self, xr, pad=None, series=None):
         """The targets h of the teacher: the full context, no DropKey, no dropout."""
-        return self.encode(xr, pad, teacher=True)[0]
+        return self.encode(xr, pad, teacher=True, series=series)[0]
 
-    def run_forecaster(self, x, mask, positions, n_ctx=None):
+    def run_forecaster(self, x, mask, positions, n_ctx=None, variate=None):
         """The forecaster layers on [N, S, H] with the mask [N, S, S] and the RoPE positions [S],
         then its RMSNorm and the sphere. The first ``n_ctx`` tokens are the context, and the
-        output is that of the query tokens after them (None: all the tokens). In training, each
-        layer but the last runs under a gradient checkpoint."""
+        output is that of the query tokens after them (None: all the tokens). ``variate``: the
+        variate mask [S, N, N], or None. In training, each layer but the last runs under a
+        gradient checkpoint."""
         cos, sin = self.transformer.rope.tables(positions)
         n = len(self.transformer.layers)
+        extra = () if variate is None else (variate,)
         for i, layer in enumerate(self.transformer.layers):
             if self.training and x.requires_grad and i < n - 1:
-                x = checkpoint(layer, x, mask, cos, sin, n_ctx, use_reentrant=False)
+                x = checkpoint(layer, x, mask, cos, sin, n_ctx, *extra, use_reentrant=False)
             else:
-                x = layer(x, mask, cos, sin, n_ctx)
+                x = layer(x, mask, cos, sin, n_ctx, *extra)
         return self.sphere(self.transformer.forecaster_norm((x if n_ctx is None else x[:, n_ctx:]).float()))
 
     def forecaster(self, x, valid=None):
@@ -698,24 +730,28 @@ class TimestralBackbone(Backbone):
         query = self.transformer.forecast_query.to(ctx.dtype).expand(ctx.shape[0], k, -1)
         return self.sphere(torch.cat([ctx, query], dim=1))
 
-    def queries(self, h, valid, anchor, active):
+    def queries(self, h, valid, anchor, active, series=None):
         """[N, T, H]: the output of the query token of each patch, in the forecast blocks of
         ``anchor`` and ``active`` [N, T] (TB.dhf_mask). h [N, T, H]: the latents of the encoder,
-        valid [N, T]: the keys. A query token has the position of its patch."""
+        valid [N, T]: the keys. A query token has the position of its patch. ``series``: see encode."""
         T = h.shape[1]
         positions = torch.arange(T, device=h.device).repeat(2)
-        return self.run_forecaster(self.with_queries(h, T), TB.dhf_mask(anchor, active, valid), positions, T)
+        return self.run_forecaster(self.with_queries(h, T), TB.dhf_mask(anchor, active, valid), positions, T,
+                                   self.variate_mask(series, valid, T))
 
-    def tiled_queries(self, h, pad, first=None):
+    def tiled_queries(self, h, pad, first=None, series=None):
         """(q, anchor, active), each [N, T, ...]: one pass of the query tokens, as in training. Random
         forecast blocks of 1 to ``block_size`` patches tile each row from the patch after its first
         real patch (TB.sample_blocks). h [N, T, H]: the latents of the encoder, pad [N, T]: the
         patches of left padding. q: the output of the query token of each patch, active: the
         patches in a block. ``first``: a HostCopy of TB.first_real(pad), made before. With it, the
-        draw on the CPU does not wait for the GPU."""
+        draw on the CPU does not wait for the GPU. ``series``: the rows of a series share their
+        blocks (Series.blocks), else a target reads covariate values from inside its block."""
         start = (TB.first_real(pad) if first is None else first.get()) + 1
-        anchor, active = (to_device(t, h.device) for t in TB.sample_blocks(start, h.shape[1], self.block_size))
-        return self.queries(h, TB.key_validity(pad), anchor, active), anchor, active
+        draw = TB.sample_blocks(start, h.shape[1], self.block_size) if series is None else series.blocks(
+            start.cpu(), h.shape[1], self.block_size)
+        anchor, active = (to_device(t, h.device) for t in draw)
+        return self.queries(h, TB.key_validity(pad), anchor, active, series), anchor, active
 
     def forecast_block(self, ctx, valid, k):
         """[N, k, H]: the outputs of k query tokens after the latents ctx [N, L, H], the forecasts
