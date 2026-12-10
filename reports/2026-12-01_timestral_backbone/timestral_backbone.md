@@ -232,8 +232,8 @@ The multivariate protocol (`score.py --mode multivariate --copy-from`) scores th
 The cause (`results/timestral_w4096_align_cov_rep1c/mv_outlier_10k/mv_outlier_10k.txt`):
 
 - In 5 of the 4,500 windows of the 3 bitbrains configurations with the largest ratio of multivariate MASE to univariate MASE, the target is zeros with a few nonzero values. The model reads the zeros before the first nonzero value as left padding. Thus the target starts at patch 212 to 246 of 256, and its seasonal error is 0.0002 to 0.02.
-- In each of these 5 windows, the largest value of the multivariate median forecast is between 148 and 3,511. The univariate median forecast stays below 0.06. Covariate 0 (values from 10^4 to 10^6) gives the large forecast through the variate attention. MASE divides the error by the seasonal error: one window gives 98 % of the MASE sum of its configuration.
-- The scorer computes what the model computes in training: the query tokens of the first rollout pass are those of the training pass (largest difference 2.3e-6). On the other windows of the 3 configurations, the multivariate MASE is lower than the univariate MASE. The multivariate GM-CRPS of the 3 configurations is 0.5440, against 0.5942 in the univariate protocol.
+- In each of these 5 windows, the largest value of the multivariate median forecast is between 148 and 3,511. The univariate median forecast is at most 0.0604. Covariate 0 (values from 10^4 to 10^6) gives the large forecast through the variate attention. MASE divides the error by the seasonal error: one window gives 98 % of the MASE sum of its configuration.
+- The scorer computes what the model computes in training: the query tokens of the first rollout pass are those of the training pass (largest difference 2.3e-6). On the other windows of the 3 configurations, the mean multivariate MASE is lower than the mean univariate MASE. The multivariate GM-CRPS of the 3 configurations is 0.5440, against 0.5942 in the univariate protocol.
 
 ## The window 1,024 runs at their 100k stop
 

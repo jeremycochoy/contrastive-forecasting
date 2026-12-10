@@ -17,7 +17,7 @@ bitbrains_rnd/5T/medium                   4.4727             9.6126
 2. In each of the 5 windows, the target (2 proportional variates) is zeros with a few nonzero values. Our models read
    the zeros before the first nonzero value as left padding, thus the target starts at patch 212 to 246 of 256. Its
    label is zeros or near zeros, and its seasonal error is 0.0002 to 0.02. The multivariate median goes up to 148 to
-   3,511, and the univariate median stays below 0.06. MASE divides the error by the seasonal error: window 2262 of
+   3,511, and the univariate median is at most 0.0604. MASE divides the error by the seasonal error: window 2262 of
    bitbrains_fast_storage/5T/long (fastStorage_1118) gives a MASE of 127,131 and 98 % of the sum of its
    configuration. Of the 42 windows with a target that starts after patch 200 (and has a real value), 5 give such
    a forecast.
