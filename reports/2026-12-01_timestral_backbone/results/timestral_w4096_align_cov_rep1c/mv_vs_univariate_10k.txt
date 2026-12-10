@@ -5,8 +5,9 @@ MASE / SN_MASE. GM-MASE of summary.txt is the geometric mean of Relative over th
 
 GM-MASE (summary.txt): univariate 0.8255, multivariate 0.8820
 Recomputed from the Relative column: univariate 0.8255, multivariate 0.8820
-Configurations with another Relative value in the multivariate mode: 46 of 97 (the others copy their univariate row).
-GM of Relative over these 46: univariate 0.8427, multivariate 0.9690
+Configurations with a value of their own in the multivariate mode (MASE of all_results.csv at full precision): 47 of 97. The other 50 copy their univariate row (score.log: 50 lines "(copied)").
+Configurations with another 4-decimal Relative value in summary.txt: 46 of 97.
+GM of Relative over the 47 with a value of their own: univariate 0.8401, multivariate 0.9631
 GM of Relative with no bitbrains_fast_storage/5T/long (96 configurations): univariate 0.8254, multivariate 0.8461
 
 configuration                                 MASE u   MASE mv      SN u     SN mv  Rel mv/u
@@ -37,6 +38,7 @@ ett2/15T/medium                               0.9247    0.9331    1.0512    1.05
 jena_weather/H/short                          0.5718    0.5761    0.7229    0.7229      1.01
 ett1/15T/short                                0.7258    0.7275    0.9342    0.9342      1.00
 ett1/H/long                                   1.3742    1.3765    1.4787    1.4787      1.00
+ett2/15T/short                                0.7766    0.7766    1.0673    1.0673      1.00
 bitbrains_rnd/H/short                         5.8753    5.8731    6.0374    6.0374      1.00
 bitbrains_fast_storage/5T/medium              1.0159    1.0141    1.2203    1.2203      1.00
 ett1/15T/medium                               1.0435    1.0407    1.1883    1.1883      1.00
