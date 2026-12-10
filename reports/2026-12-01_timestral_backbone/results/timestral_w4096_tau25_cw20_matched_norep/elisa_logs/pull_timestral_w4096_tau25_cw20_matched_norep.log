@@ -117,3 +117,54 @@
 2026-12-10T04:44:57Z poll: 4 scores, 3 heads on elisa, 27 S3 objects
 2026-12-10T04:55:22Z poll: 4 scores, 3 heads on elisa, 27 S3 objects
 2026-12-10T05:06:07Z poll: 6 scores, 3 heads on elisa, 27 S3 objects
+2026-12-10T05:16:24Z timestral_w4096_tau25_cw20_matched_norep: timestral_w4096_tau25_cw20_matched_norep_60k.pth: in S3, ETag 458f9c9ddededfd011d9d9997a998711 = the box file
+2026-12-10T05:16:32Z timestral_w4096_tau25_cw20_matched_norep: timestral_w4096_tau25_cw20_matched_norep_60k_optimizer.pth: in S3, ETag c6f8680c5966ab2c99b94e4e9e0b01fc = the box file
+2026-12-10T05:16:36Z timestral_w4096_tau25_cw20_matched_norep: timestral_w4096_tau25_cw20_matched_norep_60k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep/ckpt/timestral_w4096_tau25_cw20_matched_norep_55k_optimizer.pth']
+2026-12-10T05:16:50Z poll: 6 scores, 3 heads on elisa, 29 S3 objects
+2026-12-10T05:27:15Z poll: 6 scores, 3 heads on elisa, 29 S3 objects
+2026-12-10T05:37:40Z poll: 6 scores, 3 heads on elisa, 29 S3 objects
+2026-12-10T05:48:05Z poll: 6 scores, 3 heads on elisa, 29 S3 objects
+2026-12-10T05:58:31Z poll: 6 scores, 3 heads on elisa, 29 S3 objects
+2026-12-10T06:08:47Z timestral_w4096_tau25_cw20_matched_norep: timestral_w4096_tau25_cw20_matched_norep_65k.pth: in S3, ETag 547984c513c07db6e083318e268964b8 = the box file
+2026-12-10T06:09:11Z timestral_w4096_tau25_cw20_matched_norep: timestral_w4096_tau25_cw20_matched_norep_65k_optimizer.pth: in S3, ETag 2ff3c7d316c9172282c0e1757847e5a4 = the box file
+2026-12-10T06:09:14Z timestral_w4096_tau25_cw20_matched_norep: timestral_w4096_tau25_cw20_matched_norep_65k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep/ckpt/timestral_w4096_tau25_cw20_matched_norep_60k_optimizer.pth']
+2026-12-10T06:09:28Z poll: 6 scores, 3 heads on elisa, 31 S3 objects
+2026-12-10T06:19:53Z poll: 6 scores, 3 heads on elisa, 31 S3 objects
+2026-12-10T06:30:18Z poll: 6 scores, 3 heads on elisa, 31 S3 objects
+2026-12-10T06:40:44Z poll: 6 scores, 3 heads on elisa, 31 S3 objects
+2026-12-10T06:51:09Z poll: 6 scores, 3 heads on elisa, 31 S3 objects
+2026-12-10T07:01:25Z timestral_w4096_tau25_cw20_matched_norep: timestral_w4096_tau25_cw20_matched_norep_70k.pth: in S3, ETag 6f7daca795eea81344ff346594a0719a = the box file
+2026-12-10T07:01:34Z timestral_w4096_tau25_cw20_matched_norep: timestral_w4096_tau25_cw20_matched_norep_70k_optimizer.pth: in S3, ETag 55f77186645cbde06d2d99542536f2c1 = the box file
+2026-12-10T07:01:37Z timestral_w4096_tau25_cw20_matched_norep: timestral_w4096_tau25_cw20_matched_norep_70k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep/ckpt/timestral_w4096_tau25_cw20_matched_norep_65k_optimizer.pth']
+2026-12-10T07:01:51Z poll: 6 scores, 3 heads on elisa, 33 S3 objects
+2026-12-10T07:12:16Z poll: 6 scores, 3 heads on elisa, 33 S3 objects
+2026-12-10T07:22:41Z poll: 6 scores, 3 heads on elisa, 33 S3 objects
+2026-12-10T07:33:06Z poll: 6 scores, 3 heads on elisa, 33 S3 objects
+2026-12-10T07:43:22Z timestral_w4096_tau25_cw20_matched_norep: timestral_w4096_tau25_cw20_matched_norep_75k.pth: in S3, ETag d73cecea5c3feab6af69f6612a536263 = the box file
+2026-12-10T07:43:31Z timestral_w4096_tau25_cw20_matched_norep: timestral_w4096_tau25_cw20_matched_norep_75k_optimizer.pth: in S3, ETag 76e78b3e2606220ac625a44ac8148a96 = the box file
+2026-12-10T07:43:34Z timestral_w4096_tau25_cw20_matched_norep: timestral_w4096_tau25_cw20_matched_norep_75k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep/ckpt/timestral_w4096_tau25_cw20_matched_norep_70k_optimizer.pth']
+2026-12-10T07:43:50Z poll: 6 scores, 3 heads on elisa, 35 S3 objects
+2026-12-10T07:54:16Z poll: 6 scores, 3 heads on elisa, 35 S3 objects
+2026-12-10T08:04:42Z poll: 6 scores, 3 heads on elisa, 35 S3 objects
+2026-12-10T08:15:08Z poll: 6 scores, 3 heads on elisa, 35 S3 objects
+2026-12-10T08:25:35Z poll: 6 scores, 3 heads on elisa, 35 S3 objects
+2026-12-10T08:36:03Z poll: 6 scores, 3 heads on elisa, 35 S3 objects
+2026-12-10T08:46:30Z poll: 6 scores, 3 heads on elisa, 35 S3 objects
+2026-12-10T08:56:57Z poll: 6 scores, 3 heads on elisa, 35 S3 objects
+2026-12-10T09:07:23Z poll: 6 scores, 3 heads on elisa, 35 S3 objects
+2026-12-10T09:17:49Z poll: 6 scores, 3 heads on elisa, 35 S3 objects
+2026-12-10T09:28:10Z timestral_w4096_tau25_cw20_matched_norep: timestral_w4096_tau25_cw20_matched_norep_80k.pth: in S3, ETag 864099a7d5908a4297f05197085b96dc = the box file
+2026-12-10T09:28:19Z timestral_w4096_tau25_cw20_matched_norep: timestral_w4096_tau25_cw20_matched_norep_80k_optimizer.pth: in S3, ETag a1c3c947e262901e3d4eca6e65616f23 = the box file
+2026-12-10T09:28:36Z poll: 6 scores, 3 heads on elisa, 37 S3 objects
+2026-12-10T09:39:02Z poll: 6 scores, 3 heads on elisa, 37 S3 objects
+2026-12-10T09:49:28Z poll: 6 scores, 3 heads on elisa, 37 S3 objects
+2026-12-10T09:59:55Z poll: 6 scores, 3 heads on elisa, 37 S3 objects
+2026-12-10T10:10:23Z poll: 6 scores, 3 heads on elisa, 37 S3 objects
+2026-12-10T10:20:50Z poll: 6 scores, 3 heads on elisa, 37 S3 objects
+2026-12-10T10:31:08Z timestral_w4096_tau25_cw20_matched_norep: timestral_w4096_tau25_cw20_matched_norep_75k_resblock_final.pth: in S3, ETag f4a60637d2c4da92b18309ddacb7b9c8 = the box file
+2026-12-10T10:31:27Z poll: 6 scores, 4 heads on elisa, 38 S3 objects
+2026-12-10T10:41:53Z poll: 7 scores, 4 heads on elisa, 38 S3 objects
+2026-12-10T10:52:09Z timestral_w4096_tau25_cw20_matched_norep: timestral_w4096_tau25_cw20_matched_norep_85k.pth: in S3, ETag 42c03baf09c8bcd5b72638e7f0ab5918 = the box file
+2026-12-10T10:52:18Z timestral_w4096_tau25_cw20_matched_norep: timestral_w4096_tau25_cw20_matched_norep_85k_optimizer.pth: in S3, ETag 5d91d06c1f1f4618a0bd28bf5dc5ca31 = the box file
+2026-12-10T10:52:22Z timestral_w4096_tau25_cw20_matched_norep: timestral_w4096_tau25_cw20_matched_norep_85k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep/ckpt/timestral_w4096_tau25_cw20_matched_norep_80k_optimizer.pth']
+2026-12-10T10:52:37Z poll: 8 scores, 4 heads on elisa, 40 S3 objects
