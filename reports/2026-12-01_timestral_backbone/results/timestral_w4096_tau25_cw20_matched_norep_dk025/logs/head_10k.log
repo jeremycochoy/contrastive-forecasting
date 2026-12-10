@@ -1,0 +1,92 @@
+timestral_w4096_tau25_cw20_matched_norep_dk025_10k_resblock: resblock head, 6,699,872 parameters, 30000 steps of 256 windows of 4096 values
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+[   500] loss=0.1788  lr=0.000249  3.33 steps/s  ETA 2.5h
+[  1000] loss=0.1821  lr=0.0005  4.30 steps/s  ETA 1.9h
+[  1500] loss=0.1811  lr=0.0005  4.34 steps/s  ETA 1.8h
+[  2000] loss=0.1626  lr=0.000499  4.36 steps/s  ETA 1.8h
+[  2500] loss=0.1811  lr=0.000497  4.34 steps/s  ETA 1.8h
+[  3000] loss=0.1713  lr=0.000495  4.35 steps/s  ETA 1.7h
+[  3500] loss=0.1613  lr=0.000492  4.37 steps/s  ETA 1.7h
+[  4000] loss=0.1675  lr=0.000488  4.34 steps/s  ETA 1.7h
+[  4500] loss=0.1763  lr=0.000484  4.28 steps/s  ETA 1.7h
+[  5000] loss=0.1704  lr=0.000479  4.28 steps/s  ETA 1.6h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_norep_dk025_10k_resblock_5k.pth
+[  5500] loss=0.1748  lr=0.000474  4.30 steps/s  ETA 1.6h
+[  6000] loss=0.1676  lr=0.000468  4.07 steps/s  ETA 1.6h
+[  6500] loss=0.1720  lr=0.000461  3.42 steps/s  ETA 1.9h
+[  7000] loss=0.1658  lr=0.000454  4.29 steps/s  ETA 1.5h
+[  7500] loss=0.1771  lr=0.000447  4.30 steps/s  ETA 1.5h
+[  8000] loss=0.1708  lr=0.000438  4.36 steps/s  ETA 1.4h
+[  8500] loss=0.1733  lr=0.00043  4.38 steps/s  ETA 1.4h
+[  9000] loss=0.1765  lr=0.000421  4.34 steps/s  ETA 1.3h
+[  9500] loss=0.1888  lr=0.000411  4.37 steps/s  ETA 1.3h
+[ 10000] loss=0.1603  lr=0.000401  4.38 steps/s  ETA 1.3h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_norep_dk025_10k_resblock_10k.pth
+[ 10500] loss=0.1755  lr=0.000391  4.36 steps/s  ETA 1.2h
+[ 11000] loss=0.1698  lr=0.00038  4.38 steps/s  ETA 1.2h
+[ 11500] loss=0.1604  lr=0.000369  4.36 steps/s  ETA 1.2h
+[ 12000] loss=0.1715  lr=0.000358  4.37 steps/s  ETA 1.1h
+[ 12500] loss=0.1730  lr=0.000347  4.30 steps/s  ETA 1.1h
+[ 13000] loss=0.1683  lr=0.000335  4.23 steps/s  ETA 1.1h
+[data] range read azure_vm_traces_2017/data-00000-of-00022.arrow [271070632, 276282224) failed, try 1/20: (ReadTimeoutError("HTTPSConnectionPool(host='huggingface.co', port=443): Read timed out. (read timeout=120)"), '(Request ID: eb4ee5b0-75c6-472d-8659-e87c4c37b3af)')
+[data] range read alibaba_cluster_trace_2018/data-00000-of-00010.arrow [294389792, 305138600) failed, try 1/20: (ReadTimeoutError("HTTPSConnectionPool(host='huggingface.co', port=443): Read timed out. (read timeout=120)"), '(Request ID: dff91b97-90d6-4cb2-a1ad-87637622994b)')
+[data] range read china_air_quality/data-00000-of-00001.arrow [13744, 15068) failed, try 1/20: (ReadTimeoutError("HTTPSConnectionPool(host='huggingface.co', port=443): Read timed out. (read timeout=120)"), '(Request ID: 9598d197-e011-44d5-8809-7a1c48d4b54d)')
+[data] range read buildings_900k/data-00063-of-00127.arrow [210649776, 210715312) failed, try 1/20: (ReadTimeoutError("HTTPSConnectionPool(host='huggingface.co', port=443): Read timed out. (read timeout=120)"), '(Request ID: 9fdee144-daeb-42fc-9fa2-c520da714b52)')
+[data] range read weather/data-00000-of-00001.arrow [21904, 22908) failed, try 1/20: (ReadTimeoutError("HTTPSConnectionPool(host='huggingface.co', port=443): Read timed out. (read timeout=120)"), '(Request ID: 49997088-41a4-4751-9866-a3229bf29547)')
+[data] range read borg_cluster_data_2011/data-00001-of-00031.arrow [119564664, 119565396) failed, try 1/20: (ReadTimeoutError("HTTPSConnectionPool(host='huggingface.co', port=443): Read timed out. (read timeout=120)"), '(Request ID: 4b7c1963-6dab-41cc-8fc4-5e02bcc6219f)')
+[data] range read era5_2003/data-00058-of-00096.arrow [728, 66264) failed, try 1/20: (ReadTimeoutError("HTTPSConnectionPool(host='huggingface.co', port=443): Read timed out. (read timeout=120)"), '(Request ID: 159d2f15-0c45-45f5-bfbc-1370b3224d21)')
+[data] range read m5/data-00000-of-00001.arrow [138685704, 138689708) failed, try 1/20: (ReadTimeoutError("HTTPSConnectionPool(host='huggingface.co', port=443): Read timed out. (read timeout=120)"), '(Request ID: ed3348c1-72a7-4152-9348-1fb3db987f16)')
+[data] range read azure_vm_traces_2017/data-00000-of-00022.arrow [271070632, 276282224) failed, try 2/20: (ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: 1ad70119-5bc3-4cb5-8c9b-9d0af60c4c2a)')
+[data] range read alibaba_cluster_trace_2018/data-00000-of-00010.arrow [294389792, 305138600) failed, try 2/20: (ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: 6d5f7071-e0ec-48dd-8980-b87da1f11611)')
+[data] range read china_air_quality/data-00000-of-00001.arrow [13744, 15068) failed, try 2/20: (ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: eb21368a-53ab-45cc-98fa-d69b458c7759)')
+[data] range read buildings_900k/data-00063-of-00127.arrow [210649776, 210715312) failed, try 2/20: (ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: 6cf6c0e7-f71c-452f-8967-3ebd931af964)')
+[data] range read weather/data-00000-of-00001.arrow [21904, 22908) failed, try 2/20: (ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: c14e6b82-e2ee-46dd-83fc-d9ace8079df7)')
+[data] range read borg_cluster_data_2011/data-00001-of-00031.arrow [119564664, 119565396) failed, try 2/20: (ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: 9d3f2f2a-8bc1-4f67-b4b7-dde67c98b7fa)')
+[data] range read m5/data-00000-of-00001.arrow [138685704, 138689708) failed, try 2/20: (ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: 6c02ca1b-0350-4a27-be0f-d8620ff1ce5b)')
+[data] range read era5_2003/data-00058-of-00096.arrow [728, 66264) failed, try 2/20: (ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: 6896a3c8-d766-4b87-b20a-172b34790375)')
+[ 13500] loss=0.1674  lr=0.000323  2.07 steps/s  ETA 2.2h
+[ 14000] loss=0.1727  lr=0.000311  4.26 steps/s  ETA 1.0h
+[ 14500] loss=0.1736  lr=0.000299  4.29 steps/s  ETA 1.0h
+[ 15000] loss=0.1717  lr=0.000287  4.28 steps/s  ETA 1.0h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_norep_dk025_10k_resblock_15k.pth
+[ 15500] loss=0.1787  lr=0.000275  4.26 steps/s  ETA 0.9h
+[ 16000] loss=0.1580  lr=0.000263  4.24 steps/s  ETA 0.9h
+[ 16500] loss=0.1673  lr=0.000251  4.21 steps/s  ETA 0.9h
+[ 17000] loss=0.1777  lr=0.000239  4.25 steps/s  ETA 0.8h
+[ 17500] loss=0.1689  lr=0.000227  4.39 steps/s  ETA 0.8h
+[ 18000] loss=0.1700  lr=0.000215  4.31 steps/s  ETA 0.8h
+[ 18500] loss=0.1836  lr=0.000203  4.32 steps/s  ETA 0.7h
+[ 19000] loss=0.1655  lr=0.000192  4.41 steps/s  ETA 0.7h
+[ 19500] loss=0.1926  lr=0.000181  4.19 steps/s  ETA 0.7h
+[ 20000] loss=0.1740  lr=0.00017  4.40 steps/s  ETA 0.6h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_norep_dk025_10k_resblock_20k.pth
+[ 20500] loss=0.1659  lr=0.000159  3.10 steps/s  ETA 0.9h
+[ 21000] loss=0.1668  lr=0.000149  3.84 steps/s  ETA 0.7h
+[ 21500] loss=0.1628  lr=0.000139  4.37 steps/s  ETA 0.5h
+[ 22000] loss=0.1624  lr=0.000129  4.38 steps/s  ETA 0.5h
+[ 22500] loss=0.1751  lr=0.00012  3.44 steps/s  ETA 0.6h
+[ 23000] loss=0.1704  lr=0.000112  4.29 steps/s  ETA 0.5h
+[ 23500] loss=0.1746  lr=0.000104  4.33 steps/s  ETA 0.4h
+[ 24000] loss=0.1645  lr=9.59e-05  4.25 steps/s  ETA 0.4h
+[ 24500] loss=0.1634  lr=8.88e-05  4.31 steps/s  ETA 0.4h
+[ 25000] loss=0.1682  lr=8.22e-05  4.21 steps/s  ETA 0.3h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_norep_dk025_10k_resblock_25k.pth
+[ 25500] loss=0.1669  lr=7.62e-05  4.22 steps/s  ETA 0.3h
+[ 26000] loss=0.1759  lr=7.08e-05  4.30 steps/s  ETA 0.3h
+[ 26500] loss=0.1594  lr=6.6e-05  4.26 steps/s  ETA 0.2h
+[ 27000] loss=0.1725  lr=6.18e-05  4.28 steps/s  ETA 0.2h
+[ 27500] loss=0.1661  lr=5.82e-05  4.35 steps/s  ETA 0.2h
+[ 28000] loss=0.1654  lr=5.53e-05  4.34 steps/s  ETA 0.1h
+[ 28500] loss=0.1698  lr=5.3e-05  4.35 steps/s  ETA 0.1h
+[ 29000] loss=0.1658  lr=5.13e-05  4.33 steps/s  ETA 0.1h
+[ 29500] loss=0.1837  lr=5.03e-05  4.36 steps/s  ETA 0.0h
+[ 30000] loss=0.1734  lr=5e-05  4.36 steps/s  ETA 0.0h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_norep_dk025_10k_resblock_30k.pth
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_norep_dk025_10k_resblock_final.pth

@@ -1,1 +1,5 @@
 2026-12-10T13:07:53Z heads: start: timestral_w4096_tau25_cw20_matched_norep_dk025, stops 10 25 50, at most 1 heads at one time on the box
+2026-12-10T14:34:44Z heads: 10k: save /workspace/cf513/timestral_w4096_tau25_cw20_matched_norep_dk025/checkpoints/timestral_w4096_tau25_cw20_matched_norep_dk025_10k.pth
+2026-12-10T14:34:44Z heads: 10k: try 1: train_head.py --backbone /workspace/cf513/timestral_w4096_tau25_cw20_matched_norep_dk025/checkpoints/timestral_w4096_tau25_cw20_matched_norep_dk025_10k.pth --head resblock
+2026-12-10T16:35:26Z heads: 10k: try 1: exit code 0
+2026-12-10T16:35:26Z heads: 10k: head done: /workspace/cf513/timestral_w4096_tau25_cw20_matched_norep_dk025/heads/checkpoints/timestral_w4096_tau25_cw20_matched_norep_dk025_10k_resblock_final.pth
