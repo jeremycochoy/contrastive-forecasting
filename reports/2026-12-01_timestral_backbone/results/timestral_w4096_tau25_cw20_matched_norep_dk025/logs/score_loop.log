@@ -11,3 +11,4 @@
 2026-12-10T23:18:21Z score: STOP 50k b4 3ca9ebd8: GM-MASE (97 configs): 0.8032 GM-CRPS (97 configs): 0.5527 
 2026-12-10T23:19:51Z score: 50k b4_c1024 3ca9ebd8: try 1: score.py --backbone /workspace/cf513/timestral_w4096_tau25_cw20_matched_norep_dk025/checkpoints/timestral_w4096_tau25_cw20_matched_norep_dk025_50k.pth --head /workspace/cf513/timestral_w4096_tau25_cw20_matched_norep_dk025/heads/checkpoints/timestral_w4096_tau25_cw20_matched_norep_dk025_50k_resblock_final.pth  --context 1024 --out /workspace/cf513/timestral_w4096_tau25_cw20_matched_norep_dk025/eval/50k/b4_c1024_3ca9ebd8/gift_eval_results
 2026-12-10T23:24:02Z score: STOP 50k b4_c1024 3ca9ebd8: GM-MASE (97 configs): 0.8391 GM-CRPS (97 configs): 0.5735 
+2026-12-10T23:29:10Z score: score_loop.sh stopped by PID 3671 with SIGTERM (idle after the 50k scores, order of the orchestrator: the test ends at 50k)

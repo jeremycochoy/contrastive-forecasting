@@ -92,3 +92,4 @@
 2026-12-10T23:16:28Z timestral_w4096_tau25_cw20_matched_norep_dk025: timestral_w4096_tau25_cw20_matched_norep_dk025_50k_resblock_final.pth: in S3, ETag ff2844e8531026e0c7f108754904fcbe = the box file
 2026-12-10T23:16:46Z poll: 4 scores, 3 heads on elisa, 25 S3 objects
 2026-12-10T23:27:09Z poll: 6 scores, 3 heads on elisa, 25 S3 objects
+2026-12-10T23:29:00Z puller stopped by PID 3543464 (order of the orchestrator: the test ends at 50k)

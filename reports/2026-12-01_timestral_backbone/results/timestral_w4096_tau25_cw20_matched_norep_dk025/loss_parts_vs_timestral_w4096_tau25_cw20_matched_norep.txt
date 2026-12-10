@@ -1,5 +1,5 @@
 timestral_w4096_tau25_cw20_matched_norep_dk025: 50000 steps (1 to 50000); weights c 20, w_e 0.025, w_h 0.25; largest |loss - (c x l_joint + w_e x sigreg_e + w_h x sigreg_h)| over all steps: 4.57e-05
-timestral_w4096_tau25_cw20_matched_norep: 141400 steps (1 to 141400); weights c 20, w_e 0.025, w_h 0.25; largest |loss - (c x l_joint + w_e x sigreg_e + w_h x sigreg_h)| over all steps: 4.57e-05
+timestral_w4096_tau25_cw20_matched_norep: 142430 steps (1 to 142430); weights c 20, w_e 0.025, w_h 0.25; largest |loss - (c x l_joint + w_e x sigreg_e + w_h x sigreg_h)| over all steps: 4.57e-05
 Means over the steps of each range, up to step 50000 (the last step of both runs):
           steps |                                            run |     loss | c x l_joint | w_e x SIGReg(e) | w_h x SIGReg(h) |  l_joint | SIGReg(e) | SIGReg(h)
          1-1000 | timestral_w4096_tau25_cw20_matched_norep_dk025 |  330.189 |     329.065 |           0.761 |          0.3640 |  16.4532 |    30.425 |    1.4561
