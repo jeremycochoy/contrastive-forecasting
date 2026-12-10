@@ -22,3 +22,4 @@
 2026-12-10 21:32:10	manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep_dk025/ckpt/timestral_w4096_tau25_cw20_matched_norep_dk025_45k_optimizer.pth
 2026-12-10 22:13:57	manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep_dk025/ckpt/timestral_w4096_tau25_cw20_matched_norep_dk025_50k.pth
 2026-12-10 22:14:04	manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep_dk025/ckpt/timestral_w4096_tau25_cw20_matched_norep_dk025_50k_optimizer.pth
+2026-12-10 23:16:28	manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep_dk025/heads/timestral_w4096_tau25_cw20_matched_norep_dk025_50k_resblock_final.pth
