@@ -279,3 +279,29 @@ rsync: [receiver] write error: Broken pipe (32)
 2026-12-09T21:14:11Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_160k_optimizer.pth: in S3, ETag 17a1079a82faadb692b244128535677b = the box file
 2026-12-09T21:14:14Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_160k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched/ckpt/timestral_w4096_tau25_cw20_matched_155k_optimizer.pth']
 2026-12-09T21:14:26Z poll: 14 scores, 7 heads on elisa, 73 S3 objects
+2026-12-09T21:24:47Z poll: 14 scores, 7 heads on elisa, 73 S3 objects
+2026-12-09T21:35:06Z poll: 14 scores, 7 heads on elisa, 73 S3 objects
+2026-12-09T21:45:27Z poll: 14 scores, 7 heads on elisa, 73 S3 objects
+2026-12-09T21:56:05Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_165k.pth: in S3, ETag 4162015a96f0da0a2b77bf9c7f5d483b = the box file
+2026-12-09T21:56:16Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_165k_optimizer.pth: in S3, ETag f9751256c28944ee7ff29cd73431cb6c = the box file
+2026-12-09T21:56:19Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_165k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched/ckpt/timestral_w4096_tau25_cw20_matched_160k_optimizer.pth']
+2026-12-09T21:56:32Z poll: 14 scores, 7 heads on elisa, 75 S3 objects
+2026-12-09T22:06:50Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_166k.pth: in S3, ETag a8da54bf2f846f9d4cf4fff98cff579b = the box file
+2026-12-09T22:07:02Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_166k_optimizer.pth: in S3, ETag fea97262433ade8205a2a75022b93588 = the box file
+2026-12-09T22:07:05Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_166k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched/ckpt/timestral_w4096_tau25_cw20_matched_165k_optimizer.pth']
+2026-12-09T22:07:17Z poll: 14 scores, 7 heads on elisa, 77 S3 objects
+2026-12-09T22:17:37Z poll: 14 scores, 7 heads on elisa, 77 S3 objects
+2026-12-09T22:27:59Z poll: 14 scores, 7 heads on elisa, 77 S3 objects
+2026-12-09T22:38:20Z poll: 14 scores, 7 heads on elisa, 77 S3 objects
+2026-12-09T22:48:41Z poll: 14 scores, 7 heads on elisa, 77 S3 objects
+2026-12-09T22:59:02Z poll: 14 scores, 7 heads on elisa, 77 S3 objects
+rsync error: unexplained error (code 255) at rsync.c(895) [generator=3.2.8]
+rsync: [generator] write error: Broken pipe (32)
+rsync error: received SIGINT, SIGTERM, or SIGHUP (code 20) at io.c(543) [receiver=3.2.8]
+2026-12-09T23:24:47Z pull of heads failed (rc 124)
+2026-12-09T23:24:47Z poll: 14 scores, 7 heads on elisa, 77 S3 objects
+2026-12-09T23:35:19Z poll: 14 scores, 7 heads on elisa, 77 S3 objects
+2026-12-09T23:45:53Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_166k_resblock_final.pth: in S3, ETag 77df29429fda1157d1bd6582610c4194 = the box file
+2026-12-09T23:46:25Z poll: 14 scores, 8 heads on elisa, 78 S3 objects
+2026-12-09T23:56:59Z poll: 15 scores, 8 heads on elisa, 78 S3 objects
+2026-12-10T00:07:34Z poll: 16 scores, 8 heads on elisa, 78 S3 objects

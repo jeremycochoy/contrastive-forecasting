@@ -1,0 +1,5 @@
+timestral_w4096_tau25_cw20_matched: S3 = the box for 52 of 52 files: 36 backbones (timestral_w4096_tau25_cw20_matched_0k.pth to timestral_w4096_tau25_cw20_matched_166k.pth), the optimizer files ['timestral_w4096_tau25_cw20_matched_10k_optimizer.pth', 'timestral_w4096_tau25_cw20_matched_25k_optimizer.pth', 'timestral_w4096_tau25_cw20_matched_50k_optimizer.pth', 'timestral_w4096_tau25_cw20_matched_75k_optimizer.pth', 'timestral_w4096_tau25_cw20_matched_100k_optimizer.pth', 'timestral_w4096_tau25_cw20_matched_125k_optimizer.pth', 'timestral_w4096_tau25_cw20_matched_150k_optimizer.pth', 'timestral_w4096_tau25_cw20_matched_166k_optimizer.pth'], 8 head finals (the elisa copies: same md5)
+timestral_w4096_tau25_cw20_matched: not in S3 by design, optimizer files of the other saves: 28
+timestral_w4096_tau25_cw20_matched: not in S3 by design, head files before the final (and head optimizer files): 104
+timestral_w4096_tau25_cw20_matched: OTHER FILES (not classed): ['timestral_w4096_tau25_cw20_matched_final.pth', 'timestral_w4096_tau25_cw20_matched_final_optimizer.pth']
+timestral_w4096_tau25_cw20_matched: NOT COMPLETE (2 problems)

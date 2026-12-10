@@ -1,0 +1,68 @@
+timestral_w4096_tau25_cw20_matched_166k_resblock: resblock head, 6,699,872 parameters, 30000 steps of 256 windows of 4096 values
+[   500] loss=0.1738  lr=0.000249  3.59 steps/s  ETA 2.3h
+[  1000] loss=0.1770  lr=0.0005  4.96 steps/s  ETA 1.6h
+[  1500] loss=0.1777  lr=0.0005  4.85 steps/s  ETA 1.6h
+[  2000] loss=0.1584  lr=0.000499  4.99 steps/s  ETA 1.6h
+[  2500] loss=0.1747  lr=0.000497  5.01 steps/s  ETA 1.5h
+[  3000] loss=0.1673  lr=0.000495  5.04 steps/s  ETA 1.5h
+[  3500] loss=0.1575  lr=0.000492  4.92 steps/s  ETA 1.5h
+[  4000] loss=0.1643  lr=0.000488  3.71 steps/s  ETA 1.9h
+[  4500] loss=0.1704  lr=0.000484  5.07 steps/s  ETA 1.4h
+[  5000] loss=0.1652  lr=0.000479  5.10 steps/s  ETA 1.4h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_166k_resblock_5k.pth
+[  5500] loss=0.1681  lr=0.000474  5.11 steps/s  ETA 1.3h
+[  6000] loss=0.1616  lr=0.000468  5.15 steps/s  ETA 1.3h
+[  6500] loss=0.1658  lr=0.000461  5.22 steps/s  ETA 1.3h
+[  7000] loss=0.1604  lr=0.000454  3.67 steps/s  ETA 1.7h
+[  7500] loss=0.1707  lr=0.000447  5.08 steps/s  ETA 1.2h
+[  8000] loss=0.1662  lr=0.000438  5.14 steps/s  ETA 1.2h
+[  8500] loss=0.1695  lr=0.00043  4.81 steps/s  ETA 1.2h
+[  9000] loss=0.1721  lr=0.000421  4.73 steps/s  ETA 1.2h
+[  9500] loss=0.1837  lr=0.000411  4.86 steps/s  ETA 1.2h
+[ 10000] loss=0.1556  lr=0.000401  4.98 steps/s  ETA 1.1h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_166k_resblock_10k.pth
+[ 10500] loss=0.1704  lr=0.000391  5.12 steps/s  ETA 1.1h
+[ 11000] loss=0.1644  lr=0.00038  5.22 steps/s  ETA 1.0h
+[ 11500] loss=0.1564  lr=0.000369  4.92 steps/s  ETA 1.0h
+[ 12000] loss=0.1673  lr=0.000358  4.52 steps/s  ETA 1.1h
+[ 12500] loss=0.1679  lr=0.000347  2.19 steps/s  ETA 2.2h
+[ 13000] loss=0.1633  lr=0.000335  4.98 steps/s  ETA 0.9h
+[ 13500] loss=0.1621  lr=0.000323  4.98 steps/s  ETA 0.9h
+[ 14000] loss=0.1677  lr=0.000311  2.01 steps/s  ETA 2.2h
+[ 14500] loss=0.1689  lr=0.000299  4.90 steps/s  ETA 0.9h
+[ 15000] loss=0.1655  lr=0.000287  5.10 steps/s  ETA 0.8h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_166k_resblock_15k.pth
+[ 15500] loss=0.1735  lr=0.000275  5.02 steps/s  ETA 0.8h
+[ 16000] loss=0.1527  lr=0.000263  4.96 steps/s  ETA 0.8h
+[ 16500] loss=0.1625  lr=0.000251  4.96 steps/s  ETA 0.8h
+[ 17000] loss=0.1727  lr=0.000239  5.15 steps/s  ETA 0.7h
+[ 17500] loss=0.1611  lr=0.000227  5.22 steps/s  ETA 0.7h
+[ 18000] loss=0.1667  lr=0.000215  4.97 steps/s  ETA 0.7h
+[ 18500] loss=0.1795  lr=0.000203  5.20 steps/s  ETA 0.6h
+[ 19000] loss=0.1619  lr=0.000192  5.07 steps/s  ETA 0.6h
+[ 19500] loss=0.1872  lr=0.000181  5.17 steps/s  ETA 0.6h
+[ 20000] loss=0.1686  lr=0.00017  3.69 steps/s  ETA 0.8h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_166k_resblock_20k.pth
+[ 20500] loss=0.1617  lr=0.000159  5.03 steps/s  ETA 0.5h
+[ 21000] loss=0.1631  lr=0.000149  5.11 steps/s  ETA 0.5h
+[ 21500] loss=0.1561  lr=0.000139  5.05 steps/s  ETA 0.5h
+[ 22000] loss=0.1582  lr=0.000129  5.26 steps/s  ETA 0.4h
+[ 22500] loss=0.1719  lr=0.00012  5.19 steps/s  ETA 0.4h
+[ 23000] loss=0.1660  lr=0.000112  4.90 steps/s  ETA 0.4h
+[ 23500] loss=0.1706  lr=0.000104  5.20 steps/s  ETA 0.3h
+[ 24000] loss=0.1591  lr=9.59e-05  5.13 steps/s  ETA 0.3h
+[ 24500] loss=0.1612  lr=8.88e-05  5.15 steps/s  ETA 0.3h
+[ 25000] loss=0.1638  lr=8.22e-05  5.27 steps/s  ETA 0.3h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_166k_resblock_25k.pth
+[ 25500] loss=0.1644  lr=7.62e-05  5.07 steps/s  ETA 0.2h
+[ 26000] loss=0.1715  lr=7.08e-05  5.20 steps/s  ETA 0.2h
+[ 26500] loss=0.1554  lr=6.6e-05  5.08 steps/s  ETA 0.2h
+[ 27000] loss=0.1695  lr=6.18e-05  5.13 steps/s  ETA 0.2h
+[ 27500] loss=0.1610  lr=5.82e-05  5.21 steps/s  ETA 0.1h
+[ 28000] loss=0.1618  lr=5.53e-05  5.06 steps/s  ETA 0.1h
+[ 28500] loss=0.1648  lr=5.3e-05  5.31 steps/s  ETA 0.1h
+[ 29000] loss=0.1619  lr=5.13e-05  5.26 steps/s  ETA 0.1h
+[ 29500] loss=0.1773  lr=5.03e-05  5.20 steps/s  ETA 0.0h
+[ 30000] loss=0.1694  lr=5e-05  4.94 steps/s  ETA 0.0h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_166k_resblock_30k.pth
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_166k_resblock_final.pth

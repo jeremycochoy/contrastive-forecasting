@@ -839,3 +839,31 @@ timestral_w4096_tau25_cw20_matched: 17,990,475 parameters, 166000 steps of 204 r
 [ 160600] loss=317.2873  lr=0.001  1.74 steps/s  step=573ms  ETA 0.9h
 [ 160800] loss=314.9771  lr=0.001  1.74 steps/s  step=575ms  ETA 0.8h
 [ 161000] loss=315.3124  lr=0.001  1.73 steps/s  step=576ms  ETA 0.8h
+[ 161200] loss=315.3931  lr=0.001  1.89 steps/s  step=529ms  ETA 0.7h
+[ 161400] loss=316.0388  lr=0.001  1.90 steps/s  step=527ms  ETA 0.7h
+[ 161600] loss=316.9143  lr=0.001  1.88 steps/s  step=531ms  ETA 0.6h
+[ 161800] loss=315.4182  lr=0.001  1.91 steps/s  step=524ms  ETA 0.6h
+[ 162000] loss=315.1198  lr=0.001  1.92 steps/s  step=521ms  ETA 0.6h
+[ 162200] loss=314.7910  lr=0.001  1.90 steps/s  step=527ms  ETA 0.6h
+[ 162400] loss=317.9320  lr=0.001  1.91 steps/s  step=524ms  ETA 0.5h
+[ 162600] loss=314.2176  lr=0.001  1.90 steps/s  step=527ms  ETA 0.5h
+[ 162800] loss=316.4401  lr=0.001  1.40 steps/s  step=712ms  ETA 0.6h
+[ 163000] loss=315.3954  lr=0.001  1.91 steps/s  step=522ms  ETA 0.4h
+[ 163200] loss=314.9166  lr=0.001  1.90 steps/s  step=526ms  ETA 0.4h
+[ 163400] loss=307.9811  lr=0.001  1.91 steps/s  step=524ms  ETA 0.4h
+[ 163600] loss=317.0570  lr=0.001  1.90 steps/s  step=525ms  ETA 0.3h
+[ 163800] loss=306.1082  lr=0.001  1.89 steps/s  step=529ms  ETA 0.3h
+[ 164000] loss=314.6507  lr=0.001  1.92 steps/s  step=520ms  ETA 0.3h
+[ 164200] loss=317.0023  lr=0.001  1.93 steps/s  step=519ms  ETA 0.3h
+[ 164400] loss=307.7224  lr=0.001  1.93 steps/s  step=519ms  ETA 0.2h
+[ 164600] loss=316.0065  lr=0.001  1.90 steps/s  step=527ms  ETA 0.2h
+[ 164800] loss=315.5408  lr=0.001  1.93 steps/s  step=519ms  ETA 0.2h
+[ 165000] loss=310.0066  lr=0.001  1.92 steps/s  step=521ms  ETA 0.1h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_165k.pth
+[ 165200] loss=307.7325  lr=0.001  1.91 steps/s  step=522ms  ETA 0.1h
+[ 165400] loss=316.0741  lr=0.001  1.93 steps/s  step=519ms  ETA 0.1h
+[ 165600] loss=315.2850  lr=0.001  1.91 steps/s  step=525ms  ETA 0.1h
+[ 165800] loss=299.8469  lr=0.001  1.90 steps/s  step=525ms  ETA 0.0h
+[ 166000] loss=314.7024  lr=0.001  1.90 steps/s  step=525ms  ETA 0.0h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_166k.pth
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_final.pth
