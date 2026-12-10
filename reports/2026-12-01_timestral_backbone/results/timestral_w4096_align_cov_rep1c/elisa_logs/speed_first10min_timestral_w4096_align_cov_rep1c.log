@@ -1,0 +1,2 @@
+2026-12-10T13:27:02Z cf-513l timestral_w4096_align_cov_rep1c (started 13:21:42 UTC): box download 20.0 MB/s over 60 s, mean GPU use 100 %, GPU memory 15978 MiB, step 400, 1.89 steps/s (log)
+2026-12-10T13:31:03Z cf-513l timestral_w4096_align_cov_rep1c (started 13:21:42 UTC): box download 21.7 MB/s over 60 s, mean GPU use 95 %, GPU memory 15978 MiB, step 1000, 1.89 steps/s (log)

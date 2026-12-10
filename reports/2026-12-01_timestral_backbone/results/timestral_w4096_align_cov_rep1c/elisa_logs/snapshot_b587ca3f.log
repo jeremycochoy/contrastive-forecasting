@@ -1,0 +1,11 @@
+2026-12-10T13:20:08Z /home/jupyter/cf_runs/cf-513/code_b587ca3f: commit b587ca3fd1a6758448c0ef18f697f68a9bcb2325 (--covariates and --rep-positive: the training path (#513))
+sparse rule: /* !/experiments/, git status clean, no experiments/
+md5 of the tree (7433 files, no .git, no __pycache__): 3819b28189af259113bfd80e05da6f85
+370815cdf0744526f128999e547b1aa3  train.py
+3eeb818614d31c86b46fa7f6dfdfad9c  train_head.py
+89af5797e3cecc0ab72db29e65eb110a  score.py
+4af82d070bf1953dbf5c836f706f904f  data.py
+28636eb721fb073479389548e67881b1  model.py
+93df08b169bf5566ca22bada45d91eaa  loss.py
+f07338f0e4abdd0815ecc40d2f3adf1d  timestral_blocks.py
+74ea0d6b938bd24a2e568dbc348f0f69  gift_pretrain_index.json.gz

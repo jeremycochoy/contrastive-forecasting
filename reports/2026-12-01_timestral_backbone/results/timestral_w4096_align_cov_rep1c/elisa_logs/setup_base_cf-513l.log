@@ -1,0 +1,14 @@
+cat: /sys/fs/cgroup/cpu.max: No such file or directory
+2026-12-10T13:10:50Z box: NVIDIA GeForce RTX 4090, 24564 MiB, 590.48.01 32 overlay              60G    2G       59G   3% / 2.9.1+cu130 
+2026-12-10T13:10:54Z gift-eval copied
+pip rc 0
+  DEPRECATION: Building 'antlr4-python3-runtime' using the legacy setup.py bdist_wheel mechanism, which will be removed in a future version. pip 25.3 will enforce this behaviour change. A possible replacement is to use the standardized build interface by setting the `--use-pep517` option, (possibly combined with `--no-build-isolation`), or adding a `pyproject.toml` file to the source tree of 'antlr4-python3-runtime'. Discussion can be found at https://github.com/pypa/pip/issues/6334
+  DEPRECATION: Building 'supersmoother' using the legacy setup.py bdist_wheel mechanism, which will be removed in a future version. pip 25.3 will enforce this behaviour change. A possible replacement is to use the standardized build interface by setting the `--use-pep517` option, (possibly combined with `--no-build-isolation`), or adding a `pyproject.toml` file to the source tree of 'supersmoother'. Discussion can be found at https://github.com/pypa/pip/issues/6334
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+pip 25.2 from /opt/conda/lib/python3.11/site-packages/pip (python 3.11)
+gift-eval rc 0
+2026-12-10T13:11:24Z GIFT-Eval data copied: 1.5G
+2026-12-10T13:11:29Z GIFT-Eval data md5 match
+2.9.1+cu130 True
+imports rc 0
+2026-12-10T13:11:32Z base end

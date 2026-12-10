@@ -53,11 +53,14 @@ case "$RUN" in
     LOGS=("$CF"/logs/*cf-513j*.log "$CF"/logs/search_norep_*.log) ;;
   timestral_w4096_tau25_cw20_matched_norep_dk025) SAME=(); ALSO=(timestral_w4096_tau25_cw20_matched_norep)  # --dropkey 0.25, cf-513k
     LOGS=("$CF"/logs/*cf-513k*.log "$CF"/logs/search_dk025_*.log) ;;
+  timestral_w4096_align_cov_rep1c) SAME=(); ALSO=(timestral_w4096_align); PARTS=0  # L_align, --covariates, cf-513l
+    LOGS=("$CF"/logs/*cf-513l*.log "$CF"/logs/search_rep1c_*.log "$CF/logs/snapshot_b587ca3f.log" "$CF/logs/snapshot_a6e80a78.log") ;;
   *) echo "unknown run $RUN"; exit 2 ;;
 esac
 # CODES: the score code of the run, then the score codes of its compared runs (score_code_check.sh; none: its default).
 case "$RUN" in
   timestral_w4096_tau25_cw20_matched) CODES=(3ca9ebd8 f12494bc 151f228f) ;;
+  timestral_w4096_align_cov_rep1c) CODES=(a6e80a78 76227923 0ea3a758) ;;   # its scores, the scores of timestral_w4096_align
   timestral_w4096_tau25_cw20_matched_norep | timestral_w4096_tau25_cw20_matched_norep_dk025) CODES=(3ca9ebd8 3ca9ebd8) ;;
     # the run and its control: the same score code
   timestral_w4096_tau25_cw20_ema_const | timestral_w4096_tau25_cw20_ema0 | timestral_w4096_tau25_cw100) CODES=(f12494bc 151f228f) ;;
@@ -69,7 +72,8 @@ python3 "$EXP/scripts/box/score_table.py" "$CF/$RUN" "$EXP/../2026-11-28_reconst
   "$DEST/scores.csv" > "$DEST/score_table.txt"
 sed -i 's/\r$//' "$DEST/scores.csv"
 mapfile -t new_csv < <(csvs "$RUN")
-if [ "${#new_csv[@]}" -gt 0 ]; then  # a new run has no losses CSV on elisa before the first poll of its puller
+# PARTS=0: a run with no contrastive loss (no l_joint column): no loss_parts.py.
+if [ "${#new_csv[@]}" -gt 0 ] && [ "${PARTS:-1}" = 1 ]; then  # a new run has no losses CSV on elisa before the first poll of its puller
   python3 "$HERE/loss_parts.py" "${new_csv[@]}" --new-weights "$W" --ref "${REF_CSV[@]}" --ref-weights 4,1,1 \
     --new-name "$RUN" --ref-name timestral_w4096_tau03 --out "$DEST/loss_parts.txt" > /dev/null
   for other in "${SAME[@]}" "${ALSO[@]}"; do

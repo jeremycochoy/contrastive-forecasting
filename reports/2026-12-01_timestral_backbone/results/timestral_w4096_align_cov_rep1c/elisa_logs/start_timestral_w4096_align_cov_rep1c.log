@@ -1,0 +1,7 @@
+2026-12-10T13:21:46Z cf-513l: started on the box: supervise, stop_at, follow_heads, score_loop: 3917 3969 3998 4021
+2026-12-10T13:21:46Z cf-513l: elisa puller started (log /home/jupyter/cf_runs/cf-513/logs/pull_timestral_w4096_align_cov_rep1c.log)
+2026-12-10T13:21:46Z cf-513l: boxes.tsv: cf-513l	-p 30009 root@81.170.191.196	timestral_w4096_align_cov_rep1c	3917 3969 3998 4021
+2026-12-10T13:21:47Z heads: follow_heads.sh leader 3998 stopped by the runner: the head of a run with --covariates needs train_head.py --covariates (push 2 of the implementer); the trainer goes on, and a new follower starts with the code of push 2
+running: 3917 bash supervise.sh
+running: 3969 bash stop_at.sh
+running: 4021 bash score_loop.sh

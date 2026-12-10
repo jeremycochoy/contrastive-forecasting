@@ -43,6 +43,8 @@ NAMES = {  # the content of each run: the weights of the contrastive loss, of SI
     "timestral_w4096_tau25_cw20_matched": "20 / 0.025 / 0.25, tau 2.5, matched negatives",
     "timestral_w4096_tau25_cw20_matched_norep": "20 / 0.025 / 0.25, tau 2.5, matched negatives, no representation pair",
     "timestral_w4096_tau25_cw20_matched_norep_dk025": "20 / 0.025 / 0.25, tau 2.5, matched negatives, no representation pair, DropKey 0.25",
+    "timestral_w4096_align": "L_align (baseline)",
+    "timestral_w4096_align_cov_rep1c": "L_align with covariates, L_rep weight 1 with a constant positive",
 }
 
 
