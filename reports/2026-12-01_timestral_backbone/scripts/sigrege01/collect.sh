@@ -27,7 +27,7 @@ DEST="$EXP/results/$RUN"
 REF_CSV=("$EXP/results/run6/timestral_w4096_tau03_losses.csv.gz" "$EXP/results/run6/timestral_w4096_tau03_r2_losses.csv.gz")
 csvs() { ls "$CF/$1"/checkpoints/"$1"_losses.csv "$CF/$1"/checkpoints/"$1"_r[0-9]*_losses.csv 2> /dev/null || true; }
 weights_of() {  # the weights of the contrastive loss, of SIGReg on e and of SIGReg on h of a run
-  case "$1" in timestral_w4096_tau03) echo 4,1,1 ;; *_sigrege01) echo 4,0.1,1 ;; *_cw1 | *_cw1_dk07) echo 1,0.025,0.25 ;; *_cw20 | *_cw20_ema_const | *_cw20_ema0 | *_cw20_matched | *_cw20_matched_norep) echo 20,0.025,0.25 ;;
+  case "$1" in timestral_w4096_tau03) echo 4,1,1 ;; *_sigrege01) echo 4,0.1,1 ;; *_cw1 | *_cw1_dk07) echo 1,0.025,0.25 ;; *_cw20 | *_cw20_ema_const | *_cw20_ema0 | *_cw20_matched | *_cw20_matched_norep | *_cw20_matched_norep_dk025) echo 20,0.025,0.25 ;;
     *_cw100) echo 100,0.025,0.25 ;; esac
 }
 # SAME: a run on the same path (same seed, data and loss up to a scale): a check, not a second sample.
@@ -51,12 +51,15 @@ case "$RUN" in
     LOGS=("$CF/logs/snapshot_3ca9ebd8.log" "$CF/logs/seed_code_3ca9ebd8_cf-513i.log") ;;
   timestral_w4096_tau25_cw20_matched_norep) SAME=(); ALSO=(timestral_w4096_tau25_cw20_matched)  # --representation-pair false, cf-513j
     LOGS=("$CF"/logs/*cf-513j*.log "$CF"/logs/search_norep_*.log) ;;
+  timestral_w4096_tau25_cw20_matched_norep_dk025) SAME=(); ALSO=(timestral_w4096_tau25_cw20_matched_norep)  # --dropkey 0.25, cf-513k
+    LOGS=("$CF"/logs/*cf-513k*.log "$CF"/logs/search_dk025_*.log) ;;
   *) echo "unknown run $RUN"; exit 2 ;;
 esac
 # CODES: the score code of the run, then the score codes of its compared runs (score_code_check.sh; none: its default).
 case "$RUN" in
   timestral_w4096_tau25_cw20_matched) CODES=(3ca9ebd8 f12494bc 151f228f) ;;
-  timestral_w4096_tau25_cw20_matched_norep) CODES=(3ca9ebd8 3ca9ebd8) ;;   # the run and its control: the same score code
+  timestral_w4096_tau25_cw20_matched_norep | timestral_w4096_tau25_cw20_matched_norep_dk025) CODES=(3ca9ebd8 3ca9ebd8) ;;
+    # the run and its control: the same score code
   timestral_w4096_tau25_cw20_ema_const | timestral_w4096_tau25_cw20_ema0 | timestral_w4096_tau25_cw100) CODES=(f12494bc 151f228f) ;;
   *) CODES=() ;;
 esac

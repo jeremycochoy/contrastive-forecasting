@@ -1,0 +1,2 @@
+2026-12-10T13:12:20Z cf-513k timestral_w4096_tau25_cw20_matched_norep_dk025 (started 13:07:50 UTC): box download 20.6 MB/s over 60 s, mean GPU use 98 %, GPU memory 14542 MiB, step 400, 2.05 steps/s (log)
+2026-12-10T13:16:22Z cf-513k timestral_w4096_tau25_cw20_matched_norep_dk025 (started 13:07:50 UTC): box download 22.7 MB/s over 60 s, mean GPU use 89 %, GPU memory 14542 MiB, step 1000, 2.05 steps/s (log)
