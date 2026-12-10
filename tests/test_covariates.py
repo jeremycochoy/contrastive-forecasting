@@ -668,3 +668,26 @@ def test_a_past_covariate_row_is_blank_after_the_context_of_the_rollout(monkeypa
     other = model.roll_out(h, ~pad, 6, series)
     assert (other[2:] - base[2:]).abs().max() > 0.01              # other covariate forecasts
     assert (other[:2] - base[:2]).abs().max() == 0                # the same target forecasts, bit for bit
+
+
+@torch.no_grad()
+def test_a_score_pass_with_covariates_gives_the_query_tokens_of_the_training_for_the_same_block():
+    """roll_out with a series (score.py --mode multivariate) gives the query tokens of a training pass (queries, with
+    the series and reading_queries as tiled_queries) for the same block. Series 0: a target that starts at patch 9
+    (as the targets of the bitbrains windows with the largest multivariate MASE, #513 round 5), a target and a past
+    covariate that start at patch 0, and a past covariate of zeros only. Series 1: a target alone. The rows with a
+    valid key before the block are compared: a row with none has no forecast to give."""
+    t, c = data.ROLE_TARGET, data.ROLE_PAST_COV
+    model = tiny_backbone(window=16)
+    T, K = model.window, model.block_size                 # 16 patches in blocks of 4
+    x = torch.randn(5, T * model.W, 1).cumsum(1) + 10.0
+    x[0, :9 * model.W] = 0.0
+    x[3] = 0.0
+    series = series_of([0, 0, 0, 0, 1], [t, t, c, c, t])
+    h, pad = latents(model, x, series)
+    valid = TB.key_validity(pad)
+    anchor, active = TB.shifted_blocks(5, T, K, 0)
+    q = model.queries(h, valid, anchor, TB.reading_queries(anchor, active, valid), series)
+    for start, rows in ((T - 2 * K, [1, 2, 4]), (T - K, [0, 1, 2, 4])):
+        rolled = model.roll_out(h[:, :start], ~pad[:, :start], K, series)
+        torch.testing.assert_close(rolled[rows], q[rows, start:start + K], rtol=1e-5, atol=1e-5)
