@@ -1,0 +1,31 @@
+[build_blast_cells] wrote /workspace/blast/gate/faithful_seed0/embedding.npz and /workspace/blast/gate/faithful_seed0/blast_cells.npz
+rows: 30,187 computed, 3,339,925 with the weights
+no cell: 4,561 rows with fewer than 512 values (213,676 with the weights), 0 errors
+unique codes: 5,644
+metric time of a row with values: mean 20.900 s, median 20.768 s, 95% 33.142 s, max 42.7 s (one process)
+metric time of all the rows: 14,292.0 CPU-hours with the weights
+3,772 valid cells of 10,000, largest cell: 35,927 rows, 3,126,249 rows with a cell
+cells by their rows: 1: 430, 2-9: 426, 10-99: 790, 100-999: 1,628, 1,000-9,999: 457, 10,000+: 41
+d = 204.8 draws a step: one draw of each row in expectation after C x n_max / d = 661,706 steps
+coverage (the mean over the rows of the chance of one draw or more): 88.3% at 332,000 steps, 96.5% at 661,706 steps
+the 20 rows with the most expected draws at 332,000 steps (source, row, draws):
+  HZMETRO 6 18025.87
+  HZMETRO 9 18025.87
+  HZMETRO 33 18025.87
+  HZMETRO 38 18025.87
+  HZMETRO 64 18025.87
+  HZMETRO 67 18025.87
+  HZMETRO 75 18025.87
+  LOS_LOOP 9 18025.87
+  LOS_LOOP 58 18025.87
+  LOS_LOOP 61 18025.87
+  LOS_LOOP 90 18025.87
+  LOS_LOOP 96 18025.87
+  LOS_LOOP 112 18025.87
+  LOS_LOOP 126 18025.87
+  LOS_LOOP 127 18025.87
+  LOS_LOOP 155 18025.87
+  LOS_LOOP 163 18025.87
+  LOS_LOOP 171 18025.87
+  LOS_LOOP 198 18025.87
+  LOS_LOOP 199 18025.87

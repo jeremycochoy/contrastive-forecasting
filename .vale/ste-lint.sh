@@ -104,11 +104,23 @@ filter_changed() {
   done
 }
 
+# A sparse checkout keeps some tracked files out of the working tree, and
+# Vale stops on a path that does not exist. Skip such a file, and say so.
+keep_present() {
+  while IFS= read -r f; do
+    if [ -e "$f" ]; then
+      printf '%s\n' "$f"
+    else
+      echo "ste-lint: not in the working tree, not checked: $f" >&2
+    fi
+  done
+}
+
 # bash 3.2 on macOS has no mapfile, so read the list line by line
 if [ ${#PATHS[@]} -eq 0 ]; then
   while IFS= read -r f; do
     [ -n "$f" ] && PATHS+=("$f")
-  done < <(select_defaults | filter_changed)
+  done < <(select_defaults | filter_changed | keep_present)
 fi
 
 if [ ${#PATHS[@]} -eq 0 ]; then

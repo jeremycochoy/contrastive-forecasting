@@ -1,0 +1,31 @@
+[build_blast_cells] wrote /workspace/blast/full/embedding.npz and /workspace/blast/full/blast_cells.npz
+rows: 3,339,925 computed, 3,339,925 with the weights
+no cell: 203,187 rows with fewer than 512 values (203,187 with the weights), 0 errors
+unique codes: 43,029
+metric time of a row with values: mean 0.473 s, median 0.417 s, 95% 0.696 s, max 22787.3 s (one process)
+metric time of all the rows: 412.3 CPU-hours with the weights
+4,797 valid cells of 10,000, largest cell: 32,238 rows, 3,136,738 rows with a cell
+cells by their rows: 1: 152, 2-9: 440, 10-99: 1,508, 100-999: 1,931, 1,000-9,999: 735, 10,000+: 31
+d = 204.8 draws a step: one draw of each row in expectation after C x n_max / d = 755,106 steps
+coverage (the mean over the rows of the chance of one draw or more): 91.6% at 332,000 steps, 97.8% at 755,106 steps
+the 20 rows with the most expected draws at 332,000 steps (source, row, draws):
+  Q-TRAFFIC 4791 14174.19
+  alibaba_cluster_trace_2018 3742 14174.19
+  alibaba_cluster_trace_2018 9931 14174.19
+  alibaba_cluster_trace_2018 34307 14174.19
+  alibaba_cluster_trace_2018 36942 14174.19
+  alibaba_cluster_trace_2018 41428 14174.19
+  alibaba_cluster_trace_2018 42504 14174.19
+  alibaba_cluster_trace_2018 44849 14174.19
+  alibaba_cluster_trace_2018 48381 14174.19
+  alibaba_cluster_trace_2018 51426 14174.19
+  alibaba_cluster_trace_2018 54168 14174.19
+  azure_vm_traces_2017 4917 14174.19
+  azure_vm_traces_2017 6362 14174.19
+  azure_vm_traces_2017 8664 14174.19
+  azure_vm_traces_2017 13269 14174.19
+  azure_vm_traces_2017 18592 14174.19
+  azure_vm_traces_2017 20430 14174.19
+  azure_vm_traces_2017 20466 14174.19
+  azure_vm_traces_2017 20564 14174.19
+  azure_vm_traces_2017 23031 14174.19

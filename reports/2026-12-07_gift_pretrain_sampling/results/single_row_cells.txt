@@ -1,0 +1,22 @@
+cells with one row: 152
+  azure_vm_traces_2017: 58
+  borg_cluster_data_2011: 24
+  extended_web_traffic_with_missing: 16
+  wiki-rolling_nips: 16
+  buildings_900k: 11
+  alibaba_cluster_trace_2018: 10
+  favorita_sales: 7
+  era5_2004: 2
+  era5_2005: 2
+  Q-TRAFFIC: 1
+  era5_2000: 1
+  era5_2009: 1
+  era5_2013: 1
+  m5: 1
+  taxi_30min: 1
+rows in cells of 1 to 1 rows: 152
+rows in cells of 2 to 9 rows: 2,169
+rows in cells of 10 to 99 rows: 68,828
+rows in cells of 100 to 999 rows: 722,636
+rows in cells of 1000 to 9999 rows: 1,885,258
+rows in cells of 10000 to more rows: 457,695
