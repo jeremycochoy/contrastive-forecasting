@@ -1,0 +1,7 @@
+Steps 20001 to 25000 (both included). Mean over all rows, and over the rows with mixup_applied = 0.
+timestral_w4096_tau25_cw20_matched_norep_dk025: 5000 rows (3508 with no mixup)
+  cos_latent    all 0.6091, no mixup 0.6048
+  cos_forecast  all 0.5728, no mixup 0.5811, largest row 0.6353
+timestral_w4096_tau25_cw20_matched_norep: 5000 rows (3508 with no mixup)
+  cos_latent    all 0.6219, no mixup 0.6195
+  cos_forecast  all 0.5834, no mixup 0.5912, largest row 0.6426
