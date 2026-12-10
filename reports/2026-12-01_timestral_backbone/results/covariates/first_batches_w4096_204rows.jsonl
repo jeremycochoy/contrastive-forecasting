@@ -1,0 +1,21 @@
+{"batch": 0, "rows": 204, "draws": 117, "target": 163, "past_covariate": 41, "padding": 0}
+{"batch": 1, "rows": 204, "draws": 132, "target": 151, "past_covariate": 53, "padding": 0}
+{"batch": 2, "rows": 204, "draws": 104, "target": 131, "past_covariate": 73, "padding": 0}
+{"batch": 3, "rows": 204, "draws": 116, "target": 159, "past_covariate": 45, "padding": 0}
+{"batch": 4, "rows": 204, "draws": 113, "target": 153, "past_covariate": 51, "padding": 0}
+{"batch": 5, "rows": 204, "draws": 125, "target": 158, "past_covariate": 46, "padding": 0}
+{"batch": 6, "rows": 204, "draws": 124, "target": 157, "past_covariate": 47, "padding": 0}
+{"batch": 7, "rows": 204, "draws": 137, "target": 170, "past_covariate": 34, "padding": 0}
+{"batch": 8, "rows": 204, "draws": 127, "target": 151, "past_covariate": 53, "padding": 0}
+{"batch": 9, "rows": 204, "draws": 124, "target": 140, "past_covariate": 64, "padding": 0}
+{"batch": 10, "rows": 204, "draws": 126, "target": 160, "past_covariate": 44, "padding": 0}
+{"batch": 11, "rows": 204, "draws": 132, "target": 156, "past_covariate": 48, "padding": 0}
+{"batch": 12, "rows": 204, "draws": 121, "target": 149, "past_covariate": 55, "padding": 0}
+{"batch": 13, "rows": 204, "draws": 101, "target": 159, "past_covariate": 45, "padding": 0}
+{"batch": 14, "rows": 204, "draws": 133, "target": 152, "past_covariate": 52, "padding": 0}
+{"batch": 15, "rows": 204, "draws": 129, "target": 152, "past_covariate": 52, "padding": 0}
+{"batch": 16, "rows": 204, "draws": 126, "target": 153, "past_covariate": 51, "padding": 0}
+{"batch": 17, "rows": 204, "draws": 108, "target": 144, "past_covariate": 60, "padding": 0}
+{"batch": 18, "rows": 204, "draws": 131, "target": 163, "past_covariate": 41, "padding": 0}
+{"batch": 19, "rows": 204, "draws": 141, "target": 161, "past_covariate": 43, "padding": 0}
+{"batches": 20, "target": 3082, "past_covariate": 998, "padding": 0, "past_covariate_share": 0.2446078431372549}

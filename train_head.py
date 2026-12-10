@@ -71,6 +71,10 @@ def parse_args(argv=None):
     p.add_argument("--resume", help="a numbered save; its _optimizer.pth must exist")
     p.add_argument("--data-root", help="a local copy of GiftEvalPretrain (tests)")
     p.add_argument("--data-index", help="the record-batch index of --data-root")
+    p.add_argument("--covariates", action="store_true",
+                   help="a backbone of train.py --covariates: the stream of whole draws (data.real_draw_batches), "
+                        "the rows of a series in one pass of the backbone with its masks, and the pinball loss of the "
+                        "target rows only")
     p.add_argument("--compile", choices=("true", "false"), default="true",
                    help="on a GPU: torch.compile of the resblock or linear head and of the layers of a Timestral "
                         "backbone (true), with their numbers to the rounding of the pass. The first steps compile for "
@@ -222,15 +226,17 @@ def normalise(backbone, x):
 
 
 @torch.no_grad()
-def frozen_latents(backbone, x_norm, freq_ids, seas_ids, rows, pad_mask=None):
+def frozen_latents(backbone, x_norm, freq_ids, seas_ids, rows, pad_mask=None, series=None):
     """(f, h) [B, T, H]: the forecast and the encoder latents of the frozen backbone (one
     channel), in passes of ``rows`` windows. ``pad_mask`` [B, T_raw, 1]: the left padding. f is
-    None with the query tokens."""
-    passes = []
+    None with the query tokens. ``series`` (--covariates): the M.Series of the rows, in one pass,
+    so that the rows of a series read each other."""
+    passes, rows = [], len(x_norm) if series is not None else rows
     for i in range(0, len(x_norm), rows):
         pad = None if pad_mask is None else pad_mask[i:i + rows]
         xr = backbone.inputs(x_norm[i:i + rows], freq_ids[i:i + rows], seas_ids[i:i + rows], pad=pad)
-        passes.append(backbone(xr, None if pad is None else M.patch_padding(pad, P)))
+        patch_pad = None if pad is None else M.patch_padding(pad, P)
+        passes.append(backbone(xr, patch_pad) if series is None else backbone(xr, patch_pad, series))
     h = torch.cat([h[:, :, 0] for _, h, _ in passes])
     return None if backbone.query_tokens else torch.cat([f[:, :, 0] for f, _, _ in passes]), h
 
@@ -249,13 +255,18 @@ def forecast_copies(backbone, f, h, pad, depth):
 
 
 @torch.no_grad()
-def query_pass(backbone, h, pad, x, x_norm, keep, first=None):
+def query_pass(backbone, h, pad, x, x_norm, keep, first=None, series=None):
     """([q], [(values, keep)]): one pass of random forecast blocks of the frozen backbone with the
     query tokens, as in its training (TimestralBackbone.tiled_queries). q [B, T, H]: the query token
     of each patch, which the head decodes into the values of its patch (query_targets). ``pad``
-    [B, T, 1]: the patches of left padding. ``first``: a HostCopy of their first real patches."""
-    q, anchor, active = backbone.tiled_queries(h, pad[:, :, 0], first)
-    return [q], [query_targets(backbone.rev_norm, x, x_norm, keep, anchor, active)]
+    [B, T, 1]: the patches of left padding. ``first``: a HostCopy of their first real patches.
+    ``series`` (--covariates): the rows of a series share their blocks, and the loss reads the
+    target rows only."""
+    q, anchor, active = backbone.tiled_queries(h, pad[:, :, 0], first, series)
+    values, kept = query_targets(backbone.rev_norm, x, x_norm, keep, anchor, active)
+    if series is not None:
+        kept = kept & ~series.covariate()[:, None, None]
+    return [q], [(values, kept)]
 
 
 def query_targets(norm, x, x_norm, keep, anchor, active):
@@ -374,6 +385,8 @@ def main(argv=None):
     if args.head == "attention" and backbone.query_tokens:
         raise SystemExit("--head attention reads the forecasts of our forecaster: a backbone with query tokens "
                          "trains --head resblock or --head linear")
+    if args.covariates and not (backbone.arch == "timestral" and backbone.query_tokens):
+        raise SystemExit("--covariates needs a Timestral backbone with the query tokens (train.py --covariates)")
     depth = 0 if backbone.query_tokens else recipe["copies"]   # the query tokens: one term
     if args.head != "attention":
         # The paper heads of one latent took the seed again after the backbone was built, so
@@ -395,8 +408,9 @@ def main(argv=None):
         start = state["step"]
         print(f"resumed {args.resume} at step {start}")
     rows = start * args.batch_size   # the windows that the stream gave, a resume reads new ones
-    batches = data.prefetch(data.real_batches(args.batch_size, [args.seed, rows], args.data_index,
-                                              args.data_root, window=backbone.window * P), 8)
+    stream = data.real_draw_batches if args.covariates else data.real_batches
+    batches = data.prefetch(stream(args.batch_size, [args.seed, rows], args.data_index, args.data_root,
+                                   window=backbone.window * P), 8)
     os.makedirs(args.save_dir, exist_ok=True)
     name = run_name(args.save_dir, args.run_name or f"{os.path.basename(args.backbone)[:-4]}_{args.head}")
     log = open(os.path.join(args.save_dir, f"{name}_losses.csv"), "w", newline="")
@@ -410,7 +424,9 @@ def main(argv=None):
         for g in opt.param_groups:
             g["lr"] = recipe["lr"] * lr_scale(step - 1, recipe, args.steps)
         opt.zero_grad()
-        x, freq_ids, seas_ids = (M.to_device(t, device) for t in next(batches))
+        batch = next(batches)
+        x, freq_ids, seas_ids = (M.to_device(t, device) for t in batch[:3])
+        series = M.Series(*batch[3:], device) if args.covariates else None
         rows += args.batch_size
         with torch.no_grad():
             x_norm, keep = normalise(backbone, x)
@@ -419,9 +435,9 @@ def main(argv=None):
             # The CPU draws the forecast blocks from the first real patches: their copy starts before the pass.
             first = M.HostCopy(TB.first_real(pad[:, :, 0])) if backbone.query_tokens else None
             f, h = frozen_latents(backbone, x_norm, freq_ids, seas_ids,
-                                  len(x) if args.head == "attention" else PASS_ROWS, pad_mask)
+                                  len(x) if args.head == "attention" else PASS_ROWS, pad_mask, series)
             if backbone.query_tokens:
-                copies, targets = query_pass(backbone, h, pad, x, x_norm, keep, first)
+                copies, targets = query_pass(backbone, h, pad, x, x_norm, keep, first, series)
             else:
                 targets = copy_targets(backbone.rev_norm, x, depth, x_norm, keep)
                 copies = forecast_copies(backbone, f, h, pad, depth)

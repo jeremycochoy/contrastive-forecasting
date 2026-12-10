@@ -19,6 +19,13 @@ Its head gives the 21 quantiles of Timestral. Each forecast holds them, and the 
 levels of the paper, 0.1 to 0.9, which are 9 of the 21: thus GM-CRPS stays the metric of the
 other models.
 
+--mode multivariate (the protocol of the published scores of Timestral, timestral-reproduction score.py): the
+variates of a series stay together, and `past_feat_dynamic_real` gives past covariates. The rows of a series read
+each other in the variate attention of a Timestral backbone with the query tokens, and a past covariate row reads no
+target row. In the rollout, a past covariate row is blank after the context. A configuration with no multivariate
+target and no covariate gives the score of the default protocol, univariate: --copy-from copies its row from a
+score of that protocol.
+
 Each configuration gives one row of all_results.csv, in the format of the GIFT-Eval leaderboard.
 summary.txt gives GM-MASE and GM-CRPS: the geometric means over the configurations of the MASE
 and of the CRPS, each divided by the value of the seasonal naive. Then it gives the 2 values of
@@ -46,6 +53,7 @@ from gift_eval.data import Dataset
 import data
 import loss as L
 import model as M
+import timestral_blocks as TB
 from train_head import P, Q, ResBlockHead, load_head
 
 warnings.filterwarnings("ignore", category=FutureWarning)   # pandas: the old frequency names
@@ -98,15 +106,17 @@ COLUMNS = ["MSE[mean]", "MSE[0.5]", "MAE[0.5]", "MASE[0.5]", "MAPE[0.5]", "sMAPE
            "RMSE[mean]", "NRMSE[mean]", "ND[0.5]", "mean_weighted_sum_quantile_loss"]
 
 
-def check_context(out, context, resume):
-    """<out>/context.txt holds the values of the context of the scores in <out>. A --resume keeps the rows of <out>:
-    stop when they come from another context. Then write the context of this score."""
+def check_context(out, context, resume, mode="univariate"):
+    """<out>/context.txt holds the values of the context of the scores in <out>, then the mode when it is not
+    univariate. A --resume keeps the rows of <out>: stop when they come from another context or mode. Then write the
+    context of this score."""
     path = os.path.join(out, "context.txt")
+    now = str(context) if mode == "univariate" else f"{context} {mode}"
     before = open(path).read().strip() if os.path.exists(path) else None
-    if resume and before not in (None, str(context)):
-        raise SystemExit(f"{out} holds the scores of a context of {before} values, not {context}: give another --out")
+    if resume and before not in (None, now):
+        raise SystemExit(f"{out} holds the scores of a context of {before} values, not {now}: give another --out")
     with open(path, "w") as f:
-        f.write(f"{context}\n")
+        f.write(f"{now}\n")
 
 
 def parse_args(argv=None):
@@ -124,6 +134,13 @@ def parse_args(argv=None):
     p.add_argument("--context", type=int,
                    help="B4: the values that the backbone reads before a forecast, a multiple of 16 up to the training "
                         "window of the backbone (default: that window, 1024 or the --window of a Timestral backbone)")
+    p.add_argument("--mode", choices=("univariate", "multivariate"), default="univariate",
+                   help="univariate (the default): each variate is a series of its own, with no covariate. "
+                        "multivariate: the variates of a series together, with past_feat_dynamic_real as past "
+                        "covariates. It needs a Timestral backbone with the query tokens")
+    p.add_argument("--copy-from", help="--mode multivariate: the all_results.csv of the univariate score of the same "
+                                       "backbone, head and context. The configurations with no multivariate target "
+                                       "and no covariate copy their row from it")
     return p.parse_args(argv)
 
 
@@ -178,7 +195,12 @@ def context(item, length):
     """[length, 1]: the last `length` values of a window, with zeros on the left of a shorter one.
     The missing values before the first value become padding, as in training. A later
     missing value takes the value before it."""
-    target = np.asarray(item["target"], dtype=np.float32)
+    return context_values(item["target"], length)
+
+
+def context_values(values, length):
+    """[length, 1]: context() of the values of one variate."""
+    target = np.asarray(values, dtype=np.float32)
     missing = np.isnan(target)
     if missing.all():
         target = np.zeros_like(target)
@@ -193,11 +215,12 @@ def context(item, length):
     return torch.from_numpy(padded)[:, None]
 
 
-def encode(backbone, xr, pad=None):
+def encode(backbone, xr, pad=None, series=None):
     """h [n, T, H]: the latents of the encoder layers (one channel). ``pad`` [n, T, 1]: the
-    patches of left padding (a Timestral backbone)."""
+    patches of left padding (a Timestral backbone). ``series``: the M.Series of the rows (--mode
+    multivariate)."""
     if isinstance(backbone, M.TimestralBackbone):
-        return backbone.encode(xr, pad)[0][:, :, 0]
+        return backbone.encode(xr, pad, series=series)[0][:, :, 0]
     x = backbone.sphere(backbone.transformer.input_to_latent(xr))[:, :, 0]
     mask = M.causal_mask(x.shape[1], x.device)
     for layer in backbone.transformer.encoder_layers:
@@ -205,11 +228,12 @@ def encode(backbone, xr, pad=None):
     return x
 
 
-def roll_out(backbone, h, real, steps):
+def roll_out(backbone, h, real, steps, series=None):
     """[n, steps, H]: the latents after the context. Each output of the forecaster goes back in
-    as the next latent, at the mean norm of h over the real patches of its window."""
+    as the next latent, at the mean norm of h over the real patches of its window. ``series``:
+    see encode."""
     if isinstance(backbone, M.TimestralBackbone):
-        return backbone.roll_out(h, real, steps)
+        return backbone.roll_out(h, real, steps, series)
     norms = h.float().norm(dim=-1)
     count = real.sum(1)
     mean = (norms * real).sum(1) / count.clamp_min(1)
@@ -229,18 +253,19 @@ class Forecaster:
     with a horizon as long as the context, so a long horizon gets fewer windows. ``context``: the
     values that the backbone reads (None: its training window)."""
 
-    def __init__(self, backbone, head, horizon, freq, device, context=None):
+    def __init__(self, backbone, head, horizon, freq, device, context=None, rows=0):
         self.backbone, self.head, self.horizon, self.device = backbone, head, horizon, device
         self.context = context or backbone.window * P
         self.labels = data.freq_labels(freq)
         self.levels = LEVELS if head is None else list(head.levels)
+        self.rows = rows   # --mode multivariate: the rows of a series (its variates and covariates), else 0
         if head is None:
             self.size, self.batch = M.INFERENCE_SIZE[M.frequency_class(freq)], 1
         else:
             n_ctx = self.context // P
             self.steps = math.ceil(horizon / P)
             self.batch = max(1, min(FORECAST_BATCH,
-                                    2 * FORECAST_BATCH * n_ctx // (n_ctx + self.steps)))
+                                    2 * FORECAST_BATCH * n_ctx // (n_ctx + self.steps)) // max(rows, 1))
 
     def predict(self, dataset):
         items = []
@@ -253,6 +278,9 @@ class Forecaster:
             yield from self.forecasts(items)
 
     def forecasts(self, items):
+        if self.rows:
+            yield from self.joint_forecasts(items)
+            return
         x = torch.stack([context(item, self.context) for item in items]).to(self.device)
         raw = self.b4(x) if self.head is not None else self.a2v(x)
         median = self.levels.index(0.5)
@@ -265,11 +293,35 @@ class Forecaster:
                                    forecast_keys=["mean"] + [str(q) for q in self.levels],
                                    item_id=item.get("item_id", None))
 
+    def joint_forecasts(self, items):
+        """The forecasts of --mode multivariate: the variates of each series, then its past covariates, as the rows
+        of one series. The forecast of a series of D variates holds [Q + 1, horizon, D] values ([Q + 1, horizon]
+        for one variate)."""
+        rows, ids, roles = [], [], []
+        for i, item in enumerate(items):
+            target = np.atleast_2d(np.asarray(item["target"], dtype=np.float32))
+            past = item.get("past_feat_dynamic_real")
+            covariates = [] if past is None else list(np.atleast_2d(np.asarray(past, dtype=np.float32)))
+            rows += [context_values(v, self.context) for v in list(target) + covariates]
+            ids += [i] * (len(target) + len(covariates))
+            roles += [TB.ROLE_TARGET] * len(target) + [TB.ROLE_PAST_COV] * len(covariates)
+        series = M.Series(torch.tensor(ids), torch.tensor(roles), self.device)
+        raw = self.b4(torch.stack(rows).to(self.device), series)[:, :, :, 0]   # [rows, Q, horizon]
+        median, ids, roles = self.levels.index(0.5), np.array(ids), np.array(roles)
+        for i, item in enumerate(items):
+            quantiles = raw[(ids == i) & (roles == TB.ROLE_TARGET)].transpose(1, 2, 0).astype(np.float64)
+            quantiles = np.nan_to_num(quantiles, nan=0.0, posinf=0.0, neginf=0.0)
+            arrays = np.concatenate([quantiles[median:median + 1], quantiles])
+            yield QuantileForecast(arrays[..., 0] if np.ndim(item["target"]) == 1 else arrays,
+                                   start_date=forecast_start(item),
+                                   forecast_keys=["mean"] + [str(q) for q in self.levels],
+                                   item_id=item.get("item_id", None))
+
     def ids(self, n):
         return [torch.full((n,), i, dtype=torch.long, device=self.device) for i in self.labels]
 
     @torch.no_grad()
-    def b4(self, x):
+    def b4(self, x, series=None):
         """[n, Q, horizon, 1]: the Q quantiles of n windows. The resblock head decodes the rolled
         latents alone. The other heads read the context too (the attention head through a causal
         mask): the positions after the context are the forecast."""
@@ -277,9 +329,9 @@ class Forecaster:
         norm = backbone.rev_norm
         x_norm = norm(x, T_raw) if isinstance(norm, M.MeanStdNorm) else norm(x)
         pad = M.patch_padding(norm.pad_mask, P)
-        h = encode(backbone, backbone.inputs(x_norm, *self.ids(n), pad=norm.pad_mask), pad)
+        h = encode(backbone, backbone.inputs(x_norm, *self.ids(n), pad=norm.pad_mask), pad, series)
         real = ~pad[:, :, 0]
-        seq = torch.cat([h, roll_out(backbone, h, real, self.steps)], dim=1)
+        seq = torch.cat([h, roll_out(backbone, h, real, self.steps, series)], dim=1)
         T = h.shape[1]
         out = self.head(seq[:, T:]) if isinstance(self.head, ResBlockHead) else self.head(seq)[:, T:]
         values = out.movedim(1, -2).reshape(n, 1, len(self.levels), -1)[..., :self.horizon]
@@ -314,9 +366,13 @@ class Forecaster:
 
 def read_scores(path):
     """{configuration: {column: value}}: the rows of an all_results.csv."""
+    return {name: dict(zip(COLUMNS, map(float, row[2:2 + len(COLUMNS)]))) for name, row in read_rows(path).items()}
+
+
+def read_rows(path):
+    """{configuration: its row}: the rows of an all_results.csv, as text."""
     with open(path) as f:
-        rows = list(csv.reader(f))[1:]
-    return {row[0]: dict(zip(COLUMNS, map(float, row[2:2 + len(COLUMNS)]))) for row in rows}
+        return {row[0]: row for row in list(csv.reader(f))[1:]}
 
 
 def summary(scores, path):
@@ -357,10 +413,16 @@ def main(argv=None):
     if args.context is not None and (args.context % P or not 0 < args.context <= backbone.window * P):
         raise SystemExit(f"--context: a multiple of {P} values, 1 to {backbone.window} patches (the training window of "
                          "the backbone)")
+    joint = args.mode == "multivariate"
+    if joint and (head is None or not (isinstance(backbone, M.TimestralBackbone) and backbone.query_tokens)):
+        raise SystemExit("--mode multivariate needs --head and a Timestral backbone with the query tokens")
+    if args.copy_from and not joint:
+        raise SystemExit("--copy-from needs --mode multivariate")
+    copies = read_rows(args.copy_from) if args.copy_from else {}
     os.environ["GIFT_EVAL"] = args.data   # the library reads its folder from this variable
     fast_gluonts()
     os.makedirs(args.out, exist_ok=True)
-    check_context(args.out, args.context or backbone.window * P, args.resume)
+    check_context(args.out, args.context or backbone.window * P, args.resume, args.mode)
     path = os.path.join(args.out, "all_results.csv")
     scores = read_scores(path) if args.resume and os.path.exists(path) else {}
     with open(path, "a" if scores else "w", newline="") as f:
@@ -373,9 +435,18 @@ def main(argv=None):
             name, key = config_name(dataset_name, term)
             if name in scores:      # --resume: scored before
                 continue
-            multivariate = Dataset(name=dataset_name, term=term, to_univariate=False).target_dim > 1
-            dataset = Dataset(name=dataset_name, term=term, to_univariate=multivariate)
-            forecaster = Forecaster(backbone, head, dataset.prediction_length, dataset.freq, device, args.context)
+            whole = Dataset(name=dataset_name, term=term, to_univariate=False)
+            multivariate = whole.target_dim > 1
+            rows = whole.target_dim + whole.past_feat_dynamic_real_dim
+            if joint and rows == 1 and name in copies:   # the score of the univariate protocol
+                scores[name] = dict(zip(COLUMNS, map(float, copies[name][2:2 + len(COLUMNS)])))
+                writer.writerow(copies[name])
+                print(f"{name:<45} MASE={scores[name]['MASE[0.5]']:8.4f}  (copied)", flush=True)
+                continue
+            joint_rows = rows if joint and rows > 1 else 0
+            dataset = whole if joint_rows else Dataset(name=dataset_name, term=term, to_univariate=multivariate)
+            forecaster = Forecaster(backbone, head, dataset.prediction_length, dataset.freq, device, args.context,
+                                    joint_rows)
             res = evaluate_model(forecaster, test_data=dataset.test_data, metrics=METRICS,
                                  batch_size=512, axis=None, mask_invalid_label=True,
                                  allow_nan_forecast=False, seasonality=get_seasonality(dataset.freq))

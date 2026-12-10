@@ -359,18 +359,99 @@ def test_the_defaults_of_the_flags():
     assert (args.covariates, args.rep_positive) == (False, "pair")
 
 
-def test_a_training_with_covariates_and_the_constant_positive(corpus, tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
+@pytest.fixture(scope="module")
+def trained(corpus, tmp_path_factory):
+    """(the folder, stdout) of 2 steps of a tiny backbone with --covariates and the constant positive of L_rep."""
+    import contextlib
+    import io
     index, root = corpus
-    train.main(["--arch", "timestral", "--query-tokens", "--covariates", "--rep-weight", "1", "--rep-positive",
-                "constant", "--window", "256", "--width", "32", "--heads", "2", "--encoder-layers", "2",
-                "--forecaster-layers", "2", "--steps", "2", "--batch-size", "8", "--composite-ratio", "0.25",
-                "--crossfade-ratio", "0.25", "--seed", "1", "--warmup", "1", "--device", "cpu", "--log-every", "1",
-                "--save-every", "1000", "--save-at", "", "--run-name", "t", "--save-dir", str(tmp_path),
-                "--data-root", root, "--data-index", index])
-    out = capsys.readouterr().out
+    path, out = tmp_path_factory.mktemp("trained"), io.StringIO()
+    with pytest.MonkeyPatch.context() as mp, contextlib.redirect_stdout(out):
+        mp.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
+        torch.manual_seed(0)
+        train.main(["--arch", "timestral", "--query-tokens", "--covariates", "--rep-weight", "1", "--rep-positive",
+                    "constant", "--window", "256", "--width", "32", "--heads", "2", "--encoder-layers", "2",
+                    "--forecaster-layers", "2", "--steps", "2", "--batch-size", "8", "--composite-ratio", "0.25",
+                    "--crossfade-ratio", "0.25", "--seed", "1", "--warmup", "1", "--device", "cpu", "--log-every",
+                    "1", "--save-every", "1000", "--save-at", "", "--run-name", "t", "--save-dir", str(path),
+                    "--data-root", root, "--data-index", index])
+    return path, out.getvalue()
+
+
+def test_a_training_with_covariates_and_the_constant_positive(trained):
+    path, out = trained
     assert "first batch: " in out and " past covariate rows" in out
-    rows = (tmp_path / "t_losses.csv").read_text().splitlines()
+    rows = (path / "t_losses.csv").read_text().splitlines()
     header = rows[0].split(",")
     assert len(rows) == 3 and {"l_rep", "l_align", "sigreg_e", "sigreg_h"} <= set(header)
-    assert all(math.isfinite(float(v)) for r in rows[1:] for v in r.split(",")[1:3])
+    assert all(math.isfinite(float(r.split(",")[header.index(k)])) for r in rows[1:] for k in ("loss", "l_rep"))
+
+
+# ----------------------------------------------------------------------------- the head and the score
+
+def test_the_loss_of_the_head_reads_the_target_rows_only():
+    import train_head
+    model = tiny_backbone()
+    x = torch.randn(2, 128, 1).cumsum(1)
+    series = series_of([0, 0], [data.ROLE_TARGET, data.ROLE_PAST_COV])
+    x_norm, keep = train_head.normalise(model, x)
+    h, pad = latents(model, x, series)
+    _, [(values, kept)] = train_head.query_pass(model, h, pad.unsqueeze(2), x, x_norm, keep, None, series)
+    assert kept[0].any() and not kept[1].any()
+
+
+def test_a_head_with_covariates(trained, corpus, tmp_path, monkeypatch):
+    import train_head
+    monkeypatch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
+    index, root = corpus
+    train_head.main(["--backbone", str(trained[0] / "t_final.pth"), "--covariates", "--head", "resblock",
+                     "--steps", "2", "--batch-size", "8", "--device", "cpu", "--run-name", "h", "--save-dir",
+                     str(tmp_path), "--data-root", root, "--data-index", index])
+    rows = (tmp_path / "h_losses.csv").read_text().splitlines()
+    assert len(rows) == 3 and all(math.isfinite(float(r.split(",")[1])) for r in rows[1:])
+
+
+def gift_eval_data(folder):
+    """2 configurations in the layout of GIFT-Eval: bizitobs_l2c/H (2 series of 2 variates and 1 past covariate)
+    and m4_hourly (the hourly series of the corpus of the tests, 1 variate and no covariate)."""
+    import datasets
+    import pandas as pd
+    rng = np.random.default_rng(0)
+    covariate = rng.standard_normal((2, 1, 400)).cumsum(-1)
+    target = np.concatenate([covariate + 0.1 * rng.standard_normal((2, 1, 400)),
+                             rng.standard_normal((2, 1, 400)).cumsum(-1)], axis=1)
+    features = datasets.Features({"item_id": datasets.Value("string"), "start": datasets.Value("timestamp[s]"),
+                                  "freq": datasets.Value("string"),
+                                  "target": datasets.Sequence(datasets.Sequence(datasets.Value("float32"))),
+                                  "past_feat_dynamic_real": datasets.Sequence(datasets.Sequence(
+                                      datasets.Value("float32")))})
+    datasets.Dataset.from_dict({"item_id": ["a", "b"], "start": [pd.Timestamp("2020-01-01")] * 2, "freq": ["H"] * 2,
+                                "target": target.astype(np.float32).tolist(),
+                                "past_feat_dynamic_real": covariate.astype(np.float32).tolist()},
+                               features=features).save_to_disk(str(folder / "bizitobs_l2c" / "H"))
+    arrow = DATA / "corpus" / "tiny_hourly" / "data-00000-of-00001.arrow"
+    datasets.Dataset.from_file(str(arrow)).save_to_disk(str(folder / "m4_hourly"))
+
+
+@pytest.mark.filterwarnings("ignore::FutureWarning")   # as score.py: pandas gives a warning for the frequency names
+def test_the_multivariate_score_of_a_series_with_a_covariate(trained, corpus, tmp_path, monkeypatch):
+    import score
+    import train_head
+    monkeypatch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
+    gift_eval_data(tmp_path / "gift")
+    monkeypatch.setenv("GIFT_EVAL", str(tmp_path / "gift"))
+    backbone = str(trained[0] / "t_final.pth")
+    train_head.main(["--backbone", backbone, "--covariates", "--steps", "1", "--batch-size", "8", "--device", "cpu",
+                     "--run-name", "h", "--save-dir", str(tmp_path), "--data-root", corpus[1], "--data-index",
+                     corpus[0]])
+    common = ["--backbone", backbone, "--head", str(tmp_path / "h_final.pth"), "--configs",
+              "^(m4_hourly|bizitobs_l2c/H)/short$", "--data", str(tmp_path / "gift"), "--device", "cpu"]
+    score.main(common + ["--out", str(tmp_path / "uni")])
+    score.main(common + ["--out", str(tmp_path / "multi"), "--mode", "multivariate", "--copy-from",
+                         str(tmp_path / "uni" / "all_results.csv")])
+    uni, multi = (score.read_rows(tmp_path / d / "all_results.csv") for d in ("uni", "multi"))
+    assert set(uni) == set(multi) == {"m4_hourly/H/short", "bizitobs_l2c/H/short"}
+    assert multi["m4_hourly/H/short"] == uni["m4_hourly/H/short"]          # copied
+    assert multi["bizitobs_l2c/H/short"] != uni["bizitobs_l2c/H/short"]
+    assert all(math.isfinite(float(v)) for v in multi["bizitobs_l2c/H/short"][2:13])
+    assert (tmp_path / "multi" / "context.txt").read_text().strip() == "256 multivariate"

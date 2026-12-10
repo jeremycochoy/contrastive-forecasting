@@ -753,22 +753,26 @@ class TimestralBackbone(Backbone):
         anchor, active = (to_device(t, h.device) for t in draw)
         return self.queries(h, TB.key_validity(pad), anchor, active, series), anchor, active
 
-    def forecast_block(self, ctx, valid, k):
+    def forecast_block(self, ctx, valid, k, series=None):
         """[N, k, H]: the outputs of k query tokens after the latents ctx [N, L, H], the forecasts
-        of the latents of the next k patches. valid [N, L]: the keys."""
+        of the latents of the next k patches. valid [N, L]: the keys. ``series``: see encode."""
         L = ctx.shape[1]
         positions = torch.arange(L + k, device=ctx.device)
-        return self.run_forecaster(self.with_queries(ctx, k), TB.forecast_mask(valid, k), positions, L)
+        return self.run_forecaster(self.with_queries(ctx, k), TB.forecast_mask(valid, k), positions, L,
+                                   self.variate_mask(series, valid, k))
 
     @torch.no_grad()
-    def roll_out(self, h, real, steps):
+    def roll_out(self, h, real, steps, series=None):
         """[n, steps, H]: the latents after the context h [n, T, H] (strategy B4 of score.py).
         ``real`` [n, T]: the real patches. Each forecast goes back in as the next latent, at the
         mean norm of h over the real patches. In training, the distance of 2 tokens is at most
         ``window`` - 1, and RoPE saw no longer distance. Thus without the query tokens, a pass
         reads at most the last ``window`` latents and gives one latent. With the query tokens, a
         pass puts min(``block_size``, the latents left) query tokens after at most the last
-        ``window`` - ``block_size`` latents."""
+        ``window`` - ``block_size`` latents. ``series`` (the multivariate score, with the query
+        tokens): the rows of a series read each other. A past covariate row is blank after the
+        context (timestral forecaster.py, _block_ar_decode): its latents after the context are
+        no keys."""
         norms = h.float().norm(dim=-1)
         count = real.sum(1)
         mean = (norms * real).sum(1) / count.clamp_min(1)
@@ -778,13 +782,16 @@ class TimestralBackbone(Backbone):
         while done < steps:
             ctx, ctx_valid = seq[:, -n_ctx:], valid[:, -n_ctx:]
             k = min(self.block_size, steps - done) if self.query_tokens else 1
-            tokens = (self.forecast_block(ctx, ctx_valid, k) if self.query_tokens
+            tokens = (self.forecast_block(ctx, ctx_valid, k, series) if self.query_tokens
                       else self.forecaster(ctx, ctx_valid)[:, -1:])
             out.append(tokens)
             done += k
             fed = tokens * (scale / tokens.float().norm(dim=-1, keepdim=True).clamp_min(1e-12))
             seq = torch.cat([seq, fed.to(seq.dtype)], dim=1)
-            valid = torch.cat([valid, valid.new_ones(valid.shape[0], k)], dim=1)   # k new latents, also after a short context
+            new = valid.new_ones(valid.shape[0], k)   # k new latents, also after a short context
+            if series is not None:
+                new = new & ~series.covariate()[:, None]
+            valid = torch.cat([valid, new], dim=1)
         return torch.cat(out, dim=1)[:, :steps]
 
 
