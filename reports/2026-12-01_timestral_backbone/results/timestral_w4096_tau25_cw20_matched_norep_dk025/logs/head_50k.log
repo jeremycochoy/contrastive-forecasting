@@ -1,0 +1,4 @@
+timestral_w4096_tau25_cw20_matched_norep_dk025_50k_resblock: resblock head, 6,699,872 parameters, 30000 steps of 256 windows of 4096 values
+[   500] loss=0.1702  lr=0.000249  6.00 steps/s  ETA 1.4h
+[  1000] loss=0.1733  lr=0.0005  8.02 steps/s  ETA 1.0h
+[  1500] loss=0.1748  lr=0.0005  8.52 steps/s  ETA 0.9h
