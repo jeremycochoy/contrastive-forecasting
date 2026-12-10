@@ -101,3 +101,4 @@ carry the difference. The preview hue #00a0c8 failed against #257de0 (normal 11.
 and is not used. Each run also has its own marker, and the 5 tau 2.5 runs also have a dashed line.
 The run with no representation pair also uses #cc33cc, the hue of its control (the matched run): the 2 runs are one family (the run and its control) in one hue, told apart by the marker (^ against o) and the line style (dotted against dash-dot).
 The run with no representation pair plus DropKey 0.25 also uses #cc33cc, the hue of its family (the matched run and the run with no representation pair): one family in one hue, told apart by the marker (D against o and ^) and the line style (dashed against dash-dot and dotted).
+The L_align run with covariates, L_rep weight 1 and a constant positive also uses #040f93, the hue of its baseline (L_align, horizons 1 to 32, window 4,096): one family in one hue, told apart by the marker (8 against *) and the line style (dashed against solid).

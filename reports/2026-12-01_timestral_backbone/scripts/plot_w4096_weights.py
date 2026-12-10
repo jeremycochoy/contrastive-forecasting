@@ -29,6 +29,9 @@ other and against the 4 other hues of the scores figure:
 matched-negatives run with a dash-dot line each have their own marker. The run with no
 representation pair (own marker, dotted line) and its variant with DropKey 0.25 (marker
 D, dashed line) reuse #cc33cc, the hue of their control: the 3 runs are one family
+(results/palette_w4096_weights.txt). The L_align run with covariates, L_rep weight 1 and
+a constant positive (marker 8, dashed line) reuses #040f93, the hue of its baseline
+(L_align, marker *, solid line): the 2 runs are one family
 (results/palette_w4096_weights.txt).
 """
 import sys
@@ -49,6 +52,9 @@ import plot_scores_terms as SC  # noqa: E402
 
 LINES = [  # (scores csv, run, legend name, hue, marker, line style)
     (RES / "scores.csv", "timestral_w4096_align", "L_align, horizons 1 to 32, window 4,096", "#040f93", "*", "-"),
+    (RES / "timestral_w4096_align_cov_rep1c" / "scores.csv", "timestral_w4096_align_cov_rep1c",
+     "L_align, horizons 1 to 32, window 4,096,\ncovariates, L_rep weight 1, constant positive",
+     "#040f93", "8", "--"),
     (RES / "scores.csv", "timestral_w4096_tau03", "4 / 1 / 1 (reference)", "#5c0c58", "p", "-"),
     (RES / "timestral_w4096_tau03_sigrege01" / "scores.csv", "timestral_w4096_tau03_sigrege01",
      "4 / 0.1 / 1", "#009999", ">", "-"),
@@ -90,6 +96,9 @@ METRICS = [("mase", "GM-MASE"), ("crps", "GM-CRPS")]
 NOISE = {"mase": 0.0186, "crps": 0.0105}  # the training-noise thresholds of the score table
 REFERENCE = "4 / 1 / 1 (reference)"
 NO_TEACHER = "20 / 0.025 / 0.25, tau 2.5, no teacher"
+# At 10k, this run (GM-MASE 0.8255) and the constant teacher momentum run (0.8256) overlap:
+# a higher zorder keeps its octagon visible.
+COVARIATES = "L_align, horizons 1 to 32, window 4,096,\ncovariates, L_rep weight 1, constant positive"
 BAND = "4 / 1 / 1 ± noise threshold"
 BEST_BAND = "Our best training ± noise threshold"
 
@@ -147,7 +156,7 @@ def scores_figure():
             continue
         runs.append((s, name, hue, marker, style))
     stops = sorted({int(k) for s, _, _, _, _ in runs for k in s.stop_k})
-    fig, axes = plt.subplots(1, 2, figsize=(13.6, 4.4))
+    fig, axes = plt.subplots(1, 2, figsize=(13.6, 5.2))
     fig.suptitle("Scores at window 4,096, by weights (contrastive / SIGReg e / SIGReg h)",
                  x=0.01, ha="left", color=SC.INK, fontsize=12.5)
     for ax, (metric, label) in zip(axes, METRICS):
@@ -181,7 +190,7 @@ def scores_figure():
                 ax.fill_between(s.stop_k, s[f"gm_{metric}"] - NOISE[metric], s[f"gm_{metric}"] + NOISE[metric],
                                 color=hue, alpha=0.13, linewidth=0, label=BAND, zorder=2)
             ax.plot(s.stop_k, s[f"gm_{metric}"], color=hue, marker=marker, markersize=6, linewidth=1.8,
-                    linestyle=style, label=name, zorder=3)
+                    linestyle=style, label=name, zorder=3.5 if name == COVARIATES else 3)
         ax.set_xticks(stops, [f"{k}k" for k in stops])
         ax.set_title(f"{label}, all 97 configurations, full context", color=SC.INK, fontsize=10.5, loc="left")
         ax.set_xlabel("Training step", color=SC.INK2, fontsize=9)
