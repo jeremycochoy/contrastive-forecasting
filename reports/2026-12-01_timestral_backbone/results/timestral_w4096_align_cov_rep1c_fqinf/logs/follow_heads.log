@@ -1,2 +1,4 @@
 2026-12-10T13:21:42Z heads: start: timestral_w4096_align_cov_rep1c, stops 10 25 50 75, at most 1 heads at one time on the box
 2026-12-10T13:21:47Z heads: follow_heads.sh leader 3998 stopped by the runner: the head of a run with --covariates needs train_head.py --covariates (push 2 of the implementer); the trainer goes on, and a new follower starts with the code of push 2
+2026-12-10T14:10:56Z heads: start: timestral_w4096_align_cov_rep1c, stops 10 25 50 75, at most 1 heads at one time on the box
+2026-12-10T14:11:13Z follow_heads.sh leader 12394 stopped: the run moves to cf-513m (an RTX 5090) at its 10k save, and its heads and scores run there (the orchestrator, about 14:12 UTC)

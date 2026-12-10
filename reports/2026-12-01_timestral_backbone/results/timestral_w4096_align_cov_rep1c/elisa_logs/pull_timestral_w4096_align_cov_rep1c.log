@@ -1,5 +1,0 @@
-2026-12-10T13:21:46Z start: timestral_w4096_align_cov_rep1c from cf-513l (65103984), stops 5 10 15 20 25 30 35 40 45 50 55 60 65 70 75 80, S3 args --card cf-513 --keep-optimizer 10,25,50,75,80 --every-save --folder checkpoints --heads, a poll each 600 s, stop file /home/jupyter/cf_runs/cf-513/logs/stop_pull_timestral_w4096_align_cov_rep1c
-/home/jupyter/cf_runs/cf-513/tools_sigrege01/pull_box.sh: line 47: /home/jupyter/cf_runs/cf-513/timestral_w4096_align_cov_rep1c/s3_box_record.tsv: No such file or directory
-2026-12-10T13:21:54Z poll: 0 scores, 0 heads on elisa, 0 S3 objects
-2026-12-10T13:32:10Z timestral_w4096_align_cov_rep1c: timestral_w4096_align_cov_rep1c_0k.pth: in S3, ETag 99a4802065c5c14e55d1aefdd78da8e6 = the box file
-2026-12-10T13:32:15Z poll: 0 scores, 0 heads on elisa, 1 S3 objects

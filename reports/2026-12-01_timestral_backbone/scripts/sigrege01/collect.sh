@@ -53,8 +53,9 @@ case "$RUN" in
     LOGS=("$CF"/logs/*cf-513j*.log "$CF"/logs/search_norep_*.log) ;;
   timestral_w4096_tau25_cw20_matched_norep_dk025) SAME=(); ALSO=(timestral_w4096_tau25_cw20_matched_norep)  # --dropkey 0.25, cf-513k
     LOGS=("$CF"/logs/*cf-513k*.log "$CF"/logs/search_dk025_*.log) ;;
-  timestral_w4096_align_cov_rep1c) SAME=(); ALSO=(timestral_w4096_align); PARTS=0  # L_align, --covariates, cf-513l
-    LOGS=("$CF"/logs/*cf-513l*.log "$CF"/logs/search_rep1c_*.log "$CF/logs/snapshot_b587ca3f.log" "$CF/logs/snapshot_a6e80a78.log") ;;
+  timestral_w4096_align_cov_rep1c) SAME=(); ALSO=(timestral_w4096_align); PARTS=0  # L_align, --covariates, cf-513m
+    # the start of cf-513l (forecast_query exp_avg_sq inf) is results/timestral_w4096_align_cov_rep1c_fqinf/
+    LOGS=("$CF"/logs/*cf-513m*.log "$CF"/logs/search_rep1c_5090_*.log "$CF/logs/snapshot_a6e80a78.log") ;;
   *) echo "unknown run $RUN"; exit 2 ;;
 esac
 # CODES: the score code of the run, then the score codes of its compared runs (score_code_check.sh; none: its default).
