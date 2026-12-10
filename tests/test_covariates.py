@@ -585,3 +585,32 @@ def test_the_multivariate_score_of_a_series_with_a_covariate(trained, corpus, tm
     assert multi["bizitobs_l2c/H/short"] != uni["bizitobs_l2c/H/short"]
     assert all(math.isfinite(float(v)) for v in multi["bizitobs_l2c/H/short"][2:13])
     assert (tmp_path / "multi" / "context.txt").read_text().strip() == "256 multivariate"
+
+
+def test_a_past_covariate_row_is_blank_after_the_context_of_the_rollout(monkeypatch):
+    """roll_out alone (score.py --mode multivariate): the latents of a past covariate row after the context are no
+    keys (timestral forecaster.py, _block_ar_decode). A series of 2 targets and 2 past covariates, 3 passes of 2 query
+    tokens. When the covariate forecasts change, and thus the covariate latents of the next passes, the target
+    forecasts stay the same, bit for bit. When a covariate latent in the context changes, the target forecasts
+    change: the target reads its covariates."""
+    t, c = data.ROLE_TARGET, data.ROLE_PAST_COV
+    model = tiny_backbone(block_size=2)
+    torch.manual_seed(2)
+    x = torch.randn(4, 128, 1).cumsum(1)
+    series = series_of([0, 0, 0, 0], [t, t, c, c])
+    h, pad = latents(model, x, series)
+    base = model.roll_out(h, ~pad, 6, series)
+    context = h.clone()
+    context[2, -1] = -h[2, -1]
+    changed = model.roll_out(context, ~pad, 6, series)
+    assert (changed[:2] - base[:2]).abs().max() > 0.01            # the target reads its covariates
+    block = model.forecast_block
+
+    def other_covariate_forecasts(*a):
+        tokens = block(*a)
+        tokens[2:] = torch.randn_like(tokens[2:])
+        return tokens
+    monkeypatch.setattr(model, "forecast_block", other_covariate_forecasts)
+    other = model.roll_out(h, ~pad, 6, series)
+    assert (other[2:] - base[2:]).abs().max() > 0.01              # other covariate forecasts
+    assert (other[:2] - base[:2]).abs().max() == 0                # the same target forecasts, bit for bit
