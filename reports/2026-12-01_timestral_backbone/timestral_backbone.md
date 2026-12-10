@@ -184,6 +184,8 @@ At its 50k stop, the run with no representation pair has a full-context GM-MASE 
 
 At its 75k stop, the run with no representation pair has a full-context GM-MASE of 0.7991 and a GM-CRPS of 0.5518. The differences to its 50k scores (0.8055 and 0.5490) are −0.0064 and +0.0028, both within the noise. Its GM-MASE is 0.0101 above its 25k score (0.7890), which is its best stop. This is within the noise threshold (0.0186), so the test finds no divergence at 75k. Against the control at 75k, its GM-MASE is −0.0149, within the noise, and its GM-CRPS is −0.0106, better beyond the noise. With `--context 1024`, its scores are 0.8338 GM-MASE and 0.5804 GM-CRPS. Against the control at 75k with `--context 1024`, its GM-MASE is −0.0133 and its GM-CRPS is +0.0001, both within the noise. Against its 50k scores with `--context 1024` (0.8300 and 0.5670), its GM-CRPS is +0.0134, worse beyond the noise (`results/timestral_w4096_tau25_cw20_matched_norep/stop_75k.md`, `results/timestral_w4096_tau25_cw20_matched_norep/scores.csv`). Over the steps 70,001 to 75,000 (all rows, with and without mixup), its mean `cos_latent` is 0.78, against 0.99 for the control (`results/timestral_w4096_tau25_cw20_matched_norep/cosines_75k.txt`).
 
+At its 100k stop, the run with no representation pair has a full-context GM-MASE of 0.8063 and a GM-CRPS of 0.5553. The differences to its 75k scores (0.7991 and 0.5518) are +0.0072 and +0.0035, both within the noise. Its GM-MASE is 0.0173 above its 25k score (0.7890), which is its best stop. This is within the noise threshold (0.0186), so the test finds no divergence at 100k. Against the control at 100k, its GM-MASE is −0.0100 and its GM-CRPS is −0.0053, both within the noise. With `--context 1024`, its scores are 0.8426 GM-MASE and 0.5760 GM-CRPS. Against the control at 100k with `--context 1024`, its GM-MASE is −0.0005 and its GM-CRPS is −0.0068, both within the noise (`results/timestral_w4096_tau25_cw20_matched_norep/stop_100k.md`, `results/timestral_w4096_tau25_cw20_matched_norep/scores.csv`). Over the steps 95,001 to 100,000 (all rows, with and without mixup), its mean `cos_latent` is 0.82, against 0.995 for the control (`results/timestral_w4096_tau25_cw20_matched_norep/cosines_100k.txt`).
+
 ## The window 1,024 runs at their 100k stop
 
 The L_align score changes stay inside the noise thresholds from 50k to 100k. For contrastive loss tau 0.3, both scores worsen at each stop after 10k and exceed dark green (our L_align reference) from 50k onward.
@@ -389,8 +391,8 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --forecast-negatives matched --run-name timestral_w4096_tau25_cw20_matched
 
 # code 3ca9ebd8, from step 0: the command of the matched run plus --representation-pair false
-# (the order of the user of 2026-12-09 14:11:55 UTC). Its last scored stop, 75k, scores 0.7991 GM-MASE
-# and 0.5518 GM-CRPS at the full context (results/timestral_w4096_tau25_cw20_matched_norep/stop_75k.md).
+# (the order of the user of 2026-12-09 14:11:55 UTC). Its last scored stop, 100k, scores 0.8063 GM-MASE
+# and 0.5553 GM-CRPS at the full context (results/timestral_w4096_tau25_cw20_matched_norep/stop_100k.md).
 # The run trains since 2026-12-09 on cf-513j.
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --forecast-negatives matched --representation-pair false --run-name timestral_w4096_tau25_cw20_matched_norep
 ```
