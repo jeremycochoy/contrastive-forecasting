@@ -1,7 +1,7 @@
 """The alarm cosines of a run of cf#513 in one window of steps, for the run and its control, from the losses CSV files.
 
 For each run: the mean of cos_latent and of cos_forecast over all the rows of the window, the same over the rows with no
-mixup (mixup_applied = 0; the collapse alarm of run_norep_brief.md uses these rows), the largest cos_forecast of a row,
+mixup (mixup_applied = 0, the rows of the collapse alarm of run_norep_brief.md), the largest cos_forecast of a row,
 and the row counts. The CSV files of all the starts of a run are read (a later start replaces the rows of an earlier one).
 
     python3 cosine_window.py <lo> <hi> <cf dir> <run> [<control run>]
