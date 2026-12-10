@@ -491,3 +491,143 @@ timestral_w4096_tau25_cw20_matched_norep: 17,990,475 parameters, 166000 steps of
 [  84800] loss=331.5910  lr=0.001  1.66 steps/s  step=602ms  ETA 13.6h
 [  85000] loss=324.9160  lr=0.001  1.66 steps/s  step=601ms  ETA 13.5h
   -> saved checkpoints/timestral_w4096_tau25_cw20_matched_norep_85k.pth
+[  85200] loss=331.3456  lr=0.001  1.66 steps/s  step=602ms  ETA 13.5h
+[  85400] loss=321.2775  lr=0.001  1.66 steps/s  step=601ms  ETA 13.5h
+[  85600] loss=324.7714  lr=0.001  1.66 steps/s  step=602ms  ETA 13.4h
+[  85800] loss=328.8085  lr=0.001  1.66 steps/s  step=603ms  ETA 13.4h
+[  86000] loss=324.0750  lr=0.001  1.66 steps/s  step=603ms  ETA 13.4h
+[  86200] loss=319.2726  lr=0.001  1.66 steps/s  step=604ms  ETA 13.4h
+[  86400] loss=333.1709  lr=0.001  1.66 steps/s  step=603ms  ETA 13.3h
+[  86600] loss=328.0854  lr=0.001  1.66 steps/s  step=604ms  ETA 13.3h
+[  86800] loss=330.4560  lr=0.001  1.66 steps/s  step=604ms  ETA 13.3h
+[  87000] loss=330.9999  lr=0.001  1.65 steps/s  step=604ms  ETA 13.3h
+[  87200] loss=331.6661  lr=0.001  1.66 steps/s  step=604ms  ETA 13.2h
+[  87400] loss=329.9586  lr=0.001  1.66 steps/s  step=604ms  ETA 13.2h
+[  87600] loss=331.3361  lr=0.001  1.66 steps/s  step=604ms  ETA 13.2h
+[  87800] loss=328.9366  lr=0.001  1.65 steps/s  step=605ms  ETA 13.1h
+[  88000] loss=330.9189  lr=0.001  1.65 steps/s  step=605ms  ETA 13.1h
+[  88200] loss=321.2872  lr=0.001  1.65 steps/s  step=605ms  ETA 13.1h
+[  88400] loss=329.2709  lr=0.001  1.65 steps/s  step=605ms  ETA 13.0h
+[  88600] loss=331.8745  lr=0.001  1.65 steps/s  step=605ms  ETA 13.0h
+[  88800] loss=330.9719  lr=0.001  1.65 steps/s  step=605ms  ETA 13.0h
+[  89000] loss=329.7546  lr=0.001  1.65 steps/s  step=606ms  ETA 13.0h
+[  89200] loss=331.7495  lr=0.001  1.65 steps/s  step=605ms  ETA 12.9h
+[  89400] loss=329.5019  lr=0.001  1.65 steps/s  step=606ms  ETA 12.9h
+[  89600] loss=315.1763  lr=0.001  1.65 steps/s  step=606ms  ETA 12.9h
+[  89800] loss=321.7214  lr=0.001  1.65 steps/s  step=606ms  ETA 12.8h
+[  90000] loss=331.1850  lr=0.001  1.65 steps/s  step=606ms  ETA 12.8h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_norep_90k.pth
+[  90200] loss=330.9508  lr=0.001  1.65 steps/s  step=606ms  ETA 12.8h
+[  90400] loss=330.5844  lr=0.001  1.65 steps/s  step=606ms  ETA 12.7h
+[  90600] loss=331.9950  lr=0.001  1.65 steps/s  step=606ms  ETA 12.7h
+[  90800] loss=325.7466  lr=0.001  1.65 steps/s  step=607ms  ETA 12.7h
+[  91000] loss=333.6614  lr=0.001  1.65 steps/s  step=605ms  ETA 12.6h
+[  91200] loss=331.0206  lr=0.001  1.65 steps/s  step=606ms  ETA 12.6h
+[  91400] loss=331.2155  lr=0.001  1.65 steps/s  step=606ms  ETA 12.6h
+[  91600] loss=329.3397  lr=0.001  1.65 steps/s  step=607ms  ETA 12.5h
+[  91800] loss=333.6314  lr=0.001  1.65 steps/s  step=607ms  ETA 12.5h
+[  92000] loss=332.1444  lr=0.001  1.65 steps/s  step=607ms  ETA 12.5h
+[  92200] loss=334.7822  lr=0.001  1.65 steps/s  step=607ms  ETA 12.4h
+[  92400] loss=317.8503  lr=0.001  1.64 steps/s  step=608ms  ETA 12.4h
+[  92600] loss=330.6311  lr=0.001  1.64 steps/s  step=608ms  ETA 12.4h
+[  92800] loss=323.1858  lr=0.001  1.65 steps/s  step=606ms  ETA 12.3h
+[  93000] loss=333.1961  lr=0.001  1.65 steps/s  step=605ms  ETA 12.3h
+[  93200] loss=321.5566  lr=0.001  1.66 steps/s  step=602ms  ETA 12.2h
+[  93400] loss=331.1225  lr=0.001  1.66 steps/s  step=601ms  ETA 12.1h
+[  93600] loss=318.9384  lr=0.001  1.66 steps/s  step=601ms  ETA 12.1h
+[  93800] loss=330.8164  lr=0.001  1.66 steps/s  step=602ms  ETA 12.1h
+[  94000] loss=323.0544  lr=0.001  1.66 steps/s  step=602ms  ETA 12.0h
+[  94200] loss=321.8362  lr=0.001  1.66 steps/s  step=602ms  ETA 12.0h
+[  94400] loss=316.3977  lr=0.001  1.66 steps/s  step=602ms  ETA 12.0h
+[  94600] loss=323.9590  lr=0.001  1.66 steps/s  step=602ms  ETA 11.9h
+[  94800] loss=320.5670  lr=0.001  1.66 steps/s  step=603ms  ETA 11.9h
+[  95000] loss=331.1266  lr=0.001  1.66 steps/s  step=603ms  ETA 11.9h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_norep_95k.pth
+[  95200] loss=323.6074  lr=0.001  1.65 steps/s  step=603ms  ETA 11.9h
+[  95400] loss=330.2592  lr=0.001  1.66 steps/s  step=604ms  ETA 11.8h
+[  95600] loss=330.6425  lr=0.001  1.65 steps/s  step=604ms  ETA 11.8h
+[  95800] loss=322.5807  lr=0.001  1.65 steps/s  step=605ms  ETA 11.8h
+[  96000] loss=329.5044  lr=0.001  1.65 steps/s  step=604ms  ETA 11.8h
+[  96200] loss=329.8956  lr=0.001  1.65 steps/s  step=605ms  ETA 11.7h
+[  96400] loss=332.3723  lr=0.001  1.65 steps/s  step=605ms  ETA 11.7h
+[  96600] loss=331.1699  lr=0.001  1.65 steps/s  step=604ms  ETA 11.7h
+[  96800] loss=328.8543  lr=0.001  1.65 steps/s  step=606ms  ETA 11.6h
+[  97000] loss=314.3008  lr=0.001  1.65 steps/s  step=605ms  ETA 11.6h
+[  97200] loss=332.8665  lr=0.001  1.65 steps/s  step=605ms  ETA 11.6h
+[  97400] loss=331.3924  lr=0.001  1.65 steps/s  step=605ms  ETA 11.5h
+[  97600] loss=328.9928  lr=0.001  1.65 steps/s  step=606ms  ETA 11.5h
+[  97800] loss=329.4401  lr=0.001  1.65 steps/s  step=606ms  ETA 11.5h
+[  98000] loss=332.9915  lr=0.001  1.65 steps/s  step=606ms  ETA 11.4h
+[  98200] loss=328.4565  lr=0.001  1.65 steps/s  step=606ms  ETA 11.4h
+[  98400] loss=333.5990  lr=0.001  1.65 steps/s  step=606ms  ETA 11.4h
+[  98600] loss=317.3531  lr=0.001  1.65 steps/s  step=606ms  ETA 11.3h
+[  98800] loss=328.9247  lr=0.001  1.65 steps/s  step=607ms  ETA 11.3h
+[  99000] loss=315.1273  lr=0.001  1.65 steps/s  step=606ms  ETA 11.3h
+[  99200] loss=332.3324  lr=0.001  1.65 steps/s  step=607ms  ETA 11.3h
+[  99400] loss=322.8004  lr=0.001  1.65 steps/s  step=606ms  ETA 11.2h
+[  99600] loss=322.6583  lr=0.001  1.65 steps/s  step=607ms  ETA 11.2h
+[  99800] loss=329.9221  lr=0.001  1.65 steps/s  step=607ms  ETA 11.2h
+[ 100000] loss=330.9369  lr=0.001  1.65 steps/s  step=607ms  ETA 11.1h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_norep_100k.pth
+[data] range read alibaba_cluster_trace_2018/data-00000-of-00010.arrow [261071808, 261074052) failed, try 1/20: (ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: 7ac9c5e1-16f2-4476-94ea-bdd6d2edac1f)')
+[data] range read alibaba_cluster_trace_2018/data-00000-of-00010.arrow [261071808, 261074052) failed, try 2/20: (ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: 355e80f2-2b76-4eef-8396-45d1faff03f9)')
+[ 100200] loss=317.7435  lr=0.001  1.07 steps/s  step=935ms  ETA 17.1h
+[ 100400] loss=332.0941  lr=0.001  0.79 steps/s  step=1268ms  ETA 23.1h
+[data] range read cmip6_1865/data-00084-of-00096.arrow [728, 66264) failed, try 1/20: (ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: e6c31c94-132b-4e63-bd12-3b214d9f7303)')
+[data] range read cmip6_1865/data-00084-of-00096.arrow [728, 66264) failed, try 2/20: (ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: a52474d5-b94c-4907-9df0-57de56ce0622)')
+[ 100600] loss=318.1703  lr=0.001  0.79 steps/s  step=1259ms  ETA 22.9h
+[data] range read azure_vm_traces_2017/data-00014-of-00022.arrow [269820872, 269821876) failed, try 1/20: (ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: 0ba9cf81-00e1-49b5-8e3a-742db2b30aeb)')
+[data] range read azure_vm_traces_2017/data-00014-of-00022.arrow [269820872, 269821876) failed, try 2/20: (ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: 5b0914dc-adad-4429-b264-e62292a20b01)')
+[data] range read favorita_sales/data-00000-of-00002.arrow [227866664, 227870668) failed, try 1/20: (ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: ae68505d-f064-4f0a-a79e-eb878401c3f7)')
+[data] range read favorita_sales/data-00000-of-00002.arrow [227866664, 227870668) failed, try 2/20: (ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: 62294ab7-a987-4b72-baa3-f4328876ca9c)')
+[ 100800] loss=333.3098  lr=0.001  0.79 steps/s  step=1267ms  ETA 23.0h
+[ 101000] loss=321.1723  lr=0.001  0.79 steps/s  step=1267ms  ETA 22.9h
+[ 101200] loss=332.2115  lr=0.001  0.79 steps/s  step=1267ms  ETA 22.8h
+[data] range read borg_cluster_data_2011/data-00020-of-00031.arrow [435277528, 435278668) failed, try 1/20: (ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: dc829cba-662d-4b96-bd14-ecd2b637f058)')
+[data] range read borg_cluster_data_2011/data-00020-of-00031.arrow [435277528, 435278668) failed, try 2/20: (ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: 49ccab7f-2856-41f5-b637-c97ee3865728)')
+[ 101400] loss=322.8730  lr=0.001  0.79 steps/s  step=1268ms  ETA 22.8h
+[ 101600] loss=323.1286  lr=0.001  0.79 steps/s  step=1268ms  ETA 22.7h
+[data] range read borg_cluster_data_2011/data-00016-of-00031.arrow [343602088, 343602708) failed, try 1/20: (ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: bba942a3-5738-4958-8fec-2c5476996b03)')
+[ 101800] loss=330.4591  lr=0.001  0.79 steps/s  step=1268ms  ETA 22.6h
+[ 102000] loss=324.3896  lr=0.001  0.79 steps/s  step=1268ms  ETA 22.5h
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [12794472, 12798476) failed, try 1/20: (ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: e95a82ab-4644-4711-aa1b-cb8f558ae530)')
+[ 102200] loss=318.5419  lr=0.001  0.79 steps/s  step=1269ms  ETA 22.5h
+[ 102400] loss=331.7738  lr=0.001  0.79 steps/s  step=1268ms  ETA 22.4h
+[ 102600] loss=330.1688  lr=0.001  0.79 steps/s  step=1268ms  ETA 22.3h
+[ 102800] loss=330.9296  lr=0.001  0.79 steps/s  step=1268ms  ETA 22.3h
+[ 103000] loss=324.5594  lr=0.001  0.79 steps/s  step=1268ms  ETA 22.2h
+[ 103200] loss=329.6263  lr=0.001  0.79 steps/s  step=1269ms  ETA 22.1h
+[data] range read borg_cluster_data_2011/data-00025-of-00031.arrow [28200, 29004) failed, try 1/20: (ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: 32c23c5f-0319-4985-922f-66f1973eb0ce)')
+[ 103400] loss=321.1822  lr=0.001  0.79 steps/s  step=1268ms  ETA 22.1h
+[ 103600] loss=332.3448  lr=0.001  0.79 steps/s  step=1269ms  ETA 22.0h
+[ 103800] loss=330.3187  lr=0.001  0.79 steps/s  step=1270ms  ETA 21.9h
+[ 104000] loss=327.8793  lr=0.001  0.79 steps/s  step=1266ms  ETA 21.8h
+[ 104200] loss=329.9008  lr=0.001  0.79 steps/s  step=1265ms  ETA 21.7h
+[ 104400] loss=319.2796  lr=0.001  0.79 steps/s  step=1267ms  ETA 21.7h
+[ 104600] loss=322.3630  lr=0.001  0.79 steps/s  step=1266ms  ETA 21.6h
+[ 104800] loss=329.8537  lr=0.001  0.79 steps/s  step=1261ms  ETA 21.4h
+[ 105000] loss=331.8961  lr=0.001  0.79 steps/s  step=1264ms  ETA 21.4h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_norep_105k.pth
+[ 105200] loss=331.3248  lr=0.001  0.79 steps/s  step=1264ms  ETA 21.4h
+[ 105400] loss=331.8268  lr=0.001  0.79 steps/s  step=1267ms  ETA 21.3h
+[ 105600] loss=329.4299  lr=0.001  0.79 steps/s  step=1268ms  ETA 21.3h
+[ 105800] loss=325.4953  lr=0.001  0.79 steps/s  step=1265ms  ETA 21.2h
+[ 106000] loss=332.8578  lr=0.001  0.79 steps/s  step=1268ms  ETA 21.1h
+[ 106200] loss=331.1967  lr=0.001  0.79 steps/s  step=1265ms  ETA 21.0h
+[ 106400] loss=320.5574  lr=0.001  0.80 steps/s  step=1258ms  ETA 20.8h
+[ 106600] loss=330.3551  lr=0.001  0.79 steps/s  step=1266ms  ETA 20.9h
+[ 106800] loss=329.4651  lr=0.001  0.79 steps/s  step=1270ms  ETA 20.9h
+[ 107000] loss=320.3279  lr=0.001  0.79 steps/s  step=1270ms  ETA 20.8h
+[ 107200] loss=329.3988  lr=0.001  0.79 steps/s  step=1269ms  ETA 20.7h
+[ 107400] loss=328.8507  lr=0.001  0.79 steps/s  step=1268ms  ETA 20.6h
+[ 107600] loss=328.1639  lr=0.001  0.81 steps/s  step=1232ms  ETA 20.0h
+[ 107800] loss=319.1517  lr=0.001  1.50 steps/s  step=667ms  ETA 10.8h
+[ 108000] loss=332.8748  lr=0.001  1.04 steps/s  step=965ms  ETA 15.5h
+[ 108200] loss=323.5356  lr=0.001  1.09 steps/s  step=919ms  ETA 14.8h
+[ 108400] loss=331.6627  lr=0.001  1.05 steps/s  step=949ms  ETA 15.2h
+[ 108600] loss=332.6205  lr=0.001  1.31 steps/s  step=762ms  ETA 12.2h
+[ 108800] loss=322.2875  lr=0.001  1.36 steps/s  step=737ms  ETA 11.7h
+[ 109000] loss=322.8542  lr=0.001  1.35 steps/s  step=742ms  ETA 11.8h
+[ 109200] loss=330.7653  lr=0.001  1.42 steps/s  step=703ms  ETA 11.1h
+[ 109400] loss=329.3764  lr=0.001  1.63 steps/s  step=613ms  ETA 9.6h
+[ 109600] loss=332.3028  lr=0.001  1.64 steps/s  step=611ms  ETA 9.6h
