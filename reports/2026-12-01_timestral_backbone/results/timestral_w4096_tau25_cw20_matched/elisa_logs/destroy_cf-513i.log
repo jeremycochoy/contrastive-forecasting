@@ -1,0 +1,11 @@
+2026-12-10T00:22:06Z destroy cf-513i (64592766): the matched run ended at 166k, all files in S3; checks in check_before_destroy_cf-513i.log
+Destroyed instance 64592766
+  Label:  cf-513i
+  GPU:    1× RTX 5090
+  Uptime: 57h 45m
+  Spent:  $35.62
+rc=0
+ID        Label               Status   GPU       Uptime  Cost/h   Spent  SSH Address       
+64927019  timestral-repro-25  running  RTX 4090  12h 2m  $0.8089  $9.74  ssh7.vast.ai:32922
+64943726  cf-513j             running  RTX 4090  9h 51m  $0.4700  $4.63  ssh8.vast.ai:20972
+Total: 2 instance(s)
