@@ -49,8 +49,13 @@ NAMES = {  # the content of each run: the weights of the contrastive loss, of SI
 }
 
 
+# The runs whose scores are committed in a results folder of another name: read from there (the reference and the
+# baseline of the L_align runs, results/run5).
+COMMITTED = {REF: "run6", "timestral_w4096_align": "run5"}
+
+
 def eval_dir(run):
-    return EXP / "results" / "run6" / "eval" if run == REF else CF / run / "eval"
+    return EXP / "results" / COMMITTED[run] / "eval" if run in COMMITTED else CF / run / "eval"
 
 
 def summary(run, k, label):
@@ -66,7 +71,7 @@ def summary(run, k, label):
             if path.is_file():
                 text = path.read_text()
                 values = {x: float(re.search(rf"^{x} \(97 configs\): ([0-9.]+)", text, re.M).group(1)) for x in NOISE}
-                shown = (path.relative_to(EXP) if run == REF
+                shown = (path.relative_to(EXP) if run in COMMITTED
                          else Path("results") / run / "eval" / f"{k}k" / d.name / "summary.txt")
                 return values, shown, m.group(1)
     return None
