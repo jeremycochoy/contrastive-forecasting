@@ -97,6 +97,25 @@ The ablations of the paper: dark green and one change.
 
 All our synthetic data: `--arma-ratio 0.1`. `--batch-size` counts every row of a step.
 
+Synthetic rows only: when the shares of the synthetic rows fill the batch, a step has 0 real rows.
+Then the stream does not start, and the run reads nothing from the Hub. The crossfade rows blend
+the forked ARMA rows and the composite rows of their step. Shares that do not fit in the batch stop
+the run with an error. `--covariates` needs real rows. With 0 real rows, each row is a univariate
+target, a series of its own: the flag changes nothing. Thus the run stops with an error.
+
+The mix of the Timestral run `synthetic8h_const` (timestral-reproduction#25) gives 4 forked ARMA
+rows, 126 composite rows and 126 crossfade rows of 256. At the same seed, a new run makes the rows of
+timestral-reproduction, bit for bit (`tests/test_synthetic_only.py`). Our trainer is different in 2
+parts, which come from the paper runs. It flips the sign of each row with p = 0.5, and its mixup
+draws from the torch generator. This example trains L_align (L_rep weight 1, a constant positive)
+on this mix, at 8,192 values. `--seed 0` gives the rows of `synthetic8h_const`:
+
+```bash
+python3 train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule constant \
+  --window 8192 --arma-ratio 0.015625 --composite-ratio 0.4921875 --crossfade-ratio 0.4921875 --seed 0 \
+  --steps 320000 --run-name <name>
+```
+
 ### The flags
 
 | Flag | Default | Effect |
@@ -312,6 +331,7 @@ The limits:
 
 - The flag needs `--arch timestral --query-tokens`, `--loss align` and `--channels 1`. The
   contrastive loss has no rule for the covariate rows yet, thus it refuses the flag.
+- The flag needs real rows. A run on synthetic rows only refuses it ([The data mix](#the-data-mix)).
 - The GiftEvalPretrain rows of a step must hold the largest draw of the index, 53 rows (CMIP6). If
   not, the stream stops with an error.
 - About 24 % of the GiftEvalPretrain rows have no L_align term. Thus a step has fewer anchors of
@@ -330,7 +350,8 @@ optimizer, the step, the stream position and the generators. A stop on a NaN los
 
 `--steps` is the length of the full run: the cosine and the EMA ramp follow it. A run in parts keeps
 the same flags and adds `--resume <run>_<k>k.pth`. The resumed run writes `<run>_r2_*`, and its stream
-reads new windows from its position.
+reads new windows from its position. A run with 0 real rows has no stream. The count of its
+synthetic rows gives the position, thus a resumed run makes new synthetic rows.
 
 ### Speed
 
@@ -473,6 +494,11 @@ starts after its series, the gradient of `forecast_query` stays bounded and each
 finite.
 `tests/test_local_copy.py` checks that the download of a local copy reads the revision of the package index,
 and each file of the index.
+`tests/test_synthetic_only.py` checks a run on synthetic rows only: the rows of the mix of
+`synthetic8h_const`, the error of a mix that does not fit in the batch, no read of the stream, and
+one batch of 8,192 values against the digests of timestral-reproduction. It also checks that a
+resume makes new synthetic rows, that a resume with real rows reads the rows of before, and that
+the run refuses `--covariates`.
 `tests/test_speed.py` measures the steps per second of the default model on a GPU: it takes about
 1,400 MiB of GPU memory for 3 s. It also checks the fast step of `--arch timestral`: no wait for the
 GPU in its forward and backward, the same forecast blocks, the same values in the losses CSV, a

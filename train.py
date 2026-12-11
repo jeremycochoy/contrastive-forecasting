@@ -280,6 +280,10 @@ def check_covariates(p, a):
         p.error("--covariates needs --loss align: the contrastive loss has no rule for the covariate rows yet")
     if a.channels != 1:
         p.error("--covariates needs --channels 1: one row for each variate, the series ids on the batch axis")
+    if not data.step_rows(a.batch_size, a.mix, a.arma_ratio, a.composite_ratio, a.crossfade_ratio, a.triplets)["real"]:
+        p.error("--covariates needs real rows: the synthetic rows fill the batch. Each synthetic row is a univariate "
+                "target, a series of its own, thus the flag changes no row, no loss term and no part of the model. A "
+                "later stage on GiftEvalPretrain can add it")
 
 
 def check_query_tokens(p, a, given, horizon_flags):
@@ -754,6 +758,13 @@ def build(args, device):
     return model, opt
 
 
+def seed_position(rows, rows_done):
+    """The position of the seeds of data.batches: the real windows that the run read before. A run with 0 real
+    rows reads no window, thus the count of its synthetic rows gives the position, and a resumed run makes new
+    rows. ``rows``: data.step_rows. ``rows_done``: [real windows, synthetic rows] of the steps before."""
+    return rows_done[0] if rows["real"] else rows_done[1]
+
+
 def run_name(save_dir, name):
     """A resumed run, or a run after a stop, writes new files: <name>_r2, then _r3, ..."""
     taken = lambda n: any(f.startswith(n + "_") and f.endswith((".pth", "_losses.csv"))
@@ -795,7 +806,7 @@ def main(argv=None):
     shares = dict(mix=args.mix, arma_ratio=args.arma_ratio, composite_ratio=args.composite_ratio,
                   crossfade_ratio=args.crossfade_ratio, triplets=args.triplets)
     rows = data.step_rows(args.batch_size, **shares)
-    batches = data.batches(args.batch_size, **shares, seed=args.seed, position=rows_done[0],
+    batches = data.batches(args.batch_size, **shares, seed=args.seed, position=seed_position(rows, rows_done),
                            index=args.data_index, root=args.data_root, channels=args.channels, window=args.window,
                            covariates=args.covariates)
     model, opt = build(args, device)

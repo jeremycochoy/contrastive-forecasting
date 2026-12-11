@@ -12,6 +12,9 @@ window), or C synthetic series. The rows of a step come from one of 3 mixes, in 
   the crossfade triplets (A, B, C) of the real rows.
 - "real": the real rows only.
 
+When the synthetic rows fill the batch, a step has 0 real rows: the stream does not start, and the
+run reads nothing from the Hub.
+
 The real rows are windows of Salesforce/GiftEvalPretrain, 1,024 values by default. The stream reads the
 record batches of the dataset by HTTP byte range and keeps a bounded part of them in memory. Its
 draws copy the pretraining sampler of Moirai 1.0 (uni2ts):
@@ -27,8 +30,10 @@ first value. The forward fill replaces the later missing values.
 
 The same arguments give the same batches. The stream seed is [seed, position], and position is
 the count of real windows that the run read before (0 at a new run). Thus a resumed run reads new
-rows. The synthetic rows of "timestral" use the seed [seed + 10,000, position]. The synthetic
-rows of "paper" use the seed seed + 10,000, also after a resume.
+rows. The synthetic rows of "timestral" use the seed [seed + 10,000, position]. A run with 0 real
+rows reads no window: its position is the count of the synthetic rows that it made before, thus a
+resumed run also makes new rows. The synthetic rows of "paper" use the seed seed + 10,000, also
+after a resume.
 """
 import bisect
 import collections
@@ -839,7 +844,8 @@ def triplet_rows(real, n, rng):
 
 def step_rows(batch_size, mix, arma_ratio, composite_ratio, crossfade_ratio, triplets):
     """The rows of one step by kind: real, arma, composite, cross, triplet. The batch size counts
-    each row, and the real rows are the rest. A mix reads only its own arguments:
+    each row, and the real rows are the rest, 0 or more. With 0, the step has synthetic rows only
+    (batches). A mix reads only its own arguments:
 
     - timestral: the forked ARMA rows come in pairs (the even count nearest to batch_size *
       arma_ratio), then round(batch_size * ratio) composite rows and crossfade rows.
@@ -859,21 +865,32 @@ def step_rows(batch_size, mix, arma_ratio, composite_ratio, crossfade_ratio, tri
         raise ValueError(f"mix {mix!r}: give timestral, paper or real")
     real = batch_size - arma - composite - cross - triplet
     parents = real + arma + composite if cross else real
-    if min(arma, composite, cross, triplet) < 0 or real < 1 or (cross or triplet) and parents < 2:
+    if min(arma, composite, cross, triplet, real) < 0 or batch_size < 1 or (cross or triplet) and parents < 2:
         raise ValueError(f"batch size {batch_size}: {real} real rows after {arma} forked ARMA, "
                          f"{composite} composite, {cross} crossfade and {triplet} triplet rows. "
-                         f"A step needs 1 real row, and a blend needs 2 rows.")
+                         f"A step needs 1 row or more, its synthetic rows must fit in it, and a blend "
+                         f"needs 2 rows.")
     return {"real": real, "arma": arma, "composite": composite, "cross": cross, "triplet": triplet}
+
+
+def no_real_rows(channels=1, window=WINDOW):
+    """Batches of 0 real rows without end, in place of the stream of a step with no real row
+    (timestral-reproduction no_stream_rows). The run reads no data."""
+    x, ids = torch.zeros(0, window, channels), torch.zeros(0, dtype=torch.int64)
+    while True:
+        yield x, ids, ids
 
 
 def batches(batch_size, mix, arma_ratio, composite_ratio, crossfade_ratio, triplets, seed,
             position=0, index=None, root=None, channels=1, window=WINDOW, covariates=False):
     """The step batches without end: (x [B, window, C] float32, frequency ids [B] int64,
     seasonality ids [B] int64). A thread makes the real rows, and a second thread makes the
-    batches. They start at this call, before the trainer asks for a batch.
+    batches. They start at this call, before the trainer asks for a batch. A step with 0 real
+    rows starts no stream and reads nothing from the Hub.
 
     mix: "timestral", "paper" or "real" (step_rows gives the arguments of each mix). position:
-    the count of real windows that the run read before (real rows * C at each step). index,
+    the count of real windows that the run read before (real rows * C at each step). With 0 real
+    rows, the count of synthetic rows that the run made before (train.py seed_position). index,
     root: a local copy of the dataset. channels: C, the windows of a row. window: the values of
     a row. covariates (--covariates, C = 1): the real rows are whole draws (real_draw_batches),
     and a batch also has the series id and the role of each row ([B] int64 each). The other
@@ -881,8 +898,10 @@ def batches(batch_size, mix, arma_ratio, composite_ratio, crossfade_ratio, tripl
     rows = step_rows(batch_size, mix, arma_ratio, composite_ratio, crossfade_ratio, triplets)
     if covariates:
         real = prefetch(real_draw_batches(rows["real"], [seed, position], index, root, window), 8)
-    else:
+    elif rows["real"]:
         real = prefetch(real_batches(rows["real"], [seed, position], index, root, channels, window), 8)
+    else:
+        real = no_real_rows(channels, window)
     if mix == "timestral":
         rng = np.random.default_rng([seed + 10_000, position])
         return prefetch((with_series(timestral_step(r[:3], rows, rng), r[3:]) for r in real), 2)
