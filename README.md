@@ -108,7 +108,7 @@ rows, 126 composite rows and 126 crossfade rows of 256. At the same seed, a new 
 timestral-reproduction, bit for bit (`tests/test_synthetic_only.py`). Our trainer is different in 2
 parts, which come from the paper runs. It flips the sign of each row with p = 0.5, and its mixup
 draws from the torch generator. This example trains L_align (L_rep weight 1, a constant positive)
-on this mix, at 8,192 values. `--seed 0` gives the rows of `synthetic8h_const`:
+on this mix, at 8,192 values. With `--seed 0`, the generators give the rows of `synthetic8h_const`:
 
 ```bash
 python3 train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule constant \
@@ -350,8 +350,9 @@ optimizer, the step, the stream position and the generators. A stop on a NaN los
 
 `--steps` is the length of the full run: the cosine and the EMA ramp follow it. A run in parts keeps
 the same flags and adds `--resume <run>_<k>k.pth`. The resumed run writes `<run>_r2_*`, and its stream
-reads new windows from its position. A run with 0 real rows has no stream. The count of its
-synthetic rows gives the position, thus a resumed run makes new synthetic rows.
+reads new windows from its position. A run with 0 real rows has no stream. With `--mix timestral`, the
+count of its synthetic rows gives the position, thus a resumed run makes new synthetic rows. The
+synthetic seed of `--mix paper` has no position: a resumed run of this mix makes the same synthetic rows again.
 
 ### Speed
 
