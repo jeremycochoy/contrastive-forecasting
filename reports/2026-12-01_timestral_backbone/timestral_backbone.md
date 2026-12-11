@@ -20,7 +20,7 @@ The 20 / 0.025 / 0.25, tau 2.5 run with matched negatives and no representation 
 - The run label a / b / c gives the weights of the contrastive loss, of SIGReg on the patch embeddings e and of SIGReg on the latents h.
 - The run labels "horizons 1 to N" give the random training-block lengths in patches: blocks of 1 to 8 patches at a window of 1,024 values (64 patches of 16 values), blocks of 1 to 32 patches at a window of 4,096 values (256 patches).
 - The terms split the 97 GIFT-Eval configurations into 55 short, 21 medium and 21 long.
-- The Timestral-5M references use a longer context than our runs.
+- The released Timestral-5M reference uses a context of 8,192 values, longer than our runs.
 - All scores use B4 (latent rollout): the forecaster reuses predicted latents patch by patch, and the resblock head (a stack of residual blocks) predicts patch quantiles. The user (2026-12-02 11:40:48 UTC):
 
 "We never use the values as input."
@@ -326,7 +326,7 @@ Each difference is the run's score minus the mean of dark green (2 seeds) at the
 | Timestral backbone, contrastive loss tau 0.3, horizons 1 to 4 (stopped at step 22,848) | 10k | 1,024 | 0.889 | 0.627 | −0.130 | −0.078 |
 | Our backbone, L_align (dark green, mean of 2 seeds) | 10k, 100k | 1,024 | 1.019, 0.943 | 0.704, 0.661 | | |
 | Our backbone, contrastive loss tau 0.3 | 10k, 100k | 1,024 | 0.993, 0.952 | 0.699, 0.677 | | |
-| Our best Timestral-5M training (value space, at 166k) | — | 8,192 | 0.800 | 0.541 | | |
+| Our best Timestral-5M training (value space, at 166k) | — | — | 0.800 | 0.541 | | |
 | Released Timestral-5M (value space) | — | 8,192 | 0.715 | 0.486 | | |
 
 ## The checks
