@@ -1,0 +1,22 @@
+2026-12-11T15:50:27Z run.sh: python3 /workspace/cf513/code_3ca9ebd8/train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --representation-pair false --dropkey 0.25 --run-name timestral_w4096_tau25_cw20_norep_dk025  (threads 4, Hub token: yes)
+timestral_w4096_tau25_cw20_norep_dk025: 17,990,475 parameters, 166000 steps of 204 real + 0 forked ARMA + 26 composite + 26 crossfade + 0 triplet rows of 4096 values, loss contrastive
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+[    200] loss=317.1535  lr=2e-05  1.09 steps/s  step=914ms  ETA 42.1h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_norep_dk025_0k.pth
+[    400] loss=307.0596  lr=4e-05  2.39 steps/s  step=416ms  ETA 19.2h
+[    600] loss=303.9921  lr=6e-05  2.37 steps/s  step=422ms  ETA 19.4h
+[    800] loss=317.4203  lr=8e-05  2.39 steps/s  step=419ms  ETA 19.2h
+[   1000] loss=312.2645  lr=0.0001  2.39 steps/s  step=419ms  ETA 19.2h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_norep_dk025_1k.pth
+[   1200] loss=317.4487  lr=0.00012  2.37 steps/s  step=419ms  ETA 19.3h

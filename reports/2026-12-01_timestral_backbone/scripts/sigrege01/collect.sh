@@ -27,7 +27,7 @@ DEST="$EXP/results/$RUN"
 REF_CSV=("$EXP/results/run6/timestral_w4096_tau03_losses.csv.gz" "$EXP/results/run6/timestral_w4096_tau03_r2_losses.csv.gz")
 csvs() { ls "$CF/$1"/checkpoints/"$1"_losses.csv "$CF/$1"/checkpoints/"$1"_r[0-9]*_losses.csv 2> /dev/null || true; }
 weights_of() {  # the weights of the contrastive loss, of SIGReg on e and of SIGReg on h of a run
-  case "$1" in timestral_w4096_tau03) echo 4,1,1 ;; *_sigrege01) echo 4,0.1,1 ;; *_cw1 | *_cw1_dk07) echo 1,0.025,0.25 ;; *_cw20 | *_cw20_ema_const | *_cw20_ema0 | *_cw20_matched | *_cw20_matched_norep | *_cw20_matched_norep_dk025) echo 20,0.025,0.25 ;;
+  case "$1" in timestral_w4096_tau03) echo 4,1,1 ;; *_sigrege01) echo 4,0.1,1 ;; *_cw1 | *_cw1_dk07) echo 1,0.025,0.25 ;; *_cw20 | *_cw20_ema_const | *_cw20_ema0 | *_cw20_matched | *_cw20_matched_norep | *_cw20_matched_norep_dk025 | *_cw20_norep_dk025) echo 20,0.025,0.25 ;;
     *_cw100) echo 100,0.025,0.25 ;; esac
 }
 # SAME: a run on the same path (same seed, data and loss up to a scale): a check, not a second sample.
@@ -54,6 +54,8 @@ case "$RUN" in
   timestral_w4096_tau25_cw20_matched_norep_dk025) SAME=(); ALSO=(timestral_w4096_tau25_cw20_matched_norep)  # --dropkey 0.25, cf-513k
     # the resume from the 50k save on cf-513n (2026-12-11): its elisa logs, and its box logs in logs_cf-513n/
     LOGS=("$CF"/logs/*cf-513k*.log "$CF"/logs/search_dk025_*.log "$CF"/resume_dk025/logs/*.log); export LOGS_DIR=logs_cf-513n ;;
+  timestral_w4096_tau25_cw20_norep_dk025) SAME=(); ALSO=(timestral_w4096_tau25_cw20_matched_norep_dk025)  # default negatives, cf-513o
+    LOGS=("$CF"/norep_dk025/logs/*.log) ;;
   timestral_w4096_align_cov_rep1c) SAME=(); ALSO=(timestral_w4096_align); PARTS=0  # L_align, --covariates, cf-513m
     # the start of cf-513l (forecast_query exp_avg_sq inf) is results/timestral_w4096_align_cov_rep1c_fqinf/
     LOGS=("$CF"/logs/*cf-513m*.log "$CF"/logs/search_rep1c_5090_*.log "$CF/logs/snapshot_8b6a790b.log") ;;
@@ -63,7 +65,8 @@ esac
 case "$RUN" in
   timestral_w4096_tau25_cw20_matched) CODES=(3ca9ebd8 f12494bc 151f228f) ;;
   timestral_w4096_align_cov_rep1c) CODES=(8b6a790b 76227923 0ea3a758) ;;   # its scores, the scores of timestral_w4096_align
-  timestral_w4096_tau25_cw20_matched_norep | timestral_w4096_tau25_cw20_matched_norep_dk025) CODES=(3ca9ebd8 3ca9ebd8) ;;
+  timestral_w4096_tau25_cw20_matched_norep | timestral_w4096_tau25_cw20_matched_norep_dk025 | timestral_w4096_tau25_cw20_norep_dk025)
+    CODES=(3ca9ebd8 3ca9ebd8) ;;
     # the run and its control: the same score code
   timestral_w4096_tau25_cw20_ema_const | timestral_w4096_tau25_cw20_ema0 | timestral_w4096_tau25_cw100) CODES=(f12494bc 151f228f) ;;
   *) CODES=() ;;
@@ -100,6 +103,6 @@ mkdir -p "$DEST/elisa_logs"
 H8='[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'
 for f in "$CF"/logs/*_"$RUN".log "$CF"/logs/*_"$RUN"_$H8.log "${LOGS[@]}"; do [ -e "$f" ] && cp -p "$f" "$DEST/elisa_logs/"; done
 cp -p "$CF"/runner/wait_sigrege01*.sh "$CF"/runner/query_sigrege01*.sh "$CF"/runner/wait_run.sh "$CF"/runner/query_run.sh \
-  "$CF"/runner/wait_resume.sh "$CF"/runner/query_resume.sh "$HERE/"
+  "$CF"/runner/wait_resume.sh "$CF"/runner/query_resume.sh "$CF"/runner/wait_box.sh "$HERE/"
 if grep -r -l -E 'hf_[A-Za-z0-9]{20,}' "$DEST" "$HERE"; then echo "ABORT: a token in the files above"; exit 2; fi
 echo "$(date -u +%FT%TZ) $DEST: $(find "$DEST" -type f | wc -l) files, $(du -sh "$DEST" | cut -f1)"

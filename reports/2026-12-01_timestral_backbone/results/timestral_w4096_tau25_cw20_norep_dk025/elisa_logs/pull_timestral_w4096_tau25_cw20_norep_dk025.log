@@ -1,0 +1,6 @@
+2026-12-11T15:50:32Z start: timestral_w4096_tau25_cw20_norep_dk025 from cf-513o (65302361), stops 5 10 15 20 25 30 35 40 45 50 55 60 65 70 75 80 85 90 95 100 105 110 115 120 125 130 135 140 145 150 155 160 165 166, S3 args --card cf-513 --keep-optimizer 10,25,50,75,100,125,150,166 --every-save --folder checkpoints --heads, a poll each 600 s, stop file /home/jupyter/cf_runs/cf-513/logs/stop_pull_timestral_w4096_tau25_cw20_norep_dk025
+/home/jupyter/cf_runs/cf-513/tools_sigrege01/pull_box.sh: line 47: /home/jupyter/cf_runs/cf-513/timestral_w4096_tau25_cw20_norep_dk025/s3_box_record.tsv: No such file or directory
+2026-12-11T15:50:40Z poll: 0 scores, 0 heads on elisa, 0 S3 objects
+2026-12-11T16:00:57Z timestral_w4096_tau25_cw20_norep_dk025: timestral_w4096_tau25_cw20_norep_dk025_0k.pth: in S3, ETag 2f6ac4308e82db31b7bf854720330748 = the box file
+2026-12-11T16:01:10Z timestral_w4096_tau25_cw20_norep_dk025: timestral_w4096_tau25_cw20_norep_dk025_1k.pth: in S3, ETag 51823ebb0b3ae7a9bf47aa38f28cff77 = the box file
+2026-12-11T16:01:16Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
