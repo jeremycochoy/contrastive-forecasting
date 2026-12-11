@@ -231,7 +231,7 @@ def scores_panel(ax, runs, levels, term, metric):
             ax.plot(s.stop_k, [top] * len(s), color=hue, marker=marker, markersize=6,
                     linestyle="none", clip_on=False, label=name, zorder=4)
             for k, v in zip(s.stop_k, y):
-                ax.annotate(f"{v:.2f}", (k, top), xytext=(6, -9), textcoords="offset points",
+                ax.annotate(f"{v:.2f}", (k, top), xytext=(6, -13), textcoords="offset points",
                             color=hue, fontsize=8, annotation_clip=False)
             continue
         if name == REFERENCE and term == "all":
