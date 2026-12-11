@@ -13,11 +13,11 @@ Full context curves (GM-MASE / GM-CRPS):
 
 | Run | 10k | 25k | 50k | 75k |
 |---|---|---|---|---|
-| L_align with covariates, L_rep weight 1 with a constant positive | 0.8255 / 0.5643 | 0.8180 / 0.5587 | - | - |
+| L_align with covariates, L_rep weight 1 with a constant positive | 0.8255 / 0.5643 | 0.8180 / 0.5587 | 0.8111 / 0.5508 | - |
 | 4 / 1 / 1, tau 0.3 (reference) | 0.8614 / 0.5918 | 0.8295 / 0.5785 | 0.8510 / 0.5958 | 0.8748 / 0.5981 |
 | L_align (baseline) | 0.8287 / 0.5696 | 0.8010 / 0.5578 | 0.8143 / 0.5586 | 0.8158 / 0.5529 |
 
 Divergence test (GM-MASE at 50k or later minus the best stop up to it, limit +0.0186):
-- L_align with covariates, L_rep weight 1 with a constant positive: best stop so far 25k (0.8180); no stop at 50k or later yet.
+- L_align with covariates, L_rep weight 1 with a constant positive: best stop so far 50k (0.8111); 50k: +0.0000 against 50k, no divergence.
 - 4 / 1 / 1, tau 0.3 (reference): best stop so far 25k (0.8295); 50k: +0.0215 against 25k, diverges; 75k: +0.0453 against 25k, diverges.
 - L_align (baseline): best stop so far 25k (0.8010); 50k: +0.0133 against 25k, no divergence; 75k: +0.0148 against 25k, no divergence.
