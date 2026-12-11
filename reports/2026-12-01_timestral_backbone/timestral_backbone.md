@@ -214,6 +214,22 @@ At its 25k stop, the run has a full-context GM-MASE of 0.8015 and a GM-CRPS of 0
 
 At its 50k stop, its last stop, the run has a full-context GM-MASE of 0.8032 and a GM-CRPS of 0.5527. Against the control at 50k (0.8055 and 0.5490), its GM-MASE is −0.0023 and its GM-CRPS is +0.0037, both within the noise. With `--context 1024`, its scores are 0.8391 GM-MASE and 0.5735 GM-CRPS. Against the control at 50k with `--context 1024` (0.8300 and 0.5670), its GM-MASE is +0.0091 and its GM-CRPS is +0.0065, both within the noise. Against its scores at 25k, its best stop, the differences are +0.0017 GM-MASE and −0.0088 GM-CRPS, both within the noise, so the test finds no divergence at 50k (`results/timestral_w4096_tau25_cw20_matched_norep_dk025/stop_50k.md`, `results/timestral_w4096_tau25_cw20_matched_norep_dk025/scores.csv`). The trainer stopped after its 50k save, at 22:09:41 UTC (`results/timestral_w4096_tau25_cw20_matched_norep_dk025/logs/stop_at.log`). The 50k save pair is in S3 (`results/timestral_w4096_tau25_cw20_matched_norep_dk025/s3_pair_check_50k.txt`).
 
+## The parts of the training loss
+
+![](plots/loss_parts.png)
+*Weighted parts of the training loss for the window 1,024 runs (top, to 100k) and the window 4,096 runs (bottom, to 80k), with a line at the code switch.*
+
+Each panel stacks the weighted parts, averaged in bins on a logarithmic step scale.
+
+The window 4,096 parts have the same shape as the window 1,024 parts of the same loss. The L_align level is the same. The contrastive loss part is about 8 % higher (49.9 against 46.1 near the last stop, `results/loss_parts_binned.csv`). Each part keeps the same level through the code switch.
+
+## The data check
+
+![](plots/data_check.png)
+*The first batch of the loader, by row type.*
+
+The batch contains 204 real, 26 composite and 26 crossfade rows of 1,024 values, with mixup probability 0.3 (`results/data_check.txt`). A composite row is synthetic (ARMA series and waves, TimesFM style), and a crossfade row blends 2 rows from the same batch. A mixup panel shows the blend (dark) and its 2 parents (gray).
+
 ## L_align with covariates, L_rep weight 1 and a constant positive
 
 The user (2026-12-10 12:46:58 UTC): "It's an extra flag, to handle covariate. But we will use it in the final training setup." The user (12:55:37 UTC): "For the covariate, the question is essentially for L align right. We will take our L_align best run from here, add add the covariate, and compare to the previous L_align we did. We can't change anything else than covariate, otherwise we won't have a baseline to compare." The user (13:03:38 UTC): "So we change the L_rep at coef 1 with no trivial positiv (use cosntant 1 instead) AND the covariate flag." The user (13:04:55 UTC): "Your sugestion is wrong. THere is no point in testing covariate if the loss don't use the data."
@@ -265,22 +281,6 @@ At 75k, the multivariate protocol has differences of +0.0124 GM-MASE and +0.0036
 ## The window 1,024 runs at their 100k stop
 
 The L_align score changes stay inside the noise thresholds from 50k to 100k. For contrastive loss tau 0.3, both scores worsen at each stop after 10k and exceed dark green (our L_align reference) from 50k onward.
-
-## The parts of the training loss
-
-![](plots/loss_parts.png)
-*Weighted parts of the training loss for the window 1,024 runs (top, to 100k) and the window 4,096 runs (bottom, to 80k), with a line at the code switch.*
-
-Each panel stacks the weighted parts, averaged in bins on a logarithmic step scale.
-
-The window 4,096 parts have the same shape as the window 1,024 parts of the same loss. The L_align level is the same. The contrastive loss part is about 8 % higher (49.9 against 46.1 near the last stop, `results/loss_parts_binned.csv`). Each part keeps the same level through the code switch.
-
-## The data check
-
-![](plots/data_check.png)
-*The first batch of the loader, by row type.*
-
-The batch contains 204 real, 26 composite and 26 crossfade rows of 1,024 values, with mixup probability 0.3 (`results/data_check.txt`). A composite row is synthetic (ARMA series and waves, TimesFM style), and a crossfade row blends 2 rows from the same batch. A mixup panel shows the blend (dark) and its 2 parents (gray).
 
 ## The stopped runs
 
