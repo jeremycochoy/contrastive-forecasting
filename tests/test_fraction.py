@@ -5,7 +5,7 @@ losses CSV.
 The fraction of an anchor is log(num + N) - log(num). num: e^(s_f / tau) of the forecast pair, plus e^(s_r / tau) of
 the representation pair (not with --representation-pair false). N: the terms e^(s / tau) of the negatives of each kept
 anchor of the batch at the same time t and channel c. The negatives of an anchor have 2 sides. The h side: the families
-of h_t. The f side: the families of f_t, the next forecasts and the other rows (paper), or for each negative
+of h_t. The f side: the families of f_t, the next forecasts and the other rows (forecasts-rows), or for each negative
 (h_{t+1}, h^T_x) of the h side the negative (f_t, h^T_x) (matched). Thus K, the count of the negatives of an anchor, is
 the sum of the counts of these anchors, and K = K_f + K_h. The losses CSV splits the mean of the fraction into 4 parts,
 with P the count of the positive pairs:
@@ -66,7 +66,7 @@ def loop(f, h, teacher, pad, rep_pair, j=0, no_forecast=None, matched=False):
 
     def f_side(b, t, c):
         """The terms of the f side: the h families of h_{t+1+j} with the anchor f_t (matched), or the families
-        forecasts and rows (paper)."""
+        forecasts and rows (forecasts-rows)."""
         if matched:
             return h_side(f[b, t, c], b, t + 1 + j, c)
         out = [term(f[b, t, c], f[b, t + 1, d]) for d in range(C) if real_f[b, t + 1, d]]
@@ -154,7 +154,7 @@ def test_the_count_of_the_negatives_is_that_of_zero_vectors(negatives, matched):
 def test_the_2_sides_of_a_batch_with_no_padding():
     # A direct count. Each anchor of the h side: C - 1 channels, T - 1 times and (B - 1) T times of the other rows, and
     # each of the B rows of the pool adds its count. matched: f_t has the negatives of h_{t+1}, thus K_f = K_h, also
-    # with anchors with no forecast. paper: f_t has the C next forecasts and the B - 1 other rows.
+    # with anchors with no forecast. forecasts-rows: f_t has the C next forecasts and the B - 1 other rows.
     f, h, teacher, _, pad, no_forecast = batch()
     B, T, C = pad.shape
     pad = torch.zeros_like(pad)
@@ -171,7 +171,7 @@ def test_the_2_sides_of_a_batch_with_no_padding():
 
 def test_the_forecast_negatives_need_the_contrastive_loss(capsys):
     base = ["--arch", "timestral", "--query-tokens", "--loss", "contrastive"]
-    assert train.parse_args(base).forecast_negatives == "paper"
+    assert train.parse_args(base).forecast_negatives == "forecasts-rows"
     for flags in (base, ["--loss", "contrastive"]):   # the query tokens and our forecaster
         assert train.parse_args(flags + ["--forecast-negatives", "matched"]).forecast_negatives == "matched"
     assert train.parse_args(base + ["--forecast-negatives", "matched", "--negatives", "times,series"]).negatives == (

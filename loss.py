@@ -11,9 +11,10 @@ padding of the stream and the anchors whose next patch starts the statistics of 
   the representation pair in the numerator (docs of the paper, Section "joint loss"), or the
   forecast pair only (train.py --representation-pair false). The negatives of the anchor h_t (the
   h side) are the families of L_rep. The negatives of the forecast f_t (the f side) are the next
-  forecasts (forecasts, zy) and the other rows at the same time (rows, cross-batch), as in the
-  paper. With train.py --forecast-negatives matched, the f side has the h families of h_{t+1}
-  with the anchor f_t: for each negative (h_{t+1}, h^T_x), the negative (f_t, h^T_x).
+  forecasts (forecasts, zy) and the other rows at the same time (rows, cross-batch): train.py
+  --forecast-negatives forecasts-rows, the default. With train.py --forecast-negatives matched,
+  the f side has the h families of h_{t+1} with the anchor f_t: for each negative (h_{t+1},
+  h^T_x), the negative (f_t, h^T_x).
 - SIGReg: the distance of the latents to an isotropic Gaussian, on random projections.
 """
 import math
@@ -28,7 +29,8 @@ NEG_INF = float("-inf")
 XS_CHUNK = 8                      # the rows of one chunk of the xs family (the paper runs)
 H_FAMILIES = ("channels", "times", "series")
 NEGATIVES = H_FAMILIES + ("forecasts", "rows")
-FORECAST_NEGATIVES = ("paper", "matched")   # the f side of the contrastive fraction (train.py --forecast-negatives)
+# the f side of the contrastive fraction (train.py --forecast-negatives)
+FORECAST_NEGATIVES = ("forecasts-rows", "matched")
 REP_POSITIVES = ("pair", "constant")         # the positive of L_rep (train.py --rep-positive)
 # "fused": the series negatives and the sums of SIGReg run the kernels of kernels.py on a GPU, with the numbers of
 # the torch code up to the float32 rounding. "torch": the torch code below. train.py --kernels sets it.
@@ -131,10 +133,11 @@ def f_negatives(fore, anchor, key, pad, pad_f, tau, negatives, depth=0, matched=
     """The kept f families of each anchor f_t of depth j, t = 0 .. T-2-j: a list of [B, T-1-j, C]. ``fore`` [B, T-j, C,
     H]: the unit forecasts of depth j. ``anchor``: fore[:, :-1], the view of the forecast pair of the caller (one view:
     the backward sums its gradients in the order of the paper code). ``key`` [B, T, C, H]: the unit keys of the
-    teacher. ``pad_f`` [B, T-j, C]: pad and the anchors with no forecast. The paper: the next forecasts f_{t+1}
-    (forecasts) and the keys h^T_{t+1+j} of the other rows (rows). ``matched`` (train.py --forecast-negatives matched):
-    the h families of h_{t+1+j} with the anchor f_t, thus the positive key h^T_{t+1+j} is out. The keys of rows are in
-    its series family, and the forecasts are no h,h pair: thus it has no forecasts and no rows family."""
+    teacher. ``pad_f`` [B, T-j, C]: pad and the anchors with no forecast. forecasts-rows (the default): the next
+    forecasts f_{t+1} (forecasts) and the keys h^T_{t+1+j} of the other rows (rows). ``matched`` (train.py
+    --forecast-negatives matched): the h families of h_{t+1+j} with the anchor f_t, thus the positive key
+    h^T_{t+1+j} is out. The keys of rows are in its series family, and the forecasts are no h,h pair: thus it has no
+    forecasts and no rows family."""
     out = []
     if matched:
         return h_negatives(anchor, key, pad, tau, negatives, key_first=True, shift=1 + depth)

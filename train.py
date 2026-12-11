@@ -67,7 +67,7 @@ _OURS = dict(width=320, encoder_layers=6, forecaster_layers=6, schedule="constan
 LOSSES = {
     "align": dict(_OURS, align_weight=10.0, rep_weight=0.1, tau=1.0),
     "contrastive": dict(_OURS, align_weight=0.0, tau=0.3, contrastive_weight=POOLED_WEIGHT, representation_pair="true",
-                        forecast_negatives="paper"),
+                        forecast_negatives="forecasts-rows"),
     "values": dict(width=384, encoder_layers=3, forecaster_layers=3, schedule="cosine",
                    latent_sphere="false", precision="fp32", mup=False, teacher=False, grad_clip=1.0),
 }
@@ -137,8 +137,9 @@ def parse_args(argv=None):
                    help="--loss contrastive: the pair (h_t, h^T_t) in the numerator and in the denominator of the "
                         "contrastive fraction (true). false: the forecast pair is the only positive pair")
     p.add_argument("--forecast-negatives", choices=L.FORECAST_NEGATIVES,
-                   help="--loss contrastive: the negatives of the forecast f_t in the contrastive fraction. paper (the "
-                        "default): the next forecasts and the other rows (forecasts, rows). matched: for each negative "
+                   help="--loss contrastive: the negatives of the forecast f_t in the contrastive fraction. "
+                        "forecasts-rows (the default): the next forecasts and the other rows (forecasts, rows). "
+                        "matched: for each negative "
                         "(h_{t+1}, h^T_x) of h, the negative (f_t, h^T_x), thus f_t has as many negatives as h_t")
     p.add_argument("--align-weight", type=float,
                    help="the weight of L_align at each horizon (align: 10). The pooled term of --query-tokens has "
