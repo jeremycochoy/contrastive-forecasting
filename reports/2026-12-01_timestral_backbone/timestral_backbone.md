@@ -229,6 +229,7 @@ The run started again on 2026-12-10 at 15:38:13 UTC, from step 0, on cf-513m (an
 |---|---|---|---|---|---|
 | 10k | 0.8255 / 0.5643 | 0.8287 / 0.5696 | 0.8557 / 0.5866 | 0.8588 / 0.5929 | 0.8820 / 0.5648 |
 | 25k | 0.8180 / 0.5587 | 0.8010 / 0.5578 | 0.8463 / 0.5882 | 0.8328 / 0.5768 | 0.8280 / 0.5607 |
+| 50k | 0.8111 / 0.5508 | 0.8143 / 0.5586 | 0.8404 / 0.5977 | 0.8368 / 0.5856 | 0.8146 / 0.5524 |
 
 *GM-MASE / GM-CRPS of the run (`results/timestral_w4096_align_cov_rep1c/scores.csv`, multivariate protocol: its row `b4_mv`) and of the baseline `timestral_w4096_align` (`results/scores.csv`), at the full context and with `--context 1024`. The baseline has no multivariate score. Noise thresholds: 0.0186 GM-MASE and 0.0105 GM-CRPS (`results/score_table.txt`).*
 
@@ -243,6 +244,8 @@ The cause (`results/timestral_w4096_align_cov_rep1c/mv_outlier_10k/mv_outlier_10
 - The scorer computes what the model computes in training: the query tokens of the first rollout pass are those of the training pass (largest difference 2.3e-6). On the other windows of the 3 configurations, the mean multivariate MASE is lower than the mean univariate MASE. The multivariate GM-CRPS of the 3 configurations is 0.5440, against 0.5942 in the univariate protocol.
 
 At its 25k stop, the run has a full-context GM-MASE of 0.8180 and a GM-CRPS of 0.5587. Against the baseline at 25k, its GM-MASE is +0.0170 and its GM-CRPS is +0.0009, both within the noise. With `--context 1024`, its scores are 0.8463 GM-MASE and 0.5882 GM-CRPS. Against the baseline at 25k with `--context 1024`, its GM-MASE is +0.0135, within the noise. Its GM-CRPS is +0.0114, worse than the baseline beyond the noise (the noise threshold of GM-CRPS is 0.0105). In the multivariate protocol at 25k, its scores are 0.8280 GM-MASE and 0.5607 GM-CRPS. Against the univariate protocol of the same stop (0.8180 and 0.5587), the differences are +0.0100 GM-MASE and +0.0020 GM-CRPS. `bitbrains_fast_storage/5T/long` has a MASE of 2.58 in the multivariate protocol, against 0.94 in the univariate protocol. Without this configuration, the GM-MASE is 0.8194 in the multivariate protocol and 0.8179 in the univariate protocol (`results/timestral_w4096_align_cov_rep1c/stop_25k.md`, `results/timestral_w4096_align_cov_rep1c/scores.csv`, `results/timestral_w4096_align_cov_rep1c/mv_vs_univariate_25k.txt`).
+
+At its 50k stop, the run has a full-context GM-MASE of 0.8111 and a GM-CRPS of 0.5508. Against the baseline at 50k, its GM-MASE is −0.0032 and its GM-CRPS is −0.0078, both within the noise. With `--context 1024`, its scores are 0.8404 GM-MASE and 0.5977 GM-CRPS. Against the baseline at 50k with `--context 1024`, its GM-MASE is +0.0036, within the noise. Its GM-CRPS is +0.0121, worse than the baseline beyond the noise. In the multivariate protocol at 50k, its scores are 0.8146 GM-MASE and 0.5524 GM-CRPS. Against the univariate protocol of the same stop (0.8111 and 0.5508), the differences are +0.0035 GM-MASE and +0.0016 GM-CRPS. `bitbrains_fast_storage/5T/long` has a MASE of 0.92 in both protocols (0.9236 multivariate, 0.9254 univariate) (`results/timestral_w4096_align_cov_rep1c/stop_50k.md`, `results/timestral_w4096_align_cov_rep1c/scores.csv`, `results/timestral_w4096_align_cov_rep1c/mv_vs_univariate_50k.txt`).
 
 ## The window 1,024 runs at their 100k stop
 
@@ -466,8 +469,8 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 
 # code 8b6a790b, from step 0: the command of the L_align, horizons 1 to 32, window 4,096 run plus
 # --covariates --rep-weight 1 --rep-positive constant (the order of the user of 2026-12-10 13:03:38 UTC),
-# to its 80k save. Its last scored stop, 25k, scores 0.8180 GM-MASE and 0.5587 GM-CRPS at the full
-# context (results/timestral_w4096_align_cov_rep1c/stop_25k.md). The run trains since 2026-12-10 on
+# to its 80k save. Its last scored stop, 50k, scores 0.8111 GM-MASE and 0.5508 GM-CRPS at the full
+# context (results/timestral_w4096_align_cov_rep1c/stop_50k.md). The run trains since 2026-12-10 on
 # cf-513m. The first start, on the code b587ca3f, failed (results/timestral_w4096_align_cov_rep1c_fqinf).
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --covariates --rep-weight 1 --rep-positive constant --run-name timestral_w4096_align_cov_rep1c
 ```
