@@ -498,7 +498,7 @@ and each file of the index.
 `tests/test_synthetic_only.py` checks a run on synthetic rows only: the rows of the mix of
 `synthetic8h_const`, the error of a mix that does not fit in the batch, no read of the stream, and
 one batch of 8,192 values against the digests of timestral-reproduction. It also checks that a
-resume makes new synthetic rows, that a resume with real rows reads the rows of before, and that
+resume makes new synthetic rows, that a resume with real rows reads the same rows as the code before this change, and that
 the run refuses `--covariates`.
 `tests/test_speed.py` measures the steps per second of the default model on a GPU: it takes about
 1,400 MiB of GPU memory for 3 s. It also checks the fast step of `--arch timestral`: no wait for the
