@@ -11,3 +11,5 @@
 2026-12-10T23:30:57Z heads: 50k: try 1: /workspace/cf513/code_8b6a790b/train_head.py --backbone /workspace/cf513/timestral_w4096_align_cov_rep1c/checkpoints/timestral_w4096_align_cov_rep1c_50k.pth --head resblock --covariates
 2026-12-11T01:39:43Z heads: 50k: try 1: exit code 0
 2026-12-11T01:39:43Z heads: 50k: head done: /workspace/cf513/timestral_w4096_align_cov_rep1c/heads/checkpoints/timestral_w4096_align_cov_rep1c_50k_resblock_final.pth
+2026-12-11T03:27:19Z heads: 75k: save /workspace/cf513/timestral_w4096_align_cov_rep1c/checkpoints/timestral_w4096_align_cov_rep1c_75k.pth
+2026-12-11T03:27:19Z heads: 75k: try 1: /workspace/cf513/code_8b6a790b/train_head.py --backbone /workspace/cf513/timestral_w4096_align_cov_rep1c/checkpoints/timestral_w4096_align_cov_rep1c_75k.pth --head resblock --covariates
