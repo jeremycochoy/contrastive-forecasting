@@ -932,3 +932,25 @@ timestral_w4096_tau25_cw20_matched_norep: 17,990,475 parameters, 166000 steps of
 [ 161800] loss=330.5435  lr=0.001  1.35 steps/s  step=742ms  ETA 0.9h
 [ 162000] loss=330.2528  lr=0.001  1.56 steps/s  step=642ms  ETA 0.7h
 [ 162200] loss=329.9185  lr=0.001  1.66 steps/s  step=603ms  ETA 0.6h
+[ 162400] loss=333.0072  lr=0.001  1.66 steps/s  step=603ms  ETA 0.6h
+[ 162600] loss=329.4359  lr=0.001  1.66 steps/s  step=603ms  ETA 0.6h
+[ 162800] loss=331.6505  lr=0.001  1.66 steps/s  step=604ms  ETA 0.5h
+[ 163000] loss=330.5096  lr=0.001  1.66 steps/s  step=603ms  ETA 0.5h
+[ 163200] loss=330.0736  lr=0.001  1.66 steps/s  step=604ms  ETA 0.5h
+[ 163400] loss=323.2266  lr=0.001  1.66 steps/s  step=604ms  ETA 0.4h
+[ 163600] loss=332.1961  lr=0.001  1.66 steps/s  step=603ms  ETA 0.4h
+[ 163800] loss=321.3586  lr=0.001  1.66 steps/s  step=603ms  ETA 0.4h
+[ 164000] loss=329.8187  lr=0.001  1.66 steps/s  step=603ms  ETA 0.3h
+[ 164200] loss=332.0488  lr=0.001  1.66 steps/s  step=604ms  ETA 0.3h
+[ 164400] loss=323.0552  lr=0.001  1.66 steps/s  step=604ms  ETA 0.3h
+[ 164600] loss=331.2868  lr=0.001  1.65 steps/s  step=604ms  ETA 0.2h
+[ 164800] loss=330.6235  lr=0.001  1.66 steps/s  step=604ms  ETA 0.2h
+[ 165000] loss=325.2799  lr=0.001  1.66 steps/s  step=604ms  ETA 0.2h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_norep_165k.pth
+[ 165200] loss=323.0320  lr=0.001  1.65 steps/s  step=604ms  ETA 0.1h
+[ 165400] loss=331.2609  lr=0.001  1.65 steps/s  step=605ms  ETA 0.1h
+[ 165600] loss=330.4425  lr=0.001  1.65 steps/s  step=604ms  ETA 0.1h
+[ 165800] loss=315.0970  lr=0.001  1.66 steps/s  step=604ms  ETA 0.0h
+[ 166000] loss=329.9187  lr=0.001  1.65 steps/s  step=605ms  ETA 0.0h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_norep_166k.pth
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_norep_final.pth

@@ -1,1 +1,4 @@
 2026-12-09T14:41:03Z stop_at: waiting for the 166k save of timestral_w4096_tau25_cw20_matched_norep
+2026-12-11T04:56:57Z stop_at: timestral_w4096_tau25_cw20_matched_norep_166k.pth and its optimizer file load (step 166000): stop file written, SIGTERM to the trainer 3570
+stop_at.sh: line 24: kill: (3570) - No such process
+2026-12-11T04:57:27Z stop_at: end
