@@ -1,0 +1,21 @@
+Alarm of run_norep_brief.md section 4: a divergence. The rule of the orchestrator: the full-context GM-MASE of a
+stop from 50k on is more than 0.0186 above the best earlier stop of the run.
+timestral_w4096_tau25_cw20_matched_norep, full-context GM-MASE (eval/<k>k/b4_3ca9ebd8/summary.txt):
+stop   GM-MASE   minus the best earlier stop
+ 10k   0.8246
+ 25k   0.7890
+ 50k   0.8055   +0.0165 against 25k (0.7890)
+ 75k   0.7991   +0.0101 against 25k (0.7890)
+100k   0.8063   +0.0173 against 25k (0.7890)
+125k   0.8069   +0.0179 against 25k (0.7890)
+150k   0.8090   +0.0200 against 25k (0.7890)  above +0.0186: divergence
+The control timestral_w4096_tau25_cw20_matched, the same rule:
+ 10k   0.8342
+ 25k   0.8001
+ 50k   0.8184   +0.0183 against 25k (0.8001)
+ 75k   0.8140   +0.0139 against 25k (0.8001)
+100k   0.8163   +0.0162 against 25k (0.8001)
+125k   0.8282   +0.0281 against 25k (0.8001)  above +0.0186: divergence
+150k   0.8159   +0.0158 against 25k (0.8001)
+166k   0.8217   +0.0216 against 25k (0.8001)  above +0.0186: divergence
+The run keeps training to 166k: on an alarm, the brief says record, message, and no stop.
