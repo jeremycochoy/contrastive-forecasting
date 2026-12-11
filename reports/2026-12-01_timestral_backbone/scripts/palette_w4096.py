@@ -1,5 +1,6 @@
-"""Write results/palette_w4096_weights.txt: the hues of the runs of plots/scores_w4096.png and of its 2 levels, against
-each other, in OKLab Delta E x 100 (the deltaE of validate_palette of the dataviz skill).
+"""Write results/palette_w4096_weights.txt: the hues of the runs and of the 2 Timestral-5M reference scores of
+plots/scores_w4096.png, against each other, in OKLab Delta E x 100 (the deltaE of validate_palette of the dataviz
+skill).
 
     python3 palette_w4096.py   # from reports/2026-12-01_timestral_backbone/scripts/
 
@@ -57,9 +58,10 @@ def contrast_on_white(hue):
 
 def main():
     hues = [(hue, name.replace("\n", " ")) for _, _, name, hue, _ in W.LINES] + [(h, n) for _, n, h in SC.LEVELS]
-    lines = ["The hues of the runs of plots/scores_w4096.png and of its 2 levels, in OKLab Delta E x 100 (the deltaE "
-             "of validate_palette of the dataviz skill). Normal: unsimulated vision (floor 15). CVD: the smaller of "
-             "protan and deutan, Machado 2009 at severity 1 (floor 6 with a second cue: each run has its own marker).",
+    lines = ["The hues of the runs and of the 2 Timestral-5M reference scores of plots/scores_w4096.png, against each "
+             "other in OKLab Delta E x 100 (the deltaE of validate_palette of the dataviz skill). Normal: unsimulated "
+             "vision (floor 15). CVD: color vision deficiency, the smaller of protan and deutan, Machado 2009 at "
+             "severity 1 (floor 6 with a second cue: each run has its own marker).",
              "", "Hues:"]
     for hue, name in hues:
         L, a, b = oklab(linear(hue))

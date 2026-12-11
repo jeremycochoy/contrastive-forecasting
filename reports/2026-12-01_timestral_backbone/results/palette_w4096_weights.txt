@@ -1,4 +1,4 @@
-The hues of the runs of plots/scores_w4096.png and of its 2 levels, in OKLab Delta E x 100 (the deltaE of validate_palette of the dataviz skill). Normal: unsimulated vision (floor 15). CVD: the smaller of protan and deutan, Machado 2009 at severity 1 (floor 6 with a second cue: each run has its own marker).
+The hues of the runs and of the 2 Timestral-5M reference scores of plots/scores_w4096.png, against each other in OKLab Delta E x 100 (the deltaE of validate_palette of the dataviz skill). Normal: unsimulated vision (floor 15). CVD: color vision deficiency, the smaller of protan and deutan, Machado 2009 at severity 1 (floor 6 with a second cue: each run has its own marker).
 
 Hues:
 #880033 L_align, horizons 1 to 32, window 4,096                                  OKLCH L 0.400, C 0.160; contrast 10.0:1 against white
