@@ -21,20 +21,13 @@ Each run is named by its weights: contrastive loss / SIGReg on e / SIGReg on h.
    loss, divided by 4 (the weight of the reference): 1/4 for the weight 1, x 5 for the
    weight 20.
 
-The 9 added hues keep the minimum OKLab color differences (Delta E x 100) against each
-other and against the 4 other hues of the scores figure:
-- 15 for normal vision
-- 8 for color vision deficiency (CVD), except #225588 against #8800b8 (7.6) and #cc33cc
-  against #257de0 (7.5): the line style and the own marker of each of these runs carry
-  the difference
-(results/palette_w4096_weights.txt). The 5 tau 2.5 runs with a dashed line and the
-matched-negatives run with a dash-dot line each have their own marker. The run with no
-representation pair (own marker, dotted line) and its variant with DropKey 0.25 (marker
-D, dashed line) reuse #cc33cc, the hue of their control: the 3 runs are one family
-(results/palette_w4096_weights.txt). The L_align run with covariates, L_rep weight 1 and
-a constant positive (marker 8, dashed line) reuses #040f93, the hue of its baseline
-(L_align, marker *, solid line): the 2 runs are one family
-(results/palette_w4096_weights.txt).
+Each run has its own hue, its own marker and a solid line. Between any 2 of the 15 run hues and
+the 2 level hues, the OKLab color difference (Delta E x 100) is at least 14.2 for normal
+vision and 5.9 for color vision deficiency (CVD, the smaller of protan and deutan)
+(results/palette_w4096_weights.txt, from scripts/palette_w4096.py). The pairs below 15
+(normal) or 6 (CVD) belong to runs whose markers do not come near each other in the panels.
+The run with no representation pair, DropKey 0.25 and the default negatives has its line when
+its first scores come.
 """
 import sys
 from pathlib import Path
@@ -52,35 +45,36 @@ sys.path.insert(0, str(HERE))
 import plot_loss_parts as LP  # noqa: E402
 import plot_scores_terms as SC  # noqa: E402
 
-LINES = [  # (scores csv, run, legend name, hue, marker, line style)
-    (RES / "scores.csv", "timestral_w4096_align", "L_align, horizons 1 to 32, window 4,096", "#040f93", "*", "-"),
+LINES = [  # (scores csv, run, legend name, hue, marker): one hue for each run, all lines solid
+    (RES / "scores.csv", "timestral_w4096_align", "L_align, horizons 1 to 32, window 4,096", "#880033", "*"),
     (RES / "timestral_w4096_align_cov_rep1c" / "scores.csv", "timestral_w4096_align_cov_rep1c",
-     "L_align, horizons 1 to 32, window 4,096,\ncovariates, L_rep weight 1, constant positive",
-     "#040f93", "8", "--"),
-    (RES / "scores.csv", "timestral_w4096_tau03", "4 / 1 / 1 (reference)", "#5c0c58", "p", "-"),
+     "L_align, horizons 1 to 32, window 4,096,\ncovariates, L_rep weight 1, constant positive", "#005588", "8"),
+    (RES / "scores.csv", "timestral_w4096_tau03", "4 / 1 / 1 (reference)", "#007744", "p"),
     (RES / "timestral_w4096_tau03_sigrege01" / "scores.csv", "timestral_w4096_tau03_sigrege01",
-     "4 / 0.1 / 1", "#009999", ">", "-"),
+     "4 / 0.1 / 1", "#dd0044", ">"),
     (RES / "timestral_w4096_tau03_cw1" / "scores.csv", "timestral_w4096_tau03_cw1",
-     "1 / 0.025 / 0.25", "#c85f00", "<", "-"),
+     "1 / 0.025 / 0.25", "#5511aa", "<"),
     (RES / "timestral_w4096_tau25_cw1" / "scores.csv", "timestral_w4096_tau25_cw1",
-     "1 / 0.025 / 0.25, tau 2.5", "#0000ee", "v", "--"),
+     "1 / 0.025 / 0.25, tau 2.5", "#ee6600", "v"),
     (RES / "timestral_w4096_tau03_cw1_dk07" / "scores.csv", "timestral_w4096_tau03_cw1_dk07",
-     "1 / 0.025 / 0.25, DropKey 0.7", "#a82848", "d", "-"),
+     "1 / 0.025 / 0.25, DropKey 0.7", "#aa00bb", "d"),
     (RES / "timestral_w4096_tau25_cw20" / "scores.csv", "timestral_w4096_tau25_cw20",
-     "20 / 0.025 / 0.25, tau 2.5", "#8800b8", "H", "--"),
+     "20 / 0.025 / 0.25, tau 2.5", "#7711ff", "H"),
     (RES / "timestral_w4096_tau25_cw20_ema_const" / "scores.csv", "timestral_w4096_tau25_cw20_ema_const",
-     "20 / 0.025 / 0.25, tau 2.5, constant teacher momentum", "#ff2277", "s", "--"),
+     "20 / 0.025 / 0.25, tau 2.5, constant teacher momentum", "#ee55aa", "s"),
     (RES / "timestral_w4096_tau25_cw20_ema0" / "scores.csv", "timestral_w4096_tau25_cw20_ema0",
-     "20 / 0.025 / 0.25, tau 2.5, no teacher", "#445500", "X", "--"),
+     "20 / 0.025 / 0.25, tau 2.5, no teacher", "#995588", "X"),
     (RES / "timestral_w4096_tau25_cw100" / "scores.csv", "timestral_w4096_tau25_cw100",
-     "100 / 0.025 / 0.25, tau 2.5", "#225588", "P", "--"),
+     "100 / 0.025 / 0.25, tau 2.5", "#119999", "P"),
     (RES / "timestral_w4096_tau25_cw20_matched" / "scores.csv", "timestral_w4096_tau25_cw20_matched",
-     "20 / 0.025 / 0.25, tau 2.5, matched negatives", "#cc33cc", "o", "-."),
+     "20 / 0.025 / 0.25, tau 2.5, matched negatives", "#995500", "o"),
     (RES / "timestral_w4096_tau25_cw20_matched_norep" / "scores.csv", "timestral_w4096_tau25_cw20_matched_norep",
-     "20 / 0.025 / 0.25, tau 2.5, matched negatives,\nno representation pair", "#cc33cc", "^", ":"),
+     "20 / 0.025 / 0.25, tau 2.5, matched negatives,\nno representation pair", "#00aa33", "^"),
     (RES / "timestral_w4096_tau25_cw20_matched_norep_dk025" / "scores.csv",
      "timestral_w4096_tau25_cw20_matched_norep_dk025",
-     "20 / 0.025 / 0.25, tau 2.5, matched negatives,\nno representation pair, DropKey 0.25", "#cc33cc", "D", "--"),
+     "20 / 0.025 / 0.25, tau 2.5, matched negatives,\nno representation pair, DropKey 0.25", "#0000dd", "D"),
+    (RES / "timestral_w4096_tau25_cw20_norep_dk025" / "scores.csv", "timestral_w4096_tau25_cw20_norep_dk025",
+     "20 / 0.025 / 0.25, tau 2.5,\nno representation pair, DropKey 0.25", "#ee11ff", "h"),
 ]
 PARTS = [  # (results folder, file stem, weights, tau, panel title, the switch line of the reference)
     ("run6", "timestral_w4096_tau03", (4, 1, 1), 0.3, "4 / 1 / 1 (reference)", True),
@@ -148,15 +142,18 @@ def loss_figure():
 
 
 def score_runs():
-    """[(B4 scores, legend name, hue, marker, line style)] of the runs with scores."""
+    """[(B4 scores, legend name, hue, marker)] of the runs with scores."""
     runs = []
-    for path, run, name, hue, marker, style in LINES:
+    for path, run, name, hue, marker in LINES:
+        if not path.exists():
+            print(f"{run}: no scores yet, no line")
+            continue
         s = pd.read_csv(path, dtype={"score_sha": str})
         s = s[(s.run == run) & (s.decode == "b4")].sort_values("stop_k")
         if s.empty:
             print(f"{run}: no scores yet, no line")
             continue
-        runs.append((s, name, hue, marker, style))
+        runs.append((s, name, hue, marker))
     return runs
 
 
@@ -169,7 +166,7 @@ def panel_limits(runs, levels, term, metric):
     noise = NOISE[metric] if term == "all" else 0  # the noise thresholds are for all 97 configurations
     best = levels[("best", term, metric)]
     shown = [levels[(key, term, metric)] for key, _, _ in SC.LEVELS] + [best - noise, best + noise]
-    for s, name, _, _, _ in runs:
+    for s, name, _, _ in runs:
         if name != NO_TEACHER:
             band = noise if name == REFERENCE else 0
             shown += [(s[column(term, metric)] - band).min(), (s[column(term, metric)] + band).max()]
@@ -188,7 +185,7 @@ def scores_panel(ax, runs, levels, term, metric):
                        label=BEST_BAND, zorder=0)
     low, top = panel_limits(runs, levels, term, metric)
     ax.set_ylim(low, top)
-    for s, name, hue, marker, style in runs:
+    for s, name, hue, marker in runs:
         y = s[column(term, metric)]
         if name == NO_TEACHER:  # above the scale: its marker on the top edge, its value as a label
             assert (y > top).all(), (term, metric)
@@ -202,13 +199,13 @@ def scores_panel(ax, runs, levels, term, metric):
             ax.fill_between(s.stop_k, y - NOISE[metric], y + NOISE[metric],
                             color=hue, alpha=0.13, linewidth=0, label=BAND, zorder=2)
         ax.plot(s.stop_k, y, color=hue, marker=marker, markersize=5, linewidth=1.6,
-                linestyle=style, label=name, zorder=3.5 if name == COVARIATES else 3)
+                label=name, zorder=3.5 if name == COVARIATES else 3)
 
 
 def scores_figure():
     levels = pd.read_csv(SC.TIMESTRAL_REFS).set_index(["line", "term", "metric"]).gm.to_dict()
     runs = score_runs()
-    stops = sorted({int(k) for s, _, _, _, _ in runs for k in s.stop_k})
+    stops = sorted({int(k) for s, _, _, _ in runs for k in s.stop_k})
     fig, axes = plt.subplots(2, 4, figsize=(21.5, 8.8))
     fig.suptitle("Scores at window 4,096 with the full context, by weights (contrastive / SIGReg e / SIGReg h)",
                  x=0.01, ha="left", color=SC.INK, fontsize=12.5)
@@ -224,7 +221,7 @@ def scores_figure():
                 ax.set_xlabel("Training step", color=SC.INK2, fontsize=9)
     handles, labels = axes[0, 0].get_legend_handles_labels()
     names = []
-    for _, n, _, _, _ in runs:
+    for _, n, _, _ in runs:
         names.append(n)
         if n == REFERENCE:
             names.append(BAND)
