@@ -4,15 +4,17 @@
 
 Each run is named by its weights: contrastive loss / SIGReg on e / SIGReg on h.
 
-1. plots/scores_w4096.png: full-context GM-MASE and GM-CRPS for the window 4,096 runs
-   (decode b4, all 97 configurations), with both Timestral-5M reference scores from
+1. plots/scores_w4096.png: full-context GM-MASE (top row) and GM-CRPS (bottom row) for the
+   window 4,096 runs (decode b4): all 97 configurations, then the short (55), medium (21) and
+   long (21) term configurations, with both Timestral-5M reference scores of each term from
    results/timestral_refs.csv. The scores come from results/scores.csv, and from
-   results/<run>/scores.csv for the 2 new runs. The figure omits runs without scores.
-   A band of +/- the noise threshold (0.0186 GM-MASE, 0.0105 GM-CRPS) surrounds the
-   4 / 1 / 1 reference line, and another one the line of our best Timestral-5M training.
-   The y limits of each panel come from the other lines and bands: the no-teacher run
-   (scores above the scale) appears as its marker on the top edge, with its value as a
-   label, and keeps its legend row.
+   results/<run>/scores.csv for the later runs. The figure omits runs without scores.
+   In the panels of all 97 configurations, a band of +/- the noise threshold (0.0186 GM-MASE,
+   0.0105 GM-CRPS) surrounds the 4 / 1 / 1 reference line, and another one the line of our
+   best Timestral-5M training. The noise thresholds are for the scores of all 97
+   configurations, so the term panels have no band. The y limits of each panel come from
+   the other lines and bands: the no-teacher run (scores above the scale) appears as its
+   marker on the top edge, with its value as a label, and keeps its legend row.
 2. plots/loss_parts_w4096_weights.png: the weighted parts of the training loss for the
    6 contrastive loss runs, in 2 rows of 3 panels, averaged in bins on a logarithmic
    step scale. The y-axis range of a panel scales with the weight of its contrastive
@@ -145,8 +147,8 @@ def loss_figure():
     fig.savefig(EXP / "plots" / "loss_parts_w4096_weights.png", dpi=150)
 
 
-def scores_figure():
-    levels = pd.read_csv(SC.TIMESTRAL_REFS).set_index(["line", "term", "metric"]).gm.to_dict()
+def score_runs():
+    """[(B4 scores, legend name, hue, marker, line style)] of the runs with scores."""
     runs = []
     for path, run, name, hue, marker, style in LINES:
         s = pd.read_csv(path, dtype={"score_sha": str})
@@ -155,47 +157,72 @@ def scores_figure():
             print(f"{run}: no scores yet, no line")
             continue
         runs.append((s, name, hue, marker, style))
+    return runs
+
+
+def column(term, metric):
+    return f"gm_{metric}" if term == "all" else f"{term}_gm_{metric}"
+
+
+def panel_limits(runs, levels, term, metric):
+    """The y limits of a panel: every line and band except the no-teacher run, with a margin of 6 %."""
+    noise = NOISE[metric] if term == "all" else 0  # the noise thresholds are for all 97 configurations
+    best = levels[("best", term, metric)]
+    shown = [levels[(key, term, metric)] for key, _, _ in SC.LEVELS] + [best - noise, best + noise]
+    for s, name, _, _, _ in runs:
+        if name != NO_TEACHER:
+            band = noise if name == REFERENCE else 0
+            shown += [(s[column(term, metric)] - band).min(), (s[column(term, metric)] + band).max()]
+    pad = (max(shown) - min(shown)) * 0.06
+    return min(shown) - pad, max(shown) + pad
+
+
+def scores_panel(ax, runs, levels, term, metric):
+    """The 2 Timestral levels and each run. The noise bands: in the panels of all 97 configurations only."""
+    SC.style(ax)
+    for key, name, hue in SC.LEVELS:
+        level = levels[(key, term, metric)]
+        ax.axhline(level, color=hue, linewidth=1.2, linestyle=(0, (5, 3)), label=name, zorder=1)
+        if key == "best" and term == "all":  # the summary compares the runs with this line
+            ax.axhspan(level - NOISE[metric], level + NOISE[metric], color=hue, alpha=0.10, linewidth=0,
+                       label=BEST_BAND, zorder=0)
+    low, top = panel_limits(runs, levels, term, metric)
+    ax.set_ylim(low, top)
+    for s, name, hue, marker, style in runs:
+        y = s[column(term, metric)]
+        if name == NO_TEACHER:  # above the scale: its marker on the top edge, its value as a label
+            assert (y > top).all(), (term, metric)
+            ax.plot(s.stop_k, [top] * len(s), color=hue, marker=marker, markersize=6,
+                    linestyle="none", clip_on=False, label=name, zorder=4)
+            for k, v in zip(s.stop_k, y):
+                ax.annotate(f"{v:.2f}", (k, top), xytext=(6, -9), textcoords="offset points",
+                            color=hue, fontsize=8, annotation_clip=False)
+            continue
+        if name == REFERENCE and term == "all":
+            ax.fill_between(s.stop_k, y - NOISE[metric], y + NOISE[metric],
+                            color=hue, alpha=0.13, linewidth=0, label=BAND, zorder=2)
+        ax.plot(s.stop_k, y, color=hue, marker=marker, markersize=5, linewidth=1.6,
+                linestyle=style, label=name, zorder=3.5 if name == COVARIATES else 3)
+
+
+def scores_figure():
+    levels = pd.read_csv(SC.TIMESTRAL_REFS).set_index(["line", "term", "metric"]).gm.to_dict()
+    runs = score_runs()
     stops = sorted({int(k) for s, _, _, _, _ in runs for k in s.stop_k})
-    fig, axes = plt.subplots(1, 2, figsize=(13.6, 5.2))
-    fig.suptitle("Scores at window 4,096, by weights (contrastive / SIGReg e / SIGReg h)",
+    fig, axes = plt.subplots(2, 4, figsize=(21.5, 8.8))
+    fig.suptitle("Scores at window 4,096 with the full context, by weights (contrastive / SIGReg e / SIGReg h)",
                  x=0.01, ha="left", color=SC.INK, fontsize=12.5)
-    for ax, (metric, label) in zip(axes, METRICS):
-        SC.style(ax)
-        shown = []  # the values that set the y limits: every line and band except the no-teacher run
-        for key, name, hue in SC.LEVELS:
-            level = levels[(key, "all", metric)]
-            ax.axhline(level, color=hue, linewidth=1.2, linestyle=(0, (5, 3)), label=name, zorder=1)
-            shown.append(level)
-            if key == "best":  # the summary compares the runs with this line
-                ax.axhspan(level - NOISE[metric], level + NOISE[metric], color=hue, alpha=0.10, linewidth=0,
-                           label=BEST_BAND, zorder=0)
-                shown += [level - NOISE[metric], level + NOISE[metric]]
-        for s, name, hue, marker, style in runs:
-            if name == NO_TEACHER:
-                continue
-            band = NOISE[metric] if name == REFERENCE else 0
-            shown += [(s[f"gm_{metric}"] - band).min(), (s[f"gm_{metric}"] + band).max()]
-        pad = (max(shown) - min(shown)) * 0.06
-        top = max(shown) + pad
-        ax.set_ylim(min(shown) - pad, top)
-        for s, name, hue, marker, style in runs:
-            if name == NO_TEACHER:  # above the scale: its marker on the top edge, its value as a label
-                ax.plot(s.stop_k, [top] * len(s), color=hue, marker=marker, markersize=6,
-                        linestyle="none", clip_on=False, label=name, zorder=4)
-                for k, v in zip(s.stop_k, s[f"gm_{metric}"]):
-                    ax.annotate(f"{v:.2f}", (k, top), xytext=(6, -9), textcoords="offset points",
-                                color=hue, fontsize=8, annotation_clip=False)
-                continue
-            if name == REFERENCE:
-                ax.fill_between(s.stop_k, s[f"gm_{metric}"] - NOISE[metric], s[f"gm_{metric}"] + NOISE[metric],
-                                color=hue, alpha=0.13, linewidth=0, label=BAND, zorder=2)
-            ax.plot(s.stop_k, s[f"gm_{metric}"], color=hue, marker=marker, markersize=6, linewidth=1.8,
-                    linestyle=style, label=name, zorder=3.5 if name == COVARIATES else 3)
-        ax.set_xticks(stops, [f"{k}k" for k in stops])
-        ax.set_title(f"{label}, all 97 configurations, full context", color=SC.INK, fontsize=10.5, loc="left")
-        ax.set_xlabel("Training step", color=SC.INK2, fontsize=9)
-    axes[0].set_ylabel("Lower is better", color=SC.INK2, fontsize=9)
-    handles, labels = axes[0].get_legend_handles_labels()
+    for r, (metric, label) in enumerate(METRICS):
+        for c, (term, term_label) in enumerate(SC.TERMS):
+            ax = axes[r, c]
+            scores_panel(ax, runs, levels, term, metric)
+            ax.set_xticks(stops, [f"{k}k" for k in stops], fontsize=7.5)
+            ax.set_title(f"{label}, {term_label}", color=SC.INK, fontsize=10.5, loc="left")
+            if c == 0:
+                ax.set_ylabel(f"{label}, lower is better", color=SC.INK2, fontsize=9)
+            if r == 1:
+                ax.set_xlabel("Training step", color=SC.INK2, fontsize=9)
+    handles, labels = axes[0, 0].get_legend_handles_labels()
     names = []
     for _, n, _, _, _ in runs:
         names.append(n)
@@ -205,8 +232,8 @@ def scores_figure():
         names += [n, BEST_BAND] if key == "best" else [n]
     order = [labels.index(n) for n in names]
     fig.legend([handles[i] for i in order], [labels[i] for i in order], loc="upper left",
-               bbox_to_anchor=(0.655, 0.86), frameon=False, fontsize=9, labelcolor=SC.INK)
-    fig.tight_layout(rect=(0, 0, 0.65, 0.94))
+               bbox_to_anchor=(0.775, 0.93), frameon=False, fontsize=9, labelcolor=SC.INK)
+    fig.tight_layout(rect=(0, 0, 0.77, 0.96))
     fig.savefig(EXP / "plots" / "scores_w4096.png", dpi=150)
 
 
