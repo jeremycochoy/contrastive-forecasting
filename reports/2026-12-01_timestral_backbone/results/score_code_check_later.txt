@@ -65,12 +65,12 @@ score_code_check.txt covers 76227923 against 0ea3a758, fc028619 and 092c5df1).
    The first diff (11 insertions, 5 deletions) and the second diff (16 insertions, 4 deletions)
    touch no run_name line.
 
-5. At 8b6a790b (--covariates and score.py --mode multivariate), score.py, train_head.py, model.py,
-   timestral_blocks.py and data.py change (md5 dd685ee4..., bea22358..., dc9e9a08..., 2cbaad20...,
-   4af82d07...). kernels.py is the same (cb7da807...), and the md5 of pinball + QUANTILES is
-   19caf88de214fcbebdc293228453ece7 (the commands of 1 to 3). The univariate score.py of 8b6a790b gives the
-   stored 25k scores of timestral_w4096_align again, the same values for all 97 configurations
-   (results/timestral_w4096_align_cov_rep1c/score_parity_check.txt).
+5. 8b6a790b is the code with --covariates and score.py --mode multivariate. At this code, score.py,
+   train_head.py, model.py, timestral_blocks.py and data.py change (md5 dd685ee4..., bea22358...,
+   dc9e9a08..., 2cbaad20..., 4af82d07...). kernels.py is the same (cb7da807...), and the md5 of
+   pinball + QUANTILES is 19caf88de214fcbebdc293228453ece7 (the commands of 1 to 3). With the univariate
+   score.py of 8b6a790b, the 25k scores of timestral_w4096_align are equal to the stored scores, for all
+   97 configurations (results/timestral_w4096_align_cov_rep1c/score_parity_check.txt).
 
 Result: from 0ea3a758 to 3ca9ebd8, score.py, train_head.py, model.py, timestral_blocks.py,
 kernels.py and data.py are the same. loss.py changes. The scoring uses only 2 definitions of

@@ -182,7 +182,7 @@ The run started on 2026-12-09 at 14:41:01 UTC, from step 0, on cf-513j (an RTX 4
 
 Over steps 901 to 1,000, its mean `cos_latent` is 0.25 (the control: 0.85) and its mean `cos_forecast` is 0.62 (the control: 0.39) (`results/timestral_w4096_tau25_cw20_matched_norep/alarm_cos_latent.txt`). The run then continued to its last step, 166,000 (`results/timestral_w4096_tau25_cw20_matched_norep/final_files_check.txt`).
 
-At its 10k stop, the run with no representation pair has a full-context GM-MASE of 0.8246 and a GM-CRPS of 0.5690. Against the control at 10k, its GM-MASE is −0.0096 and its GM-CRPS is +0.0026, both within the noise. With `--context 1024`, its scores are 0.8508 GM-MASE and 0.5867 GM-CRPS. Against the control at 10k with `--context 1024`, its GM-MASE is −0.0103 and its GM-CRPS is −0.0038, both within the noise (`results/timestral_w4096_tau25_cw20_matched_norep/stop_10k.md`, `results/timestral_w4096_tau25_cw20_matched_norep/scores.csv`). Over the steps 15,001 to 19,290, its mean SIGReg on h is 0.085, against 0.373 for the control (`results/timestral_w4096_tau25_cw20_matched_norep/loss_parts_vs_timestral_w4096_tau25_cw20_matched.txt`).
+At its 10k stop, the run with no representation pair has a full-context GM-MASE of 0.8246 and a GM-CRPS of 0.5690. Against the control at 10k, its GM-MASE is −0.0096 and its GM-CRPS is +0.0026, both within the noise. With `--context 1024`, its scores are 0.8508 GM-MASE and 0.5867 GM-CRPS. Against the control at 10k with `--context 1024`, its GM-MASE is −0.0103 and its GM-CRPS is −0.0038, both within the noise (`results/timestral_w4096_tau25_cw20_matched_norep/stop_10k.md`, `results/timestral_w4096_tau25_cw20_matched_norep/scores.csv`). Over the steps 15,001 to 20,000, its mean SIGReg on h is 0.084, against 0.368 for the control (`results/timestral_w4096_tau25_cw20_matched_norep/loss_parts_vs_timestral_w4096_tau25_cw20_matched.txt`).
 
 At its 25k stop, the run with no representation pair has a full-context GM-MASE of 0.7890 and a GM-CRPS of 0.5474, lower than its 10k scores (0.8246 and 0.5690). Against the control at 25k, its GM-MASE is −0.0111 and its GM-CRPS is −0.0051, both within the noise. With `--context 1024`, its scores are 0.8276 GM-MASE and 0.5732 GM-CRPS. Against the control at 25k with `--context 1024`, its GM-MASE is −0.0050 and its GM-CRPS is +0.0013, both within the noise (`results/timestral_w4096_tau25_cw20_matched_norep/stop_25k.md`, `results/timestral_w4096_tau25_cw20_matched_norep/scores.csv`). Over the steps 20,001 to 25,000, its mean `cos_latent` is 0.62, against 0.99 for the control (`results/timestral_w4096_tau25_cw20_matched_norep/timestral_w4096_tau25_cw20_matched_norep_losses.csv.gz`, `results/timestral_w4096_tau25_cw20_matched/timestral_w4096_tau25_cw20_matched_losses.csv.gz`).
 
@@ -505,12 +505,17 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
   - Runs with horizons 1 to 8: `1080cb66`
   - Window 4,096 runs, at the full window and with `--context 1024`: `76227923` at 10k and 25k, `0ea3a758` at 50k and 75k
   - Runs with a lower weight on SIGReg on e: `fc028619` (the 4 / 0.1 / 1 run) and `092c5df1` (the 1 / 0.025 / 0.25 run) at each stop.
-  - Later window 4,096 runs: `731e47d3` (the 1 / 0.025 / 0.25, tau 2.5 run and the DropKey run), `151f228f` (the weight-20 run), `f12494bc` (the constant teacher momentum run, the run with no teacher and the weight-100 run), `3ca9ebd8` (the matched run, the run with no representation pair and the run with no representation pair plus DropKey 0.25) and `8b6a790b` (the L_align run with covariates), at each stop (the `SCORE_CODE` line of `results/<run>/score.env`).
+  - Later window 4,096 runs, at each stop (the `SCORE_CODE` line of `results/<run>/score.env`):
+    - `731e47d3`: the 1 / 0.025 / 0.25, tau 2.5 run and the DropKey 0.7 run
+    - `151f228f`: the weight-20 run
+    - `f12494bc`: the constant teacher momentum run, the run with no teacher and the weight-100 run
+    - `3ca9ebd8`: the matched run, the run with no representation pair, and the run with no representation pair and DropKey 0.25
+    - `8b6a790b`: the L_align run with covariates
 - Across `76227923`, `0ea3a758`, `fc028619` and `092c5df1` (the last 2: the same scoring files):
   - `score.py` and `data.py` are the same
   - the head training difference stays within the bf16 rounding (`results/timestral_w4096_tau03_sigrege01/score_code_check.txt`).
 - From `0ea3a758` to `3ca9ebd8`, `score.py`, `train_head.py`, `model.py`, `timestral_blocks.py`, `kernels.py` and `data.py` are the same. `loss.py` changes. The scoring uses only 2 definitions of `loss.py`, `pinball` and `QUANTILES`, and these are the same at each code (`results/score_code_check_later.txt`).
-- At `8b6a790b`, the scoring files change. The univariate `score.py` of this code gives the stored 25k scores of L_align at window 4,096 again, for all 97 configurations (`results/timestral_w4096_align_cov_rep1c/score_parity_check.txt`).
+- At `8b6a790b`, the scoring files change. With the univariate `score.py` of this code, the 25k scores of L_align at window 4,096 are equal to the stored scores, for all 97 configurations (`results/timestral_w4096_align_cov_rep1c/score_parity_check.txt`).
 - Reference scores for dark green (2 seeds), contrastive loss (tau 0.3), no DropKey, and no time-scale embedding: `reports/2026-11-28_reconstruction_head/results/step4_scores.csv`. Timestral-5M reference scores: `results/timestral_refs.csv`.
 
 ## Code
