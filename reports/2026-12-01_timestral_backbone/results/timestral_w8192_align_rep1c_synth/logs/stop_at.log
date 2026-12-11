@@ -1,0 +1,4 @@
+2026-12-11T17:00:00Z stop_at: waiting for the 10k save of timestral_w8192_align_rep1c_synth
+2026-12-11T19:44:31Z stop_at: timestral_w8192_align_rep1c_synth_10k.pth and its optimizer file load (step 10000): stop file written, SIGTERM to the trainer 13359
+2026-12-11T19:45:01Z stop_at: end
+2026-12-11T22:52:49Z stop_at: waiting for the 25k save of timestral_w8192_align_rep1c_synth

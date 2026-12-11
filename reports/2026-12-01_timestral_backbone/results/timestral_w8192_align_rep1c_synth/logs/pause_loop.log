@@ -1,0 +1,9 @@
+2026-12-11T17:00:00Z pause_loop: start: timestral_w8192_align_rep1c_synth, stops 10 25 50 75 160 240 320
+2026-12-11T17:00:00Z pause_loop: 10k: the trainer runs to its save of 10k
+2026-12-11T17:00:59Z pause_loop: the first start (13290) stopped: its patterns missed the loops started with their path; the fixed pause_loop.sh adopts them
+2026-12-11T17:01:00Z pause_loop: start: timestral_w8192_align_rep1c_synth, stops 10 25 50 75 160 240 320
+2026-12-11T17:01:00Z pause_loop: 10k: the trainer runs to its save of 10k (supervise.sh runs: kept)
+2026-12-11T19:45:01Z pause_loop: 10k: the trainer is stopped (GPU 2 MiB); the head of 10k
+2026-12-11T22:38:49Z pause_loop: 10k: head done; the 2 scores
+2026-12-11T22:52:49Z pause_loop: 10k: head and 2 scores done
+2026-12-11T22:52:49Z pause_loop: 25k: the trainer runs to its save of 25k
