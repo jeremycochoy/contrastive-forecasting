@@ -8,13 +8,15 @@ Each run is named by its weights: contrastive loss / SIGReg on e / SIGReg on h.
    window 4,096 runs (decode b4): all 97 configurations, then the short (55), medium (21) and
    long (21) term configurations, with both Timestral-5M reference scores of each term from
    results/timestral_refs.csv. The scores come from results/scores.csv, and from
-   results/<run>/scores.csv for the later runs. The figure omits runs without scores.
+   results/<run>/scores.csv for the other runs. The figure omits runs without scores.
    In the panels of all 97 configurations, a band of +/- the noise threshold (0.0186 GM-MASE,
    0.0105 GM-CRPS) surrounds the 4 / 1 / 1 reference line, and another one the line of our
    best Timestral-5M training. The noise thresholds are for the scores of all 97
    configurations, so the term panels have no band. The y limits of each panel come from
    the other lines and bands: the no-teacher run (scores above the scale) appears as its
-   marker on the top edge, with its value as a label, and keeps its legend row.
+   marker on the top edge, with its value as a label, and keeps its legend row. Each run has
+   its own horizontal offset at its stops (at most 6 points), so that equal values of 2 runs
+   stay visible. The ticks stay at the stops.
 2. plots/loss_parts_w4096_weights.png: the weighted parts of the training loss for the
    6 contrastive loss runs, in 2 rows of 3 panels, averaged in bins on a logarithmic
    step scale. The y-axis range of a panel scales with the weight of its contrastive
@@ -44,6 +46,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+from matplotlib.transforms import offset_copy  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 EXP = HERE.parent                                   # reports/2026-12-01_timestral_backbone
@@ -103,6 +106,7 @@ NO_TEACHER = "20 / 0.025 / 0.25, tau 2.5, no teacher"
 COVARIATES = "L_align, horizons 1 to 32, window 4,096,\ncovariates, L_rep weight 1, constant positive"
 BAND = "4 / 1 / 1 ± noise threshold"
 BEST_BAND = "Our best training ± noise threshold"
+DODGE = 6  # points: the largest horizontal offset of a run at its stops (equal values stay visible)
 
 
 def times(w, name):
@@ -177,6 +181,11 @@ def panel_limits(runs, levels, term, metric):
     return min(shown) - pad, max(shown) + pad
 
 
+def dodge(ax, i, n):
+    """The data transform of the panel, shifted by the offset of run i of n: -DODGE to +DODGE points."""
+    return offset_copy(ax.transData, fig=ax.figure, x=DODGE * (2 * i / max(n - 1, 1) - 1), units="points")
+
+
 def scores_panel(ax, runs, levels, term, metric):
     """The 2 Timestral levels and each run. The noise bands: in the panels of all 97 configurations only."""
     SC.style(ax)
@@ -188,7 +197,7 @@ def scores_panel(ax, runs, levels, term, metric):
                        label=BEST_BAND, zorder=0)
     low, top = panel_limits(runs, levels, term, metric)
     ax.set_ylim(low, top)
-    for s, name, hue, marker, style in runs:
+    for i, (s, name, hue, marker, style) in enumerate(runs):
         y = s[column(term, metric)]
         if name == NO_TEACHER:  # above the scale: its marker on the top edge, its value as a label
             assert (y > top).all(), (term, metric)
@@ -199,9 +208,9 @@ def scores_panel(ax, runs, levels, term, metric):
                             color=hue, fontsize=8, annotation_clip=False)
             continue
         if name == REFERENCE and term == "all":
-            ax.fill_between(s.stop_k, y - NOISE[metric], y + NOISE[metric],
+            ax.fill_between(s.stop_k, y - NOISE[metric], y + NOISE[metric], transform=dodge(ax, i, len(runs)),
                             color=hue, alpha=0.13, linewidth=0, label=BAND, zorder=2)
-        ax.plot(s.stop_k, y, color=hue, marker=marker, markersize=5, linewidth=1.6,
+        ax.plot(s.stop_k, y, color=hue, marker=marker, markersize=5, linewidth=1.6, transform=dodge(ax, i, len(runs)),
                 linestyle=style, label=name, zorder=3.5 if name == COVARIATES else 3)
 
 
@@ -209,6 +218,7 @@ def scores_figure():
     levels = pd.read_csv(SC.TIMESTRAL_REFS).set_index(["line", "term", "metric"]).gm.to_dict()
     runs = score_runs()
     stops = sorted({int(k) for s, _, _, _, _ in runs for k in s.stop_k})
+    edge = (stops[-1] - stops[0]) * 0.05
     fig, axes = plt.subplots(2, 4, figsize=(21.5, 8.8))
     fig.suptitle("Scores at window 4,096 with the full context, by weights (contrastive / SIGReg e / SIGReg h)",
                  x=0.01, ha="left", color=SC.INK, fontsize=12.5)
@@ -217,6 +227,7 @@ def scores_figure():
             ax = axes[r, c]
             scores_panel(ax, runs, levels, term, metric)
             ax.set_xticks(stops, [f"{k}k" for k in stops], fontsize=7.5)
+            ax.set_xlim(stops[0] - edge, stops[-1] + edge)  # the offsets of the runs stay inside the panel
             ax.set_title(f"{label}, {term_label}", color=SC.INK, fontsize=10.5, loc="left")
             if c == 0:
                 ax.set_ylabel(f"{label}, lower is better", color=SC.INK2, fontsize=9)
