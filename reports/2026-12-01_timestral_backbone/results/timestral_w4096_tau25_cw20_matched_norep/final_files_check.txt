@@ -1,0 +1,11 @@
+The end of timestral_w4096_tau25_cw20_matched_norep (166,000 steps, 2026-12-11 04:56 UTC): train.py wrote <run>_final.pth and
+<run>_final_optimizer.pth next to the 166k pair (04:56:44 UTC). They are other files (md5 on the box):
+  f27c81f0ff84c5fc61e60e78404750a5  timestral_w4096_tau25_cw20_matched_norep_166k.pth          107929523 bytes, 04:56:44
+  fd17874a7f9de7f02f0b5bee8d9f5da5  timestral_w4096_tau25_cw20_matched_norep_final.pth         107929709 bytes, 04:56:44
+  399e0a2c31fc09046bfb0784d7412a3e  timestral_w4096_tau25_cw20_matched_norep_166k_optimizer.pth 144048415 bytes, 04:56:44
+  502cb58a4dc8f2b70cd5bc7fa5a0c488  timestral_w4096_tau25_cw20_matched_norep_final_optimizer.pth 144048773 bytes, 04:56:44
+The copy of the final pair to S3 (s3_box_copy.copy_file, elisa_logs/s3_final_copy_timestral_w4096_tau25_cw20_matched_norep.log): md5 = ETag for both files, at
+  manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep/ckpt/timestral_w4096_tau25_cw20_matched_norep_final.pth (ETag fd17874a7f9de7f02f0b5bee8d9f5da5)
+  manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep/ckpt/timestral_w4096_tau25_cw20_matched_norep_final_optimizer.pth (ETag 502cb58a4dc8f2b70cd5bc7fa5a0c488)
+A first copy at 04:59 UTC went to wrong keys (the default card cf-482, no slash after ckpt). The right copies came first,
+then the 2 wrong objects were removed (same ETags). No object is left under manual/cf_runs/cf-482/timestral_w4096_tau25_cw20_matched_norep.
