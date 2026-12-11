@@ -21,13 +21,14 @@ Each run is named by its weights: contrastive loss / SIGReg on e / SIGReg on h.
    loss, divided by 4 (the weight of the reference): 1/4 for the weight 1, x 5 for the
    weight 20.
 
-Each run has its own hue, its own marker and a solid line. Between any 2 hues of the 15 runs and
+Each run has its own hue and its own marker. Each run has a solid line, except the no-teacher
+run, which has only its markers on the top edge. Between any 2 hues of the 15 runs and
 the 2 Timestral-5M reference scores, the OKLab color difference (Delta E x 100) is at least 14.2 for normal
 vision and 5.9 for color vision deficiency (CVD, the smaller of protan and deutan)
-(results/palette_w4096_weights.txt, from scripts/palette_w4096.py). Below 15 (normal) or 6
-(CVD), the 2 runs of a pair have different markers.
-The run with no representation pair, DropKey 0.25 and the default negatives has no line until
-its first scores exist.
+(results/palette_w4096_weights.txt, from scripts/palette_w4096.py). When the difference of a pair
+is below 15 (normal) or 6 (CVD), the 2 runs of the pair have different markers. The
+20 / 0.025 / 0.25, tau 2.5 run with the default negatives, no representation pair and DropKey
+0.25 has no line until its first scores exist.
 """
 import sys
 from pathlib import Path
