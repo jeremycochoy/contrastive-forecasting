@@ -122,3 +122,11 @@
 2026-12-11T04:32:03Z timestral_w4096_align_cov_rep1c: timestral_w4096_align_cov_rep1c_80k.pth: in S3, ETag cca06b377510a7bc8c41cf934a58195b = the box file
 2026-12-11T04:32:15Z timestral_w4096_align_cov_rep1c: timestral_w4096_align_cov_rep1c_80k_optimizer.pth: in S3, ETag d0a04616dadb795100e2c3cdc10efadd = the box file
 2026-12-11T04:32:34Z poll: 9 scores, 3 heads on elisa, 37 S3 objects
+2026-12-11T04:42:59Z poll: 9 scores, 3 heads on elisa, 37 S3 objects
+2026-12-11T04:53:46Z poll: 9 scores, 3 heads on elisa, 37 S3 objects
+2026-12-11T05:04:15Z poll: 9 scores, 3 heads on elisa, 37 S3 objects
+2026-12-11T05:14:42Z poll: 9 scores, 3 heads on elisa, 37 S3 objects
+2026-12-11T05:24:56Z timestral_w4096_align_cov_rep1c: timestral_w4096_align_cov_rep1c_75k_resblock_final.pth: in S3, ETag 012bd2bcf37c44bcb688ae4cc60f680e = the box file
+2026-12-11T05:25:14Z poll: 10 scores, 4 heads on elisa, 38 S3 objects
+2026-12-11T05:35:37Z poll: 12 scores, 4 heads on elisa, 38 S3 objects
+2026-12-11T05:37:22Z puller stopped by PID 454979 (the end record of the run after the 75k scores, order of the orchestrator)
