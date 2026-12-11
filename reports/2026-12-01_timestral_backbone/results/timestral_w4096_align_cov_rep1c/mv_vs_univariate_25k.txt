@@ -9,6 +9,7 @@ Configurations with a value of their own in the multivariate mode (MASE of all_r
 Configurations with another 4-decimal Relative value in summary.txt: 47 of 97.
 GM of Relative over the 47 with a value of their own: univariate 0.8366, multivariate 0.8580
 GM of Relative with no bitbrains_fast_storage/5T/long (96 configurations): univariate 0.8179, multivariate 0.8194
+GM of Relative with no bitbrains_fast_storage/5T/long, the largest ratio (96 configurations): univariate 0.8179, multivariate 0.8194
 
 configuration                                 MASE u   MASE mv      SN u     SN mv  Rel mv/u
 bitbrains_fast_storage/5T/long                0.9368    2.5793    1.1366    1.1366      2.75

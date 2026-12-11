@@ -5,7 +5,8 @@ configurations with more than one variate. It copies the univariate row of each 
 counts the configurations with a value of their own: the MASE of all_results.csv differs at full precision. It also
 counts the lines "(copied)" of score.log, and the configurations with another 4-decimal Relative value of
 summary.txt. Relative = MASE / SN_MASE. GM-MASE of summary.txt is the geometric mean of Relative.
-The table lists each configuration with a value of their own, the largest ratio first.
+The table lists each configuration with a value of their own, the largest ratio first. The script also gives the
+GM of Relative with no configuration of the largest ratio.
     python3 mv_vs_univariate.py <results folder of the run> <step in thousands> <score code> > mv_vs_univariate_<k>k.txt
 """
 import csv
@@ -73,6 +74,10 @@ print(f"GM of Relative over the {len(own)} with a value of their own: univariate
 rest = [c for c in names if c != OUTLIER]
 print(f"GM of Relative with no {OUTLIER} ({len(rest)} configurations): univariate {gm([su[c][2] for c in rest]):.4f}, "
       f"multivariate {gm([sm[c][2] for c in rest]):.4f}")
+top = max(own, key=ratio)
+rest_top = [c for c in names if c != top]
+print(f"GM of Relative with no {top}, the largest ratio ({len(rest_top)} configurations): "
+      f"univariate {gm([su[c][2] for c in rest_top]):.4f}, multivariate {gm([sm[c][2] for c in rest_top]):.4f}")
 print()
 print(f"{'configuration':<44}{'MASE u':>8}{'MASE mv':>10}{'SN u':>10}{'SN mv':>10}{'Rel mv/u':>10}")
 for c in sorted(own, key=ratio, reverse=True):
