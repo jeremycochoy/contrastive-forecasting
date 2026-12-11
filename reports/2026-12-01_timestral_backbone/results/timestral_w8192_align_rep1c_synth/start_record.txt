@@ -1,0 +1,49 @@
+The start of timestral_w8192_align_rep1c_synth (cf#513) on cf-513q, 2026-12-11
+
+The words of the user (UTC, 2026-12-11): 11:12:58 "Could we train our setup L align on synthetic data only same exact mix
+as timestral? With the L align we just discussed that is good?", 11:13:36 "We could do maybe a 320k train? Single cheap
+machine?", 11:13:52 "same window size as "Current Timestral run (#25)".", and the go of 15:22:20 "I will add credit,
+but I don't think you need any word from me. Show me the table imediately." The orchestrator brief
+run_synth_only_brief.md gives the box, the 300-step test and the stops.
+
+The run: L_align with L_rep weight 1 and a constant positive, a constant EMA, synthetic rows only (0 real, 4 forked
+  ARMA, 126 composite and 126 crossfade rows of each step: the mix of Timestral synthetic8h_const), window 8,192,
+  seed 0, 320,000 steps (run.env). Code 5642826f, the PR head of the synthetic-only code (no code file changes after it
+  up to 6053d711); md5 of the tree 4482f4bf722a8fee3ddb92e98188b083 (snapshot_5642826f.log).
+
+The first box, cf-513p (vast 65306648, RTX 6000 Ada with 49,140 MiB, Australia, 0.668 USD/h, download 0 USD/GB):
+  the first rank of the 45 GB offers by steps/s per full USD/h (search_perdollar_cf-513p_cuda12_1609.log). Two rentals
+  before it never started (a 48 GB RTX 4090 in Thailand: destroy_cf-513p_65304050.log; for cf-513o, a 5090 in Australia).
+  The 300-step test there (test300_cf-513p.log): peak 28,238 MiB, 0.74 to 0.75 steps/s, GPU use 100 %, the trainer
+  112 % of one CPU. A head beside the trainer (headtest_cf-513p.log): peak 44,855 MiB, the head 0.85 steps/s, the
+  trainer 0.52 steps/s.
+The 28.2 GB peak fits in the 32,607 MiB of an RTX 5090, so the orchestrator asked for a 5090 measure (cf-513q):
+  300-step test (test300_cf-513q.log): peak 28,346 MiB with the save of step 250, 1.01 to 1.02 steps/s (985 ms a
+  step), GPU use 100 %, the trainer 111 % of one CPU, the box 4.7 % of its CPUs. A head alone
+  (headtest_alone_cf-513q.log): 1.71 steps/s, 16,586 MiB, so no head fits beside the trainer. The head reads the Hub at
+  21.4 MB/s (head_download_cf-513q.log).
+Cost of 320,000 steps and the 7 stops (cost_model.txt, cost_model.py): the 6000 Ada with the heads beside the trainer
+  146 h and 97 USD; the 5090 with the trainer stopped for each head and its 2 scores 127 h and 76 USD (-22 %). Thus the
+  run moved to cf-513q (the rule of the orchestrator: more than about 10 % less).
+The test start on cf-513p (16:32 to 16:58 UTC, about 1,000 steps): its trainer and loops stopped
+  (stop_cf-513p_teststart.log), its puller ended before any S3 copy (pull_hold_cf-513p.log, 0 S3 objects). The
+  orchestrator destroyed cf-513p at 17:05:05 UTC (check_before_destroy_cf-513p_65306648.log,
+  destroy_cf-513p_65306648.log).
+
+Box: cf-513q, vast.ai instance 65310250 (machine 159039), 1 x RTX 5090 with 32,607 MiB, Mexico. 0.548 USD/h, download
+  0.0026 USD/GB, verified, reliability 0.988, end date 178 days ahead, 23.04 CPUs (cgroup quota), 30 GB RAM, 60 GB disk.
+  Setup: setup_box.sh (code md5 match, run folder md5 match, no Hugging Face token in a login environment, the HF cache
+  or the run folders). Speed gate: 159.7 MB/s, gate 80 MB/s (hub_rate_cf-513q.log).
+Hub token: the other token (/home/jupyter/contrastive-forecasting/experiments/hf_token.txt) in /root/.cf513_hf_token,
+  mode 600, owner root (token_cf-513q.log). The trainer reads no Hub row. The heads read real GiftEvalPretrain rows.
+Start: 2026-12-11 17:00:01 UTC from step 0 (logs/supervise.log of the box). Step 200 at 0.97 steps/s with the compile,
+  28,490 MiB.
+The stops (pause_loop.sh, scripts/box/run_folder/): for each stop 10, 25, 50, 75, 160, 240 and 320k, the trainer runs to
+  its save (stop_at.sh with STOP_K = the stop), then the head and the 2 B4 scores (full context 8,192 and 1,024) run with
+  the trainer stopped, then the trainer resumes from that save (--resume, files <run>_r<n>_*). With 0 real rows a
+  resume takes the seed of the synthetic rows from synth_rows_consumed (train.py of 55ac3b8d), and the GPU generator
+  starts again from the seed. A first pause_loop.sh missed the loops that it started with their path; the fixed one
+  (17:00:59 UTC) adopted the running supervise.sh, stop_at.sh and score_loop.sh (install_pause_loop_cf-513q.log).
+S3: the puller copies the backbone of each save, the optimizer files of the 7 stops and the optimizer file of the
+  newest save (--keep-optimizer 10,25,50,75,160,240,320), under the prefix of this run. It never writes to an S3 key
+  that holds an object.

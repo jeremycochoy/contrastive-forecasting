@@ -1,0 +1,4 @@
+2026-12-11T16:26:21Z box CPU use over 10 s: 3.9 % of 32 CPUs (1.2 CPUs busy); cgroup quota 15.36 CPUs
+[     50] loss=121.6009  lr=5e-06  0.52 steps/s  step=1937ms  ETA 172.1h
+[    100] loss=100.9534  lr=1e-05  0.75 steps/s  step=1334ms  ETA 118.5h
+28238 MiB, 100 %

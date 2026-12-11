@@ -1,0 +1,18 @@
+2026-12-11T16:20:55Z code code_5642826f: commit 5642826fe8bb6b9e8f35191e56d6f8be71414114
+2026-12-11T16:21:07Z CPU quota 15.36 CPUs (cgroup quota 1536000 100000, nproc 32) >= 11 threads of run.env
+2026-12-11T16:21:12Z box: NVIDIA RTX 6000 Ada Generation, 49140 MiB, 620.73.04 1536000 100000 32 overlay              60G    4G       57G   6% / 2.9.1+cu130 
+2026-12-11T16:21:27Z gift-eval copied
+pip rc 0
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+pip 25.2 from /opt/conda/lib/python3.11/site-packages/pip (python 3.11)
+gift-eval rc 0
+2026-12-11T16:21:44Z GIFT-Eval data copied: 1.5G
+2026-12-11T16:21:51Z GIFT-Eval data md5 match
+2.9.1+cu130 True
+imports rc 0
+2026-12-11T16:21:56Z base end
+2026-12-11T16:22:10Z /workspace/cf513/code_5642826f md5 match 4482f4bf722a8fee3ddb92e98188b083
+2026-12-11T16:22:19Z /workspace/cf513/timestral_w8192_align_rep1c_synth md5 match 122f1cf82ba4168b3754c5ac60b7c121
+2026-12-11T16:22:23Z no Hugging Face token on the box
+2026-12-11T16:22:27Z setup_box end: /workspace/cf513/setup_done_timestral_w8192_align_rep1c_synth written
+2026-12-11T16:22:52Z code_5642826f on the box after the end of the parallel copy: md5 4482f4bf722a8fee3ddb92e98188b083 (elisa 4482f4bf722a8fee3ddb92e98188b083): match

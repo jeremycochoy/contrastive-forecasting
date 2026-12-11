@@ -56,6 +56,9 @@ case "$RUN" in
     LOGS=("$CF"/logs/*cf-513k*.log "$CF"/logs/search_dk025_*.log "$CF"/resume_dk025/logs/*.log); export LOGS_DIR=logs_cf-513n ;;
   timestral_w4096_tau25_cw20_norep_dk025) SAME=(); ALSO=(timestral_w4096_tau25_cw20_matched_norep_dk025)  # default negatives, cf-513o
     LOGS=("$CF"/norep_dk025/logs/*.log) ;;
+  timestral_w8192_align_rep1c_synth) SAME=(); ALSO=(); PARTS=0; STOP_TABLE=0  # synthetic rows only, window 8,192, cf-513q
+    # the test start on cf-513p and its destroy by the orchestrator; no stop table of window 4,096 (stop_table.py)
+    LOGS=("$CF"/synth_w8192/logs/*.log "$CF"/orchestrator/logs/*_cf-513p_65306648.log) ;;
   timestral_w4096_align_cov_rep1c) SAME=(); ALSO=(timestral_w4096_align); PARTS=0  # L_align, --covariates, cf-513m
     # the start of cf-513l (forecast_query exp_avg_sq inf) is results/timestral_w4096_align_cov_rep1c_fqinf/
     LOGS=("$CF"/logs/*cf-513m*.log "$CF"/logs/search_rep1c_5090_*.log "$CF/logs/snapshot_8b6a790b.log") ;;
@@ -67,6 +70,7 @@ case "$RUN" in
   timestral_w4096_align_cov_rep1c) CODES=(8b6a790b 76227923 0ea3a758) ;;   # its scores, the scores of timestral_w4096_align
   timestral_w4096_tau25_cw20_matched_norep | timestral_w4096_tau25_cw20_matched_norep_dk025 | timestral_w4096_tau25_cw20_norep_dk025)
     CODES=(3ca9ebd8 3ca9ebd8) ;;
+  timestral_w8192_align_rep1c_synth) CODES=(5642826f 3ca9ebd8) ;;   # its score code, and the score code of the other runs
     # the run and its control: the same score code
   timestral_w4096_tau25_cw20_ema_const | timestral_w4096_tau25_cw20_ema0 | timestral_w4096_tau25_cw100) CODES=(f12494bc 151f228f) ;;
   *) CODES=() ;;
@@ -92,6 +96,7 @@ if [ "$RUN" = timestral_w4096_tau03_cw1 ]; then  # the same path as the stopped 
     > "$DEST/same_steps_vs_$S1.txt"
 fi
 for k in 10 25 50 75 100 125 150 166; do
+  [ "${STOP_TABLE:-1}" = 1 ] || break
   if ls "$CF/$RUN/eval/${k}k"/b4_*/gift_eval_results/summary.txt > /dev/null 2>&1; then
     python3 "$HERE/stop_table.py" "$k" --run "$RUN" ${SAME[@]+--same-path "${SAME[@]}"} ${ALSO[@]+--also "${ALSO[@]}"} \
       > "$DEST/stop_${k}k.md"
@@ -103,6 +108,7 @@ mkdir -p "$DEST/elisa_logs"
 H8='[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'
 for f in "$CF"/logs/*_"$RUN".log "$CF"/logs/*_"$RUN"_$H8.log "${LOGS[@]}"; do [ -e "$f" ] && cp -p "$f" "$DEST/elisa_logs/"; done
 cp -p "$CF"/runner/wait_sigrege01*.sh "$CF"/runner/query_sigrege01*.sh "$CF"/runner/wait_run.sh "$CF"/runner/query_run.sh \
-  "$CF"/runner/wait_resume.sh "$CF"/runner/query_resume.sh "$CF"/runner/wait_box.sh "$HERE/"
+  "$CF"/runner/wait_resume.sh "$CF"/runner/query_resume.sh "$CF"/runner/wait_box.sh "$CF"/runner/wait_pause.sh \
+  "$CF"/runner/query_pause.sh "$HERE/"
 if grep -r -l -E 'hf_[A-Za-z0-9]{20,}' "$DEST" "$HERE"; then echo "ABORT: a token in the files above"; exit 2; fi
 echo "$(date -u +%FT%TZ) $DEST: $(find "$DEST" -type f | wc -l) files, $(du -sh "$DEST" | cut -f1)"

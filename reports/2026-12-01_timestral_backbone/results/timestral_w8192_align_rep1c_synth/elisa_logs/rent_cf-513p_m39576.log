@@ -1,0 +1,11 @@
+16:09:18 try 1: offer 24311380
+
+Instance 65306648 ready
+  Hardware: 1x RTX 6000Ada · 47GB · 81.4 TFLOPS/GPU · Australia, AU
+  SSH: ssh -p 28256 root@ssh1.vast.ai
+  Cost: $0.6681/h (on-demand)
+  Label: cf-513p
+
+Next:
+  vastrun-exec 65306648 "<command>"  - run a command
+  vastrun-destroy 65306648 cf-513p   - tear it down

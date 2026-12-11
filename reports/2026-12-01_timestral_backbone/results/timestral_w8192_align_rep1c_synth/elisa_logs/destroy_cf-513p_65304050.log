@@ -1,0 +1,6 @@
+2026-12-11T16:06:54Z destroy cf-513p (65304050, machine 155029, Thailand, RTX 4090 48 GB, 0.497 USD/h): my rent_box.sh created it at 15:51 UTC (rent_cf-513p_m155029.log: 'did not reach running'). At 16:07 UTC it is still 'loading': its apt download stays on one 17.5 MB file for minutes, a very slow network, and no SSH port. No run files.
+Destroyed instance 65304050
+  Label:  cf-513p
+  GPU:    1× RTX 4090
+  Uptime: 15m
+  Spent:  $0.13

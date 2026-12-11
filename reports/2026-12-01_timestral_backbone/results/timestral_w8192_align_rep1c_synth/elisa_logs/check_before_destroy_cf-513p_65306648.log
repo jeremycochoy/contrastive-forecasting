@@ -1,0 +1,7 @@
+2026-12-11T17:04:46Z the checks of cf-513p (vast 65306648) before its destroy, by the orchestrator of cf#513
+identity: vastrun-status: 65306648 cf-513p running RTX 6000Ada (rented by the runner about 16:1x UTC for timestral_w8192_align_rep1c_synth)
+role: the 300-step test of the synthetic-only run (0.745 steps/s, peak 28,238 MiB) and a head test beside the trainer; the run moved to cf-513q (RTX 5090, 1.01 steps/s, 22 % cheaper for 320k steps with the 7 stops: 76 against 97 USD), from step 0, at 17:00:01 UTC (the runner)
+box state (17:04:49 UTC, my ssh): GPU 2 MiB, utilization 0 %; 0 python and 0 .sh processes (the onstart script excluded); the trainer PID 11617 stopped at 16:58:31 UTC after step 1,000 (the runner)
+S3 (my aws s3 ls of manual/cf_runs/cf-513/timestral_w8192_align_rep1c_synth/ at 17:04 UTC): 0 objects; the cf-513p puller ended at 16:43 UTC with 0 copies (the runner)
+elisa: the pull folder of the test start is timestral_w8192_align_rep1c_synth_cf-513p_teststart (the runner)
+decision: a test box with no run and no S3 data; destroy cf-513p
