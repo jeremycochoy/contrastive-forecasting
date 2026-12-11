@@ -20,11 +20,16 @@ The first box, cf-513p (vast 65306648, RTX 6000 Ada with 49,140 MiB, Australia, 
 The 28.2 GB peak fits in the 32,607 MiB of an RTX 5090, so the orchestrator asked for a 5090 measure (cf-513q):
   300-step test (test300_cf-513q.log): peak 28,346 MiB with the save of step 250, 1.01 to 1.02 steps/s (985 ms a
   step), GPU use 100 %, the trainer 111 % of one CPU, the box 4.7 % of its CPUs. A head alone
-  (headtest_alone_cf-513q.log): 1.71 steps/s, 16,586 MiB, so no head fits beside the trainer. The head reads the Hub at
-  21.4 MB/s (head_download_cf-513q.log).
-Cost of 320,000 steps and the 7 stops (cost_model.txt, cost_model.py): the 6000 Ada with the heads beside the trainer
-  146 h and 97 USD; the 5090 with the trainer stopped for each head and its 2 scores 127 h and 76 USD (-22 %). Thus the
-  run moved to cf-513q (the rule of the orchestrator: more than about 10 % less).
+  (headtest_alone_cf-513q.log): 1.71 steps/s in its first 500 steps, 16,586 MiB, so no head fits beside the trainer.
+  The head reads the Hub at 21.4 MB/s in its first steps (head_download_cf-513q.log). At steady state (the head of the
+  10k stop, head_rate_10k_cf-513q.log) it runs 3.1 to 3.3 steps/s (2.7 h for 30,000 steps) and reads 87.3 MB/s.
+Cost of 320,000 steps and the 7 stops (cost_model.txt, cost_model.py). The first estimate (16:56 UTC, from the first
+  500 head steps): the 6000 Ada with the heads beside the trainer 146 h and 97 USD, the 5090 with the trainer stopped
+  for each head and its 2 scores 127 h and 76 USD (-22 %). Thus the run moved to cf-513q (the rule of the orchestrator:
+  more than about 10 % less). The corrected estimate (20:14 UTC, the steady head of the 10k stop on the 5090: 3.15
+  steps/s, 2.7 h, 87.3 MB/s of Hub download, 314 GB/h, about 0.82 USD/h): the 5090 111 h and 76 USD with the head
+  downloads, the 6000 Ada 135 h and 90 USD (its head rates scaled by the same factor 1.84, an estimate). The 5090 stays
+  about 16 % cheaper.
 The test start on cf-513p (16:32 to 16:58 UTC, about 1,000 steps): its trainer and loops stopped
   (stop_cf-513p_teststart.log), its puller ended before any S3 copy (pull_hold_cf-513p.log, 0 S3 objects). The
   orchestrator destroyed cf-513p at 17:05:05 UTC (check_before_destroy_cf-513p_65306648.log,

@@ -1,0 +1,5 @@
+2026-12-11T20:14:07Z cf-513q head of 10k (trainer stopped): box download 87.3 MB/s over 120 s; head log lines:
+[  3500] loss=0.1910  lr=0.000492  3.21 steps/s  ETA 2.3h
+[  4000] loss=0.1987  lr=0.000488  3.06 steps/s  ETA 2.4h
+[  4500] loss=0.2024  lr=0.000484  3.14 steps/s  ETA 2.3h
+[  5000] loss=0.1955  lr=0.000479  3.31 steps/s  ETA 2.1h
