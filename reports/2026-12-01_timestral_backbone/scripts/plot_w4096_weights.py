@@ -14,9 +14,9 @@ Each run is named by its weights: contrastive loss / SIGReg on e / SIGReg on h.
    best Timestral-5M training. The noise thresholds are for the scores of all 97
    configurations, so the term panels have no band. The y limits of each panel come from
    the other lines and bands: the no-teacher run (scores above the scale) appears as its
-   marker on the top edge, with its value as a label, and keeps its legend row. Each run has
-   its own horizontal offset at its stops (at most 6 points), so that equal values of 2 runs
-   stay visible. The ticks stay at the stops.
+   marker on the top edge, with its value as a label, and keeps its legend row. At each stop,
+   the markers of near-equal values sit side by side (spread_markers), so that each marker
+   stays visible. The ticks stay at the stops.
 2. plots/loss_parts_w4096_weights.png: the weighted parts of the training loss for the
    6 contrastive loss runs, in 2 rows of 3 panels, averaged in bins on a logarithmic
    step scale. The y-axis range of a panel scales with the weight of its contrastive
@@ -46,7 +46,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-from matplotlib.transforms import offset_copy  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 EXP = HERE.parent                                   # reports/2026-12-01_timestral_backbone
@@ -106,7 +105,8 @@ NO_TEACHER = "20 / 0.025 / 0.25, tau 2.5, no teacher"
 COVARIATES = "L_align, horizons 1 to 32, window 4,096,\ncovariates, L_rep weight 1, constant positive"
 BAND = "4 / 1 / 1 ± noise threshold"
 BEST_BAND = "Our best training ± noise threshold"
-DODGE = 6  # points: the largest horizontal offset of a run at its stops (equal values stay visible)
+MARKER = 5  # typographic points: the marker size of the run lines
+EDGE = 0.08  # the x margin of a panel, as a share of the step range: room for the spread markers
 
 
 def times(w, name):
@@ -181,9 +181,36 @@ def panel_limits(runs, levels, term, metric):
     return min(shown) - pad, max(shown) + pad
 
 
-def dodge(ax, i, n):
-    """The data transform of the panel, shifted by the offset of run i of n: -DODGE to +DODGE points."""
-    return offset_copy(ax.transData, fig=ax.figure, x=DODGE * (2 * i / max(n - 1, 1) - 1), units="points")
+def swarm(ys, gap):
+    """The x offsets (pixels) of markers at the heights ys (pixels), in this order: each marker takes the first
+    offset of 0, +gap / 2, -gap / 2, +gap, -gap, ... at which its center is at least gap from each center before it."""
+    placed = []
+    for y in ys:
+        steps = (n * sign * gap / 2 for n in range(64) for sign in ((1,) if n == 0 else (1, -1)))
+        dx = next(d for d in steps if all(np.hypot(d - px, y - py) >= gap for px, py in placed))
+        placed.append((dx, y))
+    return [dx for dx, _ in placed]
+
+
+def spread_markers(ax):
+    """At each stop, move the markers of the run lines apart where they touch (swarm, in the order of LINES), with
+    a gap of MARKER + 1 points between 2 centers. Call it after the layout: the offsets are pixels of the final
+    panel. The levels (no marker) and the no-teacher markers (no line) stay."""
+    lines = [ln for ln in ax.get_lines() if ln.get_marker() not in ("None", "") and ln.get_linestyle() != "None"]
+    xs = [np.array(ln.get_xdata(), dtype=float) for ln in lines]
+    per_px = 1 / (ax.transData.transform((1, 0))[0] - ax.transData.transform((0, 0))[0])
+    gap = (MARKER + 1) * ax.figure.dpi / 72
+    for k in sorted({k for x in xs for k in x}):
+        hits = [(i, j) for i, x in enumerate(xs) for j in np.flatnonzero(x == k)]
+        ys = [ax.transData.transform((k, lines[i].get_ydata()[j]))[1] for i, j in hits]
+        for (i, j), dx in zip(hits, swarm(ys, gap)):
+            xs[i][j] = k + dx * per_px
+    for ln, x in zip(lines, xs):
+        ln.set_xdata(x)
+    inside = ax.get_window_extent()
+    for ln in lines:
+        px = ax.transData.transform(np.column_stack([ln.get_xdata(), ln.get_ydata()]))[:, 0]
+        assert (px - gap / 2 >= inside.x0).all() and (px + gap / 2 <= inside.x1).all(), ln.get_label()
 
 
 def scores_panel(ax, runs, levels, term, metric):
@@ -197,7 +224,7 @@ def scores_panel(ax, runs, levels, term, metric):
                        label=BEST_BAND, zorder=0)
     low, top = panel_limits(runs, levels, term, metric)
     ax.set_ylim(low, top)
-    for i, (s, name, hue, marker, style) in enumerate(runs):
+    for s, name, hue, marker, style in runs:
         y = s[column(term, metric)]
         if name == NO_TEACHER:  # above the scale: its marker on the top edge, its value as a label
             assert (y > top).all(), (term, metric)
@@ -208,9 +235,9 @@ def scores_panel(ax, runs, levels, term, metric):
                             color=hue, fontsize=8, annotation_clip=False)
             continue
         if name == REFERENCE and term == "all":
-            ax.fill_between(s.stop_k, y - NOISE[metric], y + NOISE[metric], transform=dodge(ax, i, len(runs)),
+            ax.fill_between(s.stop_k, y - NOISE[metric], y + NOISE[metric],
                             color=hue, alpha=0.13, linewidth=0, label=BAND, zorder=2)
-        ax.plot(s.stop_k, y, color=hue, marker=marker, markersize=5, linewidth=1.6, transform=dodge(ax, i, len(runs)),
+        ax.plot(s.stop_k, y, color=hue, marker=marker, markersize=MARKER, linewidth=1.6,
                 linestyle=style, label=name, zorder=3.5 if name == COVARIATES else 3)
 
 
@@ -218,7 +245,7 @@ def scores_figure():
     levels = pd.read_csv(SC.TIMESTRAL_REFS).set_index(["line", "term", "metric"]).gm.to_dict()
     runs = score_runs()
     stops = sorted({int(k) for s, _, _, _, _ in runs for k in s.stop_k})
-    edge = (stops[-1] - stops[0]) * 0.05
+    edge = (stops[-1] - stops[0]) * EDGE
     fig, axes = plt.subplots(2, 4, figsize=(21.5, 8.8))
     fig.suptitle("Scores at window 4,096 with the full context, by weights (contrastive / SIGReg e / SIGReg h)",
                  x=0.01, ha="left", color=SC.INK, fontsize=12.5)
@@ -227,7 +254,7 @@ def scores_figure():
             ax = axes[r, c]
             scores_panel(ax, runs, levels, term, metric)
             ax.set_xticks(stops, [f"{k}k" for k in stops], fontsize=7.5)
-            ax.set_xlim(stops[0] - edge, stops[-1] + edge)  # the offsets of the runs stay inside the panel
+            ax.set_xlim(stops[0] - edge, stops[-1] + edge)  # the spread markers stay inside the panel
             ax.set_title(f"{label}, {term_label}", color=SC.INK, fontsize=10.5, loc="left")
             if c == 0:
                 ax.set_ylabel(f"{label}, lower is better", color=SC.INK2, fontsize=9)
@@ -245,6 +272,8 @@ def scores_figure():
     fig.legend([handles[i] for i in order], [labels[i] for i in order], loc="upper left",
                bbox_to_anchor=(0.775, 0.93), frameon=False, fontsize=9, labelcolor=SC.INK)
     fig.tight_layout(rect=(0, 0, 0.77, 0.96))
+    for ax in axes.flat:
+        spread_markers(ax)
     fig.savefig(EXP / "plots" / "scores_w4096.png", dpi=150)
 
 
