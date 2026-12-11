@@ -52,7 +52,8 @@ case "$RUN" in
   timestral_w4096_tau25_cw20_matched_norep) SAME=(); ALSO=(timestral_w4096_tau25_cw20_matched)  # --representation-pair false, cf-513j
     LOGS=("$CF"/logs/*cf-513j*.log "$CF"/logs/search_norep_*.log) ;;
   timestral_w4096_tau25_cw20_matched_norep_dk025) SAME=(); ALSO=(timestral_w4096_tau25_cw20_matched_norep)  # --dropkey 0.25, cf-513k
-    LOGS=("$CF"/logs/*cf-513k*.log "$CF"/logs/search_dk025_*.log) ;;
+    # the resume from the 50k save on cf-513n (2026-12-11): its elisa logs, and its box logs in logs_cf-513n/
+    LOGS=("$CF"/logs/*cf-513k*.log "$CF"/logs/search_dk025_*.log "$CF"/resume_dk025/logs/*.log); export LOGS_DIR=logs_cf-513n ;;
   timestral_w4096_align_cov_rep1c) SAME=(); ALSO=(timestral_w4096_align); PARTS=0  # L_align, --covariates, cf-513m
     # the start of cf-513l (forecast_query exp_avg_sq inf) is results/timestral_w4096_align_cov_rep1c_fqinf/
     LOGS=("$CF"/logs/*cf-513m*.log "$CF"/logs/search_rep1c_5090_*.log "$CF/logs/snapshot_8b6a790b.log") ;;
@@ -98,6 +99,7 @@ mkdir -p "$DEST/elisa_logs"
 # The logs of the run: <name>_<run>.log and <name>_<run>_<sha8>.log (a longer run name with the same start does not match).
 H8='[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'
 for f in "$CF"/logs/*_"$RUN".log "$CF"/logs/*_"$RUN"_$H8.log "${LOGS[@]}"; do [ -e "$f" ] && cp -p "$f" "$DEST/elisa_logs/"; done
-cp -p "$CF"/runner/wait_sigrege01*.sh "$CF"/runner/query_sigrege01*.sh "$CF"/runner/wait_run.sh "$CF"/runner/query_run.sh "$HERE/"
+cp -p "$CF"/runner/wait_sigrege01*.sh "$CF"/runner/query_sigrege01*.sh "$CF"/runner/wait_run.sh "$CF"/runner/query_run.sh \
+  "$CF"/runner/wait_resume.sh "$CF"/runner/query_resume.sh "$HERE/"
 if grep -r -l -E 'hf_[A-Za-z0-9]{20,}' "$DEST" "$HERE"; then echo "ABORT: a token in the files above"; exit 2; fi
 echo "$(date -u +%FT%TZ) $DEST: $(find "$DEST" -type f | wc -l) files, $(du -sh "$DEST" | cut -f1)"
