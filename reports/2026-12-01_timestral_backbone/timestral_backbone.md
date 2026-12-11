@@ -100,7 +100,7 @@ At its 100k stop, the weight-20 run has a full-context GM-MASE of 0.7981 and a G
 
 At 100k, the full-context GM-MASE of the weight-20 run is the lowest of all the Timestral backbone runs with a 100k stop. The run with no representation pair has a lower full-context GM-CRPS (0.5553) than the weight-20 run (`results/scores.csv` and the `scores.csv` of each run folder). Against our best Timestral-5M training (0.7998 / 0.5407, `results/timestral_refs.csv`), the 100k GM-MASE of the weight-20 run is within the noise (−0.0017), and its GM-CRPS is worse (+0.0158).
 
-At its 125k stop, the weight-20 run has a full-context GM-MASE of 0.8116 and a GM-CRPS of 0.5873. Its GM-MASE is 0.0236 above its best stop (75k, 0.7880), more than the noise threshold (0.0186), so the run diverges at 125k. Its GM-CRPS is 0.0393 above its 25k score (0.5480), more than the threshold (0.0105) (`results/timestral_w4096_tau25_cw20/stop_125k.md`). With `--context 1024`, its scores are 0.8398 GM-MASE and 0.5993 GM-CRPS. Of the other Timestral backbone runs of the report, only the weight-100 run and the matched run have a 125k stop.
+At its 125k stop, the weight-20 run has a full-context GM-MASE of 0.8116 and a GM-CRPS of 0.5873. Its GM-MASE is 0.0236 above its best stop (75k, 0.7880), more than the noise threshold (0.0186), so the run diverges at 125k. Its GM-CRPS is 0.0393 above its 25k score (0.5480), more than the threshold (0.0105) (`results/timestral_w4096_tau25_cw20/stop_125k.md`). With `--context 1024`, its scores are 0.8398 GM-MASE and 0.5993 GM-CRPS. Of the other Timestral backbone runs of the report, only the weight-100 run, the matched run and the run with no representation pair have a 125k stop.
 
 The divergence test compares the run with its own best stop. Against our best Timestral-5M training (0.7998 / 0.5407, `results/timestral_refs.csv`), the 125k GM-MASE of the weight-20 run is within the noise (+0.0118), and its GM-CRPS is worse (+0.0466). Against its 75k stop, its short-term GM-MASE rises by 0.0052, its medium-term GM-MASE by 0.0531 and its long-term GM-MASE by 0.0467 (`results/timestral_w4096_tau25_cw20/scores.csv`, the columns `short_gm_mase`, `medium_gm_mase` and `long_gm_mase`).
 
@@ -505,11 +505,12 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
   - Runs with horizons 1 to 8: `1080cb66`
   - Window 4,096 runs, at the full window and with `--context 1024`: `76227923` at 10k and 25k, `0ea3a758` at 50k and 75k
   - Runs with a lower weight on SIGReg on e: `fc028619` (the 4 / 0.1 / 1 run) and `092c5df1` (the 1 / 0.025 / 0.25 run) at each stop.
-  - Later window 4,096 runs: `731e47d3` (the 1 / 0.025 / 0.25, tau 2.5 run and the DropKey run), `151f228f` (the weight-20 run) and `f12494bc` (the constant teacher momentum run), at each stop (the `SCORE_CODE` line of `results/<run>/score.env`).
+  - Later window 4,096 runs: `731e47d3` (the 1 / 0.025 / 0.25, tau 2.5 run and the DropKey run), `151f228f` (the weight-20 run), `f12494bc` (the constant teacher momentum run, the run with no teacher and the weight-100 run), `3ca9ebd8` (the matched run, the run with no representation pair and the run with no representation pair plus DropKey 0.25) and `8b6a790b` (the L_align run with covariates), at each stop (the `SCORE_CODE` line of `results/<run>/score.env`).
 - Across `76227923`, `0ea3a758`, `fc028619` and `092c5df1` (the last 2: the same scoring files):
   - `score.py` and `data.py` are the same
   - the head training difference stays within the bf16 rounding (`results/timestral_w4096_tau03_sigrege01/score_code_check.txt`).
-- From `0ea3a758` to `f12494bc`, `score.py`, `train_head.py`, `model.py`, `timestral_blocks.py`, `kernels.py` and `data.py` are the same. `loss.py` changes. The scoring uses only 2 definitions of `loss.py`, `pinball` and `QUANTILES`, and these are the same at each code (`results/score_code_check_later.txt`).
+- From `0ea3a758` to `3ca9ebd8`, `score.py`, `train_head.py`, `model.py`, `timestral_blocks.py`, `kernels.py` and `data.py` are the same. `loss.py` changes. The scoring uses only 2 definitions of `loss.py`, `pinball` and `QUANTILES`, and these are the same at each code (`results/score_code_check_later.txt`).
+- At `8b6a790b`, the scoring files change. The univariate `score.py` of this code gives the stored 25k scores of L_align at window 4,096 again, for all 97 configurations (`results/timestral_w4096_align_cov_rep1c/score_parity_check.txt`).
 - Reference scores for dark green (2 seeds), contrastive loss (tau 0.3), no DropKey, and no time-scale embedding: `reports/2026-11-28_reconstruction_head/results/step4_scores.csv`. Timestral-5M reference scores: `results/timestral_refs.csv`.
 
 ## Code
