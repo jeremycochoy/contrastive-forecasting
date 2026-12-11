@@ -184,3 +184,9 @@
 2026-12-11T20:51:48Z poll: 8 scores, 4 heads on elisa, 48 S3 objects
 2026-12-11T21:02:07Z timestral_w4096_tau25_cw20_matched_norep_dk025: timestral_w4096_tau25_cw20_matched_norep_dk025_r2_100k_resblock_final.pth: in S3, ETag 0e84505b2b0c6d8345820f7f56afe62f = the box file
 2026-12-11T21:02:28Z poll: 8 scores, 5 heads on elisa, 49 S3 objects
+2026-12-11T21:12:52Z poll: 10 scores, 5 heads on elisa, 49 S3 objects
+2026-12-11T21:23:06Z timestral_w4096_tau25_cw20_matched_norep_dk025: timestral_w4096_tau25_cw20_matched_norep_dk025_r2_110k.pth: in S3, ETag a34b449c04848940b4148328a9853998 = the box file
+2026-12-11T21:23:14Z timestral_w4096_tau25_cw20_matched_norep_dk025: timestral_w4096_tau25_cw20_matched_norep_dk025_r2_110k_optimizer.pth: in S3, ETag 412b130281e605ffd85bd9389c648f0e = the box file
+2026-12-11T21:23:17Z timestral_w4096_tau25_cw20_matched_norep_dk025: timestral_w4096_tau25_cw20_matched_norep_dk025_r2_110k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep_dk025/ckpt/timestral_w4096_tau25_cw20_matched_norep_dk025_r2_105k_optimizer.pth']
+2026-12-11T21:23:30Z poll: 10 scores, 5 heads on elisa, 51 S3 objects
+2026-12-11T21:31:35Z puller stopped by PID 2578511 (the order of the orchestrator: the DropKey 0.25 run ends at its 110k save)

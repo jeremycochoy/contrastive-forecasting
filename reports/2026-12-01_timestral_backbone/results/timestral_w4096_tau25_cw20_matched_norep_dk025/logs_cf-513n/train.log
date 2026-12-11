@@ -325,3 +325,10 @@ timestral_w4096_tau25_cw20_matched_norep_dk025_r2: 17,990,475 parameters, 166000
 [ 108400] loss=332.8189  lr=0.001  1.70 steps/s  step=588ms  ETA 9.4h
 [ 108600] loss=330.7335  lr=0.001  1.72 steps/s  step=582ms  ETA 9.3h
 [ 108800] loss=321.8796  lr=0.001  1.84 steps/s  step=543ms  ETA 8.6h
+[ 109000] loss=320.9002  lr=0.001  2.04 steps/s  step=491ms  ETA 7.8h
+[ 109200] loss=331.8652  lr=0.001  2.04 steps/s  step=491ms  ETA 7.7h
+[ 109400] loss=330.9336  lr=0.001  2.03 steps/s  step=492ms  ETA 7.7h
+[ 109600] loss=332.2177  lr=0.001  2.04 steps/s  step=491ms  ETA 7.7h
+[ 109800] loss=329.7070  lr=0.001  2.03 steps/s  step=492ms  ETA 7.7h
+[ 110000] loss=319.3347  lr=0.001  2.03 steps/s  step=493ms  ETA 7.7h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_norep_dk025_r2_110k.pth
