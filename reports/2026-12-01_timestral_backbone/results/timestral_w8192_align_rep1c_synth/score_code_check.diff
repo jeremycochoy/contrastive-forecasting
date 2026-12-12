@@ -1,0 +1,1010 @@
+diff --git a/data.py b/data.py
+index 2684832d..c67d160d 100644
+--- a/data.py
++++ b/data.py
+@@ -12,9 +12,6 @@ window), or C synthetic series. The rows of a step come from one of 3 mixes, in
+   the crossfade triplets (A, B, C) of the real rows.
+ - "real": the real rows only.
+ 
+-When the synthetic rows fill the batch, a step has 0 real rows: the stream does not start, and the
+-run reads nothing from the Hub.
+-
+ The real rows are windows of Salesforce/GiftEvalPretrain, 1,024 values by default. The stream reads the
+ record batches of the dataset by HTTP byte range and keeps a bounded part of them in memory. Its
+ draws copy the pretraining sampler of Moirai 1.0 (uni2ts):
+@@ -30,10 +27,8 @@ first value. The forward fill replaces the later missing values.
+ 
+ The same arguments give the same batches. The stream seed is [seed, position], and position is
+ the count of real windows that the run read before (0 at a new run). Thus a resumed run reads new
+-rows. The synthetic rows of "timestral" use the seed [seed + 10,000, position]. A run with 0 real
+-rows reads no window: its position is the count of the synthetic rows that it made before, thus a
+-resumed run also makes new rows. The synthetic rows of "paper" use the seed seed + 10,000, also
+-after a resume.
++rows. The synthetic rows of "timestral" use the seed [seed + 10,000, position]. The synthetic
++rows of "paper" use the seed seed + 10,000, also after a resume.
+ """
+ import bisect
+ import collections
+@@ -438,15 +433,9 @@ def cut_window(series, start, window=WINDOW):
+     return out
+ 
+ 
+-def variate_cap(d, dims):
+-    """The most variates that a draw takes of a field of d variates (uni2ts SampleDimension)."""
+-    return max(1, min(d, MAX_DIM * d // sum(dims)))
+-
+-
+-def draw_group(rng, block, dims, window=WINDOW):
+-    """(window, field) pairs of `window` values of one draw: a row, a start, then the variates of each field
+-    (uni2ts SampleDimension: n ~ U{1 .. cap}, cap = min(D, 128 * D // the sum of the dims)). Field 0 is the
+-    target, field 1 the past covariates."""
++def draw_windows(rng, block, dims, window=WINDOW):
++    """The windows of `window` values of one draw: a row, a start, then the variates of each field
++    (uni2ts SampleDimension: n ~ U{1 .. cap}, cap = min(D, 128 * D // the sum of the dims))."""
+     row = block.pick_row(rng)
+     _, starts, ends = block.fields[0]
+     start = int(rng.integers(0, max(int(ends[row, 0] - starts[row, 0]) - window, 0) + 1))
+@@ -454,38 +443,26 @@ def draw_group(rng, block, dims, window=WINDOW):
+     for field, d in enumerate(dims):
+         if d == 0:
+             continue
++        cap = max(1, min(d, MAX_DIM * d // sum(dims)))
+         values, starts, ends = block.fields[field]
+-        for j in rng.choice(d, size=int(rng.integers(1, variate_cap(d, dims) + 1)), replace=False):
++        for j in rng.choice(d, size=int(rng.integers(1, cap + 1)), replace=False):
+             piece = cut_window(values[starts[row, j]:ends[row, j]], start, window)
+             if piece is not None:
+-                out.append((piece, field))
++                out.append(piece)
+     return out
+ 
+ 
+-def draw_windows(rng, block, dims, window=WINDOW):
+-    """The windows of `window` values of one draw (draw_group), with no field."""
+-    return [piece for piece, _ in draw_group(rng, block, dims, window)]
+-
+-
+-def draws(fams, pools, rng, window=WINDOW):
+-    """(the (window, field) pairs of a draw, family index), in the order of the draws, without end. A draw with
+-    no window gives nothing."""
++def windows(fams, pools, rng, window=WINDOW):
++    """(window, family index) pairs, in the order of the draws, without end."""
+     slots = np.array([f["slots"] for f in fams], dtype=np.float64)
+     cdf = np.cumsum(slots / slots.sum())
+     while True:
+         k = min(int(np.searchsorted(cdf, rng.random(), side="right")), len(fams) - 1)
+         block, slot = pools[k].pick(rng)
+-        got = draw_group(rng, block, fams[k]["dims"], window)
++        got = draw_windows(rng, block, fams[k]["dims"], window)
+         # A draw without a window costs 1 window, so that a chunk of empty rows does not stay.
+         pools[k].charge(slot, max(1, len(got)))
+-        if got:
+-            yield got, k
+-
+-
+-def windows(fams, pools, rng, window=WINDOW):
+-    """(window, family index) pairs, in the order of the draws, without end."""
+-    for got, k in draws(fams, pools, rng, window):
+-        yield from ((w, k) for w, _ in got)
++        yield from ((w, k) for w in got)
+ 
+ 
+ def real_batches(batch_size, seed, index=None, root=None, channels=1, window=WINDOW):
+@@ -512,95 +489,6 @@ def real_batches(batch_size, seed, index=None, root=None, channels=1, window=WIN
+                torch.from_numpy(labels[family, 0]), torch.from_numpy(labels[family, 1]))
+ 
+ 
+-# ----------------------------------------------------------------------------- the draws of --covariates
+-
+-# The role of each row of a draw (the roles of timestral model.py): a window of the target, or of a past covariate
+-# (`past_feat_dynamic_real`). GiftEvalPretrain has no known-future covariate.
+-ROLE_TARGET, ROLE_PAST_COV = 0, 1
+-FIELD_ROLES = (ROLE_TARGET, ROLE_PAST_COV)   # the roles of the fields, in the order of FIELDS
+-WAIT_LIMIT = 64   # a step puts aside this count of draws or less (pack_groups), then padding rows fill it
+-
+-
+-def pack_groups(groups, rows, size=len):
+-    """Lists of whole groups with `rows` rows or less in all, from the iterator `groups` (timestral-reproduction
+-    data.py). size(group): the rows of a group. A group that does not fit in the free rows of a list waits, and the
+-    next list takes the waiting groups first, in their order. A list stops when it has `rows` rows, or when
+-    WAIT_LIMIT groups wait from it."""
+-    waiting = collections.deque()
+-    while True:
+-        batch, free, later = [], rows, []
+-        while free and len(later) < WAIT_LIMIT:
+-            group = waiting.popleft() if waiting else next(groups)
+-            if size(group) <= free:
+-                batch.append(group)
+-                free -= size(group)
+-            else:
+-                later.append(group)
+-        waiting.extendleft(reversed(later))
+-        yield batch
+-
+-
+-def collate_draws(groups, rows, window, labels):
+-    """(x [rows, window, 1], frequency ids, seasonality ids, series ids, roles) of a list of draws, each (the
+-    (window, field) pairs, family index). The rows of a draw are one series, with the labels of its family. Padding
+-    rows fill the free rows: no value, the labels 0, the role ROLE_TARGET, and each a series of its own with a
+-    negative id (-1, -2 ...). A padding row has no observed value, thus no loss reads it."""
+-    pieces = [(w, field, k) for got, k in groups for w, field in got]
+-    padding = rows - len(pieces)
+-    x = np.zeros((rows, window, 1), dtype=np.float32)
+-    if pieces:
+-        x[:len(pieces), :, 0] = np.stack([w for w, _, _ in pieces])
+-    family = np.array([k for _, _, k in pieces], dtype=np.int64)
+-    freq, seasonality = (np.concatenate([labels[family, i], np.zeros(padding, dtype=np.int64)]) for i in (0, 1))
+-    sizes = torch.tensor([len(got) for got, _ in groups], dtype=torch.int64)
+-    group_ids = torch.cat([torch.arange(len(groups)).repeat_interleave(sizes), -1 - torch.arange(padding)])
+-    roles = torch.tensor([FIELD_ROLES[field] for _, field, _ in pieces] + [ROLE_TARGET] * padding, dtype=torch.int64)
+-    return torch.from_numpy(x), torch.from_numpy(freq), torch.from_numpy(seasonality), group_ids, roles
+-
+-
+-def largest_draw(fams):
+-    """The most rows that one draw of the families can give."""
+-    return max(sum(variate_cap(d, f["dims"]) for d in f["dims"] if d) for f in fams)
+-
+-
+-def real_draw_batches(batch_size, seed, index=None, root=None, window=WINDOW):
+-    """The batches of real rows of --covariates without end: collate_draws of whole draws. A shuffle buffer of
+-    4,096 draws mixes the draws, not the windows (timestral-reproduction GroupStream). A step holds exactly
+-    `batch_size` rows: whole draws (pack_groups), then padding rows."""
+-    index = load_index(index)
+-    fams = families(index)
+-    largest = largest_draw(fams)
+-    if largest > batch_size:
+-        raise ValueError(f"a draw of the index can give {largest} rows, more than the {batch_size} real rows of a "
+-                         "step: --covariates needs more real rows")
+-    return draw_stream(batch_size, seed, index, fams, root, window)
+-
+-
+-def draw_stream(batch_size, seed, index, fams, root, window):
+-    """The generator of real_draw_batches, after its checks."""
+-    labels = np.array([freq_labels(f["freq"]) for f in fams], dtype=np.int64)
+-    rngs, shuffle = map(np.random.default_rng, np.random.SeedSequence(seed).spawn(2))
+-    return_large_buffers()
+-    items = draws(fams, open_pools(fams, index["revision"], root, rngs, window), rngs, window)
+-    size = SHUFFLE_WINDOWS
+-    buf = [next(items) for _ in range(size)]
+-
+-    def shuffled():
+-        while True:
+-            i = int(shuffle.integers(size))
+-            yield buf[i]
+-            buf[i] = next(items)
+-    for groups in pack_groups(shuffled(), batch_size, size=lambda group: len(group[0])):
+-        yield collate_draws(groups, batch_size, window, labels)
+-
+-
+-def role_counts(group_ids, roles):
+-    """{"target", "past_covariate", "padding"}: the rows of each kind of a batch of real rows (collate_draws)."""
+-    padding = int((group_ids < 0).sum())
+-    covariate = int((roles == ROLE_PAST_COV).sum())
+-    return {"target": len(roles) - covariate - padding, "past_covariate": covariate, "padding": padding}
+-
+-
+ def return_large_buffers():
+     """Keep each buffer above 1 MB on mmap (M_MMAP_THRESHOLD of glibc). Without it, the chunk
+     buffers of the threads fragment the heaps, and the memory grew by approximately 1 MB/s."""
+@@ -844,8 +732,7 @@ def triplet_rows(real, n, rng):
+ 
+ def step_rows(batch_size, mix, arma_ratio, composite_ratio, crossfade_ratio, triplets):
+     """The rows of one step by kind: real, arma, composite, cross, triplet. The batch size counts
+-    each row, and the real rows are the rest, 0 or more. With 0, the step has synthetic rows only
+-    (batches). A mix reads only its own arguments:
++    each row, and the real rows are the rest. A mix reads only its own arguments:
+ 
+     - timestral: the forked ARMA rows come in pairs (the even count nearest to batch_size *
+       arma_ratio), then round(batch_size * ratio) composite rows and crossfade rows.
+@@ -865,59 +752,30 @@ def step_rows(batch_size, mix, arma_ratio, composite_ratio, crossfade_ratio, tri
+         raise ValueError(f"mix {mix!r}: give timestral, paper or real")
+     real = batch_size - arma - composite - cross - triplet
+     parents = real + arma + composite if cross else real
+-    if min(arma, composite, cross, triplet, real) < 0 or batch_size < 1 or (cross or triplet) and parents < 2:
++    if min(arma, composite, cross, triplet) < 0 or real < 1 or (cross or triplet) and parents < 2:
+         raise ValueError(f"batch size {batch_size}: {real} real rows after {arma} forked ARMA, "
+                          f"{composite} composite, {cross} crossfade and {triplet} triplet rows. "
+-                         f"A step needs 1 row or more, its synthetic rows must fit in it, and a blend "
+-                         f"needs 2 rows.")
++                         f"A step needs 1 real row, and a blend needs 2 rows.")
+     return {"real": real, "arma": arma, "composite": composite, "cross": cross, "triplet": triplet}
+ 
+ 
+-def no_real_rows(channels=1, window=WINDOW):
+-    """Batches of 0 real rows without end, in place of the stream of a step with no real row
+-    (timestral-reproduction no_stream_rows). The run reads no data."""
+-    x, ids = torch.zeros(0, window, channels), torch.zeros(0, dtype=torch.int64)
+-    while True:
+-        yield x, ids, ids
+-
+-
+ def batches(batch_size, mix, arma_ratio, composite_ratio, crossfade_ratio, triplets, seed,
+-            position=0, index=None, root=None, channels=1, window=WINDOW, covariates=False):
++            position=0, index=None, root=None, channels=1, window=WINDOW):
+     """The step batches without end: (x [B, window, C] float32, frequency ids [B] int64,
+     seasonality ids [B] int64). A thread makes the real rows, and a second thread makes the
+-    batches. They start at this call, before the trainer asks for a batch. A step with 0 real
+-    rows starts no stream and reads nothing from the Hub.
++    batches. They start at this call, before the trainer asks for a batch.
+ 
+     mix: "timestral", "paper" or "real" (step_rows gives the arguments of each mix). position:
+-    the count of real windows that the run read before (real rows * C at each step). With 0 real
+-    rows, the count of synthetic rows that the run made before (train.py seed_position). index,
++    the count of real windows that the run read before (real rows * C at each step). index,
+     root: a local copy of the dataset. channels: C, the windows of a row. window: the values of
+-    a row. covariates (--covariates, C = 1): the real rows are whole draws (real_draw_batches),
+-    and a batch also has the series id and the role of each row ([B] int64 each). The other
+-    rows are targets, each a series of its own."""
++    a row."""
+     rows = step_rows(batch_size, mix, arma_ratio, composite_ratio, crossfade_ratio, triplets)
+-    if covariates:
+-        real = prefetch(real_draw_batches(rows["real"], [seed, position], index, root, window), 8)
+-    elif rows["real"]:
+-        real = prefetch(real_batches(rows["real"], [seed, position], index, root, channels, window), 8)
+-    else:
+-        real = no_real_rows(channels, window)
++    real = prefetch(real_batches(rows["real"], [seed, position], index, root, channels, window), 8)
+     if mix == "timestral":
+         rng = np.random.default_rng([seed + 10_000, position])
+-        return prefetch((with_series(timestral_step(r[:3], rows, rng), r[3:]) for r in real), 2)
++        return prefetch((timestral_step(r, rows, rng) for r in real), 2)
+     rng = np.random.default_rng(seed + 10_000)
+-    return prefetch((with_series(paper_step(r[:3], rows, rng), r[3:]) for r in real), 2)
+-
+-
+-def with_series(step, series):
+-    """The batch `step`, then the series ids and the roles of its rows. ``series``: (series ids, roles) of the
+-    real rows, which come first, or () with no --covariates. Each later row is a target, and a series of its own."""
+-    if not series:
+-        return step
+-    group_ids, roles = series
+-    added = len(step[0]) - len(group_ids)
+-    new_ids = max(int(group_ids.max()), -1) + 1 + torch.arange(added)
+-    return (*step, torch.cat([group_ids, new_ids]), torch.cat([roles, torch.full((added,), ROLE_TARGET)]))
++    return prefetch((paper_step(r, rows, rng) for r in real), 2)
+ 
+ 
+ def timestral_step(real, rows, rng):
+diff --git a/loss.py b/loss.py
+index c08f3ace..a8bd2665 100644
+--- a/loss.py
++++ b/loss.py
+@@ -11,10 +11,9 @@ padding of the stream and the anchors whose next patch starts the statistics of
+   the representation pair in the numerator (docs of the paper, Section "joint loss"), or the
+   forecast pair only (train.py --representation-pair false). The negatives of the anchor h_t (the
+   h side) are the families of L_rep. The negatives of the forecast f_t (the f side) are the next
+-  forecasts (forecasts, zy) and the other rows at the same time (rows, cross-batch): train.py
+-  --forecast-negatives forecasts-rows, the default. With train.py --forecast-negatives matched,
+-  the f side has the h families of h_{t+1} with the anchor f_t: for each negative (h_{t+1},
+-  h^T_x), the negative (f_t, h^T_x).
++  forecasts (forecasts, zy) and the other rows at the same time (rows, cross-batch), as in the
++  paper. With train.py --forecast-negatives matched, the f side has the h families of h_{t+1}
++  with the anchor f_t: for each negative (h_{t+1}, h^T_x), the negative (f_t, h^T_x).
+ - SIGReg: the distance of the latents to an isotropic Gaussian, on random projections.
+ """
+ import math
+@@ -29,9 +28,7 @@ NEG_INF = float("-inf")
+ XS_CHUNK = 8                      # the rows of one chunk of the xs family (the paper runs)
+ H_FAMILIES = ("channels", "times", "series")
+ NEGATIVES = H_FAMILIES + ("forecasts", "rows")
+-# the f side of the contrastive fraction (train.py --forecast-negatives)
+-FORECAST_NEGATIVES = ("forecasts-rows", "matched")
+-REP_POSITIVES = ("pair", "constant")         # the positive of L_rep (train.py --rep-positive)
++FORECAST_NEGATIVES = ("paper", "matched")   # the f side of the contrastive fraction (train.py --forecast-negatives)
+ # "fused": the series negatives and the sums of SIGReg run the kernels of kernels.py on a GPU, with the numbers of
+ # the torch code up to the float32 rounding. "torch": the torch code below. train.py --kernels sets it.
+ KERNELS = "fused"
+@@ -133,11 +130,10 @@ def f_negatives(fore, anchor, key, pad, pad_f, tau, negatives, depth=0, matched=
+     """The kept f families of each anchor f_t of depth j, t = 0 .. T-2-j: a list of [B, T-1-j, C]. ``fore`` [B, T-j, C,
+     H]: the unit forecasts of depth j. ``anchor``: fore[:, :-1], the view of the forecast pair of the caller (one view:
+     the backward sums its gradients in the order of the paper code). ``key`` [B, T, C, H]: the unit keys of the
+-    teacher. ``pad_f`` [B, T-j, C]: pad and the anchors with no forecast. forecasts-rows (the default): the next
+-    forecasts f_{t+1} (forecasts) and the keys h^T_{t+1+j} of the other rows (rows). ``matched`` (train.py
+-    --forecast-negatives matched): the h families of h_{t+1+j} with the anchor f_t, thus the positive key
+-    h^T_{t+1+j} is out. The keys of rows are in its series family, and the forecasts are no h,h pair: thus it has no
+-    forecasts and no rows family."""
++    teacher. ``pad_f`` [B, T-j, C]: pad and the anchors with no forecast. The paper: the next forecasts f_{t+1}
++    (forecasts) and the keys h^T_{t+1+j} of the other rows (rows). ``matched`` (train.py --forecast-negatives matched):
++    the h families of h_{t+1+j} with the anchor f_t, thus the positive key h^T_{t+1+j} is out. The keys of rows are in
++    its series family, and the forecasts are no h,h pair: thus it has no forecasts and no rows family."""
+     out = []
+     if matched:
+         return h_negatives(anchor, key, pad, tau, negatives, key_first=True, shift=1 + depth)
+@@ -150,20 +146,15 @@ def f_negatives(fore, anchor, key, pad, pad_f, tau, negatives, depth=0, matched=
+ 
+ # ----------------------------------------------------------------------------- the terms
+ 
+-def rep_loss(h, teacher, pad, tau=1.0, negatives=NEGATIVES, positive="pair"):
++def rep_loss(h, teacher, pad, tau=1.0, negatives=NEGATIVES):
+     """L_rep: each anchor h_t against its teacher key h^T_t. The denominator pools the negatives
+-    of every real anchor at (t, c) over the rows of the batch. ``positive`` (train.py --rep-positive):
+-    "pair", the cosine of the pair (h_t, h^T_t), or "constant", the cosine 1 with no gradient. Thus
+-    the constant mode gives log(e^(1/tau) + the negatives) - 1/tau: it pushes the negatives only."""
++    of every real anchor at (t, c) over the rows of the batch."""
+     h, key = F.normalize(h, p=2, dim=-1), F.normalize(teacher, p=2, dim=-1)
+     anchor, pad_x = h[:, :-1], pad[:, :-1]
+     negs = torch.stack(h_negatives(anchor, key, pad, tau, negatives))
+     per_anchor = torch.logsumexp(negs, dim=0).masked_fill(pad_x, NEG_INF)
+     total = torch.logsumexp(per_anchor, dim=0, keepdim=True)
+-    if positive == "constant":
+-        log_pos = anchor.new_full(anchor.shape[:-1], 1.0 / tau)
+-    else:
+-        log_pos = cos(anchor, key[:, :-1]) / tau
++    log_pos = cos(anchor, key[:, :-1]) / tau
+     denom = torch.logsumexp(torch.stack([log_pos, total.expand_as(log_pos)], dim=0), dim=0)
+     return masked_mean(denom - log_pos, ~pad_x)
+ 
+diff --git a/model.py b/model.py
+index df721f29..4d2f0a89 100644
+--- a/model.py
++++ b/model.py
+@@ -547,38 +547,6 @@ def window_latent_norm(latents, pad):
+ 
+ # ----------------------------------------------------------------------------- the Timestral backbone
+ 
+-class Series:
+-    """The series of the rows of a batch of --covariates (data.py): ``ids`` and ``roles`` [N] on the device of the
+-    model, and ``inverse`` [N] on the CPU, the index of the series of each row in 0 .. ``count`` - 1. The rows of a
+-    series read each other in the variate attention (TB.variate_mask) and share their forecast blocks."""
+-
+-    def __init__(self, group_ids, roles, device):
+-        _, self.inverse = torch.unique(group_ids.cpu(), return_inverse=True)
+-        self.count = int(self.inverse.max()) + 1 if len(self.inverse) else 0
+-        self.ids, self.roles = to_device(group_ids, device), to_device(roles, device)
+-
+-    def covariate(self):
+-        """[N]: the past covariate rows."""
+-        return self.roles == TB.ROLE_PAST_COV
+-
+-    def blocks(self, start, T, K):
+-        """(anchor, active), each [N, T] on the CPU: the forecast blocks of TB.sample_blocks, one draw for each
+-        series, which starts after the first real patch of its rows. ``start`` [N]: first_patches + 1, the patch
+-        after the first real patch of each row, and T + 1 for a row of padding only. Thus a series of padding rows
+-        only has no block."""
+-        first = torch.full((self.count,), T, dtype=start.dtype).scatter_reduce(0, self.inverse, start, "amin")
+-        anchor, active = TB.sample_blocks(first, T, K)
+-        return anchor[self.inverse], active[self.inverse]
+-
+-
+-def first_patches(pad, series=None):
+-    """[N]: the first real patch of each row (TB.first_real), after which tiled_queries draws the forecast blocks.
+-    With ``series``, a row of padding only gives T: thus it does not move the start of its series (Series.blocks), as
+-    the released group_first_observed_patch ignores a row with no observed value. ``pad`` [N, T]."""
+-    first = TB.first_real(pad)
+-    return first if series is None else torch.where(pad.all(dim=1), pad.shape[1], first)
+-
+-
+ class TimestralStack(nn.Module):
+     """The patch encoder, the encoder layers and the forecaster layers of TimestralBackbone, with
+     the RMSNorm at the end of each stack, the RoPE tables and the query vector. Block i, counted
+@@ -670,36 +638,28 @@ class TimestralBackbone(Backbone):
+             return torch.ones(N, T, dtype=torch.bool, device=device)
+         return TB.key_validity(pad.to(device).permute(0, 2, 1).reshape(N, T))
+ 
+-    def encode(self, xr, pad=None, teacher=False, series=None):
++    def encode(self, xr, pad=None, teacher=False):
+         """(h, e), each [B, T, C, H]: the latents of the encoder after its RMSNorm, and the patch
+-        embeddings. In training, the encoder of the student drops keys (DropKey). ``series``: the
+-        Series of the rows of --covariates (C = 1), else None: each row is a series of its own."""
++        embeddings. In training, the encoder of the student drops keys (DropKey)."""
+         parts = ("teacher_input_to_latent", "teacher_encoder_layers", "teacher_encoder_norm") if teacher else (
+             "input_to_latent", "encoder_layers", "encoder_norm")
+         encoder, layers, norm = (getattr(self if teacher else self.transformer, n) for n in parts)
+         e = encoder(xr)
+         B, T, C, H = e.shape
+         x = self.sphere(e).permute(0, 2, 1, 3).reshape(B * C, T, H)
+-        valid = self.valid_keys(pad, B * C, T, x.device)
+-        mask, variate = TB.context_mask(valid), self.variate_mask(series, valid)
++        mask = TB.context_mask(self.valid_keys(pad, B * C, T, x.device))
+         if self.training and not teacher and self.dropkey > 0:
+             below = torch.tril(torch.ones(T, T, device=x.device, dtype=torch.bool), diagonal=-1)
+             mask = mask & ~((torch.rand(B * C, T, T, device=x.device) < self.dropkey) & below)
+         cos, sin = self.transformer.rope.tables(torch.arange(T, device=x.device))
+         for layer in layers:
+-            x = layer(x, mask, cos, sin) if variate is None else layer(x, mask, cos, sin, variate_mask=variate)
++            x = layer(x, mask, cos, sin)
+         return norm(x.float()).reshape(B, C, T, H).permute(0, 2, 1, 3), e
+ 
+-    @staticmethod
+-    def variate_mask(series, valid, n_query=0, query_keys=None):
+-        """TB.variate_mask of the rows of ``series``, or None with no series. ``valid`` [N, T]: the keys.
+-        ``query_keys`` [N, n_query]: the query tokens that are keys (None: all)."""
+-        return None if series is None else TB.variate_mask(series.ids, series.roles, valid, n_query, query_keys)
+-
+-    def forward(self, xr, pad=None, series=None):
++    def forward(self, xr, pad=None):
+         """[B, T, C, F] -> (f, h, e), each [B, T, C, H]. f is the forecast of the next h. With the
+-        query tokens, f is None: ``queries`` gives the forecasts. ``series``: see encode."""
+-        h, e = self.encode(xr, pad, series=series)
++        query tokens, f is None: ``queries`` gives the forecasts."""
++        h, e = self.encode(xr, pad)
+         if self.query_tokens:
+             return None, h, e
+         B, T, C, H = h.shape
+@@ -707,24 +667,22 @@ class TimestralBackbone(Backbone):
+         return f.reshape(B, C, T, H).permute(0, 2, 1, 3), h, e
+ 
+     @torch.no_grad()
+-    def teacher(self, xr, pad=None, series=None):
++    def teacher(self, xr, pad=None):
+         """The targets h of the teacher: the full context, no DropKey, no dropout."""
+-        return self.encode(xr, pad, teacher=True, series=series)[0]
++        return self.encode(xr, pad, teacher=True)[0]
+ 
+-    def run_forecaster(self, x, mask, positions, n_ctx=None, variate=None):
++    def run_forecaster(self, x, mask, positions, n_ctx=None):
+         """The forecaster layers on [N, S, H] with the mask [N, S, S] and the RoPE positions [S],
+         then its RMSNorm and the sphere. The first ``n_ctx`` tokens are the context, and the
+-        output is that of the query tokens after them (None: all the tokens). ``variate``: the
+-        variate mask [S, N, N], or None. In training, each layer but the last runs under a
+-        gradient checkpoint."""
++        output is that of the query tokens after them (None: all the tokens). In training, each
++        layer but the last runs under a gradient checkpoint."""
+         cos, sin = self.transformer.rope.tables(positions)
+         n = len(self.transformer.layers)
+-        extra = () if variate is None else (variate,)
+         for i, layer in enumerate(self.transformer.layers):
+             if self.training and x.requires_grad and i < n - 1:
+-                x = checkpoint(layer, x, mask, cos, sin, n_ctx, *extra, use_reentrant=False)
++                x = checkpoint(layer, x, mask, cos, sin, n_ctx, use_reentrant=False)
+             else:
+-                x = layer(x, mask, cos, sin, n_ctx, *extra)
++                x = layer(x, mask, cos, sin, n_ctx)
+         return self.sphere(self.transformer.forecaster_norm((x if n_ctx is None else x[:, n_ctx:]).float()))
+ 
+     def forecaster(self, x, valid=None):
+@@ -740,58 +698,41 @@ class TimestralBackbone(Backbone):
+         query = self.transformer.forecast_query.to(ctx.dtype).expand(ctx.shape[0], k, -1)
+         return self.sphere(torch.cat([ctx, query], dim=1))
+ 
+-    def queries(self, h, valid, anchor, active, series=None):
++    def queries(self, h, valid, anchor, active):
+         """[N, T, H]: the output of the query token of each patch, in the forecast blocks of
+         ``anchor`` and ``active`` [N, T] (TB.dhf_mask). h [N, T, H]: the latents of the encoder,
+-        valid [N, T]: the keys. A query token has the position of its patch. ``series``: see encode.
+-        The variate attention reads the active query tokens only."""
++        valid [N, T]: the keys. A query token has the position of its patch."""
+         T = h.shape[1]
+         positions = torch.arange(T, device=h.device).repeat(2)
+-        return self.run_forecaster(self.with_queries(h, T), TB.dhf_mask(anchor, active, valid), positions, T,
+-                                   self.variate_mask(series, valid, T, active))
++        return self.run_forecaster(self.with_queries(h, T), TB.dhf_mask(anchor, active, valid), positions, T)
+ 
+-    def tiled_queries(self, h, pad, first=None, series=None):
++    def tiled_queries(self, h, pad, first=None):
+         """(q, anchor, active), each [N, T, ...]: one pass of the query tokens, as in training. Random
+         forecast blocks of 1 to ``block_size`` patches tile each row from the patch after its first
+         real patch (TB.sample_blocks). h [N, T, H]: the latents of the encoder, pad [N, T]: the
+         patches of left padding. q: the output of the query token of each patch, active: the
+-        patches in a block. ``first``: a HostCopy of first_patches(pad, series), made before. With
+-        it, the draw on the CPU does not wait for the GPU. ``series``: the rows of a series share
+-        their blocks (Series.blocks), else a target reads covariate values from inside its block.
+-        A query token of a row that starts after its series is active only when it reads a valid
+-        key of its row before its block (TB.reading_queries)."""
+-        start = (first_patches(pad, series) if first is None else first.get()) + 1
+-        draw = TB.sample_blocks(start, h.shape[1], self.block_size) if series is None else series.blocks(
+-            start.cpu(), h.shape[1], self.block_size)
+-        anchor, active = (to_device(t, h.device) for t in draw)
+-        valid = TB.key_validity(pad)
+-        if series is not None:
+-            active = TB.reading_queries(anchor, active, valid)
+-        return self.queries(h, valid, anchor, active, series), anchor, active
+-
+-    def forecast_block(self, ctx, valid, k, series=None):
++        patches in a block. ``first``: a HostCopy of TB.first_real(pad), made before. With it, the
++        draw on the CPU does not wait for the GPU."""
++        start = (TB.first_real(pad) if first is None else first.get()) + 1
++        anchor, active = (to_device(t, h.device) for t in TB.sample_blocks(start, h.shape[1], self.block_size))
++        return self.queries(h, TB.key_validity(pad), anchor, active), anchor, active
++
++    def forecast_block(self, ctx, valid, k):
+         """[N, k, H]: the outputs of k query tokens after the latents ctx [N, L, H], the forecasts
+-        of the latents of the next k patches. valid [N, L]: the keys. ``series``: see encode. A
+-        query token reads each valid key of its row: the variate attention reads it only when its
+-        row has a valid key, as in training (TB.reading_queries)."""
++        of the latents of the next k patches. valid [N, L]: the keys."""
+         L = ctx.shape[1]
+         positions = torch.arange(L + k, device=ctx.device)
+-        reading = None if series is None else valid.any(dim=1, keepdim=True).expand(-1, k)
+-        return self.run_forecaster(self.with_queries(ctx, k), TB.forecast_mask(valid, k), positions, L,
+-                                   self.variate_mask(series, valid, k, reading))
++        return self.run_forecaster(self.with_queries(ctx, k), TB.forecast_mask(valid, k), positions, L)
+ 
+     @torch.no_grad()
+-    def roll_out(self, h, real, steps, series=None):
++    def roll_out(self, h, real, steps):
+         """[n, steps, H]: the latents after the context h [n, T, H] (strategy B4 of score.py).
+         ``real`` [n, T]: the real patches. Each forecast goes back in as the next latent, at the
+         mean norm of h over the real patches. In training, the distance of 2 tokens is at most
+         ``window`` - 1, and RoPE saw no longer distance. Thus without the query tokens, a pass
+         reads at most the last ``window`` latents and gives one latent. With the query tokens, a
+         pass puts min(``block_size``, the latents left) query tokens after at most the last
+-        ``window`` - ``block_size`` latents. ``series`` (the multivariate score, with the query
+-        tokens): the rows of a series read each other. A past covariate row is blank after the
+-        context (timestral forecaster.py, _block_ar_decode): its latents after the context are
+-        no keys."""
++        ``window`` - ``block_size`` latents."""
+         norms = h.float().norm(dim=-1)
+         count = real.sum(1)
+         mean = (norms * real).sum(1) / count.clamp_min(1)
+@@ -801,16 +742,13 @@ class TimestralBackbone(Backbone):
+         while done < steps:
+             ctx, ctx_valid = seq[:, -n_ctx:], valid[:, -n_ctx:]
+             k = min(self.block_size, steps - done) if self.query_tokens else 1
+-            tokens = (self.forecast_block(ctx, ctx_valid, k, series) if self.query_tokens
++            tokens = (self.forecast_block(ctx, ctx_valid, k) if self.query_tokens
+                       else self.forecaster(ctx, ctx_valid)[:, -1:])
+             out.append(tokens)
+             done += k
+             fed = tokens * (scale / tokens.float().norm(dim=-1, keepdim=True).clamp_min(1e-12))
+             seq = torch.cat([seq, fed.to(seq.dtype)], dim=1)
+-            new = valid.new_ones(valid.shape[0], k)   # k new latents, also after a short context
+-            if series is not None:
+-                new = new & ~series.covariate()[:, None]
+-            valid = torch.cat([valid, new], dim=1)
++            valid = torch.cat([valid, valid.new_ones(valid.shape[0], k)], dim=1)   # k new latents, also after a short context
+         return torch.cat(out, dim=1)[:, :steps]
+ 
+ 
+diff --git a/score.py b/score.py
+index e6ef9c73..8e26ea4e 100644
+--- a/score.py
++++ b/score.py
+@@ -19,13 +19,6 @@ Its head gives the 21 quantiles of Timestral. Each forecast holds them, and the
+ levels of the paper, 0.1 to 0.9, which are 9 of the 21: thus GM-CRPS stays the metric of the
+ other models.
+ 
+---mode multivariate (the protocol of the published scores of Timestral, timestral-reproduction score.py): the
+-variates of a series stay together, and `past_feat_dynamic_real` gives past covariates. The rows of a series read
+-each other in the variate attention of a Timestral backbone with the query tokens, and a past covariate row reads no
+-target row. In the rollout, a past covariate row is blank after the context. A configuration with no multivariate
+-target and no covariate gives the score of the default protocol, univariate: --copy-from copies its row from a
+-score of that protocol.
+-
+ Each configuration gives one row of all_results.csv, in the format of the GIFT-Eval leaderboard.
+ summary.txt gives GM-MASE and GM-CRPS: the geometric means over the configurations of the MASE
+ and of the CRPS, each divided by the value of the seasonal naive. Then it gives the 2 values of
+@@ -53,7 +46,6 @@ from gift_eval.data import Dataset
+ import data
+ import loss as L
+ import model as M
+-import timestral_blocks as TB
+ from train_head import P, Q, ResBlockHead, load_head
+ 
+ warnings.filterwarnings("ignore", category=FutureWarning)   # pandas: the old frequency names
+@@ -106,17 +98,15 @@ COLUMNS = ["MSE[mean]", "MSE[0.5]", "MAE[0.5]", "MASE[0.5]", "MAPE[0.5]", "sMAPE
+            "RMSE[mean]", "NRMSE[mean]", "ND[0.5]", "mean_weighted_sum_quantile_loss"]
+ 
+ 
+-def check_context(out, context, resume, mode="univariate"):
+-    """<out>/context.txt holds the values of the context of the scores in <out>, then the mode when it is not
+-    univariate. A --resume keeps the rows of <out>: stop when they come from another context or mode. Then write the
+-    context of this score."""
++def check_context(out, context, resume):
++    """<out>/context.txt holds the values of the context of the scores in <out>. A --resume keeps the rows of <out>:
++    stop when they come from another context. Then write the context of this score."""
+     path = os.path.join(out, "context.txt")
+-    now = str(context) if mode == "univariate" else f"{context} {mode}"
+     before = open(path).read().strip() if os.path.exists(path) else None
+-    if resume and before not in (None, now):
+-        raise SystemExit(f"{out} holds the scores of a context of {before} values, not {now}: give another --out")
++    if resume and before not in (None, str(context)):
++        raise SystemExit(f"{out} holds the scores of a context of {before} values, not {context}: give another --out")
+     with open(path, "w") as f:
+-        f.write(f"{now}\n")
++        f.write(f"{context}\n")
+ 
+ 
+ def parse_args(argv=None):
+@@ -134,13 +124,6 @@ def parse_args(argv=None):
+     p.add_argument("--context", type=int,
+                    help="B4: the values that the backbone reads before a forecast, a multiple of 16 up to the training "
+                         "window of the backbone (default: that window, 1024 or the --window of a Timestral backbone)")
+-    p.add_argument("--mode", choices=("univariate", "multivariate"), default="univariate",
+-                   help="univariate (the default): each variate is a series of its own, with no covariate. "
+-                        "multivariate: the variates of a series together, with past_feat_dynamic_real as past "
+-                        "covariates. It needs a Timestral backbone with the query tokens")
+-    p.add_argument("--copy-from", help="--mode multivariate: the all_results.csv of the univariate score of the same "
+-                                       "backbone, head and context. The configurations with no multivariate target "
+-                                       "and no covariate copy their row from it")
+     return p.parse_args(argv)
+ 
+ 
+@@ -195,12 +178,7 @@ def context(item, length):
+     """[length, 1]: the last `length` values of a window, with zeros on the left of a shorter one.
+     The missing values before the first value become padding, as in training. A later
+     missing value takes the value before it."""
+-    return context_values(item["target"], length)
+-
+-
+-def context_values(values, length):
+-    """[length, 1]: context() of the values of one variate."""
+-    target = np.asarray(values, dtype=np.float32)
++    target = np.asarray(item["target"], dtype=np.float32)
+     missing = np.isnan(target)
+     if missing.all():
+         target = np.zeros_like(target)
+@@ -215,12 +193,11 @@ def context_values(values, length):
+     return torch.from_numpy(padded)[:, None]
+ 
+ 
+-def encode(backbone, xr, pad=None, series=None):
++def encode(backbone, xr, pad=None):
+     """h [n, T, H]: the latents of the encoder layers (one channel). ``pad`` [n, T, 1]: the
+-    patches of left padding (a Timestral backbone). ``series``: the M.Series of the rows (--mode
+-    multivariate)."""
++    patches of left padding (a Timestral backbone)."""
+     if isinstance(backbone, M.TimestralBackbone):
+-        return backbone.encode(xr, pad, series=series)[0][:, :, 0]
++        return backbone.encode(xr, pad)[0][:, :, 0]
+     x = backbone.sphere(backbone.transformer.input_to_latent(xr))[:, :, 0]
+     mask = M.causal_mask(x.shape[1], x.device)
+     for layer in backbone.transformer.encoder_layers:
+@@ -228,12 +205,11 @@ def encode(backbone, xr, pad=None, series=None):
+     return x
+ 
+ 
+-def roll_out(backbone, h, real, steps, series=None):
++def roll_out(backbone, h, real, steps):
+     """[n, steps, H]: the latents after the context. Each output of the forecaster goes back in
+-    as the next latent, at the mean norm of h over the real patches of its window. ``series``:
+-    see encode."""
++    as the next latent, at the mean norm of h over the real patches of its window."""
+     if isinstance(backbone, M.TimestralBackbone):
+-        return backbone.roll_out(h, real, steps, series)
++        return backbone.roll_out(h, real, steps)
+     norms = h.float().norm(dim=-1)
+     count = real.sum(1)
+     mean = (norms * real).sum(1) / count.clamp_min(1)
+@@ -253,19 +229,18 @@ class Forecaster:
+     with a horizon as long as the context, so a long horizon gets fewer windows. ``context``: the
+     values that the backbone reads (None: its training window)."""
+ 
+-    def __init__(self, backbone, head, horizon, freq, device, context=None, rows=0):
++    def __init__(self, backbone, head, horizon, freq, device, context=None):
+         self.backbone, self.head, self.horizon, self.device = backbone, head, horizon, device
+         self.context = context or backbone.window * P
+         self.labels = data.freq_labels(freq)
+         self.levels = LEVELS if head is None else list(head.levels)
+-        self.rows = rows   # --mode multivariate: the rows of a series (its variates and covariates), else 0
+         if head is None:
+             self.size, self.batch = M.INFERENCE_SIZE[M.frequency_class(freq)], 1
+         else:
+             n_ctx = self.context // P
+             self.steps = math.ceil(horizon / P)
+             self.batch = max(1, min(FORECAST_BATCH,
+-                                    2 * FORECAST_BATCH * n_ctx // (n_ctx + self.steps)) // max(rows, 1))
++                                    2 * FORECAST_BATCH * n_ctx // (n_ctx + self.steps)))
+ 
+     def predict(self, dataset):
+         items = []
+@@ -278,9 +253,6 @@ class Forecaster:
+             yield from self.forecasts(items)
+ 
+     def forecasts(self, items):
+-        if self.rows:
+-            yield from self.joint_forecasts(items)
+-            return
+         x = torch.stack([context(item, self.context) for item in items]).to(self.device)
+         raw = self.b4(x) if self.head is not None else self.a2v(x)
+         median = self.levels.index(0.5)
+@@ -293,35 +265,11 @@ class Forecaster:
+                                    forecast_keys=["mean"] + [str(q) for q in self.levels],
+                                    item_id=item.get("item_id", None))
+ 
+-    def joint_forecasts(self, items):
+-        """The forecasts of --mode multivariate: the variates of each series, then its past covariates, as the rows
+-        of one series. The forecast of a series of D variates holds [Q + 1, horizon, D] values ([Q + 1, horizon]
+-        for one variate)."""
+-        rows, ids, roles = [], [], []
+-        for i, item in enumerate(items):
+-            target = np.atleast_2d(np.asarray(item["target"], dtype=np.float32))
+-            past = item.get("past_feat_dynamic_real")
+-            covariates = [] if past is None else list(np.atleast_2d(np.asarray(past, dtype=np.float32)))
+-            rows += [context_values(v, self.context) for v in list(target) + covariates]
+-            ids += [i] * (len(target) + len(covariates))
+-            roles += [TB.ROLE_TARGET] * len(target) + [TB.ROLE_PAST_COV] * len(covariates)
+-        series = M.Series(torch.tensor(ids), torch.tensor(roles), self.device)
+-        raw = self.b4(torch.stack(rows).to(self.device), series)[:, :, :, 0]   # [rows, Q, horizon]
+-        median, ids, roles = self.levels.index(0.5), np.array(ids), np.array(roles)
+-        for i, item in enumerate(items):
+-            quantiles = raw[(ids == i) & (roles == TB.ROLE_TARGET)].transpose(1, 2, 0).astype(np.float64)
+-            quantiles = np.nan_to_num(quantiles, nan=0.0, posinf=0.0, neginf=0.0)
+-            arrays = np.concatenate([quantiles[median:median + 1], quantiles])
+-            yield QuantileForecast(arrays[..., 0] if np.ndim(item["target"]) == 1 else arrays,
+-                                   start_date=forecast_start(item),
+-                                   forecast_keys=["mean"] + [str(q) for q in self.levels],
+-                                   item_id=item.get("item_id", None))
+-
+     def ids(self, n):
+         return [torch.full((n,), i, dtype=torch.long, device=self.device) for i in self.labels]
+ 
+     @torch.no_grad()
+-    def b4(self, x, series=None):
++    def b4(self, x):
+         """[n, Q, horizon, 1]: the Q quantiles of n windows. The resblock head decodes the rolled
+         latents alone. The other heads read the context too (the attention head through a causal
+         mask): the positions after the context are the forecast."""
+@@ -329,9 +277,9 @@ class Forecaster:
+         norm = backbone.rev_norm
+         x_norm = norm(x, T_raw) if isinstance(norm, M.MeanStdNorm) else norm(x)
+         pad = M.patch_padding(norm.pad_mask, P)
+-        h = encode(backbone, backbone.inputs(x_norm, *self.ids(n), pad=norm.pad_mask), pad, series)
++        h = encode(backbone, backbone.inputs(x_norm, *self.ids(n), pad=norm.pad_mask), pad)
+         real = ~pad[:, :, 0]
+-        seq = torch.cat([h, roll_out(backbone, h, real, self.steps, series)], dim=1)
++        seq = torch.cat([h, roll_out(backbone, h, real, self.steps)], dim=1)
+         T = h.shape[1]
+         out = self.head(seq[:, T:]) if isinstance(self.head, ResBlockHead) else self.head(seq)[:, T:]
+         values = out.movedim(1, -2).reshape(n, 1, len(self.levels), -1)[..., :self.horizon]
+@@ -366,13 +314,9 @@ class Forecaster:
+ 
+ def read_scores(path):
+     """{configuration: {column: value}}: the rows of an all_results.csv."""
+-    return {name: dict(zip(COLUMNS, map(float, row[2:2 + len(COLUMNS)]))) for name, row in read_rows(path).items()}
+-
+-
+-def read_rows(path):
+-    """{configuration: its row}: the rows of an all_results.csv, as text."""
+     with open(path) as f:
+-        return {row[0]: row for row in list(csv.reader(f))[1:]}
++        rows = list(csv.reader(f))[1:]
++    return {row[0]: dict(zip(COLUMNS, map(float, row[2:2 + len(COLUMNS)]))) for row in rows}
+ 
+ 
+ def summary(scores, path):
+@@ -413,16 +357,10 @@ def main(argv=None):
+     if args.context is not None and (args.context % P or not 0 < args.context <= backbone.window * P):
+         raise SystemExit(f"--context: a multiple of {P} values, 1 to {backbone.window} patches (the training window of "
+                          "the backbone)")
+-    joint = args.mode == "multivariate"
+-    if joint and (head is None or not (isinstance(backbone, M.TimestralBackbone) and backbone.query_tokens)):
+-        raise SystemExit("--mode multivariate needs --head and a Timestral backbone with the query tokens")
+-    if args.copy_from and not joint:
+-        raise SystemExit("--copy-from needs --mode multivariate")
+-    copies = read_rows(args.copy_from) if args.copy_from else {}
+     os.environ["GIFT_EVAL"] = args.data   # the library reads its folder from this variable
+     fast_gluonts()
+     os.makedirs(args.out, exist_ok=True)
+-    check_context(args.out, args.context or backbone.window * P, args.resume, args.mode)
++    check_context(args.out, args.context or backbone.window * P, args.resume)
+     path = os.path.join(args.out, "all_results.csv")
+     scores = read_scores(path) if args.resume and os.path.exists(path) else {}
+     with open(path, "a" if scores else "w", newline="") as f:
+@@ -435,18 +373,9 @@ def main(argv=None):
+             name, key = config_name(dataset_name, term)
+             if name in scores:      # --resume: scored before
+                 continue
+-            whole = Dataset(name=dataset_name, term=term, to_univariate=False)
+-            multivariate = whole.target_dim > 1
+-            rows = whole.target_dim + whole.past_feat_dynamic_real_dim
+-            if joint and rows == 1 and name in copies:   # the score of the univariate protocol
+-                scores[name] = dict(zip(COLUMNS, map(float, copies[name][2:2 + len(COLUMNS)])))
+-                writer.writerow(copies[name])
+-                print(f"{name:<45} MASE={scores[name]['MASE[0.5]']:8.4f}  (copied)", flush=True)
+-                continue
+-            joint_rows = rows if joint and rows > 1 else 0
+-            dataset = whole if joint_rows else Dataset(name=dataset_name, term=term, to_univariate=multivariate)
+-            forecaster = Forecaster(backbone, head, dataset.prediction_length, dataset.freq, device, args.context,
+-                                    joint_rows)
++            multivariate = Dataset(name=dataset_name, term=term, to_univariate=False).target_dim > 1
++            dataset = Dataset(name=dataset_name, term=term, to_univariate=multivariate)
++            forecaster = Forecaster(backbone, head, dataset.prediction_length, dataset.freq, device, args.context)
+             res = evaluate_model(forecaster, test_data=dataset.test_data, metrics=METRICS,
+                                  batch_size=512, axis=None, mask_invalid_label=True,
+                                  allow_nan_forecast=False, seasonality=get_seasonality(dataset.freq))
+diff --git a/timestral_blocks.py b/timestral_blocks.py
+index baa2d7f7..1888ce33 100644
+--- a/timestral_blocks.py
++++ b/timestral_blocks.py
+@@ -74,11 +74,9 @@ def rotate(x, cos, sin):
+ 
+ class Attention(nn.Module):
+     """The attention of Timestral with the sigmoid gate (timestral layers.py, Attention). The time attention reads
+-    the keys of its mask, with RoPE. The variate attention reads the rows of the same series, at the same token,
+-    with no RoPE. With no variate mask, each channel of our rows is a series of its own (to_rows of
+-    timestral-reproduction), thus a variate attention reads its own row: its output is the gated value of the token.
+-    With a variate mask (--covariates, ``variate_mask``), it reads the rows of the mask. ``qk_norm``: our RMSNorm of
+-    Q and K on each head."""
++    the keys of its mask, with RoPE. The variate attention reads the rows of the same series. Each channel of our
++    rows is a series of its own (to_rows of timestral-reproduction), thus a variate attention reads its own row: its
++    output is the gated value of the token. ``qk_norm``: our RMSNorm of Q and K on each head."""
+ 
+     def __init__(self, width, heads, is_time=True, qk_norm=False):
+         super().__init__()
+@@ -90,17 +88,12 @@ class Attention(nn.Module):
+         self.k_norm = nn.RMSNorm(width // heads) if qk_norm else None
+ 
+     def forward(self, x, mask, cos, sin, scale=None, dropout=0.0):
+-        """x [N, S, H], mask (True: can read) -> [N, S, H]. The time attention: mask [N, S, S]. The variate
+-        attention: mask [S, N, N] (variate_mask), or None. The layout of wQKV is (q k v, head size, heads), as in the
+-        weights of Timestral."""
++        """x [N, S, H], mask [N, S, S] (True: can read) -> [N, S, H]. The layout of wQKV is (q k v, head size, heads),
++        as in the weights of Timestral."""
+         N, S, width = x.shape
+         q, k, v = self.wQKV(x).reshape(N, S, 3, width // self.heads, self.heads).permute(2, 0, 1, 4, 3).unbind(0)
+-        if not self.is_time and mask is None:
++        if not self.is_time:
+             out = v.reshape(N, S, width)
+-        elif not self.is_time:   # over the rows at each token: [S, heads, N, head size]
+-            q, k, v = (t.permute(1, 2, 0, 3).contiguous() for t in (q, k, v))
+-            out = F.scaled_dot_product_attention(q, k, v, attn_mask=mask[:, None], dropout_p=dropout, scale=scale)
+-            out = out.permute(2, 0, 1, 3).reshape(N, S, width)
+         else:
+             # A stride of 1 on the head size, as in Timestral (layers.py, Attention._qkv): the fused kernels of
+             # scaled_dot_product_attention need it. Without it, the math kernel runs and keeps the attention weights.
+@@ -183,10 +176,9 @@ class TimestralLayer(nn.Module):
+         out = self.dropout(out)
+         return out if self.branch_scale is None else out * self.branch_scale
+ 
+-    def forward(self, x, mask, cos, sin, n_ctx=None, variate_mask=None):
++    def forward(self, x, mask, cos, sin, n_ctx=None):
+         """x [N, S, H], mask [N, S, S]. The first ``n_ctx`` tokens are the context stream, the others the query
+-        stream (None: all are context). ``variate_mask`` [S, N, N] (variate_mask): the rows that the variate
+-        attention reads at each token. None: each row is a series of its own."""
++        stream (None: all are context)."""
+         with torch.amp.autocast("cuda", enabled=False):
+             x = x.float()
+             for norm, attn in zip(self.attn_norms, self.attns):
+@@ -194,8 +186,7 @@ class TimestralLayer(nn.Module):
+                 if attn.is_time and self.time_conv is not None:
+                     y = masked_conv(x, self.time_conv.weight.float(), mask, n_ctx)
+                 with autocast(self.dtype):
+-                    out = attn(norm(y), mask if attn.is_time else variate_mask, cos, sin, self.attn_scale,
+-                               self.p if self.training else 0.0)
++                    out = attn(norm(y), mask, cos, sin, self.attn_scale, self.p if self.training else 0.0)
+                 out = out.float()
+                 if attn.is_time and self.attn_out_rms is not None:
+                     out = self.attn_out_rms(out)
+@@ -247,41 +238,6 @@ def masked_conv(x, weight, mask, n_ctx=None):
+ 
+ # ----------------------------------------------------------------------------- the masks and the forecast blocks
+ 
+-# The roles of the rows of --covariates (timestral model.py): a target, or a past covariate. data.py gives them.
+-ROLE_TARGET, ROLE_PAST_COV = 0, 1
+-
+-
+-def variate_firewall(roles):
+-    """[N, N]: True where the row of the query may not read the row of the key: a past covariate row reads no target
+-    row (timestral masks.py, variate_firewall with target_rows). ``roles`` [N]."""
+-    target = roles == ROLE_TARGET
+-    return ~target[:, None] & target[None, :]
+-
+-
+-def variate_mask(group_ids, roles, valid, n_query=0, query_keys=None):
+-    """[T + n_query, N, N]: True where the row of the query can read the row of the key at a token. A row reads the
+-    rows of its series (``group_ids`` [N]), behind the firewall (``roles`` [N]). At a context token, the key row must
+-    be a valid key (``valid`` [N, T]). At a query token, the key row must be in ``query_keys`` [N, n_query]
+-    (reading_queries), or each row with None. The diagonal is always open (timestral masks.py,
+-    build_two_stream_variate_mask)."""
+-    N = valid.shape[0]
+-    allowed = (group_ids[:, None] == group_ids[None, :]) & ~variate_firewall(roles)
+-    query_keys = valid.new_ones(N, n_query) if query_keys is None else query_keys
+-    keys = torch.cat([valid, query_keys], dim=1).transpose(0, 1)
+-    eye = torch.eye(N, dtype=torch.bool, device=valid.device)
+-    return (allowed[None] & keys[:, None, :]) | eye[None]
+-
+-
+-def reading_queries(anchor, active, valid):
+-    """[N, T]: the query tokens in a block (``active``) that read a valid key of their row before their block
+-    (``anchor``, ``valid`` [N, T]). With --covariates, a row that starts after its series has query tokens that read
+-    no real value: no context, and a past covariate reads no target. forecast_query is 0 at init, thus such a token
+-    stays 0, and each RMSNorm of 0 multiplies its gradient by 1 / sqrt(NORM_EPS). Thus no loss and no variate
+-    attention reads it (contrastive-forecasting#513, an inf AdamW state of forecast_query)."""
+-    before = torch.cat([valid.new_zeros(valid.shape[0], 1), valid[:, :-1]], dim=1).cummax(dim=1).values
+-    return active & before.gather(1, anchor)
+-
+-
+ def key_validity(pad):
+     """[N, T]: a patch is a key from the first patch with a real value on (timestral masks.py,
+     compute_enc_key_validity with attend_missing_patches). ``pad`` [N, T]: the patches of left padding."""
+diff --git a/train_head.py b/train_head.py
+index 01ba17f1..f675be90 100644
+--- a/train_head.py
++++ b/train_head.py
+@@ -69,13 +69,8 @@ def parse_args(argv=None):
+     p.add_argument("--save-every", type=int, default=5000)
+     p.add_argument("--log-every", type=int, default=500)
+     p.add_argument("--resume", help="a numbered save; its _optimizer.pth must exist")
+-    p.add_argument("--data-root", help="a local copy of GiftEvalPretrain that the stream reads in place of the Hub "
+-                                       "(README.md gives the download)")
++    p.add_argument("--data-root", help="a local copy of GiftEvalPretrain (tests)")
+     p.add_argument("--data-index", help="the record-batch index of --data-root")
+-    p.add_argument("--covariates", action="store_true",
+-                   help="a backbone of train.py --covariates: the stream of whole draws (data.real_draw_batches), "
+-                        "the rows of a series in one pass of the backbone with its masks, and the pinball loss of the "
+-                        "target rows only")
+     p.add_argument("--compile", choices=("true", "false"), default="true",
+                    help="on a GPU: torch.compile of the resblock or linear head and of the layers of a Timestral "
+                         "backbone (true), with their numbers to the rounding of the pass. The first steps compile for "
+@@ -227,17 +222,15 @@ def normalise(backbone, x):
+ 
+ 
+ @torch.no_grad()
+-def frozen_latents(backbone, x_norm, freq_ids, seas_ids, rows, pad_mask=None, series=None):
++def frozen_latents(backbone, x_norm, freq_ids, seas_ids, rows, pad_mask=None):
+     """(f, h) [B, T, H]: the forecast and the encoder latents of the frozen backbone (one
+     channel), in passes of ``rows`` windows. ``pad_mask`` [B, T_raw, 1]: the left padding. f is
+-    None with the query tokens. ``series`` (--covariates): the M.Series of the rows, in one pass,
+-    so that the rows of a series read each other."""
+-    passes, rows = [], len(x_norm) if series is not None else rows
++    None with the query tokens."""
++    passes = []
+     for i in range(0, len(x_norm), rows):
+         pad = None if pad_mask is None else pad_mask[i:i + rows]
+         xr = backbone.inputs(x_norm[i:i + rows], freq_ids[i:i + rows], seas_ids[i:i + rows], pad=pad)
+-        patch_pad = None if pad is None else M.patch_padding(pad, P)
+-        passes.append(backbone(xr, patch_pad) if series is None else backbone(xr, patch_pad, series))
++        passes.append(backbone(xr, None if pad is None else M.patch_padding(pad, P)))
+     h = torch.cat([h[:, :, 0] for _, h, _ in passes])
+     return None if backbone.query_tokens else torch.cat([f[:, :, 0] for f, _, _ in passes]), h
+ 
+@@ -256,18 +249,13 @@ def forecast_copies(backbone, f, h, pad, depth):
+ 
+ 
+ @torch.no_grad()
+-def query_pass(backbone, h, pad, x, x_norm, keep, first=None, series=None):
++def query_pass(backbone, h, pad, x, x_norm, keep, first=None):
+     """([q], [(values, keep)]): one pass of random forecast blocks of the frozen backbone with the
+     query tokens, as in its training (TimestralBackbone.tiled_queries). q [B, T, H]: the query token
+     of each patch, which the head decodes into the values of its patch (query_targets). ``pad``
+-    [B, T, 1]: the patches of left padding. ``first``: a HostCopy of M.first_patches.
+-    ``series`` (--covariates): the rows of a series share their blocks, and the loss reads the
+-    target rows only."""
+-    q, anchor, active = backbone.tiled_queries(h, pad[:, :, 0], first, series)
+-    values, kept = query_targets(backbone.rev_norm, x, x_norm, keep, anchor, active)
+-    if series is not None:
+-        kept = kept & ~series.covariate()[:, None, None]
+-    return [q], [(values, kept)]
++    [B, T, 1]: the patches of left padding. ``first``: a HostCopy of their first real patches."""
++    q, anchor, active = backbone.tiled_queries(h, pad[:, :, 0], first)
++    return [q], [query_targets(backbone.rev_norm, x, x_norm, keep, anchor, active)]
+ 
+ 
+ def query_targets(norm, x, x_norm, keep, anchor, active):
+@@ -386,8 +374,6 @@ def main(argv=None):
+     if args.head == "attention" and backbone.query_tokens:
+         raise SystemExit("--head attention reads the forecasts of our forecaster: a backbone with query tokens "
+                          "trains --head resblock or --head linear")
+-    if args.covariates and not (backbone.arch == "timestral" and backbone.query_tokens):
+-        raise SystemExit("--covariates needs a Timestral backbone with the query tokens (train.py --covariates)")
+     depth = 0 if backbone.query_tokens else recipe["copies"]   # the query tokens: one term
+     if args.head != "attention":
+         # The paper heads of one latent took the seed again after the backbone was built, so
+@@ -409,9 +395,8 @@ def main(argv=None):
+         start = state["step"]
+         print(f"resumed {args.resume} at step {start}")
+     rows = start * args.batch_size   # the windows that the stream gave, a resume reads new ones
+-    stream = data.real_draw_batches if args.covariates else data.real_batches
+-    batches = data.prefetch(stream(args.batch_size, [args.seed, rows], args.data_index, args.data_root,
+-                                   window=backbone.window * P), 8)
++    batches = data.prefetch(data.real_batches(args.batch_size, [args.seed, rows], args.data_index,
++                                              args.data_root, window=backbone.window * P), 8)
+     os.makedirs(args.save_dir, exist_ok=True)
+     name = run_name(args.save_dir, args.run_name or f"{os.path.basename(args.backbone)[:-4]}_{args.head}")
+     log = open(os.path.join(args.save_dir, f"{name}_losses.csv"), "w", newline="")
+@@ -425,20 +410,18 @@ def main(argv=None):
+         for g in opt.param_groups:
+             g["lr"] = recipe["lr"] * lr_scale(step - 1, recipe, args.steps)
+         opt.zero_grad()
+-        batch = next(batches)
+-        x, freq_ids, seas_ids = (M.to_device(t, device) for t in batch[:3])
+-        series = M.Series(*batch[3:], device) if args.covariates else None
++        x, freq_ids, seas_ids = (M.to_device(t, device) for t in next(batches))
+         rows += args.batch_size
+         with torch.no_grad():
+             x_norm, keep = normalise(backbone, x)
+             pad_mask = backbone.rev_norm.pad_mask
+             pad = M.patch_padding(pad_mask, P)
+             # The CPU draws the forecast blocks from the first real patches: their copy starts before the pass.
+-            first = M.HostCopy(M.first_patches(pad[:, :, 0], series)) if backbone.query_tokens else None
++            first = M.HostCopy(TB.first_real(pad[:, :, 0])) if backbone.query_tokens else None
+             f, h = frozen_latents(backbone, x_norm, freq_ids, seas_ids,
+-                                  len(x) if args.head == "attention" else PASS_ROWS, pad_mask, series)
++                                  len(x) if args.head == "attention" else PASS_ROWS, pad_mask)
+             if backbone.query_tokens:
+-                copies, targets = query_pass(backbone, h, pad, x, x_norm, keep, first, series)
++                copies, targets = query_pass(backbone, h, pad, x, x_norm, keep, first)
+             else:
+                 targets = copy_targets(backbone.rev_norm, x, depth, x_norm, keep)
+                 copies = forecast_copies(backbone, f, h, pad, depth)

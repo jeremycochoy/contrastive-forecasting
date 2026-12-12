@@ -1,0 +1,1 @@
+2026-12-11T16:32:48Z stop file /home/jupyter/cf_runs/cf-513/logs/stop_pull_timestral_w8192_align_rep1c_synth written: the puller of cf-513p ends at its next check (about 16:42 UTC) with no S3 copy, until the choice between cf-513p and a 5090 (the orchestrator, 16:3x UTC: 'copy nothing of cf-513p to S3 (a test start)')

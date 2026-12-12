@@ -74,9 +74,11 @@ def rotate(x, cos, sin):
 
 class Attention(nn.Module):
     """The attention of Timestral with the sigmoid gate (timestral layers.py, Attention). The time attention reads
-    the keys of its mask, with RoPE. The variate attention reads the rows of the same series. Each channel of our
-    rows is a series of its own (to_rows of timestral-reproduction), thus a variate attention reads its own row: its
-    output is the gated value of the token. ``qk_norm``: our RMSNorm of Q and K on each head."""
+    the keys of its mask, with RoPE. The variate attention reads the rows of the same series, at the same token,
+    with no RoPE. With no variate mask, each channel of our rows is a series of its own (to_rows of
+    timestral-reproduction), thus a variate attention reads its own row: its output is the gated value of the token.
+    With a variate mask (--covariates, ``variate_mask``), it reads the rows of the mask. ``qk_norm``: our RMSNorm of
+    Q and K on each head."""
 
     def __init__(self, width, heads, is_time=True, qk_norm=False):
         super().__init__()
@@ -88,12 +90,17 @@ class Attention(nn.Module):
         self.k_norm = nn.RMSNorm(width // heads) if qk_norm else None
 
     def forward(self, x, mask, cos, sin, scale=None, dropout=0.0):
-        """x [N, S, H], mask [N, S, S] (True: can read) -> [N, S, H]. The layout of wQKV is (q k v, head size, heads),
-        as in the weights of Timestral."""
+        """x [N, S, H], mask (True: can read) -> [N, S, H]. The time attention: mask [N, S, S]. The variate
+        attention: mask [S, N, N] (variate_mask), or None. The layout of wQKV is (q k v, head size, heads), as in the
+        weights of Timestral."""
         N, S, width = x.shape
         q, k, v = self.wQKV(x).reshape(N, S, 3, width // self.heads, self.heads).permute(2, 0, 1, 4, 3).unbind(0)
-        if not self.is_time:
+        if not self.is_time and mask is None:
             out = v.reshape(N, S, width)
+        elif not self.is_time:   # over the rows at each token: [S, heads, N, head size]
+            q, k, v = (t.permute(1, 2, 0, 3).contiguous() for t in (q, k, v))
+            out = F.scaled_dot_product_attention(q, k, v, attn_mask=mask[:, None], dropout_p=dropout, scale=scale)
+            out = out.permute(2, 0, 1, 3).reshape(N, S, width)
         else:
             # A stride of 1 on the head size, as in Timestral (layers.py, Attention._qkv): the fused kernels of
             # scaled_dot_product_attention need it. Without it, the math kernel runs and keeps the attention weights.
@@ -176,9 +183,10 @@ class TimestralLayer(nn.Module):
         out = self.dropout(out)
         return out if self.branch_scale is None else out * self.branch_scale
 
-    def forward(self, x, mask, cos, sin, n_ctx=None):
+    def forward(self, x, mask, cos, sin, n_ctx=None, variate_mask=None):
         """x [N, S, H], mask [N, S, S]. The first ``n_ctx`` tokens are the context stream, the others the query
-        stream (None: all are context)."""
+        stream (None: all are context). ``variate_mask`` [S, N, N] (variate_mask): the rows that the variate
+        attention reads at each token. None: each row is a series of its own."""
         with torch.amp.autocast("cuda", enabled=False):
             x = x.float()
             for norm, attn in zip(self.attn_norms, self.attns):
@@ -186,7 +194,8 @@ class TimestralLayer(nn.Module):
                 if attn.is_time and self.time_conv is not None:
                     y = masked_conv(x, self.time_conv.weight.float(), mask, n_ctx)
                 with autocast(self.dtype):
-                    out = attn(norm(y), mask, cos, sin, self.attn_scale, self.p if self.training else 0.0)
+                    out = attn(norm(y), mask if attn.is_time else variate_mask, cos, sin, self.attn_scale,
+                               self.p if self.training else 0.0)
                 out = out.float()
                 if attn.is_time and self.attn_out_rms is not None:
                     out = self.attn_out_rms(out)
@@ -237,6 +246,41 @@ def masked_conv(x, weight, mask, n_ctx=None):
 
 
 # ----------------------------------------------------------------------------- the masks and the forecast blocks
+
+# The roles of the rows of --covariates (timestral model.py): a target, or a past covariate. data.py gives them.
+ROLE_TARGET, ROLE_PAST_COV = 0, 1
+
+
+def variate_firewall(roles):
+    """[N, N]: True where the row of the query may not read the row of the key: a past covariate row reads no target
+    row (timestral masks.py, variate_firewall with target_rows). ``roles`` [N]."""
+    target = roles == ROLE_TARGET
+    return ~target[:, None] & target[None, :]
+
+
+def variate_mask(group_ids, roles, valid, n_query=0, query_keys=None):
+    """[T + n_query, N, N]: True where the row of the query can read the row of the key at a token. A row reads the
+    rows of its series (``group_ids`` [N]), behind the firewall (``roles`` [N]). At a context token, the key row must
+    be a valid key (``valid`` [N, T]). At a query token, the key row must be in ``query_keys`` [N, n_query]
+    (reading_queries), or each row with None. The diagonal is always open (timestral masks.py,
+    build_two_stream_variate_mask)."""
+    N = valid.shape[0]
+    allowed = (group_ids[:, None] == group_ids[None, :]) & ~variate_firewall(roles)
+    query_keys = valid.new_ones(N, n_query) if query_keys is None else query_keys
+    keys = torch.cat([valid, query_keys], dim=1).transpose(0, 1)
+    eye = torch.eye(N, dtype=torch.bool, device=valid.device)
+    return (allowed[None] & keys[:, None, :]) | eye[None]
+
+
+def reading_queries(anchor, active, valid):
+    """[N, T]: the query tokens in a block (``active``) that read a valid key of their row before their block
+    (``anchor``, ``valid`` [N, T]). With --covariates, a row that starts after its series has query tokens that read
+    no real value: no context, and a past covariate reads no target. forecast_query is 0 at init, thus such a token
+    stays 0, and each RMSNorm of 0 multiplies its gradient by 1 / sqrt(NORM_EPS). Thus no loss and no variate
+    attention reads it (contrastive-forecasting#513, an inf AdamW state of forecast_query)."""
+    before = torch.cat([valid.new_zeros(valid.shape[0], 1), valid[:, :-1]], dim=1).cummax(dim=1).values
+    return active & before.gather(1, anchor)
+
 
 def key_validity(pad):
     """[N, T]: a patch is a key from the first patch with a real value on (timestral masks.py,

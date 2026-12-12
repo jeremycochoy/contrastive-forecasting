@@ -1,0 +1,140 @@
+2026-12-11T17:00:01Z run.sh: python3 /workspace/cf513/code_5642826f/train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule constant --window 8192 --arma-ratio 0.015625 --composite-ratio 0.4921875 --crossfade-ratio 0.4921875 --seed 0 --steps 320000 --run-name timestral_w8192_align_rep1c_synth  (threads 4, Hub token: yes)
+timestral_w8192_align_rep1c_synth: 17,990,475 parameters, 320000 steps of 0 real + 4 forked ARMA + 126 composite + 126 crossfade + 0 triplet rows of 8192 values, loss align
+[    200] loss=85.8476  lr=2e-05  0.97 steps/s  step=1029ms  ETA 91.5h
+  -> saved checkpoints/timestral_w8192_align_rep1c_synth_0k.pth
+[    400] loss=71.7198  lr=4e-05  1.01 steps/s  step=985ms  ETA 87.5h
+[    600] loss=64.6990  lr=6e-05  1.02 steps/s  step=985ms  ETA 87.4h
+[    800] loss=61.3134  lr=8e-05  1.02 steps/s  step=985ms  ETA 87.3h
+[   1000] loss=61.5321  lr=0.0001  1.02 steps/s  step=985ms  ETA 87.3h
+  -> saved checkpoints/timestral_w8192_align_rep1c_synth_1k.pth
+[   1200] loss=57.6892  lr=0.00012  1.01 steps/s  step=985ms  ETA 87.3h
+[   1400] loss=55.4975  lr=0.00014  1.02 steps/s  step=985ms  ETA 87.2h
+[   1600] loss=53.6702  lr=0.00016  1.02 steps/s  step=985ms  ETA 87.1h
+[   1800] loss=54.4956  lr=0.00018  1.02 steps/s  step=985ms  ETA 87.1h
+[   2000] loss=51.1285  lr=0.0002  1.02 steps/s  step=985ms  ETA 87.0h
+[   2200] loss=50.2855  lr=0.00022  1.02 steps/s  step=985ms  ETA 87.0h
+[   2400] loss=50.2541  lr=0.00024  1.02 steps/s  step=985ms  ETA 86.9h
+[   2600] loss=46.8630  lr=0.00026  1.02 steps/s  step=985ms  ETA 86.9h
+[   2800] loss=46.2994  lr=0.00028  1.01 steps/s  step=985ms  ETA 86.8h
+[   3000] loss=47.4030  lr=0.0003  1.02 steps/s  step=985ms  ETA 86.7h
+[   3200] loss=44.4877  lr=0.00032  1.02 steps/s  step=985ms  ETA 86.7h
+[   3400] loss=42.6411  lr=0.00034  1.02 steps/s  step=985ms  ETA 86.6h
+[   3600] loss=44.8388  lr=0.00036  1.02 steps/s  step=985ms  ETA 86.6h
+[   3800] loss=46.0373  lr=0.00038  1.02 steps/s  step=985ms  ETA 86.5h
+[   4000] loss=44.0515  lr=0.0004  1.01 steps/s  step=985ms  ETA 86.5h
+[   4200] loss=44.0917  lr=0.00042  1.02 steps/s  step=985ms  ETA 86.4h
+[   4400] loss=41.9141  lr=0.00044  1.01 steps/s  step=985ms  ETA 86.4h
+[   4600] loss=42.4688  lr=0.00046  1.01 steps/s  step=985ms  ETA 86.3h
+[   4800] loss=45.0880  lr=0.00048  1.02 steps/s  step=985ms  ETA 86.3h
+[   5000] loss=42.3397  lr=0.0005  1.02 steps/s  step=985ms  ETA 86.2h
+  -> saved checkpoints/timestral_w8192_align_rep1c_synth_5k.pth
+[   5200] loss=45.1528  lr=0.00052  1.01 steps/s  step=985ms  ETA 86.2h
+[   5400] loss=43.8686  lr=0.00054  1.01 steps/s  step=986ms  ETA 86.1h
+[   5600] loss=43.8893  lr=0.00056  1.01 steps/s  step=985ms  ETA 86.1h
+[   5800] loss=45.8612  lr=0.00058  1.01 steps/s  step=985ms  ETA 86.0h
+[   6000] loss=45.0760  lr=0.0006  1.01 steps/s  step=985ms  ETA 85.9h
+[   6200] loss=41.6607  lr=0.00062  1.01 steps/s  step=985ms  ETA 85.9h
+[   6400] loss=41.1289  lr=0.00064  1.02 steps/s  step=985ms  ETA 85.8h
+[   6600] loss=44.9975  lr=0.00066  1.01 steps/s  step=985ms  ETA 85.8h
+[   6800] loss=43.3174  lr=0.00068  1.01 steps/s  step=985ms  ETA 85.7h
+[   7000] loss=43.5632  lr=0.0007  1.01 steps/s  step=985ms  ETA 85.7h
+[   7200] loss=44.6369  lr=0.00072  1.01 steps/s  step=985ms  ETA 85.6h
+[   7400] loss=41.2587  lr=0.00074  1.01 steps/s  step=985ms  ETA 85.6h
+[   7600] loss=40.7999  lr=0.00076  1.01 steps/s  step=985ms  ETA 85.5h
+[   7800] loss=40.1861  lr=0.00078  1.01 steps/s  step=985ms  ETA 85.5h
+[   8000] loss=42.5567  lr=0.0008  1.01 steps/s  step=985ms  ETA 85.4h
+[   8200] loss=39.9100  lr=0.00082  1.01 steps/s  step=985ms  ETA 85.3h
+[   8400] loss=43.7922  lr=0.00084  1.01 steps/s  step=985ms  ETA 85.3h
+[   8600] loss=40.5872  lr=0.00086  1.01 steps/s  step=985ms  ETA 85.2h
+[   8800] loss=43.6687  lr=0.00088  1.01 steps/s  step=985ms  ETA 85.2h
+[   9000] loss=41.5766  lr=0.0009  1.01 steps/s  step=986ms  ETA 85.2h
+[   9200] loss=42.7978  lr=0.00092  1.01 steps/s  step=985ms  ETA 85.1h
+[   9400] loss=39.4729  lr=0.00094  1.01 steps/s  step=986ms  ETA 85.0h
+[   9600] loss=39.4818  lr=0.00096  1.01 steps/s  step=985ms  ETA 85.0h
+[   9800] loss=41.2111  lr=0.00098  1.01 steps/s  step=985ms  ETA 84.9h
+[  10000] loss=40.3570  lr=0.001  1.01 steps/s  step=985ms  ETA 84.9h
+  -> saved checkpoints/timestral_w8192_align_rep1c_synth_10k.pth
+2026-12-11T22:52:49Z run.sh: python3 /workspace/cf513/code_5642826f/train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule constant --window 8192 --arma-ratio 0.015625 --composite-ratio 0.4921875 --crossfade-ratio 0.4921875 --seed 0 --steps 320000 --run-name timestral_w8192_align_rep1c_synth --resume /workspace/cf513/timestral_w8192_align_rep1c_synth/checkpoints/timestral_w8192_align_rep1c_synth_10k.pth (threads 4, Hub token: yes)
+resumed /workspace/cf513/timestral_w8192_align_rep1c_synth/checkpoints/timestral_w8192_align_rep1c_synth_10k.pth at step 10000
+timestral_w8192_align_rep1c_synth_r2: 17,990,475 parameters, 320000 steps of 0 real + 4 forked ARMA + 126 composite + 126 crossfade + 0 triplet rows of 8192 values, loss align
+[  10200] loss=41.7138  lr=0.001  0.99 steps/s  step=1005ms  ETA 86.5h
+[  10400] loss=37.9176  lr=0.001  1.01 steps/s  step=987ms  ETA 84.9h
+[  10600] loss=39.5698  lr=0.001  1.01 steps/s  step=987ms  ETA 84.8h
+[  10800] loss=40.8013  lr=0.001  1.01 steps/s  step=987ms  ETA 84.7h
+[  11000] loss=39.7625  lr=0.001  1.01 steps/s  step=987ms  ETA 84.7h
+[  11200] loss=38.7523  lr=0.001  1.01 steps/s  step=987ms  ETA 84.6h
+[  11400] loss=38.4784  lr=0.001  1.01 steps/s  step=987ms  ETA 84.6h
+[  11600] loss=37.3410  lr=0.001  1.01 steps/s  step=987ms  ETA 84.5h
+[  11800] loss=37.9454  lr=0.001  1.01 steps/s  step=987ms  ETA 84.5h
+[  12000] loss=38.6524  lr=0.001  1.01 steps/s  step=987ms  ETA 84.4h
+[  12200] loss=36.8630  lr=0.001  1.01 steps/s  step=987ms  ETA 84.4h
+[  12400] loss=39.2852  lr=0.001  1.01 steps/s  step=987ms  ETA 84.3h
+[  12600] loss=39.2310  lr=0.001  1.01 steps/s  step=987ms  ETA 84.3h
+[  12800] loss=38.6509  lr=0.001  1.01 steps/s  step=987ms  ETA 84.2h
+[  13000] loss=37.7213  lr=0.001  1.01 steps/s  step=987ms  ETA 84.1h
+[  13200] loss=37.1322  lr=0.001  1.01 steps/s  step=987ms  ETA 84.1h
+[  13400] loss=35.1567  lr=0.001  1.01 steps/s  step=987ms  ETA 84.0h
+[  13600] loss=38.7150  lr=0.001  1.01 steps/s  step=987ms  ETA 84.0h
+[  13800] loss=35.8458  lr=0.001  1.01 steps/s  step=987ms  ETA 83.9h
+[  14000] loss=37.9618  lr=0.001  1.01 steps/s  step=987ms  ETA 83.9h
+[  14200] loss=36.1562  lr=0.001  1.01 steps/s  step=987ms  ETA 83.8h
+[  14400] loss=36.8021  lr=0.001  1.01 steps/s  step=987ms  ETA 83.8h
+[  14600] loss=36.2428  lr=0.001  1.01 steps/s  step=987ms  ETA 83.7h
+[  14800] loss=36.8249  lr=0.001  1.01 steps/s  step=987ms  ETA 83.6h
+[  15000] loss=37.6800  lr=0.001  1.01 steps/s  step=987ms  ETA 83.6h
+  -> saved checkpoints/timestral_w8192_align_rep1c_synth_r2_15k.pth
+[  15200] loss=37.9841  lr=0.001  1.01 steps/s  step=987ms  ETA 83.6h
+[  15400] loss=38.2696  lr=0.001  1.01 steps/s  step=987ms  ETA 83.5h
+[  15600] loss=38.5332  lr=0.001  1.01 steps/s  step=987ms  ETA 83.4h
+[  15800] loss=37.7486  lr=0.001  1.01 steps/s  step=987ms  ETA 83.4h
+[  16000] loss=38.7388  lr=0.001  1.01 steps/s  step=987ms  ETA 83.3h
+[  16200] loss=41.1596  lr=0.001  1.01 steps/s  step=987ms  ETA 83.3h
+[  16400] loss=38.8191  lr=0.001  1.01 steps/s  step=987ms  ETA 83.2h
+[  16600] loss=37.2163  lr=0.001  1.01 steps/s  step=987ms  ETA 83.2h
+[  16800] loss=37.3588  lr=0.001  1.01 steps/s  step=987ms  ETA 83.1h
+[  17000] loss=37.5713  lr=0.001  1.01 steps/s  step=987ms  ETA 83.0h
+[  17200] loss=39.6550  lr=0.001  1.01 steps/s  step=987ms  ETA 83.0h
+[  17400] loss=36.7460  lr=0.001  1.01 steps/s  step=987ms  ETA 82.9h
+[  17600] loss=38.5487  lr=0.001  1.01 steps/s  step=987ms  ETA 82.9h
+[  17800] loss=38.2212  lr=0.001  1.01 steps/s  step=987ms  ETA 82.8h
+[  18000] loss=36.2724  lr=0.001  1.01 steps/s  step=987ms  ETA 82.8h
+[  18200] loss=39.6151  lr=0.001  1.01 steps/s  step=987ms  ETA 82.7h
+[  18400] loss=37.5622  lr=0.001  1.01 steps/s  step=987ms  ETA 82.7h
+[  18600] loss=37.5011  lr=0.001  1.01 steps/s  step=987ms  ETA 82.6h
+[  18800] loss=36.6111  lr=0.001  1.01 steps/s  step=987ms  ETA 82.5h
+[  19000] loss=35.8279  lr=0.001  1.01 steps/s  step=987ms  ETA 82.5h
+[  19200] loss=38.7892  lr=0.001  1.01 steps/s  step=987ms  ETA 82.4h
+[  19400] loss=37.3855  lr=0.001  1.01 steps/s  step=987ms  ETA 82.4h
+[  19600] loss=42.7809  lr=0.001  1.01 steps/s  step=987ms  ETA 82.3h
+[  19800] loss=37.1199  lr=0.001  1.01 steps/s  step=987ms  ETA 82.3h
+[  20000] loss=37.2051  lr=0.001  1.01 steps/s  step=987ms  ETA 82.2h
+  -> saved checkpoints/timestral_w8192_align_rep1c_synth_r2_20k.pth
+[  20200] loss=35.7175  lr=0.001  1.01 steps/s  step=987ms  ETA 82.2h
+[  20400] loss=36.5798  lr=0.001  1.01 steps/s  step=987ms  ETA 82.1h
+[  20600] loss=39.2687  lr=0.001  1.01 steps/s  step=987ms  ETA 82.1h
+[  20800] loss=37.3552  lr=0.001  1.01 steps/s  step=987ms  ETA 82.0h
+[  21000] loss=37.2524  lr=0.001  1.01 steps/s  step=987ms  ETA 81.9h
+[  21200] loss=35.8168  lr=0.001  1.01 steps/s  step=987ms  ETA 81.9h
+[  21400] loss=38.6833  lr=0.001  1.01 steps/s  step=987ms  ETA 81.8h
+[  21600] loss=35.2890  lr=0.001  1.01 steps/s  step=987ms  ETA 81.8h
+[  21800] loss=36.3593  lr=0.001  1.01 steps/s  step=987ms  ETA 81.7h
+[  22000] loss=35.7395  lr=0.001  1.01 steps/s  step=987ms  ETA 81.7h
+[  22200] loss=36.1466  lr=0.001  1.01 steps/s  step=987ms  ETA 81.6h
+[  22400] loss=35.3429  lr=0.001  1.01 steps/s  step=987ms  ETA 81.6h
+[  22600] loss=38.0183  lr=0.001  1.01 steps/s  step=987ms  ETA 81.5h
+[  22800] loss=36.1777  lr=0.001  1.01 steps/s  step=987ms  ETA 81.4h
+[  23000] loss=37.1725  lr=0.001  1.01 steps/s  step=987ms  ETA 81.4h
+[  23200] loss=38.7344  lr=0.001  1.01 steps/s  step=987ms  ETA 81.3h
+[  23400] loss=35.3732  lr=0.001  1.01 steps/s  step=987ms  ETA 81.3h
+[  23600] loss=38.5269  lr=0.001  1.01 steps/s  step=987ms  ETA 81.2h
+[  23800] loss=36.8238  lr=0.001  1.01 steps/s  step=987ms  ETA 81.2h
+[  24000] loss=36.2148  lr=0.001  1.01 steps/s  step=987ms  ETA 81.1h
+[  24200] loss=36.9282  lr=0.001  1.01 steps/s  step=987ms  ETA 81.1h
+[  24400] loss=39.3061  lr=0.001  1.01 steps/s  step=987ms  ETA 81.0h
+[  24600] loss=37.7466  lr=0.001  1.01 steps/s  step=987ms  ETA 81.0h
+[  24800] loss=43.9163  lr=0.001  1.01 steps/s  step=987ms  ETA 80.9h
+[  25000] loss=37.6916  lr=0.001  1.01 steps/s  step=987ms  ETA 80.9h
+  -> saved checkpoints/timestral_w8192_align_rep1c_synth_r2_25k.pth
+2026-12-12T05:47:59Z run.sh: python3 /workspace/cf513/code_5642826f/train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule constant --window 8192 --arma-ratio 0.015625 --composite-ratio 0.4921875 --crossfade-ratio 0.4921875 --seed 0 --steps 320000 --run-name timestral_w8192_align_rep1c_synth --resume /workspace/cf513/timestral_w8192_align_rep1c_synth/checkpoints/timestral_w8192_align_rep1c_synth_r2_25k.pth (threads 4, Hub token: yes)
+resumed /workspace/cf513/timestral_w8192_align_rep1c_synth/checkpoints/timestral_w8192_align_rep1c_synth_r2_25k.pth at step 25000
+timestral_w8192_align_rep1c_synth_r3: 17,990,475 parameters, 320000 steps of 0 real + 4 forked ARMA + 126 composite + 126 crossfade + 0 triplet rows of 8192 values, loss align

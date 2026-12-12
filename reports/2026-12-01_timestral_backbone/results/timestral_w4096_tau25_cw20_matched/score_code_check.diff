@@ -1,0 +1,210 @@
+diff --git a/loss.py b/loss.py
+index a8bd2665..6aa6f10f 100644
+--- a/loss.py
++++ b/loss.py
+@@ -9,11 +9,8 @@ padding of the stream and the anchors whose next patch starts the statistics of
+   the other series (series, xs).
+ - The single contrastive loss: one InfoNCE fraction for each depth, with the forecast pair and
+   the representation pair in the numerator (docs of the paper, Section "joint loss"), or the
+-  forecast pair only (train.py --representation-pair false). The negatives of the anchor h_t (the
+-  h side) are the families of L_rep. The negatives of the forecast f_t (the f side) are the next
+-  forecasts (forecasts, zy) and the other rows at the same time (rows, cross-batch), as in the
+-  paper. With train.py --forecast-negatives matched, the f side has the h families of h_{t+1}
+-  with the anchor f_t: for each negative (h_{t+1}, h^T_x), the negative (f_t, h^T_x).
++  forecast pair only (train.py --representation-pair false). It adds 2 negative families: the
++  next forecasts (forecasts, zy) and the other rows at the same time (rows, cross-batch).
+ - SIGReg: the distance of the latents to an isotropic Gaussian, on random projections.
+ """
+ import math
+@@ -28,7 +25,6 @@ NEG_INF = float("-inf")
+ XS_CHUNK = 8                      # the rows of one chunk of the xs family (the paper runs)
+ H_FAMILIES = ("channels", "times", "series")
+ NEGATIVES = H_FAMILIES + ("forecasts", "rows")
+-FORECAST_NEGATIVES = ("paper", "matched")   # the f side of the contrastive fraction (train.py --forecast-negatives)
+ # "fused": the series negatives and the sums of SIGReg run the kernels of kernels.py on a GPU, with the numbers of
+ # the torch code up to the float32 rounding. "torch": the torch code below. train.py --kernels sets it.
+ KERNELS = "fused"
+@@ -58,13 +54,13 @@ def xx_lse(anchor, key, pad, tau):
+     return torch.logsumexp((sims / tau).masked_fill(drop, NEG_INF), dim=2)
+ 
+ 
+-def hh_lse(anchor, key, pad, tau, shift=0):
+-    """log sum exp over the other times l != t + shift of the series of each anchor t."""
+-    Ta, T = anchor.shape[1], key.shape[1]
++def hh_lse(anchor, key, pad, tau):
++    """log sum exp over the other times l != t of the series of each anchor."""
++    T = key.shape[1]
+     sims = torch.matmul(anchor.permute(0, 2, 1, 3), key.permute(0, 2, 3, 1))
+-    t_idx = torch.arange(Ta, device=sims.device).view(Ta, 1) + shift
++    t_idx = torch.arange(T - 1, device=sims.device).view(T - 1, 1)
+     l_idx = torch.arange(T, device=sims.device).view(1, T)
+-    drop = (l_idx == t_idx).view(1, 1, Ta, T) | pad.permute(0, 2, 1).unsqueeze(2)
++    drop = (l_idx == t_idx).view(1, 1, T - 1, T) | pad.permute(0, 2, 1).unsqueeze(2)
+     return torch.logsumexp((sims / tau).masked_fill(drop, NEG_INF), dim=3).permute(0, 2, 1)
+ 
+ 
+@@ -110,40 +106,19 @@ def cross_batch_lse(anchor, key, drop, tau):
+     return torch.logsumexp((sims / tau).masked_fill(drop, NEG_INF), dim=1)
+ 
+ 
+-def h_negatives(anchor, key, pad, tau, negatives, key_first=False, shift=0):
+-    """The kept h families of each anchor t = 0 .. Ta-1 of anchor [B, Ta, C, H], with the keys of time t + shift: a list
+-    of [B, Ta, C]. The anchors h_t: Ta = T-1, shift 0. The f side of --forecast-negatives matched (f_negatives): the
+-    anchors f_t, shift 1 + the depth."""
+-    Ta, out = anchor.shape[1], []
+-    pad_x, key_x = pad[:, shift:shift + Ta], key[:, shift:shift + Ta]
++def h_negatives(anchor, key, pad, tau, negatives, key_first=False):
++    """The kept h families of each anchor h_t, t = 0 .. T-2: a list of [B, T-1, C]."""
++    pad_x, out = pad[:, :-1], []
+     if "channels" in negatives:
+-        a, k = (key_x, anchor) if key_first else (anchor, key_x)
++        a, k = (key[:, :-1], anchor) if key_first else (anchor, key[:, :-1])
+         out.append(xx_lse(a, k, pad_x, tau))
+     if "times" in negatives:
+-        out.append(hh_lse(anchor, key, pad, tau, shift))
++        out.append(hh_lse(anchor, key, pad, tau))
+     if "series" in negatives:
+         out.append(xs_lse(anchor, key, pad, tau))
+     return out
+ 
+ 
+-def f_negatives(fore, anchor, key, pad, pad_f, tau, negatives, depth=0, matched=False):
+-    """The kept f families of each anchor f_t of depth j, t = 0 .. T-2-j: a list of [B, T-1-j, C]. ``fore`` [B, T-j, C,
+-    H]: the unit forecasts of depth j. ``anchor``: fore[:, :-1], the view of the forecast pair of the caller (one view:
+-    the backward sums its gradients in the order of the paper code). ``key`` [B, T, C, H]: the unit keys of the
+-    teacher. ``pad_f`` [B, T-j, C]: pad and the anchors with no forecast. The paper: the next forecasts f_{t+1}
+-    (forecasts) and the keys h^T_{t+1+j} of the other rows (rows). ``matched`` (train.py --forecast-negatives matched):
+-    the h families of h_{t+1+j} with the anchor f_t, thus the positive key h^T_{t+1+j} is out. The keys of rows are in
+-    its series family, and the forecasts are no h,h pair: thus it has no forecasts and no rows family."""
+-    out = []
+-    if matched:
+-        return h_negatives(anchor, key, pad, tau, negatives, key_first=True, shift=1 + depth)
+-    if "forecasts" in negatives:
+-        out.append(zy_lse(fore[:, 1:], anchor, pad_f[:, 1:], tau))
+-    if "rows" in negatives:
+-        out.append(cross_batch_lse(anchor, key[:, 1 + depth:], pad[:, 1 + depth:], tau))
+-    return out
+-
+-
+ # ----------------------------------------------------------------------------- the terms
+ 
+ def rep_loss(h, teacher, pad, tau=1.0, negatives=NEGATIVES):
+@@ -166,11 +141,10 @@ def align_loss(f, teacher, pad):
+ 
+ 
+ def contrastive_losses(f, h, teacher, rollout, pad, tau=0.3, negatives=NEGATIVES, no_forecast=None, rep_pair=True,
+-                       return_floor=False, matched=False):
++                       return_floor=False):
+     """The single contrastive loss: [L_0, .., L_k], one fraction for each depth. The
+     positives: the forecast pair (f^(j)_t, h^T_{t+1+j}) and, if ``rep_pair``, the representation pair
+-    (h_t, h^T_t). The negatives: the kept families of NEGATIVES, of the h side (h_negatives) and of
+-    the f side (f_negatives, ``matched``). ``no_forecast`` [B, T, C]: the
++    (h_t, h^T_t). The negatives: the kept families of NEGATIVES. ``no_forecast`` [B, T, C]: the
+     anchors t with no forecast f_t, for an f with no rollout (the query tokens), or None.
+     ``return_floor``: also return the floor of L_0 and its negatives part (floor_parts)."""
+     anchor_h = F.normalize(h, p=2, dim=-1)[:, :-1]
+@@ -189,39 +163,26 @@ def contrastive_losses(f, h, teacher, rollout, pad, tau=0.3, negatives=NEGATIVES
+         steps = anchor.shape[1]
+         log_f = cos(key[:, 1:], anchor) / tau
+         pos = torch.stack([log_f, log_rep[:, :steps]]) if rep_pair else log_f.unsqueeze(0)
+-        sides = (f_negatives(fore, anchor, teacher, pad, pad_f, tau, negatives, j, matched),
+-                 [n[:, :steps] for n in log_neg_h])
+-        negs = torch.logsumexp(torch.stack(sides[1] + sides[0]), dim=0).masked_fill(drop, NEG_INF)
++        negs = [n[:, :steps] for n in log_neg_h]
++        if "forecasts" in negatives:
++            negs.append(zy_lse(fore[:, 1:], anchor, pad_f[:, 1:], tau))
++        if "rows" in negatives:
++            negs.append(cross_batch_lse(anchor, key[:, 1:], pad_h[:, 1:], tau))
++        negs = torch.logsumexp(torch.stack(negs), dim=0).masked_fill(drop, NEG_INF)
+         total = torch.logsumexp(negs, dim=0, keepdim=True)
+         log_denom = torch.logsumexp(torch.cat([pos, total.expand_as(log_f).unsqueeze(0)]), dim=0)
+         copies.append(masked_mean(log_denom - torch.logsumexp(pos, dim=0), ~drop))
+         if j == 0 and return_floor:
+-            counts = negative_counts(pad, pad_f, negatives, matched)
+-            floor = floor_parts(log_denom, ~drop, counts, sides, len(pos), tau)
++            floor = floor_parts(log_denom, ~drop, negative_counts(pad, pad_f, negatives), len(pos), tau)
+     return (copies, floor) if return_floor else copies
+ 
+ 
+-def negative_counts(pad, pad_f, negatives=NEGATIVES, matched=False):
+-    """(the f side, the h side), each [B, T-1, C]: the count of the negatives of each anchor t of the fraction of depth
+-    0, in the kept families, with the masks of f_negatives (``matched``) and h_negatives (key_first). ``pad_f``: pad and
+-    the anchors with no forecast. The counts come from the masks only, thus the GPU does almost no work and no step
+-    waits for it."""
++def negative_counts(pad, pad_f, negatives=NEGATIVES):
++    """[B, T-1, C]: the count of the negatives of each anchor t of the fraction of depth 0, in the kept families, with
++    the masks of h_negatives (key_first), zy_lse and cross_batch_lse. ``pad_f``: pad and the anchors with no forecast.
++    The counts come from the masks only, thus the GPU does almost no work and no step waits for it."""
+     real, real_f = (~pad).long(), (~pad_f).long()
+-    times = real.sum(1, keepdim=True)      # [B, 1, C]: the real times of each series
+-    count_h = h_counts(real[:, :-1], times, negatives)
+-    if matched:
+-        return h_counts(real[:, 1:], times, negatives), count_h
+-    count_f = torch.zeros_like(count_h)
+-    if "forecasts" in negatives:
+-        count_f = count_f + real_f[:, 1:].sum(2, keepdim=True)
+-    if "rows" in negatives:
+-        count_f = count_f + real[:, 1:].sum(0, keepdim=True) - real[:, 1:]
+-    return count_f, count_h
+-
+-
+-def h_counts(real_x, times, negatives):
+-    """[B, T-1, C]: the count of the h families of each anchor. ``real_x``: the real keys at the time of the keys of
+-    the anchor (h_t: t, the matched f_t: t + 1). ``times`` [B, 1, C]: the real times of each series."""
++    real_x, times = real[:, :-1], real.sum(1, keepdim=True)      # times [B, 1, C]: the real times of each series
+     count = torch.zeros_like(real_x)
+     if "channels" in negatives:
+         count = count + real_x * (real_x.sum(2, keepdim=True) - 1)
+@@ -229,38 +190,25 @@ def h_counts(real_x, times, negatives):
+         count = count + times - real_x
+     if "series" in negatives:
+         count = count + times.sum(0, keepdim=True) - times
++    if "forecasts" in negatives:
++        count = count + real_f[:, 1:].sum(2, keepdim=True)
++    if "rows" in negatives:
++        count = count + real[:, 1:].sum(0, keepdim=True) - real[:, 1:]
+     return count
+ 
+ 
+-def floor_parts(log_denom, keep, counts, sides, positives, tau):
+-    """The parts of the negatives of a fraction, for the losses CSV only (no gradient). K: the count of the negatives
+-    of an anchor, the sum of ``counts`` (negative_counts: the f side and the h side) over the kept anchors of its time
+-    and channel, as the denominator pools them. P: ``positives``, the count of the positive pairs. l_floor: the mean of
+-    the fraction with each positive pair at cosine 1 and each negative at cosine 0, log(1 + K e^(-1/tau) / P).
+-    gap_negatives: the mean of log_denom - log(P e^(1/tau) + K), the negatives above the floor. Thus the fraction is
+-    l_floor + gap_negatives + the gap of the numerator to its maximum (gap_forecast + gap_latent of positive_parts).
+-    k_f and k_h: the means of the pooled counts of the 2 sides, thus K = k_f + k_h. negatives_f and negatives_h: l_floor
+-    + gap_negatives, split by the share of each side in the pooled sum of the negatives. ``sides``: the log sum exp of
+-    the families of each side (f_negatives, h_negatives)."""
++def floor_parts(log_denom, keep, counts, positives, tau):
++    """The 2 parts of the negatives of a fraction, for the losses CSV only (no gradient). K: the count of the negatives
++    of an anchor, the sum of ``counts`` (negative_counts) over the kept anchors of its time and channel, as the
++    denominator pools them. P: ``positives``, the count of the positive pairs. l_floor: the mean of the fraction with
++    each positive pair at cosine 1 and each negative at cosine 0, log(1 + K e^(-1/tau) / P). gap_negatives: the mean
++    of log_denom - log(P e^(1/tau) + K), the negatives above the floor. Thus the fraction is l_floor + gap_negatives +
++    the gap of the numerator to its maximum (gap_forecast + gap_latent of positive_parts)."""
+     with torch.no_grad():
+-        pool = lambda x: (x * keep).sum(0, keepdim=True).to(log_denom.dtype)
+-        floor = torch.log1p(pool(counts[0] + counts[1]) * (math.exp(-1 / tau) / positives)).expand_as(log_denom)
++        pooled = (counts * keep).sum(0, keepdim=True).to(log_denom.dtype)
++        floor = torch.log1p(pooled * (math.exp(-1 / tau) / positives)).expand_as(log_denom)
+         above = log_denom - (1 / tau + math.log(positives)) - floor
+-        n_f, n_h = (side_lse(s, keep, log_denom) for s in sides)
+-        share_f = torch.sigmoid((n_f - n_h).nan_to_num(0.0))      # N_f / N of each time and channel. No negative: 1/2
+-        whole = floor + above                                    # l_floor + gap_negatives of each anchor
+-        k_f, k_h = (pool(c).expand_as(keep) for c in counts)
+-        return {"l_floor": masked_mean(floor, keep), "gap_negatives": masked_mean(above, keep),
+-                "k_f": masked_mean(k_f, keep), "k_h": masked_mean(k_h, keep),
+-                "negatives_f": masked_mean(share_f * whole, keep),
+-                "negatives_h": masked_mean((1 - share_f) * whole, keep)}
+-
+-
+-def side_lse(families, keep, like):
+-    """[1, T-1, C]: the log of the sum of the negatives of one side (the log sum exp of its families, each in the shape
+-    of ``like``), over the kept anchors of each time and channel. No family: -inf."""
+-    lse = torch.logsumexp(torch.stack(families), dim=0) if families else torch.full_like(like, NEG_INF)
+-    return torch.logsumexp(lse.masked_fill(~keep, NEG_INF), dim=0, keepdim=True)
++        return {"l_floor": masked_mean(floor, keep), "gap_negatives": masked_mean(above, keep)}
+ 
+ 
+ def positive_parts(f, h, teacher, pad, tau, no_forecast=None, rep_pair=True):

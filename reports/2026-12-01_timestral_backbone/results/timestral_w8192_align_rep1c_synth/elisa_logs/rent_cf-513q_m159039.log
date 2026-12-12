@@ -1,0 +1,2 @@
+16:33:09 try 1: offer 62435164
+Error: Instance 65310250 did not reach 'running' (reason: doa). Check with vastrun-status; clean up with vastrun-destroy 65310250 --force.

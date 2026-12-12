@@ -1,0 +1,23 @@
+2026-12-11T17:05:00Z destroy cf-513p (65306648): the test box of the synthetic-only run, the run moved to cf-513q; checks in check_before_destroy_cf-513p_65306648.log
+Error: vastrun-destroy <ID> <LABEL> requires both arguments. Pass --force to destroy by ID alone (e.g. when you don't know the label).
+rc=1
+ID        Label               Status   GPU          Uptime   Cost/h   Spent   SSH Address       
+64927019  timestral-repro-25  running  RTX 4090     52h 44m  $0.8089  $42.67  ssh7.vast.ai:32922
+65262623  cf-513n             running  RTX 5090     6h 26m   $0.7967  $5.13   ssh7.vast.ai:12206
+65302361  cf-513o             running  RTX 5090     1h 25m   $0.6667  $0.95   ssh7.vast.ai:13442
+65306648  cf-513p             running  RTX 6000Ada  55m      $0.6833  $0.63   ssh1.vast.ai:28256
+65310250  cf-513q             running  RTX 5090     31m      $0.5633  $0.30   ssh4.vast.ai:10502
+Total: 5 instance(s)
+2026-12-11T17:05:05Z destroy cf-513p (65306648) again with its label: vastrun-destroy 65306648 cf-513p
+Destroyed instance 65306648
+  Label:  cf-513p
+  GPU:    1× RTX 6000Ada
+  Uptime: 55m
+  Spent:  $0.64
+rc=0
+ID        Label               Status   GPU       Uptime   Cost/h   Spent   SSH Address       
+64927019  timestral-repro-25  running  RTX 4090  52h 45m  $0.8089  $42.67  ssh7.vast.ai:32922
+65262623  cf-513n             running  RTX 5090  6h 26m   $0.7967  $5.14   ssh7.vast.ai:12206
+65302361  cf-513o             running  RTX 5090  1h 25m   $0.6667  $0.95   ssh7.vast.ai:13442
+65310250  cf-513q             running  RTX 5090  32m      $0.5633  $0.30   ssh4.vast.ai:10502
+Total: 4 instance(s)

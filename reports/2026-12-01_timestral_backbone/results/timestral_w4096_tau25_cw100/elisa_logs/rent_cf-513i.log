@@ -1,0 +1,7 @@
+14:34:38 try 1: no 1-GPU offer of machine 36707 (end date 4 days away, CUDA 13.0, download cost 0.01 USD/GB)
+14:35:00 try 2: no 1-GPU offer of machine 36707 (end date 4 days away, CUDA 13.0, download cost 0.01 USD/GB)
+14:35:23 try 3: no 1-GPU offer of machine 36707 (end date 4 days away, CUDA 13.0, download cost 0.01 USD/GB)
+14:35:45 try 4: no 1-GPU offer of machine 36707 (end date 4 days away, CUDA 13.0, download cost 0.01 USD/GB)
+Exception ignored in: <_io.TextIOWrapper name='<stdout>' mode='w' encoding='utf-8'>
+BrokenPipeError: [Errno 32] Broken pipe
+14:36:07 stopped: machine 36707 has no rentable offer (taken)

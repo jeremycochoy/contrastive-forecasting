@@ -1,0 +1,11 @@
+md5 (first 8 characters) of each file at each commit; '-' = no file
+file                 f12494bc   151f228f  
+score.py             89af5797   89af5797  
+train_head.py        3eeb8186   3eeb8186  
+model.py             314b052e   314b052e  
+timestral_blocks.py  e6618a71   e6618a71  
+kernels.py           cb7da807   cb7da807  
+data.py              071391fc   071391fc  
+loss.py              686be5f2   686be5f2  
+
+git diff --stat f12494bc 151f228f (empty: the same files):

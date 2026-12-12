@@ -1,0 +1,10 @@
+The end of timestral_w4096_tau25_cw20_matched (166,000 steps, 2026-12-09 22:00 UTC): train.py wrote <run>_final.pth and
+<run>_final_optimizer.pth next to the 166k pair (21:58:20-21 UTC). They are other files (md5 on the box):
+  a8da54bf2f846f9d4cf4fff98cff579b  timestral_w4096_tau25_cw20_matched_166k.pth            107,928,407 bytes
+  fa7742c35d1bf733571bf8a694df3ad2  timestral_w4096_tau25_cw20_matched_final.pth           107,928,593 bytes
+  fea97262433ade8205a2a75022b93588  timestral_w4096_tau25_cw20_matched_166k_optimizer.pth  144,046,203 bytes
+  f73239a7ec158a63ba0ba51d225d63da  timestral_w4096_tau25_cw20_matched_final_optimizer.pth 144,046,561 bytes
+s3_complete_check.txt: S3 = the box for 52 of 52 classed files; its 2 problems are these 2 files, which it does not class.
+The copy of the final pair (s3_box_copy.copy_file, elisa_logs/s3_final_copy_timestral_w4096_tau25_cw20_matched.log), after the stop of the elisa puller:
+  2026-12-10T00:12:49Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_final.pth: in S3 at manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched/ckpt/timestral_w4096_tau25_cw20_matched_final.pth, size 107928593, ETag fa7742c35d1bf733571bf8a694df3ad2
+  2026-12-10T00:13:03Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_final_optimizer.pth: in S3 at manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched/ckpt/timestral_w4096_tau25_cw20_matched_final_optimizer.pth, size 144046561, ETag f73239a7ec158a63ba0ba51d225d63da

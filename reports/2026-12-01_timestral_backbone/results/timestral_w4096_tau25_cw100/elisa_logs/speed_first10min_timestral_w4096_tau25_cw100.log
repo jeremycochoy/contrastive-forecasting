@@ -1,0 +1,4 @@
+2026-12-07T14:55:56Z cf-513i timestral_w4096_tau25_cw100 (started 14:52:11 UTC): box download 26.3 MB/s over 60 s, mean GPU use 86 %, step 400, 2.35 steps/s (log)
+2026-12-07T14:57:00Z cf-513f timestral_w4096_tau25_cw20_ema0 (new token, with the 50k head of ema_const): box download 61.9 MB/s over 60 s, mean GPU use 100 %, step 4400, 1.58 steps/s (log)
+2026-12-07T15:01:22Z cf-513i timestral_w4096_tau25_cw100 (started 14:52:11 UTC): box download 25.9 MB/s over 60 s, mean GPU use 76 %, step 1200, 2.35 steps/s (log)
+2026-12-07T15:02:27Z cf-513f timestral_w4096_tau25_cw20_ema0 (new token, with the 50k head of ema_const): box download 65.7 MB/s over 60 s, mean GPU use 100 %, step 5000, 1.51 steps/s (log)

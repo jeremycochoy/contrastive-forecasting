@@ -1,0 +1,4 @@
+2026-12-10T13:21:41Z stop_at: waiting for the 80k save of timestral_w4096_align_cov_rep1c
+2026-12-10T14:10:51Z stop_at: waiting for the 10k save of timestral_w4096_align_cov_rep1c
+2026-12-10T14:51:23Z stop_at: timestral_w4096_align_cov_rep1c_10k.pth and its optimizer file load (step 10000): stop file written, SIGTERM to the trainer 3992
+2026-12-10T14:51:53Z stop_at: end

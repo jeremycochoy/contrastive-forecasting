@@ -1,0 +1,6 @@
+2026-12-07T14:07:47Z cf-513g: 8 Cloudflare reads             box download    0.0 MB/s
+2026-12-07T14:07:47Z cf-513g: 8 S3-region reads (ubuntu mirror) box download    0.0 MB/s
+2026-12-07T14:08:32Z cf-513g: 403 1 bytes 0 B/s https://speed.cloudflare.com/__down?bytes=100000000
+2026-12-07T14:08:32Z cf-513g: 200 104857600 bytes 4423098 B/s https://proof.ovh.net/files/100Mb.dat
+2026-12-07T14:08:32Z cf-513g: 200 135824024 bytes 17523672 B/s https://huggingface.co/datasets/Salesforce/GiftEval/resolve/30841734ac5cfddbd0c3bad6d09
+2026-12-07T14:09:26Z cf-513g: http 206; 8 parallel range reads of a US host (Hetzner Ashburn): box download 0.1 MB/s (with the jobs of the box)

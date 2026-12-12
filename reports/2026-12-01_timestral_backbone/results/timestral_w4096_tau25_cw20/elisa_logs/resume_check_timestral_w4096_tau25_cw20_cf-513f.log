@@ -1,0 +1,9 @@
+resumed rows on cf-513f: 435, steps 50001 to 50435; old rows on cf-513e up to step 52175
+common steps: 435
+loss         mean over the common steps: resumed 298.3254, before the stop 298.6678
+l_joint      mean over the common steps: resumed 14.9087, before the stop 14.9259
+sigreg_e     mean over the common steps: resumed 3.7649, before the stop 3.6894
+sigreg_h     mean over the common steps: resumed 0.2311, before the stop 0.2280
+cos_forecast mean over the common steps: resumed 0.5458, before the stop 0.5389
+cos_latent   mean over the common steps: resumed 0.9935, before the stop 0.9935
+largest |loss - (20 x l_joint + 0.025 x sigreg_e + 0.25 x sigreg_h)| over the resumed rows: 4.03e-05

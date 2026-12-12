@@ -1,0 +1,19 @@
+timestral_w4096_tau25_cw20_norep_dk025, the first 1000 logged steps
+ema_tau: step 1 0.9999500003012048, step 1000 0.9999503012048193; distinct values over these steps: 1000 (0.9999500003012048 .. 0.9999503012048193)
+largest |loss - (20 x l_joint + 0.025 x sigreg_e + 0.25 x sigreg_h)|: 4.38e-05
+largest |l_joint - (l_floor + gap_forecast + gap_latent + gap_negatives)|: 3.75e-06
+largest |gap_latent|: 0 (0 with --representation-pair false)
+non-finite values in 10 columns: 0
+cos_forecast  min -0.045570, max 0.671543, step 1 -0.0455695, last 0.622789
+cos_latent    min 0.098472, max 0.976408, step 1 0.974694, last 0.145486
+step 1 against timestral_w4096_tau25_cw20_matched_norep_dk025 (the control: the same command with --forecast-negatives matched, the same seed and data):
+  equal at step 1: cos_latent, gap_latent, sigreg_e, sigreg_h, ema_tau
+  different at step 1: loss (this run 329.6337890625, timestral_w4096_tau25_cw20_matched_norep_dk025 342.4154052734375); l_joint (this run 16.306232452392578, timestral_w4096_tau25_cw20_matched_norep_dk025 16.9453125); cos_forecast (this run -0.045569516718387604, timestral_w4096_tau25_cw20_matched_norep_dk025 -0.045569151639938354); gap_forecast (this run 0.41822779178619385, timestral_w4096_tau25_cw20_matched_norep_dk025 0.4182276725769043); l_floor (this run 15.799177169799805, timestral_w4096_tau25_cw20_matched_norep_dk025 16.488378524780273); gap_negatives (this run 0.08882685005664825, timestral_w4096_tau25_cw20_matched_norep_dk025 0.03870633989572525)
+step-1 losses: loss 329.6337890625, l_joint 16.306232452392578, sigreg_e 60.485347747802734, sigreg_h 7.988028526306152
+largest |negatives_f + negatives_h - (l_floor + gap_negatives)|: 3.73e-06
+k_f and k_h: step 1 43452.4609375 and 10864362.0; rows with a relative difference above 1e-6: 1000 of 1000 (largest 0.996)
+l_floor at step 1: this run 15.799177169799805, timestral_w4096_tau25_cw20_matched_norep_dk025 16.488378524780273, difference -0.6892 (log 2 = 0.6931)
+data rows (hf_rows_consumed, synth_rows_consumed, mixup_applied) equal to the control at 1000 of 1000 logged steps (mixup at 295 of them); ema_tau equal at 1000 of 1000
+step time and GPU memory: this run 2.37 to 2.39 steps/s (416 to 422 ms a step, train.log, steps 400 to 600) and
+14,540 MiB on cf-513o (RTX 5090). The control on cf-513k (RTX 5090): 2.05 steps/s (487 to 489 ms) and 14,542 MiB at
+its start, 2.03 steps/s and 14,662 MiB on cf-513n after its resume.

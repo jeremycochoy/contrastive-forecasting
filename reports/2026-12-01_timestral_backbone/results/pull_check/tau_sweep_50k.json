@@ -1,0 +1,398 @@
+[
+ {
+  "tau": 0.1,
+  "share_f": 0.09340768307447433,
+  "p_mean": 0.020708870142698288,
+  "grad_f": {
+   "patch_embedding": 0.0464944673499486,
+   "forecaster": 0.11713316547093229,
+   "encoder_layers": 0.04278791424905807,
+   "all": 0.13308914137968203
+  },
+  "grad_r": {
+   "patch_embedding": 0.45117844539663643,
+   "encoder_layers": 0.2531477004060567,
+   "all": 0.5173449021797744
+  },
+  "batch": 0,
+  "save": "timestral_w4096_tau03_cw1_50k.pth"
+ },
+ {
+  "tau": 0.2,
+  "share_f": 0.1466704159975052,
+  "p_mean": 0.0025608674623072147,
+  "grad_f": {
+   "patch_embedding": 0.04446979537428857,
+   "forecaster": 0.10596371130359597,
+   "encoder_layers": 0.037110703424465284,
+   "all": 0.12076040378585005
+  },
+  "grad_r": {
+   "patch_embedding": 0.21420017674966588,
+   "encoder_layers": 0.11851662454954513,
+   "all": 0.24480176881347476
+  },
+  "batch": 0,
+  "save": "timestral_w4096_tau03_cw1_50k.pth"
+ },
+ {
+  "tau": 0.3,
+  "share_f": 0.19532117247581482,
+  "p_mean": 0.000701867276802659,
+  "grad_f": {
+   "patch_embedding": 0.0390012489395516,
+   "forecaster": 0.0958134925232148,
+   "encoder_layers": 0.032734928641089074,
+   "all": 0.10850298761544867
+  },
+  "grad_r": {
+   "patch_embedding": 0.13478660538961512,
+   "encoder_layers": 0.07455894657972864,
+   "all": 0.15403397517279963
+  },
+  "batch": 0,
+  "save": "timestral_w4096_tau03_cw1_50k.pth"
+ },
+ {
+  "tau": 0.5,
+  "share_f": 0.2726552486419678,
+  "p_mean": 0.0002289159019710496,
+  "grad_f": {
+   "patch_embedding": 0.029938311230006318,
+   "forecaster": 0.08273895392468353,
+   "encoder_layers": 0.026276617696731046,
+   "all": 0.09182863177373267
+  },
+  "grad_r": {
+   "patch_embedding": 0.07346187318111079,
+   "encoder_layers": 0.04108987705492668,
+   "all": 0.08417258940811193
+  },
+  "batch": 0,
+  "save": "timestral_w4096_tau03_cw1_50k.pth"
+ },
+ {
+  "tau": 0.7,
+  "share_f": 0.32363584637641907,
+  "p_mean": 0.0001420775370206684,
+  "grad_f": {
+   "patch_embedding": 0.024097520423296784,
+   "forecaster": 0.07256247049371964,
+   "encoder_layers": 0.02179107503453495,
+   "all": 0.07950379592109971
+  },
+  "grad_r": {
+   "patch_embedding": 0.04905469252672932,
+   "encoder_layers": 0.027770908580600703,
+   "all": 0.05637008268828452
+  },
+  "batch": 0,
+  "save": "timestral_w4096_tau03_cw1_50k.pth"
+ },
+ {
+  "tau": 1.0,
+  "share_f": 0.37017810344696045,
+  "p_mean": 0.00010023561480920762,
+  "grad_f": {
+   "patch_embedding": 0.018579796337933805,
+   "forecaster": 0.06008391600836422,
+   "encoder_layers": 0.017202523825000197,
+   "all": 0.06520132376577153
+  },
+  "grad_r": {
+   "patch_embedding": 0.03217345810993968,
+   "encoder_layers": 0.018466501471894756,
+   "all": 0.037096402566334306
+  },
+  "batch": 0,
+  "save": "timestral_w4096_tau03_cw1_50k.pth"
+ },
+ {
+  "tau": 1.5,
+  "share_f": 0.41089487075805664,
+  "p_mean": 7.704870222369209e-05,
+  "grad_f": {
+   "patch_embedding": 0.013398972040378725,
+   "forecaster": 0.04575708509562018,
+   "encoder_layers": 0.01262364189882204,
+   "all": 0.04932139112977626
+  },
+  "grad_r": {
+   "patch_embedding": 0.020193711990654884,
+   "encoder_layers": 0.011756528203413072,
+   "all": 0.023366684817473914
+  },
+  "batch": 0,
+  "save": "timestral_w4096_tau03_cw1_50k.pth"
+ },
+ {
+  "tau": 2.0,
+  "share_f": 0.4324580729007721,
+  "p_mean": 6.778421811759472e-05,
+  "grad_f": {
+   "patch_embedding": 0.010458357491266576,
+   "forecaster": 0.03664669820400327,
+   "encoder_layers": 0.009932888076201397,
+   "all": 0.03938299120438635
+  },
+  "grad_r": {
+   "patch_embedding": 0.014648392470484307,
+   "encoder_layers": 0.008600100655203488,
+   "all": 0.016986380816671125
+  },
+  "batch": 0,
+  "save": "timestral_w4096_tau03_cw1_50k.pth"
+ },
+ {
+  "tau": 3.0,
+  "share_f": 0.4546228349208832,
+  "p_mean": 5.9792004321934655e-05,
+  "grad_f": {
+   "patch_embedding": 0.007256603789457035,
+   "forecaster": 0.02605285432787085,
+   "encoder_layers": 0.006943902368153469,
+   "all": 0.02792180684133583
+  },
+  "grad_r": {
+   "patch_embedding": 0.00942580263276845,
+   "encoder_layers": 0.00558570145678341,
+   "all": 0.010956542156913236
+  },
+  "batch": 0,
+  "save": "timestral_w4096_tau03_cw1_50k.pth"
+ },
+ {
+  "tau": 5.0,
+  "share_f": 0.4726645350456238,
+  "p_mean": 5.419550507212989e-05,
+  "grad_f": {
+   "patch_embedding": 0.004494777324573031,
+   "forecaster": 0.01643379867300709,
+   "encoder_layers": 0.004325080450536898,
+   "all": 0.01757780085579655
+  },
+  "grad_r": {
+   "patch_embedding": 0.005489824514638111,
+   "encoder_layers": 0.0032797727525954007,
+   "all": 0.006394926309988941
+  },
+  "batch": 0,
+  "save": "timestral_w4096_tau03_cw1_50k.pth"
+ },
+ {
+  "tau": 10.0,
+  "share_f": 0.4863089621067047,
+  "p_mean": 5.041072654421441e-05,
+  "grad_f": {
+   "patch_embedding": 0.002301239260613499,
+   "forecaster": 0.008522827335865736,
+   "encoder_layers": 0.0022230186978495752,
+   "all": 0.009103631147105974
+  },
+  "grad_r": {
+   "patch_embedding": 0.002682352843666876,
+   "encoder_layers": 0.001612925476105903,
+   "all": 0.0031299433492316168
+  },
+  "batch": 0,
+  "save": "timestral_w4096_tau03_cw1_50k.pth"
+ },
+ {
+  "tau": 0.1,
+  "share_f": 0.09386465698480606,
+  "p_mean": 0.0328262522816658,
+  "grad_f": {
+   "patch_embedding": 0.061520948246143604,
+   "forecaster": 0.1148035868451978,
+   "encoder_layers": 0.051754545933450205,
+   "all": 0.14015428516604536
+  },
+  "grad_r": {
+   "patch_embedding": 0.4044407384719125,
+   "encoder_layers": 0.3319705084483914,
+   "all": 0.5232367814051201
+  },
+  "batch": 1,
+  "save": "timestral_w4096_tau03_cw1_50k.pth"
+ },
+ {
+  "tau": 0.2,
+  "share_f": 0.1514240801334381,
+  "p_mean": 0.003714656690135598,
+  "grad_f": {
+   "patch_embedding": 0.04477576887889801,
+   "forecaster": 0.10801787720880018,
+   "encoder_layers": 0.04143208003055353,
+   "all": 0.12405381304518663
+  },
+  "grad_r": {
+   "patch_embedding": 0.1925603146349908,
+   "encoder_layers": 0.15632391733341083,
+   "all": 0.24802548639764768
+  },
+  "batch": 1,
+  "save": "timestral_w4096_tau03_cw1_50k.pth"
+ },
+ {
+  "tau": 0.3,
+  "share_f": 0.20019219815731049,
+  "p_mean": 0.000994369387626648,
+  "grad_f": {
+   "patch_embedding": 0.038394299865375556,
+   "forecaster": 0.10801317301683395,
+   "encoder_layers": 0.03799387319230112,
+   "all": 0.12076631238664838
+  },
+  "grad_r": {
+   "patch_embedding": 0.12136896872828641,
+   "encoder_layers": 0.09833764001549646,
+   "all": 0.1562072918079855
+  },
+  "batch": 1,
+  "save": "timestral_w4096_tau03_cw1_50k.pth"
+ },
+ {
+  "tau": 0.5,
+  "share_f": 0.27678021788597107,
+  "p_mean": 0.00031995284371078014,
+  "grad_f": {
+   "patch_embedding": 0.032767293658542765,
+   "forecaster": 0.1022726182837988,
+   "encoder_layers": 0.0340232830277448,
+   "all": 0.11265419553800392
+  },
+  "grad_r": {
+   "patch_embedding": 0.06665002098784459,
+   "encoder_layers": 0.054265458680249117,
+   "all": 0.08594745664333499
+  },
+  "batch": 1,
+  "save": "timestral_w4096_tau03_cw1_50k.pth"
+ },
+ {
+  "tau": 0.7,
+  "share_f": 0.32705000042915344,
+  "p_mean": 0.00019753578817471862,
+  "grad_f": {
+   "patch_embedding": 0.02817194430861429,
+   "forecaster": 0.0910732354728843,
+   "encoder_layers": 0.029630196126955968,
+   "all": 0.09982956069295795
+  },
+  "grad_r": {
+   "patch_embedding": 0.04483603753636613,
+   "encoder_layers": 0.03673819011327905,
+   "all": 0.057965204000002164
+  },
+  "batch": 1,
+  "save": "timestral_w4096_tau03_cw1_50k.pth"
+ },
+ {
+  "tau": 1.0,
+  "share_f": 0.37281104922294617,
+  "p_mean": 0.0001387980009894818,
+  "grad_f": {
+   "patch_embedding": 0.022754069337988174,
+   "forecaster": 0.0753283173156102,
+   "encoder_layers": 0.024088348881266035,
+   "all": 0.08229429878712634
+  },
+  "grad_r": {
+   "patch_embedding": 0.029651467563141992,
+   "encoder_layers": 0.02447708706738926,
+   "all": 0.03844915239576311
+  },
+  "batch": 1,
+  "save": "timestral_w4096_tau03_cw1_50k.pth"
+ },
+ {
+  "tau": 1.5,
+  "share_f": 0.4127565324306488,
+  "p_mean": 0.00010633646888891235,
+  "grad_f": {
+   "patch_embedding": 0.01692816522843212,
+   "forecaster": 0.05700320256109069,
+   "encoder_layers": 0.01798487292211387,
+   "all": 0.06212393688624715
+  },
+  "grad_r": {
+   "patch_embedding": 0.018770712460364516,
+   "encoder_layers": 0.01561313676929419,
+   "all": 0.024415357585879628
+  },
+  "batch": 1,
+  "save": "timestral_w4096_tau03_cw1_50k.pth"
+ },
+ {
+  "tau": 2.0,
+  "share_f": 0.43388521671295166,
+  "p_mean": 9.338704694528133e-05,
+  "grad_f": {
+   "patch_embedding": 0.013393174527108283,
+   "forecaster": 0.04545887593641172,
+   "encoder_layers": 0.014248984918403146,
+   "all": 0.04948656480824402
+  },
+  "grad_r": {
+   "patch_embedding": 0.013685410744226831,
+   "encoder_layers": 0.011433544658092485,
+   "all": 0.017833014626999957
+  },
+  "batch": 1,
+  "save": "timestral_w4096_tau03_cw1_50k.pth"
+ },
+ {
+  "tau": 3.0,
+  "share_f": 0.45558974146842957,
+  "p_mean": 8.222657925216481e-05,
+  "grad_f": {
+   "patch_embedding": 0.009406611434289096,
+   "forecaster": 0.032167556260314575,
+   "encoder_layers": 0.010019405199575006,
+   "all": 0.034980344409246064
+  },
+  "grad_r": {
+   "patch_embedding": 0.008855989001855873,
+   "encoder_layers": 0.007434369852953236,
+   "all": 0.011562802268978403
+  },
+  "batch": 1,
+  "save": "timestral_w4096_tau03_cw1_50k.pth"
+ },
+ {
+  "tau": 5.0,
+  "share_f": 0.473249614238739,
+  "p_mean": 7.441781053785235e-05,
+  "grad_f": {
+   "patch_embedding": 0.005877749100641529,
+   "forecaster": 0.02021333064520492,
+   "encoder_layers": 0.006265676465869528,
+   "all": 0.02196327324961887
+  },
+  "grad_r": {
+   "patch_embedding": 0.005183489050277794,
+   "encoder_layers": 0.004369294434795777,
+   "all": 0.0067793283289930084
+  },
+  "batch": 1,
+  "save": "timestral_w4096_tau03_cw1_50k.pth"
+ },
+ {
+  "tau": 10.0,
+  "share_f": 0.4866025745868683,
+  "p_mean": 6.914002733537927e-05,
+  "grad_f": {
+   "patch_embedding": 0.003027498399955733,
+   "forecaster": 0.01045302723303582,
+   "encoder_layers": 0.003229031594459388,
+   "all": 0.011351571253986822
+  },
+  "grad_r": {
+   "patch_embedding": 0.0025427146830173802,
+   "encoder_layers": 0.002150228568110182,
+   "all": 0.003329997125276438
+  },
+  "batch": 1,
+  "save": "timestral_w4096_tau03_cw1_50k.pth"
+ }
+]

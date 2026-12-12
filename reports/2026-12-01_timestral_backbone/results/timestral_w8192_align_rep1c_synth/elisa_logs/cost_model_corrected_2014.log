@@ -1,0 +1,7 @@
+A cf-513p RTX 6000 Ada, 0.668 USD/h, download 0 USD/GB, heads beside the trainer: training ends at 138 h, all stops done at 146 h, 97 USD
+B cf-513q RTX 5090, 0.548 USD/h + 0.20 USD/h of download during a head: training 88 h + 39 h paused for 7 heads and 14 scores = 127 h, 76 USD
+B against A: -22 % of the USD, -13 % of the hours
+steady head rates (head_rate_10k_cf-513q.log): 5090 head alone 3.15 steps/s, Hub download 87.3 MB/s (314 GB/h, 0.82 USD/h at 0.0026 USD/GB); the 6000 Ada head scaled by the same factor 1.84 (an estimate)
+A 6000 Ada, heads beside the trainer: all stops at 135 h, 90 USD
+B 5090, trainer stopped for each head and 2 scores: 88 h training + 23 h paused = 111 h, 76 USD with the head downloads
+B against A: -16 % of the USD, -18 % of the hours

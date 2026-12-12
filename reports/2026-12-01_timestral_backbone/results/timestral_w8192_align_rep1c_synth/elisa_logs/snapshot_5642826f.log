@@ -1,0 +1,11 @@
+2026-12-11T16:15:38Z /home/jupyter/cf_runs/cf-513/code_5642826f: commit 5642826fe8bb6b9e8f35191e56d6f8be71414114 (README: text review 124 of the synthetic-only text (#513))
+sparse rule: /* !/experiments/, git status clean, no experiments/
+md5 of the tree (7741 files, no .git, no __pycache__): 4482f4bf722a8fee3ddb92e98188b083
+e60f49e5c7180c2b73db13b83cf34242  train.py
+3b638f07b46f5272e05d6683acfb27d2  train_head.py
+dd685ee4ac4fbb910bceebb8b4cdfc30  score.py
+04f167a27fd239c8d18b99722bddd776  data.py
+dc9e9a08e855acd683904936f0bccd0e  model.py
+4da47e500a2a2284d937309994f69481  loss.py
+2cbaad2010d19633df2eb5bacc46f235  timestral_blocks.py
+74ea0d6b938bd24a2e568dbc348f0f69  gift_pretrain_index.json.gz

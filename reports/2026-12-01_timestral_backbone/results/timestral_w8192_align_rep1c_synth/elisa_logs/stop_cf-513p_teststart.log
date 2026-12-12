@@ -1,0 +1,18 @@
+2026-12-11T16:58:31Z cf-513p: the test start of timestral_w8192_align_rep1c_synth stops (the run moves to cf-513q, the order of the orchestrator)
+pid 11569: bash supervise.sh
+pid 11727: bash stop_at.sh
+pid 11745: bash follow_heads.sh
+pid 11768: bash score_loop.sh
+trainer pid 11617: python3 /workspace/cf513/code_5642826f/train.py --arch timestral --query-tokens 
+stopped 11727
+stopped 11745
+stopped 11768
+SIGTERM to the trainer 11617
+supervise: 2026-12-11T16:58:31Z supervise: the trainer ended with code 143 2026-12-11T16:58:31Z supervise: stop file, end 
+left: 0 processes; GPU 2 MiB, 0 %
+the last train.log line: [   1000] loss=61.8884  lr=0.0001  0.74 steps/s  step=1350ms  ETA 119.7h
+timestral_w8192_align_rep1c_synth_0k.pth
+timestral_w8192_align_rep1c_synth_0k_optimizer.pth
+timestral_w8192_align_rep1c_synth_1k.pth
+timestral_w8192_align_rep1c_synth_1k_optimizer.pth
+timestral_w8192_align_rep1c_synth_losses.csv

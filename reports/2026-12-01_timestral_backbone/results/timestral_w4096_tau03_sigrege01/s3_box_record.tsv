@@ -1,0 +1,11 @@
+2026-12-04 07:48:18	manual/cf_runs/cf-513/timestral_w4096_tau03_sigrege01/ckpt/timestral_w4096_tau03_sigrege01_0k.pth
+2026-12-04 07:48:37	manual/cf_runs/cf-513/timestral_w4096_tau03_sigrege01/ckpt/timestral_w4096_tau03_sigrege01_1k.pth
+2026-12-04 08:19:53	manual/cf_runs/cf-513/timestral_w4096_tau03_sigrege01/ckpt/timestral_w4096_tau03_sigrege01_5k.pth
+2026-12-04 08:51:09	manual/cf_runs/cf-513/timestral_w4096_tau03_sigrege01/ckpt/timestral_w4096_tau03_sigrege01_10k.pth
+2026-12-04 08:51:31	manual/cf_runs/cf-513/timestral_w4096_tau03_sigrege01/ckpt/timestral_w4096_tau03_sigrege01_10k_optimizer.pth
+2026-12-04 09:54:05	manual/cf_runs/cf-513/timestral_w4096_tau03_sigrege01/ckpt/timestral_w4096_tau03_sigrege01_15k.pth
+2026-12-04 10:57:10	manual/cf_runs/cf-513/timestral_w4096_tau03_sigrege01/ckpt/timestral_w4096_tau03_sigrege01_20k.pth
+2026-12-04 11:28:16	manual/cf_runs/cf-513/timestral_w4096_tau03_sigrege01/heads/timestral_w4096_tau03_sigrege01_10k_resblock_final.pth
+2026-12-04 11:49:12	manual/cf_runs/cf-513/timestral_w4096_tau03_sigrege01/ckpt/timestral_w4096_tau03_sigrege01_25k.pth
+2026-12-04 11:49:31	manual/cf_runs/cf-513/timestral_w4096_tau03_sigrege01/ckpt/timestral_w4096_tau03_sigrege01_25k_optimizer.pth
+2026-12-04 14:05:00	manual/cf_runs/cf-513/timestral_w4096_tau03_sigrege01/heads/timestral_w4096_tau03_sigrege01_25k_resblock_final.pth

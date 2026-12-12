@@ -1,0 +1,10 @@
+2026-12-07T14:33:38Z cf-513h (instance 64589263, Taiwan, 0.658 USD/h): hub rate 13.4 MB/s, gate 80: FAIL. No run files on the box.
+2026-12-07T14:33:38Z token files left on the box: 0
+Error: vastrun-destroy <ID> <LABEL> requires both arguments. Pass --force to destroy by ID alone (e.g. when you don't know the label).
+Instance 64589263 has no marker — it was provisioned outside vastrun-kit. Re-run with --force to destroy anyway.
+[(64303019, 'timestral-repro-1-32k', 'running'), (64413922, 'cf-513f', 'running'), (64589263, 'cf-513h', 'running')]
+2026-12-07T14:34:00Z no kit marker (the rent timed out); id 64589263 is in rent_cf-513h.log and the label is cf-513h: destroy with --force
+  GPU:    1× RTX 5090
+  Uptime: 22m
+  Spent:  $0.25
+[(64303019, 'timestral-repro-1-32k', 'running'), (64413922, 'cf-513f', 'running')]

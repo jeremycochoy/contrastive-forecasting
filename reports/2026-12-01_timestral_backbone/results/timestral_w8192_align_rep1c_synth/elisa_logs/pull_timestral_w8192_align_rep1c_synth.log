@@ -1,0 +1,121 @@
+2026-12-11T17:00:08Z start: timestral_w8192_align_rep1c_synth from cf-513q (65310250), stops 5 10 15 20 25 30 35 40 45 50 55 60 65 70 75 80 85 90 95 100 105 110 115 120 125 130 135 140 145 150 155 160 165 170 175 180 185 190 195 200 205 210 215 220 225 230 235 240 245 250 255 260 265 270 275 280 285 290 295 300 305 310 315 320, S3 args --card cf-513 --keep-optimizer 10,25,50,75,160,240,320 --every-save --folder checkpoints --heads, a poll each 600 s, stop file /home/jupyter/cf_runs/cf-513/logs/stop_pull_timestral_w8192_align_rep1c_synth
+rsync: [sender] change_dir "/workspace/cf513/timestral_w8192_align_rep1c_synth/heads" failed: No such file or directory (2)
+rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1927) [Receiver=3.2.8]
+rsync: [Receiver] write error: Broken pipe (32)
+2026-12-11T17:00:30Z pull of heads failed (rc 23)
+/home/jupyter/cf_runs/cf-513/tools_sigrege01/pull_box.sh: line 47: /home/jupyter/cf_runs/cf-513/timestral_w8192_align_rep1c_synth/s3_box_record.tsv: No such file or directory
+2026-12-11T17:00:30Z poll: 0 scores, 0 heads on elisa, 0 S3 objects
+2026-12-11T17:10:48Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_0k.pth: in S3, ETag 20ab92ef5b22ef322b7d09a06d08a6c7 = the box file
+rsync: [sender] change_dir "/workspace/cf513/timestral_w8192_align_rep1c_synth/heads" failed: No such file or directory (2)
+rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1927) [Receiver=3.2.8]
+rsync: [Receiver] write error: Broken pipe (32)
+2026-12-11T17:11:03Z pull of heads failed (rc 23)
+2026-12-11T17:11:03Z poll: 0 scores, 0 heads on elisa, 1 S3 objects
+2026-12-11T17:21:23Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_1k.pth: in S3, ETag 5a799f10015558fb9bd27bad62020b11 = the box file
+rsync: [sender] change_dir "/workspace/cf513/timestral_w8192_align_rep1c_synth/heads" failed: No such file or directory (2)
+rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1927) [Receiver=3.2.8]
+rsync: [Receiver] write error: Broken pipe (32)
+2026-12-11T17:21:41Z pull of heads failed (rc 23)
+2026-12-11T17:21:41Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+rsync: [sender] change_dir "/workspace/cf513/timestral_w8192_align_rep1c_synth/heads" failed: No such file or directory (2)
+rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1927) [Receiver=3.2.8]
+rsync: [Receiver] write error: Broken pipe (32)
+2026-12-11T17:32:04Z pull of heads failed (rc 23)
+2026-12-11T17:32:04Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+rsync: [sender] change_dir "/workspace/cf513/timestral_w8192_align_rep1c_synth/heads" failed: No such file or directory (2)
+rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1927) [Receiver=3.2.8]
+rsync: [Receiver] write error: Broken pipe (32)
+2026-12-11T17:42:27Z pull of heads failed (rc 23)
+2026-12-11T17:42:27Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+rsync: [sender] change_dir "/workspace/cf513/timestral_w8192_align_rep1c_synth/heads" failed: No such file or directory (2)
+rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1927) [Receiver=3.2.8]
+rsync: [Receiver] write error: Broken pipe (32)
+2026-12-11T17:52:50Z pull of heads failed (rc 23)
+2026-12-11T17:52:50Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+rsync: [sender] change_dir "/workspace/cf513/timestral_w8192_align_rep1c_synth/heads" failed: No such file or directory (2)
+rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1927) [Receiver=3.2.8]
+rsync: [Receiver] write error: Broken pipe (32)
+2026-12-11T18:03:17Z pull of heads failed (rc 23)
+2026-12-11T18:03:17Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-11T18:13:40Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-11T18:24:07Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_5k.pth: in S3, ETag 061ada7fdb60049d3a930a8fa2010681 = the box file
+2026-12-11T18:24:21Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_5k_optimizer.pth: in S3, ETag bea537acbd3af9c525bf0c1fa4be3884 = the box file
+2026-12-11T18:24:43Z poll: 0 scores, 0 heads on elisa, 4 S3 objects
+2026-12-11T18:35:06Z poll: 0 scores, 0 heads on elisa, 4 S3 objects
+2026-12-11T18:45:30Z poll: 0 scores, 0 heads on elisa, 4 S3 objects
+2026-12-11T18:55:54Z poll: 0 scores, 0 heads on elisa, 4 S3 objects
+2026-12-11T19:06:19Z poll: 0 scores, 0 heads on elisa, 4 S3 objects
+2026-12-11T19:16:43Z poll: 0 scores, 0 heads on elisa, 4 S3 objects
+2026-12-11T19:27:06Z poll: 0 scores, 0 heads on elisa, 4 S3 objects
+2026-12-11T19:37:33Z poll: 0 scores, 0 heads on elisa, 4 S3 objects
+2026-12-11T19:47:54Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_10k.pth: in S3, ETag 7ff20ae31c7c0685b119e2fe57880a1b = the box file
+2026-12-11T19:48:07Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_10k_optimizer.pth: in S3, ETag f52a470b7119c8462bc8103cf3d4781e = the box file
+2026-12-11T19:48:09Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_10k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w8192_align_rep1c_synth/ckpt/timestral_w8192_align_rep1c_synth_5k_optimizer.pth']
+2026-12-11T19:48:23Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-11T19:58:48Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-11T20:09:12Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-11T20:19:36Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-11T20:29:59Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-11T20:40:24Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-11T20:50:52Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-11T21:01:15Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-11T21:11:39Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-11T21:22:02Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-11T21:32:26Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-11T21:42:49Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-11T21:53:14Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-11T22:03:38Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-11T22:14:02Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-11T22:24:25Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-11T22:34:52Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-11T22:45:09Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_10k_resblock_final.pth: in S3, ETag a6ffc81cb2739fc1d5ef222929aa626b = the box file
+2026-12-11T22:45:33Z poll: 0 scores, 1 heads on elisa, 7 S3 objects
+2026-12-11T22:55:56Z poll: 2 scores, 1 heads on elisa, 7 S3 objects
+2026-12-11T23:06:19Z poll: 2 scores, 1 heads on elisa, 7 S3 objects
+2026-12-11T23:16:42Z poll: 2 scores, 1 heads on elisa, 7 S3 objects
+2026-12-11T23:27:06Z poll: 2 scores, 1 heads on elisa, 7 S3 objects
+2026-12-11T23:37:29Z poll: 2 scores, 1 heads on elisa, 7 S3 objects
+2026-12-11T23:47:57Z poll: 2 scores, 1 heads on elisa, 7 S3 objects
+2026-12-11T23:58:21Z poll: 2 scores, 1 heads on elisa, 7 S3 objects
+2026-12-12T00:08:44Z poll: 2 scores, 1 heads on elisa, 7 S3 objects
+2026-12-12T00:19:01Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r2_15k.pth: in S3, ETag 7bbfc1833de04447527617b320b05961 = the box file
+2026-12-12T00:19:12Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r2_15k_optimizer.pth: in S3, ETag 951f73cc5f4c07a4a411b5133ae51ea2 = the box file
+2026-12-12T00:19:29Z poll: 2 scores, 1 heads on elisa, 9 S3 objects
+2026-12-12T00:30:06Z poll: 2 scores, 1 heads on elisa, 9 S3 objects
+2026-12-12T00:40:29Z poll: 2 scores, 1 heads on elisa, 9 S3 objects
+2026-12-12T00:50:53Z poll: 2 scores, 1 heads on elisa, 9 S3 objects
+2026-12-12T01:01:25Z poll: 2 scores, 1 heads on elisa, 9 S3 objects
+2026-12-12T01:11:48Z poll: 2 scores, 1 heads on elisa, 9 S3 objects
+2026-12-12T01:22:11Z poll: 2 scores, 1 heads on elisa, 9 S3 objects
+2026-12-12T01:32:34Z poll: 2 scores, 1 heads on elisa, 9 S3 objects
+2026-12-12T01:42:52Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r2_20k.pth: in S3, ETag 5ed29fba9d652ff6a69b0f2bb5ba9d05 = the box file
+2026-12-12T01:43:05Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r2_20k_optimizer.pth: in S3, ETag 9897b4455f7306aa435f9d1e8aaccd33 = the box file
+2026-12-12T01:43:08Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r2_20k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w8192_align_rep1c_synth/ckpt/timestral_w8192_align_rep1c_synth_r2_15k_optimizer.pth']
+2026-12-12T01:43:21Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-12T01:53:46Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-12T02:04:09Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-12T02:14:32Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-12T02:24:56Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-12T02:35:19Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-12T02:45:42Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-12T02:56:10Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-12T03:06:28Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r2_25k.pth: in S3, ETag 9bf8b7036bfcce39a0617214984b7884 = the box file
+2026-12-12T03:06:40Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r2_25k_optimizer.pth: in S3, ETag aaa6065f8b14fbf79fd929098c416ca0 = the box file
+2026-12-12T03:06:43Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r2_25k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w8192_align_rep1c_synth/ckpt/timestral_w8192_align_rep1c_synth_r2_20k_optimizer.pth']
+2026-12-12T03:06:57Z poll: 2 scores, 1 heads on elisa, 13 S3 objects
+2026-12-12T03:17:20Z poll: 2 scores, 1 heads on elisa, 13 S3 objects
+2026-12-12T03:27:43Z poll: 2 scores, 1 heads on elisa, 13 S3 objects
+2026-12-12T03:38:08Z poll: 2 scores, 1 heads on elisa, 13 S3 objects
+2026-12-12T03:48:32Z poll: 2 scores, 1 heads on elisa, 13 S3 objects
+2026-12-12T03:58:55Z poll: 2 scores, 1 heads on elisa, 13 S3 objects
+2026-12-12T04:09:22Z poll: 2 scores, 1 heads on elisa, 13 S3 objects
+2026-12-12T04:20:01Z poll: 2 scores, 1 heads on elisa, 13 S3 objects
+2026-12-12T04:30:24Z poll: 2 scores, 1 heads on elisa, 13 S3 objects
+2026-12-12T04:40:47Z poll: 2 scores, 1 heads on elisa, 13 S3 objects
+2026-12-12T04:51:11Z poll: 2 scores, 1 heads on elisa, 13 S3 objects
+2026-12-12T05:01:33Z poll: 2 scores, 1 heads on elisa, 13 S3 objects
+2026-12-12T05:11:57Z poll: 2 scores, 1 heads on elisa, 13 S3 objects
+2026-12-12T05:22:28Z poll: 2 scores, 1 heads on elisa, 13 S3 objects
+2026-12-12T05:32:51Z poll: 2 scores, 1 heads on elisa, 13 S3 objects
+2026-12-12T05:43:08Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r2_25k_resblock_final.pth: in S3, ETag b3f658c292c2101feb66e0a789f4011e = the box file
+2026-12-12T05:43:28Z poll: 2 scores, 2 heads on elisa, 14 S3 objects

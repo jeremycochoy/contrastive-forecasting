@@ -1,0 +1,4 @@
+timestral_w4096_tau03_cw1_55k.pth: 107,926,547 bytes, md5 a041fe186957c7d129db210e82bb8abd = ETag: True
+timestral_w4096_tau03_cw1_55k_optimizer.pth: 144,042,623 bytes, md5 6b2176fa6ee638c6742c398dffb3203e = ETag: True 
+backbone: 186 tensors, 27,423,806 values, all finite: True; M.load_backbone: TimestralBackbone, query tokens True
+optimizer file: step 55000, real windows 11,220,000, synthetic rows 1,430,000, 117 parameter states, all finite: True 

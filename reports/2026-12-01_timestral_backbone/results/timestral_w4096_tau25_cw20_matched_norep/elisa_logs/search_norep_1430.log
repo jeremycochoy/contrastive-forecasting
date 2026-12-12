@@ -1,0 +1,9 @@
+2026-12-09T14:30:30Z 8 pass (dph <= 0.80, download <= 0.004, CUDA 13, end 2 days, rel 0.97, link 700 Mbps, not CN)
+ 64532376 m138228 4090 Malaysia, MY         dph 0.428 dl$/GB 0.0026 eff 0.845 down    916 cpu 18.3 ram   72 rel 0.994 days 29
+ 64881718 m12007  4090 Nevada, US           dph 0.455 dl$/GB 0.0026 eff 0.871 down    886 cpu 12.0 ram   63 rel 0.987 days 14
+ 63587522 m159653 5090 Mexico, MX           dph 0.588 dl$/GB 0.0026 eff 1.005 down   1840 cpu 24.0 ram   30 rel 0.974 days 180
+ 57792422 m46959  5090 Thailand, TH         dph 0.608 dl$/GB 0.0026 eff 1.025 down    829 cpu 32.0 ram   31 rel 0.987 days 137
+ 56092165 m154189 5090 Slovenia, SI         dph 0.628 dl$/GB 0.0026 eff 1.045 down    794 cpu 16.0 ram   47 rel 0.997 days 22
+ 30950575 m51615  4090 The Netherlands, NL  dph 0.441 dl$/GB 0.0039 eff 1.066 down   1776 cpu 32.0 ram   94 rel 0.995 days 235
+ 58067852 m155483 4090 The Netherlands, NL  dph 0.469 dl$/GB 0.0039 eff 1.094 down   1637 cpu 32.0 ram  126 rel 0.996 days 311
+ 64102025 m153808 5090 New York, US         dph 0.776 dl$/GB 0.0040 eff 1.416 down   1188 cpu 14.0 ram   63 rel 0.992 days 14

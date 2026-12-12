@@ -1,7 +1,8 @@
 #!/bin/bash
 # Copy the raw artefacts of one run of cf#513 from the elisa pull folder ($CF/<run>, pull_box.sh) and
 # the run folder ($CF/box_train/<run>) to <dest> (results/run1 or results/run2 of the report folder):
-#   - run.env and score.env; the box logs (logs/); the S3 record (s3_box_record.tsv);
+#   - run.env and score.env; the box logs (logs/, or LOGS_DIR: the folder of the logs of a later box of the
+#     run, so that the logs of the first box stay); the S3 record (s3_box_record.tsv);
 #   - for each score: eval/<k>k/<decode>_<sha8>/ all_results.csv, summary.txt and score.log;
 #   - the losses CSV of the trainer and of each head, with gzip -n. A .gz file that holds the same
 #     CSV stays as it is.
@@ -11,10 +12,11 @@ set -euo pipefail
 CF="${CF:-/home/jupyter/cf_runs/cf-513}"
 RUN="${1:?}"; DEST="${2:?}"
 L="$CF/$RUN"
-mkdir -p "$DEST/logs" "$DEST/eval" "$DEST/heads"
+LOGS_DIR="${LOGS_DIR:-logs}"
+mkdir -p "$DEST/$LOGS_DIR" "$DEST/eval" "$DEST/heads"
 cp -p "$CF/box_train/$RUN/run.env" "$CF/box_train/$RUN/score.env" "$DEST/"
 [ -s "$L/s3_box_record.tsv" ] && cp -p "$L/s3_box_record.tsv" "$DEST/"
-cp -p "$L"/logs_box/*.log "$DEST/logs/" 2> /dev/null || true
+cp -p "$L"/logs_box/*.log "$DEST/$LOGS_DIR/" 2> /dev/null || true
 for d in "$L"/logs_box_*/; do  # the logs of an earlier box of the run (round 3: logs_box_cf-513b)
   [ -d "$d" ] || continue
   mkdir -p "$DEST/logs_${d#"$L"/logs_box_}" && cp -p "$d"*.log "$DEST/logs_${d#"$L"/logs_box_}" 2> /dev/null || true

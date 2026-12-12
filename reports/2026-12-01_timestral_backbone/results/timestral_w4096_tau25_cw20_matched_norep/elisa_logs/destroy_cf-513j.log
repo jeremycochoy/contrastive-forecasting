@@ -1,0 +1,8 @@
+2026-12-09T14:20:20Z cf-513j (instance 64941312, Indonesia, RTX 4090, 0.417 USD/h): the rent ended with 'did not reach running (reason: doa)'; vastrun-status: 'created', 'Error response from daemon: failed to create task'. No files and no token on it. The id is in rent_cf-513j.log and the label is cf-513j: destroy
+Instance 64941312 has no marker — it was provisioned outside vastrun-kit. Re-run with --force to destroy anyway.
+[(64592766, 'cf-513i', 'running'), (64927019, 'timestral-repro-25', 'running'), (64941312, 'cf-513j', 'created')]
+2026-12-09T14:20:33Z no kit marker (the rent did not reach running); id 64941312 is in rent_cf-513j.log and the label is cf-513j: destroy with --force
+  GPU:    1× RTX 4090
+  Uptime: 9m
+  Spent:  $0.07
+[(64592766, 'cf-513i', 'running'), (64927019, 'timestral-repro-25', 'running')]

@@ -1,0 +1,13 @@
+2026-12-08T14:10:30Z order of the orchestrator (run_matched_brief.md, 2026-12-08 about 14:05 UTC; the user, 2026-12-08 13:16:36 UTC: "Then stop and rerun the model with coefficient 20 and ema with this setup."): stop the trainer of timestral_w4096_tau25_cw100 right after its next 5k save (145k), after the S3 pair check (s3_pair_check_145k.txt); keep every file; score no later save
+2026-12-08T14:10:32Z now: [ 145000] loss=1452.9639  lr=0.001  2.44 steps/s  step=409ms  ETA 2.4h
+2026-12-08T14:10:32Z stop file written (supervise.sh starts no new trainer)
+2026-12-08T14:10:32Z SIGTERM to the trainer 4161
+2026-12-08T14:10:33Z the trainer 4161 ended
+2026-12-08T14:10:33Z stop_at.sh leader 4149 stopped (no scored stop after 125k)
+2026-12-08T14:10:33Z follow_heads.sh leader 4179 stopped (no scored stop after 125k)
+2026-12-08T14:10:33Z score_loop.sh leader 4222 stopped (no scored stop after 125k)
+2026-12-08T14:10:33Z supervise: the trainer ended with code 143
+2026-12-08T14:10:33Z supervise: stop file, end
+2026-12-08T14:10:36Z processes: trainer 0, heads 0, scores 0, run loops 0
+2026-12-08T14:10:36Z last logged step: 145140
+EMERGENCY saves: 0

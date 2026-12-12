@@ -1,0 +1,8 @@
+15:21:34 try 1: offer 65107412
+Error: Offer 65107412 is no longer available. Run `vastrun-search` to list current offers.
+15:21:57 try 2: offer 65107422
+Error: Offer 65107422 is no longer available. Run `vastrun-search` to list current offers.
+15:22:20 try 3: offer 65107412
+Error: Offer 65107412 is no longer available. Run `vastrun-search` to list current offers.
+15:22:42 try 4: offer 65107412
+Error: Instance 65299800 did not reach 'running' (reason: timeout). Check with vastrun-status; clean up with vastrun-destroy 65299800 --force.

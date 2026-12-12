@@ -1,0 +1,7 @@
+2026-12-10T23:31:29Z the checks of cf-513k (vast 65103309) before its destroy, by the orchestrator of cf#513
+identity: results/timestral_w4096_tau25_cw20_matched_norep_dk025/elisa_logs/rent_cf-513k_m147118.log: 'Instance 65103309 ready', 'Label: cf-513k' (the file destroy_cf-513k.log of the same folder is the first rental 65102736, destroyed at 13:00 UTC after its failed hub rate gate)
+box state (23:31:15 UTC): GPU 2 MiB, utilization 0 %; no python, train, head, score or loop process (only the vast.ai launch and its ssh tunnel); the trainer of timestral_w4096_tau25_cw20_matched_norep_dk025 stopped at 22:09:41 UTC after its 50k save (stop_at.log), the order of the user of 2026-12-10 12:54:01 UTC: "We can train for 50k steps."
+scores: 10k, 25k and 50k, each with b4 and b4_c1024, in results/timestral_w4096_tau25_cw20_matched_norep_dk025/scores.csv (my recompute from the summary files gives the same values)
+S3 (my aws s3 ls of manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep_dk025/ at 23:27 UTC): 12 backbones 0k to 50k, the optimizer files of 10k, 25k and 50k, the 3 head finals; the same policy as the prefix of the main run (the optimizers of the scored stops only); s3_complete_check.txt (commit 6defab66): COMPLETE, 18 of 18 files with md5 = ETag
+the elisa puller (PID 3543464) and the score loop of the box stopped at about 23:29 UTC (the runner, commit 6defab66); the last box logs are in results/timestral_w4096_tau25_cw20_matched_norep_dk025/
+decision: the test of the user ends at 50k; destroy cf-513k

@@ -1,0 +1,7 @@
+2026-12-11T05:39:14Z the checks of cf-513m (vast 65111989) before its destroy, by the orchestrator of cf#513
+identity: results/timestral_w4096_align_cov_rep1c/elisa_logs/rent_cf-513m.log: 'Instance 65111989 ready', 'Label: cf-513m'
+box state (05:38:51 UTC): GPU 2 MiB, utilization 0 %; no python, train, head, score or loop process (only the vast.ai launch); the trainer of timestral_w4096_align_cov_rep1c stopped at 04:30:54 UTC after its 80k save (stop_at.log; s3_pair_check_80k.txt), the plan of the run: to its 80k save, with scores at 10k, 25k, 50k and 75k
+scores: 10k, 25k, 50k and 75k, each with b4, b4_c1024 and b4_mv, in results/timestral_w4096_align_cov_rep1c/scores.csv (my recompute from the summary files gives the same values); the eval files of each stop are in results/timestral_w4096_align_cov_rep1c/eval/
+S3 (my aws s3 ls of manual/cf_runs/cf-513/timestral_w4096_align_cov_rep1c/ at 05:39 UTC): 27 objects: 18 backbones (0k, 1k, 5k to 80k), the optimizer files of 10k, 25k, 50k, 75k and 80k, the 4 head finals (10k, 25k, 50k, 75k); s3_complete_check.txt (commit f6961012): COMPLETE, 27 of 27 files with md5 = ETag
+the elisa puller (PID 454979) stopped at 05:37:22 UTC and the score loop of the box (PID 4065) at 05:37:31 UTC (the runner, commit f6961012); the last box logs are in results/timestral_w4096_align_cov_rep1c/
+decision: the run ended after its 80k save and its last scores (75k); destroy cf-513m

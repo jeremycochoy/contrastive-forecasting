@@ -1,0 +1,12 @@
+2026-12-07T13:48:20Z order of the user (14:0x UTC, through the orchestrator): stop the trainer of timestral_w4096_tau25_cw20_ema_const now, after the S3 pair check of its 50k save (its steps after 50k are not needed); keep every file and the 50k head
+2026-12-07T13:48:20Z now: [  53400] loss=303.0764  lr=0.001  1.16 steps/s  step=863ms 
+2026-12-07T13:48:20Z stop file written (supervise.sh starts no new trainer)
+2026-12-07T13:48:20Z SIGTERM to the trainer 104935
+2026-12-07T13:48:40Z the trainer 104935 ended
+2026-12-07T13:48:40Z stop_at.sh leader 104921 stopped (no stop after 50k; the running 50k head continues)
+2026-12-07T13:48:40Z follow_heads.sh leader 104950 stopped (no stop after 50k; the running 50k head continues)
+2026-12-07T13:48:20Z supervise: the trainer ended with code 143
+2026-12-07T13:48:21Z supervise: stop file, end
+2026-12-07T13:48:45Z processes: trainer 0, heads 1;   -> saved checkpoints/timestral_w4096_tau25_cw20_ema_const_50k_resblo
+2026-12-07T13:48:45Z last logged step: 53508
+2026-12-07T14:53:27Z correction of the first line: the order came from the words of the user of 2026-12-07 13:47:14 UTC ("Why 55? 50 isn't enough ?", audit/user_words_513.md), through the orchestrator. The time "14:0x UTC" of the first line is wrong.

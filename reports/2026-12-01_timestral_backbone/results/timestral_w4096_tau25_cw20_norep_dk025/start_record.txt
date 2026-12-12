@@ -1,0 +1,30 @@
+The start of timestral_w4096_tau25_cw20_norep_dk025 (cf#513) on cf-513o, 2026-12-11
+
+The order: the user, 2026-12-11 15:19:37 UTC: "One more machine, retry the same we are training right now with dropkey
+bust without the matched negatives. But still without the trivial pair 9representation pair). One more machine. yeh
+thats life, it's expensive, I know." The orchestrator brief run_norep_dk025_fr_brief.md gives the box, the stops and
+the checks.
+
+The run: the command of timestral_w4096_tau25_cw20_matched_norep_dk025 without --forecast-negatives matched (the
+default negatives of code 3ca9ebd8, named paper there: channels, times, series, forecasts and rows), from step 0, with
+--steps 166000. The control: timestral_w4096_tau25_cw20_matched_norep_dk025 (the only difference: the negatives).
+Box choice (search_perdollar_cf-513o_1539.log): the rank of the user (2026-12-11), the steps/s of the card over the
+  full cost per hour (price + 160 GB/h x download price), with 2.03 steps/s for an RTX 5090 (cf-513n) and 1.67 for an
+  RTX 4090 (cf-513j). The first box, machine 154316 in Australia (0.497 USD/h), stayed 'loading' with no SSH port
+  for 16 minutes; I destroyed it (0.13 USD, destroy_cf-513o_65299800.log).
+Box: cf-513o, vast.ai instance 65302361 (machine 53098), 1 x RTX 5090 with 32,607 MiB, Bulgaria. 0.606 USD/h,
+  download 0 USD/GB, verified, reliability 0.978, end date 26 days ahead, 15.36 CPUs (cgroup quota), 60 GB disk.
+  The box had only the vastrun-kit key: the elisa key went into authorized_keys (ssh_key_cf-513o.log).
+Setup: setup_box.sh, 15:48 to 15:49:59 UTC: code_3ca9ebd8 md5 b53aa8031efe7cb4014903438739b96f (the md5 of cf-513n),
+  run folder md5 match, no Hugging Face token in a login environment, the HF cache or the run folders.
+Speed gate: 104.0 MB/s, gate 80 MB/s (hub_rate_cf-513o.log).
+Hub token: the other token (/home/jupyter/contrastive-forecasting/experiments/hf_token.txt) in /root/.cf513_hf_token,
+  mode 600, owner root (token_cf-513o.log). cf-513n has the agent-account token.
+Start: 2026-12-11 15:50:27 UTC from step 0 (logs/supervise.log). STOP_K 166, stops 10, 25, 50, 75, 100, 125, 150, 166.
+  Speed: 2.37 to 2.39 steps/s, box download 28.7 MB/s, mean GPU use 88 %, GPU memory 14,540 MiB
+  (speed_first10min_cf-513o_<run>.log). The control on cf-513n: 2.03 steps/s and 14,662 MiB.
+First rows (first_rows_check.txt): at step 1, ema_tau and gap_latent (0) equal the control, and the loss differs
+  (329.63 against 342.42). The data rows and ema_tau equal the control at 1,000 of 1,000 logged steps.
+S3: the puller copies the backbone of each save, the optimizer files of the 8 stops and the optimizer file of the
+  newest save (pull_box.sh, --keep-optimizer 10,25,50,75,100,125,150,166), under the prefix of this run. The puller
+  never writes to an S3 key that holds an object (copy_file of s3_box_copy.py).

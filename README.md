@@ -97,6 +97,25 @@ The ablations of the paper: dark green and one change.
 
 All our synthetic data: `--arma-ratio 0.1`. `--batch-size` counts every row of a step.
 
+Synthetic rows only: when the shares of the synthetic rows fill the batch, a step has 0 real rows.
+Then the stream does not start, and the run reads nothing from the Hub. The crossfade rows blend
+the forked ARMA rows and the composite rows of their step. Shares that do not fit in the batch stop
+the run with an error. `--covariates` needs real rows. With 0 real rows, each row is a univariate
+target, a series of its own: the flag changes nothing. Thus the run stops with an error.
+
+The mix of the Timestral run `synthetic8h_const` (timestral-reproduction#25) gives 4 forked ARMA
+rows, 126 composite rows and 126 crossfade rows of 256. At the same seed, a new run makes the rows of
+timestral-reproduction, bit for bit (`tests/test_synthetic_only.py`). Our trainer is different in 2
+parts, which come from the paper runs. It flips the sign of each row with p = 0.5, and its mixup
+draws from the torch generator. This example trains L_align (L_rep weight 1, a constant positive)
+on this mix, at 8,192 values. With `--seed 0`, the generators give the rows of `synthetic8h_const`:
+
+```bash
+python3 train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule constant \
+  --window 8192 --arma-ratio 0.015625 --composite-ratio 0.4921875 --crossfade-ratio 0.4921875 --seed 0 \
+  --steps 320000 --run-name <name>
+```
+
 ### The flags
 
 | Flag | Default | Effect |
@@ -108,10 +127,16 @@ All our synthetic data: `--arma-ratio 0.1`. `--batch-size` counts every row of a
 | `--width`, `--encoder-layers`, `--forecaster-layers`, `--heads` | 320, 6, 6, 8 | the model (`values`: 384, 3, 3) |
 | `--patch-embedding`, `--norm`, `--time-scale-embedding`, `--latent-sphere` | `gru`, `ewma`, `zero`, `true` | `--mix paper`: `learned` |
 | `--conv-kernel`, `--dropkey`, `--dropout` | 3, 0, 0.1 | `--mix paper`: DropKey 0.7 |
-| `--ema-tau` | 0.99995 | the EMA momentum, a linear ramp to 1. 0: the teacher copies the student |
+| `--ema-tau` | 0.99995 | the EMA momentum, a linear ramp to 1 (`--ema-schedule`). 0: the teacher copies the student |
+| `--ema-schedule` | `ramp` | `ramp`: the EMA momentum goes linearly from `--ema-tau` to 1 at the last step of `--steps`. At that step, the teacher stops changing. `constant`: the momentum stays at `--ema-tau` at each step. With `--ema-tau 0`, the momentum is 0 with each value: the teacher copies the student. The losses CSV logs the momentum of each step (`ema_tau`). `--loss values` has no teacher and refuses this flag. Example: `python3 train.py --loss contrastive --ema-schedule constant` |
 | `--align-weight` | 10 (`align`), 0 (`contrastive`) | the weight of L_align at each horizon. Above 0 with `--loss contrastive`, the loss adds L_align. The pooled term of `--query-tokens` has 4 times this weight |
 | `--rep-weight` | 0.1 | the weight of L_rep (`--loss align` only) |
+| `--rep-positive` | `pair` | `--loss align` with a weight of L_rep above 0. `pair`: the positive of L_rep is the cosine of (h_t, h^T_t). `constant`: the positive cosine is 1, with no gradient. Thus L_rep = log(e^(1/τ) + the sum of the negatives) - 1/τ: it pushes the negatives only, and it is 0 or more. Example: `python3 train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant` |
 | `--sigreg-e`, `--sigreg-h` | 1, 1 | the weights of SIGReg on e and on h |
+| `--tau` | 0.3 (`contrastive`), 1 (`align`) | the temperature of the contrastive fraction and of L_rep. Above 0 |
+| `--representation-pair` | `true` | `--loss contrastive` only. `true`: the representation pair (h_t, h^T_t) is in the numerator and in the denominator of the contrastive fraction. `false`: the fraction keeps the forecast pair as its only positive pair, and the negatives of all kept families. With `--ema-tau 0`, the teacher copies the student, thus the representation pair is at cosine 1: a constant term |
+| `--forecast-negatives` | `forecasts-rows` | `--loss contrastive` only. The negatives of the forecast f_t (the f side) in the contrastive fraction. `forecasts-rows`: the next forecasts (`forecasts`) and the keys of the other rows at the same time (`rows`). `matched`: for each negative (h_{t+1}, h^T_x) of the h side, the negative (f_t, h^T_x). Thus f_t has the families `channels`, `times` and `series` of h_{t+1}. Its positive h^T_{t+1} is not a negative, but h^T_t is. The 2 sides then have as many negatives, except at the left padding. The numerator does not change. `matched` refuses `forecasts` and `rows` in `--negatives`. It runs the series family 2 times, thus a step is slower ([Speed](#speed)). Example: `python3 train.py --arch timestral --query-tokens --loss contrastive --forecast-negatives matched` |
+| `--contrastive-weight` | 4 | `--loss contrastive --query-tokens`: the weight of the pooled contrastive term, the weight of the 4 horizons of our forecaster. `--contrastive-weight 1 --sigreg-e 0.25 --sigreg-h 0.25` gives the default loss divided by 4 |
 | `--negatives` | all 5 | the negative families to keep, a list of `channels` (the other channels of the row), `times` (the other times of the series), `series` (each time of the other series), `forecasts` (the next forecasts), `rows` (the other rows at the same time). L_rep reads the first 3 |
 | `--horizons` | 4 | our forecaster: the patches ahead that the loss forecasts. 1: the next patch only |
 | `--horizon-weights` | `equal` | `equal`: each horizon has the weight 1. `halving`: horizon i has the weight 1/2^i, from i = 0. L_rep and SIGReg have no horizon |
@@ -122,14 +147,16 @@ All our synthetic data: `--arma-ratio 0.1`. `--batch-size` counts every row of a
 `--loss values` is the value-space baseline of the paper: 5 patch sizes (8 to 128) with a value head
 each, the pinball loss at each rollout depth, fp32, no muP, a gradient clip of 1, and a guard that
 drops the rows of a step with a NaN or a gradient norm spike. It has no teacher and no latent loss,
-so it refuses `--ema-tau`, `--sigreg-e`, `--sigreg-h`, `--align-weight`, `--rep-weight`,
+so it refuses `--ema-tau`, `--ema-schedule`, `--sigreg-e`, `--sigreg-h`, `--align-weight`,
+`--rep-weight`, `--contrastive-weight`, `--tau`, `--representation-pair`, `--forecast-negatives`,
 `--negatives` and `--horizon-weights`.
 
 ### Horizons, channels and the mix of terms
 
 The first 2 rows are runs of the paper (ablation row 15, and the τ = 0.3 model). The other values
 have no run of the paper. Each value has its proof of parity with the code of the paper runs (PR
-#508), except a subset of `--negatives` (`tests/test_negatives.py` tests it).
+#508), except a subset of `--negatives`, `--representation-pair false` and `--forecast-negatives
+matched`. `tests/test_negatives.py` and `tests/test_fraction.py` test them.
 
 | Run | Command |
 |---|---|
@@ -139,6 +166,8 @@ have no run of the paper. Each value has its proof of parity with the code of th
 | 4 channels in a row, with the channel negatives (64 rows: 256 windows a step, as the default) | `python3 train.py --channels 4 --batch-size 64` |
 | L_align added to the single contrastive loss | `python3 train.py --loss contrastive --align-weight 10` |
 | The contrastive loss without the negatives of the other rows | `python3 train.py --loss contrastive --negatives channels,times,series,forecasts` |
+| The contrastive loss without the representation pair, with a teacher that copies the student | `python3 train.py --loss contrastive --ema-tau 0 --representation-pair false` |
+| The contrastive loss with the matched negatives of the forecast | `python3 train.py --loss contrastive --forecast-negatives matched` |
 
 At 1 channel the family `channels` is empty.
 
@@ -156,7 +185,8 @@ the output of the Timestral code.
 - A layer: RMSNorm, our conv of kernel 3, RoPE on half of each head, the causal attention with a
   sigmoid gate, RMSNorm, and a SwiGLU feed-forward net of 8/3 times the width. The blocks 4, 8 and
   12 (the encoder, then the forecaster) also have the variate attention. Each channel is a series
-  of its own, thus the variate attention reads only its own channel.
+  of its own, thus the variate attention reads only its own channel. With `--covariates`, it reads
+  the rows of the series ([The covariates](#the-covariates)).
 - Heads of 64 values (5 heads at width 320), no dropout, no DropKey, no muP. h and f leave their
   stack through an RMSNorm. A token does not read the left padding of its window.
 - The head of a Timestral backbone gives the 21 quantiles of Timestral, 0.01 to 0.99, which cannot
@@ -170,6 +200,7 @@ Each flag below turns one block of our model on again. The table gives the value
 | `--query-tokens` | off | The forecaster reads the latents h, then one query token (a learned vector) for each patch. The query token of patch p forecasts the latent of p from the patches before its forecast block. In training, random blocks of 1 to `--forecast-block` patches tile each window, as in Timestral. One pooled term of each loss reads all the query tokens. Without the flag, the forecaster rolls out as ours | `python3 train.py --arch timestral --query-tokens` |
 | `--forecast-block` | 12.5 % of the patches of `--window`: 8 (1,024 values), 32 (4,096 values) | With `--query-tokens`: the longest forecast block, in patches. The length of each block is uniform from 1 to this value. 12.5 % is the share of Timestral (32 of 256 patches) | `python3 train.py --arch timestral --query-tokens --forecast-block 4` |
 | `--window` | 1024 | The values of a training row, in patches of 16. It sets the real rows, the synthetic rows and the window of the backbone. A shorter series gets zeros on its left. The head and the score read the window of the backbone | `python3 train.py --arch timestral --query-tokens --window 4096` |
+| `--covariates` | off | Each GiftEvalPretrain draw is one series: its target rows and its past covariate rows. The variate attention reads the rows of a series. See [The covariates](#the-covariates) | `python3 train.py --arch timestral --query-tokens --covariates` |
 | `--norm ewma` | `timestral` | our EWMA normaliser in place of the input block | `python3 train.py --arch timestral --norm ewma` |
 | `--patch-embedding gru` | `timestral` | our GRU patch encoder, with its LayerNorm. It reads the values of a patch, without flags | `python3 train.py --arch timestral --patch-embedding gru` |
 | `--time-scale-embedding learned` | `zero` | the 3 + 3 numbers of the frequency and the seasonality in each patch | `python3 train.py --arch timestral --time-scale-embedding learned` |
@@ -197,7 +228,29 @@ The limits:
   the 4 terms of the horizons, and its mean reads each query token at the weight 1. The term has 4
   times the weight of one horizon: 40 × L_align (`--loss align`, also 0.1 × L_rep), or 4 × the
   joint loss (`--loss contrastive`). SIGReg on e and on h keeps the weight 1. The losses CSV
-  gives `l_align` or `l_joint`.
+  gives `l_align` or `l_joint`. With `--loss contrastive`, it also gives the 2 positive pairs of
+  the fraction, with no gradient: `cos_forecast` and `cos_latent` are the mean cosines of the
+  forecast pair and of the representation pair. `gap_forecast` + `gap_latent` is the gap of the
+  numerator to its maximum (both cosines at 1), split between the 2 pairs (`loss.positive_parts`).
+- With `--loss contrastive --query-tokens`, the losses CSV also gives 2 parts of the negatives of
+  the fraction, with no gradient (`loss.floor_parts`). K is the count of the negatives in the
+  denominator of an anchor in this batch. The denominator pools the anchors of all the rows at the
+  same time and channel. Thus the padding and the mixup change K from one step to the next. P is
+  the count of the positive pairs: 2, or 1 with `--representation-pair false`.
+  - `l_floor` = log(1 + K e^(-1/tau) / P): the loss with each positive pair at cosine 1 and each
+    negative at cosine 0.
+  - `gap_negatives` = log(denominator) - log(P e^(1/tau) + K): the negatives above that floor.
+  - `k_f` and `k_h`: K of the f side (the negatives of f_t, `--forecast-negatives`) and of the h
+    side (the negatives of h_t: `channels`, `times`, `series`). The CSV gives the means over the
+    kept anchors, thus K = `k_f` + `k_h`. With `--forecast-negatives forecasts-rows`, the f side is
+    `forecasts` + `rows`.
+  - `negatives_f` and `negatives_h`: `l_floor` + `gap_negatives`, split by the share of each side
+    in the sum of the negatives of the denominator.
+
+  At each step, `l_joint` = `l_floor` + `gap_forecast` + `gap_latent` + `gap_negatives`, to the
+  fp32 rounding. Also, `negatives_f` + `negatives_h` = `l_floor` + `gap_negatives`. With
+  `--representation-pair false`, `gap_latent` is 0. `cos_latent` stays: it is the cosine of the pair
+  that the fraction does not read.
 - `--window` is a multiple of 16, with 2 patches or more. A value other than 1,024 needs
   `--arch timestral`: a save of our backbone does not hold its window.
 - With `--window`, the synthetic rows keep their shape over the longer row, as in
@@ -231,6 +284,63 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --run-name timestral_w4096_tau03
 ```
 
+### The covariates
+
+`--covariates` trains with the covariates of GiftEvalPretrain, as the released Timestral does
+(#513). The default is off: each window is a series of its own. A draw of the stream cuts some
+variates of one row of the corpus at one start: variates of the target, and variates of
+`past_feat_dynamic_real`, the past covariates. The cap of uni2ts sets the count of these variates,
+with and without the flag. With the flag:
+
+- The rows of a draw are one series, with one series id. The rows of the target are targets. The
+  rows of `past_feat_dynamic_real` are past covariates. GiftEvalPretrain has no known-future
+  covariate.
+- The shuffle buffer holds 4,096 draws, not 4,096 windows. A step holds exactly its
+  GiftEvalPretrain rows: whole draws, then padding rows. A draw that does not fit in the free rows
+  of a step waits for the next step. When 64 draws wait, padding rows fill the step. A padding row
+  has no value, thus no loss reads it. It is a target and a series of its own.
+- The synthetic rows and the crossfade rows are targets, each a series of its own. A crossfade row
+  and the mixup can blend a past covariate row: they mix the values only.
+- The variate attention reads the rows of the series, with the mask of the released code
+  (`variate_firewall` with the target rows): a past covariate row reads no target row. This
+  applies in the student, in the teacher and in the query stream. The rows of a series share their
+  forecast blocks. If not, a target reads covariate values from inside its block. The blocks start
+  after the first real patch of the series. A row of zeros only does not move this start, as in the
+  released code (`group_first_observed_patch`).
+- A query token is active only when it reads a valid key of its row before its block. Thus a row
+  that starts after its series has no forecast in its first blocks, and the variate attention does
+  not read these query tokens. The released code applies this rule to the context tokens. Without
+  it, such a token stays 0 (`forecast_query` is 0 at init), and the RMSNorm of 0 multiplies its
+  gradient by 1,000 at each layer: the AdamW state of `forecast_query` became inf.
+- A past covariate row is no anchor of L_align: the score reads no forecast of a covariate. It
+  stays in L_rep and in SIGReg on e and on h, and its teacher keys stay negatives of the other
+  rows. The other rows of its series are in the `series` family. The `channels` family is empty.
+
+The first line after the parameters gives the target rows, the past covariate rows and the
+padding rows of the GiftEvalPretrain rows of the first batch. On the full index, 24.4 % of the
+GiftEvalPretrain rows are past covariates (a draw of the index with no read: 24.8 %).
+
+This example adds the covariates and the constant positive of L_rep to the run of 4,096 values:
+
+```bash
+python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --run-name <name> \
+  --covariates --rep-weight 1 --rep-positive constant
+```
+
+The limits:
+
+- The flag needs `--arch timestral --query-tokens`, `--loss align` and `--channels 1`. The
+  contrastive loss has no rule for the covariate rows yet, thus it refuses the flag.
+- The flag needs real rows. A run on synthetic rows only refuses it ([The data mix](#the-data-mix)).
+- The GiftEvalPretrain rows of a step must hold the largest draw of the index, 53 rows (CMIP6). If
+  not, the stream stops with an error.
+- About 24 % of the GiftEvalPretrain rows have no L_align term. Thus a step has fewer anchors of
+  L_align than with no flag.
+- The variate attention of a step reads a mask of [2T, B, B] values. At 72 rows of 4,096 values,
+  300 steps on a shared RTX 4090 gave 6.5 steps/s and a peak of 4,882 MiB with the flag, against
+  6.0 steps/s and 4,478 MiB with no flag.
+- With no flag, the batches and the losses are those of before, bit for bit.
+
 ### Saves and resume
 
 A run writes `<run>_losses.csv`, `<run>_<k>k.pth` every `--save-every` steps and at `--save-at`
@@ -240,7 +350,9 @@ optimizer, the step, the stream position and the generators. A stop on a NaN los
 
 `--steps` is the length of the full run: the cosine and the EMA ramp follow it. A run in parts keeps
 the same flags and adds `--resume <run>_<k>k.pth`. The resumed run writes `<run>_r2_*`, and its stream
-reads new windows from its position.
+reads new windows from its position. A run with 0 real rows has no stream. With `--mix timestral`, the
+count of its synthetic rows gives the position, thus a resumed run makes new synthetic rows. The
+synthetic seed of `--mix paper` has no position: a resumed run of this mix makes the same synthetic rows again.
 
 ### Speed
 
@@ -261,6 +373,11 @@ At 4,096 values, the new step holds about 14 GB at 256 rows (a line through 16 t
 old step about 19 GB. `score.py` does not change: its float32 pass spends its time in the float32
 products and in GluonTS, and a compiled pass gave 1.14 times the speed of a batch, less than its
 compile time on most configurations.
+
+`--forecast-negatives matched` runs the series family 2 times. At 256 rows of 4,096 values (the
+command of `timestral_w4096_tau25_cw20`), a step on an RTX 4090 takes 0.587 s in place of 0.471 s
+(+25 %). The peak GPU memory grows by 178 MiB
+(`reports/2026-12-01_timestral_backbone/results/matched_negatives/checks.txt`).
 
 ## Heads and scores
 
@@ -286,6 +403,10 @@ trained. The head decodes each query token into the values of its patch, each to
 block: the end of the context of a pass of the score. A backbone with `--query-tokens` refuses
 `--head attention`: the attention head reads the forecasts of our forecaster.
 
+A backbone of `train.py --covariates` trains its head with `--covariates`: the stream of whole
+draws, the rows of a step in one pass of the backbone with its masks, and the pinball loss of the
+target rows only. Example: `python3 train_head.py --backbone X.pth --covariates`.
+
 The scores need the GIFT-Eval data and library:
 
 ```bash
@@ -299,6 +420,7 @@ git clone https://github.com/SalesforceAIResearch/gift-eval && pip install --upl
 | Our models (strategy B4) | `python3 score.py --backbone X.pth --head <head>_final.pth` |
 | A backbone of `--window 4096`, with the context of dark green (1,024 values) | `python3 score.py --backbone X.pth --head <head>_final.pth --context 1024` |
 | The Moirai-style model (A2V, its own value heads) | `python3 score.py --backbone M.pth` |
+| The multivariate protocol, with the univariate rows of the configurations with one variate and no covariate | `python3 score.py --backbone X.pth --head <head>_final.pth --mode multivariate --out <folder> --copy-from gift_eval_results/all_results.csv` |
 
 B4 reads the last values of each window, as many as the window of the backbone: 1,024, or the
 `--window` of a Timestral backbone. `--context N` (default: that window) cuts the context to the
@@ -320,22 +442,39 @@ of h, as the rolled latents of our model. The CRPS reads the 9 levels of the pap
 of the 21 levels: thus GM-CRPS compares with the scores of our model. MSIS reads the levels 0.025
 and 0.975, thus it changes with the levels of the head.
 
+`--mode` sets the protocol. `univariate` (the default, the protocol of all our references): each
+variate of a multivariate dataset is a series of its own, with no covariate. `multivariate` (the
+protocol of the published scores of Timestral): the variates of a series stay together, and
+`past_feat_dynamic_real` gives past covariates, as in a training with `--covariates`. The rows of a
+series read each other in the variate attention, and a past covariate row reads no target row. In
+the rollout, a past covariate row is blank after the context, as in the released code: its latents
+after the context are no keys. The mode needs `--head` and a Timestral backbone with
+`--query-tokens`. A configuration with one variate and no covariate gives the same score in the 2
+protocols. `--copy-from` copies its row from the `all_results.csv` of a univariate score. Without
+it, the multivariate mode scores it with the univariate code. `context.txt` holds the mode, thus
+`--resume` stops on a folder of the other mode.
+
 ## Tests
 
 ```bash
 python3 -m pytest tests
 ```
 
-The tests take about 50 s on a machine with a GPU (117 tests in 47.5 s on a shared RTX 4090 of elisa). `tests/test_numbers.py` trains 3 steps of a small
+The tests take about 50 s on a machine with a GPU (157 tests in 52.7 s on a shared RTX 4090 of elisa,
+and 186 tests in about 80 s on the same machine with more load). `tests/test_numbers.py` trains 3 steps of a small
 model for each loss, then 3 steps of each head, on the CPU. It compares each value with stored numbers
 of the code of the paper runs. Then `score.py` scores each head with B4 on the corpus of the tests:
 `all_results.csv` must agree with the rows of the code before #513. The Timestral backbone with
 `--query-tokens` has stored numbers of the code of #513, for each loss, the resblock head and B4.
-`tests/test_negatives.py` checks a subset of `--negatives`. `tests/test_timestral.py` trains a
-small Timestral backbone, its head and its B4 forecast with each flag of the Timestral backbone. It
-also checks that the pooled loss is the mean over the query tokens, that a query token reads only
-the patches before its block, that a pass of the score gives the query tokens of the training for
-the same block, and the frame of the head targets. The checks of the blocks and of a pass of the
+`tests/test_negatives.py` checks a subset of `--negatives`. `tests/test_fraction.py` checks the
+contrastive fraction without the representation pair and with `--forecast-negatives matched`, and
+the parts of the negatives in the losses CSV, against a loop over the anchors. It also checks the
+count of each side against the count with all vectors at 0, and against a direct count.
+`tests/test_timestral.py` trains a small Timestral backbone, its head and its B4 forecast with each
+flag of the Timestral backbone. It also checks that the pooled loss is the mean over the query
+tokens, that a query token reads only the patches before its block, that a pass of the score gives
+the query tokens of the training for the same block, and the frame of the head targets. It checks
+that the parts of the losses CSV add up to `l_joint`. The checks of the blocks and of a pass of the
 score also run at 4,096 values. `tests/test_window.py` checks `--window 4096`: the flag, its limits,
 the left padding, the synthetic rows and one training step. Then it checks the rows of the head,
 one B4 pass and the cut of the context.
@@ -343,13 +482,30 @@ one B4 pass and the cut of the context.
 the attention runs a fused kernel on the CPU and on a GPU. `tests/test_defaults.py` checks the
 defaults and the paper commands.
 `tests/test_score.py` checks the terms of `summary.txt`.
+`tests/test_covariates.py` checks `--covariates` and `--rep-positive`: the rows of a draw (one
+series, one start, the roles), the padding rows, the share of the past covariate rows on the full
+index, the batches of before with no flag, the variate mask, and the leak test: the gradient of the
+forecasts of a target block to the covariate values from the start of that block on is 0. It also
+checks the anchors of L_align, the constant positive of L_rep against a direct computation, a
+training, the head, and the multivariate score of a series with a covariate. It also checks 4
+special conditions. A padding row gets no loss and no gradient. A row of zeros only does not move
+the start of the blocks of its series. The query tokens of a row that starts after its series are
+finite. A mixup step keeps the rows, the roles and the series ids of the draws. With a row that
+starts after its series, the gradient of `forecast_query` stays bounded and each AdamW state stays
+finite.
 `tests/test_local_copy.py` checks that the download of a local copy reads the revision of the package index,
 and each file of the index.
+`tests/test_synthetic_only.py` checks a run on synthetic rows only: the rows of the mix of
+`synthetic8h_const`, the error of a mix that does not fit in the batch, no read of the stream, and
+one batch of 8,192 values against the digests of timestral-reproduction. It also checks that a
+resume makes new synthetic rows, that a resume with real rows reads the same rows as the code of commit c380ef2b, and that
+the run refuses `--covariates`.
 `tests/test_speed.py` measures the steps per second of the default model on a GPU: it takes about
 1,400 MiB of GPU memory for 3 s. It also checks the fast step of `--arch timestral`: no wait for the
 GPU in its forward and backward, the same forecast blocks, the same values in the losses CSV, a
 compiled layer that changes the numbers less than the bf16 rounding, and a compiled head that
-changes them less than the TF32 rounding of the head. `tests/test_kernels.py` checks the fused kernels against the torch code
+changes them less than the TF32 rounding of the head. The check of no wait also runs on the
+contrastive loss and the parts of its losses CSV, with and without the representation pair. `tests/test_kernels.py` checks the fused kernels against the torch code
 of `loss.py`: the values, the gradients, and no wait for the GPU in their forward and backward. The
 GPU tests do not run on a machine with no GPU. The first run on a machine compiles their kernels
 (about 1 minute). Later runs read the caches of Triton and of torch.compile.

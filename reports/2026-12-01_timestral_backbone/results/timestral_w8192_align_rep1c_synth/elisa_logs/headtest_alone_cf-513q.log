@@ -1,0 +1,10 @@
+2026-12-11T16:47:56Z head test: train_head.py --backbone /workspace/cf513/test300/checkpoints/timestral_w8192_align_rep1c_synth_test300_0k.pth --head resblock (threads 3), limit 32000 MiB
+the trainer before the head: 
+2026-12-11T16:53:35Z head stopped after 330 s by the time limit; peak GPU memory with the trainer: 16586 MiB of 32607 MiB
+the last head log lines:
+timestral_w8192_align_rep1c_synth_test300_0k_resblock: resblock head, 6,699,872 parameters, 30000 steps of 256 windows of 8192 values
+[   500] loss=0.2399  lr=0.000249  1.71 steps/s  ETA 4.8h
+the trainer during the head (the log lines after the head start):
+cat: /workspace/cf513/timestral_w8192_align_rep1c_synth/trainer.pid: No such file or directory
+the trainer alive: NO
+[   500] loss=0.2399  lr=0.000249  1.71 steps/s  ETA 4.8h

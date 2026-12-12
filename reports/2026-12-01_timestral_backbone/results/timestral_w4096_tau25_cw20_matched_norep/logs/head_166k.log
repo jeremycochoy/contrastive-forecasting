@@ -1,0 +1,71 @@
+timestral_w4096_tau25_cw20_matched_norep_166k_resblock: resblock head, 6,699,872 parameters, 30000 steps of 256 windows of 4096 values
+[   500] loss=0.1679  lr=0.000249  2.72 steps/s  ETA 3.0h
+[  1000] loss=0.1704  lr=0.0005  3.75 steps/s  ETA 2.1h
+[  1500] loss=0.1713  lr=0.0005  4.05 steps/s  ETA 2.0h
+[  2000] loss=0.1522  lr=0.000499  4.38 steps/s  ETA 1.8h
+[  2500] loss=0.1692  lr=0.000497  4.71 steps/s  ETA 1.6h
+[  3000] loss=0.1610  lr=0.000495  4.52 steps/s  ETA 1.7h
+[  3500] loss=0.1513  lr=0.000492  4.48 steps/s  ETA 1.6h
+[  4000] loss=0.1580  lr=0.000488  4.70 steps/s  ETA 1.5h
+[  4500] loss=0.1640  lr=0.000484  4.77 steps/s  ETA 1.5h
+[  5000] loss=0.1598  lr=0.000479  4.62 steps/s  ETA 1.5h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_norep_166k_resblock_5k.pth
+[  5500] loss=0.1599  lr=0.000474  4.51 steps/s  ETA 1.5h
+[  6000] loss=0.1537  lr=0.000468  5.31 steps/s  ETA 1.3h
+[  6500] loss=0.1611  lr=0.000461  4.95 steps/s  ETA 1.3h
+[  7000] loss=0.1541  lr=0.000454  5.02 steps/s  ETA 1.3h
+[  7500] loss=0.1638  lr=0.000447  4.98 steps/s  ETA 1.3h
+[  8000] loss=0.1609  lr=0.000438  5.01 steps/s  ETA 1.2h
+[  8500] loss=0.1640  lr=0.00043  5.11 steps/s  ETA 1.2h
+[  9000] loss=0.1657  lr=0.000421  5.16 steps/s  ETA 1.1h
+[  9500] loss=0.1771  lr=0.000411  5.28 steps/s  ETA 1.1h
+[ 10000] loss=0.1506  lr=0.000401  5.13 steps/s  ETA 1.1h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_norep_166k_resblock_10k.pth
+[ 10500] loss=0.1644  lr=0.000391  5.37 steps/s  ETA 1.0h
+[ 11000] loss=0.1585  lr=0.00038  5.14 steps/s  ETA 1.0h
+[ 11500] loss=0.1507  lr=0.000369  4.98 steps/s  ETA 1.0h
+[ 12000] loss=0.1619  lr=0.000358  5.06 steps/s  ETA 1.0h
+[ 12500] loss=0.1604  lr=0.000347  5.38 steps/s  ETA 0.9h
+[ 13000] loss=0.1556  lr=0.000335  5.20 steps/s  ETA 0.9h
+[ 13500] loss=0.1555  lr=0.000323  5.38 steps/s  ETA 0.9h
+[ 14000] loss=0.1602  lr=0.000311  5.08 steps/s  ETA 0.9h
+[ 14500] loss=0.1639  lr=0.000299  4.80 steps/s  ETA 0.9h
+[ 15000] loss=0.1588  lr=0.000287  5.64 steps/s  ETA 0.7h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_norep_166k_resblock_15k.pth
+[ 15500] loss=0.1674  lr=0.000275  5.17 steps/s  ETA 0.8h
+[ 16000] loss=0.1480  lr=0.000263  5.01 steps/s  ETA 0.8h
+[ 16500] loss=0.1556  lr=0.000251  5.06 steps/s  ETA 0.7h
+[ 17000] loss=0.1663  lr=0.000239  5.35 steps/s  ETA 0.7h
+[ 17500] loss=0.1552  lr=0.000227  5.17 steps/s  ETA 0.7h
+[ 18000] loss=0.1604  lr=0.000215  5.13 steps/s  ETA 0.6h
+[ 18500] loss=0.1739  lr=0.000203  5.02 steps/s  ETA 0.6h
+[ 19000] loss=0.1554  lr=0.000192  4.65 steps/s  ETA 0.7h
+[data] range read borg_cluster_data_2011/data-00009-of-00031.arrow [260015464, 260017468) failed, try 1/20: (ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: cf1e4053-1e8b-446d-9ac3-f101faa3f0f1)')
+[data] range read borg_cluster_data_2011/data-00016-of-00031.arrow [149772856, 154562872) failed, try 1/20: (ReadTimeoutError("HTTPSConnectionPool(host='us.aws.cdn.hf.co', port=443): Read timed out. (read timeout=120)"), '(Request ID: 6579282c-d2d6-465d-9df2-786bdd294cfa)')
+[data] range read favorita_sales/data-00001-of-00002.arrow [228765496, 233246876) failed, try 1/20: HTTPSConnectionPool(host='us.aws.cdn.hf.co', port=443): Read timed out.
+[ 19500] loss=0.1807  lr=0.000181  2.21 steps/s  ETA 1.3h
+[ 20000] loss=0.1633  lr=0.00017  5.20 steps/s  ETA 0.5h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_norep_166k_resblock_20k.pth
+[ 20500] loss=0.1562  lr=0.000159  4.90 steps/s  ETA 0.5h
+[ 21000] loss=0.1567  lr=0.000149  4.74 steps/s  ETA 0.5h
+[ 21500] loss=0.1498  lr=0.000139  5.43 steps/s  ETA 0.4h
+[ 22000] loss=0.1505  lr=0.000129  3.66 steps/s  ETA 0.6h
+[ 22500] loss=0.1665  lr=0.00012  4.76 steps/s  ETA 0.4h
+[ 23000] loss=0.1614  lr=0.000112  4.94 steps/s  ETA 0.4h
+[ 23500] loss=0.1650  lr=0.000104  4.93 steps/s  ETA 0.4h
+[ 24000] loss=0.1517  lr=9.59e-05  4.90 steps/s  ETA 0.3h
+[ 24500] loss=0.1555  lr=8.88e-05  5.00 steps/s  ETA 0.3h
+[ 25000] loss=0.1578  lr=8.22e-05  4.72 steps/s  ETA 0.3h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_norep_166k_resblock_25k.pth
+[ 25500] loss=0.1576  lr=7.62e-05  4.63 steps/s  ETA 0.3h
+[ 26000] loss=0.1651  lr=7.08e-05  5.22 steps/s  ETA 0.2h
+[ 26500] loss=0.1497  lr=6.6e-05  4.59 steps/s  ETA 0.2h
+[ 27000] loss=0.1643  lr=6.18e-05  4.93 steps/s  ETA 0.2h
+[ 27500] loss=0.1529  lr=5.82e-05  5.09 steps/s  ETA 0.1h
+[ 28000] loss=0.1540  lr=5.53e-05  5.15 steps/s  ETA 0.1h
+[ 28500] loss=0.1604  lr=5.3e-05  4.87 steps/s  ETA 0.1h
+[ 29000] loss=0.1557  lr=5.13e-05  4.56 steps/s  ETA 0.1h
+[ 29500] loss=0.1721  lr=5.03e-05  4.36 steps/s  ETA 0.0h
+[ 30000] loss=0.1622  lr=5e-05  4.67 steps/s  ETA 0.0h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_norep_166k_resblock_30k.pth
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_norep_166k_resblock_final.pth

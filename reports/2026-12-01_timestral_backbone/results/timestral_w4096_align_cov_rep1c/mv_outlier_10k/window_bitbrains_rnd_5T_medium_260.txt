@@ -1,0 +1,19 @@
+bitbrains_rnd/5T/medium window 260 (rnd_2): 2 targets, 5 past covariates
+case                                             target 0: max |median|, mean |median|, max |median| before sinh, MASE  target 1: max |median|, mean |median|, max |median| before sinh, MASE
+univariate: target 0 alone                          0.01474   0.003348   0.108     0.5489
+univariate: target 1 alone                        0.0005039  0.0001144   0.108     0.5489
+multivariate: all rows (score.py)                     593.4         30   7.821       4919       20.28      1.025   7.821       4919
+targets only                                        0.01474   0.003348   0.108     0.5489   0.0005039  0.0001144   0.108     0.5489
+targets + covariate 0                                  1118      152.5   8.454  2.499e+04       38.21       5.21   8.454  2.499e+04
+targets + covariate 1                               0.01474   0.003348   0.108     0.5489   0.0005039  0.0001144   0.108     0.5489
+targets + covariate 2                                 0.671    0.02531   1.095      4.148     0.02293  0.0008648   1.095      4.148
+targets + covariate 3                              0.009176   0.002592   0.099      0.425   0.0003136   8.86e-05   0.099      0.425
+targets + covariate 4                               0.01474   0.003348   0.108     0.5489   0.0005039  0.0001144   0.108     0.5489
+all rows but covariate 0                            0.01427   0.003585   0.104     0.5876   0.0004878  0.0001225   0.104     0.5876
+all rows but covariate 1                              593.4         30   7.821       4919       20.28      1.025   7.821       4919
+all rows but covariate 2                              834.3      48.57   8.162       7962       28.51       1.66   8.162       7962
+all rows but covariate 3                               1093      109.7   8.431  1.798e+04       37.34      3.748   8.431  1.798e+04
+all rows but covariate 4                              593.4         30   7.821       4919       20.28      1.025   7.821       4919
+all rows, the encoder only (rollout alone)         0.009762   0.003562   0.099     0.5838   0.0003336  0.0001217   0.099     0.5838
+all rows, the rollout only (encoder alone)            205.4      10.39   6.760       1704       7.018     0.3552   6.760       1704
+all rows, the covariates cut to value 3945           0.3491    0.02166   0.613       3.55     0.01193  0.0007401   0.613       3.55

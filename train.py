@@ -57,22 +57,24 @@ PATCH = 16                  # the values of a patch
 HORIZONS = 4                # our forecaster: the patches ahead that the loss forecasts
 # The recipe of each loss. A flag on the command line wins over the value of the recipe. These
 # values are not flags: the precision of the attention, the feed-forward net and the convolution,
-# muP, the EMA teacher, the gradient clip (0: none), and tau of the contrastive term. values: the
+# muP, the EMA teacher and the gradient clip (0: none). tau: the temperature of the contrastive
+# fraction and of L_rep (--tau). values: the
 # Moirai-style baseline of the paper, with 5 patch sizes and their value heads. It reads none of the
 # flags of LATENT_FLAGS.
 _OURS = dict(width=320, encoder_layers=6, forecaster_layers=6, schedule="constant", latent_sphere="true",
-             ema_tau=0.99995, sigreg_e=1.0, sigreg_h=1.0, negatives=L.NEGATIVES, horizon_weights="equal",
-             precision="bf16", mup=True, teacher=True, grad_clip=0.0)
+             ema_tau=0.99995, ema_schedule="ramp", sigreg_e=1.0, sigreg_h=1.0, negatives=L.NEGATIVES,
+             horizon_weights="equal", precision="bf16", mup=True, teacher=True, grad_clip=0.0)
 LOSSES = {
     "align": dict(_OURS, align_weight=10.0, rep_weight=0.1, tau=1.0),
-    "contrastive": dict(_OURS, align_weight=0.0, tau=0.3),
+    "contrastive": dict(_OURS, align_weight=0.0, tau=0.3, contrastive_weight=POOLED_WEIGHT, representation_pair="true",
+                        forecast_negatives="forecasts-rows"),
     "values": dict(width=384, encoder_layers=3, forecaster_layers=3, schedule="cosine",
                    latent_sphere="false", precision="fp32", mup=False, teacher=False, grad_clip=1.0),
 }
-LATENT_FLAGS = ("ema_tau", "sigreg_e", "sigreg_h", "negatives", "horizon_weights", "align_weight",
-                "rep_weight")
+LATENT_FLAGS = ("ema_tau", "ema_schedule", "sigreg_e", "sigreg_h", "negatives", "horizon_weights", "align_weight",
+                "rep_weight", "contrastive_weight", "tau")
 MUP = dict(base_width=64, base_layers=3, init_input=0.3, init_output=0.0)
-EMA_TAU_END = 1.0           # the EMA momentum ramps to 1 over the run
+EMA_TAU_END = 1.0           # --ema-schedule ramp: the EMA momentum ramps to 1 over the run
 MIXUP_ALPHA = 0.2
 BETAS, WEIGHT_DECAY = (0.9, 0.98), 0.1
 
@@ -121,12 +123,36 @@ def parse_args(argv=None):
                                                             "divides 16, for example --heads 8")
     p.add_argument("--ema-tau", type=float,
                    help="the EMA momentum (0.99995). 0: the teacher copies the student")
+    p.add_argument("--ema-schedule", choices=("ramp", "constant"),
+                   help="the EMA momentum of each step: a linear ramp from --ema-tau to 1 at the last step (ramp). "
+                        "constant: --ema-tau at each step")
     p.add_argument("--sigreg-e", type=float, help="the weight of SIGReg on e (1)")
     p.add_argument("--sigreg-h", type=float, help="the weight of SIGReg on h (1)")
+    p.add_argument("--contrastive-weight", type=float,
+                   help="--loss contrastive --query-tokens: the weight of the pooled contrastive term "
+                        f"({POOLED_WEIGHT:g}, the weight of the 4 horizons of our forecaster)")
+    p.add_argument("--tau", type=float,
+                   help="the temperature of the contrastive fraction (contrastive: 0.3) and of L_rep (align: 1)")
+    p.add_argument("--representation-pair", choices=("true", "false"),
+                   help="--loss contrastive: the pair (h_t, h^T_t) in the numerator and in the denominator of the "
+                        "contrastive fraction (true). false: the forecast pair is the only positive pair")
+    p.add_argument("--forecast-negatives", choices=L.FORECAST_NEGATIVES,
+                   help="--loss contrastive: the negatives of the forecast f_t in the contrastive fraction. "
+                        "forecasts-rows (the default): the next forecasts and the other rows (forecasts, rows). "
+                        "matched: for each negative "
+                        "(h_{t+1}, h^T_x) of h, the negative (f_t, h^T_x), thus f_t has as many negatives as h_t")
     p.add_argument("--align-weight", type=float,
                    help="the weight of L_align at each horizon (align: 10). The pooled term of --query-tokens has "
                         f"{POOLED_WEIGHT:g} times this weight")
     p.add_argument("--rep-weight", type=float, help="the weight of L_rep (align: 0.1)")
+    p.add_argument("--rep-positive", choices=L.REP_POSITIVES,
+                   help="--loss align: the positive of L_rep. pair (the default): the cosine of (h_t, h^T_t). "
+                        "constant: the cosine 1 with no gradient, thus L_rep pushes the negatives only")
+    p.add_argument("--covariates", action="store_true",
+                   help="--arch timestral --query-tokens: each GiftEvalPretrain draw is one series, its target rows "
+                        "and its past covariate rows (past_feat_dynamic_real). The variate attention reads the rows "
+                        "of a series, and a past covariate row reads no target row. A past covariate row is no anchor "
+                        "of L_align. It stays in L_rep and SIGReg")
     p.add_argument("--negatives", type=lambda s: tuple(s.split(",")),
                    help="the negative families (all): channels (the other channels of the row), times (the "
                         "other times of the series), series (each time of the other series), forecasts "
@@ -159,6 +185,15 @@ def parse_args(argv=None):
                                        "(README.md gives the download)")
     p.add_argument("--data-index", help="the record-batch index of --data-root")
     a = p.parse_args(argv)
+    if a.contrastive_weight is not None and (a.loss != "contrastive" or not a.query_tokens):
+        p.error("--contrastive-weight needs --loss contrastive and --query-tokens")
+    if a.representation_pair is not None and a.loss != "contrastive":
+        p.error("--representation-pair needs --loss contrastive")
+    if a.forecast_negatives is not None and a.loss != "contrastive":
+        p.error("--forecast-negatives needs --loss contrastive")
+    if a.forecast_negatives == "matched" and set(a.negatives or ()) & {"forecasts", "rows"}:
+        p.error("--forecast-negatives matched has no forecasts and no rows family: --negatives selects channels, times "
+                "and series")
     given = ["--" + k.replace("_", "-") for k in TIMESTRAL_FLAGS
              if getattr(a, k) is not None and getattr(a, k) is not False]
     horizon_flags = [f"--{k.replace('_', '-')}" for k in ("horizons", "horizon_weights") if getattr(a, k) is not None]
@@ -186,12 +221,15 @@ def parse_args(argv=None):
         given = ["--" + k.replace("_", "-") for k in LATENT_FLAGS if getattr(a, k) is not None]
         if given:
             p.error(f"--loss values reads no {', '.join(given)}")
+    if a.tau is not None and a.tau <= 0:
+        p.error("--tau is above 0")
     if a.loss == "contrastive" and a.rep_weight is not None:
         p.error("--rep-weight needs --loss align")
     if not set(a.negatives or ()) <= set(L.NEGATIVES):
         p.error(f"--negatives: a list of {','.join(L.NEGATIVES)}")
     if a.loss == "align" and a.rep_weight and not set(a.negatives) & set(L.H_FAMILIES):
         p.error("L_rep needs channels, times or series in --negatives")
+    check_covariates(p, a)
     if a.loss == "values" and a.norm == "instance":
         p.error("--loss values reads the EWMA normalisation only")
     blocks = [int(s) // 1000 for s in a.save_at.split(",") if s]
@@ -225,6 +263,27 @@ def check_arch(p, a, given):
     if a.mup and (base % a.heads or (base // a.heads) % 4):
         p.error(f"--mup true needs --heads that divides {base // 4}: the base model of muP has the width {base}, "
                 "and RoPE needs a head size that is a multiple of 4")
+
+
+def check_covariates(p, a):
+    """Stop on --covariates out of its limits, and on --rep-positive with no L_rep. Then --rep-positive has a
+    value."""
+    if a.rep_positive is not None and (a.loss != "align" or not a.rep_weight):
+        p.error("--rep-positive needs --loss align and a weight of L_rep above 0 (--rep-weight)")
+    a.rep_positive = a.rep_positive or "pair"
+    if not a.covariates:
+        return
+    if a.arch != "timestral" or not a.query_tokens:
+        p.error("--covariates needs --arch timestral --query-tokens: the rows of a series share their forecast "
+                "blocks")
+    if a.loss != "align":
+        p.error("--covariates needs --loss align: the contrastive loss has no rule for the covariate rows yet")
+    if a.channels != 1:
+        p.error("--covariates needs --channels 1: one row for each variate, the series ids on the batch axis")
+    if not data.step_rows(a.batch_size, a.mix, a.arma_ratio, a.composite_ratio, a.crossfade_ratio, a.triplets)["real"]:
+        p.error("--covariates needs real rows: the synthetic rows fill the batch. Each synthetic row is a univariate "
+                "target, a series of its own, thus the flag changes no row, no loss term and no part of the model. A "
+                "later stage on GiftEvalPretrain can add it")
 
 
 def check_query_tokens(p, a, given, horizon_flags):
@@ -298,23 +357,24 @@ def horizon_sum(copies, args, total=None):
     return total
 
 
-def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args):
-    """The loss of --loss align or contrastive, and its terms for the CSV."""
+def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, series=None):
+    """The loss of --loss align or contrastive, and its terms for the CSV. ``series``: the M.Series of the rows of
+    --covariates, else None."""
     if args.norm == "instance":
         x_norm, start, no_target = instance_inputs(model, x)
     else:
         x_norm, start, no_target = model.rev_norm(x), model.rev_norm.start_mask, None
     zero_pad = M.patch_padding(model.rev_norm.pad_mask, model.W)
     # The CPU draws the forecast blocks from the first real patches: their copy starts here, before the forward.
-    first = M.HostCopy(TB.first_real(rows_of(zero_pad))) if model.query_tokens else None
+    first = M.HostCopy(M.first_patches(rows_of(zero_pad), series)) if model.query_tokens else None
     xr = model.inputs(x_norm, freq_ids, seas_ids, freq_embs, seas_embs, pad=model.rev_norm.pad_mask)
-    f, h, e = model(xr, zero_pad)
-    teacher = model.teacher(xr, zero_pad)
+    f, h, e = model(xr, zero_pad) if series is None else model(xr, zero_pad, series)
+    teacher = model.teacher(xr, zero_pad) if series is None else model.teacher(xr, zero_pad, series)
     pad = zero_pad | start_window_anchors(start, model.W)
     if no_target is not None:
         pad = pad | no_target.expand(-1, pad.shape[1], -1)
     if model.query_tokens:
-        terms, total = pooled_terms(*query_forecasts(model, h, zero_pad, first), h, teacher, pad, args)
+        terms, total = pooled_terms(*query_forecasts(model, h, zero_pad, first, series), h, teacher, pad, args)
     else:
         terms, total = horizon_terms(horizon_forecasts(model, f, h, zero_pad, args.horizons), h, teacher, pad, args)
     for name, weight, z in (("sigreg_e", args.sigreg_e, e), ("sigreg_h", args.sigreg_h, h)):
@@ -329,11 +389,13 @@ def horizon_terms(forecasts, h, teacher, pad, args):
     horizon_forecasts."""
     terms, total = {}, h.new_zeros(())
     if args.loss == "contrastive":
-        copies = L.contrastive_losses(forecasts[0], h, teacher, forecasts[1:], pad, args.tau, args.negatives)
+        copies = L.contrastive_losses(forecasts[0], h, teacher, forecasts[1:], pad, args.tau, args.negatives,
+                                      rep_pair=args.representation_pair == "true",
+                                      matched=args.forecast_negatives == "matched")
         terms = {f"l_joint_d{j}": c for j, c in enumerate(copies)}
         total = horizon_sum(copies, args)
     elif args.rep_weight:
-        terms["l_rep"] = L.rep_loss(h, teacher, pad, args.tau, args.negatives)
+        terms["l_rep"] = L.rep_loss(h, teacher, pad, args.tau, args.negatives, args.rep_positive)
         total = args.rep_weight * terms["l_rep"]
     if args.align_weight:
         copies = []
@@ -364,32 +426,44 @@ def rows_of(pad):
     return pad.transpose(1, 2).reshape(-1, pad.shape[1])
 
 
-def query_forecasts(model, h, zero_pad, first=None):
+def query_forecasts(model, h, zero_pad, first=None, series=None):
     """(f, no_forecast): the query tokens in the layout of the forecast f of our forecaster. One pass
     of random forecast blocks (TimestralBackbone.tiled_queries) gives a query token to each patch
     after the first real patch. It forecasts the latent of its patch from the patches before its
     block. f [B, T, C, H] at patch t is the query token of patch t + 1: thus the losses pair it with
     the teacher latent of patch t + 1, as the forecast f_t of our forecaster. no_forecast [B, T, C]:
-    the patches t with no query token at patch t + 1. ``first``: a HostCopy of the first real patch
-    of each row (tiled_queries)."""
+    the patches t with no query token at patch t + 1. ``first``: a HostCopy of M.first_patches
+    (tiled_queries). ``series`` (--covariates, C = 1): the M.Series of the rows. Each
+    patch of a past covariate row has no forecast: the released rule, the score reads no forecast
+    of a covariate."""
     B, T, C, H = h.shape
-    q, _, active = model.tiled_queries(h.transpose(1, 2).reshape(B * C, T, H), rows_of(zero_pad), first)
+    q, _, active = model.tiled_queries(h.transpose(1, 2).reshape(B * C, T, H), rows_of(zero_pad), first, series)
     f = torch.cat([q[:, 1:], q.new_zeros(B * C, 1, H)], dim=1)
     no_forecast = torch.cat([~active[:, 1:], active.new_ones(B * C, 1)], dim=1)
+    if series is not None:
+        no_forecast = no_forecast | series.covariate()[:, None]
     unflat = lambda t: t.reshape(B, C, T, *t.shape[2:]).transpose(1, 2)
     return unflat(f), unflat(no_forecast)
 
 
 def pooled_terms(f, no_forecast, h, teacher, pad, args):
     """(terms, total) of the query tokens (query_forecasts): one term of each loss over all the
-    query tokens, each token at the weight 1. A term has POOLED_WEIGHT times the weight of one
-    horizon of our forecaster."""
+    query tokens, each token at the weight 1. The contrastive term has the weight --contrastive-weight
+    (POOLED_WEIGHT by default), and L_align has POOLED_WEIGHT times --align-weight: POOLED_WEIGHT is
+    the count of the horizons of our forecaster. For the CSV only, the terms also hold the parts of the
+    contrastive fraction: l_joint = l_floor + gap_forecast + gap_latent + gap_negatives, and the 2 sides
+    of the negatives: l_floor + gap_negatives = negatives_f + negatives_h, K = k_f + k_h."""
     terms, total = {}, h.new_zeros(())
     if args.loss == "contrastive":
-        terms["l_joint"] = L.contrastive_losses(f, h, teacher, [], pad, args.tau, args.negatives, no_forecast)[0]
-        total = POOLED_WEIGHT * terms["l_joint"]
+        rep_pair = args.representation_pair == "true"
+        copies, floor = L.contrastive_losses(f, h, teacher, [], pad, args.tau, args.negatives, no_forecast, rep_pair,
+                                             return_floor=True, matched=args.forecast_negatives == "matched")
+        terms["l_joint"] = copies[0]
+        total = args.contrastive_weight * terms["l_joint"]
+        terms.update(L.positive_parts(f, h, teacher, pad, args.tau, no_forecast, rep_pair))   # the CSV only
+        terms.update(floor)                                                                  # the CSV only
     elif args.rep_weight:
-        terms["l_rep"] = L.rep_loss(h, teacher, pad, args.tau, args.negatives)
+        terms["l_rep"] = L.rep_loss(h, teacher, pad, args.tau, args.negatives, args.rep_positive)
         total = args.rep_weight * terms["l_rep"]
     if args.align_weight:
         terms["l_align"] = L.align_loss(f, teacher, pad | no_forecast)
@@ -635,9 +709,12 @@ def lr_at(step, args):
 
 
 def ema_tau_at(step, args):
-    """The EMA momentum: a linear ramp from --ema-tau to 1 over the run. 0 stays 0."""
+    """The EMA momentum: a linear ramp from --ema-tau to 1 over the run, or --ema-tau at each step with
+    --ema-schedule constant. 0 stays 0."""
     if args.ema_tau == 0:
         return 0.0
+    if args.ema_schedule == "constant":
+        return float(args.ema_tau)
     frac = min(max(step / args.steps, 0.0), 1.0)
     return float(args.ema_tau) + frac * (EMA_TAU_END - float(args.ema_tau))
 
@@ -681,6 +758,13 @@ def build(args, device):
     return model, opt
 
 
+def seed_position(rows, rows_done):
+    """The position of the seeds of data.batches: the real windows that the run read before. A run with 0 real
+    rows reads no window, thus the count of its synthetic rows gives the position, and a resumed run makes new
+    rows. ``rows``: data.step_rows. ``rows_done``: [real windows, synthetic rows] of the steps before."""
+    return rows_done[0] if rows["real"] else rows_done[1]
+
+
 def run_name(save_dir, name):
     """A resumed run, or a run after a stop, writes new files: <name>_r2, then _r3, ..."""
     taken = lambda n: any(f.startswith(n + "_") and f.endswith((".pth", "_losses.csv"))
@@ -722,8 +806,9 @@ def main(argv=None):
     shares = dict(mix=args.mix, arma_ratio=args.arma_ratio, composite_ratio=args.composite_ratio,
                   crossfade_ratio=args.crossfade_ratio, triplets=args.triplets)
     rows = data.step_rows(args.batch_size, **shares)
-    batches = data.batches(args.batch_size, **shares, seed=args.seed, position=rows_done[0],
-                           index=args.data_index, root=args.data_root, channels=args.channels, window=args.window)
+    batches = data.batches(args.batch_size, **shares, seed=args.seed, position=seed_position(rows, rows_done),
+                           index=args.data_index, root=args.data_root, channels=args.channels, window=args.window,
+                           covariates=args.covariates)
     model, opt = build(args, device)
     if state:
         model.load_state_dict(torch.load(args.resume, map_location=device))
@@ -755,7 +840,13 @@ def main(argv=None):
             g["lr"] = lr * g.get("lr_mult", 1.0)
         model.train()
         opt.zero_grad()
-        x, freq_ids, seas_ids = (M.to_device(t, device) for t in next(batches))
+        batch = next(batches)
+        x, freq_ids, seas_ids = (M.to_device(t, device) for t in batch[:3])
+        series = M.Series(*batch[3:], device) if args.covariates else None
+        if series is not None and step == start + 1:
+            c = data.role_counts(batch[3][:rows["real"]], batch[4][:rows["real"]])
+            print(f"first batch: {c['target']} target rows, {c['past_covariate']} past covariate rows, "
+                  f"{c['padding']} padding rows of the {rows['real']} GiftEvalPretrain rows", flush=True)
         rows_done[0] += rows["real"] * args.channels          # the stream counts windows
         rows_done[1] += (rows["arma"] + rows["composite"]) * args.channels
         x = sign_flip(x)
@@ -771,7 +862,7 @@ def main(argv=None):
             if args.grad_clip and not skipped:
                 torch.nn.utils.clip_grad_norm_(model.parameters(), args.grad_clip)
         else:
-            loss, terms, pad = latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args)
+            loss, terms, pad = latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, series)
             loss.backward()   # the backward changes no weight: a bad loss stops the run with the weights before it
             loss_val, terms, clean = host_values(loss, terms, pad)
             if not math.isfinite(loss_val):

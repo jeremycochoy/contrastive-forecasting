@@ -1,0 +1,9 @@
+2026-12-05T13:50:42Z the 100k pair loads on the box: timestral_w4096_tau25_cw1_r2_100k.pth step 100000; trainer at [ 100000] lo
+2026-12-05T13:51:11Z timestral_w4096_tau25_cw1: timestral_w4096_tau25_cw1_r2_100k.pth: in S3, ETag 29df38d4b9c0892376694d62f5b3ce24 = the box file
+2026-12-05T13:51:27Z timestral_w4096_tau25_cw1: timestral_w4096_tau25_cw1_r2_100k_optimizer.pth: in S3, ETag a23fbea6e84ea95f1ffa8bfba4d5fc22 = the box file
+timestral_w4096_tau25_cw1_r2_100k.pth: 107,927,291 bytes, md5 29df38d4b9c0892376694d62f5b3ce24 = ETag: True
+timestral_w4096_tau25_cw1_r2_100k_optimizer.pth: 144,045,719 bytes, md5 a23fbea6e84ea95f1ffa8bfba4d5fc22 = ETag: True 
+backbone: 186 tensors, 27,423,806 values, all finite: True; M.load_backbone: TimestralBackbone, query tokens True
+optimizer file: step 100000, real windows 20,400,000, synthetic rows 2,600,000, 117 parameter states, all finite: True 
+2026-12-05T13:51:39Z comments with no agent attribution line after 2026-12-05T12:30:00Z (none: no line below):
+2026-12-05T13:51:40Z checks done: the runner stops the trainer now
