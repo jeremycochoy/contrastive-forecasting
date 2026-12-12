@@ -7,3 +7,4 @@
 2026-12-12T05:47:59Z supervise: start 1 of 20: resume from /workspace/cf513/timestral_w8192_align_rep1c_synth/checkpoints/timestral_w8192_align_rep1c_synth_r2_25k.pth (step 25000)
 2026-12-12T12:39:46Z supervise: the trainer ended with code 143
 2026-12-12T12:39:46Z supervise: stop file, end
+2026-12-12T15:56:19Z supervise: start 1 of 20: resume from /workspace/cf513/timestral_w8192_align_rep1c_synth/checkpoints/timestral_w8192_align_rep1c_synth_r3_50k.pth (step 50000)
