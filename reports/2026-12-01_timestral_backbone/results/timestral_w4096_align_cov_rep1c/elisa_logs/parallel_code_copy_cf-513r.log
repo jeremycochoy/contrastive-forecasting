@@ -1,0 +1,12 @@
+2026-12-12T20:22:16Z start: 114 parts to root@131.226.222.22 -p 40051
+client_loop: send disconnect: Broken pipe
+rsync: [sender] write error: Broken pipe (32)
+rsync error: error in socket IO (code 10) at io.c(883) [sender=3.2.8]
+Connection to 131.226.222.22 closed by remote host.
+rsync: [sender] write error: Broken pipe (32)
+rsync error: error in socket IO (code 10) at io.c(883) [sender=3.2.8]
+rsync: connection unexpectedly closed (2114 bytes received so far) [sender]
+rsync error: error in rsync protocol data stream (code 12) at io.c(262) [sender=3.2.8]
+2026-12-12T20:44:04Z one rsync stood still for 13 min (0 bytes read): stopped by PID; setup_box.sh copies the rest and checks the md5
+rsync error: received SIGINT, SIGTERM, or SIGHUP (code 20) at rsync.c(895) [sender=3.2.8]
+2026-12-12T20:44:05Z end: rc 0
