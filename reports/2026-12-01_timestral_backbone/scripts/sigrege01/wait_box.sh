@@ -31,6 +31,7 @@ get() { grep -m1 "^$1 " "$STATE" | cut -d' ' -f2-; }
 put() { { grep -v "^$1 " "$STATE"; echo "$1 $2"; } > "$STATE.tmp" && mv "$STATE.tmp" "$STATE"; }
 end=$(( $(date +%s) + MAX_MIN * 60 )); fails=0
 while :; do
+  BOX=$BOX PORT=$PORT bash "$CF/runner/key_heal.sh" > /dev/null 2>&1 || true   # vast.ai can drop the key of elisa
   q=$(timeout 90 ssh -n -p "$PORT" $O "$BOX" "bash /workspace/cf513/query_resume.sh $RUN" 2>/dev/null)
   if [ -z "$q" ]; then
     fails=$((fails + 1))
