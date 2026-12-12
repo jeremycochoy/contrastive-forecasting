@@ -1,0 +1,19 @@
+2026-12-12T09:33:50Z destroy cf-513o (65302361): the run with the default negatives ended at its 90k save (the 75k rule of the expert answer, PR comment 7644457701); checks in check_before_destroy_cf-513o_65302361.log
+Instance 65302361 has no marker — it was provisioned outside vastrun-kit. Re-run with --force to destroy anyway.
+rc=1
+ID        Label               Status   GPU       Uptime   Cost/h   Spent   SSH Address       
+64927019  timestral-repro-25  running  RTX 4090  69h 13m  $0.8089  $56.00  ssh7.vast.ai:32922
+65302361  cf-513o             running  RTX 5090  17h 54m  $0.6667  $11.94  ssh7.vast.ai:13442
+65310250  cf-513q             running  RTX 5090  17h 0m   $0.5633  $9.58   ssh4.vast.ai:10502
+Total: 3 instance(s)
+2026-12-12T09:34:06Z the kit found no vastrun-kit marker on 65302361 (refused). Identity check: start_record.txt of the run names 'cf-513o, vast.ai instance 65302361 (machine 53098)'; vastrun-status gives 65302361 cf-513o. Destroy with --force by contract ID and label (timestral-repro-25, 64927019, is not ours and stays).
+Destroyed instance 65302361
+  Label:  cf-513o
+  GPU:    1× RTX 5090
+  Uptime: 17h 54m
+  Spent:  $11.94
+rc=0
+ID        Label               Status   GPU       Uptime   Cost/h   Spent   SSH Address       
+64927019  timestral-repro-25  running  RTX 4090  69h 14m  $0.8089  $56.00  ssh7.vast.ai:32922
+65310250  cf-513q             running  RTX 5090  17h 0m   $0.5633  $9.59   ssh4.vast.ai:10502
+Total: 2 instance(s)
