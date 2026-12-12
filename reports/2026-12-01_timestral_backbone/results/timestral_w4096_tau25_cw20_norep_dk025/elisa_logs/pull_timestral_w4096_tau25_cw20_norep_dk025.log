@@ -130,3 +130,52 @@ rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
 2026-12-12T04:00:43Z poll: 4 scores, 3 heads on elisa, 29 S3 objects
 2026-12-12T04:10:52Z poll: 4 scores, 3 heads on elisa, 29 S3 objects
 2026-12-12T04:21:01Z poll: 5 scores, 3 heads on elisa, 29 S3 objects
+2026-12-12T04:31:20Z poll: 6 scores, 3 heads on elisa, 29 S3 objects
+2026-12-12T04:50:55Z timestral_w4096_tau25_cw20_norep_dk025: timestral_w4096_tau25_cw20_norep_dk025_65k.pth: in S3, ETag 5761785169bebf3970a07d28b9c761a8 = the box file
+2026-12-12T05:00:45Z timestral_w4096_tau25_cw20_norep_dk025: timestral_w4096_tau25_cw20_norep_dk025_65k_optimizer.pth: in S3, ETag f5cff1329d05da13a28591e2e5682ffd = the box file
+2026-12-12T05:00:46Z timestral_w4096_tau25_cw20_norep_dk025: timestral_w4096_tau25_cw20_norep_dk025_65k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_norep_dk025/ckpt/timestral_w4096_tau25_cw20_norep_dk025_60k_optimizer.pth']
+2026-12-12T05:00:51Z poll: 6 scores, 3 heads on elisa, 31 S3 objects
+2026-12-12T05:10:59Z poll: 6 scores, 3 heads on elisa, 31 S3 objects
+2026-12-12T05:21:16Z timestral_w4096_tau25_cw20_norep_dk025: timestral_w4096_tau25_cw20_norep_dk025_70k.pth: in S3, ETag a02fede8d5f2e0752bb4bc574f19fc75 = the box file
+2026-12-12T05:25:56Z timestral_w4096_tau25_cw20_norep_dk025: timestral_w4096_tau25_cw20_norep_dk025_70k_optimizer.pth: in S3, ETag 209814fe1a85d308d99e5711c032c4fe = the box file
+2026-12-12T05:25:57Z timestral_w4096_tau25_cw20_norep_dk025: timestral_w4096_tau25_cw20_norep_dk025_70k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_norep_dk025/ckpt/timestral_w4096_tau25_cw20_norep_dk025_65k_optimizer.pth']
+2026-12-12T05:26:02Z poll: 6 scores, 3 heads on elisa, 33 S3 objects
+2026-12-12T05:36:11Z poll: 6 scores, 3 heads on elisa, 33 S3 objects
+2026-12-12T05:46:19Z poll: 6 scores, 3 heads on elisa, 33 S3 objects
+2026-12-12T05:56:37Z timestral_w4096_tau25_cw20_norep_dk025: timestral_w4096_tau25_cw20_norep_dk025_75k.pth: in S3, ETag c32102db35ee4eab5f1a86686d79a8ca = the box file
+2026-12-12T05:56:54Z timestral_w4096_tau25_cw20_norep_dk025: timestral_w4096_tau25_cw20_norep_dk025_75k_optimizer.pth: in S3, ETag 5bcc8f0ca3419b34da915f891cc17fb3 = the box file
+2026-12-12T05:56:55Z timestral_w4096_tau25_cw20_norep_dk025: timestral_w4096_tau25_cw20_norep_dk025_75k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_norep_dk025/ckpt/timestral_w4096_tau25_cw20_norep_dk025_70k_optimizer.pth']
+2026-12-12T05:57:00Z poll: 6 scores, 3 heads on elisa, 35 S3 objects
+2026-12-12T06:07:09Z poll: 6 scores, 3 heads on elisa, 35 S3 objects
+2026-12-12T06:17:18Z poll: 6 scores, 3 heads on elisa, 35 S3 objects
+2026-12-12T06:27:27Z poll: 6 scores, 3 heads on elisa, 35 S3 objects
+2026-12-12T06:37:51Z poll: 6 scores, 3 heads on elisa, 35 S3 objects
+2026-12-12T06:48:12Z poll: 6 scores, 3 heads on elisa, 35 S3 objects
+2026-12-12T06:58:21Z poll: 6 scores, 3 heads on elisa, 35 S3 objects
+2026-12-12T07:08:32Z poll: 6 scores, 3 heads on elisa, 35 S3 objects
+2026-12-12T07:18:59Z timestral_w4096_tau25_cw20_norep_dk025: timestral_w4096_tau25_cw20_norep_dk025_80k.pth: in S3, ETag 09ba100657b4f04e4f39a8971ff3da7d = the box file
+2026-12-12T07:19:40Z timestral_w4096_tau25_cw20_norep_dk025: timestral_w4096_tau25_cw20_norep_dk025_80k_optimizer.pth: in S3, ETag 21213801a2eb1bcee2cf8eab8962eeed = the box file
+2026-12-12T07:19:53Z poll: 6 scores, 3 heads on elisa, 37 S3 objects
+2026-12-12T07:30:09Z poll: 6 scores, 3 heads on elisa, 37 S3 objects
+2026-12-12T07:40:19Z poll: 6 scores, 3 heads on elisa, 37 S3 objects
+2026-12-12T07:50:27Z poll: 6 scores, 3 heads on elisa, 37 S3 objects
+2026-12-12T08:00:39Z poll: 6 scores, 3 heads on elisa, 37 S3 objects
+2026-12-12T08:10:49Z poll: 6 scores, 3 heads on elisa, 37 S3 objects
+2026-12-12T08:20:58Z poll: 6 scores, 3 heads on elisa, 37 S3 objects
+2026-12-12T08:31:07Z poll: 6 scores, 3 heads on elisa, 37 S3 objects
+2026-12-12T08:41:27Z timestral_w4096_tau25_cw20_norep_dk025: timestral_w4096_tau25_cw20_norep_dk025_85k.pth: in S3, ETag 63ff20151b85a33952054799c13b0038 = the box file
+2026-12-12T08:41:43Z timestral_w4096_tau25_cw20_norep_dk025: timestral_w4096_tau25_cw20_norep_dk025_85k_optimizer.pth: in S3, ETag 56b739c968eac7f49dabf6c85ecfcae1 = the box file
+2026-12-12T08:41:44Z timestral_w4096_tau25_cw20_norep_dk025: timestral_w4096_tau25_cw20_norep_dk025_85k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_norep_dk025/ckpt/timestral_w4096_tau25_cw20_norep_dk025_80k_optimizer.pth']
+2026-12-12T08:41:49Z poll: 6 scores, 3 heads on elisa, 39 S3 objects
+2026-12-12T08:51:59Z poll: 6 scores, 3 heads on elisa, 39 S3 objects
+2026-12-12T09:03:28Z timestral_w4096_tau25_cw20_norep_dk025: timestral_w4096_tau25_cw20_norep_dk025_75k_resblock_final.pth: in S3, ETag ee79fe05e5db0b3390525790f5c933a3 = the box file
+root@84.238.141.9: Permission denied (publickey).
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-12T09:04:16Z pull of eval failed (rc 255)
+root@84.238.141.9: Permission denied (publickey).
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-12T09:04:18Z pull of heads failed (rc 255)
+2026-12-12T09:04:18Z poll: 6 scores, 3 heads on elisa, 40 S3 objects
+2026-12-12T09:14:29Z poll: 7 scores, 4 heads on elisa, 40 S3 objects
