@@ -11,3 +11,5 @@
 2026-12-12T05:34:58Z pause_loop: 25k: head done; the 2 scores
 2026-12-12T05:47:58Z pause_loop: 25k: head and 2 scores done
 2026-12-12T05:47:58Z pause_loop: 50k: the trainer runs to its save of 50k
+2026-12-12T12:40:00Z pause_loop: 50k: the trainer is stopped (GPU 2 MiB); the head of 50k
+2026-12-12T15:42:18Z pause_loop: 50k: head done; the 2 scores
