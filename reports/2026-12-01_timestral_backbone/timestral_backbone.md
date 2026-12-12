@@ -258,12 +258,18 @@ By term, the 10k GM-MASE of the run is 0.8413 (short), 0.8905 (medium) and 0.912
 
 At its 25k stop, at the full context of 8,192 values, the run has a GM-MASE of 0.8608 and a GM-CRPS of 0.5852 (at 10k: 0.8668 and 0.6011). By term, its 25k GM-MASE is 0.8357 (short), 0.8873 (medium) and 0.9023 (long). With `--context 1024`, its scores are 0.9290 GM-MASE and 0.6354 GM-CRPS (at 10k: 0.8960 and 0.6223). The Timestral run synthetic8h_const has no 25k score (`results/timestral_w8192_align_rep1c_synth/stop_25k.md`, `results/timestral_w8192_align_rep1c_synth/timestral_synthetic8h_const_scores.csv`). At the second pause, the trainer stopped after its 25k save (2026-12-12 02:59:50 UTC), the head trained alone for 2.6 h, and the 2 scores ran for 13 minutes (`results/timestral_w8192_align_rep1c_synth/logs/pause_loop.log`, `results/timestral_w8192_align_rep1c_synth/logs/stop_at.log`). The trainer resumed from its 25k save at 05:47:59 UTC: it writes the files `_r3_*` (`results/timestral_w8192_align_rep1c_synth/logs/supervise.log`).
 
+At its 50k stop, at the full context of 8,192 values, the run has a GM-MASE of 0.8658 and a GM-CRPS of 0.5900 (at 25k: 0.8608 and 0.5852). By term, its 50k GM-MASE is 0.8420 (short), 0.8877 (medium) and 0.9081 (long). With `--context 1024`, its scores are 0.9281 GM-MASE and 0.6323 GM-CRPS (at 25k: 0.9290 and 0.6354). Its 50k GM-MASE is 0.0050 above its best stop (25k, 0.8608), below the divergence limit (0.0186): no divergence. At 50k and at the full context, our run is lower than the Timestral run synthetic8h_const by 0.0609 GM-MASE and 0.0487 GM-CRPS (`results/timestral_w8192_align_rep1c_synth/stop_50k.md`, `results/timestral_w8192_align_rep1c_synth/scores.csv`, `results/timestral_w8192_align_rep1c_synth/timestral_synthetic8h_const_scores.csv`).
+
+At the third pause, the trainer stopped after its 50k save (2026-12-12 12:39:45 UTC), the head trained alone for 3.0 h, and the 2 scores ran for 14 minutes (`results/timestral_w8192_align_rep1c_synth/logs/stop_at.log`, `results/timestral_w8192_align_rep1c_synth/logs/pause_loop.log`). The trainer resumed from its 50k save at 15:56:19 UTC: it writes the files `_r4_*` (`results/timestral_w8192_align_rep1c_synth/logs/supervise.log`).
+
 | Stop | This run | synthetic8h_const |
 |---|---|---|
 | 10k | 0.8668 / 0.6011 | 0.9633 / 0.6616 |
 | 20k | - | 0.9487 / 0.6579 |
 | 25k | 0.8608 / 0.5852 | - |
 | 30k | - | 0.9160 / 0.6379 |
+| 40k | - | 0.9293 / 0.6438 |
+| 50k | 0.8658 / 0.5900 | 0.9267 / 0.6387 |
 
 *GM-MASE / GM-CRPS at the full context of each run (8,192 values, `results/timestral_w8192_align_rep1c_synth/scores.csv`, `results/timestral_w8192_align_rep1c_synth/timestral_synthetic8h_const_scores.csv`).*
 
@@ -561,8 +567,8 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 # code 5642826f, from step 0: L_align on synthetic rows only, window 8,192 (the orders of the user of
 # 2026-12-11 11:12:58 to 15:22:20 UTC). The run trains on cf-513q since 2026-12-11 17:00:01 UTC, with the
 # stops 10k, 25k, 50k, 75k, 160k, 240k and 320k (results/timestral_w8192_align_rep1c_synth/run.env,
-# results/timestral_w8192_align_rep1c_synth/start_record.txt). Its last scored stop, 25k, scores 0.8608 GM-MASE
-# and 0.5852 GM-CRPS at the full context of 8,192 values (results/timestral_w8192_align_rep1c_synth/stop_25k.md).
+# results/timestral_w8192_align_rep1c_synth/start_record.txt). Its last scored stop, 50k, scores 0.8658 GM-MASE
+# and 0.5900 GM-CRPS at the full context of 8,192 values (results/timestral_w8192_align_rep1c_synth/stop_50k.md).
 python3 train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule constant --window 8192 --arma-ratio 0.015625 --composite-ratio 0.4921875 --crossfade-ratio 0.4921875 --seed 0 --steps 320000 --run-name timestral_w8192_align_rep1c_synth
 ```
 
