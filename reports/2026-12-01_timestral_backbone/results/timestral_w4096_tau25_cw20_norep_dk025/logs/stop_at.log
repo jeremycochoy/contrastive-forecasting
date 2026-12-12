@@ -1,3 +1,5 @@
 2026-12-11T15:50:26Z stop_at: waiting for the 166k save of timestral_w4096_tau25_cw20_norep_dk025
 2026-12-12T09:07:04Z runner: stop_at.sh with STOP_K=90 (the order of the orchestrator: the run ends at its newest save)
 2026-12-12T09:07:04Z stop_at: waiting for the 90k save of timestral_w4096_tau25_cw20_norep_dk025
+2026-12-12T09:30:22Z stop_at: timestral_w4096_tau25_cw20_norep_dk025_90k.pth and its optimizer file load (step 90000): stop file written, SIGTERM to the trainer 5295
+2026-12-12T09:30:52Z stop_at: end

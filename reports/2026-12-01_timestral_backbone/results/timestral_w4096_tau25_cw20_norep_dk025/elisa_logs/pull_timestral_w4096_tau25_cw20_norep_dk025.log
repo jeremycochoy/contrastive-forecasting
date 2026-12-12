@@ -179,3 +179,5 @@ rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
 2026-12-12T09:04:18Z pull of heads failed (rc 255)
 2026-12-12T09:04:18Z poll: 6 scores, 3 heads on elisa, 40 S3 objects
 2026-12-12T09:14:29Z poll: 7 scores, 4 heads on elisa, 40 S3 objects
+2026-12-12T09:24:38Z poll: 8 scores, 4 heads on elisa, 40 S3 objects
+2026-12-12T09:31:17Z end 90k: puller stopped by PID 3782690

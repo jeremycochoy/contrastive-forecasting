@@ -471,3 +471,15 @@ timestral_w4096_tau25_cw20_norep_dk025: 17,990,475 parameters, 166000 steps of 2
 [  87400] loss=316.4232  lr=0.001  2.11 steps/s  step=474ms  ETA 10.4h
 [  87600] loss=317.8414  lr=0.001  2.06 steps/s  step=484ms  ETA 10.5h
 [  87800] loss=315.4313  lr=0.001  2.11 steps/s  step=474ms  ETA 10.3h
+[  88000] loss=317.3953  lr=0.001  2.39 steps/s  step=418ms  ETA 9.1h
+[  88200] loss=307.6080  lr=0.001  2.40 steps/s  step=417ms  ETA 9.0h
+[  88400] loss=315.7784  lr=0.001  2.38 steps/s  step=419ms  ETA 9.0h
+[  88600] loss=318.3582  lr=0.001  2.37 steps/s  step=421ms  ETA 9.1h
+[  88800] loss=317.4444  lr=0.001  2.39 steps/s  step=418ms  ETA 9.0h
+[  89000] loss=316.2409  lr=0.001  2.38 steps/s  step=419ms  ETA 9.0h
+[  89200] loss=318.2514  lr=0.001  2.40 steps/s  step=416ms  ETA 8.9h
+[  89400] loss=316.0106  lr=0.001  2.40 steps/s  step=416ms  ETA 8.9h
+[  89600] loss=302.2792  lr=0.001  2.39 steps/s  step=419ms  ETA 8.9h
+[  89800] loss=308.6000  lr=0.001  2.39 steps/s  step=418ms  ETA 8.9h
+[  90000] loss=317.6736  lr=0.001  2.40 steps/s  step=416ms  ETA 8.8h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_norep_dk025_90k.pth
