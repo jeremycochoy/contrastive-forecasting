@@ -1,0 +1,38 @@
+The start of timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth (cf#513) on cf-513s, 2026-12-12
+
+The words of the user (UTC, 2026-12-12): 20:04:01 "Let's take the best contrastive run, and train it on synthetics only,
+OK? Like the l align pure synthetic. What would be the differences? Assuming same window size? Don't start this one
+before my greenlight." THE GO, 20:11:24 (after the table of the differences of the orchestrator): "Mets set 0.025 for
+both sigreg. And go with the same window. And we train on synthetic data. Let's see if it diverge. If it diverge two
+consecutive stops you stop training and the new machine." 20:12:50 "Weight is h 0.25 or 0.025?" (the orchestrator:
+0.025 for both). 20:13:15 "OK yeh. 0.025 good. Thanks. Let's go. Green light." 20:13:50 "Diverge doesn't means going a
+bit up within noise bar though." The orchestrator brief run_contrastive_synth_brief.md gives the box and the stops.
+
+The run: the contrastive loss with the weights 20 / 0.025 / 0.025 (contrastive loss / SIGReg on e / SIGReg on h), tau
+  2.5, matched negatives, no representation pair, a constant EMA, synthetic rows only (0 real, 4 forked ARMA, 126
+  composite and 126 crossfade rows of each step), window 8,192, seed 0, 320,000 steps (run.env). Code 5642826f (no
+  code file changes after it outside reports/), md5 of the tree 4482f4bf722a8fee3ddb92e98188b083.
+The origin: timestral_w4096_tau25_cw20_matched_norep. The changes: SIGReg on h 0.025 (0.25 there), window 8,192 (4,096
+  there), the synthetic mix (the real mix there), a constant EMA (a ramp there).
+The divergence rule: from the 50k stop on, a full-context GM-MASE more than 0.0186 above the best earlier stop of the
+  run. A rise within 0.0186 is no divergence. The stop rule of the user: a divergence at 2 consecutive stops ends the
+  run right after its next save.
+
+Box: cf-513s, vast.ai instance 65512483 (machine 156115), 1 x RTX 5090 with 32,607 MiB, Taiwan. 0.593 USD/h, download
+  0.0013 USD/GB, verified, reliability 0.996, end date 199 days ahead, 13.44 CPUs (cgroup quota), 30 GB RAM.
+Speed gate: 69.4 MB/s, below the gate of 80 MB/s (hub_rate_cf-513s.log). The box stays: the trainer reads no Hub
+  row, only its 7 heads do. At 69 MB/s a head takes about 0.7 h longer, about 3 USD over the run.
+Setup: setup_box.sh (code md5 match, run folder md5 match, no Hugging Face token in a login environment, the HF cache
+  or the run folders). Hub token: the agent-account token in /root/.cf513_hf_token, mode 600, owner root.
+First batches (first_batch_check.txt): the first 2 batches of synthetic rows equal those of
+  timestral_w8192_align_rep1c_synth bit for bit.
+300-step test of the real command (test300_cf-513s.log): peak GPU memory 29,490 MiB with the save of step 250, 0.68
+  steps/s (1,471 ms a step), GPU use 100 %, the trainer 110 % of one CPU. The synthetic L_align run at the same window:
+  1.01 steps/s and 28,346 MiB on the RTX 5090 of cf-513q. So the run fits the 32,607 MiB of the card.
+Cost of 320,000 steps: about 131 h of training and 27 h paused (7 heads of about 3.4 h and 14 scores of about 0.24 h),
+  about 94 USD at 0.593 USD/h, and about 8 USD of head downloads.
+Start: 2026-12-12 20:42:18 UTC from step 0 (logs/supervise.log of the box), with pause_loop.sh: for each stop 10, 25,
+  50, 75, 160, 240 and 320k, the trainer runs to its save, then the head and the 2 B4 scores run with the trainer
+  stopped, then the trainer resumes from that save (files <run>_r<n>_*, new synthetic rows from synth_rows_consumed).
+S3: the puller copies the backbone of each save, the optimizer files of the 7 stops and the optimizer file of the
+  newest save, under the prefix of this run. It never writes to an S3 key that holds an object.

@@ -1,13 +1,13 @@
 #!/bin/bash
-# The 300-step test of timestral_w8192_align_rep1c_synth on cf-513p (cf#513, run_synth_only_brief.md, step 3), on the
+# The 300-step test of a run of cf#513 on its box (run_synth_only_brief.md and run_contrastive_synth_brief.md), on the
 # box. It runs the real command of run.env (the run name with _test300, its saves in /workspace/cf513/test300, and
 # --log-every 50 for more speed lines) and stops it after the train.log line of step 300. Each second it samples the
 # GPU memory and the GPU use (nvidia-smi), and each 5 s the CPU use of the trainer (/proc/<pid>/stat, % of one CPU) and of the box
 # (/proc/stat). The end prints the peak GPU memory, the steps/s of each log line, and the mean GPU use and CPU use
 # after the first log line (the first line holds the compile time).
-#   bash test300_box.sh   (on the box, after setup_box.sh; about 10 minutes)
+#   RUN=<run> bash test300_box.sh   (on the box, after setup_box.sh, about 10 minutes)
 set -uo pipefail
-H=/workspace/cf513; RUN=timestral_w8192_align_rep1c_synth; T=$H/test300
+H=/workspace/cf513; RUN="${RUN:?}"; T=$H/test300
 source "$H/$RUN/run.env"
 mkdir -p "$T" && cd "$T" || exit 2
 export OMP_NUM_THREADS=$TRAIN_THREADS MKL_NUM_THREADS=$TRAIN_THREADS OPENBLAS_NUM_THREADS=$TRAIN_THREADS
