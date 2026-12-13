@@ -1,0 +1,8 @@
+2026-12-13T18:35:12Z the checks of cf-513q (vast 65310250) before its destroy, by the orchestrator of cf#513
+identity: vastai show instances: 65310250 cf-513q running, ssh4.vast.ai:10502; results/timestral_w8192_align_rep1c_synth/start_record.txt line 38: "Box: cf-513q, vast.ai instance 65310250 (machine 159039)"
+decision source: the order of the user (2026-12-13 16:14:23 UTC) "You can stop synthetic row only at closest checkpoint." and (16:15:10 UTC) "And score it."; the trainer stopped right after its 120k save (16:24:08 UTC, logs/stop_at.log); the 120k head and its 2 scores ran (18:25:05 and 18:29:23 UTC); runner commit e8062b24
+box state (my ssh, 2026-12-13T18:35:12Z): GPU 2 MiB used, 0 % utilization, 0 compute apps, 0 python processes, 0 .sh processes (onstart excluded)
+scores: 120k b4 0.8882 / 0.5981 and b4_c1024 0.9295 / 0.6444 in results/timestral_w8192_align_rep1c_synth/scores.csv; my recompute from the 2 all_results.csv gives the same values (short 0.8572, medium 0.9251, long 0.9363)
+S3 (my aws s3 ls of manual/cf_runs/cf-513/timestral_w8192_align_rep1c_synth/): 37 objects: 26 backbone saves (0k, 1k, 5k to 120k), 6 optimizer files (10k, 25k, 50k, 75k, 115k, 120k), 5 head finals (10k, 25k, 50k, 75k, 120k); s3_pair_check_120k.txt: md5 = ETag, all finite, step 120000; s3_complete_check_120k.txt: COMPLETE, 36 of 36 box files
+elisa: the runner stopped the puller and the box loops (logs/end_of_run.log); the elisa copies of the head finals have the same md5 (s3_complete_check_120k.txt)
+decision: the run ended at its 120k save on the order of the user; destroy cf-513q
