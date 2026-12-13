@@ -632,3 +632,28 @@ timestral_w8192_align_rep1c_synth_r5: 17,990,475 parameters, 320000 steps of 0 r
 resumed /workspace/cf513/timestral_w8192_align_rep1c_synth/checkpoints/timestral_w8192_align_rep1c_synth_r5_115k.pth at step 115000
 timestral_w8192_align_rep1c_synth_r6: 17,990,475 parameters, 320000 steps of 0 real + 4 forked ARMA + 126 composite + 126 crossfade + 0 triplet rows of 8192 values, loss align
 [ 115200] loss=40.9368  lr=0.001  0.98 steps/s  step=1015ms  ETA 57.8h
+[ 115400] loss=38.6349  lr=0.001  1.02 steps/s  step=984ms  ETA 55.9h
+[ 115600] loss=38.9877  lr=0.001  1.02 steps/s  step=984ms  ETA 55.9h
+[ 115800] loss=42.1666  lr=0.001  1.02 steps/s  step=984ms  ETA 55.8h
+[ 116000] loss=41.1704  lr=0.001  1.02 steps/s  step=984ms  ETA 55.8h
+[ 116200] loss=43.8243  lr=0.001  1.02 steps/s  step=984ms  ETA 55.7h
+[ 116400] loss=38.8057  lr=0.001  1.02 steps/s  step=984ms  ETA 55.6h
+[ 116600] loss=41.2669  lr=0.001  1.02 steps/s  step=984ms  ETA 55.6h
+[ 116800] loss=41.4988  lr=0.001  1.02 steps/s  step=984ms  ETA 55.5h
+[ 117000] loss=39.8266  lr=0.001  1.02 steps/s  step=984ms  ETA 55.5h
+[ 117200] loss=41.1334  lr=0.001  1.02 steps/s  step=984ms  ETA 55.4h
+[ 117400] loss=42.2001  lr=0.001  1.02 steps/s  step=984ms  ETA 55.4h
+[ 117600] loss=39.8909  lr=0.001  1.02 steps/s  step=984ms  ETA 55.3h
+[ 117800] loss=40.7495  lr=0.001  1.02 steps/s  step=984ms  ETA 55.3h
+[ 118000] loss=39.5792  lr=0.001  1.02 steps/s  step=984ms  ETA 55.2h
+[ 118200] loss=41.2754  lr=0.001  1.02 steps/s  step=984ms  ETA 55.2h
+[ 118400] loss=42.3123  lr=0.001  1.02 steps/s  step=984ms  ETA 55.1h
+[ 118600] loss=40.3150  lr=0.001  1.02 steps/s  step=984ms  ETA 55.1h
+[ 118800] loss=40.6416  lr=0.001  1.02 steps/s  step=984ms  ETA 55.0h
+[ 119000] loss=39.8251  lr=0.001  1.02 steps/s  step=984ms  ETA 54.9h
+[ 119200] loss=39.5976  lr=0.001  1.02 steps/s  step=984ms  ETA 54.9h
+[ 119400] loss=40.7817  lr=0.001  1.02 steps/s  step=984ms  ETA 54.8h
+[ 119600] loss=40.9008  lr=0.001  1.02 steps/s  step=984ms  ETA 54.8h
+[ 119800] loss=42.7024  lr=0.001  1.02 steps/s  step=984ms  ETA 54.7h
+[ 120000] loss=42.2289  lr=0.001  1.02 steps/s  step=984ms  ETA 54.7h
+  -> saved checkpoints/timestral_w8192_align_rep1c_synth_r6_120k.pth

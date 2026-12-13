@@ -1,0 +1,6 @@
+2026-12-13T18:31:54Z S3 complete check of timestral_w8192_align_rep1c_synth after its end at the 120k save
+timestral_w8192_align_rep1c_synth: S3 = the box for 36 of 36 files: 26 backbones (timestral_w8192_align_rep1c_synth_0k.pth to timestral_w8192_align_rep1c_synth_r6_120k.pth), the optimizer files ['timestral_w8192_align_rep1c_synth_10k_optimizer.pth', 'timestral_w8192_align_rep1c_synth_r2_25k_optimizer.pth', 'timestral_w8192_align_rep1c_synth_r3_50k_optimizer.pth', 'timestral_w8192_align_rep1c_synth_r4_75k_optimizer.pth', 'timestral_w8192_align_rep1c_synth_r6_120k_optimizer.pth'], 5 head finals (the elisa copies: same md5)
+timestral_w8192_align_rep1c_synth: not in S3 by design, optimizer files of the other saves: 21
+timestral_w8192_align_rep1c_synth: not in S3 by design, head files before the final (and head optimizer files): 65
+timestral_w8192_align_rep1c_synth: COMPLETE
+rc 0

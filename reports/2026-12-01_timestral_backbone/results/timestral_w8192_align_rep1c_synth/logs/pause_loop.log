@@ -22,3 +22,11 @@
 2026-12-13T15:01:51Z runner: the host rebooted at 14:41 UTC; the run resumes from its 115k save, the last stop is 160k (stop_loop.sh: the head of 160k trains on cf-513t)
 2026-12-13T15:01:51Z stop_loop: start: timestral_w8192_align_rep1c_synth, stops 160, the trainer waits for a decision at: no stop
 2026-12-13T15:01:51Z stop_loop: 160k: the trainer runs to its save of 160k
+2026-12-13T16:16:21Z runner: bash stop_loop.sh (PID 411) stopped: the run ends at its 120k save, not at 160k
+2026-12-13T16:16:21Z runner: bash stop_at.sh (PID 428) stopped: the run ends at its 120k save, not at 160k
+2026-12-13T16:16:22Z pause_loop: start: timestral_w8192_align_rep1c_synth, stops 120
+2026-12-13T16:16:22Z pause_loop: 120k: the trainer runs to its save of 120k (supervise.sh runs: kept)
+2026-12-13T16:24:22Z pause_loop: 120k: the trainer is stopped (GPU 2 MiB); the head of 120k
+2026-12-13T18:16:06Z pause_loop: 120k: head done; the 2 scores
+2026-12-13T18:30:06Z pause_loop: 120k: head and 2 scores done
+2026-12-13T18:30:06Z pause_loop: end: all stops

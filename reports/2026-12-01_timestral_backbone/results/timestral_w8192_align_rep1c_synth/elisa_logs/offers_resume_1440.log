@@ -1,0 +1,15 @@
+2026-12-13T14:40:43Z 16 pass; cost = hours x price + 860 GB x download price (45,000 steps at 1.01 steps/s, 1 head, 2 scores)
+ 11.66 USD 15.7 h  60260295  m59248  Texas, US            price 0.601 dl 0.0026 down   856 Mbps cpu 42.7 ram  42 rel 0.970 days 18
+ 13.92 USD 15.2 h  62356952  m154950 California, US       price 0.548 dl 0.0065 down  1694 Mbps cpu 32.0 ram  63 rel 0.988 days 19
+ 14.65 USD 15.2 h  63899532  m159234 France, FR           price 0.669 dl 0.0052 down  2186 Mbps cpu 16.0 ram  94 rel 0.991 days 66
+ 18.47 USD 15.8 h  50041177  m148413 Nevada, US           price 0.459 dl 0.0130 down   804 Mbps cpu 24.0 ram  63 rel 0.995 days 265
+ 19.29 USD 15.2 h  61845796  m158614 California, US       price 0.590 dl 0.0120 down  5478 Mbps cpu 48.0 ram 108 rel 0.991 days 8
+ 19.31 USD 15.2 h  63152839  m153005 California, US       price 0.534 dl 0.0130 down  1721 Mbps cpu 32.0 ram  59 rel 0.991 days 16
+ 19.81 USD 15.2 h  53275558  m42736  North Carolina, US   price 0.604 dl 0.0124 down  3266 Mbps cpu 24.0 ram  71 rel 0.992 days 6
+ 19.81 USD 15.2 h  48229489  m136795 North Carolina, US   price 0.604 dl 0.0124 down  3324 Mbps cpu 21.3 ram  42 rel 0.988 days 6
+ 20.38 USD 15.4 h  63939107  m149357 France, FR           price 0.668 dl 0.0117 down   937 Mbps cpu 12.0 ram  31 rel 0.991 days 8
+ 21.43 USD 15.2 h  64217822  m152870 France, FR           price 0.674 dl 0.0130 down  4574 Mbps cpu 12.0 ram  62 rel 0.998 days 18
+ 25.88 USD 15.2 h  61790688  m158298 Wyoming, US          price 0.647 dl 0.0187 down  1895 Mbps cpu 16.0 ram  63 rel 0.994 days 27
+ 26.22 USD 15.2 h  61439527  m158302 Wyoming, US          price 0.669 dl 0.0187 down  2470 Mbps cpu 16.0 ram  63 rel 0.994 days 27
+ 32.03 USD 15.2 h  63150842  m35203  Poland, PL           price 0.708 dl 0.0247 down  1851 Mbps cpu 64.0 ram 110 rel 0.997 days 16
+ 45.02 USD 15.2 h  54316664  m148338 Michigan, US         price 0.699 dl 0.0400 down 20606 Mbps cpu 89.6 ram  50 rel 0.993 days 9

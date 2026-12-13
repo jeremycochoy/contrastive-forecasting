@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 
 NOISE = {"GM-MASE": 0.0186, "GM-CRPS": 0.0105}
-STOPS = (10, 25, 50, 75, 160, 240, 320)
+STOPS = (10, 25, 50, 75, 120, 160, 240, 320)   # 120: the last stop of the synthetic L_align run
 LABELS = (("b4", "full (8,192)"), ("b4_c1024", "1,024"))
 NAMES = {
     "timestral_w8192_align_rep1c_synth": "L_align, L_rep weight 1 with a constant positive, synthetic rows only, "

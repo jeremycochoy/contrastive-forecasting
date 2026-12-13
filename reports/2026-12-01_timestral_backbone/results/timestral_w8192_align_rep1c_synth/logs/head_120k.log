@@ -1,0 +1,69 @@
+head_lookahead: 4 chunks in flight for each large family, 32 read threads
+timestral_w8192_align_rep1c_synth_r6_120k_resblock: resblock head, 6,699,872 parameters, 30000 steps of 256 windows of 8192 values
+[   500] loss=0.1974  lr=0.000249  3.61 steps/s  ETA 2.3h
+[  1000] loss=0.1979  lr=0.0005  4.67 steps/s  ETA 1.7h
+[  1500] loss=0.1953  lr=0.0005  4.70 steps/s  ETA 1.7h
+[  2000] loss=0.1960  lr=0.000499  4.63 steps/s  ETA 1.7h
+[  2500] loss=0.1966  lr=0.000497  4.70 steps/s  ETA 1.6h
+[  3000] loss=0.1893  lr=0.000495  4.70 steps/s  ETA 1.6h
+[  3500] loss=0.1869  lr=0.000492  4.62 steps/s  ETA 1.6h
+[  4000] loss=0.1948  lr=0.000488  2.52 steps/s  ETA 2.9h
+[  4500] loss=0.1995  lr=0.000484  4.49 steps/s  ETA 1.6h
+[  5000] loss=0.1922  lr=0.000479  4.59 steps/s  ETA 1.5h
+  -> saved checkpoints/timestral_w8192_align_rep1c_synth_r6_120k_resblock_5k.pth
+[  5500] loss=0.2032  lr=0.000474  4.60 steps/s  ETA 1.5h
+[  6000] loss=0.1856  lr=0.000468  4.38 steps/s  ETA 1.5h
+[  6500] loss=0.1872  lr=0.000461  4.46 steps/s  ETA 1.5h
+[  7000] loss=0.1935  lr=0.000454  4.70 steps/s  ETA 1.4h
+[  7500] loss=0.1793  lr=0.000447  4.57 steps/s  ETA 1.4h
+[  8000] loss=0.1876  lr=0.000438  4.69 steps/s  ETA 1.3h
+[  8500] loss=0.1834  lr=0.00043  4.59 steps/s  ETA 1.3h
+[  9000] loss=0.1933  lr=0.000421  4.62 steps/s  ETA 1.3h
+[  9500] loss=0.1872  lr=0.000411  4.70 steps/s  ETA 1.2h
+[ 10000] loss=0.1902  lr=0.000401  4.70 steps/s  ETA 1.2h
+  -> saved checkpoints/timestral_w8192_align_rep1c_synth_r6_120k_resblock_10k.pth
+[ 10500] loss=0.1801  lr=0.000391  4.59 steps/s  ETA 1.2h
+[ 11000] loss=0.1755  lr=0.00038  4.70 steps/s  ETA 1.1h
+[ 11500] loss=0.2057  lr=0.000369  4.58 steps/s  ETA 1.1h
+[ 12000] loss=0.1922  lr=0.000358  4.59 steps/s  ETA 1.1h
+[ 12500] loss=0.1905  lr=0.000347  4.65 steps/s  ETA 1.0h
+[ 13000] loss=0.1773  lr=0.000335  4.66 steps/s  ETA 1.0h
+[ 13500] loss=0.1999  lr=0.000323  4.50 steps/s  ETA 1.0h
+[ 14000] loss=0.1746  lr=0.000311  4.68 steps/s  ETA 1.0h
+[ 14500] loss=0.1764  lr=0.000299  4.61 steps/s  ETA 0.9h
+[ 15000] loss=0.1899  lr=0.000287  4.69 steps/s  ETA 0.9h
+  -> saved checkpoints/timestral_w8192_align_rep1c_synth_r6_120k_resblock_15k.pth
+[ 15500] loss=0.1967  lr=0.000275  4.57 steps/s  ETA 0.9h
+[ 16000] loss=0.1830  lr=0.000263  4.70 steps/s  ETA 0.8h
+[ 16500] loss=0.1855  lr=0.000251  4.70 steps/s  ETA 0.8h
+[ 17000] loss=0.1859  lr=0.000239  4.54 steps/s  ETA 0.8h
+[ 17500] loss=0.1927  lr=0.000227  4.70 steps/s  ETA 0.7h
+[ 18000] loss=0.1730  lr=0.000215  4.45 steps/s  ETA 0.7h
+[ 18500] loss=0.1781  lr=0.000203  4.69 steps/s  ETA 0.7h
+[ 19000] loss=0.1779  lr=0.000192  4.70 steps/s  ETA 0.7h
+[ 19500] loss=0.1803  lr=0.000181  4.70 steps/s  ETA 0.6h
+[ 20000] loss=0.2047  lr=0.00017  4.70 steps/s  ETA 0.6h
+  -> saved checkpoints/timestral_w8192_align_rep1c_synth_r6_120k_resblock_20k.pth
+[ 20500] loss=0.1835  lr=0.000159  4.51 steps/s  ETA 0.6h
+[ 21000] loss=0.1870  lr=0.000149  4.47 steps/s  ETA 0.6h
+[ 21500] loss=0.1790  lr=0.000139  3.57 steps/s  ETA 0.7h
+[ 22000] loss=0.1854  lr=0.000129  4.60 steps/s  ETA 0.5h
+[ 22500] loss=0.1799  lr=0.00012  3.71 steps/s  ETA 0.6h
+[ 23000] loss=0.1825  lr=0.000112  4.07 steps/s  ETA 0.5h
+[ 23500] loss=0.1922  lr=0.000104  4.66 steps/s  ETA 0.4h
+[ 24000] loss=0.1775  lr=9.59e-05  4.50 steps/s  ETA 0.4h
+[ 24500] loss=0.1862  lr=8.88e-05  4.69 steps/s  ETA 0.3h
+[ 25000] loss=0.1768  lr=8.22e-05  4.70 steps/s  ETA 0.3h
+  -> saved checkpoints/timestral_w8192_align_rep1c_synth_r6_120k_resblock_25k.pth
+[ 25500] loss=0.1837  lr=7.62e-05  4.70 steps/s  ETA 0.3h
+[ 26000] loss=0.1857  lr=7.08e-05  4.30 steps/s  ETA 0.3h
+[ 26500] loss=0.1815  lr=6.6e-05  4.70 steps/s  ETA 0.2h
+[ 27000] loss=0.1890  lr=6.18e-05  4.70 steps/s  ETA 0.2h
+[ 27500] loss=0.1701  lr=5.82e-05  4.70 steps/s  ETA 0.1h
+[ 28000] loss=0.1784  lr=5.53e-05  4.70 steps/s  ETA 0.1h
+[ 28500] loss=0.1736  lr=5.3e-05  4.70 steps/s  ETA 0.1h
+[ 29000] loss=0.1875  lr=5.13e-05  4.69 steps/s  ETA 0.1h
+[ 29500] loss=0.1853  lr=5.03e-05  4.70 steps/s  ETA 0.0h
+[ 30000] loss=0.1598  lr=5e-05  4.70 steps/s  ETA 0.0h
+  -> saved checkpoints/timestral_w8192_align_rep1c_synth_r6_120k_resblock_30k.pth
+  -> saved checkpoints/timestral_w8192_align_rep1c_synth_r6_120k_resblock_final.pth

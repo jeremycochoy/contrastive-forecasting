@@ -18,5 +18,6 @@ The first rows of _r6: 130 synthetic rows per step from 14,950,130, EMA coeffici
   loss of steps 115,001 to 115,064 is 41.08 (lowest 39.12, highest 43.77). The steps 114,001 to 115,000 of _r5 have 41.02
   (37.59 to 45.69). The rate after 10 minutes is 1.02 steps/s.
 S3: the puller deletes no optimizer file of this run any more (s3_box_copy.py --no-cleanup).
-The head of 160k and its 2 scores run on the head box cf-513t, when its parity check passes (parity_check_cf-513t.txt of
-  timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth). The 160k save comes near 03:25 UTC on 2026-12-14.
+The end of the run: the 160k plan is void. The user, 2026-12-13, about 16:14 UTC, through the orchestrator: "You can stop
+  synthetic row only at closest checkpoint. And score it." The trainer stopped right after its 120k save (16:24:08 UTC,
+  logs/stop_at.log). The head of 120k and its 2 scores ran on cf-513q (stop_120k.md). S3: s3_complete_check_120k.txt.

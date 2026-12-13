@@ -8,7 +8,8 @@
 #   3. a last pull of the losses CSV, the box logs and results/, then the elisa puller of the run and the box loops stop
 #      by PID;
 #   4. the S3 complete check of the run (s3_complete_check.py) to results/<run>/s3_complete_check_<K>k.txt.
-#   RUN=<run> BOX=root@<ip> PORT=<port> CODE=<code folder> [STEM=<file stem>] [KEEP=10,25,...] bash end_box.sh <K>
+#   RUN=<run> BOX=root@<ip> PORT=<port> CODE=<code folder> [STEM=<file stem>] [KEEP=10,25,...] [NO_CLEANUP=1] bash end_box.sh <K>
+# NO_CLEANUP=1: delete no optimizer file in S3. Step 1 does nothing when the trainer stopped at the save of K before.
 set -uo pipefail
 K="${1:?}"
 RUN="${RUN:?}"; BOX="${BOX:?}"; PORT="${PORT:?}"; CODE="${CODE:?}"; STEM="${STEM:-$RUN}"
@@ -21,7 +22,10 @@ XS="ssh -p $PORT $O"
 log() { echo "$(date -u +%FT%TZ) end ${K}k: $*"; }
 x() { timeout 120 ssh -n -p "$PORT" $O "$BOX" "$@"; }
 # 1. the trainer stops right after the save of K (or at once, when that save exists)
-x "cd $H/$RUN && echo \"\$(date -u +%FT%TZ) runner: stop_at.sh with STOP_K=$K (the order of the orchestrator: the run ends at its newest save)\" >> logs/stop_at.log && STOP_K=$K setsid -f nohup bash stop_at.sh >> logs/stop_at.log 2>&1 < /dev/null"
+STOPPED="grep -q 'stop_at: ${STEM}_${K}k.pth and its optimizer file load' $H/$RUN/logs/stop_at.log && ! pgrep -f -- '--run-name $RUN( |\$)' > /dev/null"
+if x "$STOPPED"; then log "the trainer stopped before this script"; else
+  x "cd $H/$RUN && echo \"\$(date -u +%FT%TZ) runner: stop_at.sh with STOP_K=$K (the order of the orchestrator: the run ends at its newest save)\" >> logs/stop_at.log && STOP_K=$K setsid -f nohup bash stop_at.sh >> logs/stop_at.log 2>&1 < /dev/null"
+fi
 until x "grep -q 'stop_at: ${STEM}_${K}k.pth and its optimizer file load' $H/$RUN/logs/stop_at.log && ! pgrep -f -- '--run-name $RUN( |\$)' > /dev/null"; do sleep 20; done
 log "the trainer stopped: $(x "grep 'stop_at: ${STEM}_${K}k.pth' $H/$RUN/logs/stop_at.log | tail -n 1")"
 # a score of a stop that still runs ends first (the score loop writes its results file at the end of the score)
@@ -29,7 +33,7 @@ until ! x "pgrep -f 'python3 .*/[s]core[.]py ' > /dev/null"; do sleep 30; done
 log "no score runs on the box"
 # 2. the pair in S3, then its check
 timeout 3600 "$PY" "$T/s3_box_copy.py" copy "$RUN" "$BOX" "$PORT" --stops "$(seq -s ' ' 5 5 "$K")" --box-h "$H" \
-  --record "$L/s3_box_record.tsv" --card cf-513 --keep-optimizer "$KEEP" --every-save --folder checkpoints --heads
+  --record "$L/s3_box_record.tsv" --card cf-513 --keep-optimizer "$KEEP" --every-save --folder checkpoints --heads ${NO_CLEANUP:+--no-cleanup}
 (cd "$CF" && timeout 1200 /usr/bin/python3 "$T/s3_pair_check.py" "$RUN" "$K" "$CODE" "$STEM") | tee "$D/s3_pair_check_${K}k.txt"
 # 3. a last pull, then the puller and the box loops stop by PID
 timeout 1200 rsync -a --exclude='*.pth' -e "$XS" "$BOX:$H/$RUN/checkpoints/" "$L/checkpoints/" < /dev/null && log "losses CSV pulled"
