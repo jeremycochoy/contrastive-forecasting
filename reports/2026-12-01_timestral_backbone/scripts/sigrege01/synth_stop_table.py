@@ -1,12 +1,15 @@
-"""The stop table of the run on synthetic rows only at window 8,192 (cf#513, run_synth_only_brief.md).
+"""The stop table of a run on synthetic rows only at window 8,192 (cf#513, run_synth_only_brief.md and
+run_contrastive_synth_brief.md).
 
 At a stop k, the script prints the B4 scores of the run at the full context (8,192) and with --context 1024, by term.
 It compares the full context with the Timestral run synthetic8h_const (their --context 8192), at the same step or at the
 2 steps of their scores each 10k around k. It also prints the full-context curve of the run and the divergence test
-(from 50k: the GM-MASE more than 0.0186 above the best stop up to k). The noise thresholds are those of our runs at
-window 4,096: 0.0186 GM-MASE and 0.0105 GM-CRPS.
+(from 50k: the GM-MASE more than 0.0186 above the best stop up to k). With --also, it compares each context with
+another synthetic run at the same stop. The noise thresholds are those of our runs at window 4,096: 0.0186 GM-MASE and
+0.0105 GM-CRPS.
 
-    python3 synth_stop_table.py <k> [--run timestral_w8192_align_rep1c_synth] [--cf /home/jupyter/cf_runs/cf-513]
+    python3 synth_stop_table.py <k> [--run timestral_w8192_align_rep1c_synth] [--also <other synthetic run>]
+        [--cf /home/jupyter/cf_runs/cf-513]
         [--timestral results/timestral_w8192_align_rep1c_synth/timestral_synthetic8h_const_scores.csv]
 """
 import argparse
@@ -17,6 +20,13 @@ from pathlib import Path
 NOISE = {"GM-MASE": 0.0186, "GM-CRPS": 0.0105}
 STOPS = (10, 25, 50, 75, 160, 240, 320)
 LABELS = (("b4", "full (8,192)"), ("b4_c1024", "1,024"))
+NAMES = {
+    "timestral_w8192_align_rep1c_synth": "L_align, L_rep weight 1 with a constant positive, synthetic rows only, "
+                                         "window 8,192",
+    "timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth":
+        "the contrastive loss 20 / 0.025 / 0.025 (contrastive loss / SIGReg on e / SIGReg on h), tau 2.5, matched "
+        "negatives, no representation pair, synthetic rows only, window 8,192",
+}
 HERE = Path(__file__).resolve().parent
 EXP = HERE.parents[1]
 
@@ -51,14 +61,15 @@ def main():
     p.add_argument("--run", default="timestral_w8192_align_rep1c_synth")
     p.add_argument("--cf", default="/home/jupyter/cf_runs/cf-513")
     p.add_argument("--timestral")
+    p.add_argument("--also")
     a = p.parse_args()
     eval_dir = Path(a.cf) / a.run / "eval"
-    ts_path = Path(a.timestral) if a.timestral else EXP / "results" / a.run / "timestral_synthetic8h_const_scores.csv"
+    ts_path = (Path(a.timestral) if a.timestral
+               else EXP / "results" / "timestral_w8192_align_rep1c_synth" / "timestral_synthetic8h_const_scores.csv")
     ts = {}
     for r in csv.DictReader(open(ts_path)):
         ts.setdefault(int(r["stop_k"]), (float(r["gm_mase"]), float(r["gm_crps"])))
-    rows = [f"**{a.k}k stop** of `{a.run}` (L_align, L_rep weight 1 with a constant positive, synthetic rows only, "
-            "window 8,192). Lower is better.", "",
+    rows = [f"**{a.k}k stop** of `{a.run}` ({NAMES.get(a.run, a.run)}). Lower is better.", "",
             "| Context | GM-MASE | GM-CRPS | short GM-MASE / GM-CRPS | medium GM-MASE / GM-CRPS | long GM-MASE / GM-CRPS |",
             "|---|---|---|---|---|---|"]
     full = None
@@ -72,6 +83,20 @@ def main():
         rows.append(f"| {name} | {values['GM-MASE']:.4f} | {values['GM-CRPS']:.4f} | "
                     + " | ".join(f"{terms[t][0]:.4f} / {terms[t][1]:.4f}" for t in ("short", "medium", "long"))
                     + " |")
+    if a.also:
+        other = Path(a.cf) / a.also / "eval"
+        rows += ["", f"Against the synthetic run `{a.also}` ({NAMES.get(a.also, a.also)}) at {a.k}k:", "",
+                 "| Context | GM-MASE theirs | Diff (ours minus theirs) | GM-CRPS theirs | Diff |", "|---|---|---|---|---|"]
+        for label, name in LABELS:
+            mine, theirs = summary(eval_dir, a.k, label), summary(other, a.k, label)
+            if mine and theirs:
+                cells = []
+                for x in NOISE:
+                    d = mine[0][x] - theirs[0][x]
+                    cells += [f"{theirs[0][x]:.4f}", f"{d:+.4f} ({verdict(d, x)})"]
+                rows.append(f"| {name} | " + " | ".join(cells) + " |")
+            else:
+                rows.append(f"| {name} | - | - | - | - |")
     near = [a.k] if a.k in ts else [s for s in (a.k // 10 * 10, a.k // 10 * 10 + 10) if s in ts]
     rows += ["", f"Against the Timestral run `synthetic8h_const` (their `--context 8192`; `{ts_path.name}`), full "
              "context. Noise thresholds of our runs: 0.0186 GM-MASE, 0.0105 GM-CRPS.", "",
