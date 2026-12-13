@@ -22,6 +22,24 @@ KNOWN_DROPS = {
     "the synthetic-only run (`timestral_w8192_align_rep1c_synth`) from step 0 |":
         "the results of 2026-12-13 extend this server row: the run cell now ends "
         "with 'to its 120k save, then destroyed (2026-12-13 18:35 UTC)'",
+    "# 2026-12-11 11:12:58 to 15:22:20 UTC). The run trains on cf-513q since "
+    "2026-12-11 17:00:01 UTC, with the":
+        "report review 125, item 1: the run ended; the comment now gives the "
+        "training period on cf-513q, from 17:00:01 UTC to the 120k save",
+    "# stops 10k, 25k, 50k, 75k, 160k, 240k and 320k "
+    "(results/timestral_w8192_align_rep1c_synth/run.env,":
+        "report review 125, item 1: the planned stops gave way to the scored "
+        "stops 10k, 25k, 50k, 75k and 120k",
+    "# results/timestral_w8192_align_rep1c_synth/start_record.txt). "
+    "Its last scored stop, 75k, scores":
+        "report review 125, item 1: 75k is no longer the last scored stop; "
+        "the comment now gives the 120k scores",
+    "# 0.8733 GM-MASE and 0.5889 GM-CRPS at the full context of 8,192 values":
+        "report review 125, item 1: the comment now gives the 120k scores, "
+        "0.8882 GM-MASE and 0.5981 GM-CRPS; the 75k scores stay in the findings",
+    "# (results/timestral_w8192_align_rep1c_synth/stop_75k.md).":
+        "report review 125, item 1: the source of the comment is now "
+        "stop_120k.md; stop_75k.md stays in the findings",
 }
 
 
