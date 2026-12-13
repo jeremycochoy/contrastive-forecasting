@@ -264,3 +264,230 @@ rsync: [Receiver] write error: Broken pipe (32)
 2026-12-13T01:40:13Z poll: 6 scores, 3 heads on elisa, 35 S3 objects
 2026-12-13T01:50:37Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r4_75k_resblock_final.pth: in S3, ETag a489559d862e66a60e385b5edb9ffddb = the box file
 2026-12-13T01:51:15Z poll: 6 scores, 4 heads on elisa, 36 S3 objects
+2026-12-13T02:01:38Z poll: 8 scores, 4 heads on elisa, 36 S3 objects
+2026-12-13T02:12:03Z poll: 8 scores, 4 heads on elisa, 36 S3 objects
+2026-12-13T02:22:27Z poll: 8 scores, 4 heads on elisa, 36 S3 objects
+2026-12-13T02:32:56Z poll: 8 scores, 4 heads on elisa, 36 S3 objects
+2026-12-13T02:43:34Z poll: 8 scores, 4 heads on elisa, 36 S3 objects
+2026-12-13T02:54:03Z poll: 8 scores, 4 heads on elisa, 36 S3 objects
+2026-12-13T03:04:27Z poll: 8 scores, 4 heads on elisa, 36 S3 objects
+2026-12-13T03:14:57Z poll: 8 scores, 4 heads on elisa, 36 S3 objects
+2026-12-13T03:25:17Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r5_80k.pth: in S3, ETag 0543868af0dd34ce012c4f172b6f3af8 = the box file
+2026-12-13T03:25:30Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r5_80k_optimizer.pth: in S3, ETag dd92fcd04ac91393ce8a4991188bb101 = the box file
+2026-12-13T03:25:46Z poll: 8 scores, 4 heads on elisa, 38 S3 objects
+2026-12-13T03:36:10Z poll: 8 scores, 4 heads on elisa, 38 S3 objects
+2026-12-13T03:46:34Z poll: 8 scores, 4 heads on elisa, 38 S3 objects
+2026-12-13T03:56:57Z poll: 8 scores, 4 heads on elisa, 38 S3 objects
+2026-12-13T04:07:21Z poll: 8 scores, 4 heads on elisa, 38 S3 objects
+2026-12-13T04:17:45Z poll: 8 scores, 4 heads on elisa, 38 S3 objects
+2026-12-13T04:28:08Z poll: 8 scores, 4 heads on elisa, 38 S3 objects
+2026-12-13T04:38:32Z poll: 8 scores, 4 heads on elisa, 38 S3 objects
+2026-12-13T04:48:50Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r5_85k.pth: in S3, ETag b221fb92565839521f7466846a5072bd = the box file
+2026-12-13T04:49:01Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r5_85k_optimizer.pth: in S3, ETag cd09c7d2e415149b467a13e6a8d72d88 = the box file
+2026-12-13T04:49:05Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r5_85k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w8192_align_rep1c_synth/ckpt/timestral_w8192_align_rep1c_synth_r5_80k_optimizer.pth']
+2026-12-13T04:49:19Z poll: 8 scores, 4 heads on elisa, 40 S3 objects
+2026-12-13T04:59:50Z poll: 8 scores, 4 heads on elisa, 40 S3 objects
+2026-12-13T05:10:13Z poll: 8 scores, 4 heads on elisa, 40 S3 objects
+2026-12-13T05:20:37Z poll: 8 scores, 4 heads on elisa, 40 S3 objects
+2026-12-13T05:31:00Z poll: 8 scores, 4 heads on elisa, 40 S3 objects
+2026-12-13T05:41:23Z poll: 8 scores, 4 heads on elisa, 40 S3 objects
+2026-12-13T05:51:47Z poll: 8 scores, 4 heads on elisa, 40 S3 objects
+2026-12-13T06:02:22Z poll: 8 scores, 4 heads on elisa, 40 S3 objects
+2026-12-13T06:12:41Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r5_90k.pth: in S3, ETag 105fd5ec5f5d75d4b6e6bc24af590dc3 = the box file
+2026-12-13T06:12:55Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r5_90k_optimizer.pth: in S3, ETag c805b76d8a5a105decd6c9d288e2000d = the box file
+2026-12-13T06:12:58Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r5_90k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w8192_align_rep1c_synth/ckpt/timestral_w8192_align_rep1c_synth_r5_85k_optimizer.pth']
+2026-12-13T06:13:17Z poll: 8 scores, 4 heads on elisa, 42 S3 objects
+2026-12-13T06:23:41Z poll: 8 scores, 4 heads on elisa, 42 S3 objects
+2026-12-13T06:34:04Z poll: 8 scores, 4 heads on elisa, 42 S3 objects
+2026-12-13T06:44:32Z poll: 8 scores, 4 heads on elisa, 42 S3 objects
+2026-12-13T06:54:56Z poll: 8 scores, 4 heads on elisa, 42 S3 objects
+2026-12-13T07:05:20Z poll: 8 scores, 4 heads on elisa, 42 S3 objects
+2026-12-13T07:15:45Z poll: 8 scores, 4 heads on elisa, 42 S3 objects
+2026-12-13T07:26:05Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r5_95k.pth: in S3, ETag d577d0c06e9d619af7076b6ad44932a0 = the box file
+2026-12-13T07:26:26Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r5_95k_optimizer.pth: in S3, ETag fbe7bdbb7f3b52b9f497a4a0de6f057f = the box file
+2026-12-13T07:26:29Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r5_95k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w8192_align_rep1c_synth/ckpt/timestral_w8192_align_rep1c_synth_r5_90k_optimizer.pth']
+2026-12-13T07:26:43Z poll: 8 scores, 4 heads on elisa, 44 S3 objects
+2026-12-13T07:37:07Z poll: 8 scores, 4 heads on elisa, 44 S3 objects
+2026-12-13T07:47:31Z poll: 8 scores, 4 heads on elisa, 44 S3 objects
+2026-12-13T07:57:54Z poll: 8 scores, 4 heads on elisa, 44 S3 objects
+2026-12-13T08:08:18Z poll: 8 scores, 4 heads on elisa, 44 S3 objects
+2026-12-13T08:18:44Z poll: 8 scores, 4 heads on elisa, 44 S3 objects
+2026-12-13T08:29:07Z poll: 8 scores, 4 heads on elisa, 44 S3 objects
+2026-12-13T08:39:31Z poll: 8 scores, 4 heads on elisa, 44 S3 objects
+2026-12-13T08:49:50Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r5_100k.pth: in S3, ETag 4e450fa81860b09b593963c446d876b8 = the box file
+2026-12-13T08:50:03Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r5_100k_optimizer.pth: in S3, ETag 2b381be20ae62d7833c1a423dc05e5e3 = the box file
+2026-12-13T08:50:06Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r5_100k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w8192_align_rep1c_synth/ckpt/timestral_w8192_align_rep1c_synth_r5_95k_optimizer.pth']
+2026-12-13T08:50:20Z poll: 8 scores, 4 heads on elisa, 46 S3 objects
+2026-12-13T09:00:44Z poll: 8 scores, 4 heads on elisa, 46 S3 objects
+2026-12-13T09:11:15Z poll: 8 scores, 4 heads on elisa, 46 S3 objects
+2026-12-13T09:21:39Z poll: 8 scores, 4 heads on elisa, 46 S3 objects
+2026-12-13T09:32:03Z poll: 8 scores, 4 heads on elisa, 46 S3 objects
+2026-12-13T09:42:27Z poll: 8 scores, 4 heads on elisa, 46 S3 objects
+2026-12-13T09:52:52Z poll: 8 scores, 4 heads on elisa, 46 S3 objects
+2026-12-13T10:03:15Z poll: 8 scores, 4 heads on elisa, 46 S3 objects
+2026-12-13T10:13:35Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r5_105k.pth: in S3, ETag f339a436eae977739039334f2794133d = the box file
+2026-12-13T10:13:46Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r5_105k_optimizer.pth: in S3, ETag 831e745675af9cfcfb6a1f3a889e2e7d = the box file
+2026-12-13T10:13:49Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r5_105k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w8192_align_rep1c_synth/ckpt/timestral_w8192_align_rep1c_synth_r5_100k_optimizer.pth']
+2026-12-13T10:14:02Z poll: 8 scores, 4 heads on elisa, 48 S3 objects
+2026-12-13T10:24:25Z poll: 8 scores, 4 heads on elisa, 48 S3 objects
+2026-12-13T10:34:53Z poll: 8 scores, 4 heads on elisa, 48 S3 objects
+2026-12-13T10:45:17Z poll: 8 scores, 4 heads on elisa, 48 S3 objects
+2026-12-13T10:55:40Z poll: 8 scores, 4 heads on elisa, 48 S3 objects
+2026-12-13T11:06:04Z poll: 8 scores, 4 heads on elisa, 48 S3 objects
+2026-12-13T11:16:27Z poll: 8 scores, 4 heads on elisa, 48 S3 objects
+2026-12-13T12:09:32Z poll: 8 scores, 4 heads on elisa, 48 S3 objects
+2026-12-13T12:19:53Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r5_110k.pth: in S3, ETag 80a9f0e576e8da83eae3bc6c7a0cbb97 = the box file
+2026-12-13T12:20:06Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r5_110k_optimizer.pth: in S3, ETag aac58a9e1c4f9c1bebefa010ac6d9f9f = the box file
+2026-12-13T12:20:08Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r5_110k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w8192_align_rep1c_synth/ckpt/timestral_w8192_align_rep1c_synth_r5_105k_optimizer.pth']
+2026-12-13T12:20:22Z poll: 8 scores, 4 heads on elisa, 50 S3 objects
+2026-12-13T12:30:46Z poll: 8 scores, 4 heads on elisa, 50 S3 objects
+2026-12-13T12:41:10Z poll: 8 scores, 4 heads on elisa, 50 S3 objects
+2026-12-13T12:51:34Z poll: 8 scores, 4 heads on elisa, 50 S3 objects
+2026-12-13T13:01:56Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r5_115k.pth: in S3, ETag dd13957a9c345ab50c4c2c6e220cd84c = the box file
+2026-12-13T13:02:11Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r5_115k_optimizer.pth: in S3, ETag fd66bf52101eab0f46b727ecc38a4903 = the box file
+2026-12-13T13:02:14Z timestral_w8192_align_rep1c_synth: timestral_w8192_align_rep1c_synth_r5_115k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w8192_align_rep1c_synth/ckpt/timestral_w8192_align_rep1c_synth_r5_110k_optimizer.pth']
+2026-12-13T13:02:27Z poll: 8 scores, 4 heads on elisa, 52 S3 objects
+2026-12-13T13:12:52Z poll: 8 scores, 4 heads on elisa, 52 S3 objects
+2026-12-13T13:23:16Z poll: 8 scores, 4 heads on elisa, 52 S3 objects
+2026-12-13T13:33:49Z poll: 8 scores, 4 heads on elisa, 52 S3 objects
+2026-12-13T13:44:14Z poll: 8 scores, 4 heads on elisa, 52 S3 objects
+ssh: connect to host 179.236.226.178 port 34569: Connection timed out
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T13:54:34Z pull of checkpoints failed (rc 255)
+ssh: connect to host 179.236.226.178 port 34569: Connection timed out
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T13:55:34Z pull of logs failed (rc 255)
+ssh: connect to host 179.236.226.178 port 34569: Connection timed out
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T13:55:54Z pull of results failed (rc 255)
+ssh: connect to host 179.236.226.178 port 34569: Connection timed out
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T13:56:14Z pull of eval failed (rc 255)
+ssh: connect to host 179.236.226.178 port 34569: Connection timed out
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T13:56:35Z pull of heads failed (rc 255)
+2026-12-13T13:56:35Z poll: 8 scores, 4 heads on elisa, 52 S3 objects
+ssh: connect to host 179.236.226.178 port 34569: Connection timed out
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:06:55Z pull of checkpoints failed (rc 255)
+ssh: connect to host 179.236.226.178 port 34569: Connection timed out
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:07:55Z pull of logs failed (rc 255)
+2026-12-13T14:07:56Z puller stopped by PID 4070068: it starts again with --no-cleanup (the decision of the orchestrator of 2026-12-13: 2 boxes can hold the saves of the run)
+2026-12-13T14:07:58Z start: timestral_w8192_align_rep1c_synth from cf-513q (65310250), stops 5 10 15 20 25 30 35 40 45 50 55 60 65 70 75 80 85 90 95 100 105 110 115 120 125 130 135 140 145 150 155 160 165 170 175 180 185 190 195 200 205 210 215 220 225 230 235 240 245 250 255 260 265 270 275 280 285 290 295 300 305 310 315 320, S3 args --card cf-513 --keep-optimizer 10,25,50,75,160,240,320 --every-save --folder checkpoints --heads --no-cleanup, a poll each 600 s, stop file /home/jupyter/cf_runs/cf-513/logs/stop_pull_timestral_w8192_align_rep1c_synth
+ssh: connect to host 179.236.226.178 port 34569: Connection timed out
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+ssh: connect to host 179.236.226.178 port 34569: Connection timed out
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:08:18Z pull of checkpoints failed (rc 255)
+ssh: connect to host 179.236.226.178 port 34569: Connection timed out
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:09:18Z pull of logs failed (rc 255)
+ssh: connect to host 179.236.226.178 port 34569: Connection timed out
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:09:38Z pull of results failed (rc 255)
+ssh: connect to host 179.236.226.178 port 34569: Connection timed out
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:09:58Z pull of eval failed (rc 255)
+ssh: connect to host 179.236.226.178 port 34569: Connection timed out
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:10:19Z pull of heads failed (rc 255)
+2026-12-13T14:10:19Z poll: 8 scores, 4 heads on elisa, 52 S3 objects
+ssh: connect to host 179.236.226.178 port 34569: Connection timed out
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:20:39Z pull of checkpoints failed (rc 255)
+ssh: connect to host 179.236.226.178 port 34569: Connection timed out
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:21:39Z pull of logs failed (rc 255)
+ssh: connect to host 179.236.226.178 port 34569: Connection timed out
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:21:59Z pull of results failed (rc 255)
+ssh: connect to host 179.236.226.178 port 34569: Connection timed out
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:22:19Z pull of eval failed (rc 255)
+ssh: connect to host 179.236.226.178 port 34569: Connection timed out
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:22:39Z pull of heads failed (rc 255)
+2026-12-13T14:22:39Z poll: 8 scores, 4 heads on elisa, 52 S3 objects
+ssh: connect to host 179.236.226.178 port 34569: Connection timed out
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:32:59Z pull of checkpoints failed (rc 255)
+ssh: connect to host 179.236.226.178 port 34569: Connection timed out
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:34:00Z pull of logs failed (rc 255)
+ssh: connect to host 179.236.226.178 port 34569: Connection timed out
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:34:20Z pull of results failed (rc 255)
+ssh: connect to host 179.236.226.178 port 34569: Connection timed out
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:34:40Z pull of eval failed (rc 255)
+ssh: connect to host 179.236.226.178 port 34569: Connection timed out
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:35:00Z pull of heads failed (rc 255)
+2026-12-13T14:35:00Z poll: 8 scores, 4 heads on elisa, 52 S3 objects
+root@179.236.226.178: Permission denied (publickey).
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:45:01Z pull of checkpoints failed (rc 255)
+root@179.236.226.178: Permission denied (publickey).
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:45:06Z pull of logs failed (rc 255)
+root@179.236.226.178: Permission denied (publickey).
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:45:08Z pull of results failed (rc 255)
+root@179.236.226.178: Permission denied (publickey).
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:45:10Z pull of eval failed (rc 255)
+root@179.236.226.178: Permission denied (publickey).
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:45:11Z pull of heads failed (rc 255)
+2026-12-13T14:45:11Z poll: 8 scores, 4 heads on elisa, 52 S3 objects
+root@179.236.226.178: Permission denied (publickey).
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:55:13Z pull of checkpoints failed (rc 255)
+root@179.236.226.178: Permission denied (publickey).
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:55:17Z pull of logs failed (rc 255)
+root@179.236.226.178: Permission denied (publickey).
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:55:19Z pull of results failed (rc 255)
+root@179.236.226.178: Permission denied (publickey).
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:55:20Z pull of eval failed (rc 255)
+root@179.236.226.178: Permission denied (publickey).
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T14:55:22Z pull of heads failed (rc 255)
+2026-12-13T14:55:22Z poll: 8 scores, 4 heads on elisa, 52 S3 objects
+2026-12-13T15:05:53Z poll: 8 scores, 4 heads on elisa, 52 S3 objects

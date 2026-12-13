@@ -91,6 +91,7 @@ while :; do
   fi
   # ALARM NOT FINITE: the new rows of the resumed losses CSV on elisa (the puller copies it each 10 min)
   if [ -s "$CSV" ]; then
+    [ "$(get csvname)" = "$(basename "$CSV")" ] || { put csvname "$(basename "$CSV")"; put csvoff 0; }   # a new file: from its start
     off=$(get csvoff); off=${off:-0}
     out=$(python3 - "$CSV" "$off" <<'PY'
 import math, sys

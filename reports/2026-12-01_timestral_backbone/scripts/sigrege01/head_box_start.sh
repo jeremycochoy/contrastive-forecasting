@@ -19,6 +19,9 @@ fi
 [ "$(x "cut -d' ' -f1-2 $H/setup_done_$RUN 2> /dev/null")" = "run $RUN" ] || { log "ABORT: no setup_done_$RUN"; exit 2; }
 x "pgrep -f 'python3 .*/([t]rain|[t]rain_head|[s]core)[.]py ' > /dev/null"; rc=$?
 [ "$rc" = 1 ] || { log "ABORT: a job runs on the box, or no answer (rc $rc)"; exit 2; }
+x "[ ! -e /workspace/cf513/$RUN/trainer.pid ] && [ ! -e /workspace/cf513/$RUN/logs/train.log ]" || { log "ABORT: a trainer ran on this box: not a head box"; exit 2; }
+# The box trains no backbone: each .pth of checkpoints/ is a copy from S3 for an earlier stop, which is complete.
+x "for p in \$(pgrep -f '^bash score_loop[.]sh'); do kill \$p && echo \"\$(date -u +%FT%TZ) score loop of an earlier stop stopped by PID \$p\"; done; cd $H/$RUN/checkpoints 2> /dev/null && rm -fv *.pth | sed 's/^/copy of an earlier stop /'; true"
 timeout 1200 "$PY" "$T/s3_box_copy.py" seed "$RUN" "$BOX" "$PORT" --step "$K" --folder checkpoints --card cf-513 --box-h "$H" || { log "ABORT: the pair of ${K}k is not on the box"; exit 2; }
 "$PY" - "$RUN" "$K" <<'PYTHON' > /tmp/s3_md5_$$.txt
 import sys

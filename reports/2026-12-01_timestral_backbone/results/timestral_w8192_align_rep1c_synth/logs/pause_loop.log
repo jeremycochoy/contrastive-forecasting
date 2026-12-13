@@ -19,3 +19,6 @@
 2026-12-13T01:43:27Z pause_loop: 75k: head done; the 2 scores
 2026-12-13T01:56:27Z pause_loop: 75k: head and 2 scores done
 2026-12-13T01:56:27Z pause_loop: 160k: the trainer runs to its save of 160k
+2026-12-13T15:01:51Z runner: the host rebooted at 14:41 UTC; the run resumes from its 115k save, the last stop is 160k (stop_loop.sh: the head of 160k trains on cf-513t)
+2026-12-13T15:01:51Z stop_loop: start: timestral_w8192_align_rep1c_synth, stops 160, the trainer waits for a decision at: no stop
+2026-12-13T15:01:51Z stop_loop: 160k: the trainer runs to its save of 160k

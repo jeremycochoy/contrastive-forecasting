@@ -1,0 +1,22 @@
+The reboot of the host of cf-513q and the resume of timestral_w8192_align_rep1c_synth from its 115k save (cf#513), 2026-12-13
+
+The outage: cf-513q gave no ssh answer from about 13:53 UTC, and vast.ai showed it as offline. The host rebooted at
+  14:41:46 UTC (/proc/uptime). vast.ai showed it as running from about 14:57 UTC. My ssh works since 15:00:28 UTC: vast.ai
+  had removed the key of elisa, and key_heal.sh added it again (elisa_logs/offline_cf-513q_1213.log).
+The loss: no process of the run survived. The last losses row is step 118,265 (13:48 UTC). The newest save is 115k. So the
+  steps 115,001 to 118,265 of the part _r5 are lost. Their 3,265 rows stay in the losses CSV of _r5. No score uses them.
+The decision: the orchestrator, on the answer of the expert agent (PR comment 7673726436): resume on cf-513q from 115k, with
+  a firm stop at the 160k save. The stops 240k and 320k wait for a decision of the user. No second box was rented.
+The checks before the start: the md5 of both files of the 115k pair on the box = their S3 ETag (dd13957a9c345ab50c4c2c6e220cd84c,
+  fd66bf52101eab0f46b727ecc38a4903). Both files load, all values are finite, step 115000, 0 real windows, 14,950,000
+  synthetic rows (115,000 x 130). The md5 of the code folder is that of 5642826f (4482f4bf722a8fee3ddb92e98188b083).
+The resume: 15:01:52 UTC, files _r6, run.env with STOP_K 160 and STOPS 160, stop_loop.sh (the trainer ends at its 160k save).
+  - The GPU generator starts again from the seed.
+  - The CPU generators come from the optimizer file. The generator of the synthetic rows takes a new seed from the stream
+    position 14,950,000. So the rows after step 115,000 are not the rows of the lost steps.
+The first rows of _r6: 130 synthetic rows per step from 14,950,130, EMA coefficient 0.99995 and weights as before. The mean
+  loss of steps 115,001 to 115,064 is 41.08 (lowest 39.12, highest 43.77). The steps 114,001 to 115,000 of _r5 have 41.02
+  (37.59 to 45.69). The rate after 10 minutes is 1.02 steps/s.
+S3: the puller deletes no optimizer file of this run any more (s3_box_copy.py --no-cleanup).
+The head of 160k and its 2 scores run on the head box cf-513t, when its parity check passes (parity_check_cf-513t.txt of
+  timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth). The 160k save comes near 03:25 UTC on 2026-12-14.

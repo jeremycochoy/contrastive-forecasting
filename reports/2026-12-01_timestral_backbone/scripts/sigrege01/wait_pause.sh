@@ -21,7 +21,7 @@ set -uo pipefail
 CF=/home/jupyter/cf_runs/cf-513
 RUN="${RUN:?}"; BOX="${BOX:?}"; PORT="${PORT:?}"
 STATE="${STATE:-$CF/runner/wait_pause_$RUN.state}"
-PULL_LOG=$CF/logs/pull_$RUN.log
+PULL_LOG="${PULL_LOG:-$CF/logs/pull_$RUN.log}"; RECORD="${RECORD:-$CF/$RUN/s3_box_record.tsv}"   # for a second box of the run
 CSV="${CSV:-$CF/$RUN/checkpoints/${RUN}_losses.csv}"
 STOP_LIST="${STOP_LIST:-10 25 50 75 100 125 150 166}"
 POLL="${POLL:-120}"; MAX_MIN="${MAX_MIN:-60}"
@@ -51,7 +51,7 @@ while :; do
   fi
   [[ "$rxb" =~ ^[0-9]+$ ]] && put rxlast "$rxb $rxt"
   gpu=$(val gpu); mem=${gpu%%,*}
-  status="pause [$(val pause | cut -c22-120)], step $step, loss $loss, $sps steps/s, heads ${nheads:-?} scores ${nscores:-?} running, box download ${rate:-?} MB/s, mean GPU use ${gm:-?} %, trainer alive $(val alive), saves [$(val saves)], heads [$(val heads)], scores [$(val scores)], head log [$(val headstep)], gpu MiB,% $gpu of $(val gputotal), S3 objects $(wc -l < $CF/$RUN/s3_box_record.tsv 2>/dev/null || echo 0)"
+  status="pause [$(val pause | cut -c22-120)], step $step, loss $loss, $sps steps/s, heads ${nheads:-?} scores ${nscores:-?} running, box download ${rate:-?} MB/s, mean GPU use ${gm:-?} %, trainer alive $(val alive), saves [$(val saves)], heads [$(val heads)], scores [$(val scores)], head log [$(val headstep)], gpu MiB,% $gpu of $(val gputotal), S3 objects $(wc -l < $RECORD 2>/dev/null || echo 0)"
   now=$(date -u +%FT%TZ)
   for key in emergency failed tb; do
     v=$(val $key); old=$(get $key); old=${old:-$([ $key = starts ] && echo 1 || echo 0)}
@@ -95,6 +95,7 @@ while :; do
   fi
   # ALARM NOT FINITE: the new rows of the resumed losses CSV on elisa (the puller copies it each 10 min)
   if [ -s "$CSV" ]; then
+    [ "$(get csvname)" = "$(basename "$CSV")" ] || { put csvname "$(basename "$CSV")"; put csvoff 0; }   # a new file: from its start
     off=$(get csvoff); off=${off:-0}
     out=$(python3 - "$CSV" "$off" <<'PY'
 import math, sys
