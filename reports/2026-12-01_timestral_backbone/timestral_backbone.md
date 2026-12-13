@@ -11,7 +11,9 @@ The 20 / 0.025 / 0.25, tau 2.5 run with matched negatives, no representation pai
 
 The same run with the default negatives diverges at 50k at the full context, 50k steps before its control, the DropKey 0.25 run with matched negatives. At 50k, its 2 full-context scores are worse than the control beyond the noise (+0.0639 GM-MASE, +0.0438 GM-CRPS), and its 2 scores with `--context 1024` are within the noise of the control (`results/timestral_w4096_tau25_cw20_norep_dk025/stop_50k.md`). At 75k, its 2 full-context scores are within the noise of the control, and its GM-MASE is still 0.0236 above its best stop (25k). The run ended at its 90k save (`results/timestral_w4096_tau25_cw20_norep_dk025/logs/stop_at.log`).
 
-At its 75k stop, the L_align run with covariates, L_rep weight 1 and a constant positive has a better full-context GM-MASE than L_align at window 4,096 (−0.0204), beyond the noise. Its full-context GM-CRPS and its 2 scores with `--context 1024` are within the noise of L_align at window 4,096. With the covariates also at inference (the multivariate protocol), its GM-MASE is 0.0124 higher than in the univariate protocol (`results/timestral_w4096_align_cov_rep1c/stop_75k.md`, `results/timestral_w4096_align_cov_rep1c/scores.csv`). On the order of the user (2026-12-12 20:00:59 UTC), the run continued from its 80k save (`results/timestral_w4096_align_cov_rep1c/resume_start_record.txt`). At its 100k stop, the run diverges: its full-context GM-MASE is 0.0229 above its 75k score, more than the noise threshold (`results/timestral_w4096_align_cov_rep1c/stop_100k.md`). The run continues to its last stop, 166k (`results/timestral_w4096_align_cov_rep1c/resume_start_record.txt`, PR comment 7663968214).
+At its 75k stop, the L_align run with covariates, L_rep weight 1 and a constant positive has a better full-context GM-MASE than L_align at window 4,096 (−0.0204), beyond the noise. Its full-context GM-CRPS and its 2 scores with `--context 1024` are within the noise of L_align at window 4,096. With the covariates also at inference (the multivariate protocol), its GM-MASE is 0.0124 higher than in the univariate protocol (`results/timestral_w4096_align_cov_rep1c/stop_75k.md`, `results/timestral_w4096_align_cov_rep1c/scores.csv`).
+
+On the order of the user (2026-12-12 20:00:59 UTC), the run continued from its 80k save (`results/timestral_w4096_align_cov_rep1c/resume_start_record.txt`). At its 100k stop, the run diverges: its full-context GM-MASE is 0.0229 above its 75k score, more than the noise threshold (`results/timestral_w4096_align_cov_rep1c/stop_100k.md`). At its 125k stop, the run does not diverge: its full-context GM-MASE is 0.0081 above its 75k score. At 125k, its 2 full-context scores are within the noise of our best Timestral-5M training (`results/timestral_w4096_align_cov_rep1c/stop_125k.md`). The run continues to its last stop, 166k (`results/timestral_w4096_align_cov_rep1c/resume_start_record.txt`, PR comment 7663968214).
 
 The 20 / 0.025 / 0.25, tau 2.5 run with matched negatives and no representation pair diverges at 150k and at 166k, its last stop. Its best stop is 25k, where its full-context GM-CRPS (0.5474) is the lowest of all the Timestral backbone runs of the report, at any stop. At each of its 8 stops, its full-context GM-MASE is lower than the GM-MASE of the same run with the representation pair (the matched run). Only the difference at 125k is beyond the noise. At each stop, no score of the run is worse than the matched run beyond the noise (`results/timestral_w4096_tau25_cw20_matched_norep/stop_166k.md`, `results/scores.csv` and the `scores.csv` of each run folder).
 
@@ -289,6 +291,10 @@ The run `timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth` takes its s
 
 In a 300-step test on the RTX 5090 of cf-513s, the trainer peaks at 29,490 of 32,607 MiB and makes 0.68 steps/s, against 1.01 steps/s for the synthetic L_align run (`results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/elisa_logs/test300_cf-513s.log`, `results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/start_record.txt`). The run started from step 0 on cf-513s at 2026-12-12 20:42:18 UTC. The estimate of 320,000 steps: about 158 h and about 102 USD (`results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/start_record.txt`). The stop rule: a divergence is a full-context GM-MASE more than 0.0186 (the noise threshold) above the best earlier stop, from 50k on. After a divergence at 2 consecutive stops, the trainer stops right after its next save.
 
+At its 10k stop, at the full context of 8,192 values, the run has a GM-MASE of 0.8650 and a GM-CRPS of 0.5986. By term, its 10k GM-MASE is 0.8321 (short), 0.8946 (medium) and 0.9257 (long). With `--context 1024`, its scores are 0.9068 GM-MASE and 0.6233 GM-CRPS. Against the synthetic L_align run at 10k, its 4 differences are within the noise: −0.0018 GM-MASE and −0.0025 GM-CRPS at the full context, and +0.0108 GM-MASE and +0.0010 GM-CRPS with `--context 1024` (`results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/stop_10k.md`, `results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/scores.csv`, `results/timestral_w8192_align_rep1c_synth/scores.csv`). At 10k and at the full context, our run is lower than the Timestral run synthetic8h_const by 0.0983 GM-MASE and 0.0630 GM-CRPS (`results/timestral_w8192_align_rep1c_synth/timestral_synthetic8h_const_scores.csv`).
+
+At the first pause, the trainer got SIGTERM after its 10k save (2026-12-13 00:47:35 UTC, `results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/logs/stop_at.log`). A first head trained to step 2,000 (00:48 to 01:19 UTC). The head then started again from step 0 at 01:19 UTC, with 4 Hub reads in flight for each large family (`scripts/box/head_lookahead.py`, `HEAD_LOOKAHEAD=4` in `run.env`). Its batches and its losses equal those of the first head bit for bit (`results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/head_lookahead_check.txt`). This head trained alone to 05:40 UTC (4.3 h), and the 2 scores ran for 15 minutes, to 05:55 UTC (`results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/logs/pause_loop.log`). The trainer resumed from its 10k save at 05:54:59 UTC (`results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/logs/supervise.log`).
+
 ## The parts of the training loss
 
 ![](plots/loss_parts.png)
@@ -333,6 +339,7 @@ The run started again on 2026-12-10 at 15:38:13 UTC, from step 0, on cf-513m (an
 | 50k | 0.8111 / 0.5508 | 0.8143 / 0.5586 | 0.8404 / 0.5977 | 0.8368 / 0.5856 | 0.8146 / 0.5524 |
 | 75k | 0.7954 / 0.5484 | 0.8158 / 0.5529 | 0.8277 / 0.5783 | 0.8366 / 0.5743 | 0.8078 / 0.5520 |
 | 100k | 0.8183 / 0.5611 | - | 0.8506 / 0.5849 | - | 0.8255 / 0.5661 |
+| 125k | 0.8035 / 0.5512 | - | 0.8276 / 0.5736 | - | 0.8155 / 0.5532 |
 
 *GM-MASE / GM-CRPS of the run (`results/timestral_w4096_align_cov_rep1c/scores.csv`, multivariate protocol: its row `b4_mv`) and of the baseline `timestral_w4096_align` (`results/scores.csv`), at the full context and with `--context 1024`. The baseline has no multivariate score. The baseline has no score after 75k. Noise thresholds: 0.0186 GM-MASE and 0.0105 GM-CRPS (`results/score_table.txt`).*
 
@@ -361,6 +368,8 @@ The run resumed from its 80k save on cf-513r at 2026-12-12 20:46:49 UTC, to step
 At 100k, all 6 scores of the run in the table above are higher than at 75k. The run first diverges at this stop, its first stop after the resume from its 80k save. Its full-context GM-MASE is 0.0229 above its best earlier score (75k), more than the noise threshold (0.0186). The GM-MASE of each term rises from 75k to 100k: +0.0211 (short), +0.0275 (medium) and +0.0234 (long) (`results/timestral_w4096_align_cov_rep1c/stop_100k.md`, `results/timestral_w4096_align_cov_rep1c/scores.csv`, `results/timestral_w4096_align_cov_rep1c/alarm_divergence_100k.txt`, `results/timestral_w4096_align_cov_rep1c/mv_vs_univariate_100k.txt`).
 
 At 100k, the full-context GM-MASE of the run is within the noise of the weight-20 run with matched negatives (0.8163) and of the same run with no representation pair (0.8063). Its full-context GM-MASE is worse than the weight-20 run (0.7981) and better than the DropKey 0.25 run (0.8407), both beyond the noise. Against our best Timestral-5M training (0.7998 GM-MASE, 0.5407 GM-CRPS), its GM-MASE is +0.0185, within the noise, and its GM-CRPS is +0.0204, worse beyond the noise (`results/timestral_w4096_align_cov_rep1c/stop_100k.md`).
+
+At its 125k stop, the run has a full-context GM-MASE of 0.8035 and a GM-CRPS of 0.5512. Its GM-MASE is 0.0081 above its best stop (75k, 0.7954), within the noise threshold (0.0186), so the run does not diverge at 125k. Against 75k, its short-term GM-MASE rises by 0.0100, its medium-term GM-MASE rises by 0.0113, and its long-term GM-MASE falls by 0.0009. With `--context 1024`, its 125k scores are 0.8276 GM-MASE and 0.5736 GM-CRPS, and in the multivariate protocol its scores are 0.8155 and 0.5532 (`results/timestral_w4096_align_cov_rep1c/stop_125k.md`, `results/timestral_w4096_align_cov_rep1c/scores.csv`, `results/timestral_w4096_align_cov_rep1c/mv_vs_univariate_125k.txt`). At 125k and at the full context, against our best Timestral-5M training (0.7998 GM-MASE, 0.5407 GM-CRPS, `results/timestral_refs.csv`), its GM-MASE is +0.0037 and its GM-CRPS is +0.0105, both within the noise: +0.0105 equals the GM-CRPS threshold, and the reference values have 4 decimals. Its 125k GM-MASE is within the noise of the weight-20 run (0.8116), of the weight-100 run (0.8116) and of the weight-20 run with matched negatives and no representation pair (0.8069), and it is better than the weight-20 run with matched negatives (0.8282), beyond the noise (`results/timestral_w4096_align_cov_rep1c/stop_125k.md`).
 
 ## The window 1,024 runs at their 100k stop
 
@@ -591,9 +600,9 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 
 # code 8b6a790b: the same command, plus --resume with the 80k save. The run stopped right after its
 # 80k save (2026-12-11 04:30:54 UTC). It resumed on cf-513r on 2026-12-12 at 20:46:49 UTC, to 166k
-# (results/timestral_w4096_align_cov_rep1c/resume_start_record.txt). Its last scored stop, 100k,
-# scores 0.8183 GM-MASE and 0.5611 GM-CRPS at the full context
-# (results/timestral_w4096_align_cov_rep1c/stop_100k.md).
+# (results/timestral_w4096_align_cov_rep1c/resume_start_record.txt). Its last scored stop, 125k,
+# scores 0.8035 GM-MASE and 0.5512 GM-CRPS at the full context
+# (results/timestral_w4096_align_cov_rep1c/stop_125k.md).
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --covariates --rep-weight 1 --rep-positive constant --run-name timestral_w4096_align_cov_rep1c --resume checkpoints/timestral_w4096_align_cov_rep1c_80k.pth
 
 # code 5642826f, from step 0: L_align on synthetic rows only, window 8,192 (the orders of the user of
@@ -609,7 +618,11 @@ python3 train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive c
 # the stops 10k, 25k, 50k, 75k, 160k, 240k and 320k (results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/run.env,
 # results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/start_record.txt). The stop rule:
 # after a divergence at 2 consecutive stops, the trainer stops right after its next save. A divergence is a
-# full-context GM-MASE more than 0.0186 above the best earlier stop, from 50k on.
+# full-context GM-MASE more than 0.0186 above the best earlier stop, from 50k on. Its last scored
+# stop, 10k, scores 0.8650 GM-MASE and 0.5986 GM-CRPS at the full context of 8,192 values
+# (results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/stop_10k.md). Its heads run with
+# HEAD_LOOKAHEAD=4 (scripts/box/head_lookahead.py), with the same batches bit for bit
+# (results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/head_lookahead_check.txt).
 python3 train.py --arch timestral --query-tokens --window 8192 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.025 --tau 2.5 --forecast-negatives matched --representation-pair false --ema-schedule constant --arma-ratio 0.015625 --composite-ratio 0.4921875 --crossfade-ratio 0.4921875 --seed 0 --steps 320000 --run-name timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth
 ```
 
