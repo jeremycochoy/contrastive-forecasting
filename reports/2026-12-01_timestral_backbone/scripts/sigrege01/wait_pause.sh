@@ -126,6 +126,11 @@ PY
       echo "$now ALARM NOT FINITE in $CSV: $badtxt; $status"; exit 0
     fi
   fi
+  for k in ${WAKE_SAVES:-}; do   # SAVE <k>k: the pair of a stop is on the box (its head trains on a head box)
+    if [[ " $(val saves) " == *" $k "* ]] && ! grep -q -x "saved $k" "$STATE"; then
+      echo "saved $k" >> "$STATE"; echo "$now SAVE ${k}k: $status"; exit 0
+    fi
+  done
   for k in $STOP_LIST; do
     s=" $(val scores) "
     if [[ "$s" == *" $k:b4 "* && "$s" == *" $k:b4_c1024 "* ]] && ! grep -q -x "done $k" "$STATE"; then

@@ -6,3 +6,13 @@
 2026-12-13T05:39:58Z pause_loop: 10k: head done; the 2 scores
 2026-12-13T05:54:58Z pause_loop: 10k: head and 2 scores done
 2026-12-13T05:54:58Z pause_loop: 25k: the trainer runs to its save of 25k
+2026-12-13T12:03:31Z pause_loop: 25k: the trainer is stopped (GPU 4 MiB); the head of 25k
+2026-12-13T13:24:30Z trainer_alone: stopped by PID 32550: bash pause_loop.sh
+2026-12-13T13:24:31Z trainer_alone: stopped by PID 78597: bash follow_heads.sh
+2026-12-13T13:24:32Z trainer_alone: stopped by PID 78614: bash follow_heads.sh
+2026-12-13T13:24:33Z trainer_alone: stopped by PID 78618: bash follow_heads.sh
+2026-12-13T13:24:34Z trainer_alone: stopped by PID 78619: python3 /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/head_l
+2026-12-13T13:24:35Z trainer_alone: stopped by PID 11372: bash score_loop.sh
+2026-12-13T13:24:36Z trainer_alone: the partial head of 25k is in heads/partial_25k/
+2026-12-13T13:24:36Z stop_loop: start: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth, stops 50 75 160 240 320, the trainer waits for a decision at: 75
+2026-12-13T13:24:36Z stop_loop: 50k: the trainer runs to its save of 50k

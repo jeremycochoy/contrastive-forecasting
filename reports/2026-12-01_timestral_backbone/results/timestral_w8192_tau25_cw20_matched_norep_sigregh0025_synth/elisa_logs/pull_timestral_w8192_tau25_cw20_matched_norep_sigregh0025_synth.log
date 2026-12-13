@@ -60,3 +60,55 @@
 2026-12-13T05:41:18Z timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_10k_resblock_final.pth: in S3, ETag 486a5497c182e862ab035bc92b1049d3 = the box file
 2026-12-13T05:41:46Z poll: 0 scores, 1 heads on elisa, 7 S3 objects
 2026-12-13T05:52:22Z poll: 1 scores, 1 heads on elisa, 7 S3 objects
+2026-12-13T06:02:59Z poll: 2 scores, 1 heads on elisa, 7 S3 objects
+2026-12-13T06:13:35Z poll: 2 scores, 1 heads on elisa, 7 S3 objects
+2026-12-13T06:24:10Z poll: 2 scores, 1 heads on elisa, 7 S3 objects
+2026-12-13T06:34:46Z poll: 2 scores, 1 heads on elisa, 7 S3 objects
+2026-12-13T06:45:22Z poll: 2 scores, 1 heads on elisa, 7 S3 objects
+2026-12-13T06:55:58Z poll: 2 scores, 1 heads on elisa, 7 S3 objects
+2026-12-13T07:06:34Z poll: 2 scores, 1 heads on elisa, 7 S3 objects
+2026-12-13T07:17:10Z poll: 2 scores, 1 heads on elisa, 7 S3 objects
+2026-12-13T07:27:46Z poll: 2 scores, 1 heads on elisa, 7 S3 objects
+2026-12-13T07:38:33Z poll: 2 scores, 1 heads on elisa, 7 S3 objects
+2026-12-13T07:49:13Z poll: 2 scores, 1 heads on elisa, 7 S3 objects
+2026-12-13T07:59:41Z timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_15k.pth: in S3, ETag d4a930e49a9f4f307571b0107a29226f = the box file
+2026-12-13T08:00:01Z timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_15k_optimizer.pth: in S3, ETag fe2ed5047ca4e7e94bc21d6c554c0412 = the box file
+2026-12-13T08:00:29Z poll: 2 scores, 1 heads on elisa, 9 S3 objects
+2026-12-13T08:11:08Z poll: 2 scores, 1 heads on elisa, 9 S3 objects
+2026-12-13T08:21:44Z poll: 2 scores, 1 heads on elisa, 9 S3 objects
+2026-12-13T08:32:25Z poll: 2 scores, 1 heads on elisa, 9 S3 objects
+2026-12-13T08:43:18Z poll: 2 scores, 1 heads on elisa, 9 S3 objects
+2026-12-13T08:53:54Z poll: 2 scores, 1 heads on elisa, 9 S3 objects
+2026-12-13T09:04:31Z poll: 2 scores, 1 heads on elisa, 9 S3 objects
+2026-12-13T09:15:07Z poll: 2 scores, 1 heads on elisa, 9 S3 objects
+2026-12-13T09:25:45Z poll: 2 scores, 1 heads on elisa, 9 S3 objects
+2026-12-13T09:36:21Z poll: 2 scores, 1 heads on elisa, 9 S3 objects
+2026-12-13T09:46:57Z poll: 2 scores, 1 heads on elisa, 9 S3 objects
+2026-12-13T09:57:33Z poll: 2 scores, 1 heads on elisa, 9 S3 objects
+2026-12-13T10:08:00Z timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_20k.pth: in S3, ETag 4adb622c1fea7ee5b115d6be305b1e0a = the box file
+2026-12-13T10:08:25Z timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_20k_optimizer.pth: in S3, ETag 1b3ebca179dfab49e5ea27864cda76c0 = the box file
+2026-12-13T10:08:29Z timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_20k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/ckpt/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_15k_optimizer.pth']
+2026-12-13T10:08:51Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-13T10:19:27Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-13T10:30:04Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-13T10:40:39Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-13T10:51:24Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-13T11:01:59Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-13T11:12:35Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-13T11:23:12Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-13T11:40:27Z pull of checkpoints failed (rc 255)
+2026-12-13T12:09:41Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-13T12:20:26Z timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k.pth: in S3, ETag f8e3bb1be4e7a7bcddfad65df81726d4 = the box file
+2026-12-13T12:21:08Z timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k_optimizer.pth: in S3, ETag a930a993730bc1d32be878348302352e = the box file
+2026-12-13T12:21:13Z timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/ckpt/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_20k_optimizer.pth']
+2026-12-13T12:21:37Z poll: 2 scores, 1 heads on elisa, 13 S3 objects
+2026-12-13T12:32:28Z poll: 2 scores, 1 heads on elisa, 13 S3 objects
+2026-12-13T12:43:16Z poll: 2 scores, 1 heads on elisa, 13 S3 objects
+2026-12-13T12:54:03Z poll: 2 scores, 1 heads on elisa, 13 S3 objects
+2026-12-13T13:04:47Z poll: 2 scores, 1 heads on elisa, 13 S3 objects
+2026-12-13T13:15:34Z poll: 2 scores, 1 heads on elisa, 13 S3 objects
+2026-12-13T13:26:16Z poll: 2 scores, 1 heads on elisa, 13 S3 objects
+2026-12-13T13:36:52Z poll: 2 scores, 1 heads on elisa, 13 S3 objects
+2026-12-13T13:47:41Z poll: 2 scores, 1 heads on elisa, 13 S3 objects

@@ -12,7 +12,7 @@ echo "starts $(grep -c 'supervise: start ' logs/supervise.log)"
 echo "emergency $(ls checkpoints/ | grep -c EMERGENCY)"
 echo "failed $(cat logs/follow_heads.log logs/score_loop.log 2>/dev/null | grep -c FAILED)"
 echo "tb $(grep -c Traceback logs/train.log)"
-s=""; for k in 10 25 50 75 100 125 150 166; do
+s=""; for k in 10 25 50 75 100 125 150 160 166 240 320; do
   ls checkpoints/ | grep -q -E "^${RUN}(_r[0-9]+)?_${k}k_optimizer[.]pth$" && s="$s $k"
 done; echo "saves${s:- }"
 echo "heads $(ls heads/ 2>/dev/null | grep -E '^[0-9]+k[.]done$' | sed 's/k.done//' | sort -n | paste -sd' ')"

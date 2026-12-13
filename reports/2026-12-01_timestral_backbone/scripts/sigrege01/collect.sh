@@ -57,7 +57,8 @@ case "$RUN" in
   timestral_w4096_tau25_cw20_norep_dk025) SAME=(); ALSO=(timestral_w4096_tau25_cw20_matched_norep_dk025)  # default negatives, cf-513o
     LOGS=("$CF"/norep_dk025/logs/*.log) ;;
   timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth) SAME=(); ALSO=(); STOP_TABLE=0  # synthetic rows only, cf-513s
-    LOGS=("$CF"/contrastive_synth/logs/*.log) ;;
+    # the head box cf-513t from 2026-12-13 (head_box_record.txt); its box logs go to logs_cf-513t_<k>k/
+    LOGS=("$CF"/contrastive_synth/logs/*.log "$CF"/head_box/logs/*.log) ;;
   timestral_w8192_align_rep1c_synth) SAME=(); ALSO=(); PARTS=0; STOP_TABLE=0  # synthetic rows only, window 8,192, cf-513q
     # the test start on cf-513p and its destroy by the orchestrator; no stop table of window 4,096 (stop_table.py)
     LOGS=("$CF"/synth_w8192/logs/*.log "$CF"/orchestrator/logs/*_cf-513p_65306648.log) ;;
@@ -114,6 +115,8 @@ for f in "$CF"/logs/*_"$RUN".log "$CF"/logs/*_"$RUN"_$H8.log "${LOGS[@]}"; do [ 
 cp -p "$CF"/runner/wait_sigrege01*.sh "$CF"/runner/query_sigrege01*.sh "$CF"/runner/wait_run.sh "$CF"/runner/query_run.sh \
   "$CF"/runner/wait_resume.sh "$CF"/runner/query_resume.sh "$CF"/runner/wait_box.sh "$CF"/runner/wait_pause.sh \
   "$CF"/runner/query_pause.sh "$CF"/runner/first_steps_box.sh "$CF"/runner/setup_new_box.sh \
-  "$CF"/runner/start_pause_run.sh "$CF"/runner/key_heal.sh "$CF"/runner/end_box.sh "$HERE/"
+  "$CF"/runner/start_pause_run.sh "$CF"/runner/key_heal.sh "$CF"/runner/end_box.sh "$CF"/runner/end_align_cov.sh \
+  "$CF"/runner/stop_synth.sh "$CF"/runner/stop_align_cov.sh "$CF"/runner/stop_contrastive_synth.sh "$CF"/runner/stop_box.sh \
+  "$CF"/runner/trainer_alone.sh "$CF"/runner/head_box_start.sh "$CF"/runner/pull_head_box.sh "$CF"/runner/wait_head_box.sh "$HERE/"
 if grep -r -l -E 'hf_[A-Za-z0-9]{20,}' "$DEST" "$HERE"; then echo "ABORT: a token in the files above"; exit 2; fi
 echo "$(date -u +%FT%TZ) $DEST: $(find "$DEST" -type f | wc -l) files, $(du -sh "$DEST" | cut -f1)"

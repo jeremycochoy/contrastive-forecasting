@@ -1,0 +1,5 @@
+2026-12-13T13:39:01Z start: the 10k stop of timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth from cf-513t, a poll each 180 s
+2026-12-13T13:39:08Z poll: head final in /home/jupyter/cf_runs/cf-513/head_box/parity_10k: no, scores of 10k on elisa: 0 of 2, 
+2026-12-13T13:42:14Z poll: head final in /home/jupyter/cf_runs/cf-513/head_box/parity_10k: no, scores of 10k on elisa: 0 of 2, 
+2026-12-13T13:45:21Z poll: head final in /home/jupyter/cf_runs/cf-513/head_box/parity_10k: no, scores of 10k on elisa: 0 of 2, [   500] loss=0.2012  lr=0.000249  1.69 steps/s  ETA 4.9h
+2026-12-13T13:48:27Z poll: head final in /home/jupyter/cf_runs/cf-513/head_box/parity_10k: no, scores of 10k on elisa: 0 of 2, [  1000] loss=0.2035  lr=0.0005  2.04 steps/s  ETA 3.9h

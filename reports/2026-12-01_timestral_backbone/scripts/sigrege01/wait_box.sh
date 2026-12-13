@@ -13,6 +13,7 @@
 #   - ALARM GPU MEMORY: the GPU memory in use is above GPU_MAX MiB (the box has 32,607 MiB);
 #   - ALARM NOT FINITE: a value that is not finite in a new row of the resumed losses CSV;
 #   - STOP FILE: the run ended (stop_at.sh wrote the stop file);
+#   - SAVE <k>k: the pair of a step of WAKE_SAVES is on the box (the runs whose heads train on a head box);
 #   - HEARTBEAT: MAX_MIN minutes with no other end (the status of the run).
 # The state file keeps the facts that were reported, so a new waiter reports only new facts.
 #   RUN=<run> BOX=root@<ip> PORT=<port> [CSV=<losses CSV on elisa>] [STOP_LIST="10 25 ..."] bash wait_box.sh
@@ -121,6 +122,11 @@ PY
       echo "$now ALARM NOT FINITE in $CSV: $badtxt; $status"; exit 0
     fi
   fi
+  for k in ${WAKE_SAVES:-}; do
+    if [[ " $(val saves) " == *" $k "* ]] && ! grep -q -x "saved $k" "$STATE"; then
+      echo "saved $k" >> "$STATE"; echo "$now SAVE ${k}k: $status"; exit 0
+    fi
+  done
   for k in $STOP_LIST; do
     s=" $(val scores) "
     if [[ "$s" == *" $k:b4 "* && "$s" == *" $k:b4_c1024 "* ]] && ! grep -q -x "done $k" "$STATE"; then
