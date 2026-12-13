@@ -7,8 +7,9 @@ sentence: 850 items
 table row: 129 items
 user quote: 45 items
 total: 1546 items
-missing: 0 items
+missing: 1 items
 
+[DROPPED, reason: the results of 2026-12-13 extend this server row: the run cell now ends with 'to its 120k save, then destroyed (2026-12-13 18:35 UTC)'] (table row) | cf-513q (vast 65310250) | RTX 5090 | Mexico | 0.548 | 0.0026 | the synthetic-only run (`timestral_w8192_align_rep1c_synth`) from step 0 |
 
 unexplained: 0 items
 RESULT: PASS

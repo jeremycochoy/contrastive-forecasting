@@ -6,6 +6,10 @@ It routes each old sentence, unchanged, to `details.json` or to
 Run from anywhere: `python3 scripts/build_details.py`.
 `scripts/details_scores.py` then fills the `scores` of each run from
 `results/<run>/scores.csv`. `scripts/move_check.py` checks the move.
+
+The script made the move once. Do not run it again: it writes the state
+of the move commit, and the rounds after the move edit `details.json`
+and `EXECUTION_LOG.md` directly.
 """
 import json
 import subprocess

@@ -16,8 +16,13 @@ EXP = Path(__file__).resolve().parents[1]
 OLD_REF = "fb7ffcc1"
 OLD_PATH = "reports/2026-12-01_timestral_backbone/timestral_backbone.md"
 
-# Items that the move drops, each with its written reason.
-KNOWN_DROPS = {}
+# Items that the move changes, each with its written reason.
+KNOWN_DROPS = {
+    "| cf-513q (vast 65310250) | RTX 5090 | Mexico | 0.548 | 0.0026 | "
+    "the synthetic-only run (`timestral_w8192_align_rep1c_synth`) from step 0 |":
+        "the results of 2026-12-13 extend this server row: the run cell now ends "
+        "with 'to its 120k save, then destroyed (2026-12-13 18:35 UTC)'",
+}
 
 
 def norm(text):
