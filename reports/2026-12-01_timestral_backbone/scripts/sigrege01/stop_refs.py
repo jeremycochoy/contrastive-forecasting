@@ -34,7 +34,7 @@ def scores(path, k):
 def cell(new, old, x):
     if new is None or old is None:
         return "-"
-    d = new - old
+    d = round(new - old, 4)   # a difference equal to the threshold is within noise
     return f"{d:+.4f} ({verdict(d, x)})"
 
 

@@ -99,7 +99,7 @@ def stop_part(k, run, others):
                 continue
             cells = [cname, NAMES.get(other, other)]
             for x in NOISE:
-                d = None if ref is None else new[0][x] - ref[0][x]
+                d = None if ref is None else round(new[0][x] - ref[0][x], 4)   # equal to the threshold: within noise
                 cells += [f"{new[0][x]:.4f}", "-" if ref is None else f"{ref[0][x]:.4f}",
                           "-" if d is None else f"{d:+.4f} ({verdict(d, x)})"]
             rows.append("| " + " | ".join(cells) + " |")
@@ -126,7 +126,7 @@ def test(c):
         if k < 50:
             continue
         best = min((s for s in c if s <= k), key=lambda s: c[s][0])
-        d = c[k][0] - c[best][0]
+        d = round(c[k][0] - c[best][0], 4)
         out[k] = (best, d, "diverges" if d > NOISE["GM-MASE"] else "no divergence")
     return out
 

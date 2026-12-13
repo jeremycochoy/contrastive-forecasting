@@ -92,7 +92,7 @@ def main():
             if mine and theirs:
                 cells = []
                 for x in NOISE:
-                    d = mine[0][x] - theirs[0][x]
+                    d = round(mine[0][x] - theirs[0][x], 4)
                     cells += [f"{theirs[0][x]:.4f}", f"{d:+.4f} ({verdict(d, x)})"]
                 rows.append(f"| {name} | " + " | ".join(cells) + " |")
             else:
@@ -104,7 +104,7 @@ def main():
     for s in near:
         m, c = ts[s]
         if full:
-            dm, dc = full["GM-MASE"] - m, full["GM-CRPS"] - c
+            dm, dc = round(full["GM-MASE"] - m, 4), round(full["GM-CRPS"] - c, 4)
             rows.append(f"| {s}k | {m:.4f} | {dm:+.4f} ({verdict(dm, 'GM-MASE')}) | {c:.4f} | {dc:+.4f} "
                         f"({verdict(dc, 'GM-CRPS')}) |")
         else:
@@ -115,7 +115,7 @@ def main():
     tests = []
     for k in [k for k in curve if k >= 50]:
         best = min((s for s in curve if s <= k), key=lambda s: curve[s]["GM-MASE"])
-        d = curve[k]["GM-MASE"] - curve[best]["GM-MASE"]
+        d = round(curve[k]["GM-MASE"] - curve[best]["GM-MASE"], 4)
         tests.append(f"{k}k: {d:+.4f} against {best}k, {'diverges' if d > NOISE['GM-MASE'] else 'no divergence'}")
     rows += ["", "Divergence test (GM-MASE at 50k or later minus the best stop up to it, limit +0.0186): "
              + ("; ".join(tests) if tests else "no stop at 50k or later yet") + "."]
