@@ -1,0 +1,8 @@
+2026-12-12T20:42:17Z pause_loop: start: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth, stops 10 25 50 75 160 240 320
+2026-12-12T20:42:17Z pause_loop: 10k: the trainer runs to its save of 10k
+2026-12-13T00:47:50Z pause_loop: 10k: the trainer is stopped (GPU 2 MiB); the head of 10k
+2026-12-13T01:19:11Z pause_loop: start: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth, stops 10 25 50 75 160 240 320
+2026-12-13T01:19:11Z pause_loop: 10k: the trainer is stopped (GPU 2 MiB); the head of 10k
+2026-12-13T05:39:58Z pause_loop: 10k: head done; the 2 scores
+2026-12-13T05:54:58Z pause_loop: 10k: head and 2 scores done
+2026-12-13T05:54:58Z pause_loop: 25k: the trainer runs to its save of 25k

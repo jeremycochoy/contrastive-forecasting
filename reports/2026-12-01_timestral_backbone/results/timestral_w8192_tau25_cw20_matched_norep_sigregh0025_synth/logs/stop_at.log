@@ -1,0 +1,4 @@
+2026-12-12T20:42:17Z stop_at: waiting for the 10k save of timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth
+2026-12-13T00:47:35Z stop_at: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_10k.pth and its optimizer file load (step 10000): stop file written, SIGTERM to the trainer 11427
+2026-12-13T00:48:05Z stop_at: end
+2026-12-13T05:54:58Z stop_at: waiting for the 25k save of timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth

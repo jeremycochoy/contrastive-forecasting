@@ -1,0 +1,59 @@
+2026-12-12T20:42:18Z run.sh: python3 /workspace/cf513/code_5642826f/train.py --arch timestral --query-tokens --window 8192 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.025 --tau 2.5 --forecast-negatives matched --representation-pair false --ema-schedule constant --arma-ratio 0.015625 --composite-ratio 0.4921875 --crossfade-ratio 0.4921875 --seed 0 --steps 320000 --run-name timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth  (threads 4, Hub token: yes)
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: 17,990,475 parameters, 320000 steps of 0 real + 4 forked ARMA + 126 composite + 126 crossfade + 0 triplet rows of 8192 values, loss contrastive
+[    200] loss=357.8806  lr=2e-05  0.68 steps/s  step=1481ms  ETA 131.6h
+  -> saved checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_0k.pth
+[    400] loss=357.3445  lr=4e-05  0.68 steps/s  step=1470ms  ETA 130.5h
+[    600] loss=356.9680  lr=6e-05  0.68 steps/s  step=1470ms  ETA 130.4h
+[    800] loss=356.7657  lr=8e-05  0.68 steps/s  step=1470ms  ETA 130.3h
+[   1000] loss=356.6233  lr=0.0001  0.68 steps/s  step=1470ms  ETA 130.2h
+  -> saved checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_1k.pth
+[   1200] loss=356.4114  lr=0.00012  0.68 steps/s  step=1470ms  ETA 130.2h
+[   1400] loss=356.1591  lr=0.00014  0.68 steps/s  step=1470ms  ETA 130.1h
+[   1600] loss=355.7173  lr=0.00016  0.68 steps/s  step=1470ms  ETA 130.0h
+[   1800] loss=355.5701  lr=0.00018  0.68 steps/s  step=1470ms  ETA 129.9h
+[   2000] loss=355.4225  lr=0.0002  0.68 steps/s  step=1470ms  ETA 129.8h
+[   2200] loss=355.2980  lr=0.00022  0.68 steps/s  step=1470ms  ETA 129.8h
+[   2400] loss=355.3856  lr=0.00024  0.68 steps/s  step=1471ms  ETA 129.8h
+[   2600] loss=354.9988  lr=0.00026  0.68 steps/s  step=1471ms  ETA 129.7h
+[   2800] loss=355.0598  lr=0.00028  0.68 steps/s  step=1470ms  ETA 129.5h
+[   3000] loss=355.3151  lr=0.0003  0.68 steps/s  step=1470ms  ETA 129.5h
+[   3200] loss=354.9828  lr=0.00032  0.68 steps/s  step=1471ms  ETA 129.4h
+[   3400] loss=354.8522  lr=0.00034  0.68 steps/s  step=1470ms  ETA 129.3h
+[   3600] loss=355.1190  lr=0.00036  0.68 steps/s  step=1470ms  ETA 129.2h
+[   3800] loss=355.1620  lr=0.00038  0.68 steps/s  step=1471ms  ETA 129.2h
+[   4000] loss=354.9978  lr=0.0004  0.68 steps/s  step=1470ms  ETA 129.1h
+[   4200] loss=354.9571  lr=0.00042  0.68 steps/s  step=1470ms  ETA 129.0h
+[   4400] loss=354.7691  lr=0.00044  0.68 steps/s  step=1470ms  ETA 128.9h
+[   4600] loss=354.8080  lr=0.00046  0.68 steps/s  step=1470ms  ETA 128.8h
+[   4800] loss=355.1506  lr=0.00048  0.68 steps/s  step=1470ms  ETA 128.8h
+[   5000] loss=354.7408  lr=0.0005  0.68 steps/s  step=1471ms  ETA 128.7h
+  -> saved checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_5k.pth
+[   5200] loss=355.0679  lr=0.00052  0.68 steps/s  step=1471ms  ETA 128.6h
+[   5400] loss=354.8353  lr=0.00054  0.68 steps/s  step=1470ms  ETA 128.5h
+[   5600] loss=354.8947  lr=0.00056  0.68 steps/s  step=1471ms  ETA 128.4h
+[   5800] loss=355.0100  lr=0.00058  0.68 steps/s  step=1471ms  ETA 128.4h
+[   6000] loss=354.9871  lr=0.0006  0.68 steps/s  step=1471ms  ETA 128.3h
+[   6200] loss=354.4937  lr=0.00062  0.68 steps/s  step=1470ms  ETA 128.2h
+[   6400] loss=354.4699  lr=0.00064  0.68 steps/s  step=1470ms  ETA 128.1h
+[   6600] loss=354.8713  lr=0.00066  0.68 steps/s  step=1470ms  ETA 128.0h
+[   6800] loss=354.6326  lr=0.00068  0.68 steps/s  step=1471ms  ETA 127.9h
+[   7000] loss=354.7073  lr=0.0007  0.68 steps/s  step=1471ms  ETA 127.9h
+[   7200] loss=354.7780  lr=0.00072  0.68 steps/s  step=1470ms  ETA 127.8h
+[   7400] loss=354.4195  lr=0.00074  0.68 steps/s  step=1471ms  ETA 127.7h
+[   7600] loss=354.3798  lr=0.00076  0.68 steps/s  step=1470ms  ETA 127.6h
+[   7800] loss=354.2640  lr=0.00078  0.68 steps/s  step=1470ms  ETA 127.5h
+[   8000] loss=354.5365  lr=0.0008  0.68 steps/s  step=1470ms  ETA 127.4h
+[   8200] loss=354.2344  lr=0.00082  0.68 steps/s  step=1470ms  ETA 127.3h
+[   8400] loss=354.7204  lr=0.00084  0.68 steps/s  step=1470ms  ETA 127.3h
+[   8600] loss=354.3568  lr=0.00086  0.68 steps/s  step=1470ms  ETA 127.2h
+[   8800] loss=354.7522  lr=0.00088  0.68 steps/s  step=1470ms  ETA 127.1h
+[   9000] loss=354.4890  lr=0.0009  0.68 steps/s  step=1470ms  ETA 127.0h
+[   9200] loss=354.6742  lr=0.00092  0.68 steps/s  step=1471ms  ETA 127.0h
+[   9400] loss=354.2928  lr=0.00094  0.68 steps/s  step=1471ms  ETA 126.9h
+[   9600] loss=354.3271  lr=0.00096  0.68 steps/s  step=1471ms  ETA 126.8h
+[   9800] loss=354.4627  lr=0.00098  0.68 steps/s  step=1470ms  ETA 126.7h
+[  10000] loss=354.4658  lr=0.001  0.68 steps/s  step=1471ms  ETA 126.7h
+  -> saved checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_10k.pth
+2026-12-13T05:54:59Z run.sh: python3 /workspace/cf513/code_5642826f/train.py --arch timestral --query-tokens --window 8192 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.025 --tau 2.5 --forecast-negatives matched --representation-pair false --ema-schedule constant --arma-ratio 0.015625 --composite-ratio 0.4921875 --crossfade-ratio 0.4921875 --seed 0 --steps 320000 --run-name timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth --resume /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_10k.pth (threads 4, Hub token: yes)
+resumed /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_10k.pth at step 10000
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2: 17,990,475 parameters, 320000 steps of 0 real + 4 forked ARMA + 126 composite + 126 crossfade + 0 triplet rows of 8192 values, loss contrastive
