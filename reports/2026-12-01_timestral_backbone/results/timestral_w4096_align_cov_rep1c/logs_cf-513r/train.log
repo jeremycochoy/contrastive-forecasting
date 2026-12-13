@@ -442,3 +442,26 @@ first batch: 178 target rows, 26 past covariate rows, 0 padding rows of the 204 
 [ 161600] loss=46.1077  lr=0.001  1.84 steps/s  step=543ms  ETA 0.7h
 [ 161800] loss=45.9972  lr=0.001  1.44 steps/s  step=697ms  ETA 0.8h
 [ 162000] loss=44.1071  lr=0.001  1.42 steps/s  step=702ms  ETA 0.8h
+[ 162200] loss=46.5308  lr=0.001  2.49 steps/s  step=401ms  ETA 0.4h
+[ 162400] loss=45.8742  lr=0.001  2.49 steps/s  step=401ms  ETA 0.4h
+[ 162600] loss=45.4820  lr=0.001  2.48 steps/s  step=403ms  ETA 0.4h
+[ 162800] loss=44.4295  lr=0.001  2.51 steps/s  step=399ms  ETA 0.4h
+[ 163000] loss=44.8101  lr=0.001  2.48 steps/s  step=403ms  ETA 0.3h
+[ 163200] loss=45.0376  lr=0.001  2.49 steps/s  step=402ms  ETA 0.3h
+[ 163400] loss=47.9030  lr=0.001  2.50 steps/s  step=400ms  ETA 0.3h
+[ 163600] loss=47.1800  lr=0.001  2.49 steps/s  step=402ms  ETA 0.3h
+[ 163800] loss=47.8937  lr=0.001  2.50 steps/s  step=400ms  ETA 0.2h
+[ 164000] loss=47.2216  lr=0.001  2.48 steps/s  step=403ms  ETA 0.2h
+[ 164200] loss=44.0759  lr=0.001  2.49 steps/s  step=401ms  ETA 0.2h
+[ 164400] loss=45.6494  lr=0.001  2.49 steps/s  step=401ms  ETA 0.2h
+[ 164600] loss=46.3933  lr=0.001  2.50 steps/s  step=401ms  ETA 0.2h
+[ 164800] loss=43.9541  lr=0.001  2.50 steps/s  step=399ms  ETA 0.1h
+[ 165000] loss=45.8375  lr=0.001  2.48 steps/s  step=404ms  ETA 0.1h
+  -> saved checkpoints/timestral_w4096_align_cov_rep1c_r2_165k.pth
+[ 165200] loss=45.0247  lr=0.001  2.50 steps/s  step=398ms  ETA 0.1h
+[ 165400] loss=45.3753  lr=0.001  2.48 steps/s  step=403ms  ETA 0.1h
+[ 165600] loss=45.2632  lr=0.001  2.50 steps/s  step=400ms  ETA 0.0h
+[ 165800] loss=47.9575  lr=0.001  2.49 steps/s  step=401ms  ETA 0.0h
+[ 166000] loss=48.1283  lr=0.001  2.49 steps/s  step=402ms  ETA 0.0h
+  -> saved checkpoints/timestral_w4096_align_cov_rep1c_r2_166k.pth
+  -> saved checkpoints/timestral_w4096_align_cov_rep1c_r2_final.pth

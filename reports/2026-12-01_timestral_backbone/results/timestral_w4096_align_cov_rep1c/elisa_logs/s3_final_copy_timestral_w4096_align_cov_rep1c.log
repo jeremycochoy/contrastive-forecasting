@@ -1,0 +1,4 @@
+2026-12-13T12:10:38Z timestral_w4096_align_cov_rep1c: timestral_w4096_align_cov_rep1c_r2_final.pth: in S3, ETag d2ada9f3e751670f0b1b5edeecf64503 = the box file
+2026-12-13T12:10:38Z timestral_w4096_align_cov_rep1c: timestral_w4096_align_cov_rep1c_r2_final.pth: in S3 with the bytes of the box file (107928593, 'd2ada9f3e751670f0b1b5edeecf64503')
+2026-12-13T12:10:46Z timestral_w4096_align_cov_rep1c: timestral_w4096_align_cov_rep1c_r2_final_optimizer.pth: in S3, ETag 84572ba766a8f34512e8ac6b3413c8ce = the box file
+2026-12-13T12:10:46Z timestral_w4096_align_cov_rep1c: timestral_w4096_align_cov_rep1c_r2_final_optimizer.pth: in S3 with the bytes of the box file (144048225, '84572ba766a8f34512e8ac6b3413c8ce')

@@ -252,3 +252,21 @@
 2026-12-13T09:26:00Z timestral_w4096_align_cov_rep1c: timestral_w4096_align_cov_rep1c_r2_160k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_align_cov_rep1c/ckpt/timestral_w4096_align_cov_rep1c_r2_155k_optimizer.pth']
 2026-12-13T09:26:16Z poll: 19 scores, 7 heads on elisa, 73 S3 objects
 2026-12-13T09:36:40Z poll: 20 scores, 7 heads on elisa, 73 S3 objects
+2026-12-13T09:47:05Z poll: 21 scores, 7 heads on elisa, 73 S3 objects
+2026-12-13T09:57:29Z poll: 21 scores, 7 heads on elisa, 73 S3 objects
+2026-12-13T10:07:46Z timestral_w4096_align_cov_rep1c: timestral_w4096_align_cov_rep1c_r2_165k.pth: in S3, ETag 0dfd996347c2cdb207a3d426caf31843 = the box file
+2026-12-13T10:07:57Z timestral_w4096_align_cov_rep1c: timestral_w4096_align_cov_rep1c_r2_166k.pth: in S3, ETag 795745abe8c5ba21c0287b4c3f5fca2a = the box file
+2026-12-13T10:08:08Z timestral_w4096_align_cov_rep1c: timestral_w4096_align_cov_rep1c_r2_166k_optimizer.pth: in S3, ETag 03e5575ae9788da3089d5545c28c07c0 = the box file
+2026-12-13T10:08:11Z timestral_w4096_align_cov_rep1c: timestral_w4096_align_cov_rep1c_r2_166k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_align_cov_rep1c/ckpt/timestral_w4096_align_cov_rep1c_r2_160k_optimizer.pth']
+2026-12-13T10:08:27Z poll: 21 scores, 7 heads on elisa, 76 S3 objects
+2026-12-13T10:18:53Z poll: 21 scores, 7 heads on elisa, 76 S3 objects
+2026-12-13T10:29:20Z poll: 21 scores, 7 heads on elisa, 76 S3 objects
+2026-12-13T10:39:48Z poll: 21 scores, 7 heads on elisa, 76 S3 objects
+2026-12-13T10:50:15Z poll: 21 scores, 7 heads on elisa, 76 S3 objects
+2026-12-13T11:00:40Z poll: 21 scores, 7 heads on elisa, 76 S3 objects
+2026-12-13T11:11:07Z poll: 21 scores, 7 heads on elisa, 76 S3 objects
+2026-12-13T11:21:34Z poll: 21 scores, 7 heads on elisa, 76 S3 objects
+client_input_channel_req: channel 0: unknown channel
+2026-12-13T12:09:19Z timestral_w4096_align_cov_rep1c: timestral_w4096_align_cov_rep1c_r2_166k_resblock_final.pth: in S3, ETag 860cd40b293a984a3ba24bfbebea1c11 = the box file
+2026-12-13T12:09:38Z poll: 24 scores, 8 heads on elisa, 77 S3 objects
+2026-12-13T12:10:25Z end 166k: puller stopped by PID 2448385
