@@ -21,4 +21,6 @@ The trainer on cf-513s: trainer_alone.sh stopped the 25k head at step 7,000 (its
 The parity check (parity_head_box.py): the complete 10k head again on cf-513t, in /workspace/cf513/parity_10k/, from the
   10k pair of S3 (md5 of both files = their S3 ETag), with HEAD_LOOKAHEAD=4 as on cf-513s. It started at 13:38 UTC.
   Its first rates: 1.69 and 2.04 steps/s, GPU at 100 %. The limit of the orchestrator: 1.5 steps/s.
-  The result: parity_check_cf-513t.txt.
+  The result, 18:11 UTC: PASS. The 4 score differences are -0.0005 / -0.0007 (full context) and -0.0017 / -0.0012
+  (--context 1024), GM-MASE / GM-CRPS (parity_check_cf-513t.txt, parity_10k/).
+The 25k head started on cf-513t at 18:15 UTC, from step 0, from the 25k pair of S3 (md5 of both files = their S3 ETag).

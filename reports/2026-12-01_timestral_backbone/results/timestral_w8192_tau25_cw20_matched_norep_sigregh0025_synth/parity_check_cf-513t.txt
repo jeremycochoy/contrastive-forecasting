@@ -1,0 +1,18 @@
+The 10k head of timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: the second head (the head box) against the first head (the trainer box).
+Losses: 30000 and 30000 steps, 30000 common. The same count of windows read at each step: True.
+  first loss 0.339634 and 0.339634. |difference|: mean 0.000098, median 0.000071, max 0.002189.
+  mean loss of the last 1,000 steps: 0.182553 and 0.182558.
+Score, full context, GM-MASE: first 0.8650, second 0.8645, difference -0.0005 (3% of the threshold 0.0186).
+Score, full context, GM-CRPS: first 0.5986, second 0.5979, difference -0.0007 (7% of the threshold 0.0105).
+  largest change of one configuration of 97 (Relative): us_births/M/short 1.4510 to 1.7814.
+Score, --context 1024, GM-MASE: first 0.9068, second 0.9051, difference -0.0017 (9% of the threshold 0.0186).
+Score, --context 1024, GM-CRPS: first 0.6233, second 0.6221, difference -0.0012 (11% of the threshold 0.0105).
+  largest change of one configuration of 97 (Relative): us_births/M/short 1.4510 to 1.7814.
+Parity check (each difference at most half of its threshold): PASS.
+
+The rule (the orchestrator, 2026-12-13, on the answer of the expert agent, PR comment 7673052097): each difference must be
+  well below the noise thresholds (0.0186 GM-MASE, 0.0105 GM-CRPS). The limit of this check is half of them: 0.0093 and
+  0.0052. All 4 differences are below it. The orchestrator made the same 4 differences from the 2 all_results.csv files.
+The first head: cf-513s, RTX 5090, 01:19 to 05:40 UTC. The second head: cf-513t, RTX 3090 Ti, 13:38 to 17:45 UTC.
+  Both: code 5642826f, the 10k save (md5 = S3 ETag), head seed 20260722, 30,000 steps, HEAD_LOOKAHEAD=4.
+The files of the second head: parity_10k/. No score of the report uses them.
