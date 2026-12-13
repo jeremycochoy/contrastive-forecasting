@@ -13,7 +13,7 @@ The same run with the default negatives diverges at 50k at the full context, 50k
 
 At its 75k stop, the L_align run with covariates, L_rep weight 1 and a constant positive has a better full-context GM-MASE than L_align at window 4,096 (−0.0204), beyond the noise. Its full-context GM-CRPS and its 2 scores with `--context 1024` are within the noise of L_align at window 4,096. With the covariates also at inference (the multivariate protocol), its GM-MASE is 0.0124 higher than in the univariate protocol (`results/timestral_w4096_align_cov_rep1c/stop_75k.md`, `results/timestral_w4096_align_cov_rep1c/scores.csv`).
 
-On the order of the user (2026-12-12 20:00:59 UTC), the run continued from its 80k save (`results/timestral_w4096_align_cov_rep1c/resume_start_record.txt`). At its 100k stop, the run diverges: its full-context GM-MASE is 0.0229 above its 75k score, more than the noise threshold (`results/timestral_w4096_align_cov_rep1c/stop_100k.md`). At its 125k stop, the run does not diverge: its full-context GM-MASE is 0.0081 above its 75k score. At 125k, its 2 full-context scores are within the noise of our best Timestral-5M training (`results/timestral_w4096_align_cov_rep1c/stop_125k.md`). The run continues to its last stop, 166k (`results/timestral_w4096_align_cov_rep1c/resume_start_record.txt`, PR comment 7663968214).
+On the order of the user (2026-12-12 20:00:59 UTC), the run continued from its 80k save (`results/timestral_w4096_align_cov_rep1c/resume_start_record.txt`). At its 100k stop, the run diverges: its full-context GM-MASE is 0.0229 above its 75k score, more than the noise threshold (`results/timestral_w4096_align_cov_rep1c/stop_100k.md`). At its 125k and 150k stops, the run does not diverge (`results/timestral_w4096_align_cov_rep1c/stop_125k.md`, `results/timestral_w4096_align_cov_rep1c/stop_150k.md`). At 150k, its full-context GM-MASE is within the noise of our best Timestral-5M training, and its full-context GM-CRPS is worse beyond the noise (`results/timestral_w4096_align_cov_rep1c/stop_150k.md`). The run continues to its last stop, 166k (`results/timestral_w4096_align_cov_rep1c/resume_start_record.txt`, PR comment 7663968214).
 
 The 20 / 0.025 / 0.25, tau 2.5 run with matched negatives and no representation pair diverges at 150k and at 166k, its last stop. Its best stop is 25k, where its full-context GM-CRPS (0.5474) is the lowest of all the Timestral backbone runs of the report, at any stop. At each of its 8 stops, its full-context GM-MASE is lower than the GM-MASE of the same run with the representation pair (the matched run). Only the difference at 125k is beyond the noise. At each stop, no score of the run is worse than the matched run beyond the noise (`results/timestral_w4096_tau25_cw20_matched_norep/stop_166k.md`, `results/scores.csv` and the `scores.csv` of each run folder).
 
@@ -340,6 +340,7 @@ The run started again on 2026-12-10 at 15:38:13 UTC, from step 0, on cf-513m (an
 | 75k | 0.7954 / 0.5484 | 0.8158 / 0.5529 | 0.8277 / 0.5783 | 0.8366 / 0.5743 | 0.8078 / 0.5520 |
 | 100k | 0.8183 / 0.5611 | - | 0.8506 / 0.5849 | - | 0.8255 / 0.5661 |
 | 125k | 0.8035 / 0.5512 | - | 0.8276 / 0.5736 | - | 0.8155 / 0.5532 |
+| 150k | 0.8105 / 0.5549 | - | 0.8382 / 0.5744 | - | 0.8382 / 0.5563 |
 
 *GM-MASE / GM-CRPS of the run (`results/timestral_w4096_align_cov_rep1c/scores.csv`, multivariate protocol: its row `b4_mv`) and of the baseline `timestral_w4096_align` (`results/scores.csv`), at the full context and with `--context 1024`. The baseline has no multivariate score. The baseline has no score after 75k. Noise thresholds: 0.0186 GM-MASE and 0.0105 GM-CRPS (`results/score_table.txt`).*
 
@@ -373,6 +374,10 @@ At 125k, the run does not diverge: its full-context GM-MASE is 0.0081 above its 
 
 - within the noise of the weight-20 run, the weight-100 run and the weight-20 run with matched negatives and no representation pair.
 - better than the weight-20 run with matched negatives, beyond the noise.
+
+At 150k, the run does not diverge: its full-context GM-MASE is 0.0151 above its best earlier score (75k), within the noise threshold. From 75k to 150k, the GM-MASE of each term rises by 0.0136 to 0.0169. The stop table of this section gives its 150k scores (`results/timestral_w4096_align_cov_rep1c/stop_150k.md`, `results/timestral_w4096_align_cov_rep1c/scores.csv`). Against our best Timestral-5M training at the full context, its GM-MASE is +0.0107, within the noise. Its GM-CRPS is +0.0142, worse beyond the noise (`results/timestral_w4096_align_cov_rep1c/stop_150k.md`, `results/timestral_refs.csv`). At 150k, its full-context GM-MASE is within the noise of the weight-20 run with matched negatives and of the same run with no representation pair (`results/timestral_w4096_align_cov_rep1c/stop_150k.md`).
+
+At 150k, the multivariate protocol has differences of +0.0277 GM-MASE and +0.0014 GM-CRPS to the univariate protocol. `bitbrains_fast_storage/5T/long` has a MASE of 8.27 in the multivariate protocol, against 0.92 in the univariate protocol. Without this configuration, the GM-MASE is 0.8195 in the multivariate protocol and 0.8105 in the univariate protocol (`results/timestral_w4096_align_cov_rep1c/mv_vs_univariate_150k.txt`).
 
 ## The window 1,024 runs at their 100k stop
 
@@ -603,9 +608,9 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 
 # code 8b6a790b: the same command, plus --resume with the 80k save. The run stopped right after its
 # 80k save (2026-12-11 04:30:54 UTC). It resumed on cf-513r on 2026-12-12 at 20:46:49 UTC, to 166k
-# (results/timestral_w4096_align_cov_rep1c/resume_start_record.txt). Its last scored stop, 125k,
-# scores 0.8035 GM-MASE and 0.5512 GM-CRPS at the full context
-# (results/timestral_w4096_align_cov_rep1c/stop_125k.md).
+# (results/timestral_w4096_align_cov_rep1c/resume_start_record.txt). Its last scored stop, 150k,
+# scores 0.8105 GM-MASE and 0.5549 GM-CRPS at the full context
+# (results/timestral_w4096_align_cov_rep1c/stop_150k.md).
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --covariates --rep-weight 1 --rep-positive constant --run-name timestral_w4096_align_cov_rep1c --resume checkpoints/timestral_w4096_align_cov_rep1c_80k.pth
 
 # code 5642826f, from step 0: L_align on synthetic rows only, window 8,192 (the orders of the user of
