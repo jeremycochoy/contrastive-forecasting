@@ -9,7 +9,7 @@ to 80k, results/timestral_synthetic8h_moirai_cov_32k_terms.csv). Flat levels: th
 Timestral-5M and our best Timestral-5M training (results/timestral_refs.csv), with the noise band
 of the best training. The hues: the 2 run hues and the arm 3 hue give a worst OKLab Delta E of
 13.5 (CVD) and 18.7 (normal vision) with the best-training blue (validate_palette.js of the
-dataviz skill); the released level stays the neutral dashed black of the other figures.
+dataviz skill). The released level stays the neutral dashed black of the other figures.
 """
 import matplotlib
 matplotlib.use("Agg")

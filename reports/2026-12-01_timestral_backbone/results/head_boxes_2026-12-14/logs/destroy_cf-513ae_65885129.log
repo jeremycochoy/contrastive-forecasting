@@ -1,3 +1,4 @@
+2026-12-14 21:55:05 UTC: date -u of the orchestrator, just before the command vastrun-destroy 65885129 cf-513ae
 Destroyed instance 65885129
   Label:  cf-513ae
   GPU:    1× RTX 5090
