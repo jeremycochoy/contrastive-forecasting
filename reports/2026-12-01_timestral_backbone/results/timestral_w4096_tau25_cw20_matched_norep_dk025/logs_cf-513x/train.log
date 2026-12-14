@@ -1,3 +1,44 @@
 2026-12-14T15:28:54Z run.sh: python3 /workspace/cf513/code_3ca9ebd8/train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --forecast-negatives matched --representation-pair false --dropkey 0.25 --run-name timestral_w4096_tau25_cw20_matched_norep_dk025 --resume /workspace/cf513/timestral_w4096_tau25_cw20_matched_norep_dk025/checkpoints/timestral_w4096_tau25_cw20_matched_norep_dk025_r2_110k.pth (threads 4, Hub token: yes)
 resumed /workspace/cf513/timestral_w4096_tau25_cw20_matched_norep_dk025/checkpoints/timestral_w4096_tau25_cw20_matched_norep_dk025_r2_110k.pth at step 110000
 timestral_w4096_tau25_cw20_matched_norep_dk025_r3: 17,990,475 parameters, 166000 steps of 204 real + 0 forked ARMA + 26 composite + 26 crossfade + 0 triplet rows of 4096 values, loss contrastive
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+[ 110200] loss=328.7682  lr=0.001  1.26 steps/s  step=792ms  ETA 12.3h
+[ 110400] loss=329.7762  lr=0.001  2.09 steps/s  step=478ms  ETA 7.4h
+[ 110600] loss=328.2497  lr=0.001  2.09 steps/s  step=478ms  ETA 7.4h
+[ 110800] loss=328.6840  lr=0.001  1.95 steps/s  step=514ms  ETA 7.9h
+[ 111000] loss=331.8278  lr=0.001  1.97 steps/s  step=507ms  ETA 7.8h
+[ 111200] loss=329.7093  lr=0.001  1.72 steps/s  step=581ms  ETA 8.8h
+[ 111400] loss=331.1815  lr=0.001  1.90 steps/s  step=525ms  ETA 8.0h
+[ 111600] loss=331.4917  lr=0.001  2.07 steps/s  step=483ms  ETA 7.3h
+[ 111800] loss=330.7119  lr=0.001  1.59 steps/s  step=630ms  ETA 9.5h
+[ 112000] loss=322.4237  lr=0.001  1.13 steps/s  step=889ms  ETA 13.3h
+[ 112200] loss=329.7698  lr=0.001  1.81 steps/s  step=553ms  ETA 8.3h
+[ 112400] loss=331.5961  lr=0.001  1.79 steps/s  step=559ms  ETA 8.3h
+[ 112600] loss=330.9938  lr=0.001  1.88 steps/s  step=533ms  ETA 7.9h
+[ 112800] loss=329.2773  lr=0.001  1.73 steps/s  step=578ms  ETA 8.5h
+[ 113000] loss=332.6928  lr=0.001  1.65 steps/s  step=607ms  ETA 8.9h
+[ 113200] loss=332.6159  lr=0.001  1.72 steps/s  step=581ms  ETA 8.5h
+[ 113400] loss=331.7525  lr=0.001  1.97 steps/s  step=507ms  ETA 7.4h
+[ 113600] loss=329.7829  lr=0.001  1.48 steps/s  step=676ms  ETA 9.8h
+[ 113800] loss=328.2841  lr=0.001  1.61 steps/s  step=621ms  ETA 9.0h
+[ 114000] loss=329.1623  lr=0.001  1.78 steps/s  step=563ms  ETA 8.1h
+[ 114200] loss=328.1922  lr=0.001  1.61 steps/s  step=622ms  ETA 8.9h
+[ 114400] loss=330.5686  lr=0.001  1.67 steps/s  step=600ms  ETA 8.6h
+[ 114600] loss=330.8999  lr=0.001  1.56 steps/s  step=641ms  ETA 9.2h
+[ 114800] loss=332.1268  lr=0.001  1.88 steps/s  step=532ms  ETA 7.6h
+[ 115000] loss=332.5090  lr=0.001  1.29 steps/s  step=774ms  ETA 11.0h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_matched_norep_dk025_r3_115k.pth
+[ 115200] loss=329.6009  lr=0.001  1.56 steps/s  step=639ms  ETA 9.0h
+[ 115400] loss=331.7491  lr=0.001  1.52 steps/s  step=658ms  ETA 9.2h
+[ 115600] loss=330.0792  lr=0.001  1.42 steps/s  step=704ms  ETA 9.9h

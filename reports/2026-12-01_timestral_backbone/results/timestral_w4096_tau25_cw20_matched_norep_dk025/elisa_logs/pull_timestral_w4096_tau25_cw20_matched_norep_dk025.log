@@ -192,3 +192,11 @@
 2026-12-11T21:31:35Z puller stopped by PID 2578511 (the order of the orchestrator: the DropKey 0.25 run ends at its 110k save)
 2026-12-14T15:29:04Z start: timestral_w4096_tau25_cw20_matched_norep_dk025 from cf-513x (65850995), stops 115 120 125 130 135 140 145 150 155 160 165 166, S3 args --card cf-513 --keep-optimizer 10,25,50,75,100,110,125,150,166 --every-save --folder checkpoints --heads --no-cleanup, a poll each 600 s, stop file /home/jupyter/cf_runs/cf-513/logs/stop_pull_timestral_w4096_tau25_cw20_matched_norep_dk025
 2026-12-14T15:29:23Z poll: 10 scores, 5 heads on elisa, 51 S3 objects
+2026-12-14T15:39:43Z poll: 10 scores, 5 heads on elisa, 51 S3 objects
+2026-12-14T15:50:03Z poll: 10 scores, 5 heads on elisa, 51 S3 objects
+2026-12-14T16:00:23Z poll: 10 scores, 5 heads on elisa, 51 S3 objects
+2026-12-14T16:10:47Z poll: 10 scores, 5 heads on elisa, 51 S3 objects
+2026-12-14T16:21:06Z timestral_w4096_tau25_cw20_matched_norep_dk025: timestral_w4096_tau25_cw20_matched_norep_dk025_r3_115k.pth: in S3, ETag c1a925d7f9793ff2fddaa425a955c167 = the box file
+2026-12-14T16:21:19Z timestral_w4096_tau25_cw20_matched_norep_dk025: timestral_w4096_tau25_cw20_matched_norep_dk025_r3_115k_optimizer.pth: in S3, ETag b47f96e1010c3c8f055c8477751c3a99 = the box file
+2026-12-14T16:21:33Z poll: 10 scores, 5 heads on elisa, 53 S3 objects
+2026-12-14T16:26:07Z puller stopped by PID 575079 (the user ends the DropKey resume, 2026-12-14 16:25:03 UTC)

@@ -22,3 +22,9 @@ If the user orders a resume: the 110k pair is in S3 (s3_pair_check_110k.txt: md5
 The resume, the same day: the goal of the runner session is an order of the user, and the user did not change it. The
   orchestrator agreed at about 15:12 UTC. The run resumed from its 110k save at 15:28:54 UTC on cf-513x
   (resume_start_record_110k.txt).
+The end of the resume, the same day: the words of the user (UTC, 2026-12-14), word for word: 16:25:03 "Wow no we don't
+  resume from key!!!", 16:25:09 "Ni résumé dropkey" (the audit file of the words of the user, through the orchestrator).
+  The runner stopped the trainer at once, at 16:25:44 UTC at step 115,660, with no wait for a save, and its loops, by
+  PID (logs_cf-513x/end_of_run.log). The steps after 110k do not count: the user does not want them. The last save of
+  the resume, 115k, is in S3 with its optimizer file (s3_box_record.tsv), and nothing in S3 was deleted. The 15 files
+  of the box that are not weights are on elisa with the same md5. The DropKey 0.25 run stays ended at its 110k save.
