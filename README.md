@@ -483,7 +483,9 @@ default head is the head without attention of #486: it reads one forecast latent
 The head goes to `checkpoints/<backbone name>_<head>_final.pth`. A step of the head reads rows of
 the window of the backbone: 1,024 values, or the `--window` of a Timestral backbone. The resblock head and the linear
 head decode only the latents with a target value that the loss reads. The other latents add 0 to the loss and to its
-gradient. With `--covariates` at 8,192 values, the loss reads about 58 % of the latents of a step.
+gradient. With `--covariates` at 8,192 values, the loss reads about 58 % of the latents of a step. On a GPU, the run
+sets `expandable_segments` in the memory cache of torch: the count of the latents changes at each step, and with fixed
+segments the cache grew from 18 to 30 GB in 2,000 steps.
 
 | Flag | Default | Effect | Limits | Example |
 |---|---|---|---|---|

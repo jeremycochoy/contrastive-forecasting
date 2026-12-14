@@ -180,6 +180,20 @@ def test_compile_needs_no_dropout():
 
 
 @GPU
+def test_a_head_run_takes_segments_that_grow(tmp_path):
+    """train_head.main on a GPU sets expandable_segments in the cache of torch: copy_loss gives the head another count
+    of latents at each step, and with fixed segments the cache grew from 18 to 30 GB in 2,000 steps (RTX 5090)."""
+    torch.manual_seed(0)
+    backbone = M.build_backbone(arch="timestral", width=64, heads=1, encoder_layers=1, forecaster_layers=1,
+                                query_tokens=True, block_size=8, window=32)
+    torch.save(backbone.state_dict(), tmp_path / "b.pth")
+    train_head.main(["--backbone", str(tmp_path / "b.pth"), "--covariates", "--steps", "2", "--batch-size", "4",
+                     "--compile", "false", "--save-dir", str(tmp_path), "--run-name", "h"] + CORPUS)
+    torch.empty(2 ** 26, device="cuda")   # a new segment of 256 MiB
+    assert any(segment["is_expandable"] for segment in torch.cuda.memory_snapshot())
+
+
+@GPU
 def test_the_compiled_head_changes_the_numbers_less_than_tf32(monkeypatch):
     """The resblock head of 21 quantiles (the head of a Timestral backbone), with the TF32 products of train_head.py:
     the compiled head and the eager head differ less than 2 times the eager head with TF32 and in float32 differ. The

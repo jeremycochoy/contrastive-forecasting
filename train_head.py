@@ -419,6 +419,10 @@ def main(argv=None):
     torch.backends.cuda.matmul.allow_tf32 = True   # as the paper heads trained
     torch.backends.cudnn.allow_tf32 = True
     device = torch.device(args.device)
+    if device.type == "cuda":
+        # copy_loss gives the head another count of latents at each step. Segments that can grow keep the cache of
+        # torch near the memory of a step: with fixed segments, it grew from 18 to 30 GB in 2,000 steps (RTX 5090).
+        torch.cuda.memory._set_allocator_settings("expandable_segments:True")
     torch.manual_seed(args.seed)
     backbone = M.load_backbone(args.backbone, device, recipe["pass_dtype"])
     M.fuse_frozen(backbone, device)
