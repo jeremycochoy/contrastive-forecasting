@@ -1,0 +1,6 @@
+Destroyed instance 65882908
+  Label:  cf-513z
+  GPU:    1× RTX 3090 Ti
+  Uptime: 5m
+  Spent:  $0.02
+2026-12-14T19:20:43Z cf-513z (vast 65882908): Hub gate 29.3 and 32.5 MB/s (gate 80), FAIL twice; destroyed by the runner (its own rental, no run on it), 5 min, 0.02 USD

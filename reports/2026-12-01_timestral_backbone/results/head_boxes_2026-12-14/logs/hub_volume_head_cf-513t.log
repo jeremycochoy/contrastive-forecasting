@@ -1,0 +1,9 @@
+environment: line 1: bc: command not found
+rx 0 MB/s over 60 s
+[ 10000] loss=0.1663  lr=0.000401  1.99 steps/s  ETA 2.8h
+[ 10500] loss=0.1702  lr=0.000391  1.99 steps/s  ETA 2.7h
+eth0: 297.858 GB rx
+environment: line 1: bc: command not found
+rx 56 MB/s over 60 s
+[ 10500] loss=0.1702  lr=0.000391  1.99 steps/s  ETA 2.7h
+ 19:14:30 up 3 days, 16:08,  0 users,  load average: 1.28, 1.33, 1.35

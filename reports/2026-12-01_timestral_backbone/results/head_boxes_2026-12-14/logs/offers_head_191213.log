@@ -1,0 +1,32 @@
+query: reliability>0.95 direct_port_count>=1 disk_space>=60 disk_bw>=500 inet_down>500 num_gpus>=1 total_flops>=20
+2026-12-14T19:12:16Z 1165 offers; 14 pass; rejected by: {'CN': 2, 'price': 42, 'cuda': 1}
+ PASS             65747199  m160015 RTX 3090 Ti California, US     0.243 USD/h (api 0.243) dl 0.0391 down  2003 cpu  8.0 ram  31 rel 0.972 days 199 ip 68.8.241.87
+ PASS             64433131  m160131 RTX 3090 Ti Quebec, CA         0.270 USD/h (api 0.270) dl 0.0026 down   939 cpu 12.0 ram  47 rel 0.978 days 31 ip 209.171.125.159
+ PASS             62133658  m146671 RTX 3090 Ti Romania, RO        0.283 USD/h (api 0.283) dl 0.0391 down   894 cpu 14.0 ram  31 rel 0.996 days 19 ip 86.123.234.69
+ PASS             54781987  m147387 RTX 3090 Ti Spain, ES          0.366 USD/h (api 0.367) dl 0.0130 down   920 cpu  4.0 ram  31 rel 0.997 days 31 ip 212.97.91.250
+ PASS             63247931  m141336 RTX 3090 Ti Thailand, TH       0.372 USD/h (api 0.372) dl 0.0065 down   790 cpu 16.0 ram  63 rel 0.997 days 382 ip 183.88.235.132
+ PASS             49337298  m143431 RTX 5090    South Korea, KR    0.521 USD/h (api 0.521) dl 0.0052 down   548 cpu 16.0 ram  30 rel 0.998 days 16 ip 180.189.55.43
+ PASS             49024408  m149059 RTX 5090    South Korea, KR    0.521 USD/h (api 0.521) dl 0.0052 down   525 cpu  8.0 ram  30 rel 0.998 days 16 ip 180.189.55.43
+ PASS             58385644  m155796 RTX 5090    South Korea, KR    0.561 USD/h (api 0.561) dl 0.0052 down   528 cpu 16.0 ram  30 rel 0.993 days 16 ip 180.189.55.41
+ PASS             65310877  m140234 RTX 5090    California, US     0.638 USD/h (api 0.638) dl 0.0130 down  1722 cpu 32.0 ram  63 rel 0.987 days 27 ip 179.255.127.236
+ PASS             58999250  m55898  RTX 5090    New Zealand, NZ    0.642 USD/h (api 0.643) dl 0.0391 down  2234 cpu 24.0 ram  59 rel 0.993 days 7 ip 103.9.41.92
+ PASS             65335482  m144868 RTX 5090    Denmark, DK        0.642 USD/h (api 0.643) dl 0.0391 down  3207 cpu 38.4 ram  50 rel 0.978 days 17 ip 62.107.30.25
+ PASS             61675155  m150543 RTX 5090    Estonia, EE        0.644 USD/h (api 0.644) dl 0.0391 down  3562 cpu 25.6 ram  88 rel 0.963 days 371 ip 84.50.156.118
+ PASS             58503109  m155921 RTX 5090    California, US     0.646 USD/h (api 0.647) dl 0.0195 down  1200 cpu 32.0 ram  94 rel 0.992 days 197 ip 179.255.132.121
+ PASS             65543340  m45511  RTX 5090    Utah, US           0.649 USD/h (api 0.649) dl 0.0104 down  7630 cpu 32.0 ram 126 rel 0.964 days 12 ip 136.59.129.136
+ cuda             60677177  m9860   RTX 3090 Ti France, FR         0.283 USD/h (api 0.283) dl 0.0026 down   936 cpu  8.0 ram  31 rel 0.995 days 600 ip 176.188.47.148
+ CN               62476732  m145694 RTX 5090    China, CN          0.523 USD/h (api 0.523) dl 0.0026 down  8083 cpu 16.0 ram  31 rel 0.981 days 10 ip 113.207.71.11
+ CN               62487145  m141234 RTX 5090    , CN               0.523 USD/h (api 0.523) dl 0.0026 down  4006 cpu 16.0 ram  31 rel 0.960 days 66 ip 113.207.71.7
+ price            34376041  m56842  RTX 5090    Taiwan, TW         0.654 USD/h (api 0.654) dl 0.0000 down   516 cpu 16.0 ram  31 rel 0.990 days 31 ip 220.135.0.171
+ price            62534498  m159093 RTX 5090    California, US     0.656 USD/h (api 0.657) dl 0.0130 down  1694 cpu 32.0 ram  63 rel 0.992 days 11 ip 179.255.127.236
+ price            59348751  m150122 RTX 5090    Finland, FI        0.659 USD/h (api 0.659) dl 0.0026 down   747 cpu 16.0 ram  31 rel 0.998 days 14 ip 78.27.65.24
+ price            58667293  m136815 RTX 5090    Thailand, TH       0.666 USD/h (api 0.666) dl 0.0026 down   676 cpu 32.0 ram  63 rel 0.996 days 107 ip 171.101.229.107
+ price            47289367  m146981 RTX 5090    Ontario, CA        0.683 USD/h (api 0.683) dl 0.0026 down   932 cpu 12.0 ram  31 rel 0.997 days 7 ip 208.111.76.134
+ price            61376959  m157929 RTX 5090    Wyoming, US        0.686 USD/h (api 0.686) dl 0.0187 down  3226 cpu 16.0 ram  63 rel 0.994 days 26 ip 68.164.57.17
+ price            64259987  m159556 RTX 5090    France, FR         0.689 USD/h (api 0.689) dl 0.0065 down  1556 cpu 32.0 ram  62 rel 0.985 days 14 ip 82.64.116.11
+ price            52827194  m145142 RTX 5090    Nevada, US         0.689 USD/h (api 0.689) dl 0.0391 down  5602 cpu 32.0 ram 126 rel 0.994 days 90 ip 162.249.226.246
+ price            61642423  m158305 RTX 5090    Wyoming, US        0.691 USD/h (api 0.691) dl 0.0187 down  3397 cpu 16.0 ram  63 rel 0.994 days 26 ip 68.164.57.8
+ price            63899527  m159234 RTX 5090    France, FR         0.700 USD/h (api 0.700) dl 0.0052 down  2196 cpu 16.0 ram  94 rel 0.991 days 66 ip 80.15.7.37
+ price            50151503  m149965 RTX 5090    Estonia, EE        0.711 USD/h (api 0.711) dl 0.0391 down  1378 cpu 18.3 ram  72 rel 0.998 days 81 ip 89.221.67.177
+ price            59405598  m150527 RTX 5090    Estonia, EE        0.716 USD/h (api 0.717) dl 0.0391 down  3252 cpu 51.2 ram 164 rel 0.954 days 357 ip 84.50.156.119
+ price            61700448  m155783 RTX 5090    Texas, US          0.729 USD/h (api 0.730) dl 0.0391 down  2128 cpu  8.0 ram  45 rel 0.994 days 12 ip 47.190.116.20

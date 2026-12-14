@@ -1,0 +1,2 @@
+2026-12-14T19:25:44Z offer 59759173, disk 1200 GB
+Error: Instance 65884535 did not reach 'running' (reason: doa). Check with vastrun-status; clean up with vastrun-destroy 65884535 --force.

@@ -1,0 +1,4 @@
+2026-12-14T19:35:45Z dispatch: start: boxes cf-513ab cf-513aa cf-513ac, queue rep1c_cov_d2z80k:20 cov_rep0_d2z80k:10 cov_rep0_d2z80k:20 rep1c_cov_d2z80k:40 cov_rep0_d2z80k:40 rep1c_cov_d2z80k:60 cov_rep0_d2z80k:60
+2026-12-14T20:23:25Z dispatch: START cf-513ab timestral_w8192_align_rep1c_cov_d2z80k 20k: 
+2026-12-14T20:27:24Z dispatch: START cf-513aa timestral_w8192_align_cov_rep0_d2z80k 10k: 
+2026-12-14T22:00:24Z dispatch: START cf-513ac timestral_w8192_align_cov_rep0_d2z80k 20k: 

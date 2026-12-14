@@ -1,0 +1,5 @@
+2026-12-14T20:12:26Z timestral_w8192_align_cov_rep0_d2z80k: timestral_w8192_align_cov_rep0_d2z80k_10k: the pair on the box, each ETag = the S3 object; the run script resumes from it
+2402d12aed3f3c48260b251e1a06287c timestral_w8192_align_cov_rep0_d2z80k_10k_optimizer.pth
+325f6d9c0ba66c7f0b1aaca03eb24ccd timestral_w8192_align_cov_rep0_d2z80k_10k.pth
+2026-12-14T20:12:29Z cf-513ad: the md5 of both files of the 10k pair = their S3 ETag
+6d8ae017340a544f4c98b9b6a5a40293  /workspace/cf513/timestral_w8192_align_cov_rep0_d2z80k/head_schedule_test.sh
