@@ -1,0 +1,21 @@
+The end of timestral_w4096_tau25_cw20_matched_norep_dk025 at its 110k save stays (cf#513, 2026-12-14)
+
+The question: the goal of the runner session asks to continue this run from its 50k save to step 166,000, on the words of
+  the user (UTC, 2026-12-11): 10:29:44 "continue the dropkey, it looks good.", 10:32:20 "can you continue the dropkey?"
+  The run ended at its 110k save (2026-12-11 21:21 UTC, logs_cf-513n/stop_at.log) on the order of the orchestrator.
+  The audit file of the words of the user has no order to stop it.
+The facts of the stop:
+  - The words of the user came at the 50k stop. At 100k the run was worse than its control beyond the noise at the full
+    context: +0.0344 GM-MASE and +0.0191 GM-CRPS (stop_100k.md).
+  - The orchestrator asked an expert before the decision, and followed its answer (PR comment 7635273258, 2026-12-11
+    21:19 UTC): stop the run, check its newest pair in S3, and tell the user that a resume is possible.
+  - After the stop, the user asked about the results (2026-12-12 19:48:45 "OK, and the drop  key did how?", 19:58:01
+    "Does rhe dropkey do better than the non dropkey option, pair hy pair?") and gave no order to resume.
+  - The present priority of the user (2026-12-14 09:45:58 UTC): "Because we are compute bound, and we want to rfresh the
+    paper, I think we will simply train some D2Z models, maybe use a 160k timestral baseline, and call it a day. For
+    now we need to speed up our training."
+The decision of the orchestrator, 2026-12-14 about 15:08 UTC: no resume, the run stays ended at its 110k save, and the
+  orchestrator tells the user. No box was rented for it.
+If the user orders a resume: the 110k pair is in S3 (s3_pair_check_110k.txt: md5 = ETag, step 110000). The plan of the
+  runner was a new RTX 5090 with the stops 125k, 150k and 166k, about 11 h and 9 USD (an offer in Poland, 0.601 USD/h,
+  0.0013 USD/GB, on 2026-12-14 15:02 UTC). A resume starts the GPU generator from the seed a second time.
