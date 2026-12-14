@@ -90,10 +90,12 @@ def check_random(old, new):
                                                fraction(new, *random_case(seed), *flags)))
                 for seed, *flags in grid)
     print(f"random batches: {equal} of {len(grid)} cases bit for bit", flush=True)
+    return len(grid) - equal
 
 
 def check_training(old_folder, out):
-    env = {**os.environ, "CUDA_VISIBLE_DEVICES": ""}
+    """The count of the cases whose losses CSV or final weights differ."""
+    env, failures = {**os.environ, "CUDA_VISIBLE_DEVICES": ""}, 0
     for i, (name, flags) in enumerate(CASES.items()):
         saves = {}
         for tag, code in (("old", old_folder), ("new", NEW)):
@@ -103,8 +105,11 @@ def check_training(old_folder, out):
                            check=True, cwd=code, capture_output=True, env=env)
         csv = [(saves[t] / "t_losses.csv").read_text() for t in ("old", "new")]
         weights = [torch.load(saves[t] / "t_final.pth", map_location="cpu") for t in ("old", "new")]
-        print(f"{name}: losses CSV {'same' if csv[0] == csv[1] else 'DIFFERENT'}, final weights "
-              f"{'same' if same(*weights) else 'DIFFERENT'}", flush=True)
+        same_csv, same_weights = csv[0] == csv[1], same(*weights)
+        failures += (not same_csv) + (not same_weights)
+        print(f"{name}: losses CSV {'same' if same_csv else 'DIFFERENT'}, final weights "
+              f"{'same' if same_weights else 'DIFFERENT'}", flush=True)
+    return failures
 
 
 def main():
@@ -115,8 +120,10 @@ def main():
         old_folder = Path(tmp) / "old"
         old_folder.mkdir()
         export(args.old, old_folder)
-        check_random(load(old_folder / "loss.py", "old_loss"), load(NEW / "loss.py", "new_loss"))
-        check_training(old_folder, Path(tmp))
+        failures = check_random(load(old_folder / "loss.py", "old_loss"), load(NEW / "loss.py", "new_loss"))
+        failures += check_training(old_folder, Path(tmp))
+    if failures:   # a mismatch fails the check (the audit of Sol)
+        sys.exit(f"{failures} mismatches: the anchor masks change the numbers of a run with no covariates")
 
 
 if __name__ == "__main__":
