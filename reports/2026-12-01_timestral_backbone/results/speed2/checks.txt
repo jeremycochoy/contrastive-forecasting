@@ -1,0 +1,70 @@
+# The second speed round of #513: the speed changes of the profile in the order of the expert review (PR comment
+# 7698284413), with 3 gates. The brief: orchestrator/implement_speed_brief.md of the cf-513 runs.
+# The code before the changes: 23c34233 (the next commits of the branch change no code). The changes, one commit
+# each: 2c5a496a (1, rank 6), f6970828 (2, rank 2), 8b883141 (3, rank 5), 30dda075 (4, ranks 3 and 7), 72ee8cb5 (5,
+# rank 4). The gates ran copies of the code of the changes (c1 .. c5). The changes 1 to 3 have the same code as the
+# commits. For 4 and 5, bits.txt gives the same numbers.
+# GPU: the RTX 5090 of cf-513u (vast 65826754), torch 2.9.1+cu130, Triton 3.5.1. cf-513s left before this round.
+# A copy of GiftEvalPretrain ran on this box until 14:46:31 UTC. The gates, the pair runs, the spread with the noise 1e-7
+# and the first step time (the code before the changes, L_align on synthetic rows) ran during the copy. After the copy,
+# the step times of the code before the changes and of the full set are the same to 0.3 % (label "after the copy").
+# The scripts: scripts/speed2/. Each script gives its command.
+
+## The step time and the memory (step_time.py: step_time.jsonl; tables.py prints the table)
+256 rows of 8,192 values: the mean of the steps 16 to 40 of train.main, which waits for the GPU at the end of each step.
+The saves (setups.py): timestral_w8192_align_rep1c_synth_r6_120k (L_align), and
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_75k (contrastive). The setup with real rows reads the 4
+batches of batches_real.pt of the profile round in a cycle: 204 real rows with covariates, 26 composite, 26 crossfade.
+| Change | L_align, synthetic rows (ms) | L_align, real rows, covariates (ms) | Contrastive (ms) | Gate 1: largest | Gate 2: largest ratio |
+|---|---|---|---|---|---|
+| The code before the changes | 1,006 | 1,051 | 1,464 | 0 | 1 |
+| 1. Contiguous variate mask (rank 6) | 1,007 | 1,018 | 1,463 | 8.4e-07 | 1.038 |
+| 2. Series negatives in float16 (rank 2) | 697 | 635 | 842 | 7.9e-07 | 0.997 |
+| 3. SIGReg from 1 cosine and 1 sine (rank 5) | 659 | 594 | 803 | 7.2e-07 | 0.998 |
+| 4. Attention on the kept keys, query outputs only (ranks 3 and 7) | 539 | 467 | 683 | 5.6e-06 | 1.003 |
+| 5. No gradient checkpoint, budget 0.5 (rank 4) | 495 | 424 | 639 | 3.2e-06 | 1.004 |
+The peak memory of the full set at 256 rows, allocated / reserved, of the 32,607 MiB of the GPU: L_align 23,151 / 26,468
+MiB; real rows 23,732 / 27,102 MiB; contrastive 23,473 / 27,148 MiB.
+MEMORY_BUDGET (budget.jsonl, real rows, 1 run each): with 1.0 and 0.9 the step runs out of memory. 0.7: 418 ms and
+24,217 MiB allocated. 0.5: 422 ms and 23,732 MiB. 0.3: 444 ms and 16,579 MiB.
+At 4,096 values (step_time_w4096.jsonl): L_align 361 -> 205 ms, contrastive 478 -> 242 ms. The peak of
+the full set: 11,628 and 11,708 MiB allocated.
+
+## Gate 1, the equations (gates.py: gates.txt, gates.json)
+One step on each of 8 batches of 96 rows from the save, with fixed random draws. Float32 layers, and float32 (IEEE)
+products in the kernels: |after - before| / |before| over all the gradients. The L_align and contrastive setups read no
+covariates, thus change 1 changes no number there: a float32 step of one code gives 3e-7 to 6e-7. Change 3 alone gives
+3.1e-7 to 4.8e-7 (the mean of 8 batches). This is the noise of the gate. The limit is 1e-4, the gradient tolerance of
+tests/test_kernels.py. The largest value is 5.6e-6 (change 4: the attention kernels sum in another order).
+
+## Gate 2, the precision (gates.py)
+|code - fp32| / |fp32| over all the gradients, the mean of 8 batches: the code as it trains (bf16 layers) against the code
+before the changes in float32. The limit is 1.1 times the value of the code before the changes. The largest ratio is
+1.038: change 1 in the contrastive setup, where it changes no number. Thus 2 runs of one bf16 code differ by about 4 %.
+
+## The term check of the negatives (negatives_term.py: term.json)
+The unit latents that the loss gives to the kernel of the series negatives, in one step of 256 rows from the save. The
+error of the gradient of this term against float32 products, at the tau of the run: float16 (after) 9.95e-5 (L_align),
+2.60e-5 (real rows), 9.71e-5 and 9.69e-5 (contrastive, h and f). TF32 (before): 1.06e-3 to 1.23e-3. At tau 0.3 and 0.1,
+float16 gives 4.31e-05 to 2.69e-04, and TF32 1.18e-03 to 3.18e-03.
+
+## Gate 3, the pair run (run_pair.py, pair/): 300 steps of each code from the save of each setup
+The 2 codes read the same rows, with the same mixup draws and the same EMA momentum at each step (pair/<setup>.txt).
+The largest difference of the mean loss of a block of 50 steps: 4.2e-4 (L_align), 2.6e-3 (real rows), 3.3e-6
+(contrastive) of its value. The loss moves by 4.0e-2, 5.3e-2 and 5.6e-4 of its mean from one step to the next. The steps
+a second in the log of train.py, during the copy: 0.99 -> 2.00, 0.95 -> 2.34, 0.68 -> 1.55.
+The control (pair/<setup>_control.txt): the old code from the save with a relative noise of 1e-7 in each weight gives
+1.9e-4, 5.2e-4 and 1.8e-6. The spread (pair_spread.py, pair/<setup>_spread.txt): 4 more runs of the new code with other
+noise of 1e-7. In the last block with real rows, the 2 old runs are above the 5 new runs (+4.5 standard errors).
+But one step of the 2 codes moves the weights by about 4e-4 of their size, thus a noise of 1e-7 is too small for a
+control. With a noise of 1e-4 (pair/real_spread_1e-4.txt), the 3 runs of each code with real rows overlap in the blocks
+2 to 6. Old - new over its standard error: +2.6, +1.2, +0.2, +1.6, -0.1 and -0.3 (the loss). In the first block, the old
+runs are higher by 1.6e-5 to 4.5e-5 of the loss.
+
+## The heads and the scores (bits.txt)
+A float32 pass with no covariates keeps its bits. With covariates, change 1 moves a pass by 3e-7 to 6e-7 on a GPU.
+
+## Tests (tests.txt)
+Each commit passes the CPU tests with the GPU hidden, and the kernel tests of the last commit pass in the interpreter of
+Triton. On the GPU of cf-513u, each commit passes the tests of the kernels, the speed, the Timestral blocks, the
+Timestral backbone and the covariates.

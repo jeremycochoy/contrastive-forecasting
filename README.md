@@ -439,7 +439,7 @@ On a GPU, a step of the Timestral backbone runs fused kernels and compiled layer
 the weights, the data order and the saves do not change. A save of the old code resumes in the new
 code, and the reverse. The loss parts and the gradients agree with the old code to the bf16 rounding:
 the new step is as near to a float32 step as the old step is
-(`reports/2026-12-01_timestral_backbone/results/speed/`). A step waits for the GPU one time, after
+(`reports/2026-12-01_timestral_backbone/results/speed/` and `results/speed2/`). A step waits for the GPU one time, after
 the backward. The batch goes to the GPU from pinned memory. The last forecaster layer of a training step
 computes the outputs of the query tokens only: no loss reads its context outputs.
 
@@ -449,13 +449,13 @@ computes the outputs of the query tokens only: no loss reads its context outputs
 | `--compile` (`train.py`) | `true` with `--arch timestral` and `--dropout 0`, else `false` | `torch.compile` of each layer of the Timestral backbone: the small kernels of a layer fuse into few kernels. The forecaster then has no gradient checkpoint: a compiled layer keeps one half of the values that it keeps by default for its backward, and computes the others again (`MEMORY_BUDGET` of `model.py`). The first step compiles for about 1 minute | `--arch timestral` on a GPU. `true` needs `--dropout 0`: a compiled layer draws other dropout masks. The compile needs a C compiler and `networkx`, which come with a pip or conda torch | `python3 train.py --arch timestral --query-tokens --compile false` |
 | `--compile` (`train_head.py`) | `true` | `torch.compile` of the resblock or linear head, and of the layers of a frozen Timestral backbone. The numbers change less than the TF32 rounding of the head | A GPU. The attention head of the paper stays eager. The first steps compile for about 1 minute | `python3 train_head.py --backbone X.pth --compile false` |
 
-At 4,096 values, the new step holds about 14 GB at 256 rows (a line through 16 to 64 rows), the
-old step about 19 GB. `score.py` does not change: its float32 pass spends its time in the float32
+A step of 256 rows has a peak of about 11,700 MiB of allocated memory at 4,096 values, and about
+23,700 MiB at 8,192 values (an RTX 5090, `results/speed2/`). `score.py` does not change: its float32 pass spends its time in the float32
 products and in GluonTS, and a compiled pass gave 1.14 times the speed of a batch, less than its
 compile time on most configurations.
 
-`--forecast-negatives matched` runs the series family 2 times. At 256 rows of 4,096 values (the
-command of `timestral_w4096_tau25_cw20`), a step on an RTX 4090 takes 0.587 s in place of 0.471 s
+`--forecast-negatives matched` runs the series family 2 times. With the code of `656ccc9d`, at 256 rows
+of 4,096 values (the command of `timestral_w4096_tau25_cw20`), a step on an RTX 4090 takes 0.587 s in place of 0.471 s
 (+25 %). The peak GPU memory grows by 178 MiB
 (`reports/2026-12-01_timestral_backbone/results/matched_negatives/checks.txt`).
 

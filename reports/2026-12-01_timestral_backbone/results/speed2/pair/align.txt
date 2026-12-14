@@ -1,0 +1,18 @@
+300 steps of each code from the save align_120k.pth: step 120000, Hub rows 0, synthetic rows 15600000
+first step: old 120001, new 120001. Hub rows after it: old 0, new 0
+  step: the same at each step
+  hf_rows_consumed: the same at each step
+  synth_rows_consumed: the same at each step
+  mixup_applied: the same at each step
+  ema_tau: the same at each step
+  rep_w: the same at each step
+
+term          step 1    median   largest    block means, largest
+loss         1.3e-06   2.0e-04   4.8e-03                 4.2e-04
+l_rep        3.5e-07   5.8e-07   3.3e-06                 4.0e-07
+l_align      1.9e-06   3.5e-04   8.4e-03                 7.4e-04
+sigreg_e     1.1e-07   7.7e-04   6.5e-03                 3.4e-04
+sigreg_h     9.7e-05   5.2e-03   4.4e-02                 2.9e-03
+
+the noise of the data: the loss moves by 4.0e-02 of its mean from one step to the next (old code)
+block means of the loss (50 steps): 40.7288/40.7270, 40.8969/40.9009, 40.9263/40.9229, 40.8382/40.8338, 40.9802/40.9774, 40.4599/40.4769 (old/new)
