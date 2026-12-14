@@ -5,3 +5,6 @@
 2026-12-13T12:03:31Z stop_at: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k.pth and its optimizer file load (step 25000): stop file written, SIGTERM to the trainer 52939
 2026-12-13T12:04:01Z stop_at: end
 2026-12-13T13:24:36Z stop_at: waiting for the 50k save of timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth
+2026-12-13T23:38:41Z stop_at: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r3_50k.pth and its optimizer file load (step 50000): stop file written, SIGTERM to the trainer 84840
+2026-12-13T23:39:11Z stop_at: end
+2026-12-13T23:39:13Z stop_at: waiting for the 75k save of timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth

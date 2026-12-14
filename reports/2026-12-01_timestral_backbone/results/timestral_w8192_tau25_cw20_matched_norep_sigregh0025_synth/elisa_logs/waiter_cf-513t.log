@@ -8,3 +8,7 @@
 2026-12-13T21:18:50Z HEARTBEAT: jobs 1 failed 0 gpu 15870,100; 2026-12-13T21:16:40Z poll: head final in S3: no, scores of 25k on elisa: 0 of 2, [ 21000] loss=0.1853  lr=0.000149  1.90 steps/s  ETA 1.3h
 2026-12-13T22:19:32Z HEARTBEAT: jobs 1 failed 0 gpu 15870,100; 2026-12-13T22:16:31Z poll: head final in S3: no, scores of 25k on elisa: 0 of 2, [ 28000] loss=0.1790  lr=5.53e-05  2.05 steps/s  ETA 0.3h
 2026-12-13T22:58:01Z DONE 25k: 2026-12-13T22:57:32Z poll: head final in S3: yes, scores of 25k on elisa: 2 of 2, [ 30000] loss=0.1602  lr=5e-05  2.05 steps/s  ETA 0.0h
+2026-12-14T00:44:55Z HEARTBEAT: jobs 1 failed 0 gpu 15870,100; 2026-12-14T00:43:41Z poll: head final in S3: no, scores of 50k on elisa: 0 of 2, [  7000] loss=0.1934  lr=0.000454  2.04 steps/s  ETA 3.1h
+2026-12-14T01:45:32Z HEARTBEAT: jobs 1 failed 0 gpu 15870,100; 2026-12-14T01:43:29Z poll: head final in S3: no, scores of 50k on elisa: 0 of 2, [ 14500] loss=0.1764  lr=0.000299  2.04 steps/s  ETA 2.1h
+2026-12-14T02:46:17Z HEARTBEAT: jobs 1 failed 0 gpu 15870,100; 2026-12-14T02:43:17Z poll: head final in S3: no, scores of 50k on elisa: 0 of 2, [ 21500] loss=0.1802  lr=0.000139  2.04 steps/s  ETA 1.2h
+2026-12-14T03:46:56Z HEARTBEAT: jobs 1 failed 0 gpu 15870,100; 2026-12-14T03:46:03Z poll: head final in S3: no, scores of 50k on elisa: 0 of 2, [ 29500] loss=0.1848  lr=5.03e-05  2.04 steps/s  ETA 0.1h

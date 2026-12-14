@@ -16,3 +16,5 @@
 2026-12-13T13:24:36Z trainer_alone: the partial head of 25k is in heads/partial_25k/
 2026-12-13T13:24:36Z stop_loop: start: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth, stops 50 75 160 240 320, the trainer waits for a decision at: 75
 2026-12-13T13:24:36Z stop_loop: 50k: the trainer runs to its save of 50k
+2026-12-13T23:39:13Z stop_loop: 50k: the trainer is stopped after its save of 50k
+2026-12-13T23:39:13Z stop_loop: 75k: the trainer runs to its save of 75k

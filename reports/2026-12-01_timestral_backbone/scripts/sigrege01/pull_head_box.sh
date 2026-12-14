@@ -15,7 +15,7 @@ mkdir -p "$L/logs_box_${LABEL}_${K}k" "$L/heads" "$L/results_box" "$L/eval"
 log "start: the ${K}k stop of $RUN from $LABEL, a poll each $SLEEP s"
 while :; do
   BOX=$BOX PORT=$PORT bash "$CF/runner/key_heal.sh" > /dev/null 2>&1 || true
-  timeout 600 rsync -a -e "$XS" "$BOX:$H/$RUN/logs/" "$L/logs_box_${LABEL}_${K}k/" < /dev/null || log "pull of logs failed"
+  timeout 600 rsync -a --include="head_${K}k.log" --exclude='head_*.log' -e "$XS" "$BOX:$H/$RUN/logs/" "$L/logs_box_${LABEL}_${K}k/" < /dev/null || log "pull of logs failed"
   timeout 900 rsync -a --include='*/' --include="*_${K}k_resblock*_final.pth" --include='*.csv' --include='*.done' --exclude='*' \
     -e "$XS" "$BOX:$H/$RUN/heads/" "$L/heads/" < /dev/null || log "pull of heads failed"
   timeout 600 rsync -a -e "$XS" "$BOX:$H/$RUN/results/" "$L/results_box/" < /dev/null || log "pull of results failed"
