@@ -1,0 +1,33 @@
+The resume of timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth from its 75k save to 160k on cf-513v (cf#513), 2026-12-14
+
+The words of the user (UTC, 2026-12-14): 16:55:38 "Mets continue the contrastive synthetic row only to the end of its
+  schedule. What was its schedule? Is it constant lr?", 17:23:01 "Continue the synthetic contrastive run to 170", 17:25:30
+  "I wrote 170 but ment 160. Typo on phone." The brief of the orchestrator: run_cs_to170_brief.md (STOP_K 160).
+Before: the run ended at its 75k save on cf-513s, on the order of the user of 09:37:28 UTC (stop_75k.md). cf-513s is
+  destroyed. The run keeps its flags (run.env): 320,000 steps, a warmup of 10,000 steps, then a constant rate of 1e-3.
+The box: cf-513v (vast 65868624, RTX 5090, South Korea, 0.521 USD/h, 60 GB disk, 15.4 CPUs). Its Hub gate gives 68.3 MB/s,
+  below the 80 MB/s of the gate. The brief needs no fast link for this run: the trainer reads no Hub row.
+The code switch at the 75k save: code 5642826f made the save, code 447b0515 (speed round 2, the same equations) trains
+  from it. md5 of the tree 814f49ce65fcc23b73a171fc195c9e7a, the same on the box. The heads and the scores keep the score
+  code 5642826f (score.env): train_head.py, score.py and data.py are the same in both codes. run_0_75k.env is the run.env
+  of steps 0 to 75,000. run.env has the new CODE, STOP_K 160 and STOPS 160.
+The pair: the md5 of both files of the 75k pair on the box = their S3 ETag = the elisa copy
+  (_r4_75k.pth 1edd79d5f22d2ab0a8973ae92f120261, _r4_75k_optimizer.pth fa0ad87671f26d8773b7dbc28208f9aa).
+The file names: train.py names a resumed run from the files of its save folder (run_name). With only the 75k pair there,
+  the name is _r2, and the puller then copies a new _r2 losses CSV over the old one on elisa. Thus the losses CSVs of
+  _r2, _r3 and _r4 went to the box first (md5 equal), and the resume writes _r5 files. On elisa, the box logs of cf-513s
+  moved to logs_box_cf-513s before the new puller started (elisa_logs/name_r5_cf-513v.log).
+The resume: 17:51:51 UTC, supervise.sh: "resume from ..._r4_75k.pth (step 75000)". The log has "the GPU generator starts
+  again from --seed": the save of the old code has no GPU state. stop_at.sh ends the trainer right after its 160k save.
+The resume check (resume_check_75k.txt):
+  - Step 75,001 follows step 75,000. The synthetic rows go on: +130 rows a step. 0 real rows, as before.
+  - The EMA coefficient 0.99995 and the learning rate 0.001 are those of the schedule.
+  - The loss of steps 74,000 to 75,000: 354.4660 to 355.3546, mean 354.7827. Steps 75,001 to 75,500: 354.3611 to 355.2041,
+    mean 354.7987. 497 of the 500 steps are inside the spread. The 3 others are below its minimum.
+  - No value is non-finite.
+The rate: 1.50 steps/s, 667 ms a step at steps 75,400 and 75,600 (the gates of results/speed2/ give about 640 ms; the old
+  code took 1,464 ms). 28,422 MiB of the 32,607 MiB of the GPU in use.
+S3: the puller copies each 5k save, with the optimizer files of 10k, 25k, 50k, 75k and 160k and of the newest save. It
+  never writes over a key.
+Times: the 160k save near 09:40 UTC on 2026-12-15, about 15.7 h and 8.2 USD on cf-513v. Then the 160k head and its 2 scores
+  run on cf-513v (the GPU is then free), or on the head box cf-513t if it is free.

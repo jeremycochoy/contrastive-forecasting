@@ -1,0 +1,9 @@
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth (cf-513v, 2026-12-14 17:51:51 UTC: --resume from _r4_75k (code 5642826f save) with code 447b0515): the earlier start ends at step 75000, the resumed start begins at step 75001 (the next step)
+hf_rows_consumed: 0 at step 75000, 0 at step 75001 (+0, one step: 0): continues
+synth_rows_consumed: 9750000 at step 75000, 9750130 at step 75001 (+130, one step: 130): continues
+ema_tau at step 75001: 0.99995, the schedule of --steps 320000: 0.99995: equal
+learning rate at step 75001 (lr_at with the FLAGS of run.env): 0.001 (schedule constant, warmup 10000 steps)
+the first train.log line after the resume: step 75200, lr=0.001, the schedule 0.001: equal
+loss of the earlier start, steps 74000 to 75000 (1001 rows): min 354.4660, max 355.3546, mean 354.7827
+loss after the resume, steps 75001 to 75500 (500 rows): min 354.3611, max 355.2041, mean 354.7987; inside the spread at 497 of 500 steps
+non-finite values in the 832 rows of the resumed start: 0

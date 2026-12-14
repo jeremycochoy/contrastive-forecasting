@@ -1,0 +1,10 @@
+2026-12-14T17:48:26Z timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_75k: the pair on the box, each ETag = the S3 object; the run script resumes from it
+total 246112
+drwxr-xr-x 2 root root       170 Dec 14 17:48 .
+drwxrwxr-x 3 1000 1000      4096 Dec 14 17:47 ..
+-rw-r--r-- 1 root root 107933435 Dec 14 17:47 timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_75k.pth
+-rw-r--r-- 1 root root 144079959 Dec 14 17:48 timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_75k_optimizer.pth
+1edd79d5f22d2ab0a8973ae92f120261  timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_75k.pth
+fa0ad87671f26d8773b7dbc28208f9aa  timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_75k_optimizer.pth
+fa0ad87671f26d8773b7dbc28208f9aa  speed3/saves/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_75k_optimizer.pth
+1edd79d5f22d2ab0a8973ae92f120261  speed3/saves/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_75k.pth
