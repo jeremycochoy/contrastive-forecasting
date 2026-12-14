@@ -14,6 +14,10 @@ The 20 / 0.025 / 0.25, tau 2.5 run matches our best Timestral-5M training on GM-
 
 ![](plots/scores_synth_only_w8192.png)
 
+## Second stage, window 8,192
+
+![](plots/scores_stage2_w8192.png)
+
 ## Loss parts
 
 ![](plots/loss_parts_w4096_weights.png)
