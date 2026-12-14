@@ -279,3 +279,19 @@ first batch: 174 target rows, 32 past covariate rows, 0 padding rows of the 206 
 [  52600] loss=48.9843  lr=0.000391  2.35 steps/s  step=425ms  ETA 3.2h
 [  52800] loss=49.9259  lr=0.000389  2.35 steps/s  step=425ms  ETA 3.2h
 [  53000] loss=52.4690  lr=0.000386  2.35 steps/s  step=425ms  ETA 3.2h
+[  53200] loss=48.3413  lr=0.000383  2.36 steps/s  step=424ms  ETA 3.2h
+[  53400] loss=49.1676  lr=0.00038  2.33 steps/s  step=428ms  ETA 3.2h
+[  53600] loss=47.2901  lr=0.000377  2.34 steps/s  step=427ms  ETA 3.1h
+[  53800] loss=50.3610  lr=0.000374  2.34 steps/s  step=428ms  ETA 3.1h
+[  54000] loss=50.8631  lr=0.000371  2.35 steps/s  step=426ms  ETA 3.1h
+[  54200] loss=46.8539  lr=0.000369  2.36 steps/s  step=425ms  ETA 3.0h
+[  54400] loss=46.8246  lr=0.000366  2.34 steps/s  step=427ms  ETA 3.0h
+[  54600] loss=48.8789  lr=0.000363  2.33 steps/s  step=429ms  ETA 3.0h
+[  54800] loss=50.5019  lr=0.00036  2.33 steps/s  step=428ms  ETA 3.0h
+[  55000] loss=47.3666  lr=0.000357  2.32 steps/s  step=431ms  ETA 3.0h
+  -> saved checkpoints/timestral_w8192_align_rep1c_cov_d2z80k_55k.pth
+[  55200] loss=49.4213  lr=0.000354  2.33 steps/s  step=428ms  ETA 3.0h
+[  55400] loss=51.3364  lr=0.000351  2.36 steps/s  step=424ms  ETA 2.9h
+[  55600] loss=47.5052  lr=0.000349  2.34 steps/s  step=427ms  ETA 2.9h
+[  55800] loss=51.4500  lr=0.000346  2.33 steps/s  step=429ms  ETA 2.9h
+[  56000] loss=48.0646  lr=0.000343  2.35 steps/s  step=425ms  ETA 2.8h

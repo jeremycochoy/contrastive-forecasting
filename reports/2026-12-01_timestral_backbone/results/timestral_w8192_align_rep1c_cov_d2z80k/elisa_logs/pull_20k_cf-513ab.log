@@ -39,3 +39,11 @@
 2026-12-14T22:17:03Z poll: head final in S3: no, scores of 20k on elisa: 0 of 2, [ 28000] loss=0.1402  lr=5.53e-05  4.12 steps/s  ETA 0.1h
 2026-12-14T22:20:07Z poll: head final in S3: no, scores of 20k on elisa: 0 of 2, [ 28500] loss=0.1544  lr=5.3e-05  4.12 steps/s  ETA 0.1h
 2026-12-14T22:23:11Z poll: head final in S3: no, scores of 20k on elisa: 0 of 2, [ 29500] loss=0.1414  lr=5.03e-05  4.12 steps/s  ETA 0.0h
+2026-12-14T22:26:23Z timestral_w8192_align_rep1c_cov_d2z80k: timestral_w8192_align_rep1c_cov_d2z80k_20k_resblock_final.pth: in S3, ETag bdabe01a625043640ccc5886dee9a3d0 = the box file
+2026-12-14T22:26:23Z poll: head final in S3: yes, scores of 20k on elisa: 0 of 2, [ 30000] loss=0.1502  lr=5e-05  4.12 steps/s  ETA 0.0h
+2026-12-14T22:29:27Z poll: head final in S3: yes, scores of 20k on elisa: 0 of 2, [ 30000] loss=0.1502  lr=5e-05  4.12 steps/s  ETA 0.0h
+2026-12-14T22:32:31Z poll: head final in S3: yes, scores of 20k on elisa: 0 of 2, [ 30000] loss=0.1502  lr=5e-05  4.12 steps/s  ETA 0.0h
+2026-12-14T22:35:35Z poll: head final in S3: yes, scores of 20k on elisa: 0 of 2, [ 30000] loss=0.1502  lr=5e-05  4.12 steps/s  ETA 0.0h
+2026-12-14T22:38:41Z poll: head final in S3: yes, scores of 20k on elisa: 1 of 2, [ 30000] loss=0.1502  lr=5e-05  4.12 steps/s  ETA 0.0h
+2026-12-14T22:41:45Z poll: head final in S3: yes, scores of 20k on elisa: 2 of 2, [ 30000] loss=0.1502  lr=5e-05  4.12 steps/s  ETA 0.0h
+2026-12-14T22:41:45Z end: the stop is complete
