@@ -354,8 +354,18 @@ def attention_loss(head, f, h, targets, keep):
 
 def copy_loss(head, latents, targets, keep):
     """The loss of a copy of the forecast: at patch t, it decodes the targets of patch t
-    (copy_targets)."""
-    return L.pinball(head(latents)[:, :targets.shape[1]], targets, keep, head.levels)
+    (copy_targets). The head decodes only the latents with a target value that the loss reads:
+    the other latents add 0 to the loss and to its gradient. Their count changes at each step,
+    thus the CPU waits here for the GPU."""
+    rows, patches = keep.any(dim=-1).nonzero(as_tuple=True)
+    return L.pinball(head(latents[rows, patches]), targets[rows, patches], keep[rows, patches], head.levels)
+
+
+def compile_head(head):
+    """torch.compile of a resblock or linear head. copy_loss gives it another count of latents at
+    each step, thus its shapes are dynamic."""
+    head.compile(dynamic=True)
+    return head
 
 
 def head_recipe(args):
@@ -430,7 +440,7 @@ def main(argv=None):
     head = make_head(args.head, backbone.width, head_levels(backbone)).to(device).train()
     if args.compile == "true" and device.type == "cuda":
         if args.head != "attention":   # the attention head of the paper stays as it trained
-            head.compile(dynamic=False)
+            compile_head(head)
         if backbone.arch == "timestral":
             M.compile_layers(backbone, frozen=True)
     opt = torch.optim.AdamW(head.parameters(), lr=recipe["lr"], betas=BETAS,

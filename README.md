@@ -448,7 +448,7 @@ context outputs.
 |---|---|---|---|---|
 | `--kernels` (`train.py`) | `fused` | The series negatives, the sums of SIGReg and the time attention run the Triton kernels of `kernels.py`, with no Gram matrix of [B, B, T, T] values in memory. The series negatives read the real patches only. Their products are float16: on the latents of a step of 256 rows of 8,192 values (tau 1 and 2.5), the gradient of this term moves by at most 1.0e-4 of its norm. With latents near each other (a cosine of 0.99), the gradient of L_rep moves by about 2.5e-3 of its norm (`tests/test_kernels.py`). SIGReg computes one cosine and one sine for each value, and the 17 knots follow from them. The attention reads the kept keys of its mask only. The other values agree to the rounding. `torch`: the code of `loss.py`, and `scaled_dot_product_attention` | A GPU and Triton. On the CPU, the torch code runs. The attention of torch also runs with `--dropout`, with a head size that is no power of 2, and in the encoder of the student with `--dropkey`. The frozen backbone of `train_head.py` and of `score.py` runs the fused attention with no flag: in eval mode, it has no dropout and no DropKey | `python3 train.py --arch timestral --query-tokens --kernels torch` |
 | `--compile` (`train.py`) | `true` with `--arch timestral` and `--dropout 0`, else `false` | `torch.compile` of each layer of the Timestral backbone: the small kernels of a layer fuse into few kernels. The forecaster then has no gradient checkpoint: a compiled layer keeps one half of the values that it keeps by default for its backward, and computes the others again (`MEMORY_BUDGET` of `model.py`). The first step compiles for about 1 minute | `--arch timestral` on a GPU. `true` needs `--dropout 0`: a compiled layer draws other dropout masks. The compile needs a C compiler and `networkx`, which come with a pip or conda torch. A training also needs the setting `activation_memory_budget` of torch: without it, the run stops with an error that names the version of torch | `python3 train.py --arch timestral --query-tokens --compile false` |
-| `--compile` (`train_head.py`) | `true` | `torch.compile` of the resblock or linear head, and of the layers of a frozen Timestral backbone. The numbers change less than the TF32 rounding of the head | A GPU. The attention head of the paper stays eager. The first steps compile for about 1 minute | `python3 train_head.py --backbone X.pth --compile false` |
+| `--compile` (`train_head.py`) | `true` | `torch.compile` of the resblock or linear head, with dynamic shapes (the count of its latents changes at each step), and of the layers of a frozen Timestral backbone. The numbers change less than the TF32 rounding of the head | A GPU. The attention head of the paper stays eager. The first steps compile for about 1 minute | `python3 train_head.py --backbone X.pth --compile false` |
 
 A step of 256 rows has a peak of about 11,700 MiB of allocated memory at 4,096 values, and about
 23,700 MiB at 8,192 values (an RTX 5090, `results/speed2/`). `score.py` has no compile: its float32 pass spends its time in the float32
@@ -473,7 +473,9 @@ default head is the head without attention of #486: it reads one forecast latent
 | The linear head (PR #487) | `python3 train_head.py --backbone X.pth --head linear` |
 
 The head goes to `checkpoints/<backbone name>_<head>_final.pth`. A step of the head reads rows of
-the window of the backbone: 1,024 values, or the `--window` of a Timestral backbone.
+the window of the backbone: 1,024 values, or the `--window` of a Timestral backbone. The resblock head and the linear
+head decode only the latents with a target value that the loss reads. The other latents add 0 to the loss and to its
+gradient. With `--covariates` at 8,192 values, the loss reads about 58 % of the latents of a step.
 
 | Flag | Default | Effect | Limits | Example |
 |---|---|---|---|---|
@@ -559,8 +561,8 @@ count of each side against the count with all vectors at 0, and against a direct
 flag of the Timestral backbone. It also checks that the pooled loss is the mean over the query
 tokens, that a query token reads only the patches before its block, that a pass of the score gives
 the query tokens of the training for the same block, and the frame of the head targets. It checks
-that the last forecaster layer of a frozen pass computes the outputs of the query tokens only, and that the parts of
-the losses CSV add up to `l_joint`. The checks of the blocks and of a pass of the
+that the last forecaster layer of a frozen pass computes the outputs of the query tokens only, that the head decodes
+only the latents that the loss reads, and that the parts of the losses CSV add up to `l_joint`. The checks of the blocks and of a pass of the
 score also run at 4,096 values. `tests/test_window.py` checks `--window 4096`: the flag, its limits,
 the left padding, the synthetic rows and one training step. Then it checks the rows of the head,
 one B4 pass and the cut of the context.
@@ -607,7 +609,8 @@ the run refuses `--covariates`.
 1,400 MiB of GPU memory for 3 s. It also checks the fast step of `--arch timestral`: no wait for the
 GPU in its forward and backward, the same forecast blocks, the same values in the losses CSV, a
 compiled layer that changes the numbers less than the bf16 rounding, no gradient checkpoint around the
-compiled layers, and a compiled head that changes them less than the TF32 rounding of the head. The check of no wait also runs on the
+compiled layers, and a compiled head that changes them less than the TF32 rounding of the head. The compiled head reads
+2 counts of latents with one compile. The check of no wait also runs on the
 contrastive loss and the parts of its losses CSV, with and without the representation pair.
 `tests/test_kernels.py` checks the fused kernels against the torch code, also in a whole step: the values, the gradients,
 and no wait for the GPU in the forward and the backward of the losses. It also checks the frozen passes of a head step

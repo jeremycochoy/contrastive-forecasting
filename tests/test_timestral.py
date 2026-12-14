@@ -268,6 +268,39 @@ def test_a_frozen_pass_computes_the_outputs_of_the_query_tokens_only(monkeypatch
         torch.testing.assert_close(a, b, rtol=1e-5, atol=1e-5)
 
 
+@pytest.mark.parametrize("case", ["copies", "query tokens", "no target"])
+def test_the_head_decodes_the_latents_that_the_loss_reads_only(case):
+    """copy_loss: the head decodes only the latents with a target value that the loss reads, in their order. The loss
+    and the gradient of the head agree with the head on all the latents (the code before) to the float32 rounding.
+    The latents of a copy have more patches than its targets."""
+    g = torch.Generator().manual_seed(0)
+    T = 21 if case == "copies" else 20
+    latents, targets = torch.randn(6, T, 32, generator=g), torch.randn(6, 20, 16, generator=g)
+    keep = torch.rand(6, 20, 16, generator=g) > 0.3
+    keep[:, 5:9] = False   # patches with no target value
+    keep[2] = False        # a row with no target
+    if case == "no target":
+        keep[:] = False
+    seen, out = [], []
+    for code in ("before", "now"):
+        torch.manual_seed(1)
+        head = train_head.make_head("resblock", 32, TB.QUANTILES)
+        if code == "now":
+            head.register_forward_hook(lambda module, inputs, output: seen.append(inputs[0]))
+            loss = train_head.copy_loss(head, latents, targets, keep)
+        else:
+            loss = L.pinball(head(latents)[:, :20], targets, keep, head.levels)
+        loss.backward()
+        out.append((loss.detach(), torch.cat([p.grad.flatten() for p in head.parameters()])))
+    read = keep.any(dim=-1)
+    assert torch.equal(seen[0], latents[:, :20][read])
+    torch.testing.assert_close(out[1][0], out[0][0], rtol=1e-6, atol=0)
+    if case == "no target":
+        assert out[1][0] == 0 and not out[1][1].any()
+    else:
+        assert float((out[1][1] - out[0][1]).norm() / out[0][1].norm()) < 1e-6
+
+
 def test_a_forecaster_with_no_layer_gives_the_query_tokens():
     """--forecaster-layers 0: in training, the forecaster gives the T query tokens, as in eval mode, and not the tokens
     of the 2 streams. Then a training step runs."""

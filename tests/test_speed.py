@@ -182,17 +182,22 @@ def test_compile_needs_no_dropout():
 @GPU
 def test_the_compiled_head_changes_the_numbers_less_than_tf32(monkeypatch):
     """The resblock head of 21 quantiles (the head of a Timestral backbone), with the TF32 products of train_head.py:
-    the compiled head and the eager head differ less than 2 times the eager head with TF32 and in float32 differ."""
+    the compiled head and the eager head differ less than 2 times the eager head with TF32 and in float32 differ. The
+    compiled head reads 2 counts of latents with one compile."""
     torch.manual_seed(0)
     latents, targets = torch.randn(8, 32, 64, device="cuda"), torch.randn(8, 32, 16, device="cuda")
     keep = torch.rand(8, 32, 16, device="cuda") > 0.2
+    keep[:, :10] = False   # the compiled head reads another count of latents in its second step
     out = {}
     for name, compiled, tf32 in (("eager", False, True), ("compiled", True, True), ("fp32", False, False)):
         monkeypatch.setattr(torch.backends.cuda.matmul, "allow_tf32", tf32)
         torch.manual_seed(1)
         head = train_head.make_head("resblock", 64, TB.QUANTILES).cuda().train()
         if compiled:
-            head.compile(dynamic=False)
+            train_head.compile_head(head)
+            train_head.copy_loss(head, latents, targets, torch.ones_like(keep)).backward()
+            head.zero_grad()
+            monkeypatch.setattr(torch._dynamo.config, "error_on_recompile", True)   # dynamic shapes: no new compile
         loss = train_head.copy_loss(head, latents, targets, keep)
         loss.backward()
         out[name] = (loss.item(), torch.cat([p.grad.flatten() for p in head.parameters()]))
