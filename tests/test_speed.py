@@ -143,6 +143,23 @@ def test_the_contrastive_step_and_its_csv_parts_wait_for_no_sync(flags, float32_
             "negatives_h"} <= terms
 
 
+def test_the_compiled_layers_have_a_memory_budget_and_no_gradient_checkpoint(monkeypatch):
+    """The eager forecaster runs each layer but the last one under a gradient checkpoint. The compiled one runs none,
+    and its layers keep the values for their backward in the memory budget."""
+    calls, checkpoint = [], M.checkpoint
+    monkeypatch.setattr(M, "checkpoint", lambda *a, **k: calls.append(1) or checkpoint(*a, **k))
+    monkeypatch.setattr(TB.TimestralLayer, "compile", lambda self, **k: None)      # the CPU compiles nothing
+    monkeypatch.setattr(torch._functorch.config, "activation_memory_budget", 1.0)
+    args = train.parse_args(SMALL + ["--device", "cpu"])
+    model, _ = train.build(args, torch.device("cpu"))
+    x, ids = batch("cpu")
+    train.latent_objective(model.train(), x, ids, ids, None, None, args)
+    assert len(calls) == 1                                                         # 2 forecaster layers
+    M.compile_layers(model)
+    train.latent_objective(model, x, ids, ids, None, None, args)
+    assert len(calls) == 1 and torch._functorch.config.activation_memory_budget == M.MEMORY_BUDGET
+
+
 def test_compile_needs_no_dropout():
     assert train.parse_args(SMALL).compile is True
     assert train.parse_args(SMALL + ["--dropout", "0.1"]).compile is False

@@ -446,7 +446,7 @@ computes the outputs of the query tokens only: no loss reads its context outputs
 | Flag | Default | Effect | Limits | Example |
 |---|---|---|---|---|
 | `--kernels` (`train.py`) | `fused` | The series negatives, the sums of SIGReg and the time attention run the Triton kernels of `kernels.py`, with no Gram matrix of [B, B, T, T] values in memory. The series negatives read the real patches only. Their products are float16: on the latents of a step of 256 rows of 8,192 values (tau 1 and 2.5), the gradient of this term moves by at most 1.0e-4 of its norm. SIGReg computes one cosine and one sine for each value, and the 17 knots follow from them. The attention reads the kept keys of its mask only. The other values agree to the rounding. `torch`: the code of `loss.py`, and `scaled_dot_product_attention` | A GPU and Triton. On the CPU, the torch code runs. The attention of torch also runs with `--dropout`, with a head size that is no power of 2, in the encoder of the student with `--dropkey`, and in the heads and the scores | `python3 train.py --arch timestral --query-tokens --kernels torch` |
-| `--compile` (`train.py`) | `true` with `--arch timestral` and `--dropout 0`, else `false` | `torch.compile` of each layer of the Timestral backbone: the small kernels of a layer fuse into few kernels. The first step compiles for about 1 minute | `--arch timestral` on a GPU. `true` needs `--dropout 0`: a compiled layer draws other dropout masks. The compile needs a C compiler and `networkx`, which come with a pip or conda torch | `python3 train.py --arch timestral --query-tokens --compile false` |
+| `--compile` (`train.py`) | `true` with `--arch timestral` and `--dropout 0`, else `false` | `torch.compile` of each layer of the Timestral backbone: the small kernels of a layer fuse into few kernels. The forecaster then has no gradient checkpoint: a compiled layer keeps one half of the values that it keeps by default for its backward, and computes the others again (`MEMORY_BUDGET` of `model.py`). The first step compiles for about 1 minute | `--arch timestral` on a GPU. `true` needs `--dropout 0`: a compiled layer draws other dropout masks. The compile needs a C compiler and `networkx`, which come with a pip or conda torch | `python3 train.py --arch timestral --query-tokens --compile false` |
 | `--compile` (`train_head.py`) | `true` | `torch.compile` of the resblock or linear head, and of the layers of a frozen Timestral backbone. The numbers change less than the TF32 rounding of the head | A GPU. The attention head of the paper stays eager. The first steps compile for about 1 minute | `python3 train_head.py --backbone X.pth --compile false` |
 
 At 4,096 values, the new step holds about 14 GB at 256 rows (a line through 16 to 64 rows), the
@@ -595,8 +595,8 @@ the run refuses `--covariates`.
 `tests/test_speed.py` measures the steps per second of the default model on a GPU: it takes about
 1,400 MiB of GPU memory for 3 s. It also checks the fast step of `--arch timestral`: no wait for the
 GPU in its forward and backward, the same forecast blocks, the same values in the losses CSV, a
-compiled layer that changes the numbers less than the bf16 rounding, and a compiled head that
-changes them less than the TF32 rounding of the head. The check of no wait also runs on the
+compiled layer that changes the numbers less than the bf16 rounding, no gradient checkpoint around the
+compiled layers, and a compiled head that changes them less than the TF32 rounding of the head. The check of no wait also runs on the
 contrastive loss and the parts of its losses CSV, with and without the representation pair.
 `tests/test_kernels.py` checks the fused kernels against the torch code, also in a whole step: the values, the gradients,
 and no wait for the GPU in the forward and the backward of the losses. The GPU tests do not run on a machine

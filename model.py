@@ -16,6 +16,7 @@ import re
 from collections import OrderedDict
 
 import torch
+import torch._functorch.config
 import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.checkpoint import checkpoint
@@ -644,6 +645,7 @@ class TimestralBackbone(Backbone):
         if sphere:
             self.transformer.register_buffer("latent_sphere", torch.ones(()))
         self.fused = False   # True: the time attention of a training step runs kernels.attention (train.build)
+        self.checkpointing = True   # False: no gradient checkpoint in the forecaster (compile_layers)
         self.register_buffer("arch_config", torch.tensor(list(json.dumps(config).encode()), dtype=torch.uint8))
 
     def student_parts(self):
@@ -727,12 +729,12 @@ class TimestralBackbone(Backbone):
         context, and the output is that of the query tokens after them (None: all the tokens).
         ``variate``: the variate mask [S, N, N], or None. In training, the last layer computes no
         output of the context, which no loss reads, and each layer before it runs under a gradient
-        checkpoint."""
+        checkpoint when the layers are not compiled."""
         cos, sin = self.transformer.rope.tables(positions)
         n = len(self.transformer.layers)
         queries_only = self.training and n_ctx is not None      # the last layer
         for i, layer in enumerate(self.transformer.layers):
-            if self.training and x.requires_grad and i < n - 1:
+            if self.checkpointing and self.training and x.requires_grad and i < n - 1:
                 x = checkpoint(layer, x, mask, cos, sin, n_ctx, variate, use_reentrant=False)
             else:
                 x = layer(x, mask, cos, sin, n_ctx, variate, queries_only and i == n - 1)
@@ -826,18 +828,27 @@ class TimestralBackbone(Backbone):
         return torch.cat(out, dim=1)[:, :steps]
 
 
+# A private setting of torch (torch._functorch.config.activation_memory_budget): measure the memory and the time of a
+# step again after an update of torch. With 1.0 (no limit), a step of 256 rows of 8,192 values does not fit in 32 GB.
+MEMORY_BUDGET = 0.5
+
+
 def compile_layers(model, frozen=False):
     """torch.compile of each Timestral layer of the model (TB.TimestralLayer), for a GPU: the many small kernels of a
     layer fuse into few kernels. The numbers of a layer change less than its bf16 rounding. The first call of each
     kind of pass compiles it: about 1 minute for a run. Call it after make_teacher: a copy of a compiled layer runs
-    the original layer. The compiled layers draw other dropout masks, thus a model in training needs dropout 0.
-    ``frozen``: the model only runs in eval mode (a head), with no dropout. One graph for each size of a pass."""
+    the original layer. The compiled layers draw other dropout masks, thus a model in training needs dropout 0. It
+    also has no gradient checkpoint: a compiled layer keeps the values for its backward in MEMORY_BUDGET of the memory
+    that they take by default, and computes the others again. ``frozen``: the model only runs in eval mode (a head),
+    with no dropout. One graph for each size of a pass."""
     layers = [m for m in model.modules() if isinstance(m, TB.TimestralLayer)]
     if not frozen and any(layer.p > 0 for layer in layers):
         raise ValueError("the compiled layers need dropout 0: they draw other dropout masks than the eager layers")
     # One compiled graph for each kind of pass: the encoder, the teacher, the forecaster, with or without the variate
     # attention, and the passes of a head. The default limit of 8 would run the next kinds without compile.
     torch._dynamo.config.recompile_limit = max(torch._dynamo.config.recompile_limit, 64)
+    if not frozen:
+        torch._functorch.config.activation_memory_budget, model.checkpointing = MEMORY_BUDGET, False
     for layer in layers:
         layer.compile(dynamic=False)
     return model
