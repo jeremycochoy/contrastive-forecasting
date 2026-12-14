@@ -17,3 +17,10 @@ f6970828: 117 passed
 8b883141: 120 passed
 30dda075: 139 passed
 72ee8cb5: 140 passed
+
+## Round 3 (orchestrator/implement_speed_r3_brief.md): the CPU of elisa, CUDA_VISIBLE_DEVICES= (the GPU hidden). No GPU
+## test: the rule of the user (2026-12-14 16:25 UTC) permits no GPU work.
+the CPU tests: 242 passed, 70 skipped, 98 warnings in 71.12s (0:01:11)
+tests/test_kernels.py, the interpreter of Triton: 61 passed, 1 skipped, 8141 warnings in 282.25s (0:04:42)
+test_series_negatives_of_latents_near_each_other, 24 cases, the interpreter with the dot of gpu_dots.py: all pass with the
+GPU rounding (gpu_dots.emulate()), all fail with a bf16 sum after each 8 products

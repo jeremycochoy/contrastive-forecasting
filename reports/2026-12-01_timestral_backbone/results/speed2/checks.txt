@@ -122,3 +122,37 @@ The error of the gradient of L_rep against float64, for unit latents near one di
 The normalization of h keeps only the part of the gradient across the latents, of the size of their spread. Thus the
 float16 rounding of the sum of the keys grows as the latents collapse. The error of the value of L_rep is 3.3e-5 or less
 with float16, and up to 1.1e-3 with TF32 (it grows as 1 / tau).
+
+## Round 3: the series negatives on a save of the running run (run_save_precision.py: run_save/)
+The save: timestral_w8192_align_rep1c_cov_d2z80k_10k.pth from S3 (md5 = ETag), the newest at 17:16 UTC. The rows:
+batches_real.pt of the profile round. The CPU of elisa, with no GPU. The model of the save runs one step with the flags
+of the run and float32 layers. 3 paths then give L_rep (the constant positive, tau 1): torch in float64 (the
+reference), the float16 kernel of the run, and the TF32 kernel of the old code (a83d6312). The 2 kernels run in the
+interpreter of Triton with the GPU rounding of gpu_dots.py. TF32 drops the 13 low bits of each input. float16 rounds its
+sum after each 8 products. These 2 modes give the GPU errors of round 2 to 4 % (calibration.txt). The 3 paths share
+the layers and the other terms, thus the errors come from the kernels only.
+The cosines of the series negatives (each real anchor h_t against each real teacher key of the other rows), on the 256
+rows of each batch:
+| Batch | Pairs | Mean | 99th percentile | Largest |
+|---|---|---|---|---|
+| 0 | 8.2e9 | -0.0002 | 0.219 | 0.932 |
+| 1 | 9.6e9 | +0.0007 | 0.230 | 0.921 |
+| 2 | 8.9e9 | +0.0001 | 0.223 | 0.930 |
+| 3 | 6.8e9 | -0.0002 | 0.221 | 0.931 |
+The latents do not collapse. In the collapse table above, float16 is as precise as TF32 or better from the spread 0.5
+(cosines of about 0.75).
+The relative L2 error of the gradient to the weights against float64, on the first 16 rows of each batch (CPU time):
+| Batch | L_rep: float16 | L_rep: TF32 | total: float16 | total: TF32 | float16 / TF32 |
+|---|---|---|---|---|---|
+| 0 | 2.0e-5 | 6.6e-4 | 8.1e-8 | 2.7e-6 | 0.030 |
+| 1 | 3.4e-5 | 6.0e-4 | 9.4e-8 | 1.7e-6 | 0.056 |
+| 2 | 2.5e-5 | 6.4e-4 | 8.5e-8 | 2.2e-6 | 0.039 |
+| 3 | 2.4e-5 | 5.1e-4 | 1.3e-7 | 2.7e-6 | 0.047 |
+The gradient of L_rep is 2.8e-3 to 5.4e-3 of the total gradient. From the gradient to h to the gradient to the weights,
+the float16 error falls 4.8 to 5.8 times, and the TF32 error 1.0 to 1.2 times. Thus the float16 errors cancel in part in
+the sum over the anchors, and the TF32 errors do not (a bias). With 8 rows of batch 0: 2.5e-5 and 5.9e-4 (16 rows:
+2.0e-5 and 6.6e-4). The 5k save gives the same sizes (8 rows of batch 0: 2.1e-5 and 5.9e-4).
+The verdict: for this run, the float16 path is inside the limit of gate 2. Its error is 0.030 to 0.056 times that of
+the TF32 path of the code before the changes (the limit: 1.1 times), for the gradient of L_rep and of the total loss.
+The error of the total gradient from the negatives is 1.3e-7 or less, and the bf16 layers give about 2.4e-2 (gate 2).
+The rounding modes come from an RTX 4090. The run uses an RTX 5090, and this check did not measure its rounding.
