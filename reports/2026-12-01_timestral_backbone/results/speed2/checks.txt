@@ -73,17 +73,42 @@ Timestral backbone and the covariates.
 The brief: orchestrator/implement_speed_r2_brief.md. Each code resumes the save of each setup 2 times (L_align: 3
 times), with the same weights and the same rows: 300 steps of 48 rows on an RTX 4090 of elisa. 2 runs of one code move
 apart from step 1 (old) or from step 2 (new): the GPU sums in another order from one run to the next. The largest
-difference of the mean loss of a block of 50 steps, over the loss:
+difference of the mean total loss of a block of 50 steps, over the loss (the total loss only):
 | Setup | old 1 - old 2 | new 1 - new 2 | old - new (the means of the runs) | Welch t of old - new |
 |---|---|---|---|---|
 | L_align, synthetic rows (3 + 3 runs) | 1.4e-3 | 6.4e-4 | 6.7e-4 | -0.7 to +2.3 |
 | L_align, real rows, covariates | 2.6e-3 | 6.9e-3 | 2.9e-3 | -0.8 to +1.8 |
 | Contrastive | 2.6e-5 | 1.4e-5 | 1.4e-5 | -1.4 to -0.0 |
-Thus old - new is not larger than the spread of the runs of one code. The old loss is above the new loss in 4, 4 and 0
-of the 6 blocks. With 2 runs of each code, block 4 of L_align gave t = +5.3, and a third run of each code gives +2.3.
-The one difference above the spread: at step 1, l_rep of the old code is lower by 1.3e-6 of its value (real rows:
-12.0830574 against 12.0830736). Its cause is the TF32 products of the old series negatives: the old code with float32
-products (old_ieee_1) gives 12.0830736, as the new code.
+The old loss is above the new loss in 4, 4 and 0 of the 6 blocks. With 2 runs of each code, block 4 of L_align gave
+t = +5.3, and a third run of each code gives +2.3.
+Round 3 (orchestrator/implement_speed_r3_brief.md) checks each term and each block against the losses of the runs
+(repeat_blocks.py: repeat/blocks.txt). It replaces the conclusion of round 2. "Above both": |old - new| is above
+|old 1 - old 2| and above |new 1 - new 2| in the block.
+- The total loss: |t| is 2.3 or less in the 18 blocks. old - new is above both spreads in 2 blocks: block 4 with
+  synthetic rows (t = +2.3), and block 4 with real rows (0.125 against 0.113 and 0.0748, t = +1.8).
+- l_rep, block 1: t = -7.0 (synthetic rows) and -8.0 (real rows). The old value is lower by 6.6e-6 and 1.3e-5 (step
+  1: 6.7e-6 and 1.6e-5), and old_ieee_1 - new is -1.0e-6. The TF32 products drop the 13 low bits of each input
+  (calibrate_dots.py). This moves the scores nearer to 0 (by about 1e-3 of their value), and l_rep falls.
+- l_rep, block 4: t = -4.0 (synthetic rows) and +8.1 (real rows), opposite signs. With real rows, the 2 new runs
+  differ by 2.8e-6 in block 4, 5 to 38 times less than in the blocks 2, 3, 5 and 6. In block 5, old - new changes its
+  sign (t = -1.2).
+- SIGReg: |t| is 4.1 to 5.7 in 6 blocks, all in the blocks 1 to 3. sigreg_e: -5.0 (synthetic rows, block 1), +4.1 and
+  +5.7 (real rows, blocks 1 and 2). sigreg_h: +4.5 (synthetic rows, block 2), +5.0 and -4.3 (contrastive, blocks 1
+  and 3). The sign changes between the setups, and between 2 blocks of the contrastive setup. After block 3, |t| is
+  2.9 or less. The data gives no cause of these gaps.
+- Step 1: 2 runs of the new code give the same values. 2 runs of the old code differ in l_align and the loss only
+  (2.9e-6 to 1.2e-5 of l_align). The 2 codes differ for 2 causes:
+  - l_rep, by 5.1e-7 (synthetic rows) and 1.3e-6 (real rows): the TF32 products of the old series negatives.
+    old_ieee_1 gives the value of the new code.
+  - l_align by 2.5e-5 to 8.9e-5, sigreg_h by 5.9e-6 to 2.3e-4, and the loss of L_align by 2.1e-5 to 5.2e-5: the bf16
+    rounding of the layers. The changes 4 and 5 (with covariates, also 1) sum in another order. old_ieee_1 has the
+    same gaps. sigreg_e reads the patch embeddings, before the layers: its gap is 1.8e-7 or less. With float32 layers,
+    the gradients of the 2 codes agree to 5.4e-6 (gate 1).
+  From step 2, the gap of one step between the 2 codes is about the gap between 2 runs of one code.
+- Thus the evidence is weak. Each code ran 2 times (synthetic rows: 3 times), so the spread of a block comes from 1
+  difference (2). The Welch t then has 2 degrees of freedom or less (4): |t| > 4.3 (2.8) has a chance of 5 % or more
+  in each block, and the 3 tables have 84 blocks. These runs can show only a difference above the spread of 2 runs of
+  one code: up to 1.4e-3, 6.9e-3 and 2.6e-5 of the loss.
 
 ## Round 2: the series negatives where the latents collapse (collapse_precision.py: collapse/)
 The error of the gradient of L_rep against float64, for unit latents near one direction (the cosine of 2 latents is about
