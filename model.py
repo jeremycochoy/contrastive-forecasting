@@ -732,7 +732,7 @@ class TimestralBackbone(Backbone):
         checkpoint when the layers are not compiled."""
         cos, sin = self.transformer.rope.tables(positions)
         n = len(self.transformer.layers)
-        queries_only = self.training and n_ctx is not None      # the last layer
+        queries_only = self.training and n_ctx is not None and n > 0      # the last layer, if any
         for i, layer in enumerate(self.transformer.layers):
             if self.checkpointing and self.training and x.requires_grad and i < n - 1:
                 x = checkpoint(layer, x, mask, cos, sin, n_ctx, variate, use_reentrant=False)

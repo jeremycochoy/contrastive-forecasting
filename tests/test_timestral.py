@@ -242,6 +242,22 @@ def test_a_score_pass_gives_the_query_tokens_of_the_training_for_the_same_block(
     torch.testing.assert_close(out[:, K:], model.roll_out(seq, seq_valid, K))
 
 
+def test_a_forecaster_with_no_layer_gives_the_query_tokens():
+    """--forecaster-layers 0: in training, the forecaster gives the T query tokens, as in eval mode, and not the tokens
+    of the 2 streams. Then a training step runs."""
+    model = tiny_backbone(forecaster_layers=0)
+    h, valid = latents(model, contexts())
+    blocks = TB.sample_blocks(TB.first_real(~valid) + 1, h.shape[1], model.block_size, torch.Generator().manual_seed(0))
+    q = [model.train(training).queries(h, valid, *blocks) for training in (False, True)]
+    assert q[1].shape == h.shape and torch.equal(q[1], q[0])
+    args = train.parse_args(["--arch", "timestral", "--query-tokens", "--width", "32", "--heads", "2",
+                             "--encoder-layers", "1", "--forecaster-layers", "0", "--device", "cpu"])
+    step_model, _ = train.build(args, torch.device("cpu"))
+    ids = torch.zeros(2, dtype=torch.long)
+    total, _, _ = train.latent_objective(step_model.train(), contexts(), ids, ids, None, None, args)
+    assert math.isfinite(total.item())
+
+
 def test_the_attention_head_refuses_the_query_tokens(tmp_path):
     torch.save(tiny_backbone().state_dict(), tmp_path / "q.pth")
     with pytest.raises(SystemExit, match="--head attention"):
