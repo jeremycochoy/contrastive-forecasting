@@ -1,7 +1,7 @@
 """The schedules of the rate (#513). constant and cosine keep the rates of before. With linear (D2Z, arXiv 2502.15938),
 the rate decreases on a straight line from --lr at the end of the warmup to 0 at the last step. Each save records
---schedule and --steps, and a --resume that changes a linear decay stops. The trainings run on the CPU: a small model on
-synthetic rows only, thus no test reads the Hub."""
+--schedule, --steps, --lr and --warmup, and a --resume that changes a linear decay stops. The trainings run on the CPU:
+a small model on synthetic rows only, thus no test reads the Hub."""
 import sys
 from pathlib import Path
 
@@ -24,6 +24,8 @@ OLD_RATES = {
 SMALL = ("--arch timestral --query-tokens --window 256 --width 32 --heads 2 --encoder-layers 1 --forecaster-layers 1 "
          "--batch-size 8 --arma-ratio 0.25 --composite-ratio 0.375 --crossfade-ratio 0.375 --steps 6 --warmup 2 "
          "--device cpu --run-name t").split()
+# {--warmup: the rates of the 6 steps of SMALL with linear}.
+LINEAR = {2: [5e-4, 1e-3, 7.5e-4, 5e-4, 2.5e-4, 0.0], 4: [2.5e-4, 5e-4, 7.5e-4, 1e-3, 5e-4, 0.0]}
 # The rates of the steps 4 to 6 of SMALL with cosine: the middle of the decay, 3/4 of it, and its end.
 COSINE_4_TO_6 = [5e-4, 1.4644660940672628e-4, 0.0]
 
@@ -44,17 +46,19 @@ def rates(monkeypatch):
 @pytest.fixture(scope="module")
 def save_of(tmp_path_factory):
     """save_of(schedule): the save of step 3 of a run of SMALL. Each schedule trains one time. "old" is a save of the
-    code before linear: a save of constant with no record of its flags."""
+    code before linear: a save of constant with no record of its flags. "5b42648b" is a save of the first code with
+    linear: it has no record of --lr and --warmup."""
+    old = {"old": ("constant", ("schedule", "steps", "lr", "warmup")), "5b42648b": ("linear", ("lr", "warmup"))}
     folder = tmp_path_factory.mktemp("saves")
 
     def path(schedule):
         save, state_file = folder / f"{schedule}_0k.pth", folder / f"{schedule}_0k_optimizer.pth"
         if not save.exists():
-            train.main(SMALL + ["--schedule", "constant" if schedule == "old" else schedule, "--save-at", "3",
-                                "--run-name", schedule, "--save-dir", str(folder)])
-            if schedule == "old":
-                state = torch.load(state_file, weights_only=False)
-                torch.save({k: v for k, v in state.items() if k not in ("schedule", "steps")}, state_file)
+            flag, no_record = old.get(schedule, (schedule, ()))
+            train.main(SMALL + ["--schedule", flag, "--save-at", "3", "--run-name", schedule,
+                                "--save-dir", str(folder)])
+            state = torch.load(state_file, weights_only=False)
+            torch.save({k: v for k, v in state.items() if k not in no_record}, state_file)
         return save
     return path
 
@@ -93,13 +97,14 @@ class Stop(Exception):
     """The runner stops the trainer after a save."""
 
 
-def test_each_resume_continues_the_linear_decay(rates, tmp_path, monkeypatch):
-    """The stop loop of the runner: the trainer stops after its save of step 2 (the end of the warmup), then after its
-    save of step 4, and each start resumes from the last save."""
-    flags = SMALL + ["--schedule", "linear", "--save-every", "2", "--save-dir"]
+@pytest.mark.parametrize("warmup", LINEAR)
+def test_each_resume_continues_the_linear_schedule(warmup, rates, tmp_path, monkeypatch):
+    """The stop loop of the runner: the trainer stops after its save of step 2, then after its save of step 4, and each
+    start resumes from the last save. With a warmup of 4 steps, the first stop and its resume are in the warmup."""
+    flags = SMALL + ["--schedule", "linear", "--warmup", str(warmup), "--save-every", "2", "--save-dir"]
     train.main(flags + [str(tmp_path / "whole")])
     whole = rates[:]
-    assert whole == pytest.approx([5e-4, 1e-3, 7.5e-4, 5e-4, 2.5e-4, 0.0]) and whole[-1] == 0
+    assert whole == pytest.approx(LINEAR[warmup]) and whole[-1] == 0
     parts, save = tmp_path / "parts", train.save
 
     def save_and_stop(*args):
@@ -116,7 +121,7 @@ def test_each_resume_continues_the_linear_decay(rates, tmp_path, monkeypatch):
     assert rates == whole
     for name, step in (("t_0k", 2), ("t_r2_0k", 4), ("t_r3_final", 6)):
         state = torch.load(parts / f"{name}_optimizer.pth", weights_only=False)
-        assert (state["step"], state["schedule"], state["steps"]) == (step, "linear", 6)
+        assert [state[k] for k in ("step", "schedule", "steps", "lr", "warmup")] == [step, "linear", 6, 1e-3, warmup]
 
 
 def error_of_resume(save, flags, folder):
@@ -127,12 +132,17 @@ def error_of_resume(save, flags, folder):
     return str(stop.value)
 
 
-@pytest.mark.parametrize("saved, flags", [
-    ("linear", "--schedule linear --steps 8"), ("linear", "--schedule constant --steps 6"),
-    ("linear", "--schedule cosine --steps 6"), ("constant", "--schedule linear --steps 6"),
-    ("cosine", "--schedule linear --steps 6")])
-def test_a_resume_that_changes_a_linear_decay_stops(saved, flags, save_of, tmp_path):
-    assert f"the save has --schedule {saved} --steps 6, and the command has {flags}." in error_of_resume(
+@pytest.mark.parametrize("saved, flags, save_has, command_has", [
+    ("linear", "--schedule linear --steps 8", "--steps 6", "--steps 8"),
+    ("linear", "--schedule linear --lr 5e-4", "--lr 0.001", "--lr 0.0005"),
+    ("linear", "--schedule linear --warmup 1", "--warmup 2", "--warmup 1"),
+    ("linear", "--schedule constant", "--schedule linear", "--schedule constant"),
+    ("linear", "--schedule cosine", "--schedule linear", "--schedule cosine"),
+    ("constant", "--schedule linear", "--schedule constant", "--schedule linear"),
+    ("cosine", "--schedule linear --lr 5e-4", "--schedule cosine --lr 0.001", "--schedule linear --lr 0.0005"),
+    ("5b42648b", "--schedule linear", "--lr (no record) --warmup (no record)", "--lr 0.001 --warmup 2")])
+def test_a_resume_that_changes_a_linear_decay_stops(saved, flags, save_has, command_has, save_of, tmp_path):
+    assert f"the save has {save_has}, and the command has {command_has}." in error_of_resume(
         save_of(saved), flags, tmp_path)
 
 
@@ -142,7 +152,8 @@ def test_linear_does_not_resume_a_save_with_no_record(save_of, tmp_path):
 
 @pytest.mark.parametrize("saved, flags, expected", [
     ("old", "--schedule constant", [1e-3] * 3), ("old", "--schedule cosine", COSINE_4_TO_6),
-    ("constant", "--schedule constant --steps 8", [1e-3] * 5), ("constant", "--schedule cosine", COSINE_4_TO_6)])
+    ("constant", "--schedule constant --steps 8", [1e-3] * 5), ("constant", "--schedule cosine", COSINE_4_TO_6),
+    ("constant", "--schedule constant --lr 5e-4 --warmup 1", [5e-4] * 3)])
 def test_a_resume_with_no_linear_decay_stays_as_before(saved, flags, expected, save_of, rates, tmp_path):
     save = save_of(saved)
     rates.clear()           # the rates of the run that made the save

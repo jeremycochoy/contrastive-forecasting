@@ -73,6 +73,11 @@ LOSSES = {
 }
 LATENT_FLAGS = ("ema_tau", "ema_schedule", "sigreg_e", "sigreg_h", "negatives", "horizon_weights", "align_weight",
                 "rep_weight", "contrastive_weight", "tau")
+# The flags that give the rate of each step (lr_at). Each save records them, and check_resume reads them.
+RATE_FLAGS = ("schedule", "steps", "lr", "warmup")
+# The arguments of the model (M.config_of) that do not have the name of their flag.
+RENAMED_FLAGS = dict(conv="conv_kernel", sphere="latent_sphere", labels="time_scale_embedding",
+                     block_size="forecast_block")
 MUP = dict(base_width=64, base_layers=3, init_input=0.3, init_output=0.0)
 EMA_TAU_END = 1.0           # --ema-schedule ramp: the EMA momentum ramps to 1 over the run
 MIXUP_ALPHA = 0.2
@@ -169,7 +174,7 @@ def parse_args(argv=None):
                    help="the rate after the linear warmup of --warmup steps. constant (the default): --lr at each "
                         "step. cosine (the default of --loss values): a cosine from --lr to 0 at the last step "
                         "(--steps). linear (D2Z): a linear decay from --lr to 0 at the last step (--steps). With "
-                        "linear, a --resume needs the --schedule and the --steps of its save")
+                        "linear, a --resume needs the --schedule, --steps, --lr and --warmup of its save")
     p.add_argument("--device", default="cuda")
     p.add_argument("--compile", choices=("true", "false"),
                    help="--arch timestral on a GPU: torch.compile of each layer, with the numbers of the layers to the "
@@ -185,10 +190,17 @@ def parse_args(argv=None):
                    help="more steps with a numbered save <run>_<k>k.pth, one in each block of 1,000 steps")
     p.add_argument("--log-every", type=int, default=200)
     p.add_argument("--resume", help="a numbered save; its _optimizer.pth must exist")
+    p.add_argument("--init-from",
+                   help="a save <run>_<k>k.pth: a new run starts at step 0 from all its weights, the EMA teacher "
+                        "included. The AdamW, the rates, the stream (--seed) and the row counts are new. The command "
+                        "needs the model flags of the save. A --resume of the new run does not take this flag")
     p.add_argument("--data-root", help="a local copy of GiftEvalPretrain that the stream reads in place of the Hub "
                                        "(README.md gives the download)")
     p.add_argument("--data-index", help="the record-batch index of --data-root")
     a = p.parse_args(argv)
+    if a.init_from and a.resume:
+        p.error("--init-from starts a new run, and --resume continues a run: give one of them. The saves of the new "
+                "run hold all its weights, thus its --resume needs no --init-from")
     if a.contrastive_weight is not None and (a.loss != "contrastive" or not a.query_tokens):
         p.error("--contrastive-weight needs --loss contrastive and --query-tokens")
     if a.representation_pair is not None and a.loss != "contrastive":
@@ -787,30 +799,58 @@ def run_name(save_dir, name):
 
 
 def save(path, model, opt, step, rows, spike_norms, args):
-    """The model, then its training state: the optimizer, the step, --schedule and --steps, the rows
-    that the stream gave, the CPU generators and the history of the spike guard. A resume reads both
-    files."""
+    """The model, then its training state: the optimizer, the step, the RATE_FLAGS, the file of --init-from, the
+    rows that the stream gave, the CPU generators and the history of the spike guard. A resume reads both files."""
     torch.save(model.state_dict(), path)
-    torch.save({"optimizer_state_dict": opt.state_dict(), "step": step, "schedule": args.schedule, "steps": args.steps,
-                "hf_rows_consumed": rows[0], "synth_rows_consumed": rows[1],
+    torch.save({"optimizer_state_dict": opt.state_dict(), "step": step, **{k: getattr(args, k) for k in RATE_FLAGS},
+                "init_from": args.init_from, "hf_rows_consumed": rows[0], "synth_rows_consumed": rows[1],
                 "rng_state_torch": torch.get_rng_state(), "rng_state_numpy": np.random.get_state(),
                 "spike_norms": spike_norms or None}, path[:-4] + "_optimizer.pth")
     print(f"  -> saved {path}", flush=True)
 
 
+def refuse(source, saved, given, changed, rule):
+    """Stop the run: the save of ``source`` and the command have other values of the flags ``changed``."""
+    text = lambda flags: " ".join(f"--{k} {flags.get(k, '(no record)')}" for k in changed)
+    raise SystemExit(f"{source}: the save has {text(saved)}, and the command has {text(given)}. {rule}")
+
+
 def check_resume(args, state):
     """Stop a --resume that changes a linear decay: the save or the command has --schedule linear, and the 2 do not have
-    the same --schedule and --steps. A save of the code before linear has no record of these flags."""
-    saved, given = (state.get("schedule"), state.get("steps")), (args.schedule, args.steps)
-    if saved == given or "linear" not in (saved[0], given[0]):
+    the same RATE_FLAGS. A save of the code before linear has no record of these flags."""
+    changed = [k for k in RATE_FLAGS if state.get(k) != getattr(args, k)]
+    if not changed or "linear" not in (state.get("schedule"), args.schedule):
         return
-    if saved[0] is None:
+    if "schedule" not in state:
         raise SystemExit(f"--resume {args.resume}: the save has no record of --schedule. Its run had constant or "
                          "cosine, thus its rates were not those of a linear decay: give the --schedule of its run, or "
                          "start a new run with --schedule linear")
-    raise SystemExit(f"--resume {args.resume}: the save has --schedule {saved[0]} --steps {saved[1]}, and the command "
-                     f"has --schedule {given[0]} --steps {given[1]}. With linear, these 2 flags must not change in the "
-                     "middle of a run: give those of the save")
+    refuse(f"--resume {args.resume}", state, vars(args), changed,
+           "With linear, these flags must not change in the middle of a run: give those of the save")
+
+
+def model_flags(state):
+    """{flag: value} of the model of a state dict (M.config_of). A state dict of our backbone does not show --dropout
+    and --dropkey."""
+    flags = {"arch": "ours", "labels": bool(state["freq_embedding.embedding.weight"].any()),
+             "mup": any(k.endswith("_scale") for k in state), **M.config_of(state)}
+    flags["labels"] = "learned" if flags["labels"] else "zero"
+    if "window" in flags:
+        flags["window"] *= PATCH        # M.config_of counts patches
+    return {RENAMED_FLAGS.get(k, k).replace("_", "-"): str(v).lower() for k, v in flags.items()}
+
+
+def check_init(args):
+    """Stop an --init-from on a save of another model, before the stream starts. The CPU builds the model of the command
+    for this check, and the random numbers of the run do not change."""
+    state = torch.load(args.init_from, map_location="cpu")
+    with torch.random.fork_rng(devices=[]):
+        model, _ = build(args, torch.device("cpu"))
+    saved, given = model_flags(state), model_flags(model.state_dict())
+    changed = [k for k in given if k in saved and saved[k] != given[k]]
+    if changed:
+        refuse(f"--init-from {args.init_from}", saved, given, changed, "Give the model flags of the save")
+    model.load_state_dict(state)        # strict: another name or shape of a weight also stops the run
 
 
 def main(argv=None):
@@ -825,8 +865,11 @@ def main(argv=None):
     state = (torch.load(args.resume[:-4] + "_optimizer.pth", map_location=device, weights_only=False)
              if args.resume else None)
     start, rows_done = 0, [0, 0]
+    if args.init_from:
+        check_init(args)
     if state:
         check_resume(args, state)
+        args.init_from = state.get("init_from")     # the next saves keep the record of the run
         start, rows_done = state["step"], [state["hf_rows_consumed"], state["synth_rows_consumed"]]
     # The stream starts here: its first reads of the Hub overlap the build of the model.
     shares = dict(mix=args.mix, arma_ratio=args.arma_ratio, composite_ratio=args.composite_ratio,
@@ -836,12 +879,15 @@ def main(argv=None):
                            index=args.data_index, root=args.data_root, channels=args.channels, window=args.window,
                            covariates=args.covariates)
     model, opt = build(args, device)
+    if args.resume or args.init_from:
+        model.load_state_dict(torch.load(args.resume or args.init_from, map_location=device))
     if state:
-        model.load_state_dict(torch.load(args.resume, map_location=device))
         opt.load_state_dict(state["optimizer_state_dict"])
         torch.set_rng_state(state["rng_state_torch"].cpu())
         np.random.set_state(state["rng_state_numpy"])
         print(f"resumed {args.resume} at step {start}")
+    elif args.init_from:
+        print(f"starts at step 0 from the weights of {args.init_from}")
     print(f"{name}: {sum(p.numel() for n, p in model.named_parameters() if not n.startswith('teacher_')):,} "
           f"parameters, {args.steps} steps of {rows['real']} real + {rows['arma']} forked ARMA + "
           f"{rows['composite']} composite + {rows['cross']} crossfade + {rows['triplet']} triplet "

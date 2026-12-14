@@ -144,6 +144,7 @@ python3 train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive c
 | `--lr`, `--warmup` | 1e-3, 10000 | a linear warmup from 0 to `--lr` at step `--warmup` |
 | `--schedule` | `constant` (`values`: `cosine`) | the rate after the warmup. `constant`: `--lr` at each step. `cosine`: a cosine from `--lr` to 0 at the last step. `linear` (D2Z): a linear decay from `--lr` to 0 at the last step ([below](#the-linear-decay-of-the-rate)) |
 | `--run-name`, `--save-dir`, `--save-every`, `--save-at`, `--log-every`, `--resume` | | the run |
+| `--init-from` | | a save `<run>_<k>k.pth`: a new run starts at step 0 from all its weights ([below](#a-second-stage-from-a-save)) |
 
 `--loss values` is the value-space baseline of the paper: 5 patch sizes (8 to 128) with a value head
 each, the pinball loss at each rollout depth, fp32, no muP, a gradient clip of 1, and a guard that
@@ -159,7 +160,7 @@ the Learning Rate to Zero Works Best for LLMs", ICLR 2025 ([arXiv 2502.15938](ht
 With W = `--warmup` and T = `--steps`, the rate of a step s after W is `--lr` × (T - s) / (T - W).
 Thus the rate is `--lr` at step W, `--lr` / 2 at the middle of the decay, and 0 at step T. The flag
 `--linear-decay-to-zero` of timestral-reproduction gives the same decay. `--warmup` must be less than
-`--steps`. A `--resume` needs the `--schedule` and the `--steps` of its save
+`--steps`. A `--resume` needs the `--schedule`, `--steps`, `--lr` and `--warmup` of its save
 ([Saves and resume](#saves-and-resume)).
 
 This example trains L_align on synthetic rows only ([The data mix](#the-data-mix)) for 80,000 steps.
@@ -365,8 +366,8 @@ The limits:
 
 A run writes `<run>_losses.csv`, `<run>_<k>k.pth` every `--save-every` steps and at `--save-at`
 (250, 1,000 and 166,000 by default), and `<run>_final.pth`. Each save has its `_optimizer.pth`: the
-optimizer, the step, `--schedule` and `--steps`, the stream position and the generators. A stop on a
-NaN loss writes `<run>_EMERGENCY_<step>.pth`.
+optimizer, the step, `--schedule`, `--steps`, `--lr` and `--warmup`, the file of `--init-from`, the
+stream position and the generators. A stop on a NaN loss writes `<run>_EMERGENCY_<step>.pth`.
 
 `--steps` is the length of the full run: the cosine, the linear decay and the EMA ramp follow it. A run in
 parts keeps the same flags and adds `--resume <run>_<k>k.pth`. The resumed run writes `<run>_r2_*`, and its stream
@@ -374,10 +375,47 @@ reads new windows from its position. A run with 0 real rows has no stream. With 
 count of its synthetic rows gives the position, thus a resumed run makes new synthetic rows. The
 synthetic seed of `--mix paper` has no position: a resumed run of this mix makes the same synthetic rows again.
 
-When the save or the command has `--schedule linear`, the command must give the `--schedule` and the
-`--steps` of the save. If not, the run stops with an error before its first step. A save of the code before
-`linear` has no record of these 2 flags. It resumes with `constant` or `cosine`, as before. With `linear`, it
+When the save or the command has `--schedule linear`, the command must give the `--schedule`, `--steps`, `--lr`
+and `--warmup` of the save. If not, the run stops with an error before its first step. A save of the code before
+`linear` has no record of these 4 flags. It resumes with `constant` or `cosine`, as before. With `linear`, it
 stops with an error, because its rates were not those of the decay.
+
+### A second stage from a save
+
+`--init-from <save>` starts a new run at step 0 from the weights of a save `<run>_<k>k.pth`. It loads all the
+weights of the model, also those of the EMA teacher. The other parts are new: the AdamW, the rates, the stream of
+`--seed` and the row counts. The run does not read the `_optimizer.pth` of the save. Each save of the new run
+records the file of `--init-from` (`init_from` in its `_optimizer.pth`).
+
+- The command must give the model flags of the save, for example `--heads`, `--window` and `--forecast-block`. If
+  not, the run stops with an error before its first step, and the error gives the different flags. A save of our
+  backbone does not show `--dropout` and `--dropkey`, thus the run does not check these 2 flags.
+- To continue the new run, keep its flags, remove `--init-from` and add `--resume <run>_<k>k.pth`. The 2 flags
+  together stop the run with an error.
+
+This example is the second stage of arm 3 of timestral-reproduction#25 with our model and our batch. It starts from
+the save of step 80,000 of the L_align run on synthetic rows only ([The data mix](#the-data-mix)). Then it trains
+L_align for 80,000 steps on real and synthetic rows, with the covariates and the linear decay of the rate:
+
+```bash
+python3 train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule constant \
+  --window 8192 --covariates --arma-ratio 0.0303 --composite-ratio 0.0758 --crossfade-ratio 0.0909 --mixup-p 0.3 \
+  --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear \
+  --init-from timestral_w8192_align_rep1c_synth_r5_80k.pth --run-name timestral_w8192_align_rep1c_cov_d2z80k
+```
+
+The 3 ratios are the shares of arm 3. They give these rows in a step:
+
+| Rows | Arm 3, batch 66 | This run, batch 256 |
+|---|---|---|
+| GiftEvalPretrain | 53 (80.3 %) | 206 (80.5 %) |
+| forked ARMA | 2 (3.0 %) | 8 (3.1 %) |
+| composite | 5 (7.6 %) | 19 (7.4 %) |
+| crossfade | 6 (9.1 %) | 23 (9.0 %) |
+
+On average, 156 of the 206 GiftEvalPretrain rows are target rows, and 50 are past covariate rows. This average comes
+from 3,000 steps of draws of the full index, with no read of the values. The largest draw of the index has 53 rows,
+thus it fits in a step.
 
 ### Speed
 
@@ -507,8 +545,12 @@ one B4 pass and the cut of the context.
 the attention runs a fused kernel on the CPU and on a GPU. `tests/test_defaults.py` checks the
 defaults and the paper commands.
 `tests/test_schedule.py` checks `--schedule`: `constant` and `cosine` keep the rates of before `linear`, `linear`
-gives the rates of its example, and a resume that changes a linear decay stops with an error. It also trains a
-run with 2 stops, and compares each rate with the rate of a run with no stop.
+gives the rates of its example, and a resume that changes a linear decay stops with an error. It also trains runs
+with 2 stops, one of them in the warmup, and compares each rate with the rate of a run with no stop.
+`tests/test_init_from.py` checks `--init-from`: the first pass is that of the saved model, with its teacher, and the
+AdamW, the rates, the stream and the row counts are new. A run with a stop and a resume gives the rates and the
+weights of a run with no stop. A save of another model stops the run. It also checks the example of the second stage
+and the rows of its step.
 `tests/test_score.py` checks the terms of `summary.txt`.
 `tests/test_covariates.py` checks `--covariates` and `--rep-positive`: the rows of a draw (one
 series, one start, the roles), the padding rows, the share of the past covariate rows on the full
