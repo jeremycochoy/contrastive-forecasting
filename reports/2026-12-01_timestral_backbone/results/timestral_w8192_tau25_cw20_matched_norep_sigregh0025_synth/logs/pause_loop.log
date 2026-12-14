@@ -18,3 +18,6 @@
 2026-12-13T13:24:36Z stop_loop: 50k: the trainer runs to its save of 50k
 2026-12-13T23:39:13Z stop_loop: 50k: the trainer is stopped after its save of 50k
 2026-12-13T23:39:13Z stop_loop: 75k: the trainer runs to its save of 75k
+2026-12-14T09:53:35Z stop_loop: 75k: the trainer is stopped after its save of 75k
+2026-12-14T09:53:35Z stop_loop: 75k: the trainer waits for the file go_75k (the decision on the scores)
+2026-12-14T10:00:35Z runner: bash stop_loop.sh (PID 84722) stopped: the run ended at its 75k save (the user, 2026-12-14 09:37:28 UTC), and the S3 check of its saves is complete

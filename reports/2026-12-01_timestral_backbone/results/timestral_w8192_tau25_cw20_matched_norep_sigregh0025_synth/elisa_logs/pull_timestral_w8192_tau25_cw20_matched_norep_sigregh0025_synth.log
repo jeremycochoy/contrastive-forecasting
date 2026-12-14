@@ -212,3 +212,45 @@ rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
 2026-12-14T03:55:11Z poll: 4 scores, 3 heads on elisa, 29 S3 objects
 2026-12-14T04:05:46Z poll: 4 scores, 3 heads on elisa, 29 S3 objects
 2026-12-14T04:16:22Z poll: 5 scores, 3 heads on elisa, 29 S3 objects
+2026-12-14T04:26:57Z poll: 6 scores, 3 heads on elisa, 29 S3 objects
+2026-12-14T04:37:43Z poll: 6 scores, 3 heads on elisa, 29 S3 objects
+2026-12-14T04:48:19Z poll: 6 scores, 3 heads on elisa, 29 S3 objects
+2026-12-14T04:58:55Z poll: 6 scores, 3 heads on elisa, 29 S3 objects
+2026-12-14T05:09:38Z poll: 6 scores, 3 heads on elisa, 29 S3 objects
+2026-12-14T05:20:14Z poll: 6 scores, 3 heads on elisa, 29 S3 objects
+2026-12-14T05:30:50Z poll: 6 scores, 3 heads on elisa, 29 S3 objects
+2026-12-14T05:41:26Z poll: 6 scores, 3 heads on elisa, 29 S3 objects
+2026-12-14T05:51:53Z timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_65k.pth: in S3, ETag fe7915ff8c981b1d48e3126207957334 = the box file
+2026-12-14T05:52:12Z timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_65k_optimizer.pth: in S3, ETag 10acb5686e3272d6956752227a6564f6 = the box file
+2026-12-14T05:52:17Z timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_65k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/ckpt/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_60k_optimizer.pth']
+2026-12-14T05:52:38Z poll: 6 scores, 3 heads on elisa, 31 S3 objects
+2026-12-14T06:03:14Z poll: 6 scores, 3 heads on elisa, 31 S3 objects
+2026-12-14T06:13:50Z poll: 6 scores, 3 heads on elisa, 31 S3 objects
+2026-12-14T06:24:26Z poll: 6 scores, 3 heads on elisa, 31 S3 objects
+2026-12-14T06:35:12Z poll: 6 scores, 3 heads on elisa, 31 S3 objects
+2026-12-14T06:46:00Z poll: 6 scores, 3 heads on elisa, 31 S3 objects
+2026-12-14T06:56:37Z poll: 6 scores, 3 heads on elisa, 31 S3 objects
+2026-12-14T07:07:16Z poll: 6 scores, 3 heads on elisa, 31 S3 objects
+2026-12-14T07:17:59Z poll: 6 scores, 3 heads on elisa, 31 S3 objects
+2026-12-14T07:28:34Z poll: 6 scores, 3 heads on elisa, 31 S3 objects
+2026-12-14T07:39:10Z poll: 6 scores, 3 heads on elisa, 31 S3 objects
+2026-12-14T07:49:46Z poll: 6 scores, 3 heads on elisa, 31 S3 objects
+2026-12-14T08:00:14Z timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_70k.pth: in S3, ETag 897fe807a5ecdc47af4a321d211cdb7e = the box file
+2026-12-14T08:00:32Z timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_70k_optimizer.pth: in S3, ETag e6a42745a23312524f6053fec1086921 = the box file
+2026-12-14T08:00:36Z timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_70k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/ckpt/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_65k_optimizer.pth']
+2026-12-14T08:00:57Z poll: 6 scores, 3 heads on elisa, 33 S3 objects
+2026-12-14T08:11:33Z poll: 6 scores, 3 heads on elisa, 33 S3 objects
+2026-12-14T08:22:47Z poll: 6 scores, 3 heads on elisa, 33 S3 objects
+2026-12-14T08:33:23Z poll: 6 scores, 3 heads on elisa, 33 S3 objects
+2026-12-14T08:43:59Z poll: 6 scores, 3 heads on elisa, 33 S3 objects
+2026-12-14T08:54:36Z poll: 6 scores, 3 heads on elisa, 33 S3 objects
+2026-12-14T09:05:11Z poll: 6 scores, 3 heads on elisa, 33 S3 objects
+2026-12-14T09:15:48Z poll: 6 scores, 3 heads on elisa, 33 S3 objects
+2026-12-14T09:26:24Z poll: 6 scores, 3 heads on elisa, 33 S3 objects
+2026-12-14T09:37:00Z poll: 6 scores, 3 heads on elisa, 33 S3 objects
+2026-12-14T09:47:36Z poll: 6 scores, 3 heads on elisa, 33 S3 objects
+2026-12-14T09:54:49Z timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_75k.pth: in S3, ETag 1edd79d5f22d2ab0a8973ae92f120261 = the box file
+2026-12-14T09:55:09Z timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_75k_optimizer.pth: in S3, ETag fa0ad87671f26d8773b7dbc28208f9aa = the box file
+2026-12-14T09:55:13Z timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_75k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/ckpt/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_70k_optimizer.pth']
+2026-12-14T09:58:12Z poll: 6 scores, 3 heads on elisa, 35 S3 objects
+2026-12-14T09:58:38Z end 75k: puller stopped by PID 2430892

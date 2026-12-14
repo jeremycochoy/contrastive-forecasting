@@ -11,6 +11,7 @@ CF=/home/jupyter/cf_runs/cf-513; W=$CF/runner/wt_sigrege01; EXP=$W/reports/2026-
 D=$EXP/results/$RUN; L=$CF/$RUN; H=/workspace/cf513; S=$EXP/scripts/sigrege01
 XS="ssh -p $PORT -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=20 -o LogLevel=ERROR"
 log() { echo "$(date -u +%FT%TZ) stop ${K}k: $*"; }
+if [ -z "${NO_PULL:-}" ]; then
 timeout 1200 rsync -a --exclude='*.pth' -e "$XS" "$BOX:$H/$RUN/checkpoints/" "$L/checkpoints/" < /dev/null || log "pull of checkpoints failed"
 timeout 600 rsync -a -e "$XS" "$BOX:$H/$RUN/logs/" "$L/logs_box/" < /dev/null || log "pull of logs failed"
 timeout 600 rsync -a -e "$XS" "$BOX:$H/$RUN/results/" "$L/results_box/" < /dev/null || log "pull of results failed"
@@ -18,6 +19,7 @@ timeout 900 rsync -a --include='*/' --include='*.csv' --include='*.txt' --includ
   -e "$XS" "$BOX:$H/$RUN/eval/" "$L/eval/" < /dev/null || log "pull of eval failed"
 timeout 900 rsync -a --include='*/' --include='*_final.pth' --include='*.csv' --include='*.done' --exclude='*' \
   -e "$XS" "$BOX:$H/$RUN/heads/" "$L/heads/" < /dev/null || log "pull of heads failed"
+fi   # NO_PULL=1: the trainer box is gone, and elisa has each of its files
 for c in b4 b4_c1024; do
   [ -s "$L/eval/${K}k/${c}_$CODE/gift_eval_results/summary.txt" ] || { log "ABORT: no $c summary of ${K}k on elisa"; exit 2; }
 done
