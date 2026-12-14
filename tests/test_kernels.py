@@ -1,7 +1,9 @@
-"""The fused kernels of kernels.py against the torch code of loss.py (#513, implement brief round 7): the series
-negatives, the sums of SIGReg, and the losses that read them. The values and the gradients agree to the float32
-rounding. The fused losses make no step wait for the GPU. The kernels need a GPU: on the CPU, loss.py runs its torch
-code, which test_numbers.py tests.
+"""The fused kernels of kernels.py against the torch code (#513): the series negatives, the sums of SIGReg, and the
+losses that read them. The values and the gradients agree to the float32 rounding. The fused losses make no step wait
+for the GPU. The kernels need a GPU: on the CPU, the torch code runs, which test_numbers.py tests. With no GPU, the
+interpreter of Triton can run the kernels of these tests:
+
+    TRITON_INTERPRET=1 CUDA_VISIBLE_DEVICES= python3 -m pytest tests/test_kernels.py
 """
 import sys
 from pathlib import Path
@@ -14,7 +16,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import kernels  # noqa: E402
 import loss as L  # noqa: E402
 
-pytestmark = pytest.mark.skipif(not torch.cuda.is_available(), reason="the kernels need a GPU")
+pytestmark = pytest.mark.skipif(not torch.cuda.is_available() and not kernels.INTERPRET,
+                                reason="the kernels need a GPU")
+DEVICE = "cpu" if kernels.INTERPRET else "cuda"
 
 
 @pytest.fixture(autouse=True)
@@ -24,7 +28,7 @@ def float32_products(monkeypatch):
 
 
 def latents(B, T, C, H, seed=0):
-    """(h, the teacher key, the padding) on the GPU: the first third of row 0 and the whole row 2 are padding."""
+    """(h, the teacher key, the padding): the first third of row 0 and the whole row 2 are padding."""
     g = torch.Generator().manual_seed(seed)
     h = F.normalize(torch.randn(B, T, C, H, generator=g), dim=-1)
     key = F.normalize(torch.randn(B, T, C, H, generator=g), dim=-1)
@@ -32,7 +36,7 @@ def latents(B, T, C, H, seed=0):
     pad[0, :T // 3] = True
     if B > 2:
         pad[2] = True
-    return h.cuda(), key.cuda(), pad.cuda()
+    return h.to(DEVICE), key.to(DEVICE), pad.to(DEVICE)
 
 
 def both(fn, monkeypatch, *inputs):
@@ -42,7 +46,7 @@ def both(fn, monkeypatch, *inputs):
         monkeypatch.setattr(L, "KERNELS", mode)
         leaves = [t.detach().clone().requires_grad_(t.dtype.is_floating_point and i == 0) for i, t in enumerate(inputs)]
         value = fn(*leaves)
-        weight = torch.randn(value.shape, generator=torch.Generator().manual_seed(1)).cuda()
+        weight = torch.randn(value.shape, generator=torch.Generator().manual_seed(1)).to(DEVICE)
         (torch.where(torch.isfinite(value), value, 0) * weight).sum().backward()
         out.append((value.detach(), leaves[0].grad))
     return out
@@ -52,16 +56,24 @@ def rel(a, b):
     return float((a - b).norm() / b.norm())
 
 
+@pytest.mark.parametrize("dtype, rtol, grad_tol", [(torch.float16, 2e-4, 3e-3), (torch.float32, 1e-6, 1e-5)])
 @pytest.mark.parametrize("B,T,C,H,tau", [(6, 33, 1, 320, 1.0), (5, 17, 2, 70, 0.3), (1, 9, 1, 64, 1.0),
-                                         (4, 9, 1, 640, 1.0)])
-def test_series_negatives(B, T, C, H, tau, monkeypatch):
-    """The TF32 products of the kernel: the log sum exp to 2e-4 of its value, the gradient to 3e-3 of its norm.
-    A latent wider than 512 dimensions runs the torch code."""
+                                         (7, 40, 1, 512, 2.5), (4, 9, 1, 640, 1.0)])
+def test_series_negatives(B, T, C, H, tau, dtype, rtol, grad_tol, monkeypatch):
+    """The float16 products of the kernel: the log sum exp to 2e-4 of its value, the gradient to 3e-3 of its norm. The
+    float32 products: to the float32 rounding. A pass holds at most 48 keys, thus the keys need 1 to 6 passes. The
+    losses drop the anchors of the padding, and the kernel gives -inf there. A latent wider than 512 dimensions runs
+    the torch code."""
+    monkeypatch.setattr(kernels, "SERIES_DTYPE", dtype)
+    monkeypatch.setattr(kernels, "KEY_PART", 48)
     h, key, pad = latents(B, T, C, H)
-    (v0, g0), (v1, g1) = both(lambda a, k, p: L.xs_lse(a, k, p, tau), monkeypatch, h[:, :-1], key, pad)
+    series = lambda a, k, p: L.xs_lse(a, k, p, tau).masked_fill(p[:, :-1], L.NEG_INF)
+    (v0, g0), (v1, g1) = both(series, monkeypatch, h[:, :-1], key, pad)
     assert torch.equal(torch.isinf(v0), torch.isinf(v1))   # B = 1: no other row, each value is -inf
-    torch.testing.assert_close(v1[torch.isfinite(v0)], v0[torch.isfinite(v0)], rtol=2e-4, atol=0)
-    assert rel(g1, g0) < 3e-3 if g0.norm() > 0 else float(g1.norm()) == 0.0
+    torch.testing.assert_close(v1[torch.isfinite(v0)], v0[torch.isfinite(v0)], rtol=rtol, atol=0)
+    assert rel(g1, g0) < grad_tol if g0.norm() > 0 else float(g1.norm()) == 0.0
+    if H <= kernels.BH * kernels.MAX_CHUNKS:
+        assert bool(torch.isinf(L.xs_lse(h[:, :-1], key, pad, tau))[pad[:, :-1]].all())
 
 
 def test_series_negatives_need_a_teacher_key():
@@ -100,6 +112,7 @@ def test_losses(loss, monkeypatch):
     assert rel(g1, g0) < 3e-3
 
 
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a GPU")
 def test_fused_losses_do_not_wait_for_the_gpu(monkeypatch):
     """No sync in the forward and the backward of the fused SIGReg and series negatives."""
     monkeypatch.setattr(L, "KERNELS", "fused")

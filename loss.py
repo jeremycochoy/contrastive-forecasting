@@ -79,8 +79,9 @@ def xs_chunk_lse(anchor, src, drop, tau):
 def xs_lse(anchor, key, pad, tau):
     """log sum exp over every time of the other series. The sum runs over chunks of 8 source
     rows, each under a gradient checkpoint: the full [B, B, T, T] Gram matrix never exists.
-    The fused kernel (kernels.series_lse) gives these numbers in one pass, for latents of at most
-    512 dimensions. Wider latents run the torch code."""
+    The fused kernel (kernels.series_lse) gives these numbers with no Gram matrix, for latents of
+    at most 512 dimensions. Wider latents run the torch code. At an anchor t of the padding
+    (pad[:, t]), the kernel gives -inf: each loss drops this anchor."""
     if fused(anchor, key) and not key.requires_grad and anchor.shape[-1] <= kernels.BH * kernels.MAX_CHUNKS:
         return kernels.series_lse(anchor, key, pad, tau)
     anchor = anchor.permute(0, 2, 1, 3).contiguous()

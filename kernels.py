@@ -1,30 +1,32 @@
-"""Fused GPU kernels of the latent losses (#513, implement brief round 7).
+"""Fused GPU kernels of the latent losses (#513).
 
-The kernels give the numbers of their twins in loss.py to the float32 rounding (the order of the sums changes), except
-the TF32 products of series_lse. They also keep the memory of a step small.
+The kernels give the numbers of their twins in torch to the rounding (the order of the sums changes), except the float16
+products of series_lse. They also keep the memory of a step small.
 
-- series_lse: the log sum exp of the series negatives (loss.xs_lse) in one pass over the keys, as a flash attention.
+- series_lse: the log sum exp of the series negatives (loss.xs_lse) in one read of the keys, as a flash attention.
   loss.xs_lse writes and reads a Gram matrix of [B, 8, T - 1, T] values for each chunk of 8 rows, 3 times (the
   forward, the forward again under the gradient checkpoint, the backward). The kernel keeps each tile of the Gram
-  matrix in the registers. Its forward also gives the softmax mean of the keys, thus the backward is a product. Its
-  products are TF32 (SERIES_PRECISION): this is the only kernel here with less than float32 products.
+  matrix in the registers. Its forward also gives the softmax mean of the keys, thus the backward is a product. It
+  reads the real anchors and the real keys only. Its products are float16 (SERIES_DTYPE).
 - ecf: the sums of cos(s w) and sin(s w) of SIGReg (loss.sigreg) without the [M, N, 17] tensor of loss.sigreg.
 
-The kernels need a CUDA tensor and Triton. On the CPU, loss.py runs its own code.
+The kernels need a CUDA tensor and Triton. On the CPU, the torch code runs.
 """
 import os
 
 import torch
+import torch.nn.functional as F
 
 try:
     import triton
     import triton.language as tl
     from triton.language.extra import libdevice
-except ImportError:   # no Triton: loss.py runs its own code
+except ImportError:   # no Triton: the torch code runs
     triton = None
 
-if triton is not None and os.environ.get("TRITON_INTERPRET") == "1":
-    # The CPU interpreter of Triton (tests) has no libdevice.
+INTERPRET = triton is not None and os.environ.get("TRITON_INTERPRET") == "1"   # the CPU interpreter of Triton (tests)
+
+if INTERPRET:   # it has no libdevice
     @triton.jit
     def _exp(x):
         return tl.exp(x)
@@ -58,138 +60,113 @@ elif triton is not None:
     def _sin(x):
         return libdevice.sin(x)
 
-BH = 64            # the latent dimensions of one tile of series_lse
-MAX_CHUNKS = 8     # series_lse: latents of up to 8 x 64 = 512 dimensions
-# The products of series_lse on the tensor cores. TF32 keeps 10 bits of each float32 value (bf16 keeps 7). At the
-# size of the runs (64 rows of 256 patches, width 320, tau 1 or 0.3), the log sum exp moves by at most 1e-5 of its
-# value and the gradient of the term by 1e-3 of its norm. "tf32x3" (3 TF32 products) gives the float32 products to
-# the float32 rounding in 1.9 times the time, "ieee" the float32 products of torch in 4.4 times the time.
-SERIES_PRECISION = "tf32"
+BH = 64                   # the latent dimensions of one tile of series_lse
+MAX_CHUNKS = 8            # series_lse: latents of up to 8 x 64 = 512 dimensions
+SERIES_BLOCK = (32, 64)   # the anchors and the keys of one tile of series_lse
+KEY_TILE = 60000          # the largest tile of keys of series_lse, in bytes: a GPU has 99 KB of shared memory for it
+KEY_PART = 65536          # the keys of one pass of series_lse: at width 320, they are 42 MB, less than the L2 cache
+# The products of series_lse on the tensor cores. float16 keeps 10 bits of each float32 value, as TF32 does, and a
+# GeForce GPU makes 2 times as many float16 products a second. torch.float32 gives the float32 products of torch.
+SERIES_DTYPE = torch.float16
+NONE = -1.0e30            # the score of a dropped key: its weight exp(NONE - m) is 0 next to each kept key
 
 
 def available(*tensors):
-    """True when the kernels can run on these tensors: CUDA float32 tensors, and Triton."""
-    return triton is not None and all(t.is_cuda and t.dtype == torch.float32 for t in tensors)
+    """True when the kernels can run on these tensors: CUDA float32 tensors, and Triton. Its interpreter also takes the
+    tensors of the CPU."""
+    return triton is not None and all((t.is_cuda or INTERPRET) and t.dtype == torch.float32 for t in tensors)
 
 
 # ----------------------------------------------------------------------------- the series negatives
 
 if triton is not None:
     @triton.jit
-    def _tile_dot(S, Q, K, q_rows, k_rows, q_ok, k_ok, c, H, s_qn, s_kn, BH: tl.constexpr, PREC: tl.constexpr):
-        """S + Q[q_rows, chunk c] @ K[k_rows, chunk c]^T."""
-        h = c * BH + tl.arange(0, BH)
-        q = tl.load(Q + q_rows[:, None] * s_qn + h[None, :], mask=q_ok[:, None] & (h[None, :] < H), other=0.0)
-        k = tl.load(K + k_rows[:, None] * s_kn + h[None, :], mask=k_ok[:, None] & (h[None, :] < H), other=0.0)
-        return tl.dot(q, tl.trans(k), S, input_precision=PREC)
-
-    @triton.jit
-    def _tile_pv(acc, alpha, p, K, k_rows, k_ok, c, H, s_kn, BH: tl.constexpr, PREC: tl.constexpr):
-        """acc * alpha + p @ K[k_rows, chunk c]."""
-        h = c * BH + tl.arange(0, BH)
-        k = tl.load(K + k_rows[:, None] * s_kn + h[None, :], mask=k_ok[:, None] & (h[None, :] < H), other=0.0)
-        return tl.dot(p, k, acc * alpha[:, None], input_precision=PREC)
-
-    @triton.jit
-    def _store_chunk(O, acc, inv_l, rows, ok, c, H, s_on, BH: tl.constexpr):
-        h = c * BH + tl.arange(0, BH)
-        tl.store(O + rows[:, None] * s_on + h[None, :], acc * inv_l[:, None], mask=ok[:, None] & (h[None, :] < H))
-
-    @triton.jit
-    def _series_fwd(Q, K, KPAD, LSE, O, tau, n_q, n_key, row_keys, H, s_qb, s_qc, s_qn, s_kc, s_kn, s_ob, s_oc,
-                    s_on, BM: tl.constexpr, BN: tl.constexpr, BH: tl.constexpr, NH: tl.constexpr,
-                    PREC: tl.constexpr):
-        """One block of BM anchors of row b and channel c against the keys of channel c of every other row: the log
-        sum exp of (q . k) / tau over the kept keys, and the softmax mean of the kept keys. NH chunks of BH
-        dimensions, NH <= 8."""
-        b, c = tl.program_id(1), tl.program_id(2)
+    def _series(Q, PLACE, N_Q, K, FIRST, M, Z, A, inv_tau, n_b, n_t, H, k_from, k_to, s_qb, s_qt, s_m, s_a,
+                NONE: tl.constexpr, NH: tl.constexpr, BM: tl.constexpr, BN: tl.constexpr, BH: tl.constexpr):
+        """BM real anchors against the real keys k_from .. k_to - 1 of the other rows. K holds the real keys only, row
+        after row: FIRST_b is the place of the first key of row b. The state of an anchor: m, its largest score q . k
+        / tau, then the sums z of exp(score - m) and a of exp(score - m) k. The program adds its keys to the state. NH
+        chunks of BH dimensions."""
+        n_q, end = tl.load(N_Q), tl.minimum(tl.load(FIRST + n_b), k_to)
+        if tl.program_id(0) * BM >= n_q:
+            return
         rows = tl.program_id(0) * BM + tl.arange(0, BM)
-        q_ok = rows < n_q
-        Qb, Ob = Q + b * s_qb + c * s_qc, O + b * s_ob + c * s_oc
-        K, KPAD, LSE = K + c * s_kc, KPAD + c * n_key, LSE + (b * tl.num_programs(2) + c) * n_q
-        m_i = tl.full([BM], float("-inf"), tl.float32)
-        l_i = tl.zeros([BM], tl.float32)
-        a0 = tl.zeros([BM, BH], tl.float32)
-        a1 = tl.zeros([BM, BH], tl.float32)
-        a2 = tl.zeros([BM, BH], tl.float32)
-        a3 = tl.zeros([BM, BH], tl.float32)
-        a4 = tl.zeros([BM, BH], tl.float32)
-        a5 = tl.zeros([BM, BH], tl.float32)
-        a6 = tl.zeros([BM, BH], tl.float32)
-        a7 = tl.zeros([BM, BH], tl.float32)
-        own = b * row_keys
-        for start in range(0, n_key, BN):
+        ok = rows < n_q
+        place = tl.load(PLACE + rows, mask=ok, other=0)           # the anchor (b, t): b * n_t + t
+        b, t = place // n_t, place % n_t
+        own0, own1 = tl.load(FIRST + b), tl.load(FIRST + b + 1)   # the keys of its own row
+        lo, hi = tl.min(own0), tl.max(own1)
+        m = tl.load(M + place * s_m, mask=ok, other=NONE)
+        z = tl.load(Z + place * s_m, mask=ok, other=0.0)
+        q, a = (), ()
+        for j in tl.static_range(NH):
+            h = j * BH + tl.arange(0, BH)
+            kept = ok[:, None] & (h[None, :] < H)
+            q += (tl.load(Q + (b * s_qb + t * s_qt)[:, None] + h[None, :], mask=kept, other=0.0).to(K.type.element_ty),)
+            a += (tl.load(A + place[:, None] * s_a + h[None, :], mask=kept, other=0.0),)
+        for start in range(k_from, end, BN):
             keys = start + tl.arange(0, BN)
-            in_range = keys < n_key
-            kept = in_range & ((keys < own) | (keys >= own + row_keys))
-            kept = kept & (tl.load(KPAD + keys, mask=in_range, other=1) == 0)
-            s = tl.zeros([BM, BN], tl.float32)
+            s, k = tl.zeros([BM, BN], tl.float32), ()
             for j in tl.static_range(NH):
-                s = _tile_dot(s, Qb, K, rows, keys, q_ok, in_range, j, H, s_qn, s_kn, BH, PREC)
-            s = tl.where(kept[None, :], s / tau, float("-inf"))
-            m_new = tl.maximum(m_i, tl.max(s, 1))
-            base = tl.where(m_new == float("-inf"), 0.0, m_new)
-            alpha = _exp(m_i - base)
-            p = _exp(s - base[:, None])
-            l_i = l_i * alpha + tl.sum(p, 1)
-            m_i = m_new
-            a0 = _tile_pv(a0, alpha, p, K, keys, in_range, 0, H, s_kn, BH, PREC)
-            if NH > 1:
-                a1 = _tile_pv(a1, alpha, p, K, keys, in_range, 1, H, s_kn, BH, PREC)
-            if NH > 2:
-                a2 = _tile_pv(a2, alpha, p, K, keys, in_range, 2, H, s_kn, BH, PREC)
-            if NH > 3:
-                a3 = _tile_pv(a3, alpha, p, K, keys, in_range, 3, H, s_kn, BH, PREC)
-            if NH > 4:
-                a4 = _tile_pv(a4, alpha, p, K, keys, in_range, 4, H, s_kn, BH, PREC)
-            if NH > 5:
-                a5 = _tile_pv(a5, alpha, p, K, keys, in_range, 5, H, s_kn, BH, PREC)
-            if NH > 6:
-                a6 = _tile_pv(a6, alpha, p, K, keys, in_range, 6, H, s_kn, BH, PREC)
-            if NH > 7:
-                a7 = _tile_pv(a7, alpha, p, K, keys, in_range, 7, H, s_kn, BH, PREC)
-        lse = tl.where(l_i > 0, m_i + _log(l_i), float("-inf"))
-        tl.store(LSE + rows, lse, mask=q_ok)
-        inv_l = tl.where(l_i > 0, 1.0 / l_i, 0.0)
-        _store_chunk(Ob, a0, inv_l, rows, q_ok, 0, H, s_on, BH)
-        if NH > 1:
-            _store_chunk(Ob, a1, inv_l, rows, q_ok, 1, H, s_on, BH)
-        if NH > 2:
-            _store_chunk(Ob, a2, inv_l, rows, q_ok, 2, H, s_on, BH)
-        if NH > 3:
-            _store_chunk(Ob, a3, inv_l, rows, q_ok, 3, H, s_on, BH)
-        if NH > 4:
-            _store_chunk(Ob, a4, inv_l, rows, q_ok, 4, H, s_on, BH)
-        if NH > 5:
-            _store_chunk(Ob, a5, inv_l, rows, q_ok, 5, H, s_on, BH)
-        if NH > 6:
-            _store_chunk(Ob, a6, inv_l, rows, q_ok, 6, H, s_on, BH)
-        if NH > 7:
-            _store_chunk(Ob, a7, inv_l, rows, q_ok, 7, H, s_on, BH)
+                k += (tl.load(K + (keys * NH * BH + j * BH)[:, None] + tl.arange(0, BH)[None, :],
+                              mask=keys[:, None] < end, other=0.0),)
+                s += tl.dot(q[j], tl.trans(k[j]), out_dtype=K.type.element_ty, input_precision="ieee").to(tl.float32)
+            s = s * inv_tau
+            if (start < hi) & (start + BN > lo):
+                s = tl.where((keys[None, :] >= own0[:, None]) & (keys[None, :] < own1[:, None]), NONE, s)
+            if start + BN > end:
+                s = tl.where(keys[None, :] < end, s, NONE)
+            m_new = tl.maximum(m, tl.max(s, 1))
+            alpha = _exp(m - m_new)
+            p = _exp(s - m_new[:, None])
+            z = z * alpha + tl.sum(p, 1)
+            m = m_new
+            p = p.to(K.type.element_ty)
+            a_new = ()
+            for j in tl.static_range(NH):
+                a_new += (a[j] * alpha[:, None]
+                          + tl.dot(p, k[j], out_dtype=K.type.element_ty, input_precision="ieee").to(tl.float32),)
+            a = a_new
+        tl.store(M + place * s_m, m, mask=ok)
+        tl.store(Z + place * s_m, z, mask=ok)
+        for j in tl.static_range(NH):
+            h = j * BH + tl.arange(0, BH)
+            tl.store(A + place[:, None] * s_a + h[None, :], a[j], mask=ok[:, None] & (h[None, :] < H))
 
 
-def series_lse_forward(anchor, key, pad, tau, block=(32, 32), warps=4, stages=1, precision=SERIES_PRECISION):
-    """(lse [B, T - 1, C], the softmax mean of the keys [B, T - 1, C, H]) of loss.xs_lse: for each anchor (b, t, c),
-    over every key (b', l, c) of the same channel with b' != b and no padding. ``precision``: that of the products
-    (SERIES_PRECISION)."""
+def real_first(pad):
+    """The places of the real patches of ``pad`` in its flat list, in their order, then those of the padding. The count
+    of the real patches stays on the GPU, thus no step waits for it."""
+    return torch.argsort(pad.reshape(-1), stable=True)
+
+
+def series_lse_forward(anchor, key, pad, tau):
+    """(lse [B, Ta, C], the softmax mean of the keys [B, Ta, C, H]) of loss.xs_lse: for each real anchor (b, t, c),
+    over each real key (b', l, c) of the same channel with b' != b. An anchor of the padding, or with no key: -inf
+    and 0."""
     B, Ta, C, H = anchor.shape
-    T = key.shape[1]
-    if H > BH * MAX_CHUNKS:
+    T, NH, (BM, BN) = key.shape[1], triton.cdiv(H, BH), SERIES_BLOCK
+    if NH > MAX_CHUNKS:
         raise ValueError(f"series_lse: latents of at most {BH * MAX_CHUNKS} dimensions, not {H}")
-    q = anchor.permute(0, 2, 1, 3)                                   # [B, C, T - 1, H]
-    if q.stride(-1) != 1:
-        q = q.contiguous()
-    k = key.permute(2, 0, 1, 3).reshape(C, B * T, H).contiguous()   # [C, B * T, H]
-    kpad = pad.permute(2, 0, 1).reshape(C, B * T).to(torch.int8).contiguous()
-    lse = torch.empty(B, C, Ta, device=anchor.device, dtype=torch.float32)
-    mean = torch.empty(B, C, Ta, H, device=anchor.device, dtype=torch.float32)
-    BM, BN = block
-    grid = (triton.cdiv(Ta, BM), B, C)
-    args = (q, k, kpad, lse, mean, float(tau), Ta, B * T, T, H, q.stride(0), q.stride(1), q.stride(2), k.stride(0),
-            k.stride(1), mean.stride(0), mean.stride(1), mean.stride(2))
-    _series_fwd[grid](*args, BM=BM, BN=BN, BH=BH, NH=triton.cdiv(H, BH), PREC=precision, num_warps=warps,
-                      num_stages=stages)
-    return lse.permute(0, 2, 1), mean.permute(0, 2, 1, 3)
+    while BN * NH * BH * SERIES_DTYPE.itemsize > KEY_TILE:
+        BN //= 2
+    if anchor.stride(-1) != 1:
+        anchor = anchor.contiguous()
+    m, z, a = anchor.new_full((B, Ta, C), NONE), anchor.new_zeros(B, Ta, C), anchor.new_zeros(B, Ta, C, H)
+    for c in range(C):
+        q, pad_c = anchor[:, :, c], pad[:, :, c]
+        k = key[:, :, c].reshape(B * T, H).to(SERIES_DTYPE)[real_first(pad_c)]
+        k = F.pad(k, (0, NH * BH - H))
+        first = F.pad((~pad_c).sum(1).cumsum(0), (1, 0)).int()
+        place, n_q = real_first(pad_c[:, :Ta]).int(), (~pad_c[:, :Ta]).sum().int()
+        for start in range(0, B * T, KEY_PART):
+            _series[(triton.cdiv(B * Ta, BM),)](
+                q, place, n_q, k, first, m[:, :, c], z[:, :, c], a[:, :, c], 1.0 / tau, B, Ta, H, start,
+                start + KEY_PART, q.stride(0), q.stride(1), C, C * H, NONE=NONE, NH=NH, BM=BM, BN=BN, BH=BH,
+                num_warps=4, num_stages=1)
+    some = m > NONE / 2
+    mean = a.mul_(torch.where(some, 1 / z, torch.zeros_like(z)).unsqueeze(-1))
+    return torch.where(some, m + z.log(), float("-inf")), mean
 
 
 class SeriesLSE(torch.autograd.Function):
@@ -211,7 +188,7 @@ class SeriesLSE(torch.autograd.Function):
 
 
 def series_lse(anchor, key, pad, tau):
-    """loss.xs_lse in one pass: [B, T - 1, C]."""
+    """loss.xs_lse with no Gram matrix in memory: [B, Ta, C]."""
     if key.requires_grad:
         raise ValueError("series_lse: the keys take no gradient (the teacher latents)")
     return SeriesLSE.apply(anchor, key, pad, tau)
