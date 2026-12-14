@@ -193,14 +193,16 @@ def parse_args(argv=None):
     p.add_argument("--init-from",
                    help="a save <run>_<k>k.pth: a new run starts at step 0 from all its weights, the EMA teacher "
                         "included. The AdamW, the rates, the stream (--seed) and the row counts are new. The command "
-                        "needs the model flags of the save. A --resume of the new run does not take this flag")
+                        "needs the model flags of the save. A --resume of the new run can keep this flag: it reads the "
+                        "weights of its own save only, which must record the same --init-from")
+    p.add_argument("--reseed-gpu", action="store_true",
+                   help="a --resume starts the generator of the GPU (the sign flips, the mixup partners, the "
+                        "projections of SIGReg) again from --seed, as the code before this flag. Without it, the "
+                        "generator continues from its state in the save")
     p.add_argument("--data-root", help="a local copy of GiftEvalPretrain that the stream reads in place of the Hub "
                                        "(README.md gives the download)")
     p.add_argument("--data-index", help="the record-batch index of --data-root")
     a = p.parse_args(argv)
-    if a.init_from and a.resume:
-        p.error("--init-from starts a new run, and --resume continues a run: give one of them. The saves of the new "
-                "run hold all its weights, thus its --resume needs no --init-from")
     if a.contrastive_weight is not None and (a.loss != "contrastive" or not a.query_tokens):
         p.error("--contrastive-weight needs --loss contrastive and --query-tokens")
     if a.representation_pair is not None and a.loss != "contrastive":
@@ -798,14 +800,34 @@ def run_name(save_dir, name):
     return f"{name}_r{k}"
 
 
+def generator_states(device):
+    """The states of the generators of a run for its save: torch and numpy on the CPU, and the generator of the GPU
+    (None for a run on the CPU). On a GPU, the sign flips, the mixup partners, the projections of SIGReg, DropKey and
+    the dropout draw from the generator of the GPU."""
+    return {"rng_state_torch": torch.get_rng_state(), "rng_state_numpy": np.random.get_state(),
+            "rng_state_cuda": torch.cuda.get_rng_state(device) if device.type == "cuda" else None}
+
+
+def restore_generators(state, device, reseed_gpu):
+    """Set the generators of a --resume to their states in the save. The generator of the GPU stays at --seed with
+    ``reseed_gpu``, and for a save with no such state: a save of the code before this state, or of a run on the CPU."""
+    torch.set_rng_state(state["rng_state_torch"].cpu())
+    np.random.set_state(state["rng_state_numpy"])
+    if device.type == "cuda":
+        gpu = None if reseed_gpu else state.get("rng_state_cuda")
+        if gpu is not None:
+            torch.cuda.set_rng_state(gpu.cpu(), device)
+        print("the GPU generator " + ("starts again from --seed" if gpu is None else "continues from the save"))
+
+
 def save(path, model, opt, step, rows, spike_norms, args):
     """The model, then its training state: the optimizer, the step, the RATE_FLAGS, the file of --init-from, the
-    rows that the stream gave, the CPU generators and the history of the spike guard. A resume reads both files."""
+    rows that the stream gave, the generators and the history of the spike guard. A resume reads both files."""
     torch.save(model.state_dict(), path)
     torch.save({"optimizer_state_dict": opt.state_dict(), "step": step, **{k: getattr(args, k) for k in RATE_FLAGS},
                 "init_from": args.init_from, "hf_rows_consumed": rows[0], "synth_rows_consumed": rows[1],
-                "rng_state_torch": torch.get_rng_state(), "rng_state_numpy": np.random.get_state(),
-                "spike_norms": spike_norms or None}, path[:-4] + "_optimizer.pth")
+                **generator_states(torch.device(args.device)), "spike_norms": spike_norms or None},
+               path[:-4] + "_optimizer.pth")
     print(f"  -> saved {path}", flush=True)
 
 
@@ -816,8 +838,15 @@ def refuse(source, saved, given, changed, rule):
 
 
 def check_resume(args, state):
-    """Stop a --resume that changes a linear decay: the save or the command has --schedule linear, and the 2 do not have
-    the same RATE_FLAGS. A save of the code before linear has no record of these flags."""
+    """Stop a --resume with another --init-from than its save records. The run scripts give the same flags at each
+    start, thus the 2 are equal at a restart. Also stop a --resume that changes a linear decay: the save or the command
+    has --schedule linear, and the 2 do not have the same RATE_FLAGS. A save of the code before linear has no record of
+    these flags."""
+    record = state.get("init_from")     # None: a run with no --init-from, or a save of the code before --init-from
+    if args.init_from and args.init_from != record:
+        refuse(f"--resume {args.resume}", {"init-from": record} if record else {}, {"init-from": args.init_from},
+               ["init-from"], "To continue the run of the save, give its --init-from, or no --init-from. To start a "
+                              "new run from the file, remove --resume")
     changed = [k for k in RATE_FLAGS if state.get(k) != getattr(args, k)]
     if not changed or "linear" not in (state.get("schedule"), args.schedule):
         return
@@ -865,12 +894,12 @@ def main(argv=None):
     state = (torch.load(args.resume[:-4] + "_optimizer.pth", map_location=device, weights_only=False)
              if args.resume else None)
     start, rows_done = 0, [0, 0]
-    if args.init_from:
-        check_init(args)
     if state:
         check_resume(args, state)
         args.init_from = state.get("init_from")     # the next saves keep the record of the run
         start, rows_done = state["step"], [state["hf_rows_consumed"], state["synth_rows_consumed"]]
+    elif args.init_from:
+        check_init(args)
     # The stream starts here: its first reads of the Hub overlap the build of the model.
     shares = dict(mix=args.mix, arma_ratio=args.arma_ratio, composite_ratio=args.composite_ratio,
                   crossfade_ratio=args.crossfade_ratio, triplets=args.triplets)
@@ -883,9 +912,8 @@ def main(argv=None):
         model.load_state_dict(torch.load(args.resume or args.init_from, map_location=device))
     if state:
         opt.load_state_dict(state["optimizer_state_dict"])
-        torch.set_rng_state(state["rng_state_torch"].cpu())
-        np.random.set_state(state["rng_state_numpy"])
         print(f"resumed {args.resume} at step {start}")
+        restore_generators(state, device, args.reseed_gpu)
     elif args.init_from:
         print(f"starts at step 0 from the weights of {args.init_from}")
     print(f"{name}: {sum(p.numel() for n, p in model.named_parameters() if not n.startswith('teacher_')):,} "

@@ -1,10 +1,12 @@
 """--init-from <save> (#513): a second stage. A new run starts at step 0 from all the weights of a save, the EMA teacher
 included, with a new AdamW, the rates from step 0, a new stream and new row counts. A save of another model stops the
-run. The 2 stages are small and run on the CPU. The first stage has synthetic rows only. The second stage adds rows of
-the corpus of the tests with --covariates, as the target run of README.md."""
+run. The run scripts start the trainer again with the same flags and --resume: the run then continues from its save. The
+2 stages are small and run on the CPU. The first stage has synthetic rows only. The second stage adds rows of the corpus
+of the tests with --covariates, as the target run of README.md."""
 import csv
 import re
 import shlex
+import shutil
 import sys
 from pathlib import Path
 
@@ -16,6 +18,7 @@ sys.path.insert(0, str(ROOT))
 import data  # noqa: E402
 import model as M  # noqa: E402
 import train  # noqa: E402
+from test_covariates import corpus  # noqa: E402, F401 (a fixture: 2 target variates and 1 past covariate)
 
 DATA = Path(__file__).resolve().parent / "data"
 SMALL = ("--arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule constant --window 256 "
@@ -30,6 +33,8 @@ SECOND = SMALL + ("--covariates --arma-ratio 0.25 --composite-ratio 0.125 --cros
                   f"--data-index {DATA / 'index.json.gz'}").split()
 REAL, SYNTHETIC = 4, 3       # the rows that a step of SECOND adds to the row counts
 RATES = [2.5e-4, 5e-4, 7.5e-4, 1e-3, 5e-4, 0.0]
+# With 4 + 4 layers, the last layer of the encoder, of its teacher and of the forecaster has the variate attention.
+DEEP = "--encoder-layers 4 --forecaster-layers 4".split()
 
 
 class Stop(Exception):
@@ -68,33 +73,58 @@ def load(path):
 
 # ----------------------------------------------------------------------------- the start
 
-def forward_pass(model, x):
-    """The latents of a pass on the rows x: h and e of the student, the query tokens, then h of the teacher."""
+def forward_pass(model, x, series=None):
+    """The latents of a pass on the rows x: h and e of the student, the query tokens, then h of the teacher. ``series``:
+    the M.Series of the rows of --covariates. None: each row is a series of its own."""
     ids = torch.zeros(len(x), dtype=torch.long)
     x_norm = model.rev_norm(x)
     pad = M.patch_padding(model.rev_norm.pad_mask, model.W)
     xr = model.inputs(x_norm, ids, ids, pad=model.rev_norm.pad_mask)
     with torch.no_grad(), torch.random.fork_rng(devices=[]):
         torch.manual_seed(0)                     # the same random forecast blocks in each pass
-        _, h, e = model(xr, pad)
-        return h, e, train.query_forecasts(model, h, pad)[0], model.teacher(xr, pad)
+        _, h, e = model(xr, pad, series)
+        return h, e, train.query_forecasts(model, h, pad, series=series)[0], model.teacher(xr, pad, series)
 
 
-def test_the_first_forward_pass_is_that_of_the_saved_model(first, tmp_path, monkeypatch):
+def first_steps(runs, folder, monkeypatch):
+    """(the rows x, their series, forward_pass) at the first step of each run: SECOND and the flags of ``runs``."""
     passes = []
 
     def first_step(model, x, *args):
-        passes.append((x, forward_pass(model, x)))
+        passes.append((x, args[-1], forward_pass(model, x, args[-1])))
         raise Stop
     monkeypatch.setattr(train, "latent_objective", first_step)
-    for flags in (["--init-from", str(first)], []):
+    for flags in runs:
         with pytest.raises(Stop):
-            train.main(SECOND + flags + ["--save-dir", str(tmp_path)])
-    (x, latents), (x_new, _) = passes
-    saved = forward_pass(M.load_backbone(first), x)
+            train.main(SECOND + flags + ["--save-dir", str(folder)])
+    return passes
+
+
+def test_the_first_forward_pass_is_that_of_the_saved_model(first, tmp_path, monkeypatch):
+    (x, series, latents), (x_new, *_) = first_steps([["--init-from", str(first)], []], tmp_path, monkeypatch)
+    saved = forward_pass(M.load_backbone(first), x, series)
     assert all(torch.equal(a, b) for a, b in zip(latents, saved, strict=True))
     assert not torch.equal(saved[0], saved[3])   # the teacher has its own weights in the save
     assert torch.equal(x, x_new)                 # the batch of step 1 is that of a run with no --init-from
+
+
+def test_the_first_pass_with_covariates_is_that_of_the_saved_model(corpus, tmp_path, monkeypatch):  # noqa: F811
+    """The first stage trains on synthetic rows, each a series of its own. In the second stage, the rows of a series
+    read each other. At seed 0, the first draw of step 1 gives 2 targets and their past covariate."""
+    train.main(FIRST + DEEP + ["--save-dir", str(tmp_path)])
+    save, (index, root) = tmp_path / "first_final.pth", corpus
+    (x, series, latents), = first_steps([DEEP + ["--seed", "0", "--data-index", index, "--data-root", root,
+                                                 "--init-from", str(save)]], tmp_path, monkeypatch)
+    assert series.inverse.tolist() == [0, 0, 0, 1, 2, 3, 4, 5]
+    assert series.roles[:3].tolist() == [data.ROLE_TARGET, data.ROLE_TARGET, data.ROLE_PAST_COV]
+    model = M.load_backbone(save)
+    saved = forward_pass(model, x, series)
+    assert all(torch.equal(a, b) for a, b in zip(latents, saved, strict=True))
+    # The variate attention is active: another covariate changes the latents of its 2 targets, and of no other series.
+    x[2] = -x[2]
+    changed = forward_pass(model, x, series)
+    for i in (0, 2, 3):      # h of the student, the query tokens, h of the teacher
+        assert ((changed[i] - saved[i]).abs().amax(dim=(1, 2, 3)) > 1e-3).tolist() == [True] * 3 + [False] * 5
 
 
 def test_the_run_starts_at_step_0_with_a_new_adamw_new_rates_and_a_new_stream(first, adamw, tmp_path, monkeypatch):
@@ -116,12 +146,14 @@ def test_the_run_starts_at_step_0_with_a_new_adamw_new_rates_and_a_new_stream(fi
 
 # ----------------------------------------------------------------------------- the stop and the resume
 
-def test_a_stop_and_a_resume_give_the_rates_and_the_weights_of_a_run_with_no_stop(first, adamw, tmp_path, monkeypatch):
-    """The stop is after the save of step 2, in the warmup. A resumed run reads new rows from its position (README.md,
-    Saves and resume). Here the rows of each step come from the position of the step, thus the 2 runs read the same
-    rows. Each save of the new run holds the file of --init-from, also after the resume. A run with no --init-from holds
-    None."""
-    batches, save = data.batches, train.save
+def test_a_restart_gives_the_rates_and_the_weights_of_a_run_with_no_stop(first, adamw, tmp_path, monkeypatch):
+    """The stop is after the save of step 2, in the warmup. The first restart is that of the run scripts: the same flags
+    and --resume <save>. The second restart has no --init-from. The file of --init-from does not exist at a restart:
+    the run reads the weights of its save only. Each save of the run records this file, also after a restart.
+
+    A resumed run reads new rows from its position (README.md, Saves and resume). Here the rows of each step come from
+    the position of the step, thus all the runs read the same rows."""
+    batches, save, init = data.batches, train.save, str(shutil.copy(first, tmp_path / "init_0k.pth"))
 
     def rows_of_the_position(*args, position, **kwargs):
         while True:
@@ -132,44 +164,60 @@ def test_a_stop_and_a_resume_give_the_rates_and_the_weights_of_a_run_with_no_sto
         save(*args)
         raise Stop
     monkeypatch.setattr(data, "batches", rows_of_the_position)
-    start = SECOND + ["--init-from", str(first), "--save-at", "2", "--save-dir"]
-    train.main(start + [str(tmp_path / "whole")])
+    flags, parts = SECOND + ["--init-from", init, "--save-at", "2"], tmp_path / "parts"
+    train.main(flags + ["--save-dir", str(tmp_path / "whole")])
     whole = adamw[:]
+    assert [lr for lr, _ in whole] == pytest.approx(RATES)
     adamw.clear()
-    parts = tmp_path / "parts"
     with monkeypatch.context() as patch, pytest.raises(Stop):
         patch.setattr(train, "save", save_and_stop)
-        train.main(start + [str(parts)])
+        train.main(flags + ["--save-dir", str(parts)])
     assert len(adamw) == 2
-    train.main(SECOND + ["--resume", str(parts / "second_0k.pth"), "--save-dir", str(parts)])
-    assert adamw == whole and [lr for lr, _ in whole] == pytest.approx(RATES)
-    ends = [tmp_path / "whole" / "second_final", parts / "second_r2_final"]
-    a, b = (load(f"{end}.pth") for end in ends)
-    assert a.keys() == b.keys() and all(torch.equal(a[k], b[k]) for k in a)
-    a, b = (load(f"{end}_optimizer.pth")["optimizer_state_dict"]["state"] for end in ends)
-    assert a.keys() == b.keys() and all(torch.equal(a[i][k], b[i][k]) for i in a for k in a[i])
-    for name in ("whole/second_0k", "whole/second_final", "parts/second_0k", "parts/second_r2_final"):
-        assert load(tmp_path / f"{name}_optimizer.pth")["init_from"] == str(first)
+    Path(init).unlink()
+    for restart, name in ((flags, "second_r2"), (SECOND, "second_r3")):
+        del adamw[2:]
+        train.main(restart + ["--save-dir", str(parts), "--resume", str(parts / "second_0k.pth")])
+        assert adamw == whole
+        ends = [tmp_path / "whole" / "second_final", parts / f"{name}_final"]
+        a, b = (load(f"{end}.pth") for end in ends)
+        assert a.keys() == b.keys() and all(torch.equal(a[k], b[k]) for k in a)
+        a, b = (load(f"{end}_optimizer.pth")["optimizer_state_dict"]["state"] for end in ends)
+        assert a.keys() == b.keys() and all(torch.equal(a[i][k], b[i][k]) for i in a for k in a[i])
+    for name in ("whole/second_0k", "whole/second_final", "parts/second_0k", "parts/second_r2_final",
+                 "parts/second_r3_final"):
+        assert load(tmp_path / f"{name}_optimizer.pth")["init_from"] == init
     assert load(first.with_name("first_final_optimizer.pth"))["init_from"] is None
 
 
 # ----------------------------------------------------------------------------- the errors
 
-def test_init_from_refuses_a_resume(capsys):
-    with pytest.raises(SystemExit):
-        train.parse_args(["--init-from", "a_80k.pth", "--resume", "b_5k.pth"])
-    assert "--init-from starts a new run, and --resume continues a run" in capsys.readouterr().err
-
-
-def error_of_init(save, flags, folder, monkeypatch):
-    """The error of an --init-from that stops before the stream starts and before the run writes a file."""
+def error_of(flags, folder, monkeypatch):
+    """The error of a run that stops before the stream starts and before the run writes a file."""
     def stream(*args, **kwargs):
         raise AssertionError("the stream starts")
     monkeypatch.setattr(data, "batches", stream)
     with pytest.raises((SystemExit, RuntimeError)) as stop:
-        train.main(SECOND + flags.split() + ["--init-from", str(save), "--save-dir", str(folder)])
+        train.main(flags + ["--save-dir", str(folder)])
     assert not list(folder.iterdir())
     return str(stop.value)
+
+
+def error_of_init(save, flags, folder, monkeypatch):
+    return error_of(SECOND + flags.split() + ["--init-from", str(save)], folder, monkeypatch)
+
+
+@pytest.mark.parametrize("record, save_has", [
+    ({"init_from": "a_80k.pth"}, "a_80k.pth"),      # a run from another file
+    ({"init_from": None}, "(no record)"),           # a run with no --init-from
+    ({}, "(no record)")])                           # a save of the code before --init-from
+def test_a_resume_of_a_save_with_another_init_from_stops(record, save_has, first, tmp_path, monkeypatch):
+    save, folder = tmp_path / "s_0k.pth", tmp_path / "run"
+    folder.mkdir()
+    state = load(first.with_name("first_final_optimizer.pth"))
+    del state["init_from"]
+    torch.save({**state, **record}, tmp_path / "s_0k_optimizer.pth")
+    error = error_of(FIRST + ["--init-from", "b_80k.pth", "--resume", str(save)], folder, monkeypatch)
+    assert f"--resume {save}: the save has --init-from {save_has}, and the command has --init-from b_80k.pth." in error
 
 
 @pytest.mark.parametrize("flags, save_has, command_has", [

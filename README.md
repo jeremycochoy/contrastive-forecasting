@@ -145,6 +145,7 @@ python3 train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive c
 | `--schedule` | `constant` (`values`: `cosine`) | the rate after the warmup. `constant`: `--lr` at each step. `cosine`: a cosine from `--lr` to 0 at the last step. `linear` (D2Z): a linear decay from `--lr` to 0 at the last step ([below](#the-linear-decay-of-the-rate)) |
 | `--run-name`, `--save-dir`, `--save-every`, `--save-at`, `--log-every`, `--resume` | | the run |
 | `--init-from` | | a save `<run>_<k>k.pth`: a new run starts at step 0 from all its weights ([below](#a-second-stage-from-a-save)) |
+| `--reseed-gpu` | off | a `--resume` starts the generator of the GPU again from `--seed`. Without the flag, the generator continues from its state in the save ([below](#saves-and-resume)) |
 
 `--loss values` is the value-space baseline of the paper: 5 patch sizes (8 to 128) with a value head
 each, the pinball loss at each rollout depth, fp32, no muP, a gradient clip of 1, and a guard that
@@ -367,13 +368,27 @@ The limits:
 A run writes `<run>_losses.csv`, `<run>_<k>k.pth` every `--save-every` steps and at `--save-at`
 (250, 1,000 and 166,000 by default), and `<run>_final.pth`. Each save has its `_optimizer.pth`: the
 optimizer, the step, `--schedule`, `--steps`, `--lr` and `--warmup`, the file of `--init-from`, the
-stream position and the generators. A stop on a NaN loss writes `<run>_EMERGENCY_<step>.pth`.
+stream position, and the generators of the CPU and of the GPU. A stop on a NaN loss writes
+`<run>_EMERGENCY_<step>.pth`.
 
 `--steps` is the length of the full run: the cosine, the linear decay and the EMA ramp follow it. A run in
 parts keeps the same flags and adds `--resume <run>_<k>k.pth`. The resumed run writes `<run>_r2_*`, and its stream
 reads new windows from its position. A run with 0 real rows has no stream. With `--mix timestral`, the
 count of its synthetic rows gives the position, thus a resumed run makes new synthetic rows. The
 synthetic seed of `--mix paper` has no position: a resumed run of this mix makes the same synthetic rows again.
+
+The generator of the GPU gives the sign flips, the mixup partners, the projections of SIGReg, and the masks of DropKey
+and dropout. Each save keeps the state of this generator, and a `--resume` continues from this state. A save of the code
+before `--reseed-gpu` does not have this state. Its resume starts the generator again from `--seed`, as each resume of
+that code did. The log of each resume on a GPU has one of these lines: `the GPU generator continues from the save`, or
+`the GPU generator starts again from --seed`.
+
+`--reseed-gpu` keeps the behavior of that code: the generator starts again from `--seed` at each start. A new run also
+accepts the flag, thus each start of a run can have the same flags:
+
+```bash
+python3 train.py --arch timestral --query-tokens --run-name <run> --resume checkpoints/<run>_50k.pth --reseed-gpu
+```
 
 When the save or the command has `--schedule linear`, the command must give the `--schedule`, `--steps`, `--lr`
 and `--warmup` of the save. If not, the run stops with an error before its first step. A save of the code before
@@ -390,8 +405,9 @@ records the file of `--init-from` (`init_from` in its `_optimizer.pth`).
 - The command must give the model flags of the save, for example `--heads`, `--window` and `--forecast-block`. If
   not, the run stops with an error before its first step, and the error gives the different flags. A save of our
   backbone does not show `--dropout` and `--dropkey`, thus the run does not check these 2 flags.
-- To continue the new run, keep its flags, remove `--init-from` and add `--resume <run>_<k>k.pth`. The 2 flags
-  together stop the run with an error.
+- To continue the new run, keep all its flags and add `--resume <run>_<k>k.pth`, as the run scripts do. The run then
+  reads the weights of this save only, not the file of `--init-from`. When the save records another `--init-from`, or
+  none, the run stops with an error that gives the 2 values. A `--resume` with no `--init-from` also continues the run.
 
 This example is the second stage of arm 3 of timestral-reproduction#25 with our model and our batch. It starts from
 the save of step 80,000 of the L_align run on synthetic rows only ([The data mix](#the-data-mix)). Then it trains
@@ -548,9 +564,13 @@ defaults and the paper commands.
 gives the rates of its example, and a resume that changes a linear decay stops with an error. It also trains runs
 with 2 stops, one of them in the warmup, and compares each rate with the rate of a run with no stop.
 `tests/test_init_from.py` checks `--init-from`: the first pass is that of the saved model, with its teacher, and the
-AdamW, the rates, the stream and the row counts are new. A run with a stop and a resume gives the rates and the
-weights of a run with no stop. A save of another model stops the run. It also checks the example of the second stage
-and the rows of its step.
+AdamW, the rates, the stream and the row counts are new. The first pass is also that of the saved model on the rows of
+a series with a covariate, with the variate attention. A restart with the same flags and `--resume` gives the rates and
+the weights of a run with no stop. A save of another model stops the run, and so does a `--resume` of a save with
+another `--init-from`. It also checks the example of the second stage and the rows of its step.
+`tests/test_gpu_generator.py` checks the generator of the GPU with no GPU: a generator of the CPU takes its place. A
+resume gives the draws and the weights of a run with no stop. With `--reseed-gpu`, or from a save with no state, the
+generator starts again from `--seed`.
 `tests/test_score.py` checks the terms of `summary.txt`.
 `tests/test_covariates.py` checks `--covariates` and `--rep-positive`: the rows of a draw (one
 series, one start, the roles), the padding rows, the share of the past covariate rows on the full
