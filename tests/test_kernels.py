@@ -80,30 +80,96 @@ def test_series_negatives(B, T, C, H, tau, dtype, rtol, grad_tol, monkeypatch):
         assert bool(torch.isinf(L.xs_lse(h[:, :-1], key, pad, tau))[pad[:, :-1]].all())
 
 
+def clustered(B, T, C, H, opposite, seed=0):
+    """(h, the teacher key, the padding) of latents near one direction u, a collapse: the cosine of 2 latents is about
+    0.99. The padding of latents(). ``opposite``: the latents of the odd rows are near -u. At tau 0.1, a key of the
+    other side then has the weight exp(score - the largest score) of about e^-20: 0 in float16."""
+    g = torch.Generator().manual_seed(seed)
+    u = F.normalize(torch.randn(H, generator=g, dtype=torch.float64), dim=0)
+    side = torch.ones(B, 1, 1, 1, dtype=torch.float64)
+    side[1::2] = -1.0 if opposite else 1.0
+    near = lambda: F.normalize(side * u + 0.1 * torch.randn(B, T, C, H, generator=g, dtype=torch.float64) / H ** 0.5,
+                               dim=-1)
+    h, key = near(), near()
+    return h.to(DEVICE), key.to(DEVICE), latents(B, T, C, 1)[2]
+
+
+def against_float64(fn, monkeypatch, *inputs):
+    """[(value, the gradient of the first input)] of fn: the fused kernels on float32 inputs, then the torch code in
+    float64."""
+    out = []
+    for mode, dtype in (("fused", torch.float32), ("torch", torch.float64)):
+        monkeypatch.setattr(L, "KERNELS", mode)
+        leaves = [t.to(dtype) if t.is_floating_point() else t for t in inputs]
+        leaves[0] = leaves[0].detach().clone().requires_grad_(True)
+        value = fn(*leaves)
+        weight = torch.randn(value.shape, generator=torch.Generator().manual_seed(1), dtype=torch.float64)
+        (torch.where(torch.isfinite(value), value, 0) * weight.to(DEVICE, dtype)).sum().backward()
+        out.append((value.detach().double(), leaves[0].grad.double()))
+    return out
+
+
+@pytest.mark.parametrize("opposite", [False, True])
+@pytest.mark.parametrize("tau", [0.1, 0.3])
+def test_series_negatives_of_latents_near_each_other(tau, opposite, monkeypatch):
+    """The float16 products against float64, with latents near each other (clustered): the log sum exp to 2e-4 of its
+    value and its gradient to 3e-3 of its norm, as for random latents (test_series_negatives). The gradient of L_rep to
+    1e-2 of its norm. The normalization of h keeps only the part of this gradient across the latents, about 0.1 of it
+    (their spread). The float16 sum of the keys has a rounding of at most 2^-11 of its value: thus the error is about
+    2.5e-3 on an RTX 4090, and about 1e-2 at the spread 0.02. The float32 products of torch give 1e-6."""
+    h, key, pad = clustered(6, 33, 1, 320, opposite)
+    series = lambda a, k, p: L.xs_lse(a, k, p, tau).masked_fill(p[:, :-1], L.NEG_INF)
+    (v1, g1), (v0, g0) = against_float64(series, monkeypatch, h[:, :-1], key, pad)
+    finite = torch.isfinite(v0)
+    assert torch.equal(torch.isfinite(v1), finite)
+    assert float(((v1 - v0)[finite] / v0[finite]).abs().max()) < 2e-4
+    assert rel(g1, g0) < 3e-3
+    (v1, g1), (v0, g0) = against_float64(lambda a, k, p: L.rep_loss(a, k, p, tau, negatives=("series",)), monkeypatch,
+                                         h, key, pad)
+    assert abs(float(v1 / v0) - 1) < 1e-4 and rel(g1, g0) < 1e-2
+
+
 def test_series_negatives_need_a_teacher_key():
     h, key, pad = latents(3, 9, 1, 64)
     with pytest.raises(ValueError, match="no gradient"):
         kernels.series_lse(h[:, :-1], key.requires_grad_(True), pad, 1.0)
 
 
+def direct_sums(s, step, knots, keep, g_re, g_im, dtype):
+    """(the sums of cos(s w), the sums of sin(s w), the gradient to s of (sums x g_re) + (sums x g_im)): the sum of each
+    knot w in torch, in ``dtype``."""
+    x = s.detach().to(dtype).requires_grad_(True)
+    angles = x.unsqueeze(-1) * (step * (torch.arange(knots, device=x.device, dtype=dtype) - knots // 2))
+    kept = keep[None, :, None]
+    re, im = (angles.cos() * kept).sum(1), (angles.sin() * kept).sum(1)
+    ((re * g_re.to(dtype)).sum() + (im * g_im.to(dtype)).sum()).backward()
+    return re.detach(), im.detach(), x.grad
+
+
+@pytest.mark.parametrize("values", ["random", "sigreg"])
 @pytest.mark.parametrize("knots", [17, 5])
-def test_the_sums_of_sigreg(knots):
-    """The sums and their gradient against the direct sums in float64, with dropped columns. The angles go up to 25:
-    the kernel makes the cosine of each knot from the knot before it, and the float32 rounding stays."""
+def test_the_sums_of_sigreg(knots, values):
+    """The sums and their gradient against the direct sums in float64, with dropped columns. The error of each one is
+    at most 3 times that of the direct sums in float32 (the torch code): the kernel makes the cosine of each knot from
+    the knot before it, and the float32 rounding stays. The worst factor of 10 seeds is 2.4. No error is relative to
+    the sums: the knot 0 holds the count of the columns. "random": angles up to 25. "sigreg": the values and the knots
+    of loss.sigreg at width 320. The sums of the outer knots and the sine sums cancel there: about sqrt(N) of the N
+    terms."""
     g = torch.Generator().manual_seed(3)
-    s = (2.0 * torch.randn(6, 1500, generator=g)).to(DEVICE).requires_grad_(True)
+    if values == "random":
+        s, step = 2.0 * torch.randn(6, 1500, generator=g), 0.4
+    else:
+        sigma = 320 ** -0.5
+        s, step = sigma * torch.randn(6, 1500, generator=g), 2 * (6.0 / sigma) / (knots - 1)
+    s = s.to(DEVICE).requires_grad_(True)
     keep = (torch.rand(1500, generator=g) < 0.8).to(DEVICE)
     g_re, g_im = (torch.randn(6, knots, generator=g).to(DEVICE) for _ in range(2))
-    step = 0.4
     re, im = kernels.ecf(s, step, knots, keep)
     ((re * g_re).sum() + (im * g_im).sum()).backward()
-    x = s.detach().double().requires_grad_(True)
-    angles = x.unsqueeze(-1) * (step * (torch.arange(knots, device=x.device) - knots // 2))
-    kept = keep[None, :, None]
-    re64, im64 = (angles.cos() * kept).sum(1), (angles.sin() * kept).sum(1)
-    ((re64 * g_re).sum() + (im64 * g_im).sum()).backward()
-    for a, b, size in ((re, re64, re64), (im, im64, re64), (s.grad, x.grad, x.grad)):
-        assert float((a.double() - b).norm()) <= 2e-6 * float(size.norm())
+    exact = direct_sums(s, step, knots, keep, g_re, g_im, torch.float64)
+    for a, b, c in zip((re.detach(), im.detach(), s.grad), direct_sums(s, step, knots, keep, g_re, g_im, torch.float32),
+                       exact):
+        assert float((a.double() - c).norm()) <= 3 * float((b.double() - c).norm())
     assert float(s.grad[:, ~keep].abs().sum()) == 0.0
 
 
