@@ -485,7 +485,9 @@ the window of the backbone: 1,024 values, or the `--window` of a Timestral backb
 head decode only the latents with a target value that the loss reads. The other latents add 0 to the loss and to its
 gradient. With `--covariates` at 8,192 values, the loss reads about 58 % of the latents of a step. On a GPU, the run
 sets `expandable_segments` in the memory cache of torch: the count of the latents changes at each step, and with fixed
-segments the cache grew from 18 to 30 GB in 2,000 steps.
+segments the cache grew from 18 to 30 GB in 2,000 steps. On an RTX 5090, a resblock head step with `--covariates` at
+256 rows of 8,192 values takes 153 ms in place of 227 ms (6.5 steps a second), with 10.7 GB in place of 14.7 GB of
+allocated memory (`reports/2026-12-01_timestral_backbone/results/head_speed/`).
 
 | Flag | Default | Effect | Limits | Example |
 |---|---|---|---|---|
@@ -624,7 +626,7 @@ the run refuses `--covariates`.
 GPU in its forward and backward, the same forecast blocks, the same values in the losses CSV, a
 compiled layer that changes the numbers less than the bf16 rounding, no gradient checkpoint around the
 compiled layers, and a compiled head that changes them less than the TF32 rounding of the head. The compiled head reads
-2 counts of latents with one compile. The check of no wait also runs on the
+2 counts of latents with one compile, and a head run takes segments that grow in the memory cache of torch. The check of no wait also runs on the
 contrastive loss and the parts of its losses CSV, with and without the representation pair.
 `tests/test_kernels.py` checks the fused kernels against the torch code, also in a whole step: the values, the gradients,
 and no wait for the GPU in the forward and the backward of the losses. It also checks the frozen passes of a head step

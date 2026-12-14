@@ -1,0 +1,37 @@
+## The gate: 3 runs of each code with the same 3 inits: no noise, and a relative noise of 1e-4 in each weight of the head (seeds 1 and 2)
+reference old: 2001 steps, compared on 2001 steps, blocks of 200
+old_n1: steps with the same loss 3 of 2001, relative difference median 6.74e-04, largest 3.50e-02
+old_n2: steps with the same loss 0 of 2001, relative difference median 8.17e-04, largest 3.61e-02
+new: steps with the same loss 6 of 2001, relative difference median 7.49e-04, largest 3.71e-02
+new_n1: steps with the same loss 0 of 2001, relative difference median 6.71e-04, largest 3.93e-02
+new_n2: steps with the same loss 1 of 2001, relative difference median 9.30e-04, largest 3.54e-02
+block         old     old_n1 diff     old_n2 diff        new diff     new_n1 diff     new_n2 diff
+    1-200   0.208055 +4.35e-07  -7.85e-07  -9.50e-08  +8.59e-07  -8.66e-07   old code -7.85e-07 to +4.35e-07, mean of the new runs -3.40e-08, Welch t +0.1
+  201-400   0.176398 +6.97e-06  +5.89e-05  +2.07e-06  -1.06e-05  +5.91e-05   old code +0.00e+00 to +5.89e-05, mean of the new runs +1.69e-05, Welch t -0.2
+  401-600   0.169995 -1.26e-04  -2.71e-04  -1.53e-04  -2.54e-04  -2.10e-04   old code -2.71e-04 to +0.00e+00, mean of the new runs -2.05e-04, Welch t -0.9
+  601-800   0.168187 +2.65e-04  +3.13e-04  +1.07e-04  +8.32e-06  +2.56e-04   old code +0.00e+00 to +3.13e-04, mean of the new runs +1.24e-04, Welch t -0.6
+  801-1000  0.165134 -7.79e-06  +1.61e-06  -7.01e-05  -1.87e-04  +4.07e-05   old code -7.79e-06 to +1.61e-06, mean of the new runs -7.23e-05, Welch t -1.1
+ 1001-1200  0.165394 -1.15e-04  -7.85e-05  +9.03e-05  +7.19e-05  -1.97e-04   old code -1.15e-04 to +0.00e+00, mean of the new runs -1.15e-05, Welch t +0.5
+ 1201-1400  0.164002 -3.96e-05  +1.41e-04  +7.78e-05  +7.25e-05  +9.71e-05   old code -3.96e-05 to +1.41e-04, mean of the new runs +8.25e-05, Welch t +0.9
+ 1401-1600  0.163911 +2.93e-05  +5.69e-05  +1.80e-05  +2.49e-05  +2.75e-04   old code +0.00e+00 to +5.69e-05, mean of the new runs +1.06e-04, Welch t +0.9
+ 1601-1800  0.163074 +1.92e-05  +2.26e-05  -1.33e-06  +2.10e-05  +3.31e-05   old code +0.00e+00 to +2.26e-05, mean of the new runs +1.76e-05, Welch t +0.3
+ 1801-2000  0.161590 +8.02e-06  +3.45e-05  +1.48e-05  +9.56e-06  +4.38e-05   old code +0.00e+00 to +3.45e-05, mean of the new runs +2.27e-05, Welch t +0.6
+the mean of the new runs is inside the spread of the old code in 8 of 10 blocks
+
+## The same command 2 times, and the old code with --compile false; then the code of change 3 (8acdbf9e, its run beside a score)
+reference old: 2001 steps, compared on 2001 steps, blocks of 200
+old2: steps with the same loss 2001 of 2001, relative difference median 0.00e+00, largest 0.00e+00
+old_eager: steps with the same loss 6 of 2001, relative difference median 6.14e-04, largest 3.05e-02
+new_c3: steps with the same loss 5 of 2001, relative difference median 9.55e-04, largest 5.57e-02
+block         old       old2 diff  old_eager diff     new_c3 diff
+    1-200   0.208055 +0.00e+00  +5.36e-08  +7.53e-09   old code +0.00e+00 to +5.36e-08, mean of the new runs +7.53e-09
+  201-400   0.176398 +0.00e+00  +3.43e-06  -4.92e-06   old code +0.00e+00 to +3.43e-06, mean of the new runs -4.92e-06
+  401-600   0.169995 +0.00e+00  -3.16e-05  -1.14e-04   old code -3.16e-05 to +0.00e+00, mean of the new runs -1.14e-04
+  601-800   0.168187 +0.00e+00  +3.24e-05  +2.05e-04   old code +0.00e+00 to +3.24e-05, mean of the new runs +2.05e-04
+  801-1000  0.165134 +0.00e+00  +1.72e-04  +1.22e-04   old code +0.00e+00 to +1.72e-04, mean of the new runs +1.22e-04
+ 1001-1200  0.165394 +0.00e+00  +8.85e-05  -5.72e-06   old code +0.00e+00 to +8.85e-05, mean of the new runs -5.72e-06
+ 1201-1400  0.164002 +0.00e+00  +2.08e-05  +6.61e-04   old code +0.00e+00 to +2.08e-05, mean of the new runs +6.61e-04
+ 1401-1600  0.163911 +0.00e+00  -3.10e-05  +5.66e-05   old code -3.10e-05 to +0.00e+00, mean of the new runs +5.66e-05
+ 1601-1800  0.163074 +0.00e+00  -5.05e-06  +7.27e-05   old code -5.05e-06 to +0.00e+00, mean of the new runs +7.27e-05
+ 1801-2000  0.161590 +0.00e+00  +1.52e-05  +9.54e-05   old code +0.00e+00 to +1.52e-05, mean of the new runs +9.54e-05
+the mean of the new runs is inside the spread of the old code in 2 of 10 blocks
