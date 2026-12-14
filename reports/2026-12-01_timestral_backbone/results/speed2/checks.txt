@@ -3,7 +3,8 @@
 # The code before the changes: 23c34233 (the next commits of the branch change no code). The changes, one commit
 # each: 2c5a496a (1, rank 6), f6970828 (2, rank 2), 8b883141 (3, rank 5), 30dda075 (4, ranks 3 and 7), 72ee8cb5 (5,
 # rank 4). The gates ran copies of the code of the changes (c1 .. c5). The changes 1 to 3 have the same code as the
-# commits. For 4 and 5, bits.txt gives the same numbers.
+# commits. For 4 and 5, bits.txt gives the same float32 gradients to 5.4e-7 (the mean of 8 batches): the noise of
+# gate 1.
 # GPU: the RTX 5090 of cf-513u (vast 65826754), torch 2.9.1+cu130, Triton 3.5.1. cf-513s left before this round.
 # A copy of GiftEvalPretrain ran on this box until 14:46:31 UTC. The gates, the pair runs, the spread with the noise 1e-7
 # and the first step time (the code before the changes, L_align on synthetic rows) ran during the copy. After the copy,
@@ -33,14 +34,16 @@ the full set: 11,628 and 11,708 MiB allocated.
 ## Gate 1, the equations (gates.py: gates.txt, gates.json)
 One step on each of 8 batches of 96 rows from the save, with fixed random draws. Float32 layers, and float32 (IEEE)
 products in the kernels: |after - before| / |before| over all the gradients. The L_align and contrastive setups read no
-covariates, thus change 1 changes no number there: a float32 step of one code gives 3e-7 to 6e-7. Change 3 alone gives
-3.1e-7 to 4.8e-7 (the mean of 8 batches). This is the noise of the gate. The limit is 1e-4, the gradient tolerance of
-tests/test_kernels.py. The largest value is 5.6e-6 (change 4: the attention kernels sum in another order).
+covariates, thus change 1 changes no number there: a float32 step of one code gives 0 to 6e-7 (bits.txt). Change 3
+alone gives 3.1e-7 to 4.8e-7 (the mean of 8 batches). These values are in the noise of the gate. The limit is
+1e-4, the gradient tolerance of tests/test_kernels.py. The largest value is 5.6e-6 (change 4: the attention kernels sum
+in another order).
 
 ## Gate 2, the precision (gates.py)
 |code - fp32| / |fp32| over all the gradients, the mean of 8 batches: the code as it trains (bf16 layers) against the code
 before the changes in float32. The limit is 1.1 times the value of the code before the changes. The largest ratio is
-1.038: change 1 in the contrastive setup, where it changes no number. Thus 2 runs of one bf16 code differ by about 4 %.
+1.038: change 1 in the contrastive setup, where it changes no number. Thus the gate 2 value of one bf16 code can change
+by about 4 % from one run to the next.
 
 ## The term check of the negatives (negatives_term.py: term.json)
 The unit latents that the loss gives to the kernel of the series negatives, in one step of 256 rows from the save. The
@@ -56,10 +59,11 @@ a second in the log of train.py, during the copy: 0.99 -> 2.00, 0.95 -> 2.34, 0.
 The control (pair/<setup>_control.txt): the old code from the save with a relative noise of 1e-7 in each weight gives
 1.9e-4, 5.2e-4 and 1.8e-6. The spread (pair_spread.py, pair/<setup>_spread.txt): 4 more runs of the new code with other
 noise of 1e-7. In the last block with real rows, the 2 old runs are above the 5 new runs (+4.5 standard errors).
-But one step of the 2 codes moves the weights by about 4e-4 of their size, thus a noise of 1e-7 is too small for a
-control. With a noise of 1e-4 (pair/real_spread_1e-4.txt), the 3 runs of each code with real rows overlap in the blocks
-2 to 6. Old - new over its standard error: +2.6, +1.2, +0.2, +1.6, -0.1 and -0.3 (the loss). In the first block, the old
-runs are higher by 1.6e-5 to 4.5e-5 of the loss.
+But one step of the 2 codes moves the weights apart by about 4e-4 of their size. Thus a noise of 1e-7 is too small for
+a control. The docstring of pair_spread.py gives the 4e-4: no result file records it. With a noise of 1e-4
+(pair/real_spread_1e-4.txt), the 3 runs of each code with real rows overlap in the blocks 2 to 6. Old - new over its
+standard error: +2.6, +1.2, +0.2, +1.6, -0.1 and -0.3 (the loss). In the first block, the old runs are higher by 1.6e-5
+to 4.5e-5 of the loss.
 
 ## The heads and the scores (bits.txt)
 A float32 pass with no covariates keeps its bits. With covariates, change 1 moves a pass by 3e-7 to 6e-7 on a GPU.
@@ -71,9 +75,10 @@ Timestral backbone and the covariates.
 
 ## Round 2: gate 3 with no added noise (pair_repeat.py: repeat/)
 The brief: orchestrator/implement_speed_r2_brief.md. Each code resumes the save of each setup 2 times (L_align: 3
-times), with the same weights and the same rows: 300 steps of 48 rows on an RTX 4090 of elisa. 2 runs of one code move
-apart from step 1 (old) or from step 2 (new): the GPU sums in another order from one run to the next. The largest
-difference of the mean total loss of a block of 50 steps, over the loss (the total loss only):
+times), with the same weights and the same rows: 300 steps of 48 rows on an RTX 4090 of elisa. With L_align, 2 runs of
+one code move apart from step 1 (old) or from step 2 (new). In the contrastive setup, 2 runs of each code move apart
+from step 2. The GPU sums in another order from one run to the next. The largest difference of the mean total loss of a
+block of 50 steps, over the loss (the total loss only):
 | Setup | old 1 - old 2 | new 1 - new 2 | old - new (the means of the runs) | Welch t of old - new |
 |---|---|---|---|---|
 | L_align, synthetic rows (3 + 3 runs) | 1.4e-3 | 6.4e-4 | 6.7e-4 | -0.7 to +2.3 |
@@ -106,9 +111,8 @@ Round 3 (orchestrator/implement_speed_r3_brief.md) checks each term and each blo
     the gradients of the 2 codes agree to 5.4e-6 (gate 1).
   From step 2, the gap of one step between the 2 codes is about the gap between 2 runs of one code.
 - Thus the evidence is weak. Each code ran 2 times (synthetic rows: 3 times), so the spread of a block comes from 1
-  difference (2). The Welch t then has 2 degrees of freedom or less (4): |t| > 4.3 (2.8) has a chance of 5 % or more
-  in each block, and the 3 tables have 84 blocks. These runs can show only a difference above the spread of 2 runs of
-  one code: up to 1.4e-3, 6.9e-3 and 2.6e-5 of the loss.
+  difference (2). The Welch t then has 1 to 2 degrees of freedom (2 to 4). These runs can show only a difference
+  above the spread of 2 runs of one code: up to 1.4e-3, 6.9e-3 and 2.6e-5 of the loss.
 
 ## Round 2: the series negatives where the latents collapse (collapse_precision.py: collapse/)
 The error of the gradient of L_rep against float64, for unit latents near one direction (the cosine of 2 latents is about
@@ -128,9 +132,11 @@ The save: timestral_w8192_align_rep1c_cov_d2z80k_10k.pth from S3 (md5 = ETag), t
 batches_real.pt of the profile round. The CPU of elisa, with no GPU. The model of the save runs one step with the flags
 of the run and float32 layers. 3 paths then give L_rep (the constant positive, tau 1): torch in float64 (the
 reference), the float16 kernel of the run, and the TF32 kernel of the old code (a83d6312). The 2 kernels run in the
-interpreter of Triton with the GPU rounding of gpu_dots.py. TF32 drops the 13 low bits of each input. float16 rounds its
-sum after each 8 products. These 2 modes give the GPU errors of round 2 to 4 % (calibration.txt). The 3 paths share
-the layers and the other terms, thus the errors come from the kernels only.
+interpreter of Triton with the GPU rounding of gpu_dots.py. TF32 drops the 13 low bits of each input ("truncate").
+float16 rounds its sum after each 8 products. These 2 modes give the norms of the gradient errors of the RTX 4090 of
+round 2 to 4 % (run_save/calibration.txt). The 4 % is correct for these norms only. The float16 errors of the L_rep
+values have larger differences: for example 2.6e-7 against 1.1e-7 on the GPU (run_save/calibration.txt, line 15). The 3
+paths share the layers and the other terms, thus the errors come from the kernels only.
 The cosines of the series negatives (each real anchor h_t against each real teacher key of the other rows), on the 256
 rows of each batch:
 | Batch | Pairs | Mean | 99th percentile | Largest |
@@ -152,7 +158,11 @@ The gradient of L_rep is 2.8e-3 to 5.4e-3 of the total gradient. From the gradie
 the float16 error falls 4.8 to 5.8 times, and the TF32 error 1.0 to 1.2 times. Thus the float16 errors cancel in part in
 the sum over the anchors, and the TF32 errors do not (a bias). With 8 rows of batch 0: 2.5e-5 and 5.9e-4 (16 rows:
 2.0e-5 and 6.6e-4). The 5k save gives the same sizes (8 rows of batch 0: 2.1e-5 and 5.9e-4).
-The verdict: for this run, the float16 path is inside the limit of gate 2. Its error is 0.030 to 0.056 times that of
-the TF32 path of the code before the changes (the limit: 1.1 times), for the gradient of L_rep and of the total loss.
-The error of the total gradient from the negatives is 1.3e-7 or less, and the bf16 layers give about 2.4e-2 (gate 2).
-The rounding modes come from an RTX 4090. The run uses an RTX 5090, and this check did not measure its rounding.
+The verdict: the float16 / TF32 ratio of the L_rep gradient error (to the weights) changes with the TF32 rounding mode.
+- "truncate" (the model of the RTX 4090): 0.030 to 0.056 (the table above).
+- "nearest": 1.06, from the rerun of the implementation review (PR comment 7708901150) on 8 rows of batch 0. With
+  "truncate", these rows give 0.043.
+This check runs the layers in float32 and measures the series kernel only. It is not gate 2 on the full bf16 step of
+this run. The rounding modes come from an RTX 4090. The TF32 mode and the float16 sum of the RTX 5090 of the run are not
+measured. In absolute terms, the float16 error of the total gradient is 1.3e-7 or less, and the bf16 layers give about
+2.4e-2 (gate 2).
