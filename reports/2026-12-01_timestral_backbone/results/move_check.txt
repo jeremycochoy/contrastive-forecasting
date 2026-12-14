@@ -14,8 +14,8 @@ missing: 8 items
 [DROPPED, reason: report review 125, item 1: 75k is no longer the last scored stop; the comment now gives the 120k scores] (code line) # results/timestral_w8192_align_rep1c_synth/start_record.txt). Its last scored stop, 75k, scores
 [DROPPED, reason: report review 125, item 1: the comment now gives the 120k scores, 0.8882 GM-MASE and 0.5981 GM-CRPS; the 75k scores stay in the findings] (code line) # 0.8733 GM-MASE and 0.5889 GM-CRPS at the full context of 8,192 values
 [DROPPED, reason: report review 125, item 1: the source of the comment is now stop_120k.md; stop_75k.md stays in the findings] (code line) # (results/timestral_w8192_align_rep1c_synth/stop_75k.md).
-[DROPPED, reason: the 25k stop of the run: the comment now gives the 25k scores, 0.8762 GM-MASE and 0.5969 GM-CRPS; the 10k values stay in the findings] (code line) # stop, 10k, scores 0.8650 GM-MASE and 0.5986 GM-CRPS at the full context of 8,192 values
-[DROPPED, reason: the 25k stop of the run: the source of the comment is now stop_25k.md; the 10k values stay in the findings] (code line) # (results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/stop_10k.md). Its heads run with
+[DROPPED, reason: a later stop of the run: the comment gives the scores of its last scored stop; the 10k values stay in the findings] (code line) # stop, 10k, scores 0.8650 GM-MASE and 0.5986 GM-CRPS at the full context of 8,192 values
+[DROPPED, reason: a later stop of the run: the source of the comment is the record of its last scored stop; the 10k values stay in the findings] (code line) # (results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/stop_10k.md). Its heads run with
 [DROPPED, reason: the results of 2026-12-13 extend this server row: the run cell now ends with 'to its 120k save, then destroyed (2026-12-13 18:35 UTC)'] (table row) | cf-513q (vast 65310250) | RTX 5090 | Mexico | 0.548 | 0.0026 | the synthetic-only run (`timestral_w8192_align_rep1c_synth`) from step 0 |
 
 unexplained: 0 items

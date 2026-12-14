@@ -42,12 +42,12 @@ KNOWN_DROPS = {
         "stop_120k.md; stop_75k.md stays in the findings",
     "# stop, 10k, scores 0.8650 GM-MASE and 0.5986 GM-CRPS "
     "at the full context of 8,192 values":
-        "the 25k stop of the run: the comment now gives the 25k scores, "
-        "0.8762 GM-MASE and 0.5969 GM-CRPS; the 10k values stay in the findings",
+        "a later stop of the run: the comment gives the scores of its last "
+        "scored stop; the 10k values stay in the findings",
     "# (results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/"
     "stop_10k.md). Its heads run with":
-        "the 25k stop of the run: the source of the comment is now "
-        "stop_25k.md; the 10k values stay in the findings",
+        "a later stop of the run: the source of the comment is the record "
+        "of its last scored stop; the 10k values stay in the findings",
 }
 
 
