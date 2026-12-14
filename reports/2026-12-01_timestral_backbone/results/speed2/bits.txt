@@ -2,7 +2,7 @@
 
 ## gates.py stores the gradients of each step. The commits 30dda075 (4) and 72ee8cb5 (5) against the code of the gates
 ## c4 and c5: other test cases, and the forecaster with no query tokens reads the Intervals. The 3 setups have query
-## tokens. A float32 step of the same code gives 0 to 6e-7 (gate 1), and a bf16 step is never the same bits.
+## tokens. A float32 step of the same code gives 0 to 5.4e-7 (gate 1), and a bf16 step is never the same bits.
 c4 against 30dda075:
 align fp32: the same bits of the gradients in 0 of 8 batches
 align bf16: the same bits of the gradients in 0 of 8 batches

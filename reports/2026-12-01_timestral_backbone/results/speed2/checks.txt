@@ -34,7 +34,7 @@ the full set: 11,628 and 11,708 MiB allocated.
 ## Gate 1, the equations (gates.py: gates.txt, gates.json)
 One step on each of 8 batches of 96 rows from the save, with fixed random draws. Float32 layers, and float32 (IEEE)
 products in the kernels: |after - before| / |before| over all the gradients. The L_align and contrastive setups read no
-covariates, thus change 1 changes no number there: a float32 step of one code gives 0 to 6e-7 (bits.txt). Change 3
+covariates, thus change 1 changes no number there: a float32 step of one code gives 0 to 5.4e-7 (bits.txt). Change 3
 alone gives 3.1e-7 to 4.8e-7 (the mean of 8 batches). These values are in the noise of the gate. The limit is
 1e-4, the gradient tolerance of tests/test_kernels.py. The largest value is 5.6e-6 (change 4: the attention kernels sum
 in another order).
@@ -77,7 +77,7 @@ Timestral backbone and the covariates.
 The brief: orchestrator/implement_speed_r2_brief.md. Each code resumes the save of each setup 2 times (L_align: 3
 times), with the same weights and the same rows: 300 steps of 48 rows on an RTX 4090 of elisa. With L_align, 2 runs of
 one code move apart from step 1 (old) or from step 2 (new). In the contrastive setup, 2 runs of each code move apart
-from step 2. The GPU sums in another order from one run to the next. The largest difference of the mean total loss of a
+from step 2 in the total loss. The GPU sums in another order from one run to the next. The largest difference of the mean total loss of a
 block of 50 steps, over the loss (the total loss only):
 | Setup | old 1 - old 2 | new 1 - new 2 | old - new (the means of the runs) | Welch t of old - new |
 |---|---|---|---|---|
@@ -160,7 +160,8 @@ the sum over the anchors, and the TF32 errors do not (a bias). With 8 rows of ba
 2.0e-5 and 6.6e-4). The 5k save gives the same sizes (8 rows of batch 0: 2.1e-5 and 5.9e-4).
 The verdict: the float16 / TF32 ratio of the L_rep gradient error (to the weights) changes with the TF32 rounding mode.
 - "truncate" (the model of the RTX 4090): 0.030 to 0.056 (the table above).
-- "nearest": 1.06, from the rerun of the implementation review (PR comment 7708901150) on 8 rows of batch 0. With
+- "nearest": 1.06, from the rerun of the implementation review (PR comment 7708901150) on 8 rows of batch 0. No
+  result file records it. With
   "truncate", these rows give 0.043.
 This check runs the layers in float32 and measures the series kernel only. It is not gate 2 on the full bf16 step of
 this run. The rounding modes come from an RTX 4090. The TF32 mode and the float16 sum of the RTX 5090 of the run are not
