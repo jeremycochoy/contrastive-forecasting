@@ -61,6 +61,11 @@ KNOWN_DROPS = {
     "(`timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth`) from step 0 |":
         "the run ended at 75k: the row now ends with 'to its 75k save, "
         "then destroyed (2026-12-14 12:39 UTC)'",
+    "# the stops 10k, 25k, 50k, 75k, 160k, 240k and 320k "
+    "(results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/run.env,":
+        "the run ended at 75k, so the later stops are only planned: the "
+        "comment now says 'the planned stops 10k, 25k, 50k, 75k, 160k, "
+        "240k and 320k'",
 }
 
 
