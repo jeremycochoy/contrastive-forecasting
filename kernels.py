@@ -403,6 +403,17 @@ if triton is not None:
 
 ATTENTION_BLOCK = (64, 32)        # the tokens and the keys of one tile of _attn_fwd and _attn_dq
 ATTENTION_KEY_BLOCK = (32, 32)    # the same of _attn_dkdv
+ATTENTION_HEAD_BYTES = 256        # the largest vector of a head for these tiles: bf16 at head size 128, float32 at 64
+
+
+def attention_tiles(q):
+    """(the tiles of _attn_fwd and _attn_dq, the tiles of _attn_dkdv) for the vectors of q. A vector of more than
+    ATTENTION_HEAD_BYTES (float32 at head size 128) halves each side. The larger tiles then need 106,752 to 139,264
+    bytes of shared memory, and an RTX 4090 or 5090 has 101,376. The halves need 51,328 to 67,584 bytes, about as
+    bf16 at head size 128."""
+    if q.shape[-1] * q.element_size() <= ATTENTION_HEAD_BYTES:
+        return ATTENTION_BLOCK, ATTENTION_KEY_BLOCK
+    return tuple(tuple(side // 2 for side in tile) for tile in (ATTENTION_BLOCK, ATTENTION_KEY_BLOCK))
 
 
 def attention_available(device, head):
@@ -416,7 +427,7 @@ def attention_op(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, start: torch
                  ) -> tuple[torch.Tensor, torch.Tensor]:
     """(the output of `attention`, the log of the sum of the weights of each token and head). One operation for
     torch.compile, with the operation attention_backward for its gradient."""
-    (N, R, H, D), S, (BM, BN) = q.shape, k.shape[1], ATTENTION_BLOCK
+    (N, R, H, D), S, ((BM, BN), _) = q.shape, k.shape[1], attention_tiles(q)
     o, lse = torch.empty((N, R, H, D), device=q.device, dtype=q.dtype), torch.empty((N, R, H), device=q.device)
     _attn_fwd[(triton.cdiv(R, BM), N, H)](q.contiguous(), k.contiguous(), v.contiguous(), start, first, c_end, o, lse,
                                           scale, S - R, S, NONE=NONE, H=H, D=D, BM=BM, BN=BN, num_warps=4)
@@ -432,10 +443,10 @@ def attention_backward_op(do: torch.Tensor, q: torch.Tensor, k: torch.Tensor, v:
     (N, R, H, D), S = q.shape, k.shape[1]
     q, k, v, o, do = (t.contiguous() for t in (q, k, v, o, do))
     dq, dk, dv, delta = torch.empty_like(q), torch.empty_like(k), torch.empty_like(v), torch.empty_like(lse)
-    BM, BN = ATTENTION_BLOCK
+    (BM, BN), key_tiles = attention_tiles(q)
     _attn_dq[(triton.cdiv(R, BM), N, H)](q, k, v, start, first, c_end, o, lse, do, delta, dq, scale, S - R, S, H=H, D=D,
                                          BM=BM, BN=BN, num_warps=4)
-    BM, BN = ATTENTION_KEY_BLOCK
+    BM, BN = key_tiles
     _attn_dkdv[(triton.cdiv(S, BN), N, H)](q, k, v, start, first, c_end, reach, lse, do, delta, dk, dv, scale, S - R,
                                            n_ctx, S, H=H, D=D, BM=BM, BN=BN, num_warps=4)
     return dq, dk, dv

@@ -156,11 +156,12 @@ def time_masks(N, T, queries):
     return TB.dhf_mask(anchor, active, valid).to(DEVICE), TB.intervals(*(t.to(DEVICE) for t in (valid, anchor, active)))
 
 
-@pytest.mark.parametrize("N, T, heads, head", [(4, 100, 2, 64), (3, 64, 1, 32), (3, 30, 3, 16)])
+@pytest.mark.parametrize("N, T, heads, head", [(4, 100, 2, 64), (3, 64, 1, 32), (3, 30, 3, 16), (3, 50, 1, 128)])
 @pytest.mark.parametrize("streams", ["context", "two", "queries only"])
 def test_attention(streams, N, T, heads, head):
     """kernels.attention against scaled_dot_product_attention with the mask: the output and the gradients of q, k and v.
-    In float32, they agree to the float32 rounding. In HALF, the kernel is as near to float32 as torch is."""
+    In float32, they agree to the float32 rounding. In HALF, the kernel is as near to float32 as torch is. With
+    float32 at head size 128, the kernels use smaller tiles (kernels.attention_tiles)."""
     mask, iv = time_masks(N, T, streams != "context")
     S, skip = mask.shape[-1], T if streams == "queries only" else 0
     g = torch.Generator().manual_seed(4)
