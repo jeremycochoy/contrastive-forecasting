@@ -1,0 +1,8 @@
+2026-12-14T15:28:39Z timestral_w4096_tau25_cw20_matched_norep_dk025: timestral_w4096_tau25_cw20_matched_norep_dk025_r2_110k: the pair on the box, each ETag = the S3 object; the run script resumes from it
+total 246084
+drwxr-xr-x 2 root root       148 Dec 14 15:28 .
+drwxrwxr-x 3 1000 1000       153 Dec 14 15:28 ..
+-rw-r--r-- 1 root root 107931261 Dec 14 15:28 timestral_w4096_tau25_cw20_matched_norep_dk025_r2_110k.pth
+-rw-r--r-- 1 root root 144053365 Dec 14 15:28 timestral_w4096_tau25_cw20_matched_norep_dk025_r2_110k_optimizer.pth
+a34b449c04848940b4148328a9853998  timestral_w4096_tau25_cw20_matched_norep_dk025_r2_110k.pth
+412b130281e605ffd85bd9389c648f0e  timestral_w4096_tau25_cw20_matched_norep_dk025_r2_110k_optimizer.pth

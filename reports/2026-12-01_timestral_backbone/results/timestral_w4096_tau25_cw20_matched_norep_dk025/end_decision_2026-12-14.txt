@@ -19,3 +19,6 @@ The decision of the orchestrator, 2026-12-14 about 15:08 UTC: no resume, the run
 If the user orders a resume: the 110k pair is in S3 (s3_pair_check_110k.txt: md5 = ETag, step 110000). The plan of the
   runner was a new RTX 5090 with the stops 125k, 150k and 166k, about 11 h and 9 USD (an offer in Poland, 0.601 USD/h,
   0.0013 USD/GB, on 2026-12-14 15:02 UTC). A resume starts the GPU generator from the seed a second time.
+The resume, the same day: the goal of the runner session is an order of the user, and the user did not change it. The
+  orchestrator agreed at about 15:12 UTC. The run resumed from its 110k save at 15:28:54 UTC on cf-513x
+  (resume_start_record_110k.txt).

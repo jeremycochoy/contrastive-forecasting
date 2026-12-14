@@ -190,3 +190,5 @@
 2026-12-11T21:23:17Z timestral_w4096_tau25_cw20_matched_norep_dk025: timestral_w4096_tau25_cw20_matched_norep_dk025_r2_110k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep_dk025/ckpt/timestral_w4096_tau25_cw20_matched_norep_dk025_r2_105k_optimizer.pth']
 2026-12-11T21:23:30Z poll: 10 scores, 5 heads on elisa, 51 S3 objects
 2026-12-11T21:31:35Z puller stopped by PID 2578511 (the order of the orchestrator: the DropKey 0.25 run ends at its 110k save)
+2026-12-14T15:29:04Z start: timestral_w4096_tau25_cw20_matched_norep_dk025 from cf-513x (65850995), stops 115 120 125 130 135 140 145 150 155 160 165 166, S3 args --card cf-513 --keep-optimizer 10,25,50,75,100,110,125,150,166 --every-save --folder checkpoints --heads --no-cleanup, a poll each 600 s, stop file /home/jupyter/cf_runs/cf-513/logs/stop_pull_timestral_w4096_tau25_cw20_matched_norep_dk025
+2026-12-14T15:29:23Z poll: 10 scores, 5 heads on elisa, 51 S3 objects

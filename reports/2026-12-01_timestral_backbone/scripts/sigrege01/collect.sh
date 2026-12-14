@@ -53,7 +53,10 @@ case "$RUN" in
     LOGS=("$CF"/logs/*cf-513j*.log "$CF"/logs/search_norep_*.log) ;;
   timestral_w4096_tau25_cw20_matched_norep_dk025) SAME=(); ALSO=(timestral_w4096_tau25_cw20_matched_norep)  # --dropkey 0.25, cf-513k
     # the resume from the 50k save on cf-513n (2026-12-11): its elisa logs, and its box logs in logs_cf-513n/
-    LOGS=("$CF"/logs/*cf-513k*.log "$CF"/logs/search_dk025_*.log "$CF"/resume_dk025/logs/*.log); export LOGS_DIR=logs_cf-513n ;;
+    LOGS=("$CF"/logs/*cf-513k*.log "$CF"/logs/search_dk025_*.log "$CF"/resume_dk025/logs/*.log "$CF"/resume_dk025_110k/logs/*.log)
+    # the resume from the 110k save on cf-513x (2026-12-14): its box logs in logs_cf-513x/. logs_cf-513n/ holds the
+    # box logs of cf-513n as committed (the puller of cf-513x writes the same file names to $CF/<run>/logs_box/)
+    export LOGS_DIR=logs_cf-513x ;;
   timestral_w4096_tau25_cw20_norep_dk025) SAME=(); ALSO=(timestral_w4096_tau25_cw20_matched_norep_dk025)  # default negatives, cf-513o
     LOGS=("$CF"/norep_dk025/logs/*.log) ;;
   timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth) SAME=(); ALSO=(); STOP_TABLE=0  # synthetic rows only, cf-513s
