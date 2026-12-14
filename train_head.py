@@ -381,12 +381,26 @@ def lr_scale(step, recipe, steps):
 
 # ----------------------------------------------------------------------------- the run
 
+# The flags of the rate of each step after the warmup of the head (lr_scale). Each save records them.
+RATE_FLAGS = ("schedule", "steps")
+
+
 def save(path, head, opt, step, args):
     """The head, then its optimizer state, its step, --schedule and --steps. A resume reads both files."""
     torch.save(head.state_dict(), path)
-    torch.save({"optimizer_state_dict": opt.state_dict(), "step": step, "schedule": args.schedule,
-                "steps": args.steps}, path[:-4] + "_optimizer.pth")
+    torch.save({"optimizer_state_dict": opt.state_dict(), "step": step, **{k: getattr(args, k) for k in RATE_FLAGS}},
+               path[:-4] + "_optimizer.pth")
     print(f"  -> saved {path}", flush=True)
+
+
+def check_resume(args, state):
+    """Stop a --resume with another --schedule or --steps than its save: the rates of the next steps would change. A
+    save of the code before --schedule has no record of these flags, and it resumes as before."""
+    changed = [k for k in RATE_FLAGS if k in state and state[k] != getattr(args, k)]
+    if changed:
+        text = lambda flags: " ".join(f"--{k} {flags[k]}" for k in changed)
+        raise SystemExit(f"--resume {args.resume}: the save has {text(state)}, and the command has {text(vars(args))}. "
+                         "Give the flags of the save, or start a new run with no --resume")
 
 
 def main(argv=None):
@@ -424,6 +438,7 @@ def main(argv=None):
     if args.resume:
         head.load_state_dict(torch.load(args.resume, map_location=device))
         state = torch.load(args.resume[:-4] + "_optimizer.pth", map_location=device, weights_only=False)
+        check_resume(args, state)
         opt.load_state_dict(state["optimizer_state_dict"])
         start = state["step"]
         print(f"resumed {args.resume} at step {start}")

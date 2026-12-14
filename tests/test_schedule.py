@@ -2,8 +2,10 @@
 the rate decreases on a straight line from --lr at the end of the warmup to 0 at the last step. Each save records
 --schedule, --steps, --lr and --warmup, and a --resume that changes a linear decay stops. The trainings run on the CPU:
 a small model on synthetic rows only, thus no test reads the Hub. The last tests check --schedule of train_head.py: a
-head with no flag keeps the rate of each step of before, and a head run reads the corpus of the tests."""
+head with no flag keeps the rate of each step of before, a head run reads the corpus of the tests, and a head --resume
+that changes --schedule or --steps stops."""
 import math
+import shutil
 import sys
 from pathlib import Path
 
@@ -235,3 +237,57 @@ def test_a_head_run_records_its_schedule(save_of, tmp_path, capsys):
     for name, step in (("h_0k", 3), ("h_final", 4)):
         state = torch.load(tmp_path / f"{name}_optimizer.pth", weights_only=False)
         assert [state[k] for k in ("step", "schedule", "steps")] == [step, "linear", 4]
+
+
+# The flags of the short head runs: the linear head reads the corpus of the tests.
+HEAD_RUN = ["--head", "linear", "--batch-size", "4", "--device", "cpu", "--run-name", "h"] + CORPUS
+
+
+def head_rates(backbone, flags, folder, resume=None):
+    """The rate of each AdamW step of a head run of train_head.main."""
+    seen = []
+    hook = register_optimizer_step_pre_hook(lambda opt, *_: seen.extend(g["lr"] for g in opt.param_groups))
+    try:
+        train_head.main(["--backbone", backbone, *flags.split(), "--save-dir", str(folder)] + HEAD_RUN
+                        + (["--resume", str(resume)] if resume else []))
+    finally:
+        hook.remove()
+    return seen
+
+
+@pytest.fixture(scope="module")
+def head_save(save_of, tmp_path_factory):
+    """(the backbone, the save of step 3 of a head run of 4 steps with linear, the same save with no record of
+    --schedule and --steps: a save of the code before --schedule)."""
+    folder, backbone = tmp_path_factory.mktemp("head"), str(save_of("constant"))
+    head_rates(backbone, "--schedule linear --steps 4 --save-every 3", folder)
+    shutil.copy(folder / "h_0k.pth", folder / "old_0k.pth")
+    state = torch.load(folder / "h_0k_optimizer.pth", weights_only=False)
+    torch.save({k: v for k, v in state.items() if k not in ("schedule", "steps")}, folder / "old_0k_optimizer.pth")
+    return backbone, folder / "h_0k.pth", folder / "old_0k.pth"
+
+
+@pytest.mark.parametrize("flags, save_has, command_has", [
+    ("--schedule cosine --steps 4", "--schedule linear", "--schedule cosine"),
+    ("--schedule linear --steps 8", "--steps 4", "--steps 8"),
+    ("--schedule constant --steps 6", "--schedule linear --steps 4", "--schedule constant --steps 6")])
+def test_a_head_resume_that_changes_its_rates_stops(flags, save_has, command_has, head_save, tmp_path):
+    backbone, save, _ = head_save
+    with pytest.raises(SystemExit) as stop:
+        head_rates(backbone, flags, tmp_path, save)
+    assert f"the save has {save_has}, and the command has {command_has}." in str(stop.value)
+    assert not list(tmp_path.iterdir())
+
+
+def test_a_head_resume_with_the_flags_of_its_save_continues_its_rates(head_save, tmp_path):
+    backbone, save, _ = head_save
+    assert head_rates(backbone, "--schedule linear --steps 4", tmp_path, save) == pytest.approx([2.5e-4])
+    state = torch.load(tmp_path / "h_final_optimizer.pth", weights_only=False)
+    assert [state[k] for k in ("step", "schedule", "steps")] == [4, "linear", 4]
+
+
+def test_a_head_save_with_no_record_resumes_as_before(head_save, tmp_path):
+    """The cosine of the linear head (no warmup) over 6 steps, at the steps 3 to 5 (from 0)."""
+    backbone, _, old = head_save
+    assert head_rates(backbone, "--schedule cosine --steps 6", tmp_path, old) == pytest.approx(
+        [5.5e-4, 3.25e-4, 1.6029e-4], rel=1e-4)
