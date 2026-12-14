@@ -242,9 +242,12 @@ def diagonal_below(mask, lag):
 
 def lag_mask(mask, n_ctx, lag):
     """[N, S]: True where token t can read the token t - ``lag`` of its own stream (timestral-reproduction conv.py,
-    lag_mask). ``mask`` [N, S, S], or its Intervals."""
+    lag_mask). ``mask`` [N, S, S], or its Intervals. A context token of the Intervals also reads its context keys
+    first .. c_end - 1: a blank latent of roll_out reads the keys before it (intervals)."""
     if isinstance(mask, Intervals):
-        return torch.arange(mask.start.shape[1], device=mask.start.device)[None] - lag >= mask.start
+        t = torch.arange(mask.start.shape[1], device=mask.start.device)[None]
+        blank = (t < mask.n_ctx) & (t - lag >= mask.first[:, None]) & (t - lag < mask.c_end)
+        return (t - lag >= mask.start) | blank
     if n_ctx is None or n_ctx == mask.shape[-1]:
         return diagonal_below(mask, lag)
     return torch.cat([diagonal_below(mask[:, :n_ctx, :n_ctx], lag), diagonal_below(mask[:, n_ctx:, n_ctx:], lag)],
@@ -337,22 +340,33 @@ class Intervals(NamedTuple):
     the keys start_i .. i of its own stream (``intervals``)."""
     start: torch.Tensor      # [N, S]
     first: torch.Tensor      # [N]
-    c_end: torch.Tensor      # [N, S]: 0 for a context token
+    c_end: torch.Tensor      # [N, S]: 0 for a context token before the end of the keys
     reach: torch.Tensor      # []: the longest interval start_i .. i of a query token
     n_ctx: int
 
 
+def key_run(valid):
+    """(first, end), each [N, 1]: the keys first .. end - 1 of each row of ``valid`` [N, T], one run of patches. A row
+    with no key gives first = end = T."""
+    first = (~valid.cummax(dim=1).values).sum(dim=1, keepdim=True)
+    return first, first + valid.sum(dim=1, keepdim=True)
+
+
 def intervals(valid, anchor=None, active=None):
-    """The Intervals of context_mask(valid), or of dhf_mask(anchor, active, valid). ``valid`` [N, T]: the keys from the
-    first real patch of each row on (key_validity)."""
+    """The Intervals of context_mask(valid), or of dhf_mask(anchor, active, valid). ``valid`` [N, T]: the keys, one run
+    of patches in each row (key_run). The keys go from the first real patch of a row on (key_validity). In roll_out,
+    the keys of a past covariate row stop at its blank latents after the context. A blank latent reads the keys, then
+    itself. The backward kernel of kernels.attention takes no blank latent, thus only a pass with no gradient can have
+    one."""
     N, T = valid.shape
     i = torch.arange(T, device=valid.device)[None]
-    first = (~valid).sum(dim=1, keepdim=True)
-    start, c_end, reach = torch.minimum(first, i), first.new_zeros(N, T), first.new_ones(())
+    first, end = key_run(valid)
+    blank = i >= end
+    start, c_end, reach = torch.where(blank, i, torch.minimum(first, i)), torch.where(blank, end, 0), first.new_ones(())
     if anchor is not None:
         block = torch.where(active, anchor.clamp(min=0), i)      # a query in no block reads itself only
         start = torch.cat([start, T + block], dim=1)
-        c_end = torch.cat([c_end, torch.where(active, anchor.clamp(min=0), 0)], dim=1)
+        c_end = torch.cat([c_end, torch.where(active, torch.minimum(anchor.clamp(min=0), end), 0)], dim=1)
         reach = (i - block).max() + 1
     return Intervals(start.int(), first[:, 0].int(), c_end.int(), reach.int(), T)
 
@@ -368,12 +382,12 @@ def forecast_mask(valid, k):
 
 def forecast_intervals(valid, k):
     """The Intervals of forecast_mask(valid, k): each query token reads the valid context keys, then the query tokens
-    from the first one to itself. For a pass with no gradient only: the backward kernel of kernels.attention reads the
-    keys of the masks of a training."""
+    from the first one to itself. ``valid``: as in intervals. For a pass with no gradient only: the backward kernel of
+    kernels.attention reads the keys of the masks of a training."""
     N, L = valid.shape
-    ctx = intervals(valid)
+    ctx, end = intervals(valid), key_run(valid)[1].int()
     queries = ctx.start.new_full((N, k), L)
-    return Intervals(torch.cat([ctx.start, queries], dim=1), ctx.first, torch.cat([ctx.c_end, queries], dim=1),
+    return Intervals(torch.cat([ctx.start, queries], dim=1), ctx.first, torch.cat([ctx.c_end, end.expand(N, k)], dim=1),
                      ctx.reach.new_full((), k), L)
 
 

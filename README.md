@@ -581,7 +581,8 @@ the left padding, the synthetic rows and one training step. Then it checks the r
 one B4 pass and the cut of the context.
 `tests/test_timestral_blocks.py` checks each block of Timestral against its definition, and that
 the attention runs a fused kernel on the CPU and on a GPU. It also checks the intervals of the time
-masks, and a layer that gives the outputs of the query tokens only. `tests/test_defaults.py` checks
+masks, and a layer that gives the outputs of the query tokens only. The check of the intervals also uses a past
+covariate row of the rollout. Its keys stop at its blank latents after the context. `tests/test_defaults.py` checks
 the defaults and the paper commands.
 `tests/test_schedule.py` checks `--schedule`: `constant` and `cosine` keep the rates of before `linear`, `linear`
 gives the rates of its example, and a resume that changes a linear decay stops with an error. It also trains runs
@@ -630,7 +631,8 @@ compiled layers, and a compiled head that changes them less than the TF32 roundi
 contrastive loss and the parts of its losses CSV, with and without the representation pair.
 `tests/test_kernels.py` checks the fused kernels against the torch code, also in a whole step: the values, the gradients,
 and no wait for the GPU in the forward and the backward of the losses. It also checks the frozen passes of a head step
-and of B4 with the fused attention, and a head step of `train_head.py` that runs it. It also checks the series negatives and the
+and of B4 with the fused attention, and a head step of `train_head.py` that runs it. The check of B4 also runs in
+`--mode multivariate`, with a past covariate row. It also checks the series negatives and the
 sums of SIGReg against float64: latents near each other at tau 0.1 and 0.3, and sums that cancel. The GPU tests do
 not run on a machine with no GPU. The first run on a machine compiles their kernels (about 1 minute). Later runs read the
 caches of Triton and of torch.compile. `TRITON_INTERPRET=1 CUDA_VISIBLE_DEVICES= python3 -m pytest

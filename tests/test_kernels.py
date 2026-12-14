@@ -258,16 +258,20 @@ def test_attention(streams, N, T, heads, head):
         assert rel(a, c) < 1.5 * rel(b, c)
 
 
+@pytest.mark.parametrize("blank", [False, True])
 @pytest.mark.parametrize("k", [1, 8])
 @pytest.mark.parametrize("queries_only", [False, True])
-def test_attention_of_a_forecast_block(k, queries_only):
+def test_attention_of_a_forecast_block(k, queries_only, blank):
     """kernels.attention with TB.forecast_intervals against scaled_dot_product_attention with TB.forecast_mask, in
     float32: the output of all tokens, or of the k query tokens only. The score has no gradient: the backward kernel
-    of kernels.attention reads the masks of a training only."""
+    of kernels.attention reads the masks of a training only. ``blank``: the keys of rows 0 to 2 stop before the last
+    patch, as the keys of a past covariate row of roll_out stop at its blank latents after the context."""
     g = torch.Generator().manual_seed(5)
     pad = torch.arange(40)[None] < torch.randint(0, 40, (4, 1), generator=g)
     pad[1], pad[-1] = False, True
     valid = TB.key_validity(pad)
+    if blank:
+        valid[:3] &= torch.arange(40)[None] < torch.tensor([[39], [20], [33]])
     mask, iv = TB.forecast_mask(valid, k).to(DEVICE), TB.forecast_intervals(valid.to(DEVICE), k)
     skip = 40 if queries_only else 0
     q, keys, v = (torch.randn(4, 40 + k, 2, 64, generator=g).to(DEVICE) for _ in range(3))
@@ -277,14 +281,15 @@ def test_attention_of_a_forecast_block(k, queries_only):
     assert rel(out, exact) < 5e-6
 
 
-def frozen_backbone():
-    """A small Timestral backbone with the query tokens (window 512, forecast blocks of 8 patches) in eval mode, with
-    random weights and float32 layers."""
+def frozen_backbone(query_tokens=True):
+    """A small Timestral backbone, with the query tokens or with none (window 512, forecast blocks of 8 patches), in
+    eval mode, with random weights and float32 layers."""
     torch.manual_seed(6)
     backbone = M.build_backbone(arch="timestral", width=64, heads=1, encoder_layers=2, forecaster_layers=2,
-                                query_tokens=True, block_size=8, window=32, dtype="fp32")
-    with torch.no_grad():
-        backbone.transformer.forecast_query.normal_()
+                                query_tokens=query_tokens, block_size=8, window=32, dtype="fp32")
+    if query_tokens:
+        with torch.no_grad():
+            backbone.transformer.forecast_query.normal_()
     return backbone.to(DEVICE).eval()
 
 
@@ -320,6 +325,28 @@ def test_the_frozen_passes_with_the_fused_kernels(monkeypatch):
     assert len(calls) == 2 + 2 + 2 + 2 * 2   # the encoder and the query pass, then the encoder and 2 passes of B4
     for a, b in zip(*out):
         assert rel(b, a) < 1e-5
+
+
+@pytest.mark.parametrize("query_tokens", [True, False])
+def test_the_multivariate_b4_with_the_fused_kernels(query_tokens, monkeypatch):
+    """B4 of score.py --mode multivariate, with the time attention of kernels.attention (M.fuse_frozen) against the
+    masks of torch, in float32. Row 1 is a past covariate of row 0, and it is blank after its context: from the second
+    pass on, the keys of row 1 stop before the end of the window. 3 forecast blocks of 8, 8 and 4 query tokens, or 20
+    passes of one latent with no query tokens (TimestralBackbone.roll_out). The forecasts of each row agree to the
+    float32 rounding."""
+    backbone, (x, series) = frozen_backbone(query_tokens), frozen_rows()
+    head = train_head.make_head("resblock", 64, TB.QUANTILES).to(DEVICE).eval()
+    out, calls, attention = [], [], kernels.attention
+    monkeypatch.setattr(kernels, "attention", lambda *a: calls.append(1) or attention(*a))
+    for fused in (False, True):
+        backbone.fused = False
+        if fused:
+            M.fuse_frozen(backbone, DEVICE)
+        assert backbone.fused == fused
+        out.append(score.Forecaster(backbone, head, 320, "H", torch.device(DEVICE)).b4(x, series))
+    assert len(calls) == 2 + 2 * (3 if query_tokens else 20)   # the encoder, then each pass of the forecaster
+    for row in range(5):
+        assert rel(torch.from_numpy(out[1][row]), torch.from_numpy(out[0][row])) < 1e-5
 
 
 def test_a_head_step_runs_the_fused_kernels(monkeypatch, tmp_path):
