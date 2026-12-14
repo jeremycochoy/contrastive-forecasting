@@ -1,7 +1,7 @@
-"""The fused kernels of kernels.py against the torch code (#513): the series negatives, the sums of SIGReg, and the
-losses that read them. The values and the gradients agree to the float32 rounding. The fused losses make no step wait
-for the GPU. The kernels need a GPU: on the CPU, the torch code runs, which test_numbers.py tests. With no GPU, the
-interpreter of Triton can run the kernels of these tests:
+"""The fused kernels of kernels.py against the torch code (#513): the series negatives, the sums of SIGReg, the time
+attention, and a step that uses them. The values and the gradients agree to the float32 rounding. The fused losses make
+no step wait for the GPU. The kernels need a GPU: on the CPU, the torch code runs, which test_numbers.py tests. With no
+GPU, the interpreter of Triton can run the kernels of these tests:
 
     TRITON_INTERPRET=1 CUDA_VISIBLE_DEVICES= python3 -m pytest tests/test_kernels.py
 """
@@ -15,10 +15,14 @@ import torch.nn.functional as F
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import kernels  # noqa: E402
 import loss as L  # noqa: E402
+import model as M  # noqa: E402
+import timestral_blocks as TB  # noqa: E402
+import train  # noqa: E402
 
 pytestmark = pytest.mark.skipif(not torch.cuda.is_available() and not kernels.INTERPRET,
                                 reason="the kernels need a GPU")
 DEVICE = "cpu" if kernels.INTERPRET else "cuda"
+HALF = torch.float16 if kernels.INTERPRET else torch.bfloat16     # the interpreter has no bf16
 
 
 @pytest.fixture(autouse=True)
@@ -136,6 +140,87 @@ def test_losses(loss, monkeypatch):
     (v0, g0), (v1, g1) = both(fn, monkeypatch, h, key, pad)
     torch.testing.assert_close(v1, v0, rtol=1e-5, atol=1e-6)
     assert rel(g1, g0) < 3e-3
+
+
+def time_masks(N, T, queries):
+    """(mask, intervals) of N rows of T patches with left padding, the last one of padding only: the context mask, or the
+    mask of the 2 streams with random forecast blocks of 1 to 9 patches. Row 1 has no padding."""
+    g = torch.Generator().manual_seed(2)
+    pad = torch.arange(T)[None] < torch.randint(0, T, (N, 1), generator=g)
+    pad[1], pad[-1] = False, True
+    valid = TB.key_validity(pad)
+    if not queries:
+        return TB.context_mask(valid).to(DEVICE), TB.intervals(valid.to(DEVICE))
+    anchor, active = TB.sample_blocks(TB.first_real(pad) + 1, T, 9, g)
+    active = TB.reading_queries(anchor, active, valid)
+    return TB.dhf_mask(anchor, active, valid).to(DEVICE), TB.intervals(*(t.to(DEVICE) for t in (valid, anchor, active)))
+
+
+@pytest.mark.parametrize("N, T, heads, head", [(4, 100, 2, 64), (3, 64, 1, 32), (3, 30, 3, 16)])
+@pytest.mark.parametrize("streams", ["context", "two", "queries only"])
+def test_attention(streams, N, T, heads, head):
+    """kernels.attention against scaled_dot_product_attention with the mask: the output and the gradients of q, k and v.
+    In float32, they agree to the float32 rounding. In HALF, the kernel is as near to float32 as torch is."""
+    mask, iv = time_masks(N, T, streams != "context")
+    S, skip = mask.shape[-1], T if streams == "queries only" else 0
+    g = torch.Generator().manual_seed(4)
+    qkv = [torch.randn(N, S, heads, head, generator=g).to(DEVICE) for _ in range(3)]
+    weight = torch.randn(N, S - skip, heads, head, generator=g).to(DEVICE)
+    qkv[0] = qkv[0][:, skip:]
+
+    def run(fused, dtype):
+        q, k, v = (t.to(dtype).requires_grad_(True) for t in qkv)
+        if fused:
+            out = kernels.attention(q, k, v, *iv)
+        else:
+            out = F.scaled_dot_product_attention(q.transpose(1, 2), k.transpose(1, 2), v.transpose(1, 2),
+                                                 attn_mask=mask[:, None, skip:]).transpose(1, 2)
+        return [t.float() for t in (out, *torch.autograd.grad(out, (q, k, v), weight.to(dtype)))]
+    exact = run(False, torch.float32)
+    for a, b in zip(run(True, torch.float32), exact):
+        assert rel(a, b) < 5e-6
+    for a, b, c in zip(run(True, HALF), run(False, HALF), exact):
+        assert rel(a, c) < 1.5 * rel(b, c)
+
+
+STEP = ["--arch", "timestral", "--width", "64", "--heads", "2", "--encoder-layers", "2", "--forecaster-layers", "2",
+        "--window", "512", "--batch-size", "5", "--compile", "false", "--device", DEVICE]
+
+
+@pytest.mark.parametrize("flags, layers", [
+    (["--query-tokens", "--covariates", "--rep-weight", "1", "--rep-positive", "constant"], 6),
+    (["--query-tokens", "--loss", "contrastive", "--forecast-negatives", "matched", "--representation-pair", "false",
+      "--tau", "2.5"], 6),
+    (["--query-tokens", "--dropkey", "0.3", "--qk-norm", "true"], 4),
+    (["--query-tokens", "--width", "40"], 0),
+    (["--horizons", "3"], 10)])
+def test_a_training_step_with_the_fused_kernels(flags, layers, monkeypatch):
+    """The loss and the gradients of a step with --kernels fused and with --kernels torch, with float32 layers and
+    float32 products in the kernels: they agree to 1e-4, as the kernels of the losses. Rows 1 and 2 have left padding,
+    and row 4 is padding only. ``layers``: the passes of a layer with the fused attention, 2 for the encoder of the
+    student, 2 for the teacher and 2 for each pass of the forecaster. The torch code runs the encoder of the student with
+    DropKey, which drops keys at random, and a head size of 20, which is no power of 2."""
+    monkeypatch.setattr(kernels, "SERIES_DTYPE", torch.float32)
+    x = 10.0 + torch.cumsum(torch.randn(5, 512, 1, generator=torch.Generator().manual_seed(0)), dim=1)
+    x[1, :70], x[2, :300], x[4] = 0.0, 0.0, 0.0
+    ids = torch.zeros(5, dtype=torch.long, device=DEVICE)
+    out, calls, attention = [], [], kernels.attention
+    monkeypatch.setattr(kernels, "attention", lambda *a: calls.append(1) or attention(*a))
+    for mode in ("torch", "fused"):
+        args = train.parse_args(STEP + flags + ["--kernels", mode])
+        args.precision = "fp32"
+        monkeypatch.setattr(L, "KERNELS", mode)
+        torch.manual_seed(0)
+        model, _ = train.build(args, torch.device(DEVICE))
+        series = M.Series(torch.tensor([0, 0, 1, 2, -1]), torch.tensor([0, 1, 0, 0, 0]),
+                          DEVICE) if args.covariates else None
+        torch.manual_seed(1)
+        loss, _, _ = train.latent_objective(model.train(), x.to(DEVICE), ids, ids, None, None, args, series)
+        assert len(calls) == (0 if mode == "torch" else layers)
+        loss.backward()
+        out.append((loss.detach(), torch.cat([p.grad.flatten() for p in model.parameters() if p.grad is not None])))
+    torch.testing.assert_close(out[1][0], out[0][0], rtol=1e-5, atol=0)
+    assert rel(out[1][1], out[0][1]) < 1e-4
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a GPU")

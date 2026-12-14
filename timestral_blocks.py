@@ -13,9 +13,13 @@ each window, [N, S, H] with S tokens.
   random forecast blocks of 1 to K patches tile the window (`sample_blocks`, `dhf_mask`).
 - The quantiles: the 21 levels of Timestral-5M, which cannot cross (`monotone_quantiles`).
 """
+from typing import NamedTuple
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+
+import kernels
 
 # config.json of mistralai/Timestral-5M: the quantile levels, the width factor of the quantiles, the norms, RoPE.
 QUANTILES = (0.01, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9,
@@ -78,7 +82,8 @@ class Attention(nn.Module):
     with no RoPE. With no variate mask, each channel of our rows is a series of its own (to_rows of
     timestral-reproduction), thus a variate attention reads its own row: its output is the gated value of the token.
     With a variate mask (--covariates, ``variate_mask``), it reads the rows of the mask. ``qk_norm``: our RMSNorm of
-    Q and K on each head."""
+    Q and K on each head. With the Intervals of the mask, the time attention runs kernels.attention, else
+    scaled_dot_product_attention."""
 
     def __init__(self, width, heads, is_time=True, qk_norm=False):
         super().__init__()
@@ -89,10 +94,11 @@ class Attention(nn.Module):
         self.q_norm = nn.RMSNorm(width // heads) if qk_norm else None
         self.k_norm = nn.RMSNorm(width // heads) if qk_norm else None
 
-    def forward(self, x, mask, cos, sin, scale=None, dropout=0.0):
-        """x [N, S, H], mask (True: can read) -> [N, S, H]. The time attention: mask [N, S, S]. The variate
-        attention: mask [S, N, N] (variate_mask), or None. The layout of wQKV is (q k v, head size, heads), as in the
-        weights of Timestral."""
+    def forward(self, x, mask, cos, sin, scale=None, dropout=0.0, skip=0):
+        """x [N, S, H], mask (True: can read) -> [N, S, H]. The time attention: mask [N, S, S], or its Intervals. The
+        variate attention: mask [S, N, N] (variate_mask), or None. The layout of wQKV is (q k v, head size, heads), as
+        in the weights of Timestral. ``skip``: the first tokens of the time attention with no output. They give their
+        keys and their values only, and the output is [N, S - skip, H]."""
         N, S, width = x.shape
         q, k, v = self.wQKV(x).reshape(N, S, 3, width // self.heads, self.heads).permute(2, 0, 1, 4, 3).unbind(0)
         if not self.is_time and mask is None:
@@ -104,13 +110,19 @@ class Attention(nn.Module):
         else:
             # A stride of 1 on the head size, as in Timestral (layers.py, Attention._qkv): the fused kernels of
             # scaled_dot_product_attention need it. Without it, the math kernel runs and keeps the attention weights.
-            q, k, v = q.contiguous(), k.contiguous(), v.contiguous()
+            q, k, v = q[:, skip:].contiguous(), k.contiguous(), v.contiguous()
             if self.q_norm is not None:
                 q, k = self.q_norm(q).to(v.dtype), self.k_norm(k).to(v.dtype)
-            q, k = rotate(q, cos, sin), rotate(k, cos, sin)
-            out = F.scaled_dot_product_attention(q.transpose(1, 2), k.transpose(1, 2), v.transpose(1, 2),
-                                                 attn_mask=mask[:, None], dropout_p=dropout, scale=scale)
-            out = out.transpose(1, 2).reshape(N, S, width)
+            q, k = rotate(q, cos[skip:], sin[skip:]), rotate(k, cos, sin)
+            if isinstance(mask, Intervals):
+                if dropout:
+                    raise ValueError("kernels.attention has no dropout: give the mask, not its Intervals")
+                out = kernels.attention(q, k, v, *mask, scale)
+            else:
+                out = F.scaled_dot_product_attention(q.transpose(1, 2), k.transpose(1, 2), v.transpose(1, 2),
+                                                     attn_mask=mask[:, None, skip:], dropout_p=dropout, scale=scale)
+                out = out.transpose(1, 2)
+            out, x = out.reshape(N, S - skip, width), x[:, skip:]
         return self.wO(out * self.gate(x).sigmoid())
 
 
@@ -183,10 +195,13 @@ class TimestralLayer(nn.Module):
         out = self.dropout(out)
         return out if self.branch_scale is None else out * self.branch_scale
 
-    def forward(self, x, mask, cos, sin, n_ctx=None, variate_mask=None):
-        """x [N, S, H], mask [N, S, S]. The first ``n_ctx`` tokens are the context stream, the others the query
-        stream (None: all are context). ``variate_mask`` [S, N, N] (variate_mask): the rows that the variate
-        attention reads at each token. None: each row is a series of its own."""
+    def forward(self, x, mask, cos, sin, n_ctx=None, variate_mask=None, queries_only=False):
+        """x [N, S, H], mask [N, S, S] or its Intervals. The first ``n_ctx`` tokens are the context stream, the others
+        the query stream (None: all are context). ``variate_mask`` [S, N, N] (variate_mask): the rows that the variate
+        attention reads at each token. None: each row is a series of its own. ``queries_only``: the output is that of
+        the query stream, [N, S - n_ctx, H]. The context tokens then give only the keys and the values that the query
+        tokens read."""
+        skip = n_ctx if queries_only else 0
         with torch.amp.autocast("cuda", enabled=False):
             x = x.float()
             for norm, attn in zip(self.attn_norms, self.attns):
@@ -195,7 +210,9 @@ class TimestralLayer(nn.Module):
                     y = masked_conv(x, self.time_conv.weight.float(), mask, n_ctx)
                 with autocast(self.dtype):
                     out = attn(norm(y), mask if attn.is_time else variate_mask, cos, sin, self.attn_scale,
-                               self.p if self.training else 0.0)
+                               self.p if self.training else 0.0, skip if attn.is_time else 0)
+                if attn.is_time and skip:      # the next branches read the query stream only
+                    x, variate_mask = x[:, skip:], None if variate_mask is None else variate_mask[skip:]
                 out = out.float()
                 if attn.is_time and self.attn_out_rms is not None:
                     out = self.attn_out_rms(out)
@@ -225,7 +242,9 @@ def diagonal_below(mask, lag):
 
 def lag_mask(mask, n_ctx, lag):
     """[N, S]: True where token t can read the token t - ``lag`` of its own stream (timestral-reproduction conv.py,
-    lag_mask)."""
+    lag_mask). ``mask`` [N, S, S], or its Intervals."""
+    if isinstance(mask, Intervals):
+        return torch.arange(mask.start.shape[1], device=mask.start.device)[None] - lag >= mask.start
     if n_ctx is None or n_ctx == mask.shape[-1]:
         return diagonal_below(mask, lag)
     return torch.cat([diagonal_below(mask[:, :n_ctx, :n_ctx], lag), diagonal_below(mask[:, n_ctx:, n_ctx:], lag)],
@@ -310,6 +329,32 @@ def dhf_mask(anchor, active, valid):
     query_query = (same & causal[None] & active[:, :, None] & active[:, None, :]) | eye[None]
     top = torch.cat([context_mask(valid), torch.zeros(N, T, T, dtype=torch.bool, device=active.device)], dim=2)
     return torch.cat([top, torch.cat([query_ctx, query_query], dim=2)], dim=1)
+
+
+class Intervals(NamedTuple):
+    """A time mask of N rows of S tokens as intervals of keys, for kernels.attention: the first ``n_ctx`` tokens are the
+    context stream, the others the query stream. Token i of row n reads the context keys first_n .. c_end_i - 1, then
+    the keys start_i .. i of its own stream (``intervals``)."""
+    start: torch.Tensor      # [N, S]
+    first: torch.Tensor      # [N]
+    c_end: torch.Tensor      # [N, S]: 0 for a context token
+    reach: torch.Tensor      # []: the longest interval start_i .. i of a query token
+    n_ctx: int
+
+
+def intervals(valid, anchor=None, active=None):
+    """The Intervals of context_mask(valid), or of dhf_mask(anchor, active, valid). ``valid`` [N, T]: the keys from the
+    first real patch of each row on (key_validity)."""
+    N, T = valid.shape
+    i = torch.arange(T, device=valid.device)[None]
+    first = (~valid).sum(dim=1, keepdim=True)
+    start, c_end, reach = torch.minimum(first, i), first.new_zeros(N, T), first.new_ones(())
+    if anchor is not None:
+        block = torch.where(active, anchor.clamp(min=0), i)      # a query in no block reads itself only
+        start = torch.cat([start, T + block], dim=1)
+        c_end = torch.cat([c_end, torch.where(active, anchor.clamp(min=0), 0)], dim=1)
+        reach = (i - block).max() + 1
+    return Intervals(start.int(), first[:, 0].int(), c_end.int(), reach.int(), T)
 
 
 def forecast_mask(valid, k):

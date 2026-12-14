@@ -92,6 +92,55 @@ def test_the_masks_of_the_query_tokens():
     assert torch.equal(forecast[6:, :6], valid.expand(2, 6)) and torch.equal(forecast[6:, 6:], torch.ones(2, 2).tril() > 0)
 
 
+def streams(rows=12, T=40, K=6, seed=9):
+    """(valid, anchor, active) of random rows: left padding of 0 to T patches, and forecast blocks of 1 to K patches.
+    The last 2 rows: the blocks of shifted_blocks, which start before patch 0, and a row of padding only. As with
+    --covariates, a block that reads no valid key is not active."""
+    g = torch.Generator().manual_seed(seed)
+    pads = torch.randint(0, T, (rows,), generator=g)
+    pads[0], pads[-1] = 0, T
+    valid = torch.arange(T)[None] >= pads[:, None]
+    anchor, active = TB.sample_blocks(torch.randint(1, T, (rows,), generator=g), T, K, g)
+    anchor[-2:], active[-2:] = TB.shifted_blocks(2, T, K, 2)
+    active[:-2] = TB.reading_queries(anchor[:-2], active[:-2], valid[:-2])
+    return valid, anchor, active
+
+
+@pytest.mark.parametrize("queries", [False, True])
+def test_the_intervals_are_those_of_the_masks(queries):
+    """TB.intervals gives the keys of context_mask and of dhf_mask, and lag_mask reads them in the 2 forms."""
+    valid, anchor, active = streams()
+    T = valid.shape[1]
+    mask = TB.dhf_mask(anchor, active, valid) if queries else TB.context_mask(valid)
+    iv = TB.intervals(valid, anchor, active) if queries else TB.intervals(valid)
+    S, n_ctx = mask.shape[-1], T if queries else None
+    i, j = torch.arange(S)[None, :, None], torch.arange(S)[None, None, :]
+    context = (j >= iv.first[:, None, None]) & (j < iv.c_end[:, :, None])
+    assert torch.equal(mask, context | ((j >= iv.start[:, :, None]) & (j <= i)))
+    assert iv.n_ctx == T and bool((i[:, :, 0] - iv.start)[:, T:].lt(iv.reach).all())
+    for lag in (1, 2):
+        assert torch.equal(TB.lag_mask(iv, n_ctx, lag), TB.lag_mask(mask, n_ctx, lag))
+
+
+@pytest.mark.parametrize("flags", [{}, dict(qk_norm=True, attn_out_norm=True), dict(variate=True)])
+def test_the_outputs_of_the_queries_only(flags):
+    """With queries_only, a layer gives the outputs of the query tokens, and the gradients of these outputs."""
+    torch.manual_seed(10)
+    layer = TB.TimestralLayer(32, 2, dtype="fp32", **flags).train()
+    valid, anchor, active = streams(rows=4)
+    T = valid.shape[1]
+    rows = torch.tensor([0, 0, 1, 1])
+    series = TB.variate_mask(rows, torch.zeros(4), valid, T, active) if flags.get("variate") else None
+    cos, sin = TB.Rotary(16).tables(torch.arange(T).repeat(2))
+    x, weight = torch.randn(4, 2 * T, 32, requires_grad=True), torch.randn(4, T, 32)
+    out = []
+    for only in (False, True):
+        y = layer(x, TB.dhf_mask(anchor, active, valid), cos, sin, T, series, only)[:, 0 if only else T:]
+        out.append([y] + list(torch.autograd.grad((y * weight).sum(), [x, *layer.parameters()])))
+    for a, b in zip(*out):
+        assert float((b - a).norm()) <= 1e-5 * float(a.norm())
+
+
 def test_the_blocks_tile_the_patches_after_the_start():
     torch.manual_seed(3)
     start = torch.tensor([1, 4, 9])

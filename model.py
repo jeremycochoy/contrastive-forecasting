@@ -643,6 +643,7 @@ class TimestralBackbone(Backbone):
         self.sphere_on = sphere
         if sphere:
             self.transformer.register_buffer("latent_sphere", torch.ones(()))
+        self.fused = False   # True: the time attention of a training step runs kernels.attention (train.build)
         self.register_buffer("arch_config", torch.tensor(list(json.dumps(config).encode()), dtype=torch.uint8))
 
     def student_parts(self):
@@ -681,14 +682,23 @@ class TimestralBackbone(Backbone):
         B, T, C, H = e.shape
         x = self.sphere(e).permute(0, 2, 1, 3).reshape(B * C, T, H)
         valid = self.valid_keys(pad, B * C, T, x.device)
-        mask, variate = TB.context_mask(valid), self.variate_mask(series, valid)
-        if self.training and not teacher and self.dropkey > 0:
+        variate = self.variate_mask(series, valid)
+        if self.training and not teacher and self.dropkey > 0:   # the kept keys are no interval
             below = torch.tril(torch.ones(T, T, device=x.device, dtype=torch.bool), diagonal=-1)
-            mask = mask & ~((torch.rand(B * C, T, T, device=x.device) < self.dropkey) & below)
+            mask = TB.context_mask(valid) & ~((torch.rand(B * C, T, T, device=x.device) < self.dropkey) & below)
+        else:
+            mask = self.time_mask(valid)
         cos, sin = self.transformer.rope.tables(torch.arange(T, device=x.device))
         for layer in layers:
             x = layer(x, mask, cos, sin) if variate is None else layer(x, mask, cos, sin, variate_mask=variate)
         return norm(x.float()).reshape(B, C, T, H).permute(0, 2, 1, 3), e
+
+    def time_mask(self, valid, anchor=None, active=None):
+        """The mask of the time attention: TB.context_mask, or TB.dhf_mask with the forecast blocks ``anchor`` and
+        ``active``. With ``fused``, its TB.Intervals. ``valid`` [N, T]: TB.key_validity."""
+        if self.fused:
+            return TB.intervals(valid, anchor, active)
+        return TB.context_mask(valid) if anchor is None else TB.dhf_mask(anchor, active, valid)
 
     @staticmethod
     def variate_mask(series, valid, n_query=0, query_keys=None):
@@ -712,27 +722,29 @@ class TimestralBackbone(Backbone):
         return self.encode(xr, pad, teacher=True, series=series)[0]
 
     def run_forecaster(self, x, mask, positions, n_ctx=None, variate=None):
-        """The forecaster layers on [N, S, H] with the mask [N, S, S] and the RoPE positions [S],
-        then its RMSNorm and the sphere. The first ``n_ctx`` tokens are the context, and the
-        output is that of the query tokens after them (None: all the tokens). ``variate``: the
-        variate mask [S, N, N], or None. In training, each layer but the last runs under a
-        gradient checkpoint."""
+        """The forecaster layers on [N, S, H] with the mask [N, S, S] (or its TB.Intervals) and the
+        RoPE positions [S], then its RMSNorm and the sphere. The first ``n_ctx`` tokens are the
+        context, and the output is that of the query tokens after them (None: all the tokens).
+        ``variate``: the variate mask [S, N, N], or None. In training, the last layer computes no
+        output of the context, which no loss reads, and each layer before it runs under a gradient
+        checkpoint."""
         cos, sin = self.transformer.rope.tables(positions)
         n = len(self.transformer.layers)
-        extra = () if variate is None else (variate,)
+        queries_only = self.training and n_ctx is not None      # the last layer
         for i, layer in enumerate(self.transformer.layers):
             if self.training and x.requires_grad and i < n - 1:
-                x = checkpoint(layer, x, mask, cos, sin, n_ctx, *extra, use_reentrant=False)
+                x = checkpoint(layer, x, mask, cos, sin, n_ctx, variate, use_reentrant=False)
             else:
-                x = layer(x, mask, cos, sin, n_ctx, *extra)
-        return self.sphere(self.transformer.forecaster_norm((x if n_ctx is None else x[:, n_ctx:]).float()))
+                x = layer(x, mask, cos, sin, n_ctx, variate, queries_only and i == n - 1)
+        x = x if n_ctx is None or queries_only else x[:, n_ctx:]
+        return self.sphere(self.transformer.forecaster_norm(x.float()))
 
     def forecaster(self, x, valid=None):
         """f [N, T, H]: the forecaster layers on the latents [N, T, H]. f_t is the forecast of the
         latent of patch t + 1. ``valid`` [N, T]: the keys (None: all)."""
         N, T, _ = x.shape
         valid = torch.ones(N, T, dtype=torch.bool, device=x.device) if valid is None else valid
-        return self.run_forecaster(self.sphere(x), TB.context_mask(valid), torch.arange(T, device=x.device))
+        return self.run_forecaster(self.sphere(x), self.time_mask(valid), torch.arange(T, device=x.device))
 
     def with_queries(self, ctx, k):
         """[N, L + k, H]: the latents ctx [N, L, H], then k query tokens, on the sphere when the
@@ -747,7 +759,7 @@ class TimestralBackbone(Backbone):
         The variate attention reads the active query tokens only."""
         T = h.shape[1]
         positions = torch.arange(T, device=h.device).repeat(2)
-        return self.run_forecaster(self.with_queries(h, T), TB.dhf_mask(anchor, active, valid), positions, T,
+        return self.run_forecaster(self.with_queries(h, T), self.time_mask(valid, anchor, active), positions, T,
                                    self.variate_mask(series, valid, T, active))
 
     def tiled_queries(self, h, pad, first=None, series=None):

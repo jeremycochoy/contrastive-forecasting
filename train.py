@@ -19,6 +19,7 @@ import numpy as np
 import torch
 
 import data
+import kernels
 import loss as L
 import model as M
 import timestral_blocks as TB
@@ -181,8 +182,10 @@ def parse_args(argv=None):
                         "bf16 rounding (default: true with --dropout 0, else false). The first step compiles for about "
                         "1 minute")
     p.add_argument("--kernels", choices=("fused", "torch"), default="fused",
-                   help="the series negatives and the sums of SIGReg: fused (the kernels of kernels.py on a GPU, the "
-                        "numbers of torch to the float32 rounding) or torch (the code of loss.py)")
+                   help="the series negatives, the sums of SIGReg and the time attention of --arch timestral: fused (the "
+                        "kernels of kernels.py on a GPU) or torch (the code of loss.py and "
+                        "scaled_dot_product_attention). DropKey, dropout and a head size that is no power of 2 run the "
+                        "attention of torch")
     p.add_argument("--run-name", default="run")
     p.add_argument("--save-dir", default="checkpoints")
     p.add_argument("--save-every", type=int, default=5000)
@@ -760,6 +763,8 @@ def build(args, device):
     if args.teacher:
         model.make_teacher()
     model.to(device)
+    if args.arch == "timestral" and args.kernels == "fused" and args.dropout == 0:
+        model.fused = kernels.attention_available(device, args.width // args.heads)
     if args.compile and device.type == "cuda":
         M.compile_layers(model)
     groups = {}

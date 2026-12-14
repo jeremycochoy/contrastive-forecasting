@@ -1,4 +1,4 @@
-"""Fused GPU kernels of the latent losses (#513).
+"""Fused GPU kernels of a training step (#513): the latent losses and the time attention of the Timestral blocks.
 
 The kernels give the numbers of their twins in torch to the rounding (the order of the sums changes), except the float16
 products of series_lse. They also keep the memory of a step small.
@@ -10,6 +10,9 @@ products of series_lse. They also keep the memory of a step small.
   reads the real anchors and the real keys only. Its products are float16 (SERIES_DTYPE).
 - ecf: the sums of cos(s w) and sin(s w) of SIGReg (loss.sigreg) without the [M, N, 17] tensor of loss.sigreg. The
   knots w are the multiples of one step. Thus one cosine and one sine for each value give those of the 17 knots.
+- attention: the time attention (scaled_dot_product_attention with context_mask or dhf_mask of timestral_blocks.py). The
+  kept keys of a token are 1 or 2 intervals (Intervals), thus the kernels read no key that the mask drops, and they need
+  no mask of [N, S, S] values. The products have the dtype of the layers: bf16 in a training.
 
 The kernels need a CUDA tensor and Triton. On the CPU, the torch code runs.
 """
@@ -281,3 +284,187 @@ def ecf(s, step, knots, keep=None):
     if keep is None:
         keep = torch.ones(s.shape[1], dtype=torch.bool, device=s.device)
     return ECF.apply(s, step, knots // 2, keep)
+
+
+# ----------------------------------------------------------------------------- the time attention
+
+if triton is not None:
+    @triton.jit
+    def _tile(P, at, ok, D: tl.constexpr):
+        """The vectors of D values at the places `at` of P."""
+        return tl.load(P + (at * D)[:, None] + tl.arange(0, D)[None, :], mask=ok[:, None], other=0.0)
+
+    @triton.jit
+    def _interval(START, FIRST, C_END, n, i, ok, S, own: tl.constexpr):
+        """(lo, hi): the tokens i of row n read the keys lo .. hi - 1. own: the keys of their own stream, else those of
+        the context stream before their block (timestral_blocks.Intervals)."""
+        if own:
+            return tl.load(START + n * S + i, mask=ok, other=S), tl.where(ok, i + 1, 0)
+        return tl.load(FIRST + n) + tl.zeros_like(i), tl.load(C_END + n * S + i, mask=ok, other=0)
+
+    @triton.jit
+    def _scores(q, k, i_lo, i_hi, j, scale):
+        """(the scores of the tokens of q for the keys j, the kept keys)."""
+        kept = (j[None, :] >= i_lo[:, None]) & (j[None, :] < i_hi[:, None])
+        return tl.dot(q, tl.trans(k), out_dtype=tl.float32, input_precision="ieee") * scale, kept
+
+    @triton.jit
+    def _attn_fwd(Q, K, V, START, FIRST, C_END, O, LSE, scale, skip, S, NONE: tl.constexpr, H: tl.constexpr,
+                  D: tl.constexpr, BM: tl.constexpr, BN: tl.constexpr):
+        """BM tokens i of row n, head h, from the token `skip` on: their output, and the log of the sum of their
+        weights. The state of a token: m, its largest score, then the sums z of exp(score - m) and o of exp(score - m)
+        v."""
+        n, h = tl.program_id(1), tl.program_id(2)
+        rows = tl.program_id(0) * BM + tl.arange(0, BM)
+        i, ok = skip + rows, rows < S - skip
+        at = (n * (S - skip) + rows) * H + h
+        q = _tile(Q, at, ok, D)
+        m = tl.full([BM], NONE, tl.float32)
+        z = tl.zeros([BM], tl.float32)
+        o = tl.zeros([BM, D], tl.float32)
+        for own in tl.static_range(2):
+            lo, hi = _interval(START, FIRST, C_END, n, i, ok, S, own)
+            for j0 in range(tl.min(lo), tl.max(hi), BN):
+                j = j0 + tl.arange(0, BN)
+                k, v = _tile(K, (n * S + j) * H + h, j < S, D), _tile(V, (n * S + j) * H + h, j < S, D)
+                s, kept = _scores(q, k, lo, hi, j, scale)
+                s = tl.where(kept, s, NONE)
+                m_new = tl.maximum(m, tl.max(s, 1))
+                alpha = _exp(m - m_new)
+                p = _exp(s - m_new[:, None])
+                z = z * alpha + tl.sum(p, 1)
+                o = o * alpha[:, None] + tl.dot(p.to(v.dtype), v, out_dtype=tl.float32, input_precision="ieee")
+                m = m_new
+        tl.store(LSE + at, m + _log(z), mask=ok)
+        tl.store(O + (at * D)[:, None] + tl.arange(0, D)[None, :], (o / z[:, None]).to(O.type.element_ty),
+                 mask=ok[:, None])
+
+    @triton.jit
+    def _attn_dq(Q, K, V, START, FIRST, C_END, O, LSE, DO, DELTA, DQ, scale, skip, S, H: tl.constexpr, D: tl.constexpr,
+                 BM: tl.constexpr, BN: tl.constexpr):
+        """The gradient of the tokens of _attn_fwd, and DELTA, the product of the output of a token and of its
+        gradient."""
+        n, h = tl.program_id(1), tl.program_id(2)
+        rows = tl.program_id(0) * BM + tl.arange(0, BM)
+        i, ok = skip + rows, rows < S - skip
+        at = (n * (S - skip) + rows) * H + h
+        q, do = _tile(Q, at, ok, D), _tile(DO, at, ok, D)
+        delta = tl.sum(_tile(O, at, ok, D).to(tl.float32) * do.to(tl.float32), 1)
+        tl.store(DELTA + at, delta, mask=ok)
+        lse = tl.load(LSE + at, mask=ok, other=0.0)
+        dq = tl.zeros([BM, D], tl.float32)
+        for own in tl.static_range(2):
+            lo, hi = _interval(START, FIRST, C_END, n, i, ok, S, own)
+            for j0 in range(tl.min(lo), tl.max(hi), BN):
+                j = j0 + tl.arange(0, BN)
+                k, v = _tile(K, (n * S + j) * H + h, j < S, D), _tile(V, (n * S + j) * H + h, j < S, D)
+                s, kept = _scores(q, k, lo, hi, j, scale)
+                p = tl.where(kept, _exp(s - lse[:, None]), 0.0)
+                ds = p * (tl.dot(do, tl.trans(v), out_dtype=tl.float32, input_precision="ieee") - delta[:, None])
+                dq += tl.dot(ds.to(k.dtype), k, out_dtype=tl.float32, input_precision="ieee")
+        tl.store(DQ + (at * D)[:, None] + tl.arange(0, D)[None, :], (dq * scale).to(DQ.type.element_ty),
+                 mask=ok[:, None])
+
+    @triton.jit
+    def _attn_dkdv(Q, K, V, START, FIRST, C_END, REACH, LSE, DO, DELTA, DK, DV, scale, skip, T, S, H: tl.constexpr,
+                   D: tl.constexpr, BM: tl.constexpr, BN: tl.constexpr):
+        """The gradient of BN keys j of row n, head h, and of their values, from the tokens that read them. A context
+        key has the context tokens from itself on, and the query tokens after it. A query key has the query tokens of
+        its block. A key of the left padding has its own token only."""
+        n, h, j0 = tl.program_id(1), tl.program_id(2), tl.program_id(0) * BN
+        j = j0 + tl.arange(0, BN)
+        ok, at = j < S, (n * S + j) * H + h
+        k, v = _tile(K, at, ok, D), _tile(V, at, ok, D)
+        dk, dv = tl.zeros([BN, D], tl.float32), tl.zeros([BN, D], tl.float32)
+        padding = j0 + BN <= tl.load(FIRST + n)
+        context_end = tl.where(padding, j0 + BN, tl.where(j0 + BN <= T, T, S))
+        for own in tl.static_range(2):
+            if own:
+                i_from = tl.maximum(j0, skip)
+                i_to = tl.minimum(tl.where(j0 < T, context_end, j0 + BN + tl.load(REACH) - 1), S)
+            else:
+                i_from = tl.where(padding, S, T + j0)
+                i_to = S
+            for i0 in range(i_from, i_to, BM):
+                i = i0 + tl.arange(0, BM)
+                i_ok, i_at = i < S, (n * (S - skip) + i - skip) * H + h
+                q, do = _tile(Q, i_at, i_ok, D), _tile(DO, i_at, i_ok, D)
+                lo, hi = _interval(START, FIRST, C_END, n, i, i_ok, S, own)
+                s, kept = _scores(q, k, lo, hi, j, scale)
+                p = tl.where(kept, _exp(s - tl.load(LSE + i_at, mask=i_ok, other=0.0)[:, None]), 0.0)
+                ds = p * (tl.dot(do, tl.trans(v), out_dtype=tl.float32, input_precision="ieee")
+                          - tl.load(DELTA + i_at, mask=i_ok, other=0.0)[:, None])
+                dk += tl.dot(tl.trans(ds.to(q.dtype)), q, out_dtype=tl.float32, input_precision="ieee")
+                dv += tl.dot(tl.trans(p.to(q.dtype)), do, out_dtype=tl.float32, input_precision="ieee")
+        place = (at * D)[:, None] + tl.arange(0, D)[None, :]
+        tl.store(DK + place, (dk * scale).to(DK.type.element_ty), mask=ok[:, None])
+        tl.store(DV + place, dv.to(DV.type.element_ty), mask=ok[:, None])
+
+
+ATTENTION_BLOCK = (64, 32)        # the tokens and the keys of one tile of _attn_fwd and _attn_dq
+ATTENTION_KEY_BLOCK = (32, 32)    # the same of _attn_dkdv
+
+
+def attention_available(device, head):
+    """True when `attention` can run: a GPU, Triton, and a head size that is a power of 2 (a side of its tiles)."""
+    return triton is not None and (device.type == "cuda" or INTERPRET) and head in (16, 32, 64, 128)
+
+
+@torch.library.custom_op("contrastive_forecasting::attention", mutates_args=())
+def attention_op(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, start: torch.Tensor, first: torch.Tensor,
+                 c_end: torch.Tensor, reach: torch.Tensor, n_ctx: int, scale: float
+                 ) -> tuple[torch.Tensor, torch.Tensor]:
+    """(the output of `attention`, the log of the sum of the weights of each token and head). One operation for
+    torch.compile, with the operation attention_backward for its gradient."""
+    (N, R, H, D), S, (BM, BN) = q.shape, k.shape[1], ATTENTION_BLOCK
+    o, lse = torch.empty((N, R, H, D), device=q.device, dtype=q.dtype), torch.empty((N, R, H), device=q.device)
+    _attn_fwd[(triton.cdiv(R, BM), N, H)](q.contiguous(), k.contiguous(), v.contiguous(), start, first, c_end, o, lse,
+                                          scale, S - R, S, NONE=NONE, H=H, D=D, BM=BM, BN=BN, num_warps=4)
+    return o, lse
+
+
+@torch.library.custom_op("contrastive_forecasting::attention_backward", mutates_args=())
+def attention_backward_op(do: torch.Tensor, q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, start: torch.Tensor,
+                          first: torch.Tensor, c_end: torch.Tensor, reach: torch.Tensor, o: torch.Tensor,
+                          lse: torch.Tensor, n_ctx: int, scale: float
+                          ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """The gradients of q, k and v from the gradient `do` of the output."""
+    (N, R, H, D), S = q.shape, k.shape[1]
+    q, k, v, o, do = (t.contiguous() for t in (q, k, v, o, do))
+    dq, dk, dv, delta = torch.empty_like(q), torch.empty_like(k), torch.empty_like(v), torch.empty_like(lse)
+    BM, BN = ATTENTION_BLOCK
+    _attn_dq[(triton.cdiv(R, BM), N, H)](q, k, v, start, first, c_end, o, lse, do, delta, dq, scale, S - R, S, H=H, D=D,
+                                         BM=BM, BN=BN, num_warps=4)
+    BM, BN = ATTENTION_KEY_BLOCK
+    _attn_dkdv[(triton.cdiv(S, BN), N, H)](q, k, v, start, first, c_end, reach, lse, do, delta, dk, dv, scale, S - R,
+                                           n_ctx, S, H=H, D=D, BM=BM, BN=BN, num_warps=4)
+    return dq, dk, dv
+
+
+@attention_op.register_fake
+def _(q, k, v, *rest):
+    return torch.empty_like(q), q.new_empty(q.shape[:3], dtype=torch.float32)
+
+
+@attention_backward_op.register_fake
+def _(do, q, k, v, *rest):
+    return torch.empty_like(q), torch.empty_like(k), torch.empty_like(v)
+
+
+def _attention_setup(ctx, inputs, output):
+    *tensors, ctx.n_ctx, ctx.scale = inputs
+    ctx.save_for_backward(*tensors, *output)
+
+
+def _attention_backward(ctx, do, _):
+    return (*attention_backward_op(do, *ctx.saved_tensors, ctx.n_ctx, ctx.scale), *[None] * 6)
+
+
+attention_op.register_autograd(_attention_backward, setup_context=_attention_setup)
+
+
+def attention(q, k, v, start, first, c_end, reach, n_ctx, scale=None):
+    """scaled_dot_product_attention with a time mask in the form of timestral_blocks.Intervals (start, first, c_end,
+    reach, n_ctx). k and v [N, S, H, D]: the S tokens. q [N, R, H, D]: the last R of them. -> [N, R, H, D]. The kernels
+    read the kept keys only: one half of the context stream, and 1/4 of the 2 streams of the forecaster."""
+    return attention_op(q, k, v, start, first, c_end, reach, n_ctx, q.shape[-1] ** -0.5 if scale is None else scale)[0]
