@@ -4,11 +4,13 @@
 Our scores: the summary.txt of the B4 scores of the stop in the elisa pull folder of the run (the full context of 8,192
 values, and --context 1024). The scores of arm 3: the line "all 97 configs" of its score log at the same step
 (score_runs_box/<run>-step<k>000.log of the card). The noise thresholds of the report: 0.0186 GM-MASE, 0.0105 GM-CRPS.
-Lower is better.
-    python3 stage2_stop_table.py <k>
+Lower is better. With --run, the table of another run of the second stage (the run with no L_rep:
+timestral_w8192_align_cov_rep0_d2z80k). With --vs, a second table and a curve column against a run of the second stage
+at the same stop (for the run with no L_rep: the run with L_rep).
+    python3 stage2_stop_table.py <k> [--run <run>] [--vs <run>]
 """
+import argparse
 import re
-import sys
 from pathlib import Path
 
 CF = Path("/home/jupyter/cf_runs/cf-513")
@@ -19,8 +21,16 @@ NOISE = {"GM-MASE": 0.0186, "GM-CRPS": 0.0105}
 TERMS = ("short", "medium", "long")
 
 
-def ours(k, label):
-    p = CF / RUN / "eval" / f"{k}k" / f"{label}_{SHA}" / "gift_eval_results" / "summary.txt"
+DESCRIPTION = {
+    "timestral_w8192_align_rep1c_cov_d2z80k": "the second stage: L_align with covariates, the shares of Timestral arm 3, "
+                                              "D2Z over 80,000 steps, from the 80k save of the synthetic L_align run",
+    "timestral_w8192_align_cov_rep0_d2z80k": "the second stage with no L_rep (--rep-weight 0), all other flags and the "
+                                             "start as timestral_w8192_align_rep1c_cov_d2z80k",
+}
+
+
+def ours(k, label, run=RUN):
+    p = CF / run / "eval" / f"{k}k" / f"{label}_{SHA}" / "gift_eval_results" / "summary.txt"
     if not p.is_file():
         return None
     t = p.read_text()
@@ -46,17 +56,21 @@ def verdict(d, x):
 
 
 def main():
-    k = int(sys.argv[1])
-    rows = [f"**{k}k stop** of `{RUN}` (the second stage: L_align with covariates, the shares of Timestral arm 3, D2Z "
-            "over 80,000 steps, from the 80k save of the synthetic L_align run). Lower is better.", "",
+    p = argparse.ArgumentParser()
+    p.add_argument("k", type=int)
+    p.add_argument("--run", default=RUN)
+    p.add_argument("--vs")
+    args = p.parse_args()
+    k, run, vs = args.k, args.run, args.vs
+    rows = [f"**{k}k stop** of `{run}` ({DESCRIPTION[run]}). Lower is better.", "",
             "| Context | GM-MASE | GM-CRPS | short GM-MASE / GM-CRPS | medium GM-MASE / GM-CRPS | long GM-MASE / GM-CRPS |",
             "|---|---|---|---|---|---|"]
     for label, name in (("b4", "full (8,192)"), ("b4_c1024", "1,024")):
-        s = ours(k, label)
+        s = ours(k, label, run)
         if s:
             rows.append(f"| {name} | {s['GM-MASE']:.4f} | {s['GM-CRPS']:.4f} | "
                         + " | ".join(f"{s[t][0]:.4f} / {s[t][1]:.4f}" for t in TERMS) + " |")
-    a, s = arm3(k), ours(k, "b4")
+    a, s = arm3(k), ours(k, "b4", run)
     rows += ["", f"Against Timestral arm 3 (`synthetic8h_moirai_cov_32k`, card 25, context {a['context'] if a else '-'}) at "
              f"{k}k. Noise thresholds of our runs: 0.0186 GM-MASE, 0.0105 GM-CRPS.", ""]
     if a and s:
@@ -66,14 +80,27 @@ def main():
             rows.append(f"| {x} | {s[x]:.4f} | {a[x]:.4f} | {d:+.4f} ({verdict(d, x)}) |")
     else:
         rows.append("No score of arm 3 at this step." if s else "No score of ours at this stop yet.")
+    if vs:
+        rows += ["", f"Against `{vs}` at the same stop ({k}k), with the same 2 contexts.", "",
+                 "| Context | Score | This run | That run | Diff (this minus that) |", "|---|---|---|---|---|"]
+        for label, name in (("b4", "full (8,192)"), ("b4_c1024", "1,024")):
+            o, v = ours(k, label, run), ours(k, label, vs)
+            for x in NOISE:
+                if o and v:
+                    d = round(o[x] - v[x], 4)
+                    rows.append(f"| {name} | {x} | {o[x]:.4f} | {v[x]:.4f} | {d:+.4f} ({verdict(d, x)}) |")
+                else:
+                    rows.append(f"| {name} | {x} | " + (f"{o[x]:.4f}" if o else "-") + " | "
+                                + (f"{v[x]:.4f}" if v else "- (no score yet)") + " | - |")
+    fmt = lambda o: f"{o['GM-MASE']:.4f} / {o['GM-CRPS']:.4f}" if o else "-"
     curve = []
     for j in STOPS:
         if j > k:
             break
-        o, b = ours(j, "b4"), arm3(j)
-        curve.append(f"| {j}k | " + (f"{o['GM-MASE']:.4f} / {o['GM-CRPS']:.4f}" if o else "-") + " | "
-                     + (f"{b['GM-MASE']:.4f} / {b['GM-CRPS']:.4f}" if b else "-") + " |")
-    rows += ["", "Full context curves (GM-MASE / GM-CRPS):", "", "| Stop | Ours | Arm 3 |", "|---|---|---|"] + curve
+        curve.append(f"| {j}k | {fmt(ours(j, 'b4', run))} | " + (f"{fmt(ours(j, 'b4', vs))} | " if vs else "")
+                     + f"{fmt(arm3(j))} |")
+    head = "| Stop | Ours | " + ("That run | " if vs else "") + "Arm 3 |"
+    rows += ["", "Full context curves (GM-MASE / GM-CRPS):", "", head, "|---|---|" + ("---|" if vs else "") + "---|"] + curve
     print("\n".join(rows))
 
 

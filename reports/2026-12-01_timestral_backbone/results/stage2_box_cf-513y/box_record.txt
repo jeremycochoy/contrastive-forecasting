@@ -30,3 +30,7 @@ The file of --init-from: timestral_w8192_align_rep1c_synth_r5_80k.pth in /worksp
   0543868af0dd34ce012c4f172b6f3af8 = its S3 ETag (the file of cf-513u), 186 tensors, all finite.
 The setup (setup_box.sh): code fa01ce5e with the md5 of the tree 8e7128f10c68e479f328bb0562f08f92 (as on cf-513u), the
   run folder with its md5, the GIFT-Eval data with its md5. The Hub token is in /root/.cf513_hf_token (mode 600, root).
+The head stream (head_batch_md5.py: data.real_draw_batches of train_head.py --covariates, seed 20260722): the first 3
+  batches from the local copy and from the Hub have the same md5 (logs/head_batch_md5_cf-513y.log). The first batch
+  comes after 0.8 s from the local copy and after 32.5 s from the Hub. So a head on this box can read the local copy
+  (--data-root /workspace/gift) and see the batches of a head that reads the Hub.
