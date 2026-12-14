@@ -844,6 +844,10 @@ def compile_layers(model, frozen=False):
     layers = [m for m in model.modules() if isinstance(m, TB.TimestralLayer)]
     if not frozen and any(layer.p > 0 for layer in layers):
         raise ValueError("the compiled layers need dropout 0: they draw other dropout masks than the eager layers")
+    if not frozen and not hasattr(torch._functorch.config, "activation_memory_budget"):
+        raise RuntimeError(f"torch {torch.__version__} has no setting "
+                           "torch._functorch.config.activation_memory_budget: the compiled layers of a training need "
+                           "it (MEMORY_BUDGET). Use a version of torch with this setting, or --compile false")
     # One compiled graph for each kind of pass: the encoder, the teacher, the forecaster, with or without the variate
     # attention, and the passes of a head. The default limit of 8 would run the next kinds without compile.
     torch._dynamo.config.recompile_limit = max(torch._dynamo.config.recompile_limit, 64)

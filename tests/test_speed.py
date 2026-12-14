@@ -160,6 +160,17 @@ def test_the_compiled_layers_have_a_memory_budget_and_no_gradient_checkpoint(mon
     assert len(calls) == 1 and torch._functorch.config.activation_memory_budget == M.MEMORY_BUDGET
 
 
+def test_the_memory_budget_needs_its_setting_of_torch(monkeypatch):
+    """A torch with no activation_memory_budget: compile_layers stops with an error that names the version of torch and
+    the setting. A frozen backbone (a head) sets no memory budget."""
+    monkeypatch.setattr(torch._functorch, "config", object())     # as the config of torch, it refuses a new setting
+    monkeypatch.setattr(TB.TimestralLayer, "compile", lambda self, **k: None)
+    model = M.build_backbone(arch="timestral", width=32, heads=2, encoder_layers=1, forecaster_layers=1)
+    with pytest.raises(RuntimeError, match=rf"torch {re.escape(torch.__version__)} .*activation_memory_budget"):
+        M.compile_layers(model)
+    M.compile_layers(model, frozen=True)
+
+
 def test_compile_needs_no_dropout():
     assert train.parse_args(SMALL).compile is True
     assert train.parse_args(SMALL + ["--dropout", "0.1"]).compile is False
