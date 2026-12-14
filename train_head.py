@@ -39,7 +39,7 @@ Q, P = len(L.QUANTILES), 16   # 9 quantiles of the 16 values of a patch (21 for 
 # The recipe of each head, from the paper runs. The attention head reads the encoder latents
 # of the window, then its forecast latents. The other heads read one forecast latent. The
 # resblock head also trains on 3 rolled copies of the forecast (the forecaster applied again
-# to its own output), on a frozen pass in fp16.
+# to its own output), on a frozen pass in fp16. --schedule can replace the schedule of a recipe.
 HEADS = {
     "attention": dict(lr=1e-3, warmup=0, schedule="constant", copies=0, pass_dtype="fp32"),
     "resblock": dict(lr=5e-4, warmup=1000, schedule="cosine", copies=3, pass_dtype="fp16"),
@@ -47,6 +47,7 @@ HEADS = {
 }
 COPY_SHARE = 0.25            # the weight of the rolled copies together in the loss (resblock)
 FINAL_LR = 0.1               # the cosine ends at this share of the rate
+SCHEDULES = ("cosine", "linear", "constant")
 BETAS, WEIGHT_DECAY, EPS = (0.9, 0.999), 0.01, 1e-8
 GRAD_CLIP = 1.0
 # The windows of one backbone pass of a head of one latent. The attention head passes its
@@ -60,6 +61,10 @@ def parse_args(argv=None):
     p.add_argument("--backbone", required=True, help="a save of train.py")
     p.add_argument("--head", choices=HEADS, default="resblock")
     p.add_argument("--steps", type=int, default=30000)
+    p.add_argument("--schedule", choices=SCHEDULES,
+                   help="the rate after the warmup of the head (default: the schedule of its recipe, cosine for "
+                        "resblock and constant for the others). cosine: down to FINAL_LR of the rate at step --steps. "
+                        "linear (D2Z): a straight line down to 0 at step --steps. constant: the rate of the recipe")
     p.add_argument("--batch-size", type=int, default=256)
     p.add_argument("--seed", type=int, default=20260722, help="the stream and the init of the head")
     p.add_argument("--device", default="cuda")
@@ -80,7 +85,12 @@ def parse_args(argv=None):
                    help="on a GPU: torch.compile of the resblock or linear head and of the layers of a Timestral "
                         "backbone (true), with their numbers to the rounding of the pass. The first steps compile for "
                         "about 1 minute")
-    return p.parse_args(argv)
+    a = p.parse_args(argv)
+    warmup = HEADS[a.head]["warmup"]
+    if a.schedule == "linear" and warmup >= a.steps:
+        p.error(f"--schedule linear needs --steps more than the warmup of --head {a.head} ({warmup} steps)")
+    a.schedule = a.schedule or HEADS[a.head]["schedule"]
+    return a
 
 
 # ----------------------------------------------------------------------------- the heads
@@ -348,13 +358,21 @@ def copy_loss(head, latents, targets, keep):
     return L.pinball(head(latents)[:, :targets.shape[1]], targets, keep, head.levels)
 
 
+def head_recipe(args):
+    """The recipe of --head, with the schedule of --schedule."""
+    return {**HEADS[args.head], "schedule": args.schedule}
+
+
 def lr_scale(step, recipe, steps):
     """The rate at step ``step`` (from 0), as a share of the rate of the recipe: a linear
-    warmup, then constant, or a cosine down to FINAL_LR at the last step."""
+    warmup, then constant, a cosine down to FINAL_LR at the last step, or a straight line down
+    to 0 at the last step (linear: D2Z of Bergsma and others, ICLR 2025, arXiv 2502.15938)."""
     if step < recipe["warmup"]:
         return step / recipe["warmup"]
     if recipe["schedule"] == "constant":
         return 1.0
+    if recipe["schedule"] == "linear":
+        return max(steps - step, 0) / max(steps - recipe["warmup"], 1)
     if step >= steps:
         return FINAL_LR
     t = (step - recipe["warmup"]) / max(steps - recipe["warmup"], 1)
@@ -363,16 +381,17 @@ def lr_scale(step, recipe, steps):
 
 # ----------------------------------------------------------------------------- the run
 
-def save(path, head, opt, step):
-    """The head, then its optimizer state and its step. A resume reads both files."""
+def save(path, head, opt, step, args):
+    """The head, then its optimizer state, its step, --schedule and --steps. A resume reads both files."""
     torch.save(head.state_dict(), path)
-    torch.save({"optimizer_state_dict": opt.state_dict(), "step": step}, path[:-4] + "_optimizer.pth")
+    torch.save({"optimizer_state_dict": opt.state_dict(), "step": step, "schedule": args.schedule,
+                "steps": args.steps}, path[:-4] + "_optimizer.pth")
     print(f"  -> saved {path}", flush=True)
 
 
 def main(argv=None):
     args = parse_args(argv)
-    recipe = HEADS[args.head]
+    recipe = head_recipe(args)
     torch.backends.cuda.matmul.allow_tf32 = True   # as the paper heads trained
     torch.backends.cudnn.allow_tf32 = True
     device = torch.device(args.device)
@@ -418,7 +437,8 @@ def main(argv=None):
     writer = csv.writer(log)
     writer.writerow(["step", "loss", "hf_rows_consumed"] + [f"loss_f{j}" for j in range(depth + 1) if depth])
     print(f"{name}: {args.head} head, {sum(p.numel() for p in head.parameters()):,} parameters, "
-          f"{args.steps} steps of {args.batch_size} windows of {backbone.window * P} values", flush=True)
+          f"{args.steps} steps of {args.batch_size} windows of {backbone.window * P} values, schedule {args.schedule}",
+          flush=True)
     weights = [1 - COPY_SHARE] + [COPY_SHARE / depth] * depth if depth else [1.0]
     t_last, skips = time.time(), 0
     for step in range(start + 1, args.steps + 1):
@@ -465,9 +485,9 @@ def main(argv=None):
             t_last = time.time()
             log.flush()
         if step % args.save_every == 0:
-            save(os.path.join(args.save_dir, f"{name}_{step // 1000}k.pth"), head, opt, step)
+            save(os.path.join(args.save_dir, f"{name}_{step // 1000}k.pth"), head, opt, step, args)
     log.close()
-    save(os.path.join(args.save_dir, f"{name}_final.pth"), head, opt, args.steps)
+    save(os.path.join(args.save_dir, f"{name}_final.pth"), head, opt, args.steps, args)
 
 
 if __name__ == "__main__":

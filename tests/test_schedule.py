@@ -1,15 +1,19 @@
 """The schedules of the rate (#513). constant and cosine keep the rates of before. With linear (D2Z, arXiv 2502.15938),
 the rate decreases on a straight line from --lr at the end of the warmup to 0 at the last step. Each save records
 --schedule, --steps, --lr and --warmup, and a --resume that changes a linear decay stops. The trainings run on the CPU:
-a small model on synthetic rows only, thus no test reads the Hub."""
+a small model on synthetic rows only, thus no test reads the Hub. The last tests check --schedule of train_head.py: a
+head with no flag keeps the rate of each step of before, and a head run reads the corpus of the tests."""
+import math
 import sys
 from pathlib import Path
 
 import pytest
 import torch
+from torch.optim.optimizer import register_optimizer_step_pre_hook
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import train  # noqa: E402
+import train_head  # noqa: E402
 
 # The target run of README.md, with the default --lr 1e-3 and --warmup 10000.
 TARGET = ("--arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule constant "
@@ -159,3 +163,75 @@ def test_a_resume_with_no_linear_decay_stays_as_before(saved, flags, expected, s
     rates.clear()           # the rates of the run that made the save
     train.main(SMALL + flags.split() + ["--resume", str(save), "--save-dir", str(tmp_path)])
     assert rates == pytest.approx(expected)
+
+
+# ----------------------------------------------------------------------------- the heads (train_head.py)
+
+DATA = Path(__file__).resolve().parent / "data"
+CORPUS = ["--data-root", str(DATA / "corpus"), "--data-index", str(DATA / "index.json.gz")]
+# The rate, the warmup and the schedule of each head before --schedule (a95a40ef).
+HEADS_BEFORE = {"attention": dict(lr=1e-3, warmup=0, schedule="constant"),
+                "resblock": dict(lr=5e-4, warmup=1000, schedule="cosine"),
+                "linear": dict(lr=1e-3, warmup=0, schedule="constant")}
+
+
+def head_scale_before(step, recipe, steps):
+    """lr_scale of train_head.py before --schedule (a95a40ef): a share of the rate of the recipe."""
+    if step < recipe["warmup"]:
+        return step / recipe["warmup"]
+    if recipe["schedule"] == "constant":
+        return 1.0
+    if step >= steps:
+        return 0.1
+    t = (step - recipe["warmup"]) / max(steps - recipe["warmup"], 1)
+    return 0.1 + 0.5 * (1.0 - 0.1) * (1.0 + math.cos(math.pi * t))
+
+
+def head_args(*flags):
+    return train_head.parse_args(["--backbone", "X.pth", *flags])
+
+
+@pytest.mark.parametrize("head", HEADS_BEFORE)
+@pytest.mark.parametrize("steps", [[], ["--steps", "15000"]])
+def test_a_head_with_no_schedule_flag_keeps_the_rate_of_each_step(head, steps):
+    args = head_args("--head", head, *steps)
+    recipe, before = train_head.head_recipe(args), HEADS_BEFORE[head]
+    assert (args.schedule, recipe["lr"], recipe["warmup"]) == (before["schedule"], before["lr"], before["warmup"])
+    each_step = range(args.steps + 2)
+    assert [train_head.lr_scale(s, recipe, args.steps) for s in each_step] == [
+        head_scale_before(s, before, args.steps) for s in each_step]
+
+
+@pytest.mark.parametrize("head", HEADS_BEFORE)
+def test_the_linear_decay_of_a_head(head):
+    args = head_args("--head", head, "--steps", "15000", "--schedule", "linear")
+    recipe, w = train_head.head_recipe(args), HEADS_BEFORE[head]["warmup"]
+    # The end of the warmup, the middle of the decay, 3/4 of it (the cosine of the head gives 0.23), the last step.
+    expected = {w: 1.0, (w + 15000) // 2: 0.5, (w + 3 * 15000) // 4: 0.25, 15000: 0.0, 15001: 0.0}
+    assert {s: train_head.lr_scale(s, recipe, args.steps) for s in expected} == expected
+    assert train_head.lr_scale(w // 2, recipe, args.steps) == (0.5 if w else 1.0)    # the warmup does not change
+
+
+def test_a_linear_head_needs_more_steps_than_its_warmup(capsys):
+    with pytest.raises(SystemExit):
+        head_args("--schedule", "linear", "--steps", "1000")
+    assert "--schedule linear needs --steps more than the warmup of --head resblock (1000 steps)" in (
+        capsys.readouterr().err)
+
+
+def test_a_head_run_records_its_schedule(save_of, tmp_path, capsys):
+    """4 steps of the linear head with linear on the backbone of SMALL: the rate of each AdamW step, the log header
+    line, and the record of each save."""
+    backbone, seen = str(save_of("constant")), []
+    hook = register_optimizer_step_pre_hook(lambda opt, *_: seen.extend(g["lr"] for g in opt.param_groups))
+    try:
+        train_head.main(["--backbone", backbone, "--head", "linear", "--schedule", "linear", "--steps", "4",
+                         "--save-every", "3", "--batch-size", "4", "--device", "cpu", "--run-name", "h",
+                         "--save-dir", str(tmp_path)] + CORPUS)
+    finally:
+        hook.remove()
+    assert seen == pytest.approx([1e-3, 7.5e-4, 5e-4, 2.5e-4])
+    assert "4 steps of 4 windows of 256 values, schedule linear" in capsys.readouterr().out
+    for name, step in (("h_0k", 3), ("h_final", 4)):
+        state = torch.load(tmp_path / f"{name}_optimizer.pth", weights_only=False)
+        assert [state[k] for k in ("step", "schedule", "steps")] == [step, "linear", 4]

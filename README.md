@@ -474,6 +474,10 @@ default head is the head without attention of #486: it reads one forecast latent
 The head goes to `checkpoints/<backbone name>_<head>_final.pth`. A step of the head reads rows of
 the window of the backbone: 1,024 values, or the `--window` of a Timestral backbone.
 
+| Flag | Default | Effect | Limits | Example |
+|---|---|---|---|---|
+| `--schedule` (`train_head.py`) | the schedule of the head: `cosine` (resblock), `constant` (attention, linear) | One of `cosine`, `linear` and `constant`: the rate after the warmup of the head (1,000 steps for the resblock head, none for the others). `cosine`: a cosine from the rate of the head down to 0.1 of it at step `--steps`. `linear` (D2Z, [The linear decay of the rate](#the-linear-decay-of-the-rate)): a straight line from the rate of the head down to 0 at step `--steps`. `constant`: the rate of the head. With no flag, each head keeps the rate of each step of the code before the flag. The log header line and the `_optimizer.pth` of each save give the schedule and `--steps` | `linear` needs `--steps` more than the warmup of the head | `python3 train_head.py --backbone X.pth --steps 15000 --schedule linear` |
+
 The head of a Timestral backbone gives the 21 quantiles of Timestral. With the input block of
 Timestral, the target of the latent of patch t is in the frame of the statistics at the end of
 patch t, with the asinh. The score inverts the frame at the end of the context. With
@@ -564,7 +568,11 @@ masks, and a layer that gives the outputs of the query tokens only. `tests/test_
 the defaults and the paper commands.
 `tests/test_schedule.py` checks `--schedule`: `constant` and `cosine` keep the rates of before `linear`, `linear`
 gives the rates of its example, and a resume that changes a linear decay stops with an error. It also trains runs
-with 2 stops, one of them in the warmup, and compares each rate with the rate of a run with no stop.
+with 2 stops, one of them in the warmup, and compares each rate with the rate of a run with no stop. It also checks
+`--schedule` of `train_head.py`. With no flag, each head keeps the rate of each step of the code before the flag. With
+`linear`, the rate is the rate of the head at the end of the warmup, one half of it at the middle of the decay, and 0 at
+step `--steps`. A head run of 4 steps on the corpus of the tests gives these rates, and its saves record the schedule
+and `--steps`.
 `tests/test_init_from.py` checks `--init-from`: the first pass is that of the saved model, with its teacher, and the
 AdamW, the rates, the stream and the row counts are new. The first pass is also that of the saved model on the rows of
 a series with a covariate, with the variate attention. A restart with the same flags and `--resume` gives the rates and
