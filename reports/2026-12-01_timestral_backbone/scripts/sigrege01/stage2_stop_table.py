@@ -16,7 +16,7 @@ from pathlib import Path
 CF = Path("/home/jupyter/cf_runs/cf-513")
 RUN = "timestral_w8192_align_rep1c_cov_d2z80k"
 # The score codes of the stops, newest first: 04a7ce72 (the head speed code, the heads that start after 2026-12-14 about
-# 22:52 UTC) and fa01ce5e. A stop takes the first code with a summary.txt; the tables give the code of each stop.
+# 22:52 UTC) and fa01ce5e. A stop takes the first code with a summary.txt. The tables give the code of each stop.
 SHAS = ("04a7ce72", "fa01ce5e")
 ARM3 = Path("/home/jupyter/rnd_runs/timestral-reproduction-25/score_runs_box")
 STOPS = (10, 20, 40, 60, 80)
