@@ -82,6 +82,32 @@ def test_series_negatives_need_a_teacher_key():
         kernels.series_lse(h[:, :-1], key.requires_grad_(True), pad, 1.0)
 
 
+@pytest.mark.parametrize("knots", [17, 5])
+def test_the_sums_of_sigreg(knots):
+    """The sums and their gradient against the direct sums in float64, with dropped columns. The angles go up to 25:
+    the kernel makes the cosine of each knot from the knot before it, and the float32 rounding stays."""
+    g = torch.Generator().manual_seed(3)
+    s = (2.0 * torch.randn(6, 1500, generator=g)).to(DEVICE).requires_grad_(True)
+    keep = (torch.rand(1500, generator=g) < 0.8).to(DEVICE)
+    g_re, g_im = (torch.randn(6, knots, generator=g).to(DEVICE) for _ in range(2))
+    step = 0.4
+    re, im = kernels.ecf(s, step, knots, keep)
+    ((re * g_re).sum() + (im * g_im).sum()).backward()
+    x = s.detach().double().requires_grad_(True)
+    angles = x.unsqueeze(-1) * (step * (torch.arange(knots, device=x.device) - knots // 2))
+    kept = keep[None, :, None]
+    re64, im64 = (angles.cos() * kept).sum(1), (angles.sin() * kept).sum(1)
+    ((re64 * g_re).sum() + (im64 * g_im).sum()).backward()
+    for a, b, size in ((re, re64, re64), (im, im64, re64), (s.grad, x.grad, x.grad)):
+        assert float((a.double() - b).norm()) <= 2e-6 * float(size.norm())
+    assert float(s.grad[:, ~keep].abs().sum()) == 0.0
+
+
+def test_the_sums_of_sigreg_need_an_odd_count_of_knots():
+    with pytest.raises(ValueError, match="odd"):
+        kernels.ecf(torch.zeros(2, 4, device=DEVICE), 0.5, 4)
+
+
 @pytest.mark.parametrize("B,T,C,H", [(4, 40, 1, 320), (3, 20, 2, 64)])
 def test_sigreg(B, T, C, H, monkeypatch):
     h, _, pad = latents(B, T, C, H)

@@ -317,6 +317,7 @@ def sigreg(z, pad, M=1024, knots=17, chunk=2048):
         N = keep.sum()
     a = F.normalize(torch.randn(M, K, device=z.device, dtype=z.dtype), p=2, dim=-1)
     s = a @ z.t()
+    h = 2.0 * W / (knots - 1)                     # the distance of 2 knots
     omega = torch.linspace(-W, W, knots, device=z.device, dtype=z.dtype)
 
     def phi(s_chunk, omega):
@@ -329,10 +330,9 @@ def sigreg(z, pad, M=1024, knots=17, chunk=2048):
             re, im = checkpoint(phi, s[:, start:start + chunk], omega, use_reentrant=False)
             phi_re, phi_im = phi_re + re, phi_im + im
     else:
-        phi_re, phi_im = kernels.ecf(s, omega, keep)
+        phi_re, phi_im = kernels.ecf(s, h, knots, keep)
     phi_re, phi_im = phi_re / N, phi_im / N
     integrand = (phi_re - torch.exp(-0.5 * sigma2 * omega.pow(2))).pow(2) + phi_im.pow(2)
-    h = 2.0 * W / (knots - 1)
     knot = torch.arange(knots, device=z.device)   # the trapezoid weights, with no copy from the CPU
     trap = torch.where((knot == 0) | (knot == knots - 1), z.new_full((), 0.5 * h), z.new_full((), h))
     return (integrand * trap).sum(dim=-1).mean()

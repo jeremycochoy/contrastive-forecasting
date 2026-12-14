@@ -8,7 +8,8 @@ products of series_lse. They also keep the memory of a step small.
   forward, the forward again under the gradient checkpoint, the backward). The kernel keeps each tile of the Gram
   matrix in the registers. Its forward also gives the softmax mean of the keys, thus the backward is a product. It
   reads the real anchors and the real keys only. Its products are float16 (SERIES_DTYPE).
-- ecf: the sums of cos(s w) and sin(s w) of SIGReg (loss.sigreg) without the [M, N, 17] tensor of loss.sigreg.
+- ecf: the sums of cos(s w) and sin(s w) of SIGReg (loss.sigreg) without the [M, N, 17] tensor of loss.sigreg. The
+  knots w are the multiples of one step. Thus one cosine and one sine for each value give those of the 17 knots.
 
 The kernels need a CUDA tensor and Triton. On the CPU, the torch code runs.
 """
@@ -198,38 +199,42 @@ def series_lse(anchor, key, pad, tau):
 
 if triton is not None:
     @triton.jit
-    def _ecf_fwd(S, OMEGA, KEEP, RE, IM, M, N, s_sm, K: tl.constexpr, BM: tl.constexpr, BN: tl.constexpr):
-        """Program (m block, n block): for each knot k, the sums over the kept n of the block of cos(s[m, n] w_k) and
-        sin(s[m, n] w_k), in RE and IM [n blocks, M, K]."""
+    def _ecf_fwd(S, KEEP, RE, IM, step, M, N, s_sm, K: tl.constexpr, BM: tl.constexpr, BN: tl.constexpr):
+        """Program (m block, n block): for the knots w = step, 2 step .. K step, the sums over the kept n of the block
+        of cos(s[m, n] w) and sin(s[m, n] w), in RE and IM [n blocks, M, K]. The cosine and the sine of the angle of a
+        knot come from those of the knot before it and of the angle s step (the sum of 2 angles)."""
         rows = tl.program_id(0) * BM + tl.arange(0, BM)
         nb = tl.program_id(1)
         cols = nb * BN + tl.arange(0, BN)
         ok = (rows[:, None] < M) & (cols[None, :] < N)
         ok = ok & (tl.load(KEEP + cols, mask=cols < N, other=0) != 0)[None, :]
-        s = tl.load(S + rows[:, None] * s_sm + cols[None, :], mask=ok, other=0.0)
+        angle = tl.load(S + rows[:, None] * s_sm + cols[None, :], mask=ok, other=0.0) * step
+        cos1, sin1 = tl.where(ok, _cos(angle), 0.0), tl.where(ok, _sin(angle), 0.0)   # a dropped n: 0 at each knot
+        cos, sin = cos1, sin1
         out = nb * M * K + rows * K
         for k in tl.static_range(K):
-            ws = s * tl.load(OMEGA + k)
-            tl.store(RE + out + k, tl.sum(tl.where(ok, _cos(ws), 0.0), 1), mask=rows < M)
-            tl.store(IM + out + k, tl.sum(tl.where(ok, _sin(ws), 0.0), 1), mask=rows < M)
+            tl.store(RE + out + k, tl.sum(cos, 1), mask=rows < M)
+            tl.store(IM + out + k, tl.sum(sin, 1), mask=rows < M)
+            cos, sin = cos * cos1 - sin * sin1, sin * cos1 + cos * sin1
 
     @triton.jit
-    def _ecf_bwd(S, OMEGA, KEEP, GRE, GIM, GS, M, N, s_sm, s_gm, K: tl.constexpr, BM: tl.constexpr,
+    def _ecf_bwd(S, KEEP, GRE, GIM, GS, step, M, N, s_sm, s_gm, K: tl.constexpr, BM: tl.constexpr,
                  BN: tl.constexpr):
-        """The gradient of the sums to s: sum over k of w_k (cos(s w_k) g_im[m, k] - sin(s w_k) g_re[m, k]) for a kept
-        n, else 0."""
+        """The gradient of the sums to s: for a kept n, the sum over the knots of cos(s w) g_im[m, k] - sin(s w)
+        g_re[m, k], else 0. GRE and GIM hold the gradients times w."""
         rows = tl.program_id(0) * BM + tl.arange(0, BM)
         cols = tl.program_id(1) * BN + tl.arange(0, BN)
         ok = (rows[:, None] < M) & (cols[None, :] < N)
         keep = tl.load(KEEP + cols, mask=cols < N, other=0) != 0
-        s = tl.load(S + rows[:, None] * s_sm + cols[None, :], mask=ok, other=0.0)
+        angle = tl.load(S + rows[:, None] * s_sm + cols[None, :], mask=ok, other=0.0) * step
+        cos1, sin1 = _cos(angle), _sin(angle)
+        cos, sin = cos1, sin1
         acc = tl.zeros([BM, BN], tl.float32)
         for k in tl.static_range(K):
-            w = tl.load(OMEGA + k)
             g_re = tl.load(GRE + rows * K + k, mask=rows < M, other=0.0)
             g_im = tl.load(GIM + rows * K + k, mask=rows < M, other=0.0)
-            ws = s * w
-            acc += (_cos(ws) * g_im[:, None] - _sin(ws) * g_re[:, None]) * w
+            acc += cos * g_im[:, None] - sin * g_re[:, None]
+            cos, sin = cos * cos1 - sin * sin1, sin * cos1 + cos * sin1
         tl.store(GS + rows[:, None] * s_gm + cols[None, :], tl.where(keep[None, :], acc, 0.0), mask=ok)
 
 
@@ -238,39 +243,41 @@ ECF_GRAD_BLOCK = (1, 1024)   # the tile of its backward
 
 
 class ECF(torch.autograd.Function):
-    """(sum over the kept n of cos(s[:, n] w), of sin(s[:, n] w)), each [M, K], for s [M, N], the knots w [K] and the
-    kept columns `keep` [N]."""
+    """(sum over the kept n of cos(s[:, n] w), of sin(s[:, n] w)), each [M, 2 K + 1], for s [M, N], the knots w = -K step
+    .. K step and the kept columns `keep` [N]. The kernels compute the knots above 0. A knot -w has the cosine of w and
+    minus its sine, and the knot 0 has the cosine 1 and the sine 0."""
 
     @staticmethod
-    def forward(ctx, s, omega, keep):
-        s, omega = s.contiguous(), omega.contiguous()
-        keep = keep.to(torch.int8).contiguous()
-        M, N = s.shape
-        K = omega.shape[0]
-        BM, BN = ECF_BLOCK
+    def forward(ctx, s, step, K, keep):
+        s, keep = s.contiguous(), keep.to(torch.int8).contiguous()
+        (M, N), (BM, BN) = s.shape, ECF_BLOCK
         parts = torch.empty(2, triton.cdiv(N, BN), M, K, device=s.device, dtype=torch.float32)
-        _ecf_fwd[(triton.cdiv(M, BM), triton.cdiv(N, BN))](s, omega, keep, parts[0], parts[1], M, N, s.stride(0),
-                                                            K=K, BM=BM, BN=BN, num_warps=4)
-        ctx.save_for_backward(s, omega, keep)
+        _ecf_fwd[(triton.cdiv(M, BM), triton.cdiv(N, BN))](s, keep, parts[0], parts[1], step, M, N, s.stride(0), K=K,
+                                                            BM=BM, BN=BN, num_warps=4)
+        ctx.save_for_backward(s, keep)
+        ctx.step, ctx.K = step, K
         re, im = parts.sum(dim=1).unbind(0)
-        return re, im
+        count = keep.sum().to(s.dtype).expand(M, 1)
+        return torch.cat([re.flip(1), count, re], 1), torch.cat([-im.flip(1), torch.zeros_like(count), im], 1)
 
     @staticmethod
     def backward(ctx, g_re, g_im):
-        s, omega, keep = ctx.saved_tensors
-        M, N = s.shape
-        K = omega.shape[0]
+        s, keep = ctx.saved_tensors
+        (M, N), (BM, BN), K = s.shape, ECF_GRAD_BLOCK, ctx.K
+        w = ctx.step * torch.arange(1, K + 1, device=s.device, dtype=s.dtype)
+        g_re = (g_re[:, K + 1:] + g_re[:, :K].flip(1)) * w
+        g_im = (g_im[:, K + 1:] - g_im[:, :K].flip(1)) * w
         grad = torch.empty_like(s)
-        BM, BN = ECF_GRAD_BLOCK
-        _ecf_bwd[(triton.cdiv(M, BM), triton.cdiv(N, BN))](s, omega, keep, g_re.contiguous(), g_im.contiguous(), grad,
-                                                          M, N, s.stride(0), grad.stride(0), K=K, BM=BM, BN=BN,
-                                                          num_warps=4)
-        return grad, None, None
+        _ecf_bwd[(triton.cdiv(M, BM), triton.cdiv(N, BN))](s, keep, g_re, g_im, grad, ctx.step, M, N, s.stride(0),
+                                                          grad.stride(0), K=K, BM=BM, BN=BN, num_warps=4)
+        return grad, None, None, None
 
 
-def ecf(s, omega, keep=None):
-    """The sums of SIGReg: (sum over the kept n of cos(s w), sum over the kept n of sin(s w)), each [M, K]. keep [N]:
-    the kept columns of s (None: all)."""
+def ecf(s, step, knots, keep=None):
+    """The sums of SIGReg: (sum over the kept n of cos(s w), sum over the kept n of sin(s w)), each [M, knots], for an
+    odd count of knots w with the distance ``step``, the middle one at 0. keep [N]: the kept columns of s (None: all)."""
+    if knots % 2 == 0:
+        raise ValueError(f"ecf: an odd count of knots, with the middle one at 0, not {knots}")
     if keep is None:
         keep = torch.ones(s.shape[1], dtype=torch.bool, device=s.device)
-    return ECF.apply(s, omega, keep)
+    return ECF.apply(s, step, knots // 2, keep)
