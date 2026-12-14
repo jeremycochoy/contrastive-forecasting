@@ -80,15 +80,16 @@ def test_series_negatives(B, T, C, H, tau, dtype, rtol, grad_tol, monkeypatch):
         assert bool(torch.isinf(L.xs_lse(h[:, :-1], key, pad, tau))[pad[:, :-1]].all())
 
 
-def clustered(B, T, C, H, opposite, seed=0):
+def clustered(B, T, C, H, opposite, spread, seed=0):
     """(h, the teacher key, the padding) of latents near one direction u, a collapse: the cosine of 2 latents is about
-    0.99. The padding of latents(). ``opposite``: the latents of the odd rows are near -u. At tau 0.1, a key of the
-    other side then has the weight exp(score - the largest score) of about e^-20: 0 in float16."""
+    1 - spread^2 (0.99 at the spread 0.1). The padding of latents(). ``opposite``: the latents of the odd rows are near
+    -u. At tau 0.1, a key of the other side then has the weight exp(score - the largest score) of about e^-20: 0 in
+    float16."""
     g = torch.Generator().manual_seed(seed)
     u = F.normalize(torch.randn(H, generator=g, dtype=torch.float64), dim=0)
     side = torch.ones(B, 1, 1, 1, dtype=torch.float64)
     side[1::2] = -1.0 if opposite else 1.0
-    near = lambda: F.normalize(side * u + 0.1 * torch.randn(B, T, C, H, generator=g, dtype=torch.float64) / H ** 0.5,
+    near = lambda: F.normalize(side * u + spread * torch.randn(B, T, C, H, generator=g, dtype=torch.float64) / H ** 0.5,
                                dim=-1)
     h, key = near(), near()
     return h.to(DEVICE), key.to(DEVICE), latents(B, T, C, 1)[2]
@@ -109,24 +110,29 @@ def against_float64(fn, monkeypatch, *inputs):
     return out
 
 
+@pytest.mark.parametrize("positive", L.REP_POSITIVES)
+@pytest.mark.parametrize("spread", [0.1, 0.02])
 @pytest.mark.parametrize("opposite", [False, True])
-@pytest.mark.parametrize("tau", [0.1, 0.3])
-def test_series_negatives_of_latents_near_each_other(tau, opposite, monkeypatch):
+@pytest.mark.parametrize("tau", [0.1, 0.3, 1.0])
+def test_series_negatives_of_latents_near_each_other(tau, opposite, spread, positive, monkeypatch):
     """The float16 products against float64, with latents near each other (clustered): the log sum exp to 2e-4 of its
-    value and its gradient to 3e-3 of its norm, as for random latents (test_series_negatives). The gradient of L_rep to
-    1e-2 of its norm. The normalization of h keeps only the part of this gradient across the latents, about 0.1 of it
-    (their spread). The float16 sum of the keys has a rounding of at most 2^-11 of its value: thus the error is about
-    2.5e-3 on an RTX 4090, and about 1e-2 at the spread 0.02. The float32 products of torch give 1e-6."""
-    h, key, pad = clustered(6, 33, 1, 320, opposite)
+    value and its gradient to 3e-3 of its norm, as for random latents (test_series_negatives). L_rep with each positive
+    (train.py --rep-positive, the running run has the constant positive at tau 1): its value to 1e-4, and its gradient
+    to 1e-3 / spread of its norm. The normalization of h keeps only the part of this gradient across the latents, about
+    the spread of it. The float16 sum of the keys has a rounding of at most 2^-11 of its value: thus the error grows as
+    1 / spread. With the rounding of an RTX 4090 (gpu_dots.py, in the scripts of the report), it is at most 3.5e-3 at
+    the spread 0.1 and 2.1e-2 at 0.02. The interpreter of Triton gives half of it. The float32 products of torch give
+    1e-6 and 3e-6."""
+    h, key, pad = clustered(6, 33, 1, 320, opposite, spread)
     series = lambda a, k, p: L.xs_lse(a, k, p, tau).masked_fill(p[:, :-1], L.NEG_INF)
     (v1, g1), (v0, g0) = against_float64(series, monkeypatch, h[:, :-1], key, pad)
     finite = torch.isfinite(v0)
     assert torch.equal(torch.isfinite(v1), finite)
     assert float(((v1 - v0)[finite] / v0[finite]).abs().max()) < 2e-4
     assert rel(g1, g0) < 3e-3
-    (v1, g1), (v0, g0) = against_float64(lambda a, k, p: L.rep_loss(a, k, p, tau, negatives=("series",)), monkeypatch,
-                                         h, key, pad)
-    assert abs(float(v1 / v0) - 1) < 1e-4 and rel(g1, g0) < 1e-2
+    rep = lambda a, k, p: L.rep_loss(a, k, p, tau, negatives=("series",), positive=positive)
+    (v1, g1), (v0, g0) = against_float64(rep, monkeypatch, h, key, pad)
+    assert abs(float(v1 / v0) - 1) < 1e-4 and rel(g1, g0) < 1e-3 / spread
 
 
 def test_series_negatives_need_a_teacher_key():
