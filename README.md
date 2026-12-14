@@ -120,7 +120,7 @@ python3 train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive c
 
 | Flag | Default | Effect |
 |---|---|---|
-| `--steps` | 166000 | the length of the run. The EMA ramp and the cosine follow it |
+| `--steps` | 166000 | the length of the run. The EMA ramp, the cosine and the linear decay follow it |
 | `--batch-size`, `--seed` | 256, 20260520 | |
 | `--loss` | `align` | `align`: 10 × L_align + 0.1 × L_rep + SIGReg. `contrastive`: the single contrastive loss, τ = 0.3. `values`: the Moirai-style recipe (below) |
 | `--arch` | `ours` | the backbone. `timestral`: the blocks of Timestral ([below](#the-timestral-backbone)) |
@@ -141,7 +141,8 @@ python3 train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive c
 | `--horizons` | 4 | our forecaster: the patches ahead that the loss forecasts. 1: the next patch only |
 | `--horizon-weights` | `equal` | `equal`: each horizon has the weight 1. `halving`: horizon i has the weight 1/2^i, from i = 0. L_rep and SIGReg have no horizon |
 | `--channels` | 1 | the windows (channels) of a row. `--batch-size` counts rows |
-| `--lr`, `--warmup`, `--schedule` | 1e-3, 10000, `constant` | `values`: `cosine` to 0 |
+| `--lr`, `--warmup` | 1e-3, 10000 | a linear warmup from 0 to `--lr` at step `--warmup` |
+| `--schedule` | `constant` (`values`: `cosine`) | the rate after the warmup. `constant`: `--lr` at each step. `cosine`: a cosine from `--lr` to 0 at the last step. `linear` (D2Z): a linear decay from `--lr` to 0 at the last step ([below](#the-linear-decay-of-the-rate)) |
 | `--run-name`, `--save-dir`, `--save-every`, `--save-at`, `--log-every`, `--resume` | | the run |
 
 `--loss values` is the value-space baseline of the paper: 5 patch sizes (8 to 128) with a value head
@@ -150,6 +151,25 @@ drops the rows of a step with a NaN or a gradient norm spike. It has no teacher 
 so it refuses `--ema-tau`, `--ema-schedule`, `--sigreg-e`, `--sigreg-h`, `--align-weight`,
 `--rep-weight`, `--contrastive-weight`, `--tau`, `--representation-pair`, `--forecast-negatives`,
 `--negatives` and `--horizon-weights`.
+
+### The linear decay of the rate
+
+`--schedule linear` is D2Z. The source is Bergsma and others, "Straight to Zero: Why Linearly Decaying
+the Learning Rate to Zero Works Best for LLMs", ICLR 2025 ([arXiv 2502.15938](https://arxiv.org/abs/2502.15938)).
+With W = `--warmup` and T = `--steps`, the rate of a step s after W is `--lr` × (T - s) / (T - W).
+Thus the rate is `--lr` at step W, `--lr` / 2 at the middle of the decay, and 0 at step T. The flag
+`--linear-decay-to-zero` of timestral-reproduction gives the same decay. `--warmup` must be less than
+`--steps`. A `--resume` needs the `--schedule` and the `--steps` of its save
+([Saves and resume](#saves-and-resume)).
+
+This example trains L_align on synthetic rows only ([The data mix](#the-data-mix)) for 80,000 steps.
+The rate increases to 1e-3 at step 10,000, then it decreases to 0 at step 80,000:
+
+```bash
+python3 train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule constant \
+  --window 8192 --arma-ratio 0.015625 --composite-ratio 0.4921875 --crossfade-ratio 0.4921875 --seed 0 \
+  --steps 80000 --schedule linear --run-name timestral_w8192_align_rep1c_synth_d2z80k
+```
 
 ### Horizons, channels and the mix of terms
 
@@ -345,14 +365,19 @@ The limits:
 
 A run writes `<run>_losses.csv`, `<run>_<k>k.pth` every `--save-every` steps and at `--save-at`
 (250, 1,000 and 166,000 by default), and `<run>_final.pth`. Each save has its `_optimizer.pth`: the
-optimizer, the step, the stream position and the generators. A stop on a NaN loss writes
-`<run>_EMERGENCY_<step>.pth`.
+optimizer, the step, `--schedule` and `--steps`, the stream position and the generators. A stop on a
+NaN loss writes `<run>_EMERGENCY_<step>.pth`.
 
-`--steps` is the length of the full run: the cosine and the EMA ramp follow it. A run in parts keeps
-the same flags and adds `--resume <run>_<k>k.pth`. The resumed run writes `<run>_r2_*`, and its stream
+`--steps` is the length of the full run: the cosine, the linear decay and the EMA ramp follow it. A run in
+parts keeps the same flags and adds `--resume <run>_<k>k.pth`. The resumed run writes `<run>_r2_*`, and its stream
 reads new windows from its position. A run with 0 real rows has no stream. With `--mix timestral`, the
 count of its synthetic rows gives the position, thus a resumed run makes new synthetic rows. The
 synthetic seed of `--mix paper` has no position: a resumed run of this mix makes the same synthetic rows again.
+
+When the save or the command has `--schedule linear`, the command must give the `--schedule` and the
+`--steps` of the save. If not, the run stops with an error before its first step. A save of the code before
+`linear` has no record of these 2 flags. It resumes with `constant` or `cosine`, as before. With `linear`, it
+stops with an error, because its rates were not those of the decay.
 
 ### Speed
 
@@ -481,6 +506,9 @@ one B4 pass and the cut of the context.
 `tests/test_timestral_blocks.py` checks each block of Timestral against its definition, and that
 the attention runs a fused kernel on the CPU and on a GPU. `tests/test_defaults.py` checks the
 defaults and the paper commands.
+`tests/test_schedule.py` checks `--schedule`: `constant` and `cosine` keep the rates of before `linear`, `linear`
+gives the rates of its example, and a resume that changes a linear decay stops with an error. It also trains a
+run with 2 stops, and compares each rate with the rate of a run with no stop.
 `tests/test_score.py` checks the terms of `summary.txt`.
 `tests/test_covariates.py` checks `--covariates` and `--rep-positive`: the rows of a draw (one
 series, one start, the roles), the padding rows, the share of the past covariate rows on the full

@@ -165,7 +165,11 @@ def parse_args(argv=None):
     p.add_argument("--channels", type=int, default=1, help="the windows (channels) of a row")
     p.add_argument("--lr", type=float, default=1e-3)
     p.add_argument("--warmup", type=int, default=10000)
-    p.add_argument("--schedule", choices=("constant", "cosine"))
+    p.add_argument("--schedule", choices=("constant", "cosine", "linear"),
+                   help="the rate after the linear warmup of --warmup steps. constant (the default): --lr at each "
+                        "step. cosine (the default of --loss values): a cosine from --lr to 0 at the last step "
+                        "(--steps). linear (D2Z): a linear decay from --lr to 0 at the last step (--steps). With "
+                        "linear, a --resume needs the --schedule and the --steps of its save")
     p.add_argument("--device", default="cuda")
     p.add_argument("--compile", choices=("true", "false"),
                    help="--arch timestral on a GPU: torch.compile of each layer, with the numbers of the layers to the "
@@ -217,6 +221,8 @@ def parse_args(argv=None):
         p.error("--mix real has no synthetic row")
     if a.horizons < 1 or a.channels < 1:
         p.error("--horizons and --channels count from 1")
+    if a.schedule == "linear" and a.warmup >= a.steps:
+        p.error("--schedule linear needs --warmup less than --steps: the decay starts after the warmup")
     if a.loss == "values":
         given = ["--" + k.replace("_", "-") for k in LATENT_FLAGS if getattr(a, k) is not None]
         if given:
@@ -698,13 +704,16 @@ def value_step(model, x, freq_ids, seas_ids, freq_embs, seas_embs, mix, args, gu
 # ----------------------------------------------------------------------------- the run
 
 def lr_at(step, args):
-    """A linear warmup, then a constant rate, or a cosine to 0 at the last step."""
+    """A linear warmup, then a constant rate, or a decay to 0 at the last step: a cosine, or a straight line (linear:
+    D2Z of Bergsma and others, ICLR 2025, arXiv 2502.15938)."""
     if step < args.warmup:
         return args.lr * step / args.warmup
     if args.schedule == "constant":
         return args.lr
     span = max(args.steps - args.warmup, 1)
     t = min(max(step - args.warmup, 0), span)
+    if args.schedule == "linear":
+        return args.lr * (span - t) / span
     return 0.5 * args.lr * (1.0 + math.cos(math.pi * t / span))
 
 
@@ -777,15 +786,31 @@ def run_name(save_dir, name):
     return f"{name}_r{k}"
 
 
-def save(path, model, opt, step, rows, spike_norms):
-    """The model, then its training state: the optimizer, the step, the rows that the stream
-    gave, the CPU generators and the history of the spike guard. A resume reads both files."""
+def save(path, model, opt, step, rows, spike_norms, args):
+    """The model, then its training state: the optimizer, the step, --schedule and --steps, the rows
+    that the stream gave, the CPU generators and the history of the spike guard. A resume reads both
+    files."""
     torch.save(model.state_dict(), path)
-    torch.save({"optimizer_state_dict": opt.state_dict(), "step": step,
+    torch.save({"optimizer_state_dict": opt.state_dict(), "step": step, "schedule": args.schedule, "steps": args.steps,
                 "hf_rows_consumed": rows[0], "synth_rows_consumed": rows[1],
                 "rng_state_torch": torch.get_rng_state(), "rng_state_numpy": np.random.get_state(),
                 "spike_norms": spike_norms or None}, path[:-4] + "_optimizer.pth")
     print(f"  -> saved {path}", flush=True)
+
+
+def check_resume(args, state):
+    """Stop a --resume that changes a linear decay: the save or the command has --schedule linear, and the 2 do not have
+    the same --schedule and --steps. A save of the code before linear has no record of these flags."""
+    saved, given = (state.get("schedule"), state.get("steps")), (args.schedule, args.steps)
+    if saved == given or "linear" not in (saved[0], given[0]):
+        return
+    if saved[0] is None:
+        raise SystemExit(f"--resume {args.resume}: the save has no record of --schedule. Its run had constant or "
+                         "cosine, thus its rates were not those of a linear decay: give the --schedule of its run, or "
+                         "start a new run with --schedule linear")
+    raise SystemExit(f"--resume {args.resume}: the save has --schedule {saved[0]} --steps {saved[1]}, and the command "
+                     f"has --schedule {given[0]} --steps {given[1]}. With linear, these 2 flags must not change in the "
+                     "middle of a run: give those of the save")
 
 
 def main(argv=None):
@@ -801,6 +826,7 @@ def main(argv=None):
              if args.resume else None)
     start, rows_done = 0, [0, 0]
     if state:
+        check_resume(args, state)
         start, rows_done = state["step"], [state["hf_rows_consumed"], state["synth_rows_consumed"]]
     # The stream starts here: its first reads of the Hub overlap the build of the model.
     shares = dict(mix=args.mix, arma_ratio=args.arma_ratio, composite_ratio=args.composite_ratio,
@@ -830,7 +856,7 @@ def main(argv=None):
     def stop(why):  # the state at the bad step: a resume reads other rows, so keep it
         log.close()
         save(os.path.join(args.save_dir, f"{name}_EMERGENCY_{step}.pth"), model, opt, step,
-             rows_done, guard.norms)
+             rows_done, guard.norms, args)
         raise SystemExit(f"step {step}: {why}")
 
     for step in range(start + 1, args.steps + 1):
@@ -893,9 +919,9 @@ def main(argv=None):
             log.flush()
         if step % args.save_every == 0 or step in save_at:
             save(os.path.join(args.save_dir, f"{name}_{step // 1000}k.pth"), model, opt, step,
-                 rows_done, guard.norms)
+                 rows_done, guard.norms, args)
     log.close()
-    save(os.path.join(args.save_dir, f"{name}_final.pth"), model, opt, args.steps, rows_done, guard.norms)
+    save(os.path.join(args.save_dir, f"{name}_final.pth"), model, opt, args.steps, rows_done, guard.norms, args)
 
 
 if __name__ == "__main__":
