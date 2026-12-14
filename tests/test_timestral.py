@@ -242,6 +242,32 @@ def test_a_score_pass_gives_the_query_tokens_of_the_training_for_the_same_block(
     torch.testing.assert_close(out[:, K:], model.roll_out(seq, seq_valid, K))
 
 
+@torch.no_grad()
+def test_a_frozen_pass_computes_the_outputs_of_the_query_tokens_only(monkeypatch):
+    """In eval mode too, the last forecaster layer computes the outputs of the query tokens only: no head and no score
+    reads the outputs of the context. The pass of a head step (queries) and a pass of B4 (forecast_block) agree with
+    the outputs of all the tokens to the float32 rounding."""
+    model = tiny_backbone()
+    h, valid = latents(model, contexts())
+    T, K = h.shape[1], model.block_size
+    blocks = TB.sample_blocks(TB.first_real(~valid) + 1, T, K, torch.Generator().manual_seed(0))
+    seen, forward = [], TB.TimestralLayer.forward
+    monkeypatch.setattr(TB.TimestralLayer, "forward", lambda self, *a: seen.append(a[6]) or forward(self, *a))
+    out = [model.queries(h, valid, *blocks), model.forecast_block(h, valid, K)]
+    monkeypatch.undo()
+    assert seen == [False, True] * 2
+
+    def all_outputs(x, mask, positions, n_ctx):
+        cos, sin = model.transformer.rope.tables(positions)
+        for layer in model.transformer.layers:
+            x = layer(x, mask, cos, sin, n_ctx, None, False)
+        return model.sphere(model.transformer.forecaster_norm(x[:, n_ctx:].float()))
+    reference = [all_outputs(model.with_queries(h, T), TB.dhf_mask(*blocks, valid), torch.arange(T).repeat(2), T),
+                 all_outputs(model.with_queries(h, K), TB.forecast_mask(valid, K), torch.arange(T + K), T)]
+    for a, b in zip(out, reference):
+        torch.testing.assert_close(a, b, rtol=1e-5, atol=1e-5)
+
+
 def test_a_forecaster_with_no_layer_gives_the_query_tokens():
     """--forecaster-layers 0: in training, the forecaster gives the T query tokens, as in eval mode, and not the tokens
     of the 2 streams. Then a training step runs."""

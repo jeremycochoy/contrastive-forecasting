@@ -440,8 +440,9 @@ the weights, the data order and the saves do not change. A save of the old code 
 code, and the reverse. The loss parts and the gradients agree with the old code to the bf16 rounding:
 the new step is as near to a float32 step as the old step is
 (`reports/2026-12-01_timestral_backbone/results/speed/` and `results/speed2/`). A step waits for the GPU one time, after
-the backward. The batch goes to the GPU from pinned memory. The last forecaster layer of a training step
-computes the outputs of the query tokens only: no loss reads its context outputs.
+the backward. The batch goes to the GPU from pinned memory. The last forecaster layer of a training step,
+a head step and a B4 pass computes the outputs of the query tokens only: no loss, no head and no score reads its
+context outputs.
 
 | Flag | Default | Effect | Limits | Example |
 |---|---|---|---|---|
@@ -558,7 +559,8 @@ count of each side against the count with all vectors at 0, and against a direct
 flag of the Timestral backbone. It also checks that the pooled loss is the mean over the query
 tokens, that a query token reads only the patches before its block, that a pass of the score gives
 the query tokens of the training for the same block, and the frame of the head targets. It checks
-that the parts of the losses CSV add up to `l_joint`. The checks of the blocks and of a pass of the
+that the last forecaster layer of a frozen pass computes the outputs of the query tokens only, and that the parts of
+the losses CSV add up to `l_joint`. The checks of the blocks and of a pass of the
 score also run at 4,096 values. `tests/test_window.py` checks `--window 4096`: the flag, its limits,
 the left padding, the synthetic rows and one training step. Then it checks the rows of the head,
 one B4 pass and the cut of the context.
