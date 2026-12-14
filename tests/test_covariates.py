@@ -204,7 +204,7 @@ def test_a_past_covariate_row_reads_no_target_row():
     valid = torch.ones(4, 3, dtype=torch.bool)
     valid[2, :2] = False
     mask = TB.variate_mask(torch.tensor([0, 0, 0, 1]), torch.tensor([t, c, c, t]), valid, n_query=3)
-    assert mask.shape == (6, 4, 4)
+    assert mask.shape == (6, 4, 4) and mask.is_contiguous()   # the fused attention kernels refuse other strides
     assert not mask[:, 1:3, 0].any()                      # a covariate reads no target
     assert mask[:, 0, 1].all() and mask[:, 1, 2].any()     # a target reads its covariates, and so does a covariate
     assert not mask[:, :3, 3].any() and not mask[:, 3, :3].any()          # no row of another series

@@ -263,13 +263,14 @@ def variate_mask(group_ids, roles, valid, n_query=0, query_keys=None):
     rows of its series (``group_ids`` [N]), behind the firewall (``roles`` [N]). At a context token, the key row must
     be a valid key (``valid`` [N, T]). At a query token, the key row must be in ``query_keys`` [N, n_query]
     (reading_queries), or each row with None. The diagonal is always open (timestral masks.py,
-    build_two_stream_variate_mask)."""
+    build_two_stream_variate_mask). The mask is contiguous: with other strides, scaled_dot_product_attention runs no
+    fused kernel on a GPU. Its math kernel then makes float32 products and keeps the attention weights."""
     N = valid.shape[0]
     allowed = (group_ids[:, None] == group_ids[None, :]) & ~variate_firewall(roles)
     query_keys = valid.new_ones(N, n_query) if query_keys is None else query_keys
     keys = torch.cat([valid, query_keys], dim=1).transpose(0, 1)
     eye = torch.eye(N, dtype=torch.bool, device=valid.device)
-    return (allowed[None] & keys[:, None, :]) | eye[None]
+    return ((allowed[None] & keys[:, None, :]) | eye[None]).contiguous()
 
 
 def reading_queries(anchor, active, valid):

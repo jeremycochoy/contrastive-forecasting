@@ -136,25 +136,29 @@ def test_the_variate_attention_reads_its_own_row():
     torch.testing.assert_close(attn(x, None, cos, sin), attn.wO(v * attn.gate(x).sigmoid()))
 
 
+@pytest.mark.parametrize("variate", [False, True])
 @pytest.mark.parametrize("device", ["cpu", pytest.param("cuda", marks=pytest.mark.skipif(
     not torch.cuda.is_available(), reason="needs a GPU"))])
-def test_the_attention_runs_a_fused_kernel(device):
+def test_the_attention_runs_a_fused_kernel(device, variate):
     # The math kernel of scaled_dot_product_attention keeps the attention weights of each head in memory. A fused
     # kernel needs a stride of 1 on the head size, as q, k and v of Timestral have (layers.py, Attention._qkv). It gives
     # the output and the gradients of the math kernel: to 1e-5 of the largest value in fp32 on the CPU, and to 1e-2 in
     # bf16 on a GPU (the largest gap over 20 seeds: 1.1e-3 for the output, 2.5e-3 for the gradients).
+    # variate: also the variate attention of --covariates, with rows 0 and 1 in one series.
     torch.manual_seed(8)
-    layer = TB.TimestralLayer(128, 2).to(device).train()   # a head size of 64, as in run 1
+    layer = TB.TimestralLayer(128, 2, variate=variate).to(device).train()   # a head size of 64, as in run 1
     x = torch.randn(3, 24, 128, device=device, requires_grad=True)
     pad = torch.zeros(3, 24, dtype=torch.bool, device=device)
     pad[0, :5] = True
-    mask = TB.context_mask(TB.key_validity(pad))
+    valid = TB.key_validity(pad)
+    mask = TB.context_mask(valid)
+    series = TB.variate_mask(torch.tensor([0, 0, 1]).to(device), torch.zeros(3).to(device), valid) if variate else None
     cos, sin = TB.Rotary(64).to(device).tables(torch.arange(24))
 
     def run(backends):
         x.grad = None
         with sdpa_kernel(backends):
-            out = layer(x, mask, cos, sin)
+            out = layer(x, mask, cos, sin, variate_mask=series)
             out.square().mean().backward()
         return out.detach(), x.grad
 
