@@ -14,7 +14,10 @@ import re
 from pathlib import Path
 
 CF = Path("/home/jupyter/cf_runs/cf-513")
-RUN, SHA = "timestral_w8192_align_rep1c_cov_d2z80k", "fa01ce5e"
+RUN = "timestral_w8192_align_rep1c_cov_d2z80k"
+# The score codes of the stops, newest first: 04a7ce72 (the head speed code, the heads that start after 2026-12-14 about
+# 22:52 UTC) and fa01ce5e. A stop takes the first code with a summary.txt; the tables give the code of each stop.
+SHAS = ("04a7ce72", "fa01ce5e")
 ARM3 = Path("/home/jupyter/rnd_runs/timestral-reproduction-25/score_runs_box")
 STOPS = (10, 20, 40, 60, 80)
 NOISE = {"GM-MASE": 0.0186, "GM-CRPS": 0.0105}
@@ -30,11 +33,15 @@ DESCRIPTION = {
 
 
 def ours(k, label, run=RUN):
-    p = CF / run / "eval" / f"{k}k" / f"{label}_{SHA}" / "gift_eval_results" / "summary.txt"
-    if not p.is_file():
+    for sha in SHAS:
+        p = CF / run / "eval" / f"{k}k" / f"{label}_{sha}" / "gift_eval_results" / "summary.txt"
+        if p.is_file():
+            break
+    else:
         return None
     t = p.read_text()
     out = {x: float(re.search(rf"^{x} \(97 configs\): ([0-9.]+)", t, re.M).group(1)) for x in NOISE}
+    out["code"] = sha
     for term in TERMS:
         m = re.search(rf"^{term} \(\d+ configs\): GM-MASE ([0-9.]+), GM-CRPS ([0-9.]+)", t, re.M)
         out[term] = (float(m.group(1)), float(m.group(2)))
@@ -63,13 +70,13 @@ def main():
     args = p.parse_args()
     k, run, vs = args.k, args.run, args.vs
     rows = [f"**{k}k stop** of `{run}` ({DESCRIPTION[run]}). Lower is better.", "",
-            "| Context | GM-MASE | GM-CRPS | short GM-MASE / GM-CRPS | medium GM-MASE / GM-CRPS | long GM-MASE / GM-CRPS |",
-            "|---|---|---|---|---|---|"]
+            "| Context | GM-MASE | GM-CRPS | short GM-MASE / GM-CRPS | medium GM-MASE / GM-CRPS | long GM-MASE / GM-CRPS | Head and score code |",
+            "|---|---|---|---|---|---|---|"]
     for label, name in (("b4", "full (8,192)"), ("b4_c1024", "1,024")):
         s = ours(k, label, run)
         if s:
             rows.append(f"| {name} | {s['GM-MASE']:.4f} | {s['GM-CRPS']:.4f} | "
-                        + " | ".join(f"{s[t][0]:.4f} / {s[t][1]:.4f}" for t in TERMS) + " |")
+                        + " | ".join(f"{s[t][0]:.4f} / {s[t][1]:.4f}" for t in TERMS) + f" | {s['code']} |")
     a, s = arm3(k), ours(k, "b4", run)
     rows += ["", f"Against Timestral arm 3 (`synthetic8h_moirai_cov_32k`, card 25, context {a['context'] if a else '-'}) at "
              f"{k}k. Noise thresholds of our runs: 0.0186 GM-MASE, 0.0105 GM-CRPS.", ""]
@@ -92,7 +99,8 @@ def main():
                 else:
                     rows.append(f"| {name} | {x} | " + (f"{o[x]:.4f}" if o else "-") + " | "
                                 + (f"{v[x]:.4f}" if v else "- (no score yet)") + " | - |")
-    fmt = lambda o: f"{o['GM-MASE']:.4f} / {o['GM-CRPS']:.4f}" if o else "-"
+    fmt = lambda o: f"{o['GM-MASE']:.4f} / {o['GM-CRPS']:.4f} ({o['code']})" if o and "code" in o else (
+        f"{o['GM-MASE']:.4f} / {o['GM-CRPS']:.4f}" if o else "-")
     curve = []
     for j in STOPS:
         if j > k:
@@ -100,7 +108,7 @@ def main():
         curve.append(f"| {j}k | {fmt(ours(j, 'b4', run))} | " + (f"{fmt(ours(j, 'b4', vs))} | " if vs else "")
                      + f"{fmt(arm3(j))} |")
     head = "| Stop | Ours | " + ("That run | " if vs else "") + "Arm 3 |"
-    rows += ["", "Full context curves (GM-MASE / GM-CRPS):", "", head, "|---|---|" + ("---|" if vs else "") + "---|"] + curve
+    rows += ["", "Full context curves (GM-MASE / GM-CRPS, with the code of our heads and scores):", "", head, "|---|---|" + ("---|" if vs else "") + "---|"] + curve
     print("\n".join(rows))
 
 
