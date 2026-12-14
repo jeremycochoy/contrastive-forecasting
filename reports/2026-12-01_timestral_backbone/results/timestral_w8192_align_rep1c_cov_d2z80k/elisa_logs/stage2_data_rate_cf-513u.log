@@ -1,0 +1,23 @@
+217199 python3 scripts2/step_time.py --codes base,f5 --out out/step_time.jsonl --label after the copy
+217315 /opt/conda/bin/python3 /workspace/speed/scripts2/step_time.py --one f5:align --codes base,f5 --out out/
+217335 /opt/conda/bin/python3 /opt/conda/lib/python3.11/site-packages/torch/_inductor/compile_worker/__main__.
+217349 /opt/conda/bin/python3 /opt/conda/lib/python3.11/site-packages/torch/_inductor/compile_worker/__main__.
+27110 MiB, 98 %
+3.47 4.18 4.15 2/464 217402
+rows of a step: {'real': 206, 'arma': 8, 'composite': 19, 'cross': 23, 'triplet': 0}
+0 0b1c1f83d6398871194cc491f7f028f3
+first batch after 0.8 s; shapes [(256, 8192, 1), (256,), (256,), (256,), (256,)]
+1 12386ef9db65d7203dfb24fceacee99a
+2 b61bd36c4d118d79e64cad500f11e32d
+399 batches in 6.9 s: 57.73 batches/s. Wait for a batch: median 0.017 s, 99 % 0.026 s, longest 0.08 s (/workspace/gift, look-ahead as in the code)
+3.67 4.21 4.16 2/464 217444
+14:57:59
+Mem:              60           4           2           1          52          53
+rows of a step: {'real': 206, 'arma': 8, 'composite': 19, 'cross': 23, 'triplet': 0}
+0 0b1c1f83d6398871194cc491f7f028f3
+first batch after 0.4 s; shapes [(256, 8192, 1), (256,), (256,), (256,), (256,)]
+1 12386ef9db65d7203dfb24fceacee99a
+2 b61bd36c4d118d79e64cad500f11e32d
+2999 batches in 52.2 s: 57.45 batches/s. Wait for a batch: median 0.017 s, 99 % 0.027 s, longest 0.16 s (/workspace/gift, look-ahead as in the code)
+Mem:              60           5           3           0          51          54
+14:59:11

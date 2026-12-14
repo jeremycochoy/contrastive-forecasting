@@ -1,0 +1,12 @@
+wait_box.sh: line 54: /home/jupyter/cf_runs/cf-513/timestral_w8192_align_rep1c_cov_d2z80k/s3_box_record.tsv: No such file or directory
+wait_box.sh: line 54: /home/jupyter/cf_runs/cf-513/timestral_w8192_align_rep1c_cov_d2z80k/s3_box_record.tsv: No such file or directory
+wait_box.sh: line 54: /home/jupyter/cf_runs/cf-513/timestral_w8192_align_rep1c_cov_d2z80k/s3_box_record.tsv: No such file or directory
+wait_box.sh: line 54: /home/jupyter/cf_runs/cf-513/timestral_w8192_align_rep1c_cov_d2z80k/s3_box_record.tsv: No such file or directory
+2026-12-14T17:07:47Z HEARTBEAT: step 9000, loss 53.4123, 2.34 steps/s, heads 0 scores 0 running, box download 0.0 MB/s, mean GPU use 99 %, trainer alive 1, saves [], heads [], scores [], head log [none], gpu MiB,% 27758,97 of 32607, S3 objects 4
+2026-12-14T17:15:03Z SAVE 10k: step 10000, loss 53.1130, 2.35 steps/s, heads 0 scores 0 running, box download 0.0 MB/s, mean GPU use 99 %, trainer alive 1, saves [10], heads [], scores [], head log [none], gpu MiB,% 27758,100 of 32607, S3 objects 4
+2026-12-14T18:16:14Z HEARTBEAT: step 18600, loss 52.1368, 2.35 steps/s, heads 0 scores 0 running, box download 0.0 MB/s, mean GPU use 98 %, trainer alive 1, saves [10], heads [], scores [], head log [none], gpu MiB,% 27758,96 of 32607, S3 objects 8
+2026-12-14T18:25:27Z SAVE 20k: step 20000, loss 51.2757, 2.34 steps/s, heads 0 scores 0 running, box download 0.0 MB/s, mean GPU use 100 %, trainer alive 1, saves [10 20], heads [], scores [], head log [none], gpu MiB,% 27758,100 of 32607, S3 objects 8
+2026-12-14T19:25:48Z HEARTBEAT: step 28400, loss 50.7625, 2.35 steps/s, heads 0 scores 0 running, box download 0.0 MB/s, mean GPU use 98 %, trainer alive 1, saves [10 20 25], heads [], scores [], head log [none], gpu MiB,% 27758,95 of 32607, S3 objects 12
+2026-12-14T20:33:36Z HEARTBEAT: step 38000, loss 51.5000, 2.33 steps/s, heads 0 scores 0 running, box download 0.0 MB/s, mean GPU use 99 %, trainer alive 1, saves [10 20 25], heads [], scores [], head log [none], gpu MiB,% 27758,97 of 32607, S3 objects 16
+2026-12-14T20:49:28Z SAVE 40k: step 40200, loss 51.3790, 2.33 steps/s, heads 0 scores 0 running, box download 0.0 MB/s, mean GPU use 99 %, trainer alive 1, saves [10 20 25 40], heads [], scores [], head log [none], gpu MiB,% 27758,97 of 32607, S3 objects 16
+2026-12-14T21:49:41Z HEARTBEAT: step 48600, loss 50.4288, 2.36 steps/s, heads 0 scores 0 running, box download 0.0 MB/s, mean GPU use 99 %, trainer alive 1, saves [10 20 25 40], heads [], scores [], head log [none], gpu MiB,% 27758,100 of 32607, S3 objects 20
