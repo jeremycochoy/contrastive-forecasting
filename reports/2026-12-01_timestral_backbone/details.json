@@ -15,7 +15,7 @@
   "runs_in_training": [
    {
     "run": "timestral_w8192_align_rep1c_cov_d2z80k",
-    "state": "started on cf-513u at 2026-12-14 16:02:54 UTC. It trains to 80k, with the stops 10k, 20k, 40k, 60k and 80k. Its heads train on cf-513t, and on cf-513u after its trainer ends"
+    "state": "started on cf-513u at 2026-12-14 16:02:54 UTC. It trains to 80k, with the stops 10k, 20k, 40k, 60k and 80k. Its heads train on cf-513t"
    },
    {
     "run": "timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth",
@@ -23,7 +23,7 @@
    },
    {
     "run": "timestral_w8192_align_cov_rep0_d2z80k",
-    "state": "started on cf-513y (vast 65872397) at 2026-12-14 18:40:07 UTC. It trains to 80k, with the stops 10k, 20k, 40k, 60k and 80k. Its heads train after the heads of `timestral_w8192_align_rep1c_cov_d2z80k`, on cf-513t and on cf-513u"
+    "state": "started on cf-513y (vast 65872397) at 2026-12-14 18:40:07 UTC. It trains to 80k, with the stops 10k, 20k, 40k, 60k and 80k. Its heads train on cf-513t after the heads of `timestral_w8192_align_rep1c_cov_d2z80k`, and on cf-513u after the trainer of cf-513u ends"
    }
   ]
  },
@@ -3413,7 +3413,7 @@
     "rows": []
    },
    "findings": [
-    "The run has the flags, the code, the file of `--init-from` and the seed of `timestral_w8192_align_rep1c_cov_d2z80k`, with no L_rep: `--rep-weight 0`, and no `--rep-positive`. Thus the 2 runs differ only in L_rep. The first 3 batches of the 2 boxes are equal, but for 2 values of one synthetic row: 1 unit in the last place of float32, from the other CPU of the box. On the RTX 5090 of cf-513y, a step takes 367 ms at step 400, and the GPU memory in use is 26,806 MiB (`results/timestral_w8192_align_cov_rep0_d2z80k/start_record.txt`, `results/stage2_box_cf-513y/box_record.txt`)."
+    "The run has the flags, the code, the file of `--init-from` and the seed of `timestral_w8192_align_rep1c_cov_d2z80k`, with no L_rep: `--rep-weight 0`, and no `--rep-positive`. Thus the 2 runs differ in L_rep. Their data can also differ in the last bits of the synthetic rows: in the first 3 batches of the 2 boxes, 2 values of one synthetic row differ by 1 unit in the last place of float32. The 2 boxes have different CPUs. On the RTX 5090 of cf-513y, a step takes 367 ms at step 400, and the GPU memory in use is 26,806 MiB (`results/timestral_w8192_align_cov_rep0_d2z80k/start_record.txt`, `results/stage2_box_cf-513y/box_record.txt`)."
    ]
   }
  },
