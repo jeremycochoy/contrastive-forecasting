@@ -68,3 +68,32 @@ A float32 pass with no covariates keeps its bits. With covariates, change 1 move
 Each commit passes the CPU tests with the GPU hidden, and the kernel tests of the last commit pass in the interpreter of
 Triton. On the GPU of cf-513u, each commit passes the tests of the kernels, the speed, the Timestral blocks, the
 Timestral backbone and the covariates.
+
+## Round 2: gate 3 with no added noise (pair_repeat.py: repeat/)
+The brief: orchestrator/implement_speed_r2_brief.md. Each code resumes the save of each setup 2 times (L_align: 3
+times), with the same weights and the same rows: 300 steps of 48 rows on an RTX 4090 of elisa. 2 runs of one code move
+apart from step 1 (old) or from step 2 (new): the GPU sums in another order from one run to the next. The largest
+difference of the mean loss of a block of 50 steps, over the loss:
+| Setup | old 1 - old 2 | new 1 - new 2 | old - new (the means of the runs) | Welch t of old - new |
+|---|---|---|---|---|
+| L_align, synthetic rows (3 + 3 runs) | 1.4e-3 | 6.4e-4 | 6.7e-4 | -0.7 to +2.3 |
+| L_align, real rows, covariates | 2.6e-3 | 6.9e-3 | 2.9e-3 | -0.8 to +1.8 |
+| Contrastive | 2.6e-5 | 1.4e-5 | 1.4e-5 | -1.4 to -0.0 |
+Thus old - new is not larger than the spread of the runs of one code. The old loss is above the new loss in 4, 4 and 0
+of the 6 blocks. With 2 runs of each code, block 4 of L_align gave t = +5.3, and a third run of each code gives +2.3.
+The one difference above the spread: at step 1, l_rep of the old code is lower by 1.3e-6 of its value (real rows:
+12.0830574 against 12.0830736). Its cause is the TF32 products of the old series negatives: the old code with float32
+products (old_ieee_1) gives 12.0830736, as the new code.
+
+## Round 2: the series negatives where the latents collapse (collapse_precision.py: collapse/)
+The error of the gradient of L_rep against float64, for unit latents near one direction (the cosine of 2 latents is about
+1 - spread^2), at tau 0.1 to 2.5, H 64 and 320:
+| Spread | float16 (new) | TF32 (old) | float32 of torch |
+|---|---|---|---|
+| 0.02 | 9.6e-3 to 1.2e-2 | 3.1e-3 to 3.2e-3 | 3.2e-6 to 3.4e-6 |
+| 0.1 | 2.3e-3 to 2.4e-3 | 7.7e-4 to 8.8e-4 | 6.7e-7 to 1.0e-6 |
+| 0.5 | 4.4e-4 to 6.3e-4 | 5.4e-4 to 6.9e-4 | 2.1e-7 to 4.6e-7 |
+| 2 | 1.2e-4 to 2.7e-4 | 2.7e-4 to 3.7e-4 | 1.1e-7 to 2.0e-7 |
+The normalization of h keeps only the part of the gradient across the latents, of the size of their spread. Thus the
+float16 rounding of the sum of the keys grows as the latents collapse. The error of the value of L_rep is 3.3e-5 or less
+with float16, and up to 1.1e-3 with TF32 (it grows as 1 / tau).
