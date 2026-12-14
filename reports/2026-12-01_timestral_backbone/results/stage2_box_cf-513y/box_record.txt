@@ -1,0 +1,32 @@
+The box of the second stage with no L_rep, cf-513y, with a local copy of GiftEvalPretrain (cf#513, 2026-12-14)
+
+The brief: run_stage2_rep0_brief.md of the orchestrator. The words of the user (UTC, 2026-12-14): 16:34:35 "Can we do
+  the same Laligb covariate without the lrep term at all? On a separate machine ?", 17:24:18 "... I believe I gave very
+  specific instructions in what this run is and to start it, no?"
+The choice of the offer: at 17:55 UTC no RTX 5090 offer passed all rules of the brief (verified, reliability above 0.95,
+  1,200 GB of disk, download at most 0.003 USD/GB, at most 1.0 USD/h with the disk; logs/offers_disk_5090_175514.log).
+  The nearest: offer 62032461 at 1.093 USD/h with the disk, download 0.0002 USD/GB, and offer 64373905 at 0.995 USD/h
+  with download 0.0156 USD/GB (about 14 USD for the copy). The orchestrator chose offer 62032461: the sum of our boxes
+  is then 0.987 + 0.521 + 0.281 + 1.093 = 2.88 USD/h, below the limit of 3 USD/h.
+The box: vast.ai instance 65872397 (machine 149345), 1 x RTX 5090 with 32,607 MiB, Washington US, 1,200 GB of disk, an
+  Intel Core Ultra 9 285K (24 threads, cgroup quota 11.52 CPUs), 187 GB RAM, verified, reliability 0.985 at the
+  rental. 1.093 USD/h with the disk (0.761 for the GPU, 0.332 for the disk), download 0.0002 USD/GB, so about 0.2 USD
+  for the 925 GB of the copy. The rental used rent_disk.sh with provision_disk.py at 17:56:20 UTC. It ran at 17:58 UTC.
+The Hub gate (hub_rate.sh with the token): 418.2 MB/s at 17:59 UTC, PASS.
+The copy (copy_gift.sh: hf download at revision 6830b624, HF_XET_HIGH_PERFORMANCE=1, --max-workers 8, no cache files):
+  from 18:00:26 to 18:31:36 UTC, 925 GB in 31 min, 368 MB/s in the mean. The rate of each minute was 174 to 471 MB/s,
+  median 382 MB/s (logs/copy_gift_cf-513y.log). Exit code 0 at the first try.
+The check of the copy (check_local_copy.py --sha256, 4 workers, 3.8 min): 6,370 of 6,370 files of the index, each with
+  the size and the sha256 of the Hub, and each at least as long as the record batches of the index need. PASS.
+The data rate of the second stage with --data-root /workspace/gift (stage2_data_rate.py, as on cf-513u): 27.13
+  batches/s over 3,000 batches, the longest wait 0.10 s. cf-513u gives 57.45 batches/s. The need is about 2.8 batches/s
+  (355 ms a step), and the rule of the expert is 1.3 times the need.
+The batches against cf-513u (batch_dump.py and batch_compare.py, the first 3 batches of seed 1): batches 0 and 1 are
+  equal bit for bit. Batch 2 differs in 1 of its 256 rows: row 219, a composite synthetic row, at 2 of its 8,192 values,
+  by 1 unit in the last place of float32 (2.4e-7 and 3.7e-9). On each box, 2 runs give the same md5 of each batch.
+  The 2 boxes have other CPUs (cf-513u: an AMD Ryzen 7 9700X), so the float rounding of the synthetic rows can differ.
+  The real rows and the other arrays are equal. The data of the 2 runs is thus the same, but for these last bits.
+The file of --init-from: timestral_w8192_align_rep1c_synth_r5_80k.pth in /workspace/cf513/init/, md5
+  0543868af0dd34ce012c4f172b6f3af8 = its S3 ETag (the file of cf-513u), 186 tensors, all finite.
+The setup (setup_box.sh): code fa01ce5e with the md5 of the tree 8e7128f10c68e479f328bb0562f08f92 (as on cf-513u), the
+  run folder with its md5, the GIFT-Eval data with its md5. The Hub token is in /root/.cf513_hf_token (mode 600, root).

@@ -1,0 +1,12 @@
+2026-12-14T17:56:20Z offer 62032461, disk 1200 GB
+
+Instance 65872397 ready
+  Hardware: 1x RTX 5090 · 31GB · 107.6 TFLOPS/GPU · Washington, US
+  SSH: ssh -p 38236 root@ssh9.vast.ai
+  Cost: $0.7614/h (on-demand)
+  Label: cf-513y
+
+Next:
+  vastrun-exec 65872397 "<command>"  - run a command
+  vastrun-destroy 65872397 cf-513y   - tear it down
+17:58:25 65872397 running success, running pytorch/pytorch_2.9.1-cuda13.0-cudnn9-runtime/ssh ssh9.vast.ai 38236 1.0933333333333333

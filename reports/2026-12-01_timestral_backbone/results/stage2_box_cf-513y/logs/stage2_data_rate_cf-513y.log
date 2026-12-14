@@ -1,0 +1,9 @@
+Mem:             187          46          24           0         116         139
+rows of a step: {'real': 206, 'arma': 8, 'composite': 19, 'cross': 23, 'triplet': 0}
+0 0b1c1f83d6398871194cc491f7f028f3
+first batch after 0.9 s; shapes [(256, 8192, 1), (256,), (256,), (256,), (256,)]
+1 12386ef9db65d7203dfb24fceacee99a
+2 5127eda338e0823400517d48132fd666
+2999 batches in 110.6 s: 27.13 batches/s. Wait for a batch: median 0.036 s, 99 % 0.059 s, longest 0.10 s (/workspace/gift, look-ahead as in the code)
+Mem:             187          47          25           0         114         138
+18:38:00

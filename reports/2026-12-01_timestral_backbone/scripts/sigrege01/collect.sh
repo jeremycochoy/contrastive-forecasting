@@ -76,6 +76,10 @@ case "$RUN" in
   timestral_w8192_align_rep1c_cov_d2z80k) SAME=(); ALSO=(); PARTS=0; STOP_TABLE=0  # the second stage, cf-513u
     # the trainer on cf-513u, the heads and the scores on the head box cf-513t (logs_cf-513t_<k>k/); stage2_stop_table.py
     LOGS=("$CF"/stage2_box/logs/*.log "$CF"/logs/snapshot_fa01ce5e.log) ;;
+  timestral_w8192_align_cov_rep0_d2z80k) SAME=(); ALSO=(); PARTS=0; STOP_TABLE=0  # the second stage with no L_rep, cf-513y
+    # the box record and the box logs of cf-513y are in results/stage2_box_cf-513y/; the heads and the scores of the stops
+    # run on cf-513t or cf-513u (logs_<label>_<k>k/)
+    LOGS=("$CF"/stage2_rep0/logs/start_*.log "$CF"/stage2_rep0/logs/first_steps_*.log "$CF"/stage2_rep0/logs/waiter_*.log) ;;
   *) echo "unknown run $RUN"; exit 2 ;;
 esac
 # CODES: the score code of the run, then the score codes of its compared runs (score_code_check.sh; none: its default).
@@ -85,7 +89,7 @@ case "$RUN" in
   timestral_w4096_tau25_cw20_matched_norep | timestral_w4096_tau25_cw20_matched_norep_dk025 | timestral_w4096_tau25_cw20_norep_dk025)
     CODES=(3ca9ebd8 3ca9ebd8) ;;
   timestral_w8192_align_rep1c_synth | timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth) CODES=(5642826f 3ca9ebd8) ;;
-  timestral_w8192_align_rep1c_cov_d2z80k) CODES=(fa01ce5e 5642826f) ;;   # its score code, and that of its first stage
+  timestral_w8192_align_rep1c_cov_d2z80k | timestral_w8192_align_cov_rep0_d2z80k) CODES=(fa01ce5e 5642826f) ;;   # its score code, and that of its first stage
     # the run and its control: the same score code
   timestral_w4096_tau25_cw20_ema_const | timestral_w4096_tau25_cw20_ema0 | timestral_w4096_tau25_cw100) CODES=(f12494bc 151f228f) ;;
   *) CODES=() ;;
@@ -129,6 +133,6 @@ cp -p "$CF"/runner/wait_sigrege01*.sh "$CF"/runner/query_sigrege01*.sh "$CF"/run
   "$CF"/runner/stop_synth.sh "$CF"/runner/stop_align_cov.sh "$CF"/runner/stop_contrastive_synth.sh "$CF"/runner/stop_box.sh \
   "$CF"/runner/trainer_alone.sh "$CF"/runner/head_box_start.sh "$CF"/runner/pull_head_box.sh "$CF"/runner/wait_head_box.sh \
   "$CF"/runner/start_trainer_only.sh "$CF"/runner/stage2_save.sh "$CF"/runner/stop_stage2.sh "$CF"/runner/rent_disk.sh \
-  "$CF"/runner/offers_disk.py "$HERE/"
+  "$CF"/runner/offers_disk.py "$CF"/runner/head_queue.sh "$HERE/"
 if grep -r -l -E 'hf_[A-Za-z0-9]{20,}' "$DEST" "$HERE"; then echo "ABORT: a token in the files above"; exit 2; fi
 echo "$(date -u +%FT%TZ) $DEST: $(find "$DEST" -type f | wc -l) files, $(du -sh "$DEST" | cut -f1)"
