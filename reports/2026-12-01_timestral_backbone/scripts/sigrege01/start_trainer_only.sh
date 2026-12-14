@@ -21,6 +21,6 @@ pids=$(x "for s in supervise.sh stop_at.sh; do pgrep -f \"^bash \$s\" -n || echo
 log "started on the box: supervise, stop_at: $pids"
 STOPS="$SAVES" S3_ARGS="--card cf-513 --keep-optimizer $KEEP --every-save --folder checkpoints" MAX_HOURS=60 \
   RUN=$RUN LABEL=$LABEL ID=$ID BOX=$BOX BOX_PORT=$PORT CF=$CF \
-  setsid -f nohup bash "$CF/tools_sigrege01/pull_box.sh" >> "$CF/logs/pull_${RUN}.log" 2>&1 < /dev/null
+  setsid -f nohup bash "$CF/tools_sigrege01/pull_box_v2.sh" >> "$CF/logs/pull_${RUN}.log" 2>&1 < /dev/null
 log "elisa puller started (log $CF/logs/pull_${RUN}.log)"
 printf '%s\t%s\t%s\t%s\n' "$LABEL" "-p $PORT $BOX" "$RUN" "$pids" >> "$CF/boxes.tsv"
