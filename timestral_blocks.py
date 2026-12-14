@@ -366,6 +366,17 @@ def forecast_mask(valid, k):
     return torch.cat([top, torch.cat([valid[:, None, :].expand(N, k, L), causal], dim=2)], dim=1)
 
 
+def forecast_intervals(valid, k):
+    """The Intervals of forecast_mask(valid, k): each query token reads the valid context keys, then the query tokens
+    from the first one to itself. For a pass with no gradient only: the backward kernel of kernels.attention reads the
+    keys of the masks of a training."""
+    N, L = valid.shape
+    ctx = intervals(valid)
+    queries = ctx.start.new_full((N, k), L)
+    return Intervals(torch.cat([ctx.start, queries], dim=1), ctx.first, torch.cat([ctx.c_end, queries], dim=1),
+                     ctx.reach.new_full((), k), L)
+
+
 def first_real(pad):
     """[N]: the first patch of each row that is not left padding, 0 for a row of padding only. ``pad`` [N, T]."""
     return (~pad).float().argmax(dim=1)

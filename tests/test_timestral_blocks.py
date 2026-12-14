@@ -122,6 +122,21 @@ def test_the_intervals_are_those_of_the_masks(queries):
         assert torch.equal(TB.lag_mask(iv, n_ctx, lag), TB.lag_mask(mask, n_ctx, lag))
 
 
+@pytest.mark.parametrize("k", [1, 5])
+def test_the_intervals_of_a_forecast_block(k):
+    """TB.forecast_intervals gives the keys of forecast_mask: the context mask, then k query tokens that read each valid
+    context key and the query tokens before them. lag_mask reads them in the 2 forms."""
+    valid = streams()[0]
+    L, S = valid.shape[1], valid.shape[1] + k
+    mask, iv = TB.forecast_mask(valid, k), TB.forecast_intervals(valid, k)
+    i, j = torch.arange(S)[None, :, None], torch.arange(S)[None, None, :]
+    context = (j >= iv.first[:, None, None]) & (j < iv.c_end[:, :, None])
+    assert torch.equal(mask, context | ((j >= iv.start[:, :, None]) & (j <= i)))
+    assert (iv.n_ctx, int(iv.reach)) == (L, k)
+    for lag in (1, 2):
+        assert torch.equal(TB.lag_mask(iv, L, lag), TB.lag_mask(mask, L, lag))
+
+
 @pytest.mark.parametrize("flags", [{}, dict(qk_norm=True, attn_out_norm=True), dict(variate=True)])
 def test_the_outputs_of_the_queries_only(flags):
     """With queries_only, a layer gives the outputs of the query tokens, and the gradients of these outputs."""

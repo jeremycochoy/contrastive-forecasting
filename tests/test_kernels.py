@@ -16,8 +16,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import kernels  # noqa: E402
 import loss as L  # noqa: E402
 import model as M  # noqa: E402
+import score  # noqa: E402
 import timestral_blocks as TB  # noqa: E402
 import train  # noqa: E402
+import train_head  # noqa: E402
 
 pytestmark = pytest.mark.skipif(not torch.cuda.is_available() and not kernels.INTERPRET,
                                 reason="the kernels need a GPU")
@@ -254,6 +256,83 @@ def test_attention(streams, N, T, heads, head):
         assert rel(a, b) < 5e-6
     for a, b, c in zip(run(True, HALF), run(False, HALF), exact):
         assert rel(a, c) < 1.5 * rel(b, c)
+
+
+@pytest.mark.parametrize("k", [1, 8])
+@pytest.mark.parametrize("queries_only", [False, True])
+def test_attention_of_a_forecast_block(k, queries_only):
+    """kernels.attention with TB.forecast_intervals against scaled_dot_product_attention with TB.forecast_mask, in
+    float32: the output of all tokens, or of the k query tokens only. The score has no gradient: the backward kernel
+    of kernels.attention reads the masks of a training only."""
+    g = torch.Generator().manual_seed(5)
+    pad = torch.arange(40)[None] < torch.randint(0, 40, (4, 1), generator=g)
+    pad[1], pad[-1] = False, True
+    valid = TB.key_validity(pad)
+    mask, iv = TB.forecast_mask(valid, k).to(DEVICE), TB.forecast_intervals(valid.to(DEVICE), k)
+    skip = 40 if queries_only else 0
+    q, keys, v = (torch.randn(4, 40 + k, 2, 64, generator=g).to(DEVICE) for _ in range(3))
+    out = kernels.attention(q[:, skip:], keys, v, *iv)
+    exact = F.scaled_dot_product_attention(q[:, skip:].transpose(1, 2), keys.transpose(1, 2), v.transpose(1, 2),
+                                           attn_mask=mask[:, None, skip:]).transpose(1, 2)
+    assert rel(out, exact) < 5e-6
+
+
+def frozen_backbone():
+    """A small Timestral backbone with the query tokens (window 512, forecast blocks of 8 patches) in eval mode, with
+    random weights and float32 layers."""
+    torch.manual_seed(6)
+    backbone = M.build_backbone(arch="timestral", width=64, heads=1, encoder_layers=2, forecaster_layers=2,
+                                query_tokens=True, block_size=8, window=32, dtype="fp32")
+    with torch.no_grad():
+        backbone.transformer.forecast_query.normal_()
+    return backbone.to(DEVICE).eval()
+
+
+def frozen_rows():
+    """(x [5, 512, 1], the M.Series of the rows): rows 1 and 2 have left padding, row 4 is padding only. Rows 0 and 1
+    are a series with a past covariate."""
+    x = 10.0 + torch.cumsum(torch.randn(5, 512, 1, generator=torch.Generator().manual_seed(0)), dim=1)
+    x[1, :70], x[2, :300], x[4] = 0.0, 0.0, 0.0
+    return x.to(DEVICE), M.Series(torch.tensor([0, 0, 1, 2, -1]), torch.tensor([0, 1, 0, 0, 0]), DEVICE)
+
+
+def test_the_frozen_passes_with_the_fused_kernels(monkeypatch):
+    """The passes of a frozen backbone with the time attention of kernels.attention (M.fuse_frozen) against the masks
+    of torch, in float32: the latents and the query tokens of a head step of train_head.py, and the B4 forecast of
+    score.py (2 forecast blocks). They agree to the float32 rounding."""
+    backbone, (x, series) = frozen_backbone(), frozen_rows()
+    head = train_head.make_head("resblock", 64, TB.QUANTILES).to(DEVICE).eval()
+    ids = torch.zeros(5, dtype=torch.long, device=DEVICE)
+    out, calls, attention = [], [], kernels.attention
+    monkeypatch.setattr(kernels, "attention", lambda *a: calls.append(1) or attention(*a))
+    for fused in (False, True):
+        backbone.fused = False
+        if fused:
+            M.fuse_frozen(backbone, DEVICE)
+        assert backbone.fused == fused
+        x_norm, keep = train_head.normalise(backbone, x)
+        pad = M.patch_padding(backbone.rev_norm.pad_mask, train_head.P)
+        torch.manual_seed(7)
+        _, h = train_head.frozen_latents(backbone, x_norm, ids, ids, 128, backbone.rev_norm.pad_mask, series)
+        copies, _ = train_head.query_pass(backbone, h, pad, x, x_norm, keep, None, series)
+        forecast = score.Forecaster(backbone, head, 160, "H", torch.device(DEVICE)).b4(x[:, -512:])
+        out.append((h, copies[0], torch.from_numpy(forecast)))
+    assert len(calls) == 2 + 2 + 2 + 2 * 2   # the encoder and the query pass, then the encoder and 2 passes of B4
+    for a, b in zip(*out):
+        assert rel(b, a) < 1e-5
+
+
+def test_a_head_step_runs_the_fused_kernels(monkeypatch, tmp_path):
+    """train_head.main runs the time attention of kernels.attention for each layer of the frozen backbone."""
+    path = tmp_path / "b.pth"
+    torch.save(frozen_backbone().state_dict(), path)
+    data = Path(__file__).resolve().parent / "data"
+    calls, attention = [], kernels.attention
+    monkeypatch.setattr(kernels, "attention", lambda *a: calls.append(1) or attention(*a))
+    train_head.main(["--backbone", str(path), "--covariates", "--steps", "1", "--batch-size", "4", "--device", DEVICE,
+                     "--compile", "false", "--save-dir", str(tmp_path), "--run-name", "h", "--data-root",
+                     str(data / "corpus"), "--data-index", str(data / "index.json.gz")])
+    assert len(calls) == 4
 
 
 STEP = ["--arch", "timestral", "--width", "64", "--heads", "2", "--encoder-layers", "2", "--forecaster-layers", "2",

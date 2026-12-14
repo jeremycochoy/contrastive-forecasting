@@ -411,6 +411,7 @@ def main(argv=None):
     device = torch.device(args.device)
     torch.manual_seed(args.seed)
     backbone = M.load_backbone(args.backbone, device, recipe["pass_dtype"])
+    M.fuse_frozen(backbone, device)
     if backbone.value_heads is not None:
         raise SystemExit("this backbone forecasts with its own value heads: "
                          "python3 score.py --backbone X.pth")

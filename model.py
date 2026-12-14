@@ -21,6 +21,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.checkpoint import checkpoint
 
+import kernels
 import timestral_blocks as TB
 
 DTYPES = {"fp32": torch.float32, "fp16": torch.float16, "bf16": torch.bfloat16}
@@ -791,7 +792,9 @@ class TimestralBackbone(Backbone):
         L = ctx.shape[1]
         positions = torch.arange(L + k, device=ctx.device)
         reading = None if series is None else valid.any(dim=1, keepdim=True).expand(-1, k)
-        return self.run_forecaster(self.with_queries(ctx, k), TB.forecast_mask(valid, k), positions, L,
+        fused = self.fused and not torch.is_grad_enabled()    # the intervals of a pass with no gradient
+        mask = TB.forecast_intervals(valid, k) if fused else TB.forecast_mask(valid, k)
+        return self.run_forecaster(self.with_queries(ctx, k), mask, positions, L,
                                    self.variate_mask(series, valid, k, reading))
 
     @torch.no_grad()
@@ -855,6 +858,15 @@ def compile_layers(model, frozen=False):
         torch._functorch.config.activation_memory_budget, model.checkpointing = MEMORY_BUDGET, False
     for layer in layers:
         layer.compile(dynamic=False)
+    return model
+
+
+def fuse_frozen(model, device):
+    """The passes of a frozen backbone in eval mode (a head, a score): a Timestral backbone runs the time attention of
+    kernels.attention (TimestralBackbone.fused) when the kernel can run there. In eval mode, a layer has no dropout and
+    the encoder has no DropKey. The numbers change less than the rounding of the pass."""
+    if isinstance(model, TimestralBackbone):
+        model.fused = kernels.attention_available(torch.device(device), model.width // model.nhead)
     return model
 
 

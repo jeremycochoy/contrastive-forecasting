@@ -405,6 +405,7 @@ def main(argv=None):
         raise SystemExit("give --data <the GIFT-Eval data folder>, or set GIFT_EVAL")
     device = torch.device(args.device)
     backbone = M.load_backbone(args.backbone, device, "fp32")   # the precision of the paper scores
+    M.fuse_frozen(backbone, device)
     head = None if args.head is None else load_head(args.head, backbone.width).to(device)
     if head is None and backbone.value_heads is None:
         raise SystemExit("this backbone has no value head: give --head")
