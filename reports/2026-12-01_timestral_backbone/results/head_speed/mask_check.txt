@@ -1,0 +1,9 @@
+## mask_check.py on the CPU of elisa, the GPU hidden, the fused kernels in the interpreter of Triton (TRITON_INTERPRET=1)
+## old: the code of a522e198 (git archive). new: the code of round 2 (the fix of TB.intervals)
+## dump: the relative L2 error of each row of the multivariate B4, fused against torch. Row 1 is a past covariate of row 0.
+old query tokens True: rows 0 to 4 5.3e-03 3.8e-02 8.4e-08 2.0e-07 2.4e-07, the first 128 values 1.7e-07 9.7e-08 9.0e-08 1.9e-07 2.3e-07
+old query tokens False: rows 0 to 4 3.0e-07 1.2e-01 1.4e-07 2.7e-07 2.6e-07, the first 128 values 2.7e-07 3.1e-02 1.5e-07 2.8e-07 2.0e-07
+new query tokens True: rows 0 to 4 1.8e-07 9.9e-08 8.4e-08 2.0e-07 2.4e-07, the first 128 values 1.7e-07 9.7e-08 9.0e-08 1.9e-07 2.3e-07
+new query tokens False: rows 0 to 4 3.0e-07 2.2e-07 1.4e-07 2.7e-07 2.6e-07, the first 128 values 2.7e-07 1.9e-07 1.5e-07 2.8e-07 2.0e-07
+## compare old.pt new.pt
+the same tensors, bit for bit: 375 of 376. Not the same: ['b4 multivariate']

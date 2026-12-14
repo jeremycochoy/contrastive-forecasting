@@ -12,6 +12,8 @@
 # head stream of train_head.py --covariates (dump_batches.py: --seed 20260722 from row 0, 1,555 s from the Hub). The
 # md5 of the batches 0 to 2 are those of the head stream in logs/head_batch_md5_cf-513y.log.
 # The scripts: scripts/head_speed/. Each script gives its command.
+# Round 2 (the audit of Sol, orchestrator/implement_head_r2_brief.md of the cf-513 runs): 947c11a4 corrects the
+# intervals of change 1 in --mode multivariate, and gate 3 says what it shows. Round 2 ran on the CPU of elisa only.
 
 ## Where the time goes (head_run.py --parts: CUDA events, the median of the steps 21 to 60, runs.jsonl)
 The torch profiler gives no CUDA time on this box (no CUPTI trace in the container), thus CUDA events give the parts.
@@ -31,7 +33,8 @@ The old step: 58 % in the frozen backbone (130 ms), 40 % in the head (91 ms), 2 
 1. 59957afa: the time attention of the frozen backbone of train_head.py and of score.py runs kernels.attention on the
    kept keys (M.fuse_frozen). In eval mode, a layer has no dropout and the encoder has no DropKey. A B4 pass reads its
    forecast block through TB.forecast_intervals, only with no gradient: the backward kernel reads the masks of a
-   training only.
+   training only. In --mode multivariate, these intervals were wrong from the second forecast block on: 947c11a4
+   corrects them (the multivariate mask, below).
 2. b36de19e: the last forecaster layer computes the outputs of the query tokens only, also in eval mode (the head step
    and each B4 pass).
 3. 8acdbf9e: the head decodes only the latents with a target value that the loss reads (copy_loss). The other latents
@@ -40,6 +43,24 @@ The old step: 58 % in the frozen backbone (130 ms), 40 % in the head (91 ms), 2 
 4. 1efaa173: on a GPU, train_head.main sets expandable_segments in the memory cache of torch. With change 3, the cache
    grew from 18 to 30 GB in 2,000 steps (the memory part below).
 The compile of the layers of the frozen backbone was already in train_head.py (--compile true). It stays.
+
+## The multivariate mask (round 2, 947c11a4: mask_check.py, mask_check.txt)
+In roll_out, a past covariate row is blank after its context: its latents after the context are no keys. Thus from
+the second pass of B4 on, its keys stop before the end of the window. TB.intervals of change 1 counted the keys back
+from the end of the window. With the keys [True, True, False], a query token read the keys 1 and 2, not 0 and 1.
+- The defect: on a GPU, score.py --mode multivariate gave other forecasts from the second forecast block on. In a B4
+  of 3 blocks on the CPU, the target row moved by 5.3e-3 (relative L2). Its past covariate row moved by 3.8e-2. The
+  first block agrees to 2.3e-7.
+- No code copy of the cf-513 runs holds change 1, and the scores of this round are univariate. Thus no score of the
+  records has this defect.
+- The fix: TB.key_run gives the run of keys of each row. A blank latent reads the keys, then itself, as in the mask of
+  torch, and lag_mask reads the same conv taps. The same B4 then agrees to 3.0e-7 or less in each row.
+- The masks of a training, 3 training steps (fused and torch), the frozen passes of a head and the univariate B4 do
+  not change. Their 375 tensors are those of a522e198, bit for bit. Only the multivariate B4 changes. These passes ran
+  on the CPU, with no compile.
+- Open, for the word of the user: the 2 scores of one head in --mode multivariate, as in scores.txt. This step needs
+  a GPU. It compares the code before change 1 (ed1aff59) with 947c11a4. The command:
+  bash scores.sh <old code folder> <new code folder> <backbone> <head> <GIFT-Eval data> multivariate
 
 ## Gate 1, the equations (gates.py: gates.txt)
 3 steps on the batches 0 to 2, each step with the head at its init (no AdamW step). A float32 pass with no TF32:
@@ -84,6 +105,16 @@ of the recipe ends at step 2,001). The block means of 200 steps, as differences 
   differs from the old run by at most 1.7e-4 in a block mean. It is no control of a change of kernel: the run of change
   3 is outside its spread in 8 of 10 blocks (largest 6.6e-4). The runs of change 3 and of change 4 differ: the
   numbers of the 2 codes are the same in float32 (gate 1), but the memory layout changes the rounding of some kernels.
+What gate 3 shows, and what it does not show (round 2: gate3_bound.py, gate3_bound.txt):
+- It found no bias of the new code in these 6 runs, at a noise of 1e-4 in the head init. The new mean is inside the
+  old spread in 8 of 10 blocks, and the Welch t is -1.1 to +0.9.
+- It does not show that the 2 codes are equal. With the same init, the old code gives the same loss at each of the
+  2,001 steps. Thus the spread comes only from the added noise, and a larger noise makes the gate easier to pass.
+- A Welch t near 0 gives no bound of equality. The 95 % interval of the difference of the 2 means reaches 3.5e-4 in a
+  block (0.21 % of the loss). A smaller bias can stay hidden. The 10 blocks come from the same runs, thus the
+  probability 0.93 is approximate.
+- Gate 1 is the strong check. In float32, each change gives the latents, the query tokens and the head gradient of the
+  code before it, to 7.4e-6 or less. Gate 3 only looks for a bias of the rounding in a training.
 
 ## The scores (scores.sh, score_compare.py: scores.txt)
 The head timestral_w8192_align_rep1c_synth_r6_120k_resblock_final.pth on its backbone, the 97 configurations:
@@ -92,7 +123,8 @@ The head timestral_w8192_align_rep1c_synth_r6_120k_resblock_final.pth on its bac
 | Full (8,192 values) | 0.8882 / 0.5981 | 0.8882 / 0.5981 | MASE 1.1e-6, CRPS 1.2e-6 |
 | 1,024 values | 0.9295 / 0.6444 | 0.9295 / 0.6444 | MASE 1.0e-6, CRPS 6.5e-6 |
 The old code on this box gives the scores of the stored eval of this head (code 5642826f), to the 4 digits of
-summary.txt.
+summary.txt. These 2 scores are of the default protocol (univariate), with no past covariate. Open: the same 2 scores in
+--mode multivariate (the multivariate mask, above).
 
 ## The step time and the memory (head_run.py: speed.jsonl)
 50 batches in memory (no wait for data), 120 steps for each run, the steps 21 to 120 count. The 2 codes ran in turns
@@ -134,3 +166,7 @@ The CPU tests with the GPU hidden, at each commit (passed, skipped): ba9779ad 25
 interpreter of Triton: 11 passed. On the GPU of the box, tests/test_kernels.py, test_timestral_blocks.py,
 test_timestral.py and test_speed.py: change 1 140 passed (and 1 failed: the test of change 2, before change 2),
 change 2 141, change 3 144, change 4 145 passed.
+Round 2, on the CPU with the GPU hidden: a522e198 278 passed, 77 skipped. 947c11a4 283 passed, 83 skipped: the 6 new
+tests of the kernels skip with no GPU. tests/test_kernels.py in the interpreter of Triton: a522e198 67 passed,
+947c11a4 73 passed (1 GPU test skips in each). The 11 new tests fail on a522e198: 5 tests of the masks and 6 tests of
+the kernels. No GPU test ran in round 2.
