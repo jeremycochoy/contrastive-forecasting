@@ -4,8 +4,8 @@ With --covariates, a draw of GiftEvalPretrain is one series: its target rows and
 (`past_feat_dynamic_real`), cut at one start. The variate attention of the Timestral backbone reads the rows of
 the same series behind the firewall of the released code: a past covariate row reads no target row. The rows of
 a series share their forecast blocks. A past covariate row is no anchor of L_align, and it stays in L_rep and
-SIGReg. The tests of timestral-reproduction (`--covariates`) are the model of these tests. The models are small
-and run on the CPU.
+SIGReg. In the contrastive loss, it is an anchor h_t and no anchor f_t (#518). The tests of timestral-reproduction
+(`--covariates`) are the model of these tests. The models are small and run on the CPU.
 """
 import gzip
 import hashlib
@@ -386,7 +386,8 @@ def test_a_covariate_row_is_no_anchor_of_l_align_and_stays_in_l_rep_and_sigreg()
     assert g_sig[1].abs().sum() > 0
 
 
-def test_a_padding_row_gets_no_loss_and_no_gradient():
+@pytest.mark.parametrize("loss", ["align", "contrastive"])
+def test_a_padding_row_gets_no_loss_and_no_gradient(loss):
     """A training step with a padding row (zeros only, a target, a series of its own: collate_draws). The loss and
     the gradients are finite. Each patch of the row is padding, and no term of the loss reads its latents e and h or
     its query tokens."""
@@ -411,7 +412,7 @@ def test_a_padding_row_gets_no_loss_and_no_gradient():
         return keep("q", q), anchor, active
     model.forward, model.tiled_queries = spy_forward, spy_tiled
     ids = torch.zeros(4, dtype=torch.long)
-    args = train.parse_args(["--arch", "timestral", "--query-tokens", "--covariates"])
+    args = train.parse_args(["--arch", "timestral", "--query-tokens", "--covariates", "--loss", loss])
     total, _, pad = train.latent_objective(model, x, ids, ids, None, None, args, series)
     total.backward()
     assert bool(total.isfinite()) and all(bool(p.grad.isfinite().all()) for p in model.parameters()
@@ -473,8 +474,6 @@ def test_no_gradient_goes_through_the_positive_pair_of_the_constant_mode():
 @pytest.mark.parametrize("flags, error", [
     (["--covariates"], "needs --arch timestral --query-tokens"),
     (["--arch", "timestral", "--covariates"], "needs --arch timestral --query-tokens"),
-    (["--arch", "timestral", "--query-tokens", "--covariates", "--loss", "contrastive"],
-     "the contrastive loss has no rule for the covariate rows"),
     (["--arch", "timestral", "--query-tokens", "--covariates", "--channels", "2"], "one row for each variate"),
     (["--rep-positive", "constant", "--loss", "contrastive"], "--rep-positive needs --loss align"),
     (["--rep-positive", "constant", "--rep-weight", "0"], "a weight of L_rep above 0")])
@@ -487,6 +486,52 @@ def test_the_limits_of_the_flags(flags, error, capsys):
 def test_the_defaults_of_the_flags():
     args = train.parse_args([])
     assert (args.covariates, args.rep_positive) == (False, "pair")
+
+
+# The flags of the contrastive run with covariates of #518, on a small model and a small batch.
+CONTRASTIVE = ["--arch", "timestral", "--query-tokens", "--covariates", "--loss", "contrastive", "--contrastive-weight",
+               "20", "--sigreg-e", "0.025", "--sigreg-h", "0.25", "--tau", "2.5", "--forecast-negatives", "matched",
+               "--window", "256", "--width", "32", "--heads", "2", "--encoder-layers", "2", "--forecaster-layers", "2",
+               "--batch-size", "8", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25", "--device", "cpu",
+               "--compile", "false"]
+
+
+@pytest.mark.parametrize("pair", ["true", "false"])
+def test_a_contrastive_step_with_covariates(pair, corpus, monkeypatch):
+    """One training step of the contrastive loss with covariates on the corpus with covariates. The first batch has
+    a series of 2 targets and 1 past covariate. A past covariate row is an anchor h_t only: it has no forecast pair,
+    and no f side in the pooled negatives. Thus the anchors f_t are fewer than the anchors h_t, and K_f is less than
+    K_h. Each gradient is finite, and the parts of l_joint add up to it. l_joint gives no gradient to the forecasts of
+    the covariate row. It gives a gradient to its h: from its representation pair, and in the 2 modes from its h
+    negatives in the pooled negatives of its time."""
+    monkeypatch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
+    index, root = corpus
+    args = train.parse_args(CONTRASTIVE + ["--representation-pair", pair])
+    torch.manual_seed(0)
+    model, _ = train.build(args, torch.device("cpu"))
+    x, freq, seasonality, group_ids, roles = next(data.batches(
+        8, "timestral", 0.0, 0.25, 0.25, 0, seed=0, index=index, root=root, window=256, covariates=True))
+    series = M.Series(group_ids, roles, "cpu")
+    covariate = series.covariate()
+    assert covariate.sum() == 1 and group_ids[:3].tolist() == [0, 0, 0]
+    seen, forecasts = {}, train.query_forecasts
+
+    def spy(model, h, *a):
+        f, no_forecast = forecasts(model, h, *a)
+        seen.update(h=h, f=f, no_forecast=no_forecast)
+        return f, no_forecast
+    monkeypatch.setattr(train, "query_forecasts", spy)
+    total, terms, pad = train.latent_objective(model.train(), x, freq, seasonality, None, None, args, series)
+    g_h, g_f = torch.autograd.grad(terms["l_joint"], [seen["h"], seen["f"]], retain_graph=True)
+    assert g_h[covariate].abs().sum() > 0 and not g_f[covariate].any() and g_f[~covariate].abs().sum() > 0
+    total.backward()
+    assert all(bool(p.grad.isfinite().all()) for p in model.parameters() if p.grad is not None)
+    parts = terms["l_floor"] + terms["gap_forecast"] + terms["gap_latent"] + terms["gap_negatives"]
+    torch.testing.assert_close(parts, terms["l_joint"])
+    keep_h = ~(pad[:, :-1] | pad[:, 1:])
+    keep_f = keep_h & ~seen["no_forecast"][:, :-1]
+    assert keep_f.sum() < keep_h.sum() and keep_h[covariate].any() and not keep_f[covariate].any()
+    assert terms["k_f"] < terms["k_h"]
 
 
 @pytest.fixture(scope="module")

@@ -158,7 +158,8 @@ def parse_args(argv=None):
                    help="--arch timestral --query-tokens: each GiftEvalPretrain draw is one series, its target rows "
                         "and its past covariate rows (past_feat_dynamic_real). The variate attention reads the rows "
                         "of a series, and a past covariate row reads no target row. A past covariate row is no anchor "
-                        "of L_align. It stays in L_rep and SIGReg")
+                        "of L_align. It stays in L_rep and SIGReg. In the contrastive loss, it is an anchor h_t and "
+                        "no anchor f_t: no forecast pair, and its h negatives in the pooled negatives")
     p.add_argument("--negatives", type=lambda s: tuple(s.split(",")),
                    help="the negative families (all): channels (the other channels of the row), times (the "
                         "other times of the series), series (each time of the other series), forecasts "
@@ -299,8 +300,6 @@ def check_covariates(p, a):
     if a.arch != "timestral" or not a.query_tokens:
         p.error("--covariates needs --arch timestral --query-tokens: the rows of a series share their forecast "
                 "blocks")
-    if a.loss != "align":
-        p.error("--covariates needs --loss align: the contrastive loss has no rule for the covariate rows yet")
     if a.channels != 1:
         p.error("--covariates needs --channels 1: one row for each variate, the series ids on the batch axis")
     if not data.step_rows(a.batch_size, a.mix, a.arma_ratio, a.composite_ratio, a.crossfade_ratio, a.triplets)["real"]:

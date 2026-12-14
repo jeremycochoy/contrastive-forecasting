@@ -368,7 +368,8 @@ def test_the_contrastive_weight_needs_the_pooled_contrastive_term(flags, capsys)
 
 def test_the_2_gaps_split_the_gap_of_the_numerator_along_the_straight_path():
     # gap_forecast + gap_latent = log(2 e^(1/tau)) - log(e^(s_f/tau) + e^(s_r/tau)), and each gap is the integral of
-    # the share of its pair in the numerator along the straight path from (s_f, s_r) to (1, 1).
+    # the share of its pair in the numerator along the straight path from (s_f, s_r) to (1, 1). An anchor with no
+    # forecast has the representation pair only: its gap is (1 - s_r) / tau, all in gap_latent (#518).
     g, tau = torch.Generator().manual_seed(0), 0.3
     f, h, teacher = (torch.randn(3, 9, 2, 8, generator=g, dtype=torch.float64) for _ in range(3))
     f[0, 2], h[0, 2] = teacher[0, 3], teacher[0, 2]     # s_f = s_r = 1: both gaps are 0
@@ -378,16 +379,18 @@ def test_the_2_gaps_split_the_gap_of_the_numerator_along_the_straight_path():
     parts = L.positive_parts(f, h, teacher, pad, tau, no_forecast)
     n = lambda x: F.normalize(x, dim=-1)
     s_f, s_r = (n(teacher)[:, 1:] * n(f)[:, :-1]).sum(-1), (n(h)[:, :-1] * n(teacher)[:, :-1]).sum(-1)
-    keep = ~((pad | no_forecast)[:, :-1] | pad[:, 1:])
+    keep_h = ~(pad[:, :-1] | pad[:, 1:])                # the anchors h_t: the mean of the 2 gaps
+    keep_f = keep_h & ~no_forecast[:, :-1]              # the anchors f_t
     t = (torch.arange(4000, dtype=torch.float64) + 0.5) / 4000
     on_path = lambda s: s.unsqueeze(-1) + t * (1 - s.unsqueeze(-1))
-    share = torch.sigmoid((on_path(s_f) - on_path(s_r)) / tau).mean(-1)
-    expected = {"cos_forecast": s_f, "cos_latent": s_r, "gap_forecast": (1 - s_f) / tau * share,
-                "gap_latent": (1 - s_r) / tau * (1 - share)}
+    share = torch.sigmoid((on_path(s_f) - on_path(s_r)) / tau).mean(-1) * keep_f
+    expected = {"cos_forecast": s_f[keep_f], "cos_latent": s_r[keep_h],
+                "gap_forecast": ((1 - s_f) / tau * share)[keep_h],
+                "gap_latent": ((1 - s_r) / tau * (1 - share))[keep_h]}
     for name, v in expected.items():
-        torch.testing.assert_close(parts[name], v[keep].mean().float(), rtol=1e-5, atol=1e-6)
-    whole = math.log(2) + 1 / tau - torch.logaddexp(s_f / tau, s_r / tau)
-    torch.testing.assert_close(parts["gap_forecast"] + parts["gap_latent"], whole[keep].mean().float(),
+        torch.testing.assert_close(parts[name], v.mean().float(), rtol=1e-5, atol=1e-6)
+    whole = torch.where(keep_f, math.log(2) + 1 / tau - torch.logaddexp(s_f / tau, s_r / tau), (1 - s_r) / tau)
+    torch.testing.assert_close(parts["gap_forecast"] + parts["gap_latent"], whole[keep_h].mean().float(),
                                rtol=1e-5, atol=1e-6)
 
 

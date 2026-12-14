@@ -258,7 +258,9 @@ The limits:
   the fraction, with no gradient (`loss.floor_parts`). K is the count of the negatives in the
   denominator of an anchor in this batch. The denominator pools the anchors of all the rows at the
   same time and channel. Thus the padding and the mixup change K from one step to the next. P is
-  the count of the positive pairs: 2, or 1 with `--representation-pair false`.
+  the count of the positive pairs of an anchor: 2, or 1 with `--representation-pair false`. An
+  anchor with no forecast, for example of a past covariate row, has P = 1: the representation pair
+  only ([The covariates](#the-covariates)).
   - `l_floor` = log(1 + K e^(-1/tau) / P): the loss with each positive pair at cosine 1 and each
     negative at cosine 0.
   - `gap_negatives` = log(denominator) - log(P e^(1/tau) + K): the negatives above that floor.
@@ -337,6 +339,11 @@ with and without the flag. With the flag:
 - A past covariate row is no anchor of L_align: the score reads no forecast of a covariate. It
   stays in L_rep and in SIGReg on e and on h, and its teacher keys stay negatives of the other
   rows. The other rows of its series are in the `series` family. The `channels` family is empty.
+- In the contrastive loss, a past covariate row is an anchor h_t, but no anchor f_t
+  (`loss.anchor_masks`). Thus it has no forecast pair and no negatives of the f side. With the
+  representation pair, the mean reads its fraction with this pair only (P = 1). With
+  `--representation-pair false`, it has no fraction. In the 2 modes, the negatives of its h_t stay
+  in the pooled negatives of its time, thus the loss pushes its h_t from these keys.
 
 The first line after the parameters gives the target rows, the past covariate rows and the
 padding rows of the GiftEvalPretrain rows of the first batch. On the full index, 24.4 % of the
@@ -351,13 +358,14 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 
 The limits:
 
-- The flag needs `--arch timestral --query-tokens`, `--loss align` and `--channels 1`. The
-  contrastive loss has no rule for the covariate rows yet, thus it refuses the flag.
+- The flag needs `--arch timestral --query-tokens` and `--channels 1`.
 - The flag needs real rows. A run on synthetic rows only refuses it ([The data mix](#the-data-mix)).
 - The GiftEvalPretrain rows of a step must hold the largest draw of the index, 53 rows (CMIP6). If
   not, the stream stops with an error.
-- About 24 % of the GiftEvalPretrain rows have no L_align term. Thus a step has fewer anchors of
-  L_align than with no flag.
+- About 24 % of the GiftEvalPretrain rows have no L_align term and no forecast pair. Thus a step
+  has fewer anchors of L_align and fewer anchors f_t than with no flag. With the representation
+  pair, the mean of `l_joint` also reads the past covariate rows, about 50 of the 256 rows of a
+  step. Thus `l_joint` is not comparable with a run with no flag.
 - The variate attention of a step reads a mask of [2T, B, B] values. At 72 rows of 4,096 values,
   300 steps on a shared RTX 4090 gave 6.5 steps/s and a peak of 4,882 MiB with the flag, against
   6.0 steps/s and 4,478 MiB with no flag.
@@ -554,9 +562,10 @@ of the code of the paper runs. Then `score.py` scores each head with B4 on the c
 `all_results.csv` must agree with the rows of the code before #513. The Timestral backbone with
 `--query-tokens` has stored numbers of the code of #513, for each loss, the resblock head and B4.
 `tests/test_negatives.py` checks a subset of `--negatives`. `tests/test_fraction.py` checks the
-contrastive fraction without the representation pair and with `--forecast-negatives matched`, and
-the parts of the negatives in the losses CSV, against a loop over the anchors. It also checks the
-count of each side against the count with all vectors at 0, and against a direct count.
+contrastive fraction without the representation pair, with `--forecast-negatives matched` and with
+the anchors that have no forecast, and the parts of the negatives in the losses CSV, against a loop
+over the anchors. It also checks the count of each side against the count with all vectors at 0,
+and against a direct count.
 `tests/test_timestral.py` trains a small Timestral backbone, its head and its B4 forecast with each
 flag of the Timestral backbone. It also checks that the pooled loss is the mean over the query
 tokens, that a query token reads only the patches before its block, that a pass of the score gives
@@ -592,8 +601,11 @@ series, one start, the roles), the padding rows, the share of the past covariate
 index, the batches of before with no flag, the variate mask, and the leak test: the gradient of the
 forecasts of a target block to the covariate values from the start of that block on is 0. It also
 checks the anchors of L_align, the constant positive of L_rep against a direct computation, a
-training, the head, and the multivariate score of a series with a covariate. It also checks 4
-special conditions. A padding row gets no loss and no gradient. A row of zeros only does not move
+training, the head, and the multivariate score of a series with a covariate. It also checks one step
+of the contrastive loss with the covariates, with and without the representation pair: the
+gradients are finite, the parts of `l_joint` add up to it, a past covariate row is an anchor h_t
+only, and its h gets a gradient. It also checks 4 special conditions. A padding row gets no loss
+and no gradient, with `--loss align` and with `--loss contrastive`. A row of zeros only does not move
 the start of the blocks of its series. The query tokens of a row that starts after its series are
 finite. A mixup step keeps the rows, the roles and the series ids of the draws. With a row that
 starts after its series, the gradient of `forecast_query` stays bounded and each AdamW state stays
