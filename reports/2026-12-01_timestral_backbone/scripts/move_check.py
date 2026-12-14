@@ -48,6 +48,19 @@ KNOWN_DROPS = {
     "stop_10k.md). Its heads run with":
         "a later stop of the run: the source of the comment is the record "
         "of its last scored stop; the 10k values stay in the findings",
+    "# user of 2026-12-12 20:04:01 to 20:13:50 UTC). The run trains on "
+    "cf-513s since 2026-12-12 20:42:18 UTC, with":
+        "the run ended at its 75k save: the comment now gives the training "
+        "period in the past tense, 'trained on cf-513s from'",
+    "# full-context GM-MASE more than 0.0186 above the best earlier stop, "
+    "from 50k on. Its last scored":
+        "the run ended at 75k: the comment now says 'It ended at its 75k "
+        "save' and gives the 75k scores; the 50k values stay in findings[3]",
+    "| cf-513s (vast 65512483) | RTX 5090 | Taiwan | 0.5933 | 0.0013 | "
+    "the contrastive loss run on synthetic rows only "
+    "(`timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth`) from step 0 |":
+        "the run ended at 75k: the row now ends with 'to its 75k save, "
+        "then destroyed (2026-12-14 12:39 UTC)'",
 }
 
 

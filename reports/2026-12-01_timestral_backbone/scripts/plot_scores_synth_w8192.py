@@ -2,7 +2,7 @@
 
 Lines: our runs, trained in latent space (the runs of plots/scores_w4096.png and the
 2 runs on synthetic rows at window 8,192). Flat dashed levels: the Timestral models,
-trained in value space, with synthetic8h_const at its last step, 320k, in the hue of
+trained in value space, with synthetic8h_const at 320k, in the hue of
 our synthetic L_align run. The script carries the design of the preview that the user
 saw on 2026-12-13 at 16:12 UTC. It reads only files of the repository.
 Run: `python3 scripts/plot_scores_synth_w8192.py`.
