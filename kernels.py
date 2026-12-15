@@ -556,9 +556,10 @@ HEADS_D, HEADS_DP = 24, 32       # the head size of the kernels of all heads, an
 # (BM, BN, G, num_warps, num_stages) of _heads_fwd, _heads_dq and _heads_dkdv: the tokens, the keys and the heads of
 # a program, G a power of 2. A count of heads that G does not divide runs groups of gcd(H, G) heads. One head in a
 # program is correct but slow: one warp then holds the whole tile. 4 heads and 4 warps are the fastest at 8 heads of
-# 24 on an RTX 4090 (bench_attention_head24.py, scripts/sigrege01 of the report 2026-12-01_timestral_backbone).
+# 24 on an RTX 5090 and an RTX 4090 (bench_attention_head24.py, scripts/sigrege01 of the report
+# 2026-12-01_timestral_backbone).
 HEADS_FWD = (32, 32, 4, 4, 1)
-HEADS_DQ = (32, 32, 4, 4, 2)
+HEADS_DQ = (32, 32, 4, 4, 1)
 HEADS_DKDV = (32, 32, 4, 4, 1)
 HEADS_EDGES = True    # the mask of the kept keys on the edge tiles only (False: on each tile, for a benchmark)
 LOG2E = 1.4426950408889634
