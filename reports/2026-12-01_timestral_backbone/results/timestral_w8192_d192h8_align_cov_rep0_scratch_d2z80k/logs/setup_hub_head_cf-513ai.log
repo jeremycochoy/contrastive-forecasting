@@ -1,2 +1,5 @@
 2026-12-15T12:36:49Z cf-513ai: the Hub gate passes: network interfaces 564.5 MB/s
 2026-12-15T12:40:09Z cf-513ai: setup_box.sh done (code fa01ce5e, the GIFT-Eval data and the run folder with their md5)
+2026-12-15T12:44:33Z cf-513ai: code_04a7ce72 md5 match 9abbebcd864cf64282374c17305ba027
+2026-12-15T12:44:33Z cf-513ai: run.env and score.env: /workspace/cf513/code_04a7ce72|--covariates --schedule linear --steps 15000|4|1|/workspace/cf513/code_04a7ce72|full 1024
+2026-12-15T12:44:37Z cf-513ai: READY: the score loop of the run runs; the box takes stops (head_dispatch_d192h8.sh)

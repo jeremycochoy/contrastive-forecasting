@@ -40,3 +40,9 @@ save with the 8 saved batches of cf-513ah. The relative L2 distance to code 04a7
   q     old as-trained 5.707e-04, new as-trained 5.703e-04, ratio 0.999
   grad  old as-trained 4.263e-04, new as-trained 4.273e-04, ratio 1.002
   GATE 2: PASS (the largest ratio must be 1.1 or less). The 3 dumps (654 MB each) stay on cf-513v in /workspace/gate2/out.
+
+Gate 2 on the RTX 4090 of cf-513ai (gate2_cf-513ai/, 12:47 to 12:50 UTC; the kernel configs of 384eda78 come from an
+RTX 5090): h ratio 1.000, q 1.000, grad 0.993. PASS.
+From the 20k stop on, the heads and the scores use code 384eda78 (the order of the orchestrator of about 12:43 UTC).
+The 10k head and its 2 scores keep code 04a7ce72. head_dispatch_d192h8_v2.sh started the 20k head on cf-513ai at
+12:51:39.

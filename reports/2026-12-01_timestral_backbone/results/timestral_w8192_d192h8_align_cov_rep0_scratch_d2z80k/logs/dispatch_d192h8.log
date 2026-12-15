@@ -1,1 +1,5 @@
 2026-12-15T12:37:15Z dispatch: start: timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k, queue 20 40 60 80, boxes cf-513ai cf-513v
+2026-12-15T12:43:40Z dispatch: stopped by the runner (kill) before any start: the order of the orchestrator (about 12:43 UTC): the heads and the scores from 20k on use code 384eda78
+2026-12-15T12:50:46Z dispatch: start (v2, heads and scores on 384eda78): timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k, queue 20 40 60 80, boxes cf-513ai cf-513v
+2026-12-15T12:50:47Z dispatch: 20k to cf-513ai: the pair from S3
+2026-12-15T12:51:49Z dispatch: START cf-513ai 20k: the head (D2Z 15k, code 384eda78) and its 2 scores; elisa puller log pull_20k_cf-513ai.log
