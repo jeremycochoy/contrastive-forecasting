@@ -7,7 +7,7 @@ only). The products are bf16, as in a training.
 
 The designs: (a) one head in each program (G = 1), (b) the 8 heads in one program (G = 8), and groups of 2 or 4
 heads. Each one has 32-wide tiles in the registers and the memory stride of 24. A 16 + 8 split of the output columns
-cannot run: tl.dot of Triton needs 16 columns or more (min_dot_size of its NVIDIA backend).
+needs Triton 3.5 or later: tl.dot of Triton 3.4 needs 16 output columns or more (min_dot_size of its NVIDIA backend).
 
 1. --sweep: the tiles (BM, BN), num_warps and num_stages of each kernel and each G. A config first passes the check
    of tests/test_kernels.py against the float32 torch attention, on 8 rows of the masks. Its time is that of a
