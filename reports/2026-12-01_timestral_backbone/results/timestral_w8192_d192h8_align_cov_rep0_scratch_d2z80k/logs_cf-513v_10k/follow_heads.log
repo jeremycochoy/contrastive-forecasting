@@ -1,0 +1,6 @@
+2026-12-15T12:06:32Z heads: start: timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k, stops 10 20 40 60 80, at most 1 heads at one time on the box
+2026-12-15T12:06:52Z heads: 10k: save /workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_10k.pth
+2026-12-15T12:06:52Z heads: 10k: try 1: train_head.py --backbone /workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_10k.pth --head resblock --covariates --schedule linear --steps 15000
+2026-12-15T12:29:37Z heads: the main loop (pid 91755) stopped by the runner after the start of the 10k head: the next stops go to the first free head box (the order of the orchestrator, 12:29 UTC); the 10k head job (pid 91783) goes on
+2026-12-15T14:23:19Z heads: 10k: try 1: exit code 0
+2026-12-15T14:23:19Z heads: 10k: head done: /workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/heads/checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_10k_resblock_final.pth
