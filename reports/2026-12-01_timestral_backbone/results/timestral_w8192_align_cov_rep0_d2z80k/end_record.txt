@@ -1,0 +1,24 @@
+The end of timestral_w8192_align_cov_rep0_d2z80k (cf#513, the second stage with no L_rep), 2026-12-15
+
+The trainer: step 80,000 (the end of its D2Z schedule) at 02:52:22 UTC on cf-513y (vast 65872397), loss 31.93, learning
+  rate 0, exit code 0. It wrote the 80k pair and the 2 _final files 4 s before stop_at.sh sent its SIGTERM.
+The stops (B4, 97 configs, GM-MASE / GM-CRPS; stop_<k>k.md), against the run with L_rep at the same stop:
+
+| Stop | No L_rep, full context | With L_rep, full context | No L_rep, context 1,024 | Head box | Head and score code |
+|---|---|---|---|---|---|
+| 10k | 0.8131 / 0.5497 | 0.8109 / 0.5538 | 0.8589 / 0.5874 | cf-513aa | fa01ce5e |
+| 20k | 0.8121 / 0.5551 | 0.8225 / 0.5598 | 0.8639 / 0.5983 | cf-513ac | fa01ce5e |
+| 40k | 0.8095 / 0.5538 | 0.8085 / 0.5535 | 0.8583 / 0.5872 | cf-513aa | fa01ce5e |
+| 60k | 0.8098 / 0.5584 | 0.8211 / 0.5640 | 0.8572 / 0.5868 | cf-513ad | 04a7ce72 |
+| 80k | 0.8155 / 0.5594 | 0.8277 / 0.5656 | 0.8499 / 0.5829 | cf-513y (its own box, after the trainer) | 04a7ce72 |
+
+At each stop, all 4 differences with the run with L_rep (the 2 contexts, GM-MASE and GM-CRPS) are inside the noise
+  thresholds (0.0186 GM-MASE, 0.0105 GM-CRPS). The largest is -0.0122 (GM-MASE, full context, 80k). The best stop of
+  this run at the full context: 40k (0.8095). Timestral arm 3 at 80k: 0.7675 / 0.5282.
+The head schedule test on the 10k save: head_schedule_test.md (the 2 D2Z heads score as the classic head).
+S3 (s3_complete_check.py --stops "10 20 40 60 80" --keep-optimizer "10 20 40 60 80"): COMPLETE, 26 of 26 files with
+  the bytes of the box (the 18 backbone saves, the optimizer files of the stops, the 2 _final files) and the head finals
+  (elisa_logs/s3_complete_check_80k.txt). The cleanup of the puller deleted <run>_final_optimizer.pth at 03:00:43 UTC.
+  The runner copied it again at 03:11 (the end record of timestral_w8192_align_rep1c_cov_d2z80k has the details).
+The box: cf-513y is idle since the end of its 80k head and scores (04:31 UTC), and waits for the destroy by the
+  orchestrator.

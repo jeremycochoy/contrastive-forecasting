@@ -1,0 +1,28 @@
+2026-12-15T02:53:01Z the trainer of timestral_w8192_align_cov_rep0_d2z80k ended:
+2026-12-15T02:52:26Z stop_at: timestral_w8192_align_cov_rep0_d2z80k_80k.pth and its optimizer file load (step 80000): stop file written, SIGTERM to the trainer 141358
+stop_at.sh: line 24: kill: (141358) - No such process
+2026-12-15T02:52:56Z stop_at: end
+2026-12-14T18:40:07Z supervise: start 1 of 20: a new run
+2026-12-15T02:52:22Z supervise: the trainer ended with code 0
+[  80000] loss=31.9326  lr=0  2.72 steps/s  step=368ms  ETA 0.0h
+  -> saved checkpoints/timestral_w8192_align_cov_rep0_d2z80k_80k.pth
+  -> saved checkpoints/timestral_w8192_align_cov_rep0_d2z80k_final.pth
+-rw-r--r-- 1 root root 107928779 Dec 15 02:52 timestral_w8192_align_cov_rep0_d2z80k_80k.pth
+-rw-r--r-- 1 root root 144047409 Dec 15 02:52 timestral_w8192_align_cov_rep0_d2z80k_80k_optimizer.pth
+-rw-r--r-- 1 root root 107929151 Dec 15 02:52 timestral_w8192_align_cov_rep0_d2z80k_final.pth
+-rw-r--r-- 1 root root 144048127 Dec 15 02:52 timestral_w8192_align_cov_rep0_d2z80k_final_optimizer.pth
+2026-12-15T02:53:13Z timestral_w8192_align_cov_rep0_d2z80k: timestral_w8192_align_cov_rep0_d2z80k_80k.pth: in S3, ETag f1435e55b39d91d0ddf1cf6cb8b59fcf = the box file
+2026-12-15T02:53:21Z timestral_w8192_align_cov_rep0_d2z80k: timestral_w8192_align_cov_rep0_d2z80k_80k_optimizer.pth: in S3, ETag 64dd1ff9b7c3247197c359590ff03727 = the box file
+2026-12-15T02:53:21Z timestral_w8192_align_cov_rep0_d2z80k: timestral_w8192_align_cov_rep0_d2z80k_80k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w8192_align_cov_re
+64dd1ff9b7c3247197c359590ff03727 timestral_w8192_align_cov_rep0_d2z80k_80k_optimizer.pth
+f1435e55b39d91d0ddf1cf6cb8b59fcf timestral_w8192_align_cov_rep0_d2z80k_80k.pth
+2026-12-15T02:53:29Z cf-513y: the md5 of both files of the 80k pair on the box = their S3 ETag
+2026-12-15T02:53:31Z cf-513y: run.env and score.env: HEAD_FLAGS="--covariates --data-root /workspace/gift" HEAD_LOOKAHEAD= HEAD_CODE=/workspace/cf513/code_04a7ce72 SCORE_CODE=/workspace/cf513/code_04a7ce72
+2026-12-15T02:53:33Z heads: start: timestral_w8192_align_cov_rep0_d2z80k, stops 80, at most 1 heads at one time on the box
+2026-12-15T02:53:53Z heads: 80k: save /workspace/cf513/timestral_w8192_align_cov_rep0_d2z80k/checkpoints/timestral_w8192_align_cov_rep0_d2z80k_80k.pth
+2026-12-15T02:53:53Z heads: 80k: try 1: train_head.py --backbone /workspace/cf513/timestral_w8192_align_cov_rep0_d2z80k/checkpoints/timestral_w8192_align_cov_rep0_d2z80k_80k.pth --head resblock --covariates --data-root /
+2026-12-15T02:53:33Z score: start: timestral_w8192_align_cov_rep0_d2z80k, stops 80
+timestral_w8192_align_cov_rep0_d2z80k_80k_resblock: resblock head, 6,699,872 parameters, 30000 steps of 256 windows of 8192 values, schedule cosine
+181817 python3 /workspace/cf513/code_04a7ce72/train_head.py --backbone /workspace/cf513/timestral_w8192_align_cov_rep0_d2z80k/checkpoints/timestral_w8192_align_cov_rep0_d2z80k_80k.pth --head resblock 
+11732 MiB, 32607 MiB
+2026-12-15T02:54:49Z cf-513y: the head of 80k (code 04a7ce72) and its score loop started; its puller logs to /home/jupyter/cf_runs/cf-513/stage2_rep0/logs/pull_80k_cf-513y.log
