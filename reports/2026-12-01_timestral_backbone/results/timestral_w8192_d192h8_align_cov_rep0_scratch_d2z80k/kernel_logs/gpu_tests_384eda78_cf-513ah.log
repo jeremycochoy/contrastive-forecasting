@@ -1,0 +1,16 @@
+pytest 9.2.0
+torch 2.9.1+cu130 triton 3.5.1 NVIDIA GeForce RTX 5090
+ERROR tests/test_kernels.py::test_a_training_step_with_the_fused_kernels[flags2-4]
+ERROR tests/test_kernels.py::test_a_training_step_with_the_fused_kernels[flags3-0]
+ERROR tests/test_kernels.py::test_a_training_step_with_the_fused_kernels[flags4-6]
+ERROR tests/test_kernels.py::test_a_training_step_with_the_fused_kernels[flags5-10]
+ERROR tests/test_kernels.py::test_fused_losses_do_not_wait_for_the_gpu - Attr...
+116 passed, 2 warnings, 85 errors in 81.27s (0:01:21)
+pytest rc 1
+12414 MiB, 96 %
+pytest 6.2.5
+    torch._C._cuda_set_sync_debug_mode(debug_mode)
+
+-- Docs: https://docs.pytest.org/en/stable/warnings.html
+116 passed, 2 warnings in 4.18s
+pytest rc 0

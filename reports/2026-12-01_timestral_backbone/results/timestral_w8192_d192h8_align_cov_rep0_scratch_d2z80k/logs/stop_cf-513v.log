@@ -1,0 +1,11 @@
+stop_at.sh 77235 stopped
+[    200] loss=77.4795  lr=2e-05  0.39 steps/s  step=2571ms  ETA 57.0h
+[    400] loss=55.4612  lr=4e-05  0.70 steps/s  step=1427ms  ETA 31.6h
+SIGTERM to the trainer 77269
+the trainer ended
+2026-12-15T09:42:10Z supervise: the trainer ended with code 143
+2026-12-15T09:42:10Z supervise: stop file, end
+timestral_w8192_align_cov_rep0_scratch_d2z80k_0k.pth
+timestral_w8192_align_cov_rep0_scratch_d2z80k_0k_optimizer.pth
+timestral_w8192_align_cov_rep0_scratch_d2z80k_losses.csv
+2 MiB, 0 %

@@ -11,7 +11,12 @@ O="-o ConnectTimeout=20 -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnow
 x() { timeout 120 ssh -n -p "$PORT" $O "$BOX" "$@"; }
 log() { echo "$(date -u +%FT%TZ) $LABEL: $*"; }
 [ "$(x "cut -d' ' -f1-2 $H/setup_done_$RUN 2>/dev/null" || true)" = "run $RUN" ] || { log "ABORT: no setup_done_$RUN"; exit 2; }
-[ "$(x "pgrep -c -f 'python3 .*/([t]rain|[t]rain_head|[s]core)[.]py ' || true")" = 0 ] || { log "ABORT: a job runs on the GPU of the box"; exit 2; }
+# ALLOW_HEADS=1 (2026-12-15, the move of the d192h8 run to cf-513ah): heads or scores may run beside the new trainer; a train.py may not.
+if [ -n "${ALLOW_HEADS:-}" ]; then
+  [ "$(x "pgrep -c -f 'python3 .*/[t]rain[.]py ' || true")" = 0 ] || { log "ABORT: a trainer runs on the box"; exit 2; }
+else
+  [ "$(x "pgrep -c -f 'python3 .*/([t]rain|[t]rain_head|[s]core)[.]py ' || true")" = 0 ] || { log "ABORT: a job runs on the GPU of the box"; exit 2; }
+fi
 [ ! -e "$CF/logs/stop_pull_$RUN" ] || { log "ABORT: a puller stop file exists"; exit 2; }
 scp -q -P "$PORT" $O "$CF/runner/query_run.sh" "$CF/runner/query_resume.sh" "$CF/runner/query_pause.sh" "$BOX:$H/"
 R=$H/$RUN

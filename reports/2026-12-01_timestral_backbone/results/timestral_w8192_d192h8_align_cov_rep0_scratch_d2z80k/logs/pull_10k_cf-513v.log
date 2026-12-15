@@ -1,0 +1,4 @@
+2026-12-15T12:07:23Z start: the 10k stop of timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k from cf-513v, a poll each 180 s
+2026-12-15T12:07:52Z poll: head final in S3: no, scores of 10k on elisa: 0 of 2, 
+2026-12-15T12:11:21Z poll: head final in S3: no, scores of 10k on elisa: 0 of 2, 
+2026-12-15T12:14:50Z poll: head final in S3: no, scores of 10k on elisa: 0 of 2, [   500] loss=0.1682  lr=0.000249  1.61 steps/s  ETA 2.5h

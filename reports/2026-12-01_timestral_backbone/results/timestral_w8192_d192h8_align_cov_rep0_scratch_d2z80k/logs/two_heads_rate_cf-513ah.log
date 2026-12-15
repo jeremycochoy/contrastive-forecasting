@@ -1,0 +1,12 @@
+cs 155k:
+[data] range read m5/data-00000-of-00001.arrow [61668120, 69320120) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface
+[data] range read alibaba_cluster_trace_2018/data-00000-of-00010.arrow [182674256, 195965552) failed, try 7/20: 429 Client Error: Too Many Requests fo
+d192h8 10k:
+[data] range read favorita_sales/data-00001-of-00002.arrow [194398368, 194402372) failed, try 7/20: 429 Client Error: Too Many Requests for url: https
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [79004712, 79008716) failed, try 7/20: 429 Client Error: Too Many Requests for url: http
+23357 MiB, 100 %
+23357 MiB, 100 %
+23357 MiB, 99 %
+23357 MiB, 99 %
+23357 MiB, 100 %
+2026-12-15T11:30:57Z copy: 661G in /workspace/gift, 128 MB/s in the last minute, 154 MB/s since the start

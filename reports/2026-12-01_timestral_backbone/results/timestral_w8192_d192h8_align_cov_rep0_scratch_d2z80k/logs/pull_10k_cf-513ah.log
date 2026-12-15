@@ -1,0 +1,15 @@
+2026-12-15T11:24:15Z start: the 10k stop of timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k from cf-513ah, a poll each 180 s
+2026-12-15T11:24:45Z poll: head final in S3: no, scores of 10k on elisa: 0 of 2, 
+2026-12-15T11:28:14Z poll: head final in S3: no, scores of 10k on elisa: 0 of 2, [   500] loss=0.1672  lr=0.000249  2.09 steps/s  ETA 1.9h
+2026-12-15T11:31:42Z poll: head final in S3: no, scores of 10k on elisa: 0 of 2, [  1000] loss=0.1660  lr=0.0005  3.50 steps/s  ETA 1.1h
+2026-12-15T11:35:11Z poll: head final in S3: no, scores of 10k on elisa: 0 of 2, [  1500] loss=0.1796  lr=0.000482  1.57 steps/s  ETA 2.4h
+2026-12-15T11:38:39Z poll: head final in S3: no, scores of 10k on elisa: 0 of 2, [  2000] loss=0.1713  lr=0.000464  2.46 steps/s  ETA 1.5h
+2026-12-15T11:42:08Z poll: head final in S3: no, scores of 10k on elisa: 0 of 2, [  2500] loss=0.1628  lr=0.000446  2.53 steps/s  ETA 1.4h
+2026-12-15T11:45:43Z poll: head final in S3: no, scores of 10k on elisa: 0 of 2, [  3000] loss=0.1764  lr=0.000429  3.59 steps/s  ETA 0.9h
+2026-12-15T11:49:12Z poll: head final in S3: no, scores of 10k on elisa: 0 of 2, [  3500] loss=0.1620  lr=0.000411  2.46 steps/s  ETA 1.3h
+2026-12-15T11:52:41Z poll: head final in S3: no, scores of 10k on elisa: 0 of 2, [  4000] loss=0.1594  lr=0.000393  2.82 steps/s  ETA 1.1h
+2026-12-15T11:56:10Z poll: head final in S3: no, scores of 10k on elisa: 0 of 2, [  4500] loss=0.1715  lr=0.000375  1.96 steps/s  ETA 1.5h
+2026-12-15T11:59:39Z poll: head final in S3: no, scores of 10k on elisa: 0 of 2, [  5000] loss=0.1567  lr=0.000357  2.81 steps/s  ETA 1.0h
+2026-12-15T12:03:11Z poll: head final in S3: no, scores of 10k on elisa: 0 of 2, [  6000] loss=0.1722  lr=0.000321  2.96 steps/s  ETA 0.8h
+2026-12-15T12:06:39Z poll: head final in S3: no, scores of 10k on elisa: 0 of 2, [  6000] loss=0.1722  lr=0.000321  2.96 steps/s  ETA 0.8h
+2026-12-15T12:07:14Z stopped by the runner: the 10k head of cf-513ah was stopped by the orchestrator at 12:03 (the trainer OOM); the 10k head trains again on cf-513v
