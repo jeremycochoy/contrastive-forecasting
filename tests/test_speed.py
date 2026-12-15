@@ -204,7 +204,7 @@ def test_a_head_run_takes_segments_that_grow(tmp_path):
 
 
 @GPU
-def test_the_compiled_head_changes_the_numbers_less_than_tf32(matmul_tf32, monkeypatch):
+def test_the_compiled_head_changes_the_numbers_less_than_tf32(matmul_tf32):
     """The resblock head of 21 quantiles (the head of a Timestral backbone), with the TF32 products of train_head.py:
     the compiled head and the eager head differ less than 2 times the eager head with TF32 and in float32 differ. The
     compiled head reads 2 counts of latents with one compile."""
@@ -221,9 +221,11 @@ def test_the_compiled_head_changes_the_numbers_less_than_tf32(matmul_tf32, monke
             train_head.compile_head(head)
             train_head.copy_loss(head, latents, targets, torch.ones_like(keep)).backward()
             head.zero_grad()
-            monkeypatch.setattr(torch._dynamo.config, "error_on_recompile", True)   # dynamic shapes: no new compile
-        loss = train_head.copy_loss(head, latents, targets, keep)
-        loss.backward()
+        # The compiled head: dynamic shapes, thus no new compile. The patch of torch ends with its block: a monkeypatch
+        # of pytest 9.2 removes this config at the teardown, and a later compile of the process then fails.
+        with torch._dynamo.config.patch(error_on_recompile=compiled):
+            loss = train_head.copy_loss(head, latents, targets, keep)
+            loss.backward()
         out[name] = (loss.item(), torch.cat([p.grad.flatten() for p in head.parameters()]))
     rel = lambda a, b: float((out[a][1] - out[b][1]).norm() / out[b][1].norm())
     assert abs(out["compiled"][0] - out["eager"][0]) <= 2 * abs(out["eager"][0] - out["fp32"][0]) + 1e-6
