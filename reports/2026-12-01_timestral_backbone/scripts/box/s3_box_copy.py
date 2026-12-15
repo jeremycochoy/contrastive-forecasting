@@ -269,14 +269,17 @@ def is_optimizer_of(run, name, steps):
 
 def drop_older_optimizers(client, prefix, newest, keep=()):
     """Delete each optimizer file under the ckpt prefix of a run but the
-    file ``newest`` and the files of the steps of ``keep``. The names in S3
-    give these steps: the folder of a new box does not hold the older saves.
-    Returns the deleted keys."""
+    file ``newest``, the files of the steps of ``keep`` and the
+    <run>[_r<n>]_final_optimizer.pth files (the end of a schedule: cf#513,
+    2026-12-15, a cleanup deleted the 2 that the runner had copied). The
+    names in S3 give these steps: the folder of a new box does not hold the
+    older saves. Returns the deleted keys."""
     if not CKPT_PREFIX.fullmatch(prefix):
         raise ValueError(f"{prefix}: not the ckpt prefix of a run")
     run = prefix.split("/")[-2]
     older = [f"{prefix}/{name}" for name in s3_objects(client, prefix)
              if name.endswith("_optimizer.pth") and name != newest
+             and not name.endswith("_final_optimizer.pth")
              and not is_optimizer_of(run, name, keep)]
     for key in older:
         client.delete_object(Bucket=BUCKET, Key=key)

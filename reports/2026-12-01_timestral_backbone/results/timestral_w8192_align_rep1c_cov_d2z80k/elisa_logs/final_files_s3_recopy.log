@@ -1,0 +1,4 @@
+2026-12-15T03:11:36Z timestral_w8192_align_rep1c_cov_d2z80k_final_optimizer.pth: in S3, ETag 04f96562a7dade56b87dbdf6b0fe69de = the box file
+2026-12-15T03:11:36Z timestral_w8192_align_rep1c_cov_d2z80k_final_optimizer.pth: in S3 again (144048550, '04f96562a7dade56b87dbdf6b0fe69de') (the cleanup of the puller deleted the first copy)
+2026-12-15T03:11:43Z timestral_w8192_align_cov_rep0_d2z80k_final_optimizer.pth: in S3, ETag c463f451f7edef021cc4770720d937ae = the box file
+2026-12-15T03:11:43Z timestral_w8192_align_cov_rep0_d2z80k_final_optimizer.pth: in S3 again (144048127, 'c463f451f7edef021cc4770720d937ae') (the cleanup of the puller deleted the first copy)
