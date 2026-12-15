@@ -1,0 +1,40 @@
+The attention kernels of 8 heads of 24 (width 192), cf#513, PR #518. Scripts: scripts/sigrege01/ of this report.
+
+Design (kernels.py): one program holds a tile of tokens (or keys) and G heads as the batch axis of 3D tiles [G, tokens, 32].
+The intervals of the mask, the key loop and the kept keys serve the G heads. Each head has 32 lanes in the registers:
+24 values, then 8 lanes at 0 that read no memory. A key tile that each token of the tile reads skips the mask.
+The generic kernel (head sizes 16, 32, 64, 128) keeps its code.
+
+Tests
+- The 11 new tests of tests/test_kernels.py fail on 6a4bcbd9 (the PR head before this round) and pass now.
+- tests/test_kernels.py in the Triton interpreter (CPU): 84 passed, 1 skipped (6a4bcbd9: 73 passed, 1 skipped).
+- CPU suite with the GPU hidden: 283 passed, 94 skipped (6a4bcbd9: 283 passed, 83 skipped).
+- elisa GPU 1 (RTX 4090, torch 2.8.0, Triton 3.4.0): tests/test_kernels.py and tests/test_timestral_blocks.py 116 passed.
+
+Bits (head24_generic_bits.py, head24_cpu_steps.sh, head24_compare.py)
+- The generic kernel, against 6a4bcbd9 on the RTX 4090: 30 of 30 cases bit for bit (head sizes 16, 32, 64, 128 and
+  5 x 64 at window 8,192; float32 and bf16; the context, the 2 streams, the query tokens only; o, dq, dk, dv).
+- 3 CPU steps of the run command (synthetic rows, window 1,024, batch 8, --kernels torch), fa01ce5e against the new
+  code: the same text of the losses CSV and the same bits in the 186 tensors of the final save.
+
+Checks of the benchmark (8 rows of each pass of a window of 8,192, against the float32 torch attention):
+float32 error 1.06e-6 (limit 5e-6), bf16 error ratio 1.00002 (limit 1.5), for each design.
+
+Registers on the RTX 4090 (the 2-stream pass, bf16): 8 heads a program in one unrolled instruction stream holds 255
+registers and spills (forward 12 to 24, dK/dV up to 120). The 3D tiles with 4 heads and 4 warps: forward 160, dQ 232,
+dK/dV 236, no spill. The 3D tiles with one head: 255 registers (one warp holds the whole tile).
+
+Speed on the RTX 4090, batch 96 (min_launch_*.log): the least time of 25 single launches of each kernel at each pass,
+weighted as one training step (forward: 12 encoder passes, 5 of 2 streams, 1 of the query tokens; backward: 6, 5, 1).
+GPU 1 is shared by about 20 processes: a mean time is wrong there, the least time is stable to 3 %.
+  kernel   3D, 4 heads a program   1 head a program (6a98d329)   generic, 5 heads of 64
+  forward  3.19 ms                 3.95 ms                       3.65 ms
+  dQ       3.69 ms                 3.94 ms                       4.38 ms
+  dK/dV    4.23 ms                 6.38 ms                       5.05 ms
+  sum      11.1 ms                 14.3 ms                       13.1 ms
+speed_elisa_4090.jsonl: the medians of bench_attention_head24.py at batch 96 (the largest batch of the script in
+2,500 MiB) on the shared GPU: the attention of a training step 80.8 ms (new kernels), 99.1 ms (generic, 5 x 64),
+427.0 ms (torch attention). All the medians include the waits for the other processes.
+
+A 16 + 8 split of the output columns cannot run: tl.dot of Triton 3.4 needs 16 output columns or more
+(min_dot_size (16, 16, 16) in triton/backends/nvidia/compiler.py).

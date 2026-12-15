@@ -1,0 +1,22 @@
+fwd (32, 32, 4, 4, 1) step 3.192 ms {'context': 0.1311, 'two': 0.2867, 'queries': 0.1853} regs, spills, smem (160, 0, 16384)
+fwd (32, 32, 2, 2, 1) step 3.536 ms {'context': 0.1505, 'two': 0.3072, 'queries': 0.1935} regs, spills, smem (164, 0, 8192)
+fwd (32, 32, 4, 4, 2) step 4.407 ms {'context': 0.1843, 'two': 0.3942, 'queries': 0.2243} regs, spills, smem (168, 0, 24576)
+fwd (64, 32, 4, 4, 1) step 3.643 ms {'context': 0.1546, 'two': 0.3164, 'queries': 0.2058} regs, spills, smem (255, 0, 24576)
+fwd (32, 64, 4, 4, 1) step 3.627 ms {'context': 0.1556, 'two': 0.3144, 'queries': 0.1874} regs, spills, smem (221, 0, 24576)
+fwd (16, 32, 8, 8, 1) step 4.170 ms {'context': 0.1782, 'two': 0.3625, 'queries': 0.2191} regs, spills, smem (126, 0, 24576)
+fwd (32, 32, 8, 8, 1) step 4.965 ms {'context': 0.2143, 'two': 0.427, 'queries': 0.2584} regs, spills, smem (183, 0, 32768)
+fwd (64, 32, 1, 4, 3) step 9.663 ms {'context': 0.3891, 'two': 0.894, 'queries': 0.5233} regs, spills, smem (255, 0, 12288)
+BEST fwd: [(3.192, (32, 32, 4, 4, 1), (160, 0, 16384)), (3.536, (32, 32, 2, 2, 1), (164, 0, 8192)), (3.627, (32, 64, 4, 4, 1), (221, 0, 24576)), (3.643, (64, 32, 4, 4, 1), (255, 0, 24576)), (4.17, (16, 32, 8, 8, 1), (126, 0, 24576))]
+dq (32, 32, 4, 4, 1) step 3.846 ms {'context': 0.2276, 'two': 0.4458, 'queries': 0.2519} regs, spills, smem (187, 0, 27136)
+dq (32, 32, 4, 4, 2) step 3.689 ms {'context': 0.215, 'two': 0.4325, 'queries': 0.2365} regs, spills, smem (232, 0, 32768)
+dq (32, 32, 2, 2, 1) step 4.113 ms {'context': 0.2396, 'two': 0.4813, 'queries': 0.2693} regs, spills, smem (185, 0, 13568)
+dq (16, 32, 8, 8, 1) step 3.923 ms {'context': 0.2355, 'two': 0.4485, 'queries': 0.2674} regs, spills, smem (125, 0, 37888)
+dq (64, 32, 1, 4, 3) step 9.444 ms {'context': 0.512, 'two': 1.1438, 'queries': 0.6534} regs, spills, smem (255, 0, 16384)
+BEST dq: [(3.689, (32, 32, 4, 4, 2), (232, 0, 32768)), (3.846, (32, 32, 4, 4, 1), (187, 0, 27136)), (3.923, (16, 32, 8, 8, 1), (125, 0, 37888)), (4.113, (32, 32, 2, 2, 1), (185, 0, 13568)), (9.444, (64, 32, 1, 4, 3), (255, 0, 16384))]
+dkdv (32, 32, 4, 4, 1) step 4.233 ms {'context': 0.2273, 'two': 0.51, 'queries': 0.3195} regs, spills, smem (236, 0, 33296)
+dkdv (32, 32, 4, 4, 2) step 4.231 ms {'context': 0.2273, 'two': 0.5089, 'queries': 0.3226} regs, spills, smem (252, 0, 34048)
+dkdv (32, 32, 2, 2, 1) step 4.456 ms {'context': 0.2379, 'two': 0.5366, 'queries': 0.3453} regs, spills, smem (237, 0, 16648)
+dkdv (16, 32, 4, 4, 1) step 4.391 ms {'context': 0.2355, 'two': 0.5294, 'queries': 0.3311} regs, spills, smem (180, 0, 24576)
+dkdv (32, 16, 4, 4, 1) step 4.495 ms {'context': 0.239, 'two': 0.545, 'queries': 0.3359} regs, spills, smem (140, 0, 25104)
+dkdv (32, 32, 1, 4, 3) step 13.785 ms {'context': 0.724, 'two': 1.6824, 'queries': 1.0291} regs, spills, smem (254, 0, 13312)
+BEST dkdv: [(4.231, (32, 32, 4, 4, 2), (252, 0, 34048)), (4.233, (32, 32, 4, 4, 1), (236, 0, 33296)), (4.391, (16, 32, 4, 4, 1), (180, 0, 24576)), (4.456, (32, 32, 2, 2, 1), (237, 0, 16648)), (4.495, (32, 16, 4, 4, 1), (140, 0, 25104))]
