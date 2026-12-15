@@ -1,0 +1,1 @@
+2026-12-15T10:58:08Z ANOMALY: a FAILED line on cf-513ah; jobs 1 failed 1 gpu 12394,98; 2026-12-15T10:56:20Z poll: head final in S3: no, scores of 155k on elisa: 0 of 2, [  2000] loss=0.1973  lr=0.000464  1.91 steps/s  ETA 1.9h

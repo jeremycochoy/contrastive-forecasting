@@ -1,0 +1,16 @@
+2026-12-15T10:11:56Z heads: start: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth, stops 155, at most 1 heads at one time on the box
+2026-12-15T10:12:16Z heads: 155k: save /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r5_155k.pth
+2026-12-15T10:12:16Z heads: 155k: try 1: train_head.py --backbone /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r5_155k.pth --head resblock
+2026-12-15T10:12:16Z heads: 155k: try 1: exit code 1
+2026-12-15T10:12:16Z heads: 155k: try 2: train_head.py --backbone /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r5_155k.pth --head resblock
+2026-12-15T10:12:16Z heads: 155k: try 2: exit code 1
+2026-12-15T10:12:16Z heads: 155k: try 3: train_head.py --backbone /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r5_155k.pth --head resblock
+2026-12-15T10:12:16Z heads: 155k: try 3: exit code 1
+2026-12-15T10:12:16Z heads: 155k: HEAD FAILED after 3 tries
+2026-12-15T10:13:16Z heads: end: all stops
+2026-12-15T10:14:10Z heads: start: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth, stops 155, at most 1 heads at one time on the box
+2026-12-15T10:14:30Z heads: 155k: save /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r5_155k.pth
+2026-12-15T10:14:30Z heads: 155k: try 1: train_head.py --backbone /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r5_155k.pth --head resblock --schedule linear --steps 15000
+2026-12-15T12:19:14Z heads: 155k: try 1: exit code 0
+2026-12-15T12:19:14Z heads: 155k: head done: /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/heads/checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r5_155k_resblock_final.pth
+2026-12-15T12:19:14Z heads: end: all stops

@@ -29,6 +29,14 @@ Step rate (train.log, 6 windows of 200 steps, harmonic mean)
   cf-513ah, steps 15,201-16,400, the cs 155k head on the GPU:  2.82 steps/s (354 ms/step). GPU memory 17.7 GB.
   cf-513ah, steps 18,401-20,200, no other job (the cs head ended at 12:19:14): 5.15 steps/s (194 ms/step), GPU 99 %.
 
-The heads of the run (the order of the orchestrator, 12:03 UTC): D2Z 15k, code 04a7ce72, on cf-513v. The 10k head
-started again there at 12:06:52 (Hub, 4 chunks in flight). d192h8_heads_v.sh puts each next save (20, 40, 60, 80)
-from S3 on cf-513v. The files of the stopped 10k head: /workspace/cf513/killed_head_d192h8_10k_cf-513ah/ on cf-513ah.
+The heads of the run (the orders of the orchestrator, 12:03 and 12:29 UTC): D2Z 15k, code 04a7ce72, from the Hub with
+4 chunks in flight. The 10k head started again on cf-513v at 12:06:52. head_dispatch_d192h8.sh gives each next save
+(20, 40, 60, 80) to the first free head GPU: cf-513ai (vast 66015553, rented at 12:32 for this), then cf-513v.
+The files of the stopped 10k head: /workspace/cf513/killed_head_d192h8_10k_cf-513ah/ on cf-513ah.
+
+Gate 2 of the code switch (gate2/, gate2_v.sh on cf-513v, 12:37 to 12:38 UTC): gates.py dumps of 3 steps on the 10k
+save with the 8 saved batches of cf-513ah. The relative L2 distance to code 04a7ce72 in float32 with no TF32:
+  h     old as-trained 8.759e-04, new as-trained 8.762e-04, ratio 1.000
+  q     old as-trained 5.707e-04, new as-trained 5.703e-04, ratio 0.999
+  grad  old as-trained 4.263e-04, new as-trained 4.273e-04, ratio 1.002
+  GATE 2: PASS (the largest ratio must be 1.1 or less). The 3 dumps (654 MB each) stay on cf-513v in /workspace/gate2/out.
