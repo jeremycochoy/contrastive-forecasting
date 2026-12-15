@@ -9,3 +9,8 @@ tau 0.3                              0.9935   0.6992
 No DropKey                           1.0411   0.7213
 No time-scale embedding              1.0035   0.6872
 noise of the rule: 0.0186 GM-MASE, 0.0105 GM-CRPS
+== stop 20k
+                                    GM-MASE  GM-CRPS  gap MASE  gap CRPS
+run, b4 (fa01ce5e)                   0.8121   0.5551                    
+run, b4_c1024 (fa01ce5e)             0.8639   0.5983                    
+noise of the rule: 0.0186 GM-MASE, 0.0105 GM-CRPS
