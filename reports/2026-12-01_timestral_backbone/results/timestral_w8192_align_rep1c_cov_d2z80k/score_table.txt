@@ -19,3 +19,8 @@ noise of the rule: 0.0186 GM-MASE, 0.0105 GM-CRPS
 run, b4 (fa01ce5e)                   0.8085   0.5535                    
 run, b4_c1024 (fa01ce5e)             0.8512   0.5815                    
 noise of the rule: 0.0186 GM-MASE, 0.0105 GM-CRPS
+== stop 60k
+                                    GM-MASE  GM-CRPS  gap MASE  gap CRPS
+run, b4 (04a7ce72)                   0.8211   0.5640                    
+run, b4_c1024 (04a7ce72)             0.8606   0.5862                    
+noise of the rule: 0.0186 GM-MASE, 0.0105 GM-CRPS

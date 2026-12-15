@@ -687,3 +687,49 @@ rsync: [Receiver] write error: Broken pipe (32)
 2026-12-15T00:50:59Z pull of heads failed (rc 23)
 2026-12-15T00:50:59Z poll: 4 scores, 3 heads on elisa, 33 S3 objects
 2026-12-15T01:01:41Z timestral_w8192_align_rep1c_cov_d2z80k: timestral_w8192_align_rep1c_cov_d2z80k_75k.pth: in S3, ETag a3dc0714a20339326cb74ec4020d3ea4 = the box file
+2026-12-15T01:03:40Z timestral_w8192_align_rep1c_cov_d2z80k: timestral_w8192_align_rep1c_cov_d2z80k_75k_optimizer.pth: in S3, ETag 106d27169bd3972ec3dbe7c369809044 = the box file
+2026-12-15T01:03:40Z timestral_w8192_align_rep1c_cov_d2z80k: timestral_w8192_align_rep1c_cov_d2z80k_75k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w8192_align_rep1c_cov_d2z80k/ckpt/timestral_w8192_align_rep1c_cov_d2z80k_70k_optimizer.pth']
+rsync: [sender] change_dir "/workspace/cf513/timestral_w8192_align_rep1c_cov_d2z80k/results" failed: No such file or directory (2)
+rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1927) [Receiver=3.2.8]
+rsync: [Receiver] write error: Broken pipe (32)
+2026-12-15T01:03:51Z pull of results failed (rc 23)
+rsync: [sender] change_dir "/workspace/cf513/timestral_w8192_align_rep1c_cov_d2z80k/eval" failed: No such file or directory (2)
+rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1927) [Receiver=3.2.8]
+rsync: [Receiver] write error: Broken pipe (32)
+2026-12-15T01:03:56Z pull of eval failed (rc 23)
+rsync: [sender] change_dir "/workspace/cf513/timestral_w8192_align_rep1c_cov_d2z80k/heads" failed: No such file or directory (2)
+rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1927) [Receiver=3.2.8]
+rsync: [Receiver] write error: Broken pipe (32)
+2026-12-15T01:04:01Z pull of heads failed (rc 23)
+2026-12-15T01:04:01Z poll: 6 scores, 3 heads on elisa, 35 S3 objects
+rsync: [sender] change_dir "/workspace/cf513/timestral_w8192_align_rep1c_cov_d2z80k/results" failed: No such file or directory (2)
+rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1927) [Receiver=3.2.8]
+rsync: [Receiver] write error: Broken pipe (32)
+2026-12-15T01:14:24Z pull of results failed (rc 23)
+rsync: [sender] change_dir "/workspace/cf513/timestral_w8192_align_rep1c_cov_d2z80k/eval" failed: No such file or directory (2)
+rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1927) [Receiver=3.2.8]
+rsync: [Receiver] write error: Broken pipe (32)
+2026-12-15T01:14:28Z pull of eval failed (rc 23)
+rsync: [sender] change_dir "/workspace/cf513/timestral_w8192_align_rep1c_cov_d2z80k/heads" failed: No such file or directory (2)
+rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1927) [Receiver=3.2.8]
+rsync: [Receiver] write error: Broken pipe (32)
+2026-12-15T01:14:33Z pull of heads failed (rc 23)
+2026-12-15T01:14:33Z poll: 6 scores, 3 heads on elisa, 35 S3 objects
+rsync: [sender] change_dir "/workspace/cf513/timestral_w8192_align_rep1c_cov_d2z80k/results" failed: No such file or directory (2)
+rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1927) [Receiver=3.2.8]
+rsync: [Receiver] write error: Broken pipe (32)
+2026-12-15T01:24:56Z pull of results failed (rc 23)
+rsync: [sender] change_dir "/workspace/cf513/timestral_w8192_align_rep1c_cov_d2z80k/eval" failed: No such file or directory (2)
+rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1927) [Receiver=3.2.8]
+rsync: [Receiver] write error: Broken pipe (32)
+2026-12-15T01:25:00Z pull of eval failed (rc 23)
+rsync: [sender] change_dir "/workspace/cf513/timestral_w8192_align_rep1c_cov_d2z80k/heads" failed: No such file or directory (2)
+rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1927) [Receiver=3.2.8]
+rsync: [Receiver] write error: Broken pipe (32)
+2026-12-15T01:25:05Z pull of heads failed (rc 23)
+2026-12-15T01:25:05Z poll: 6 scores, 3 heads on elisa, 35 S3 objects
+2026-12-15T01:35:40Z poll: 6 scores, 3 heads on elisa, 37 S3 objects
+2026-12-15T01:45:50Z timestral_w8192_align_rep1c_cov_d2z80k: timestral_w8192_align_rep1c_cov_d2z80k_80k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w8192_align_rep1c_cov_d2z80k/ckpt/timestral_w8192_align_rep1c_cov_d2z80k_final_optimizer.pth']
+2026-12-15T01:46:15Z poll: 6 scores, 3 heads on elisa, 39 S3 objects
+2026-12-15T01:56:49Z poll: 6 scores, 3 heads on elisa, 39 S3 objects
+2026-12-15T02:07:23Z poll: 6 scores, 4 heads on elisa, 40 S3 objects
