@@ -5,7 +5,7 @@
 #   1. the phase-2 run folder (box_train/<P2>) to cf-513v, with the md5 of the tree on both sides (the heads of phase 2
 #      use it later);
 #   2. wait for the whole 5k save of phase 2 on cf-513ah (its optimizer file, then 20 s);
-#   3. the 5k backbone from cf-513ah to cf-513v through elisa (a pipe into <file>.part), the same md5 on both boxes;
+#   3. the 5k pair from S3 to cf-513v (seed_save_to_head_box.py --wait), the same md5 on both boxes;
 #   4. on cf-513v, in /workspace/p2_head_measure (not in the run folder): train_head.py of code_3c5e53e4 when its copy
 #      has MATCH, else of code_384eda78 (the same train_head.py, model.py, kernels.py and data.py: only train.py differs),
 #      through head_lookahead.py (HEAD_LOOKAHEAD of run.env), the Hub token of run.env, HEAD_THREADS, the HEAD_FLAGS of
@@ -36,12 +36,13 @@ f=$H/$P2/checkpoints/${P2}_${K}k.pth
 until xa "[ -s ${f%.pth}_optimizer.pth ]"; do sleep 20; done
 sleep 20
 log "the ${K}k save of phase 2 is whole on cf-513ah"
-# 3. the backbone to cf-513v
-xv "mkdir -p $H/$P2/checkpoints $M/checkpoints && rm -f $f.part"
-timeout 900 ssh -n $O -p "$AHP" "$AH" "cat $f" | timeout 900 ssh $O -p "$VP" "$V" "cat > $f.part" || fail "the pipe of the backbone"
-ma=$(xa "md5sum $f" | cut -c1-32); mv_=$(xv "md5sum $f.part" | cut -c1-32)
+# 3. the pair to cf-513v from S3 (the puller of the trainer copies it; a pipe through elisa was too slow: at 19:56 UTC
+#    cf-513ah closed the link after 2.5 min): seed_save_to_head_box.py --wait, each ETag checked
+xv "mkdir -p $H/$P2/checkpoints $M/checkpoints"
+timeout 3600 /home/jupyter/rnd/.venv/bin/python3 "$CF/runner/seed_save_to_head_box.py" "$P2" "$V" "$VP" "$K" --wait 2>&1 | tail -n 1 \
+  | sed "s/^/$(date -u +%FT%TZ) p2_head_measure: /"
+ma=$(xa "md5sum $f" | cut -c1-32); mv_=$(xv "md5sum $f" | cut -c1-32)
 [ -n "$ma" ] && [ "$ma" = "$mv_" ] || fail "the md5 of the backbone: cf-513ah $ma cf-513v $mv_"
-xv "mv $f.part $f" || fail "the move of $f.part"
 log "the ${K}k backbone on cf-513v: md5 $ma on both boxes"
 # 4. the head
 code=/workspace/cf513/code_384eda78

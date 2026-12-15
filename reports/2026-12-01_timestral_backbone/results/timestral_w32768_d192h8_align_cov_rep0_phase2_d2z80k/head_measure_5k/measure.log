@@ -1,0 +1,28 @@
+2026-12-15T19:42:35Z p2_head_measure: start: the head of the phase-2 5k save on cf-513v, a measure of 600 s
+2026-12-15T19:42:49Z p2_head_measure: /workspace/cf513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k on cf-513v: md5 match 1a985742741cc776df5ef4a61b9f7c01
+2026-12-15T19:53:50Z p2_head_measure: the 5k save of phase 2 is whole on cf-513ah
+Connection to 182.165.181.89 closed by remote host.
+2026-12-15T19:56:31Z p2_head_measure: ABORT: the pipe of the backbone
+2026-12-15T19:56:58Z p2_head_measure: the runner starts the measure again with the S3 path (step 3)
+2026-12-15T19:56:58Z p2_head_measure: start: the head of the phase-2 5k save on cf-513v, a measure of 600 s
+2026-12-15T19:57:07Z p2_head_measure: /workspace/cf513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k on cf-513v: md5 match 1a985742741cc776df5ef4a61b9f7c01
+2026-12-15T19:57:31Z p2_head_measure: the 5k save of phase 2 is whole on cf-513ah
+2026-12-15T19:57:35Z p2_head_measure: 2026-12-15T20:00:24Z seed: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_5k: the pair on the box in /workspace/cf513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/checkpoints, each ETag = the S3 object
+2026-12-15T20:00:32Z p2_head_measure: the 5k backbone on cf-513v: md5 51f4216d5c469cf842e067dafb1207b1 on both boxes
+2026-12-15T20:00:32Z p2_head_measure: the head code: /workspace/cf513/code_3c5e53e4
+  before: NVIDIA GeForce RTX 5090, 2 MiB, 0 %
+  started: head 106783 python3 /workspace/cf513/timestral_w32768_d192h8_align_cov_r, nvidia-smi 106784
+2026-12-15T20:00:47Z p2_head_measure: the head started on cf-513v (/workspace/cf513/code_3c5e53e4), a measure of 600 s
+2026-12-15T20:01:54Z p2_head_measure: peak memory 580 MiB
+2026-12-15T20:03:02Z p2_head_measure: peak memory 24810 MiB
+2026-12-15T20:04:10Z p2_head_measure: [    50] loss=0.3189  lr=2.45e-05  0.30 steps/s  ETA 13.6h peak memory 24810 MiB
+2026-12-15T20:05:17Z p2_head_measure: [   100] loss=0.2427  lr=4.95e-05  0.68 steps/s  ETA 6.1h peak memory 25010 MiB
+2026-12-15T20:06:24Z p2_head_measure: [   150] loss=0.2533  lr=7.45e-05  0.62 steps/s  ETA 6.6h peak memory 25950 MiB
+2026-12-15T20:07:32Z p2_head_measure: [   200] loss=0.2145  lr=9.95e-05  0.64 steps/s  ETA 6.4h peak memory 27590 MiB
+2026-12-15T20:08:39Z p2_head_measure: [   250] loss=0.1905  lr=0.000124  0.67 steps/s  ETA 6.1h peak memory 27590 MiB
+2026-12-15T20:09:48Z p2_head_measure: [   250] loss=0.1905  lr=0.000124  0.67 steps/s  ETA 6.1h peak memory 27590 MiB
+2026-12-15T20:10:55Z p2_head_measure: [   300] loss=0.1913  lr=0.00015  0.61 steps/s  ETA 6.7h peak memory 27590 MiB
+the head stopped
+2026-12-15T20:11:16Z p2_head_measure: train_head lines: 6 ([   300] loss=0.1913  lr=0.00015  0.61 steps/s  ETA 6.7h)
+2026-12-15T20:11:16Z p2_head_measure: nvidia-smi: 620 samples, GPU use mean 15.8 %, peak memory used 27590 of 32607 MiB
+2026-12-15T20:11:16Z p2_head_measure: end
