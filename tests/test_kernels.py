@@ -230,15 +230,12 @@ def time_masks(N, T, queries):
     return TB.dhf_mask(anchor, active, valid).to(DEVICE), TB.intervals(*(t.to(DEVICE) for t in (valid, anchor, active)))
 
 
-@pytest.mark.parametrize("N, T, heads, head", [(4, 100, 2, 64), (3, 64, 1, 32), (3, 30, 3, 16), (3, 50, 1, 128)])
-@pytest.mark.parametrize("streams", ["context", "two", "queries only"])
-def test_attention(streams, N, T, heads, head):
-    """kernels.attention against scaled_dot_product_attention with the mask: the output and the gradients of q, k and v.
-    In float32, they agree to the float32 rounding. In HALF, the kernel is as near to float32 as torch is. With
-    float32 at head size 128, the kernels use smaller tiles (kernels.attention_tiles)."""
-    mask, iv = time_masks(N, T, streams != "context")
-    S, skip = mask.shape[-1], T if streams == "queries only" else 0
-    g = torch.Generator().manual_seed(4)
+def attention_pair(mask, iv, skip, heads, head, seed=4):
+    """run(fused, dtype): [the output, the gradients of q, k and v] in float32, of kernels.attention with the Intervals
+    ``iv`` (fused) or of scaled_dot_product_attention with ``mask``, on random q, k and v of ``heads`` heads of ``head``
+    values. The output has the tokens from ``skip`` on."""
+    N, S = mask.shape[0], mask.shape[-1]
+    g = torch.Generator().manual_seed(seed)
     qkv = [torch.randn(N, S, heads, head, generator=g).to(DEVICE) for _ in range(3)]
     weight = torch.randn(N, S - skip, heads, head, generator=g).to(DEVICE)
     qkv[0] = qkv[0][:, skip:]
@@ -251,11 +248,30 @@ def test_attention(streams, N, T, heads, head):
             out = F.scaled_dot_product_attention(q.transpose(1, 2), k.transpose(1, 2), v.transpose(1, 2),
                                                  attn_mask=mask[:, None, skip:]).transpose(1, 2)
         return [t.float() for t in (out, *torch.autograd.grad(out, (q, k, v), weight.to(dtype)))]
+    return run
+
+
+@pytest.mark.parametrize("N, T, heads, head", [(4, 100, 2, 64), (3, 64, 1, 32), (3, 30, 3, 16), (3, 50, 1, 128),
+                                               (3, 40, 8, 24), (3, 30, 3, 24)])
+@pytest.mark.parametrize("streams", ["context", "two", "queries only"])
+def test_attention(streams, N, T, heads, head):
+    """kernels.attention against scaled_dot_product_attention with the mask: the output and the gradients of q, k and v.
+    In float32, they agree to the float32 rounding. In HALF, the kernel is as near to float32 as torch is. With
+    float32 at head size 128, the kernels use smaller tiles (kernels.attention_tiles). The head size 24 runs the kernels
+    of all heads: 8 heads of 24 as in the runs at width 192, and 3 heads of 24, in groups of 1 head (heads_grid)."""
+    mask, iv = time_masks(N, T, streams != "context")
+    run = attention_pair(mask, iv, T if streams == "queries only" else 0, heads, head)
     exact = run(False, torch.float32)
     for a, b in zip(run(True, torch.float32), exact):
         assert rel(a, b) < 5e-6
     for a, b, c in zip(run(True, HALF), run(False, HALF), exact):
         assert rel(a, c) < 1.5 * rel(b, c)
+
+
+def test_the_head_sizes_of_the_attention():
+    """kernels.attention_available takes the head sizes 16, 32, 64 and 128 (_attn_fwd) and 24 (_heads_fwd) only."""
+    sizes = [head for head in range(1, 257) if kernels.attention_available(torch.device(DEVICE), head)]
+    assert sizes == [16, 24, 32, 64, 128]
 
 
 @pytest.mark.parametrize("blank", [False, True])
@@ -281,11 +297,12 @@ def test_attention_of_a_forecast_block(k, queries_only, blank):
     assert rel(out, exact) < 5e-6
 
 
-def frozen_backbone(query_tokens=True):
+def frozen_backbone(query_tokens=True, width=64, heads=1):
     """A small Timestral backbone, with the query tokens or with none (window 512, forecast blocks of 8 patches), in
-    eval mode, with random weights and float32 layers."""
+    eval mode, with random weights and float32 layers. ``width`` and ``heads``: width 192 and 8 heads give the heads of
+    the runs at width 192 (8 heads of 24)."""
     torch.manual_seed(6)
-    backbone = M.build_backbone(arch="timestral", width=64, heads=1, encoder_layers=2, forecaster_layers=2,
+    backbone = M.build_backbone(arch="timestral", width=width, heads=heads, encoder_layers=2, forecaster_layers=2,
                                 query_tokens=query_tokens, block_size=8, window=32, dtype="fp32")
     if query_tokens:
         with torch.no_grad():
@@ -301,12 +318,13 @@ def frozen_rows():
     return x.to(DEVICE), M.Series(torch.tensor([0, 0, 1, 2, -1]), torch.tensor([0, 1, 0, 0, 0]), DEVICE)
 
 
-def test_the_frozen_passes_with_the_fused_kernels(monkeypatch):
+@pytest.mark.parametrize("width, heads", [(64, 1), (192, 8)])
+def test_the_frozen_passes_with_the_fused_kernels(width, heads, monkeypatch):
     """The passes of a frozen backbone with the time attention of kernels.attention (M.fuse_frozen) against the masks
     of torch, in float32: the latents and the query tokens of a head step of train_head.py, and the B4 forecast of
-    score.py (2 forecast blocks). They agree to the float32 rounding."""
-    backbone, (x, series) = frozen_backbone(), frozen_rows()
-    head = train_head.make_head("resblock", 64, TB.QUANTILES).to(DEVICE).eval()
+    score.py (2 forecast blocks). They agree to the float32 rounding. One head of 64, and 8 heads of 24."""
+    backbone, (x, series) = frozen_backbone(width=width, heads=heads), frozen_rows()
+    head = train_head.make_head("resblock", width, TB.QUANTILES).to(DEVICE).eval()
     ids = torch.zeros(5, dtype=torch.long, device=DEVICE)
     out, calls, attention = [], [], kernels.attention
     monkeypatch.setattr(kernels, "attention", lambda *a: calls.append(1) or attention(*a))
@@ -327,15 +345,16 @@ def test_the_frozen_passes_with_the_fused_kernels(monkeypatch):
         assert rel(b, a) < 1e-5
 
 
+@pytest.mark.parametrize("width, heads", [(64, 1), (192, 8)])
 @pytest.mark.parametrize("query_tokens", [True, False])
-def test_the_multivariate_b4_with_the_fused_kernels(query_tokens, monkeypatch):
+def test_the_multivariate_b4_with_the_fused_kernels(query_tokens, width, heads, monkeypatch):
     """B4 of score.py --mode multivariate, with the time attention of kernels.attention (M.fuse_frozen) against the
     masks of torch, in float32. Row 1 is a past covariate of row 0, and it is blank after its context: from the second
     pass on, the keys of row 1 stop before the end of the window. 3 forecast blocks of 8, 8 and 4 query tokens, or 20
     passes of one latent with no query tokens (TimestralBackbone.roll_out). The forecasts of each row agree to the
-    float32 rounding."""
-    backbone, (x, series) = frozen_backbone(query_tokens), frozen_rows()
-    head = train_head.make_head("resblock", 64, TB.QUANTILES).to(DEVICE).eval()
+    float32 rounding. One head of 64, and 8 heads of 24."""
+    backbone, (x, series) = frozen_backbone(query_tokens, width, heads), frozen_rows()
+    head = train_head.make_head("resblock", width, TB.QUANTILES).to(DEVICE).eval()
     out, calls, attention = [], [], kernels.attention
     monkeypatch.setattr(kernels, "attention", lambda *a: calls.append(1) or attention(*a))
     for fused in (False, True):
@@ -372,13 +391,16 @@ STEP = ["--arch", "timestral", "--width", "64", "--heads", "2", "--encoder-layer
       "--tau", "2.5"], 6),
     (["--query-tokens", "--dropkey", "0.3", "--qk-norm", "true"], 4),
     (["--query-tokens", "--width", "40"], 0),
+    (["--query-tokens", "--covariates", "--rep-weight", "0", "--ema-schedule", "constant", "--width", "192", "--heads",
+      "8"], 6),
     (["--horizons", "3"], 10)])
 def test_a_training_step_with_the_fused_kernels(flags, layers, monkeypatch):
     """The loss and the gradients of a step with --kernels fused and with --kernels torch, with float32 layers and
     float32 products in the kernels: they agree to 1e-4, as the kernels of the losses. Rows 1 and 2 have left padding,
     and row 4 is padding only. ``layers``: the passes of a layer with the fused attention, 2 for the encoder of the
     student, 2 for the teacher and 2 for each pass of the forecaster. The torch code runs the encoder of the student with
-    DropKey, which drops keys at random, and a head size of 20, which is no power of 2."""
+    DropKey, which drops keys at random, and a head size of 20, which no kernel takes. The flags of the runs at width
+    192 (8 heads of 24) run the kernels of all heads."""
     monkeypatch.setattr(kernels, "SERIES_DTYPE", torch.float32)
     x = 10.0 + torch.cumsum(torch.randn(5, 512, 1, generator=torch.Generator().manual_seed(0)), dim=1)
     x[1, :70], x[2, :300], x[4] = 0.0, 0.0, 0.0
