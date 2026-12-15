@@ -3,21 +3,23 @@ The attention kernels of 8 heads of 24 (width 192), cf#513, PR #518. Scripts: sc
 Design (kernels.py): one program holds a tile of tokens (or keys) and G heads as the batch axis of 3D tiles [G, tokens, 32].
 The intervals of the mask, the key loop and the kept keys serve the G heads. Each head has 32 lanes in the registers:
 24 values, then 8 lanes at 0 that read no memory. A key tile that each token of the tile reads skips the mask.
-Configs (BM, BN, G, warps, stages): forward, dQ and dK/dV (32, 32, 4, 4, 1). The generic kernel (head sizes 16, 32, 64,
-128) keeps its code.
+Configs of 384eda78 (BM, BN, G, warps, stages): forward, dQ and dK/dV (32, 32, 4, 4, 1). The generic kernel (head
+sizes 16, 32, 64, 128) keeps its code.
 
 Speed on the RTX 5090 of the run (cf-513ah, torch 2.9.1, Triton 3.5.1, batch 256, the masks of a window of 8,192).
 bench_5090_3d.jsonl (42b30964), pick_5090_3d.txt: 3 interleaved rounds of 100 CUDA-event repeats, the medians. The
 attention of one training step (forward: 12 encoder passes, 5 of 2 streams, 1 of the query tokens; backward: 6, 5, 1):
-  new kernels (design "G=4": the configs above, dK/dV with 16 tokens a step)   21.7 ms
-  new kernels (design "kernels.py": dQ with 2 stages)                         22.6 ms
-  the same, the mask on each tile                                             23.2 ms
-  generic kernel at 5 heads of 64 (the kernel of the runs at width 320)       30.1 ms
-  torch attention (scaled_dot_product_attention with the mask)               144.0 ms
-Each kernel of the configs above, ms of a training step (from the same medians): forward 6.6, dQ 6.2, dK/dV 8.3
-(generic kernel at 5 heads of 64: 8.6, 8.6, 12.6).
+  row of pick_5090_3d.txt          forward        dQ             dK/dV
+  "G=4"                            (32,32,4,4,1)  (32,32,4,4,1)  (16,32,4,4,1)    21.7 ms
+  "kernels.py" (42b30964)          (32,32,4,4,1)  (32,32,4,4,2)  (32,32,4,4,1)    22.6 ms
+  "kernels.py, each tile masked"   the same configs, the mask on each tile        23.2 ms
+  "generic 5x64": the generic kernel at 5 heads of 64 (the runs at width 320)     30.1 ms
+  "torch": scaled_dot_product_attention with the mask                            144.0 ms
+No row measures the 3 configs of 384eda78 together. The median of each kernel with its config of 384eda78, ms of a
+training step: forward 6.6 ("kernels.py") and 6.9 ("G=4"), dQ 6.2 ("G=4"), dK/dV 8.3 ("kernels.py"). The generic
+kernel at 5 heads of 64: 8.6, 8.6, 12.6.
 The designs (the sweep, 30 repeats, the best config of each), forward / dQ / dK/dV in ms of a training step:
-  3D, 4 heads a program        6.21 / 5.56 / 7.50 (sum 19.3)
+  3D, 4 heads a program        6.21 / 5.56 / 7.50 (sum 19.3; dK/dV with 16 tokens a step, 7.66 with 32 as in 384eda78)
   3D, 2 heads a program        6.40 / 5.91 / 7.86
   3D, 8 heads a program        8.56 / 7.31 / no config with room in the shared memory
   unrolled, 2 heads a program  6.99 / 7.08 / 8.45 (sum 22.5; bench_5090_unrolled_partial.jsonl, 6a98d329, stopped)
@@ -27,10 +29,14 @@ attention step of that pass. A fusion of the RoPE in the kernels can save at mos
 
 Tests
 - The 11 new tests of tests/test_kernels.py fail on 6a4bcbd9 (the PR head before this round) and pass now.
-- tests/test_kernels.py in the Triton interpreter (CPU): 84 passed, 1 skipped (6a4bcbd9: 73 passed, 1 skipped).
-- CPU suite with the GPU hidden: 283 passed, 94 skipped (6a4bcbd9: 283 passed, 83 skipped).
+- The case of 128 tokens of test_attention (8 heads of 24, 3db10815) is the only test that skips the mask. With a
+  wrong skip path in the forward, dQ or dK/dV, it fails in the 3 stream modes, and the other head-24 tests pass (30
+  and 40 tokens, the frozen passes, B4 and the training step at width 192).
+- Code 94bf946e on the CPU, with pytest 6.2.5 and 9.2.0: tests/test_kernels.py in the Triton interpreter 87 passed,
+  1 skipped (6a4bcbd9: 73 passed, 1 skipped). The suite with the GPU hidden: 283 passed, 97 skipped (6a4bcbd9: 283
+  passed, 83 skipped).
 - elisa GPU 1 (RTX 4090, torch 2.8.0, Triton 3.4.0), code 42b30964: tests/test_kernels.py and
-  tests/test_timestral_blocks.py 116 passed. The last commit changes only the stages of dQ (2 to 1). This config
+  tests/test_timestral_blocks.py 116 passed. 384eda78 changes only the stages of dQ (2 to 1). This config
   passes the check of the benchmark on the RTX 4090 and the RTX 5090.
 
 Bits (head24_generic_bits.py, head24_cpu_steps.sh, head24_compare.py)
@@ -54,15 +60,18 @@ on the RTX 4090 (forward 12 to 24, dK/dV up to 120). The 3D tiles with 4 heads a
 Speed on the RTX 4090, batch 96 (min_launch_*.log): the least time of 25 single launches of each kernel at each pass,
 weighted as one training step. GPU 1 is shared by about 20 processes: a mean time is wrong there, the least time is
 stable to 3 %.
-  kernel   3D, 4 heads   unrolled, 1 head   unrolled, 2 heads   generic, 5 heads of 64
-  forward  3.19 ms       3.95 ms            3.76 ms             3.65 ms
-  dQ       3.69 ms       3.94 ms            3.98 ms             4.38 ms
-  dK/dV    4.23 ms       6.38 ms            4.42 ms             5.05 ms
-  sum      11.1 ms       14.3 ms            12.2 ms             13.1 ms
-  (3D: cb920707. Unrolled: 6a98d329, one instruction stream for the heads of a program. The best config of each.)
+  kernel   3D, 4 heads   3D, 384eda78   unrolled, 1 head   unrolled, 2 heads   generic, 5 heads of 64
+  forward  3.19 ms       3.19 ms        3.95 ms            3.76 ms             3.65 ms
+  dQ       3.69 ms       3.85 ms        3.94 ms            3.98 ms             4.38 ms
+  dK/dV    4.23 ms       4.23 ms        6.38 ms            4.42 ms             5.05 ms
+  sum      11.1 ms       11.3 ms        14.3 ms            12.2 ms             13.1 ms
+  (3D: cb920707, the kernel code of 384eda78. "3D, 4 heads": the best config of each, dQ and dK/dV with 2 stages.
+  "3D, 384eda78": (32, 32, 4, 4, 1) for each kernel. Unrolled: 6a98d329, one instruction stream for the heads of a
+  program, the best config of each.)
 speed_elisa_4090.jsonl: the medians of bench_attention_head24.py at batch 96 (the largest batch of the script in
-2,500 MiB) on the shared GPU: the attention of a training step 80.8 ms (new kernels), 99.1 ms (generic, 5 x 64),
-427.0 ms (torch attention). All the medians include the waits for the other processes.
+2,500 MiB) on the shared GPU: the attention of a training step 80.8 ms (new kernels with the configs of 42b30964, dQ
+with 2 stages), 99.1 ms (generic, 5 x 64), 427.0 ms (torch attention). All the medians include the waits for the
+other processes.
 
 A 16 + 8 split of the output columns (the products PV, dQ, dK, dV) is not in this round. Triton 3.4 (elisa) refuses a
 dot with fewer than 16 output columns: min_dot_size (16, 16, 16) in triton/backends/nvidia/compiler.py. Triton 3.5.1
