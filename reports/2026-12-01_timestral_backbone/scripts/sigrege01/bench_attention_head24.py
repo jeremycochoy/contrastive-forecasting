@@ -13,10 +13,10 @@ cannot run: tl.dot of Triton needs 16 columns or more (min_dot_size of its NVIDI
    of tests/test_kernels.py against the float32 torch attention, on 8 rows of the masks. Its time is that of a
    training step: 12 forward passes of the encoder (6 of the student, 6 of the teacher), and 6 of the forecaster (5
    "two" and 1 "queries"). The backward: 6 of the encoder and 6 of the forecaster.
-2. The best config of each G (or the configs of kernels.py), the torch attention and the generic kernel: the check,
-   then 3 interleaved rounds of 100 CUDA-event repeats of the forward, dQ, dK/dV and the full step (the forward and
-   the backward of kernels.attention). Also the RoPE of q and k (TB.rotate), eager and compiled: the most that a
-   fusion of the RoPE in the kernel can save.
+2. The configs of kernels.py, with the mask on the edge tiles only (HEADS_EDGES) and on each tile, the best config of
+   each G, the torch attention and the generic kernel: the check, then 3 interleaved rounds of 100 CUDA-event repeats
+   of the forward, dQ, dK/dV and the full step (the forward and the backward of kernels.attention). Also the RoPE of q
+   and k (TB.rotate), eager and compiled: the most that a fusion of the RoPE in the kernel can save.
 
     python3 bench_attention_head24.py --code <dir of kernels.py> --out <file.jsonl> [--sweep] [--batch 256]
 """
@@ -90,13 +90,16 @@ def sdpa(q, k, v, mask, skip):
                                           attn_mask=mask[:, None, skip:]).transpose(1, 2)
 
 
-def with_configs(kernels, configs):
-    """Set HEADS_FWD, HEADS_DQ and HEADS_DKDV of kernels (None: keep), and give back the old ones."""
+def with_configs(kernels, configs, edges=None):
+    """Set HEADS_FWD, HEADS_DQ and HEADS_DKDV of kernels (None: keep), and HEADS_EDGES (None: keep). -> the old values:
+    with_configs(kernels, *old) sets them again."""
     names = ("HEADS_FWD", "HEADS_DQ", "HEADS_DKDV")
-    old = tuple(getattr(kernels, n) for n in names)
+    old = ([getattr(kernels, n) for n in names], kernels.HEADS_EDGES)
     for n, c in zip(names, configs):
         if c is not None:
             setattr(kernels, n, tuple(c))
+    if edges is not None:
+        kernels.HEADS_EDGES = edges
     return old
 
 
@@ -137,7 +140,7 @@ def check(kernels, refs, configs):
             worst16 = max([worst16] + [rel(a, c) / rel(b, c)
                                        for a, b, c in zip(outputs(fused, *half), torch_half, exact)])
     finally:
-        with_configs(kernels, old)
+        with_configs(kernels, *old)
     return worst32 < 5e-6 and worst16 < 1.5, worst32, worst16
 
 
@@ -305,38 +308,46 @@ def main(argv=None):
     masks = step_masks(TB, args.batch, device)
     passes = {name: Pass(kernels, mask, iv, skip, H, D, args.batch) for name, (mask, iv, skip) in masks.items()}
     refs = references(TB, masks)
-    designs = {"kernels.py": [kernels.HEADS_FWD, kernels.HEADS_DQ, kernels.HEADS_DKDV]}
+    configs = [kernels.HEADS_FWD, kernels.HEADS_DQ, kernels.HEADS_DKDV]
+    designs = {"kernels.py": (configs, True), "kernels.py, each tile masked": (configs, False)}   # (configs, edges)
     if args.sweep:
-        designs.update({f"G={G}": configs for G, configs in sweep(kernels, refs, passes, args).items()})
-    for name, configs in designs.items():
-        ok, err32, ratio16 = check(kernels, refs, configs)
-        write(args.out, {"phase": "check", "design": name, "configs": configs, "check": ok, "err32": err32,
-                         "ratio16": ratio16, "registers, spills, shared": resources(kernels, passes["two"], configs)})
+        designs.update({f"G={G}": (c, True) for G, c in sweep(kernels, refs, passes, args).items()})
+    for name, (configs, edges) in designs.items():
+        old = with_configs(kernels, configs, edges)
+        try:
+            ok, err32, ratio16 = check(kernels, refs, configs)
+            used = resources(kernels, passes["two"], configs)
+        finally:
+            with_configs(kernels, *old)
+        write(args.out, {"phase": "check", "design": name, "configs": configs, "edges": edges, "check": ok,
+                         "err32": err32, "ratio16": ratio16, "registers, spills, shared": used})
     wide = {name: Pass(kernels, mask, iv, skip, WIDE_H, WIDE_D, args.batch) for name, (mask, iv, skip) in masks.items()}
-    calls = {}     # (design, kernel, pass) -> fn
+    calls = {}     # (design, kernel, pass) -> ((configs, edges) of a design of the kernels of all heads, or None, fn)
     for p_name, p in passes.items():
-        for name, configs in designs.items():
-            for kernel, fn in p.heads_calls(configs).items():
-                calls[(name, kernel, p_name)] = fn
-            calls[(name, "step", p_name)] = (configs, p.fused_step())
+        for name, setup in designs.items():
+            old = with_configs(kernels, *setup)
+            try:
+                for kernel, fn in p.heads_calls(setup[0]).items():
+                    calls[(name, kernel, p_name)] = (setup, fn)
+                calls[(name, "step", p_name)] = (setup, p.fused_step())
+            finally:
+                with_configs(kernels, *old)
         for kernel, fn in wide[p_name].generic_calls().items():
-            calls[("generic 5x64", kernel, p_name)] = fn
-        calls[("generic 5x64", "step", p_name)] = wide[p_name].fused_step()
-        calls[("torch", "fwd", p_name)] = p.torch_forward()
-        calls[("torch", "step", p_name)] = p.torch_step()
+            calls[("generic 5x64", kernel, p_name)] = (None, fn)
+        calls[("generic 5x64", "step", p_name)] = (None, wide[p_name].fused_step())
+        calls[("torch", "fwd", p_name)] = (None, p.torch_forward())
+        calls[("torch", "step", p_name)] = (None, p.torch_step())
     for name, fn in rope_calls(TB, args.batch, device).items():
-        calls[(name, "step", "two")] = fn
+        calls[(name, "step", "two")] = (None, fn)
     times = {key: [] for key in calls}
     for round_ in range(args.rounds):
-        for key, fn in calls.items():
-            if isinstance(fn, tuple):     # a step of the kernels of all heads: with the configs of its design
-                old = with_configs(kernels, fn[0])
-                try:
-                    times[key].append(timed(fn[1], args.repeats))
-                finally:
-                    with_configs(kernels, old)
-            else:
+        for key, (setup, fn) in calls.items():
+            old = with_configs(kernels, *setup) if setup else None
+            try:
                 times[key].append(timed(fn, args.repeats))
+            finally:
+                if old:
+                    with_configs(kernels, *old)
     for (design, kernel, p_name), ms in times.items():
         write(args.out, {"phase": "final", "design": design, "kernel": kernel, "pass": p_name, "ms": ms,
                          "median_ms": sorted(ms)[len(ms) // 2]})
@@ -352,7 +363,7 @@ def main(argv=None):
                 total = sum(per_pass[p] * BACKWARD_PASSES[p] for p in masks) + sum(
                     fwd[p] * (FORWARD_PASSES[p] - BACKWARD_PASSES[p]) for p in masks)
                 row.append(f"training step {total:.2f} ms")
-        print(f"{design:14s} | " + " | ".join(row))
+        print(f"{design:28s} | " + " | ".join(row))
 
 
 if __name__ == "__main__":
