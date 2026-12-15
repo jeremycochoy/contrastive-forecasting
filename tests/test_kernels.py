@@ -252,13 +252,15 @@ def attention_pair(mask, iv, skip, heads, head, seed=4):
 
 
 @pytest.mark.parametrize("N, T, heads, head", [(4, 100, 2, 64), (3, 64, 1, 32), (3, 30, 3, 16), (3, 50, 1, 128),
-                                               (3, 40, 8, 24), (3, 30, 3, 24)])
+                                               (3, 40, 8, 24), (3, 30, 3, 24), (3, 128, 8, 24)])
 @pytest.mark.parametrize("streams", ["context", "two", "queries only"])
 def test_attention(streams, N, T, heads, head):
     """kernels.attention against scaled_dot_product_attention with the mask: the output and the gradients of q, k and v.
     In float32, they agree to the float32 rounding. In HALF, the kernel is as near to float32 as torch is. With
     float32 at head size 128, the kernels use smaller tiles (kernels.attention_tiles). The head size 24 runs the kernels
-    of all heads: 8 heads of 24 as in the runs at width 192, and 3 heads of 24, in groups of 1 head (heads_grid)."""
+    of all heads: 8 heads of 24 as in the runs at width 192, and 3 heads of 24, in groups of 1 head (heads_grid). At 128
+    tokens, each token of some tiles reads all the keys of a tile, thus the kernels of all heads skip the mask there
+    (HEADS_EDGES), as in most tiles of a training."""
     mask, iv = time_masks(N, T, streams != "context")
     run = attention_pair(mask, iv, T if streams == "queries only" else 0, heads, head)
     exact = run(False, torch.float32)
