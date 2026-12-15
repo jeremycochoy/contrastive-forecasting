@@ -404,25 +404,37 @@ if triton is not None:
         tl.store(DK + place, (dk * scale).to(DK.type.element_ty), mask=ok[:, None])
         tl.store(DV + place, dv.to(DV.type.element_ty), mask=ok[:, None])
 
-    # The kernels of all heads (HEADS_D). A program holds the G heads h0 .. h0 + G - 1 of its tokens or keys. The
-    # tensor cores need a side of a power of 2 of at least 16. Thus each head has a tile of DP values in the
-    # registers: D values, then DP - D lanes at 0 that read no memory. The scores are in base 2 (score x log2(e), the
-    # scale c), thus exp2 gives each weight, and LSE holds the log in base 2 of the sum of the weights. With EDGES, a
-    # tile of keys that each token of the tile reads (most tiles of a causal mask) skips the mask of the kept keys.
+    # The kernels of all heads (HEADS_D). A program holds the G heads h0 .. h0 + G - 1 of its tokens or keys, as the
+    # batch axis of 3D tiles [G, tokens, DP]: Triton gives each warp its own heads, and the intervals, the key loop and
+    # the kept keys serve the G heads. The tensor cores need a side of a power of 2 of at least 16. Thus each head
+    # has DP values in the registers: D values, then DP - D lanes at 0 that read no memory. The scores are in base 2
+    # (score x log2(e), the scale c), thus exp2 gives each weight, and LSE holds the log in base 2 of the sum of the
+    # weights. With EDGES, a tile of keys that each token of the tile reads (most tiles of a causal mask) skips the
+    # mask of the kept keys.
 
     @triton.jit
-    def _head_tile(P, token, ok, h, H: tl.constexpr, D: tl.constexpr, DP: tl.constexpr):
-        """The vectors of head h of the tokens `token` of P [.., H, D]: [tokens, DP]."""
+    def _heads_at(token, h0, H: tl.constexpr, G: tl.constexpr):
+        """[G, tokens]: the places of the G heads h0 .. h0 + G - 1 of the tokens `token` in a tensor [.., H, D]."""
+        return token[None, :] * H + h0 + tl.arange(0, G)[:, None]
+
+    @triton.jit
+    def _heads_tile(P, at, ok, D: tl.constexpr, DP: tl.constexpr):
+        """The vectors of D values at the places `at` [G, tokens] of P: [G, tokens, DP]."""
         d = tl.arange(0, DP)
-        return tl.load(P + ((token * H + h) * D)[:, None] + d[None, :], mask=ok[:, None] & (d[None, :] < D),
+        return tl.load(P + (at * D)[:, :, None] + d[None, None, :], mask=ok[None, :, None] & (d[None, None, :] < D),
                        other=0.0)
 
     @triton.jit
-    def _head_store(P, token, ok, h, x, H: tl.constexpr, D: tl.constexpr, DP: tl.constexpr):
-        """Write the first D values of each vector of x [tokens, DP] to head h of the tokens `token` of P."""
+    def _heads_store(P, at, ok, x, D: tl.constexpr, DP: tl.constexpr):
+        """Write the first D values of each vector of x [G, tokens, DP] to the places `at` [G, tokens] of P."""
         d = tl.arange(0, DP)
-        tl.store(P + ((token * H + h) * D)[:, None] + d[None, :], x.to(P.type.element_ty),
-                 mask=ok[:, None] & (d[None, :] < D))
+        tl.store(P + (at * D)[:, :, None] + d[None, None, :], x.to(P.type.element_ty),
+                 mask=ok[None, :, None] & (d[None, None, :] < D))
+
+    @triton.jit
+    def _kept(j, lo, hi):
+        """[1, tokens, keys]: the keys j that the tokens (lo, hi) read."""
+        return ((j[None, :] >= lo[:, None]) & (j[None, :] < hi[:, None]))[None, :, :]
 
     @triton.jit
     def _heads_fwd(Q, K, V, START, FIRST, C_END, O, LSE, c, skip, S, NONE: tl.constexpr, H: tl.constexpr,
@@ -432,37 +444,29 @@ if triton is not None:
         n, h0 = tl.program_id(1), tl.program_id(2) * G
         rows = tl.program_id(0) * BM + tl.arange(0, BM)
         i, ok = skip + rows, rows < S - skip
-        token = n * (S - skip) + rows
-        q, m, z, o = (), (), (), ()
-        for g in tl.static_range(G):
-            q += (_head_tile(Q, token, ok, h0 + g, H, D, DP),)
-            m += (tl.full([BM], NONE, tl.float32),)
-            z += (tl.zeros([BM], tl.float32),)
-            o += (tl.zeros([BM, DP], tl.float32),)
+        at = _heads_at(n * (S - skip) + rows, h0, H, G)
+        q = _heads_tile(Q, at, ok, D, DP)
+        m = tl.full([G, BM], NONE, tl.float32)
+        z = tl.zeros([G, BM], tl.float32)
+        o = tl.zeros([G, BM, DP], tl.float32)
         for own in tl.static_range(2):
             lo, hi = _interval(START, FIRST, C_END, n, i, ok, S, own)
             lo_max, hi_min = tl.max(lo), tl.min(hi)
             for j0 in range(tl.min(lo), tl.max(hi), BN):
                 j = j0 + tl.arange(0, BN)
-                edge = (j0 < lo_max) | (j0 + BN > hi_min) | (not EDGES)
-                m_next, z_next, o_next = (), (), ()
-                for g in tl.static_range(G):
-                    k = _head_tile(K, n * S + j, j < S, h0 + g, H, D, DP)
-                    v = _head_tile(V, n * S + j, j < S, h0 + g, H, D, DP)
-                    s = tl.dot(q[g], tl.trans(k), out_dtype=tl.float32, input_precision="ieee") * c
-                    if edge:
-                        s = tl.where((j[None, :] >= lo[:, None]) & (j[None, :] < hi[:, None]), s, NONE)
-                    m_new = tl.maximum(m[g], tl.max(s, 1))
-                    alpha = tl.exp2(m[g] - m_new)
-                    p = tl.exp2(s - m_new[:, None])
-                    m_next += (m_new,)
-                    z_next += (z[g] * alpha + tl.sum(p, 1),)
-                    o_next += (o[g] * alpha[:, None]
-                               + tl.dot(p.to(v.dtype), v, out_dtype=tl.float32, input_precision="ieee"),)
-                m, z, o = m_next, z_next, o_next
-        for g in tl.static_range(G):
-            tl.store(LSE + token * H + h0 + g, m[g] + tl.log2(z[g]), mask=ok)
-            _head_store(O, token, ok, h0 + g, o[g] / z[g][:, None], H, D, DP)
+                key = _heads_at(n * S + j, h0, H, G)
+                k, v = _heads_tile(K, key, j < S, D, DP), _heads_tile(V, key, j < S, D, DP)
+                s = tl.dot(q, tl.permute(k, (0, 2, 1)), out_dtype=tl.float32, input_precision="ieee") * c
+                if (j0 < lo_max) | (j0 + BN > hi_min) | (not EDGES):
+                    s = tl.where(_kept(j, lo, hi), s, NONE)
+                m_new = tl.maximum(m, tl.max(s, 2))
+                alpha = tl.exp2(m - m_new)
+                p = tl.exp2(s - m_new[:, :, None])
+                z = z * alpha + tl.sum(p, 2)
+                o = o * alpha[:, :, None] + tl.dot(p.to(v.dtype), v, out_dtype=tl.float32, input_precision="ieee")
+                m = m_new
+        tl.store(LSE + at, m + tl.log2(z), mask=ok[None, :])
+        _heads_store(O, at, ok, o / z[:, :, None], D, DP)
 
     @triton.jit
     def _heads_dq(Q, K, V, START, FIRST, C_END, O, LSE, DO, DELTA, DQ, scale, c, skip, S, H: tl.constexpr,
@@ -472,35 +476,27 @@ if triton is not None:
         n, h0 = tl.program_id(1), tl.program_id(2) * G
         rows = tl.program_id(0) * BM + tl.arange(0, BM)
         i, ok = skip + rows, rows < S - skip
-        token = n * (S - skip) + rows
-        q, do, lse, delta, dq = (), (), (), (), ()
-        for g in tl.static_range(G):
-            q_g, do_g = _head_tile(Q, token, ok, h0 + g, H, D, DP), _head_tile(DO, token, ok, h0 + g, H, D, DP)
-            delta_g = tl.sum(_head_tile(O, token, ok, h0 + g, H, D, DP).to(tl.float32) * do_g.to(tl.float32), 1)
-            tl.store(DELTA + token * H + h0 + g, delta_g, mask=ok)
-            q, do, delta = q + (q_g,), do + (do_g,), delta + (delta_g,)
-            lse += (tl.load(LSE + token * H + h0 + g, mask=ok, other=0.0),)
-            dq += (tl.zeros([BM, DP], tl.float32),)
+        at = _heads_at(n * (S - skip) + rows, h0, H, G)
+        q, do = _heads_tile(Q, at, ok, D, DP), _heads_tile(DO, at, ok, D, DP)
+        delta = tl.sum(_heads_tile(O, at, ok, D, DP).to(tl.float32) * do.to(tl.float32), 2)
+        tl.store(DELTA + at, delta, mask=ok[None, :])
+        lse = tl.load(LSE + at, mask=ok[None, :], other=0.0)
+        dq = tl.zeros([G, BM, DP], tl.float32)
         for own in tl.static_range(2):
             lo, hi = _interval(START, FIRST, C_END, n, i, ok, S, own)
             lo_max, hi_min = tl.max(lo), tl.min(hi)
             for j0 in range(tl.min(lo), tl.max(hi), BN):
                 j = j0 + tl.arange(0, BN)
-                edge = (j0 < lo_max) | (j0 + BN > hi_min) | (not EDGES)
-                dq_next = ()
-                for g in tl.static_range(G):
-                    k = _head_tile(K, n * S + j, j < S, h0 + g, H, D, DP)
-                    v = _head_tile(V, n * S + j, j < S, h0 + g, H, D, DP)
-                    s = tl.dot(q[g], tl.trans(k), out_dtype=tl.float32, input_precision="ieee") * c
-                    p = tl.exp2(s - lse[g][:, None])
-                    if edge:
-                        p = tl.where((j[None, :] >= lo[:, None]) & (j[None, :] < hi[:, None]), p, 0.0)
-                    dp = tl.dot(do[g], tl.trans(v), out_dtype=tl.float32, input_precision="ieee")
-                    ds = p * (dp - delta[g][:, None])
-                    dq_next += (dq[g] + tl.dot(ds.to(k.dtype), k, out_dtype=tl.float32, input_precision="ieee"),)
-                dq = dq_next
-        for g in tl.static_range(G):
-            _head_store(DQ, token, ok, h0 + g, dq[g] * scale, H, D, DP)
+                key = _heads_at(n * S + j, h0, H, G)
+                k, v = _heads_tile(K, key, j < S, D, DP), _heads_tile(V, key, j < S, D, DP)
+                s = tl.dot(q, tl.permute(k, (0, 2, 1)), out_dtype=tl.float32, input_precision="ieee") * c
+                p = tl.exp2(s - lse[:, :, None])
+                if (j0 < lo_max) | (j0 + BN > hi_min) | (not EDGES):
+                    p = tl.where(_kept(j, lo, hi), p, 0.0)
+                dp = tl.dot(do, tl.permute(v, (0, 2, 1)), out_dtype=tl.float32, input_precision="ieee")
+                ds = p * (dp - delta[:, :, None])
+                dq += tl.dot(ds.to(k.dtype), k, out_dtype=tl.float32, input_precision="ieee")
+        _heads_store(DQ, at, ok, dq * scale, D, DP)
 
     @triton.jit
     def _heads_dkdv(Q, K, V, START, FIRST, C_END, REACH, LSE, DO, DELTA, DK, DV, scale, c, skip, T, S,
@@ -509,13 +505,9 @@ if triton is not None:
         """_attn_dkdv for the G heads of program axis 2: BN keys j of row n."""
         n, h0, j0 = tl.program_id(1), tl.program_id(2) * G, tl.program_id(0) * BN
         j = j0 + tl.arange(0, BN)
-        ok, key = j < S, n * S + j
-        k, v, dk, dv = (), (), (), ()
-        for g in tl.static_range(G):
-            k += (_head_tile(K, key, ok, h0 + g, H, D, DP),)
-            v += (_head_tile(V, key, ok, h0 + g, H, D, DP),)
-            dk += (tl.zeros([BN, DP], tl.float32),)
-            dv += (tl.zeros([BN, DP], tl.float32),)
+        ok, key = j < S, _heads_at(n * S + j, h0, H, G)
+        k, v = _heads_tile(K, key, ok, D, DP), _heads_tile(V, key, ok, D, DP)
+        dk, dv = tl.zeros([G, BN, DP], tl.float32), tl.zeros([G, BN, DP], tl.float32)
         padding = j0 + BN <= tl.load(FIRST + n)
         context_end = tl.where(padding, j0 + BN, tl.where(j0 + BN <= T, T, S))
         for own in tl.static_range(2):
@@ -527,29 +519,22 @@ if triton is not None:
                 i_to = S
             for i0 in range(i_from, i_to, BM):
                 i = i0 + tl.arange(0, BM)
-                i_ok, token = i < S, n * (S - skip) + i - skip
+                i_ok = i < S
+                at = _heads_at(n * (S - skip) + i - skip, h0, H, G)
                 lo, hi = _interval(START, FIRST, C_END, n, i, i_ok, S, own)
-                edge = (j0 < tl.max(lo)) | (j0 + BN > tl.min(hi)) | (not EDGES)
-                dk_next, dv_next = (), ()
-                for g in tl.static_range(G):
-                    q = _head_tile(Q, token, i_ok, h0 + g, H, D, DP)
-                    do = _head_tile(DO, token, i_ok, h0 + g, H, D, DP)
-                    lse = tl.load(LSE + token * H + h0 + g, mask=i_ok, other=0.0)
-                    delta = tl.load(DELTA + token * H + h0 + g, mask=i_ok, other=0.0)
-                    s = tl.dot(q, tl.trans(k[g]), out_dtype=tl.float32, input_precision="ieee") * c
-                    p = tl.exp2(s - lse[:, None])
-                    if edge:
-                        p = tl.where((j[None, :] >= lo[:, None]) & (j[None, :] < hi[:, None]), p, 0.0)
-                    dp = tl.dot(do, tl.trans(v[g]), out_dtype=tl.float32, input_precision="ieee")
-                    ds = p * (dp - delta[:, None])
-                    dk_next += (dk[g] + tl.dot(tl.trans(ds.to(q.dtype)), q, out_dtype=tl.float32,
-                                               input_precision="ieee"),)
-                    dv_next += (dv[g] + tl.dot(tl.trans(p.to(q.dtype)), do, out_dtype=tl.float32,
-                                               input_precision="ieee"),)
-                dk, dv = dk_next, dv_next
-        for g in tl.static_range(G):
-            _head_store(DK, key, ok, h0 + g, dk[g] * scale, H, D, DP)
-            _head_store(DV, key, ok, h0 + g, dv[g], H, D, DP)
+                q, do = _heads_tile(Q, at, i_ok, D, DP), _heads_tile(DO, at, i_ok, D, DP)
+                lse = tl.load(LSE + at, mask=i_ok[None, :], other=0.0)
+                delta = tl.load(DELTA + at, mask=i_ok[None, :], other=0.0)
+                s = tl.dot(q, tl.permute(k, (0, 2, 1)), out_dtype=tl.float32, input_precision="ieee") * c
+                p = tl.exp2(s - lse[:, :, None])
+                if (j0 < tl.max(lo)) | (j0 + BN > tl.min(hi)) | (not EDGES):
+                    p = tl.where(_kept(j, lo, hi), p, 0.0)
+                dp = tl.dot(do, tl.permute(v, (0, 2, 1)), out_dtype=tl.float32, input_precision="ieee")
+                ds = p * (dp - delta[:, :, None])
+                dk += tl.dot(tl.permute(ds.to(q.dtype), (0, 2, 1)), q, out_dtype=tl.float32, input_precision="ieee")
+                dv += tl.dot(tl.permute(p.to(q.dtype), (0, 2, 1)), do, out_dtype=tl.float32, input_precision="ieee")
+        _heads_store(DK, key, ok, dk * scale, D, DP)
+        _heads_store(DV, key, ok, dv, D, DP)
 
 
 ATTENTION_BLOCK = (64, 32)        # the tokens and the keys of one tile of _attn_fwd and _attn_dq
@@ -569,10 +554,12 @@ def attention_tiles(q):
 
 HEADS_D, HEADS_DP = 24, 32       # the head size of the kernels of all heads, and the side of its tiles
 # (BM, BN, G, num_warps, num_stages) of _heads_fwd, _heads_dq and _heads_dkdv: the tokens, the keys and the heads of
-# a program. A count of heads that G does not divide runs groups of gcd(H, G) heads.
-HEADS_FWD = (64, 32, 1, 4, 3)
-HEADS_DQ = (64, 32, 1, 4, 3)
-HEADS_DKDV = (32, 32, 1, 4, 3)
+# a program, G a power of 2. A count of heads that G does not divide runs groups of gcd(H, G) heads. One head in a
+# program is correct but slow: one warp then holds the whole tile. 4 heads and 4 warps are the fastest at 8 heads of
+# 24 on an RTX 4090 (bench_attention_head24.py, scripts/sigrege01 of the report 2026-12-01_timestral_backbone).
+HEADS_FWD = (32, 32, 4, 4, 1)
+HEADS_DQ = (32, 32, 4, 4, 2)
+HEADS_DKDV = (32, 32, 4, 4, 1)
 HEADS_EDGES = True    # the mask of the kept keys on the edge tiles only (False: on each tile, for a benchmark)
 LOG2E = 1.4426950408889634
 
