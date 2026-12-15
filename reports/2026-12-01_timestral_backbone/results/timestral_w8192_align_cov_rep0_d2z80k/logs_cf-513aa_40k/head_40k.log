@@ -52,3 +52,17 @@ timestral_w8192_align_cov_rep0_d2z80k_40k_resblock: resblock head, 6,699,872 par
 [ 23500] loss=0.1682  lr=0.000104  4.08 steps/s  ETA 0.4h
 [ 24000] loss=0.1599  lr=9.59e-05  4.08 steps/s  ETA 0.4h
 [ 24500] loss=0.1485  lr=8.88e-05  4.08 steps/s  ETA 0.4h
+[ 25000] loss=0.1447  lr=8.22e-05  4.08 steps/s  ETA 0.3h
+  -> saved checkpoints/timestral_w8192_align_cov_rep0_d2z80k_40k_resblock_25k.pth
+[ 25500] loss=0.1411  lr=7.62e-05  4.08 steps/s  ETA 0.3h
+[ 26000] loss=0.1556  lr=7.08e-05  4.08 steps/s  ETA 0.3h
+[ 26500] loss=0.1435  lr=6.6e-05  4.08 steps/s  ETA 0.2h
+[ 27000] loss=0.1513  lr=6.18e-05  4.08 steps/s  ETA 0.2h
+[ 27500] loss=0.1446  lr=5.82e-05  4.08 steps/s  ETA 0.2h
+[ 28000] loss=0.1343  lr=5.53e-05  4.08 steps/s  ETA 0.1h
+[ 28500] loss=0.1523  lr=5.3e-05  4.08 steps/s  ETA 0.1h
+[ 29000] loss=0.1377  lr=5.13e-05  4.08 steps/s  ETA 0.1h
+[ 29500] loss=0.1376  lr=5.03e-05  4.08 steps/s  ETA 0.0h
+[ 30000] loss=0.1473  lr=5e-05  4.08 steps/s  ETA 0.0h
+  -> saved checkpoints/timestral_w8192_align_cov_rep0_d2z80k_40k_resblock_30k.pth
+  -> saved checkpoints/timestral_w8192_align_cov_rep0_d2z80k_40k_resblock_final.pth

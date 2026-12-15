@@ -7,3 +7,6 @@
 2026-12-14T22:48:35Z heads: start: timestral_w8192_align_cov_rep0_d2z80k, stops 40, at most 1 heads at one time on the box
 2026-12-14T22:48:55Z heads: 40k: save /workspace/cf513/timestral_w8192_align_cov_rep0_d2z80k/checkpoints/timestral_w8192_align_cov_rep0_d2z80k_40k.pth
 2026-12-14T22:48:55Z heads: 40k: try 1: train_head.py --backbone /workspace/cf513/timestral_w8192_align_cov_rep0_d2z80k/checkpoints/timestral_w8192_align_cov_rep0_d2z80k_40k.pth --head resblock --covariates --data-root /workspace/gift
+2026-12-15T00:51:32Z heads: 40k: try 1: exit code 0
+2026-12-15T00:51:32Z heads: 40k: head done: /workspace/cf513/timestral_w8192_align_cov_rep0_d2z80k/heads/checkpoints/timestral_w8192_align_cov_rep0_d2z80k_40k_resblock_final.pth
+2026-12-15T00:51:32Z heads: end: all stops
