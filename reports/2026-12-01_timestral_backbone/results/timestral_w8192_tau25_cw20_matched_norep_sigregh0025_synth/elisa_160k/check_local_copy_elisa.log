@@ -1,0 +1,5 @@
+index: revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874, 152 sources, 6370 files, 9117 record batches
+1. files of the index in the folder: 0 of 6370 (0.0 GB). Missing: ['BEIJING_SUBWAY_30MIN/data-00000-of-00001.arrow', 'HZMETRO/data-00000-of-00001.arrow', 'LOS_LOOP/data-00000-of-00001.arrow', 'PEMS03/data-00000-of-00001.
+2. files with the size of the Hub: 0 of 0. Other: none
+3. files with the sha256 of the Hub: 0 of 0. Other: none. 0.0 min, 0 MB/s with 2 workers
+local copy: FAIL
