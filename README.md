@@ -144,7 +144,7 @@ python3 train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive c
 | `--lr`, `--warmup` | 1e-3, 10000 | a linear warmup from 0 to `--lr` at step `--warmup` |
 | `--schedule` | `constant` (`values`: `cosine`) | the rate after the warmup. `constant`: `--lr` at each step. `cosine`: a cosine from `--lr` to 0 at the last step. `linear` (D2Z): a linear decay from `--lr` to 0 at the last step ([below](#the-linear-decay-of-the-rate)) |
 | `--run-name`, `--save-dir`, `--save-every`, `--save-at`, `--log-every`, `--resume` | | the run |
-| `--init-from` | | a save `<run>_<k>k.pth`: a new run starts at step 0 from all its weights ([below](#a-second-stage-from-a-save)) |
+| `--init-from` | | a save `<run>_<k>k.pth`: a new run starts at step 0 from all its weights. Only `--window` and `--forecast-block` can change ([below](#a-second-stage-from-a-save)) |
 | `--reseed-gpu` | off | a `--resume` starts the generator of the GPU again from `--seed`. Without the flag, the generator continues from its state in the save ([below](#saves-and-resume)) |
 
 `--loss values` is the value-space baseline of the paper: 5 patch sizes (8 to 128) with a value head
@@ -410,9 +410,12 @@ weights of the model, also those of the EMA teacher. The other parts are new: th
 `--seed` and the row counts. The run does not read the `_optimizer.pth` of the save. Each save of the new run
 records the file of `--init-from` (`init_from` in its `_optimizer.pth`).
 
-- The command must give the model flags of the save, for example `--heads`, `--window` and `--forecast-block`. If
-  not, the run stops with an error before its first step, and the error gives the different flags. A save of our
-  backbone does not show `--dropout` and `--dropkey`, thus the run does not check these 2 flags.
+- The command must give the model flags of the save, for example `--width` and `--heads`. If not, the run stops
+  with an error before its first step, and the error gives the different flags. A save of our backbone does not show
+  `--dropout` and `--dropkey`, thus the run does not check these 2 flags.
+- Only `--window` and `--forecast-block` can change: no weight changes with them. The run takes all the weights of the
+  save, and the window and the forecast blocks of its command. Thus its saves, its heads and its scores read the
+  window of the command. Example: a second stage at window 32,768 from a save of window 8,192.
 - To continue the new run, keep all its flags and add `--resume <run>_<k>k.pth`, as the run scripts do. The run then
   reads the weights of this save only, not the file of `--init-from`. When the save records another `--init-from`, or
   none, the run stops with an error that gives the 2 values. A `--resume` with no `--init-from` also continues the run.
@@ -596,7 +599,9 @@ with no record of the 2 flags resumes as before.
 AdamW, the rates, the stream and the row counts are new. The first pass is also that of the saved model on the rows of
 a series with a covariate, with the variate attention. A restart with the same flags and `--resume` gives the rates and
 the weights of a run with no stop. A save of another model stops the run, and so does a `--resume` of a save with
-another `--init-from`. It also checks the example of the second stage and the rows of its step.
+another `--init-from`. A save of window 1,024 starts a run of window 4,096 with all its weights, and the saves of
+this run have the window 4,096. It also checks the example of the second stage and the rows of its step, and the rows
+of a step at window 32,768 and batch 64.
 `tests/test_gpu_generator.py` checks the generator of the GPU with no GPU: a generator of the CPU takes its place. A
 resume gives the draws and the weights of a run with no stop. With `--reseed-gpu`, or from a save with no state, the
 generator starts again from `--seed`.

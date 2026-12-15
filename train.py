@@ -79,6 +79,8 @@ RATE_FLAGS = ("schedule", "steps", "lr", "warmup")
 # The arguments of the model (M.config_of) that do not have the name of their flag.
 RENAMED_FLAGS = dict(conv="conv_kernel", sphere="latent_sphere", labels="time_scale_embedding",
                      block_size="forecast_block")
+# The model flags that an --init-from can change: the training window and its forecast blocks change no weight.
+WINDOW_FLAGS = ("window", "forecast-block")
 MUP = dict(base_width=64, base_layers=3, init_input=0.3, init_output=0.0)
 EMA_TAU_END = 1.0           # --ema-schedule ramp: the EMA momentum ramps to 1 over the run
 MIXUP_ALPHA = 0.2
@@ -197,8 +199,9 @@ def parse_args(argv=None):
     p.add_argument("--init-from",
                    help="a save <run>_<k>k.pth: a new run starts at step 0 from all its weights, the EMA teacher "
                         "included. The AdamW, the rates, the stream (--seed) and the row counts are new. The command "
-                        "needs the model flags of the save. A --resume of the new run can keep this flag: it reads the "
-                        "weights of its own save only, which must record the same --init-from")
+                        "needs the model flags of the save. Only --window and --forecast-block can change: the run and "
+                        "its saves then have those of the command. A --resume of the new run can keep this flag: it "
+                        "reads the weights of its own save only, which must record the same --init-from")
     p.add_argument("--reseed-gpu", action="store_true",
                    help="a --resume starts the generator of the GPU (the sign flips, the mixup partners, the "
                         "projections of SIGReg) again from --seed, as the code before this flag. Without it, the "
@@ -873,17 +876,23 @@ def model_flags(state):
     return {RENAMED_FLAGS.get(k, k).replace("_", "-"): str(v).lower() for k, v in flags.items()}
 
 
+def init_weights(state, model):
+    """The state dict of an --init-from save for the model of the command: all the weights of the save, and the
+    arch_config of the command. Thus the run and its saves have the --window and the --forecast-block of the command."""
+    return {**state, "arch_config": model.arch_config} if "arch_config" in state else state
+
+
 def check_init(args):
-    """Stop an --init-from on a save of another model, before the stream starts. The CPU builds the model of the command
-    for this check, and the random numbers of the run do not change."""
+    """Stop an --init-from on a save of another model, before the stream starts. Only the WINDOW_FLAGS can change. The
+    CPU builds the model of the command for this check, and the random numbers of the run do not change."""
     state = torch.load(args.init_from, map_location="cpu")
     with torch.random.fork_rng(devices=[]):
         model, _ = build(args, torch.device("cpu"))
     saved, given = model_flags(state), model_flags(model.state_dict())
-    changed = [k for k in given if k in saved and saved[k] != given[k]]
+    changed = [k for k in given if k in saved and saved[k] != given[k] and k not in WINDOW_FLAGS]
     if changed:
         refuse(f"--init-from {args.init_from}", saved, given, changed, "Give the model flags of the save")
-    model.load_state_dict(state)        # strict: another name or shape of a weight also stops the run
+    model.load_state_dict(init_weights(state, model))   # strict: another name or shape of a weight also stops the run
 
 
 def main(argv=None):
@@ -912,8 +921,10 @@ def main(argv=None):
                            index=args.data_index, root=args.data_root, channels=args.channels, window=args.window,
                            covariates=args.covariates)
     model, opt = build(args, device)
-    if args.resume or args.init_from:
-        model.load_state_dict(torch.load(args.resume or args.init_from, map_location=device))
+    if args.resume:
+        model.load_state_dict(torch.load(args.resume, map_location=device))
+    elif args.init_from:
+        model.load_state_dict(init_weights(torch.load(args.init_from, map_location=device), model))
     if state:
         opt.load_state_dict(state["optimizer_state_dict"])
         print(f"resumed {args.resume} at step {start}")

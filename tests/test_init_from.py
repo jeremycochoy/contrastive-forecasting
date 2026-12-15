@@ -1,8 +1,9 @@
 """--init-from <save> (#513): a second stage. A new run starts at step 0 from all the weights of a save, the EMA teacher
 included, with a new AdamW, the rates from step 0, a new stream and new row counts. A save of another model stops the
-run. The run scripts start the trainer again with the same flags and --resume: the run then continues from its save. The
-2 stages are small and run on the CPU. The first stage has synthetic rows only. The second stage adds rows of the corpus
-of the tests with --covariates, as the target run of README.md."""
+run, but the --window and the --forecast-block can change: the run then has those of its command. The run scripts start
+the trainer again with the same flags and --resume: the run then continues from its save. The 2 stages are small and run
+on the CPU. The first stage has synthetic rows only. The second stage adds rows of the corpus of the tests with
+--covariates, as the target run of README.md."""
 import csv
 import re
 import shlex
@@ -189,6 +190,35 @@ def test_a_restart_gives_the_rates_and_the_weights_of_a_run_with_no_stop(first, 
     assert load(first.with_name("first_final_optimizer.pth"))["init_from"] is None
 
 
+# ----------------------------------------------------------------------------- another window
+
+def test_a_save_of_another_window_starts_a_run_at_the_window_of_the_command(tmp_path, monkeypatch):
+    """A save of window 1,024 (64 patches, forecast blocks of 8) starts a run of window 4,096 on synthetic rows. The
+    first step has all the weights of the save, the teacher included. The model of the run, its saves and the save of
+    its restart have the window and the forecast block of the command: 256 and 32 patches."""
+    train.main(FIRST + ["--window", "1024", "--save-dir", str(tmp_path)])
+    first, starts, objective = tmp_path / "first_final.pth", [], train.latent_objective
+
+    def first_weights(model, *args):
+        if not starts:
+            starts.append({k: v.clone() for k, v in model.state_dict().items()})
+        return objective(model, *args)
+    monkeypatch.setattr(train, "latent_objective", first_weights)
+    flags = FIRST + ["--window", "4096", "--steps", "2", "--save-at", "1", "--run-name", "second",
+                     "--init-from", str(first), "--save-dir", str(tmp_path)]
+    train.main(flags)
+    train.main(flags + ["--resume", str(tmp_path / "second_0k.pth")])     # the restart of the run scripts
+    saved, (start,) = load(first), starts
+    assert start.keys() == saved.keys() and any(k.startswith("teacher_") for k in saved)
+    assert all(torch.equal(start[k], saved[k]) for k in saved if k != "arch_config")
+    window = lambda state: (M.config_of(state)["window"], M.config_of(state)["block_size"])
+    assert window(saved) == (64, 8)
+    for state in (start, *(load(tmp_path / f"second_{end}.pth") for end in ("0k", "final", "r2_final"))):
+        assert window(state) == (256, 32)
+    assert M.load_backbone(tmp_path / "second_r2_final.pth").window == 256
+    assert load(tmp_path / "second_r2_final_optimizer.pth")["init_from"] == str(first)
+
+
 # ----------------------------------------------------------------------------- the errors
 
 def error_of(flags, folder, monkeypatch):
@@ -222,11 +252,11 @@ def test_a_resume_of_a_save_with_another_init_from_stops(record, save_has, first
 
 @pytest.mark.parametrize("flags, save_has, command_has", [
     ("--width 64", "--width 32", "--width 64"),
+    ("--width 64 --window 512", "--width 32", "--width 64"),     # another window is no error
     ("--encoder-layers 2 --conv-kernel 0", "--encoder-layers 1 --conv-kernel 3", "--encoder-layers 2 --conv-kernel 0"),
     ("--time-scale-embedding learned", "--time-scale-embedding zero", "--time-scale-embedding learned"),
     # The next flags change no shape of a weight.
     ("--heads 4", "--heads 2", "--heads 4"),
-    ("--window 512", "--forecast-block 2 --window 256", "--forecast-block 4 --window 512"),
     ("--dropkey 0.7", "--dropkey 0.0", "--dropkey 0.7"),
     ("--mup true", "--mup false", "--mup true")])
 def test_a_save_of_other_model_flags_stops(flags, save_has, command_has, first, tmp_path, monkeypatch):
@@ -265,3 +295,14 @@ def test_the_command_of_the_target_run():
     rows = data.step_rows(args.batch_size, **shares)
     assert rows == {"real": 206, "arma": 8, "composite": 19, "cross": 23, "triplet": 0}
     assert data.largest_draw(data.families(data.load_index())) == 53 <= rows["real"]
+
+
+def test_the_rows_of_a_step_at_window_32768_and_batch_64():
+    """The second phase of cf#513 (window 32,768, batch 64) has the rows of a step of the Timestral run
+    moirai_cov8h_d2z_32k. Its forecast blocks have 1 to 256 patches, 1/8 of the window."""
+    args = train.parse_args(("--arch timestral --query-tokens --covariates --window 32768 --batch-size 64 "
+                             "--arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125").split())
+    rows = data.step_rows(args.batch_size, args.mix, args.arma_ratio, args.composite_ratio, args.crossfade_ratio,
+                          args.triplets)
+    assert rows == {"real": 53, "arma": 2, "composite": 4, "cross": 5, "triplet": 0}
+    assert args.forecast_block == 256
