@@ -42,7 +42,8 @@ def parse_args(argv=None):
     p.add_argument("--code", required=True, help="the directory of kernels.py and timestral_blocks.py")
     p.add_argument("--out", required=True, help="the JSONL file of the results (appended)")
     p.add_argument("--batch", type=int, default=256, help="the rows N (the batch of the run: 256)")
-    p.add_argument("--sweep", action="store_true", help="also search the configs (384 configs, about 30 to 40 minutes)")
+    p.add_argument("--sweep", action="store_true", help="also search the configs (sweep_configs: about 450)")
+    p.add_argument("--configs", help="with --sweep: a JSON file {kernel: [configs]} of the configs to search")
     p.add_argument("--repeats", type=int, default=100)
     p.add_argument("--rounds", type=int, default=3)
     p.add_argument("--memory-mib", type=int, help="the most memory of the process on the GPU (None: no limit)")
@@ -219,15 +220,12 @@ def step_time(times, kernel):
 
 
 def sweep_configs(G):
-    """The configs (BM, BN, G, num_warps, num_stages) of the sweep for G heads in a program. 3 stages for one head
-    only, as the generic kernel (the default of Triton). 4 and 8 heads hold 4 and 8 times the registers of one head:
-    they also get the tiles of 16 tokens or keys and 2 warps, and no tile of 64 x 64 or more."""
-    if G <= 2:
-        return [(bm, bn, G, w, s) for bm, bn in ((32, 32), (64, 32), (128, 32), (32, 64), (64, 64), (128, 64))
-                for w in (4, 8) for s in ((1, 2, 3) if G == 1 else (1, 2))]
-    tiles = ((16, 16), (16, 32), (32, 16), (32, 32), (32, 64), (64, 32), (128, 32))
-    return [(bm, bn, G, w, s) for bm, bn in tiles for w in (2, 4, 8) for s in (1, 2)
-            if not (bm == 16 and w == 8) and not (bm >= 64 and w == 2)]
+    """The configs (BM, BN, G, num_warps, num_stages) of the sweep for G heads in a program. Each warp holds a part of
+    the heads: no fewer warps than G / 2, no tile of 64 x 64 for 4 or 8 heads (the registers), and 8 warps on 16 tokens
+    only with 8 heads."""
+    tiles = ((16, 32), (32, 32), (64, 32), (32, 64), (64, 64))
+    return [(bm, bn, G, w, s) for (bm, bn), w, s in itertools.product(tiles, (2, 4, 8), (1, 2, 3))
+            if w >= G // 2 and not (bm == 16 and w == 8 and G < 8) and not (bm >= 64 and bn >= 64 and G >= 4)]
 
 
 def resources(kernels, p, configs):
@@ -255,11 +253,18 @@ def resources(kernels, p, configs):
 
 
 def sweep(kernels, refs, passes, args):
-    """The best config of each kernel and each G (the least time of a training step). -> {G: [fwd, dq, dkdv]}."""
+    """The best config of each kernel and each G (the least time of a training step). -> {G: [fwd, dq, dkdv]}. The
+    configs: those of the file --configs, else sweep_configs."""
     best = {}
     defaults = (kernels.HEADS_FWD, kernels.HEADS_DQ, kernels.HEADS_DKDV)
-    for G, (index, kernel) in itertools.product((1, 2, 4, 8), enumerate(("fwd", "dq", "dkdv"))):
-        for config in sweep_configs(G):
+    if args.configs:
+        with open(args.configs) as f:
+            listed = json.load(f)
+    else:
+        listed = {kernel: [c for G in (1, 2, 4, 8) for c in sweep_configs(G)] for kernel in ("fwd", "dq", "dkdv")}
+    for index, kernel in enumerate(("fwd", "dq", "dkdv")):
+        for config in map(tuple, listed[kernel]):
+            G = config[2]
             configs = [None, None, None]
             configs[index] = config
             record = {"phase": "sweep", "kernel": kernel, "config": config}
