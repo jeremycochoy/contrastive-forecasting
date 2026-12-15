@@ -1,6 +1,6 @@
 # The head test on the 80k save of the second stage with no L_rep (cf#513, 2026-12-15)
 
-The order of the user (2026-12-15, about 20:55 UTC, through the orchestrator): a D2Z 15k head on the last save of the run most like the new one, to compare the 2 head recipes on one graph. The orchestrator picked this run (L_align, no L_rep), its 80k save.
+The order of the user (2026-12-15 20:41:09 UTC, through the orchestrator): a D2Z 15k head on the last save of the run most like the new one, to compare the 2 head recipes on one graph. The orchestrator picked this run (L_align, no L_rep), its 80k save.
 
 **The answer: at the 80k save, the D2Z 15k head scores in the noise of the classic head.** With the same head recipe, the d192h8 run at 80k is in the noise of this run too.
 

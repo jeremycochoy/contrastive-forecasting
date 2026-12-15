@@ -21,7 +21,7 @@ At 80k, this run minus the second stage with no L_rep: +0.0215 GM-MASE (above th
 The heads of this run: D2Z 15k (train_head.py --schedule linear --steps 15000), 256 rows of 8,192, from the Hub. The
   heads of the second stage with no L_rep: the classic head (30,000 steps, cosine). At the 10k save of that run, its D2Z
   15k head scored inside the noise of its classic head (../timestral_w8192_align_cov_rep0_d2z80k/head_schedule_test.md).
-  The D2Z 15k head of its 80k save trains on cf-513v (the order of the user of about 20:55 UTC: head_test_80k).
+  The D2Z 15k head of its 80k save trains on cf-513v (the order of the user of 20:41:09 UTC: head_test_80k).
 S3: COMPLETE on each box (s3_complete_check.py): cf-513ah 20 of 20 files (the backbones 15k to 80k, the optimizer files of
   20k, 40k, 60k and 80k, the 2 _r4_final files), cf-513v 7 of 7 (the saves 0k to 15k, the 10k optimizer file, the 10k
   head final), cf-513ai 14 of 14 (the 5 stop pairs, the head finals of 20k to 80k). The elisa copies of the 5 head finals

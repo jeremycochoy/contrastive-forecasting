@@ -1,6 +1,6 @@
 # Timestral backbone: the contrastive loss at window 4,096
 
-The 20 / 0.025 / 0.25, tau 2.5 run matches our best Timestral-5M training on GM-MASE from 25k to 100k. It diverges at 125k. Our second stages do not improve beyond the noise after 10k. At 60k and 80k, Timestral arm 3 is better than both, beyond the noise.
+The 20 / 0.025 / 0.25, tau 2.5 run matches our best Timestral-5M training on GM-MASE from 25k to 100k. At 60k and 80k, Timestral arm 3 is better than our 2 second stages, and the Timestral 8k run is better than our width-192 run from scratch, beyond the noise.
 
 ![](plots/scores_w4096.png)
 
@@ -14,9 +14,13 @@ The 20 / 0.025 / 0.25, tau 2.5 run matches our best Timestral-5M training on GM-
 
 ![](plots/scores_synth_only_w8192.png)
 
-## Second stage, window 8,192
+## The D2Z runs of 80k steps
 
 ![](plots/scores_stage2_w8192.png)
+
+## All L_align runs
+
+![](plots/scores_l_align.png)
 
 ## Loss parts
 

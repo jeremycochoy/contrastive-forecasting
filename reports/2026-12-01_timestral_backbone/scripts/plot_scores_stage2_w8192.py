@@ -1,16 +1,21 @@
-"""GM-MASE and GM-CRPS of the 2 second stages at each scored stop, against Timestral arm 3.
+"""GM-MASE and GM-CRPS of our D2Z runs of 80k steps at each scored stop, against the Timestral D2Z runs.
 
     python3 plot_scores_stage2_w8192.py   # from reports/2026-12-01_timestral_backbone/scripts/
 
 Writes plots/scores_stage2_w8192.png: 2 panels (GM-MASE, GM-CRPS), all 97 configurations at the
-full context of 8,192 values. Lines: the 2 second stages (window 8,192, decode b4,
-results/<run>/scores.csv) and Timestral arm 3 synthetic8h_moirai_cov_32k (window 32,768, step 0
-to 80k, results/timestral_synthetic8h_moirai_cov_32k_terms.csv). Flat levels: the released
+context of 8,192 values. Lines: the 2 second stages and the width-192 run from scratch (window
+8,192, decode b4, results/<run>/scores.csv), Timestral arm 3 synthetic8h_moirai_cov_32k (window
+32,768, step 0 to 80k, results/timestral_synthetic8h_moirai_cov_32k_terms.csv) and the 2 Timestral
+runs from scratch: moirai_cov8h_d2z (window 8,192) and moirai_cov8h_d2z_32k (window 32,768), both
+from results/timestral_moirai_cov8h_d2z*_terms.csv. A separate point at x = 82: the 80k save of
+the second stage with no L_rep, scored with the D2Z 15k head of the width-192 run
+(results/timestral_w8192_align_cov_rep0_d2z80k/head_test_80k/results/). Flat levels: the released
 Timestral-5M and our best Timestral-5M training (results/timestral_refs.csv), with the noise band
-of the best training. The hues: the 2 run hues and the arm 3 hue give a worst OKLab Delta E of
-13.5 (CVD) and 18.7 (normal vision) with the best-training blue (validate_palette.js of the
-dataviz skill). The released level stays the neutral dashed black of the other figures.
+of the best training. The legend gives the start of the weights, the rate schedule, the window,
+the batch, the rows and the head of each run.
 """
+import re
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -19,17 +24,37 @@ import pandas as pd  # noqa: E402
 import plot_scores_terms as SC  # noqa: E402
 
 EXP = SC.EXP
-ARM3_CSV = EXP / "results" / "timestral_synthetic8h_moirai_cov_32k_terms.csv"
 OUT = EXP / "plots" / "scores_stage2_w8192.png"
-STAGE2 = [  # (run, legend name, hue, marker)
+D2Z = "rate: 10k warmup to 1e-3, then linear to 0 at 80k (D2Z)"
+STAGE2_ROWS = "rows 206 real (covariates) / 8 ARMA / 19 composite / 23 crossfade (arm 3 shares)"
+D192H8_ROWS = "rows 212 real (covariates) / 8 ARMA / 16 composite / 20 crossfade (Timestral 8k shares)"
+DEFAULT_HEAD = "head: the default head (30,000 steps, cosine)"
+OURS = [  # (run, legend name, hue, marker)
     ("timestral_w8192_align_rep1c_cov_d2z80k",
-     "Second stage: L_align, L_rep weight 1, window 8,192", "#c2187a", "o"),
+     f"Second stage: L_align, L_rep weight 1 · window 8,192 · batch 256\n{STAGE2_ROWS}\n"
+     f"from the 80k save of our synthetic L_align run · {D2Z}\n{DEFAULT_HEAD}", "#c2187a", "o"),
     ("timestral_w8192_align_cov_rep0_d2z80k",
-     "Second stage: L_align, no L_rep, window 8,192", "#e8890c", "s"),
+     f"Second stage: L_align, no L_rep · window 8,192 · batch 256\n{STAGE2_ROWS}\n"
+     f"from the 80k save of our synthetic L_align run · {D2Z}\n{DEFAULT_HEAD}", "#e8890c", "s"),
+    ("timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k",
+     f"Width 192, 8 heads of 24: L_align, no L_rep · window 8,192 · batch 256\n{D192H8_ROWS}\n"
+     f"from scratch · {D2Z}\nhead: D2Z 15k (15,000 steps, linear to 0)", "#d62728", "P"),
 ]
-ARM3 = ("Timestral arm 3 synthetic8h_moirai_cov_32k (value space, window 32,768,\n"
-        "the same row shares; step 0 = synthetic8h_const at 80k)")
-ARM3_HUE = "#6a3d9a"
+TIMESTRAL = [  # (terms CSV stem, legend name, hue, marker): value space, no head
+    ("timestral_synthetic8h_moirai_cov_32k_terms",
+     "Timestral arm 3 synthetic8h_moirai_cov_32k (value space) · window 32,768 · batch 66\n"
+     f"from synthetic8h_const at 80k (step 0 of the x axis) · {D2Z}", "#6a3d9a", "v"),
+    ("timestral_moirai_cov8h_d2z_32k_terms",
+     "Timestral moirai_cov8h_d2z_32k (value space) · window 32,768 · batch 64\n"
+     f"from scratch · {D2Z}", "#0f8b8d", "^"),
+    ("timestral_moirai_cov8h_d2z_terms",
+     f"Timestral 8k moirai_cov8h_d2z (value space) · window 8,192 · batch 256\n{D192H8_ROWS}\n"
+     f"from scratch · {D2Z}", "#8c564b", "D"),
+]
+ORANGE = "timestral_w8192_align_cov_rep0_d2z80k"
+TEST = (EXP / "results" / ORANGE / "head_test_80k" / "results" /
+        f"score_{ORANGE}_80k_d2z15k_b4_384eda78.txt")
+TEST_NAME = "The 80k save of the no-L_rep second stage with the D2Z 15k head"
 
 
 def our_scores(run):
@@ -37,7 +62,28 @@ def our_scores(run):
     return s[s.decode == "b4"].sort_values("stop_k")
 
 
-def panel(ax, levels, metric, arm3):
+def timestral_scores(stem):
+    s = pd.read_csv(EXP / "results" / f"{stem}.csv")
+    return s[s.term == "all"].sort_values("stop_k")
+
+
+def head_test(ax, metric, default):
+    """The 80k save of the no-L_rep second stage with the D2Z 15k head, beside its default head."""
+    text = TEST.read_text()
+    test = {m: float(re.search(rf"^GM-{m.upper()} \(97 configs\): ([0-9.]+)", text, re.M).group(1))
+            for m in ("mase", "crps")}
+    at80 = default.set_index("stop_k")
+    diff = {m: test[m] - at80[f"gm_{m}"][80] for m in ("mase", "crps")}
+    name = (f"{TEST_NAME}\nminus the default head of the same save: GM-MASE {diff['mase']:+.4f}, "
+            f"GM-CRPS {diff['crps']:+.4f} (noise 0.0186 / 0.0105)")
+    x = 82
+    ax.plot([80, x], [at80[f"gm_{metric}"][80], test[metric]], color="#e8890c", linewidth=0.9,
+            linestyle=":", zorder=3)
+    ax.plot([x], [test[metric]], color="#e8890c", marker="s", markersize=6.5,
+            markerfacecolor="white", linestyle="none", label=name, zorder=3.6)
+
+
+def panel(ax, levels, metric, timestral):
     SC.style(ax)
     for key, name, hue in SC.LEVELS:
         level = levels[(key, "all", metric)]
@@ -46,34 +92,38 @@ def panel(ax, levels, metric, arm3):
             ax.axhspan(level - SC.NOISE[metric], level + SC.NOISE[metric], color=hue, alpha=0.10,
                        linewidth=0, label="Our best training ± noise threshold", zorder=0)
     col = f"gm_{metric}"
-    ax.plot(arm3.stop_k, arm3[col], color=ARM3_HUE, marker="v", markersize=6, linewidth=1.4,
-            label=ARM3, zorder=3)
-    for run, name, hue, marker in STAGE2:
+    for (_, name, hue, marker), curve in zip(TIMESTRAL, timestral):
+        ax.plot(curve.stop_k, curve[col], color=hue, marker=marker, markersize=6, linewidth=1.4,
+                linestyle=(0, (4, 2)), label=name, zorder=3)
+    for run, name, hue, marker in OURS:
         s = our_scores(run)
         ax.plot(s.stop_k, s[col], color=hue, marker=marker, markersize=5, linewidth=1.6,
                 label=name, zorder=3.5)
+    head_test(ax, metric, our_scores(ORANGE))
     ax.set_xticks(range(0, 81, 10),
                   ["0"] + [f"{k}k" for k in range(10, 81, 10)], fontsize=7.5)
-    ax.set_xlim(-3, 83)
-    ax.set_xlabel("Training step", color=SC.INK2, fontsize=9)
+    ax.set_xlim(-3, 86)
+    ax.set_xlabel("Step of the D2Z run", color=SC.INK2, fontsize=9)
 
 
 def main():
     levels = pd.read_csv(SC.TIMESTRAL_REFS).set_index(["line", "term", "metric"]).gm.to_dict()
-    arm3 = pd.read_csv(ARM3_CSV)
-    arm3 = arm3[arm3.term == "all"].sort_values("stop_k")
-    fig, grid = plt.subplots(2, 2, figsize=(13, 6.6), gridspec_kw={"height_ratios": [1, 0.34]})
+    timestral = [timestral_scores(stem) for stem, *_ in TIMESTRAL]
+    fig, grid = plt.subplots(2, 2, figsize=(17, 9.6), gridspec_kw={"height_ratios": [1, 0.72]})
     axes, legend_axes = grid[0], grid[1]
-    fig.suptitle("The second stages: scores with the full context of 8,192 values, "
-                 "all 97 configurations", x=0.01, ha="left", color=SC.INK, fontsize=12)
+    fig.suptitle("The D2Z runs of 80k steps: scores with the context of 8,192 values, "
+                 "all 97 configurations (univariate)", x=0.01, ha="left", color=SC.INK, fontsize=12)
     for c, (metric, label) in enumerate(SC.METRICS):
-        panel(axes[c], levels, metric, arm3)
+        panel(axes[c], levels, metric, timestral)
         axes[c].set_title(f"{label}, lower is better", color=SC.INK, fontsize=10.5, loc="left")
     handles, labels = axes[0].get_legend_handles_labels()
     for c in range(2):
         legend_axes[c].axis("off")
-    legend_axes[0].legend(handles, labels, loc="upper left", frameon=False, fontsize=8.5,
-                          labelcolor=SC.INK)
+    half = 6  # the 3 levels and the 3 Timestral runs left, our 3 runs and the head test right
+    legend_axes[0].legend(handles[:half], labels[:half], loc="upper left", frameon=False,
+                          fontsize=8.3, labelcolor=SC.INK)
+    legend_axes[1].legend(handles[half:], labels[half:], loc="upper left", frameon=False,
+                          fontsize=8.3, labelcolor=SC.INK)
     fig.tight_layout(rect=(0, 0, 1, 0.97))
     fig.savefig(OUT, dpi=150)
     print("wrote", OUT)
