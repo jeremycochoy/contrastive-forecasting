@@ -105,6 +105,8 @@ def main(argv=None):
     import timestral_blocks as TB
     torch.backends.cuda.matmul.allow_tf32 = False         # the float32 products of the checks
     device = torch.device(args.device)
+    if device.type == "cuda" and device.index is None:    # the memory fraction of torch 2.9 needs a GPU index
+        device = torch.device("cuda", torch.cuda.current_device())
     if not kernels.attention_available(device, D):
         raise SystemExit(f"kernels.attention does not run on {device}: a GPU and Triton, or TRITON_INTERPRET=1")
     if device.type == "cuda":
