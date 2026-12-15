@@ -27,6 +27,7 @@ Starts on cf-513ah (vast 65993655)
 Step rate (train.log, 6 windows of 200 steps, harmonic mean)
   cf-513v,  steps 13,801-15,000, no other job, Hub:            2.01 steps/s (498 ms/step). GPU memory 23.2 GB.
   cf-513ah, steps 15,201-16,400, the cs 155k head on the GPU:  2.82 steps/s (354 ms/step). GPU memory 17.7 GB.
+  cf-513ah, steps 18,401-20,200, no other job (the cs head ended at 12:19:14): 5.15 steps/s (194 ms/step), GPU 99 %.
 
 The heads of the run (the order of the orchestrator, 12:03 UTC): D2Z 15k, code 04a7ce72, on cf-513v. The 10k head
 started again there at 12:06:52 (Hub, 4 chunks in flight). d192h8_heads_v.sh puts each next save (20, 40, 60, 80)
