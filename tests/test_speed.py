@@ -84,9 +84,19 @@ def test_one_copy_gives_the_values_of_item():
 
 
 @pytest.fixture
-def float32_products(monkeypatch):
+def matmul_tf32():
+    """Set torch.backends.cuda.matmul.allow_tf32 to its previous value after the test. From pytest 9.2, monkeypatch
+    removes an attribute that is not in the __dict__ of its object, and torch.backends.cuda.matmul gives allow_tf32 by
+    __getattr__: monkeypatch then gets an AttributeError."""
+    tf32 = torch.backends.cuda.matmul.allow_tf32
+    yield
+    torch.backends.cuda.matmul.allow_tf32 = tf32
+
+
+@pytest.fixture
+def float32_products(matmul_tf32, monkeypatch):
     """The float32 products of train.py: train_head.main turns TF32 on for the rest of the process."""
-    monkeypatch.setattr(torch.backends.cuda.matmul, "allow_tf32", False)
+    torch.backends.cuda.matmul.allow_tf32 = False
     monkeypatch.setattr(torch.backends.cudnn, "allow_tf32", False)
 
 
@@ -194,7 +204,7 @@ def test_a_head_run_takes_segments_that_grow(tmp_path):
 
 
 @GPU
-def test_the_compiled_head_changes_the_numbers_less_than_tf32(monkeypatch):
+def test_the_compiled_head_changes_the_numbers_less_than_tf32(matmul_tf32, monkeypatch):
     """The resblock head of 21 quantiles (the head of a Timestral backbone), with the TF32 products of train_head.py:
     the compiled head and the eager head differ less than 2 times the eager head with TF32 and in float32 differ. The
     compiled head reads 2 counts of latents with one compile."""
@@ -204,7 +214,7 @@ def test_the_compiled_head_changes_the_numbers_less_than_tf32(monkeypatch):
     keep[:, :10] = False   # the compiled head reads another count of latents in its second step
     out = {}
     for name, compiled, tf32 in (("eager", False, True), ("compiled", True, True), ("fp32", False, False)):
-        monkeypatch.setattr(torch.backends.cuda.matmul, "allow_tf32", tf32)
+        torch.backends.cuda.matmul.allow_tf32 = tf32
         torch.manual_seed(1)
         head = train_head.make_head("resblock", 64, TB.QUANTILES).cuda().train()
         if compiled:

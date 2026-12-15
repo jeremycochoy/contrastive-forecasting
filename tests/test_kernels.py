@@ -28,9 +28,15 @@ HALF = torch.float16 if kernels.INTERPRET else torch.bfloat16     # the interpre
 
 
 @pytest.fixture(autouse=True)
-def float32_products(monkeypatch):
-    """The float32 products of train.py: train_head.main turns TF32 on for the rest of the process."""
-    monkeypatch.setattr(torch.backends.cuda.matmul, "allow_tf32", False)
+def float32_products():
+    """The float32 products of train.py: train_head.main turns TF32 on for the rest of the process. The fixture sets
+    the flag to its previous value after the test. From pytest 9.2, monkeypatch removes an attribute that is not in the
+    __dict__ of its object, and torch.backends.cuda.matmul gives allow_tf32 by __getattr__: monkeypatch then gets an
+    AttributeError."""
+    tf32 = torch.backends.cuda.matmul.allow_tf32
+    torch.backends.cuda.matmul.allow_tf32 = False
+    yield
+    torch.backends.cuda.matmul.allow_tf32 = tf32
 
 
 def latents(B, T, C, H, seed=0):
