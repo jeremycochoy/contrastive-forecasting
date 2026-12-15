@@ -185,8 +185,8 @@ def parse_args(argv=None):
     p.add_argument("--kernels", choices=("fused", "torch"), default="fused",
                    help="the series negatives, the sums of SIGReg and the time attention of --arch timestral: fused (the "
                         "kernels of kernels.py on a GPU) or torch (the code of loss.py and "
-                        "scaled_dot_product_attention). DropKey, dropout and a head size that is no power of 2 run the "
-                        "attention of torch")
+                        "scaled_dot_product_attention). DropKey, dropout and a head size other than 16, 24, 32, 64 or "
+                        "128 run the attention of torch")
     p.add_argument("--run-name", default="run")
     p.add_argument("--save-dir", default="checkpoints")
     p.add_argument("--save-every", type=int, default=5000)
