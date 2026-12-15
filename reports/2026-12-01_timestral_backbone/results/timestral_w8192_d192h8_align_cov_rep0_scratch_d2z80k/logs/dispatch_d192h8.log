@@ -5,3 +5,7 @@
 2026-12-15T12:51:49Z dispatch: START cf-513ai 20k: the head (D2Z 15k, code 384eda78) and its 2 scores; elisa puller log pull_20k_cf-513ai.log
 2026-12-15T13:06:00Z dispatch: v2 stopped by the runner (no start in flight; 20k on cf-513ai): v3 takes over (up to 2 heads at once on cf-513ai)
 2026-12-15T13:06:00Z dispatch: start (v3, heads and scores on 384eda78, heads at one time: cf-513ai:2 cf-513v:1): timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k, queue 20 40 60 80
+2026-12-15T13:39:05Z dispatch: 40k to cf-513ai: the pair from S3
+2026-12-15T13:39:56Z dispatch: START cf-513ai 40k: the head (D2Z 15k, code 384eda78) and its 2 scores, beside 1 head(s), 13440 MiB free; elisa puller log pull_40k_cf-513ai.log
+2026-12-15T14:05:56Z dispatch: v3 stopped by the runner (no start in flight): v4 takes over (the second token for a second head)
+2026-12-15T14:05:56Z dispatch: start (v4, heads and scores on 384eda78, heads at one time: cf-513ai:2 cf-513v:1): timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k, queue 20 40 60 80
