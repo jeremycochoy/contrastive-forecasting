@@ -1,0 +1,2 @@
+2026-12-15T13:35:08Z phase2: start: wait for the phase-2 code, the 80k pair of timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k in S3 and the end of its trainer
+2026-12-15T13:35:08Z phase2: wait: the phase-2 code (run.env CODE 'code_PHASE2'), its MATCH log or setup_done_timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k
