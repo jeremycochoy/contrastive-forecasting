@@ -1,6 +1,6 @@
 # Timestral backbone: the contrastive loss at window 4,096
 
-The 20 / 0.025 / 0.25, tau 2.5 run matches our best Timestral-5M training on GM-MASE from 25k to 100k. It diverges at 125k.
+The 20 / 0.025 / 0.25, tau 2.5 run matches our best Timestral-5M training on GM-MASE from 25k to 100k. It diverges at 125k. Both second stages stay near 0.81 GM-MASE from 10k to 80k, and arm 3 falls to 0.77.
 
 ![](plots/scores_w4096.png)
 
