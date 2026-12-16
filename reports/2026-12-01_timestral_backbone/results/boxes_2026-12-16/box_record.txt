@@ -156,3 +156,12 @@ cf-513am (vast 66265090, machine 154857, 4x RTX 5090, 32,607 MiB each, Ontario, 
              next poll. The trainers did not stop.
   20:28      S3 holds the 0k, 1k and 5k backbones and the 5k optimizer file of each run (aws s3 ls: 39.3 MB, 52.4 MB for
              runs 1 and 2; 52.3 MB, 69.3 MB for run 3).
+  20:35:00   the first head (run 1, 10k) on GPU 3: "15000 steps of 256 windows of 32768 values", 5.70 steps/s near step 300,
+             peak 15,420 MiB. End 21:23:16 (5.36 steps/s). Its first score (ts, the context 32,768): 21:23 to 21:40 UTC.
+  21:24-21:28  cf-513am "offline" in vastrun-status: no ping and no ssh from elisa for about 5 min. The box did not reboot
+             (uptime 48 days) and the 3 trainers, the head scores and the pullers went on. The runner told the
+             orchestrator (the resume points in S3: run 1 40k, run 2 35k, run 3 25k).
+  21:29-21:31  the re-score of the 80k stops of the 2 8k EMA-ramp runs (the order of the orchestrator of about 21:23 UTC):
+             rescore_seed.sh put each 80k save pair and 80k head (final and optimizer file) from S3 on the box (each
+             ETag = S3) and a score folder with score.env of 8090b8a0 (the contexts 8,192 and 1,024). jobs_am.sh started
+             again at 21:32:14 UTC with RESCORE (the lowest priority) and BUSY_INIT (the score on GPU 3).
