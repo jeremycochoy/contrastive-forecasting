@@ -1,0 +1,20 @@
+{
+ "sha": "8090b8a0",
+ "ref8k_sha": "3c5e53e4",
+ "rep0": {
+  "run": "timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k",
+  "ref8k": "timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k"
+ },
+ "rep1c": {
+  "run": "timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k",
+  "ref8k": "timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k"
+ },
+ "l8": {
+  "run": "timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k",
+  "ref8k": "timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k",
+  "extra": {
+   "name": "Timestral BlueMix-8k-Conv3-D2Z80k (moirai_cov8h_d2z_conv3)",
+   "summary": "/home/jupyter/rnd_runs/timestral-reproduction-25/score_runs_box/moirai_cov8h_d2z_conv3-step{step}/summary.csv"
+  }
+ }
+}

@@ -141,3 +141,18 @@ cf-513am (vast 66265090, machine 154857, 4x RTX 5090, 32,607 MiB each, Ontario, 
              and 11,522 MiB, the first batches 53, 53 and 212 real rows, each loss finite; the 1k check gives L2 norms of
              2.7e-2, 2.6e-2 and 3.1e-2 and exp_avg_sq of 1.5e3, 1.6e3 and 4.5e2. The runs wait for the choice of the user
              (--late-queries on or off) and the go of the orchestrator.
+  20:10      the orchestrator: GO (the user, about 20:10 UTC: "Yes query can only come after some data of the time series
+             went in. Correct. So bring back the proper safety correct behavior."). The 3 run folders on code c74fa6a4
+             with --late-queries off (make_runs.sh ALL_EXTRA, each FLAGS check PASS).
+  20:11:39-45  the 3 trainers start (start_w32k.sh, start_record.txt of each run): GPU 0 run 1 at 9.8 steps/s, peak 8,580
+             MiB; GPU 1 run 2 at 8.8 steps/s, 9,156 MiB; GPU 2 run 3 at 6.6 steps/s, 11,522 MiB. The 1k check PASS for
+             each run (first_save_check.py): each AdamW state finite, forecast_query L2 norm 2.67e-2, 2.61e-2 and
+             3.07e-2. jobs_am.sh (heads on GPU 3, then on the GPU of each ended trainer) and watch_w32k.sh run.
+  20:17-20:19  the score code: 8090b8a0 (the Timestral decode, score.py --decode timestral), make_snapshot_slim.sh and
+             code_delta.sh, md5 of the tree MATCH. The labels of the scores: ts (the context of the window), ts_c8192,
+             ts_c1024. score.env and score_one.sh of the 3 run folders on the box and on elisa. jobs_am.sh started again
+             before its first job (20:19:26 UTC). logs/SCORES_GO holds 8090b8a0.
+  20:22-20:23  elisa had no route to the box for about 1 min ("Network is unreachable"). The pollers tried again at their
+             next poll. The trainers did not stop.
+  20:28      S3 holds the 0k, 1k and 5k backbones and the 5k optimizer file of each run (aws s3 ls: 39.3 MB, 52.4 MB for
+             runs 1 and 2; 52.3 MB, 69.3 MB for run 3).

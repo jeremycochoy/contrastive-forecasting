@@ -1,0 +1,11 @@
+2026-12-16T20:18:10Z /home/jupyter/cf_runs/cf-513/code_8090b8a0: commit 8090b8a0d10bbb1e00e91c3e55fb4e08c3a4b542 (score.py --decode timestral (the default): the decode of the Timestral forecaste)
+sparse rule: /* !/experiments/ !/reports/, git status clean, no experiments/
+md5 of the tree (129 files, no .git, no __pycache__): b89bbedc25319a2de87f26b4507080fb
+bb4a76d80d074fc5bc8fd958a473471a  train.py
+eaff599a80d9f43ac09b147c0114da29  train_head.py
+1d8b613403995545e0444667ab8619ea  score.py
+b2914aa3961b42dc25d3d223d774f26b  data.py
+8392003a5c3ffdbd2725a444093d92c6  model.py
+1240049c3e1c86a418ab928acafd85ec  loss.py
+fc102ece49625e52c5a793aed54c60b3  timestral_blocks.py
+74ea0d6b938bd24a2e568dbc348f0f69  gift_pretrain_index.json.gz

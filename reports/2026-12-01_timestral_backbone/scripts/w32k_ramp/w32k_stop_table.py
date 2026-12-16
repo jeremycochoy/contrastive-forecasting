@@ -10,7 +10,8 @@ The references of rep0 and rep1c at the same step:
   - the 8k EMA-ramp run of the same L_rep weight (window 8,192, batch 256, its heads: 256 rows of 8,192), at the
     contexts 8,192 (its full context) and 1,024.
 The references of l8 at the same step: the Timestral run moirai_cov8h_d2z (context 8,192) and the 8k rep1c EMA-ramp run
-(contexts 8,192 and 1,024). Our scores: the summary.txt of the B4 scores in the elisa folder of each run (one head a stop:
+(contexts 8,192 and 1,024). Our scores: the summary.txt of the scores of the Timestral decode (score.py of 8090b8a0, the labels ts and
+ts_c<n>) in the elisa folder of each run (one head a stop:
 256 rows of the window of the run, D2Z 15k). The contexts: 32,768 (full), 8,192 and 1,024 at window 32,768, and 8,192
 (full) and 1,024 at window 8,192. Noise thresholds of the report: 0.0186 GM-MASE, 0.0105 GM-CRPS.
 The stop rule of the brief: at 60k, a full-context GM-MASE more than 0.0186 above the best earlier stop of the run.
@@ -28,7 +29,7 @@ CONF = json.loads((Path(__file__).resolve().parent / "w32k_runs.json").read_text
 TS = Path("/home/jupyter/rnd_runs/timestral-reproduction-25/score_runs_box")
 NOISE = {"GM-MASE": 0.0186, "GM-CRPS": 0.0105}
 TERMS = ("short", "medium", "long")
-LABELS = {32768: "b4", 8192: "b4_c8192", 1024: "b4_c1024"}
+LABELS = {32768: "ts", 8192: "ts_c8192", 1024: "ts_c1024"}   # the Timestral decode of score.py 8090b8a0 (from 20:17 UTC)
 REF8K_LABELS = {8192: "b4", 1024: "b4_c1024"}
 STOPS = (10, 20, 40, 60, 80)
 
@@ -50,7 +51,14 @@ def timestral(k, context, family="moirai_cov8h_d2z_32k"):
     p = TS / name / "summary.csv"
     if context not in (8192, 32768) or not p.is_file():
         return None
-    rows = {r["term"]: r for r in csv.DictReader(p.open())}
+    return summary_csv(p)
+
+
+def summary_csv(p):
+    """The line "all" and the 3 terms of a summary.csv of the Timestral scores, or None."""
+    if not Path(p).is_file():
+        return None
+    rows = {r["term"]: r for r in csv.DictReader(Path(p).open())}
     out = {"GM-MASE": float(rows["all"]["gm_relative_mase"]), "GM-CRPS": float(rows["all"]["gm_relative_crps"])}
     for term in TERMS:
         out[term] = (float(rows[term]["gm_relative_mase"]), float(rows[term]["gm_relative_crps"]))
@@ -74,7 +82,7 @@ def main():
     a = p.parse_args()
     k, sha = a.k, CONF["sha"]
     run, ref8k, ref_sha = CONF[a.which]["run"], CONF[a.which]["ref8k"], CONF["ref8k_sha"]
-    labels = LABELS if a.which != "l8" else {8192: "b4", 1024: "b4_c1024"}
+    labels = LABELS if a.which != "l8" else {8192: "ts", 1024: "ts_c1024"}
     me = {c: ours(run, labels[c], sha, k) for c in labels}
     if any(v is None for v in me.values()):
         raise SystemExit(f"{run} {k}k: not all {len(labels)} scores are on elisa")
@@ -91,14 +99,20 @@ def main():
                 ("L_rep weight 0" if a.which == "rep0" else "L_rep weight 1 with a constant positive") +
                 f"; the flags of `{ref8k}` with `--window 32768 --batch-size 64 --patch 32`")
     r8 = {c: (ours(ref8k, REF8K_LABELS[c], ref_sha, k) if c in REF8K_LABELS else None) for c in labels}
-    lines = [f"**{k}k stop** of `{run}` ({what}). B4, 97 configs, GM-MASE / GM-CRPS. Lower is better.", "",
-             f"| Context | This run at {k}k | {ts_name} at {k}k | 8k EMA-ramp run at {k}k |", "|---|---|---|---|"]
+    extra = CONF[a.which].get("extra")   # one more Timestral run: {"name": ..., "summary": "<path with {step}>"}
+    ex = {c: (summary_csv(extra["summary"].format(step=k * 1000)) if extra and c == 8192 else None) for c in labels}
+    ex_name = f"{extra['name']} at {k}k" if extra else ""
+    lines = [f"**{k}k stop** of `{run}` ({what}). 97 configs, GM-MASE / GM-CRPS. Lower is better.", "",
+             f"The decodes: this run, the Timestral decode (score.py of {sha}, `--decode timestral`); the 8k EMA-ramp run, "
+             f"the B4 decode (score.py of {ref_sha}); the Timestral runs, their own scores (score_runs_box of Timestral #25).",
+             "", f"| Context | This run at {k}k | {ts_name} at {k}k | 8k EMA-ramp run at {k}k |" +
+             (f" {ex_name} |" if extra else ""), "|---|---|---|---|" + ("---|" if extra else "")]
     for c in labels:
-        lines.append(f"| {c:,} | {fmt(me[c])} | {fmt(ts[c])} | {fmt(r8[c])} |")
+        lines.append(f"| {c:,} | {fmt(me[c])} | {fmt(ts[c])} | {fmt(r8[c])} |" + (f" {fmt(ex[c])} |" if extra else ""))
     lines += ["", "This run minus the reference at the same context. Noise thresholds: 0.0186 GM-MASE, 0.0105 GM-CRPS.", "",
               "| Context | Reference | Score | Ours | Reference value | Diff | Verdict |", "|---|---|---|---|---|---|---|"]
     for c in labels:
-        for name, r in ((f"{ts_name} at {k}k", ts[c]), (f"8k EMA-ramp run at {k}k", r8[c])):
+        for name, r in ((f"{ts_name} at {k}k", ts[c]), (f"8k EMA-ramp run at {k}k", r8[c])) + ((ex_name, ex[c]),) * bool(extra):
             if r is None:
                 continue
             for x in NOISE:
@@ -107,11 +121,12 @@ def main():
     lines += ["", "The terms (GM-MASE / GM-CRPS):", "", "| Run and context | short | medium | long |", "|---|---|---|---|"]
     rows = [(f"This run at {k}k, {c:,}", me[c]) for c in labels] + \
            [(f"{ts_name} at {k}k, {c:,}", ts[c]) for c in labels] + \
-           [(f"8k EMA-ramp run at {k}k, {c:,}", r8[c]) for c in labels]
+           [(f"8k EMA-ramp run at {k}k, {c:,}", r8[c]) for c in labels] + \
+           [(f"{ex_name}, {c:,}", ex[c]) for c in labels if extra]
     for name, s in rows:
         if s is not None:
             lines.append(f"| {name} | " + " | ".join(f"{s[t][0]:.4f} / {s[t][1]:.4f}" for t in TERMS) + " |")
-    earlier = [(j, ours(run, "b4", sha, j)) for j in STOPS if j < k]
+    earlier = [(j, ours(run, labels[max(labels)], sha, j)) for j in STOPS if j < k]
     earlier = [(j, s) for j, s in earlier if s is not None]
     if earlier:
         j, best = min(earlier, key=lambda t: t[1]["GM-MASE"])
@@ -133,7 +148,7 @@ def main():
         new = [{"run": run, "stop_k": k, "decode": labels[c], "score_sha": sha, "gm_mase": me[c]["GM-MASE"],
                 "gm_crps": me[c]["GM-CRPS"], "configs": 97,
                 **{f"{t}_gm_{x}": me[c][t][i] for t in TERMS for i, x in enumerate(("mase", "crps"))}} for c in labels]
-        order = ["b4", "b4_c8192", "b4_c1024"]
+        order = ["ts", "ts_c8192", "ts_c1024"]
         out = sorted(keep + new, key=lambda r: (r["run"], int(r["stop_k"]), order.index(r["decode"])))
         with path.open("w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=fields)
