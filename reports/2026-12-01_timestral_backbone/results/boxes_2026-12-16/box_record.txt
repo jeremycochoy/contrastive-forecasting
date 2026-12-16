@@ -165,3 +165,16 @@ cf-513am (vast 66265090, machine 154857, 4x RTX 5090, 32,607 MiB each, Ontario, 
              rescore_seed.sh put each 80k save pair and 80k head (final and optimizer file) from S3 on the box (each
              ETag = S3) and a score folder with score.env of 8090b8a0 (the contexts 8,192 and 1,024). jobs_am.sh started
              again at 21:32:14 UTC with RESCORE (the lowest priority) and BUSY_INIT (the score on GPU 3).
+  21:56-22:49  the run-2 10k head (GPU 3, 5.37 steps/s), the decode test 1 (run-1 10k head, --decode ours at 8,192: 0.9851 /
+             0.7363, against 0.9528 / 0.6670 with the Timestral decode) and the decode test 2 (the 8k rep0 80k head with the
+             Timestral decode at 8,192: 0.8132 / 0.5550, against 0.8323 / 0.5687 with B4). jobs_am.sh got EXTRA and PRIORITY
+             (the orders of the orchestrator of about 22:00 to 22:15 UTC) at its restarts of 22:01, 22:13 and 23:18 UTC.
+  22:30:10   run 1 ended at step 80,000 (exit code 0); 22:30:49 its 80k pair and the 2 _final files in S3 (end_copy_am.sh).
+  22:46:13   run 2 ended at step 80,000 (exit code 0); 22:47:26 its 80k pair and the 2 _final files in S3.
+  22:44-23:15  the run-3 10k head (GPU 3, 15.8 steps/s) and its 3 scores: ts 0.8710 / 0.5877, ts_c1024 0.8916 / 0.6083,
+             ours_c8192 0.8928 / 0.6400.
+  23:17:52   the patch-16 8+8 run (timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k) on GPU 0, the order
+             of the orchestrator of about 23:15 UTC (the run-3 10k ours_c8192 GM-MASE 0.8928 is above 0.8810; run 3 goes on).
+             GPU 0 had the run-3 20k head (40 s old): the runner stopped it, its files went to heads_killed_20k/ on the box,
+             and it went back to the head queue. 3.17 steps/s, peak 22,468 MiB, the 1k check PASS (forecast_query L2 norm
+             4.2e-2, exp_avg_sq 6.3e2).

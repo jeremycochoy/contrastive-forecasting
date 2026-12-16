@@ -19,12 +19,15 @@
 # RESCORE (the order of the orchestrator of about 21:23 UTC): "<run>:<k>:<labels, comma-separated>" of score-only jobs (the
 # 80k stops of the 2 8k EMA-ramp runs with score.py of 8090b8a0), whose heads are done on the box: the lowest priority, so a
 # GPU takes one only when no score and no head of RUNS is ready. Their puller of the scores starts with their first score.
-# EXTRA (the order of the orchestrator of about 22:00 UTC): "<run>:<k>:<label>" of single scores of a done head, at the
-# highest priority, each with its own puller (for example ours_c8192: --decode ours at the context 8,192).
+# EXTRA (the order of the orchestrator of about 22:00 UTC): "<run>:<k>:<label>" of single scores of a done head, each with
+# its own puller (for example ours_c8192: --decode ours at the context 8,192).
+# PRIORITY (the orders of the orchestrator of about 22:12-22:15 UTC): "score:<run>:<k>:<label>" or "head:<run>:<k>" in the
+# order to run first. A free GPU takes the first item whose head is done (a score) or whose save pair is in S3 (a head);
+# the other items wait. After them, the order above. An extra label (not a label of RUNS or RESCORE) gets its own puller.
 # A new start reads the state of the box (the heads with <k>k.done, the scores with an end file "ok"); BUSY_INIT gives
 # the jobs that run at the start ("<gpu>=head:<run>:<k>" or "<gpu>=score:<run>:<k>:<label>"). The file logs/HOLD_jobs
 # stops new jobs.
-#   RUNS="..." [RESCORE="..."] [EXTRA="..."] [QUEUE="<run>:<k> ..."] [BUSY_INIT=...] \
+#   RUNS="..." [RESCORE="..."] [EXTRA="..."] [PRIORITY="..."] [QUEUE="<run>:<k> ..."] [BUSY_INIT=...] \
 #     setsid -f nohup bash jobs_am.sh >> logs/jobs_am.log 2>&1 < /dev/null
 set -uo pipefail
 CF=/home/jupyter/cf_runs/cf-513; W=$CF/w32k_ramp; L=$W/logs; H=/workspace/cf513; PY=/home/jupyter/rnd/.venv/bin/python3
@@ -47,6 +50,12 @@ for spec in ${RESCORE:-}; do
   case $run in *rep0*) SHORT[$run]="8k rep0";; *rep1c*) SHORT[$run]="8k rep1c";; *) SHORT[$run]=$run;; esac
 done
 XNAMES=(${EXTRA:-})
+PRIO=(${PRIORITY:-})
+for j in "${PRIO[@]}"; do   # a score of PRIORITY with a label of no list: an extra score
+  IFS=: read -r kind run k c <<< "$j"
+  [ "$kind" = score ] || continue
+  case " ${LABS[$run]:-} ${RLABS[$run:$k]:-} " in *" $c "*) ;; *) XNAMES+=("$run:$k:$c");; esac
+done
 if [ -n "${QUEUE:-}" ]; then QUEUE=($QUEUE); else
   QUEUE=(); for k in $STOPS; do for run in "${NAMES[@]}"; do QUEUE+=("$run:$k"); done; done
 fi
@@ -63,7 +72,10 @@ available() {  # 0 when GPU $1 may take a job
   local run
   [ -s "$L/READY_$LABEL" ] || return 1
   [ -e "$L/HOLD_jobs" ] && return 1
-  for run in "${NAMES[@]}"; do [ "${TG[$run]}" = "$1" ] && { trainer_ended "$run"; return; }; done
+  for run in "${NAMES[@]}"; do   # each run whose trainer uses this GPU must have ended (GPU 0: run 1, then the patch-16 run)
+    [ "${TG[$run]}" = "$1" ] || continue
+    trainer_ended "$run" || return 1
+  done
   return 0
 }
 in_s3() {  # 0 when the save pair of run $1 at $2k is in S3
@@ -75,10 +87,10 @@ start_score() {  # gpu run k label
   xb "cd $H/$run && CUDA_VISIBLE_DEVICES=$g CUDA_DEVICE_ORDER=PCI_BUS_ID setsid -f nohup bash score_one.sh $k $c >> logs/score_loop.log 2>&1 < /dev/null" || return 1
   BUSY[$g]="score:$run:$k:$c:$(score_sha)"; SCORED[$run:$k:$c]=1
   log "GPU $g: score ${SHORT[$run]} ${k}k $c (score code $(score_sha))"
-  if [ -n "${RLABS[$run:$k]:-}" ] && [ -z "${PULLED[$run:$k]:-}" ]; then   # a re-score: its puller now
-    (cd "$W" && BOX=$B PORT=$P RUN=$run LABEL=$LABEL SHA=$(score_sha) LABELS="${RLABS[$run:$k]}" SLEEP=240 EVENTS=$L/events.log \
-      setsid -f nohup bash pull_head_v4.sh "$k" >> "$L/pull_head_${run}_${k}k_rescore.log" 2>&1 < /dev/null)
-    PULLED[$run:$k]=1; log "the puller of the re-score of ${SHORT[$run]} ${k}k (score code $(score_sha))"
+  if [ -n "${RLABS[$run:$k]:-}" ] && [ -z "${PULLED[$run:$k:$c]:-}" ]; then   # a re-score: its puller now, one for each label
+    (cd "$W" && BOX=$B PORT=$P RUN=$run LABEL=$LABEL SHA=$(score_sha) LABELS="$c" SLEEP=240 EVENTS=$L/events.log \
+      setsid -f nohup bash pull_head_v4.sh "$k" >> "$L/pull_head_${run}_${k}k_rescore_$c.log" 2>&1 < /dev/null)
+    PULLED[$run:$k:$c]=1; log "the puller of the re-score of ${SHORT[$run]} ${k}k $c (score code $(score_sha))"
   fi
 }
 start_head() {  # gpu run k
@@ -120,7 +132,27 @@ pull_scores() {  # the puller of the scores of each done head, once, when SCORES
 }
 pick() {  # GPU $1 is free: start the first job
   local g=$1 run k c j
-  if [ -n "$(score_sha)" ]; then   # the extra scores first
+  for j in "${PRIO[@]}"; do   # the items of PRIORITY first, in their order
+    IFS=: read -r kind run k c <<< "$j"
+    if [ "$kind" = head ]; then
+      local q x; q=""
+      for x in "${!QUEUE[@]}"; do [ "${QUEUE[$x]}" = "$run:$k" ] && q=$x; done
+      [ -n "$q" ] && in_s3 "$run" "$k" || continue
+      if start_head "$g" "$run" "$k"; then unset "QUEUE[$q]"; QUEUE=("${QUEUE[@]}"); return 0; fi
+    else
+      [ -n "$(score_sha)" ] || continue
+      { [ -n "${HEADDONE[$run:$k]:-}" ] || [ -n "${RLABS[$run:$k]:-}" ]; } && [ -z "${SCORED[$run:$k:$c]:-}" ] || continue
+      start_score "$g" "$run" "$k" "$c" || continue
+      case " ${LABS[$run]:-} ${RLABS[$run:$k]:-} " in
+        *" $c "*) ;;
+        *) (cd "$W" && BOX=$B PORT=$P RUN=$run LABEL=$LABEL SHA=$(score_sha) LABELS="$c" SLEEP=240 EVENTS=$L/events.log \
+             setsid -f nohup bash pull_head_v4.sh "$k" >> "$L/pull_head_${run}_${k}k_$c.log" 2>&1 < /dev/null)
+           log "the puller of the extra score ${SHORT[$run]} ${k}k $c" ;;
+      esac
+      return 0
+    fi
+  done
+  if [ -n "$(score_sha)" ]; then   # the extra scores
     for j in "${XNAMES[@]}"; do
       IFS=: read -r run k c <<< "$j"
       [ -n "${HEADDONE[$run:$k]:-}" ] && [ -z "${SCORED[$run:$k:$c]:-}" ] || continue
@@ -169,7 +201,7 @@ init_state() {  # a new start: the heads with <k>k.done and the scores with an e
   for run in "${NAMES[@]}"; do globs="$globs $run/heads/*k.done $run/eval/*/*_$sha/end"; done
   for j in "${RNAMES[@]}"; do globs="$globs ${j%:*}/eval/*/*_$sha/end"; done
   for run in "${NAMES[@]}"; do for k in $STOPS; do [ -s "$L/pull_head_${run}_${k}k.log" ] && PULLED[$run:$k]=1; done; done
-  for j in "${RNAMES[@]}"; do [ -s "$L/pull_head_${j%:*}_${j#*:}k_rescore.log" ] && PULLED[$j]=1; done
+  for j in "${RNAMES[@]}"; do for c in ${RLABS[$j]}; do [ -s "$L/pull_head_${j%:*}_${j#*:}k_rescore_$c.log" ] && PULLED[$j:$c]=1; done; done
   while read -r f rest; do
     run=${f%%/*}; [ -n "${KNOWN[$run]:-}" ] || continue
     case $f in
@@ -187,7 +219,7 @@ init_state() {  # a new start: the heads with <k>k.done and the scores with an e
   log "state from the box: heads done ${!HEADDONE[*]}; scores done or running ${!SCORED[*]}; score pullers started ${!PULLED[*]}"
 }
 init_state
-log "start: runs ${NAMES[*]}; extra ${XNAMES[*]}; re-scores ${RNAMES[*]}; score code $(score_sha); head queue ${QUEUE[*]}; busy at the start: ${BUSY[*]}"
+log "start: runs ${NAMES[*]}; priority ${PRIO[*]}; extra ${XNAMES[*]}; re-scores ${RNAMES[*]}; score code $(score_sha); head queue ${QUEUE[*]}; busy at the start: ${BUSY[*]}"
 while [ "${#QUEUE[@]}" -gt 0 ] || [ "${#BUSY[@]}" -gt 0 ] || [ "$(remaining)" -gt 0 ]; do
   for g in 0 1 2 3; do
     if [ -n "${BUSY[$g]:-}" ]; then
