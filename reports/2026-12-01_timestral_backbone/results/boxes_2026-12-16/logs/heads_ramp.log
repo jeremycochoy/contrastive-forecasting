@@ -35,3 +35,35 @@ root@154.7.90.1: Permission denied (publickey).
 2026-12-16T15:31:10Z heads_ramp: the score loop of timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k runs on cf-513aj (GPU 0)
 2026-12-16T15:31:16Z heads_ramp: timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k 20k on aj0: timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k_20k.pth md5 1ea1a1155ee9b46e9a5d7d938aa08988 = its S3 ETag
 2026-12-16T15:33:07Z heads_ramp: EVENT HEAD START rep0 20k on aj0 (cf-513aj GPU 0): 15000 steps of 256 windows of 8192 values; rate near step 300: 11.45 steps/s (steps 271 to 500 of the CSV, 20 s);peak GPU memory to step 500: 10760 of 97887 MiB; to now (759 steps): 11020 MiB; GPU use mean 60.6 % to step 500
+2026-12-16T15:49:31Z heads_ramp: EVENT HEAD END rep1c 10k on al: [ 15000] loss=0.1698  lr=3.57e-08  11.06 steps/s  ETA 0.0h
+2026-12-16T15:49:34Z heads_ramp: the score loop of timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k runs on cf-513al (GPU 0)
+2026-12-16T15:49:36Z heads_ramp: the score loop of timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k runs on cf-513al (GPU 0)
+2026-12-16T15:49:36Z heads_ramp: 2026-12-16T15:49:56Z seed: timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k_20k: the pair on the box in /workspace/cf513/timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k/checkpoints, each ETag = the S3 object
+2026-12-16T15:50:01Z heads_ramp: timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k 20k on al: timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k_20k.pth md5 00f78b77a9e299d0b3f16f093e6690e5 = its S3 ETag
+2026-12-16T15:52:26Z heads_ramp: EVENT HEAD START rep1c 20k on al (cf-513al GPU 0): 15000 steps of 256 windows of 8192 values; rate near step 300: 6.51 steps/s (steps 272 to 500 of the CSV, 35 s);peak GPU memory to step 500: 12005 of 32607 MiB; to now (759 steps): 12267 MiB; GPU use mean 69.0 % to step 500
+2026-12-16T15:52:55Z heads_ramp: EVENT HEAD END rep0 20k on aj0: [ 15000] loss=0.1644  lr=3.57e-08  12.49 steps/s  ETA 0.0h
+2026-12-16T15:53:00Z heads_ramp: timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k 40k on aj0: timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k_40k.pth md5 373fa811545a6d0782e365174a0bd0ba = its S3 ETag
+2026-12-16T15:54:53Z heads_ramp: EVENT HEAD START rep0 40k on aj0 (cf-513aj GPU 0): 15000 steps of 256 windows of 8192 values; rate near step 300: 11.40 steps/s (steps 272 to 500 of the CSV, 20 s);peak GPU memory to step 500: 12069 of 97887 MiB; to now (759 steps): 12395 MiB; GPU use mean 59.6 % to step 500
+2026-12-16T16:09:01Z heads_ramp: timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k 40k on aj1: timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k_40k.pth md5 2b0eb6a7acbcf3d504523dcfad603098 = its S3 ETag
+2026-12-16T16:10:56Z heads_ramp: EVENT HEAD START rep1c 40k on aj1 (cf-513aj GPU 1): 15000 steps of 256 windows of 8192 values; rate near step 300: 11.40 steps/s (steps 272 to 500 of the CSV, 20 s);peak GPU memory to step 500: 10760 of 97887 MiB; to now (759 steps): 11020 MiB; GPU use mean 59.9 % to step 500
+2026-12-16T16:16:50Z heads_ramp: EVENT HEAD END rep0 40k on aj0: [ 15000] loss=0.1609  lr=3.57e-08  12.44 steps/s  ETA 0.0h
+2026-12-16T16:16:55Z heads_ramp: timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k 60k on aj0: timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k_60k.pth md5 e88a7a283c4a7d9a173f51fb3d066b6e = its S3 ETag
+2026-12-16T16:17:42Z heads_ramp: EVENT HEAD END rep1c 20k on al: [ 15000] loss=0.1639  lr=3.57e-08  11.05 steps/s  ETA 0.0h
+2026-12-16T16:17:42Z heads_ramp: 2026-12-16T16:18:05Z seed: timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k_60k: the pair on the box in /workspace/cf513/timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k/checkpoints, each ETag = the S3 object
+2026-12-16T16:18:10Z heads_ramp: timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k 60k on al: timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k_60k.pth md5 76bd30f9aa977642337d70a6e905de90 = its S3 ETag
+2026-12-16T16:18:47Z heads_ramp: EVENT HEAD START rep0 60k on aj0 (cf-513aj GPU 0): 15000 steps of 256 windows of 8192 values; rate near step 300: 11.45 steps/s (steps 271 to 500 of the CSV, 20 s);peak GPU memory to step 500: 10760 of 97887 MiB; to now (759 steps): 12339 MiB; GPU use mean 59.7 % to step 500
+2026-12-16T16:21:04Z heads_ramp: EVENT HEAD START rep1c 60k on al (cf-513al GPU 0): 15000 steps of 256 windows of 8192 values; rate near step 300: 7.63 steps/s (steps 271 to 500 of the CSV, 30 s);peak GPU memory to step 500: 12005 of 32607 MiB; to now (759 steps): 12267 MiB; GPU use mean 81.4 % to step 500
+2026-12-16T16:30:50Z heads_ramp: EVENT HEAD END rep1c 40k on aj1: [ 15000] loss=0.1606  lr=3.57e-08  12.36 steps/s  ETA 0.0h
+2026-12-16T16:30:57Z heads_ramp: timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k 80k on aj1: timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k_80k.pth md5 9f0b7b335ab80eda436a9d02935e9dd6 = its S3 ETag
+2026-12-16T16:32:50Z heads_ramp: EVENT HEAD START rep0 80k on aj1 (cf-513aj GPU 1): 15000 steps of 256 windows of 8192 values; rate near step 300: 11.40 steps/s (steps 272 to 500 of the CSV, 20 s);peak GPU memory to step 500: 10760 of 97887 MiB; to now (759 steps): 11020 MiB; GPU use mean 59.7 % to step 500
+2026-12-16T16:43:39Z heads_ramp: EVENT HEAD END rep0 60k on aj0: [ 15000] loss=0.1595  lr=3.57e-08  12.45 steps/s  ETA 0.0h
+2026-12-16T16:43:45Z heads_ramp: timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k 80k on aj0: timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k_80k.pth md5 98852b3541308aa6c2534ffa6a1734fb = its S3 ETag
+2026-12-16T16:44:35Z heads_ramp: EVENT HEAD END rep1c 60k on al: [ 15000] loss=0.1589  lr=3.57e-08  11.07 steps/s  ETA 0.0h
+2026-12-16T16:45:38Z heads_ramp: EVENT HEAD START rep1c 80k on aj0 (cf-513aj GPU 0): 15000 steps of 256 windows of 8192 values; rate near step 300: 11.40 steps/s (steps 272 to 500 of the CSV, 20 s);peak GPU memory to step 500: 10760 of 97887 MiB; to now (759 steps): 12329 MiB; GPU use mean 59.3 % to step 500
+2026-12-16T16:52:32Z heads_ramp: EVENT HEAD END rep0 80k on aj1: [ 15000] loss=0.1564  lr=3.57e-08  12.39 steps/s  ETA 0.0h
+2026-12-16T16:52:38Z heads_ramp: the score loop of timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k runs on cf-513aj (GPU 0)
+2026-12-16T16:52:38Z heads_ramp: EVENT P2X START phase-2 10k head resumed from its 10k head save on aj1 (cf-513aj GPU 1)
+2026-12-16T17:10:43Z heads_ramp: EVENT HEAD END rep1c 80k on aj0: [ 15000] loss=0.1556  lr=3.57e-08  11.33 steps/s  ETA 0.0h
+2026-12-16T17:11:37Z runner: the score loop of rep1c on cf-513aj moved from GPU 1 to GPU 0 (GPU 0 free, GPU 1 trains the phase-2 head)
+2026-12-16T17:17:11Z heads_ramp: EVENT HEAD END phase 2 10k on aj1: [ 15000] loss=0.1641  lr=3.57e-08  3.48 steps/s  ETA 0.0h
+2026-12-16T17:18:11Z heads_ramp: end: all heads done
