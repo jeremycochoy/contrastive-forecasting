@@ -1,0 +1,19 @@
+2026-12-16T14:01:11Z fast_end_copy timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k: start: wait for the 80k optimizer file on the box
+2026-12-16T14:01:39Z fast_end_copy: started again (the version that copies the 2 _final files)
+2026-12-16T14:01:39Z fast_end_copy timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k: start: wait for the 80k optimizer file on the box
+root@154.7.90.1: Permission denied (publickey).
+root@154.7.90.1: Permission denied (publickey).
+root@154.7.90.1: Permission denied (publickey).
+root@154.7.90.1: Permission denied (publickey).
+root@154.7.90.1: Permission denied (publickey).
+root@154.7.90.1: Permission denied (publickey).
+root@154.7.90.1: Permission denied (publickey).
+root@154.7.90.1: Permission denied (publickey).
+root@154.7.90.1: Permission denied (publickey).
+2026-12-16T16:07:06Z fast_end_copy timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k: the 80k pair is on the box
+2026-12-16T16:07:14Z timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k: timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k_80k.pth: in S3, ETag 98852b3541308aa6c2534ffa6a1734fb = the box file
+2026-12-16T16:07:22Z timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k: timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k_80k_optimizer.pth: in S3, ETag 7358583529e20fed24faf40334616549 = the box file
+2026-12-16T16:07:23Z timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k: timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k_80k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k/ckpt/timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k_75k_optimizer.pth']
+2026-12-16T16:07:31Z timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k: timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k_final.pth: in S3, ETag cdb087e89e2bd7e47aa5cbe841f8e970 = the box file
+2026-12-16T16:07:36Z timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k: timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k_final_optimizer.pth: in S3, ETag 98e3e640444016d928a4f341efe0bffe = the box file
+2026-12-16T16:07:36Z fast_end_copy timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k: the 80k pair and the 2 _final files are in S3

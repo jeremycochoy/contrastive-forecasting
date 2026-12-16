@@ -3,3 +3,5 @@ timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k,10,b4,3c5e53e4,0.85
 timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k,10,b4_c1024,3c5e53e4,0.8871,0.6477,97,0.8493,0.7039,0.9312,0.5966,0.9475,0.5654
 timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k,20,b4,3c5e53e4,0.8302,0.5783,97,0.8115,0.6284,0.8477,0.5231,0.863,0.5143
 timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k,20,b4_c1024,3c5e53e4,0.8609,0.6089,97,0.8249,0.6436,0.9003,0.5764,0.9206,0.5562
+timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k,40,b4,3c5e53e4,0.8269,0.5697,97,0.8108,0.604,0.8419,0.5343,0.8552,0.5213
+timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k,40,b4_c1024,3c5e53e4,0.8632,0.594,97,0.816,0.6089,0.9217,0.5871,0.9368,0.5631

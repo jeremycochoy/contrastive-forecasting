@@ -1,0 +1,3 @@
+cf-513aj GPU 0: did:key:z6Mk8r8udpW7yFsZ9DHtK4sH9DXQnpVvu25TMdzrxLaz19qt
+cf-513aj GPU 1: did:key:z6MkDJ43VpadyPLHJZSbhNXSGaZEbHV8Ka57RfvZYT6Kpxa6
+cf-513al GPU 0: did:key:z6MkFPeXdMtd31Qj5QSjnh1i9FXQLHx62sgTXLSxKc4BS2VP

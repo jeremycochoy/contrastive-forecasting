@@ -33,3 +33,5 @@ The configuration with the largest CRPS ratio (EMA ramp over EMA fixed) at the c
 | m4_yearly/A/short | 3.057 | 0.1748 | 17.5 | 5.491 | 5.201 |
 
 Over the other 96 configurations at the context 8,192 (GM-MASE / GM-CRPS): EMA ramp 0.8258 / 0.5567, EMA fixed 0.8224 / 0.5595, difference +0.0034 / -0.0028.
+
+car_parts/M/short at the context 8,192: CRPS 1.042 (EMA ramp), 3.548 (EMA fixed). Without it, over 96 configurations: EMA ramp 0.8309 / 0.5780, EMA fixed 0.8271 / 0.5567, difference +0.0038 / +0.0213.

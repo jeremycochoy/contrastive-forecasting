@@ -89,6 +89,13 @@ def outliers(run, k, sha, top=1):
     out += ["", f"Over the other {len(rest)} configurations at the context 8,192 (GM-MASE / GM-CRPS): EMA ramp "
             f"{gm(a, 'GM-MASE'):.4f} / {gm(a, 'GM-CRPS'):.4f}, EMA fixed {gm(b, 'GM-MASE'):.4f} / {gm(b, 'GM-CRPS'):.4f}, "
             f"difference {gm(a, 'GM-MASE') - gm(b, 'GM-MASE'):+.4f} / {gm(a, 'GM-CRPS') - gm(b, 'GM-CRPS'):+.4f}."]
+    car = "car_parts/M/short"
+    if car in names:
+        rest = [n for n in names if n != car]
+        out += ["", f"{car} at the context 8,192: CRPS {float(a[car][cols['GM-CRPS']]):.4g} (EMA ramp), "
+                f"{float(b[car][cols['GM-CRPS']]):.4g} (EMA fixed). Without it, over {len(rest)} configurations: EMA ramp "
+                f"{gm(a, 'GM-MASE'):.4f} / {gm(a, 'GM-CRPS'):.4f}, EMA fixed {gm(b, 'GM-MASE'):.4f} / {gm(b, 'GM-CRPS'):.4f}, "
+                f"difference {gm(a, 'GM-MASE') - gm(b, 'GM-MASE'):+.4f} / {gm(a, 'GM-CRPS') - gm(b, 'GM-CRPS'):+.4f}."]
     return out
 
 
