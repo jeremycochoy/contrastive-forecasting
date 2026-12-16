@@ -45,3 +45,14 @@ cf-513v (vast 65868624, 1x RTX 5090, South Korea, 0.521 USD/h, kept by the user 
              box_archive/cf-513v_2026-12-16/ on elisa (151 files), s3_complete_check.py COMPLETE for its 5 run folders,
              after 3 optimizer files went to S3 again (logs/v_s3_copy_*.log).
   10:15      destroyed by the orchestrator (its token files deleted first).
+  12:55:15   the copy of GiftEvalPretrain ended: 925 GB in 72 min, 160 MB/s in the mean.
+  12:58:46   READY: 6,370 of 6,370 files with the sha256 of the Hub (2.2 min), the head stream = the Hub stream (3 batches).
+  12:40-13:09  no head (the credit plan of the orchestrator, 12:35 UTC: cf-513ak stays only if the credit grows).
+  13:10:53   the rep0 10k head (heads_ramp.sh): 11.1 steps/s, peak 10,956 MiB, end 13:34:46. Its 2 scores: 13:36 to 13:45.
+  13:46      no new head (the credit did not grow: 10.77 USD at 13:43 UTC). The final check (logs/ak_final_check.log): the
+             head final and its optimizer file and the 5k and 10k head saves in S3, the 2 eval folders on elisa and in S3,
+             s3_complete_check.py COMPLETE, all small files in box_archive/cf-513ak_2026-12-16/ on elisa.
+
+The test of a head beside a trainer (cf-513aj, 12:13 to 12:18 UTC, logs/heads_ramp_test.log): the rep0 10k head on GPU 0
+  beside the rep0 trainer. The trainer fell from 5.88 to 2.85 steps/s (48 % of its speed, the rule of the orchestrator:
+  80 %). The runner stopped the head after 1,000 steps. Its files are in heads_test_beside/ of the run folder on the box.

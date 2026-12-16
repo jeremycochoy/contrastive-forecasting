@@ -3,7 +3,7 @@
 # the orchestrator). Each stop (10k, 20k, 40k, 60k, 80k of each run) gets the head of the width-192 run (train_head.py of
 # code_3c5e53e4 through follow_heads.sh: --covariates --data-root /workspace/gift --schedule linear --steps 15000,
 # resblock, the default seed, 256 rows of 8,192 values) and 2 scores (score.env: 8,192 and 1,024). The workers:
-#   ak   cf-513ak (1x RTX 5090), from READY_cf-513ak (its local copy checked);
+#   ak   cf-513ak (1x RTX 5090), from READY_cf-513ak (its local copy checked), with no file logs/HOLD_cf-513ak;
 #   aj0  GPU 0 of cf-513aj, after the end of the trainer of the run without L_rep (a head beside a trainer at 97 % GPU use
 #        slows the trainer below 80 % of its speed);
 #   aj1  GPU 1 of cf-513aj, after the end of the trainer of the run with L_rep.
@@ -32,7 +32,7 @@ xb() { local b=$1 p=$2; shift 2; timeout "${T:-120}" ssh -n $O -p "$p" "$b" "$@"
 short() { case $1 in $R0) echo "rep0";; $R1) echo "rep1c";; *) echo "phase 2";; esac; }
 available() {  # 0 when the worker may take a head
   case $1 in
-    ak) [ -s "$L/READY_cf-513ak" ] ;;
+    ak) [ -s "$L/READY_cf-513ak" ] && [ ! -e "$L/HOLD_cf-513ak" ] ;;   # HOLD: the credit plan of the orchestrator (12:35 UTC)
     aj0) [ -n "${READY_RUN[$R0]:-}" ] || { [ "$(xb $AJ $AJP "grep -c 'stop file, end' $H/$R0/logs/supervise.log 2> /dev/null")" -ge 1 ] 2> /dev/null && READY_RUN[$R0]=1; } ;;
     aj1) [ -n "${READY_RUN[$R1]:-}" ] || { [ "$(xb $AJ $AJP "grep -c 'stop file, end' $H/$R1/logs/supervise.log 2> /dev/null")" -ge 1 ] 2> /dev/null && READY_RUN[$R1]=1; } ;;
   esac

@@ -1,0 +1,5 @@
+2026-12-16T11:46:22Z setup_ak: start
+2026-12-16T11:46:27Z setup_ak: code_3c5e53e4: 2026-12-16T11:46:09Z code_s3_parallel rc 0
+2026-12-16T11:51:56Z setup_ak: setup_box.sh done: 2026-12-16T11:51:56Z cf-513ak: setup_box.sh rc 0: 2026-12-16T11:51:56Z setup_box end: /workspace/cf513/setup_done_timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k written
+2026-12-16T11:52:07Z setup_ak: /workspace/cf513/timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k md5 match e269c77048583669554732ad96c552ac
+2026-12-16T11:52:24Z setup_ak: end: the check folder /workspace/stage2_check

@@ -1,0 +1,4 @@
+2026-12-16T11:46:22Z ready_ak: start: wait for the check folder and the end of the copy
+2026-12-16T12:56:20Z ready_ak: copy: 2026-12-16T12:55:15Z copy: end: rc 0, 925 GB in 72 min, 160 MB/s in the mean
+2026-12-16T12:58:39Z ready_ak: the check of the copy: PASS (3. files with the sha256 of the Hub: 6370 of 6370. Other: none. 2.2 min, 7045 MB/s with 12 workers)
+2026-12-16T12:58:46Z ready_ak: READY: the head stream of the local copy = the Hub stream (3 batches)

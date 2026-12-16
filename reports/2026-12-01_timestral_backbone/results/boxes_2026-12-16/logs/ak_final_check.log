@@ -1,0 +1,13 @@
+2026-12-16T13:46:33Z
+killed score_loop 159203
+killed score_loop 159231
+no head or score job on cf-513ak
+timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k 10k: 10 files in S3 with the md5 of elisa
+10k: timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k_10k_resblock_final.pth: in S3, ETag 3c0d3b16804784708c91be20a7876805 = the box file
+10k: timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k_10k_resblock_final_optimizer.pth: in S3, ETag e85ee35512b49cbf271c394c12eb2a80 = the box file
+10k: the elisa copy of timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k_10k_resblock_final.pth: same md5
+timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k: heads of 10: COMPLETE
+pull of /workspace/cf513: 43 files
+pull of /workspace/stage2_check: 3 files
+pull of /workspace/logs: 1 files
+timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k: COMPLETE
