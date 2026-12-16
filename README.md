@@ -221,7 +221,8 @@ Each flag below turns one block of our model on again. The table gives the value
 |---|---|---|---|
 | `--query-tokens` | off | The forecaster reads the latents h, then one query token (a learned vector) for each patch. The query token of patch p forecasts the latent of p from the patches before its forecast block. In training, random blocks of 1 to `--forecast-block` patches tile each window, as in Timestral. One pooled term of each loss reads all the query tokens. Without the flag, the forecaster rolls out as ours | `python3 train.py --arch timestral --query-tokens` |
 | `--forecast-block` | 12.5 % of the patches of `--window`: 8 (1,024 values), 32 (4,096 values) | With `--query-tokens`: the longest forecast block, in patches. The length of each block is uniform from 1 to this value. 12.5 % is the share of Timestral (32 of 256 patches) | `python3 train.py --arch timestral --query-tokens --forecast-block 4` |
-| `--window` | 1024 | The values of a training row, in patches of 16. It sets the real rows, the synthetic rows and the window of the backbone. A shorter series gets zeros on its left. The head and the score read the window of the backbone | `python3 train.py --arch timestral --query-tokens --window 4096` |
+| `--window` | 1024 | The values of a training row, in patches of `--patch` values. It sets the real rows, the synthetic rows and the window of the backbone. A shorter series gets zeros on its left. The head and the score read the window of the backbone | `python3 train.py --arch timestral --query-tokens --window 4096` |
+| `--patch` | 16 | The values of a patch. 32 needs `--arch timestral`: a row of 8,192 values then has 256 patches, as in Timestral (512 with 16). The save keeps it, and the head and the score read it from the save. `--window` must be a multiple of it, and the default `--forecast-block` follows the patches of the window (32 of 256 at 8,192 values). An `--init-from` save must have the same patch | `python3 train.py --arch timestral --query-tokens --window 8192 --patch 32` |
 | `--covariates` | off | Each GiftEvalPretrain draw is one series: its target rows and its past covariate rows. The variate attention reads the rows of a series. See [The covariates](#the-covariates) | `python3 train.py --arch timestral --query-tokens --covariates` |
 | `--norm ewma` | `timestral` | our EWMA normaliser in place of the input block | `python3 train.py --arch timestral --norm ewma` |
 | `--patch-embedding gru` | `timestral` | our GRU patch encoder, with its LayerNorm. It reads the values of a patch, without flags | `python3 train.py --arch timestral --patch-embedding gru` |
@@ -275,7 +276,7 @@ The limits:
   fp32 rounding. Also, `negatives_f` + `negatives_h` = `l_floor` + `gap_negatives`. With
   `--representation-pair false`, `gap_latent` is 0. `cos_latent` stays: it is the cosine of the pair
   that the fraction does not read.
-- `--window` is a multiple of 16, with 2 patches or more. A value other than 1,024 needs
+- `--window` is a multiple of `--patch` (16 or 32), with 2 patches or more. A value other than 1,024 needs
   `--arch timestral`: a save of our backbone does not hold its window.
 - With `--window`, the synthetic rows keep their shape over the longer row, as in
   timestral-reproduction. The fork of a forked ARMA pair is in [window / 4, 3 window / 4]. The

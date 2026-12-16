@@ -131,8 +131,9 @@ class MeanStdNorm(nn.Module):
     context of each window, which ends at ``context_end``. No value after the context enters
     them (the mean/std scaling of Moirai 1.0, in float64)."""
 
-    def __init__(self):
+    def __init__(self, patch_size=16):
         super().__init__()
+        self.patch_size = patch_size   # the patch of the backbone, which the head reads
         self.register_buffer("mean_std_scaling", torch.ones((), dtype=torch.bool))
         self.register_buffer("leading_zero_pad", torch.ones((), dtype=torch.bool))
         self.mean = self.stdev = self.pad_mask = None
@@ -396,7 +397,7 @@ class Backbone(nn.Module):
         if value_quantiles:
             self.value_heads = nn.ModuleDict(
                 {str(p): nn.Linear(width, value_quantiles * p) for p in self.patch_sizes})
-        self.rev_norm = EWMNorm(patch_size=patch) if norm == "ewma" else MeanStdNorm()
+        self.rev_norm = EWMNorm(patch_size=patch) if norm == "ewma" else MeanStdNorm(patch)
         self.freq_embedding = LabelEmbedding(n_freqs, label_dim)
         self.seasonality_embedding = LabelEmbedding(n_seasonalities, label_dim)
         make = {"gru": GRUEncoder, "timesfm": TimesFMEncoder}[patch_embedding]

@@ -54,7 +54,7 @@ import data
 import loss as L
 import model as M
 import timestral_blocks as TB
-from train_head import P, Q, ResBlockHead, load_head
+from train_head import Q, ResBlockHead, load_head
 
 warnings.filterwarnings("ignore", category=FutureWarning)   # pandas: the old frequency names
 
@@ -132,7 +132,7 @@ def parse_args(argv=None):
     p.add_argument("--data", default=os.environ.get("GIFT_EVAL"),
                    help="the GIFT-Eval data (default: $GIFT_EVAL)")
     p.add_argument("--context", type=int,
-                   help="B4: the values that the backbone reads before a forecast, a multiple of 16 up to the training "
+                   help="B4: the values that the backbone reads before a forecast, a multiple of its patch (16 or 32) up to the training "
                         "window of the backbone (default: that window, 1024 or the --window of a Timestral backbone)")
     p.add_argument("--mode", choices=("univariate", "multivariate"), default="univariate",
                    help="univariate (the default): each variate is a series of its own, with no covariate. "
@@ -255,15 +255,15 @@ class Forecaster:
 
     def __init__(self, backbone, head, horizon, freq, device, context=None, rows=0):
         self.backbone, self.head, self.horizon, self.device = backbone, head, horizon, device
-        self.context = context or backbone.window * P
+        self.context = context or backbone.window * backbone.W
         self.labels = data.freq_labels(freq)
         self.levels = LEVELS if head is None else list(head.levels)
         self.rows = rows   # --mode multivariate: the rows of a series (its variates and covariates), else 0
         if head is None:
             self.size, self.batch = M.INFERENCE_SIZE[M.frequency_class(freq)], 1
         else:
-            n_ctx = self.context // P
-            self.steps = math.ceil(horizon / P)
+            n_ctx = self.context // backbone.W
+            self.steps = math.ceil(horizon / backbone.W)
             self.batch = max(1, min(FORECAST_BATCH,
                                     2 * FORECAST_BATCH * n_ctx // (n_ctx + self.steps)) // max(rows, 1))
 
@@ -328,7 +328,7 @@ class Forecaster:
         backbone, (n, T_raw, _) = self.backbone, x.shape
         norm = backbone.rev_norm
         x_norm = norm(x, T_raw) if isinstance(norm, M.MeanStdNorm) else norm(x)
-        pad = M.patch_padding(norm.pad_mask, P)
+        pad = M.patch_padding(norm.pad_mask, backbone.W)
         h = encode(backbone, backbone.inputs(x_norm, *self.ids(n), pad=norm.pad_mask), pad, series)
         real = ~pad[:, :, 0]
         seq = torch.cat([h, roll_out(backbone, h, real, self.steps, series)], dim=1)
@@ -411,9 +411,11 @@ def main(argv=None):
         raise SystemExit("this backbone has no value head: give --head")
     if args.context is not None and head is None:
         raise SystemExit("--context needs --head: the value heads of the Moirai-style model read their 1,024 values")
-    if args.context is not None and (args.context % P or not 0 < args.context <= backbone.window * P):
-        raise SystemExit(f"--context: a multiple of {P} values, 1 to {backbone.window} patches (the training window of "
-                         "the backbone)")
+    if head is not None and head.patch != backbone.W:
+        raise SystemExit(f"the head gives patches of {head.patch} values, the backbone reads patches of {backbone.W}")
+    if args.context is not None and (args.context % backbone.W or not 0 < args.context <= backbone.window * backbone.W):
+        raise SystemExit(f"--context: a multiple of {backbone.W} values (the patch), 1 to {backbone.window} patches (the "
+                         "training window of the backbone)")
     joint = args.mode == "multivariate"
     if joint and (head is None or not (isinstance(backbone, M.TimestralBackbone) and backbone.query_tokens)):
         raise SystemExit("--mode multivariate needs --head and a Timestral backbone with the query tokens")
@@ -423,7 +425,7 @@ def main(argv=None):
     os.environ["GIFT_EVAL"] = args.data   # the library reads its folder from this variable
     fast_gluonts()
     os.makedirs(args.out, exist_ok=True)
-    check_context(args.out, args.context or backbone.window * P, args.resume, args.mode)
+    check_context(args.out, args.context or backbone.window * backbone.W, args.resume, args.mode)
     path = os.path.join(args.out, "all_results.csv")
     scores = read_scores(path) if args.resume and os.path.exists(path) else {}
     with open(path, "a" if scores else "w", newline="") as f:

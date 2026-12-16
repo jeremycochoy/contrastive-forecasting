@@ -54,7 +54,7 @@ TIMESTRAL_FLAGS = ("query_tokens", "forecast_block", "qk_norm", "attn_out_norm",
 # weight of one horizon (40 x L_align, 4 x the joint loss): thus the loss keeps the size of the loss of
 # our forecaster.
 FORECAST_PART, POOLED_WEIGHT = 8, 4.0
-PATCH = 16                  # the values of a patch
+PATCH = 16                  # the values of a patch: the default of --patch
 HORIZONS = 4                # our forecaster: the patches ahead that the loss forecasts
 # The recipe of each loss. A flag on the command line wins over the value of the recipe. These
 # values are not flags: the precision of the attention, the feed-forward net and the convolution,
@@ -109,7 +109,10 @@ def parse_args(argv=None):
                    help="--query-tokens: the longest forecast block, in patches, 1 to the patches of --window - 1. "
                         "Default: 12.5 %% of the patches of the window (8 of 64, 32 of 256)")
     p.add_argument("--window", type=int, default=data.WINDOW,
-                   help="the values of a row, a multiple of 16 (1024). Another value needs --arch timestral")
+                   help="the values of a row, a multiple of --patch (1024). Another value needs --arch timestral")
+    p.add_argument("--patch", type=int, default=PATCH, choices=(16, 32),
+                   help="the values of a patch (16). 32 needs --arch timestral: a row of 8,192 values then has 256 "
+                        "patches, as in Timestral. A save keeps it, and the head and the score read it")
     p.add_argument("--width", type=int)
     p.add_argument("--encoder-layers", type=int)
     p.add_argument("--forecaster-layers", type=int)
@@ -222,10 +225,12 @@ def parse_args(argv=None):
     given = ["--" + k.replace("_", "-") for k in TIMESTRAL_FLAGS
              if getattr(a, k) is not None and getattr(a, k) is not False]
     horizon_flags = [f"--{k.replace('_', '-')}" for k in ("horizons", "horizon_weights") if getattr(a, k) is not None]
-    if a.window % PATCH or a.window < 2 * PATCH:
-        p.error(f"--window: a multiple of {PATCH} values, with 2 patches or more")
+    if a.patch != PATCH and a.arch != "timestral":
+        p.error(f"--patch {a.patch} needs --arch timestral")
+    if a.window % a.patch or a.window < 2 * a.patch:
+        p.error(f"--window: a multiple of {a.patch} values (--patch), with 2 patches or more")
     for preset in (ARCHS[a.arch], LOSSES[a.loss], MIXES[a.mix], DEFAULTS,
-                   dict(horizons=HORIZONS, forecast_block=max(1, a.window // PATCH // FORECAST_PART))):
+                   dict(horizons=HORIZONS, forecast_block=max(1, a.window // a.patch // FORECAST_PART))):
         for k, v in preset.items():
             if getattr(a, k, None) is None:
                 setattr(a, k, v)
@@ -318,7 +323,7 @@ def check_query_tokens(p, a, given, horizon_flags):
         if "--forecast-block" in given:
             p.error("--forecast-block needs --query-tokens")
         return
-    window = a.window // PATCH
+    window = a.window // a.patch
     if not 1 <= a.forecast_block < window:
         p.error(f"--forecast-block: 1 to {window - 1} patches. A pass of the score reads {window} - K latents")
     if horizon_flags:
@@ -759,7 +764,7 @@ def build(args, device):
         config.update(arch="timestral", labels=args.time_scale_embedding == "learned",
                       query_tokens=args.query_tokens, block_size=args.forecast_block, qk_norm=args.qk_norm,
                       attn_out_norm=args.attn_out_norm, block_norm=args.block_norm, ffn=args.ffn,
-                      window=args.window // PATCH)   # the patches of a training window
+                      patch=args.patch, window=args.window // args.patch)   # the patches of a training window
     model = M.build_backbone(**config)
     mults = M.mup_setup(model, config, **MUP) if args.mup else {}
     if args.teacher:
@@ -872,7 +877,7 @@ def model_flags(state):
              "mup": any(k.endswith("_scale") for k in state), **M.config_of(state)}
     flags["labels"] = "learned" if flags["labels"] else "zero"
     if "window" in flags:
-        flags["window"] *= PATCH        # M.config_of counts patches
+        flags["window"] *= flags.get("patch", PATCH)   # M.config_of counts patches
     return {RENAMED_FLAGS.get(k, k).replace("_", "-"): str(v).lower() for k, v in flags.items()}
 
 

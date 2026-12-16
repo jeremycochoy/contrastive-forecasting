@@ -38,7 +38,8 @@ CASES = {"default": [], "query tokens": ["--query-tokens"], "contrastive": ["--l
          "4 blocks": ["--encoder-layers", "2", "--forecaster-layers", "2", "--query-tokens", "--dropout", "0.1"],
          "norm ewma": ["--norm", "ewma"], "gru": ["--patch-embedding", "gru"],
          "time scale": ["--time-scale-embedding", "learned"], "sphere": ["--latent-sphere", "true", "--query-tokens"],
-         "our layer": OUR_LAYER, "dropkey": ["--dropkey", "0.7"], "mup": ["--mup", "true", "--query-tokens"]}
+         "our layer": OUR_LAYER, "dropkey": ["--dropkey", "0.7"], "mup": ["--mup", "true", "--query-tokens"],
+         "patch 32": ["--patch", "32"], "patch 32 query tokens": ["--patch", "32", "--query-tokens"]}
 HORIZON = 160   # 10 patches: 2 passes of query tokens (8 + 2), and more latents than the window of 64 holds
 
 
@@ -69,9 +70,11 @@ def test_train_head_score(case, tmp_path):
     assert all(math.isfinite(float(r["loss"])) for r in head_losses)
     backbone = M.load_backbone(backbone_path)
     assert isinstance(backbone, M.TimestralBackbone) and backbone.query_tokens == ("--query-tokens" in CASES[case])
+    assert backbone.W == (32 if "--patch" in CASES[case] else 16) and backbone.window * backbone.W == 1024
     if backbone.query_tokens:   # one term: each query token at the weight 1
         assert list(head_losses[0]) == ["step", "loss", "hf_rows_consumed"]
     head = train_head.load_head(str(tmp_path / "h_final.pth"), backbone.width)
+    assert head.patch == backbone.W   # the head gives the values of the patches of its backbone
     forecaster = score.Forecaster(backbone, head, HORIZON, "H", torch.device("cpu"))
     out = forecaster.b4(contexts())
     assert out.shape == (2, len(TB.QUANTILES), HORIZON, 1) and np.isfinite(out).all()
@@ -436,3 +439,15 @@ def test_the_parts_of_the_losses_csv_add_up_to_l_joint(flags, tmp_path):
         assert math.isclose(sides, parts[0] + parts[3], rel_tol=1e-6, abs_tol=1e-6)
         if "--ema-tau" in flags:
             assert parts[2] == 0.0 and abs(float(r["cos_latent"]) - 1) < 1e-5
+
+
+def test_patch_32_needs_the_timestral_arch(capsys):
+    with pytest.raises(SystemExit):
+        train.main(["--patch", "32", "--device", "cpu", "--steps", "1"] + CORPUS)
+    assert "--patch 32 needs --arch timestral" in capsys.readouterr().err
+
+
+def test_a_window_must_hold_whole_patches_of_32_values(capsys):
+    with pytest.raises(SystemExit):
+        train.main(TINY + ["--patch", "32", "--window", "1040"])
+    assert "a multiple of 32 values" in capsys.readouterr().err
