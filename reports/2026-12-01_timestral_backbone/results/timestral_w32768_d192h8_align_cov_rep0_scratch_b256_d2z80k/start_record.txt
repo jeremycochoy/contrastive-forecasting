@@ -1,0 +1,27 @@
+The start of timestral_w32768_d192h8_align_cov_rep0_scratch_b256_d2z80k (cf#513, Task B of run_phase2_stops_brief.md) on cf-513aj, 2026-12-16
+
+The words of the user (UTC, 2026-12-16 09:26:20): "please train the same models as Phase 2, but from scratch, at window 32k,
+  batch size 256. with horizon 80k yes. Score every checkpoint like usual. stop if it clearly diverge."
+The run: the flags of phase 2 (timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k) with no --init-from and with
+  --batch-size 256 (run_folder/run.env). Each step has 212 real + 8 forked ARMA + 16 composite + 20 crossfade rows of
+  32,768 values. D2Z: learning rate 1e-3, warmup 10,000 steps, linear decay to 0 at step 80,000. The stream reads the
+  local copy /workspace/gift (--data-root).
+The code: /workspace/cf513/code_3c5e53e4 (the code of phase 2), md5 of the tree 63cd5981... on elisa and on the box.
+The box: cf-513aj (vast 66187374, 2x RTX PRO 6000 Blackwell Workstation Edition, 97,887 MiB each). The trainer runs on
+  GPU 0 (CUDA_VISIBLE_DEVICES=0 in its environment; nvidia-smi of GPU 0 lists its PID). GPU 1 runs the heads and the scores.
+The local copy: 925 GB in 52 min (09:32:51 to 10:25:33 UTC); 6,370 of 6,370 files with the size and the sha256 of the Hub;
+  the first 3 batches of the head stream from the local copy have the md5 of the Hub stream (10:31:38 UTC).
+The start: 10:31:59 UTC (supervise.sh: a new run). The first batch has 160 target rows, 52 past covariate rows and 0
+  padding rows of the 212 GiftEvalPretrain rows.
+The first 600 steps (train_sampler.sh: nvidia-smi of GPU 0 each second, the rows of the losses CSV each 5 s;
+  first_steps.py): 1.436 steps/s near step 300 (696 ms a step, steps 280 to 359), 1.397 steps/s from step 160 to step
+  600. train.log: 896 ms a step at step 200 (with the compile), 718 and 722 ms at steps 400 and 600. The data wait: the
+  GPU is in use at 98.8 % in the mean from step 160 to step 600 (313 of 314 samples at 90 % or more, the lowest 87 %),
+  so the data does not make a step wait. The CPU use of the trainer process: 143 % of one CPU. Peak GPU memory:
+  68,728 of 97,887 MiB. The phase-2 10k head trained on GPU 1 at the same time.
+The saves: each 5k. stop_at.sh ends the trainer after the 80k save. The elisa puller copies each save to S3, with the
+  optimizer files of the stops 10, 20, 40, 60 and 80 and of the newest save.
+Times: at 1.40 steps/s, the 10k save near 12:31 UTC and the 80k save near 02:20 UTC on 2026-12-17.
+The stop rule (the user: "stop if it clearly diverge"): watch_b.sh each 10 min (a NaN or an inf in the loss, a loss that
+  grows with no end, an EMERGENCY save), and at 60k the stop rule of the report (a full-context GM-MASE more than
+  0.0186 above the best earlier stop). Then the trainer stops right after its next save.

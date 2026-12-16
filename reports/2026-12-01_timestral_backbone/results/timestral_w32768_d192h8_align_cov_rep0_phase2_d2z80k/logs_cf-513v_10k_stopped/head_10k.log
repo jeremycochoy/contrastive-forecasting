@@ -1,0 +1,3 @@
+head_lookahead: 4 chunks in flight for each large family, 32 read threads
+timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_10k_resblock: resblock head, 4,196,320 parameters, 15000 steps of 256 windows of 32768 values, schedule linear
+[   500] loss=0.2203  lr=0.000249  0.45 steps/s  ETA 9.0h

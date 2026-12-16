@@ -1,0 +1,8 @@
+2026-12-16T09:38:41Z start: the tar of code_3c5e53e4 to root@154.7.90.1 -p 41198
+2026-12-16T09:46:28Z copy_code_s3: the tar (663 MB) in S3 in 111 s (5.95 MB/s)
+2026-12-16T09:48:35Z copy_code_s3: stopped by the runner: one curl from S3 got about 170 KB/s (the copy of GiftEvalPretrain fills the link of the box); a download in 32 parallel ranges takes its place
+FAIL: the tar on the box: exit code 0, not the bytes of S3
+2026-12-16T09:50:39Z code_s3_parallel rc 0
+2026-12-16T09:52:14Z code_s3_parallel: the tar on the box in 5 s (32 ranges), md5 a767f3d621ad054f72bf8c150646d476 = the elisa tar (S3 ETag 2ef06cd555d6a420357b8a35da4b30b7-40)
+2026-12-16T09:52:24Z code_s3_parallel: md5 of the tree: elisa 63cd59811f35088efeacd663b7c6e259 box 63cd59811f35088efeacd663b7c6e259 MATCH
+2026-12-16T09:52:24Z code_s3_parallel rc 0

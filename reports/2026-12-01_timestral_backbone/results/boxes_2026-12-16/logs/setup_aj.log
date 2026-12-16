@@ -1,0 +1,6 @@
+2026-12-16T09:38:39Z setup_aj: start
+2026-12-16T09:44:16Z setup_aj: stopped by the runner at the tar of code_3c5e53e4 (about 70 KB/s from elisa to cf-513aj): the code goes through S3 (copy_code_s3.sh)
+2026-12-16T09:52:30Z setup_aj: start
+2026-12-16T09:52:32Z setup_aj: code_3c5e53e4: 2026-12-16T09:52:24Z code_s3_parallel rc 0
+2026-12-16T09:56:38Z setup_aj: setup_box.sh done: 2026-12-16T09:56:38Z cf-513aj: setup_box.sh rc 0: 2026-12-16T09:56:38Z setup_box end: /workspace/cf513/setup_done_timestral_w32768_d192h8_align_cov_rep0_scratch_b256_d2z80k written
+2026-12-16T09:56:47Z setup_aj: end: the check folder /workspace/stage2_check

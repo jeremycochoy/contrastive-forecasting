@@ -1,0 +1,13 @@
+2026-12-16T09:38:59Z start: the 10k stop of timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k from cf-513v, a poll each 300 s
+2026-12-16T09:39:27Z poll: head final in S3: no, scores of 10k on elisa: 0 of 3, 
+2026-12-16T09:40:53Z the puller pull_head_box_v2.sh 10 (PID 2738980) stopped: pull_head_v3.sh 10 takes its place (the head final and its optimizer file to S3, the 97-row check)
+2026-12-16T09:40:53Z start: the 10k stop of timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k from cf-513v, a poll each 300 s, score labels 'b4 b4_c8192 b4_c1024'
+2026-12-16T09:41:22Z poll: head final and its optimizer file in S3: no, scores of 10k on elisa: 0 of 3, 
+2026-12-16T09:46:50Z poll: head final and its optimizer file in S3: no, scores of 10k on elisa: 0 of 3, 
+2026-12-16T09:47:01Z the runner stopped pull_head_v3.sh 10 (PID 2743592) and starts it again: the new version writes an event line at its end
+2026-12-16T09:47:01Z start: the 10k stop of timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k from cf-513v, a poll each 300 s, score labels 'b4 b4_c8192 b4_c1024'
+2026-12-16T09:47:30Z poll: head final and its optimizer file in S3: no, scores of 10k on elisa: 0 of 3, 
+2026-12-16T09:52:58Z poll: head final and its optimizer file in S3: no, scores of 10k on elisa: 0 of 3, 
+2026-12-16T09:58:27Z poll: head final and its optimizer file in S3: no, scores of 10k on elisa: 0 of 3, [   500] loss=0.2203  lr=0.000249  0.45 steps/s  ETA 9.0h
+2026-12-16T10:03:57Z poll: head final and its optimizer file in S3: no, scores of 10k on elisa: 0 of 3, [   500] loss=0.2203  lr=0.000249  0.45 steps/s  ETA 9.0h
+2026-12-16T10:04:45Z the puller stopped by the runner: the 10k head moves to cf-513aj
