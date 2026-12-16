@@ -1,10 +1,17 @@
-"""Draw the batch of data_check_box.py (cf#513): the real, composite and crossfade rows of the first
-batch of the loader of the run, and the mixup of that batch, at 2 scales.
+"""Draw the batch of data_check_box.py (cf#513): the rows of each kind of the first batch of the loader
+of a run, and the mixup of that batch.
 
-Each kind has 2 lines of 6 panels, spread over the rows of the kind. A mixup panel shows the blended
-row (dark) and its 2 parents (gray): row i and its partner idx[i], with the weight a of the blend.
-The values are those of the loader, before the sign flip and the normalisation.
-Output: <out>/data_check.png (the 1,024 values).
+Each kind has 2 lines of 6 panels, spread over the rows of the kind. A kind with less than 12 rows
+shows each of its rows once. A mixup panel shows the blended row (dark) and its 2 parents (gray):
+row i and its partner idx[i], with the weight a of the blend. Each panel shows all the values of its
+row, those of the loader, before the sign flip and the normalisation. A title has "(all 0)" when
+each value of its row is 0 (channel 0): after the row number, or at the end of the title of a mixup
+panel, for the blended row.
+The .pt file of a run with --covariates has the roles of the rows: the figure then shows the real
+target rows and the past covariate rows as 2 kinds, with the series id of each, so that a reader can
+match a covariate to its target. It does not show the padding rows (no value).
+Output: <out>/data_check.png (the .pt of run 1, window 1,024, no --covariates), or
+<out>/data_check_w8192_d192h8.png (the .pt of --covariates, the loader of the 3 width-192 runs).
     python3 data_check_plot.py <file.pt> <out folder>
 """
 import sys
@@ -16,42 +23,68 @@ import matplotlib.pyplot as plt  # noqa: E402
 import torch  # noqa: E402
 
 COLUMNS, LINES = 6, 2
-SPANS = {"data_check.png": (0, 1024)}
-# The categorical slots 1 to 3 of the reference palette (validated, all pairs, light mode). Each
-# panel title names its kind, so the color is not the only key.
-HUES = {"real": "#257de0", "composite": "#f47230", "cross": "#00b894"}
-NAMES = {"real": "real", "composite": "composite", "cross": "crossfade", "mixup": "mixup"}
+# The figure of each .pt (file name, suptitle). The .pt of --covariates has the roles of the rows.
+FIGURES = {False: ("data_check.png",
+                   "First batch of the window-1,024 loader (L_align, horizons 1 to 4), by row type"),
+           True: ("data_check_w8192_d192h8.png",
+                  "First batch of the loader of the 3 width-192 runs (window 8,192, covariates), by row type")}
+# The categorical slots 1, 8, 7, 2 and 3 of the reference palette. In the order of the lines of the
+# figure, each 2 adjacent kinds pass the CVD and normal-vision checks of the validator (light mode).
+# Slots 1 to 3 also pass on all pairs. Each panel title names its kind, so the color is not the only key.
+HUES = {"real": "#257de0", "real target": "#257de0", "real covariate": "#ec4647", "arma": "#6a4ce2",
+        "composite": "#f47230", "cross": "#00b894"}
+NAMES = {"real": "real", "real target": "real target", "real covariate": "covariate", "arma": "ARMA",
+         "composite": "composite", "cross": "crossfade", "mixup": "mixup"}
 INK, MUTED, PARENT = "#191919", "#666666", "#9c9c9c"
+TITLE_BAND = 0.35   # inches above the panels, for the suptitle
 
 
-def panels(kinds):
-    """[(kind, row)]: 2 lines of 6 rows for each kind, spread over the rows of the kind, then 2
-    lines of 6 mixup rows spread over the batch."""
-    out, start, total = [], 0, sum(n for _, n in kinds)
-    count = COLUMNS * LINES
-    for kind, n in kinds:
-        out += [(kind, start + i * n // count) for i in range(count)]
-        start += n
-    return out + [("mixup", i * total // count) for i in range(count)]
+def panels(d):
+    """[(kind, row) or None]: 2 lines of 6 rows for each kind, spread over the rows of the kind (each
+    row once for a kind with less than 12 rows), then 2 lines of 6 mixup rows spread over the batch.
+    Each kind starts a line. None fills the rest of its last line."""
+    parts = d.get("parts")
+    if parts is None:   # no --covariates: the kinds are blocks of rows, in the order of the batch
+        parts, start = [], 0
+        for kind, n in d["kinds"]:
+            parts.append((kind, list(range(start, start + n))))
+            start += n
+    total = sum(n for _, n in d["kinds"])
+    count, out = COLUMNS * LINES, []
+    for kind, rows in [(k, r) for k, r in parts if k != "real padding"] + [("mixup", list(range(total)))]:
+        n = len(rows)
+        picked = rows if n <= count else [rows[i * n // count] for i in range(count)]
+        out += [(kind, row) for row in picked] + [None] * (-len(picked) % COLUMNS)
+    return out
 
 
-def draw(d, path, span):
-    order = panels(d["kinds"])
+def flat(values, row):
+    """The mark of a row with each value 0 (channel 0)."""
+    return " (all 0)" if bool((values[row, :, 0] == 0).all()) else ""
+
+
+def draw(d, path, suptitle):
+    order = panels(d)
     lines = len(order) // COLUMNS
     fig, axes = plt.subplots(lines, COLUMNS, figsize=(3.0 * COLUMNS, 1.75 * lines))
     x, xm, idx, a = d["x"], d["x_mix"], d["idx"], d["a"]
-    t = range(*span)
-    for p, (kind, row) in enumerate(order):
+    t = range(x.shape[1])
+    for p, panel in enumerate(order):
         ax = axes[p // COLUMNS][p % COLUMNS]
+        if panel is None:
+            ax.axis("off")
+            continue
+        kind, row = panel
         if kind == "mixup":
             j = int(idx[row])
-            ax.plot(t, x[row, slice(*span), 0].numpy(), color=PARENT, lw=0.8)
-            ax.plot(t, x[j, slice(*span), 0].numpy(), color=PARENT, lw=0.8, ls="--")
-            ax.plot(t, xm[row, slice(*span), 0].numpy(), color=INK, lw=1.0)
-            title = f"mixup, row {row} + row {j} (a {a:.2f})"
+            ax.plot(t, x[row, :, 0].numpy(), color=PARENT, lw=0.8)
+            ax.plot(t, x[j, :, 0].numpy(), color=PARENT, lw=0.8, ls="--")
+            ax.plot(t, xm[row, :, 0].numpy(), color=INK, lw=1.0)
+            title = f"mixup, row {row} + row {j} (a {a:.2f}){flat(xm, row)}"
         else:
-            ax.plot(t, x[row, slice(*span), 0].numpy(), color=HUES[kind], lw=1.0)
-            title = (f"{NAMES[kind]}, row {row}\n"
+            ax.plot(t, x[row, :, 0].numpy(), color=HUES[kind], lw=1.0)
+            series = f", series {int(d['series'][row])}" if kind.startswith("real ") else ""
+            title = (f"{NAMES[kind]}, row {row}{flat(x, row)}{series}\n"
                      f"frequency id {int(d['freq'][row])}, seasonality id {int(d['seas'][row])}")
         ax.set_title(title, fontsize=8, color=INK, loc="left")
         ax.tick_params(labelsize=7, colors=MUTED)
@@ -60,9 +93,8 @@ def draw(d, path, span):
             ax.spines[side].set_visible(False)
         for side in ("left", "bottom"):
             ax.spines[side].set_color("#cccccc")
-    fig.suptitle("First batch of the window-1,024 loader (L_align, horizons 1 to 4), by row type",
-                 x=0.01, ha="left", color=INK, fontsize=12)
-    fig.tight_layout(rect=(0, 0, 1, 0.975))
+    fig.suptitle(suptitle, x=0.01, ha="left", color=INK, fontsize=12)
+    fig.tight_layout(rect=(0, 0, 1, 1 - TITLE_BAND / fig.get_figheight()))
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=100)
     plt.close(fig)
@@ -71,8 +103,8 @@ def draw(d, path, span):
 
 def main():
     d = torch.load(sys.argv[1], weights_only=False)
-    for name, span in SPANS.items():
-        draw(d, Path(sys.argv[2]) / name, span)
+    name, suptitle = FIGURES[d.get("role") is not None]
+    draw(d, Path(sys.argv[2]) / name, suptitle)
 
 
 if __name__ == "__main__":

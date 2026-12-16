@@ -8,7 +8,7 @@ table row: 129 items
 user quote: 45 items
 total: 1546 items
 renamed: 33 items
-missing: 20 items
+missing: 21 items
 
 [RENAMED, reason: round 109, report review 155 item 7: one name for timestral_w4096_tau03, 'Contrastive loss 4 / 1 / 1, tau 0.3' (in sentences: 'the 4 / 1 / 1 run')] (sentence) The 4 / 1 / 1 reference and the 1 / 0.025 / 0.25 run at tau 0.3 diverge at 50k, one stop earlier.
 [RENAMED, reason: round 109, report review 155 item 7: one name for timestral_w4096_tau03, 'Contrastive loss 4 / 1 / 1, tau 0.3' (in sentences: 'the 4 / 1 / 1 run')] (sentence) Through 25k, the 4 / 0.1 / 1 run scores within the noise thresholds of the reference.
@@ -47,6 +47,7 @@ missing: 20 items
 [DROPPED, reason: round 110, text review 182 item 6: the caption now says 'above and below the line of the 4 / 1 / 1 run and the line of our best Timestral-5M training'] (sentence) In the 2 panels of all 97 configurations, 2 bands extend one noise threshold (0.0186 GM-MASE, 0.0105 GM-CRPS) above and below the 4 / 1 / 1 line and the line of our best Timestral-5M training (`results/score_table.txt`).
 [DROPPED, reason: round 108, then round 110 (report review 156, item 9): the user (2026-12-16 11:32:47 UTC) names --rep-positive constant 'L_Rep with positive pair removed or L_Rep No Trivial Positive'; the text now says 'the L_align run with covariates and L_rep 1, positive pair removed'] (sentence) At its 75k stop, the L_align run with covariates, L_rep weight 1 and a constant positive has a better full-context GM-MASE than L_align at window 4,096 (−0.0204), beyond the noise.
 [DROPPED, reason: report review 152, gap 3: phase 2 of the width-192 run trains at window 32,768, so 'longer than our runs' is false; the limits entry now says 'Our runs use windows of 1,024 to 32,768 values'] (sentence) - The released Timestral-5M reference uses a context of 8,192 values, longer than our runs.
+[DROPPED, reason: round 111, report review 157 item 4: the figure now draws the 2 window 4,096 runs with --context 1024; the caption now starts 'GM-MASE and GM-CRPS overall and by term, at the context of 1,024 values:'] (sentence) *GM-MASE and GM-CRPS overall and by term: through 75k for the window 4,096 runs, only 10k for the stopped contrastive loss run with horizons 1 to 4, and through 100k for the other runs.*
 [DROPPED, reason: round 108, then round 110 (report review 156, item 9): the user (2026-12-16 11:32:47 UTC) names --rep-positive constant 'L_Rep with positive pair removed or L_Rep No Trivial Positive'; the text now says 'the L_align run with covariates and L_rep 1, positive pair removed'] (sentence) At 75k, the L_align run with covariates, L_rep weight 1 and a constant positive has the lowest full-context GM-CRPS (0.5484) of all the Timestral backbone runs of the report at that stop.
 [DROPPED, reason: round 110, report review 156 item 2: the figure has no line at the code switch (an operational event); the caption ends at '(bottom, to 80k).'] (sentence) *Weighted parts of the training loss for the window 1,024 runs (top, to 100k) and the window 4,096 runs (bottom, to 80k), with a line at the code switch.*
 [DROPPED, reason: round 109, report review 155 item 10: the caption now names the loader: 'The first batch of the loader of the window-1,024 runs, by row type.'] (sentence) *The first batch of the loader, by row type.*

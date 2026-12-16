@@ -14,7 +14,8 @@ Each run is named by its weights: contrastive loss / SIGReg on e / SIGReg on h.
    best Timestral-5M training. The noise thresholds are for the scores of all 97
    configurations, so the term panels have no band. The y limits of each panel come from
    the other lines and bands: the no-teacher run (scores above the scale) appears as its
-   marker on the top edge, with its value as a label, and keeps its legend row.
+   marker on the top edge, with its value as a label, and keeps its legend row. Below the legend, 2 lines
+   define "matched negatives" and "no representation pair".
 2. plots/loss_parts_w4096_weights.png: the weighted parts of the training loss for the
    6 contrastive loss runs, in 2 rows of 3 panels, averaged in bins on a logarithmic
    step scale. The y-axis range of a panel scales with the weight of its contrastive
@@ -97,6 +98,11 @@ PARTS = [  # (results folder, file stem, weights, tau, panel title)
 METRICS = [("mase", "GM-MASE"), ("crps", "GM-CRPS")]
 NOISE = {"mase": 0.0186, "crps": 0.0105}  # the training-noise thresholds of the score table
 REFERENCE = "Contrastive loss 4 / 1 / 1, tau 0.3" + RAMP
+# The 2 terms of the legend names, below the legend of plots/scores_w4096.png. loss.py at 3ca9ebd8 (the code of the
+# matched runs, results/<run>/run.env): lines 138 and 139 (matched: the h negatives with the forecast as anchor)
+# and line 179 (log_rep is None with no representation pair).
+TERMS = ("matched negatives: the forecast gets the negatives of the latent\n"
+         "no representation pair: the pair (h_t, teacher h_t) is out of\nthe numerator")
 NO_TEACHER = "20 / 0.025 / 0.25, tau 2.5, no teacher"
 # At 10k, this run (GM-MASE 0.8255) and the run with EMA fixed at 0.99995 (0.8256) overlap:
 # a higher zorder keeps its octagon visible.
@@ -233,9 +239,12 @@ def scores_figure():
     for key, n, _ in SC.LEVELS:
         names += [n, BEST_BAND] if key == "best" else [n]
     order = [labels.index(n) for n in names]
-    fig.legend([handles[i] for i in order], [labels[i] for i in order], loc="upper left",
-               bbox_to_anchor=(0.775, 0.93), frameon=False, fontsize=9, labelcolor=SC.INK)
+    legend = fig.legend([handles[i] for i in order], [labels[i] for i in order], loc="upper left",
+                        bbox_to_anchor=(0.775, 0.93), frameon=False, fontsize=9, labelcolor=SC.INK)
     fig.tight_layout(rect=(0, 0, 0.77, 0.96))
+    fig.canvas.draw()  # the 2 terms of the legend names, defined below the legend
+    box = legend.get_window_extent().transformed(fig.transFigure.inverted())
+    fig.text(box.x0 + 0.004, box.y0 - 0.012, TERMS, ha="left", va="top", fontsize=9, color=SC.INK)
     fig.savefig(EXP / "plots" / "scores_w4096.png", dpi=150)
 
 

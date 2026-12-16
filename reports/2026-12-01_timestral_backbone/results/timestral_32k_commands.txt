@@ -1,0 +1,33 @@
+The training commands of the 2 Timestral runs at window 32,768 of plots/scores_stage2_w8192.png, copied on 2026-12-16 from the local copy of timestral-reproduction-25.
+
+Timestral arm 3, synthetic8h_moirai_cov_32k: timestral-reproduction-25/box_moiraicov/chain_moiraicov_32k.sh, lines 2 to 10 (the header), 16 to 18 and 29 to 32 (the training command):
+# On the box timestral-repro-25c (vast 65778850): arm 3 of card #25, the fast baseline that the user asked for on
+# 2026-12-13 ("We redo from the gold at 80k. We will train not with blast but with this forked armor, non-blast and
+# multivariate", "that would be our final baseline model"). The first stage: the save of step 80,000 of the
+# synthetic-only run synthetic8h_const, the start of synthetic8h_blast_32k. The second stage: the recipe of
+# chain_blast_cov_32k.sh (66 rows a step: 53 GiftEvalPretrain rows, 2 forked ARMA rows, 5 composite rows and
+# 6 crossfade rows, the mixup on 30 % of the steps, --covariates) with the default sampler of GiftEvalPretrain in place
+# of BLAST, and 80,000 steps: a warmup of 10,000 steps to 1e-3, then a linear decay of the rate to 0. Window 32,768.
+# A new AdamW and a new stream (seed 1). A save every 1,000 steps (kept). A new start continues the run from its last
+# save and refuses a second start. No Hugging Face access.
+NAME=synthetic8h_moirai_cov_32k
+RUN=/workspace/runs/$NAME
+INIT=/workspace/init/s_80000
+"$PY" -m timestral_repro.train --out "$RUN" --init-from "$INIT" --window 32768 --batch-size 66 --steps 80000 \
+  --warmup-steps 10000 --linear-decay-to-zero --lr 1e-3 --keep-saves --seed 1 --save-every 1000 \
+  --gift-root /workspace/gift --arma-frac 0.0303 --composite-frac 0.0758 --crossfade-frac 0.0909 --mixup-p 0.3 \
+  --num-heads 8 --covariates "$@" "${RESUME[@]}" >> "$RUN.log" 2>&1 &
+
+moirai_cov8h_d2z_32k: timestral-reproduction-25/box_mc8hd2z/chain_moirai_cov8h_d2z_32k.sh, lines 2 to 9 (the header) and 26 to 29 (the training command):
+# The run that the user asked for on 2026-12-14: "Simply light blue but without pretrain gold, directly D2Z in 80k",
+# "the two new runs right now should be long sequence too". From scratch, the second stage of light blue
+# (synthetic8h_moirai_cov_32k), with the batch of 64 rows (the user: "only 256 and 64 are authorized batch size"):
+# window 32,768, 53 GiftEvalPretrain rows from the default sampler with --covariates (the largest series of the index
+# has 53 rows), 2 forked ARMA rows, 4 composite rows and 5 crossfade rows (light blue: 66 rows with 5 and 6), the
+# mixup on 30 % of the steps, seed 1. 80,000 steps: a warmup of
+# 10,000 steps to 1e-3, then a linear decay of the rate to 0 (D2Z). A save every 1,000 steps (kept). A new start
+# continues the run from its last save and refuses a second start. No Hugging Face access.
+"$PY" -m timestral_repro.train --out "$RUN" --window 32768 --batch-size 64 --steps 80000 \
+  --warmup-steps 10000 --linear-decay-to-zero --lr 1e-3 --keep-saves --seed 1 --save-every 1000 \
+  --gift-root /workspace/gift --arma-frac 0.03125 --composite-frac 0.0625 --crossfade-frac 0.078125 --mixup-p 0.3 \
+  --num-heads 8 --covariates "$@" "${RESUME[@]}" >> "$RUN.log" 2>&1 &

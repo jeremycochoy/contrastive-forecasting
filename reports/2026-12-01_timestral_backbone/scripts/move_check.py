@@ -90,7 +90,10 @@ KNOWN_DROPS = {
     "Weighted parts of the training loss for the window 1,024 runs (top, to 100k) and the window 4,096 runs "
     "(bottom, to 80k), with a line at the code switch.":
         "round 110, report review 156 item 2: the figure has no line at the code switch (an operational event); "
-        "the caption ends at '(bottom, to 80k).'",
+        "the caption ends at '(bottom, to 80k).'",    "GM-MASE and GM-CRPS overall and by term: through 75k for the window 4,096 runs, only 10k for the stopped "
+    "contrastive loss run with horizons 1 to 4, and through 100k for the other runs.":
+        "round 111, report review 157 item 4: the figure now draws the 2 window 4,096 runs with --context 1024; "
+        "the caption now starts 'GM-MASE and GM-CRPS overall and by term, at the context of 1,024 values:'",
 }
 
 # Phrases that a later round renamed in place, applied in this order. An old item that is

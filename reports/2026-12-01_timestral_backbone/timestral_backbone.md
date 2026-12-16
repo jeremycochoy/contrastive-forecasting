@@ -34,6 +34,8 @@ At the Timestral width, our L_align runs score worse than the Timestral run at t
 
 ## Data
 
+![](plots/data_check_w8192_d192h8.png)
+
 ![](plots/data_check.png)
 
 Details: [details.json](details.json).
