@@ -236,6 +236,9 @@ def parse_args(argv=None):
                 setattr(a, k, v)
     check_arch(p, a, given)
     check_query_tokens(p, a, given, horizon_flags)
+    # The rules of the values that are not observed (M.MISSING_RULES): those of Timestral for a new run of the
+    # Timestral backbone. A --resume keeps the rules of its save (main).
+    a.missing = "timestral" if a.arch == "timestral" else "zeros"
     if a.compile == "true" and (a.arch != "timestral" or a.dropout > 0):
         p.error("--compile true needs --arch timestral and --dropout 0: the compiled layers draw other dropout masks")
     a.compile = a.arch == "timestral" and a.dropout == 0 if a.compile is None else a.compile == "true"
@@ -334,7 +337,7 @@ def check_query_tokens(p, a, given, horizon_flags):
 # ----------------------------------------------------------------------------- the step
 
 def sign_flip(x):
-    """Each series times +1 or -1."""
+    """Each series times +1 or -1. A NaN stays NaN: the value stays not observed."""
     B, _, C = x.shape
     signs = torch.where(torch.rand(B, 1, C, device=x.device) < 0.5,
                         torch.ones(1, device=x.device), -torch.ones(1, device=x.device))
@@ -343,13 +346,17 @@ def sign_flip(x):
 
 def mixup(x, freq_ids, seas_ids, model, p):
     """With the probability p, each row blends with a random partner row, and the label
-    embeddings blend with the same weight. The longer left padding of the 2 rows stays 0.
-    Returns (x, the 2 blended embeddings, a function that makes them again), or Nones."""
+    embeddings blend with the same weight. A value that is NaN in one of the 2 rows is NaN: the
+    blend is observed where the 2 rows are observed (timestral-reproduction data.py, mix_values).
+    With the rules before #518 (``model.missing`` "zeros"), the longer left padding of the 2 rows
+    stays 0. Returns (x, the 2 blended embeddings, a function that makes them again), or Nones."""
     if p <= 0 or torch.rand(()).item() >= p:
         return x, None, None, None
     a = float(torch.distributions.Beta(MIXUP_ALPHA, MIXUP_ALPHA).sample())
     idx = torch.randperm(x.shape[0], device=x.device)
-    x_mix = M.zero_union_padding(a * x + (1 - a) * x[idx], x, x[idx])
+    x_mix = a * x + (1 - a) * x[idx]
+    if model.missing == "zeros":
+        x_mix = M.zero_union_padding(x_mix, x, x[idx])
 
     def embs():                                  # again on a new graph for each pass of a guard
         return [a * t(ids) + (1 - a) * t(ids[idx])
@@ -764,7 +771,8 @@ def build(args, device):
         config.update(arch="timestral", labels=args.time_scale_embedding == "learned",
                       query_tokens=args.query_tokens, block_size=args.forecast_block, qk_norm=args.qk_norm,
                       attn_out_norm=args.attn_out_norm, block_norm=args.block_norm, ffn=args.ffn,
-                      patch=args.patch, window=args.window // args.patch)   # the patches of a training window
+                      patch=args.patch, window=args.window // args.patch,   # the patches of a training window
+                      missing=args.missing)
     model = M.build_backbone(**config)
     mults = M.mup_setup(model, config, **MUP) if args.mup else {}
     if args.teacher:
@@ -870,6 +878,13 @@ def check_resume(args, state):
            "With linear, these flags must not change in the middle of a run: give those of the save")
 
 
+def saved_missing(path):
+    """The rules of the values that are not observed of the save ``path`` (M.MISSING_RULES): "zeros" for a save
+    before #518 and for a save of our backbone. Thus a --resume keeps the rules of its run. The load maps the file
+    (mmap): it reads the arch_config only."""
+    return M.config_of(torch.load(path, map_location="cpu", mmap=True)).get("missing", "zeros")
+
+
 def model_flags(state):
     """{flag: value} of the model of a state dict (M.config_of). A state dict of our backbone does not show --dropout
     and --dropkey."""
@@ -916,6 +931,7 @@ def main(argv=None):
         check_resume(args, state)
         args.init_from = state.get("init_from")     # the next saves keep the record of the run
         start, rows_done = state["step"], [state["hf_rows_consumed"], state["synth_rows_consumed"]]
+        args.missing = saved_missing(args.resume)
     elif args.init_from:
         check_init(args)
     # The stream starts here: its first reads of the Hub overlap the build of the model.
@@ -924,7 +940,7 @@ def main(argv=None):
     rows = data.step_rows(args.batch_size, **shares)
     batches = data.batches(args.batch_size, **shares, seed=args.seed, position=seed_position(rows, rows_done),
                            index=args.data_index, root=args.data_root, channels=args.channels, window=args.window,
-                           covariates=args.covariates)
+                           covariates=args.covariates, missing=args.missing)
     model, opt = build(args, device)
     if args.resume:
         model.load_state_dict(torch.load(args.resume, map_location=device))

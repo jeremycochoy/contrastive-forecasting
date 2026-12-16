@@ -7,9 +7,11 @@
 The head reads latents of the frozen backbone. At each patch t, it gives 9 quantiles of the 16
 values of patch t + 1. A step reads 256 windows of GiftEvalPretrain (the real rows of the
 stream of the backbone, of the window of the backbone: 1,024 values, or the --window of a
-Timestral backbone) and takes one AdamW step on the pinball loss. A padded value is in no
-term. TF32 is on, as in the paper runs. A resumed run (--resume) reads new windows, and draws new
-dropout masks and new context ends, as the head trainer of the paper runs did.
+Timestral backbone) and takes one AdamW step on the pinball loss. A value that is not observed
+is in no term: the rules of the backbone give these values (model.MISSING_RULES). A backbone with
+the rules before #518 reads the rows of that code (data.legacy_rows). TF32 is on, as in the
+paper runs. A resumed run (--resume) reads new windows, and draws new dropout masks and new
+context ends, as the head trainer of the paper runs did.
 
 The head of a Timestral backbone gives the 21 quantiles of Timestral, which cannot cross. With the
 input block of Timestral, a target of patch t is in the frame of the statistics at the end of
@@ -229,8 +231,8 @@ def context_ends(x, P):
 
 
 def normalise(backbone, x):
-    """(x_norm, the values that a target may count): the real values. Under the instance
-    normalisation, only the real values after the end of the context: the context alone gives
+    """(x_norm, the values that a target may count): the observed values. Under the instance
+    normalisation, only the observed values after the end of the context: the context alone gives
     the mean and the standard deviation."""
     if isinstance(backbone.rev_norm, M.MeanStdNorm):
         ends = context_ends(x, backbone.W)
@@ -243,9 +245,9 @@ def normalise(backbone, x):
 @torch.no_grad()
 def frozen_latents(backbone, x_norm, freq_ids, seas_ids, rows, pad_mask=None, series=None):
     """(f, h) [B, T, H]: the forecast and the encoder latents of the frozen backbone (one
-    channel), in passes of ``rows`` windows. ``pad_mask`` [B, T_raw, 1]: the left padding. f is
-    None with the query tokens. ``series`` (--covariates): the M.Series of the rows, in one pass,
-    so that the rows of a series read each other."""
+    channel), in passes of ``rows`` windows. ``pad_mask`` [B, T_raw, 1]: the values that are not
+    observed. f is None with the query tokens. ``series`` (--covariates): the M.Series of the rows,
+    in one pass, so that the rows of a series read each other."""
     passes, rows = [], len(x_norm) if series is not None else rows
     for i in range(0, len(x_norm), rows):
         pad = None if pad_mask is None else pad_mask[i:i + rows]
@@ -260,7 +262,7 @@ def frozen_latents(backbone, x_norm, freq_ids, seas_ids, rows, pad_mask=None, se
 def forecast_copies(backbone, f, h, pad, depth):
     """[c_0, .., c_depth], each [B, T, H]: c_j at patch t decodes patch t + 1 + j. The forecast f
     and its rolled copies: each copy goes back in at the mean norm of h over the real patches.
-    ``pad`` [B, T, 1]: the patches of left padding."""
+    ``pad`` [B, T, 1]: the patches with no observed value."""
     valid = TB.key_validity(pad[:, :, 0])
     copies = [f]
     if depth:
@@ -274,7 +276,7 @@ def query_pass(backbone, h, pad, x, x_norm, keep, first=None, series=None):
     """([q], [(values, keep)]): one pass of random forecast blocks of the frozen backbone with the
     query tokens, as in its training (TimestralBackbone.tiled_queries). q [B, T, H]: the query token
     of each patch, which the head decodes into the values of its patch (query_targets). ``pad``
-    [B, T, 1]: the patches of left padding. ``first``: a HostCopy of M.first_patches.
+    [B, T, 1]: the patches with no observed value. ``first``: a HostCopy of M.first_patches.
     ``series`` (--covariates): the rows of a series share their blocks, and the loss reads the
     target rows only."""
     q, anchor, active = backbone.tiled_queries(h, pad[:, :, 0], first, series)
@@ -286,18 +288,21 @@ def query_pass(backbone, h, pad, x, x_norm, keep, first=None, series=None):
 
 def query_targets(norm, x, x_norm, keep, anchor, active):
     """(values, keep), each [B * C, T, patch]: at patch p, the values of patch p, and the values that
-    the loss counts: the real values of the patches in a forecast block (``anchor``, ``active``).
+    the loss counts: the observed values of the patches in a forecast block (``anchor``, ``active``).
     With the input block of Timestral, the values are asinh((x - mean) / std), with the statistics
     at the end of the patch before the block of p: the frame of the end of the context of a B4
-    pass, which score.py inverts. Else they are those of ``x_norm``, and ``keep`` [B, T_raw, C]
-    gives the values that a target can count (normalise)."""
+    pass, which score.py inverts. A target also needs an observed value of its row in this frame,
+    as in Timestral (timestral-reproduction dhf.py, score_weights). Else the values are those of
+    ``x_norm``, and ``keep`` [B, T_raw, C] gives the values that a target can count (normalise)."""
     (B, T_raw, C), P = x.shape, norm.patch_size
     rows = lambda t: t.permute(0, 2, 1).reshape(B * C, T_raw // P, P)
     if not isinstance(norm, M.CausalNorm):
         return rows(x_norm), rows(keep) & active[..., None]
     frame = (anchor - 1).clamp(min=0)
     mean, std = (rows(s)[:, :, -1].gather(1, frame)[..., None] for s in (norm.mean, norm.stdev))
-    keep = rows(~norm.pad_mask) & active[..., None]
+    observed = rows(~norm.pad_mask)
+    framed = observed.any(dim=2).cummax(dim=1).values.gather(1, frame)
+    keep = observed & (active & framed)[..., None]
     values = (rows(x.float()) - mean) / std.clamp_min(torch.finfo(torch.float32).eps)
     return torch.where(keep, values.asinh(), torch.zeros_like(values)), keep
 
@@ -316,15 +321,15 @@ def copy_targets(norm, x, depth, x_norm=None, keep=None):
 
 def frame_targets(norm, x, j):
     """(values, keep), each [B * C, T - 1 - j, patch]: at patch t, asinh((x - mean) / std) of the
-    values of patch t + 1 + j, with the statistics of the CausalNorm ``norm`` at the end of patch
-    t. score.py inverts this frame at the end of the context. A target needs a real value in
-    patch t: else its frame holds no value."""
+    observed values of patch t + 1 + j, with the statistics of the CausalNorm ``norm`` at the end of
+    patch t. score.py inverts this frame at the end of the context. A target needs an observed value
+    in patch t or before it: else its frame holds no value."""
     (B, T_raw, C), P = x.shape, norm.patch_size
     n = T_raw // P - 1 - j
     patches = lambda t: t.view(B, T_raw // P, P, C)
     real = patches(~norm.pad_mask)
     mean, std = (patches(s)[:, :n, -1:] for s in (norm.mean, norm.stdev))
-    keep = real[:, 1 + j:] & real[:, :n].any(dim=2, keepdim=True)
+    keep = real[:, 1 + j:] & real.any(dim=2, keepdim=True).cummax(dim=1).values[:, :n]
     values = (patches(x.float())[:, 1 + j:] - mean) / std.clamp_min(torch.finfo(torch.float32).eps)
     values = torch.where(keep, values.asinh(), torch.zeros_like(values))
     layout = lambda t: t.permute(0, 3, 1, 2).reshape(B * C, n, P)
@@ -481,6 +486,8 @@ def main(argv=None):
         opt.zero_grad()
         batch = next(batches)
         x, freq_ids, seas_ids = (M.to_device(t, device) for t in batch[:3])
+        if backbone.missing == "zeros":   # the rules before #518: the rows of that code, the same bits
+            x = data.legacy_rows(x)
         series = M.Series(*batch[3:], device) if args.covariates else None
         rows += args.batch_size
         with torch.no_grad():

@@ -10,6 +10,7 @@ terms and the count of the paper draw. The forward and the backward make no sync
 A compiled layer changes the numbers less than the bf16 rounding, and a compiled head changes them less than the TF32
 rounding of the head.
 """
+import math
 import re
 import sys
 from pathlib import Path
@@ -48,11 +49,12 @@ SMALL = ["--arch", "timestral", "--query-tokens", "--width", "64", "--heads", "2
 
 
 def batch(device, rows=4, window=256):
-    """Random walks with left padding in rows 1 and 2: 37 and 130 zeros."""
+    """Random walks with left padding in rows 1 and 2: 37 and 130 NaN, the rules of Timestral of a model of train.py
+    (#518)."""
     g = torch.Generator().manual_seed(0)
     x = 10.0 + torch.cumsum(torch.randn(rows, window, 1, generator=g), dim=1)
-    x[1, :37] = 0.0
-    x[2, :130] = 0.0
+    x[1, :37] = math.nan
+    x[2, :130] = math.nan
     return x.to(device), torch.zeros(rows, dtype=torch.long, device=device)
 
 

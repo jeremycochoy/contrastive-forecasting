@@ -5,6 +5,7 @@ GPU, the interpreter of Triton can run the kernels of these tests:
 
     TRITON_INTERPRET=1 CUDA_VISIBLE_DEVICES= python3 -m pytest tests/test_kernels.py
 """
+import math
 import sys
 from pathlib import Path
 
@@ -411,7 +412,7 @@ def test_a_training_step_with_the_fused_kernels(flags, layers, monkeypatch):
     192 (8 heads of 24) run the kernels of all heads."""
     monkeypatch.setattr(kernels, "SERIES_DTYPE", torch.float32)
     x = 10.0 + torch.cumsum(torch.randn(5, 512, 1, generator=torch.Generator().manual_seed(0)), dim=1)
-    x[1, :70], x[2, :300], x[4] = 0.0, 0.0, 0.0
+    x[1, :70], x[2, :300], x[4] = math.nan, math.nan, math.nan   # the rules of Timestral of a model of train.py
     ids = torch.zeros(5, dtype=torch.long, device=DEVICE)
     out, calls, attention = [], [], kernels.attention
     monkeypatch.setattr(kernels, "attention", lambda *a: calls.append(1) or attention(*a))

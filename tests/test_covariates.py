@@ -34,6 +34,11 @@ LENGTH = 700   # the values of a row of the corpus with covariates
 SHUFFLE = 64   # a small shuffle buffer: the tests need no more
 
 
+def same(a, b):
+    """a and b hold the same values. NaN marks a value that is not observed, and NaN is equal to NaN."""
+    torch.testing.assert_close(a, b, rtol=0, atol=0, equal_nan=True)
+
+
 # ----------------------------------------------------------------------------- a corpus with covariates
 
 def write_source(root, name, freq, target_dim, cov_dim, rows):
@@ -92,8 +97,8 @@ def test_the_rows_of_a_draw_share_their_series_their_start_and_their_roles(corpu
         assert x.shape == (16, 64, 1) and group_ids.shape == roles.shape == freq.shape == (16,)
         for g in group_ids.unique().tolist():
             rows = (group_ids == g).nonzero().squeeze(1).tolist()
-            if g < 0:            # a padding row: no value, a target, a series of its own
-                assert len(rows) == 1 and not x[rows[0]].any() and roles[rows[0]] == data.ROLE_TARGET
+            if g < 0:            # a padding row: no observed value, a target, a series of its own
+                assert len(rows) == 1 and x[rows[0]].isnan().all() and roles[rows[0]] == data.ROLE_TARGET
                 continue
             where = [origin(x[r, :, 0].numpy()) for r in rows]
             assert len({(row, last) for row, _, last in where}) == 1          # one row of the corpus, one start
@@ -126,7 +131,7 @@ def test_padding_rows_fill_the_free_rows_of_a_step():
     w = lambda v: np.full(8, v, dtype=np.float32)
     x, freq, seasonality, group_ids, roles = data.collate_draws(
         [([(w(1), 0), (w(2), 1)], 1), ([(w(3), 0)], 0)], 5, 8, labels)
-    assert x[:, :, 0].tolist() == [[1] * 8, [2] * 8, [3] * 8, [0] * 8, [0] * 8]
+    assert x[:3, :, 0].tolist() == [[1] * 8, [2] * 8, [3] * 8] and x[3:].isnan().all()   # NaN: no observed value
     assert group_ids.tolist() == [0, 0, 1, -1, -2]
     assert roles.tolist() == [data.ROLE_TARGET, data.ROLE_PAST_COV, data.ROLE_TARGET, data.ROLE_TARGET,
                               data.ROLE_TARGET]
@@ -305,17 +310,19 @@ def test_a_query_token_that_reads_no_real_key_is_no_key_of_the_variate_attention
 
 @pytest.mark.parametrize("late", ["covariate", "target", "zeros"])
 def test_the_gradient_of_forecast_query_stays_bounded_when_a_row_starts_after_its_series(late):
-    """A row that starts after its series has query tokens with no valid key of their row before their block.
-    forecast_query is 0 at init: such a token stays 0 in the forecaster, and the RMSNorm of 0 multiplies a gradient
-    by 1 / sqrt(eps) = 1,000 at each layer. The run timestral_w4096_align_cov_rep1c had an inf AdamW state of
-    forecast_query (#513, round 4). In 3 AdamW steps, the gradient of forecast_query stays below 10 times its
-    gradient on the same rows with no late start, and each AdamW state stays finite. zeros: a covariate row of zeros
-    only (round 2)."""
+    """The rules before #518 (a save of that code). A row that starts after its series has query tokens with no
+    valid key of their row before their block. forecast_query is 0 at init: such a token stays 0 in the forecaster,
+    and the RMSNorm of 0 multiplies a gradient by 1 / sqrt(eps) = 1,000 at each layer. The run
+    timestral_w4096_align_cov_rep1c had an inf AdamW state of forecast_query (#513, round 4). In 3 AdamW steps, the
+    gradient of forecast_query stays below 10 times its gradient on the same rows with no late start, and each AdamW
+    state stays finite. zeros: a covariate row of zeros only (round 2). The rules of Timestral keep such a token
+    active (test_a_query_token_of_a_row_that_starts_after_its_series_stays_active)."""
     t, c = data.ROLE_TARGET, data.ROLE_PAST_COV
     args = train.parse_args(["--arch", "timestral", "--query-tokens", "--covariates", "--rep-weight", "1",
                              "--rep-positive", "constant", "--window", "128", "--forecast-block", "4", "--width",
                              "32", "--heads", "2", "--encoder-layers", "4", "--forecaster-layers", "4", "--device",
                              "cpu", "--compile", "false"])
+    args.missing = "zeros"
     torch.manual_seed(0)
     model, opt = train.build(args, torch.device("cpu"))
     full = torch.randn(4, 128, 1).cumsum(1) + 10.0
@@ -386,15 +393,16 @@ def test_a_covariate_row_is_no_anchor_of_l_align_and_stays_in_l_rep_and_sigreg()
     assert g_sig[1].abs().sum() > 0
 
 
+@pytest.mark.parametrize("missing, blank", [("timestral", math.nan), ("zeros", 0.0)])
 @pytest.mark.parametrize("loss", ["align", "contrastive"])
-def test_a_padding_row_gets_no_loss_and_no_gradient(loss):
-    """A training step with a padding row (zeros only, a target, a series of its own: collate_draws). The loss and
-    the gradients are finite. Each patch of the row is padding, and no term of the loss reads its latents e and h or
-    its query tokens."""
+def test_a_padding_row_gets_no_loss_and_no_gradient(loss, missing, blank):
+    """A training step with a padding row (a target, a series of its own: collate_draws): NaN only, or zeros only
+    with the rules before #518. The loss and the gradients are finite. Each patch of the row is padding, and no term
+    of the loss reads its latents e and h or its query tokens."""
     t, c = data.ROLE_TARGET, data.ROLE_PAST_COV
-    model = tiny_backbone().train()
+    model = tiny_backbone(missing=missing).train()
     x = torch.randn(4, 128, 1).cumsum(1) + 10.0
-    x[3] = 0.0
+    x[3] = blank
     series = series_of([0, 0, 1, -1], [t, c, t, t])
     seen, forward, tiled = {}, model.forward, model.tiled_queries
 
@@ -510,7 +518,8 @@ def test_a_contrastive_step_with_covariates(pair, corpus, monkeypatch):
     torch.manual_seed(0)
     model, _ = train.build(args, torch.device("cpu"))
     x, freq, seasonality, group_ids, roles = next(data.batches(
-        8, "timestral", 0.0, 0.25, 0.25, 0, seed=0, index=index, root=root, window=256, covariates=True))
+        8, "timestral", 0.0, 0.25, 0.25, 0, seed=0, index=index, root=root, window=256, covariates=True,
+        missing=args.missing))
     series = M.Series(group_ids, roles, "cpu")
     covariate = series.covariate()
     assert covariate.sum() == 1 and group_ids[:3].tolist() == [0, 0, 0]
@@ -598,22 +607,25 @@ def test_a_mixup_step_keeps_the_rows_the_roles_and_the_series_ids_of_the_draws(c
                           crossfade_ratio=args.crossfade_ratio, triplets=args.triplets)["real"]
     (x, freq, seasonality, group_ids, roles), = steps
     draw = next(data.real_draw_batches(real, [args.seed, 0], index, root, args.window))
-    assert x.shape == (8, 256, 1) and torch.equal(x[:real], draw[0])
+    assert x.shape == (8, 256, 1)
+    same(x[:real], draw[0])
     for got, want in zip((freq, seasonality, group_ids, roles), draw[1:]):
         assert torch.equal(got[:real], want)
     later = group_ids[real:].tolist()
     assert bool((roles[real:] == data.ROLE_TARGET).all())
     assert len(set(later)) == 8 - real and not set(later) & set(group_ids[:real].tolist())
     (before, after, state), = mixes
-    assert torch.equal(before.abs(), x.abs())                       # the rows of the step, after the sign flip
+    same(before.abs(), x.abs())                                     # the rows of the step, after the sign flip
     with torch.random.fork_rng(devices=[]):                        # the draws of the mixup again
         torch.set_rng_state(state)
         torch.rand(())
         a = float(torch.distributions.Beta(train.MIXUP_ALPHA, train.MIXUP_ALPHA).sample())
         partner = torch.randperm(8)
-    assert torch.equal(after, M.zero_union_padding(a * before + (1 - a) * before[partner], before, before[partner]))
+    # The rules of Timestral (#518): a value is NaN when it is NaN in one of the 2 rows.
+    same(after, a * before + (1 - a) * before[partner])
     (seen, series), = calls
-    assert torch.equal(seen, after) and torch.equal(series.ids, group_ids) and torch.equal(series.roles, roles)
+    same(seen, after)
+    assert torch.equal(series.ids, group_ids) and torch.equal(series.roles, roles)
 
 
 # ----------------------------------------------------------------------------- the head and the score

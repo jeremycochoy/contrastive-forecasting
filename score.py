@@ -191,15 +191,22 @@ def config_name(dataset, term):
 
 # ----------------------------------------------------------------------------- the forecasts
 
-def context(item, length):
-    """[length, 1]: the last `length` values of a window, with zeros on the left of a shorter one.
-    The missing values before the first value become padding, as in training. A later
-    missing value takes the value before it."""
-    return context_values(item["target"], length)
+def context(item, length, missing="zeros"):
+    """[length, 1]: the last `length` values of a window, in the rows of training of the rules
+    ``missing`` (model.MISSING_RULES). "timestral": NaN on the left of a shorter window, and NaN in
+    place of each value that is not finite (data.cut_window). "zeros" (the rules before #518): zeros
+    on the left of a shorter window. The missing values before the first value become padding, and a
+    later missing value takes the value before it."""
+    return context_values(item["target"], length, missing)
 
 
-def context_values(values, length):
+def context_values(values, length, missing="zeros"):
     """[length, 1]: context() of the values of one variate."""
+    if missing == "timestral":
+        piece = np.asarray(values, dtype=np.float32)[-length:]
+        padded = np.full(length, np.nan, dtype=np.float32)
+        padded[length - len(piece):] = np.where(np.isfinite(piece), piece, np.nan)
+        return torch.from_numpy(padded)[:, None]
     target = np.asarray(values, dtype=np.float32)
     missing = np.isnan(target)
     if missing.all():
@@ -217,7 +224,7 @@ def context_values(values, length):
 
 def encode(backbone, xr, pad=None, series=None):
     """h [n, T, H]: the latents of the encoder layers (one channel). ``pad`` [n, T, 1]: the
-    patches of left padding (a Timestral backbone). ``series``: the M.Series of the rows (--mode
+    patches with no observed value (a Timestral backbone). ``series``: the M.Series of the rows (--mode
     multivariate)."""
     if isinstance(backbone, M.TimestralBackbone):
         return backbone.encode(xr, pad, series=series)[0][:, :, 0]
@@ -281,7 +288,7 @@ class Forecaster:
         if self.rows:
             yield from self.joint_forecasts(items)
             return
-        x = torch.stack([context(item, self.context) for item in items]).to(self.device)
+        x = torch.stack([context(item, self.context, self.backbone.missing) for item in items]).to(self.device)
         raw = self.b4(x) if self.head is not None else self.a2v(x)
         median = self.levels.index(0.5)
         for item, quantiles in zip(items, raw):
@@ -302,7 +309,7 @@ class Forecaster:
             target = np.atleast_2d(np.asarray(item["target"], dtype=np.float32))
             past = item.get("past_feat_dynamic_real")
             covariates = [] if past is None else list(np.atleast_2d(np.asarray(past, dtype=np.float32)))
-            rows += [context_values(v, self.context) for v in list(target) + covariates]
+            rows += [context_values(v, self.context, self.backbone.missing) for v in list(target) + covariates]
             ids += [i] * (len(target) + len(covariates))
             roles += [TB.ROLE_TARGET] * len(target) + [TB.ROLE_PAST_COV] * len(covariates)
         series = M.Series(torch.tensor(ids), torch.tensor(roles), self.device)

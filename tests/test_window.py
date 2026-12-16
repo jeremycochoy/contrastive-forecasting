@@ -68,15 +68,18 @@ def test_the_limits_of_the_window(flags, error, capsys):
 
 def test_the_left_padding_of_a_row_of_4096_values(monkeypatch):
     series = np.arange(1.0, 1501.0, dtype=np.float32)
-    series[:10] = np.nan   # the missing values before the first value become padding too
+    series[:10] = np.nan   # the missing values before the first value are padding too
     row = data.cut_window(series, 0, W)
-    assert row.shape == (W,) and not row[:W - 1490].any() and np.array_equal(row[W - 1490:], series[10:])
-    # Each series of the corpus is shorter than the window: a row holds all of its series after the zeros.
+    assert row.shape == (W,) and np.isnan(row[:W - 1490]).all() and np.array_equal(row[W - 1490:], series[10:])
+    # Each series of the corpus is shorter than the window: a row holds all of its series after the NaN.
     monkeypatch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
     x, _, _ = next(data.real_batches(8, 0, INDEX, CORPUS_ROOT, window=W))
-    real = (x != 0).sum(dim=1).view(-1)
+    real = x.isfinite().sum(dim=1).view(-1)
     assert x.shape == (8, W, 1) and set(real.tolist()) <= {1500, 12, 31, 25}
-    assert torch.equal(M.leading_zero_count(x).view(-1), W - real)
+    assert torch.equal(M.not_observed(x, "timestral").long().argmin(dim=1).view(-1), W - real)
+    # The rows of the rules before #518: zeros in place of the NaN.
+    old = data.legacy_rows(x)
+    assert torch.equal(M.leading_zero_count(old).view(-1), W - real) and torch.equal(old[x.isfinite()], x[x.isfinite()])
 
 
 def test_the_synthetic_rows_of_4096_values():

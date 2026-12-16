@@ -48,11 +48,13 @@ def rows(path):
         return list(csv.DictReader(f))
 
 
-def contexts(n=2, seed=0, window=1024):
-    """[n, window, 1] contexts in the layout of score.context: the first one has 300 zeros of left padding."""
+def contexts(n=2, seed=0, window=1024, blank=0.0):
+    """[n, window, 1] contexts in the layout of score.context: the first one has 300 values of left padding. blank:
+    the value of the padding, 0 for the rules before #518 (the default of a model that a test builds), NaN for the
+    rules of Timestral (a model of train.py)."""
     g = torch.Generator().manual_seed(seed)
     x = 10.0 + torch.cumsum(torch.randn(n, window, 1, generator=g), dim=1)
-    x[0, :300] = 0.0
+    x[0, :300] = blank
     return x
 
 
@@ -76,7 +78,7 @@ def test_train_head_score(case, tmp_path):
     head = train_head.load_head(str(tmp_path / "h_final.pth"), backbone.width)
     assert head.patch == backbone.W   # the head gives the values of the patches of its backbone
     forecaster = score.Forecaster(backbone, head, HORIZON, "H", torch.device("cpu"))
-    out = forecaster.b4(contexts())
+    out = forecaster.b4(contexts(blank=math.nan))
     assert out.shape == (2, len(TB.QUANTILES), HORIZON, 1) and np.isfinite(out).all()
     assert (np.diff(out, axis=1) >= 0).all()   # the quantiles do not cross
 
@@ -124,7 +126,7 @@ def pooled_objective(loss, monkeypatch, *flags):
     model, _ = train.build(args, torch.device("cpu"))
     blocks, sample = [], TB.sample_blocks
     monkeypatch.setattr(TB, "sample_blocks", lambda *a, **k: blocks.append(sample(*a, **k)) or blocks[-1])
-    x, ids = contexts(1), torch.zeros(1, dtype=torch.long)
+    x, ids = contexts(1, blank=math.nan), torch.zeros(1, dtype=torch.long)
     total, terms, _ = train.latent_objective(model.train(), x, ids, ids, None, None, args)
     with torch.no_grad():
         pad = M.patch_padding(model.rev_norm.pad_mask, model.W)
@@ -316,7 +318,7 @@ def test_a_forecaster_with_no_layer_gives_the_query_tokens():
                              "--encoder-layers", "1", "--forecaster-layers", "0", "--device", "cpu"])
     step_model, _ = train.build(args, torch.device("cpu"))
     ids = torch.zeros(2, dtype=torch.long)
-    total, _, _ = train.latent_objective(step_model.train(), contexts(), ids, ids, None, None, args)
+    total, _, _ = train.latent_objective(step_model.train(), contexts(blank=math.nan), ids, ids, None, None, args)
     assert math.isfinite(total.item())
 
 

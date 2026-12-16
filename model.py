@@ -85,45 +85,78 @@ def zero_union_padding(values, *sources):
     return values.masked_fill(t < z, 0.0)
 
 
+# The rules of the values that are not observed (TimestralBackbone ``missing``). "timestral" (#518): NaN marks each
+# value that is not observed. A finite 0 is a value. "zeros": the rules before #518, the rules of our backbone.
+MISSING_RULES = ("timestral", "zeros")
+
+
+def not_observed(x, missing="zeros"):
+    """[B, T_raw, C] bool: the values of x that are not observed. ``missing`` "timestral": each value that is not
+    finite, NaN in the rows of data.py (timestral forecaster.py, _as_context). "zeros": the zeros before the first
+    nonzero value of each series, the left padding of the rows before #518."""
+    if missing == "timestral":
+        return ~x.isfinite()
+    t = torch.arange(x.shape[1], device=x.device).view(1, -1, 1)
+    return t < leading_zero_count(x)
+
+
 def patch_padding(pad_mask, W):
-    """[B, T_raw, C] padding of the values -> [B, T, C]: a patch is padding when each value is."""
+    """[B, T_raw, C] values that are not observed -> [B, T, C]: a patch is padding when it has no observed value."""
     B, T_raw, C = pad_mask.shape
     return pad_mask.reshape(B, T_raw // W, W, C).all(dim=2)
 
 
-class EWMNorm(nn.Module):
-    """The EWMA normaliser. The statistics start from the first patch of real values and skip
-    the left zero padding of the stream. The padding stays 0. The span is 128 values."""
+def observed_first(x, seen):
+    """x [B, T, C] with the observed values of each series first, in their order, then its last value again.
+    ``seen`` [B, T, C]: the count of the observed values up to each value. Value k is the first value t with
+    seen[t] > k."""
+    B, T, C = x.shape
+    k = torch.arange(T, device=x.device).expand(B, C, T).contiguous()
+    order = torch.searchsorted(seen.transpose(1, 2).contiguous(), k, right=True).clamp(max=T - 1)
+    return x.gather(1, order.transpose(1, 2))
 
-    def __init__(self, span=128, patch_size=16, eps=1e-5):
+
+class EWMNorm(nn.Module):
+    """The EWMA normaliser. The statistics start from the first patch of observed values and read the observed
+    values only (not_observed with ``missing``): a value that is not observed keeps the statistics of the observed
+    value before it. Such a value gets 0. The span is 128 values. With the left padding only (the rules before
+    #518), the numbers are those of the code before #518."""
+
+    def __init__(self, span=128, patch_size=16, eps=1e-5, missing="zeros"):
         super().__init__()
-        self.alpha, self.patch_size, self.eps = 2.0 / (span + 1.0), patch_size, eps
+        self.alpha, self.patch_size, self.eps, self.missing = 2.0 / (span + 1.0), patch_size, eps, missing
         self.register_buffer("leading_zero_pad", torch.ones((), dtype=torch.bool))
         self.mean = self.stdev = self.pad_mask = self.start_mask = None
 
     def forward(self, x):
         with autocast("fp32"):
-            T = x.shape[1]
-            z = leading_zero_count(x)
-            t = torch.arange(T, device=x.device).view(1, T, 1)
-            xs = x.gather(1, (t + z).clamp(max=T - 1)).to(torch.float64)
-            n_real, W = T - z, self.patch_size
-            head = xs[:, :W]
-            keep = (torch.arange(head.shape[1], device=xs.device).view(1, -1, 1) < n_real).to(xs.dtype)
-            count = keep.sum(dim=1, keepdim=True).clamp(min=1)
-            init_mean = (head * keep).sum(dim=1, keepdim=True) / count
-            init_var = ((head - init_mean) ** 2 * keep).sum(dim=1, keepdim=True) / count
-            steps = torch.arange(T, device=x.device, dtype=torch.float64)
-            decay = ((1.0 - self.alpha) ** steps).view(1, T, 1)
-            inv_decay, shift = 1.0 / decay, decay * (1.0 - self.alpha)
-            mean = self.alpha * torch.cumsum(xs * inv_decay, dim=1) * decay + shift * init_mean
-            var = self.alpha * torch.cumsum((xs - mean) ** 2 * inv_decay, dim=1) * decay + shift * init_var
-            back = (t - z).clamp(min=0)
+            T, W = x.shape[1], self.patch_size
+            pad = not_observed(x, self.missing)
+            seen = (~pad).cumsum(dim=1)
+            xs = observed_first(x.masked_fill(pad, 0.0) if self.missing == "timestral" else x, seen)
+            mean, var = self.statistics(xs.to(torch.float64), seen[:, -1:])
+            back = (seen - 1).clamp(min=0)
             self.mean = mean.gather(1, back).to(x.dtype).detach()
             self.stdev = torch.sqrt(var.gather(1, back)).to(x.dtype).detach()
-            self.pad_mask, self.start_mask = t < z, t < z + W
+            self.pad_mask, self.start_mask = pad, seen <= W
             x = (x - self.mean) / self.stdev.clamp(min=self.eps)
             return x.masked_fill(self.pad_mask, 0.0)
+
+    def statistics(self, xs, n_real):
+        """(mean, variance) [B, T, C] of the EWMA of the observed values xs (observed_first), from the mean and the
+        variance of the first patch of them. ``n_real`` [B, 1, C]: the count of the observed values."""
+        T, W = xs.shape[1], self.patch_size
+        head = xs[:, :W]
+        keep = (torch.arange(head.shape[1], device=xs.device).view(1, -1, 1) < n_real).to(xs.dtype)
+        count = keep.sum(dim=1, keepdim=True).clamp(min=1)
+        init_mean = (head * keep).sum(dim=1, keepdim=True) / count
+        init_var = ((head - init_mean) ** 2 * keep).sum(dim=1, keepdim=True) / count
+        steps = torch.arange(T, device=xs.device, dtype=torch.float64)
+        decay = ((1.0 - self.alpha) ** steps).view(1, T, 1)
+        inv_decay, shift = 1.0 / decay, decay * (1.0 - self.alpha)
+        mean = self.alpha * torch.cumsum(xs * inv_decay, dim=1) * decay + shift * init_mean
+        var = self.alpha * torch.cumsum((xs - mean) ** 2 * inv_decay, dim=1) * decay + shift * init_var
+        return mean, var
 
 
 class MeanStdNorm(nn.Module):
@@ -170,23 +203,24 @@ def causal_stats(x, observed, patch, min_scale=TB.MIN_SCALE):
 
 class CausalNorm(nn.Module):
     """The input block of Timestral: asinh((x - mean) / std), with the statistics of
-    ``causal_stats``. The left zero padding is missing: it stays 0, and no statistic reads it
-    (timestral scaler.py, apply_affine_asinh_masked). The attributes have the names of the other
-    normalisers: mean and stdev at each value, pad_mask, and start_mask, which is pad_mask: no
-    statistic reads a later patch, thus there is no start window. The buffer marks the block in
-    a save."""
+    ``causal_stats``. A value that is not observed (not_observed with ``missing``) gets 0, and no
+    statistic reads it (timestral scaler.py, apply_affine_asinh_masked). The attributes have the
+    names of the other normalisers: mean and stdev at each value, pad_mask (the values that are not
+    observed), and start_mask, which is pad_mask: no statistic reads a later patch, thus there is no
+    start window. The buffer marks the block in a save."""
 
-    def __init__(self, patch_size=16, min_scale=TB.MIN_SCALE):
+    def __init__(self, patch_size=16, min_scale=TB.MIN_SCALE, missing="zeros"):
         super().__init__()
-        self.patch_size, self.eps = patch_size, min_scale
+        self.patch_size, self.eps, self.missing = patch_size, min_scale, missing
         self.register_buffer("causal_asinh", torch.ones((), dtype=torch.bool))
         self.mean = self.stdev = self.pad_mask = self.start_mask = None
 
     def forward(self, x):
         with autocast("fp32"):
             x = x.float()
-            t = torch.arange(x.shape[1], device=x.device).view(1, -1, 1)
-            pad = t < leading_zero_count(x)
+            pad = not_observed(x, self.missing)
+            if self.missing == "timestral":   # a statistic reads such a value at the weight 0, and 0 * NaN is NaN
+                x = x.masked_fill(pad, 0.0)
             self.mean, self.stdev = causal_stats(x, ~pad, self.patch_size, self.eps)
             self.pad_mask = self.start_mask = pad
             scaled = ((x - self.mean) / self.stdev.clamp_min(torch.finfo(x.dtype).eps)).masked_fill(pad, 0.0)
@@ -382,9 +416,10 @@ class Backbone(nn.Module):
     ``patch_sizes``: the 5 patch sizes of the Moirai-style model, with a value head each.
     make_teacher() adds the EMA teacher. The arguments ``pad`` and ``valid`` of the methods are
     for TimestralBackbone: this model reads the left padding as patches of zeros. ``window``: the
-    patches of a training window (1,024 values), which the head and the score read."""
+    patches of a training window (1,024 values), which the head and the score read. ``missing``:
+    the rules of the values that are not observed (MISSING_RULES), those before #518."""
 
-    arch, query_tokens, window = "ours", False, 64
+    arch, query_tokens, window, missing = "ours", False, 64, "zeros"
 
     def __init__(self, width=320, heads=8, encoder_layers=6, forecaster_layers=6, patch=16,
                  patch_sizes=(), patch_embedding="gru", dropout=0.1, dropkey=0.7, conv=3,
@@ -615,7 +650,13 @@ class TimestralBackbone(Backbone):
     The flags of our blocks: ``norm`` "ewma", ``patch_embedding`` "gru", ``labels`` (the label
     embeddings in each patch), ``sphere``, ``qk_norm``, ``attn_out_norm``, ``block_norm``
     "layer", ``ffn`` "gelu", ``dropout``, ``dropkey``, and muP (mup_setup). A save holds the
-    arguments (the buffer arch_config)."""
+    arguments (the buffer arch_config).
+
+    ``missing``: the rules of the values that are not observed (MISSING_RULES). "timestral", the
+    rules of Timestral (#518): NaN marks them, and a query token of a row that starts after its
+    series stays active. "zeros", the rules before #518: the zeros before the first nonzero value
+    are the padding, and such a query token is not active (TB.reading_queries). Only an arch_config
+    with "timestral" holds the key: thus a save before #518 loads with "zeros"."""
 
     arch = "timestral"
 
@@ -623,17 +664,23 @@ class TimestralBackbone(Backbone):
                  patch_embedding="timestral", dropout=0.0, dropkey=0.0, conv=3, dtype="bf16",
                  sphere=False, norm="timestral", labels=False, query_tokens=False, block_size=8,
                  qk_norm=False, attn_out_norm=False, block_norm="rms", ffn="swiglu", window=64,
-                 n_freqs=15, n_seasonalities=10, label_dim=3):
+                 n_freqs=15, n_seasonalities=10, label_dim=3, missing="zeros"):
         nn.Module.__init__(self)
+        if missing not in MISSING_RULES:
+            raise ValueError(f"missing {missing!r}: give one of {MISSING_RULES}")
         config = dict(arch=self.arch, width=width, heads=heads, encoder_layers=encoder_layers,
                       forecaster_layers=forecaster_layers, patch=patch, patch_embedding=patch_embedding,
                       dropout=dropout, dropkey=dropkey, conv=conv, sphere=sphere, norm=norm, labels=labels,
                       query_tokens=query_tokens, block_size=block_size, qk_norm=qk_norm,
                       attn_out_norm=attn_out_norm, block_norm=block_norm, ffn=ffn, window=window)
+        if missing != "zeros":   # the arch_config of a save before #518 has no such key
+            config["missing"] = missing
         self.width, self.nhead, self.W, self.dropkey = width, heads, patch, dropkey
         self.patch_sizes, self.value_heads = (patch,), None
         self.labels, self.query_tokens, self.block_size, self.window = labels, query_tokens, block_size, window
-        self.rev_norm = CausalNorm(patch) if norm == "timestral" else EWMNorm(patch_size=patch)
+        self.missing = missing
+        self.rev_norm = (CausalNorm(patch, missing=missing) if norm == "timestral"
+                         else EWMNorm(patch_size=patch, missing=missing))
         self.freq_embedding = LabelEmbedding(n_freqs, label_dim)
         self.seasonality_embedding = LabelEmbedding(n_seasonalities, label_dim)
         tail = 2 * label_dim if labels else 0
@@ -656,8 +703,8 @@ class TimestralBackbone(Backbone):
     def inputs(self, x_norm, freq_ids, seasonality_ids, freq_embs=None, seasonality_embs=None,
                patch=None, pad=None):
         """[B, T_raw, C] -> [B, T, C, F]: the values of each patch, then the flags of its missing
-        values (the Timestral patch embedding: ``pad`` [B, T_raw, C], the left padding), then the
-        2 label embeddings (with ``labels``)."""
+        values (the Timestral patch embedding: ``pad`` [B, T_raw, C], the values that are not
+        observed, rev_norm.pad_mask), then the 2 label embeddings (with ``labels``)."""
         B, T_raw, C = x_norm.shape
         to_patches = lambda t: t.view(B, T_raw // self.W, self.W, C).permute(0, 1, 3, 2)
         x = to_patches(x_norm)
@@ -670,7 +717,7 @@ class TimestralBackbone(Backbone):
 
     def valid_keys(self, pad, N, T, device):
         """[N, T]: the keys of the context of each row (TB.key_validity). ``pad`` [B, T, C]: the
-        patches of left padding, or None (no padding)."""
+        patches with no observed value (patch_padding), or None (no padding)."""
         if pad is None:
             return torch.ones(N, T, dtype=torch.bool, device=device)
         return TB.key_validity(pad.to(device).permute(0, 2, 1).reshape(N, T))
@@ -770,29 +817,33 @@ class TimestralBackbone(Backbone):
         """(q, anchor, active), each [N, T, ...]: one pass of the query tokens, as in training. Random
         forecast blocks of 1 to ``block_size`` patches tile each row from the patch after its first
         real patch (TB.sample_blocks). h [N, T, H]: the latents of the encoder, pad [N, T]: the
-        patches of left padding. q: the output of the query token of each patch, active: the
+        patches with no observed value. q: the output of the query token of each patch, active: the
         patches in a block. ``first``: a HostCopy of first_patches(pad, series), made before. With
         it, the draw on the CPU does not wait for the GPU. ``series``: the rows of a series share
         their blocks (Series.blocks), else a target reads covariate values from inside its block.
-        A query token of a row that starts after its series is active only when it reads a valid
-        key of its row before its block (TB.reading_queries)."""
+        With ``missing`` "timestral", a query token of a row that starts after its series stays
+        active, as in Timestral (timestral-reproduction dhf.py, score_weights). With "zeros", it is
+        active only when it reads a valid key of its row before its block (TB.reading_queries)."""
         start = (first_patches(pad, series) if first is None else first.get()) + 1
         draw = TB.sample_blocks(start, h.shape[1], self.block_size) if series is None else series.blocks(
             start.cpu(), h.shape[1], self.block_size)
         anchor, active = (to_device(t, h.device) for t in draw)
         valid = TB.key_validity(pad)
-        if series is not None:
+        if series is not None and self.missing == "zeros":
             active = TB.reading_queries(anchor, active, valid)
         return self.queries(h, valid, anchor, active, series), anchor, active
 
     def forecast_block(self, ctx, valid, k, series=None):
         """[N, k, H]: the outputs of k query tokens after the latents ctx [N, L, H], the forecasts
         of the latents of the next k patches. valid [N, L]: the keys. ``series``: see encode. A
-        query token reads each valid key of its row: the variate attention reads it only when its
-        row has a valid key, as in training (TB.reading_queries)."""
+        query token reads each valid key of its row. The variate attention reads each query token
+        (timestral masks.py, build_two_stream_variate_mask). With ``missing`` "zeros", it reads it
+        only when its row has a valid key, as in training (TB.reading_queries)."""
         L = ctx.shape[1]
         positions = torch.arange(L + k, device=ctx.device)
-        reading = None if series is None else valid.any(dim=1, keepdim=True).expand(-1, k)
+        reading = None
+        if series is not None and self.missing == "zeros":
+            reading = valid.any(dim=1, keepdim=True).expand(-1, k)
         fused = self.fused and not torch.is_grad_enabled()    # the intervals of a pass with no gradient
         mask = TB.forecast_intervals(valid, k) if fused else TB.forecast_mask(valid, k)
         return self.run_forecaster(self.with_queries(ctx, k), mask, positions, L,

@@ -1,7 +1,8 @@
 """The losses of the paper on the latents.
 
-Each latent is [B, T, C, H]. ``pad`` [B, T, C] marks the patches that no term reads: the left
-padding of the stream and the anchors whose next patch starts the statistics of the EWMA.
+Each latent is [B, T, C, H]. ``pad`` [B, T, C] marks the patches that no term reads: the patches
+with no observed value (model.patch_padding: the left padding, and with the rules of Timestral,
+a patch of missing values only) and the anchors whose next patch starts the statistics of the EWMA.
 
 - L_align: 2 - 2 cos(f_t, sg(h^T_{t+1})), at each rollout depth.
 - L_rep: an InfoNCE of h_t against the teacher key h^T_t. The negative families: the other

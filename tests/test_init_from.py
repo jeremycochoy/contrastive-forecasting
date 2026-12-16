@@ -106,7 +106,8 @@ def test_the_first_forward_pass_is_that_of_the_saved_model(first, tmp_path, monk
     saved = forward_pass(M.load_backbone(first), x, series)
     assert all(torch.equal(a, b) for a, b in zip(latents, saved, strict=True))
     assert not torch.equal(saved[0], saved[3])   # the teacher has its own weights in the save
-    assert torch.equal(x, x_new)                 # the batch of step 1 is that of a run with no --init-from
+    # The batch of step 1 is that of a run with no --init-from. NaN marks the values that are not observed.
+    torch.testing.assert_close(x, x_new, rtol=0, atol=0, equal_nan=True)
 
 
 def test_the_first_pass_with_covariates_is_that_of_the_saved_model(corpus, tmp_path, monkeypatch):  # noqa: F811

@@ -203,7 +203,8 @@ the output of the Timestral code.
 
 - The input block: the mean and the standard deviation of the observed values up to the end of
   each patch, then the asinh. A patch gives its 16 values and 16 flags of the missing values to a
-  residual block. No norm follows it.
+  residual block. No norm follows it. A value that is not observed gets 0 and the flag 1
+  ([The values that are not observed](#the-values-that-are-not-observed)).
 - A layer: RMSNorm, our conv of kernel 3, RoPE on half of each head, the causal attention with a
   sigmoid gate, RMSNorm, and a SwiGLU feed-forward net of 8/3 times the width. The blocks 4, 8 and
   12 (the encoder, then the forecaster) also have the variate attention. Each channel is a series
@@ -221,7 +222,7 @@ Each flag below turns one block of our model on again. The table gives the value
 |---|---|---|---|
 | `--query-tokens` | off | The forecaster reads the latents h, then one query token (a learned vector) for each patch. The query token of patch p forecasts the latent of p from the patches before its forecast block. In training, random blocks of 1 to `--forecast-block` patches tile each window, as in Timestral. One pooled term of each loss reads all the query tokens. Without the flag, the forecaster rolls out as ours | `python3 train.py --arch timestral --query-tokens` |
 | `--forecast-block` | 12.5 % of the patches of `--window`: 8 (1,024 values), 32 (4,096 values) | With `--query-tokens`: the longest forecast block, in patches. The length of each block is uniform from 1 to this value. 12.5 % is the share of Timestral (32 of 256 patches) | `python3 train.py --arch timestral --query-tokens --forecast-block 4` |
-| `--window` | 1024 | The values of a training row, in patches of `--patch` values. It sets the real rows, the synthetic rows and the window of the backbone. A shorter series gets zeros on its left. The head and the score read the window of the backbone | `python3 train.py --arch timestral --query-tokens --window 4096` |
+| `--window` | 1024 | The values of a training row, in patches of `--patch` values. It sets the real rows, the synthetic rows and the window of the backbone. A shorter series gets NaN on its left: values that are not observed. The head and the score read the window of the backbone | `python3 train.py --arch timestral --query-tokens --window 4096` |
 | `--patch` | 16 | The values of a patch. 32 needs `--arch timestral`: a row of 8,192 values then has 256 patches, as in Timestral (512 with 16). The save keeps it, and the head and the score read it from the save. `--window` must be a multiple of it, and the default `--forecast-block` follows the patches of the window (32 of 256 at 8,192 values). An `--init-from` save must have the same patch | `python3 train.py --arch timestral --query-tokens --window 8192 --patch 32` |
 | `--covariates` | off | Each GiftEvalPretrain draw is one series: its target rows and its past covariate rows. The variate attention reads the rows of a series. See [The covariates](#the-covariates) | `python3 train.py --arch timestral --query-tokens --covariates` |
 | `--norm ewma` | `timestral` | our EWMA normaliser in place of the input block | `python3 train.py --arch timestral --norm ewma` |
@@ -309,6 +310,40 @@ python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --run-name timestral_w4096_tau03
 ```
 
+### The values that are not observed
+
+A run of `--arch timestral` follows the rules of Timestral for the values that are not observed
+(#518):
+
+- NaN marks each value that is not observed: the left padding of a window and each missing value
+  of a series. The left padding is the values before the start of a short series.
+  timestral-reproduction fills a missing value with the value before it, but no statistic, flag or
+  loss reads this value. Thus here it stays NaN (`data.cut_window`).
+- A finite 0 is a value, also at the start of a series. Only the left padding of a window is
+  padding. The forecast blocks start after the first patch with an observed value.
+- The input block reads the observed values only. The statistics skip a missing value, the value
+  gets 0, and its flag is 1. With `--norm ewma`, the EWMA reads the observed values only, in their
+  order.
+- A mixup value is NaN when it is NaN in one of the 2 rows. A crossfade value is NaN when it is
+  NaN in one of the 2 rows. The crossfade z-scores each of the 2 rows over its observed values.
+- A patch with no observed value is padding for L_align, L_rep and SIGReg. A patch of missing values
+  after the start of the series is a key of the attention, as in Timestral.
+- The loss of the head reads the observed values only. A target also needs an observed value of
+  its row in its frame.
+- A context of the score has the layout of a training row. It has NaN on the left of a short
+  series and in place of each missing value.
+- With `--covariates`, a query token of a row that starts after its series stays active, as in
+  Timestral ([The covariates](#the-covariates)).
+
+The save holds the rules: `"missing": "timestral"` in its `arch_config`. A save before #518 has no
+such key, and it keeps the rules of that code. These rules put zeros on the left of a short series,
+and each 0 before the first nonzero value of a series is padding. The value before a missing value
+fills it. A query token that reads no valid key of its row before its block is not active. The
+head and the score of such a save read the rows and the contexts of that code (`data.legacy_rows`),
+with the numbers of that code. A `--resume` of such a save keeps its rules. An `--init-from` of
+such a save starts a new run with the rules of Timestral. Our backbone (`--arch ours`) keeps the
+rules before #518.
+
 ### The covariates
 
 `--covariates` trains with the covariates of GiftEvalPretrain, as the released Timestral does
@@ -323,20 +358,22 @@ with and without the flag. With the flag:
 - The shuffle buffer holds 4,096 draws, not 4,096 windows. A step holds exactly its
   GiftEvalPretrain rows: whole draws, then padding rows. A draw that does not fit in the free rows
   of a step waits for the next step. When 64 draws wait, padding rows fill the step. A padding row
-  has no value, thus no loss reads it. It is a target and a series of its own.
+  has no observed value (NaN only), thus no loss reads it. It is a target and a series of its own.
 - The synthetic rows and the crossfade rows are targets, each a series of its own. A crossfade row
   and the mixup can blend a past covariate row: they mix the values only.
 - The variate attention reads the rows of the series, with the mask of the released code
   (`variate_firewall` with the target rows): a past covariate row reads no target row. This
   applies in the student, in the teacher and in the query stream. The rows of a series share their
   forecast blocks. If not, a target reads covariate values from inside its block. The blocks start
-  after the first real patch of the series. A row of zeros only does not move this start, as in the
-  released code (`group_first_observed_patch`).
-- A query token is active only when it reads a valid key of its row before its block. Thus a row
-  that starts after its series has no forecast in its first blocks, and the variate attention does
-  not read these query tokens. The released code applies this rule to the context tokens. Without
-  it, such a token stays 0 (`forecast_query` is 0 at init), and the RMSNorm of 0 multiplies its
-  gradient by 1,000 at each layer: the AdamW state of `forecast_query` became inf.
+  after the first real patch of the series. A row with no observed value does not move this start,
+  as in the released code (`group_first_observed_patch`).
+- Each query token of a block is active, as in the released code. A row that starts after its
+  series has query tokens that read no valid key of their row before their block. The variate
+  attention reads these tokens. The loss reads their forecasts after the first observed patch of
+  the row. Such a token stays 0 until it reads other rows in a variate attention (`forecast_query`
+  is 0 at init). The RMSNorm of 0 multiplies its gradient by 1,000 at each layer. The rules before
+  #518 do not make such a token active. In a run with no such rule, the AdamW state of
+  `forecast_query` became inf (#513, round 4).
 - A past covariate row is no anchor of L_align: the score reads no forecast of a covariate. It
   stays in L_rep and in SIGReg on e and on h, and its teacher keys stay negatives of the other
   rows. The other rows of its series are in the `series` family. The `channels` family is empty.
@@ -616,18 +653,27 @@ training, the head, and the multivariate score of a series with a covariate. It 
 of the contrastive loss with the covariates, with and without the representation pair: the
 gradients are finite, the parts of `l_joint` add up to it, a past covariate row is an anchor h_t
 only, and its h gets a gradient. It also checks 4 special conditions. A padding row gets no loss
-and no gradient, with `--loss align` and with `--loss contrastive`. A row of zeros only does not move
+and no gradient, with `--loss align` and with `--loss contrastive`. This check runs with the 2 rules
+of the values that are not observed. With the rules before #518, a row of zeros only does not move
 the start of the blocks of its series. The query tokens of a row that starts after its series are
-finite. A mixup step keeps the rows, the roles and the series ids of the draws. With a row that
-starts after its series, the gradient of `forecast_query` stays bounded and each AdamW state stays
-finite.
+finite. A mixup step keeps the rows, the roles and the series ids of the draws. With the rules
+before #518 and a row that starts after its series, the gradient of `forecast_query` stays bounded.
+Each AdamW state stays finite.
+`tests/test_missing.py` checks the rules of the values that are not observed (#518). It checks the
+NaN of a window, and the statistics, the flags and the input of the input block. It checks a series
+that starts with zeros, and the mask of the mixup and of the crossfade. It checks the targets of the
+head and the context of the score. A query token of a row that starts after its series stays
+active, and the variate attention of a score pass reads it. The EWMA reads the observed values
+only. A save before #518 trains its head and scores with the numbers of the code of commit
+3931095a. The series of this check have missing values and leading zeros. A `--resume` keeps the
+rules of its save, and an `--init-from` starts a run with the rules of Timestral.
 `tests/test_local_copy.py` checks that the download of a local copy reads the revision of the package index,
 and each file of the index.
 `tests/test_synthetic_only.py` checks a run on synthetic rows only: the rows of the mix of
 `synthetic8h_const`, the error of a mix that does not fit in the batch, no read of the stream, and
 one batch of 8,192 values against the digests of timestral-reproduction. It also checks that a
-resume makes new synthetic rows, that a resume with real rows reads the same rows as the code of commit c380ef2b, and that
-the run refuses `--covariates`.
+resume makes new synthetic rows, that a resume with real rows reads the same rows as the code of commit c380ef2b (with 0
+in place of NaN), and that the run refuses `--covariates`.
 `tests/test_speed.py` measures the steps per second of the default model on a GPU: it takes about
 1,400 MiB of GPU memory for 3 s. It also checks the fast step of `--arch timestral`: no wait for the
 GPU in its forward and backward, the same forecast blocks, the same values in the losses CSV, a

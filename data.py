@@ -25,8 +25,10 @@ draws copy the pretraining sampler of Moirai 1.0 (uni2ts):
 3. For each field (the target, the covariates) of D variates, n ~ U{1 .. min(D, 128 D / D_all)}
    different variates give one window each. All the windows of a row start at the same value.
 
-A series shorter than the window gets zeros on its left. So do the missing values before its
-first value. The forward fill replaces the later missing values.
+NaN marks each value of a row that is not observed: the left padding of a series shorter than the
+window, and each missing value (a value that is not finite). These are the rules of Timestral
+(#518). The rules before #518 (`legacy_rows`) put zeros on the left and the forward fill in place
+of the later missing values. `batches` gives the rows of the rules of its `missing` argument.
 
 The same arguments give the same batches. The stream seed is [seed, position], and position is
 the count of real windows that the run read before (0 at a new run). Thus a resumed run reads new
@@ -419,23 +421,25 @@ def open_pools(fams, revision, root, rng, window=WINDOW):
 
 
 def cut_window(series, start, window=WINDOW):
-    """series[start:start + window], with zeros on the left to `window` values. The missing values
-    before the first observed value become zeros. The forward fill replaces the later ones.
-    None when the piece has no observed value."""
+    """series[start:start + window], with NaN on the left to `window` values. Each value that is not
+    finite also becomes NaN: it is not observed (timestral-reproduction gift_pretrain.py, cut_window,
+    with no forward fill). None when the piece has no observed value."""
     piece = series[start:start + window]
     observed = np.isfinite(piece)
     if not observed.any():
         return None
-    real = piece[int(observed.argmax()):]
-    out = np.zeros(window, dtype=np.float32)
-    tail = out[window - len(real):]
-    tail[:] = real
-    missing = ~np.isfinite(tail)
-    if missing.any():
-        last = np.where(missing, 0, np.arange(len(tail)))
-        np.maximum.accumulate(last, out=last)
-        tail[missing] = tail[last[missing]]
+    out = np.full(window, np.nan, dtype=np.float32)
+    out[window - len(piece):] = np.where(observed, piece, np.nan)
     return out
+
+
+def legacy_rows(x):
+    """The rows x [B, T, C] in the layout of the rules before #518: 0 in place of each NaN before the
+    first observed value of a series, and the forward fill in place of each later NaN."""
+    seen = x.isfinite()
+    t = torch.arange(x.shape[1], device=x.device).view(1, -1, 1)
+    last = torch.where(seen, t, 0).cummax(dim=1).values   # the last observed value up to each value
+    return torch.where(seen.cummax(dim=1).values, x.gather(1, last), 0.0)
 
 
 def variate_cap(d, dims):
@@ -543,11 +547,11 @@ def pack_groups(groups, rows, size=len):
 def collate_draws(groups, rows, window, labels):
     """(x [rows, window, 1], frequency ids, seasonality ids, series ids, roles) of a list of draws, each (the
     (window, field) pairs, family index). The rows of a draw are one series, with the labels of its family. Padding
-    rows fill the free rows: no value, the labels 0, the role ROLE_TARGET, and each a series of its own with a
+    rows fill the free rows: NaN only, the labels 0, the role ROLE_TARGET, and each a series of its own with a
     negative id (-1, -2 ...). A padding row has no observed value, thus no loss reads it."""
     pieces = [(w, field, k) for got, k in groups for w, field in got]
     padding = rows - len(pieces)
-    x = np.zeros((rows, window, 1), dtype=np.float32)
+    x = np.full((rows, window, 1), np.nan, dtype=np.float32)
     if pieces:
         x[:len(pieces), :, 0] = np.stack([w for w, _, _ in pieces])
     family = np.array([k for _, _, k in pieces], dtype=np.int64)
@@ -776,25 +780,35 @@ def stable(coefficients):
 # ----------------------------------------------------------------------------- the crossfade
 
 def padding(row):
-    """For each channel of a [window, C] row, the count of zeros before its first nonzero value."""
-    nonzero = row != 0
-    return torch.where(nonzero.any(dim=0), nonzero.float().argmax(dim=0), len(row)).tolist()
+    """For each channel of a [window, C] row, the count of the values before its first observed value. NaN
+    marks a value that is not observed."""
+    seen = row.isfinite()
+    return torch.where(seen.any(dim=0), seen.float().argmax(dim=0), len(row)).tolist()
 
 
 def zscore(row):
-    """A [window, C] row with the real values of each channel (after its left padding) z-scored.
-    The padding stays 0. Real values that are all equal stay the same: their z-score is 0, which
-    reads as padding."""
-    out = torch.zeros_like(row)
+    """A [window, C] row with the observed values of each channel z-scored over the observed values. A
+    value that is not observed stays NaN. Observed values that are all equal stay the same
+    (timestral-reproduction synthetic_crossfade.py, _zscore_real)."""
+    out = torch.full_like(row, math.nan)
     for c, z in enumerate(padding(row)):
         real = row[z:, c:c + 1]
-        if len(real) and bool((real != real[0]).any()):
-            mean = real.mean(dim=0, keepdim=True)
-            std = real.std(dim=0, unbiased=False, keepdim=True)
+        seen = real[real.isfinite()]
+        if len(seen) and bool((seen != seen[0]).any()):
+            mean, std = moments(real)
             out[z:, c:c + 1] = (real - mean) / std.clamp_min(1e-6)
         else:
             out[z:, c:c + 1] = real
     return out
+
+
+def moments(values):
+    """(mean, standard deviation), each [1, 1], of the observed values of [n, 1] values. With no NaN, the
+    reductions of the code before #518: thus a row with no missing value gets the same bits."""
+    if bool(values.isfinite().all()):
+        return values.mean(dim=0, keepdim=True), values.std(dim=0, unbiased=False, keepdim=True)
+    seen = values[values.isfinite()]
+    return seen.mean().view(1, 1), seen.std(unbiased=False).view(1, 1)
 
 
 def two_rows(rng, n):
@@ -803,11 +817,12 @@ def two_rows(rng, n):
     return a, b + (b >= a)
 
 
-def blend(rows, ia, ib, a, b, rng):
+def blend(a, b, rng):
     """(1 - s) a + s b of 2 rows of T values. The crossfade s goes from 0 to 1 around a midpoint
     m ~ U(0, T), over a width that is log-uniform in [T / 128, T] ([8, 1024] at 1,024 values). All
-    the channels share s. In each channel, the blend keeps the longer left padding of the rows ia
-    and ib at 0."""
+    the channels share s. A value of the blend is NaN when it is NaN in a or in b: the blend is
+    observed where the 2 rows are observed (timestral-reproduction synthetic_crossfade.py,
+    triplet_observed)."""
     T = a.shape[0]
     m = float(rng.uniform(0.0, T))
     w = float(np.exp(rng.uniform(np.log(T / 128.0), np.log(T))))
@@ -815,10 +830,7 @@ def blend(rows, ia, ib, a, b, rng):
     high = min(max(m + w / 2.0, 0.0), float(T))
     s = (np.arange(T, dtype=np.float32) - low) / max(high - low, 1e-6)
     s = torch.from_numpy(np.clip(s, 0.0, 1.0).astype(np.float32)).unsqueeze(-1)
-    c = (1.0 - s) * a + s * b
-    for channel, z in enumerate(map(max, padding(rows[ia]), padding(rows[ib]))):
-        c[:z, channel] = 0.0
-    return c
+    return (1.0 - s) * a + s * b
 
 
 def crossfade_rows(rows, n, rng):
@@ -826,7 +838,7 @@ def crossfade_rows(rows, n, rng):
     out = rows.new_zeros((n, *rows.shape[1:]))
     for k in range(n):
         ia, ib = two_rows(rng, len(rows))
-        out[k] = blend(rows, ia, ib, zscore(rows[ia]), zscore(rows[ib]), rng)
+        out[k] = blend(zscore(rows[ia]), zscore(rows[ib]), rng)
     return out
 
 
@@ -836,8 +848,20 @@ def triplet_rows(real, n, rng):
     for k in range(n):
         ia, ib = two_rows(rng, len(real))
         a, b = zscore(real[ia]), zscore(real[ib])
-        out[3 * k], out[3 * k + 1], out[3 * k + 2] = a, b, blend(real, ia, ib, a, b, rng)
+        out[3 * k], out[3 * k + 1], out[3 * k + 2] = a, b, blend(a, b, rng)
     return out
+
+
+def blends(make, rows, n, rng, missing):
+    """make(rows, n, rng): crossfade_rows or triplet_rows. ``missing`` "zeros" (the rules before #518):
+    the zeros before the first nonzero value of each channel are the padding. make reads them as NaN,
+    and each NaN of its rows becomes 0."""
+    if missing == "timestral":
+        return make(rows, n, rng)
+    nonzero = rows != 0
+    first = torch.where(nonzero.any(dim=1, keepdim=True), nonzero.float().argmax(dim=1, keepdim=True), rows.shape[1])
+    t = torch.arange(rows.shape[1]).view(1, -1, 1)
+    return make(rows.masked_fill(t < first, math.nan), n, rng).nan_to_num(0.0)
 
 
 # ----------------------------------------------------------------------------- the batches
@@ -882,7 +906,7 @@ def no_real_rows(channels=1, window=WINDOW):
 
 
 def batches(batch_size, mix, arma_ratio, composite_ratio, crossfade_ratio, triplets, seed,
-            position=0, index=None, root=None, channels=1, window=WINDOW, covariates=False):
+            position=0, index=None, root=None, channels=1, window=WINDOW, covariates=False, missing="zeros"):
     """The step batches without end: (x [B, window, C] float32, frequency ids [B] int64,
     seasonality ids [B] int64). A thread makes the real rows, and a second thread makes the
     batches. They start at this call, before the trainer asks for a batch. A step with 0 real
@@ -894,7 +918,9 @@ def batches(batch_size, mix, arma_ratio, composite_ratio, crossfade_ratio, tripl
     root: a local copy of the dataset. channels: C, the windows of a row. window: the values of
     a row. covariates (--covariates, C = 1): the real rows are whole draws (real_draw_batches),
     and a batch also has the series id and the role of each row ([B] int64 each). The other
-    rows are targets, each a series of its own."""
+    rows are targets, each a series of its own. missing: the rules of the rows. "timestral": NaN
+    marks each value that is not observed. "zeros": the rows of the rules before #518
+    (legacy_rows), the same bits as that code."""
     rows = step_rows(batch_size, mix, arma_ratio, composite_ratio, crossfade_ratio, triplets)
     if covariates:
         real = prefetch(real_draw_batches(rows["real"], [seed, position], index, root, window), 8)
@@ -902,11 +928,13 @@ def batches(batch_size, mix, arma_ratio, composite_ratio, crossfade_ratio, tripl
         real = prefetch(real_batches(rows["real"], [seed, position], index, root, channels, window), 8)
     else:
         real = no_real_rows(channels, window)
+    if missing == "zeros":
+        real = ((legacy_rows(r[0]), *r[1:]) for r in real)
     if mix == "timestral":
         rng = np.random.default_rng([seed + 10_000, position])
-        return prefetch((with_series(timestral_step(r[:3], rows, rng), r[3:]) for r in real), 2)
+        return prefetch((with_series(timestral_step(r[:3], rows, rng, missing), r[3:]) for r in real), 2)
     rng = np.random.default_rng(seed + 10_000)
-    return prefetch((with_series(paper_step(r[:3], rows, rng), r[3:]) for r in real), 2)
+    return prefetch((with_series(paper_step(r[:3], rows, rng, missing), r[3:]) for r in real), 2)
 
 
 def with_series(step, series):
@@ -920,27 +948,28 @@ def with_series(step, series):
     return (*step, torch.cat([group_ids, new_ids]), torch.cat([roles, torch.full((added,), ROLE_TARGET)]))
 
 
-def timestral_step(real, rows, rng):
+def timestral_step(real, rows, rng, missing="zeros"):
     """The real rows, the forked ARMA rows, the composite rows, then the crossfade rows that blend
-    2 rows of the 3 other kinds. The forked ARMA rows and the crossfade rows have the id 0."""
+    2 rows of the 3 other kinds. The forked ARMA rows and the crossfade rows have the id 0.
+    ``missing``: the rules of the rows (blends)."""
     x, freq, seasonality = real
     arma = forked_arma_rows(rows["arma"], rng, x.shape[2], x.shape[1])
     composite, composite_freq, composite_seasonality = composite_rows(rows["composite"], rng,
                                                                       x.shape[2], x.shape[1])
     parents = torch.cat([x, arma, composite])
     no_arma, no_cross = (torch.zeros(rows[k], dtype=torch.int64) for k in ("arma", "cross"))
-    return (torch.cat([parents, crossfade_rows(parents, rows["cross"], rng)]),
+    return (torch.cat([parents, blends(crossfade_rows, parents, rows["cross"], rng, missing)]),
             torch.cat([freq, no_arma, composite_freq, no_cross]),
             torch.cat([seasonality, no_arma, composite_seasonality, no_cross]))
 
 
-def paper_step(real, rows, rng):
+def paper_step(real, rows, rng, missing="zeros"):
     """The real rows, the forked ARMA rows, then the triplets of the real rows. The forked ARMA
-    rows and the triplet rows have the id 0."""
+    rows and the triplet rows have the id 0. ``missing``: the rules of the rows (blends)."""
     x, freq, seasonality = real
     arma = forked_arma_rows(rows["arma"], rng, x.shape[2], x.shape[1])
     none = torch.zeros(rows["arma"] + rows["triplet"], dtype=torch.int64)
-    return (torch.cat([x, arma, triplet_rows(x, rows["triplet"] // 3, rng)]),
+    return (torch.cat([x, arma, blends(triplet_rows, x, rows["triplet"] // 3, rng, missing)]),
             torch.cat([freq, none]), torch.cat([seasonality, none]))
 
 

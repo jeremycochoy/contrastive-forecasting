@@ -112,13 +112,14 @@ def test_the_rows_are_those_of_timestral_bit_for_bit(batch_size, window, shares,
 
 def run_and_resume(path, flags, monkeypatch):
     """[(position, digest of the first 2 batches)] of data.batches in 2 steps of a run, then in a resume from its
-    save of step 1. Also the 2 losses CSVs."""
+    save of step 1. Also the 2 losses CSVs. The digest reads 0 in place of each NaN, the layout of the rows before
+    #518."""
     calls, batches = [], data.batches
 
     def spy(*args, **kwargs):
         stream = batches(*args, **kwargs)
         first = list(itertools.islice(stream, 2))
-        calls.append((kwargs["position"], digest(t for batch in first for t in batch)))
+        calls.append((kwargs["position"], digest(t.nan_to_num(0.0) for batch in first for t in batch)))
         return itertools.chain(first, stream)
     monkeypatch.setattr(data, "batches", spy)
     monkeypatch.setattr(data, "SHUFFLE_WINDOWS", 64)
@@ -143,7 +144,8 @@ def test_a_resume_with_0_real_rows_makes_new_synthetic_rows(tmp_path, monkeypatc
 
 def test_a_resume_with_real_rows_reads_the_rows_of_before(tmp_path, monkeypatch):
     """The position is the count of the real windows, as before: 4 after step 1. The digests come from the code before
-    the change (commit c380ef2b), at the same flags."""
+    the change (commit c380ef2b), at the same flags. The series of the corpus have no missing value and no 0. Thus with
+    0 in place of NaN, the rows of the rules of Timestral (#518) are the rows of before."""
     calls, _ = run_and_resume(tmp_path, ["--batch-size", "8", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25",
                                          "--seed", "1"] + CORPUS, monkeypatch)
     assert calls == [(0, "d775364ac9925eca"), (4, "e03cbf1e1b0e8fb9")]

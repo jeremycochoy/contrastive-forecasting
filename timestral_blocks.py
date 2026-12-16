@@ -300,14 +300,16 @@ def reading_queries(anchor, active, valid):
     (``anchor``, ``valid`` [N, T]). With --covariates, a row that starts after its series has query tokens that read
     no real value: no context, and a past covariate reads no target. forecast_query is 0 at init, thus such a token
     stays 0, and each RMSNorm of 0 multiplies its gradient by 1 / sqrt(NORM_EPS). Thus no loss and no variate
-    attention reads it (contrastive-forecasting#513, an inf AdamW state of forecast_query)."""
+    attention reads it (contrastive-forecasting#513, an inf AdamW state of forecast_query). Only the rules before
+    #518 apply it (model.TimestralBackbone ``missing`` "zeros"): the rules of Timestral keep such a token active."""
     before = torch.cat([valid.new_zeros(valid.shape[0], 1), valid[:, :-1]], dim=1).cummax(dim=1).values
     return active & before.gather(1, anchor)
 
 
 def key_validity(pad):
-    """[N, T]: a patch is a key from the first patch with a real value on (timestral masks.py,
-    compute_enc_key_validity with attend_missing_patches). ``pad`` [N, T]: the patches of left padding."""
+    """[N, T]: a patch is a key from the first patch with an observed value on (timestral masks.py,
+    compute_enc_key_validity with attend_missing_patches). ``pad`` [N, T]: the patches with no observed value
+    (model.patch_padding)."""
     return (~pad).cummax(dim=-1).values
 
 
@@ -392,7 +394,7 @@ def forecast_intervals(valid, k):
 
 
 def first_real(pad):
-    """[N]: the first patch of each row that is not left padding, 0 for a row of padding only. ``pad`` [N, T]."""
+    """[N]: the first patch of each row with an observed value, 0 for a row of padding only. ``pad`` [N, T]."""
     return (~pad).float().argmax(dim=1)
 
 
