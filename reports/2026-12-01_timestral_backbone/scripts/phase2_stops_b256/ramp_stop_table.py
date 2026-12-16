@@ -11,6 +11,7 @@ context 8,192). Our scores: the summary.txt of the B4 scores in the elisa folder
 """
 import argparse
 import csv
+import math
 import re
 from pathlib import Path
 
@@ -55,6 +56,42 @@ def verdict(d, x):
     return "within noise" if abs(d) <= NOISE[x] else ("better" if d < 0 else "worse")
 
 
+def results(run, label, sha, k):
+    p = CF / run / "eval" / f"{k}k" / f"{label}_{sha}" / "gift_eval_results" / "all_results.csv"
+    return {r["dataset"]: r for r in csv.DictReader(p.open())} if p.is_file() else None
+
+
+def outliers(run, k, sha, top=1):
+    """The configuration with the largest CRPS ratio, the EMA-ramp run over the width-192 run with the EMA fixed, at the
+    context 8,192, and the 2 geometric means of each run over the other configurations (the relative values of score.py:
+    each value over that of the seasonal naive of paper/data/gift_eval/seasonal_naive.csv)."""
+    naive_path = Path(__file__).resolve().parents[4] / "paper" / "data" / "gift_eval" / "seasonal_naive.csv"
+    if not naive_path.is_file():
+        naive_path = Path("/home/jupyter/cf_runs/cf-513/runner/wt_sigrege01/paper/data/gift_eval/seasonal_naive.csv")
+    naive = {r["dataset"]: r for r in csv.DictReader(naive_path.open())}
+    cols = {"GM-MASE": "eval_metrics/MASE[0.5]", "GM-CRPS": "eval_metrics/mean_weighted_sum_quantile_loss"}
+    a, b = results(run, "b4", "3c5e53e4", k), results(FIXED, "b4", sha, k)
+    if a is None or b is None:
+        return []
+    names = [n for n in a if n in naive and n in b and float(naive[n][cols["GM-MASE"]]) > 0]
+    ratio = {n: float(a[n][cols["GM-CRPS"]]) / float(b[n][cols["GM-CRPS"]]) for n in names}
+    worst = sorted(names, key=ratio.get, reverse=True)[:top]
+    rest = [n for n in names if n not in worst]
+
+    def gm(r, x):
+        return math.exp(sum(math.log(float(r[n][cols[x]]) / float(naive[n][cols[x]])) for n in rest) / len(rest))
+
+    out = ["", "The configuration with the largest CRPS ratio (EMA ramp over EMA fixed) at the context 8,192:", "",
+           "| Configuration | CRPS, EMA ramp | CRPS, EMA fixed | Ratio | MASE, EMA ramp | MASE, EMA fixed |", "|---|---|---|---|---|---|"]
+    for n in worst:
+        out.append(f"| {n} | {float(a[n][cols['GM-CRPS']]):.4g} | {float(b[n][cols['GM-CRPS']]):.4g} | {ratio[n]:.3g} | "
+                   f"{float(a[n][cols['GM-MASE']]):.4g} | {float(b[n][cols['GM-MASE']]):.4g} |")
+    out += ["", f"Over the other {len(rest)} configurations at the context 8,192 (GM-MASE / GM-CRPS): EMA ramp "
+            f"{gm(a, 'GM-MASE'):.4f} / {gm(a, 'GM-CRPS'):.4f}, EMA fixed {gm(b, 'GM-MASE'):.4f} / {gm(b, 'GM-CRPS'):.4f}, "
+            f"difference {gm(a, 'GM-MASE') - gm(b, 'GM-MASE'):+.4f} / {gm(a, 'GM-CRPS') - gm(b, 'GM-CRPS'):+.4f}."]
+    return out
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("run", choices=tuple(RUNS))
@@ -89,6 +126,7 @@ def main():
                    [(f"Width-192 run, EMA fixed, at {k}k, {c:,}", fixed[c]) for c in LABELS] + [(f"Timestral 8k at {k}k, 8,192", ts[8192])]:
         if s is not None:
             lines.append(f"| {name} | " + " | ".join(f"{s[t][0]:.4f} / {s[t][1]:.4f}" for t in TERMS) + " |")
+    lines += outliers(run, k, sha)
     text = "\n".join(lines) + "\n"
     print(text, end="")
     if a.md:

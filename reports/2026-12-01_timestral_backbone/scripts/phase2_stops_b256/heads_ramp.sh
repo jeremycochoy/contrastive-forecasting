@@ -15,7 +15,9 @@
 # (aj); head_sampler.sh; follow_heads.sh with STOPS=<k>; the line "256 windows of 8192 values"; pull_head_v3.sh <k> (the
 # head final and its optimizer file to S3, the 2 scores to elisa with the 97-row check); at 600 rows the rate near step
 # 300 and the peak memory (an event line); at heads/<k>k.done an event line.
-#   setsid -f nohup bash heads_ramp.sh >> logs/heads_ramp.log 2>&1 < /dev/null
+# WORKERS (default "aj0 aj1 ak") limits the workers. MIN_CREDIT (USD, default 0: no guard): no new head under it, and
+# all heads stop under it while the rep1c trainer runs (the order of the orchestrator of about 13:58 UTC: 2 USD).
+#   [QUEUE=... P2X=done WORKERS=aj0 MIN_CREDIT=2] setsid -f nohup bash heads_ramp.sh >> logs/heads_ramp.log 2>&1 < /dev/null
 set -uo pipefail
 CF=/home/jupyter/cf_runs/cf-513; W=$CF/scratch_b256; L=$W/logs; H=/workspace/cf513; PY=/home/jupyter/rnd/.venv/bin/python3
 R0=timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k; R1=timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k
@@ -27,6 +29,14 @@ O="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout
 log() { echo "$(date -u +%FT%TZ) heads_ramp: $*"; }
 ev() { echo "$(date -u +%FT%TZ) $*" >> "$L/events.log"; log "EVENT $*"; }
 declare -A BUSY=() SEEN=() READY_RUN=() LOOPS=()
+WORKERS=${WORKERS:-aj0 aj1 ak}; MIN_CREDIT=${MIN_CREDIT:-0}
+credit() { awk 'NF >= 2 && $2 ~ /^[0-9.]+$/ {v = $2} END {print v}' "$L/credit.log"; }   # the last value read
+credit_low() { local c; c=$(credit); [ "$MIN_CREDIT" != 0 ] && [ -n "$c" ] && python3 -c "import sys; sys.exit(0 if float('$c') < $MIN_CREDIT else 1)"; }
+r1_ended() { [ -n "${READY_RUN[$R1]:-}" ] || { [ "$(xb $AJ $AJP "grep -c 'stop file, end' $H/$R1/logs/supervise.log 2> /dev/null")" -ge 1 ] 2> /dev/null && READY_RUN[$R1]=1; }; }
+stop_heads() {  # all heads of the 2 runs on cf-513aj (the credit guard)
+  xb $AJ $AJP "for p in \$(pgrep -f '^bash [f]ollow_heads[.]sh'); do kill \$p; done; sleep 1; for p in \$(pgrep -f 'python3 .*/[t]rain_head[.]py '); do kill \$p; done"
+  ev "HEADS STOPPED: the credit $(credit) USD is under $MIN_CREDIT USD before the end of the rep1c trainer"
+}
 box_of() { case $1 in ak) echo "$AK $AKP 0 cf-513ak";; aj0) echo "$AJ $AJP 0 cf-513aj";; aj1) echo "$AJ $AJP 1 cf-513aj";; esac; }
 xb() { local b=$1 p=$2; shift 2; timeout "${T:-120}" ssh -n $O -p "$p" "$b" "$@"; }
 short() { case $1 in $R0) echo "rep0";; $R1) echo "rep1c";; *) echo "phase 2";; esac; }
@@ -93,7 +103,8 @@ start_p2x() {  # worker (aj0 or aj1)
 }
 log "start: queue ${QUEUE[*]}; P2X $P2X"
 while [ "${#QUEUE[@]}" -gt 0 ] || [ "${#BUSY[@]}" -gt 0 ] || [ "$P2X" != done ]; do
-  for w in aj0 aj1 ak; do
+  if [ "${#BUSY[@]}" -gt 0 ] && credit_low && ! r1_ended; then stop_heads; BUSY=(); QUEUE=(); P2X=done; fi
+  for w in $WORKERS; do
     if [ -n "${BUSY[$w]:-}" ]; then
       run=${BUSY[$w]%:*}; k=${BUSY[$w]#*:}; read -r b p g label <<< "$(box_of "$w")"
       if [ "$(xb "$b" "$p" "[ -s $H/$run/heads/${k}k.done ] && echo yes")" = yes ]; then
@@ -106,6 +117,7 @@ while [ "${#QUEUE[@]}" -gt 0 ] || [ "${#BUSY[@]}" -gt 0 ] || [ "$P2X" != done ];
     fi
     [ -z "${BUSY[$w]:-}" ] || continue
     available "$w" || continue
+    credit_low && continue
     read -r b p g label <<< "$(box_of "$w")"
     score_loops "$b" "$p" "$label"
     picked=""

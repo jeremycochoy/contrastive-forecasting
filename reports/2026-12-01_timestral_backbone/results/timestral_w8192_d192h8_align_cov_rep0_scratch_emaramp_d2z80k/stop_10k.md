@@ -25,3 +25,11 @@ The terms (GM-MASE / GM-CRPS):
 | Width-192 run, EMA fixed, at 10k, 8,192 | 0.8500 / 0.6194 | 0.8478 / 0.5329 | 0.8671 / 0.5193 |
 | Width-192 run, EMA fixed, at 10k, 1,024 | 0.8496 / 0.6261 | 0.9280 / 0.5991 | 0.9389 / 0.5655 |
 | Timestral 8k at 10k, 8,192 | 0.8297 / 0.6071 | 0.8367 / 0.5178 | 0.8526 / 0.5108 |
+
+The configuration with the largest CRPS ratio (EMA ramp over EMA fixed) at the context 8,192:
+
+| Configuration | CRPS, EMA ramp | CRPS, EMA fixed | Ratio | MASE, EMA ramp | MASE, EMA fixed |
+|---|---|---|---|---|---|
+| car_parts/M/short | 985.2 | 1.1 | 896 | 0.9633 | 0.9438 |
+
+Over the other 96 configurations at the context 8,192 (GM-MASE / GM-CRPS): EMA ramp 0.8549 / 0.5714, EMA fixed 0.8540 / 0.5765, difference +0.0009 / -0.0051.
