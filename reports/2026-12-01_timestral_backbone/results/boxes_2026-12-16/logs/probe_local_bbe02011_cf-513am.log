@@ -1,0 +1,49 @@
+2026-12-16T19:48:39Z probe_local timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k GPU 0: FLAGS="--arch timestral --query-tokens --rep-weight 0 --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 192 --heads 8 --patch 32 --run-name timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k"
+2026-12-16T19:48:48Z probe_local timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k GPU 1: FLAGS="--arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 192 --heads 8 --patch 32 --run-name timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k"
+2026-12-16T19:48:58Z probe_local timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k GPU 2: FLAGS="--arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 8192 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 192 --heads 8 --patch 32 --encoder-layers 8 --forecaster-layers 8 --run-name timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k"
+2026-12-16T19:51:05Z probe_local: timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: stopped at 750 rows of the CSV (PID 172772)
+2026-12-16T19:51:21Z probe_local: timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k: stopped at 729 rows of the CSV (PID 172964)
+2026-12-16T19:51:40Z probe_local: timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k: stopped at 727 rows of the CSV (PID 173110)
+2026-12-16T19:52:05Z probe_local: == timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k (GPU 0):
+2026-12-16T19:52:05Z probe_local timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: rate near step 300: 7.500 steps/s, 133 ms a step (steps 275 to 350 of the CSV, 10 s)
+2026-12-16T19:52:05Z probe_local timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: rate from step 154 to step 600: 9.911 steps/s
+2026-12-16T19:52:05Z probe_local timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: GPU use from step 154 to step 600: mean 92.7 %, 43 of 45 samples at 90 % or more, lowest 83 %
+2026-12-16T19:52:05Z probe_local timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: CPU use of the trainer process from step 154 to step 600: mean 267 % of one CPU
+2026-12-16T19:52:05Z probe_local timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: peak GPU memory to step 350: 8580 of 32607 MiB; to step 749: 8580 MiB
+2026-12-16T19:52:05Z probe_local timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: train.log: timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: 6,526,539 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss a
+2026-12-16T19:52:05Z probe_local timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: train.log: first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+2026-12-16T19:52:05Z probe_local timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: train.log: [    200] loss=75.6413  lr=2e-05  7.81 steps/s  step=128ms  ETA 2.8h
+2026-12-16T19:52:05Z probe_local timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: train.log: [    400] loss=57.4929  lr=4e-05  9.71 steps/s  step=102ms  ETA 2.3h
+2026-12-16T19:52:05Z probe_local timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: train.log: [    600] loss=46.4342  lr=6e-05  9.86 steps/s  step=101ms  ETA 2.2h
+2026-12-16T19:52:05Z probe_local timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: train.log: [    800] loss=47.6494  lr=8e-05  9.82 steps/s  step=102ms  ETA 2.2h
+2026-12-16T19:52:05Z probe_local timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: train.log: [   1000] loss=48.6058  lr=0.0001  9.83 steps/s  step=102ms  ETA 2.2h
+2026-12-16T19:52:05Z probe_local timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: train.log: [   1200] loss=45.5457  lr=0.00012  9.74 steps/s  step=102ms  ETA 2.2h
+2026-12-16T19:52:08Z probe_local: timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: GPU 0 after the probe: 2 MiB
+2026-12-16T19:52:41Z probe_local: == timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k (GPU 1):
+2026-12-16T19:52:41Z probe_local timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k: rate near step 300: 10.667 steps/s, 94 ms a step (steps 264 to 328 of the CSV, 6 s)
+2026-12-16T19:52:41Z probe_local timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k: rate from step 130 to step 600: 8.393 steps/s
+2026-12-16T19:52:41Z probe_local timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k: GPU use from step 130 to step 600: mean 92.8 %, 49 of 56 samples at 90 % or more, lowest 81 %
+2026-12-16T19:52:41Z probe_local timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k: CPU use of the trainer process from step 130 to step 600: mean 245 % of one CPU
+2026-12-16T19:52:41Z probe_local timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k: peak GPU memory to step 328: 9156 of 32607 MiB; to step 728: 9156 MiB
+2026-12-16T19:52:41Z probe_local timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k: train.log: timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k: 6,526,539 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss 
+2026-12-16T19:52:41Z probe_local timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k: train.log: first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+2026-12-16T19:52:41Z probe_local timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k: train.log: [    200] loss=88.5446  lr=2e-05  7.16 steps/s  step=140ms  ETA 3.1h
+2026-12-16T19:52:41Z probe_local timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k: train.log: [    400] loss=70.2486  lr=4e-05  8.73 steps/s  step=114ms  ETA 2.5h
+2026-12-16T19:52:41Z probe_local timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k: train.log: [    600] loss=59.0729  lr=6e-05  8.83 steps/s  step=113ms  ETA 2.5h
+2026-12-16T19:52:41Z probe_local timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k: train.log: [    800] loss=60.1694  lr=8e-05  8.83 steps/s  step=113ms  ETA 2.5h
+2026-12-16T19:52:41Z probe_local timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k: train.log: [   1000] loss=60.4607  lr=0.0001  8.79 steps/s  step=114ms  ETA 2.5h
+2026-12-16T19:52:44Z probe_local: timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k: GPU 1 after the probe: 2 MiB
+2026-12-16T19:53:17Z probe_local: == timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k (GPU 2):
+2026-12-16T19:53:17Z probe_local timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k: rate near step 300: 6.400 steps/s, 156 ms a step (steps 264 to 328 of the CSV, 10 s)
+2026-12-16T19:53:17Z probe_local timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k: rate from step 129 to step 600: 6.729 steps/s
+2026-12-16T19:53:17Z probe_local timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k: GPU use from step 129 to step 600: mean 84.8 %, 20 of 70 samples at 90 % or more, lowest 68 %
+2026-12-16T19:53:17Z probe_local timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k: CPU use of the trainer process from step 129 to step 600: mean 269 % of one CPU
+2026-12-16T19:53:17Z probe_local timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k: peak GPU memory to step 328: 11520 of 32607 MiB; to step 726: 11520 MiB
+2026-12-16T19:53:17Z probe_local timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k: train.log: timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k: 8,631,819 parameters, 80000 steps of 212 real + 8 forked ARMA + 16 composite + 20 crossfade + 0 triplet rows of 8192 values, loss 
+2026-12-16T19:53:17Z probe_local timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k: train.log: first batch: 179 target rows, 33 past covariate rows, 0 padding rows of the 212 GiftEvalPretrain rows
+2026-12-16T19:53:17Z probe_local timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k: train.log: [    200] loss=86.9371  lr=2e-05  5.75 steps/s  step=174ms  ETA 3.9h
+2026-12-16T19:53:17Z probe_local timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k: train.log: [    400] loss=68.3420  lr=4e-05  6.72 steps/s  step=148ms  ETA 3.3h
+2026-12-16T19:53:17Z probe_local timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k: train.log: [    600] loss=59.9081  lr=6e-05  6.87 steps/s  step=145ms  ETA 3.2h
+2026-12-16T19:53:17Z probe_local timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k: train.log: [    800] loss=54.5398  lr=8e-05  6.81 steps/s  step=147ms  ETA 3.2h
+2026-12-16T19:53:19Z probe_local: timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k: GPU 2 after the probe: 2 MiB
+2026-12-16T19:53:19Z probe_local: end

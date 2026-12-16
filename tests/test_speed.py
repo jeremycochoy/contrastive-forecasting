@@ -10,6 +10,7 @@ terms and the count of the paper draw. The forward and the backward make no sync
 A compiled layer changes the numbers less than the bf16 rounding, and a compiled head changes them less than the TF32
 rounding of the head.
 """
+import math
 import re
 import sys
 from pathlib import Path
@@ -48,11 +49,12 @@ SMALL = ["--arch", "timestral", "--query-tokens", "--width", "64", "--heads", "2
 
 
 def batch(device, rows=4, window=256):
-    """Random walks with left padding in rows 1 and 2: 37 and 130 zeros."""
+    """Random walks with left padding in rows 1 and 2: 37 and 130 NaN, the rules of Timestral of a model of train.py
+    (#518)."""
     g = torch.Generator().manual_seed(0)
     x = 10.0 + torch.cumsum(torch.randn(rows, window, 1, generator=g), dim=1)
-    x[1, :37] = 0.0
-    x[2, :130] = 0.0
+    x[1, :37] = math.nan
+    x[2, :130] = math.nan
     return x.to(device), torch.zeros(rows, dtype=torch.long, device=device)
 
 
@@ -84,15 +86,25 @@ def test_one_copy_gives_the_values_of_item():
 
 
 @pytest.fixture
-def float32_products(monkeypatch):
+def matmul_tf32():
+    """Set torch.backends.cuda.matmul.allow_tf32 to its previous value after the test. From pytest 9.2, monkeypatch
+    removes an attribute that is not in the __dict__ of its object, and torch.backends.cuda.matmul gives allow_tf32 by
+    __getattr__: monkeypatch then gets an AttributeError."""
+    tf32 = torch.backends.cuda.matmul.allow_tf32
+    yield
+    torch.backends.cuda.matmul.allow_tf32 = tf32
+
+
+@pytest.fixture
+def float32_products(matmul_tf32, monkeypatch):
     """The float32 products of train.py: train_head.main turns TF32 on for the rest of the process."""
-    monkeypatch.setattr(torch.backends.cuda.matmul, "allow_tf32", False)
+    torch.backends.cuda.matmul.allow_tf32 = False
     monkeypatch.setattr(torch.backends.cudnn, "allow_tf32", False)
 
 
 def one_step(args, sync_check=False):
-    """(loss, the gradients, the keys of the save) of one step of a new model with fixed seeds. ``sync_check``: the
-    step runs 2 times, the second time with an error at each sync (the first time compiles)."""
+    """(loss, the gradients, the keys of the save, the names of the terms) of one step of a new model with fixed seeds.
+    ``sync_check``: the step runs 2 times, the second time with an error at each sync (the first time compiles)."""
     torch.manual_seed(0)
     model, _ = train.build(args, torch.device("cuda"))
     x, ids = batch("cuda")
@@ -108,9 +120,8 @@ def one_step(args, sync_check=False):
             loss.backward()
         finally:
             torch.cuda.set_sync_debug_mode("default")
-    assert set(terms) == {"l_rep", "l_align", "sigreg_e", "sigreg_h"}
     grads = torch.cat([p.grad.flatten() for p in model.parameters() if p.grad is not None])
-    return loss.item(), grads, list(model.state_dict())
+    return loss.item(), grads, list(model.state_dict()), set(terms)
 
 
 @GPU
@@ -128,6 +139,48 @@ def test_the_compiled_step_waits_for_no_sync_and_changes_the_numbers_less_than_b
     assert abs(out["compiled"][0] - out["eager"][0]) <= 1e-4 * abs(out["eager"][0])
     assert rel("compiled", "eager") <= 2 * rel("eager", "fp32")
     assert out["compiled"][2] == out["eager"][2]
+    assert out["compiled"][3] == {"l_rep", "l_align", "sigreg_e", "sigreg_h"}
+
+
+@GPU
+@pytest.mark.parametrize("flags", [[], ["--representation-pair", "false"], ["--forecast-negatives", "matched"]])
+def test_the_contrastive_step_and_its_csv_parts_wait_for_no_sync(flags, float32_products, monkeypatch):
+    """The contrastive loss and its parts of the losses CSV (the cosines, the gaps, the floor, the negatives part and
+    its 2 sides) make no sync in the forward and the backward: the default fraction, the fraction with no
+    representation pair, and the fraction with the matched negatives of the forecast."""
+    monkeypatch.setattr(L, "KERNELS", "fused")
+    args = train.parse_args(SMALL + ["--loss", "contrastive"] + flags)
+    terms = one_step(args, sync_check=True)[3]
+    assert {"l_joint", "cos_latent", "gap_latent", "l_floor", "gap_negatives", "k_f", "k_h", "negatives_f",
+            "negatives_h"} <= terms
+
+
+def test_the_compiled_layers_have_a_memory_budget_and_no_gradient_checkpoint(monkeypatch):
+    """The eager forecaster runs each layer but the last one under a gradient checkpoint. The compiled one runs none,
+    and its layers keep the values for their backward in the memory budget."""
+    calls, checkpoint = [], M.checkpoint
+    monkeypatch.setattr(M, "checkpoint", lambda *a, **k: calls.append(1) or checkpoint(*a, **k))
+    monkeypatch.setattr(TB.TimestralLayer, "compile", lambda self, **k: None)      # the CPU compiles nothing
+    monkeypatch.setattr(torch._functorch.config, "activation_memory_budget", 1.0)
+    args = train.parse_args(SMALL + ["--device", "cpu"])
+    model, _ = train.build(args, torch.device("cpu"))
+    x, ids = batch("cpu")
+    train.latent_objective(model.train(), x, ids, ids, None, None, args)
+    assert len(calls) == 1                                                         # 2 forecaster layers
+    M.compile_layers(model)
+    train.latent_objective(model, x, ids, ids, None, None, args)
+    assert len(calls) == 1 and torch._functorch.config.activation_memory_budget == M.MEMORY_BUDGET
+
+
+def test_the_memory_budget_needs_its_setting_of_torch(monkeypatch):
+    """A torch with no activation_memory_budget: compile_layers stops with an error that names the version of torch and
+    the setting. A frozen backbone (a head) sets no memory budget."""
+    monkeypatch.setattr(torch._functorch, "config", object())     # as the config of torch, it refuses a new setting
+    monkeypatch.setattr(TB.TimestralLayer, "compile", lambda self, **k: None)
+    model = M.build_backbone(arch="timestral", width=32, heads=2, encoder_layers=1, forecaster_layers=1)
+    with pytest.raises(RuntimeError, match=rf"torch {re.escape(torch.__version__)} .*activation_memory_budget"):
+        M.compile_layers(model)
+    M.compile_layers(model, frozen=True)
 
 
 def test_compile_needs_no_dropout():
@@ -139,21 +192,42 @@ def test_compile_needs_no_dropout():
 
 
 @GPU
-def test_the_compiled_head_changes_the_numbers_less_than_tf32(monkeypatch):
+def test_a_head_run_takes_segments_that_grow(tmp_path):
+    """train_head.main on a GPU sets expandable_segments in the cache of torch: copy_loss gives the head another count
+    of latents at each step, and with fixed segments the cache grew from 18 to 30 GB in 2,000 steps (RTX 5090)."""
+    torch.manual_seed(0)
+    backbone = M.build_backbone(arch="timestral", width=64, heads=1, encoder_layers=1, forecaster_layers=1,
+                                query_tokens=True, block_size=8, window=32)
+    torch.save(backbone.state_dict(), tmp_path / "b.pth")
+    train_head.main(["--backbone", str(tmp_path / "b.pth"), "--covariates", "--steps", "2", "--batch-size", "4",
+                     "--compile", "false", "--save-dir", str(tmp_path), "--run-name", "h"] + CORPUS)
+    torch.empty(2 ** 26, device="cuda")   # a new segment of 256 MiB
+    assert any(segment["is_expandable"] for segment in torch.cuda.memory_snapshot())
+
+
+@GPU
+def test_the_compiled_head_changes_the_numbers_less_than_tf32(matmul_tf32):
     """The resblock head of 21 quantiles (the head of a Timestral backbone), with the TF32 products of train_head.py:
-    the compiled head and the eager head differ less than 2 times the eager head with TF32 and in float32 differ."""
+    the compiled head and the eager head differ less than 2 times the eager head with TF32 and in float32 differ. The
+    compiled head reads 2 counts of latents with one compile."""
     torch.manual_seed(0)
     latents, targets = torch.randn(8, 32, 64, device="cuda"), torch.randn(8, 32, 16, device="cuda")
     keep = torch.rand(8, 32, 16, device="cuda") > 0.2
+    keep[:, :10] = False   # the compiled head reads another count of latents in its second step
     out = {}
     for name, compiled, tf32 in (("eager", False, True), ("compiled", True, True), ("fp32", False, False)):
-        monkeypatch.setattr(torch.backends.cuda.matmul, "allow_tf32", tf32)
+        torch.backends.cuda.matmul.allow_tf32 = tf32
         torch.manual_seed(1)
         head = train_head.make_head("resblock", 64, TB.QUANTILES).cuda().train()
         if compiled:
-            head.compile(dynamic=False)
-        loss = train_head.copy_loss(head, latents, targets, keep)
-        loss.backward()
+            train_head.compile_head(head)
+            train_head.copy_loss(head, latents, targets, torch.ones_like(keep)).backward()
+            head.zero_grad()
+        # The compiled head: dynamic shapes, thus no new compile. The patch of torch ends with its block: a monkeypatch
+        # of pytest 9.2 removes this config at the teardown, and a later compile of the process then fails.
+        with torch._dynamo.config.patch(error_on_recompile=compiled):
+            loss = train_head.copy_loss(head, latents, targets, keep)
+            loss.backward()
         out[name] = (loss.item(), torch.cat([p.grad.flatten() for p in head.parameters()]))
     rel = lambda a, b: float((out[a][1] - out[b][1]).norm() / out[b][1].norm())
     assert abs(out["compiled"][0] - out["eager"][0]) <= 2 * abs(out["eager"][0] - out["fp32"][0]) + 1e-6

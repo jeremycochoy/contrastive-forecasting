@@ -1,0 +1,6 @@
+2026-12-10T13:00:36Z cf-513k (instance 65102736, Bulgaria, RTX 4090, 0.518 USD/h, 0 USD/GB): hub rate 72.7 MB/s, gate 80: FAIL (link 557 Mbps). No run files on the box.
+2026-12-10T13:00:36Z token files left on the box: 0
+the id in rent_cf-513k.log: 3
+  Uptime: 4m
+  Spent:  $0.04
+[(64927019, 'timestral-repro-25', 'running'), (64943726, 'cf-513j', 'running')]

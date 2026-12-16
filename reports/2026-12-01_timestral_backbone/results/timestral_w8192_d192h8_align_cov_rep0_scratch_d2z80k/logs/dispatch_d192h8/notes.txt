@@ -1,0 +1,1 @@
+2026-12-15T13:03:46Z cf-513ai: HEAD_LOOKAHEAD 4 -> 8 in run.env for the next head (the 20k head: 2.63-2.73 steps/s, GPU 33 %, rx 83 MB/s, no thread at 100 % CPU)

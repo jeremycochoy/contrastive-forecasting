@@ -1,0 +1,15 @@
+timestral_w4096_tau25_cw20_matched_norep_dk025 (the resume on cf-513x from the 110k save (the goal of the runner session, the words of the user of 2026-12-11)): the earlier start ends at step 110030, the resumed start begins at step 110001 (NOT the next step)
+hf_rows_consumed: 22446120 at step 110030, 22440204 at step 110001 (+-5916, one step: 204): DOES NOT CONTINUE
+synth_rows_consumed: 2860780 at step 110030, 2860026 at step 110001 (+-754, one step: 26): DOES NOT CONTINUE
+ema_tau at step 110001: 0.9999831328313253, the schedule of --steps 166000: 0.9999831328313253: equal
+learning rate at step 110001 (lr_at with the FLAGS of run.env): 0.001 (schedule constant, warmup 10000 steps)
+the first train.log line after the resume: step 110200, lr=0.001, the schedule 0.001: equal
+loss of the earlier start, steps 109000 to 110000 (1001 rows): min 314.0945, max 335.3640, mean 328.2220
+loss after the resume, steps 110001 to 110500 (500 rows): min 312.8954, max 334.5397, mean 327.9246; inside the spread at 499 of 500 steps
+non-finite values in the 630 rows of the resumed start: 0
+
+The note of the runner on the 2 lines "DOES NOT CONTINUE": the losses CSV of the part _r2 ends at step 110030, because
+the trainer of cf-513n ran 30 steps after its 110k save, until the SIGTERM of stop_at.sh (logs_cf-513n/stop_at.log). The
+resume reads the 110k save, not these 30 rows. The optimizer file of the 110k save holds 22,440,000 real windows and
+2,860,000 synthetic rows (s3_pair_check_110k.txt). The first row of _r3 holds 22,440,204 and 2,860,026: the save plus
+one step of 204 real and 26 synthetic rows. Thus the counters continue from the save.

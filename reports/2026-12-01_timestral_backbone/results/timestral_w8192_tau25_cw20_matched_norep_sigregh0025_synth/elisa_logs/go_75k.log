@@ -1,0 +1,5 @@
+2026-12-14T04:18:12Z the decision of the orchestrator: 50k is no divergence (+0.0183 GM-MASE above 10k, limit +0.0186), so the trainer goes on at its 75k save with no wait
+-rw-r--r-- 1 root root 172 Dec 14 04:18 go_75k
+84722 bash stop_loop.sh
+2026-12-13T23:39:13Z stop_loop: 75k: the trainer runs to its save of 75k
+[  61200] loss=354.7443  lr=0.001  0.68 steps/s  step=1473ms  ETA 105.9h

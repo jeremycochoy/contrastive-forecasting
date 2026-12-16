@@ -1,0 +1,3 @@
+generic 5x64 fwd step 3.654 ms {'context': 0.1495, 'two': 0.3246, 'queries': 0.2365}
+generic 5x64 dq step 4.375 ms {'context': 0.2591, 'two': 0.4997, 'queries': 0.3215}
+generic 5x64 dkdv step 5.053 ms {'context': 0.2735, 'two': 0.6014, 'queries': 0.4045}

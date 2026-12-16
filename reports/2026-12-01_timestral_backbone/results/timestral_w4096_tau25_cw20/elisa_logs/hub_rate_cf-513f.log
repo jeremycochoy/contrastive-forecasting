@@ -1,0 +1,4 @@
+2026-12-06T14:31:07Z hub rate (anonymous): 16 parallel range reads of 64 MB: 896 MB of 1074 MB in 10.2 s; network interfaces 88.7 MB/s (gate 80)
+2026-12-06T14:31:07Z hub rate: FAIL
+2026-12-06T14:31:38Z hub rate (anonymous): 16 parallel range reads of up to 64 MB: 896 MB of 896 MB in 9.8 s; network interfaces 92.0 MB/s (gate 80)
+2026-12-06T14:31:38Z hub rate: PASS

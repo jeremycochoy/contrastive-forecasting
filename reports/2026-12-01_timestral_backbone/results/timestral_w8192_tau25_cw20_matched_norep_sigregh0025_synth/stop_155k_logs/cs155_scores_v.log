@@ -1,0 +1,10 @@
+2026-12-15T12:11:30Z cs155_v: start: the scores of the 155k stop of timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth go to cf-513v
+2026-12-15T12:20:02Z cs155_v: 155k.done on cf-513ah: save /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r5_155k.pth, head /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/heads/checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r5_155k_resblock_final.pth
+2026-12-15T12:20:05Z cs155_v: the head final on elisa, md5 50bc4fca6d05b069115cd80a1a817523
+2026-12-15T12:20:12Z cs155_v: the 155k backbone of cf-513v = the backbone of cf-513ah, md5 9e3c2cdaa2632d4a9223c90680fe8304
+2026-12-15T12:20:47Z cs155_v: the head final on cf-513v, md5 50bc4fca6d05b069115cd80a1a817523; heads/155k.done: save /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r5_155k.pth head /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/heads/checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r5_155k_resblock_final.pth 
+SCORE_CODE=/workspace/cf513/code_04a7ce72
+2026-12-15T12:21:17Z cs155_v: score loop of cf-513v: 2026-12-15T12:20:53Z score: start: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth, stops 155
+2026-12-15T12:21:17Z cs155_v: S3 holds the head final (manual/cf_runs/cf-513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/heads/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r5_155k_resblock_final.pth)
+2026-12-15T12:24:17Z cs155_v: the puller of cf-513ah (pid 99988) stopped after its last pull
+2026-12-15T12:24:17Z cs155_v: end: the puller of cf-513v started (log /home/jupyter/cf_runs/cf-513/cs160_head/logs/pull_155k_cf-513v.log)

@@ -1,0 +1,4 @@
+2026-12-15T12:32:07Z offer 36643057, disk 60 GB
+Error: Instance 66015553 did not reach 'running' (reason: doa). Check with vastrun-status; clean up with vastrun-destroy 66015553 --force.
+12:35:26 66015553 loading running 45.143.122.55 None 0.511 RTX 4090 United Kingdom, GB
+12:35:47 66015553 running running 45.143.122.55 10161 0.511 RTX 4090 United Kingdom, GB

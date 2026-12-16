@@ -1,0 +1,25 @@
+2026-12-05T04:50:16Z the host of cf-513e rebooted at about 04:45 UTC (container start Sat Dec  5 04:45:17 2026); no process of timestral_w4096_tau25_cw1 was left; last train line: [  39200] loss=14.8647  lr=0.001  2.65 s
+2026-12-05T04:50:36Z started again: supervise, stop_at, follow_heads, score_loop: 379 381 383 385
+2026-12-05T04:50:17Z supervise: start 1 of 20: resume from /workspace/cf513/timestral_w4096_tau25_cw1/checkpoints/timestral_w4096_tau25_cw1_35k.pth (step 35000)
+2026-12-05T04:50:16Z heads: 25k: done before
+2026-12-05T04:50:16Z score: start: timestral_w4096_tau25_cw1, stops 10 25 50 75 100 125 150 166
+2026-12-05T04:50:16Z stop_at: waiting for the 166k save of timestral_w4096_tau25_cw1
+[  38800] loss=15.1762  lr=0.001  2.69 steps/s  step=372ms  ETA 13.1h
+[  39000] loss=15.1837  lr=0.001  2.69 steps/s  step=371ms  ETA 13.1h
+[  39200] loss=14.8647  lr=0.001  2.65 steps/s  step=377ms  ETA 13.3h
+resumed /workspace/cf513/timestral_w4096_tau25_cw1/checkpoints/timestral_w4096_tau25_cw1_35k.pth at step 35000
+timestral_w4096_tau25_cw1_r2: 17,990,475 parameters, 166000 steps of 204 real + 0 forked ARMA + 26 composite + 26 crossf
+timestral_w4096_tau25_cw1_r2_losses.csv
+2141 MiB, 0 %
+[  39200] loss=14.8647  lr=0.001  2.65 steps/s  step=377ms  ETA 13.3h
+[  35200] loss=14.7723  lr=0.001  1.95 steps/s  step=514ms  ETA 18.7h
+[  35400] loss=15.2468  lr=0.001  2.69 steps/s  step=372ms  ETA 13.5h
+0
+14245 MiB, 100 %
+r2 rows 442 steps 35001 to 35442
+loss         mean over the resumed steps 15.0508, same steps before the reboot 15.0258
+l_joint      mean over the resumed steps 14.9550, same steps before the reboot 14.9309
+sigreg_e     mean over the resumed steps 3.3281, same steps before the reboot 3.2910
+sigreg_h     mean over the resumed steps 0.0504, same steps before the reboot 0.0506
+cos_forecast mean over the resumed steps 0.4582, same steps before the reboot 0.4586
+cos_latent   mean over the resumed steps 0.9590, same steps before the reboot 0.9587

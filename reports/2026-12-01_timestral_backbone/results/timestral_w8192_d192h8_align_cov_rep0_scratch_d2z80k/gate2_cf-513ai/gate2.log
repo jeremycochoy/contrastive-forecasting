@@ -1,0 +1,12 @@
+2026-12-15T12:47:55Z gate2: start: backbone /workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_10k.pth (md5 3b412006745b7b7a9789e0b7384a0a2f), batches md5 aa7aee2fd63444fa25d26fe8506803d1
+2026-12-15T12:47:55Z gate2: old_fp32: dump (code /workspace/cf513/code_04a7ce72, dtype fp32); GPU memory in use 1 MiB
+2026-12-15T12:48:44Z gate2: old_fp32: exit code 0 (out/old_fp32.pt: 3 steps)
+2026-12-15T12:48:44Z gate2: old_as-trained: dump (code /workspace/cf513/code_04a7ce72, dtype as-trained); GPU memory in use 1 MiB
+2026-12-15T12:49:35Z gate2: old_as-trained: exit code 0 (out/old_as-trained.pt: 3 steps)
+2026-12-15T12:49:35Z gate2: new_as-trained: dump (code /workspace/cf513/code_384eda78, dtype as-trained); GPU memory in use 1 MiB
+2026-12-15T12:50:16Z gate2: new_as-trained: exit code 0 (out/new_as-trained.pt: 3 steps)
+h: old as-trained 5.862e-04, new as-trained 5.865e-04, ratio 1.000
+q: old as-trained 5.716e-04, new as-trained 5.715e-04, ratio 1.000
+grad: old as-trained 4.352e-04, new as-trained 4.320e-04, ratio 0.993
+GATE 2: PASS (the largest ratio must be 1.1 or less)
+2026-12-15T12:50:26Z gate2: end

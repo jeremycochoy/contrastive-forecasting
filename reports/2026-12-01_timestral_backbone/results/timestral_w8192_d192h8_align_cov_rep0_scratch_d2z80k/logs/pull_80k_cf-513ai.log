@@ -1,0 +1,52 @@
+2026-12-15T19:40:06Z start: the 80k stop of timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k from cf-513ai, a poll each 180 s
+2026-12-15T19:40:17Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, 
+2026-12-15T19:43:23Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, 
+2026-12-15T19:46:30Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [   500] loss=0.1541  lr=0.000249  2.13 steps/s  ETA 1.9h
+2026-12-15T19:49:37Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [  1000] loss=0.1492  lr=0.0005  2.97 steps/s  ETA 1.3h
+2026-12-15T19:52:43Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [  1500] loss=0.1649  lr=0.000482  2.68 steps/s  ETA 1.4h
+2026-12-15T19:55:52Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [  2500] loss=0.1479  lr=0.000446  2.97 steps/s  ETA 1.2h
+2026-12-15T19:58:58Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [  3000] loss=0.1618  lr=0.000429  2.98 steps/s  ETA 1.1h
+2026-12-15T20:02:05Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [  3500] loss=0.1490  lr=0.000411  3.01 steps/s  ETA 1.1h
+2026-12-15T20:05:12Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [  4000] loss=0.1453  lr=0.000393  2.99 steps/s  ETA 1.0h
+2026-12-15T20:08:19Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [  4500] loss=0.1582  lr=0.000375  2.99 steps/s  ETA 1.0h
+2026-12-15T20:11:26Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [  5000] loss=0.1430  lr=0.000357  2.97 steps/s  ETA 0.9h
+2026-12-15T20:14:33Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [  5500] loss=0.1470  lr=0.000339  2.84 steps/s  ETA 0.9h
+2026-12-15T20:17:39Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [  6000] loss=0.1581  lr=0.000321  2.97 steps/s  ETA 0.8h
+2026-12-15T20:20:45Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [  6500] loss=0.1600  lr=0.000304  2.96 steps/s  ETA 0.8h
+2026-12-15T20:23:52Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [  7500] loss=0.1327  lr=0.000268  3.01 steps/s  ETA 0.7h
+2026-12-15T20:26:59Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [  8000] loss=0.1590  lr=0.00025  2.92 steps/s  ETA 0.7h
+2026-12-15T20:30:05Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [  8500] loss=0.1502  lr=0.000232  3.03 steps/s  ETA 0.6h
+2026-12-15T20:33:11Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [  9000] loss=0.1570  lr=0.000214  2.87 steps/s  ETA 0.6h
+2026-12-15T20:36:17Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [  9500] loss=0.1519  lr=0.000196  2.98 steps/s  ETA 0.5h
+2026-12-15T20:39:24Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [ 10000] loss=0.1601  lr=0.000179  2.96 steps/s  ETA 0.5h
+2026-12-15T20:42:30Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [ 10500] loss=0.1578  lr=0.000161  2.95 steps/s  ETA 0.4h
+2026-12-15T20:45:36Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [ 11000] loss=0.1804  lr=0.000143  2.97 steps/s  ETA 0.4h
+2026-12-15T20:48:42Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [ 11500] loss=0.1485  lr=0.000125  2.93 steps/s  ETA 0.3h
+2026-12-15T20:51:49Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [ 12000] loss=0.1423  lr=0.000107  3.01 steps/s  ETA 0.3h
+2026-12-15T20:54:55Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [ 13000] loss=0.1474  lr=7.15e-05  2.90 steps/s  ETA 0.2h
+2026-12-15T20:58:01Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [ 13500] loss=0.1510  lr=5.36e-05  3.03 steps/s  ETA 0.1h
+2026-12-15T21:01:08Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [ 14000] loss=0.1368  lr=3.57e-05  2.98 steps/s  ETA 0.1h
+2026-12-15T21:04:15Z poll: head final in S3: no, scores of 80k on elisa: 0 of 2, [ 14500] loss=0.1427  lr=1.79e-05  3.04 steps/s  ETA 0.0h
+2026-12-15T21:07:29Z timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k: timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_80k_resblock_final.pth: in S3, ETag d43c56c57613faa01d0d6124e0e5eabc = the box file
+2026-12-15T21:07:29Z poll: head final in S3: yes, scores of 80k on elisa: 0 of 2, [ 15000] loss=0.1554  lr=3.57e-08  3.21 steps/s  ETA 0.0h
+2026-12-15T21:10:36Z poll: head final in S3: yes, scores of 80k on elisa: 0 of 2, [ 15000] loss=0.1554  lr=3.57e-08  3.21 steps/s  ETA 0.0h
+2026-12-15T21:13:42Z poll: head final in S3: yes, scores of 80k on elisa: 0 of 2, [ 15000] loss=0.1554  lr=3.57e-08  3.21 steps/s  ETA 0.0h
+2026-12-15T21:16:49Z poll: head final in S3: yes, scores of 80k on elisa: 0 of 2, [ 15000] loss=0.1554  lr=3.57e-08  3.21 steps/s  ETA 0.0h
+2026-12-15T21:19:55Z poll: head final in S3: yes, scores of 80k on elisa: 0 of 2, [ 15000] loss=0.1554  lr=3.57e-08  3.21 steps/s  ETA 0.0h
+2026-12-15T21:23:01Z poll: head final in S3: yes, scores of 80k on elisa: 0 of 2, [ 15000] loss=0.1554  lr=3.57e-08  3.21 steps/s  ETA 0.0h
+2026-12-15T21:26:08Z poll: head final in S3: yes, scores of 80k on elisa: 0 of 2, [ 15000] loss=0.1554  lr=3.57e-08  3.21 steps/s  ETA 0.0h
+2026-12-15T21:29:14Z poll: head final in S3: yes, scores of 80k on elisa: 0 of 2, [ 15000] loss=0.1554  lr=3.57e-08  3.21 steps/s  ETA 0.0h
+2026-12-15T21:32:20Z poll: head final in S3: yes, scores of 80k on elisa: 0 of 2, [ 15000] loss=0.1554  lr=3.57e-08  3.21 steps/s  ETA 0.0h
+2026-12-15T21:35:27Z poll: head final in S3: yes, scores of 80k on elisa: 0 of 2, [ 15000] loss=0.1554  lr=3.57e-08  3.21 steps/s  ETA 0.0h
+2026-12-15T21:38:33Z poll: head final in S3: yes, scores of 80k on elisa: 0 of 2, [ 15000] loss=0.1554  lr=3.57e-08  3.21 steps/s  ETA 0.0h
+2026-12-15T21:41:39Z poll: head final in S3: yes, scores of 80k on elisa: 0 of 2, [ 15000] loss=0.1554  lr=3.57e-08  3.21 steps/s  ETA 0.0h
+2026-12-15T21:44:45Z poll: head final in S3: yes, scores of 80k on elisa: 0 of 2, [ 15000] loss=0.1554  lr=3.57e-08  3.21 steps/s  ETA 0.0h
+2026-12-15T21:47:51Z poll: head final in S3: yes, scores of 80k on elisa: 0 of 2, [ 15000] loss=0.1554  lr=3.57e-08  3.21 steps/s  ETA 0.0h
+2026-12-15T21:50:58Z poll: head final in S3: yes, scores of 80k on elisa: 0 of 2, [ 15000] loss=0.1554  lr=3.57e-08  3.21 steps/s  ETA 0.0h
+2026-12-15T21:54:04Z poll: head final in S3: yes, scores of 80k on elisa: 1 of 2, [ 15000] loss=0.1554  lr=3.57e-08  3.21 steps/s  ETA 0.0h
+2026-12-15T21:57:11Z poll: head final in S3: yes, scores of 80k on elisa: 1 of 2, [ 15000] loss=0.1554  lr=3.57e-08  3.21 steps/s  ETA 0.0h
+2026-12-15T22:00:18Z poll: head final in S3: yes, scores of 80k on elisa: 1 of 2, [ 15000] loss=0.1554  lr=3.57e-08  3.21 steps/s  ETA 0.0h
+2026-12-15T22:03:23Z poll: head final in S3: yes, scores of 80k on elisa: 1 of 2, [ 15000] loss=0.1554  lr=3.57e-08  3.21 steps/s  ETA 0.0h
+2026-12-15T22:06:29Z poll: head final in S3: yes, scores of 80k on elisa: 1 of 2, [ 15000] loss=0.1554  lr=3.57e-08  3.21 steps/s  ETA 0.0h
+2026-12-15T22:09:35Z poll: head final in S3: yes, scores of 80k on elisa: 2 of 2, [ 15000] loss=0.1554  lr=3.57e-08  3.21 steps/s  ETA 0.0h
+2026-12-15T22:09:35Z end: the stop is complete

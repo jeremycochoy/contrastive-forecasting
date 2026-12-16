@@ -1,0 +1,11 @@
+2026-12-04T12:47:52Z /home/jupyter/cf_runs/cf-513/code_092c5df1: commit 092c5df1a7e92a5e350b5bc550a09c041c3c72f1 (#513: --contrastive-weight, the weight of the pooled contrastive term (default 4)
+sparse rule: /* !/experiments/, git status clean, no experiments/
+md5 of the tree (6680 files, no .git, no __pycache__): 9fbdf810f201ce0c9b777f304f7ed73c
+47806eac5819d4f1eb457cb50498c303  train.py
+3eeb818614d31c86b46fa7f6dfdfad9c  train_head.py
+89af5797e3cecc0ab72db29e65eb110a  score.py
+071391fcff3429ebe00b6de7b433e807  data.py
+314b052ec290d73f2a18214a263b7231  model.py
+9c80c4d652425c037d6c0769ac6b5db0  loss.py
+e6618a71d4bf7660393a36d7ed1c0c67  timestral_blocks.py
+74ea0d6b938bd24a2e568dbc348f0f69  gift_pretrain_index.json.gz

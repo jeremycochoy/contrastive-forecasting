@@ -1,0 +1,25 @@
+# Round 9 of #513: --ema-schedule constant, the EMA momentum stays at --ema-tau at each step
+# Old code: f4e58134. New code: f12494bc: train.py is the only changed file of the code. Each code is a git archive
+# in its own folder.
+
+## The default numbers do not change
+scripts/fraction_parts/default_bits.py --old <old code> --new <new code>, on the CPU: the 6 recipes of
+tests/test_numbers.py, 3 steps each. Each old column of the losses CSV is equal as text. The weights and the AdamW
+state are equal bit for bit.
+align: 3 rows, 14 old columns equal as text: True; weights equal: True; AdamW state equal: True; new columns: none
+contrastive: 3 rows, 12 old columns equal as text: True; weights equal: True; AdamW state equal: True; new columns: none
+values: 3 rows, 10 old columns equal as text: True; weights equal: True; AdamW state equal: True; new columns: none
+additions: 3 rows, 24 old columns equal as text: True; weights equal: True; AdamW state equal: True; new columns: none
+timestral_align: 3 rows, 11 old columns equal as text: True; weights equal: True; AdamW state equal: True; new columns: none
+timestral_contrastive: 3 rows, 15 old columns equal as text: True; weights equal: True; AdamW state equal: True; new columns: none
+
+## The command of the next run, 3 steps on GPU 0 of elisa (RTX 4090)
+The command of timestral_w4096_tau25_cw20 plus --ema-schedule constant, with --steps 3 --batch-size 8 and the
+corpus of tests/data:
+python3 train.py --arch timestral --query-tokens --window 4096 --steps 3 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --ema-schedule constant --run-name timestral_w4096_tau25_cw20_ema_const --batch-size 8 --log-every 1 --save-every 1000 --save-at "" --data-root tests/data/corpus --data-index tests/data/index.json.gz
+ema_tau of the losses CSV: 0.99995 at the steps 1, 2 and 3. Peak GPU memory: 1,164 MiB.
+
+## The tests
+146 passed in 55.0 s, with GPU 0 visible and no skip:
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 nice -n 19 /usr/bin/python3 -m pytest tests
+tests/test_ema.py takes 3.9 s of this time.

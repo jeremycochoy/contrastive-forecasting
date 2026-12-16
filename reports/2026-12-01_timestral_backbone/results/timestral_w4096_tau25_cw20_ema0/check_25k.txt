@@ -1,0 +1,11 @@
+Head training loss of the 25k stop (logs/head_25k.log):
+  timestral_w4096_tau25_cw20_ema0: step 500 loss 0.2638, step 5000 loss 0.2572, step 30000 loss 0.2506; NaN or Inf lines: 0
+  timestral_w4096_tau25_cw20_ema_const: step 500 loss 0.1774, step 5000 loss 0.1690, step 30000 loss 0.1734; NaN or Inf lines: 0
+  timestral_w4096_tau25_cw20: step 500 loss 0.1774, step 5000 loss 0.1689, step 30000 loss 0.1735; NaN or Inf lines: 0
+Mean of the loss columns of the trainer:
+  timestral_w4096_tau25_cw20_ema0, steps 24001-25000: l_joint 14.9135, cos_forecast 0.7563, cos_latent 0.9993, gap_forecast 0.0460, gap_latent 0.0001, gap_negatives 0.0040, l_floor 14.8634, sigreg_e 4.4846, sigreg_h 0.3480
+  timestral_w4096_tau25_cw20_ema0, steps 40001-41000: l_joint 14.8855, cos_forecast 0.8736, cos_latent 0.9997, gap_forecast 0.0237, gap_latent 0.0001, gap_negatives 0.0033, l_floor 14.8584, sigreg_e 4.1001, sigreg_h 0.3428
+  timestral_w4096_tau25_cw20_ema_const, steps 24001-25000: l_joint 14.9481, cos_forecast 0.5662, cos_latent 0.9901, gap_forecast 0.0811, gap_latent 0.0021, gap_negatives 0.0016, l_floor 14.8634, sigreg_e 3.7144, sigreg_h 0.2876
+  timestral_w4096_tau25_cw20_ema_const, steps 40001-41000: l_joint 14.9472, cos_forecast 0.5392, cos_latent 0.9933, gap_forecast 0.0859, gap_latent 0.0014, gap_negatives 0.0015, l_floor 14.8584, sigreg_e 3.6472, sigreg_h 0.2349
+  timestral_w4096_tau25_cw20, steps 24001-25000: l_joint 14.9475, cos_forecast 0.5701, cos_latent 0.9894, gap_forecast 0.0804, gap_latent 0.0022, gap_negatives 0.0016, l_floor 14.8634, sigreg_e 3.7076, sigreg_h 0.2973
+  timestral_w4096_tau25_cw20, steps 40001-41000: l_joint 14.9466, cos_forecast 0.5436, cos_latent 0.9925, gap_forecast 0.0851, gap_latent 0.0016, gap_negatives 0.0015, l_floor 14.8584, sigreg_e 3.6482, sigreg_h 0.2488

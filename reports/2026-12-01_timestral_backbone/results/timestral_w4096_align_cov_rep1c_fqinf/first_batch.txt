@@ -1,0 +1,1 @@
+first batch: 163 target rows, 41 past covariate rows, 0 padding rows of the 204 GiftEvalPretrain rows

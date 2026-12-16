@@ -1,0 +1,3 @@
+bitbrains_fast_storage/5T/long window 2262: the query outputs of the 2 targets, rollout against training pass: largest difference 2.26e-06 (largest value 1.83)
+rollout        the median of the first 512 values, largest: target 0 3511, target 1 120
+training pass  the median of the first 512 values, largest: target 0 3511, target 1 120

@@ -1,0 +1,4 @@
+2026-12-12T09:15:27Z divergence test of the 75k stop of timestral_w4096_tau25_cw20_norep_dk025 (the rule of the orchestrator: the full-context
+GM-MASE more than 0.0186 above the best earlier stop of the run): above the limit.
+- 20 / 0.025 / 0.25, tau 2.5, default negatives, no representation pair, DropKey 0.25: best stop so far 25k (0.8025); 50k: +0.0646 against 25k, diverges; 75k: +0.0236 against 25k, diverges.
+The run continues to 166k: the brief says to record the alarm and to message the orchestrator.

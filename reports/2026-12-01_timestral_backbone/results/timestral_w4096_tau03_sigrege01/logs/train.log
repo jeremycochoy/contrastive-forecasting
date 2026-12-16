@@ -1,0 +1,165 @@
+2026-12-04T07:37:34Z run.sh: python3 /workspace/cf513/code_fc028619/train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --sigreg-e 0.1 --run-name timestral_w4096_tau03_sigrege01  (threads 4, Hub token: yes)
+timestral_w4096_tau03_sigrege01: 17,990,475 parameters, 166000 steps of 204 real + 0 forked ARMA + 26 composite + 26 crossfade + 0 triplet rows of 4096 values, loss contrastive
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+[    200] loss=58.6356  lr=2e-05  1.44 steps/s  step=694ms  ETA 32.0h
+  -> saved checkpoints/timestral_w4096_tau03_sigrege01_0k.pth
+[    400] loss=54.1990  lr=4e-05  2.69 steps/s  step=371ms  ETA 17.1h
+[    600] loss=52.1141  lr=6e-05  2.69 steps/s  step=372ms  ETA 17.1h
+[    800] loss=54.3688  lr=8e-05  1.99 steps/s  step=503ms  ETA 23.1h
+[   1000] loss=53.0121  lr=0.0001  2.69 steps/s  step=371ms  ETA 17.0h
+  -> saved checkpoints/timestral_w4096_tau03_sigrege01_1k.pth
+[   1200] loss=53.6425  lr=0.00012  2.69 steps/s  step=371ms  ETA 17.0h
+[   1400] loss=53.1023  lr=0.00014  2.69 steps/s  step=372ms  ETA 17.0h
+[   1600] loss=53.5116  lr=0.00016  2.69 steps/s  step=371ms  ETA 17.0h
+[   1800] loss=52.4259  lr=0.00018  2.70 steps/s  step=370ms  ETA 16.9h
+[   2000] loss=51.3059  lr=0.0002  2.40 steps/s  step=418ms  ETA 19.0h
+[   2200] loss=50.8608  lr=0.00022  2.47 steps/s  step=404ms  ETA 18.4h
+[   2400] loss=50.9786  lr=0.00024  2.69 steps/s  step=372ms  ETA 16.9h
+[   2600] loss=51.5148  lr=0.00026  2.70 steps/s  step=371ms  ETA 16.8h
+[   2800] loss=52.4387  lr=0.00028  2.70 steps/s  step=371ms  ETA 16.8h
+[   3000] loss=50.6241  lr=0.0003  2.70 steps/s  step=371ms  ETA 16.8h
+[   3200] loss=52.2854  lr=0.00032  2.70 steps/s  step=370ms  ETA 16.8h
+[   3400] loss=52.0507  lr=0.00034  2.69 steps/s  step=371ms  ETA 16.8h
+[   3600] loss=52.6554  lr=0.00036  2.70 steps/s  step=371ms  ETA 16.7h
+[   3800] loss=52.0355  lr=0.00038  2.70 steps/s  step=370ms  ETA 16.7h
+[   4000] loss=52.3621  lr=0.0004  2.70 steps/s  step=371ms  ETA 16.7h
+[   4200] loss=50.1432  lr=0.00042  2.70 steps/s  step=371ms  ETA 16.7h
+[   4400] loss=50.2564  lr=0.00044  2.70 steps/s  step=371ms  ETA 16.6h
+[   4600] loss=52.3910  lr=0.00046  2.70 steps/s  step=371ms  ETA 16.6h
+[   4800] loss=51.8942  lr=0.00048  2.70 steps/s  step=371ms  ETA 16.6h
+[   5000] loss=50.3245  lr=0.0005  2.70 steps/s  step=371ms  ETA 16.6h
+  -> saved checkpoints/timestral_w4096_tau03_sigrege01_5k.pth
+[   5200] loss=51.9801  lr=0.00052  2.69 steps/s  step=371ms  ETA 16.6h
+[   5400] loss=51.8967  lr=0.00054  2.70 steps/s  step=370ms  ETA 16.5h
+[   5600] loss=49.4079  lr=0.00056  2.51 steps/s  step=399ms  ETA 17.8h
+[   5800] loss=51.7768  lr=0.00058  2.70 steps/s  step=371ms  ETA 16.5h
+[   6000] loss=51.9788  lr=0.0006  2.32 steps/s  step=431ms  ETA 19.2h
+[   6200] loss=52.3171  lr=0.00062  2.26 steps/s  step=442ms  ETA 19.6h
+[   6400] loss=51.2322  lr=0.00064  2.70 steps/s  step=371ms  ETA 16.4h
+[   6600] loss=51.3661  lr=0.00066  2.70 steps/s  step=371ms  ETA 16.4h
+[   6800] loss=51.6861  lr=0.00068  2.70 steps/s  step=371ms  ETA 16.4h
+[   7000] loss=51.9591  lr=0.0007  2.70 steps/s  step=371ms  ETA 16.4h
+[   7200] loss=51.9323  lr=0.00072  2.69 steps/s  step=371ms  ETA 16.4h
+[   7400] loss=51.2873  lr=0.00074  2.70 steps/s  step=371ms  ETA 16.3h
+[   7600] loss=50.4388  lr=0.00076  2.70 steps/s  step=371ms  ETA 16.3h
+[   7800] loss=51.5609  lr=0.00078  2.70 steps/s  step=371ms  ETA 16.3h
+[   8000] loss=51.3631  lr=0.0008  2.70 steps/s  step=370ms  ETA 16.3h
+[   8200] loss=49.2083  lr=0.00082  2.69 steps/s  step=371ms  ETA 16.3h
+[   8400] loss=51.6067  lr=0.00084  2.70 steps/s  step=370ms  ETA 16.2h
+[   8600] loss=51.2000  lr=0.00086  2.70 steps/s  step=370ms  ETA 16.2h
+[   8800] loss=49.9114  lr=0.00088  2.70 steps/s  step=371ms  ETA 16.2h
+[   9000] loss=51.1835  lr=0.0009  2.70 steps/s  step=370ms  ETA 16.2h
+[   9200] loss=49.2028  lr=0.00092  2.69 steps/s  step=371ms  ETA 16.2h
+[   9400] loss=51.4091  lr=0.00094  2.70 steps/s  step=371ms  ETA 16.1h
+[   9600] loss=51.3858  lr=0.00096  2.70 steps/s  step=371ms  ETA 16.1h
+[   9800] loss=47.8249  lr=0.00098  2.70 steps/s  step=371ms  ETA 16.1h
+[  10000] loss=51.3117  lr=0.001  2.70 steps/s  step=371ms  ETA 16.1h
+  -> saved checkpoints/timestral_w4096_tau03_sigrege01_10k.pth
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [139223984, 142871984) failed, try 1/20: 504 Server Error: Gateway Timeout for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[  10200] loss=49.4129  lr=0.001  2.38 steps/s  step=420ms  ETA 18.2h
+[  10400] loss=51.4266  lr=0.001  1.41 steps/s  step=711ms  ETA 30.7h
+[  10600] loss=51.0988  lr=0.001  1.55 steps/s  step=646ms  ETA 27.9h
+[  10800] loss=51.3968  lr=0.001  1.30 steps/s  step=770ms  ETA 33.2h
+[  11000] loss=49.0435  lr=0.001  1.30 steps/s  step=769ms  ETA 33.1h
+[  11200] loss=51.2976  lr=0.001  1.38 steps/s  step=726ms  ETA 31.2h
+[  11400] loss=49.4542  lr=0.001  1.30 steps/s  step=770ms  ETA 33.1h
+[  11600] loss=51.1364  lr=0.001  1.29 steps/s  step=774ms  ETA 33.2h
+[  11800] loss=51.2848  lr=0.001  1.31 steps/s  step=762ms  ETA 32.7h
+[  12000] loss=51.5252  lr=0.001  1.30 steps/s  step=770ms  ETA 33.0h
+[  12200] loss=50.9623  lr=0.001  1.29 steps/s  step=774ms  ETA 33.1h
+[  12400] loss=49.5595  lr=0.001  1.29 steps/s  step=774ms  ETA 33.0h
+[  12600] loss=51.0599  lr=0.001  1.29 steps/s  step=774ms  ETA 33.0h
+[  12800] loss=50.6577  lr=0.001  1.29 steps/s  step=773ms  ETA 32.9h
+[  13000] loss=49.6048  lr=0.001  1.29 steps/s  step=773ms  ETA 32.9h
+[  13200] loss=51.5900  lr=0.001  1.31 steps/s  step=766ms  ETA 32.5h
+[  13400] loss=51.3811  lr=0.001  1.31 steps/s  step=766ms  ETA 32.5h
+[  13600] loss=51.5482  lr=0.001  1.04 steps/s  step=962ms  ETA 40.7h
+[  13800] loss=51.0752  lr=0.001  0.85 steps/s  step=1170ms  ETA 49.5h
+[  14000] loss=50.9424  lr=0.001  1.58 steps/s  step=634ms  ETA 26.8h
+[  14200] loss=51.3017  lr=0.001  1.68 steps/s  step=594ms  ETA 25.0h
+[  14400] loss=51.3518  lr=0.001  1.06 steps/s  step=948ms  ETA 39.9h
+[  14600] loss=50.9082  lr=0.001  0.74 steps/s  step=1343ms  ETA 56.5h
+[  14800] loss=50.9427  lr=0.001  0.56 steps/s  step=1789ms  ETA 75.1h
+[  15000] loss=51.1679  lr=0.001  1.56 steps/s  step=642ms  ETA 26.9h
+  -> saved checkpoints/timestral_w4096_tau03_sigrege01_15k.pth
+[  15200] loss=51.3077  lr=0.001  1.29 steps/s  step=776ms  ETA 32.5h
+[  15400] loss=50.9733  lr=0.001  1.20 steps/s  step=830ms  ETA 34.7h
+[  15600] loss=51.1567  lr=0.001  1.08 steps/s  step=928ms  ETA 38.8h
+[  15800] loss=51.0789  lr=0.001  1.22 steps/s  step=818ms  ETA 34.1h
+[  16000] loss=51.0806  lr=0.001  1.55 steps/s  step=644ms  ETA 26.8h
+[  16200] loss=51.1920  lr=0.001  1.22 steps/s  step=819ms  ETA 34.1h
+[  16400] loss=50.8792  lr=0.001  1.32 steps/s  step=760ms  ETA 31.6h
+[  16600] loss=49.3911  lr=0.001  1.03 steps/s  step=967ms  ETA 40.1h
+[  16800] loss=50.8300  lr=0.001  1.61 steps/s  step=620ms  ETA 25.7h
+[  17000] loss=50.8246  lr=0.001  1.45 steps/s  step=689ms  ETA 28.5h
+[  17200] loss=49.1183  lr=0.001  1.57 steps/s  step=636ms  ETA 26.3h
+[  17400] loss=49.1185  lr=0.001  2.06 steps/s  step=485ms  ETA 20.0h
+[  17600] loss=51.3418  lr=0.001  1.50 steps/s  step=667ms  ETA 27.5h
+[  17800] loss=51.1382  lr=0.001  1.00 steps/s  step=996ms  ETA 41.0h
+[  18000] loss=50.5812  lr=0.001  1.70 steps/s  step=590ms  ETA 24.2h
+[  18200] loss=50.9279  lr=0.001  1.68 steps/s  step=594ms  ETA 24.4h
+[  18400] loss=49.0662  lr=0.001  1.52 steps/s  step=656ms  ETA 26.9h
+[  18600] loss=51.1108  lr=0.001  1.47 steps/s  step=678ms  ETA 27.8h
+[  18800] loss=51.0122  lr=0.001  1.29 steps/s  step=775ms  ETA 31.7h
+[  19000] loss=50.8624  lr=0.001  1.30 steps/s  step=771ms  ETA 31.5h
+[  19200] loss=51.1872  lr=0.001  1.33 steps/s  step=753ms  ETA 30.7h
+[  19400] loss=49.6252  lr=0.001  1.29 steps/s  step=773ms  ETA 31.5h
+[  19600] loss=48.7284  lr=0.001  1.30 steps/s  step=768ms  ETA 31.2h
+[  19800] loss=51.0886  lr=0.001  1.30 steps/s  step=772ms  ETA 31.4h
+[  20000] loss=50.7144  lr=0.001  1.32 steps/s  step=759ms  ETA 30.8h
+  -> saved checkpoints/timestral_w4096_tau03_sigrege01_20k.pth
+[  20200] loss=48.7767  lr=0.001  1.29 steps/s  step=773ms  ETA 31.3h
+[  20400] loss=50.8700  lr=0.001  1.60 steps/s  step=626ms  ETA 25.3h
+[  20600] loss=49.6690  lr=0.001  1.52 steps/s  step=659ms  ETA 26.6h
+[  20800] loss=50.8515  lr=0.001  1.29 steps/s  step=773ms  ETA 31.2h
+[  21000] loss=50.5240  lr=0.001  1.40 steps/s  step=713ms  ETA 28.7h
+[  21200] loss=51.3420  lr=0.001  1.36 steps/s  step=736ms  ETA 29.6h
+[  21400] loss=48.9214  lr=0.001  1.34 steps/s  step=747ms  ETA 30.0h
+[  21600] loss=49.1807  lr=0.001  1.39 steps/s  step=721ms  ETA 28.9h
+[  21800] loss=51.0772  lr=0.001  1.29 steps/s  step=775ms  ETA 31.0h
+[  22000] loss=50.8489  lr=0.001  1.29 steps/s  step=774ms  ETA 31.0h
+[  22200] loss=50.4981  lr=0.001  1.36 steps/s  step=734ms  ETA 29.3h
+[  22400] loss=48.6323  lr=0.001  1.35 steps/s  step=741ms  ETA 29.6h
+[  22600] loss=50.5535  lr=0.001  1.87 steps/s  step=536ms  ETA 21.3h
+[  22800] loss=51.1385  lr=0.001  2.47 steps/s  step=406ms  ETA 16.1h
+[  23000] loss=49.0140  lr=0.001  1.79 steps/s  step=559ms  ETA 22.2h
+[  23200] loss=51.3087  lr=0.001  1.92 steps/s  step=522ms  ETA 20.7h
+[  23400] loss=48.3108  lr=0.001  1.88 steps/s  step=532ms  ETA 21.1h
+[  23600] loss=51.3117  lr=0.001  1.84 steps/s  step=543ms  ETA 21.5h
+[  23800] loss=50.9137  lr=0.001  1.91 steps/s  step=524ms  ETA 20.7h
+[  24000] loss=50.7341  lr=0.001  2.70 steps/s  step=370ms  ETA 14.6h
+[  24200] loss=49.1528  lr=0.001  2.20 steps/s  step=454ms  ETA 17.9h
+[  24400] loss=49.5369  lr=0.001  2.26 steps/s  step=442ms  ETA 17.4h
+[  24600] loss=51.2173  lr=0.001  2.21 steps/s  step=452ms  ETA 17.8h
+[  24800] loss=51.0570  lr=0.001  2.32 steps/s  step=431ms  ETA 16.9h
+[  25000] loss=50.9487  lr=0.001  2.70 steps/s  step=370ms  ETA 14.5h
+  -> saved checkpoints/timestral_w4096_tau03_sigrege01_25k.pth
+[  25200] loss=50.3988  lr=0.001  1.09 steps/s  step=917ms  ETA 35.9h
+[  25400] loss=50.9426  lr=0.001  0.55 steps/s  step=1810ms  ETA 70.7h
+[  25600] loss=50.6873  lr=0.001  0.47 steps/s  step=2129ms  ETA 83.0h
+[  25800] loss=50.4796  lr=0.001  0.48 steps/s  step=2103ms  ETA 81.9h
+[  26000] loss=50.6003  lr=0.001  0.66 steps/s  step=1511ms  ETA 58.8h
+[  26200] loss=49.4381  lr=0.001  1.31 steps/s  step=761ms  ETA 29.5h
+[  26400] loss=50.1455  lr=0.001  1.31 steps/s  step=765ms  ETA 29.7h
+[  26600] loss=50.9484  lr=0.001  1.31 steps/s  step=764ms  ETA 29.6h
+[  26800] loss=48.7823  lr=0.001  1.51 steps/s  step=664ms  ETA 25.7h
+[  27000] loss=50.7602  lr=0.001  1.36 steps/s  step=737ms  ETA 28.5h
+[  27200] loss=50.7840  lr=0.001  1.30 steps/s  step=770ms  ETA 29.7h
+[  27400] loss=50.6571  lr=0.001  1.30 steps/s  step=766ms  ETA 29.5h
+[  27600] loss=48.8715  lr=0.001  1.29 steps/s  step=773ms  ETA 29.7h
+[  27800] loss=50.6100  lr=0.001  1.29 steps/s  step=774ms  ETA 29.7h
+[  28000] loss=49.8047  lr=0.001  1.29 steps/s  step=773ms  ETA 29.6h
+[  28200] loss=49.6980  lr=0.001  1.29 steps/s  step=773ms  ETA 29.6h
+[  28400] loss=49.7824  lr=0.001  1.29 steps/s  step=773ms  ETA 29.5h
+[  28600] loss=50.7170  lr=0.001  1.30 steps/s  step=772ms  ETA 29.5h

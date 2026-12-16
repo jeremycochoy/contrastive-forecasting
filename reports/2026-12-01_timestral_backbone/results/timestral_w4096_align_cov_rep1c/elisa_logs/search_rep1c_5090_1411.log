@@ -1,0 +1,5 @@
+2026-12-10T14:11:20Z 4 RTX 5090 offers pass (dph <= 0.90, download <= 0.004, CUDA 13, end 2 days, rel 0.97, 12 CPUs, not CN)
+ 52002273 m151742 California, US       dph 0.841 dl$/GB 0.0000 eff 0.841 down    682 cpu 12.0 ram   63 rel 0.998 days 14
+ 59016861 m11285  Washington, US       dph 0.801 dl$/GB 0.0013 eff 1.010 down    964 cpu 112.0 ram   63 rel 0.999 days 21
+ 63891209 m48379  Portugal, PT         dph 0.801 dl$/GB 0.0026 eff 1.218 down    809 cpu 12.0 ram   63 rel 0.990 days 48
+ 58270322 m141914 Thailand, TH         dph 0.840 dl$/GB 0.0026 eff 1.257 down    814 cpu 32.0 ram   63 rel 0.997 days 51

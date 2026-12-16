@@ -1,0 +1,18 @@
+2026-12-11T10:37:55Z 17 pass (dph <= 0.80, download <= 0.004, CUDA 13, end 2 days, rel 0.97, 12 CPUs, verified, not CN); eff = dph + 160 GB/h x download price
+ 61536518  m136786 4090 Poland, PL           dph 0.362 dl$/GB 0.0026 eff 0.779 down   1415 cpu 24.0 ram   47 rel 0.998 days 9 disk 238
+ 63940785  m21036  4090 South Korea, KR      dph 0.401 dl$/GB 0.0026 eff 0.818 down    782 cpu 28.0 ram   63 rel 0.998 days 20 disk 1209
+ 58807781  m49372  4090 Brazil, BR           dph 0.445 dl$/GB 0.0026 eff 0.862 down   1616 cpu 12.0 ram   62 rel 0.983 days 30 disk 598
+ 62177627  m27999  4090 Finland, FI          dph 0.536 dl$/GB 0.0026 eff 0.952 down   8391 cpu 28.4 ram   56 rel 0.979 days 30 disk 243
+ 63975490  m53728  5090 South Korea, KR      dph 0.601 dl$/GB 0.0026 eff 1.018 down    896 cpu 12.0 ram   63 rel 0.980 days 24 disk 1317
+ 61011712  m158083 5090 Ontario, CA          dph 0.615 dl$/GB 0.0026 eff 1.031 down    940 cpu 12.0 ram   47 rel 0.978 days 60 disk 694
+ 64655527  m21921  4090 Nevada, US           dph 0.428 dl$/GB 0.0039 eff 1.053 down    927 cpu 12.0 ram   63 rel 0.998 days 114 disk 1280
+ 58667293  m136815 5090 Thailand, TH         dph 0.637 dl$/GB 0.0026 eff 1.054 down    759 cpu 32.0 ram   63 rel 0.996 days 110 disk 62
+ 32131254  m51603  4090 The Netherlands, NL  dph 0.441 dl$/GB 0.0039 eff 1.066 down   1337 cpu 32.0 ram   63 rel 0.993 days 233 disk 634
+ 47289367  m146981 5090 Ontario, CA          dph 0.668 dl$/GB 0.0026 eff 1.085 down    925 cpu 12.0 ram   31 rel 0.994 days 7 disk 646
+ 62371023  m155482 4090 The Netherlands, NL  dph 0.468 dl$/GB 0.0039 eff 1.093 down   1425 cpu 32.0 ram  126 rel 0.994 days 277 disk 520
+ 58143454  m155543 4090 The Netherlands, NL  dph 0.469 dl$/GB 0.0039 eff 1.094 down   1289 cpu 32.0 ram   63 rel 0.993 days 311 disk 504
+ 50422217  m150159 5090 Czechia, CZ          dph 0.694 dl$/GB 0.0026 eff 1.111 down   4954 cpu 16.0 ram   63 rel 0.994 days 92 disk 420
+ 59348751  m150122 5090 Finland, FI          dph 0.720 dl$/GB 0.0026 eff 1.137 down    882 cpu 16.0 ram   31 rel 0.998 days 14 disk 669
+ 62871758  m156755 5090 Thailand, TH         dph 0.735 dl$/GB 0.0026 eff 1.151 down    888 cpu 12.0 ram   62 rel 0.979 days 60 disk 551
+ 65021899  m153019 5090 British Columbia, CA dph 0.735 dl$/GB 0.0027 eff 1.161 down   1777 cpu 25.6 ram   88 rel 0.996 days 10 disk 588
+ 56630240  m135682 4090 Japan, JP            dph 0.780 dl$/GB 0.0026 eff 1.196 down   4541 cpu 12.0 ram  126 rel 0.999 days 7740 disk 1533

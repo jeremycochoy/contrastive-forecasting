@@ -1,0 +1,24 @@
+The start of timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k (cf#513, phase 2 of the d192h8 run) on cf-513ah, 2026-12-15
+
+The words of the user (UTC, 2026-12-15 12:56:44): "Then aftr this one train L_align, no L_rep, startinf from the fnished
+  stage one, window 32k, batch 64 , same data mix. The idea is that a second phase at bigger window will improve
+  signifivatively the performance. we will see." The orders of the orchestrator: the header of run_folder/run.env (about
+  13:30 UTC) and run_recovery_after_crash_brief.md (19:31 UTC, after the crash of elisa from 14:16 to 19:06 UTC).
+The run: the flags of stage one (timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k) with --window 32768
+  --batch-size 64 --seed 2 --init-from <the _r4_80k save of stage one>. Each step has 53 real + 2 forked ARMA + 4 composite
+  + 5 crossfade rows of 32,768 values. D2Z: learning rate 1e-3, warmup 10,000 steps, linear decay to 0 at step 80,000.
+  The stream reads the local copy /workspace/gift (--data-root). run_folder/run.env has the full command.
+The code: /workspace/cf513/code_3c5e53e4 on the box. The orchestrator made it at 19:33 UTC: code_384eda78 with train.py of
+  git 3c5e53e4. Its 8 code files and the index have the md5 of git 3c5e53e4. Only train.py differs from 384eda78.
+The box: cf-513ah (vast 65993655, RTX 5090 32 GB). Stage one ended there at 15:41:01 UTC (step 80,000, exit code 0).
+  The crash of elisa stopped the start script of phase 2, so the GPU of cf-513ah was idle from 15:42 to 19:36 UTC.
+The file of --init-from: ..._r4_80k.pth, md5 56565019fd2101e979838172cbec6630 = its S3 ETag (19:34:30 UTC).
+The start: 19:36:00 UTC (supervise.sh: a new run). The log has "starts at step 0 from the weights of" the 80k save. The
+  first batch has 44 target rows, 9 past covariate rows and 0 padding rows of the 53 GiftEvalPretrain rows.
+The first 800 steps: 325 ms a step at step 200 (with the compile), 199 to 200 ms a step at steps 400, 600 and 800:
+  5.00 steps/s. The GPU is in use at 93 to 100 % (mean 98.0 % in 60 samples at steps 600 to 900), so the data does
+  not make a step wait. 16,206 MiB of the 32,607 MiB of the GPU in use. The rows at step 400: 21,200 real and 2,400
+  synthetic (ARMA and composite), as the shares give.
+The saves: each 5k. stop_at.sh ends the trainer after the 80k save. The elisa puller copies each save to S3, with the
+  optimizer files of the stops 10, 20, 40, 60 and 80 and of the newest save.
+Times: the 10k save near 20:10 UTC, the 80k save near 00:05 UTC on 2026-12-16.

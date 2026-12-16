@@ -1,0 +1,10 @@
+resumed /workspace/rcheck/rchk_b_0k.pth at step 100
+the GPU generator continues from the save
+rchk_b_r2: 17,990,475 parameters, 200 steps of 206 real + 8 forked ARMA + 19 composite + 23 crossfade + 0 triplet rows of 8192 values, loss align
+first batch: 167 target rows, 39 past covariate rows, 0 padding rows of the 206 GiftEvalPretrain rows
+[    120] loss=54.9021  lr=0.000533  1.83 steps/s  step=547ms  ETA 0.0h
+[    140] loss=54.7130  lr=0.0004  2.37 steps/s  step=422ms  ETA 0.0h
+[    160] loss=52.8582  lr=0.000267  2.36 steps/s  step=423ms  ETA 0.0h
+[    180] loss=57.2663  lr=0.000133  2.34 steps/s  step=428ms  ETA 0.0h
+[    200] loss=55.6931  lr=0  2.39 steps/s  step=419ms  ETA 0.0h
+  -> saved /workspace/rcheck/rchk_b_r2_final.pth

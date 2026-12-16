@@ -1,0 +1,12 @@
+2026-12-16T16:58:20Z final cf-513al: our score loops and head followers left: 0
+2026-12-16T16:58:21Z final cf-513al: == timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k: stops 10 20 60
+timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k: heads of 10 20 60: COMPLETE
+timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k 10k: 10 files in S3 with the md5 of elisa
+timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k 20k: 10 files in S3 with the md5 of elisa
+timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k 60k: 10 files in S3 with the md5 of elisa
+timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k: COMPLETE
+2026-12-16T17:00:03Z final cf-513al: pull of /workspace/logs/copy_gift.log
+2026-12-16T17:00:07Z final cf-513al: pull of /workspace/cf513: 77 files
+2026-12-16T17:00:10Z final cf-513al: pull of /workspace/stage2_check: 3 files
+2026-12-16T17:00:10Z final cf-513al: our token files deleted, left: 0
+2026-12-16T17:00:12Z final cf-513al: end

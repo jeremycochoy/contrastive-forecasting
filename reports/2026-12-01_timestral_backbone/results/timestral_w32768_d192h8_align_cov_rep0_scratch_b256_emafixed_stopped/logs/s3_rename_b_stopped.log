@@ -1,0 +1,4 @@
+2026-12-16T11:34:56Z s3_rename: the order of the user (about 11:35 UTC, through the orchestrator): the S3 prefix of the stopped Task B (EMA fixed) gets the name manual/cf_runs/cf-513/timestral_w32768_d192h8_align_cov_rep0_scratch_b256_emafixed_stopped/
+2026-12-16T11:34:58Z s3_rename: ckpt/timestral_w32768_d192h8_align_cov_rep0_scratch_b256_d2z80k_0k.pth: copied to the new prefix (ETag 88fea5cd43c4f261b515b6d236afc96a, 39053395 bytes), the old key deleted
+2026-12-16T11:34:59Z s3_rename: ckpt/timestral_w32768_d192h8_align_cov_rep0_scratch_b256_d2z80k_1k.pth: copied to the new prefix (ETag 6274a0444f569322632893c5ddecd377, 39053395 bytes), the old key deleted
+2026-12-16T11:34:59Z s3_rename: 2 objects; 0 objects left under the old prefix

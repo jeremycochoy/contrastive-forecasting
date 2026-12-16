@@ -1,0 +1,2 @@
+2026-12-14T18:06:21Z timestral_w8192_align_rep1c_synth_r5_80k.pth: 107,928,593 bytes on cf-513y at /workspace/cf513/init/timestral_w8192_align_rep1c_synth_r5_80k.pth, md5 0543868af0dd34ce012c4f172b6f3af8, S3 ETag 0543868af0dd34ce012c4f172b6f3af8, equal: True
+186 tensors, all finite: True

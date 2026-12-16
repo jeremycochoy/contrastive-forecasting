@@ -1,0 +1,9 @@
+2026-12-15T10:02:07Z cf-513ah: FAIL: the Hub gate: 2026-12-15T10:02:07Z hub rate (token): 16 parallel range reads of up to 64 MB: 896 MB of 896 MB in 15.3 s; network interfaces 58.9 MB/s (gate 80)
+2026-12-15T10:03:52Z cf-513ah: the Hub gate: 58.9 FAIL, 62.3 FAIL, 259.6 MB/s PASS (10:02-10:03 UTC); the copy of GiftEvalPretrain started by the runner
+2026-12-15T10:09:55Z cf-513ah: setup_box.sh done (code fa01ce5e and the run folder with their md5)
+md5sum: ./reports/2026-12-01_timestral_backbone/results/timestral_w8192_align_rep1c_cov_d2z80k/.timestral_w8192_align_rep1c_cov_d2z80k_losses.csv.gz.8Ne3cG: No such file or directory
+2026-12-15T10:11:23Z cf-513ah: code_04a7ce72 md5 match 9abbebcd864cf64282374c17305ba027
+2026-12-15T10:11:23Z cf-513ah: timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k run.env: HEAD_FLAGS="--covariates --data-root /workspace/gift --schedule linear --steps 15000" HEAD_LOOKAHEAD= HEAD_CODE=/workspace/cf513/code_04a7ce72
+2026-12-15T11:52:54Z cf-513ah: copy: 2026-12-15T11:52:31Z copy: end: rc 0, 925 GB in 108 min, 172 MB/s in the mean
+2026-12-15T11:57:11Z cf-513ah: the check of the copy: PASS
+2026-12-15T11:57:17Z cf-513ah: READY: the head stream of the local copy = the Hub stream (3 batches)

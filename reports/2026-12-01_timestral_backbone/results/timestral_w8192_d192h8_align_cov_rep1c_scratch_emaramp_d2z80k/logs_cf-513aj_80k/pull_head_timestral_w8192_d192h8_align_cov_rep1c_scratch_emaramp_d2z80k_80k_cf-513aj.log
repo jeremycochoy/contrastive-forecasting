@@ -1,0 +1,16 @@
+2026-12-16T16:44:26Z start: the 80k stop of timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k from cf-513aj, a poll each 240 s, score labels 'b4 b4_c1024'
+2026-12-16T16:44:42Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 2, 
+2026-12-16T16:49:00Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 2, [  2000] loss=0.1619  lr=0.000464  8.16 steps/s  ETA 0.4h
+2026-12-16T16:53:17Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 2, [  4500] loss=0.1575  lr=0.000375  11.78 steps/s  ETA 0.2h
+2026-12-16T16:57:34Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 2, [  7500] loss=0.1321  lr=0.000268  11.73 steps/s  ETA 0.2h
+2026-12-16T17:01:50Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 2, [  9500] loss=0.1517  lr=0.000196  8.16 steps/s  ETA 0.2h
+2026-12-16T17:06:05Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 2, [ 12000] loss=0.1410  lr=0.000107  12.28 steps/s  ETA 0.1h
+2026-12-16T17:10:29Z timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k: timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k_80k_resblock_final.pth: in S3, ETag 6934e5ab5013860a253fb17ef9ce2713 = the box file
+2026-12-16T17:10:35Z timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k: timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k_80k_resblock_final_optimizer.pth: in S3, ETag d7a8e12edb72eb61e0d28c66e9562f47 = the box file
+2026-12-16T17:10:35Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 0 of 2, [ 14500] loss=0.1418  lr=1.79e-05  10.41 steps/s  ETA 0.0h
+2026-12-16T17:14:56Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 0 of 2, [ 15000] loss=0.1556  lr=3.57e-08  11.33 steps/s  ETA 0.0h
+2026-12-16T17:19:16Z 2026-12-16T17:19:16Z 80k b4: the results file on cf-513aj has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-16T17:19:16Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 1 of 2, [ 15000] loss=0.1556  lr=3.57e-08  11.33 steps/s  ETA 0.0h
+2026-12-16T17:23:37Z 2026-12-16T17:23:37Z 80k b4_c1024: the results file on cf-513aj has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-16T17:23:37Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 2 of 2, [ 15000] loss=0.1556  lr=3.57e-08  11.33 steps/s  ETA 0.0h
+2026-12-16T17:23:37Z end: the stop is complete

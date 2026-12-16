@@ -1,0 +1,12 @@
+2026-12-10T23:31:29Z destroy cf-513k (65103309): the DropKey 0.25 run ended at its 50k stop; checks in check_before_destroy_cf-513k_65103309.log
+Destroyed instance 65103309
+  Label:  cf-513k
+  GPU:    1× RTX 5090
+  Uptime: 10h 30m
+  Spent:  $8.22
+rc=0
+ID        Label               Status   GPU       Uptime   Cost/h   Spent   SSH Address       
+64927019  timestral-repro-25  running  RTX 4090  35h 11m  $0.8089  $28.47  ssh7.vast.ai:32922
+64943726  cf-513j             running  RTX 4090  33h 1m   $0.4700  $15.52  ssh8.vast.ai:20972
+65111989  cf-513m             running  RTX 5090  9h 20m   $0.8511  $7.95   ssh7.vast.ai:27260
+Total: 3 instance(s)

@@ -1,0 +1,20 @@
+2026-12-05T13:53:34Z run.sh: python3 /workspace/cf513/code_731e47d3/train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 1 --sigreg-e 0.025 --s
+timestral_w4096_tau03_cw1_dk07: 17,990,475 parameters, 166000 steps of 204 real + 0 forked ARMA + 26 composite + 26 crossfade + 0 triplet rows of 4096 values, loss contrastive
+[    200] loss=14.7290  lr=2e-05  1.05 steps/s  step=955ms  ETA 44.0h
+  -> saved checkpoints/timestral_w4096_tau03_cw1_dk07_0k.pth
+[    400] loss=13.6051  lr=4e-05  1.33 steps/s  step=751ms  ETA 34.6h
+0
+43611, 8508 MiB
+43960, 14358 MiB
+timestral_w4096_tau03_cw1_dk07, the first 400 logged steps (code 731e47d3)
+columns: step, loss, hf_rows_consumed, synth_rows_consumed, mixup_applied, ema_tau, l_joint, cos_forecast, cos_latent, gap_forecast, gap_latent, sigreg_e, sigreg_h
+largest |loss - (l_joint + 0.025 x sigreg_e + 0.25 x sigreg_h)| over these steps: 1.43e-06
+non-finite values in the 4 new columns: 0
+cos_forecast  min -0.040103, max 0.573107, step 1 -0.0401031, last 0.519728
+cos_latent    min 0.560184, max 0.868429, step 1 0.858887, last 0.593124
+gap_forecast  min 0.512555, max 0.786350, step 1 0.749687, last 0.580801
+gap_latent    min 0.336720, max 0.626117, step 1 0.361158, last 0.619644
+step 1 against timestral_w4096_tau03_cw1 (no DropKey; the same seed and data). e comes before the attention, h after it:
+  sigreg_e  DropKey 0.7: 60.485347747802734, no DropKey: 60.97401428222656
+  sigreg_h  DropKey 0.7: 7.64939022064209, no DropKey: 8.36941146850586
+  l_joint   DropKey 0.7: 14.405658721923828, no DropKey: 14.120271682739258

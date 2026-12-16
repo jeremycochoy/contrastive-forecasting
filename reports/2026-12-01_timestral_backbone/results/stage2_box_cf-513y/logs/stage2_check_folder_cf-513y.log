@@ -1,0 +1,10 @@
+04f167a27fd239c8d18b99722bddd776  code/data.py
+74ea0d6b938bd24a2e568dbc348f0f69  code/gift_pretrain_index.json.gz
+cf9afc12764ba01572312a8fca04f353  check_local_copy.py
+282b095536e51dccc8be00b5bae17e70  head_lookahead.py
+c297adca5ea32d3f2fa32a7b4a516d44  stage2_data_rate.py
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/workspace/stage2_check/code/data.py", line 54, in <module>
+    import pyarrow as pa
+ModuleNotFoundError: No module named 'pyarrow'

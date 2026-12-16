@@ -1,0 +1,19 @@
+10:29:16 try 1: no 1-GPU offer of machine 103223 (end date 4 days away, CUDA 13.0, download cost 0.006 USD/GB)
+10:29:38 try 2: no 1-GPU offer of machine 103223 (end date 4 days away, CUDA 13.0, download cost 0.006 USD/GB)
+10:30:00 try 3: no 1-GPU offer of machine 103223 (end date 4 days away, CUDA 13.0, download cost 0.006 USD/GB)
+10:30:22 try 4: no 1-GPU offer of machine 103223 (end date 4 days away, CUDA 13.0, download cost 0.006 USD/GB)
+10:30:42 no rental after 4 tries
+rent exit 0
+2026-12-04T10:30:59Z cf-513f: no rental (rent_box.sh: no 1-GPU offer of machine 103223 in 4 tries); the orchestrator said stay at about 10:31 UTC; vastrun-status shows no instance with the label cf-513f
+14:27:55 try 1: offer 54065307
+
+Instance 64413922 ready
+  Hardware: 1x RTX 5090 · 31GB · 107.6 TFLOPS/GPU · Norway, NO
+  SSH: ssh -p 19284 root@ssh9.vast.ai
+  Cost: $1.0009/h (on-demand)
+  Label: cf-513f
+
+Next:
+  vastrun-exec 64413922 "<command>"  - run a command
+  vastrun-destroy 64413922 cf-513f   - tear it down
+id 64413922 status running direct ssh 195.139.71.84 50716 dph 1.011111111111111 dl 0.00013020833333333333 disk 60.0 cpus 64.0

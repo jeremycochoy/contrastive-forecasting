@@ -1,0 +1,22 @@
+2026-12-12T09:30:26Z end 90k: the trainer stopped: 2026-12-12T09:30:22Z stop_at: timestral_w4096_tau25_cw20_norep_dk025_90k.pth and its optimizer file load (step 90000): stop file written, SIGTERM to the trainer 5295
+2026-12-12T09:30:27Z end 90k: no score runs on the box
+2026-12-12T09:30:42Z timestral_w4096_tau25_cw20_norep_dk025: timestral_w4096_tau25_cw20_norep_dk025_90k.pth: in S3, ETag 62fbd11207b288ad738b1c71c1339d12 = the box file
+2026-12-12T09:31:01Z timestral_w4096_tau25_cw20_norep_dk025: timestral_w4096_tau25_cw20_norep_dk025_90k_optimizer.pth: in S3, ETag 7ded18282e055fe22ba7931c8b66ca1a = the box file
+2026-12-12T09:31:02Z timestral_w4096_tau25_cw20_norep_dk025: timestral_w4096_tau25_cw20_norep_dk025_90k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_norep_dk025/ckpt/timestral_w4096_tau25_cw20_norep_dk025_85k_optimizer.pth']
+timestral_w4096_tau25_cw20_norep_dk025_90k.pth: 107,928,965 bytes, md5 62fbd11207b288ad738b1c71c1339d12 = ETag: True
+timestral_w4096_tau25_cw20_norep_dk025_90k_optimizer.pth: 144,047,277 bytes, md5 7ded18282e055fe22ba7931c8b66ca1a = ETag: True 
+backbone: 186 tensors, 27,423,807 values, all finite: True; M.load_backbone: TimestralBackbone, query tokens True
+optimizer file: step 90000, real windows 18,360,000, synthetic rows 2,340,000, 117 parameter states, all finite: True 
+2026-12-12T09:31:15Z end 90k: losses CSV pulled
+2026-12-12T09:31:16Z end 90k: box logs pulled
+2026-12-12T09:31:17Z end 90k: puller stopped by PID 3782690
+2026-12-12T09:31:18Z runner: bash stop_at.sh (PID 5258) stopped (the run ended at its 90k save)
+2026-12-12T09:31:18Z runner: bash follow_heads.sh (PID 5276) stopped (the run ended at its 90k save)
+2026-12-12T09:31:18Z runner: bash score_loop.sh (PID 5310) stopped (the run ended at its 90k save)
+left: 0 python and loop processes; GPU 2 MiB, 100 %
+2026-12-12T09:31:20Z S3 complete check of timestral_w4096_tau25_cw20_norep_dk025 after its end at the 90k save
+timestral_w4096_tau25_cw20_norep_dk025: S3 = the box for 29 of 29 files: 20 backbones (timestral_w4096_tau25_cw20_norep_dk025_0k.pth to timestral_w4096_tau25_cw20_norep_dk025_90k.pth), the optimizer files ['timestral_w4096_tau25_cw20_norep_dk025_10k_optimizer.pth', 'timestral_w4096_tau25_cw20_norep_dk025_25k_optimizer.pth', 'timestral_w4096_tau25_cw20_norep_dk025_50k_optimizer.pth', 'timestral_w4096_tau25_cw20_norep_dk025_75k_optimizer.pth', 'timestral_w4096_tau25_cw20_norep_dk025_90k_optimizer.pth'], 4 head finals (the elisa copies: same md5)
+timestral_w4096_tau25_cw20_norep_dk025: not in S3 by design, optimizer files of the other saves: 15
+timestral_w4096_tau25_cw20_norep_dk025: not in S3 by design, head files before the final (and head optimizer files): 52
+timestral_w4096_tau25_cw20_norep_dk025: COMPLETE
+rc 0

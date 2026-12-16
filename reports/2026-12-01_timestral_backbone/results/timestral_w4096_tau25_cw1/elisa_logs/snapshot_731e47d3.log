@@ -1,0 +1,3 @@
+2026-12-04T21:50:14Z /home/jupyter/cf_runs/cf-513/code_731e47d3: commit 731e47d33ef4f0a931ac7eb48c3b858456b446f4 (Add --tau, the temperature of the contrastive fraction and of L_rep (#513))
+sparse rule: /* !/experiments/, git status clean, no experiments/
+md5 of the tree (6739 files, no .git, no __pycache__): 5b95100769ebf509370c9a5d146841de

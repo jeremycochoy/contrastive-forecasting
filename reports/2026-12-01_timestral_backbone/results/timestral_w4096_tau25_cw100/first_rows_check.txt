@@ -1,0 +1,11 @@
+timestral_w4096_tau25_cw100 (start of 2026-12-07 14:52 UTC on cf-513i, old token, code f12494bc), the first 272 logged steps
+ema_tau: step 1 0.9999500003012048, step 272 0.9999500819277108; distinct values over these steps: 272 (0.9999500003012048 .. 0.9999500819277108)
+largest |loss - (100 x l_joint + 0.025 x sigreg_e + 0.25 x sigreg_h)|: 0.000142
+largest |l_joint - (l_floor + gap_forecast + gap_latent + gap_negatives)|: 3.52e-06
+non-finite values in 10 columns: 0
+cos_forecast  min -0.048785, max 0.576172, step 1 -0.0487846, last 0.564785
+cos_latent    min 0.685117, max 0.999989, step 1 0.999989, last 0.698622
+step 1 against timestral_w4096_tau25_cw20 (weight 20 in place of 100; the same seed and data; the loss weight acts on the update after step 1):
+  equal at step 1: l_joint, cos_forecast, cos_latent, gap_forecast, gap_latent, l_floor, gap_negatives, sigreg_e, sigreg_h, ema_tau
+  different at step 1: loss (this run 1542.2650146484375, timestral_w4096_tau25_cw20 311.34637451171875)
+step-1 losses: loss 1542.2650146484375, l_joint 15.386483192443848, sigreg_e 60.97401428222656, sigreg_h 8.36941146850586

@@ -1,0 +1,13 @@
+2026-12-11T16:41:20Z test: python3 /workspace/cf513/code_5642826f/train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule constant --window 8192 --arma-ratio 0.015625 --composite-ratio 0.4921875 --crossfade-ratio 0.4921875 --seed 0 --steps 320000 --run-name timestral_w8192_align_rep1c_synth_test300 --save-dir /workspace/cf513/test300/checkpoints --log-every 50 (threads 4)
+train.log (the speed lines, and the error lines):
+[     50] loss=120.7033  lr=5e-06  0.55 steps/s  step=1828ms  ETA 162.4h
+[    100] loss=100.3632  lr=1e-05  1.02 steps/s  step=985ms  ETA 87.5h
+[    150] loss=92.4071  lr=1.5e-05  1.02 steps/s  step=985ms  ETA 87.5h
+[    200] loss=85.8473  lr=2e-05  1.02 steps/s  step=985ms  ETA 87.5h
+[    250] loss=78.3914  lr=2.5e-05  1.02 steps/s  step=985ms  ETA 87.5h
+[    300] loss=75.6610  lr=3e-05  1.01 steps/s  step=985ms  ETA 87.6h
+peak GPU memory 28346 MiB (nvidia-smi, 335 samples 1 s apart)
+each log line (step: steps/s, ms of a step): 50: 0.55, 1828 ms, 100: 1.02, 985 ms, 150: 1.02, 985 ms, 200: 1.02, 985 ms, 250: 1.02, 985 ms, 300: 1.01, 985 ms
+after the first log line: mean GPU use 100 % (242 samples)
+after the first log line: mean CPU use of the trainer 111 % of one CPU, of the box 4.7 % of all CPUs
+2026-12-11T16:47:11Z test end

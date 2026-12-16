@@ -1,0 +1,11 @@
+2026-12-14T15:43:28Z /home/jupyter/cf_runs/cf-513/code_fa01ce5e: commit fa01ce5e84d12a78d2ffa633d46939e67cdaa63c (The checks of the second speed round: the 3 gates, the step times and the memory)
+sparse rule: /* !/experiments/, git status clean, no experiments/
+md5 of the tree (8309 files, no .git, no __pycache__): 8e7128f10c68e479f328bb0562f08f92
+e743bdc07c2aadbead3343f39dd0a7e3  train.py
+3b638f07b46f5272e05d6683acfb27d2  train_head.py
+dd685ee4ac4fbb910bceebb8b4cdfc30  score.py
+04f167a27fd239c8d18b99722bddd776  data.py
+0db24dc741a83372ba62ddfadb0934cf  model.py
+c79b14864ea5c2108ea22319702f4eef  loss.py
+b3ffb5f73c22f4c8e2e170a3a408b470  timestral_blocks.py
+74ea0d6b938bd24a2e568dbc348f0f69  gift_pretrain_index.json.gz

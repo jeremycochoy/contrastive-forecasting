@@ -1,0 +1,78 @@
+head_lookahead: 4 chunks in flight for each large family, 32 read threads
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_10k_resblock: resblock head, 6,699,872 parameters, 30000 steps of 256 windows of 8192 values
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+[   500] loss=0.2012  lr=0.000249  1.69 steps/s  ETA 4.9h
+[  1000] loss=0.2035  lr=0.0005  2.04 steps/s  ETA 3.9h
+[  1500] loss=0.1964  lr=0.0005  2.04 steps/s  ETA 3.9h
+[  2000] loss=0.1994  lr=0.000499  2.04 steps/s  ETA 3.8h
+[  2500] loss=0.1981  lr=0.000497  2.04 steps/s  ETA 3.7h
+[  3000] loss=0.1924  lr=0.000495  2.04 steps/s  ETA 3.7h
+[  3500] loss=0.1915  lr=0.000492  2.04 steps/s  ETA 3.6h
+[  4000] loss=0.1972  lr=0.000488  2.04 steps/s  ETA 3.5h
+[  4500] loss=0.2017  lr=0.000484  2.04 steps/s  ETA 3.5h
+[  5000] loss=0.1954  lr=0.000479  2.04 steps/s  ETA 3.4h
+  -> saved checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_10k_resblock_5k.pth
+[  5500] loss=0.2015  lr=0.000474  2.04 steps/s  ETA 3.3h
+[  6000] loss=0.1885  lr=0.000468  2.04 steps/s  ETA 3.3h
+[  6500] loss=0.1901  lr=0.000461  2.04 steps/s  ETA 3.2h
+[  7000] loss=0.1955  lr=0.000454  2.04 steps/s  ETA 3.1h
+[  7500] loss=0.1816  lr=0.000447  2.04 steps/s  ETA 3.1h
+[  8000] loss=0.1918  lr=0.000438  2.04 steps/s  ETA 3.0h
+[  8500] loss=0.1848  lr=0.00043  2.04 steps/s  ETA 2.9h
+[  9000] loss=0.1940  lr=0.000421  2.04 steps/s  ETA 2.9h
+[  9500] loss=0.1906  lr=0.000411  2.04 steps/s  ETA 2.8h
+[ 10000] loss=0.1928  lr=0.000401  2.04 steps/s  ETA 2.7h
+  -> saved checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_10k_resblock_10k.pth
+[ 10500] loss=0.1843  lr=0.000391  2.04 steps/s  ETA 2.7h
+[ 11000] loss=0.1804  lr=0.00038  2.04 steps/s  ETA 2.6h
+[ 11500] loss=0.2077  lr=0.000369  2.04 steps/s  ETA 2.5h
+[ 12000] loss=0.1944  lr=0.000358  2.04 steps/s  ETA 2.4h
+[ 12500] loss=0.1924  lr=0.000347  2.04 steps/s  ETA 2.4h
+[ 13000] loss=0.1793  lr=0.000335  2.04 steps/s  ETA 2.3h
+[ 13500] loss=0.2035  lr=0.000323  2.04 steps/s  ETA 2.2h
+[ 14000] loss=0.1760  lr=0.000311  2.04 steps/s  ETA 2.2h
+[ 14500] loss=0.1782  lr=0.000299  2.04 steps/s  ETA 2.1h
+[ 15000] loss=0.1924  lr=0.000287  2.04 steps/s  ETA 2.0h
+  -> saved checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_10k_resblock_15k.pth
+[ 15500] loss=0.1992  lr=0.000275  2.04 steps/s  ETA 2.0h
+[ 16000] loss=0.1841  lr=0.000263  2.04 steps/s  ETA 1.9h
+[ 16500] loss=0.1879  lr=0.000251  2.04 steps/s  ETA 1.8h
+[ 17000] loss=0.1880  lr=0.000239  2.04 steps/s  ETA 1.8h
+[ 17500] loss=0.1954  lr=0.000227  2.04 steps/s  ETA 1.7h
+[ 18000] loss=0.1764  lr=0.000215  2.04 steps/s  ETA 1.6h
+[ 18500] loss=0.1816  lr=0.000203  2.04 steps/s  ETA 1.6h
+[data] range read alibaba_cluster_trace_2018/data-00005-of-00010.arrow [220775056, 220783052) failed, try 1/20: 504 Server Error: Gateway Time-out for url: https://us.aws.cdn.hf.co/xet-bridge-us/672c48b2fbdaf22d9d316598/0c7bbfa3758dcbb3c167614d4c979aa6d0c541c10572420b2945ddbcf9b27184?user_id=6b09800b9a66adc11a20ab6c&xip=lgb71kHfhCE&X-Xet-Cas-Uid=6b09800b9a66adc11a20ab6c&response-content-disposition=inline%3B+
+[ 19000] loss=0.1812  lr=0.000192  1.69 steps/s  ETA 1.8h
+[ 19500] loss=0.1855  lr=0.000181  2.04 steps/s  ETA 1.4h
+[ 20000] loss=0.2062  lr=0.00017  2.04 steps/s  ETA 1.4h
+  -> saved checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_10k_resblock_20k.pth
+[ 20500] loss=0.1861  lr=0.000159  2.04 steps/s  ETA 1.3h
+[ 21000] loss=0.1883  lr=0.000149  2.04 steps/s  ETA 1.2h
+[ 21500] loss=0.1823  lr=0.000139  2.04 steps/s  ETA 1.2h
+[ 22000] loss=0.1863  lr=0.000129  2.04 steps/s  ETA 1.1h
+[ 22500] loss=0.1819  lr=0.00012  2.04 steps/s  ETA 1.0h
+[ 23000] loss=0.1856  lr=0.000112  2.04 steps/s  ETA 1.0h
+[ 23500] loss=0.1915  lr=0.000104  2.04 steps/s  ETA 0.9h
+[ 24000] loss=0.1796  lr=9.59e-05  2.04 steps/s  ETA 0.8h
+[ 24500] loss=0.1906  lr=8.88e-05  2.04 steps/s  ETA 0.7h
+[ 25000] loss=0.1796  lr=8.22e-05  2.04 steps/s  ETA 0.7h
+  -> saved checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_10k_resblock_25k.pth
+[ 25500] loss=0.1843  lr=7.62e-05  2.04 steps/s  ETA 0.6h
+[ 26000] loss=0.1878  lr=7.08e-05  2.04 steps/s  ETA 0.5h
+[ 26500] loss=0.1832  lr=6.6e-05  2.04 steps/s  ETA 0.5h
+[ 27000] loss=0.1923  lr=6.18e-05  2.04 steps/s  ETA 0.4h
+[ 27500] loss=0.1719  lr=5.82e-05  2.04 steps/s  ETA 0.3h
+[ 28000] loss=0.1810  lr=5.53e-05  2.04 steps/s  ETA 0.3h
+[ 28500] loss=0.1769  lr=5.3e-05  2.04 steps/s  ETA 0.2h
+[ 29000] loss=0.1906  lr=5.13e-05  2.04 steps/s  ETA 0.1h
+[ 29500] loss=0.1871  lr=5.03e-05  2.04 steps/s  ETA 0.1h
+[ 30000] loss=0.1625  lr=5e-05  2.04 steps/s  ETA 0.0h
+  -> saved checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_10k_resblock_30k.pth
+  -> saved checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_10k_resblock_final.pth

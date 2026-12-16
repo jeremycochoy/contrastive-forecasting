@@ -1,0 +1,5 @@
+2026-12-16T14:30:39Z offer 64823173, disk 1200 GB
+Error: Instance 66229251 did not reach 'running' (reason: doa). Check with vastrun-status; clean up with vastrun-destroy 66229251 --force.
+{'id': 66229251, 'label': 'cf-513al', 'actual_status': 'loading', 'public_ipaddr': '154.7.90.1', 'direct_port_start': -1, 'dph_total': 0.84, 'disk_space': 1200.0, 'geolocation': 'Minnesota, US', 'inet_down': 2094.2, 'gpu_name': 'RTX 5090', 'num_gpus': 1, 'cpu_cores_effective': 16.0}
+14:31:38 loading 154.7.90.1 -1
+14:31:59 running 154.7.90.1 45857

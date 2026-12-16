@@ -1,0 +1,12 @@
+old_r1: largest nvidia-smi memory of the process 14178 MiB
+paper_r1: largest nvidia-smi memory of the process 14178 MiB
+matched_r1: largest nvidia-smi memory of the process 14356 MiB
+old_r2: largest nvidia-smi memory of the process 14178 MiB
+paper_r2: largest nvidia-smi memory of the process 14178 MiB
+matched_r2: largest nvidia-smi memory of the process 14356 MiB
+old_r3: largest nvidia-smi memory of the process 14178 MiB
+paper_r3: largest nvidia-smi memory of the process 14178 MiB
+matched_r3: largest nvidia-smi memory of the process 14356 MiB
+old_r4: largest nvidia-smi memory of the process 14178 MiB
+paper_r4: largest nvidia-smi memory of the process 14178 MiB
+matched_r4: largest nvidia-smi memory of the process 14356 MiB

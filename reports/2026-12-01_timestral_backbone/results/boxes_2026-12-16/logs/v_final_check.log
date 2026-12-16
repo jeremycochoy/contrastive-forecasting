@@ -1,0 +1,54 @@
+2026-12-16T10:06:20Z v_final: start: 0 GPU jobs on cf-513v
+2026-12-16T10:06:42Z v_final: pull of /workspace/cf513: 125 files, 42 MB
+2026-12-16T10:06:47Z v_final: pull of /workspace/gate2: 10 files, 1 MB
+2026-12-16T10:06:53Z v_final: pull of /workspace/head24_check: 4 files, 1 MB
+2026-12-16T10:06:59Z v_final: pull of /workspace/p2_head_measure: 6 files, 1 MB
+2026-12-16T10:07:05Z v_final: pull of /workspace/stage2_check: 3 files, 1 MB
+2026-12-16T10:07:10Z v_final: == timestral_w8192_align_cov_rep0_scratch_d2z80k: s3_complete_check.py --stops '0' --keep-optimizer '0'
+NOT IN S3: timestral_w8192_align_cov_rep0_scratch_d2z80k_0k_optimizer.pth
+timestral_w8192_align_cov_rep0_scratch_d2z80k: S3 = the box for 1 of 2 files: 1 backbones (timestral_w8192_align_cov_rep0_scratch_d2z80k_0k.pth to timestral_w8192_align_cov_rep0_scratch_d2z80k_0k.pth), the optimizer files ['timestral_w8192_align_cov_rep0_scratch_d2z80k_0k_optimizer.pth'], 0 head finals (the elisa copies: same md5)
+timestral_w8192_align_cov_rep0_scratch_d2z80k: not in S3 by design, optimizer files of the other saves: 0
+timestral_w8192_align_cov_rep0_scratch_d2z80k: not in S3 by design, head files before the final (and head optimizer files): 0
+timestral_w8192_align_cov_rep0_scratch_d2z80k: NOT COMPLETE (1 problems)
+2026-12-16T10:07:23Z v_final: == timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: s3_complete_check.py --stops '155' --keep-optimizer '155'
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: S3 = the box for 19 of 19 files: 17 backbones (timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_75k.pth to timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r5_155k.pth), the optimizer files ['timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r5_155k_optimizer.pth'], 1 head finals (the elisa copies: same md5)
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: not in S3 by design, optimizer files of the other saves: 16
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: not in S3 by design, head files before the final (and head optimizer files): 0
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: S3 objects with no box file: ['timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_0k.pth', 'timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_10k.pth', 'timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_10k_optimizer.pth', 'timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_1k.pth', 'timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_5k.pth', 'timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_15k.pth', 'timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_20k.pth', 'timest
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: COMPLETE
+2026-12-16T10:08:50Z v_final: == timestral_w8192_align_cov_rep0_d2z80k: s3_complete_check.py --stops '80' --keep-optimizer '80'
+timestral_w8192_align_cov_rep0_d2z80k: S3 = the box for 2 of 2 files: 1 backbones (timestral_w8192_align_cov_rep0_d2z80k_80k.pth to timestral_w8192_align_cov_rep0_d2z80k_80k.pth), the optimizer files ['timestral_w8192_align_cov_rep0_d2z80k_80k_optimizer.pth'], 0 head finals (the elisa copies: same md5)
+timestral_w8192_align_cov_rep0_d2z80k: not in S3 by design, optimizer files of the other saves: 0
+timestral_w8192_align_cov_rep0_d2z80k: not in S3 by design, head files before the final (and head optimizer files): 0
+timestral_w8192_align_cov_rep0_d2z80k: S3 objects with no box file: ['timestral_w8192_align_cov_rep0_d2z80k_0k.pth', 'timestral_w8192_align_cov_rep0_d2z80k_10k.pth', 'timestral_w8192_align_cov_rep0_d2z80k_10k_optimizer.pth', 'timestral_w8192_align_cov_rep0_d2z80k_15k.pth', 'timestral_w8192_align_cov_rep0_d2z80k_1k.pth', 'timestral_w8192_align_cov_rep0_d2z80k_20k.pth', 'timestral_w8192_align_cov_rep0_d2z80k_20k_optimizer.pth', 'timestral_w8192_align_cov_rep0_d2z80k_25k.pth', 'timestral_w8192_align_cov_rep0_d2z80k_30k.pth', 'timestral_w8192_align_cov_rep0_d2z80k_35k.pth', 'timestral_w8192_align_
+timestral_w8192_align_cov_rep0_d2z80k: COMPLETE
+2026-12-16T10:09:06Z v_final: == timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k: s3_complete_check.py --stops '10 15' --keep-optimizer '10 15'
+NOT IN S3: timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_15k_optimizer.pth
+timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k: S3 = the box for 7 of 8 files: 5 backbones (timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_0k.pth to timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_15k.pth), the optimizer files ['timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_10k_optimizer.pth', 'timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_15k_optimizer.pth'], 1 head finals (the elisa copies: same md5)
+timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k: not in S3 by design, optimizer files of the other saves: 3
+timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k: not in S3 by design, head files before the final (and head optimizer files): 7
+timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k: S3 objects with no box file: ['timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_20k.pth', 'timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_20k_optimizer.pth', 'timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_25k.pth', 'timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_30k.pth', 'timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_35k.pth', 'timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_40k.pth', 'timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_40k_optimizer.pth', 'timestral_w8192_d192h8_ali
+timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k: NOT COMPLETE (1 problems)
+2026-12-16T10:09:42Z v_final: == timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: s3_complete_check.py --stops '5 10' --keep-optimizer '5 10'
+NOT IN S3: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_5k_optimizer.pth
+timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: S3 = the box for 3 of 4 files: 2 backbones (timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_5k.pth to timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_10k.pth), the optimizer files ['timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_5k_optimizer.pth', 'timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_10k_optimizer.pth'], 0 head finals (the elisa copies: same md5)
+timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: not in S3 by design, optimizer files of the other saves: 0
+timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: not in S3 by design, head files before the final (and head optimizer files): 0
+timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: S3 objects with no box file: ['timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_0k.pth', 'timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_15k.pth', 'timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_1k.pth', 'timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_20k.pth', 'timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_20k_optimizer.pth', 'timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_25k.pth', 'timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_30k.pth', 'timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_35k.pt
+timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: NOT COMPLETE (1 problems)
+2026-12-16T10:10:02Z v_final: == the files of the archive against the elisa folder of their run (md5)
+2026-12-16T10:10:02Z v_final: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: 3 of 19 files have a copy with the same md5 in /home/jupyter/cf_runs/cf-513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k; the others are only in the archive: score_stop supervise.sh train_lookahead.py score_loop.sh run.env.before_token2 logs/follow_heads.log logs/head10_gpu.csv logs/head_sampler.log logs/head10_rows.tsv head_lookahead.py stop_at.sh score.env run.sh run.env head_sampler.sh follow_heads.sh
+2026-12-16T10:10:02Z v_final: timestral_w8192_align_cov_rep0_d2z80k: 16 of 19 files have a copy with the same md5 in /home/jupyter/cf_runs/cf-513/timestral_w8192_align_cov_rep0_d2z80k; the others are only in the archive: head_test_80k.sh head_lookahead.py head80_sampler.sh
+2026-12-16T10:10:02Z v_final: timestral_w8192_align_cov_rep0_scratch_d2z80k: 4 of 14 files have a copy with the same md5 in /home/jupyter/cf_runs/cf-513/timestral_w8192_align_cov_rep0_scratch_d2z80k; the others are only in the archive: supervise.sh score_loop.sh stop head_lookahead.py stop_at.sh score.env trainer.pid run.sh run.env follow_heads.sh
+2026-12-16T10:10:02Z v_final: timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k: 22 of 33 files have a copy with the same md5 in /home/jupyter/cf_runs/cf-513/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k; the others are only in the archive: supervise.sh train_lookahead.py score_loop.sh logs/score_loop.log head_lookahead.py stop_at.sh score.env trainer.pid run.sh run.env follow_heads.sh
+2026-12-16T10:10:03Z v_final: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: 29 of 33 files have a copy with the same md5 in /home/jupyter/cf_runs/cf-513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth; the others are only in the archive: logs/score_loop.log score.env trainer.pid run.env
+2026-12-16T10:10:03Z v_final: end
+2026-12-16T10:11:41Z v_final (again): == timestral_w8192_align_cov_rep0_scratch_d2z80k: --stops '0' --keep-optimizer '0'
+timestral_w8192_align_cov_rep0_scratch_d2z80k: S3 = the box for 2 of 2 files: 1 backbones (timestral_w8192_align_cov_rep0_scratch_d2z80k_0k.pth to timestral_w8192_align_cov_rep0_scratch_d2z80k_0k.pth)
+timestral_w8192_align_cov_rep0_scratch_d2z80k: COMPLETE
+2026-12-16T10:11:57Z v_final (again): == timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k: --stops '10 15' --keep-optimizer '10 15'
+timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k: S3 = the box for 8 of 8 files: 5 backbones (timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_0k.pth to timestral_w8192_d192h8_align_cov_rep0_s
+timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k: COMPLETE
+2026-12-16T10:12:37Z v_final (again): == timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: --stops '5 10' --keep-optimizer '5 10'
+timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: S3 = the box for 4 of 4 files: 2 backbones (timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_5k.pth to timestral_w32768_d192h8_align_cov_rep0_
+timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: COMPLETE

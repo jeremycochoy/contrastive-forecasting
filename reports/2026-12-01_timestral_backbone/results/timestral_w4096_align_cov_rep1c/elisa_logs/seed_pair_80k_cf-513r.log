@@ -1,0 +1,9 @@
+2026-12-12T20:46:29Z timestral_w4096_align_cov_rep1c: timestral_w4096_align_cov_rep1c_80k: the pair on the box, each ETag = the S3 object; the run script resumes from it
+total 246072
+drwxr-xr-x 2 root root       110 Dec 12 20:46 .
+drwxrwxr-x 3 1000 1000       153 Dec 12 20:46 ..
+-rw-r--r-- 1 root root 107927663 Dec 12 20:46 timestral_w4096_align_cov_rep1c_80k.pth
+-rw-r--r-- 1 root root 144044771 Dec 12 20:46 timestral_w4096_align_cov_rep1c_80k_optimizer.pth
+cca06b377510a7bc8c41cf934a58195b  timestral_w4096_align_cov_rep1c_80k.pth
+d0a04616dadb795100e2c3cdc10efadd  timestral_w4096_align_cov_rep1c_80k_optimizer.pth
+backbone: 186 tensors, all finite: True; optimizer file: step 80000, hf_rows_consumed 16320000, synth_rows_consumed 2080000, keys ['hf_rows_consumed', 'optimizer_state_dict', 'rng_state_numpy', 'rng_state_torch', 'spike_norms', 'step', 'synth_rows_consumed'], no CUDA generator state: True

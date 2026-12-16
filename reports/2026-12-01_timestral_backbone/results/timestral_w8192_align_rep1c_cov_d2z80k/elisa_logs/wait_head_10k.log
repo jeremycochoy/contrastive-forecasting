@@ -1,0 +1,3 @@
+2026-12-14T19:49:55Z HEARTBEAT: jobs 1 failed 0 gpu 15498,100; 2026-12-14T19:47:43Z poll: head final in S3: no, scores of 10k on elisa: 0 of 2, [ 14500] loss=0.1493  lr=0.000299  1.99 steps/s  ETA 2.2h
+2026-12-14T21:41:05Z HEARTBEAT: jobs 1 failed 0 gpu 15498,100; 2026-12-14T21:38:04Z poll: head final in S3: no, scores of 10k on elisa: 0 of 2, [ 27500] loss=0.1498  lr=5.82e-05  1.98 steps/s  ETA 0.4h
+2026-12-14T22:25:37Z DONE 10k: 2026-12-14T22:25:15Z poll: head final in S3: yes, scores of 10k on elisa: 2 of 2, [ 30000] loss=0.1520  lr=5e-05  1.98 steps/s  ETA 0.0h

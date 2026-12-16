@@ -1,0 +1,12 @@
+2026-12-16T09:30:12Z offer 66037634, disk 1200 GB
+
+Instance 66187374 ready
+  Hardware: 2x RTX PRO 6000 WS · 95GB · 119.0 TFLOPS/GPU · Minnesota, US
+  SSH: ssh -p 13228 root@ssh9.vast.ai
+  Cost: $3.1476/h (on-demand)
+  Label: cf-513aj
+
+Next:
+  vastrun-exec 66187374 "<command>"  - run a command
+  vastrun-destroy 66187374 cf-513aj   - tear it down
+{'id': 66187374, 'label': 'cf-513aj', 'actual_status': 'running', 'public_ipaddr': '154.7.90.1', 'ports': {'22/tcp': [{'HostIp': '0.0.0.0', 'HostPort': '41198'}, {'HostIp': '::', 'HostPort': '41198'}]}, 'ssh_host': 'ssh9.vast.ai', 'ssh_port': 13228, 'dph_total': 3.368888888888889, 'disk_space': 1200.0, 'geolocation': 'Minnesota, US', 'direct_port_start': 41198, 'direct_port_end': 41198, 'inet_down': 1629.1, 'inet_up': 1931.8, 'gpu_name': 'RTX PRO 6000 WS', 'num_gpus': 2, 'cpu_cores_effective': 48.0, 'cpu_ram': 257009}

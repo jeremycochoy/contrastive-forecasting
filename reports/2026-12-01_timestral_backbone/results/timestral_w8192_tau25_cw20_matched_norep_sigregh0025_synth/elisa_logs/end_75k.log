@@ -1,0 +1,18 @@
+2026-12-14T09:57:54Z end 75k: the trainer stopped before this script
+2026-12-14T09:58:01Z end 75k: the trainer stopped: 2026-12-14T09:53:03Z stop_at: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_75k.pth and its optimizer file load (step 75000): stop file written, SIGTERM to the trainer 134250
+2026-12-14T09:58:04Z end 75k: no score runs on the box
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_75k.pth: 107,933,435 bytes, md5 1edd79d5f22d2ab0a8973ae92f120261 = ETag: True
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_75k_optimizer.pth: 144,079,959 bytes, md5 fa0ad87671f26d8773b7dbc28208f9aa = ETag: True 
+backbone: 186 tensors, 27,423,806 values, all finite: True; M.load_backbone: TimestralBackbone, query tokens True
+optimizer file: step 75000, real windows 0, synthetic rows 9,750,000, 117 parameter states, all finite: True 
+2026-12-14T09:58:27Z end 75k: losses CSV pulled
+2026-12-14T09:58:32Z end 75k: box logs pulled
+2026-12-14T09:58:38Z end 75k: puller stopped by PID 2430892
+left: 1 python and loop processes; GPU 28456 MiB, 100 %
+2026-12-14T09:58:43Z S3 complete check of timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth after its end at the 75k save
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: S3 = the box for 22 of 22 files: 17 backbones (timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_0k.pth to timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_75k.pth), the optimizer files ['timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_10k_optimizer.pth', 'timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k_optimizer.pth', 'timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r3_50k_optimizer.pth', 'timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_75k_optimizer.pth'], 1 head finals (the elisa copies: same md5)
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: not in S3 by design, optimizer files of the other saves: 13
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: not in S3 by design, head files before the final (and head optimizer files): 13
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: S3 objects with no box file: ['timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k_resblock_final.pth', 'timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r3_50k_resblock_final.pth']
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: COMPLETE
+rc 0

@@ -1,0 +1,34 @@
+The head boxes of the 2 second stages (cf#513, 2026-12-14)
+
+The words of the user (UTC, 2026-12-14): 19:07:31 "if no you need to have the compute on top to train the head and score
+  as son as you get a checkpoint.", 19:09:07 "You have authorization, but don't keep the server on when you don't use
+  it, unless it's cheaper to keep it ile for ~15 minutes.", 19:20:40 "You want to make a test with a d2z head and see
+  if it's as good. And also a 15 steps d2z head too. ... So that's 2 variation of a classic head you can do at 1
+  checkpoint." The briefs of the orchestrator: run_head_boxes_brief.md, then its option B (boxes with a local copy).
+The cost of a head that reads the Hub: the head on cf-513t reads 56 MB/s at 1.99 steps/s, so about 28 MB a step and
+  about 840 GB for 30,000 steps (logs/hub_volume_head_cf-513t.log). At 0.0026 USD/GB that is about 2.2 USD a head, at
+  0.0391 USD/GB about 33 USD. A head that reads a local copy reads no Hub row. So the orchestrator chose RTX 5090 boxes
+  with a disk of 1,200 GB and a local copy (at most 1.2 USD/h with the disk, download at most 0.003 USD/GB).
+
+| Box | vast id | GPU | Place | USD/h with the disk | Download USD/GB | Hub gate | Copy of 925 GB | Use |
+|---|---|---|---|---|---|---|---|---|
+| cf-513z | 65882908 | RTX 3090 Ti | Quebec, CA | 0.270 | 0.0026 | 29.3 and 32.5 MB/s: FAIL | none | destroyed at 19:20 UTC (5 min, 0.02 USD) |
+| cf-513aa | 65883868 | RTX 5090 | Sweden | 0.947 | 0.0026 | 85.3 MB/s | 57 min, 197 MB/s | heads of the 2 runs |
+| cf-513ab | 65884015 | RTX 5090 | Ukraine | 1.080 | 0.0026 | 214.0 MB/s | 51 min, 221 MB/s | heads of the 2 runs |
+| cf-513ac | 65884535 | RTX 5090 | Florida, US | 0.929 | 0.0001 | 154.6 MB/s | 140 min, 81 MB/s | heads of the 2 runs |
+| cf-513ad | 65884789 | RTX 5090 | Finland | 0.898 | 0.0026 | 94.7 MB/s | 132 min, 86 MB/s | the head schedule test |
+| cf-513ae | 65885129 | RTX 5090 | South Korea | 0.521 | 0.0052 | 72.0 MB/s (below 80) | none (60 GB disk) | the GPU box of the speed implementer |
+
+- All boxes: verified, reliability 0.95 or more at the rental (logs/offers_*.log). The kit called the rentals of cf-513aa
+  and cf-513ac "doa", but vast.ai ran both within minutes. The download cost of each copy: 925 GB x 0.0026 USD/GB =
+  about 2.4 USD (aa, ab, ad), about 0.1 USD (ac).
+- Each copy (copy_gift.sh, revision 6830b624) ended with exit code 0 at the first try. Its check (check_local_copy.py
+  --sha256): 6,370 of 6,370 files with the size and the sha256 of the Hub, PASS on the 4 boxes.
+- The head stream (head_batch_md5.py, seed 20260722): the first 3 batches from the local copy have the md5 of the
+  batches from the Hub (fb1e7c9e, 83dc7dfd, 9efb1e77) on the 4 boxes.
+- Setup (setup_local_head_box.sh): code fa01ce5e and the run folders of both runs with their md5 checks, then in run.env
+  of both runs on the box HEAD_FLAGS="--covariates --data-root /workspace/gift" and no HEAD_LOOKAHEAD.
+- head_dispatch.sh gives each READY box the oldest waiting stop whose pair is in S3 (head_box_start.sh: the pair from S3
+  with md5 = ETag; pull_head_box.sh). The heads of these boxes run 4.1 to 4.9 steps/s with the GPU at 100 %. The head
+  on the RTX 3090 Ti of cf-513t runs 1.99 steps/s.
+- cf-513ad holds code_ba9779ad (md5 of the tree 56658fef0cc97121fb1b8e5d10a2ce42, the same as elisa) for the 2 test heads.

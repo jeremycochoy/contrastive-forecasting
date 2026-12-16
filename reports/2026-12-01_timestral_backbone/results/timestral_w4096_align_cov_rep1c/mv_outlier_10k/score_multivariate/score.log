@@ -1,0 +1,8 @@
+bitbrains_fast_storage/5T/long                MASE= 54.2715  (90.4 s)
+bitbrains_rnd/5T/medium                       MASE=  9.6126  (37.0 s)
+bitbrains_rnd/5T/long                         MASE= 13.3436  (54.2 s)
+GM-MASE (3 configs): 7.2753
+GM-CRPS (3 configs): 0.5440
+medium (1 configs): GM-MASE 2.1162, GM-CRPS 0.5070
+long (2 configs): GM-MASE 13.4896, GM-CRPS 0.5635
+3 configurations in 192 s

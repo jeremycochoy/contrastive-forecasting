@@ -129,5 +129,5 @@ def test_b4_numbers(head, trained, tmp_path, monkeypatch):
     backbone = trained(HEADS[head][0]) / "t_final.pth"
     score.main(["--backbone", str(backbone), "--head", str(trained(head) / "h_final.pth"),
                 "--configs", "^m4_(hourly|yearly)/short$", "--data", str(tmp_path), "--out", str(tmp_path / "out"),
-                "--device", "cpu"])
+                "--device", "cpu", "--decode", "ours"])   # the numbers of the decode before #518
     check(tmp_path / "out" / "all_results.csv", NUMBERS["b4"][head])

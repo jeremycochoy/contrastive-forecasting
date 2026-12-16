@@ -1,0 +1,6 @@
+2026-12-10T14:58:44Z the checks of cf-513l (vast 65103984) before its destroy, by the orchestrator of cf#513
+identity: results/timestral_w4096_align_cov_rep1c_fqinf/elisa_logs/rent_cf-513l.log: 'Instance 65103984 ready', 'Label: cf-513l'
+box state: GPU 1 MiB, utilization 0 %, no python, train, head, score or loop process; the trainer of timestral_w4096_align_cov_rep1c stopped at step 10,000 (the inf Adam state of forecast_query; a failed start, renamed _fqinf)
+S3: manual/cf_runs/cf-513/timestral_w4096_align_cov_rep1c_fqinf/ holds 5 objects (0k, 1k, 5k, 10k, 10k optimizer: the record of the defect); the prefix of the new start is empty
+small files (1.5 MB, no .pth, no token) on elisa: /home/jupyter/cf_runs/cf-513/timestral_w4096_align_cov_rep1c_fqinf/box_cf-513l/
+decision: the run starts again from step 0 on cf-513m (RTX 5090) after the fix; cf-513l (RTX 4090) cannot hold a head next to the trainer

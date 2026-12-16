@@ -269,14 +269,17 @@ def is_optimizer_of(run, name, steps):
 
 def drop_older_optimizers(client, prefix, newest, keep=()):
     """Delete each optimizer file under the ckpt prefix of a run but the
-    file ``newest`` and the files of the steps of ``keep``. The names in S3
-    give these steps: the folder of a new box does not hold the older saves.
-    Returns the deleted keys."""
+    file ``newest``, the files of the steps of ``keep`` and the
+    <run>[_r<n>]_final_optimizer.pth files (the end of a schedule: cf#513,
+    2026-12-15, a cleanup deleted the 2 that the runner had copied). The
+    names in S3 give these steps: the folder of a new box does not hold the
+    older saves. Returns the deleted keys."""
     if not CKPT_PREFIX.fullmatch(prefix):
         raise ValueError(f"{prefix}: not the ckpt prefix of a run")
     run = prefix.split("/")[-2]
     older = [f"{prefix}/{name}" for name in s3_objects(client, prefix)
              if name.endswith("_optimizer.pth") and name != newest
+             and not name.endswith("_final_optimizer.pth")
              and not is_optimizer_of(run, name, keep)]
     for key in older:
         client.delete_object(Bucket=BUCKET, Key=key)
@@ -290,11 +293,13 @@ def head_finals(run, names):
 
 
 def copy_poll(box, client, run, stops, box_h, record, log, card=CARD, keep=(),
-              every=False, folder_name="ckpt", heads=False):
+              every=False, folder_name="ckpt", heads=False, s3_folder=None, cleanup=True):
     """Copy the files of ``to_copy`` that the record does not name, then
     delete the older optimizer files when the record names the newest
-    pair. With ``heads``, then the head finals of heads/checkpoints/."""
-    folder, prefix = f"{box_h}/{run}/{folder_name}", ckpt_prefix(run, card)
+    pair. With ``heads``, then the head finals of heads/checkpoints/.
+    ``s3_folder``: the folder of the run in S3 (default: the run), for a
+    second box of the same run. ``cleanup`` False: delete no file."""
+    folder, prefix = f"{box_h}/{run}/{folder_name}", ckpt_prefix(s3_folder or run, card)
     names = box.run(f"ls {shlex.quote(folder)}").stdout.split()
     done = recorded(record)
     for name in to_copy(run, names, stops, keep, every):
@@ -305,14 +310,14 @@ def copy_poll(box, client, run, stops, box_h, record, log, card=CARD, keep=(),
             done.add(key)
     if heads:
         head_folder = f"{box_h}/{run}/heads/checkpoints"
-        head_prefix = f"manual/cf_runs/{card}/{run}/heads"
+        head_prefix = f"manual/cf_runs/{card}/{s3_folder or run}/heads"
         for name in head_finals(run, box.run(f"ls {shlex.quote(head_folder)}").stdout.split()):
             key = f"{head_prefix}/{name}"
             if key not in done and copy_file(box, client, key, f"{head_folder}/{name}", log):
                 with open(record, "a") as f:
                     f.write(f"{time.strftime('%F %T')}\t{key}\n")
                 done.add(key)
-    pair = newest_stop_pair(run, names, stops)
+    pair = newest_stop_pair(run, names, stops) if cleanup else None
     if pair and all(f"{prefix}/{name}" in done for name in pair):
         older = drop_older_optimizers(client, prefix, pair[1], keep)
         if older:
@@ -426,6 +431,8 @@ def main(argv=None):
                    help="copy, seed: the save folder in the run folder of the box (cf#513: checkpoints)")
     p.add_argument("--heads", action="store_true",
                    help="copy: also the head finals of heads/checkpoints/ (cf#513)")
+    p.add_argument("--s3-folder", help="copy: the folder of the run in S3, for a second box of the same run (default: the run)")
+    p.add_argument("--no-cleanup", action="store_true", help="copy: delete no optimizer file in S3")
     a = p.parse_args(argv)
     import boto3
     client = boto3.client("s3", region_name=REGION, config=signing_config())
@@ -439,7 +446,7 @@ def main(argv=None):
         copy_poll(box, client, a.run, {int(s) for s in a.stops.replace(",", " ").split()}, a.box_h,
                   a.record, log, card=a.card,
                   keep={int(s) for s in a.keep_optimizer.replace(",", " ").split()}, every=a.every_save,
-                  folder_name=a.folder, heads=a.heads)
+                  folder_name=a.folder, heads=a.heads, s3_folder=a.s3_folder, cleanup=not a.no_cleanup)
     elif a.cmd == "init":
         if not a.to_run or a.step is None:
             raise SystemExit("init needs --step and --to-run")

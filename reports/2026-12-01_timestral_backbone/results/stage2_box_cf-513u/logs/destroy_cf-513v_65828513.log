@@ -1,0 +1,6 @@
+2026-12-14T12:34:39Z destroy of cf-513v (65828513, machine 140160, rented 12:27 UTC by the runner): its Hub gate failed (42.0 MB/s, limit 80). The box holds no file of a run.
+Destroyed instance 65828513
+  Label:  cf-513v
+  GPU:    1× RTX 5090
+  Uptime: 7m
+  Spent:  $0.10

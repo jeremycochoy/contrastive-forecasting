@@ -1,0 +1,362 @@
+[
+ {
+  "code": "base",
+  "setup": "align",
+  "anchors": "h",
+  "tau": 1.0,
+  "float32": true,
+  "lse": 0.0,
+  "gradient": 0.0
+ },
+ {
+  "code": "base",
+  "setup": "align",
+  "anchors": "h",
+  "tau": 1.0,
+  "float32": false,
+  "lse": 1.430511474609375e-05,
+  "gradient": 0.0012122096959501505
+ },
+ {
+  "code": "base",
+  "setup": "align",
+  "anchors": "h",
+  "tau": 0.3,
+  "float32": true,
+  "lse": 0.0,
+  "gradient": 0.0
+ },
+ {
+  "code": "base",
+  "setup": "align",
+  "anchors": "h",
+  "tau": 0.3,
+  "float32": false,
+  "lse": 0.00011730194091796875,
+  "gradient": 0.0014721709303557873
+ },
+ {
+  "code": "base",
+  "setup": "align",
+  "anchors": "h",
+  "tau": 0.1,
+  "float32": true,
+  "lse": 0.0,
+  "gradient": 0.0
+ },
+ {
+  "code": "base",
+  "setup": "align",
+  "anchors": "h",
+  "tau": 0.1,
+  "float32": false,
+  "lse": 0.005077362060546875,
+  "gradient": 0.0031791599467396736
+ },
+ {
+  "code": "c5",
+  "setup": "align",
+  "anchors": "h",
+  "tau": 1.0,
+  "float32": true,
+  "lse": 0.0,
+  "gradient": 3.359157219051667e-08
+ },
+ {
+  "code": "c5",
+  "setup": "align",
+  "anchors": "h",
+  "tau": 1.0,
+  "float32": false,
+  "lse": 5.7220458984375e-06,
+  "gradient": 9.95141381281428e-05
+ },
+ {
+  "code": "c5",
+  "setup": "align",
+  "anchors": "h",
+  "tau": 0.3,
+  "float32": true,
+  "lse": 0.0,
+  "gradient": 3.4123385006523677e-08
+ },
+ {
+  "code": "c5",
+  "setup": "align",
+  "anchors": "h",
+  "tau": 0.3,
+  "float32": false,
+  "lse": 1.430511474609375e-05,
+  "gradient": 0.00013870139082428068
+ },
+ {
+  "code": "c5",
+  "setup": "align",
+  "anchors": "h",
+  "tau": 0.1,
+  "float32": true,
+  "lse": 0.0,
+  "gradient": 3.3369421004181277e-08
+ },
+ {
+  "code": "c5",
+  "setup": "align",
+  "anchors": "h",
+  "tau": 0.1,
+  "float32": false,
+  "lse": 0.0008192062377929688,
+  "gradient": 0.000268547679297626
+ },
+ {
+  "code": "base",
+  "setup": "real",
+  "anchors": "h",
+  "tau": 1.0,
+  "float32": true,
+  "lse": 0.0,
+  "gradient": 0.0
+ },
+ {
+  "code": "base",
+  "setup": "real",
+  "anchors": "h",
+  "tau": 1.0,
+  "float32": false,
+  "lse": 7.152557373046875e-05,
+  "gradient": 0.0010594858322292566
+ },
+ {
+  "code": "base",
+  "setup": "real",
+  "anchors": "h",
+  "tau": 0.3,
+  "float32": true,
+  "lse": 0.0,
+  "gradient": 0.0
+ },
+ {
+  "code": "base",
+  "setup": "real",
+  "anchors": "h",
+  "tau": 0.3,
+  "float32": false,
+  "lse": 0.000537872314453125,
+  "gradient": 0.0011808639392256737
+ },
+ {
+  "code": "base",
+  "setup": "real",
+  "anchors": "h",
+  "tau": 0.1,
+  "float32": true,
+  "lse": 0.0,
+  "gradient": 0.0
+ },
+ {
+  "code": "base",
+  "setup": "real",
+  "anchors": "h",
+  "tau": 0.1,
+  "float32": false,
+  "lse": 0.0059356689453125,
+  "gradient": 0.0016888405662029982
+ },
+ {
+  "code": "c5",
+  "setup": "real",
+  "anchors": "h",
+  "tau": 1.0,
+  "float32": true,
+  "lse": 4.76837158203125e-06,
+  "gradient": 1.1135181239296799e-06
+ },
+ {
+  "code": "c5",
+  "setup": "real",
+  "anchors": "h",
+  "tau": 1.0,
+  "float32": false,
+  "lse": 1.33514404296875e-05,
+  "gradient": 2.598765422590077e-05
+ },
+ {
+  "code": "c5",
+  "setup": "real",
+  "anchors": "h",
+  "tau": 0.3,
+  "float32": true,
+  "lse": 5.7220458984375e-06,
+  "gradient": 1.1342347079335013e-06
+ },
+ {
+  "code": "c5",
+  "setup": "real",
+  "anchors": "h",
+  "tau": 0.3,
+  "float32": false,
+  "lse": 8.487701416015625e-05,
+  "gradient": 4.306778282625601e-05
+ },
+ {
+  "code": "c5",
+  "setup": "real",
+  "anchors": "h",
+  "tau": 0.1,
+  "float32": true,
+  "lse": 5.7220458984375e-06,
+  "gradient": 1.2243410765222507e-06
+ },
+ {
+  "code": "c5",
+  "setup": "real",
+  "anchors": "h",
+  "tau": 0.1,
+  "float32": false,
+  "lse": 0.0009059906005859375,
+  "gradient": 0.00010007684613810852
+ },
+ {
+  "code": "base",
+  "setup": "contrastive",
+  "anchors": "h",
+  "tau": 2.5,
+  "float32": true,
+  "lse": 0.0,
+  "gradient": 0.0
+ },
+ {
+  "code": "base",
+  "setup": "contrastive",
+  "anchors": "h",
+  "tau": 2.5,
+  "float32": false,
+  "lse": 8.58306884765625e-06,
+  "gradient": 0.0012257089838385582
+ },
+ {
+  "code": "base",
+  "setup": "contrastive",
+  "anchors": "h",
+  "tau": 0.3,
+  "float32": true,
+  "lse": 0.0,
+  "gradient": 0.0
+ },
+ {
+  "code": "base",
+  "setup": "contrastive",
+  "anchors": "h",
+  "tau": 0.3,
+  "float32": false,
+  "lse": 0.000141143798828125,
+  "gradient": 0.0015883662272244692
+ },
+ {
+  "code": "base",
+  "setup": "contrastive",
+  "anchors": "h",
+  "tau": 0.1,
+  "float32": true,
+  "lse": 0.0,
+  "gradient": 0.0
+ },
+ {
+  "code": "base",
+  "setup": "contrastive",
+  "anchors": "h",
+  "tau": 0.1,
+  "float32": false,
+  "lse": 0.004355430603027344,
+  "gradient": 0.0024862834252417088
+ },
+ {
+  "code": "base",
+  "setup": "contrastive",
+  "anchors": "f",
+  "tau": 2.5,
+  "float32": true,
+  "lse": 0.0,
+  "gradient": 0.0
+ },
+ {
+  "code": "base",
+  "setup": "contrastive",
+  "anchors": "f",
+  "tau": 2.5,
+  "float32": false,
+  "lse": 8.58306884765625e-06,
+  "gradient": 0.0012283745454624295
+ },
+ {
+  "code": "c5",
+  "setup": "contrastive",
+  "anchors": "h",
+  "tau": 2.5,
+  "float32": true,
+  "lse": 0.0,
+  "gradient": 3.3599206972212414e-08
+ },
+ {
+  "code": "c5",
+  "setup": "contrastive",
+  "anchors": "h",
+  "tau": 2.5,
+  "float32": false,
+  "lse": 5.7220458984375e-06,
+  "gradient": 9.705630509415641e-05
+ },
+ {
+  "code": "c5",
+  "setup": "contrastive",
+  "anchors": "h",
+  "tau": 0.3,
+  "float32": true,
+  "lse": 0.0,
+  "gradient": 3.443077645215453e-08
+ },
+ {
+  "code": "c5",
+  "setup": "contrastive",
+  "anchors": "h",
+  "tau": 0.3,
+  "float32": false,
+  "lse": 2.193450927734375e-05,
+  "gradient": 0.00016324927855748683
+ },
+ {
+  "code": "c5",
+  "setup": "contrastive",
+  "anchors": "h",
+  "tau": 0.1,
+  "float32": true,
+  "lse": 0.0,
+  "gradient": 3.3592360892953366e-08
+ },
+ {
+  "code": "c5",
+  "setup": "contrastive",
+  "anchors": "h",
+  "tau": 0.1,
+  "float32": false,
+  "lse": 0.0005397796630859375,
+  "gradient": 0.0001984529517358169
+ },
+ {
+  "code": "c5",
+  "setup": "contrastive",
+  "anchors": "f",
+  "tau": 2.5,
+  "float32": true,
+  "lse": 0.0,
+  "gradient": 3.3915910080395406e-08
+ },
+ {
+  "code": "c5",
+  "setup": "contrastive",
+  "anchors": "f",
+  "tau": 2.5,
+  "float32": false,
+  "lse": 5.7220458984375e-06,
+  "gradient": 9.69197935773991e-05
+ }
+]

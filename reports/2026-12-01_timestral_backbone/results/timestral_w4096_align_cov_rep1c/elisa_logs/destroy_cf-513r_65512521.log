@@ -1,0 +1,13 @@
+2026-12-13T12:15:39Z destroy cf-513r (65512521): the L_align run with covariates ended at step 166,000; checks in check_before_destroy_cf-513r_65512521.log
+Instance 65512521 has no marker — it was provisioned outside vastrun-kit. Re-run with --force to destroy anyway.
+rc=1
+2026-12-13T12:15:50Z the kit found no vastrun-kit marker on 65512521 (refused). Identity check: resume_start_record.txt names cf-513r and 65512521; vastrun-status gives 65512521 cf-513r. Destroy with --force by contract ID and label.
+Destroyed instance 65512521
+  Label:  cf-513r
+  GPU:    1× RTX 5090
+  Uptime: 15h 59m
+  Spent:  $11.90
+rc=0
+ID        Label               Status   GPU       Uptime   Cost/h   Spent   SSH Address       
+65310250  cf-513q             running  RTX 5090  43h 42m  $0.5633  $24.63  ssh4.vast.ai:10502
+65512483  cf-513s             running  RTX 5090  15h 59m  $0.6239  $9.98   ssh9.vast.ai:39128

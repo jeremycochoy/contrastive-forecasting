@@ -1,0 +1,9 @@
+2026-12-16T14:53:31Z setup_al: start
+2026-12-16T14:53:33Z setup_al: code_3c5e53e4: 2026-12-16T14:53:29Z code_from_aj rc 0
+2026-12-16T14:53:36Z setup_al: start
+2026-12-16T14:53:39Z setup_al: code_3c5e53e4: 2026-12-16T14:53:29Z code_from_aj rc 0
+2026-12-16T14:58:46Z setup_al: setup_box.sh done: 2026-12-16T14:58:46Z cf-513al: setup_box.sh rc 0: 2026-12-16T14:58:46Z setup_box end: /workspace/cf513/setup_done_timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k written
+2026-12-16T14:58:52Z setup_al: /workspace/cf513/timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k md5 match e269c77048583669554732ad96c552ac
+2026-12-16T14:58:56Z setup_al: FAIL: the setup of timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k: 2026-12-16T14:58:56Z cf-513al: setup_box.sh rc 0: etup_done_timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k written|_d192h8_align_cov_rep0_scratch_emaramp_d2z80k written
+2026-12-16T14:59:02Z setup_al: end: the check folder /workspace/stage2_check
+2026-12-16T15:09:37Z runner: 2 copies of setup_al.sh ran at one time (14:53:31 and 14:53:36: a waiter of the runner that was thought to be stopped, and after_code_al.sh). Their lines mix in setup_new_box_cf-513al.log, and the second copy failed at its log check. The setup is whole: setup_box.sh rc 0, code_3c5e53e4 md5 match, the 2 run folders md5 match, setup_done written (14:58:56). One ready_al.sh runs.

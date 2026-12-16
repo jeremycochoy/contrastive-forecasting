@@ -1,0 +1,3 @@
+2026-12-12T20:21:35Z hub rate (token): 16 parallel range reads of up to 64 MB: 896 MB of 896 MB in 13.1 s; network interfaces 69.4 MB/s (gate 80)
+2026-12-12T20:21:35Z hub rate: FAIL
+2026-12-12T20:22:13Z cf-513s fails the 80 MB/s gate with 69.4 MB/s (its link: 528 Mbps). Kept: the trainer of timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth reads no Hub row, only its 7 heads do. At 69 instead of the 87 MB/s of the cf-513q heads, a head takes about 3.4 h instead of 2.7 h, about 3 USD over the run at 0.593 USD/h. The next offer (France, 0.601 USD/h, 0.0026 USD/GB) would cost about 8 USD more in head downloads.

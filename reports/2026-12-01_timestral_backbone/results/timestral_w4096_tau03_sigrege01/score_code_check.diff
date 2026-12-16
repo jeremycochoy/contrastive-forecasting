@@ -1,0 +1,588 @@
+diff --git a/kernels.py b/kernels.py
+new file mode 100644
+index 00000000..427ee383
+--- /dev/null
++++ b/kernels.py
+@@ -0,0 +1,299 @@
++"""Fused GPU kernels of the latent losses (#513, implement brief round 7).
++
++The kernels give the numbers of their twins in loss.py to the float32 rounding (the order of the sums changes), except
++the TF32 products of series_lse. They also keep the memory of a step small.
++
++- series_lse: the log sum exp of the series negatives (loss.xs_lse) in one pass over the keys, as a flash attention.
++  loss.xs_lse writes and reads a Gram matrix of [B, 8, T - 1, T] values for each chunk of 8 rows, 3 times (the
++  forward, the forward again under the gradient checkpoint, the backward). The kernel keeps each tile of the Gram
++  matrix in the registers. Its forward also gives the softmax mean of the keys, thus the backward is a product. Its
++  products are TF32 (SERIES_PRECISION): this is the only kernel here with less than float32 products.
++- ecf: the sums of cos(s w) and sin(s w) of SIGReg (loss.sigreg) without the [M, N, 17] tensor of loss.sigreg.
++
++The kernels need a CUDA tensor and Triton. On the CPU, loss.py runs its own code.
++"""
++import os
++
++import torch
++
++try:
++    import triton
++    import triton.language as tl
++    from triton.language.extra import libdevice
++except ImportError:   # no Triton: loss.py runs its own code
++    triton = None
++
++if triton is not None and os.environ.get("TRITON_INTERPRET") == "1":
++    # The CPU interpreter of Triton (tests) has no libdevice.
++    @triton.jit
++    def _exp(x):
++        return tl.exp(x)
++
++    @triton.jit
++    def _log(x):
++        return tl.log(x)
++
++    @triton.jit
++    def _cos(x):
++        return tl.cos(x)
++
++    @triton.jit
++    def _sin(x):
++        return tl.sin(x)
++elif triton is not None:
++    # The precise float32 functions of CUDA (libdevice), as in torch.
++    @triton.jit
++    def _exp(x):
++        return libdevice.exp(x)
++
++    @triton.jit
++    def _log(x):
++        return libdevice.log(x)
++
++    @triton.jit
++    def _cos(x):
++        return libdevice.cos(x)
++
++    @triton.jit
++    def _sin(x):
++        return libdevice.sin(x)
++
++BH = 64            # the latent dimensions of one tile of series_lse
++MAX_CHUNKS = 8     # series_lse: latents of up to 8 x 64 = 512 dimensions
++# The products of series_lse on the tensor cores. TF32 keeps 10 bits of each float32 value (bf16 keeps 7). At the
++# size of the runs (64 rows of 256 patches, width 320, tau 1 or 0.3), the log sum exp moves by at most 1e-5 of its
++# value and the gradient of the term by 1e-3 of its norm. "tf32x3" (3 TF32 products) gives the float32 products to
++# the float32 rounding in 1.9 times the time, "ieee" the float32 products of torch in 4.4 times the time.
++SERIES_PRECISION = "tf32"
++
++
++def available(*tensors):
++    """True when the kernels can run on these tensors: CUDA float32 tensors, and Triton."""
++    return triton is not None and all(t.is_cuda and t.dtype == torch.float32 for t in tensors)
++
++
++# ----------------------------------------------------------------------------- the series negatives
++
++if triton is not None:
++    @triton.jit
++    def _tile_dot(S, Q, K, q_rows, k_rows, q_ok, k_ok, c, H, s_qn, s_kn, BH: tl.constexpr, PREC: tl.constexpr):
++        """S + Q[q_rows, chunk c] @ K[k_rows, chunk c]^T."""
++        h = c * BH + tl.arange(0, BH)
++        q = tl.load(Q + q_rows[:, None] * s_qn + h[None, :], mask=q_ok[:, None] & (h[None, :] < H), other=0.0)
++        k = tl.load(K + k_rows[:, None] * s_kn + h[None, :], mask=k_ok[:, None] & (h[None, :] < H), other=0.0)
++        return tl.dot(q, tl.trans(k), S, input_precision=PREC)
++
++    @triton.jit
++    def _tile_pv(acc, alpha, p, K, k_rows, k_ok, c, H, s_kn, BH: tl.constexpr, PREC: tl.constexpr):
++        """acc * alpha + p @ K[k_rows, chunk c]."""
++        h = c * BH + tl.arange(0, BH)
++        k = tl.load(K + k_rows[:, None] * s_kn + h[None, :], mask=k_ok[:, None] & (h[None, :] < H), other=0.0)
++        return tl.dot(p, k, acc * alpha[:, None], input_precision=PREC)
++
++    @triton.jit
++    def _store_chunk(O, acc, inv_l, rows, ok, c, H, s_on, BH: tl.constexpr):
++        h = c * BH + tl.arange(0, BH)
++        tl.store(O + rows[:, None] * s_on + h[None, :], acc * inv_l[:, None], mask=ok[:, None] & (h[None, :] < H))
++
++    @triton.jit
++    def _series_fwd(Q, K, KPAD, LSE, O, tau, n_q, n_key, row_keys, H, s_qb, s_qc, s_qn, s_kc, s_kn, s_ob, s_oc,
++                    s_on, BM: tl.constexpr, BN: tl.constexpr, BH: tl.constexpr, NH: tl.constexpr,
++                    PREC: tl.constexpr):
++        """One block of BM anchors of row b and channel c against the keys of channel c of every other row: the log
++        sum exp of (q . k) / tau over the kept keys, and the softmax mean of the kept keys. NH chunks of BH
++        dimensions, NH <= 8."""
++        b, c = tl.program_id(1), tl.program_id(2)
++        rows = tl.program_id(0) * BM + tl.arange(0, BM)
++        q_ok = rows < n_q
++        Qb, Ob = Q + b * s_qb + c * s_qc, O + b * s_ob + c * s_oc
++        K, KPAD, LSE = K + c * s_kc, KPAD + c * n_key, LSE + (b * tl.num_programs(2) + c) * n_q
++        m_i = tl.full([BM], float("-inf"), tl.float32)
++        l_i = tl.zeros([BM], tl.float32)
++        a0 = tl.zeros([BM, BH], tl.float32)
++        a1 = tl.zeros([BM, BH], tl.float32)
++        a2 = tl.zeros([BM, BH], tl.float32)
++        a3 = tl.zeros([BM, BH], tl.float32)
++        a4 = tl.zeros([BM, BH], tl.float32)
++        a5 = tl.zeros([BM, BH], tl.float32)
++        a6 = tl.zeros([BM, BH], tl.float32)
++        a7 = tl.zeros([BM, BH], tl.float32)
++        own = b * row_keys
++        for start in range(0, n_key, BN):
++            keys = start + tl.arange(0, BN)
++            in_range = keys < n_key
++            kept = in_range & ((keys < own) | (keys >= own + row_keys))
++            kept = kept & (tl.load(KPAD + keys, mask=in_range, other=1) == 0)
++            s = tl.zeros([BM, BN], tl.float32)
++            for j in tl.static_range(NH):
++                s = _tile_dot(s, Qb, K, rows, keys, q_ok, in_range, j, H, s_qn, s_kn, BH, PREC)
++            s = tl.where(kept[None, :], s / tau, float("-inf"))
++            m_new = tl.maximum(m_i, tl.max(s, 1))
++            base = tl.where(m_new == float("-inf"), 0.0, m_new)
++            alpha = _exp(m_i - base)
++            p = _exp(s - base[:, None])
++            l_i = l_i * alpha + tl.sum(p, 1)
++            m_i = m_new
++            a0 = _tile_pv(a0, alpha, p, K, keys, in_range, 0, H, s_kn, BH, PREC)
++            if NH > 1:
++                a1 = _tile_pv(a1, alpha, p, K, keys, in_range, 1, H, s_kn, BH, PREC)
++            if NH > 2:
++                a2 = _tile_pv(a2, alpha, p, K, keys, in_range, 2, H, s_kn, BH, PREC)
++            if NH > 3:
++                a3 = _tile_pv(a3, alpha, p, K, keys, in_range, 3, H, s_kn, BH, PREC)
++            if NH > 4:
++                a4 = _tile_pv(a4, alpha, p, K, keys, in_range, 4, H, s_kn, BH, PREC)
++            if NH > 5:
++                a5 = _tile_pv(a5, alpha, p, K, keys, in_range, 5, H, s_kn, BH, PREC)
++            if NH > 6:
++                a6 = _tile_pv(a6, alpha, p, K, keys, in_range, 6, H, s_kn, BH, PREC)
++            if NH > 7:
++                a7 = _tile_pv(a7, alpha, p, K, keys, in_range, 7, H, s_kn, BH, PREC)
++        lse = tl.where(l_i > 0, m_i + _log(l_i), float("-inf"))
++        tl.store(LSE + rows, lse, mask=q_ok)
++        inv_l = tl.where(l_i > 0, 1.0 / l_i, 0.0)
++        _store_chunk(Ob, a0, inv_l, rows, q_ok, 0, H, s_on, BH)
++        if NH > 1:
++            _store_chunk(Ob, a1, inv_l, rows, q_ok, 1, H, s_on, BH)
++        if NH > 2:
++            _store_chunk(Ob, a2, inv_l, rows, q_ok, 2, H, s_on, BH)
++        if NH > 3:
++            _store_chunk(Ob, a3, inv_l, rows, q_ok, 3, H, s_on, BH)
++        if NH > 4:
++            _store_chunk(Ob, a4, inv_l, rows, q_ok, 4, H, s_on, BH)
++        if NH > 5:
++            _store_chunk(Ob, a5, inv_l, rows, q_ok, 5, H, s_on, BH)
++        if NH > 6:
++            _store_chunk(Ob, a6, inv_l, rows, q_ok, 6, H, s_on, BH)
++        if NH > 7:
++            _store_chunk(Ob, a7, inv_l, rows, q_ok, 7, H, s_on, BH)
++
++
++def series_lse_forward(anchor, key, pad, tau, block=(32, 32), warps=4, stages=1, precision=SERIES_PRECISION):
++    """(lse [B, T - 1, C], the softmax mean of the keys [B, T - 1, C, H]) of loss.xs_lse: for each anchor (b, t, c),
++    over every key (b', l, c) of the same channel with b' != b and no padding. ``precision``: that of the products
++    (SERIES_PRECISION)."""
++    B, Ta, C, H = anchor.shape
++    T = key.shape[1]
++    if H > BH * MAX_CHUNKS:
++        raise ValueError(f"series_lse: latents of at most {BH * MAX_CHUNKS} dimensions, not {H}")
++    q = anchor.permute(0, 2, 1, 3)                                   # [B, C, T - 1, H]
++    if q.stride(-1) != 1:
++        q = q.contiguous()
++    k = key.permute(2, 0, 1, 3).reshape(C, B * T, H).contiguous()   # [C, B * T, H]
++    kpad = pad.permute(2, 0, 1).reshape(C, B * T).to(torch.int8).contiguous()
++    lse = torch.empty(B, C, Ta, device=anchor.device, dtype=torch.float32)
++    mean = torch.empty(B, C, Ta, H, device=anchor.device, dtype=torch.float32)
++    BM, BN = block
++    grid = (triton.cdiv(Ta, BM), B, C)
++    args = (q, k, kpad, lse, mean, float(tau), Ta, B * T, T, H, q.stride(0), q.stride(1), q.stride(2), k.stride(0),
++            k.stride(1), mean.stride(0), mean.stride(1), mean.stride(2))
++    _series_fwd[grid](*args, BM=BM, BN=BN, BH=BH, NH=triton.cdiv(H, BH), PREC=precision, num_warps=warps,
++                      num_stages=stages)
++    return lse.permute(0, 2, 1), mean.permute(0, 2, 1, 3)
++
++
++class SeriesLSE(torch.autograd.Function):
++    """loss.xs_lse with the gradient to the anchors. The keys take no gradient: they are the teacher latents."""
++
++    @staticmethod
++    def forward(ctx, anchor, key, pad, tau):
++        lse, mean = series_lse_forward(anchor, key, pad, tau)
++        ctx.save_for_backward(lse, mean)
++        ctx.tau = tau
++        return lse
++
++    @staticmethod
++    def backward(ctx, grad):
++        lse, mean = ctx.saved_tensors
++        # The gradient of an anchor with no kept key is 0, as in loss.xs_lse (masked_fill drops it).
++        grad = torch.where(lse == float("-inf"), torch.zeros_like(grad), grad)
++        return (grad.unsqueeze(-1) * mean) / ctx.tau, None, None, None
++
++
++def series_lse(anchor, key, pad, tau):
++    """loss.xs_lse in one pass: [B, T - 1, C]."""
++    if key.requires_grad:
++        raise ValueError("series_lse: the keys take no gradient (the teacher latents)")
++    return SeriesLSE.apply(anchor, key, pad, tau)
++
++
++# ----------------------------------------------------------------------------- the sums of SIGReg
++
++if triton is not None:
++    @triton.jit
++    def _ecf_fwd(S, OMEGA, KEEP, RE, IM, M, N, s_sm, K: tl.constexpr, BM: tl.constexpr, BN: tl.constexpr):
++        """Program (m block, n block): for each knot k, the sums over the kept n of the block of cos(s[m, n] w_k) and
++        sin(s[m, n] w_k), in RE and IM [n blocks, M, K]."""
++        rows = tl.program_id(0) * BM + tl.arange(0, BM)
++        nb = tl.program_id(1)
++        cols = nb * BN + tl.arange(0, BN)
++        ok = (rows[:, None] < M) & (cols[None, :] < N)
++        ok = ok & (tl.load(KEEP + cols, mask=cols < N, other=0) != 0)[None, :]
++        s = tl.load(S + rows[:, None] * s_sm + cols[None, :], mask=ok, other=0.0)
++        out = nb * M * K + rows * K
++        for k in tl.static_range(K):
++            ws = s * tl.load(OMEGA + k)
++            tl.store(RE + out + k, tl.sum(tl.where(ok, _cos(ws), 0.0), 1), mask=rows < M)
++            tl.store(IM + out + k, tl.sum(tl.where(ok, _sin(ws), 0.0), 1), mask=rows < M)
++
++    @triton.jit
++    def _ecf_bwd(S, OMEGA, KEEP, GRE, GIM, GS, M, N, s_sm, s_gm, K: tl.constexpr, BM: tl.constexpr,
++                 BN: tl.constexpr):
++        """The gradient of the sums to s: sum over k of w_k (cos(s w_k) g_im[m, k] - sin(s w_k) g_re[m, k]) for a kept
++        n, else 0."""
++        rows = tl.program_id(0) * BM + tl.arange(0, BM)
++        cols = tl.program_id(1) * BN + tl.arange(0, BN)
++        ok = (rows[:, None] < M) & (cols[None, :] < N)
++        keep = tl.load(KEEP + cols, mask=cols < N, other=0) != 0
++        s = tl.load(S + rows[:, None] * s_sm + cols[None, :], mask=ok, other=0.0)
++        acc = tl.zeros([BM, BN], tl.float32)
++        for k in tl.static_range(K):
++            w = tl.load(OMEGA + k)
++            g_re = tl.load(GRE + rows * K + k, mask=rows < M, other=0.0)
++            g_im = tl.load(GIM + rows * K + k, mask=rows < M, other=0.0)
++            ws = s * w
++            acc += (_cos(ws) * g_im[:, None] - _sin(ws) * g_re[:, None]) * w
++        tl.store(GS + rows[:, None] * s_gm + cols[None, :], tl.where(keep[None, :], acc, 0.0), mask=ok)
++
++
++ECF_BLOCK = (4, 512)     # the tile of the forward of ecf (the sums of one block of columns add up after it)
++ECF_GRAD_BLOCK = (1, 1024)   # the tile of its backward
++
++
++class ECF(torch.autograd.Function):
++    """(sum over the kept n of cos(s[:, n] w), of sin(s[:, n] w)), each [M, K], for s [M, N], the knots w [K] and the
++    kept columns `keep` [N]."""
++
++    @staticmethod
++    def forward(ctx, s, omega, keep):
++        s, omega = s.contiguous(), omega.contiguous()
++        keep = keep.to(torch.int8).contiguous()
++        M, N = s.shape
++        K = omega.shape[0]
++        BM, BN = ECF_BLOCK
++        parts = torch.empty(2, triton.cdiv(N, BN), M, K, device=s.device, dtype=torch.float32)
++        _ecf_fwd[(triton.cdiv(M, BM), triton.cdiv(N, BN))](s, omega, keep, parts[0], parts[1], M, N, s.stride(0),
++                                                            K=K, BM=BM, BN=BN, num_warps=4)
++        ctx.save_for_backward(s, omega, keep)
++        re, im = parts.sum(dim=1).unbind(0)
++        return re, im
++
++    @staticmethod
++    def backward(ctx, g_re, g_im):
++        s, omega, keep = ctx.saved_tensors
++        M, N = s.shape
++        K = omega.shape[0]
++        grad = torch.empty_like(s)
++        BM, BN = ECF_GRAD_BLOCK
++        _ecf_bwd[(triton.cdiv(M, BM), triton.cdiv(N, BN))](s, omega, keep, g_re.contiguous(), g_im.contiguous(), grad,
++                                                          M, N, s.stride(0), grad.stride(0), K=K, BM=BM, BN=BN,
++                                                          num_warps=4)
++        return grad, None, None
++
++
++def ecf(s, omega, keep=None):
++    """The sums of SIGReg: (sum over the kept n of cos(s w), sum over the kept n of sin(s w)), each [M, K]. keep [N]:
++    the kept columns of s (None: all)."""
++    if keep is None:
++        keep = torch.ones(s.shape[1], dtype=torch.bool, device=s.device)
++    return ECF.apply(s, omega, keep)
+diff --git a/loss.py b/loss.py
+index 000f05f8..6e3e9f3f 100644
+--- a/loss.py
++++ b/loss.py
+@@ -19,10 +19,20 @@ import torch
+ import torch.nn.functional as F
+ from torch.utils.checkpoint import checkpoint
+ 
++import kernels
++
+ NEG_INF = float("-inf")
+ XS_CHUNK = 8                      # the rows of one chunk of the xs family (the paper runs)
+ H_FAMILIES = ("channels", "times", "series")
+ NEGATIVES = H_FAMILIES + ("forecasts", "rows")
++# "fused": the series negatives and the sums of SIGReg run the kernels of kernels.py on a GPU, with the numbers of
++# the torch code up to the float32 rounding. "torch": the torch code below. train.py --kernels sets it.
++KERNELS = "fused"
++
++
++def fused(*tensors):
++    """True when the fused kernels run on these tensors (KERNELS, a GPU)."""
++    return KERNELS == "fused" and kernels.available(*tensors)
+ 
+ 
+ def cos(a, b):
+@@ -61,7 +71,11 @@ def xs_chunk_lse(anchor, src, drop, tau):
+ 
+ def xs_lse(anchor, key, pad, tau):
+     """log sum exp over every time of the other series. The sum runs over chunks of 8 source
+-    rows, each under a gradient checkpoint: the full [B, B, T, T] Gram matrix never exists."""
++    rows, each under a gradient checkpoint: the full [B, B, T, T] Gram matrix never exists.
++    The fused kernel (kernels.series_lse) gives these numbers in one pass, for latents of at most
++    512 dimensions. Wider latents run the torch code."""
++    if fused(anchor, key) and not key.requires_grad and anchor.shape[-1] <= kernels.BH * kernels.MAX_CHUNKS:
++        return kernels.series_lse(anchor, key, pad, tau)
+     anchor = anchor.permute(0, 2, 1, 3).contiguous()
+     src = key.permute(0, 2, 1, 3).contiguous()
+     src_pad = pad.permute(0, 2, 1)
+@@ -161,13 +175,19 @@ def contrastive_losses(f, h, teacher, rollout, pad, tau=0.3, negatives=NEGATIVES
+ 
+ def sigreg(z, pad, M=1024, knots=17, chunk=2048):
+     """SIGReg of the real latents z [B, T, C, K] at the scale 1 / sqrt(K): the distance of the
+-    characteristic function of M random projections to that of N(0, 1/K)."""
++    characteristic function of M random projections to that of N(0, 1/K). The fused kernel
++    (kernels.ecf) reads all the latents, with the weight 0 for the padding: thus no step waits for
++    the count of the real latents."""
+     K = z.shape[-1]
+-    z = (1.0 / math.sqrt(K)) * z[~pad]
+     sigma2 = 1.0 / K
+     W = 6.0 / math.sqrt(sigma2)
+-    z = z.reshape(-1, K)
+-    N = z.shape[0]
++    keep = (~pad).reshape(-1) if fused(z) else None
++    if keep is None:
++        z = ((1.0 / math.sqrt(K)) * z[~pad]).reshape(-1, K)
++        N = z.shape[0]
++    else:
++        z = (1.0 / math.sqrt(K)) * z.reshape(-1, K)
++        N = keep.sum()
+     a = F.normalize(torch.randn(M, K, device=z.device, dtype=z.dtype), p=2, dim=-1)
+     s = a @ z.t()
+     omega = torch.linspace(-W, W, knots, device=z.device, dtype=z.dtype)
+@@ -176,15 +196,18 @@ def sigreg(z, pad, M=1024, knots=17, chunk=2048):
+         ws = s_chunk.unsqueeze(-1) * omega
+         return torch.cos(ws).sum(dim=1), torch.sin(ws).sum(dim=1)
+ 
+-    phi_re, phi_im = z.new_zeros(M, knots), z.new_zeros(M, knots)
+-    for start in range(0, N, chunk):
+-        re, im = checkpoint(phi, s[:, start:start + chunk], omega, use_reentrant=False)
+-        phi_re, phi_im = phi_re + re, phi_im + im
++    if keep is None:
++        phi_re, phi_im = z.new_zeros(M, knots), z.new_zeros(M, knots)
++        for start in range(0, N, chunk):
++            re, im = checkpoint(phi, s[:, start:start + chunk], omega, use_reentrant=False)
++            phi_re, phi_im = phi_re + re, phi_im + im
++    else:
++        phi_re, phi_im = kernels.ecf(s, omega, keep)
+     phi_re, phi_im = phi_re / N, phi_im / N
+     integrand = (phi_re - torch.exp(-0.5 * sigma2 * omega.pow(2))).pow(2) + phi_im.pow(2)
+     h = 2.0 * W / (knots - 1)
+-    trap = z.new_full((knots,), h)
+-    trap[0] = trap[-1] = 0.5 * h
++    knot = torch.arange(knots, device=z.device)   # the trapezoid weights, with no copy from the CPU
++    trap = torch.where((knot == 0) | (knot == knots - 1), z.new_full((), 0.5 * h), z.new_full((), h))
+     return (integrand * trap).sum(dim=-1).mean()
+ 
+ 
+diff --git a/model.py b/model.py
+index 311abfde..4d2f0a89 100644
+--- a/model.py
++++ b/model.py
+@@ -33,6 +33,32 @@ def autocast(dtype):
+     return torch.amp.autocast("cuda", dtype=DTYPES[dtype], enabled=True)
+ 
+ 
++def to_device(t, device):
++    """t on the device. From the CPU to a GPU, the copy goes through pinned memory: the CPU does not wait for it."""
++    device = torch.device(device)
++    if device.type == "cuda" and t.device.type == "cpu":
++        return t.pin_memory().to(device, non_blocking=True)
++    return t.to(device)
++
++
++class HostCopy:
++    """A copy of a tensor on the CPU. The GPU makes the copy of a GPU tensor after the work before it in its queue,
++    and the CPU goes on: get() waits for the copy only, not for the later work of the GPU."""
++
++    def __init__(self, t):
++        self.value, self.event = t, None
++        if t.is_cuda:
++            self.value = torch.empty(t.shape, dtype=t.dtype, pin_memory=True)
++            self.value.copy_(t, non_blocking=True)
++            self.event = torch.cuda.Event()
++            self.event.record()
++
++    def get(self):
++        if self.event is not None:
++            self.event.synchronize()
++        return self.value
++
++
+ @functools.lru_cache(maxsize=64)
+ def causal_mask(T, device=None):
+     """[T, T]: 0 on and below the diagonal, -inf above. One copy for each T and device: a new copy
+@@ -680,14 +706,15 @@ class TimestralBackbone(Backbone):
+         positions = torch.arange(T, device=h.device).repeat(2)
+         return self.run_forecaster(self.with_queries(h, T), TB.dhf_mask(anchor, active, valid), positions, T)
+ 
+-    def tiled_queries(self, h, pad):
++    def tiled_queries(self, h, pad, first=None):
+         """(q, anchor, active), each [N, T, ...]: one pass of the query tokens, as in training. Random
+         forecast blocks of 1 to ``block_size`` patches tile each row from the patch after its first
+         real patch (TB.sample_blocks). h [N, T, H]: the latents of the encoder, pad [N, T]: the
+         patches of left padding. q: the output of the query token of each patch, active: the
+-        patches in a block."""
+-        first = (~pad).float().argmax(dim=1)
+-        anchor, active = TB.sample_blocks(first + 1, h.shape[1], self.block_size)
++        patches in a block. ``first``: a HostCopy of TB.first_real(pad), made before. With it, the
++        draw on the CPU does not wait for the GPU."""
++        start = (TB.first_real(pad) if first is None else first.get()) + 1
++        anchor, active = (to_device(t, h.device) for t in TB.sample_blocks(start, h.shape[1], self.block_size))
+         return self.queries(h, TB.key_validity(pad), anchor, active), anchor, active
+ 
+     def forecast_block(self, ctx, valid, k):
+@@ -725,6 +752,23 @@ class TimestralBackbone(Backbone):
+         return torch.cat(out, dim=1)[:, :steps]
+ 
+ 
++def compile_layers(model, frozen=False):
++    """torch.compile of each Timestral layer of the model (TB.TimestralLayer), for a GPU: the many small kernels of a
++    layer fuse into few kernels. The numbers of a layer change less than its bf16 rounding. The first call of each
++    kind of pass compiles it: about 1 minute for a run. Call it after make_teacher: a copy of a compiled layer runs
++    the original layer. The compiled layers draw other dropout masks, thus a model in training needs dropout 0.
++    ``frozen``: the model only runs in eval mode (a head), with no dropout. One graph for each size of a pass."""
++    layers = [m for m in model.modules() if isinstance(m, TB.TimestralLayer)]
++    if not frozen and any(layer.p > 0 for layer in layers):
++        raise ValueError("the compiled layers need dropout 0: they draw other dropout masks than the eager layers")
++    # One compiled graph for each kind of pass: the encoder, the teacher, the forecaster, with or without the variate
++    # attention, and the passes of a head. The default limit of 8 would run the next kinds without compile.
++    torch._dynamo.config.recompile_limit = max(torch._dynamo.config.recompile_limit, 64)
++    for layer in layers:
++        layer.compile(dynamic=False)
++    return model
++
++
+ def build_backbone(arch="ours", **config):
+     """The backbone of an architecture: "ours" (Backbone) or "timestral" (TimestralBackbone)."""
+     return TimestralBackbone(**config) if arch == "timestral" else Backbone(**config)
+diff --git a/timestral_blocks.py b/timestral_blocks.py
+index db4bb758..1888ce33 100644
+--- a/timestral_blocks.py
++++ b/timestral_blocks.py
+@@ -276,17 +276,23 @@ def forecast_mask(valid, k):
+     return torch.cat([top, torch.cat([valid[:, None, :].expand(N, k, L), causal], dim=2)], dim=1)
+ 
+ 
++def first_real(pad):
++    """[N]: the first patch of each row that is not left padding, 0 for a row of padding only. ``pad`` [N, T]."""
++    return (~pad).float().argmax(dim=1)
++
++
+ def sample_blocks(start, T, K, generator=None):
+     """(anchor, active), each [N, T]: forecast blocks of 1 to K patches, each length uniform, that tile the patches
+     ``start`` .. T - 1 of each row. A patch before ``start`` is in no block and has the anchor 0
+-    (timestral-reproduction dhf.py, sample_block_anchors). The draw is on the CPU."""
+-    N, p = start.shape[0], torch.arange(T)
++    (timestral-reproduction dhf.py, sample_block_anchors). The draw is on the CPU. The output is on the device of
++    ``start``: a start on a GPU makes the CPU wait for the GPU."""
++    N, p, first = start.shape[0], torch.arange(T), start.cpu()
+     lengths = torch.randint(1, K + 1, (N, T), generator=generator)
+-    starts = start.cpu()[:, None] + lengths.cumsum(-1) - lengths
++    starts = first[:, None] + lengths.cumsum(-1) - lengths
+     is_start = torch.zeros(N, T + 1, dtype=torch.bool)
+     is_start.scatter_(1, starts.clamp(max=T), True)
+     anchor = torch.where(is_start[:, :T], p, -1).cummax(dim=-1).values
+-    active = p[None] >= start.cpu()[:, None]
++    active = p[None] >= first[:, None]
+     return torch.where(active, anchor, 0).to(start.device), active.to(start.device)
+ 
+ 
+diff --git a/train_head.py b/train_head.py
+index e038d185..f675be90 100644
+--- a/train_head.py
++++ b/train_head.py
+@@ -71,6 +71,10 @@ def parse_args(argv=None):
+     p.add_argument("--resume", help="a numbered save; its _optimizer.pth must exist")
+     p.add_argument("--data-root", help="a local copy of GiftEvalPretrain (tests)")
+     p.add_argument("--data-index", help="the record-batch index of --data-root")
++    p.add_argument("--compile", choices=("true", "false"), default="true",
++                   help="on a GPU: torch.compile of the resblock or linear head and of the layers of a Timestral "
++                        "backbone (true), with their numbers to the rounding of the pass. The first steps compile for "
++                        "about 1 minute")
+     return p.parse_args(argv)
+ 
+ 
+@@ -245,12 +249,12 @@ def forecast_copies(backbone, f, h, pad, depth):
+ 
+ 
+ @torch.no_grad()
+-def query_pass(backbone, h, pad, x, x_norm, keep):
++def query_pass(backbone, h, pad, x, x_norm, keep, first=None):
+     """([q], [(values, keep)]): one pass of random forecast blocks of the frozen backbone with the
+     query tokens, as in its training (TimestralBackbone.tiled_queries). q [B, T, H]: the query token
+     of each patch, which the head decodes into the values of its patch (query_targets). ``pad``
+-    [B, T, 1]: the patches of left padding."""
+-    q, anchor, active = backbone.tiled_queries(h, pad[:, :, 0])
++    [B, T, 1]: the patches of left padding. ``first``: a HostCopy of their first real patches."""
++    q, anchor, active = backbone.tiled_queries(h, pad[:, :, 0], first)
+     return [q], [query_targets(backbone.rev_norm, x, x_norm, keep, anchor, active)]
+ 
+ 
+@@ -376,6 +380,11 @@ def main(argv=None):
+         # their init does not depend on the backbone.
+         torch.manual_seed(args.seed)
+     head = make_head(args.head, backbone.width, head_levels(backbone)).to(device).train()
++    if args.compile == "true" and device.type == "cuda":
++        if args.head != "attention":   # the attention head of the paper stays as it trained
++            head.compile(dynamic=False)
++        if backbone.arch == "timestral":
++            M.compile_layers(backbone, frozen=True)
+     opt = torch.optim.AdamW(head.parameters(), lr=recipe["lr"], betas=BETAS,
+                             weight_decay=WEIGHT_DECAY, eps=EPS)
+     start = 0
+@@ -401,16 +410,18 @@ def main(argv=None):
+         for g in opt.param_groups:
+             g["lr"] = recipe["lr"] * lr_scale(step - 1, recipe, args.steps)
+         opt.zero_grad()
+-        x, freq_ids, seas_ids = (t.to(device) for t in next(batches))
++        x, freq_ids, seas_ids = (M.to_device(t, device) for t in next(batches))
+         rows += args.batch_size
+         with torch.no_grad():
+             x_norm, keep = normalise(backbone, x)
+             pad_mask = backbone.rev_norm.pad_mask
++            pad = M.patch_padding(pad_mask, P)
++            # The CPU draws the forecast blocks from the first real patches: their copy starts before the pass.
++            first = M.HostCopy(TB.first_real(pad[:, :, 0])) if backbone.query_tokens else None
+             f, h = frozen_latents(backbone, x_norm, freq_ids, seas_ids,
+                                   len(x) if args.head == "attention" else PASS_ROWS, pad_mask)
+-            pad = M.patch_padding(pad_mask, P)
+             if backbone.query_tokens:
+-                copies, targets = query_pass(backbone, h, pad, x, x_norm, keep)
++                copies, targets = query_pass(backbone, h, pad, x, x_norm, keep, first)
+             else:
+                 targets = copy_targets(backbone.rev_norm, x, depth, x_norm, keep)
+                 copies = forecast_copies(backbone, f, h, pad, depth)
+@@ -421,14 +432,15 @@ def main(argv=None):
+                     else copy_loss(head, copies[j], *targets[j]))
+             (weight * part).backward()
+             losses.append(part.detach())
+-        loss = sum(w * part for w, part in zip(weights, losses)).item()
++        # One copy to the CPU: the step waits for the GPU here only.
++        loss, *parts = torch.stack([sum(w * part for w, part in zip(weights, losses))] + losses).tolist()
+         if not math.isfinite(loss):   # as the paper heads: no step, no row, no save for this batch
+             skips += 1
+             print(f"  [step {step}] NaN/Inf loss detected, skipping batch (total skips: {skips})", flush=True)
+             continue
+         torch.nn.utils.clip_grad_norm_(head.parameters(), GRAD_CLIP)
+         opt.step()
+-        writer.writerow([step, loss, rows] + ([part.item() for part in losses] if depth else []))
++        writer.writerow([step, loss, rows] + (parts if depth else []))
+         if step % args.log_every == 0:
+             sps = min(args.log_every, step - start) / (time.time() - t_last)
+             print(f"[{step:>6d}] loss={loss:.4f}  lr={opt.param_groups[0]['lr']:.3g}  {sps:.2f} steps/s  "

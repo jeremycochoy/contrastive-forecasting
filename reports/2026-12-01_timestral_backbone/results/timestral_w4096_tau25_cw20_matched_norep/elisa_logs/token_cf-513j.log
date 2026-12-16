@@ -1,0 +1,2 @@
+2026-12-09T14:34:29Z cf-513j: the agent-account token is in /root/.cf513_hf_token (mode 600): same as /home/jupyter/cf_runs/cf-482/secrets/hf_token_agent.txt
+the agent token is not the old token of cf-513i

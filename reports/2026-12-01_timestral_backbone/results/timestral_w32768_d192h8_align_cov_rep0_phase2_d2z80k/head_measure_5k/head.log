@@ -1,0 +1,9 @@
+2026-12-15T20:00:44Z HEAD_LOOKAHEAD 4 threads 3 token yes: python3 /workspace/cf513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/head_lookahead.py /workspace/cf513/code_3c5e53e4/train_head.py --backbone /workspace/cf513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/checkpoints/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_5k.pth --head resblock --covariates --schedule linear --steps 15000 --log-every 50 --save-every 1000000 --run-name p2_head_measure_5k --save-dir /workspace/p2_head_measure/checkpoints
+head_lookahead: 4 chunks in flight for each large family, 32 read threads
+p2_head_measure_5k: resblock head, 4,196,320 parameters, 15000 steps of 256 windows of 32768 values, schedule linear
+[    50] loss=0.3189  lr=2.45e-05  0.30 steps/s  ETA 13.6h
+[   100] loss=0.2427  lr=4.95e-05  0.68 steps/s  ETA 6.1h
+[   150] loss=0.2533  lr=7.45e-05  0.62 steps/s  ETA 6.6h
+[   200] loss=0.2145  lr=9.95e-05  0.64 steps/s  ETA 6.4h
+[   250] loss=0.1905  lr=0.000124  0.67 steps/s  ETA 6.1h
+[   300] loss=0.1913  lr=0.00015  0.61 steps/s  ETA 6.7h

@@ -1,0 +1,28 @@
+The box of the second stage, cf-513u, with a local copy of GiftEvalPretrain (cf#513, 2026-12-14)
+
+The brief: run_stage2_box_brief.md of the orchestrator. The words of the user (UTC, 2026-12-14): 09:35:31 "I ment with
+  the synthetic and real data, mixed according to the two arms running on timestral, and covariates during training.",
+  09:36:40 "Yeh ok thats good, I was a bit distracted. yeh D2Z, 80k, on this data. Thanks.", 09:45:58 "For now we need
+  to speed up our training."
+The box: vast.ai instance 65826754 (machine 157305), 1 x RTX 5090 with 32,607 MiB, Japan, 1,200 GB of disk, 16 CPU
+  threads (cgroup quota 15.36), 60 GB RAM, verified, reliability 0.995 at the rental. 0.987 USD/h with the disk
+  (0.653 for the GPU, 0.333 for the disk), download 0.0026 USD/GB. The limit of the brief was 0.002 USD/GB: no offer
+  passed all rules (logs/offers_disk_1212.log), and the orchestrator accepted this offer. The rental used
+  provision_disk.py (the disk size of vastrun-kit is 60 GB).
+The rental: at 12:15 UTC, vast.ai first set the instance to "stopped" (the kit: "preempted"). It ran from about 12:26 UTC.
+  A second offer (South Korea, machine 140160, 0.822 USD/h) ran at 12:32 UTC, but its Hub gate failed with 42.0 MB/s.
+  It was destroyed at 12:34 UTC (0.10 USD, logs/destroy_cf-513v_65828513.log).
+The Hub gate of cf-513u (hub_rate.sh with the token): 83.8 MB/s at 12:34 UTC, PASS. At 13:45 UTC, during the copy, it
+  gave 31.7 MB/s.
+The copy (copy_gift.sh: hf download at revision 6830b624, HF_XET_HIGH_PERFORMANCE=1, --max-workers 8, no cache files):
+  from 12:35:17 to 14:46:31 UTC, 925 GB in 131 min, 88 MB/s in the mean. The rate of each minute was 268 to 429 MB/s in
+  the first 3 min, then 14 to 201 MB/s with a median of 79 MB/s (logs/copy_gift_cf-513u.log). The Xet log has no error. Exit code 0 at the first try.
+The check of the copy (check_local_copy.py --sha256): 6,370 of 6,370 files of the index, each with the size and the
+  sha256 of the Hub, and each at least as long as the record batches of the index need. PASS.
+The data rate of the second stage with --data-root /workspace/gift (stage2_data_rate.py: data.batches of the command of
+  README.md "A second stage from a save", 206 real + 8 forked ARMA + 19 composite + 23 crossfade rows, --covariates,
+  window 8,192, seed 1, no model step): 57.45 batches/s over 3,000 batches, the longest wait 0.16 s. The need is 3.0
+  batches/s, and the rule of the expert is 1.3 times the need. The first 3 batches have the same md5 in 2 runs.
+The file of --init-from: timestral_w8192_align_rep1c_synth_r5_80k.pth in /workspace/cf513/init/, md5
+  0543868af0dd34ce012c4f172b6f3af8 = its S3 ETag, 186 tensors, all finite.
+Not done in this round, on the brief: no training. The speed implementer of the orchestrator uses the GPU of the box.

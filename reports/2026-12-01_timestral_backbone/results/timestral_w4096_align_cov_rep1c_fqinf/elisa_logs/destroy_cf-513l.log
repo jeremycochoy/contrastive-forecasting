@@ -1,0 +1,13 @@
+2026-12-10T14:58:44Z destroy cf-513l (65103984): idle since 14:51 UTC; checks in check_before_destroy_cf-513l.log
+Destroyed instance 65103984
+  Label:  cf-513l
+  GPU:    1× RTX 4090
+  Uptime: 1h 51m
+  Spent:  $0.89
+rc=0
+ID        Label               Status   GPU       Uptime   Cost/h   Spent   SSH Address       
+64927019  timestral-repro-25  running  RTX 4090  26h 38m  $0.8089  $21.56  ssh7.vast.ai:32922
+64943726  cf-513j             running  RTX 4090  24h 28m  $0.4700  $11.50  ssh8.vast.ai:20972
+65103309  cf-513k             running  RTX 5090  1h 57m   $0.7822  $1.53   ssh4.vast.ai:36304
+65111989  cf-513m             running  RTX 5090  47m      $0.8511  $0.67   ssh7.vast.ai:27260
+Total: 4 instance(s)

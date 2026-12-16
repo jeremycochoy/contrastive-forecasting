@@ -1,0 +1,33 @@
+2026-12-15T11:57:35Z cf-513ah READY: 2026-12-15T11:57:17Z cf-513ah: READY: the head stream of the local copy = the Hub stream (3 batches)
+2026-12-15T11:57:42Z move: jobs on cf-513ah before the move (they stay; the runner checks the memory after the start): timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_10k.pth timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r5_155k.pth
+23417 MiB
+2026-12-15T11:57:49Z move: the trainer on cf-513v is at step 14874: the stop is at the 15k save; step time now: [  14800] loss=35.5195  lr=0.000931  1.79 steps/s  step=558ms  ETA 10.1h
+2026-12-15T11:58:34Z move: the 15k pair is whole on cf-513v
+the trainer 80618 ended
+[  15000] loss=31.4792  lr=0.000929  1.49 steps/s  step=672ms  ETA 12.1h
+2026-12-15T11:58:39Z move: the trainer on cf-513v stopped
+2026-12-15T11:58:55Z timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k: timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_15k.pth: in S3, ETag 0ad1fc38e00
+2026-12-15T11:59:09Z timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k: timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_15k_optimizer.pth: in S3, ETag 0
+2026-12-15T11:59:09Z move: the 15k pair is in S3
+2026-12-15T11:59:29Z move: the puller of cf-513v ended
+FLAGS="--arch timestral --query-tokens --rep-weight 0 --ema-schedule constant --window 8192 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1
+CODE=/workspace/cf513/code_384eda78
+TRAIN_LOOKAHEAD=
+remove the head copy timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_10k.pth
+remove the head copy timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_10k_optimizer.pth
+2026-12-15T12:00:17Z timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k: timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_15k: the pair on the box, each E
+0bd0ccb3fa8b4255195757008647330e timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_15k_optimizer.pth
+0ad1fc38e0085188010281e76afb3fee timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_15k.pth
+2026-12-15T12:00:43Z cf-513ah: started on the box: supervise, stop_at: 183750 183752
+2026-12-15T12:00:43Z cf-513ah: elisa puller started (log /home/jupyter/cf_runs/cf-513/logs/pull_timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k.log)
+2026-12-15T12:00:37Z supervise: start 1 of 20: resume from /workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_15k.pth (step 15000)
+2026-12-15T12:01:03Z supervise: the trainer ended with code 1
+2026-12-15T12:02:04Z supervise: start 2 of 20: resume from /workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_15k.pth (step 15000)
+2026-12-15T12:02:14Z supervise: the trainer ended with code 1
+          ^^^^^^^^^^^^^^^^^
+  File "/tmp/torchinductor_root/my/cmyspluzula4yhvphfvmse2tl7cqd6srapiyvc5zcoazds7krii4.py", line 1295, in call
+    buf21 = empty_strided_cuda((262144, 576), (576, 1), torch.bfloat16)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 288.00 MiB. GPU 0 has a total capacity of 31.32 GiB of which 97.31 MiB is free. Process 9927 has 12.08 GiB memory in use. Process 127039 h
+23657 MiB, 0 %
+2026-12-15T12:02:47Z move: the run trains on cf-513ah from its 15k save (code 384eda78, the local copy)

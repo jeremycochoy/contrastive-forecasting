@@ -1,0 +1,12 @@
+# gates.py compare <a> <b>: |a - b| / |b| of h, q and the head gradient, the mean of 3 steps. fp32: the float32 pass with no
+# TF32. trained (as-trained): the fp16 pass and the TF32 head. base: the old code ed1aff59. c1 .. c3, new_final: the changes.
+{"a": "out/gates/base_trained.pt", "b": "out/gates/base_fp32.pt", "steps": 3, "h": 0.051674929757912956, "q": 0.004313400946557522, "grad": 0.0029706891315678754}
+{"a": "out/gates/c1_fp32.pt", "b": "out/gates/base_fp32.pt", "steps": 3, "h": 7.237833870021859e-06, "q": 1.2179397496462723e-06, "grad": 6.49135684701226e-06}
+{"a": "out/gates/c1_trained.pt", "b": "out/gates/base_fp32.pt", "steps": 3, "h": 0.05173047756155332, "q": 0.004317731208478411, "grad": 0.002964453073218465}
+{"a": "out/gates/c2_fp32.pt", "b": "out/gates/c1_fp32.pt", "steps": 3, "h": 0.0, "q": 2.5255481735560653e-07, "grad": 7.4018597236621036e-06}
+{"a": "out/gates/c2_trained.pt", "b": "out/gates/base_fp32.pt", "steps": 3, "h": 0.05173047756155332, "q": 0.004317760933190584, "grad": 0.0029639176403482756}
+{"a": "out/gates/c3_fp32.pt", "b": "out/gates/c2_fp32.pt", "steps": 3, "h": 0.0, "q": 0.0, "grad": 4.892586957794265e-07}
+{"a": "out/gates/c3_trained.pt", "b": "out/gates/base_fp32.pt", "steps": 3, "h": 0.05173030992348989, "q": 0.004317936099444826, "grad": 0.0029636782128363848}
+{"a": "out/gates/new_final_fp32.pt", "b": "out/gates/c3_fp32.pt", "steps": 3, "h": 0.0, "q": 0.0, "grad": 0.0}
+{"a": "out/gates/new_final_as-trained.pt", "b": "out/gates/base_fp32.pt", "steps": 3, "h": 0.05173047756155332, "q": 0.004317760933190584, "grad": 0.0029634378540019193}
+{"a": "out/gates/new_final_fp32.pt", "b": "out/gates/base_fp32.pt", "steps": 3, "h": 7.237833870021859e-06, "q": 1.2179861338760627e-06, "grad": 7.942649517644895e-06}

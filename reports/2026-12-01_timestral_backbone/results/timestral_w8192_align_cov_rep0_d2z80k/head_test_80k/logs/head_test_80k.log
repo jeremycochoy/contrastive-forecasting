@@ -1,0 +1,9 @@
+2026-12-15T20:51:10Z test: start: timestral_w8192_align_cov_rep0_d2z80k 80k, code /workspace/cf513/code_384eda78, token yes, look-ahead 4
+2026-12-15T20:51:10Z test: d2z15k: try 1: train_head.py --backbone /workspace/cf513/timestral_w8192_align_cov_rep0_d2z80k/checkpoints/timestral_w8192_align_cov_rep0_d2z80k_80k.pth --head resblock --covariates --schedule linear --steps 15000 --run-name timestral_w8192_align_cov_rep0_d2z80k_80k_resblock_d2z15k
+2026-12-15T22:29:54Z test: d2z15k: try 1: exit code 0
+2026-12-15T22:29:54Z test: d2z15k: head done: /workspace/cf513/timestral_w8192_align_cov_rep0_d2z80k/heads_d2z15k/checkpoints/timestral_w8192_align_cov_rep0_d2z80k_80k_resblock_d2z15k_final.pth
+2026-12-15T22:29:54Z test: d2z15k b4: try 1: score.py --backbone /workspace/cf513/timestral_w8192_align_cov_rep0_d2z80k/checkpoints/timestral_w8192_align_cov_rep0_d2z80k_80k.pth --head /workspace/cf513/timestral_w8192_align_cov_rep0_d2z80k/heads_d2z15k/checkpoints/timestral_w8192_align_cov_rep0_d2z80k_80k_resblock_d2z15k_final.pth 
+2026-12-15T22:37:28Z test: SCORE d2z15k b4: GM-MASE (97 configs): 0.8255 GM-CRPS (97 configs): 0.5660 
+2026-12-15T22:37:28Z test: d2z15k b4_c1024: try 1: score.py --backbone /workspace/cf513/timestral_w8192_align_cov_rep0_d2z80k/checkpoints/timestral_w8192_align_cov_rep0_d2z80k_80k.pth --head /workspace/cf513/timestral_w8192_align_cov_rep0_d2z80k/heads_d2z15k/checkpoints/timestral_w8192_align_cov_rep0_d2z80k_80k_resblock_d2z15k_final.pth --context 1024
+2026-12-15T22:40:52Z test: SCORE d2z15k b4_c1024: GM-MASE (97 configs): 0.8605 GM-CRPS (97 configs): 0.5903 
+2026-12-15T22:40:52Z test: end

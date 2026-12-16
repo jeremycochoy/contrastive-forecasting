@@ -1,0 +1,157 @@
+align: the runs new_1, new_2, new_3, old_1, old_2, old_3
+loss: step 1, old - new 4.5e-05 to 5.2e-05, old - old 1.7e-06 to 7.2e-06, new - new 0.0e+00 to 0.0e+00
+  step 1: new_1 36.0435715  new_2 36.0435715  new_3 36.0435715  old_1 36.0452042  old_2 36.0452652  old_3 36.0454636
+  the median gap of one step, old - new: 1-1 4.7e-05, 2-2 1.3e-05, 3-10 3.4e-05, 11-50 2.0e-04, 51-300 1.3e-03
+  the median gap of one step, old - old: 1-1 5.5e-06, 2-2 3.4e-05, 3-10 4.5e-05, 11-50 2.4e-04, 51-300 1.4e-03
+  the median gap of one step, new - new: 1-1 0.0e+00, 2-2 1.1e-05, 3-10 3.5e-05, 11-50 1.9e-04, 51-300 1.1e-03
+  block 1: old - new -1.903e-03, old 1 - old 2 +3.54e-03, new 1 - new 2 -2.81e-03, t -0.7
+  block 2: old - new +2.054e-02, old 1 - old 2 +2.60e-02, new 1 - new 2 -5.94e-03, t +2.3
+  block 3: old - new -5.176e-03, old 1 - old 2 -4.62e-02, new 1 - new 2 -1.17e-02, t -0.4
+  block 4: old - new +1.994e-02, old 1 - old 2 -4.89e-03, new 1 - new 2 +3.69e-03, t +2.3 above both
+  block 5: old - new +4.638e-03, old 1 - old 2 -5.68e-02, new 1 - new 2 +2.53e-02, t +0.2
+  block 6: old - new +2.607e-02, old 1 - old 2 +2.78e-02, new 1 - new 2 -9.55e-03, t +1.9
+l_align: step 1, old - new 7.7e-05 to 8.9e-05, old - old 2.9e-06 to 1.2e-05, new - new 0.0e+00 to 0.0e+00
+  step 1: new_1 0.533578157  new_2 0.533578157  new_3 0.533578157  old_1 0.533619046  old_2 0.533620596  old_3 0.533625484
+  the median gap of one step, old - new: 1-1 8.0e-05, 2-2 2.5e-05, 3-10 5.2e-05, 11-50 3.4e-04, 51-300 2.0e-03
+  the median gap of one step, old - old: 1-1 9.2e-06, 2-2 5.9e-05, 3-10 6.8e-05, 11-50 3.9e-04, 51-300 2.0e-03
+  the median gap of one step, new - new: 1-1 0.0e+00, 2-2 1.8e-05, 3-10 5.3e-05, 11-50 2.8e-04, 51-300 1.7e-03
+  block 1: old - new -3.755e-05, old 1 - old 2 +8.27e-05, new 1 - new 2 -6.52e-05, t -0.6
+  block 2: old - new +5.050e-04, old 1 - old 2 +6.42e-04, new 1 - new 2 -1.47e-04, t +2.3
+  block 3: old - new -1.443e-04, old 1 - old 2 -1.15e-03, new 1 - new 2 -3.04e-04, t -0.4
+  block 4: old - new +4.870e-04, old 1 - old 2 -8.64e-05, new 1 - new 2 +7.88e-05, t +2.5 above both
+  block 5: old - new +1.256e-04, old 1 - old 2 -1.37e-03, new 1 - new 2 +6.22e-04, t +0.2
+  block 6: old - new +6.345e-04, old 1 - old 2 +6.61e-04, new 1 - new 2 -1.90e-04, t +1.9
+l_rep: step 1, old - new 5.1e-07 to 5.1e-07, old - old 0.0e+00 to 0.0e+00, new - new 0.0e+00 to 0.0e+00
+  step 1: new_1 12.9872675  new_2 12.9872675  new_3 12.9872675  old_1 12.9872608  old_2 12.9872608  old_3 12.9872608
+  the median gap of one step, old - new: 1-1 5.1e-07, 2-2 5.9e-07, 3-10 5.1e-07, 11-50 8.8e-07, 51-300 3.9e-06
+  the median gap of one step, old - old: 1-1 0.0e+00, 2-2 1.5e-07, 3-10 7.3e-08, 11-50 8.8e-07, 51-300 3.9e-06
+  the median gap of one step, new - new: 1-1 0.0e+00, 2-2 0.0e+00, 3-10 7.3e-08, 11-50 5.9e-07, 51-300 3.7e-06
+  block 1: old - new -6.561e-06, old 1 - old 2 +2.54e-06, new 1 - new 2 -1.30e-06, t -7.0 above both |t| >= 4
+  block 2: old - new +3.567e-06, old 1 - old 2 -3.85e-06, new 1 - new 2 +1.31e-05, t +0.8
+  block 3: old - new +1.233e-06, old 1 - old 2 +8.32e-06, new 1 - new 2 +9.10e-06, t +0.2
+  block 4: old - new -1.884e-05, old 1 - old 2 -2.80e-06, new 1 - new 2 -5.59e-06, t -4.0 above both
+  block 5: old - new +3.478e-06, old 1 - old 2 -1.20e-06, new 1 - new 2 -5.91e-07, t +0.8 above both
+  block 6: old - new -8.990e-06, old 1 - old 2 +4.60e-06, new 1 - new 2 +1.01e-05, t -1.5
+sigreg_e: step 1, old - new 0.0e+00 to 0.0e+00, old - old 0.0e+00 to 0.0e+00, new - new 0.0e+00 to 0.0e+00
+  step 1: new_1 1.57243085  new_2 1.57243085  new_3 1.57243085  old_1 1.57243085  old_2 1.57243085  old_3 1.57243085
+  the median gap of one step, old - new: 1-1 0.0e+00, 2-2 2.5e-05, 3-10 5.7e-05, 11-50 5.7e-04, 51-300 2.5e-03
+  the median gap of one step, old - old: 1-1 0.0e+00, 2-2 9.5e-06, 3-10 4.1e-05, 11-50 5.6e-04, 51-300 2.6e-03
+  the median gap of one step, new - new: 1-1 0.0e+00, 2-2 7.4e-06, 3-10 7.0e-05, 11-50 4.3e-04, 51-300 2.4e-03
+  block 1: old - new -4.762e-04, old 1 - old 2 +1.65e-04, new 1 - new 2 -1.38e-04, t -5.0 above both |t| >= 4
+  block 2: old - new -1.985e-04, old 1 - old 2 +1.25e-04, new 1 - new 2 +1.06e-04, t -0.7 above both
+  block 3: old - new -2.861e-04, old 1 - old 2 -5.98e-05, new 1 - new 2 -4.42e-05, t -2.5 above both
+  block 4: old - new +4.190e-04, old 1 - old 2 -9.89e-04, new 1 - new 2 +5.46e-04, t +1.0
+  block 5: old - new -1.716e-04, old 1 - old 2 -1.63e-03, new 1 - new 2 -3.47e-05, t -0.3
+  block 6: old - new +5.358e-04, old 1 - old 2 -1.43e-03, new 1 - new 2 -2.20e-03, t +0.6
+sigreg_h: step 1, old - new 5.9e-06 to 5.9e-06, old - old 0.0e+00 to 0.0e+00, new - new 0.0e+00 to 0.0e+00
+  step 1: new_1 0.14074865  new_2 0.14074865  new_3 0.14074865  old_1 0.140749484  old_2 0.140749484  old_3 0.140749484
+  the median gap of one step, old - new: 1-1 5.9e-06, 2-2 6.2e-05, 3-10 3.4e-04, 11-50 2.6e-03, 51-300 1.5e-02
+  the median gap of one step, old - old: 1-1 0.0e+00, 2-2 1.0e-04, 3-10 4.3e-04, 11-50 2.7e-03, 51-300 1.5e-02
+  the median gap of one step, new - new: 1-1 0.0e+00, 2-2 2.8e-05, 3-10 3.4e-04, 11-50 2.0e-03, 51-300 1.4e-02
+  block 1: old - new +8.152e-05, old 1 - old 2 +6.38e-05, new 1 - new 2 -6.27e-05, t +2.4 above both
+  block 2: old - new +5.344e-04, old 1 - old 2 +2.10e-04, new 1 - new 2 -1.93e-04, t +4.5 above both |t| >= 4
+  block 3: old - new +8.787e-04, old 1 - old 2 -3.56e-04, new 1 - new 2 +5.55e-04, t +3.9 above both
+  block 4: old - new +5.655e-05, old 1 - old 2 -4.36e-04, new 1 - new 2 -3.64e-06, t +0.1
+  block 5: old - new -2.186e-04, old 1 - old 2 -2.82e-04, new 1 - new 2 +4.25e-04, t -0.6
+  block 6: old - new +1.656e-04, old 1 - old 2 +2.76e-03, new 1 - new 2 +2.30e-04, t +0.2
+real: the runs new_1, new_2, old_1, old_2, old_ieee_1
+loss: step 1, old - new 2.1e-05 to 2.5e-05, old - old 4.5e-06 to 4.5e-06, new - new 0.0e+00 to 0.0e+00, old_ieee_1 - new 2.3e-05 to 2.3e-05
+  step 1: new_1 59.637043  new_2 59.637043  old_1 59.6357956  old_2 59.6355286  old_ieee_1 59.6357002
+  the median gap of one step, old - new: 1-1 2.5e-05, 2-2 1.7e-05, 3-10 5.4e-05, 11-50 3.3e-04, 51-300 2.3e-03
+  the median gap of one step, old - old: 1-1 4.5e-06, 2-2 2.1e-05, 3-10 2.3e-05, 11-50 3.3e-04, 51-300 2.2e-03
+  the median gap of one step, new - new: 1-1 0.0e+00, 2-2 2.1e-05, 3-10 7.0e-05, 11-50 2.9e-04, 51-300 3.4e-03
+  block 1: old - new -6.158e-03, old 1 - old 2 +1.39e-02, new 1 - new 2 -7.97e-03, t -0.8, old_ieee_1 - new -1.41e-02
+  block 2: old - new -1.425e-03, old 1 - old 2 +1.71e-02, new 1 - new 2 -2.34e-02, t -0.1, old_ieee_1 - new -3.89e-02
+  block 3: old - new +2.082e-02, old 1 - old 2 +4.69e-02, new 1 - new 2 -2.13e-01, t +0.2, old_ieee_1 - new -3.60e-02
+  block 4: old - new +1.247e-01, old 1 - old 2 -1.13e-01, new 1 - new 2 -7.48e-02, t +1.8, old_ieee_1 - new +1.38e-01 above both
+  block 5: old - new +7.212e-02, old 1 - old 2 +8.24e-02, new 1 - new 2 -2.77e-01, t +0.5, old_ieee_1 - new +7.00e-02
+  block 6: old - new +1.116e-02, old 1 - old 2 -3.61e-02, new 1 - new 2 -2.64e-02, t +0.5, old_ieee_1 - new +1.19e-01
+l_align: step 1, old - new 2.5e-05 to 3.1e-05, old - old 6.0e-06 to 6.0e-06, new - new 0.0e+00 to 0.0e+00, old_ieee_1 - new 2.8e-05 to 2.8e-05
+  step 1: new_1 1.10953355  new_2 1.10953355  old_1 1.10950553  old_2 1.10949886  old_ieee_1 1.10950279
+  the median gap of one step, old - new: 1-1 3.1e-05, 2-2 2.7e-05, 3-10 6.7e-05, 11-50 4.7e-04, 51-300 3.6e-03
+  the median gap of one step, old - old: 1-1 6.0e-06, 2-2 3.5e-05, 3-10 4.0e-05, 11-50 3.8e-04, 51-300 3.5e-03
+  the median gap of one step, new - new: 1-1 0.0e+00, 2-2 1.9e-05, 3-10 8.9e-05, 11-50 3.9e-04, 51-300 5.1e-03
+  block 1: old - new -1.492e-04, old 1 - old 2 +3.34e-04, new 1 - new 2 -1.88e-04, t -0.8, old_ieee_1 - new -3.42e-04
+  block 2: old - new -8.064e-05, old 1 - old 2 +4.32e-04, new 1 - new 2 -6.06e-04, t -0.2, old_ieee_1 - new -9.73e-04
+  block 3: old - new +5.370e-04, old 1 - old 2 +1.15e-03, new 1 - new 2 -5.10e-03, t +0.2, old_ieee_1 - new -8.45e-04
+  block 4: old - new +3.053e-03, old 1 - old 2 -2.81e-03, new 1 - new 2 -1.81e-03, t +1.8, old_ieee_1 - new +3.33e-03 above both
+  block 5: old - new +1.735e-03, old 1 - old 2 +2.04e-03, new 1 - new 2 -6.80e-03, t +0.5, old_ieee_1 - new +1.76e-03
+  block 6: old - new +2.592e-04, old 1 - old 2 -9.32e-04, new 1 - new 2 -6.48e-04, t +0.5, old_ieee_1 - new +2.94e-03
+l_rep: step 1, old - new 1.3e-06 to 1.3e-06, old - old 0.0e+00 to 0.0e+00, new - new 0.0e+00 to 0.0e+00, old_ieee_1 - new 0.0e+00 to 0.0e+00
+  step 1: new_1 12.0830736  new_2 12.0830736  old_1 12.0830574  old_2 12.0830574  old_ieee_1 12.0830736
+  the median gap of one step, old - new: 1-1 1.3e-06, 2-2 1.2e-06, 3-10 1.4e-06, 11-50 3.3e-06, 51-300 1.9e-05
+  the median gap of one step, old - old: 1-1 0.0e+00, 2-2 2.2e-06, 3-10 8.5e-07, 11-50 4.8e-06, 51-300 1.9e-05
+  the median gap of one step, new - new: 1-1 0.0e+00, 2-2 4.7e-07, 3-10 7.8e-07, 11-50 2.8e-06, 51-300 1.8e-05
+  block 1: old - new -1.263e-05, old 1 - old 2 -3.17e-06, new 1 - new 2 +3.81e-08, t -8.0, old_ieee_1 - new -1.03e-06 above both |t| >= 4
+  block 2: old - new +1.054e-05, old 1 - old 2 +2.77e-05, new 1 - new 2 -1.45e-05, t +0.7, old_ieee_1 - new +1.22e-05
+  block 3: old - new +3.705e-05, old 1 - old 2 +3.38e-06, new 1 - new 2 -7.31e-05, t +1.0, old_ieee_1 - new +4.09e-05
+  block 4: old - new +6.152e-05, old 1 - old 2 +1.49e-05, new 1 - new 2 -2.82e-06, t +8.1, old_ieee_1 - new +8.91e-05 above both |t| >= 4
+  block 5: old - new -5.372e-05, old 1 - old 2 -7.47e-05, new 1 - new 2 +4.91e-05, t -1.2, old_ieee_1 - new -1.04e-04
+  block 6: old - new -1.047e-05, old 1 - old 2 -2.40e-05, new 1 - new 2 -1.06e-04, t -0.2, old_ieee_1 - new -2.08e-05
+sigreg_e: step 1, old - new 1.8e-07 to 1.8e-07, old - old 0.0e+00 to 0.0e+00, new - new 0.0e+00 to 0.0e+00, old_ieee_1 - new 1.8e-07 to 1.8e-07
+  step 1: new_1 2.64951897  new_2 2.64951897  old_1 2.64951944  old_2 2.64951944  old_ieee_1 2.64951944
+  the median gap of one step, old - new: 1-1 1.8e-07, 2-2 1.5e-05, 3-10 7.9e-05, 11-50 3.2e-04, 51-300 2.3e-03
+  the median gap of one step, old - old: 1-1 0.0e+00, 2-2 1.2e-05, 3-10 7.4e-05, 11-50 2.4e-04, 51-300 1.7e-03
+  the median gap of one step, new - new: 1-1 0.0e+00, 2-2 1.0e-05, 3-10 9.2e-05, 11-50 2.9e-04, 51-300 2.5e-03
+  block 1: old - new +2.656e-04, old 1 - old 2 +1.01e-04, new 1 - new 2 -7.97e-05, t +4.1, old_ieee_1 - new +3.49e-04 above both |t| >= 4
+  block 2: old - new +2.002e-03, old 1 - old 2 -4.46e-04, new 1 - new 2 +5.45e-04, t +5.7, old_ieee_1 - new +1.27e-03 above both |t| >= 4
+  block 3: old - new -5.596e-04, old 1 - old 2 +6.73e-04, new 1 - new 2 -3.34e-03, t -0.3, old_ieee_1 - new +1.89e-04
+  block 4: old - new +8.380e-04, old 1 - old 2 +1.02e-03, new 1 - new 2 -3.05e-03, t +0.5, old_ieee_1 - new +3.58e-03
+  block 5: old - new +3.185e-03, old 1 - old 2 +3.20e-04, new 1 - new 2 -2.14e-03, t +2.9, old_ieee_1 - new +1.05e-03 above both
+  block 6: old - new +7.303e-04, old 1 - old 2 +1.14e-03, new 1 - new 2 -3.53e-03, t +0.4, old_ieee_1 - new +6.62e-04
+sigreg_h: step 1, old - new 2.3e-04 to 2.3e-04, old - old 0.0e+00 to 0.0e+00, new - new 0.0e+00 to 0.0e+00, old_ieee_1 - new 2.3e-04 to 2.3e-04
+  step 1: new_1 0.523113906  new_2 0.523113906  old_1 0.522994041  old_2 0.522994041  old_ieee_1 0.522994041
+  the median gap of one step, old - new: 1-1 2.3e-04, 2-2 2.3e-03, 3-10 1.4e-03, 11-50 4.9e-03, 51-300 2.5e-02
+  the median gap of one step, old - old: 1-1 0.0e+00, 2-2 4.4e-03, 3-10 1.4e-03, 11-50 6.6e-03, 51-300 2.5e-02
+  the median gap of one step, new - new: 1-1 0.0e+00, 2-2 9.2e-04, 3-10 1.6e-03, 11-50 5.5e-03, 51-300 2.6e-02
+  block 1: old - new -4.449e-04, old 1 - old 2 +4.00e-04, new 1 - new 2 -3.77e-04, t -1.6, old_ieee_1 - new -7.28e-04 above both
+  block 2: old - new -2.122e-04, old 1 - old 2 +2.58e-04, new 1 - new 2 +2.97e-04, t -1.1, old_ieee_1 - new -1.23e-03
+  block 3: old - new -1.330e-04, old 1 - old 2 +2.25e-04, new 1 - new 2 -5.35e-03, t -0.0, old_ieee_1 - new -2.46e-03
+  block 4: old - new +1.724e-03, old 1 - old 2 -1.55e-03, new 1 - new 2 +4.89e-04, t +2.1, old_ieee_1 - new +1.28e-03 above both
+  block 5: old - new -3.885e-04, old 1 - old 2 +6.90e-04, new 1 - new 2 -2.84e-03, t -0.3, old_ieee_1 - new -1.40e-03
+  block 6: old - new +7.121e-05, old 1 - old 2 +6.37e-05, new 1 - new 2 +3.17e-03, t +0.0, old_ieee_1 - new +1.01e-03
+contrastive: the runs new_1, new_2, old_1, old_2
+loss: step 1, old - new 0.0e+00 to 0.0e+00, old - old 0.0e+00 to 0.0e+00, new - new 0.0e+00 to 0.0e+00
+  step 1: new_1 287.887177  new_2 287.887177  old_1 287.887177  old_2 287.887177
+  the median gap of one step, old - new: 1-1 0.0e+00, 2-2 2.1e-07, 3-10 5.3e-07, 11-50 4.4e-06, 51-300 1.7e-05
+  the median gap of one step, old - old: 1-1 0.0e+00, 2-2 0.0e+00, 3-10 3.2e-07, 11-50 1.7e-06, 51-300 1.3e-05
+  the median gap of one step, new - new: 1-1 0.0e+00, 2-2 3.2e-07, 3-10 4.2e-07, 11-50 3.6e-06, 51-300 1.8e-05
+  block 1: old - new -7.428e-04, old 1 - old 2 +9.77e-06, new 1 - new 2 +1.05e-03, t -1.4
+  block 2: old - new -1.071e-04, old 1 - old 2 +1.02e-03, new 1 - new 2 +1.27e-03, t -0.1
+  block 3: old - new -9.155e-06, old 1 - old 2 -4.65e-04, new 1 - new 2 -2.89e-04, t -0.0
+  block 4: old - new -1.307e-03, old 1 - old 2 +2.02e-03, new 1 - new 2 +4.17e-03, t -0.6
+  block 5: old - new -4.054e-03, old 1 - old 2 +4.28e-03, new 1 - new 2 +3.87e-03, t -1.4
+  block 6: old - new -1.207e-03, old 1 - old 2 +7.41e-03, new 1 - new 2 -2.46e-04, t -0.3
+l_joint: step 1, old - new 6.6e-08 to 6.6e-08, old - old 0.0e+00 to 0.0e+00, new - new 0.0e+00 to 0.0e+00
+  step 1: new_1 14.3908215  new_2 14.3908215  old_1 14.3908224  old_2 14.3908224
+  the median gap of one step, old - new: 1-1 6.6e-08, 2-2 2.0e-07, 3-10 4.6e-07, 11-50 4.3e-06, 51-300 1.7e-05
+  the median gap of one step, old - old: 1-1 0.0e+00, 2-2 0.0e+00, 3-10 4.0e-07, 11-50 1.7e-06, 51-300 1.3e-05
+  the median gap of one step, new - new: 1-1 0.0e+00, 2-2 3.3e-07, 3-10 4.0e-07, 11-50 3.6e-06, 51-300 1.8e-05
+  block 1: old - new -3.782e-05, old 1 - old 2 +7.25e-07, new 1 - new 2 +5.24e-05, t -1.4
+  block 2: old - new -5.894e-06, old 1 - old 2 +4.89e-05, new 1 - new 2 +6.28e-05, t -0.1
+  block 3: old - new +5.245e-06, old 1 - old 2 -2.74e-05, new 1 - new 2 -1.76e-05, t +0.3
+  block 4: old - new -6.291e-05, old 1 - old 2 +9.72e-05, new 1 - new 2 +2.05e-04, t -0.6
+  block 5: old - new -2.039e-04, old 1 - old 2 +2.17e-04, new 1 - new 2 +1.94e-04, t -1.4
+  block 6: old - new -6.282e-05, old 1 - old 2 +3.73e-04, new 1 - new 2 -1.64e-05, t -0.3
+sigreg_e: step 1, old - new 9.1e-08 to 9.1e-08, old - old 0.0e+00 to 0.0e+00, new - new 0.0e+00 to 0.0e+00
+  step 1: new_1 2.62024069  new_2 2.62024069  old_1 2.62024093  old_2 2.62024093
+  the median gap of one step, old - new: 1-1 9.1e-08, 2-2 6.4e-06, 3-10 5.1e-05, 11-50 6.6e-04, 51-300 3.2e-03
+  the median gap of one step, old - old: 1-1 0.0e+00, 2-2 9.7e-06, 3-10 3.3e-05, 11-50 2.1e-04, 51-300 2.1e-03
+  the median gap of one step, new - new: 1-1 0.0e+00, 2-2 5.4e-06, 3-10 9.3e-05, 11-50 7.2e-04, 51-300 3.0e-03
+  block 1: old - new -6.749e-05, old 1 - old 2 -1.65e-04, new 1 - new 2 +3.25e-04, t -0.4
+  block 2: old - new +8.870e-05, old 1 - old 2 +2.02e-04, new 1 - new 2 -2.24e-04, t +0.6
+  block 3: old - new -1.701e-03, old 1 - old 2 +1.95e-03, new 1 - new 2 +2.28e-03, t -1.1
+  block 4: old - new -1.314e-03, old 1 - old 2 +1.52e-03, new 1 - new 2 +1.60e-03, t -1.2
+  block 5: old - new +1.046e-03, old 1 - old 2 -1.67e-03, new 1 - new 2 +7.75e-04, t +1.1
+  block 6: old - new +9.157e-04, old 1 - old 2 -1.64e-03, new 1 - new 2 +5.23e-04, t +1.1
+sigreg_h: step 1, old - new 1.5e-04 to 1.5e-04, old - old 0.0e+00 to 0.0e+00, new - new 0.0e+00 to 0.0e+00
+  step 1: new_1 0.209103793  new_2 0.209103793  old_1 0.209134638  old_2 0.209134638
+  the median gap of one step, old - new: 1-1 1.5e-04, 2-2 1.9e-04, 3-10 4.9e-04, 11-50 3.6e-03, 51-300 2.0e-02
+  the median gap of one step, old - old: 1-1 0.0e+00, 2-2 1.6e-04, 3-10 2.3e-04, 11-50 1.1e-03, 51-300 1.4e-02
+  the median gap of one step, new - new: 1-1 0.0e+00, 2-2 1.7e-04, 3-10 8.4e-04, 11-50 4.4e-03, 51-300 2.2e-02
+  block 1: old - new +7.237e-04, old 1 - old 2 -1.22e-04, new 1 - new 2 -2.65e-04, t +5.0 above both |t| >= 4
+  block 2: old - new +4.158e-04, old 1 - old 2 +1.55e-03, new 1 - new 2 +8.16e-04, t +0.5
+  block 3: old - new -2.867e-03, old 1 - old 2 +1.28e-03, new 1 - new 2 +3.60e-04, t -4.3 above both |t| >= 4
+  block 4: old - new -5.921e-04, old 1 - old 2 +1.36e-03, new 1 - new 2 +1.57e-03, t -0.6
+  block 5: old - new +8.034e-05, old 1 - old 2 -8.01e-04, new 1 - new 2 -1.58e-03, t +0.1
+  block 6: old - new +9.276e-04, old 1 - old 2 -1.33e-04, new 1 - new 2 +2.50e-03, t +0.7

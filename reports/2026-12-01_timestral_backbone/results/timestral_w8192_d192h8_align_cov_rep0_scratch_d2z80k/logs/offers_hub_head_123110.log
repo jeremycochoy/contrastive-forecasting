@@ -1,0 +1,32 @@
+query: reliability>0.99 direct_port_count>=1 disk_space>=60 disk_bw>=500 inet_down>500 num_gpus>=1 total_flops>=20
+2026-12-15T12:31:13Z 990 offers; 111 pass; rejected by: {'price': 81, 'end date': 7, 'dl price': 276, 'CN': 17, 'cuda': 10}
+ PASS                 64758578  m153266 RTX 3070  Quebec, CA         0.107 USD/h  dl 0.0026  rel 0.9976  down     917  up    493  end 136.4 d  cuda 13.2  cpu 14.0
+ PASS                 58617182  m146387 RTX A4000 New York, US       0.110 USD/h  dl 0.0026  rel 0.9980  down    7052  up   2287  end  16.7 d  cuda 13.2  cpu 4.0
+ PASS                 65847426  m16048  RTX 4060 Ti Poland, PL         0.120 USD/h  dl 0.0001  rel 0.9946  down    1057  up    794  end  16.3 d  cuda 13.0  cpu 4.800000000000001
+ PASS                 60846969  m121181 RTX 5060 Ti Finland, FI        0.129 USD/h  dl 0.0026  rel 0.9978  down     887  up    925  end  15.9 d  cuda 13.5  cpu 8.0
+ PASS                 60847912  m149958 RTX 5060 Ti Thailand, TH       0.131 USD/h  dl 0.0026  rel 0.9965  down     902  up    678  end  31.0 d  cuda 13.2  cpu 16.0
+ PASS                 65823033  m139025 RTX 5060 Ti Spain, ES          0.136 USD/h  dl 0.0026  rel 0.9959  down     931  up    846  end 105.8 d  cuda 13.2  cpu 6.0
+ PASS                 47797620  m147613 RTX 5060 Ti Vietnam, VN        0.136 USD/h  dl 0.0013  rel 0.9958  down     599  up     93  end 381.1 d  cuda 13.4  cpu 28.0
+ PASS                 57972507  m140927 RTX A4000 Utah, US           0.136 USD/h  dl 0.0026  rel 0.9963  down     922  up    924  end  62.5 d  cuda 13.2  cpu 4.571428571428571
+ PASS                 65342282  m155990 RTX 4060 Ti Norway, NO         0.141 USD/h  dl 0.0026  rel 0.9908  down     894  up    911  end 137.1 d  cuda 13.2  cpu 16.0
+ PASS                 65391736  m23776  RTX 3070 Ti New Jersey, US     0.141 USD/h  dl 0.0001  rel 0.9926  down     760  up    757  end  27.6 d  cuda 13.0  cpu 3.0
+ PASS                 59001017  m155868 A16       Hungary, HU        0.142 USD/h  dl 0.0013  rel 0.9951  down     878  up    461  end  90.0 d  cuda 13.0  cpu 12.0
+ PASS                 66011824  m31379  RTX 5070  Poland, PL         0.143 USD/h  dl 0.0001  rel 0.9953  down     790  up    610  end  23.8 d  cuda 13.2  cpu 6.0
+ PASS                 63311714  m158883 RTX 3080 Ti South Korea, KR    0.145 USD/h  dl 0.0013  rel 0.9911  down     531  up    460  end 197.1 d  cuda 13.0  cpu 6.0
+ PASS                 63378597  m35926  RTX 3080 Ti Alberta, CA        0.147 USD/h  dl 0.0026  rel 0.9992  down     650  up    849  end  47.2 d  cuda 13.2  cpu 16.0
+ PASS                 59062625  m34353  RTX 5070  British Columbia,  0.148 USD/h  dl 0.0013  rel 0.9956  down    2262  up   2264  end  97.4 d  cuda 13.4  cpu 8.0
+ PASS                 63383400  m154025 RTX 5060 Ti Brazil, BR         0.148 USD/h  dl 0.0000  rel 0.9929  down     553  up    127  end   3.0 d  cuda 13.0  cpu 6.0
+ PASS                 65231346  m138102 RTX 5060 Ti Israel, IL         0.150 USD/h  dl 0.0026  rel 0.9952  down     786  up    101  end 105.7 d  cuda 13.2  cpu 12.0
+ PASS                 65103051  m147511 RTX 4060 Ti Japan, JP          0.150 USD/h  dl 0.0026  rel 0.9919  down    2104  up   2056  end 106.1 d  cuda 13.2  cpu 12.0
+ PASS                 61444313  m144004 RTX A4000 Spain, ES          0.153 USD/h  dl 0.0026  rel 0.9982  down     922  up    802  end 171.9 d  cuda 13.3  cpu 14.0
+ PASS                 56402965  m154351 RTX 3080  Oman, OM           0.155 USD/h  dl 0.0026  rel 0.9940  down     932  up    593  end  20.1 d  cuda 13.2  cpu 32.0
+ PASS                 40600990  m139797 RTX 4060 Ti South Carolina, US 0.155 USD/h  dl 0.0013  rel 0.9972  down     920  up    921  end  90.0 d  cuda 13.2  cpu 12.0
+ PASS                 58579275  m143901 RTX 3080  Austria, AT        0.162 USD/h  dl 0.0016  rel 0.9979  down     920  up    457  end  15.4 d  cuda 13.4  cpu 4.0
+ PASS                 65834577  m150005 RTX 5070  Florida, US        0.163 USD/h  dl 0.0026  rel 0.9961  down    2225  up   2207  end   4.0 d  cuda 13.0  cpu 8.0
+ PASS                 65725870  m154499 RTX 5070  British Columbia,  0.163 USD/h  dl 0.0026  rel 0.9962  down     909  up    910  end 110.3 d  cuda 13.4  cpu 4.0
+ PASS                 60349494  m154240 RTX 4070  Missouri, US       0.163 USD/h  dl 0.0026  rel 0.9959  down     922  up    692  end  30.0 d  cuda 13.2  cpu 24.0
+ PASS                 55693806  m140480 RTX 3080  France, FR         0.165 USD/h  dl 0.0013  rel 0.9923  down    2110  up   2267  end  15.0 d  cuda 13.2  cpu 8.0
+ PASS                 65082953  m157531 RTX 5070 Ti Vietnam, VN        0.176 USD/h  dl 0.0026  rel 0.9948  down     569  up    559  end  99.0 d  cuda 13.2  cpu 6.0
+ PASS                 65659548  m154811 RTX 5070  New York, US       0.176 USD/h  dl 0.0026  rel 0.9921  down     748  up    713  end  47.0 d  cuda 13.2  cpu 12.0
+ PASS                 65696960  m146370 RTX 4060 Ti Portugal, PT       0.176 USD/h  dl 0.0026  rel 0.9959  down     925  up    908  end  16.0 d  cuda 13.3  cpu 20.0
+ PASS                 56971520  m154761 RTX 3080 Ti Bulgaria, BG       0.183 USD/h  dl 0.0026  rel 0.9970  down    1752  up   2472  end  27.9 d  cuda 13.2  cpu 3.3684210526315788

@@ -1,0 +1,5 @@
+timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k: S3 = the box for 25 of 25 files: 18 backbones (timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k_0k.pth to timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k_80k.pth), the optimizer files ['timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k_10k_optimizer.pth', 'timestral_w8192_d192h8_align_cov_rep0_scratch
+timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k: not in S3 by design, optimizer files of the other saves: 13
+timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k: not in S3 by design, head files before the final (and head optimizer files): 0
+timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k: S3 objects with no box file: ['timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k_10k_resblock_10k.pth', 'timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k_10k_resblock_10k_optimizer.pth', 'timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k_10k_resblock_5k.pth', 'timestral_w8192_d192h8_align_cov_rep0_scrat
+timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k: COMPLETE

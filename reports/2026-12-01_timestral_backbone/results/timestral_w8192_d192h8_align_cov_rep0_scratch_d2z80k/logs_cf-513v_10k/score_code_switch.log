@@ -1,0 +1,5 @@
+2026-12-15T12:47:15Z switch: start: wait for the 2 scores of 10k with code 04a7ce72
+2026-12-15T14:36:16Z switch: 10k: 2 of 2 summaries
+2026-12-15T14:36:16Z switch: the score loop of 10k (pid 98931) stopped
+2026-12-15T14:36:16Z switch: score.env: SCORE_CODE=/workspace/cf513/code_384eda78
+2026-12-15T14:36:19Z switch: end: 2026-12-15T14:36:16Z score: start: timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k, stops 20 40 60 80

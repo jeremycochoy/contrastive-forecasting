@@ -1,0 +1,5 @@
+14:11:15 try 1: offer 34376026
+Error: Offer 34376026 is no longer available. Run `vastrun-search` to list current offers.
+14:11:38 try 2: offer 34376035
+Error: Instance 64589263 did not reach 'running' (reason: timeout). Check with vastrun-status; clean up with vastrun-destroy 64589263 --force.
+id 64589263 status loading direct ssh 220.135.0.171 None dph 0.658 dl 1.3020833333333333e-06 disk 60.0 cpus 16.0

@@ -1,0 +1,13 @@
+2026-12-12T20:32:32Z test: python3 /workspace/cf513/code_5642826f/train.py --arch timestral --query-tokens --window 8192 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.025 --tau 2.5 --forecast-negatives matched --representation-pair false --ema-schedule constant --arma-ratio 0.015625 --composite-ratio 0.4921875 --crossfade-ratio 0.4921875 --seed 0 --steps 320000 --run-name timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_test300 --save-dir /workspace/cf513/test300/checkpoints --log-every 50 (threads 4)
+train.log (the speed lines, and the error lines):
+[     50] loss=360.8815  lr=5e-06  0.47 steps/s  step=2107ms  ETA 187.3h
+[    100] loss=359.3005  lr=1e-05  0.68 steps/s  step=1471ms  ETA 130.7h
+[    150] loss=358.4951  lr=1.5e-05  0.68 steps/s  step=1471ms  ETA 130.7h
+[    200] loss=357.8805  lr=2e-05  0.68 steps/s  step=1471ms  ETA 130.7h
+[    250] loss=357.6103  lr=2.5e-05  0.68 steps/s  step=1471ms  ETA 130.7h
+[    300] loss=357.5331  lr=3e-05  0.68 steps/s  step=1471ms  ETA 130.8h
+peak GPU memory 29490 MiB (nvidia-smi, 463 samples 1 s apart)
+each log line (step: steps/s, ms of a step): 50: 0.47, 2107 ms, 100: 0.68, 1471 ms, 150: 0.68, 1471 ms, 200: 0.68, 1471 ms, 250: 0.68, 1471 ms, 300: 0.68, 1471 ms
+after the first log line: mean GPU use 100 % (358 samples)
+after the first log line: mean CPU use of the trainer 110 % of one CPU, of the box 8.4 % of all CPUs
+2026-12-12T20:40:38Z test end

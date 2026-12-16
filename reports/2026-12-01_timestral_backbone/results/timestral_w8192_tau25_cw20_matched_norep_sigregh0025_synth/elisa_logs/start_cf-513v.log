@@ -1,0 +1,2 @@
+2026-12-14T17:51:56Z cf-513v: started on the box: supervise, stop_at: 6859 6861
+2026-12-14T17:51:56Z cf-513v: elisa puller started (log /home/jupyter/cf_runs/cf-513/logs/pull_timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth.log)

@@ -1,0 +1,33 @@
+The resume of timestral_w4096_tau25_cw20_matched_norep_dk025 (cf#513) on cf-513n, 2026-12-11
+
+The order: the user, 2026-12-11 10:29:44 UTC: "continue the dropkey, it looks good." The orchestrator brief
+run_dk025_resume_brief.md gives the box, the stops and the checks.
+
+Box: cf-513n, vast.ai instance 65262623 (machine 147496), 1 x RTX 5090 with 32,607 MiB, Washington, US.
+  0.7814 USD/h on demand (0.797 USD/h with the disk in vastrun-status), download 0.0001 USD/GB, verified,
+  reliability 0.986, end date 16 days ahead, 11.52 CPUs (cgroup quota), 60 GB disk.
+  Search and rental: elisa_logs/search_dk025_resume_1037.log, elisa_logs/rent_cf-513n_m147496.log.
+Setup: setup_box.sh, 10:42:02 to 10:59:06 UTC: code_3ca9ebd8 md5 b53aa8031efe7cb4014903438739b96f (the md5 of
+  cf-513k), run folder md5 match, no Hugging Face token in a login environment, the HF cache or the run folders.
+  The elisa uplink was busy, so 6 more rsyncs copied parts of the code folder (parallel_code_copy_cf-513n.log).
+Speed gate: 152.0 MB/s, gate 80 MB/s (hub_rate_cf-513n.log).
+Hub token: the agent-account token in /root/.cf513_hf_token, mode 600, owner root (token_cf-513n.log).
+The resume source: the 50k pair of S3, copied to the box with the ETag check (seed_pair_50k_cf-513n.log).
+  md5 on the box: 0af93c614ed2f8db5f0e1ec5b584266d (107,930,453 bytes) and 2a91a423f200c08f0eef05aef99c5915
+  (144,050,269 bytes), the same as s3_pair_check_50k.txt. The pair loads: step 50,000, 10,200,000 real windows,
+  1,300,000 synthetic rows, all values finite (pair_load_50k_cf-513n.log).
+Command: run.sh <the 50k save>, which adds --resume. The FLAGS of run.env are those of the first start, with
+  --steps 166000. The trainer writes the files <run>_r2_*. STOP_K 166, stops 75, 100, 125, 150 and 166.
+Start: 2026-12-11 11:00:18 UTC (logs_cf-513n/supervise.log). The first 10 minutes: 2.03 steps/s, box download
+  23.9 MB/s, mean GPU use 96 %, GPU memory 14,662 MiB (speed_first10min_cf-513n_<run>.log). The first start on
+  cf-513k: 2.05 steps/s, 20.6 to 22.7 MB/s, 14,542 MiB.
+Generators: the optimizer file restores the step, the stream position and the CPU generators. The GPU generator
+  starts again from the seed.
+Resume check (resume_rows_check.txt): at step 50,001 the learning rate (0.001), ema_tau and the data rows
+  (hf_rows_consumed, synth_rows_consumed, mixup_applied) equal those of the control
+  timestral_w4096_tau25_cw20_matched_norep at step 50,001. They stay equal at 980 of 980 steps, with mixup at
+  295 of them. No value is non-finite.
+S3: the puller copies the backbone of each save, the optimizer files of the stops 75k, 100k, 125k, 150k and 166k,
+  and the optimizer file of the newest save (pull_box.sh, --keep-optimizer 10,25,50,75,100,125,150,166). The
+  optimizer files of 10k, 25k and 50k stay. The puller never writes to an S3 key that holds an object
+  (copy_file of s3_box_copy.py), so no upload writes over a file of steps 0 to 50k.

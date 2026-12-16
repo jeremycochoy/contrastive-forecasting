@@ -1,0 +1,7 @@
+smoke_plain: 17,990,475 parameters, 166000 steps of 58 real + 0 forked ARMA + 7 composite + 7 crossfade + 0 triplet rows of 4096 values, loss align
+[     50] loss=123.9303  lr=5e-06  1.01 steps/s  step=991ms  ETA 45.7h
+[    100] loss=105.0707  lr=1e-05  6.30 steps/s  step=159ms  ETA 7.3h
+[    150] loss=93.6185  lr=1.5e-05  5.34 steps/s  step=187ms  ETA 8.6h
+[    200] loss=82.6045  lr=2e-05  5.96 steps/s  step=168ms  ETA 7.7h
+[    250] loss=72.1179  lr=2.5e-05  5.97 steps/s  step=167ms  ETA 7.7h
+[    300] loss=66.4393  lr=3e-05  6.30 steps/s  step=159ms  ETA 7.3h

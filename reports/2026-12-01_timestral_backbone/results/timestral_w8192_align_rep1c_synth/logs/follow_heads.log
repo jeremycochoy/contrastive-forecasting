@@ -1,0 +1,30 @@
+2026-12-11T19:45:01Z heads: start: timestral_w8192_align_rep1c_synth, stops 10, at most 1 heads at one time on the box
+2026-12-11T19:45:21Z heads: 10k: save /workspace/cf513/timestral_w8192_align_rep1c_synth/checkpoints/timestral_w8192_align_rep1c_synth_10k.pth
+2026-12-11T19:45:21Z heads: 10k: try 1: train_head.py --backbone /workspace/cf513/timestral_w8192_align_rep1c_synth/checkpoints/timestral_w8192_align_rep1c_synth_10k.pth --head resblock
+2026-12-11T22:38:49Z heads: 10k: try 1: exit code 0
+2026-12-11T22:38:49Z heads: 10k: head done: /workspace/cf513/timestral_w8192_align_rep1c_synth/heads/checkpoints/timestral_w8192_align_rep1c_synth_10k_resblock_final.pth
+2026-12-11T22:38:49Z heads: end: all stops
+2026-12-12T03:00:20Z heads: start: timestral_w8192_align_rep1c_synth, stops 25, at most 1 heads at one time on the box
+2026-12-12T03:00:40Z heads: 25k: save /workspace/cf513/timestral_w8192_align_rep1c_synth/checkpoints/timestral_w8192_align_rep1c_synth_r2_25k.pth
+2026-12-12T03:00:40Z heads: 25k: try 1: train_head.py --backbone /workspace/cf513/timestral_w8192_align_rep1c_synth/checkpoints/timestral_w8192_align_rep1c_synth_r2_25k.pth --head resblock
+2026-12-12T05:34:58Z heads: 25k: try 1: exit code 0
+2026-12-12T05:34:58Z heads: 25k: head done: /workspace/cf513/timestral_w8192_align_rep1c_synth/heads/checkpoints/timestral_w8192_align_rep1c_synth_r2_25k_resblock_final.pth
+2026-12-12T05:34:58Z heads: end: all stops
+2026-12-12T12:40:00Z heads: start: timestral_w8192_align_rep1c_synth, stops 50, at most 1 heads at one time on the box
+2026-12-12T12:40:20Z heads: 50k: save /workspace/cf513/timestral_w8192_align_rep1c_synth/checkpoints/timestral_w8192_align_rep1c_synth_r3_50k.pth
+2026-12-12T12:40:20Z heads: 50k: try 1: train_head.py --backbone /workspace/cf513/timestral_w8192_align_rep1c_synth/checkpoints/timestral_w8192_align_rep1c_synth_r3_50k.pth --head resblock
+2026-12-12T15:42:18Z heads: 50k: try 1: exit code 0
+2026-12-12T15:42:18Z heads: 50k: head done: /workspace/cf513/timestral_w8192_align_rep1c_synth/heads/checkpoints/timestral_w8192_align_rep1c_synth_r3_50k_resblock_final.pth
+2026-12-12T15:42:18Z heads: end: all stops
+2026-12-12T22:48:20Z heads: start: timestral_w8192_align_rep1c_synth, stops 75, at most 1 heads at one time on the box
+2026-12-12T22:48:40Z heads: 75k: save /workspace/cf513/timestral_w8192_align_rep1c_synth/checkpoints/timestral_w8192_align_rep1c_synth_r4_75k.pth
+2026-12-12T22:48:40Z heads: 75k: try 1: train_head.py --backbone /workspace/cf513/timestral_w8192_align_rep1c_synth/checkpoints/timestral_w8192_align_rep1c_synth_r4_75k.pth --head resblock
+2026-12-13T01:43:27Z heads: 75k: try 1: exit code 0
+2026-12-13T01:43:27Z heads: 75k: head done: /workspace/cf513/timestral_w8192_align_rep1c_synth/heads/checkpoints/timestral_w8192_align_rep1c_synth_r4_75k_resblock_final.pth
+2026-12-13T01:43:27Z heads: end: all stops
+2026-12-13T16:24:22Z heads: start: timestral_w8192_align_rep1c_synth, stops 120, at most 1 heads at one time on the box
+2026-12-13T16:24:42Z heads: 120k: save /workspace/cf513/timestral_w8192_align_rep1c_synth/checkpoints/timestral_w8192_align_rep1c_synth_r6_120k.pth
+2026-12-13T16:24:42Z heads: 120k: try 1: train_head.py --backbone /workspace/cf513/timestral_w8192_align_rep1c_synth/checkpoints/timestral_w8192_align_rep1c_synth_r6_120k.pth --head resblock
+2026-12-13T18:16:06Z heads: 120k: try 1: exit code 0
+2026-12-13T18:16:06Z heads: 120k: head done: /workspace/cf513/timestral_w8192_align_rep1c_synth/heads/checkpoints/timestral_w8192_align_rep1c_synth_r6_120k_resblock_final.pth
+2026-12-13T18:16:06Z heads: end: all stops

@@ -1,0 +1,16 @@
+The end of the Task B run (cf#513, 2026-12-16): timestral_w32768_d192h8_align_cov_rep0_scratch_b256_d2z80k, now
+timestral_w32768_d192h8_align_cov_rep0_scratch_b256_emafixed_stopped
+
+The orders of the user (UTC, 2026-12-16, through the orchestrator): 11:24:49 "every run kept the teacher's momentum fixed at
+  0.99995 i => That's what I call a not EMA teacher. Momenteum shoukd move. ... And the one you train, thats wrong, switch
+  to not fixed. Stop and restart." 11:27:33 "So, stop run. We redo the 8k window properly with the ema schedule. From
+  scratch". About 11:35 "Ther eis no point scoring broken EMA. We have in emergency to do the following runs again: EMA
+  schedule on the new smaller model ... no_rep term, 80k, D2Z, ema chedule. Then the same with l_rep wieght 1."
+The run had --ema-schedule constant: the teacher momentum stayed at 0.99995 (the column ema_tau of the losses CSV).
+The stop: the runner stopped supervise.sh and stop_at.sh at 11:32:08 UTC, then the trainer (PID 160934). The last line of
+  the losses CSV: step 4,875, loss 30.13. No save after the 1k save (the 5k save did not come). No head and no score.
+The names: the run folder on cf-513aj, the elisa folder and the S3 prefix have the name ..._b256_emafixed_stopped (the
+  order of the orchestrator). S3 holds the _0k and _1k backbones under the new prefix (logs/s3_rename_b_stopped.log). The
+  files on the box keep the run name of the command.
+Here: start_record.txt, run_folder/, logs/ (the start), logs_box/ (train.log, supervise.log, stop_at.log,
+  score_loop.log), the losses CSV (gzip).

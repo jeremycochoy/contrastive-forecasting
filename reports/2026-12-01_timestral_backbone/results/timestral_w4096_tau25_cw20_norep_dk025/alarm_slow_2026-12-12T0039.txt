@@ -1,0 +1,18 @@
+2026-12-12T00:40:15Z ALARM SLOW of timestral_w4096_tau25_cw20_norep_dk025 on cf-513o (wait_box.sh, 00:39:43 UTC): 1.54 steps/s from step 42,800 to 44,800 over 21 min (limit 1.6 with no head and no score on the box).
+The train.log lines of steps 42,400 to 45,200:
+[  42400] loss=318.6898  lr=0.001  2.37 steps/s  step=423ms  ETA 14.5h
+[  42600] loss=317.0155  lr=0.001  2.39 steps/s  step=419ms  ETA 14.4h
+[  42800] loss=305.8348  lr=0.001  2.38 steps/s  step=419ms  ETA 14.4h
+[  43000] loss=316.3258  lr=0.001  2.33 steps/s  step=428ms  ETA 14.6h
+[  43200] loss=316.9519  lr=0.001  2.36 steps/s  step=424ms  ETA 14.5h
+[  43400] loss=316.7769  lr=0.001  2.33 steps/s  step=430ms  ETA 14.6h
+[  43600] loss=317.0960  lr=0.001  2.02 steps/s  step=494ms  ETA 16.8h
+[  43800] loss=317.3537  lr=0.001  2.06 steps/s  step=485ms  ETA 16.5h
+[  44000] loss=318.9976  lr=0.001  1.31 steps/s  step=761ms  ETA 25.8h
+[  44200] loss=311.2032  lr=0.001  0.98 steps/s  step=1020ms  ETA 34.5h
+[  44400] loss=307.9951  lr=0.001  1.09 steps/s  step=920ms  ETA 31.1h
+[  44600] loss=318.3094  lr=0.001  1.74 steps/s  step=575ms  ETA 19.4h
+[  44800] loss=308.9923  lr=0.001  1.77 steps/s  step=566ms  ETA 19.1h
+[  45000] loss=317.0633  lr=0.001  2.39 steps/s  step=419ms  ETA 14.1h
+The box at 00:40 UTC: no head, no score and no other python process; the trainer at 151 % CPU; load 4.6; 434 GB RAM free; GPU 14,540 MiB. The rate came back to 2.39 steps/s at step 45,000. The 0 % GPU samples at 00:40 UTC are the save of step 45,000.
+Likely cause (not measured): a slow Hub stream for about 15 min. The run continues: the brief says to record an alarm and to message the orchestrator.

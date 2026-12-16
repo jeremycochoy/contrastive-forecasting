@@ -1,0 +1,4 @@
+timestral_w8192_align_rep1c_synth_r6_120k.pth: 107,928,779 bytes, md5 33bcbd447de0a4c96896795d66ecd5a1 = ETag: True
+timestral_w8192_align_rep1c_synth_r6_120k_optimizer.pth: 144,048,519 bytes, md5 aa7ac6bb55de29ae84ee81247c284297 = ETag: True 
+backbone: 186 tensors, 27,423,806 values, all finite: True; M.load_backbone: TimestralBackbone, query tokens True
+optimizer file: step 120000, real windows 0, synthetic rows 15,600,000, 117 parameter states, all finite: True 

@@ -1,0 +1,13 @@
+2026-12-16T10:33:21Z start: the 10k stop of timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k from cf-513aj, a poll each 300 s, score labels 'b4 b4_c8192 b4_c1024'
+2026-12-16T10:33:35Z poll: head final and its optimizer file in S3: no, scores of 10k on elisa: 0 of 3, 
+2026-12-16T10:38:49Z poll: head final and its optimizer file in S3: no, scores of 10k on elisa: 0 of 3, [  1000] loss=0.1994  lr=0.0005  3.48 steps/s  ETA 1.1h
+2026-12-16T10:44:07Z poll: head final and its optimizer file in S3: no, scores of 10k on elisa: 0 of 3, [  2000] loss=0.1610  lr=0.000464  3.47 steps/s  ETA 1.0h
+2026-12-16T10:49:21Z poll: head final and its optimizer file in S3: no, scores of 10k on elisa: 0 of 3, [  3000] loss=0.1897  lr=0.000429  3.48 steps/s  ETA 1.0h
+2026-12-16T10:54:35Z poll: head final and its optimizer file in S3: no, scores of 10k on elisa: 0 of 3, [  4000] loss=0.1887  lr=0.000393  3.48 steps/s  ETA 0.9h
+2026-12-16T10:59:50Z poll: head final and its optimizer file in S3: no, scores of 10k on elisa: 0 of 3, [  5000] loss=0.2065  lr=0.000357  3.47 steps/s  ETA 0.8h
+2026-12-16T11:05:04Z poll: head final and its optimizer file in S3: no, scores of 10k on elisa: 0 of 3, [  6500] loss=0.1744  lr=0.000304  3.47 steps/s  ETA 0.7h
+2026-12-16T11:10:19Z poll: head final and its optimizer file in S3: no, scores of 10k on elisa: 0 of 3, [  7500] loss=0.1712  lr=0.000268  3.48 steps/s  ETA 0.6h
+2026-12-16T11:15:37Z poll: head final and its optimizer file in S3: no, scores of 10k on elisa: 0 of 3, [  8500] loss=0.1475  lr=0.000232  3.47 steps/s  ETA 0.5h
+2026-12-16T11:20:52Z poll: head final and its optimizer file in S3: no, scores of 10k on elisa: 0 of 3, [  9500] loss=0.1622  lr=0.000196  3.47 steps/s  ETA 0.4h
+2026-12-16T11:26:06Z poll: head final and its optimizer file in S3: no, scores of 10k on elisa: 0 of 3, [ 10500] loss=0.1627  lr=0.000161  3.48 steps/s  ETA 0.4h
+2026-12-16T11:31:21Z poll: head final and its optimizer file in S3: no, scores of 10k on elisa: 0 of 3, [ 12000] loss=0.2062  lr=0.000107  3.48 steps/s  ETA 0.2h

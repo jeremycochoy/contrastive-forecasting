@@ -10,6 +10,8 @@
 # run 1): a new head waits while MAX_HEADS train_head.py processes run on the box. A head
 # has 3 tries. A head that ends writes heads/<k>k.done ("save <path>", "head <path>"): score_loop.sh
 # reads it. The heads stay in heads/checkpoints/ (the puller copies the finals to elisa and S3).
+# HEAD_LOOKAHEAD=<chunks> in run.env (cf-513s): head_lookahead.py of this folder runs train_head.py with more Hub reads
+# in flight. The batches stay the same.
 #   cd <run folder> && setsid -f nohup bash follow_heads.sh >> logs/follow_heads.log 2>&1 < /dev/null
 set -uo pipefail
 R="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -25,6 +27,8 @@ save_of() {  # the whole save of stop $1 (the newest start), or nothing
     [ -e "$f" ] && { echo "${f%_optimizer.pth}.pth"; return; }
   done
 }
+HEAD=(python3 "$CODE/train_head.py")
+if [ -n "${HEAD_LOOKAHEAD:-}" ]; then export HEAD_LOOKAHEAD; HEAD=(python3 "$R/head_lookahead.py" "$CODE/train_head.py"); fi
 box_heads() {  # the count of the head trainers on the box, of all runs
   pgrep -c -f 'python3 .*/[t]rain_head[.]py ' || true
 }
@@ -34,7 +38,7 @@ head_job() {  # the head of the save $2 of stop $1
   for t in 1 2 3; do
     log "${k}k: try $t: train_head.py --backbone $save --head resblock"
     (cd "$R/heads" && OMP_NUM_THREADS=$HEAD_THREADS MKL_NUM_THREADS=$HEAD_THREADS OPENBLAS_NUM_THREADS=$HEAD_THREADS \
-      python3 "$CODE/train_head.py" --backbone "$save" --head resblock >> "$R/logs/head_${k}k.log" 2>&1)
+      "${HEAD[@]}" --backbone "$save" --head resblock >> "$R/logs/head_${k}k.log" 2>&1)
     log "${k}k: try $t: exit code $?"
     head=$(ls -t "$R"/heads/checkpoints/"$name"_resblock*_final.pth 2> /dev/null | grep -v _optimizer | head -n 1)
     [ -n "$head" ] && break

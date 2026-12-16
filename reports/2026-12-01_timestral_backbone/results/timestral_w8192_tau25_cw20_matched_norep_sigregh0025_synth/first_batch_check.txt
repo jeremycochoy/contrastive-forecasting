@@ -1,0 +1,5 @@
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth and timestral_w8192_align_rep1c_synth: the first 2 batches (code code_5642826f, seed 0 and 0, window 8192 and 8192)
+rows of a step: {'real': 0, 'arma': 4, 'composite': 126, 'cross': 126, 'triplet': 0} and {'real': 0, 'arma': 4, 'composite': 126, 'cross': 126, 'triplet': 0}
+batch 1: shapes [(256, 8192, 1), (256,), (256,)], equal bit for bit: True, mean |value| 33.195049
+batch 2: shapes [(256, 8192, 1), (256,), (256,)], equal bit for bit: True, mean |value| 48.185684
+RESULT: equal

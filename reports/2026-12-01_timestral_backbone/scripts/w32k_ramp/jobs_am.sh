@@ -1,0 +1,176 @@
+#!/bin/bash
+# cf#513, 2026-12-16: the dispatcher of the heads and the scores of the runs of cf-513am (4x RTX 5090), run_w32k_ramp_brief.md
+# and the orders of the orchestrator of about 18:45 UTC (3 trainers and 1 head GPU while they train, then all 4 GPUs for
+# heads and scores). One job at one time on a GPU (a head beside a trainer cut the trainer to 48 % of its speed, cf-513aj).
+# RUNS: "<run>:<trainer GPU>:<window>:<score labels, comma-separated>" for each run. The workers: a GPU with no trainer
+# from logs/READY_cf-513am (the local copy checked); the GPU of a trainer after the end of that trainer (supervise.log:
+# "stop file, end", an EMERGENCY save, or all starts used).
+# A free GPU takes, in this order: (1) a score of a stop whose head is done (the oldest stop first, the runs in the order
+# of RUNS, the labels in their order), so the scores of a head follow on the GPU that is free first; (2) the first head
+# of QUEUE whose save pair is in S3 (the record of the elisa puller of the trainer).
+# A head: the md5 of the box save = its S3 ETag; head_sampler.sh; follow_heads.sh with STOPS=<k> (train_head.py of
+# HEAD_CODE: run.env); the line "256 windows of <window> values"; pull_head_v4.sh <k> (the head final and its optimizer
+# file to S3, the scores to elisa with the 97-row check, then the event STOP COMPLETE); at 600 rows of the head CSV the
+# rate near step 300 and the peak memory (the event HEAD START). A score: score_one.sh <k> <label> of the run folder.
+# The scores (the order of the orchestrator of about 19:43 UTC): only with the score code of its next commit. The file
+# logs/SCORES_GO holds the sha8 of that code (score.env of each run folder names it): no file, no score. At a head start,
+# pull_head_v4.sh with no score label copies the head final and its optimizer file to S3 (the event HEAD IN S3). When the
+# head is done and SCORES_GO exists, a second pull_head_v4.sh waits for the scores (the event STOP COMPLETE).
+# A new start reads the state of the box (the heads with <k>k.done, the scores with an end file "ok"); BUSY_INIT gives
+# the jobs that run at the start ("<gpu>=head:<run>:<k>" or "<gpu>=score:<run>:<k>:<label>"). The file logs/HOLD_jobs
+# stops new jobs.
+#   RUNS="..." [QUEUE="<run>:<k> ..."] [BUSY_INIT=...] \
+#     setsid -f nohup bash jobs_am.sh >> logs/jobs_am.log 2>&1 < /dev/null
+set -uo pipefail
+CF=/home/jupyter/cf_runs/cf-513; W=$CF/w32k_ramp; L=$W/logs; H=/workspace/cf513; PY=/home/jupyter/rnd/.venv/bin/python3
+B=root@76.71.90.228; P=41463; LABEL=cf-513am
+STOPS="10 20 40 60 80"
+declare -A TG=() WIN=() LABS=() SHORT=() BUSY=() ENDED=() HEADDONE=() SCORED=() PULLED=()
+score_sha() { cat "$L/SCORES_GO" 2> /dev/null | head -n 1; }   # the sha8 of the score code, or nothing
+NAMES=()
+for spec in ${RUNS:?}; do
+  IFS=: read -r run g w labs <<< "$spec"
+  NAMES+=("$run"); TG[$run]=$g; WIN[$run]=$w; LABS[$run]=${labs//,/ }
+  case $run in *l8_*) SHORT[$run]="l8 rep1c";; *rep0*) SHORT[$run]=rep0;; *rep1c*) SHORT[$run]=rep1c;; *) SHORT[$run]=$run;; esac
+done
+if [ -n "${QUEUE:-}" ]; then QUEUE=($QUEUE); else
+  QUEUE=(); for k in $STOPS; do for run in "${NAMES[@]}"; do QUEUE+=("$run:$k"); done; done
+fi
+O="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=20 -o BatchMode=yes -o LogLevel=ERROR -o ServerAliveInterval=30"
+log() { echo "$(date -u +%FT%TZ) jobs_am: $*"; }
+ev() { echo "$(date -u +%FT%TZ) $*" >> "$L/events.log"; log "EVENT $*"; }
+xb() { timeout "${T:-120}" ssh -n $O -p "$P" "$B" "$@"; }
+for x in ${BUSY_INIT:-}; do BUSY[${x%%=*}]=${x#*=}; done
+trainer_ended() {  # 0 when the supervise.sh of run $1 has ended
+  [ -n "${ENDED[$1]:-}" ] && return 0
+  [ "$(xb "grep -c -E 'stop file, end|EMERGENCY save|starts used, end' $H/$1/logs/supervise.log 2> /dev/null")" -ge 1 ] 2> /dev/null && ENDED[$1]=1
+}
+available() {  # 0 when GPU $1 may take a job
+  local run
+  [ -s "$L/READY_$LABEL" ] || return 1
+  [ -e "$L/HOLD_jobs" ] && return 1
+  for run in "${NAMES[@]}"; do [ "${TG[$run]}" = "$1" ] && { trainer_ended "$run"; return; }; done
+  return 0
+}
+in_s3() {  # 0 when the save pair of run $1 at $2k is in S3
+  grep -q -E "/ckpt/${1}(_r[0-9]+)?_${2}k_optimizer\.pth$" "$CF/$1/s3_box_record.tsv" 2> /dev/null \
+    && grep -q -E "/ckpt/${1}(_r[0-9]+)?_${2}k\.pth$" "$CF/$1/s3_box_record.tsv" 2> /dev/null
+}
+start_score() {  # gpu run k label
+  local g=$1 run=$2 k=$3 c=$4
+  xb "cd $H/$run && CUDA_VISIBLE_DEVICES=$g CUDA_DEVICE_ORDER=PCI_BUS_ID setsid -f nohup bash score_one.sh $k $c >> logs/score_loop.log 2>&1 < /dev/null" || return 1
+  BUSY[$g]="score:$run:$k:$c:$(score_sha)"; SCORED[$run:$k:$c]=1
+  log "GPU $g: score ${SHORT[$run]} ${k}k $c (score code $(score_sha))"
+}
+start_head() {  # gpu run k
+  local g=$1 run=$2 k=$3 R=$H/$2 save m e csv final
+  save=$(xb "ls $R/checkpoints/ | grep -E '^${run}(_r[0-9]+)?_${k}k_optimizer\.pth\$' | sort -V | tail -n 1"); save=${save%_optimizer.pth}
+  [ -n "$save" ] || { log "$run ${k}k: no whole save on the box: later"; return 1; }
+  m=$(T=300 xb "md5sum $R/checkpoints/$save.pth" | cut -c1-32)
+  e=$("$PY" -c "import boto3,sys; print(boto3.client('s3', region_name='us-west-2').head_object(Bucket='model.artifacts', Key=sys.argv[1])['ETag'].strip('\"'))" "manual/cf_runs/cf-513/$run/ckpt/$save.pth")
+  [ -n "$m" ] && [ "$m" = "$e" ] || { log "$run ${k}k: the md5 of $save.pth on the box '$m', its S3 ETag '$e': later"; return 1; }
+  log "$run ${k}k on GPU $g: $save.pth md5 $m = its S3 ETag"
+  csv=$R/heads/checkpoints/${save}_resblock_losses.csv; final=$R/heads/checkpoints/${save}_resblock_final.pth
+  xb "cd $R && mkdir -p logs heads && (setsid -f nohup bash $H/head_sampler.sh $R $k $csv $final $g >> logs/head_sampler.log 2>&1 < /dev/null) \
+    && (STOPS=$k CUDA_VISIBLE_DEVICES=$g CUDA_DEVICE_ORDER=PCI_BUS_ID setsid -f nohup bash follow_heads.sh >> logs/follow_heads.log 2>&1 < /dev/null)" \
+    || { log "$run ${k}k: no start on GPU $g"; return 1; }
+  BUSY[$g]="head:$run:$k"
+  (cd "$W" && BOX=$B PORT=$P RUN=$run LABEL=$LABEL SHA=none LABELS=" " SLEEP=240 EVENTS=$L/events.log \
+    setsid -f nohup bash pull_head_v4.sh "$k" >> "$L/pull_head_${run}_${k}k_head.log" 2>&1 < /dev/null)
+  ( seen=""; for i in $(seq 1 40); do
+      seen=$(xb "grep -h -m 1 -o '[0-9,]* steps of [0-9]* windows of [0-9]* values' $R/logs/head_${k}k.log 2> /dev/null"); [ -n "$seen" ] && break; sleep 15
+    done
+    [ "${seen#* steps of }" = "256 windows of ${WIN[$run]} values" ] || ev "HEAD PROBLEM ${SHORT[$run]} ${k}k on GPU $g: the head log says '${seen:-nothing in 10 min}'"
+    end=$(( $(date +%s) + 3600 ))
+    until [ "$(xb "tail -n 1 $R/logs/head${k}_rows.tsv | cut -d' ' -f2")" -ge 600 ] 2> /dev/null; do
+      [ "$(date +%s)" -lt "$end" ] || { ev "HEAD PROBLEM ${SHORT[$run]} ${k}k on GPU $g: fewer than 600 rows after 60 min"; exit 0; }; sleep 30; done
+    mkdir -p "$L/head_${run}_${k}k"
+    scp -q -P "$P" $O "$B:$R/logs/head${k}_rows.tsv" "$B:$R/logs/head${k}_gpu.csv" "$L/head_${run}_${k}k/"
+    ev "HEAD START ${SHORT[$run]} ${k}k on $LABEL GPU $g: $seen; $(python3 "$W/head_rate.py" "$L/head_${run}_${k}k/head${k}_rows.tsv" "$L/head_${run}_${k}k/head${k}_gpu.csv" | paste -sd';')" ) &
+  return 0
+}
+pull_scores() {  # the puller of the scores of each done head, once, when SCORES_GO exists
+  local run k sha
+  sha=$(score_sha); [ -n "$sha" ] || return 0
+  for run in "${NAMES[@]}"; do for k in $STOPS; do
+    [ -n "${HEADDONE[$run:$k]:-}" ] && [ -z "${PULLED[$run:$k]:-}" ] || continue
+    (cd "$W" && BOX=$B PORT=$P RUN=$run LABEL=$LABEL SHA=$sha LABELS="${LABS[$run]}" SLEEP=240 EVENTS=$L/events.log \
+      setsid -f nohup bash pull_head_v4.sh "$k" >> "$L/pull_head_${run}_${k}k.log" 2>&1 < /dev/null)
+    PULLED[$run:$k]=1; log "the puller of the scores of ${SHORT[$run]} ${k}k (score code $sha)"
+  done; done
+}
+pick() {  # GPU $1 is free: start the first job
+  local g=$1 run k c j
+  for k in $STOPS; do
+    [ -n "$(score_sha)" ] || break
+    for run in "${NAMES[@]}"; do
+      [ -n "${HEADDONE[$run:$k]:-}" ] || continue
+      for c in ${LABS[$run]}; do
+        [ -n "${SCORED[$run:$k:$c]:-}" ] && continue
+        start_score "$g" "$run" "$k" "$c" && return 0
+      done
+    done
+  done
+  for j in "${!QUEUE[@]}"; do
+    run=${QUEUE[$j]%:*}; k=${QUEUE[$j]#*:}
+    in_s3 "$run" "$k" || continue
+    if start_head "$g" "$run" "$k"; then unset "QUEUE[$j]"; QUEUE=("${QUEUE[@]}"); return 0; fi
+  done
+  return 1
+}
+remaining() {  # the count of the scores still to start
+  local n=0 run k c
+  for run in "${NAMES[@]}"; do for k in $STOPS; do for c in ${LABS[$run]}; do [ -n "${SCORED[$run:$k:$c]:-}" ] || n=$((n + 1)); done; done; done
+  echo "$n"
+}
+init_state() {  # a new start: the heads with <k>k.done and the scores with an end file "ok" on the box are done
+  local f run k c rest q x y kind globs=""
+  local sha; sha=$(score_sha); sha=${sha:-none}
+  for run in "${NAMES[@]}"; do globs="$globs $run/heads/*k.done $run/eval/*/*_$sha/end"; done
+  while read -r f rest; do
+    run=${f%%/*}; [ -n "${TG[$run]:-}" ] || continue
+    case $f in
+      */heads/*k.done) k=${f##*/}; k=${k%k.done}; HEADDONE[$run:$k]=1
+        q=(); for x in "${QUEUE[@]}"; do [ "$x" = "$run:$k" ] || q+=("$x"); done; QUEUE=("${q[@]}") ;;
+      *_"$sha"/end) k=${f#*/eval/}; k=${k%%k/*}; c=${f%_${sha}/end}; c=${c##*/}; [ "$rest" = ok ] && SCORED[$run:$k:$c]=1 ;;
+    esac
+  done < <(xb "cd $H && for f in $globs; do [ -s \$f ] && echo \"\$f \$(head -n 1 \$f)\"; done")
+  for x in "${BUSY[@]}"; do   # a busy job at the start: a score counts as started, a head leaves the queue
+    IFS=: read -r kind run k c _ <<< "$x"
+    if [ "$kind" = score ]; then SCORED[$run:$k:$c]=1; else
+      q=(); for y in "${QUEUE[@]}"; do [ "$y" = "$run:$k" ] || q+=("$y"); done; QUEUE=("${q[@]}")
+    fi
+  done
+  log "state from the box: heads done ${!HEADDONE[*]}; scores done or running ${!SCORED[*]}"
+}
+init_state
+log "start: runs ${NAMES[*]}; score code $(score_sha); head queue ${QUEUE[*]}; busy at the start: ${BUSY[*]}"
+while [ "${#QUEUE[@]}" -gt 0 ] || [ "${#BUSY[@]}" -gt 0 ] || [ "$(remaining)" -gt 0 ]; do
+  for g in 0 1 2 3; do
+    if [ -n "${BUSY[$g]:-}" ]; then
+      IFS=: read -r kind run k c ssha <<< "${BUSY[$g]}"
+      if [ "$kind" = head ]; then
+        if [ "$(xb "[ -s $H/$run/heads/${k}k.done ] && echo yes")" = yes ]; then
+          ev "HEAD END ${SHORT[$run]} ${k}k on GPU $g: $(xb "grep -h -E '^\[ *15000\]' $H/$run/logs/head_${k}k.log 2> /dev/null | tail -n 1 | cut -c1-90")"
+          HEADDONE[$run:$k]=1; unset "BUSY[$g]"
+        elif xb "grep -q '${k}k: HEAD FAILED' $H/$run/logs/follow_heads.log 2> /dev/null"; then
+          ev "HEAD FAILED ${SHORT[$run]} ${k}k on GPU $g"; unset "BUSY[$g]"
+          for c in ${LABS[$run]}; do SCORED[$run:$k:$c]=failed; done
+        fi
+      else
+        e=$(xb "cat $H/$run/eval/${k}k/${c}_$ssha/end 2> /dev/null")
+        if [ -n "$e" ]; then
+          [ "$e" = ok ] || ev "SCORE FAILED ${SHORT[$run]} ${k}k $c on GPU $g (3 tries)"
+          log "GPU $g: score ${SHORT[$run]} ${k}k $c: $e"; unset "BUSY[$g]"
+        fi
+      fi
+    fi
+    [ -z "${BUSY[$g]:-}" ] || continue
+    available "$g" || continue
+    pick "$g" || true
+  done
+  pull_scores
+  sleep 60
+done
+log "end: all heads and scores done"
+ev "JOBS END $LABEL: all heads and scores of the runs ended"

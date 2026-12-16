@@ -1,0 +1,51 @@
+2026-12-14T04:18:40Z /home/jupyter/cf_runs/cf-513/runner/wt_sigrege01/reports/2026-12-01_timestral_backbone/results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: 106 files, 8.3M
+**50k stop** of `timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth` (the contrastive loss 20 / 0.025 / 0.025 (contrastive loss / SIGReg on e / SIGReg on h), tau 2.5, matched negatives, no representation pair, synthetic rows only, window 8,192). Lower is better.
+
+| Context | GM-MASE | GM-CRPS | short GM-MASE / GM-CRPS | medium GM-MASE / GM-CRPS | long GM-MASE / GM-CRPS |
+|---|---|---|---|---|---|
+| full (8,192) | 0.8833 | 0.5975 | 0.8383 / 0.6123 | 0.9409 / 0.5884 | 0.9510 / 0.5690 |
+| 1,024 | 0.9237 | 0.6355 | 0.8494 / 0.6245 | 1.0270 / 0.6756 | 1.0346 / 0.6259 |
+
+Against the synthetic run `timestral_w8192_align_rep1c_synth` (L_align, L_rep weight 1 with a constant positive, synthetic rows only, window 8,192) at 50k:
+
+| Context | GM-MASE theirs | Diff (ours minus theirs) | GM-CRPS theirs | Diff |
+|---|---|---|---|---|
+| full (8,192) | 0.8658 | +0.0175 (within noise) | 0.5900 | +0.0075 (within noise) |
+| 1,024 | 0.9281 | -0.0044 (within noise) | 0.6323 | +0.0032 (within noise) |
+
+Against the Timestral run `synthetic8h_const` (their `--context 8192`; `timestral_synthetic8h_const_scores.csv`), full context. Noise thresholds of our runs: 0.0186 GM-MASE, 0.0105 GM-CRPS.
+
+| Timestral step | GM-MASE theirs | Diff (ours minus theirs) | GM-CRPS theirs | Diff |
+|---|---|---|---|---|
+| 50k | 0.9267 | -0.0434 (better) | 0.6387 | -0.0412 (better) |
+
+Full context curve of the run (GM-MASE / GM-CRPS): 10k 0.8650 / 0.5986, 25k 0.8762 / 0.5969, 50k 0.8833 / 0.5975.
+
+Divergence test (GM-MASE at 50k or later minus the best stop up to it, limit +0.0186): 50k: +0.0183 against 10k, no divergence.
+no divergence at 50k
+S3 record of 50k:
+2026-12-13 23:41:22	manual/cf_runs/cf-513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/ckpt/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r3_50k.pth
+2026-12-13 23:41:41	manual/cf_runs/cf-513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/ckpt/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r3_50k_optimizer.pth
+2026-12-14 03:49:22	manual/cf_runs/cf-513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/heads/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r3_50k_resblock_final.pth
+ M reports/2026-12-01_timestral_backbone/results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/elisa_logs/pull_timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth.log
+ M reports/2026-12-01_timestral_backbone/results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/elisa_logs/stop_25k.log
+ M reports/2026-12-01_timestral_backbone/results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/elisa_logs/waiter_cf-513s.log
+ M reports/2026-12-01_timestral_backbone/results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/elisa_logs/waiter_cf-513t.log
+ M reports/2026-12-01_timestral_backbone/results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/logs/pause_loop.log
+ M reports/2026-12-01_timestral_backbone/results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/logs/stop_at.log
+ M reports/2026-12-01_timestral_backbone/results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/logs/supervise.log
+ M reports/2026-12-01_timestral_backbone/results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/logs/train.log
+ M reports/2026-12-01_timestral_backbone/results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/loss_parts.txt
+ M reports/2026-12-01_timestral_backbone/results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/s3_box_record.tsv
+ M reports/2026-12-01_timestral_backbone/results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/score_table.txt
+ M reports/2026-12-01_timestral_backbone/results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/scores.csv
+ M reports/2026-12-01_timestral_backbone/results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r3_losses.csv.gz
+?? reports/2026-12-01_timestral_backbone/results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/elisa_logs/go_75k.log
+?? reports/2026-12-01_timestral_backbone/results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/elisa_logs/pull_50k_cf-513t.log
+?? reports/2026-12-01_timestral_backbone/results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/elisa_logs/start_50k_cf-513t.log
+?? reports/2026-12-01_timestral_backbone/results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/elisa_logs/stop_50k.log
+?? reports/2026-12-01_timestral_backbone/results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/eval/50k/
+?? reports/2026-12-01_timestral_backbone/results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/heads/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r3_50k_resblock_losses.csv.gz
+?? reports/2026-12-01_timestral_backbone/results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/logs_cf-513t_50k/
+?? reports/2026-12-01_timestral_backbone/results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/stop_50k.md
+?? reports/2026-12-01_timestral_backbone/results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_losses.csv.gz

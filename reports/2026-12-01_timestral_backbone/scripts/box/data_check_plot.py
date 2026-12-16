@@ -51,15 +51,18 @@ def draw(d, path, span):
             title = f"mixup, row {row} + row {j} (a {a:.2f})"
         else:
             ax.plot(t, x[row, slice(*span), 0].numpy(), color=HUES[kind], lw=1.0)
-            title = f"{NAMES[kind]}, row {row} (freq {int(d['freq'][row])}, seas {int(d['seas'][row])})"
-        ax.set_title(title, fontsize=8, color=INK)
+            title = (f"{NAMES[kind]}, row {row}\n"
+                     f"frequency id {int(d['freq'][row])}, seasonality id {int(d['seas'][row])}")
+        ax.set_title(title, fontsize=8, color=INK, loc="left")
         ax.tick_params(labelsize=7, colors=MUTED)
         ax.grid(color="#e6e6e6", lw=0.5)
         for side in ("top", "right"):
             ax.spines[side].set_visible(False)
         for side in ("left", "bottom"):
             ax.spines[side].set_color("#cccccc")
-    fig.tight_layout()
+    fig.suptitle("First batch of the window-1,024 loader (L_align, horizons 1 to 4), by row type",
+                 x=0.01, ha="left", color=INK, fontsize=12)
+    fig.tight_layout(rect=(0, 0, 1, 0.975))
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=100)
     plt.close(fig)

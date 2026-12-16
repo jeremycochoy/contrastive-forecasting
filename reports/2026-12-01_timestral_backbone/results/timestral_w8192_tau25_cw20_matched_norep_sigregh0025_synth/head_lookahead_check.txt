@@ -1,0 +1,14 @@
+The head trainer of cf-513s with more Hub reads in flight (cf#513, 2026-12-13)
+
+The problem: the 10k head of this box trained at 0.93 to 1.37 steps/s, against about 3.1 on cf-513q. The GPU waited for
+  the Hub: the head read 45 MB/s, and the link of the box gives 62 to 72 MB/s with 8 to 48 parallel reads. The stream
+  keeps 1 chunk in flight for each of its 25 large families.
+The change: scripts/box/head_lookahead.py runs the train_head.py of the run with 4 chunks in flight for each large
+  family and 32 read threads (HEAD_LOOKAHEAD=4 in run.env, read by follow_heads.sh). No file of code_5642826f changes.
+The batches: 60 of 60 batches of the head stream at window 8,192 are equal bit for bit with and without the change
+  (head_lookahead_check.py on elisa). The read rate there: 1.52 batches/s without it, 3.27 with it.
+The losses: the first 10k head ran to step 2,000 without the change (00:48 to 01:19 UTC). The new 10k head started from
+  step 0 at 01:19 UTC. Its loss equals the loss of the first head bit for bit at 2,000 of 2,000 steps.
+The rate on cf-513s, steps/s for each 500 steps: 0.93, 1.02, 1.37, 1.32 without it; 1.01, 2.51, 2.39, 1.77 with it.
+  The first 500 steps include the start of the stream. The link of the box gave 45 to 71 MB/s in this time.
+The partial head stays on the box in heads/partial_10k/. No score uses it.

@@ -1,0 +1,3 @@
+2026-12-07T14:40:15Z apt-get update rc 0
+2026-12-07T14:40:21Z apt-get install gcc rc 0
+2026-12-07T14:40:21Z gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0

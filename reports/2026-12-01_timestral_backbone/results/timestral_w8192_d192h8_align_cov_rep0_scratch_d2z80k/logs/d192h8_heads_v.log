@@ -1,0 +1,3 @@
+2026-12-15T12:11:30Z heads_v: start: timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k, stops 20 40 60 80, head box cf-513v
+2026-12-15T12:11:30Z heads_v: 20k: wait for the pair in S3
+2026-12-15T12:29:18Z heads_v: stopped by the runner before the 20k seed: the order of the orchestrator (12:30 UTC): one more head box; each stop goes to the first free head GPU

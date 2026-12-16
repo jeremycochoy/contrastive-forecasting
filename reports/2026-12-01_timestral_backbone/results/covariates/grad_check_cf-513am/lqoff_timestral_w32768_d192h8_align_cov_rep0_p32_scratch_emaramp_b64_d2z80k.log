@@ -1,0 +1,8 @@
+FLAGS: --arch timestral --query-tokens --rep-weight 0 --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 192 --heads 8 --patch 32 --run-name timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k --late-queries off --compile false
+the cases of the rows: (0, 1, 2, 3)
+window 32768, patch 32, missing timestral, 9,802,443 parameters (with the teacher)
+300 steps: largest gradient of forecast_query 2.459e+03, largest exp_avg_sq of forecast_query 3.819e+05 (over the steps)
+AdamW states not finite at the last step: none of 117; the first step with a state that is not finite: none; the first step with a loss that is not finite: none
+at the last step: exp_avg_sq of forecast_query 1.957e+04, the other states 6.213e+01; the L2 norm of forecast_query 6.266e-03
+peak GPU memory of the tensors: 1346 MiB
+exit code 0

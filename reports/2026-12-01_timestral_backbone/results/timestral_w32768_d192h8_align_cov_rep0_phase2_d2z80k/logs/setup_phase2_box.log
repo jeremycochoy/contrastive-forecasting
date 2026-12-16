@@ -1,0 +1,4 @@
+2026-12-15T19:35:18Z setup_phase2: code_3c5e53e4.part removed
+2026-12-15T19:35:21Z setup_phase2: code_3c5e53e4 on the box: the 8 code files and the index have the md5 of git 3c5e53e4
+2026-12-15T19:35:34Z setup_phase2: /workspace/cf513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k md5 match 1a985742741cc776df5ef4a61b9f7c01
+2026-12-15T19:35:37Z setup_phase2: end: /workspace/cf513/setup_done_timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k written

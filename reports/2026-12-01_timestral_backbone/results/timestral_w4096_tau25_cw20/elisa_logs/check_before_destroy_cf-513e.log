@@ -1,0 +1,6 @@
+2026-12-06T15:48:00Z the S3 copies of the runs of cf-513e, before its destroy
+timestral_w4096_tau03_sigrege01: S3 holds 7 backbones, 2 heads, optimizer files ['timestral_w4096_tau03_sigrege01_25k_optimizer.pth']; recorded backbones and heads not in S3: none
+timestral_w4096_tau03_cw1: S3 holds 13 backbones, 3 heads, optimizer files ['timestral_w4096_tau03_cw1_50k_optimizer.pth', 'timestral_w4096_tau03_cw1_55k_optimizer.pth']; recorded backbones and heads not in S3: none
+timestral_w4096_tau25_cw1: S3 holds 22 backbones, 5 heads, optimizer files ['timestral_w4096_tau25_cw1_r2_100k_optimizer.pth', 'timestral_w4096_tau25_cw1_r2_75k_optimizer.pth']; recorded backbones and heads not in S3: none
+timestral_w4096_tau03_cw1_dk07: S3 holds 12 backbones, 3 heads, optimizer files ['timestral_w4096_tau03_cw1_dk07_50k_optimizer.pth']; recorded backbones and heads not in S3: none
+timestral_w4096_tau25_cw20: S3 holds 13 backbones, 2 heads, optimizer files ['timestral_w4096_tau25_cw20_50k_optimizer.pth', 'timestral_w4096_tau25_cw20_r2_55k_optimizer.pth']; recorded backbones and heads not in S3: none

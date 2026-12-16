@@ -1,0 +1,26 @@
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: 75000 steps (1 to 75000); weights c 20, w_e 0.025, w_h 0.025; largest |loss - (c x l_joint + w_e x sigreg_e + w_h x sigreg_h)| over all steps: 4.57e-05
+timestral_w4096_tau03: 80000 steps (1 to 80000); weights c 4, w_e 1, w_h 1; largest |loss - (c x l_joint + w_e x sigreg_e + w_h x sigreg_h)| over all steps: 7.63e-06
+Means over the steps of each range, up to step 75000 (the last step of both runs):
+          steps |                                                        run |     loss | c x l_joint | w_e x SIGReg(e) | w_h x SIGReg(h) |  l_joint | SIGReg(e) | SIGReg(h)
+         1-1000 | timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth |  357.611 |     356.904 |           0.428 |          0.2792 |  17.8452 |    17.106 |   11.1667
+         1-1000 |                                      timestral_w4096_tau03 |   76.965 |      52.354 |          23.660 |          0.9515 |  13.0884 |    23.660 |    0.9515
+      1001-5000 | timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth |  355.298 |     355.022 |           0.104 |          0.1713 |  17.7511 |     4.170 |    6.8534
+      1001-5000 |                                      timestral_w4096_tau03 |   56.143 |      51.130 |           4.687 |          0.3262 |  12.7824 |     4.687 |    0.3262
+     5001-10000 | timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth |  354.553 |     354.304 |           0.078 |          0.1706 |  17.7152 |     3.113 |    6.8246
+     5001-10000 |                                      timestral_w4096_tau03 |   54.216 |      50.343 |           3.631 |          0.2424 |  12.5857 |     3.631 |    0.2424
+    10001-15000 | timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth |  354.406 |     354.254 |           0.077 |          0.0755 |  17.7127 |     3.078 |    3.0202
+    10001-15000 |                                      timestral_w4096_tau03 |   53.667 |      50.005 |           3.455 |          0.2071 |  12.5012 |     3.455 |    0.2071
+    15001-20000 | timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth |  354.331 |     354.200 |           0.070 |          0.0616 |  17.7100 |     2.782 |    2.4653
+    15001-20000 |                                      timestral_w4096_tau03 |   53.517 |      49.960 |           3.377 |          0.1805 |  12.4900 |     3.377 |    0.1805
+    20001-25000 | timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth |  354.349 |     354.256 |           0.065 |          0.0286 |  17.7128 |     2.596 |    1.1430
+    20001-25000 |                                      timestral_w4096_tau03 |   53.420 |      49.952 |           3.296 |          0.1712 |  12.4881 |     3.296 |    0.1712
+    25001-30000 | timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth |  354.423 |     354.342 |           0.064 |          0.0178 |  17.7171 |     2.548 |    0.7110
+    25001-30000 |                                      timestral_w4096_tau03 |   52.958 |      49.977 |           2.816 |          0.1649 |  12.4941 |     2.816 |    0.1649
+    30001-40000 | timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth |  354.538 |     354.459 |           0.063 |          0.0171 |  17.7229 |     2.511 |    0.6844
+    30001-40000 |                                      timestral_w4096_tau03 |   52.431 |      49.918 |           2.361 |          0.1521 |  12.4796 |     2.361 |    0.1521
+    40001-50000 | timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth |  354.646 |     354.571 |           0.062 |          0.0126 |  17.7285 |     2.498 |    0.5043
+    40001-50000 |                                      timestral_w4096_tau03 |   52.203 |      49.905 |           2.161 |          0.1367 |  12.4763 |     2.161 |    0.1367
+    50001-60000 | timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth |  354.708 |     354.636 |           0.062 |          0.0093 |  17.7318 |     2.491 |    0.3710
+    50001-60000 |                                      timestral_w4096_tau03 |   51.807 |      49.871 |           1.809 |          0.1273 |  12.4678 |     1.809 |    0.1273
+    60001-75000 | timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth |  354.759 |     354.691 |           0.062 |          0.0058 |  17.7346 |     2.489 |    0.2305
+    60001-75000 |                                      timestral_w4096_tau03 |   51.701 |      49.876 |           1.707 |          0.1181 |  12.4689 |     1.707 |    0.1181

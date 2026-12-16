@@ -1,0 +1,10 @@
+2026-12-11T15:38:51Z destroy cf-513o (65299800, machine 154316, Australia, RTX 5090, 0.497 USD/h): my rent_box.sh created it at 15:22:42 UTC (rent_cf-513o_m154316.log: 'did not reach running'). At 15:39 UTC it is still 'loading' (status 'Download complete') with no SSH port: the container never started. No run files.
+Destroyed instance 65299800
+  Label:  cf-513o
+  GPU:    1× RTX 5090
+  Uptime: 16m
+  Spent:  $0.13
+ID        Label               Status   GPU       Uptime   Cost/h   Spent   SSH Address       
+64927019  timestral-repro-25  running  RTX 4090  51h 18m  $0.8089  $41.51  ssh7.vast.ai:32922
+65262623  cf-513n             running  RTX 5090  5h 0m    $0.7967  $3.99   ssh7.vast.ai:12206
+Total: 2 instance(s)

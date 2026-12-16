@@ -1,0 +1,12 @@
+-- lookahead 0
+0 0b1c1f83d6398871194cc491f7f028f3
+first batch after 88.8 s; shapes [(256, 8192, 1), (256,), (256,), (256,), (256,)]
+1 12386ef9db65d7203dfb24fceacee99a
+2 b61bd36c4d118d79e64cad500f11e32d
+39 batches in 80.7 s: 0.48 batches/s. Wait for a batch: median 0.033 s, 99 % 31.573 s, longest 31.57 s (the Hub stream, look-ahead as in the code)
+-- lookahead 4
+0 0b1c1f83d6398871194cc491f7f028f3
+first batch after 52.4 s; shapes [(256, 8192, 1), (256,), (256,), (256,), (256,)]
+1 12386ef9db65d7203dfb24fceacee99a
+2 b61bd36c4d118d79e64cad500f11e32d
+39 batches in 9.9 s: 3.96 batches/s. Wait for a batch: median 0.027 s, 99 % 3.823 s, longest 3.82 s (the Hub stream, look-ahead 4)

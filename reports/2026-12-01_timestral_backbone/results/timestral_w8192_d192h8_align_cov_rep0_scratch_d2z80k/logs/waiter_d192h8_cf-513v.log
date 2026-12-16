@@ -1,0 +1,3 @@
+2026-12-15T11:13:32Z HEARTBEAT: step 9000, loss 33.3919, 2.81 steps/s, heads 0 scores 0 running, box download 68.2 MB/s, mean GPU use 100 %, trainer alive 1, saves [], heads [], scores [], head log [none], gpu MiB,% 23164,100 of 32607, S3 objects 4
+2026-12-15T11:20:06Z SAVE 10k: step 10000, loss 33.4084, 2.39 steps/s, heads 0 scores 0 running, box download 52.9 MB/s, mean GPU use 79 %, trainer alive 1, saves [10], heads [], scores [], head log [none], gpu MiB,% 23164,93 of 32607, S3 objects 4
+2026-12-15T11:59:07Z STOP FILE: the run ended; step 15000, loss 31.4792, 1.49 steps/s, heads 0 scores 0 running, box download 27.8 MB/s, mean GPU use 100 %, trainer alive 0, saves [10], heads [], scores [], head log [none], gpu MiB,% 2,100 of 32607, S3 objects 7

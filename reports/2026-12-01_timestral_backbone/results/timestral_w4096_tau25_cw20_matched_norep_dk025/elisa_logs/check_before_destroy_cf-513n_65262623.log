@@ -1,0 +1,8 @@
+2026-12-11T21:34:20Z the checks of cf-513n (vast 65262623) before its destroy, by the orchestrator of cf#513
+identity: vastrun-status: 65262623 cf-513n running RTX 5090 (rented by the runner about 10:38 UTC for the resume of timestral_w4096_tau25_cw20_matched_norep_dk025; resume_start_record.txt)
+decision source: the expert answer of 2026-12-11 21:19 UTC (PR comment 7635273258): stop the run after its 100k divergence alarm (alarm_divergence_100k.txt); the stop is reversible from S3
+box state (21:34:24 UTC, my ssh): GPU 2 MiB, utilization 0 %; 0 python and 0 .sh processes (the onstart script excluded); the trainer got SIGTERM at 21:21:11 UTC right after the r2_110k pair (the runner, stop_at.log)
+scores: 10k, 25k, 50k, 75k and 100k, each with b4 and b4_c1024, in results/timestral_w4096_tau25_cw20_matched_norep_dk025/scores.csv (my recompute of 75k and 100k from all_results.csv gives the same values); no head and no score at 110k
+S3 (my aws s3 ls of manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched_norep_dk025/ at 21:34 UTC): 35 objects, with ckpt/..._r2_110k.pth (107,931,261 B) and ..._r2_110k_optimizer.pth (144,053,365 B) at 21:23 UTC; s3_pair_check_110k.txt: md5 = ETag, all finite, step 110000; s3_complete_check_110k.txt: COMPLETE, 19 of 19 box files, the 18 objects of 0k-50k unchanged (the runner, commit 26ebb1a1)
+elisa: the last pull of both losses CSV parts, train.log and the box logs at 21:30 UTC; the elisa puller (PID 2578511) stopped 21:31:35, the box loops 21:31:38 (the runner)
+decision: the run ended at its 110k save; destroy cf-513n

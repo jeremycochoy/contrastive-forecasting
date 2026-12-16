@@ -1,0 +1,8 @@
+Config                                            MASE  SN_MASE   Relative
+bitbrains_fast_storage/5T/long                  0.9545   1.1366     0.8398
+bitbrains_rnd/5T/long                           3.4114   3.5013     0.9743
+bitbrains_rnd/5T/medium                         4.4727   4.5424     0.9847
+GM-MASE (3 configs): 0.9305
+GM-CRPS (3 configs): 0.5942
+medium (1 configs): GM-MASE 0.9847, GM-CRPS 0.5780
+long (2 configs): GM-MASE 0.9045, GM-CRPS 0.6025

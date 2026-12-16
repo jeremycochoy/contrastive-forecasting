@@ -1,0 +1,8 @@
+1000 rows (steps 1 to 1000); columns loss, l_align, l_rep, sigreg_e, sigreg_h
+  loss      NaN or inf 0, min 51.1492, max 170.347, largest jump 0.130 (step 62)
+  l_align   NaN or inf 0, min 0.650594, max 2.10508, largest jump 0.225 (step 60)
+  l_rep     NaN or inf 0, min 14.0737, max 15.5201, largest jump 0.064 (step 546)
+  sigreg_e  NaN or inf 0, min 7.26062, max 62.2924, largest jump 0.244 (step 916)
+  sigreg_h  NaN or inf 0, min 0.43491, max 8.49668, largest jump 0.539 (step 666)
+step 1000: loss 52.987388610839844, l_align 0.7169018387794495, l_rep 15.165915489196777, sigreg_e 8.622640609741211, sigreg_h 0.5227584838867188
+OK

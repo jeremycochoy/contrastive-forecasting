@@ -1,0 +1,10 @@
+The model and the training command of the Timestral run moirai_cov8h_d2z, copied on 2026-12-16.
+
+timestral-reproduction-25/journey_fae34dd.json, protocol.rows.Model:
+Timestral-5M: width 192, 8 layers, 5,208,960 parameters, the standard parametrization (the trainer of the released code, with no --mup-* flag). CompleteP and muP with depth (alpha 0.5), in the figure curves_mup.png: the CompleteP parametrization of the README of the repository, and its depth rule at alpha 0.5.
+
+timestral-reproduction-25/box_mc8hd2z8k/chain_moirai_cov8h_d2z.sh, lines 24 to 27 (the training command):
+"$PY" -m timestral_repro.train --out "$RUN" --window 8192 --batch-size 256 --steps 80000 \
+  --warmup-steps 10000 --linear-decay-to-zero --lr 1e-3 --keep-saves --seed 1 --save-every 1000 \
+  --gift-root /workspace/gift --arma-frac 0.03125 --composite-frac 0.0625 --crossfade-frac 0.078125 --mixup-p 0.3 \
+  --num-heads 8 --covariates "$@" "${RESUME[@]}" >> "$RUN.log" 2>&1 &

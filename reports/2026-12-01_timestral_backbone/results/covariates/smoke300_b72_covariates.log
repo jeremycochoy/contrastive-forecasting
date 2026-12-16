@@ -1,0 +1,8 @@
+smoke_covariates: 17,990,475 parameters, 166000 steps of 58 real + 0 forked ARMA + 7 composite + 7 crossfade + 0 triplet rows of 4096 values, loss align
+first batch: 56 target rows, 2 past covariate rows, 0 padding rows of the 58 GiftEvalPretrain rows
+[     50] loss=128.2909  lr=5e-06  1.22 steps/s  step=821ms  ETA 37.9h
+[    100] loss=103.4166  lr=1e-05  6.36 steps/s  step=157ms  ETA 7.2h
+[    150] loss=90.2179  lr=1.5e-05  6.45 steps/s  step=155ms  ETA 7.1h
+[    200] loss=81.9868  lr=2e-05  5.93 steps/s  step=168ms  ETA 7.8h
+[    250] loss=74.6388  lr=2.5e-05  6.81 steps/s  step=147ms  ETA 6.8h
+[    300] loss=68.0786  lr=3e-05  6.81 steps/s  step=147ms  ETA 6.8h

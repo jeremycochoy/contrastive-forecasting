@@ -1,0 +1,4 @@
+2026-12-11T15:49:31Z 3 pass (RTX A6000 0.74 steps/s, RTX 4090 0.82 steps/s, RTX 6000Ada 1.70 steps/s, L40S 1.70 steps/s, L40 0.86 steps/s, A40 0.72 steps/s; price <= 0.58, end 6 days, rel 0.95, 8 CPUs, CUDA 13, verified, not CN); full = price + 20 GB/h x download price; rank = steps/s / full
+  1.62 65266279  m155029 RTX 4090         Thailand, TH       price 0.481 dl 0.0013 full 0.507 down   921 cpu 13.7 vram  48 rel 0.977 days 16
+  1.29 59184278  m24997  RTX A6000        Virginia, US       price 0.522 dl 0.0026 full 0.574 down   860 cpu 16.0 vram  48 rel 0.996 days 20
+  1.28 65012036  m153628 RTX 4090         Texas, US          price 0.536 dl 0.0052 full 0.640 down  3693 cpu 24.0 vram  48 rel 0.980 days 109

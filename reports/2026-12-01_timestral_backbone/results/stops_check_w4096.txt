@@ -12,7 +12,7 @@ timestral_w4096_align (L_align, horizons 1 to 32, window 4,096)
    75k  timestral_w4096_align_r2_75k_resblock_final.pth yes       30000  b4        0ea3a758   0.8158  0.5529      97
    75k  timestral_w4096_align_r2_75k_resblock_final.pth yes       30000  b4_c1024  0ea3a758   0.8366  0.5743      97
 
-timestral_w4096_tau03 (Joint loss tau 0.3, horizons 1 to 32, window 4,096)
+timestral_w4096_tau03 (Contrastive loss tau 0.3, horizons 1 to 32, window 4,096)
   stop: stop_at.log: timestral_w4096_tau03_r2_80k.pth and its optimizer file load (step 80000): stop file written, SIGTERM to the trainer 126343
   stop: supervise_fast.log ends with the stop file: True; the _r2 losses file ends at step 80000
   stop: newest backbone in S3 timestral_w4096_tau03_r2_80k.pth, with ['timestral_w4096_tau03_r2_80k_optimizer.pth']; no head and no score at 80k (the stop save)

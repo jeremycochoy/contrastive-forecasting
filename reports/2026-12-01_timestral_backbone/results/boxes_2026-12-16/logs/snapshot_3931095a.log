@@ -1,0 +1,11 @@
+2026-12-16T18:36:07Z /home/jupyter/cf_runs/cf-513/code_3931095a: commit 3931095a50ddaf82b5287f3db3121d30c9f677c7 (--patch 32: the patch of the Timestral backbone, read by the head and the score )
+sparse rule: /* !/experiments/ !/reports/, git status clean, no experiments/
+md5 of the tree (128 files, no .git, no __pycache__): c6385cf3b5038a4b36283cb17bf920e2
+3d98f86f24794a271cd9d83a950fc464  train.py
+fc7bb05ad5f0a6d91af277de46c53fba  train_head.py
+ce094ff37cdab58bfc4b8bc45f4775d0  score.py
+04f167a27fd239c8d18b99722bddd776  data.py
+91e6ec75522e83d3d8d51439f5eea113  model.py
+fc5fcd866936cec1e5f029cfce081b6c  loss.py
+f88ed57fb67d8cf00c60d6231b9d296e  timestral_blocks.py
+74ea0d6b938bd24a2e568dbc348f0f69  gift_pretrain_index.json.gz

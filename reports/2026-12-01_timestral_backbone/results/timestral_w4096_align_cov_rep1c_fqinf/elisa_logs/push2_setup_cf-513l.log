@@ -1,0 +1,21 @@
+2026-12-10T14:10:36Z push 2 for timestral_w4096_align_cov_rep1c on cf-513l: HEAD_CODE a6e80a78, HEAD_FLAGS --covariates, HEAD_ALONE 1, score code a6e80a78, contexts full 1024 mv
+2026-12-10T14:10:39Z follow_heads.sh on the box: md5 match 2b1374b6e547caa09a28eba11ad53ca0
+2026-12-10T14:10:41Z score.env on the box: md5 match 1fb4095d5163baf8c4be008fe766d85a
+2026-12-10T14:10:43Z score_loop.sh on the box: md5 match 319b94054b395b72609cf60c43400486
+2026-12-10T14:10:44Z old score_loop.sh leader 4021 stopped
+2026-12-10T14:10:46Z new score_loop.sh: 12158
+2026-12-10T14:10:49Z /workspace/cf513/timestral_w4096_align_cov_rep1c/run.env md5 match: STOP_K=${STOP_K:-10}
+2026-12-10T14:10:51Z stop_at.sh 3969 of timestral_w4096_align_cov_rep1c stopped
+2026-12-10T14:10:56Z stop_at.sh of timestral_w4096_align_cov_rep1c: 12350: 2026-12-10T14:10:51Z stop_at: waiting for the 10k save of timestral_w4096_align_cov_rep1c
+2026-12-10T14:10:59Z 2026-12-10T14:10:56Z heads: start: timestral_w4096_align_cov_rep1c, stops 10 25 50 75, at most 1 heads at one time on the box
+2026-12-10T14:10:59Z 7f714e14583b01eb868d5b7045d38675
+2026-12-10T14:10:59Z 2
+2026-12-10T14:10:59Z running: 3917 bash supervise.sh
+2026-12-10T14:10:59Z running: 12158 bash score_loop.sh
+2026-12-10T14:10:59Z running: 12350 bash stop_at.sh
+2026-12-10T14:10:59Z running: 12394 bash follow_heads.sh
+2026-12-10T14:11:13Z follow_heads.sh leader 12394 stopped: the run moves to cf-513m (an RTX 5090) at its 10k save, and its heads and scores run there (the orchestrator, about 14:12 UTC)
+2026-12-10T14:11:13Z score_loop.sh leader 12158 stopped: the run moves to cf-513m (an RTX 5090) at its 10k save, and its heads and scores run there (the orchestrator, about 14:12 UTC)
+running: 3917 bash supervise.sh
+running: 12350 bash stop_at.sh
+2026-12-10T14:10:51Z stop_at: waiting for the 10k save of timestral_w4096_align_cov_rep1c

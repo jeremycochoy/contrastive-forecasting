@@ -1,0 +1,4 @@
+timestral_w4096_tau25_cw20_matched_norep_dk025_50k.pth: 107,930,453 bytes, md5 0af93c614ed2f8db5f0e1ec5b584266d = ETag: True
+timestral_w4096_tau25_cw20_matched_norep_dk025_50k_optimizer.pth: 144,050,269 bytes, md5 2a91a423f200c08f0eef05aef99c5915 = ETag: True 
+backbone: 186 tensors, 27,423,807 values, all finite: True; M.load_backbone: TimestralBackbone, query tokens True
+optimizer file: step 50000, real windows 10,200,000, synthetic rows 1,300,000, 117 parameter states, all finite: True 

@@ -1,0 +1,26 @@
+The head box of timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth (cf#513): cf-513t, from 2026-12-13
+
+The reason: the link of the trainer box cf-513s fell from 62-72 MB/s to 24-29 MB/s at 12:36 UTC, also for 8 parallel
+  reads of Cloudflare test data. The 25k head fell from 2.4 to 0.9 steps/s, and the trainer waits while a head trains.
+The order: the orchestrator, 2026-12-13 about 13:22 UTC, on the answer of the expert agent (PR comment 7673052097). A
+  second box trains each head and makes its 2 scores. The conditions: the Hub gate, the md5 of each backbone, the same
+  code, seed, batches, precision and 30,000 steps, and a parity check with the complete 10k head before any other head.
+The box: cf-513t, vast.ai instance 65642052 (machine 152830), 1 x RTX 3090 Ti with 24,564 MiB, Greece, 0.281 USD/h,
+  download 0.0013 USD/GB, verified, reliability 0.996, 15.36 CPUs (cgroup quota), 62 GB RAM. Rented at 13:26 UTC.
+Hub gate (hub_rate.sh with the token, gate 80 MB/s), 4 runs from 13:29 to 13:31 UTC: 79.7, 82.4, 85.7 and 73.9 MB/s,
+  mean 80.4: 2 runs pass, 2 fail. The orchestrator accepted the box: 1 head alone reads 28.6 MB per step, about 60 MB/s.
+Setup: setup_box.sh (code md5 4482f4bf722a8fee3ddb92e98188b083, as on cf-513s, run folder md5 match). Hub token: the
+  agent-account token in /root/.cf513_hf_token, mode 600, owner root. The trainer of cf-513s reads nothing from the Hub.
+
+The trainer on cf-513s: trainer_alone.sh stopped the 25k head at step 7,000 (its log, 13:24 UTC), pause_loop.sh and
+  score_loop.sh by PID. The partial head is in heads/partial_25k/. The trainer resumed from its 25k save at 13:24:37 UTC
+  (files _r3). stop_loop.sh ends it at each stop save and resumes it at once, so the GPU generator starts again from the
+  seed at the same steps as before. At 75k the trainer waits for the file go_75k: the runner writes it after the
+  decision on the 50k and 75k scores (the stop rule of the user).
+
+The parity check (parity_head_box.py): the complete 10k head again on cf-513t, in /workspace/cf513/parity_10k/, from the
+  10k pair of S3 (md5 of both files = their S3 ETag), with HEAD_LOOKAHEAD=4 as on cf-513s. It started at 13:38 UTC.
+  Its first rates: 1.69 and 2.04 steps/s, GPU at 100 %. The limit of the orchestrator: 1.5 steps/s.
+  The result, 18:11 UTC: PASS. The 4 score differences are -0.0005 / -0.0007 (full context) and -0.0017 / -0.0012
+  (--context 1024), GM-MASE / GM-CRPS (parity_check_cf-513t.txt, parity_10k/).
+The 25k head started on cf-513t at 18:15 UTC, from step 0, from the 25k pair of S3 (md5 of both files = their S3 ETag).

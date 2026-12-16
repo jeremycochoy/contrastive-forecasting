@@ -1,0 +1,30 @@
+The score parity check of score.py of 8b6a790b (the code of timestral_w4096_align_cov_rep1c) against the score code of
+its baseline timestral_w4096_align (76227923), on the order of the orchestrator (2026-12-10 about 15:50 UTC).
+
+The baseline 25k backbone and resblock head came from S3 to cf-513m (md5 = ETag; score_parity/score_parity_align_25k_
+cf-513m.log). score.py of 8b6a790b ran with the flags of the stored score (--backbone, --head, --out: B4, the full
+context, the default univariate mode), 2026-12-10 15:52-16:00 UTC, next to the trainer of the run.
+
+  stored score, code 76227923 (results/run5/eval/25k/b4_76227923/summary.txt): GM-MASE 0.8010, GM-CRPS 0.5578
+  re-score, code 8b6a790b (score_parity/summary_8b6a790b.txt):                 GM-MASE 0.8010, GM-CRPS 0.5578
+
+The 97 configurations, each metric of all_results.csv (score_parity/all_results_8b6a790b.csv against the stored file):
+configs in both: 97 (key dataset)
+  largest |re-score - stored| of eval_metrics/MAE[0.5]: 0
+  largest |re-score - stored| of eval_metrics/MAPE[0.5]: 0
+  largest |re-score - stored| of eval_metrics/MASE[0.5]: 0
+  largest |re-score - stored| of eval_metrics/MSE[0.5]: 0
+  largest |re-score - stored| of eval_metrics/MSE[mean]: 0
+  largest |re-score - stored| of eval_metrics/MSIS: 0
+  largest |re-score - stored| of eval_metrics/ND[0.5]: 0
+  largest |re-score - stored| of eval_metrics/NRMSE[mean]: 0
+  largest |re-score - stored| of eval_metrics/RMSE[mean]: 0
+  largest |re-score - stored| of eval_metrics/mean_weighted_sum_quantile_loss: 0
+  largest |re-score - stored| of eval_metrics/sMAPE[0.5]: 0
+  largest |re-score - stored| of num_variates: 0
+The univariate path of score.py did not change: the scores of the run compare with those of timestral_w4096_align.
+
+The weight transformer.forecast_query (the item of the expert audit of 8b6a790b, PR comment 7591757056):
+  this start, save 0k (step 250): L2 norm 0.0107, largest |x| 0.0016, all finite
+  this start, save 1k (step 1000): L2 norm 0.0453, largest |x| 0.0086, all finite
+  the failed start timestral_w4096_align_cov_rep1c_fqinf, saves 1k and 10k (from S3): L2 norm 0 (the init 0 did not move)

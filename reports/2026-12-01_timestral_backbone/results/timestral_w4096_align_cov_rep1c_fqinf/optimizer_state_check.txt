@@ -1,0 +1,18 @@
+The optimizer states of the saves of timestral_w4096_align_cov_rep1c on cf-513l (code b587ca3f), 2026-12-10 about 14:55 UTC.
+The S3 pair check of the 10k save (s3_pair_check_10k.txt) says "optimizer file: ... all finite: False". A walk over each
+entry of each optimizer file of the box gives one non-finite tensor, the same in each save:
+
+  save 0k (step 250): optimizer_state_dict/state/8/exp_avg_sq, shape (320,): 0 NaN, 320 inf of 320
+  save 1k (step 1000): the same
+  save 5k (step 5000): the same
+  save 10k (step 10000): the same
+
+All other states (117 with a state; 119 parameters in the optimizer) and every exp_avg are finite. The backbone of the
+10k save is finite. State 8 is the parameter transformer.forecast_query, shape (320,): the order of build() of
+train.py (b587ca3f) with the flags of the run, on cf-513m (index 5 encoder.output_layer.bias, 6
+encoder.residual_layer.weight, 7 encoder.residual_layer.bias, 8 transformer.forecast_query, 9
+transformer.encoder_layers.0.attn_norms.0.scale).
+
+With exp_avg_sq at inf, the AdamW update of forecast_query is exp_avg / sqrt(inf) = 0 from a step before 250 on: only
+the weight decay moves it. A gradient whose square is above the float32 maximum (about 1.8e19 or more) and whose
+value is not inf (exp_avg is finite) reached forecast_query in the first 250 steps.

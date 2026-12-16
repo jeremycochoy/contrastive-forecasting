@@ -1,0 +1,24 @@
+2026-12-12T20:15:53Z 23 pass (RTX 5090 2.03 steps/s; price <= 0.80, end 2 days, rel 0.97, 12 CPUs, CUDA 13, verified, not CN); full = price + 160 GB/h x download price; rank = steps/s / full
+  2.76 52002501  m151745 RTX 5090         California, US     price 0.734 dl 0.0000 full 0.734 down   746 cpu 12.0 vram  32 rel 0.998 days 14
+  2.53 58803892  m156115 RTX 5090         Taiwan, TW         price 0.593 dl 0.0013 full 0.802 down   528 cpu 14.0 vram  32 rel 0.996 days 199
+  2.13 62385677  m141821 RTX 5090         Germany, DE        price 0.535 dl 0.0026 full 0.951 down   692 cpu 48.0 vram  32 rel 0.991 days 18
+  1.90 58270312  m141914 RTX 5090         Thailand, TH       price 0.653 dl 0.0026 full 1.070 down   818 cpu 32.0 vram  32 rel 0.997 days 49
+  1.83 65021879  m149883 RTX 5090         British Columbia,  price 0.681 dl 0.0027 full 1.108 down  1439 cpu 24.0 vram  32 rel 0.998 days 9
+  1.83 51107253  m151031 RTX 5090         Florida, US        price 0.695 dl 0.0026 full 1.112 down  4775 cpu 32.0 vram  32 rel 0.995 days 109
+  1.76 62871758  m156755 RTX 5090         Thailand, TH       price 0.735 dl 0.0026 full 1.151 down   900 cpu 12.0 vram  32 rel 0.972 days 60
+  1.35 45089947  m144253 RTX 5090         Bulgaria, BG       price 0.668 dl 0.0052 full 1.500 down  1962 cpu 14.2 vram  32 rel 0.992 days 30
+  1.01 64254597  m145920 RTX 5090         Italy, IT          price 0.751 dl 0.0078 full 2.001 down   894 cpu 64.0 vram  32 rel 0.986 days 727
+  0.95 26371150  m12031  RTX 5090         Spain, ES          price 0.670 dl 0.0091 full 2.128 down  7261 cpu 32.0 vram  32 rel 0.999 days 65
+  0.80 61199896  m114286 RTX 5090         California, US     price 0.617 dl 0.0120 full 2.537 down 17454 cpu 48.0 vram  32 rel 0.999 days 8
+  0.76 64578622  m152897 RTX 5090         California, US     price 0.601 dl 0.0130 full 2.684 down  1704 cpu 32.0 vram  32 rel 0.989 days 26
+  0.74 62589527  m54454  RTX 5090         Illinois, US       price 0.670 dl 0.0130 full 2.754 down  1294 cpu 16.0 vram  32 rel 0.996 days 14
+  0.63 64535364  m160192 RTX 5090         Georgia, US        price 0.735 dl 0.0156 full 3.235 down  6726 cpu 16.0 vram  32 rel 0.975 days 20
+  0.59 64109473  m153483 RTX 5090         France, FR         price 0.735 dl 0.0169 full 3.443 down  2152 cpu 32.0 vram  32 rel 0.996 days 23
+  0.40 63939107  m149357 RTX 5090         France, FR         price 0.669 dl 0.0273 full 5.044 down   935 cpu 12.0 vram  32 rel 0.991 days 9
+  0.34 64614834  m150095 RTX 5090         Denmark, DK        price 0.749 dl 0.0326 full 5.957 down  4339 cpu 32.0 vram  32 rel 0.997 days 79
+  0.34 64614802  m152598 RTX 5090         Denmark, DK        price 0.749 dl 0.0326 full 5.957 down  4019 cpu 32.0 vram  32 rel 0.988 days 79
+  0.30 64264276  m140147 RTX 5090         Estonia, EE        price 0.590 dl 0.0391 full 6.840 down  1700 cpu 18.3 vram  32 rel 0.993 days 180
+  0.29 65395172  m155707 RTX 5090         South Africa, ZA   price 0.641 dl 0.0391 full 6.891 down   649 cpu 36.6 vram  32 rel 0.987 days 6
+  0.29 54316662  m148338 RTX 5090         Michigan, US       price 0.699 dl 0.0400 full 7.099 down 22342 cpu 89.6 vram  32 rel 0.992 days 10
+  0.23 65079583  m153841 RTX 5090         Denmark, DK        price 0.554 dl 0.0521 full 8.887 down  3999 cpu 32.0 vram  32 rel 0.994 days 19
+  0.23 65416001  m145373 RTX 5090         Vietnam, VN        price 0.569 dl 0.0521 full 8.902 down  7329 cpu 24.0 vram  32 rel 0.991 days 10

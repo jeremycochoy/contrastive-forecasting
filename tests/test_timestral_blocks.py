@@ -92,6 +92,103 @@ def test_the_masks_of_the_query_tokens():
     assert torch.equal(forecast[6:, :6], valid.expand(2, 6)) and torch.equal(forecast[6:, 6:], torch.ones(2, 2).tril() > 0)
 
 
+def streams(rows=12, T=40, K=6, seed=9, blank=False):
+    """(valid, anchor, active) of random rows: left padding of 0 to T patches, and forecast blocks of 1 to K patches.
+    The last 2 rows: the blocks of shifted_blocks, which start before patch 0, and a row of padding only. As with
+    --covariates, a block that reads no valid key is not active. ``blank``: the keys of each row stop at a random
+    patch, as the keys of a past covariate row in roll_out stop at its blank latents after the context. The keys of
+    row 1 are then the 2 patches before its last patch."""
+    g = torch.Generator().manual_seed(seed)
+    pads = torch.randint(0, T, (rows,), generator=g)
+    pads[0], pads[-1] = 0, T
+    valid = torch.arange(T)[None] >= pads[:, None]
+    anchor, active = TB.sample_blocks(torch.randint(1, T, (rows,), generator=g), T, K, g)
+    anchor[-2:], active[-2:] = TB.shifted_blocks(2, T, K, 2)
+    if blank:
+        valid &= torch.arange(T)[None] < torch.randint(0, T + 1, (rows, 1), generator=g)
+        valid[1] = (torch.arange(T) >= T - 3) & (torch.arange(T) < T - 1)
+    active[:-2] = TB.reading_queries(anchor[:-2], active[:-2], valid[:-2])
+    return valid, anchor, active
+
+
+def interval_keys(iv):
+    """[N, S, S]: True where token i reads key j in the Intervals ``iv``: the context keys first .. c_end_i - 1, then
+    the keys start_i .. i of its stream. kernels.attention adds the 2 intervals, thus they share no key."""
+    S = iv.start.shape[1]
+    i, j = torch.arange(S)[None, :, None], torch.arange(S)[None, None, :]
+    context = (j >= iv.first[:, None, None]) & (j < iv.c_end[:, :, None])
+    own = (j >= iv.start[:, :, None]) & (j <= i)
+    assert not bool((context & own).any())
+    return context | own
+
+
+@pytest.mark.parametrize("blank", [False, True])
+@pytest.mark.parametrize("queries", [False, True])
+def test_the_intervals_are_those_of_the_masks(queries, blank):
+    """TB.intervals gives the keys of context_mask and of dhf_mask, and lag_mask reads them in the 2 forms. ``blank``:
+    the keys of a row stop before its last patch (streams)."""
+    valid, anchor, active = streams(blank=blank)
+    T = valid.shape[1]
+    mask = TB.dhf_mask(anchor, active, valid) if queries else TB.context_mask(valid)
+    iv = TB.intervals(valid, anchor, active) if queries else TB.intervals(valid)
+    S, n_ctx = mask.shape[-1], T if queries else None
+    assert torch.equal(interval_keys(iv), mask)
+    assert iv.n_ctx == T and bool((torch.arange(S)[None] - iv.start)[:, T:].lt(iv.reach).all())
+    for lag in (1, 2):
+        assert torch.equal(TB.lag_mask(iv, n_ctx, lag), TB.lag_mask(mask, n_ctx, lag))
+
+
+@pytest.mark.parametrize("blank", [False, True])
+@pytest.mark.parametrize("k", [1, 5])
+def test_the_intervals_of_a_forecast_block(k, blank):
+    """TB.forecast_intervals gives the keys of forecast_mask: the context mask, then k query tokens that read each valid
+    context key and the query tokens before them. lag_mask reads them in the 2 forms. ``blank``: the keys of a row stop
+    before its last patch (streams)."""
+    valid = streams(blank=blank)[0]
+    L = valid.shape[1]
+    mask, iv = TB.forecast_mask(valid, k), TB.forecast_intervals(valid, k)
+    assert torch.equal(interval_keys(iv), mask)
+    assert (iv.n_ctx, int(iv.reach)) == (L, k)
+    for lag in (1, 2):
+        assert torch.equal(TB.lag_mask(iv, L, lag), TB.lag_mask(mask, L, lag))
+
+
+def test_the_intervals_of_each_run_of_keys():
+    """Each run of keys in 6 patches: the keys of roll_out go from the first real patch of a row to its last patch, or
+    to the blank latents of a past covariate row after its context. TB.intervals and TB.forecast_intervals give the
+    keys of the masks, and lag_mask reads them in the 2 forms. With the keys [True, True, False] (the audit of the head
+    speed round, #513), each query token reads the keys 0 and 1."""
+    p = torch.arange(6)
+    valid = torch.stack([(p >= a) & (p < b) for a in range(7) for b in range(a, 7)])
+    for k in (0, 1, 4):
+        mask = TB.forecast_mask(valid, k) if k else TB.context_mask(valid)
+        iv = TB.forecast_intervals(valid, k) if k else TB.intervals(valid)
+        assert torch.equal(interval_keys(iv), mask)
+        for lag in (1, 2):
+            assert torch.equal(TB.lag_mask(iv, 6, lag), TB.lag_mask(mask, 6, lag))
+    keys = interval_keys(TB.forecast_intervals(torch.tensor([[True, True, False]]), 2))[0]
+    assert torch.equal(keys[3:, :3], torch.tensor([[True, True, False]] * 2))
+
+
+@pytest.mark.parametrize("flags", [{}, dict(qk_norm=True, attn_out_norm=True), dict(variate=True)])
+def test_the_outputs_of_the_queries_only(flags):
+    """With queries_only, a layer gives the outputs of the query tokens, and the gradients of these outputs."""
+    torch.manual_seed(10)
+    layer = TB.TimestralLayer(32, 2, dtype="fp32", **flags).train()
+    valid, anchor, active = streams(rows=4)
+    T = valid.shape[1]
+    rows = torch.tensor([0, 0, 1, 1])
+    series = TB.variate_mask(rows, torch.zeros(4), valid, T, active) if flags.get("variate") else None
+    cos, sin = TB.Rotary(16).tables(torch.arange(T).repeat(2))
+    x, weight = torch.randn(4, 2 * T, 32, requires_grad=True), torch.randn(4, T, 32)
+    out = []
+    for only in (False, True):
+        y = layer(x, TB.dhf_mask(anchor, active, valid), cos, sin, T, series, only)[:, 0 if only else T:]
+        out.append([y] + list(torch.autograd.grad((y * weight).sum(), [x, *layer.parameters()])))
+    for a, b in zip(*out):
+        assert float((b - a).norm()) <= 1e-5 * float(a.norm())
+
+
 def test_the_blocks_tile_the_patches_after_the_start():
     torch.manual_seed(3)
     start = torch.tensor([1, 4, 9])
@@ -136,25 +233,29 @@ def test_the_variate_attention_reads_its_own_row():
     torch.testing.assert_close(attn(x, None, cos, sin), attn.wO(v * attn.gate(x).sigmoid()))
 
 
+@pytest.mark.parametrize("variate", [False, True])
 @pytest.mark.parametrize("device", ["cpu", pytest.param("cuda", marks=pytest.mark.skipif(
     not torch.cuda.is_available(), reason="needs a GPU"))])
-def test_the_attention_runs_a_fused_kernel(device):
+def test_the_attention_runs_a_fused_kernel(device, variate):
     # The math kernel of scaled_dot_product_attention keeps the attention weights of each head in memory. A fused
     # kernel needs a stride of 1 on the head size, as q, k and v of Timestral have (layers.py, Attention._qkv). It gives
     # the output and the gradients of the math kernel: to 1e-5 of the largest value in fp32 on the CPU, and to 1e-2 in
     # bf16 on a GPU (the largest gap over 20 seeds: 1.1e-3 for the output, 2.5e-3 for the gradients).
+    # variate: also the variate attention of --covariates, with rows 0 and 1 in one series.
     torch.manual_seed(8)
-    layer = TB.TimestralLayer(128, 2).to(device).train()   # a head size of 64, as in run 1
+    layer = TB.TimestralLayer(128, 2, variate=variate).to(device).train()   # a head size of 64, as in run 1
     x = torch.randn(3, 24, 128, device=device, requires_grad=True)
     pad = torch.zeros(3, 24, dtype=torch.bool, device=device)
     pad[0, :5] = True
-    mask = TB.context_mask(TB.key_validity(pad))
+    valid = TB.key_validity(pad)
+    mask = TB.context_mask(valid)
+    series = TB.variate_mask(torch.tensor([0, 0, 1]).to(device), torch.zeros(3).to(device), valid) if variate else None
     cos, sin = TB.Rotary(64).to(device).tables(torch.arange(24))
 
     def run(backends):
         x.grad = None
         with sdpa_kernel(backends):
-            out = layer(x, mask, cos, sin)
+            out = layer(x, mask, cos, sin, variate_mask=series)
             out.square().mean().backward()
         return out.detach(), x.grad
 

@@ -1,0 +1,16 @@
+timestral_w4096_tau25_cw20_50k_resblock: resblock head, 6,699,872 parameters, 30000 steps of 256 windows of 4096 values
+[   500] loss=0.1757  lr=0.000249  3.52 steps/s  ETA 2.3h
+[  1000] loss=0.1790  lr=0.0005  4.57 steps/s  ETA 1.8h
+[  1500] loss=0.1788  lr=0.0005  4.52 steps/s  ETA 1.7h
+[  2000] loss=0.1602  lr=0.000499  4.58 steps/s  ETA 1.7h
+[  2500] loss=0.1780  lr=0.000497  4.55 steps/s  ETA 1.7h
+[  3000] loss=0.1682  lr=0.000495  4.56 steps/s  ETA 1.6h
+[  3500] loss=0.1584  lr=0.000492  4.53 steps/s  ETA 1.6h
+[  4000] loss=0.1653  lr=0.000488  4.58 steps/s  ETA 1.6h
+[  4500] loss=0.1732  lr=0.000484  4.58 steps/s  ETA 1.5h
+[  5000] loss=0.1663  lr=0.000479  4.54 steps/s  ETA 1.5h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_50k_resblock_5k.pth
+[  5500] loss=0.1701  lr=0.000474  4.58 steps/s  ETA 1.5h
+[  6000] loss=0.1629  lr=0.000468  4.56 steps/s  ETA 1.5h
+[  6500] loss=0.1681  lr=0.000461  4.58 steps/s  ETA 1.4h
+[  7000] loss=0.1614  lr=0.000454  4.58 steps/s  ETA 1.4h

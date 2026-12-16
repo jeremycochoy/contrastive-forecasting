@@ -1,0 +1,33 @@
+The resume of timestral_w4096_align_cov_rep1c (cf#513) on cf-513r, 2026-12-12
+
+The order: the user, 2026-12-12 20:00:59 UTC: "Please continue the l align weight 1 constant positive OK?" The
+orchestrator brief run_align_cov_resume_brief.md gives the box, the stops and the checks. The run (L_align with
+covariates, L_rep weight 1 and a constant positive) stopped after its 80k save on 2026-12-11.
+
+Box: cf-513r, vast.ai instance 65512521 (machine 151745), 1 x RTX 5090 with 32,607 MiB, California. 0.734 USD/h,
+  download 0 USD/GB, verified, reliability 0.998, end date 14 days ahead, 11.52 CPUs (cgroup quota), 62 GB RAM. The
+  first rank of steps/s per full USD/h after the first box (search_perdollar_cf-513r_2015.log).
+The first box (machine 155954, California, 0.483 USD/h) gave 1.6 MB/s from the Hub (gate 80 MB/s): destroyed after 11
+  minutes, 0.10 USD (destroy_cf-513r_65510901.log).
+Setup: setup_box.sh (code_8b6a790b md5 75333e43bd7c9ab6e413093394931580, the md5 of its snapshot; run folder md5
+  match, no Hugging Face token in a login environment, the HF cache or the run folders). Speed gate: 109.9 MB/s at
+  20:21 UTC, 108.6 MB/s at 20:54 UTC (gate 80, hub_rate_cf-513r.log). One rsync of the code copy stood still for 13
+  minutes and was stopped by PID; setup_box.sh copied the rest and its md5 check passed.
+Hub token: the agent-account token in /root/.cf513_hf_token, mode 600, owner root (token_cf-513r.log).
+The resume source: the 80k pair of S3, copied to the box with the ETag check (seed_pair_80k_cf-513r.log). md5 on the
+  box: cca06b377510a7bc8c41cf934a58195b and d0a04616dadb795100e2c3cdc10efadd, the same as s3_pair_check_80k.txt.
+  The pair loads: step 80,000, 16,320,000 real windows, 2,080,000 synthetic rows, all values finite.
+Command: run.sh <the 80k save>, which adds --resume. The FLAGS of run.env are those of the first start, with
+  --steps 166000 and --covariates. The trainer writes the files <run>_r2_*. STOP_K 166, stops 100, 125, 150 and 166.
+Start: 2026-12-12 20:46:49 UTC (logs_cf-513r/supervise.log). The first 200 steps ran at 0.55 steps/s with the compile and
+  cold Hub reads (6.9 MB/s, GPU use 26 % at 20:53 UTC). From step 80,600 on: 2.51 steps/s (398 ms a step), 16,244
+  MiB. The first part of the run: 2.5 steps/s with no head, about 1.3 beside a head.
+Generators: the optimizer file restores the step, the stream position and the CPU generators. The GPU generator starts
+  again from the seed.
+Resume check (resume_check.txt): step 80,001 follows step 80,000, and the row counters go on. At step 80,001 ema_tau and
+  the learning rate (0.001) equal the schedule of --steps 166000. The loss of steps 80,001 to 80,500 stays in the
+  spread of steps 79,000 to 80,000 (43.24 to 55.37) at 498 of 500 steps. Steps 80,080 and 80,124 are 0.42 and 0.36
+  above its maximum. The means: 48.12 after the resume, 47.79 before. No value is non-finite.
+S3: the puller copies the backbone of each save, the optimizer files of 100k, 125k, 150k, 166k and of the newest save
+  (--keep-optimizer 10,25,50,75,80,100,125,150,166). The optimizer files of 10k to 80k stay. The puller never writes to
+  an S3 key that holds an object.

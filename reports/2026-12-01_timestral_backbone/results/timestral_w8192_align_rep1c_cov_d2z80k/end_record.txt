@@ -1,0 +1,26 @@
+The end of timestral_w8192_align_rep1c_cov_d2z80k (cf#513, the second stage with L_rep), 2026-12-15
+
+The trainer: step 80,000 (the end of its D2Z schedule) at 01:32:08 UTC on cf-513u (vast 65826754), loss 47.70, learning
+  rate 0, exit code 0. It wrote the 80k pair and the 2 _final files 4 s before stop_at.sh sent its SIGTERM.
+The stops (B4, 97 configs, full context of 8,192 values, GM-MASE / GM-CRPS; stop_<k>k.md):
+
+| Stop | Full context | Context 1,024 | Head box | Head and score code |
+|---|---|---|---|---|
+| 10k | 0.8109 / 0.5538 | 0.8619 / 0.5927 | cf-513t (RTX 3090 Ti, the Hub stream) | fa01ce5e |
+| 20k | 0.8225 / 0.5598 | 0.8645 / 0.5918 | cf-513ab (RTX 5090, local copy) | fa01ce5e |
+| 40k | 0.8085 / 0.5535 | 0.8512 / 0.5815 | cf-513ab | fa01ce5e |
+| 60k | 0.8211 / 0.5640 | 0.8606 / 0.5862 | cf-513ac | 04a7ce72 |
+| 80k | 0.8277 / 0.5656 | 0.8544 / 0.5835 | cf-513u (its own box, after the trainer) | 04a7ce72 |
+
+The best stop at the full context: 40k (0.8085). The 80k stop is 0.0192 above it, just above the noise threshold of
+  0.0186. Timestral arm 3 at 80k: 0.7675 / 0.5282.
+S3 (s3_complete_check.py --stops "10 20 40 60 80" --keep-optimizer "10 20 40 60 80"): COMPLETE, 26 of 26 files with
+  the bytes of the box (the 18 backbone saves, the optimizer files of the stops, the 2 _final files) and the 5 head
+  finals (elisa_logs/s3_complete_check_80k.txt).
+An incident: the runner copied the 2 _final files to S3 at 01:36 UTC. At 01:45:50 the cleanup of the puller
+  (s3_box_copy.py drop_older_optimizers) deleted <run>_final_optimizer.pth: it kept only the newest stop and the steps
+  of --keep-optimizer. The same happened to the run with no L_rep at 03:00:43. The runner stopped both trainer pullers
+  (03:10 UTC) and copied both files again at 03:11 (ETag = the box file). s3_box_copy.py now keeps each
+  <run>[_r<n>]_final_optimizer.pth (scripts/box/s3_box_copy.py).
+The box: cf-513u is idle since the end of its 80k head and scores (03:04 UTC), and waits for the destroy by the
+  orchestrator.

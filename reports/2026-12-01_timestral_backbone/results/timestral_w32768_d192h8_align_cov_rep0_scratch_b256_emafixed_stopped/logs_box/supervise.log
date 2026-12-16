@@ -1,0 +1,3 @@
+2026-12-16T10:31:59Z supervise: start 1 of 20: a new run
+2026-12-16T11:32:33Z runner: stopped on the order of the user (2026-12-16 ~11:35 UTC, through the orchestrator): supervise.sh and stop_at.sh at 11:32:08, then the trainer (EMA fixed)
+2026-12-16T11:35:07Z runner: the run folder timestral_w32768_d192h8_align_cov_rep0_scratch_b256_d2z80k gets the name timestral_w32768_d192h8_align_cov_rep0_scratch_b256_emafixed_stopped (the order of the user, about 11:35 UTC)

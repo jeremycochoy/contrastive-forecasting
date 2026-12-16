@@ -1,0 +1,14 @@
+2026-12-14T09:58:43Z S3 complete check of timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth after its end at the 75k save
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: S3 = the box for 22 of 22 files: 17 backbones (timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_0k.pth to timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_75k.pth), the optimizer files ['timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_10k_optimizer.pth', 'timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k_optimizer.pth', 'timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r3_50k_optimizer.pth', 'timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_75k_optimizer.pth'], 1 head finals (the elisa copies: same md5)
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: not in S3 by design, optimizer files of the other saves: 13
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: not in S3 by design, head files before the final (and head optimizer files): 13
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: S3 objects with no box file: ['timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k_resblock_final.pth', 'timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r3_50k_resblock_final.pth']
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: COMPLETE
+rc 0
+
+2026-12-14T14:30:24Z the head finals of the run in S3 (the heads of 25k, 50k and 75k trained on the head box cf-513t):
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_10k_resblock_final.pth: S3 26,826,464 bytes, ETag 486a5497c182e862ab035bc92b1049d3, elisa copy md5 equal: True
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k_resblock_final.pth: S3 26,826,635 bytes, ETag 75efaecaaee38e8eec20202648263be4, elisa copy md5 equal: True
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r3_50k_resblock_final.pth: S3 26,826,635 bytes, ETag a101685ff862e56d25870601325ea42c, elisa copy md5 equal: True
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r4_75k_resblock_final.pth: S3 26,826,635 bytes, ETag 48aef31b6a88a74b27b3c825fe3e29e2, elisa copy md5 equal: True
+head finals in S3: 4

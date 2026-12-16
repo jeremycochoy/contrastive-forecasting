@@ -1,0 +1,16 @@
+timestral_w4096_tau25_cw20_matched_norep_dk025 (start of 2026-12-10 13:07:50 UTC on cf-513k, RTX 5090, old token, code 3ca9ebd8), the first 1093 logged steps
+ema_tau: step 1 0.9999500003012048, step 1093 0.9999503292168674; distinct values over these steps: 1093 (0.9999500003012048 .. 0.9999503292168674)
+largest |loss - (20 x l_joint + 0.025 x sigreg_e + 0.25 x sigreg_h)|: 4.31e-05
+largest |l_joint - (l_floor + gap_forecast + gap_latent + gap_negatives)|: 4.94e-06
+largest |gap_latent|: 0 (0 with --representation-pair false)
+non-finite values in 10 columns: 0
+cos_forecast  min -0.045569, max 0.650053, step 1 -0.0455692, last 0.609884
+cos_latent    min 0.192207, max 0.976412, step 1 0.974694, last 0.249477
+step 1 against timestral_w4096_tau25_cw20_matched_norep (the control: the same command with no DropKey, on an RTX 4090; the same seed and data):
+  equal at step 1: gap_latent, l_floor, ema_tau
+  different at step 1: loss (this run 342.4154052734375, timestral_w4096_tau25_cw20_matched_norep 342.60076904296875); l_joint (this run 16.9453125, timestral_w4096_tau25_cw20_matched_norep 16.94820213317871); cos_forecast (this run -0.045569151639938354, timestral_w4096_tau25_cw20_matched_norep -0.04878683015704155); cos_latent (this run 0.9746937155723572, timestral_w4096_tau25_cw20_matched_norep 0.99998939037323); gap_forecast (this run 0.4182276725769043, timestral_w4096_tau25_cw20_matched_norep 0.4195147454738617); gap_negatives (this run 0.03870633989572525, timestral_w4096_tau25_cw20_matched_norep 0.04031025245785713); sigreg_e (this run 60.485347747802734, timestral_w4096_tau25_cw20_matched_norep 60.497802734375); sigreg_h (this run 7.988028526306152, timestral_w4096_tau25_cw20_matched_norep 8.497095108032227)
+step-1 losses: loss 342.4154052734375, l_joint 16.9453125, sigreg_e 60.485347747802734, sigreg_h 7.988028526306152
+largest |negatives_f + negatives_h - (l_floor + gap_negatives)|: 3.67e-06
+k_f and k_h: step 1 10864362.0 and 10864362.0; rows with a relative difference above 1e-6: 0 of 1093 (largest 0)
+l_floor at step 1: this run 16.488378524780273, timestral_w4096_tau25_cw20_matched_norep 16.488378524780273, difference 0.0000 (log 2 = 0.6931)
+data rows (hf_rows_consumed, synth_rows_consumed, mixup_applied) equal to the control at 1093 of 1093 logged steps

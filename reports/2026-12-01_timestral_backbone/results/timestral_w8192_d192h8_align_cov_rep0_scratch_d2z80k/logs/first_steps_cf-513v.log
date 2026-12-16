@@ -1,0 +1,4 @@
+first batch: 179 target rows, 33 past covariate rows, 0 padding rows of the 212 GiftEvalPretrain rows
+[    200] loss=77.4795  lr=2e-05  0.39 steps/s  step=2571ms  ETA 57.0h
+  -> saved checkpoints/timestral_w8192_align_cov_rep0_scratch_d2z80k_0k.pth
+[    400] loss=55.4612  lr=4e-05  0.70 steps/s  step=1427ms  ETA 31.6h

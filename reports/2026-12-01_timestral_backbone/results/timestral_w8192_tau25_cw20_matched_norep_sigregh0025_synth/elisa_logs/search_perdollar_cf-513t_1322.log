@@ -1,0 +1,24 @@
+2026-12-13T13:22:23Z 23 pass (RTX 4090 3.40 steps/s; price <= 0.55, end 4 days, rel 0.97, 11 CPUs, CUDA 13, verified, not CN); full = price + 300 GB/h x download price; rank = steps/s / full
+  3.01 61536394  m95005  RTX 4090         Poland, PL         price 0.349 dl 0.0026 full 1.130 down  1361 cpu 24.0 vram  24 rel 0.995 days 6
+  2.81 64532380  m138228 RTX 4090         Malaysia, MY       price 0.428 dl 0.0026 full 1.209 down   938 cpu 18.3 vram  24 rel 0.995 days 25
+  2.75 64881718  m12007  RTX 4090         Nevada, US         price 0.455 dl 0.0026 full 1.236 down   750 cpu 12.0 vram  24 rel 0.989 days 10
+  2.61 50569796  m67872  RTX 4090         United Kingdom, GB price 0.524 dl 0.0026 full 1.305 down  7076 cpu 37.3 vram  24 rel 0.998 days 108
+  2.11 62371030  m155482 RTX 4090         The Netherlands, N price 0.441 dl 0.0039 full 1.613 down  1278 cpu 32.0 vram  24 rel 0.995 days 275
+  2.11 64935810  m159940 RTX 4090         The Netherlands, N price 0.442 dl 0.0039 full 1.614 down  1450 cpu 32.0 vram  24 rel 0.981 days 298
+  2.04 62745666  m10447  RTX 4090         Pennsylvania, US   price 0.494 dl 0.0039 full 1.666 down  1809 cpu 32.0 vram  24 rel 0.995 days 18
+  1.68 65383083  m71063  RTX 4090         Washington, US     price 0.429 dl 0.0053 full 2.029 down  3697 cpu 24.0 vram  24 rel 0.999 days 26
+  1.64 51840654  m151645 RTX 4090         Quebec, CA         price 0.469 dl 0.0053 full 2.069 down   930 cpu 18.0 vram  24 rel 0.998 days 90
+  1.62 64461152  m33069  RTX 4090         Texas, US          price 0.536 dl 0.0052 full 2.099 down  3915 cpu 19.2 vram  24 rel 0.996 days 107
+  1.04 57025662  m152357 RTX 4090         Romania, RO        price 0.536 dl 0.0091 full 3.270 down  5722 cpu 24.0 vram  24 rel 0.996 days 18
+  1.03 56610349  m150091 RTX 4090         Romania, RO        price 0.536 dl 0.0093 full 3.317 down  6920 cpu 32.0 vram  24 rel 0.993 days 18
+  0.93 12239070  m26385  RTX 4090         Utah, US           price 0.522 dl 0.0104 full 3.647 down  6931 cpu 32.0 vram  24 rel 0.997 days 21
+  0.77 56141043  m9624   RTX 4090         Quebec, CA         price 0.482 dl 0.0130 full 4.388 down   749 cpu 32.0 vram  24 rel 0.987 days 31
+  0.77 50078664  m150084 RTX 4090         Argentina, AR      price 0.521 dl 0.0130 full 4.428 down   677 cpu 12.0 vram  24 rel 0.998 days 14
+  0.77 65236403  m3358   RTX 4090         Norway, NO         price 0.439 dl 0.0133 full 4.439 down   873 cpu 16.0 vram  24 rel 0.999 days 14
+  0.77 65236135  m8328   RTX 4090         Norway, NO         price 0.439 dl 0.0133 full 4.439 down   908 cpu 18.3 vram  24 rel 0.997 days 14
+  0.67 63501217  m158919 RTX 4090         California, US     price 0.366 dl 0.0156 full 5.054 down   624 cpu 32.0 vram  48 rel 0.985 days 19
+  0.56 62918707  m159270 RTX 4090         Wyoming, US        price 0.455 dl 0.0187 full 6.055 down   801 cpu 16.0 vram  24 rel 0.988 days 27
+  0.41 60371095  m138015 RTX 4090         Taiwan, TW         price 0.481 dl 0.0260 full 8.294 down   919 cpu 12.0 vram  24 rel 0.999 days 137
+  0.38 41247176  m12492  RTX 4090         Texas, US          price 0.442 dl 0.0286 full 9.035 down  5951 cpu 16.0 vram  24 rel 0.997 days 19
+  0.28 60685645  m57182  RTX 4090         Estonia, EE        price 0.430 dl 0.0391 full 12.149 down  3642 cpu 32.0 vram  24 rel 0.994 days 366
+  0.21 62537744  m45486  RTX 4090         Denmark, DK        price 0.394 dl 0.0521 full 16.019 down  2257 cpu 32.0 vram  24 rel 0.993 days 18

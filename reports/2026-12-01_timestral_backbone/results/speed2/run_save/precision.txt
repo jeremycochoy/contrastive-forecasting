@@ -1,0 +1,33 @@
+# Round 3 of the speed changes (#513): the series negatives on a save of the running run, the CPU of elisa (no GPU).
+# The saves of S3 (md5 = ETag): timestral_w8192_align_rep1c_cov_d2z80k_10k.pth (6611d8b51b95f1578971330579b8dd8d),
+# and the 5k save (1e6992f84b05ef0485dde661bc79c1b3) for the last 3 lines. torch 2.8.0, Triton 3.4.0 (interpreter).
+# W=<a folder with batches_real.pt>, COMMON="--code <the repository> --old <the code of a83d6312> --work $W --save <save>"
+# TRITON_INTERPRET=1 CUDA_VISIBLE_DEVICES= python3 run_save_precision.py $COMMON --rows 0 --batches 0,1,2,3 --out cosines.json
+# TRITON_INTERPRET=1 CUDA_VISIBLE_DEVICES= python3 run_save_precision.py $COMMON --rows 16 --cosine-rows 0 --batches <i> --out rows16_b<i>.json
+# TRITON_INTERPRET=1 CUDA_VISIBLE_DEVICES= python3 run_save_precision.py $COMMON --rows 8 --cosine-rows 0 --batches 0 --out rows8_b0.json
+# python3 run_save_precision.py --code x --old x --work x --save x --table <the json files>
+# The errors are relative L2 errors against float64. "to the weights": all the gradients of the weights, as gate 2.
+batch rows | cosines: mean, 99th percentile, largest | L_rep: value, gradient to h, to the weights | total: gradient to the weights
+    0  256 | -0.0002 +0.2192 +0.9318 (8.15e+09 pairs)
+    1  256 | +0.0007 +0.2302 +0.9206 (9.61e+09 pairs)
+    2  256 | +0.0001 +0.2230 +0.9297 (8.86e+09 pairs)
+    3  256 | -0.0002 +0.2209 +0.9306 (6.83e+09 pairs)
+    0   16 | float16 | 1.5e-09 9.78e-05 1.95e-05 | 8.06e-08
+    0   16 | tf32    | 8.1e-07 6.66e-04 6.58e-04 | 2.71e-06
+    0   16 | float16 / TF32: gradient to h 0.147, L_rep 0.030, total 0.030. |grad L_rep| / |grad total| = 4.12e-03
+    1   16 | float16 | 1.1e-08 1.62e-04 3.36e-05 | 9.38e-08
+    1   16 | tf32    | 4.2e-07 6.34e-04 6.02e-04 | 1.68e-06
+    1   16 | float16 / TF32: gradient to h 0.255, L_rep 0.056, total 0.056. |grad L_rep| / |grad total| = 2.80e-03
+    2   16 | float16 | 1.7e-08 1.27e-04 2.50e-05 | 8.54e-08
+    2   16 | tf32    | 3.4e-07 6.52e-04 6.35e-04 | 2.17e-06
+    2   16 | float16 / TF32: gradient to h 0.195, L_rep 0.039, total 0.039. |grad L_rep| / |grad total| = 3.42e-03
+    3   16 | float16 | 4.4e-08 1.39e-04 2.39e-05 | 1.29e-07
+    3   16 | tf32    | 3.6e-07 6.28e-04 5.09e-04 | 2.74e-06
+    3   16 | float16 / TF32: gradient to h 0.221, L_rep 0.047, total 0.047. |grad L_rep| / |grad total| = 5.37e-03
+    0    8 | float16 | 2.2e-08 1.16e-04 2.54e-05 | 1.25e-07
+    0    8 | tf32    | 9.1e-07 6.13e-04 5.86e-04 | 2.87e-06
+    0    8 | float16 / TF32: gradient to h 0.189, L_rep 0.043, total 0.043. |grad L_rep| / |grad total| = 4.90e-03
+    0   16 | +0.0030 +0.2594 +0.7673 (5.15e+07 pairs)
+    0    8 | float16 | 5.1e-08 1.03e-04 2.06e-05 | 1.26e-07
+    0    8 | tf32    | 9.8e-07 6.14e-04 5.87e-04 | 3.60e-06
+    0    8 | float16 / TF32: gradient to h 0.168, L_rep 0.035, total 0.035. |grad L_rep| / |grad total| = 6.13e-03

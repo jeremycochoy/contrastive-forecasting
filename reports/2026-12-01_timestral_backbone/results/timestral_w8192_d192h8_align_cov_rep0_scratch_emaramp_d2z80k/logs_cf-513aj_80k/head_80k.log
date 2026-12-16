@@ -1,0 +1,35 @@
+timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k_80k_resblock: resblock head, 4,196,320 parameters, 15000 steps of 256 windows of 8192 values, schedule linear
+[   500] loss=0.1552  lr=0.000249  11.51 steps/s  ETA 0.3h
+[  1000] loss=0.1493  lr=0.0005  12.45 steps/s  ETA 0.3h
+[  1500] loss=0.1652  lr=0.000482  12.37 steps/s  ETA 0.3h
+[  2000] loss=0.1616  lr=0.000464  12.40 steps/s  ETA 0.3h
+[  2500] loss=0.1472  lr=0.000446  12.40 steps/s  ETA 0.3h
+[  3000] loss=0.1611  lr=0.000429  12.34 steps/s  ETA 0.3h
+[  3500] loss=0.1491  lr=0.000411  12.43 steps/s  ETA 0.3h
+[  4000] loss=0.1443  lr=0.000393  12.36 steps/s  ETA 0.2h
+[  4500] loss=0.1574  lr=0.000375  12.42 steps/s  ETA 0.2h
+[  5000] loss=0.1432  lr=0.000357  12.49 steps/s  ETA 0.2h
+  -> saved checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k_80k_resblock_5k.pth
+[  5500] loss=0.1462  lr=0.000339  12.37 steps/s  ETA 0.2h
+[  6000] loss=0.1574  lr=0.000321  12.40 steps/s  ETA 0.2h
+[  6500] loss=0.1582  lr=0.000304  12.39 steps/s  ETA 0.2h
+[  7000] loss=0.1584  lr=0.000286  11.44 steps/s  ETA 0.2h
+[  7500] loss=0.1328  lr=0.000268  10.35 steps/s  ETA 0.2h
+[  8000] loss=0.1583  lr=0.00025  10.63 steps/s  ETA 0.2h
+[  8500] loss=0.1501  lr=0.000232  10.50 steps/s  ETA 0.2h
+[  9000] loss=0.1566  lr=0.000214  10.77 steps/s  ETA 0.2h
+[  9500] loss=0.1511  lr=0.000196  12.42 steps/s  ETA 0.1h
+[ 10000] loss=0.1602  lr=0.000179  12.40 steps/s  ETA 0.1h
+  -> saved checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k_80k_resblock_10k.pth
+[ 10500] loss=0.1574  lr=0.000161  12.45 steps/s  ETA 0.1h
+[ 11000] loss=0.1799  lr=0.000143  12.36 steps/s  ETA 0.1h
+[ 11500] loss=0.1470  lr=0.000125  12.35 steps/s  ETA 0.1h
+[ 12000] loss=0.1414  lr=0.000107  12.38 steps/s  ETA 0.1h
+[ 12500] loss=0.1451  lr=8.93e-05  12.45 steps/s  ETA 0.1h
+[ 13000] loss=0.1473  lr=7.15e-05  12.38 steps/s  ETA 0.0h
+[ 13500] loss=0.1521  lr=5.36e-05  12.43 steps/s  ETA 0.0h
+[ 14000] loss=0.1372  lr=3.57e-05  12.38 steps/s  ETA 0.0h
+[ 14500] loss=0.1429  lr=1.79e-05  12.37 steps/s  ETA 0.0h
+[ 15000] loss=0.1564  lr=3.57e-08  12.39 steps/s  ETA 0.0h
+  -> saved checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k_80k_resblock_15k.pth
+  -> saved checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k_80k_resblock_final.pth

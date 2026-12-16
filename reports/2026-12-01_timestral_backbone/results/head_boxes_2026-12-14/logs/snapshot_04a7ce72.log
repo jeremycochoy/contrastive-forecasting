@@ -1,0 +1,11 @@
+2026-12-14T22:51:53Z /home/jupyter/cf_runs/cf-513/code_04a7ce72: commit 04a7ce7263589db0821281c37208646a5560569e (The head speed round 2: the multivariate mask and the text of gate 3 in checks.t)
+sparse rule: /* !/experiments/, git status clean, no experiments/
+md5 of the tree (8592 files, no .git, no __pycache__): 9abbebcd864cf64282374c17305ba027
+9187a6fa69fdc4991fea5b5e61634193  train.py
+de463b9a0c7eeeaa6374e9ee8854fec7  train_head.py
+cd228de265dd5be86fbcca75bf861d16  score.py
+04f167a27fd239c8d18b99722bddd776  data.py
+3191313f731ce1e5dfce8559359ba5e8  model.py
+fc5fcd866936cec1e5f029cfce081b6c  loss.py
+f88ed57fb67d8cf00c60d6231b9d296e  timestral_blocks.py
+74ea0d6b938bd24a2e568dbc348f0f69  gift_pretrain_index.json.gz

@@ -1,0 +1,15 @@
+2026-12-10T12:55:32Z 16 pass (dph <= 0.80, download <= 0.004, CUDA 13, end 2 days, rel 0.97, 12 CPUs, not CN); eff = dph + 160 GB/h x download price
+ 63193053 m10397  4090 Bulgaria, BG         dph 0.508 dl$/GB 0.0000 eff 0.510 down    557 cpu 12.0 ram   47 rel 0.995 days 30
+ 47419019 m147118 5090 Washington, US       dph 0.762 dl$/GB 0.0001 eff 0.783 down   7579 cpu 12.0 ram   94 rel 0.997 days 16
+ 64345115 m137639 4090 California, US       dph 0.375 dl$/GB 0.0026 eff 0.791 down    804 cpu 24.0 ram   31 rel 0.996 days 27
+ 62521391 m158101 4090 Bulgaria, BG         dph 0.401 dl$/GB 0.0026 eff 0.818 down    921 cpu 14.2 ram   56 rel 0.993 days 30
+ 58575190 m147704 4090 British Columbia, CA dph 0.414 dl$/GB 0.0026 eff 0.831 down    885 cpu 16.0 ram   63 rel 0.997 days 14
+ 64532389 m138228 4090 Malaysia, MY         dph 0.428 dl$/GB 0.0026 eff 0.845 down    922 cpu 18.3 ram   72 rel 0.994 days 28
+ 58807781 m49372  4090 Brazil, BR           dph 0.445 dl$/GB 0.0026 eff 0.862 down   1627 cpu 12.0 ram   62 rel 0.980 days 30
+ 62735064 m22079  4090 Spain, ES            dph 0.468 dl$/GB 0.0026 eff 0.885 down   2349 cpu 20.0 ram   62 rel 0.997 days 16
+ 62177629 m27999  4090 Finland, FI          dph 0.536 dl$/GB 0.0026 eff 0.952 down   8387 cpu 28.4 ram   56 rel 0.979 days 30
+ 64768281 m30512  4090 Bulgaria, BG         dph 0.601 dl$/GB 0.0026 eff 1.018 down   1584 cpu 14.2 ram   56 rel 0.996 days 21
+ 30950580 m51615  4090 The Netherlands, NL  dph 0.441 dl$/GB 0.0039 eff 1.066 down   1619 cpu 32.0 ram   94 rel 0.995 days 234
+ 32131254 m51603  4090 The Netherlands, NL  dph 0.441 dl$/GB 0.0039 eff 1.066 down   1365 cpu 32.0 ram   63 rel 0.993 days 234
+ 62371021 m155482 4090 The Netherlands, NL  dph 0.468 dl$/GB 0.0039 eff 1.093 down   1523 cpu 32.0 ram  126 rel 0.991 days 278
+ 62745666 m10447  4090 Pennsylvania, US     dph 0.494 dl$/GB 0.0039 eff 1.119 down   1818 cpu 32.0 ram  126 rel 0.995 days 21

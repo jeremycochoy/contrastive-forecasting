@@ -1,0 +1,44 @@
+2026-12-13T13:24:30Z trainer_alone: stopped by PID 32550: bash pause_loop.sh
+2026-12-13T13:24:31Z trainer_alone: stopped by PID 78597: bash follow_heads.sh
+2026-12-13T13:24:32Z trainer_alone: stopped by PID 78614: bash follow_heads.sh
+2026-12-13T13:24:33Z trainer_alone: stopped by PID 78618: bash follow_heads.sh
+2026-12-13T13:24:34Z trainer_alone: stopped by PID 78619: python3 /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/head_l
+2026-12-13T13:24:35Z trainer_alone: stopped by PID 11372: bash score_loop.sh
+[  7000] loss=0.1924  lr=0.000454  0.93 steps/s  ETA 6.9h
+2026-12-13T13:24:36Z trainer_alone: the partial head of 25k is in heads/partial_25k/
+2026-12-13T13:24:36Z trainer_alone: the partial head of 25k is in heads/partial_25k/
+2026-12-13T13:24:36Z stop_loop: start: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth, stops 50 75 160 240 320, the trainer waits for a decision at: 75
+2026-12-13T13:24:36Z stop_loop: 50k: the trainer runs to its save of 50k
+2026-12-13T13:24:37Z supervise: start 1 of 20: resume from /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k.pth (step 25000)
+2026-12-13T13:24:36Z stop_at: waiting for the 50k save of timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth
+resumed /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k.pth at step 25000
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r3: 17,990,475 parameters, 320000 steps of 0 real + 4 forked ARMA + 126 composite + 126 crossfade + 0 triplet rows of 8192 values, loss contr
+  84722      75 bash stop_loop.sh
+  84734      75 bash supervise.sh
+  84740      75 bash stop_at.sh
+  84840      75 python3 /workspace/cf513/code_5642826f/train.py --arch timestral --query-tokens --window 8192 --loss con
+heads:
+total 16
+drwxr-xr-x 5 root root   79 Dec 13 13:24 .
+drwxrwxr-x 7 1000 1000 4096 Dec 13 13:24 ..
+-rw-r--r-- 1 root root  341 Dec 13 05:39 10k.done
+drwxr-xr-x 2 root root 4096 Dec 13 13:24 checkpoints
+drwxr-xr-x 2 root root  116 Dec 13 01:19 partial_10k
+drwxr-xr-x 2 root root 4096 Dec 13 13:24 partial_25k
+
+heads/partial_10k:
+total 68
+drwxr-xr-x 2 root root   116 Dec 13 01:19 .
+drwxr-xr-x 5 root root    79 Dec 13 13:24 ..
+-rw-r--r-- 1 root root  1264 Dec 13 01:17 head_10k.log
+-rw-r--r-- 1 root root 63860 Dec 13 01:17 timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_10k_resblock_losses.csv
+
+heads/partial_25k:
+total 78844
+drwxr-xr-x 2 root root     4096 Dec 13 13:24 .
+drwxr-xr-x 5 root root       79 Dec 13 13:24 ..
+-rw-r--r-- 1 root root     1142 Dec 13 13:23 head_25k.log
+-rw-r--r-- 1 root root 26826464 Dec 13 12:46 timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k_resblock_5k.pth
+-rw-r--r-- 1 root root 53663699 Dec 13 12:46 timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k_resblock_5k_optimizer.pth
+-rw-r--r-- 1 root root   230326 Dec 13 13:23 timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k_resblock_losses.csv
+29260 MiB, 100 %

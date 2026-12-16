@@ -1,0 +1,2 @@
+15:50:57 try 1: offer 65266279
+Error: Instance 65304050 did not reach 'running' (reason: timeout). Check with vastrun-status; clean up with vastrun-destroy 65304050 --force.

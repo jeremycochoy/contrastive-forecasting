@@ -1,0 +1,2 @@
+2026-12-16T14:29:20Z root@154.7.90.1 -p 41198: the default key failed, and the add with the vastrun-kit key did not fix it
+2026-12-16T14:30:24Z root@154.7.90.1 -p 41198 (cf-513aj): ~/.ssh/id_rsa is gone from elisa (a change on elisa about 14:20 UTC: a new ~/.ssh/id_ed25519), so the scripts of the box failed with publickey (14:29). The runner added ~/.ssh/id_ed25519.pub with the vastrun-kit key, removed the line of the old jupyter@elisa rsa key (backup authorized_keys.bak-20261216T1430Z on the box): the default key works (14:30:03)

@@ -1,0 +1,9 @@
+tokens read by the loss 0.508, active query tokens 0.671, values read by the loss 0.508
+tokens read by the loss 0.587, active query tokens 0.658, values read by the loss 0.587
+tokens read by the loss 0.582, active query tokens 0.652, values read by the loss 0.582
+tokens read by the loss 0.556, active query tokens 0.700, values read by the loss 0.556
+tokens read by the loss 0.567, active query tokens 0.679, values read by the loss 0.567
+tokens read by the loss 0.552, active query tokens 0.738, values read by the loss 0.552
+tokens read by the loss 0.718, active query tokens 0.809, values read by the loss 0.718
+tokens read by the loss 0.609, active query tokens 0.718, values read by the loss 0.609
+mean share of the tokens read by the loss: 0.5849485397338867

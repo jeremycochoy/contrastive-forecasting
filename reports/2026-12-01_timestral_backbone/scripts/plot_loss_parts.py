@@ -2,15 +2,16 @@
 
     python3 plot_loss_parts.py   # from reports/2026-12-01_timestral_backbone/scripts/
 
-Top row: the 2 runs with blocks of 1 to 8 patches, results/run3 (L_align) and results/run4 (joint loss
+Top row: the 2 runs with blocks of 1 to 8 patches, results/run3 (L_align) and results/run4 (contrastive loss
 tau 0.3). Bottom row: the 2 runs with blocks of 1 to 32 patches on windows of 4,096 values, results/run5
-(L_align) and results/run6 (joint loss tau 0.3). Writes plots/loss_parts.png and
+(L_align) and results/run6 (contrastive loss tau 0.3). Writes plots/loss_parts.png and
 results/loss_parts_binned.csv (the values of the figure).
 
 A resume writes a new _rK file. The script joins the files by step: each earlier file keeps only the
 steps before the first step of the next file, so the kept steps are those of the save that each resume
-starts from. A thin vertical line marks the switch of runs 5 and 6 to the fast code (switch_step of
-results/run<N>/switch.txt). After the switch the run continues in its _r2 file.
+starts from. Runs 5 and 6 switch to the fast code at switch_step of results/run<N>/switch.txt and
+continue in their _r2 files. The figure has no line at the switch: the switch is an operational event,
+and no part changes at it.
 """
 import re
 from pathlib import Path
@@ -28,13 +29,13 @@ INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 # dataviz skill, on the pairs inside each panel: worst OKLab Delta E 9.9 (CVD) and 16.5 (normal vision).
 ALIGN = [("align", "40 × L_align", "#e34a7b"), ("sigreg_e", "SIGReg on e", "#00a0c8"),
          ("rep", "0.1 × L_rep", "#93a01f"), ("sigreg_h", "SIGReg on h", "#7ce0a3")]
-JOINT = [("joint", "4 × joint loss, tau 0.3", "#f9d60c"), ("sigreg_e", "SIGReg on e", "#00a0c8"),
+JOINT = [("joint", "4 × contrastive loss, tau 0.3", "#f9d60c"), ("sigreg_e", "SIGReg on e", "#00a0c8"),
          ("sigreg_h", "SIGReg on h", "#7ce0a3")]
 PANELS = [  # (results folder, file stem, loss, title, switch to the fast code)
     ("run3", "timestral_dhf8_align", "align", "L_align, horizons 1 to 8", False),
-    ("run4", "timestral_dhf8_tau03", "joint", "Joint loss tau 0.3, horizons 1 to 8", False),
+    ("run4", "timestral_dhf8_tau03", "joint", "Contrastive loss tau 0.3, horizons 1 to 8", False),
     ("run5", "timestral_w4096_align", "align", "L_align, horizons 1 to 32, window 4,096", True),
-    ("run6", "timestral_w4096_tau03", "joint", "Joint loss tau 0.3, horizons 1 to 32, window 4,096", True),
+    ("run6", "timestral_w4096_tau03", "joint", "Contrastive loss 4 / 1 / 1, tau 0.3,\nhorizons 1 to 32, window 4,096", True),
 ]
 
 
@@ -116,13 +117,12 @@ def panel(ax, binned, keys, title, last, switch):
 
 def main():
     done = []
-    for folder, stem, kind, name, switch in PANELS:
+    for folder, stem, kind, name, _switch in PANELS:
         binned, keys, last = parts(EXP / "results" / folder, stem, kind)
-        step = switch_step(EXP / "results" / folder, stem) if switch else None
-        done.append((folder, stem, binned, keys, last, name, step))
+        done.append((folder, stem, binned, keys, last, name, None))  # no line at the code switch
     last = max(d[4] for d in done)
     fig, axes = plt.subplots(2, 2, figsize=(12.6, 8.9))
-    fig.suptitle("Timestral backbone: the weighted parts of the training loss", x=0.01, ha="left", color=INK,
+    fig.suptitle("Weighted parts of the training loss, EMA ramp 0.99995 to 1", x=0.01, ha="left", color=INK,
                  fontsize=12.5)
     rows = []
     for ax, (folder, stem, binned, keys, end, name, step) in zip(axes.flat, done):
