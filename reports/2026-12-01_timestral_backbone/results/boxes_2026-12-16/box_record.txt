@@ -92,3 +92,9 @@ cf-513aj, the heads and scores (from 15:31 UTC)
              13 scores waited, and 2 GPUs score at one time. The old loop of each run stopped only between 2 scores.
   16:52:36   the phase-2 10k head resumed from its 10k head save on GPU 1 (p2x_resume_box.sh: the head run gets the name
              <save>_resblock_r2), the order of the user of about 11:40 UTC: "We can finish it out of curiousity".
+  17:10:43   the rep1c 80k head ended (GPU 0), the last head of the 2 EMA-ramp runs. Its 2 scores ran on GPU 0.
+  17:17:11   the phase-2 10k head ended (GPU 1). Its 3 scores: 17:18 to 17:42 UTC.
+  17:46-17:55  the final check (logs/cf-513aj_final_check.log): the heads of rep0 (20k to 80k), rep1c (40k, 80k) and phase 2
+             (10k) with their optimizer files in S3, the eval folders on elisa and in S3, s3_complete_check.py COMPLETE, the
+             small files in box_archive/cf-513aj_2026-12-16/. Tonk: state idle, the 2 bookings retracted. The orchestrator
+             destroys the box.
