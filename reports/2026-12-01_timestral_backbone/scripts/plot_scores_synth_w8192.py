@@ -25,11 +25,11 @@ OUT = EXP / "plots" / "scores_synth_w8192.png"
 SUMMARY = EXP / "results" / "timestral_synthetic8h_const_320k_summary.csv"
 
 SYNTH_HUE = "#0d0d73"
-SYNTH_RUN = "L_align, L_rep weight 1, constant positive,\nsynthetic rows only, window 8,192"
+SYNTH_RUN = "L_align, L_rep 1, no trivial positive,\nsynthetic rows only, window 8,192\nEMA fixed at 0.99995"
 SYNTH_LEVEL = "Timestral synthetic8h_const at 320k\n(the same synthetic mix)"
 CS_HUE = "#004400"
 CS_RUN = ("20 / 0.025 / 0.025, tau 2.5, matched negatives, no representation pair,\n"
-          "synthetic rows only, window 8,192")
+          "synthetic rows only, window 8,192\nEMA fixed at 0.99995")
 CS_155 = "155k: scored with a D2Z 15k head"
 
 

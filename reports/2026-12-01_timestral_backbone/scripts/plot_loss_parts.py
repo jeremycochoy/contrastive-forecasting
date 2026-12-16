@@ -122,7 +122,7 @@ def main():
         done.append((folder, stem, binned, keys, last, name, step))
     last = max(d[4] for d in done)
     fig, axes = plt.subplots(2, 2, figsize=(12.6, 8.9))
-    fig.suptitle("Timestral backbone: the weighted parts of the training loss", x=0.01, ha="left", color=INK,
+    fig.suptitle("Timestral backbone: the weighted parts of the training loss. Each run: EMA ramp 0.99995 to 1", x=0.01, ha="left", color=INK,
                  fontsize=12.5)
     rows = []
     for ax, (folder, stem, binned, keys, end, name, step) in zip(axes.flat, done):

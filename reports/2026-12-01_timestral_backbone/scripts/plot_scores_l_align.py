@@ -3,12 +3,15 @@
     python3 plot_scores_l_align.py   # from reports/2026-12-01_timestral_backbone/scripts/
 
 Writes plots/scores_l_align.png: 4 panels, all 97 configurations. The columns: GM-MASE and
-GM-CRPS. The rows: the full context of each run on top, the context of 1,024 values below. Each legend entry gives the facts
-of the run: the window, the rows, L_rep, the start point of the weights (from scratch or from a
-save), and the rate schedule with its warmup. The x axis counts the training steps from the random
-start: a run from a save continues the steps of the save that it starts from (80k), so the 10k stop
-of a second stage is at 90k, and the one scored stop of phase 2 of the width-192 run (its step
-80,000) is at 160k. The baseline: the Timestral run moirai_cov8h_d2z (value space, window 8,192, from
+GM-CRPS. The rows: the full context of each run on top, the context of 1,024 values below. Each legend
+entry starts with the teacher momentum of the run: "EMA ramp 0.99995 to 1" (--ema-schedule ramp, the
+default) or "EMA fixed at 0.99995" (--ema-schedule constant). Then it gives the facts of the run: the
+window, the rows, L_rep, the start point of the weights (from scratch or from a save), and the rate
+schedule with its warmup. Left legend: the runs with the EMA ramp. Right legend: the runs with the EMA
+fixed, the baseline and the 80k line. The x axis counts the training steps from the random start: a
+run from a save continues the steps of the save that it starts from (80k), so the 10k stop of a second
+stage is at 90k, and the 2 scored stops of phase 2 of the width-192 run (its steps 10,000 and 80,000)
+are at 90k and 160k. The baseline: the Timestral run moirai_cov8h_d2z (value space, window 8,192, from
 scratch, D2Z 80k), scored at the context of 8,192 values only
 (results/timestral_moirai_cov8h_d2z_terms.csv). The 2 Timestral-5M levels (context 8,192) are in
 the top panels only. Our scores: results/scores.csv and results/<run>/scores.csv.
@@ -27,41 +30,53 @@ WARM_D2Z = "rate: 10k warmup to 1e-3, then linear to 0 at 80k (D2Z)"
 REAL = "real rows + 10 % composite + 10 % crossfade"
 STAGE2_ROWS = "rows 206 real (covariates) / 8 ARMA / 19 composite / 23 crossfade (arm 3 shares)"
 D192H8_ROWS = "rows 212 real (covariates) / 8 ARMA / 16 composite / 20 crossfade (moirai_cov8h_d2z shares)"
-RUNS = [  # (run, scores file, offset of the steps (k), full-context decode, 1,024 decode, legend, hue, marker, hollow)
+EMA_RAMP = "EMA ramp 0.99995 to 1"    # --ema-schedule ramp (the default)
+EMA_FIXED = "EMA fixed at 0.99995"     # --ema-schedule constant
+NO_TRIVIAL = "L_rep 1, no trivial positive"  # --rep-weight 1 --rep-positive constant
+D192H8 = "width 192, 8 heads of 24, 6+6"
+RUNS = [  # (run, scores file, offset of the steps (k), full-context decode, 1,024 decode, legend, hue, marker, hollow, width)
     ("timestral_dhf8_align", "scores.csv", 0, "b4", "b4",
-     f"L_align, horizons 1 to 8, L_rep 0.1 · window 1,024 · {REAL}\nfrom scratch · {WARM_CONST} · EMA ramp",
-     "#9e9e9e", "o", False),
+     f"{EMA_RAMP} · L_align, horizons 1 to 8, L_rep 0.1 · window 1,024\n{REAL} · from scratch · {WARM_CONST}",
+     "#9e9e9e", "o", False, 1.5),
     ("timestral_query_align", "scores.csv", 0, "b4", "b4",
-     f"L_align, horizons 1 to 4, L_rep 0.1 · window 1,024 · {REAL}\nfrom scratch · {WARM_CONST} · EMA ramp",
-     "#555555", "s", False),
+     f"{EMA_RAMP} · L_align, horizons 1 to 4, L_rep 0.1 · window 1,024\n{REAL} · from scratch · {WARM_CONST}",
+     "#555555", "s", False, 1.5),
     ("timestral_w4096_align", "scores.csv", 0, "b4", "b4_c1024",
-     f"L_align, L_rep 0.1 · window 4,096 · {REAL}\nfrom scratch · {WARM_CONST} · EMA ramp",
-     "#1f77b4", "^", False),
+     f"{EMA_RAMP} · L_align, L_rep 0.1 · window 4,096\n{REAL} · from scratch · {WARM_CONST}",
+     "#1f77b4", "^", False, 1.5),
     ("timestral_w4096_align_cov_rep1c", "timestral_w4096_align_cov_rep1c/scores.csv", 0, "b4", "b4_c1024",
-     f"L_align, L_rep 1 · window 4,096 · {REAL}, covariates\nfrom scratch · {WARM_CONST} · EMA ramp",
-     "#0f8b8d", "v", False),
+     f"{EMA_RAMP} · L_align, {NO_TRIVIAL} · window 4,096 · covariates\n{REAL} · from scratch · {WARM_CONST}",
+     "#0f8b8d", "v", False, 1.5),
+    ("timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k",
+     "timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/scores.csv", 0, "b4", "b4_c1024",
+     f"{EMA_RAMP} · L_align, no L_rep · {D192H8} · window 8,192\n{D192H8_ROWS}\nfrom scratch · {WARM_D2Z}",
+     "#1b2a8a", "P", False, 2.2),
+    ("timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k",
+     "timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k/scores.csv", 0, "b4", "b4_c1024",
+     f"{EMA_RAMP} · L_align, {NO_TRIVIAL} · {D192H8} · window 8,192\n{D192H8_ROWS}\nfrom scratch · {WARM_D2Z}",
+     "#8a7a00", "h", False, 2.2),
     ("timestral_w8192_align_rep1c_synth", "timestral_w8192_align_rep1c_synth/scores.csv", 0, "b4", "b4_c1024",
-     "L_align, L_rep 1 · window 8,192 · synthetic rows only\n"
-     f"from scratch · {WARM_CONST} · EMA constant · its 80k save starts the 2 runs below",
-     "#c2187a", "o", True),
+     f"{EMA_FIXED} · L_align, {NO_TRIVIAL} · window 8,192 · synthetic rows only\n"
+     f"from scratch · {WARM_CONST} · its 80k save starts the 2 second stages",
+     "#c2187a", "o", True, 1.5),
     ("timestral_w8192_align_rep1c_cov_d2z80k", "timestral_w8192_align_rep1c_cov_d2z80k/scores.csv", 80, "b4",
-     "b4_c1024", f"L_align, L_rep 1 · window 8,192 · {STAGE2_ROWS}\n"
-     f"from the 80k save of the synthetic run · {WARM_D2Z} · EMA constant", "#c2187a", "o", False),
+     "b4_c1024", f"{EMA_FIXED} · L_align, {NO_TRIVIAL} · window 8,192\n{STAGE2_ROWS}\n"
+     f"from the 80k save of the synthetic run · {WARM_D2Z}", "#c2187a", "o", False, 1.5),
     ("timestral_w8192_align_cov_rep0_d2z80k", "timestral_w8192_align_cov_rep0_d2z80k/scores.csv", 80, "b4",
-     "b4_c1024", f"L_align, no L_rep · window 8,192 · {STAGE2_ROWS}\n"
-     f"from the 80k save of the synthetic run · {WARM_D2Z} · EMA constant", "#e8890c", "s", False),
+     "b4_c1024", f"{EMA_FIXED} · L_align, no L_rep · window 8,192\n{STAGE2_ROWS}\n"
+     f"from the 80k save of the synthetic run · {WARM_D2Z}", "#e8890c", "s", False, 1.5),
     ("timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k",
      "timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/scores.csv", 0, "b4", "b4_c1024",
-     f"L_align, no L_rep · width 192, 8 heads of 24, 6+6 · window 8,192 · {D192H8_ROWS}\n"
-     f"from scratch · {WARM_D2Z} · EMA constant", "#d62728", "P", False),
+     f"{EMA_FIXED} · the width-192 run: L_align, no L_rep · {D192H8} · window 8,192\n{D192H8_ROWS}\n"
+     f"from scratch · {WARM_D2Z}", "#d62728", "P", False, 1.5),
     ("timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k",
      "timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/scores.csv", 80, "b4", "b4_c1024",
-     "Phase 2 of the width-192 run: L_align, no L_rep · window 32,768 · batch 64 · "
+     f"{EMA_FIXED} · phase 2 of the width-192 run: L_align, no L_rep · window 32,768 · batch 64\n"
      "rows 53 real (covariates) / 2 ARMA / 4 composite / 5 crossfade (moirai_cov8h_d2z shares)\n"
-     f"from the 80k save of the width-192 run · {WARM_D2Z} · EMA constant", "#008a17", "X", False),
+     f"from the 80k save of the width-192 run · {WARM_D2Z}", "#008a17", "X", False, 1.5),
 ]
 TIMESTRAL = ("timestral_moirai_cov8h_d2z_terms",
-             f"Timestral moirai_cov8h_d2z (value space) · window 8,192 · {D192H8_ROWS}\n"
+             f"Timestral moirai_cov8h_d2z (value space) · window 8,192\n{D192H8_ROWS}\n"
              f"from scratch · {WARM_D2Z} · scored at the context of 8,192 values only", "#8c564b", "D")
 START_LINE = "80k: the save that starts the 2 second stages"
 
@@ -78,11 +93,12 @@ def panel(ax, levels, metric, row, baseline):
         for key, name, hue in SC.LEVELS:
             level = levels[(key, "all", metric)]
             ax.axhline(level, color=hue, linewidth=1.1, linestyle=(0, (5, 3)), label=name, zorder=1)
-    for run, file, offset, full, short, name, hue, marker, hollow in RUNS:
+    for run, file, offset, full, short, name, hue, marker, hollow, width in RUNS:
         s = scores(file, run, full if row == 0 else short)
         face = {"markerfacecolor": "white"} if hollow else {}
-        ax.plot(s.stop_k + offset, s[f"gm_{metric}"], color=hue, marker=marker, markersize=5.5,
-                linewidth=1.5, label=name, zorder=3, **face)
+        ax.plot(s.stop_k + offset, s[f"gm_{metric}"], color=hue, marker=marker,
+                markersize=5.5 if width < 2 else 6.5, linewidth=width, label=name,
+                zorder=3 if width < 2 else 3.4, **face)
     if row == 0:
         ax.plot(baseline.stop_k, baseline[f"gm_{metric}"], color=TIMESTRAL[2], marker=TIMESTRAL[3],
                 markersize=5.5, linewidth=1.5, linestyle=(0, (4, 2)), label=TIMESTRAL[1], zorder=2.5)
@@ -96,7 +112,7 @@ def main():
     levels = pd.read_csv(SC.TIMESTRAL_REFS).set_index(["line", "term", "metric"]).gm.to_dict()
     baseline = pd.read_csv(EXP / "results" / f"{TIMESTRAL[0]}.csv")
     baseline = baseline[baseline.term == "all"].sort_values("stop_k")
-    fig, grid = plt.subplots(3, 2, figsize=(18, 13.5), gridspec_kw={"height_ratios": [1, 1, 0.78]})
+    fig, grid = plt.subplots(3, 2, figsize=(18, 14.2), gridspec_kw={"height_ratios": [1, 1, 0.9]})
     axes, legend_axes = grid[:2], grid[2]
     fig.suptitle("All our L_align runs and the Timestral run at window 8,192, all 97 configurations",
                  x=0.01, ha="left", color=SC.INK, fontsize=12)
@@ -111,11 +127,14 @@ def main():
     handles, labels = axes[0, 0].get_legend_handles_labels()
     for ax in legend_axes:
         ax.axis("off")
-    half = 7  # left: the 2 levels and the 5 runs thru the synthetic one. Right: the other 4 runs, the baseline and the 80k line
-    legend_axes[0].legend(handles[:half], labels[:half], loc="upper left", frameon=False, fontsize=8.3,
-                          labelcolor=SC.INK)
-    legend_axes[1].legend(handles[half:], labels[half:], loc="upper left", frameon=False, fontsize=8.3,
-                          labelcolor=SC.INK)
+    # Left: the 2 levels and the runs with the EMA ramp. Right: the runs with the EMA fixed, the baseline
+    # and the 80k line.
+    left = [i for i, name in enumerate(labels) if not name.startswith(EMA_FIXED) and name != TIMESTRAL[1]
+            and name != START_LINE]
+    right = [i for i in range(len(labels)) if i not in left]
+    for ax, part in ((legend_axes[0], left), (legend_axes[1], right)):
+        ax.legend([handles[i] for i in part], [labels[i] for i in part], loc="upper left", frameon=False,
+                  fontsize=8.3, labelcolor=SC.INK)
     fig.tight_layout(rect=(0, 0, 1, 0.97))
     fig.savefig(OUT, dpi=140)
     print("wrote", OUT)

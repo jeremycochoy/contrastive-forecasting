@@ -172,7 +172,9 @@ def main():
     timestral = ("L_align, horizons 1 to 32, window 4,096", "Contrastive loss tau 0.3, horizons 1 to 32, window 4,096",
                  "L_align, horizons 1 to 8", "Contrastive loss tau 0.3, horizons 1 to 8", "L_align, horizons 1 to 4",
                  "Contrastive loss tau 0.3, horizons 1 to 4")
-    blocks = (("Timestral backbone", tuple(n for n in timestral if n in labels), 0.93),
+    # The teacher momentum of the 6 Timestral backbone runs: the EMA ramp 0.99995 to 1 (the default
+    # --ema-schedule ramp). The report of 2026-11-28 gives no EMA schedule for the lines of our backbone.
+    blocks = (("Timestral backbone · EMA ramp 0.99995 to 1", tuple(n for n in timestral if n in labels), 0.93),
               ("Our backbone", ("L_align (dark green)", "L_align, each seed", "Contrastive loss, tau 0.3",
                                 "L_align, no DropKey", "L_align, no time-scale embedding"), 0.69),
               ("Timestral, value space", tuple(n for _, n, _ in LEVELS) + (BAND,), 0.36))

@@ -52,7 +52,7 @@ def main(src, dst):
     saves = by_save(json.load(open(src)))
     k = np.array(list(saves))
     fig, axes = plt.subplots(1, 3, figsize=(16.5, 4.6))
-    fig.suptitle("Pull of the 2 positive pairs of the contrastive loss, run 1 / 0.025 / 0.25 (tau 0.3)",
+    fig.suptitle("Pull of the 2 positive pairs of the contrastive loss, run 1 / 0.025 / 0.25 (tau 0.3, EMA ramp 0.99995 to 1)",
                  x=0.01, ha="left", color=INK, fontsize=12.5)
     fig.text(0.01, 0.905, "Forecast pair: cos(f_t, teacher h_t+1).  Representation pair: cos(h_t, teacher h_t).  "
              "The same 2 batches of 16 rows for each save.", color=INK2, fontsize=9)

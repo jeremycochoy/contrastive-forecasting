@@ -71,6 +71,12 @@ KNOWN_DROPS = {
         "report review 152, gap 3: phase 2 of the width-192 run trains at "
         "window 32,768, so 'longer than our runs' is false; the limits entry "
         "now says 'Our runs use windows of 1,024 to 32,768 values'",
+    'At its 75k stop, the L_align run with covariates, L_rep weight 1 and a constant positive has a better full-context GM-MASE than L_align at window 4,096 (−0.0204), beyond the noise.':
+        "round 108: the user (2026-12-16 11:32:47 UTC) names --rep-positive constant 'L_Rep with positive pair removed or L_Rep No Trivial Positive'; the text now says 'the L_align run with covariates and L_rep 1, no trivial positive'",
+    'At 75k, the L_align run with covariates, L_rep weight 1 and a constant positive has the lowest full-context GM-CRPS (0.5484) of all the Timestral backbone runs of the report at that stop.':
+        "round 108: the user (2026-12-16 11:32:47 UTC) names --rep-positive constant 'L_Rep with positive pair removed or L_Rep No Trivial Positive'; the text now says 'the L_align run with covariates and L_rep 1, no trivial positive'",
+    '| cf-513m (vast 65111989) | RTX 5090 | California | 0.8409 | 0 | the L_align run with covariates, L_rep weight 1 and a constant positive (`timestral_w4096_align_cov_rep1c`) from step 0 to its 80k save, then destroyed (2026-12-11 05:39 UTC) |':
+        "round 108: the user (2026-12-16 11:32:47 UTC) names --rep-positive constant 'L_Rep with positive pair removed or L_Rep No Trivial Positive'; the text now says 'the L_align run with covariates and L_rep 1, no trivial positive'",
 }
 
 

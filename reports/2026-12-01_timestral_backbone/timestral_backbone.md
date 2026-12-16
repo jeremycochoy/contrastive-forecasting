@@ -1,6 +1,6 @@
 # Timestral backbone
 
-At 80k, the Timestral run at window 8,192 is better than our width-192 L_align run, beyond the noise. Phase 2 of the width-192 run (window 32,768) ends worse than it starts, beyond the noise.
+At 80k, both EMA-ramp runs are worse than the Timestral run at window 8,192, beyond the noise, on both metrics. Phase 2 (EMA fixed at 0.99995) ends worse than it starts, beyond the noise.
 
 ![](plots/scores_stage2_w8192.png)
 

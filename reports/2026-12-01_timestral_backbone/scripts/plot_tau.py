@@ -60,7 +60,7 @@ def main(src, dst):
     _, g_r = by_tau(rows, lambda r: encoder_norm(r["grad_r"]))
     fig, axes = plt.subplots(1, 2, figsize=(13.5, 4.6))
     fig.suptitle(f"Pull of each positive pair as a function of tau, at the {save} save of the run 1 / 0.025 / 0.25 "
-                 "(its cosines held)", x=0.01, ha="left", color=INK, fontsize=12)
+                 "(its cosines held, EMA ramp 0.99995 to 1)", x=0.01, ha="left", color=INK, fontsize=12)
     ax = axes[0]
     line(ax, taus, share, FORECAST, "o", "forecast pair", above=False)
     line(ax, taus, 1 - share, LATENT, "s", "representation pair", above=True)

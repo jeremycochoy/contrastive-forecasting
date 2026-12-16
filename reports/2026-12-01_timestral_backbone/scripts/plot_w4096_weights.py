@@ -49,7 +49,7 @@ import plot_scores_terms as SC  # noqa: E402
 LINES = [  # (scores csv, run, legend name, hue, marker): one hue for each run, all lines solid
     (RES / "scores.csv", "timestral_w4096_align", "L_align, horizons 1 to 32, window 4,096", "#880033", "*"),
     (RES / "timestral_w4096_align_cov_rep1c" / "scores.csv", "timestral_w4096_align_cov_rep1c",
-     "L_align, horizons 1 to 32, window 4,096,\ncovariates, L_rep weight 1, constant positive", "#005588", "8"),
+     "L_align, horizons 1 to 32, window 4,096,\ncovariates, L_rep 1, no trivial positive", "#005588", "8"),
     (RES / "scores.csv", "timestral_w4096_tau03", "4 / 1 / 1 (reference)", "#007744", "p"),
     (RES / "timestral_w4096_tau03_sigrege01" / "scores.csv", "timestral_w4096_tau03_sigrege01",
      "4 / 0.1 / 1", "#dd0044", ">"),
@@ -77,6 +77,13 @@ LINES = [  # (scores csv, run, legend name, hue, marker): one hue for each run, 
     (RES / "timestral_w4096_tau25_cw20_norep_dk025" / "scores.csv", "timestral_w4096_tau25_cw20_norep_dk025",
      "20 / 0.025 / 0.25, tau 2.5,\nno representation pair, DropKey 0.25", "#ee11ff", "h"),
 ]
+# The teacher momentum of each run, the last line of its legend name: the EMA ramp 0.99995 to 1 (--ema-schedule
+# ramp, the default). The 2 runs with another teacher keep their names: the constant teacher momentum
+# (--ema-schedule constant, the planned ablation) and no teacher (--ema-tau 0).
+RAMP = "\nEMA ramp 0.99995 to 1"
+OWN_TEACHER = ("timestral_w4096_tau25_cw20_ema_const", "timestral_w4096_tau25_cw20_ema0")
+LINES = [(path, run, name if run in OWN_TEACHER else name + RAMP, hue, marker)
+         for path, run, name, hue, marker in LINES]
 PARTS = [  # (results folder, file stem, weights, tau, panel title, the switch line of the reference)
     ("run6", "timestral_w4096_tau03", (4, 1, 1), 0.3, "4 / 1 / 1 (reference)", True),
     ("timestral_w4096_tau03_sigrege01", "timestral_w4096_tau03_sigrege01", (4, 0.1, 1), 0.3, "4 / 0.1 / 1", False),
@@ -91,11 +98,11 @@ PARTS = [  # (results folder, file stem, weights, tau, panel title, the switch l
 ]
 METRICS = [("mase", "GM-MASE"), ("crps", "GM-CRPS")]
 NOISE = {"mase": 0.0186, "crps": 0.0105}  # the training-noise thresholds of the score table
-REFERENCE = "4 / 1 / 1 (reference)"
+REFERENCE = "4 / 1 / 1 (reference)" + RAMP
 NO_TEACHER = "20 / 0.025 / 0.25, tau 2.5, no teacher"
 # At 10k, this run (GM-MASE 0.8255) and the constant teacher momentum run (0.8256) overlap:
 # a higher zorder keeps its octagon visible.
-COVARIATES = "L_align, horizons 1 to 32, window 4,096,\ncovariates, L_rep weight 1, constant positive"
+COVARIATES = "L_align, horizons 1 to 32, window 4,096,\ncovariates, L_rep 1, no trivial positive" + RAMP
 BAND = "4 / 1 / 1 ± noise threshold"
 BEST_BAND = "Our best training ± noise threshold"
 
@@ -129,7 +136,8 @@ def loss_figure():
     parts = [loss_parts(folder, stem, w, tau) for folder, stem, w, tau, _, _ in PARTS]
     switch = LP.switch_step(RES / PARTS[0][0], PARTS[0][1])
     fig, axes = plt.subplots(2, 3, figsize=(18.6, 9.6))
-    fig.suptitle("Weighted parts of the training loss, by weights (contrastive / SIGReg e / SIGReg h)",
+    fig.suptitle("Weighted parts of the training loss, by weights (contrastive / SIGReg e / SIGReg h). "
+                 "Each run: EMA ramp 0.99995 to 1",
                  x=0.01, ha="left", color=LP.INK, fontsize=12.5)
     top = max(p[0][["joint", "sigreg_e", "sigreg_h"]].sum(axis=1).max() for p in parts[:2]) * 1.05
     xmax = parts[0][2]

@@ -29,8 +29,8 @@ import plot_loss_parts as LP  # noqa: E402
 
 BIN = 2_500
 TXT_BINS = (1, 19, 39)                               # 2,500-5,000, 47,500-50,000, 97,500-100,000
-RUNS = (("timestral_w4096_tau25_cw1", 1, "tau 2.5, weights 1, 0.025, 0.25"),
-        ("timestral_w4096_tau25_cw20", 20, "tau 2.5, weights 20, 0.025, 0.25"))
+RUNS = (("timestral_w4096_tau25_cw1", 1, "tau 2.5, weights 1, 0.025, 0.25, EMA ramp 0.99995 to 1"),
+        ("timestral_w4096_tau25_cw20", 20, "tau 2.5, weights 20, 0.025, 0.25, EMA ramp 0.99995 to 1"))
 PARTS = (("forecast", "forecast pair gap", "#e8590c", "o"),
          ("representation", "representation pair gap", "#6a4ce2", "s"),
          ("negatives", "negatives part", "#c2409c", "D"),
