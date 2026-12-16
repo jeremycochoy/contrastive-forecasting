@@ -1,0 +1,1 @@
+timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k_10k_resblock: resblock head, 4,196,320 parameters, 15000 steps of 256 windows of 8192 values, schedule linear

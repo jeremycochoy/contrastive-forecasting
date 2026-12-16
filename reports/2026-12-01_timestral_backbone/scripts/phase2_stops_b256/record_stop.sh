@@ -28,7 +28,7 @@ for c in $LABELS; do
 done
 h=$(ls -t "$CF/$RUN"/heads/checkpoints/*_${K}k_resblock*_losses.csv | head -n 1)
 gzip -c "$h" > "$R/heads/$(basename "$h").gz"
-for L in "$CF/$RUN"/logs_box_cf-513a[jk]_${K}k; do
+for L in "$CF/$RUN"/logs_box_cf-513a[jkl]_${K}k; do
   [ -d "$L" ] || continue
   label=${L##*/logs_box_}; label=${label%_${K}k}; D=$R/logs_${label}_${K}k; mkdir -p "$D"
   for f in "head_${K}k.log" "head_${K}k_resume.log" "head${K}_rows.tsv" follow_heads.log score_loop.log p2x_resume.log; do [ -e "$L/$f" ] && cp -p "$L/$f" "$D/"; done
