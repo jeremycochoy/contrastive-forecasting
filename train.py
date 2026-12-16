@@ -110,6 +110,10 @@ def parse_args(argv=None):
                         "Default: 12.5 %% of the patches of the window (8 of 64, 32 of 256)")
     p.add_argument("--window", type=int, default=data.WINDOW,
                    help="the values of a row, a multiple of --patch (1024). Another value needs --arch timestral")
+    p.add_argument("--late-queries", choices=("on", "off"),
+                   help="--arch timestral: the query tokens of a row that starts after its series. on (the default): "
+                        "active, as in Timestral. off: active only when they read a valid key of their row, the rule "
+                        "of the incident of 2026-12-10. A --resume keeps the setting of its save")
     p.add_argument("--patch", type=int, default=PATCH, choices=(16, 32),
                    help="the values of a patch (16). 32 needs --arch timestral: a row of 8,192 values then has 256 "
                         "patches, as in Timestral. A save keeps it, and the head and the score read it")
@@ -772,7 +776,7 @@ def build(args, device):
                       query_tokens=args.query_tokens, block_size=args.forecast_block, qk_norm=args.qk_norm,
                       attn_out_norm=args.attn_out_norm, block_norm=args.block_norm, ffn=args.ffn,
                       patch=args.patch, window=args.window // args.patch,   # the patches of a training window
-                      missing=args.missing)
+                      missing=args.missing, late_queries=args.late_queries)
     model = M.build_backbone(**config)
     mults = M.mup_setup(model, config, **MUP) if args.mup else {}
     if args.teacher:
@@ -932,6 +936,7 @@ def main(argv=None):
         args.init_from = state.get("init_from")     # the next saves keep the record of the run
         start, rows_done = state["step"], [state["hf_rows_consumed"], state["synth_rows_consumed"]]
         args.missing = saved_missing(args.resume)
+        args.late_queries = M.config_of(torch.load(args.resume, map_location="cpu", mmap=True)).get("late_queries")
     elif args.init_from:
         check_init(args)
     # The stream starts here: its first reads of the Hub overlap the build of the model.

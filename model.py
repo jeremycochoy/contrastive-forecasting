@@ -664,21 +664,26 @@ class TimestralBackbone(Backbone):
                  patch_embedding="timestral", dropout=0.0, dropkey=0.0, conv=3, dtype="bf16",
                  sphere=False, norm="timestral", labels=False, query_tokens=False, block_size=8,
                  qk_norm=False, attn_out_norm=False, block_norm="rms", ffn="swiglu", window=64,
-                 n_freqs=15, n_seasonalities=10, label_dim=3, missing="zeros"):
+                 n_freqs=15, n_seasonalities=10, label_dim=3, missing="zeros", late_queries=None):
         nn.Module.__init__(self)
         if missing not in MISSING_RULES:
             raise ValueError(f"missing {missing!r}: give one of {MISSING_RULES}")
+        # The query tokens of a row that starts after its series: "on" as in Timestral, "off" (the rule of the
+        # incident of 2026-12-10: their gradient grows with no bound in our model). No key: "on" with "timestral".
+        late_queries = late_queries or ("on" if missing == "timestral" else "off")
+        if late_queries not in ("on", "off"):
+            raise ValueError(f"late_queries {late_queries!r}: give on or off")
         config = dict(arch=self.arch, width=width, heads=heads, encoder_layers=encoder_layers,
                       forecaster_layers=forecaster_layers, patch=patch, patch_embedding=patch_embedding,
                       dropout=dropout, dropkey=dropkey, conv=conv, sphere=sphere, norm=norm, labels=labels,
                       query_tokens=query_tokens, block_size=block_size, qk_norm=qk_norm,
                       attn_out_norm=attn_out_norm, block_norm=block_norm, ffn=ffn, window=window)
         if missing != "zeros":   # the arch_config of a save before #518 has no such key
-            config["missing"] = missing
+            config.update(missing=missing, late_queries=late_queries)
         self.width, self.nhead, self.W, self.dropkey = width, heads, patch, dropkey
         self.patch_sizes, self.value_heads = (patch,), None
         self.labels, self.query_tokens, self.block_size, self.window = labels, query_tokens, block_size, window
-        self.missing = missing
+        self.missing, self.late_queries = missing, late_queries
         self.rev_norm = (CausalNorm(patch, missing=missing) if norm == "timestral"
                          else EWMNorm(patch_size=patch, missing=missing))
         self.freq_embedding = LabelEmbedding(n_freqs, label_dim)
@@ -821,15 +826,15 @@ class TimestralBackbone(Backbone):
         patches in a block. ``first``: a HostCopy of first_patches(pad, series), made before. With
         it, the draw on the CPU does not wait for the GPU. ``series``: the rows of a series share
         their blocks (Series.blocks), else a target reads covariate values from inside its block.
-        With ``missing`` "timestral", a query token of a row that starts after its series stays
-        active, as in Timestral (timestral-reproduction dhf.py, score_weights). With "zeros", it is
+        With ``late_queries`` "on", a query token of a row that starts after its series stays
+        active, as in Timestral (timestral-reproduction dhf.py, score_weights). With "off", it is
         active only when it reads a valid key of its row before its block (TB.reading_queries)."""
         start = (first_patches(pad, series) if first is None else first.get()) + 1
         draw = TB.sample_blocks(start, h.shape[1], self.block_size) if series is None else series.blocks(
             start.cpu(), h.shape[1], self.block_size)
         anchor, active = (to_device(t, h.device) for t in draw)
         valid = TB.key_validity(pad)
-        if series is not None and self.missing == "zeros":
+        if series is not None and self.late_queries == "off":
             active = TB.reading_queries(anchor, active, valid)
         return self.queries(h, valid, anchor, active, series), anchor, active
 
@@ -837,12 +842,12 @@ class TimestralBackbone(Backbone):
         """[N, k, H]: the outputs of k query tokens after the latents ctx [N, L, H], the forecasts
         of the latents of the next k patches. valid [N, L]: the keys. ``series``: see encode. A
         query token reads each valid key of its row. The variate attention reads each query token
-        (timestral masks.py, build_two_stream_variate_mask). With ``missing`` "zeros", it reads it
+        (timestral masks.py, build_two_stream_variate_mask). With ``late_queries`` "off", it reads it
         only when its row has a valid key, as in training (TB.reading_queries)."""
         L = ctx.shape[1]
         positions = torch.arange(L + k, device=ctx.device)
         reading = None
-        if series is not None and self.missing == "zeros":
+        if series is not None and self.late_queries == "off":
             reading = valid.any(dim=1, keepdim=True).expand(-1, k)
         fused = self.fused and not torch.is_grad_enabled()    # the intervals of a pass with no gradient
         mask = TB.forecast_intervals(valid, k) if fused else TB.forecast_mask(valid, k)

@@ -191,12 +191,13 @@ def test_the_score_reads_a_context_with_the_rules_of_training():
 
 # ----------------------------------------------------------------------------- the query tokens
 
-def late_rows(missing):
+def late_rows(missing, late_queries=None):
     """(h, pad [3, 8], series) of a series of a target from patch 0 and a target from patch 5, and a third row of its
     own. The padding: NaN, or zeros with the rules before #518."""
     torch.manual_seed(0)
     model = M.TimestralBackbone(width=32, heads=2, encoder_layers=4, forecaster_layers=4, query_tokens=True,
-                                block_size=4, window=8, dtype="fp32", missing=missing).eval()
+                                block_size=4, window=8, dtype="fp32", missing=missing,
+                                late_queries=late_queries).eval()
     x = walk(3, 128)
     x[1, :80] = NAN if missing == "timestral" else 0.0
     x_norm = model.rev_norm(x)
@@ -224,6 +225,19 @@ def test_a_query_token_of_a_row_that_starts_after_its_series_stays_active():
     torch.manual_seed(0)
     _, old_anchor, old_active = model.tiled_queries(h, pad, series=series)
     assert torch.equal(old_anchor, anchor) and torch.equal(old_active[1], active[1] & (anchor[1] > 5))
+
+
+def test_late_queries_off_keeps_the_rule_of_the_incident_with_the_rules_of_timestral():
+    """late_queries "off" with the rules of Timestral for the missing values: the query tokens of the late row are
+    off as with the rules before #518 (the incident of 2026-12-10), and the save keeps the setting."""
+    model, h, pad, series = late_rows("timestral")
+    torch.manual_seed(0)
+    _, anchor, active = model.tiled_queries(h, pad, series=series)
+    model, h, pad, series = late_rows("timestral", "off")
+    torch.manual_seed(0)
+    _, off_anchor, off_active = model.tiled_queries(h, pad, series=series)
+    assert torch.equal(off_anchor, anchor) and torch.equal(off_active[1], active[1] & (anchor[1] > 5))
+    assert M.config_of(model.state_dict())["late_queries"] == "off"
 
 
 def test_the_score_pass_reads_each_query_token_in_the_variate_attention(monkeypatch):
@@ -372,7 +386,7 @@ def test_a_resume_keeps_the_rules_of_its_save(tmp_path, monkeypatch):
     state = torch.load(first)
     assert json.loads(bytes(state["arch_config"].tolist()).decode())["missing"] == "timestral"
     config = json.loads(bytes(state["arch_config"].tolist()).decode())
-    del config["missing"]                                    # the save of the code before #518
+    del config["missing"], config["late_queries"]            # the save of the code before #518
     state["arch_config"] = torch.tensor(list(json.dumps(config).encode()), dtype=torch.uint8)
     torch.save(state, first)
     train.main(SAVE + ["--save-dir", str(tmp_path), "--steps", "2", "--resume", str(first)])
