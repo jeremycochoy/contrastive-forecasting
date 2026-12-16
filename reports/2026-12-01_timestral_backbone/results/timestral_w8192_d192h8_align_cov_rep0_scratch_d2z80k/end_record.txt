@@ -21,11 +21,12 @@ At 80k, this run minus the second stage with no L_rep: +0.0215 GM-MASE (above th
 The heads of this run: D2Z 15k (train_head.py --schedule linear --steps 15000), 256 rows of 8,192, from the Hub. The
   heads of the second stage with no L_rep: the classic head (30,000 steps, cosine). At the 10k save of that run, its D2Z
   15k head scored inside the noise of its classic head (../timestral_w8192_align_cov_rep0_d2z80k/head_schedule_test.md).
-  The D2Z 15k head of its 80k save trains on cf-513v (the order of the user of 20:41:09 UTC: head_test_80k).
+  At its 80k save, its D2Z 15k head scored in the noise of its classic head (the order of the user of 20:41:09 UTC:
+  ../timestral_w8192_align_cov_rep0_d2z80k/head_test_80k.md).
 S3: COMPLETE on each box (s3_complete_check.py): cf-513ah 20 of 20 files (the backbones 15k to 80k, the optimizer files of
   20k, 40k, 60k and 80k, the 2 _r4_final files), cf-513v 7 of 7 (the saves 0k to 15k, the 10k optimizer file, the 10k
   head final), cf-513ai 14 of 14 (the 5 stop pairs, the head finals of 20k to 80k). The elisa copies of the 5 head finals
   have the md5 of S3 (logs/s3_complete_check_*). The optimizer files of 50k, 55k, 65k, 70k and 75k are in S3 too (the
   brief of the recovery: the pairs 55k to 80k). The losses CSVs of the 2 starts are in S3 (<run>/logs/).
-The boxes: cf-513ah trains phase 2 since 19:36 UTC. cf-513ai has no job since 22:10 UTC and waits for its destroy by the
-  orchestrator. cf-513v stays (the user keeps it).
+The boxes: cf-513ah trains phase 2 since 19:36 UTC. cf-513ai: the orchestrator destroyed it at 22:12 UTC (both token files deleted first),
+  after its last job ended at 22:10 UTC. cf-513v stays (the user keeps it).

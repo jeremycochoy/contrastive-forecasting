@@ -1,6 +1,6 @@
 #!/bin/bash
 # cf#513, 2026-12-15: the head test on the 80k save of timestral_w8192_align_cov_rep0_d2z80k (the order of the user of
-# about 20:55 UTC, through the orchestrator: a D2Z 15k head on the last save of the run most like the new one, to compare
+# 20:41:09 UTC, through the orchestrator: a D2Z 15k head on the last save of the run most like the new one, to compare
 # the 2 head recipes on one graph). It is head_schedule_test.sh for the 80k save and one head. On cf-513v, in the run
 # folder, after the 80k pair is in checkpoints/ (each ETag = the S3 object). Code 384eda78 (the head code of the d192h8
 # run): train_head.py --head resblock --covariates --schedule linear --steps 15000 (256 rows of 8,192, the default seed),
