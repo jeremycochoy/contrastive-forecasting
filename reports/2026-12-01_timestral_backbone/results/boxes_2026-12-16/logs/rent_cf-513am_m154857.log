@@ -1,0 +1,12 @@
+2026-12-16T18:22:32Z offer 57914434, disk 1200 GB
+
+Instance 66265090 ready
+  Hardware: 4x RTX 5090 · 31GB · 108.1 TFLOPS/GPU · Ontario, CA
+  SSH: ssh -p 16980 root@ssh1.vast.ai
+  Cost: $2.8014/h (on-demand)
+  Label: cf-513am
+
+Next:
+  vastrun-exec 66265090 "<command>"  - run a command
+  vastrun-destroy 66265090 cf-513am   - tear it down
+{'id': 66265090, 'label': 'cf-513am', 'actual_status': 'running', 'public_ipaddr': '76.71.90.228', 'ports': {'22/tcp': [{'HostIp': '0.0.0.0', 'HostPort': '41463'}, {'HostIp': '::', 'HostPort': '41463'}]}, 'ssh_host': 'ssh1.vast.ai', 'ssh_port': 16980, 'dph_total': 3.1333333333333337, 'disk_space': 1200.0, 'geolocation': 'Ontario, CA', 'inet_down': 7972.0, 'inet_up': 6738.5, 'gpu_name': 'RTX 5090', 'num_gpus': 4, 'cpu_cores_effective': 112.0, 'cpu_ram': 289708, 'machine_id': 154857, 'driver_version': '595.99.02', 'reliability2': 0.9961392}

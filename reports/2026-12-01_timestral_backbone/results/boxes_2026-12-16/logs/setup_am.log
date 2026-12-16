@@ -1,0 +1,9 @@
+2026-12-16T18:27:01Z setup_am: start
+2026-12-16T18:28:14Z setup_am: gcc: 2026-12-16T18:28:13Z gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0; seed: 2026-12-16T18:27:34Z seed end (rc 0)
+2026-12-16T18:51:20Z setup_am: STOPPED by the runner: the rsync of the GIFT-Eval data from elisa ran at about 12 KB/s on LOOP_SEATTLE/5T (136 MB; the Hub seed had missed 2 files). The 2 files come from the Hub (md5 = elisa), then setup_am.sh runs again.
+2026-12-16T18:51:52Z setup_am: start
+2026-12-16T18:52:03Z setup_am: gcc: 2026-12-16T18:52:01Z gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0; seed: 2026-12-16T18:52:03Z seed end (rc 0)
+2026-12-16T18:53:35Z setup_am: setup_base_box.sh: pip, gift-eval, GIFT-Eval data md5 match, imports
+2026-12-16T18:53:53Z setup_am: the check folder /workspace/stage2_check
+2026-12-16T18:53:58Z setup_am: no Hugging Face token in a login shell, the HF cache or /workspace/cf513
+2026-12-16T18:53:58Z setup_am: end

@@ -98,3 +98,29 @@ cf-513aj, the heads and scores (from 15:31 UTC)
              (10k) with their optimizer files in S3, the eval folders on elisa and in S3, s3_complete_check.py COMPLETE, the
              small files in box_archive/cf-513aj_2026-12-16/. Tonk: state idle, the 2 bookings retracted. The orchestrator
              destroys the box.
+
+cf-513am (vast 66265090, machine 154857, 4x RTX 5090, 32,607 MiB each, Ontario, CA, run_w32k_ramp_brief.md)
+  The offer 57914434: 3.133 USD/h with a disk of 1,200 GB, reliability 0.996, download 0.0026 USD/GB, 7,972 Mbps down,
+  112 CPUs (cgroup quota 107.5 CPUs), 282 GB RAM. offers_b256.py at 18:22 UTC (logs/offers_4gpu_1822.log): 2 offers with
+  4 GPUs of 32 GB passed the checks of cf-513ah at 4 USD/h or less. This one is the cheaper.
+  18:22:32   rented (rent_cf-513am_m154857.log). Tonk: machine cf-513am (state setup), 4 GPU bookings.
+  18:24:42   Hub gate PASS: 432.0 MB/s (gate 80 MB/s, the first token).
+  18:25:00   the copy of GiftEvalPretrain started (copy_gift.sh).
+  18:27-18:53  setup_am.sh: gcc, the GIFT-Eval seed, setup_base_box.sh. The Hub seed missed 2 files (LOOP_SEATTLE/5T and
+             LOOP_SEATTLE/D), and the elisa uplink sent LOOP_SEATTLE/5T (136 MB) at about 12 KB/s. The runner stopped the
+             setup at 18:51, took the 2 files from the Hub (md5 = the elisa copy) and ran setup_am.sh again: pip,
+             gift-eval, GIFT-Eval data md5 match, imports, no Hugging Face token in the box folders (18:53:58).
+  18:3x      the orchestrator: patch 32 first (the user, 18:25:44 UTC: "all the run from now need to use ptch 32."), then
+             code 3931095a and 3 runs (about 18:45 UTC). The runner stopped the copy of code_3c5e53e4 through S3 (the
+             elisa uplink near 0.4 MB/s).
+  18:36-18:43  code_3931095a: a snapshot with no reports/ (make_snapshot_slim.sh: no code file reads reports/; 128 files,
+             5.8 MB), rsync to the box in 419 s, md5 of the tree MATCH (c6385cf3...).
+  18:44      check (a) PASS on GPU 3 (head24/p32_cf-513am/): the fused kernels of 8 heads of 24 (code 3931095a) against
+             the masked float32 torch attention at 256 and 1,024 patch tokens (forecast blocks of 32 and 128 patches), the
+             3 passes: float32 error at most 1.5e-6 (limit 5e-6), bf16 error ratio at most 1.000 (limit 1.5).
+  18:48-18:53  probes on the Hub stream (probe_am.sh MODE=hub: the FLAGS of the 3 runs with no --data-root, about 750
+             steps each, logs/probe_hub_cf-513am.log): run 1 5.43 steps/s at step 800, peak 8,530 MiB; run 2 5.46
+             steps/s, 9,106 MiB; run 3 5.22 steps/s, 11,424 MiB. The first batches: 41 target and 12 covariate rows of 53
+             (runs 1 and 2), 179 and 33 rows of 212 (run 3). The Hub answered 429 (too many requests): GPU use 55 to 61 %.
+  18:5x      the orchestrator: HOLD of the 3 runs for one more code change (missing values and leading zeros as Timestral
+             treats them).
