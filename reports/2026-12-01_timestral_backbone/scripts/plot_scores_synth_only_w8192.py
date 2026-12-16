@@ -1,7 +1,7 @@
 """plots/scores_synth_only_w8192.png: the runs on synthetic rows only, with synthetic8h_const at each step.
 
 Lines: our 2 runs on synthetic rows only, window 8,192, trained in latent space (L_align, and the
-contrastive loss), with the hues and the markers of plots/scores_synth_w8192.png. Gold points: the
+contrastive loss), each with its own hue and marker. Gold points: the
 Timestral run synthetic8h_const (value space, the same synthetic mix) at each scored step, 10k to 485k
 (results/timestral_synthetic8h_const_terms.csv). Flat dashed levels: released Timestral-5M and our best
 Timestral-5M training. An open circle at 155k marks the one stop with a D2Z 15k head. The script
@@ -25,7 +25,7 @@ import plot_w4096_weights as W  # noqa: E402
 OUT = EXP / "plots" / "scores_synth_only_w8192.png"
 TERMS_CSV = EXP / "results" / "timestral_synthetic8h_const_terms.csv"
 
-RUNS = [  # (scores csv folder, legend name, hue, marker): the hues of plots/scores_synth_w8192.png
+RUNS = [  # (scores csv folder, legend name, hue, marker)
     ("timestral_w8192_align_rep1c_synth",
      "L_align, L_rep 1, no trivial positive,\nsynthetic rows only, window 8,192\nEMA fixed at 0.99995",
      "#0d0d73", "x"),

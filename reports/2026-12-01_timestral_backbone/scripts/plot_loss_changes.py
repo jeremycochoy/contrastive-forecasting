@@ -106,14 +106,13 @@ def main():
         axes[0, c].set_xlim(0, xmax + 1_000)
         blocks.append(text_block(run, b))
     handles, labels = axes[0, 0].get_legend_handles_labels()
-    fig.legend(handles, labels, ncol=3, frameon=False, fontsize=9, labelcolor=LP.INK, loc="upper right",
-               bbox_to_anchor=(0.995, 0.995))
-    fig.suptitle("Each part of the training loss over time\nabove 0: the part grew (row 1), or rises at "
-                 "that time (row 2)\nSteps with no mixup, bins of 2,500 steps\nNegatives part: weight 20, "
-                 "gap_negatives, the negatives term minus the logged floor (its total leaves out 20 × l_floor).\nWeight 1, "
-                 "the contrastive loss minus the 2 gaps, which includes the floor", x=0.01, y=0.99, ha="left", va="top", color=LP.INK,
+    fig.legend(handles, labels, ncol=6, frameon=False, fontsize=9, labelcolor=LP.INK, loc="upper left",
+               bbox_to_anchor=(0.005, 0.965))
+    # The steps, the bins and the negatives part of each run: the caption of the figure in details.json.
+    fig.suptitle("Weighted parts of the training loss: change since steps 2.5k to 5k (top), "
+                 "change per 10,000 steps (bottom)", x=0.01, y=0.99, ha="left", va="top", color=LP.INK,
                  fontsize=12)
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
     fig.savefig(EXP / "plots" / "loss_changes.png", dpi=150)
     (RES / "loss_changes.txt").write_text("\n\n".join(blocks) + "\n")
 

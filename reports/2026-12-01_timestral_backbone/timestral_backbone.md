@@ -1,10 +1,12 @@
 # Timestral backbone
 
-At 80k, both EMA-ramp runs are worse than the Timestral run at window 8,192, beyond the noise, on both metrics. Phase 2 (EMA fixed at 0.99995) ends worse than it starts, beyond the noise.
+At the Timestral width, our L_align runs score worse than the Timestral run at the same window, on both metrics. At the last stop, each gap exceeds the noise threshold with either EMA schedule.
 
 ![](plots/scores_stage2_w8192.png)
 
 ![](plots/scores_l_align.png)
+
+## Window 4,096
 
 ![](plots/scores_w4096.png)
 
@@ -12,9 +14,7 @@ At 80k, both EMA-ramp runs are worse than the Timestral run at window 8,192, bey
 
 ![](plots/scores_by_term.png)
 
-## Synthetic rows, window 8,192
-
-![](plots/scores_synth_w8192.png)
+## Synthetic rows only
 
 ![](plots/scores_synth_only_w8192.png)
 

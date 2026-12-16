@@ -56,7 +56,7 @@ LINES = [  # (key, legend name, hue, marker). The 4 hues of the Timestral lines:
     # a worst Delta E of 10.6 (CVD) and 18.7 (normal vision) to each other and to all other lines
     # (results/palette_w4096.txt). They are darker than the lightness band of the validator, as the black line.
     ("timestral_w4096_align", "L_align, horizons 1 to 32, window 4,096", "#040f93", "*"),
-    ("timestral_w4096_tau", "Contrastive loss tau 0.3, horizons 1 to 32, window 4,096", "#5c0c58", "p"),
+    ("timestral_w4096_tau", "Contrastive loss 4 / 1 / 1, tau 0.3,\nhorizons 1 to 32, window 4,096", "#5c0c58", "p"),
     ("timestral_dhf8_align", "L_align, horizons 1 to 8", "#ec4647", "X"),
     ("timestral_dhf8_tau", "Contrastive loss tau 0.3, horizons 1 to 8", "#bb1891", "h"),
     ("timestral_align", "L_align, horizons 1 to 4", "#fb8ad8", "s"),
@@ -169,7 +169,7 @@ def main():
             if r == 1:
                 ax.set_xlabel("Training step", color=INK2, fontsize=9)
     handles, labels = axes[0, 0].get_legend_handles_labels()
-    timestral = ("L_align, horizons 1 to 32, window 4,096", "Contrastive loss tau 0.3, horizons 1 to 32, window 4,096",
+    timestral = ("L_align, horizons 1 to 32, window 4,096", "Contrastive loss 4 / 1 / 1, tau 0.3,\nhorizons 1 to 32, window 4,096",
                  "L_align, horizons 1 to 8", "Contrastive loss tau 0.3, horizons 1 to 8", "L_align, horizons 1 to 4",
                  "Contrastive loss tau 0.3, horizons 1 to 4")
     # The teacher momentum of the 6 Timestral backbone runs: the EMA ramp 0.99995 to 1 (the default

@@ -34,7 +34,7 @@ PANELS = [  # (results folder, file stem, loss, title, switch to the fast code)
     ("run3", "timestral_dhf8_align", "align", "L_align, horizons 1 to 8", False),
     ("run4", "timestral_dhf8_tau03", "joint", "Contrastive loss tau 0.3, horizons 1 to 8", False),
     ("run5", "timestral_w4096_align", "align", "L_align, horizons 1 to 32, window 4,096", True),
-    ("run6", "timestral_w4096_tau03", "joint", "Contrastive loss tau 0.3, horizons 1 to 32, window 4,096", True),
+    ("run6", "timestral_w4096_tau03", "joint", "Contrastive loss 4 / 1 / 1, tau 0.3,\nhorizons 1 to 32, window 4,096", True),
 ]
 
 

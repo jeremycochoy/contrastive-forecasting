@@ -17,11 +17,14 @@ from the 80k save of the width-192 run, head D2Z 15k on 256 rows of 32,768 value
 of 8,192 values (results/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/scores.csv).
 Flat levels: the released Timestral-5M and our best Timestral-5M training
 (results/timestral_refs.csv). In each panel, a shaded band extends one noise threshold above and
-below the moirai_cov8h_d2z line. The legend gives the start of the weights, the rate schedule,
+below the moirai_cov8h_d2z line. Open circles in the GM-CRPS panel: at 5 points of our runs, the GM-CRPS
+over the other 96 configurations, without the configuration that the stop file names (the largest CRPS
+ratio, or car_parts/M/short), joined to the filled point by a thin vertical line (results/<run>/stop_<k>k.md). The legend gives the start of the weights, the rate schedule,
 the window, the batch, the rows and the head of each run. Left legend: the Timestral runs and our
 runs with the EMA ramp. Right legend: our runs with the EMA fixed.
 """
 import re
+from collections import namedtuple
 
 import matplotlib
 matplotlib.use("Agg")
@@ -57,7 +60,7 @@ OURS = [  # (run, legend name, hue, marker, line width)
      f"{EMA_RAMP} · width 192, 8 heads of 24 · L_align, {NO_TRIVIAL} · window 8,192 · batch 256\n"
      f"{D192H8_ROWS}\nfrom scratch · {D2Z}\n{D192H8_HEAD}", "#8a7a00", "h", 2.2),
 ]
-TIMESTRAL = [  # (terms CSV stem, legend name, hue, marker): value space, no head
+TIMESTRAL = [  # (terms CSV stem, legend name, hue, marker): value space, the head trains with the backbone
     ("timestral_synthetic8h_moirai_cov_32k_terms",
      "Timestral arm 3 synthetic8h_moirai_cov_32k (value space) · window 32,768 · batch 66\n"
      f"from synthetic8h_const at 80k (step 0 of the x axis) · {D2Z}", "#6a3d9a", "v"),
@@ -65,7 +68,7 @@ TIMESTRAL = [  # (terms CSV stem, legend name, hue, marker): value space, no hea
      "Timestral moirai_cov8h_d2z_32k (value space) · window 32,768 · batch 64\n"
      f"from scratch · {D2Z}", "#0f8b8d", "^"),
     ("timestral_moirai_cov8h_d2z_terms",
-     f"Timestral moirai_cov8h_d2z (value space) · window 8,192 · batch 256\n{D192H8_ROWS}\n"
+     f"Timestral moirai_cov8h_d2z (value space) · width 192, 8 heads of 24 · window 8,192 · batch 256\n{D192H8_ROWS}\n"
      f"from scratch · {D2Z}", "#8c564b", "D"),
 ]
 BASE = "timestral_moirai_cov8h_d2z_terms"
@@ -79,6 +82,20 @@ P2_NAME = (f"{EMA_FIXED} · phase 2 of the width-192 run at its steps 10,000 and
            f"from the 80k save of the width-192 run · {D2Z}\n"
            "head: D2Z 15k on 256 rows of 32,768 values")
 P2_HUE = "#008a17"
+# The 5 GM-CRPS points with one configuration that puts a difference of the table emaramp_w8192 beyond the noise
+# threshold. Each stop file gives the GM-CRPS over the other 96 configurations: the line "Over the other 96" (the
+# configuration with the largest CRPS ratio) or the car_parts/M/short line. side: the run of the stop file whose
+# value it is ("ramp": the EMA-ramp run of the file, "fixed": the width-192 run).
+Outlier = namedtuple("Outlier", "run stop_k folder line side")
+RAMP0 = "timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k"
+RAMP1 = "timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k"
+FIXED = "timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k"
+OUTLIERS = [Outlier(RAMP0, 10, RAMP0, "other", "ramp"), Outlier(RAMP0, 20, RAMP0, "other", "ramp"),
+            Outlier(RAMP1, 10, RAMP1, "other", "ramp"), Outlier(RAMP1, 60, RAMP1, "other", "ramp"),
+            Outlier(FIXED, 40, RAMP0, "car_parts", "fixed")]
+LINE = {"other": r"Over the other 96 configurations at the context 8,192 \(GM-MASE / GM-CRPS\): ",
+        "car_parts": r"car_parts/M/short at the context 8,192: [^\n]*?Without it, over 96 configurations: "}
+PAIR = r"EMA ramp ([0-9.]+) / ([0-9.]+), EMA fixed ([0-9.]+) / ([0-9.]+)"
 
 
 def our_scores(run):
@@ -97,8 +114,7 @@ def head_test(ax, metric, default):
     test = {m: float(re.search(rf"^GM-{m.upper()} \(97 configs\): ([0-9.]+)", text, re.M).group(1))
             for m in ("mase", "crps")}
     at80 = default.set_index("stop_k")
-    diff = {m: test[m] - at80[f"gm_{m}"][80] for m in ("mase", "crps")}
-    name = (f"{TEST_NAME}:\n{diff['mase']:+.4f} / {diff['crps']:+.4f} against its default head")
+    name = TEST_NAME  # the difference to the default head: protocol.head_recipes of details.json
     x = 82
     ax.plot([80, x], [at80[f"gm_{metric}"][80], test[metric]], color="#e8890c", linewidth=0.9,
             linestyle=":", zorder=3)
@@ -112,6 +128,27 @@ def phase2(ax, metric):
     s = s[s.decode == "b4_c8192"].sort_values("stop_k")
     ax.plot(s.stop_k, s[f"gm_{metric}"], color=P2_HUE, marker="X", markersize=8, linewidth=1.0,
             linestyle=":", label=P2_NAME, zorder=3.7)
+
+
+def outliers(ax):
+    """GM-CRPS panel: an open circle at the GM-CRPS without the one configuration of the stop file.
+    Returns the names of the configurations."""
+    hues = {run: hue for run, _, hue, _, _ in OURS}
+    names = []
+    for o in OUTLIERS:
+        text = (EXP / "results" / o.folder / f"stop_{o.stop_k}k.md").read_text()
+        values = re.search(LINE[o.line] + PAIR, text).groups()
+        crps = float(values[1] if o.side == "ramp" else values[3])
+        if o.line == "other":
+            names.append(re.search(r"largest CRPS ratio[^\n]*\n\n[^\n]*\n[^\n]*\n\| ([^|]+?) \|", text).group(1))
+        else:
+            names.append("car_parts/M/short")
+        filled = our_scores(o.run).set_index("stop_k").gm_crps[o.stop_k]
+        ax.plot([o.stop_k, o.stop_k], [filled, crps], color=hues[o.run], linewidth=0.8, zorder=3.9)
+        ax.plot([o.stop_k], [crps], color=hues[o.run], marker="o", markersize=6.5, markerfacecolor="white",
+                markeredgewidth=1.4, linestyle="none", zorder=4)
+        print(f"{o.run} {o.stop_k}k: {filled:.4f} to {crps:.4f} without {names[-1]}")
+    return list(dict.fromkeys(names))
 
 
 def panel(ax, levels, metric, timestral):
@@ -133,10 +170,12 @@ def panel(ax, levels, metric, timestral):
                 linewidth=width, label=name, zorder=3.5 if width < 2 else 3.8)
     head_test(ax, metric, our_scores(ORANGE))
     phase2(ax, metric)
+    names = outliers(ax) if metric == "crps" else None
     ax.set_xticks(range(0, 81, 10),
                   ["0"] + [f"{k}k" for k in range(10, 81, 10)], fontsize=7.5)
     ax.set_xlim(-3, 86)
     ax.set_xlabel("Step of the D2Z run", color=SC.INK2, fontsize=9)
+    return names
 
 
 def main():
@@ -146,8 +185,9 @@ def main():
     axes, legend_axes = grid[0], grid[1]
     fig.suptitle("The D2Z runs of 80k steps: scores with the context of 8,192 values, "
                  "all 97 configurations (univariate)", x=0.01, ha="left", color=SC.INK, fontsize=12)
+    names = None
     for c, (metric, label) in enumerate(SC.METRICS):
-        panel(axes[c], levels, metric, timestral)
+        names = panel(axes[c], levels, metric, timestral) or names
         axes[c].set_title(f"{label}, lower is better", color=SC.INK, fontsize=10.5, loc="left")
     handles, labels = axes[0].get_legend_handles_labels()
     for c in range(2):
@@ -156,9 +196,13 @@ def main():
     # Right: our runs with the EMA fixed, the head test and phase 2.
     left = [i for i, name in enumerate(labels) if not name.startswith(EMA_FIXED)]
     right = [i for i, name in enumerate(labels) if name.startswith(EMA_FIXED)]
-    for ax, part in ((legend_axes[0], left), (legend_axes[1], right)):
-        ax.legend([handles[i] for i in part], [labels[i] for i in part], loc="upper left",
-                  frameon=False, fontsize=8.3, labelcolor=SC.INK)
+    open_handle = plt.Line2D([0], [0], color=SC.INK2, marker="o", markersize=6.5, markerfacecolor="white",
+                             markeredgewidth=1.4, linestyle="none")
+    open_name = ("open circle (GM-CRPS): the point without one configuration\n("
+                 + ", ".join(names[:-1]) + " or " + names[-1] + ")")
+    for ax, part, extra in ((legend_axes[0], left, []), (legend_axes[1], right, [(open_handle, open_name)])):
+        ax.legend([handles[i] for i in part] + [h for h, _ in extra], [labels[i] for i in part] + [n for _, n in extra],
+                  loc="upper left", frameon=False, fontsize=8.3, labelcolor=SC.INK)
     fig.tight_layout(rect=(0, 0, 1, 0.97))
     fig.savefig(OUT, dpi=150)
     print("wrote", OUT)

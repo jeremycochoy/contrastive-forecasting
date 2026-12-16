@@ -10,7 +10,7 @@ Each run is named by its weights: contrastive loss / SIGReg on e / SIGReg on h.
    results/timestral_refs.csv. The scores come from results/scores.csv, and from
    results/<run>/scores.csv for the other runs. The figure omits runs without scores.
    In the panels of all 97 configurations, a band of +/- the noise threshold (0.0186 GM-MASE,
-   0.0105 GM-CRPS) surrounds the 4 / 1 / 1 reference line, and another one the line of our
+   0.0105 GM-CRPS) surrounds the line of Contrastive loss 4 / 1 / 1, tau 0.3, and another one the line of our
    best Timestral-5M training. The noise thresholds are for the scores of all 97
    configurations, so the term panels have no band. The y limits of each panel come from
    the other lines and bands: the no-teacher run (scores above the scale) appears as its
@@ -18,7 +18,7 @@ Each run is named by its weights: contrastive loss / SIGReg on e / SIGReg on h.
 2. plots/loss_parts_w4096_weights.png: the weighted parts of the training loss for the
    6 contrastive loss runs, in 2 rows of 3 panels, averaged in bins on a logarithmic
    step scale. The y-axis range of a panel scales with the weight of its contrastive
-   loss, divided by 4 (the weight of the reference): 1/4 for the weight 1, x 5 for the
+   loss, divided by 4 (the weight of Contrastive loss 4 / 1 / 1, tau 0.3): 1/4 for the weight 1, x 5 for the
    weight 20.
 
 Each run has its own hue and its own marker. Each run has a solid line, except the no-teacher
@@ -50,7 +50,7 @@ LINES = [  # (scores csv, run, legend name, hue, marker): one hue for each run, 
     (RES / "scores.csv", "timestral_w4096_align", "L_align, horizons 1 to 32, window 4,096", "#880033", "*"),
     (RES / "timestral_w4096_align_cov_rep1c" / "scores.csv", "timestral_w4096_align_cov_rep1c",
      "L_align, horizons 1 to 32, window 4,096,\ncovariates, L_rep 1, no trivial positive", "#005588", "8"),
-    (RES / "scores.csv", "timestral_w4096_tau03", "4 / 1 / 1 (reference)", "#007744", "p"),
+    (RES / "scores.csv", "timestral_w4096_tau03", "Contrastive loss 4 / 1 / 1, tau 0.3", "#007744", "p"),
     (RES / "timestral_w4096_tau03_sigrege01" / "scores.csv", "timestral_w4096_tau03_sigrege01",
      "4 / 0.1 / 1", "#dd0044", ">"),
     (RES / "timestral_w4096_tau03_cw1" / "scores.csv", "timestral_w4096_tau03_cw1",
@@ -78,14 +78,14 @@ LINES = [  # (scores csv, run, legend name, hue, marker): one hue for each run, 
      "20 / 0.025 / 0.25, tau 2.5,\nno representation pair, DropKey 0.25", "#ee11ff", "h"),
 ]
 # The teacher momentum of each run, the last line of its legend name: the EMA ramp 0.99995 to 1 (--ema-schedule
-# ramp, the default). The 2 runs with another teacher keep their names: the constant teacher momentum
-# (--ema-schedule constant, the planned ablation) and no teacher (--ema-tau 0).
+# ramp, the default). The 2 runs with another teacher have no such line: their names give their teacher, the
+# constant teacher momentum (--ema-schedule constant, the planned ablation) and no teacher (--ema-tau 0).
 RAMP = "\nEMA ramp 0.99995 to 1"
 OWN_TEACHER = ("timestral_w4096_tau25_cw20_ema_const", "timestral_w4096_tau25_cw20_ema0")
 LINES = [(path, run, name if run in OWN_TEACHER else name + RAMP, hue, marker)
          for path, run, name, hue, marker in LINES]
-PARTS = [  # (results folder, file stem, weights, tau, panel title, the switch line of the reference)
-    ("run6", "timestral_w4096_tau03", (4, 1, 1), 0.3, "4 / 1 / 1 (reference)", True),
+PARTS = [  # (results folder, file stem, weights, tau, panel title, the switch line of Contrastive loss 4 / 1 / 1, tau 0.3)
+    ("run6", "timestral_w4096_tau03", (4, 1, 1), 0.3, "Contrastive loss 4 / 1 / 1, tau 0.3", True),
     ("timestral_w4096_tau03_sigrege01", "timestral_w4096_tau03_sigrege01", (4, 0.1, 1), 0.3, "4 / 0.1 / 1", False),
     ("timestral_w4096_tau03_cw1", "timestral_w4096_tau03_cw1", (1, 0.025, 0.25), 0.3,
      "1 / 0.025 / 0.25 (y axis: 1/4)", False),
@@ -98,12 +98,12 @@ PARTS = [  # (results folder, file stem, weights, tau, panel title, the switch l
 ]
 METRICS = [("mase", "GM-MASE"), ("crps", "GM-CRPS")]
 NOISE = {"mase": 0.0186, "crps": 0.0105}  # the training-noise thresholds of the score table
-REFERENCE = "4 / 1 / 1 (reference)" + RAMP
+REFERENCE = "Contrastive loss 4 / 1 / 1, tau 0.3" + RAMP
 NO_TEACHER = "20 / 0.025 / 0.25, tau 2.5, no teacher"
 # At 10k, this run (GM-MASE 0.8255) and the constant teacher momentum run (0.8256) overlap:
 # a higher zorder keeps its octagon visible.
 COVARIATES = "L_align, horizons 1 to 32, window 4,096,\ncovariates, L_rep 1, no trivial positive" + RAMP
-BAND = "4 / 1 / 1 ± noise threshold"
+BAND = "Contrastive loss 4 / 1 / 1, tau 0.3 ± noise threshold"
 BEST_BAND = "Our best training ± noise threshold"
 
 

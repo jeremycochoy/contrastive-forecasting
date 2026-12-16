@@ -77,7 +77,34 @@ KNOWN_DROPS = {
         "round 108: the user (2026-12-16 11:32:47 UTC) names --rep-positive constant 'L_Rep with positive pair removed or L_Rep No Trivial Positive'; the text now says 'the L_align run with covariates and L_rep 1, no trivial positive'",
     '| cf-513m (vast 65111989) | RTX 5090 | California | 0.8409 | 0 | the L_align run with covariates, L_rep weight 1 and a constant positive (`timestral_w4096_align_cov_rep1c`) from step 0 to its 80k save, then destroyed (2026-12-11 05:39 UTC) |':
         "round 108: the user (2026-12-16 11:32:47 UTC) names --rep-positive constant 'L_Rep with positive pair removed or L_Rep No Trivial Positive'; the text now says 'the L_align run with covariates and L_rep 1, no trivial positive'",
+    "The reference (4 / 1 / 1) is the window 4,096 contrastive loss run.":
+        "round 109, report review 155 item 7: the entry 'Contrastive loss 4 / 1 / 1, "
+        "tau 0.3' of terms.definitions now defines this run",
+    "The first batch of the loader, by row type.":
+        "round 109, report review 155 item 10: the caption now names the loader: "
+        "'The first batch of the loader of the window-1,024 runs, by row type.'",
 }
+
+# Phrases that a later round renamed in place, applied in this order. An old item that is
+# missing as written, but present after these replacements, counts as renamed.
+RENAMES = [
+    ("the reference 4 / 1 / 1", "the 4 / 1 / 1 run"),
+    ("The 4 / 1 / 1 reference", "The 4 / 1 / 1 run"),
+    ("the reference command", "the command of the 4 / 1 / 1 run"),
+    ("4 / 1 / 1 (reference)", "Contrastive loss 4 / 1 / 1, tau 0.3"),
+    ("the 4 / 1 / 1 line", "the line of Contrastive loss 4 / 1 / 1, tau 0.3"),
+    ("ontrastive loss tau 0.3, horizons 1 to 32, window 4,096",
+     "ontrastive loss 4 / 1 / 1, tau 0.3, horizons 1 to 32, window 4,096"),
+    ("the reference", "the 4 / 1 / 1 run"),
+]
+RENAME_REASON = ("round 109, report review 155 item 7: one name for timestral_w4096_tau03, "
+                 "'Contrastive loss 4 / 1 / 1, tau 0.3' (in sentences: 'the 4 / 1 / 1 run')")
+
+
+def renamed(item):
+    for old, new in RENAMES:
+        item = item.replace(old, new)
+    return item
 
 
 def norm(text):
@@ -134,7 +161,7 @@ def main():
         norm((EXP / "EXECUTION_LOG.md").read_text()),
     ] + [norm(s) for s in json_strings(json.loads((EXP / "details.json").read_text()))]
 
-    counts, missing = {}, []
+    counts, missing, lines_renamed = {}, [], []
     seen = set()
     for kind, item in old_items():
         key = norm(item)
@@ -143,6 +170,10 @@ def main():
         seen.add(key)
         counts[kind] = counts.get(kind, 0) + 1
         if not any(key in text for text in corpus):
+            new = norm(renamed(item))
+            if new != key and any(new in text for text in corpus):
+                lines_renamed.append(f"[RENAMED, reason: {RENAME_REASON}] ({kind}) {item}")
+                continue
             missing.append((kind, item))
 
     lines = ["Move check: old report at %s against the union of" % OLD_REF,
@@ -150,7 +181,8 @@ def main():
     total = sum(counts.values())
     for kind in sorted(counts):
         lines.append(f"{kind}: {counts[kind]} items")
-    lines += [f"total: {total} items", f"missing: {len(missing)} items", ""]
+    lines += [f"total: {total} items", f"renamed: {len(lines_renamed)} items",
+              f"missing: {len(missing)} items", ""] + lines_renamed
     for kind, item in missing:
         reason = KNOWN_DROPS.get(norm(item))
         tag = f"DROPPED, reason: {reason}" if reason else "MISSING"
