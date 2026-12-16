@@ -1,0 +1,15 @@
+2026-12-15T20:27:14Z p2_head80: start: wait for the end of the trainer of timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k on cf-513ah and for its 80k pair in S3
+2026-12-16T00:11:15Z p2_head80: the 80k pair of timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k is in S3
+2026-12-16T00:11:22Z p2_head80: the trainer ended: 2026-12-16T00:04:58Z supervise: the trainer ended with code 0|2026-12-16T00:05:58Z supervise: stop file, end
+[  80000] loss=31.8531  lr=0  4.98 steps/s  step=201ms  ETA 0.0h
+2026-12-16T00:11:26Z p2_head80: run.env before: HEAD_FLAGS="--covariates --schedule linear --steps 15000" HEAD_LOOKAHEAD=4 HEAD_CODE=/workspace/cf513/code_3c5e53e4
+2026-12-16T00:11:33Z p2_head80: run.env after: --covariates --data-root /workspace/gift --schedule linear --steps 15000||/workspace/cf513/code_3c5e53e4|/workspace/cf513/code_3c5e53e4|full 8192 1024|1
+2026-12-16T00:11:36Z p2_head80: the GPU of cf-513ah is free (34 MiB used)
+2026-12-16T00:11:44Z p2_head80: on cf-513ah: 2026-12-16T00:11:48Z heads: start: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k, stops 80, at most 1 heads at one time on the box
+2026-12-16T00:11:44Z p2_head80: on cf-513ah: 2026-12-16T00:12:08Z heads: 80k: save /workspace/cf513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/checkpoints/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_80k.pth
+2026-12-16T00:11:44Z p2_head80: on cf-513ah: 2026-12-16T00:12:08Z heads: 80k: try 1: train_head.py --backbone /workspace/cf513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/checkpoints/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_80k.pth --head resblock --covariates --data-root /workspace/gift --schedule linear --steps 15000
+2026-12-16T00:12:21Z p2_head80: the head trains: 15000 steps of 256 windows of 32768 values (save timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_80k)
+2026-12-16T00:12:21Z p2_head80: the elisa puller of 80k started (log pull_p2_80k_cf-513ah.log)
+2026-12-16T00:17:01Z p2_head80: rate near step 300: 3.03 steps/s (steps 273 to 500 of the CSV, 75 s)
+2026-12-16T00:17:01Z p2_head80: peak GPU memory to step 500: 27622 of 32607 MiB; to now (760 steps): 27622 MiB; GPU use mean 82.7 % to step 500
+2026-12-16T00:17:01Z p2_head80: end of the start: the head trains; follow_heads.sh writes heads/80k.done at its end, then score_loop.sh makes the 3 scores

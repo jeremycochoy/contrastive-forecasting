@@ -1,0 +1,72 @@
+2026-12-15T19:36:06Z start: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k from cf-513ah (65993655), stops 5 10 15 20 25 30 35 40 45 50 55 60 65 70 75 80, S3 args --card cf-513 --keep-optimizer 10,20,40,60,80 --every-save --folder checkpoints, a poll each 600 s, stop file /home/jupyter/cf_runs/cf-513/logs/stop_pull_timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k
+/home/jupyter/cf_runs/cf-513/tools_sigrege01/pull_box_v2.sh: line 58: /home/jupyter/cf_runs/cf-513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/s3_box_record.tsv: No such file or directory
+2026-12-15T19:36:27Z poll: 0 scores, 0 heads on elisa, 0 S3 objects
+2026-12-15T19:46:53Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_0k.pth: in S3, ETag 49a55b9a6815d944e2365f88dccbeff1 = the box file
+2026-12-15T19:47:07Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_1k.pth: in S3, ETag 789d1204461c51effa0b2d8f538f10e4 = the box file
+2026-12-15T19:47:17Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-15T19:57:46Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_5k.pth: in S3, ETag 51f4216d5c469cf842e067dafb1207b1 = the box file
+2026-12-15T19:58:00Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_5k_optimizer.pth: in S3, ETag 00b572abe418c4824379329bc48a1f6e = the box file
+2026-12-15T19:58:10Z poll: 0 scores, 0 heads on elisa, 4 S3 objects
+2026-12-15T20:08:30Z poll: 0 scores, 0 heads on elisa, 4 S3 objects
+2026-12-15T20:19:02Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_10k.pth: in S3, ETag 301d956c279a76ccced6dd510f45d65f = the box file
+2026-12-15T20:19:15Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_10k_optimizer.pth: in S3, ETag b0496473670f72d889cab41d9e91cc19 = the box file
+2026-12-15T20:19:15Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_10k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/ckpt/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_5k_optimizer.pth']
+2026-12-15T20:19:24Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-15T20:29:47Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_15k.pth: in S3, ETag 7fa25db171b76c8ad88bcd85e6eb3f5f = the box file
+2026-12-15T20:30:00Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_15k_optimizer.pth: in S3, ETag dc16d82278a3ea683e45aeae5b88c5ab = the box file
+2026-12-15T20:30:09Z poll: 0 scores, 0 heads on elisa, 8 S3 objects
+2026-12-15T20:40:30Z poll: 0 scores, 0 heads on elisa, 8 S3 objects
+2026-12-15T20:50:56Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_20k.pth: in S3, ETag 154b730d28760225d037b13868f6fd8a = the box file
+2026-12-15T20:51:08Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_20k_optimizer.pth: in S3, ETag 3c395b4b234bb846a40eaedc70b819a1 = the box file
+2026-12-15T20:51:09Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_20k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/ckpt/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_15k_optimizer.pth']
+2026-12-15T20:51:18Z poll: 0 scores, 0 heads on elisa, 10 S3 objects
+2026-12-15T21:01:41Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_25k.pth: in S3, ETag 170b1baaa416384a3acf0a25fde1a519 = the box file
+2026-12-15T21:01:54Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_25k_optimizer.pth: in S3, ETag ae55ac2b7b54f795e2f58dc9254ce475 = the box file
+2026-12-15T21:02:04Z poll: 0 scores, 0 heads on elisa, 12 S3 objects
+2026-12-15T21:12:24Z poll: 0 scores, 0 heads on elisa, 12 S3 objects
+2026-12-15T21:22:48Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_30k.pth: in S3, ETag 5d209130e306dfb30ad016be6955e90a = the box file
+2026-12-15T21:23:01Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_30k_optimizer.pth: in S3, ETag b1bbc6371c292c5b586a4738560bf210 = the box file
+2026-12-15T21:23:02Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_30k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/ckpt/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_25k_optimizer.pth']
+2026-12-15T21:23:11Z poll: 0 scores, 0 heads on elisa, 14 S3 objects
+2026-12-15T21:33:31Z poll: 0 scores, 0 heads on elisa, 14 S3 objects
+2026-12-15T21:43:54Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_35k.pth: in S3, ETag ccdd9087395a78f5cadf1cfc046b1abe = the box file
+2026-12-15T21:44:07Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_35k_optimizer.pth: in S3, ETag 464c5af4b37c7a16126bbfe33c182cc3 = the box file
+2026-12-15T21:44:07Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_35k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/ckpt/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_30k_optimizer.pth']
+2026-12-15T21:44:16Z poll: 0 scores, 0 heads on elisa, 16 S3 objects
+2026-12-15T21:54:39Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_40k.pth: in S3, ETag 6b1f760fd0bc573a377129437c8594e7 = the box file
+2026-12-15T21:54:53Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_40k_optimizer.pth: in S3, ETag ed7dc24420b84229f06e6d1bdbfe4a6d = the box file
+2026-12-15T21:54:54Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_40k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/ckpt/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_35k_optimizer.pth']
+2026-12-15T21:55:03Z poll: 0 scores, 0 heads on elisa, 18 S3 objects
+2026-12-15T22:05:22Z poll: 0 scores, 0 heads on elisa, 18 S3 objects
+2026-12-15T22:15:46Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_45k.pth: in S3, ETag 01dc3937f8af7c873d638106bb43c0d0 = the box file
+2026-12-15T22:16:01Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_45k_optimizer.pth: in S3, ETag 26edd618e41d67fe59c20f2326fb8b6b = the box file
+2026-12-15T22:16:10Z poll: 0 scores, 0 heads on elisa, 20 S3 objects
+2026-12-15T22:26:34Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_50k.pth: in S3, ETag b3c48003ece5f9a18def807a255f8f0d = the box file
+2026-12-15T22:26:46Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_50k_optimizer.pth: in S3, ETag 8c80b81fb95cba802e1a1856e0b7258d = the box file
+2026-12-15T22:26:46Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_50k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/ckpt/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_45k_optimizer.pth']
+2026-12-15T22:26:55Z poll: 0 scores, 0 heads on elisa, 22 S3 objects
+2026-12-15T22:37:15Z poll: 0 scores, 0 heads on elisa, 22 S3 objects
+2026-12-15T22:47:39Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_55k.pth: in S3, ETag b3afcca1d38785cae1f74ae9c39d7cb6 = the box file
+2026-12-15T22:47:52Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_55k_optimizer.pth: in S3, ETag 57e31bda5c01ab0f4365a8fc43b64c22 = the box file
+2026-12-15T22:47:52Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_55k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/ckpt/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_50k_optimizer.pth']
+2026-12-15T22:48:02Z poll: 0 scores, 0 heads on elisa, 24 S3 objects
+2026-12-15T22:58:25Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_60k.pth: in S3, ETag 17e9de655c2fd106bcd7fba4648599b4 = the box file
+2026-12-15T22:58:40Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_60k_optimizer.pth: in S3, ETag 3578dfb5f7a5d6b486fc0bacbd5a525d = the box file
+2026-12-15T22:58:40Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_60k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/ckpt/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_55k_optimizer.pth']
+2026-12-15T22:58:49Z poll: 0 scores, 0 heads on elisa, 26 S3 objects
+2026-12-15T23:09:10Z poll: 0 scores, 0 heads on elisa, 26 S3 objects
+2026-12-15T23:19:32Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_65k.pth: in S3, ETag 3bc3560a2ec1811f21c5a66225ff0ab5 = the box file
+2026-12-15T23:19:47Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_65k_optimizer.pth: in S3, ETag 8bff8c25620ae5e97ac85dcc9ca46fd1 = the box file
+2026-12-15T23:19:57Z poll: 0 scores, 0 heads on elisa, 28 S3 objects
+2026-12-15T23:30:17Z poll: 0 scores, 0 heads on elisa, 28 S3 objects
+2026-12-15T23:40:41Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_70k.pth: in S3, ETag d5b266750146a7f558535dddc51d5e89 = the box file
+2026-12-15T23:40:53Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_70k_optimizer.pth: in S3, ETag f3d3688aa75019bcd16d530f706e1bef = the box file
+2026-12-15T23:40:54Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_70k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/ckpt/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_65k_optimizer.pth']
+2026-12-15T23:41:03Z poll: 0 scores, 0 heads on elisa, 30 S3 objects
+2026-12-15T23:51:29Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_75k.pth: in S3, ETag e5c81acd5d27981c9ac59d60524773b5 = the box file
+2026-12-15T23:51:42Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_75k_optimizer.pth: in S3, ETag 6731ce55f737644c3da93197e1ba6d28 = the box file
+2026-12-15T23:51:42Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_75k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/ckpt/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_70k_optimizer.pth']
+2026-12-15T23:51:51Z poll: 0 scores, 0 heads on elisa, 32 S3 objects
+2026-12-16T00:02:11Z poll: 0 scores, 0 heads on elisa, 32 S3 objects
+2026-12-16T00:12:46Z poll: 0 scores, 0 heads on elisa, 37 S3 objects
+2026-12-16T00:17:46Z puller stopped by PID 36571 by the runner: the trainer ended at step 80,000 and S3 is COMPLETE (s3_p2_end.sh)

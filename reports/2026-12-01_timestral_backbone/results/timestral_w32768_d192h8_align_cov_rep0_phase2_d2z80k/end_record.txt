@@ -1,0 +1,18 @@
+The end of timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k (cf#513, phase 2 of the d192h8 run), 2026-12-16
+
+The trainer: step 80,000 (the end of its D2Z schedule) at 00:04:58 UTC on cf-513ah (vast 65993655), exit code 0, last loss
+  31.85. One start, no resume (start_record.txt). The steps took 199 to 203 ms (median 4.97 steps/s over the 400 log lines;
+  3.07 at step 200, with the compile). The rows at step 80,000: 4,240,000 real and 480,000 synthetic (ARMA and composite),
+  as the shares give. stop_at.sh wrote the stop file after the 80k save; the 80k pair and the 2 _final files are whole.
+S3: COMPLETE on cf-513ah (s3_complete_check.py, --stops 5 to 80, --keep-optimizer 10 20 40 60 80): 25 of 25 files, the 18
+  backbones 0k to 80k, the optimizer files of 10k, 20k, 40k, 60k and 80k, the 2 _final files (logs/s3_p2_end.log). The
+  losses CSV is in S3 (<run>/logs/) and here (gzip). At 00:00 to 00:10 UTC vast wrote the SSH keys of cf-513ah again:
+  key_heal.sh added the key of elisa at 00:09:57, and the runner made the S3 copy of the 80k pair by hand at 00:10
+  (logs/s3_p2_80k_poll.log). Then the puller stopped by its PID.
+The head of the 80k stop (the final plan of the orchestrator, on the words of the user of 2026-12-15 20:25 to 20:34 UTC:
+  heads at 80k only, the recipe of the run): train_head.py of code_3c5e53e4 (the same train_head.py as 384eda78),
+  --head resblock --covariates --schedule linear --steps 15000, 256 windows of 32,768 values, the default seed, the
+  local copy /workspace/gift (--data-root; run_folder/run.env_cf-513ah_head80), alone on the GPU of cf-513ah. It
+  started at 00:12:08 UTC. Near step 300: 3.03 steps/s (steps 273 to 500 of its losses CSV in 75 s; 2.86 steps/s at
+  step 500 in its log, with the compile). Peak GPU memory 27,622 of 32,607 MiB to step 500 (nvidia-smi each second).
+  GPU use 82.7 % to step 500. Its saves stay on the box (each 5,000 steps, with the optimizer files).
