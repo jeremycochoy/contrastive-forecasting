@@ -79,3 +79,16 @@ cf-513al (vast 66229251, machine 50939, 1x RTX 5090, 32,607 MiB, Minnesota, the 
   14:53-14:59  setup_box.sh rc 0 (2 copies of setup_al.sh ran at one time, see logs/setup_al.log: the setup is whole).
   15:21:06   the copy ended: 925 GB in 48 min, 237 MB/s. 15:24:20 READY (all sha256 = the Hub, the head stream = the Hub).
   15:25:51   the rep1c 10k head.
+  16:17 to 16:45  the rep1c 20k and 60k heads. 16:44:35: the last head of the box ended (Tonk state idle).
+  about 16:50  the orchestrator lent cf-513al to the Timestral #25 orchestrator (its trainer on GPU 0, its files in
+             /workspace/tr25/). Our final check (16:58-17:00, logs/cf-513al_final_check.log): the 3 rep1c heads (10k, 20k,
+             60k) with their optimizer files in S3, the eval folders on elisa and in S3, the save pairs in S3 (COMPLETE),
+             our score loops stopped, our small files in box_archive/cf-513al_2026-12-16/, our Hub token files deleted. Our
+             Tonk booking of its GPU retracted.
+
+cf-513aj, the heads and scores (from 15:31 UTC)
+  16:07:36   the rep1c 80k pair and its 2 _final files in S3. 16:06:53: the rep1c trainer ended (exit code 0).
+  16:33-16:53  the score loops of cf-513aj changed from one score on the box to one score on each GPU (score_loop_gpu.sh):
+             13 scores waited, and 2 GPUs score at one time. The old loop of each run stopped only between 2 scores.
+  16:52:36   the phase-2 10k head resumed from its 10k head save on GPU 1 (p2x_resume_box.sh: the head run gets the name
+             <save>_resblock_r2), the order of the user of about 11:40 UTC: "We can finish it out of curiousity".
