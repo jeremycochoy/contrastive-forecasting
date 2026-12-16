@@ -1,0 +1,7 @@
+FLAGS: --arch timestral --query-tokens --window 4096 --steps 166000 --covariates --rep-weight 1 --rep-positive constant --compile false
+the cases of the rows: (0, 1, 2, 3)
+window 4096, patch 16, missing timestral, 26,960,715 parameters (with the teacher)
+300 steps: largest gradient of forecast_query 3.798e+05, largest exp_avg_sq of forecast_query 3.028e+09 (over the steps)
+AdamW states not finite at the last step: none of 117; the first step with a state that is not finite: none; the first step with a loss that is not finite: none
+at the last step: exp_avg_sq of forecast_query 7.887e+06, the other states 7.702e+00; the L2 norm of forecast_query 8.875e-04
+peak GPU memory of the tensors: 758 MiB

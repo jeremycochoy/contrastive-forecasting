@@ -1,0 +1,4 @@
+2026-12-16T19:43:29Z /home/jupyter/cf_runs/cf-513/code_bbe02011: commit bbe02011e80bad7271a8ee90c0d2f5e749e47284 (--arch timestral: the rules of Timestral for the values that are not observed (#)
+sparse rule: /* !/experiments/ !/reports/, git status clean, no experiments/
+md5 of the tree (129 files, no .git, no __pycache__): 4ffee312a3158e28d3706457ea7e9465
+d9ba961a267f27e57d7731c4780168b2  train.py

@@ -1,0 +1,8 @@
+== timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k (code bbe02011, late queries on, the probe 1k save)
+save of step 1000: AdamW states not finite: none of 117
+forecast_query (transformer.forecast_query): L2 norm 8.386e-05 (0 at init), its largest exp_avg_sq 7.767e+17
+PASS
+== timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k (code bbe02011, late queries on, the probe 1k save)
+save of step 1000: AdamW states not finite: none of 117
+forecast_query (transformer.forecast_query): L2 norm 8.386e-05 (0 at init), its largest exp_avg_sq 7.767e+17
+PASS

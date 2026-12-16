@@ -8,14 +8,16 @@
 #   /workspace/cf513/code_<CODE8>; the trainer GPU of each run (the default CUDA_VISIBLE_DEVICES of run.env); MAX_HEADS=4
 #   (the 4 GPUs); the heads: HEAD_FLAGS (the head reads the window and the patch of the save); the scores: the contexts
 #   full (the window), 8,192 and 1,024 at window 32,768, full (8,192) and 1,024 at window 8,192.
-#   CODE8=<sha8> [CF=<root>] bash make_runs.sh
+# ALL_EXTRA (optional): flags for all 3 runs, after the flags of each run (the order of the orchestrator after the choice of
+# the user, for example --late-queries off).
+#   CODE8=<sha8> [ALL_EXTRA="<flags>"] [CF=<root>] bash make_runs.sh
 set -euo pipefail
 CF="${CF:-/home/jupyter/cf_runs/cf-513}"; W=/home/jupyter/cf_runs/cf-513/w32k_ramp
 CODE8="${CODE8:?}"
 HEAD_FLAGS="${HEAD_FLAGS:---covariates --data-root /workspace/gift --schedule linear --steps 15000}"
 O0=timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k; O1=timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k
 make_one() {  # new run, 8k run, GPU, w32k (yes/no), added flags, contexts, the words of the run
-  local run=$1 old=$2 g=$3 w32k=$4 add=$5 ctx=$6 what=$7 D=$CF/box_train/$1 S=$CF/box_train/$2 flags allow
+  local run=$1 old=$2 g=$3 w32k=$4 add="$5${ALL_EXTRA:+ $ALL_EXTRA}" ctx=$6 what=$7 D=$CF/box_train/$1 S=$CF/box_train/$2 flags allow
   [ ! -e "$D" ] || { echo "$D exists"; exit 2; }
   flags=$(bash -c 'source "$1" > /dev/null 2>&1; printf %s "$FLAGS"' _ "$S/run.env")
   allow=""

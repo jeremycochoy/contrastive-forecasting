@@ -12,16 +12,21 @@
 # HEAD_CODE: run.env); the line "256 windows of <window> values"; pull_head_v4.sh <k> (the head final and its optimizer
 # file to S3, the scores to elisa with the 97-row check, then the event STOP COMPLETE); at 600 rows of the head CSV the
 # rate near step 300 and the peak memory (the event HEAD START). A score: score_one.sh <k> <label> of the run folder.
+# The scores (the order of the orchestrator of about 19:43 UTC): only with the score code of its next commit. The file
+# logs/SCORES_GO holds the sha8 of that code (score.env of each run folder names it): no file, no score. At a head start,
+# pull_head_v4.sh with no score label copies the head final and its optimizer file to S3 (the event HEAD IN S3). When the
+# head is done and SCORES_GO exists, a second pull_head_v4.sh waits for the scores (the event STOP COMPLETE).
 # A new start reads the state of the box (the heads with <k>k.done, the scores with an end file "ok"); BUSY_INIT gives
 # the jobs that run at the start ("<gpu>=head:<run>:<k>" or "<gpu>=score:<run>:<k>:<label>"). The file logs/HOLD_jobs
 # stops new jobs.
-#   RUNS="..." SHA=<sha8 of SCORE_CODE> [QUEUE="<run>:<k> ..."] [BUSY_INIT=...] \
+#   RUNS="..." [QUEUE="<run>:<k> ..."] [BUSY_INIT=...] \
 #     setsid -f nohup bash jobs_am.sh >> logs/jobs_am.log 2>&1 < /dev/null
 set -uo pipefail
 CF=/home/jupyter/cf_runs/cf-513; W=$CF/w32k_ramp; L=$W/logs; H=/workspace/cf513; PY=/home/jupyter/rnd/.venv/bin/python3
 B=root@76.71.90.228; P=41463; LABEL=cf-513am
-SHA="${SHA:?}"; STOPS="10 20 40 60 80"
-declare -A TG=() WIN=() LABS=() SHORT=() BUSY=() ENDED=() HEADDONE=() SCORED=()
+STOPS="10 20 40 60 80"
+declare -A TG=() WIN=() LABS=() SHORT=() BUSY=() ENDED=() HEADDONE=() SCORED=() PULLED=()
+score_sha() { cat "$L/SCORES_GO" 2> /dev/null | head -n 1; }   # the sha8 of the score code, or nothing
 NAMES=()
 for spec in ${RUNS:?}; do
   IFS=: read -r run g w labs <<< "$spec"
@@ -54,8 +59,8 @@ in_s3() {  # 0 when the save pair of run $1 at $2k is in S3
 start_score() {  # gpu run k label
   local g=$1 run=$2 k=$3 c=$4
   xb "cd $H/$run && CUDA_VISIBLE_DEVICES=$g CUDA_DEVICE_ORDER=PCI_BUS_ID setsid -f nohup bash score_one.sh $k $c >> logs/score_loop.log 2>&1 < /dev/null" || return 1
-  BUSY[$g]="score:$run:$k:$c"; SCORED[$run:$k:$c]=1
-  log "GPU $g: score ${SHORT[$run]} ${k}k $c"
+  BUSY[$g]="score:$run:$k:$c:$(score_sha)"; SCORED[$run:$k:$c]=1
+  log "GPU $g: score ${SHORT[$run]} ${k}k $c (score code $(score_sha))"
 }
 start_head() {  # gpu run k
   local g=$1 run=$2 k=$3 R=$H/$2 save m e csv final
@@ -70,8 +75,8 @@ start_head() {  # gpu run k
     && (STOPS=$k CUDA_VISIBLE_DEVICES=$g CUDA_DEVICE_ORDER=PCI_BUS_ID setsid -f nohup bash follow_heads.sh >> logs/follow_heads.log 2>&1 < /dev/null)" \
     || { log "$run ${k}k: no start on GPU $g"; return 1; }
   BUSY[$g]="head:$run:$k"
-  (cd "$W" && BOX=$B PORT=$P RUN=$run LABEL=$LABEL SHA=$SHA LABELS="${LABS[$run]}" SLEEP=240 EVENTS=$L/events.log \
-    setsid -f nohup bash pull_head_v4.sh "$k" >> "$L/pull_head_${run}_${k}k.log" 2>&1 < /dev/null)
+  (cd "$W" && BOX=$B PORT=$P RUN=$run LABEL=$LABEL SHA=none LABELS=" " SLEEP=240 EVENTS=$L/events.log \
+    setsid -f nohup bash pull_head_v4.sh "$k" >> "$L/pull_head_${run}_${k}k_head.log" 2>&1 < /dev/null)
   ( seen=""; for i in $(seq 1 40); do
       seen=$(xb "grep -h -m 1 -o '[0-9,]* steps of [0-9]* windows of [0-9]* values' $R/logs/head_${k}k.log 2> /dev/null"); [ -n "$seen" ] && break; sleep 15
     done
@@ -84,9 +89,20 @@ start_head() {  # gpu run k
     ev "HEAD START ${SHORT[$run]} ${k}k on $LABEL GPU $g: $seen; $(python3 "$W/head_rate.py" "$L/head_${run}_${k}k/head${k}_rows.tsv" "$L/head_${run}_${k}k/head${k}_gpu.csv" | paste -sd';')" ) &
   return 0
 }
+pull_scores() {  # the puller of the scores of each done head, once, when SCORES_GO exists
+  local run k sha
+  sha=$(score_sha); [ -n "$sha" ] || return 0
+  for run in "${NAMES[@]}"; do for k in $STOPS; do
+    [ -n "${HEADDONE[$run:$k]:-}" ] && [ -z "${PULLED[$run:$k]:-}" ] || continue
+    (cd "$W" && BOX=$B PORT=$P RUN=$run LABEL=$LABEL SHA=$sha LABELS="${LABS[$run]}" SLEEP=240 EVENTS=$L/events.log \
+      setsid -f nohup bash pull_head_v4.sh "$k" >> "$L/pull_head_${run}_${k}k.log" 2>&1 < /dev/null)
+    PULLED[$run:$k]=1; log "the puller of the scores of ${SHORT[$run]} ${k}k (score code $sha)"
+  done; done
+}
 pick() {  # GPU $1 is free: start the first job
   local g=$1 run k c j
   for k in $STOPS; do
+    [ -n "$(score_sha)" ] || break
     for run in "${NAMES[@]}"; do
       [ -n "${HEADDONE[$run:$k]:-}" ] || continue
       for c in ${LABS[$run]}; do
@@ -109,17 +125,18 @@ remaining() {  # the count of the scores still to start
 }
 init_state() {  # a new start: the heads with <k>k.done and the scores with an end file "ok" on the box are done
   local f run k c rest q x y kind globs=""
-  for run in "${NAMES[@]}"; do globs="$globs $run/heads/*k.done $run/eval/*/*_$SHA/end"; done
+  local sha; sha=$(score_sha); sha=${sha:-none}
+  for run in "${NAMES[@]}"; do globs="$globs $run/heads/*k.done $run/eval/*/*_$sha/end"; done
   while read -r f rest; do
     run=${f%%/*}; [ -n "${TG[$run]:-}" ] || continue
     case $f in
       */heads/*k.done) k=${f##*/}; k=${k%k.done}; HEADDONE[$run:$k]=1
         q=(); for x in "${QUEUE[@]}"; do [ "$x" = "$run:$k" ] || q+=("$x"); done; QUEUE=("${q[@]}") ;;
-      */end) k=${f#*/eval/}; k=${k%%k/*}; c=${f%_${SHA}/end}; c=${c##*/}; [ "$rest" = ok ] && SCORED[$run:$k:$c]=1 ;;
+      *_"$sha"/end) k=${f#*/eval/}; k=${k%%k/*}; c=${f%_${sha}/end}; c=${c##*/}; [ "$rest" = ok ] && SCORED[$run:$k:$c]=1 ;;
     esac
   done < <(xb "cd $H && for f in $globs; do [ -s \$f ] && echo \"\$f \$(head -n 1 \$f)\"; done")
   for x in "${BUSY[@]}"; do   # a busy job at the start: a score counts as started, a head leaves the queue
-    IFS=: read -r kind run k c <<< "$x"
+    IFS=: read -r kind run k c _ <<< "$x"
     if [ "$kind" = score ]; then SCORED[$run:$k:$c]=1; else
       q=(); for y in "${QUEUE[@]}"; do [ "$y" = "$run:$k" ] || q+=("$y"); done; QUEUE=("${q[@]}")
     fi
@@ -127,11 +144,11 @@ init_state() {  # a new start: the heads with <k>k.done and the scores with an e
   log "state from the box: heads done ${!HEADDONE[*]}; scores done or running ${!SCORED[*]}"
 }
 init_state
-log "start: runs ${NAMES[*]}; score code $SHA; head queue ${QUEUE[*]}; busy at the start: ${BUSY[*]}"
+log "start: runs ${NAMES[*]}; score code $(score_sha); head queue ${QUEUE[*]}; busy at the start: ${BUSY[*]}"
 while [ "${#QUEUE[@]}" -gt 0 ] || [ "${#BUSY[@]}" -gt 0 ] || [ "$(remaining)" -gt 0 ]; do
   for g in 0 1 2 3; do
     if [ -n "${BUSY[$g]:-}" ]; then
-      IFS=: read -r kind run k c <<< "${BUSY[$g]}"
+      IFS=: read -r kind run k c ssha <<< "${BUSY[$g]}"
       if [ "$kind" = head ]; then
         if [ "$(xb "[ -s $H/$run/heads/${k}k.done ] && echo yes")" = yes ]; then
           ev "HEAD END ${SHORT[$run]} ${k}k on GPU $g: $(xb "grep -h -E '^\[ *15000\]' $H/$run/logs/head_${k}k.log 2> /dev/null | tail -n 1 | cut -c1-90")"
@@ -141,7 +158,7 @@ while [ "${#QUEUE[@]}" -gt 0 ] || [ "${#BUSY[@]}" -gt 0 ] || [ "$(remaining)" -g
           for c in ${LABS[$run]}; do SCORED[$run:$k:$c]=failed; done
         fi
       else
-        e=$(xb "cat $H/$run/eval/${k}k/${c}_$SHA/end 2> /dev/null")
+        e=$(xb "cat $H/$run/eval/${k}k/${c}_$ssha/end 2> /dev/null")
         if [ -n "$e" ]; then
           [ "$e" = ok ] || ev "SCORE FAILED ${SHORT[$run]} ${k}k $c on GPU $g (3 tries)"
           log "GPU $g: score ${SHORT[$run]} ${k}k $c: $e"; unset "BUSY[$g]"
@@ -152,6 +169,7 @@ while [ "${#QUEUE[@]}" -gt 0 ] || [ "${#BUSY[@]}" -gt 0 ] || [ "$(remaining)" -g
     available "$g" || continue
     pick "$g" || true
   done
+  pull_scores
   sleep 60
 done
 log "end: all heads and scores done"

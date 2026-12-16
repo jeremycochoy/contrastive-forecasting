@@ -124,3 +124,20 @@ cf-513am (vast 66265090, machine 154857, 4x RTX 5090, 32,607 MiB each, Ontario, 
              (runs 1 and 2), 179 and 33 rows of 212 (run 3). The Hub answered 429 (too many requests): GPU use 55 to 61 %.
   18:5x      the orchestrator: HOLD of the 3 runs for one more code change (missing values and leading zeros as Timestral
              treats them).
+  19:17:19   the copy of GiftEvalPretrain ended: 925 GB in 52 min, 242 MB/s in the mean. 19:20:50 READY: 6,370 of
+             6,370 files with the sha256 of the Hub (2.3 min), the head stream of the local copy = the Hub stream.
+  19:21-19:26  (b) with code 3931095a on the local copy (probe_am.sh MODE=local, the 3 commands at one time): 9.78, 8.81
+             and 6.9 steps/s, GPU use 91.7, 91.5 and 86.1 %, peaks 8,560, 9,136 and 11,502 MiB.
+  19:43      code bbe02011 (the rules of Timestral for the values that are not observed), the run folders made again.
+  19:45      check 1 (grad_check_w32k.py: grad_check.py of round 4 with the FLAGS of each run, NaN on the left of a late
+             row, 300 steps; results/covariates/grad_check_cf-513am/): the largest gradient of forecast_query 6.0e14
+             (runs 1 and 2) and 1.7e6 (run 3), above the limit 1e4 of the orchestrator. The late covariate case gives
+             1.1e14 (2.1e3 with no late row). At window 4,096 and patch 16 the late covariate case gives 7.4e14. Each
+             AdamW state stays finite. No start.
+  19:47-19:55  (b) with bbe02011: the same rates, each loss finite. At the 1k save of runs 1 and 2 (first_save_check.py):
+             forecast_query has an L2 norm of 8.4e-5 and an exp_avg_sq of 7.8e17.
+  19:55-20:01  code c74fa6a4 (--late-queries on|off) with --late-queries off: check 1 gives 2.5e3, 2.4e3 and 8.8e2 (late
+             covariate alone 2.0e3), each AdamW state finite; (b) gives 9.83, 8.82 and 6.87 steps/s, peaks 8,580, 9,156
+             and 11,522 MiB, the first batches 53, 53 and 212 real rows, each loss finite; the 1k check gives L2 norms of
+             2.7e-2, 2.6e-2 and 3.1e-2 and exp_avg_sq of 1.5e3, 1.6e3 and 4.5e2. The runs wait for the choice of the user
+             (--late-queries on or off) and the go of the orchestrator.

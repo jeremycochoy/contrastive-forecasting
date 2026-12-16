@@ -1,0 +1,18 @@
+--batch-size: 8k run (absent), new run 64: allowed
+--patch: 8k run (absent), new run 32: allowed
+--run-name: 8k run timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k, new run timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: allowed
+--window: 8k run 8192, new run 32768: allowed
+17 flags equal; PASS: the differences are only in --batch-size, --patch, --run-name, --window
+/home/jupyter/cf_runs/cf-513/box_train/timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: follow_heads.sh head_lookahead.py run.env run.sh score.env score_one.sh stop_at.sh stop_next_save.sh supervise.sh train_lookahead.py
+--batch-size: 8k run (absent), new run 64: allowed
+--patch: 8k run (absent), new run 32: allowed
+--run-name: 8k run timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k, new run timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k: allowed
+--window: 8k run 8192, new run 32768: allowed
+18 flags equal; PASS: the differences are only in --batch-size, --patch, --run-name, --window
+/home/jupyter/cf_runs/cf-513/box_train/timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k: follow_heads.sh head_lookahead.py run.env run.sh score.env score_one.sh stop_at.sh stop_next_save.sh supervise.sh train_lookahead.py
+--encoder-layers: 8k run (absent), new run 8: allowed
+--forecaster-layers: 8k run (absent), new run 8: allowed
+--patch: 8k run (absent), new run 32: allowed
+--run-name: 8k run timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k, new run timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k: allowed
+19 flags equal; PASS: the differences are only in --encoder-layers, --forecaster-layers, --patch, --run-name
+/home/jupyter/cf_runs/cf-513/box_train/timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k: follow_heads.sh head_lookahead.py run.env run.sh score.env score_one.sh stop_at.sh stop_next_save.sh supervise.sh train_lookahead.py

@@ -1,5 +1,5 @@
 #!/bin/bash
-# cf#513, 2026-12-16 (run_w32k_ramp_brief.md): the start of one run at window 32,768 on one GPU of cf-513am (start_ramp.sh
+# cf#513, 2026-12-16 (run_w32k_ramp_brief.md): the start of one run on one GPU of cf-513am (start_ramp.sh
 # of scratch_b256 for cf-513am). In order:
 #   1. the run folder box_train/<run> to the box, md5 of the tree on both sides; the code folder of run.env on the box
 #      with the md5 of the elisa snapshot; setup_done_<run>;
@@ -8,9 +8,13 @@
 #      the optimizer files of 10, 20, 40, 60, 80 and of the newest save; a poll each 5 min);
 #   4. train_sampler.sh on the GPU; the trainer must run on the GPU (CUDA_VISIBLE_DEVICES in its environment);
 #   5. the first log lines: the flags, the model line ("53 real + 2 forked ARMA + 4 composite + 5 crossfade ... rows of
-#      32768 values") and the first batch ("... of the 53 GiftEvalPretrain rows"), to logs/start_checks_<run>.txt;
+#      32768 values" at batch 64, "212 real + 8 forked ARMA + 16 composite + 20 crossfade ... rows of 8192 values" at
+#      batch 256) and the first batch ("... of the 53 (212) GiftEvalPretrain rows"), to logs/start_checks_<run>.txt;
 #      at 700 rows of the CSV: first_steps.py (the rate near step 300, the rate and the GPU use from step ~100 to step
 #      600, the peak memory) and an event line.
+#   6. item 4 of the order of the orchestrator (about 19:43 UTC): at the 1k save, first_save_check.py on the box (each
+#      AdamW state finite, the L2 norm of forecast_query above 0, its exp_avg_sq). At a FAIL: the file stop and SIGTERM
+#      to the trainer at once, and an event line.
 # A failure prints ABORT, writes an event line and ends the script.
 #   setsid -f nohup bash start_w32k.sh <run> <GPU> >> logs/start_<run>.log 2>&1 < /dev/null
 set -uo pipefail
@@ -69,9 +73,16 @@ log "the trainer PID $pid: $gpu (the line of CUDA_VISIBLE_DEVICES, and 1 when nv
 for i in $(seq 1 40); do xa "grep -q '^first batch' $R/logs/train.log" && break; sleep 15; done
 xa "grep -m 1 'run.sh: python3' $R/logs/train.log; grep -m 1 ' parameters, ' $R/logs/train.log; grep -m 1 '^first batch' $R/logs/train.log" > "$C"
 log "the first lines: $(paste -sd'|' "$C" | cut -c1-600)"
-grep -q -E ' 53 real \+ 2 forked ARMA \+ 4 composite \+ 5 crossfade \+ 0 triplet rows of 32768 values' "$C" || fail "the model line has not 53 real + 2 forked ARMA + 4 composite + 5 crossfade rows of 32768 values"
-grep -q -E '^first batch: .* of the 53 GiftEvalPretrain rows' "$C" || fail "the first batch has not 53 GiftEvalPretrain rows"
-log "the model line and the first batch: 53 real rows (as phase 2)"
+FL=$(bash -c 'source "$1" > /dev/null 2>&1; printf %s "$FLAGS"' _ "$CF/box_train/$RUN/run.env")
+WIN=$(sed -nE 's/.*--window ([0-9]+).*/\1/p' <<< "$FL"); BS=$(sed -nE 's/.*--batch-size ([0-9]+).*/\1/p' <<< "$FL")
+case ${BS:-256} in   # the rows of a step: the shares of the 8k runs (phase 2 at batch 64)
+  64) ROWS="53 real + 2 forked ARMA + 4 composite + 5 crossfade"; REAL=53 ;;
+  256) ROWS="212 real + 8 forked ARMA + 16 composite + 20 crossfade"; REAL=212 ;;
+  *) fail "no row shares for the batch ${BS:-256}" ;;
+esac
+grep -q -F " $ROWS + 0 triplet rows of $WIN values" "$C" || fail "the model line has not $ROWS rows of $WIN values"
+grep -q -E "^first batch: .* of the $REAL GiftEvalPretrain rows" "$C" || fail "the first batch has not $REAL GiftEvalPretrain rows"
+log "the model line ($ROWS rows of $WIN values) and the first batch: $REAL real rows"
 until [ "$(xa "tail -n 1 $R/logs/first_rows.tsv | cut -d' ' -f2")" -ge 700 ] 2> /dev/null; do
   xa "kill -0 $pid" || fail "the trainer ended: $(xa "tail -n 5 $R/logs/train.log" | paste -sd'|' | cut -c1-600)"
   sleep 30
@@ -87,4 +98,18 @@ r = list(csv.DictReader(open(sys.argv[1])))
 print(f\"ema_tau at step {r[0]['step']}: {float(r[0]['ema_tau']):.10f}, at step {r[-1]['step']}: {float(r[-1]['ema_tau']):.10f}; rep_w {r[-1].get('rep_w')}\")" "$L/first_steps_$RUN/${RUN}_losses.csv" 2>&1)
 log "$ema"
 ev "TRAINER START $RUN on $LABEL GPU $G: $(grep -E '^(rate near|rate from|GPU use|peak)' "$L/first_steps_$RUN/first_steps.txt" | paste -sd';'); $ema"
+# 6. the 1k check
+scp -q -P "$BP" $O "$W/first_save_check.py" "$B:$R/first_save_check.py" || fail "no copy of first_save_check.py"
+for i in $(seq 1 120); do xa "ls $R/checkpoints/ | grep -q -E '^${RUN}(_r[0-9]+)?_1k_optimizer[.]pth\$'" && break; sleep 15; done
+sleep 20
+save=$(xa "ls $R/checkpoints/ | grep -E '^${RUN}(_r[0-9]+)?_1k_optimizer[.]pth\$' | tail -n 1"); save=${save%_optimizer.pth}
+[ -n "$save" ] || fail "no 1k save after 30 min"
+T=600 xa "cd $R && source run.env && CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=2 python3 first_save_check.py \$CODE checkpoints/$save.pth checkpoints/${save}_optimizer.pth -- \$FLAGS" > "$L/first_save_check_$RUN.txt" 2>&1
+log "the 1k check: $(paste -sd'|' "$L/first_save_check_$RUN.txt" | cut -c1-400)"
+if [ "$(tail -n 1 "$L/first_save_check_$RUN.txt")" = PASS ]; then
+  ev "FIRST SAVE CHECK PASS $RUN (1k save): $(grep -E '^(save of|forecast_query)' "$L/first_save_check_$RUN.txt" | paste -sd';')"
+else
+  xa "touch $R/stop; kill -TERM \$(cat $R/trainer.pid)"
+  ev "FIRST SAVE CHECK FAIL $RUN (1k save): THE TRAINER IS STOPPED: $(paste -sd';' "$L/first_save_check_$RUN.txt" | cut -c1-400)"
+fi
 log "end"
