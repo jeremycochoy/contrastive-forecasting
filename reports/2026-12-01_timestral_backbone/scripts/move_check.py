@@ -66,6 +66,11 @@ KNOWN_DROPS = {
         "the run ended at 75k, so the later stops are only planned: the "
         "comment now says 'the planned stops 10k, 25k, 50k, 75k, 160k, "
         "240k and 320k'",
+    "- The released Timestral-5M reference uses a context of 8,192 values, "
+    "longer than our runs.":
+        "report review 152, gap 3: phase 2 of the width-192 run trains at "
+        "window 32,768, so 'longer than our runs' is false; the limits entry "
+        "now says 'Our runs use windows of 1,024 to 32,768 values'",
 }
 
 

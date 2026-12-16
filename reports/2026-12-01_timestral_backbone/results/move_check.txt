@@ -7,8 +7,9 @@ sentence: 850 items
 table row: 129 items
 user quote: 45 items
 total: 1546 items
-missing: 12 items
+missing: 13 items
 
+[DROPPED, reason: report review 152, gap 3: phase 2 of the width-192 run trains at window 32,768, so 'longer than our runs' is false; the limits entry now says 'Our runs use windows of 1,024 to 32,768 values'] (sentence) - The released Timestral-5M reference uses a context of 8,192 values, longer than our runs.
 [DROPPED, reason: report review 125, item 1: the run ended; the comment now gives the training period on cf-513q, from 17:00:01 UTC to the 120k save] (code line) # 2026-12-11 11:12:58 to 15:22:20 UTC). The run trains on cf-513q since 2026-12-11 17:00:01 UTC, with the
 [DROPPED, reason: report review 125, item 1: the planned stops gave way to the scored stops 10k, 25k, 50k, 75k and 120k] (code line) # stops 10k, 25k, 50k, 75k, 160k, 240k and 320k (results/timestral_w8192_align_rep1c_synth/run.env,
 [DROPPED, reason: report review 125, item 1: 75k is no longer the last scored stop; the comment now gives the 120k scores] (code line) # results/timestral_w8192_align_rep1c_synth/start_record.txt). Its last scored stop, 75k, scores
