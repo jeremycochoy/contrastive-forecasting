@@ -1,0 +1,29 @@
+2026-12-16T10:31:59Z run.sh: python3 /workspace/cf513/code_3c5e53e4/train.py --arch timestral --query-tokens --rep-weight 0 --ema-schedule constant --window 32768 --batch-size 256 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 2 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 192 --heads 8 --run-name timestral_w32768_d192h8_align_cov_rep0_scratch_b256_d2z80k  (threads 4, Hub token: yes)
+timestral_w32768_d192h8_align_cov_rep0_scratch_b256_d2z80k: 6,495,819 parameters, 80000 steps of 212 real + 8 forked ARMA + 16 composite + 20 crossfade + 0 triplet rows of 32768 values, loss align
+first batch: 160 target rows, 52 past covariate rows, 0 padding rows of the 212 GiftEvalPretrain rows
+[    200] loss=77.0914  lr=2e-05  1.12 steps/s  step=896ms  ETA 19.9h
+  -> saved checkpoints/timestral_w32768_d192h8_align_cov_rep0_scratch_b256_d2z80k_0k.pth
+[    400] loss=56.3522  lr=4e-05  1.39 steps/s  step=718ms  ETA 15.9h
+[    600] loss=47.5690  lr=6e-05  1.38 steps/s  step=722ms  ETA 15.9h
+[    800] loss=43.6178  lr=8e-05  1.39 steps/s  step=722ms  ETA 15.9h
+[   1000] loss=41.8620  lr=0.0001  1.38 steps/s  step=722ms  ETA 15.9h
+  -> saved checkpoints/timestral_w32768_d192h8_align_cov_rep0_scratch_b256_d2z80k_1k.pth
+[   1200] loss=37.4653  lr=0.00012  1.38 steps/s  step=723ms  ETA 15.8h
+[   1400] loss=36.4649  lr=0.00014  1.38 steps/s  step=724ms  ETA 15.8h
+[   1600] loss=34.6110  lr=0.00016  1.38 steps/s  step=723ms  ETA 15.7h
+[   1800] loss=32.1859  lr=0.00018  1.38 steps/s  step=723ms  ETA 15.7h
+[   2000] loss=32.0285  lr=0.0002  1.38 steps/s  step=723ms  ETA 15.7h
+[   2200] loss=31.6759  lr=0.00022  1.38 steps/s  step=724ms  ETA 15.7h
+[   2400] loss=32.0833  lr=0.00024  1.39 steps/s  step=720ms  ETA 15.5h
+[   2600] loss=32.3807  lr=0.00026  1.39 steps/s  step=722ms  ETA 15.5h
+[   2800] loss=31.9465  lr=0.00028  1.39 steps/s  step=722ms  ETA 15.5h
+[   3000] loss=30.5194  lr=0.0003  1.39 steps/s  step=722ms  ETA 15.4h
+[   3200] loss=33.4623  lr=0.00032  1.39 steps/s  step=722ms  ETA 15.4h
+[   3400] loss=29.0664  lr=0.00034  1.38 steps/s  step=723ms  ETA 15.4h
+[   3600] loss=35.4487  lr=0.00036  1.39 steps/s  step=721ms  ETA 15.3h
+[   3800] loss=32.5639  lr=0.00038  1.39 steps/s  step=721ms  ETA 15.3h
+[   4000] loss=32.9677  lr=0.0004  1.38 steps/s  step=725ms  ETA 15.3h
+[   4200] loss=27.8614  lr=0.00042  1.38 steps/s  step=723ms  ETA 15.2h
+[   4400] loss=29.9162  lr=0.00044  1.39 steps/s  step=722ms  ETA 15.2h
+[   4600] loss=32.5076  lr=0.00046  1.39 steps/s  step=722ms  ETA 15.1h
+[   4800] loss=32.5248  lr=0.00048  1.39 steps/s  step=719ms  ETA 15.0h
