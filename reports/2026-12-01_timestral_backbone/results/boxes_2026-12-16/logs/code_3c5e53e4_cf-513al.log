@@ -1,0 +1,6 @@
+2026-12-16T14:51:28Z the upload of the tar from elisa to S3 stopped by the runner after 18 min (elisa sends about 2 MB/s in total): the tar goes from cf-513aj (code_from_aj.py)
+2026-12-16T14:51:50Z code_from_aj: the tar (663 MB) from the source box to S3 in 16 s, ETag = md5 164a3edcbad624e25fa3332189dc650d
+2026-12-16T14:53:17Z code_from_aj: the tar on the target box in 87 s (32 ranges), md5 164a3edcbad624e25fa3332189dc650d = the S3 ETag
+2026-12-16T14:53:29Z code_from_aj: md5 of the tree: elisa 63cd59811f35088efeacd663b7c6e259 box 63cd59811f35088efeacd663b7c6e259 MATCH
+2026-12-16T14:53:29Z code_from_aj rc 0
+2026-12-16T14:54:02Z the killed upload from elisa (14:32-14:51) may leave an incomplete multipart upload under manual/cf_runs/cf-513/tmp/: the IAM user artifacts-pusher may not list multipart uploads (AccessDenied), so the runner could not abort it

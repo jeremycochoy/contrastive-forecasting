@@ -1,0 +1,5 @@
+2026-12-16T15:39:31Z manual/cf_runs/cf-513/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/logs/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k_losses.csv ETAG DIFFERS
+2026-12-16T15:39:33Z manual/cf_runs/cf-513/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/logs/train.log ETag = md5
+2026-12-16T15:39:33Z manual/cf_runs/cf-513/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/logs/supervise.log ETag = md5
+2026-12-16T15:39:34Z manual/cf_runs/cf-513/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/logs/stop_at.log ETag = md5
+2026-12-16T15:46:11Z the losses CSV went in 2 parts of 8 MiB: its S3 ETag 27ef38413d71ed531caccd7a615070f3-2 = the ETag of the 2 parts of the elisa file (checked by the runner)

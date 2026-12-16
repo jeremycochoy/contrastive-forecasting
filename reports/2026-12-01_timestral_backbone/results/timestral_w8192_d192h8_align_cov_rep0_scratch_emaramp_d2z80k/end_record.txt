@@ -1,0 +1,12 @@
+The end of timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k (cf#513), 2026-12-16
+
+The trainer: step 80,000 (the end of its D2Z schedule) at 15:24:28 UTC on GPU 0 of cf-513aj, exit code 0, last loss 28.74.
+  One start, no resume (start_record.txt). The median rate over the 400 log lines is 5.87 steps/s (2.85 steps/s from
+  12:13 to 12:18 UTC: the test of a head beside the trainer, see the box record). stop_at.sh wrote the stop file after the
+  80k save, and the trainer had ended already (stop_at.log). The 80k pair and the 2 _final files are whole.
+The EMA ramp: ema_tau of the losses CSV is 0.9999500006 at step 1, 0.999975 at step 40,000 and 1.0 at step 80,000.
+S3: COMPLETE (s3_complete_check.txt: --stops 5 to 80, --keep-optimizer 10 20 40 60 80): 25 of 25 files, the 18 backbones
+  0k to 80k, the optimizer files of 10k, 20k, 40k, 60k and 80k, the 2 _final files. fast_end_copy.sh copied the 80k pair
+  and the 2 _final files by 15:25:33 UTC. The losses CSV, train.log, supervise.log and stop_at.log are in S3 under
+  <run>/logs/ and here (logs_box/, the losses CSV in gzip).
+The heads: 10k on cf-513ak (stop_10k.md). The other stops on the GPUs of cf-513aj and on cf-513al (heads_ramp.sh).

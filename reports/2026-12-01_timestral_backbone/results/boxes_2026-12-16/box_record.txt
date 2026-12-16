@@ -56,3 +56,26 @@ cf-513v (vast 65868624, 1x RTX 5090, South Korea, 0.521 USD/h, kept by the user 
 The test of a head beside a trainer (cf-513aj, 12:13 to 12:18 UTC, logs/heads_ramp_test.log): the rep0 10k head on GPU 0
   beside the rep0 trainer. The trainer fell from 5.88 to 2.85 steps/s (48 % of its speed, the rule of the orchestrator:
   80 %). The runner stopped the head after 1,000 steps. Its files are in heads_test_beside/ of the run folder on the box.
+  13:50      destroyed by the orchestrator (its token file deleted first, 2.44 USD).
+
+cf-513aj, later events
+  14:29-14:30  "Permission denied (publickey)" for the box scripts: ~/.ssh/id_rsa is gone from elisa (a change on elisa
+             about 14:20 UTC: a new ~/.ssh/id_ed25519). One poll of the rep1c puller failed (14:29:59), the next poll
+             (14:40) copied its 50k pair. The runner added ~/.ssh/id_ed25519.pub to the box with the vastrun-kit key and
+             removed the line of the old rsa key (14:30:03). key_heal.sh now falls back to ~/.ssh/id_ed25519.pub.
+  15:24:28   the rep0 trainer ended at step 80,000. 15:25:33: its 80k pair and the 2 _final files in S3 (fast_end_copy.sh).
+  15:27:48   a bug of heads_ramp.sh started the rep1c 10k head a second time, on GPU 0 (the loop variable i of start_head
+             was not local, so the wrong stop left the queue). The runner stopped that copy at 15:30 (its files in
+             heads_duplicate_10k/ of the run folder on the box), fixed the bug and started the queue again (15:31:03).
+  15:31:16   the rep0 20k head on GPU 0.
+
+cf-513al (vast 66229251, machine 50939, 1x RTX 5090, 32,607 MiB, Minnesota, the second head box, option B of the
+  orchestrator at 14:30 UTC: the credit grew to 107.57 USD at 14:28 UTC)
+  The offer 64823173: 0.840 USD/h with a disk of 1,200 GB, reliability 0.996, download 0.0026 USD/GB, 2,094 Mbps down,
+  32 CPUs, 123 GB RAM (logs/offers_headbox_1431.log: 2 offers passed, this one is the cheaper).
+  14:31:59   running. 14:32:23 Hub gate PASS: 211.3 MB/s. 14:32:39 the copy of GiftEvalPretrain started.
+  14:51-14:53  the code: the upload from elisa to S3 ran 18 min at about 1 MB/s (stopped), so the tar went from cf-513aj to
+             S3 (16 s) and to cf-513al in 32 parallel ranges (87 s): md5 of the tree MATCH (code_from_aj.py).
+  14:53-14:59  setup_box.sh rc 0 (2 copies of setup_al.sh ran at one time, see logs/setup_al.log: the setup is whole).
+  15:21:06   the copy ended: 925 GB in 48 min, 237 MB/s. 15:24:20 READY (all sha256 = the Hub, the head stream = the Hub).
+  15:25:51   the rep1c 10k head.
