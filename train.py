@@ -111,9 +111,10 @@ def parse_args(argv=None):
     p.add_argument("--window", type=int, default=data.WINDOW,
                    help="the values of a row, a multiple of --patch (1024). Another value needs --arch timestral")
     p.add_argument("--late-queries", choices=("on", "off"),
-                   help="--arch timestral: the query tokens of a row that starts after its series. on (the default): "
-                        "active, as in Timestral. off: active only when they read a valid key of their row, the rule "
-                        "of the incident of 2026-12-10. A --resume keeps the setting of its save")
+                   help="--arch timestral: the query tokens of a row that starts after its series. off (the default): "
+                        "active only when they read a valid key of their row, the rule of the incident of 2026-12-10. "
+                        "on: active, as in Timestral (their gradient grows with no bound in our model). A --resume "
+                        "keeps the setting of its save")
     p.add_argument("--patch", type=int, default=PATCH, choices=(16, 32),
                    help="the values of a patch (16). 32 needs --arch timestral: a row of 8,192 values then has 256 "
                         "patches, as in Timestral. A save keeps it, and the head and the score read it")

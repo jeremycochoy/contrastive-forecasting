@@ -668,9 +668,9 @@ class TimestralBackbone(Backbone):
         nn.Module.__init__(self)
         if missing not in MISSING_RULES:
             raise ValueError(f"missing {missing!r}: give one of {MISSING_RULES}")
-        # The query tokens of a row that starts after its series: "on" as in Timestral, "off" (the rule of the
-        # incident of 2026-12-10: their gradient grows with no bound in our model). No key: "on" with "timestral".
-        late_queries = late_queries or ("on" if missing == "timestral" else "off")
+        # The query tokens of a row that starts after its series: "off" (the default, the rule of the incident of
+        # 2026-12-10: with "on" their gradient grows with no bound in our model), or "on" as in Timestral.
+        late_queries = late_queries or "off"
         if late_queries not in ("on", "off"):
             raise ValueError(f"late_queries {late_queries!r}: give on or off")
         config = dict(arch=self.arch, width=width, heads=heads, encoder_layers=encoder_layers,

@@ -212,7 +212,7 @@ def test_a_query_token_of_a_row_that_starts_after_its_series_stays_active():
     token of a block is active. Its loss reads the observed values after the first observed patch of its row
     (score_weights), and the variate attention reads it (timestral masks.py, build_two_stream_variate_mask). The rules
     before #518 turn off a query token that reads no valid key of its row before its block (TB.reading_queries)."""
-    model, h, pad, series = late_rows("timestral")
+    model, h, pad, series = late_rows("timestral", "on")
     torch.manual_seed(0)
     _, anchor, active = model.tiled_queries(h, pad, series=series)
     assert torch.equal(active[1], active[0]) and active[1].tolist() == [False] + [True] * 7
@@ -228,12 +228,12 @@ def test_a_query_token_of_a_row_that_starts_after_its_series_stays_active():
 
 
 def test_late_queries_off_keeps_the_rule_of_the_incident_with_the_rules_of_timestral():
-    """late_queries "off" with the rules of Timestral for the missing values: the query tokens of the late row are
-    off as with the rules before #518 (the incident of 2026-12-10), and the save keeps the setting."""
-    model, h, pad, series = late_rows("timestral")
+    """late_queries "off" (the default) with the rules of Timestral for the missing values: the query tokens of the
+    late row are off as with the rules before #518 (the incident of 2026-12-10), and the save keeps the setting."""
+    model, h, pad, series = late_rows("timestral", "on")
     torch.manual_seed(0)
     _, anchor, active = model.tiled_queries(h, pad, series=series)
-    model, h, pad, series = late_rows("timestral", "off")
+    model, h, pad, series = late_rows("timestral")
     torch.manual_seed(0)
     _, off_anchor, off_active = model.tiled_queries(h, pad, series=series)
     assert torch.equal(off_anchor, anchor) and torch.equal(off_active[1], active[1] & (anchor[1] > 5))
@@ -241,9 +241,10 @@ def test_late_queries_off_keeps_the_rule_of_the_incident_with_the_rules_of_times
 
 
 def test_the_score_pass_reads_each_query_token_in_the_variate_attention(monkeypatch):
-    """forecast_block: with the rules of Timestral, the variate attention reads the query tokens of a row with no
-    valid key. The rules before #518 read them only when their row has a valid key."""
-    models = [late_rows(missing)[:2] for missing in ("timestral", "zeros")]
+    """forecast_block: with late_queries "on" (the rule of Timestral), the variate attention reads the query tokens of
+    a row with no valid key. "off" (the default) and the rules before #518 read them only when their row has a valid
+    key."""
+    models = [late_rows("timestral", "on")[:2], late_rows("timestral")[:2], late_rows("zeros")[:2]]
     seen, variate_mask = [], M.TimestralBackbone.variate_mask
     monkeypatch.setattr(M.TimestralBackbone, "variate_mask", staticmethod(
         lambda series, valid, n_query=0, query_keys=None: seen.append(query_keys) or variate_mask(
@@ -252,7 +253,7 @@ def test_the_score_pass_reads_each_query_token_in_the_variate_attention(monkeypa
     for model, h in models:
         with torch.no_grad():
             model.forecast_block(h[:2, :4], valid, 2, M.Series(torch.tensor([0, 0]), torch.tensor([0, 0]), "cpu"))
-    assert seen[0] is None and seen[1].tolist() == [[True, True], [False, False]]
+    assert seen[0] is None and seen[1].tolist() == seen[2].tolist() == [[True, True], [False, False]]
 
 
 # ----------------------------------------------------------------------------- the EWMA of our blocks
