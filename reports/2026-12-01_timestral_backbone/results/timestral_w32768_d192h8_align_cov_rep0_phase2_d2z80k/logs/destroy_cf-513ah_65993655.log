@@ -1,0 +1,11 @@
+date -u: 2026-12-16 02:10:21 UTC
+checks: phase-2 S3 COMPLETE 26 of 26 (runner); phase-2 80k head final S3 ETag = box md5 (4285e5a3); 3 phase-2 results files with 97 rows on elisa; no job on the box (GPU 34 MiB); the token file deleted; CONTAINER_ID=65993655
+Instance 65993655 has no marker — it was provisioned outside vastrun-kit. Re-run with --force to destroy anyway.
+exit=1
+date -u: 2026-12-16 02:10:26 UTC (rerun with --force after the identity check: CONTAINER_ID=65993655, label cf-513ah)
+Destroyed instance 65993655
+  Label:  cf-513ah
+  GPU:    1× RTX 5090
+  Uptime: 16h 15m
+  Spent:  $19.50
+exit=0

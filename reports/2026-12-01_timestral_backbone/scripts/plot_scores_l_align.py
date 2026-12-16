@@ -6,8 +6,9 @@ Writes plots/scores_l_align.png: 4 panels, all 97 configurations. The columns: G
 GM-CRPS. The rows: the full context of each run on top, the context of 1,024 values below. Each legend entry gives the facts
 of the run: the window, the rows, L_rep, the start point of the weights (from scratch or from a
 save), and the rate schedule with its warmup. The x axis counts the training steps from the random
-start: a second stage continues the steps of the save that it starts from (80k), so its 10k stop
-is at 90k. The baseline: the Timestral run moirai_cov8h_d2z (value space, window 8,192, from
+start: a run from a save continues the steps of the save that it starts from (80k), so the 10k stop
+of a second stage is at 90k, and the one scored stop of phase 2 of the width-192 run (its step
+80,000) is at 160k. The baseline: the Timestral run moirai_cov8h_d2z (value space, window 8,192, from
 scratch, D2Z 80k), scored at the context of 8,192 values only
 (results/timestral_moirai_cov8h_d2z_terms.csv). The 2 Timestral-5M levels (context 8,192) are in
 the top panels only. Our scores: results/scores.csv and results/<run>/scores.csv.
@@ -53,6 +54,11 @@ RUNS = [  # (run, scores file, offset of the steps (k), full-context decode, 1,0
      "timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/scores.csv", 0, "b4", "b4_c1024",
      f"L_align, no L_rep · width 192, 8 heads of 24, 6+6 · window 8,192 · {D192H8_ROWS}\n"
      f"from scratch · {WARM_D2Z} · EMA constant", "#d62728", "P", False),
+    ("timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k",
+     "timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/scores.csv", 80, "b4", "b4_c1024",
+     "Phase 2 of the width-192 run: L_align, no L_rep · window 32,768 · batch 64 · "
+     "rows 53 real (covariates) / 2 ARMA / 4 composite / 5 crossfade (moirai_cov8h_d2z shares)\n"
+     f"from the 80k save of the width-192 run · {WARM_D2Z} · EMA constant", "#008a17", "X", False),
 ]
 TIMESTRAL = ("timestral_moirai_cov8h_d2z_terms",
              f"Timestral moirai_cov8h_d2z (value space) · window 8,192 · {D192H8_ROWS}\n"
@@ -105,9 +111,10 @@ def main():
     handles, labels = axes[0, 0].get_legend_handles_labels()
     for ax in legend_axes:
         ax.axis("off")
-    legend_axes[0].legend(handles[:6], labels[:6], loc="upper left", frameon=False, fontsize=8.3,
+    half = 7  # left: the 2 levels and the 5 runs thru the synthetic one. Right: the other 4 runs, the baseline and the 80k line
+    legend_axes[0].legend(handles[:half], labels[:half], loc="upper left", frameon=False, fontsize=8.3,
                           labelcolor=SC.INK)
-    legend_axes[1].legend(handles[6:], labels[6:], loc="upper left", frameon=False, fontsize=8.3,
+    legend_axes[1].legend(handles[half:], labels[half:], loc="upper left", frameon=False, fontsize=8.3,
                           labelcolor=SC.INK)
     fig.tight_layout(rect=(0, 0, 1, 0.97))
     fig.savefig(OUT, dpi=140)

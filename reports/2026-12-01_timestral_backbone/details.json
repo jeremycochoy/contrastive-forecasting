@@ -13,12 +13,7 @@
    "From 25k to 75k, L_align at window 4,096 matches our best Timestral-5M training on GM-MASE, within the noise threshold. The 1 / 0.025 / 0.25, tau 2.5 run diverges at 75k. The 4 / 1 / 1 reference and the 1 / 0.025 / 0.25 run at tau 0.3 diverge at 50k, one stop earlier. With DropKey 0.7, the 1 / 0.025 / 0.25 run does not diverge at 50k, its last stop. At 25k and 50k, the full-context scores of the 1 / 0.025 / 0.25, tau 2.5 run are within the noise of L_align at window 4,096.",
    "At 60k and 80k, Timestral arm 3 is better than our 2 second stages at the context of 8,192 values, beyond the noise. The differences are +0.0338 to +0.0602 GM-MASE and +0.0259 to +0.0374 GM-CRPS (the table `stage2_w8192`, the rows 60k and 80k)."
   ],
-  "runs_in_training": [
-   {
-    "run": "timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k",
-    "state": "phase 2 of the width-192 run, on the order of the user (2026-12-15 12:56:44 UTC): \"Then aftr this one train L_align, no L_rep, startinf from the fnished stage one, window 32k, batch 64 , same data mix. The idea is that a second phase at bigger window will improve signifivatively the performance. we will see.\" The flags of the width-192 run with `--window 32768 --batch-size 64 --seed 2 --init-from` the 80k save of that run (md5 = its S3 ETag), D2Z over 80,000 steps. Each step has 53 real rows with covariates, 2 forked ARMA, 4 composite and 5 crossfade rows of 32,768 values. The code: `3c5e53e4` (the kernels of `384eda78`, plus `--init-from` of a save of another `--window`: the model check of `--init-from` skips `--window` and `--forecast-block`, and the run keeps the arch_config of its command). It started on cf-513ah at 2026-12-15 19:36:00 UTC. It will write its 80k save near 00:05 UTC on 2026-12-16 (`results/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/start_record.txt`, `results/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/run_folder/run.env`). The head: at 80k only (the user, 20:22:36 UTC: \"Wqit' why a stage oneb60k? Why not 80 and 80?\"), with the recipe of the run: 256 rows of 32,768 values, D2Z 15k (the user, 20:23:23 UTC: \"The options=> you are not allowed to make any change to the run I asked. Don't change the recipie.\", and 20:25:31 UTC: \"I think it's better not change the head yes\"). Then its 3 scores will run at the contexts 32,768, 8,192 and 1,024 (`scripts/sigrege01/p2_head80_ah.sh`, `results/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/run_folder/score.env`). No result yet."
-   }
-  ]
+  "runs_in_training": []
  },
  "terms": {
   "definitions": [
@@ -121,14 +116,14 @@
    ]
   },
   "plots/scores_stage2_w8192.png": {
-   "caption": "GM-MASE and GM-CRPS at the context of 8,192 values, all 97 configurations: the D2Z runs of 80k steps. Lines: the 2 second stages and the width-192 run (window 8,192, latent space), Timestral arm 3 synthetic8h_moirai_cov_32k (value space, window 32,768, from the 80k save of synthetic8h_const), and the 2 Timestral runs from scratch moirai_cov8h_d2z (window 8,192) and moirai_cov8h_d2z_32k (window 32,768). The open square at the right edge: the 80k save of the second stage with no L_rep, scored with a D2Z 15k head trained on this save (the head recipe of the width-192 run), beside its default head. Flat levels: released Timestral-5M and our best Timestral-5M training. In each panel, a shaded band extends one noise threshold (0.0186 GM-MASE, 0.0105 GM-CRPS) above and below the moirai_cov8h_d2z line (`results/<run>/scores.csv`, `results/timestral_synthetic8h_moirai_cov_32k_terms.csv`, `results/timestral_moirai_cov8h_d2z_terms.csv`, `results/timestral_moirai_cov8h_d2z_32k_terms.csv`, `results/timestral_w8192_align_cov_rep0_d2z80k/head_test_80k/results/`, `results/timestral_refs.csv`, `scripts/plot_scores_stage2_w8192.py`).",
+   "caption": "GM-MASE and GM-CRPS at the context of 8,192 values, all 97 configurations: the D2Z runs of 80k steps. Lines: the 2 second stages and the width-192 run (window 8,192, latent space), Timestral arm 3 synthetic8h_moirai_cov_32k (value space, window 32,768, from the 80k save of synthetic8h_const), and the 2 Timestral runs from scratch moirai_cov8h_d2z (window 8,192) and moirai_cov8h_d2z_32k (window 32,768). The open square at the right edge: the 80k save of the second stage with no L_rep, scored with a D2Z 15k head trained on this save (the head recipe of the width-192 run), beside its default head. The green X at the step 80k: phase 2 of the width-192 run at its own step 80,000 (window 32,768, batch 64, from the 80k save of the width-192 run, D2Z over 80,000 steps, head D2Z 15k on 256 rows of 32,768 values), scored at the context of 8,192 values (`results/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/scores.csv`). Flat levels: released Timestral-5M and our best Timestral-5M training. In each panel, a shaded band extends one noise threshold (0.0186 GM-MASE, 0.0105 GM-CRPS) above and below the moirai_cov8h_d2z line (`results/<run>/scores.csv`, `results/timestral_synthetic8h_moirai_cov_32k_terms.csv`, `results/timestral_moirai_cov8h_d2z_terms.csv`, `results/timestral_moirai_cov8h_d2z_32k_terms.csv`, `results/timestral_w8192_align_cov_rep0_d2z80k/head_test_80k/results/`, `results/timestral_refs.csv`, `scripts/plot_scores_stage2_w8192.py`).",
    "notes": [
     "Each `results/timestral_<run>_terms.csv` gives, for each scored step of the run and each term, GM-MASE and GM-CRPS from the `all_results.csv` of `timestral-reproduction-25/score_runs_box/<run>-step<N>/` against the seasonal naive of `paper/data/gift_eval/seasonal_naive.csv` (`scripts/timestral_moirai_cov_terms.py`): context 8,192, univariate. The step 0 row of arm 3 comes from `timestral-reproduction-1/score_runs_box/synthetic8h_const-step80000/`: arm 3 starts from this save.",
     "The 2 second stages have no point at step 0: the 80k save of `timestral_w8192_align_rep1c_synth`, their start, has no score. The width-192 run starts from scratch, and its 0k save has no score."
    ]
   },
   "plots/scores_l_align.png": {
-   "caption": "GM-MASE and GM-CRPS of all our L_align runs, all 97 configurations: the full context of each run (top) and the context of 1,024 values (bottom). The legend gives the window, the rows, L_rep, the start point of the weights (from scratch or from a save) and the rate schedule with its warmup. The x axis counts the training steps from the random start: a second stage continues the steps of the save that it starts from (80k). The baseline: the Timestral run moirai_cov8h_d2z (value space, window 8,192, from scratch, D2Z over 80,000 steps), at the context of 8,192 values only. The 2 Timestral-5M levels (context 8,192) are in the top panels only (`results/scores.csv`, `results/<run>/scores.csv`, `results/timestral_moirai_cov8h_d2z_terms.csv`, `scripts/plot_scores_l_align.py`).",
+   "caption": "GM-MASE and GM-CRPS of all our L_align runs, all 97 configurations: the full context of each run (top) and the context of 1,024 values (bottom). The legend gives the window, the rows, L_rep, the start point of the weights (from scratch or from a save) and the rate schedule with its warmup. The x axis counts the training steps from the random start: a run from a save continues the steps of the save that it starts from (80k). Phase 2 of the width-192 run has one scored stop, its step 80,000, at x = 160k. The baseline: the Timestral run moirai_cov8h_d2z (value space, window 8,192, from scratch, D2Z over 80,000 steps), at the context of 8,192 values only. The 2 Timestral-5M levels (context 8,192) are in the top panels only (`results/scores.csv`, `results/<run>/scores.csv`, `results/timestral_moirai_cov8h_d2z_terms.csv`, `scripts/plot_scores_l_align.py`).",
    "notes": [
     "The orders of the user (2026-12-15): 09:18:12 UTC: \"Show me on a graph all our l align. I need to know on th elegend the schedule, the origin of the weights if it's a retrain. Confirm eveybody has warmup in their schedule to.\" 09:37:03 UTC: \"Can you replot but also plot the timestral that was trained at 8k, the blue mix. Because it's a good baseline against what we did.\"",
     "The first note of `plots/scores_stage2_w8192.png` describes the baseline CSV `results/timestral_moirai_cov8h_d2z_terms.csv`."
@@ -3951,6 +3946,74 @@
     "Against the second stage with no L_rep (`timestral_w8192_align_cov_rep0_d2z80k`) at 80k, only the full-context GM-MASE difference (+0.0215) is beyond its threshold (0.0186). The other 3 differences are inside the thresholds: +0.0059 GM-CRPS at the full context, and +0.0172 GM-MASE and +0.0055 GM-CRPS at 1,024. The stops of the 2 runs use different head recipes. With the same head recipe (D2Z 15k on the 80k save of each run), the difference is +0.0115 / -0.0007 at the full context and +0.0066 / -0.0019 at 1,024, inside the thresholds (`results/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/stop_80k.md`, `results/timestral_w8192_align_cov_rep0_d2z80k/head_test_80k.md`).",
     "The lowest full-context GM-MASE of the run is at 20k (0.8264). The heads: D2Z 15k. The 10k head and its 2 scores use the code 04a7ce72. From the 20k stop on, the heads and the scores use the code 384eda78, after gate 2 passed on the RTX 5090 and on the RTX 4090 of the head box (`results/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/end_record.txt`, `results/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/move_record.txt`, the table `head24_kernel`)."
    ]
+  },
+  "timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k": {
+   "label": "phase 2 of the width-192 run: L_align with covariates and no L_rep, from the 80k save of the width-192 run, window 32,768, batch 64, seed 2, the row shares of the Timestral run moirai_cov8h_d2z, D2Z over 80,000 steps",
+   "orders": [
+    "The user (2026-12-15 12:56:44 UTC): \"Then aftr this one train L_align, no L_rep, startinf from the fnished stage one, window 32k, batch 64 , same data mix. The idea is that a second phase at bigger window will improve signifivatively the performance. we will see.\"",
+    "The head at 80k only, with the recipe of the run. The user (20:22:36 UTC): \"Wqit' why a stage oneb60k? Why not 80 and 80?\" The user (20:23:23 UTC): \"The options=> you are not allowed to make any change to the run I asked. Don't change the recipie.\" The user (20:25:31 UTC): \"I think it's better not change the head yes\""
+   ],
+   "command": "python3 train.py --arch timestral --query-tokens --rep-weight 0 --ema-schedule constant --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 2 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 192 --heads 8 --init-from /workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_80k.pth --run-name timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k",
+   "code": "3c5e53e4 on cf-513ah: the kernels of 384eda78, plus --init-from of a save of another --window (the model check of --init-from skips --window and --forecast-block, and the run keeps the arch_config of its command)",
+   "state": "ended on cf-513ah at step 80,000 (the end of its D2Z schedule) at 2026-12-16 00:04:58 UTC, exit code 0. It started at 2026-12-15 19:36:00 UTC, with --init-from the 80k save of the width-192 run (md5 = its S3 ETag). The 80k head: 256 rows of 32,768 values, D2Z 15k, code 3c5e53e4, from 00:12:08 to 01:34:49 UTC. Its 3 scores: the contexts 32,768, 8,192 and 1,024. S3 is COMPLETE on cf-513ah: 26 of 26 files with the head final (`results/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/start_record.txt`, `results/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/end_record.txt`, `results/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/logs/s3_complete_check_p2_after_head.txt`)",
+   "scores": {
+    "source": "results/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/scores.csv",
+    "rows": [
+     {
+      "run": "timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k",
+      "stop_k": "80",
+      "decode": "b4",
+      "score_sha": "3c5e53e4",
+      "gm_mase": "0.8939",
+      "gm_crps": "0.6796",
+      "configs": "97",
+      "short_gm_mase": "0.9031",
+      "short_gm_crps": "0.7857",
+      "medium_gm_mase": "0.8698",
+      "medium_gm_crps": "0.5708",
+      "long_gm_mase": "0.8945",
+      "long_gm_crps": "0.5533"
+     },
+     {
+      "run": "timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k",
+      "stop_k": "80",
+      "decode": "b4_c8192",
+      "score_sha": "3c5e53e4",
+      "gm_mase": "0.8906",
+      "gm_crps": "0.6826",
+      "configs": "97",
+      "short_gm_mase": "0.8969",
+      "short_gm_crps": "0.7882",
+      "medium_gm_mase": "0.8724",
+      "medium_gm_crps": "0.5745",
+      "long_gm_mase": "0.8925",
+      "long_gm_crps": "0.5564"
+     },
+     {
+      "run": "timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k",
+      "stop_k": "80",
+      "decode": "b4_c1024",
+      "score_sha": "3c5e53e4",
+      "gm_mase": "0.9385",
+      "gm_crps": "0.7073",
+      "configs": "97",
+      "short_gm_mase": "0.9084",
+      "short_gm_crps": "0.7932",
+      "medium_gm_mase": "0.9678",
+      "medium_gm_crps": "0.6183",
+      "long_gm_mase": "0.991",
+      "long_gm_crps": "0.5993"
+     }
+    ]
+   },
+   "findings": [
+    "The recipe: the flags of the width-192 run with --window 32768 --batch-size 64 --seed 2 and --init-from its 80k save. D2Z over 80,000 steps: a warmup of 10,000 steps to 1e-3, then a linear decay of the rate to 0. The rows of a step: 53 real with covariates, 2 forked ARMA, 4 composite and 5 crossfade, of 32,768 values each, the shares of the Timestral run moirai_cov8h_d2z (`results/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/run_folder/run.env`, `results/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/start_record.txt`).",
+    "At 80k, phase 2 is worse than its start, the 80k save of the width-192 run, beyond both noise thresholds (0.0186 GM-MASE, 0.0105 GM-CRPS). Phase 2 minus the width-192 run at 80k: +0.0536 GM-MASE / +0.1173 GM-CRPS at the context of 8,192 values, and +0.0714 / +0.1189 at 1,024 (the table `phase2_80k`, `results/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/stop_80k.md`).",
+    "The short term holds most of the GM-CRPS difference at the context of 8,192 values: short 0.7882 against 0.5910 (+0.1972), medium 0.5745 against 0.5415 (+0.0330), long 0.5564 against 0.5254 (+0.0310) (the terms table of `results/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/stop_80k.md`).",
+    "Two configurations give a large part of the GM-CRPS difference at the context of 8,192 values. The CRPS of car_parts/M/short is 1,023 against 0.9978 for the width-192 run at 80k, with a MASE of 0.9372 against 0.8991. The CRPS of m4_monthly/M/short is 6.44 times that of the width-192 run. Over the other 95 configurations, phase 2 minus the width-192 run at 80k is +0.0506 GM-MASE / +0.0591 GM-CRPS at 8,192 and +0.0687 / +0.0587 at 1,024, all 4 above their noise thresholds. The computation: `scripts/sigrege01/p2_stop_table.py`, from the `all_results.csv` of the 2 runs and `paper/data/gift_eval/seasonal_naive.csv` (`results/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/stop_80k.md`).",
+    "l_align falls from 0.92 to 0.75: the mean of steps 1 to 1,000 is 0.92, and the mean of steps 79,001 to 80,000 is 0.75, with no NaN in the 80,000 rows (`results/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_losses.csv.gz`).",
+    "The forecast block follows the window (`train.py` line 228: window / 16 / 8 patches): 256 patches (4,096 values) in phase 2, against 64 patches (1,024 values) in the width-192 run, in the trainer and in the head (`train_head.py` lines 16 to 18 and 463: the head reads the window and the forecast blocks of the backbone). The cause of the score difference is not tested."
+   ]
   }
  },
  "tables": {
@@ -4000,6 +4063,10 @@
   "head24_kernel": {
    "table": "| The fused attention kernels for 8 heads of 24 (code 384eda78) | Value |\n|---|---|\n| The attention of one training step on the RTX 5090 of the run, batch 256, the masks of a window of 8,192: the 3D kernels, 2 config rows | 21.7 and 22.6 ms |\n| The same, the generic kernel at 5 heads of 64 (the runs at width 320) | 30.1 ms |\n| The same, the torch attention with the mask | 144.0 ms |\n| One training step of the width-192 run: code fa01ce5e (the torch attention), the Hub stream, cf-513v, no other job | 2.01 steps/s (498 ms) |\n| One training step: code 384eda78 (the fused kernels), the local copy, cf-513ah, no other job | 5.15 steps/s (194 ms) |\n| The float32 error of the checks of the benchmark (limit 5e-6) | 9.5e-7 (RTX 5090), 1.06e-6 (RTX 4090) |\n| The bf16 error ratio of the checks of the benchmark (limit 1.5) | 1.00002 |\n| Gate 2 on the RTX 5090 of cf-513v (the relative L2 distance to the float32 output of code 04a7ce72, new code / old code, limit 1.1) | h 1.000, q 0.999, grad 1.002: PASS |\n| Gate 2 on the RTX 4090 of cf-513ai | h 1.000, q 1.000, grad 0.993: PASS |\n| The check at window 32,768 on cf-513v (the 3 pass types, batch 16, peak 856 MiB) | PASS, largest float32 error 1.9e-6 |",
    "notes": "One Triton program computes the attention of one tile of 32 tokens and one group of 4 heads as 3D tiles [heads, tokens, 32]. Each head of size 24 holds 32 register lanes (24 values and 8 lanes at 0 that read no memory), and only the edge tiles apply the mask. The 2 rows of 21.7 and 22.6 ms are the 2 config rows of `results/head24/pick_5090_3d.txt`. No row measures the 3 configs of 384eda78 together. With these configs, the per-kernel medians in a training step are 6.6 to 6.9 ms (forward), 6.2 ms (dQ) and 8.3 ms (dK/dV). The 2 training-step rates come from different boxes and data sources (`results/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/move_record.txt`), so the kernel is one of several changes between them. Sources: `results/head24/checks.txt`, `results/head24/bench_5090_3d.jsonl`, `results/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/gate2/gate2.log`, `results/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/gate2_cf-513ai/gate2.log`, `results/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/window_check/head24_w32768.log`, `results/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/kernel_logs/gpu_tests_384eda78_cf-513ah.log` (116 GPU tests passed)."
+  },
+  "phase2_80k": {
+   "table": "| Context | Phase 2 at 80k | Width-192 run at 80k | moirai_cov8h_d2z_32k at 80k | moirai_cov8h_d2z at 80k |\n|---|---|---|---|---|\n| 32,768 | 0.8939 / 0.6796 | n/a | 0.7712 / 0.5310 | n/a |\n| 8,192 | 0.8906 / 0.6826 | 0.8370 / 0.5653 | 0.7801 / 0.5379 | 0.8068 / 0.5416 |\n| 1,024 | 0.9385 / 0.7073 | 0.8671 / 0.5884 | n/a | n/a |\n\nPhase 2 minus each run at the same context:\n\n| Context | Minus the width-192 run | Minus moirai_cov8h_d2z_32k | Minus moirai_cov8h_d2z |\n|---|---|---|---|\n| 32,768 | n/a | +0.1227 / +0.1486 | n/a |\n| 8,192 | +0.0536 / +0.1173 | +0.1105 / +0.1447 | +0.0838 / +0.1410 |\n| 1,024 | +0.0714 / +0.1189 | n/a | n/a |",
+   "caption": "GM-MASE / GM-CRPS of phase 2 of the width-192 run at 80k, at the contexts 32,768, 8,192 and 1,024, against the width-192 run at 80k and the Timestral runs moirai_cov8h_d2z_32k (window 32,768) and moirai_cov8h_d2z (window 8,192) at step 80,000. Noise thresholds: 0.0186 GM-MASE, 0.0105 GM-CRPS (`results/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/scores.csv`, `results/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/scores.csv`, `results/timestral_moirai_cov8h_d2z_32k_terms.csv`, `results/timestral_moirai_cov8h_d2z_terms.csv`, and `results/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/stop_80k.md` for moirai_cov8h_d2z_32k at the context of 32,768 values)."
   }
  }
 }

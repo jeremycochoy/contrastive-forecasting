@@ -10,6 +10,9 @@ runs from scratch: moirai_cov8h_d2z (window 8,192) and moirai_cov8h_d2z_32k (win
 from results/timestral_moirai_cov8h_d2z*_terms.csv. A separate point at x = 82: the 80k save of
 the second stage with no L_rep, scored with a D2Z 15k head trained on this save (the head recipe
 of the width-192 run, results/timestral_w8192_align_cov_rep0_d2z80k/head_test_80k/results/).
+A green X at x = 80: phase 2 of the width-192 run at its own step 80,000 (window 32,768, batch 64,
+from the 80k save of the width-192 run, head D2Z 15k on 256 rows of 32,768 values), scored at the
+context of 8,192 values (results/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/scores.csv).
 Flat levels: the released Timestral-5M and our best Timestral-5M training
 (results/timestral_refs.csv). In each panel, a shaded band extends one noise threshold above and
 below the moirai_cov8h_d2z line. The legend gives the start of the weights, the rate schedule,
@@ -58,6 +61,11 @@ ORANGE = "timestral_w8192_align_cov_rep0_d2z80k"
 TEST = (EXP / "results" / ORANGE / "head_test_80k" / "results" /
         f"score_{ORANGE}_80k_d2z15k_b4_384eda78.txt")
 TEST_NAME = "The 80k save of the second stage with no L_rep, D2Z 15k head"
+P2 = "timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k"
+P2_NAME = ("Phase 2 of the width-192 run at its step 80,000 · window 32,768 · batch 64\n"
+           f"from the 80k save of the width-192 run · {D2Z}\n"
+           "head: D2Z 15k on 256 rows of 32,768 values")
+P2_HUE = "#008a17"
 
 
 def our_scores(run):
@@ -85,6 +93,14 @@ def head_test(ax, metric, default):
             markerfacecolor="white", linestyle="none", label=name, zorder=3.6)
 
 
+def phase2(ax, metric):
+    """Phase 2 of the width-192 run at its own step 80,000, at the context of 8,192 values."""
+    s = pd.read_csv(EXP / "results" / P2 / "scores.csv", dtype={"score_sha": str})
+    s = s[s.decode == "b4_c8192"]
+    ax.plot(s.stop_k, s[f"gm_{metric}"], color=P2_HUE, marker="X", markersize=8,
+            linestyle="none", label=P2_NAME, zorder=3.7)
+
+
 def panel(ax, levels, metric, timestral):
     SC.style(ax)
     for key, name, hue in SC.LEVELS:
@@ -103,6 +119,7 @@ def panel(ax, levels, metric, timestral):
         ax.plot(s.stop_k, s[col], color=hue, marker=marker, markersize=5, linewidth=1.6,
                 label=name, zorder=3.5)
     head_test(ax, metric, our_scores(ORANGE))
+    phase2(ax, metric)
     ax.set_xticks(range(0, 81, 10),
                   ["0"] + [f"{k}k" for k in range(10, 81, 10)], fontsize=7.5)
     ax.set_xlim(-3, 86)
@@ -122,7 +139,7 @@ def main():
     handles, labels = axes[0].get_legend_handles_labels()
     for c in range(2):
         legend_axes[c].axis("off")
-    half = 6  # left: the 2 levels, the 3 Timestral runs and the noise band. Right: our 3 runs and the head test
+    half = 6  # left: the 2 levels, the 3 Timestral runs and the noise band. Right: our 3 runs, the head test and phase 2
     legend_axes[0].legend(handles[:half], labels[:half], loc="upper left", frameon=False,
                           fontsize=8.3, labelcolor=SC.INK)
     legend_axes[1].legend(handles[half:], labels[half:], loc="upper left", frameon=False,
