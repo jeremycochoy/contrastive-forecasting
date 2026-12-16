@@ -59,8 +59,8 @@ def main(src, dst):
     _, g_f = by_tau(rows, lambda r: encoder_norm(r["grad_f"]))
     _, g_r = by_tau(rows, lambda r: encoder_norm(r["grad_r"]))
     fig, axes = plt.subplots(1, 2, figsize=(13.5, 4.6))
-    fig.suptitle(f"Pull of each positive pair as a function of tau, at the {save} save of the run 1 / 0.025 / 0.25 "
-                 "(its cosines held, EMA ramp 0.99995 to 1)", x=0.01, ha="left", color=INK, fontsize=12)
+    fig.suptitle(f"Pull of each positive pair against tau: the {save} save of the 1 / 0.025 / 0.25 run, "
+                 "EMA ramp 0.99995 to 1", x=0.01, ha="left", color=INK, fontsize=12)
     ax = axes[0]
     line(ax, taus, share, FORECAST, "o", "forecast pair", above=False)
     line(ax, taus, 1 - share, LATENT, "s", "representation pair", above=True)
@@ -73,7 +73,7 @@ def main(src, dst):
     cross = crossing(taus, g_f, g_r)
     if cross:
         ax.axvline(cross, color=INK, linewidth=0.9)
-        ax.text(cross * 1.07, 0.55, f"forecast passes\nrepresentation: tau {cross:.2f}", transform=ax.get_xaxis_transform(),
+        ax.text(cross * 1.07, 0.55, f"tau {cross:.2f}", transform=ax.get_xaxis_transform(),
                 color=INK, fontsize=8.5)
     style(ax, "Gradient norm on the encoder (patch embedding + encoder layers)", "Gradient norm (log scale)")
     for ax in axes:

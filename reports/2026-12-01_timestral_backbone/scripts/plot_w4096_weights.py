@@ -10,7 +10,7 @@ Each run is named by its weights: contrastive loss / SIGReg on e / SIGReg on h.
    results/timestral_refs.csv. The scores come from results/scores.csv, and from
    results/<run>/scores.csv for the other runs. The figure omits runs without scores.
    In the panels of all 97 configurations, a band of +/- the noise threshold (0.0186 GM-MASE,
-   0.0105 GM-CRPS) surrounds the line of Contrastive loss 4 / 1 / 1, tau 0.3, and another one the line of our
+   0.0105 GM-CRPS) surrounds the line of the 4 / 1 / 1 run, and another band surrounds the line of our
    best Timestral-5M training. The noise thresholds are for the scores of all 97
    configurations, so the term panels have no band. The y limits of each panel come from
    the other lines and bands: the no-teacher run (scores above the scale) appears as its
@@ -18,8 +18,9 @@ Each run is named by its weights: contrastive loss / SIGReg on e / SIGReg on h.
 2. plots/loss_parts_w4096_weights.png: the weighted parts of the training loss for the
    6 contrastive loss runs, in 2 rows of 3 panels, averaged in bins on a logarithmic
    step scale. The y-axis range of a panel scales with the weight of its contrastive
-   loss, divided by 4 (the weight of Contrastive loss 4 / 1 / 1, tau 0.3): 1/4 for the weight 1, x 5 for the
-   weight 20.
+   loss, divided by 4 (the contrastive loss weight of the 4 / 1 / 1 run): 1/4 for the weight 1, x 5 for the
+   weight 20. The tick labels of each panel give its scale. The figure has no line at the code switch of
+   the 4 / 1 / 1 run: the switch is an operational event.
 
 Each run has its own hue and its own marker. Each run has a solid line, except the no-teacher
 run, which has only its markers on the top edge. Between any 2 hues of the 15 runs and
@@ -49,7 +50,7 @@ import plot_scores_terms as SC  # noqa: E402
 LINES = [  # (scores csv, run, legend name, hue, marker): one hue for each run, all lines solid
     (RES / "scores.csv", "timestral_w4096_align", "L_align, horizons 1 to 32, window 4,096", "#880033", "*"),
     (RES / "timestral_w4096_align_cov_rep1c" / "scores.csv", "timestral_w4096_align_cov_rep1c",
-     "L_align, horizons 1 to 32, window 4,096,\ncovariates, L_rep 1, no trivial positive", "#005588", "8"),
+     "L_align, horizons 1 to 32, window 4,096,\ncovariates, L_rep 1, positive pair removed", "#005588", "8"),
     (RES / "scores.csv", "timestral_w4096_tau03", "Contrastive loss 4 / 1 / 1, tau 0.3", "#007744", "p"),
     (RES / "timestral_w4096_tau03_sigrege01" / "scores.csv", "timestral_w4096_tau03_sigrege01",
      "4 / 0.1 / 1", "#dd0044", ">"),
@@ -62,7 +63,7 @@ LINES = [  # (scores csv, run, legend name, hue, marker): one hue for each run, 
     (RES / "timestral_w4096_tau25_cw20" / "scores.csv", "timestral_w4096_tau25_cw20",
      "20 / 0.025 / 0.25, tau 2.5", "#7711ff", "H"),
     (RES / "timestral_w4096_tau25_cw20_ema_const" / "scores.csv", "timestral_w4096_tau25_cw20_ema_const",
-     "20 / 0.025 / 0.25, tau 2.5, constant teacher momentum", "#ee55aa", "s"),
+     "20 / 0.025 / 0.25, tau 2.5, EMA fixed at 0.99995", "#ee55aa", "s"),
     (RES / "timestral_w4096_tau25_cw20_ema0" / "scores.csv", "timestral_w4096_tau25_cw20_ema0",
      "20 / 0.025 / 0.25, tau 2.5, no teacher", "#995588", "X"),
     (RES / "timestral_w4096_tau25_cw100" / "scores.csv", "timestral_w4096_tau25_cw100",
@@ -78,33 +79,30 @@ LINES = [  # (scores csv, run, legend name, hue, marker): one hue for each run, 
      "20 / 0.025 / 0.25, tau 2.5,\nno representation pair, DropKey 0.25", "#ee11ff", "h"),
 ]
 # The teacher momentum of each run, the last line of its legend name: the EMA ramp 0.99995 to 1 (--ema-schedule
-# ramp, the default). The 2 runs with another teacher have no such line: their names give their teacher, the
-# constant teacher momentum (--ema-schedule constant, the planned ablation) and no teacher (--ema-tau 0).
+# ramp, the default). The 2 runs with another teacher have no such line: their names give their teacher,
+# EMA fixed at 0.99995 (--ema-schedule constant, the planned ablation) and no teacher (--ema-tau 0).
 RAMP = "\nEMA ramp 0.99995 to 1"
 OWN_TEACHER = ("timestral_w4096_tau25_cw20_ema_const", "timestral_w4096_tau25_cw20_ema0")
 LINES = [(path, run, name if run in OWN_TEACHER else name + RAMP, hue, marker)
          for path, run, name, hue, marker in LINES]
-PARTS = [  # (results folder, file stem, weights, tau, panel title, the switch line of Contrastive loss 4 / 1 / 1, tau 0.3)
-    ("run6", "timestral_w4096_tau03", (4, 1, 1), 0.3, "Contrastive loss 4 / 1 / 1, tau 0.3", True),
-    ("timestral_w4096_tau03_sigrege01", "timestral_w4096_tau03_sigrege01", (4, 0.1, 1), 0.3, "4 / 0.1 / 1", False),
-    ("timestral_w4096_tau03_cw1", "timestral_w4096_tau03_cw1", (1, 0.025, 0.25), 0.3,
-     "1 / 0.025 / 0.25 (y axis: 1/4)", False),
-    ("timestral_w4096_tau25_cw1", "timestral_w4096_tau25_cw1", (1, 0.025, 0.25), 2.5,
-     "1 / 0.025 / 0.25, tau 2.5 (y axis: 1/4)", False),
+PARTS = [  # (results folder, file stem, weights, tau, panel title)
+    ("run6", "timestral_w4096_tau03", (4, 1, 1), 0.3, "Contrastive loss 4 / 1 / 1, tau 0.3"),
+    ("timestral_w4096_tau03_sigrege01", "timestral_w4096_tau03_sigrege01", (4, 0.1, 1), 0.3, "4 / 0.1 / 1"),
+    ("timestral_w4096_tau03_cw1", "timestral_w4096_tau03_cw1", (1, 0.025, 0.25), 0.3, "1 / 0.025 / 0.25"),
+    ("timestral_w4096_tau25_cw1", "timestral_w4096_tau25_cw1", (1, 0.025, 0.25), 2.5, "1 / 0.025 / 0.25, tau 2.5"),
     ("timestral_w4096_tau03_cw1_dk07", "timestral_w4096_tau03_cw1_dk07", (1, 0.025, 0.25), 0.3,
-     "1 / 0.025 / 0.25, DropKey 0.7 (y axis: 1/4)", False),
-    ("timestral_w4096_tau25_cw20", "timestral_w4096_tau25_cw20", (20, 0.025, 0.25), 2.5,
-     "20 / 0.025 / 0.25, tau 2.5 (y axis: × 5)", False),
+     "1 / 0.025 / 0.25, DropKey 0.7"),
+    ("timestral_w4096_tau25_cw20", "timestral_w4096_tau25_cw20", (20, 0.025, 0.25), 2.5, "20 / 0.025 / 0.25, tau 2.5"),
 ]
 METRICS = [("mase", "GM-MASE"), ("crps", "GM-CRPS")]
 NOISE = {"mase": 0.0186, "crps": 0.0105}  # the training-noise thresholds of the score table
 REFERENCE = "Contrastive loss 4 / 1 / 1, tau 0.3" + RAMP
 NO_TEACHER = "20 / 0.025 / 0.25, tau 2.5, no teacher"
-# At 10k, this run (GM-MASE 0.8255) and the constant teacher momentum run (0.8256) overlap:
+# At 10k, this run (GM-MASE 0.8255) and the run with EMA fixed at 0.99995 (0.8256) overlap:
 # a higher zorder keeps its octagon visible.
-COVARIATES = "L_align, horizons 1 to 32, window 4,096,\ncovariates, L_rep 1, no trivial positive" + RAMP
+COVARIATES = "L_align, horizons 1 to 32, window 4,096,\ncovariates, L_rep 1, positive pair removed" + RAMP
 BAND = "Contrastive loss 4 / 1 / 1, tau 0.3 ± noise threshold"
-BEST_BAND = "Our best training ± noise threshold"
+BEST_BAND = "Our best Timestral-5M training ± noise threshold"
 
 
 def times(w, name):
@@ -133,16 +131,14 @@ def loss_parts(folder, stem, weights, tau):
 
 
 def loss_figure():
-    parts = [loss_parts(folder, stem, w, tau) for folder, stem, w, tau, _, _ in PARTS]
-    switch = LP.switch_step(RES / PARTS[0][0], PARTS[0][1])
+    parts = [loss_parts(folder, stem, w, tau) for folder, stem, w, tau, _ in PARTS]
     fig, axes = plt.subplots(2, 3, figsize=(18.6, 9.6))
-    fig.suptitle("Weighted parts of the training loss, by weights (contrastive / SIGReg e / SIGReg h). "
-                 "Each run: EMA ramp 0.99995 to 1",
-                 x=0.01, ha="left", color=LP.INK, fontsize=12.5)
+    fig.suptitle("Weighted parts of the training loss by weights (contrastive / SIGReg e / SIGReg h), "
+                 "EMA ramp 0.99995 to 1", x=0.01, ha="left", color=LP.INK, fontsize=12.5)
     top = max(p[0][["joint", "sigreg_e", "sigreg_h"]].sum(axis=1).max() for p in parts[:2]) * 1.05
     xmax = parts[0][2]
-    for ax, (binned, keys, last), (_, _, w, _, title, has_switch) in zip(axes.flat, parts, PARTS):
-        LP.panel(ax, binned, keys, f"{title}, to step {last / 1000:.1f}k", xmax, switch if has_switch else None)
+    for ax, (binned, keys, last), (_, _, w, _, title) in zip(axes.flat, parts, PARTS):
+        LP.panel(ax, binned, keys, f"{title}, to step {last / 1000:.1f}k", xmax, None)  # no switch line
         ax.set_ylim(0, top * w[0] / 4)
     for row in axes:
         row[0].set_ylabel("Weighted part of the loss", color=LP.INK2, fontsize=9)

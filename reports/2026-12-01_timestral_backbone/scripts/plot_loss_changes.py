@@ -9,7 +9,9 @@ is l_joint minus the 2 gaps, which includes l_floor, and l_floor changes with th
 batch. The 3 contrastive parts are multiplied by the weight of the contrastive loss of the run. Steps
 with no mixup, bins of 2,500 steps, no partial last bin. Row 1: the change since the bin 2,500-5,000
 (above 0: the part grew). Row 2: the rate, per 10,000 steps, over 3 bins (above 0: the part rises at that
-time). One column for each tau 2.5 run with a losses file in results/. Writes plots/loss_changes.png and
+time). One column for each tau 2.5 run with a losses file in results/, each with its own legend: the
+negatives part and the total of a column with gap_negatives leave out the floor ("negatives part above the
+floor", "total without 20 x floor"). Writes plots/loss_changes.png and
 results/loss_changes.txt (the bin means at the bins 2,500-5,000, 47,500-50,000 and 97,500-100,000, and
 the changes between them, with "-" for a bin that the run does not reach yet).
 """
@@ -29,8 +31,8 @@ import plot_loss_parts as LP  # noqa: E402
 
 BIN = 2_500
 TXT_BINS = (1, 19, 39)                               # 2,500-5,000, 47,500-50,000, 97,500-100,000
-RUNS = (("timestral_w4096_tau25_cw1", 1, "tau 2.5, weights 1, 0.025, 0.25, EMA ramp 0.99995 to 1"),
-        ("timestral_w4096_tau25_cw20", 20, "tau 2.5, weights 20, 0.025, 0.25, EMA ramp 0.99995 to 1"))
+RUNS = (("timestral_w4096_tau25_cw1", 1, "1 / 0.025 / 0.25, tau 2.5, EMA ramp 0.99995 to 1"),
+        ("timestral_w4096_tau25_cw20", 20, "20 / 0.025 / 0.25, tau 2.5, EMA ramp 0.99995 to 1"))
 PARTS = (("forecast", "forecast pair gap", "#e8590c", "o"),
          ("representation", "representation pair gap", "#6a4ce2", "s"),
          ("negatives", "negatives part", "#c2409c", "D"),
@@ -39,12 +41,24 @@ PARTS = (("forecast", "forecast pair gap", "#e8590c", "o"),
 COLS = [p for p, _, _, _ in PARTS] + ["total"]
 
 
+def legend_names(weight, above_floor):
+    """{part: legend name} of one column: the negatives part and the total name the floor."""
+    names = {p: name for p, name, _, _ in PARTS}
+    if above_floor:  # gap_negatives: the negatives term minus the logged floor
+        names.update(negatives="negatives part above the floor", total=f"total without {weight:g} × floor")
+    else:            # l_joint minus the 2 gaps: the floor stays in
+        names.update(negatives="negatives part, with the floor", total="total")
+    return names
+
+
 def parts(run, weight):
-    """The bin means of each weighted part, from the bin 2,500-5,000 on (the joined losses files)."""
+    """The bin means of each weighted part, from the bin 2,500-5,000 on (the joined losses files), and True
+    when the negatives part is gap_negatives (above the floor)."""
     d = LP.read_run(RES / run, run)
     last = int(d.step.max())                          # the last logged step of the run
     d = d[d.mixup_applied == 0]
-    negatives = d.gap_negatives if "gap_negatives" in d else d.l_joint - d.gap_forecast - d.gap_latent
+    above_floor = "gap_negatives" in d
+    negatives = d.gap_negatives if above_floor else d.l_joint - d.gap_forecast - d.gap_latent
     d = d.assign(forecast=weight * d.gap_forecast, representation=weight * d.gap_latent,
                  negatives=weight * negatives, sigreg_e=0.025 * d.sigreg_e, sigreg_h=0.25 * d.sigreg_h)
     d["total"] = d[[p for p, _, _, _ in PARTS]].sum(axis=1)
@@ -52,14 +66,14 @@ def parts(run, weight):
     g = d.groupby("bin")
     b = g[COLS].mean()
     full = (b.index + 1) * BIN - 1 <= last           # the run reached the last step of the bin
-    return b[(b.index >= 1) & full]                   # no partial last bin
+    return b[(b.index >= 1) & full], above_floor      # no partial last bin
 
 
-def panel(ax, x, series, title, ylabel, xmax):
-    for (p, name, hue, marker) in PARTS:
+def panel(ax, x, series, title, ylabel, xmax, names):
+    for (p, _, hue, marker) in PARTS:
         ax.plot(x, series[p], color=hue, marker=marker, markersize=3.5, markevery=4 if len(x) > 12 else 1,
-                linewidth=1.8, label=name)
-    ax.plot(x, series["total"], color=LP.INK, linestyle="--", linewidth=1.6, label="total")
+                linewidth=1.8, label=names[p])
+    ax.plot(x, series["total"], color=LP.INK, linestyle="--", linewidth=1.6, label=names["total"])
     ax.axhline(0, color=LP.INK2, linewidth=1)
     ax.set_title(title, loc="left", color=LP.INK, fontsize=10.5)
     ax.set_ylabel(ylabel, color=LP.INK2, fontsize=9)
@@ -90,29 +104,32 @@ def text_block(run, b):
 
 def main():
     runs = [r for r in RUNS if (RES / r[0] / f"{r[0]}_losses.csv.gz").exists()]
-    data = [(run, weight, label, parts(run, weight)) for run, weight, label in runs]
-    xmax = max((int(b.index.max()) + 1) * BIN for _, _, _, b in data)  # the end of the last full bin
+    data = [(run, weight, label, *parts(run, weight)) for run, weight, label in runs]
+    xmax = max((int(b.index.max()) + 1) * BIN for _, _, _, b, _ in data)  # the end of the last full bin
     fig, axes = plt.subplots(2, len(data), figsize=(7.4 * len(data), 8.2), sharex=True, squeeze=False)
     blocks = ["# The bin means of each weighted part of the training loss, on the steps with no mixup\n"
               "# (plot_loss_changes.py). Bins of 2,500 steps. The 3 contrastive parts are multiplied by\n"
               "# the weight of the contrastive loss of the run."]
-    for c, (run, weight, label, b) in enumerate(data):
+    for c, (run, weight, label, b, above_floor) in enumerate(data):
         x = ((b.index + 0.5) * BIN).to_numpy()
         change = b - b.iloc[0]
         rate = (b.shift(-1) - b.shift(1)) / (2 * BIN) * 10_000
-        panel(axes[0, c], x, change, f"{label}: change since steps 2.5k-5k", "Change of the weighted part", xmax)
-        panel(axes[1, c], x, rate, f"{label}: rate", "Change per 10,000 steps", xmax)
+        names = legend_names(weight, above_floor)
+        panel(axes[0, c], x, change, f"{label}: change since steps 2.5k-5k", "Change of the weighted part", xmax,
+              names)
+        panel(axes[1, c], x, rate, f"{label}: rate", "Change per 10,000 steps", xmax, names)
         axes[1, c].set_xlabel("Training step", color=LP.INK2, fontsize=9)
         axes[0, c].set_xlim(0, xmax + 1_000)
         blocks.append(text_block(run, b))
-    handles, labels = axes[0, 0].get_legend_handles_labels()
-    fig.legend(handles, labels, ncol=6, frameon=False, fontsize=9, labelcolor=LP.INK, loc="upper left",
-               bbox_to_anchor=(0.005, 0.965))
+        # One legend for each column, above it: the negatives part and the total of the 2 columns differ.
+        handles, labels = axes[0, c].get_legend_handles_labels()
+        fig.legend(handles, labels, ncol=3, frameon=False, fontsize=9, labelcolor=LP.INK, loc="upper left",
+                   bbox_to_anchor=(0.005 + c / len(data), 0.955))
     # The steps, the bins and the negatives part of each run: the caption of the figure in details.json.
     fig.suptitle("Weighted parts of the training loss: change since steps 2.5k to 5k (top), "
                  "change per 10,000 steps (bottom)", x=0.01, y=0.99, ha="left", va="top", color=LP.INK,
                  fontsize=12)
-    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    fig.tight_layout(rect=(0, 0, 1, 0.92))
     fig.savefig(EXP / "plots" / "loss_changes.png", dpi=150)
     (RES / "loss_changes.txt").write_text("\n\n".join(blocks) + "\n")
 

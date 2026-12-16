@@ -32,7 +32,7 @@ STAGE2_ROWS = "rows 206 real (covariates) / 8 ARMA / 19 composite / 23 crossfade
 D192H8_ROWS = "rows 212 real (covariates) / 8 ARMA / 16 composite / 20 crossfade (moirai_cov8h_d2z shares)"
 EMA_RAMP = "EMA ramp 0.99995 to 1"    # --ema-schedule ramp (the default)
 EMA_FIXED = "EMA fixed at 0.99995"     # --ema-schedule constant
-NO_TRIVIAL = "L_rep 1, no trivial positive"  # --rep-weight 1 --rep-positive constant
+NO_POSITIVE = "L_rep 1, positive pair removed"  # --rep-weight 1 --rep-positive constant
 D192H8 = "width 192, 8 heads of 24, 6+6"
 RUNS = [  # (run, scores file, offset of the steps (k), full-context decode, 1,024 decode, legend, hue, marker, hollow, width)
     ("timestral_dhf8_align", "scores.csv", 0, "b4", "b4",
@@ -45,7 +45,7 @@ RUNS = [  # (run, scores file, offset of the steps (k), full-context decode, 1,0
      f"{EMA_RAMP} · L_align, L_rep 0.1 · window 4,096\n{REAL} · from scratch · {WARM_CONST}",
      "#1f77b4", "^", False, 1.5),
     ("timestral_w4096_align_cov_rep1c", "timestral_w4096_align_cov_rep1c/scores.csv", 0, "b4", "b4_c1024",
-     f"{EMA_RAMP} · L_align, {NO_TRIVIAL} · window 4,096 · covariates\n{REAL} · from scratch · {WARM_CONST}",
+     f"{EMA_RAMP} · L_align, {NO_POSITIVE} · window 4,096 · covariates\n{REAL} · from scratch · {WARM_CONST}",
      "#0f8b8d", "v", False, 1.5),
     ("timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k",
      "timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/scores.csv", 0, "b4", "b4_c1024",
@@ -53,14 +53,14 @@ RUNS = [  # (run, scores file, offset of the steps (k), full-context decode, 1,0
      "#1b2a8a", "P", False, 2.2),
     ("timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k",
      "timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k/scores.csv", 0, "b4", "b4_c1024",
-     f"{EMA_RAMP} · L_align, {NO_TRIVIAL} · {D192H8} · window 8,192\n{D192H8_ROWS}\nfrom scratch · {WARM_D2Z}",
+     f"{EMA_RAMP} · L_align, {NO_POSITIVE} · {D192H8} · window 8,192\n{D192H8_ROWS}\nfrom scratch · {WARM_D2Z}",
      "#8a7a00", "h", False, 2.2),
     ("timestral_w8192_align_rep1c_synth", "timestral_w8192_align_rep1c_synth/scores.csv", 0, "b4", "b4_c1024",
-     f"{EMA_FIXED} · L_align, {NO_TRIVIAL} · window 8,192 · synthetic rows only\n"
+     f"{EMA_FIXED} · L_align, {NO_POSITIVE} · window 8,192 · synthetic rows only\n"
      f"from scratch · {WARM_CONST} · its 80k save starts the 2 second stages",
      "#c2187a", "o", True, 1.5),
     ("timestral_w8192_align_rep1c_cov_d2z80k", "timestral_w8192_align_rep1c_cov_d2z80k/scores.csv", 80, "b4",
-     "b4_c1024", f"{EMA_FIXED} · L_align, {NO_TRIVIAL} · window 8,192\n{STAGE2_ROWS}\n"
+     "b4_c1024", f"{EMA_FIXED} · L_align, {NO_POSITIVE} · window 8,192\n{STAGE2_ROWS}\n"
      f"from the 80k save of the synthetic run · {WARM_D2Z}", "#c2187a", "o", False, 1.5),
     ("timestral_w8192_align_cov_rep0_d2z80k", "timestral_w8192_align_cov_rep0_d2z80k/scores.csv", 80, "b4",
      "b4_c1024", f"{EMA_FIXED} · L_align, no L_rep · window 8,192\n{STAGE2_ROWS}\n"

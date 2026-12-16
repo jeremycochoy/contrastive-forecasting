@@ -27,11 +27,12 @@ TERMS_CSV = EXP / "results" / "timestral_synthetic8h_const_terms.csv"
 
 RUNS = [  # (scores csv folder, legend name, hue, marker)
     ("timestral_w8192_align_rep1c_synth",
-     "L_align, L_rep 1, no trivial positive,\nsynthetic rows only, window 8,192\nEMA fixed at 0.99995",
+     "L_align, L_rep 1, positive pair removed,\nsynthetic rows only, window 8,192, head trained on real rows\n"
+     "EMA fixed at 0.99995",
      "#0d0d73", "x"),
     ("timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth",
-     "20 / 0.025 / 0.025, tau 2.5, matched negatives,\nno representation pair, synthetic rows only, window 8,192\n"
-     "EMA fixed at 0.99995",
+     "20 / 0.025 / 0.025, tau 2.5, matched negatives,\nno representation pair, synthetic rows only, window 8,192,\n"
+     "head trained on real rows\nEMA fixed at 0.99995",
      "#004400", "+"),
 ]
 GOLD = "#c8960c"

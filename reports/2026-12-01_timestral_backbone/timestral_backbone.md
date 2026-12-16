@@ -1,6 +1,6 @@
 # Timestral backbone
 
-At the Timestral width, our L_align runs score worse than the Timestral run at the same window, on both metrics. At the last stop, each gap exceeds the noise threshold with either EMA schedule.
+At the Timestral width, our L_align runs score worse than the Timestral run at the same window, on both metrics at every stop. At the last stop, each GM-CRPS gap exceeds the noise threshold.
 
 ![](plots/scores_stage2_w8192.png)
 

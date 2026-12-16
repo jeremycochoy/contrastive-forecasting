@@ -52,14 +52,12 @@ def main(src, dst):
     saves = by_save(json.load(open(src)))
     k = np.array(list(saves))
     fig, axes = plt.subplots(1, 3, figsize=(16.5, 4.6))
-    fig.suptitle("Pull of the 2 positive pairs of the contrastive loss, run 1 / 0.025 / 0.25 (tau 0.3, EMA ramp 0.99995 to 1)",
+    fig.suptitle("Pull of the 2 positive pairs: the 1 / 0.025 / 0.25 run, tau 0.3, EMA ramp 0.99995 to 1",
                  x=0.01, ha="left", color=INK, fontsize=12.5)
-    fig.text(0.01, 0.905, "Forecast pair: cos(f_t, teacher h_t+1).  Representation pair: cos(h_t, teacher h_t).  "
-             "The same 2 batches of 16 rows for each save.", color=INK2, fontsize=9)
 
     ax = axes[0]
-    for key, q, hue, marker, name in (("s_f", "s_f_q", FORECAST, "o", "forecast pair"),
-                                      ("s_r", "s_r_q", LATENT, "s", "representation pair")):
+    for key, q, hue, marker, name in (("s_f", "s_f_q", FORECAST, "o", "forecast pair, cos(f_t, teacher h_t+1)"),
+                                      ("s_r", "s_r_q", LATENT, "s", "representation pair, cos(h_t, teacher h_t)")):
         lo, hi = mean_of(saves, lambda r: r[q][0]), mean_of(saves, lambda r: r[q][2])
         ax.fill_between(k, lo, hi, color=hue, alpha=0.13, linewidth=0)
         line(ax, k, mean_of(saves, lambda r: r[key]), hue, marker, name)
@@ -88,7 +86,7 @@ def main(src, dst):
         ax.set_xlim(k[0] - 1, k[-1] * 1.42)
         ax.set_xticks(k[k % 10 == 0] if len(k) > 6 else k)
         ax.set_xticklabels([f"{v}k" for v in (k[k % 10 == 0] if len(k) > 6 else k)])
-    fig.tight_layout(rect=(0, 0, 1, 0.9))
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
     fig.savefig(dst, dpi=150)
 
 

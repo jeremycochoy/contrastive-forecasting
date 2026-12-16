@@ -52,8 +52,8 @@ def diff(a, b):
 def emaramp_table():
     r0, r1, fx, ts = ours(RAMP0), ours(RAMP1), ours(FIXED), timestral("timestral_moirai_cov8h_d2z_terms")
     rows = ["| Stop | No L_rep, EMA ramp 0.99995 to 1, 8,192 | No L_rep, EMA ramp 0.99995 to 1, 1,024 "
-            "| L_rep 1, no trivial positive, EMA ramp 0.99995 to 1, 8,192 "
-            "| L_rep 1, no trivial positive, EMA ramp 0.99995 to 1, 1,024 "
+            "| L_rep 1, positive pair removed, EMA ramp 0.99995 to 1, 8,192 "
+            "| L_rep 1, positive pair removed, EMA ramp 0.99995 to 1, 1,024 "
             "| The width-192 run, EMA fixed at 0.99995, 8,192 | The width-192 run, EMA fixed at 0.99995, 1,024 "
             "| moirai_cov8h_d2z, 8,192 |",
             "|---|---|---|---|---|---|---|---|"]
@@ -61,14 +61,14 @@ def emaramp_table():
         cells = [r0[k, "b4"], r0[k, "b4_c1024"], r1[k, "b4"], r1[k, "b4_c1024"], fx[k, "b4"], fx[k, "b4_c1024"], ts[k]]
         rows.append(f"| {k}k | " + " | ".join(pair(c) for c in cells) + " |")
     rows += ["", "Each run minus moirai_cov8h_d2z at the same step, context 8,192:", "",
-             "| Stop | No L_rep, EMA ramp 0.99995 to 1 | L_rep 1, no trivial positive, EMA ramp 0.99995 to 1 "
+             "| Stop | No L_rep, EMA ramp 0.99995 to 1 | L_rep 1, positive pair removed, EMA ramp 0.99995 to 1 "
              "| The width-192 run, EMA fixed at 0.99995 |",
              "|---|---|---|---|"]
     for k in STOPS:
         rows.append(f"| {k}k | {diff(r0[k, 'b4'], ts[k])} | {diff(r1[k, 'b4'], ts[k])} | {diff(fx[k, 'b4'], ts[k])} |")
     rows += ["", "The differences between our runs at the same step and context:", "",
              "| Stop | Context | No L_rep: EMA ramp 0.99995 to 1 minus EMA fixed at 0.99995 "
-             "| EMA ramp 0.99995 to 1: L_rep 1, no trivial positive, minus no L_rep |",
+             "| EMA ramp 0.99995 to 1: L_rep 1, positive pair removed, minus no L_rep |",
              "|---|---|---|---|"]
     for k in STOPS:
         for decode, context in (("b4", "8,192"), ("b4_c1024", "1,024")):

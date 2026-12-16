@@ -34,7 +34,7 @@ NAIVE = REPO / "paper" / "data" / "gift_eval" / "seasonal_naive.csv"
 TIMESTRAL_REFS = EXP / "results" / "timestral_refs.csv"
 LEVELS = [  # (key, legend name, hue): the horizontal lines
     ("released", "Released Timestral-5M", "#191919"),
-    ("best", "Our best Timestral-5M training", "#257de0"),
+    ("best", "Our best Timestral-5M training\n(value space: forecasts the values, not latents)", "#257de0"),
 ]
 NOISE = {"mase": 0.0186, "crps": 0.0105}  # the training-noise thresholds of the score table
 BAND = "± noise threshold"  # around the "best" line, in the "all 97 configurations" panels only

@@ -9,8 +9,9 @@ results/loss_parts_binned.csv (the values of the figure).
 
 A resume writes a new _rK file. The script joins the files by step: each earlier file keeps only the
 steps before the first step of the next file, so the kept steps are those of the save that each resume
-starts from. A thin vertical line marks the switch of runs 5 and 6 to the fast code (switch_step of
-results/run<N>/switch.txt). After the switch the run continues in its _r2 file.
+starts from. Runs 5 and 6 switch to the fast code at switch_step of results/run<N>/switch.txt and
+continue in their _r2 files. The figure has no line at the switch: the switch is an operational event,
+and no part changes at it.
 """
 import re
 from pathlib import Path
@@ -116,13 +117,12 @@ def panel(ax, binned, keys, title, last, switch):
 
 def main():
     done = []
-    for folder, stem, kind, name, switch in PANELS:
+    for folder, stem, kind, name, _switch in PANELS:
         binned, keys, last = parts(EXP / "results" / folder, stem, kind)
-        step = switch_step(EXP / "results" / folder, stem) if switch else None
-        done.append((folder, stem, binned, keys, last, name, step))
+        done.append((folder, stem, binned, keys, last, name, None))  # no line at the code switch
     last = max(d[4] for d in done)
     fig, axes = plt.subplots(2, 2, figsize=(12.6, 8.9))
-    fig.suptitle("Timestral backbone: the weighted parts of the training loss. Each run: EMA ramp 0.99995 to 1", x=0.01, ha="left", color=INK,
+    fig.suptitle("Weighted parts of the training loss, EMA ramp 0.99995 to 1", x=0.01, ha="left", color=INK,
                  fontsize=12.5)
     rows = []
     for ax, (folder, stem, binned, keys, end, name, step) in zip(axes.flat, done):

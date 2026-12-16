@@ -72,17 +72,25 @@ KNOWN_DROPS = {
         "window 32,768, so 'longer than our runs' is false; the limits entry "
         "now says 'Our runs use windows of 1,024 to 32,768 values'",
     'At its 75k stop, the L_align run with covariates, L_rep weight 1 and a constant positive has a better full-context GM-MASE than L_align at window 4,096 (−0.0204), beyond the noise.':
-        "round 108: the user (2026-12-16 11:32:47 UTC) names --rep-positive constant 'L_Rep with positive pair removed or L_Rep No Trivial Positive'; the text now says 'the L_align run with covariates and L_rep 1, no trivial positive'",
+        "round 108, then round 110 (report review 156, item 9): the user (2026-12-16 11:32:47 UTC) names --rep-positive constant 'L_Rep with positive pair removed or L_Rep No Trivial Positive'; the text now says 'the L_align run with covariates and L_rep 1, positive pair removed'",
     'At 75k, the L_align run with covariates, L_rep weight 1 and a constant positive has the lowest full-context GM-CRPS (0.5484) of all the Timestral backbone runs of the report at that stop.':
-        "round 108: the user (2026-12-16 11:32:47 UTC) names --rep-positive constant 'L_Rep with positive pair removed or L_Rep No Trivial Positive'; the text now says 'the L_align run with covariates and L_rep 1, no trivial positive'",
+        "round 108, then round 110 (report review 156, item 9): the user (2026-12-16 11:32:47 UTC) names --rep-positive constant 'L_Rep with positive pair removed or L_Rep No Trivial Positive'; the text now says 'the L_align run with covariates and L_rep 1, positive pair removed'",
     '| cf-513m (vast 65111989) | RTX 5090 | California | 0.8409 | 0 | the L_align run with covariates, L_rep weight 1 and a constant positive (`timestral_w4096_align_cov_rep1c`) from step 0 to its 80k save, then destroyed (2026-12-11 05:39 UTC) |':
-        "round 108: the user (2026-12-16 11:32:47 UTC) names --rep-positive constant 'L_Rep with positive pair removed or L_Rep No Trivial Positive'; the text now says 'the L_align run with covariates and L_rep 1, no trivial positive'",
+        "round 108, then round 110 (report review 156, item 9): the user (2026-12-16 11:32:47 UTC) names --rep-positive constant 'L_Rep with positive pair removed or L_Rep No Trivial Positive'; the text now says 'the L_align run with covariates and L_rep 1, positive pair removed'",
     "The reference (4 / 1 / 1) is the window 4,096 contrastive loss run.":
         "round 109, report review 155 item 7: the entry 'Contrastive loss 4 / 1 / 1, "
         "tau 0.3' of terms.definitions now defines this run",
     "The first batch of the loader, by row type.":
         "round 109, report review 155 item 10: the caption now names the loader: "
         "'The first batch of the loader of the window-1,024 runs, by row type.'",
+    "In the 2 panels of all 97 configurations, 2 bands extend one noise threshold (0.0186 GM-MASE, 0.0105 GM-CRPS) "
+    "above and below the 4 / 1 / 1 line and the line of our best Timestral-5M training (`results/score_table.txt`).":
+        "round 110, text review 182 item 6: the caption now says 'above and below the line of the 4 / 1 / 1 run "
+        "and the line of our best Timestral-5M training'",
+    "Weighted parts of the training loss for the window 1,024 runs (top, to 100k) and the window 4,096 runs "
+    "(bottom, to 80k), with a line at the code switch.":
+        "round 110, report review 156 item 2: the figure has no line at the code switch (an operational event); "
+        "the caption ends at '(bottom, to 80k).'",
 }
 
 # Phrases that a later round renamed in place, applied in this order. An old item that is
