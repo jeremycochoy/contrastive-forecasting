@@ -40,3 +40,4 @@
 2026-12-15 19:47:21	manual/cf_runs/cf-513/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/logs/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_losses.csv
 2026-12-15 21:05:42	manual/cf_runs/cf-513/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/heads/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_60k_resblock_final.pth
 2026-12-15 21:07:29	manual/cf_runs/cf-513/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/heads/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_80k_resblock_final.pth
+2026-12-16 02:09:02	manual/cf_runs/cf-513/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/logs/train_cf-513ah_steps_15000_80000.log

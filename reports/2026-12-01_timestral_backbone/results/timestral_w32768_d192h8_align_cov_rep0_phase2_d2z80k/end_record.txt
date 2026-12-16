@@ -16,3 +16,22 @@ The head of the 80k stop (the final plan of the orchestrator, on the words of th
   started at 00:12:08 UTC. Near step 300: 3.03 steps/s (steps 273 to 500 of its losses CSV in 75 s; 2.86 steps/s at
   step 500 in its log, with the compile). Peak GPU memory 27,622 of 32,607 MiB to step 500 (nvidia-smi each second).
   GPU use 82.7 % to step 500. Its saves stay on the box (each 5,000 steps, with the optimizer files).
+  The head ended at 01:34:49 UTC: 15,000 steps in 1 h 23 min (3.02 steps/s), last loss 0.1650. Its saves (5k, 10k, 15k
+  and final, each with its optimizer file) are in S3 under <run>/heads/ (logs/s3_p2_head80_saves.log).
+The 80k stop (stop_80k.md; B4, 97 configs, GM-MASE / GM-CRPS; head and score code 3c5e53e4):
+
+| Context | Phase 2 at 80k | Stage one at 80k | Phase 2 minus stage one |
+|---|---|---|---|
+| 32,768 | 0.8939 / 0.6796 | n/a | n/a |
+| 8,192 | 0.8906 / 0.6826 | 0.8370 / 0.5653 | +0.0536 / +0.1173 |
+| 1,024 | 0.9385 / 0.7073 | 0.8671 / 0.5884 | +0.0714 / +0.1189 |
+
+All 4 differences are above the noise thresholds (0.0186 GM-MASE, 0.0105 GM-CRPS). Two configurations give most of the
+  GM-CRPS difference at 8,192: car_parts/M/short (CRPS 1,023 against 0.998; MASE 0.937 against 0.899) and
+  m4_monthly/M/short (CRPS 6.4 times that of stage one). Over the other 95 configurations, phase 2 minus stage one is
+  +0.0506 / +0.0591 at 8,192 and +0.0687 / +0.0587 at 1,024, also above the noise thresholds.
+  Timestral 32k (moirai_cov8h_d2z_32k) at step 80,000: 0.7712 / 0.5310 at the context of 32,768.
+S3: COMPLETE on cf-513ah after the head (26 of 26 files with the head final; logs/s3_complete_check_p2_after_head.txt). The
+  train logs of cf-513ah of the 2 stages are in S3 (<run>/logs/train_cf-513ah_*.log, ETag = md5).
+The box: cf-513ah has no job since 02:07 UTC (the score loop stopped by its PID after the 3 scores). All its files are
+  on elisa or in S3; it waits for its destroy by the orchestrator.

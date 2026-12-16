@@ -11,6 +11,7 @@ GM-MASE, 0.0105 GM-CRPS. Lower is better.
     python3 p2_stop_table.py
 """
 import csv
+import math
 import re
 from pathlib import Path
 
@@ -81,6 +82,47 @@ def main():
     for name, s in rows:
         if s is not None:
             print(f"| {name} | " + " | ".join(f"{s[t][0]:.4f} / {s[t][1]:.4f}" for t in TERMS) + " |")
+    outliers()
+
+
+def results(run, label, sha, k=80):
+    p = CF / run / "eval" / f"{k}k" / f"{label}_{sha}" / "gift_eval_results" / "all_results.csv"
+    return {r["dataset"]: r for r in csv.DictReader(p.open())} if p.is_file() else None
+
+
+def outliers(top=2):
+    """The configurations with the largest ratio of CRPS, phase 2 over stage one, at the context of 8,192, and the
+    differences of GM-MASE and GM-CRPS over the other configurations (the relative values of score.py: each value over
+    that of the seasonal naive of paper/data/gift_eval/seasonal_naive.csv, then the geometric mean)."""
+    naive_path = Path(__file__).resolve().parents[4] / "paper" / "data" / "gift_eval" / "seasonal_naive.csv"
+    naive = {r["dataset"]: r for r in csv.DictReader(naive_path.open())}
+    cols = {"GM-MASE": "eval_metrics/MASE[0.5]", "GM-CRPS": "eval_metrics/mean_weighted_sum_quantile_loss"}
+    pairs = {8192: (results(P2, "b4_c8192", "3c5e53e4"), results(R1, "b4", "384eda78")),
+             1024: (results(P2, "b4_c1024", "3c5e53e4"), results(R1, "b4_c1024", "384eda78"))}
+    if any(a is None or b is None for a, b in pairs.values()):
+        return
+    a, b = pairs[8192]
+    names = [n for n in a if n in naive and float(naive[n][cols["GM-MASE"]]) > 0]
+    ratio = {n: float(a[n][cols["GM-CRPS"]]) / float(b[n][cols["GM-CRPS"]]) for n in names}
+    worst = sorted(names, key=ratio.get, reverse=True)[:top]
+    print(f"\nThe {top} configurations with the largest CRPS ratio (phase 2 over stage one) at the context of 8,192:\n")
+    print("| Configuration | CRPS, phase 2 | CRPS, stage one | Ratio | MASE, phase 2 | MASE, stage one |")
+    print("|---|---|---|---|---|---|")
+    for n in worst:
+        print(f"| {n} | {float(a[n][cols['GM-CRPS']]):.4g} | {float(b[n][cols['GM-CRPS']]):.4g} | {ratio[n]:.3g} | "
+              f"{float(a[n][cols['GM-MASE']]):.4g} | {float(b[n][cols['GM-MASE']]):.4g} |")
+    rest = [n for n in names if n not in worst]
+    print(f"\nPhase 2 minus stage one over the other {len(rest)} configurations:\n")
+    print("| Context | GM-MASE | GM-CRPS |")
+    print("|---|---|---|")
+    above = []
+    for c, (a, b) in pairs.items():
+        def gm(r, x):
+            return math.exp(sum(math.log(float(r[n][cols[x]]) / float(naive[n][cols[x]])) for n in rest) / len(rest))
+        d = {x: gm(a, x) - gm(b, x) for x in cols}
+        above += [abs(d[x]) > NOISE[x] for x in cols]
+        print(f"| {c:,} | {d['GM-MASE']:+.4f} | {d['GM-CRPS']:+.4f} |")
+    print(f"\n{sum(above)} of these {len(above)} differences are above their noise thresholds.")
 
 
 if __name__ == "__main__":
