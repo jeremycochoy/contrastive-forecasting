@@ -1,11 +1,11 @@
-"""The table of one stop of the 2 runs with the EMA ramp (cf#513, 2026-12-16; the order of the user of about 11:35 UTC):
+"""The table of one stop of the 2 runs with the EMA ramp (cf#513, 2026-12-16, the order of the user of about 11:35 UTC):
 timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k (rep0) and timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k
 (rep1c: --rep-weight 1 --rep-positive constant). Both: the flags of the width-192 run with --ema-schedule ramp (the
 teacher momentum ramps from 0.99995 to 1 at step 80,000). The references at the same step: the width-192 run
-(timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k, the EMA momentum fixed at 0.99995; its heads: code 04a7ce72 at
+(timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k, the EMA momentum fixed at 0.99995, its heads: code 04a7ce72 at
 10k, 384eda78 after) and the Timestral run moirai_cov8h_d2z (the line "all 97 configs" of summary.csv of score_runs_box,
 context 8,192). Our scores: the summary.txt of the B4 scores in the elisa folder of each run (one head a stop: 256 rows of
-8,192, D2Z 15k, code 3c5e53e4; the contexts 8,192 (full) and 1,024). Noise thresholds of the report: 0.0186 GM-MASE,
+8,192, D2Z 15k, code 3c5e53e4, the contexts 8,192 (full) and 1,024). Noise thresholds of the report: 0.0186 GM-MASE,
 0.0105 GM-CRPS. Lower is better.
     python3 ramp_stop_table.py <rep0|rep1c> <k> [--md <stop_<k>k.md>] [--csv <scores.csv>]
 """
@@ -71,7 +71,7 @@ def main():
     ts = {8192: timestral(k), 1024: None}
     what = ("L_rep weight 0" if a.run == "rep0" else "L_rep weight 1 with a constant positive")
     lines = [f"**{k}k stop** of `{run}` (the flags of the width-192 run with `--ema-schedule ramp`: the teacher momentum "
-             f"ramps from 0.99995 to 1 at step 80,000; {what}). B4, 97 configs, GM-MASE / GM-CRPS. Lower is better.", "",
+             f"ramps from 0.99995 to 1 at step 80,000, {what}). B4, 97 configs, GM-MASE / GM-CRPS. Lower is better.", "",
              f"| Context | EMA ramp at {k}k | Width-192 run, EMA fixed, at {k}k | Timestral 8k at {k}k |", "|---|---|---|---|"]
     for c in LABELS:
         lines.append(f"| {c:,} | {fmt(me[c])} | {fmt(fixed[c])} | {fmt(ts[c])} |")

@@ -8,9 +8,9 @@ Task B: the scratch run (timestral_w32768_d192h8_align_cov_rep0_scratch_b256_d2z
 the stop rule of the report (a full-context GM-MASE more than 0.0186 above the best earlier stop).
 
 Our scores: the summary.txt of the B4 scores in the elisa folder of each run (one head a stop: 256 rows of 32,768, D2Z
-15k, code 3c5e53e4; the contexts 32,768 (full), 8,192 and 1,024). Stage one: its 80k head (256 rows of 8,192, D2Z 15k,
-code 384eda78; the contexts 8,192 (full) and 1,024). Timestral: the line "all 97 configs" of summary.csv of
-score_runs_box (the context 8,192 at each step; the context 32,768 at step 80,000 only). Noise thresholds of the report:
+15k, code 3c5e53e4, the contexts 32,768 (full), 8,192 and 1,024). Stage one: its 80k head (256 rows of 8,192, D2Z 15k,
+code 384eda78, the contexts 8,192 (full) and 1,024). Timestral: the line "all 97 configs" of summary.csv of
+score_runs_box (the context 8,192 at each step, and the context 32,768 at step 80,000 only). Noise thresholds of the report:
 0.0186 GM-MASE, 0.0105 GM-CRPS. Lower is better.
     python3 stop_table.py <a|b> <k> [--md <stop_<k>k.md>] [--csv <scores.csv>]
 """

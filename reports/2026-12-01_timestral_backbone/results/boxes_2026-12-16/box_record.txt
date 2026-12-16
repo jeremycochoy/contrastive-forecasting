@@ -4,13 +4,13 @@ cf-513aj (vast 66187374, machine 47036, 2x RTX PRO 6000 Blackwell Workstation Ed
   The offer 66037634: 3.369 USD/h with a disk of 1,200 GB (3.148 USD/h for the GPUs), reliability 0.995, download
   0.0026 USD/GB, 1,746 Mbps down at the search, 48 CPUs (AMD Ryzen Threadripper 9960X), 250 GB RAM, driver 595.99.02,
   torch 2.9.1+cu130. offers_b256.py at 09:29 UTC: 4 offers with 2 RTX PRO 6000 passed the checks of cf-513ah. This one
-  is the cheapest with the 600 W Workstation Edition; the Server Edition cost 3.905 USD/h, and the 2 Max-Q offers (300 W)
+  is the cheapest with the 600 W Workstation Edition. The Server Edition cost 3.905 USD/h, and the 2 Max-Q offers (300 W)
   cost 3.075 and 3.262 USD/h.
   09:30:12   rented (rent_cf-513aj_m47036.log).
   09:32:39   Hub gate PASS: 216.7 MB/s (gate 80 MB/s, the first token).
   09:32:51   the copy of GiftEvalPretrain started (copy_gift.sh, the first token).
   09:38-09:44  the code: one tar stream from elisa got about 70 KB/s (the copy fills the link of the box): stopped.
-  09:46-09:52  the code through S3: the tar (663 MB) from elisa to S3 at 5.95 MB/s, then to the box in 32 parallel ranges;
+  09:46-09:52  the code through S3: the tar (663 MB) from elisa to S3 at 5.95 MB/s, then to the box in 32 parallel ranges,
              md5 of the tree MATCH (63cd5981...) (code_3c5e53e4_cf-513aj.log).
   09:56:38   setup_box.sh done: the base (pip, gift-eval, the GIFT-Eval data md5 match), code_3c5e53e4 md5 match, the run
              folder of Task B md5 match, no Hugging Face token in the box folders, setup_done_<Task B>.
@@ -21,12 +21,12 @@ cf-513aj (vast 66187374, machine 47036, 2x RTX PRO 6000 Blackwell Workstation Ed
   10:33:07   the phase-2 10k head on GPU 1 (heads_aj.sh): 3.49 steps/s near step 300, peak 27,684 MiB. The score loops of
              phase 2 and Task B run on GPU 1 (CUDA_VISIBLE_DEVICES=1), one score at one time on the box.
   11:32:08   the orders of the user (11:24 to 11:35 UTC, through the orchestrator: the EMA momentum must move): the runner
-             stopped Task B (supervise.sh and stop_at.sh first, then the trainer; step 4,875) and, at 11:32:18, the phase-2
+             stopped Task B (supervise.sh and stop_at.sh first, then the trainer, step 4,875) and, at 11:32:18, the phase-2
              10k head at step about 14,000 (its head saves 5k and 10k stay on the box).
-  11:34:10   GPU 0: timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k; GPU 1:
-             timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k (start_ramp.sh; start_record.txt of each run).
+  11:34:10   GPU 0: timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k, GPU 1:
+             timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k (start_ramp.sh, start_record.txt of each run).
 
-cf-513ak (vast 66205652, machine 8449, 1x RTX 5090, 32,607 MiB, Japan; the head box of the 2 runs with the EMA ramp)
+cf-513ak (vast 66205652, machine 8449, 1x RTX 5090, 32,607 MiB, Japan, the head box of the 2 runs with the EMA ramp)
   The offer 57510717: 1.133 USD/h with a disk of 1,200 GB, reliability 0.999, download 0.0026 USD/GB, 1,644 Mbps down,
   32 CPUs, 188 GB RAM. offers_b256.py at 11:39 UTC: the only offer of 1 RTX 5090 that passed the checks of cf-513ah at
   1.2 USD/h or less (logs/offers_headbox_1139.log). The reason: a head beside a trainer at 97 % GPU use slows the trainer
@@ -35,13 +35,13 @@ cf-513ak (vast 66205652, machine 8449, 1x RTX 5090, 32,607 MiB, Japan; the head 
   11:43:00   the copy of GiftEvalPretrain started (copy_gift.sh, the first token).
   11:46:09   code_3c5e53e4 through S3 (code_s3_parallel.py): md5 of the tree MATCH (63cd5981...).
 
-cf-513v (vast 65868624, 1x RTX 5090, South Korea, 0.521 USD/h; kept by the user since 2026-12-14)
-  09:37:45   the phase-2 10k pair from S3 (each ETag checked); 09:38:41 the phase-2 10k head from the Hub, with the token of
+cf-513v (vast 65868624, 1x RTX 5090, South Korea, 0.521 USD/h, kept by the user since 2026-12-14)
+  09:37:45   the phase-2 10k pair from S3 (each ETag checked), 09:38:41 the phase-2 10k head from the Hub, with the token of
              the second account in /root/.cf513_hf_token2 (the copy on cf-513aj read the Hub with the first token).
-  09:57      the head ran at 0.47 steps/s (227 steps in 480 s; GPU use 14 %): about 9 h for 15,000 steps.
+  09:57      the head ran at 0.47 steps/s (227 steps in 480 s, GPU use 14 %): about 9 h for 15,000 steps.
   10:04:43   the runner stopped the head by PID (the order of the orchestrator: the 10k head moves to GPU 1 of cf-513aj,
-             about 1.2 h there; cf-513v ends). Logs: results/<phase 2>/logs_cf-513v_10k_stopped/.
+             about 1.2 h there, cf-513v ends). Logs: results/<phase 2>/logs_cf-513v_10k_stopped/.
   10:06-10:12  the final check (logs/v_final_check.log): all files that are not .pth or .pt to
-             box_archive/cf-513v_2026-12-16/ on elisa (151 files); s3_complete_check.py COMPLETE for its 5 run folders,
+             box_archive/cf-513v_2026-12-16/ on elisa (151 files), s3_complete_check.py COMPLETE for its 5 run folders,
              after 3 optimizer files went to S3 again (logs/v_s3_copy_*.log).
   10:15      destroyed by the orchestrator (its token files deleted first).

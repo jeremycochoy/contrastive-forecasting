@@ -1,7 +1,7 @@
 """cf#513, 2026-12-16: the divergence watch of Task B (run_phase2_stops_brief.md: "stop if it clearly diverge"). It reads
 the losses CSV of the run (the elisa copy of the puller) and prints one line: the last step, the means of the loss in
 blocks of 1,000 steps, and ALARM lines:
-  - a NaN or an inf in the loss or in l_align;
+  - a NaN or an inf in the loss or in l_align.
   - a loss that grows with no end: the last 4 block means each above the one before, and the last block mean at least
     25 % above the lowest block mean of the run.
     python3 watch_b.py <losses CSV>

@@ -8,12 +8,12 @@ The run: the flags of phase 2 (timestral_w32768_d192h8_align_cov_rep0_phase2_d2z
   local copy /workspace/gift (--data-root).
 The code: /workspace/cf513/code_3c5e53e4 (the code of phase 2), md5 of the tree 63cd5981... on elisa and on the box.
 The box: cf-513aj (vast 66187374, 2x RTX PRO 6000 Blackwell Workstation Edition, 97,887 MiB each). The trainer runs on
-  GPU 0 (CUDA_VISIBLE_DEVICES=0 in its environment; nvidia-smi of GPU 0 lists its PID). GPU 1 runs the heads and the scores.
-The local copy: 925 GB in 52 min (09:32:51 to 10:25:33 UTC); 6,370 of 6,370 files with the size and the sha256 of the Hub;
+  GPU 0 (CUDA_VISIBLE_DEVICES=0 in its environment, nvidia-smi of GPU 0 lists its PID). GPU 1 runs the heads and the scores.
+The local copy: 925 GB in 52 min (09:32:51 to 10:25:33 UTC), 6,370 of 6,370 files with the size and the sha256 of the Hub,
   the first 3 batches of the head stream from the local copy have the md5 of the Hub stream (10:31:38 UTC).
 The start: 10:31:59 UTC (supervise.sh: a new run). The first batch has 160 target rows, 52 past covariate rows and 0
   padding rows of the 212 GiftEvalPretrain rows.
-The first 600 steps (train_sampler.sh: nvidia-smi of GPU 0 each second, the rows of the losses CSV each 5 s;
+The first 600 steps (train_sampler.sh: nvidia-smi of GPU 0 each second, the rows of the losses CSV each 5 s,
   first_steps.py): 1.436 steps/s near step 300 (696 ms a step, steps 280 to 359), 1.397 steps/s from step 160 to step
   600. train.log: 896 ms a step at step 200 (with the compile), 718 and 722 ms at steps 400 and 600. The data wait: the
   GPU is in use at 98.8 % in the mean from step 160 to step 600 (313 of 314 samples at 90 % or more, the lowest 87 %),
