@@ -339,7 +339,7 @@ def head_and_score(save, corpus, folder, monkeypatch):
         losses = [float(r["loss"]) for r in csv.DictReader(f)]
     backbone = M.load_backbone(str(save))
     head = train_head.load_head(str(folder / "h_final.pth"), backbone.width)
-    forecaster = score.Forecaster(backbone, head, 40, "H", torch.device("cpu"))
+    forecaster = score.Forecaster(backbone, head, 40, "H", torch.device("cpu"), decode="ours")
     start = pd.Period("2020-01-01 00:00", freq="h")
     medians = [next(forecaster.forecasts([{"target": r, "start": start}])).quantile(0.5) for r in rows]
     return {"head_losses": losses, "median_sums": [float(np.sum(m)) for m in medians],

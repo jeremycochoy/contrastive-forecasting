@@ -564,8 +564,17 @@ git clone https://github.com/SalesforceAIResearch/gift-eval && pip install --upl
 
 B4 reads the last values of each window, as many as the window of the backbone: 1,024, or the
 `--window` of a Timestral backbone. `--context N` (default: that window) cuts the context to the
-last N values. N is a multiple of 16, up to the window of the backbone, and `--context` needs
-`--head`.
+last N values. N is a multiple of the patch of the backbone (16 or 32), up to its window, and
+`--context` needs `--head`.
+
+`--decode timestral` (the default) decodes as the forecaster of Timestral does. The forecast is the
+mean of the forecasts of the context and of its negative (the levels of the second go the other
+way). Each forecast stays in [min - 10^4 s, max + 10^4 s] of the observed values of its context,
+with s the scale of the normaliser at the last value. A context with no negative value gets 0 as
+the floor of its forecast. Each pass of the forecaster reads the full context: the last `window`
+latents, plus the query tokens of the block. `--decode ours` gives the decode before #518: no
+negative pass, no cap, no floor, and passes of `window` - `block_size` latents. The scores of a
+folder keep their decode: a `--resume` with another decode stops.
 
 `score.py` writes `gift_eval_results/all_results.csv` (one row for each of the 97 configurations)
 and `summary.txt`. `summary.txt` gives GM-MASE and GM-CRPS, each divided by the seasonal naive of

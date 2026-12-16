@@ -106,12 +106,13 @@ COLUMNS = ["MSE[mean]", "MSE[0.5]", "MAE[0.5]", "MASE[0.5]", "MAPE[0.5]", "sMAPE
            "RMSE[mean]", "NRMSE[mean]", "ND[0.5]", "mean_weighted_sum_quantile_loss"]
 
 
-def check_context(out, context, resume, mode="univariate"):
+def check_context(out, context, resume, mode="univariate", decode="ours"):
     """<out>/context.txt holds the values of the context of the scores in <out>, then the mode when it is not
-    univariate. A --resume keeps the rows of <out>: stop when they come from another context or mode. Then write the
-    context of this score."""
+    univariate, then the decode when it is not "ours". A --resume keeps the rows of <out>: stop when they come from
+    another context, mode or decode. Then write the context of this score."""
     path = os.path.join(out, "context.txt")
     now = str(context) if mode == "univariate" else f"{context} {mode}"
+    now += "" if decode == "ours" else f" decode {decode}"
     before = open(path).read().strip() if os.path.exists(path) else None
     if resume and before not in (None, now):
         raise SystemExit(f"{out} holds the scores of a context of {before} values, not {now}: give another --out")
@@ -134,6 +135,11 @@ def parse_args(argv=None):
     p.add_argument("--context", type=int,
                    help="B4: the values that the backbone reads before a forecast, a multiple of its patch (16 or 32) up to the training "
                         "window of the backbone (default: that window, 1024 or the --window of a Timestral backbone)")
+    p.add_argument("--decode", choices=("timestral", "ours"), default="timestral",
+                   help="B4: timestral (the default), the decode of the Timestral forecaster: the mean of the forecasts "
+                        "of the context and of its negative, each in [min - 1e4 s, max + 1e4 s] of the context (s: its "
+                        "last scale), 0 as the floor when the context has no negative value, and passes that read the "
+                        "full context. ours: the decode before #518")
     p.add_argument("--mode", choices=("univariate", "multivariate"), default="univariate",
                    help="univariate (the default): each variate is a series of its own, with no covariate. "
                         "multivariate: the variates of a series together, with past_feat_dynamic_real as past "
@@ -235,12 +241,12 @@ def encode(backbone, xr, pad=None, series=None):
     return x
 
 
-def roll_out(backbone, h, real, steps, series=None):
+def roll_out(backbone, h, real, steps, series=None, full_context=False):
     """[n, steps, H]: the latents after the context. Each output of the forecaster goes back in
     as the next latent, at the mean norm of h over the real patches of its window. ``series``:
-    see encode."""
+    see encode. ``full_context``: see M.TimestralBackbone.roll_out."""
     if isinstance(backbone, M.TimestralBackbone):
-        return backbone.roll_out(h, real, steps, series)
+        return backbone.roll_out(h, real, steps, series, full_context)
     norms = h.float().norm(dim=-1)
     count = real.sum(1)
     mean = (norms * real).sum(1) / count.clamp_min(1)
@@ -254,14 +260,35 @@ def roll_out(backbone, h, real, steps, series=None):
     return torch.cat(rolled, dim=1)
 
 
+QUANTILE_CAP = 1e4   # timestral forecaster.py, quantile_real_cap_k
+
+
+def cap_forecasts(values, x, missing, scale, k=QUANTILE_CAP):
+    """values [n, 1, Q, horizon] in [min - k s, max + k s] of the observed values of each context x [n, T, 1]
+    (timestral forecaster.py, _cap_quantiles). ``missing`` [n, T, 1]: the values that are not observed. ``scale``
+    [n, 1, 1, 1]: the scale of the normaliser at the last value of the context."""
+    observed, s = ~missing, scale * k
+    low = torch.where(observed, x, torch.inf).amin(dim=(1, 2)).nan_to_num(posinf=0.0).view(-1, 1, 1, 1)
+    high = torch.where(observed, x, -torch.inf).amax(dim=(1, 2)).nan_to_num(neginf=0.0).view(-1, 1, 1, 1)
+    return torch.maximum(torch.minimum(values, high + s), low - s)
+
+
+def nonnegative(x):
+    """[n] bool: each finite value of the context x [n, T, 1] is 0 or more, and one exists (timestral forecaster.py,
+    nonnegative_context)."""
+    seen = x.isfinite()
+    return (seen.any(dim=(1, 2)) & ((x >= 0) | ~seen).all(dim=(1, 2))).cpu().numpy()
+
+
 class Forecaster:
     """The gluonts predictor of one configuration: B4 with a head, else A2V. B4 forecasts
     FORECAST_BATCH windows at a time. A pass holds at most the latents of FORECAST_BATCH windows
     with a horizon as long as the context, so a long horizon gets fewer windows. ``context``: the
     values that the backbone reads (None: its training window)."""
 
-    def __init__(self, backbone, head, horizon, freq, device, context=None, rows=0):
+    def __init__(self, backbone, head, horizon, freq, device, context=None, rows=0, decode="timestral"):
         self.backbone, self.head, self.horizon, self.device = backbone, head, horizon, device
+        self.decode = decode   # "timestral": the decode of the Timestral forecaster (decoded), "ours": the decode before #518
         self.context = context or backbone.window * backbone.W
         self.labels = data.freq_labels(freq)
         self.levels = LEVELS if head is None else list(head.levels)
@@ -289,7 +316,7 @@ class Forecaster:
             yield from self.joint_forecasts(items)
             return
         x = torch.stack([context(item, self.context, self.backbone.missing) for item in items]).to(self.device)
-        raw = self.b4(x) if self.head is not None else self.a2v(x)
+        raw = self.decoded(x) if self.head is not None else self.a2v(x)
         median = self.levels.index(0.5)
         for item, quantiles in zip(items, raw):
             quantiles = quantiles[:, :, 0].astype(np.float64)
@@ -313,7 +340,7 @@ class Forecaster:
             ids += [i] * (len(target) + len(covariates))
             roles += [TB.ROLE_TARGET] * len(target) + [TB.ROLE_PAST_COV] * len(covariates)
         series = M.Series(torch.tensor(ids), torch.tensor(roles), self.device)
-        raw = self.b4(torch.stack(rows).to(self.device), series)[:, :, :, 0]   # [rows, Q, horizon]
+        raw = self.decoded(torch.stack(rows).to(self.device), series)[:, :, :, 0]   # [rows, Q, horizon]
         median, ids, roles = self.levels.index(0.5), np.array(ids), np.array(roles)
         for i, item in enumerate(items):
             quantiles = raw[(ids == i) & (roles == TB.ROLE_TARGET)].transpose(1, 2, 0).astype(np.float64)
@@ -327,6 +354,16 @@ class Forecaster:
     def ids(self, n):
         return [torch.full((n,), i, dtype=torch.long, device=self.device) for i in self.labels]
 
+    def decoded(self, x, series=None):
+        """[n, Q, horizon, 1] of B4. With the decode of Timestral (timestral forecaster.py, forecast): the mean of the
+        forecasts of x and of -x (each capped in b4), with the levels of -x the other way, then 0 as the floor of each
+        window whose context has no negative value."""
+        q = self.b4(x, series)
+        if self.decode != "timestral":
+            return q
+        q = 0.5 * (q + -self.b4(-x, series)[:, ::-1])
+        return np.where(nonnegative(x)[:, None, None, None], np.maximum(q, 0.0), q)
+
     @torch.no_grad()
     def b4(self, x, series=None):
         """[n, Q, horizon, 1]: the Q quantiles of n windows. The resblock head decodes the rolled
@@ -338,7 +375,7 @@ class Forecaster:
         pad = M.patch_padding(norm.pad_mask, backbone.W)
         h = encode(backbone, backbone.inputs(x_norm, *self.ids(n), pad=norm.pad_mask), pad, series)
         real = ~pad[:, :, 0]
-        seq = torch.cat([h, roll_out(backbone, h, real, self.steps, series)], dim=1)
+        seq = torch.cat([h, roll_out(backbone, h, real, self.steps, series, self.decode == "timestral")], dim=1)
         T = h.shape[1]
         out = self.head(seq[:, T:]) if isinstance(self.head, ResBlockHead) else self.head(seq)[:, T:]
         values = out.movedim(1, -2).reshape(n, 1, len(self.levels), -1)[..., :self.horizon]
@@ -347,7 +384,10 @@ class Forecaster:
         stdev, mean = (t[:, -1, :].reshape(n, 1, 1, 1) for t in (norm.stdev, norm.mean))
         if isinstance(norm, M.CausalNorm):
             values = torch.sinh(values)
-        values = values * stdev.clamp(min=getattr(norm, "eps", 1e-5)) + mean
+        scale = stdev.clamp(min=getattr(norm, "eps", 1e-5))
+        values = values * scale + mean
+        if self.decode == "timestral":
+            values = cap_forecasts(values, x, norm.pad_mask, scale)
         return values.permute(0, 2, 3, 1).cpu().numpy()
 
     @torch.no_grad()
@@ -432,7 +472,7 @@ def main(argv=None):
     os.environ["GIFT_EVAL"] = args.data   # the library reads its folder from this variable
     fast_gluonts()
     os.makedirs(args.out, exist_ok=True)
-    check_context(args.out, args.context or backbone.window * backbone.W, args.resume, args.mode)
+    check_context(args.out, args.context or backbone.window * backbone.W, args.resume, args.mode, args.decode)
     path = os.path.join(args.out, "all_results.csv")
     scores = read_scores(path) if args.resume and os.path.exists(path) else {}
     with open(path, "a" if scores else "w", newline="") as f:
@@ -456,7 +496,7 @@ def main(argv=None):
             joint_rows = rows if joint and rows > 1 else 0
             dataset = whole if joint_rows else Dataset(name=dataset_name, term=term, to_univariate=multivariate)
             forecaster = Forecaster(backbone, head, dataset.prediction_length, dataset.freq, device, args.context,
-                                    joint_rows)
+                                    joint_rows, args.decode)
             res = evaluate_model(forecaster, test_data=dataset.test_data, metrics=METRICS,
                                  batch_size=512, axis=None, mask_invalid_label=True,
                                  allow_nan_forecast=False, seasonality=get_seasonality(dataset.freq))

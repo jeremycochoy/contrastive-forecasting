@@ -695,7 +695,7 @@ def test_the_multivariate_score_of_a_series_with_a_covariate(trained, corpus, tm
     assert multi["m4_hourly/H/short"] == uni["m4_hourly/H/short"]          # copied
     assert multi["bizitobs_l2c/H/short"] != uni["bizitobs_l2c/H/short"]
     assert all(math.isfinite(float(v)) for v in multi["bizitobs_l2c/H/short"][2:13])
-    assert (tmp_path / "multi" / "context.txt").read_text().strip() == "256 multivariate"
+    assert (tmp_path / "multi" / "context.txt").read_text().strip() == "256 multivariate decode timestral"
 
 
 def test_a_past_covariate_row_is_blank_after_the_context_of_the_rollout(monkeypatch):

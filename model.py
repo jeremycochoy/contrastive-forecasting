@@ -855,7 +855,7 @@ class TimestralBackbone(Backbone):
                                    self.variate_mask(series, valid, k, reading))
 
     @torch.no_grad()
-    def roll_out(self, h, real, steps, series=None):
+    def roll_out(self, h, real, steps, series=None, full_context=False):
         """[n, steps, H]: the latents after the context h [n, T, H] (strategy B4 of score.py).
         ``real`` [n, T]: the real patches. Each forecast goes back in as the next latent, at the
         mean norm of h over the real patches. In training, the distance of 2 tokens is at most
@@ -865,13 +865,15 @@ class TimestralBackbone(Backbone):
         ``window`` - ``block_size`` latents. ``series`` (the multivariate score, with the query
         tokens): the rows of a series read each other. A past covariate row is blank after the
         context (timestral forecaster.py, _block_ar_decode): its latents after the context are
-        no keys."""
+        no keys. ``full_context``: with the query tokens, a pass reads the last ``window`` latents, as
+        the forecaster of Timestral reads its full context (its RoPE distances then pass those of
+        training by up to ``block_size``)."""
         norms = h.float().norm(dim=-1)
         count = real.sum(1)
         mean = (norms * real).sum(1) / count.clamp_min(1)
         scale = torch.where(count > 0, mean, norms.mean(1)).view(-1, 1, 1)
         seq, valid, out, done = h, TB.key_validity(~real), [], 0
-        n_ctx = self.window - self.block_size if self.query_tokens else self.window
+        n_ctx = self.window - self.block_size if self.query_tokens and not full_context else self.window
         while done < steps:
             ctx, ctx_valid = seq[:, -n_ctx:], valid[:, -n_ctx:]
             k = min(self.block_size, steps - done) if self.query_tokens else 1

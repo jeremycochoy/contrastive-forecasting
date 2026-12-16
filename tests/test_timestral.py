@@ -89,7 +89,7 @@ def test_the_score_reads_the_9_paper_levels_of_the_timestral_quantiles():
     forecaster = score.Forecaster(backbone, head.eval(), 32, "H", torch.device("cpu"))
     start = pd.Period("2020-01-01 00:00", freq="h")
     items = [{"target": c[:, 0].numpy(), "start": start} for c in contexts()]
-    raw = forecaster.b4(torch.stack([score.context(item, forecaster.context) for item in items]))
+    raw = forecaster.decoded(torch.stack([score.context(item, forecaster.context) for item in items]))
     for item, forecast, quantiles in zip(items, forecaster.forecasts(items), raw):
         for level in L.QUANTILES:   # the levels of GM-CRPS: exact values, no interpolation
             assert np.array_equal(forecast.quantile(level), quantiles[TB.QUANTILES.index(level), :, 0])
@@ -453,3 +453,50 @@ def test_a_window_must_hold_whole_patches_of_32_values(capsys):
     with pytest.raises(SystemExit):
         train.main(TINY + ["--patch", "32", "--window", "1040"])
     assert "a multiple of 32 values" in capsys.readouterr().err
+
+
+# ----------------------------------------------------------------------------- the decode of Timestral
+
+def small_forecaster(decode, horizon=96):
+    torch.manual_seed(0)
+    head = train_head.make_head("resblock", 32, TB.QUANTILES).eval()
+    backbone = M.build_backbone(arch="timestral", width=32, heads=2, encoder_layers=1, forecaster_layers=1,
+                                query_tokens=True).eval()
+    return score.Forecaster(backbone, head, horizon, "H", torch.device("cpu"), decode=decode)
+
+
+def test_the_decode_of_timestral_gives_minus_the_forecast_of_minus_the_context():
+    """timestral forecaster.py, forecast: the mean of the forecasts of x and of -x. Thus the forecast of -x is minus
+    the forecast of x, with the levels the other way. A context with negative values gets no floor at 0."""
+    x = contexts() - 10.0
+    new, old = small_forecaster("timestral"), small_forecaster("ours")
+    assert np.allclose(new.decoded(-x), -new.decoded(x)[:, ::-1], atol=1e-4)
+    assert not np.allclose(old.decoded(-x), -old.decoded(x)[:, ::-1], atol=1e-4)
+
+
+def test_the_decode_of_timestral_has_no_negative_forecast_for_a_context_of_no_negative_value():
+    """timestral forecaster.py, nonnegative_context: the floor 0 for a context whose values are all 0 or more."""
+    x = 0.01 + 0.01 * contexts().abs() / contexts().abs().max()
+    new, old = small_forecaster("timestral"), small_forecaster("ours")
+    assert (new.decoded(x) >= 0).all() and (old.decoded(x) < 0).any()
+
+
+def test_the_cap_keeps_a_forecast_near_the_observed_values_of_its_context():
+    """timestral forecaster.py, _cap_quantiles: [min - 1e4 s, max + 1e4 s] of the observed values of the context. A
+    value that is not observed does not move the bounds."""
+    x = torch.tensor([[[1.0], [float("nan")], [3.0], [1e9]]])
+    missing = torch.tensor([[[False], [True], [False], [True]]])
+    values = torch.tensor([-1e9, 0.0, 2.0, 1e9]).view(1, 1, 1, 4)
+    out = score.cap_forecasts(values, x, missing, torch.full((1, 1, 1, 1), 1e-3))
+    assert torch.allclose(out, torch.tensor([1.0 - 10.0, 0.0, 2.0, 3.0 + 10.0]).view(1, 1, 1, 4))
+
+
+def test_the_decode_of_timestral_reads_the_full_context_in_each_pass(monkeypatch):
+    """timestral forecaster.py, max_context: a pass reads the full context, 64 patches here. The decode before #518
+    reads the window less the forecast block, 56 patches."""
+    seen, block = [], M.TimestralBackbone.forecast_block
+    monkeypatch.setattr(M.TimestralBackbone, "forecast_block",
+                        lambda self, ctx, *a, **k: seen.append(ctx.shape[1]) or block(self, ctx, *a, **k))
+    for decode in ("timestral", "ours"):
+        small_forecaster(decode, 16).b4(contexts())
+    assert seen == [64, 56]
