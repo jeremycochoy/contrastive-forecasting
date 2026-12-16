@@ -1,6 +1,6 @@
 # Timestral backbone
 
-At 80k, the Timestral run at window 8,192 is better than our width-192 L_align run on GM-MASE and GM-CRPS, beyond the noise. Both runs start from scratch, with the same rows and schedule.
+At 80k, the Timestral run at window 8,192 is better than our width-192 L_align run on GM-MASE and GM-CRPS, beyond the noise. Both runs start from scratch, with the same row shares and schedule.
 
 ![](plots/scores_stage2_w8192.png)
 
