@@ -4,7 +4,8 @@ Lines: our 2 runs on synthetic rows only, window 8,192, trained in latent space 
 contrastive loss), with the hues and the markers of plots/scores_synth_w8192.png. Gold points: the
 Timestral run synthetic8h_const (value space, the same synthetic mix) at each scored step, 10k to 485k
 (results/timestral_synthetic8h_const_terms.csv). Flat dashed levels: released Timestral-5M and our best
-Timestral-5M training. The script carries the design of the preview that the user saw on 2026-12-14 at
+Timestral-5M training. An open circle at 155k marks the one stop with a D2Z 15k head. The script
+carries the design of the preview that the user saw on 2026-12-14 at
 09:21:49 and 09:23:11 UTC. It reads only files of the repository.
 Run: `python3 scripts/plot_scores_synth_only_w8192.py`.
 """
@@ -34,6 +35,16 @@ RUNS = [  # (scores csv folder, legend name, hue, marker): the hues of plots/sco
 ]
 GOLD = "#c8960c"
 GOLD_NAME = "Timestral synthetic8h_const, our rerun on the same\nsynthetic mix (value space), score at each step"
+CS_HUE = RUNS[1][2]
+CS_155 = "155k: scored with a D2Z 15k head"
+
+
+def mark_155(ax, runs, column):
+    """An open circle on the 155k point of the contrastive loss run: its head is D2Z 15k."""
+    s = runs[1][0]
+    row = s[s.stop_k == 155]
+    ax.plot(row.stop_k, row[column], color=CS_HUE, marker="o", markersize=7,
+            markerfacecolor="white", markeredgewidth=1.2, linestyle="none", label=CS_155, zorder=4)
 
 
 def our_runs():
@@ -85,6 +96,7 @@ def main():
         for c, (term, term_label) in enumerate(SC.TERMS):
             ax = axes[r, c]
             W.scores_panel(ax, runs, levels, term, metric)
+            mark_155(ax, runs, W.column(term, metric))
             ax.plot(GOLD_ROWS.stop_k, GOLD_ROWS[W.column(term, metric)], linestyle="none", marker="v",
                     markersize=5, color=GOLD, markeredgecolor="#8a6400", markeredgewidth=0.6,
                     label=GOLD_NAME, zorder=2.5)
@@ -96,7 +108,7 @@ def main():
             if r == 1:
                 ax.set_xlabel("Training step", color=SC.INK2, fontsize=9)
     handles, labels = axes[0, 0].get_legend_handles_labels()
-    names = [n for _, n, _, _ in runs] + [GOLD_NAME]
+    names = [n for _, n, _, _ in runs] + [CS_155, GOLD_NAME]
     for key, n, _ in SC.LEVELS:
         names += [n, W.BEST_BAND] if key == "best" else [n]
     order = [labels.index(n) for n in names]

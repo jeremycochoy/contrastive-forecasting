@@ -3,7 +3,8 @@
 Lines: our runs, trained in latent space (the runs of plots/scores_w4096.png and the
 2 runs on synthetic rows at window 8,192). Flat dashed levels: the Timestral models,
 trained in value space, with synthetic8h_const at 320k, in the hue of
-our synthetic L_align run. The script carries the design of the preview that the user
+our synthetic L_align run. An open circle at 155k marks the one stop with a D2Z 15k
+head. The script carries the design of the preview that the user
 saw on 2026-12-13 at 16:12 UTC. It reads only files of the repository.
 Run: `python3 scripts/plot_scores_synth_w8192.py`.
 """
@@ -29,6 +30,15 @@ SYNTH_LEVEL = "Timestral synthetic8h_const at 320k\n(the same synthetic mix)"
 CS_HUE = "#004400"
 CS_RUN = ("20 / 0.025 / 0.025, tau 2.5, matched negatives, no representation pair,\n"
           "synthetic rows only, window 8,192")
+CS_155 = "155k: scored with a D2Z 15k head"
+
+
+def mark_155(ax, runs, column):
+    """An open circle on the 155k point of the contrastive loss run: its head is D2Z 15k."""
+    s = runs[-1][0]
+    row = s[s.stop_k == 155]
+    ax.plot(row.stop_k, row[column], color=CS_HUE, marker="o", markersize=7,
+            markerfacecolor="white", markeredgewidth=1.2, linestyle="none", label=CS_155, zorder=4)
 
 
 def synth_run():
@@ -66,8 +76,9 @@ def main():
     levels = pd.read_csv(SC.TIMESTRAL_REFS).set_index(["line", "term", "metric"]).gm.to_dict()
     runs = W.score_runs() + [synth_run(), contrastive_synth_run()]
     stops = sorted({int(k) for s, _, _, _ in runs for k in s.stop_k})
-    # A tick keeps its label only when the next tick is at least 10k away (120k sits at 125k).
-    tick_labels = [f"{k}k" if i + 1 == len(stops) or stops[i + 1] - k >= 10 else ""
+    # A tick keeps its label only when the next tick is at least 15k away (120k sits at 125k,
+    # 155k at 166k).
+    tick_labels = [f"{k}k" if i + 1 == len(stops) or stops[i + 1] - k >= 15 else ""
                    for i, k in enumerate(stops)]
     fig, axes = plt.subplots(2, 4, figsize=(21.5, 8.8))
     fig.suptitle("Scores with the full context (4,096 values; the synthetic-only runs: 8,192), "
@@ -76,6 +87,7 @@ def main():
         for c, (term, term_label) in enumerate(SC.TERMS):
             ax = axes[r, c]
             W.scores_panel(ax, runs, levels, term, metric)
+            mark_155(ax, runs, W.column(term, metric))
             ax.axhline(LEVEL[(term, metric)], color=SYNTH_HUE, linewidth=1.2, linestyle=(0, (5, 3)),
                        label=SYNTH_LEVEL, zorder=1)
             ax.set_xticks(stops, tick_labels, fontsize=7.5)
@@ -90,6 +102,8 @@ def main():
         names.append(n)
         if n == W.REFERENCE:
             names.append(W.BAND)
+        if n == CS_RUN:
+            names.append(CS_155)
     for key, n, _ in SC.LEVELS:
         names += [n, W.BEST_BAND] if key == "best" else [n]
     names.append(SYNTH_LEVEL)

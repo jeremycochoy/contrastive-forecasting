@@ -4,12 +4,13 @@
 
 Writes plots/scores_l_align.png: 4 panels, all 97 configurations. The columns: GM-MASE and
 GM-CRPS. The rows: the full context of each run on top, the context of 1,024 values below. Each legend entry gives the facts
-of the run: the window, the rows, L_rep, the start of the weights, and the rate schedule with its
-warmup. The x axis counts the training steps from the random start: a second stage continues the
-steps of the save that it starts from (80k), so its 10k stop is at 90k. The baseline: the
-Timestral run moirai_cov8h_d2z (value space, window 8,192, from scratch, D2Z 80k), scored at the
-context of 8,192 values only (results/timestral_moirai_cov8h_d2z_terms.csv). Our scores:
-results/scores.csv and results/<run>/scores.csv.
+of the run: the window, the rows, L_rep, the start point of the weights (from scratch or from a
+save), and the rate schedule with its warmup. The x axis counts the training steps from the random
+start: a second stage continues the steps of the save that it starts from (80k), so its 10k stop
+is at 90k. The baseline: the Timestral run moirai_cov8h_d2z (value space, window 8,192, from
+scratch, D2Z 80k), scored at the context of 8,192 values only
+(results/timestral_moirai_cov8h_d2z_terms.csv). The 2 Timestral-5M levels (context 8,192) are in
+the top panels only. Our scores: results/scores.csv and results/<run>/scores.csv.
 """
 import matplotlib
 matplotlib.use("Agg")
@@ -24,7 +25,7 @@ WARM_CONST = "rate: 10k warmup to 1e-3, then constant"
 WARM_D2Z = "rate: 10k warmup to 1e-3, then linear to 0 at 80k (D2Z)"
 REAL = "real rows + 10 % composite + 10 % crossfade"
 STAGE2_ROWS = "rows 206 real (covariates) / 8 ARMA / 19 composite / 23 crossfade (arm 3 shares)"
-D192H8_ROWS = "rows 212 real (covariates) / 8 ARMA / 16 composite / 20 crossfade (Timestral 8k shares)"
+D192H8_ROWS = "rows 212 real (covariates) / 8 ARMA / 16 composite / 20 crossfade (moirai_cov8h_d2z shares)"
 RUNS = [  # (run, scores file, offset of the steps (k), full-context decode, 1,024 decode, legend, hue, marker, hollow)
     ("timestral_dhf8_align", "scores.csv", 0, "b4", "b4",
      f"L_align, horizons 1 to 8, L_rep 0.1 · window 1,024 · {REAL}\nfrom scratch · {WARM_CONST} · EMA ramp",
@@ -54,8 +55,9 @@ RUNS = [  # (run, scores file, offset of the steps (k), full-context decode, 1,0
      f"from scratch · {WARM_D2Z} · EMA constant", "#d62728", "P", False),
 ]
 TIMESTRAL = ("timestral_moirai_cov8h_d2z_terms",
-             f"Timestral 8k moirai_cov8h_d2z (value space) · window 8,192 · {D192H8_ROWS}\n"
+             f"Timestral moirai_cov8h_d2z (value space) · window 8,192 · {D192H8_ROWS}\n"
              f"from scratch · {WARM_D2Z} · scored at the context of 8,192 values only", "#8c564b", "D")
+START_LINE = "80k: the save that starts the 2 second stages"
 
 
 def scores(file, run, decode):
@@ -66,9 +68,10 @@ def scores(file, run, decode):
 
 def panel(ax, levels, metric, row, baseline):
     SC.style(ax)
-    for key, name, hue in SC.LEVELS:
-        level = levels[(key, "all", metric)]
-        ax.axhline(level, color=hue, linewidth=1.1, linestyle=(0, (5, 3)), label=name, zorder=1)
+    if row == 0:  # the 2 Timestral-5M references have scores at the context of 8,192 values only
+        for key, name, hue in SC.LEVELS:
+            level = levels[(key, "all", metric)]
+            ax.axhline(level, color=hue, linewidth=1.1, linestyle=(0, (5, 3)), label=name, zorder=1)
     for run, file, offset, full, short, name, hue, marker, hollow in RUNS:
         s = scores(file, run, full if row == 0 else short)
         face = {"markerfacecolor": "white"} if hollow else {}
@@ -77,7 +80,7 @@ def panel(ax, levels, metric, row, baseline):
     if row == 0:
         ax.plot(baseline.stop_k, baseline[f"gm_{metric}"], color=TIMESTRAL[2], marker=TIMESTRAL[3],
                 markersize=5.5, linewidth=1.5, linestyle=(0, (4, 2)), label=TIMESTRAL[1], zorder=2.5)
-    ax.axvline(80, color=SC.INK2, linewidth=0.8, linestyle=":", zorder=0)
+    ax.axvline(80, color=SC.INK2, linewidth=0.8, linestyle=":", label=START_LINE, zorder=0)
     ax.set_xticks([10, 25, 50, 75, 80, 100, 120, 140, 160],
                   ["10k", "25k", "50k", "75k", "", "100k", "120k", "140k", "160k"], fontsize=7.5)
     ax.set_xlim(0, 172)
@@ -89,9 +92,8 @@ def main():
     baseline = baseline[baseline.term == "all"].sort_values("stop_k")
     fig, grid = plt.subplots(3, 2, figsize=(18, 13.5), gridspec_kw={"height_ratios": [1, 1, 0.78]})
     axes, legend_axes = grid[:2], grid[2]
-    fig.suptitle("All our L_align runs and the Timestral run at window 8,192, all 97 configurations. "
-                 "x: training steps from the random start (a run from a save continues its steps: "
-                 "80k + its own)", x=0.01, ha="left", color=SC.INK, fontsize=12)
+    fig.suptitle("All our L_align runs and the Timestral run at window 8,192, all 97 configurations",
+                 x=0.01, ha="left", color=SC.INK, fontsize=12)
     for c, (metric, label) in enumerate(SC.METRICS):
         for r, context in enumerate(("full context (the window of the run)", "context of 1,024 values")):
             ax = axes[r, c]
@@ -103,9 +105,9 @@ def main():
     handles, labels = axes[0, 0].get_legend_handles_labels()
     for ax in legend_axes:
         ax.axis("off")
-    legend_axes[0].legend(handles[:5], labels[:5], loc="upper left", frameon=False, fontsize=8.3,
+    legend_axes[0].legend(handles[:6], labels[:6], loc="upper left", frameon=False, fontsize=8.3,
                           labelcolor=SC.INK)
-    legend_axes[1].legend(handles[5:], labels[5:], loc="upper left", frameon=False, fontsize=8.3,
+    legend_axes[1].legend(handles[6:], labels[6:], loc="upper left", frameon=False, fontsize=8.3,
                           labelcolor=SC.INK)
     fig.tight_layout(rect=(0, 0, 1, 0.97))
     fig.savefig(OUT, dpi=140)

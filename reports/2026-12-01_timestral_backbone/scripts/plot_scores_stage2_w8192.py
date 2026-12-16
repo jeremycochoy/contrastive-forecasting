@@ -8,11 +8,12 @@ context of 8,192 values. Lines: the 2 second stages and the width-192 run from s
 32,768, step 0 to 80k, results/timestral_synthetic8h_moirai_cov_32k_terms.csv) and the 2 Timestral
 runs from scratch: moirai_cov8h_d2z (window 8,192) and moirai_cov8h_d2z_32k (window 32,768), both
 from results/timestral_moirai_cov8h_d2z*_terms.csv. A separate point at x = 82: the 80k save of
-the second stage with no L_rep, scored with the D2Z 15k head of the width-192 run
-(results/timestral_w8192_align_cov_rep0_d2z80k/head_test_80k/results/). Flat levels: the released
-Timestral-5M and our best Timestral-5M training (results/timestral_refs.csv), with the noise band
-of the best training. The legend gives the start of the weights, the rate schedule, the window,
-the batch, the rows and the head of each run.
+the second stage with no L_rep, scored with a D2Z 15k head trained on this save (the head recipe
+of the width-192 run, results/timestral_w8192_align_cov_rep0_d2z80k/head_test_80k/results/).
+Flat levels: the released Timestral-5M and our best Timestral-5M training
+(results/timestral_refs.csv). In each panel, a shaded band extends one noise threshold above and
+below the moirai_cov8h_d2z line. The legend gives the start of the weights, the rate schedule,
+the window, the batch, the rows and the head of each run.
 """
 import re
 
@@ -27,7 +28,7 @@ EXP = SC.EXP
 OUT = EXP / "plots" / "scores_stage2_w8192.png"
 D2Z = "rate: 10k warmup to 1e-3, then linear to 0 at 80k (D2Z)"
 STAGE2_ROWS = "rows 206 real (covariates) / 8 ARMA / 19 composite / 23 crossfade (arm 3 shares)"
-D192H8_ROWS = "rows 212 real (covariates) / 8 ARMA / 16 composite / 20 crossfade (Timestral 8k shares)"
+D192H8_ROWS = "rows 212 real (covariates) / 8 ARMA / 16 composite / 20 crossfade (moirai_cov8h_d2z shares)"
 DEFAULT_HEAD = "head: the default head (30,000 steps, cosine)"
 OURS = [  # (run, legend name, hue, marker)
     ("timestral_w8192_align_rep1c_cov_d2z80k",
@@ -48,13 +49,15 @@ TIMESTRAL = [  # (terms CSV stem, legend name, hue, marker): value space, no hea
      "Timestral moirai_cov8h_d2z_32k (value space) · window 32,768 · batch 64\n"
      f"from scratch · {D2Z}", "#0f8b8d", "^"),
     ("timestral_moirai_cov8h_d2z_terms",
-     f"Timestral 8k moirai_cov8h_d2z (value space) · window 8,192 · batch 256\n{D192H8_ROWS}\n"
+     f"Timestral moirai_cov8h_d2z (value space) · window 8,192 · batch 256\n{D192H8_ROWS}\n"
      f"from scratch · {D2Z}", "#8c564b", "D"),
 ]
+BASE = "timestral_moirai_cov8h_d2z_terms"
+BASE_BAND = "moirai_cov8h_d2z ± noise threshold"
 ORANGE = "timestral_w8192_align_cov_rep0_d2z80k"
 TEST = (EXP / "results" / ORANGE / "head_test_80k" / "results" /
         f"score_{ORANGE}_80k_d2z15k_b4_384eda78.txt")
-TEST_NAME = "The 80k save of the no-L_rep second stage with the D2Z 15k head"
+TEST_NAME = "The 80k save of the second stage with no L_rep, D2Z 15k head"
 
 
 def our_scores(run):
@@ -74,8 +77,7 @@ def head_test(ax, metric, default):
             for m in ("mase", "crps")}
     at80 = default.set_index("stop_k")
     diff = {m: test[m] - at80[f"gm_{m}"][80] for m in ("mase", "crps")}
-    name = (f"{TEST_NAME}\nminus the default head of the same save: GM-MASE {diff['mase']:+.4f}, "
-            f"GM-CRPS {diff['crps']:+.4f} (noise 0.0186 / 0.0105)")
+    name = (f"{TEST_NAME}:\n{diff['mase']:+.4f} / {diff['crps']:+.4f} against its default head")
     x = 82
     ax.plot([80, x], [at80[f"gm_{metric}"][80], test[metric]], color="#e8890c", linewidth=0.9,
             linestyle=":", zorder=3)
@@ -88,13 +90,14 @@ def panel(ax, levels, metric, timestral):
     for key, name, hue in SC.LEVELS:
         level = levels[(key, "all", metric)]
         ax.axhline(level, color=hue, linewidth=1.2, linestyle=(0, (5, 3)), label=name, zorder=1)
-        if key == "best":
-            ax.axhspan(level - SC.NOISE[metric], level + SC.NOISE[metric], color=hue, alpha=0.10,
-                       linewidth=0, label="Our best training ± noise threshold", zorder=0)
     col = f"gm_{metric}"
-    for (_, name, hue, marker), curve in zip(TIMESTRAL, timestral):
+    for (stem, name, hue, marker), curve in zip(TIMESTRAL, timestral):
         ax.plot(curve.stop_k, curve[col], color=hue, marker=marker, markersize=6, linewidth=1.4,
                 linestyle=(0, (4, 2)), label=name, zorder=3)
+        if stem == BASE:  # the noise band of the verdict, around the moirai_cov8h_d2z line
+            ax.fill_between(curve.stop_k, curve[col] - SC.NOISE[metric],
+                            curve[col] + SC.NOISE[metric], color=hue, alpha=0.13, linewidth=0,
+                            label=BASE_BAND, zorder=0)
     for run, name, hue, marker in OURS:
         s = our_scores(run)
         ax.plot(s.stop_k, s[col], color=hue, marker=marker, markersize=5, linewidth=1.6,
@@ -119,7 +122,7 @@ def main():
     handles, labels = axes[0].get_legend_handles_labels()
     for c in range(2):
         legend_axes[c].axis("off")
-    half = 6  # the 3 levels and the 3 Timestral runs left, our 3 runs and the head test right
+    half = 6  # left: the 2 levels, the 3 Timestral runs and the noise band. Right: our 3 runs and the head test
     legend_axes[0].legend(handles[:half], labels[:half], loc="upper left", frameon=False,
                           fontsize=8.3, labelcolor=SC.INK)
     legend_axes[1].legend(handles[half:], labels[half:], loc="upper left", frameon=False,
