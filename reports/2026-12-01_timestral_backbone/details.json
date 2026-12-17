@@ -23,7 +23,7 @@
    "- L_align is 2 minus 2 times the cosine similarity between the forecast latent and the next-patch teacher latent.",
    "- L_rep applies InfoNCE to each latent and its teacher latent.",
    "- L_rep 1, positive pair removed: L_rep at the weight 1, with its positive pair removed (`--rep-weight 1 --rep-positive constant`). The positive cosine of L_rep is then the constant 1, with no gradient, so L_rep pushes the negatives only. The user (2026-12-16 11:32:47 UTC): \"Ok, so yes, just call it like this. L_Rep with positive pair removed or L_Rep No Trivial Positive\"",
-   "- The teacher momentum is the momentum of the EMA teacher at each step (`ema_tau_at` of `train.py`, the column `ema_tau` of each losses CSV). EMA ramp 0.99995 to 1: the momentum increases linearly from 0.99995 at step 1 to 1 at the last step (`--ema-schedule ramp`, the default). EMA fixed at 0.99995: the momentum is 0.99995 at each step (`--ema-schedule constant`). The runs with EMA fixed at 0.99995:\n  - the 2 runs on synthetic rows only\n  - the 2 second stages\n  - the EMA-fixed width-192 run and its phase 2\n  - the stopped run at window 32,768 and batch 256 (`timestral_w32768_d192h8_align_cov_rep0_scratch_b256_emafixed_stopped`, no score)\n  - the planned ablation (`timestral_w4096_tau25_cw20_ema_const`, the constant teacher momentum run)\nThe other runs with a teacher have EMA ramp 0.99995 to 1. The run with no teacher has `--ema-tau 0`.",
+   "- The teacher momentum is the momentum of the EMA teacher at each step (`ema_tau_at` of `train.py`, the column `ema_tau` of each losses CSV). EMA ramp 0.99995 to 1: the momentum increases linearly from 0.99995 at step 1 to 1 at the last step (`--ema-schedule ramp`, the default). EMA fixed at 0.99995: the momentum is 0.99995 at each step (`--ema-schedule constant`). The runs with EMA fixed at 0.99995:\n  - the 2 runs on synthetic rows only\n  - the 2 second stages\n  - the EMA-fixed width-192 run and its phase 2\n  - the stopped run at window 32,768 and batch 256 (`timestral_w32768_d192h8_align_cov_rep0_scratch_b256_emafixed_stopped`, no score)\n  - the constant teacher momentum run (`timestral_w4096_tau25_cw20_ema_const`)\n\n  The other runs with a teacher have EMA ramp 0.99995 to 1. The run with no teacher has `--ema-tau 0`.",
    "- The contrastive loss is one InfoNCE fraction. Its temperature tau is 0.3, unless the run label gives another tau. Its numerator holds the pair of L_align (the forecast latent and the next-patch teacher latent) and the pair of L_rep (a latent and its teacher latent).",
    "- The run label a / b / c gives the weights of the contrastive loss, of SIGReg on the patch embeddings e and of SIGReg on the latents h.",
    "- Contrastive loss 4 / 1 / 1, tau 0.3 (`timestral_w4096_tau03`, in sentences: the 4 / 1 / 1 run) is the contrastive loss run at window 4,096 with the preset of `--loss contrastive`: the weights 4 / 1 / 1 and tau 0.3 (`train.py` lines 56, 66 and 70 at 3c5e53e4). A contrastive loss run with no a / b / c in its label has these weights.",
@@ -1500,7 +1500,7 @@
   },
   "timestral_w4096_tau25_cw20_ema_const": {
    "label": "the weight-20 run with a constant teacher momentum",
-   "ema": "EMA fixed at 0.99995 (`--ema-schedule constant`): the planned ablation",
+   "ema": "EMA fixed at 0.99995 (`--ema-schedule constant`): the constant teacher momentum run",
    "orders": [
     "The user, on the plan to stop the run right after its 55k save (2026-12-07 13:47:14 UTC): \"Why 55? 50 isn't enough ?\""
    ],
