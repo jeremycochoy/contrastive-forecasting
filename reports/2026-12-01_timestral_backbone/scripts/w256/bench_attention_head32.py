@@ -3,9 +3,9 @@
 The shapes of a training step at window 32,768 and patch 32: 1,024 patches, forecast blocks of 1 to 32 patches, batch
 64, a quarter of the rows with left padding, bf16 products. The 3 passes and their counts in a step of 6 + 6 layers are
 those of bench_attention_head24.py (scripts/sigrege01). The designs:
-- "all heads 8x32": the kernels of all heads (heads_forward, heads_dq, heads_dkdv), the path of head size 32 now;
-- "all heads 8x24": the same kernels at 8 heads of 24, the path of the runs at width 192;
-- "one head 8x32": the kernels of one head (_attn_fwd, _attn_dq, _attn_dkdv), the path of head size 32 before;
+- "all heads 8x32": the kernels of all heads (heads_forward, heads_dq, heads_dkdv), the path of head size 32 now.
+- "all heads 8x24": the same kernels at 8 heads of 24, the path of the runs at width 192.
+- "one head 8x32": the kernels of one head (_attn_fwd, _attn_dq, _attn_dkdv), the path of head size 32 before.
 - "torch 8x32": scaled_dot_product_attention with the dense mask.
 First the check of tests/test_kernels.py for each design of all heads, then 3 interleaved rounds of 100 CUDA-event
 repeats of each kernel and of the full step (the forward and the backward of kernels.attention).
