@@ -6,7 +6,7 @@ Writes plots/scores_stage2_w8192.png: 2 panels (GM-MASE, GM-CRPS), all 97 config
 context of 8,192 values. Lines: the 2 second stages and the EMA-fixed width-192 run from scratch (window 8,192,
 decode b4: B4 with our decode, results/<run>/scores.csv), the 2 width-192 runs with the EMA ramp (decode ts: B4 with
 the Timestral decode, score.py of 8090b8a0, --decode timestral, the same heads. Dotted lines with hollow markers:
-their decode b4, the record), Timestral arm 3
+their decode b4, their official scores), Timestral arm 3
 synthetic8h_moirai_cov_32k (window 32,768, step 0 to 80k, results/timestral_synthetic8h_moirai_cov_32k_terms.csv)
 and the 2 Timestral runs from scratch: moirai_cov8h_d2z (window 8,192) and moirai_cov8h_d2z_32k (window
 32,768), both from results/timestral_moirai_cov8h_d2z*_terms.csv. Each label of our runs starts with the
@@ -22,8 +22,8 @@ Flat levels: the released Timestral-5M and our best Timestral-5M training
 below the moirai_cov8h_d2z line. Open circles in the GM-CRPS panel: at 5 points of our runs, the GM-CRPS
 without the configuration that the stop file names (the largest CRPS ratio, or car_parts/M/short), with a
 thin vertical line to its point with our decode (results/<run>/stop_<k>k.md).
-The legends split the series by role. Left legend, block 1: the lines of the verdict in full colour
-(moirai_cov8h_d2z, its band, the 3 width-192 runs, the dotted lines of our decode and the open circles). Its title gives once the settings
+The legends split the series by role. Left legend, block 1, in full colour: moirai_cov8h_d2z, its band,
+the 3 width-192 runs with 6 + 6 layers at window 8,192, the dotted lines of our decode and the open circles. Its title gives once the settings
 that these 4 runs share. The second line of each name gives the settings that they do not share (rows 1, 3,
 10 and 12 of results/timestral_differences_2026-12-16.md). Right legend: block 2, the 2 Timestral-5M levels.
 Block 3, title "Pale: the other comparisons", opacity 0.35: arm 3, moirai_cov8h_d2z_32k, the 2 second stages,
@@ -66,7 +66,7 @@ OURS = [  # (run, legend name, hue, marker, line width)
      f"{EMA_FIXED} · second stage: L_align, no L_rep\n{W320} · window 8,192 · batch 256\n{STAGE2_ROWS}\n"
      f"from the 80k save of our synthetic L_align run · {D2Z}\n{DEFAULT_HEAD}", "#e8890c", "s", 1.6),
     ("timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k",
-     f"{EMA_FIXED} · L_align, no L_rep\n{OUR_SIDE}", "#d62728", "P", 1.6),
+     f"{EMA_FIXED} · L_align, no L_rep\n{OUR_SIDE}", "#770000", "P", 1.6),
     ("timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k",
      f"{EMA_RAMP} · L_align, no L_rep\n{TS_SIDE}", "#1b2a8a", "P", 2.2),
     ("timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k",
@@ -97,7 +97,7 @@ P2_NAME = (f"{EMA_FIXED} · phase 2 of the EMA-fixed width-192 run at its steps 
            f"from the 80k save of the EMA-fixed width-192 run · {D2Z}\n"
            "head: D2Z 15k on 256 rows of 32,768 values")
 P2_HUE = "#008a17"
-# The series that are context for the verdict: opacity PALE_ALPHA. The 3 width-192 runs, moirai_cov8h_d2z, its band
+# The pale series (the other comparisons): opacity PALE_ALPHA. The 3 width-192 runs, moirai_cov8h_d2z, its band
 # and the open circles keep full colour.
 PALE_ALPHA = 0.35
 PALE = {"timestral_synthetic8h_moirai_cov_32k_terms", "timestral_moirai_cov8h_d2z_32k_terms",
@@ -117,9 +117,9 @@ LINE = {"other": r"Over the other 96 configurations at the context 8,192 \(GM-MA
         "car_parts": r"car_parts/M/short at the context 8,192: [^\n]*?Without it, over 96 configurations: "}
 PAIR = r"EMA ramp ([0-9.]+) / ([0-9.]+), EMA fixed ([0-9.]+) / ([0-9.]+)"
 # The 2 EMA-ramp runs: the Timestral decode (decode label "ts") in full colour, our decode (decode label "b4", the
-# record) as a dotted line with hollow markers of the same hue.
+# official scores) as a dotted line with hollow markers of the same hue.
 RAMPS = (RAMP0, RAMP1)
-RECORD = ("dotted line, hollow markers: the same EMA-ramp run, the same heads, B4 score with our decode\n"
+RECORD = ("dotted line, hollow markers: the EMA-ramp run of the same color, the same heads, B4 score with our decode\n"
           "(our decode: no mirror average, no clamp at 0, no quantile cap, at most 448 latents per pass)")
 
 
@@ -185,7 +185,7 @@ def panel(ax, levels, metric, timestral):
     for (stem, name, hue, marker), curve in zip(TIMESTRAL, timestral):
         ax.plot(curve.stop_k, curve[col], color=hue, marker=marker, markersize=6, linewidth=1.4,
                 linestyle=(0, (4, 2)), alpha=PALE_ALPHA if stem in PALE else 1, label=name, zorder=3)
-        if stem == BASE:  # the noise band of the verdict, around the moirai_cov8h_d2z line
+        if stem == BASE:  # the noise band, around the moirai_cov8h_d2z line
             ax.fill_between(curve.stop_k, curve[col] - SC.NOISE[metric],
                             curve[col] + SC.NOISE[metric], color=hue, alpha=0.13, linewidth=0,
                             label=BASE_BAND, zorder=0)
@@ -194,7 +194,7 @@ def panel(ax, levels, metric, timestral):
         ax.plot(s.stop_k, s[col], color=hue, marker=marker, markersize=5 if width < 2 else 6.5,
                 linewidth=width, alpha=PALE_ALPHA if run in PALE else 1, label=name,
                 zorder=3.5 if width < 2 else 3.8)
-        if run in RAMPS:  # the record: the same heads with our decode
+        if run in RAMPS:  # their official scores: the same heads with our decode
             r = our_scores(run)
             ax.plot(r.stop_k, r[col], color=hue, marker=marker, markersize=6, markerfacecolor="white",
                     markeredgewidth=1.2, linewidth=1.0, linestyle=":", zorder=3.6)
@@ -228,7 +228,7 @@ def main():
     handle[RECORD] = plt.Line2D([0], [0], color=SC.INK2, marker="o", markersize=6, markerfacecolor="white",
                                 markeredgewidth=1.2, linewidth=1.0, linestyle=":")
     legend_name = {stem: name for stem, name, *_ in TIMESTRAL} | {run: name for run, name, *_ in OURS}
-    # Block 1 (left): the lines of the verdict, with the settings that they share in the title.
+    # Block 1 (left): moirai_cov8h_d2z, its band and the 3 width-192 runs, with the settings that they share in the title.
     verdict = [legend_name[BASE], BASE_BAND, legend_name[RAMP0], legend_name[RAMP1], RECORD, legend_name[FIXED],
                open_name]
     # Block 2 (right, top): the 2 Timestral-5M levels. Block 3 (right, below): the pale series.

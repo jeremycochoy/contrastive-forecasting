@@ -11,7 +11,7 @@ for the values that are not observed, --late-queries off): the 3 patch-32 runs (
 --patch 16. The 2 EMA-ramp runs of code 3c5e53e4 (patch 16, 6 + 6 layers, our rules: forward-filled values are
 real values, each leading 0 is padding): no L_rep, and L_rep 1 with the positive pair removed. Each score: B4 with
 the Timestral decode (score.py of 8090b8a0, --decode timestral), from results/<run>/scores.csv. The 2 EMA-ramp
-runs also have B4 with our decode (the rows b4 and b4_c1024, the record): plots/scores_stage2_w8192.png.
+runs also have B4 with our decode (the rows b4 and b4_c1024, their official scores): plots/scores_stage2_w8192.png.
 
 The figure: all 97 configurations at the context of 8,192 values, the only context of the Timestral scores
 (results/timestral_moirai_cov8h_d2z*_terms.csv). The decode labels: ts for the 4 runs at window 8,192,
@@ -38,9 +38,11 @@ EXP = SC.EXP
 RES = EXP / "results"
 OUT = EXP / "plots" / "scores_p32.png"
 Run = namedtuple("Run", "run name decode hue marker")
-# The hues: slots 2, 7, 1 and 8 of the palette of the dataviz skill (validate_palette.js: PASS on the hard checks).
+# The hues: slots 2, 7 and 8 of the palette of the dataviz skill (validate_palette.js: PASS on the hard checks), and
+# #22bbff for the 8 + 8-layer run at patch 32: the smallest OKLab Delta E to the other series hues of the 3 score
+# figures of the opening is in results/palette_opening.txt (scripts/palette_opening.py).
 # The 2 EMA-ramp runs keep the hues and markers of plots/scores_stage2_w8192.png and plots/scores_l_align.png:
-# navy (outside the lightness band of the validator, far from slot 1 in lightness) and olive (slot 8 and olive: a CVD
+# navy (outside the lightness band of the validator, far from #22bbff in lightness) and olive (slot 8 and olive: a CVD
 # WARN, deutan 6.9). Thus each run of the left column also has its own marker.
 TS_RULES = "the rules of Timestral for the values that are not observed"
 OUR_RULES = "our rules: forward-filled values are real values, each leading 0 is padding"
@@ -57,7 +59,7 @@ W8 = [Run("timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k"
           f"L_align, no L_rep · patch 16 · 6 + 6 layers\n{OUR_RULES}", "ts", "#1b2a8a", "P"),
       Run("timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k",
           f"L_align, L_rep 1, positive pair removed · patch 32 · 8 + 8 layers (encoder + forecaster)\n{TS_RULES}", "ts",
-          "#257de0", "o")]
+          "#22bbff", "o")]
 # The EMA-ramp run of the same loss at patch 16 and window 8,192 (B4 with our decode): the base of each run.
 BASES = {"timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k":
          "timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k",
@@ -164,8 +166,8 @@ def table():
     pair = lambda v: f"{v[0]:.4f} / {v[1]:.4f}" if v else "n/a"
     diff = lambda a, b: (f"{a[0] - b[0]:+.4f} / {a[1] - b[1]:+.4f}".replace("-", "\u2212")) if a and b else "n/a"
     full = {r.run: ("ts", "32,768" if r in W32 else "8,192") for r in runs}
-    names = {W8[0].run: "8 + 8 layers, patch 16, window 8,192", W8[1].run: "6 + 6 layers, L_rep 1, patch 16, window 8,192",
-             W8[2].run: "6 + 6 layers, no L_rep, patch 16, window 8,192", W8[3].run: "8 + 8 layers, patch 32, window 8,192",
+    names = {W8[0].run: "8 + 8 layers, patch 16, window 8,192", W8[1].run: "EMA-ramp run with L_rep 1 (6 + 6 layers, patch 16, window 8,192)",
+             W8[2].run: "EMA-ramp run with no L_rep (6 + 6 layers, patch 16, window 8,192)", W8[3].run: "8 + 8 layers, patch 32, window 8,192",
              W32[0].run: "No L_rep, window 32,768", W32[1].run: "L_rep 1, window 32,768"}
     rows = ["| Stop | Context | " + " | ".join(names[r.run] for r in runs) + " | moirai_cov8h_d2z | moirai_cov8h_d2z_conv3 "
             "| moirai_cov8h_d2z_32k | moirai_cov8h_d2z_32k_conv3 |",

@@ -1,6 +1,8 @@
 # Timestral backbone
 
-At 20k, our 2 width-192 runs at patch 16 with L_rep 1, positive pair removed, are inside the noise thresholds of both same-window Timestral runs. At 40k, only the 8 + 8-layer run is inside them.
+At 20k and 40k, our 8 + 8-layer run at patch 16 is inside the noise thresholds of each same-window Timestral run. From 60k, it is worse, beyond both thresholds of the Timestral run with convolution.
+
+![](plots/gaps_w8192.png)
 
 ![](plots/scores_p32.png)
 

@@ -1,0 +1,43 @@
+Write results/palette_opening.txt: the 2 new hues of the score figures of the opening against the other series hues of the 3 scripts, in OKLab Delta E x 100 (the functions linear and oklab of palette_w4096.py).
+
+The 17 other series hues: #008a17, #00b894, #0f8b8d, #191919, #1b2a8a, #1f77b4, #257de0, #555555, #6a3d9a, #6a4ce2, #8a7a00, #8c564b, #9e9e9e, #c2187a, #e8890c, #ec4647, #f47230
+
+#770000 (the EMA-fixed width-192 run): the smallest normal Delta E is 17.0 (to #8c564b, CVD 15.0). The smallest CVD Delta E is 8.4.
+  #8c564b  normal  17.0  CVD  15.0
+  #555555  normal  17.3  CVD  11.0
+  #191919  normal  20.6  CVD   8.4
+  #c2187a  normal  22.4  CVD  19.9
+  #6a3d9a  normal  22.5  CVD  21.2
+  #1b2a8a  normal  26.5  CVD  22.5
+  #8a7a00  normal  26.9  CVD  21.6
+  #ec4647  normal  28.3  CVD  25.5
+  #1f77b4  normal  32.1  CVD  25.6
+  #0f8b8d  normal  32.7  CVD  23.2
+  #008a17  normal  33.6  CVD  18.3
+  #6a4ce2  normal  33.9  CVD  32.1
+  #f47230  normal  34.4  CVD  34.7
+  #e8890c  normal  37.0  CVD  36.6
+  #9e9e9e  normal  37.2  CVD  33.7
+  #257de0  normal  37.5  CVD  32.2
+  #00b894  normal  43.2  CVD  33.1
+
+#22bbff (the 8 + 8-layer run at patch 32): the smallest normal Delta E is 15.9 (to #00b894, CVD 14.9). The smallest CVD Delta E is 13.9.
+  #00b894  normal  15.9  CVD  14.9
+  #9e9e9e  normal  16.0  CVD  13.9
+  #257de0  normal  16.8  CVD  17.0
+  #0f8b8d  normal  19.6  CVD  18.9
+  #1f77b4  normal  20.3  CVD  19.8
+  #6a4ce2  normal  27.0  CVD  21.6
+  #8a7a00  normal  30.5  CVD  29.1
+  #008a17  normal  31.0  CVD  29.3
+  #e8890c  normal  31.4  CVD  27.4
+  #8c564b  normal  32.5  CVD  28.2
+  #f47230  normal  33.2  CVD  26.7
+  #6a3d9a  normal  33.4  CVD  28.6
+  #555555  normal  33.5  CVD  31.5
+  #ec4647  normal  36.1  CVD  24.8
+  #c2187a  normal  37.5  CVD  22.4
+  #1b2a8a  normal  41.2  CVD  38.5
+  #191919  normal  55.6  CVD  53.8
+
+#770000 to #22bbff: normal 48.8, CVD 42.0

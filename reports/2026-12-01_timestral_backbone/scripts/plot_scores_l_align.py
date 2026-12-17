@@ -1,4 +1,5 @@
-"""GM-MASE and GM-CRPS of all our L_align runs, with the Timestral run at window 8,192 as the baseline.
+"""GM-MASE and GM-CRPS of all our L_align runs, with the Timestral run moirai_cov8h_d2z (window 8,192, no convolution)
+as the baseline.
 
     python3 plot_scores_l_align.py   # from reports/2026-12-01_timestral_backbone/scripts/
 
@@ -19,7 +20,7 @@ the top panels only. Our scores: results/scores.csv and results/<run>/scores.csv
 The 6 runs of plots/scores_p32.png (the 3 patch-32 runs and the 8 + 8 run at patch 16 of code c74fa6a4, the 2
 EMA-ramp runs at window 8,192 of code 3c5e53e4) have the Timestral decode: the decode labels ts (full context) and
 ts_c1024. Their hues and markers are those of plots/scores_p32.png. Each other run has B4 with our decode. The 2
-EMA-ramp runs also have B4 with our decode (the rows b4 and b4_c1024, the record): plots/scores_stage2_w8192.png.
+EMA-ramp runs also have B4 with our decode (the rows b4 and b4_c1024, their official scores): plots/scores_stage2_w8192.png.
 """
 import matplotlib
 matplotlib.use("Agg")
@@ -79,7 +80,7 @@ RUNS = [  # (run, scores file, offset of the steps (k), full-context decode, 1,0
     ("timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k",
      "timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k/scores.csv", 0, "ts", "ts_c1024",
      f"{EMA_RAMP} · L_align, {NO_POSITIVE} · window 8,192 · patch 32\n{D192H8_L8}\n{D192H8_ROWS}\n"
-     f"from scratch · {WARM_D2Z} · {TS_DECODE}", "#257de0", "o", False, 2.2),
+     f"from scratch · {WARM_D2Z} · {TS_DECODE}", "#22bbff", "o", False, 2.2),
     ("timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k",
      "timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k/scores.csv", 0, "ts", "ts_c1024",
      f"{EMA_RAMP} · L_align, {NO_POSITIVE} · window 8,192 · patch 16\n{D192H8_L8}\n{D192H8_ROWS}\n"
@@ -97,7 +98,7 @@ RUNS = [  # (run, scores file, offset of the steps (k), full-context decode, 1,0
     ("timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k",
      "timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/scores.csv", 0, "b4", "b4_c1024",
      f"{EMA_FIXED} · L_align, no L_rep · window 8,192\n{D192H8}\n{D192H8_ROWS}\n"
-     f"from scratch · {WARM_D2Z}", "#d62728", "P", False, 1.5),
+     f"from scratch · {WARM_D2Z}", "#770000", "P", False, 1.5),
     ("timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k",
      "timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/scores.csv", 80, "b4", "b4_c1024",
      f"{EMA_FIXED} · phase 2 of the EMA-fixed width-192 run: L_align, no L_rep · window 32,768 · batch 64\n"
@@ -146,7 +147,8 @@ def main():
     baseline = baseline[baseline.term == "all"].sort_values("stop_k")
     fig, grid = plt.subplots(3, 2, figsize=(18, 16.0), gridspec_kw={"height_ratios": [1, 1, 1.2]})
     axes, legend_axes = grid[:2], grid[2]
-    fig.suptitle("All our L_align runs and the Timestral run at window 8,192, all 97 configurations",
+    fig.suptitle("All our L_align runs and the Timestral run moirai_cov8h_d2z (window 8,192, no convolution), "
+                 "all 97 configurations",
                  x=0.01, ha="left", color=SC.INK, fontsize=12)
     for c, (metric, label) in enumerate(SC.METRICS):
         for r, context in enumerate(("full context (the window of the run)", "context of 1,024 values")):
