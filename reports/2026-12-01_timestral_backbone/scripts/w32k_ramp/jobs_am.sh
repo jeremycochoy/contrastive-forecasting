@@ -179,9 +179,11 @@ pick() {  # GPU $1 is free: start the first job
     if start_head "$g" "$run" "$k"; then unset "QUEUE[$j]"; QUEUE=("${QUEUE[@]}"); return 0; fi
   done
   [ -n "$(score_sha)" ] || return 1
-  for j in "${RNAMES[@]}"; do   # the re-scores: the lowest priority
-    run=${j%:*}; k=${j#*:}
-    for c in ${RLABS[$j]}; do
+  local labs; labs=$(for j in "${RNAMES[@]}"; do echo ${RLABS[$j]}; done | tr ' ' '\n' | awk '!seen[$0]++')
+  for c in $labs; do   # the re-scores: the lowest priority, each label over all items (8,192 first, the order of about 04:28 UTC)
+    for j in "${RNAMES[@]}"; do
+      run=${j%:*}; k=${j#*:}
+      case " ${RLABS[$j]} " in *" $c "*) ;; *) continue;; esac
       [ -n "${SCORED[$run:$k:$c]:-}" ] && continue
       start_score "$g" "$run" "$k" "$c" && return 0
     done
