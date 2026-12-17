@@ -4,6 +4,8 @@
     The first plan had 8 + 8 layers: the orchestrator changed it at about 10:05 UTC. Code 8090b8a0.
   - B (run_w32k_w256_brief.md): the flags of run 1 with --width 256 in place of --width 192 (8 heads of 32, patch 32).
     Code e2c14843: its kernels of all heads take the head size 32, and its score.py is that of 8090b8a0.
+  - C (run_w32k_C_brief.md): the flags of run 1 with --patch 16, --width 256 and --forecast-block 64 (forecast blocks of 1 to
+    64 patches of 16 values: 1,024 values, the block of Timestral 32k). Code e2c14843. The table of C also gives runs A and B.
 The references at the same step (the brief, "Records and checks"):
   - the Timestral runs moirai_cov8h_d2z_32k and moirai_cov8h_d2z_32k_conv3 (the line "all 97 configs" of summary.csv of
     score_runs_box of Timestral #25), at the contexts 32,768 (step 80,000 only: the folder -ctx32768) and 8,192.
@@ -30,6 +32,10 @@ RUNS = {
     "B": dict(run="timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k", sha="e2c14843",
               what="window 32,768, batch 64, 6 encoder and 6 forecaster layers, patch 32, width 256 (8 heads of 32), from "
                    "scratch, the EMA ramp, L_rep weight 0; the flags of run 1 with `--width 256` in place of `--width 192`"),
+    "C": dict(run="timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k", sha="e2c14843",
+              what="window 32,768, batch 64, 6 encoder and 6 forecaster layers, patch 16, width 256 (8 heads of 32), forecast "
+                   "blocks of 1 to 64 patches (1,024 values), from scratch, the EMA ramp, L_rep weight 0; the flags of run 1 with "
+                   "`--patch 16 --width 256 --forecast-block 64`"),
 }
 TS = Path("/home/jupyter/rnd_runs/timestral-reproduction-25/score_runs_box")
 TS_RUNS = {"moirai_cov8h_d2z_32k": "Timestral 32k (moirai_cov8h_d2z_32k)",
@@ -90,6 +96,9 @@ def main():
         raise SystemExit(f"{run} {k}k: not all {len(LABELS)} scores are on elisa")
     refs = [(f"{name} at {k}k", {c: timestral(fam, k, c) for c in LABELS}) for fam, name in TS_RUNS.items()]
     refs.append((f"run 1 (patch 32, width 192) at {k}k", {c: ours(RUN1, LABELS[c], k, SHA1) for c in LABELS}))
+    if a.which == "C":   # run_w32k_C_brief.md: also runs A and B at the same step
+        for key, name in (("A", "run A (patch 16)"), ("B", "run B (width 256)")):
+            refs.append((f"{name} at {k}k", {c: ours(RUNS[key]["run"], LABELS[c], k, RUNS[key]["sha"]) for c in LABELS}))
     what = conf["what"].replace("run 1", f"run 1 `{RUN1}`")
     lines = [f"**{k}k stop** of `{run}` ({what}). 97 configs, GM-MASE / GM-CRPS. Lower is better.", "",
              f"The decodes: this run and run 1, the Timestral decode (score.py of {sha} and of {SHA1}, `--decode timestral`); the Timestral "

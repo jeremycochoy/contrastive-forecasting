@@ -48,3 +48,9 @@ cf-513ao (vast 66410959, machine 149833, 2x RTX 5090, 32,607 MiB each, British C
   12:52-12:53  the first heads: A 10k on GPU 0, B 10k on GPU 1 (each pair from S3, each ETag checked).
   The 2 boxes share the heads through a claim on elisa (logs/claims of w32k_p16, jobs_an.sh v3): each head runs on one box
   only, and its scores run on the same box. From 14:51 UTC the 80k heads come first (the order of the orchestrator).
+
+cf-513an, run C (run_w32k_C_brief.md)
+  14:50:39   run A ended at 80k (exit code 0). 13:24:34: run B ended at 80k (exit code 0). From then on, cf-513an trains heads.
+  17:10:10   run C starts on GPU 0 after the head B 40k (timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k,
+             code e2c14843): 3.73 steps/s, GPU use 98.3 %, peak 21,550 MiB; the 1k check PASS (start_record.txt of the run).
+  The heads of run C run on GPU 1 (10k, 20k, 40k), then the 80k head on the first free GPU, then the 60k head.

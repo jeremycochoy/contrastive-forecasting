@@ -4,6 +4,8 @@
 # takes a claim first (mkdir of logs/claims/head_<run>_<k>k, shared by the dispatchers of the 2 boxes): a head that another
 # box claimed leaves the queue, and its scores count as "other"; SEED=1 (a head box): a save that is not on the box comes
 # from S3 first (seed_save_to_head_box.py, each ETag checked). A trainer GPU "x" in RUNS: no trainer on this box.
+# v4 (17:1x UTC, run C): AFTER="<run>:<k>=<run>:<k> ...": a head of the queue starts only when the head after "=" has its
+# claim (the order of the orchestrator: when the trainer of C ends, the 80k head first, then the 60k head).
 # v2 (10:2x UTC, run B): the score code of each run from its score.env (run A 8090b8a0, run B e2c14843), with
 # SCORES_GO as the go of all scores; the event HEAD OOM at the first "out of memory" of a head log (run_w32k_w256_brief.md: "if
 # the first head of run B runs out of memory, tell me at once"). The text of jobs_am.sh: the dispatcher of the heads and the scores of the runs of cf-513am (4x RTX 5090), run_w32k_ramp_brief.md
@@ -52,7 +54,7 @@ for spec in ${RUNS:?}; do
   IFS=: read -r run g w labs <<< "$spec"
   NAMES+=("$run"); TG[$run]=$g; WIN[$run]=$w; LABS[$run]=${labs//,/ }
   c=$(bash -c 'source "$1" > /dev/null 2>&1; printf %s "$SCORE_CODE"' _ "$CF/box_train/$run/score.env"); c=${c##*/code_}; SSHA[$run]=${c:0:8}
-  case $run in *w32768*rep0_p16*) SHORT[$run]="w32k p16";; *w32768_d256h8*) SHORT[$run]="w32k w256";; *l8_*) SHORT[$run]="l8 rep1c";; *rep0*) SHORT[$run]=rep0;; *rep1c*) SHORT[$run]=rep1c;; *) SHORT[$run]=$run;; esac
+  case $run in *w32768_d256h8*p16*fb64*) SHORT[$run]="w32k C";; *w32768*rep0_p16*) SHORT[$run]="w32k p16";; *w32768_d256h8*) SHORT[$run]="w32k w256";; *l8_*) SHORT[$run]="l8 rep1c";; *rep0*) SHORT[$run]=rep0;; *rep1c*) SHORT[$run]=rep1c;; *) SHORT[$run]=$run;; esac
 done
 declare -A RLABS=() KNOWN=()
 RNAMES=()
@@ -77,6 +79,8 @@ log() { echo "$(date -u +%FT%TZ) jobs_an ($LABEL): $*"; }
 ev() { echo "$(date -u +%FT%TZ) $*" >> "$L/events.log"; log "EVENT $*"; }
 xb() { timeout "${T:-120}" ssh -n $O -p "$P" "$B" "$@"; }
 for x in ${BUSY_INIT:-}; do BUSY[${x%%=*}]=${x#*=}; done
+declare -A AFTER_OF=()
+for x in ${AFTER:-}; do AFTER_OF[${x%%=*}]=${x#*=}; done
 trainer_ended() {  # 0 when the supervise.sh of run $1 has ended
   [ -n "${ENDED[$1]:-}" ] && return 0
   [ "$(xb "grep -c -E 'stop file, end|EMERGENCY save|starts used, end' $H/$1/logs/supervise.log 2> /dev/null")" -ge 1 ] 2> /dev/null && ENDED[$1]=1
@@ -207,6 +211,7 @@ pick() {  # GPU $1 is free: start the first job
   for j in "${!QUEUE[@]}"; do
     run=${QUEUE[$j]%:*}; k=${QUEUE[$j]#*:}
     in_s3 "$run" "$k" || continue
+    a=${AFTER_OF[$run:$k]:-}; [ -z "$a" ] || [ -d "$C/head_${a%:*}_${a#*:}k" ] || continue   # v4: AFTER
     claim "$run" "$k" || { other_box "$run" "$k"; return 1; }
     if start_head "$g" "$run" "$k"; then unset "QUEUE[$j]"; QUEUE=("${QUEUE[@]}"); return 0; fi
     release "$run" "$k"
