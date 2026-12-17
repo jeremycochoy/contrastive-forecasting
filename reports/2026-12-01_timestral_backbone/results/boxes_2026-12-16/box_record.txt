@@ -178,3 +178,16 @@ cf-513am (vast 66265090, machine 154857, 4x RTX 5090, 32,607 MiB each, Ontario, 
              GPU 0 had the run-3 20k head (40 s old): the runner stopped it, its files went to heads_killed_20k/ on the box,
              and it went back to the head queue. 3.17 steps/s, peak 22,468 MiB, the 1k check PASS (forecast_query L2 norm
              4.2e-2, exp_avg_sq 6.3e2).
+  23:30-07:05  the heads and the scores of the 4 runs on the free GPUs (jobs_am.sh: the scores of a done head first, then the
+             heads in stop order, then the re-scores). 22:30, 22:46, 23:30 and 06:19 UTC: the 4 trainers ended at step
+             80,000 (end_record.txt of each run). The 60k stop rule did not stop a run.
+  04:36-05:58  the re-scores of the 10k to 60k stops of the 2 8k EMA-ramp runs with the Timestral decode (the order of the
+             orchestrator of about 04:28 UTC): their heads and saves from S3 (rescore_seed.sh, each ETag checked).
+  05:59      70 results files ended on the box: 98 lines on the box and on elisa, the same md5 (logs/results_check_*.log).
+  07:05      JOBS END: all heads and scores of the 4 runs (5 stops each), the 2 decode tests and the 20 re-scores.
+  07:06-07:18  the final check (logs/cf-513am_final_check.log): for the 6 runs, the heads and their optimizer files in S3
+             (COMPLETE), the eval folders in S3 with the md5 of elisa, the saves in S3 (COMPLETE); 861 small files in
+             box_archive/cf-513am_2026-12-17/ on elisa; our token files on the box deleted. The losses CSVs and the trainer
+             logs of the 4 runs in S3 (logs_to_s3.py, ETag = md5).
+  07:21      Tonk: the 4 GPU bookings retracted, the machine state idle. The orchestrator destroys the box. The box spent
+             40.71 USD (12 h 59 min); the credit of the account was 29.57 USD at 07:20 UTC.

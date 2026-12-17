@@ -1,0 +1,54 @@
+2026-12-17T07:06:20Z final cf-513am: our score loops and head followers left: 0
+2026-12-17T07:06:22Z final cf-513am: == timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k: stops 10 20 40 60 80
+timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k: heads of 10 20 40 60 80: COMPLETE
+timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k 10k: 10 files in S3 with the md5 of elisa
+timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k 20k: 10 files in S3 with the md5 of elisa
+timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k 40k: 10 files in S3 with the md5 of elisa
+timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k 60k: 10 files in S3 with the md5 of elisa
+timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k 80k: 10 files in S3 with the md5 of elisa
+timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k: COMPLETE
+2026-12-17T07:09:12Z final cf-513am: == timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: stops 10 20 40 60 80
+timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: heads of 10 20 40 60 80: COMPLETE
+timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k 10k: 20 files in S3 with the md5 of elisa
+timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k 20k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k 40k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k 60k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k 80k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: COMPLETE
+2026-12-17T07:11:15Z final cf-513am: == timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k: stops 10 20 40 60 80
+timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k: heads of 10 20 40 60 80: COMPLETE
+timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k 10k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k 20k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k 40k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k 60k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k 80k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k: COMPLETE
+2026-12-17T07:13:15Z final cf-513am: == timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k: stops 10 20 40 60 80
+timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k: heads of 10 20 40 60 80: COMPLETE
+timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k 10k: 15 files in S3 with the md5 of elisa
+timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k 20k: 10 files in S3 with the md5 of elisa
+timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k 40k: 10 files in S3 with the md5 of elisa
+timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k 60k: 10 files in S3 with the md5 of elisa
+timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k 80k: 10 files in S3 with the md5 of elisa
+timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k: COMPLETE
+2026-12-17T07:15:06Z final cf-513am: == timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k: stops 10 20 40 60 80
+timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k: heads of 10 20 40 60 80: COMPLETE
+timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k 10k: 20 files in S3 with the md5 of elisa
+timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k 20k: 20 files in S3 with the md5 of elisa
+timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k 40k: 20 files in S3 with the md5 of elisa
+timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k 60k: 20 files in S3 with the md5 of elisa
+timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k 80k: 20 files in S3 with the md5 of elisa
+timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k: COMPLETE
+2026-12-17T07:16:40Z final cf-513am: == timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k: stops 10 20 40 60 80
+timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k: heads of 10 20 40 60 80: COMPLETE
+timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k 10k: 20 files in S3 with the md5 of elisa
+timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k 20k: 20 files in S3 with the md5 of elisa
+timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k 40k: 20 files in S3 with the md5 of elisa
+timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k 60k: 20 files in S3 with the md5 of elisa
+timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k 80k: 20 files in S3 with the md5 of elisa
+timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k: COMPLETE
+2026-12-17T07:18:16Z final cf-513am: pull of /workspace/logs/copy_gift.log
+2026-12-17T07:18:27Z final cf-513am: pull of /workspace/cf513: 861 files
+2026-12-17T07:18:31Z final cf-513am: pull of /workspace/stage2_check: 3 files
+2026-12-17T07:18:31Z final cf-513am: our token files deleted, left: 0
+2026-12-17T07:18:33Z final cf-513am: end
