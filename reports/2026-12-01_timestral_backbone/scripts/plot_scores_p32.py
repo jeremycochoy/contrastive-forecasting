@@ -127,10 +127,10 @@ C32 = Timestral("timestral_moirai_cov8h_d2z_32k_conv3_terms",
                 f"Timestral moirai_cov8h_d2z_32k_conv3 · convolution of kernel 3 · {TS_PARAMS['conv3']} parameters", "v", CONV3,
                 AQUA, 0.16, "moirai_cov8h_d2z_32k_conv3 ± noise threshold", SC.INK)
 COLUMNS = [  # (title, our runs, the 2 Timestral runs, the legend title)
-    ("window 8,192 · batch 256", W8, (TS8, C8),
-     "Window 8,192 · batch 256 · rows 212 real (covariates) / 8 ARMA / 16 composite / 20 crossfade"),
-    ("window 32,768 · batch 64", W32, (TS32, C32),
-     f"Window 32,768 · batch 64 · rows 53 real (covariates) / 2 ARMA / 4 composite / 5 crossfade\n{TS_RULES}"),
+    ("runs trained on windows of 8,192 values · batch 256", W8, (TS8, C8),
+     "Runs trained on windows of 8,192 values · batch 256 · rows 212 real (covariates) / 8 ARMA / 16 composite / 20 crossfade"),
+    ("runs trained on windows of 32,768 values · batch 64", W32, (TS32, C32),
+     f"Runs trained on windows of 32,768 values · batch 64 · rows 53 real (covariates) / 2 ARMA / 4 composite / 5 crossfade\n{TS_RULES}"),
 ]
 
 
@@ -308,8 +308,8 @@ def table_one_change():
 def main():
     last = last_stop()
     fig, axes = plt.subplots(2, 2, figsize=(FIG_WIDTH, 11.6))
-    fig.suptitle("Our 8 EMA-ramp runs with the Timestral decode against the 2 Timestral runs of the same "
-                 "window, context 8,192, all 97 configurations", x=0.01, ha="left", color=SC.INK, fontsize=12)
+    fig.suptitle("Our 8 EMA-ramp runs against the 2 Timestral runs of the same training window. All scores: the "
+                 "context of 8,192 values, the Timestral decode, all 97 configurations", x=0.01, ha="left", color=SC.INK, fontsize=12)
     opens = {}
     for c, (title, runs, tss, _) in enumerate(COLUMNS):
         for m, (metric, label) in enumerate(SC.METRICS):

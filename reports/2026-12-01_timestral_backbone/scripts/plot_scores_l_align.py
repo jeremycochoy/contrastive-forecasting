@@ -24,9 +24,9 @@ Each other run has B4 with our decode. The 2 EMA-ramp runs also have B4 with our
 their official scores): plots/scores_stage2_w8192.png.
 
 The 2 second stages and phase 2 of the EMA-fixed width-192 run are pale (opacity 0.35), as in
-plots/scores_stage2_w8192.png. At full opacity, the hue of the second stage with no L_rep (#e8890c) is near the hue of
-the window-32,768 run with no L_rep (#f47230), and the hue of phase 2 (#008a17) is near the hue of the window-32,768
-run at patch 16 (#006820): results/palette_opening.txt, parts 2 and 3.
+plots/scores_stage2_w8192.png. At full opacity (results/palette_opening.txt, parts 2 and 3):
+- the hue of the second stage with no L_rep (#e8890c) is near the hue of the window-32,768 run with no L_rep (#f47230)
+- the hue of phase 2 (#008a17) is near the hue of the window-32,768 run at patch 16 (#006820)
 """
 import matplotlib
 matplotlib.use("Agg")

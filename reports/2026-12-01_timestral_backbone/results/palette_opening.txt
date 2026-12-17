@@ -48,7 +48,7 @@ The 19 other series hues: #006820, #008a17, #00b894, #0f8b8d, #191919, #1b2a8a, 
 
 Part 2: the hue of the Timestral run with no convolution in each column of plots/scores_p32.png against the other hues of the column (gray band: #191919 at opacity 0.10, aqua band: #00b894 at opacity 0.16).
 
-#8c564b (moirai_cov8h_d2z, window 8,192 · batch 256):
+#8c564b (moirai_cov8h_d2z, runs trained on windows of 8,192 values · batch 256):
   #8a7a00  normal  13.2  CVD   9.8  L_align, L_rep 1, positive pair removed · patch 16 · 6 + 6 layers · width 192, 8 heads of 24 · 6,495,819 + 4,196,320 parameters
   #ec4647  normal  17.8  CVD   5.8  L_align, L_rep 1, positive pair removed · patch 16 · 8 + 8 layers · width 192, 8 heads of 24 · 8,601,099 + 4,196,320 parameters
   #1b2a8a  normal  26.6  CVD  20.3  L_align, no L_rep · patch 16 · 6 + 6 layers · width 192, 8 heads of 24 · 6,495,819 + 4,196,320 parameters
@@ -56,7 +56,7 @@ Part 2: the hue of the Timestral run with no convolution in each column of plots
   #191919  normal  30.7  CVD  26.7  the line of moirai_cov8h_d2z_conv3 and the gray band
   #22bbff  normal  32.5  CVD  28.2  L_align, L_rep 1, positive pair removed · patch 32 · 8 + 8 layers · width 192, 8 heads of 24 · 8,631,819 + 4,691,584 parameters
 
-#0f8b8d (moirai_cov8h_d2z_32k, window 32,768 · batch 64):
+#0f8b8d (moirai_cov8h_d2z_32k, runs trained on windows of 32,768 values · batch 64):
   #00b894  normal  13.4  CVD  12.9  the aqua band
   #006820  normal  16.5  CVD  15.9  L_align, no L_rep · patch 16 · 6 + 6 layers · width 192, 8 heads of 24 · 6,495,819 + 4,196,320 parameters
   #6a4ce2  normal  23.8  CVD  17.6  L_align, L_rep 1, positive pair removed · patch 32 · 6 + 6 layers · width 192, 8 heads of 24 · 6,526,539 + 4,691,584 parameters

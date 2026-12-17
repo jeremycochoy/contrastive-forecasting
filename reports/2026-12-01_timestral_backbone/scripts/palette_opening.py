@@ -3,8 +3,9 @@ hues of the 3 scripts, in OKLab Delta E x 100 (the functions linear and oklab of
 
 Part 2: the hue of the Timestral run with no convolution in each column of plots/scores_p32.png against the other
 hues of the column: our runs, the black line of the conv3 run and the 2 band tints. Then 2 pale hues of
-plots/scores_l_align.png (opacity 0.35 on white): the second stage with no L_rep against the window-32,768 run with
-no L_rep, and phase 2 of the EMA-fixed width-192 run against the window-32,768 run at patch 16.
+plots/scores_l_align.png (opacity 0.35 on white):
+- the second stage with no L_rep against the window-32,768 run with no L_rep
+- phase 2 of the EMA-fixed width-192 run against the window-32,768 run at patch 16
 
 Part 3: the hues of the window-32,768 runs at patch 16 and at width 256 (the runs of 2026-12-17) against the other
 series hues of the 3 scripts and the 2 band tints.
