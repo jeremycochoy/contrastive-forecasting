@@ -116,6 +116,9 @@ TIMESTRAL = ("timestral_moirai_cov8h_d2z_terms",
 START_LINE = "80k: the save that starts the 2 second stages"
 HORIZONS = "horizons 1 to N: each forecast block in training has a random length of 1 to N patches"
 OTHER_DECODE = "Our other L_align runs: B4 score, our decode."
+# --conv-kernel, default 3, in train.py of each code of these runs (f7afc6e3, 1080cb66, 76227923, 0ea3a758, b587ca3f,
+# 8b6a790b, 5642826f, fa01ce5e, 384eda78, 3c5e53e4, c74fa6a4): no command sets it.
+CONV = "All our runs: the depthwise causal convolution of kernel 3 before the time attention"
 # The 2 second stages: pale, as in plot_scores_stage2_w8192.py (PALE_ALPHA).
 PALE_ALPHA = 0.35
 PALE = {"timestral_w8192_align_rep1c_cov_d2z80k", "timestral_w8192_align_cov_rep0_d2z80k"}
@@ -173,11 +176,11 @@ def main():
     left = [i for i, name in enumerate(labels) if not name.startswith(EMA_FIXED) and name != TIMESTRAL[1]
             and name != START_LINE]
     right = [i for i in range(len(labels)) if i not in left]
-    # The last 2 lines of the left legend, with no mark: the definition of "horizons 1 to N" and the decode
-    # of the runs with no "Timestral decode" in their name.
+    # The last 3 lines of the left legend, with no mark: the definition of "horizons 1 to N", the decode
+    # of the runs with no "Timestral decode" in their name and the convolution of all our runs.
     blank = plt.Line2D([], [], linestyle="none")
     for ax, items in ((legend_axes[0], [(handles[i], labels[i]) for i in left]
-                       + [(blank, HORIZONS), (blank, OTHER_DECODE)]),
+                       + [(blank, HORIZONS), (blank, OTHER_DECODE), (blank, CONV)]),
                       (legend_axes[1], [(handles[i], labels[i]) for i in right])):
         ax.legend(*zip(*items), loc="upper left", frameon=False, fontsize=8.3, labelcolor=SC.INK)
     fig.tight_layout(rect=(0, 0, 1, 0.97))

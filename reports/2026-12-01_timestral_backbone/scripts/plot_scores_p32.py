@@ -49,7 +49,7 @@ Run = namedtuple("Run", "run name decode hue marker")
 TS_RULES = "the rules of Timestral for the values that are not observed"
 # The rules of code 3c5e53e4 (rows 6 and 7 of results/timestral_differences_2026-12-16.md), at the start of the 2 runs
 # of this code (2026-12-16 11:34:10 UTC, results/<run>/start_record.txt).
-OUR_RULES = "our rules at the run start (2026-12-16 11:34 UTC): forward-filled values are real values, each leading 0 is padding"
+OUR_RULES = "our rules: forward-filled values are real values, each leading 0 is padding"
 # The parameters, backbone + head: the backbone from the model line of each start_record.txt (train.py counts no
 # teacher_ parameter), the head from line 1 of each head log (results/<run>/logs_*/head_<k>k.log).
 PARAMS = {16: {6: "6,495,819 + 4,196,320", 8: "8,601,099 + 4,196,320"},
@@ -119,22 +119,28 @@ COLUMNS = [  # (title, our runs, the 2 Timestral runs, the legend title)
 
 def shared(ts_params="parameters"):
     """The text under a figure: the facts that all our runs share, then the facts that all the Timestral runs share.
-    Sources: results/<run>/start_record.txt and run_folder/run.env (the teacher ramp, the rate, the head), rows 3, 4,
-    5, 12 and 13 of results/timestral_differences_2026-12-16.md (the layers, the convolution, the random sign flip, the
-    head and the teacher), results/timestral_moirai_cov8h_d2z_config.json (patch_size 32, 8 blocks, d_model 192),
-    score.py of 8090b8a0 lines 263 to 267, 364 and 365 (the Timestral decode)."""
-    return ("Our runs: width 192, 8 heads of 24 · layers: encoder + forecaster · from scratch · "
+    Sources: results/<run>/start_record.txt and run_folder/run.env (the teacher ramp, the rate, the head), rows 3 to 7,
+    12 and 13 of results/timestral_differences_2026-12-16.md (the layers, the convolution, the random sign flip, the
+    rules for the values that are not observed, the head and the teacher), train.py of c74fa6a4 lines 41 and 42 (the
+    blocks of Timestral), results/timestral_moirai_cov8h_d2z_config.json (patch_size 32, 8 blocks, d_model 192),
+    score.py of 8090b8a0 lines 263 to 273 (the quantile cap: cap_forecasts, scale * k), 364 and 365 (the Timestral
+    decode)."""
+    return ("Our runs: the blocks of Timestral in 2 stacks (encoder + forecaster) · width 192, 8 heads of 24 · "
+            "from scratch · "
             "rate: 10k warmup to 1e-3, then linear to 0 at 80k (D2Z) · random sign flip of each row at each step\n"
-            "Teacher of our runs: an EMA teacher, with the EMA ramp: its momentum increases linearly from 0.99995 to 1 "
-            "over the run\n"
+            "Teacher of our runs: an EMA teacher with the EMA ramp (the momentum increases linearly from 0.99995 to 1 "
+            "over the run)\n"
             "Convolution: our runs have the depthwise causal convolution of kernel 3 before the time attention of each "
             "layer, the same as the 2 Timestral runs with convolution\n"
             "Parameters of our runs: backbone + head · the head trains after the backbone (D2Z 15k)\n"
             "Timestral runs: value space · no teacher, thus no EMA · 1 stack of 8 layers · patch 32 · width 192, 8 heads of 24 · "
-            f"{ts_params}: the full model (the head trains with the backbone) · {TS_RULES}\n"
-            "B4 score, Timestral decode: mirror average (the mean of the forecast and the negated forecast of the negated "
-            "context), clamp at 0 (for a context with no negative value),\n"
-            "quantile cap (each quantile within 10,000 scales of the observed range), full context per pass\n"
+            f"{ts_params}: the full model (the head trains with the backbone) ·\n"
+            f"{TS_RULES}: no forward fill, each missing value and the left padding are not observed, a leading 0 is a "
+            "value\n"
+            "B4 score, Timestral decode: mirror average (the mean of the forecast of the context and the negated forecast "
+            "of the negated context), clamp at 0 (for a context with no negative value),\n"
+            "quantile cap (each quantile within the observed range ± 10,000 times the normalizer scale), full context per "
+            "pass\n"
             "value space: the model forecasts the values · positive pair removed: the positive cosine of L_rep is the "
             "constant 1, with no gradient, thus L_rep pushes the negatives only")
 OPEN = "open marker: the 10k head of the same run, B4 score with our decode"
@@ -256,7 +262,7 @@ def table():
         test = our_decode(r.run)
         if test:
             ts10, base10 = ours(r.run, r.decode)[10], ours(BASES[r.run], "b4")[10]
-            rows.append(f"| {', '.join(r.name.split(chr(10))[0].split(' · '))}, "
+            rows.append(f"| {', '.join(r.name.split(chr(10))[0].split(' · ')[:-1])}, "  # no parameters
                         f"{'window 32,768' if r in W32 else 'window 8,192'} | {pair(test)} | {pair(ts10)} | "
                         f"{diff(test, ts10)} | {diff(test, base10)} |")
     return "\n".join(rows)

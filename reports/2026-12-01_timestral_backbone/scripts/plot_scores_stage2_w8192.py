@@ -24,7 +24,7 @@ without the configuration that the stop file names (the largest CRPS ratio, or c
 thin vertical line to its point with our decode (results/<run>/stop_<k>k.md).
 The legends split the series by role. Left legend, block 1, in full colour: moirai_cov8h_d2z, its band,
 the 3 width-192 runs with 6 + 6 layers at window 8,192, the dotted lines of our decode and the open circles. Its title gives once the settings
-that these 4 runs share. The second line of each name gives the settings that they do not share (rows 1, 3,
+that these 4 runs share. The second line of each name gives the settings that they do not share (rows 1, 3, 4,
 10 and 12 of results/timestral_differences_2026-12-16.md). Right legend: block 2, the 2 Timestral-5M levels.
 Block 3, title "Pale: the other comparisons", opacity 0.35: arm 3, moirai_cov8h_d2z_32k, the 2 second stages,
 the open square and phase 2, each with its start, rate, window, batch, rows and head. The commands of arm 3
@@ -49,11 +49,12 @@ DEFAULT_HEAD = "head: the default head (30,000 steps, cosine)"
 W320 = "width 320, 5 heads of 64, 6 + 6 layers"
 # Block 1 of the left legend: its title gives once the settings that the 3 width-192 runs and moirai_cov8h_d2z
 # share. The second line of each name: the settings that they do not share (results/timestral_differences_2026-12-16.md
-# rows 1, 3, 10 and 12).
+# rows 1, 3, 4, 10 and 12). The convolution of our runs: --conv-kernel, default 3, in train.py of each code of these runs
+# (fa01ce5e and 384eda78 line 119, 3c5e53e4 line 121), and no command sets it.
 SHARED = ("Width 192 (the Timestral width), 8 heads of 24 · window 8,192 · batch 256 · from scratch\n"
           f"{D2Z} · rows 212 real (covariates) / 8 ARMA / 16 composite / 20 crossfade")
-OUR_SIDE = "patch 16 · 6 + 6 layers · head trained after the backbone (D2Z 15k) · B4 score, our decode"
-TS_SIDE = "patch 16 · 6 + 6 layers · head trained after the backbone (D2Z 15k) · B4 score, Timestral decode"
+OUR_SIDE = "patch 16 · 6 + 6 layers · convolution of kernel 3 · head trained after the backbone (D2Z 15k) · B4 score, our decode"
+TS_SIDE = "patch 16 · 6 + 6 layers · convolution of kernel 3 · head trained after the backbone (D2Z 15k) · B4 score, Timestral decode"
 PALE_TITLE = "Pale: the other comparisons"
 EMA_FIXED = "EMA fixed at 0.99995"     # --ema-schedule constant
 EMA_RAMP = "EMA ramp 0.99995 to 1"    # --ema-schedule ramp (the default)

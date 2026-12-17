@@ -1,6 +1,6 @@
 # Timestral backbone
 
-At the last step, each of our width-192 EMA-ramp runs is worse than the same-window Timestral run with convolution, beyond both noise thresholds.
+At the last step, each of our width-192 EMA-ramp runs is worse than the same-window Timestral run with convolution. On GM-MASE and GM-CRPS, each gap is beyond its noise threshold.
 
 ![](plots/gaps_conv3.png)
 

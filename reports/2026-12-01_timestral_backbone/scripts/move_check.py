@@ -87,7 +87,17 @@ KNOWN_DROPS = {
     "above and below the 4 / 1 / 1 line and the line of our best Timestral-5M training (`results/score_table.txt`).":
         "round 110, text review 182 item 6: the caption now says 'above and below the line of the 4 / 1 / 1 run "
         "and the line of', then (round 119, report review 165 item 3) 'the Timestral-5M training on the composite mix "
-        "with cooldown, 166k steps'",
+        "with cooldown, 166k steps', then (round 120, text review 192 item 5) 'the 166k-step Timestral-5M training on "
+        "the composite mix with cooldown'",
+    "From 25k to 75k, L_align at window 4,096 matches our best Timestral-5M training on GM-MASE, within the noise "
+    "threshold.":
+        "round 119 (report review 165 item 3), then round 120 (text review 192 item 5): the name moves to the end of "
+        "its clause: 'From 25k to 75k, the GM-MASE of L_align at window 4,096 is within the noise of the 166k-step "
+        "Timestral-5M training on the composite mix with cooldown.'",
+    "Against our best Timestral-5M training at the full context, its GM-MASE is +0.0107, within the noise.":
+        "round 119 (report review 165 item 3), then round 120 (text review 192 item 5): the name moves to the end of "
+        "its clause: 'At the full context, its GM-MASE is +0.0107 against the 166k-step Timestral-5M training on the "
+        "composite mix with cooldown, within the noise.'",
     "Weighted parts of the training loss for the window 1,024 runs (top, to 100k) and the window 4,096 runs "
     "(bottom, to 80k), with a line at the code switch.":
         "round 110, report review 156 item 2: the figure has no line at the code switch (an operational event); "
@@ -112,14 +122,15 @@ RENAMES = [
 RENAME_REASON = ("round 109, report review 155 item 7: one name for timestral_w4096_tau03, "
                  "'Contrastive loss 4 / 1 / 1, tau 0.3' (in sentences: 'the 4 / 1 / 1 run')")
 # Round 119, report review 165 item 3: the level line of composite_lr1e-3_cool20-step166000 has its provenance as its
-# name, with no "best". 3 Timestral-5M trainings of plots/scores_p32.png score lower at 80k.
+# name, with no "best". 3 Timestral-5M trainings of plots/scores_p32.png score lower at 80k. Round 120, text review 192
+# item 5: in a sentence, the name has no comma.
 RENAMES_166K = [("our best Timestral-5M training",
-                 "the Timestral-5M training on the composite mix with cooldown, 166k steps"),
+                 "the 166k-step Timestral-5M training on the composite mix with cooldown"),
                 ("Our best Timestral-5M training (value space, at 166k)",
                  "Timestral-5M, composite mix with cooldown, 166k steps (value space)")]
-RENAME_166K_REASON = ("round 119, report review 165 item 3: 'our best Timestral-5M training' is now 'the Timestral-5M "
-                      "training on the composite mix with cooldown, 166k steps' (in a table row: 'Timestral-5M, "
-                      "composite mix with cooldown, 166k steps (value space)')")
+RENAME_166K_REASON = ("round 119, report review 165 item 3, then round 120, text review 192 item 5: 'our best "
+                      "Timestral-5M training' is now 'the 166k-step Timestral-5M training on the composite mix with "
+                      "cooldown' (in a table row: 'Timestral-5M, composite mix with cooldown, 166k steps (value space)')")
 
 
 def renamed(item, renames=RENAMES):

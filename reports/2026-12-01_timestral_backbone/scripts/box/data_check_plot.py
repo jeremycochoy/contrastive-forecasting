@@ -38,7 +38,8 @@ FIGURES = {(False, "zeros", 1024): ("data_check.png",
                                     "First batch of the window-1,024 loader (L_align, horizons 1 to 4), by row type"),
            (True, "zeros", 8192): ("data_check_w8192_d192h8.png",
                                    "First batch of the loader of the 3 width-192 runs with 6 + 6 layers at window 8,192 "
-                                   "(covariates), by row type"),
+                                   "(covariates, our rules: forward-filled values are real values, each leading 0 is "
+                                   "padding), by row type"),
            (True, "timestral", 32768): ("data_check_w32768_p32.png",
                                         "First batch of the loader of our 2 window-32,768 runs at patch 32 (covariates, "
                                         "the rules of Timestral), by row type · gray band: not observed"),
