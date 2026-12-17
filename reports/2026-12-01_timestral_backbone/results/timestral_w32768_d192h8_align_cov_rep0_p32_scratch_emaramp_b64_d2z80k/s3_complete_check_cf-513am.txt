@@ -1,0 +1,8 @@
+2026-12-17T05:59:46Z s3_checks: == timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: stops 10 20 40 60 80
+timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: heads of 10 20 40 60 80: COMPLETE
+timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k 10k: 20 files in S3 with the md5 of elisa
+timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k 20k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k 40k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k 60k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k 80k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: COMPLETE
