@@ -41,3 +41,20 @@ The 17 other series hues: #008a17, #00b894, #0f8b8d, #191919, #1b2a8a, #1f77b4, 
   #191919  normal  55.6  CVD  53.8
 
 #770000 to #22bbff: normal 48.8, CVD 42.0
+
+Part 2: the hue of the Timestral run with no convolution in each column of plots/scores_p32.png against the other hues of the column (gray band: ink at opacity 0.10, aqua band: opacity 0.16).
+
+#8c564b (moirai_cov8h_d2z, window 8,192 · batch 256):
+  #8a7a00  normal  13.2  CVD   9.8  L_align, L_rep 1, positive pair removed · patch 16 · 6 + 6 layers
+  #ec4647  normal  17.8  CVD   5.8  L_align, L_rep 1, positive pair removed · patch 16 · 8 + 8 layers (encoder + forecaster)
+  #1b2a8a  normal  26.6  CVD  20.3  L_align, no L_rep · patch 16 · 6 + 6 layers
+  #00b894  normal  27.2  CVD  18.2  the aqua band
+  #191919  normal  30.7  CVD  26.7  the line of moirai_cov8h_d2z_conv3 and the gray band
+  #22bbff  normal  32.5  CVD  28.2  L_align, L_rep 1, positive pair removed · patch 32 · 8 + 8 layers (encoder + forecaster)
+
+#0f8b8d (moirai_cov8h_d2z_32k, window 32,768 · batch 64):
+  #00b894  normal  13.4  CVD  12.9  the aqua band
+  #6a4ce2  normal  23.8  CVD  17.6  L_align, L_rep 1, positive pair removed · patch 32 · 6 + 6 layers
+  #f47230  normal  29.1  CVD  12.9  L_align, no L_rep · patch 32 · 6 + 6 layers
+  #191919  normal  37.7  CVD  36.2  the line of moirai_cov8h_d2z_32k_conv3 and the gray band
+

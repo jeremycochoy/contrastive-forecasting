@@ -1,6 +1,6 @@
 # Timestral backbone
 
-At 20k and 40k, our 8 + 8-layer run at patch 16 is inside the noise thresholds of each same-window Timestral run. From 60k, it is worse, beyond both thresholds of the Timestral run with convolution.
+At the last step, each of our EMA-ramp runs at window 8,192 is worse than the same-window Timestral run with convolution, beyond both noise thresholds.
 
 ![](plots/gaps_w8192.png)
 

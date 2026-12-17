@@ -69,25 +69,27 @@ BASES = {"timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k"
          "timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k",
          "timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k":
          "timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k"}
-# The Timestral runs (value space, 8 layers): the run with no convolution (dashed, gray band) and its conv3 run, the same
-# command plus --depthwise-conv 3 (dotted, aqua band: slot 3 of the palette, no run of this figure has it).
-Timestral = namedtuple("Timestral", "stem name marker line tint alpha band")
+# The Timestral runs (value space, 8 layers): the run with no convolution (dashed, gray band, its hue of
+# plots/scores_stage2_w8192.png) and its conv3 run, the same command plus --depthwise-conv 3 (dotted, black, aqua band:
+# slot 3 of the palette, no run of this figure has it). The OKLab Delta E of the 2 hues of the runs with no convolution
+# to the other hues of their column: results/palette_opening.txt.
+Timestral = namedtuple("Timestral", "stem name marker line tint alpha band hue")
 BAND = ("± noise threshold: the largest score gap between 2 seeds\n"
         "of our width-320 backbone at the stops 50k to 166k")
 NO_CONV, CONV3 = (0, (4, 2)), (0, (1, 1.6))
 GRAY, AQUA = SC.INK, "#00b894"
 TS8 = Timestral("timestral_moirai_cov8h_d2z_terms",
                 "Timestral moirai_cov8h_d2z (value space) · 8 layers · no convolution", "D", NO_CONV, GRAY, 0.10,
-                f"moirai_cov8h_d2z {BAND}")
+                f"moirai_cov8h_d2z {BAND}", "#8c564b")
 C8 = Timestral("timestral_moirai_cov8h_d2z_conv3_terms",
                "Timestral moirai_cov8h_d2z_conv3 (value space) · 8 layers · convolution of kernel 3", "v", CONV3,
-               AQUA, 0.16, "moirai_cov8h_d2z_conv3 ± noise threshold")
+               AQUA, 0.16, "moirai_cov8h_d2z_conv3 ± noise threshold", SC.INK)
 TS32 = Timestral("timestral_moirai_cov8h_d2z_32k_terms",
                  "Timestral moirai_cov8h_d2z_32k (value space) · 8 layers · no convolution", "^", NO_CONV, GRAY, 0.10,
-                 f"moirai_cov8h_d2z_32k {BAND}")
+                 f"moirai_cov8h_d2z_32k {BAND}", "#0f8b8d")
 C32 = Timestral("timestral_moirai_cov8h_d2z_32k_conv3_terms",
                 "Timestral moirai_cov8h_d2z_32k_conv3 (value space) · 8 layers · convolution of kernel 3", "v", CONV3,
-                AQUA, 0.16, "moirai_cov8h_d2z_32k_conv3 ± noise threshold")
+                AQUA, 0.16, "moirai_cov8h_d2z_32k_conv3 ± noise threshold", SC.INK)
 COLUMNS = [  # (title, our runs, the 2 Timestral runs, the legend title)
     ("window 8,192 · batch 256", W8, (TS8, C8),
      "Window 8,192 · batch 256 · rows 212 real (covariates) / 8 ARMA / 16 composite / 20 crossfade"),
@@ -141,7 +143,7 @@ def panel(ax, m, runs, tss, last):
         noise = NOISE[("mase", "crps")[m]]
         ax.fill_between(x, [v - noise for v in y], [v + noise for v in y], color=ts.tint, alpha=ts.alpha,
                         linewidth=0, label=ts.band, zorder=0)
-        ax.plot(x, y, color=SC.INK, marker=ts.marker, markersize=7, linewidth=1.4, linestyle=ts.line, label=ts.name,
+        ax.plot(x, y, color=ts.hue, marker=ts.marker, markersize=7, linewidth=1.4, linestyle=ts.line, label=ts.name,
                 zorder=2)
     handles = []
     for i, r in enumerate(runs):  # the first run on top: at 10k, the 2 runs at window 32,768 overlap

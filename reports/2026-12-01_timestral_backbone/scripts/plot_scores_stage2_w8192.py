@@ -212,8 +212,8 @@ def main():
     levels = pd.read_csv(SC.TIMESTRAL_REFS).set_index(["line", "term", "metric"]).gm.to_dict()
     timestral = [timestral_scores(stem) for stem, *_ in TIMESTRAL]
     fig, axes = plt.subplots(1, 2, figsize=(17, 10.6))
-    fig.suptitle("Scores at the context of 8,192 values, all 97 configurations", x=0.01, ha="left",
-                 color=SC.INK, fontsize=12)
+    fig.suptitle("Our 3 width-192 runs with 6 + 6 layers at window 8,192, with our decode and the Timestral decode, "
+                 "context 8,192, all 97 configurations", x=0.01, ha="left", color=SC.INK, fontsize=12)
     names = None
     for c, (metric, label) in enumerate(SC.METRICS):
         names = panel(axes[c], levels, metric, timestral) or names
