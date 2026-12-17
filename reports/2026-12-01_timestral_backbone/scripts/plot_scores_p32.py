@@ -13,8 +13,9 @@ real values, each leading 0 is padding): no L_rep, and L_rep 1 with the positive
 the Timestral decode (score.py of 8090b8a0, --decode timestral), from results/<run>/scores.csv. The 2 EMA-ramp
 runs also have B4 with our decode (the rows b4 and b4_c1024, their official scores): plots/scores_stage2_w8192.png.
 The 2 runs of 2026-12-17 at window 32,768 (results/<run>/start_record.txt): the FLAGS of the window-32,768 run with no
-L_rep with one change each, --patch 16 (code 8090b8a0) or --width 256 (8 heads of 32, code e2c14843: the kernels of
-all heads take the head size 32, and its score.py is that of 8090b8a0). Their stops 40k and 60k have no score yet.
+L_rep with one change each, --patch 16 (code 8090b8a0) or --width 256 (8 heads of 32, code e2c14843: the fused
+attention kernel for 8 heads of 24 also takes the head size 32, and its score.py is that of 8090b8a0). Their stops 40k
+and 60k have no score yet.
 
 The figure: all 97 configurations at the context of 8,192 values, the only context of the Timestral scores
 (results/timestral_moirai_cov8h_d2z*_terms.csv). The decode labels: ts for the 4 runs at window 8,192,
@@ -70,7 +71,7 @@ def our_name(loss, patch, layers, rules=None, width=192):
 
 
 REP1C, REP0 = "L_align, L_rep 1, positive pair removed", "L_align, no L_rep"
-# The 2 runs of 2026-12-17 (patch 16, width 256): 2 hues of no other series of the 3 score figures of the opening.
+# The 2 runs of 2026-12-17 (patch 16, width 256): 2 hues that no other series of the 3 score figures of the opening uses.
 # validate_palette.js of the dataviz skill on the 4 run hues and the hue of moirai_cov8h_d2z_32k (--mode light --pairs
 # all): PASS on the lightness band, the CVD separation (worst 9.7) and the normal-vision floor (worst 16.5). FAIL on the
 # chroma floor of #0f8b8d (the old hue of moirai_cov8h_d2z_32k, a dashed line). Contrast WARN of #f47230 and #e060e8:

@@ -239,3 +239,11 @@ A head on the GPU of a running trainer decreased the trainer rate from 5.88 to 2
 The phase-2 10k head first ran on cf-513v from 09:38:41 UTC, at 0.47 steps/s. The runner stopped it at 10:04:43 UTC, and the orchestrator destroyed cf-513v at 10:15 UTC. On GPU 1 of cf-513aj, the head trained from 10:33:07 UTC, at 3.49 steps/s near step 300, until the stop of 11:32:18 UTC. On the order of the user (11:39:30 UTC: "We can finish it out of curiousity"), it continued at 16:52:36 UTC from its save at head step 10,000 and ended at 17:17:11 UTC. Its 3 scores ran from 17:18 to 17:42 UTC (`results/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/stop_10k.md`, `results/boxes_2026-12-16/box_record.txt`).
 
 The final check of cf-513aj (17:46 to 17:55 UTC) found the heads, the eval folders and the saves of the 2 EMA-ramp runs and of phase 2 in S3 and on elisa (`results/boxes_2026-12-16/logs/cf-513aj_final_check.log`).
+
+## The window-32,768 runs at patch 16 and at width 256
+
+The rule of the orchestrator, fixed before the 80k scores, gave "both help" (a change helps when its 80k GM-MASE at the context of 32,768 values is lower than the GM-MASE of the window-32,768 run with no L_rep by more than 0.0186). Thus the next run has patch 16 and width 256, with `--forecast-block 64` (forecast blocks of up to 1,024 values, as in moirai_cov8h_d2z_32k and moirai_cov8h_d2z_32k_conv3). The file `results/timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/start_record.txt` records the start of this run.
+
+The orchestrator agent fixed the rule at 2026-12-17 14:48 UTC (its state file). The first 80k score of the 2 runs came at 16:04:39 UTC (`results/timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k/logs_cf-513an_80k/score_loop.log`).
+
+"Both help" rests on 1 cell: the window-32,768 run at width 256 at 80k and the context of 32,768 values (the table `w32768_patch16_width256` of `details.json`). Its GM-MASE minus that of the window-32,768 run with no L_rep, −0.0188, is 0.0002 beyond the noise threshold. At 80k and the context of 8,192 values, the GM-MASE / GM-CRPS differences of this run are inside both noise thresholds (−0.0126 / +0.0011).
