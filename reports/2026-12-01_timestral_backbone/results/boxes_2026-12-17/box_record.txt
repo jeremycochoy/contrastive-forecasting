@@ -1,0 +1,32 @@
+cf#513, 2026-12-17 (UTC): the box of run_w32k_p16_brief.md (run A) and run_w32k_w256_brief.md (run B). logs/ holds the raw logs.
+
+cf-513an (vast 66392623, machine 52804, 2x RTX 5090, 32,607 MiB each, Minnesota, US)
+  The offer 65948056: 1.480 USD/h with a disk of 1,200 GB, reliability 0.972, download 0 USD/GB, 1,720 Mbps down at the
+  search, 32 CPUs, 123 GB RAM, driver 595.99.02, torch 2.9.1+cu130.
+  THE EXCEPTION: the reliability 0.972 is below the check of cf-513ah (0.99 or more). offers_2gpu.py at 09:22 UTC: 1 offer with
+  2 GPUs of 31 GB or more passed all checks at 1.8 USD/h or less (2x A40, Belgium, 1.466 USD/h); at 09:23 and 09:24 UTC, no
+  offer passed (logs/offers_*.log, logs/search_loop.log). The orchestrator (09:25 UTC): "go 65948056. The reliability 0.972
+  (limit 0.99) is my decision: the S3 saves each 5k limit the loss of an outage. Write the exception in the box record."
+  09:25:35   rented (rent_cf-513an_m52804.log; rent_offer.sh, the offer by its id).
+  09:27:27   Hub gate PASS: 222.7 MB/s (gate 80 MB/s). The token file /root/.cf513_hf_token (mode 600, the agent account).
+  09:27:54   the copy of GiftEvalPretrain started (copy_gift.sh).
+  09:28-09:35  setup_an.sh: gcc, the GIFT-Eval seed, setup_base_box.sh (pip, gift-eval, the GIFT-Eval data md5 match,
+             imports), the check folder, no Hugging Face token in a login shell, the HF cache or /workspace/cf513.
+  09:30-09:35  code_8090b8a0 (one tar stream): md5 of the tree MATCH (b89bbedc...).
+  09:36-09:38  the GPU tests of 8090b8a0 on GPU 1 (pytest 9.0.1 in a separate venv, both GPUs idle during the copy):
+             test_kernels.py 88 passed, test_speed.py 12 passed, test_timestral_blocks.py 31 passed.
+  about 10:05  the change of the orchestrator (the design of the user at about 10:00 UTC): run A has 6 + 6 layers, not 8 + 8.
+             The 8 + 8 run folder never started (logs/make_run_l8_unused.log).
+  10:08-10:09  a kernel benchmark of the orchestrator on GPU 1 (/workspace/bench_w256/).
+  10:15-10:19  code_e2c14843 (one tar stream): md5 of the tree MATCH (876f9c47...).
+  about 10:20  on GPU 1: fused_check.py of run B PASS (8 heads of 32, model.fused, the kernels of all heads); test_kernels.py of
+             e2c14843: 102 passed.
+  10:27:03   the copy of GiftEvalPretrain ended: 925 GB in 59 min, 193 MB/s in the mean.
+  10:29:48   check_local_copy.py: 6,370 of 6,370 files with the size and the sha256 of the Hub (2.5 min, 16 workers).
+  10:29:52   READY: the first 3 batches of the head stream from the local copy have the md5 of the Hub stream.
+  10:30:16   run A starts on GPU 0 (timestral_w32768_d192h8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k, code 8090b8a0):
+             5.25 steps/s, GPU use 96.8 %, peak 16,230 MiB; the 1k check PASS (start_record.txt of the run).
+  10:30:23   run B starts on GPU 1 (timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k, code e2c14843):
+             7.43 steps/s, GPU use 97.2 %, peak 11,238 MiB; the 1k check PASS (start_record.txt of the run).
+  The heads and the scores of both runs: jobs_an.sh, one job at one time on a GPU, on the GPU that is free first after the
+  trainers (the earliest stop of the 2 runs first).

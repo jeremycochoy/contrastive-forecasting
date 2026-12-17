@@ -1,0 +1,12 @@
+2026-12-17T09:25:35Z offer 65948056 RTX 5090 x2 1.480 USD/h rel 0.972 dl 0.0, disk 1200 GB
+
+Instance 66392623 ready
+  Hardware: 2x RTX 5090 · 31GB · 108.1 TFLOPS/GPU · Minnesota, US
+  SSH: ssh -p 22206 root@ssh8.vast.ai
+  Cost: $1.2808/h (on-demand)
+  Label: cf-513an
+
+Next:
+  vastrun-exec 66392623 "<command>"  - run a command
+  vastrun-destroy 66392623 cf-513an   - tear it down
+{'id': 66392623, 'label': 'cf-513an', 'actual_status': 'running', 'public_ipaddr': '154.7.90.1', 'ports': {'22/tcp': [{'HostIp': '0.0.0.0', 'HostPort': '46047'}, {'HostIp': '::', 'HostPort': '46047'}]}, 'ssh_host': 'ssh8.vast.ai', 'ssh_port': 22206, 'dph_total': 1.48, 'disk_space': 1200.0, 'geolocation': 'Minnesota, US', 'inet_down': 1720.1, 'inet_up': 1980.8, 'gpu_name': 'RTX 5090', 'num_gpus': 2, 'cpu_cores_effective': 32.0, 'cpu_ram': 126395, 'machine_id': 52804, 'driver_version': '595.99.02', 'reliability2': 0.9718407}

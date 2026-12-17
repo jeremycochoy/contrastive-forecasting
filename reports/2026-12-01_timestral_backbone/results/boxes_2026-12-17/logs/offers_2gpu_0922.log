@@ -1,0 +1,32 @@
+query: reliability>0.95 direct_port_count>=1 disk_space>=1200 disk_bw>=500 inet_down>500 num_gpus>=2 total_flops>=40
+2026-12-17T09:22:51Z 457 offers; 1 pass; rejected by: {'price': 90, 'rel': 46, 'dl price': 129, 'down': 71, 'vram': 95, 'cuda': 2, 'end date': 3, 'CN': 5}
+ PASS                   50520231  m150484 A40             Belgium, BE        gpu 1.093 + disk 0.373 = 1.466 USD/h (api 1.471) dl 0.0029 down  9122 disk  5092 bw  3380 cpu 128.0 ram 939 rel 0.998 days 29
+ vram                   61619820  m158455 RTX 4000Ada     Japan, JP          gpu 0.445 + disk 0.329 = 0.774 USD/h (api 0.779) dl 0.0026 down  2102 disk  3216 bw  5560 cpu 64.0 ram 110 rel 0.993 days 104
+ vram                   61475910  m157507 RTX 5070 Ti     Washington, US     gpu 0.467 + disk 0.329 = 0.795 USD/h (api 0.800) dl 0.0026 down  4309 disk  1541 bw  6209 cpu 24.0 ram 126 rel 0.995 days 14
+ vram                   57018973  m154782 RTX 3090        Czechia, CZ        gpu 0.496 + disk 0.438 = 0.934 USD/h (api 0.940) dl 0.0026 down  4504 disk  2325 bw  2121 cpu 25.6 ram  50 rel 0.994 days 491
+ vram                   57012142  m81287  RTX 3090        Czechia, CZ        gpu 0.504 + disk 0.438 = 0.942 USD/h (api 0.948) dl 0.0026 down  4980 disk  1412 bw  2054 cpu 21.3 ram  84 rel 0.996 days 491
+ vram                   61817705  m158476 RTX 3090        California, US     gpu 0.667 + disk 0.285 = 0.952 USD/h (api 0.956) dl 0.0026 down  1981 disk  6343 bw  9099 cpu 32.0 ram 126 rel 0.993 days 74
+ vram                   66363232  m143715 RTX PRO 4000    Australia, AU      gpu 0.667 + disk 0.329 = 0.995 USD/h (api 1.000) dl 0.0027 down  1831 disk  4007 bw  3112 cpu 26.0 ram  65 rel 0.999 days 56
+ vram                   66388613  m158450 RTX 3080        Italy, IT          gpu 0.667 + disk 0.329 = 0.995 USD/h (api 1.000) dl 0.0026 down  4114 disk  3353 bw  8602 cpu 24.0 ram  62 rel 0.992 days 300
+ vram                   63670896  m36135  RTX 3090        Alberta, CA        gpu 0.533 + disk 0.548 = 1.081 USD/h (api 1.089) dl 0.0026 down  1765 disk  1369 bw  3300 cpu 32.0 ram 126 rel 0.997 days 73
+ rel                    65642609  m160717 A40             Virginia, US       gpu 0.981 + disk 0.329 = 1.310 USD/h (api 1.315) dl 0.0013 down  2319 disk  4012 bw  3437 cpu 48.0 ram 420 rel 0.957 days 31
+ dl price               59295682  m154722 RTX A6000       Sweden, SE         gpu 0.800 + disk 0.548 = 1.348 USD/h (api 1.356) dl 0.0052 down  7345 disk  1625 bw  2725 cpu 32.0 ram 157 rel 0.998 days 7
+ rel                    65948056  m52804  RTX 5090        Minnesota, US      gpu 1.280 + disk 0.197 = 1.477 USD/h (api 1.480) dl 0.0000 down  1720 disk  2678 bw  2859 cpu 32.0 ram 123 rel 0.972 days 28
+ dl price               65690925  m33657  RTX 4080S       Quebec, CA         gpu 1.200 + disk 0.329 = 1.529 USD/h (api 1.533) dl 0.0039 down  1699 disk  1474 bw  1378 cpu 128.0 ram 504 rel 0.995 days 15
+ dl price               61642429  m158305 RTX 5090        Wyoming, US        gpu 1.349 + disk 0.329 = 1.678 USD/h (api 1.683) dl 0.0187 down  2467 disk  2692 bw 11687 cpu 32.0 ram 126 rel 0.995 days 24
+ dl price               50740339  m150627 L40S            Romania, RO        gpu 1.467 + disk 0.219 = 1.686 USD/h (api 1.689) dl 0.0033 down  1911 disk  5657 bw  2775 cpu 16.0 ram 126 rel 0.994 days 226
+ dl price               65044449  m157927 RTX 5090        Wyoming, US        gpu 1.387 + disk 0.329 = 1.715 USD/h (api 1.720) dl 0.0156 down  2269 disk  3071 bw 12891 cpu 32.0 ram 126 rel 0.995 days 17
+ rel                    65155691  m150373 RTX 5090        Pennsylvania, US   gpu 1.547 + disk 0.219 = 1.766 USD/h (api 1.769) dl 0.0026 down  2224 disk  1377 bw  8556 cpu 16.0 ram 126 rel 0.989 days 35
+ rel                    59287932  m156487 RTX PRO 5000    Nebraska, US       gpu 1.467 + disk 0.329 = 1.795 USD/h (api 1.800) dl 0.0000 down  7677 disk  4757 bw 10004 cpu 102.4 ram 201 rel 0.978 days 30
+ price                  65021875  m149883 RTX 5090        British Columbia,  gpu 1.547 + disk 0.329 = 1.875 USD/h (api 1.880) dl 0.0027 down  1471 disk  1375 bw  6265 cpu 48.0 ram 126 rel 0.998 days 5
+ price                  61099569  m27442  L40S            Finland, FI        gpu 1.733 + disk 0.877 = 2.610 USD/h (api 2.622) dl 0.0026 down  7965 disk  2773 bw 16287 cpu 32.0 ram 252 rel 0.993 days 30
+ price                  66257974  m147940 RTX PRO 6000 Max-Q Japan, JP          gpu 2.800 + disk 0.329 = 3.129 USD/h (api 3.133) dl 0.0005 down  5167 disk  1954 bw  3177 cpu 64.0 ram 252 rel 0.996 days 30
+ price                  65610323  m139244 RTX PRO 6000 WS South Korea, KR    gpu 2.933 + disk 0.329 = 3.262 USD/h (api 3.267) dl 0.0026 down  1747 disk  6381 bw  9129 cpu 32.0 ram 249 rel 0.995 days 26
+ price                  28705861  m48305  RTX PRO 6000 S  Texas, US          gpu 3.467 + disk 0.438 = 3.905 USD/h (api 3.911) dl 0.0027 down 19142 disk  1219 bw  8826 cpu 64.0 ram 252 rel 0.995 days 15
+ price                  36551371  m108977 H100 SXM        United States, US  gpu 7.080 + disk 0.066 = 7.146 USD/h (api 7.147) dl 0.0000 down 11397 disk  1652 bw  4361 cpu 52.0 ram 443 rel 0.999 days 118
+ price                  57954846  m152607 H200 NVL        France, FR         gpu 8.000 + disk 0.329 = 8.329 USD/h (api 8.333) dl 0.0026 down  7211 disk  2108 bw 10430 cpu 64.0 ram 378 rel 0.997 days 31
+ price                  58415964  m152185 H200 NVL        New Mexico, US     gpu 8.000 + disk 0.329 = 8.329 USD/h (api 8.333) dl 0.0026 down  7988 disk  3376 bw  4546 cpu 170.7 ram 672 rel 0.994 days 11
+ price                  55289455  m153117 H200            Georgia, US        gpu 10.526 + disk 0.164 = 10.691 USD/h (api 10.693) dl 0.0015 down 14415 disk  1999 bw  3953 cpu 48.0 ram 683 rel 0.995 days 113
+ price                  64098978  m157287 B300            Georgia, US        gpu 19.875 + disk 0.308 = 20.183 USD/h (api 20.188) dl 0.0024 down 13333 disk  1827 bw 29184 cpu 48.0 ram 504 rel 0.992 days 42
+ price                  58977936  m156229 B200            Illinois, US       gpu 20.000 + disk 0.308 = 20.308 USD/h (api 20.312) dl 0.0024 down  9498 disk  1281 bw 44544 cpu 48.0 ram 503 rel 0.996 days 14
+ price                  61354896  m158335 B300            California, US     gpu 22.500 + disk 0.411 = 22.911 USD/h (api 22.917) dl 0.0024 down  7096 disk  5230 bw 79770 cpu 64.0 ram 756 rel 0.995 days 14
