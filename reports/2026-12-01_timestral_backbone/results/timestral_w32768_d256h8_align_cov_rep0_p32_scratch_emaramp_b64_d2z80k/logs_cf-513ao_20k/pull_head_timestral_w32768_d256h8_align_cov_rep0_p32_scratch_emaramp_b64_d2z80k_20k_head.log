@@ -1,0 +1,16 @@
+2026-12-17T14:46:22Z start: the 20k stop of timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k from cf-513ao, a poll each 240 s, score labels ' '
+2026-12-17T14:46:44Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, 
+2026-12-17T14:51:06Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [  1000] loss=0.1905  lr=0.0005  4.64 steps/s  ETA 0.8h
+2026-12-17T14:55:27Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [  2000] loss=0.1565  lr=0.000464  4.62 steps/s  ETA 0.8h
+2026-12-17T14:59:48Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [  3000] loss=0.1916  lr=0.000429  4.63 steps/s  ETA 0.7h
+2026-12-17T15:04:10Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [  4500] loss=0.1907  lr=0.000375  4.61 steps/s  ETA 0.6h
+2026-12-17T15:08:33Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [  5500] loss=0.1845  lr=0.000339  4.61 steps/s  ETA 0.6h
+2026-12-17T15:13:01Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [  7000] loss=0.1631  lr=0.000286  4.62 steps/s  ETA 0.5h
+2026-12-17T15:17:27Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [  8000] loss=0.1779  lr=0.00025  4.62 steps/s  ETA 0.4h
+2026-12-17T15:21:50Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [  9500] loss=0.1497  lr=0.000196  4.61 steps/s  ETA 0.3h
+2026-12-17T15:26:12Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [ 10500] loss=0.1542  lr=0.000161  4.62 steps/s  ETA 0.3h
+2026-12-17T15:30:32Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [ 12000] loss=0.1821  lr=0.000107  4.61 steps/s  ETA 0.2h
+2026-12-17T15:35:01Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [ 13000] loss=0.1473  lr=7.15e-05  4.63 steps/s  ETA 0.1h
+2026-12-17T15:39:24Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [ 14000] loss=0.1480  lr=3.57e-05  4.61 steps/s  ETA 0.1h
+2026-12-17T15:43:49Z poll: head final and its optimizer file in S3: yes, scores of 20k on elisa: 0 of 0, [ 15000] loss=0.1707  lr=3.57e-08  4.61 steps/s  ETA 0.0h
+2026-12-17T15:43:49Z end: the stop is complete
