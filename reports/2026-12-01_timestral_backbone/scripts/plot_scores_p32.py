@@ -14,8 +14,8 @@ the Timestral decode (score.py of 8090b8a0, --decode timestral), from results/<r
 runs also have B4 with our decode (the rows b4 and b4_c1024, their official scores): plots/scores_stage2_w8192.png.
 The 2 runs of 2026-12-17 at window 32,768 (results/<run>/start_record.txt): the FLAGS of the window-32,768 run with no
 L_rep with one change each, --patch 16 (code 8090b8a0) or --width 256 (8 heads of 32, code e2c14843: the fused
-attention kernel for 8 heads of 24 also takes the head size 32, and its score.py is that of 8090b8a0). Their stops 40k
-and 60k have no score yet.
+attention kernel for 8 heads of 24 also takes the head size 32, and the score.py of e2c14843 is that of 8090b8a0). The
+figure shows these 2 runs at the stops 10k, 20k and 80k only.
 
 The figure: all 97 configurations at the context of 8,192 values, the only context of the Timestral scores
 (results/timestral_moirai_cov8h_d2z*_terms.csv). The decode labels: ts for the 4 runs at window 8,192,

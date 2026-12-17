@@ -42,7 +42,7 @@ FIGURES = {(False, "zeros", 1024): ("data_check.png",
                                    "(covariates, our rules: forward-filled values are real values, each leading 0 is "
                                    "padding), by row type"),
            (True, "timestral", 32768): ("data_check_w32768_p32.png",
-                                        "First batch of the loader of our 2 window-32,768 runs at patch 32 (covariates, "
+                                        "First batch of the loader of our 2 window-32,768 runs at patch 32 and width 192 (covariates, "
                                         "the rules of Timestral), by row type · gray band: not observed"),
            (True, "timestral", 8192): ("data_check_w8192_p16.png",
                                        "First batch of the loader of our 2 window-8,192 runs with 8 + 8 layers "
