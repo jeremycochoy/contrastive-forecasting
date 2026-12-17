@@ -14,9 +14,9 @@ The .pt file of a run with --covariates has the roles of the rows: the figure th
 target rows and the past covariate rows as 2 kinds, with the series id of each, so that a reader can
 match a covariate to its target. It does not show the padding rows (no value).
 Output: <out>/data_check.png (the .pt of run 1, window 1,024, no --covariates),
-<out>/data_check_w8192_d192h8.png (the .pt of --covariates, the loader of the 3 width-192 runs of the
-second figure of the report), or <out>/data_check_w32768_p32.png (the .pt of --covariates and the rules of
-Timestral, the loader of the 2 window-32,768 runs of code c74fa6a4).
+<out>/data_check_w8192_d192h8.png (the .pt of --covariates, the loader of the 3 width-192 runs with 6 + 6
+layers at window 8,192), or <out>/data_check_w32768_p32.png (the .pt of --covariates and the rules of
+Timestral, the loader of the 2 window-32,768 runs at patch 32, code c74fa6a4).
     python3 data_check_plot.py <file.pt> <out folder>
 """
 import sys
@@ -34,11 +34,11 @@ COLUMNS, LINES = 6, 2
 FIGURES = {(False, "zeros"): ("data_check.png",
                               "First batch of the window-1,024 loader (L_align, horizons 1 to 4), by row type"),
            (True, "zeros"): ("data_check_w8192_d192h8.png",
-                             "First batch of the loader of the 3 width-192 runs of the second figure "
-                             "(window 8,192, covariates), by row type"),
+                             "First batch of the loader of the 3 width-192 runs with 6 + 6 layers at window 8,192 "
+                             "(covariates), by row type"),
            (True, "timestral"): ("data_check_w32768_p32.png",
-                                 "First batch of the loader of the 2 window-32,768 runs (covariates, the rules of "
-                                 "Timestral), by row type · gray band: not observed")}
+                                 "First batch of the loader of our 2 window-32,768 runs at patch 32 (covariates, the "
+                                 "rules of Timestral), by row type · gray band: not observed")}
 # The categorical slots 1, 8, 7, 2 and 3 of the reference palette. In the order of the lines of the
 # figure, each 2 adjacent kinds pass the CVD and normal-vision checks of the validator (light mode).
 # Slots 1 to 3 also pass on all pairs. Each panel title names its kind, so the color is not the only key.

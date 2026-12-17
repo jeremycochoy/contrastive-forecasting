@@ -1,6 +1,6 @@
 # Timestral backbone
 
-At 20k, the 8 + 8 run at patch 16 is inside both noise thresholds of the same-window Timestral run. The other width-192 runs have a worse GM-CRPS at each stop, beyond the noise threshold.
+At 20k and 40k, the 8 + 8-layer run at patch 16 is inside the noise thresholds of both same-window Timestral runs. No other width-192 run with the Timestral decode is inside these thresholds.
 
 ![](plots/scores_p32.png)
 
@@ -16,6 +16,10 @@ At 20k, the 8 + 8 run at patch 16 is inside both noise thresholds of the same-wi
 
 ![](plots/scores_w4096.png)
 
+## Synthetic-only runs
+
+![](plots/scores_synth_only_w8192.png)
+
 ## Loss parts
 
 ![](plots/loss_parts_w4096_weights.png)
@@ -29,10 +33,6 @@ At 20k, the 8 + 8 run at patch 16 is inside both noise thresholds of the same-wi
 ![](plots/tau_sweep_50k.png)
 
 ![](plots/loss_changes.png)
-
-## Synthetic-only runs
-
-![](plots/scores_synth_only_w8192.png)
 
 ## Data
 

@@ -80,11 +80,13 @@ TIMESTRAL = [  # (terms CSV stem, legend name, hue, marker): value space, the he
      "Timestral moirai_cov8h_d2z_32k (value space) · window 32,768 · batch 64\n"
      f"from scratch · {D2Z}", "#0f8b8d", "^"),
     ("timestral_moirai_cov8h_d2z_terms",
-     "Timestral moirai_cov8h_d2z (value space)\npatch 32 · 8 layers · head trained with the backbone · Timestral score",
+     "Timestral moirai_cov8h_d2z (value space) · no convolution\n"
+     "patch 32 · 8 layers · head trained with the backbone · Timestral score",
      "#8c564b", "D"),
 ]
 BASE = "timestral_moirai_cov8h_d2z_terms"
-BASE_BAND = "moirai_cov8h_d2z ± noise threshold: the largest score gap between 2 seeds of our width-320 backbone"
+BASE_BAND = ("moirai_cov8h_d2z ± noise threshold: the largest score gap between 2 seeds of our width-320 backbone "
+             "at the stops 50k to 166k")
 ORANGE = "timestral_w8192_align_cov_rep0_d2z80k"
 TEST = (EXP / "results" / ORANGE / "head_test_80k" / "results" /
         f"score_{ORANGE}_80k_d2z15k_b4_384eda78.txt")

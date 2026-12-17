@@ -1,0 +1,34 @@
+The training commands of the 2 conv3 Timestral runs of plots/scores_p32.png, copied on 2026-12-17 from the local copy of timestral-reproduction-25. Each command is the command of moirai_cov8h_d2z or moirai_cov8h_d2z_32k plus --depthwise-conv 3 (line 29). For the window-8,192 pair, diff finds no other changed command line (box/mcconv/chain_moirai_cov8h_d2z.sh line 27 against box/mcconv/chain_moirai_cov8h_d2z_conv3.sh line 29). The config.json of moirai_cov8h_d2z and of moirai_cov8h_d2z_conv3 (results/timestral_moirai_cov8h_d2z_config.json and results/timestral_moirai_cov8h_d2z_conv3_config.json, from s3://model.artifacts/timestral-reproduction-1/<run>/config.json) differ only in the field "depthwise_conv": 3.
+
+moirai_cov8h_d2z_conv3: timestral-reproduction-25/box/mcconv/chain_moirai_cov8h_d2z_conv3.sh, lines 2 to 9 (the header), 15 and 26 to 29 (the training command):
+# The run that the user asked for on 2026-12-15 at 10:00 UTC: "after this run the next step is a 80k D2Z that use small
+# convolution, on 8k window, same mix (i.e. we redo the 8k blue mix with the small convolution added)". Name:
+# BlueMix-8k-Conv3-D2Z80k. The run moirai_cov8h_d2z (BlueMix-8k-D2Z80k) with --depthwise-conv 3 (the depthwise causal
+# conv of cf, kernel 3, on the input of the time attention of each block; 5,213,568 parameters). From scratch: window
+# 8,192, 256 rows a step (212 GiftEvalPretrain rows from the default sampler with --covariates, 8 forked ARMA rows,
+# 16 composite rows, 20 crossfade rows), the mixup on 30 % of the steps, seed 1. 80,000 steps: a warmup of 10,000 steps
+# to 1e-3, then a linear decay of the rate to 0 (D2Z). A save every 1,000 steps (kept). A new start continues the run
+# from its last save and refuses a second start. No Hugging Face access.
+NAME=moirai_cov8h_d2z_conv3
+"$PY" -m timestral_repro.train --out "$RUN" --window 8192 --batch-size 256 --steps 80000 \
+  --warmup-steps 10000 --linear-decay-to-zero --lr 1e-3 --keep-saves --seed 1 --save-every 1000 \
+  --gift-root /workspace/gift --arma-frac 0.03125 --composite-frac 0.0625 --crossfade-frac 0.078125 --mixup-p 0.3 \
+  --num-heads 8 --covariates --depthwise-conv 3 "$@" "${RESUME[@]}" >> "$RUN.log" 2>&1 &
+
+moirai_cov8h_d2z_32k_conv3: timestral-reproduction-25/box/mc32conv/chain_moirai_cov8h_d2z_32k_conv3.sh, lines 2 to 9 (the header), 15 and 26 to 29 (the training command):
+# The run that the user asked for on 2026-12-16 at 09:22 UTC: "the blue mix 32k from scratch, we redo but with the
+# small convolution (convkernel). 80k." Name: BlueMix-32k-Conv3-D2Z80k. The run moirai_cov8h_d2z_32k
+# (BlueMix-32k-D2Z80k) with --depthwise-conv 3 (the depthwise causal conv of cf, kernel 3, on the input of the time
+# attention of each block; 5,213,568 parameters). From scratch: window 32,768, 64 rows a step (53 GiftEvalPretrain rows
+# from the default sampler with --covariates, 2 forked ARMA rows, 4 composite rows, 5 crossfade rows), the mixup on 30 %
+# of the steps, seed 1. 80,000 steps: a warmup of 10,000 steps to 1e-3, then a linear decay of the rate to 0 (D2Z). A
+# save every 1,000 steps (kept). A new start continues the run from its last save and refuses a second start. No
+# Hugging Face access.
+NAME=moirai_cov8h_d2z_32k_conv3
+"$PY" -m timestral_repro.train --out "$RUN" --window 32768 --batch-size 64 --steps 80000 \
+  --warmup-steps 10000 --linear-decay-to-zero --lr 1e-3 --keep-saves --seed 1 --save-every 1000 \
+  --gift-root /workspace/gift --arma-frac 0.03125 --composite-frac 0.0625 --crossfade-frac 0.078125 --mixup-p 0.3 \
+  --num-heads 8 --covariates --depthwise-conv 3 "$@" "${RESUME[@]}" >> "$RUN.log" 2>&1 &
+
+For comparison, moirai_cov8h_d2z: timestral-reproduction-25/box/mcconv/chain_moirai_cov8h_d2z.sh, line 27:
+  --num-heads 8 --covariates "$@" "${RESUME[@]}" >> "$RUN.log" 2>&1 &

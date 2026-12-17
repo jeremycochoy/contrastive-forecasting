@@ -1,4 +1,4 @@
-"""GM-MASE and GM-CRPS of the 3 patch-32 runs and the patch-16 run against the Timestral run of the same window,
+"""GM-MASE and GM-CRPS of the 3 patch-32 runs and the patch-16 run against the 2 Timestral runs of the same window,
 and their table.
 
     python3 plot_scores_p32.py   # from reports/2026-12-01_timestral_backbone/scripts/
@@ -12,12 +12,15 @@ the 8 + 8 run with --patch 16. Each score: B4 with the Timestral decode (score.p
 --decode timestral), from results/<run>/scores.csv.
 
 The figure: all 97 configurations at the context of 8,192 values, the only context of the Timestral scores
-(results/timestral_moirai_cov8h_d2z*_terms.csv). The decode labels: ts_c8192 for the 2 runs at window 32,768,
-ts for the 2 runs at window 8,192. Left column: window 32,768, against moirai_cov8h_d2z_32k. Right column:
-window 8,192, against moirai_cov8h_d2z, with the EMA-ramp run with L_rep 1 of plots/scores_stage2_w8192.png
-(patch 16, 6 + 6 layers, B4 with our decode) as a pale line. Each panel has a band of one noise threshold
-around the Timestral line. Open markers at 10k: the 10k head of the same run with our decode (--decode ours, folder
-eval/10k/ours_c8192_8090b8a0, the last lines of score.log). The x axis stops at the last scored stop.
+(results/timestral_moirai_cov8h_d2z*_terms.csv). The decode labels: ts for the 2 runs at window 8,192,
+ts_c8192 for the 2 runs at window 32,768. Left column: window 8,192, against moirai_cov8h_d2z and
+moirai_cov8h_d2z_conv3, with the EMA-ramp run with L_rep 1 of plots/scores_stage2_w8192.png (patch 16,
+6 + 6 layers, B4 with our decode) as a pale line. Right column: window 32,768, against moirai_cov8h_d2z_32k and
+moirai_cov8h_d2z_32k_conv3. The conv3 runs: the commands of the 2 runs with no convolution plus --depthwise-conv 3
+(results/timestral_conv3_commands.txt). Each Timestral line has its own band of one noise threshold: gray for the
+run with no convolution, aqua for the conv3 run. Open markers at 10k: the 10k head of the same run with our decode
+(--decode ours, folder eval/10k/ours_c8192_8090b8a0, the last lines of score.log). The x axis stops at the last
+scored stop.
 """
 import re
 from collections import namedtuple
@@ -41,9 +44,11 @@ W32 = [Run("timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80
        Run("timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k",
            "L_align, L_rep 1, positive pair removed · patch 32 · 6 + 6 layers", "ts_c8192", "#6a4ce2", "h")]
 W8 = [Run("timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k",
-          "L_align, L_rep 1, positive pair removed · patch 32 · 8 + 8 layers", "ts", "#257de0", "o"),
+          "L_align, L_rep 1, positive pair removed · patch 32 · 8 + 8 layers (encoder + forecaster)", "ts", "#257de0",
+          "o"),
       Run("timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k",
-          "L_align, L_rep 1, positive pair removed · patch 16 · 8 + 8 layers", "ts", "#ec4647", "s")]
+          "L_align, L_rep 1, positive pair removed · patch 16 · 8 + 8 layers (encoder + forecaster)", "ts", "#ec4647",
+          "s")]
 # The EMA-ramp run of the same loss at patch 16 and window 8,192 (B4 with our decode): the base of each run.
 BASES = {"timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k":
          "timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k",
@@ -55,22 +60,38 @@ BASES = {"timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k"
          "timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k"}
 BASE = Run("timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k",
            "pale: EMA ramp 0.99995 to 1 · L_align, L_rep 1, positive pair removed\n"
-           "patch 16 · 6 + 6 layers · B4 score, our decode (the olive line of the second figure)",
+           "patch 16 · 6 + 6 layers · B4 score, our decode",
            "b4", "#8a7a00", "h")
-TS32 = ("timestral_moirai_cov8h_d2z_32k_terms", "Timestral moirai_cov8h_d2z_32k (value space)", "^")
-TS8 = ("timestral_moirai_cov8h_d2z_terms", "Timestral moirai_cov8h_d2z (value space) · 8 layers", "D")
-COLUMNS = [  # (title, our runs, the Timestral run, the legend title)
-    ("window 32,768 · batch 64", W32, TS32,
-     "Window 32,768 · batch 64 · rows 53 real (covariates) / 2 ARMA / 4 composite / 5 crossfade"),
-    ("window 8,192 · batch 256", W8, TS8,
+# The Timestral runs (value space, 8 layers): the run with no convolution (dashed, gray band) and its conv3 run, the same
+# command plus --depthwise-conv 3 (dotted, aqua band: slot 3 of the palette, no run of this figure has it).
+Timestral = namedtuple("Timestral", "stem name marker line tint alpha band")
+BAND = ("± noise threshold: the largest score gap between 2 seeds\n"
+        "of our width-320 backbone at the stops 50k to 166k")
+NO_CONV, CONV3 = (0, (4, 2)), (0, (1, 1.6))
+GRAY, AQUA = SC.INK, "#00b894"
+TS8 = Timestral("timestral_moirai_cov8h_d2z_terms",
+                "Timestral moirai_cov8h_d2z (value space) · 8 layers · no convolution", "D", NO_CONV, GRAY, 0.10,
+                f"moirai_cov8h_d2z {BAND}")
+C8 = Timestral("timestral_moirai_cov8h_d2z_conv3_terms",
+               "Timestral moirai_cov8h_d2z_conv3 (value space) · 8 layers · convolution of kernel 3", "v", CONV3,
+               AQUA, 0.16, "moirai_cov8h_d2z_conv3 ± noise threshold")
+TS32 = Timestral("timestral_moirai_cov8h_d2z_32k_terms",
+                 "Timestral moirai_cov8h_d2z_32k (value space) · 8 layers · no convolution", "^", NO_CONV, GRAY, 0.10,
+                 f"moirai_cov8h_d2z_32k {BAND}")
+C32 = Timestral("timestral_moirai_cov8h_d2z_32k_conv3_terms",
+                "Timestral moirai_cov8h_d2z_32k_conv3 (value space) · 8 layers · convolution of kernel 3", "v", CONV3,
+                AQUA, 0.16, "moirai_cov8h_d2z_32k_conv3 ± noise threshold")
+COLUMNS = [  # (title, our runs, the 2 Timestral runs, the legend title)
+    ("window 8,192 · batch 256", W8, (TS8, C8),
      "Window 8,192 · batch 256 · rows 212 real (covariates) / 8 ARMA / 16 composite / 20 crossfade"),
+    ("window 32,768 · batch 64", W32, (TS32, C32),
+     "Window 32,768 · batch 64 · rows 53 real (covariates) / 2 ARMA / 4 composite / 5 crossfade"),
 ]
 SHARED = ("Our runs: width 192, 8 heads of 24 · from scratch · EMA ramp 0.99995 to 1 · "
           "rate: 10k warmup to 1e-3, then linear to 0 at 80k (D2Z)\n"
           "the rules of Timestral for the values that are not observed · head trained after the backbone (D2Z 15k) · "
           "B4 score, Timestral decode (mirror average, clamp at 0, quantile cap, full context per pass)")
-BAND = "Timestral run ± noise threshold: the largest score gap between 2 seeds of our width-320 backbone"
-OPEN = "open marker: the 10k head of the same run, B4 score with our decode (the decode of the earlier scores)"
+OPEN = "open marker: the 10k head of the same run, B4 score with our decode"
 NOISE = SC.NOISE
 PALE_ALPHA = 0.35
 
@@ -102,16 +123,18 @@ def last_stop():
     return max(k for col in COLUMNS for r in col[1] for k in ours(r.run, r.decode))
 
 
-def panel(ax, m, runs, ts, last):
+def panel(ax, m, runs, tss, last):
     SC.style(ax)
-    stem, name, marker = ts
-    t = {k: v for k, v in timestral(stem).items() if k <= last}
-    x = sorted(t)
-    y = [t[k][m] for k in x]
-    ax.fill_between(x, [v - NOISE[("mase", "crps")[m]] for v in y], [v + NOISE[("mase", "crps")[m]] for v in y],
-                    color=SC.INK, alpha=0.10, linewidth=0, label=BAND, zorder=0)
-    ax.plot(x, y, color=SC.INK, marker=marker, markersize=7, linewidth=1.4, linestyle=(0, (4, 2)), label=name,
-            zorder=2)
+    x = []
+    for ts in tss:
+        t = {k: v for k, v in timestral(ts.stem).items() if k <= last}
+        x = sorted(t)
+        y = [t[k][m] for k in x]
+        noise = NOISE[("mase", "crps")[m]]
+        ax.fill_between(x, [v - noise for v in y], [v + noise for v in y], color=ts.tint, alpha=ts.alpha,
+                        linewidth=0, label=ts.band, zorder=0)
+        ax.plot(x, y, color=SC.INK, marker=ts.marker, markersize=7, linewidth=1.4, linestyle=ts.line, label=ts.name,
+                zorder=2)
     handles = []
     if runs is W8:
         b = {k: v for k, v in ours(BASE.run, BASE.decode).items() if k <= last}
@@ -134,14 +157,16 @@ def panel(ax, m, runs, ts, last):
 
 def table():
     """The markdown of the table `patch32_runs` of details.json."""
-    runs = W32 + W8
-    ts32, ts8 = timestral(TS32[0]), timestral(TS8[0])
+    runs = W8 + W32
+    refs = {t: timestral(t.stem) for t in (TS8, C8, TS32, C32)}
     pair = lambda v: f"{v[0]:.4f} / {v[1]:.4f}" if v else "n/a"
     diff = lambda a, b: (f"{a[0] - b[0]:+.4f} / {a[1] - b[1]:+.4f}".replace("-", "\u2212")) if a and b else "n/a"
     full = {r.run: ("ts", "32,768" if r in W32 else "8,192") for r in runs}
-    rows = ["| Stop | Context | No L_rep, window 32,768 | L_rep 1, window 32,768 | 8 + 8 layers, patch 32, window 8,192 "
-            "| 8 + 8 layers, patch 16, window 8,192 | moirai_cov8h_d2z_32k | moirai_cov8h_d2z |",
-            "|---|---|---|---|---|---|---|---|"]
+    names = {W8[0].run: "8 + 8 layers, patch 32, window 8,192", W8[1].run: "8 + 8 layers, patch 16, window 8,192",
+             W32[0].run: "No L_rep, window 32,768", W32[1].run: "L_rep 1, window 32,768"}
+    rows = ["| Stop | Context | " + " | ".join(names[r.run] for r in runs) + " | moirai_cov8h_d2z | moirai_cov8h_d2z_conv3 "
+            "| moirai_cov8h_d2z_32k | moirai_cov8h_d2z_32k_conv3 |",
+            "|---|---|---|---|---|---|---|---|---|---|"]
     stops = sorted({k for r in runs for k in ours(r.run, "ts")})
     for k in stops:
         for context, labels in (("32,768", {"ts"}), ("8,192", {"ts_c8192", "ts"}), ("1,024", {"ts_c1024"})):
@@ -151,17 +176,19 @@ def table():
                 cells.append(pair(ours(r.run, got[0])[k]) if got else "n/a")
             if set(cells) == {"n/a"}:
                 continue
-            t32, t8 = (ts32.get(k), ts8.get(k)) if context == "8,192" else (None, None)
-            rows.append(f"| {k}k | {context} | " + " | ".join(cells) + f" | {pair(t32)} | {pair(t8)} |")
-    rows += ["", "Each run minus the Timestral run of its window at the same step, context 8,192:", "",
-             "| Stop | No L_rep, window 32,768, minus moirai_cov8h_d2z_32k "
-             "| L_rep 1, window 32,768, minus moirai_cov8h_d2z_32k "
-             "| 8 + 8 layers, patch 32, window 8,192, minus moirai_cov8h_d2z "
-             "| 8 + 8 layers, patch 16, window 8,192, minus moirai_cov8h_d2z |",
-             "|---|---|---|---|---|"]
+            ts_cells = [pair(refs[t].get(k)) if context == "8,192" else "n/a" for t in (TS8, C8, TS32, C32)]
+            rows.append(f"| {k}k | {context} | " + " | ".join(cells + ts_cells) + " |")
+    rows += ["", "Each run minus the 2 Timestral runs of its window at the same step, context 8,192:", "",
+             "| Stop | Run | Minus moirai_cov8h_d2z or moirai_cov8h_d2z_32k (no convolution) "
+             "| Minus moirai_cov8h_d2z_conv3 or moirai_cov8h_d2z_32k_conv3 (convolution of kernel 3) |",
+             "|---|---|---|---|"]
     for k in stops:
-        cells = [diff(ours(r.run, r.decode).get(k), (ts32 if r in W32 else ts8).get(k)) for r in runs]
-        rows.append(f"| {k}k | " + " | ".join(cells) + " |")
+        for r in runs:
+            own = ours(r.run, r.decode).get(k)
+            if own:
+                no_conv, conv3 = (TS8, C8) if r in W8 else (TS32, C32)
+                rows.append(f"| {k}k | {names[r.run]} | {diff(own, refs[no_conv].get(k))} "
+                            f"| {diff(own, refs[conv3].get(k))} |")
     rows += ["", "The 10k heads with our decode (`--decode ours`), context 8,192. The last column: minus the EMA-ramp "
              "run of the same loss at patch 16 and window 8,192 (6 + 6 layers, our decode, 10k):", "",
              "| Run | Our decode | Timestral decode | Our decode minus Timestral decode "
@@ -178,32 +205,32 @@ def table():
 
 def main():
     last = last_stop()
-    fig, axes = plt.subplots(2, 2, figsize=(15.5, 8.6))
-    fig.suptitle("Patch 32 and patch 16 against the Timestral run of the same window, context 8,192, "
+    fig, axes = plt.subplots(2, 2, figsize=(15.5, 9.3))
+    fig.suptitle("Our runs at patch 32 and patch 16 against the 2 Timestral runs of the same window, context 8,192, "
                  "all 97 configurations", x=0.01, ha="left", color=SC.INK, fontsize=12)
     opens = {}
-    for c, (title, runs, ts, _) in enumerate(COLUMNS):
+    for c, (title, runs, tss, _) in enumerate(COLUMNS):
         for m, (metric, label) in enumerate(SC.METRICS):
             ax = axes[m, c]
-            opens.setdefault(c, panel(ax, m, runs, ts, last))
+            opens.setdefault(c, panel(ax, m, runs, tss, last))
             ax.set_title(f"{label}, {title}", color=SC.INK, fontsize=10.5, loc="left")
             ax.set_ylabel(f"{label}, lower is better", color=SC.INK2, fontsize=9)
             if m == 1:
                 ax.set_xlabel("Step of the D2Z run", color=SC.INK2, fontsize=9)
-    top = 0.30  # the panels end above this height (figure fraction)
+    top = 0.36  # the panels end above this height (figure fraction)
     fig.tight_layout(rect=(0, top, 1, 0.97))
     fig.text(0.01, top - 0.005, SHARED, ha="left", va="top", color=SC.INK, fontsize=8.6)
     style = dict(loc="upper left", frameon=False, fontsize=8.4, labelcolor=SC.INK, title_fontsize=8.6,
                  alignment="left", handler_map={tuple: HandlerTuple(ndivide=None)})
-    for c, (_, runs, ts, legend_title) in enumerate(COLUMNS):
+    for c, (_, runs, tss, legend_title) in enumerate(COLUMNS):
         handles, labels = axes[0, c].get_legend_handles_labels()
         handle = dict(zip(labels, handles))
-        names = [r.name for r in runs] + [ts[1], BAND] + ([BASE.name] if runs is W8 else [])
+        names = [r.name for r in runs] + [n for t in tss for n in (t.name, t.band)] + ([BASE.name] if runs is W8 else [])
         items = [handle[n] for n in names]
         if opens[c]:
             items.append(tuple(opens[c]))
             names.append(OPEN)
-        leg = fig.legend(items, names, bbox_to_anchor=(0.01 + 0.5 * c, top - 0.055), title=legend_title, **style)
+        leg = fig.legend(items, names, bbox_to_anchor=(0.01 + 0.5 * c, top - 0.05), title=legend_title, **style)
         leg.get_title().set_color(SC.INK)
     fig.savefig(OUT, dpi=150)
     print("wrote", OUT)

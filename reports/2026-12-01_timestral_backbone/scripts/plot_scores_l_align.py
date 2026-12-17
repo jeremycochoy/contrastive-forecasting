@@ -104,11 +104,11 @@ RUNS = [  # (run, scores file, offset of the steps (k), full-context decode, 1,0
      f"from the 80k save of the EMA-fixed width-192 run · {WARM_D2Z}", "#008a17", "X", False, 1.5),
 ]
 TIMESTRAL = ("timestral_moirai_cov8h_d2z_terms",
-             f"Timestral moirai_cov8h_d2z (value space) · window 8,192\n{TS_WIDTH}\n{D192H8_ROWS}\n"
+             f"Timestral moirai_cov8h_d2z (value space) · no convolution · window 8,192\n{TS_WIDTH}\n{D192H8_ROWS}\n"
              f"from scratch · {WARM_D2Z} · scored at the context of 8,192 values only", "#8c564b", "D")
 START_LINE = "80k: the save that starts the 2 second stages"
 HORIZONS = "horizons 1 to N: each forecast block in training has a random length of 1 to N patches"
-OTHER_DECODE = "Other runs: B4 score, our decode."
+OTHER_DECODE = "Our other L_align runs: B4 score, our decode."
 
 
 def scores(file, run, decode):
