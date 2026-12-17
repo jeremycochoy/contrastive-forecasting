@@ -1,0 +1,14 @@
+11:45:30 offer 65021884 of machine 149833: not there within the limits
+11:45:47 offer 65021889 of machine 149833: not there within the limits
+2026-12-17T11:46:00Z offer 65021884 RTX 5090 x2 1.800 USD/h rel 0.998 dl 0.0026666666666666666, disk 1200 GB
+
+Instance 66410959 ready
+  Hardware: 2x RTX 5090 · 31GB · 111.8 TFLOPS/GPU · British Columbia, CA
+  SSH: ssh -p 29598 root@ssh5.vast.ai
+  Cost: $1.4681/h (on-demand)
+  Label: cf-513ao
+
+Next:
+  vastrun-exec 66410959 "<command>"  - run a command
+  vastrun-destroy 66410959 cf-513ao   - tear it down
+{'id': 66410959, 'label': 'cf-513ao', 'actual_status': 'running', 'public_ipaddr': '174.7.170.96', 'ports': {'22/tcp': [{'HostIp': '0.0.0.0', 'HostPort': '42914'}, {'HostIp': '::', 'HostPort': '42914'}]}, 'dph_total': 1.8, 'disk_space': 1200.0, 'geolocation': 'British Columbia, CA', 'inet_down': 1648.3, 'gpu_name': 'RTX 5090', 'num_gpus': 2, 'cpu_cores_effective': 24.0, 'cpu_ram': 257603, 'machine_id': 149833, 'driver_version': '595.99.02', 'reliability2': 0.9981428}

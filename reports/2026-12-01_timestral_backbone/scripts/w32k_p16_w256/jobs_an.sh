@@ -1,6 +1,10 @@
 #!/bin/bash
 # cf#513, 2026-12-17: jobs_am.sh of w32k_ramp for cf-513an (2x RTX 5090, run_w32k_p16_brief.md and run_w32k_w256_brief.md;
-# GPUS="0 1"). v2 (10:2x UTC, run B): the score code of each run from its score.env (run A 8090b8a0, run B e2c14843), with
+# GPUS="0 1"). v3 (11:5x UTC, the head box cf-513ao): BOX, PORT and LABEL from the environment (default cf-513an); a head
+# takes a claim first (mkdir of logs/claims/head_<run>_<k>k, shared by the dispatchers of the 2 boxes): a head that another
+# box claimed leaves the queue, and its scores count as "other"; SEED=1 (a head box): a save that is not on the box comes
+# from S3 first (seed_save_to_head_box.py, each ETag checked). A trainer GPU "x" in RUNS: no trainer on this box.
+# v2 (10:2x UTC, run B): the score code of each run from its score.env (run A 8090b8a0, run B e2c14843), with
 # SCORES_GO as the go of all scores; the event HEAD OOM at the first "out of memory" of a head log (run_w32k_w256_brief.md: "if
 # the first head of run B runs out of memory, tell me at once"). The text of jobs_am.sh: the dispatcher of the heads and the scores of the runs of cf-513am (4x RTX 5090), run_w32k_ramp_brief.md
 # and the orders of the orchestrator of about 18:45 UTC (3 trainers and 1 head GPU while they train, then all 4 GPUs for
@@ -34,7 +38,8 @@
 #     setsid -f nohup bash jobs_an.sh >> logs/jobs_an.log 2>&1 < /dev/null
 set -uo pipefail
 CF=/home/jupyter/cf_runs/cf-513; W=$CF/w32k_p16; L=$W/logs; H=/workspace/cf513; PY=/home/jupyter/rnd/.venv/bin/python3
-B=root@154.7.90.1; P=46047; LABEL=cf-513an; GPUS="${GPUS:-0 1}"
+B=${BOX:-root@154.7.90.1}; P=${PORT:-46047}; LABEL=${LABEL:-cf-513an}; GPUS="${GPUS:-0 1}"; C=$L/claims; mkdir -p "$C"
+SEEDER=$CF/runner/seed_save_to_head_box.py
 STOPS="10 20 40 60 80"
 declare -A TG=() WIN=() LABS=() SHORT=() BUSY=() ENDED=() HEADDONE=() SCORED=() PULLED=()
 declare -A SSHA=() OOM=()
@@ -68,7 +73,7 @@ if [ -n "${QUEUE:-}" ]; then QUEUE=($QUEUE); else
   QUEUE=(); for k in $STOPS; do for run in "${NAMES[@]}"; do QUEUE+=("$run:$k"); done; done
 fi
 O="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=20 -o BatchMode=yes -o LogLevel=ERROR -o ServerAliveInterval=30"
-log() { echo "$(date -u +%FT%TZ) jobs_an: $*"; }
+log() { echo "$(date -u +%FT%TZ) jobs_an ($LABEL): $*"; }
 ev() { echo "$(date -u +%FT%TZ) $*" >> "$L/events.log"; log "EVENT $*"; }
 xb() { timeout "${T:-120}" ssh -n $O -p "$P" "$B" "$@"; }
 for x in ${BUSY_INIT:-}; do BUSY[${x%%=*}]=${x#*=}; done
@@ -90,6 +95,17 @@ in_s3() {  # 0 when the save pair of run $1 at $2k is in S3
   grep -q -E "/ckpt/${1}(_r[0-9]+)?_${2}k_optimizer\.pth$" "$CF/$1/s3_box_record.tsv" 2> /dev/null \
     && grep -q -E "/ckpt/${1}(_r[0-9]+)?_${2}k\.pth$" "$CF/$1/s3_box_record.tsv" 2> /dev/null
 }
+claim() {  # run k: 0 when this box holds the claim of the head (new or its own), 1 when another box holds it
+  if mkdir "$C/head_${1}_${2}k" 2> /dev/null; then echo "$LABEL $(date -u +%FT%TZ)" > "$C/head_${1}_${2}k/box"; return 0; fi
+  [ "$(cut -d' ' -f1 "$C/head_${1}_${2}k/box" 2> /dev/null)" = "$LABEL" ]
+}
+release() { rm -f "$C/head_${1}_${2}k/box"; rmdir "$C/head_${1}_${2}k" 2> /dev/null; }   # run k: a head that did not start
+other_box() {  # run k: another box holds the head: it leaves the queue and its scores count as "other"
+  local q=() x c
+  for x in "${QUEUE[@]}"; do [ "$x" = "$1:$2" ] || q+=("$x"); done; QUEUE=("${q[@]}")
+  for c in ${LABS[$1]}; do SCORED[$1:$2:$c]=other; done
+  log "${SHORT[$1]} ${2}k: the head is on $(cut -d' ' -f1 "$C/head_${1}_${2}k/box" 2> /dev/null): not on this box"
+}
 start_score() {  # gpu run k label
   local g=$1 run=$2 k=$3 c=$4
   xb "cd $H/$run && CUDA_VISIBLE_DEVICES=$g CUDA_DEVICE_ORDER=PCI_BUS_ID setsid -f nohup bash score_one.sh $k $c >> logs/score_loop.log 2>&1 < /dev/null" || return 1
@@ -103,7 +119,12 @@ start_score() {  # gpu run k label
 }
 start_head() {  # gpu run k
   local g=$1 run=$2 k=$3 R=$H/$2 save m e csv final
-  save=$(xb "ls $R/checkpoints/ | grep -E '^${run}(_r[0-9]+)?_${k}k_optimizer\.pth\$' | sort -V | tail -n 1"); save=${save%_optimizer.pth}
+  save=$(xb "ls $R/checkpoints/ 2> /dev/null | grep -E '^${run}(_r[0-9]+)?_${k}k_optimizer\.pth\$' | sort -V | tail -n 1"); save=${save%_optimizer.pth}
+  if [ -z "$save" ] && [ "${SEED:-0}" = 1 ]; then   # a head box: the pair from S3 first
+    log "$run ${k}k: the save pair from S3 to the box (seed_save_to_head_box.py)"
+    timeout 1800 "$PY" "$SEEDER" "$run" "$B" "$P" "$k" >> "$L/seed_${LABEL}.log" 2>&1 || log "$run ${k}k: the seed failed (seed_${LABEL}.log)"
+    save=$(xb "ls $R/checkpoints/ 2> /dev/null | grep -E '^${run}(_r[0-9]+)?_${k}k_optimizer\.pth\$' | sort -V | tail -n 1"); save=${save%_optimizer.pth}
+  fi
   [ -n "$save" ] || { log "$run ${k}k: no whole save on the box: later"; return 1; }
   m=$(T=300 xb "md5sum $R/checkpoints/$save.pth" | cut -c1-32)
   e=$("$PY" -c "import boto3,sys; print(boto3.client('s3', region_name='us-west-2').head_object(Bucket='model.artifacts', Key=sys.argv[1])['ETag'].strip('\"'))" "manual/cf_runs/cf-513/$run/ckpt/$save.pth")
@@ -146,7 +167,9 @@ pick() {  # GPU $1 is free: start the first job
       local q x; q=""
       for x in "${!QUEUE[@]}"; do [ "${QUEUE[$x]}" = "$run:$k" ] && q=$x; done
       [ -n "$q" ] && in_s3 "$run" "$k" || continue
+      claim "$run" "$k" || { other_box "$run" "$k"; return 1; }   # v3: the claims hold for the items of PRIORITY too
       if start_head "$g" "$run" "$k"; then unset "QUEUE[$q]"; QUEUE=("${QUEUE[@]}"); return 0; fi
+      release "$run" "$k"
     else
       [ -n "$(score_sha)" ] || continue
       { [ -n "${HEADDONE[$run:$k]:-}" ] || [ -n "${RLABS[$run:$k]:-}" ]; } && [ -z "${SCORED[$run:$k:$c]:-}" ] || continue
@@ -184,7 +207,9 @@ pick() {  # GPU $1 is free: start the first job
   for j in "${!QUEUE[@]}"; do
     run=${QUEUE[$j]%:*}; k=${QUEUE[$j]#*:}
     in_s3 "$run" "$k" || continue
+    claim "$run" "$k" || { other_box "$run" "$k"; return 1; }
     if start_head "$g" "$run" "$k"; then unset "QUEUE[$j]"; QUEUE=("${QUEUE[@]}"); return 0; fi
+    release "$run" "$k"
   done
   [ -n "$(score_sha)" ] || return 1
   local labs; labs=$(for j in "${RNAMES[@]}"; do echo ${RLABS[$j]}; done | tr ' ' '\n' | awk '!seen[$0]++')
@@ -225,6 +250,9 @@ init_state() {  # a new start: the heads with <k>k.done and the scores with an e
     if [ "$kind" = score ]; then SCORED[$run:$k:$c]=1; else
       q=(); for y in "${QUEUE[@]}"; do [ "$y" = "$run:$k" ] || q+=("$y"); done; QUEUE=("${q[@]}")
     fi
+  done
+  for x in "${QUEUE[@]}"; do   # the claims of the other box at the start
+    [ -s "$C/head_${x%:*}_${x#*:}k/box" ] && [ "$(cut -d' ' -f1 "$C/head_${x%:*}_${x#*:}k/box")" != "$LABEL" ] && other_box "${x%:*}" "${x#*:}"
   done
   log "state from the box: heads done ${!HEADDONE[*]}; scores done or running ${!SCORED[*]}; score pullers started ${!PULLED[*]}"
 }

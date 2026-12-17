@@ -6,7 +6,7 @@
 #   2. the eval folders (summary.txt, all_results.csv, context.txt, score.log, tries) to results/<run>/eval/<k>k/;
 #   3. the head losses CSV (gzip) to results/<run>/heads/;
 #   4. the box logs of the stop (the head log, the 2 sampler files, follow_heads.log, score_loop.log, the row checks) and
-#      the puller logs to results/<run>/logs_cf-513an_<k>k/.
+#      the puller logs to results/<run>/logs_<label of the head box>_<k>k/.
 #   bash record_an.sh <A|B> <k>
 set -euo pipefail
 T=$1; K=$2; CF=/home/jupyter/cf_runs/cf-513; W=$CF/w32k_p16; LABELS="ts ts_c8192 ts_c1024"
@@ -23,9 +23,11 @@ for c in $LABELS; do
 done
 h=$(ls -t "$CF/$RUN"/heads/checkpoints/*_${K}k_resblock*_losses.csv | head -n 1)
 gzip -c "$h" > "$R/heads/$(basename "$h").gz"
-L=$CF/$RUN/logs_box_cf-513an_${K}k; D=$R/logs_cf-513an_${K}k; mkdir -p "$D"
+# The box of the head: the label in its claim (jobs_an.sh v3: cf-513an or the head box cf-513ao).
+LAB=$(cut -d' ' -f1 "$W/logs/claims/head_${RUN}_${K}k/box" 2> /dev/null); LAB=${LAB:-cf-513an}
+L=$CF/$RUN/logs_box_${LAB}_${K}k; D=$R/logs_${LAB}_${K}k; mkdir -p "$D"
 for f in "head_${K}k.log" "head${K}_rows.tsv" follow_heads.log score_loop.log; do [ -e "$L/$f" ] && cp -p "$L/$f" "$D/"; done
 [ -e "$L/head${K}_gpu.csv" ] && gzip -c "$L/head${K}_gpu.csv" > "$D/head${K}_gpu.csv.gz"
 cp -p "$L"/rows_*.txt "$D/" 2> /dev/null || true
 cp -p "$W"/logs/pull_head_${RUN}_${K}k.log "$W"/logs/pull_head_${RUN}_${K}k_head.log "$D/" 2> /dev/null || true
-echo "$RUN ${K}k: $(ls "$D" | wc -l) log files in logs_cf-513an_${K}k; stop_${K}k.md; scores.csv: $(grep -c ",${K},ts" "$R/scores.csv") rows of ${K}k"
+echo "$RUN ${K}k: $(ls "$D" | wc -l) log files in logs_${LAB}_${K}k; stop_${K}k.md; scores.csv: $(grep -c ",${K},ts" "$R/scores.csv") rows of ${K}k"
