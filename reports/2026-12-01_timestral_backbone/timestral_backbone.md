@@ -1,10 +1,12 @@
 # Timestral backbone
 
-At the last step, each of our EMA-ramp runs at window 8,192 is worse than the same-window Timestral run with convolution, beyond both noise thresholds.
+At the last step, each of our width-192 EMA-ramp runs is worse than the same-window Timestral run with convolution, beyond both noise thresholds.
 
 ![](plots/gaps_w8192.png)
 
 ![](plots/scores_p32.png)
+
+## Against Timestral with no convolution
 
 ![](plots/scores_stage2_w8192.png)
 

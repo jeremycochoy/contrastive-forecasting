@@ -1,5 +1,5 @@
-"""GM-MASE and GM-CRPS of our 6 width-192 runs with the Timestral decode against the 2 Timestral runs of the same
-window, and their table.
+"""GM-MASE and GM-CRPS of our 6 width-192 EMA-ramp runs with the Timestral decode against the 2 Timestral runs of
+the same window, and their table.
 
     python3 plot_scores_p32.py   # from reports/2026-12-01_timestral_backbone/scripts/
 
@@ -20,8 +20,9 @@ moirai_cov8h_d2z_conv3. Right column: window 32,768, against moirai_cov8h_d2z_32
 moirai_cov8h_d2z_32k_conv3. The conv3 runs: the commands of the 2 runs with no convolution plus --depthwise-conv 3
 (results/timestral_conv3_commands.txt). Each Timestral line has its own band of one noise threshold: gray for the
 run with no convolution, aqua for the conv3 run. Open markers at 10k: the 10k head of the same run with our decode
-(--decode ours, folder eval/10k/ours_c8192_8090b8a0, the last lines of score.log). The x axis stops at the last
-scored stop.
+(--decode ours, folder eval/10k/ours_c8192_8090b8a0, the last lines of score.log). The y range of each panel comes
+from the filled points and the bands. An open marker above this range is on the top edge, with its value as a label.
+The x axis stops at the last scored stop.
 """
 import re
 from collections import namedtuple
@@ -96,8 +97,8 @@ COLUMNS = [  # (title, our runs, the 2 Timestral runs, the legend title)
     ("window 32,768 · batch 64", W32, (TS32, C32),
      f"Window 32,768 · batch 64 · rows 53 real (covariates) / 2 ARMA / 4 composite / 5 crossfade\n{TS_RULES}"),
 ]
-SHARED = ("Our runs: width 192, 8 heads of 24 · from scratch · EMA ramp 0.99995 to 1 · "
-          "rate: 10k warmup to 1e-3, then linear to 0 at 80k (D2Z)\n"
+SHARED = ("Our runs: width 192, 8 heads of 24 · from scratch · rate: 10k warmup to 1e-3, then linear to 0 at 80k (D2Z)\n"
+          "EMA ramp: the teacher momentum increases linearly from 0.99995 to 1 over the run\n"  # train.py ema_tau_at
           "head trained after the backbone (D2Z 15k) · "
           "B4 score, Timestral decode (mirror average, clamp at 0, quantile cap, full context per pass)\n"
           "value space: the model forecasts the values · positive pair removed: the positive cosine of L_rep is the "
@@ -135,26 +136,36 @@ def last_stop():
 
 def panel(ax, m, runs, tss, last):
     SC.style(ax)
-    x = []
+    x, shown = [], []  # shown: the filled points and the band edges, which set the y range
     for ts in tss:
         t = {k: v for k, v in timestral(ts.stem).items() if k <= last}
         x = sorted(t)
         y = [t[k][m] for k in x]
         noise = NOISE[("mase", "crps")[m]]
+        shown += [v - noise for v in y] + [v + noise for v in y]
         ax.fill_between(x, [v - noise for v in y], [v + noise for v in y], color=ts.tint, alpha=ts.alpha,
                         linewidth=0, label=ts.band, zorder=0)
         ax.plot(x, y, color=ts.hue, marker=ts.marker, markersize=7, linewidth=1.4, linestyle=ts.line, label=ts.name,
                 zorder=2)
-    handles = []
     for i, r in enumerate(runs):  # the first run on top: at 10k, the 2 runs at window 32,768 overlap
         s = ours(r.run, r.decode)
+        shown += [s[k][m] for k in s]
         ax.plot(sorted(s), [s[k][m] for k in sorted(s)], color=r.hue, marker=r.marker, markersize=8.5,
                 linewidth=2.2, label=r.name, zorder=3.1 - 0.05 * i)
+    pad = (max(shown) - min(shown)) * 0.06
+    top = max(shown) + pad
+    ax.set_ylim(min(shown) - pad, top)
+    handles = []
+    for r in runs:
         test = our_decode(r.run)
-        if test:
-            ax.plot([10, 10], [s[10][m], test[m]], color=r.hue, linewidth=0.9, zorder=2.8)
-            handles.append(ax.plot([10], [test[m]], color=r.hue, marker=r.marker, markersize=8.5,
-                                   markerfacecolor="white", markeredgewidth=1.5, linestyle="none", zorder=3.2)[0])
+        if test:  # above the y range: the open marker on the top edge, its value as a label
+            y = min(test[m], top)
+            ax.plot([10, 10], [ours(r.run, r.decode)[10][m], y], color=r.hue, linewidth=0.9, zorder=2.8)
+            handles.append(ax.plot([10], [y], color=r.hue, marker=r.marker, markersize=8.5, markerfacecolor="white",
+                                   markeredgewidth=1.5, linestyle="none", clip_on=False, zorder=3.2)[0])
+            if test[m] > top:
+                ax.annotate(f"{test[m]:.4f}", (10, top), xytext=(9, -3), textcoords="offset points", va="center",
+                            color=r.hue, fontsize=8.5, annotation_clip=False)
     stops = sorted({k for r in runs for k in ours(r.run, r.decode)} | set(x))
     ax.set_xticks(stops, [f"{k}k" for k in stops], fontsize=8.5)
     ax.set_xlim(stops[0] - 4, stops[-1] + 4)
@@ -213,8 +224,8 @@ def table():
 def main():
     last = last_stop()
     fig, axes = plt.subplots(2, 2, figsize=(15.5, 9.3))
-    fig.suptitle("Our width-192 runs with the Timestral decode against the 2 Timestral runs of the same window, "
-                 "context 8,192, all 97 configurations", x=0.01, ha="left", color=SC.INK, fontsize=12)
+    fig.suptitle("Our 6 width-192 EMA-ramp runs with the Timestral decode against the 2 Timestral runs of the same "
+                 "window, context 8,192, all 97 configurations", x=0.01, ha="left", color=SC.INK, fontsize=12)
     opens = {}
     for c, (title, runs, tss, _) in enumerate(COLUMNS):
         for m, (metric, label) in enumerate(SC.METRICS):
@@ -237,7 +248,7 @@ def main():
         if opens[c]:
             items.append(tuple(opens[c]))
             names.append(OPEN)
-        leg = fig.legend(items, names, bbox_to_anchor=(0.01 + 0.5 * c, top - 0.05), title=legend_title, **style)
+        leg = fig.legend(items, names, bbox_to_anchor=(0.01 + 0.5 * c, top - 0.066), title=legend_title, **style)
         leg.get_title().set_color(SC.INK)
     fig.savefig(OUT, dpi=150)
     print("wrote", OUT)

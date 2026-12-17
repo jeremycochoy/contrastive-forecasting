@@ -17,8 +17,8 @@ import plot_scores_p32 as P  # noqa: E402
 import plot_scores_terms as SC  # noqa: E402
 
 OUT = P.EXP / "plots" / "gaps_w8192.png"
-COLUMNS = [(P.C8, "minus moirai_cov8h_d2z_conv3 (value space, convolution of kernel 3)"),
-           (P.TS8, "minus moirai_cov8h_d2z (value space, no convolution)")]
+COLUMNS = [(P.C8, "minus the Timestral run with convolution (moirai_cov8h_d2z_conv3, kernel 3, value space)"),
+           (P.TS8, "minus the Timestral run with no convolution (moirai_cov8h_d2z, value space)")]
 ROWS = ["GM-MASE: ours minus Timestral", "GM-CRPS: ours minus Timestral"]
 
 
@@ -63,7 +63,7 @@ def main():
     handles, labels = axes[0, 0].get_legend_handles_labels()
     handle = dict(zip(labels, handles))
     names = [r.name for r in P.W8] + [P.BAND]
-    leg = fig.legend([handle[n] for n in names], names, loc="upper left", bbox_to_anchor=(0.01, top - 0.055),
+    leg = fig.legend([handle[n] for n in names], names, loc="upper left", bbox_to_anchor=(0.01, top - 0.073),
                      frameon=False, fontsize=8.4, labelcolor=SC.INK, alignment="left", ncols=2)
     leg.get_title().set_color(SC.INK)
     fig.savefig(OUT, dpi=150)

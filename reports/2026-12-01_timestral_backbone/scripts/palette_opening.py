@@ -2,7 +2,9 @@
 hues of the 3 scripts, in OKLab Delta E x 100 (the functions linear and oklab of palette_w4096.py).
 
 Part 2: the hue of the Timestral run with no convolution in each column of plots/scores_p32.png against the other
-hues of the column: our runs, the black line of the conv3 run and the 2 band tints.
+hues of the column: our runs, the black line of the conv3 run and the 2 band tints. Then the pale hue of the second
+stage with no L_rep in plots/scores_l_align.png (opacity 0.35 on white) against the hue of the window-32,768 run with
+no L_rep.
 
     python3 palette_opening.py   # from reports/2026-12-01_timestral_backbone/scripts/
 
@@ -23,10 +25,17 @@ import plot_scores_terms as SC  # noqa: E402
 
 FIXED = "timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k"
 P32 = "timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k"
+STAGE2 = "timestral_w8192_align_cov_rep0_d2z80k"  # the second stage with no L_rep
+W32 = "timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k"  # the window-32,768 run with no L_rep
 
 
 def cvd(a, b):
     return min(PW.delta(a, b, "protan"), PW.delta(a, b, "deutan"))
+
+
+def pale(hue, alpha):
+    """The hue of a line at the opacity alpha on white (the blend of matplotlib, in sRGB)."""
+    return "#" + "".join(f"{round(255 - alpha * (255 - int(hue[i:i + 2], 16))):02x}" for i in (1, 3, 5))
 
 
 def main():
@@ -47,7 +56,8 @@ def main():
     a, b = list(new)
     lines += [f"{a} to {b}: normal {PW.delta(a, b):.1f}, CVD {cvd(a, b):.1f}", "",
               "Part 2: the hue of the Timestral run with no convolution in each column of plots/scores_p32.png "
-              "against the other hues of the column (gray band: ink at opacity 0.10, aqua band: opacity 0.16).", ""]
+              f"against the other hues of the column (gray band: {P.GRAY} at opacity 0.10, aqua band: {P.AQUA} at "
+              "opacity 0.16).", ""]
     name = lambda t: t.stem.removeprefix("timestral_").removesuffix("_terms")
     for title, runs, (ts, *rest), _ in P.COLUMNS:
         column = {r.hue.lower(): r.name.split("\n")[0] for r in runs}
@@ -59,6 +69,13 @@ def main():
         lines += [f"  {o}  normal {PW.delta(ts.hue, o):5.1f}  CVD {cvd(ts.hue, o):5.1f}  {label}"
                   for o, label in sorted(column.items(), key=lambda item: PW.delta(ts.hue, item[0]))]
         lines.append("")
+    stage2, w32 = (next(run[6] for run in L.RUNS if run[0] == r) for r in (STAGE2, W32))
+    light = pale(stage2, L.PALE_ALPHA)
+    lines += [f"plots/scores_l_align.png: the second stage with no L_rep ({stage2}) at opacity {L.PALE_ALPHA} on white "
+              f"is {light}.",
+              f"  {light} to {w32} (the window-32,768 run with no L_rep): normal {PW.delta(light, w32):.1f}, "
+              f"CVD {cvd(light, w32):.1f}",
+              f"  At full opacity, {stage2} to {w32}: normal {PW.delta(stage2, w32):.1f}, CVD {cvd(stage2, w32):.1f}", ""]
     (HERE.parent / "results" / "palette_opening.txt").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 

@@ -21,6 +21,10 @@ The 6 runs of plots/scores_p32.png (the 3 patch-32 runs and the 8 + 8 run at pat
 EMA-ramp runs at window 8,192 of code 3c5e53e4) have the Timestral decode: the decode labels ts (full context) and
 ts_c1024. Their hues and markers are those of plots/scores_p32.png. Each other run has B4 with our decode. The 2
 EMA-ramp runs also have B4 with our decode (the rows b4 and b4_c1024, their official scores): plots/scores_stage2_w8192.png.
+
+The 2 second stages are pale (opacity 0.35), as in plots/scores_stage2_w8192.png. At full opacity, the hue of the second
+stage with no L_rep (#e8890c) is near the hue of the window-32,768 run with no L_rep (#f47230): results/palette_opening.txt,
+part 2.
 """
 import matplotlib
 matplotlib.use("Agg")
@@ -112,6 +116,9 @@ TIMESTRAL = ("timestral_moirai_cov8h_d2z_terms",
 START_LINE = "80k: the save that starts the 2 second stages"
 HORIZONS = "horizons 1 to N: each forecast block in training has a random length of 1 to N patches"
 OTHER_DECODE = "Our other L_align runs: B4 score, our decode."
+# The 2 second stages: pale, as in plot_scores_stage2_w8192.py (PALE_ALPHA).
+PALE_ALPHA = 0.35
+PALE = {"timestral_w8192_align_rep1c_cov_d2z80k", "timestral_w8192_align_cov_rep0_d2z80k"}
 
 
 def scores(file, run, decode):
@@ -131,7 +138,7 @@ def panel(ax, levels, metric, row, baseline):
         face = {"markerfacecolor": "white"} if hollow else {}
         ax.plot(s.stop_k + offset, s[f"gm_{metric}"], color=hue, marker=marker,
                 markersize=5.5 if width < 2 else 6.5, linewidth=width, label=name,
-                zorder=3 if width < 2 else 3.4, **face)
+                alpha=PALE_ALPHA if run in PALE else 1, zorder=3 if width < 2 else 3.4, **face)
     if row == 0:
         ax.plot(baseline.stop_k, baseline[f"gm_{metric}"], color=TIMESTRAL[2], marker=TIMESTRAL[3],
                 markersize=5.5, linewidth=1.5, linestyle=(0, (4, 2)), label=TIMESTRAL[1], zorder=2.5)

@@ -42,7 +42,7 @@ The 17 other series hues: #008a17, #00b894, #0f8b8d, #191919, #1b2a8a, #1f77b4, 
 
 #770000 to #22bbff: normal 48.8, CVD 42.0
 
-Part 2: the hue of the Timestral run with no convolution in each column of plots/scores_p32.png against the other hues of the column (gray band: ink at opacity 0.10, aqua band: opacity 0.16).
+Part 2: the hue of the Timestral run with no convolution in each column of plots/scores_p32.png against the other hues of the column (gray band: #191919 at opacity 0.10, aqua band: #00b894 at opacity 0.16).
 
 #8c564b (moirai_cov8h_d2z, window 8,192 · batch 256):
   #8a7a00  normal  13.2  CVD   9.8  L_align, L_rep 1, positive pair removed · patch 16 · 6 + 6 layers
@@ -57,4 +57,8 @@ Part 2: the hue of the Timestral run with no convolution in each column of plots
   #6a4ce2  normal  23.8  CVD  17.6  L_align, L_rep 1, positive pair removed · patch 32 · 6 + 6 layers
   #f47230  normal  29.1  CVD  12.9  L_align, no L_rep · patch 32 · 6 + 6 layers
   #191919  normal  37.7  CVD  36.2  the line of moirai_cov8h_d2z_32k_conv3 and the gray band
+
+plots/scores_l_align.png: the second stage with no L_rep (#e8890c) at opacity 0.35 on white is #f7d6aa.
+  #f7d6aa to #f47230 (the window-32,768 run with no L_rep): normal 23.1, CVD 19.8
+  At full opacity, #e8890c to #f47230: normal 6.0, CVD 2.2
 
