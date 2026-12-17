@@ -13,9 +13,9 @@ products of series_lse. They also keep the memory of a step small.
 - attention: the time attention (scaled_dot_product_attention with context_mask or dhf_mask of timestral_blocks.py). The
   kept keys of a token are 1 or 2 intervals (Intervals), thus the kernels read no key that the mask drops, and they need
   no mask of [N, S, S] values. The products have the dtype of the layers: bf16 in a training. A head size of 16, 32, 64
-  or 128 runs one program for each head (_attn_fwd). The head size HEADS_D (24: 8 heads at width 192, the runs from
-  cf#513 on) runs one program for a tile of tokens and a group of heads (_heads_fwd): the intervals, the key loop and
-  the kept keys serve all the heads of the group.
+  or 128 runs one program for each head (_attn_fwd). The head sizes HEADS_SIZES (24: 8 heads at width 192, the runs
+  from cf#513 on, and 32: 8 heads at width 256) run one program for a tile of tokens and a group of heads (_heads_fwd):
+  the intervals, the key loop and the kept keys serve all the heads of the group.
 
 The kernels need a CUDA tensor and Triton. On the CPU, the torch code runs.
 """
@@ -404,7 +404,7 @@ if triton is not None:
         tl.store(DK + place, (dk * scale).to(DK.type.element_ty), mask=ok[:, None])
         tl.store(DV + place, dv.to(DV.type.element_ty), mask=ok[:, None])
 
-    # The kernels of all heads (HEADS_D). A program holds the G heads h0 .. h0 + G - 1 of its tokens or keys, as the
+    # The kernels of all heads (HEADS_SIZES). A program holds the G heads h0 .. h0 + G - 1 of its tokens or keys, as the
     # batch axis of 3D tiles [G, tokens, DP]: Triton gives each warp its own heads, and the intervals, the key loop and
     # the kept keys serve the G heads. The tensor cores need a side of a power of 2 of at least 16. Thus each head
     # has DP values in the registers: D values, then DP - D lanes at 0 that read no memory. The scores are in base 2
@@ -552,7 +552,7 @@ def attention_tiles(q):
     return tuple(tuple(side // 2 for side in tile) for tile in (ATTENTION_BLOCK, ATTENTION_KEY_BLOCK))
 
 
-HEADS_D, HEADS_DP = 24, 32       # the head size of the kernels of all heads, and the side of its tiles
+HEADS_SIZES, HEADS_DP = (24, 32), 32   # the head sizes of the kernels of all heads, and the side of their tiles
 # (BM, BN, G, num_warps, num_stages) of _heads_fwd, _heads_dq and _heads_dkdv: the tokens, the keys and the heads of
 # a program, G a power of 2. A count of heads that G does not divide runs groups of gcd(H, G) heads. One head in a
 # program is correct but slow: one warp then holds the whole tile. 4 heads and 4 warps are the fastest at 8 heads of
@@ -567,8 +567,8 @@ LOG2E = 1.4426950408889634
 
 def attention_available(device, head):
     """True when `attention` can run: a GPU, Triton, and a head size of its kernels: a power of 2 (a side of the
-    tiles of _attn_fwd), or HEADS_D."""
-    return triton is not None and (device.type == "cuda" or INTERPRET) and head in (16, 32, 64, 128, HEADS_D)
+    tiles of _attn_fwd), or one of HEADS_SIZES."""
+    return triton is not None and (device.type == "cuda" or INTERPRET) and head in {16, 32, 64, 128, *HEADS_SIZES}
 
 
 def heads_grid(count, tile, N, H, G):
@@ -579,8 +579,8 @@ def heads_grid(count, tile, N, H, G):
 
 
 def heads_forward(q, k, v, start, first, c_end, scale, config=None):
-    """(o, lse) of attention_op with the kernel of all heads (_heads_fwd): lse in base 2. q [N, R, H, HEADS_D], k and v
-    [N, S, H, HEADS_D]. ``config``: (BM, BN, G, num_warps, num_stages), None: HEADS_FWD."""
+    """(o, lse) of attention_op with the kernel of all heads (_heads_fwd): lse in base 2. q [N, R, H, D], k and v
+    [N, S, H, D], D one of HEADS_SIZES. ``config``: (BM, BN, G, num_warps, num_stages), None: HEADS_FWD."""
     (N, R, H, D), S = q.shape, k.shape[1]
     BM, BN, G, warps, stages = config or HEADS_FWD
     grid, G = heads_grid(R, BM, N, H, G)
@@ -621,8 +621,8 @@ def attention_op(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, start: torch
                  c_end: torch.Tensor, reach: torch.Tensor, n_ctx: int, scale: float
                  ) -> tuple[torch.Tensor, torch.Tensor]:
     """(the output of `attention`, the log of the sum of the weights of each token and head: in base 2 at the head
-    size HEADS_D). One operation for torch.compile, with the operation attention_backward for its gradient."""
-    if q.shape[-1] == HEADS_D:
+    sizes HEADS_SIZES). One operation for torch.compile, with the operation attention_backward for its gradient."""
+    if q.shape[-1] in HEADS_SIZES:
         return heads_forward(q, k, v, start, first, c_end, scale)
     (N, R, H, D), S = q.shape, k.shape[1]
     o, lse = torch.empty((N, R, H, D), device=q.device, dtype=q.dtype), torch.empty((N, R, H), device=q.device)
@@ -638,7 +638,7 @@ def attention_backward_op(do: torch.Tensor, q: torch.Tensor, k: torch.Tensor, v:
                           lse: torch.Tensor, n_ctx: int, scale: float
                           ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """The gradients of q, k and v from the gradient `do` of the output."""
-    if q.shape[-1] == HEADS_D:
+    if q.shape[-1] in HEADS_SIZES:
         q, k, v, o, do = (t.contiguous() for t in (q, k, v, o, do))
         dq, delta = heads_dq(q, k, v, start, first, c_end, o, lse, do, scale)
         return (dq, *heads_dkdv(q, k, v, start, first, c_end, reach, lse, do, delta, n_ctx, scale))
