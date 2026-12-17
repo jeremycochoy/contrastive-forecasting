@@ -36,4 +36,4 @@ Over the other 96 configurations at the context 8,192 (GM-MASE / GM-CRPS): EMA r
 
 car_parts/M/short at the context 8,192: CRPS 1.035 (EMA ramp), 0.9978 (EMA fixed). Without it, over 96 configurations: EMA ramp 0.8434 / 0.5851, EMA fixed 0.8380 / 0.5652, difference +0.0053 / +0.0199.
 
-The re-score with the Timestral decode (the order of the orchestrator of about 21:23 UTC on 2026-12-16, cf-513am): the same 80k head, score.py of 8090b8a0 with `--decode timestral`, the folders `ts_8090b8a0` and `ts_c1024_8090b8a0`; GM-MASE / GM-CRPS at 8,192: 0.8205 / 0.5663 (B4: 0.8423 / 0.5853, difference -0.0218 / -0.0190); at 1,024: not yet.
+The re-score with the Timestral decode (the order of the orchestrator of about 21:23 UTC on 2026-12-16, cf-513am): the same 80k head, score.py of 8090b8a0 with `--decode timestral`, the folders `ts_8090b8a0` and `ts_c1024_8090b8a0`; GM-MASE / GM-CRPS at 8,192: 0.8205 / 0.5663 (B4: 0.8423 / 0.5853, difference -0.0218 / -0.0190); at 1,024: 0.8422 / 0.5805 (B4: 0.8575 / 0.5907, difference -0.0153 / -0.0102).

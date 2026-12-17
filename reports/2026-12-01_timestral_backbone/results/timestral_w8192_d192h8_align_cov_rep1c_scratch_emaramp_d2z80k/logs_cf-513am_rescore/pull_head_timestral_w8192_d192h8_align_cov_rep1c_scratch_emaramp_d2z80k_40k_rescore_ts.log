@@ -1,0 +1,7 @@
+2026-12-17T05:06:39Z start: the 40k stop of timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k from cf-513am, a poll each 240 s, score labels 'ts'
+2026-12-17T05:06:55Z poll: head final and its optimizer file in S3: yes, scores of 40k on elisa: 0 of 1, 
+2026-12-17T05:11:11Z poll: head final and its optimizer file in S3: yes, scores of 40k on elisa: 0 of 1, 
+2026-12-17T05:15:28Z poll: head final and its optimizer file in S3: yes, scores of 40k on elisa: 0 of 1, 
+2026-12-17T05:19:48Z 2026-12-17T05:19:48Z 40k ts: the results file on cf-513am has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-17T05:19:48Z poll: head final and its optimizer file in S3: yes, scores of 40k on elisa: 1 of 1, 
+2026-12-17T05:19:48Z end: the stop is complete
