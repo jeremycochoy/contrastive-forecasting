@@ -1,0 +1,6 @@
+2026-12-17T20:15:47Z setup_ap: start
+2026-12-17T20:17:51Z setup_ap: gcc: 2026-12-17T20:16:22Z gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0; seed: 2026-12-17T20:17:51Z seed end (rc 0)
+2026-12-17T20:31:51Z setup_ap: setup_base_box.sh: pip, gift-eval, GIFT-Eval data md5 match, imports
+2026-12-17T20:32:01Z setup_ap: the check folder /workspace/stage2_check
+2026-12-17T20:32:03Z setup_ap: no Hugging Face token in a login shell, the HF cache or /workspace/cf513
+2026-12-17T20:32:03Z setup_ap: end

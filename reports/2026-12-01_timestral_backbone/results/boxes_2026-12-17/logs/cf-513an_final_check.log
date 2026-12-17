@@ -1,0 +1,22 @@
+2026-12-17T21:34:56Z final cf-513an: == timestral_w32768_d192h8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k: the heads of cf-513an: 20 40
+40k: the elisa copy of timestral_w32768_d192h8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k_40k_resblock_final.pth: same md5
+timestral_w32768_d192h8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k: heads of 20 40: COMPLETE
+timestral_w32768_d192h8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k 20k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d192h8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k 40k: 15 files in S3 with the md5 of elisa
+2026-12-17T21:35:50Z final cf-513an: == timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: the heads of cf-513an: 40 80
+80k: the elisa copy of timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k_80k_resblock_final.pth: same md5
+timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: heads of 40 80: COMPLETE
+timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k 40k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k 80k: 15 files in S3 with the md5 of elisa
+2026-12-17T21:36:45Z final cf-513an: == timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k: the heads of cf-513an: 10
+10k: the elisa copy of timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_10k_resblock_final.pth: same md5
+timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k: heads of 10: COMPLETE
+timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k 10k: 15 files in S3 with the md5 of elisa
+2026-12-17T21:37:18Z final cf-513an: timestral_w32768_d192h8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k: S3 record: backbones 0k to 80k each 5k and 1k: missing: none; optimizer files copied: 5k 10k 15k 20k 25k 30k 35k 40k 45k 50k 55k 60k 65k 70k 75k 80k; _final files: 12
+2026-12-17T21:37:18Z final cf-513an: timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: S3 record: backbones 0k to 80k each 5k and 1k: missing: none; optimizer files copied: 5k 10k 15k 20k 25k 30k 35k 40k 45k 50k 55k 60k 65k 70k 75k 80k; _final files: 14
+2026-12-17T21:37:18Z final cf-513an: timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k: S3 record: backbones 0k to 50k each 5k and 1k: missing: none; optimizer files copied: 5k 10k 15k 20k 25k 30k 35k 40k 45k 50k; _final files: 2
+2026-12-17T21:37:23Z final cf-513an: pull of copy_gift.log
+2026-12-17T21:37:31Z final cf-513an: pull of /workspace/cf513: 215 files
+2026-12-17T21:37:35Z final cf-513an: pull of /workspace/stage2_check: 3 files
+2026-12-17T21:37:35Z final cf-513an: our token files deleted, left: 0
+2026-12-17T21:37:37Z final cf-513an: end

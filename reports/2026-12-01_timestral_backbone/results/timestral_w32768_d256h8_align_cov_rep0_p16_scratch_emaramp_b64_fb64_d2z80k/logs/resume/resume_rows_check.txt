@@ -1,0 +1,8 @@
+the resume: first step 50001; steps of cf-513an after the 50k save: 50001 to 50200; common steps: 50001 to 50200 (200)
+hf_rows_consumed: equal at 200 of 200 steps
+synth_rows_consumed: equal at 200 of 200 steps
+mixup_applied: equal at 116 of 200 steps
+ema_tau: equal at 200 of 200 steps
+rep_w: equal at 200 of 200 steps
+loss: relative difference median 1.02e-01, largest 7.65e-01
+FAIL
