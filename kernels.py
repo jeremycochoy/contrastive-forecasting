@@ -12,8 +12,8 @@ products of series_lse. They also keep the memory of a step small.
   knots w are the multiples of one step. Thus one cosine and one sine for each value give those of the 17 knots.
 - attention: the time attention (scaled_dot_product_attention with context_mask or dhf_mask of timestral_blocks.py). The
   kept keys of a token are 1 or 2 intervals (Intervals), thus the kernels read no key that the mask drops, and they need
-  no mask of [N, S, S] values. The products have the dtype of the layers: bf16 in a training. A head size of 16, 32, 64
-  or 128 runs one program for each head (_attn_fwd). The head sizes HEADS_SIZES (24: 8 heads at width 192, the runs
+  no mask of [N, S, S] values. The products have the dtype of the layers: bf16 in a training. A head size of 16, 64 or
+  128 runs one program for each head (_attn_fwd). The head sizes HEADS_SIZES (24: 8 heads at width 192, the runs
   from cf#513 on, and 32: 8 heads at width 256) run one program for a tile of tokens and a group of heads (_heads_fwd):
   the intervals, the key loop and the kept keys serve all the heads of the group.
 
