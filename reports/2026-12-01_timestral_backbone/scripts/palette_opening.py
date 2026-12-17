@@ -6,6 +6,9 @@ hues of the column: our runs, the black line of the conv3 run and the 2 band tin
 stage with no L_rep in plots/scores_l_align.png (opacity 0.35 on white) against the hue of the window-32,768 run with
 no L_rep.
 
+Part 3: the hues of the window-32,768 runs at patch 16 and at width 256 (the runs of 2026-12-17) against the other
+series hues of the 3 scripts and the 2 band tints.
+
     python3 palette_opening.py   # from reports/2026-12-01_timestral_backbone/scripts/
 
 The 3 scripts: plot_scores_p32.py, plot_scores_stage2_w8192.py and plot_scores_l_align.py. The 2 new hues:
@@ -76,6 +79,15 @@ def main():
               f"  {light} to {w32} (the window-32,768 run with no L_rep): normal {PW.delta(light, w32):.1f}, "
               f"CVD {cvd(light, w32):.1f}",
               f"  At full opacity, {stage2} to {w32}: normal {PW.delta(stage2, w32):.1f}, CVD {cvd(stage2, w32):.1f}", ""]
+    lines += ["Part 3: the hues of the window-32,768 runs at patch 16 and at width 256 against the other series hues of "
+              "the 3 scripts and the 2 band tints (the 5 nearest hues of each).", ""]
+    for r in (P.P16, P.W256):
+        rest = sorted({h.lower() for h in hues} - {r.hue.lower()})
+        rows = sorted((PW.delta(r.hue, o), cvd(r.hue, o), o) for o in rest)
+        lines.append(f"{r.hue} ({r.name.split(chr(10))[0]}): the smallest normal Delta E is {rows[0][0]:.1f} "
+                     f"(to {rows[0][2]}). The smallest CVD Delta E is {min(x[1] for x in rows):.1f}.")
+        lines += [f"  {o}  normal {n:5.1f}  CVD {c:5.1f}" for n, c, o in rows[:5]]
+        lines.append("")
     (HERE.parent / "results" / "palette_opening.txt").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 

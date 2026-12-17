@@ -1,17 +1,20 @@
-"""GM-MASE and GM-CRPS of our 6 width-192 EMA-ramp runs with the Timestral decode against the 2 Timestral runs of
-the same window, and their table.
+"""GM-MASE and GM-CRPS of our 8 EMA-ramp runs with the Timestral decode against the 2 Timestral runs of the same
+window, and their tables.
 
     python3 plot_scores_p32.py   # from reports/2026-12-01_timestral_backbone/scripts/
 
-Writes plots/scores_p32.png and prints the table `patch32_runs` of details.json.
+Writes plots/scores_p32.png and prints the tables `patch32_runs` and `w32768_patch16_width256` of details.json.
 
-The 6 runs train from scratch at width 192 with 8 heads of 24, the EMA ramp 0.99995 to 1, D2Z over 80,000
-steps and the rows of the Timestral run of the same window. The 4 runs of code c74fa6a4 (the rules of Timestral
+The 8 runs train from scratch with the EMA ramp 0.99995 to 1, D2Z over 80,000 steps and the rows of the Timestral
+run of the same window. 7 runs have width 192 with 8 heads of 24, and 1 run has width 256 with 8 heads of 32. The 4 runs of code c74fa6a4 (the rules of Timestral
 for the values that are not observed, --late-queries off): the 3 patch-32 runs (--patch 32) and the 8 + 8 run with
 --patch 16. The 2 EMA-ramp runs of code 3c5e53e4 (patch 16, 6 + 6 layers, our rules: forward-filled values are
 real values, each leading 0 is padding): no L_rep, and L_rep 1 with the positive pair removed. Each score: B4 with
 the Timestral decode (score.py of 8090b8a0, --decode timestral), from results/<run>/scores.csv. The 2 EMA-ramp
 runs also have B4 with our decode (the rows b4 and b4_c1024, their official scores): plots/scores_stage2_w8192.png.
+The 2 runs of 2026-12-17 at window 32,768 (results/<run>/start_record.txt): the FLAGS of the window-32,768 run with no
+L_rep with one change each, --patch 16 (code 8090b8a0) or --width 256 (8 heads of 32, code e2c14843: the kernels of
+all heads take the head size 32, and its score.py is that of 8090b8a0). Their stops 40k and 60k have no score yet.
 
 The figure: all 97 configurations at the context of 8,192 values, the only context of the Timestral scores
 (results/timestral_moirai_cov8h_d2z*_terms.csv). The decode labels: ts for the 4 runs at window 8,192,
@@ -50,23 +53,37 @@ TS_RULES = "the rules of Timestral for the values that are not observed"
 # The rules of code 3c5e53e4 (rows 6 and 7 of results/timestral_differences_2026-12-16.md), at the start of the 2 runs
 # of this code (2026-12-16 11:34:10 UTC, results/<run>/start_record.txt).
 OUR_RULES = "our rules: forward-filled values are real values, each leading 0 is padding"
-# The parameters, backbone + head: the backbone from the model line of each start_record.txt (train.py counts no
-# teacher_ parameter), the head from line 1 of each head log (results/<run>/logs_*/head_<k>k.log).
-PARAMS = {16: {6: "6,495,819 + 4,196,320", 8: "8,601,099 + 4,196,320"},
-          32: {6: "6,526,539 + 4,691,584", 8: "8,631,819 + 4,691,584"}}
+# The parameters, backbone + head, by (patch, layers, width): the backbone from the model line of each
+# start_record.txt (train.py counts no teacher_ parameter), the head from line 1 of each head log
+# (results/<run>/logs_*/head_<k>k.log).
+PARAMS = {(16, 6, 192): "6,495,819 + 4,196,320", (16, 8, 192): "8,601,099 + 4,196,320",
+          (32, 6, 192): "6,526,539 + 4,691,584", (32, 8, 192): "8,631,819 + 4,691,584",
+          (32, 6, 256): "11,572,299 + 5,964,864"}
+HEADS = {192: "8 heads of 24", 256: "8 heads of 32"}  # --heads 8 (the FLAGS of results/<run>/run_folder/run.env)
 
 
-def our_name(loss, patch, layers, rules=None):
+def our_name(loss, patch, layers, rules=None, width=192):
     """The legend name of one of our runs: the facts that differ between our lines."""
-    name = f"{loss} · patch {patch} · {layers} + {layers} layers · {PARAMS[patch][layers]} parameters"
+    name = (f"{loss} · patch {patch} · {layers} + {layers} layers · width {width}, {HEADS[width]} · "
+            f"{PARAMS[patch, layers, width]} parameters")
     return f"{name}\n{rules}" if rules else name
 
 
 REP1C, REP0 = "L_align, L_rep 1, positive pair removed", "L_align, no L_rep"
+# The 2 runs of 2026-12-17 (patch 16, width 256): 2 hues of no other series of the 3 score figures of the opening.
+# validate_palette.js of the dataviz skill on the 4 run hues and the hue of moirai_cov8h_d2z_32k (--mode light --pairs
+# all): PASS on the lightness band, the CVD separation (worst 9.7) and the normal-vision floor (worst 16.5). FAIL on the
+# chroma floor of #0f8b8d (the old hue of moirai_cov8h_d2z_32k, a dashed line). Contrast WARN of #f47230 and #e060e8:
+# the legend names each line. The Delta E to the other hues: results/palette_opening.txt (scripts/palette_opening.py).
 W32 = [Run("timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k",
            our_name(REP0, 32, 6), "ts_c8192", "#f47230", "P"),
        Run("timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k",
-           our_name(REP1C, 32, 6), "ts_c8192", "#6a4ce2", "h")]
+           our_name(REP1C, 32, 6), "ts_c8192", "#6a4ce2", "h"),
+       Run("timestral_w32768_d192h8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k",
+           our_name(REP0, 16, 6), "ts_c8192", "#006820", "s"),
+       Run("timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k",
+           our_name(REP0, 32, 6, width=256), "ts_c8192", "#e060e8", "D")]
+P16, W256 = W32[2], W32[3]
 W8 = [Run("timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k",
           our_name(REP1C, 16, 8, TS_RULES), "ts", "#ec4647", "s"),
       Run("timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k",
@@ -125,7 +142,7 @@ def shared(ts_params="parameters"):
     blocks of Timestral), results/timestral_moirai_cov8h_d2z_config.json (patch_size 32, 8 blocks, d_model 192),
     score.py of 8090b8a0 lines 263 to 273 (the quantile cap: cap_forecasts, scale * k), 364 and 365 (the Timestral
     decode)."""
-    return ("Our runs: Timestral layers in 2 stacks (encoder + forecaster) · width 192, 8 heads of 24 · "
+    return ("Our runs: Timestral layers in 2 stacks (encoder + forecaster) · "
             "from scratch · "
             "rate: 10k warmup to 1e-3, then linear to 0 at 80k (D2Z) · random sign flip of each row at each step\n"
             "Teacher of our runs: an EMA teacher with the EMA ramp (the momentum increases linearly from 0.99995 to 1 "
@@ -144,6 +161,7 @@ def shared(ts_params="parameters"):
             "value space: the model forecasts the values · positive pair removed: the positive cosine of L_rep is the "
             "constant 1, with no gradient, thus L_rep pushes the negatives only")
 OPEN = "open marker: the 10k head of the same run, B4 score with our decode"
+FIG_WIDTH = 17.5  # inches: the left legend names (width and heads included) end before the right legend
 
 
 def text_under(fig, top, text):
@@ -228,7 +246,8 @@ def table():
     full = {r.run: ("ts", "32,768" if r in W32 else "8,192") for r in runs}
     names = {W8[0].run: "8 + 8 layers, patch 16, window 8,192", W8[1].run: "EMA-ramp run with L_rep 1 (6 + 6 layers, patch 16, window 8,192)",
              W8[2].run: "EMA-ramp run with no L_rep (6 + 6 layers, patch 16, window 8,192)", W8[3].run: "8 + 8 layers, patch 32, window 8,192",
-             W32[0].run: "No L_rep, window 32,768", W32[1].run: "L_rep 1, window 32,768"}
+             W32[0].run: "No L_rep, window 32,768", W32[1].run: "L_rep 1, window 32,768",
+             P16.run: "No L_rep, window 32,768, patch 16", W256.run: "No L_rep, window 32,768, width 256"}
     rows = ["| Stop | Context | " + " | ".join(names[r.run] for r in runs) + " | moirai_cov8h_d2z | moirai_cov8h_d2z_conv3 "
             "| moirai_cov8h_d2z_32k | moirai_cov8h_d2z_32k_conv3 |",
             "|" + "---|" * (len(runs) + 6)]
@@ -268,10 +287,28 @@ def table():
     return "\n".join(rows)
 
 
+def table_one_change():
+    """The markdown of the table `w32768_patch16_width256` of details.json: the window-32,768 runs at patch 16 and at
+    width 256 against the window-32,768 run with no L_rep (the base: patch 32, width 192), at each stop of the 2 runs,
+    at the 3 contexts (the labels ts, ts_c8192 and ts_c1024 of each scores.csv)."""
+    base = W32[0]
+    pair = lambda v: f"{v[0]:.4f} / {v[1]:.4f}"
+    diff = lambda a, b: f"{a[0] - b[0]:+.4f} / {a[1] - b[1]:+.4f}".replace("-", "\u2212")
+    rows = ["| Stop | Context | No L_rep, window 32,768 (patch 32, width 192) | Patch 16 | Patch 16 minus the base "
+            "| Width 256 | Width 256 minus the base |", "|---|---|---|---|---|---|---|"]
+    stops = sorted(set(ours(P16.run, "ts")) & set(ours(W256.run, "ts")))
+    for k in stops:
+        for context, label in (("32,768", "ts"), ("8,192", "ts_c8192"), ("1,024", "ts_c1024")):
+            b, p16, w256 = (ours(r.run, label)[k] for r in (base, P16, W256))
+            rows.append(f"| {k}k | {context} | {pair(b)} | {pair(p16)} | {diff(p16, b)} | {pair(w256)} | "
+                        f"{diff(w256, b)} |")
+    return "\n".join(rows)
+
+
 def main():
     last = last_stop()
-    fig, axes = plt.subplots(2, 2, figsize=(15.5, 11.6))
-    fig.suptitle("Our 6 width-192 EMA-ramp runs with the Timestral decode against the 2 Timestral runs of the same "
+    fig, axes = plt.subplots(2, 2, figsize=(FIG_WIDTH, 11.6))
+    fig.suptitle("Our 8 EMA-ramp runs with the Timestral decode against the 2 Timestral runs of the same "
                  "window, context 8,192, all 97 configurations", x=0.01, ha="left", color=SC.INK, fontsize=12)
     opens = {}
     for c, (title, runs, tss, _) in enumerate(COLUMNS):
@@ -300,6 +337,8 @@ def main():
     fig.savefig(OUT, dpi=150, bbox_inches="tight", pad_inches=0.15)
     print("wrote", OUT)
     print(table())
+    print()
+    print(table_one_change())
 
 
 if __name__ == "__main__":
