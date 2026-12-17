@@ -6,6 +6,9 @@
     Code e2c14843: its kernels of all heads take the head size 32, and its score.py is that of 8090b8a0.
   - C (run_w32k_C_brief.md): the flags of run 1 with --patch 16, --width 256 and --forecast-block 64 (forecast blocks of 1 to
     64 patches of 16 values: 1,024 values, the block of Timestral 32k). Code e2c14843. The table of C also gives runs A and B.
+  - R (run_w32k_red_brief.md, R32): the flags of red (timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k) with
+    --window 32768 --batch-size 64 --forecast-block 64. Code c74fa6a4, scores 8090b8a0. Its table gives red (at 8,192, the
+    window of red, and at 1,024), runs A and C and the 2 Timestral runs, not run 1 (the brief).
 The references at the same step (the brief, "Records and checks"):
   - the Timestral runs moirai_cov8h_d2z_32k and moirai_cov8h_d2z_32k_conv3 (the line "all 97 configs" of summary.csv of
     score_runs_box of Timestral #25), at the contexts 32,768 (step 80,000 only: the folder -ctx32768) and 8,192.
@@ -36,7 +39,13 @@ RUNS = {
               what="window 32,768, batch 64, 6 encoder and 6 forecaster layers, patch 16, width 256 (8 heads of 32), forecast "
                    "blocks of 1 to 64 patches (1,024 values), from scratch, the EMA ramp, L_rep weight 0; the flags of run 1 with "
                    "`--patch 16 --width 256 --forecast-block 64`"),
+    "R": dict(run="timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k", sha="8090b8a0",
+              what="window 32,768, batch 64, 8 encoder and 8 forecaster layers, patch 16, width 192, forecast blocks of 1 to 64 "
+                   "patches (1,024 values), from scratch, the EMA ramp, L_rep weight 1 with a constant positive; the flags of red "
+                   "`timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k` with `--window 32768 --batch-size 64 "
+                   "--forecast-block 64`"),
 }
+RED = "timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k"
 TS = Path("/home/jupyter/rnd_runs/timestral-reproduction-25/score_runs_box")
 TS_RUNS = {"moirai_cov8h_d2z_32k": "Timestral 32k (moirai_cov8h_d2z_32k)",
            "moirai_cov8h_d2z_32k_conv3": "Timestral 32k conv3 (moirai_cov8h_d2z_32k_conv3)"}
@@ -95,11 +104,16 @@ def main():
     if any(v is None for v in me.values()):
         raise SystemExit(f"{run} {k}k: not all {len(LABELS)} scores are on elisa")
     refs = [(f"{name} at {k}k", {c: timestral(fam, k, c) for c in LABELS}) for fam, name in TS_RUNS.items()]
-    refs.append((f"run 1 (patch 32, width 192) at {k}k", {c: ours(RUN1, LABELS[c], k, SHA1) for c in LABELS}))
+    if a.which == "R":   # run_w32k_red_brief.md: red (its full context is 8,192), runs A and C, and not run 1
+        refs.append((f"red (window 8,192) at {k}k", {32768: None, 8192: ours(RED, "ts", k, SHA1), 1024: ours(RED, "ts_c1024", k, SHA1)}))
+        for key, name in (("A", "run A (patch 16)"), ("C", "run C (w256, p16, block 64)")):
+            refs.append((f"{name} at {k}k", {c: ours(RUNS[key]["run"], LABELS[c], k, RUNS[key]["sha"]) for c in LABELS}))
+    else:
+        refs.append((f"run 1 (patch 32, width 192) at {k}k", {c: ours(RUN1, LABELS[c], k, SHA1) for c in LABELS}))
     if a.which == "C":   # run_w32k_C_brief.md: also runs A and B at the same step
         for key, name in (("A", "run A (patch 16)"), ("B", "run B (width 256)")):
             refs.append((f"{name} at {k}k", {c: ours(RUNS[key]["run"], LABELS[c], k, RUNS[key]["sha"]) for c in LABELS}))
-    what = conf["what"].replace("run 1", f"run 1 `{RUN1}`")
+    what = conf["what"] if a.which == "R" else conf["what"].replace("run 1", f"run 1 `{RUN1}`")
     lines = [f"**{k}k stop** of `{run}` ({what}). 97 configs, GM-MASE / GM-CRPS. Lower is better.", "",
              f"The decodes: this run and run 1, the Timestral decode (score.py of {sha} and of {SHA1}, `--decode timestral`); the Timestral "
              "runs, their own scores (score_runs_box of Timestral #25; the context 32,768 at 80k only).", "",

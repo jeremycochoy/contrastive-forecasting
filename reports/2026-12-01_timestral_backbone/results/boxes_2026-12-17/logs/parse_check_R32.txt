@@ -1,0 +1,1 @@
+timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k: encoder 8 + forecaster 8 layers, patch 16, forecast block 64 patches = 1024 values, width 192, heads 8, window 32768, batch 64, rep_weight 1.0, rep_positive constant, late_queries off

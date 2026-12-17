@@ -1,0 +1,81 @@
+2026-12-17T19:27:38Z 38 2-GPU 5090/PRO 6000 offers; 0 pass
+ price                28705776  m48296  datacenter     RTX PRO 6000 S   Texas, US          3.905 USD/h dl 0.0027 down 16914 rel 0.999 ip 154.59.156.34
+ dl price,down        52015839  m55053  NOT datacenter RTX 5090         Belgium, BE        1.553 USD/h dl 0.0391 down   830 rel 0.998 ip 213.224.31.105
+ down,rel             62356422  m153056 NOT datacenter RTX 5090         Shanghai, CN       1.662 USD/h dl 0.0026 down   582 rel 0.987 ip 218.78.178.54
+2026-12-17T19:29:39Z 36 2-GPU 5090/PRO 6000 offers; 0 pass
+ price                28705776  m48296  datacenter     RTX PRO 6000 S   Texas, US          3.905 USD/h dl 0.0027 down 16914 rel 0.999 ip 154.59.156.34
+ down,rel             62356422  m153056 NOT datacenter RTX 5090         Shanghai, CN       1.662 USD/h dl 0.0026 down   582 rel 0.987 ip 218.78.178.54
+ price,dl price       65224938  m31526  NOT datacenter RTX 5090         Australia, AU      1.829 USD/h dl 0.0195 down  2355 rel 0.998 ip 74.215.176.125
+2026-12-17T19:31:42Z 40 2-GPU 5090/PRO 6000 offers; 0 pass
+ price                65684992  m147118 NOT datacenter RTX 5090         Washington, US     1.873 USD/h dl 0.0002 down  6747 rel 0.995 ip 207.32.164.220
+ price                65323437  m56389  datacenter     RTX PRO 6000 S   Texas, US          3.905 USD/h dl 0.0027 down 14324 rel 0.993 ip 154.59.156.5
+ down,rel             62356422  m153056 NOT datacenter RTX 5090         Shanghai, CN       1.662 USD/h dl 0.0026 down   582 rel 0.987 ip 218.78.178.54
+2026-12-17T19:33:43Z 43 2-GPU 5090/PRO 6000 offers; 0 pass
+ price                65323437  m56389  datacenter     RTX PRO 6000 S   Texas, US          3.905 USD/h dl 0.0027 down 14324 rel 0.993 ip 154.59.156.5
+ down,rel             62356422  m153056 NOT datacenter RTX 5090         Shanghai, CN       1.662 USD/h dl 0.0026 down   582 rel 0.987 ip 218.78.178.54
+ dl price,down        63177988  m150068 NOT datacenter RTX 5090         Taiwan, TW         1.757 USD/h dl 0.0091 down   805 rel 0.996 ip 1.34.56.15
+2026-12-17T19:35:45Z 42 2-GPU 5090/PRO 6000 offers; 0 pass
+ price                65684992  m147118 NOT datacenter RTX 5090         Washington, US     1.849 USD/h dl 0.0002 down  6747 rel 0.995 ip 207.32.164.220
+ price                28705776  m48296  datacenter     RTX PRO 6000 S   Texas, US          3.905 USD/h dl 0.0027 down 16914 rel 0.999 ip 154.59.156.34
+ down,rel             62356422  m153056 NOT datacenter RTX 5090         Shanghai, CN       1.662 USD/h dl 0.0026 down   582 rel 0.987 ip 218.78.178.54
+2026-12-17T19:37:48Z 40 2-GPU 5090/PRO 6000 offers; 0 pass
+ price                65684992  m147118 NOT datacenter RTX 5090         Washington, US     1.849 USD/h dl 0.0002 down  6747 rel 0.995 ip 207.32.164.220
+ price                65323437  m56389  datacenter     RTX PRO 6000 S   Texas, US          3.905 USD/h dl 0.0027 down 14324 rel 0.993 ip 154.59.156.5
+ down,rel             62356422  m153056 NOT datacenter RTX 5090         Shanghai, CN       1.662 USD/h dl 0.0026 down   582 rel 0.987 ip 218.78.178.54
+2026-12-17T19:39:50Z 38 2-GPU 5090/PRO 6000 offers; 0 pass
+ price                65684992  m147118 NOT datacenter RTX 5090         Washington, US     1.849 USD/h dl 0.0002 down  6747 rel 0.995 ip 207.32.164.220
+ price                65021960  m152068 NOT datacenter RTX 5090         British Columbia,  1.955 USD/h dl 0.0027 down  1483 rel 0.997 ip 174.7.170.96
+ price                28705776  m48296  datacenter     RTX PRO 6000 S   Texas, US          3.905 USD/h dl 0.0027 down 16914 rel 0.999 ip 154.59.156.34
+2026-12-17T19:41:52Z 37 2-GPU 5090/PRO 6000 offers; 0 pass
+ price                28705861  m48305  datacenter     RTX PRO 6000 S   Texas, US          3.905 USD/h dl 0.0027 down 18319 rel 0.995 ip 154.59.156.22
+ down,rel             62356422  m153056 NOT datacenter RTX 5090         Shanghai, CN       1.662 USD/h dl 0.0026 down   582 rel 0.987 ip 218.78.178.54
+ dl price,rel         61642428  m158305 NOT datacenter RTX 5090         Wyoming, US        1.678 USD/h dl 0.0187 down  2321 rel 0.995 ip 68.164.57.8
+2026-12-17T19:43:54Z 37 2-GPU 5090/PRO 6000 offers; 0 pass
+ price                33665870  m48282  datacenter     RTX PRO 6000 S   Texas, US          3.905 USD/h dl 0.0027 down 16800 rel 0.999 ip 154.59.156.14
+ down,rel             62356422  m153056 NOT datacenter RTX 5090         Shanghai, CN       1.662 USD/h dl 0.0026 down   582 rel 0.987 ip 218.78.178.54
+ dl price,rel         61642428  m158305 NOT datacenter RTX 5090         Wyoming, US        1.678 USD/h dl 0.0187 down  2321 rel 0.995 ip 68.164.57.8
+2026-12-17T19:45:56Z 35 2-GPU 5090/PRO 6000 offers; 0 pass
+ price                65684992  m147118 NOT datacenter RTX 5090         Washington, US     1.849 USD/h dl 0.0002 down  6747 rel 0.995 ip 207.32.164.220
+ price                65021880  m149883 NOT datacenter RTX 5090         British Columbia,  1.955 USD/h dl 0.0027 down  1576 rel 0.998 ip 174.7.170.96
+ price                33665870  m48282  datacenter     RTX PRO 6000 S   Texas, US          3.905 USD/h dl 0.0027 down 16800 rel 0.999 ip 154.59.156.14
+2026-12-17T19:47:58Z 37 2-GPU 5090/PRO 6000 offers; 0 pass
+ price                65684992  m147118 NOT datacenter RTX 5090         Washington, US     1.849 USD/h dl 0.0002 down  6747 rel 0.995 ip 207.32.164.220
+ price                65021880  m149883 NOT datacenter RTX 5090         British Columbia,  1.955 USD/h dl 0.0027 down  1576 rel 0.998 ip 174.7.170.96
+ price                28705776  m48296  datacenter     RTX PRO 6000 S   Texas, US          3.905 USD/h dl 0.0027 down 16914 rel 0.999 ip 154.59.156.34
+2026-12-17T19:49:59Z 37 2-GPU 5090/PRO 6000 offers; 0 pass
+ price                28705776  m48296  datacenter     RTX PRO 6000 S   Texas, US          3.905 USD/h dl 0.0027 down 16914 rel 0.999 ip 154.59.156.34
+ down,rel             62356422  m153056 NOT datacenter RTX 5090         Shanghai, CN       1.662 USD/h dl 0.0026 down   582 rel 0.987 ip 218.78.178.54
+ dl price,rel         61642428  m158305 NOT datacenter RTX 5090         Wyoming, US        1.678 USD/h dl 0.0187 down  2321 rel 0.995 ip 68.164.57.8
+2026-12-17T19:52:02Z 36 2-GPU 5090/PRO 6000 offers; 0 pass
+ price                28705776  m48296  datacenter     RTX PRO 6000 S   Texas, US          3.905 USD/h dl 0.0027 down 16914 rel 0.999 ip 154.59.156.34
+ down,rel             62356422  m153056 NOT datacenter RTX 5090         Shanghai, CN       1.662 USD/h dl 0.0026 down   582 rel 0.987 ip 218.78.178.54
+ price,dl price       65224931  m31526  NOT datacenter RTX 5090         Australia, AU      1.829 USD/h dl 0.0195 down  2355 rel 0.998 ip 74.215.176.125
+2026-12-17T19:54:04Z 38 2-GPU 5090/PRO 6000 offers; 0 pass
+ price                28705776  m48296  datacenter     RTX PRO 6000 S   Texas, US          3.905 USD/h dl 0.0027 down 16914 rel 0.999 ip 154.59.156.34
+ dl price,down        66321750  m37675  NOT datacenter RTX 5090         Vietnam, VN        1.558 USD/h dl 0.0521 down   617 rel 0.997 ip 116.102.89.6
+ down,rel             62356422  m153056 NOT datacenter RTX 5090         Shanghai, CN       1.662 USD/h dl 0.0026 down   582 rel 0.987 ip 218.78.178.54
+2026-12-17T19:56:05Z 39 2-GPU 5090/PRO 6000 offers; 0 pass
+ price                28705776  m48296  datacenter     RTX PRO 6000 S   Texas, US          3.905 USD/h dl 0.0027 down 16914 rel 0.999 ip 154.59.156.34
+ dl price,down        66321750  m37675  NOT datacenter RTX 5090         Vietnam, VN        1.558 USD/h dl 0.0521 down   617 rel 0.997 ip 116.102.89.6
+ down,rel             62356422  m153056 NOT datacenter RTX 5090         Shanghai, CN       1.662 USD/h dl 0.0026 down   582 rel 0.987 ip 218.78.178.54
+2026-12-17T19:58:07Z 39 2-GPU 5090/PRO 6000 offers; 0 pass
+ price                33665870  m48282  datacenter     RTX PRO 6000 S   Texas, US          3.905 USD/h dl 0.0027 down 16800 rel 0.999 ip 154.59.156.14
+ dl price,down        66321750  m37675  NOT datacenter RTX 5090         Vietnam, VN        1.558 USD/h dl 0.0521 down   617 rel 0.997 ip 116.102.89.6
+ down,rel             62356422  m153056 NOT datacenter RTX 5090         Shanghai, CN       1.662 USD/h dl 0.0026 down   582 rel 0.987 ip 218.78.178.54
+2026-12-17T20:00:10Z 37 2-GPU 5090/PRO 6000 offers; 0 pass
+ price                65021880  m149883 NOT datacenter RTX 5090         British Columbia,  1.902 USD/h dl 0.0027 down  1576 rel 0.998 ip 174.7.170.96
+ price                33665870  m48282  datacenter     RTX PRO 6000 S   Texas, US          3.905 USD/h dl 0.0027 down 16800 rel 0.999 ip 154.59.156.14
+ down,rel             62356422  m153056 NOT datacenter RTX 5090         Shanghai, CN       1.662 USD/h dl 0.0026 down   582 rel 0.987 ip 218.78.178.54
+2026-12-17T20:02:12Z 37 2-GPU 5090/PRO 6000 offers; 0 pass
+ price                28705861  m48305  datacenter     RTX PRO 6000 S   Texas, US          3.905 USD/h dl 0.0027 down 18319 rel 0.995 ip 154.59.156.22
+ down,rel             62356422  m153056 NOT datacenter RTX 5090         Shanghai, CN       1.662 USD/h dl 0.0026 down   582 rel 0.987 ip 218.78.178.54
+ dl price,rel         61642428  m158305 NOT datacenter RTX 5090         Wyoming, US        1.678 USD/h dl 0.0187 down  2321 rel 0.995 ip 68.164.57.8
+2026-12-17T20:04:14Z 37 2-GPU 5090/PRO 6000 offers; 0 pass
+ price                65021880  m149883 NOT datacenter RTX 5090         British Columbia,  1.902 USD/h dl 0.0027 down  1576 rel 0.998 ip 174.7.170.96
+ price                28705861  m48305  datacenter     RTX PRO 6000 S   Texas, US          3.905 USD/h dl 0.0027 down 18319 rel 0.995 ip 154.59.156.22
+ down,rel             62356422  m153056 NOT datacenter RTX 5090         Shanghai, CN       1.662 USD/h dl 0.0026 down   582 rel 0.987 ip 218.78.178.54
+2026-12-17T20:06:16Z 40 2-GPU 5090/PRO 6000 offers; 1 pass
+ PASS                 58660424  m154940 NOT datacenter RTX 5090         Pennsylvania, US   1.662 USD/h dl 0.0026 down  1542 rel 0.997 ip 71.185.123.229
+ price                28705861  m48305  datacenter     RTX PRO 6000 S   Texas, US          3.905 USD/h dl 0.0027 down 18319 rel 0.995 ip 154.59.156.22
+ dl price,rel         61642428  m158305 NOT datacenter RTX 5090         Wyoming, US        1.678 USD/h dl 0.0187 down  2321 rel 0.995 ip 68.164.57.8
+ PASS                 58660424  m154940 NOT datacenter RTX 5090         Pennsylvania, US   1.662 USD/h dl 0.0026 down  1542 rel 0.997 ip 71.185.123.229

@@ -1,0 +1,12 @@
+2026-12-17T20:11:34Z offer 58660424 RTX 5090 x2 1.667 USD/h rel 0.997 dl 0.0026041666666666665, disk 1200 GB
+
+Instance 66480955 ready
+  Hardware: 2x RTX 5090 · 31GB · 107.6 TFLOPS/GPU · Pennsylvania, US
+  SSH: ssh -p 40653 root@71.185.123.229
+  Cost: $1.3347/h (on-demand)
+  Label: cf-513ap
+
+Next:
+  vastrun-exec 66480955 "<command>"  - run a command
+  vastrun-destroy 66480955 cf-513ap   - tear it down
+{'id': 66480955, 'label': 'cf-513ap', 'actual_status': 'running', 'public_ipaddr': '71.185.123.229', 'ports': {'22/tcp': [{'HostIp': '0.0.0.0', 'HostPort': '40653'}, {'HostIp': '::', 'HostPort': '40653'}]}, 'dph_total': 1.6666666666666665, 'disk_space': 1200.0, 'geolocation': 'Pennsylvania, US', 'inet_down': 1542.3, 'gpu_name': 'RTX 5090', 'num_gpus': 2, 'cpu_cores_effective': 32.0, 'cpu_ram': 191808, 'machine_id': 154940, 'driver_version': '615.71.09', 'reliability2': 0.9896511}

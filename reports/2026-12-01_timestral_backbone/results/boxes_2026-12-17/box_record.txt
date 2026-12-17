@@ -59,3 +59,15 @@ cf-513ao, the end
   18:47:35   all heads and scores of cf-513ao ended: A 10k, 60k and 80k, B 10k, 20k and 60k (logs/jobs_ao.log).
   18:48-18:53  the final check (logs/cf-513ao_final_check.log): the heads and the eval folders of its 6 stops COMPLETE in S3,
              the small files in box_archive/cf-513ao_2026-12-17/ on elisa, our token file deleted. Tonk: its 2 bookings retracted.
+
+cf-513ap (vast 66480955, machine 154940, 2x RTX 5090, 32,607 MiB each, Pennsylvania, US, not a datacenter host; the box of R32)
+  The search (run_w32k_red_brief.md): from 19:24 UTC, no offer with 2 RTX 5090 or RTX PRO 6000 passed the checks (one 2x A40 offer
+  passed: not taken, the order of the orchestrator). The user (19:26:20 UTC): "Maybe look for non data center option? very high
+  reliability prosumer?". offers_nondc.py (non-datacenter hosts need a reliability of 0.995 or more) found this offer at 20:06 UTC:
+  1.667 USD/h with a disk of 1,200 GB, reliability 0.997 in the offer (0.990 in the instance record after the rental), 0.0026 USD/GB,
+  1,542 Mbps, 32 CPUs, 187 GB RAM, driver 615.71.09. elisa gets no ping answer from the vast.ai boxes (cf-513an too), thus the SSH
+  check after the rental is the test of the link.
+  20:11:34   rented (rent_cf-513ap_m154940.log).
+  20:15:08   Hub gate PASS: 113.7 MB/s (gate 80 MB/s). The token file /root/.cf513_hf_token (mode 600, the agent account).
+  20:15:32   the copy of GiftEvalPretrain started (copy_gift.sh), about 119 MB/s.
+  20:16-20:19  code_c74fa6a4 and code_8090b8a0: md5 of each tree MATCH.
