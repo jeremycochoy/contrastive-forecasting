@@ -125,7 +125,7 @@ def shared(ts_params="parameters"):
     blocks of Timestral), results/timestral_moirai_cov8h_d2z_config.json (patch_size 32, 8 blocks, d_model 192),
     score.py of 8090b8a0 lines 263 to 273 (the quantile cap: cap_forecasts, scale * k), 364 and 365 (the Timestral
     decode)."""
-    return ("Our runs: the blocks of Timestral in 2 stacks (encoder + forecaster) · width 192, 8 heads of 24 · "
+    return ("Our runs: Timestral layers in 2 stacks (encoder + forecaster) · width 192, 8 heads of 24 · "
             "from scratch · "
             "rate: 10k warmup to 1e-3, then linear to 0 at 80k (D2Z) · random sign flip of each row at each step\n"
             "Teacher of our runs: an EMA teacher with the EMA ramp (the momentum increases linearly from 0.99995 to 1 "
@@ -135,7 +135,7 @@ def shared(ts_params="parameters"):
             "Parameters of our runs: backbone + head · the head trains after the backbone (D2Z 15k)\n"
             "Timestral runs: value space · no teacher, thus no EMA · 1 stack of 8 layers · patch 32 · width 192, 8 heads of 24 · "
             f"{ts_params}: the full model (the head trains with the backbone) ·\n"
-            f"{TS_RULES}: no forward fill, each missing value and the left padding are not observed, a leading 0 is a "
+            f"{TS_RULES}: each missing value and the left padding are not observed (no forward fill), each leading 0 is a "
             "value\n"
             "B4 score, Timestral decode: mirror average (the mean of the forecast of the context and the negated forecast "
             "of the negated context), clamp at 0 (for a context with no negative value),\n"

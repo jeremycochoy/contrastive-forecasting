@@ -105,6 +105,10 @@ KNOWN_DROPS = {
     "contrastive loss run with horizons 1 to 4, and through 100k for the other runs.":
         "round 111, report review 157 item 4: the figure now draws the 2 window 4,096 runs with --context 1024; "
         "the caption now starts 'GM-MASE and GM-CRPS overall and by term, at the context of 1,024 values:'",
+    "| Our best Timestral-5M training (value space, at 166k) | — | — | 0.800 | 0.541 | | |":
+        "report review 167, item 3: no em dash",
+    "| Released Timestral-5M (value space) | — | 8,192 | 0.715 | 0.486 | | |":
+        "report review 167, item 3: no em dash",
 }
 
 # Phrases that a later round renamed in place, applied in this order. An old item that is
