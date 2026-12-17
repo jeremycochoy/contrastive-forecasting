@@ -2,12 +2,19 @@
 the Hub with no token.
 
 The loader is the one of train.main: train.parse_args of the flags of the run, then data.step_rows
-and data.batches with the seed, the position 0, the window and --covariates of the run. The code
-before --window and --covariates has neither argument: the script then leaves them out. The script
+and data.batches with the seed, the position 0, the window, --covariates and the rules of the values
+that are not observed (args.missing) of the run. The code before --window, --covariates or
+args.missing (code bbe02011) does not have the argument: the script then leaves it out. The script
 saves the first batch, and the mixup of that batch (train.mixup with p = 1, and a stub for the label
 embeddings), to a .pt file for data_check_plot.py. It prints the rows of each kind, the labels of
 each kind, the share of the rows that are all 0 and that start with a 0 over --batches batches, the
 time of the first batch, the rate of the next batches and the count of the range reads of the stream.
+
+With the rules of Timestral (args.missing "timestral"), NaN marks each value that is not observed. A
+row is then "all 0" when each of its observed values is 0. The script also prints, for each kind, the
+share of the rows that start with a value that is not observed and the share of the values that are
+not observed. The .pt file keeps args.missing: data_check_plot.py draws the values that are not
+observed in gray.
 
 With --covariates, a batch also has the series id and the role of each row. The script then splits
 the real rows into 3 kinds: the target rows, the past covariate rows (role data.ROLE_PAST_COV) and
@@ -61,7 +68,8 @@ def main():
     rows = data.step_rows(args.batch_size, **shares)
     print(f"flags {' '.join(a.flags[1:] if a.flags[:1] == ['--'] else a.flags)}")
     print(f"mix {args.mix}, batch {args.batch_size}, seed {args.seed}, mixup p {args.mixup_p}: rows of a step {rows}")
-    later = {k: getattr(args, k) for k in ("window", "covariates") if hasattr(args, k)}
+    later = {k: getattr(args, k) for k in ("window", "covariates", "missing") if hasattr(args, k)}
+    missing = getattr(args, "missing", "zeros")
     t0 = time.perf_counter()
     batches = data.batches(args.batch_size, **shares, seed=args.seed, position=0,
                            index=args.data_index, root=args.data_root, channels=args.channels, **later)
@@ -83,21 +91,27 @@ def main():
                 out.append((k, r))
         return out
     parts = split(first)
-    zero = {k: [0, 0, 0] for k, _ in parts}   # rows, all 0, start with a 0
+    # rows, all 0, start with a 0, start with a value that is not observed, values, values not observed
+    zero = {k: [0, 0, 0, 0, 0, 0] for k, _ in parts}
 
     def count(batch):
         for k, r in split(batch):
             part = batch[0][r, :, 0]
+            seen = part.isfinite()
             zero[k][0] += len(r)
-            zero[k][1] += int((part == 0).all(dim=1).sum())
+            zero[k][1] += int(((torch.where(seen, part, 0.0) == 0).all(dim=1) & seen.any(dim=1)).sum())
             zero[k][2] += int((part[:, 0] == 0).sum())
+            zero[k][3] += int((~seen[:, 0]).sum())
+            zero[k][4] += part.numel()
+            zero[k][5] += int((~seen).sum())
     count(first)
     t1 = time.perf_counter()
     for _ in range(a.batches - 1):
         count(next(batches))
     t_rest = time.perf_counter() - t1
     x, freq, seas = first[:3]
-    print(f"batch x {tuple(x.shape)} {x.dtype}, finite {bool(torch.isfinite(x).all())}")
+    print(f"batch x {tuple(x.shape)} {x.dtype}, finite {bool(torch.isfinite(x).all())}, rules of the values that are "
+          f"not observed: {missing}")
     if covariates:
         ids, roles, real = first[3], first[4], rows["real"]
         print(f"series ids {tuple(ids.shape)} {ids.dtype}, roles {tuple(roles.shape)} {roles.dtype} "
@@ -116,8 +130,11 @@ def main():
               f"series of its own")
     for k, r in parts:
         n, f, s = len(r), freq[r], seas[r]
-        total, all0, start0 = zero[k]
+        total, all0, start0, start_nan, values, nan = zero[k]
         rest = f"{all0 / total:.2%} all 0, {start0 / total:.2%} start with a 0" if total else "no row"
+        if total and missing == "timestral":
+            rest += (f", {start_nan / total:.2%} start with a value that is not observed, "
+                     f"{nan / values:.2%} of the values not observed")
         if covariates and k.startswith("real"):
             rest = f"{total:,} rows" + (f", {rest}" if total else "")
         print(f"{k}: {n} rows ({n / args.batch_size:.1%}); frequency ids {sorted(set(f.tolist()))}, "
@@ -139,13 +156,14 @@ def main():
             return torch.tensor(seen["a"])
     torch.randperm, torch.distributions.Beta = recorded_randperm, RecordedBeta
     stub = types.SimpleNamespace(freq_embedding=lambda ids: ids.float()[:, None],
-                                 seasonality_embedding=lambda ids: ids.float()[:, None])
+                                 seasonality_embedding=lambda ids: ids.float()[:, None], missing=missing)
     x_mix = train.mixup(x, freq, seas, stub, 1.0)[0]
     torch.randperm, torch.distributions.Beta = randperm, beta
-    print(f"mixup of the first batch: a = {seen['a']:.3f}, finite {bool(torch.isfinite(x_mix).all())}")
+    print(f"mixup of the first batch: a = {seen['a']:.3f}, finite {bool(torch.isfinite(x_mix).all())}, "
+          f"{float((~x_mix.isfinite()).float().mean()):.2%} of the values not observed")
     out = {"x": x, "freq": freq, "seas": seas, "rows": rows, "kinds": kinds, "x_mix": x_mix,
            "idx": seen["idx"], "a": seen["a"], "mixup_p": args.mixup_p,
-           "flags": a.flags, "batch_size": args.batch_size}
+           "flags": a.flags, "batch_size": args.batch_size, "missing": missing}
     if covariates:
         out.update(series=first[3], role=first[4], parts=[(k, r.tolist()) for k, r in parts])
     torch.save(out, a.out)

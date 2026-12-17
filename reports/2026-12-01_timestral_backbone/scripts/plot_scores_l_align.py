@@ -15,6 +15,10 @@ are at 90k and 160k. The baseline: the Timestral run moirai_cov8h_d2z (value spa
 scratch, D2Z 80k), scored at the context of 8,192 values only
 (results/timestral_moirai_cov8h_d2z_terms.csv). The 2 Timestral-5M levels (context 8,192) are in
 the top panels only. Our scores: results/scores.csv and results/<run>/scores.csv.
+
+The 4 runs of code c74fa6a4 (the 3 patch-32 runs and the patch-16 run of plots/scores_p32.png) have the
+Timestral decode: the decode labels ts (full context) and ts_c1024. Their hues and markers are those of
+plots/scores_p32.png. Each other run has B4 with our decode.
 """
 import matplotlib
 matplotlib.use("Agg")
@@ -34,6 +38,9 @@ EMA_RAMP = "EMA ramp 0.99995 to 1"    # --ema-schedule ramp (the default)
 EMA_FIXED = "EMA fixed at 0.99995"     # --ema-schedule constant
 NO_POSITIVE = "L_rep 1, positive pair removed"  # --rep-weight 1 --rep-positive constant
 D192H8 = "width 192, 8 heads of 24, 6 + 6 layers"
+D192H8_L8 = "width 192, 8 heads of 24, 8 + 8 layers"
+W32K_ROWS = "rows 53 real (covariates) / 2 ARMA / 4 composite / 5 crossfade (moirai_cov8h_d2z shares)"
+TS_DECODE = "Timestral decode"
 W320 = "width 320, 5 heads of 64, 6 + 6 layers"  # train.py _OURS (line 65) and a.heads = a.width // 64 (line 285)
 TS_WIDTH = "width 192, 8 heads of 24, 8 layers"   # results/timestral_moirai_cov8h_d2z_model.txt line 4
 RUNS = [  # (run, scores file, offset of the steps (k), full-context decode, 1,024 decode, legend, hue, marker, hollow, width)
@@ -58,6 +65,23 @@ RUNS = [  # (run, scores file, offset of the steps (k), full-context decode, 1,0
      "timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k/scores.csv", 0, "b4", "b4_c1024",
      f"{EMA_RAMP} · L_align, {NO_POSITIVE} · window 8,192\n{D192H8}\n{D192H8_ROWS}\nfrom scratch · {WARM_D2Z}",
      "#8a7a00", "h", False, 2.2),
+    # The 4 runs of code c74fa6a4: the Timestral decode (decode labels ts and ts_c1024).
+    ("timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k",
+     "timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k/scores.csv", 0, "ts", "ts_c1024",
+     f"{EMA_RAMP} · L_align, no L_rep · window 32,768 · batch 64 · patch 32\n{D192H8}\n{W32K_ROWS}\n"
+     f"from scratch · {WARM_D2Z} · {TS_DECODE}", "#f47230", "P", False, 2.2),
+    ("timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k",
+     "timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k/scores.csv", 0, "ts", "ts_c1024",
+     f"{EMA_RAMP} · L_align, {NO_POSITIVE} · window 32,768 · batch 64 · patch 32\n{D192H8}\n{W32K_ROWS}\n"
+     f"from scratch · {WARM_D2Z} · {TS_DECODE}", "#6a4ce2", "h", False, 2.2),
+    ("timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k",
+     "timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k/scores.csv", 0, "ts", "ts_c1024",
+     f"{EMA_RAMP} · L_align, {NO_POSITIVE} · window 8,192 · patch 32\n{D192H8_L8}\n{D192H8_ROWS}\n"
+     f"from scratch · {WARM_D2Z} · {TS_DECODE}", "#257de0", "o", False, 2.2),
+    ("timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k",
+     "timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k/scores.csv", 0, "ts", "ts_c1024",
+     f"{EMA_RAMP} · L_align, {NO_POSITIVE} · window 8,192 · patch 16\n{D192H8_L8}\n{D192H8_ROWS}\n"
+     f"from scratch · {WARM_D2Z} · {TS_DECODE}", "#ec4647", "s", False, 2.2),
     ("timestral_w8192_align_rep1c_synth", "timestral_w8192_align_rep1c_synth/scores.csv", 0, "b4", "b4_c1024",
      f"{EMA_FIXED} · L_align, {NO_POSITIVE} · window 8,192 · synthetic rows only\n{W320}\n"
      f"from scratch · {WARM_CONST} · its 80k save starts the 2 second stages",
@@ -84,6 +108,7 @@ TIMESTRAL = ("timestral_moirai_cov8h_d2z_terms",
              f"from scratch · {WARM_D2Z} · scored at the context of 8,192 values only", "#8c564b", "D")
 START_LINE = "80k: the save that starts the 2 second stages"
 HORIZONS = "horizons 1 to N: each forecast block in training has a random length of 1 to N patches"
+OTHER_DECODE = "Other runs: B4 score, our decode."
 
 
 def scores(file, run, decode):
@@ -117,7 +142,7 @@ def main():
     levels = pd.read_csv(SC.TIMESTRAL_REFS).set_index(["line", "term", "metric"]).gm.to_dict()
     baseline = pd.read_csv(EXP / "results" / f"{TIMESTRAL[0]}.csv")
     baseline = baseline[baseline.term == "all"].sort_values("stop_k")
-    fig, grid = plt.subplots(3, 2, figsize=(18, 14.2), gridspec_kw={"height_ratios": [1, 1, 0.86]})
+    fig, grid = plt.subplots(3, 2, figsize=(18, 16.0), gridspec_kw={"height_ratios": [1, 1, 1.2]})
     axes, legend_axes = grid[:2], grid[2]
     fig.suptitle("All our L_align runs and the Timestral run at window 8,192, all 97 configurations",
                  x=0.01, ha="left", color=SC.INK, fontsize=12)
@@ -137,9 +162,11 @@ def main():
     left = [i for i, name in enumerate(labels) if not name.startswith(EMA_FIXED) and name != TIMESTRAL[1]
             and name != START_LINE]
     right = [i for i in range(len(labels)) if i not in left]
-    # The last line of the left legend, with no mark: the definition of "horizons 1 to N".
+    # The last 2 lines of the left legend, with no mark: the definition of "horizons 1 to N" and the decode
+    # of the runs with no "Timestral decode" in their name.
     blank = plt.Line2D([], [], linestyle="none")
-    for ax, items in ((legend_axes[0], [(handles[i], labels[i]) for i in left] + [(blank, HORIZONS)]),
+    for ax, items in ((legend_axes[0], [(handles[i], labels[i]) for i in left]
+                       + [(blank, HORIZONS), (blank, OTHER_DECODE)]),
                       (legend_axes[1], [(handles[i], labels[i]) for i in right])):
         ax.legend(*zip(*items), loc="upper left", frameon=False, fontsize=8.3, labelcolor=SC.INK)
     fig.tight_layout(rect=(0, 0, 1, 0.97))

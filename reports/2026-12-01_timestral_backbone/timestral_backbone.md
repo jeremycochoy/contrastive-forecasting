@@ -1,14 +1,12 @@
 # Timestral backbone
 
-At the Timestral width, our L_align runs score worse than the Timestral run at the same window, on both metrics at every stop. At the last stop, each GM-CRPS gap exceeds the noise threshold.
+At 20k, the 8 + 8 run at patch 16 is inside both noise thresholds of the same-window Timestral run. The other width-192 runs have a worse GM-CRPS at each stop, beyond the noise threshold.
+
+![](plots/scores_p32.png)
 
 ![](plots/scores_stage2_w8192.png)
 
 ![](plots/scores_l_align.png)
-
-## Patch 32
-
-![](plots/scores_p32.png)
 
 ## Context 1,024
 
@@ -37,6 +35,8 @@ At the Timestral width, our L_align runs score worse than the Timestral run at t
 ![](plots/scores_synth_only_w8192.png)
 
 ## Data
+
+![](plots/data_check_w32768_p32.png)
 
 ![](plots/data_check_w8192_d192h8.png)
 

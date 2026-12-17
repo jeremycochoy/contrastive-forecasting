@@ -5,13 +5,18 @@ Each kind has 2 lines of 6 panels, spread over the rows of the kind. A kind with
 shows each of its rows once. A mixup panel shows the blended row (dark) and its 2 parents (gray):
 row i and its partner idx[i], with the weight a of the blend. Each panel shows all the values of its
 row, those of the loader, before the sign flip and the normalisation. A title has "(all 0)" when
-each value of its row is 0 (channel 0): after the row number, or at the end of the title of a mixup
-panel, for the blended row.
+each observed value of its row is 0 (channel 0): after the row number, or at the end of the title of a
+mixup panel, for the blended row.
+The .pt file of a run with the rules of Timestral ("missing" "timestral", code bbe02011 on) has NaN for
+each value that is not observed. A gray band marks these values (for a mixup panel: those of the blended
+row), and the title gives their share of the row.
 The .pt file of a run with --covariates has the roles of the rows: the figure then shows the real
 target rows and the past covariate rows as 2 kinds, with the series id of each, so that a reader can
 match a covariate to its target. It does not show the padding rows (no value).
-Output: <out>/data_check.png (the .pt of run 1, window 1,024, no --covariates), or
-<out>/data_check_w8192_d192h8.png (the .pt of --covariates, the loader of the 3 width-192 runs).
+Output: <out>/data_check.png (the .pt of run 1, window 1,024, no --covariates),
+<out>/data_check_w8192_d192h8.png (the .pt of --covariates, the loader of the 3 width-192 runs of the
+second figure of the report), or <out>/data_check_w32768_p32.png (the .pt of --covariates and the rules of
+Timestral, the loader of the 2 window-32,768 runs of code c74fa6a4).
     python3 data_check_plot.py <file.pt> <out folder>
 """
 import sys
@@ -20,14 +25,20 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
 COLUMNS, LINES = 6, 2
-# The figure of each .pt (file name, suptitle). The .pt of --covariates has the roles of the rows.
-FIGURES = {False: ("data_check.png",
-                   "First batch of the window-1,024 loader (L_align, horizons 1 to 4), by row type"),
-           True: ("data_check_w8192_d192h8.png",
-                  "First batch of the loader of the 3 width-192 runs (window 8,192, covariates), by row type")}
+# The figure of each .pt (file name, suptitle), by (the .pt has the roles of the rows (--covariates), the rules
+# of the values that are not observed).
+FIGURES = {(False, "zeros"): ("data_check.png",
+                              "First batch of the window-1,024 loader (L_align, horizons 1 to 4), by row type"),
+           (True, "zeros"): ("data_check_w8192_d192h8.png",
+                             "First batch of the loader of the 3 width-192 runs of the second figure "
+                             "(window 8,192, covariates), by row type"),
+           (True, "timestral"): ("data_check_w32768_p32.png",
+                                 "First batch of the loader of the 2 window-32,768 runs (covariates, the rules of "
+                                 "Timestral), by row type · gray band: not observed")}
 # The categorical slots 1, 8, 7, 2 and 3 of the reference palette. In the order of the lines of the
 # figure, each 2 adjacent kinds pass the CVD and normal-vision checks of the validator (light mode).
 # Slots 1 to 3 also pass on all pairs. Each panel title names its kind, so the color is not the only key.
@@ -35,7 +46,7 @@ HUES = {"real": "#257de0", "real target": "#257de0", "real covariate": "#ec4647"
         "composite": "#f47230", "cross": "#00b894"}
 NAMES = {"real": "real", "real target": "real target", "real covariate": "covariate", "arma": "ARMA",
          "composite": "composite", "cross": "crossfade", "mixup": "mixup"}
-INK, MUTED, PARENT = "#191919", "#666666", "#9c9c9c"
+INK, MUTED, PARENT, UNSEEN = "#191919", "#666666", "#9c9c9c", "#d9d9d9"
 TITLE_BAND = 0.35   # inches above the panels, for the suptitle
 
 
@@ -59,8 +70,25 @@ def panels(d):
 
 
 def flat(values, row):
-    """The mark of a row with each value 0 (channel 0)."""
-    return " (all 0)" if bool((values[row, :, 0] == 0).all()) else ""
+    """The mark of a row with each observed value 0 (channel 0)."""
+    v = values[row, :, 0]
+    seen = v.isfinite()
+    return " (all 0)" if bool(seen.any() and (v[seen] == 0).all()) else ""
+
+
+def unseen(ax, values, row):
+    """A gray band over each run of values that are not observed (NaN, channel 0) of a row. Returns the
+    share of these values in the row as a new line of the title, or "" when each value is observed."""
+    gap = (~values[row, :, 0].isfinite()).numpy().astype(int)
+    if not gap.any():
+        return ""
+    edge = list(np.flatnonzero(np.diff([0, *gap, 0])))
+    spans = [(a, b - a) for a, b in zip(edge[::2], edge[1::2])]
+    ax.broken_barh(spans, (0, 1), transform=ax.get_xaxis_transform(), facecolor=UNSEEN, edgecolor="none",
+                   zorder=0)
+    share = 100 * gap.mean()
+    text = "< 0.1" if share < 0.1 else "> 99.9" if share > 99.9 else f"{share:.1f}"
+    return f"\n{text} % not observed"
 
 
 def draw(d, path, suptitle):
@@ -80,12 +108,13 @@ def draw(d, path, suptitle):
             ax.plot(t, x[row, :, 0].numpy(), color=PARENT, lw=0.8)
             ax.plot(t, x[j, :, 0].numpy(), color=PARENT, lw=0.8, ls="--")
             ax.plot(t, xm[row, :, 0].numpy(), color=INK, lw=1.0)
-            title = f"mixup, row {row} + row {j} (a {a:.2f}){flat(xm, row)}"
+            title = f"mixup, row {row} + row {j} (a {a:.2f}){flat(xm, row)}{unseen(ax, xm, row)}"
         else:
             ax.plot(t, x[row, :, 0].numpy(), color=HUES[kind], lw=1.0)
             series = f", series {int(d['series'][row])}" if kind.startswith("real ") else ""
             title = (f"{NAMES[kind]}, row {row}{flat(x, row)}{series}\n"
-                     f"frequency id {int(d['freq'][row])}, seasonality id {int(d['seas'][row])}")
+                     f"frequency id {int(d['freq'][row])}, seasonality id {int(d['seas'][row])}"
+                     f"{unseen(ax, x, row)}")
         ax.set_title(title, fontsize=8, color=INK, loc="left")
         ax.tick_params(labelsize=7, colors=MUTED)
         ax.grid(color="#e6e6e6", lw=0.5)
@@ -103,7 +132,7 @@ def draw(d, path, suptitle):
 
 def main():
     d = torch.load(sys.argv[1], weights_only=False)
-    name, suptitle = FIGURES[d.get("role") is not None]
+    name, suptitle = FIGURES[(d.get("role") is not None, d.get("missing", "zeros"))]
     draw(d, Path(sys.argv[2]) / name, suptitle)
 
 
