@@ -86,7 +86,8 @@ KNOWN_DROPS = {
     "In the 2 panels of all 97 configurations, 2 bands extend one noise threshold (0.0186 GM-MASE, 0.0105 GM-CRPS) "
     "above and below the 4 / 1 / 1 line and the line of our best Timestral-5M training (`results/score_table.txt`).":
         "round 110, text review 182 item 6: the caption now says 'above and below the line of the 4 / 1 / 1 run "
-        "and the line of our best Timestral-5M training'",
+        "and the line of', then (round 119, report review 165 item 3) 'the Timestral-5M training on the composite mix "
+        "with cooldown, 166k steps'",
     "Weighted parts of the training loss for the window 1,024 runs (top, to 100k) and the window 4,096 runs "
     "(bottom, to 80k), with a line at the code switch.":
         "round 110, report review 156 item 2: the figure has no line at the code switch (an operational event); "
@@ -110,10 +111,19 @@ RENAMES = [
 ]
 RENAME_REASON = ("round 109, report review 155 item 7: one name for timestral_w4096_tau03, "
                  "'Contrastive loss 4 / 1 / 1, tau 0.3' (in sentences: 'the 4 / 1 / 1 run')")
+# Round 119, report review 165 item 3: the level line of composite_lr1e-3_cool20-step166000 has its provenance as its
+# name, with no "best". 3 Timestral-5M trainings of plots/scores_p32.png score lower at 80k.
+RENAMES_166K = [("our best Timestral-5M training",
+                 "the Timestral-5M training on the composite mix with cooldown, 166k steps"),
+                ("Our best Timestral-5M training (value space, at 166k)",
+                 "Timestral-5M, composite mix with cooldown, 166k steps (value space)")]
+RENAME_166K_REASON = ("round 119, report review 165 item 3: 'our best Timestral-5M training' is now 'the Timestral-5M "
+                      "training on the composite mix with cooldown, 166k steps' (in a table row: 'Timestral-5M, "
+                      "composite mix with cooldown, 166k steps (value space)')")
 
 
-def renamed(item):
-    for old, new in RENAMES:
+def renamed(item, renames=RENAMES):
+    for old, new in renames:
         item = item.replace(old, new)
     return item
 
@@ -184,6 +194,12 @@ def main():
             new = norm(renamed(item))
             if new != key and any(new in text for text in corpus):
                 lines_renamed.append(f"[RENAMED, reason: {RENAME_REASON}] ({kind}) {item}")
+                continue
+            both = norm(renamed(renamed(item), RENAMES_166K))
+            if both != key and any(both in text for text in corpus):
+                reason = RENAME_166K_REASON if both == norm(renamed(item, RENAMES_166K)) else (
+                    f"{RENAME_REASON}, then {RENAME_166K_REASON}")
+                lines_renamed.append(f"[RENAMED, reason: {reason}] ({kind}) {item}")
                 continue
             missing.append((kind, item))
 

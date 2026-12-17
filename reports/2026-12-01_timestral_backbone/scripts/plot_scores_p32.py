@@ -21,7 +21,8 @@ moirai_cov8h_d2z_32k_conv3. The conv3 runs: the commands of the 2 runs with no c
 (results/timestral_conv3_commands.txt). Each Timestral line has its own band of one noise threshold: gray for the
 run with no convolution, aqua for the conv3 run. Open markers at 10k: the 10k head of the same run with our decode
 (--decode ours, folder eval/10k/ours_c8192_8090b8a0, the last lines of score.log). The y range of each panel comes
-from the filled points and the bands. An open marker above this range is on the top edge, with its value as a label.
+from the filled points and the bands. An open marker with a value above this range is on the top edge, with the value
+as a label.
 The x axis stops at the last scored stop.
 """
 import re
@@ -46,21 +47,34 @@ Run = namedtuple("Run", "run name decode hue marker")
 # navy (outside the lightness band of the validator, far from #22bbff in lightness) and olive (slot 8 and olive: a CVD
 # WARN, deutan 6.9). Thus each run of the left column also has its own marker.
 TS_RULES = "the rules of Timestral for the values that are not observed"
-OUR_RULES = "our rules: forward-filled values are real values, each leading 0 is padding"
+# The rules of code 3c5e53e4 (rows 6 and 7 of results/timestral_differences_2026-12-16.md), at the start of the 2 runs
+# of this code (2026-12-16 11:34:10 UTC, results/<run>/start_record.txt).
+OUR_RULES = "our rules at the run start (2026-12-16 11:34 UTC): forward-filled values are real values, each leading 0 is padding"
+# The parameters, backbone + head: the backbone from the model line of each start_record.txt (train.py counts no
+# teacher_ parameter), the head from line 1 of each head log (results/<run>/logs_*/head_<k>k.log).
+PARAMS = {16: {6: "6,495,819 + 4,196,320", 8: "8,601,099 + 4,196,320"},
+          32: {6: "6,526,539 + 4,691,584", 8: "8,631,819 + 4,691,584"}}
+
+
+def our_name(loss, patch, layers, rules=None):
+    """The legend name of one of our runs: the facts that differ between our lines."""
+    name = f"{loss} · patch {patch} · {layers} + {layers} layers · {PARAMS[patch][layers]} parameters"
+    return f"{name}\n{rules}" if rules else name
+
+
+REP1C, REP0 = "L_align, L_rep 1, positive pair removed", "L_align, no L_rep"
 W32 = [Run("timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k",
-           "L_align, no L_rep · patch 32 · 6 + 6 layers", "ts_c8192", "#f47230", "P"),
+           our_name(REP0, 32, 6), "ts_c8192", "#f47230", "P"),
        Run("timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k",
-           "L_align, L_rep 1, positive pair removed · patch 32 · 6 + 6 layers", "ts_c8192", "#6a4ce2", "h")]
+           our_name(REP1C, 32, 6), "ts_c8192", "#6a4ce2", "h")]
 W8 = [Run("timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k",
-          f"L_align, L_rep 1, positive pair removed · patch 16 · 8 + 8 layers (encoder + forecaster)\n{TS_RULES}", "ts",
-          "#ec4647", "s"),
+          our_name(REP1C, 16, 8, TS_RULES), "ts", "#ec4647", "s"),
       Run("timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k",
-          f"L_align, L_rep 1, positive pair removed · patch 16 · 6 + 6 layers\n{OUR_RULES}", "ts", "#8a7a00", "h"),
+          our_name(REP1C, 16, 6, OUR_RULES), "ts", "#8a7a00", "h"),
       Run("timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k",
-          f"L_align, no L_rep · patch 16 · 6 + 6 layers\n{OUR_RULES}", "ts", "#1b2a8a", "P"),
+          our_name(REP0, 16, 6, OUR_RULES), "ts", "#1b2a8a", "P"),
       Run("timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k",
-          f"L_align, L_rep 1, positive pair removed · patch 32 · 8 + 8 layers (encoder + forecaster)\n{TS_RULES}", "ts",
-          "#22bbff", "o")]
+          our_name(REP1C, 32, 8, TS_RULES), "ts", "#22bbff", "o")]
 # The EMA-ramp run of the same loss at patch 16 and window 8,192 (B4 with our decode): the base of each run.
 BASES = {"timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k":
          "timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k",
@@ -79,17 +93,21 @@ BAND = ("± noise threshold: the largest score gap between 2 seeds\n"
         "of our width-320 backbone at the stops 50k to 166k")
 NO_CONV, CONV3 = (0, (4, 2)), (0, (1, 1.6))
 GRAY, AQUA = SC.INK, "#00b894"
+# The parameters of a Timestral run (the full model): 5,208,960 with no convolution (the Model entry of
+# timestral-reproduction-25, results/timestral_moirai_cov8h_d2z_model.txt line 4), 5,213,568 with --depthwise-conv 3
+# (results/timestral_conv3_commands.txt lines 7 and 22).
+TS_PARAMS = {"none": "5,208,960", "conv3": "5,213,568"}
 TS8 = Timestral("timestral_moirai_cov8h_d2z_terms",
-                "Timestral moirai_cov8h_d2z (value space) · 8 layers · no convolution", "D", NO_CONV, GRAY, 0.10,
+                f"Timestral moirai_cov8h_d2z · no convolution · {TS_PARAMS['none']} parameters", "D", NO_CONV, GRAY, 0.10,
                 f"moirai_cov8h_d2z {BAND}", "#8c564b")
 C8 = Timestral("timestral_moirai_cov8h_d2z_conv3_terms",
-               "Timestral moirai_cov8h_d2z_conv3 (value space) · 8 layers · convolution of kernel 3", "v", CONV3,
+               f"Timestral moirai_cov8h_d2z_conv3 · convolution of kernel 3 · {TS_PARAMS['conv3']} parameters", "v", CONV3,
                AQUA, 0.16, "moirai_cov8h_d2z_conv3 ± noise threshold", SC.INK)
 TS32 = Timestral("timestral_moirai_cov8h_d2z_32k_terms",
-                 "Timestral moirai_cov8h_d2z_32k (value space) · 8 layers · no convolution", "^", NO_CONV, GRAY, 0.10,
+                 f"Timestral moirai_cov8h_d2z_32k · no convolution · {TS_PARAMS['none']} parameters", "^", NO_CONV, GRAY, 0.10,
                  f"moirai_cov8h_d2z_32k {BAND}", "#0f8b8d")
 C32 = Timestral("timestral_moirai_cov8h_d2z_32k_conv3_terms",
-                "Timestral moirai_cov8h_d2z_32k_conv3 (value space) · 8 layers · convolution of kernel 3", "v", CONV3,
+                f"Timestral moirai_cov8h_d2z_32k_conv3 · convolution of kernel 3 · {TS_PARAMS['conv3']} parameters", "v", CONV3,
                 AQUA, 0.16, "moirai_cov8h_d2z_32k_conv3 ± noise threshold", SC.INK)
 COLUMNS = [  # (title, our runs, the 2 Timestral runs, the legend title)
     ("window 8,192 · batch 256", W8, (TS8, C8),
@@ -97,13 +115,36 @@ COLUMNS = [  # (title, our runs, the 2 Timestral runs, the legend title)
     ("window 32,768 · batch 64", W32, (TS32, C32),
      f"Window 32,768 · batch 64 · rows 53 real (covariates) / 2 ARMA / 4 composite / 5 crossfade\n{TS_RULES}"),
 ]
-SHARED = ("Our runs: width 192, 8 heads of 24 · from scratch · rate: 10k warmup to 1e-3, then linear to 0 at 80k (D2Z)\n"
-          "EMA ramp: the teacher momentum increases linearly from 0.99995 to 1 over the run\n"  # train.py ema_tau_at
-          "head trained after the backbone (D2Z 15k) · "
-          "B4 score, Timestral decode (mirror average, clamp at 0, quantile cap, full context per pass)\n"
-          "value space: the model forecasts the values · positive pair removed: the positive cosine of L_rep is the "
-          "constant 1, with no gradient, thus L_rep pushes the negatives only")
+
+
+def shared(ts_params="parameters"):
+    """The text under a figure: the facts that all our runs share, then the facts that all the Timestral runs share.
+    Sources: results/<run>/start_record.txt and run_folder/run.env (the teacher ramp, the rate, the head), rows 3, 4,
+    5, 12 and 13 of results/timestral_differences_2026-12-16.md (the layers, the convolution, the random sign flip, the
+    head and the teacher), results/timestral_moirai_cov8h_d2z_config.json (patch_size 32, 8 blocks, d_model 192),
+    score.py of 8090b8a0 lines 263 to 267, 364 and 365 (the Timestral decode)."""
+    return ("Our runs: width 192, 8 heads of 24 · layers: encoder + forecaster · from scratch · "
+            "rate: 10k warmup to 1e-3, then linear to 0 at 80k (D2Z) · random sign flip of each row at each step\n"
+            "Teacher of our runs: an EMA teacher, with the EMA ramp: its momentum increases linearly from 0.99995 to 1 "
+            "over the run\n"
+            "Convolution: our runs have the depthwise causal convolution of kernel 3 before the time attention of each "
+            "layer, the same as the 2 Timestral runs with convolution\n"
+            "Parameters of our runs: backbone + head · the head trains after the backbone (D2Z 15k)\n"
+            "Timestral runs: value space · no teacher, thus no EMA · 1 stack of 8 layers · patch 32 · width 192, 8 heads of 24 · "
+            f"{ts_params}: the full model (the head trains with the backbone) · {TS_RULES}\n"
+            "B4 score, Timestral decode: mirror average (the mean of the forecast and the negated forecast of the negated "
+            "context), clamp at 0 (for a context with no negative value),\n"
+            "quantile cap (each quantile within 10,000 scales of the observed range), full context per pass\n"
+            "value space: the model forecasts the values · positive pair removed: the positive cosine of L_rep is the "
+            "constant 1, with no gradient, thus L_rep pushes the negatives only")
 OPEN = "open marker: the 10k head of the same run, B4 score with our decode"
+
+
+def text_under(fig, top, text):
+    """Write the text under the panels (from the height top, a figure fraction). Return the height of its lower edge."""
+    t = fig.text(0.01, top - 0.005, text, ha="left", va="top", color=SC.INK, fontsize=8.6)
+    fig.canvas.draw()
+    return t.get_window_extent().transformed(fig.transFigure.inverted()).y0
 NOISE = SC.NOISE
 
 
@@ -223,7 +264,7 @@ def table():
 
 def main():
     last = last_stop()
-    fig, axes = plt.subplots(2, 2, figsize=(15.5, 9.3))
+    fig, axes = plt.subplots(2, 2, figsize=(15.5, 11.6))
     fig.suptitle("Our 6 width-192 EMA-ramp runs with the Timestral decode against the 2 Timestral runs of the same "
                  "window, context 8,192, all 97 configurations", x=0.01, ha="left", color=SC.INK, fontsize=12)
     opens = {}
@@ -235,9 +276,9 @@ def main():
             ax.set_ylabel(f"{label}, lower is better", color=SC.INK2, fontsize=9)
             if m == 1:
                 ax.set_xlabel("Step of the D2Z run", color=SC.INK2, fontsize=9)
-    top = 0.36  # the panels end above this height (figure fraction)
+    top = 0.47  # the panels end above this height (figure fraction)
     fig.tight_layout(rect=(0, top, 1, 0.97))
-    fig.text(0.01, top - 0.005, SHARED, ha="left", va="top", color=SC.INK, fontsize=8.6)
+    below = text_under(fig, top, shared())
     style = dict(loc="upper left", frameon=False, fontsize=8.4, labelcolor=SC.INK, title_fontsize=8.6,
                  alignment="left", handler_map={tuple: HandlerTuple(ndivide=None)})
     for c, (_, runs, tss, legend_title) in enumerate(COLUMNS):
@@ -248,9 +289,9 @@ def main():
         if opens[c]:
             items.append(tuple(opens[c]))
             names.append(OPEN)
-        leg = fig.legend(items, names, bbox_to_anchor=(0.01 + 0.5 * c, top - 0.066), title=legend_title, **style)
+        leg = fig.legend(items, names, bbox_to_anchor=(0.01 + 0.5 * c, below - 0.008), title=legend_title, **style)
         leg.get_title().set_color(SC.INK)
-    fig.savefig(OUT, dpi=150)
+    fig.savefig(OUT, dpi=150, bbox_inches="tight", pad_inches=0.15)
     print("wrote", OUT)
     print(table())
 

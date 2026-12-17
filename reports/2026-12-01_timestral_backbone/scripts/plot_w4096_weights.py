@@ -10,8 +10,8 @@ Each run is named by its weights: contrastive loss / SIGReg on e / SIGReg on h.
    results/timestral_refs.csv. The scores come from results/scores.csv, and from
    results/<run>/scores.csv for the other runs. The figure omits runs without scores.
    In the panels of all 97 configurations, a band of +/- the noise threshold (0.0186 GM-MASE,
-   0.0105 GM-CRPS) surrounds the line of the 4 / 1 / 1 run, and another band surrounds the line of our
-   best Timestral-5M training. The noise thresholds are for the scores of all 97
+   0.0105 GM-CRPS) surrounds the line of the 4 / 1 / 1 run, and another band surrounds the line of
+   the Timestral-5M training on the composite mix with cooldown, 166k steps. The noise thresholds are for the scores of all 97
    configurations, so the term panels have no band. The y limits of each panel come from
    the other lines and bands: the no-teacher run (scores above the scale) appears as its
    marker on the top edge, with its value as a label, and keeps its legend row. Below the legend, 2 lines
@@ -108,7 +108,7 @@ NO_TEACHER = "20 / 0.025 / 0.25, tau 2.5, no teacher"
 # a higher zorder keeps its octagon visible.
 COVARIATES = "L_align, horizons 1 to 32, window 4,096,\ncovariates, L_rep 1, positive pair removed" + RAMP
 BAND = "Contrastive loss 4 / 1 / 1, tau 0.3 ± noise threshold"
-BEST_BAND = "Our best Timestral-5M training ± noise threshold"
+BEST_BAND = "Timestral-5M, composite mix with cooldown, 166k steps\n± noise threshold"
 
 
 def times(w, name):
@@ -218,7 +218,7 @@ def scores_figure():
     runs = score_runs()
     stops = sorted({int(k) for s, _, _, _ in runs for k in s.stop_k})
     fig, axes = plt.subplots(2, 4, figsize=(21.5, 8.8))
-    fig.suptitle("Scores at window 4,096 with the full context, by weights (contrastive / SIGReg e / SIGReg h)",
+    fig.suptitle("Scores of our width-320 runs at window 4,096 with the full context, by weights (contrastive / SIGReg e / SIGReg h)",
                  x=0.01, ha="left", color=SC.INK, fontsize=12.5)
     for r, (metric, label) in enumerate(METRICS):
         for c, (term, term_label) in enumerate(SC.TERMS):

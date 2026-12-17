@@ -2,11 +2,13 @@
 
 At the last step, each of our width-192 EMA-ramp runs is worse than the same-window Timestral run with convolution, beyond both noise thresholds.
 
-![](plots/gaps_w8192.png)
+![](plots/gaps_conv3.png)
 
 ![](plots/scores_p32.png)
 
 ## Against Timestral with no convolution
+
+![](plots/gaps_noconv.png)
 
 ![](plots/scores_stage2_w8192.png)
 

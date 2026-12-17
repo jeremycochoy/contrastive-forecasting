@@ -13,8 +13,8 @@ of #513 use the B4 decode, the decode of the references. Horizons 1 to 4: the qu
 (stopped runs). Horizons 1 to 8: the query tokens in blocks of 1 to 8 patches (round 3). Horizons 1 to 32, window 4,096:
 the same design on rows of 4,096 values, in blocks of 1 to 32 patches (round 4, the full context, decode b4). The scores
 with --context 1024 stay in results/scores.csv as decode b4_c1024. The 2 horizontal lines come from
-results/timestral_refs.csv: the released Timestral-5M and our best Timestral-5M training (the composite
-run with its cooldown, at 166k), both scored in value space with the same seasonal naive.
+results/timestral_refs.csv: the released Timestral-5M and the Timestral-5M training on the composite mix with cooldown, 166k steps
+(results/timestral_refs.csv: composite_lr1e-3_cool20-step166000), both scored in value space with the same seasonal naive.
 
 The per-term scores of the references come from their per-configuration scores over the seasonal
 naive, as summary() of score.py computes them. The script checks that the 97-configuration values
@@ -38,7 +38,7 @@ NAIVE = REPO / "paper" / "data" / "gift_eval" / "seasonal_naive.csv"
 TIMESTRAL_REFS = EXP / "results" / "timestral_refs.csv"
 LEVELS = [  # (key, legend name, hue): the horizontal lines
     ("released", "Released Timestral-5M", "#191919"),
-    ("best", "Our best Timestral-5M training\n(value space: forecasts the values)", "#257de0"),
+    ("best", "Timestral-5M, composite mix with cooldown, 166k steps\n(value space: forecasts the values)", "#257de0"),
 ]
 NOISE = {"mase": 0.0186, "crps": 0.0105}  # the training-noise thresholds of the score table
 BAND = "dark green ± noise threshold"  # around the dark green line, in the "all 97 configurations" panels only
@@ -168,7 +168,7 @@ def main():
     pd.DataFrame(rows, columns=["line", "term", "metric", "stop_k", "gm", "context", "score_code"]).round(6).to_csv(
         EXP / "results" / "scores_by_term.csv", index=False)
     fig, axes = plt.subplots(2, 4, figsize=(18.6, 7.6))
-    fig.suptitle("Scores at the context of 1,024 values: the Timestral backbone against our backbone", x=0.01,
+    fig.suptitle("Scores at the context of 1,024 values: the Timestral backbone against our backbone, both at width 320", x=0.01,
                  ha="left", color=INK, fontsize=12)
     for r, (metric, label) in enumerate(METRICS):
         for c, (term, term_label) in enumerate(TERMS):

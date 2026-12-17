@@ -17,7 +17,7 @@ x = 82: the 80k save of the second stage with no L_rep, scored with a D2Z 15k he
 Green X marks: phase 2 of the EMA-fixed width-192 run at its own steps 10,000 and 80,000 (window 32,768, batch 64,
 from the 80k save of the EMA-fixed width-192 run, head D2Z 15k on 256 rows of 32,768 values), scored at the context
 of 8,192 values (results/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/scores.csv).
-Flat levels: the released Timestral-5M and our best Timestral-5M training
+Flat levels: the released Timestral-5M and the Timestral-5M training on the composite mix with cooldown, 166k steps
 (results/timestral_refs.csv). In each panel, a shaded band extends one noise threshold above and
 below the moirai_cov8h_d2z line. Open circles in the GM-CRPS panel: at 5 points of our runs, the GM-CRPS
 without the configuration that the stop file names (the largest CRPS ratio, or car_parts/M/short), with a
