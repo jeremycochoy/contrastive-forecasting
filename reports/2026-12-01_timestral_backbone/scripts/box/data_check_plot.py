@@ -3,7 +3,8 @@ of a run, and the mixup of that batch.
 
 Each kind has 2 lines of 6 panels, spread over the rows of the kind. A kind with less than 12 rows
 shows each of its rows once. A mixup panel shows the blended row (dark) and its 2 parents (gray):
-row i and its partner idx[i], with the weight a of the blend. Each panel shows all the values of its
+row i and its partner idx[i], with the weight a of the blend. A gray line under the title of the
+figure gives the key of the mixup panels. Each panel shows all the values of its
 row, those of the loader, before the sign flip and the normalisation. A title has "(all 0)" when
 each observed value of its row is 0 (channel 0): after the row number, or at the end of the title of a
 mixup panel, for the blended row.
@@ -54,7 +55,12 @@ HUES = {"real": "#257de0", "real target": "#257de0", "real covariate": "#ec4647"
 NAMES = {"real": "real", "real target": "real target", "real covariate": "covariate", "arma": "ARMA",
          "composite": "composite", "cross": "crossfade", "mixup": "mixup"}
 INK, MUTED, PARENT, UNSEEN = "#191919", "#666666", "#9c9c9c", "#d9d9d9"
-TITLE_BAND = 0.35   # inches above the panels, for the suptitle
+TITLE_BAND = 0.5    # inches above the panels, for the suptitle and the key of the mixup panels
+# The key of the mixup panels (train.mixup: x_mix = a * x + (1 - a) * x[idx]). With our rules ("missing"
+# "zeros"), train.mixup also sets the longer left padding of the 2 rows to 0 (model.zero_union_padding).
+MIXUP_KEY = ("mixup panel: the blend a × row i + (1 − a) × row j{} (dark line), row i (gray line), "
+             "row j (gray dashed line)")
+ZERO_PADDING = ", 0 in the longer left padding of the 2 rows"
 
 
 def panels(d):
@@ -129,8 +135,11 @@ def draw(d, path, suptitle):
             ax.spines[side].set_visible(False)
         for side in ("left", "bottom"):
             ax.spines[side].set_color("#cccccc")
-    fig.suptitle(suptitle, x=0.01, ha="left", color=INK, fontsize=12)
-    fig.tight_layout(rect=(0, 0, 1, 1 - TITLE_BAND / fig.get_figheight()))
+    h = fig.get_figheight()
+    fig.suptitle(suptitle, x=0.01, y=1 - 0.12 / h, ha="left", va="top", color=INK, fontsize=12)
+    key = MIXUP_KEY.format(ZERO_PADDING if d.get("missing", "zeros") == "zeros" else "")
+    fig.text(0.01, 1 - 0.42 / h, key, ha="left", va="top", color=MUTED, fontsize=9.5)
+    fig.tight_layout(rect=(0, 0, 1, 1 - TITLE_BAND / h))
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=100)
     plt.close(fig)
