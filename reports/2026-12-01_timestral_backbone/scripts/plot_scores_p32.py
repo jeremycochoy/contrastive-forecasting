@@ -308,7 +308,7 @@ def table_one_change():
 def main():
     last = last_stop()
     fig, axes = plt.subplots(2, 2, figsize=(FIG_WIDTH, 11.6))
-    fig.suptitle("Our 8 EMA-ramp runs against the 2 Timestral runs of the same training window. All scores: the "
+    fig.suptitle("Our 8 EMA-ramp runs against the 2 Timestral runs of the same training window. All lines: the "
                  "context of 8,192 values, the Timestral decode, all 97 configurations", x=0.01, ha="left", color=SC.INK, fontsize=12)
     opens = {}
     for c, (title, runs, tss, _) in enumerate(COLUMNS):

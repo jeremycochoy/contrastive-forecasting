@@ -23,14 +23,14 @@ FIGURES = [  # (file, figure title, the parameters of its 2 Timestral runs, the 
     ("gaps_conv3.png",
      "Our 8 EMA-ramp runs minus the same-window Timestral run with convolution, context 8,192, "
      "all 97 configurations", f"{P.TS_PARAMS['conv3']} parameters",
-     [(P.C8, "window 8,192: minus the Timestral run with convolution\n(moirai_cov8h_d2z_conv3, kernel 3, value space)"),
-      (P.C32, "window 32,768: minus the Timestral run with convolution\n"
+     [(P.C8, "runs trained on windows of 8,192 values: minus the Timestral run with convolution\n(moirai_cov8h_d2z_conv3, kernel 3, value space)"),
+      (P.C32, "runs trained on windows of 32,768 values: minus the Timestral run with convolution\n"
               "(moirai_cov8h_d2z_32k_conv3, kernel 3, value space)")]),
     ("gaps_noconv.png",
      "Our 8 EMA-ramp runs minus the same-window Timestral run with no convolution, context 8,192, "
      "all 97 configurations", f"{P.TS_PARAMS['none']} parameters",
-     [(P.TS8, "window 8,192: minus the Timestral run with no convolution\n(moirai_cov8h_d2z, value space)"),
-      (P.TS32, "window 32,768: minus the Timestral run with no convolution\n"
+     [(P.TS8, "runs trained on windows of 8,192 values: minus the Timestral run with no convolution\n(moirai_cov8h_d2z, value space)"),
+      (P.TS32, "runs trained on windows of 32,768 values: minus the Timestral run with no convolution\n"
               "(moirai_cov8h_d2z_32k, value space)")]),
 ]
 ROWS = ["GM-MASE: ours minus Timestral", "GM-CRPS: ours minus Timestral"]
