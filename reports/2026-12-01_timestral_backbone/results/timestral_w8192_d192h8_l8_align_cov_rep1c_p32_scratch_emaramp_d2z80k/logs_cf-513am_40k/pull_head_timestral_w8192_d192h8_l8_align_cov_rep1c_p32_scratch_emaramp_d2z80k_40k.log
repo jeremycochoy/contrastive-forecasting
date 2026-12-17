@@ -1,0 +1,11 @@
+2026-12-17T01:54:18Z start: the 40k stop of timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k from cf-513am, a poll each 240 s, score labels 'ts ts_c1024'
+2026-12-17T01:54:52Z timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k: timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k_40k_resblock_final_optimizer.pth: in S3, ETag 055f0b8c71ec380768cdb41b2004f1b9 = the box file
+2026-12-17T01:54:52Z poll: head final and its optimizer file in S3: yes, scores of 40k on elisa: 0 of 2, [ 15000] loss=0.1571  lr=3.57e-08  15.91 steps/s  ETA 0.0h
+2026-12-17T01:59:07Z poll: head final and its optimizer file in S3: yes, scores of 40k on elisa: 0 of 2, [ 15000] loss=0.1571  lr=3.57e-08  15.91 steps/s  ETA 0.0h
+2026-12-17T02:03:27Z 2026-12-17T02:03:27Z 40k ts: the results file on cf-513am has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-17T02:03:27Z poll: head final and its optimizer file in S3: yes, scores of 40k on elisa: 1 of 2, [ 15000] loss=0.1571  lr=3.57e-08  15.91 steps/s  ETA 0.0h
+2026-12-17T02:07:43Z poll: head final and its optimizer file in S3: yes, scores of 40k on elisa: 1 of 2, [ 15000] loss=0.1571  lr=3.57e-08  15.91 steps/s  ETA 0.0h
+2026-12-17T02:11:57Z poll: head final and its optimizer file in S3: yes, scores of 40k on elisa: 1 of 2, [ 15000] loss=0.1571  lr=3.57e-08  15.91 steps/s  ETA 0.0h
+2026-12-17T02:16:16Z 2026-12-17T02:16:16Z 40k ts_c1024: the results file on cf-513am has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-17T02:16:16Z poll: head final and its optimizer file in S3: yes, scores of 40k on elisa: 2 of 2, [ 15000] loss=0.1571  lr=3.57e-08  15.91 steps/s  ETA 0.0h
+2026-12-17T02:16:16Z end: the stop is complete
