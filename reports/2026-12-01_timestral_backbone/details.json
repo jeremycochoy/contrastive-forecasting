@@ -1500,7 +1500,7 @@
   },
   "timestral_w4096_tau25_cw20_ema_const": {
    "label": "the weight-20 run with a constant teacher momentum",
-   "ema": "EMA fixed at 0.99995 (`--ema-schedule constant`): the constant teacher momentum run",
+   "ema": "EMA fixed at 0.99995 (`--ema-schedule constant`)",
    "orders": [
     "The user, on the plan to stop the run right after its 55k save (2026-12-07 13:47:14 UTC): \"Why 55? 50 isn't enough ?\""
    ],
