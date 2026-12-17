@@ -109,6 +109,12 @@ KNOWN_DROPS = {
         "report review 167, item 3: no em dash",
     "| Released Timestral-5M (value space) | — | 8,192 | 0.715 | 0.486 | | |":
         "report review 167, item 3: no em dash",
+    "- Context: 1,024 values (64 patches of 16 values), or 4,096 values (256 patches) with `--window 4096`":
+        "round 123, report review 169 item 3: the bullet now gives the `--window` of each run (4,096, 8,192 or "
+        "32,768 values) and the patch of 16 or 32 values (`--patch`)",
+    "- EMA tau: a linear ramp of the teacher momentum from 0.99995 to 1 over `--steps 166000`":
+        "round 123, report review 169 item 3: the ramp spans the `--steps` of each run (166,000 at windows 1,024 "
+        "and 4,096, 80,000 for the 6 width-192 EMA-ramp runs)",
 }
 
 # Phrases that a later round renamed in place, applied in this order. An old item that is

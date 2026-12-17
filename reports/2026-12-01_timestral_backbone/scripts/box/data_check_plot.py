@@ -58,7 +58,7 @@ INK, MUTED, PARENT, UNSEEN = "#191919", "#666666", "#9c9c9c", "#d9d9d9"
 TITLE_BAND = 0.5    # inches above the panels, for the suptitle and the key of the mixup panels
 # The key of the mixup panels (train.mixup: x_mix = a * x + (1 - a) * x[idx]). With our rules ("missing"
 # "zeros"), train.mixup also sets the longer left padding of the 2 rows to 0 (model.zero_union_padding).
-MIXUP_KEY = ("mixup panel: the blend a × row i + (1 − a) × row j{} (dark line), row i (gray line), "
+MIXUP_KEY = ("mixup panel: the blend a × row i + (1 − a) × row j (dark line{}), row i (gray line), "
              "row j (gray dashed line)")
 ZERO_PADDING = ", 0 in the longer left padding of the 2 rows"
 

@@ -8,7 +8,7 @@ table row: 129 items
 user quote: 45 items
 total: 1546 items
 renamed: 43 items
-missing: 25 items
+missing: 27 items
 
 [RENAMED, reason: round 119, report review 165 item 3, then round 120, text review 192 item 5: 'our best Timestral-5M training' is now 'the 166k-step Timestral-5M training on the composite mix with cooldown' (in a table row: 'Timestral-5M, composite mix with cooldown, 166k steps (value space)')] (sentence) From 25k to 100k, the full-context GM-MASE of the 20 / 0.025 / 0.25, tau 2.5 run is within the noise of our best Timestral-5M training (0.7998, `results/timestral_refs.csv`).
 [RENAMED, reason: round 109, report review 155 item 7: one name for timestral_w4096_tau03, 'Contrastive loss 4 / 1 / 1, tau 0.3' (in sentences: 'the 4 / 1 / 1 run')] (sentence) The 4 / 1 / 1 reference and the 1 / 0.025 / 0.25 run at tau 0.3 diverge at 50k, one stop earlier.
@@ -75,6 +75,8 @@ missing: 25 items
 [DROPPED, reason: the run ended at 75k: the comment now says 'It ended at its 75k save' and gives the 75k scores; the 50k values stay in findings[3]] (code line) # full-context GM-MASE more than 0.0186 above the best earlier stop, from 50k on. Its last scored
 [DROPPED, reason: a later stop of the run: the comment gives the scores of its last scored stop; the 10k values stay in the findings] (code line) # stop, 10k, scores 0.8650 GM-MASE and 0.5986 GM-CRPS at the full context of 8,192 values
 [DROPPED, reason: a later stop of the run: the source of the comment is the record of its last scored stop; the 10k values stay in the findings] (code line) # (results/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/stop_10k.md). Its heads run with
+[DROPPED, reason: round 123, report review 169 item 3: the bullet now gives the `--window` of each run (4,096, 8,192 or 32,768 values) and the patch of 16 or 32 values (`--patch`)] (sentence) - Context: 1,024 values (64 patches of 16 values), or 4,096 values (256 patches) with `--window 4096`
+[DROPPED, reason: round 123, report review 169 item 3: the ramp spans the `--steps` of each run (166,000 at windows 1,024 and 4,096, 80,000 for the 6 width-192 EMA-ramp runs)] (sentence) - EMA tau: a linear ramp of the teacher momentum from 0.99995 to 1 over `--steps 166000`
 [DROPPED, reason: round 108, then round 110 (report review 156, item 9): the user (2026-12-16 11:32:47 UTC) names --rep-positive constant 'L_Rep with positive pair removed or L_Rep No Trivial Positive'; the text now says 'the L_align run with covariates and L_rep 1, positive pair removed'] (table row) | cf-513m (vast 65111989) | RTX 5090 | California | 0.8409 | 0 | the L_align run with covariates, L_rep weight 1 and a constant positive (`timestral_w4096_align_cov_rep1c`) from step 0 to its 80k save, then destroyed (2026-12-11 05:39 UTC) |
 [DROPPED, reason: the results of 2026-12-13 extend this server row: the run cell now ends with 'to its 120k save, then destroyed (2026-12-13 18:35 UTC)'] (table row) | cf-513q (vast 65310250) | RTX 5090 | Mexico | 0.548 | 0.0026 | the synthetic-only run (`timestral_w8192_align_rep1c_synth`) from step 0 |
 [DROPPED, reason: the run ended at 75k: the row now ends with 'to its 75k save, then destroyed (2026-12-14 12:39 UTC)'] (table row) | cf-513s (vast 65512483) | RTX 5090 | Taiwan | 0.5933 | 0.0013 | the contrastive loss run on synthetic rows only (`timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth`) from step 0 |
