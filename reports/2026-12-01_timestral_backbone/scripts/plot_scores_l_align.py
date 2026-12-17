@@ -23,9 +23,10 @@ decode: the decode labels ts (full context) and ts_c1024. Their hues and markers
 Each other run has B4 with our decode. The 2 EMA-ramp runs also have B4 with our decode (the rows b4 and b4_c1024,
 their official scores): plots/scores_stage2_w8192.png.
 
-The 2 second stages are pale (opacity 0.35), as in plots/scores_stage2_w8192.png. At full opacity, the hue of the second
-stage with no L_rep (#e8890c) is near the hue of the window-32,768 run with no L_rep (#f47230): results/palette_opening.txt,
-part 2.
+The 2 second stages and phase 2 of the EMA-fixed width-192 run are pale (opacity 0.35), as in
+plots/scores_stage2_w8192.png. At full opacity, the hue of the second stage with no L_rep (#e8890c) is near the hue of
+the window-32,768 run with no L_rep (#f47230), and the hue of phase 2 (#008a17) is near the hue of the window-32,768
+run at patch 16 (#006820): results/palette_opening.txt, parts 2 and 3.
 """
 import matplotlib
 matplotlib.use("Agg")
@@ -129,9 +130,10 @@ OTHER_DECODE = "Our other L_align runs: B4 score, our decode."
 # --conv-kernel, default 3, in train.py of each code of these runs (f7afc6e3, 1080cb66, 76227923, 0ea3a758, b587ca3f,
 # 8b6a790b, 5642826f, fa01ce5e, 384eda78, 3c5e53e4, c74fa6a4): no command sets it.
 CONV = "All our runs: the depthwise causal convolution of kernel 3 before the time attention"
-# The 2 second stages: pale, as in plot_scores_stage2_w8192.py (PALE_ALPHA).
+# The 2 second stages and phase 2 of the EMA-fixed width-192 run: pale, as in plot_scores_stage2_w8192.py (PALE_ALPHA).
 PALE_ALPHA = 0.35
-PALE = {"timestral_w8192_align_rep1c_cov_d2z80k", "timestral_w8192_align_cov_rep0_d2z80k"}
+PALE = {"timestral_w8192_align_rep1c_cov_d2z80k", "timestral_w8192_align_cov_rep0_d2z80k",
+        "timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k"}
 
 
 def scores(file, run, decode):

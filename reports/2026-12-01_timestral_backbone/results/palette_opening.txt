@@ -68,6 +68,10 @@ plots/scores_l_align.png: the second stage with no L_rep (#e8890c) at opacity 0.
   #f7d6aa to #f47230 (the window-32,768 run with no L_rep): normal 23.1, CVD 19.8
   At full opacity, #e8890c to #f47230: normal 6.0, CVD 2.2
 
+plots/scores_l_align.png: phase 2 of the EMA-fixed width-192 run (#008a17) at opacity 0.35 on white is #a6d6ae.
+  #a6d6ae to #006820 (the window-32,768 run at patch 16): normal 38.6, CVD 37.4
+  At full opacity, #008a17 to #006820: normal 10.9, CVD 10.5
+
 Part 3: the hues of the window-32,768 runs at patch 16 and at width 256 against the other series hues of the 3 scripts and the 2 band tints (the 5 nearest hues of each).
 
 #006820 (L_align, no L_rep · patch 16 · 6 + 6 layers · width 192, 8 heads of 24 · 6,495,819 + 4,196,320 parameters): the smallest normal Delta E is 10.9 (to #008a17). The smallest CVD Delta E is 5.8.
