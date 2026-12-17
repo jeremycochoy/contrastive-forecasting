@@ -15,8 +15,11 @@ target rows and the past covariate rows as 2 kinds, with the series id of each, 
 match a covariate to its target. It does not show the padding rows (no value).
 Output: <out>/data_check.png (the .pt of run 1, window 1,024, no --covariates),
 <out>/data_check_w8192_d192h8.png (the .pt of --covariates, the loader of the 3 width-192 runs with 6 + 6
-layers at window 8,192), or <out>/data_check_w32768_p32.png (the .pt of --covariates and the rules of
-Timestral, the loader of the 2 window-32,768 runs at patch 32, code c74fa6a4).
+layers at window 8,192), <out>/data_check_w32768_p32.png (the .pt of --covariates and the rules of
+Timestral, the loader of the 2 window-32,768 runs at patch 32, code c74fa6a4), or
+<out>/data_check_w8192_p16.png (the .pt of --covariates and the rules of Timestral at window 8,192, the loader of
+the 2 window-8,192 runs with 8 + 8 layers, code c74fa6a4). The window of the .pt (the length of its rows) is part
+of the key of the figure, so that a batch of one window does not overwrite the figure of another window.
     python3 data_check_plot.py <file.pt> <out folder>
 """
 import sys
@@ -30,15 +33,18 @@ import torch  # noqa: E402
 
 COLUMNS, LINES = 6, 2
 # The figure of each .pt (file name, suptitle), by (the .pt has the roles of the rows (--covariates), the rules
-# of the values that are not observed).
-FIGURES = {(False, "zeros"): ("data_check.png",
-                              "First batch of the window-1,024 loader (L_align, horizons 1 to 4), by row type"),
-           (True, "zeros"): ("data_check_w8192_d192h8.png",
-                             "First batch of the loader of the 3 width-192 runs with 6 + 6 layers at window 8,192 "
-                             "(covariates), by row type"),
-           (True, "timestral"): ("data_check_w32768_p32.png",
-                                 "First batch of the loader of our 2 window-32,768 runs at patch 32 (covariates, the "
-                                 "rules of Timestral), by row type · gray band: not observed")}
+# of the values that are not observed, the window).
+FIGURES = {(False, "zeros", 1024): ("data_check.png",
+                                    "First batch of the window-1,024 loader (L_align, horizons 1 to 4), by row type"),
+           (True, "zeros", 8192): ("data_check_w8192_d192h8.png",
+                                   "First batch of the loader of the 3 width-192 runs with 6 + 6 layers at window 8,192 "
+                                   "(covariates), by row type"),
+           (True, "timestral", 32768): ("data_check_w32768_p32.png",
+                                        "First batch of the loader of our 2 window-32,768 runs at patch 32 (covariates, "
+                                        "the rules of Timestral), by row type · gray band: not observed"),
+           (True, "timestral", 8192): ("data_check_w8192_p16.png",
+                                       "First batch of the loader of our 2 window-8,192 runs with 8 + 8 layers "
+                                       "(covariates, the rules of Timestral), by row type · gray band: not observed")}
 # The categorical slots 1, 8, 7, 2 and 3 of the reference palette. In the order of the lines of the
 # figure, each 2 adjacent kinds pass the CVD and normal-vision checks of the validator (light mode).
 # Slots 1 to 3 also pass on all pairs. Each panel title names its kind, so the color is not the only key.
@@ -132,7 +138,7 @@ def draw(d, path, suptitle):
 
 def main():
     d = torch.load(sys.argv[1], weights_only=False)
-    name, suptitle = FIGURES[(d.get("role") is not None, d.get("missing", "zeros"))]
+    name, suptitle = FIGURES[(d.get("role") is not None, d.get("missing", "zeros"), d["x"].shape[1])]
     draw(d, Path(sys.argv[2]) / name, suptitle)
 
 

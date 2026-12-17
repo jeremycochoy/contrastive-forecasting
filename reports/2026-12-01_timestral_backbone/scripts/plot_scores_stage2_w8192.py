@@ -3,8 +3,10 @@
     python3 plot_scores_stage2_w8192.py   # from reports/2026-12-01_timestral_backbone/scripts/
 
 Writes plots/scores_stage2_w8192.png: 2 panels (GM-MASE, GM-CRPS), all 97 configurations at the
-context of 8,192 values. Lines: the 2 second stages, the EMA-fixed width-192 run from scratch and the 2 width-192
-runs with the EMA ramp (window 8,192, decode b4, results/<run>/scores.csv), Timestral arm 3
+context of 8,192 values. Lines: the 2 second stages and the EMA-fixed width-192 run from scratch (window 8,192,
+decode b4: B4 with our decode, results/<run>/scores.csv), the 2 width-192 runs with the EMA ramp (decode ts: B4 with
+the Timestral decode, score.py of 8090b8a0, --decode timestral, the same heads. Dotted lines with hollow markers:
+their decode b4, the record), Timestral arm 3
 synthetic8h_moirai_cov_32k (window 32,768, step 0 to 80k, results/timestral_synthetic8h_moirai_cov_32k_terms.csv)
 and the 2 Timestral runs from scratch: moirai_cov8h_d2z (window 8,192) and moirai_cov8h_d2z_32k (window
 32,768), both from results/timestral_moirai_cov8h_d2z*_terms.csv. Each label of our runs starts with the
@@ -19,11 +21,9 @@ Flat levels: the released Timestral-5M and our best Timestral-5M training
 (results/timestral_refs.csv). In each panel, a shaded band extends one noise threshold above and
 below the moirai_cov8h_d2z line. Open circles in the GM-CRPS panel: at 5 points of our runs, the GM-CRPS
 without the configuration that the stop file names (the largest CRPS ratio, or car_parts/M/short), with a
-thin vertical line to the filled point (results/<run>/stop_<k>k.md). Open plus at x = 80 in both panels: the
-80k head of the EMA-ramp run with no L_rep, scored with the Timestral decode (score.py of 8090b8a0, --decode
-timestral, the row "ts" of its scores.csv), with a thin vertical line to the filled point (B4 with our decode).
+thin vertical line to its point with our decode (results/<run>/stop_<k>k.md).
 The legends split the series by role. Left legend, block 1: the lines of the verdict in full colour
-(moirai_cov8h_d2z, its band, the 3 width-192 runs, the open plus and the open circles). Its title gives once the settings
+(moirai_cov8h_d2z, its band, the 3 width-192 runs, the dotted lines of our decode and the open circles). Its title gives once the settings
 that these 4 runs share. The second line of each name gives the settings that they do not share (rows 1, 3,
 10 and 12 of results/timestral_differences_2026-12-16.md). Right legend: block 2, the 2 Timestral-5M levels.
 Block 3, title "Pale: the other comparisons", opacity 0.35: arm 3, moirai_cov8h_d2z_32k, the 2 second stages,
@@ -53,6 +53,7 @@ W320 = "width 320, 5 heads of 64, 6 + 6 layers"
 SHARED = ("Width 192 (the Timestral width), 8 heads of 24 · window 8,192 · batch 256 · from scratch\n"
           f"{D2Z} · rows 212 real (covariates) / 8 ARMA / 16 composite / 20 crossfade")
 OUR_SIDE = "patch 16 · 6 + 6 layers · head trained after the backbone (D2Z 15k) · B4 score, our decode"
+TS_SIDE = "patch 16 · 6 + 6 layers · head trained after the backbone (D2Z 15k) · B4 score, Timestral decode"
 PALE_TITLE = "Pale: the other comparisons"
 EMA_FIXED = "EMA fixed at 0.99995"     # --ema-schedule constant
 EMA_RAMP = "EMA ramp 0.99995 to 1"    # --ema-schedule ramp (the default)
@@ -67,9 +68,9 @@ OURS = [  # (run, legend name, hue, marker, line width)
     ("timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k",
      f"{EMA_FIXED} · L_align, no L_rep\n{OUR_SIDE}", "#d62728", "P", 1.6),
     ("timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k",
-     f"{EMA_RAMP} · L_align, no L_rep\n{OUR_SIDE}", "#1b2a8a", "P", 2.2),
+     f"{EMA_RAMP} · L_align, no L_rep\n{TS_SIDE}", "#1b2a8a", "P", 2.2),
     ("timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k",
-     f"{EMA_RAMP} · L_align, {NO_POSITIVE}\n{OUR_SIDE}", "#8a7a00", "h", 2.2),
+     f"{EMA_RAMP} · L_align, {NO_POSITIVE}\n{TS_SIDE}", "#8a7a00", "h", 2.2),
 ]
 TIMESTRAL = [  # (terms CSV stem, legend name, hue, marker): value space, the head trains with the backbone.
     # The window, batch, start and rate of the 2 runs at window 32,768: results/timestral_32k_commands.txt.
@@ -115,14 +116,16 @@ OUTLIERS = [Outlier(RAMP0, 10, RAMP0, "other", "ramp"), Outlier(RAMP0, 20, RAMP0
 LINE = {"other": r"Over the other 96 configurations at the context 8,192 \(GM-MASE / GM-CRPS\): ",
         "car_parts": r"car_parts/M/short at the context 8,192: [^\n]*?Without it, over 96 configurations: "}
 PAIR = r"EMA ramp ([0-9.]+) / ([0-9.]+), EMA fixed ([0-9.]+) / ([0-9.]+)"
-# The open plus: the 80k head of RAMP0 with the Timestral decode (the decode label "ts" of its scores.csv).
-TS_DECODE = ("open plus: EMA ramp · no L_rep, the 80k head, Timestral decode\n"
-             "(mirror average, clamp at 0, quantile cap, full context per pass)")
+# The 2 EMA-ramp runs: the Timestral decode (decode label "ts") in full colour, our decode (decode label "b4", the
+# record) as a dotted line with hollow markers of the same hue.
+RAMPS = (RAMP0, RAMP1)
+RECORD = ("dotted line, hollow markers: the same EMA-ramp run, the same heads, B4 score with our decode\n"
+          "(our decode: no mirror average, no clamp at 0, no quantile cap, at most 448 latents per pass)")
 
 
-def our_scores(run):
+def our_scores(run, decode="b4"):
     s = pd.read_csv(EXP / "results" / run / "scores.csv", dtype={"score_sha": str})
-    return s[s.decode == "b4"].sort_values("stop_k")
+    return s[s.decode == decode].sort_values("stop_k")
 
 
 def timestral_scores(stem):
@@ -142,17 +145,6 @@ def head_test(ax, metric, default):
             linestyle=":", alpha=PALE_ALPHA, zorder=3)
     ax.plot([x], [test[metric]], color="#e8890c", marker="s", markersize=6.5,
             markerfacecolor="white", linestyle="none", alpha=PALE_ALPHA, label=name, zorder=3.6)
-
-
-def timestral_decode(ax, metric):
-    """The open plus: the 80k head of RAMP0 with the Timestral decode, with a thin line to its B4 point."""
-    s = pd.read_csv(EXP / "results" / RAMP0 / "scores.csv", dtype={"score_sha": str})
-    ts = s[(s.decode == "ts") & (s.stop_k == 80)][f"gm_{metric}"].item()
-    filled = our_scores(RAMP0).set_index("stop_k")[f"gm_{metric}"][80]
-    ax.plot([80, 80], [filled, ts], color="#1b2a8a", linewidth=0.8, zorder=3.9)
-    ax.plot([80], [ts], color="#1b2a8a", marker="P", markersize=8, markerfacecolor="white", markeredgewidth=1.4,
-            linestyle="none", label=TS_DECODE, zorder=4)
-    print(f"{RAMP0} 80k: {filled:.4f} (B4, our decode) to {ts:.4f} (Timestral decode)")
 
 
 def phase2(ax, metric):
@@ -198,13 +190,16 @@ def panel(ax, levels, metric, timestral):
                             curve[col] + SC.NOISE[metric], color=hue, alpha=0.13, linewidth=0,
                             label=BASE_BAND, zorder=0)
     for run, name, hue, marker, width in OURS:
-        s = our_scores(run)
+        s = our_scores(run, "ts" if run in RAMPS else "b4")
         ax.plot(s.stop_k, s[col], color=hue, marker=marker, markersize=5 if width < 2 else 6.5,
                 linewidth=width, alpha=PALE_ALPHA if run in PALE else 1, label=name,
                 zorder=3.5 if width < 2 else 3.8)
+        if run in RAMPS:  # the record: the same heads with our decode
+            r = our_scores(run)
+            ax.plot(r.stop_k, r[col], color=hue, marker=marker, markersize=6, markerfacecolor="white",
+                    markeredgewidth=1.2, linewidth=1.0, linestyle=":", zorder=3.6)
     head_test(ax, metric, our_scores(ORANGE))
     phase2(ax, metric)
-    timestral_decode(ax, metric)
     names = outliers(ax) if metric == "crps" else None
     ax.set_xticks(range(0, 81, 10),
                   ["0"] + [f"{k}k" for k in range(10, 81, 10)], fontsize=7.5)
@@ -230,9 +225,11 @@ def main():
     open_name = ("open circle (GM-CRPS): the point without one configuration\n("
                  + ", ".join(names[:-1]) + " or " + names[-1] + ")")
     handle[open_name] = open_handle
+    handle[RECORD] = plt.Line2D([0], [0], color=SC.INK2, marker="o", markersize=6, markerfacecolor="white",
+                                markeredgewidth=1.2, linewidth=1.0, linestyle=":")
     legend_name = {stem: name for stem, name, *_ in TIMESTRAL} | {run: name for run, name, *_ in OURS}
     # Block 1 (left): the lines of the verdict, with the settings that they share in the title.
-    verdict = [legend_name[BASE], BASE_BAND, legend_name[RAMP0], TS_DECODE, legend_name[RAMP1], legend_name[FIXED],
+    verdict = [legend_name[BASE], BASE_BAND, legend_name[RAMP0], legend_name[RAMP1], RECORD, legend_name[FIXED],
                open_name]
     # Block 2 (right, top): the 2 Timestral-5M levels. Block 3 (right, below): the pale series.
     levels_names = [name for _, name, _ in SC.LEVELS]

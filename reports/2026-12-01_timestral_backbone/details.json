@@ -9,15 +9,15 @@
   "old_title": "At a window of 4,096 values, the Timestral backbone with the contrastive loss at tau 2.5 and the weight 20 matches our best Timestral-5M training on GM-MASE from 25k to 100k, then diverges at 125k",
   "old_report": "https://github.com/jeremycochoy/contrastive-forecasting/blob/fb7ffcc1b1583187182e0a01d9857849ffb4d577/reports/2026-12-01_timestral_backbone/timestral_backbone.md",
   "summary": [
-   "Against moirai_cov8h_d2z, 3 stops are inside both noise thresholds (GM-MASE / GM-CRPS gaps, context 8,192, the Timestral decode, the table `patch32_runs`):\n- the 8 + 8-layer run at patch 16 at 20k: +0.0029 / −0.0032\n- the 8 + 8-layer run at patch 16 at 40k: −0.0010 / +0.0036\n- the 8 + 8-layer run at patch 32 at 60k: +0.0043 / +0.0093\n\nAgainst moirai_cov8h_d2z_conv3, only the first 2 stay inside (+0.0099 / −0.0017 and +0.0105 / +0.0067). At 60k, the third is worse, beyond both thresholds (+0.0312 / +0.0193). At each other stop, each width-192 run has a worse GM-CRPS than moirai_cov8h_d2z (window 8,192) or moirai_cov8h_d2z_32k (window 32,768), beyond the noise threshold. The smallest gap is +0.0121: the EMA-fixed width-192 run at 10k (line 2 of its `scores.csv`, 0.5771, minus line 2 of `results/timestral_moirai_cov8h_d2z_terms.csv`, 0.5650).\n\nAt 80k, the 2 EMA-ramp runs and the EMA-fixed width-192 run are worse than the Timestral run moirai_cov8h_d2z at the context of 8,192 values, beyond both noise thresholds. These scores use the D2Z 15k head and our decode. After we subtract the head-recipe difference of `limits[2]`, each GM-CRPS gap stays beyond its threshold. With the Timestral decode, the 80k gaps of the EMA-ramp run with no L_rep are +0.0064 GM-MASE, inside the threshold, and +0.0134 GM-CRPS, beyond it (line 12 of its `scores.csv`). At the other 4 stops, each of the 3 runs is also worse on both metrics (the table `emaramp_w8192`). These runs differ from moirai_cov8h_d2z in more than the loss (the first entry of `limits`).",
-   "At 10k, the 8 + 8-layer run at patch 16 is inside the GM-MASE noise threshold of moirai_cov8h_d2z (−0.0062) and worse on GM-CRPS, beyond the threshold (+0.0160). At 20k and 40k, its GM-MASE / GM-CRPS gaps are +0.0029 / −0.0032 and −0.0010 / +0.0036, inside both noise thresholds (context 8,192, the Timestral decode, the table `patch32_runs`). At 10k, it is lower than the 8 + 8-layer run at patch 32 by 0.0410 GM-MASE, beyond the threshold, and by 0.0067 GM-CRPS, inside the threshold. At 20k and 40k, it is lower by 0.0290 / 0.0228 and 0.0347 / 0.0224 (GM-MASE / GM-CRPS), beyond both thresholds. The 2 commands differ only in `--patch` and `--run-name` (`runs.<run>.command`).\n\nAt 10k, 20k and 40k, each patch-32 run is worse than moirai_cov8h_d2z or moirai_cov8h_d2z_32k (the Timestral run of its window with no convolution) on both metrics, beyond both noise thresholds (context 8,192, the Timestral decode, the table `patch32_runs`). The GM-MASE / GM-CRPS gaps at 40k and 60k:\n- the window-32,768 run with no L_rep: +0.0863 / +0.0553 and +0.1064 / +0.0715\n- the window-32,768 run with L_rep 1: +0.0824 / +0.0568 and +0.0999 / +0.0656\n- the 8 + 8-layer run at patch 32: +0.0337 / +0.0260 and +0.0043 / +0.0093\n\nAt 80k, the gaps of the window-32,768 run with no L_rep are +0.0990 / +0.0629 (its last stop). At 60k, the gaps of the 8 + 8-layer run at patch 32 are inside both noise thresholds. Against the conv3 run of its window, each patch-32 run is worse at each stop, beyond both noise thresholds.\n\nOn the 10k head, our decode is worse than the Timestral decode by +0.0323 / +0.0693 (the window-32,768 run with no L_rep) and +0.0218 / +0.0523 (the 8 + 8-layer run at patch 32).",
+   "With the Timestral decode, 3 stops are inside the noise thresholds of both same-window Timestral runs, on both metrics (context 8,192, the table `patch32_runs`). The GM-MASE / GM-CRPS gaps to moirai_cov8h_d2z, then to moirai_cov8h_d2z_conv3:\n- the 8 + 8-layer run at patch 16 at 20k: +0.0029 / −0.0032, then +0.0099 / −0.0017\n- the 8 + 8-layer run at patch 16 at 40k: −0.0010 / +0.0036, then +0.0105 / +0.0067\n- the EMA-ramp run with L_rep 1, positive pair removed, at 20k: +0.0093 / +0.0049, then +0.0163 / +0.0064\n\n6 more stops are inside both noise thresholds of moirai_cov8h_d2z, but not of moirai_cov8h_d2z_conv3: the EMA-ramp run with no L_rep at 10k, 20k and 40k, the EMA-ramp run with L_rep 1, positive pair removed, at 40k, and the 2 runs with 8 + 8 layers at 60k. At the other stops, each width-192 run with the Timestral decode has a worse GM-CRPS than moirai_cov8h_d2z (window 8,192) or moirai_cov8h_d2z_32k (window 32,768), beyond the noise threshold. The smallest of these gaps is +0.0126: the EMA-ramp run with no L_rep at 60k (line 20 of its `scores.csv`, 0.5563, minus line 22 of `results/timestral_moirai_cov8h_d2z_terms.csv`, 0.5437).\n\nThe EMA-fixed width-192 run has scores with our decode only. At each stop, its GM-CRPS is worse than moirai_cov8h_d2z, beyond the noise threshold (the table `d192h8_stops`). The scores of the 2 EMA-ramp runs with our decode stay as the record (the rows `b4` and `b4_c1024`, the table `emaramp_w8192`). On the same heads, the Timestral decode is lower than our decode at each of the 20 points (5 stops, 2 runs, 2 contexts): by 0.0082 to 0.0218 GM-MASE and by 0.0087 to 0.0448 GM-CRPS. These runs differ from moirai_cov8h_d2z in more than the loss (the first entry of `limits`).",
+   "At 10k, the 8 + 8-layer run at patch 16 is inside the GM-MASE noise threshold of moirai_cov8h_d2z (−0.0062) and worse on GM-CRPS, beyond the threshold (+0.0160). At 60k, its gaps to moirai_cov8h_d2z are −0.0068 / +0.0020, inside both noise thresholds. Its gaps to moirai_cov8h_d2z_conv3 are +0.0201 / +0.0120, beyond both. At 10k, it is lower than the 8 + 8-layer run at patch 32 by 0.0410 GM-MASE, beyond the threshold, and by 0.0067 GM-CRPS, inside the threshold. At 20k and 40k, its GM-MASE / GM-CRPS are lower by 0.0290 / 0.0228 and 0.0347 / 0.0224, beyond both thresholds. At 60k, they are lower by 0.0111 / 0.0073, inside both thresholds. The 2 commands differ only in `--patch` and `--run-name` (`runs.<run>.command`).\n\nAt 10k, 20k and 40k, each patch-32 run is worse than moirai_cov8h_d2z or moirai_cov8h_d2z_32k (the Timestral run of its window with no convolution) on both metrics, beyond both noise thresholds (context 8,192, the Timestral decode, the table `patch32_runs`). The GM-MASE / GM-CRPS gaps at 40k and 60k:\n- the window-32,768 run with no L_rep: +0.0863 / +0.0553 and +0.1064 / +0.0715\n- the window-32,768 run with L_rep 1: +0.0824 / +0.0568 and +0.0999 / +0.0656\n- the 8 + 8-layer run at patch 32: +0.0337 / +0.0260 and +0.0043 / +0.0093\n\nAt 60k, the gaps of the 8 + 8-layer run at patch 32 are inside both noise thresholds. 80k is the last stop of the 3 patch-32 runs. At 80k, the gaps of the window-32,768 run with no L_rep are +0.0990 / +0.0629. The gaps of the window-32,768 run with L_rep 1 are +0.0990 / +0.0654. The gaps of the 8 + 8-layer run at patch 32 are +0.0086 / +0.0157: worse on GM-CRPS, beyond the threshold. Against the conv3 run of its window, each patch-32 run is worse at each stop, beyond both noise thresholds.\n\nOn the 10k head, our decode is worse than the Timestral decode by +0.0323 / +0.0693 (the window-32,768 run with no L_rep) and +0.0218 / +0.0523 (the 8 + 8-layer run at patch 32).",
    "Phase 2 of the EMA-fixed width-192 run is worse than its start at its 2 scored stops (10k and 80k) and at the contexts 8,192 and 1,024, beyond both noise thresholds (the table `phase2_stops`). At its 80k stop and the context of 8,192 values, car_parts/M/short has a CRPS of 1023 (0.9978 at the start). Without car_parts/M/short and m4_monthly/M/short, the GM-MASE and GM-CRPS gaps to the start stay above the noise thresholds at both contexts (`results/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/stop_80k.md`).",
    "From 25k to 100k, the full-context GM-MASE of the 20 / 0.025 / 0.25, tau 2.5 run is within the noise of our best Timestral-5M training (0.7998, `results/timestral_refs.csv`). The differences are between −0.0118 and −0.0006. At 75k, its GM-MASE (0.7880, `results/timestral_w4096_tau25_cw20/scores.csv`) is the lowest of all the Timestral backbone runs of the report, at any stop. Released Timestral-5M (0.7146, `results/timestral_refs.csv`) stays lower. The run diverges at 125k: its full-context GM-MASE is 0.0236 above its best stop, more than the noise threshold. Its GM-CRPS is 0.0393 above its 25k score (`results/timestral_w4096_tau25_cw20/stop_125k.md`). The run: EMA ramp 0.99995 to 1.",
    "From 25k to 75k, L_align at window 4,096 matches our best Timestral-5M training on GM-MASE, within the noise threshold. The 1 / 0.025 / 0.25, tau 2.5 run diverges at 75k. The 4 / 1 / 1 run and the 1 / 0.025 / 0.25 run at tau 0.3 diverge at 50k, one stop earlier. With DropKey 0.7, the 1 / 0.025 / 0.25 run does not diverge at 50k, its last stop. At 25k and 50k, the full-context scores of the 1 / 0.025 / 0.25, tau 2.5 run are within the noise of L_align at window 4,096. Each Timestral backbone run of this paragraph: EMA ramp 0.99995 to 1.",
    "At 60k and 80k, Timestral arm 3 is better than our 2 second stages at the context of 8,192 values, beyond the noise. The differences are +0.0338 to +0.0602 GM-MASE and +0.0259 to +0.0374 GM-CRPS (the table `stage2_w8192`, the rows 60k and 80k). Both second stages: EMA fixed at 0.99995."
   ],
   "runs_in_training": [
-   "`timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k` (the 8 + 8-layer run at patch 16) started on cf-513am at 2026-12-16 23:17:48 UTC (`results/timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k/start_record.txt`). Its stops 10k, 20k and 40k have scores (`stop_10k.md`, `stop_20k.md`, `stop_40k.md`)."
+   "`timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k` (the 8 + 8-layer run at patch 16) started on cf-513am at 2026-12-16 23:17:48 UTC and ended at step 80,000 at 2026-12-17 06:19:24 UTC (`results/timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k/start_record.txt`, `end_record.txt`). Its stops 10k, 20k, 40k and 60k have scores (`stop_10k.md`, `stop_20k.md`, `stop_40k.md`, `stop_60k.md`). Its 80k stop has no score in `results/` at this commit."
   ]
  },
  "terms": {
@@ -40,7 +40,7 @@
    "- A second stage starts from the 80k save of the synthetic L_align run (`timestral_w8192_align_rep1c_synth`) and trains on real and synthetic rows at window 8,192, D2Z over 80,000 steps. The 2 second stages: with L_rep (`timestral_w8192_align_rep1c_cov_d2z80k`) and with no L_rep (`timestral_w8192_align_cov_rep0_d2z80k`). The teacher momentum of both second stages: EMA fixed at 0.99995.",
    "- The EMA-fixed width-192 run (`timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k`) trains L_align with covariates and no L_rep, from scratch, at width 192 and window 8,192. It uses the row shares and the D2Z schedule of the Timestral run moirai_cov8h_d2z. Phase 2 (`timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k`) starts from the 80k save of the EMA-fixed width-192 run and trains at window 32,768 and batch 64, D2Z over 80,000 steps. The EMA-fixed width-192 run and phase 2: EMA fixed at 0.99995. The 2 EMA-ramp runs use the command of the EMA-fixed width-192 run with `--ema-schedule ramp` in place of `--ema-schedule constant` (EMA ramp 0.99995 to 1): `timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k` with no L_rep, and `timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k` with L_rep 1, positive pair removed.",
    "- The 3 patch-32 runs (code c74fa6a4) train L_align with covariates from scratch, at width 192 with 8 heads of 24 and patch 32. They use the EMA ramp 0.99995 to 1, D2Z over 80,000 steps and the rows of the Timestral runs of the same window. The window-32,768 run with no L_rep (`timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k`) and the window-32,768 run with L_rep 1, positive pair removed (`timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k`): window 32,768, batch 64, 6 + 6 layers. The 8 + 8-layer run at patch 32 (`timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k`): L_rep 1, positive pair removed, window 8,192, batch 256, 8 encoder and 8 forecaster layers. The 8 + 8-layer run at patch 16 (`timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k`) is the 8 + 8-layer run at patch 32 with `--patch 16`.",
-   "- The 2 conv3 runs, moirai_cov8h_d2z_conv3 and moirai_cov8h_d2z_32k_conv3: the commands of the Timestral runs moirai_cov8h_d2z and moirai_cov8h_d2z_32k plus `--depthwise-conv 3`, the depthwise causal convolution of kernel 3 of our backbone (`results/timestral_conv3_commands.txt`). The `config.json` of moirai_cov8h_d2z and of moirai_cov8h_d2z_conv3 differ only in the field `depthwise_conv` (`results/timestral_moirai_cov8h_d2z_config.json`, `results/timestral_moirai_cov8h_d2z_conv3_config.json`). The order of the user for moirai_cov8h_d2z_conv3 (2026-12-15 10:00 UTC, lines 2 and 3 of `chain_moirai_cov8h_d2z_conv3.sh`): \"we redo the 8k blue mix with the small convolution added\". For moirai_cov8h_d2z_32k_conv3 (2026-12-16 09:22 UTC): \"the blue mix 32k from scratch, we redo but with the small convolution (convkernel). 80k.\"\n- The 2 same-window Timestral runs of one of our runs: moirai_cov8h_d2z and moirai_cov8h_d2z_conv3 at window 8,192, moirai_cov8h_d2z_32k and moirai_cov8h_d2z_32k_conv3 at window 32,768. Their scores have the context of 8,192 values only (`results/timestral_moirai_cov8h_d2z*_terms.csv`)."
+   "- The 2 conv3 runs, moirai_cov8h_d2z_conv3 and moirai_cov8h_d2z_32k_conv3: the commands of the Timestral runs moirai_cov8h_d2z and moirai_cov8h_d2z_32k plus `--depthwise-conv 3`, the depthwise causal convolution of kernel 3 of our backbone (`results/timestral_conv3_commands.txt`). The `config.json` of moirai_cov8h_d2z and of moirai_cov8h_d2z_conv3 differ only in the field `depthwise_conv` (`results/timestral_moirai_cov8h_d2z_config.json`, `results/timestral_moirai_cov8h_d2z_conv3_config.json`). The order of the user for moirai_cov8h_d2z_conv3 (2026-12-15 10:00 UTC, lines 2 and 3 of `chain_moirai_cov8h_d2z_conv3.sh`): \"we redo the 8k blue mix with the small convolution added\". For moirai_cov8h_d2z_32k_conv3 (2026-12-16 09:22 UTC): \"the blue mix 32k from scratch, we redo but with the small convolution (convkernel). 80k.\"\n- The 2 same-window Timestral runs: moirai_cov8h_d2z and moirai_cov8h_d2z_conv3 for our runs at window 8,192, moirai_cov8h_d2z_32k and moirai_cov8h_d2z_32k_conv3 for our runs at window 32,768. Their scores have the context of 8,192 values at each stop (`results/timestral_moirai_cov8h_d2z*_terms.csv`)."
   ],
   "widths_and_heads": [
    "- Our runs before the EMA-fixed width-192 run: width 320, 5 heads of 64, 6 encoder and 6 forecaster layers, 17,990,475 parameters. The width and the layers: `_OURS` of `train.py` (line 65). The heads: with `--arch timestral`, the default head count is width / 64 (`a.heads = a.width // TB.HEAD_SIZE`, `train.py` line 285, with `HEAD_SIZE = 64`, `timestral_blocks.py` line 31). The parameters: line 3 of `results/timestral_w8192_align_cov_rep0_d2z80k/logs/train.log`. The arch_config buffer of each save holds these values (`model.py` line 650).",
@@ -49,14 +49,14 @@
    "- The released Timestral-5M: d_model 192, 3 heads of 64, 8 blocks, patch 32 (`timestral-reproduction-1/released_5m/config.json`).",
    "- The parametrization: all our runs use the standard parametrization, with no muP. `--arch timestral` sets `mup` to false (`train.py` line 47), the muP multipliers apply only with `--mup true` (`train.py` line 764), and no run command has `--mup` (the setup commands of `protocol`, the `FLAGS` of the run.env files). The Timestral run moirai_cov8h_d2z has no `--mup-*` flag on its command (`timestral-reproduction-25/box_mc8hd2z8k/chain_moirai_cov8h_d2z.sh`), and the trainer of `timestral-reproduction-25` uses the standard parametrization (the Model entry of `timestral-reproduction-25/journey_fae34dd.json`)."
   ],
-  "noise_thresholds": "The noise threshold of a metric is the largest absolute score difference between 2 seeds of one backbone training (width 320) at the same stop, at the stops 50k to 166k: 0.0186 GM-MASE and 0.0105 GM-CRPS (`reports/2026-11-28_reconstruction_head/results/step4_noise.csv`, rows `new head`).",
+  "noise_thresholds": "The noise threshold of a metric is the largest absolute score difference between 2 seeds of one backbone training (width 320) at the same stop, over the stops 50k to 166k: 0.0186 GM-MASE and 0.0105 GM-CRPS (`reports/2026-11-28_reconstruction_head/results/step4_noise.csv`, rows `new head`).",
   "divergence": [
    "The divergence test compares the run with its own best stop.",
    "The stop rule: a divergence is a full-context GM-MASE more than 0.0186 (the noise threshold) above the best earlier stop, from 50k on."
   ]
  },
  "limits": [
-  "Our width-192 runs and the Timestral run moirai_cov8h_d2z differ in more than the loss. The table gives the 13 differences that an audit of the code found on 2026-12-16 (`results/timestral_differences_2026-12-16.md`, the released timestral package a534bdb, timestral-reproduction ee2a329). Each comparison of our runs with a Timestral run has these differences, except row 4 for the 2 conv3 runs (`terms.definitions`).\n\nRows 10 and 11 add a decode difference to each comparison of a score with our decode and a score of a Timestral run. On the 80k save of the EMA-ramp run with no L_rep (context 8,192), our decode gives a GM-MASE / GM-CRPS of 0.8323 / 0.5687. The Timestral decode gives 0.8132 / 0.5550 (lines 10 and 12 of `results/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/scores.csv`). It uses the Timestral column of rows 10 and 11, except the advancing frame. The Timestral decode minus our decode, −0.0191 / −0.0137, is beyond both noise thresholds.\n\nThe 3 patch-32 runs (code c74fa6a4, `score.py` 8090b8a0) have no difference in rows 1, 6, 7 and 11. The 8 + 8-layer run at patch 16 (the same code) has no difference in rows 6, 7 and 11. For these 4 runs, only the advancing frame of row 10 stays different. The 8 + 8-layer runs at patch 32 and at patch 16 have 8 encoder and 8 forecaster layers (row 3). The EMA-fixed width-192 run, its phase 2 and the 2 EMA-ramp runs have 6,495,819 parameters, and moirai_cov8h_d2z has 5,208,960 parameters (`results/timestral_moirai_cov8h_d2z_model.txt`). The patch-32 runs have 6,526,539 (6 + 6 layers) and 8,631,819 (8 + 8 layers) parameters, and the 8 + 8-layer run at patch 16 has 8,601,099 (`results/<run>/start_record.txt`, the first lines of train.log).\n\nThe scores of our width-192 runs use a D2Z 15k head on the latents. The noise thresholds come from 2 seeds of a width-320 backbone. No width-192 run and no Timestral run has a second seed.\n\n| # | Difference | Timestral | Ours (code 3c5e53e4) |\n|---|---|---|---|\n| 1 | Patch | 32 values (256 patches in 8,192) | 16 values (512 patches) |\n| 2 | Forecast blocks | 1 to 32 patches of 32 | 1 to 64 patches of 16 |\n| 3 | Layers | one stack of 8 layers · variate attention in layers 4 and 8 | 6 + 6 (encoder + forecaster) · variate attention in layers 4, 8 and 12 |\n| 4 | Convolution before the time attention | none in moirai_cov8h_d2z and moirai_cov8h_d2z_32k, kernel 3 in their 2 conv3 runs | depthwise causal, kernel 3, all layers |\n| 5 | Random sign flip of each row, each step | none | yes |\n| 6 | Forward-filled missing values | not observed: out of the statistics, the input and the loss | used as real values |\n| 7 | Leading zeros | a finite 0 is a value | every leading 0 is padding |\n| 8 | Query tokens of a row that starts late | active and scored | turned off |\n| 9 | Precision, RoPE origin | bf16 autocast · RoPE from the first observed patch | mixed · RoPE from patch 0 |\n| 10 | Score: mirror average (the mean of the forecast and the negated forecast of the negated context), clamp at 0, quantile cap, advancing frame (each forecast patch after the first gets its own location and scale) | yes | none |\n| 11 | Score: context per pass | 8,192 values | at most 448 latents (7,168 values) |\n| 12 | Head | 1 residual block (792,576 parameters), trained with the backbone | 7 blocks + 1 (4,196,320 parameters), trained after the backbone, on real rows |\n| 13 | 2 stacks, latent loss, EMA teacher | none | yes |",
+  "Our width-192 runs and the Timestral run moirai_cov8h_d2z differ in more than the loss. The table gives the 13 differences that an audit of the code found on 2026-12-16 (`results/timestral_differences_2026-12-16.md`, the released timestral package a534bdb, timestral-reproduction ee2a329). Each comparison of our runs with a Timestral run has these differences, except row 4 for the 2 conv3 runs (`terms.definitions`).\n\nRows 10 and 11 add a decode difference to each comparison of a score with our decode and a score of a Timestral run. On the 80k save of the EMA-ramp run with no L_rep (context 8,192), our decode gives a GM-MASE / GM-CRPS of 0.8323 / 0.5687. The Timestral decode gives 0.8132 / 0.5550 (lines 10 and 12 of `results/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/scores.csv`). It uses the Timestral column of rows 10 and 11, except the advancing frame. The Timestral decode minus our decode, −0.0191 / −0.0137, is beyond both noise thresholds. On the 5 stops of the 2 EMA-ramp runs, at the contexts 8,192 and 1,024, the Timestral decode minus our decode is −0.0082 to −0.0218 GM-MASE and −0.0087 to −0.0448 GM-CRPS (the rows `b4`, `b4_c1024`, `ts` and `ts_c1024` of their `scores.csv`, the last table of `emaramp_w8192`).\n\nThe 3 patch-32 runs (code c74fa6a4, `score.py` 8090b8a0) have no difference in rows 1, 6, 7 and 11. The 8 + 8-layer run at patch 16 (the same code) has no difference in rows 6, 7 and 11. For these 4 runs, only the advancing frame of row 10 stays different. With the Timestral decode, the 2 EMA-ramp runs (code 3c5e53e4) also have no difference in row 11, and only the advancing frame of row 10 stays different. They keep the differences of rows 6 and 7. The 8 + 8-layer runs at patch 32 and at patch 16 have 8 encoder and 8 forecaster layers (row 3). The EMA-fixed width-192 run, its phase 2 and the 2 EMA-ramp runs have 6,495,819 parameters, and moirai_cov8h_d2z has 5,208,960 parameters (`results/timestral_moirai_cov8h_d2z_model.txt`). The patch-32 runs have 6,526,539 (6 + 6 layers) and 8,631,819 (8 + 8 layers) parameters, and the 8 + 8-layer run at patch 16 has 8,601,099 (`results/<run>/start_record.txt`, the first lines of train.log).\n\nThe scores of our width-192 runs use a D2Z 15k head on the latents. The noise thresholds come from 2 seeds of a width-320 backbone. No width-192 run and no Timestral run has a second seed.\n\n| # | Difference | Timestral | Ours (code 3c5e53e4) |\n|---|---|---|---|\n| 1 | Patch | 32 values (256 patches in 8,192) | 16 values (512 patches) |\n| 2 | Forecast blocks | 1 to 32 patches of 32 | 1 to 64 patches of 16 |\n| 3 | Layers | one stack of 8 layers · variate attention in layers 4 and 8 | 6 + 6 (encoder + forecaster) · variate attention in layers 4, 8 and 12 |\n| 4 | Convolution before the time attention | none in moirai_cov8h_d2z and moirai_cov8h_d2z_32k, kernel 3 in their 2 conv3 runs | depthwise causal, kernel 3, all layers |\n| 5 | Random sign flip of each row, each step | none | yes |\n| 6 | Forward-filled missing values | not observed: out of the statistics, the input and the loss | used as real values |\n| 7 | Leading zeros | a finite 0 is a value | every leading 0 is padding |\n| 8 | Query tokens of a row that starts late | active and scored | turned off |\n| 9 | Precision, RoPE origin | bf16 autocast · RoPE from the first observed patch | mixed · RoPE from patch 0 |\n| 10 | Score: mirror average (the mean of the forecast and the negated forecast of the negated context), clamp at 0, quantile cap, advancing frame (each forecast patch after the first gets its own location and scale) | yes | none |\n| 11 | Score: context per pass | 8,192 values | at most 448 latents (7,168 values) |\n| 12 | Head | 1 residual block (792,576 parameters), trained with the backbone | 7 blocks + 1 (4,196,320 parameters), trained after the backbone, on real rows |\n| 13 | 2 stacks, latent loss, EMA teacher | none | yes |",
   "The teacher momentum stayed at 0.99995 at each step (EMA fixed at 0.99995, `--ema-schedule constant`) in 7 runs: `timestral_w8192_align_rep1c_synth`, `timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth`, `timestral_w8192_align_rep1c_cov_d2z80k`, `timestral_w8192_align_cov_rep0_d2z80k`, `timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k`, `timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k` and `timestral_w32768_d192h8_align_cov_rep0_scratch_b256_emafixed_stopped` (the command of each run). The fixed momentum came from an expert answer of 2026-12-11 (PR comment 7618861589). The user (2026-12-16 11:24:49 UTC): \"That's what I call a not EMA teacher. Momenteum shoukd move.\" and \"Please reo all the label of curves so that I know whow as fixed.\" The user (11:25:14 UTC): \"Yes and it is a necessity, we had an ablation study who made it clear !\" The user (11:26:08 UTC): \"experimental design change need to be surfaced to me.\" The user (11:29:07 UTC): \"Ther eis no point scoring broken EMA.\" Thus no other stop of these runs gets a score. The phase-2 10k head continued to its end on the order of the user (11:39:30 UTC): \"We can finish it out of curiousity\".",
   "The D2Z 15k heads are temporary. The user (2026-12-15 08:58:30 UTC): \"I'm fine to switch the heads to 15k D2Z for now, to speed up our searches. But it's temporry and for final paper we will use 30k D2Z.\" The stops of the EMA-fixed width-192 run and of the 2 EMA-ramp runs use D2Z 15k heads, and the stops of the 2 second stages use the default head (30,000 steps, cosine). Thus each difference between these runs in the table `d192h8_stops` includes a head-recipe difference. At the 10k and 80k saves of the second stage with no L_rep, its measured size is +0.0003 to +0.0106, inside the noise thresholds (the entry `head_recipes` of `protocol`). The column `Minus moirai_cov8h_d2z` of the same table compares the EMA-fixed width-192 run (D2Z 15k heads, trained after the backbone) with the Timestral run, whose head trains with the backbone and forecasts the values (row 12 of the table of the first entry). After we subtract the head-recipe difference at the 80k save (+0.0100 / +0.0066), the 80k GM-MASE gap between the EMA-ramp run with no L_rep and moirai_cov8h_d2z changes from +0.0255 to +0.0155, inside the noise threshold. Each 80k GM-CRPS gap stays above its threshold. The smallest is +0.0171 (the EMA-fixed width-192 run, +0.0237 − 0.0066). With the Timestral decode, the same subtraction gives −0.0036 GM-MASE and +0.0068 GM-CRPS for the EMA-ramp run with no L_rep, both inside the thresholds. The head-recipe difference comes from the 80k save of the second stage with no L_rep. The decode difference comes from the 80k save of the EMA-ramp run with no L_rep.",
   "The score difference to synthetic8h_const at 10k is the joint effect of 3 changes (the expert answer, PR comment 7618861589): our head trains on real GiftEvalPretrain rows, our model has a different size, and our patch has 16 values against 32.",
@@ -114,6 +114,15 @@
     "The window 4,096 parts have the same shape as the window 1,024 parts of the same loss. The L_align level is the same. The contrastive loss part is about 8 % higher (49.9 against 46.1 near the last stop, `results/loss_parts_binned.csv`). Each part keeps the same level through the code switch."
    ]
   },
+  "plots/data_check_w8192_p16.png": {
+   "caption": "The first batch of the loader of our 2 window-8,192 runs with 8 + 8 layers (code c74fa6a4, the rules of Timestral), by row type. A gray band marks the values that are not observed.",
+   "notes": [
+    "The loader of our 2 window-8,192 runs with 8 + 8 layers: code c74fa6a4 and the flags of the 8 + 8-layer run at patch 16, without `--data-root` (`results/data_check_w8192_p16.txt` lines 1 and 3). The flags of the 8 + 8-layer run at patch 32 differ only in flags that the loader does not read (line 18). The batch contains 179 real target rows and 33 past covariate rows from 150 draws. It also contains 8 ARMA, 16 composite and 20 crossfade rows, with mixup probability 0.3 (lines 4 to 14). A panel shows all 8,192 values of its row. A mixup panel shows the blend (dark) and its 2 parents (gray).",
+    "With the rules of Timestral, NaN marks each value that is not observed: the left padding of a series shorter than the window, and each value that is not finite (line 18). Over 300 batches, 25.89 % of the values of the target rows, 44.61 % of the values of the covariate rows and 46.13 % of the values of the crossfade rows are not observed. The first value is not observed in 43.32 % of the target rows, 88.80 % of the covariate rows and 73.13 % of the crossfade rows. No ARMA row and no composite row has a value that is not observed (lines 9 to 14). In each panel, a gray band marks these values, and the title gives their share of the row.",
+    "Over 300 batches, 1.26 % of the target rows, 7.68 % of the covariate rows and 0.85 % of the crossfade rows are all 0: each of their observed values is 0 (lines 9 to 14). The title of each all-0 panel has \"(all 0)\".",
+    "The start_record.txt of each of the 2 runs gives the same first batch: 179 target, 33 past covariate and 0 padding rows (line 27 of the patch-16 run, line 28 of the patch-32 run, `results/data_check_w8192_p16.txt` line 7)."
+   ]
+  },
   "plots/data_check_w32768_p32.png": {
    "caption": "The first batch of the loader of our 2 window-32,768 runs at patch 32 (code c74fa6a4, the rules of Timestral), by row type. A gray band marks the values that are not observed.",
    "notes": [
@@ -146,23 +155,24 @@
    ]
   },
   "plots/scores_stage2_w8192.png": {
-   "caption": "GM-MASE and GM-CRPS at the context of 8,192 values, all 97 configurations: the D2Z runs of 80k steps. Left legend: the lines of the verdict (the 3 width-192 runs and the Timestral run moirai_cov8h_d2z), the open plus and the open circles. The title of the left legend gives the settings that these 4 runs share. The second line of each name gives the settings that they do not share (rows 1, 3, 10 and 12 of the table of the first entry of `limits`). Right legend: the 2 Timestral-5M levels, then the pale series (opacity 0.35) of the other comparisons. The pale series are Timestral arm 3 synthetic8h_moirai_cov_32k, moirai_cov8h_d2z_32k, the 2 second stages, the open square and the green X marks. Each name of our runs starts with its teacher momentum: EMA ramp 0.99995 to 1 or EMA fixed at 0.99995. The open plus at 80k: the 80k head of the EMA-ramp run with no L_rep, scored with the Timestral decode (line 12 of its `scores.csv`). A thin vertical line joins it to the filled point of the same head with our decode. The open square at the right edge: the 80k save of the second stage with no L_rep, scored with a D2Z 15k head trained on this save (the head recipe of the EMA-fixed width-192 run), beside its default head. The entry `head_recipes` of `protocol` gives the score difference between the 2 heads. The green X marks: phase 2 of the EMA-fixed width-192 run at its own steps 10,000 and 80,000, scored at the context of 8,192 values (`results/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/scores.csv`). The open circles of the GM-CRPS panel: the GM-CRPS without one configuration (car_parts/M/short, m4_yearly/A/short or electricity/D/short). A thin vertical line joins each open circle to its filled point (`results/<run>/stop_<k>k.md`, the line \"Over the other 96\" or the car_parts/M/short line). In each panel, a shaded band extends one noise threshold (0.0186 GM-MASE, 0.0105 GM-CRPS) above and below the moirai_cov8h_d2z line (`results/<run>/scores.csv`, `results/timestral_synthetic8h_moirai_cov_32k_terms.csv`, `results/timestral_moirai_cov8h_d2z_terms.csv`, `results/timestral_moirai_cov8h_d2z_32k_terms.csv`, `results/timestral_32k_commands.txt`, `results/timestral_w8192_align_cov_rep0_d2z80k/head_test_80k/results/`, `results/timestral_refs.csv`, `scripts/plot_scores_stage2_w8192.py`).",
+   "caption": "GM-MASE and GM-CRPS at the context of 8,192 values, all 97 configurations: the D2Z runs of 80k steps. Left legend: the lines of the verdict (the 3 width-192 runs and the Timestral run moirai_cov8h_d2z), the dotted lines of our decode and the open circles. The title of the left legend gives the settings that these 4 runs share. The second line of each name gives the settings that they do not share (rows 1, 3, 10 and 12 of the table of the first entry of `limits`). Right legend: the 2 Timestral-5M levels, then the pale series (opacity 0.35) of the other comparisons. The pale series are Timestral arm 3 synthetic8h_moirai_cov_32k, moirai_cov8h_d2z_32k, the 2 second stages, the open square and the green X marks. Each name of our runs starts with its teacher momentum: EMA ramp 0.99995 to 1 or EMA fixed at 0.99995. The 2 EMA-ramp runs: the full lines use the Timestral decode (the rows `ts`). The dotted lines with hollow markers use our decode on the same heads (the rows `b4`, the record). The EMA-fixed width-192 run and the pale series of our runs use our decode only. The open square at the right edge: the 80k save of the second stage with no L_rep, scored with a D2Z 15k head trained on this save (the head recipe of the EMA-fixed width-192 run), beside its default head. The entry `head_recipes` of `protocol` gives the score difference between the 2 heads. The green X marks: phase 2 of the EMA-fixed width-192 run at its own steps 10,000 and 80,000, scored at the context of 8,192 values (`results/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/scores.csv`). The open circles of the GM-CRPS panel: the GM-CRPS without one configuration (car_parts/M/short, m4_yearly/A/short or electricity/D/short). A thin vertical line joins each open circle to its point with our decode (`results/<run>/stop_<k>k.md`, the line \"Over the other 96\" or the car_parts/M/short line). In each panel, a shaded band extends one noise threshold (0.0186 GM-MASE, 0.0105 GM-CRPS) above and below the moirai_cov8h_d2z line (`results/<run>/scores.csv`, `results/timestral_synthetic8h_moirai_cov_32k_terms.csv`, `results/timestral_moirai_cov8h_d2z_terms.csv`, `results/timestral_moirai_cov8h_d2z_32k_terms.csv`, `results/timestral_32k_commands.txt`, `results/timestral_w8192_align_cov_rep0_d2z80k/head_test_80k/results/`, `results/timestral_refs.csv`, `scripts/plot_scores_stage2_w8192.py`).",
    "notes": [
     "Each `results/timestral_<run>_terms.csv` gives, for each scored step of the run and each term, GM-MASE and GM-CRPS from the `all_results.csv` of `timestral-reproduction-25/score_runs_box/<run>-step<N>/` against the seasonal naive of `paper/data/gift_eval/seasonal_naive.csv` (`scripts/timestral_moirai_cov_terms.py`): context 8,192, univariate. The step 0 row of arm 3 comes from `timestral-reproduction-1/score_runs_box/synthetic8h_const-step80000/`: arm 3 starts from this save.",
     "The 2 second stages have no point at step 0: the 80k save of `timestral_w8192_align_rep1c_synth`, their start, has no score. The EMA-fixed width-192 run starts from scratch, and its 0k save has no score. The 2 EMA-ramp runs start from scratch, and their 0k saves have no score."
    ]
   },
   "plots/scores_l_align.png": {
-   "caption": "GM-MASE and GM-CRPS of all our L_align runs, all 97 configurations: the full context of each run (top) and the context of 1,024 values (bottom). Each legend name of our runs starts with the teacher momentum of the run: EMA ramp 0.99995 to 1 (left legend) or EMA fixed at 0.99995 (right legend). Then it gives L_rep and the window (for the runs of code c74fa6a4, also the patch). Line 2 gives the width, the heads and the layers. Then the name gives the rows, the start point of the weights (from scratch or from a save) and the rate schedule with its warmup. The 4 runs of code c74fa6a4 (the 3 patch-32 runs and the 8 + 8-layer run at patch 16) are the last 4 runs of the left legend. Each of their names ends with \"· Timestral decode\" (the decode labels `ts` and `ts_c1024`), and their hues and markers are those of `plots/scores_p32.png`. The last 2 lines of the left legend define \"horizons 1 to N\" and give the decode of our other L_align runs: B4 score, our decode. The x axis counts the training steps from the random start: a run from a save continues the steps of the save that it starts from (80k). Phase 2 of the EMA-fixed width-192 run has 2 scored stops, its steps 10,000 and 80,000, at x = 90k and 160k. The baseline: the Timestral run moirai_cov8h_d2z (value space, window 8,192, from scratch, D2Z over 80,000 steps), at the context of 8,192 values only. The 2 Timestral-5M levels (context 8,192) are in the top panels only (`results/scores.csv`, `results/<run>/scores.csv`, `results/timestral_moirai_cov8h_d2z_terms.csv`, `scripts/plot_scores_l_align.py`).",
+   "caption": "GM-MASE and GM-CRPS of all our L_align runs, all 97 configurations: the full context of each run (top) and the context of 1,024 values (bottom). Each legend name of our runs starts with the teacher momentum of the run: EMA ramp 0.99995 to 1 (left legend) or EMA fixed at 0.99995 (right legend). Then it gives L_rep and the window (for the runs of code c74fa6a4, also the patch). Line 2 gives the width, the heads and the layers. Then the name gives the rows, the start point of the weights (from scratch or from a save) and the rate schedule with its warmup. The 6 runs of `plots/scores_p32.png` (the 2 EMA-ramp runs, the 3 patch-32 runs and the 8 + 8-layer run at patch 16) are the last 6 runs of the left legend. Each of their names ends with \"· Timestral decode\" (the decode labels `ts` and `ts_c1024`), and their hues and markers are those of `plots/scores_p32.png`. The last 2 lines of the left legend define \"horizons 1 to N\" and give the decode of our other L_align runs: B4 score, our decode. The scores of the 2 EMA-ramp runs with our decode: the dotted lines of `plots/scores_stage2_w8192.png`. The x axis counts the training steps from the random start: a run from a save continues the steps of the save that it starts from (80k). Phase 2 of the EMA-fixed width-192 run has 2 scored stops, its steps 10,000 and 80,000, at x = 90k and 160k. The baseline: the Timestral run moirai_cov8h_d2z (value space, window 8,192, from scratch, D2Z over 80,000 steps), at the context of 8,192 values only. The 2 Timestral-5M levels (context 8,192) are in the top panels only (`results/scores.csv`, `results/<run>/scores.csv`, `results/timestral_moirai_cov8h_d2z_terms.csv`, `scripts/plot_scores_l_align.py`).",
    "notes": [
     "The orders of the user (2026-12-15): 09:18:12 UTC: \"Show me on a graph all our l align. I need to know on th elegend the schedule, the origin of the weights if it's a retrain. Confirm eveybody has warmup in their schedule to.\" 09:37:03 UTC: \"Can you replot but also plot the timestral that was trained at 8k, the blue mix. Because it's a good baseline against what we did.\"",
     "The first note of `plots/scores_stage2_w8192.png` describes the baseline CSV `results/timestral_moirai_cov8h_d2z_terms.csv`."
    ]
   },
   "plots/scores_p32.png": {
-   "caption": "GM-MASE and GM-CRPS at the context of 8,192 values, all 97 configurations: the 3 patch-32 runs and the 8 + 8-layer run at patch 16 against the 2 Timestral runs of the same window. Left column: window 8,192, batch 256, against moirai_cov8h_d2z and moirai_cov8h_d2z_conv3, with the pale line of the EMA-ramp run with L_rep 1, positive pair removed (patch 16, 6 + 6 layers, our decode). Right column: window 32,768, batch 64, against moirai_cov8h_d2z_32k and moirai_cov8h_d2z_32k_conv3. The filled points of our 4 runs use the Timestral decode. Open markers at 10k: the 10k head of the same run, with our decode. Each Timestral line has its own band, one noise threshold (0.0186 GM-MASE, 0.0105 GM-CRPS) above and below the line: gray for the 2 runs with no convolution, aqua for the 2 conv3 runs (`results/<run>/scores.csv`, `results/<run>/eval/10k/ours_c8192_8090b8a0/score.log`, `results/timestral_moirai_cov8h_d2z_terms.csv`, `results/timestral_moirai_cov8h_d2z_conv3_terms.csv`, `results/timestral_moirai_cov8h_d2z_32k_terms.csv`, `results/timestral_moirai_cov8h_d2z_32k_conv3_terms.csv`, `scripts/plot_scores_p32.py`).",
+   "caption": "GM-MASE and GM-CRPS at the context of 8,192 values, all 97 configurations: our 6 width-192 runs with the Timestral decode against the 2 Timestral runs of the same window. Left column: window 8,192, batch 256, against moirai_cov8h_d2z and moirai_cov8h_d2z_conv3: the 8 + 8-layer runs at patch 16 and at patch 32, and the 2 EMA-ramp runs (patch 16, 6 + 6 layers). Right column: window 32,768, batch 64, against moirai_cov8h_d2z_32k and moirai_cov8h_d2z_32k_conv3. The filled points of our 6 runs use the Timestral decode (the rows `ts` and `ts_c8192`). Open markers at 10k: the 10k head of the same run, with our decode. The second line of each name of the left legend gives the rules for the values that are not observed (rows 6 and 7 of the table of the first entry of `limits`). Each Timestral line has its own band, one noise threshold (0.0186 GM-MASE, 0.0105 GM-CRPS) above and below the line: gray for the 2 runs with no convolution, aqua for the 2 conv3 runs. The text under the panels defines \"value space\" and \"positive pair removed\" (`results/<run>/scores.csv`, `results/<run>/eval/10k/ours_c8192_8090b8a0/score.log`, `results/timestral_moirai_cov8h_d2z_terms.csv`, `results/timestral_moirai_cov8h_d2z_conv3_terms.csv`, `results/timestral_moirai_cov8h_d2z_32k_terms.csv`, `results/timestral_moirai_cov8h_d2z_32k_conv3_terms.csv`, `scripts/plot_scores_p32.py`).",
    "notes": [
-    "The scores of the Timestral runs have the context of 8,192 values at each stop (the first note of `plots/scores_stage2_w8192.png`). At 80k, moirai_cov8h_d2z_32k also has a score at the context of 32,768 values, 0.7712 / 0.5310 (`results/timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k/stop_80k.md`). Thus the figure shows the 2 runs at window 32,768 with `--context 8192` (the decode label `ts_c8192`)."
+    "The scores of the Timestral runs have the context of 8,192 values at each stop (the first note of `plots/scores_stage2_w8192.png`). Thus the figure shows the 2 runs at window 32,768 with `--context 8192` (the decode label `ts_c8192`). At 80k, moirai_cov8h_d2z_32k also has a score at the context of 32,768 values, 0.7712 / 0.5310 (`results/timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k/stop_80k.md`).",
+    "The runner re-scored each stop of the 2 EMA-ramp runs with `score.py` 8090b8a0 and `--decode timestral`, on the same heads (the folders `eval/<k>k/ts_8090b8a0` and `eval/<k>k/ts_c1024_8090b8a0`, the last line of each `stop_<k>k.md`). Their scores with our decode are the record: the dotted lines of `plots/scores_stage2_w8192.png` and the table `emaramp_w8192`."
    ]
   }
  },
@@ -4131,11 +4141,11 @@
    ],
    "command": "python3 train.py --arch timestral --query-tokens --rep-weight 0 --ema-schedule ramp --window 8192 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 192 --heads 8 --run-name timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k",
    "code": "3c5e53e4 on cf-513aj (GPU 0)",
-   "state": "ended on cf-513aj at step 80,000 (the end of its D2Z schedule) at 2026-12-16 15:24:28 UTC, exit code 0, after one start at 11:34:10 UTC and no resume. The 5 stops (10k, 20k, 40k, 60k and 80k) have their scores at the contexts 8,192 and 1,024, each with a D2Z 15k head (256 rows of 8,192 values, code 3c5e53e4). The 80k head also has a score with the Timestral decode at the context 8,192 (`score.py` 8090b8a0, the folder `eval/80k/ts_8090b8a0`). S3 is COMPLETE: 25 of 25 files (`results/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/start_record.txt`, `results/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/end_record.txt`, `results/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/s3_complete_check.txt`)",
+   "state": "ended on cf-513aj at step 80,000 (the end of its D2Z schedule) at 2026-12-16 15:24:28 UTC, exit code 0, after one start at 11:34:10 UTC and no resume. The 5 stops (10k, 20k, 40k, 60k and 80k) have their scores at the contexts 8,192 and 1,024, each with a D2Z 15k head (256 rows of 8,192 values, code 3c5e53e4). Each of the 5 heads also has a score with the Timestral decode at the contexts 8,192 and 1,024 (`score.py` 8090b8a0, the folders `eval/<k>k/ts_8090b8a0` and `eval/<k>k/ts_c1024_8090b8a0`, the last line of each `stop_<k>k.md`). S3 is COMPLETE: 25 of 25 files (`results/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/start_record.txt`, `results/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/end_record.txt`, `results/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/s3_complete_check.txt`)",
    "findings": [
-    "At 80k, the run is worse than moirai_cov8h_d2z at step 80,000, beyond both noise thresholds: +0.0255 GM-MASE / +0.0271 GM-CRPS at the context of 8,192 values, with our decode (the table `emaramp_w8192`). With the Timestral decode, the 80k gaps are +0.0064 GM-MASE, inside the threshold, and +0.0134 GM-CRPS, beyond it (line 12 of `scores.csv`).",
-    "Against moirai_cov8h_d2z at the same step (context 8,192), GM-CRPS is worse beyond the noise at each of the 5 stops. GM-MASE is worse beyond the noise at 20k, 60k and 80k, and within the noise at 10k and 40k (the table `emaramp_w8192`).",
-    "Against the EMA-fixed width-192 run at the same step and context, each GM-MASE difference is within the noise. GM-CRPS is worse beyond the noise at 10k and 20k, better beyond the noise at 40k, and within the noise at 60k and 80k, at both contexts (the table `emaramp_w8192`)."
+    "With the Timestral decode (context 8,192), the run is inside the GM-MASE noise threshold of moirai_cov8h_d2z at each of the 5 stops (−0.0012 to +0.0153). Its GM-CRPS gap is inside the threshold at 10k, 20k and 40k (+0.0090 to +0.0097) and beyond it at 60k and 80k (+0.0126 and +0.0134) (the table `patch32_runs`). Against moirai_cov8h_d2z_conv3, the run is worse at each stop, beyond at least one noise threshold.",
+    "With our decode (the record), the 80k gaps to moirai_cov8h_d2z are +0.0255 GM-MASE / +0.0271 GM-CRPS, beyond both noise thresholds. GM-CRPS is worse beyond the noise at each of the 5 stops. GM-MASE is worse beyond the noise at 20k, 60k and 80k, and within the noise at 10k and 40k (the table `emaramp_w8192`).",
+    "Against the EMA-fixed width-192 run at the same step and context, with our decode, each GM-MASE difference is within the noise. GM-CRPS is worse beyond the noise at 10k and 20k, better beyond the noise at 40k, and within the noise at 60k and 80k, at both contexts (the table `emaramp_w8192`)."
    ],
    "scores": {
     "source": "results/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/scores.csv",
@@ -4304,6 +4314,141 @@
       "medium_gm_crps": "0.5272",
       "long_gm_mase": "0.8598",
       "long_gm_crps": "0.5143"
+     },
+     {
+      "run": "timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k",
+      "stop_k": "80",
+      "decode": "ts_c1024",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.8419",
+      "gm_crps": "0.5782",
+      "configs": "97",
+      "short_gm_mase": "0.7904",
+      "short_gm_crps": "0.5878",
+      "medium_gm_mase": "0.9054",
+      "medium_gm_crps": "0.577",
+      "long_gm_mase": "0.9235",
+      "long_gm_crps": "0.5551"
+     },
+     {
+      "run": "timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k",
+      "stop_k": "10",
+      "decode": "ts",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.835",
+      "gm_crps": "0.5745",
+      "configs": "97",
+      "short_gm_mase": "0.8244",
+      "short_gm_crps": "0.623",
+      "medium_gm_mase": "0.8344",
+      "medium_gm_crps": "0.5191",
+      "long_gm_mase": "0.8639",
+      "long_gm_crps": "0.5142"
+     },
+     {
+      "run": "timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k",
+      "stop_k": "10",
+      "decode": "ts_c1024",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.8701",
+      "gm_crps": "0.6029",
+      "configs": "97",
+      "short_gm_mase": "0.8322",
+      "short_gm_crps": "0.6337",
+      "medium_gm_mase": "0.9187",
+      "medium_gm_crps": "0.5786",
+      "long_gm_mase": "0.9258",
+      "long_gm_crps": "0.5514"
+     },
+     {
+      "run": "timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k",
+      "stop_k": "20",
+      "decode": "ts",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.8168",
+      "gm_crps": "0.5598",
+      "configs": "97",
+      "short_gm_mase": "0.796",
+      "short_gm_crps": "0.599",
+      "medium_gm_mase": "0.8366",
+      "medium_gm_crps": "0.5156",
+      "long_gm_mase": "0.8529",
+      "long_gm_crps": "0.5092"
+     },
+     {
+      "run": "timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k",
+      "stop_k": "20",
+      "decode": "ts_c1024",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.8479",
+      "gm_crps": "0.5875",
+      "configs": "97",
+      "short_gm_mase": "0.8094",
+      "short_gm_crps": "0.6122",
+      "medium_gm_mase": "0.8909",
+      "medium_gm_crps": "0.5682",
+      "long_gm_mase": "0.9117",
+      "long_gm_crps": "0.5455"
+     },
+     {
+      "run": "timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k",
+      "stop_k": "40",
+      "decode": "ts",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.8157",
+      "gm_crps": "0.5589",
+      "configs": "97",
+      "short_gm_mase": "0.7958",
+      "short_gm_crps": "0.5938",
+      "medium_gm_mase": "0.8341",
+      "medium_gm_crps": "0.5205",
+      "long_gm_mase": "0.8508",
+      "long_gm_crps": "0.5121"
+     },
+     {
+      "run": "timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k",
+      "stop_k": "40",
+      "decode": "ts_c1024",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.8459",
+      "gm_crps": "0.5835",
+      "configs": "97",
+      "short_gm_mase": "0.7989",
+      "short_gm_crps": "0.5974",
+      "medium_gm_mase": "0.9003",
+      "medium_gm_crps": "0.5758",
+      "long_gm_mase": "0.9231",
+      "long_gm_crps": "0.556"
+     },
+     {
+      "run": "timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k",
+      "stop_k": "60",
+      "decode": "ts",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.8137",
+      "gm_crps": "0.5563",
+      "configs": "97",
+      "short_gm_mase": "0.7872",
+      "short_gm_crps": "0.5859",
+      "medium_gm_mase": "0.843",
+      "medium_gm_crps": "0.5275",
+      "long_gm_mase": "0.8566",
+      "long_gm_crps": "0.5122"
+     },
+     {
+      "run": "timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k",
+      "stop_k": "60",
+      "decode": "ts_c1024",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.8447",
+      "gm_crps": "0.5808",
+      "configs": "97",
+      "short_gm_mase": "0.796",
+      "short_gm_crps": "0.5918",
+      "medium_gm_mase": "0.9069",
+      "medium_gm_crps": "0.5798",
+      "long_gm_mase": "0.919",
+      "long_gm_crps": "0.5539"
      }
     ]
    }
@@ -4316,11 +4461,11 @@
    ],
    "command": "python3 train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 8192 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 192 --heads 8 --run-name timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k",
    "code": "3c5e53e4 on cf-513aj (GPU 1)",
-   "state": "ended on cf-513aj at step 80,000 (the end of its D2Z schedule) at 2026-12-16 16:06:53 UTC, exit code 0, after one start at 11:34:10 UTC and no resume. The 5 stops (10k, 20k, 40k, 60k and 80k) have their scores at the contexts 8,192 and 1,024, each with a D2Z 15k head (256 rows of 8,192 values, code 3c5e53e4). S3 is COMPLETE: 25 of 25 files (`results/timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k/start_record.txt`, `results/timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k/end_record.txt`, `results/timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k/s3_complete_check.txt`)",
+   "state": "ended on cf-513aj at step 80,000 (the end of its D2Z schedule) at 2026-12-16 16:06:53 UTC, exit code 0, after one start at 11:34:10 UTC and no resume. The 5 stops (10k, 20k, 40k, 60k and 80k) have their scores at the contexts 8,192 and 1,024, each with a D2Z 15k head (256 rows of 8,192 values, code 3c5e53e4). Each of the 5 heads also has a score with the Timestral decode at the contexts 8,192 and 1,024 (`score.py` 8090b8a0, the folders `eval/<k>k/ts_8090b8a0` and `eval/<k>k/ts_c1024_8090b8a0`, the last line of each `stop_<k>k.md`). S3 is COMPLETE: 25 of 25 files (`results/timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k/start_record.txt`, `results/timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k/end_record.txt`, `results/timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k/s3_complete_check.txt`)",
    "findings": [
-    "At 80k, the run is worse than moirai_cov8h_d2z at step 80,000, beyond both noise thresholds: +0.0355 GM-MASE / +0.0437 GM-CRPS at the context of 8,192 values (the table `emaramp_w8192`).",
-    "Against moirai_cov8h_d2z at the same step (context 8,192), GM-CRPS is worse beyond the noise at each of the 5 stops. GM-MASE is worse beyond the noise at 10k, 40k, 60k and 80k, and within the noise at 20k (the table `emaramp_w8192`).",
-    "Against the EMA-ramp run with no L_rep at the same step and context, each GM-MASE difference is within the noise. GM-CRPS is better beyond the noise at 20k (context 8,192), and worse beyond the noise at 60k (both contexts) and at 80k (context 8,192). The other GM-CRPS differences are within the noise (the table `emaramp_w8192`)."
+    "With the Timestral decode (context 8,192), the run is inside the GM-MASE noise threshold of moirai_cov8h_d2z at each of the 5 stops (+0.0069 to +0.0138). At 20k and 40k, it is inside both noise thresholds (+0.0093 / +0.0049 and +0.0069 / +0.0088). At 10k, 60k and 80k, its GM-CRPS is worse, beyond the threshold (+0.0157, +0.0185 and +0.0247). At 20k, it is also inside both noise thresholds of moirai_cov8h_d2z_conv3 (+0.0163 / +0.0064) (the table `patch32_runs`).",
+    "With our decode (the record), the 80k gaps to moirai_cov8h_d2z are +0.0355 GM-MASE / +0.0437 GM-CRPS, beyond both noise thresholds. GM-CRPS is worse beyond the noise at each of the 5 stops. GM-MASE is worse beyond the noise at 10k, 40k, 60k and 80k, and within the noise at 20k (the table `emaramp_w8192`).",
+    "Against the EMA-ramp run with no L_rep at the same step and context, with our decode, each GM-MASE difference is within the noise. GM-CRPS is better beyond the noise at 20k (context 8,192), and worse beyond the noise at 60k (both contexts) and at 80k (context 8,192). The other GM-CRPS differences are within the noise (the table `emaramp_w8192`)."
    ],
    "scores": {
     "source": "results/timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k/scores.csv",
@@ -4474,6 +4619,156 @@
       "medium_gm_crps": "0.5868",
       "long_gm_mase": "0.9333",
       "long_gm_crps": "0.5587"
+     },
+     {
+      "run": "timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k",
+      "stop_k": "80",
+      "decode": "ts",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.8205",
+      "gm_crps": "0.5663",
+      "configs": "97",
+      "short_gm_mase": "0.7868",
+      "short_gm_crps": "0.5936",
+      "medium_gm_mase": "0.8582",
+      "medium_gm_crps": "0.538",
+      "long_gm_mase": "0.8754",
+      "long_gm_crps": "0.527"
+     },
+     {
+      "run": "timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k",
+      "stop_k": "80",
+      "decode": "ts_c1024",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.8422",
+      "gm_crps": "0.5805",
+      "configs": "97",
+      "short_gm_mase": "0.7932",
+      "short_gm_crps": "0.5956",
+      "medium_gm_mase": "0.9038",
+      "medium_gm_crps": "0.5731",
+      "long_gm_mase": "0.9183",
+      "long_gm_crps": "0.5499"
+     },
+     {
+      "run": "timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k",
+      "stop_k": "10",
+      "decode": "ts",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.8489",
+      "gm_crps": "0.5807",
+      "configs": "97",
+      "short_gm_mase": "0.8276",
+      "short_gm_crps": "0.6218",
+      "medium_gm_mase": "0.871",
+      "medium_gm_crps": "0.5393",
+      "long_gm_mase": "0.8844",
+      "long_gm_crps": "0.5227"
+     },
+     {
+      "run": "timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k",
+      "stop_k": "10",
+      "decode": "ts_c1024",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.8733",
+      "gm_crps": "0.6015",
+      "configs": "97",
+      "short_gm_mase": "0.8353",
+      "short_gm_crps": "0.6299",
+      "medium_gm_mase": "0.9197",
+      "medium_gm_crps": "0.5767",
+      "long_gm_mase": "0.9314",
+      "long_gm_crps": "0.5561"
+     },
+     {
+      "run": "timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k",
+      "stop_k": "20",
+      "decode": "ts",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.8108",
+      "gm_crps": "0.5557",
+      "configs": "97",
+      "short_gm_mase": "0.7909",
+      "short_gm_crps": "0.5885",
+      "medium_gm_mase": "0.8288",
+      "medium_gm_crps": "0.5197",
+      "long_gm_mase": "0.8464",
+      "long_gm_crps": "0.5111"
+     },
+     {
+      "run": "timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k",
+      "stop_k": "20",
+      "decode": "ts_c1024",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.8515",
+      "gm_crps": "0.5853",
+      "configs": "97",
+      "short_gm_mase": "0.8067",
+      "short_gm_crps": "0.6019",
+      "medium_gm_mase": "0.9023",
+      "medium_gm_crps": "0.5727",
+      "long_gm_mase": "0.9256",
+      "long_gm_crps": "0.5559"
+     },
+     {
+      "run": "timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k",
+      "stop_k": "40",
+      "decode": "ts",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.8175",
+      "gm_crps": "0.558",
+      "configs": "97",
+      "short_gm_mase": "0.7922",
+      "short_gm_crps": "0.5905",
+      "medium_gm_mase": "0.845",
+      "medium_gm_crps": "0.5228",
+      "long_gm_mase": "0.8587",
+      "long_gm_crps": "0.5136"
+     },
+     {
+      "run": "timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k",
+      "stop_k": "40",
+      "decode": "ts_c1024",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.8466",
+      "gm_crps": "0.5826",
+      "configs": "97",
+      "short_gm_mase": "0.8016",
+      "short_gm_crps": "0.5987",
+      "medium_gm_mase": "0.8981",
+      "medium_gm_crps": "0.5724",
+      "long_gm_mase": "0.9208",
+      "long_gm_crps": "0.5521"
+     },
+     {
+      "run": "timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k",
+      "stop_k": "60",
+      "decode": "ts",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.8195",
+      "gm_crps": "0.5622",
+      "configs": "97",
+      "short_gm_mase": "0.7935",
+      "short_gm_crps": "0.5962",
+      "medium_gm_mase": "0.8472",
+      "medium_gm_crps": "0.5264",
+      "long_gm_mase": "0.8624",
+      "long_gm_crps": "0.515"
+     },
+     {
+      "run": "timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k",
+      "stop_k": "60",
+      "decode": "ts_c1024",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.8488",
+      "gm_crps": "0.5862",
+      "configs": "97",
+      "short_gm_mase": "0.8032",
+      "short_gm_crps": "0.6038",
+      "medium_gm_mase": "0.9041",
+      "medium_gm_crps": "0.5754",
+      "long_gm_mase": "0.9207",
+      "long_gm_crps": "0.5526"
      }
     ]
    }
@@ -4486,9 +4781,9 @@
    ],
    "command": "python3 train.py --arch timestral --query-tokens --rep-weight 0 --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 192 --heads 8 --patch 32 --late-queries off --run-name timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k",
    "code": "c74fa6a4 on cf-513am (GPU 0)",
-   "state": "started on cf-513am (GPU 0) at 2026-12-16 20:11:35 UTC (`results/timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k/start_record.txt`). The stops 10k, 20k, 40k, 60k and 80k have their scores at the contexts 32,768, 8,192 and 1,024, with the Timestral decode (`stop_10k.md`, `stop_20k.md`, `stop_40k.md`, `stop_60k.md`, `stop_80k.md`). 80k is its last stop. The 10k head also has a score with our decode at 8,192 (the folder `eval/10k/ours_c8192_8090b8a0`). The head of each stop: D2Z 15k on 256 rows of the window. The run ended at step 80,000 (the commit 992b6522 of the runner).",
+   "state": "started on cf-513am (GPU 0) at 2026-12-16 20:11:35 UTC (`results/timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k/start_record.txt`). The stops 10k, 20k, 40k, 60k and 80k have their scores at the contexts 32,768, 8,192 and 1,024, with the Timestral decode (`stop_10k.md`, `stop_20k.md`, `stop_40k.md`, `stop_60k.md`, `stop_80k.md`). 80k is its last stop. The 10k head also has a score with our decode at 8,192 (the folder `eval/10k/ours_c8192_8090b8a0`). The head of each stop: D2Z 15k on 256 rows of the window. The run ended at step 80,000 (the commit 992b6522 of the runner, `end_record.txt`).",
    "findings": [
-    "At 10k, 20k, 40k, 60k and 80k, the run is worse than moirai_cov8h_d2z_32k at the same step, beyond both noise thresholds. The GM-MASE / GM-CRPS gaps at the context of 8,192 values: +0.0902 / +0.0766, +0.0782 / +0.0568, +0.0863 / +0.0553, +0.1064 / +0.0715 and +0.0990 / +0.0629 (the table `patch32_runs`). Against moirai_cov8h_d2z_32k_conv3, the run is also worse at each stop, beyond both noise thresholds (at 80k: +0.1066 / +0.0690). At 80k and the context of 32,768 values, the gap to moirai_cov8h_d2z_32k is +0.1086 / +0.0692, beyond both noise thresholds (`results/timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k/stop_80k.md`).",
+    "At 10k, 20k, 40k, 60k and 80k, the run is worse than moirai_cov8h_d2z_32k at the same step, beyond both noise thresholds. At the context of 8,192 values, the smallest gaps are +0.0782 GM-MASE at 20k and +0.0553 GM-CRPS at 40k (the table `patch32_runs`). Against moirai_cov8h_d2z_32k_conv3, the run is also worse at each stop, beyond both noise thresholds (at 80k: +0.1066 / +0.0690). At 80k and the context of 32,768 values, the gap to moirai_cov8h_d2z_32k is +0.1086 / +0.0692, beyond both noise thresholds (`results/timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k/stop_80k.md`).",
     "On the 10k head, our decode gives 0.9851 / 0.7363, and the Timestral decode gives 0.9528 / 0.6670 (context 8,192). With our decode, the run is worse than the EMA-ramp run with no L_rep (window 8,192, patch 16) at 10k by +0.1308 / +0.1227. The 2 runs differ in the window, the batch, the patch and the rules of the values that are not observed."
    ],
    "scores": {
@@ -4730,9 +5025,9 @@
    ],
    "command": "python3 train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 192 --heads 8 --patch 32 --late-queries off --run-name timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k",
    "code": "c74fa6a4 on cf-513am (GPU 1)",
-   "state": "started on cf-513am (GPU 1) at 2026-12-16 20:11:41 UTC (`results/timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k/start_record.txt`). The stops 10k, 20k, 40k and 60k have their scores at the contexts 32,768, 8,192 and 1,024, with the Timestral decode (`stop_10k.md`, `stop_20k.md`, `stop_40k.md`, `stop_60k.md`). The head of each stop: D2Z 15k on 256 rows of the window. The run ended at step 80,000 (the commit 992b6522 of the runner).",
+   "state": "started on cf-513am (GPU 1) at 2026-12-16 20:11:41 UTC (`results/timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k/start_record.txt`). The stops 10k, 20k, 40k, 60k and 80k have their scores at the contexts 32,768, 8,192 and 1,024, with the Timestral decode (`stop_10k.md`, `stop_20k.md`, `stop_40k.md`, `stop_60k.md`, `stop_80k.md`). 80k is its last stop. The head of each stop: D2Z 15k on 256 rows of the window. The run ended at step 80,000 (the commit 992b6522 of the runner, `end_record.txt`).",
    "findings": [
-    "At 10k, 20k, 40k and 60k, the run is worse than moirai_cov8h_d2z_32k at the same step, beyond both noise thresholds. The GM-MASE / GM-CRPS gaps at the context of 8,192 values: +0.0915 / +0.0521, +0.0851 / +0.0599, +0.0824 / +0.0568 and +0.0999 / +0.0656 (the table `patch32_runs`). Against moirai_cov8h_d2z_32k_conv3, the run is also worse at each stop, beyond both noise thresholds (at 60k: +0.1116 / +0.0764)."
+    "At 10k, 20k, 40k, 60k and 80k, the run is worse than moirai_cov8h_d2z_32k at the same step, beyond both noise thresholds. At the context of 8,192 values, the smallest gaps are +0.0824 GM-MASE at 40k and +0.0521 GM-CRPS at 10k (the table `patch32_runs`). At 80k, its last stop, the gaps are +0.0990 / +0.0654. Against moirai_cov8h_d2z_32k_conv3, the run is also worse at each stop, beyond both noise thresholds (at 80k: +0.1066 / +0.0715). At 80k and the context of 32,768 values, the gap to moirai_cov8h_d2z_32k is +0.1051 / +0.0705, beyond both noise thresholds (`results/timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k/stop_80k.md` lines 15 and 16)."
    ],
    "scores": {
     "source": "results/timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k/scores.csv",
@@ -4916,6 +5211,51 @@
       "medium_gm_crps": "0.5957",
       "long_gm_mase": "0.9605",
       "long_gm_crps": "0.5782"
+     },
+     {
+      "run": "timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k",
+      "stop_k": "80",
+      "decode": "ts",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.8763",
+      "gm_crps": "0.6015",
+      "configs": "97",
+      "short_gm_mase": "0.8817",
+      "short_gm_crps": "0.6548",
+      "medium_gm_mase": "0.8708",
+      "medium_gm_crps": "0.5522",
+      "long_gm_mase": "0.8679",
+      "long_gm_crps": "0.5247"
+     },
+     {
+      "run": "timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k",
+      "stop_k": "80",
+      "decode": "ts_c8192",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.8791",
+      "gm_crps": "0.6033",
+      "configs": "97",
+      "short_gm_mase": "0.8783",
+      "short_gm_crps": "0.6533",
+      "medium_gm_mase": "0.8775",
+      "medium_gm_crps": "0.5554",
+      "long_gm_mase": "0.8829",
+      "long_gm_crps": "0.532"
+     },
+     {
+      "run": "timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k",
+      "stop_k": "80",
+      "decode": "ts_c1024",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.908",
+      "gm_crps": "0.622",
+      "configs": "97",
+      "short_gm_mase": "0.8851",
+      "short_gm_crps": "0.6586",
+      "medium_gm_mase": "0.9258",
+      "medium_gm_crps": "0.5877",
+      "long_gm_mase": "0.9521",
+      "long_gm_crps": "0.5668"
      }
     ]
    }
@@ -4928,9 +5268,9 @@
    ],
    "command": "python3 train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 8192 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 192 --heads 8 --patch 32 --encoder-layers 8 --forecaster-layers 8 --late-queries off --run-name timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k",
    "code": "c74fa6a4 on cf-513am (GPU 2)",
-   "state": "started on cf-513am (GPU 2) at 2026-12-16 20:11:41 UTC (`results/timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k/start_record.txt`). The stops 10k, 20k, 40k and 60k have their scores at the contexts 8,192 and 1,024, with the Timestral decode (`stop_10k.md`, `stop_20k.md`, `stop_40k.md`, `stop_60k.md`). The 10k head also has a score with our decode at 8,192 (the folder `eval/10k/ours_c8192_8090b8a0`). The head of each stop: D2Z 15k on 256 rows of the window. The run ended at step 80,000 (the commit 5c0de561 of the runner).",
+   "state": "started on cf-513am (GPU 2) at 2026-12-16 20:11:41 UTC (`results/timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k/start_record.txt`). The stops 10k, 20k, 40k, 60k and 80k have their scores at the contexts 8,192 and 1,024, with the Timestral decode (`stop_10k.md`, `stop_20k.md`, `stop_40k.md`, `stop_60k.md`, `stop_80k.md`). 80k is its last stop. The 10k head also has a score with our decode at 8,192 (the folder `eval/10k/ours_c8192_8090b8a0`). The head of each stop: D2Z 15k on 256 rows of the window. The run ended at step 80,000 (the commit 5c0de561 of the runner, `end_record.txt`).",
    "findings": [
-    "At 10k, 20k and 40k, the run is worse than moirai_cov8h_d2z at the same step, beyond both noise thresholds. The GM-MASE / GM-CRPS gaps at the context of 8,192 values: +0.0348 / +0.0227, +0.0319 / +0.0196 and +0.0337 / +0.0260 (the table `patch32_runs`). At 60k, the gaps are +0.0043 / +0.0093, inside both noise thresholds. Against moirai_cov8h_d2z_conv3, the run is worse at each stop, beyond both noise thresholds (at 60k: +0.0312 / +0.0193).",
+    "At 10k, 20k and 40k, the run is worse than moirai_cov8h_d2z at the same step, beyond both noise thresholds. The GM-MASE / GM-CRPS gaps at the context of 8,192 values: +0.0348 / +0.0227, +0.0319 / +0.0196 and +0.0337 / +0.0260 (the table `patch32_runs`). At 60k, the gaps are +0.0043 / +0.0093, inside both noise thresholds. At 80k, its last stop, the gaps are +0.0086 / +0.0157: worse on GM-CRPS, beyond the threshold. Against moirai_cov8h_d2z_conv3, the run is worse at each stop, beyond both noise thresholds (at 60k: +0.0312 / +0.0193, at 80k: +0.0359 / +0.0250, `stop_80k.md` lines 14, 15, 18 and 19).",
     "On the 10k head, our decode gives 0.8928 / 0.6400, and the Timestral decode gives 0.8710 / 0.5877 (context 8,192). With our decode, the run is worse than the EMA-ramp run with L_rep 1, positive pair removed (patch 16, 6 + 6 layers) at 10k. The gap is +0.0304 / +0.0279, beyond both noise thresholds. The 2 runs differ in the patch, the layers and the rules of the values that are not observed."
    ],
    "scores": {
@@ -5055,6 +5395,36 @@
       "medium_gm_crps": "0.5723",
       "long_gm_mase": "0.9247",
       "long_gm_crps": "0.5553"
+     },
+     {
+      "run": "timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k",
+      "stop_k": "80",
+      "decode": "ts",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.8154",
+      "gm_crps": "0.5573",
+      "configs": "97",
+      "short_gm_mase": "0.7818",
+      "short_gm_crps": "0.5809",
+      "medium_gm_mase": "0.8461",
+      "medium_gm_crps": "0.5266",
+      "long_gm_mase": "0.8776",
+      "long_gm_crps": "0.5288"
+     },
+     {
+      "run": "timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k",
+      "stop_k": "80",
+      "decode": "ts_c1024",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.8389",
+      "gm_crps": "0.5757",
+      "configs": "97",
+      "short_gm_mase": "0.7911",
+      "short_gm_crps": "0.5889",
+      "medium_gm_mase": "0.8947",
+      "medium_gm_crps": "0.5691",
+      "long_gm_mase": "0.9174",
+      "long_gm_crps": "0.5487"
      }
     ]
    }
@@ -5067,10 +5437,10 @@
    ],
    "command": "python3 train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 8192 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 192 --heads 8 --patch 16 --encoder-layers 8 --forecaster-layers 8 --late-queries off --run-name timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k",
    "code": "c74fa6a4 on cf-513am (GPU 0)",
-   "state": "started on cf-513am (GPU 0) at 2026-12-16 23:17:48 UTC, with 8,601,099 parameters (`results/timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k/start_record.txt`). The stops 10k, 20k and 40k have their scores at the contexts 8,192 and 1,024, with the Timestral decode (`stop_10k.md`, `stop_20k.md`, `stop_40k.md`). The head of each stop: D2Z 15k on 256 rows of the window.",
+   "state": "started on cf-513am (GPU 0) at 2026-12-16 23:17:48 UTC, with 8,601,099 parameters (`results/timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k/start_record.txt`). It ended at step 80,000 (the end of its D2Z schedule) at 2026-12-17 06:19:24 UTC (`end_record.txt`). The stops 10k, 20k, 40k and 60k have their scores at the contexts 8,192 and 1,024, with the Timestral decode (`stop_10k.md`, `stop_20k.md`, `stop_40k.md`, `stop_60k.md`). The head of each stop: D2Z 15k on 256 rows of the window.",
    "findings": [
-    "At 10k, the run is inside the GM-MASE noise threshold of moirai_cov8h_d2z (−0.0062) and worse on GM-CRPS, beyond the threshold (+0.0160). At 20k and 40k, its GM-MASE / GM-CRPS gaps are +0.0029 / −0.0032 and −0.0010 / +0.0036, inside both noise thresholds (context 8,192, the table `patch32_runs`). Against moirai_cov8h_d2z_conv3, the gaps are +0.0091 / +0.0212 at 10k, +0.0099 / −0.0017 at 20k and +0.0105 / +0.0067 at 40k: inside both noise thresholds at 20k and 40k.",
-    "At 10k, the run is lower than the 8 + 8-layer run at patch 32 by 0.0410 GM-MASE, beyond the threshold, and by 0.0067 GM-CRPS, inside the threshold. At 20k and 40k, it is lower by 0.0290 / 0.0228 and 0.0347 / 0.0224 (GM-MASE / GM-CRPS), beyond both thresholds. The 2 commands differ only in `--patch` and `--run-name` (`runs.<run>.command`)."
+    "At 10k, the run is inside the GM-MASE noise threshold of moirai_cov8h_d2z (−0.0062) and worse on GM-CRPS, beyond the threshold (+0.0160). At 20k, 40k and 60k, its GM-MASE / GM-CRPS gaps are +0.0029 / −0.0032, −0.0010 / +0.0036 and −0.0068 / +0.0020, inside both noise thresholds (context 8,192, the table `patch32_runs`). Against moirai_cov8h_d2z_conv3, the gaps are +0.0091 / +0.0212 at 10k, +0.0099 / −0.0017 at 20k, +0.0105 / +0.0067 at 40k and +0.0201 / +0.0120 at 60k: inside both noise thresholds at 20k and 40k only.",
+    "At 10k, the run is lower than the 8 + 8-layer run at patch 32 by 0.0410 GM-MASE, beyond the threshold, and by 0.0067 GM-CRPS, inside the threshold. At 20k and 40k, its GM-MASE / GM-CRPS are lower by 0.0290 / 0.0228 and 0.0347 / 0.0224, beyond both thresholds. At 60k, they are lower by 0.0111 / 0.0073, inside both thresholds. The 2 commands differ only in `--patch` and `--run-name` (`runs.<run>.command`)."
    ],
    "scores": {
     "source": "results/timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k/scores.csv",
@@ -5164,6 +5534,36 @@
       "medium_gm_crps": "0.5741",
       "long_gm_mase": "0.9288",
       "long_gm_crps": "0.5551"
+     },
+     {
+      "run": "timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k",
+      "stop_k": "60",
+      "decode": "ts",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.7989",
+      "gm_crps": "0.5457",
+      "configs": "97",
+      "short_gm_mase": "0.7699",
+      "short_gm_crps": "0.5725",
+      "medium_gm_mase": "0.8338",
+      "medium_gm_crps": "0.5206",
+      "long_gm_mase": "0.8431",
+      "long_gm_crps": "0.5044"
+     },
+     {
+      "run": "timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k",
+      "stop_k": "60",
+      "decode": "ts_c1024",
+      "score_sha": "8090b8a0",
+      "gm_mase": "0.8364",
+      "gm_crps": "0.5745",
+      "configs": "97",
+      "short_gm_mase": "0.784",
+      "short_gm_crps": "0.5847",
+      "medium_gm_mase": "0.9025",
+      "medium_gm_crps": "0.573",
+      "long_gm_mase": "0.9182",
+      "long_gm_crps": "0.5502"
      }
     ]
    }
@@ -5214,8 +5614,8 @@
    "caption": "GM-MASE / GM-CRPS of the EMA-fixed width-192 run at its 5 stops, against the second stage with no L_rep (both contexts) and the Timestral run moirai_cov8h_d2z at the same step (context 8,192, value space). Noise thresholds: 0.0186 GM-MASE, 0.0105 GM-CRPS. The EMA-fixed width-192 run has D2Z 15k heads, and the second stage has the default head (30,000 steps, cosine), as the entry of `limits` on the D2Z 15k heads explains (`results/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/scores.csv`, `results/timestral_w8192_align_cov_rep0_d2z80k/scores.csv`, `results/timestral_moirai_cov8h_d2z_terms.csv`, `results/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/end_record.txt`). Both runs: EMA fixed at 0.99995. The table `emaramp_w8192` gives the 2 EMA-ramp runs."
   },
   "emaramp_w8192": {
-   "table": "| Stop | EMA ramp 0.99995 to 1 · no L_rep (8,192) | EMA ramp 0.99995 to 1 · no L_rep (1,024) | EMA ramp 0.99995 to 1 · L_rep 1, positive pair removed (8,192) | EMA ramp 0.99995 to 1 · L_rep 1, positive pair removed (1,024) | EMA fixed at 0.99995 · no L_rep (8,192) | EMA fixed at 0.99995 · no L_rep (1,024) | moirai_cov8h_d2z (8,192) |\n|---|---|---|---|---|---|---|---|\n| 10k | 0.8543 / 0.6136 | 0.8871 / 0.6477 | 0.8624 / 0.6121 | 0.8938 / 0.6430 | 0.8532 / 0.5771 | 0.8849 / 0.6067 | 0.8362 / 0.5650 |\n| 20k | 0.8302 / 0.5783 | 0.8609 / 0.6089 | 0.8190 / 0.5654 | 0.8698 / 0.5997 | 0.8264 / 0.5643 | 0.8623 / 0.5942 | 0.8015 / 0.5508 |\n| 40k | 0.8269 / 0.5697 | 0.8632 / 0.5940 | 0.8301 / 0.5705 | 0.8640 / 0.5977 | 0.8377 / 0.6013 | 0.8630 / 0.6189 | 0.8106 / 0.5492 |\n| 60k | 0.8256 / 0.5659 | 0.8566 / 0.5895 | 0.8312 / 0.5975 | 0.8641 / 0.6196 | 0.8330 / 0.5673 | 0.8651 / 0.5901 | 0.8057 / 0.5437 |\n| 80k | 0.8323 / 0.5687 | 0.8589 / 0.5907 | 0.8423 / 0.5853 | 0.8575 / 0.5907 | 0.8370 / 0.5653 | 0.8671 / 0.5884 | 0.8068 / 0.5416 |\n\nEach run minus moirai_cov8h_d2z at the same step, context 8,192:\n\n| Stop | EMA ramp 0.99995 to 1 · no L_rep | EMA ramp 0.99995 to 1 · L_rep 1, positive pair removed | EMA fixed at 0.99995 · no L_rep |\n|---|---|---|---|\n| 10k | +0.0181 / +0.0486 | +0.0262 / +0.0471 | +0.0170 / +0.0121 |\n| 20k | +0.0287 / +0.0275 | +0.0175 / +0.0146 | +0.0249 / +0.0135 |\n| 40k | +0.0163 / +0.0205 | +0.0195 / +0.0213 | +0.0271 / +0.0521 |\n| 60k | +0.0199 / +0.0222 | +0.0255 / +0.0538 | +0.0273 / +0.0236 |\n| 80k | +0.0255 / +0.0271 | +0.0355 / +0.0437 | +0.0302 / +0.0237 |\n\nThe differences between our runs at the same step and context:\n\n| Stop | Context | No L_rep: (EMA ramp 0.99995 to 1) minus (EMA fixed at 0.99995) | EMA ramp 0.99995 to 1: (L_rep 1, positive pair removed) minus (no L_rep) |\n|---|---|---|---|\n| 10k | 8,192 | +0.0011 / +0.0365 | +0.0081 / −0.0015 |\n| 10k | 1,024 | +0.0022 / +0.0410 | +0.0067 / −0.0047 |\n| 20k | 8,192 | +0.0038 / +0.0140 | −0.0112 / −0.0129 |\n| 20k | 1,024 | −0.0014 / +0.0147 | +0.0089 / −0.0092 |\n| 40k | 8,192 | −0.0108 / −0.0316 | +0.0032 / +0.0008 |\n| 40k | 1,024 | +0.0002 / −0.0249 | +0.0008 / +0.0037 |\n| 60k | 8,192 | −0.0074 / −0.0014 | +0.0056 / +0.0316 |\n| 60k | 1,024 | −0.0085 / −0.0006 | +0.0075 / +0.0301 |\n| 80k | 8,192 | −0.0047 / +0.0034 | +0.0100 / +0.0166 |\n| 80k | 1,024 | −0.0082 / +0.0023 | −0.0014 / +0.0000 |\n\nIn each of 4 GM-CRPS cells at the context 8,192, one configuration puts the difference beyond the noise threshold: EMA ramp minus EMA fixed at 10k (car_parts/M/short), 20k (m4_yearly/A/short) and 40k (car_parts/M/short, in the EMA-fixed width-192 run), and L_rep 1 minus no L_rep at 60k (electricity/D/short). Over the other 96 configurations, these cells are −0.0051 at 10k, −0.0028 at 20k, −0.0009 at 40k and +0.0054 at 60k (`stop_10k.md`, `stop_20k.md` and `stop_40k.md` of the EMA-ramp run with no L_rep, and for 60k, `stop_60k.md` of the EMA-ramp run with L_rep 1, positive pair removed, against 0.5659 in the `scores.csv` of the run with no L_rep).",
-   "caption": "GM-MASE / GM-CRPS of the 2 EMA-ramp runs (EMA ramp 0.99995 to 1), the EMA-fixed width-192 run (EMA fixed at 0.99995) and the Timestral run moirai_cov8h_d2z, all 97 configurations, at the same step. Our runs: the contexts 8,192 (full) and 1,024, each stop with a D2Z 15k head. moirai_cov8h_d2z: the context 8,192 only. Noise thresholds: 0.0186 GM-MASE, 0.0105 GM-CRPS. The computation: `scripts/emaramp_table.py` (`results/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/scores.csv`, `results/timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k/scores.csv`, `results/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/scores.csv`, `results/timestral_moirai_cov8h_d2z_terms.csv`)."
+   "table": "With our decode (`--decode ours`, the rows `b4` and `b4_c1024`, the record). The same runs with the Timestral decode: the table `patch32_runs`.\n\n| Stop | EMA ramp 0.99995 to 1 · no L_rep (8,192) | EMA ramp 0.99995 to 1 · no L_rep (1,024) | EMA ramp 0.99995 to 1 · L_rep 1, positive pair removed (8,192) | EMA ramp 0.99995 to 1 · L_rep 1, positive pair removed (1,024) | EMA fixed at 0.99995 · no L_rep (8,192) | EMA fixed at 0.99995 · no L_rep (1,024) | moirai_cov8h_d2z (8,192) |\n|---|---|---|---|---|---|---|---|\n| 10k | 0.8543 / 0.6136 | 0.8871 / 0.6477 | 0.8624 / 0.6121 | 0.8938 / 0.6430 | 0.8532 / 0.5771 | 0.8849 / 0.6067 | 0.8362 / 0.5650 |\n| 20k | 0.8302 / 0.5783 | 0.8609 / 0.6089 | 0.8190 / 0.5654 | 0.8698 / 0.5997 | 0.8264 / 0.5643 | 0.8623 / 0.5942 | 0.8015 / 0.5508 |\n| 40k | 0.8269 / 0.5697 | 0.8632 / 0.5940 | 0.8301 / 0.5705 | 0.8640 / 0.5977 | 0.8377 / 0.6013 | 0.8630 / 0.6189 | 0.8106 / 0.5492 |\n| 60k | 0.8256 / 0.5659 | 0.8566 / 0.5895 | 0.8312 / 0.5975 | 0.8641 / 0.6196 | 0.8330 / 0.5673 | 0.8651 / 0.5901 | 0.8057 / 0.5437 |\n| 80k | 0.8323 / 0.5687 | 0.8589 / 0.5907 | 0.8423 / 0.5853 | 0.8575 / 0.5907 | 0.8370 / 0.5653 | 0.8671 / 0.5884 | 0.8068 / 0.5416 |\n\nWith our decode, each run minus moirai_cov8h_d2z at the same step, context 8,192:\n\n| Stop | EMA ramp 0.99995 to 1 · no L_rep | EMA ramp 0.99995 to 1 · L_rep 1, positive pair removed | EMA fixed at 0.99995 · no L_rep |\n|---|---|---|---|\n| 10k | +0.0181 / +0.0486 | +0.0262 / +0.0471 | +0.0170 / +0.0121 |\n| 20k | +0.0287 / +0.0275 | +0.0175 / +0.0146 | +0.0249 / +0.0135 |\n| 40k | +0.0163 / +0.0205 | +0.0195 / +0.0213 | +0.0271 / +0.0521 |\n| 60k | +0.0199 / +0.0222 | +0.0255 / +0.0538 | +0.0273 / +0.0236 |\n| 80k | +0.0255 / +0.0271 | +0.0355 / +0.0437 | +0.0302 / +0.0237 |\n\nWith our decode, the differences between our runs at the same step and context:\n\n| Stop | Context | No L_rep: (EMA ramp 0.99995 to 1) minus (EMA fixed at 0.99995) | EMA ramp 0.99995 to 1: (L_rep 1, positive pair removed) minus (no L_rep) |\n|---|---|---|---|\n| 10k | 8,192 | +0.0011 / +0.0365 | +0.0081 / −0.0015 |\n| 10k | 1,024 | +0.0022 / +0.0410 | +0.0067 / −0.0047 |\n| 20k | 8,192 | +0.0038 / +0.0140 | −0.0112 / −0.0129 |\n| 20k | 1,024 | −0.0014 / +0.0147 | +0.0089 / −0.0092 |\n| 40k | 8,192 | −0.0108 / −0.0316 | +0.0032 / +0.0008 |\n| 40k | 1,024 | +0.0002 / −0.0249 | +0.0008 / +0.0037 |\n| 60k | 8,192 | −0.0074 / −0.0014 | +0.0056 / +0.0316 |\n| 60k | 1,024 | −0.0085 / −0.0006 | +0.0075 / +0.0301 |\n| 80k | 8,192 | −0.0047 / +0.0034 | +0.0100 / +0.0166 |\n| 80k | 1,024 | −0.0082 / +0.0023 | −0.0014 / +0.0000 |\n\nIn each of 4 GM-CRPS cells at the context 8,192, one configuration puts the difference beyond the noise threshold: EMA ramp minus EMA fixed at 10k (car_parts/M/short), 20k (m4_yearly/A/short) and 40k (car_parts/M/short, in the EMA-fixed width-192 run), and L_rep 1 minus no L_rep at 60k (electricity/D/short). Over the other 96 configurations, these cells are −0.0051 at 10k, −0.0028 at 20k, −0.0009 at 40k and +0.0054 at 60k (`stop_10k.md`, `stop_20k.md` and `stop_40k.md` of the EMA-ramp run with no L_rep, and for 60k, `stop_60k.md` of the EMA-ramp run with L_rep 1, positive pair removed, against 0.5659 in the `scores.csv` of the run with no L_rep).\n\nThe Timestral decode minus our decode, on the same head of each stop (GM-MASE / GM-CRPS):\n\n| Stop | Context | EMA ramp 0.99995 to 1 · no L_rep | EMA ramp 0.99995 to 1 · L_rep 1, positive pair removed |\n|---|---|---|---|\n| 10k | 8,192 | −0.0193 / −0.0391 | −0.0135 / −0.0314 |\n| 10k | 1,024 | −0.0170 / −0.0448 | −0.0205 / −0.0415 |\n| 20k | 8,192 | −0.0134 / −0.0185 | −0.0082 / −0.0097 |\n| 20k | 1,024 | −0.0130 / −0.0214 | −0.0183 / −0.0144 |\n| 40k | 8,192 | −0.0112 / −0.0108 | −0.0126 / −0.0125 |\n| 40k | 1,024 | −0.0173 / −0.0105 | −0.0174 / −0.0151 |\n| 60k | 8,192 | −0.0119 / −0.0096 | −0.0117 / −0.0353 |\n| 60k | 1,024 | −0.0119 / −0.0087 | −0.0153 / −0.0334 |\n| 80k | 8,192 | −0.0191 / −0.0137 | −0.0218 / −0.0190 |\n| 80k | 1,024 | −0.0170 / −0.0125 | −0.0153 / −0.0102 |",
+   "caption": "GM-MASE / GM-CRPS of the 2 EMA-ramp runs (EMA ramp 0.99995 to 1), the EMA-fixed width-192 run (EMA fixed at 0.99995) and the Timestral run moirai_cov8h_d2z, all 97 configurations, at the same step. Our runs: the contexts 8,192 (full) and 1,024, each stop with a D2Z 15k head, our decode (the record). The last table: the Timestral decode minus our decode, on the same heads of the 2 EMA-ramp runs. moirai_cov8h_d2z: the context 8,192 only. Noise thresholds: 0.0186 GM-MASE, 0.0105 GM-CRPS. The computation: `scripts/emaramp_table.py` (`results/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/scores.csv`, `results/timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k/scores.csv`, `results/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/scores.csv`, `results/timestral_moirai_cov8h_d2z_terms.csv`)."
   },
   "head24_kernel": {
    "table": "| The fused attention kernels for 8 heads of 24 (code 384eda78) | Value |\n|---|---|\n| The attention of one training step on the RTX 5090 of the run, batch 256, the masks of a window of 8,192: the 3D kernels, 2 config rows | 21.7 and 22.6 ms |\n| The same, the generic kernel at 5 heads of 64 (the runs at width 320) | 30.1 ms |\n| The same, the torch attention with the mask | 144.0 ms |\n| One training step of the EMA-fixed width-192 run: code fa01ce5e (the torch attention), the Hub stream, cf-513v, no other job | 2.01 steps/s (498 ms) |\n| One training step: code 384eda78 (the fused kernels), the local copy, cf-513ah, no other job | 5.15 steps/s (194 ms) |\n| The float32 error of the checks of the benchmark (limit 5e-6) | 9.5e-7 (RTX 5090), 1.06e-6 (RTX 4090) |\n| The bf16 error ratio of the checks of the benchmark (limit 1.5) | 1.00002 |\n| Gate 2 on the RTX 5090 of cf-513v (the relative L2 distance to the float32 output of code 04a7ce72, new code / old code, limit 1.1) | h 1.000, q 0.999, grad 1.002: PASS |\n| Gate 2 on the RTX 4090 of cf-513ai | h 1.000, q 1.000, grad 0.993: PASS |\n| The check at window 32,768 on cf-513v (the 3 pass types, batch 16, peak 856 MiB) | PASS, largest float32 error 1.9e-6 |",
@@ -5226,8 +5626,8 @@
    "caption": "GM-MASE / GM-CRPS of phase 2 of the EMA-fixed width-192 run at its own steps 10,000 and 80,000, against its start (the EMA-fixed width-192 run at 80k) and the Timestral runs moirai_cov8h_d2z_32k (window 32,768) and moirai_cov8h_d2z (window 8,192) at the same step. Phase 2 and the EMA-fixed width-192 run: EMA fixed at 0.99995. Noise thresholds: 0.0186 GM-MASE, 0.0105 GM-CRPS. The computation: `scripts/emaramp_table.py` (`results/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/scores.csv`, `results/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/scores.csv`, `results/timestral_moirai_cov8h_d2z_32k_terms.csv`, `results/timestral_moirai_cov8h_d2z_terms.csv`, and `results/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/stop_80k.md` for moirai_cov8h_d2z_32k at the context of 32,768 values)."
   },
   "patch32_runs": {
-   "table": "| Stop | Context | 8 + 8 layers, patch 32, window 8,192 | 8 + 8 layers, patch 16, window 8,192 | No L_rep, window 32,768 | L_rep 1, window 32,768 | moirai_cov8h_d2z | moirai_cov8h_d2z_conv3 | moirai_cov8h_d2z_32k | moirai_cov8h_d2z_32k_conv3 |\n|---|---|---|---|---|---|---|---|---|---|\n| 10k | 32,768 | n/a | n/a | 0.9604 / 0.6723 | 0.9571 / 0.6459 | n/a | n/a | n/a | n/a |\n| 10k | 8,192 | 0.8710 / 0.5877 | 0.8300 / 0.5810 | 0.9528 / 0.6670 | 0.9541 / 0.6425 | 0.8362 / 0.5650 | 0.8209 / 0.5598 | 0.8626 / 0.5904 | 0.8493 / 0.5778 |\n| 10k | 1,024 | 0.8916 / 0.6083 | 0.8694 / 0.6097 | 0.9972 / 0.7059 | 0.9860 / 0.6789 | n/a | n/a | n/a | n/a |\n| 20k | 32,768 | n/a | n/a | 0.9124 / 0.6238 | 0.9191 / 0.6271 | n/a | n/a | n/a | n/a |\n| 20k | 8,192 | 0.8334 / 0.5704 | 0.8044 / 0.5476 | 0.9086 / 0.6216 | 0.9155 / 0.6247 | 0.8015 / 0.5508 | 0.7945 / 0.5493 | 0.8304 / 0.5648 | 0.8208 / 0.5613 |\n| 20k | 1,024 | 0.8609 / 0.5904 | 0.8464 / 0.5838 | 0.9446 / 0.6522 | 0.9530 / 0.6555 | n/a | n/a | n/a | n/a |\n| 40k | 32,768 | n/a | n/a | 0.8888 / 0.6096 | 0.8831 / 0.6091 | n/a | n/a | n/a | n/a |\n| 40k | 8,192 | 0.8443 / 0.5752 | 0.8096 / 0.5528 | 0.8902 / 0.6096 | 0.8863 / 0.6111 | 0.8106 / 0.5492 | 0.7991 / 0.5461 | 0.8039 / 0.5543 | 0.8106 / 0.5454 |\n| 40k | 1,024 | 0.8757 / 0.5971 | 0.8427 / 0.5796 | 0.9275 / 0.6376 | 0.9227 / 0.6365 | n/a | n/a | n/a | n/a |\n| 60k | 32,768 | n/a | n/a | 0.8945 / 0.6140 | 0.8835 / 0.6047 | n/a | n/a | n/a | n/a |\n| 60k | 8,192 | 0.8100 / 0.5530 | n/a | 0.8939 / 0.6139 | 0.8874 / 0.6080 | 0.8057 / 0.5437 | 0.7788 / 0.5337 | 0.7875 / 0.5424 | 0.7758 / 0.5316 |\n| 60k | 1,024 | 0.8505 / 0.5830 | n/a | 0.9285 / 0.6431 | 0.9197 / 0.6299 | n/a | n/a | n/a | n/a |\n| 80k | 32,768 | n/a | n/a | 0.8798 / 0.6002 | n/a | n/a | n/a | n/a | n/a |\n| 80k | 8,192 | n/a | n/a | 0.8791 / 0.6008 | n/a | 0.8068 / 0.5416 | 0.7795 / 0.5323 | 0.7801 / 0.5379 | 0.7725 / 0.5318 |\n| 80k | 1,024 | n/a | n/a | 0.9146 / 0.6268 | n/a | n/a | n/a | n/a | n/a |\n\nEach run minus the 2 Timestral runs of its window at the same step, context 8,192:\n\n| Stop | Run | Minus moirai_cov8h_d2z or moirai_cov8h_d2z_32k (no convolution) | Minus moirai_cov8h_d2z_conv3 or moirai_cov8h_d2z_32k_conv3 (convolution of kernel 3) |\n|---|---|---|---|\n| 10k | 8 + 8 layers, patch 32, window 8,192 | +0.0348 / +0.0227 | +0.0501 / +0.0279 |\n| 10k | 8 + 8 layers, patch 16, window 8,192 | −0.0062 / +0.0160 | +0.0091 / +0.0212 |\n| 10k | No L_rep, window 32,768 | +0.0902 / +0.0766 | +0.1035 / +0.0892 |\n| 10k | L_rep 1, window 32,768 | +0.0915 / +0.0521 | +0.1048 / +0.0647 |\n| 20k | 8 + 8 layers, patch 32, window 8,192 | +0.0319 / +0.0196 | +0.0389 / +0.0211 |\n| 20k | 8 + 8 layers, patch 16, window 8,192 | +0.0029 / −0.0032 | +0.0099 / −0.0017 |\n| 20k | No L_rep, window 32,768 | +0.0782 / +0.0568 | +0.0878 / +0.0603 |\n| 20k | L_rep 1, window 32,768 | +0.0851 / +0.0599 | +0.0947 / +0.0634 |\n| 40k | 8 + 8 layers, patch 32, window 8,192 | +0.0337 / +0.0260 | +0.0452 / +0.0291 |\n| 40k | 8 + 8 layers, patch 16, window 8,192 | −0.0010 / +0.0036 | +0.0105 / +0.0067 |\n| 40k | No L_rep, window 32,768 | +0.0863 / +0.0553 | +0.0796 / +0.0642 |\n| 40k | L_rep 1, window 32,768 | +0.0824 / +0.0568 | +0.0757 / +0.0657 |\n| 60k | 8 + 8 layers, patch 32, window 8,192 | +0.0043 / +0.0093 | +0.0312 / +0.0193 |\n| 60k | No L_rep, window 32,768 | +0.1064 / +0.0715 | +0.1181 / +0.0823 |\n| 60k | L_rep 1, window 32,768 | +0.0999 / +0.0656 | +0.1116 / +0.0764 |\n| 80k | No L_rep, window 32,768 | +0.0990 / +0.0629 | +0.1066 / +0.0690 |\n\nThe 10k heads with our decode (`--decode ours`), context 8,192. The last column: minus the EMA-ramp run of the same loss at patch 16 and window 8,192 (6 + 6 layers, our decode, 10k):\n\n| Run | Our decode | Timestral decode | Our decode minus Timestral decode | Our decode minus the EMA-ramp run of the same loss |\n|---|---|---|---|---|\n| L_align, L_rep 1, positive pair removed, patch 32, 8 + 8 layers (encoder + forecaster), window 8,192 | 0.8928 / 0.6400 | 0.8710 / 0.5877 | +0.0218 / +0.0523 | +0.0304 / +0.0279 |\n| L_align, no L_rep, patch 32, 6 + 6 layers, window 32,768 | 0.9851 / 0.7363 | 0.9528 / 0.6670 | +0.0323 / +0.0693 | +0.1308 / +0.1227 |",
-   "caption": "GM-MASE / GM-CRPS of the 3 patch-32 runs, the 8 + 8-layer run at patch 16 and the 4 Timestral runs at the same step, all 97 configurations: moirai_cov8h_d2z and moirai_cov8h_d2z_conv3 (window 8,192), moirai_cov8h_d2z_32k and moirai_cov8h_d2z_32k_conv3 (window 32,768). Our runs: the Timestral decode, each stop with a D2Z 15k head. The Timestral columns: the context 8,192. The second table: each run minus the 2 Timestral runs of its window. The last table: the 10k heads with our decode. Noise thresholds: 0.0186 GM-MASE, 0.0105 GM-CRPS. The computation: `scripts/plot_scores_p32.py` (`results/<run>/scores.csv`, `results/<run>/eval/10k/ours_c8192_8090b8a0/score.log`, `results/timestral_moirai_cov8h_d2z*_terms.csv`)."
+   "table": "| Stop | Context | 8 + 8 layers, patch 16, window 8,192 | 6 + 6 layers, L_rep 1, patch 16, window 8,192 | 6 + 6 layers, no L_rep, patch 16, window 8,192 | 8 + 8 layers, patch 32, window 8,192 | No L_rep, window 32,768 | L_rep 1, window 32,768 | moirai_cov8h_d2z | moirai_cov8h_d2z_conv3 | moirai_cov8h_d2z_32k | moirai_cov8h_d2z_32k_conv3 |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n| 10k | 32,768 | n/a | n/a | n/a | n/a | 0.9604 / 0.6723 | 0.9571 / 0.6459 | n/a | n/a | n/a | n/a |\n| 10k | 8,192 | 0.8300 / 0.5810 | 0.8489 / 0.5807 | 0.8350 / 0.5745 | 0.8710 / 0.5877 | 0.9528 / 0.6670 | 0.9541 / 0.6425 | 0.8362 / 0.5650 | 0.8209 / 0.5598 | 0.8626 / 0.5904 | 0.8493 / 0.5778 |\n| 10k | 1,024 | 0.8694 / 0.6097 | 0.8733 / 0.6015 | 0.8701 / 0.6029 | 0.8916 / 0.6083 | 0.9972 / 0.7059 | 0.9860 / 0.6789 | n/a | n/a | n/a | n/a |\n| 20k | 32,768 | n/a | n/a | n/a | n/a | 0.9124 / 0.6238 | 0.9191 / 0.6271 | n/a | n/a | n/a | n/a |\n| 20k | 8,192 | 0.8044 / 0.5476 | 0.8108 / 0.5557 | 0.8168 / 0.5598 | 0.8334 / 0.5704 | 0.9086 / 0.6216 | 0.9155 / 0.6247 | 0.8015 / 0.5508 | 0.7945 / 0.5493 | 0.8304 / 0.5648 | 0.8208 / 0.5613 |\n| 20k | 1,024 | 0.8464 / 0.5838 | 0.8515 / 0.5853 | 0.8479 / 0.5875 | 0.8609 / 0.5904 | 0.9446 / 0.6522 | 0.9530 / 0.6555 | n/a | n/a | n/a | n/a |\n| 40k | 32,768 | n/a | n/a | n/a | n/a | 0.8888 / 0.6096 | 0.8831 / 0.6091 | n/a | n/a | n/a | n/a |\n| 40k | 8,192 | 0.8096 / 0.5528 | 0.8175 / 0.5580 | 0.8157 / 0.5589 | 0.8443 / 0.5752 | 0.8902 / 0.6096 | 0.8863 / 0.6111 | 0.8106 / 0.5492 | 0.7991 / 0.5461 | 0.8039 / 0.5543 | 0.8106 / 0.5454 |\n| 40k | 1,024 | 0.8427 / 0.5796 | 0.8466 / 0.5826 | 0.8459 / 0.5835 | 0.8757 / 0.5971 | 0.9275 / 0.6376 | 0.9227 / 0.6365 | n/a | n/a | n/a | n/a |\n| 60k | 32,768 | n/a | n/a | n/a | n/a | 0.8945 / 0.6140 | 0.8835 / 0.6047 | n/a | n/a | n/a | n/a |\n| 60k | 8,192 | 0.7989 / 0.5457 | 0.8195 / 0.5622 | 0.8137 / 0.5563 | 0.8100 / 0.5530 | 0.8939 / 0.6139 | 0.8874 / 0.6080 | 0.8057 / 0.5437 | 0.7788 / 0.5337 | 0.7875 / 0.5424 | 0.7758 / 0.5316 |\n| 60k | 1,024 | 0.8364 / 0.5745 | 0.8488 / 0.5862 | 0.8447 / 0.5808 | 0.8505 / 0.5830 | 0.9285 / 0.6431 | 0.9197 / 0.6299 | n/a | n/a | n/a | n/a |\n| 80k | 32,768 | n/a | n/a | n/a | n/a | 0.8798 / 0.6002 | 0.8763 / 0.6015 | n/a | n/a | n/a | n/a |\n| 80k | 8,192 | n/a | 0.8205 / 0.5663 | 0.8132 / 0.5550 | 0.8154 / 0.5573 | 0.8791 / 0.6008 | 0.8791 / 0.6033 | 0.8068 / 0.5416 | 0.7795 / 0.5323 | 0.7801 / 0.5379 | 0.7725 / 0.5318 |\n| 80k | 1,024 | n/a | 0.8422 / 0.5805 | 0.8419 / 0.5782 | 0.8389 / 0.5757 | 0.9146 / 0.6268 | 0.9080 / 0.6220 | n/a | n/a | n/a | n/a |\n\nEach run minus the 2 Timestral runs of its window at the same step, context 8,192:\n\n| Stop | Run | Minus moirai_cov8h_d2z or moirai_cov8h_d2z_32k (no convolution) | Minus moirai_cov8h_d2z_conv3 or moirai_cov8h_d2z_32k_conv3 (convolution of kernel 3) |\n|---|---|---|---|\n| 10k | 8 + 8 layers, patch 16, window 8,192 | −0.0062 / +0.0160 | +0.0091 / +0.0212 |\n| 10k | 6 + 6 layers, L_rep 1, patch 16, window 8,192 | +0.0127 / +0.0157 | +0.0280 / +0.0209 |\n| 10k | 6 + 6 layers, no L_rep, patch 16, window 8,192 | −0.0012 / +0.0095 | +0.0141 / +0.0147 |\n| 10k | 8 + 8 layers, patch 32, window 8,192 | +0.0348 / +0.0227 | +0.0501 / +0.0279 |\n| 10k | No L_rep, window 32,768 | +0.0902 / +0.0766 | +0.1035 / +0.0892 |\n| 10k | L_rep 1, window 32,768 | +0.0915 / +0.0521 | +0.1048 / +0.0647 |\n| 20k | 8 + 8 layers, patch 16, window 8,192 | +0.0029 / −0.0032 | +0.0099 / −0.0017 |\n| 20k | 6 + 6 layers, L_rep 1, patch 16, window 8,192 | +0.0093 / +0.0049 | +0.0163 / +0.0064 |\n| 20k | 6 + 6 layers, no L_rep, patch 16, window 8,192 | +0.0153 / +0.0090 | +0.0223 / +0.0105 |\n| 20k | 8 + 8 layers, patch 32, window 8,192 | +0.0319 / +0.0196 | +0.0389 / +0.0211 |\n| 20k | No L_rep, window 32,768 | +0.0782 / +0.0568 | +0.0878 / +0.0603 |\n| 20k | L_rep 1, window 32,768 | +0.0851 / +0.0599 | +0.0947 / +0.0634 |\n| 40k | 8 + 8 layers, patch 16, window 8,192 | −0.0010 / +0.0036 | +0.0105 / +0.0067 |\n| 40k | 6 + 6 layers, L_rep 1, patch 16, window 8,192 | +0.0069 / +0.0088 | +0.0184 / +0.0119 |\n| 40k | 6 + 6 layers, no L_rep, patch 16, window 8,192 | +0.0051 / +0.0097 | +0.0166 / +0.0128 |\n| 40k | 8 + 8 layers, patch 32, window 8,192 | +0.0337 / +0.0260 | +0.0452 / +0.0291 |\n| 40k | No L_rep, window 32,768 | +0.0863 / +0.0553 | +0.0796 / +0.0642 |\n| 40k | L_rep 1, window 32,768 | +0.0824 / +0.0568 | +0.0757 / +0.0657 |\n| 60k | 8 + 8 layers, patch 16, window 8,192 | −0.0068 / +0.0020 | +0.0201 / +0.0120 |\n| 60k | 6 + 6 layers, L_rep 1, patch 16, window 8,192 | +0.0138 / +0.0185 | +0.0407 / +0.0285 |\n| 60k | 6 + 6 layers, no L_rep, patch 16, window 8,192 | +0.0080 / +0.0126 | +0.0349 / +0.0226 |\n| 60k | 8 + 8 layers, patch 32, window 8,192 | +0.0043 / +0.0093 | +0.0312 / +0.0193 |\n| 60k | No L_rep, window 32,768 | +0.1064 / +0.0715 | +0.1181 / +0.0823 |\n| 60k | L_rep 1, window 32,768 | +0.0999 / +0.0656 | +0.1116 / +0.0764 |\n| 80k | 6 + 6 layers, L_rep 1, patch 16, window 8,192 | +0.0137 / +0.0247 | +0.0410 / +0.0340 |\n| 80k | 6 + 6 layers, no L_rep, patch 16, window 8,192 | +0.0064 / +0.0134 | +0.0337 / +0.0227 |\n| 80k | 8 + 8 layers, patch 32, window 8,192 | +0.0086 / +0.0157 | +0.0359 / +0.0250 |\n| 80k | No L_rep, window 32,768 | +0.0990 / +0.0629 | +0.1066 / +0.0690 |\n| 80k | L_rep 1, window 32,768 | +0.0990 / +0.0654 | +0.1066 / +0.0715 |\n\nThe 10k heads with our decode (`--decode ours`), context 8,192. The last column: minus the EMA-ramp run of the same loss at patch 16 and window 8,192 (6 + 6 layers, our decode, 10k):\n\n| Run | Our decode | Timestral decode | Our decode minus Timestral decode | Our decode minus the EMA-ramp run of the same loss |\n|---|---|---|---|---|\n| L_align, L_rep 1, positive pair removed, patch 32, 8 + 8 layers (encoder + forecaster), window 8,192 | 0.8928 / 0.6400 | 0.8710 / 0.5877 | +0.0218 / +0.0523 | +0.0304 / +0.0279 |\n| L_align, no L_rep, patch 32, 6 + 6 layers, window 32,768 | 0.9851 / 0.7363 | 0.9528 / 0.6670 | +0.0323 / +0.0693 | +0.1308 / +0.1227 |",
+   "caption": "GM-MASE / GM-CRPS of the 3 patch-32 runs, the 8 + 8-layer run at patch 16, the 2 EMA-ramp runs and the 4 Timestral runs (moirai_cov8h_d2z and moirai_cov8h_d2z_conv3 at window 8,192, moirai_cov8h_d2z_32k and moirai_cov8h_d2z_32k_conv3 at window 32,768) at the same step, all 97 configurations. Our runs: the Timestral decode, each stop with a D2Z 15k head. The Timestral columns: the context 8,192. The second table: each run minus the 2 Timestral runs of its window. The last table: the 10k heads with our decode. Noise thresholds: 0.0186 GM-MASE, 0.0105 GM-CRPS. The computation: `scripts/plot_scores_p32.py` (`results/<run>/scores.csv`, `results/<run>/eval/10k/ours_c8192_8090b8a0/score.log`, `results/timestral_moirai_cov8h_d2z*_terms.csv`)."
   }
  }
 }

@@ -1,6 +1,6 @@
 # Timestral backbone
 
-At 20k and 40k, the 8 + 8-layer run at patch 16 is inside the noise thresholds of both same-window Timestral runs. No other width-192 run with the Timestral decode is inside these thresholds.
+At 20k, our 2 width-192 runs at patch 16 with L_rep 1, positive pair removed, are inside the noise thresholds of both same-window Timestral runs. At 40k, only the 8 + 8-layer run is inside them.
 
 ![](plots/scores_p32.png)
 
@@ -35,6 +35,8 @@ At 20k and 40k, the 8 + 8-layer run at patch 16 is inside the noise thresholds o
 ![](plots/loss_changes.png)
 
 ## Data
+
+![](plots/data_check_w8192_p16.png)
 
 ![](plots/data_check_w32768_p32.png)
 

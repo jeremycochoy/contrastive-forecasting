@@ -16,9 +16,10 @@ scratch, D2Z 80k), scored at the context of 8,192 values only
 (results/timestral_moirai_cov8h_d2z_terms.csv). The 2 Timestral-5M levels (context 8,192) are in
 the top panels only. Our scores: results/scores.csv and results/<run>/scores.csv.
 
-The 4 runs of code c74fa6a4 (the 3 patch-32 runs and the patch-16 run of plots/scores_p32.png) have the
-Timestral decode: the decode labels ts (full context) and ts_c1024. Their hues and markers are those of
-plots/scores_p32.png. Each other run has B4 with our decode.
+The 6 runs of plots/scores_p32.png (the 3 patch-32 runs and the 8 + 8 run at patch 16 of code c74fa6a4, the 2
+EMA-ramp runs at window 8,192 of code 3c5e53e4) have the Timestral decode: the decode labels ts (full context) and
+ts_c1024. Their hues and markers are those of plots/scores_p32.png. Each other run has B4 with our decode. The 2
+EMA-ramp runs also have B4 with our decode (the rows b4 and b4_c1024, the record): plots/scores_stage2_w8192.png.
 """
 import matplotlib
 matplotlib.use("Agg")
@@ -57,15 +58,16 @@ RUNS = [  # (run, scores file, offset of the steps (k), full-context decode, 1,0
      f"{EMA_RAMP} · L_align, horizons 1 to 32, {NO_POSITIVE} · window 4,096 · covariates\n{W320}\n"
      f"{REAL} · from scratch · {WARM_CONST}",
      "#0f8b8d", "v", False, 1.5),
+    # The 2 EMA-ramp runs at window 8,192 and the 4 runs of code c74fa6a4: the Timestral decode (decode labels ts and
+    # ts_c1024).
     ("timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k",
-     "timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/scores.csv", 0, "b4", "b4_c1024",
-     f"{EMA_RAMP} · L_align, no L_rep · window 8,192\n{D192H8}\n{D192H8_ROWS}\nfrom scratch · {WARM_D2Z}",
+     "timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/scores.csv", 0, "ts", "ts_c1024",
+     f"{EMA_RAMP} · L_align, no L_rep · window 8,192\n{D192H8}\n{D192H8_ROWS}\nfrom scratch · {WARM_D2Z} · {TS_DECODE}",
      "#1b2a8a", "P", False, 2.2),
     ("timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k",
-     "timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k/scores.csv", 0, "b4", "b4_c1024",
-     f"{EMA_RAMP} · L_align, {NO_POSITIVE} · window 8,192\n{D192H8}\n{D192H8_ROWS}\nfrom scratch · {WARM_D2Z}",
-     "#8a7a00", "h", False, 2.2),
-    # The 4 runs of code c74fa6a4: the Timestral decode (decode labels ts and ts_c1024).
+     "timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k/scores.csv", 0, "ts", "ts_c1024",
+     f"{EMA_RAMP} · L_align, {NO_POSITIVE} · window 8,192\n{D192H8}\n{D192H8_ROWS}\nfrom scratch · {WARM_D2Z} · "
+     f"{TS_DECODE}", "#8a7a00", "h", False, 2.2),
     ("timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k",
      "timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k/scores.csv", 0, "ts", "ts_c1024",
      f"{EMA_RAMP} · L_align, no L_rep · window 32,768 · batch 64 · patch 32\n{D192H8}\n{W32K_ROWS}\n"
