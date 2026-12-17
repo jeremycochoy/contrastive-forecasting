@@ -83,6 +83,7 @@ TIMESTRAL = ("timestral_moirai_cov8h_d2z_terms",
              f"Timestral moirai_cov8h_d2z (value space) · window 8,192\n{TS_WIDTH}\n{D192H8_ROWS}\n"
              f"from scratch · {WARM_D2Z} · scored at the context of 8,192 values only", "#8c564b", "D")
 START_LINE = "80k: the save that starts the 2 second stages"
+HORIZONS = "horizons 1 to N: each forecast block in training has a random length of 1 to N patches"
 
 
 def scores(file, run, decode):
@@ -136,9 +137,11 @@ def main():
     left = [i for i, name in enumerate(labels) if not name.startswith(EMA_FIXED) and name != TIMESTRAL[1]
             and name != START_LINE]
     right = [i for i in range(len(labels)) if i not in left]
-    for ax, part in ((legend_axes[0], left), (legend_axes[1], right)):
-        ax.legend([handles[i] for i in part], [labels[i] for i in part], loc="upper left", frameon=False,
-                  fontsize=8.3, labelcolor=SC.INK)
+    # The last line of the left legend, with no mark: the definition of "horizons 1 to N".
+    blank = plt.Line2D([], [], linestyle="none")
+    for ax, items in ((legend_axes[0], [(handles[i], labels[i]) for i in left] + [(blank, HORIZONS)]),
+                      (legend_axes[1], [(handles[i], labels[i]) for i in right])):
+        ax.legend(*zip(*items), loc="upper left", frameon=False, fontsize=8.3, labelcolor=SC.INK)
     fig.tight_layout(rect=(0, 0, 1, 0.97))
     fig.savefig(OUT, dpi=140)
     print("wrote", OUT)

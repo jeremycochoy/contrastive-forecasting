@@ -6,17 +6,17 @@ At the Timestral width, our L_align runs score worse than the Timestral run at t
 
 ![](plots/scores_l_align.png)
 
-## Window 4,096
+## Patch 32
 
-![](plots/scores_w4096.png)
+![](plots/scores_p32.png)
 
-## Window 1,024
+## Context 1,024
 
 ![](plots/scores_by_term.png)
 
-## Synthetic rows only
+## Window 4,096
 
-![](plots/scores_synth_only_w8192.png)
+![](plots/scores_w4096.png)
 
 ## Loss parts
 
@@ -32,10 +32,14 @@ At the Timestral width, our L_align runs score worse than the Timestral run at t
 
 ![](plots/loss_changes.png)
 
+## Synthetic-only runs
+
+![](plots/scores_synth_only_w8192.png)
+
 ## Data
 
 ![](plots/data_check_w8192_d192h8.png)
 
 ![](plots/data_check.png)
 
-Details: [details.json](details.json).
+[Details](details.json).

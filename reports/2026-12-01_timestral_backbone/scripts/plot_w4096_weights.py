@@ -102,7 +102,7 @@ REFERENCE = "Contrastive loss 4 / 1 / 1, tau 0.3" + RAMP
 # matched runs, results/<run>/run.env): lines 138 and 139 (matched: the h negatives with the forecast as anchor)
 # and line 179 (log_rep is None with no representation pair).
 TERMS = ("matched negatives: the forecast gets the negatives of the latent\n"
-         "no representation pair: the pair (h_t, teacher h_t) is out of\nthe numerator")
+         "no representation pair: the numerator does not hold\nthe pair (h_t, teacher h_t)")
 NO_TEACHER = "20 / 0.025 / 0.25, tau 2.5, no teacher"
 # At 10k, this run (GM-MASE 0.8255) and the run with EMA fixed at 0.99995 (0.8256) overlap:
 # a higher zorder keeps its octagon visible.

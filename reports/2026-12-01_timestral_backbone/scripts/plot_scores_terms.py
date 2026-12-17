@@ -6,7 +6,8 @@ Writes plots/scores_by_term.png and results/scores_by_term.csv: the B4 scores at
 run (context "full"), then the B4 scores with --context 1024 of the runs that have them (context "1024").
 The figure shows the scores at the context of 1,024 values: the full context of the window-1,024 runs and of
 our backbone, and the context "1024" (decode b4_c1024) of the 2 window-4,096 runs. The 2 Timestral-5M levels
-and the noise band have the context of 8,192 values (results/timestral_refs.csv). The column
+have the context of 8,192 values (results/timestral_refs.csv). In the 2 panels of all 97 configurations, a band
+extends one noise threshold above and below the dark green line (the mean of its 2 seeds, context 1,024). The column
 score_code gives the code (sha8) of each score of #513. The references of #486 have no code. The lines
 of #513 use the B4 decode, the decode of the references. Horizons 1 to 4: the query tokens of rounds 1 and 2
 (stopped runs). Horizons 1 to 8: the query tokens in blocks of 1 to 8 patches (round 3). Horizons 1 to 32, window 4,096:
@@ -40,7 +41,7 @@ LEVELS = [  # (key, legend name, hue): the horizontal lines
     ("best", "Our best Timestral-5M training\n(value space: forecasts the values)", "#257de0"),
 ]
 NOISE = {"mase": 0.0186, "crps": 0.0105}  # the training-noise thresholds of the score table
-BAND = "± noise threshold"  # around the "best" line, in the "all 97 configurations" panels only
+BAND = "dark green ± noise threshold"  # around the dark green line, in the "all 97 configurations" panels only
 RUNS = {"timestral_align": "timestral_query_align", "timestral_tau": "timestral_query_tau03",
         "timestral_dhf8_align": "timestral_dhf8_align", "timestral_dhf8_tau": "timestral_dhf8_tau03",
         "timestral_w4096_align": "timestral_w4096_align", "timestral_w4096_tau": "timestral_w4096_tau03"}
@@ -129,9 +130,10 @@ def panel(ax, lines, term, metric, levels):
     for key, name, hue in LEVELS:
         level = levels[(key, term, metric)]
         ax.axhline(level, color=hue, linewidth=1.2, linestyle=(0, (5, 3)), label=name, zorder=1)
-        if key == "best" and term == "all":
-            ax.axhspan(level - NOISE[metric], level + NOISE[metric], color=hue, alpha=0.13,
-                       linewidth=0, label=BAND, zorder=0)
+    if term == "all":  # the noise band of the comparison: around dark green, the mean of its 2 seeds
+        green = np.array(lines["green"][(term, metric)], dtype=float)
+        ax.fill_between(STOPS, green - NOISE[metric], green + NOISE[metric], color=GREEN, alpha=0.13,
+                        linewidth=0, label=BAND, zorder=0)
     for key, name, hue, marker in LINES:
         y = np.array(lines[key][(term, metric)], dtype=float)
         ok = np.isfinite(y)
@@ -184,9 +186,9 @@ def main():
     # The teacher momentum of the 6 Timestral backbone runs: the EMA ramp 0.99995 to 1 (the default
     # --ema-schedule ramp). The report of 2026-11-28 gives no EMA schedule for the lines of our backbone.
     blocks = (("Timestral backbone · EMA ramp 0.99995 to 1", tuple(n for n in timestral if n in labels), 0.93),
-              ("Our backbone", ("L_align (dark green)", "L_align, each seed", "Contrastive loss, tau 0.3",
+              ("Our backbone", ("L_align (dark green)", BAND, "L_align, each seed", "Contrastive loss, tau 0.3",
                                 "L_align, no DropKey", "L_align, no time-scale embedding"), 0.69),
-              ("Timestral, value space, context 8,192", tuple(n for _, n, _ in LEVELS) + (BAND,), 0.36))
+              ("Timestral, value space, context 8,192", tuple(n for _, n, _ in LEVELS), 0.33))
     for title, names, top in blocks:
         idx = [labels.index(n) for n in names]
         fig.legend([handles[i] for i in idx], names, title=title, loc="upper left", bbox_to_anchor=(0.765, top),
