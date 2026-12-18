@@ -14,3 +14,7 @@
 2026-12-18T00:25:06Z manual/cf_runs/cf-513/timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/logs/cf-513an/train.log: ETag = md5 5d58cdd8a8f7cc1c89fcbfa08554df58 (20106 bytes)
 2026-12-18T00:25:07Z manual/cf_runs/cf-513/timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/logs/cf-513an/supervise.log: ETag = md5 3168a9df4fde982d778da6bc0921d2c3 (57 bytes)
 2026-12-18T00:25:09Z manual/cf_runs/cf-513/timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/logs/cf-513an/stop_at.log: ETag = md5 5b0cc0b05ffd7e17bb4532664a227a5e (133 bytes)
+2026-12-18T04:37:45Z manual/cf_runs/cf-513/timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k/logs/timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_losses.csv: ETag = md5 843cd132897e1982c5babc2327c334d5 (10834785 bytes; curl exit code 0 )
+2026-12-18T04:37:51Z manual/cf_runs/cf-513/timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k/logs/train.log: ETag = md5 e095733711397066c52b5ecebce8a9c8 (31687 bytes; curl exit code 0 )
+2026-12-18T04:37:57Z manual/cf_runs/cf-513/timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k/logs/supervise.log: ETag = md5 9bac18a7e4ee7307b975b9d3888ae5af (166 bytes; curl exit code 0 )
+2026-12-18T04:38:03Z manual/cf_runs/cf-513/timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k/logs/stop_at.log: ETag = md5 2385fa3105b25d67990479e5d09fff9d (433 bytes; curl exit code 0 )

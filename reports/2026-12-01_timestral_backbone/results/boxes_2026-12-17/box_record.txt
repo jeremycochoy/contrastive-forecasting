@@ -90,3 +90,5 @@ cf-513ap, the starts
   00:13-00:17  GPU 1 idle: the dispatcher of cf-513ap had the 80k heads in PRIORITY but not in its queue (PRIORITY takes only
              the items of the queue). A restart with the 80k heads in the queue fixed it.
   00:17:36   the head C 80k on GPU 1 (2.54 steps/s, peak 29,056 MiB); its 3 scores ended at 02:51 UTC.
+  04:25:56   R32 ended at 80k on GPU 0 (exit code 0); the 80k pair and the 2 _final files in S3 at 04:28:20. GPU 0 was free at
+             04:28:09, before that S3 copy, thus it took the head C 40k; the head R32 80k ran on GPU 1 from 04:31 (after the head C 20k).

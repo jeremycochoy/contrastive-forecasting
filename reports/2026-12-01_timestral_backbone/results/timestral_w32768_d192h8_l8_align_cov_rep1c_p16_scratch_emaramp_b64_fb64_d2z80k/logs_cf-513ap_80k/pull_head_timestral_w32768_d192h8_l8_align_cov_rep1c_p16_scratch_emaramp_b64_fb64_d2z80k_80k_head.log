@@ -1,0 +1,28 @@
+2026-12-18T04:31:14Z start: the 80k stop of timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k from cf-513ap, a poll each 240 s, score labels ' '
+2026-12-18T04:31:36Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 0, 
+2026-12-18T04:36:04Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 0, [   500] loss=0.1295  lr=0.000249  2.43 steps/s  ETA 1.7h
+2026-12-18T04:40:24Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 0, [  1000] loss=0.1106  lr=0.0005  2.67 steps/s  ETA 1.5h
+2026-12-18T04:44:47Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 0, [  2000] loss=0.0987  lr=0.000464  2.66 steps/s  ETA 1.4h
+2026-12-18T04:49:18Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 0, [  2500] loss=0.1059  lr=0.000446  2.66 steps/s  ETA 1.3h
+2026-12-18T04:53:40Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 0, [  3000] loss=0.1249  lr=0.000429  2.67 steps/s  ETA 1.2h
+2026-12-18T04:58:06Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 0, [  4000] loss=0.1179  lr=0.000393  2.66 steps/s  ETA 1.1h
+2026-12-18T05:02:43Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 0, [  4500] loss=0.1125  lr=0.000375  2.67 steps/s  ETA 1.1h
+2026-12-18T05:07:04Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 0, [  5500] loss=0.1080  lr=0.000339  2.66 steps/s  ETA 1.0h
+2026-12-18T05:11:28Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 0, [  6000] loss=0.1185  lr=0.000321  2.66 steps/s  ETA 0.9h
+2026-12-18T05:15:52Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 0, [  6500] loss=0.1118  lr=0.000304  2.65 steps/s  ETA 0.9h
+2026-12-18T05:20:22Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 0, [  7500] loss=0.1135  lr=0.000268  2.66 steps/s  ETA 0.8h
+2026-12-18T05:24:44Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 0, [  8000] loss=0.1180  lr=0.00025  2.67 steps/s  ETA 0.7h
+2026-12-18T05:29:04Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 0, [  9000] loss=0.1140  lr=0.000214  2.67 steps/s  ETA 0.6h
+2026-12-18T05:33:26Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 0, [  9500] loss=0.1012  lr=0.000196  2.65 steps/s  ETA 0.6h
+2026-12-18T05:37:55Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 0, [ 10000] loss=0.1021  lr=0.000179  2.66 steps/s  ETA 0.5h
+2026-12-18T05:42:54Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 0, [ 11000] loss=0.1125  lr=0.000143  2.66 steps/s  ETA 0.4h
+2026-12-18T05:47:36Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 0, [ 12000] loss=0.1199  lr=0.000107  2.65 steps/s  ETA 0.3h
+2026-12-18T05:51:55Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 0, [ 12500] loss=0.1019  lr=8.93e-05  2.66 steps/s  ETA 0.3h
+2026-12-18T05:56:19Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 0, [ 13000] loss=0.1000  lr=7.15e-05  2.67 steps/s  ETA 0.2h
+2026-12-18T06:00:43Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 0, [ 14000] loss=0.0960  lr=3.57e-05  2.65 steps/s  ETA 0.1h
+2026-12-18T06:05:29Z poll: head final and its optimizer file in S3: no, scores of 80k on elisa: 0 of 0, [ 14500] loss=0.1052  lr=1.79e-05  2.65 steps/s  ETA 0.1h
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-18T06:11:39Z pull of logs failed
+2026-12-18T06:12:26Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 0 of 0, [ 15000] loss=0.1096  lr=3.57e-08  2.65 steps/s  ETA 0.0h
+2026-12-18T06:12:26Z end: the stop is complete
