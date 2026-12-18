@@ -34,9 +34,10 @@ run with no convolution, aqua for the conv3 run. Open markers at 10k: the 10k he
 (--decode ours, folder eval/10k/ours_c8192_8090b8a0, the last lines of score.log). The y range of each panel comes
 from the filled points and the bands. An open marker with a value above this range is on the top edge, with the value
 as a label.
-The x axis stops at the last scored stop. At 80k, the 2 stars have their own x positions (AT_80K). The 5-point star
-of the width-256 run with forecast blocks of up to 1,024 values is at x = 78.5k. The 4-point star of the 8 + 8-layer
-window-32,768 run is at x = 81.5k. Thus you can see both stars. The other points stay at their stop.
+The x axis stops at the last scored stop. At 10k and 80k, the 2 stars have their own x positions (AT_10K and AT_80K).
+The 5-point star of the width-256 run with forecast blocks of up to 1,024 values is at x = 8.5k and 78.5k. The 4-point
+star of the 8 + 8-layer window-32,768 run is at x = 11.5k and 81.5k. Thus you can see both stars. The other points
+stay at their stop.
 """
 import re
 from collections import namedtuple
@@ -112,14 +113,18 @@ W32 = [Run("timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80
        Run("timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k",
            our_name(REP1C, 16, 8, L8_LINE), "ts_c8192", L8_HUE, L8_MARKER)]
 P16, W256, BLOCK, L8 = W32[2], W32[3], W32[4], W32[5]
-# At 80k, the 2 stars are 0.0035 GM-CRPS apart in plots/gaps_conv3.png (0.0015 in plots/scores_l_align.png). At the
-# same x, the 4-point star covers the 5-point star. The x of each star at 80k, in k (the other points: their stop).
+# At 10k, the 2 stars are 0.0060 GM-CRPS apart in plots/gaps_conv3.png (0.0048 in plots/scores_l_align.png). In this
+# figure, the 5-point star has the GM-MASE of moirai_cov8h_d2z_32k_conv3 (0.8493), and the 4-point star is 0.0001
+# GM-CRPS from moirai_cov8h_d2z_32k. At 80k, the 2 stars are 0.0035 GM-CRPS apart in plots/gaps_conv3.png (0.0015 in
+# plots/scores_l_align.png). At the same x, the 4-point star covers the 5-point star. The x of each star at 10k and
+# 80k, in k (the other points: their stop).
 AT_80K = {BLOCK.run: 78.5, L8.run: 81.5}
+AT_10K = {BLOCK.run: 8.5, L8.run: 11.5}
 
 
 def xs(run, stops):
-    """The x positions of the points of a run: the stop, but AT_80K at 80k."""
-    return [AT_80K.get(run, k) if k == 80 else k for k in stops]
+    """The x positions of the points of a run: the stop, but AT_10K at 10k and AT_80K at 80k."""
+    return [AT_80K.get(run, k) if k == 80 else AT_10K.get(run, k) if k == 10 else k for k in stops]
 
 
 W8 = [Run("timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k",
@@ -208,8 +213,8 @@ STOPS = (10, 20, 40, 60, 80)  # the planned stops (k) of the EMA-ramp runs
 
 
 def ORDER(r, i):
-    """The zorder of a run: the first run on top, but the 8 + 8-layer window-32,768 run above all. At 80k, the 2 stars
-    have their own x positions (AT_80K)."""
+    """The zorder of a run: the first run on top, but the 8 + 8-layer window-32,768 run above all. At 10k and 80k, the
+    2 stars have their own x positions (AT_10K and AT_80K)."""
     return 3.15 if r is L8 else 3.1 - 0.05 * i
 
 
