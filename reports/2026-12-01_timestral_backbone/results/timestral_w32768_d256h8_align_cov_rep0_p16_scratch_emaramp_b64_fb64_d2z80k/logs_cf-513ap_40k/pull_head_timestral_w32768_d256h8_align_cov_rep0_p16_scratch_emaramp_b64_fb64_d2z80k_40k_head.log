@@ -1,0 +1,36 @@
+2026-12-18T04:28:12Z start: the 40k stop of timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k from cf-513ap, a poll each 240 s, score labels ' '
+2026-12-18T04:28:34Z poll: head final and its optimizer file in S3: no, scores of 40k on elisa: 0 of 0, 
+2026-12-18T04:32:56Z poll: head final and its optimizer file in S3: no, scores of 40k on elisa: 0 of 0, [   500] loss=0.1351  lr=0.000249  2.38 steps/s  ETA 1.7h
+2026-12-18T04:37:20Z poll: head final and its optimizer file in S3: no, scores of 40k on elisa: 0 of 0, [  1000] loss=0.1168  lr=0.0005  2.48 steps/s  ETA 1.6h
+2026-12-18T04:41:40Z poll: head final and its optimizer file in S3: no, scores of 40k on elisa: 0 of 0, [  1500] loss=0.1073  lr=0.000482  2.48 steps/s  ETA 1.5h
+2026-12-18T04:46:03Z poll: head final and its optimizer file in S3: no, scores of 40k on elisa: 0 of 0, [  2500] loss=0.1039  lr=0.000446  2.48 steps/s  ETA 1.4h
+2026-12-18T04:50:26Z poll: head final and its optimizer file in S3: no, scores of 40k on elisa: 0 of 0, [  3000] loss=0.1336  lr=0.000429  2.48 steps/s  ETA 1.3h
+2026-12-18T04:54:48Z poll: head final and its optimizer file in S3: no, scores of 40k on elisa: 0 of 0, [  3500] loss=0.1160  lr=0.000411  2.48 steps/s  ETA 1.3h
+ssh: connect to host 71.185.123.229 port 40653: No route to host
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-18T04:59:02Z pull of logs failed
+ssh: connect to host 71.185.123.229 port 40653: No route to host
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-18T04:59:05Z pull of heads failed
+2026-12-18T04:59:14Z poll: head final and its optimizer file in S3: no, scores of 40k on elisa: 0 of 0, [  3500] loss=0.1160  lr=0.000411  2.48 steps/s  ETA 1.3h
+2026-12-18T05:03:37Z poll: head final and its optimizer file in S3: no, scores of 40k on elisa: 0 of 0, [  5000] loss=0.1381  lr=0.000357  2.47 steps/s  ETA 1.1h
+2026-12-18T05:08:01Z poll: head final and its optimizer file in S3: no, scores of 40k on elisa: 0 of 0, [  5500] loss=0.1132  lr=0.000339  2.47 steps/s  ETA 1.1h
+2026-12-18T05:12:24Z poll: head final and its optimizer file in S3: no, scores of 40k on elisa: 0 of 0, [  6000] loss=0.1220  lr=0.000321  2.47 steps/s  ETA 1.0h
+2026-12-18T05:16:51Z poll: head final and its optimizer file in S3: no, scores of 40k on elisa: 0 of 0, [  7000] loss=0.1195  lr=0.000286  2.47 steps/s  ETA 0.9h
+2026-12-18T05:21:14Z poll: head final and its optimizer file in S3: no, scores of 40k on elisa: 0 of 0, [  7500] loss=0.1154  lr=0.000268  2.47 steps/s  ETA 0.8h
+2026-12-18T05:25:33Z poll: head final and its optimizer file in S3: no, scores of 40k on elisa: 0 of 0, [  8000] loss=0.1309  lr=0.00025  2.47 steps/s  ETA 0.8h
+2026-12-18T05:29:57Z poll: head final and its optimizer file in S3: no, scores of 40k on elisa: 0 of 0, [  9000] loss=0.1213  lr=0.000214  2.48 steps/s  ETA 0.7h
+2026-12-18T05:34:22Z poll: head final and its optimizer file in S3: no, scores of 40k on elisa: 0 of 0, [  9500] loss=0.1039  lr=0.000196  2.46 steps/s  ETA 0.6h
+2026-12-18T05:38:52Z poll: head final and its optimizer file in S3: no, scores of 40k on elisa: 0 of 0, [ 10000] loss=0.1058  lr=0.000179  2.47 steps/s  ETA 0.6h
+2026-12-18T05:43:43Z poll: head final and its optimizer file in S3: no, scores of 40k on elisa: 0 of 0, [ 11000] loss=0.1187  lr=0.000143  2.47 steps/s  ETA 0.5h
+2026-12-18T05:48:05Z poll: head final and its optimizer file in S3: no, scores of 40k on elisa: 0 of 0, [ 11500] loss=0.1221  lr=0.000125  2.46 steps/s  ETA 0.4h
+2026-12-18T05:52:30Z poll: head final and its optimizer file in S3: no, scores of 40k on elisa: 0 of 0, [ 12000] loss=0.1279  lr=0.000107  2.46 steps/s  ETA 0.3h
+2026-12-18T05:56:55Z poll: head final and its optimizer file in S3: no, scores of 40k on elisa: 0 of 0, [ 13000] loss=0.1050  lr=7.15e-05  2.47 steps/s  ETA 0.2h
+2026-12-18T06:01:16Z poll: head final and its optimizer file in S3: no, scores of 40k on elisa: 0 of 0, [ 13500] loss=0.1079  lr=5.36e-05  2.46 steps/s  ETA 0.2h
+2026-12-18T06:05:45Z poll: head final and its optimizer file in S3: no, scores of 40k on elisa: 0 of 0, [ 14000] loss=0.0953  lr=3.57e-05  2.46 steps/s  ETA 0.1h
+2026-12-18T06:11:44Z timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k: timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_40k_resblock_final.pth: in S3, ETag a381123168947febc9cadb993a99755c = the box file
+2026-12-18T06:12:17Z timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k: timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_40k_resblock_final_optimizer.pth: in S3, ETag e1c14193c17b4feb749c7be3cb973441 = the box file
+2026-12-18T06:12:17Z poll: head final and its optimizer file in S3: yes, scores of 40k on elisa: 0 of 0, [ 15000] loss=0.1137  lr=3.57e-08  2.46 steps/s  ETA 0.0h
+2026-12-18T06:12:17Z end: the stop is complete
