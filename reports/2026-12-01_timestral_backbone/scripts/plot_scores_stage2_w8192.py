@@ -9,10 +9,10 @@ the Timestral decode, score.py of 8090b8a0, --decode timestral, the same heads. 
 their decode b4, their official scores), Timestral arm 3
 synthetic8h_moirai_cov_32k (window 32,768, step 0 to 80k, results/timestral_synthetic8h_moirai_cov_32k_terms.csv)
 and the 2 Timestral runs from scratch: moirai_cov8h_d2z (window 8,192) and moirai_cov8h_d2z_32k (window
-32,768), both from results/timestral_moirai_cov8h_d2z*_terms.csv. Each label of our runs starts with the code name
-and the tag of the run, if any (legend_name of plot_scores_p32.py), then the teacher momentum of the run: "EMA fixed
-at 0.99995" (--ema-schedule constant) or "EMA ramp 0.99995 to 1" (--ema-schedule ramp). The Timestral runs train in
-value space, with no teacher. A separate point at x = 82: the 80k save of the second stage with no L_rep, scored with a D2Z 15k head trained on this save
+32,768), both from results/timestral_moirai_cov8h_d2z*_terms.csv. Each label of our runs starts with the code name and
+the tag of the run, if any (legend_name of plot_scores_p32.py). Then it gives the teacher momentum of the run: "EMA
+fixed at 0.99995" (--ema-schedule constant) or "EMA ramp 0.99995 to 1" (--ema-schedule ramp). The Timestral runs train
+in value space, with no teacher. A separate point at x = 82: the 80k save of the second stage with no L_rep, scored with a D2Z 15k head trained on this save
 (the head recipe of the EMA-fixed width-192 run, results/timestral_w8192_align_cov_rep0_d2z80k/head_test_80k/results/).
 Green X marks: phase 2 of the EMA-fixed width-192 run at its own steps 10,000 and 80,000 (window 32,768, batch 64,
 from the 80k save of the EMA-fixed width-192 run, head D2Z 15k on 256 rows of 32,768 values), scored at the context

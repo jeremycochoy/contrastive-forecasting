@@ -38,8 +38,9 @@ The x axis stops at the last scored stop. At each stop, the 2 stars have their o
 star of the width-256 run with forecast blocks of up to 1,024 values is 1.5k to the left of the stop. The 4-point star
 of the 8 + 8-layer window-32,768 run is 1.5k to the right of the stop. Thus you can see both stars. The other points
 stay at their stop.
-The first line of each legend name of our runs: the code name of the run (CODES, terms.code_names of details.json),
-then TAG for a run at window 32,768 with no --forecast-block (legend_name). plot_gaps.py uses the same names.
+The first line of each legend name of our runs gives the code name of the run (CODES, terms.code_names of
+details.json). TAG follows the code name for a run at window 32,768 with no --forecast-block (legend_name).
+plot_gaps.py uses the same names.
 """
 import re
 from collections import namedtuple

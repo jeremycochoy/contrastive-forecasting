@@ -22,7 +22,8 @@ their own scores, the term all of results/timestral_moirai_cov8h_d2z_32k*_terms.
 order of GM-MASE, the lowest on top, the same order in both panels. The band: our best window-8,192 run ± one noise
 threshold (0.0186 GM-MASE, 0.0105 GM-CRPS). The hues and the markers: those of plots/scores_p32.png.
 The first line of the name of one of our runs: its code name and its tag (legend_name of plot_scores_p32.py). The name
-has the hue of the marker of its run, or a darker form of this hue (TEXT_HUE) if its contrast on white is under 3:1.
+has the hue of the marker of its run. If this hue has a contrast of less than 3:1 on white, the name has a darker
+shade of this hue (TEXT_HUE).
 The names of the newest generation in the figure (GENERATIONS, in time order) are bold. The names of the Timestral
 runs are black. The legend under the panels gives the generations, with the code names.
 """
@@ -66,9 +67,10 @@ GENERATIONS = [  # (facts, runs), in time order: the bold names and the legend u
      ["timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k"]),
 ]
 GEN_TITLE = "The generations of our runs, in time order · bold names: the newest generation in the figure"
-# The text hue of a marker hue with a contrast under 3:1 on white: the same OKLCH hue angle at a lower lightness, the
-# first at 3:1 or more. The chroma stays, or drops to the sRGB limit (#ccb501: 0.160 to 0.138). The contrast:
-# #f47230 2.88 to 3.01, #e060e8 2.997 to 3.03, #ccb501 2.06 to 3.01 (contrast below).
+# The text hue of a marker hue with a contrast of less than 3:1 on white has the same OKLCH hue angle. The text hue has
+# a lower lightness: the highest one with a contrast of 3:1 or more. The chroma stays, or drops to the sRGB limit
+# (#ccb501: 0.160 to 0.138). The contrast: #f47230 2.88 to 3.01, #e060e8 2.997 to 3.03, #ccb501 2.06 to 3.01 (contrast
+# below).
 TEXT_HUE = {"#f47230": "#f06e2c", "#e060e8": "#df5fe7", "#ccb501": "#a89505"}
 # The table `w32768_l8_block1024_80k`: the 8 + 8-layer window-32,768 run against these 5 runs.
 L8_OTHERS = [P.W8[0].run, P.BLOCK.run, P.P16.run, P.TS32.stem, P.C32.stem]
@@ -94,7 +96,7 @@ def contrast(hue):
 
 
 def text_hue(hue):
-    """The text hue of the name of one of our runs: the hue of its marker, or its darker form (TEXT_HUE)."""
+    """The text hue of the name of one of our runs: the hue of its marker, or its darker shade (TEXT_HUE)."""
     out = TEXT_HUE.get(hue, hue)
     assert contrast(out) >= 3, (hue, out)
     return out
