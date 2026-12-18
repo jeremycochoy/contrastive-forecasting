@@ -23,3 +23,10 @@ cf-513aq (vast 66638474, machine 150675, 2x RTX 5090, 32,607 MiB each, Washingto
   The heads and the scores: jobs_aq.sh (v6 of jobs_an_v5.sh), one job at one time on a GPU: GPU 1 from the 10k save, GPU 0
   after the end of the trainer (it waits up to 15 min for the 80k pair in S3, so the 80k head goes first). No head runs beside
   the trainer: the trainer uses 89 % of GPU 0.
+  17:06:56   the head 10k on GPU 1 (4.58 steps/s, peak 16,216 MiB). 18:03:36: it ended. 18:39:33: the 10k stop complete (3 scores).
+  18:36:13   the head 20k on GPU 1 (4.56 steps/s, peak 16,214 MiB). 19:32:58: it ended; its 3 scores follow on GPU 1.
+  19:52:48   the trainer ended at step 80,000 (exit code 0, the median of 400 log lines 6.92 steps/s). 19:53:51: the 80k pair and
+             the 2 _final files in S3 (end_copy_aq.sh).
+  19:54:42   the head 80k on GPU 0, first (4.58 steps/s, peak 16,214 MiB).
+  19:58-20:01  logs_to_s3_aq.py: the losses CSV, train.log, supervise.log and stop_at.log in S3 (4 of 4 with ETag = md5).
+             s3_complete_check.py: COMPLETE (27 of 27 files: the 18 backbones, the optimizer files of the 5 stops, the final files).
