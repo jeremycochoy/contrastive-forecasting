@@ -29,7 +29,7 @@ plots/scores_stage2_w8192.png. At full opacity (results/palette_opening.txt, par
 - the hue of the second stage with no L_rep (#e8890c) is near the hue of the window-32,768 run with no L_rep (#f47230)
 - the hue of phase 2 (#008a17) is near the hue of the window-32,768 run at patch 16 (#006820)
 
-At 80k, the 2 stars have the x positions of AT_80K of plot_scores_p32.py (78.5k and 81.5k), thus both show.
+At 80k, the 2 stars have the x positions of AT_80K of plot_scores_p32.py (78.5k and 81.5k), thus you can see both stars.
 """
 import matplotlib
 matplotlib.use("Agg")

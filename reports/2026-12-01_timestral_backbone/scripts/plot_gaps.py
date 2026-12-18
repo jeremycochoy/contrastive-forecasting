@@ -11,7 +11,7 @@ row `ts` of the 4 runs at window 8,192, the row `ts_c8192` of the 6 runs at wind
 at the same step (results/timestral_moirai_cov8h_d2z*_terms.csv, term all). The runs, hues, markers and names: W8 and
 W32 of plot_scores_p32.py. The columns: window 8,192 and window 32,768. The rows: GM-MASE and GM-CRPS. Each panel has
 its own y range, with 0, the band and the points. The gray band: one noise threshold below and above 0. At 80k, the
-2 stars have the x positions of AT_80K of plot_scores_p32.py (78.5k and 81.5k), thus both show.
+2 stars have the x positions of AT_80K of plot_scores_p32.py (78.5k and 81.5k), thus you can see both stars.
 """
 import matplotlib
 matplotlib.use("Agg")
