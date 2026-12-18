@@ -1,4 +1,4 @@
-"""cf#513, 2026-12-18: the logs of the first part of run C (cf-513an, steps 1 to 50,200; the box failed) from their elisa copies to
+"""cf#513, 2026-12-18: the logs of the first part of run C (cf-513an, steps 1 to 50,200: the box failed) from their elisa copies to
 S3 under <run>/logs/cf-513an/: the losses CSV, train.log, supervise.log and stop_at.log. One PUT each, so the ETag is the md5 of the
 file: checked. A key that holds an object with that md5 stays.
     python3 logs_to_s3_elisa.py <run>
