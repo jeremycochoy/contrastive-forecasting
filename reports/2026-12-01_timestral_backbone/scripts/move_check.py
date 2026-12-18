@@ -135,6 +135,10 @@ KNOWN_DROPS = {
     "The 25k GM-CRPS of the run with no representation pair (0.5474) is the lowest at any stop.":
         "round 129, report review 177 item 3: the sentence now ends '(0.5474) is the lowest with our decode, at "
         "any stop.'",
+    "The run diverges at 125k: its full-context GM-MASE is 0.0236 above its best stop, more than the noise "
+    "threshold.":
+        "round 130, text review 208 item 1: a new paragraph starts at this sentence, and the sentence now starts "
+        "'The 20 / 0.025 / 0.25, tau 2.5 run diverges at 125k'",
 }
 
 # Phrases that a later round renamed in place, applied in this order. An old item that is
