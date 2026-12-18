@@ -92,3 +92,14 @@ cf-513ap, the starts
   00:17:36   the head C 80k on GPU 1 (2.54 steps/s, peak 29,056 MiB); its 3 scores ended at 02:51 UTC.
   04:25:56   R32 ended at 80k on GPU 0 (exit code 0); the 80k pair and the 2 _final files in S3 at 04:28:20. GPU 0 was free at
              04:28:09, before that S3 copy, thus it took the head C 40k; the head R32 80k ran on GPU 1 from 04:31 (after the head C 20k).
+
+cf-513ap, the last heads and scores (run_w32k_finish_brief.md: a new runner from about 09:27 UTC)
+  09:26:47   the new runner restarted the dispatcher (logs/jobs_ap.log): first the 8,192 and 1,024 scores of C 60k and R32 10k,
+             then the heads R32 20k, 40k and 60k before any later score. It stopped the head puller of C 20k for cf-513an (a dead box).
+  09:50:09   C 60k complete. 09:55:09: R32 10k complete.
+  09:52      the heads R32 20k (GPU 0) and R32 40k (GPU 1): 2.69 and 2.68 steps/s, peak 27,586 MiB. Both ended at 11:28 to 11:29.
+  11:28:26   the head R32 60k on GPU 1: 2.69 steps/s, peak 27,586 MiB. It ended at 13:04. GPU 0 scored R32 20k, then R32 40k.
+  12:21:05   R32 20k complete. 13:10:37: R32 40k complete. 13:43:32: R32 60k complete (the last score ended at 13:42:01).
+  13:44-13:49  the final check (logs/cf-513ap_final_check.log): COMPLETE in S3 for the heads, the eval folders and the saves of R32
+             (10k to 80k) and run C (20k to 80k). The head copies on elisa have the md5 of S3. The small files are in
+             box_archive/cf-513ap_2026-12-17/. Our token file is deleted. Then the 2 save pullers stopped, and Tonk shows no booking.
