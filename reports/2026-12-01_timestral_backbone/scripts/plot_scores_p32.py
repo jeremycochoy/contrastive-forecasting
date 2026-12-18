@@ -20,10 +20,9 @@ The third run of 2026-12-17 at window 32,768: the FLAGS of the run at patch 16 w
 --forecast-block, the longest block is 1/8 of the window (FORECAST_PART of train.py): 1,024 values at window 8,192 and
 4,096 values at window 32,768. The Timestral runs: blocks of up to 32 patches of 32 values, thus 1,024 values
 (block_size and patch_size of results/timestral_moirai_cov8h_d2z*_config.json).
-This run has scores at the stops 10k, 20k, 40k and 80k.
 The 8 + 8-layer window-32,768 run (2026-12-17): the FLAGS of the 8 + 8-layer window-8,192 run at patch 16 with --window
 32768 --batch-size 64 --forecast-block 64 (code c74fa6a4, the score.py of 8090b8a0, results/<run>/start_record.txt).
-Its forecast blocks also have up to 1,024 values. This run has scores at the stop 80k only.
+Its forecast blocks also have up to 1,024 values. This run has scores at the stops 10k and 80k.
 
 The figure: all 97 configurations at the context of 8,192 values, the only context of the Timestral scores
 (results/timestral_moirai_cov8h_d2z*_terms.csv). The decode labels: ts for the 4 runs at window 8,192,
@@ -92,14 +91,14 @@ REP1C, REP0 = "L_align, L_rep 1, positive pair removed", "L_align, no L_rep"
 # same results as above. Its nearest hue in the 3 scripts: #c2187a (normal 11.8, CVD 9.0). Its smallest CVD Delta E:
 # 3.3, to the gray #555555 of plots/scores_l_align.png (thin, square markers). palette_opening.txt, part 3.
 BLOCK_HUE = "#8d0765"
-BLOCK_LINE = "forecast blocks of up to 1,024 values (--forecast-block 64) · at the stops 10k, 20k, 40k and 80k"
+BLOCK_LINE = "forecast blocks of up to 1,024 values (--forecast-block 64)"
 # The 8 + 8-layer window-32,768 run (2026-12-17): gold (#ccb501) and the 4-point star (4, 1, 0), a hue and a marker that
 # no other run of the report uses. validate_palette.js on the 6 run hues of the right column and #0f8b8d (--mode light
 # --pairs all): PASS on the lightness band and the normal-vision floor (worst 16.5). CVD WARN: #ccb501 to #f47230, 6.9
 # (the 2 runs have different markers). FAIL on the chroma floor of #0f8b8d, as above. Contrast WARN of #f47230, #e060e8
 # and #ccb501: the legend names each line. Its nearest hues in the 3 scripts: results/palette_opening.txt, part 4.
 L8_HUE, L8_MARKER = "#ccb501", (4, 1, 0)
-L8_LINE = "forecast blocks of up to 1,024 values (--forecast-block 64) · at the stop 80k only"
+L8_LINE = "forecast blocks of up to 1,024 values (--forecast-block 64) · at the stops 10k and 80k"
 W32 = [Run("timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k",
            our_name(REP0, 32, 6), "ts_c8192", "#f47230", "P"),
        Run("timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k",

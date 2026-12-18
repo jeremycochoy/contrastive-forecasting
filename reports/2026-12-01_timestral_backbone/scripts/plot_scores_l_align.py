@@ -109,13 +109,13 @@ RUNS = [  # (run, scores file, offset of the steps (k), full-context decode, 1,0
     ("timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k",
      "timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/scores.csv", 0, "ts", "ts_c1024",
      f"{EMA_RAMP} · L_align, no L_rep · window 32,768 · batch 64 · patch 16 · forecast blocks of up to 1,024 values\n"
-     f"{D256H8}\n{W32K_ROWS}\nfrom scratch · {WARM_D2Z} · {TS_DECODE} · at the stops 10k, 20k, 40k and 80k",
+     f"{D256H8}\n{W32K_ROWS}\nfrom scratch · {WARM_D2Z} · {TS_DECODE}",
      "#8d0765", "*", False, 2.2),
     # The 8 + 8-layer window-32,768 run: the hue and the marker of plots/scores_p32.png (L8_HUE and L8_MARKER).
     ("timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k",
      "timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k/scores.csv", 0, "ts", "ts_c1024",
      f"{EMA_RAMP} · L_align, {NO_POSITIVE} · window 32,768 · batch 64 · patch 16 · forecast blocks of up to 1,024 values\n"
-     f"{D192H8_L8}\n{W32K_ROWS}\nfrom scratch · {WARM_D2Z} · {TS_DECODE} · at the stop 80k only",
+     f"{D192H8_L8}\n{W32K_ROWS}\nfrom scratch · {WARM_D2Z} · {TS_DECODE} · at the stops 10k and 80k",
      P.L8_HUE, P.L8_MARKER, False, 2.2),
     ("timestral_w8192_align_rep1c_synth", "timestral_w8192_align_rep1c_synth/scores.csv", 0, "b4", "b4_c1024",
      f"{EMA_FIXED} · L_align, {NO_POSITIVE} · window 8,192 · synthetic rows only\n{W320}\n"
