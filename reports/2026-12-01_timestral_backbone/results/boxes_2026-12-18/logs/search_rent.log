@@ -1,0 +1,2 @@
+2026-12-18T15:59:58Z 339 offers; 1 pass; rejected by: {'price': 80, 'dl price': 125, 'down': 57, 'rel': 46, 'vram': 80, 'CN': 5, 'cuda': 3, 'end date': 2}
+ PASS                   50520231  m150484 A40             Belgium, BE        gpu 1.093 + disk 0.373 = 1.466 USD/h (api 1.471) dl 0.0029 down  8675 disk  5292 bw  2880 cpu 128.0 ram 939 rel 0.998 days 28

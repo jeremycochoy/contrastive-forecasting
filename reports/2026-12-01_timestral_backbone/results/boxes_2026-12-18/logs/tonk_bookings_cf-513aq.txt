@@ -1,0 +1,6 @@
+machine cf-513aq: did:key:z6MkDGu9sopPu9gGDG6SqQ4UEa9Swc3miKqQjaoEcaydesSC (asserted 2026-12-18 16:05 UTC, state setup)
+cf-513aq GPU 0: did:key:z6Mk64i2R3u6zqaSdDTFDcgJHjngicJv9aGWHHi19vAxm7Xy (30,000 MiB, booked, the fb32 trainer, then heads and scores)
+cf-513aq GPU 1: did:key:z6MkEuuLjz4vSChNjun8VyofFbLzyoMC7jNDuVHK7bZVcqjA (30,000 MiB, booked, GPU tests, heads, scores)
+2026-12-18T16:44:27Z Tonk: cf-513aq running; GPU 0 pids 141334 (the fb32 trainer); GPU 1 booked (heads and scores from the 10k save)
+2026-12-18T19:55:30Z Tonk: cf-513aq GPU 0: the trainer ended at 19:52 UTC, then the heads and scores (the 80k head from 19:54 UTC); GPU 1: heads and scores
+2026-12-18T22:25:50Z Tonk: cf-513aq GPU bookings retracted (all jobs ended 22:19 UTC, final check COMPLETE 22:25 UTC); machine idle

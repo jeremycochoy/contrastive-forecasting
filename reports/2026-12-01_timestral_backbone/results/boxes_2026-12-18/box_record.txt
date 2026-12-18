@@ -30,3 +30,17 @@ cf-513aq (vast 66638474, machine 150675, 2x RTX 5090, 32,607 MiB each, Washingto
   19:54:42   the head 80k on GPU 0, first (4.58 steps/s, peak 16,214 MiB).
   19:58-20:01  logs_to_s3_aq.py: the losses CSV, train.log, supervise.log and stop_at.log in S3 (4 of 4 with ETag = md5).
              s3_complete_check.py: COMPLETE (27 of 27 files: the 18 backbones, the optimizer files of the 5 stops, the final files).
+  20:05:17   the head 40k on GPU 1 (4.58 steps/s, peak 16,214 MiB), after the 20k scores. 20:08:18: the 20k stop complete.
+  20:11:59   the runner restarted the dispatcher (the old PID killed, BUSY_INIT the heads 80k and 40k): PRIORITY head 80k, the 80k
+             score at 32,768, head 60k, then the 2 other 80k scores. Thus the 60k head started right after the 40k head, and no
+             GPU stood idle while a head waited.
+  20:50:21   the head 80k ended; its 3 scores on GPU 0. 21:21:42: the 80k stop complete.
+  21:02:11   the head 40k ended; the head 60k on GPU 1 (4.58 steps/s, peak 16,214 MiB). The 40k scores on GPU 0. 21:55:41: the 40k
+             stop complete.
+  21:58:46   the head 60k ended; its 3 scores on both GPUs. 22:19:01: all heads and scores ended (JOBS END). 22:20:56: the 60k
+             stop complete. The stop rule did not apply (60k: -0.0118 GM-MASE against 40k).
+  22:21-22:25  the final check (logs/cf-513aq_final_check.log): the heads of the 5 stops COMPLETE in S3, the head copies on elisa
+             with the md5 of S3, the eval folders of the 5 stops in S3 (15 files each), the saves COMPLETE in S3. The small files
+             are in box_archive/cf-513aq_2026-12-18/ on elisa. Our token file is deleted. Then the save puller and the credit
+             watch stopped, and Tonk shows no booking (the machine idle).
+  The box cost 11.90 USD (6 h 25 min at 1.853 USD/h, at 22:26 UTC). The credit: 60.32 USD at 15:58 UTC, 48.41 USD at 22:26 UTC.
