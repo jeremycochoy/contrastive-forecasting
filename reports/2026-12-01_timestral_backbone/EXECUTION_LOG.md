@@ -248,7 +248,7 @@ The orchestrator agent set the rule at 2026-12-17 14:48 UTC (its state file). Th
 
 "Both help" depends on 1 cell: the window-32,768 run at width 256 at 80k and the context of 32,768 values (the table `w32768_patch16_width256` of `details.json`). Its GM-MASE minus that of the window-32,768 run with no L_rep, −0.0188, is 0.0002 beyond the noise threshold. At 80k and the context of 8,192 values, the GM-MASE / GM-CRPS differences of this run are inside both noise thresholds (−0.0126 / +0.0011).
 
-## The window-32,768 run with forecast blocks of up to 1,024 values
+## The width-256 run with forecast blocks of up to 1,024 values
 
 The run `timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k` started on GPU 0 of cf-513an at 2026-12-17 17:10:10 UTC, with code e2c14843 (`start_record.txt` of the run). GPU 1 of cf-513an failed at about 20:32 UTC. The trainer wrote its last line at 20:51:11 UTC, at step 50,200, and then hung. At about 21:33 UTC, the orchestrator agent chose a resume from the 50k save. The run continued on GPU 1 of cf-513ap from 22:01:22 UTC (`resume_record.txt`).
 
@@ -265,3 +265,14 @@ The test of the user, set before the first score of the run:
 - The first score of the run started at 19:40:52 UTC (`logs_cf-513an_10k/score_loop.log` of the run).
 
 At 2026-12-18 02:43:09 UTC, the result came: a GM-MASE of 0.7915 (`logs_cf-513ap_80k/score_loop.log` of the run). By the rule, the forecast block is the main cause. The run has 1 seed, thus this result is strong evidence, not proof. The test with a single change is the window-32,768 run at patch 16 with only `--forecast-block 64`. Nobody ordered that run.
+
+## The 8 + 8-layer window-32,768 run
+
+The orders of the user (2026-12-17):
+
+- 19:15:12 UTC: "What is the natural equivalent of red for 32k steps? We keep everything the same and rerun with block 1k. Same adjustime timestral rules. So that the only delta between red and the new is just to allow 32k at batch 64."
+- 19:24:04 UTC, on the plan of the orchestrator agent: "so this run needs a second box. => Greenlight."
+
+In the quotes, "red" is the 8 + 8-layer window-8,192 run at patch 16.
+
+The run `timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k` started on GPU 0 of cf-513ap at 2026-12-17 22:00:44 UTC, with code c74fa6a4 (`start_record.txt` of the run). cf-513ap has 2 RTX 5090 GPUs and is not a datacenter host. The trainer ended at step 80,000 at 2026-12-18 04:25:56 UTC, with exit code 0 and 1 start (`end_record.txt`). The median rate was 3.47 steps/s.

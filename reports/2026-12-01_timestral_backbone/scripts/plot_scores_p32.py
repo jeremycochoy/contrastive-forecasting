@@ -1,14 +1,14 @@
-"""GM-MASE and GM-CRPS of our 9 EMA-ramp runs with the Timestral decode against the 2 Timestral runs of the same
+"""GM-MASE and GM-CRPS of our 10 EMA-ramp runs with the Timestral decode against the 2 Timestral runs of the same
 window, and their tables.
 
     python3 plot_scores_p32.py   # from reports/2026-12-01_timestral_backbone/scripts/
 
 Writes plots/scores_p32.png and prints the tables `patch32_runs` and `w32768_patch16_width256` of details.json.
 
-The 9 runs train from scratch with the EMA ramp 0.99995 to 1, D2Z over 80,000 steps and the rows of the Timestral
-run of the same window. 7 runs have width 192 with 8 heads of 24, and 2 runs have width 256 with 8 heads of 32. The 4 runs of code c74fa6a4 (the rules of Timestral
-for the values that are not observed, --late-queries off): the 3 patch-32 runs (--patch 32) and the 8 + 8 run with
---patch 16. The 2 EMA-ramp runs of code 3c5e53e4 (patch 16, 6 + 6 layers, our rules: forward-filled values are
+The 10 runs train from scratch with the EMA ramp 0.99995 to 1, D2Z over 80,000 steps and the rows of the Timestral
+run of the same window. 8 runs have width 192 with 8 heads of 24, and 2 runs have width 256 with 8 heads of 32. The 5 runs of code c74fa6a4 (the rules of Timestral
+for the values that are not observed, --late-queries off): the 3 patch-32 runs (--patch 32), the 8 + 8-layer window-8,192
+run with --patch 16, and the 8 + 8-layer window-32,768 run. The 2 EMA-ramp runs of code 3c5e53e4 (patch 16, 6 + 6 layers, our rules: forward-filled values are
 real values, each leading 0 is padding): no L_rep, and L_rep 1 with the positive pair removed. Each score: B4 with
 the Timestral decode (score.py of 8090b8a0, --decode timestral), from results/<run>/scores.csv. The 2 EMA-ramp
 runs also have B4 with our decode (the rows b4 and b4_c1024, their official scores): plots/scores_stage2_w8192.png.
@@ -21,10 +21,13 @@ The third run of 2026-12-17 at window 32,768: the FLAGS of the run at patch 16 w
 4,096 values at window 32,768. The Timestral runs: blocks of up to 32 patches of 32 values, thus 1,024 values
 (block_size and patch_size of results/timestral_moirai_cov8h_d2z*_config.json).
 This run has scores at the stops 10k and 80k only.
+The 8 + 8-layer window-32,768 run (2026-12-17): the FLAGS of the 8 + 8-layer window-8,192 run at patch 16 with --window
+32768 --batch-size 64 --forecast-block 64 (code c74fa6a4, the score.py of 8090b8a0, results/<run>/start_record.txt).
+Its forecast blocks also have up to 1,024 values. This run has scores at the stop 80k only.
 
 The figure: all 97 configurations at the context of 8,192 values, the only context of the Timestral scores
 (results/timestral_moirai_cov8h_d2z*_terms.csv). The decode labels: ts for the 4 runs at window 8,192,
-ts_c8192 for the 5 runs at window 32,768. Left column: window 8,192, against moirai_cov8h_d2z and
+ts_c8192 for the 6 runs at window 32,768. Left column: window 8,192, against moirai_cov8h_d2z and
 moirai_cov8h_d2z_conv3. Right column: window 32,768, against moirai_cov8h_d2z_32k and
 moirai_cov8h_d2z_32k_conv3. The conv3 runs: the commands of the 2 runs with no convolution plus --depthwise-conv 3
 (results/timestral_conv3_commands.txt). Each Timestral line has its own band of one noise threshold: gray for the
@@ -88,6 +91,13 @@ REP1C, REP0 = "L_align, L_rep 1, positive pair removed", "L_align, no L_rep"
 # 3.3, to the gray #555555 of plots/scores_l_align.png (thin, square markers). palette_opening.txt, part 3.
 BLOCK_HUE = "#8d0765"
 BLOCK_LINE = "forecast blocks of up to 1,024 values (--forecast-block 64) · at the stops 10k and 80k only"
+# The 8 + 8-layer window-32,768 run (2026-12-17): gold (#ccb501) and the 4-point star (4, 1, 0), a hue and a marker that
+# no other run of the report uses. validate_palette.js on the 6 run hues of the right column and #0f8b8d (--mode light
+# --pairs all): PASS on the lightness band and the normal-vision floor (worst 16.5). CVD WARN: #ccb501 to #f47230, 6.9
+# (the 2 runs have different markers). FAIL on the chroma floor of #0f8b8d, as above. Contrast WARN of #f47230, #e060e8
+# and #ccb501: the legend names each line. Its nearest hues in the 3 scripts: results/palette_opening.txt, part 4.
+L8_HUE, L8_MARKER = "#ccb501", (4, 1, 0)
+L8_LINE = "forecast blocks of up to 1,024 values (--forecast-block 64) · at the stop 80k only"
 W32 = [Run("timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k",
            our_name(REP0, 32, 6), "ts_c8192", "#f47230", "P"),
        Run("timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k",
@@ -97,8 +107,10 @@ W32 = [Run("timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80
        Run("timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k",
            our_name(REP0, 32, 6, width=256), "ts_c8192", "#e060e8", "D"),
        Run("timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k",
-           our_name(REP0, 16, 6, BLOCK_LINE, width=256), "ts_c8192", BLOCK_HUE, "*")]
-P16, W256, BLOCK = W32[2], W32[3], W32[4]
+           our_name(REP0, 16, 6, BLOCK_LINE, width=256), "ts_c8192", BLOCK_HUE, "*"),
+       Run("timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k",
+           our_name(REP1C, 16, 8, L8_LINE), "ts_c8192", L8_HUE, L8_MARKER)]
+P16, W256, BLOCK, L8 = W32[2], W32[3], W32[4], W32[5]
 W8 = [Run("timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k",
           our_name(REP1C, 16, 8, TS_RULES), "ts", "#ec4647", "s"),
       Run("timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k",
@@ -179,9 +191,16 @@ def shared(ts_params="parameters"):
             "value space: the model forecasts the values · positive pair removed: the positive cosine of L_rep is the "
             "constant 1, with no gradient, thus L_rep pushes the negatives only")
 OPEN = "open marker: the 10k head of the same run, B4 score with our decode"
-SIZE = {"*": 13}  # the star has a smaller area than the other markers at the same size
+SIZE = {"*": 13, L8_MARKER: 14}  # the 2 stars have a smaller area than the other markers at the same size
 FIG_WIDTH = 17.5  # inches: the left legend names (width and heads included) end before the right legend
 STOPS = (10, 20, 40, 60, 80)  # the planned stops (k) of the EMA-ramp runs
+
+
+def ORDER(r, i):
+    """The zorder of a run: the first run on top, but the 8 + 8-layer window-32,768 run above all. At 80k, its GM-CRPS
+    is near the GM-CRPS of the width-256 run with forecast blocks, and its thin star leaves the points of the other star
+    visible."""
+    return 3.15 if r is L8 else 3.1 - 0.05 * i
 
 
 def joined(stops):
@@ -242,7 +261,7 @@ def panel(ax, m, runs, tss, last):
         s = ours(r.run, r.decode)
         shown += [s[k][m] for k in s]
         ax.plot(sorted(s), [s[k][m] for k in sorted(s)], color=r.hue, marker=r.marker, markersize=SIZE.get(r.marker, 8.5),
-                linewidth=2.2, linestyle=joined(s), label=r.name, zorder=3.1 - 0.05 * i)
+                linewidth=2.2, linestyle=joined(s), label=r.name, zorder=ORDER(r, i))
     pad = (max(shown) - min(shown)) * 0.06
     top = max(shown) + pad
     ax.set_ylim(min(shown) - pad, top)
@@ -274,7 +293,8 @@ def table():
              W8[2].run: "EMA-ramp run with no L_rep (6 + 6 layers, patch 16, window 8,192)", W8[3].run: "8 + 8 layers, patch 32, window 8,192",
              W32[0].run: "No L_rep, window 32,768", W32[1].run: "L_rep 1, window 32,768",
              P16.run: "No L_rep, window 32,768, patch 16", W256.run: "No L_rep, window 32,768, width 256",
-             BLOCK.run: "No L_rep, window 32,768, patch 16, width 256, forecast blocks of up to 1,024 values"}
+             BLOCK.run: "No L_rep, window 32,768, patch 16, width 256, forecast blocks of up to 1,024 values",
+             L8.run: "L_rep 1, window 32,768, patch 16, 8 + 8 layers, forecast blocks of up to 1,024 values"}
     rows = ["| Stop | Context | " + " | ".join(names[r.run] for r in runs) + " | moirai_cov8h_d2z | moirai_cov8h_d2z_conv3 "
             "| moirai_cov8h_d2z_32k | moirai_cov8h_d2z_32k_conv3 |",
             "|" + "---|" * (len(runs) + 6)]
@@ -338,7 +358,7 @@ def table_one_change():
 def main():
     last = last_stop()
     fig, axes = plt.subplots(2, 2, figsize=(FIG_WIDTH, 11.6))
-    fig.suptitle("Our 9 EMA-ramp runs against the 2 Timestral runs of the same training window. All filled points: the "
+    fig.suptitle("Our 10 EMA-ramp runs against the 2 Timestral runs of the same training window. All filled points: the "
                  "context of 8,192 values, the Timestral decode, all 97 configurations", x=0.01, ha="left", color=SC.INK, fontsize=12)
     opens = {}
     for c, (title, runs, tss, _) in enumerate(COLUMNS):

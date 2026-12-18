@@ -1,4 +1,4 @@
-"""The GM-MASE and GM-CRPS gaps of our 9 EMA-ramp runs to the same-window Timestral runs.
+"""The GM-MASE and GM-CRPS gaps of our 10 EMA-ramp runs to the same-window Timestral runs.
 
     python3 plot_gaps.py   # from reports/2026-12-01_timestral_backbone/scripts/
 
@@ -7,7 +7,7 @@ Writes 2 figures and prints each gap:
   moirai_cov8h_d2z_32k_conv3 at window 32,768).
 - plots/gaps_noconv.png: minus the Timestral run with no convolution (moirai_cov8h_d2z, moirai_cov8h_d2z_32k).
 A gap: our score (results/<run>/scores.csv, B4 with the Timestral decode, context 8,192, all 97 configurations: the
-row `ts` of the 4 runs at window 8,192, the row `ts_c8192` of the 5 runs at window 32,768) minus the Timestral run
+row `ts` of the 4 runs at window 8,192, the row `ts_c8192` of the 6 runs at window 32,768) minus the Timestral run
 at the same step (results/timestral_moirai_cov8h_d2z*_terms.csv, term all). The runs, hues, markers and names: W8 and
 W32 of plot_scores_p32.py. The columns: window 8,192 and window 32,768. The rows: GM-MASE and GM-CRPS. Each panel has
 its own y range, with 0, the band and the points. The gray band: one noise threshold below and above 0.
@@ -21,13 +21,13 @@ import plot_scores_terms as SC  # noqa: E402
 
 FIGURES = [  # (file, figure title, the parameters of its 2 Timestral runs, the 2 columns: (Timestral run, title))
     ("gaps_conv3.png",
-     "Our 9 EMA-ramp runs minus the same-window Timestral run with convolution, context 8,192, "
+     "Our 10 EMA-ramp runs minus the same-window Timestral run with convolution, context 8,192, "
      "all 97 configurations", f"{P.TS_PARAMS['conv3']} parameters",
      [(P.C8, "runs trained on windows of 8,192 values: minus the Timestral run with convolution\n(moirai_cov8h_d2z_conv3, kernel 3, value space)"),
       (P.C32, "runs trained on windows of 32,768 values: minus the Timestral run with convolution\n"
               "(moirai_cov8h_d2z_32k_conv3, kernel 3, value space)")]),
     ("gaps_noconv.png",
-     "Our 9 EMA-ramp runs minus the same-window Timestral run with no convolution, context 8,192, "
+     "Our 10 EMA-ramp runs minus the same-window Timestral run with no convolution, context 8,192, "
      "all 97 configurations", f"{P.TS_PARAMS['none']} parameters",
      [(P.TS8, "runs trained on windows of 8,192 values: minus the Timestral run with no convolution\n(moirai_cov8h_d2z, value space)"),
       (P.TS32, "runs trained on windows of 32,768 values: minus the Timestral run with no convolution\n"
@@ -60,7 +60,7 @@ def figure(out, title, ts_params, columns):
                 shown += [v[m] for v in g.values()]
                 ax.plot(list(g), [v[m] for v in g.values()], color=r.hue, marker=r.marker,
                         markersize=P.SIZE.get(r.marker, 8.5),
-                        linewidth=2.2, linestyle=P.joined(g), label=r.name, zorder=3.1 - 0.05 * i)
+                        linewidth=2.2, linestyle=P.joined(g), label=r.name, zorder=P.ORDER(r, i))
                 print(f"{out[:-4]:11s} {row[:7]} {r.run}: " + ", ".join(f"{k}k {v[m]:+.4f}" for k, v in g.items()))
             pad = (max(shown) - min(shown)) * 0.06
             ax.set_ylim(min(shown) - pad, max(shown) + pad)

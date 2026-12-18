@@ -7,8 +7,11 @@ plots/scores_l_align.png (opacity 0.35 on white):
 - the second stage with no L_rep against the window-32,768 run with no L_rep
 - phase 2 of the EMA-fixed width-192 run against the window-32,768 run at patch 16
 
-Part 3: the hues of the window-32,768 runs at patch 16, at width 256 and with forecast blocks of up to 1,024 values (the
-runs of 2026-12-17) against the other series hues of the 3 scripts and the 2 band tints.
+Part 3: the hues of the window-32,768 runs at patch 16, at width 256 and of the width-256 run with forecast blocks of up
+to 1,024 values (3 runs of 2026-12-17) against the other series hues of the 3 scripts and the 2 band tints.
+
+Part 4: the hue of the 8 + 8-layer window-32,768 run (2026-12-17) against the other series hues of the 5 figures that
+show the run.
 
     python3 palette_opening.py   # from reports/2026-12-01_timestral_backbone/scripts/
 
@@ -89,9 +92,9 @@ def main():
               f"  {light} to {p16} (the window-32,768 run at patch 16): normal {PW.delta(light, p16):.1f}, "
               f"CVD {cvd(light, p16):.1f}",
               f"  At full opacity, {phase2} to {p16}: normal {PW.delta(phase2, p16):.1f}, CVD {cvd(phase2, p16):.1f}", ""]
-    lines += ["Part 3: the hues of the window-32,768 runs at patch 16, at width 256 and with forecast blocks of up to "
-              "1,024 values against the other series hues of the 3 scripts and the 2 band tints (the 5 nearest hues of "
-              "each).", ""]
+    lines += ["Part 3: the hues of the window-32,768 runs at patch 16, at width 256 and of the width-256 run with forecast "
+              "blocks of up to 1,024 values against the other series hues of the 3 scripts and the 2 band tints (the 5 "
+              "nearest hues of each).", ""]
     for r in (P.P16, P.W256, P.BLOCK):
         rest = sorted({h.lower() for h in hues} - {r.hue.lower()})
         rows = sorted((PW.delta(r.hue, o), cvd(r.hue, o), o) for o in rest)
@@ -99,6 +102,25 @@ def main():
                      f"(to {rows[0][2]}). The smallest CVD Delta E is {min(x[1] for x in rows):.1f}.")
         lines += [f"  {o}  normal {n:5.1f}  CVD {c:5.1f}" for n, c, o in rows[:5]]
         lines.append("")
+    lines += ["Part 4: the hue of the 8 + 8-layer window-32,768 run against the other series hues of the 5 figures that "
+              "show the run: plots/scores_p32.png, plots/gaps_conv3.png, plots/gaps_noconv.png and plots/block1024_80k.png "
+              "(the hues of plot_scores_p32.py and the 2 band tints), and plots/scores_l_align.png (each pale line at "
+              f"opacity {L.PALE_ALPHA} on white). The 5 nearest hues, then the smallest CVD Delta E.", ""]
+    shown = {h.lower(): "" for h in [r.hue for r in P.W8 + P.W32] + [t.hue for t in (P.TS8, P.C8, P.TS32, P.C32)]
+             + [P.GRAY, P.AQUA] + [h for _, _, h in SC.LEVELS] + [L.TIMESTRAL[2]]}
+    for run in L.RUNS:
+        hue = run[6].lower()
+        if run[0] in L.PALE:
+            shown[pale(hue, L.PALE_ALPHA)] = f"  (pale {hue}, plots/scores_l_align.png)"
+        else:
+            shown.setdefault(hue, "")
+    shown.pop(P.L8.hue.lower())
+    rows = sorted((PW.delta(P.L8.hue, o), cvd(P.L8.hue, o), o) for o in shown)
+    worst = min(rows, key=lambda x: x[1])
+    lines.append(f"{P.L8.hue} ({P.L8.name.split(chr(10))[0]}): contrast on white {PW.contrast_on_white(P.L8.hue):.2f}. "
+                 f"The smallest CVD Delta E is {worst[1]:.1f} (to {worst[2]}).")
+    lines += [f"  {o}  normal {n:5.1f}  CVD {c:5.1f}{shown[o]}" for n, c, o in rows[:5]]
+    lines.append("")
     (HERE.parent / "results" / "palette_opening.txt").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
