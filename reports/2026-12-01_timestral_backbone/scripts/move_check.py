@@ -115,6 +115,26 @@ KNOWN_DROPS = {
     "- EMA tau: a linear ramp of the teacher momentum from 0.99995 to 1 over `--steps 166000`":
         "round 123, report review 169 item 3: the ramp spans the `--steps` of each run (166,000 at windows 1,024 "
         "and 4,096, 80,000 for the 6 width-192 EMA-ramp runs)",
+    "At 75k, its GM-MASE (0.7880, `results/timestral_w4096_tau25_cw20/scores.csv`) is the lowest of all the "
+    "Timestral backbone runs of the report, at any stop.":
+        "round 129, report review 177 item 2: with the Timestral decode, the window-32,768 run with forecast "
+        "blocks of up to 1,024 values has a lower full-context GM-MASE (0.7849 at 80k). The sentence now ends 'is"
+        " the lowest full-context GM-MASE with our decode in the report, at any stop.'",
+    "Its best stop is 25k, where its full-context GM-CRPS (0.5474) is the lowest of all the Timestral backbone "
+    "runs of the report, at any stop.":
+        "round 129, report review 177 item 3: 2 full-context GM-CRPS values with the Timestral decode are lower "
+        "(0.5457 and 0.5464). The sentence now ends 'is the lowest with our decode in the report, at any stop.'",
+    "Of the Timestral backbone runs of the report, only the run with no representation pair at 25k (0.5474) has a"
+    " lower full-context GM-CRPS than this 25k score (`results/scores.csv` and the `scores.csv` of each run "
+    "folder).":
+        "round 129, report review 177 item 3: the sentence now starts 'With our decode, only the run with no "
+        "representation pair at 25k (0.5474)'",
+    "Its 75k full-context GM-MASE is the lowest of all the Timestral backbone runs of the report, at any stop.":
+        "round 129, report review 177 item 2: the sentence now ends 'is the lowest with our decode in the report,"
+        " at any stop.'",
+    "The 25k GM-CRPS of the run with no representation pair (0.5474) is the lowest at any stop.":
+        "round 129, report review 177 item 3: the sentence now ends '(0.5474) is the lowest with our decode, at "
+        "any stop.'",
 }
 
 # Phrases that a later round renamed in place, applied in this order. An old item that is

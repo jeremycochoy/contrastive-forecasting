@@ -19,7 +19,8 @@ The third run of 2026-12-17 at window 32,768: the FLAGS of the run at patch 16 w
 (code e2c14843). Its forecast blocks in training have 1 to 64 patches of 16 values, thus up to 1,024 values. With no
 --forecast-block, the longest block is 1/8 of the window (FORECAST_PART of train.py): 1,024 values at window 8,192 and
 4,096 values at window 32,768. The Timestral runs: blocks of up to 32 patches of 32 values, thus 1,024 values
-(block_size and patch_size of results/timestral_moirai_cov8h_d2z*_config.json). This run has the stops 10k and 80k only.
+(block_size and patch_size of results/timestral_moirai_cov8h_d2z*_config.json).
+This run has scores at the stops 10k and 80k only.
 
 The figure: all 97 configurations at the context of 8,192 values, the only context of the Timestral scores
 (results/timestral_moirai_cov8h_d2z*_terms.csv). The decode labels: ts for the 4 runs at window 8,192,
@@ -316,7 +317,8 @@ def table_one_change():
     diff = lambda a, b: f"{a[0] - b[0]:+.4f} / {a[1] - b[1]:+.4f}".replace("-", "\u2212") if a and b else "n/a"
     rows = ["| Stop | Context | No L_rep, window 32,768 (patch 32, width 192) | Patch 16 | Patch 16 minus the base "
             "| Width 256 | Width 256 minus the base | Patch 16, width 256, forecast blocks of up to 1,024 values "
-            "| Forecast blocks of up to 1,024 values minus the base |", "|---|---|---|---|---|---|---|---|---|"]
+            "| Patch 16, width 256, forecast blocks of up to 1,024 values minus the base |",
+            "|---|---|---|---|---|---|---|---|---|"]
     stops = sorted(set(ours(P16.run, "ts")) & set(ours(W256.run, "ts")))
     for k in stops:
         for context, label in (("32,768", "ts"), ("8,192", "ts_c8192"), ("1,024", "ts_c1024")):

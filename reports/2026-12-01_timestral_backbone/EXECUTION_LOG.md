@@ -264,4 +264,4 @@ The test of the user, set before the first score of the run:
   - 0.019: the GM-MASE noise threshold (0.0186)
 - The first score of the run started at 19:40:52 UTC (`logs_cf-513an_10k/score_loop.log` of the run).
 
-At 2026-12-18 02:43:09 UTC, the result came: a GM-MASE of 0.7915 (`logs_cf-513ap_80k/score_loop.log` of the run). By the rule, the forecast block is the main cause. The run has 1 seed, thus this result is strong evidence, not proof. The test with a single change is the window-32,768 run at patch 16 with only `--forecast-block 64`. Nobody has ordered that run.
+At 2026-12-18 02:43:09 UTC, the result came: a GM-MASE of 0.7915 (`logs_cf-513ap_80k/score_loop.log` of the run). By the rule, the forecast block is the main cause. The run has 1 seed, thus this result is strong evidence, not proof. The test with a single change is the window-32,768 run at patch 16 with only `--forecast-block 64`. Nobody ordered that run.
