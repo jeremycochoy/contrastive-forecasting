@@ -36,8 +36,8 @@ run with no convolution, aqua for the conv3 run. Open markers at 10k: the 10k he
 from the filled points and the bands. An open marker with a value above this range is on the top edge, with the value
 as a label.
 The x axis stops at the last scored stop. At 80k, the 2 stars have their own x positions (AT_80K). The 5-point star
-of the width-256 run with forecast blocks is at x = 78.5k. The 4-point star of the 8 + 8-layer window-32,768 run is
-at x = 81.5k. Thus you can see both stars. The other points stay at their stop.
+of the width-256 run with forecast blocks of up to 1,024 values is at x = 78.5k. The 4-point star of the 8 + 8-layer
+window-32,768 run is at x = 81.5k. Thus you can see both stars. The other points stay at their stop.
 """
 import re
 from collections import namedtuple
