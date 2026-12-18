@@ -1,6 +1,6 @@
 # Timestral backbone
 
-All 10 EMA-ramp D2Z runs end worse than the same-window Timestral run with convolution, beyond the noise. Our 2 window-32,768 runs with up-to-1,024-value forecast blocks match our best window-8,192 run.
+All 11 EMA-ramp D2Z runs end worse than the same-window Timestral run with convolution, beyond the noise. Our 2 patch-16 window-32,768 runs with up-to-1,024-value forecast blocks match our best window-8,192 run.
 
 ![](plots/gaps_conv3.png)
 

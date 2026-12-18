@@ -18,10 +18,10 @@ scratch, D2Z 80k), scored at the context of 8,192 values only
 (results/timestral_moirai_cov8h_d2z_terms.csv). The 2 Timestral-5M levels (context 8,192) are in
 the top panels only. Our scores: results/scores.csv and results/<run>/scores.csv.
 
-The 10 runs of plots/scores_p32.png (the 3 patch-32 runs, the 8 + 8-layer window-8,192 run at patch 16 and the 8 + 8-layer
+The 11 runs of plots/scores_p32.png (the 3 patch-32 runs, the 8 + 8-layer window-8,192 run at patch 16 and the 8 + 8-layer
 window-32,768 run of code c74fa6a4, the 2 EMA-ramp runs at window 8,192 of code 3c5e53e4, the window-32,768 runs at
-patch 16 and at width 256, and the width-256 run with forecast blocks of up to 1,024 values) have the Timestral
-decode: the decode labels ts (full context) and ts_c1024. Their hues and markers are those of plots/scores_p32.png.
+patch 16 and at width 256, the width-256 run with forecast blocks of up to 1,024 values and the patch-32 run with
+forecast blocks of up to 1,024 values) have the Timestral decode: the decode labels ts (full context) and ts_c1024. Their hues and markers are those of plots/scores_p32.png.
 Each other run has B4 with our decode. The 2 EMA-ramp runs also have B4 with our decode (the rows b4 and b4_c1024,
 their official scores): plots/scores_stage2_w8192.png.
 
@@ -73,8 +73,8 @@ RUNS = [  # (run, scores file, offset of the steps (k), full-context decode, 1,0
      f"{REAL} · from scratch · {WARM_CONST}",
      "#0f8b8d", "v", False, 1.5),
     # The 2 EMA-ramp runs at window 8,192, the 5 runs of code c74fa6a4, the window-32,768 runs at patch 16 and at
-    # width 256, and the width-256 run with forecast blocks of up to 1,024 values: the Timestral decode (decode
-    # labels ts and ts_c1024).
+    # width 256, and the 2 runs of code e2c14843 with forecast blocks of up to 1,024 values: the Timestral decode
+    # (decode labels ts and ts_c1024).
     ("timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k",
      "timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/scores.csv", 0, "ts", "ts_c1024",
      f"{EMA_RAMP} · L_align, no L_rep · window 8,192\n{D192H8}\n{D192H8_ROWS}\nfrom scratch · {WARM_D2Z} · {TS_DECODE}",
@@ -119,6 +119,13 @@ RUNS = [  # (run, scores file, offset of the steps (k), full-context decode, 1,0
      f"{EMA_RAMP} · L_align, {NO_POSITIVE} · window 32,768 · batch 64 · patch 16 · forecast blocks of up to 1,024 values\n"
      f"{D192H8_L8}\n{W32K_ROWS}\nfrom scratch · {WARM_D2Z} · {TS_DECODE}",
      P.L8_HUE, P.L8_MARKER, False, 2.2),
+    # The patch-32 run with forecast blocks of up to 1,024 values: the hue and the marker of plots/scores_p32.png
+    # (FB32_HUE and FB32_MARKER of plot_scores_p32.py).
+    ("timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k",
+     "timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k/scores.csv", 0, "ts", "ts_c1024",
+     f"{EMA_RAMP} · L_align, no L_rep · window 32,768 · batch 64 · patch 32 · forecast blocks of up to 1,024 values\n"
+     f"{D256H8}\n{W32K_ROWS}\nfrom scratch · {WARM_D2Z} · {TS_DECODE}",
+     P.FB32_HUE, P.FB32_MARKER, False, 2.2),
     ("timestral_w8192_align_rep1c_synth", "timestral_w8192_align_rep1c_synth/scores.csv", 0, "b4", "b4_c1024",
      f"{EMA_FIXED} · L_align, {NO_POSITIVE} · window 8,192 · synthetic rows only\n{W320}\n"
      f"from scratch · {WARM_CONST} · its 80k save starts the 2 second stages",

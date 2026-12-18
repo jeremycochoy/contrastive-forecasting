@@ -1,12 +1,13 @@
 Write results/palette_opening.txt: the 2 new hues of the score figures of the opening against the other series hues of the 3 scripts, in OKLab Delta E x 100 (the functions linear and oklab of palette_w4096.py).
 
-The 21 other series hues: #006820, #008a17, #00b894, #0f8b8d, #191919, #1b2a8a, #1f77b4, #257de0, #555555, #6a3d9a, #6a4ce2, #8a7a00, #8c564b, #8d0765, #9e9e9e, #c2187a, #ccb501, #e060e8, #e8890c, #ec4647, #f47230
+The 22 other series hues: #006820, #008a17, #00b894, #0f8b8d, #191919, #1b2a8a, #1f77b4, #257de0, #4e4488, #555555, #6a3d9a, #6a4ce2, #8a7a00, #8c564b, #8d0765, #9e9e9e, #c2187a, #ccb501, #e060e8, #e8890c, #ec4647, #f47230
 
 #770000 (the EMA-fixed width-192 run): the smallest normal Delta E is 14.5 (to #8d0765, CVD 12.5). The smallest CVD Delta E is 8.2.
   #8d0765  normal  14.5  CVD  12.5
   #8c564b  normal  17.0  CVD  15.0
   #555555  normal  17.3  CVD  11.0
   #191919  normal  20.6  CVD   8.4
+  #4e4488  normal  21.3  CVD  18.7
   #c2187a  normal  22.4  CVD  19.9
   #6a3d9a  normal  22.5  CVD  21.2
   #006820  normal  25.8  CVD   8.2
@@ -41,6 +42,7 @@ The 21 other series hues: #006820, #008a17, #00b894, #0f8b8d, #191919, #1b2a8a, 
   #f47230  normal  33.2  CVD  26.7
   #6a3d9a  normal  33.4  CVD  28.6
   #555555  normal  33.5  CVD  31.5
+  #4e4488  normal  34.0  CVD  31.5
   #006820  normal  36.0  CVD  34.7
   #ec4647  normal  36.1  CVD  24.8
   #c2187a  normal  37.5  CVD  22.4
@@ -63,6 +65,7 @@ Part 2: the hue of the Timestral run with no convolution in each column of plots
 #0f8b8d (moirai_cov8h_d2z_32k, runs trained on windows of 32,768 values · batch 64):
   #00b894  normal  13.4  CVD  12.9  the aqua band
   #006820  normal  16.5  CVD  15.9  L_align, no L_rep · patch 16 · 6 + 6 layers · width 192, 8 heads of 24 · 6,495,819 + 4,196,320 parameters
+  #4e4488  normal  20.8  CVD  16.9  L_align, no L_rep · patch 32 · 6 + 6 layers · width 256, 8 heads of 32 · 11,572,299 + 5,964,864 parameters
   #6a4ce2  normal  23.8  CVD  17.6  L_align, L_rep 1, positive pair removed · patch 32 · 6 + 6 layers · width 192, 8 heads of 24 · 6,526,539 + 4,691,584 parameters
   #ccb501  normal  27.3  CVD  22.2  L_align, L_rep 1, positive pair removed · patch 16 · 8 + 8 layers · width 192, 8 heads of 24 · 8,601,099 + 4,196,320 parameters
   #f47230  normal  29.1  CVD  12.9  L_align, no L_rep · patch 32 · 6 + 6 layers · width 192, 8 heads of 24 · 6,526,539 + 4,691,584 parameters
@@ -98,8 +101,8 @@ Part 3: the hues of 3 runs of 2026-12-17 (the window-32,768 runs at patch 16 and
   #c2187a  normal  11.8  CVD   9.0
   #6a3d9a  normal  12.4  CVD   9.5
   #770000  normal  14.5  CVD  12.5
+  #4e4488  normal  15.2  CVD   7.8
   #8c564b  normal  16.0  CVD  11.0
-  #555555  normal  17.9  CVD   3.3
 
 Part 4: the hue of the 8 + 8-layer window-32,768 run against the other series hues of the 5 figures that show the run: plots/scores_p32.png, plots/gaps_conv3.png, plots/gaps_noconv.png and plots/block1024_80k.png (the hues of plot_scores_p32.py and the 2 band tints), and plots/scores_l_align.png (each pale line at opacity 0.35 on white). The 5 nearest hues, then the smallest CVD Delta E.
 
@@ -109,4 +112,31 @@ Part 4: the hue of the 8 + 8-layer window-32,768 run against the other series hu
   #f47230  normal  17.4  CVD   6.9
   #9e9e9e  normal  17.4  CVD  16.6
   #00b894  normal  18.9  CVD  12.2
+
+Part 5: the hue of the patch-32 run with forecast blocks of up to 1,024 values against the other run hues of the right column of plots/scores_p32.png and #0f8b8d (the check of validate_palette.js, --mode light --pairs all, normal floor 15), then against the other series hues of the 5 figures that show the run (as in part 4).
+
+#5e3c99 (the preview hue): OKLCH L 0.445, C 0.146. OKLab Delta E to #5e3c99: 0.0. In the right column, the smallest normal Delta E is 12.1 (to #6a4ce2), the smallest CVD Delta E is 9.8 (to #8d0765).
+  #6a4ce2  normal  12.1  CVD  12.3
+  #8d0765  normal  13.7  CVD   9.8
+  #0f8b8d  normal  23.1  CVD  17.3
+  #006820  normal  27.2  CVD  19.8
+  #e060e8  normal  28.0  CVD  20.7
+  #f47230  normal  36.4  CVD  30.9
+  #ccb501  normal  44.4  CVD  43.1
+
+#4e4488 (the hue of the figures): OKLCH L 0.431, C 0.109. OKLab Delta E to #5e3c99: 4.4. In the right column, the smallest normal Delta E is 15.0 (to #6a4ce2), the smallest CVD Delta E is 7.8 (to #8d0765).
+  #6a4ce2  normal  15.0  CVD  14.8
+  #8d0765  normal  15.2  CVD   7.8
+  #0f8b8d  normal  20.8  CVD  16.9
+  #006820  normal  23.2  CVD  17.5
+  #e060e8  normal  30.8  CVD  21.6
+  #f47230  normal  36.3  CVD  28.7
+  #ccb501  normal  43.2  CVD  41.4
+
+#4e4488 in the 5 figures: contrast on white 8.38. The smallest CVD Delta E is 4.1 (to #c2187a).
+  #1b2a8a  normal  10.7  CVD   6.7
+  #555555  normal  11.1  CVD  10.9
+  #1f77b4  normal  14.6  CVD  11.6
+  #6a4ce2  normal  15.0  CVD  14.8
+  #8d0765  normal  15.2  CVD   7.8
 

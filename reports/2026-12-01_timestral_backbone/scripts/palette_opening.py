@@ -13,6 +13,11 @@ with forecast blocks of up to 1,024 values) against the other series hues of the
 Part 4: the hue of the 8 + 8-layer window-32,768 run (2026-12-17) against the other series hues of the 5 figures that
 show the run.
 
+Part 5: the hue of the patch-32 run with forecast blocks of up to 1,024 values (2026-12-18). First the preview hue
+#5e3c99, then the hue of the figures (FB32_HUE of plot_scores_p32.py), each against the other run hues of the right
+column of plots/scores_p32.png and #0f8b8d: the hues of the check of validate_palette.js (--mode light --pairs all,
+normal floor 15). Then the 5 nearest hues of the 5 figures that show the run, as in part 4.
+
     python3 palette_opening.py   # from reports/2026-12-01_timestral_backbone/scripts/
 
 The 3 scripts: plot_scores_p32.py, plot_scores_stage2_w8192.py and plot_scores_l_align.py. The 2 new hues:
@@ -36,6 +41,7 @@ STAGE2 = "timestral_w8192_align_cov_rep0_d2z80k"  # the second stage with no L_r
 W32 = "timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k"  # the window-32,768 run with no L_rep
 PHASE2 = "timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k"  # phase 2 of the EMA-fixed width-192 run
 P16 = "timestral_w32768_d192h8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k"  # the window-32,768 run at patch 16
+PREVIEW = "#5e3c99"  # the hue of the patch-32 run with forecast blocks of up to 1,024 values in the preview (2026-12-18)
 
 
 def cvd(a, b):
@@ -119,6 +125,28 @@ def main():
     worst = min(rows, key=lambda x: x[1])
     lines.append(f"{P.L8.hue} ({P.L8.name.split(chr(10))[0]}): contrast on white {PW.contrast_on_white(P.L8.hue):.2f}. "
                  f"The smallest CVD Delta E is {worst[1]:.1f} (to {worst[2]}).")
+    lines += [f"  {o}  normal {n:5.1f}  CVD {c:5.1f}{shown[o]}" for n, c, o in rows[:5]]
+    lines.append("")
+    lines += ["Part 5: the hue of the patch-32 run with forecast blocks of up to 1,024 values against the other run hues "
+              "of the right column of plots/scores_p32.png and #0f8b8d (the check of validate_palette.js, --mode light "
+              "--pairs all, normal floor 15), then against the other series hues of the 5 figures that show the run "
+              "(as in part 4).", ""]
+    column = [r.hue.lower() for r in P.W32 if r is not P.FB32] + [P.TS32.hue.lower()]
+    for hue, name in ((PREVIEW, "the preview hue"), (P.FB32.hue, "the hue of the figures")):
+        lab = PW.oklab(PW.linear(hue))
+        rows = sorted((PW.delta(hue, o), cvd(hue, o), o) for o in column)
+        lines.append(f"{hue} ({name}): OKLCH L {lab[0]:.3f}, C {(lab[1] ** 2 + lab[2] ** 2) ** 0.5:.3f}. OKLab Delta E "
+                     f"to {PREVIEW}: {PW.delta(hue, PREVIEW):.1f}. In the right column, the smallest normal Delta E is "
+                     f"{rows[0][0]:.1f} (to {rows[0][2]}), the smallest CVD Delta E is {min(x[1] for x in rows):.1f} "
+                     f"(to {min(rows, key=lambda x: x[1])[2]}).")
+        lines += [f"  {o}  normal {n:5.1f}  CVD {c:5.1f}" for n, c, o in rows]
+        lines.append("")
+    shown.pop(P.FB32.hue.lower())
+    shown[P.L8.hue.lower()] = ""
+    rows = sorted((PW.delta(P.FB32.hue, o), cvd(P.FB32.hue, o), o) for o in shown)
+    worst = min(rows, key=lambda x: x[1])
+    lines.append(f"{P.FB32.hue} in the 5 figures: contrast on white {PW.contrast_on_white(P.FB32.hue):.2f}. The smallest "
+                 f"CVD Delta E is {worst[1]:.1f} (to {worst[2]}).")
     lines += [f"  {o}  normal {n:5.1f}  CVD {c:5.1f}{shown[o]}" for n, c, o in rows[:5]]
     lines.append("")
     (HERE.parent / "results" / "palette_opening.txt").write_text("\n".join(lines) + "\n")

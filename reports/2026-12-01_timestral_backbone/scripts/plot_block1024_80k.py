@@ -1,16 +1,19 @@
-"""The scores at 80k of our 2 window-32,768 runs with forecast blocks of up to 1,024 values against 8 runs.
+"""The scores at 80k of our 3 window-32,768 runs with forecast blocks of up to 1,024 values against 8 runs.
 
     python3 plot_block1024_80k.py   # from reports/2026-12-01_timestral_backbone/scripts/
 
 Writes plots/block1024_80k.png and prints the tables `w32768_block1024_80k` and `w32768_l8_block1024_80k` of
 details.json.
 
-The 2 runs (results/<run>/start_record.txt):
+The 3 runs (results/<run>/start_record.txt):
 - the width-256 run with forecast blocks of up to 1,024 values
   (timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k): the FLAGS of the window-32,768 run at
   patch 16 with --width 256 and --forecast-block 64
 - the 8 + 8-layer window-32,768 run (timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k):
   the FLAGS of the 8 + 8-layer window-8,192 run at patch 16 with --window 32768, --batch-size 64 and --forecast-block 64
+- the patch-32 run with forecast blocks of up to 1,024 values
+  (timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k): the FLAGS of the width-256 run with
+  forecast blocks of up to 1,024 values with --patch 32 --forecast-block 32 in place of --patch 16 --forecast-block 64
 The 8 other runs:
 - the 3 earlier window-32,768 runs with no L_rep: patch 16 and width 192, patch 32 and width 256, patch 32 and
   width 192
@@ -39,6 +42,7 @@ OUT = P.EXP / "plots" / "block1024_80k.png"
 STOP = 80
 NAMES = {  # line 1: the window, the layers, the patch and the width. Line 2: L_rep and the forecast blocks.
     P.BLOCK.run: "Ours · window 32,768 · 6 + 6 layers · patch 16 · width 256\nno L_rep · forecast blocks of up to 1,024 values",
+    P.FB32.run: "Ours · window 32,768 · 6 + 6 layers · patch 32 · width 256\nno L_rep · forecast blocks of up to 1,024 values",
     P.L8.run: "Ours · window 32,768 · 8 + 8 layers · patch 16 · width 192\n"
               "L_rep 1, positive pair removed · forecast blocks of up to 1,024 values",
     P.P16.run: "Ours · window 32,768 · 6 + 6 layers · patch 16 · width 192\nno L_rep",
@@ -50,7 +54,7 @@ NAMES = {  # line 1: the window, the layers, the patch and the width. Line 2: L_
     P.TS32.stem: "Timestral moirai_cov8h_d2z_32k · window 32,768\nno convolution",
     P.C32.stem: "Timestral moirai_cov8h_d2z_32k_conv3 · window 32,768\nconvolution of kernel 3",
 }
-OURS = [P.BLOCK, P.L8, P.P16, P.W256, P.W32[0], P.W8[0], P.W8[1], P.W8[2]]
+OURS = [P.BLOCK, P.L8, P.FB32, P.P16, P.W256, P.W32[0], P.W8[0], P.W8[1], P.W8[2]]
 TIMESTRAL = [P.TS32, P.C32]
 BEST = P.W8[0]  # our best window-8,192 run: the lowest GM-MASE of our window-8,192 runs at 80k, context 8,192
 SHARED = ("All our runs: L_align · the EMA ramp 0.99995 to 1 · from scratch · D2Z over 80,000 steps · a D2Z 15k head · "
@@ -64,7 +68,7 @@ GENERATIONS = [  # (facts, runs), in time order: the bold names and the legend u
     ("window 32,768, incorrect 4k forecast blocks", [P.W32[0].run, P.P16.run, P.W256.run]),
     ("window 32,768, forecast blocks of up to 1,024 values, patch 16", [P.BLOCK.run, P.L8.run]),
     ("window 32,768, forecast blocks of up to 1,024 values, patch 32",
-     ["timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k"]),
+     [P.FB32.run]),
 ]
 GEN_TITLE = "The generations of our runs, in time order · bold names: the newest generation in the figure"
 # The text hue of a marker hue with a contrast of less than 3:1 on white has the same OKLCH hue angle. The text hue has
@@ -77,7 +81,7 @@ L8_OTHERS = [P.W8[0].run, P.BLOCK.run, P.P16.run, P.TS32.stem, P.C32.stem]
 
 
 def rows():
-    """[(key, name, (GM-MASE, GM-CRPS), hue, marker)]: our 8 runs, then the 2 Timestral runs."""
+    """[(key, name, (GM-MASE, GM-CRPS), hue, marker)]: our 9 runs, then the 2 Timestral runs."""
     out = [(r.run, NAMES[r.run], P.ours(r.run, r.decode)[STOP], r.hue, r.marker) for r in OURS]
     out += [(t.stem, NAMES[t.stem], P.timestral(t.stem)[STOP], t.hue, t.marker) for t in TIMESTRAL]
     return out
@@ -132,7 +136,7 @@ def main():
     data = rows()
     order = sorted(data, key=lambda row: row[2][0])
     fig, axes = plt.subplots(1, 2, figsize=(15, 9.6), sharey=True)
-    fig.suptitle("At 80k: our 2 window-32,768 runs with forecast blocks of up to 1,024 values against 8 runs. "
+    fig.suptitle("At 80k: our 3 window-32,768 runs with forecast blocks of up to 1,024 values against 8 runs. "
                  "Context 8,192, all 97 configurations", x=0.01, ha="left", color=SC.INK, fontsize=12)
     best = P.ours(BEST.run, BEST.decode)[STOP]
     for m, (metric, label) in enumerate(SC.METRICS):
