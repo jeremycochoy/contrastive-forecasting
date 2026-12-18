@@ -1,0 +1,10 @@
+== /home/jupyter/cf_runs/cf-513/box_train/timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k: follow_heads.sh head_lookahead.py run.env run.sh score.env score_one.sh stop_at.sh stop_next_save.sh supervise.sh train_lookahead.py
+== the FLAGS check 1: against the dark purple run (timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k)
+--forecast-block: ref run 64, new run 32: allowed
+--patch: ref run 16, new run 32: allowed
+--run-name: ref run timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k, new run timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k: allowed
+20 flags equal; PASS: the differences are only in --forecast-block, --patch, --run-name
+== the FLAGS check 2: against the patch-32 width-256 run (timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k)
+--forecast-block: ref run (absent), new run 32: allowed
+--run-name: ref run timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k, new run timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k: allowed
+21 flags equal; PASS: the differences are only in --forecast-block, --run-name

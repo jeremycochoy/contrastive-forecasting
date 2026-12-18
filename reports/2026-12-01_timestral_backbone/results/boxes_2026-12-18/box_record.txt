@@ -1,0 +1,25 @@
+cf#513, 2026-12-18 (UTC): the box of run_w32k_p32fb_brief.md (the fb32 run). logs/ holds the raw logs.
+
+cf-513aq (vast 66638474, machine 150675, 2x RTX 5090, 32,607 MiB each, Washington, US)
+  The search (15:58 UTC, offers_2gpu.py with the checks of cf-513ap): no 2-GPU offer passed at 1.8 USD/h or less. The nearest,
+  offer 65021867 (the host of cf-513ao), failed only the price (1.929 USD/h). The orchestrator (about 16:00 UTC): "for this
+  run, the price limit is now 1.95 USD/h ... Rent offer 65021867 ... now if it still passes the other checks, or the first
+  offer that passes with this limit." At 16:00:37 UTC, 65021867 was gone; offer 59139883 passed all checks.
+  The offer: 1.853 USD/h with a disk of 1,200 GB, reliability 0.990, download 0.0001 USD/GB, 7,004 Mbps down, 24 CPUs,
+  187 GB RAM, driver 595.99.02, torch 2.9.1+cu130.
+  16:01      rented (rent_cf-513aq_m150675.log).
+  16:03:57   Hub gate PASS: 314.8 MB/s (gate 80 MB/s). The token file /root/.cf513_hf_token (mode 600, the agent account).
+  16:04:16   the copy of GiftEvalPretrain started (copy_gift.sh), about 370 to 400 MB/s.
+  16:05:05   code_e2c14843 (one tar stream): md5 of the tree MATCH (876f9c47...).
+  16:04-16:06  setup_aq.sh: gcc, the GIFT-Eval seed, setup_base_box.sh (pip, gift-eval, the GIFT-Eval data md5 match,
+             imports), the check folder, no Hugging Face token in a login shell, the HF cache or /workspace/cf513.
+  16:06-16:10  the GPU tests of e2c14843 on GPU 1 (pytest 9.0.1 in a separate venv, both GPUs idle during the copy):
+             test_kernels.py 102 passed, test_speed.py 12 passed, test_timestral_blocks.py 31 passed.
+  16:39:15   check_local_copy.py: 6,370 of 6,370 files with the size and the sha256 of the Hub (2.2 min, 16 workers).
+  16:39:20   READY (COPY DONE): the copy of GiftEvalPretrain ended (925 GB in 32 min, 352 MB/s in the mean); the first 3 batches of
+             the head stream from the local copy have the md5 of the Hub stream.
+  16:39:46   the fb32 run starts on GPU 0 (timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k, code
+             e2c14843): 7.43 steps/s, GPU use 89.0 %, peak 11,238 MiB; the 1k check PASS (start_record.txt of the run).
+  The heads and the scores: jobs_aq.sh (v6 of jobs_an_v5.sh), one job at one time on a GPU: GPU 1 from the 10k save, GPU 0
+  after the end of the trainer (it waits up to 15 min for the 80k pair in S3, so the 80k head goes first). No head runs beside
+  the trainer: the trainer uses 89 % of GPU 0.

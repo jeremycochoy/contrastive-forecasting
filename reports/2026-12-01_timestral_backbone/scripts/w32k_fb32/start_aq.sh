@@ -1,0 +1,125 @@
+#!/bin/bash
+# cf#513, 2026-12-18 (run_w32k_p32fb_brief.md): start_ap.sh for cf-513aq (the fb32 run). The text of start_ap.sh: start_an.sh for cf-513ap. The text of start_an.sh: start_w32k.sh of w32k_ramp for cf-513an. The start of one run on one GPU (start_ramp.sh
+# of scratch_b256 for cf-513am). In order:
+#   1. the run folder box_train/<run> to the box, md5 of the tree on both sides; the code folder of run.env on the box
+#      with the md5 of the elisa snapshot; setup_done_<run>;
+#   2. the GPU of the run is free (nvidia-smi -i <GPU>), and run.env gives that GPU;
+#   3. supervise.sh and stop_at.sh in the run folder, then the elisa puller pull_box_v2.sh (each save to S3, md5 = ETag;
+#      the optimizer files of 10, 20, 40, 60, 80 and of the newest save; a poll each 5 min);
+#   4. train_sampler.sh on the GPU; the trainer must run on the GPU (CUDA_VISIBLE_DEVICES in its environment);
+#   5. the first log lines: the flags, the model line ("53 real + 2 forked ARMA + 4 composite + 5 crossfade ... rows of
+#      32768 values" at batch 64, "212 real + 8 forked ARMA + 16 composite + 20 crossfade ... rows of 8192 values" at
+#      batch 256) and the first batch ("... of the 53 (212) GiftEvalPretrain rows"), to logs/start_checks_<run>.txt;
+#      at 700 rows of the CSV: first_steps.py (the rate near step 300, the rate and the GPU use from step ~100 to step
+#      600, the peak memory) and an event line.
+#   6. item 4 of the order of the orchestrator (about 19:43 UTC): at the 1k save, first_save_check.py on the box (each
+#      AdamW state finite, the L2 norm of forecast_query above 0, its exp_avg_sq). At a FAIL: the file stop and SIGTERM
+#      to the trainer at once, and an event line.
+# A failure prints ABORT, writes an event line and ends the script.
+#   setsid -f nohup bash start_an.sh <run> <GPU> >> logs/start_<run>.log 2>&1 < /dev/null
+set -uo pipefail
+RUN="${1:?}"; G="${2:?}"
+CF=/home/jupyter/cf_runs/cf-513; W=$CF/w32k_fb32; L=$W/logs; H=/workspace/cf513; R=$H/$RUN
+B=root@207.32.164.220; BP=41549; ID=66638474; LABEL=cf-513aq
+O="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=20 -o BatchMode=yes -o LogLevel=ERROR -o ServerAliveInterval=30"
+xa() { timeout "${T:-120}" ssh -n $O -p "$BP" "$B" "$@"; }
+log() { echo "$(date -u +%FT%TZ) start_aq $RUN: $*"; }
+ev() { echo "$(date -u +%FT%TZ) $*" >> "$L/events.log"; log "EVENT $*"; }
+fail() { log "ABORT: $*"; ev "TRAINER START ABORT $RUN: $*"; exit 2; }
+SUMS='find . -path ./.git -prune -o -type f ! -path "*/__pycache__/*" -print0 | LC_ALL=C sort -z | xargs -0 md5sum | md5sum | cut -c1-32'
+C=$L/start_checks_$RUN.txt
+log "start on GPU $G"
+# cf-513an: wait for the check of the local copy (ready_an.sh) up to 3 h, so the trainer starts right after it.
+end=$(( $(date +%s) + 3 * 3600 ))
+until [ -s "$L/READY_$LABEL" ]; do
+  grep -q "COPY CHECK FAIL" "$L/events.log" 2> /dev/null && fail "the check of the local copy failed (events.log)"
+  [ "$(date +%s)" -lt "$end" ] || fail "no READY_$LABEL after 3 h (the check of the local copy)"
+  sleep 20
+done
+log "READY_$LABEL: $(cat "$L/READY_$LABEL")"
+# 1. the run folder and the code
+CODE=$(bash -c 'source "$1" > /dev/null 2>&1; printf %s "$CODE"' _ "$CF/box_train/$RUN/run.env"); C8=${CODE##*/}
+a=$(cd "$CF/$C8" && bash -c "$SUMS"); b=$(xa "cd $CODE && $SUMS")
+[ -n "$b" ] && [ "$a" = "$b" ] || fail "$CODE md5 MISMATCH elisa $a box $b"
+log "$CODE md5 match $a"
+xa "[ ! -e $R ]" || fail "$R exists on the box"
+timeout 600 rsync -a -e "ssh -p $BP $O" "$CF/box_train/$RUN/" "$B:$R/" < /dev/null || fail "rsync of the run folder"
+a=$(cd "$CF/box_train/$RUN" && bash -c "$SUMS"); b=$(xa "cd $R && $SUMS")
+[ -n "$b" ] && [ "$a" = "$b" ] || fail "$R md5 MISMATCH $a $b"
+log "$R md5 match $a"
+xa "echo 'run $RUN code $C8 $(git -C "$CF/$C8" rev-parse HEAD) $(date -u +%FT%TZ) (start_aq.sh; base of setup_aq.sh, local copy of ready_aq.sh)' > $H/setup_done_$RUN" || fail "no setup_done"
+# 2. the GPU
+got=$(xa "cd $R && source run.env && echo \"\$CUDA_VISIBLE_DEVICES|\$CUDA_DEVICE_ORDER|\$TRAIN_LOOKAHEAD|\$CODE\"")
+[ "$got" = "$G|PCI_BUS_ID||$CODE" ] || fail "run.env on the box: $got"
+used=$(xa "nvidia-smi -i $G --query-gpu=memory.used --format=csv,noheader,nounits; nvidia-smi -i $G --query-compute-apps=pid --format=csv,noheader | wc -l" | paste -sd' ')
+[ "${used% *}" -lt 1000 ] 2> /dev/null && [ "${used#* }" = 0 ] || fail "GPU $G is not free: $used (MiB used, processes)"
+log "GPU $G is free ($used: MiB used, processes); run.env: $got"
+# 3. the trainer and the puller
+[ ! -e "$CF/logs/stop_pull_$RUN" ] || fail "a puller stop file exists"
+xa "mkdir -p $R/logs && cd $R && setsid -f nohup bash supervise.sh >> logs/supervise.log 2>&1 < /dev/null && setsid -f nohup bash stop_at.sh >> logs/stop_at.log 2>&1 < /dev/null"
+sleep 3
+pids=$(xa "for p in \$(pgrep -f '^bash (supervise|stop_at)[.]sh'); do [ \"\$(readlink /proc/\$p/cwd)\" = $R ] && echo \$p; done" | paste -sd' ')
+log "started on the box: supervise.sh and stop_at.sh: $pids"
+STOPS="5 10 15 20 25 30 35 40 45 50 55 60 65 70 75 80" S3_ARGS="--card cf-513 --keep-optimizer 10,20,40,60,80 --every-save --folder checkpoints" \
+  MAX_HOURS=30 SLEEP=300 RUN=$RUN LABEL=$LABEL ID=$ID BOX=$B BOX_PORT=$BP CF=$CF \
+  setsid -f nohup bash "$CF/tools_sigrege01/pull_box_v2.sh" >> "$CF/logs/pull_${RUN}.log" 2>&1 < /dev/null
+log "elisa puller started (log $CF/logs/pull_${RUN}.log)"
+printf '%s\t%s\t%s\t%s\n' "$LABEL" "-p $BP $B" "$RUN" "$pids" >> "$CF/boxes.tsv"
+# 4. the sampler and the GPU of the trainer
+scp -q -P "$BP" $O "$W/train_sampler.sh" "$B:$R/train_sampler.sh" || fail "no copy of train_sampler.sh"
+xa "cd $R && setsid -f nohup bash train_sampler.sh $R $R/checkpoints/${RUN}_losses.csv $G 1200 >> logs/train_sampler.log 2>&1 < /dev/null"
+pid=""; for i in $(seq 1 40); do
+  pid=$(xa "cat $R/trainer.pid 2> /dev/null"); [ -n "$pid" ] && xa "kill -0 $pid" && break; sleep 15
+done
+[ -n "$pid" ] || fail "no trainer PID"
+sleep 60
+gpu=$(xa "tr '\\0' '\\n' < /proc/$pid/environ | grep -E '^CUDA_VISIBLE_DEVICES='; nvidia-smi -i $G --query-compute-apps=pid --format=csv,noheader | grep -c -x '$pid'" | paste -sd' ')
+log "the trainer PID $pid: $gpu (the line of CUDA_VISIBLE_DEVICES, and 1 when nvidia-smi of GPU $G lists the PID)"
+[ "$gpu" = "CUDA_VISIBLE_DEVICES=$G 1" ] || fail "the trainer does not run on GPU $G: $gpu"
+# 5. the first lines and the first steps
+for i in $(seq 1 40); do xa "grep -q '^first batch' $R/logs/train.log" && break; sleep 15; done
+xa "grep -m 1 'run.sh: python3' $R/logs/train.log; grep -m 1 ' parameters, ' $R/logs/train.log; grep -m 1 '^first batch' $R/logs/train.log" > "$C"
+log "the first lines: $(paste -sd'|' "$C" | cut -c1-600)"
+FL=$(bash -c 'source "$1" > /dev/null 2>&1; printf %s "$FLAGS"' _ "$CF/box_train/$RUN/run.env")
+WIN=$(sed -nE 's/.*--window ([0-9]+).*/\1/p' <<< "$FL"); BS=$(sed -nE 's/.*--batch-size ([0-9]+).*/\1/p' <<< "$FL")
+case ${BS:-256} in   # the rows of a step: the shares of the 8k runs (phase 2 at batch 64)
+  64) ROWS="53 real + 2 forked ARMA + 4 composite + 5 crossfade"; REAL=53 ;;
+  256) ROWS="212 real + 8 forked ARMA + 16 composite + 20 crossfade"; REAL=212 ;;
+  *) fail "no row shares for the batch ${BS:-256}" ;;
+esac
+grep -q -F " $ROWS + 0 triplet rows of $WIN values" "$C" || fail "the model line has not $ROWS rows of $WIN values"
+grep -q -E "^first batch: .* of the $REAL GiftEvalPretrain rows" "$C" || fail "the first batch has not $REAL GiftEvalPretrain rows"
+log "the model line ($ROWS rows of $WIN values) and the first batch: $REAL real rows"
+until [ "$(xa "tail -n 1 $R/logs/first_rows.tsv | cut -d' ' -f2")" -ge 700 ] 2> /dev/null; do
+  xa "kill -0 $pid" || fail "the trainer ended: $(xa "tail -n 5 $R/logs/train.log" | paste -sd'|' | cut -c1-600)"
+  sleep 30
+done
+mkdir -p "$L/first_steps_$RUN"
+scp -q -P "$BP" $O "$B:$R/logs/first_rows.tsv" "$B:$R/logs/first_gpu.csv" "$B:$R/logs/first_cpu.tsv" "$B:$R/logs/train.log" "$L/first_steps_$RUN/" || fail "no copy of the samples"
+scp -q -P "$BP" $O "$B:$R/checkpoints/${RUN}_losses.csv" "$L/first_steps_$RUN/" || true
+python3 "$W/first_steps.py" "$L/first_steps_$RUN/first_rows.tsv" "$L/first_steps_$RUN/first_gpu.csv" "$L/first_steps_$RUN/first_cpu.tsv" "$L/first_steps_$RUN/train.log" \
+  | tee "$L/first_steps_$RUN/first_steps.txt" | sed "s/^/$(date -u +%FT%TZ) start_aq $RUN: /"
+ema=$(python3 -c "
+import csv, sys
+r = list(csv.DictReader(open(sys.argv[1])))
+print(f\"ema_tau at step {r[0]['step']}: {float(r[0]['ema_tau']):.10f}, at step {r[-1]['step']}: {float(r[-1]['ema_tau']):.10f}; rep_w {r[-1].get('rep_w')}\")" "$L/first_steps_$RUN/${RUN}_losses.csv" 2>&1)
+log "$ema"
+ev "TRAINER START $RUN on $LABEL GPU $G: $(grep -E '^(rate near|rate from|GPU use|peak)' "$L/first_steps_$RUN/first_steps.txt" | paste -sd';'); $ema"
+# cf-513an (the brief: "If the peak is above 30 GB, tell me at once"): 30 GB = 28,610 MiB, the stricter reading.
+peak=$(sed -nE 's/^peak GPU memory to step [0-9]+: [0-9]+ of [0-9]+ MiB; to step [0-9]+: ([0-9]+) MiB.*/\1/p' "$L/first_steps_$RUN/first_steps.txt")
+[ -n "$peak" ] && [ "$peak" -gt 28610 ] && ev "PEAK ALARM $RUN: the peak GPU memory of the trainer is $peak MiB, above 30 GB (28,610 MiB)"
+# 6. the 1k check
+scp -q -P "$BP" $O "$W/first_save_check.py" "$B:$R/first_save_check.py" || fail "no copy of first_save_check.py"
+for i in $(seq 1 120); do xa "ls $R/checkpoints/ | grep -q -E '^${RUN}(_r[0-9]+)?_1k_optimizer[.]pth\$'" && break; sleep 15; done
+sleep 20
+save=$(xa "ls $R/checkpoints/ | grep -E '^${RUN}(_r[0-9]+)?_1k_optimizer[.]pth\$' | tail -n 1"); save=${save%_optimizer.pth}
+[ -n "$save" ] || fail "no 1k save after 30 min"
+T=600 xa "cd $R && source run.env && CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=2 python3 first_save_check.py \$CODE checkpoints/$save.pth checkpoints/${save}_optimizer.pth -- \$FLAGS" > "$L/first_save_check_$RUN.txt" 2>&1
+log "the 1k check: $(paste -sd'|' "$L/first_save_check_$RUN.txt" | cut -c1-400)"
+if [ "$(tail -n 1 "$L/first_save_check_$RUN.txt")" = PASS ]; then
+  ev "FIRST SAVE CHECK PASS $RUN (1k save): $(grep -E '^(save of|forecast_query)' "$L/first_save_check_$RUN.txt" | paste -sd';')"
+else
+  xa "touch $R/stop; kill -TERM \$(cat $R/trainer.pid)"
+  ev "FIRST SAVE CHECK FAIL $RUN (1k save): THE TRAINER IS STOPPED: $(paste -sd';' "$L/first_save_check_$RUN.txt" | cut -c1-400)"
+fi
+log "end"
