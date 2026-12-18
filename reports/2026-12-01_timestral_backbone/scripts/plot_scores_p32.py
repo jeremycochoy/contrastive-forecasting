@@ -181,6 +181,13 @@ def shared(ts_params="parameters"):
 OPEN = "open marker: the 10k head of the same run, B4 score with our decode"
 SIZE = {"*": 13}  # the star has a smaller area than the other markers at the same size
 FIG_WIDTH = 17.5  # inches: the left legend names (width and heads included) end before the right legend
+STOPS = (10, 20, 40, 60, 80)  # the planned stops (k) of the EMA-ramp runs
+
+
+def joined(stops):
+    """The line style of a run: "none" (markers only) if a planned stop between its scored stops has no score."""
+    inside = [k for k in STOPS if min(stops) < k < max(stops)]
+    return "-" if all(k in stops for k in inside) else "none"
 
 
 def text_under(fig, top, text):
@@ -235,7 +242,7 @@ def panel(ax, m, runs, tss, last):
         s = ours(r.run, r.decode)
         shown += [s[k][m] for k in s]
         ax.plot(sorted(s), [s[k][m] for k in sorted(s)], color=r.hue, marker=r.marker, markersize=SIZE.get(r.marker, 8.5),
-                linewidth=2.2, label=r.name, zorder=3.1 - 0.05 * i)
+                linewidth=2.2, linestyle=joined(s), label=r.name, zorder=3.1 - 0.05 * i)
     pad = (max(shown) - min(shown)) * 0.06
     top = max(shown) + pad
     ax.set_ylim(min(shown) - pad, top)

@@ -153,7 +153,7 @@ def phase2(ax, metric):
     s = pd.read_csv(EXP / "results" / P2 / "scores.csv", dtype={"score_sha": str})
     s = s[s.decode == "b4_c8192"].sort_values("stop_k")
     ax.plot(s.stop_k, s[f"gm_{metric}"], color=P2_HUE, marker="X", markersize=8, linewidth=1.0,
-            linestyle=":", alpha=PALE_ALPHA, label=P2_NAME, zorder=3.7)
+            linestyle="none", alpha=PALE_ALPHA, label=P2_NAME, zorder=3.7)  # no score at 20k, 40k and 60k
 
 
 def outliers(ax):

@@ -34,6 +34,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
+import plot_scores_p32 as P  # noqa: E402
 import plot_scores_terms as SC  # noqa: E402
 
 EXP = SC.EXP
@@ -159,7 +160,9 @@ def panel(ax, levels, metric, row, baseline):
     for run, file, offset, full, short, name, hue, marker, hollow, width in RUNS:
         s = scores(file, run, full if row == 0 else short)
         face = {"markerfacecolor": "white"} if hollow else {}
-        ax.plot(s.stop_k + offset, s[f"gm_{metric}"], color=hue, marker=marker,
+        stops = list(s.stop_k)
+        line = P.joined(stops) if set(stops) <= set(P.STOPS) else "-"  # other windows have other planned stops
+        ax.plot(s.stop_k + offset, s[f"gm_{metric}"], color=hue, marker=marker, linestyle=line,
                 markersize=10 if marker == "*" else 5.5 if width < 2 else 6.5, linewidth=width, label=name,
                 alpha=PALE_ALPHA if run in PALE else 1, zorder=3 if width < 2 else 3.4, **face)
     if row == 0:

@@ -60,7 +60,7 @@ def figure(out, title, ts_params, columns):
                 shown += [v[m] for v in g.values()]
                 ax.plot(list(g), [v[m] for v in g.values()], color=r.hue, marker=r.marker,
                         markersize=P.SIZE.get(r.marker, 8.5),
-                        linewidth=2.2, label=r.name, zorder=3.1 - 0.05 * i)
+                        linewidth=2.2, linestyle=P.joined(g), label=r.name, zorder=3.1 - 0.05 * i)
                 print(f"{out[:-4]:11s} {row[:7]} {r.run}: " + ", ".join(f"{k}k {v[m]:+.4f}" for k, v in g.items()))
             pad = (max(shown) - min(shown)) * 0.06
             ax.set_ylim(min(shown) - pad, max(shown) + pad)
