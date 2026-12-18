@@ -25,7 +25,7 @@ The 8 + 8-layer window-32,768 run (2026-12-17): the FLAGS of the 8 + 8-layer win
 32768 --batch-size 64 --forecast-block 64 (code c74fa6a4, the score.py of 8090b8a0, results/<run>/start_record.txt).
 Its forecast blocks also have up to 1,024 values.
 The patch-32 run with forecast blocks of up to 1,024 values (2026-12-18): the FLAGS of the width-256 run with forecast
-blocks of up to 1,024 values with --patch 32 --forecast-block 32 in place of --patch 16 --forecast-block 64 (code
+blocks of up to 1,024 values, with --patch 32 --forecast-block 32 in place of --patch 16 --forecast-block 64 (code
 e2c14843, results/<run>/start_record.txt). These are also the FLAGS of the window-32,768 run at width 256 with
 --forecast-block 32. Its forecast blocks have 1 to 32 patches of 32 values, thus up to 1,024 values.
 
@@ -146,10 +146,11 @@ L8_HUE, L8_MARKER = "#ccb501", (4, 1, 0)
 L8_LINE = "forecast blocks of up to 1,024 values (--forecast-block 64)"
 # The patch-32 run with forecast blocks of up to 1,024 values (2026-12-18): #4e4488 and the marker X. The preview hue
 # #5e3c99 fails the normal-vision floor of validate_palette.js on the 7 run hues of the right column and #0f8b8d
-# (--mode light --pairs all): 12.1 to #6a4ce2 and 13.7 to #8d0765. #4e4488 is the nearest hue to #5e3c99 (OKLab
-# Delta E 4.4) that passes this check: the normal-vision floor (worst 15.0, to #6a4ce2), the lightness band and the
-# chroma floor (L 0.431, C 0.109). Its smallest CVD Delta E in the right column: 7.8, to #8d0765 (the star). The other
-# results stay those above: the CVD WARN of #ccb501 to #f47230 (6.9), the chroma FAIL of #0f8b8d, the contrast WARN.
+# (--mode light --pairs all). Its normal Delta E is 12.1 to #6a4ce2 and 13.7 to #8d0765. #4e4488 is the nearest hue to
+# #5e3c99 (OKLab Delta E 4.4) that passes this check: the normal-vision floor (worst 15.0, to #6a4ce2), the lightness
+# band and the chroma floor (L 0.431, C 0.109). Its smallest CVD Delta E in the right column: 7.8, to #8d0765 (the
+# star). The other results stay those above: the CVD WARN of #ccb501 to #f47230 (6.9), the chroma FAIL of #0f8b8d, the
+# contrast WARN.
 # results/palette_opening.txt, part 5.
 FB32_HUE, FB32_MARKER = "#4e4488", "X"
 FB32_LINE = "forecast blocks of up to 1,024 values (--forecast-block 32)"
@@ -441,10 +442,10 @@ def stop_file_80k(run):
 
 
 def table_fb32():
-    """The markdown of the table `w32768_patch32_block1024` of details.json: the patch-32 run with forecast blocks of up
-    to 1,024 values at its 5 stops (the context of 8,192 values, and the context of 32,768 values at 80k), minus 7 runs
-    at the same step and context. Bold: a difference beyond its noise threshold. n/a: no score of the run at this
-    context."""
+    """The markdown of the table `w32768_patch32_block1024` of details.json. It gives the patch-32 run with forecast
+    blocks of up to 1,024 values at its 5 stops (the context of 8,192 values, and the context of 32,768 values at 80k).
+    It also gives this run minus 7 runs at the same step and context. Bold: a difference beyond its noise threshold.
+    n/a: no score of the run at this context."""
     noise = (NOISE["mase"], NOISE["crps"])
     sign = lambda v, t: (f"**{v:+.4f}**" if abs(v) > t else f"{v:+.4f}").replace("-", "\u2212")
     diff = lambda a, b: f"{sign(a[0] - b[0], noise[0])} / {sign(a[1] - b[1], noise[1])}" if a and b else "n/a"

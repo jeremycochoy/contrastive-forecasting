@@ -13,7 +13,7 @@ The 3 runs (results/<run>/start_record.txt):
   the FLAGS of the 8 + 8-layer window-8,192 run at patch 16 with --window 32768, --batch-size 64 and --forecast-block 64
 - the patch-32 run with forecast blocks of up to 1,024 values
   (timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k): the FLAGS of the width-256 run with
-  forecast blocks of up to 1,024 values with --patch 32 --forecast-block 32 in place of --patch 16 --forecast-block 64
+  forecast blocks of up to 1,024 values, with --patch 32 --forecast-block 32 in place of --patch 16 --forecast-block 64
 The 8 other runs:
 - the 3 earlier window-32,768 runs with no L_rep: patch 16 and width 192, patch 32 and width 256, patch 32 and
   width 192

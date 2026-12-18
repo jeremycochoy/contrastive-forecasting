@@ -14,9 +14,9 @@ Part 4: the hue of the 8 + 8-layer window-32,768 run (2026-12-17) against the ot
 show the run.
 
 Part 5: the hue of the patch-32 run with forecast blocks of up to 1,024 values (2026-12-18). First the preview hue
-#5e3c99, then the hue of the figures (FB32_HUE of plot_scores_p32.py), each against the other run hues of the right
-column of plots/scores_p32.png and #0f8b8d: the hues of the check of validate_palette.js (--mode light --pairs all,
-normal floor 15). Then the 5 nearest hues of the 5 figures that show the run, as in part 4.
+#5e3c99, then the hue of the figures (FB32_HUE of plot_scores_p32.py), each against the hues of the check of
+validate_palette.js (--mode light --pairs all, normal floor 15). These hues are the other run hues of the right column
+of plots/scores_p32.png and #0f8b8d. Then the 5 nearest hues of the 5 figures that show the run, as in part 4.
 
     python3 palette_opening.py   # from reports/2026-12-01_timestral_backbone/scripts/
 
