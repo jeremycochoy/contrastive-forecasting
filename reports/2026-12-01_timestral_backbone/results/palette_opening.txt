@@ -1,8 +1,9 @@
 Write results/palette_opening.txt: the 2 new hues of the score figures of the opening against the other series hues of the 3 scripts, in OKLab Delta E x 100 (the functions linear and oklab of palette_w4096.py).
 
-The 19 other series hues: #006820, #008a17, #00b894, #0f8b8d, #191919, #1b2a8a, #1f77b4, #257de0, #555555, #6a3d9a, #6a4ce2, #8a7a00, #8c564b, #9e9e9e, #c2187a, #e060e8, #e8890c, #ec4647, #f47230
+The 20 other series hues: #006820, #008a17, #00b894, #0f8b8d, #191919, #1b2a8a, #1f77b4, #257de0, #555555, #6a3d9a, #6a4ce2, #8a7a00, #8c564b, #8d0765, #9e9e9e, #c2187a, #e060e8, #e8890c, #ec4647, #f47230
 
-#770000 (the EMA-fixed width-192 run): the smallest normal Delta E is 17.0 (to #8c564b, CVD 15.0). The smallest CVD Delta E is 8.2.
+#770000 (the EMA-fixed width-192 run): the smallest normal Delta E is 14.5 (to #8d0765, CVD 12.5). The smallest CVD Delta E is 8.2.
+  #8d0765  normal  14.5  CVD  12.5
   #8c564b  normal  17.0  CVD  15.0
   #555555  normal  17.3  CVD  11.0
   #191919  normal  20.6  CVD   8.4
@@ -42,6 +43,7 @@ The 19 other series hues: #006820, #008a17, #00b894, #0f8b8d, #191919, #1b2a8a, 
   #ec4647  normal  36.1  CVD  24.8
   #c2187a  normal  37.5  CVD  22.4
   #1b2a8a  normal  41.2  CVD  38.5
+  #8d0765  normal  41.8  CVD  31.6
   #191919  normal  55.6  CVD  53.8
 
 #770000 to #22bbff: normal 48.8, CVD 42.0
@@ -61,6 +63,7 @@ Part 2: the hue of the Timestral run with no convolution in each column of plots
   #006820  normal  16.5  CVD  15.9  L_align, no L_rep · patch 16 · 6 + 6 layers · width 192, 8 heads of 24 · 6,495,819 + 4,196,320 parameters
   #6a4ce2  normal  23.8  CVD  17.6  L_align, L_rep 1, positive pair removed · patch 32 · 6 + 6 layers · width 192, 8 heads of 24 · 6,526,539 + 4,691,584 parameters
   #f47230  normal  29.1  CVD  12.9  L_align, no L_rep · patch 32 · 6 + 6 layers · width 192, 8 heads of 24 · 6,526,539 + 4,691,584 parameters
+  #8d0765  normal  30.3  CVD  13.8  L_align, no L_rep · patch 16 · 6 + 6 layers · width 256, 8 heads of 32 · 11,531,339 + 5,448,096 parameters
   #e060e8  normal  31.7  CVD  14.4  L_align, no L_rep · patch 32 · 6 + 6 layers · width 256, 8 heads of 32 · 11,572,299 + 5,964,864 parameters
   #191919  normal  37.7  CVD  36.2  the line of moirai_cov8h_d2z_32k_conv3 and the gray band
 
@@ -72,7 +75,7 @@ plots/scores_l_align.png: phase 2 of the EMA-fixed width-192 run (#008a17) at op
   #a6d6ae to #006820 (the window-32,768 run at patch 16): normal 38.6, CVD 37.4
   At full opacity, #008a17 to #006820: normal 10.9, CVD 10.5
 
-Part 3: the hues of the window-32,768 runs at patch 16 and at width 256 against the other series hues of the 3 scripts and the 2 band tints (the 5 nearest hues of each).
+Part 3: the hues of the window-32,768 runs at patch 16, at width 256 and with forecast blocks of up to 1,024 values against the other series hues of the 3 scripts and the 2 band tints (the 5 nearest hues of each).
 
 #006820 (L_align, no L_rep · patch 16 · 6 + 6 layers · width 192, 8 heads of 24 · 6,495,819 + 4,196,320 parameters): the smallest normal Delta E is 10.9 (to #008a17). The smallest CVD Delta E is 5.8.
   #008a17  normal  10.9  CVD  10.5
@@ -87,4 +90,11 @@ Part 3: the hues of the window-32,768 runs at patch 16 and at width 256 against 
   #ec4647  normal  22.2  CVD  21.9
   #9e9e9e  normal  22.4  CVD  11.6
   #257de0  normal  25.6  CVD   1.8
+
+#8d0765 (L_align, no L_rep · patch 16 · 6 + 6 layers · width 256, 8 heads of 32 · 11,531,339 + 5,448,096 parameters): the smallest normal Delta E is 11.8 (to #c2187a). The smallest CVD Delta E is 3.3.
+  #c2187a  normal  11.8  CVD   9.0
+  #6a3d9a  normal  12.4  CVD   9.5
+  #770000  normal  14.5  CVD  12.5
+  #8c564b  normal  16.0  CVD  11.0
+  #555555  normal  17.9  CVD   3.3
 

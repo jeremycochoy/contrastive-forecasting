@@ -1,8 +1,10 @@
 # Timestral backbone
 
-At the last step, each of our 8 EMA-ramp runs is worse than the same-window Timestral run with convolution. On GM-MASE and GM-CRPS, each gap is beyond its noise threshold.
+All 9 EMA-ramp runs end worse than the same-window Timestral run with convolution, beyond the noise. With 1,024-value forecast blocks and width 256, our window-32,768 run matches our best window-8,192 run.
 
 ![](plots/gaps_conv3.png)
+
+![](plots/block1024_80k.png)
 
 ![](plots/scores_p32.png)
 

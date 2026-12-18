@@ -7,8 +7,8 @@ plots/scores_l_align.png (opacity 0.35 on white):
 - the second stage with no L_rep against the window-32,768 run with no L_rep
 - phase 2 of the EMA-fixed width-192 run against the window-32,768 run at patch 16
 
-Part 3: the hues of the window-32,768 runs at patch 16 and at width 256 (the runs of 2026-12-17) against the other
-series hues of the 3 scripts and the 2 band tints.
+Part 3: the hues of the window-32,768 runs at patch 16, at width 256 and with forecast blocks of up to 1,024 values (the
+runs of 2026-12-17) against the other series hues of the 3 scripts and the 2 band tints.
 
     python3 palette_opening.py   # from reports/2026-12-01_timestral_backbone/scripts/
 
@@ -89,9 +89,10 @@ def main():
               f"  {light} to {p16} (the window-32,768 run at patch 16): normal {PW.delta(light, p16):.1f}, "
               f"CVD {cvd(light, p16):.1f}",
               f"  At full opacity, {phase2} to {p16}: normal {PW.delta(phase2, p16):.1f}, CVD {cvd(phase2, p16):.1f}", ""]
-    lines += ["Part 3: the hues of the window-32,768 runs at patch 16 and at width 256 against the other series hues of "
-              "the 3 scripts and the 2 band tints (the 5 nearest hues of each).", ""]
-    for r in (P.P16, P.W256):
+    lines += ["Part 3: the hues of the window-32,768 runs at patch 16, at width 256 and with forecast blocks of up to "
+              "1,024 values against the other series hues of the 3 scripts and the 2 band tints (the 5 nearest hues of "
+              "each).", ""]
+    for r in (P.P16, P.W256, P.BLOCK):
         rest = sorted({h.lower() for h in hues} - {r.hue.lower()})
         rows = sorted((PW.delta(r.hue, o), cvd(r.hue, o), o) for o in rest)
         lines.append(f"{r.hue} ({r.name.split(chr(10))[0]}): the smallest normal Delta E is {rows[0][0]:.1f} "
