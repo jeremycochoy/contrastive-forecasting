@@ -9,10 +9,11 @@ Writes 2 figures and prints each gap:
 A gap: our score (results/<run>/scores.csv, B4 with the Timestral decode, context 8,192, all 97 configurations: the
 row `ts` of the 4 runs at window 8,192, the row `ts_c8192` of the 6 runs at window 32,768) minus the Timestral run
 at the same step (results/timestral_moirai_cov8h_d2z*_terms.csv, term all). The runs, hues, markers and names: W8 and
-W32 of plot_scores_p32.py. The columns: window 8,192 and window 32,768. The rows: GM-MASE and GM-CRPS. Each panel has
-its own y range, with 0, the band and the points. The gray band: one noise threshold below and above 0. At each stop,
-the 2 stars have the x positions of SHIFT of plot_scores_p32.py (the 5-point star 1.5k to the left of the stop, the
-4-point star 1.5k to the right), thus you can see both stars.
+W32 of plot_scores_p32.py, with the code name and the tag of legend_name. The columns: window 8,192 and window
+32,768. The rows: GM-MASE and GM-CRPS. Each panel has its own y range, with 0, the band and the points. The gray
+band: one noise threshold below and above 0. At each stop, the 2 stars have the x positions of SHIFT of
+plot_scores_p32.py (the 5-point star 1.5k to the left of the stop, the 4-point star 1.5k to the right), thus you can
+see both stars.
 """
 import matplotlib
 matplotlib.use("Agg")
@@ -62,7 +63,7 @@ def figure(out, title, ts_params, columns):
                 shown += [v[m] for v in g.values()]
                 ax.plot(P.xs(r.run, list(g)), [v[m] for v in g.values()], color=r.hue, marker=r.marker,
                         markersize=P.SIZE.get(r.marker, 8.5),
-                        linewidth=2.2, linestyle=P.joined(g), label=r.name, zorder=P.ORDER(r, i))
+                        linewidth=2.2, linestyle=P.joined(g), label=P.legend_name(r.run, r.name), zorder=P.ORDER(r, i))
                 print(f"{out[:-4]:11s} {row[:7]} {r.run}: " + ", ".join(f"{k}k {v[m]:+.4f}" for k, v in g.items()))
             pad = (max(shown) - min(shown)) * 0.06
             ax.set_ylim(min(shown) - pad, max(shown) + pad)
@@ -80,7 +81,7 @@ def figure(out, title, ts_params, columns):
     for c, (_, runs, _, legend_title) in enumerate(P.COLUMNS):  # one legend for each column, the band at the right
         handles, labels = axes[0, c].get_legend_handles_labels()
         handle = dict(zip(labels, handles))
-        names = [r.name for r in runs] + ([P.BAND] if c == 1 else [])
+        names = [P.legend_name(r.run, r.name) for r in runs] + ([P.BAND] if c == 1 else [])
         leg = fig.legend([handle[n] for n in names], names, loc="upper left", bbox_to_anchor=(0.01 + 0.5 * c, below - 0.008),
                          title=legend_title, frameon=False, fontsize=8.4, labelcolor=SC.INK, title_fontsize=8.6,
                          alignment="left")

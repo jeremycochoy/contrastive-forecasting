@@ -5,9 +5,10 @@ as the baseline.
 
 Writes plots/scores_l_align.png: 4 panels, all 97 configurations. The columns: GM-MASE and
 GM-CRPS. The rows: the full context of each run on top, the context of 1,024 values below. Each legend
-entry starts with the teacher momentum of the run: "EMA ramp 0.99995 to 1" (--ema-schedule ramp, the
+entry starts with the code name and the tag of the run, if any (legend_name of plot_scores_p32.py). Then it gives
+the teacher momentum of the run: "EMA ramp 0.99995 to 1" (--ema-schedule ramp, the
 default) or "EMA fixed at 0.99995" (--ema-schedule constant). Then it gives the facts of the run: the
-window, the width, the heads and the layers (line 2), the rows, L_rep, the start point of the weights (from
+window, the width, the heads and the layers (line 2, line 3 for phase 2), the rows, L_rep, the start point of the weights (from
 scratch or from a save), and the rate schedule with its warmup. Left legend: the runs with the EMA ramp. Right legend: the runs with the EMA
 fixed, the baseline and the 80k line. The x axis counts the training steps from the random start: a
 run from a save continues the steps of the save that it starts from (80k), so the 10k stop of a second
@@ -134,7 +135,7 @@ RUNS = [  # (run, scores file, offset of the steps (k), full-context decode, 1,0
      f"from scratch · {WARM_D2Z}", "#770000", "P", False, 1.5),
     ("timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k",
      "timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/scores.csv", 80, "b4", "b4_c1024",
-     f"{EMA_FIXED} · phase 2 of the EMA-fixed width-192 run: L_align, no L_rep · window 32,768 · batch 64\n"
+     f"{EMA_FIXED} · phase 2 of the EMA-fixed width-192 run:\nL_align, no L_rep · window 32,768 · batch 64\n"
      f"{D192H8}\n"
      "rows 53 real (covariates) / 2 ARMA / 4 composite / 5 crossfade (moirai_cov8h_d2z shares)\n"
      f"from the 80k save of the EMA-fixed width-192 run · {WARM_D2Z}", "#008a17", "X", False, 1.5),
@@ -172,7 +173,8 @@ def panel(ax, levels, metric, row, baseline):
         stops = list(s.stop_k)
         line = P.joined(stops) if set(stops) <= set(P.STOPS) else "-"  # the runs with a constant rate after the warmup have other planned stops
         ax.plot(P.xs(run, list(s.stop_k + offset)), s[f"gm_{metric}"], color=hue, marker=marker, linestyle=line,
-                markersize=10 if marker in ("*", P.L8_MARKER) else 5.5 if width < 2 else 6.5, linewidth=width, label=name,
+                markersize=10 if marker in ("*", P.L8_MARKER) else 5.5 if width < 2 else 6.5, linewidth=width,
+                label=P.legend_name(run, name, " "),
                 alpha=PALE_ALPHA if run in PALE else 1, zorder=3 if width < 2 else 3.4, **face)
     if row == 0:
         ax.plot(baseline.stop_k, baseline[f"gm_{metric}"], color=TIMESTRAL[2], marker=TIMESTRAL[3],
@@ -205,8 +207,8 @@ def main():
         ax.axis("off")
     # Left: the 2 levels and the runs with the EMA ramp. Right: the runs with the EMA fixed, the baseline
     # and the 80k line.
-    left = [i for i, name in enumerate(labels) if not name.startswith(EMA_FIXED) and name != TIMESTRAL[1]
-            and name != START_LINE]
+    fixed = {P.legend_name(run, name, " ") for run, *_, name, _, _, _, _ in RUNS if name.startswith(EMA_FIXED)}
+    left = [i for i, name in enumerate(labels) if name not in fixed and name != TIMESTRAL[1] and name != START_LINE]
     right = [i for i in range(len(labels)) if i not in left]
     # The last 3 lines of the left legend, with no mark: the definition of "horizons 1 to N", the decode
     # of the runs with no "Timestral decode" in their name and the convolution of all our runs.

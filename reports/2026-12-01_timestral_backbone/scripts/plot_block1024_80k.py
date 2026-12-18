@@ -21,8 +21,10 @@ the row `ts_c8192` at window 32,768 and the row `ts` at window 8,192 of results/
 their own scores, the term all of results/timestral_moirai_cov8h_d2z_32k*_terms.csv. The rows of the figure: in the
 order of GM-MASE, the lowest on top, the same order in both panels. The band: our best window-8,192 run ± one noise
 threshold (0.0186 GM-MASE, 0.0105 GM-CRPS). The hues and the markers: those of plots/scores_p32.png.
-The color of the name of one of our runs gives its generation (GENERATIONS, in time order). The names of the newest
-generation in the figure are bold. The names of the Timestral runs are black.
+The first line of the name of one of our runs: its code name and its tag (legend_name of plot_scores_p32.py). The name
+has the hue of the marker of its run, or a darker form of this hue (TEXT_HUE) if its contrast on white is under 3:1.
+The names of the newest generation in the figure (GENERATIONS, in time order) are bold. The names of the Timestral
+runs are black. The legend under the panels gives the generations, with the code names.
 """
 import matplotlib
 matplotlib.use("Agg")
@@ -56,16 +58,18 @@ SHARED = ("All our runs: L_align · the EMA ramp 0.99995 to 1 · from scratch ·
           "at window 32,768) if the name gives no other limit · the Timestral runs, up to 1,024 values")
 BAND = ("band: our best window-8,192 run (8 + 8 layers, patch 16) ± noise threshold (the largest score gap between "
         "2 seeds of our width-320 backbone at the stops 50k to 166k)")
-GENERATIONS = [  # (name, text color, runs), in time order. Text colors: contrast 4.8:1 or more on white
-    ("generation 1: window 8,192", "#6b6b6b", [P.W8[0].run, P.W8[1].run, P.W8[2].run]),
-    ("generation 2: window 32,768, forecast blocks of up to 4,096 values", "#b35900",
-     [P.W32[0].run, P.P16.run, P.W256.run]),
-    ("generation 3: window 32,768, forecast blocks of up to 1,024 values, patch 16", "#1f5fbf",
-     [P.BLOCK.run, P.L8.run]),
-    ("generation 4: window 32,768, forecast blocks of up to 1,024 values, patch 32", "#6a3d9a",
+GENERATIONS = [  # (facts, runs), in time order: the bold names and the legend under the panels
+    ("window 8,192", [P.W8[0].run, P.W8[1].run, P.W8[2].run]),
+    ("window 32,768, incorrect 4k forecast blocks", [P.W32[0].run, P.P16.run, P.W256.run]),
+    ("window 32,768, forecast blocks of up to 1,024 values, patch 16", [P.BLOCK.run, P.L8.run]),
+    ("window 32,768, forecast blocks of up to 1,024 values, patch 32",
      ["timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k"]),
 ]
-GEN_TITLE = "The color of a run name: its generation · bold: the newest generation in the figure"
+GEN_TITLE = "The generations of our runs, in time order · bold names: the newest generation in the figure"
+# The text hue of a marker hue with a contrast under 3:1 on white: the same OKLCH hue angle at a lower lightness, the
+# first at 3:1 or more. The chroma stays, or drops to the sRGB limit (#ccb501: 0.160 to 0.138). The contrast:
+# #f47230 2.88 to 3.01, #e060e8 2.997 to 3.03, #ccb501 2.06 to 3.01 (contrast below).
+TEXT_HUE = {"#f47230": "#f06e2c", "#e060e8": "#df5fe7", "#ccb501": "#a89505"}
 # The table `w32768_l8_block1024_80k`: the 8 + 8-layer window-32,768 run against these 5 runs.
 L8_OTHERS = [P.W8[0].run, P.BLOCK.run, P.P16.run, P.TS32.stem, P.C32.stem]
 
@@ -79,7 +83,27 @@ def rows():
 
 def generation(key):
     """The index in GENERATIONS of the run `key`, or None for a Timestral run."""
-    return next((g for g, (_, _, runs) in enumerate(GENERATIONS) if key in runs), None)
+    return next((g for g, (_, runs) in enumerate(GENERATIONS) if key in runs), None)
+
+
+def contrast(hue):
+    """The contrast ratio of a hue on white (WCAG 2)."""
+    rgb = [int(hue[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+    return 1.05 / (0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2] + 0.05)
+
+
+def text_hue(hue):
+    """The text hue of the name of one of our runs: the hue of its marker, or its darker form (TEXT_HUE)."""
+    out = TEXT_HUE.get(hue, hue)
+    assert contrast(out) >= 3, (hue, out)
+    return out
+
+
+def gen_line(g):
+    """The legend line of generation g: its code names, then its facts."""
+    facts, runs = GENERATIONS[g]
+    return f"generation {g + 1}: {', '.join(P.CODES[r] for r in runs)} ({facts})"
 
 
 def table(key, others=None):
@@ -105,7 +129,7 @@ def table(key, others=None):
 def main():
     data = rows()
     order = sorted(data, key=lambda row: row[2][0])
-    fig, axes = plt.subplots(1, 2, figsize=(15, 7.6), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(15, 9.6), sharey=True)
     fig.suptitle("At 80k: our 2 window-32,768 runs with forecast blocks of up to 1,024 values against 8 runs. "
                  "Context 8,192, all 97 configurations", x=0.01, ha="left", color=SC.INK, fontsize=12)
     best = P.ours(BEST.run, BEST.decode)[STOP]
@@ -120,11 +144,11 @@ def main():
                     linestyle="none", zorder=3)
         ax.set_xlabel(f"{label} at 80k, lower is better", color=SC.INK2, fontsize=9.5)
         ax.set_title(label, color=SC.INK, fontsize=10.5, loc="left")
-    axes[0].set_yticks(range(len(order)), [row[1] for row in order], fontsize=9.5)
+    axes[0].set_yticks(range(len(order)), [P.legend_name(row[0], row[1]) for row in order], fontsize=9.5)
     present = sorted({generation(row[0]) for row in order} - {None})
     for tick, row in zip(axes[0].get_yticklabels(), order):
         g = generation(row[0])
-        tick.set_color(SC.INK if g is None else GENERATIONS[g][1])
+        tick.set_color(SC.INK if g is None else text_hue(row[3]))
         if g == present[-1]:
             tick.set_fontweight("bold")
     axes[0].set_ylim(len(order) - 0.5, -0.5)  # the lowest GM-MASE on top
@@ -132,9 +156,9 @@ def main():
     below = P.text_under(fig, 0.12, SHARED)
     handles, labels = axes[0].get_legend_handles_labels()
     handles += [Patch(visible=False) for _ in range(len(present) + 1)]  # text only: GEN_TITLE, then the generations
-    labels += [GEN_TITLE] + [GENERATIONS[g][0] for g in present]
+    labels += [GEN_TITLE] + [gen_line(g) for g in present]
     fig.legend(handles, labels, loc="upper left", bbox_to_anchor=(0.01, below - 0.01), frameon=False, fontsize=8.6,
-               labelcolor=[SC.INK, SC.INK] + [GENERATIONS[g][1] for g in present])
+               labelcolor=SC.INK)
     fig.savefig(OUT, dpi=150, bbox_inches="tight", pad_inches=0.15)
     print("wrote", OUT)
     print(table(P.BLOCK.run))

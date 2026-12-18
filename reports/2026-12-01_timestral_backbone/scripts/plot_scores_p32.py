@@ -38,6 +38,8 @@ The x axis stops at the last scored stop. At each stop, the 2 stars have their o
 star of the width-256 run with forecast blocks of up to 1,024 values is 1.5k to the left of the stop. The 4-point star
 of the 8 + 8-layer window-32,768 run is 1.5k to the right of the stop. Thus you can see both stars. The other points
 stay at their stop.
+The first line of each legend name of our runs: the code name of the run (CODES, terms.code_names of details.json),
+then TAG for a run at window 32,768 with no --forecast-block (legend_name). plot_gaps.py uses the same names.
 """
 import re
 from collections import namedtuple
@@ -71,6 +73,42 @@ PARAMS = {(16, 6, 192): "6,495,819 + 4,196,320", (16, 8, 192): "8,601,099 + 4,19
           (32, 6, 192): "6,526,539 + 4,691,584", (32, 8, 192): "8,631,819 + 4,691,584",
           (32, 6, 256): "11,572,299 + 5,964,864", (16, 6, 256): "11,531,339 + 5,448,096"}
 HEADS = {192: "8 heads of 24", 256: "8 heads of 32"}  # --heads 8 (the FLAGS of results/<run>/run_folder/run.env)
+
+
+# The code names of the user (2026-12-18), the table of terms.code_names of details.json. The other runs and the
+# Timestral runs have no code name. [D] has no score yet: no figure shows it.
+CODES = {"timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k": "[Red]",
+         "timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k": "[Brown]",
+         "timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k": "[Navy]",
+         "timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k": "[Light blue]",
+         "timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k": "[Run 1]",
+         "timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k": "[Violet]",
+         "timestral_w32768_d192h8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k": "[A]",
+         "timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k": "[B]",
+         "timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k": "[C]",
+         "timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k": "[R32]",
+         "timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k": "[D]"}
+# The tag of the user (2026-12-18) for a run at window 32,768 with no --forecast-block: its forecast blocks in training
+# have up to 4,096 values (1/8 of the window, FORECAST_PART of train.py).
+TAG = "(incorrect 4k forecast blocks)"
+
+
+def tag(run):
+    """TAG for a run at window 32,768 with no --forecast-block in the FLAGS of results/<run>/run_folder/run.env, else
+    None."""
+    env = RES / run / "run_folder" / "run.env"
+    if not env.exists():  # each run with no run folder trains at a window under 32,768
+        assert "w32768" not in run, run
+        return None
+    flags = re.search(r'^FLAGS="([^"]*)"', env.read_text(), re.M).group(1).split()
+    return TAG if flags[flags.index("--window") + 1] == "32768" and "--forecast-block" not in flags else None
+
+
+def legend_name(run, name, sep="\n"):
+    r"""The legend name of a run: its code name and its tag (if any), then the name. sep "\n": the code name and the
+    tag on their own first line. sep " ": in front of the first line of the name."""
+    head = " ".join(p for p in (CODES.get(run), tag(run)) if p)
+    return f"{head}{sep}{name}" if head else name
 
 
 def our_name(loss, patch, layers, second=None, width=192):
@@ -276,7 +314,7 @@ def panel(ax, m, runs, tss, last):
         s = ours(r.run, r.decode)
         shown += [s[k][m] for k in s]
         ax.plot(xs(r.run, sorted(s)), [s[k][m] for k in sorted(s)], color=r.hue, marker=r.marker, markersize=SIZE.get(r.marker, 8.5),
-                linewidth=2.2, linestyle=joined(s), label=r.name, zorder=ORDER(r, i))
+                linewidth=2.2, linestyle=joined(s), label=legend_name(r.run, r.name), zorder=ORDER(r, i))
     pad = (max(shown) - min(shown)) * 0.06
     top = max(shown) + pad
     ax.set_ylim(min(shown) - pad, top)
@@ -392,7 +430,7 @@ def main():
     for c, (_, runs, tss, legend_title) in enumerate(COLUMNS):
         handles, labels = axes[0, c].get_legend_handles_labels()
         handle = dict(zip(labels, handles))
-        names = [r.name for r in runs] + [n for t in tss for n in (t.name, t.band)]
+        names = [legend_name(r.run, r.name) for r in runs] + [n for t in tss for n in (t.name, t.band)]
         items = [handle[n] for n in names]
         if opens[c]:
             items.append(tuple(opens[c]))

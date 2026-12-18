@@ -9,10 +9,10 @@ the Timestral decode, score.py of 8090b8a0, --decode timestral, the same heads. 
 their decode b4, their official scores), Timestral arm 3
 synthetic8h_moirai_cov_32k (window 32,768, step 0 to 80k, results/timestral_synthetic8h_moirai_cov_32k_terms.csv)
 and the 2 Timestral runs from scratch: moirai_cov8h_d2z (window 8,192) and moirai_cov8h_d2z_32k (window
-32,768), both from results/timestral_moirai_cov8h_d2z*_terms.csv. Each label of our runs starts with the
-teacher momentum of the run: "EMA fixed at 0.99995" (--ema-schedule constant) or "EMA ramp 0.99995 to 1"
-(--ema-schedule ramp). The Timestral runs train in value space, with no teacher. A separate point at
-x = 82: the 80k save of the second stage with no L_rep, scored with a D2Z 15k head trained on this save
+32,768), both from results/timestral_moirai_cov8h_d2z*_terms.csv. Each label of our runs starts with the code name
+and the tag of the run, if any (legend_name of plot_scores_p32.py), then the teacher momentum of the run: "EMA fixed
+at 0.99995" (--ema-schedule constant) or "EMA ramp 0.99995 to 1" (--ema-schedule ramp). The Timestral runs train in
+value space, with no teacher. A separate point at x = 82: the 80k save of the second stage with no L_rep, scored with a D2Z 15k head trained on this save
 (the head recipe of the EMA-fixed width-192 run, results/timestral_w8192_align_cov_rep0_d2z80k/head_test_80k/results/).
 Green X marks: phase 2 of the EMA-fixed width-192 run at its own steps 10,000 and 80,000 (window 32,768, batch 64,
 from the 80k save of the EMA-fixed width-192 run, head D2Z 15k on 256 rows of 32,768 values), scored at the context
@@ -28,8 +28,8 @@ that these 4 runs share. The second line of each name gives the settings that th
 10 and 12 of results/timestral_differences_2026-12-16.md). Right legend: block 2, the 2 Timestral-5M levels.
 Block 3, title "Pale: the other comparisons", opacity 0.35: arm 3, moirai_cov8h_d2z_32k, the 2 second stages,
 the open square and phase 2, each with its start, rate, window, batch, rows and head. The commands of arm 3
-and moirai_cov8h_d2z_32k: results/timestral_32k_commands.txt. Each name of our runs starts with its teacher
-momentum.
+and moirai_cov8h_d2z_32k: results/timestral_32k_commands.txt. Each name of our runs starts with its code name and its
+tag, if any, then its teacher momentum.
 """
 import re
 from collections import namedtuple
@@ -39,6 +39,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
+import plot_scores_p32 as P  # noqa: E402
 import plot_scores_terms as SC  # noqa: E402
 
 EXP = SC.EXP
@@ -94,7 +95,8 @@ TEST = (EXP / "results" / ORANGE / "head_test_80k" / "results" /
         f"score_{ORANGE}_80k_d2z15k_b4_384eda78.txt")
 TEST_NAME = f"{EMA_FIXED} · the 80k save of the second stage with no L_rep, D2Z 15k head"
 P2 = "timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k"
-P2_NAME = (f"{EMA_FIXED} · phase 2 of the EMA-fixed width-192 run at its steps 10,000 and 80,000 · window 32,768 · batch 64\n"
+P2_NAME = (f"{EMA_FIXED} · phase 2 of the EMA-fixed width-192 run\n"
+           "at its steps 10,000 and 80,000 · window 32,768 · batch 64\n"
            f"from the 80k save of the EMA-fixed width-192 run · {D2Z}\n"
            "head: D2Z 15k on 256 rows of 32,768 values")
 P2_HUE = "#008a17"
@@ -153,7 +155,7 @@ def phase2(ax, metric):
     s = pd.read_csv(EXP / "results" / P2 / "scores.csv", dtype={"score_sha": str})
     s = s[s.decode == "b4_c8192"].sort_values("stop_k")
     ax.plot(s.stop_k, s[f"gm_{metric}"], color=P2_HUE, marker="X", markersize=8, linewidth=1.0,
-            linestyle="none", alpha=PALE_ALPHA, label=P2_NAME, zorder=3.7)  # no score at 20k, 40k and 60k
+            linestyle="none", alpha=PALE_ALPHA, label=P.legend_name(P2, P2_NAME, " "), zorder=3.7)  # no score at 20k, 40k and 60k
 
 
 def outliers(ax):
@@ -193,7 +195,7 @@ def panel(ax, levels, metric, timestral):
     for run, name, hue, marker, width in OURS:
         s = our_scores(run, "ts" if run in RAMPS else "b4")
         ax.plot(s.stop_k, s[col], color=hue, marker=marker, markersize=5 if width < 2 else 6.5,
-                linewidth=width, alpha=PALE_ALPHA if run in PALE else 1, label=name,
+                linewidth=width, alpha=PALE_ALPHA if run in PALE else 1, label=P.legend_name(run, name, " "),
                 zorder=3.5 if width < 2 else 3.8)
         if run in RAMPS:  # their official scores: the same heads with our decode
             r = our_scores(run)
@@ -228,7 +230,7 @@ def main():
     handle[open_name] = open_handle
     handle[RECORD] = plt.Line2D([0], [0], color=SC.INK2, marker="o", markersize=6, markerfacecolor="white",
                                 markeredgewidth=1.2, linewidth=1.0, linestyle=":")
-    legend_name = {stem: name for stem, name, *_ in TIMESTRAL} | {run: name for run, name, *_ in OURS}
+    legend_name = {stem: name for stem, name, *_ in TIMESTRAL} | {run: P.legend_name(run, name, " ") for run, name, *_ in OURS}
     # Block 1 (left): moirai_cov8h_d2z, its band and the 3 width-192 runs, with the settings that they share in the title.
     verdict = [legend_name[BASE], BASE_BAND, legend_name[RAMP0], legend_name[RAMP1], RECORD, legend_name[FIXED],
                open_name]
@@ -236,7 +238,7 @@ def main():
     levels_names = [name for _, name, _ in SC.LEVELS]
     pale = [legend_name[k] for k in ("timestral_synthetic8h_moirai_cov_32k_terms", "timestral_moirai_cov8h_d2z_32k_terms",
                                      "timestral_w8192_align_rep1c_cov_d2z80k", "timestral_w8192_align_cov_rep0_d2z80k")]
-    pale += [TEST_NAME, P2_NAME]
+    pale += [TEST_NAME, P.legend_name(P2, P2_NAME, " ")]
     top = 0.44  # the panels and their x labels end above this height (figure fraction)
     fig.tight_layout(rect=(0, top, 1, 0.97))
     style = dict(loc="upper left", frameon=False, fontsize=8.3, labelcolor=SC.INK, title_fontsize=8.8,
