@@ -1,0 +1,105 @@
+cf#513, 2026-12-17 (UTC): the box of run_w32k_p16_brief.md (run A) and run_w32k_w256_brief.md (run B). logs/ holds the raw logs.
+
+cf-513an (vast 66392623, machine 52804, 2x RTX 5090, 32,607 MiB each, Minnesota, US)
+  The offer 65948056: 1.480 USD/h with a disk of 1,200 GB, reliability 0.972, download 0 USD/GB, 1,720 Mbps down at the
+  search, 32 CPUs, 123 GB RAM, driver 595.99.02, torch 2.9.1+cu130.
+  THE EXCEPTION: the reliability 0.972 is below the check of cf-513ah (0.99 or more). offers_2gpu.py at 09:22 UTC: 1 offer with
+  2 GPUs of 31 GB or more passed all checks at 1.8 USD/h or less (2x A40, Belgium, 1.466 USD/h); at 09:23 and 09:24 UTC, no
+  offer passed (logs/offers_*.log, logs/search_loop.log). The orchestrator (09:25 UTC): "go 65948056. The reliability 0.972
+  (limit 0.99) is my decision: the S3 saves each 5k limit the loss of an outage. Write the exception in the box record."
+  09:25:35   rented (rent_cf-513an_m52804.log; rent_offer.sh, the offer by its id).
+  09:27:27   Hub gate PASS: 222.7 MB/s (gate 80 MB/s). The token file /root/.cf513_hf_token (mode 600, the agent account).
+  09:27:54   the copy of GiftEvalPretrain started (copy_gift.sh).
+  09:28-09:35  setup_an.sh: gcc, the GIFT-Eval seed, setup_base_box.sh (pip, gift-eval, the GIFT-Eval data md5 match,
+             imports), the check folder, no Hugging Face token in a login shell, the HF cache or /workspace/cf513.
+  09:30-09:35  code_8090b8a0 (one tar stream): md5 of the tree MATCH (b89bbedc...).
+  09:36-09:38  the GPU tests of 8090b8a0 on GPU 1 (pytest 9.0.1 in a separate venv, both GPUs idle during the copy):
+             test_kernels.py 88 passed, test_speed.py 12 passed, test_timestral_blocks.py 31 passed.
+  about 10:05  the change of the orchestrator (the design of the user at about 10:00 UTC): run A has 6 + 6 layers, not 8 + 8.
+             The 8 + 8 run folder never started (logs/make_run_l8_unused.log).
+  10:08-10:09  a kernel benchmark of the orchestrator on GPU 1 (/workspace/bench_w256/).
+  10:15-10:19  code_e2c14843 (one tar stream): md5 of the tree MATCH (876f9c47...).
+  about 10:20  on GPU 1: fused_check.py of run B PASS (8 heads of 32, model.fused, the kernels of all heads); test_kernels.py of
+             e2c14843: 102 passed.
+  10:27:03   the copy of GiftEvalPretrain ended: 925 GB in 59 min, 193 MB/s in the mean.
+  10:29:48   check_local_copy.py: 6,370 of 6,370 files with the size and the sha256 of the Hub (2.5 min, 16 workers).
+  10:29:52   READY: the first 3 batches of the head stream from the local copy have the md5 of the Hub stream.
+  10:30:16   run A starts on GPU 0 (timestral_w32768_d192h8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k, code 8090b8a0):
+             5.25 steps/s, GPU use 96.8 %, peak 16,230 MiB; the 1k check PASS (start_record.txt of the run).
+  10:30:23   run B starts on GPU 1 (timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k, code e2c14843):
+             7.43 steps/s, GPU use 97.2 %, peak 11,238 MiB; the 1k check PASS (start_record.txt of the run).
+  The heads and the scores of both runs: jobs_an.sh, one job at one time on a GPU, on the GPU that is free first after the
+  trainers (the earliest stop of the 2 runs first).
+
+cf-513ao (vast 66410959, machine 149833, 2x RTX 5090, 32,607 MiB each, British Columbia, CA, the head box of runs A and B)
+  The offer: 1.800 USD/h with a disk of 1,200 GB, reliability 0.998, download 0.0027 USD/GB, 1,648 Mbps down, 48 CPUs, 251 GB
+  RAM, driver 595.99.02, torch 2.9.1+cu130. offers_2gpu.py at 11:45 UTC: the only offer with 2 GPUs of 31 GB or more that passed
+  all checks at 1.8 USD/h or less. The reason (the go of the orchestrator, 11:44 UTC): the heads of the 2 runs wait for the
+  trainers of cf-513an. A second box starts them about 4 h sooner.
+  11:46:00   rented (rent_cf-513ao_m149833.log; the offer id moved twice, so rent_offer.sh took the 2-GPU offer of the machine).
+  11:47:45   Hub gate PASS: 193.7 MB/s (gate 80 MB/s). The token file /root/.cf513_hf_token (mode 600, the agent account).
+  11:48:09   the copy of GiftEvalPretrain started (copy_gift.sh): 70 MB/s in the first 3 min, then about 240 MB/s.
+  11:50:45   the run folders of runs A and B (md5 of each tree MATCH) and head_sampler.sh. Each save pair comes from S3 before its
+             head (seed_save_to_head_box.py, each ETag checked).
+  11:55:42   code_8090b8a0: md5 of the tree MATCH (b89bbedc...).
+  11:56:31   code_e2c14843: md5 of the tree MATCH (876f9c47...).
+  12:47:56   the copy of GiftEvalPretrain ended: 925 GB in 59 min, 191 MB/s in the mean.
+  12:51:21   check_local_copy.py: 6,370 of 6,370 files with the sha256 of the Hub. READY: the head stream = the Hub stream.
+  12:52-12:53  the first heads: A 10k on GPU 0, B 10k on GPU 1 (each pair from S3, each ETag checked).
+  The 2 boxes share the heads through a claim on elisa (logs/claims of w32k_p16, jobs_an.sh v3): each head runs on one box
+  only, and its scores run on the same box. From 14:51 UTC the 80k heads come first (the order of the orchestrator).
+
+cf-513an, run C (run_w32k_C_brief.md)
+  14:50:39   run A ended at 80k (exit code 0). 13:24:34: run B ended at 80k (exit code 0). From then on, cf-513an trains heads.
+  17:10:10   run C starts on GPU 0 after the head B 40k (timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k,
+             code e2c14843): 3.73 steps/s, GPU use 98.3 %, peak 21,550 MiB; the 1k check PASS (start_record.txt of the run).
+  The heads of run C run on GPU 1 (10k, 20k, 40k), then the 80k head on the first free GPU, then the 60k head.
+
+cf-513ao, the end
+  18:47:35   all heads and scores of cf-513ao ended: A 10k, 60k and 80k, B 10k, 20k and 60k (logs/jobs_ao.log).
+  18:48-18:53  the final check (logs/cf-513ao_final_check.log): the heads and the eval folders of its 6 stops COMPLETE in S3,
+             the small files in box_archive/cf-513ao_2026-12-17/ on elisa, our token file deleted. Tonk: its 2 bookings retracted.
+
+cf-513ap (vast 66480955, machine 154940, 2x RTX 5090, 32,607 MiB each, Pennsylvania, US, not a datacenter host; the box of R32)
+  The search (run_w32k_red_brief.md): from 19:24 UTC, no offer with 2 RTX 5090 or RTX PRO 6000 passed the checks (one 2x A40 offer
+  passed: not taken, the order of the orchestrator). The user (19:26:20 UTC): "Maybe look for non data center option? very high
+  reliability prosumer?". offers_nondc.py (non-datacenter hosts need a reliability of 0.995 or more) found this offer at 20:06 UTC:
+  1.667 USD/h with a disk of 1,200 GB, reliability 0.997 in the offer (0.990 in the instance record after the rental), 0.0026 USD/GB,
+  1,542 Mbps, 32 CPUs, 187 GB RAM, driver 615.71.09. elisa gets no ping answer from the vast.ai boxes (cf-513an too), thus the SSH
+  check after the rental is the test of the link.
+  20:11:34   rented (rent_cf-513ap_m154940.log).
+  20:15:08   Hub gate PASS: 113.7 MB/s (gate 80 MB/s). The token file /root/.cf513_hf_token (mode 600, the agent account).
+  20:15:32   the copy of GiftEvalPretrain started (copy_gift.sh), about 119 MB/s.
+  20:16-20:19  code_c74fa6a4 and code_8090b8a0: md5 of each tree MATCH.
+
+cf-513an, the failure of GPU 1
+  about 20:32 UTC  GPU 1 failed: nvidia-smi gives "ERR!" for its fan, power and MIG, and N/A for its use (seen at 21:30 UTC). The
+             head C 20k on it stopped near step 500 (its log has no line after 20:32:11).
+  20:51:11   the trainer of run C on GPU 0 wrote its last line (step 50,200; then GPU 0 at 0 %, P8). ps hangs on the box.
+  21:30-21:31  the runner wrote the stop file of run C (supervise.sh then starts no trainer); the SIGTERM call hung.
+  21:34-21:37  the final check (logs/cf-513an_final_check.log), each command with a timeout: the heads and eval folders of its
+             stops COMPLETE in S3, every save in the S3 record, the small files in box_archive/cf-513an_2026-12-17/, our token
+             file deleted. Lost: run C steps 50,001 to 50,200 (no save) and the partial head C 20k.
+  Option 1 of the orchestrator (about 21:33 UTC): run C resumes from its 50k pair on GPU 1 of cf-513ap; R32 on GPU 0.
+
+cf-513ap, the starts
+  22:00:17   the copy of GiftEvalPretrain ended (925 GB in 100 min, 114 MB/s); check_local_copy.py: 6,370 files with the sha256 of the Hub.
+  22:00:44   R32 starts on GPU 0 (code c74fa6a4): 3.61 steps/s, GPU use 97.6 %, peak 23,504 MiB; the 1k check PASS.
+  22:01:22   run C resumes on GPU 1 from its 50k pair (code e2c14843): 3.84 steps/s, peak 21,624 MiB (resume_record.txt of run C).
+  00:13:16   run C ended at 80k on GPU 1 (exit code 0); the 80k pair and the 2 _r2_final files in S3 at 00:15.
+  00:13-00:17  GPU 1 idle: the dispatcher of cf-513ap had the 80k heads in PRIORITY but not in its queue (PRIORITY takes only
+             the items of the queue). A restart with the 80k heads in the queue fixed it.
+  00:17:36   the head C 80k on GPU 1 (2.54 steps/s, peak 29,056 MiB); its 3 scores ended at 02:51 UTC.
+  04:25:56   R32 ended at 80k on GPU 0 (exit code 0); the 80k pair and the 2 _final files in S3 at 04:28:20. GPU 0 was free at
+             04:28:09, before that S3 copy, thus it took the head C 40k; the head R32 80k ran on GPU 1 from 04:31 (after the head C 20k).
+
+cf-513ap, the last heads and scores (run_w32k_finish_brief.md: a new runner from about 09:27 UTC)
+  09:26:47   the new runner restarted the dispatcher (logs/jobs_ap.log): first the 8,192 and 1,024 scores of C 60k and R32 10k,
+             then the heads R32 20k, 40k and 60k before any later score. It stopped the head puller of C 20k for cf-513an (a dead box).
+  09:50:09   C 60k complete. 09:55:09: R32 10k complete.
+  09:52      the heads R32 20k (GPU 0) and R32 40k (GPU 1): 2.69 and 2.68 steps/s, peak 27,586 MiB. Both ended at 11:28 to 11:29.
+  11:28:26   the head R32 60k on GPU 1: 2.69 steps/s, peak 27,586 MiB. It ended at 13:04. GPU 0 scored R32 20k, then R32 40k.
+  12:21:05   R32 20k complete. 13:10:37: R32 40k complete. 13:43:32: R32 60k complete (the last score ended at 13:42:01).
+  13:44-13:49  the final check (logs/cf-513ap_final_check.log): COMPLETE in S3 for the heads, the eval folders and the saves of R32
+             (10k to 80k) and run C (20k to 80k). The head copies on elisa have the md5 of S3. The small files are in
+             box_archive/cf-513ap_2026-12-17/. Our token file is deleted. Then the 2 save pullers stopped, and Tonk shows no booking.

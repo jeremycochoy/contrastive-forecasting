@@ -92,7 +92,7 @@ def main():
     runs = our_runs()
     ticks = [10] + list(range(50, GOLD_ROWS.stop_k.max() + 1, 50))
     fig, axes = plt.subplots(2, 4, figsize=(21.5, 8.8))
-    fig.suptitle("Scores with the full context of 8,192 values: the runs on synthetic rows only",
+    fig.suptitle("Scores with the full context of 8,192 values: our width-320 runs on synthetic rows only",
                  x=0.01, ha="left", color=SC.INK, fontsize=12.5)
     for r, (metric, label) in enumerate(W.METRICS):
         for c, (term, term_label) in enumerate(SC.TERMS):

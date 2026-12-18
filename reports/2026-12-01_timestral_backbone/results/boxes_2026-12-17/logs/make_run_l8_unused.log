@@ -1,0 +1,12 @@
+== /home/jupyter/cf_runs/cf-513/box_train/timestral_w32768_d192h8_l8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k: follow_heads.sh head_lookahead.py run.env run.sh score.env score_one.sh stop_at.sh stop_next_save.sh supervise.sh train_lookahead.py
+== check 1: the FLAGS against run 1 (timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k)
+--encoder-layers: 8k run (absent), new run 8: allowed
+--forecaster-layers: 8k run (absent), new run 8: allowed
+--patch: 8k run 32, new run 16: allowed
+--run-name: 8k run timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k, new run timestral_w32768_d192h8_l8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k: allowed
+20 flags equal; PASS: the differences are only in --encoder-layers, --forecaster-layers, --patch, --run-name
+== check 2: the layer flags against the 8k 8+8 patch-16 run (timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k)
+--encoder-layers: 8k 8+8 patch-16 run 8, new run 8: same
+--forecaster-layers: 8k 8+8 patch-16 run 8, new run 8: same
+--patch: 8k 8+8 patch-16 run 16, new run 16: same
+PASS: the layer flags (and the patch) are those of the 8k 8+8 patch-16 run

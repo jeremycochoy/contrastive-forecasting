@@ -53,7 +53,9 @@ def main(src, dst):
     k = np.array(list(saves))
     fig, axes = plt.subplots(1, 3, figsize=(16.5, 4.6))
     fig.suptitle("Pull of the 2 positive pairs: the 1 / 0.025 / 0.25 run, tau 0.3, EMA ramp 0.99995 to 1",
-                 x=0.01, ha="left", color=INK, fontsize=12.5)
+                 x=0.01, y=0.985, ha="left", color=INK, fontsize=12.5)
+    fig.text(0.01, 0.915, "pull of a pair: minus the derivative of the contrastive loss with respect to the cosine "
+             "of the pair", ha="left", va="center", color=INK2, fontsize=9.5)
 
     ax = axes[0]
     for key, q, hue, marker, name in (("s_f", "s_f_q", FORECAST, "o", "forecast pair, cos(f_t, teacher h_t+1)"),
@@ -86,7 +88,7 @@ def main(src, dst):
         ax.set_xlim(k[0] - 1, k[-1] * 1.42)
         ax.set_xticks(k[k % 10 == 0] if len(k) > 6 else k)
         ax.set_xticklabels([f"{v}k" for v in (k[k % 10 == 0] if len(k) > 6 else k)])
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.tight_layout(rect=(0, 0, 1, 0.9))
     fig.savefig(dst, dpi=150)
 
 

@@ -1,0 +1,1 @@
+2026-12-18T12:08:14Z 20k ts: the results file on cf-513ap has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines

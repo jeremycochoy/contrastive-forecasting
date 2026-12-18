@@ -1,0 +1,14 @@
+2026-12-17T00:01:58Z start: the 20k stop of timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k from cf-513am, a poll each 240 s, score labels 'ts ts_c8192 ts_c1024'
+2026-12-17T00:02:24Z timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k: timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k_20k_resblock_final.pth: in S3, ETag 97bcdf88ca53b3a5e0cdf0c90e04da7a = the box file
+2026-12-17T00:02:31Z timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k: timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k_20k_resblock_final_optimizer.pth: in S3, ETag a811aebff4bcf92f335079de4be5151c = the box file
+2026-12-17T00:02:32Z poll: head final and its optimizer file in S3: yes, scores of 20k on elisa: 0 of 3, [ 15000] loss=0.1681  lr=3.57e-08  5.20 steps/s  ETA 0.0h
+2026-12-17T00:06:47Z poll: head final and its optimizer file in S3: yes, scores of 20k on elisa: 0 of 3, [ 15000] loss=0.1681  lr=3.57e-08  5.20 steps/s  ETA 0.0h
+2026-12-17T00:11:02Z poll: head final and its optimizer file in S3: yes, scores of 20k on elisa: 0 of 3, [ 15000] loss=0.1681  lr=3.57e-08  5.20 steps/s  ETA 0.0h
+2026-12-17T00:15:17Z poll: head final and its optimizer file in S3: yes, scores of 20k on elisa: 0 of 3, [ 15000] loss=0.1681  lr=3.57e-08  5.20 steps/s  ETA 0.0h
+2026-12-17T00:19:34Z poll: head final and its optimizer file in S3: yes, scores of 20k on elisa: 0 of 3, [ 15000] loss=0.1681  lr=3.57e-08  5.20 steps/s  ETA 0.0h
+2026-12-17T00:23:50Z poll: head final and its optimizer file in S3: yes, scores of 20k on elisa: 0 of 3, [ 15000] loss=0.1681  lr=3.57e-08  5.20 steps/s  ETA 0.0h
+2026-12-17T00:28:09Z 2026-12-17T00:28:09Z 20k ts: the results file on cf-513am has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-17T00:28:13Z 2026-12-17T00:28:13Z 20k ts_c8192: the results file on cf-513am has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-17T00:28:17Z 2026-12-17T00:28:17Z 20k ts_c1024: the results file on cf-513am has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-17T00:28:17Z poll: head final and its optimizer file in S3: yes, scores of 20k on elisa: 3 of 3, [ 15000] loss=0.1681  lr=3.57e-08  5.20 steps/s  ETA 0.0h
+2026-12-17T00:28:17Z end: the stop is complete

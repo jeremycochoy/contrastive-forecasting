@@ -1,0 +1,8 @@
+2026-12-17T11:48:38Z seed start
+downloaded: 175 files, 1522 MB, size mismatches: 0
+moved 175, kept 0 (already there)
+2026-12-17T11:51:33Z seed end (rc 0)
+2026-12-17T12:52:28Z seed: timestral_w32768_d192h8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k_10k: the pair on the box in /workspace/cf513/timestral_w32768_d192h8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k/checkpoints, each ETag = the S3 object
+2026-12-17T12:53:10Z seed: timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k_10k: the pair on the box in /workspace/cf513/timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k/checkpoints, each ETag = the S3 object
+2026-12-17T14:46:12Z seed: timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k_20k: the pair on the box in /workspace/cf513/timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k/checkpoints, each ETag = the S3 object
+2026-12-17T14:54:17Z seed: timestral_w32768_d192h8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k_80k: the pair on the box in /workspace/cf513/timestral_w32768_d192h8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k/checkpoints, each ETag = the S3 object

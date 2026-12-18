@@ -1,0 +1,9 @@
+cf-513am GPU 0: did:key:z6Mk3S3kN79ry68WgZyzLMUv1dwL9JHHxYtCxhF7rXfE43nh
+cf-513am GPU 1: did:key:z6Mk4aB1xXdJAaKEToaB4o4HvU3MD7ytnmWRPuZs56uwQr6i
+cf-513am GPU 2: did:key:z6MkHwQEH7UopnErVhVddy1QnYFZ84w6RXcf7NXGxZzzpb7E
+cf-513am GPU 3: did:key:z6Mk6V1oHxu4zvNta8DtnhgsicdfX9MZr7DsLq3oNVQCenTk
+machine did:key:z6Mk5EinnM8gvux2ck6Zxya8RWVKTz7UAVJQq5kDn2nfLn7N
+cf-513am GPU 0: retracted 2026-12-17T07:22:06Z (all jobs of the box ended at 07:05 UTC; the final check COMPLETE)
+cf-513am GPU 1: retracted 2026-12-17T07:22:06Z (all jobs of the box ended at 07:05 UTC; the final check COMPLETE)
+cf-513am GPU 2: retracted 2026-12-17T07:22:06Z (all jobs of the box ended at 07:05 UTC; the final check COMPLETE)
+cf-513am GPU 3: retracted 2026-12-17T07:22:06Z (all jobs of the box ended at 07:05 UTC; the final check COMPLETE)

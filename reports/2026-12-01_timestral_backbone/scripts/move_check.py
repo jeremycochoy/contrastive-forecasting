@@ -86,11 +86,59 @@ KNOWN_DROPS = {
     "In the 2 panels of all 97 configurations, 2 bands extend one noise threshold (0.0186 GM-MASE, 0.0105 GM-CRPS) "
     "above and below the 4 / 1 / 1 line and the line of our best Timestral-5M training (`results/score_table.txt`).":
         "round 110, text review 182 item 6: the caption now says 'above and below the line of the 4 / 1 / 1 run "
-        "and the line of our best Timestral-5M training'",
+        "and the line of', then (round 119, report review 165 item 3) 'the Timestral-5M training on the composite mix "
+        "with cooldown, 166k steps', then (round 120, text review 192 item 5) 'the 166k-step Timestral-5M training on "
+        "the composite mix with cooldown'",
+    "From 25k to 75k, L_align at window 4,096 matches our best Timestral-5M training on GM-MASE, within the noise "
+    "threshold.":
+        "round 119 (report review 165 item 3), then round 120 (text review 192 item 5): the name moves to the end of "
+        "its clause: 'From 25k to 75k, the GM-MASE of L_align at window 4,096 is within the noise of the 166k-step "
+        "Timestral-5M training on the composite mix with cooldown.'",
+    "Against our best Timestral-5M training at the full context, its GM-MASE is +0.0107, within the noise.":
+        "round 119 (report review 165 item 3), then round 120 (text review 192 item 5): the name moves to the end of "
+        "its clause: 'At the full context, its GM-MASE is +0.0107 against the 166k-step Timestral-5M training on the "
+        "composite mix with cooldown, within the noise.'",
     "Weighted parts of the training loss for the window 1,024 runs (top, to 100k) and the window 4,096 runs "
     "(bottom, to 80k), with a line at the code switch.":
         "round 110, report review 156 item 2: the figure has no line at the code switch (an operational event); "
-        "the caption ends at '(bottom, to 80k).'",
+        "the caption ends at '(bottom, to 80k).'",    "GM-MASE and GM-CRPS overall and by term: through 75k for the window 4,096 runs, only 10k for the stopped "
+    "contrastive loss run with horizons 1 to 4, and through 100k for the other runs.":
+        "round 111, report review 157 item 4: the figure now draws the 2 window 4,096 runs with --context 1024; "
+        "the caption now starts 'GM-MASE and GM-CRPS overall and by term, at the context of 1,024 values:'",
+    "| Our best Timestral-5M training (value space, at 166k) | — | — | 0.800 | 0.541 | | |":
+        "report review 167, item 3: no em dash",
+    "| Released Timestral-5M (value space) | — | 8,192 | 0.715 | 0.486 | | |":
+        "report review 167, item 3: no em dash",
+    "- Context: 1,024 values (64 patches of 16 values), or 4,096 values (256 patches) with `--window 4096`":
+        "round 123, report review 169 item 3: the bullet now gives the `--window` of each run (4,096, 8,192 or "
+        "32,768 values) and the patch of 16 or 32 values (`--patch`)",
+    "- EMA tau: a linear ramp of the teacher momentum from 0.99995 to 1 over `--steps 166000`":
+        "round 123, report review 169 item 3: the ramp spans the `--steps` of each run (166,000 at windows 1,024 "
+        "and 4,096, 80,000 for the 6 width-192 EMA-ramp runs)",
+    "At 75k, its GM-MASE (0.7880, `results/timestral_w4096_tau25_cw20/scores.csv`) is the lowest of all the "
+    "Timestral backbone runs of the report, at any stop.":
+        "round 129, report review 177 item 2: with the Timestral decode, the window-32,768 run with forecast "
+        "blocks of up to 1,024 values has a lower full-context GM-MASE (0.7849 at 80k). The sentence now ends 'is"
+        " the lowest full-context GM-MASE with our decode in the report, at any stop.'",
+    "Its best stop is 25k, where its full-context GM-CRPS (0.5474) is the lowest of all the Timestral backbone "
+    "runs of the report, at any stop.":
+        "round 129, report review 177 item 3: 2 full-context GM-CRPS values with the Timestral decode are lower "
+        "(0.5457 and 0.5464). The sentence now ends 'is the lowest with our decode in the report, at any stop.'",
+    "Of the Timestral backbone runs of the report, only the run with no representation pair at 25k (0.5474) has a"
+    " lower full-context GM-CRPS than this 25k score (`results/scores.csv` and the `scores.csv` of each run "
+    "folder).":
+        "round 129, report review 177 item 3: the sentence now starts 'With our decode, only the run with no "
+        "representation pair at 25k (0.5474)'",
+    "Its 75k full-context GM-MASE is the lowest of all the Timestral backbone runs of the report, at any stop.":
+        "round 129, report review 177 item 2: the sentence now ends 'is the lowest with our decode in the report,"
+        " at any stop.'",
+    "The 25k GM-CRPS of the run with no representation pair (0.5474) is the lowest at any stop.":
+        "round 129, report review 177 item 3: the sentence now ends '(0.5474) is the lowest with our decode, at "
+        "any stop.'",
+    "The run diverges at 125k: its full-context GM-MASE is 0.0236 above its best stop, more than the noise "
+    "threshold.":
+        "round 130, text review 208 item 1: a new paragraph starts at this sentence, and the sentence now starts "
+        "'The 20 / 0.025 / 0.25, tau 2.5 run diverges at 125k'",
 }
 
 # Phrases that a later round renamed in place, applied in this order. An old item that is
@@ -107,10 +155,20 @@ RENAMES = [
 ]
 RENAME_REASON = ("round 109, report review 155 item 7: one name for timestral_w4096_tau03, "
                  "'Contrastive loss 4 / 1 / 1, tau 0.3' (in sentences: 'the 4 / 1 / 1 run')")
+# Round 119, report review 165 item 3: the level line of composite_lr1e-3_cool20-step166000 has its provenance as its
+# name, with no "best". 3 Timestral-5M trainings of plots/scores_p32.png score lower at 80k. Round 120, text review 192
+# item 5: in a sentence, the name has no comma.
+RENAMES_166K = [("our best Timestral-5M training",
+                 "the 166k-step Timestral-5M training on the composite mix with cooldown"),
+                ("Our best Timestral-5M training (value space, at 166k)",
+                 "Timestral-5M, composite mix with cooldown, 166k steps (value space)")]
+RENAME_166K_REASON = ("round 119, report review 165 item 3, then round 120, text review 192 item 5: 'our best "
+                      "Timestral-5M training' is now 'the 166k-step Timestral-5M training on the composite mix with "
+                      "cooldown' (in a table row: 'Timestral-5M, composite mix with cooldown, 166k steps (value space)')")
 
 
-def renamed(item):
-    for old, new in RENAMES:
+def renamed(item, renames=RENAMES):
+    for old, new in renames:
         item = item.replace(old, new)
     return item
 
@@ -181,6 +239,12 @@ def main():
             new = norm(renamed(item))
             if new != key and any(new in text for text in corpus):
                 lines_renamed.append(f"[RENAMED, reason: {RENAME_REASON}] ({kind}) {item}")
+                continue
+            both = norm(renamed(renamed(item), RENAMES_166K))
+            if both != key and any(both in text for text in corpus):
+                reason = RENAME_166K_REASON if both == norm(renamed(item, RENAMES_166K)) else (
+                    f"{RENAME_REASON}, then {RENAME_166K_REASON}")
+                lines_renamed.append(f"[RENAMED, reason: {reason}] ({kind}) {item}")
                 continue
             missing.append((kind, item))
 

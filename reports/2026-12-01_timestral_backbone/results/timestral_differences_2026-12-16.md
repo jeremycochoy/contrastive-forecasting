@@ -13,7 +13,7 @@ A read-only audit of 2026-12-16 (about 18:40 UTC). References: the released time
 | 7 | Leading zeros | a finite 0 is a value | every leading 0 is padding | as Timestral |
 | 8 | Query tokens of a row that starts late | active and scored | turned off | as Timestral ("it shouldn't be switched off") |
 | 9 | Precision, RoPE origin | bf16 autocast · RoPE from the first observed patch | mixed · RoPE from patch 0 | no change |
-| 10 | Score: mirror average, clamp at 0, quantile cap, advancing frame | yes | none | mirror, clamp and cap as Timestral, and the anchor frame stays (our head trains in it) |
+| 10 | Score: mirror average, clamp at 0, quantile cap, advancing frame | yes | none | mirror, clamp and cap as Timestral, and our frame stays (our head trains in it) |
 | 11 | Score: context per pass | 8,192 values | at most 448 latents (7,168 values) | as Timestral |
 | 12 | Head | 1 residual block (792,576 parameters), trained with the backbone | 7 blocks + 1 (4,196,320 parameters), trained after the backbone, on real rows | no change (part of our method) |
 | 13 | 2 stacks, latent loss, EMA teacher | none | yes | no change (part of our method) |

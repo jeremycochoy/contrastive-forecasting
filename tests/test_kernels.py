@@ -259,14 +259,15 @@ def attention_pair(mask, iv, skip, heads, head, seed=4):
 
 
 @pytest.mark.parametrize("N, T, heads, head", [(4, 100, 2, 64), (3, 64, 1, 32), (3, 30, 3, 16), (3, 50, 1, 128),
-                                               (3, 40, 8, 24), (3, 30, 3, 24), (3, 128, 8, 24)])
+                                               (3, 40, 8, 24), (3, 30, 3, 24), (3, 128, 8, 24),
+                                               (3, 40, 8, 32), (3, 30, 3, 32), (3, 128, 8, 32)])
 @pytest.mark.parametrize("streams", ["context", "two", "queries only"])
 def test_attention(streams, N, T, heads, head):
     """kernels.attention against scaled_dot_product_attention with the mask: the output and the gradients of q, k and v.
     In float32, they agree to the float32 rounding. In HALF, the kernel is as near to float32 as torch is. With
-    float32 at head size 128, the kernels use smaller tiles (kernels.attention_tiles). The head size 24 runs the kernels
-    of all heads: 8 heads of 24 as in the runs at width 192, and 3 heads of 24, in groups of 1 head (heads_grid). At 128
-    tokens, each token of some tiles reads all the keys of a tile, thus the kernels of all heads skip the mask there
+    float32 at head size 128, the kernels use smaller tiles (kernels.attention_tiles). The head sizes 24 and 32 run the
+    kernels of all heads: 8 heads of 24 as in the runs at width 192, 8 heads of 32 as at width 256, and 3 heads, in
+    groups of 1 head (heads_grid). One head of 32 runs the kernels of all heads in groups of 1 head. At 128 tokens, each token of some tiles reads all the keys of a tile, thus the kernels of all heads skip the mask there
     (HEADS_EDGES), as in most tiles of a training."""
     mask, iv = time_masks(N, T, streams != "context")
     run = attention_pair(mask, iv, T if streams == "queries only" else 0, heads, head)
@@ -281,6 +282,19 @@ def test_the_head_sizes_of_the_attention():
     """kernels.attention_available takes the head sizes 16, 32, 64 and 128 (_attn_fwd) and 24 (_heads_fwd) only."""
     sizes = [head for head in range(1, 257) if kernels.attention_available(torch.device(DEVICE), head)]
     assert sizes == [16, 24, 32, 64, 128]
+
+
+@pytest.mark.parametrize("head, all_heads", [(24, True), (32, True), (16, False), (64, False)])
+def test_the_kernels_of_all_heads_take_the_head_sizes_24_and_32(head, all_heads, monkeypatch):
+    """attention_op and its backward run the kernels of all heads (heads_forward, heads_dq, heads_dkdv) at the head
+    sizes 24 and 32 (8 heads at width 192 and 256), and the kernels of one head (_attn_fwd) at the other sizes."""
+    calls, real = [], {n: getattr(kernels, n) for n in ("heads_forward", "heads_dq", "heads_dkdv")}
+    for name, fn in real.items():
+        monkeypatch.setattr(kernels, name, lambda *a, _n=name, _f=fn, **k: calls.append(_n) or _f(*a, **k))
+    mask, iv = time_masks(2, 40, False)
+    run = attention_pair(mask, iv, 0, 2, head)
+    run(True, torch.float32)
+    assert calls == (["heads_forward", "heads_dq", "heads_dkdv"] if all_heads else [])
 
 
 @pytest.mark.parametrize("blank", [False, True])
@@ -402,6 +416,7 @@ STEP = ["--arch", "timestral", "--width", "64", "--heads", "2", "--encoder-layer
     (["--query-tokens", "--width", "40"], 0),
     (["--query-tokens", "--covariates", "--rep-weight", "0", "--ema-schedule", "constant", "--width", "192", "--heads",
       "8"], 6),
+    (["--query-tokens", "--covariates", "--rep-weight", "0", "--width", "256", "--heads", "8"], 6),
     (["--horizons", "3"], 10)])
 def test_a_training_step_with_the_fused_kernels(flags, layers, monkeypatch):
     """The loss and the gradients of a step with --kernels fused and with --kernels torch, with float32 layers and
@@ -409,7 +424,7 @@ def test_a_training_step_with_the_fused_kernels(flags, layers, monkeypatch):
     and row 4 is padding only. ``layers``: the passes of a layer with the fused attention, 2 for the encoder of the
     student, 2 for the teacher and 2 for each pass of the forecaster. The torch code runs the encoder of the student with
     DropKey, which drops keys at random, and a head size of 20, which no kernel takes. The flags of the runs at width
-    192 (8 heads of 24) run the kernels of all heads."""
+    192 (8 heads of 24) and at width 256 (8 heads of 32) run the kernels of all heads."""
     monkeypatch.setattr(kernels, "SERIES_DTYPE", torch.float32)
     x = 10.0 + torch.cumsum(torch.randn(5, 512, 1, generator=torch.Generator().manual_seed(0)), dim=1)
     x[1, :70], x[2, :300], x[4] = math.nan, math.nan, math.nan   # the rules of Timestral of a model of train.py

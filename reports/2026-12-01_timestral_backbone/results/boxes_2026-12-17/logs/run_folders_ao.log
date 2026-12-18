@@ -1,0 +1,4 @@
+2026-12-17T11:50:17Z run_folders_ao: timestral_w32768_d192h8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k: md5 of the tree MATCH 49fdb272a3474fa02fea72c90dbce93c; checkpoints, logs and heads made
+2026-12-17T11:50:36Z run_folders_ao: timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: md5 of the tree MATCH 74550de11ddc440fc08121edfe9e7130; checkpoints, logs and heads made
+2026-12-17T11:50:45Z run_folders_ao: head_sampler.sh: b292d2c4b988a99212683cf9e6287e1e (elisa b292d2c4b988a99212683cf9e6287e1e)
+2026-12-17T11:50:45Z run_folders_ao: end
