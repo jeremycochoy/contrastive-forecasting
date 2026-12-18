@@ -28,3 +28,7 @@ The first steps of the resume (train_sampler.sh, first_steps.py):
   GPU use from step 139 to step 600: mean 97.2 %, 118 of 120 samples at 90 % or more, lowest 89 %
   CPU use of the trainer process from step 139 to step 600: mean 128 % of one CPU
   peak GPU memory to step 340: 21624 of 32607 MiB; to step 800: 21624 MiB
+The check of the first save of the resume (55k, first_save_check.py, logs/resume/first_save_check_55k.txt):
+  save of step 55000: AdamW states not finite: none of 117
+  forecast_query (transformer.forecast_query): L2 norm 5.003e-01 (0 at init), its largest exp_avg_sq 5.868e-02
+  PASS

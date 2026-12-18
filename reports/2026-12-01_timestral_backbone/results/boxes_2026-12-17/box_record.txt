@@ -86,3 +86,7 @@ cf-513ap, the starts
   22:00:17   the copy of GiftEvalPretrain ended (925 GB in 100 min, 114 MB/s); check_local_copy.py: 6,370 files with the sha256 of the Hub.
   22:00:44   R32 starts on GPU 0 (code c74fa6a4): 3.61 steps/s, GPU use 97.6 %, peak 23,504 MiB; the 1k check PASS.
   22:01:22   run C resumes on GPU 1 from its 50k pair (code e2c14843): 3.84 steps/s, peak 21,624 MiB (resume_record.txt of run C).
+  00:13:16   run C ended at 80k on GPU 1 (exit code 0); the 80k pair and the 2 _r2_final files in S3 at 00:15.
+  00:13-00:17  GPU 1 idle: the dispatcher of cf-513ap had the 80k heads in PRIORITY but not in its queue (PRIORITY takes only
+             the items of the queue). A restart with the 80k heads in the queue fixed it.
+  00:17:36   the head C 80k on GPU 1 (2.54 steps/s, peak 29,056 MiB); its 3 scores ended at 02:51 UTC.
