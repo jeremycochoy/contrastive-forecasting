@@ -29,8 +29,8 @@ plots/scores_stage2_w8192.png. At full opacity (results/palette_opening.txt, par
 - the hue of the second stage with no L_rep (#e8890c) is near the hue of the window-32,768 run with no L_rep (#f47230)
 - the hue of phase 2 (#008a17) is near the hue of the window-32,768 run at patch 16 (#006820)
 
-At 10k and 80k, the 2 stars have the x positions of AT_10K and AT_80K of plot_scores_p32.py (8.5k and 11.5k, 78.5k
-and 81.5k), thus you can see both stars.
+At each stop, the 2 stars have the x positions of SHIFT of plot_scores_p32.py (the 5-point star 1.5k to the left of
+the stop, the 4-point star 1.5k to the right), thus you can see both stars.
 """
 import matplotlib
 matplotlib.use("Agg")
@@ -116,7 +116,7 @@ RUNS = [  # (run, scores file, offset of the steps (k), full-context decode, 1,0
     ("timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k",
      "timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k/scores.csv", 0, "ts", "ts_c1024",
      f"{EMA_RAMP} · L_align, {NO_POSITIVE} · window 32,768 · batch 64 · patch 16 · forecast blocks of up to 1,024 values\n"
-     f"{D192H8_L8}\n{W32K_ROWS}\nfrom scratch · {WARM_D2Z} · {TS_DECODE} · at the stops 10k and 80k",
+     f"{D192H8_L8}\n{W32K_ROWS}\nfrom scratch · {WARM_D2Z} · {TS_DECODE}",
      P.L8_HUE, P.L8_MARKER, False, 2.2),
     ("timestral_w8192_align_rep1c_synth", "timestral_w8192_align_rep1c_synth/scores.csv", 0, "b4", "b4_c1024",
      f"{EMA_FIXED} · L_align, {NO_POSITIVE} · window 8,192 · synthetic rows only\n{W320}\n"

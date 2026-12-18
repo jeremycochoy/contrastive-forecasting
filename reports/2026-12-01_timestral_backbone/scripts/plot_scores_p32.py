@@ -22,7 +22,7 @@ The third run of 2026-12-17 at window 32,768: the FLAGS of the run at patch 16 w
 (block_size and patch_size of results/timestral_moirai_cov8h_d2z*_config.json).
 The 8 + 8-layer window-32,768 run (2026-12-17): the FLAGS of the 8 + 8-layer window-8,192 run at patch 16 with --window
 32768 --batch-size 64 --forecast-block 64 (code c74fa6a4, the score.py of 8090b8a0, results/<run>/start_record.txt).
-Its forecast blocks also have up to 1,024 values. This run has scores at the stops 10k and 80k.
+Its forecast blocks also have up to 1,024 values.
 
 The figure: all 97 configurations at the context of 8,192 values, the only context of the Timestral scores
 (results/timestral_moirai_cov8h_d2z*_terms.csv). The decode labels: ts for the 4 runs at window 8,192,
@@ -34,9 +34,9 @@ run with no convolution, aqua for the conv3 run. Open markers at 10k: the 10k he
 (--decode ours, folder eval/10k/ours_c8192_8090b8a0, the last lines of score.log). The y range of each panel comes
 from the filled points and the bands. An open marker with a value above this range is on the top edge, with the value
 as a label.
-The x axis stops at the last scored stop. At 10k and 80k, the 2 stars have their own x positions (AT_10K and AT_80K).
-The 5-point star of the width-256 run with forecast blocks of up to 1,024 values is at x = 8.5k and 78.5k. The 4-point
-star of the 8 + 8-layer window-32,768 run is at x = 11.5k and 81.5k. Thus you can see both stars. The other points
+The x axis stops at the last scored stop. At each stop, the 2 stars have their own x positions (SHIFT). The 5-point
+star of the width-256 run with forecast blocks of up to 1,024 values is 1.5k to the left of the stop. The 4-point star
+of the 8 + 8-layer window-32,768 run is 1.5k to the right of the stop. Thus you can see both stars. The other points
 stay at their stop.
 """
 import re
@@ -99,7 +99,7 @@ BLOCK_LINE = "forecast blocks of up to 1,024 values (--forecast-block 64)"
 # (the 2 runs have different markers). FAIL on the chroma floor of #0f8b8d, as above. Contrast WARN of #f47230, #e060e8
 # and #ccb501: the legend names each line. Its nearest hues in the 3 scripts: results/palette_opening.txt, part 4.
 L8_HUE, L8_MARKER = "#ccb501", (4, 1, 0)
-L8_LINE = "forecast blocks of up to 1,024 values (--forecast-block 64) · at the stops 10k and 80k"
+L8_LINE = "forecast blocks of up to 1,024 values (--forecast-block 64)"
 W32 = [Run("timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k",
            our_name(REP0, 32, 6), "ts_c8192", "#f47230", "P"),
        Run("timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k",
@@ -115,16 +115,16 @@ W32 = [Run("timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80
 P16, W256, BLOCK, L8 = W32[2], W32[3], W32[4], W32[5]
 # At 10k, the 2 stars are 0.0060 GM-CRPS apart in plots/gaps_conv3.png (0.0048 in plots/scores_l_align.png). In
 # plots/scores_p32.png, the 5-point star has the GM-MASE of moirai_cov8h_d2z_32k_conv3 (0.8493), and the 4-point star is
-# 0.0001 GM-CRPS from moirai_cov8h_d2z_32k. At 80k, the 2 stars are 0.0035 GM-CRPS apart in plots/gaps_conv3.png (0.0015
-# in plots/scores_l_align.png). At the same x, the 4-point star covers the 5-point star. The x of each star at 10k and
-# 80k, in k (the other points: their stop).
-AT_80K = {BLOCK.run: 78.5, L8.run: 81.5}
-AT_10K = {BLOCK.run: 8.5, L8.run: 11.5}
+# 0.0001 GM-CRPS from moirai_cov8h_d2z_32k. At 40k, the 2 stars are 0.0016 GM-CRPS apart in plots/gaps_conv3.png (0.0022
+# in plots/scores_l_align.png). At 80k, they are 0.0035 GM-CRPS apart in plots/gaps_conv3.png (0.0015 in
+# plots/scores_l_align.png). At the same x, the 4-point star covers the 5-point star. The shift of each star from its
+# stop, in k (the other points: no shift).
+SHIFT = {BLOCK.run: -1.5, L8.run: 1.5}
 
 
 def xs(run, stops):
-    """The x positions of the points of a run: the stop, but AT_10K at 10k and AT_80K at 80k."""
-    return [AT_80K.get(run, k) if k == 80 else AT_10K.get(run, k) if k == 10 else k for k in stops]
+    """The x positions of the points of a run: the stop plus the SHIFT of the run."""
+    return [k + SHIFT.get(run, 0) for k in stops]
 
 
 W8 = [Run("timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k",
@@ -213,8 +213,8 @@ STOPS = (10, 20, 40, 60, 80)  # the planned stops (k) of the EMA-ramp runs
 
 
 def ORDER(r, i):
-    """The zorder of a run: the first run on top, but the 8 + 8-layer window-32,768 run above all. At 10k and 80k, the
-    2 stars have their own x positions (AT_10K and AT_80K)."""
+    """The zorder of a run: the first run on top, but the 8 + 8-layer window-32,768 run above all. At each stop, the
+    2 stars have their own x positions (SHIFT)."""
     return 3.15 if r is L8 else 3.1 - 0.05 * i
 
 

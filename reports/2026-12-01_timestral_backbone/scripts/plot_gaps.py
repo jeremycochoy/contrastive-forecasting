@@ -10,9 +10,9 @@ A gap: our score (results/<run>/scores.csv, B4 with the Timestral decode, contex
 row `ts` of the 4 runs at window 8,192, the row `ts_c8192` of the 6 runs at window 32,768) minus the Timestral run
 at the same step (results/timestral_moirai_cov8h_d2z*_terms.csv, term all). The runs, hues, markers and names: W8 and
 W32 of plot_scores_p32.py. The columns: window 8,192 and window 32,768. The rows: GM-MASE and GM-CRPS. Each panel has
-its own y range, with 0, the band and the points. The gray band: one noise threshold below and above 0. At 10k and
-80k, the 2 stars have the x positions of AT_10K and AT_80K of plot_scores_p32.py (8.5k and 11.5k, 78.5k and 81.5k),
-thus you can see both stars.
+its own y range, with 0, the band and the points. The gray band: one noise threshold below and above 0. At each stop,
+the 2 stars have the x positions of SHIFT of plot_scores_p32.py (the 5-point star 1.5k to the left of the stop, the
+4-point star 1.5k to the right), thus you can see both stars.
 """
 import matplotlib
 matplotlib.use("Agg")
