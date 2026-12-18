@@ -7,8 +7,8 @@ plots/scores_l_align.png (opacity 0.35 on white):
 - the second stage with no L_rep against the window-32,768 run with no L_rep
 - phase 2 of the EMA-fixed width-192 run against the window-32,768 run at patch 16
 
-Part 3: the hues of the window-32,768 runs at patch 16, at width 256 and of the width-256 run with forecast blocks of up
-to 1,024 values (3 runs of 2026-12-17) against the other series hues of the 3 scripts and the 2 band tints.
+Part 3: the hues of 3 runs of 2026-12-17 (the window-32,768 runs at patch 16 and at width 256, and the width-256 run
+with forecast blocks of up to 1,024 values) against the other series hues of the 3 scripts and the 2 band tints.
 
 Part 4: the hue of the 8 + 8-layer window-32,768 run (2026-12-17) against the other series hues of the 5 figures that
 show the run.
@@ -92,9 +92,9 @@ def main():
               f"  {light} to {p16} (the window-32,768 run at patch 16): normal {PW.delta(light, p16):.1f}, "
               f"CVD {cvd(light, p16):.1f}",
               f"  At full opacity, {phase2} to {p16}: normal {PW.delta(phase2, p16):.1f}, CVD {cvd(phase2, p16):.1f}", ""]
-    lines += ["Part 3: the hues of the window-32,768 runs at patch 16, at width 256 and of the width-256 run with forecast "
-              "blocks of up to 1,024 values against the other series hues of the 3 scripts and the 2 band tints (the 5 "
-              "nearest hues of each).", ""]
+    lines += ["Part 3: the hues of 3 runs of 2026-12-17 (the window-32,768 runs at patch 16 and at width 256, and the "
+              "width-256 run with forecast blocks of up to 1,024 values) against the other series hues of the 3 scripts "
+              "and the 2 band tints (the 5 nearest hues of each).", ""]
     for r in (P.P16, P.W256, P.BLOCK):
         rest = sorted({h.lower() for h in hues} - {r.hue.lower()})
         rows = sorted((PW.delta(r.hue, o), cvd(r.hue, o), o) for o in rest)

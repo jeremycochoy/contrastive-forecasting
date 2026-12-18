@@ -20,7 +20,7 @@ The third run of 2026-12-17 at window 32,768: the FLAGS of the run at patch 16 w
 --forecast-block, the longest block is 1/8 of the window (FORECAST_PART of train.py): 1,024 values at window 8,192 and
 4,096 values at window 32,768. The Timestral runs: blocks of up to 32 patches of 32 values, thus 1,024 values
 (block_size and patch_size of results/timestral_moirai_cov8h_d2z*_config.json).
-This run has scores at the stops 10k and 80k only.
+This run has scores at the stops 10k, 20k, 40k and 80k.
 The 8 + 8-layer window-32,768 run (2026-12-17): the FLAGS of the 8 + 8-layer window-8,192 run at patch 16 with --window
 32768 --batch-size 64 --forecast-block 64 (code c74fa6a4, the score.py of 8090b8a0, results/<run>/start_record.txt).
 Its forecast blocks also have up to 1,024 values. This run has scores at the stop 80k only.
@@ -35,7 +35,9 @@ run with no convolution, aqua for the conv3 run. Open markers at 10k: the 10k he
 (--decode ours, folder eval/10k/ours_c8192_8090b8a0, the last lines of score.log). The y range of each panel comes
 from the filled points and the bands. An open marker with a value above this range is on the top edge, with the value
 as a label.
-The x axis stops at the last scored stop.
+The x axis stops at the last scored stop. At 80k, the 2 stars have their own x positions (AT_80K): the 5-point star
+of the width-256 run with forecast blocks at 78.5k and the 4-point star of the 8 + 8-layer window-32,768 run at 81.5k,
+thus both show. The other points stay at their stop.
 """
 import re
 from collections import namedtuple
@@ -90,7 +92,7 @@ REP1C, REP0 = "L_align, L_rep 1, positive pair removed", "L_align, no L_rep"
 # same results as above. Its nearest hue in the 3 scripts: #c2187a (normal 11.8, CVD 9.0). Its smallest CVD Delta E:
 # 3.3, to the gray #555555 of plots/scores_l_align.png (thin, square markers). palette_opening.txt, part 3.
 BLOCK_HUE = "#8d0765"
-BLOCK_LINE = "forecast blocks of up to 1,024 values (--forecast-block 64) · at the stops 10k and 80k only"
+BLOCK_LINE = "forecast blocks of up to 1,024 values (--forecast-block 64) · at the stops 10k, 20k, 40k and 80k"
 # The 8 + 8-layer window-32,768 run (2026-12-17): gold (#ccb501) and the 4-point star (4, 1, 0), a hue and a marker that
 # no other run of the report uses. validate_palette.js on the 6 run hues of the right column and #0f8b8d (--mode light
 # --pairs all): PASS on the lightness band and the normal-vision floor (worst 16.5). CVD WARN: #ccb501 to #f47230, 6.9
@@ -111,6 +113,16 @@ W32 = [Run("timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80
        Run("timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k",
            our_name(REP1C, 16, 8, L8_LINE), "ts_c8192", L8_HUE, L8_MARKER)]
 P16, W256, BLOCK, L8 = W32[2], W32[3], W32[4], W32[5]
+# At 80k, the 2 stars are 0.0035 GM-CRPS apart in plots/gaps_conv3.png (0.0015 in plots/scores_l_align.png). At the
+# same x, the 4-point star covers the 5-point star. The x of each star at 80k, in k (the other points: their stop).
+AT_80K = {BLOCK.run: 78.5, L8.run: 81.5}
+
+
+def xs(run, stops):
+    """The x positions of the points of a run: the stop, but AT_80K at 80k."""
+    return [AT_80K.get(run, k) if k == 80 else k for k in stops]
+
+
 W8 = [Run("timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k",
           our_name(REP1C, 16, 8, TS_RULES), "ts", "#ec4647", "s"),
       Run("timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k",
@@ -197,9 +209,8 @@ STOPS = (10, 20, 40, 60, 80)  # the planned stops (k) of the EMA-ramp runs
 
 
 def ORDER(r, i):
-    """The zorder of a run: the first run on top, but the 8 + 8-layer window-32,768 run above all. At 80k, its GM-CRPS
-    is near the GM-CRPS of the width-256 run with forecast blocks, and its thin star leaves the points of the other star
-    visible."""
+    """The zorder of a run: the first run on top, but the 8 + 8-layer window-32,768 run above all. At 80k, the 2 stars
+    have their own x positions (AT_80K)."""
     return 3.15 if r is L8 else 3.1 - 0.05 * i
 
 
@@ -260,7 +271,7 @@ def panel(ax, m, runs, tss, last):
     for i, r in enumerate(runs):  # the first run on top: at 10k, the 2 runs at window 32,768 overlap
         s = ours(r.run, r.decode)
         shown += [s[k][m] for k in s]
-        ax.plot(sorted(s), [s[k][m] for k in sorted(s)], color=r.hue, marker=r.marker, markersize=SIZE.get(r.marker, 8.5),
+        ax.plot(xs(r.run, sorted(s)), [s[k][m] for k in sorted(s)], color=r.hue, marker=r.marker, markersize=SIZE.get(r.marker, 8.5),
                 linewidth=2.2, linestyle=joined(s), label=r.name, zorder=ORDER(r, i))
     pad = (max(shown) - min(shown)) * 0.06
     top = max(shown) + pad

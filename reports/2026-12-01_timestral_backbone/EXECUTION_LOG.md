@@ -275,4 +275,4 @@ The orders of the user (2026-12-17):
 
 In the quotes, "red" is the 8 + 8-layer window-8,192 run at patch 16.
 
-The run `timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k` started on GPU 0 of cf-513ap at 2026-12-17 22:00:44 UTC, with code c74fa6a4 (`start_record.txt` of the run). cf-513ap has 2 RTX 5090 GPUs and is not a datacenter host. The trainer ended at step 80,000 at 2026-12-18 04:25:56 UTC, with exit code 0 and 1 start (`end_record.txt`). The median rate was 3.47 steps/s.
+The run `timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k` started on GPU 0 of cf-513ap at 2026-12-17 22:00:44 UTC, with code c74fa6a4 (`start_record.txt` of the run). cf-513ap has 2 RTX 5090 GPUs and is not a datacenter host. The trainer had 1 start and ended at step 80,000 at 2026-12-18 04:25:56 UTC, with exit code 0 (`end_record.txt`). The median rate was 3.47 steps/s.

@@ -10,7 +10,8 @@ A gap: our score (results/<run>/scores.csv, B4 with the Timestral decode, contex
 row `ts` of the 4 runs at window 8,192, the row `ts_c8192` of the 6 runs at window 32,768) minus the Timestral run
 at the same step (results/timestral_moirai_cov8h_d2z*_terms.csv, term all). The runs, hues, markers and names: W8 and
 W32 of plot_scores_p32.py. The columns: window 8,192 and window 32,768. The rows: GM-MASE and GM-CRPS. Each panel has
-its own y range, with 0, the band and the points. The gray band: one noise threshold below and above 0.
+its own y range, with 0, the band and the points. The gray band: one noise threshold below and above 0. At 80k, the
+2 stars have the x positions of AT_80K of plot_scores_p32.py (78.5k and 81.5k), thus both show.
 """
 import matplotlib
 matplotlib.use("Agg")
@@ -58,7 +59,7 @@ def figure(out, title, ts_params, columns):
                 g = gaps(r, ts.stem)
                 stops |= set(g)
                 shown += [v[m] for v in g.values()]
-                ax.plot(list(g), [v[m] for v in g.values()], color=r.hue, marker=r.marker,
+                ax.plot(P.xs(r.run, list(g)), [v[m] for v in g.values()], color=r.hue, marker=r.marker,
                         markersize=P.SIZE.get(r.marker, 8.5),
                         linewidth=2.2, linestyle=P.joined(g), label=r.name, zorder=P.ORDER(r, i))
                 print(f"{out[:-4]:11s} {row[:7]} {r.run}: " + ", ".join(f"{k}k {v[m]:+.4f}" for k, v in g.items()))

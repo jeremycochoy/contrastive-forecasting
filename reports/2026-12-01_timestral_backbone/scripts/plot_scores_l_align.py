@@ -28,6 +28,8 @@ The 2 second stages and phase 2 of the EMA-fixed width-192 run are pale (opacity
 plots/scores_stage2_w8192.png. At full opacity (results/palette_opening.txt, parts 2 and 3):
 - the hue of the second stage with no L_rep (#e8890c) is near the hue of the window-32,768 run with no L_rep (#f47230)
 - the hue of phase 2 (#008a17) is near the hue of the window-32,768 run at patch 16 (#006820)
+
+At 80k, the 2 stars have the x positions of AT_80K of plot_scores_p32.py (78.5k and 81.5k), thus both show.
 """
 import matplotlib
 matplotlib.use("Agg")
@@ -107,7 +109,7 @@ RUNS = [  # (run, scores file, offset of the steps (k), full-context decode, 1,0
     ("timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k",
      "timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/scores.csv", 0, "ts", "ts_c1024",
      f"{EMA_RAMP} · L_align, no L_rep · window 32,768 · batch 64 · patch 16 · forecast blocks of up to 1,024 values\n"
-     f"{D256H8}\n{W32K_ROWS}\nfrom scratch · {WARM_D2Z} · {TS_DECODE} · at the stops 10k and 80k only",
+     f"{D256H8}\n{W32K_ROWS}\nfrom scratch · {WARM_D2Z} · {TS_DECODE} · at the stops 10k, 20k, 40k and 80k",
      "#8d0765", "*", False, 2.2),
     # The 8 + 8-layer window-32,768 run: the hue and the marker of plots/scores_p32.png (L8_HUE and L8_MARKER).
     ("timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k",
@@ -168,7 +170,7 @@ def panel(ax, levels, metric, row, baseline):
         face = {"markerfacecolor": "white"} if hollow else {}
         stops = list(s.stop_k)
         line = P.joined(stops) if set(stops) <= set(P.STOPS) else "-"  # the runs with a constant rate after the warmup have other planned stops
-        ax.plot(s.stop_k + offset, s[f"gm_{metric}"], color=hue, marker=marker, linestyle=line,
+        ax.plot(P.xs(run, list(s.stop_k + offset)), s[f"gm_{metric}"], color=hue, marker=marker, linestyle=line,
                 markersize=10 if marker in ("*", P.L8_MARKER) else 5.5 if width < 2 else 6.5, linewidth=width, label=name,
                 alpha=PALE_ALPHA if run in PALE else 1, zorder=3 if width < 2 else 3.4, **face)
     if row == 0:
