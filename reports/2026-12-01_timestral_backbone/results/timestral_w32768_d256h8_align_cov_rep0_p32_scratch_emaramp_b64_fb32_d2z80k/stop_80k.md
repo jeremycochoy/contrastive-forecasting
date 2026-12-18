@@ -47,4 +47,4 @@ The terms (GM-MASE / GM-CRPS):
 | Timestral 32k conv3 (moirai_cov8h_d2z_32k_conv3) at 80k, 32,768 | 0.7608 / 0.5630 | 0.7671 / 0.4914 | 0.7782 / 0.4808 |
 | Timestral 32k conv3 (moirai_cov8h_d2z_32k_conv3) at 80k, 8,192 | 0.7623 / 0.5636 | 0.7749 / 0.4941 | 0.7976 / 0.4914 |
 
-The full-context GM-MASE at 80k minus the best earlier stop (20k, 0.8517): -0.0293, not above 0.0186.
+The full-context GM-MASE at 80k minus the best earlier stop (60k, 0.8286): -0.0062, not above 0.0186.
