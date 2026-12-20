@@ -1,0 +1,8 @@
+2026-12-20T20:11:36Z stream_check: link 100 Mb/s, ingress shaper: bandwidth 90Mbit
+index gift_pretrain_index.json.gz: revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874
+the revision of the local copy of run C (cf-513an, copy_gift_cf-513an.log, check_local_copy PASS): 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874
+same revision: PASS
+the URL of data.fetch for alibaba_cluster_trace_2018/data-00001-of-00010.arrow: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/alibaba_cluster_trace_2018/data-00001-of-00010.arrow
+Hub token in the environment: yes
+one range read of 16 MB: 3.8 MB/s (4.4 s)
+8 parallel range reads of 16 MB: 134 MB in 44.4 s = 3.0 MB/s
