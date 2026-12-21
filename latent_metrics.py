@@ -94,6 +94,24 @@ def half_split(labels, groups, seed=0):
     return stratified_group_folds(labels, groups, 2, seed)[0]
 
 
+def random_half_split(labels, groups, seed=0):
+    """(fit, test): the row indices of 2 halves of the groups, a random half for each class. Each group goes with the
+    class of most of its rows. For each class, a random half of its groups, rounded down, goes to the test half: thus
+    a class of 2 groups or more has groups on both halves. With groups of one class each, the seed of half_split moves
+    only the groups of equal size, because StratifiedGroupKFold sorts the groups by their class counts."""
+    labels, groups = np.asarray(labels), np.asarray(groups)
+    names, inverse = np.unique(groups, return_inverse=True)
+    classes, codes = np.unique(labels, return_inverse=True)
+    counts = np.zeros((len(names), len(classes)), dtype=np.int64)
+    np.add.at(counts, (inverse, codes), 1)
+    major, rng, held = counts.argmax(axis=1), np.random.default_rng(seed), []
+    for c in range(len(classes)):
+        members = np.flatnonzero(major == c)   # the groups of the class c
+        held.extend(rng.permutation(members)[:len(members) // 2])
+    test = np.isin(inverse, held)
+    return np.flatnonzero(~test), np.flatnonzero(test)
+
+
 # ----------------------------------------------------------------------------- the quality of one latent
 
 def covariance_spectrum(z):
@@ -145,12 +163,13 @@ class TooFewClasses(ValueError):
     """probe_split keeps fewer than 2 classes."""
 
 
-def probe_split(labels, groups, search_groups, seed=0):
-    """(fit, test, splits, dropped): the rows of the probes and the folds of their C search. fit and test: half_split
-    of the groups. splits: the SEARCH_FOLDS folds of the fit rows (stratified_group_folds of the search_groups), index
-    pairs into fit. A class leaves fit and test (dropped) when a half has none of its rows, when it has fewer than
-    SEARCH_FOLDS search groups in fit, or when a side of a fold has none of its rows. Then the folds start again."""
-    fit, test = half_split(labels, groups, seed)
+def probe_split(labels, groups, search_groups, seed=0, split=half_split):
+    """(fit, test, splits, dropped): the rows of the probes and the folds of their C search. fit and test: the halves
+    of the groups that ``split`` gives (half_split or random_half_split). splits: the SEARCH_FOLDS folds of the fit
+    rows (stratified_group_folds of the search_groups), index pairs into fit. A class leaves fit and test (dropped)
+    when a half has none of its rows, when it has fewer than SEARCH_FOLDS search groups in fit, or when a side of a
+    fold has none of its rows. Then the folds start again."""
+    fit, test = split(labels, groups, seed)
     dropped = set(labels) - (set(labels[fit]) & set(labels[test]))
     while True:
         fit = fit[~np.isin(labels[fit], list(dropped))]
@@ -185,18 +204,19 @@ def probe(estimator, grid, z, labels, splits):
     return model, c, sum(issubclass(w.category, ConvergenceWarning) for w in caught)
 
 
-def probe_scores(z, labels, groups, seed=0, k=10, draws=200, search_groups=None):
+def probe_scores(z, labels, groups, seed=0, k=10, draws=200, search_groups=None, split=half_split):
     """{"probes": {name: {"accuracy", "low", "high", "C", "C_at_edge", "convergence_warnings", "fits"}}, "chance",
     "classes", "dropped", "windows"}: the balanced accuracy of the classifiers of PROBES on the windows of held-out
     groups. ``groups``: the series, or the datasets for a score on held-out datasets. Each classifier fits the windows
-    of half of the groups (probe_split, also the split of lda_view) and predicts the windows of the other half. The
-    logistic regression and the SVMs weight the classes for a balanced fit. low and high: accuracy_interval over the
-    groups. ``search_groups``: the groups of the folds of the C search, by default ``groups``. C_at_edge: C is the
-    smallest or the largest value of its grid. convergence_warnings: the ConvergenceWarnings of the ``fits`` fits of
-    the classifier (probe). With fewer than 2 classes left (probe_split), it raises TooFewClasses."""
+    of half of the groups (probe_split with ``split``; half_split is also the split of lda_view) and predicts the
+    windows of the other half. The logistic regression and the SVMs weight the classes for a balanced fit. low and
+    high: accuracy_interval over the groups. ``search_groups``: the groups of the folds of the C search, by default
+    ``groups``. C_at_edge: C is the smallest or the largest value of its grid. convergence_warnings: the
+    ConvergenceWarnings of the ``fits`` fits of the classifier (probe). With fewer than 2 classes left (probe_split), it
+    raises TooFewClasses."""
     labels, groups = np.asarray(labels), np.asarray(groups)
     search_groups = groups if search_groups is None else np.asarray(search_groups)
-    fit, test, splits, dropped = probe_split(labels, groups, search_groups, seed)
+    fit, test, splits, dropped = probe_split(labels, groups, search_groups, seed, split)
     classes = len(np.unique(labels[fit]))
     out = {"probes": {}, "chance": 1.0 / classes, "classes": classes, "dropped": dropped, "windows": len(test)}
     for name, (make, grid) in PROBES.items():

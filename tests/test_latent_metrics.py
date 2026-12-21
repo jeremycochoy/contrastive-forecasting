@@ -95,6 +95,34 @@ def test_the_stratified_group_folds_give_each_row_to_one_test_fold():
         assert set(labels[train]) == set(labels[test]) == set(range(4))
 
 
+def test_the_random_half_split_moves_the_groups_that_the_half_split_keeps_on_one_side():
+    """8 groups of one class each, all of different sizes. StratifiedGroupKFold sorts the groups by size: the seed of
+    half_split moves only groups of equal size (on the 27 datasets of #525, never a group of Energy or Transport)."""
+    groups = np.repeat(np.arange(8), np.arange(10, 90, 10))
+    labels = np.array(["a", "b"])[groups % 2]
+    tests = lambda split: {tuple(np.unique(groups[split(labels, groups, seed)[1]])) for seed in range(20)}
+    assert len(tests(LM.half_split)) == 1
+    assert len(tests(LM.random_half_split)) > 5
+
+
+def test_the_random_half_split_holds_out_half_of_the_groups_of_each_class():
+    """a: groups 0 to 3, b: groups 4 to 8, c: group 9. Group 4 holds 2 rows of b and 1 row of a: it goes with b. The
+    test half takes 2 groups of a, 2 of b (the fit half takes the odd group) and none of c."""
+    groups = np.repeat(np.arange(10), 3)
+    labels = np.array(list("aaaabbbbbc"))[groups]
+    labels[12] = "a"
+    tests = set()
+    for seed in range(10):
+        fit, test = LM.random_half_split(labels, groups, seed)
+        assert sorted(np.concatenate([fit, test])) == list(range(30)) and not set(groups[fit]) & set(groups[test])
+        held = set(groups[test])
+        assert (len(held & {0, 1, 2, 3}), len(held & {4, 5, 6, 7, 8}), 9 in held) == (2, 2, False), seed
+        tests.add(tuple(test))
+    assert len(tests) > 1
+    again = LM.random_half_split(labels, groups, 3)
+    np.testing.assert_array_equal(LM.random_half_split(labels, groups, 3)[1], again[1])   # the seed gives the split
+
+
 # ----------------------------------------------------------------------------- the quality of one latent
 
 def test_the_covariance_spectrum_gives_the_variances_of_independent_columns():
@@ -571,3 +599,15 @@ def test_the_probes_on_held_out_datasets_do_not_read_the_dataset():
     fit, test, splits, _ = LM.probe_split(domain, dataset, series, seed=0)
     assert not set(dataset[fit]) & set(dataset[test])
     assert any(set(dataset[fit][train]) & set(dataset[fit][held]) for train, held in splits)   # folds by series
+
+
+def test_the_probes_take_the_halves_of_the_split_function():
+    """probe_split and probe_scores read the halves of ``split``, here random_half_split on held-out datasets."""
+    z, domain, dataset, series = datasets()
+    for seed in range(3):
+        fit, test = LM.random_half_split(domain, dataset, seed)
+        split_fit, split_test, splits, dropped = LM.probe_split(domain, dataset, series, seed, LM.random_half_split)
+        assert dropped == [] and len(splits) == LM.SEARCH_FOLDS
+        np.testing.assert_array_equal(split_fit, fit), np.testing.assert_array_equal(split_test, test)
+    out = LM.probe_scores(z, domain, dataset, seed=1, k=5, search_groups=series, split=LM.random_half_split)
+    assert out["windows"] == len(LM.random_half_split(domain, dataset, 1)[1]) and out["classes"] == 3
