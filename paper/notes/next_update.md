@@ -7,8 +7,8 @@ These notes go into the next update of the paper, after the new ablation and the
 The words of the user, 2026-12-21 19:59:10 UTC (spelling and grammar corrected):
 
 > We believe that 12L is not the proper reference for 6+6L. The reason is that for classification, only the encoder
-> part of the latent model is used; therefore we have 6L vs. the 6L of a Timestral 6L. For forecasting in latent
-> space, only the 6L forecaster is used; therefore the proper comparison is 6L vs. 6L. We postulate that the Timestral
+> part of the latent model is used. Therefore we compare 6L with the 6L of a Timestral 6L. For forecasting in latent
+> space, only the 6L forecaster is used. Therefore the proper comparison is 6L with 6L. We postulate that the Timestral
 > model ends up doing both tasks in a superposed state, and that as a result a reasonable baseline is closer to the
 > size of one of our two modules than to the size of both modules together.
 >
