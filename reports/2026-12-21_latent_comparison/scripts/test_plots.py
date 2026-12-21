@@ -1,12 +1,74 @@
-"""The labels of plots.py (issue #525).
+"""The figures of plots.py (issue #525): their marks, their layout and their files. The figures of the results read
+the JSON files of results/. The figures of the latents read random latents.
 
     python3 -m pytest reports/2026-12-21_latent_comparison/scripts
 """
+import copy
+import itertools
+import json
 import sys
 from pathlib import Path
 
+import matplotlib
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import pytest
+from matplotlib.collections import LineCollection, PathCollection
+from matplotlib.colors import to_hex
+from PIL import Image
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import analyse  # noqa: E402
+import models  # noqa: E402
 import plots  # noqa: E402
+import samples  # noqa: E402
+
+RESULTS = Path(__file__).resolve().parents[1] / "results"
+BASELINE = (0.2, 0.25, 0.3, 0.35, 0.4)   # the accuracies of the test baseline, in the order of the probes
+
+
+def result(name):
+    return json.loads((RESULTS / f"{name}.json").read_text())
+
+
+@pytest.fixture(autouse=True)
+def style():
+    """The style of plots.main, then the style of before."""
+    with matplotlib.rc_context():
+        plots.style()
+        yield
+
+
+@pytest.fixture(scope="module")
+def quality():
+    return result("quality")
+
+
+def baseline(quality):
+    """A baseline.json with the keys of analyse.baseline: the held-out domain probe of the first model, with the
+    accuracies BASELINE."""
+    scores = copy.deepcopy(quality[models.MODELS[0]]["probes"][analyse.HELD_OUT])
+    for probe, accuracy in zip(scores["probes"].values(), BASELINE):
+        probe["accuracy"] = accuracy
+    return {"label": analyse.HELD_OUT, "feature": "frequency", "columns": ["D", "H"], **scores}
+
+
+@pytest.fixture(scope="module")
+def latents():
+    """(labels, states, projections): random latents of width 8 (2 states) of the 5 models on 240 windows, 3 domains
+    of 2 datasets, 4 series of 10 windows each."""
+    rows = [{"domain": domain, "dataset": f"{domain[:3].lower()}_dataset_{k}", "dataset_name": f"{domain}{k}",
+             "frequency": "H", "term": "short", "observed_bin": samples.OBSERVED_BINS[s % 3], "group": f"{domain}{k}/{s}"}
+            for domain in ("Econ/Fin", "Energy", "Web/CloudOps") for k in range(2) for s in range(4) for _ in range(10)]
+    labels, rng = pd.DataFrame(rows), np.random.default_rng(0)
+    states = {name: rng.normal(size=(len(labels), 2, 8)) for name in models.MODELS}
+    return labels, states, {name: plots.pca(s[:, -1]) for name, s in states.items()}
+
+
+def texts(fig):
+    """The text of the figure: the titles, the labels, the legends and the notes."""
+    return " ".join(t.get_text() for t in fig.findobj(plt.Text))
 
 
 def test_the_ridge_is_the_linear_reference():
@@ -14,3 +76,81 @@ def test_the_ridge_is_the_linear_reference():
     (tests/test_latent_metrics.py)."""
     label = plots.ROTATION_MARKS["ridge"][0]
     assert "linear reference" in label and "upper" not in label
+
+
+def test_save_writes_a_png_of_256_colors_or_fewer_and_closes_the_figure(tmp_path):
+    fig, ax = plt.subplots(figsize=(3, 2))
+    ax.scatter(*np.random.default_rng(0).normal(size=(2, 2000)), c=np.arange(2000), alpha=0.5)
+    plots.save(fig, tmp_path / "figure.png")
+    image = Image.open(tmp_path / "figure.png")
+    assert image.mode == "P" and image.size == (3 * plots.DPI, 2 * plots.DPI)
+    assert not plt.fignum_exists(fig.number)
+
+
+def test_the_held_out_domain_panel_shows_the_frequency_baseline_of_each_probe(quality):
+    fig = plots.probes_figure(quality, baseline(quality))
+    panel, = [ax for ax in fig.axes if ax.get_title(loc="left").startswith(analyse.HELD_OUT)]
+    marks = [c for ax in fig.axes for c in ax.collections if c.get_label() == plots.BASELINE_LABEL]
+    assert len(marks) == 1 and isinstance(marks[0], LineCollection) and marks[0] in panel.collections
+    segments = sorted(marks[0].get_segments(), key=lambda s: s[:, 1].mean())   # y: the probes in their order
+    assert [s[0, 0] for s in segments] == list(BASELINE) and all(s[0, 0] == s[1, 0] for s in segments)
+    legend = [t.get_text() for leg in fig.legends + [ax.get_legend() for ax in fig.axes if ax.get_legend()]
+              for t in leg.get_texts()]
+    assert plots.BASELINE_LABEL in legend and set(models.MODELS) <= set(legend)
+    plt.close(fig)
+
+
+def test_the_titles_of_the_probes_figure_do_not_overlap(quality):
+    """The title of the dataset probe names 3 classes that the probe leaves out."""
+    fig = plots.probes_figure(quality, baseline(quality))
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    boxes = [ax.title.get_window_extent(renderer) if ax.get_title() else ax._left_title.get_window_extent(renderer)
+             for ax in fig.axes if ax.get_visible() and (ax.get_title() or ax.get_title(loc="left"))]
+    assert len(boxes) == 5
+    assert not any(a.overlaps(b) for a, b in itertools.combinations(boxes, 2))
+    assert all(fig.bbox.x0 <= box.x0 and box.x1 <= fig.bbox.x1 for box in boxes)
+    plt.close(fig)
+
+
+def test_the_rotation_figure_gives_the_cosine_and_the_top1_before_r2():
+    """On centered latents, R^2 = 2 × mean cosine - 1: its null is -1."""
+    fig = plots.rotation_figure(result("rotation"), 5)
+    rows = np.array(fig.axes).reshape(2, 3)
+    for row in rows:
+        assert [ax.get_xlabel().split()[0] for ax in row] == ["mean", "top-1", "R^2"]
+    assert "2 × mean cosine - 1" in rows[1, 2].get_xlabel() and "null -1" in rows[1, 2].get_xlabel()
+    legend = [t.get_text() for leg in fig.legends + [ax.get_legend() for ax in fig.axes if ax.get_legend()]
+              for t in leg.get_texts()]
+    assert legend == [label for label, _, _ in plots.ROTATION_MARKS.values()]
+    plt.close(fig)
+
+
+def test_the_gift_eval_figure_gives_one_panel_for_each_measure_in_the_model_order(quality):
+    scores = result("gift_eval_scores")["context_8192"]
+    fig = plots.gift_eval_figure(scores, quality)
+    probe = lambda name: quality[name]["probes"]["dataset"]["probes"]["rbf_svm"]["accuracy"]
+    measures = [[scores[name]["gm_mase"] for name in models.MODELS], [scores[name]["gm_crps"] for name in models.MODELS],
+                [quality[name]["rankme"] for name in models.MODELS], [probe(name) for name in models.MODELS]]
+    assert len(fig.axes) == len(measures)
+    for ax, values in zip(fig.axes, measures):
+        points, = [c for c in ax.collections if isinstance(c, PathCollection)]
+        np.testing.assert_allclose(points.get_offsets()[:, 0], values)
+        assert [to_hex(c) for c in points.get_facecolors()] == [plots.MODEL_COLORS[name] for name in models.MODELS]
+        assert ax.yaxis_inverted()   # the first model on top, as in the other figures
+    assert [t.get_text() for t in fig.axes[0].get_yticklabels()] == list(models.MODELS)
+    assert "trained head" in texts(fig) and "quantiles of the model itself" in texts(fig)
+    plt.close(fig)
+
+
+def test_the_text_of_each_new_figure_is_readable_on_a_github_page(quality, latents):
+    """Each text of a figure is MIN_TEXT_PX high or more when a page shows the figure PAGE_PX wide."""
+    labels, states, projections = latents
+    figures = {"views": plots.view_figure(projections, states, labels, "domain"),
+               "pca_dataset": plots.pca_figure(projections, labels),
+               "probes": plots.probes_figure(quality, baseline(quality)),
+               "rotation": plots.rotation_figure(result("rotation"), 5),
+               "gift_eval_quality": plots.gift_eval_figure(result("gift_eval_scores")["context_8192"], quality)}
+    sizes = {name: plots.text_px(fig) for name, fig in figures.items()}
+    plt.close("all")
+    assert all(size >= plots.MIN_TEXT_PX for size in sizes.values()), sizes
