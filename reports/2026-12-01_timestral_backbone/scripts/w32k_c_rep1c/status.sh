@@ -13,3 +13,4 @@ echo "  stop_at: $(tail -n 1 "$D/logs/stop_at.log" | cut -c1-120)"
 echo "  s3_loop: $(tail -n 1 "$W/logs/s3_loop.log" | cut -c1-160)"
 echo "  elisa_jobs: $(tail -n 1 "$D/logs/elisa_jobs.log" | cut -c1-160)"
 grep -h -E "Traceback|Error|EMERGENCY|nan|NaN| inf" "$D/logs/train.log" 2> /dev/null | tail -n 3 | sed 's/^/  ALERT: /' | cut -c1-200
+python3 "$W/loss_trend.py" "$D/checkpoints/${RUN}_losses.csv" 1000 2> /dev/null | sed "s/^/  /"

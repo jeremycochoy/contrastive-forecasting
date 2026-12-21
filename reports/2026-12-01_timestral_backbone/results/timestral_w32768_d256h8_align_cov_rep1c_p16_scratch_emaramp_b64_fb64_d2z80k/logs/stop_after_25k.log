@@ -1,0 +1,10 @@
+2026-12-21T13:00:33Z stop_after_25k: wait for the whole 25k pair: timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_25k.pth and timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_25k_optimizer.pth
+2026-12-21T13:40:05Z stop_after_25k: the 25k pair loads (step 25000)
+2026-12-21T13:40:05Z stop_after_25k: SIGTERM to supervise.sh 2052188
+2026-12-21T13:40:05Z stop_after_25k: SIGTERM to stop_at.sh 2052190
+2026-12-21T13:40:07Z stop_after_25k: the file stop written
+2026-12-21T13:40:07Z stop_after_25k: SIGTERM to the trainer 2052281 (last step of the losses CSV: 25000)
+2026-12-21T13:40:13Z stop_after_25k: the trainer: ended; the last step of the losses CSV: 25000
+2026-12-21T13:40:13Z stop_after_25k: md5: 9dcb543e7c31584d3cefbc7991fa7935 timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_25k.pth; 7dbc0957b000e43216729a3c0535ebc4 timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_25k_optimizer.pth
+2026-12-21T13:40:13Z stop_after_25k: GPU 0: 2 MiB, 0 %; processes: 0
+2026-12-21T13:40:13Z stop_after_25k: end

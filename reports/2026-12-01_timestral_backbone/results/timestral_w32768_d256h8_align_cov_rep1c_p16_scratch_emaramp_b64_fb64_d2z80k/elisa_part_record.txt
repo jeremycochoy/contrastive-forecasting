@@ -1,0 +1,12 @@
+The elisa part of timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k (cf#513): steps 1 to 25,000 on elisa GPU 0, then the box cf-513ar
+
+The order: the user (2026-12-21, about 13:05 UTC): "You can move the [C]+LRep on the box once the box is ready." The orchestrator: stop the elisa trainer right after its 25k save; the box runner resumes the run from the 25k pair on cf-513ar.
+The starts on elisa: 1 start of start 2 (2026-12-20 20:38 UTC; start 1 ran out of memory at step 2: start_record.txt). The median rate of the log lines of train.log: 0.26 steps/s before step 10,600 (52 lines, the 100 Mb/s link of elisa, the Hub stream is the limit), 2.08 steps/s after it (72 lines, the 1 Gb/s link from 11:38 UTC, 2026-12-21, the GPU is the limit).
+During the elisa outage (08:23 to 11:38 UTC, 2026-12-21), the stream drew 33 chunks again between steps 10,400 and 10,600 (after the 10k save). Thus the chunk order differs from run C from there. The data mix and the flags stay the same.
+Chunk redraws of the stream: 33 (33 between steps 10,400 and 10,600). Each redraw reads a new chunk of the same family.
+The stop (stop_after_25k.sh, logs/stop_after_25k.log): the 25k pair loads (step 25000); SIGTERM to the trainer 2052281 (last step of the losses CSV: 25000). The last step of the losses CSV is 25,000: the steps after 25,000 are in no save, and the box resumes from the 25k pair.
+The EMA ramp: ema_tau of the losses CSV is 0.9999500006 at step 1, 0.9999656250 at step 25,000; rep_w 1.0.
+The 25k pair (the resume point of the box):
+  timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_25k.pth: md5 9dcb543e7c31584d3cefbc7991fa7935, 69,245,479 bytes; S3 s3://model.artifacts/manual/cf_runs/cf-513/timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_25k.pth: the same bytes (ETag = md5)
+  timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_25k_optimizer.pth: md5 7dbc0957b000e43216729a3c0535ebc4, 92,410,875 bytes; S3 s3://model.artifacts/manual/cf_runs/cf-513/timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_25k_optimizer.pth: the same bytes (ETag = md5)
+Here: logs/ (train.log, supervise.log, stop_at.log, oom_guard.log, stop_after_25k.log, net.tsv) and the losses CSV in gzip.

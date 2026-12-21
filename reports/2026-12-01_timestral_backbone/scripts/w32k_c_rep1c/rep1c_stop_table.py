@@ -33,6 +33,10 @@ TERMS = ("short", "medium", "long")
 LABELS = {32768: "ts", 8192: "ts_c8192", 1024: "ts_c1024"}   # the Timestral decode of score.py e2c14843
 COMPARE = (32768, 8192, 1024)   # the contexts of the comparison (the brief)
 STOPS = (10, 20, 40, 60, 80)
+# The order of the orchestrator (2026-12-21, after the takeover): one line in each stop record and at the end.
+OUTAGE = ("During the elisa outage (08:23 to 11:38 UTC, 2026-12-21), the stream drew 33 chunks again between steps "
+          "10,400 and 10,600 (after the 10k save). Thus the chunk order differs from run C from there. The data mix and "
+          "the flags stay the same.")
 
 
 def ours(run, label, k, sha=SHA, folder=None):
@@ -88,6 +92,7 @@ def main():
              "of 32), forecast blocks of 1 to 64 patches (1,024 values), from scratch, the EMA ramp, L_rep weight 1 with the "
              f"positive pair removed (`--rep-positive constant`); the flags of run C `{OURS[0][1]}` with `--rep-weight 1 "
              "--rep-positive constant`, the Hub stream on elisa GPU 0). 97 configs, GM-MASE / GM-CRPS. Lower is better.", "",
+             OUTAGE, "",
              f"The decodes: the 3 runs of ours, the Timestral decode (score.py of {SHA}; R32: 8090b8a0, the same score.py); the "
              "Timestral runs, their own scores (score_runs_box of Timestral #25: the context 8,192, and 32,768 at 80k only).", "",
              f"| Context | This run at {k}k | " + " | ".join(n for n, _ in refs) + " |",
