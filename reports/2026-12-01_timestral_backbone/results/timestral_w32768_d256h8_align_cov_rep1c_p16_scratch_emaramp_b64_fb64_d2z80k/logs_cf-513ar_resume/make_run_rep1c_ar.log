@@ -1,0 +1,9 @@
+== /home/jupyter/cf_runs/cf-513/box_train/timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k: follow_heads.sh head_lookahead.py oom_guard.sh run.env run.sh score.env score_one.sh stop_at.sh stop_next_save.sh supervise.sh train_lookahead.py
+== the FLAGS check: the box FLAGS against the elisa run (/home/jupyter/cf_runs/cf-513/elisa_train/timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k/run.env)
+--data-root: ref run (absent), new run /workspace/gift: allowed
+23 flags equal; PASS: the differences are only in --data-root, --run-name
+== run.sh against run.sh of run C
+12a13,14
+> # cf-513ar (run_box_ar_brief.md): the allocator setting of the trainer of [C] + L_rep, for the trainer only.
+> [ -n "${TRAIN_ALLOC_CONF:-}" ] && export PYTORCH_CUDA_ALLOC_CONF=$TRAIN_ALLOC_CONF
+== make_run_rep1c_ar: end

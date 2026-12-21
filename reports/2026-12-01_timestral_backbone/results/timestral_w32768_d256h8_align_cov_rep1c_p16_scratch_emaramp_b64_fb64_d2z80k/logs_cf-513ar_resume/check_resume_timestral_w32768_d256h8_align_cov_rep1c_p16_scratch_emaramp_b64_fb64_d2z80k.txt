@@ -1,0 +1,9 @@
+save /workspace/cf513/timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k/checkpoints/timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_25k.pth: step 25000, real rows 1325000, synthetic rows 150000, init_from None
+  schedule: the save linear, the command linear
+  steps: the save 80000, the command 80000
+  lr: the save 0.001, the command 0.001
+  warmup: the save 10000, the command 10000
+check_resume: the save is accepted
+the model of the command loads the weights of the save (strict, 17,285,195 parameters), and its AdamW loads the optimizer state (117 states)
+the new stream position (seed_position): 1,325,000 real windows read before; data root /workspace/gift
+PASS
