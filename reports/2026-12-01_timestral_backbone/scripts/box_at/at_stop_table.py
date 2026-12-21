@@ -42,7 +42,7 @@ RUNS = {
                            f"{SPHERE}; the flags of [C] + L_rep `{REP}` with `--data-root /workspace/gift --latent-sphere true`; "
                            "the trainer on cf-513as", [("[C] + L_rep (no sphere)", REP, TWIN_SHA)]),
     "s64": (S64, "f2c21236", f"[S64] = the recipe of run C at a small size: {SMALL.format(w=64, h=4)}, L_rep weight 0; {SPHERE}; "
-                             "the trainer on elisa GPU 0 (the Hub stream)", [C_REF]),
+                             "the trainer on elisa GPU 0 (the Hub stream){after}", [C_REF]),
     "s128": (S128, "f2c21236", f"[S128] = the recipe of run C at a small size: {SMALL.format(w=128, h=8)}, L_rep weight 0; "
                                f"{SPHERE}; the trainer on elisa", [C_REF]),
     "blue": (BLUE, "f2c21236", f"blue with the latent sphere: {SHAPE}; the flags of run C `{C}` with {BLUE_LOSS} and "
@@ -107,6 +107,8 @@ def main():
     a = p.parse_args()
     k = a.k
     run, sha, text, twins = RUNS[a.which]
+    # [S64]: the trainer moved to cf-513ar at 16:0x UTC (a resume from its 20k pair, the order of the orchestrator).
+    text = text.replace("{after}", "" if k <= 20 else " to its 20k save, then on cf-513ar (a resume from the 20k pair)")
     me = {c: ours(run, LABELS[c], k, sha) for c in LABELS}
     if any(v is None for v in me.values()):
         raise SystemExit(f"{run} {k}k: not all {len(LABELS)} scores are on elisa")

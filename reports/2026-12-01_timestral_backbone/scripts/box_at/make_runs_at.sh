@@ -81,11 +81,12 @@ make "$S64" "$CF/elisa_train/$S64/run.env" "10 20 40 60 80" "# cf#513, 2026-12-2
 make "$BLUE" "$CF/box_train/$BLUE/run.env" "10 20 40 60" "# cf#513, 2026-12-21: blue = run C with the loss of blue, the latent sphere (trainer on cf-513ar). run_box_at_heads_brief.md: its stops 10k to 60k here."
 make "$ORANGE" "$CF/box_train/$ORANGE/run.env" "10 20 40 60" "# cf#513, 2026-12-21: orange = blue with matched negatives and no representation pair, the latent sphere (trainer on cf-513ar).
 # run_box_at_heads_brief.md: its stops 10k to 60k here."
-if [ -s "$CF/elisa_train/$S128/run.env" ]; then
-  make "$S128" "$CF/elisa_train/$S128/run.env" "10 20 40 60 80" "# cf#513, 2026-12-21: [S128] = the recipe of run C at width 128 (8 heads of 16), 3 + 3 layers, the latent sphere (trainer on elisa).
+S128_ENV=$CF/elisa_train/$S128/run.env; [ -s "$S128_ENV" ] || S128_ENV=$CF/box_train/$S128/run.env   # elisa, or a box
+if [ -s "$S128_ENV" ]; then
+  make "$S128" "$S128_ENV" "10 20 40 60 80" "# cf#513, 2026-12-21: [S128] = the recipe of run C at width 128 (8 heads of 16), 3 + 3 layers, the latent sphere (trainer on elisa).
 # run_box_at_heads_brief.md: all 5 stops here."
 else
-  echo "== $S128: no run.env in elisa_train yet: no folder"
+  echo "== $S128: no run.env in elisa_train or box_train yet: no folder"
 fi
 echo "== the scripts against those of the folder of [E] (cf-513as) and of [C] + L_rep (cf-513ar):"
 md5sum "$T"/follow_heads.sh "$T"/score_one.sh "$CF/box_train/$REP/head_lookahead.py" "$D"/*/follow_heads.sh "$D"/*/score_one.sh "$D"/*/head_lookahead.py | awk '{print $1}' | sort | uniq -c

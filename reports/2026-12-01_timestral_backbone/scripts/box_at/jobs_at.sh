@@ -10,10 +10,10 @@
 #   - ORDER: "<run>:<k> ..." in the order of the brief (the user, through the orchestrator): first the order 1 of the
 #     orchestrator (14:2x UTC: the 20k stop of [C] + L_rep), then 1. [E] and [E+Lrep] 10k to 60k ([E] first at the same step),
 #     2. [S64] and [S128] 10k to 80k, 3. blue and orange 10k to 60k; in each part the lowest step first.
-#   - A free GPU walks ORDER and takes the job of the first stop that has one: a score of the stop when its head is done (a
-#     score takes 4 to 35 min, a head about 1.75 h), else its head when its save pair is in S3 (s3_pairs_at.py: one listing
-#     of S3 each minute). The brief: "A free GPU takes the next stop by this order". The user (through the orchestrator, 14:2x
-#     UTC): "no idle GPU".
+#   - A free GPU takes (1) a score of a stop whose head is done, by ORDER: the brief, "Each stop: train_head.py [...], then 3
+#     scores", thus a started stop ends first (a score takes 4 to 35 min, a head 0.6 to 1.8 h); (2) the head of the first stop
+#     of ORDER whose save pair is in S3 (s3_pairs_at.py: one listing of S3 each minute). The brief: "A free GPU takes the next
+#     stop by this order". The user (through the orchestrator, 14:2x UTC): "no idle GPU".
 #   - The source of the data of a head: the local copy (HEAD_DATA=local, the HEAD_FLAGS of run C) when logs/READY_cf-513at
 #     exists, else the Hub stream (HEAD_DATA=hub: no --data-root, 4 chunks in flight; the order of the orchestrator, 14:2x UTC).
 #   - Before the first head of each run (the brief): box/first_head_check.py with the head code of the run: the save loads with
@@ -147,20 +147,20 @@ pull_scores() {  # the puller of the scores of each done head, once
     PULLED[$x]=1; log "the puller of the scores of ${SHORT[$run]} ${k}k (score code ${SSHA[$run]})"
   done
 }
-pick() {  # GPU $1 is free: one walk of ORDER (the order of the brief); the first stop with a job takes the GPU: a score of its
-  # labels when its head is done, else its head when its save pair is in S3. Thus a stop of a higher part of the order goes
-  # first, and in one part a started stop gets its scores before the head of a later stop.
+pick() {  # GPU $1 is free: (1) a score of a stop whose head is done, by ORDER (a stop is its head, then its 3 scores: a started
+  # stop ends first); (2) the head of the first stop of ORDER whose save pair is in S3
   local g=$1 x run k c
   for x in "${ORDER[@]}"; do
     run=${x%:*}; k=${x#*:}
-    if [ -n "${HEADDONE[$x]:-}" ]; then
-      for c in ${LABS[$run]}; do
-        [ -n "${SCORED[$run:$k:$c]:-}" ] && continue
-        start_score "$g" "$run" "$k" "$c" && return 0
-      done
-      continue
-    fi
-    [ -z "${STARTED[$x]:-}" ] && [ -z "${HELD[$run]:-}" ] && [ -n "${S3HAS[$x]:-}" ] || continue
+    [ -n "${HEADDONE[$x]:-}" ] || continue
+    for c in ${LABS[$run]}; do
+      [ -n "${SCORED[$run:$k:$c]:-}" ] && continue
+      start_score "$g" "$run" "$k" "$c" && return 0
+    done
+  done
+  for x in "${ORDER[@]}"; do
+    run=${x%:*}; k=${x#*:}
+    [ -z "${STARTED[$x]:-}" ] && [ -z "${HEADDONE[$x]:-}" ] && [ -z "${HELD[$run]:-}" ] && [ -n "${S3HAS[$x]:-}" ] || continue
     claim "$run" "$k" || { other_box "$run" "$k"; return 1; }
     start_head "$g" "$run" "$k" && return 0
     release "$run" "$k"

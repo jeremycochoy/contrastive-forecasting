@@ -27,3 +27,20 @@ cf-513at (vast 67136907, offer 59349541, machine 147565 (the host of cf-513aq), 
              the Hub stream with 4 chunks in flight): 0.85 steps/s near step 300 (GPU use 41 %: the copy takes most of the
              Hub link), peak 29,040 MiB.
   14:28-14:31  the run folders of the 6 runs on the box (make_runs_at.sh); the dispatcher jobs_at.sh starts.
+  14:41:38   the copy ended (925 GB in 31 min, 437 MB/s in the mean). 14:44:13: check_local_copy.py: 6,370 of 6,370 files with the
+             size and the sha256 of the Hub (2.2 min, 16 workers).
+  14:44:18   READY (COPY DONE): the first 3 batches of the head stream from the local copy have the md5 of the Hub stream.
+  14:46      the order of the orchestrator: the Hub answers 429 (Too Many Requests) on the token of this box and of the elisa trainer
+             of [S64]. The head log of the Hub try has 682 lines with 429 (a read needed up to 7 of 20 tries; the stream reads a
+             failed range again and skips no chunk). The [C] + L_rep 20k head stopped at step about 1,300 (kill by PID); its files
+             are in heads/killed_20k_hub/ and logs/killed_20k_hub/ on the box.
+  14:47:26   the [C] + L_rep 20k head starts again from step 0 on GPU 0 with --data-root /workspace/gift (the local copy). From
+             then on, no job of this box reads the Hub (0 TCP connections to port 443 at 14:48).
+  15:05:02   [S64] 10k: the pair from S3 (md5 = S3 ETag), the check before the first head PASS (key and buffer
+             transformer.latent_sphere = 1, sphere true in the config), the head on GPU 1 (local copy): 6.51 steps/s, peak 24,834
+             MiB. The head ends at 15:45:45.
+  15:54-15:58  the [S64] 10k scores of 32,768 and 8,192 fail in their summary step, each after 3 tries: score.py of f2c21236 reads
+             paper/data/gift_eval/seasonal_naive.csv, and $CF/code_f2c21236 (the source of the box copy) has had no paper/ since
+             13:58 UTC. 16:02: paper/ from runner/box_as/code_f2c21236 (its 66 files = git f2c21236) to the box, .pytest_cache/
+             removed: the box tree md5 is 867b1101..., the same as the cf-513as copy. The score of 1,024 (running then) passes.
+             16:03: the dispatcher starts again and runs the 2 failed scores again.
