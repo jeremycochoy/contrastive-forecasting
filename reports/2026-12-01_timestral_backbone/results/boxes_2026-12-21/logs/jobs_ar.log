@@ -53,3 +53,7 @@ tail: cannot open '/workspace/cf513/timestral_w32768_d256h8_align_cov_rep1c_p16_
 2026-12-21T16:08:39Z jobs_ar (cf-513ar): GPU 3: score C+L_rep 10k ts_c1024 (score code e2c14843)
 2026-12-21T16:18:07Z jobs_ar (cf-513ar): GPU 3: score C+L_rep 10k ts_c1024: ok
 2026-12-21T16:18:10Z jobs_ar (cf-513ar): timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k 40k on GPU 3: timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_r2_40k.pth md5 e1eed32b4facb22bc726790f0427a780 = its S3 ETag
+2026-12-21T16:24:23Z jobs_ar (cf-513ar): EVENT HEAD START C+L_rep 40k on cf-513ar GPU 3: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.41 steps/s (steps 271 to 500 of the CSV, 95 s);peak GPU memory to step 500: 29053 of 32607 MiB; to now (758 steps): 29053 MiB; GPU use mean 83.2 % to step 500
+2026-12-21T18:00:14Z jobs_ar (cf-513ar): EVENT HEAD END C+L_rep 40k on GPU 3: [ 15000] loss=0.1143  lr=3.57e-08  2.47 steps/s  ETA 0.0h
+2026-12-21T18:00:14Z jobs_ar (cf-513ar): GPU 3: score C+L_rep 40k ts (score code e2c14843)
+2026-12-21T18:00:14Z jobs_ar (cf-513ar): the puller of the scores of C+L_rep 40k (score code e2c14843)

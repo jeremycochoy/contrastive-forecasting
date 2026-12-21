@@ -1,7 +1,7 @@
 """cf#513, 2026-12-21: logs_to_s3_aq.py of w32k_fb32 for cf-513ar (blue and orange, run_box_ar_brief.md). The text of
 logs_to_s3_aq.py: logs_to_s3_ap.py for cf-513aq (the fb32 run). Changes for cf-513ar: each losses CSV of the run on the box
 (<run>_losses.csv, and <run>_r<n>_losses.csv of a resume), and the folder logs_cf-513ar/ in place of logs/ for [C] + L_rep
-(its elisa logs, to the 25k save, go to logs/ with end_s3_rep1c.py of runner 2: the same names, thus another folder). The text of logs_to_s3_ap.py: logs_to_s3.py for cf-513ap (R32). The losses CSV and the logs of the trainer of a run to S3, as the 8k EMA-ramp runs have them
+and S64 with the sphere (their elisa logs go to logs/ with the scripts of runner 2: the same names, thus another folder). The text of logs_to_s3_ap.py: logs_to_s3.py for cf-513ap (R32). The losses CSV and the logs of the trainer of a run to S3, as the 8k EMA-ramp runs have them
 (s3://model.artifacts/manual/cf_runs/cf-513/<run>/logs/): <run>_losses.csv, train.log, supervise.log and stop_at.log. The box
 sends each file in one PUT (a presigned URL on the input of curl, never on a command line or in a log), so the S3 ETag is the
 md5 of the file: the script checks it against the md5 of the box file. A key that holds an object with that md5 stays.
@@ -28,7 +28,7 @@ def main():
     box = S.Box(BOX, PORT)
     bad = 0
     for run in sys.argv[1:]:
-        folder = "logs_cf-513ar" if "_align_cov_rep1c_" in run else "logs"
+        folder = "logs_cf-513ar" if ("_align_cov_rep1c_" in run or "_d64h4_l3_" in run) else "logs"   # the resumed runs of elisa
         names = box.run(f"ls {shlex.quote(f'{H}/{run}/checkpoints')}").stdout.split()
         csvs = [f"{H}/{run}/checkpoints/{n}" for n in sorted(names)
                 if re.fullmatch(re.escape(run) + r"(?:_r\d+)?_losses\.csv", n)]

@@ -60,3 +60,7 @@ cf-513ar (vast 67124392, offer 44031034, machine 55639, 4x RTX 5090, 32,607 MiB 
   16:06      code_f2c21236 on the box: paper/ of git f2c21236 added (score.py reads paper/data/gift_eval/seasonal_naive.csv),
              .pytest_cache removed: tree md5 867b1101..., the snapshot of the orchestrator. No sphere score ran before.
   16:18:10   the head of [C] + L_rep at 40k on GPU 3.
+  17:58:49   S64 ended at step 80,000 (stop_at.sh after the 80k save; the median rate 8.88 steps/s). 17:59:20: the 80k pair and the
+             2 final files in S3. Its logs in S3 under <S64>/logs_cf-513ar/ (4 of 4 with ETag = md5). The S3 complete check:
+             COMPLETE (19 of 19 files). Blue with the sphere returns to 3.11 to 3.13 steps/s.
+  17:5x      the head box cf-513at completed the 20k stop of [C] + L_rep (its commit c6abd39f); its rows in scores.csv.
