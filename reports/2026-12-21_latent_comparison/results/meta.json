@@ -134,6 +134,40 @@
     "search_folds": 3,
     "code": "5d44c4f3bbc363498ec1988169e5e59988079f86",
     "seconds": 743
+   },
+   "baseline": {
+    "k": 10,
+    "c_grids": {
+     "lda": null,
+     "logistic": [
+      0.001,
+      0.01,
+      0.1,
+      1.0,
+      10.0
+     ],
+     "linear_svm": [
+      0.001,
+      0.01,
+      0.1,
+      1.0,
+      10.0
+     ],
+     "rbf_svm": [
+      0.001,
+      0.01,
+      0.1,
+      1.0,
+      10.0,
+      100.0,
+      1000.0
+     ],
+     "knn": null
+    },
+    "search_folds": 3,
+    "feature": "frequency",
+    "code": "70e6e5f1a8fe1b6a23f6d82bbc10b7177d502ca6",
+    "seconds": 34
    }
   }
  }
