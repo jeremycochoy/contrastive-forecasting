@@ -1,0 +1,1 @@
+2026-12-21T13:43:52Z jobs: start: timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k, order 80 10 20 40 60, labels ts ts_c8192 ts_c1024 (score code e2c14843), GPU 0; wait for the end of the trainer

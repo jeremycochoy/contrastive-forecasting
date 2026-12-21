@@ -1,0 +1,2 @@
+2026-12-21T13:55:34Z stop_after_save (S64): wait for the whole 5k pair: timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_5k.pth and timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_5k_optimizer.pth
+2026-12-21T14:00:31Z stop_after_save (S64): cancelled by runner 2 (SIGTERM to 376047): the order of the orchestrator (about 14:00 UTC): stop S64 now, delete its checkpoints

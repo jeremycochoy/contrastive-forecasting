@@ -1,0 +1,9 @@
+2026-12-21T14:01:02Z the order of the orchestrator (about 14:00 UTC; the user, 13:58 UTC: do not keep the checkpoints of the wrong runs): delete the checkpoint files of the no-sphere S64 on elisa and in S3; keep its logs and its losses CSV
+2026-12-21T14:01:02Z elisa: delete timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_0k_optimizer.pth (3045371 bytes, md5 b44f0f7a473401271444fdc5bea15deb)
+2026-12-21T14:01:02Z elisa: delete timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_0k.pth (2286515 bytes, md5 3afdc680879e2322f072fcc27a47f1fc)
+2026-12-21T14:01:02Z elisa: delete timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_1k_optimizer.pth (3045371 bytes, md5 b6e9a6c5306ba4f03162a739b497b1d2)
+2026-12-21T14:01:02Z elisa: delete timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_1k.pth (2286515 bytes, md5 d77a8e20eca601f1fbb56ab48a35c07f)
+2026-12-21T14:01:03Z S3: delete manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_0k.pth (2286515 bytes, ETag 3afdc680879e2322f072fcc27a47f1fc)
+2026-12-21T14:01:03Z S3: delete manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_1k.pth (2286515 bytes, ETag d77a8e20eca601f1fbb56ab48a35c07f)
+2026-12-21T14:01:03Z S3: delete manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_1k_optimizer.pth (3045371 bytes, ETag b6e9a6c5306ba4f03162a739b497b1d2)
+2026-12-21T14:01:04Z S3: 0 objects left under timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/

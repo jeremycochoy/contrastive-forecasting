@@ -10,7 +10,7 @@ MSG=${1:?}; CF=/home/jupyter/cf_runs/cf-513; W=$CF/w32k_small; R=$CF/runner/wt_s
 mkdir -p "$R/$P/scripts/w32k_small"
 cp -p "$W"/*.sh "$W"/*.py "$R/$P/scripts/w32k_small/"
 paths=("$P/scripts/w32k_small")
-for TAG in S64 S128; do
+for TAG in S64 S128 S64S S128S; do
   source "$W/small_env.sh"
   [ -d "$R/$P/results/$RUN" ] || continue
   mkdir -p "$R/$P/results/$RUN/run_folder"

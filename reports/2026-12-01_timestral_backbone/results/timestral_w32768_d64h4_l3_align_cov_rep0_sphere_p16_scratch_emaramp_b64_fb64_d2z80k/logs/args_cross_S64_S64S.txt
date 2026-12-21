@@ -1,0 +1,3 @@
+  latent_sphere: A false, B true
+  run_name: A timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k, B timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k
+  66 args equal, 2 differ

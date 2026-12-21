@@ -1,0 +1,11 @@
+The stop of timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k (S64, no sphere, cf#513) on elisa GPU 0, 2026-12-21
+
+The orders: the user (about 13:5x UTC, through the orchestrator): the new runs train with the latent sphere. The user
+  (13:58 UTC): start the sphere runs as early as possible, and do not keep the checkpoints of the wrong runs.
+The stop: runner 2 stopped supervise.sh, stop_at.sh and elisa_jobs.sh, then the trainer at 14:00:33 UTC (SIGTERM, each PID
+  checked by its command and its cwd). The last step of the losses CSV: 2872. No head and no score: this run gets none.
+The checkpoints: the 4 files on elisa (0k and 1k, each with its optimizer file) and the 3 objects in S3 are deleted
+  (logs/delete_S64_checkpoints.log: each name, size and md5). Its logs and its losses CSV stay: logs/ and the losses CSV in gzip.
+Chunk redraws of the stream: none.
+The sphere run of the same size: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (S64S),
+  from step 0 on the sphere commit f2c21236.
