@@ -30,12 +30,17 @@ numbers that nobody wants.
 
 The Timestral backbone has the latent sphere by default after the code e2c14843. The recipes with
 --latent-sphere false have the numbers of the code before. The recipe timestral_run_c has the FLAGS of
-run C of #513 at the size of SMALL, and its numbers come from the code of run C (e2c14843).
+run C of #513 at the size of SMALL, with the rate 3e-2. Its numbers come from the code of run C (e2c14843).
 
-The recipe timestral_run_c_sphere is run C with the sphere, and its numbers come from the code of the
-sphere runs (f2c21236). In 3 steps from init, the RMSNorm scale before the sphere moves 1.7e-3 or less
-from 1: h and f stay near the sphere. Thus the sphere moves the numbers of run C by less than a relative
-3e-5, below the tolerance. This recipe does not find a missing sphere, but tests/test_sphere.py does.
+The recipe timestral_run_c_sphere is the same recipe with the sphere. Its numbers come from the code of the
+sphere runs (f2c21236). At init, the RMSNorm before the sphere gives the norm sqrt(width), thus the sphere
+changes no number of step 1. At the rate 1e-3 of run C, the sphere moves each number by 2.9e-5 or less, below
+the tolerance. The rate 3e-2 moves the RMSNorm scales a maximum of 5e-2 from 1 in 3 steps. Then the sphere
+moves the loss and sigreg_h by more than the tolerance (a maximum of 1.6e-3).
+
+test_sphere_moves_run_c checks that the sphere moves a number of run C by more than the tolerance. The ATen
+kernels with no vector instructions (ATEN_CPU_CAPABILITY=default) move a number of the 2 recipes by 4.2e-6 or
+less.
 """
 import csv
 import json
@@ -70,10 +75,11 @@ OLD_DEFAULTS = ["--dropkey", "0.7", "--time-scale-embedding", "learned"]
 NO_SPHERE = ["--latent-sphere", "false"]   # the Timestral backbone before the sphere was its default
 SPHERE = ["--latent-sphere", "true"]   # the default of --arch timestral from the code f2c21236
 # The FLAGS of run C (window 32,768, width 256), with a window of 256 values (16 patches) and the model of SMALL. The
-# batch of 64 rows keeps the synthetic rows of run C: 2 forked ARMA, 4 composite and 5 crossfade rows.
+# batch of 64 rows keeps the synthetic rows of run C: 2 forked ARMA, 4 composite and 5 crossfade rows. The rate 3e-2
+# (run C: 1e-3) moves the RMSNorm scales before the sphere, thus the sphere moves the numbers (test_sphere_moves_run_c).
 RUN_C = ["--arch", "timestral", "--query-tokens", "--covariates", "--rep-weight", "0", "--ema-schedule", "ramp",
          "--schedule", "linear", "--heads", "8", "--late-queries", "off", "--window", "256", "--batch-size", "64",
-         "--arma-ratio", "0.03125", "--composite-ratio", "0.0625", "--crossfade-ratio", "0.078125"]
+         "--arma-ratio", "0.03125", "--composite-ratio", "0.0625", "--crossfade-ratio", "0.078125", "--lr", "3e-2"]
 RECIPES = {"align": ROWS + EMA + OLD_DEFAULTS, "contrastive": ["--loss", "contrastive"] + ROWS + EMA + OLD_DEFAULTS,
            # the paper mix: 2 real rows, 1 forked ARMA row and the 3 rows of 1 triplet
            "values": ["--loss", "values", "--mix", "paper", "--arma-ratio", "0.25", "--horizons", "2",
@@ -129,6 +135,14 @@ def test_numbers(recipe, trained):
     # A loss term at 0 is a step with no target: such numbers would test less.
     assert all(float(e[k]) for e in NUMBERS[recipe] for k in e if k.startswith(("l_", "val_err", "sigreg")))
     check(trained(recipe) / "t_losses.csv", NUMBERS[recipe])
+
+
+def test_sphere_moves_run_c():
+    """The only difference between the 2 recipes of run C is the sphere, and the sphere moves a number of
+    numbers.json by more than the tolerance. Thus test_numbers[timestral_run_c_sphere] finds a missing sphere."""
+    assert RECIPES["timestral_run_c"] == RUN_C + NO_SPHERE and RECIPES["timestral_run_c_sphere"] == RUN_C + SPHERE
+    pairs = zip(NUMBERS["timestral_run_c"], NUMBERS["timestral_run_c_sphere"])
+    assert not all(close(a[k], b[k]) for a, b in pairs for k in a)
 
 
 @pytest.mark.parametrize("head", HEADS)
