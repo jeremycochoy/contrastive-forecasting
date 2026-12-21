@@ -6,8 +6,9 @@
 #                     to plots/. A latents folder that exists is complete (extract.py writes it in one step): then the
 #                     run starts at the measures. Give a new LATENTS after a change of the extraction.
 #   PARTS="similarity rotation" run.sh
-#                     only these parts of analyse.py (default: quality similarity rotation). The JSON files of the
-#                     other parts stay in results/. They must come from the same latents: analyse.py reads meta.json.
+#                     only these parts of analyse.py (default: quality similarity rotation baseline). The JSON files
+#                     of the other parts stay in results/. They must come from the same latents: analyse.py reads
+#                     meta.json.
 #   run.sh --smoke    2 configurations and 16 windows, L_align + L_rep at step 60k. Everything goes to the new folder
 #                     $SMOKE (default: $RUN/smoke_<date>_<time>).
 #
@@ -15,7 +16,8 @@
 # 15 minutes and 2,000 MiB needs no booking, only room (Tonk concept gpu-booking). The measured cost: the 12,243
 # windows of the 5 models in 330 s, 883 MiB at the peak of torch. The measures and the figures run on the CPU, about
 # 50 minutes on a loaded elisa: the 25 probes in JOBS processes (one model: 1,100 s of CPU, the dataset label 520 s),
-# then the 200 rotation fits in one process (6 s each, most of it the folds of the ridge alpha).
+# then the 200 rotation fits in one process (6 s each, most of it the folds of the ridge alpha), then the frequency
+# baseline (35 s). The figures: about 40 s.
 set -euo pipefail
 
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -68,7 +70,7 @@ else
   echo "GPU $GPU, L_align + L_rep at step $STEP -> $LATENTS"
   CUDA_VISIBLE_DEVICES=$GPU $PY "$HERE/scripts/extract.py" --out "$LATENTS" --rep-step "$STEP" "${SAMPLE[@]}"
 fi
-read -ra PART_LIST <<< "${PARTS:-quality similarity rotation}"
+read -ra PART_LIST <<< "${PARTS:-quality similarity rotation baseline}"
 CUDA_VISIBLE_DEVICES= $PY "$HERE/scripts/analyse.py" --latents "$LATENTS" --out "$RESULTS" --jobs "${JOBS:-5}" \
   --parts "${PART_LIST[@]}"
 CUDA_VISIBLE_DEVICES= $PY "$HERE/scripts/plots.py" --latents "$LATENTS" --results "$RESULTS" --out "$PLOTS"

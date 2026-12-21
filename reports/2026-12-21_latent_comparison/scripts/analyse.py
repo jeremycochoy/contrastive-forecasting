@@ -1,7 +1,7 @@
 """The measures of issue #525 on the latents of extract.py (latent_metrics.py).
 
     python3 analyse.py --latents <folder> --out <results folder> [--jobs 5] [--draws 200] [--seeds 5]
-                       [--parts quality similarity rotation]
+                       [--parts quality similarity rotation baseline]
 
 The latent of a model is its last state: h for the cf runs, the out_norm state for the 2 Timestral models. A group
 of windows: a series with the copies of its windows in other series (latent_metrics.linked_groups). The splits, the
@@ -15,6 +15,7 @@ and meta.json:
   chance level. Then the layer x layer CKA map of each pair of models, and of each model with itself.
 - rotation.json: for each pair in both directions and each normalization, the scores of the 3 maps of rotation_fit, the
   mean and the standard deviation over the seeds of the split, and the alpha of the ridge map of each seed.
+- baseline.json: the 5 probes of HELD_OUT on the one-hot code of the frequency alone, no latent (baseline).
 - meta.json: the meta.json of the latents, the counts of the windows and of the groups, and the record of each part:
   its settings, the git commit of the code and its time in seconds.
 
@@ -30,6 +31,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 from joblib import Parallel, delayed
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -48,7 +50,7 @@ FREQUENCY_GROUPS = {"10S": "10S", "5T": "5T, 10T, 15T", "10T": "5T, 10T, 15T", "
                     "D": "D", "W": "W", "M": "M", "Q": "Q, A", "A": "Q, A"}
 K = 10        # the neighbours of the kNN probe and of the mutual kNN alignment
 PAIRS = list(itertools.combinations(models.MODELS, 2))
-PARTS = ("quality", "similarity", "rotation")   # the parts of the analysis: one JSON file each
+PARTS = ("quality", "similarity", "rotation", "baseline")   # the parts of the analysis: one JSON file each
 
 
 def parse_args(argv=None):
@@ -187,13 +189,23 @@ def rotation(states, labels, seeds):
     return out
 
 
+def baseline(labels):
+    """The probes of HELD_OUT on the one-hot code of the frequency alone, no latent. It calls probe: thus the split, the
+    C search and the probes are those of quality.json. A latent that scores no higher shows no more of the domain than
+    its frequency (10S, Q and A each occur in one domain only). columns: the frequencies of the code."""
+    code = pd.get_dummies(labels["frequency"], dtype=float)
+    return {"label": HELD_OUT, "feature": "frequency", "columns": [str(c) for c in code.columns],
+            **probe("the frequency alone", code.to_numpy(), labels, HELD_OUT)}
+
+
 def part_settings(part, args):
     """The settings of a part of PARTS, for its record in meta.json."""
-    return {"quality": {"k": K, "c_grids": {name: grid for name, (_, grid) in LM.PROBES.items()},
-                        "search_folds": LM.SEARCH_FOLDS},
+    probes = {"k": K, "c_grids": {name: grid for name, (_, grid) in LM.PROBES.items()}, "search_folds": LM.SEARCH_FOLDS}
+    return {"quality": probes,
             "similarity": {"k": K, "draws": args.draws},
             "rotation": {"seeds": args.seeds, "test_share": 0.2, "ridge_alphas": LM.RIDGE_ALPHAS.tolist(),
-                         "search_folds": LM.SEARCH_FOLDS}}[part]
+                         "search_folds": LM.SEARCH_FOLDS},
+            "baseline": {**probes, "feature": "frequency"}}[part]
 
 
 def kept_records(out, parts, latents_meta):
@@ -222,7 +234,8 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     compute = {"quality": lambda: quality(states, labels, args.jobs),
                "similarity": lambda: similarity(states, labels, args.draws),
-               "rotation": lambda: rotation(states, labels, args.seeds)}
+               "rotation": lambda: rotation(states, labels, args.seeds),
+               "baseline": lambda: baseline(labels)}
     code = subprocess.run(["git", "-C", str(models.ROOT), "rev-parse", "HEAD"], capture_output=True, text=True)
     analysis = {"windows": len(labels), "groups": int(labels["group"].nunique())}
     for part in (p for p in PARTS if p in args.parts):   # after each part, meta.json holds the records of the files
