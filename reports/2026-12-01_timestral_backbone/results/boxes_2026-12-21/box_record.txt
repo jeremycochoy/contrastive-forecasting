@@ -71,3 +71,17 @@ cf-513ar (vast 67124392, offer 44031034, machine 55639, 4x RTX 5090, 32,607 MiB 
              pair and the 2 final files in S3. Its box logs in S3 under <run>/logs_cf-513ar/ (4 of 4 with ETag = md5). The S3
              complete check: COMPLETE (23 of 23 files).
   18:34:41   the head of [C] + L_rep at 80k on GPU 2 (2.41 steps/s, peak 29,053 MiB), first: GPU 2 waited for the 80k pair in S3.
+  18:57:18   the head of [C] + L_rep at 60k on GPU 3. 18:58:16: the 40k stop complete.
+  19:5x-20:0x  the orchestrator: S128 and the S64 heads go to the new box cf-513au (the S128 waiter of cf-513ar stopped, no hold
+             written). The order of the user (20:0x UTC): "Once you don't need the box anymore, you turn it off. Make sure you keep all
+             the gpus busy duing usefull work, so that we don't endup paying double for the same compute." The 4 boxes share one head
+             queue with claims (head_claims/README.md). cf-513ar claimed its stops of [C] + L_rep (10k, 40k, 60k, 80k).
+  20:18:15   the head of [C] + L_rep at 80k ended (loss 0.1101). 20:19:51: the dispatcher jobs_ar_v10.sh (the shared claims).
+  20:40:19   the head of [C] + L_rep at 60k ended (loss 0.1120). 21:03:40: the 80k stop complete. 21:33:50: the 60k stop complete:
+             the 5 stops of [C] + L_rep are complete (20k on cf-513at).
+  21:22      the shared queue: E 40k on GPU 3 (claimed, pair from S3). 21:33: E 60k on GPU 2.
+  22:15:16   orange with the sphere ended at step 80,000 (exit code 0, the median rate 2.77 steps/s). 22:23:45: blue with the sphere
+             ended at step 80,000 (exit code 0, 3.11 steps/s). For each: the 80k pair, the final files and the logs in S3, the S3
+             complete check COMPLETE (25 of 25 files), end_record.txt.
+  22:19      the dispatcher jobs_ar_v11.sh (the next item at once after a claim of another box). S64 20k on GPU 1 (6.51 steps/s), 22:26:
+             S128 20k on GPU 0 (pair from S3). No trainer runs on cf-513ar from 22:24 UTC.
