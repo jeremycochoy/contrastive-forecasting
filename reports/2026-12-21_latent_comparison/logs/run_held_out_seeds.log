@@ -1,0 +1,66 @@
+2026-12-21T22:41:14Z commit 23b51323: analyse.py --parts held_out_seeds, the command of run.sh
+probes of Timestral, our run, seed 0, domain, held-out datasets: 462 s
+probes of L_align + L_rep 8+8, seed 0, domain, held-out datasets: 482 s
+probes of Timestral-5M, released, seed 0, domain, held-out datasets: 492 s
+probes of L_align, seed 0, domain, held-out datasets: 592 s
+probes of L_align + L_rep, seed 0, domain, held-out datasets: 609 s
+probes of the frequency alone, seed 0, domain, held-out datasets: 174 s
+probes of Timestral-5M, released, seed 1, domain, held-out datasets: 172 s
+probes of L_align + L_rep 8+8, seed 1, domain, held-out datasets: 216 s
+probes of Timestral, our run, seed 1, domain, held-out datasets: 214 s
+probes of L_align, seed 1, domain, held-out datasets: 340 s
+probes of L_align + L_rep, seed 1, domain, held-out datasets: 358 s
+probes of the frequency alone, seed 1, domain, held-out datasets: 75 s
+probes of L_align + L_rep 8+8, seed 2, domain, held-out datasets: 172 s
+probes of Timestral, our run, seed 2, domain, held-out datasets: 169 s
+probes of the frequency alone, seed 2, domain, held-out datasets: 58 s
+probes of Timestral-5M, released, seed 2, domain, held-out datasets: 210 s
+probes of L_align + L_rep, seed 2, domain, held-out datasets: 371 s
+probes of L_align, seed 2, domain, held-out datasets: 392 s
+probes of L_align + L_rep 8+8, seed 3, domain, held-out datasets: 365 s
+probes of L_align, seed 3, domain, held-out datasets: 574 s
+probes of Timestral, our run, seed 3, domain, held-out datasets: 417 s
+probes of the frequency alone, seed 3, domain, held-out datasets: 174 s
+probes of L_align + L_rep, seed 3, domain, held-out datasets: 603 s
+probes of Timestral-5M, released, seed 3, domain, held-out datasets: 509 s
+probes of L_align + L_rep 8+8, seed 4, domain, held-out datasets: 208 s
+probes of Timestral, our run, seed 4, domain, held-out datasets: 220 s
+probes of L_align + L_rep, seed 4, domain, held-out datasets: 285 s
+probes of Timestral-5M, released, seed 4, domain, held-out datasets: 195 s
+probes of L_align, seed 4, domain, held-out datasets: 313 s
+probes of the frequency alone, seed 4, domain, held-out datasets: 86 s
+probes of L_align + L_rep 8+8, seed 5, domain, held-out datasets: 178 s
+probes of Timestral, our run, seed 5, domain, held-out datasets: 195 s
+probes of Timestral-5M, released, seed 5, domain, held-out datasets: 189 s
+probes of L_align + L_rep, seed 5, domain, held-out datasets: 240 s
+probes of the frequency alone, seed 5, domain, held-out datasets: 62 s
+probes of L_align, seed 5, domain, held-out datasets: 358 s
+probes of L_align + L_rep 8+8, seed 6, domain, held-out datasets: 177 s
+probes of L_align + L_rep, seed 6, domain, held-out datasets: 214 s
+probes of Timestral, our run, seed 6, domain, held-out datasets: 198 s
+probes of the frequency alone, seed 6, domain, held-out datasets: 78 s
+probes of L_align, seed 6, domain, held-out datasets: 319 s
+probes of Timestral-5M, released, seed 6, domain, held-out datasets: 269 s
+probes of L_align, seed 7, domain, held-out datasets: 240 s
+probes of L_align + L_rep 8+8, seed 7, domain, held-out datasets: 178 s
+probes of Timestral, our run, seed 7, domain, held-out datasets: 172 s
+probes of L_align + L_rep, seed 7, domain, held-out datasets: 252 s
+probes of the frequency alone, seed 7, domain, held-out datasets: 63 s
+probes of Timestral-5M, released, seed 7, domain, held-out datasets: 221 s
+probes of L_align + L_rep 8+8, seed 8, domain, held-out datasets: 352 s
+probes of Timestral, our run, seed 8, domain, held-out datasets: 328 s
+probes of L_align, seed 8, domain, held-out datasets: 442 s
+probes of the frequency alone, seed 8, domain, held-out datasets: 101 s
+probes of L_align + L_rep, seed 8, domain, held-out datasets: 464 s
+probes of Timestral-5M, released, seed 8, domain, held-out datasets: 360 s
+probes of Timestral, our run, seed 9, domain, held-out datasets: 299 s
+probes of L_align + L_rep 8+8, seed 9, domain, held-out datasets: 314 s
+probes of L_align, seed 9, domain, held-out datasets: 434 s
+probes of L_align + L_rep, seed 9, domain, held-out datasets: 421 s
+probes of the frequency alone, seed 9, domain, held-out datasets: 97 s
+probes of Timestral-5M, released, seed 9, domain, held-out datasets: 396 s
+12243 windows in 3533 s -> results
+2026-12-21T23:40:21Z exit 0
+2026-12-21T23:42:28Z commit 600ec680: plots.py, the command of run.sh
+figures -> plots
+2026-12-21T23:43:23Z exit 0

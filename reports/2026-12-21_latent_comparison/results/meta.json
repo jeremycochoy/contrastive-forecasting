@@ -168,6 +168,42 @@
     "feature": "frequency",
     "code": "70e6e5f1a8fe1b6a23f6d82bbc10b7177d502ca6",
     "seconds": 34
+   },
+   "held_out_seeds": {
+    "k": 10,
+    "c_grids": {
+     "lda": null,
+     "logistic": [
+      0.001,
+      0.01,
+      0.1,
+      1.0,
+      10.0
+     ],
+     "linear_svm": [
+      0.001,
+      0.01,
+      0.1,
+      1.0,
+      10.0
+     ],
+     "rbf_svm": [
+      0.001,
+      0.01,
+      0.1,
+      1.0,
+      10.0,
+      100.0,
+      1000.0
+     ],
+     "knn": null
+    },
+    "search_folds": 3,
+    "feature": "frequency",
+    "seeds": 10,
+    "split": "random_half_split",
+    "code": "23b51323d3566b272d8941b69ff75a884dd7f880",
+    "seconds": 3488
    }
   }
  }
