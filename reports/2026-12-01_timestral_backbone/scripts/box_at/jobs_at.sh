@@ -25,11 +25,17 @@
 #   - The event HEAD BEGIN at each head start (for the message to the runner that owns the run). The event GPU IDLE when a GPU
 #     has no job for 5 min, and BOTH GPUS IDLE when no GPU has a job (the order of the orchestrator: "Tell me at once when both
 #     GPUs would idle").
+#   - v2 (20:15 UTC, the order of the user through the orchestrator: no GPU pays twice for the same compute): the shared head
+#     queue of the 4 boxes, /home/jupyter/cf_runs/cf-513/head_claims/README.md. Before a head starts: mkdir head_claims/<run>_<k>k
+#     (atomic) and "<box> <GPU> <UTC time>" in its owner.txt; a claim of another box takes the stop out of ORDER. ORDER (from
+#     run_jobs_at.sh) is the order of the README: [E] and [E+Lrep] (80k when it exists, then the lowest step), [C] + L_rep, [S64]
+#     and [S128] (80k first), blue and orange (80k first). The scores of a head that is done on this box come first.
 #   RUNS="..." ORDER="..." setsid -f nohup bash jobs_at.sh >> logs/jobs_at.log 2>&1 < /dev/null
 set -uo pipefail
 CF=/home/jupyter/cf_runs/cf-513; W=$CF/runner/box_at; L=$W/logs; H=/workspace/cf513; PY=/home/jupyter/rnd/.venv/bin/python3
 B=${BOX:-root@207.32.164.220}; P=${PORT:-40908}; LABEL=${LABEL:-cf-513at}; GPUS="${GPUS:-0 1}"; C=$L/claims; mkdir -p "$C"
 SEEDER=$CF/runner/seed_save_to_head_box.py
+HC=$CF/head_claims   # v2: the shared claims of the 4 boxes (head_claims/README.md)
 O="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=20 -o BatchMode=yes -o LogLevel=ERROR -o ServerAliveInterval=30"
 declare -A STP=() WIN=() LABS=() SHORT=() SSHA=() HCODE=() WANT=() OWN=() BUSY=() HEADDONE=() SCORED=() PULLED=() S3HAS=() OOM=()
 declare -A CHECKED=() HELD=() STARTED=() IDLE=() IDLEREP=()
@@ -67,21 +73,18 @@ s3_refresh() {  # S3HAS for each stop of ORDER that has no head yet (one listing
     S3HAS[$run:$k]=1
   done <<< "$out"
 }
-claim() {  # run k: 0 when this box holds the claim (new or its own), 1 when another box holds it
-  local f
-  if [ -n "${OWN[$1]}" ] && [ -d "${OWN[$1]}/head_${1}_${2}k" ]; then   # the claim of the runner that owns the run
-    f=$(cut -d' ' -f1 "${OWN[$1]}/head_${1}_${2}k/box" 2> /dev/null)
-    [ -n "$f" ] && [ "$f" != "$LABEL" ] && return 1
-  fi
-  if mkdir "$C/head_${1}_${2}k" 2> /dev/null; then echo "$LABEL $(date -u +%FT%TZ)" > "$C/head_${1}_${2}k/box"; return 0; fi
-  [ "$(cut -d' ' -f1 "$C/head_${1}_${2}k/box" 2> /dev/null)" = "$LABEL" ]
+claim() {  # run k gpu: 0 when this box holds the claim of the stop (new or its own), 1 when another box holds it (v2: head_claims)
+  local d=$HC/${1}_${2}k
+  if mkdir "$d" 2> /dev/null; then echo "$LABEL $3 $(date -u +%FT%TZ)" > "$d/owner.txt"; return 0; fi
+  [ -s "$d/owner.txt" ] || sleep 2   # the box that made the folder writes owner.txt right after its mkdir
+  [ "$(cut -d' ' -f1 "$d/owner.txt" 2> /dev/null)" = "$LABEL" ]
 }
-release() { rm -f "$C/head_${1}_${2}k/box"; rmdir "$C/head_${1}_${2}k" 2> /dev/null; }
-other_box() {  # run k: another box holds the head: the stop leaves ORDER
+release() { rm -f "$HC/${1}_${2}k/owner.txt"; rmdir "$HC/${1}_${2}k" 2> /dev/null; }   # run k: a head that did not start
+other_box() {  # run k: another box holds the stop: it leaves ORDER (a log line, no event: the shared queue has many of them)
   local q=() x c
   for x in "${ORDER[@]}"; do [ "$x" = "$1:$2" ] || q+=("$x"); done; ORDER=("${q[@]}")
   for c in ${LABS[$1]}; do SCORED[$1:$2:$c]=other; done
-  ev "OTHER BOX ${SHORT[$1]} ${2}k: the claim of $(cut -d' ' -f1 "${OWN[$1]}/head_${1}_${2}k/box" 2> /dev/null): not on $LABEL"
+  log "${SHORT[$1]} ${2}k: claimed by $(cat "$HC/${1}_${2}k/owner.txt" 2> /dev/null | cut -c1-60): not on this box"
 }
 first_check() {  # run save: the check before the first head of the run (box/first_head_check.py with the head code of the run)
   local run=$1 save=$2 f=$L/first_head_check_$1.log
@@ -161,7 +164,7 @@ pick() {  # GPU $1 is free: (1) a score of a stop whose head is done, by ORDER (
   for x in "${ORDER[@]}"; do
     run=${x%:*}; k=${x#*:}
     [ -z "${STARTED[$x]:-}" ] && [ -z "${HEADDONE[$x]:-}" ] && [ -z "${HELD[$run]:-}" ] && [ -n "${S3HAS[$x]:-}" ] || continue
-    claim "$run" "$k" || { other_box "$run" "$k"; return 1; }
+    claim "$run" "$k" "$g" || { other_box "$run" "$k"; continue; }
     start_head "$g" "$run" "$k" && return 0
     release "$run" "$k"
   done
@@ -189,10 +192,10 @@ init_state() {  # a new start: the heads with <k>k.done, the scores with an end 
     BUSY[$g]=$x; IFS=: read -r kind run k c <<< "$x"
     if [ "$kind" = score ]; then SCORED[$run:$k:$c]=1; BUSY[$g]="$x:${SSHA[$run]}"; else STARTED[$run:$k]=running; fi
   done < <(xb "bash $H/busy_jobs.sh")
-  for x in "${ORDER[@]}"; do   # the claims of another box at the start
+  for x in "${ORDER[@]}"; do   # v2: the shared claims of another box at the start
     run=${x%:*}; k=${x#*:}
-    [ -z "${STARTED[$x]:-}" ] && [ -z "${HEADDONE[$x]:-}" ] && [ -n "${OWN[$run]}" ] && [ -s "${OWN[$run]}/head_${run}_${k}k/box" ] \
-      && [ "$(cut -d' ' -f1 "${OWN[$run]}/head_${run}_${k}k/box")" != "$LABEL" ] && other_box "$run" "$k"
+    [ -z "${STARTED[$x]:-}" ] && [ -z "${HEADDONE[$x]:-}" ] && [ -s "$HC/${run}_${k}k/owner.txt" ] \
+      && [ "$(cut -d' ' -f1 "$HC/${run}_${k}k/owner.txt")" != "$LABEL" ] && other_box "$run" "$k"
   done
   log "state from the box: heads done ${!HEADDONE[*]}; scores done or running ${!SCORED[*]}; busy ${BUSY[*]}; first checks ${!CHECKED[*]}"
 }

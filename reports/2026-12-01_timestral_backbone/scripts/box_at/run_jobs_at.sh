@@ -12,12 +12,21 @@ S128=timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb
 BLUE=timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k
 ORANGE=timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k
 LABS=ts,ts_c8192,ts_c1024
-RUNS="$REP:20:32768:$LABS:[C]+L_rep $E:10,20,40,60:32768:$LABS:[E] $EL:10,20,40,60:32768:$LABS:[E+Lrep] $S64:10,20,40,60,80:32768:$LABS:[S64]"
-P2="$S64"; [ -s "$W/runs/$S128/run.env" ] && { RUNS="$RUNS $S128:10,20,40,60,80:32768:$LABS:[S128]"; P2="$S64 $S128"; }
-RUNS="$RUNS $BLUE:10,20,40,60:32768:$LABS:blue $ORANGE:10,20,40,60:32768:$LABS:orange"
-ORDER="$REP:20"
+# v2 (20:15 UTC): the shared head queue of the 4 boxes (/home/jupyter/cf_runs/cf-513/head_claims/README.md). RUNS: each run of the
+# README with its 5 stops; ORDER: the order of the README (rule 4): [E] and [E+Lrep] (80k when it exists, then the lowest step;
+# [E] first at one step), [C] + L_rep (the stops left), [S64] and [S128] (80k first, then the lowest step), blue and orange with
+# the sphere (80k first, then the lowest step). The claims of the other boxes take their stops out (jobs_at.sh).
+S5=10,20,40,60,80
+RUNS="$E:$S5:32768:$LABS:[E] $EL:$S5:32768:$LABS:[E+Lrep] $REP:$S5:32768:$LABS:[C]+L_rep $S64:$S5:32768:$LABS:[S64]"
+[ -s "$W/runs/$S128/run.env" ] && RUNS="$RUNS $S128:$S5:32768:$LABS:[S128]"
+RUNS="$RUNS $BLUE:$S5:32768:$LABS:blue $ORANGE:$S5:32768:$LABS:orange"
+P3="$S64"; [ -s "$W/runs/$S128/run.env" ] && P3="$S64 $S128"
+ORDER="$E:80 $EL:80"
 for k in 10 20 40 60; do ORDER="$ORDER $E:$k $EL:$k"; done
-for k in 10 20 40 60 80; do for r in $P2; do ORDER="$ORDER $r:$k"; done; done
+for k in 10 20 40 60 80; do ORDER="$ORDER $REP:$k"; done
+for r in $P3; do ORDER="$ORDER $r:80"; done
+for k in 10 20 40 60; do for r in $P3; do ORDER="$ORDER $r:$k"; done; done
+ORDER="$ORDER $BLUE:80 $ORANGE:80"
 for k in 10 20 40 60; do ORDER="$ORDER $BLUE:$k $ORANGE:$k"; done
 cd "$W" && RUNS="$RUNS" ORDER="$ORDER" setsid -f nohup bash jobs_at.sh >> logs/jobs_at.log 2>&1 < /dev/null
 sleep 2; pgrep -f 'bash jobs_at[.]sh' | tr '\n' ' '; echo

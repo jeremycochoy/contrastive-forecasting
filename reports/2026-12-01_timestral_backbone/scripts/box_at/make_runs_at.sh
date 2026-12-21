@@ -83,8 +83,8 @@ make "$ORANGE" "$CF/box_train/$ORANGE/run.env" "10 20 40 60" "# cf#513, 2026-12-
 # run_box_at_heads_brief.md: its stops 10k to 60k here."
 S128_ENV=$CF/elisa_train/$S128/run.env; [ -s "$S128_ENV" ] || S128_ENV=$CF/box_train/$S128/run.env   # elisa, or a box
 if [ -s "$S128_ENV" ]; then
-  make "$S128" "$S128_ENV" "10 20 40 60 80" "# cf#513, 2026-12-21: [S128] = the recipe of run C at width 128 (8 heads of 16), 3 + 3 layers, the latent sphere (trainer on elisa).
-# run_box_at_heads_brief.md: all 5 stops here."
+  make "$S128" "$S128_ENV" "10 20 40 60 80" "# cf#513, 2026-12-21: [S128] = the recipe of run C at width 128 (8 heads of 16), 3 + 3 layers, the latent sphere (trainer on cf-513ar
+# GPU 2, the order of the orchestrator of about 18:1x UTC). run_box_at_heads_brief.md: all 5 stops here."
 else
   echo "== $S128: no run.env in elisa_train or box_train yet: no folder"
 fi

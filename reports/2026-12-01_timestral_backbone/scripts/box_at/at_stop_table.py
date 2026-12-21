@@ -44,7 +44,7 @@ RUNS = {
     "s64": (S64, "f2c21236", f"[S64] = the recipe of run C at a small size: {SMALL.format(w=64, h=4)}, L_rep weight 0; {SPHERE}; "
                              "the trainer on elisa GPU 0 (the Hub stream){after}", [C_REF]),
     "s128": (S128, "f2c21236", f"[S128] = the recipe of run C at a small size: {SMALL.format(w=128, h=8)}, L_rep weight 0; "
-                               f"{SPHERE}; the trainer on elisa", [C_REF]),
+                               f"{SPHERE}; the trainer on cf-513ar (the local copy)", [C_REF]),
     "blue": (BLUE, "f2c21236", f"blue with the latent sphere: {SHAPE}; the flags of run C `{C}` with {BLUE_LOSS} and "
                                f"`--latent-sphere true`; {SPHERE}; the trainer on cf-513ar", [C_REF]),
     "orange": (ORANGE, "f2c21236", f"orange with the latent sphere: {SHAPE}; the flags of blue with the sphere `{BLUE}` with "

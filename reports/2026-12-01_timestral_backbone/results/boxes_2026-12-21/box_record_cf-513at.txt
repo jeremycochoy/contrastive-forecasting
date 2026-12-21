@@ -44,3 +44,9 @@ cf-513at (vast 67136907, offer 59349541, machine 147565 (the host of cf-513aq), 
              13:58 UTC. 16:02: paper/ from runner/box_as/code_f2c21236 (its 66 files = git f2c21236) to the box, .pytest_cache/
              removed: the box tree md5 is 867b1101..., the same as the cf-513as copy. The score of 1,024 (running then) passes.
              16:03: the dispatcher starts again and runs the 2 failed scores again.
+  16:16-20:00  stops complete: [S64] 10k (16:16), [C] + L_rep 20k (17:38), [E] 10k (18:54); heads: [E+Lrep] 10k on GPU 0
+             (17:37-19:31), [E] 20k on GPU 1 (from 18:54). 16:0x: the [S64] trainer moves to cf-513ar (a resume from its 20k
+             pair); the elisa runner ends.
+  19:37      [S128] (trainer on cf-513ar GPU 2) joins the order of this box (make_runs_at.sh, a new start of jobs_at.sh).
+  20:00      the order of the orchestrator: the new box cf-513au takes all heads of [S64] 20k-80k and [S128]. The order of this
+             box: [E] and [E+Lrep] at 10k to 60k, then blue and orange at 10k to 60k (a new start of jobs_at.sh).
