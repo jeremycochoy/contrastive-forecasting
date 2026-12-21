@@ -28,5 +28,11 @@ for r in $P3; do ORDER="$ORDER $r:80"; done
 for k in 10 20 40 60; do for r in $P3; do ORDER="$ORDER $r:$k"; done; done
 ORDER="$ORDER $BLUE:80 $ORANGE:80"
 for k in 10 20 40 60; do ORDER="$ORDER $BLUE:$k $ORANGE:$k"; done
-cd "$W" && RUNS="$RUNS" ORDER="$ORDER" setsid -f nohup bash jobs_at.sh >> logs/jobs_at.log 2>&1 < /dev/null
+# v3 (22:55 UTC): "Consolidation on one box" (head_claims/README.md): cf-513at finishes the jobs that run now ([E+Lrep] 20k scores,
+# [E+Lrep] 40k head and scores) and takes one more stop only if it is an [S64] or [S128] stop that ends at most 15 min after them:
+# an [S64] stop (head about 40 min, scores about 17 min, from about 23:12 UTC on the free GPU). No blue or orange stop.
+# 23:00 UTC: cf-513as claimed [S64] 40k at 22:57:42; the orchestrator: take [S64] 60k (the same duration) if it is open, no [S128].
+ORDER="$EL:20 $EL:40 $S64:60"
+PIN="$EL:40:1 $S64:60:0"   # the 40k scores of [E+Lrep] on GPU 1 after its head, [S64] 60k on GPU 0
+cd "$W" && RUNS="$RUNS" ORDER="$ORDER" PIN="$PIN" setsid -f nohup bash jobs_at.sh >> logs/jobs_at.log 2>&1 < /dev/null
 sleep 2; pgrep -f 'bash jobs_at[.]sh' | tr '\n' ' '; echo

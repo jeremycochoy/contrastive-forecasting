@@ -30,7 +30,9 @@
 #     (atomic) and "<box> <GPU> <UTC time>" in its owner.txt; a claim of another box takes the stop out of ORDER. ORDER (from
 #     run_jobs_at.sh) is the order of the README: [E] and [E+Lrep] (80k when it exists, then the lowest step), [C] + L_rep, [S64]
 #     and [S128] (80k first), blue and orange (80k first). The scores of a head that is done on this box come first.
-#   RUNS="..." ORDER="..." setsid -f nohup bash jobs_at.sh >> logs/jobs_at.log 2>&1 < /dev/null
+#   - v3 (22:5x UTC, "Consolidation on one box" in head_claims/README.md): PIN="<run>:<k>:<GPU> ...": each job of such a stop (its
+#     head and its scores) starts only on that GPU. Thus the last stop of the box ends at most 15 min after its last running job.
+#   RUNS="..." ORDER="..." [PIN="..."] setsid -f nohup bash jobs_at.sh >> logs/jobs_at.log 2>&1 < /dev/null
 set -uo pipefail
 CF=/home/jupyter/cf_runs/cf-513; W=$CF/runner/box_at; L=$W/logs; H=/workspace/cf513; PY=/home/jupyter/rnd/.venv/bin/python3
 B=${BOX:-root@207.32.164.220}; P=${PORT:-40908}; LABEL=${LABEL:-cf-513at}; GPUS="${GPUS:-0 1}"; C=$L/claims; mkdir -p "$C"
@@ -54,6 +56,7 @@ for spec in ${RUNS:?}; do
   [ -n "${SSHA[$run]}" ] && [ -n "${HCODE[$run]}" ] || { echo "no score code or head code for $run in $W/runs/$run"; exit 2; }
 done
 ORDER=(${ORDER:?})
+declare -A PINS=(); for x in ${PIN:-}; do PINS[${x%:*}]=${x##*:}; done   # v3: run:k -> the GPU of its jobs
 log() { echo "$(date -u +%FT%TZ) jobs_at ($LABEL): $*"; }
 ev() { echo "$(date -u +%FT%TZ) $*" >> "$L/events.log"; log "EVENT $*"; }
 xb() { timeout "${T:-120}" ssh -n $O -p "$P" "$B" "$@"; }
@@ -156,6 +159,7 @@ pick() {  # GPU $1 is free: (1) a score of a stop whose head is done, by ORDER (
   for x in "${ORDER[@]}"; do
     run=${x%:*}; k=${x#*:}
     [ -n "${HEADDONE[$x]:-}" ] || continue
+    [ -z "${PINS[$x]:-}" ] || [ "${PINS[$x]}" = "$g" ] || continue   # v3: a stop pinned to another GPU
     for c in ${LABS[$run]}; do
       [ -n "${SCORED[$run:$k:$c]:-}" ] && continue
       start_score "$g" "$run" "$k" "$c" && return 0
@@ -164,6 +168,7 @@ pick() {  # GPU $1 is free: (1) a score of a stop whose head is done, by ORDER (
   for x in "${ORDER[@]}"; do
     run=${x%:*}; k=${x#*:}
     [ -z "${STARTED[$x]:-}" ] && [ -z "${HEADDONE[$x]:-}" ] && [ -z "${HELD[$run]:-}" ] && [ -n "${S3HAS[$x]:-}" ] || continue
+    [ -z "${PINS[$x]:-}" ] || [ "${PINS[$x]}" = "$g" ] || continue   # v3: a stop pinned to another GPU
     claim "$run" "$k" "$g" || { other_box "$run" "$k"; continue; }
     start_head "$g" "$run" "$k" && return 0
     release "$run" "$k"
@@ -200,6 +205,7 @@ init_state() {  # a new start: the heads with <k>k.done, the scores with an end 
   log "state from the box: heads done ${!HEADDONE[*]}; scores done or running ${!SCORED[*]}; busy ${BUSY[*]}; first checks ${!CHECKED[*]}"
 }
 init_state
+log "pins: ${!PINS[*]} -> ${PINS[*]}"
 log "start: runs $(for r in "${NAMES[@]}"; do printf "%s(%s, code %s, score %s) " "${SHORT[$r]}" "${STP[$r]}" "${HCODE[$r]##*/}" "${SSHA[$r]}"; done); order ${ORDER[*]}"
 while [ "$(remaining)" -gt 0 ] || [ "${#BUSY[@]}" -gt 0 ]; do
   s3_refresh

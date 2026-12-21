@@ -55,3 +55,8 @@ cf-513at (vast 67136907, offer 59349541, machine 147565 (the host of cf-513aq), 
              README. A test command started a second jobs_at.sh by mistake (20:11:19, its sed range reached the start line of
              run_jobs_at.sh); it ran 1 min, started no job (both GPUs busy), and stopped by PID.
   20:26      the [E+Lrep] 20k head on GPU 0 (claimed in head_claims/). 20:28: the [E+Lrep] 10k stop complete.
+  21:29      cf-513ar claims [E] 40k first (shared queue); the [E+Lrep] 40k head starts on GPU 1. 21:33: the [E] 20k stop complete.
+  22:20      the [E+Lrep] 20k head ends; its scores on GPU 0.
+  22:55-22:59  "Consolidation on one box" (head_claims/README.md, the order of the user of 22:51 UTC): cf-513at finishes its
+             running jobs and takes one more stop only if it is an [S64] or [S128] stop that ends at most 15 min after them.
+             jobs_at.sh v3: ORDER [E+Lrep] 20k, [E+Lrep] 40k, [S64] 40k; PIN: the [E+Lrep] 40k jobs on GPU 1, [S64] 40k on GPU 0.
