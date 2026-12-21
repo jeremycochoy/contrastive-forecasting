@@ -371,7 +371,7 @@ def main(argv=None):
     probes_figure(read("quality"), out / "probes.png")
     similarity_figure(read("similarity"), out / "similarity.png")
     cka_maps_figure(read("similarity"), out / "cka_maps.png")
-    rotation_figure(read("rotation"), read("meta")["analysis"]["seeds"], out / "rotation.png")
+    rotation_figure(read("rotation"), read("meta")["analysis"]["parts"]["rotation"]["seeds"], out / "rotation.png")
     print(f"figures -> {out}", flush=True)
 
 

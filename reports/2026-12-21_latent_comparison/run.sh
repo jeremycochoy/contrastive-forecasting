@@ -5,7 +5,11 @@
 #                     The latents go to $LATENTS (default $RUN/latents_<step>), the JSON files to results/, the figures
 #                     to plots/. A latents folder that exists is complete (extract.py writes it in one step): then the
 #                     run starts at the measures. Give a new LATENTS after a change of the extraction.
-#   run.sh --smoke    2 configurations and 16 windows, L_align + L_rep at step 60k. Everything goes to a new $RUN/smoke.
+#   PARTS="similarity rotation" run.sh
+#                     only these parts of analyse.py (default: quality similarity rotation). The JSON files of the
+#                     other parts stay in results/. They must come from the same latents: analyse.py reads meta.json.
+#   run.sh --smoke    2 configurations and 16 windows, L_align + L_rep at step 60k. Everything goes to the new folder
+#                     $SMOKE (default: $RUN/smoke_<date>_<time>).
 #
 # The extraction runs on the GPU $GPU (default: the GPU with the most free memory). On elisa, a job of less than
 # 15 minutes and 2,000 MiB needs no booking, only room (Tonk concept gpu-booking). The measured cost: the 12,243
@@ -24,8 +28,12 @@ export GIFT_EVAL=${GIFT_EVAL:-/home/jupyter/workspaces/gift-eval-data}
 export OPENBLAS_NUM_THREADS=${OPENBLAS_NUM_THREADS:-1}
 
 if [ "${1:-}" = --smoke ]; then
-  rm -rf "$RUN/smoke"
-  STEP=60k LATENTS=$RUN/smoke/latents RESULTS=$RUN/smoke/results PLOTS=$RUN/smoke/plots
+  SMOKE=${SMOKE:-$RUN/smoke_$(date +%Y%m%d_%H%M%S)}
+  if [ -e "$SMOKE" ]; then
+    echo "$SMOKE exists: give a new SMOKE folder" >&2
+    exit 1
+  fi
+  STEP=60k LATENTS=$SMOKE/latents RESULTS=$SMOKE/results PLOTS=$SMOKE/plots
   SAMPLE=(--configs '^(m4_weekly|solar/H)/short$' --rows 8)
 else
   STEP=${REP_STEP:-80k} LATENTS=${LATENTS:-$RUN/latents_${REP_STEP:-80k}} RESULTS=$HERE/results PLOTS=$HERE/plots
@@ -60,5 +68,7 @@ else
   echo "GPU $GPU, L_align + L_rep at step $STEP -> $LATENTS"
   CUDA_VISIBLE_DEVICES=$GPU $PY "$HERE/scripts/extract.py" --out "$LATENTS" --rep-step "$STEP" "${SAMPLE[@]}"
 fi
-CUDA_VISIBLE_DEVICES= $PY "$HERE/scripts/analyse.py" --latents "$LATENTS" --out "$RESULTS" --jobs "${JOBS:-5}"
+read -ra PART_LIST <<< "${PARTS:-quality similarity rotation}"
+CUDA_VISIBLE_DEVICES= $PY "$HERE/scripts/analyse.py" --latents "$LATENTS" --out "$RESULTS" --jobs "${JOBS:-5}" \
+  --parts "${PART_LIST[@]}"
 CUDA_VISIBLE_DEVICES= $PY "$HERE/scripts/plots.py" --latents "$LATENTS" --results "$RESULTS" --out "$PLOTS"

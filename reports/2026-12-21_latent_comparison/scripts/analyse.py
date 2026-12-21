@@ -1,10 +1,12 @@
 """The measures of issue #525 on the latents of extract.py (latent_metrics.py).
 
     python3 analyse.py --latents <folder> --out <results folder> [--jobs 5] [--draws 200] [--seeds 5]
+                       [--parts quality similarity rotation]
 
 The latent of a model is its last state: h for the cf runs, the out_norm state for the 2 Timestral models. A group
 of windows: a series with the copies of its windows in other series (latent_metrics.linked_groups). The splits, the
-bootstrap draws and the neighbours read these groups. The results folder gets 4 JSON files:
+bootstrap draws and the neighbours read these groups. The results folder gets one JSON file for each part of PARTS,
+and meta.json:
 
 - quality.json: for each model, the eigenvalues of the covariance of its latent, RankMe (also of each layer), the 5
   probes of each label on held-out groups (latent_metrics.probe_scores), and the held-out balanced accuracy of the LDA
@@ -13,11 +15,16 @@ bootstrap draws and the neighbours read these groups. The results folder gets 4 
   chance level. Then the layer x layer CKA map of each pair of models, and of each model with itself.
 - rotation.json: for each pair in both directions and each normalization, the scores of the 3 maps of rotation_fit, the
   mean and the standard deviation over the seeds of the split, and the alpha of the ridge map of each seed.
-- meta.json: the meta.json of the latents, and the settings of the analysis.
+- meta.json: the meta.json of the latents, the counts of the windows and of the groups, and the record of each part:
+  its settings, the git commit of the code and its time in seconds.
+
+With --parts, a run computes only these parts. The JSON files of the other parts and their records in meta.json stay.
+These files must be in the results folder and come from the same latents: else the run stops before the load.
 """
 import argparse
 import itertools
 import json
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -41,6 +48,7 @@ FREQUENCY_GROUPS = {"10S": "10S", "5T": "5T, 10T, 15T", "10T": "5T, 10T, 15T", "
                     "D": "D", "W": "W", "M": "M", "Q": "Q, A", "A": "Q, A"}
 K = 10        # the neighbours of the kNN probe and of the mutual kNN alignment
 PAIRS = list(itertools.combinations(models.MODELS, 2))
+PARTS = ("quality", "similarity", "rotation")   # the parts of the analysis: one JSON file each
 
 
 def parse_args(argv=None):
@@ -50,6 +58,8 @@ def parse_args(argv=None):
     p.add_argument("--jobs", type=int, default=5, help="the processes of the probes, one model and label each")
     p.add_argument("--draws", type=int, default=200, help="the bootstrap draws of each CKA interval")
     p.add_argument("--seeds", type=int, default=5, help="the seeds of the split of each rotation fit")
+    p.add_argument("--parts", nargs="+", choices=PARTS, default=list(PARTS),
+                   help="the parts to compute: the JSON files of the other parts stay in --out")
     return p.parse_args(argv)
 
 
@@ -177,22 +187,51 @@ def rotation(states, labels, seeds):
     return out
 
 
+def part_settings(part, args):
+    """The settings of a part of PARTS, for its record in meta.json."""
+    return {"quality": {"k": K, "c_grids": {name: grid for name, (_, grid) in LM.PROBES.items()},
+                        "search_folds": LM.SEARCH_FOLDS},
+            "similarity": {"k": K, "draws": args.draws},
+            "rotation": {"seeds": args.seeds, "test_share": 0.2, "ridge_alphas": LM.RIDGE_ALPHAS.tolist(),
+                         "search_folds": LM.SEARCH_FOLDS}}[part]
+
+
+def kept_records(out, parts, latents_meta):
+    """{part: record}: the records in out/meta.json of the parts of PARTS that are not in ``parts``. Their JSON files
+    stay. Stop when one of these files is missing, or when out/meta.json comes from other latents: all the files of a
+    results folder come from one latents folder. A meta.json with no records of parts (before --parts) gives its whole
+    analysis record to each kept part."""
+    kept = [part for part in PARTS if part not in parts]
+    missing = [f"{part}.json" for part in kept if not (out / f"{part}.json").is_file()]
+    if missing:
+        raise SystemExit(f"{out}: no {', '.join(missing)}: add these parts to --parts")
+    if not kept:
+        return {}
+    meta = json.loads((out / "meta.json").read_text()) if (out / "meta.json").is_file() else {}
+    if meta.get("latents") != latents_meta:
+        raise SystemExit(f"{out}/meta.json is missing or comes from other latents: compute all the parts")
+    return {part: meta["analysis"].get("parts", {}).get(part, meta["analysis"]) for part in kept}
+
+
 def main(argv=None):
     args = parse_args(argv)
     started, folder, out = time.time(), Path(args.latents), Path(args.out)
+    latents_meta = json.loads((folder / "meta.json").read_text())
+    records = kept_records(out, args.parts, latents_meta)
     labels, states = load(folder)
     out.mkdir(parents=True, exist_ok=True)
-    results = {"quality": lambda: quality(states, labels, args.jobs),
+    compute = {"quality": lambda: quality(states, labels, args.jobs),
                "similarity": lambda: similarity(states, labels, args.draws),
                "rotation": lambda: rotation(states, labels, args.seeds)}
-    for name, compute in results.items():
-        (out / f"{name}.json").write_text(json.dumps(compute(), indent=1))
-    settings = {"windows": len(labels), "groups": int(labels["group"].nunique()), "k": K,
-                "c_grids": {name: grid for name, (_, grid) in LM.PROBES.items()}, "search_folds": LM.SEARCH_FOLDS,
-                "ridge_alphas": LM.RIDGE_ALPHAS.tolist(), "draws": args.draws, "seeds": args.seeds, "test_share": 0.2,
-                "seconds": round(time.time() - started)}
-    meta = json.loads((folder / "meta.json").read_text())
-    (out / "meta.json").write_text(json.dumps({"latents": meta, "analysis": settings}, indent=1))
+    code = subprocess.run(["git", "-C", str(models.ROOT), "rev-parse", "HEAD"], capture_output=True, text=True)
+    analysis = {"windows": len(labels), "groups": int(labels["group"].nunique())}
+    for part in (p for p in PARTS if p in args.parts):   # after each part, meta.json holds the records of the files
+        part_started = time.time()
+        (out / f"{part}.json").write_text(json.dumps(compute[part](), indent=1))
+        records[part] = {**part_settings(part, args), "code": code.stdout.strip(),
+                         "seconds": round(time.time() - part_started)}
+        analysis["parts"] = {p: records[p] for p in PARTS if p in records}
+        (out / "meta.json").write_text(json.dumps({"latents": latents_meta, "analysis": analysis}, indent=1))
     print(f"{len(labels)} windows in {time.time() - started:.0f} s -> {out}", flush=True)
 
 
