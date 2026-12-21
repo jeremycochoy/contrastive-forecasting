@@ -1,6 +1,7 @@
 """analyse.py (issue #525): the parts that a run computes with --parts, and the JSON files of the other parts, which
 stay. Stubs replace the load and the parts: these tests read only the files and the records of meta.json. Then the
-frequency baseline of the domain probe on held-out datasets, on labels with a known answer.
+frequency baseline of the domain probe on held-out datasets, and the same probes on random splits of the datasets, on
+labels with a known answer.
 
     python3 -m pytest reports/2026-12-21_latent_comparison/scripts
 """
@@ -8,6 +9,7 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -49,6 +51,9 @@ def test_a_run_computes_all_the_parts_by_default(run, tmp_path):
     parts = meta["analysis"]["parts"]
     assert list(parts) == list(analyse.PARTS) and parts["rotation"]["seeds"] == 5 and parts["similarity"]["draws"] == 200
     assert parts["baseline"]["feature"] == "frequency" and parts["baseline"]["c_grids"] == parts["quality"]["c_grids"]
+    seeds = parts["held_out_seeds"]
+    assert (seeds["seeds"], seeds["split"], seeds["feature"]) == (10, "random_half_split", "frequency")
+    assert seeds["c_grids"] == parts["quality"]["c_grids"]
     assert all(isinstance(record["code"], str) and record["seconds"] >= 0 for record in parts.values())
     assert read(tmp_path / "results", "similarity") == {"part": "similarity"}
 
@@ -72,7 +77,7 @@ def test_a_kept_part_gets_the_whole_record_of_a_meta_json_with_no_records_of_par
     old = {"windows": 3, "groups": 2, "draws": 200, "seeds": 5, "seconds": 3000}
     (results / "meta.json").write_text(json.dumps({"latents": LATENTS_META, "analysis": old}))
     (results / "quality.json").write_text("{}")
-    run("similarity", "rotation", "baseline")
+    run("similarity", "rotation", "baseline", "held_out_seeds")
     parts = read(results, "meta")["analysis"]["parts"]
     assert parts["quality"] == old and parts["rotation"]["seeds"] == 5
     assert read(results, "quality") == {}
@@ -133,3 +138,58 @@ def test_the_baseline_holds_out_whole_datasets():
     code = pd.get_dummies(labels["frequency"], dtype=float).to_numpy()
     by_series = analyse.LM.probe_scores(code, labels["domain"].to_numpy(), labels["group"].to_numpy(), k=analyse.K)
     assert min(accuracies(by_series).values()) > 0.8
+
+
+# ----------------------------------------------------------------------------- the random splits of the datasets
+
+def seed_states(labels):
+    """{model: states [windows, 2 layers, width 4]}: noise, and in the last state of the first model a one-hot code of
+    the domain, 10 times larger than the noise."""
+    rng = np.random.default_rng(0)
+    states = {name: rng.normal(size=(len(labels), 2, 4)) for name in analyse.models.MODELS}
+    states[analyse.models.MODELS[0]][:, -1, :3] += 10 * pd.get_dummies(labels["domain"], dtype=float).to_numpy()
+    return states
+
+
+def test_the_held_out_seeds_compare_each_latent_with_the_frequency_on_the_same_splits():
+    """The frequency has no information on the domain: each probe gives chance (1/3) on each split. The first latent
+    gives the domain: accuracy 1 on each split, thus 2/3 more than the frequency on each split."""
+    labels = domain_labels(lambda domain, dataset: "HHHDDW")
+    out = analyse.held_out_seeds(seed_states(labels), labels, jobs=2, seeds=3)
+    assert (out["label"], out["seeds"], out["kept_seeds"]) == (analyse.HELD_OUT, 3, [0, 1, 2])
+    assert list(out["fits"]) == [*analyse.models.MODELS, analyse.FREQUENCY]
+    for seed in range(3):   # one split for each seed: the same test windows for each feature
+        assert len({json.dumps({k: fit[k] for k in ("classes", "dropped", "windows")})
+                    for fit in (fits[seed] for fits in out["fits"].values())}) == 1
+    for probe in analyse.LM.PROBES:
+        assert out["summary"][analyse.FREQUENCY][probe] == pytest.approx({"accuracy": 1 / 3, "accuracy_std": 0})
+        assert out["summary"][analyse.models.MODELS[0]][probe] == pytest.approx(
+            {"accuracy": 1, "accuracy_std": 0, "difference": 2 / 3, "difference_std": 0, "seeds_above": 3})
+
+
+def test_the_held_out_seeds_skip_the_splits_with_fewer_than_2_classes():
+    """One dataset for each domain, as in run.sh --smoke: no domain has datasets on both sides."""
+    labels = domain_labels(lambda domain, dataset: "HHHDDW").assign(dataset_group=lambda t: t["domain"])
+    out = analyse.held_out_seeds(seed_states(labels), labels, jobs=1, seeds=2)
+    assert (out["kept_seeds"], out["summary"]) == ([], {})
+    assert all("skipped" in fit for fits in out["fits"].values() for fit in fits)
+
+
+def probe_fits(accuracy):
+    """The probes of probe_scores, each with the accuracy ``accuracy``."""
+    return {"probes": {probe: {"accuracy": accuracy} for probe in analyse.LM.PROBES}}
+
+
+def test_the_seed_summary_counts_only_the_seeds_above_the_frequency():
+    """Seeds 0 and 2: the model gets 0.5 and 0.3, the frequency 0.4 and 0.3. The differences 0.1 and 0: one seed above
+    0. Seed 1 is skipped. The standard deviations divide by the count of the seeds, as in rotation.json."""
+    skipped = {"skipped": "fewer than 2 classes stay"}
+    fits = {"model": [probe_fits(0.5), skipped, probe_fits(0.3)],
+            analyse.FREQUENCY: [probe_fits(0.4), skipped, probe_fits(0.3)]}
+    out = analyse.seed_summary(fits, [0, 2])
+    assert out[analyse.FREQUENCY] == {probe: pytest.approx({"accuracy": 0.35, "accuracy_std": 0.05})
+                                      for probe in analyse.LM.PROBES}
+    assert out["model"] == {probe: pytest.approx({"accuracy": 0.4, "accuracy_std": 0.1, "difference": 0.05,
+                                                  "difference_std": 0.05, "seeds_above": 1})
+                            for probe in analyse.LM.PROBES}
+    assert analyse.seed_summary(fits, []) == {}

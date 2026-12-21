@@ -6,9 +6,9 @@
 #                     to plots/. A latents folder that exists is complete (extract.py writes it in one step): then the
 #                     run starts at the measures. Give a new LATENTS after a change of the extraction.
 #   PARTS="similarity rotation" run.sh
-#                     only these parts of analyse.py (default: quality similarity rotation baseline). The JSON files
-#                     of the other parts stay in results/. They must come from the same latents: analyse.py reads
-#                     meta.json.
+#                     only these parts of analyse.py (default: quality similarity rotation baseline held_out_seeds).
+#                     The JSON files of the other parts stay in results/. They must come from the same latents:
+#                     analyse.py reads meta.json.
 #   run.sh --smoke    2 configurations and 16 windows, L_align + L_rep at step 60k. Everything goes to the new folder
 #                     $SMOKE (default: $RUN/smoke_<date>_<time>).
 #
@@ -70,7 +70,7 @@ else
   echo "GPU $GPU, L_align + L_rep at step $STEP -> $LATENTS"
   CUDA_VISIBLE_DEVICES=$GPU $PY "$HERE/scripts/extract.py" --out "$LATENTS" --rep-step "$STEP" "${SAMPLE[@]}"
 fi
-read -ra PART_LIST <<< "${PARTS:-quality similarity rotation baseline}"
+read -ra PART_LIST <<< "${PARTS:-quality similarity rotation baseline held_out_seeds}"
 CUDA_VISIBLE_DEVICES= $PY "$HERE/scripts/analyse.py" --latents "$LATENTS" --out "$RESULTS" --jobs "${JOBS:-5}" \
   --parts "${PART_LIST[@]}"
 CUDA_VISIBLE_DEVICES= $PY "$HERE/scripts/plots.py" --latents "$LATENTS" --results "$RESULTS" --out "$PLOTS"

@@ -1,7 +1,7 @@
 """The measures of issue #525 on the latents of extract.py (latent_metrics.py).
 
     python3 analyse.py --latents <folder> --out <results folder> [--jobs 5] [--draws 200] [--seeds 5]
-                       [--parts quality similarity rotation baseline]
+                       [--held-out-seeds 10] [--parts quality similarity rotation baseline held_out_seeds]
 
 The latent of a model is its last state: h for the cf runs, the out_norm state for the 2 Timestral models. A group
 of windows: a series with the copies of its windows in other series (latent_metrics.linked_groups). The splits, the
@@ -16,6 +16,10 @@ and meta.json:
 - rotation.json: for each pair in both directions and each normalization, the scores of the 3 maps of rotation_fit, the
   mean and the standard deviation over the seeds of the split, and the alpha of the ridge map of each seed.
 - baseline.json: the 5 probes of HELD_OUT on the one-hot code of the frequency alone, no latent (baseline).
+- held_out_seeds.json: the 5 probes of HELD_OUT on random splits of the datasets, on the latent of each model and on
+  the frequency alone. For each probe, the mean and the standard deviation of the accuracy over the splits, and of the
+  difference latent minus frequency on the same split, with the count of the splits where it is above 0
+  (held_out_seeds).
 - meta.json: the meta.json of the latents, the counts of the windows and of the groups, and the record of each part:
   its settings, the git commit of the code and its time in seconds.
 
@@ -50,16 +54,19 @@ FREQUENCY_GROUPS = {"10S": "10S", "5T": "5T, 10T, 15T", "10T": "5T, 10T, 15T", "
                     "D": "D", "W": "W", "M": "M", "Q": "Q, A", "A": "Q, A"}
 K = 10        # the neighbours of the kNN probe and of the mutual kNN alignment
 PAIRS = list(itertools.combinations(models.MODELS, 2))
-PARTS = ("quality", "similarity", "rotation", "baseline")   # the parts of the analysis: one JSON file each
+PARTS = ("quality", "similarity", "rotation", "baseline", "held_out_seeds")   # the parts: one JSON file each
+FREQUENCY = "the frequency alone"   # the feature of the parts baseline and held_out_seeds: no latent
 
 
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--latents", required=True, help="the folder of extract.py")
     p.add_argument("--out", required=True, help="the folder of the JSON files")
-    p.add_argument("--jobs", type=int, default=5, help="the processes of the probes, one model and label each")
+    p.add_argument("--jobs", type=int, default=5,
+                   help="the processes of the probes: one model and label each, or one feature and seed each")
     p.add_argument("--draws", type=int, default=200, help="the bootstrap draws of each CKA interval")
     p.add_argument("--seeds", type=int, default=5, help="the seeds of the split of each rotation fit")
+    p.add_argument("--held-out-seeds", type=int, default=10, help="the random splits of the datasets of held_out_seeds")
     p.add_argument("--parts", nargs="+", choices=PARTS, default=list(PARTS),
                    help="the parts to compute: the JSON files of the other parts stay in --out")
     return p.parse_args(argv)
@@ -110,14 +117,15 @@ def lda_scores(z, labels):
     return out
 
 
-def probe(name, z, labels, label):
-    """LM.probe_scores of one model and one label, or {"skipped": why} with fewer than 2 classes left. HELD_OUT: the
-    domain, whole datasets on each side ("dataset_group"), the folds of the C search by "group"."""
+def probe(name, z, labels, label, seed=0, split=LM.half_split):
+    """LM.probe_scores of one model and one label with the halves of ``split`` and ``seed``, or {"skipped": why} with
+    fewer than 2 classes left. HELD_OUT: the domain, whole datasets on each side ("dataset_group"), the folds of the C
+    search by "group"."""
     rows, started = probe_rows(labels, label), time.time()
     column, unit = ("domain", "dataset_group") if label == HELD_OUT else (label, "group")
     try:
-        out = LM.probe_scores(z[rows], labels[column].to_numpy()[rows], labels[unit].to_numpy()[rows], k=K,
-                              search_groups=labels["group"].to_numpy()[rows])
+        out = LM.probe_scores(z[rows], labels[column].to_numpy()[rows], labels[unit].to_numpy()[rows], seed=seed, k=K,
+                              search_groups=labels["group"].to_numpy()[rows], split=split)
     except LM.TooFewClasses as error:
         return {"skipped": str(error)}
     print(f"probes of {name}, {label}: {time.time() - started:.0f} s", flush=True)
@@ -198,6 +206,43 @@ def baseline(labels):
             **probe("the frequency alone", code.to_numpy(), labels, HELD_OUT)}
 
 
+def held_out_seeds(states, labels, jobs, seeds):
+    """{"label", "seeds", "kept_seeds", "summary", "fits"}: the probes of HELD_OUT with the seeds 0 to ``seeds`` - 1 of
+    LM.random_half_split, on the latent of each model and on the one-hot code of baseline. On the datasets of #525, the
+    seeds of half_split move no dataset of Energy or Transport. On one seed, each feature has the same split and the
+    same folds of the C search. fits: {feature: [the probe of each seed]}, in ``jobs`` processes, one feature and seed
+    each. kept_seeds: the seeds with 2 classes or more. summary: seed_summary."""
+    features = {name: np.ascontiguousarray(s[:, -1]) for name, s in states.items()}
+    features[FREQUENCY] = pd.get_dummies(labels["frequency"], dtype=float).to_numpy()   # the code of baseline
+    tasks = list(itertools.product(range(seeds), features))
+    done = Parallel(n_jobs=jobs)(delayed(probe)(f"{name}, seed {seed}", features[name], labels, HELD_OUT, seed,
+                                                LM.random_half_split) for seed, name in tasks)
+    fits = {name: [] for name in features}
+    for (_, name), result in zip(tasks, done):   # the tasks go seed by seed
+        fits[name].append(result)
+    kept = [seed for seed, fit in enumerate(fits[FREQUENCY]) if "skipped" not in fit]   # the split reads no feature
+    return {"label": HELD_OUT, "seeds": seeds, "kept_seeds": kept, "summary": seed_summary(fits, kept), "fits": fits}
+
+
+def seed_summary(fits, kept):
+    """{feature: {probe: {"accuracy", "accuracy_std"}}} over the seeds ``kept``: the mean and the standard deviation of
+    the accuracy (divided by the count of the seeds, as in rotation.json). A model also gets "difference" and
+    "difference_std": the same for its accuracy minus that of FREQUENCY on the same seed, and "seeds_above": the count
+    of the seeds where that difference is above 0. {} with no seed kept."""
+    if not kept:
+        return {}
+    accuracy = {name: np.array([[runs[s]["probes"][p]["accuracy"] for s in kept] for p in LM.PROBES])
+                for name, runs in fits.items()}   # [probes, seeds]
+    out = {}
+    for name, values in accuracy.items():
+        out[name] = {p: {"accuracy": float(v.mean()), "accuracy_std": float(v.std())}
+                     for p, v in zip(LM.PROBES, values)}
+        if name != FREQUENCY:
+            for row, d in zip(out[name].values(), values - accuracy[FREQUENCY]):
+                row.update(difference=float(d.mean()), difference_std=float(d.std()), seeds_above=int(sum(d > 0)))
+    return out
+
+
 def part_settings(part, args):
     """The settings of a part of PARTS, for its record in meta.json."""
     probes = {"k": K, "c_grids": {name: grid for name, (_, grid) in LM.PROBES.items()}, "search_folds": LM.SEARCH_FOLDS}
@@ -205,7 +250,9 @@ def part_settings(part, args):
             "similarity": {"k": K, "draws": args.draws},
             "rotation": {"seeds": args.seeds, "test_share": 0.2, "ridge_alphas": LM.RIDGE_ALPHAS.tolist(),
                          "search_folds": LM.SEARCH_FOLDS},
-            "baseline": {**probes, "feature": "frequency"}}[part]
+            "baseline": {**probes, "feature": "frequency"},
+            "held_out_seeds": {**probes, "feature": "frequency", "seeds": args.held_out_seeds,
+                               "split": "random_half_split"}}[part]
 
 
 def kept_records(out, parts, latents_meta):
@@ -235,7 +282,8 @@ def main(argv=None):
     compute = {"quality": lambda: quality(states, labels, args.jobs),
                "similarity": lambda: similarity(states, labels, args.draws),
                "rotation": lambda: rotation(states, labels, args.seeds),
-               "baseline": lambda: baseline(labels)}
+               "baseline": lambda: baseline(labels),
+               "held_out_seeds": lambda: held_out_seeds(states, labels, args.jobs, args.held_out_seeds)}
     code = subprocess.run(["git", "-C", str(models.ROOT), "rev-parse", "HEAD"], capture_output=True, text=True)
     analysis = {"windows": len(labels), "groups": int(labels["group"].nunique())}
     for part in (p for p in PARTS if p in args.parts):   # after each part, meta.json holds the records of the files
