@@ -15,6 +15,8 @@ scores.
 | `data.py` | the GiftEvalPretrain stream and the synthetic rows of a step |
 | `train_head.py` | the forecast heads on a frozen backbone |
 | `score.py` | the GIFT-Eval scores |
+| `latents.py` | the latents of a backbone for a batch of windows: the last context token after each encoder layer, then h |
+| `latent_metrics.py` | the measures of the latents: the spectrum, RankMe, the probes, CKA, the mutual kNN, the rotation fit |
 
 On the branch `experiments`, the folders `experiments/`, `reports/`, `scripts/` and `docs/` hold the
 records of the paper runs and their tools. Those runs used the old code, whose last version is commit
