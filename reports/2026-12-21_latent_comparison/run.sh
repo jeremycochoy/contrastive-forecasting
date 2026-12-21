@@ -9,8 +9,9 @@
 #
 # The extraction runs on the GPU $GPU (default: the GPU with the most free memory). On elisa, a job of less than
 # 15 minutes and 2,000 MiB needs no booking, only room (Tonk concept gpu-booking). The measured cost: the 12,243
-# windows of the 5 models in 359 s, 883 MiB at the peak of torch. The measures and the figures run on the CPU, in
-# JOBS processes: the 25 probes (5 models, 5 labels) take about 2 hours of CPU in total, most of it the C search.
+# windows of the 5 models in 330 s, 883 MiB at the peak of torch. The measures and the figures run on the CPU, about
+# 50 minutes on a loaded elisa: the 25 probes in JOBS processes (one model: 1,100 s of CPU, the dataset label 520 s),
+# then the 200 rotation fits in one process (6 s each, most of it the folds of the ridge alpha).
 set -euo pipefail
 
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)

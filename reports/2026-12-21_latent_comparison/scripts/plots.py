@@ -247,6 +247,9 @@ def probes_figure(quality, path):
         for lowest in [ax for ax in column if ax.get_visible()][-1:]:
             lowest.xaxis.set_tick_params(labelbottom=True)
             lowest.set_xlabel("balanced accuracy on the windows of held-out series or datasets")
+    for row in axes:   # the first panel of each row shows the names of the probes
+        for first in [ax for ax in row if ax.get_visible()][:1]:
+            first.yaxis.set_tick_params(labelleft=True)
     axes[0, 0].invert_yaxis()   # the axes share y: one inversion
     axes[0, 1].legend(loc="upper left", bbox_to_anchor=(1.02, 1))
     fig.text(0.01, 0.01, "Each probe fits the windows of half of the series and predicts the windows of the other "
