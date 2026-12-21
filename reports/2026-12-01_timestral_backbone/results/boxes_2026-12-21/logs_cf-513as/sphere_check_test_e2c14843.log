@@ -1,0 +1,27 @@
+code /workspace/cf513/code_e2c14843; torch 2.9.1+cu130; GPU NVIDIA GeForce RTX 5090; compile True; data_root None; width 256 (the norm sqrt(width) = 16); sphere_on True; buffer transformer.latent_sphere: True
+first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+x (64, 32768, 1), mixup no; the build and the stream took 65 s
+pass A: loss 165.164520; terms l_align 1.96638, sigreg_e 62.32613, sigreg_h 24.18299
+pass A: e reaches the first encoder layer with no change (student): FAIL: e (64, 2048, 1, 256) float32, its token norms 1.691 to 19.477 (mean 6.207); the input of the first encoder layer (64, 2048, 256): NOT equal to e, largest difference 3.289e+00
+pass A: e reaches the first encoder layer with no change (teacher): FAIL: e (64, 2048, 1, 256) float32, its token norms 1.691 to 19.477 (mean 6.207); the input of the first encoder layer (64, 2048, 256): NOT equal to e, largest difference 3.289e+00
+pass A: forecaster call 1 (input (64, 4096, 256), n_ctx 2048): each context token at the norm 16: PASS: 131,072 context tokens (float32), largest |norm - 16| 1.91e-06 (tolerance 0.001)
+pass A: forecaster call 1 (input (64, 4096, 256), n_ctx 2048): the query tokens reach the first forecaster layer with no change: PASS: query tokens equal to forecast_query, their mean norm 0.0000
+pass A: forecaster call 1 (input (64, 4096, 256), n_ctx 2048): each f of a query token in a forecast block at the norm 16: PASS: 70,155 tokens of f in a block (float32), largest |norm - 16| 1.91e-06 (tolerance 0.001); the 60,917 query tokens outside the blocks (no loss reads them): 60,917 with f = 0, 0 at the norm 16; all 131,072 tokens: largest |norm - 16| 1.60e+01
+pass A: SIGReg input (64, 2048, 1, 256): token norms 1.691 to 19.477 (mean 6.207); share at the norm 16 (within 1e-3): 0.0000
+pass A: SIGReg input (64, 2048, 1, 256): token norms 16.000 to 16.000 (mean 16.000); share at the norm 16 (within 1e-3): 1.0000
+pass A: finite gradients after one step from init: PASS: loss 165.164520; 0 of 111 parameters with a non-finite gradient; the gradient norm of forecast_query 8.413e+15
+pass A: finite AdamW states after one step from init: PASS: 0 of 222 AdamW states (exp_avg, exp_avg_sq) with a non-finite value; forecast_query: L2 norm 1.600e-06 after the step, its largest exp_avg_sq 9.661e+28
+pass B: loss 162.755630 (random RMSNorm scales of the encoder, the teacher and the forecaster; forecast_query of norm 5.000)
+pass B: e reaches the first encoder layer with no change (student): FAIL: e (64, 2048, 1, 256) float32, its token norms 1.691 to 19.477 (mean 6.207); the input of the first encoder layer (64, 2048, 256): NOT equal to e, largest difference 3.289e+00
+pass B: e reaches the first encoder layer with no change (teacher): FAIL: e (64, 2048, 1, 256) float32, its token norms 1.691 to 19.477 (mean 6.207); the input of the first encoder layer (64, 2048, 256): NOT equal to e, largest difference 3.289e+00
+pass B: forecaster call 1 (input (64, 4096, 256), n_ctx 2048): each context token at the norm 16: PASS: 131,072 context tokens (float32), largest |norm - 16| 2.86e-06 (tolerance 0.001)
+pass B: forecaster call 1 (input (64, 4096, 256), n_ctx 2048): the query tokens reach the first forecaster layer with no change: FAIL: query tokens NOT equal to forecast_query, their mean norm 16.0000
+pass B: forecaster call 1 (input (64, 4096, 256), n_ctx 2048): each f of a query token in a forecast block at the norm 16: PASS: 70,155 tokens of f in a block (float32), largest |norm - 16| 2.86e-06 (tolerance 0.001); the 60,917 query tokens outside the blocks (no loss reads them): 0 with f = 0, 60,917 at the norm 16; all 131,072 tokens: largest |norm - 16| 2.86e-06
+pass B: SIGReg input (64, 2048, 1, 256): token norms 1.691 to 19.477 (mean 6.207); share at the norm 16 (within 1e-3): 0.0000
+pass B: SIGReg input (64, 2048, 1, 256): token norms 15.829 to 18.707 (mean 17.021); share at the norm 16 (within 1e-3): 0.0000
+roll_out: h (2, 2048, 256), 128 steps with full_context, 2 forecaster passes, output (2, 128, 256)
+roll_out: each context token of each pass at the norm 16 (also the fed-back latents): PASS: pass 1: 4,096 context tokens, largest |norm - 16| 1.91e-06; pass 2: 4,096 context tokens, largest |norm - 16| 1.91e-06
+roll_out: the query tokens reach the forecaster with no change: FAIL: 0 of 2 passes with the query tokens equal to forecast_query
+roll_out: each output at the norm 16: PASS: 256 output tokens (float32), largest |norm - 16| 1.91e-06
+peak GPU memory of pass A: 17,918 MiB (torch.cuda.max_memory_allocated); time 86 s
+sphere_gpu_check: FAIL: pass A: e reaches the first encoder layer with no change (student); pass A: e reaches the first encoder layer with no change (teacher); pass B: e reaches the first encoder layer with no change (student); pass B: e reaches the first encoder layer with no change (teacher); pass B: forecaster call 1 (input (64, 4096, 256), n_ctx 2048): the query tokens reach the first forecaster layer with no change; roll_out: the query tokens reach the forecaster with no change

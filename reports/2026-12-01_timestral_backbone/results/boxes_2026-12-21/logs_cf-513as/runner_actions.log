@@ -1,0 +1,2 @@
+2026-12-21T13:32:54Z copy_gift.sh started on cf-513as (setsid, /workspace/logs/copy_gift.log)
+2026-12-21T14:01:28Z start_as.sh launched for [E] (GPU 0) and [E+Lrep] (GPU 1): they wait for READY_cf-513as and GO_<run>

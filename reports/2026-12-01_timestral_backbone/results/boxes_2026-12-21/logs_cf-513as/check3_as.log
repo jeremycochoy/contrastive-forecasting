@@ -1,0 +1,4 @@
+2026-12-21T14:00:46Z check3 timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k on GPU 0: code /workspace/cf513/code_f2c21236, hub '--hub', allocator ''
+2026-12-21T14:02:28Z check3 timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: rc 0, sphere_gpu_check: PASS
+2026-12-21T14:02:40Z check3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k on GPU 1: code /workspace/cf513/code_f2c21236, hub '--hub', allocator 'expandable_segments:True'
+2026-12-21T14:04:19Z check3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: rc 0, [W1221 14:04:16.924126974 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())
