@@ -50,3 +50,8 @@ cf-513at (vast 67136907, offer 59349541, machine 147565 (the host of cf-513aq), 
   19:37      [S128] (trainer on cf-513ar GPU 2) joins the order of this box (make_runs_at.sh, a new start of jobs_at.sh).
   20:00      the order of the orchestrator: the new box cf-513au takes all heads of [S64] 20k-80k and [S128]. The order of this
              box: [E] and [E+Lrep] at 10k to 60k, then blue and orange at 10k to 60k (a new start of jobs_at.sh).
+  20:11-20:12  the order of the user (through the orchestrator): one head queue for the 4 boxes (head_claims/README.md). The claims
+             of the 5 stops of this box; jobs_at.sh v2 claims each stop in head_claims/ before its head, in the order of the
+             README. A test command started a second jobs_at.sh by mistake (20:11:19, its sed range reached the start line of
+             run_jobs_at.sh); it ran 1 min, started no job (both GPUs busy), and stopped by PID.
+  20:26      the [E+Lrep] 20k head on GPU 0 (claimed in head_claims/). 20:28: the [E+Lrep] 10k stop complete.
