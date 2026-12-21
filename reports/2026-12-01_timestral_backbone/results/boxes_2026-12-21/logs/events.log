@@ -31,3 +31,7 @@
 2026-12-21T17:59:20Z RUN END IN S3 timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: the 80k pair and the 2 _final files (fast_end_copy.sh)
 2026-12-21T18:00:14Z HEAD END C+L_rep 40k on GPU 3: [ 15000] loss=0.1143  lr=3.57e-08  2.47 steps/s  ETA 0.0h
 2026-12-21T18:00:56Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k 40k: the head final and its optimizer file (from cf-513ar)
+2026-12-21T18:03:46Z RUN timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: the trainer ended (2026-12-21T17:58:49Z supervise: the trainer ended with code 143|2026-12-21T17:58:49Z supervise: stop file, end)
+2026-12-21T18:33:46Z RUN END IN S3 timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k: the 80k pair and the 2 _final files (fast_end_copy.sh)
+2026-12-21T18:34:44Z RUN timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k: the trainer ended (2026-12-21T18:32:57Z supervise: the trainer ended with code 0|2026-12-21T18:33:57Z supervise: stop file, end)
+2026-12-21T18:40:55Z HEAD START C+L_rep 80k on cf-513ar GPU 2: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.41 steps/s (steps 271 to 500 of the CSV, 95 s);peak GPU memory to step 500: 29053 of 32607 MiB; to now (758 steps): 29053 MiB; GPU use mean 83.9 % to step 500

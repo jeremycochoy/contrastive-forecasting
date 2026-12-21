@@ -64,3 +64,10 @@ cf-513ar (vast 67124392, offer 44031034, machine 55639, 4x RTX 5090, 32,607 MiB 
              2 final files in S3. Its logs in S3 under <S64>/logs_cf-513ar/ (4 of 4 with ETag = md5). The S3 complete check:
              COMPLETE (19 of 19 files). Blue with the sphere returns to 3.11 to 3.13 steps/s.
   17:5x      the head box cf-513at completed the 20k stop of [C] + L_rep (its commit c6abd39f); its rows in scores.csv.
+  18:00:14   the head of [C] + L_rep at 40k ended (loss 0.1143); its 3 scores on GPU 3.
+  18:05      the dispatcher restarted as jobs_ar_v9.sh (logs/HOLD_gpu<g> holds one GPU: S128 trains on GPU 2 later, the order of the
+             orchestrator of about 18:1x UTC).
+  18:32:57   the trainer of [C] + L_rep ended at step 80,000 (exit code 0, the median rate 3.17 steps/s on the box). 18:33:46: the 80k
+             pair and the 2 final files in S3. Its box logs in S3 under <run>/logs_cf-513ar/ (4 of 4 with ETag = md5). The S3
+             complete check: COMPLETE (23 of 23 files).
+  18:34:41   the head of [C] + L_rep at 80k on GPU 2 (2.41 steps/s, peak 29,053 MiB), first: GPU 2 waited for the 80k pair in S3.

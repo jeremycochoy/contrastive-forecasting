@@ -6,3 +6,4 @@ cf-513ar GPU 3: did:key:z6MkH5jzZaVZcCPFcM4jPUTvxtH1oBzsUjER9VzmgguD2PUv (30,000
 2026-12-21T13:02Z Tonk: the IDs above come from `tonk query` (the first file had wrong IDs: the grep took another did:key of the assert output). GPU 2 job updated: the run C + L_rep trainer.
 2026-12-21T13:50:40Z Tonk: machine running; GPU 0 running (blue trainer 115443), GPU 1 running (orange trainer 115454), GPU 2 running (run C + L_rep trainer 126517), GPU 3 running (heads and scores)
 2026-12-21T14:14:25Z Tonk: GPU 0 = blue sphere trainer 138707, GPU 1 = orange sphere trainer 138688 (the no-sphere trainers stopped at 14:01 UTC)
+2026-12-21T18:37:32Z Tonk: GPU 2 = the C+L_rep 80k head and its scores, then S128
