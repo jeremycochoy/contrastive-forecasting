@@ -30,3 +30,17 @@ The claim:
 The data of 2026-12-21: 2 Timestral runs at the width of run C (width 256, 8 heads of 32, window 32,768): 6 layers
 (6,917,376 parameters) and 12 layers (12,694,272 parameters), from the timestral-reproduction orchestrator (issue 25 of
 jeremycochoy/timestral-reproduction).
+
+## The selection of the architecture on GIFT-Eval
+
+The words of the user, 2026-12-21 23:10:33 UTC (spelling and grammar corrected):
+
+> In the paper, we need to make sure to disclaim that we selected the architecture based on its scores on GIFT-Eval,
+> so the result is slightly biased.
+
+The claim:
+
+- We chose the architecture from its scores on GIFT-Eval: run C, then the base model of the ablation from run C,
+  [C] + L_rep, [E] and [E+Lrep].
+- GIFT-Eval is also the benchmark of the paper. Thus the scores of the chosen model can be a little too good.
+- The paper must state this selection and its small bias.
