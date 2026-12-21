@@ -1,0 +1,12 @@
+2026-12-21T21:11:36Z start: the 80k stop of timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k from cf-513au, a poll each 240 s, score labels 'ts ts_c8192 ts_c1024'
+2026-12-21T21:11:58Z timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_r2_80k_resblock_final.pth: in S3, ETag c4b6df4c87de8d01abb52b638da38526 = the box file
+2026-12-21T21:12:03Z timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_r2_80k_resblock_final_optimizer.pth: in S3, ETag fc879c2738537e9374c2f77bbc6c6501 = the box file
+2026-12-21T21:12:04Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 0 of 3, [ 15000] loss=0.1237  lr=3.57e-08  6.72 steps/s  ETA 0.0h
+2026-12-21T21:16:19Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 0 of 3, [ 15000] loss=0.1237  lr=3.57e-08  6.72 steps/s  ETA 0.0h
+2026-12-21T21:20:37Z 2026-12-21T21:20:37Z 80k ts: the results file on cf-513au has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-21T21:20:38Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 1 of 3, [ 15000] loss=0.1237  lr=3.57e-08  6.72 steps/s  ETA 0.0h
+2026-12-21T21:24:57Z 2026-12-21T21:24:57Z 80k ts_c8192: the results file on cf-513au has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-21T21:24:57Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 2 of 3, [ 15000] loss=0.1237  lr=3.57e-08  6.72 steps/s  ETA 0.0h
+2026-12-21T21:29:16Z 2026-12-21T21:29:16Z 80k ts_c1024: the results file on cf-513au has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-21T21:29:16Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 3 of 3, [ 15000] loss=0.1237  lr=3.57e-08  6.72 steps/s  ETA 0.0h
+2026-12-21T21:29:16Z end: the stop is complete

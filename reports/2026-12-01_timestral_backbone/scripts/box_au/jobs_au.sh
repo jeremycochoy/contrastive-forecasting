@@ -11,8 +11,9 @@
 #     of the first stop of ORDER whose save pair is in S3 and that has no claim.
 #   - Each head reads the local copy (HEAD_DATA=local). The brief: "every head and trainer reads the local copy". No head starts
 #     before logs/READY_cf-513au.
-#   - logs/HOLD_gpu<g>: no new job on GPU g (GPU 0 holds the [S128] trainer: a head beside it only if the sum of the peaks stays
-#     under 31 GB). logs/HOLD_jobs: no new job at all.
+#   - logs/HOLD_gpu<g>: no new job on GPU g. logs/SCORES_ONLY_gpu<g>: only scores on GPU g (GPU 0 beside the [S128] trainer: a head
+#     beside it only if the sum of the peaks stays under 31 GB, and 7,170 + 24,834 MiB is above; a score peaks near 2 GB).
+#     logs/HOLD_jobs: no new job at all.
 #   - The event NO JOB when no GPU is held and each GPU has no job for 5 min (the README: "no trainer, no head, no score and no
 #     unclaimed stop that it can take"). The loop does not end: a new save in S3 gives a new job.
 # The rest is jobs_at.sh: the seed of a save pair from S3, md5 of the box save = its S3 ETag, the check before the first head of each
@@ -161,8 +162,16 @@ pull_scores() {  # the puller of the scores of each done head, once
   done
 }
 pick() {  # GPU $1 is free: (1) a score of a stop whose head is done, by ORDER (a started stop ends first); (2) the head of the first
-  # stop of ORDER whose save pair is in S3 and that has no claim of another box
-  local g=$1 x run k c b
+  # stop of ORDER whose save pair is in S3 and that has no claim of another box. v2 (21:1x UTC): a GPU with logs/SCORES_ONLY_gpu<g>
+  # (GPU 0 beside the [S128] trainer: a score peaks near 2 GB, a head near 25 GB) takes only scores; while such a GPU exists, the
+  # other GPUs take a head first, then a score.
+  local g=$1
+  if [ -e "$L/SCORES_ONLY_gpu$g" ]; then pick_score "$g"; return; fi
+  if compgen -G "$L/SCORES_ONLY_gpu*" > /dev/null; then pick_head "$g" || pick_score "$g"; return; fi
+  pick_score "$g" || pick_head "$g"
+}
+pick_score() {  # GPU $1: the first score of a stop whose head is done, by ORDER
+  local g=$1 x run k c
   for x in "${ORDER[@]}"; do
     run=${x%:*}; k=${x#*:}
     [ -n "${HEADDONE[$x]:-}" ] || continue
@@ -171,6 +180,10 @@ pick() {  # GPU $1 is free: (1) a score of a stop whose head is done, by ORDER (
       start_score "$g" "$run" "$k" "$c" && return 0
     done
   done
+  return 1
+}
+pick_head() {  # GPU $1: the head of the first stop of ORDER whose save pair is in S3 and that has no claim of another box
+  local g=$1 x run k b
   for x in "${ORDER[@]}"; do
     run=${x%:*}; k=${x#*:}
     [ -z "${STARTED[$x]:-}" ] && [ -z "${HEADDONE[$x]:-}" ] && [ -z "${HELD[$run]:-}" ] && [ -n "${S3HAS[$x]:-}" ] || continue
@@ -250,6 +263,7 @@ while :; do
     [ -e "$L/HOLD_jobs" ] && continue
     [ -e "$L/HOLD_gpu$g" ] && { IDLE[$g]=""; IDLEREP[$g]=""; continue; }
     pick "$g" && continue
+    [ -e "$L/SCORES_ONLY_gpu$g" ] && { IDLE[$g]=""; IDLEREP[$g]=""; continue; }   # it runs the trainer: never idle
     [ -n "${IDLE[$g]:-}" ] || IDLE[$g]=$(date +%s)
     if [ -z "${IDLEREP[$g]:-}" ] && [ $(( $(date +%s) - ${IDLE[$g]} )) -ge 300 ]; then
       IDLEREP[$g]=1; ev "GPU IDLE $LABEL GPU $g: no job of the order is ready (since $(date -u -d @${IDLE[$g]} +%H:%M) UTC)"
