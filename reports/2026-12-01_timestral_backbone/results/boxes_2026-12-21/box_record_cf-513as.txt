@@ -32,3 +32,12 @@ cf-513as (vast 67132547, offer 58660424, machine 154940 (the host of cf-513ap), 
   orchestrator, about 14:20 UTC). This box does the 80k head of each run on the GPU of its trainer, after the trainer, then
   the 3 scores of each 80k head (jobs_as.sh, JOB_STOPS=80). No head runs beside a trainer: a head takes about 16 GB and a
   trainer 22 to 24 GB, more than 31 GB together.
+  16:48-16:58  the link from elisa to the box dropped for 30 s to 2 min at a time ("No route to host": 5 of 12 SSH tests failed
+             from 16:51 to 16:58, logs/link_monitor.log). The jobs on the box do not need the link. The pullers retried. Short
+             drops came again near 20:10 and 20:24.
+  20:07:17   the shared head queue of the 4 boxes (the order of the user of 20:0x UTC, head_claims/README.md): the 80k stops
+             of [E] (GPU 0) and [E+Lrep] (GPU 1) claimed in head_claims/.
+  20:22:38   the trainer of [E] ended at step 80,000 (exit code 0, the median of 400 log lines 3.69 steps/s). 20:24:07: the 80k
+             pair and the 2 _final files in S3 (end_copy_as.sh). 20:33: logs_to_s3_as.py (4 of 4 with ETag = md5) and
+             s3_complete_check.py: COMPLETE (25 of 25 files: 18 backbones, the optimizer files of the 5 stops, the final files).
+  20:24:39   the head 80k of [E] on GPU 0 (2.41 steps/s, peak 28,776 MiB).
