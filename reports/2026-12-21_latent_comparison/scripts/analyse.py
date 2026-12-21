@@ -136,14 +136,16 @@ def quality(states, labels, jobs):
 
 
 def similarity(states, labels, draws):
-    """The CKA interval draws the groups. The neighbours of a window leave out the windows of its group."""
-    groups = labels["group"].to_numpy()
-    pairs, near = [], {name: LM.neighbours(s[:, -1], K, groups) for name, s in states.items()}
+    """The CKA interval draws the groups. The neighbours of a window leave out the windows of its group, and each set
+    of identical windows takes one place."""
+    groups, identity = labels["group"].to_numpy(), labels["window_id"].to_numpy()
+    pairs, near = [], {name: LM.neighbours(s[:, -1], K, groups, identity) for name, s in states.items()}
+    chance = LM.knn_chance(groups, K, identity)
     for a, b in PAIRS:
         x, y = states[a][:, -1], states[b][:, -1]
         low, high = LM.cka_interval(x, y, groups, draws=draws)
         pairs.append({"a": a, "b": b, "cka": LM.linear_cka(x, y), "cka_low": low, "cka_high": high,
-                      "mutual_knn": LM.knn_overlap(near[a], near[b]), "mutual_knn_chance": LM.knn_chance(groups, K)})
+                      "mutual_knn": LM.knn_overlap(near[a], near[b]), "mutual_knn_chance": chance})
         print(f"similarity of {a} and {b}: CKA {pairs[-1]['cka']:.3f}", flush=True)
     by_layer = {name: list(s.transpose(1, 0, 2)) for name, s in states.items()}
     maps = [{"a": a, "b": b, "cka": LM.cka_map(by_layer[a], by_layer[b]).tolist()}

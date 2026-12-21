@@ -210,6 +210,71 @@ def test_the_knn_chance_counts_the_candidates_of_each_row():
     assert LM.knn_chance(halves, 10) == pytest.approx(0.1)
 
 
+def copies_on_the_x_axis():
+    """(z, groups, identity): row 0 on the x axis, then windows at the cosines 0.95, 0.89, 0.71, 0.71, 0.71, 0.45 and
+    0 to row 0. Rows 3 and 5 are exact copies of one window, in one group. Row 4 is the mirror of row 3 across the x
+    axis: its cosine is exactly that of rows 3 and 5."""
+    z = np.array([[1, 0, 0], [3, 1, 0], [2, 1, 0], [1, 1, 0], [1, -1, 0], [1, 1, 0], [1, 2, 0], [0, 0, 1]], dtype=float)
+    return z, np.array([0, 1, 2, 3, 4, 3, 6, 7]), np.array([0, 1, 2, 3, 4, 3, 6, 7])
+
+
+def test_the_neighbours_give_one_place_to_a_set_of_exact_copies():
+    """The k-th place of row 0 has a tie: the window of rows 3 and 5, and the window of row 4. The window of the first
+    row takes it, as its first row. The copies take one place: the 5th place goes to row 6. Without the identity, the
+    copies take 2 places."""
+    z, groups, identity = copies_on_the_x_axis()
+    np.testing.assert_array_equal(LM.neighbours(z, 3, groups, identity)[0], [1, 2, 3])
+    np.testing.assert_array_equal(LM.neighbours(z, 5, groups, identity)[0], [1, 2, 3, 4, 6])
+    np.testing.assert_array_equal(LM.neighbours(z, 5, groups)[0], [1, 2, 3, 4, 5])
+    near = LM.neighbours(z, 5, groups, identity)
+    assert not np.isin(5, near).any() and all(len(set(identity[row])) == 5 for row in near)
+    with pytest.raises(ValueError):   # copies in 2 groups
+        LM.neighbours(z, 3, np.arange(8), identity)
+
+
+def test_the_mutual_knn_counts_a_set_of_exact_copies_once():
+    """Rows 1 and 2 are exact copies of one window. Both latents find this window first for row 0, then 3 other
+    windows that are not the same: 1 window in common of k = 4. Rows in place of windows count the copies 2 times."""
+    near, far = np.array([[1, 0.3, 0, 0], [1, 0, 0.35, 0], [1, 0, 0, 0.4]]), np.eye(4)[1:]
+    a = np.vstack([np.eye(4)[:1], [[1, 0.1, 0, 0]] * 2, near, far])
+    b = np.vstack([np.eye(4)[:1], [[1, 0.1, 0, 0]] * 2, far, near])
+    identity = np.array([0, 1, 1, 3, 4, 5, 6, 7, 8])
+    first = lambda z, ids: LM.neighbours(z, 4, identity, ids)[:1]   # row 0 only, the copies in one group
+    assert LM.knn_overlap(first(a, identity), first(b, identity)) == pytest.approx(1 / 4)
+    assert LM.knn_overlap(first(a, None), first(b, None)) == pytest.approx(2 / 4)
+
+
+def test_the_neighbours_match_a_search_by_brute_force():
+    """300 rows: 260 random windows in 87 series, then 40 exact copies of some of them, each in a random series of 100.
+    linked_groups joins the series of a window and the series of its copies. The brute force: the cosine of each row to
+    the first row of each window (row w for the window w), without the windows of its group."""
+    rng = np.random.default_rng(5)
+    window = np.concatenate([np.arange(260), rng.choice(260, 40)])
+    series = np.concatenate([np.arange(260) // 3, rng.integers(0, 100, 40)])
+    z = gaussian(260, 8, seed=6)[window]
+    groups, k = LM.linked_groups(series, window), 6
+    u = LM.unit_sphere(z)
+    expected = [[r for _, r in sorted((-(u[i] @ u[r]), r) for r in range(260) if groups[r] != groups[i])[:k]]
+                for i in range(300)]
+    near = LM.neighbours(z, k, groups, window)
+    np.testing.assert_array_equal(near, expected)
+    np.testing.assert_array_equal(LM.neighbours(z, k, groups, window, block=64), near)
+    assert LM.mutual_knn(z, z @ rotation(8), k, groups, window) == pytest.approx(1.0)
+
+
+def test_the_knn_chance_counts_the_candidate_windows():
+    """Group 0: the window a (rows 0 and 1) and b. Group 1: c. Group 2: the window d (rows 4 and 5). A row of group 0
+    has the 2 windows c and d as candidates, a row of group 1 or 2 has 3 windows."""
+    groups, identity = np.array([0, 0, 0, 1, 2, 2]), np.array(["a", "a", "b", "c", "d", "d"])
+    assert LM.knn_chance(groups, 2, identity) == pytest.approx(np.mean(2 / np.array([2, 2, 2, 3, 3, 3])))
+    # 100 windows, each one in 2 copies in one group of 2 windows: the chance of independent latents.
+    identity, groups = np.repeat(np.arange(100), 2), np.repeat(np.arange(50), 4)
+    values = [LM.mutual_knn(gaussian(100, 12, seed=s)[identity], gaussian(100, 12, seed=s + 50)[identity], 10, groups,
+                            identity) for s in range(10)]
+    assert LM.knn_chance(groups, 10, identity) == pytest.approx(10 / 98)
+    assert np.mean(values) == pytest.approx(10 / 98, abs=0.01)
+
+
 # ----------------------------------------------------------------------------- the map from one latent to the other
 
 def test_procrustes_recovers_a_known_rotation():

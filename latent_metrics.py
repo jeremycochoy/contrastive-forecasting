@@ -8,7 +8,7 @@ a series are not independent: the splits, the bootstrap draws and the neighbours
   (probe_scores): LDA, a logistic regression, a linear SVM, an RBF SVM and a kNN. lda_view gives a supervised 2D view
   of the held-out series.
 - The likeness of 2 latents: linear CKA (Kornblith and others 2019) with a bootstrap interval over the series, and the
-  mutual kNN alignment (Huh and others 2024) without the neighbours of the same series.
+  mutual kNN alignment (Huh and others 2024) over distinct windows, without the windows of the same series.
 - The map from one latent to the other (rotation_fit): an orthogonal Procrustes fit, a ridge fit (the upper
   reference), and the Procrustes fit on shuffled pairs (the null).
 """
@@ -269,39 +269,58 @@ def cka_map(xs, ys):
     return np.array([[linear_cka(x, y) for y in ys] for x in xs])
 
 
-def neighbours(z, k, groups=None, block=1024):
-    """[n, k]: the k nearest rows of each row of z by cosine. The row itself, and the rows of its group (``groups``: one
-    value for each row, by default none), are not candidates. The rows go in blocks of ``block`` rows, which limits
-    the memory."""
+def candidate_windows(n, groups=None, identity=None):
+    """(first, codes): the first row of each window [m], in the order of the rows, and the group code of each row [n].
+    ``identity``: one value for each row, the same value for the copies of a window (by default the row number).
+    ``groups``: one value for each row (by default the identity). The copies of a window must be in one group, as
+    linked_groups(series, identity) gives."""
+    identity = np.arange(n) if identity is None else np.asarray(identity)
+    _, first, window = np.unique(identity, return_index=True, return_inverse=True)
+    codes = window if groups is None else np.unique(groups, return_inverse=True)[1]
+    if np.any(codes != codes[first][window]):
+        raise ValueError("the copies of a window are in 2 groups or more: give linked_groups(series, identity)")
+    return np.sort(first), codes
+
+
+def neighbours(z, k, groups=None, identity=None, block=1024):
+    """[n, k]: the k nearest windows of each row of z by cosine, the nearest first, each window as its first row
+    (candidate_windows). A window with copies is one candidate, with the latent of its first row: thus a set of copies
+    takes one of the k places. The windows of the group of the row are not candidates, thus the row itself is not.
+    Equal cosines go to the window of the first row. The rows go in blocks of ``block`` rows, which limits the
+    memory."""
     u = unit_sphere(np.asarray(z, dtype=np.float64))
-    codes = np.arange(len(u)) if groups is None else np.unique(groups, return_inverse=True)[1]
-    if len(u) - np.bincount(codes).max() < k:
-        raise ValueError(f"neighbours: a row has fewer than k = {k} candidates")
+    first, codes = candidate_windows(len(u), groups, identity)
+    if len(first) - np.bincount(codes[first]).max() < k:
+        raise ValueError(f"neighbours: a row has fewer than k = {k} candidate windows")
     out = np.empty((len(u), k), dtype=np.int64)
     for start in range(0, len(u), block):
         rows = np.arange(start, min(start + block, len(u)))
-        similarity = u[rows] @ u.T
-        similarity[codes[rows, None] == codes[None, :]] = -np.inf
-        out[rows] = np.argpartition(-similarity, k, axis=1)[:, :k]
+        similarity = u[rows] @ u[first].T
+        similarity[codes[rows, None] == codes[first][None, :]] = -np.inf
+        out[rows] = first[np.argsort(-similarity, axis=1, kind="stable")[:, :k]]
     return out
 
 
-def knn_chance(groups, k):
-    """The mutual kNN alignment of 2 independent latents, with the candidates of neighbours(z, k, groups): the mean
-    over the rows of k / m, for a row with m candidates. 2 random sets of k of m rows share k^2 / m rows on average."""
-    _, inverse, counts = np.unique(groups, return_inverse=True, return_counts=True)
-    return float(np.mean(k / (len(inverse) - counts[inverse])))
+def knn_chance(groups, k, identity=None):
+    """The mutual kNN alignment of 2 independent latents, with the candidates of neighbours(z, k, groups, identity):
+    the mean over the rows of k / m, for a row with m candidate windows. 2 random sets of k of m windows share k^2 / m
+    windows on average."""
+    first, codes = candidate_windows(len(groups), groups, identity)
+    windows = np.bincount(codes[first], minlength=codes.max() + 1)   # the windows of each group
+    return float(np.mean(k / (len(first) - windows[codes])))
 
 
 def knn_overlap(na, nb):
-    """The mean share of the neighbours of each row that 2 lists of neighbours [n, k] (neighbours) have in common."""
+    """The mean share of the neighbours of each row that 2 lists of neighbours [n, k] (neighbours) have in common.
+    neighbours gives each window as its first row: thus the lists compare windows, not rows."""
     return float(np.mean([len(np.intersect1d(p, q, assume_unique=True)) for p, q in zip(na, nb)]) / na.shape[1])
 
 
-def mutual_knn(a, b, k=10, groups=None, block=1024):
-    """The mutual kNN alignment of 2 latents of the same rows (Huh and others 2024): the mean share of the k nearest
-    rows by cosine that both latents give, without the rows of the same group (neighbours). Chance: knn_chance."""
-    return knn_overlap(neighbours(a, k, groups, block), neighbours(b, k, groups, block))
+def mutual_knn(a, b, k=10, groups=None, identity=None, block=1024):
+    """The mutual kNN alignment of 2 latents of the same rows (Huh and others 2024): the mean over the rows of the share
+    of the k nearest windows by cosine that both latents give. Each set of copies is one window, and the windows of
+    the group of the row are not candidates (neighbours). Chance: knn_chance."""
+    return knn_overlap(neighbours(a, k, groups, identity, block), neighbours(b, k, groups, identity, block))
 
 
 # ----------------------------------------------------------------------------- the map from one latent to the other
