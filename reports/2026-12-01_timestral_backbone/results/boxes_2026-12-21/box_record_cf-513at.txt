@@ -1,0 +1,29 @@
+cf#513, 2026-12-21 (UTC): the head box of run_box_at_heads_brief.md. It trains nothing: it runs the heads and the scores of the stops
+of the other boxes as soon as each save pair is in S3. The runner scripts: scripts/box_at/. The records of each stop: stop_<k>k.md,
+eval/<k>k/, heads/ and logs_cf-513at_<k>k/ in the results folder of the run.
+
+cf-513at (vast 67136907, offer 59349541, machine 147565 (the host of cf-513aq), 2x RTX 5090, 32,607 MiB each, Washington, US)
+  The offer: 1.82 USD/h (the brief) with a disk of 1,300 GB, reliability 0.991, link 7.4 Gb/s, download 0.0001 USD/GB, 24 CPUs
+  (cpu.max 23), 183 GB RAM, driver 595.112.07, torch 2.9.1+cu130. The orchestrator rented it at 14:08 UTC. The credit of the
+  account (shared by cf-513ar, cf-513as and cf-513at): 236.08 USD at 14:15 UTC.
+  14:09:54   first_steps_box_v2.sh: the SSH key, the first check, the token file /root/.cf513_hf_token (mode 600, root), the Hub
+             gate PASS: 399.6 MB/s (gate 80 MB/s).
+  14:10      the copy of GiftEvalPretrain started (copy_gift.sh, revision 6830b624), about 420 MB/s.
+  14:10-14:12  setup_at.sh: gcc, the GIFT-Eval seed, setup_base_box.sh (pip, gift-eval, the GIFT-Eval data md5 match, imports),
+             the check folder, no Hugging Face token in a login shell, the HF cache or /workspace/cf513.
+  14:14:02   code_f2c21236 (one tar stream of $CF/code_f2c21236): md5 of the tree MATCH (5cd8721f...). The cf-513as copy has the
+             tree md5 867b1101...: $CF/code_f2c21236 now has .pytest_cache/ and no paper/. With no paper/ and no .pytest_cache/,
+             the md5 of the code files is ef5e0334... for this copy, the cf-513as copy and the code of the S64S trainer on elisa.
+  14:15      Tonk: the machine cf-513at (state setup) and the bookings of GPU 0 and GPU 1 (30,000 MiB each).
+  14:14-14:18  the GPU tests of f2c21236 on GPU 1 (pytest 9.0.1 in a separate venv, during the copy): test_kernels.py 102 passed,
+             test_speed.py 12 passed, test_timestral_blocks.py 31 passed.
+  14:18:36   code_e2c14843 (one tar stream): md5 of the tree MATCH (876f9c47..., the same as the cf-513ar copy).
+  14:2x      the order of the orchestrator (the user: no idle GPU): the 20k head of [C] + L_rep on GPU 0 with the Hub stream
+             before the copy ends, then its 3 scores. The claim of the stop in the claims folder of cf-513ar (box cf-513at).
+  14:22:40   the [C] + L_rep 20k pair from S3 to the box (seed_save_to_head_box.py): md5 of the backbone = its S3 ETag
+             (e07fd7a5...). The check before the first head (first_head_check.py, code e2c14843): the save loads with no sphere
+             (no key, no buffer transformer.latent_sphere, sphere false in its config): PASS.
+  14:23:26   the [C] + L_rep 20k head starts on GPU 0 (train_head.py of e2c14843, --covariates --schedule linear --steps 15000,
+             the Hub stream with 4 chunks in flight): 0.85 steps/s near step 300 (GPU use 41 %: the copy takes most of the
+             Hub link), peak 29,040 MiB.
+  14:28-14:31  the run folders of the 6 runs on the box (make_runs_at.sh); the dispatcher jobs_at.sh starts.
