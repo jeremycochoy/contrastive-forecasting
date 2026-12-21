@@ -3,7 +3,6 @@ the JSON files of results/. The figures of the latents read random latents.
 
     python3 -m pytest reports/2026-12-21_latent_comparison/scripts
 """
-import copy
 import itertools
 import json
 import sys
@@ -15,6 +14,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from matplotlib.collections import LineCollection, PathCollection
+from matplotlib.container import BarContainer
 from matplotlib.colors import to_hex
 from PIL import Image
 
@@ -25,7 +25,7 @@ import plots  # noqa: E402
 import samples  # noqa: E402
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
-BASELINE = (0.2, 0.25, 0.3, 0.35, 0.4)   # the accuracies of the test baseline, in the order of the probes
+BASELINE = (0.2, 0.25, 0.3, 0.35, 0.4)   # the mean accuracies of the frequency on the test splits, probe by probe
 
 
 def result(name):
@@ -45,13 +45,16 @@ def quality():
     return result("quality")
 
 
-def baseline(quality):
-    """A baseline.json with the keys of analyse.baseline: the held-out domain probe of the first model, with the
-    accuracies BASELINE."""
-    scores = copy.deepcopy(quality[models.MODELS[0]]["probes"][analyse.HELD_OUT])
-    for probe, accuracy in zip(scores["probes"].values(), BASELINE):
-        probe["accuracy"] = accuracy
-    return {"label": analyse.HELD_OUT, "feature": "frequency", "columns": ["D", "H"], **scores}
+def held_out_seeds():
+    """A held_out_seeds.json with the keys of analyse.held_out_seeds: 4 seeds, seed 2 skipped. Model i gets the mean
+    accuracy 0.3 + 0.1 i + 0.01 j on probe j, with the standard deviation 0.01 (i + 1). The frequency gets BASELINE."""
+    split = lambda windows: {"probes": {}, "chance": 1 / 7, "classes": 7, "dropped": [], "windows": windows}
+    fits = [split(5000), split(6000), {"skipped": "fewer than 2 classes stay"}, split(7000)]
+    summary = {name: {p: {"accuracy": 0.3 + 0.1 * i + 0.01 * j, "accuracy_std": 0.01 * (i + 1)}
+                      for j, p in enumerate(plots.PROBE_NAMES)} for i, name in enumerate(models.MODELS)}
+    summary[analyse.FREQUENCY] = {p: {"accuracy": a, "accuracy_std": 0.02} for p, a in zip(plots.PROBE_NAMES, BASELINE)}
+    return {"label": analyse.HELD_OUT, "seeds": 4, "kept_seeds": [0, 1, 3], "summary": summary,
+            "fits": {name: fits for name in summary}}
 
 
 @pytest.fixture(scope="module")
@@ -87,22 +90,53 @@ def test_save_writes_a_png_of_256_colors_or_fewer_and_closes_the_figure(tmp_path
     assert not plt.fignum_exists(fig.number)
 
 
-def test_the_held_out_domain_panel_shows_the_frequency_baseline_of_each_probe(quality):
-    fig = plots.probes_figure(quality, baseline(quality))
-    panel, = [ax for ax in fig.axes if ax.get_title(loc="left").startswith(analyse.HELD_OUT)]
+def bars(ax):
+    """{model: (the widths of its bars [probes], the start and the end of each error bar [probes, 2])} of a panel."""
+    return {c.get_label(): (np.array([p.get_width() for p in c.patches]),
+                            np.array([s[:, 0] for s in c.errorbar.lines[2][0].get_segments()]))
+            for c in ax.containers if isinstance(c, BarContainer)}
+
+
+def test_the_held_out_domain_panel_shows_the_mean_and_the_spread_over_the_splits(quality):
+    """Each bar: the mean over the splits, its error bar: the standard deviation. A black mark for each probe: the mean
+    of the frequency on the same splits. The other panels keep the bootstrap intervals."""
+    seeds = held_out_seeds()
+    fig = plots.probes_figure(quality, seeds)
+    panel = lambda title: [ax for ax in fig.axes if ax.get_title(loc="left").startswith(title)][0]
+    held_out = bars(panel(analyse.HELD_OUT))
+    assert list(held_out) == list(models.MODELS)
+    for name, (widths, errors) in held_out.items():
+        mean = np.array([seeds["summary"][name][p]["accuracy"] for p in plots.PROBE_NAMES])
+        std = np.array([seeds["summary"][name][p]["accuracy_std"] for p in plots.PROBE_NAMES])
+        np.testing.assert_allclose(widths, mean)
+        np.testing.assert_allclose(errors, np.column_stack([mean - std, mean + std]))
+    for name, (_, errors) in bars(panel("dataset:")).items():
+        probes = [quality[name]["probes"]["dataset"]["probes"][p] for p in plots.PROBE_NAMES]
+        np.testing.assert_allclose(errors, [(p["low"], p["high"]) for p in probes])
     marks = [c for ax in fig.axes for c in ax.collections if c.get_label() == plots.BASELINE_LABEL]
-    assert len(marks) == 1 and isinstance(marks[0], LineCollection) and marks[0] in panel.collections
+    assert len(marks) == 1 and isinstance(marks[0], LineCollection) and marks[0] in panel(analyse.HELD_OUT).collections
     segments = sorted(marks[0].get_segments(), key=lambda s: s[:, 1].mean())   # y: the probes in their order
     assert [s[0, 0] for s in segments] == list(BASELINE) and all(s[0, 0] == s[1, 0] for s in segments)
     legend = [t.get_text() for leg in fig.legends + [ax.get_legend() for ax in fig.axes if ax.get_legend()]
               for t in leg.get_texts()]
     assert plots.BASELINE_LABEL in legend and set(models.MODELS) <= set(legend)
+    assert "3 splits, 5,000 to 7,000 held-out windows" in panel(analyse.HELD_OUT).get_title(loc="left")
+    assert "the mean over the 3 splits, error bars: the standard deviation" in texts(fig)
+    plt.close(fig)
+
+
+def test_the_probes_figure_hides_the_held_out_domain_panel_with_no_split_kept(quality):
+    """run.sh --smoke: one dataset for each domain, thus no split keeps 2 classes."""
+    seeds = {**held_out_seeds(), "kept_seeds": [], "summary": {}}
+    fig = plots.probes_figure(quality, seeds)
+    assert not [ax for ax in fig.axes if ax.get_visible() and ax.get_title(loc="left").startswith(analyse.HELD_OUT)]
+    assert plots.BASELINE_LABEL not in texts(fig) and "splits" not in texts(fig)
     plt.close(fig)
 
 
 def test_the_titles_of_the_probes_figure_do_not_overlap(quality):
     """The title of the dataset probe names 3 classes that the probe leaves out."""
-    fig = plots.probes_figure(quality, baseline(quality))
+    fig = plots.probes_figure(quality, held_out_seeds())
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
     boxes = [ax.title.get_window_extent(renderer) if ax.get_title() else ax._left_title.get_window_extent(renderer)
@@ -140,6 +174,7 @@ def test_the_gift_eval_figure_gives_one_panel_for_each_measure_in_the_model_orde
         assert ax.yaxis_inverted()   # the first model on top, as in the other figures
     assert [t.get_text() for t in fig.axes[0].get_yticklabels()] == list(models.MODELS)
     assert "trained head" in texts(fig) and "quantiles of the model itself" in texts(fig)
+    assert "Our 4 runs at step 80k, and the published weights of Timestral-5M." in texts(fig)
     plt.close(fig)
 
 
@@ -148,7 +183,7 @@ def test_the_text_of_each_new_figure_is_readable_on_a_github_page(quality, laten
     labels, states, projections = latents
     figures = {"views": plots.view_figure(projections, states, labels, "domain"),
                "pca_dataset": plots.pca_figure(projections, labels),
-               "probes": plots.probes_figure(quality, baseline(quality)),
+               "probes": plots.probes_figure(quality, held_out_seeds()),
                "rotation": plots.rotation_figure(result("rotation"), 5),
                "gift_eval_quality": plots.gift_eval_figure(result("gift_eval_scores")["context_8192"], quality)}
     sizes = {name: plots.text_px(fig) for name, fig in figures.items()}

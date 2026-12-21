@@ -9,8 +9,9 @@
 - pca_dataset.png: the PCA of each latent for the 28 datasets, in small multiples. Each row of panels shows at most 3
   datasets in color over all the windows in gray.
 - spectrum.png: the eigenvalues of the covariance of each latent, and RankMe after each layer.
-- probes.png: the balanced accuracy of the probes on held-out series, and of the domain probes on held-out datasets
-  next to the same probes on the frequency alone (baseline.json).
+- probes.png: the balanced accuracy of the probes on held-out series, with the bootstrap interval. The domain probes on
+  held-out datasets: the mean and the standard deviation over random splits of the datasets, next to the mean of the
+  same probes on the frequency alone (held_out_seeds.json).
 - similarity.png: linear CKA with its interval, and the mutual kNN alignment with its chance level.
 - cka_maps.png: the layer x layer CKA maps.
 - rotation.png: the mean cosine, the top-1 retrieval and R^2 of the rotation fit and of its 2 references.
@@ -251,34 +252,59 @@ PROBE_NAMES = {"lda": "LDA", "logistic": "logistic regression", "linear_svm": "l
                "knn": "kNN (cosine, k = 10)"}
 
 
-def probe_panel(ax, quality, label):
-    """The 5 probes of a label (rows), one bar for each model, the bootstrap interval, and chance. The classes that
-    the probe leaves out go on a second line of the title."""
+def probe_bars(ax, values, errors, chance):
+    """The probes of PROBE_NAMES (rows), one bar for each model with its error bar, and chance (dashed). values and
+    errors: {model: [one value for each probe]}, errors as the xerr of barh."""
     n = len(models.MODELS)
     height = 0.84 / n
     for i, name in enumerate(models.MODELS):
-        rows = [quality[name]["probes"][label]["probes"][p] for p in PROBE_NAMES]
-        value = np.array([r["accuracy"] for r in rows])
-        interval = np.array([[r["accuracy"] - r["low"], r["high"] - r["accuracy"]] for r in rows]).T
-        ax.barh(np.arange(len(rows)) + (i - (n - 1) / 2) * height, value, height * 0.85, xerr=interval,
-                color=MODEL_COLORS[name], ecolor=INK2, error_kw={"lw": 1}, label=name)
-    info = quality[models.MODELS[0]]["probes"][label]
-    ax.axvline(info["chance"], color=INK2, lw=1.5, ls=(0, (6, 4)))
-    dropped = f"\nleft out: {', '.join(info['dropped'])}" if info["dropped"] else ""
-    ax.set_title(f"{label}: {info['classes']} classes, {info['windows']:,} held-out windows{dropped}", loc="left")
+        ax.barh(np.arange(len(PROBE_NAMES)) + (i - (n - 1) / 2) * height, values[name], height * 0.85,
+                xerr=errors[name], color=MODEL_COLORS[name], ecolor=INK2, error_kw={"lw": 1}, label=name)
+    ax.axvline(chance, color=INK2, lw=1.5, ls=(0, (6, 4)))
     ax.set_yticks(np.arange(len(PROBE_NAMES)), list(PROBE_NAMES.values()))
     ax.set_xlim(0, 1)
     ax.grid(True, axis="x")
 
 
+def probe_panel(ax, quality, label):
+    """The 5 probes of a label, the bootstrap interval as error bars. The classes that the probe leaves out go on a
+    second line of the title."""
+    rows = {name: [quality[name]["probes"][label]["probes"][p] for p in PROBE_NAMES] for name in models.MODELS}
+    info = quality[models.MODELS[0]]["probes"][label]
+    probe_bars(ax, {name: [r["accuracy"] for r in rs] for name, rs in rows.items()},
+               {name: np.array([[r["accuracy"] - r["low"], r["high"] - r["accuracy"]] for r in rs]).T
+                for name, rs in rows.items()}, info["chance"])
+    dropped = f"\nleft out: {', '.join(info['dropped'])}" if info["dropped"] else ""
+    ax.set_title(f"{label}: {info['classes']} classes, {info['windows']:,} held-out windows{dropped}", loc="left")
+
+
 BASELINE_LABEL = "the same probe on the frequency alone"
 
 
-def baseline_marks(ax, baseline):
+def baseline_marks(ax, accuracy):
     """A black mark across the bars of each probe at the accuracy of that probe on the frequency alone."""
-    accuracy = [baseline["probes"][p]["accuracy"] for p in PROBE_NAMES]
     y = np.arange(len(PROBE_NAMES))
     ax.vlines(accuracy, y - 0.45, y + 0.45, color=INK, lw=2.5, label=BASELINE_LABEL, zorder=3)
+
+
+def span(values):
+    """The text of the smallest and the largest of the values, or of their one value."""
+    low, high = min(values), max(values)
+    return f"{low:,}" if low == high else f"{low:,} to {high:,}"
+
+
+def seeds_panel(ax, seeds):
+    """The domain probes on held-out datasets over the kept splits of held_out_seeds.json: the mean of each model, the
+    standard deviation as error bars, and the mean of the frequency alone (baseline_marks). The classes that some
+    splits leave out go on a second line of the title."""
+    summary, splits = seeds["summary"], [seeds["fits"][analyse.FREQUENCY][s] for s in seeds["kept_seeds"]]
+    statistic = lambda key: {name: [summary[name][p][key] for p in PROBE_NAMES] for name in models.MODELS}
+    probe_bars(ax, statistic("accuracy"), statistic("accuracy_std"), np.mean([s["chance"] for s in splits]))
+    baseline_marks(ax, [summary[analyse.FREQUENCY][p]["accuracy"] for p in PROBE_NAMES])
+    dropped = sorted(set().union(*(s["dropped"] for s in splits)))
+    ax.set_title(f"{analyse.HELD_OUT}: {span([s['classes'] for s in splits])} classes,\n{len(splits)} splits, "
+                 f"{span([s['windows'] for s in splits])} held-out windows"
+                 + (f"\nleft out on some splits: {', '.join(dropped)}" if dropped else ""), loc="left")
 
 
 # The panels of probes.png, row by row: the domain probe on held-out datasets goes below the domain probe by series.
@@ -286,15 +312,18 @@ def baseline_marks(ax, baseline):
 PROBE_PANELS = ("dataset", "frequency", "term", "domain", None, analyse.HELD_OUT)
 
 
-def probes_figure(quality, baseline):
-    """The probes of each label, and on the domain on held-out datasets the frequency baseline (baseline.json)."""
-    shown = lambda label: label and "skipped" not in quality[models.MODELS[0]]["probes"][label]
+def probes_figure(quality, seeds):
+    """The probes of each label. The domain on held-out datasets: the random splits of held_out_seeds.json, with the
+    frequency baseline. Its panel goes away when no split keeps 2 classes (run.sh --smoke)."""
+    kept = lambda label: (bool(seeds["summary"]) if label == analyse.HELD_OUT
+                          else "skipped" not in quality[models.MODELS[0]]["probes"][label])
     fig, axes = plt.subplots(3, 2, figsize=(WIDTH, 13), sharex=True, sharey=True)
-    panels = {label: ax for ax, label in zip(axes.flat, PROBE_PANELS) if shown(label)}
+    panels = {label: ax for ax, label in zip(axes.flat, PROBE_PANELS) if label and kept(label)}
     for label, ax in panels.items():
-        probe_panel(ax, quality, label)
-    if analyse.HELD_OUT in panels:
-        baseline_marks(panels[analyse.HELD_OUT], baseline)
+        if label == analyse.HELD_OUT:
+            seeds_panel(ax, seeds)
+        else:
+            probe_panel(ax, quality, label)
     for ax in set(axes.flat) - set(panels.values()):
         ax.set_visible(False)
     for column in axes.T:   # the lowest panel of each column shows the x axis
@@ -305,11 +334,15 @@ def probes_figure(quality, baseline):
         for first in [ax for ax in row if ax.get_visible()][:1]:
             first.yaxis.set_tick_params(labelleft=True)
     axes[0, 0].invert_yaxis()   # the axes share y: one inversion
-    fig.text(0.01, 0.005, "Each probe fits the windows of half of the series and predicts the windows of the other "
-             "half. Domain, held-out datasets: half of the datasets.\nC of the logistic regression and of the SVMs: a "
-             "search by series on the fit half. Term: the 21 datasets with 3 terms. Dashed line: chance.\nError bars: "
-             "the 95 % interval of a bootstrap of the held-out series or datasets.\nBlack mark: the same probe, split "
-             "and C search on the one-hot code of the 10 frequencies, no latent.", color=INK2)
+    note = ["Each probe fits the windows of half of the series and predicts the windows of the other half. C of the "
+            "logistic regression and of the SVMs: a search\nby series on the fit half. Term: the 21 datasets with 3 "
+            "terms. Dashed line: chance. Error bars: the 95 % interval of a bootstrap of the held-out series."]
+    if analyse.HELD_OUT in panels:
+        note.append(f"Domain, held-out datasets: each split holds out half of the datasets of each domain, rounded "
+                    f"down. Bars: the mean over the {len(seeds['kept_seeds'])} splits, error bars: the standard "
+                    "deviation.\nBlack mark: the mean of the same probe on the one-hot code of the 10 frequencies, no "
+                    "latent, on the same splits, with the same C search.")
+    fig.text(0.01, 0.005, "\n".join(note), color=INK2)
     fig.tight_layout(rect=(0, 0.06, 1, 1))
     handles, names = axes[0, 0].get_legend_handles_labels()
     handles.append(Line2D([], [], color=INK2, lw=1.5, ls=(0, (6, 4))))
@@ -424,7 +457,7 @@ def gift_eval_figure(scores, quality):
     """One panel for each measure of GIFT_EVAL_PANELS, one dot for each model. ``scores``: the context_8192 part of
     gift_eval_scores.json. The probe has its bootstrap interval. The value of each dot goes on its right."""
     n = len(models.MODELS)
-    fig, axes = plt.subplots(1, len(GIFT_EVAL_PANELS), figsize=(WIDTH, 3.3), sharey=True)
+    fig, axes = plt.subplots(1, len(GIFT_EVAL_PANELS), figsize=(WIDTH, 3.5), sharey=True)
     for ax, (title, xlabel, value, text) in zip(axes, GIFT_EVAL_PANELS):
         x = np.array([value(scores[name], quality[name]) for name in models.MODELS])
         starts, ends = x, x
@@ -443,11 +476,11 @@ def gift_eval_figure(scores, quality):
         ax.grid(True, axis="x")
     axes[0].set_yticklabels(models.MODELS)
     axes[0].invert_yaxis()   # the axes share y: one inversion
-    fig.text(0.01, 0.01, "GIFT-Eval: 97 configurations, context 8,192 values, step 80k. L_align, L_align + L_rep and "
-             "L_align + L_rep 8+8: a trained head on the frozen latent.\nThe 2 Timestral models: the quantiles of the "
-             "model itself. RankMe and the probe: the latents of this report. Error bars: the 95 % bootstrap interval.",
-             color=INK2)
-    fig.tight_layout(rect=(0, 0.11, 1, 1))
+    fig.text(0.01, 0.01, "GIFT-Eval: 97 configurations, context 8,192 values. Our 4 runs at step 80k, and the "
+             "published weights of Timestral-5M.\nL_align, L_align + L_rep and L_align + L_rep 8+8: a trained head on "
+             "the frozen latent. The 2 Timestral models: the quantiles of the model itself.\nRankMe and the probe: the "
+             "latents of this report. Error bars: the 95 % bootstrap interval.", color=INK2)
+    fig.tight_layout(rect=(0, 0.13, 1, 1))
     return fig
 
 
@@ -476,7 +509,7 @@ def main(argv=None):
     read = lambda name: json.loads((results / f"{name}.json").read_text())
     quality, similarity = read("quality"), read("similarity")
     save(spectrum_figure(quality), out / "spectrum.png")
-    save(probes_figure(quality, read("baseline")), out / "probes.png")
+    save(probes_figure(quality, read("held_out_seeds")), out / "probes.png")
     save(similarity_figure(similarity), out / "similarity.png")
     save(cka_maps_figure(similarity), out / "cka_maps.png")
     seeds = read("meta")["analysis"]["parts"]["rotation"]["seeds"]
