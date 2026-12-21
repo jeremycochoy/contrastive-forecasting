@@ -11,6 +11,10 @@ case $WHICH in
   orange) RUN=timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_p16_scratch_emaramp_b64_fb64_d2z80k; NAME="run C with the loss of orange" ;;
   blue_sphere) RUN=timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k; NAME="blue with the latent sphere"; SHA=f2c21236 ;;
   orange_sphere) RUN=timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k; NAME="orange with the latent sphere"; SHA=f2c21236 ;;
+  s64) RUN=timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k; NAME="S64 with the latent sphere"; SHA=f2c21236 ;;
+  e) RUN=timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k; NAME="E (run C with the latent sphere)"; SHA=f2c21236 ;;
+  el) RUN=timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k; NAME="E+Lrep (run C with L_rep 1 and the latent sphere)"; SHA=f2c21236 ;;
+  s128) RUN=timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k; NAME="S128 with the latent sphere"; SHA=f2c21236 ;;
   *) echo "unknown run $WHICH"; exit 2 ;;
 esac
 bash "$W/record_ar.sh" "$WHICH" "$K"

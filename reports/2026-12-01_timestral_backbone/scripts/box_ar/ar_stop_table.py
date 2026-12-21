@@ -13,7 +13,7 @@ score.py). Our scores: summary.txt of the Timestral decode (labels ts, ts_c8192,
 (the puller of the box). The Timestral runs: the line "all 97 configs" of summary.csv of score_runs_box of Timestral #25 (the
 context 8,192 at each step, 32,768 at 80k only, no context 1,024). Noise thresholds of the report: 0.0186 GM-MASE,
 0.0105 GM-CRPS. Lower is better.
-    python3 ar_stop_table.py <rep1c|blue|orange|blue_sphere|orange_sphere> <k> [--md <stop_<k>k.md>] [--csv <scores.csv>]
+    python3 ar_stop_table.py <rep1c|blue|orange|blue_sphere|orange_sphere|s64|e|el|s128> <k> [--md <stop_<k>k.md>] [--csv <scores.csv>]
 """
 import argparse
 import csv
@@ -30,6 +30,7 @@ ORANGE = "timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_p16_scratch_emara
 BS = "timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"
 OS = "timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"
 SPHERE_SHA = "f2c21236"
+S64 = "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"
 SHAPE = ("window 32,768, batch 64, 6 encoder and 6 forecaster layers, patch 16, width 256 (8 heads of 32), forecast blocks of "
          "1 to 64 patches (1,024 values), from scratch, the EMA ramp")
 RUNS = {
@@ -54,7 +55,24 @@ RUNS = {
                           "(code f2c21236); the local copy, the trainer, the head and the scores on cf-513ar",
                       [("run C (no L_rep)", C, SHA), ("[C] + L_rep", REP, SHA), ("blue with the sphere", BS, SPHERE_SHA)]),
 }
-RUN_SHA = {BS: SPHERE_SHA, OS: SPHERE_SHA}   # the score code of a run, e2c14843 when not here
+RUNS["s64"] = (S64, "[S64] = the recipe of run C at a small size: window 32,768, batch 64, 3 encoder and 3 forecaster layers, "
+                   "patch 16, width 64 (4 heads of 16), forecast blocks of 1 to 64 patches (1,024 values), from scratch, the EMA "
+                   "ramp, no L_rep, the latent sphere (code f2c21236); the trainer on elisa to 20k, then on cf-513ar (the local "
+                   "copy); the head and the scores on cf-513ar (the references of the 10k record of cf-513at)",
+               [("run C (no sphere)", C, SHA)])
+E = "timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"
+EL = "timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"
+S128 = "timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"
+SPH = "the latent sphere (code f2c21236)"
+# The runs of the other boxes (the shared head queue of head_claims/README.md): the references of their own stop tables.
+RUNS["e"] = (E, f"[E] = [C] + the latent sphere: {SHAPE}, L_rep weight 0, {SPH}; the trainer on cf-513as, the head and the scores "
+                "on cf-513ar (the shared head queue)", [("[C] (no sphere)", C, SHA)])
+RUNS["el"] = (EL, f"[E+Lrep] = [C] + L_rep + the latent sphere: {SHAPE}, L_rep weight 1 with the positive pair removed, {SPH}; the "
+                  "trainer on cf-513as, the head and the scores on cf-513ar (the shared head queue)", [("[C] + L_rep (no sphere)", REP, SHA)])
+RUNS["s128"] = (S128, "[S128] = the recipe of run C at width 128: window 32,768, batch 64, 3 encoder and 3 forecaster layers, patch "
+                      f"16, width 128 (8 heads of 16), forecast blocks of 1 to 64 patches, from scratch, the EMA ramp, no L_rep, {SPH}; "
+                      "the trainer on cf-513au, the head and the scores on cf-513ar (the shared head queue)", [("run C (no sphere)", C, SHA)])
+RUN_SHA = {BS: SPHERE_SHA, OS: SPHERE_SHA, S64: SPHERE_SHA, E: SPHERE_SHA, EL: SPHERE_SHA, S128: SPHERE_SHA}   # the score code of a run, e2c14843 when not here
 TS = Path("/home/jupyter/rnd_runs/timestral-reproduction-25/score_runs_box")
 TS_RUNS = {"moirai_cov8h_d2z_32k": "Timestral 32k (moirai_cov8h_d2z_32k)",
            "moirai_cov8h_d2z_32k_conv3": "Timestral 32k conv3 (moirai_cov8h_d2z_32k_conv3)"}
@@ -80,10 +98,12 @@ def ours(run, label, k, sha=SHA):
 
 
 def timestral(family, k, context):
-    """The line "all" and the 3 terms of a summary.csv of the Timestral scores, or None."""
-    if context not in (8192, 32768):
+    """The line "all" and the 3 terms of a summary.csv of the Timestral scores, or None. The context 8,192: no suffix.
+    32,768 and 1,024: the folders -ctx32768 and -ctx1024 (only some steps have them)."""
+    suffix = {8192: "", 32768: "-ctx32768", 1024: "-ctx1024"}.get(context)
+    if suffix is None:
         return None
-    p = TS / (f"{family}-step{k * 1000}" + ("-ctx32768" if context == 32768 else "")) / "summary.csv"
+    p = TS / f"{family}-step{k * 1000}{suffix}" / "summary.csv"
     if not p.is_file():
         return None
     rows = {r["term"]: r for r in csv.DictReader(p.open())}
@@ -121,8 +141,8 @@ def main():
         lines += [OUTAGE, ""]
     lines += [f"The decodes: our runs, the Timestral decode (score.py of {sha}; R32: 8090b8a0, the sphere runs: f2c21236, the same "
               "score.py for a backbone with no sphere); the Timestral "
-              "runs, their own scores (score_runs_box of Timestral #25: the context 8,192, and 32,768 at 80k only). n/a: no "
-              "score at this step yet.", "",
+              "runs, their own scores (score_runs_box of Timestral #25: the context 8,192 at each step, 32,768 and 1,024 at "
+              "some steps). n/a: no score at this step.", "",
               f"| Context | This run at {k}k | " + " | ".join(n for n, _ in refs) + " |",
               "|---|---|" + "---|" * len(refs)]
     for c in LABELS:
