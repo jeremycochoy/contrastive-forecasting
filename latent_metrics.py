@@ -9,7 +9,7 @@ a series are not independent: the splits, the bootstrap draws and the neighbours
   of the held-out series.
 - The likeness of 2 latents: linear CKA (Kornblith and others 2019) with a bootstrap interval over the series, and the
   mutual kNN alignment (Huh and others 2024) over distinct windows, without the windows of the same series.
-- The map from one latent to the other (rotation_fit): an orthogonal Procrustes fit, a ridge fit (the upper
+- The map from one latent to the other (rotation_fit): an orthogonal Procrustes fit, a ridge fit (the linear
   reference), and the Procrustes fit on shuffled pairs (the null).
 """
 import warnings
@@ -378,9 +378,10 @@ def ridge_errors(source, target, groups, how):
 def rotation_fit(source, target, groups, how, seed=0, identity=None):
     """{"procrustes", "ridge", "null", "ridge_alpha"}: the map_scores of 3 maps from source [n, d1] to target [n, d2],
     on the held-out rows of group_split(groups). Both latents go on the unit sphere with the fit rows (prepare).
-    procrustes: the orthogonal map. ridge: a linear map with an offset, the upper reference, with the alpha of the
-    smallest ridge_errors on the fit rows. null: the orthogonal map fit on shuffled pairs. ``identity``: the identity of
-    the window of each row (map_scores)."""
+    procrustes: the orthogonal map. ridge: a linear map with an offset, the linear reference, with the alpha of the
+    smallest ridge_errors on the fit rows. It minimizes only the squared error: on cosine and top-1 it can score lower
+    than the rotation. null: the orthogonal map fit on shuffled pairs. ``identity``: the identity of the window of each
+    row (map_scores)."""
     source, target, groups = np.asarray(source), np.asarray(target), np.asarray(groups)
     fit, test = group_split(groups, 0.2, seed)
     a, b = prepare(source, target, fit, how)

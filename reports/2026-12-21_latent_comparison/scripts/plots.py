@@ -314,7 +314,7 @@ def cka_maps_figure(similarity, path):
 
 
 ROTATION_MARKS = {"procrustes": ("rotation (orthogonal Procrustes)", SLOTS[0], "o"),
-                  "ridge": ("linear map (ridge): the upper reference", INK2, "D"),
+                  "ridge": ("linear map (ridge): the linear reference", INK2, "D"),
                   "null": ("rotation fit on shuffled pairs: the null", AXIS, "X")}
 SCORES = {"r2": "R^2 against the variance of the target", "cosine": "mean cosine", "top1": "top-1 retrieval accuracy"}
 

@@ -381,6 +381,20 @@ def test_the_ridge_search_centers_each_fold_with_the_mean_of_its_fit_rows():
     assert LM.rotation_fit(source, target, groups, "centered", seed=0)["ridge_alpha"] == best
 
 
+def test_the_ridge_is_a_linear_reference_that_can_score_lower_than_the_rotation():
+    """A rotation with much noise. Ridge makes its predictions shorter, which gives a smaller squared error (R^2). Its
+    direction is less exact than the direction of the rotation: a lower mean cosine and top-1. Thus ridge is the linear
+    reference, not an upper reference."""
+    rng = np.random.default_rng(0)
+    source = rng.normal(size=(900, 32))
+    target = source @ rotation(32, seed=100) + 1.5 * rng.normal(size=(900, 32))
+    out = LM.rotation_fit(source, target, np.arange(900), "sphere", seed=0)
+    assert out["ridge"]["r2"] > out["procrustes"]["r2"] + 0.1
+    assert out["ridge"]["cosine"] < out["procrustes"]["cosine"]
+    assert out["ridge"]["top1"] < out["procrustes"]["top1"]
+    assert "upper" not in LM.__doc__ + LM.rotation_fit.__doc__
+
+
 def test_the_rotation_fit_reads_the_identity_of_the_windows():
     """Each window is in 2 series. The prediction of a copy finds the first copy: right only with the identity."""
     source = gaussian(300, 4)[np.tile(np.arange(300), 2)]
