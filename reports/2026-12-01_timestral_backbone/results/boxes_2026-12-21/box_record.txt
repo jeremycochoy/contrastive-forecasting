@@ -28,7 +28,23 @@ cf-513ar (vast 67124392, offer 44031034, machine 55639, 4x RTX 5090, 32,607 MiB 
   13:43:17   the 25k pair of [C] + L_rep on the box (the elisa trainer stopped at 13:40:07 UTC after its 25k save).
              13:43:39: check_resume PASS. 13:44:49: the resume on GPU 2 (3.17 steps/s, GPU use 97.0 %, peak 23,715 MiB;
              resume_record.txt of the run).
-  The heads and the scores: jobs_ar.sh (v7 of jobs_aq.sh), one job at one time on a GPU. No head runs beside a trainer (a head
+  13:5x      the order of the user (through the orchestrator): blue and orange train with the latent sphere. 13:58: start the
+             sphere runs as early as possible; "we don't need the checkpoint of the wrong blue and wrong orange, it will use
+             space for nothing".
+  14:01:15   the no-sphere blue and orange stopped (stop files, SIGTERM) at steps 4,228 and 3,724. When the blue trainer ended,
+             the dispatcher started the 20k head of [C] + L_rep on GPU 0 (14:01:33); the runner stopped it after 2 min (its
+             files in logs/killed_20k_head/ of the run folder on the box). It runs again later on GPU 3.
+  14:04:48   the checkpoints of the no-sphere blue and orange deleted: 4 backbones in S3, 8 files on the box, none on elisa
+             (logs/delete_no_sphere_checkpoints.log). Their losses CSV and logs stay.
+  14:04:57   code_f2c21236 (one tar stream): md5 of the tree MATCH (5cd8721f...).
+  14:06-14:08  the sphere checks (resolved args; the norms and the first step on GPUs 0 and 1): PASS.
+  14:08:47   blue with the sphere on GPU 0 (3.11 steps/s, GPU use 96.7 %, peak 23,836 MiB) and orange with the sphere on GPU 1
+             (2.77 steps/s, GPU use 97.1 %, peak 24,795 MiB). The 1k checks PASS.
+  14:10      the head split of the orchestrator: the head box cf-513at does the sphere heads of 10k to 60k. cf-513ar does the
+             heads of [C] + L_rep (80k first, at the end of its trainer) and the 80k heads of the sphere runs. 14:10:48: the 30k
+             save check of [C] + L_rep PASS.
+  The heads and the scores: jobs_ar.sh (v8 of jobs_aq.sh), one job at one time on a GPU. After the end of a trainer, its GPU
+  waits up to 15 min for the 80k pair in S3, so the 80k head goes first. No head runs beside a trainer (a head
   of run C peaked at 29,976 MiB, a trainer here at 23,698 to 24,657 MiB).
   The credit: 47.88 USD at 12:30 UTC (the download of the copy also costs, about 3 USD/h during the copy), 241.68 USD at 13:32
   UTC (a top-up).

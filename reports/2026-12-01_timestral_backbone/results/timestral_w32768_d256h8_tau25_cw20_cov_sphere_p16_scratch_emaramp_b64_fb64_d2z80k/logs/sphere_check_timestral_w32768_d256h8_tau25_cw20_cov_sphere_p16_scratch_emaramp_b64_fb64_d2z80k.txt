@@ -1,0 +1,14 @@
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  check("one step from init: finite loss and gradients", math.isfinite(float(loss)) and not bad,
+latent_sphere true, width 256 (radius 16), query_tokens True, GPU NVIDIA GeForce RTX 5090
+the model: sphere_on True, buffer transformer.latent_sphere True
+e of the student reaches the first encoder layer unchanged: PASS: e (64, 2048, 1, 256) torch.float32, its norms 1.691 to 19.477 (not all 16)
+e of the teacher reaches the first encoder layer unchanged: PASS: e (64, 2048, 1, 256) torch.float32, its norms 1.691 to 19.477 (not all 16)
+one pass of the forecaster: PASS: 1 inputs, 1 outputs
+each context token at the input of the forecaster has the norm 16: PASS: 131,072 tokens (torch.float32), norms 16.0000 to 16.0000, the largest relative gap 1.52e-07; tokens of 0 (the sphere keeps 0 at 0): 0
+the query tokens reach the first forecaster layer unchanged: PASS: 131,072 query tokens, the norm of forecast_query 1.5397 (not 16)
+each f has the norm 16: PASS: f (64, 2048, 256) torch.float32, norms 16.0000 to 16.0000, the largest relative gap 1.44e-07
+one step from init: finite loss and gradients: PASS: loss 284.5198, 117 gradients, not finite: none
+one step from init: finite AdamW states: PASS: 117 states, not finite: 0; forecast_query: grad max 3.808e+00, exp_avg_sq max 2.899e-01
+peak GPU memory of the check: 25,984 MiB
+PASS

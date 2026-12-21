@@ -7,13 +7,15 @@
 #   3. the head losses CSV (gzip) to results/<run>/heads/;
 #   4. the box logs of the stop (the head log, the 2 sampler files, follow_heads.log, score_loop.log, the row checks) and
 #      the puller logs to results/<run>/logs_cf-513ar_<k>k/.
-#   bash record_ar.sh <rep1c|blue|orange> <k>
+#   bash record_ar.sh <rep1c|blue|orange|blue_sphere|orange_sphere> <k>   (the sphere runs: score code f2c21236)
 set -euo pipefail
 WHICH=$1; K=$2; CF=/home/jupyter/cf_runs/cf-513; W=$CF/runner/box_ar; LABELS="ts ts_c8192 ts_c1024"; SHA=e2c14843; LAB=cf-513ar
 case $WHICH in
   rep1c) RUN=timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k ;;
   blue) RUN=timestral_w32768_d256h8_tau25_cw20_cov_p16_scratch_emaramp_b64_fb64_d2z80k ;;
   orange) RUN=timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_p16_scratch_emaramp_b64_fb64_d2z80k ;;
+  blue_sphere) RUN=timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k; SHA=f2c21236 ;;
+  orange_sphere) RUN=timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k; SHA=f2c21236 ;;
   *) echo "unknown run $WHICH"; exit 2 ;;
 esac
 E=$CF/runner/wt_box_ar/reports/2026-12-01_timestral_backbone/results

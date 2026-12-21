@@ -8,7 +8,7 @@
 set -euo pipefail
 MSG=${1:?}; CF=/home/jupyter/cf_runs/cf-513; W=$CF/runner/box_ar; R=$CF/runner/wt_box_ar; P=reports/2026-12-01_timestral_backbone
 BR=feature/contrastive-forecasting-513-sigrege01
-RUNS="timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k timestral_w32768_d256h8_tau25_cw20_cov_p16_scratch_emaramp_b64_fb64_d2z80k timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_p16_scratch_emaramp_b64_fb64_d2z80k"
+RUNS="timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k timestral_w32768_d256h8_tau25_cw20_cov_p16_scratch_emaramp_b64_fb64_d2z80k timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_p16_scratch_emaramp_b64_fb64_d2z80k timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"
 mkdir -p "$R/$P/scripts/box_ar/box"
 cp -p "$W"/*.sh "$W"/*.py "$R/$P/scripts/box_ar/"
 cp -p "$W"/box/*.sh "$R/$P/scripts/box_ar/box/"

@@ -1,0 +1,7 @@
+  blue with the sphere vs blue: latent_sphere: false (e2c14843) -> true (f2c21236)
+  blue with the sphere vs blue: run_name: timestral_w32768_d256h8_tau25_cw20_cov_p16_scratch_emaramp_b64_fb64_d2z80k (e2c14843) -> timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (f2c21236)
+blue with the sphere: PASS: 2 keys differ: latent_sphere, run_name; 66 keys equal
+  orange with the sphere vs orange: latent_sphere: false (e2c14843) -> true (f2c21236)
+  orange with the sphere vs orange: run_name: timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_p16_scratch_emaramp_b64_fb64_d2z80k (e2c14843) -> timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (f2c21236)
+orange with the sphere: PASS: 2 keys differ: latent_sphere, run_name; 66 keys equal
+args_check_sphere_ar: PASS

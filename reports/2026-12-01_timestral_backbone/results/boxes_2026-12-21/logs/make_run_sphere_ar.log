@@ -1,0 +1,26 @@
+== /home/jupyter/cf_runs/cf-513/box_train/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: follow_heads.sh head_lookahead.py run.env run.sh score.env score_one.sh stop_at.sh stop_next_save.sh supervise.sh train_lookahead.py
+== /home/jupyter/cf_runs/cf-513/box_train/timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: follow_heads.sh head_lookahead.py run.env run.sh score.env score_one.sh stop_at.sh stop_next_save.sh supervise.sh train_lookahead.py
+== the FLAGS check: blue with the sphere against blue
+--latent-sphere: ref run (absent), new run true: allowed
+--run-name: ref run timestral_w32768_d256h8_tau25_cw20_cov_p16_scratch_emaramp_b64_fb64_d2z80k, new run timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: allowed
+26 flags equal; PASS: the differences are only in --latent-sphere, --run-name
+== the FLAGS check: orange with the sphere against orange
+--latent-sphere: ref run (absent), new run true: allowed
+--run-name: ref run timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_p16_scratch_emaramp_b64_fb64_d2z80k, new run timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: allowed
+28 flags equal; PASS: the differences are only in --latent-sphere, --run-name
+== run.env of blue with the sphere against run.env of blue (the lines after RUN=)
+1,2c1,2
+< RUN=timestral_w32768_d256h8_tau25_cw20_cov_p16_scratch_emaramp_b64_fb64_d2z80k
+< FLAGS="--arch timestral --query-tokens --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 256 --heads 8 --patch 16 --forecast-block 64 --late-queries off --run-name timestral_w32768_d256h8_tau25_cw20_cov_p16_scratch_emaramp_b64_fb64_d2z80k"
+---
+> RUN=timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k
+> FLAGS="--arch timestral --query-tokens --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 256 --heads 8 --patch 16 --forecast-block 64 --late-queries off --latent-sphere true --run-name timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"
+5c5
+< CODE=/workspace/cf513/code_e2c14843
+---
+> CODE=/workspace/cf513/code_f2c21236
+24c24
+< HEAD_CODE=/workspace/cf513/code_e2c14843
+---
+> HEAD_CODE=/workspace/cf513/code_f2c21236
+== make_run_sphere_ar: end

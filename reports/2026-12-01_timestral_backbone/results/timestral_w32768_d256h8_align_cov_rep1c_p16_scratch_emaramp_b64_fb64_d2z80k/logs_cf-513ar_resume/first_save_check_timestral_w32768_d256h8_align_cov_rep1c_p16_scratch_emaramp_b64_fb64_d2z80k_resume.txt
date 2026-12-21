@@ -1,0 +1,3 @@
+save of step 30000: AdamW states not finite: none of 117
+forecast_query (transformer.forecast_query): L2 norm 6.737e-01 (0 at init), its largest exp_avg_sq 2.471e-02
+PASS

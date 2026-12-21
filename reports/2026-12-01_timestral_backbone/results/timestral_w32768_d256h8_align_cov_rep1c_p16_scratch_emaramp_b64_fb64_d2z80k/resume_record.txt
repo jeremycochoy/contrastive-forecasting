@@ -53,5 +53,9 @@ The first steps of the resume (train_sampler.sh, first_steps.py; the data wait: 
 The continuity at the resume (the elisa losses CSV to 25,000, the box losses CSV <run>_r2_losses.csv from 25,001):
   the last elisa step 25,000, the first box step 25,001; ema_tau 0.999965625000 then 0.999965625625; rep_w 1.0 then 1.0
   the mean loss: 46.972 (elisa, steps 24,001 to 25,000), 47.070 (box, steps 25,001 to 25,700)
+The 30k check (first_save_check.py on the first save of the resume: each AdamW state finite, forecast_query not 0):
+  save of step 30000: AdamW states not finite: none of 117
+  forecast_query (transformer.forecast_query): L2 norm 6.737e-01 (0 at init), its largest exp_avg_sq 2.471e-02
+  PASS
 The saves: each 5k. stop_at.sh ends the trainer after the 80k save. The elisa puller copies each save to S3, with the
   optimizer files of the stops 40, 60 and 80 and of the newest save (the 10k and 20k pairs are in S3 from elisa).

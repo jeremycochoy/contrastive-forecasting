@@ -3,6 +3,7 @@
 # the default box cf-513ar, GPUS="0 1 2 3", the short names C+L_rep, blue and orange. [C] + L_rep has no trainer on the box (its
 # GPU "x" in RUNS; copy_saves_rep1c.sh puts its saves on the box and writes its s3_box_record.tsv). No wait for the 80k pair after
 # the end of a trainer (the v6 rule): the order of the user "No GPU idles"; the GPU of a trainer takes the next job at once.
+# v8 (14:1x UTC): the v6 rule again (the 80k heads first, the orders of the orchestrator), and the short names of the sphere runs.
 # The text of jobs_aq.sh:
 # cf#513, 2026-12-17: jobs_am.sh of w32k_ramp for cf-513an (2x RTX 5090, run_w32k_p16_brief.md and run_w32k_w256_brief.md;
 # GPUS="0 1"). v3 (11:5x UTC, the head box cf-513ao): BOX, PORT and LABEL from the environment (default cf-513an); a head
@@ -62,7 +63,7 @@ for spec in ${RUNS:?}; do
   IFS=: read -r run g w labs <<< "$spec"
   NAMES+=("$run"); TG[$run]=$g; WIN[$run]=$w; LABS[$run]=${labs//,/ }
   c=$(bash -c 'source "$1" > /dev/null 2>&1; printf %s "$SCORE_CODE"' _ "$CF/box_train/$run/score.env"); c=${c##*/code_}; SSHA[$run]=${c:0:8}
-  case $run in *tau25_cw20_matched_norep_cov_p16*) SHORT[$run]="orange";; *tau25_cw20_cov_p16*) SHORT[$run]="blue";; *d256h8_align_cov_rep1c_p16*fb64*) SHORT[$run]="C+L_rep";; *w32768_d256h8*p32*fb32*) SHORT[$run]="fb32";; *w32768_d192h8_l8*fb64*) SHORT[$run]="R32";; *w32768_d256h8*p16*fb64*) SHORT[$run]="w32k C";; *w32768*rep0_p16*) SHORT[$run]="w32k p16";; *w32768_d256h8*) SHORT[$run]="w32k w256";; *l8_*) SHORT[$run]="l8 rep1c";; *rep0*) SHORT[$run]=rep0;; *rep1c*) SHORT[$run]=rep1c;; *) SHORT[$run]=$run;; esac
+  case $run in *tau25_cw20_matched_norep_cov_sphere_p16*) SHORT[$run]="orange sphere";; *tau25_cw20_cov_sphere_p16*) SHORT[$run]="blue sphere";; *tau25_cw20_matched_norep_cov_p16*) SHORT[$run]="orange";; *tau25_cw20_cov_p16*) SHORT[$run]="blue";; *d256h8_align_cov_rep1c_p16*fb64*) SHORT[$run]="C+L_rep";; *w32768_d256h8*p32*fb32*) SHORT[$run]="fb32";; *w32768_d192h8_l8*fb64*) SHORT[$run]="R32";; *w32768_d256h8*p16*fb64*) SHORT[$run]="w32k C";; *w32768*rep0_p16*) SHORT[$run]="w32k p16";; *w32768_d256h8*) SHORT[$run]="w32k w256";; *l8_*) SHORT[$run]="l8 rep1c";; *rep0*) SHORT[$run]=rep0;; *rep1c*) SHORT[$run]=rep1c;; *) SHORT[$run]=$run;; esac
 done
 declare -A RLABS=() KNOWN=()
 RNAMES=()
@@ -101,7 +102,12 @@ available() {  # 0 when GPU $1 may take a job
   for run in "${NAMES[@]}"; do   # each run whose trainer uses this GPU must have ended (GPU 0: run 1, then the patch-16 run)
     [ "${TG[$run]}" = "$1" ] || continue
     trainer_ended "$run" || return 1
-    # v7 (cf-513ar): no wait for the 80k pair after the end of the trainer (the v6 rule of cf-513aq): no GPU idles.
+    # v8 (cf-513ar, 14:1x UTC, the order of the orchestrator: "when the [C] + L_rep trainer ends, its 80k head starts at once on
+    # GPU 2, before any other head", and the 80k heads of blue and orange with the sphere at the end of their trainers): the v6 rule
+    # of cf-513aq again. After the end of its trainer, the GPU waits up to 15 min for the 80k pair in S3 (end_copy_ar.sh copies it
+    # within a minute), so it takes the 80k head (PRIORITY) and not an earlier head of QUEUE.
+    [ -n "${ENDED_AT[$run]:-}" ] || ENDED_AT[$run]=$(date +%s)
+    if ! in_s3 "$run" 80 && [ $(( $(date +%s) - ENDED_AT[$run] )) -lt 900 ]; then return 1; fi
   done
   return 0
 }

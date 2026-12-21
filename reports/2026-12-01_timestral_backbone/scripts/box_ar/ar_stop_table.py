@@ -13,7 +13,7 @@ score.py). Our scores: summary.txt of the Timestral decode (labels ts, ts_c8192,
 (the puller of the box). The Timestral runs: the line "all 97 configs" of summary.csv of score_runs_box of Timestral #25 (the
 context 8,192 at each step, 32,768 at 80k only, no context 1,024). Noise thresholds of the report: 0.0186 GM-MASE,
 0.0105 GM-CRPS. Lower is better.
-    python3 ar_stop_table.py <rep1c|blue|orange> <k> [--md <stop_<k>k.md>] [--csv <scores.csv>]
+    python3 ar_stop_table.py <rep1c|blue|orange|blue_sphere|orange_sphere> <k> [--md <stop_<k>k.md>] [--csv <scores.csv>]
 """
 import argparse
 import csv
@@ -27,6 +27,9 @@ R32 = "timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d
 REP = "timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k"
 BLUE = "timestral_w32768_d256h8_tau25_cw20_cov_p16_scratch_emaramp_b64_fb64_d2z80k"
 ORANGE = "timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_p16_scratch_emaramp_b64_fb64_d2z80k"
+BS = "timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"
+OS = "timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"
+SPHERE_SHA = "f2c21236"
 SHAPE = ("window 32,768, batch 64, 6 encoder and 6 forecaster layers, patch 16, width 256 (8 heads of 32), forecast blocks of "
          "1 to 64 patches (1,024 values), from scratch, the EMA ramp")
 RUNS = {
@@ -42,7 +45,16 @@ RUNS = {
                        "--representation-pair false` (the loss of orange); the local copy, the trainer, the head and the "
                        "scores on cf-513ar",
                [("run C (no L_rep)", C, SHA), ("[C] + L_rep", REP, SHA), ("blue", BLUE, SHA)]),
+    # The sphere runs (the order of the user of about 13:5x UTC): code f2c21236 for the training, the heads and the scores.
+    "blue_sphere": (BS, f"blue with the latent sphere: {SHAPE}; the flags of blue `{BLUE}` with `--latent-sphere true` (code "
+                        "f2c21236: the forecaster reads h at the norm 16 and gives f at this norm); the local copy, the trainer, "
+                        "the head and the scores on cf-513ar",
+                    [("run C (no L_rep)", C, SHA), ("[C] + L_rep", REP, SHA)]),
+    "orange_sphere": (OS, f"orange with the latent sphere: {SHAPE}; the flags of orange `{ORANGE}` with `--latent-sphere true` "
+                          "(code f2c21236); the local copy, the trainer, the head and the scores on cf-513ar",
+                      [("run C (no L_rep)", C, SHA), ("[C] + L_rep", REP, SHA), ("blue with the sphere", BS, SPHERE_SHA)]),
 }
+RUN_SHA = {BS: SPHERE_SHA, OS: SPHERE_SHA}   # the score code of a run, e2c14843 when not here
 TS = Path("/home/jupyter/rnd_runs/timestral-reproduction-25/score_runs_box")
 TS_RUNS = {"moirai_cov8h_d2z_32k": "Timestral 32k (moirai_cov8h_d2z_32k)",
            "moirai_cov8h_d2z_32k_conv3": "Timestral 32k conv3 (moirai_cov8h_d2z_32k_conv3)"}
@@ -98,7 +110,8 @@ def main():
     a = p.parse_args()
     k = a.k
     run, text, refs_ours = RUNS[a.which]
-    me = {c: ours(run, LABELS[c], k) for c in LABELS}
+    sha = RUN_SHA.get(run, SHA)
+    me = {c: ours(run, LABELS[c], k, sha) for c in LABELS}
     if any(v is None for v in me.values()):
         raise SystemExit(f"{run} {k}k: not all {len(LABELS)} scores are on elisa")
     refs = [(f"{name} at {k}k", {c: ours(r, LABELS[c], k, sha) for c in LABELS}) for name, r, sha in refs_ours]
@@ -106,7 +119,8 @@ def main():
     lines = [f"**{k}k stop** of `{run}` ({text}). 97 configs, GM-MASE / GM-CRPS. Lower is better.", ""]
     if a.which == "rep1c":
         lines += [OUTAGE, ""]
-    lines += [f"The decodes: our runs, the Timestral decode (score.py of {SHA}; R32: 8090b8a0, the same score.py); the Timestral "
+    lines += [f"The decodes: our runs, the Timestral decode (score.py of {sha}; R32: 8090b8a0, the sphere runs: f2c21236, the same "
+              "score.py for a backbone with no sphere); the Timestral "
               "runs, their own scores (score_runs_box of Timestral #25: the context 8,192, and 32,768 at 80k only). n/a: no "
               "score at this step yet.", "",
               f"| Context | This run at {k}k | " + " | ".join(n for n, _ in refs) + " |",
@@ -129,7 +143,7 @@ def main():
     for name, s in rows:
         if s is not None:
             lines.append(f"| {name} | " + " | ".join(f"{s[t][0]:.4f} / {s[t][1]:.4f}" for t in TERMS) + " |")
-    other = [(j, ours(run, LABELS[32768], j)) for j in STOPS if j != k]
+    other = [(j, ours(run, LABELS[32768], j, sha)) for j in STOPS if j != k]
     other = [(j, s) for j, s in other if s is not None]
     if other:
         lines += ["", "The full-context GM-MASE / GM-CRPS of the other scored stops of this run: " +
@@ -144,7 +158,7 @@ def main():
         fields = ["run", "stop_k", "decode", "score_sha", "gm_mase", "gm_crps", "configs"] + \
                  [f"{t}_gm_{x}" for t in TERMS for x in ("mase", "crps")]
         keep = [r for r in old if not (r["run"] == run and int(r["stop_k"]) == k)]
-        new = [{"run": run, "stop_k": k, "decode": LABELS[c], "score_sha": SHA, "gm_mase": me[c]["GM-MASE"],
+        new = [{"run": run, "stop_k": k, "decode": LABELS[c], "score_sha": sha, "gm_mase": me[c]["GM-MASE"],
                 "gm_crps": me[c]["GM-CRPS"], "configs": 97,
                 **{f"{t}_gm_{x}": me[c][t][i] for t in TERMS for i, x in enumerate(("mase", "crps"))}} for c in LABELS]
         order = ["ts", "ts_c8192", "ts_c1024"]
