@@ -1,0 +1,9 @@
+[ 21800] loss=277.0151 lr=0.000831 2.35 steps/s step=425ms ETA 6.9h
+[ 22000] loss=271.7318 lr=0.000829 1.40 steps/s step=715ms ETA 11.5h
+[ 22200] loss=261.1679 lr=0.000826 1.39 steps/s step=718ms ETA 11.5h
+[ 22400] loss=274.4042 lr=0.000823 1.42 steps/s step=706ms ETA 11.3h
+[ 22600] loss=276.0442 lr=0.00082 1.41 steps/s step=708ms ETA 11.3h
+[ 22800] loss=216.9642 lr=0.000817 1.42 steps/s step=704ms ETA 11.2h
+S64:
+[ 26800] loss=30.6194 lr=0.00076 8.87 steps/s step=113ms ETA 1.7h
+[ 27000] loss=27.6080 lr=0.000757 8.89 steps/s step=112ms ETA 1.7h

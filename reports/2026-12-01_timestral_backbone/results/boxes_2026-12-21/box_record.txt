@@ -48,3 +48,15 @@ cf-513ar (vast 67124392, offer 44031034, machine 55639, 4x RTX 5090, 32,607 MiB 
   of run C peaked at 29,976 MiB, a trainer here at 23,698 to 24,657 MiB).
   The credit: 47.88 USD at 12:30 UTC (the download of the copy also costs, about 3 USD/h during the copy), 241.68 USD at 13:32
   UTC (a top-up).
+  15:19:53   the head of [C] + L_rep at 10k ended (loss 0.1204); 15:20:29: the head final and its optimizer file in S3. Its 3 scores
+             on GPU 3: 32,768 (37 min), 8,192 (12 min), 1,024 (9 min). 16:17:54: the 10k stop complete (stop_10k.md of the run).
+  14:2x      the orchestrator: the head box cf-513at takes the 20k stop of [C] + L_rep (its claim in logs/claims/).
+  15:5x      the order of the user (through the orchestrator): no contrastive training on elisa. [S64] with the sphere
+             (timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k) resumes on GPU 0 of cf-513ar,
+             beside blue with the sphere (the compute mode of GPU 0 is Default). Its heads stay on cf-513at.
+  16:02:47   the 20k pair of S64 on the box (from elisa, md5 = the S3 record). 16:04:57: check_resume PASS. 16:05:05: the resume
+             (8.7 steps/s, its process 4,702 MiB, GPU 0 peak 28,544 MiB). Blue with the sphere: 3.11 steps/s before, 1.40 steps/s
+             while S64 runs (resume_record.txt of S64). 16:15:52: the 25k check of S64 PASS.
+  16:06      code_f2c21236 on the box: paper/ of git f2c21236 added (score.py reads paper/data/gift_eval/seasonal_naive.csv),
+             .pytest_cache removed: tree md5 867b1101..., the snapshot of the orchestrator. No sphere score ran before.
+  16:18:10   the head of [C] + L_rep at 40k on GPU 3.

@@ -36,7 +36,7 @@ echo "  (CUDA_VISIBLE_DEVICES=0 in the environment of the trainer, nvidia-smi of
 echo "The first lines of train.log:"
 sed 's/^/  /' "$L/resume_checks_$RUN.txt" | cut -c1-240
 echo "The first steps of the resume (train_sampler.sh, first_steps.py; GPU 0 holds both trainers, thus the GPU use and the peak count both):"
-grep -E '^(rate|GPU use|CPU use|peak|the GPU use|the memory|blue)' "$D/first_steps.txt" | sed 's/^/  /'
+grep -E '^(rate|GPU use|CPU use|peak|the GPU use|the memory|blue with the sphere before)' "$D/first_steps.txt" | sed 's/^/  /'
 if [ -s "$L/blue_rate_with_s64.txt" ]; then echo "The rate of blue with the sphere while S64 runs (its log lines):"; sed 's/^/  /' "$L/blue_rate_with_s64.txt"; fi
 echo "The continuity at the resume (the elisa losses CSV, the box losses CSV <run>_r2_losses.csv from 20,001):"
 python3 - "$CF/elisa_train/$RUN/checkpoints/${RUN}_losses.csv" "$D/${RUN}_r2_losses.csv" <<'PY' | sed 's/^/  /'
