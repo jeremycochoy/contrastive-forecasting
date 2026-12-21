@@ -1,0 +1,32 @@
+# Notes for the next update of the paper
+
+These notes go into the next update of the paper, after the new ablation and the comparison with Timestral.
+
+## The size of a Timestral baseline against our 2 modules
+
+The words of the user, 2026-12-21 19:59:10 UTC:
+
+> we beleive that 12L isn't the proper referecen toward 6+6L. The reason is that when doing vlassification, only the
+> encoder part of the latent model is used, therefore we have 6L vs 6L of a timestral 6L. When doing forecasting in
+> latent space, only the 6L forecaster is used, therefore the proper comparison is 6L vs 6ZL. We postulate that
+> timestral model end up doing bth task in a superposed state, and that as a result a resonable baseline is closer to
+> the size of one of our two modules than the size of both moduels together.
+>
+> Thats the reasoning, of course we may adjsut to 8+8 and review the wording, but the concept is key.
+
+The claim:
+
+- Our model has 2 modules: an encoder and a forecaster. Run C has 6 encoder layers and 6 forecaster layers at the
+  width 256.
+- A classification reads the encoder only, thus 6 layers.
+- Each step of a forecast in the latent space runs the forecaster only, thus 6 layers. The encoder runs once, on the
+  context.
+- Thus the fair Timestral baseline of each task has the size of one module: 6 layers at the same width. A Timestral
+  model of 12 layers has the size of both modules together.
+- We postulate that one Timestral model does both tasks in one stack, in a superposed state. Thus a reasonable
+  baseline has a size near that of one of our 2 modules.
+- The sizes and the words can change (for example 8 + 8 layers). The concept stays.
+
+The data of 2026-12-21: 2 Timestral runs at the width of run C (width 256, 8 heads of 32, window 32,768): 6 layers
+(6,917,376 parameters) and 12 layers (12,694,272 parameters), from the timestral-reproduction orchestrator (issue 25 of
+jeremycochoy/timestral-reproduction).
