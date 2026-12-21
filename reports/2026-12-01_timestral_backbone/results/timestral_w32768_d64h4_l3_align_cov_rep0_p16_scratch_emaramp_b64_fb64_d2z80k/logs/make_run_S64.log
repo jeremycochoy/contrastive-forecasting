@@ -1,0 +1,21 @@
+== /home/jupyter/cf_runs/cf-513/elisa_train/timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k: checkpoints eval follow_heads.sh head_lookahead.py head_memlog.py heads logs results run.env run.sh score.env score_one.sh stop_at.sh stop_next_save.sh supervise.sh train_lookahead.py
+== checks 1 and 2, the parameters (args_check.py, the CPU of elisa)
+Check 1: the resolved args (vars(parse_args)) that differ from run C:
+  data_root: run C /workspace/gift, small run None: allowed
+  encoder_layers: run C 6, small run 3: allowed
+  forecaster_layers: run C 6, small run 3: allowed
+  heads: run C 8, small run 4: allowed
+  run_name: run C timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k, small run timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k: allowed
+  width: run C 256, small run 64: allowed
+  62 args equal; PASS: the differences are only in data_root, encoder_layers, forecaster_layers, heads, run_name, width
+Check 2: parse_args gives encoder 3 + forecaster 3 layers, width 64, 4 heads (head size 16), patch 16, forecast block 64 patches = 1024 values, window 32768, batch 64, data_root None: PASS (the brief: 3 + 3 layers, width 64, 4 heads, patch 16, forecast block 64)
+Trainable parameters: 369,536 (the count of the brief)
+== check 4: the revision of the Hub stream (stream_check.py of w32k_c_rep1c)
+2026-12-21T12:33:41Z stream_check: the default route of elisa: enp37s0f0, 1000 Mb/s, ingress shaper: bandwidth 900Mbit
+index gift_pretrain_index.json.gz: revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874
+the revision of the local copy of run C (cf-513an, copy_gift_cf-513an.log, check_local_copy PASS): 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874
+same revision: PASS
+the URL of data.fetch for borg_cluster_data_2011/data-00030-of-00031.arrow: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00030-of-00031.arrow
+Hub token in the environment: yes
+one range read of 16 MB: 10.7 MB/s (1.6 s)
+8 parallel range reads of 16 MB: 134 MB in 3.5 s = 38.8 MB/s
