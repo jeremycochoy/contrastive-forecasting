@@ -1,0 +1,129 @@
+"""Figure 2: GIFT-Eval GM-MASE and GM-CRPS of the head at each stop against the samples seen, log-log.
+All runs in each panel; the color of a point gives the optimizer steps at that stop."""
+import sys
+from pathlib import Path
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.collections import LineCollection
+from matplotlib.colors import LinearSegmentedColormap, LogNorm
+from matplotlib.lines import Line2D
+from matplotlib.ticker import FixedLocator, NullFormatter, NullLocator
+
+sys.path.insert(0, str(Path(__file__).parent))
+import scaling_law
+from envelope import GROUPS, envelope_fit, group_of, joint_laws
+from timestral_configs import size_facts, train_logs
+from timestral_runs import RUN_ROOT, all_scores, load_details
+
+OUT = Path('/home/jupyter/cf_runs/timestral_curves/score_vs_samples_loglog.png')
+# Blue, green, yellow (viridis without its darkest and lightest ends).
+STEP_COLORS = LinearSegmentedColormap.from_list('steps', plt.cm.viridis(np.linspace(0.12, 0.92, 256)))
+STEP_NORM = LogNorm(vmin=1e4, vmax=1.7e5)
+STEP_TICKS = [1e4, 2e4, 4e4, 8e4, 1.66e5]
+MARKERS = {'align': 'o', 'contrastive': '^'}
+NAMES = {'align': 'L_align', 'contrastive': 'contrastive loss'}
+METRICS = {  # column: (axis label, y limits, y ticks)
+    'gm_mase': ('GM-MASE on GIFT-Eval (lower is better)', (0.745, 1.10), [0.75, 0.8, 0.85, 0.9, 0.95, 1.0, 1.05, 1.1]),
+    'gm_crps': ('GM-CRPS on GIFT-Eval (lower is better)', (0.515, 0.79), [0.52, 0.55, 0.6, 0.65, 0.7, 0.75]),
+}
+
+
+def draw_run(axis, run, metric):
+    x, y, steps = run['samples'], run[metric], run['steps']
+    segments = np.stack([np.column_stack([x[:-1], y[:-1]]), np.column_stack([x[1:], y[1:]])], axis=1)
+    lines = LineCollection(segments, cmap=STEP_COLORS, norm=STEP_NORM, linewidth=1.6, alpha=0.9)
+    lines.set_array(np.sqrt(steps[:-1] * steps[1:]))
+    axis.add_collection(lines)
+    return axis.scatter(x, y, c=steps, cmap=STEP_COLORS, norm=STEP_NORM, marker=MARKERS[run['kind']],
+                        s=38, edgecolors='#333333', linewidths=0.4, zorder=3)
+
+
+def note_off_axis(axis, runs, metric, top):
+    """Name the runs above the y limit in an empty corner, with their range."""
+    labels = {name: run['label'] for name, run in load_details()['runs'].items()}
+    lines = [f"Above the axis: {labels[r['name']]}, {NAMES[r['kind']]} "
+             f"({r[metric].min():.2f} to {r[metric].max():.2f})" for r in runs if r[metric].min() > top]
+    axis.text(0.01, 0.98, '\n'.join(lines), transform=axis.transAxes, va='top', fontsize=8, color='#555555')
+
+
+def style_panel(axis, metric):
+    label, limits, ticks = METRICS[metric]
+    axis.set(xscale='log', yscale='log', ylim=limits, ylabel=label)
+    axis.yaxis.set_major_locator(FixedLocator(ticks))
+    axis.yaxis.set_minor_formatter(NullFormatter())
+    axis.set_yticklabels([f'{t:g}' for t in ticks])
+    axis.grid(True, which='both', color='#e6e6e6', linewidth=0.6)
+    shapes = [Line2D([], [], marker=MARKERS[k], linestyle='', color='#888888', markeredgecolor='#333333',
+                     label=NAMES[k]) for k in MARKERS]
+    axis.legend(handles=shapes, loc='upper left', bbox_to_anchor=(0, 0.95), frameon=False)
+
+
+def draw_panel(axis, runs, metric):
+    points = [draw_run(axis, run, metric) for run in runs][-1]
+    axis.autoscale_view()
+    style_panel(axis, metric)
+    note_off_axis(axis, runs, metric, METRICS[metric][1][1])
+    draw_envelopes(axis, runs, metric)
+    return points
+
+
+def draw_envelopes(axis, runs, metric):
+    """For each loss, in its color: the line of this plot (solid) and the joint law (dashed), envelope.py."""
+    slopes, laws = {}, joint_laws(runs, metric)
+    for group, (_, _, color) in GROUPS.items():
+        members = [r for r in runs if group_of(r) == group]
+        x, y = np.concatenate([r['samples'] for r in members]), np.concatenate([r[metric] for r in members])
+        slope, intercept, records = envelope_fit(x, y)
+        span = np.geomspace(x.min() / 1.3, x.max() * 1.3, 60)
+        axis.plot(span, np.exp(intercept + slope * np.log(span)), color=color, linewidth=2.6, zorder=4)
+        known = np.geomspace(laws[group]['d_range_largest'][0] / 1.3, laws[group]['d_range_largest'][1] * 1.3, 60)
+        axis.plot(known, scaling_law.samples_curve(laws[group], known), color=color, linewidth=2.2, dashes=(5, 3),
+                  zorder=4)
+        axis.scatter(*records, marker='x', color='black', s=50, linewidths=1.8, zorder=5)
+        slopes[group] = slope
+    axis.set_title(f"lines of this plot: L_align ~ D^{slopes['align']:+.4f} (dark blue), contrastive ~ "
+                   f"D^{slopes['contrastive']:+.4f} (dark orange)", loc='right', fontsize=9)
+
+
+def law_footnote(figure, runs):
+    """The joint law of each loss and score, under the plots."""
+    lines = ['Solid: the line of this plot. Dashed: the joint law of the loss, one law L(N, D) for the samples, size '
+             'and compute plots (N, D in millions), shown at the largest N of the loss, on the samples of its runs '
+             'of that size.']
+    for metric in METRICS:
+        laws = joint_laws(runs, metric)
+        lines.append(f"{METRICS[metric][0].split(' ')[0]}: " + '; '.join(
+            f"{NAMES[g]} {scaling_law.law_text(law)}" + ('' if law['one_size'] else f" (at N = {law['n_range'][1] / 1e6:.1f}M)")
+            for g, law in laws.items()))
+    lines.append('x: the record stops, which both fits target. The data does not fix E: see the hover of the page.')
+    figure.text(0.08, 0.035, '\n'.join(lines), fontsize=8, color='#333333', va='top')
+
+
+def add_step_colorbar(figure, axes, points):
+    colorbar = figure.colorbar(points, ax=axes, label='optimizer steps at the stop', pad=0.02, aspect=40)
+    colorbar.ax.yaxis.set_minor_locator(NullLocator())
+    colorbar.set_ticks(STEP_TICKS, labels=[f'{t / 1000:.0f}k' for t in STEP_TICKS])
+
+
+def main():
+    runs = all_scores()
+    for run in runs:
+        run['parameters'] = size_facts(train_logs(RUN_ROOT / run['name']))['parameters']
+    figure, axes = plt.subplots(2, 1, figsize=(11, 13), dpi=150, sharex=True)
+    points = [draw_panel(axis, runs, metric) for axis, metric in zip(axes, METRICS)][-1]
+    axes[0].tick_params(labelbottom=True)
+    axes[1].set_xlabel('training samples (steps x batch size)')
+    samples = np.concatenate([run['samples'] for run in runs])
+    axes[1].set_xlim(samples.min() / 1.25, samples.max() * 1.25)
+    add_step_colorbar(figure, axes, points)
+    law_footnote(figure, runs)
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(OUT, bbox_inches='tight')
+    print(OUT)
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,8 @@
+gm_mase align: 0.724 + 1.72 / N^1.66 + 0.0573 / D^1.1 (N, D in millions); largest gap 3.09 %; alpha / beta 1.51; about as well: E 0.0242 to 0.724, alpha 0.113 to 1.8, beta 0.725 to 1.14, alpha_over_beta 0.108 to 1.93
+    line of the samples plot: gm_mase ~ D^-0.0367
+gm_mase contrastive: 0.787 + 0.513 / D^2.95 (N, D in millions); largest gap 0.14 %; about as well: E 0.785 to 0.787, beta 2.4 to 2.95
+    line of the samples plot: gm_mase ~ D^-0.0198
+gm_crps align: 0.525 + 7.55 / N^2.95 + 0.0145 / D^2.95 (N, D in millions); largest gap 3.34 %; alpha / beta 1.00; about as well: E 0.511 to 0.525, alpha 1.72 to 2.95, beta 1.35 to 2.95, alpha_over_beta 0.72 to 1.86
+    line of the samples plot: gm_crps ~ D^-0.0256
+gm_crps contrastive: 0.546 + 0.304 / D^2.95 (N, D in millions); largest gap 0.23 %; about as well: E 0.545 to 0.546, beta 2.31 to 2.95
+    line of the samples plot: gm_crps ~ D^-0.0372

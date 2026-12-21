@@ -1,0 +1,580 @@
+"""One interactive page with the 3 plots of the Timestral-backbone runs (cf #513): the training loss, the head
+score against the samples, the head score against the model size. Hover a curve or a point to see the settings
+of its run. One self-contained file: Plotly inline, data inline."""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import plotly
+import plotly.graph_objects as go
+from matplotlib import cm, colors
+from plotly.subplots import make_subplots
+
+sys.path.insert(0, str(Path(__file__).parent))
+import make_score_page as score_page
+import plot_timestral_loss as loss_plot
+from timestral_configs import run_settings
+from timestral_runs import all_runs, all_scores, load_details, log_binned
+
+OUT = Path('/home/jupyter/cf_runs/timestral_curves/timestral_plots.html')
+DIVERGING = [[0, '#1f5fbf'], [0.5, '#9a9a9a'], [1, '#d7301f']]
+PLASMA = [[i / 10, colors.to_hex(cm.plasma(0.09 * i))] for i in range(11)]
+NO_SCORE = '#c8c8c8'
+EXTRA_LABELS = {  # runs that are not in details.json
+    'timestral_w32768_d192h8_align_cov_rep0_scratch_b256_emafixed_stopped':
+        'the run at window 32,768 and batch 256, stopped early on an order of the user (no score)',
+    'timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k':
+        'the width-256 run with L_rep 1 and forecast blocks of up to 1,024 values (trains now, no score yet)',
+}
+SIZE_METRICS = {'gm_mase': ('GM-MASE (lower is better)', (0.775, 0.86), [0.78, 0.8, 0.82, 0.84, 0.86]),
+                'gm_crps': ('GM-CRPS (lower is better)', (0.54, 0.60), [0.54, 0.55, 0.56, 0.57, 0.58, 0.59, 0.6])}
+
+
+def score_color(best_mase):
+    if best_mase is None:
+        return NO_SCORE
+    return colors.to_hex(loss_plot.SCORE_COLORS(loss_plot.SCORE_NORM(best_mase)))
+
+
+def blank_score(name, kind):
+    empty = np.array([])
+    return {'name': name, 'kind': kind, 'decode': 'b4', 'steps': empty, 'samples': empty,
+            'gm_mase': empty, 'gm_crps': empty}
+
+
+def loss_curve(run):
+    """The binned curve of figure 1: the contrastive loss minus l_floor, or L_align. None with no floor."""
+    values = run['loss'] - run['minimum']
+    if np.isnan(values).all():
+        return None
+    x, y = log_binned(run['samples'], values)
+    return {'panel': 0 if run['kind'] == 'contrastive' else 1, 'x': x.tolist(), 'y': y.tolist()}
+
+
+def build_entries():
+    runs, scores = all_runs(), {r['name']: r for r in all_scores()}
+    folders = {r['name']: r['folder'] for r in runs}
+    settings = run_settings([folders[r['name']] for r in runs])
+    labels = {**{n: run['label'] for n, run in load_details()['runs'].items()}, **EXTRA_LABELS}
+    entries, extras = [], []
+    for run in runs:
+        score = scores.get(run['name'], blank_score(run['name'], run['kind']))
+        entry = score_page.run_entry(score, settings[folders[run['name']]], run['last_step'], labels)
+        best = int(np.argmin(score['gm_mase'])) if len(score['gm_mase']) else None
+        entry.update(curve=loss_curve(run), tau=run['tau'], color=score_color(
+            None if best is None else float(score['gm_mase'][best])),
+            best=None if best is None else {'gm_mase': float(score['gm_mase'][best]),
+                                            'samples': int(score['samples'][best])},
+            parameters=settings[folders[run['name']]]['parameters'])
+        entries.append(entry)
+        extras.append((settings[folders[run['name']]], run['last_step']))
+    return entries, extras
+
+
+def labelled_points(entries):
+    """The black labels of figure 1, as in the PNG: (panel, point, text, label position)."""
+    by_name = {e['name']: e for e in entries}
+    good = [e for e in entries if e['curve'] and e['curve']['panel'] == 0 and e['best']
+            and e['best']['gm_mase'] <= loss_plot.RED_HALF]
+    lowest = sorted(good, key=lambda e: e['curve']['y'][-1])[:3]
+    best_point = lambda e: loss_plot.point_on_curve((np.array(e['curve']['x']), np.array(e['curve']['y'])),
+                                                    e['best']['samples'])
+    labels = []
+    for rank, e in enumerate(sorted(lowest, key=lambda e: -best_point(e)[1])):
+        text = f"{loss_plot.CONTRASTIVE_NAMES[e['name']]} (best GM-MASE {e['best']['gm_mase']:.3f})"
+        labels.append((0, best_point(e), text, (1.2e2, 0.034 * 0.84 ** rank)))
+    for name, (text, where, position, _) in loss_plot.ALIGN_LABELS.items():
+        e = by_name.get(name)
+        if e and e['curve'] and not (e['best'] and e['best']['gm_mase'] > loss_plot.RED_HALF):
+            point = loss_plot.marked_point(np.array(e['curve']['x']), np.array(e['curve']['y']), where)
+            labels.append((1, point, text, position))
+    return labels
+
+
+def log_axis(figure, row, axis, limits, ticks, title=None, **extra):
+    update = figure.update_yaxes if axis == 'y' else figure.update_xaxes
+    update(type='log', range=list(np.log10(limits)), tickvals=ticks, ticktext=[f'{t:g}' for t in ticks],
+           gridcolor='#ececec', title_text=title, row=row, col=1, **extra)
+
+
+def ref(row):
+    return ('x', 'y') if row == 1 else (f'x{row}', f'y{row}')
+
+
+def curve_traces(entries):
+    """The curves of figure 1: no score first, then the worst to the best run, so that the best is on top."""
+    order = sorted((i for i, e in enumerate(entries) if e['curve']),
+                   key=lambda i: (entries[i]['best'] is not None, -(entries[i]['best'] or {'gm_mase': 0})['gm_mase']))
+    for i in order:
+        e, c = entries[i], entries[i]['curve']
+        yield c['panel'] + 1, go.Scatter(x=c['x'], y=c['y'], mode='lines', line=dict(color=e['color'], width=2),
+                                         customdata=[[i, k] for k in range(len(c['x']))], hoverinfo='none',
+                                         showlegend=False)
+        if e['tau'] == 2.5:
+            yield c['panel'] + 1, go.Scatter(x=c['x'], y=c['y'], mode='lines', hoverinfo='skip', showlegend=False,
+                                             line=dict(color='black', width=1, dash='dot'))
+
+
+def best_marker_traces(entries):
+    for panel in (0, 1):
+        picked = [e for e in entries if e['curve'] and e['best'] and e['curve']['panel'] == panel]
+        points = [loss_plot.point_on_curve((np.array(e['curve']['x']), np.array(e['curve']['y'])),
+                                           e['best']['samples']) for e in picked]
+        yield panel + 1, go.Scatter(x=[p[0] for p in points], y=[p[1] for p in points], mode='markers',
+                                    marker=dict(symbol='diamond', size=8, color='black', line=dict(color='white', width=1)),
+                                    hoverinfo='skip', showlegend=False)
+
+
+def legend_traces():
+    line = lambda color, dash='solid': dict(color=color, width=2, dash=dash)
+    yield go.Scatter(x=[None], y=[None], mode='lines', line=line('#9a9a9a'), name='tau 0.3 (contrastive)')
+    yield go.Scatter(x=[None], y=[None], mode='lines', line=line('black', 'dot'), name='tau 2.5: black dots on the curve')
+    yield go.Scatter(x=[None], y=[None], mode='markers', name='stop with the best GM-MASE of the run',
+                     marker=dict(symbol='diamond', size=8, color='black'))
+    yield go.Scatter(x=[None], y=[None], mode='lines', line=line(NO_SCORE), name='no score yet')
+    yield go.Scatter(x=[None], y=[None], mode='markers', hoverinfo='skip', showlegend=False,
+                     marker=dict(color=[0.8], colorscale=DIVERGING, cmin=loss_plot.SCORE_NORM.vmin,
+                                 cmax=loss_plot.SCORE_NORM.vmax, showscale=True,
+                                 colorbar=dict(title=dict(text='best GM-MASE of the run (lower is better)',
+                                                          side='right'), thickness=14)))
+
+
+def label_annotations(figure, entries):
+    for panel, (px, py), text, (tx, ty) in labelled_points(entries):
+        xref, yref = ref(panel + 1)
+        figure.add_annotation(x=np.log10(px), y=np.log10(py), ax=np.log10(tx), ay=np.log10(ty), xref=xref, yref=yref,
+                              axref=xref, ayref=yref, text=text, showarrow=True, arrowhead=0, arrowwidth=0.8,
+                              xanchor='left', font=dict(size=11, color='black'), bgcolor='rgba(255,255,255,0.9)')
+    note, (nx, ny) = loss_plot.EARLY_GROUP_NOTE
+    figure.add_annotation(x=np.log10(nx), y=np.log10(ny), xref='x2', yref='y2', text=note.replace('\n', '<br>'),
+                          showarrow=False, xanchor='left', yanchor='bottom', align='left', font=dict(size=11))
+
+
+def loss_figure(entries):
+    figure = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.08,
+                           subplot_titles=('contrastive loss minus l_floor', 'L_align'))
+    for row, trace in [*curve_traces(entries), *best_marker_traces(entries)]:
+        figure.add_trace(trace, row=row, col=1)
+    for trace in legend_traces():
+        figure.add_trace(trace, row=1, col=1)
+    for row in (1, 2):
+        figure.add_trace(score_page.highlight_trace(row), row=row, col=1)
+    figure.update_traces(selector=dict(mode='lines+markers'), mode='lines')  # a curve turns into a thick black line
+    label_annotations(figure, entries)
+    log_axis(figure, 1, 'y', (0.019, 3), [0.02, 0.03, 0.05, 0.1, 0.2, 0.3, 0.5, 1, 2], 'contrastive loss minus l_floor')
+    log_axis(figure, 2, 'y', (0.41, 2.3), [0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.5, 2], 'training loss (L_align term)')
+    for row in (1, 2):
+        figure.update_xaxes(type='log', range=[np.log10(40), np.log10(8e7)], gridcolor='#ececec',
+                            showticklabels=True, row=row, col=1)
+    figure.update_xaxes(title_text='training samples (steps x batch size)', row=2, col=1)
+    figure.update_layout(height=1150, template='plotly_white', hovermode='closest', hoverdistance=12,
+                         margin=dict(l=70, r=40, t=40, b=60), font=dict(family='system-ui, sans-serif', size=12),
+                         legend=dict(x=0.62, y=0.99, bgcolor='rgba(255,255,255,0.85)'))
+    return figure
+
+
+def samples_figure(entries):
+    """Figure 2, from the code of the first page, with the envelope of each loss against the samples."""
+    figure = score_page.build_figure([e if e['points'] else {**e, 'points': []} for e in entries])
+    runs, data = score_runs(entries), list(figure.data)
+    lines = [trace for row, metric in enumerate(('gm_mase', 'gm_crps'), start=1)
+             for trace in envelope_traces(runs, metric, lambda r: r['samples'], 'D', row, view='samples')]
+    figure = go.Figure(data=data[:-2] + lines + data[-2:], layout=figure.layout)  # the highlight traces stay last
+    figure.update_layout(height=1050)
+    return figure
+
+
+def envelope_traces(runs, metric, x_of_run, x_name, row, col=None, view=None):
+    """For each loss (envelope.py): the line of this plot with its hover text, the joint law of the loss in this
+    plot (view 'samples' or 'compute', dashed), and the record stops that the fits target."""
+    import envelope
+    axes = dict(xaxis=axis_name('x', row, col), yaxis=axis_name('y', row, col))
+    for group, (_, _, color) in envelope.GROUPS.items():
+        members = [r for r in runs if envelope.group_of(r) == group]
+        x = np.concatenate([x_of_run(r) for r in members])
+        y = np.concatenate([r[metric] for r in members])
+        slope, intercept, records = envelope.envelope_fit(x, y)
+        span = np.geomspace(x.min() / 1.3, x.max() * 1.3, 60)
+        text = envelope.fit_text(group, metric.upper().replace('_', '-'), x_name, slope)
+        yield go.Scatter(x=span, y=np.exp(intercept + slope * np.log(span)), mode='lines', line=dict(color=color, width=3),
+                         name=text, hovertemplate=text + '<extra></extra>', showlegend=False, **axes)
+        if view:
+            yield law_trace(runs, metric, group, view, span, axes)
+        yield go.Scatter(x=records[0], y=records[1], mode='markers', hoverinfo='skip', showlegend=False,
+                         marker=dict(symbol='x', size=10, color='black'), **axes)
+
+
+def law_trace(runs, metric, group, view, span, axes):
+    """The joint law of a loss in the samples plot (at its largest N, on the samples of the runs of that size) or in
+    the compute plot (its lowest value on the line 6 N D = C), dashed, with its hover text."""
+    import envelope
+    import scaling_law
+    law = envelope.joint_laws(runs, metric)[group]
+    if view == 'samples':
+        span = np.geomspace(law['d_range_largest'][0] / 1.3, law['d_range_largest'][1] * 1.3, 60)
+    values = scaling_law.samples_curve(law, span) if view == 'samples' else scaling_law.compute_curve(law, span)
+    text = envelope.law_hover(group, metric.upper().replace('_', '-'), law, view)
+    return go.Scatter(x=span, y=values, mode='lines', line=dict(color=envelope.GROUPS[group][2], width=2.5, dash='dash'),
+                      hovertemplate=text + '<extra></extra>', showlegend=False, **axes)
+
+
+def axis_name(letter, row, col=None):
+    """The axis of a subplot: rows of one column (col None), or a grid of 2 columns."""
+    index = row if col is None else (row - 1) * 2 + col
+    return letter if index == 1 else f'{letter}{index}'
+
+
+def size_positions(entries):
+    """x of each scored run: its parameter count, spread a little within its size group (figure 3)."""
+    import plot_timestral_size as size_plot
+    runs = [{'name': e['name'], 'kind': e['kind'], 'parameters': e['parameters']} for e in entries if e['points']]
+    return size_plot.sideways_positions(runs)
+
+
+def size_marker_trace(entries, metric, kind, sample_range, show_scale, plateau):
+    picked = [(i, j, p) for i, e in enumerate(entries) if e['kind'] == kind and e.get('size_x')
+              for j, p in enumerate(e['points'])]
+    ticks = [1e6, 2e6, 5e6, 1e7, 2e7, 4e7]
+    marker = dict(symbol='circle' if kind == 'align' else 'triangle-up', size=9 if kind == 'align' else 10,
+                  color=[np.log10(p['samples']) for _, _, p in picked], colorscale=PLASMA, cmin=sample_range[0],
+                  cmax=sample_range[1], line=dict(color='#333333', width=0.6), showscale=show_scale,
+                  colorbar=dict(title=dict(text='training samples seen at the stop', side='right'), thickness=14,
+                                tickvals=list(np.log10(ticks)), ticktext=['1M', '2M', '5M', '10M', '20M', '40M'])
+                  if show_scale else None)
+    return go.Scatter(x=[entries[i]['size_x'] for i, _, _ in picked], y=[p[metric] - plateau for _, _, p in picked],
+                      customdata=[[i, j] for i, j, _ in picked], mode='markers', marker=marker,
+                      name=score_page.NAMES[kind], hoverinfo='none', showlegend=metric == 'gm_mase', legendgroup=kind)
+
+
+def size_axes(figure, entries, plateau):
+    sizes = sorted({float(f"{e['parameters']:.2g}") for e in entries if e.get('size_x')})
+    centers = [float(np.mean([e['parameters'] for e in entries if e.get('size_x')
+                              and float(f"{e['parameters']:.2g}") == s])) for s in sizes]
+    minor = dict(tickvals=[m * 1e6 for m in range(5, 10)] + [1e7, 2e7], showgrid=True, griddash='dash',
+                 gridcolor='#d6d6d6')
+    from matplotlib.ticker import MaxNLocator
+    for row, (metric, (label, limits, _)) in enumerate(SIZE_METRICS.items(), start=1):
+        low, high = limits[0] - plateau[metric], limits[1] - plateau[metric]
+        ticks = [round(float(t), 3) for t in MaxNLocator(5).tick_values(low, high) if low <= t <= high]
+        log_axis(figure, row, 'y', (low, high), ticks, f"{label.split(' ')[0]} - E, E = {plateau[metric]:.3f}")
+        figure.update_xaxes(type='log', range=[np.log10(5e6), np.log10(2.1e7)], tickvals=centers,
+                            ticktext=[f'{c / 1e6:.1f}M' for c in centers], minor=minor, showticklabels=True,
+                            gridcolor='#ececec', row=row, col=1)
+        values = [p[metric] for e in entries for p in e['points']]
+        figure.add_annotation(text=f'{sum(v > limits[1] for v in values)} of {len(values)} stops are above the '
+                                   f'frame. Double-click to zoom out.', xref=f'{ref(row)[0]} domain',
+                              yref=f'{ref(row)[1]} domain', x=0.01, y=0.02, showarrow=False, xanchor='left',
+                              yanchor='bottom', font=dict(size=11, color='#555555'))
+    figure.update_xaxes(title_text='model size (parameters, log scale)', row=2, col=1)
+
+
+def score_runs(entries):
+    """The runs with a score, in the form of the PNG scripts: parameters and numpy arrays of the scores."""
+    return [{'name': e['name'], 'kind': e['kind'], 'parameters': e['parameters'], **{m: np.array([p[m] for p in e['points']])
+             for m in ('gm_mase', 'gm_crps', 'samples')}} for e in entries if e['points']]
+
+
+def size_envelope_traces(figure, entries, metric, row, plateau):
+    """The envelope of figure 3 (without the 18.0M column) and the lowest stop of each column, at its size."""
+    import plot_timestral_size as size_plot
+    runs = score_runs(entries)
+    slope, intercept = size_plot.envelope_fit(runs, metric, plateau)
+    sizes = np.geomspace(*size_plot.ENVELOPE_RANGE, 30)
+    minima = size_plot.column_minima(runs, metric, plateau)
+    xref, yref = ref(row)
+    figure.add_annotation(text=size_plot.envelope_label(metric, slope, plateau) + ' (solid; dashed: joint law; x: lowest stop of a column)',
+                          xref=f'{xref} domain', yref=f'{yref} domain', x=1, y=1.0, xanchor='right', yanchor='bottom',
+                          showarrow=False, font=dict(size=11))
+    import envelope
+    import scaling_law
+    text = envelope.size_fit_text(metric.upper().replace('_', '-'), slope)
+    yield go.Scatter(x=sizes, y=np.exp(intercept) * sizes ** slope, mode='lines', hovertemplate=text + '<extra></extra>',
+                     showlegend=False, line=dict(color=envelope.GROUPS['align'][2], width=3))
+    laws, name = envelope.joint_laws(runs, metric), metric.upper().replace('_', '-')
+    yield go.Scatter(x=sizes, y=scaling_law.size_curve(laws['align'], sizes) - plateau, mode='lines',
+                     hovertemplate=envelope.law_hover('align', name, laws['align'], 'size') + '<extra></extra>',
+                     showlegend=False, line=dict(color=envelope.GROUPS['align'][2], width=2.5, dash='dash'))
+    point = scaling_law.size_curve(laws['contrastive'], laws['contrastive']['n_range'][1]) - plateau
+    yield go.Scatter(x=[1.65e7, 1.95e7], y=[point, point], mode='lines', showlegend=False,
+                     hovertemplate=envelope.law_hover('contrastive', name, laws['contrastive'], 'size') + '<extra></extra>',
+                     line=dict(color=envelope.GROUPS['contrastive'][2], width=2.5, dash='dash'))
+    yield go.Scatter(x=[m[0] for m in minima], y=[m[1] for m in minima], mode='markers', hoverinfo='skip',
+                     showlegend=False, marker=dict(symbol='x', size=10, color='black'))
+
+
+def size_figure(entries):
+    """Figure 3: the score minus the plateau E of the law, against the model size, with its envelope."""
+    import plot_timestral_size as size_plot
+    plateau = size_plot.plateaus(score_runs(entries))
+    figure = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.08)
+    samples = [p['samples'] for e in entries for p in e['points']]
+    sample_range = (np.log10(min(samples)), np.log10(max(samples)))
+    for row, metric in enumerate(SIZE_METRICS, start=1):
+        for kind in ('align', 'contrastive'):
+            figure.add_trace(size_marker_trace(entries, metric, kind, sample_range,
+                                               row == 1 and kind == 'align', plateau[metric]), row=row, col=1)
+    for row, metric in enumerate(SIZE_METRICS, start=1):
+        for trace in size_envelope_traces(figure, entries, metric, row, plateau[metric]):
+            figure.add_trace(trace, row=row, col=1)
+    for row in (1, 2):
+        figure.add_trace(score_page.highlight_trace(row), row=row, col=1)
+    figure.update_traces(selector=dict(mode='lines+markers'), mode='markers')
+    size_axes(figure, entries, plateau)
+    figure.layout.meta = {'plateau': plateau}
+    figure.update_layout(height=1000, template='plotly_white', hovermode='closest', hoverdistance=12,
+                         margin=dict(l=70, r=40, t=30, b=60), font=dict(family='system-ui, sans-serif', size=12),
+                         legend=dict(x=0.62, y=0.04, bgcolor='rgba(255,255,255,0.85)', title_text='loss'))
+    return figure
+
+
+def add_compute(entries, extras):
+    """C = 6 N D at each stop, with D in samples and in float values (samples x window)."""
+    for entry, (setting, _) in zip(entries, extras):
+        samples = np.array([p['samples'] for p in entry['points']], float)
+        window = setting['args'].get('window') or 1024
+        entry['compute'] = {'samples': (6.0 * entry['parameters'] * samples).tolist(),
+                            'values': (6.0 * entry['parameters'] * samples * window).tolist()}
+
+
+def in_fit(entry):
+    import plot_timestral_size as size_plot
+    return float(f"{entry['parameters']:.2g}") < size_plot.FIT_LIMIT
+
+
+def compute_traces(entries, measure, metric):
+    """One line for each run, in the color of its fit group (envelope.py), gray for the L_align runs of 18.0M."""
+    import envelope
+    for i, e in enumerate(entries):
+        if e['points']:
+            group = envelope.group_of(e)
+            color = envelope.GROUPS[group][1] if group else envelope.LEFT_OUT
+            yield go.Scatter(x=e['compute'][measure], y=[p[metric] for p in e['points']], mode='lines+markers',
+                             customdata=[[i, j] for j in range(len(e['points']))], hoverinfo='none', showlegend=False,
+                             line=dict(color=color, width=1.2), marker=dict(size=5, color=color),
+                             opacity=0.85 if group else 0.6)
+
+
+def compute_runs(entries):
+    """score_runs with the compute of each stop, for the 2 measures of D."""
+    by_name = {e['name']: e for e in entries}
+    runs = score_runs(entries)
+    for run in runs:
+        for measure, values in by_name[run['name']]['compute'].items():
+            run[f'compute_{measure}'] = np.array(values)
+    return runs
+
+
+def group_slopes(runs, metric, x_of_run):
+    import envelope
+    slopes = {}
+    for group in envelope.GROUPS:
+        members = [r for r in runs if envelope.group_of(r) == group]
+        x, y = np.concatenate([x_of_run(r) for r in members]), np.concatenate([r[metric] for r in members])
+        slopes[group] = envelope.envelope_fit(x, y)[0]
+    return slopes
+
+
+def compute_figure(entries):
+    import plot_timestral_compute as compute_plot
+    runs = compute_runs(entries)
+    cells = [(metric, measure) for metric in compute_plot.METRICS for measure in compute_plot.MEASURES]
+    x_of = {m: (lambda r, m=m: r[f'compute_{m}']) for m in compute_plot.MEASURES}
+    slopes = {cell: group_slopes(runs, cell[0], x_of[cell[1]]) for cell in cells}
+    titles = [f"{compute_plot.METRICS[m][0]}: L_align ~ C^{slopes[(m, d)]['align']:+.4f}, contrastive ~ "
+              f"C^{slopes[(m, d)]['contrastive']:+.4f}" for m, d in cells]
+    figure = make_subplots(rows=2, cols=2, subplot_titles=titles, horizontal_spacing=0.08, vertical_spacing=0.12)
+    for k, (metric, measure) in enumerate(cells):
+        row, col = k // 2 + 1, k % 2 + 1
+        for trace in compute_traces(entries, measure, metric):
+            figure.add_trace(trace, row=row, col=col)
+        view = 'compute' if measure == 'samples' else None  # the joint law has D = samples
+        for trace in envelope_traces(runs, metric, x_of[measure], 'C', row, col, view):
+            figure.add_trace(trace)
+    for k in range(4):
+        figure.add_trace(go.Scatter(x=[], y=[], mode='lines+markers', hoverinfo='skip', showlegend=False,
+                                    line=dict(color='#111111', width=3), marker=dict(size=9, color='#111111')),
+                         row=k // 2 + 1, col=k % 2 + 1)
+    style_compute(figure, cells)
+    return figure
+
+
+def style_compute(figure, cells):
+    import plot_timestral_compute as compute_plot
+    for k, (metric, measure) in enumerate(cells):
+        label, limits, ticks = compute_plot.METRICS[metric]
+        row, col = k // 2 + 1, k % 2 + 1
+        figure.update_yaxes(type='log', range=list(np.log10(limits)), tickvals=ticks, title_text=label, row=row, col=col)
+        figure.update_xaxes(type='log', title_text=f'compute C = 6 N D, {compute_plot.MEASURES[measure]}',
+                            row=row, col=col)
+    figure.update_layout(height=1000, template='plotly_white', hovermode='closest', hoverdistance=10,
+                         margin=dict(l=70, r=40, t=50, b=60), font=dict(family='system-ui, sans-serif', size=12))
+
+
+TABS = [('loss', '1. Training loss'), ('samples', '2. Score against samples'), ('size', '3. Score against model size'),
+        ('compute', '4. Score against compute'), ('runs', 'Runs')]
+SECTIONS = {
+    'loss': 'Top: the contrastive loss minus l_floor, the lowest value that the model can reach. Bottom: L_align (its '
+            'lowest value is 0). The color gives the best GM-MASE of the run. A diamond marks the stop with that score.',
+    'samples': 'GIFT-Eval GM-MASE and GM-CRPS of the head at each stop. The color gives the optimizer steps at the '
+               'stop. Circle: L_align. Triangle: contrastive loss. Two fits for each loss (dark blue: L_align, dark '
+               'orange: contrastive loss). Solid: the line of this plot. Dashed: the joint law of the loss, one law '
+               'L(N, D) = E + A / N^alpha + B / D^beta for the samples, size and compute plots. x: the record stops, '
+               'which both fits target. Hover a line for its rule.',
+    'compute': 'The same stops against the compute C = 6 N D. Left: D = samples (rows of the batches). Right: D = '
+               'float values (samples x window). One thin line is one run: blue L_align, orange contrastive loss, '
+               'gray the L_align runs of 18.0M (out of the fit). Solid: the line of this plot for each loss. Dashed, '
+               'left only: the joint law of each loss (D = samples). x: the record stops. Hover a line for its rule.',
+    'size': 'The score minus E, the plateau of the joint law of L_align (the data does not fix E; the page uses the '
+            'largest E that fits about as well). The same stops against the parameters of the model, with the bottom '
+            'of each column in the frame. The color gives the training samples seen at the stop. The runs of one size '
+            'are spread a little sideways. Solid: the line of this plot (the 11.6M column counts with a weight of '
+            '0.2: its runs saw at most 5.1M samples). Dashed: the joint law of each loss at its most samples. This '
+            'axis magnifies the gaps: a gap of 3 % of the score is about 30 % of the score minus E.',
+}
+PAGE = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Timestral-backbone runs (cf #513)</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 0 24px 18px; color: #1f1f1f; background: #fff; max-width: 1500px; }
+h1 { font-size: 19px; margin: 14px 0 2px; } p.sub { color: #555; margin: 4px 0 8px; font-size: 13px; }
+nav { position: sticky; top: 0; z-index: 5; background: #fff; padding: 10px 0 8px; border-bottom: 1px solid #e3e3e3;
+      display: flex; flex-wrap: wrap; gap: 6px; }
+nav button { font: inherit; font-size: 13px; padding: 6px 12px; border: 1px solid #d0d0d0; border-radius: 16px;
+             background: #f7f7f7; color: #333; cursor: pointer; }
+nav button.on { background: #1f1f1f; border-color: #1f1f1f; color: #fff; }
+#tip { position: fixed; z-index: 10; width: 560px; background: #fff; border: 1px solid #cfcfcf; border-radius: 8px;
+       box-shadow: 0 6px 24px rgba(0,0,0,.18); padding: 10px 12px; font-size: 12px; pointer-events: none; }
+#tip .label { font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+#tip .name { font-family: ui-monospace, monospace; font-size: 10.5px; color: #666; margin-bottom: 8px; word-break: break-all; }
+#tip .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+#tip h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #888; margin: 4px 0 2px; }
+#tip table, #runs { border-collapse: collapse; width: 100%; }
+#tip td { padding: 1.5px 0; vertical-align: top; } #tip td.k { color: #666; padding-right: 8px; width: 44%; }
+#tip .stop td.v { font-weight: 600; }
+#runs { margin-top: 8px; font-size: 12px; } #runs th, #runs td { padding: 4px 6px; border-bottom: 1px solid #eee; text-align: left; }
+#runs th { cursor: pointer; background: #fafafa; position: sticky; top: 52px; } #runs tr:hover td { background: #f3f7ff; }
+#runs td.num { text-align: right; font-variant-numeric: tabular-nums; }
+</style></head><body>
+<h1>Timestral-backbone runs of cf #513</h1>
+<nav>__TABS__</nav>
+<p class="sub">Hover a curve or a point: a card gives the settings of its run, and the run turns black. Drag to zoom,
+double-click to zoom out. In the tab Runs, hover a row to mark its run in the plots.</p>
+__SECTIONS__
+<section id="tab-runs" hidden><table id="runs"><thead><tr>__HEAD__</tr></thead><tbody>__ROWS__</tbody></table></section>
+<div id="tip" hidden></div>
+<script>__PLOTLY__</script>
+<script>
+const RUNS = __RUNS__;
+const FIGS = __FIGS__;
+const HL_COUNT = {loss: 2, samples: 2, size: 2, compute: 4};
+const tip = document.getElementById('tip'), divs = {}, made = {};
+const fmt = (v, d) => Number(v).toLocaleString('en-US', {maximumFractionDigits: d || 0});
+function rowsHtml(rows) { return rows.map(([k, v]) => `<tr><td class="k">${k}</td><td class="v">${v}</td></tr>`).join(''); }
+function section(title, rows, cls) { return `<div class="${cls || ''}"><h3>${title}</h3><table>${rowsHtml(rows)}</table></div>`; }
+function stopRows(run, p) {
+  const own = run.offset ? `step ${fmt(p.steps - run.offset)} of this run, ${fmt(p.steps)} in all` : `step ${fmt(p.steps)}`;
+  return [['stop', own], ['samples seen', fmt(p.samples)], ['GM-MASE', p.gm_mase.toFixed(4)],
+          ['GM-CRPS', p.gm_crps.toFixed(4)], ['score', run.decode + ', full window']];
+}
+function pointSection(mode, run, data) {
+  const k = data[1];
+  if (mode === 'loss') {
+    const c = run.curve, best = run.best ? `${run.best.gm_mase.toFixed(4)} at ${fmt(run.best.samples)} samples` : 'no score yet';
+    return section('This point', [['samples seen', fmt(c.x[k])], [c.panel === 0 ? 'loss minus l_floor' : 'L_align',
+                   c.y[k].toFixed(4)], ['best GM-MASE', best]], 'stop');
+  }
+  return section('This stop', stopRows(run, run.points[k]), 'stop');
+}
+function tipHtml(mode, run, data) {
+  const s = Object.fromEntries(run.sections.map(x => [x.title, x.rows]));
+  return `<div class="label">${run.label}</div><div class="name">${run.name} &middot; code ${run.code}</div>
+    <div class="grid"><div>${pointSection(mode, run, data)}${section('Loss', s.Loss)}</div>
+    <div>${section('Architecture', s.Architecture)}${section('Schedule', s.Schedule)}${section('Data', s.Data)}</div></div>`;
+}
+function place(ev) {
+  const pad = 16, w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = ev.clientX + pad, y = ev.clientY - h / 2;
+  if (x + w > window.innerWidth - 8) x = ev.clientX - w - pad;
+  tip.style.left = Math.max(8, x) + 'px';
+  tip.style.top = Math.min(Math.max(8, y), window.innerHeight - h - 8) + 'px';
+}
+function hlData(mode, run) {
+  const none = [[], []], pts = run.points, scores = m => pts.map(p => p[m]);
+  if (mode === 'loss') return !run.curve ? [none, none] : run.curve.panel === 0 ? [[run.curve.x, run.curve.y], none] : [none, [run.curve.x, run.curve.y]];
+  if (!pts.length) return Array(HL_COUNT[mode]).fill(none);
+  if (mode === 'compute') { const c = run.compute;
+    return [[c.samples, scores('gm_mase')], [c.values, scores('gm_mase')], [c.samples, scores('gm_crps')], [c.values, scores('gm_crps')]]; }
+  if (mode === 'size') { const e = FIGS.size.layout.meta.plateau, xs = pts.map(() => run.size_x);
+    return [[xs, scores('gm_mase').map(v => v - e.gm_mase)], [xs, scores('gm_crps').map(v => v - e.gm_crps)]]; }
+  const xs = pts.map(p => p.samples);
+  return [[xs, scores('gm_mase')], [xs, scores('gm_crps')]];
+}
+function highlight(mode, i) {
+  const div = divs[mode]; if (!made[mode]) return;
+  const n = div.data.length, count = HL_COUNT[mode];
+  const d = i === null ? Array(count).fill([[], []]) : hlData(mode, RUNS[i]);
+  Plotly.restyle(div, {x: d.map(p => p[0]), y: d.map(p => p[1])}, [...Array(count).keys()].map(c => n - count + c));
+}
+function makePlot(mode) {
+  const div = divs[mode] = document.getElementById('plot-' + mode);
+  return Plotly.newPlot(div, FIGS[mode].data, FIGS[mode].layout, {displaylogo: false, responsive: true}).then(() => {
+    made[mode] = true;
+    div.on('plotly_hover', ev => {
+      const pt = ev.points.find(q => Array.isArray(q.customdata));
+      if (!pt) return;
+      tip.innerHTML = tipHtml(mode, RUNS[pt.customdata[0]], pt.customdata); tip.hidden = false; place(ev.event);
+      highlight(mode, pt.customdata[0]);
+    });
+    div.on('plotly_unhover', () => { tip.hidden = true; highlight(mode, null); });
+  });
+}
+function show(tab) {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  document.querySelectorAll('section').forEach(s => s.hidden = s.id !== 'tab-' + tab);
+  if (FIGS[tab]) made[tab] ? Plotly.Plots.resize(divs[tab]) : makePlot(tab);
+}
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => show(b.dataset.tab)));
+show('loss');
+document.querySelectorAll('#runs tbody tr').forEach(tr => {
+  tr.addEventListener('mouseenter', () => Object.keys(FIGS).forEach(m => highlight(m, Number(tr.dataset.run))));
+  tr.addEventListener('mouseleave', () => Object.keys(FIGS).forEach(m => highlight(m, null)));
+});
+document.querySelectorAll('#runs th').forEach((th, col) => th.addEventListener('click', () => {
+  const body = document.querySelector('#runs tbody'), rows = [...body.rows];
+  const up = th.dataset.dir !== 'up'; th.dataset.dir = up ? 'up' : 'down';
+  const key = r => { const t = r.cells[col].dataset.sort ?? r.cells[col].textContent; return isNaN(t) ? t : Number(t); };
+  rows.sort((a, b) => (key(a) > key(b) ? 1 : key(a) < key(b) ? -1 : 0) * (up ? 1 : -1)).forEach(r => body.appendChild(r));
+}));
+</script></body></html>
+"""
+
+
+def table_rows(entries, extras):
+    scored = sorted((i for i, e in enumerate(entries) if e['points']), key=lambda i: entries[i]['best']['gm_mase'])
+    return ''.join(score_page.table_row(i, entries[i], *extras[i]) for i in scored)
+
+
+def sections_html():
+    return ''.join(f'<section id="tab-{key}" hidden><p class="sub">{text}</p><div id="plot-{key}"></div></section>'
+                   for key, text in SECTIONS.items())
+
+
+def main():
+    entries, extras = build_entries()
+    positions = size_positions(entries)
+    for entry in entries:
+        entry['size_x'] = positions.get(entry['name'])
+    add_compute(entries, extras)
+    figures = {'loss': loss_figure(entries), 'samples': samples_figure(entries), 'size': size_figure(entries),
+               'compute': compute_figure(entries)}
+    page = (PAGE.replace('__TABS__', ''.join(f'<button data-tab="{k}">{t}</button>' for k, t in TABS))
+            .replace('__SECTIONS__', sections_html())
+            .replace('__HEAD__', ''.join(f'<th>{c}</th>' for c in score_page.TABLE_COLUMNS))
+            .replace('__ROWS__', table_rows(entries, extras)).replace('__RUNS__', json.dumps(entries))
+            .replace('__FIGS__', '{' + ','.join(f'"{k}": {f.to_json()}' for k, f in figures.items()) + '}'))
+    OUT.write_text(page.replace('__PLOTLY__', plotly.offline.get_plotlyjs()))
+    print(OUT, f'{OUT.stat().st_size / 1e6:.1f} MB')
+
+
+if __name__ == '__main__':
+    main()
