@@ -85,8 +85,9 @@ def dataset_rows(labels):
 
 
 def pca_panel(ax, scores, pair, mask, colors, classes, values):
+    """All the windows in gray, then the windows of each class in its color, the largest class first."""
     ax.scatter(scores[:, pair[0]], scores[:, pair[1]], s=1.2, c=GRAY, linewidths=0, rasterized=True)
-    for name, color in zip(classes, colors):
+    for name, color in sorted(zip(classes, colors), key=lambda item: -(mask & (values == item[0])).sum()):
         rows = mask & (values == name)
         ax.scatter(scores[rows, pair[0]], scores[rows, pair[1]], s=3, c=color, alpha=0.8, linewidths=0,
                    rasterized=True)
@@ -99,8 +100,8 @@ def pca_figure(projections, labels, path):
     every = np.ones(len(labels), dtype=bool)
     rows = [(domain, group, SLOTS[:3], every) for domain, group in dataset_rows(labels)]
     values, columns = labels["dataset"].to_numpy(), len(models.MODELS) * len(PAIRS)
-    fig, axes = plt.subplots(len(rows), columns, figsize=(PANEL * columns + 2.5, PANEL * len(rows) + 1.0),
-                             squeeze=False)
+    width, height = PANEL * columns + 2.5, PANEL * len(rows) + 1.0
+    fig, axes = plt.subplots(len(rows), columns, figsize=(width, height), squeeze=False)
     for col, (name, pair) in enumerate((m, p) for m in models.MODELS for p in PAIRS):
         scores, shares = projections[name]
         axes[0, col].set_title(f"{name}\nx PC{pair[0] + 1} ({shares[pair[0]]:.0%}), y PC{pair[1] + 1} "
@@ -117,7 +118,7 @@ def pca_figure(projections, labels, path):
         axes[row, -1].legend(handles, names, loc="center left", bbox_to_anchor=(1.03, 0.5), handletextpad=0.2)
     fig.suptitle(f"PCA of each latent, colored by dataset (gray: the other windows, axes: the {LIMITS[0]:g} to "
                  f"{LIMITS[1]:g} percentiles)", x=0.02, ha="left", fontsize=10)
-    fig.tight_layout(rect=(0, 0, 1 - 2.5 / (PANEL * columns + 2.5), 1))
+    fig.tight_layout(rect=(0, 0, 1 - 2.5 / width, 1 - 0.45 / height))   # room for the legends and the title
     fig.savefig(path, dpi=DPI)
     plt.close(fig)
 

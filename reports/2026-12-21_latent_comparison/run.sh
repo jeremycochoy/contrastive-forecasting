@@ -6,10 +6,9 @@
 #   run.sh --smoke    2 configurations and 16 windows, L_align + L_rep at step 60k. Everything goes to $RUN/smoke.
 #
 # The extraction runs on the GPU $GPU (default: the GPU with the most free memory). On elisa, a job of less than
-# 15 minutes and 2,000 MiB needs no booking, only room (Tonk concept gpu-booking). The measured cost with 3 models:
-# the 12,243 windows in 313 s, 1,560 MiB in nvidia-smi. The measures and the figures run on the CPU: with 3 models,
-# 15 minutes before the 5 probes, and the probes of one model and one label up to 7 minutes (the C search of the
-# linear SVM), thus about 1.5 hours with 5 models.
+# 15 minutes and 2,000 MiB needs no booking, only room (Tonk concept gpu-booking). The measured cost: the 12,243
+# windows of the 5 models in 318 s, 1,628 MiB in nvidia-smi. The measures and the figures run on the CPU, about
+# 1.5 hours: the probes of one model and one label take up to 7 minutes (the C search of the linear SVM).
 set -euo pipefail
 
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
