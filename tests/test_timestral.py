@@ -37,8 +37,9 @@ OUR_LAYER = ["--qk-norm", "true", "--attn-out-norm", "true", "--block-norm", "la
 CASES = {"default": [], "query tokens": ["--query-tokens"], "contrastive": ["--loss", "contrastive", "--query-tokens"],
          "4 blocks": ["--encoder-layers", "2", "--forecaster-layers", "2", "--query-tokens", "--dropout", "0.1"],
          "norm ewma": ["--norm", "ewma"], "gru": ["--patch-embedding", "gru"],
-         "time scale": ["--time-scale-embedding", "learned"], "sphere": ["--latent-sphere", "true", "--query-tokens"],
-         "our layer": OUR_LAYER, "dropkey": ["--dropkey", "0.7"], "mup": ["--mup", "true", "--query-tokens"],
+         "time scale": ["--time-scale-embedding", "learned"],
+         "no sphere": ["--latent-sphere", "false", "--query-tokens"], "our layer": OUR_LAYER,
+         "dropkey": ["--dropkey", "0.7"], "mup": ["--mup", "true", "--query-tokens"],
          "patch 32": ["--patch", "32"], "patch 32 query tokens": ["--patch", "32", "--query-tokens"]}
 HORIZON = 160   # 10 patches: 2 passes of query tokens (8 + 2), and more latents than the window of 64 holds
 
@@ -72,6 +73,7 @@ def test_train_head_score(case, tmp_path):
     assert all(math.isfinite(float(r["loss"])) for r in head_losses)
     backbone = M.load_backbone(backbone_path)
     assert isinstance(backbone, M.TimestralBackbone) and backbone.query_tokens == ("--query-tokens" in CASES[case])
+    assert backbone.sphere_on == ("--latent-sphere" not in CASES[case])   # the default sphere, as the head reads it
     assert backbone.W == (32 if "--patch" in CASES[case] else 16) and backbone.window * backbone.W == 1024
     if backbone.query_tokens:   # one term: each query token at the weight 1
         assert list(head_losses[0]) == ["step", "loss", "hf_rows_consumed"]

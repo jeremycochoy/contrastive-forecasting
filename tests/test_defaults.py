@@ -1,6 +1,6 @@
 """The defaults of all trainings (issue #513): no DropKey, no time-scale embedding, and the resblock head. The paper
 commands of README.md (--mix paper) keep the settings of the paper runs: DropKey 0.7 and the learned time-scale
-embedding."""
+embedding. The Timestral backbone has the latent sphere (tests/test_sphere.py)."""
 import sys
 from pathlib import Path
 
@@ -59,10 +59,24 @@ def test_the_limits_of_the_query_tokens(flags):
 def test_the_defaults_of_the_timestral_backbone():
     args = train.parse_args(["--arch", "timestral"])
     assert (args.heads, args.norm, args.patch_embedding, args.latent_sphere, args.dropout, args.dropkey) == (
-        5, "timestral", "timestral", "false", 0.0, 0.0)
+        5, "timestral", "timestral", "true", 0.0, 0.0)
     assert (args.qk_norm, args.attn_out_norm, args.block_norm, args.ffn, args.mup, args.conv_kernel) == (
         False, False, "rms", "swiglu", False, 3)
     assert (args.query_tokens, args.time_scale_embedding, args.width) == (False, "zero", 320)
+
+
+# The FLAGS of run C of cf#513 (window 32,768, width 256), with no --data-root.
+RUN_C = ["--query-tokens", "--rep-weight", "0", "--ema-schedule", "ramp", "--window", "32768", "--batch-size", "64",
+         "--covariates", "--arma-ratio", "0.03125", "--composite-ratio", "0.0625", "--crossfade-ratio", "0.078125",
+         "--mixup-p", "0.3", "--seed", "1", "--steps", "80000", "--lr", "1e-3", "--warmup", "10000", "--schedule",
+         "linear", "--width", "256", "--heads", "8", "--patch", "16", "--forecast-block", "64", "--late-queries", "off"]
+
+
+@pytest.mark.parametrize("flags, sphere", [([], "true"), (RUN_C, "true"), (["--latent-sphere", "false"], "false"),
+                                           (RUN_C + ["--latent-sphere", "false"], "false")])
+def test_the_timestral_backbone_has_the_latent_sphere_unless_the_command_turns_it_off(flags, sphere):
+    # The runs before the sphere was the default had no sphere: --latent-sphere false gives their model.
+    assert train.parse_args(["--arch", "timestral"] + flags).latent_sphere == sphere
 
 
 @pytest.mark.parametrize("flags", [["--loss", "values"], ["--norm", "instance"], ["--mup", "true"],

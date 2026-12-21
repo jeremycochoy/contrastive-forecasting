@@ -212,11 +212,14 @@ the output of the Timestral code.
   the rows of the series ([The covariates](#the-covariates)).
 - Heads of 64 values (5 heads at width 320), no dropout, no DropKey, no muP. h and f leave their
   stack through an RMSNorm. A token does not read the left padding of its window.
+- Our latent sphere: the forecaster reads the latents h at the norm sqrt(width), and gives f at
+  this norm. SIGReg reads e and h before the sphere. The patch embedding e and the query tokens
+  are learned input embeddings: they do not go on the sphere.
 - The head of a Timestral backbone gives the 21 quantiles of Timestral, 0.01 to 0.99, which cannot
   cross.
 
-Each flag below turns one block of our model on again. The table gives the value of
-`--arch timestral`.
+Each flag below turns one block of our model on again, or turns our latent sphere off. The table
+gives the value of `--arch timestral`.
 
 | Flag | Default | Effect | Example |
 |---|---|---|---|
@@ -228,7 +231,7 @@ Each flag below turns one block of our model on again. The table gives the value
 | `--norm ewma` | `timestral` | our EWMA normaliser in place of the input block | `python3 train.py --arch timestral --norm ewma` |
 | `--patch-embedding gru` | `timestral` | our GRU patch encoder, with its LayerNorm. It reads the values of a patch, without flags | `python3 train.py --arch timestral --patch-embedding gru` |
 | `--time-scale-embedding learned` | `zero` | the 3 + 3 numbers of the frequency and the seasonality in each patch | `python3 train.py --arch timestral --time-scale-embedding learned` |
-| `--latent-sphere true` | `false` | our sphere on e, on the input of the forecaster and on f | `python3 train.py --arch timestral --latent-sphere true` |
+| `--latent-sphere false` | `true` | no latent sphere, as the runs of the code e2c14843 and before | `python3 train.py --arch timestral --latent-sphere false` |
 | `--qk-norm true` | `false` | our RMSNorm of Q and K on each head | `python3 train.py --arch timestral --qk-norm true` |
 | `--attn-out-norm true` | `false` | our RMSNorm of the output of the attention | `python3 train.py --arch timestral --attn-out-norm true` |
 | `--block-norm layer` | `rms` | our LayerNorm without bias before the attention and before the feed-forward net | `python3 train.py --arch timestral --block-norm layer` |

@@ -39,11 +39,12 @@ MIXES = {
 # The defaults of all trainings (issue #513): no DropKey, no time-scale embedding.
 DEFAULTS = dict(dropkey=0.0, time_scale_embedding="zero")
 # The blocks of each backbone. A flag wins over the backbone, which wins over the loss. timestral:
-# the blocks of Timestral, with our conv of kernel 3 (--conv-kernel). Its heads have the head size
-# of Timestral (64), and its flags of TIMESTRAL_FLAGS turn our blocks on again.
+# the blocks of Timestral, with our conv of kernel 3 (--conv-kernel) and our latent sphere on h and f
+# (--latent-sphere). Its heads have the head size of Timestral (64), and its flags of TIMESTRAL_FLAGS
+# turn our blocks on again.
 ARCHS = {
     "ours": dict(heads=8, norm="ewma", patch_embedding="gru", dropout=0.1),
-    "timestral": dict(norm="timestral", patch_embedding="timestral", dropout=0.0, latent_sphere="false",
+    "timestral": dict(norm="timestral", patch_embedding="timestral", dropout=0.0, latent_sphere="true",
                       mup="false", qk_norm="false", attn_out_norm="false", block_norm="rms", ffn="swiglu"),
 }
 TIMESTRAL_FLAGS = ("query_tokens", "forecast_block", "qk_norm", "attn_out_norm", "block_norm", "ffn", "mup")
@@ -125,7 +126,11 @@ def parse_args(argv=None):
     p.add_argument("--patch-embedding", choices=("gru", "timesfm", "timestral"), help="ours: gru")
     p.add_argument("--norm", choices=("ewma", "instance", "timestral"), help="ours: ewma")
     p.add_argument("--time-scale-embedding", choices=("learned", "zero"), help="zero (paper mix: learned)")
-    p.add_argument("--latent-sphere", choices=("true", "false"))
+    p.add_argument("--latent-sphere", choices=("true", "false"),
+                   help="true (--loss values: false): the forecaster reads the latents h at the norm sqrt(width), and "
+                        "gives f at this norm. SIGReg reads e and h before the sphere. ours: e also goes on the sphere "
+                        "before the encoder. timestral: e and the query tokens stay as they are. false: the Timestral "
+                        "backbone of the runs before this default")
     p.add_argument("--conv-kernel", type=int, default=3)
     p.add_argument("--dropkey", type=float, help="0 (paper mix: 0.7)")
     p.add_argument("--dropout", type=float, help="ours: 0.1. timestral: 0")

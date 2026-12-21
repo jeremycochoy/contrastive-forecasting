@@ -317,6 +317,44 @@
    "sigreg_h": "2.640171527862549"
   }
  ],
+ "timestral_run_c": [
+  {
+   "step": "1",
+   "loss": "111.28801727294922",
+   "hf_rows_consumed": "53",
+   "synth_rows_consumed": "6",
+   "mixup_applied": "0",
+   "ema_tau": "0.9999666666666667",
+   "rep_w": "0.0",
+   "l_align": "2.0423314571380615",
+   "sigreg_e": "27.762939453125",
+   "sigreg_h": "1.8318144083023071"
+  },
+  {
+   "step": "2",
+   "loss": "97.10904693603516",
+   "hf_rows_consumed": "106",
+   "synth_rows_consumed": "12",
+   "mixup_applied": "1",
+   "ema_tau": "0.9999833333333333",
+   "rep_w": "0.0",
+   "l_align": "1.7736297845840454",
+   "sigreg_e": "24.08025360107422",
+   "sigreg_h": "2.0836005210876465"
+  },
+  {
+   "step": "3",
+   "loss": "91.66937255859375",
+   "hf_rows_consumed": "159",
+   "synth_rows_consumed": "18",
+   "mixup_applied": "0",
+   "ema_tau": "1.0",
+   "rep_w": "0.0",
+   "l_align": "1.6542482376098633",
+   "sigreg_e": "23.535999298095703",
+   "sigreg_h": "1.9634385108947754"
+  }
+ ],
  "attention": [
   {
    "step": "1",

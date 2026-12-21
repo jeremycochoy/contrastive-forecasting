@@ -650,7 +650,9 @@ class TimestralBackbone(Backbone):
     The flags of our blocks: ``norm`` "ewma", ``patch_embedding`` "gru", ``labels`` (the label
     embeddings in each patch), ``sphere``, ``qk_norm``, ``attn_out_norm``, ``block_norm``
     "layer", ``ffn`` "gelu", ``dropout``, ``dropkey``, and muP (mup_setup). A save holds the
-    arguments (the buffer arch_config).
+    arguments (the buffer arch_config). ``sphere``, the default of train.py: the forecaster reads
+    the latents h at the norm sqrt(width), and gives f at this norm. The patch embedding e and
+    the query tokens do not go on the sphere.
 
     ``missing``: the rules of the values that are not observed (MISSING_RULES). "timestral", the
     rules of Timestral (#518): NaN marks them, and a query token of a row that starts after its
@@ -729,14 +731,15 @@ class TimestralBackbone(Backbone):
 
     def encode(self, xr, pad=None, teacher=False, series=None):
         """(h, e), each [B, T, C, H]: the latents of the encoder after its RMSNorm, and the patch
-        embeddings. In training, the encoder of the student drops keys (DropKey). ``series``: the
-        Series of the rows of --covariates (C = 1), else None: each row is a series of its own."""
+        embeddings. The encoder reads e as the patch embedding gives it, also with the sphere. In
+        training, the encoder of the student drops keys (DropKey). ``series``: the Series of the rows
+        of --covariates (C = 1), else None: each row is a series of its own."""
         parts = ("teacher_input_to_latent", "teacher_encoder_layers", "teacher_encoder_norm") if teacher else (
             "input_to_latent", "encoder_layers", "encoder_norm")
         encoder, layers, norm = (getattr(self if teacher else self.transformer, n) for n in parts)
         e = encoder(xr)
         B, T, C, H = e.shape
-        x = self.sphere(e).permute(0, 2, 1, 3).reshape(B * C, T, H)
+        x = e.permute(0, 2, 1, 3).reshape(B * C, T, H)
         valid = self.valid_keys(pad, B * C, T, x.device)
         variate = self.variate_mask(series, valid)
         if self.training and not teacher and self.dropkey > 0:   # the kept keys are no interval
@@ -803,10 +806,12 @@ class TimestralBackbone(Backbone):
         return self.run_forecaster(self.sphere(x), self.time_mask(valid), torch.arange(T, device=x.device))
 
     def with_queries(self, ctx, k):
-        """[N, L + k, H]: the latents ctx [N, L, H], then k query tokens, on the sphere when the
-        model has it."""
+        """[N, L + k, H]: the latents ctx [N, L, H], on the sphere when the model has it, then k
+        query tokens. A query token is a learned input embedding, as e: it does not go on the
+        sphere. forecast_query is 0 at init, and the sphere keeps a token of 0 at 0 and multiplies
+        its gradient by sqrt(width) / 1e-12."""
         query = self.transformer.forecast_query.to(ctx.dtype).expand(ctx.shape[0], k, -1)
-        return self.sphere(torch.cat([ctx, query], dim=1))
+        return torch.cat([self.sphere(ctx), query], dim=1)
 
     def queries(self, h, valid, anchor, active, series=None):
         """[N, T, H]: the output of the query token of each patch, in the forecast blocks of
