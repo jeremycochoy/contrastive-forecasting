@@ -28,9 +28,14 @@ The Timestral backbone with the query tokens (#513) has no paper run. Its number
 attention: the training of each loss, the resblock head and its B4 score. They stop a change of these
 numbers that nobody wants.
 
-The Timestral backbone has the latent sphere by default after the code e2c14843. Its numbers here come
-from the code before: --latent-sphere false gives them. The recipe timestral_run_c has the FLAGS of run
-C of #513 at the size of SMALL, and its numbers come from the code of run C (e2c14843).
+The Timestral backbone has the latent sphere by default after the code e2c14843. The recipes with
+--latent-sphere false have the numbers of the code before. The recipe timestral_run_c has the FLAGS of
+run C of #513 at the size of SMALL, and its numbers come from the code of run C (e2c14843).
+
+The recipe timestral_run_c_sphere is run C with the sphere, and its numbers come from the code of the
+sphere runs (f2c21236). In 3 steps from init, the RMSNorm scale before the sphere moves 1.7e-3 or less
+from 1: h and f stay near the sphere. Thus the sphere moves the numbers of run C by less than a relative
+3e-5, below the tolerance. This recipe does not find a missing sphere, but tests/test_sphere.py does.
 """
 import csv
 import json
@@ -63,6 +68,7 @@ EMA = ["--ema-tau", "0.9"]  # the latent losses: the teacher moves in 3 steps
 # The defaults of the code of the paper runs. The numbers of the Timestral mix come from them. --mix paper sets them.
 OLD_DEFAULTS = ["--dropkey", "0.7", "--time-scale-embedding", "learned"]
 NO_SPHERE = ["--latent-sphere", "false"]   # the Timestral backbone before the sphere was its default
+SPHERE = ["--latent-sphere", "true"]   # the default of --arch timestral from the code f2c21236
 # The FLAGS of run C (window 32,768, width 256), with a window of 256 values (16 patches) and the model of SMALL. The
 # batch of 64 rows keeps the synthetic rows of run C: 2 forked ARMA, 4 composite and 5 crossfade rows.
 RUN_C = ["--arch", "timestral", "--query-tokens", "--covariates", "--rep-weight", "0", "--ema-schedule", "ramp",
@@ -77,7 +83,7 @@ RECIPES = {"align": ROWS + EMA + OLD_DEFAULTS, "contrastive": ["--loss", "contra
            "timestral_align": ["--arch", "timestral", "--query-tokens"] + ROWS + EMA + NO_SPHERE,
            "timestral_contrastive": ["--arch", "timestral", "--query-tokens", "--loss", "contrastive"] + ROWS + EMA +
            NO_SPHERE,
-           "timestral_run_c": RUN_C + NO_SPHERE}
+           "timestral_run_c": RUN_C + NO_SPHERE, "timestral_run_c_sphere": RUN_C + SPHERE}
 HEAD = ["--steps", "3", "--batch-size", "4", "--device", "cpu", "--run-name", "h"] + CORPUS
 # The heads: (the backbone case, the head). The heads of the paper read the model of the align case.
 HEADS = {**{head: ("align", head) for head in train_head.HEADS}, "timestral_resblock": ("timestral_align", "resblock")}
