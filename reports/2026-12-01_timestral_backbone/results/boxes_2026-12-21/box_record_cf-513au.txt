@@ -1,0 +1,34 @@
+cf#513, 2026-12-21 (UTC): the box of run_box_au_small_brief.md. It trains [S128] from step 0 on GPU 0 and runs the heads and the scores
+of [S64] (80k, 60k, 40k, 20k) and [S128] (10k to 80k), then the stops of the shared head queue (head_claims/README.md). The runner
+scripts: scripts/box_au/. The records of each stop: stop_<k>k.md, scores.csv, eval/<k>k/, heads/ and logs_cf-513au_<k>k/ in the
+results folder of the run.
+
+cf-513au (vast 67185863, offer 53202661, machine 13828, 2x RTX 5090, 32,607 MiB each, Minnesota, US)
+  The offer: 2.014 USD/h (the brief) with a disk of 1,300 GB, reliability 0.999, link 7.4 Gb/s, download 0.0026 USD/GB, 64 CPUs
+  (cpu.max 61), 251 GB RAM, driver 610.57.04, torch 2.9.1+cu130. The orchestrator rented it at 19:56 UTC. The credit of the
+  account (shared by the 4 boxes): 175.68 USD at 20:03 UTC.
+  20:01:22   first_steps_box_v2.sh: the SSH key, the first check, the token file /root/.cf513_hf_token (mode 600, root), the Hub
+             gate PASS: 343.8 MB/s (gate 80 MB/s).
+  20:02      the copy of GiftEvalPretrain started (copy_gift.sh, revision 6830b624).
+  20:02-20:04  setup_au.sh: gcc, the GIFT-Eval seed, setup_base_box.sh (pip, gift-eval, the GIFT-Eval data md5 match, imports),
+             the check folder, no Hugging Face token in a login shell, the HF cache or /workspace/cf513.
+  20:02:46   code_f2c21236 (one tar stream of $CF/code_f2c21236): md5 of the tree MATCH (867b110165b564c0f8679e4cef118c78, the
+             tree md5 of the brief).
+  20:03      Tonk: the machine cf-513au (state setup) and the bookings of GPU 0 and GPU 1 (30,000 MiB each).
+  20:04-20:08  the GPU tests of f2c21236 on GPU 1 (pytest 9.0.1 in a separate venv, during the copy): test_kernels.py 102 passed,
+             test_speed.py 12 passed, test_timestral_blocks.py 31 passed.
+  20:06:47   code_e2c14843 (one tar stream, for the shared head queue): md5 of the tree MATCH (876f9c47...).
+  20:07-20:12  the run folders (make_runs_au.sh), args_check_s128_au.py PASS (the resolved args of [S128] differ from [S64] only in
+             width, heads and run_name), the dispatcher jobs_au.sh and s128_start_au.sh wait for READY.
+  20:27:44   the copy ended (925 GB in 26 min, 437 MB/s in the mean). 20:31:35: check_local_copy.py: 6,370 of 6,370 files with the
+             size and the sha256 of the Hub (3.2 min, 16 workers).
+  20:31:41   READY (COPY DONE): the first 3 batches of the head stream from the local copy have the md5 of the Hub stream. From then
+             on, each head and the trainer read the local copy.
+  20:32:16   [S64] 80k: the claim head_claims/<S64>_80k, the pair from S3 (md5 = S3 ETag), the check before the first head PASS (key
+             and buffer transformer.latent_sphere = 1, sphere true in the config), the head on GPU 1: 6.51 steps/s, peak 24,834 MiB.
+  20:33:13   [S128]: sphere_check_ar.py on GPU 0 PASS (the context tokens of the forecaster and f at the norm 11.3137, largest
+             relative gap 1.9e-7; e and the query tokens unchanged; a finite first step from init).
+  20:33:29   [S128] starts on GPU 0 (start_au.sh): 11.18 steps/s from step 153 to step 600, data wait about 9 % (GPU use 91.4 %),
+             peak 7,170 MiB. A [S64] head does not fit beside it: 7,170 + 24,834 = 32,004 MiB, above 31 GB. logs/HOLD_gpu0 keeps
+             the dispatcher off GPU 0 while the trainer runs.
+  20:36:20   [S128] 1k check PASS (each AdamW state finite, forecast_query moves from 0).
