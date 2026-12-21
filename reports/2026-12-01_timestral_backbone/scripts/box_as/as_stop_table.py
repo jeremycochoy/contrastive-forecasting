@@ -26,12 +26,28 @@ SHAPE = ("window 32,768, batch 64, 6 encoder and 6 forecaster layers, patch 16, 
          "1 to 64 patches (1,024 values), from scratch, the EMA ramp")
 SPHERE = ("the latent sphere: the context latents that the forecaster reads and its output f at the norm 16, after SIGReg; e "
           "and the query tokens not on the sphere")
+S64 = "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"
+S128 = "timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"
+BS = "timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"
+OS = "timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"
+SMALL = ("window 32,768, batch 64, 3 encoder and 3 forecaster layers, patch 16, forecast blocks of 1 to 64 patches (1,024 "
+         "values), from scratch, the EMA ramp, L_rep weight 0, the latent sphere")
 RUNS = {
     "c": (R0, f"[E] = [C] + the latent sphere: {SHAPE}, L_rep weight 0; {SPHERE}; the flags of [C] `{C}` with "
               "`--latent-sphere true`; the trainer, the head and the scores on cf-513as", ("[C] (no sphere)", C)),
     "rep": (R1, f"[E+Lrep] = [C] + L_rep + the latent sphere: {SHAPE}, L_rep weight 1 with the positive pair removed; {SPHERE}; the flags "
                 f"of [C] + L_rep `{REP}` with `--data-root /workspace/gift --latent-sphere true`; the trainer, the head and the "
                 "scores on cf-513as", ("[C] + L_rep (no sphere)", REP)),
+    # The stops of the runs of other boxes that cf-513as scores (the shared head queue, head_claims/README.md). The twin: run C.
+    "s64": (S64, f"[S64]: {SMALL}, width 64 (4 heads of 16); the trainer on elisa, the head and the scores of this stop on "
+                 "cf-513as (the shared head queue)", ("[C] (width 256, 6 + 6 layers, no sphere)", C)),
+    "s128": (S128, f"[S128]: {SMALL}, width 128 (8 heads of 16); the trainer on cf-513au, the head and the scores of this "
+                   "stop on cf-513as (the shared head queue)", ("[C] (width 256, 6 + 6 layers, no sphere)", C)),
+    "blue_sphere": (BS, f"blue + the latent sphere: {SHAPE}; the loss of the blue contrastive run; the trainer on cf-513ar, "
+                        "the head and the scores of this stop on cf-513as (the shared head queue)", ("[C] (no sphere)", C)),
+    "orange_sphere": (OS, f"orange + the latent sphere: {SHAPE}; the loss of the orange contrastive run; the trainer on "
+                          "cf-513ar, the head and the scores of this stop on cf-513as (the shared head queue)",
+                      ("[C] (no sphere)", C)),
 }
 TS = Path("/home/jupyter/rnd_runs/timestral-reproduction-25/score_runs_box")
 TS_RUNS = {"moirai_cov8h_d2z_32k": "Timestral 32k (moirai_cov8h_d2z_32k)",
