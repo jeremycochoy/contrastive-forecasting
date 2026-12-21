@@ -11,3 +11,6 @@
 2026-12-21T20:27:28Z RUN timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: the trainer ended (2026-12-21T20:22:38Z supervise: the trainer ended with code 0|2026-12-21T20:23:38Z supervise: stop file, end)
 2026-12-21T20:32:17Z HEAD START [E] 80k on cf-513as GPU 0: 15000 steps of 256 windows of 32768 values; 
 2026-12-21T20:32:30Z HEAD START [E] 80k on cf-513as GPU 0 (the rate, the line of 20:32:17 had none: the copy of head80_gpu.csv failed on the link): rate near step 300: 2.41 steps/s (steps 271 to 500 of the CSV, 95 s);peak GPU memory to step 500: 28776 of 32607 MiB; to now (1000 steps): 28776 MiB; GPU use mean 80.5 % to step 500
+2026-12-21T21:24:09Z RUN timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: the trainer ended (2026-12-21T21:23:48Z supervise: the trainer ended with code 143|2026-12-21T21:23:48Z supervise: stop file, end)
+2026-12-21T21:24:30Z RUN END IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: the 80k pair and the 2 _final files (fast_end_copy.sh)
+2026-12-21T21:31:05Z HEAD START [E+Lrep] 80k on cf-513as GPU 1: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.41 steps/s (steps 271 to 500 of the CSV, 95 s);peak GPU memory to step 500: 28776 of 32607 MiB; to now (758 steps): 28776 MiB; GPU use mean 85.9 % to step 500

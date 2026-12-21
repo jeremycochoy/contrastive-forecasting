@@ -1,0 +1,6 @@
+The end of timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (cf#513) on cf-513as, GPU 1
+
+The trainer: step 80,000 (the end of its D2Z schedule); 2026-12-21T21:23:48Z supervise.sh: "the trainer ended with code 143"; 1 start(s) (start_record.txt). The median rate of the 400 log lines of train.log is 3.16 steps/s. The last loss: 43.61. stop_at.sh wrote the stop file after the 80k save (logs_box/stop_at.log).
+The EMA ramp: ema_tau of the losses CSV is 0.9999500006 at step 1, 0.9999750000 at step 40,000, 1.0000000000 at step 80,000. rep_w of the losses CSV: 1 at step 1, 1 at step 40,000, 1 at step 80,000.
+S3: RUN END IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: the 80k pair and the 2 _final files (fast_end_copy.sh). The losses CSV, train.log, supervise.log and stop_at.log are in S3 under <run>/logs/ (4 of 4 with ETag = md5, logs_to_s3_as.py) and here (logs_box/, the losses CSV in gzip). The S3 complete check: s3_complete_check.txt.
+The exit code 143: the SIGTERM of stop_at.sh at 21:23:48 UTC, after the 80k save and after the _final save (train.log: "saved checkpoints/<run>_final.pth"). The _final backbone loads and has the tensors of the 80k save, and the step of the _final optimizer file is 80,000 (a check on the box at 21:33 UTC).

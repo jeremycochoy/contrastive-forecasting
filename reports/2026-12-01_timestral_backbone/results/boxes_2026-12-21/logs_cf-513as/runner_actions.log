@@ -1,2 +1,4 @@
 2026-12-21T13:32:54Z copy_gift.sh started on cf-513as (setsid, /workspace/logs/copy_gift.log)
 2026-12-21T14:01:28Z start_as.sh launched for [E] (GPU 0) and [E+Lrep] (GPU 1): they wait for READY_cf-513as and GO_<run>
+2026-12-21T20:11:20Z jobs_as9.sh ready (the shared queue); the switch from jobs_as.sh (PID 543498) near 22:00 UTC with BUSY_INIT of the 2 80k heads
+2026-12-21T21:31:31Z jobs_as.sh (v8, PID 543498) stopped by its PID; jobs_as9.sh started with BUSY 0=head [E] 80k, 1=head [E+Lrep] 80k

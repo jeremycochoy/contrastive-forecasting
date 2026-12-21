@@ -41,3 +41,10 @@ cf-513as (vast 67132547, offer 58660424, machine 154940 (the host of cf-513ap), 
              pair and the 2 _final files in S3 (end_copy_as.sh). 20:33: logs_to_s3_as.py (4 of 4 with ETag = md5) and
              s3_complete_check.py: COMPLETE (25 of 25 files: 18 backbones, the optimizer files of the 5 stops, the final files).
   20:24:39   the head 80k of [E] on GPU 0 (2.41 steps/s, peak 28,776 MiB).
+  20:31-20:39  2 more drops of the link of about 1 min (logs/link_monitor.log).
+  21:23:48   the trainer of [E+Lrep] ended at step 80,000 (stop_at.sh: SIGTERM after the 80k save and the _final save, exit code
+             143; the median of 400 log lines 3.16 steps/s). 21:24:30: the 80k pair and the 2 _final files in S3. 21:33:
+             logs_to_s3_as.py (4 of 4 with ETag = md5) and s3_complete_check.py: COMPLETE (25 of 25 files).
+  21:25:07   the head 80k of [E+Lrep] on GPU 1 (2.41 steps/s, peak 28,776 MiB).
+  21:31:32   the dispatcher v9 (jobs_as9.sh, the shared head queue) in place of jobs_as.sh (stopped by its PID): after the 80k
+             heads and their scores, each GPU takes the first unclaimed stop of the order of head_claims/README.md.
