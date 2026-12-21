@@ -6,7 +6,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 from sklearn.base import BaseEstimator, ClassifierMixin
-from sklearn.linear_model import RidgeCV
+from sklearn.linear_model import Ridge, RidgeCV
+from sklearn.model_selection import GroupKFold
 from sklearn.svm import LinearSVC
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -355,6 +356,29 @@ def test_the_ridge_alpha_comes_from_folds_by_series():
     a, b = LM.unit_sphere(source), LM.unit_sphere(target)
     assert RidgeCV(alphas=LM.RIDGE_ALPHAS).fit(a[fit], b[fit]).alpha_ <= 1e-2
     assert LM.rotation_fit(source, target, groups, "sphere", seed=0)["ridge_alpha"] >= 10.0
+
+
+def test_the_ridge_search_centers_each_fold_with_the_mean_of_its_fit_rows():
+    """The centered normalization of a fold of the alpha search reads the mean of the fit rows of that fold. With the
+    mean of all the rows, the held-out rows move the centroid: the errors are not the same. rotation_fit takes the alpha
+    of the smallest error on its fit rows."""
+    rng = np.random.default_rng(0)
+    groups = np.repeat(np.arange(30), 4)
+    source = 3.0 * rng.normal(size=(30, 6))[groups] + rng.normal(size=(120, 6)) + 2.0   # an offset for each series
+    target = source[:, :4] @ rng.normal(size=(4, 4)) + rng.normal(size=(120, 4))
+    expected, leaky = [], []
+    for train, held in GroupKFold(LM.SEARCH_FOLDS).split(source, groups=groups):
+        for mean_rows, errors in ((train, expected), (np.arange(120), leaky)):
+            a = LM.unit_sphere(source - source[mean_rows].mean(axis=0))
+            b = LM.zero_pad(LM.unit_sphere(target - target[mean_rows].mean(axis=0)), 6)
+            errors.append([np.mean((Ridge(alpha=alpha).fit(a[train], b[train]).predict(a[held]) - b[held]) ** 2)
+                           for alpha in LM.RIDGE_ALPHAS])
+    found = LM.ridge_errors(source, target, groups, "centered")
+    np.testing.assert_allclose(found, np.mean(expected, axis=0), rtol=1e-10)
+    assert not np.allclose(found, np.mean(leaky, axis=0), rtol=1e-3)
+    fit, _ = LM.group_split(groups, 0.2, seed=0)
+    best = LM.RIDGE_ALPHAS[np.argmin(LM.ridge_errors(source[fit], target[fit], groups[fit], "centered"))]
+    assert LM.rotation_fit(source, target, groups, "centered", seed=0)["ridge_alpha"] == best
 
 
 def test_the_rotation_fit_reads_the_identity_of_the_windows():

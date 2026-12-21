@@ -30,7 +30,7 @@ from sklearn.svm import SVC, LinearSVC
 
 NORMALIZATIONS = ("sphere", "centered")   # normalize: the unit sphere as the card says, or after the mean
 RANKME_EPS = 1e-7                         # the epsilon of RankMe (Garrido and others 2023)
-RIDGE_ALPHAS = np.logspace(-4, 4, 17)     # the alphas of the ridge reference: a search by groups selects one
+RIDGE_ALPHAS = np.logspace(-4, 4, 17)     # the alphas of the ridge map: a search by groups selects one (ridge_errors)
 
 
 # ----------------------------------------------------------------------------- the normalizations
@@ -50,7 +50,7 @@ def zero_pad(z, width):
 
 def normalize(z, fit, how):
     """z on the unit sphere. ``how`` "sphere": each row as it is. "centered": each row minus the mean of the rows of
-    ``fit`` (a bool mask), then the unit sphere."""
+    ``fit`` (a bool mask or row indices), then the unit sphere."""
     if how == "sphere":
         return unit_sphere(z)
     if how == "centered":
@@ -356,24 +356,36 @@ def group_split(groups, test_share=0.2, seed=0):
     return ~test, test
 
 
-def ridge_fit(source, target, groups):
-    """(the ridge map from source to target, its alpha): Ridge with the alpha of RIDGE_ALPHAS that gives the smallest
-    squared error over SEARCH_FOLDS folds of the groups (GroupKFold)."""
-    search = GridSearchCV(Ridge(), {"alpha": list(RIDGE_ALPHAS)}, cv=GroupKFold(SEARCH_FOLDS),
-                          scoring="neg_mean_squared_error").fit(source, target, groups=groups)
-    return search.best_estimator_, float(search.best_params_["alpha"])
+def prepare(source, target, fit, how):
+    """(a, b): source [n, d1] and target [n, d2] on the unit sphere (normalize with ``how`` and the rows ``fit``), the
+    narrower one with columns of zeros (zero_pad) to the width of the other."""
+    width = max(source.shape[1], target.shape[1])
+    return tuple(zero_pad(normalize(np.asarray(z, dtype=np.float64), fit, how), width) for z in (source, target))
+
+
+def ridge_errors(source, target, groups, how):
+    """[len(RIDGE_ALPHAS)]: the mean squared error of the ridge map from source to target with each alpha, the mean
+    over SEARCH_FOLDS folds of the groups (GroupKFold). Each fold puts the rows on the unit sphere (prepare) with the
+    mean of its own fit rows: no held-out row moves the centroid."""
+    errors = []
+    for train, held in GroupKFold(SEARCH_FOLDS).split(source, groups=groups):
+        a, b = prepare(source, target, train, how)
+        errors.append([np.mean((Ridge(alpha=alpha).fit(a[train], b[train]).predict(a[held]) - b[held]) ** 2)
+                       for alpha in RIDGE_ALPHAS])
+    return np.mean(errors, axis=0)
 
 
 def rotation_fit(source, target, groups, how, seed=0, identity=None):
     """{"procrustes", "ridge", "null", "ridge_alpha"}: the map_scores of 3 maps from source [n, d1] to target [n, d2],
-    on the held-out rows of group_split(groups). The narrower latent gets columns of zeros (zero_pad), and both go on
-    the unit sphere (normalize with ``how``). procrustes: the orthogonal map. ridge: a linear map with an offset, the
-    upper reference, with the alpha of ridge_fit on the fit rows. null: the orthogonal map fit on shuffled pairs.
-    ``identity``: the identity of the window of each row (map_scores)."""
+    on the held-out rows of group_split(groups). Both latents go on the unit sphere with the fit rows (prepare).
+    procrustes: the orthogonal map. ridge: a linear map with an offset, the upper reference, with the alpha of the
+    smallest ridge_errors on the fit rows. null: the orthogonal map fit on shuffled pairs. ``identity``: the identity of
+    the window of each row (map_scores)."""
+    source, target, groups = np.asarray(source), np.asarray(target), np.asarray(groups)
     fit, test = group_split(groups, 0.2, seed)
-    width = max(source.shape[1], target.shape[1])
-    a, b = (zero_pad(normalize(np.asarray(z, dtype=np.float64), fit, how), width) for z in (source, target))
-    ridge, alpha = ridge_fit(a[fit], b[fit], np.asarray(groups)[fit])
+    a, b = prepare(source, target, fit, how)
+    alpha = float(RIDGE_ALPHAS[np.argmin(ridge_errors(source[fit], target[fit], groups[fit], how))])
+    ridge = Ridge(alpha=alpha).fit(a[fit], b[fit])
     shuffled = np.random.default_rng(seed).permutation(int(fit.sum()))
     held = None if identity is None else np.asarray(identity)[test]
     return {"procrustes": map_scores(a[test] @ procrustes(a[fit], b[fit]), b[test], held),
