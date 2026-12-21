@@ -37,11 +37,18 @@ TIMESTRAL_RUNS = {
                                    "bdd20cfc15a3fea0e4cb5ccef37f8d3ca7aa335f"),
 }
 WINDOW = 32768   # the training window of the 5 models, in values
+TIMESTRAL_FILES = ("config.json", "model.safetensors")   # the files of a Timestral folder that both loaders read
 
 
 def cf_save(name, rep_step="80k"):
     """The path of the save of a cf run (run.sh copies it from S3). ``rep_step``: the step of L_align + L_rep."""
     return RUN / "ckpt" / f"{CF_RUNS[name]}{SAVE_ENDS[name].format(step=rep_step)}.pth"
+
+
+def save_files(name, rep_step="80k"):
+    """The files of the save of a model: the save of a cf run, or the files of a Timestral folder that its loader
+    reads."""
+    return [cf_save(name, rep_step)] if name in CF_RUNS else [TIMESTRAL_RUNS[name] / f for f in TIMESTRAL_FILES]
 
 
 def load_cf(path, device):

@@ -2,13 +2,15 @@
 # Issue #525 end to end: the saves, the latents of the 5 models, the measures, the figures.
 #
 #   run.sh            97 configurations, at most 256 rows each, L_align + L_rep at step 80k (REP_STEP to change it).
-#                     The latents go to $RUN/latents, the JSON files to results/, the figures to plots/.
-#   run.sh --smoke    2 configurations and 16 windows, L_align + L_rep at step 60k. Everything goes to $RUN/smoke.
+#                     The latents go to $LATENTS (default $RUN/latents_<step>), the JSON files to results/, the figures
+#                     to plots/. A latents folder that exists is complete (extract.py writes it in one step): then the
+#                     run starts at the measures. Give a new LATENTS after a change of the extraction.
+#   run.sh --smoke    2 configurations and 16 windows, L_align + L_rep at step 60k. Everything goes to a new $RUN/smoke.
 #
 # The extraction runs on the GPU $GPU (default: the GPU with the most free memory). On elisa, a job of less than
 # 15 minutes and 2,000 MiB needs no booking, only room (Tonk concept gpu-booking). The measured cost: the 12,243
-# windows of the 5 models in 318 s, 1,628 MiB in nvidia-smi. The measures and the figures run on the CPU, about
-# 1.5 hours: the probes of one model and one label take up to 7 minutes (the C search of the linear SVM).
+# windows of the 5 models in 359 s, 883 MiB at the peak of torch. The measures and the figures run on the CPU, in
+# JOBS processes: the 25 probes (5 models, 5 labels) take about 2 hours of CPU in total, most of it the C search.
 set -euo pipefail
 
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -21,10 +23,11 @@ export GIFT_EVAL=${GIFT_EVAL:-/home/jupyter/workspaces/gift-eval-data}
 export OPENBLAS_NUM_THREADS=${OPENBLAS_NUM_THREADS:-1}
 
 if [ "${1:-}" = --smoke ]; then
+  rm -rf "$RUN/smoke"
   STEP=60k LATENTS=$RUN/smoke/latents RESULTS=$RUN/smoke/results PLOTS=$RUN/smoke/plots
   SAMPLE=(--configs '^(m4_weekly|solar/H)/short$' --rows 8)
 else
-  STEP=${REP_STEP:-80k} LATENTS=$RUN/latents RESULTS=$HERE/results PLOTS=$HERE/plots
+  STEP=${REP_STEP:-80k} LATENTS=${LATENTS:-$RUN/latents_${REP_STEP:-80k}} RESULTS=$HERE/results PLOTS=$HERE/plots
   SAMPLE=()
 fi
 
@@ -44,13 +47,17 @@ fetch() {
     "s3://model.artifacts/manual/cf_runs/cf-513/$1/ckpt/$name" "$RUN/ckpt/$name.tmp"
   mv "$RUN/ckpt/$name.tmp" "$RUN/ckpt/$name"
 }
-fetch timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k _r2_80k
-fetch timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k "_r2_$STEP"
-fetch timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k _80k
 
-FREE=$(nvidia-smi --query-gpu=index,memory.free --format=csv,noheader,nounits | sort -t, -k2 -nr | head -1)
-GPU=${GPU:-${FREE%%,*}}
-echo "GPU $GPU, L_align + L_rep at step $STEP"
-CUDA_VISIBLE_DEVICES=$GPU $PY "$HERE/scripts/extract.py" --out "$LATENTS" --rep-step "$STEP" "${SAMPLE[@]}"
-CUDA_VISIBLE_DEVICES= $PY "$HERE/scripts/analyse.py" --latents "$LATENTS" --out "$RESULTS"
+if [ -d "$LATENTS" ]; then
+  echo "latents: $LATENTS exists, no extraction"
+else
+  fetch timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k _r2_80k
+  fetch timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k "_r2_$STEP"
+  fetch timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k _80k
+  FREE=$(nvidia-smi --query-gpu=index,memory.free --format=csv,noheader,nounits | sort -t, -k2 -nr | head -1)
+  GPU=${GPU:-${FREE%%,*}}
+  echo "GPU $GPU, L_align + L_rep at step $STEP -> $LATENTS"
+  CUDA_VISIBLE_DEVICES=$GPU $PY "$HERE/scripts/extract.py" --out "$LATENTS" --rep-step "$STEP" "${SAMPLE[@]}"
+fi
+CUDA_VISIBLE_DEVICES= $PY "$HERE/scripts/analyse.py" --latents "$LATENTS" --out "$RESULTS" --jobs "${JOBS:-5}"
 CUDA_VISIBLE_DEVICES= $PY "$HERE/scripts/plots.py" --latents "$LATENTS" --results "$RESULTS" --out "$PLOTS"

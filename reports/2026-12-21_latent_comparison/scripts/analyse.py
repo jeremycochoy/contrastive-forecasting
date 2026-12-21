@@ -2,16 +2,17 @@
 
     python3 analyse.py --latents <folder> --out <results folder> [--jobs 5] [--draws 200] [--seeds 5]
 
-The latent of a model is its last state: h for the cf runs, the out_norm state for the 2 Timestral models. The
-results folder gets 4 JSON files:
+The latent of a model is its last state: h for the cf runs, the out_norm state for the 2 Timestral models. A group
+of windows: a series with the copies of its windows in other series (latent_metrics.linked_groups). The splits, the
+bootstrap draws and the neighbours read these groups. The results folder gets 4 JSON files:
 
 - quality.json: for each model, the eigenvalues of the covariance of its latent, RankMe (also of each layer), the 5
-  probes of each label on held-out series (latent_metrics.probe_scores), and the held-out balanced accuracy of the LDA
-  view of each label of VIEWS.
+  probes of each label on held-out groups (latent_metrics.probe_scores), and the held-out balanced accuracy of the LDA
+  view of each label of VIEWS. The label HELD_OUT: the domain probe on held-out datasets.
 - similarity.json: for each pair of models, linear CKA with its bootstrap interval and the mutual kNN alignment with its
   chance level. Then the layer x layer CKA map of each pair of models, and of each model with itself.
 - rotation.json: for each pair in both directions and each normalization, the scores of the 3 maps of rotation_fit, the
-  mean and the standard deviation over the seeds of the split.
+  mean and the standard deviation over the seeds of the split, and the alpha of the ridge map of each seed.
 - meta.json: the meta.json of the latents, and the settings of the analysis.
 """
 import argparse
@@ -22,14 +23,18 @@ import time
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
+from joblib import Parallel, delayed
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import models  # noqa: E402
 import latent_metrics as LM  # noqa: E402  (models.py puts the repository on the path)
+import latents  # noqa: E402
 import score  # noqa: E402
 
-LABELS = ("dataset", "frequency", "domain", "term")
+# The domain probe with whole datasets on each side. In the probe by series, each held-out series comes from a dataset
+# that the fit saw, and the dataset gives the domain. The C search of HELD_OUT holds out series of the fit datasets.
+HELD_OUT = "domain, held-out datasets"
+LABELS = ("dataset", "frequency", "domain", "term", HELD_OUT)
 VIEWS = ("domain", "frequency", "term", "observed_bin")   # the labels of the views with all the classes in one panel
 # The views give one hue to each class, of 7 hues: the 10 frequencies go in 7 groups of periods.
 FREQUENCY_GROUPS = {"10S": "10S", "5T": "5T, 10T, 15T", "10T": "5T, 10T, 15T", "15T": "5T, 10T, 15T", "H": "H",
@@ -42,16 +47,20 @@ def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--latents", required=True, help="the folder of extract.py")
     p.add_argument("--out", required=True, help="the folder of the JSON files")
-    p.add_argument("--jobs", type=int, default=5, help="the processes of the search of C of the probes")
+    p.add_argument("--jobs", type=int, default=5, help="the processes of the probes, one model and label each")
     p.add_argument("--draws", type=int, default=200, help="the bootstrap draws of each CKA interval")
     p.add_argument("--seeds", type=int, default=5, help="the seeds of the split of each rotation fit")
     return p.parse_args(argv)
 
 
 def load(folder):
-    """(labels, {model: states [windows, layers, width] float64})."""
-    labels = pd.read_csv(folder / "labels.csv", keep_default_na=False)
-    return labels, {name: np.load(folder / f"{models.FILES[name]}.npy").astype(np.float64) for name in models.MODELS}
+    """(labels, {model: states [windows, layers, width] float64}): latents.load_latents, which checks the rows and the
+    values. labels gets 2 columns of groups (LM.linked_groups): "group", the series with the copies of their windows,
+    and "dataset_group", the datasets with the copies."""
+    labels, arrays = latents.load_latents(folder, [models.FILES[name] for name in models.MODELS])
+    labels["group"] = LM.linked_groups(labels["series"], labels["window_id"])
+    labels["dataset_group"] = LM.linked_groups(labels["dataset"], labels["window_id"])
+    return labels, {name: arrays[models.FILES[name]] for name in models.MODELS}
 
 
 def layer_names(name, states):
@@ -61,7 +70,7 @@ def layer_names(name, states):
 
 
 def probe_rows(labels, label):
-    """The rows of the probe of a label: all of them, or for "term" the rows of the 21 datasets with 3 terms
+    """The rows of the probe or the view of a label: all of them, or for "term" the rows of the 21 datasets with 3 terms
     (score.MED_LONG). On the other datasets the term is always "short": there the dataset gives the term."""
     if label == "term":
         return labels["dataset_name"].isin(score.MED_LONG).to_numpy()
@@ -84,46 +93,57 @@ def lda_scores(z, labels):
         rows, values = view_labels(labels, column)
         if len(np.unique(values)) < 2:
             continue
-        test, _, accuracy = LM.lda_view(z[rows], values, labels["series"].to_numpy()[rows])
+        test, _, accuracy = LM.lda_view(z[rows], values, labels["group"].to_numpy()[rows])
         out[column] = {"accuracy": accuracy, "chance": 1.0 / len(np.unique(values)), "windows": len(test)}
     return out
 
 
-def probes(z, labels, jobs):
-    """{label: probe_scores}, or {"skipped": why} for a label with fewer than 2 classes of 2 series or more."""
-    out = {}
-    for label in LABELS:
-        rows = probe_rows(labels, label)
-        y, groups = labels[label].to_numpy()[rows], labels["series"].to_numpy()[rows]
-        series = pd.Series(groups).groupby(y).nunique()
-        if (series >= 2).sum() < 2:
-            out[label] = {"skipped": "fewer than 2 classes of 2 series or more"}
-            continue
-        started = time.time()
-        out[label] = LM.probe_scores(z[rows], y, groups, k=K, jobs=jobs)
-        print(f"probes of {label}: {time.time() - started:.0f} s", flush=True)
+def probe(name, z, labels, label):
+    """LM.probe_scores of one model and one label, or {"skipped": why} with fewer than 2 classes left. HELD_OUT: the
+    domain, whole datasets on each side ("dataset_group"), the folds of the C search by "group"."""
+    rows, started = probe_rows(labels, label), time.time()
+    column, unit = ("domain", "dataset_group") if label == HELD_OUT else (label, "group")
+    try:
+        out = LM.probe_scores(z[rows], labels[column].to_numpy()[rows], labels[unit].to_numpy()[rows], k=K,
+                              search_groups=labels["group"].to_numpy()[rows])
+    except LM.TooFewClasses as error:
+        return {"skipped": str(error)}
+    print(f"probes of {name}, {label}: {time.time() - started:.0f} s", flush=True)
+    return out
+
+
+def probes(states, labels, jobs):
+    """{model: {label: probe}} in ``jobs`` processes. All the fits of one probe_scores stay in one process: thus it
+    counts their convergence warnings."""
+    tasks = list(itertools.product(models.MODELS, LABELS))
+    last = {name: np.ascontiguousarray(s[:, -1]) for name, s in states.items()}   # joblib maps each array once
+    done = Parallel(n_jobs=jobs)(delayed(probe)(name, last[name], labels, label) for name, label in tasks)
+    out = {name: {} for name in models.MODELS}
+    for (name, label), result in zip(tasks, done):
+        out[name][label] = result
     return out
 
 
 def quality(states, labels, jobs):
-    out = {}
+    out, scores = {}, probes(states, labels, jobs)
     for name in models.MODELS:
         z = states[name][:, -1]
         out[name] = {"width": z.shape[1], "rankme": LM.rankme(z), "spectrum": LM.covariance_spectrum(z).tolist(),
                      "rankme_layers": [LM.rankme(states[name][:, i]) for i in range(states[name].shape[1])],
-                     "layers": layer_names(name, states[name]), "probes": probes(z, labels, jobs),
-                     "lda": lda_scores(z, labels)}
+                     "layers": layer_names(name, states[name]), "probes": scores[name], "lda": lda_scores(z, labels)}
         print(f"quality of {name}: RankMe {out[name]['rankme']:.1f}", flush=True)
     return out
 
 
-def similarity(states, draws):
-    pairs, near = [], {name: LM.neighbours(s[:, -1], K) for name, s in states.items()}
+def similarity(states, labels, draws):
+    """The CKA interval draws the groups. The neighbours of a window leave out the windows of its group."""
+    groups = labels["group"].to_numpy()
+    pairs, near = [], {name: LM.neighbours(s[:, -1], K, groups) for name, s in states.items()}
     for a, b in PAIRS:
         x, y = states[a][:, -1], states[b][:, -1]
-        low, high = LM.cka_interval(x, y, draws=draws)
+        low, high = LM.cka_interval(x, y, groups, draws=draws)
         pairs.append({"a": a, "b": b, "cka": LM.linear_cka(x, y), "cka_low": low, "cka_high": high,
-                      "mutual_knn": LM.knn_overlap(near[a], near[b]), "mutual_knn_chance": K / (len(x) - 1)})
+                      "mutual_knn": LM.knn_overlap(near[a], near[b]), "mutual_knn_chance": LM.knn_chance(groups, K)})
         print(f"similarity of {a} and {b}: CKA {pairs[-1]['cka']:.3f}", flush=True)
     by_layer = {name: list(s.transpose(1, 0, 2)) for name, s in states.items()}
     maps = [{"a": a, "b": b, "cka": LM.cka_map(by_layer[a], by_layer[b]).tolist()}
@@ -142,12 +162,15 @@ def mean_std(fits):
 
 
 def rotation(states, labels, seeds):
-    out, groups = [], labels["series"].to_numpy()
+    """The splits hold out groups. The top-1 retrieval gives one identity to identical windows."""
+    out, groups, identity = [], labels["group"].to_numpy(), labels["window_id"].to_numpy()
     for (a, b), how in itertools.product(PAIRS, LM.NORMALIZATIONS):
         for source, target in ((a, b), (b, a)):
-            fits = [LM.rotation_fit(states[source][:, -1], states[target][:, -1], groups, how, seed)
+            fits = [LM.rotation_fit(states[source][:, -1], states[target][:, -1], groups, how, seed, identity)
                     for seed in range(seeds)]
-            out.append({"source": source, "target": target, "normalization": how, **mean_std(fits)})
+            alphas = [fit.pop("ridge_alpha") for fit in fits]
+            out.append({"source": source, "target": target, "normalization": how, **mean_std(fits),
+                        "ridge_alphas": alphas})
             print(f"rotation {source} -> {target} ({how}): R^2 {out[-1]['procrustes']['r2']:.3f}", flush=True)
     return out
 
@@ -158,12 +181,14 @@ def main(argv=None):
     labels, states = load(folder)
     out.mkdir(parents=True, exist_ok=True)
     results = {"quality": lambda: quality(states, labels, args.jobs),
-               "similarity": lambda: similarity(states, args.draws),
+               "similarity": lambda: similarity(states, labels, args.draws),
                "rotation": lambda: rotation(states, labels, args.seeds)}
     for name, compute in results.items():
         (out / f"{name}.json").write_text(json.dumps(compute(), indent=1))
-    settings = {"windows": len(labels), "k": K, "c_grid": LM.C_GRID, "search_folds": LM.SEARCH_FOLDS,
-                "draws": args.draws, "seeds": args.seeds, "test_share": 0.2, "seconds": round(time.time() - started)}
+    settings = {"windows": len(labels), "groups": int(labels["group"].nunique()), "k": K,
+                "c_grids": {name: grid for name, (_, grid) in LM.PROBES.items()}, "search_folds": LM.SEARCH_FOLDS,
+                "ridge_alphas": LM.RIDGE_ALPHAS.tolist(), "draws": args.draws, "seeds": args.seeds, "test_share": 0.2,
+                "seconds": round(time.time() - started)}
     meta = json.loads((folder / "meta.json").read_text())
     (out / "meta.json").write_text(json.dumps({"latents": meta, "analysis": settings}, indent=1))
     print(f"{len(labels)} windows in {time.time() - started:.0f} s -> {out}", flush=True)

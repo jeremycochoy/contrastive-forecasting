@@ -7,8 +7,9 @@ the 3 models, as score.context builds it with the missing rule of Timestral (NaN
 in place of a value that is not finite).
 
 The labels of a window: the configuration, the dataset, the term, the frequency, the domain
-(gift-eval dataset_properties.json), the observed values of the window and their bin, and the series. A series is a
-variate of a GIFT-Eval item, at each frequency and term: the probes and the rotation fits hold out whole series.
+(gift-eval dataset_properties.json), the observed values of the window and their bin, the series, and the identity of
+the window (latents.window_id: identical windows get the same identity). A series is a variate of a GIFT-Eval item, at
+each frequency and term: the probes and the rotation fits hold out whole series.
 """
 import json
 import os
@@ -20,6 +21,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
+import latents  # noqa: E402
 import score  # noqa: E402
 
 ROWS, SEED = 256, 0
@@ -65,7 +67,8 @@ def config_windows(dataset_name, term, window, keys_domains, rows=ROWS, seed=SEE
         windows.append(x)
         labels.append({"config": name, "dataset_name": dataset_name, "dataset": key, "term": term,
                        "frequency": name.split("/")[1], "domain": keys_domains[key], "observed": observed,
-                       "observed_bin": observed_bin(observed), "series": f"{key}/{entries[i]['item_id']}"})
+                       "observed_bin": observed_bin(observed), "series": f"{key}/{entries[i]['item_id']}",
+                       "window_id": latents.window_id(x)})
     return np.stack(windows), labels, freq
 
 

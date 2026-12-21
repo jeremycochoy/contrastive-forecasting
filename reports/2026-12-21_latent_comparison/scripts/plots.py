@@ -9,7 +9,7 @@
 - pca_dataset.png: the PCA of each latent for the 28 datasets, in small multiples. Each row of panels shows at most 3
   datasets in color over all the windows in gray.
 - spectrum.png: the eigenvalues of the covariance of each latent, and RankMe after each layer.
-- probes.png: the balanced accuracy of the probes on held-out series.
+- probes.png: the balanced accuracy of the probes on held-out series, and of the domain probes on held-out datasets.
 - similarity.png: linear CKA with its interval, and the mutual kNN alignment with its chance level.
 - cka_maps.png: the layer x layer CKA maps.
 - rotation.png: the scores of the rotation fit and of its 2 references.
@@ -162,7 +162,7 @@ def view_figure(projections, states, labels, column, path):
     """The latent of each model (a column): PCA, PC1 against PC2 and PC3 against PC4, then LDA. No figure for a label
     with fewer than 2 classes."""
     rows, values = analyse.view_labels(labels, column)
-    view, groups = view_classes(column, values), labels["series"].to_numpy()[rows]
+    view, groups = view_classes(column, values), labels["group"].to_numpy()[rows]
     if len(view[0]) < 2:
         print(f"{path.name}: fewer than 2 classes, no figure", flush=True)
         return
@@ -224,29 +224,36 @@ def probe_panel(ax, quality, label):
                 color=MODEL_COLORS[name], ecolor=INK2, error_kw={"lw": 1}, label=name)
     info = quality[models.MODELS[0]]["probes"][label]
     ax.axvline(info["chance"], color=INK2, lw=1.5, ls=(0, (6, 4)))
-    dropped = f", {len(info['dropped'])} of one series left out" if info["dropped"] else ""
+    dropped = f", left out: {', '.join(info['dropped'])}" if info["dropped"] else ""
     ax.set_title(f"{label}: {info['classes']} classes{dropped}, {info['windows']:,} held-out windows", loc="left")
     ax.set_yticks(np.arange(len(PROBE_NAMES)), list(PROBE_NAMES.values()))
     ax.set_xlim(0, 1)
     ax.grid(True, axis="x")
 
 
+# The panels of probes.png, row by row: the domain probe on held-out datasets goes below the domain probe by series.
+PROBE_PANELS = ("dataset", "frequency", "term", "domain", None, analyse.HELD_OUT)
+
+
 def probes_figure(quality, path):
-    labels = [label for label in analyse.LABELS if "skipped" not in quality[models.MODELS[0]]["probes"][label]]
-    fig, axes = plt.subplots(2, 2, figsize=(13.5, 10.5), sharex=True, sharey=True)
-    for ax, label in zip(axes.flat, labels):
-        probe_panel(ax, quality, label)
-    for ax in axes.flat[len(labels):]:
-        ax.set_visible(False)
-    for ax in axes[-1]:
-        ax.set_xlabel("balanced accuracy on the windows of held-out series")
+    shown = lambda label: label and "skipped" not in quality[models.MODELS[0]]["probes"][label]
+    fig, axes = plt.subplots(3, 2, figsize=(13.5, 15), sharex=True, sharey=True)
+    for ax, label in zip(axes.flat, PROBE_PANELS):
+        if shown(label):
+            probe_panel(ax, quality, label)
+        else:
+            ax.set_visible(False)
+    for column in axes.T:   # the lowest panel of each column shows the x axis
+        for lowest in [ax for ax in column if ax.get_visible()][-1:]:
+            lowest.xaxis.set_tick_params(labelbottom=True)
+            lowest.set_xlabel("balanced accuracy on the windows of held-out series or datasets")
     axes[0, 0].invert_yaxis()   # the axes share y: one inversion
     axes[0, 1].legend(loc="upper left", bbox_to_anchor=(1.02, 1))
     fig.text(0.01, 0.01, "Each probe fits the windows of half of the series and predicts the windows of the other "
-             "half. C of the logistic regression and of the SVMs: a search by series on the fit half. Error bars: the "
-             "95 % interval of a bootstrap of the held-out series. Dashed line: chance. Term: the 21 datasets with 3 "
-             "terms.", fontsize=7.5, color=INK2, wrap=True)
-    fig.tight_layout(rect=(0, 0.05, 1, 1))
+             "half. Domain, held-out datasets: half of the datasets. C of the logistic regression and of the SVMs: a "
+             "search by series on the fit half. Error bars: the 95 % interval of a bootstrap of the held-out series or "
+             "datasets. Dashed line: chance. Term: the 21 datasets with 3 terms.", fontsize=7.5, color=INK2, wrap=True)
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
     fig.savefig(path, dpi=DPI)
     plt.close(fig)
 
@@ -269,9 +276,10 @@ def similarity_figure(similarity, path):
             ax.text(end + 0.015, yy, f"{v:.3f}", va="center", fontsize=8, color=INK2)
         ax.set_xlim(0, 1.12)
         ax.grid(True, axis="x")
-    left.set(yticks=y, yticklabels=names, xlabel="linear CKA (95 % bootstrap interval over the windows)",
+    left.set(yticks=y, yticklabels=names, xlabel="linear CKA (95 % bootstrap interval over the series)",
              title="Linear CKA of the latents")
-    right.set(xlabel="share of the 10 nearest windows that both latents give", title="Mutual kNN alignment")
+    right.set(xlabel="share of the 10 nearest windows of other series that both latents give",
+              title="Mutual kNN alignment")
     left.invert_yaxis()
     fig.tight_layout()
     fig.savefig(path, dpi=DPI)
