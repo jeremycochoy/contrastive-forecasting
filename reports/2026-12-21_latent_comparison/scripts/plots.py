@@ -481,7 +481,10 @@ def main(argv=None):
     save(cka_maps_figure(similarity), out / "cka_maps.png")
     seeds = read("meta")["analysis"]["parts"]["rotation"]["seeds"]
     save(rotation_figure(read("rotation"), seeds), out / "rotation.png")
-    save(gift_eval_figure(read("gift_eval_scores")["context_8192"], quality), out / "gift_eval_quality.png")
+    if (results / "gift_eval_scores.json").is_file():   # an input of the report, not a part of analyse.py
+        save(gift_eval_figure(read("gift_eval_scores")["context_8192"], quality), out / "gift_eval_quality.png")
+    else:
+        print(f"{results}: no gift_eval_scores.json, no gift_eval_quality.png", flush=True)
     print(f"figures -> {out}", flush=True)
 
 
