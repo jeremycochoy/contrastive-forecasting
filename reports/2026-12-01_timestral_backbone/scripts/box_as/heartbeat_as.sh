@@ -17,7 +17,10 @@ done
 n=$(wc -l < "$E")
 echo "$why $(date -u +%FT%TZ); LINES $n"
 [ "$n" -gt "$N" ] && tail -n +"$((N + 1))" "$E" | sed "s/$R0/[E]/g; s/$R1/[E+Lrep]/g" | cut -c1-600
-for r in $R0 $R1; do
+# After the trainers: the last line of each head log and of each score log on the box (the jobs of the shared queue too).
+timeout 60 ssh -n $O -p 40696 root@71.185.123.229 'for f in /workspace/cf513/timestral_*/logs/head_*k.log; do [ $(( $(date +%s) - $(stat -c %Y $f) )) -lt 900 ] && echo "$(basename $(dirname $(dirname $f))) $(basename $f): $(tail -n 1 $f | cut -c1-90)"; done; for f in /workspace/cf513/timestral_*/eval/*k/*/score.log; do [ $(( $(date +%s) - $(stat -c %Y $f) )) -lt 900 ] && echo "$(echo $f | cut -d/ -f4,6,7): $(tail -n 1 $f | tr "\r" "\n" | tail -n 1 | cut -c1-90)"; done; nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader | paste -sd";"' 2> /dev/null \
+  | sed "s/$R0/[E]/g; s/$R1/[E+Lrep]/g; s/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/[S64]/g; s/timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/[S128]/g; s/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/blue+sphere/g; s/timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/orange+sphere/g"
+for r in; do
   t=$(timeout 60 ssh -n $O -p 40696 root@71.185.123.229 "grep -E '^\[ *[0-9]+\]' /workspace/cf513/$r/logs/train.log | tail -n 1" 2> /dev/null)
   s=$(grep -oE "ckpt/${r}(_r[0-9]+)?_[0-9]+k(_optimizer)?\.pth$" "$CF/$r/s3_box_record.tsv" 2> /dev/null | tail -n 1)
   echo "$( [ $r = $R0 ] && echo '[E]' || echo '[E+Lrep]'): ${t:-no log line}; S3 newest: ${s##*/}"
