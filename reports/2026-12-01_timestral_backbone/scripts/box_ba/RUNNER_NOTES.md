@@ -103,3 +103,12 @@ cf-513az runner [f7f73f]. Write no report (the goal of the user). Records on the
   after the event DRAIN: DRAINING=1.
 - Stops of my rows scored on cf-513az: row 12 10k (562e46ac), row 13 10k (bc7d6c10); az does 10k of 16, 17, 18, C4 too.
 - PR comments: the new PR of the branch if it exists (gh pr list --head feature/contrastive-forecasting-513-sigrege01), else #523 (merged 2edcbec4).
+
+## 22:5x UTC: stop records
+
+- PR comments: #527 from now (the order of 22:5x UTC). The C5 10k comment: #523 (7970743273) and again on #527.
+- At each STOP COMPLETE of a head of cf-513ba: `bash stop_done_ba.sh <run> <k>` (stop_commit_ba.sh, PR comment on the open PR of the
+  branch, a LINE for the orchestrator), then the message with the credit, and one line to the owner runner of the run:
+  cf-513ax runner [17c306] (uds 3645925): rows 0, 1, 2, 3, 4, 8, 9, 11; cf-513az runner [f7f73f] (uds 3646152): row C7;
+  [BN]: cf-513av runner [a4b44e]; [SC64]/[SC128b]: cf-513aw runner. My own runs: rows 12, 13, 16, 17, 18, C4, C5, C6.
+- Done: C5 10k (e6c7164d): 1.3521/0.9250, 1.3071/0.8992, 1.3140/0.8895 (worse 6 of 6 vs blue with the sphere).
