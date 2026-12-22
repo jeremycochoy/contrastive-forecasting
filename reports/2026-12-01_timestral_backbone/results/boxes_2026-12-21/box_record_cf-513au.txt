@@ -47,3 +47,15 @@ cf-513au (vast 67185863, offer 53202661, machine 13828, 2x RTX 5090, 32,607 MiB 
   22:53:36   [S128] 80k head on GPU 0: 5.72 steps/s, peak 26,044 MiB.
   22:5x      the consolidation order (the user 22:51 UTC, through the orchestrator): finish the running stops ([S128] 80k and
              [E+Lrep] 60k), no new head (logs/SCORES_ONLY_gpu0 and gpu1), then "cf-513au has no job".
+  23:41:04   [S128] 80k head end (5.37 steps/s). 23:42: s3_complete_check.py [S128]: COMPLETE (27 of 27 box files in S3: 18
+             backbones 0k to 80k, the optimizer files of 10k, 20k, 40k, 60k, 80k and of the newest save, the 2 _final files, the head
+             finals of 10k and 80k with their optimizer files). The elisa puller of [S128] ends (stop file).
+  23:58:00   [E+Lrep] 60k head end (2.31 steps/s).
+  00:24:06   [S128] 80k COMPLETE: 0.8443/0.5784 (32,768), 0.8409/0.5763 (8,192), 0.8928/0.6135 (1,024). The [S64] 80k record gets the
+             [S128] 80k column, and the [S64] scores.csv gets the stops of the other boxes (20k cf-513ar, 40k cf-513as, 60k cf-513at).
+  00:36:59   [E+Lrep] 60k COMPLETE: 0.7738/0.5377 (32,768), 0.7820/0.5435 (8,192), 0.8638/0.5891 (1,024); the owner cf-513as told.
+  00:37      no job: no GPU process on the box, the dispatcher stopped (kill by PID), the credit watch stopped (stop file), the 2
+             Tonk bookings retracted, the machine state "no job". "cf-513au has no job" to the orchestrator, who destroys the box by
+             hand. The credit of the account: 116.16 USD at 00:4x UTC.
+  The work of the box: the [S128] trainer from step 0 to 80,000 (GPU 0, 2.3 h), 4 heads (D2Z 15k) and 12 scores: [S64] 80k,
+  [S128] 10k, [S128] 80k, [E+Lrep] 60k.
