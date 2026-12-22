@@ -232,24 +232,37 @@ class CausalNorm(nn.Module):
 class GRUEncoder(nn.Module):
     """Each patch is a sequence of W values for a bidirectional GRU of 2 layers. The last
     hidden states, a projection and a skip of the patch give e. The GRU of the student runs
-    under a gradient checkpoint, as in the paper runs (at batch 256: 16,384 sequences of a patch)."""
+    under a gradient checkpoint, as in the paper runs (at batch 256: 16,384 sequences of a patch).
 
-    def __init__(self, W, H, hidden=128):
+    ``flags`` (the Timestral backbone): the count of the flags of the missing values. They come
+    after the values of the patch, as for the Timestral patch embedding. Each step of the GRU then
+    reads a value and its flag (a label value gets the flag 0), and the skip reads all inputs."""
+
+    def __init__(self, W, H, hidden=128, flags=0):
         super().__init__()
-        self.W, self.dtype = W, "fp32"   # load_backbone sets the precision of a frozen pass
-        self.gru = nn.GRU(input_size=1, hidden_size=hidden, num_layers=2, batch_first=True,
-                          bidirectional=True)
+        self.W, self.flags, self.dtype = W, flags, "fp32"   # load_backbone sets the precision of a frozen pass
+        self.gru = nn.GRU(input_size=2 if flags else 1, hidden_size=hidden, num_layers=2,
+                          batch_first=True, bidirectional=True)
         self.proj = nn.Linear(hidden * 2, H)
-        self.skip = nn.Linear(W, H)
+        self.skip = nn.Linear(W + flags, H)
         self.layer_norm = nn.LayerNorm(H)
 
     def last_hidden(self, flat):
         _, hidden = self.gru(flat)
         return torch.cat([hidden[-2], hidden[-1]], dim=-1)
 
-    def forward(self, x):                                   # x: [B, T, C, W]
+    def steps(self, x):
+        """[B, T, C, W + flags] -> [B * T * C, W, 1 or 2]: the steps of the GRU."""
+        if not self.flags:
+            return x.reshape(-1, self.W, 1)
+        n = self.flags
+        values = torch.cat([x[..., :n], x[..., 2 * n:]], dim=-1)
+        flags = F.pad(x[..., n:2 * n], (0, self.W - n))
+        return torch.stack([values, flags], dim=-1).reshape(-1, self.W, 2)
+
+    def forward(self, x):                                   # x: [B, T, C, W + flags]
         with autocast(self.dtype):
-            flat = x.reshape(-1, self.W, 1)
+            flat = self.steps(x)
             if self.training:
                 h = checkpoint(self.last_hidden, flat, use_reentrant=False)
             else:
@@ -692,7 +705,7 @@ class TimestralBackbone(Backbone):
         self.seasonality_embedding = LabelEmbedding(n_seasonalities, label_dim)
         tail = 2 * label_dim if labels else 0
         self.encoder = (PatchEmbedding(2 * patch + tail, width) if patch_embedding == "timestral"
-                        else GRUEncoder(patch + tail, width))
+                        else GRUEncoder(patch + tail, width, flags=patch))
         self.transformer = TimestralStack(
             self.encoder, width, heads, encoder_layers, forecaster_layers, query_tokens, conv=conv,
             dropout=dropout, dtype=dtype, qk_norm=qk_norm, attn_out_norm=attn_out_norm,
@@ -710,12 +723,13 @@ class TimestralBackbone(Backbone):
     def inputs(self, x_norm, freq_ids, seasonality_ids, freq_embs=None, seasonality_embs=None,
                patch=None, pad=None):
         """[B, T_raw, C] -> [B, T, C, F]: the values of each patch, then the flags of its missing
-        values (the Timestral patch embedding: ``pad`` [B, T_raw, C], the values that are not
-        observed, rev_norm.pad_mask), then the 2 label embeddings (with ``labels``)."""
+        values (the Timestral patch embedding and the GRU: ``pad`` [B, T_raw, C], the values that are
+        not observed, rev_norm.pad_mask), then the 2 label embeddings (with ``labels``)."""
         B, T_raw, C = x_norm.shape
         to_patches = lambda t: t.view(B, T_raw // self.W, self.W, C).permute(0, 1, 3, 2)
         x = to_patches(x_norm)
-        if isinstance(self.transformer.input_to_latent, PatchEmbedding):
+        encoder = self.transformer.input_to_latent
+        if isinstance(encoder, PatchEmbedding) or getattr(encoder, "flags", 0):
             flags = torch.zeros_like(x_norm) if pad is None else pad.to(x_norm.dtype)
             x = torch.cat([x, to_patches(flags)], dim=-1)
         if self.labels:
