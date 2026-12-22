@@ -9,7 +9,7 @@ ROW=${1:?}; K=${2:?}; SHA=${3:?}; CF=/home/jupyter/cf_runs/cf-513; W=$CF/runner/
 source "$W/lib_az.sh"; RUN=$(run_of "$ROW") || { echo "unknown row $ROW"; exit 2; }
 line=$(grep -v '^#' "$ROWS_TSV" | awk -F'\t' -v r="$ROW" '$1 == r')
 if [ -n "$line" ]; then IFS=$'\t' read -r _ SUF REFN CHANGE <<< "$line"; WHAT="ablation row $ROW ($SUF, ${CHANGE/ -rep-positive/, no --rep-positive})"
-else line=$(grep -v '^#' "$EXTRA_TSV" | awk -F'\t' -v r="$ROW" '$1 == r'); IFS=$'\t' read -r _ _ REFN _ CHANGE <<< "$line"; WHAT="[$ROW] ($CHANGE)"; fi
+else line=$(grep -v '^#' "$EXTRA_TSV" | awk -F'\t' -v r="$ROW" '$1 == r'); IFS=$'\t' read -r _ _ REFN _ CHANGE _ <<< "$line"; WHAT="[$ROW] ($CHANGE)"; fi
 [ "$REFN" = EL ] && REF="[E+Lrep]" || REF="blue with the sphere"
 bash "$W/record_az.sh" "$ROW" "$K" "$SHA"
 vals=()

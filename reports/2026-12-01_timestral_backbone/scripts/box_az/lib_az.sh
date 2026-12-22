@@ -30,3 +30,6 @@ all_rows() { grep -v '^#' "$ROWS_TSV" | cut -f1; }
 short_of() {  # run name -> short name for logs (the row)
   local r; r=$(row_of "$1") && echo "row $r" || echo "$1"
 }
+prio_of() {  # extra id -> its priority (low: the last jobs of the queue), empty for a row
+  grep -v '^#' "$EXTRA_TSV" 2> /dev/null | awk -F'\t' -v r="$1" '$1 == r {print $6}'
+}

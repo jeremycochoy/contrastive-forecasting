@@ -64,7 +64,7 @@ def main():
         run = ref + suffix
         what, label = f"row {a.row} of the ablation", f"Row {a.row}"
     else:   # an extra head job (extra_heads_az.tsv): its own run name
-        _, run, refn, _, change = extra[a.row]
+        _, run, refn, _, change = extra[a.row][:5]
         ref_name, ref = REFS[refn]
         what, label = f"[{a.row}] (an extra head job of the shared queue)", f"[{a.row}]"
     me = {c: ours(run, LABELS[c], k, sha) for c in LABELS}

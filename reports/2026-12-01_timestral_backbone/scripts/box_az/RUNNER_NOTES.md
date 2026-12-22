@@ -61,3 +61,15 @@ cf-513ba = [e926b4] (uds:/run/user/1000/cc-socks/3646339.sock).
 - Waiter: heartbeat_az_quiet.sh <N> [MAX] (wakes on HEAD END, STOP COMPLETE, failures, alarms, credit, NO JOB).
 - At each STOP COMPLETE: `bash stop_commit_az.sh <row|BN> <k> f2c21236`, PR comment, one line to the orchestrator (3 scores +
   credit), one line to the runner of the run (cf-513ax rows 0 1 2 3 4 8 9 11; cf-513ba rows 12 13 16 17 18 C4 C5 C6; [BN]: cf-513av).
+
+## State at 18:35 UTC
+
+- Stop rule of the orchestrator (15:3x): a slow loss rise = message only (watch_az.sh v2 = ax v2, loss_up_az.py); stops only for NaN,
+  inf, EMERGENCY; a row over +25 % of its lowest 1k block: one line with its loss terms (event LOSS UP).
+- stops_auto_az.sh: stop_commit_az.sh for each new STOP COMPLETE (event STOP RECORDED with the commit). stop_line_az.sh <row> <k>:
+  one summary line. Waiter: heartbeat_az_quiet4.sh <N> 3000 (wakes on STOP RECORDED, LOSS UP, NOTE, failures).
+- Done on cf-513az: the 10k stops of rows 0 1 2 3 4 8 9 (commits ee8717c0 d7298997 23272887 2c7f2fa0 992583af 717d5e54 60c92bb0),
+  PR comment 7962880512 (the 7 stops). Next: the 10k heads of rows 11 12 13 16 ... in the queue order.
+- A head: about 2 h (2.0-2.2 steps/s); scores: ts about 40 min, ts_c8192 about 12 min, ts_c1024 about 9 min.
+- Credit 245.32 USD at 18:25; about 26 USD/h for all boxes (40 USD near 02:30; the orchestrator knows).
+- 18:53 UTC: dispatcher jobs_az_v5.sh (ax v5: head order 10k, 40k, 80k, 20k, then the low [SC64]/[SC128b] jobs; extra_heads_az.tsv has 6 columns) with BUSY_INIT from the GPU processes (logs/jobs_az_cmd.txt). To restart: list the GPU processes of the box (head/score/trainer per GPU) as BUSY_INIT.
