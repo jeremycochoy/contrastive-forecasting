@@ -13,7 +13,6 @@ heads, the Timestral decode at the contexts 32,768, 8,192 and 1,024.
 | 2 | Crossfade series | yes | no crossfade | `--crossfade-ratio 0` |
 | 3 | Mixup 0.3 | yes | no mixup | `--mixup-p 0` |
 | 4 | EWMA normalisation | no (Timestral norm) | add EWMA | `--norm ewma` |
-| 5 | Time-scale embedding | no | add it | `--time-scale-embedding learned` |
 | 6 | GRU patch embedding | no (Timestral) | add GRU | `--patch-embedding gru` |
 | 7 | Latent sphere on h and f | yes | no sphere = [C] + L_rep (trained) | `--latent-sphere false` |
 | 8 | Depthwise causal conv | yes (kernel 3) | no conv | `--conv-kernel 0` |
@@ -30,6 +29,16 @@ heads, the Timestral decode at the contexts 32,768, 8,192 and 1,024.
 Notes: L_rep of [E+Lrep] has the weight 1 and no trivial positive. The reference of the paper had 0.1 with the
 positive pair. The composite rows of the data mix have no row of the paper. Each change parses with the code of run C
 (e2c14843). The runs use the sphere commit (f2c21236 or later).
+
+## The start of the ablation (UTC, 2026-12-22)
+
+- The reference: [E+Lrep] (the user, 12:1x: «Yes we pick [E+Lrep] as our reference, so we need a second seed.»).
+  The ablation starts now (the user: «Ok, we have waited long enough. [...] So, we will start the L_Align ablation.»).
+- Row 5 (the time-scale embedding) is out of the plan (the user, 12:1x: «Remove: 5 Time-scale embedding»).
+- Row C2 (the matched negatives only) is out of the contrastive draft (the user, 12:17:40: «remove C2 [...] that I
+  didn't asked»).
+- Rows to train: 0 (the second seed), 1, 2, 3, 4, 6, 8, 9, 10, 11, 12, 13, 16, 17 and 18: 15 runs. Rows 7 and 14 are
+  trained ([C] + L_rep and [E]).
 
 ## The changes of the user to the paper table (UTC, 2026-12-21)
 
@@ -81,12 +90,11 @@ convolution and the embeddings are in the table of L_align. The user chooses the
 |---|---|---|---|---|
 | C0 | Reference | blue with the sphere | none | trained (5 stops) |
 | C1 | Representation pair | none | `--representation-pair false` | trains on cf-513av (the user, 2026-12-22 11:5x UTC) |
-| C2 | Matched forecast negatives | add them only | `--forecast-negatives matched` | to train |
 | C3 | Both: orange | matched negatives and no representation pair | both changes | trained (5 stops) |
 | C4 | Latent sphere | none | `--latent-sphere false` | to train |
 | C5 | EMA teacher | student targets | `--ema-tau 0` | to train |
 | C6 | SIGReg on e and on h | both removed | `--sigreg-e 0 --sigreg-h 0` | to train |
 | C7 | EMA ramp 0.99995 to 1 | constant momentum 0.99995 | `--ema-schedule constant` | to train (the user, 2026-12-22 12:14:34 UTC: «Add constant ema in the Contrastive ablation.») |
 
-C1 and C2 split the 2 changes of orange. [SC64] and [SC128b] (blue at 3 + 3 layers) serve the scaling law of the
+C1 and C3 (orange) give the effect of the representation pair. [SC64] and [SC128b] (blue at 3 + 3 layers) serve the scaling law of the
 contrastive loss, not this table.
