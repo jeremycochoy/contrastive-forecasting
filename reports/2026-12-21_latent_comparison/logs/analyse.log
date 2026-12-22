@@ -1,0 +1,143 @@
+probes of L_align, term: 23 s
+probes of L_align, domain, held-out datasets: 69 s
+probes of L_align, domain: 77 s
+probes of L_align, frequency: 132 s
+probes of L_align + L_rep, domain: 78 s
+probes of L_align + L_rep, term: 25 s
+probes of L_align + L_rep, frequency: 130 s
+probes of L_align + L_rep, domain, held-out datasets: 67 s
+probes of L_align + L_rep 8+8, domain: 57 s
+probes of L_align + L_rep 8+8, frequency: 84 s
+probes of L_align + L_rep 8+8, term: 19 s
+probes of L_align + L_rep 8+8, dataset: 150 s
+probes of L_align, dataset: 309 s
+probes of L_align + L_rep, dataset: 300 s
+probes of L_align + L_rep 8+8, domain, held-out datasets: 54 s
+probes of Timestral, our run, term: 20 s
+probes of Timestral, our run, domain: 54 s
+probes of Timestral, our run, domain, held-out datasets: 49 s
+probes of Timestral, our run, frequency: 81 s
+probes of Timestral-5M, released, term: 20 s
+probes of Timestral-5M, released, domain: 53 s
+probes of Timestral-5M, released, frequency: 93 s
+probes of Timestral, our run, dataset: 159 s
+probes of Timestral-5M, released, domain, held-out datasets: 53 s
+probes of Timestral-5M, released, dataset: 167 s
+quality of L_align: RankMe 158.9
+quality of L_align + L_rep: RankMe 154.8
+quality of L_align + L_rep 8+8: RankMe 127.2
+quality of Timestral, our run: RankMe 142.1
+quality of Timestral-5M, released: RankMe 149.3
+similarity of L_align and L_align + L_rep: CKA 0.650
+similarity of L_align and L_align + L_rep 8+8: CKA 0.608
+similarity of L_align and Timestral, our run: CKA 0.394
+similarity of L_align and Timestral-5M, released: CKA 0.454
+similarity of L_align + L_rep and L_align + L_rep 8+8: CKA 0.612
+similarity of L_align + L_rep and Timestral, our run: CKA 0.387
+similarity of L_align + L_rep and Timestral-5M, released: CKA 0.456
+similarity of L_align + L_rep 8+8 and Timestral, our run: CKA 0.391
+similarity of L_align + L_rep 8+8 and Timestral-5M, released: CKA 0.459
+similarity of Timestral, our run and Timestral-5M, released: CKA 0.635
+rotation L_align -> L_align + L_rep (sphere): R^2 0.375
+rotation L_align + L_rep -> L_align (sphere): R^2 0.374
+rotation L_align -> L_align + L_rep (centered): R^2 0.380
+rotation L_align + L_rep -> L_align (centered): R^2 0.380
+rotation L_align -> L_align + L_rep 8+8 (sphere): R^2 0.303
+rotation L_align + L_rep 8+8 -> L_align (sphere): R^2 0.304
+rotation L_align -> L_align + L_rep 8+8 (centered): R^2 0.309
+rotation L_align + L_rep 8+8 -> L_align (centered): R^2 0.309
+rotation L_align -> Timestral, our run (sphere): R^2 -0.304
+rotation Timestral, our run -> L_align (sphere): R^2 -0.070
+rotation L_align -> Timestral, our run (centered): R^2 -0.030
+rotation Timestral, our run -> L_align (centered): R^2 -0.030
+rotation L_align -> Timestral-5M, released (sphere): R^2 -0.271
+rotation Timestral-5M, released -> L_align (sphere): R^2 -0.017
+rotation L_align -> Timestral-5M, released (centered): R^2 0.034
+rotation Timestral-5M, released -> L_align (centered): R^2 0.035
+rotation L_align + L_rep -> L_align + L_rep 8+8 (sphere): R^2 0.318
+rotation L_align + L_rep 8+8 -> L_align + L_rep (sphere): R^2 0.320
+rotation L_align + L_rep -> L_align + L_rep 8+8 (centered): R^2 0.325
+rotation L_align + L_rep 8+8 -> L_align + L_rep (centered): R^2 0.325
+rotation L_align + L_rep -> Timestral, our run (sphere): R^2 -0.313
+rotation Timestral, our run -> L_align + L_rep (sphere): R^2 -0.076
+rotation L_align + L_rep -> Timestral, our run (centered): R^2 -0.035
+rotation Timestral, our run -> L_align + L_rep (centered): R^2 -0.035
+rotation L_align + L_rep -> Timestral-5M, released (sphere): R^2 -0.276
+rotation Timestral-5M, released -> L_align + L_rep (sphere): R^2 -0.020
+rotation L_align + L_rep -> Timestral-5M, released (centered): R^2 0.035
+rotation Timestral-5M, released -> L_align + L_rep (centered): R^2 0.035
+rotation L_align + L_rep 8+8 -> Timestral, our run (sphere): R^2 -0.278
+rotation Timestral, our run -> L_align + L_rep 8+8 (sphere): R^2 -0.050
+rotation L_align + L_rep 8+8 -> Timestral, our run (centered): R^2 -0.013
+rotation Timestral, our run -> L_align + L_rep 8+8 (centered): R^2 -0.013
+rotation L_align + L_rep 8+8 -> Timestral-5M, released (sphere): R^2 -0.227
+rotation Timestral-5M, released -> L_align + L_rep 8+8 (sphere): R^2 0.016
+rotation L_align + L_rep 8+8 -> Timestral-5M, released (centered): R^2 0.066
+rotation Timestral-5M, released -> L_align + L_rep 8+8 (centered): R^2 0.066
+rotation Timestral, our run -> Timestral-5M, released (sphere): R^2 0.240
+rotation Timestral-5M, released -> Timestral, our run (sphere): R^2 0.259
+rotation Timestral, our run -> Timestral-5M, released (centered): R^2 0.259
+rotation Timestral-5M, released -> Timestral, our run (centered): R^2 0.260
+probes of the frequency alone, domain, held-out datasets: 18 s
+probes of Timestral, our run, seed 0, domain, held-out datasets: 73 s
+probes of Timestral-5M, released, seed 0, domain, held-out datasets: 85 s
+probes of L_align + L_rep 8+8, seed 0, domain, held-out datasets: 86 s
+probes of the frequency alone, seed 0, domain, held-out datasets: 27 s
+probes of L_align, seed 0, domain, held-out datasets: 110 s
+probes of L_align + L_rep, seed 0, domain, held-out datasets: 118 s
+probes of L_align + L_rep 8+8, seed 1, domain, held-out datasets: 61 s
+probes of Timestral, our run, seed 1, domain, held-out datasets: 56 s
+probes of the frequency alone, seed 1, domain, held-out datasets: 19 s
+probes of Timestral-5M, released, seed 1, domain, held-out datasets: 63 s
+probes of L_align + L_rep, seed 1, domain, held-out datasets: 99 s
+probes of L_align, seed 1, domain, held-out datasets: 105 s
+probes of Timestral, our run, seed 2, domain, held-out datasets: 40 s
+probes of L_align, seed 2, domain, held-out datasets: 69 s
+probes of L_align + L_rep 8+8, seed 2, domain, held-out datasets: 56 s
+probes of Timestral-5M, released, seed 2, domain, held-out datasets: 51 s
+probes of the frequency alone, seed 2, domain, held-out datasets: 17 s
+probes of L_align + L_rep, seed 2, domain, held-out datasets: 68 s
+probes of Timestral, our run, seed 3, domain, held-out datasets: 74 s
+probes of L_align + L_rep 8+8, seed 3, domain, held-out datasets: 85 s
+probes of Timestral-5M, released, seed 3, domain, held-out datasets: 88 s
+probes of the frequency alone, seed 3, domain, held-out datasets: 24 s
+probes of L_align, seed 3, domain, held-out datasets: 110 s
+probes of L_align + L_rep, seed 3, domain, held-out datasets: 115 s
+probes of L_align + L_rep 8+8, seed 4, domain, held-out datasets: 41 s
+probes of L_align, seed 4, domain, held-out datasets: 56 s
+probes of Timestral, our run, seed 4, domain, held-out datasets: 41 s
+probes of Timestral-5M, released, seed 4, domain, held-out datasets: 42 s
+probes of the frequency alone, seed 4, domain, held-out datasets: 13 s
+probes of L_align + L_rep, seed 4, domain, held-out datasets: 60 s
+probes of Timestral, our run, seed 5, domain, held-out datasets: 49 s
+probes of L_align + L_rep 8+8, seed 5, domain, held-out datasets: 54 s
+probes of Timestral-5M, released, seed 5, domain, held-out datasets: 54 s
+probes of the frequency alone, seed 5, domain, held-out datasets: 15 s
+probes of L_align, seed 5, domain, held-out datasets: 79 s
+probes of L_align + L_rep, seed 5, domain, held-out datasets: 90 s
+probes of Timestral, our run, seed 6, domain, held-out datasets: 44 s
+probes of L_align + L_rep 8+8, seed 6, domain, held-out datasets: 55 s
+probes of L_align, seed 6, domain, held-out datasets: 71 s
+probes of the frequency alone, seed 6, domain, held-out datasets: 17 s
+probes of L_align + L_rep, seed 6, domain, held-out datasets: 72 s
+probes of Timestral-5M, released, seed 6, domain, held-out datasets: 48 s
+probes of Timestral, our run, seed 7, domain, held-out datasets: 49 s
+probes of L_align + L_rep 8+8, seed 7, domain, held-out datasets: 51 s
+probes of Timestral-5M, released, seed 7, domain, held-out datasets: 50 s
+probes of the frequency alone, seed 7, domain, held-out datasets: 15 s
+probes of L_align, seed 7, domain, held-out datasets: 76 s
+probes of L_align + L_rep, seed 7, domain, held-out datasets: 74 s
+probes of Timestral, our run, seed 8, domain, held-out datasets: 72 s
+probes of L_align + L_rep 8+8, seed 8, domain, held-out datasets: 82 s
+probes of Timestral-5M, released, seed 8, domain, held-out datasets: 85 s
+probes of L_align, seed 8, domain, held-out datasets: 112 s
+probes of L_align + L_rep, seed 8, domain, held-out datasets: 109 s
+probes of the frequency alone, seed 8, domain, held-out datasets: 27 s
+probes of Timestral, our run, seed 9, domain, held-out datasets: 68 s
+probes of Timestral-5M, released, seed 9, domain, held-out datasets: 69 s
+probes of L_align + L_rep 8+8, seed 9, domain, held-out datasets: 77 s
+probes of L_align, seed 9, domain, held-out datasets: 99 s
+probes of the frequency alone, seed 9, domain, held-out datasets: 24 s
+probes of L_align + L_rep, seed 9, domain, held-out datasets: 99 s
+12178 windows in 2045 s -> /home/jupyter/cf_runs/cf-525/worktree_run6/reports/2026-12-21_latent_comparison/results
+figures -> /home/jupyter/cf_runs/cf-525/worktree_run6/reports/2026-12-21_latent_comparison/plots
