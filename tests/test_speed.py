@@ -208,38 +208,42 @@ def test_the_compiled_layers_with_dropout_keep_all_the_values_for_their_backward
 
 
 def layer_inputs(N=3, T=64, width=64, heads=2, seed=0):
-    """(x [N, T, width], the Intervals of the context mask with left padding in row 0, cos, sin) of a layer."""
+    """(x [N, T, width], the Intervals of the context mask with left padding in row 0, the variate mask of rows 0 and
+    1 as a target row and its past covariate row, cos, sin) of a layer."""
     g = torch.Generator().manual_seed(seed)
     pad = torch.zeros(N, T, dtype=torch.bool)
     pad[0, :20] = True
-    iv = TB.intervals(TB.key_validity(pad).cuda())
+    valid = TB.key_validity(pad).cuda()
+    variate = TB.variate_mask(torch.tensor([0, 0, 1]).cuda(), torch.tensor([0, 1, 0]).cuda(), valid)
     cos, sin = TB.Rotary(width // heads).cuda().tables(torch.arange(T, device="cuda"))
-    return torch.randn(N, T, width, generator=g).cuda(), iv, cos, sin
+    return torch.randn(N, T, width, generator=g).cuda(), TB.intervals(valid), variate, cos, sin
 
 
 @GPU
-def test_a_compiled_layer_with_dropout_gives_the_gradient_of_its_own_forward():
-    """A compiled layer in training, with dropout 0.1 in the fused attention (2 heads of 32), in the feed-forward net
-    and after each branch, in float32: the gradient along a random direction is the finite difference of the forward
-    with the same draws (the generator of the GPU at the same state). torch 2.9 with a memory budget below 1.0 draws
-    the masks of a recomputed dropout again in the backward: the gradient of a layer of this test then moves by
-    about 4 %."""
+@pytest.mark.parametrize("variate", [False, True])
+def test_a_compiled_layer_with_dropout_gives_the_gradient_of_its_own_forward(variate):
+    """A compiled layer in training, with dropout 0.1 in the fused attention (2 heads of 32), in the feed-forward net,
+    after each branch and, with ``variate``, in the variate attention of torch, in float32: the gradient along a
+    random direction is the finite difference of the forward with the same draws (the generator of the GPU at the
+    same state). 2 passes with no new seed draw other masks. torch 2.9 with a memory budget below 1.0 draws the masks
+    of a recomputed dropout again in the backward: the gradient of a layer of this test then moves by about 4 %."""
     torch.manual_seed(0)
-    layer = TB.TimestralLayer(64, 2, dropout=0.1, dtype="fp32").cuda().train()
-    model = torch.nn.ModuleList([layer])
-    M.compile_layers(model)
-    x, iv, cos, sin = layer_inputs()
+    layer = TB.TimestralLayer(64, 2, variate=variate, dropout=0.1, dtype="fp32").cuda().train()
+    M.compile_layers(torch.nn.ModuleList([layer]))
+    x, iv, rows, cos, sin = layer_inputs()
+    rows = rows if variate else None
     w, direction = torch.randn_like(x), torch.randn_like(x)
 
-    def f(x):
-        torch.cuda.manual_seed(5)
-        return (layer(x, iv, cos, sin) * w).double().sum()
+    def f(x, seed=5):
+        torch.cuda.manual_seed(seed)
+        return (layer(x, iv, cos, sin, variate_mask=rows) * w).double().sum()
     x0 = x.clone().requires_grad_(True)
     f(x0).backward()
     slope = float((x0.grad.double() * direction).sum())
     eps = 1e-2
     with torch.no_grad():
         difference = float((f(x + eps * direction) - f(x - eps * direction)) / (2 * eps))
+        assert not torch.equal(layer(x, iv, cos, sin, variate_mask=rows), layer(x, iv, cos, sin, variate_mask=rows))
     assert abs(slope - difference) < 1e-3 * abs(difference)
 
 

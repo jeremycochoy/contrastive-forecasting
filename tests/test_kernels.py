@@ -390,7 +390,7 @@ def test_dropout_keeps_each_weight_with_the_keep_probability(p):
 
 def test_dropout_keeps_the_mean_output():
     """With values of 1, the output of each token is the sum of its kept weights over the keep probability. Its mean
-    over the tokens, the heads and 8 seeds is 1, to 5 standard deviations."""
+    over the tokens, the heads and 8 seeds is 1, to 5 standard deviations, and the outputs move with the mask."""
     p, (mask, iv) = 0.3, time_masks(3, 64, True)
     N, S = mask.shape[0], mask.shape[-1]
     g = torch.Generator().manual_seed(9)
@@ -398,7 +398,7 @@ def test_dropout_keeps_the_mean_output():
     v = torch.ones(N, S, 8, 32, device=DEVICE)
     out = torch.stack([kernels.attention(q, k, v, *iv, None, p, seed_of(s))[..., 0] for s in range(8)])
     assert torch.allclose(kernels.attention(q, k, v, *iv)[..., 0], torch.ones(()), atol=1e-6)
-    assert abs(float(out.mean()) - 1) < 5 * float(out.std()) / math.sqrt(out.numel())
+    assert abs(float(out.mean()) - 1) < 5 * float(out.std()) / math.sqrt(out.numel()) and float(out.std()) > 0.02
 
 
 def test_the_seed_gives_the_mask():
