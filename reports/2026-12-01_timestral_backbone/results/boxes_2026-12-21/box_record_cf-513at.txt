@@ -60,3 +60,11 @@ cf-513at (vast 67136907, offer 59349541, machine 147565 (the host of cf-513aq), 
   22:55-22:59  "Consolidation on one box" (head_claims/README.md, the order of the user of 22:51 UTC): cf-513at finishes its
              running jobs and takes one more stop only if it is an [S64] or [S128] stop that ends at most 15 min after them.
              jobs_at.sh v3: ORDER [E+Lrep] 20k, [E+Lrep] 40k, [S64] 40k; PIN: the [E+Lrep] 40k jobs on GPU 1, [S64] 40k on GPU 0.
+  23:00      cf-513as claimed [S64] 40k at 22:57: the order of the orchestrator, [S64] 60k in its place (PIN on GPU 0).
+  23:15      the [S64] 60k head on GPU 0 (the save of the cf-513ar resume, <run>_r2_60k.pth). 23:17: the [E+Lrep] 20k stop complete.
+  00:04      the [E+Lrep] 40k stop complete. 00:14: the [S64] 60k stop complete. 00:15: JOBS END.
+  00:18      no job: the Tonk bookings retracted, the credit watch stopped (credit 119.46 USD), "cf-513at has no job" to the
+             orchestrator, who destroys the box by hand.
+The 8 stops of this box: [S64] 10k and 60k, [C] + L_rep 20k, [E] 10k and 20k, [E+Lrep] 10k, 20k and 40k. For each: the head final
+and its optimizer file in S3 (heads/), the 3 score folders on elisa ($CF/<run>/eval/<k>k/) and in S3 (eval/<k>k/), stop_<k>k.md,
+eval/<k>k/, heads/ and logs_cf-513at_<k>k/ in the results folder of the run. The runners that own the runs keep scores.csv.
