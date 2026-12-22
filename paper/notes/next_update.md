@@ -44,3 +44,20 @@ The claim:
   [C] + L_rep, [E] and [E+Lrep].
 - GIFT-Eval is also the benchmark of the paper. Thus the scores of the chosen model can be a little too good.
 - The paper must state this selection and its small bias.
+
+## The norm of a forecast latent in the rollout
+
+The words of the user, 2026-12-22 09:22:30 UTC (spelling and grammar corrected):
+
+> We need to make sure, maybe it is already the case, that we explain this: for the latent forecast, we renormalize
+> the norm of the forecast latent when we inject it back during the rollout. We normalize it onto the sphere if the
+> model was trained with all latents on the sphere. Otherwise we renormalize it to, I think, the average norm of the
+> latents that the encoder generated. Check the code.
+
+The code (score.py `roll_out`, model.py `TimestralBackbone.roll_out` and `with_queries`):
+
+- Each forecast latent goes back into the forecaster as the next latent, at the mean norm of the encoder latents h
+  over the real patches of its window. A window with no real patch uses the mean norm over all its patches.
+- With the latent sphere, the forecaster puts each latent that it reads on the sphere of radius sqrt(width): the
+  latents of the context and the latents that come back. Thus a latent that comes back is on the sphere.
+- With no sphere, a latent that comes back has the mean norm of the encoder latents of its window.
