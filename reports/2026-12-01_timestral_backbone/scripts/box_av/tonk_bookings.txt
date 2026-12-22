@@ -5,3 +5,9 @@ cf-513av GPU 2: did:key:z6MkGqDVwgqfiXfsqydb1pBTr2Uea25cMa76tKUmBS9NDHDr (95,000
 cf-513av GPU 3: did:key:z6MkHtHhYKNMh3yDmkiMPrRiGLQ3MRomDf9QnmQeA8yXgKi9 (95,000 MiB, booked, GPU tests, then heads and scores)
 2026-12-22T11:54:10Z Tonk: machine running; GPU 0 running ([F] trainer 149644), GPU 1 running ([F+Lrep] trainer 149753), GPU 2 and 3 running (the code tests of 1bf9dba2, then heads and scores)
 2026-12-22T12:06:58Z Tonk: GPU 3 = the [BN] trainer 180619 (blue + sphere, no representation pair), and [F] heads beside it when they fit
+machine cf-513bb: did:key:z6Mk7jDVdELsTYZvoRiKsPEwtATNEKFV73EnMVEvzBET7xUz (asserted by the orchestrator 20:33 UTC, owner this runner; a duplicate of this runner retracted)
+cf-513bb GPU 0: did:key:z6MkHeUn92r17hqf2c5rXLm9Rsv8KezKn6TrYesnJKdbdbJJ (95,000 MiB, booked, the trainer of row 6, then maybe its heads)
+2026-12-22T20:58:58Z Tonk: cf-513bb GPU 0 running (the row 6 trainer 4554)
+machine cf-513bc: did:key:z6MkAtHSxrASC1AjUFNXqDiBWD5LMX4QqR5PRnkrZnhnpnUv (asserted by the orchestrator, owner this runner)
+cf-513bc GPU 0: did:key:z6Mk9Xfyf7tXNophuxpuEfvLH5NEdnY2MkQYtJh5XM3TaPgT (95,000 MiB, booked, the trainer of row 10)
+2026-12-22T21:24:16Z Tonk: cf-513bc GPU 0 running (row 10 trainer 4875); cf-513bb GPU 0 running (row 6 trainer 12983, code 3f352926)

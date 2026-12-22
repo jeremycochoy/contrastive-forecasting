@@ -1,0 +1,11 @@
+cf#513, 2026-12-22 (UTC): the box of row 10 of the L_align ablation (_ab10_dropout01), run by the runner of cf-513av (scripts/box_av/).
+
+cf-513bc (vast 67396476, 1x RTX PRO 6000 Blackwell Server Edition, 97,887 MiB, disk 60 GB, 1.33 USD/h, a CPU quota of about 61 CPUs,
+driver 580.178.04)
+  The orchestrator rented it near 21:00 UTC for row 10 (the user, 20:57-20:58: the dropout run starts now, then it resumes on a fused
+  attention kernel with dropout).
+  21:02:56   first_steps_box_v2.sh: the token file; the Hub gate PASS: 206.9 MB/s.
+  21:03-21:05  setup_bc.sh; code_f2c21236 MATCH. The resolved args = [E+Lrep] apart from dropout 0.1, compile false (f2c21236 turns
+             torch.compile off with a dropout), run_name and data_root (the Hub stream).
+  21:05:11   row 10 started (f2c21236, the slow path: no torch.compile, the dense mask of scaled_dot_product_attention): 0.709
+             steps/s, data wait about 1 %, peak 33,911 MiB; the 1k check PASS. At this rate, 80k near 04:20 UTC on 12-24.

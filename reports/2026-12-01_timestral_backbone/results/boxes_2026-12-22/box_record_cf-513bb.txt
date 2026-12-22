@@ -1,0 +1,14 @@
+cf#513, 2026-12-22 (UTC): the box of row 6 of the L_align ablation (_ab06_gru), run by the runner of cf-513av (scripts/box_av/).
+
+cf-513bb (vast 67392850, 1x RTX PRO 6000 Blackwell Workstation Edition, 97,887 MiB, disk 60 GB, 1.35 USD/h, 256 CPUs, 503 GB RAM)
+  The orchestrator rented it at 20:33 UTC for row 6 (the order of 20:40 UTC: money; no local copy fits the disk: the Hub stream).
+  20:41:36   first_steps_box_v2.sh: the token file /root/.cf513_hf_token (mode 600, root); the Hub gate FAIL: 18.0 MB/s, then 63.8 MB/s
+             at 20:43:16 (gate 80 MB/s; the link is 10 Gb/s). One trainer on the Hub: its data wait was about 2 % (below).
+  20:43-20:45  setup_bb.sh (gcc, the GIFT-Eval seed, setup_base_box.sh: pip, gift-eval, the data md5 match, imports); code_f2c21236 MATCH.
+  20:45:48   row 6 started (f2c21236): 1.21 steps/s, data wait about 2 %, peak 88,324 MiB; the 1k check PASS.
+  21:14:51   stopped at step 1,800 (the order of about 21:15 UTC: the GRU of f2c21236 read no missing-value flags). Its folders (box,
+             elisa, S3: 2 objects, the same ETags) are now <run>_noflags.
+  21:16:10   code_3f352926 (f2c21236 + the GRU fix) MATCH (d8616c56...). gru_check_bb.py PASS: the resolved args = [E+Lrep] apart from
+             patch_embedding, run_name and data_root; each GRU (student, teacher) has input_size 2 and a skip of 32 inputs.
+  21:17      row 6 from step 0 with 3f352926: 1.21 steps/s, data wait about 2 %, peak 88,344 MiB; the 1k check PASS. 80k near 15:35
+             UTC on 12-23.
