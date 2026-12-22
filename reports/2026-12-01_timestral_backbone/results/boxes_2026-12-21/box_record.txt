@@ -85,3 +85,12 @@ cf-513ar (vast 67124392, offer 44031034, machine 55639, 4x RTX 5090, 32,607 MiB 
              complete check COMPLETE (25 of 25 files), end_record.txt.
   22:19      the dispatcher jobs_ar_v11.sh (the next item at once after a claim of another box). S64 20k on GPU 1 (6.51 steps/s), 22:26:
              S128 20k on GPU 0 (pair from S3). No trainer runs on cf-513ar from 22:24 UTC.
+  23:5x      the heads of blue and orange with the sphere at 80k on GPUs 3 and 2; 00:38: the S128 heads of 40k and 60k ended (their
+             stops complete 00:59 and 01:09); 01:03-01:06: the 10k heads of blue and orange with the sphere on GPUs 1 and 0.
+  01:08      the 4 heads made no step and the GPUs stood at 0 % until 01:34 UTC. The data thread of each head waited in np.full of
+             its 32 MB batch: numpy 1.26 madvises huge pages for large arrays, and on this host each such fault waited for memory
+             compaction (302 compaction stalls in 10 s, 277 failed). np.full of 32 MB took 0.93 s, 0.03 s with
+             NUMPY_MADVISE_HUGEPAGE=0. Each run.env on the box now exports NUMPY_MADVISE_HUGEPAGE=0 (only the memory advice of
+             numpy changes, no value). 01:33: the 2 heads of 80k resume from their 10k head saves (a resumed head reads new
+             windows after 10k), the 2 heads of 10k start again from step 0 (box/head_run_box.sh). From 01:34 the 4 GPUs run at 90
+             to 100 %.

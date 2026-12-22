@@ -138,3 +138,82 @@ tail: cannot open '/workspace/cf513/timestral_w32768_d256h8_align_cov_rep1c_p16_
 2026-12-21T22:22:14Z jobs_ar (cf-513ar): EVENT HEAD START S64 20k on cf-513ar GPU 1: 15000 steps of 256 windows of 32768 values; rate near step 300: 6.51 steps/s (steps 272 to 500 of the CSV, 35 s);peak GPU memory to step 500: 24847 of 32607 MiB; to now (759 steps): 24847 MiB; GPU use mean 55.0 % to step 500
 2026-12-21T22:25:49Z jobs_ar (cf-513ar): timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 20k: the save pair from S3 to the box (seed_save_to_head_box.py)
 2026-12-21T22:26:03Z jobs_ar (cf-513ar): timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 20k on GPU 0: timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_20k.pth md5 e123d8ea5de12479f54b88243524b845 = its S3 ETag
+2026-12-21T22:29:43Z jobs_ar (cf-513ar): EVENT HEAD START S128 20k on cf-513ar GPU 0: 15000 steps of 256 windows of 32768 values; rate near step 300: 5.09 steps/s (steps 271 to 500 of the CSV, 45 s);peak GPU memory to step 500: 26060 of 32607 MiB; to now (758 steps): 26060 MiB; GPU use mean 61.7 % to step 500
+2026-12-21T22:57:14Z jobs_ar (cf-513ar): EVENT HEAD END S64 20k on GPU 1: [ 15000] loss=0.1292  lr=3.57e-08  6.70 steps/s  ETA 0.0h
+2026-12-21T22:57:14Z jobs_ar (cf-513ar): S128 80k: the stop is claimed by cf-513au: not on this box
+2026-12-21T22:57:15Z jobs_ar (cf-513ar): GPU 1: score S64 20k ts (score code f2c21236)
+2026-12-21T22:57:20Z jobs_ar (cf-513ar): the puller of the scores of S64 20k (score code f2c21236)
+2026-12-21T23:05:15Z jobs_ar (cf-513ar): EVENT HEAD END E 40k on GPU 3: [ 15000] loss=0.1135  lr=3.57e-08  2.47 steps/s  ETA 0.0h
+2026-12-21T23:05:15Z jobs_ar (cf-513ar): GPU 3: score E 40k ts (score code f2c21236)
+2026-12-21T23:05:15Z jobs_ar (cf-513ar): the puller of the scores of E 40k (score code f2c21236)
+2026-12-21T23:06:19Z jobs_ar (cf-513ar): GPU 1: score S64 20k ts: ok
+2026-12-21T23:06:19Z jobs_ar (cf-513ar): GPU 1: score E 40k ts_c8192 (score code f2c21236)
+2026-12-21T23:12:57Z jobs_ar (cf-513ar): EVENT HEAD END S128 20k on GPU 0: [ 15000] loss=0.1212  lr=3.57e-08  5.53 steps/s  ETA 0.0h
+2026-12-21T23:12:59Z jobs_ar (cf-513ar): GPU 0: score E 40k ts_c1024 (score code f2c21236)
+2026-12-21T23:13:02Z jobs_ar (cf-513ar): the puller of the scores of S128 20k (score code f2c21236)
+2026-12-21T23:16:15Z jobs_ar (cf-513ar): EVENT HEAD END E 60k on GPU 2: [ 15000] loss=0.1122  lr=3.57e-08  2.47 steps/s  ETA 0.0h
+2026-12-21T23:16:17Z jobs_ar (cf-513ar): GPU 2: score E 60k ts (score code f2c21236)
+2026-12-21T23:16:18Z jobs_ar (cf-513ar): the puller of the scores of E 60k (score code f2c21236)
+2026-12-21T23:17:19Z jobs_ar (cf-513ar): GPU 1: score E 40k ts_c8192: ok
+2026-12-21T23:17:21Z jobs_ar (cf-513ar): GPU 1: score E 60k ts_c8192 (score code f2c21236)
+2026-12-21T23:21:34Z jobs_ar (cf-513ar): GPU 0: score E 40k ts_c1024: ok
+2026-12-21T23:21:34Z jobs_ar (cf-513ar): GPU 0: score E 60k ts_c1024 (score code f2c21236)
+2026-12-21T23:28:57Z jobs_ar (cf-513ar): GPU 1: score E 60k ts_c8192: ok
+2026-12-21T23:28:59Z jobs_ar (cf-513ar): GPU 1: score S64 20k ts_c8192 (score code f2c21236)
+2026-12-21T23:30:01Z jobs_ar (cf-513ar): GPU 0: score E 60k ts_c1024: ok
+2026-12-21T23:30:02Z jobs_ar (cf-513ar): GPU 0: score S64 20k ts_c1024 (score code f2c21236)
+2026-12-21T23:36:23Z jobs_ar (cf-513ar): GPU 1: score S64 20k ts_c8192: ok
+2026-12-21T23:36:24Z jobs_ar (cf-513ar): GPU 1: score S128 20k ts (score code f2c21236)
+2026-12-21T23:37:26Z jobs_ar (cf-513ar): GPU 0: score S64 20k ts_c1024: ok
+2026-12-21T23:37:27Z jobs_ar (cf-513ar): GPU 0: score S128 20k ts_c8192 (score code f2c21236)
+2026-12-21T23:42:45Z jobs_ar (cf-513ar): GPU 3: score E 40k ts: ok
+2026-12-21T23:42:46Z jobs_ar (cf-513ar): GPU 3: score S128 20k ts_c1024 (score code f2c21236)
+2026-12-21T23:44:50Z jobs_ar (cf-513ar): GPU 0: score S128 20k ts_c8192: ok
+2026-12-21T23:44:50Z jobs_ar (cf-513ar): S64 40k: the stop is claimed by cf-513as: not on this box
+2026-12-21T23:44:51Z jobs_ar (cf-513ar): timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 40k: the save pair from S3 to the box (seed_save_to_head_box.py)
+2026-12-21T23:45:10Z jobs_ar (cf-513ar): timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 40k on GPU 0: timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_40k.pth md5 6a58e80daf987f397c4ceca552b80c84 = its S3 ETag
+2026-12-21T23:48:19Z jobs_ar (cf-513ar): EVENT HEAD START S128 40k on cf-513ar GPU 0: 15000 steps of 256 windows of 32768 values; rate near step 300: 5.70 steps/s (steps 272 to 500 of the CSV, 40 s);peak GPU memory to step 500: 26058 of 32607 MiB; to now (759 steps): 26058 MiB; GPU use mean 68.3 % to step 500
+2026-12-21T23:49:30Z jobs_ar (cf-513ar): GPU 1: score S128 20k ts: ok
+2026-12-21T23:49:30Z jobs_ar (cf-513ar): S64 60k: the stop is claimed by cf-513at: not on this box
+2026-12-21T23:49:31Z jobs_ar (cf-513ar): timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 60k: the save pair from S3 to the box (seed_save_to_head_box.py)
+2026-12-21T23:49:54Z jobs_ar (cf-513ar): timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 60k on GPU 1: timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_60k.pth md5 0165f2f4791ff0fd0680c38f222d5e15 = its S3 ETag
+2026-12-21T23:49:57Z jobs_ar (cf-513ar): GPU 3: score S128 20k ts_c1024: ok
+2026-12-21T23:50:00Z jobs_ar (cf-513ar): timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 80k on GPU 3: timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k.pth md5 e418b205600e8b6937f2959c98840969 = its S3 ETag
+2026-12-21T23:53:04Z jobs_ar (cf-513ar): EVENT HEAD START S128 60k on cf-513ar GPU 1: 15000 steps of 256 windows of 32768 values; rate near step 300: 5.70 steps/s (steps 272 to 500 of the CSV, 40 s);peak GPU memory to step 500: 26057 of 32607 MiB; to now (758 steps): 26057 MiB; GPU use mean 67.9 % to step 500
+2026-12-21T23:53:22Z jobs_ar (cf-513ar): GPU 2: score E 60k ts: ok
+2026-12-21T23:53:25Z jobs_ar (cf-513ar): timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 80k on GPU 2: timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k.pth md5 085bc9b2151536ff2decb23aff81115f = its S3 ETag
+2026-12-21T23:56:14Z jobs_ar (cf-513ar): EVENT HEAD START blue sphere 80k on cf-513ar GPU 3: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.38 steps/s (steps 272 to 500 of the CSV, 96 s);peak GPU memory to step 500: 28773 of 32607 MiB; to now (758 steps): 28773 MiB; GPU use mean 84.0 % to step 500
+2026-12-21T23:59:39Z jobs_ar (cf-513ar): EVENT HEAD START orange sphere 80k on cf-513ar GPU 2: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.51 steps/s (steps 272 to 500 of the CSV, 91 s);peak GPU memory to step 500: 28773 of 32607 MiB; to now (758 steps): 28773 MiB; GPU use mean 83.5 % to step 500
+2026-12-22T00:36:04Z jobs_ar (cf-513ar): EVENT HEAD END S128 60k on GPU 1: [ 15000] loss=0.1169  lr=3.57e-08  5.52 steps/s  ETA 0.0h
+2026-12-22T00:36:05Z jobs_ar (cf-513ar): GPU 1: score S128 60k ts (score code f2c21236)
+2026-12-22T00:36:10Z jobs_ar (cf-513ar): the puller of the scores of S128 60k (score code f2c21236)
+2026-12-22T00:38:19Z jobs_ar (cf-513ar): EVENT HEAD END S128 40k on GPU 0: [ 15000] loss=0.1180  lr=3.57e-08  4.66 steps/s  ETA 0.0h
+2026-12-22T00:38:20Z jobs_ar (cf-513ar): GPU 0: score S128 40k ts (score code f2c21236)
+2026-12-22T00:38:26Z jobs_ar (cf-513ar): the puller of the scores of S128 40k (score code f2c21236)
+2026-12-22T00:48:16Z jobs_ar (cf-513ar): GPU 1: score S128 60k ts: ok
+2026-12-22T00:48:17Z jobs_ar (cf-513ar): GPU 1: score S128 40k ts_c8192 (score code f2c21236)
+2026-12-22T00:51:35Z jobs_ar (cf-513ar): GPU 0: score S128 40k ts: ok
+2026-12-22T00:51:36Z jobs_ar (cf-513ar): GPU 0: score S128 40k ts_c1024 (score code f2c21236)
+2026-12-22T00:56:01Z jobs_ar (cf-513ar): GPU 1: score S128 40k ts_c8192: ok
+2026-12-22T00:56:02Z jobs_ar (cf-513ar): GPU 1: score S128 60k ts_c8192 (score code f2c21236)
+2026-12-22T00:59:19Z jobs_ar (cf-513ar): GPU 0: score S128 40k ts_c1024: ok
+2026-12-22T00:59:20Z jobs_ar (cf-513ar): GPU 0: score S128 60k ts_c1024 (score code f2c21236)
+2026-12-22T01:03:46Z jobs_ar (cf-513ar): GPU 1: score S128 60k ts_c8192: ok
+2026-12-22T01:03:50Z jobs_ar (cf-513ar): timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 10k on GPU 1: timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_10k.pth md5 124f9cd00580d73d138ef9af98ddc098 = its S3 ETag
+2026-12-22T01:06:03Z jobs_ar (cf-513ar): GPU 0: score S128 60k ts_c1024: ok
+2026-12-22T01:06:06Z jobs_ar (cf-513ar): timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 10k on GPU 0: timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_10k.pth md5 959a6b5dfdf71c7f419cf6df02d1922e = its S3 ETag
+ssh: connect to host 151.237.25.16 port 24216: Network is unreachable
+ssh: connect to host 151.237.25.16 port 24216: Connection timed out
+ssh: connect to host 151.237.25.16 port 24216: Network is unreachable
+ssh: connect to host 151.237.25.16 port 24216: Network is unreachable
+ssh: connect to host 151.237.25.16 port 24216: Network is unreachable
+ssh: connect to host 151.237.25.16 port 24216: Network is unreachable
+ssh: connect to host 151.237.25.16 port 24216: Network is unreachable
+ssh: connect to host 151.237.25.16 port 24216: Network is unreachable
+ssh: connect to host 151.237.25.16 port 24216: Network is unreachable
+ssh: connect to host 151.237.25.16 port 24216: Network is unreachable
+ssh: connect to host 151.237.25.16 port 24216: Network is unreachable
+ssh: connect to host 151.237.25.16 port 24216: Network is unreachable
+ssh: connect to host 151.237.25.16 port 24216: Network is unreachable
+ssh: connect to host 151.237.25.16 port 24216: Network is unreachable
+ssh: connect to host 151.237.25.16 port 24216: Network is unreachable

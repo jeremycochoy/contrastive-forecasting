@@ -50,3 +50,31 @@
 2026-12-21T22:18:07Z RUN timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: the trainer ended (2026-12-21T22:15:16Z supervise: the trainer ended with code 0|2026-12-21T22:16:16Z supervise: stop file, end)
 2026-12-21T22:22:14Z HEAD START S64 20k on cf-513ar GPU 1: 15000 steps of 256 windows of 32768 values; rate near step 300: 6.51 steps/s (steps 272 to 500 of the CSV, 35 s);peak GPU memory to step 500: 24847 of 32607 MiB; to now (759 steps): 24847 MiB; GPU use mean 55.0 % to step 500
 2026-12-21T22:25:14Z RUN END IN S3 timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: the 80k pair and the 2 _final files (fast_end_copy.sh)
+2026-12-21T22:28:14Z RUN timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: the trainer ended (2026-12-21T22:23:45Z supervise: the trainer ended with code 0|2026-12-21T22:24:45Z supervise: stop file, end)
+2026-12-21T22:29:43Z HEAD START S128 20k on cf-513ar GPU 0: 15000 steps of 256 windows of 32768 values; rate near step 300: 5.09 steps/s (steps 271 to 500 of the CSV, 45 s);peak GPU memory to step 500: 26060 of 32607 MiB; to now (758 steps): 26060 MiB; GPU use mean 61.7 % to step 500
+2026-12-21T22:57:14Z HEAD END S64 20k on GPU 1: [ 15000] loss=0.1292  lr=3.57e-08  6.70 steps/s  ETA 0.0h
+2026-12-21T23:00:21Z HEAD IN S3 timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 20k: the head final and its optimizer file (from cf-513ar)
+2026-12-21T23:05:15Z HEAD END E 40k on GPU 3: [ 15000] loss=0.1135  lr=3.57e-08  2.47 steps/s  ETA 0.0h
+2026-12-21T23:05:15Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 40k: the head final and its optimizer file (from cf-513ar)
+2026-12-21T23:12:57Z HEAD END S128 20k on GPU 0: [ 15000] loss=0.1212  lr=3.57e-08  5.53 steps/s  ETA 0.0h
+2026-12-21T23:15:37Z HEAD IN S3 timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 20k: the head final and its optimizer file (from cf-513ar)
+2026-12-21T23:16:14Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 60k: the head final and its optimizer file (from cf-513ar)
+2026-12-21T23:16:15Z HEAD END E 60k on GPU 2: [ 15000] loss=0.1122  lr=3.57e-08  2.47 steps/s  ETA 0.0h
+2026-12-21T23:38:57Z STOP COMPLETE timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 20k (GM-MASE/GM-CRPS): ts 0.9436/0.6499 ts_c8192 0.9359/0.6447 ts_c1024 1.0007/0.6850
+2026-12-21T23:42:35Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 40k (GM-MASE/GM-CRPS): ts 0.7916/0.5501 ts_c8192 0.7985/0.5559 ts_c1024 0.8625/0.5894
+2026-12-21T23:48:19Z HEAD START S128 40k on cf-513ar GPU 0: 15000 steps of 256 windows of 32768 values; rate near step 300: 5.70 steps/s (steps 272 to 500 of the CSV, 40 s);peak GPU memory to step 500: 26058 of 32607 MiB; to now (759 steps): 26058 MiB; GPU use mean 68.3 % to step 500
+2026-12-21T23:50:34Z STOP COMPLETE timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 20k (GM-MASE/GM-CRPS): ts 0.8752/0.5851 ts_c8192 0.8719/0.5827 ts_c1024 0.9346/0.6329
+2026-12-21T23:53:04Z HEAD START S128 60k on cf-513ar GPU 1: 15000 steps of 256 windows of 32768 values; rate near step 300: 5.70 steps/s (steps 272 to 500 of the CSV, 40 s);peak GPU memory to step 500: 26057 of 32607 MiB; to now (758 steps): 26057 MiB; GPU use mean 67.9 % to step 500
+2026-12-21T23:53:32Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 60k (GM-MASE/GM-CRPS): ts 0.7825/0.5382 ts_c8192 0.7896/0.5443 ts_c1024 0.8576/0.5858
+2026-12-21T23:56:14Z HEAD START blue sphere 80k on cf-513ar GPU 3: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.38 steps/s (steps 272 to 500 of the CSV, 96 s);peak GPU memory to step 500: 28773 of 32607 MiB; to now (758 steps): 28773 MiB; GPU use mean 84.0 % to step 500
+2026-12-21T23:59:39Z HEAD START orange sphere 80k on cf-513ar GPU 2: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.51 steps/s (steps 272 to 500 of the CSV, 91 s);peak GPU memory to step 500: 28773 of 32607 MiB; to now (758 steps): 28773 MiB; GPU use mean 83.5 % to step 500
+2026-12-22T00:36:04Z HEAD END S128 60k on GPU 1: [ 15000] loss=0.1169  lr=3.57e-08  5.52 steps/s  ETA 0.0h
+2026-12-22T00:38:19Z HEAD END S128 40k on GPU 0: [ 15000] loss=0.1180  lr=3.57e-08  4.66 steps/s  ETA 0.0h
+2026-12-22T00:38:53Z HEAD IN S3 timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 40k: the head final and its optimizer file (from cf-513ar)
+2026-12-22T00:39:25Z HEAD IN S3 timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 60k: the head final and its optimizer file (from cf-513ar)
+2026-12-22T00:59:26Z STOP COMPLETE timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 40k (GM-MASE/GM-CRPS): ts 0.8615/0.5809 ts_c8192 0.8575/0.5774 ts_c1024 0.9025/0.6185
+2026-12-22T01:09:28Z STOP COMPLETE timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 60k (GM-MASE/GM-CRPS): ts 0.8545/0.5802 ts_c8192 0.8517/0.5787 ts_c1024 0.8988/0.6156
+2026-12-22T01:19:33Z HEADS RESTARTED on cf-513ar: the 4 heads (blue/orange sphere 80k and 10k) made no step from about 01:08 UTC (one thread at 100 % CPU, no read); stopped at 01:2x; the 80k heads resume from their 10k head saves (GPUs 3, 2), the 10k heads start again (GPUs 1, 0): box/head_run_box.sh
+2026-12-22T01:25:22Z HOLD_jobs written: the diagnosis of the stalled heads (no new job)
+2026-12-22T01:34:06Z HEADS RESTARTED (2) with NUMPY_MADVISE_HUGEPAGE=0: the cause of the stop is the huge-page advice of numpy (np.full of 32 MB: 0.93 s with it, 0.03 s without; 302 compaction stalls in 10 s, 277 failed)
+2026-12-22T01:36:27Z HOLD_jobs removed: the 4 heads run (rows grow, GPU use 90-100 %)
