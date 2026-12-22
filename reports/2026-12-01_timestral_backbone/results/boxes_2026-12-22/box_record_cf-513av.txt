@@ -68,3 +68,9 @@ Columbia, CA)
              once (1.565 + 1.566), 3.118 for 3 at once (1.040 + 1.038 + 1.040); the data wait 0.0 % for each; 23,816 MiB for each
              trainer; GPU use 91.6 %, 98.3 % and 98.8 %. The throwaway folder of the test is deleted on the box.
   13:08      jobs_av.sh started again: the score code of [F] and [F+Lrep] is 1bf9dba2 (the heads and the scores of all their stops).
+  20:40      the orders of the orchestrator (money): rows 6 and 10 of the L_align ablation train on the new boxes cf-513bb and
+             cf-513bc (their box records), not on cf-513av. [BN]: its heads of 20k, 40k and 80k go to the ablation boxes.
+  21:03      the [F] 10k head ended on GPU 3 (0.57 steps/s beside the [BN] trainer). No more head beside a trainer.
+  23:12:48   the [BN] trainer ended at 80k (exit code 0); the 80k pair and the 2 _final files in S3 (23:14); the S3 complete check
+             COMPLETE; the end record. GPU 3 then takes heads and scores of [F] and [F+Lrep].
+  23:14      the [F] 10k stop complete (the head on GPU 3, the scores on GPU 2): 0.8482 / 0.5755, 0.8510 / 0.5754, 0.9161 / 0.6175.
