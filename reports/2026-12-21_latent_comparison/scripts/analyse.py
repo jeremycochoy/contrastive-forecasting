@@ -285,7 +285,8 @@ def main(argv=None):
                "baseline": lambda: baseline(labels),
                "held_out_seeds": lambda: held_out_seeds(states, labels, args.jobs, args.held_out_seeds)}
     code = subprocess.run(["git", "-C", str(models.ROOT), "rev-parse", "HEAD"], capture_output=True, text=True)
-    analysis = {"windows": len(labels), "groups": int(labels["group"].nunique())}
+    analysis = {"windows": len(labels), "groups": int(labels["group"].nunique()),
+                "series": int(labels["series"].nunique()), "distinct_windows": int(labels["window_id"].nunique())}
     for part in (p for p in PARTS if p in args.parts):   # after each part, meta.json holds the records of the files
         part_started = time.time()
         (out / f"{part}.json").write_text(json.dumps(compute[part](), indent=1))

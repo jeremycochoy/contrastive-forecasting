@@ -208,7 +208,7 @@ def probe_scores(z, labels, groups, seed=0, k=10, draws=200, search_groups=None,
     """{"probes": {name: {"accuracy", "low", "high", "C", "C_at_edge", "convergence_warnings", "fits"}}, "chance",
     "classes", "dropped", "windows"}: the balanced accuracy of the classifiers of PROBES on the windows of held-out
     groups. ``groups``: the series, or the datasets for a score on held-out datasets. Each classifier fits the windows
-    of half of the groups (probe_split with ``split``; half_split is also the split of lda_view) and predicts the
+    of half of the groups (probe_split with ``split``, and half_split is also the split of lda_view) and predicts the
     windows of the other half. The logistic regression and the SVMs weight the classes for a balanced fit. low and
     high: accuracy_interval over the groups. ``search_groups``: the groups of the folds of the C search, by default
     ``groups``. C_at_edge: C is the smallest or the largest value of its grid. convergence_warnings: the

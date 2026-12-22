@@ -163,7 +163,8 @@ def pca_figure(projections, labels):
 
 
 VIEW_TITLES = {"domain": "domain", "frequency": "frequency (the 10 frequencies in 7 groups)",
-               "term": "term (the 21 datasets with 3 terms)", "observed_bin": "the observed values of the window"}
+               "term": "term (the 21 datasets with 3 terms)",
+               "observed_bin": "the count of observed values in the window"}
 
 
 def view_classes(column, values):
@@ -220,7 +221,7 @@ def view_figure(projections, states, labels, column):
     handles = [Line2D([], [], ls="", marker=m, ms=7, color=c) for c, m in zip(colors, markers)]
     fig.legend(handles, [f"{c} ({int((values == c).sum()):,})" for c in classes], loc="outside lower center",
                ncol=min(len(classes), 4))
-    fig.suptitle(f"Latent of each model by {VIEW_TITLES[column]}: PCA, then LDA (chance {1 / len(classes):.0%})",
+    fig.suptitle(f"Latent of each model by {VIEW_TITLES[column]}: PCA and LDA (chance {1 / len(classes):.0%})",
                  fontsize=10)
     return fig
 
