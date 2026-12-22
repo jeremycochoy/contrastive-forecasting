@@ -48,3 +48,19 @@ cf-513as (vast 67132547, offer 58660424, machine 154940 (the host of cf-513ap), 
   21:25:07   the head 80k of [E+Lrep] on GPU 1 (2.41 steps/s, peak 28,776 MiB).
   21:31:32   the dispatcher v9 (jobs_as9.sh, the shared head queue) in place of jobs_as.sh (stopped by its PID): after the 80k
              heads and their scores, each GPU takes the first unclaimed stop of the order of head_claims/README.md.
+  20:24-21:31  the shared head queue (the order of the user of 20:0x UTC): the stops 10k to 60k of [E] and [E+Lrep] went to
+             cf-513at, cf-513ar and cf-513au (their claims in head_claims/). This box kept its 2 80k stops.
+  22:07:37   the head 80k of [E] ended (2.45 steps/s); its 3 scores on GPU 0 (2,094 s, 535 s and 235 s). 22:59:10: the 80k stop
+             of [E] complete: GM-MASE / GM-CRPS 0.7773 / 0.5364 at 32,768, 0.7857 / 0.5432 at 8,192, 0.8515 / 0.5823 at 1,024.
+  22:57:42   GPU 0 took [S64] 40k in the shared queue (the pair from S3, md5 = ETag): the head at 7.60 steps/s (peak 24,850
+             MiB) to 23:32:44, then its 3 scores (375 s, 194 s, 189 s). 23:50:13: the 40k stop of [S64] complete: 0.8899 / 0.6049,
+             0.8888 / 0.6037, 0.9584 / 0.6574 (the runner of cf-513au told).
+  23:01      the consolidation on cf-513ar (the order of the user of 22:51 UTC): the dispatcher of this box took no new stop.
+  23:08:17   the head 80k of [E+Lrep] ended (2.44 steps/s); its 3 scores on both GPUs. 23:55:41: the 80k stop of [E+Lrep]
+             complete: 0.7717 / 0.5336 at 32,768, 0.7807 / 0.5396 at 8,192, 0.8574 / 0.5850 at 1,024.
+  23:57-00:00  box_final_check.sh (w32k_p16, DAY=2026-12-21, TOKENS=delete): no job of ours on the box; the heads of the 3 stops
+             in S3 (COMPLETE), 15 eval files of each stop in S3 with the md5 of elisa, the S3 complete checks COMPLETE; all files
+             that are not .pth or .pt to $CF/box_archive/cf-513as_2026-12-21/ on elisa; our Hub token file deleted (0 left).
+  00:01      the orchestrator told: "cf-513as has no job". Tonk: the 2 GPU bookings retracted, the machine state idle.
+  The cost: 1.694 USD/h from 13:30 to 00:01 UTC, about 17.8 USD (the destroy by the orchestrator adds the time after 00:01).
+  The credit of the account (shared): 241.31 USD at 13:33 UTC, 126.18 USD at 23:45 UTC (logs_cf-513as/credit.log).
