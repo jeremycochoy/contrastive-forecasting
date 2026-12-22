@@ -1,0 +1,41 @@
+cf#513, 2026-12-22 (UTC): the box of run_box_av_f_brief.md: [F] = [E] at width 512 with muP based on [E], and [F+Lrep] = [E+Lrep] at
+width 512 with muP based on [E] (the code names of the user). The runner scripts: scripts/box_av/. The raw logs: scripts/box_av/ and
+the run folders.
+
+cf-513av (vast 67307019, offer 51988197, machine 145018, 4x RTX PRO 6000 Blackwell Workstation Edition, 97,887 MiB each, British
+Columbia, CA)
+  The offer: 5.33 USD/h with a disk of 1,300 GB, download 0.0039 USD/GB, 320 CPUs, 755 GB RAM, driver 610.57.04, torch 2.9.1+cu130.
+  The orchestrator rented it at 10:38 UTC. The credit of the account: 75.40 USD at 10:37 UTC.
+  10:42:21   first_steps_box_v2.sh: the SSH key, the first check, the token file /root/.cf513_hf_token (mode 600, root), the Hub
+             gate PASS: 131.4 MB/s (gate 80 MB/s).
+  10:42:43   the copy of GiftEvalPretrain started (copy_gift.sh, revision 6830b624), about 150 MB/s.
+  10:42-10:49  setup_av.sh: gcc, the GIFT-Eval seed, setup_base_box.sh (pip, gift-eval, the GIFT-Eval data md5 match, imports),
+             the check folder, no Hugging Face token in a login shell, the HF cache or /workspace/cf513.
+  10:4x      Tonk: the machine cf-513av (state setup) and the bookings of GPU 0 to GPU 3 (95,000 MiB each).
+  10:44:42   code_3f3945b4 (one tar stream): md5 of the tree MATCH (228471e3...).
+  10:49-10:55  the GPU tests of 3f3945b4 on GPU 2 (pytest 9.0.1 in a separate venv, during the copy): test_kernels.py 116 passed,
+             test_timestral_blocks.py 31 passed, test_mup.py 9 passed.
+  10:5x      GPU 1 showed 100 % use at 111 W with no process of the container. A bf16 matmul test gave 307 TFLOPS on GPU 1 and
+             310 to 311 TFLOPS on GPU 0 and GPU 3 (logs/gpu_speed_1.txt). Later GPU 1 showed 0 %. The GPU plan of the brief stays.
+  10:5x      check 1 of the brief PASS (the resolved args against [E] and [E+Lrep], on the CPU of elisa).
+  11:00-11:04  check 3 PASS for [F] (GPU 3) and [F+Lrep] (GPU 2), with the first batch from the Hub stream (attn_scale_check.py):
+             each of the 18 layers gives sqrt(32) / 64 to each of its attention calls. The same script with no muP flag fails (the
+             scale 1 / 8).
+  11:48      the order "start [F]" of the orchestrator (start at READY after check 3 on the local copy).
+  11:50      the change of order of the user (the orchestrator): start both trainers NOW on the Hub stream (the same draws as the
+             local copy), code 3f3945b4, the FLAGS of the PR comment 7946330756; the copy goes on beside them. FLAGS with no
+             --data-root; TRAIN_LOOKAHEAD=4 (4 more Hub reads in flight, as the earlier Hub runs; the batches stay the same).
+             Check 1 again with these FLAGS: PASS (data_root differs: the brief allows it).
+  11:48-12:01  1bf9dba2 (the next commit of the implementer) staged on the box: code MATCH (89430a20...), the GPU tests on GPU 2
+             (test_kernels.py 119, test_timestral_blocks.py 31, test_mup.py 12 passed), check 1 PASS, check 3 PASS for both runs.
+  11:51:43   both trainers start (start_av.sh, code 3f3945b4; start_record.txt of each run):
+             [F] on GPU 0: 1.61 steps/s, data wait about 6 %, peak 42,352 MiB; the 1k check PASS.
+             [F+Lrep] on GPU 1: 1.46 steps/s, data wait about 3 %, peak 41,566 MiB; the 1k check PASS.
+             No failed Hub read to step 800. The first batch of each run = the first batch of [E] and [E+Lrep].
+  12:0x      the 1k save of [F], loaded with M.load_backbone of 3f3945b4 on the CPU: the attention scale sqrt(32) / 64 in each of
+             the 18 layers (save_scale_check.py). jobs_av.sh runs the same check before the first head of each run.
+  12:00      the order of the user (the orchestrator): a third trainer on GPU 3, on the Hub stream: blue with the sphere and no
+             representation pair ([BN], timestral_w32768_d256h8_tau25_cw20_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k),
+             code f2c21236 (MATCH 867b1101...); its heads and 3 scores at 10k, 20k, 40k and 80k on GPU 2; the [F] heads keep the
+             first place; a head may share a GPU with a trainer if the sum of the peaks fits. The resolved args differ from blue
+             with the sphere only in representation_pair, run_name and data_root (the Hub).
