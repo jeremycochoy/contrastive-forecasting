@@ -2,9 +2,10 @@
 # Issue #525 end to end: the saves, the latents of the 5 models, the measures, the figures.
 #
 #   run.sh            97 configurations, at most 256 rows each, L_align + L_rep at step 80k (REP_STEP to change it).
-#                     The latents go to $LATENTS (default $RUN/latents_<step>), the JSON files to results/, the figures
-#                     to plots/. A latents folder that exists is complete (extract.py writes it in one step): then the
-#                     run starts at the measures. Give a new LATENTS after a change of the extraction.
+#                     The latents go to $LATENTS (default $RUN/latents_<step>_v2: v2 has the Timestral latent at the
+#                     norm of the time attention of block 8), the JSON files to results/, the figures to plots/. A
+#                     latents folder that exists is complete (extract.py writes it in one step): then the run starts at
+#                     the measures. Give a new LATENTS after a change of the extraction.
 #   PARTS="similarity rotation" run.sh
 #                     only these parts of analyse.py (default: quality similarity rotation baseline held_out_seeds).
 #                     The JSON files of the other parts stay in results/. They must come from the same latents:
@@ -12,13 +13,16 @@
 #   run.sh --smoke    2 configurations and 16 windows, L_align + L_rep at step 60k. Everything goes to the new folder
 #                     $SMOKE (default: $RUN/smoke_<date>_<time>).
 #
-# The extraction runs on the GPU $GPU (default: the GPU with the most free memory). On elisa, a job of less than
-# 15 minutes and 2,000 MiB needs no booking, only room (Tonk concept gpu-booking). The measured cost: the 12,243
-# windows of the 5 models in 330 s, 883 MiB at the peak of torch. The measures and the figures run on the CPU, about
-# 110 minutes on a loaded elisa: the 25 probes in JOBS processes (one model: 1,100 s of CPU, the dataset label 520 s),
-# then the 200 rotation fits in one process (6 s each, most of it the folds of the ridge alpha), then the frequency
-# baseline (35 s), then the 60 fits of held_out_seeds in JOBS processes (59 minutes at a load of 90 on 32 cores: a
-# latent 170 to 610 s, the frequency 60 to 175 s). The figures: about 40 s.
+# The stages and their times on a loaded elisa, from round 5 (before the new Timestral latent and the drop of the 65
+# windows with no observed value). The measures and the figures run on the CPU, about 110 minutes in all.
+#   extraction      330 s on the GPU $GPU (default: the GPU with the most free memory), 883 MiB at the peak of torch.
+#   quality         the 25 probes in JOBS processes: 1,100 s of CPU for one model, 520 s of it for the dataset label.
+#   similarity      250 s.
+#   rotation        the 200 rotation fits in one process: 740 s, most of it for the folds of the ridge alpha.
+#   baseline        35 s.
+#   held_out_seeds  the 60 fits in JOBS processes: 59 minutes at a load of 90 on 32 cores.
+#   figures         40 s.
+# On elisa, a GPU job of less than 15 minutes and 2,000 MiB needs no booking, only room (Tonk concept gpu-booking).
 set -euo pipefail
 
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -39,7 +43,7 @@ if [ "${1:-}" = --smoke ]; then
   STEP=60k LATENTS=$SMOKE/latents RESULTS=$SMOKE/results PLOTS=$SMOKE/plots
   SAMPLE=(--configs '^(m4_weekly|solar/H)/short$' --rows 8)
 else
-  STEP=${REP_STEP:-80k} LATENTS=${LATENTS:-$RUN/latents_${REP_STEP:-80k}} RESULTS=$HERE/results PLOTS=$HERE/plots
+  STEP=${REP_STEP:-80k} LATENTS=${LATENTS:-$RUN/latents_${REP_STEP:-80k}_v2} RESULTS=$HERE/results PLOTS=$HERE/plots
   SAMPLE=()
 fi
 

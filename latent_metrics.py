@@ -204,22 +204,23 @@ def probe(estimator, grid, z, labels, splits):
     return model, c, sum(issubclass(w.category, ConvergenceWarning) for w in caught)
 
 
-def probe_scores(z, labels, groups, seed=0, k=10, draws=200, search_groups=None, split=half_split):
+def probe_scores(z, labels, groups, seed=0, k=10, draws=200, search_groups=None, split=half_split, names=None):
     """{"probes": {name: {"accuracy", "low", "high", "C", "C_at_edge", "convergence_warnings", "fits"}}, "chance",
     "classes", "dropped", "windows"}: the balanced accuracy of the classifiers of PROBES on the windows of held-out
-    groups. ``groups``: the series, or the datasets for a score on held-out datasets. Each classifier fits the windows
-    of half of the groups (probe_split with ``split``, and half_split is also the split of lda_view) and predicts the
-    windows of the other half. The logistic regression and the SVMs weight the classes for a balanced fit. low and
-    high: accuracy_interval over the groups. ``search_groups``: the groups of the folds of the C search, by default
-    ``groups``. C_at_edge: C is the smallest or the largest value of its grid. convergence_warnings: the
-    ConvergenceWarnings of the ``fits`` fits of the classifier (probe). With fewer than 2 classes left (probe_split), it
-    raises TooFewClasses."""
+    groups. ``names``: the classifiers to fit, in their order, by default all of PROBES. ``groups``: the series, or the
+    datasets for a score on held-out datasets. Each classifier fits the windows of half of the groups (probe_split with
+    ``split``, and half_split is also the split of lda_view) and predicts the windows of the other half. The logistic
+    regression and the SVMs weight the classes for a balanced fit. low and high: accuracy_interval over the groups.
+    ``search_groups``: the groups of the folds of the C search, by default ``groups``. C_at_edge: C is the smallest or
+    the largest value of its grid. convergence_warnings: the ConvergenceWarnings of the ``fits`` fits of the classifier
+    (probe). With fewer than 2 classes left (probe_split), it raises TooFewClasses."""
     labels, groups = np.asarray(labels), np.asarray(groups)
     search_groups = groups if search_groups is None else np.asarray(search_groups)
     fit, test, splits, dropped = probe_split(labels, groups, search_groups, seed, split)
     classes = len(np.unique(labels[fit]))
     out = {"probes": {}, "chance": 1.0 / classes, "classes": classes, "dropped": dropped, "windows": len(test)}
-    for name, (make, grid) in PROBES.items():
+    for name in PROBES if names is None else names:
+        make, grid = PROBES[name]
         model, c, unconverged = probe(make(min(k, len(fit))), grid, z[fit], labels[fit], splits)   # k: at most the rows
         pred = model.predict(z[test])
         low, high = accuracy_interval(labels[test], pred, groups[test], draws, seed)
@@ -231,20 +232,24 @@ def probe_scores(z, labels, groups, seed=0, k=10, draws=200, search_groups=None,
 
 
 def lda_view(z, labels, groups, seed=0):
-    """(test, points, accuracy): a supervised linear view of a latent. A linear discriminant analysis (LDA, solver
-    eigen, the shrinkage of Ledoit and Wolf) on the standardized columns, fit on the rows of half of the series
-    (half_split). test: the indices of the rows of the other half. points [len(test), 2 or 1]: their first linear
-    discriminants. accuracy: the balanced accuracy of the LDA on them."""
+    """(test, points, accuracy, dropped): a supervised linear view of a latent. A linear discriminant analysis (LDA,
+    solver eigen, the shrinkage of Ledoit and Wolf) on the standardized columns, fit on the rows of half of the series
+    (half_split). A class that one half misses leaves both halves, as in probe_split (dropped: these classes). test: the
+    indices of the rows of the other half. points [len(test), 2 or 1]: their first linear discriminants. accuracy: the
+    balanced accuracy of the LDA on them. With fewer than 2 classes left, it raises TooFewClasses."""
     labels = np.asarray(labels)
     fit, test = half_split(labels, groups, seed)
+    missed = set(labels) - (set(labels[fit]) & set(labels[test]))
+    fit, test = (rows[~np.isin(labels[rows], list(missed))] for rows in (fit, test))
+    dropped = sorted(map(str, missed))
+    if len(np.unique(labels[fit])) < 2:
+        raise TooFewClasses(f"fewer than 2 classes stay, dropped: {dropped}")
     scaler = StandardScaler().fit(z[fit])
     lda = LinearDiscriminantAnalysis(solver="eigen", shrinkage="auto",
                                      n_components=min(2, len(np.unique(labels[fit])) - 1))
     lda.fit(scaler.transform(z[fit]), labels[fit])
     x = scaler.transform(z[test])
-    with warnings.catch_warnings():   # a class of the test rows that the fit rows miss
-        warnings.simplefilter("ignore", UserWarning)
-        return test, lda.transform(x), float(balanced_accuracy_score(labels[test], lda.predict(x)))
+    return test, lda.transform(x), float(balanced_accuracy_score(labels[test], lda.predict(x))), dropped
 
 
 # ----------------------------------------------------------------------------- the likeness of 2 latents

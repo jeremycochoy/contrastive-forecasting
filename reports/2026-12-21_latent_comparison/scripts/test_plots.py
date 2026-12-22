@@ -1,5 +1,6 @@
 """The figures of plots.py (issue #525): their marks, their layout and their files. The figures of the results read
-the JSON files of results/. The figures of the latents read random latents.
+the JSON files of results/, or results that the tests make with the names of the states of models.state_names. The
+figures of the latents read random latents.
 
     python3 -m pytest reports/2026-12-21_latent_comparison/scripts
 """
@@ -25,7 +26,8 @@ import plots  # noqa: E402
 import samples  # noqa: E402
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
-BASELINE = (0.2, 0.25, 0.3, 0.35, 0.4)   # the mean accuracies of the frequency on the test splits, probe by probe
+BASELINE = (0.2, 0.25, 0.3, 0.35)   # the mean accuracies of the frequency on the test splits, probe by probe (no kNN)
+STATE_COUNTS = dict(zip(models.MODELS, (7, 7, 9, 10, 10)))   # the states of each model, as extract.py gives them
 
 
 def result(name):
@@ -47,26 +49,43 @@ def quality():
 
 def held_out_seeds():
     """A held_out_seeds.json with the keys of analyse.held_out_seeds: 4 seeds, seed 2 skipped. Model i gets the mean
-    accuracy 0.3 + 0.1 i + 0.01 j on probe j, with the standard deviation 0.01 (i + 1). The frequency gets BASELINE."""
+    accuracy 0.3 + 0.1 i + 0.01 j on probe j, with the standard deviation 0.01 (i + 1). The frequency gets BASELINE on
+    the probes of analyse.FREQUENCY_PROBES."""
     split = lambda windows: {"probes": {}, "chance": 1 / 7, "classes": 7, "dropped": [], "windows": windows}
     fits = [split(5000), split(6000), {"skipped": "fewer than 2 classes stay"}, split(7000)]
     summary = {name: {p: {"accuracy": 0.3 + 0.1 * i + 0.01 * j, "accuracy_std": 0.01 * (i + 1)}
                       for j, p in enumerate(plots.PROBE_NAMES)} for i, name in enumerate(models.MODELS)}
-    summary[analyse.FREQUENCY] = {p: {"accuracy": a, "accuracy_std": 0.02} for p, a in zip(plots.PROBE_NAMES, BASELINE)}
+    summary[analyse.FREQUENCY] = {p: {"accuracy": a, "accuracy_std": 0.02}
+                                  for p, a in zip(analyse.FREQUENCY_PROBES, BASELINE)}
     return {"label": analyse.HELD_OUT, "seeds": 4, "kept_seeds": [0, 1, 3], "summary": summary,
             "fits": {name: fits for name in summary}}
 
 
 @pytest.fixture(scope="module")
 def latents():
-    """(labels, states, projections): random latents of width 8 (2 states) of the 5 models on 240 windows, 3 domains
-    of 2 datasets, 4 series of 10 windows each."""
+    """(labels, latent, projections): random latents of width 8 of the 5 models on 240 windows, 3 domains of 2
+    datasets, 4 series of 10 windows each."""
     rows = [{"domain": domain, "dataset": f"{domain[:3].lower()}_dataset_{k}", "dataset_name": f"{domain}{k}",
              "frequency": "H", "term": "short", "observed_bin": samples.OBSERVED_BINS[s % 3], "group": f"{domain}{k}/{s}"}
             for domain in ("Econ/Fin", "Energy", "Web/CloudOps") for k in range(2) for s in range(4) for _ in range(10)]
     labels, rng = pd.DataFrame(rows), np.random.default_rng(0)
-    states = {name: rng.normal(size=(len(labels), 2, 8)) for name in models.MODELS}
-    return labels, states, {name: plots.pca(s[:, -1]) for name, s in states.items()}
+    latent = {name: rng.normal(size=(len(labels), 8)) for name in models.MODELS}
+    return labels, latent, {name: plots.pca(z) for name, z in latent.items()}
+
+
+def layer_results(seed=0):
+    """(quality, similarity): the parts of quality.json and similarity.json that spectrum.png and cka_maps.png read, for
+    the states of STATE_COUNTS with the names of models.state_names. Random values."""
+    rng = np.random.default_rng(seed)
+    names = {name: models.state_names(name, count) for name, count in STATE_COUNTS.items()}
+    quality = {name: {"width": 192, "rankme": 100.0 + i, "spectrum": sorted(rng.uniform(size=192), reverse=True),
+                      "rankme_layers": rng.uniform(50, 200, STATE_COUNTS[name]).tolist(), "layers": names[name][0],
+                      "latent": names[name][1]} for i, name in enumerate(models.MODELS)}
+    maps = [{"a": a, "b": b, "cka": rng.uniform(size=(STATE_COUNTS[a], STATE_COUNTS[b])).tolist()}
+            for a, b in itertools.combinations_with_replacement(models.MODELS, 2)]
+    similarity = {"maps": maps, "layers": {name: n[0] for name, n in names.items()},
+                  "latent": {name: n[1] for name, n in names.items()}}
+    return quality, similarity
 
 
 def texts(fig):
@@ -117,6 +136,8 @@ def test_the_held_out_domain_panel_shows_the_mean_and_the_spread_over_the_splits
     assert len(marks) == 1 and isinstance(marks[0], LineCollection) and marks[0] in panel(analyse.HELD_OUT).collections
     segments = sorted(marks[0].get_segments(), key=lambda s: s[:, 1].mean())   # y: the probes in their order
     assert [s[0, 0] for s in segments] == list(BASELINE) and all(s[0, 0] == s[1, 0] for s in segments)
+    rows = [list(plots.PROBE_NAMES).index(p) for p in analyse.FREQUENCY_PROBES]   # no mark on the kNN row
+    assert [s[:, 1].mean() for s in segments] == pytest.approx(rows) and plots.NO_KNN_NOTE in texts(fig)
     legend = [t.get_text() for leg in fig.legends + [ax.get_legend() for ax in fig.axes if ax.get_legend()]
               for t in leg.get_texts()]
     assert plots.BASELINE_LABEL in legend and set(models.MODELS) <= set(legend)
@@ -132,7 +153,7 @@ def test_the_probes_figure_hides_the_held_out_domain_panel_with_no_split_kept(qu
     seeds = {**held_out_seeds(), "kept_seeds": [], "summary": {}}
     fig = plots.probes_figure(quality, seeds)
     assert not [ax for ax in fig.axes if ax.get_visible() and ax.get_title(loc="left").startswith(analyse.HELD_OUT)]
-    assert plots.BASELINE_LABEL not in texts(fig) and "splits" not in texts(fig)
+    assert plots.BASELINE_LABEL not in texts(fig) and "splits" not in texts(fig) and plots.NO_KNN_NOTE not in texts(fig)
     plt.close(fig)
 
 
@@ -150,8 +171,9 @@ def test_the_titles_of_the_probes_figure_do_not_overlap(quality):
 
 
 def test_the_rotation_figure_gives_the_centered_row_first_in_4_groups():
-    """The centered row first: its null cosine stays near 0. Its R^2 panel is hidden: on centered latents,
-    R^2 = 2 × mean cosine - 1. The rows go in the 4 groups of plots.pair_group."""
+    """The centered row first: its null cosine stays near 0. Its R^2 panel is hidden: on centered latents, the R^2 of
+    the rotation and of the null is about 2 × mean cosine - 1. rotation.json keeps the R^2 of the ridge. The rows go in
+    the 4 groups of plots.pair_group."""
     fig = plots.rotation_figure(result("rotation"), 5)
     rows = np.array(fig.axes).reshape(2, 3)
     assert "centered" in rows[0, 0].get_title(loc="left") and "sphere" in rows[1, 0].get_title(loc="left")
@@ -186,14 +208,75 @@ def test_the_gift_eval_figure_gives_one_panel_for_each_measure_in_the_model_orde
     plt.close(fig)
 
 
+def test_the_spectrum_marks_the_latent_and_the_states_with_no_forecast_path():
+    """RankMe after each state, in the order of the pass: a large mark on the latent of each model, a hollow mark on each
+    state that feeds no forecast (the block 8 and out_norm states of the 2 Timestral models)."""
+    layer_quality, _ = layer_results()
+    fig = plots.spectrum_figure(layer_quality)
+    right = fig.axes[1]
+    marks = lambda gid: {c.get_label(): c.get_offsets()[:, 0].tolist() for c in right.collections if c.get_gid() == gid}
+    latent = {name: [q["layers"].index(q["latent"]) + 1] for name, q in layer_quality.items()}
+    assert marks("latent") == latent and latent[models.MODELS[0]] == [7] and latent[models.MODELS[3]] == [8]
+    assert marks("no forecast path") == {name: [9, 10] for name in models.MODELS[3:]}
+    lines = {line.get_label(): line.get_ydata().tolist() for line in right.lines if line.get_label() in models.MODELS}
+    assert lines == {name: q["rankme_layers"] for name, q in layer_quality.items()}
+    assert "latent" in right.get_xlabel() and models.NO_FORECAST in right.get_xlabel()
+    plt.close(fig)
+
+
+def test_the_cka_maps_give_each_pair_once_and_label_the_latent_and_the_states_with_no_forecast_path():
+    """The upper triangle of a grid of the 5 models: the row gives the model on y, the column the model on x. Each
+    model with itself on the diagonal. The names of the states go on the top edge and on the right edge."""
+    _, layer_similarity = layer_results()
+    fig = plots.cka_maps_figure(layer_similarity)
+    assert sum(1 for ax in fig.axes if ax.images and ax.get_visible()) == 15
+    grid = np.array(fig.axes[:25]).reshape(5, 5)   # the axes of plt.subplots, row by row
+    maps = {(m["a"], m["b"]): np.array(m["cka"]) for m in layer_similarity["maps"]}
+    for i, j in itertools.product(range(5), range(5)):
+        ax = grid[i, j]
+        assert ax.get_visible() == (j >= i)
+        if j >= i:
+            np.testing.assert_array_equal(ax.images[0].get_array(), maps[(models.MODELS[i], models.MODELS[j])])
+    expected = [str(i) for i in range(1, 8)] + ["latent", f"8{plots.NO_PATH_MARK}", f"out_norm{plots.NO_PATH_MARK}"]
+    assert [t.get_text() for t in grid[3, 4].get_yticklabels()] == expected   # the row of Timestral, our run
+    assert [t.get_text() for t in grid[0, 3].get_xticklabels()] == expected   # its column
+    assert [t.get_text() for t in grid[0, 0].get_xticklabels()] == [str(i) for i in range(1, 7)] + ["latent"]
+    assert [ax.get_title() for ax in grid[0]] == list(models.MODELS)
+    assert [ax.get_ylabel() for ax in grid[:, 4]] == list(models.MODELS) and models.NO_FORECAST in texts(fig)
+    fig.canvas.draw()   # the labels of the states show only on the top row and on the right column
+    shown = lambda ax: [t for t in ax.get_xticklabels() + ax.get_yticklabels() if t.get_visible() and t.get_text()]
+    assert all(bool(shown(grid[i, j])) == (i == 0 or j == 4) for i, j in itertools.product(range(5), range(5))
+               if j >= i)
+    plt.close(fig)
+
+
+def test_the_lda_view_names_the_classes_that_it_drops(latents):
+    """The class Solo has one series: one half of the split misses it. The LDA panel drops it and says so. With one
+    other class only, the panel says that fewer than 2 classes stay."""
+    labels, latent, projections = latents
+    solo = labels["group"] == "Energy0/0"
+    for others, end in ((labels["domain"], "(dropped: Solo)"), ("Rest", "fewer than 2 classes\non both halves")):
+        fig = plots.view_figure(projections, latent, labels.assign(domain=np.where(solo, "Solo", others)), "domain")
+        titles = [ax.get_title() for ax in fig.axes if ax.get_title().startswith("LDA")]
+        assert len(titles) == 5 and all(title.endswith(end) for title in titles), titles
+        plt.close(fig)
+
+
 def test_the_text_of_each_new_figure_is_readable_on_a_github_page(quality, latents):
-    """Each text of a figure is MIN_TEXT_PX high or more when a page shows the figure PAGE_PX wide."""
-    labels, states, projections = latents
-    figures = {"views": plots.view_figure(projections, states, labels, "domain"),
+    """Each figure is WIDTH wide. Each text of a figure is MIN_TEXT_PX high or more when a page shows the figure
+    PAGE_PX wide."""
+    labels, latent, projections = latents
+    layer_quality, layer_similarity = layer_results()
+    figures = {"views": plots.view_figure(projections, latent, labels, "domain"),
                "pca_dataset": plots.pca_figure(projections, labels),
                "probes": plots.probes_figure(quality, held_out_seeds()),
                "rotation": plots.rotation_figure(result("rotation"), 5),
-               "gift_eval_quality": plots.gift_eval_figure(result("gift_eval_scores")["context_8192"], quality)}
+               "gift_eval_quality": plots.gift_eval_figure(result("gift_eval_scores")["context_8192"], quality),
+               "spectrum": plots.spectrum_figure(layer_quality),
+               "similarity": plots.similarity_figure(result("similarity")),
+               "cka_maps": plots.cka_maps_figure(layer_similarity)}
     sizes = {name: plots.text_px(fig) for name, fig in figures.items()}
+    widths = {name: fig.get_figwidth() for name, fig in figures.items()}
     plt.close("all")
     assert all(size >= plots.MIN_TEXT_PX for size in sizes.values()), sizes
+    assert set(widths.values()) == {plots.WIDTH}, widths

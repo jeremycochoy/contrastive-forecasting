@@ -612,6 +612,13 @@ def test_the_probes_read_standardized_columns():
         assert out[name]["accuracy"] > 0.9, name
 
 
+def test_the_probes_fit_only_the_classifiers_that_names_gives():
+    z, labels, groups = classes()
+    out = LM.probe_scores(z, labels, groups, seed=0, k=5, names=("logistic", "lda"))
+    assert list(out["probes"]) == ["logistic", "lda"]
+    assert out["probes"]["lda"] == LM.probe_scores(z, labels, groups, seed=0, k=5)["probes"]["lda"]
+
+
 def test_the_knn_probe_takes_at_most_the_rows_of_the_fit_half():
     """12 series of one row, 2 classes: the fit half holds 6 rows, fewer than the k = 10 neighbours."""
     labels = np.array(["a", "b"] * 6)
@@ -629,17 +636,37 @@ def test_the_probes_stay_near_chance_on_random_labels():
 
 def test_the_lda_view_draws_the_held_out_series_on_2_discriminants():
     z, labels, groups = classes(n_groups=120)
-    test, points, accuracy = LM.lda_view(z, labels, groups, seed=0)
-    assert points.shape == (len(test), 2)
+    test, points, accuracy, dropped = LM.lda_view(z, labels, groups, seed=0)
+    assert points.shape == (len(test), 2) and dropped == []
     np.testing.assert_array_equal(test, LM.half_split(labels, groups, seed=0)[1])   # the split of the probes
     assert accuracy > 0.95
     two = labels != "c"
-    test, points, _ = LM.lda_view(z[two], labels[two], groups[two], seed=0)
+    test, points, _, _ = LM.lda_view(z[two], labels[two], groups[two], seed=0)
     assert points.shape == (len(test), 1)   # 2 classes give 1 discriminant
 
 
+@pytest.mark.parametrize("seed", [0, 1])
+def test_the_lda_view_drops_the_classes_that_a_half_misses(seed):
+    """The class "alone" has one series: one half of the split misses it. On the test half, a class that the fit
+    missed has a recall of 0. A class that the test missed makes balanced_accuracy_score warn. The view drops the
+    class, as probe_split does, and says so."""
+    z, labels, groups = classes(n_groups=120)
+    labels = labels.astype(object)
+    labels[:4], groups[:4] = "alone", -1
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)
+        test, points, accuracy, dropped = LM.lda_view(z, labels, groups, seed=seed)
+    assert dropped == ["alone"] and "alone" not in set(labels[test]) and accuracy > 0.95
+    fit, held = LM.half_split(labels, groups, seed=seed)
+    np.testing.assert_array_equal(test, held[labels[held] != "alone"])
+    assert points.shape == (len(test), 2)
+    with pytest.raises(LM.TooFewClasses, match="alone"):
+        keep = (labels == "a") | (labels == "alone")
+        LM.lda_view(z[keep], labels[keep], groups[keep], seed=seed)
+
+
 def test_the_probes_drop_a_class_of_one_series():
-    """A class with one series cannot be held out by series."""
+    """A split by series puts the series of a class of one series on one half only."""
     z, labels, groups = classes()
     labels = labels.astype(object)
     labels[:4], groups[:4] = "alone", -1

@@ -8,21 +8,23 @@
   drawn on the windows of the other half.
 - pca_dataset.png: the PCA of each latent for the 28 datasets, in small multiples. Each row of panels shows at most 3
   datasets in color over all the windows in gray.
-- spectrum.png: the eigenvalues of the covariance of each latent, and RankMe after each layer.
+- spectrum.png: the eigenvalues of the covariance of each latent, and RankMe after each state, with marks on the latent
+  and on the states that feed no forecast (models.NO_FORECAST).
 - probes.png: the balanced accuracy of the probes on held-out series, with the bootstrap interval. The domain probes on
   held-out datasets: the mean and the standard deviation over random splits of the datasets, next to the mean of the
-  same probes on the frequency alone (held_out_seeds.json).
+  same probes on the frequency alone (held_out_seeds.json, no kNN: analyse.FREQUENCY_PROBES).
 - similarity.png: linear CKA with its interval, and the mutual kNN alignment with its chance level.
-- cka_maps.png: the layer x layer CKA maps.
+- cka_maps.png: the state x state CKA maps, each pair of models once in the upper triangle of a grid of the models.
 - rotation.png: the mean cosine, the top-1 retrieval and R^2 of the rotation fit and of its 2 references.
 - gift_eval_quality.png: the GIFT-Eval scores of each model at a context of 8,192 values (gift_eval_scores.json), next
   to RankMe and the RBF SVM probe of the dataset.
 
-save writes each figure as a PNG with a palette of 256 colors. The views, pca_dataset.png, probes.png, rotation.png and
-gift_eval_quality.png are WIDTH wide: each text is MIN_TEXT_PX high or more when a GitHub page shows them PAGE_PX wide.
+save writes each figure as a PNG with a palette of 256 colors. Each figure is WIDTH wide: each text is MIN_TEXT_PX high
+or more when a GitHub page shows the figure PAGE_PX wide.
 """
 import argparse
 import io
+import itertools
 import json
 import sys
 from pathlib import Path
@@ -190,19 +192,25 @@ def class_scatter(ax, points, values, classes, colors, markers):
 
 
 def lda_panel(ax, z, values, groups, view):
-    """The LDA view (latent_metrics.lda_view). With 2 classes, LDA gives 1 discriminant: y is then a random jitter."""
-    test, points, accuracy = LM.lda_view(z, values, groups)
+    """The LDA view (latent_metrics.lda_view). With 2 classes, LDA gives 1 discriminant: y is then a random jitter. The
+    title names the classes that the view drops. With fewer than 2 classes left, the panel says so."""
+    try:
+        test, points, accuracy, dropped = LM.lda_view(z, values, groups)
+    except LM.TooFewClasses:
+        ax.set_axis_off()
+        ax.set_title("LDA: fewer than 2 classes\non both halves")
+        return
     second = "LD2"
     if points.shape[1] == 1:
         points, second = np.column_stack([points[:, 0], np.random.default_rng(0).uniform(-1, 1, len(test))]), "jitter"
     class_scatter(ax, points, values[test], *view)
     ax.set(xlabel="LD1", ylabel=second)
-    ax.set_title(f"LDA: balanced accuracy {accuracy:.0%}")
+    ax.set_title(f"LDA: balanced accuracy {accuracy:.0%}" + (f" (dropped: {', '.join(dropped)})" if dropped else ""))
 
 
-def view_figure(projections, states, labels, column):
-    """The latent of each model (a column): PCA, PC1 against PC2 and PC3 against PC4, then LDA. None for a label
-    with fewer than 2 classes."""
+def view_figure(projections, latent, labels, column):
+    """The latent of each model (a column): PCA, PC1 against PC2 and PC3 against PC4, then LDA. latent: {model:
+    [windows, width]}. None for a label with fewer than 2 classes."""
     rows, values = analyse.view_labels(labels, column)
     view, groups = view_classes(column, values), labels["group"].to_numpy()[rows]
     if len(view[0]) < 2:
@@ -216,7 +224,7 @@ def view_figure(projections, states, labels, column):
             ax.set_xlim(limits(scores[:, a])), ax.set_ylim(limits(scores[:, b]))
             ax.set(xlabel=f"PC{a + 1} ({shares[a]:.0%} of the variance)", ylabel=f"PC{b + 1} ({shares[b]:.0%})")
         axes[0, col].set_title(name, fontsize=10)
-        lda_panel(axes[2, col], states[name][rows, -1], values, groups, view)
+        lda_panel(axes[2, col], latent[name][rows], values, groups, view)
     classes, colors, markers = view
     handles = [Line2D([], [], ls="", marker=m, ms=7, color=c) for c, m in zip(colors, markers)]
     fig.legend(handles, [f"{c} ({int((values == c).sum()):,})" for c in classes], loc="outside lower center",
@@ -226,21 +234,37 @@ def view_figure(projections, states, labels, column):
     return fig
 
 
+def rankme_marks(ax, q, color, name):
+    """RankMe after each state of a model (a quality.json entry ``q``), in the order of the pass: a line, a large
+    diamond on the latent (gid "latent"), a hollow dot on each state with no forecast path (gid "no forecast path"), a
+    dot on each other state."""
+    x, y = np.arange(1, len(q["rankme_layers"]) + 1), np.array(q["rankme_layers"])
+    latent = np.array([state == q["latent"] for state in q["layers"]])
+    no_path = np.array([models.NO_FORECAST in state for state in q["layers"]])
+    ax.plot(x, y, color=color, lw=2, label=name)
+    ax.scatter(x[~latent & ~no_path], y[~latent & ~no_path], s=25, color=color, zorder=3)
+    if no_path.any():
+        ax.scatter(x[no_path], y[no_path], s=25, facecolors="white", edgecolors=color, linewidths=1.5, zorder=3,
+                   label=name, gid="no forecast path")
+    ax.scatter(x[latent], y[latent], s=80, marker="D", color=color, edgecolors=INK, linewidths=1, zorder=4, label=name,
+               gid="latent")
+
+
 def spectrum_figure(quality):
-    fig, (left, right) = plt.subplots(1, 2, figsize=(12, 4.4))
+    fig, (left, right) = plt.subplots(1, 2, figsize=(WIDTH, 4.6))
     for name in models.MODELS:
         q, color = quality[name], MODEL_COLORS[name]
         eig = np.array(q["spectrum"])
         left.plot(np.arange(1, len(eig) + 1), eig / eig.sum(), color=color, lw=2,
                   label=f"{name} (RankMe {q['rankme']:.1f} of {q['width']})")
-        right.plot(np.arange(1, len(q["rankme_layers"]) + 1), q["rankme_layers"], color=color, lw=2, marker="o", ms=5,
-                   label=name)
+        rankme_marks(right, q, color, name)
     left.set(yscale="log", xlabel="eigenvalue index", ylabel="share of the variance",
              title="Eigenvalues of the covariance of each latent")
-    right.set(xlabel="layer (last = latent)", ylabel="RankMe", title="RankMe after each layer")
+    right.set(xlabel=f"state, in the order of the pass\n(diamond: the latent, hollow dot: {models.NO_FORECAST})",
+              ylabel="RankMe", title="RankMe after each state")
     for ax in (left, right):
         ax.grid(True, axis="y")
-        ax.legend()
+        ax.legend(handles=ax.lines)
     fig.tight_layout()
     return fig
 
@@ -274,21 +298,23 @@ def probe_panel(ax, quality, label):
 
 
 BASELINE_LABEL = "the same probe on the frequency alone"
+NO_KNN_NOTE = "The kNN has no frequency mark:\non the one-hot code, its 10 neighbours tie."
 
 
 def baseline_marks(ax, accuracy):
-    """A black mark across the bars of each probe at the accuracy of that probe on the frequency alone."""
-    y = np.arange(len(PROBE_NAMES))
-    ax.vlines(accuracy, y - 0.45, y + 0.45, color=INK, lw=2.5, label=BASELINE_LABEL, zorder=3)
+    """A black mark across the bars of each probe of ``accuracy`` ({probe: accuracy}) at the accuracy of that probe on
+    the frequency alone."""
+    y = np.array([list(PROBE_NAMES).index(p) for p in accuracy])
+    ax.vlines(list(accuracy.values()), y - 0.45, y + 0.45, color=INK, lw=2.5, label=BASELINE_LABEL, zorder=3)
 
 
 def seeds_panel(ax, seeds):
     """The domain probes on held-out datasets over the kept splits of held_out_seeds.json: the mean of each model, the
-    standard deviation as error bars, and the mean of the frequency alone (baseline_marks)."""
+    standard deviation as error bars, and the mean of the frequency alone on its probes (baseline_marks)."""
     summary, splits = seeds["summary"], [seeds["fits"][analyse.FREQUENCY][s] for s in seeds["kept_seeds"]]
     statistic = lambda key: {name: [summary[name][p][key] for p in PROBE_NAMES] for name in models.MODELS}
     probe_bars(ax, statistic("accuracy"), statistic("accuracy_std"), np.mean([s["chance"] for s in splits]))
-    baseline_marks(ax, [summary[analyse.FREQUENCY][p]["accuracy"] for p in PROBE_NAMES])
+    baseline_marks(ax, {p: row["accuracy"] for p, row in summary[analyse.FREQUENCY].items()})
     ax.set_title(f"{analyse.HELD_OUT}: mean ± std over {len(splits)} splits", loc="left")
 
 
@@ -328,6 +354,8 @@ def probes_figure(quality, seeds):
         names.append(BASELINE_LABEL)
     free = axes.flat[PROBE_PANELS.index(None)].get_position()   # the free place, after the layout
     fig.legend(handles, names, loc="center", bbox_to_anchor=(free.x0 + free.width / 2, free.y0 + free.height / 2))
+    if analyse.HELD_OUT in panels:
+        fig.text(free.x0 + free.width / 2, free.y0, NO_KNN_NOTE, ha="center", va="bottom", color=INK2)
     return fig
 
 
@@ -353,7 +381,7 @@ def similarity_figure(similarity):
     pairs, bounds = group_rows(similarity["pairs"], lambda p: (p["a"], p["b"]))
     names = [f"{p['a']}\nand {p['b']}" for p in pairs]
     y = np.arange(len(pairs))
-    fig, (left, right) = plt.subplots(1, 2, figsize=(12, 0.62 * len(pairs) + 1.4), sharey=True)
+    fig, (left, right) = plt.subplots(1, 2, figsize=(WIDTH, 0.62 * len(pairs) + 1.6), sharey=True)
     cka = np.array([p["cka"] for p in pairs])
     errors = np.array([[p["cka"] - p["cka_low"], p["cka_high"] - p["cka"]] for p in pairs]).T
     left.barh(y, cka, 0.45, xerr=errors, color=SLOTS[0], ecolor=INK, error_kw={"lw": 1})
@@ -361,51 +389,89 @@ def similarity_figure(similarity):
     right.barh(y, knn, 0.45, color=SLOTS[0])
     chance = pairs[0]["mutual_knn_chance"]
     right.axvline(chance, color=INK2, lw=1.5, ls=(0, (6, 4)))
-    right.text(chance, 0.5, f" chance {chance:.3f}", fontsize=7.5, color=INK2, va="center")   # between 2 bars
+    right.text(chance, 0.5, f" chance {chance:.3f}", color=INK2, va="center")   # between 2 bars
     for ax, values, ends in ((left, cka, cka + errors[1]), (right, knn, knn)):
         for yy, v, end in zip(y, values, ends):
-            ax.text(end + 0.015, yy, f"{v:.3f}", va="center", fontsize=8, color=INK2)
+            ax.text(end + 0.015, yy, f"{v:.3f}", va="center", color=INK2)
         for bound in bounds:
             ax.axhline(bound - 0.5, color=AXIS, lw=0.8)
-        ax.set_xlim(0, 1.12)
+        ax.set_xlim(0, 1.15)
         ax.grid(True, axis="x")
-    left.set(yticks=y, yticklabels=names, xlabel="linear CKA, 1 = same up to a rotation and a scale (95 % interval)",
+    left.set(yticks=y, yticklabels=names, xlabel="linear CKA (95 % interval)\n1 = same up to a rotation and a scale",
              title="Linear CKA of the latents")
-    right.set(xlabel="share of the 10 nearest windows of other series that both latents give",
+    right.set(xlabel="share of the 10 nearest windows of other series\nthat both latents give",
               title="Mutual kNN alignment")
     left.invert_yaxis()
     fig.tight_layout()
     return fig
 
 
+NO_PATH_MARK = "*"   # the mark of a state with no forecast path in cka_maps.png
+
+
+def short_name(state, latent):
+    """The tick label of a state in cka_maps.png: "latent", the number of a layer or a block, or out_norm. A state with
+    no forecast path (models.NO_FORECAST) gets NO_PATH_MARK."""
+    if state == latent:
+        return "latent"
+    short = state.split(",")[0].replace("layer ", "").replace("block ", "")
+    return short + NO_PATH_MARK if models.NO_FORECAST in state else short
+
+
+# The layout of cka_maps.png in inches: the margins (left, right, top, bottom), the gap between 2 panels, the height of
+# a panel over its width.
+CKA_MARGINS, CKA_GAP, CKA_ASPECT = (0.1, 1.05, 1.35, 0.1), 0.1, 0.8
+
+
 def cka_maps_figure(similarity):
+    """The CKA maps in the upper triangle of a grid of the models: the panel of the row i and the column j holds the map
+    of the model i (y) against the model j (x), each pair of models once, each model with itself on the diagonal. The
+    names of the states (short_name) and of the models go on the top edge for the columns and on the right edge for
+    the rows: the axes share x by column and y by row. The colorbar and the note go in the free lower left corner."""
     maps = {(m["a"], m["b"]): np.array(m["cka"]) for m in similarity["maps"]}
-    short = {name: ["latent" if n in ("h", "out_norm") else n.replace("layer ", "").replace("block ", "")
-                    for n in layers] for name, layers in similarity["layers"].items()}
-    panels = [(a, a) for a in models.MODELS] + analyse.PAIRS
-    columns = len(models.MODELS)
-    rows = -(-len(panels) // columns)
-    fig, axes = plt.subplots(rows, columns, figsize=(3.8 * columns, 3.5 * rows), layout="constrained", squeeze=False)
+    short = {name: [short_name(state, similarity["latent"][name]) for state in states]
+             for name, states in similarity["layers"].items()}
+    n, (left, right, top, bottom) = len(models.MODELS), CKA_MARGINS
+    side = (WIDTH - left - right - CKA_GAP * (n - 1)) / n
+    height = top + bottom + CKA_ASPECT * side * n + CKA_GAP * (n - 1)
+    fig, axes = plt.subplots(n, n, figsize=(WIDTH, height), sharex="col", sharey="row")
+    fig.subplots_adjust(left=left / WIDTH, right=1 - right / WIDTH, top=1 - top / height, bottom=bottom / height,
+                        wspace=CKA_GAP / side, hspace=CKA_GAP / (CKA_ASPECT * side))
     cmap = LinearSegmentedColormap.from_list("blues", BLUES)
-    for ax, (a, b) in zip(axes.flat, panels):
+    for i, j in itertools.product(range(n), range(n)):
+        ax, a, b = axes[i, j], models.MODELS[i], models.MODELS[j]
+        ax.set_visible(j >= i)
+        if j < i:
+            continue
         image = ax.imshow(maps[(a, b)], cmap=cmap, vmin=0, vmax=1, origin="lower", aspect="auto")
-        ax.set_xticks(range(len(short[b])), short[b], fontsize=7.5, rotation=45, ha="right")
-        ax.set_yticks(range(len(short[a])), short[a], fontsize=7.5)
-        ax.set(xlabel=b, ylabel=a)
         ax.spines[["top", "right"]].set_visible(True)
-    for ax in axes.flat[len(panels):]:
-        ax.set_visible(False)
-    fig.colorbar(image, ax=axes, shrink=0.6, label="linear CKA")
-    fig.suptitle("Linear CKA, layer by layer (row 1: each model with itself)", x=0.02, ha="left", fontsize=10)
+        ax.tick_params(length=0, labelbottom=False, labelleft=False, labeltop=i == 0, labelright=j == n - 1)
+    for k, name in enumerate(models.MODELS):   # the titles at one height, over the longest names of states
+        axes[0, k].set_xticks(range(len(short[name])), short[name], rotation=90)
+        axes[0, k].set_title(name, y=1 + 0.8 / (CKA_ASPECT * side))
+        axes[k, n - 1].set_yticks(range(len(short[name])), short[name])
+        axes[k, n - 1].yaxis.set_label_position("right")
+        axes[k, n - 1].set_ylabel(name, rotation=270, va="bottom")
+    corner = axes[n - 1, 0].get_position(), axes[n - 1, 1].get_position()
+    cax = fig.add_axes([corner[0].x0, corner[0].y0 + 0.4 * corner[0].height, corner[1].x1 - corner[0].x0,
+                        0.15 / height])
+    fig.colorbar(image, cax=cax, orientation="horizontal", label="linear CKA")
+    fig.text(corner[0].x0, corner[0].y1 + 0.3 * corner[0].height,
+             f"Row: the model on y, column: the model on x.\n{NO_PATH_MARK} {models.NO_FORECAST}: no forecast reads "
+             f"this state.", color=INK2, va="bottom")
+    fig.suptitle("Linear CKA, state by state (diagonal: each model with itself)", x=0.01, ha="left", y=1 - 0.08 / height,
+                 va="top", fontsize=10)
     return fig
 
 
 ROTATION_MARKS = {"procrustes": ("rotation (orthogonal Procrustes)", SLOTS[0], "o"),
                   "ridge": ("linear map (ridge): the linear reference", INK2, "D"),
                   "null": ("rotation fit on shuffled pairs: the null", AXIS, "X")}
-# The rows of rotation.png: the centered row first, because its null cosine stays near 0 (on the sphere, the null
-# cosine of the Timestral pair is 0.223). The x label of each score, by normalization: no entry hides the panel. The
-# centered R^2 repeats the mean cosine (R^2 = 2 x mean cosine - 1, null -1): only the sphere row shows R^2.
+# The rows of rotation.png: the centered row first, because its null cosine stays near 0 (on the sphere, a latent with a
+# mean far from 0 gives a null cosine above 0). The x label of each score, by normalization: no entry hides the panel.
+# On centered latents, the R^2 of the rotation and of the null is about 2 x mean cosine - 1: their predictions have the
+# norm 1, and the centered targets a mean near 0. The ridge predictions are shorter. Only the sphere row shows R^2:
+# rotation.json keeps the centered R^2 of the 3 maps.
 ROWS = ("centered", "sphere")
 TOP1_LABEL = "top-1: share of windows mapped\nnearest to their own target"
 SCORES = {"cosine": {how: "mean cosine" for how in ROWS}, "top1": {how: TOP1_LABEL for how in ROWS},
@@ -508,11 +574,13 @@ def main(argv=None):
     style()
     out, results = Path(args.out), Path(args.results)
     out.mkdir(parents=True, exist_ok=True)
-    labels, states = analyse.load(Path(args.latents))
-    projections = {name: pca(states[name][:, -1]) for name in models.MODELS}
-    save(pca_figure(projections, labels), out / "pca_dataset.png")
+    data = analyse.load(Path(args.latents))
+    latent = {name: data.latent(name) for name in models.MODELS}
+    projections = {name: pca(z) for name, z in latent.items()}
+    save(pca_figure(projections, data.labels), out / "pca_dataset.png")
     for column in analyse.VIEWS:
-        fig, path = view_figure(projections, states, labels, column), out / f"views_{column.replace('_bin', '')}.png"
+        path = out / f"views_{column.replace('_bin', '')}.png"
+        fig = view_figure(projections, latent, data.labels, column)
         if fig is None:
             print(f"{path.name}: fewer than 2 classes, no figure", flush=True)
         else:
