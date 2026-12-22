@@ -110,7 +110,7 @@ def test_the_held_out_domain_panel_shows_the_mean_and_the_spread_over_the_splits
         std = np.array([seeds["summary"][name][p]["accuracy_std"] for p in plots.PROBE_NAMES])
         np.testing.assert_allclose(widths, mean)
         np.testing.assert_allclose(errors, np.column_stack([mean - std, mean + std]))
-    for name, (_, errors) in bars(panel("dataset:")).items():
+    for name, (_, errors) in bars(panel("dataset (")).items():
         probes = [quality[name]["probes"]["dataset"]["probes"][p] for p in plots.PROBE_NAMES]
         np.testing.assert_allclose(errors, [(p["low"], p["high"]) for p in probes])
     marks = [c for ax in fig.axes for c in ax.collections if c.get_label() == plots.BASELINE_LABEL]
@@ -120,8 +120,10 @@ def test_the_held_out_domain_panel_shows_the_mean_and_the_spread_over_the_splits
     legend = [t.get_text() for leg in fig.legends + [ax.get_legend() for ax in fig.axes if ax.get_legend()]
               for t in leg.get_texts()]
     assert plots.BASELINE_LABEL in legend and set(models.MODELS) <= set(legend)
-    assert "3 splits, 5,000 to 7,000 held-out windows" in panel(analyse.HELD_OUT).get_title(loc="left")
-    assert "the mean over the 3 splits, error bars: the standard deviation" in texts(fig)
+    assert panel(analyse.HELD_OUT).get_title(loc="left") == f"{analyse.HELD_OUT}: mean ± std over 3 splits"
+    info = quality[models.MODELS[0]]["probes"]["dataset"]
+    assert panel("dataset (").get_title(loc="left") == f"dataset ({info['classes']} classes), error bars: 95 % interval"
+    assert "held-out windows" not in texts(fig)   # the counts are in the companion file, not in a note
     plt.close(fig)
 
 
@@ -135,7 +137,7 @@ def test_the_probes_figure_hides_the_held_out_domain_panel_with_no_split_kept(qu
 
 
 def test_the_titles_of_the_probes_figure_do_not_overlap(quality):
-    """The title of the dataset probe names 3 classes that the probe leaves out."""
+    """The 5 panel titles stay inside the figure."""
     fig = plots.probes_figure(quality, held_out_seeds())
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
@@ -147,13 +149,18 @@ def test_the_titles_of_the_probes_figure_do_not_overlap(quality):
     plt.close(fig)
 
 
-def test_the_rotation_figure_gives_the_cosine_and_the_top1_before_r2():
-    """On centered latents, R^2 = 2 × mean cosine - 1: its null is -1."""
+def test_the_rotation_figure_gives_the_centered_row_first_in_4_groups():
+    """The centered row first: its null cosine stays near 0. Its R^2 panel is hidden: on centered latents,
+    R^2 = 2 × mean cosine - 1. The rows go in the 4 groups of plots.pair_group."""
     fig = plots.rotation_figure(result("rotation"), 5)
     rows = np.array(fig.axes).reshape(2, 3)
-    for row in rows:
-        assert [ax.get_xlabel().split()[0] for ax in row] == ["mean", "top-1", "R^2"]
-    assert "2 × mean cosine - 1" in rows[1, 2].get_xlabel() and "null -1" in rows[1, 2].get_xlabel()
+    assert "centered" in rows[0, 0].get_title(loc="left") and "sphere" in rows[1, 0].get_title(loc="left")
+    assert not rows[0, 2].get_visible()
+    assert [ax.get_xlabel().split()[0] for ax in rows[1]] == ["mean", "top-1:", "R^2"]
+    assert rows[0, 1].get_xlabel() == plots.TOP1_LABEL
+    pairs = [t.get_text().split(" -> ") for t in rows[0, 0].get_yticklabels()]
+    groups = [plots.pair_group(a, b) for a, b in pairs]
+    assert groups == sorted(groups) and [groups.count(g) for g in range(4)] == [6, 6, 6, 2]
     legend = [t.get_text() for leg in fig.legends + [ax.get_legend() for ax in fig.axes if ax.get_legend()]
               for t in leg.get_texts()]
     assert legend == [label for label, _, _ in plots.ROTATION_MARKS.values()]
@@ -173,8 +180,9 @@ def test_the_gift_eval_figure_gives_one_panel_for_each_measure_in_the_model_orde
         assert [to_hex(c) for c in points.get_facecolors()] == [plots.MODEL_COLORS[name] for name in models.MODELS]
         assert ax.yaxis_inverted()   # the first model on top, as in the other figures
     assert [t.get_text() for t in fig.axes[0].get_yticklabels()] == list(models.MODELS)
-    assert "trained head" in texts(fig) and "quantiles of the model itself" in texts(fig)
-    assert "Our 4 runs at step 80k, and the published weights of Timestral-5M." in texts(fig)
+    assert "trained head" in texts(fig) and "own quantiles" in texts(fig)   # the 2 groups of GIFT_EVAL_GROUPS
+    assert "context 8,192" in fig.axes[0].get_xlabel()
+    assert [t.get_text() for leg in fig.legends for t in leg.get_texts()] == ["error bars: 95 % interval"]
     plt.close(fig)
 
 

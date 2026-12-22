@@ -10,6 +10,7 @@
   "summary": [
    "Rotation (centered latents, held-out 20 % of the series): between the 3 L_align latents, the mean cosine is 0.653 to 0.689 and the top-1 retrieval 0.813 to 0.869. From an L_align latent to Timestral, our run: cosine 0.471 to 0.481, top-1 0.264 to 0.384. To Timestral-5M, released: cosine 0.359 to 0.364, top-1 0.132 to 0.150. Between the 2 Timestral latents: cosine 0.431, top-1 0.108 to 0.128. The null gives cosine 0.007 or less and top-1 0.0007 or less.",
    "Linear CKA groups the latents the same way: 0.607 to 0.649 between the 3 L_align latents, 0.357 to 0.361 between each of them and Timestral, our run, 0.251 to 0.262 with Timestral-5M, released, and 0.362 between the 2 Timestral latents. Mutual kNN alignment: 0.532 to 0.568, 0.351 to 0.356, 0.196 to 0.198 and 0.211 (chance 0.0008).",
+   "No single quality rank: GIFT-Eval, the probes by series and RankMe order the 5 models differently.",
    "Quality by measure, forecast: Timestral-5M, released has the best GM-MASE at the context of 8,192 values (0.715), then Timestral, our run (0.772), L_align + L_rep (0.780), L_align (0.791), L_align + L_rep 8+8 (0.811). GM-CRPS gives the same order.",
    "Quality by measure, probes on held-out series: Timestral, our run scores the highest on every label (domain, RBF SVM: 0.965) and Timestral-5M, released the lowest (0.840). The LDA views give the same order (domain: 0.895 against 0.742).",
    "Quality by measure, RankMe: L_align 158.9 and L_align + L_rep 154.8 of width 256. At width 192, Timestral-5M, released has the highest RankMe (142.9) and the lowest probe scores by series, and Timestral, our run the lowest RankMe (122.1) and the highest probe scores. RankMe does not rank like the probes or like GIFT-Eval.",
@@ -32,13 +33,15 @@
    "Mutual kNN alignment: the mean share of the 10 nearest windows by cosine that both latents give, candidates from other groups only (Huh and others 2024).",
    "Probes: LDA, logistic regression, linear SVM, RBF SVM, kNN (cosine, k = 10). Each fits the windows of half of the groups and predicts the windows of the other half. Score: balanced accuracy.",
    "Rotation fit: orthogonal Procrustes from one latent to the other on the unit sphere, scored on the held-out 20 % of the series. Ridge: a linear map with an offset, the linear reference. Null: the Procrustes fit on shuffled pairs.",
+   "Top-1 retrieval: the share of windows mapped nearest to their own target. Identical windows share one identity.",
    "Normalizations: sphere (each row at norm 1) and centered (each row minus the mean of the fit rows, then norm 1). A latent of width 192 gets 64 columns of zeros against a latent of width 256.",
+   "Term: the horizon class of a GIFT-Eval configuration, short, medium or long. The 3 terms of a dataset cut the same series at 3 points (limits).",
    "GM-MASE, GM-CRPS: geometric means of MASE and CRPS over the 97 GIFT-Eval configurations, each divided by the value of the seasonal naive."
   ]
  },
  "limits": [
-  "No seed reference: no model has a second training seed. The CKA interval and the rotation standard deviation cover the windows and the splits, not the training seed. Thus no CKA or rotation value, and no difference between them, goes to L_rep, to the encoder size or to the loss. Example: the 2 Timestral models share one loss, and their CKA (0.362) equals the CKA of L_align and Timestral, our run (0.361).",
-  "The term is not the horizon: no latent reads the horizon. The 3 terms of a dataset cut the same series at 3 points, and a short series gives identical windows (bizitobs_application: the short and long windows share their window_id). The term probes (0.59 to 0.83, chance 0.33) and views_term.png show the cut point or the count of the observed values, not the horizon.",
+  "No seed reference: no model has a second training seed. The CKA interval and the rotation standard deviation cover the windows and the splits, not the training seed. Thus a CKA or rotation difference between 2 models does not show the effect of L_rep, of the encoder size or of the loss. Example: the 2 Timestral models use the same loss, and their CKA (0.362) equals the CKA of L_align and Timestral, our run (0.361).",
+  "The term is not the horizon: no latent reads the horizon. The 3 terms of a dataset (short, medium, long) cut the same series at 3 points, and a short series gives identical windows (bizitobs_application: the short and long windows share their window_id). The term probes (0.59 to 0.83, chance 0.33) and views_term.png show the cut point or the count of the observed values, not the horizon.",
   "Rotation scores: read the mean cosine and the top-1 against the null first. On centered latents, R^2 = 2 x mean cosine - 1, thus the null is -1, not 0. On the sphere, R^2 also depends on the mean of the target: from L_align to Timestral, our run it is -0.451, and back -0.109, with the same cosine (0.451). The ridge map minimizes only the squared error: on top-1 it scores below the rotation on the pairs to Timestral-5M, released (example: L_align -> Timestral-5M, released, 0.129 against 0.150).",
   "The domain probe by series reads the dataset: each held-out series comes from a dataset that the fit saw, and the dataset gives the domain. The single split of quality.json on held-out datasets (0.302 to 0.413) is higher than the mean over the 10 random splits (0.242 to 0.311): the 10 splits are the reference.",
   "2 of the 125 probes select C at the top of their grid, thus their scores are lower bounds: L_align + L_rep, frequency, RBF SVM (C 1,000) and Timestral-5M, released, term, logistic regression (C 10). quality.json flags them (C_at_edge).",
@@ -1090,8 +1093,9 @@
  "protocol": {
   "windows": "The 97 configurations of score.py, GIFT-Eval validation split, univariate rows, at most 256 rows for each configuration, seed 0. The window of a row: its last 32,768 values, with the missing rule of Timestral (scripts/samples.py).",
   "extraction": "scripts/extract.py, one GPU, 329 s, peak 883 MiB, code 5bacf1d3. Before the first configuration, 2 proofs of the Timestral states on each Timestral model: largest relative difference 7.7e-07 and 5.0e-06, limit 1e-4 (logs/extract.log). The saves and the SHA-256 of their files: results/meta.json.",
-  "probes": "latent_metrics.probe_scores: half of the groups for the fit, the other half for the score (stratified halves). C search: 3 folds by series on the fit half, grids in results/meta.json. Intervals: a bootstrap of the held-out series, 200 draws, 95 %.",
-  "held_out_datasets": "analyse.py part held_out_seeds: 10 random splits (latent_metrics.random_half_split), for each domain a random half of its datasets held out. On one split, every feature (each latent, the frequency alone) has the same split and the same C-search folds. All 10 splits kept the 7 domains, 3,254 to 8,056 held-out windows, no class dropped.",
+  "probes": "latent_metrics.probe_scores: half of the groups for the fit, the other half for the score (stratified halves). C search: 3 folds by series on the fit half, grids in results/meta.json. Intervals: a bootstrap of the held-out series, 200 draws, 95 %. Held-out windows (quality.json): dataset 6,126, frequency 6,121, domain 6,124, term 3,570 (the 21 datasets with 3 terms). The dataset probe leaves out bizitobs_application, saugeen and us_births.",
+  "views": "PCA axes: the 0.5 to 99.5 percentiles of the windows. LDA: fit on the windows of half of the series, drawn on the windows of the other half. Held-out windows of the LDA views (quality.json): domain 6,124, frequency 6,122, observed values 6,123, term 3,570.",
+  "held_out_datasets": "analyse.py part held_out_seeds: 10 random splits (latent_metrics.random_half_split), for each domain a random half of its datasets held out. On one split, every feature (each latent, the frequency alone) has the same split and the same C-search folds. The frequency alone: the one-hot code of the 10 frequencies, no latent. All 10 splits kept the 7 domains, 3,254 to 8,056 held-out windows, no class dropped.",
   "rotation": "latent_metrics.rotation_fit: 5 seeds, each holds out 20 % of the series. Ridge alpha: 17 values, 3 folds by series on the fit rows. Top-1: identical windows share one identity.",
   "similarity": "linear CKA with a 95 % bootstrap interval over the series (200 draws). Mutual kNN: k = 10, the candidates of a window leave out its group, a set of identical windows takes one place.",
   "parts": {
@@ -1128,11 +1132,11 @@
   "plots/views_frequency.png": "The same panels by frequency, the 10 frequencies in 7 period groups.",
   "plots/views_observed.png": "The same panels by the count of the observed values of the window, 3 ordered bins.",
   "plots/views_term.png": "The same panels by term, on the 7,140 windows of the 21 datasets with 3 terms. The term marks the cut point of the series, not the horizon.",
-  "plots/gift_eval_quality.png": "GM-MASE and GM-CRPS (context 8,192), RankMe and the RBF SVM dataset probe, one dot for each model: the 4 measures give different orders.",
+  "plots/gift_eval_quality.png": "GM-MASE and GM-CRPS (context 8,192), RankMe and the RBF SVM dataset probe, one dot for each model, the rows in the 2 groups of the GIFT-Eval protocol (trained head, own quantiles): the 4 measures give different orders.",
   "plots/probes.png": "The 5 probes for each label on held-out series, and the domain probes on held-out datasets: the mean and standard deviation over the 10 splits, the black mark = the frequency alone.",
   "plots/spectrum.png": "Eigenvalues of the covariance of each latent (log scale) and RankMe after each layer.",
-  "plots/similarity.png": "Linear CKA with its 95 % interval and the mutual kNN alignment for the 10 pairs.",
+  "plots/similarity.png": "Linear CKA with its 95 % interval and the mutual kNN alignment for the 10 pairs, in 4 groups: within the 3 L_align runs, L_align runs and Timestral, our run, L_align runs and Timestral-5M, released, the 2 Timestral models.",
   "plots/cka_maps.png": "Layer x layer linear CKA of each model with itself and of each pair.",
-  "plots/rotation.png": "Mean cosine, top-1 retrieval and R^2 of the rotation, the ridge reference and the null, for each pair in both directions and both normalizations."
+  "plots/rotation.png": "Mean cosine, top-1 retrieval and R^2 of the rotation, the ridge reference and the null, for each pair in both directions and both normalizations (the centered row first, R^2 on the sphere row only), in the same 4 groups as similarity.png."
  }
 }

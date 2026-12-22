@@ -1,41 +1,31 @@
-# A rotation aligns the 3 L_align latents, not the 2 Timestral latents
+# A rotation aligns the latents of the 3 L_align models
 
-The 2 Timestral latents also stay far from each other, and the quality measures give no single rank of the 5 models. The latent of a window: the state of its last context token, on the same 12,243 GIFT-Eval validation windows (our 4 runs at step 80k, and the published Timestral-5M weights).
+It maps them less well onto our Timestral run on the same data, and least well onto Timestral-5M.
 
-![The latent of each model by domain: 2 PCA panels, then an LDA view](plots/views_domain.png)
+![Rotation](plots/rotation.png)
 
-![PCA of each latent by dataset: the datasets of a domain take their own regions](plots/pca_dataset.png)
+![Similarity](plots/similarity.png)
 
-![The latent of each model by frequency group](plots/views_frequency.png)
+![Layer similarity](plots/cka_maps.png)
 
-![The latent of each model by the count of the observed values](plots/views_observed.png)
+## Quality measures
 
-The 3 terms of a dataset cut the same series at 3 points: a term score reads the cut, not the horizon.
+![Quality measures](plots/gift_eval_quality.png)
 
-![The latent of each model by term](plots/views_term.png)
+![Probes](plots/probes.png)
 
-## Quality
+![Spectrum](plots/spectrum.png)
 
-Timestral-5M, released forecasts best and scores lowest on every probe by series. Timestral, our run scores highest on every probe by series. At width 192, Timestral-5M, released has the highest RankMe, and Timestral, our run the lowest.
+## Views
 
-![GIFT-Eval scores next to RankMe and the dataset probe](plots/gift_eval_quality.png)
+![Domain](plots/views_domain.png)
 
-On held-out datasets, each latent stays above the frequency alone on 8 to 10 of the 10 splits, and the 5 models tie.
+![Dataset](plots/pca_dataset.png)
 
-![The probes of each label on held-out series, and the domain probes on held-out datasets](plots/probes.png)
+![Frequency](plots/views_frequency.png)
 
-![Eigenvalues of the covariance of each latent, and RankMe after each layer](plots/spectrum.png)
+![Observed values](plots/views_observed.png)
 
-## Similarity
+![Term](plots/views_term.png)
 
-No model has a second training seed: no difference goes to L_rep, to the encoder size or to the loss. The 2 Timestral models share one loss, with the same CKA as L_align and Timestral, our run.
-
-![Linear CKA and mutual kNN alignment of each pair of latents](plots/similarity.png)
-
-![Layer x layer CKA map of each pair of models](plots/cka_maps.png)
-
-## Rotation
-
-![Mean cosine, top-1 retrieval and R^2 of the rotation, next to the ridge reference and the null](plots/rotation.png)
-
-Tables, limits and protocol: [latent_comparison.json](latent_comparison.json).
+Terms, tables, limits, protocol: [latent_comparison.json](latent_comparison.json).

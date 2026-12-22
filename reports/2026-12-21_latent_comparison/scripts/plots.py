@@ -157,8 +157,8 @@ def pca_figure(projections, labels):
         handles = [Line2D([], [], ls="", marker="o", ms=6, color=c) for c in SLOTS[:len(classes)]]
         axes[row, -1].legend(handles, [f"{c} ({int((values == c).sum())})" for c in classes], loc="center left",
                              bbox_to_anchor=(1.04, 0.5), handletextpad=0.2, borderaxespad=0)
-    fig.suptitle(f"PCA of each latent, colored by dataset (gray: the other windows, axes: the {LIMITS[0]:g} to "
-                 f"{LIMITS[1]:g} percentiles)", x=0.01, y=1 - 0.06 / height, ha="left", va="top", fontsize=10)
+    fig.suptitle("PCA of each latent by dataset (gray: other windows)", x=0.01, y=1 - 0.06 / height, ha="left",
+                 va="top", fontsize=10)
     return fig
 
 
@@ -189,8 +189,7 @@ def class_scatter(ax, points, values, classes, colors, markers):
 
 
 def lda_panel(ax, z, values, groups, view):
-    """The LDA view (latent_metrics.lda_view). With 2 classes, LDA gives 1 discriminant: y is then a random jitter.
-    Returns the count of the held-out windows."""
+    """The LDA view (latent_metrics.lda_view). With 2 classes, LDA gives 1 discriminant: y is then a random jitter."""
     test, points, accuracy = LM.lda_view(z, values, groups)
     second = "LD2"
     if points.shape[1] == 1:
@@ -198,7 +197,6 @@ def lda_panel(ax, z, values, groups, view):
     class_scatter(ax, points, values[test], *view)
     ax.set(xlabel="LD1", ylabel=second)
     ax.set_title(f"LDA: balanced accuracy {accuracy:.0%}")
-    return len(test)
 
 
 def view_figure(projections, states, labels, column):
@@ -217,14 +215,13 @@ def view_figure(projections, states, labels, column):
             ax.set_xlim(limits(scores[:, a])), ax.set_ylim(limits(scores[:, b]))
             ax.set(xlabel=f"PC{a + 1} ({shares[a]:.0%} of the variance)", ylabel=f"PC{b + 1} ({shares[b]:.0%})")
         axes[0, col].set_title(name, fontsize=10)
-        held_out = lda_panel(axes[2, col], states[name][rows, -1], values, groups, view)
+        lda_panel(axes[2, col], states[name][rows, -1], values, groups, view)
     classes, colors, markers = view
     handles = [Line2D([], [], ls="", marker=m, ms=7, color=c) for c, m in zip(colors, markers)]
     fig.legend(handles, [f"{c} ({int((values == c).sum()):,})" for c in classes], loc="outside lower center",
                ncol=min(len(classes), 4))
-    fig.suptitle(f"The latent of each model by {VIEW_TITLES[column]}, {int(rows.sum()):,} windows\n"
-                 f"PCA axes: the {LIMITS[0]:g} to {LIMITS[1]:g} percentiles. LDA: fit on half of the series, drawn on "
-                 f"the {held_out:,} windows of the other half (chance {1 / len(classes):.0%}).", fontsize=10)
+    fig.suptitle(f"Latent of each model by {VIEW_TITLES[column]}: PCA, then LDA (chance {1 / len(classes):.0%})",
+                 fontsize=10)
     return fig
 
 
@@ -239,8 +236,7 @@ def spectrum_figure(quality):
                    label=name)
     left.set(yscale="log", xlabel="eigenvalue index", ylabel="share of the variance",
              title="Eigenvalues of the covariance of each latent")
-    right.set(xlabel="state (1 = after the first layer, last = h or out_norm)", ylabel="RankMe",
-              title="RankMe of each state")
+    right.set(xlabel="layer (last = latent)", ylabel="RankMe", title="RankMe after each layer")
     for ax in (left, right):
         ax.grid(True, axis="y")
         ax.legend()
@@ -267,15 +263,13 @@ def probe_bars(ax, values, errors, chance):
 
 
 def probe_panel(ax, quality, label):
-    """The 5 probes of a label, the bootstrap interval as error bars. The classes that the probe leaves out go on a
-    second line of the title."""
+    """The 5 probes of a label, the bootstrap interval as error bars."""
     rows = {name: [quality[name]["probes"][label]["probes"][p] for p in PROBE_NAMES] for name in models.MODELS}
     info = quality[models.MODELS[0]]["probes"][label]
     probe_bars(ax, {name: [r["accuracy"] for r in rs] for name, rs in rows.items()},
                {name: np.array([[r["accuracy"] - r["low"], r["high"] - r["accuracy"]] for r in rs]).T
                 for name, rs in rows.items()}, info["chance"])
-    dropped = f"\nleft out: {', '.join(info['dropped'])}" if info["dropped"] else ""
-    ax.set_title(f"{label}: {info['classes']} classes, {info['windows']:,} held-out windows{dropped}", loc="left")
+    ax.set_title(f"{label} ({info['classes']} classes), error bars: 95 % interval", loc="left")
 
 
 BASELINE_LABEL = "the same probe on the frequency alone"
@@ -287,24 +281,14 @@ def baseline_marks(ax, accuracy):
     ax.vlines(accuracy, y - 0.45, y + 0.45, color=INK, lw=2.5, label=BASELINE_LABEL, zorder=3)
 
 
-def span(values):
-    """The text of the smallest and the largest of the values, or of their one value."""
-    low, high = min(values), max(values)
-    return f"{low:,}" if low == high else f"{low:,} to {high:,}"
-
-
 def seeds_panel(ax, seeds):
     """The domain probes on held-out datasets over the kept splits of held_out_seeds.json: the mean of each model, the
-    standard deviation as error bars, and the mean of the frequency alone (baseline_marks). The classes that some
-    splits leave out go on a second line of the title."""
+    standard deviation as error bars, and the mean of the frequency alone (baseline_marks)."""
     summary, splits = seeds["summary"], [seeds["fits"][analyse.FREQUENCY][s] for s in seeds["kept_seeds"]]
     statistic = lambda key: {name: [summary[name][p][key] for p in PROBE_NAMES] for name in models.MODELS}
     probe_bars(ax, statistic("accuracy"), statistic("accuracy_std"), np.mean([s["chance"] for s in splits]))
     baseline_marks(ax, [summary[analyse.FREQUENCY][p]["accuracy"] for p in PROBE_NAMES])
-    dropped = sorted(set().union(*(s["dropped"] for s in splits)))
-    ax.set_title(f"{analyse.HELD_OUT}: {span([s['classes'] for s in splits])} classes,\n{len(splits)} splits, "
-                 f"{span([s['windows'] for s in splits])} held-out windows"
-                 + (f"\nleft out on some splits: {', '.join(dropped)}" if dropped else ""), loc="left")
+    ax.set_title(f"{analyse.HELD_OUT}: mean ± std over {len(splits)} splits", loc="left")
 
 
 # The panels of probes.png, row by row: the domain probe on held-out datasets goes below the domain probe by series.
@@ -334,16 +318,7 @@ def probes_figure(quality, seeds):
         for first in [ax for ax in row if ax.get_visible()][:1]:
             first.yaxis.set_tick_params(labelleft=True)
     axes[0, 0].invert_yaxis()   # the axes share y: one inversion
-    note = ["Each probe fits the windows of half of the series and predicts the windows of the other half. C of the "
-            "logistic regression and of the SVMs: a search\nby series on the fit half. Term: the 21 datasets with 3 "
-            "terms. Dashed line: chance. Error bars: the 95 % interval of a bootstrap of the held-out series."]
-    if analyse.HELD_OUT in panels:
-        note.append(f"Domain, held-out datasets: each split holds out half of the datasets of each domain, rounded "
-                    f"down. Bars: the mean over the {len(seeds['kept_seeds'])} splits, error bars: the standard "
-                    "deviation.\nBlack mark: the mean of the same probe on the one-hot code of the 10 frequencies, no "
-                    "latent, on the same splits, with the same C search.")
-    fig.text(0.01, 0.005, "\n".join(note), color=INK2)
-    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    fig.tight_layout()
     handles, names = axes[0, 0].get_legend_handles_labels()
     handles.append(Line2D([], [], color=INK2, lw=1.5, ls=(0, (6, 4))))
     names.append("chance")
@@ -355,8 +330,26 @@ def probes_figure(quality, seeds):
     return fig
 
 
+def pair_group(a, b):
+    """The group of a pair of models, for the rows of similarity.png and rotation.png: the 3 L_align runs among
+    themselves (0), an L_align run and Timestral, our run (1), an L_align run and Timestral-5M, released (2), the 2
+    Timestral models (3)."""
+    timestral = [name for name in (a, b) if name not in models.MODELS[:3]]
+    if len(timestral) == 2:
+        return 3
+    return {models.MODELS[3]: 1, models.MODELS[4]: 2}[timestral[0]] if timestral else 0
+
+
+def group_rows(rows, pair):
+    """(the rows sorted by the group of ``pair(row)``, the first row index of each group after the first): the row
+    order of similarity.png and rotation.png, and the places of the lines between the groups."""
+    ordered = sorted(rows, key=lambda row: pair_group(*pair(row)))
+    groups = [pair_group(*pair(row)) for row in ordered]
+    return ordered, [i for i in range(1, len(ordered)) if groups[i] != groups[i - 1]]
+
+
 def similarity_figure(similarity):
-    pairs = similarity["pairs"]
+    pairs, bounds = group_rows(similarity["pairs"], lambda p: (p["a"], p["b"]))
     names = [f"{p['a']}\nand {p['b']}" for p in pairs]
     y = np.arange(len(pairs))
     fig, (left, right) = plt.subplots(1, 2, figsize=(12, 0.62 * len(pairs) + 1.4), sharey=True)
@@ -371,9 +364,11 @@ def similarity_figure(similarity):
     for ax, values, ends in ((left, cka, cka + errors[1]), (right, knn, knn)):
         for yy, v, end in zip(y, values, ends):
             ax.text(end + 0.015, yy, f"{v:.3f}", va="center", fontsize=8, color=INK2)
+        for bound in bounds:
+            ax.axhline(bound - 0.5, color=AXIS, lw=0.8)
         ax.set_xlim(0, 1.12)
         ax.grid(True, axis="x")
-    left.set(yticks=y, yticklabels=names, xlabel="linear CKA (95 % bootstrap interval over the series)",
+    left.set(yticks=y, yticklabels=names, xlabel="linear CKA, 1 = same up to a rotation and a scale (95 % interval)",
              title="Linear CKA of the latents")
     right.set(xlabel="share of the 10 nearest windows of other series that both latents give",
               title="Mutual kNN alignment")
@@ -384,8 +379,8 @@ def similarity_figure(similarity):
 
 def cka_maps_figure(similarity):
     maps = {(m["a"], m["b"]): np.array(m["cka"]) for m in similarity["maps"]}
-    short = {name: [n.replace("layer ", "").replace("block ", "") for n in layers]
-             for name, layers in similarity["layers"].items()}
+    short = {name: ["latent" if n in ("h", "out_norm") else n.replace("layer ", "").replace("block ", "")
+                    for n in layers] for name, layers in similarity["layers"].items()}
     panels = [(a, a) for a in models.MODELS] + analyse.PAIRS
     columns = len(models.MODELS)
     rows = -(-len(panels) // columns)
@@ -400,62 +395,73 @@ def cka_maps_figure(similarity):
     for ax in axes.flat[len(panels):]:
         ax.set_visible(False)
     fig.colorbar(image, ax=axes, shrink=0.6, label="linear CKA")
-    fig.suptitle("Linear CKA of each pair of states (numbers: the layers, then h or out_norm). Row 1: each model with "
-                 "itself", x=0.02, ha="left", fontsize=10)
+    fig.suptitle("Linear CKA, layer by layer (row 1: each model with itself)", x=0.02, ha="left", fontsize=10)
     return fig
 
 
 ROTATION_MARKS = {"procrustes": ("rotation (orthogonal Procrustes)", SLOTS[0], "o"),
                   "ridge": ("linear map (ridge): the linear reference", INK2, "D"),
                   "null": ("rotation fit on shuffled pairs: the null", AXIS, "X")}
-# The scores of rotation.png in their order, with the x label of each normalization. On centered latents, the targets
-# have a mean near 0: R^2 is then 2 x mean cosine - 1, and the null of R^2 is -1.
-SCORES = {"cosine": ("mean cosine",) * 2, "top1": ("top-1 retrieval accuracy",) * 2,
-          "r2": ("R^2 against the variance of the target", "R^2 = 2 × mean cosine - 1 (null -1)")}
+# The rows of rotation.png: the centered row first, because its null cosine stays near 0 (on the sphere, the null
+# cosine of the Timestral pair is 0.223). The x label of each score, by normalization: no entry hides the panel. The
+# centered R^2 repeats the mean cosine (R^2 = 2 x mean cosine - 1, null -1): only the sphere row shows R^2.
+ROWS = ("centered", "sphere")
+TOP1_LABEL = "top-1: share of windows mapped\nnearest to their own target"
+SCORES = {"cosine": {how: "mean cosine" for how in ROWS}, "top1": {how: TOP1_LABEL for how in ROWS},
+          "r2": {"sphere": "R^2 against the variance of the target"}}
 
 
 def rotation_figure(rotation, seeds):
-    """A row for each normalization, a column for each score of SCORES, a line for each pair in each direction."""
-    fig, axes = plt.subplots(2, len(SCORES), figsize=(WIDTH, 0.29 * len(rotation) + 2.4), sharey=True)
-    for row, how in enumerate(("sphere", "centered")):
-        fits = [f for f in rotation if f["normalization"] == how]
+    """A row for each normalization of ROWS, a column for each score of SCORES, a line for each pair in each direction,
+    the rows in the 4 groups of group_rows."""
+    fig, axes = plt.subplots(len(ROWS), len(SCORES), figsize=(WIDTH, 0.29 * len(rotation) + 2.4), sharey=True)
+    for row, how in enumerate(ROWS):
+        fits, bounds = group_rows([f for f in rotation if f["normalization"] == how],
+                                  lambda f: (f["source"], f["target"]))
         y = np.arange(len(fits))
         for col, (score_name, xlabels) in enumerate(SCORES.items()):
             ax = axes[row, col]
+            if how not in xlabels:
+                ax.set_visible(False)
+                continue
             for i, (fit_name, (label, color, marker)) in enumerate(ROTATION_MARKS.items()):
                 x = [f[fit_name][score_name] for f in fits]
                 err = [f[fit_name][f"{score_name}_std"] for f in fits]
                 ax.errorbar(x, y + (i - 1) * 0.22, xerr=err, ls="", marker=marker, ms=5, color=color, ecolor=color,
                             label=label)
+            for bound in bounds:
+                ax.axhline(bound - 0.5, color=AXIS, lw=0.8)
             ax.grid(True, axis="x")
-            ax.set_xlabel(xlabels[row])
+            ax.set_xlabel(xlabels[how])
             ax.set_yticks(y, [f"{f['source']} -> {f['target']}" for f in fits])
         title = "each latent on the unit sphere" if how == "sphere" else "centered, then the unit sphere"
         axes[row, 0].set_title(f"Normalization: {title}", loc="left")
     axes[0, 0].invert_yaxis()
     handles, names = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles, names, loc="upper center", ncol=len(ROTATION_MARKS))
-    fig.text(0.01, 0.005, f"The held-out 20 % of the series. Marks: the mean over {seeds} splits, error bars: the "
-             "standard deviation. A latent of width 192 gets 64 columns of zeros against a\nlatent of width 256. On "
-             "the unit sphere, R^2 also depends on the mean of the target.", color=INK2)
-    fig.tight_layout(rect=(0, 0.035, 1, 0.975))
+    fig.text(0.01, 0.005, f"Marks: mean over {seeds} splits, error bars: std.", color=INK2)
+    fig.tight_layout(rect=(0, 0.025, 1, 0.975))
     return fig
 
 
 # The panels of gift_eval_quality.png: (title, x label, the value of a model, the text of a value). RankMe: its value
 # and the width of the latent.
 GIFT_EVAL_PANELS = (
-    ("GM-MASE, lower is better", "seasonal naive = 1", lambda s, q: s["gm_mase"], "{:.3f}".format),
-    ("GM-CRPS, lower is better", "seasonal naive = 1", lambda s, q: s["gm_crps"], "{:.3f}".format),
+    ("GM-MASE, lower is better", "seasonal naive = 1, context 8,192", lambda s, q: s["gm_mase"], "{:.3f}".format),
+    ("GM-CRPS, lower is better", "seasonal naive = 1, context 8,192", lambda s, q: s["gm_crps"], "{:.3f}".format),
     ("RankMe of the latent", "effective rank", lambda s, q: q["rankme"], None),
     ("RBF SVM probe of the dataset", "balanced accuracy, held-out series",
      lambda s, q: q["probes"]["dataset"]["probes"]["rbf_svm"]["accuracy"], "{:.2f}".format),
 )
+# The rows of gift_eval_quality.png in the 2 groups of the GIFT-Eval protocol (gift_eval_scores.json): the 3 cf runs
+# score with a trained head on the frozen backbone, the 2 Timestral models with their own quantiles.
+GIFT_EVAL_GROUPS = (("trained head", models.MODELS[:3]), ("own quantiles", models.MODELS[3:]))
 
 
 def gift_eval_figure(scores, quality):
-    """One panel for each measure of GIFT_EVAL_PANELS, one dot for each model. ``scores``: the context_8192 part of
-    gift_eval_scores.json. The probe has its bootstrap interval. The value of each dot goes on its right."""
+    """One panel for each measure of GIFT_EVAL_PANELS, one dot for each model, the rows in the 2 groups of
+    GIFT_EVAL_GROUPS. ``scores``: the context_8192 part of gift_eval_scores.json. The probe has its bootstrap interval.
+    The value of each dot goes on its right."""
     n = len(models.MODELS)
     fig, axes = plt.subplots(1, len(GIFT_EVAL_PANELS), figsize=(WIDTH, 3.5), sharey=True)
     for ax, (title, xlabel, value, text) in zip(axes, GIFT_EVAL_PANELS):
@@ -464,9 +470,11 @@ def gift_eval_figure(scores, quality):
         if ax is axes[-1]:
             probes = [quality[name]["probes"]["dataset"]["probes"]["rbf_svm"] for name in models.MODELS]
             starts, ends = np.array([p["low"] for p in probes]), np.array([p["high"] for p in probes])
-            ax.errorbar(x, np.arange(n), xerr=[x - starts, ends - x], fmt="none", ecolor=INK2, elinewidth=1)
+            ax.errorbar(x, np.arange(n), xerr=[x - starts, ends - x], fmt="none", ecolor=INK2, elinewidth=1,
+                        label="error bars: 95 % interval")
         ax.scatter(x, np.arange(n), s=64, c=[MODEL_COLORS[name] for name in models.MODELS], edgecolors="white",
                    linewidths=1.5, zorder=3)
+        ax.axhline(len(GIFT_EVAL_GROUPS[0][1]) - 0.5, color=AXIS, lw=0.8)
         span = ends.max() - starts.min()
         for i, name in enumerate(models.MODELS):
             label = text(x[i]) if text else f"{x[i]:.0f} of {quality[name]['width']}"
@@ -476,11 +484,13 @@ def gift_eval_figure(scores, quality):
         ax.grid(True, axis="x")
     axes[0].set_yticklabels(models.MODELS)
     axes[0].invert_yaxis()   # the axes share y: one inversion
-    fig.text(0.01, 0.01, "GIFT-Eval: 97 configurations, context 8,192 values. Our 4 runs at step 80k, and the "
-             "published weights of Timestral-5M.\nL_align, L_align + L_rep and L_align + L_rep 8+8: a trained head on "
-             "the frozen latent. The 2 Timestral models: the quantiles of the model itself.\nRankMe and the probe: the "
-             "latents of this report. Error bars: the 95 % bootstrap interval.", color=INK2)
-    fig.tight_layout(rect=(0, 0.13, 1, 1))
+    fig.legend(loc="upper right")
+    fig.tight_layout(rect=(0.035, 0, 1, 0.93))
+    first = 0
+    for name, group in GIFT_EVAL_GROUPS:   # the name of a group, rotated at the left of its rows
+        middle = fig.transFigure.inverted().transform(axes[0].transData.transform((0, first + (len(group) - 1) / 2)))
+        fig.text(0.012, middle[1], name, rotation=90, ha="left", va="center", color=INK2)
+        first += len(group)
     return fig
 
 
