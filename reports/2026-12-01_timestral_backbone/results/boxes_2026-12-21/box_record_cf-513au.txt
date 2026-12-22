@@ -32,3 +32,18 @@ cf-513au (vast 67185863, offer 53202661, machine 13828, 2x RTX 5090, 32,607 MiB 
              peak 7,170 MiB. A [S64] head does not fit beside it: 7,170 + 24,834 = 32,004 MiB, above 31 GB. logs/HOLD_gpu0 keeps
              the dispatcher off GPU 0 while the trainer runs.
   20:36:20   [S128] 1k check PASS (each AdamW state finite, forecast_query moves from 0).
+  21:11:35   [S64] 80k head end (6.72 steps/s). 21:1x: logs/HOLD_gpu0 replaced by logs/SCORES_ONLY_gpu0: GPU 0 takes scores beside the
+             trainer (a [S64] score peaks at 1,960 MiB, mean GPU use 53 %; the trainer goes from 10.8 to about 8 steps/s while a
+             score runs), GPU 1 takes the heads first (jobs_au.sh v2).
+  21:20:34   [S128] 10k head on GPU 1: 5.09 steps/s, peak 26,046 MiB (ended 22:08:19).
+  21:29:16   [S64] 80k COMPLETE: GM-MASE/GM-CRPS 0.8909/0.6024 (32,768), 0.8910/0.6014 (8,192), 0.9523/0.6504 (1,024).
+  21:3x      the order of the orchestrator: the order of head_claims/README.md ([E] and [E+Lrep] first, then [C] + L_rep, then [S64]
+             and [S128], then blue and orange). The dispatcher restarted with that order (kill by PID).
+  22:08:52   [E+Lrep] 60k head on GPU 1 (the shared queue; owner cf-513as told): 2.41 steps/s, peak 28,760 MiB.
+  22:19-22:26  cf-513ar takes [S64] 20k and [S128] 20k from the shared queue.
+  22:47:50   [S128] 10k COMPLETE: 0.9332/0.6352 (32,768), 0.9251/0.6311 (8,192), 0.9598/0.6498 (1,024).
+  22:50:55   [S128] ends at step 80,000 (exit code 0; median 10.87 steps/s). 22:51:24: the 80k pair and the 2 _final files in S3.
+             22:52:25: logs/SCORES_ONLY_gpu0 removed (free_gpu0_au.sh). 22:55: the losses CSV and the logs in S3 (ETag = md5).
+  22:53:36   [S128] 80k head on GPU 0: 5.72 steps/s, peak 26,044 MiB.
+  22:5x      the consolidation order (the user 22:51 UTC, through the orchestrator): finish the running stops ([S128] 80k and
+             [E+Lrep] 60k), no new head (logs/SCORES_ONLY_gpu0 and gpu1), then "cf-513au has no job".

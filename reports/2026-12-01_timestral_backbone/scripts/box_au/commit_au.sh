@@ -22,7 +22,8 @@ cd "$R"
 paths=("$P/scripts/box_au")
 for r in $RUNS; do
   for f in "$P/results/$r"/stop_*k.md "$P/results/$r"/scores.csv "$P/results/$r"/eval "$P/results/$r"/heads "$P/results/$r"/logs_cf-513au_*k \
-           "$P/results/$r"/start_record.txt "$P/results/$r"/run_folder_cf-513au "$P/results/$r"/end_record.txt; do
+           "$P/results/$r"/start_record.txt "$P/results/$r"/run_folder_cf-513au "$P/results/$r"/end_record.txt \
+           "$P/results/$r"/logs_box "$P/results/$r"/"$r"_losses.csv.gz "$P/results/$r"/s3_complete_check.txt; do
     [ -e "$f" ] && paths+=("$f")
   done
 done

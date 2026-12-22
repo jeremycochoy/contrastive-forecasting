@@ -4,9 +4,9 @@ The decodes: the Timestral decode for all runs; [S64] and [S128] with train_head
 
 | Context | [S64] at 80k | run C (width 256, 8 heads of 32, 6 + 6 layers, no sphere) at 80k | [S128] at 80k |
 |---|---|---|---|
-| 32,768 | 0.8909 / 0.6024 | 0.7849 / 0.5464 | n/a |
-| 8,192 | 0.8910 / 0.6014 | 0.7915 / 0.5512 | n/a |
-| 1,024 | 0.9523 / 0.6504 | 0.8540 / 0.5916 | n/a |
+| 32,768 | 0.8909 / 0.6024 | 0.7849 / 0.5464 | 0.8443 / 0.5784 |
+| 8,192 | 0.8910 / 0.6014 | 0.7915 / 0.5512 | 0.8409 / 0.5763 |
+| 1,024 | 0.9523 / 0.6504 | 0.8540 / 0.5916 | 0.8928 / 0.6135 |
 
 [S64] minus the reference at the same context. Noise thresholds: 0.0186 GM-MASE, 0.0105 GM-CRPS.
 
@@ -14,10 +14,16 @@ The decodes: the Timestral decode for all runs; [S64] and [S128] with train_head
 |---|---|---|---|---|---|---|
 | 32,768 | run C at 80k | GM-MASE | 0.8909 | 0.7849 | +0.1060 | worse |
 | 32,768 | run C at 80k | GM-CRPS | 0.6024 | 0.5464 | +0.0560 | worse |
+| 32,768 | [S128] at 80k | GM-MASE | 0.8909 | 0.8443 | +0.0466 | worse |
+| 32,768 | [S128] at 80k | GM-CRPS | 0.6024 | 0.5784 | +0.0240 | worse |
 | 8,192 | run C at 80k | GM-MASE | 0.8910 | 0.7915 | +0.0995 | worse |
 | 8,192 | run C at 80k | GM-CRPS | 0.6014 | 0.5512 | +0.0502 | worse |
+| 8,192 | [S128] at 80k | GM-MASE | 0.8910 | 0.8409 | +0.0501 | worse |
+| 8,192 | [S128] at 80k | GM-CRPS | 0.6014 | 0.5763 | +0.0251 | worse |
 | 1,024 | run C at 80k | GM-MASE | 0.9523 | 0.8540 | +0.0983 | worse |
 | 1,024 | run C at 80k | GM-CRPS | 0.6504 | 0.5916 | +0.0588 | worse |
+| 1,024 | [S128] at 80k | GM-MASE | 0.9523 | 0.8928 | +0.0595 | worse |
+| 1,024 | [S128] at 80k | GM-CRPS | 0.6504 | 0.6135 | +0.0369 | worse |
 
 The terms (GM-MASE / GM-CRPS):
 
@@ -29,5 +35,8 @@ The terms (GM-MASE / GM-CRPS):
 | run C at 80k, 32,768 | 0.7915 / 0.5944 | 0.7685 / 0.4951 | 0.7846 / 0.4836 |
 | run C at 80k, 8,192 | 0.7915 / 0.5943 | 0.7802 / 0.5033 | 0.8027 / 0.4957 |
 | run C at 80k, 1,024 | 0.8067 / 0.6079 | 0.9116 / 0.5823 | 0.9291 / 0.5597 |
+| [S128] at 80k, 32,768 | 0.8425 / 0.6266 | 0.8362 / 0.5264 | 0.8574 / 0.5155 |
+| [S128] at 80k, 8,192 | 0.8381 / 0.6243 | 0.8315 / 0.5231 | 0.8577 / 0.5150 |
+| [S128] at 80k, 1,024 | 0.8539 / 0.6397 | 0.9376 / 0.5917 | 0.9554 / 0.5701 |
 
-The full-context GM-MASE / GM-CRPS of the other scored stops of [S64]: 10k 1.0282 / 0.7015.
+The full-context GM-MASE / GM-CRPS of the other scored stops of [S64]: 10k 1.0282 / 0.7015, 20k 0.9436 / 0.6499, 40k 0.8899 / 0.6049, 60k 0.8981 / 0.6054.
