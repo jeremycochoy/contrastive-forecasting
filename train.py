@@ -211,13 +211,14 @@ def parse_args(argv=None):
     p.add_argument("--device", default="cuda")
     p.add_argument("--compile", choices=("true", "false"),
                    help="--arch timestral on a GPU: torch.compile of each layer, with the numbers of the layers to the "
-                        "bf16 rounding (default: true with --dropout 0, else false). The first step compiles for about "
-                        "1 minute")
+                        "bf16 rounding (default: true, also with --dropout). The first step compiles for about 1 "
+                        "minute")
     p.add_argument("--kernels", choices=("fused", "torch"), default="fused",
                    help="the series negatives, the sums of SIGReg and the time attention of --arch timestral: fused (the "
                         "kernels of kernels.py on a GPU) or torch (the code of loss.py and "
-                        "scaled_dot_product_attention). DropKey, dropout and a head size other than 16, 24, 32, 64 or "
-                        "128 run the attention of torch")
+                        "scaled_dot_product_attention). DropKey and a head size other than 16, 24, 32, 64 or 128 run "
+                        "the attention of torch. --dropout runs the attention of torch at a head size other than 24 or "
+                        "32")
     p.add_argument("--run-name", default="run")
     p.add_argument("--save-dir", default="checkpoints")
     p.add_argument("--save-every", type=int, default=5000)
@@ -265,9 +266,9 @@ def parse_args(argv=None):
     # The rules of the values that are not observed (M.MISSING_RULES): those of Timestral for a new run of the
     # Timestral backbone. A --resume keeps the rules of its save (main).
     a.missing = "timestral" if a.arch == "timestral" else "zeros"
-    if a.compile == "true" and (a.arch != "timestral" or a.dropout > 0):
-        p.error("--compile true needs --arch timestral and --dropout 0: the compiled layers draw other dropout masks")
-    a.compile = a.arch == "timestral" and a.dropout == 0 if a.compile is None else a.compile == "true"
+    if a.compile == "true" and a.arch != "timestral":
+        p.error("--compile true needs --arch timestral")
+    a.compile = a.arch == "timestral" if a.compile is None else a.compile == "true"
     if a.mix != "paper" and a.triplets:
         p.error("--triplets needs --mix paper")
     if a.mix != "timestral" and (a.composite_ratio or a.crossfade_ratio):
@@ -815,8 +816,8 @@ def build(args, device):
     if args.teacher:
         model.make_teacher()
     model.to(device)
-    if args.arch == "timestral" and args.kernels == "fused" and args.dropout == 0:
-        model.fused = kernels.attention_available(device, args.width // args.heads)
+    if args.arch == "timestral" and args.kernels == "fused":
+        model.fused = kernels.attention_available(device, args.width // args.heads, args.dropout)
     if args.compile and device.type == "cuda":
         M.compile_layers(model)
     groups = {}

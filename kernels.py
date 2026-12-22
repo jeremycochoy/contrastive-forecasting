@@ -17,7 +17,8 @@ products of series_lse. They also keep the memory of a step small.
   cf#513 on, and 32: 8 heads at width 256) run one program for a tile of tokens and a group of heads (_heads_fwd): the
   intervals, the key loop and the kept keys serve all the heads of the group. The head size 64 (8 heads at width 512)
   runs its own kernels (_head64_fwd): one program for a tile of tokens and one head, and its warps share 2D tiles of
-  64 values.
+  64 values. The kernels of all heads also have the dropout of the weights, with the mask of a counter-based random
+  number (_heads_keep): the backward draws the mask of the forward again.
 
 The kernels need a CUDA tensor and Triton. On the CPU, the torch code runs.
 """
@@ -412,7 +413,8 @@ if triton is not None:
     # has DP values in the registers: D values, then DP - D lanes at 0 that read no memory. The scores are in base 2
     # (score x log2(e), the scale c), thus exp2 gives each weight, and LSE holds the log in base 2 of the sum of the
     # weights. With EDGES, a tile of keys that each token of the tile reads (most tiles of a causal mask) skips the
-    # mask of the kept keys.
+    # mask of the kept keys. With DROP, the dropout drops weights at random (_heads_keep): the forward and the 2
+    # backward kernels draw the same mask from the seed SEED.
 
     @triton.jit
     def _heads_at(token, h0, H: tl.constexpr, G: tl.constexpr):
@@ -439,10 +441,25 @@ if triton is not None:
         return ((j[None, :] >= lo[:, None]) & (j[None, :] < hi[:, None]))[None, :, :]
 
     @triton.jit
-    def _heads_fwd(Q, K, V, START, FIRST, C_END, O, LSE, c, skip, S, NONE: tl.constexpr, H: tl.constexpr,
-                   D: tl.constexpr, DP: tl.constexpr, G: tl.constexpr, BM: tl.constexpr, BN: tl.constexpr,
-                   EDGES: tl.constexpr):
-        """_attn_fwd for the G heads of program axis 2: BM tokens i of row n."""
+    def _heads_keep(seed, n, h0, i, j0, threshold, H: tl.constexpr, G: tl.constexpr, BN: tl.constexpr):
+        """[G, tokens, BN]: the weights that the dropout keeps, for the G heads h0 .. h0 + G - 1 of row n, the tokens i
+        and the keys j0 .. j0 + BN - 1, j0 a multiple of 8. The Philox call of (the group of 8 keys, the token, the row
+        and the head) gives 4 random numbers of 32 bits, thus 8 halves of 16 bits: key j gets half j % 2 of number
+        2 ((j // 2) % 2) + (j // 4) % 2. A weight is kept when its half is below ``threshold``. The mask does not
+        depend on the tiles of a kernel."""
+        group = j0 // 8 + tl.arange(0, BN // 8)
+        head = (n * H + h0 + tl.arange(0, G))[:, None, None]
+        r0, r1, r2, r3 = tl.philox(seed, group[None, None, :], i[None, :, None], head, 0)
+        r = tl.reshape(tl.join(tl.join(r0, r1), tl.join(r2, r3)), [G, i.shape[0], BN // 2])
+        return tl.reshape(tl.join(r & 0xFFFF, r >> 16), [G, i.shape[0], BN]) < threshold
+
+    @triton.jit
+    def _heads_fwd(Q, K, V, START, FIRST, C_END, O, LSE, c, skip, S, SEED, threshold, inv_keep, NONE: tl.constexpr,
+                   H: tl.constexpr, D: tl.constexpr, DP: tl.constexpr, G: tl.constexpr, BM: tl.constexpr,
+                   BN: tl.constexpr, EDGES: tl.constexpr, DROP: tl.constexpr):
+        """_attn_fwd for the G heads of program axis 2: BM tokens i of row n. With DROP, the sums z of the softmax
+        add all the weights, and the output adds the kept weights only, times ``inv_keep``. The key tiles then start
+        at a multiple of 8 (_heads_keep)."""
         n, h0 = tl.program_id(1), tl.program_id(2) * G
         rows = tl.program_id(0) * BM + tl.arange(0, BM)
         i, ok = skip + rows, rows < S - skip
@@ -451,10 +468,13 @@ if triton is not None:
         m = tl.full([G, BM], NONE, tl.float32)
         z = tl.zeros([G, BM], tl.float32)
         o = tl.zeros([G, BM, DP], tl.float32)
+        if DROP:
+            seed = tl.load(SEED)
         for own in tl.static_range(2):
             lo, hi = _interval(START, FIRST, C_END, n, i, ok, S, own)
             lo_max, hi_min = tl.max(lo), tl.min(hi)
-            for j0 in range(tl.min(lo), tl.max(hi), BN):
+            j_from = tl.min(lo) // 8 * 8 if DROP else tl.min(lo)
+            for j0 in range(j_from, tl.max(hi), BN):
                 j = j0 + tl.arange(0, BN)
                 key = _heads_at(n * S + j, h0, H, G)
                 k, v = _heads_tile(K, key, j < S, D, DP), _heads_tile(V, key, j < S, D, DP)
@@ -465,16 +485,22 @@ if triton is not None:
                 alpha = tl.exp2(m - m_new)
                 p = tl.exp2(s - m_new[:, :, None])
                 z = z * alpha + tl.sum(p, 2)
+                if DROP:
+                    p = tl.where(_heads_keep(seed, n, h0, i, j0, threshold, H, G, BN), p, 0.0)
                 o = o * alpha[:, :, None] + tl.dot(p.to(v.dtype), v, out_dtype=tl.float32, input_precision="ieee")
                 m = m_new
         tl.store(LSE + at, m + tl.log2(z), mask=ok[None, :])
-        _heads_store(O, at, ok, o / z[:, :, None], D, DP)
+        if DROP:
+            _heads_store(O, at, ok, o * (inv_keep / z)[:, :, None], D, DP)
+        else:
+            _heads_store(O, at, ok, o / z[:, :, None], D, DP)
 
     @triton.jit
-    def _heads_dq(Q, K, V, START, FIRST, C_END, O, LSE, DO, DELTA, DQ, scale, c, skip, S, H: tl.constexpr,
-                  D: tl.constexpr, DP: tl.constexpr, G: tl.constexpr, BM: tl.constexpr, BN: tl.constexpr,
-                  EDGES: tl.constexpr):
-        """_attn_dq for the G heads of program axis 2."""
+    def _heads_dq(Q, K, V, START, FIRST, C_END, O, LSE, DO, DELTA, DQ, scale, c, skip, S, SEED, threshold, inv_keep,
+                  H: tl.constexpr, D: tl.constexpr, DP: tl.constexpr, G: tl.constexpr, BM: tl.constexpr,
+                  BN: tl.constexpr, EDGES: tl.constexpr, DROP: tl.constexpr):
+        """_attn_dq for the G heads of program axis 2. With DROP, the gradient of a weight is that of its kept value:
+        the product of the gradient of the output and of the value of its key, times ``inv_keep``, or 0."""
         n, h0 = tl.program_id(1), tl.program_id(2) * G
         rows = tl.program_id(0) * BM + tl.arange(0, BM)
         i, ok = skip + rows, rows < S - skip
@@ -484,10 +510,13 @@ if triton is not None:
         tl.store(DELTA + at, delta, mask=ok[None, :])
         lse = tl.load(LSE + at, mask=ok[None, :], other=0.0)
         dq = tl.zeros([G, BM, DP], tl.float32)
+        if DROP:
+            seed = tl.load(SEED)
         for own in tl.static_range(2):
             lo, hi = _interval(START, FIRST, C_END, n, i, ok, S, own)
             lo_max, hi_min = tl.max(lo), tl.min(hi)
-            for j0 in range(tl.min(lo), tl.max(hi), BN):
+            j_from = tl.min(lo) // 8 * 8 if DROP else tl.min(lo)
+            for j0 in range(j_from, tl.max(hi), BN):
                 j = j0 + tl.arange(0, BN)
                 key = _heads_at(n * S + j, h0, H, G)
                 k, v = _heads_tile(K, key, j < S, D, DP), _heads_tile(V, key, j < S, D, DP)
@@ -496,20 +525,25 @@ if triton is not None:
                 if (j0 < lo_max) | (j0 + BN > hi_min) | (not EDGES):
                     p = tl.where(_kept(j, lo, hi), p, 0.0)
                 dp = tl.dot(do, tl.permute(v, (0, 2, 1)), out_dtype=tl.float32, input_precision="ieee")
+                if DROP:
+                    dp = tl.where(_heads_keep(seed, n, h0, i, j0, threshold, H, G, BN), dp * inv_keep, 0.0)
                 ds = p * (dp - delta[:, :, None])
                 dq += tl.dot(ds.to(k.dtype), k, out_dtype=tl.float32, input_precision="ieee")
         _heads_store(DQ, at, ok, dq * scale, D, DP)
 
     @triton.jit
-    def _heads_dkdv(Q, K, V, START, FIRST, C_END, REACH, LSE, DO, DELTA, DK, DV, scale, c, skip, T, S,
-                    H: tl.constexpr, D: tl.constexpr, DP: tl.constexpr, G: tl.constexpr, BM: tl.constexpr,
-                    BN: tl.constexpr, EDGES: tl.constexpr):
-        """_attn_dkdv for the G heads of program axis 2: BN keys j of row n."""
+    def _heads_dkdv(Q, K, V, START, FIRST, C_END, REACH, LSE, DO, DELTA, DK, DV, scale, c, skip, T, S, SEED,
+                    threshold, inv_keep, H: tl.constexpr, D: tl.constexpr, DP: tl.constexpr, G: tl.constexpr,
+                    BM: tl.constexpr, BN: tl.constexpr, EDGES: tl.constexpr, DROP: tl.constexpr):
+        """_attn_dkdv for the G heads of program axis 2: BN keys j of row n. With DROP, dV adds the kept weights only,
+        and the gradient of a weight is that of _heads_dq."""
         n, h0, j0 = tl.program_id(1), tl.program_id(2) * G, tl.program_id(0) * BN
         j = j0 + tl.arange(0, BN)
         ok, key = j < S, _heads_at(n * S + j, h0, H, G)
         k, v = _heads_tile(K, key, ok, D, DP), _heads_tile(V, key, ok, D, DP)
         dk, dv = tl.zeros([G, BN, DP], tl.float32), tl.zeros([G, BN, DP], tl.float32)
+        if DROP:
+            seed = tl.load(SEED)
         padding = j0 + BN <= tl.load(FIRST + n)
         context_end = tl.where(padding, j0 + BN, tl.where(j0 + BN <= T, T, S))
         for own in tl.static_range(2):
@@ -532,11 +566,17 @@ if triton is not None:
                 if (j0 < tl.max(lo)) | (j0 + BN > tl.min(hi)) | (not EDGES):
                     p = tl.where(_kept(j, lo, hi), p, 0.0)
                 dp = tl.dot(do, tl.permute(v, (0, 2, 1)), out_dtype=tl.float32, input_precision="ieee")
+                kept_p = p
+                if DROP:
+                    keep = _heads_keep(seed, n, h0, i, j0, threshold, H, G, BN)
+                    kept_p = tl.where(keep, p, 0.0)
+                    dp = tl.where(keep, dp * inv_keep, 0.0)
                 ds = p * (dp - delta[:, :, None])
                 dk += tl.dot(tl.permute(ds.to(q.dtype), (0, 2, 1)), q, out_dtype=tl.float32, input_precision="ieee")
-                dv += tl.dot(tl.permute(p.to(q.dtype), (0, 2, 1)), do, out_dtype=tl.float32, input_precision="ieee")
+                dv += tl.dot(tl.permute(kept_p.to(q.dtype), (0, 2, 1)), do, out_dtype=tl.float32,
+                             input_precision="ieee")
         _heads_store(DK, key, ok, dk * scale, D, DP)
-        _heads_store(DV, key, ok, dv, D, DP)
+        _heads_store(DV, key, ok, dv * inv_keep if DROP else dv, D, DP)
 
     # The kernels of the head size 64. A program holds one head of its tokens or keys in 2D tiles [tokens, 64], and
     # all its warps share the tiles of that head. The scores are in base 2, and the mask of the kept keys is on the
@@ -686,12 +726,43 @@ HEAD64_DKDV = (32, 32, 4, 2)
 HEAD64_FLOAT32 = (32, 32, 4, 1)
 HEADS_EDGES = True    # the mask of the kept keys on the edge tiles only (False: on each tile, for a benchmark)
 LOG2E = 1.4426950408889634
+DROPOUT_LEVELS = 2 ** 16   # the dropout compares a random number of 16 bits with keep_threshold
 
 
-def attention_available(device, head):
+def attention_available(device, head, dropout=0.0):
     """True when `attention` can run: a GPU, Triton, and a head size of its kernels: 16 or 128 (_attn_fwd), one of
-    HEADS_SIZES (_heads_fwd), or 64 (_head64_fwd)."""
-    return triton is not None and (device.type == "cuda" or INTERPRET) and head in {16, 32, 64, 128, *HEADS_SIZES}
+    HEADS_SIZES (_heads_fwd), or 64 (_head64_fwd). Only the kernels of all heads (HEADS_SIZES) have a dropout."""
+    sizes = set(HEADS_SIZES) if dropout else {16, 32, 64, 128, *HEADS_SIZES}
+    return triton is not None and (device.type == "cuda" or INTERPRET) and head in sizes
+
+
+def keep_threshold(p):
+    """The dropout p keeps a weight when its random number of 16 bits is below this threshold: (1 - p) 2^16,
+    rounded."""
+    threshold = round((1 - p) * DROPOUT_LEVELS)
+    if not 0 <= p < 1 or threshold == 0:
+        raise ValueError(f"kernels.attention: a dropout from 0 to 1 - 2^-17, not {p}")
+    return threshold
+
+
+def keep_probability(p):
+    """The probability that the dropout p keeps a weight: 1 - p rounded to a multiple of 2^-16. The kernels divide
+    each kept weight by it, thus the mean of the output does not change."""
+    return keep_threshold(p) / DROPOUT_LEVELS
+
+
+def dropout_seed(device):
+    """A seed of the dropout of `attention`: an int64 tensor of 1 value from the generator of the device, as the
+    dropout of torch. Thus a resume, which sets the state of the generator, draws the same seeds again."""
+    return torch.randint(torch.iinfo(torch.int64).max, (1,), device=device)
+
+
+def dropout_arguments(p, seed, other):
+    """(SEED, threshold, inv_keep, DROP) of a kernel of all heads for the dropout p. With no dropout, SEED is the
+    tensor ``other``, which the kernel does not read."""
+    if not p:
+        return other, 0, 1.0, False
+    return seed, keep_threshold(p), 1 / keep_probability(p), True
 
 
 def heads_grid(count, tile, N, H, G):
@@ -701,42 +772,73 @@ def heads_grid(count, tile, N, H, G):
     return (triton.cdiv(count, tile), N, H // G), G
 
 
-def heads_forward(q, k, v, start, first, c_end, scale, config=None):
+def heads_forward(q, k, v, start, first, c_end, scale, config=None, dropout=0.0, seed=None):
     """(o, lse) of attention_op with the kernel of all heads (_heads_fwd): lse in base 2. q [N, R, H, D], k and v
-    [N, S, H, D], D one of HEADS_SIZES. ``config``: (BM, BN, G, num_warps, num_stages), None: HEADS_FWD."""
+    [N, S, H, D], D one of HEADS_SIZES. ``config``: (BM, BN, G, num_warps, num_stages), None: HEADS_FWD. ``dropout``:
+    the dropout of the weights, with the int64 ``seed`` [1] (dropout_seed)."""
     (N, R, H, D), S = q.shape, k.shape[1]
     BM, BN, G, warps, stages = config or HEADS_FWD
     grid, G = heads_grid(R, BM, N, H, G)
     o, lse = torch.empty((N, R, H, D), device=q.device, dtype=q.dtype), torch.empty((N, R, H), device=q.device)
+    *drop, DROP = dropout_arguments(dropout, seed, lse)
     _heads_fwd[grid](q.contiguous(), k.contiguous(), v.contiguous(), start, first, c_end, o, lse, scale * LOG2E, S - R,
-                     S, NONE=NONE, H=H, D=D, DP=HEADS_DP, G=G, BM=BM, BN=BN, EDGES=HEADS_EDGES, num_warps=warps,
-                     num_stages=stages)
+                     S, *drop, NONE=NONE, H=H, D=D, DP=HEADS_DP, G=G, BM=BM, BN=BN, EDGES=HEADS_EDGES, DROP=DROP,
+                     num_warps=warps, num_stages=stages)
     return o, lse
 
 
-def heads_dq(q, k, v, start, first, c_end, o, lse, do, scale, config=None):
+def heads_dq(q, k, v, start, first, c_end, o, lse, do, scale, config=None, dropout=0.0, seed=None):
     """(dq, delta) of the backward of heads_forward (_heads_dq), on contiguous tensors. delta [N, R, H]: the product of
-    the output of a token and of its gradient. ``config``: as in heads_forward, None: HEADS_DQ."""
+    the output of a token and of its gradient. ``config``: as in heads_forward, None: HEADS_DQ. ``dropout`` and
+    ``seed``: those of the forward."""
     (N, R, H, D), S = q.shape, k.shape[1]
     BM, BN, G, warps, stages = config or HEADS_DQ
     grid, G = heads_grid(R, BM, N, H, G)
     dq, delta = torch.empty_like(q), torch.empty_like(lse)
-    _heads_dq[grid](q, k, v, start, first, c_end, o, lse, do, delta, dq, scale, scale * LOG2E, S - R, S, H=H, D=D,
-                    DP=HEADS_DP, G=G, BM=BM, BN=BN, EDGES=HEADS_EDGES, num_warps=warps, num_stages=stages)
+    *drop, DROP = dropout_arguments(dropout, seed, lse)
+    _heads_dq[grid](q, k, v, start, first, c_end, o, lse, do, delta, dq, scale, scale * LOG2E, S - R, S, *drop, H=H,
+                    D=D, DP=HEADS_DP, G=G, BM=BM, BN=BN, EDGES=HEADS_EDGES, DROP=DROP, num_warps=warps,
+                    num_stages=stages)
     return dq, delta
 
 
-def heads_dkdv(q, k, v, start, first, c_end, reach, lse, do, delta, n_ctx, scale, config=None):
+def heads_dkdv(q, k, v, start, first, c_end, reach, lse, do, delta, n_ctx, scale, config=None, dropout=0.0,
+               seed=None):
     """(dk, dv) of the backward of heads_forward (_heads_dkdv), on contiguous tensors. ``config``: as in
-    heads_forward, None: HEADS_DKDV."""
+    heads_forward, None: HEADS_DKDV. ``dropout`` and ``seed``: those of the forward."""
     (N, R, H, D), S = q.shape, k.shape[1]
     BM, BN, G, warps, stages = config or HEADS_DKDV
     grid, G = heads_grid(S, BN, N, H, G)
     dk, dv = torch.empty_like(k), torch.empty_like(v)
+    *drop, DROP = dropout_arguments(dropout, seed, lse)
     _heads_dkdv[grid](q, k, v, start, first, c_end, reach, lse, do, delta, dk, dv, scale, scale * LOG2E, S - R, n_ctx,
-                      S, H=H, D=D, DP=HEADS_DP, G=G, BM=BM, BN=BN, EDGES=HEADS_EDGES, num_warps=warps,
-                      num_stages=stages)
+                      S, *drop, H=H, D=D, DP=HEADS_DP, G=G, BM=BM, BN=BN, EDGES=HEADS_EDGES, DROP=DROP,
+                      num_warps=warps, num_stages=stages)
     return dk, dv
+
+
+if triton is not None:
+    @triton.jit
+    def _heads_keep_mask(SEED, KEEP, threshold, R, S, H: tl.constexpr, G: tl.constexpr, BM: tl.constexpr,
+                         BN: tl.constexpr):
+        """KEEP [N, R, H, S]: the mask of _heads_keep on BM tokens and BN keys of the G heads of program axis 2."""
+        n, h0, tiles = tl.program_id(1), tl.program_id(2) * G, tl.cdiv(S, BN)
+        rows = (tl.program_id(0) // tiles) * BM + tl.arange(0, BM)
+        j0 = (tl.program_id(0) % tiles) * BN
+        j = j0 + tl.arange(0, BN)
+        keep = _heads_keep(tl.load(SEED), n, h0, S - R + rows, j0, threshold, H, G, BN)
+        place = ((n * R + rows)[None, :, None] * H + h0 + tl.arange(0, G)[:, None, None]) * S + j[None, None, :]
+        tl.store(KEEP + place, keep.to(tl.int8), mask=(rows < R)[None, :, None] & (j < S)[None, None, :])
+
+
+def attention_keep(seed, N, R, H, S, p):
+    """[N, R, H, S] bool: the weights that the dropout p of `attention` keeps with this seed, for the R tokens S - R
+    .. S - 1 of q and the S keys of N rows of H heads, also the keys that the time mask drops."""
+    keep = torch.empty((N, R, H, S), dtype=torch.int8, device=seed.device)
+    G, BM, BN = math.gcd(H, 4), 32, 32
+    _heads_keep_mask[(triton.cdiv(R, BM) * triton.cdiv(S, BN), N, H // G)](seed, keep, keep_threshold(p), R, S, H=H,
+                                                                          G=G, BM=BM, BN=BN)
+    return keep.bool()
 
 
 def head64_config(config, dtype):
@@ -783,15 +885,18 @@ def head64_dkdv(q, k, v, start, first, c_end, reach, lse, do, delta, n_ctx, scal
 
 @torch.library.custom_op("contrastive_forecasting::attention", mutates_args=())
 def attention_op(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, start: torch.Tensor, first: torch.Tensor,
-                 c_end: torch.Tensor, reach: torch.Tensor, n_ctx: int, scale: float
-                 ) -> tuple[torch.Tensor, torch.Tensor]:
+                 c_end: torch.Tensor, reach: torch.Tensor, n_ctx: int, scale: float, dropout: float = 0.0,
+                 seed: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor]:
     """(the output of `attention`, the log of the sum of the weights of each token and head: in base 2 at the head
     sizes HEADS_SIZES and 64). One operation for torch.compile, with the operation attention_backward for its
-    gradient."""
+    gradient. ``dropout`` with ``seed``: the dropout of the weights, at the head sizes HEADS_SIZES only."""
+    if dropout and q.shape[-1] not in HEADS_SIZES:
+        raise ValueError(f"kernels.attention: the dropout needs a head size of {HEADS_SIZES}, not head size "
+                         f"{q.shape[-1]}")
     if q.shape[-1] == 64:
         return head64_forward(q, k, v, start, first, c_end, scale)
     if q.shape[-1] in HEADS_SIZES:
-        return heads_forward(q, k, v, start, first, c_end, scale)
+        return heads_forward(q, k, v, start, first, c_end, scale, dropout=dropout, seed=seed)
     (N, R, H, D), S = q.shape, k.shape[1]
     o, lse = torch.empty((N, R, H, D), device=q.device, dtype=q.dtype), torch.empty((N, R, H), device=q.device)
     (BM, BN), _ = attention_tiles(q)
@@ -803,17 +908,20 @@ def attention_op(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, start: torch
 @torch.library.custom_op("contrastive_forecasting::attention_backward", mutates_args=())
 def attention_backward_op(do: torch.Tensor, q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, start: torch.Tensor,
                           first: torch.Tensor, c_end: torch.Tensor, reach: torch.Tensor, o: torch.Tensor,
-                          lse: torch.Tensor, n_ctx: int, scale: float
+                          lse: torch.Tensor, n_ctx: int, scale: float, dropout: float = 0.0,
+                          seed: torch.Tensor | None = None
                           ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-    """The gradients of q, k and v from the gradient `do` of the output."""
+    """The gradients of q, k and v from the gradient `do` of the output. The dropout draws the mask of the forward
+    again from its seed."""
     if q.shape[-1] == 64:
         q, k, v, o, do = (t.contiguous() for t in (q, k, v, o, do))
         dq, delta = head64_dq(q, k, v, start, first, c_end, o, lse, do, scale)
         return (dq, *head64_dkdv(q, k, v, start, first, c_end, reach, lse, do, delta, n_ctx, scale))
     if q.shape[-1] in HEADS_SIZES:
         q, k, v, o, do = (t.contiguous() for t in (q, k, v, o, do))
-        dq, delta = heads_dq(q, k, v, start, first, c_end, o, lse, do, scale)
-        return (dq, *heads_dkdv(q, k, v, start, first, c_end, reach, lse, do, delta, n_ctx, scale))
+        dq, delta = heads_dq(q, k, v, start, first, c_end, o, lse, do, scale, dropout=dropout, seed=seed)
+        return (dq, *heads_dkdv(q, k, v, start, first, c_end, reach, lse, do, delta, n_ctx, scale, dropout=dropout,
+                                seed=seed))
     (N, R, H, D), S = q.shape, k.shape[1]
     q, k, v, o, do = (t.contiguous() for t in (q, k, v, o, do))
     dq, dk, dv, delta = torch.empty_like(q), torch.empty_like(k), torch.empty_like(v), torch.empty_like(lse)
@@ -837,19 +945,29 @@ def _(do, q, k, v, *rest):
 
 
 def _attention_setup(ctx, inputs, output):
-    *tensors, ctx.n_ctx, ctx.scale = inputs
-    ctx.save_for_backward(*tensors, *output)
+    *tensors, ctx.n_ctx, ctx.scale, ctx.dropout, seed = inputs
+    ctx.save_for_backward(*tensors, *output, seed)
 
 
 def _attention_backward(ctx, do, _):
-    return (*attention_backward_op(do, *ctx.saved_tensors, ctx.n_ctx, ctx.scale), *[None] * 6)
+    *tensors, seed = ctx.saved_tensors
+    return (*attention_backward_op(do, *tensors, ctx.n_ctx, ctx.scale, ctx.dropout, seed), *[None] * 8)
 
 
 attention_op.register_autograd(_attention_backward, setup_context=_attention_setup)
 
 
-def attention(q, k, v, start, first, c_end, reach, n_ctx, scale=None):
+def attention(q, k, v, start, first, c_end, reach, n_ctx, scale=None, dropout=0.0, seed=None):
     """scaled_dot_product_attention with a time mask in the form of timestral_blocks.Intervals (start, first, c_end,
     reach, n_ctx). k and v [N, S, H, D]: the S tokens. q [N, R, H, D]: the last R of them. -> [N, R, H, D]. The kernels
-    read the kept keys only: one half of the context stream, and 1/4 of the 2 streams of the forecaster."""
-    return attention_op(q, k, v, start, first, c_end, reach, n_ctx, q.shape[-1] ** -0.5 if scale is None else scale)[0]
+    read the kept keys only: one half of the context stream, and 1/4 of the 2 streams of the forecaster.
+
+    ``dropout``: the dropout of the weights after the softmax, as dropout_p of scaled_dot_product_attention, at the
+    head sizes HEADS_SIZES. The sums of the softmax add all the weights. The kernels keep a weight with the
+    probability keep_probability(dropout) and divide it by this probability. A counter-based random number of the
+    weight gives the mask: Philox of ``seed`` and of the place of the weight (_heads_keep), as in FlashAttention. Thus
+    the backward kernels draw the mask of the forward again. ``seed`` None: dropout_seed draws one."""
+    if dropout and seed is None:
+        seed = dropout_seed(q.device)
+    scale = q.shape[-1] ** -0.5 if scale is None else scale
+    return attention_op(q, k, v, start, first, c_end, reach, n_ctx, scale, dropout, seed)[0]

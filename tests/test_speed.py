@@ -10,6 +10,7 @@ terms and the count of the paper draw. The forward and the backward make no sync
 A compiled layer changes the numbers less than the bf16 rounding, and a compiled head changes them less than the TF32
 rounding of the head.
 """
+import csv
 import math
 import re
 import sys
@@ -183,12 +184,114 @@ def test_the_memory_budget_needs_its_setting_of_torch(monkeypatch):
     M.compile_layers(model, frozen=True)
 
 
-def test_compile_needs_no_dropout():
+def test_the_timestral_backbone_compiles_also_with_dropout():
+    """--arch timestral compiles by default, also with --dropout. Our backbone does not compile."""
     assert train.parse_args(SMALL).compile is True
-    assert train.parse_args(SMALL + ["--dropout", "0.1"]).compile is False
+    assert train.parse_args(SMALL + ["--dropout", "0.1"]).compile is True
+    assert train.parse_args(SMALL + ["--dropout", "0.1", "--compile", "true"]).compile is True
+    assert train.parse_args(SMALL + ["--dropout", "0.1", "--compile", "false"]).compile is False
     assert train.parse_args(["--arch", "ours"]).compile is False
     with pytest.raises(SystemExit):
-        train.parse_args(SMALL + ["--dropout", "0.1", "--compile", "true"])
+        train.parse_args(["--arch", "ours", "--compile", "true"])
+
+
+def test_the_compiled_layers_with_dropout_keep_all_the_values_for_their_backward(monkeypatch):
+    """With dropout, the compiled layers of a training have no memory budget (1.0): they keep each value for their
+    backward and compute no dropout mask again. A frozen backbone sets no memory budget."""
+    monkeypatch.setattr(TB.TimestralLayer, "compile", lambda self, **k: None)      # the CPU compiles nothing
+    monkeypatch.setattr(torch._functorch.config, "activation_memory_budget", 0.3)
+    model = M.build_backbone(arch="timestral", width=32, heads=2, encoder_layers=1, forecaster_layers=1, dropout=0.1)
+    M.compile_layers(model, frozen=True)
+    assert torch._functorch.config.activation_memory_budget == 0.3
+    M.compile_layers(model)
+    assert torch._functorch.config.activation_memory_budget == 1.0 and not model.checkpointing
+
+
+def layer_inputs(N=3, T=64, width=64, heads=2, seed=0):
+    """(x [N, T, width], the Intervals of the context mask with left padding in row 0, cos, sin) of a layer."""
+    g = torch.Generator().manual_seed(seed)
+    pad = torch.zeros(N, T, dtype=torch.bool)
+    pad[0, :20] = True
+    iv = TB.intervals(TB.key_validity(pad).cuda())
+    cos, sin = TB.Rotary(width // heads).cuda().tables(torch.arange(T, device="cuda"))
+    return torch.randn(N, T, width, generator=g).cuda(), iv, cos, sin
+
+
+@GPU
+def test_a_compiled_layer_with_dropout_gives_the_gradient_of_its_own_forward():
+    """A compiled layer in training, with dropout 0.1 in the fused attention (2 heads of 32), in the feed-forward net
+    and after each branch, in float32: the gradient along a random direction is the finite difference of the forward
+    with the same draws (the generator of the GPU at the same state). torch 2.9 with a memory budget below 1.0 draws
+    the masks of a recomputed dropout again in the backward: the gradient of a layer of this test then moves by
+    about 4 %."""
+    torch.manual_seed(0)
+    layer = TB.TimestralLayer(64, 2, dropout=0.1, dtype="fp32").cuda().train()
+    model = torch.nn.ModuleList([layer])
+    M.compile_layers(model)
+    x, iv, cos, sin = layer_inputs()
+    w, direction = torch.randn_like(x), torch.randn_like(x)
+
+    def f(x):
+        torch.cuda.manual_seed(5)
+        return (layer(x, iv, cos, sin) * w).double().sum()
+    x0 = x.clone().requires_grad_(True)
+    f(x0).backward()
+    slope = float((x0.grad.double() * direction).sum())
+    eps = 1e-2
+    with torch.no_grad():
+        difference = float((f(x + eps * direction) - f(x - eps * direction)) / (2 * eps))
+    assert abs(slope - difference) < 1e-3 * abs(difference)
+
+
+def dropout_spy(monkeypatch):
+    """[the dropout of each call of kernels.heads_forward]: the forward kernel of the attention at 2 heads of 32. The
+    custom operation of the attention calls it also in a compiled layer."""
+    calls, forward = [], M.kernels.heads_forward
+    monkeypatch.setattr(M.kernels, "heads_forward", lambda *a, **k: calls.append(k["dropout"]) or forward(*a, **k))
+    return calls
+
+
+@GPU
+def test_a_compiled_step_with_dropout_runs_the_fused_attention_and_repeats_with_the_same_seeds(float32_products,
+                                                                                             monkeypatch):
+    """A compiled step with --dropout 0.1 (2 heads of 32) runs the time attention of the student with the dropout of the
+    fused kernels, and that of the teacher with no dropout. The same seeds give the same loss and the same
+    gradients."""
+    monkeypatch.setattr(L, "KERNELS", "fused")
+    calls = dropout_spy(monkeypatch)
+    args = train.parse_args(SMALL + ["--dropout", "0.1"])
+    torch.manual_seed(0)
+    model, _ = train.build(args, torch.device("cuda"))
+    x, ids = batch("cuda")
+    out = []
+    for _ in range(2):
+        model.zero_grad(set_to_none=True)
+        torch.manual_seed(1)
+        torch.cuda.manual_seed_all(1)
+        loss, _, _ = train.latent_objective(model.train(), train.sign_flip(x), ids, ids, None, None, args)
+        loss.backward()
+        out.append((loss.item(), torch.cat([p.grad.flatten() for p in model.parameters() if p.grad is not None])))
+    assert out[0][0] == out[1][0] and torch.equal(out[0][1], out[1][1]) and math.isfinite(out[0][0])
+    assert set(calls) == {0.0, 0.1}
+
+
+@GPU
+def test_a_save_of_the_eager_dropout_path_resumes_on_the_fused_kernels(tmp_path, capsys, monkeypatch):
+    """The code f2c21236 trains --dropout 0.1 with the attention of torch and no compile. A save of this path (here
+    --kernels torch --compile false) resumes with the flags of the run: the compiled layers and the dropout of the
+    fused attention. The run continues from the step of the save, with its GPU generator, and its loss is finite."""
+    run = SMALL + ("--dropout 0.1 --arma-ratio 0.25 --composite-ratio 0.375 --crossfade-ratio 0.375 --steps 4 "
+                   "--warmup 1 --save-at 2 --save-every 1000 --log-every 1 --run-name d").split()
+    train.main(run + ["--kernels", "torch", "--compile", "false", "--save-dir", str(tmp_path / "eager")])
+    capsys.readouterr()
+    calls = dropout_spy(monkeypatch)
+    train.main(run + ["--save-dir", str(tmp_path / "fused"), "--resume", str(tmp_path / "eager" / "d_0k.pth")])
+    out = capsys.readouterr().out
+    assert "at step 2" in out and "the GPU generator continues from the save" in out
+    assert 0.1 in calls and (tmp_path / "fused" / "d_final.pth").exists()
+    with open(tmp_path / "fused" / "d_losses.csv") as f:
+        rows = list(csv.DictReader(f))
+    assert [int(row["step"]) for row in rows] == [3, 4] and all(math.isfinite(float(row["loss"])) for row in rows)
 
 
 @GPU

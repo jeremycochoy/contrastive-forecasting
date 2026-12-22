@@ -912,19 +912,22 @@ class TimestralBackbone(Backbone):
 # A private setting of torch (torch._functorch.config.activation_memory_budget): measure the memory and the time of a
 # step again after an update of torch. With 1.0 (no limit), a step of 256 rows of 8,192 values does not fit in 32 GB.
 MEMORY_BUDGET = 0.5
+# The budget of the layers with dropout: no limit. With a budget below 1.0, torch 2.9 can compute the random draws of a
+# dropout again in the backward, and the backward then reads other masks than the forward (the gradient of a layer
+# moved by about 4 % in tests/test_speed.py).
+DROPOUT_MEMORY_BUDGET = 1.0
 
 
 def compile_layers(model, frozen=False):
     """torch.compile of each Timestral layer of the model (TB.TimestralLayer), for a GPU: the many small kernels of a
     layer fuse into few kernels. The numbers of a layer change less than its bf16 rounding. The first call of each
     kind of pass compiles it: about 1 minute for a run. Call it after make_teacher: a copy of a compiled layer runs
-    the original layer. The compiled layers draw other dropout masks, thus a model in training needs dropout 0. It
-    also has no gradient checkpoint: a compiled layer keeps the values for its backward in MEMORY_BUDGET of the memory
-    that they take by default, and computes the others again. ``frozen``: the model only runs in eval mode (a head),
-    with no dropout. One graph for each size of a pass."""
+    the original layer. The compiled layers draw other dropout masks than the eager layers. A model in training has
+    no gradient checkpoint: a compiled layer keeps the values for its backward in MEMORY_BUDGET of the memory that
+    they take by default, and computes the others again. With dropout, it keeps all of them
+    (DROPOUT_MEMORY_BUDGET). ``frozen``: the model only runs in eval mode (a head), with no dropout. One graph for
+    each size of a pass."""
     layers = [m for m in model.modules() if isinstance(m, TB.TimestralLayer)]
-    if not frozen and any(layer.p > 0 for layer in layers):
-        raise ValueError("the compiled layers need dropout 0: they draw other dropout masks than the eager layers")
     if not frozen and not hasattr(torch._functorch.config, "activation_memory_budget"):
         raise RuntimeError(f"torch {torch.__version__} has no setting "
                            "torch._functorch.config.activation_memory_budget: the compiled layers of a training need "
@@ -933,7 +936,9 @@ def compile_layers(model, frozen=False):
     # attention, and the passes of a head. The default limit of 8 would run the next kinds without compile.
     torch._dynamo.config.recompile_limit = max(torch._dynamo.config.recompile_limit, 64)
     if not frozen:
-        torch._functorch.config.activation_memory_budget, model.checkpointing = MEMORY_BUDGET, False
+        dropout = any(layer.p > 0 for layer in layers)
+        torch._functorch.config.activation_memory_budget = DROPOUT_MEMORY_BUDGET if dropout else MEMORY_BUDGET
+        model.checkpointing = False
     for layer in layers:
         layer.compile(dynamic=False)
     return model
