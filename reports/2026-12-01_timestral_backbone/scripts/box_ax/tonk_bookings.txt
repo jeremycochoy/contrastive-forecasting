@@ -8,3 +8,4 @@ cf-513ax GPU 5: did:key:z6MkCTEyEsVFRYnQnysjRfFT431Ve79p3pLtg1gL7zYmCPMm (30,000
 cf-513ax GPU 6: did:key:z6MkbVG2yjJPEnk2fjUh6vBNuBP7duzEXVBFEenrZJdqL9G (30,000 MiB, booked)
 cf-513ax GPU 7: did:key:z6Mk9tmCxpo8zpPsvqQ9kCqGRFCy8AUuQPHwNg2SPQFKhnMA (30,000 MiB, booked)
 2026-12-22T13:40:11Z Tonk: machine running; GPU 0-7 running (rows 0 1 2 3 4 8 9 11 trainers, PIDs 131497 131519 131508 135725 136793 137936 131530 139225)
+2026-12-22T21:30:14Z Tonk: GPUs 0-5 and 7 = heads and scores of the shared queue (the trainers of rows 0-4, 8, 11 ended at 80k); GPU 6 = row 9 trainer (PID 131530)
