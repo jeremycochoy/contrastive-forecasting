@@ -223,16 +223,16 @@ def test_losses(loss, monkeypatch):
     assert rel(g1, g0) < 3e-3
 
 
-def time_masks(N, T, queries):
+def time_masks(N, T, queries, K=9):
     """(mask, intervals) of N rows of T patches with left padding, the last one of padding only: the context mask, or the
-    mask of the 2 streams with random forecast blocks of 1 to 9 patches. Row 1 has no padding."""
+    mask of the 2 streams with random forecast blocks of 1 to K patches. Row 1 has no padding."""
     g = torch.Generator().manual_seed(2)
     pad = torch.arange(T)[None] < torch.randint(0, T, (N, 1), generator=g)
     pad[1], pad[-1] = False, True
     valid = TB.key_validity(pad)
     if not queries:
         return TB.context_mask(valid).to(DEVICE), TB.intervals(valid.to(DEVICE))
-    anchor, active = TB.sample_blocks(TB.first_real(pad) + 1, T, 9, g)
+    anchor, active = TB.sample_blocks(TB.first_real(pad) + 1, T, K, g)
     active = TB.reading_queries(anchor, active, valid)
     return TB.dhf_mask(anchor, active, valid).to(DEVICE), TB.intervals(*(t.to(DEVICE) for t in (valid, anchor, active)))
 
@@ -371,6 +371,43 @@ def test_attention_with_dropout(streams, heads, head):
         assert rel(a, b) < 5e-6
     for a, b, c in zip(run(True, HALF), run(False, HALF), exact):
         assert rel(a, c) < 1.5 * rel(b, c)
+
+
+def dropout_reference_by_head(qkv, weight, mask, skip, keep, p):
+    """[the output, the gradients of q, k and v] of dropout_reference, with ``weight`` the gradient of the output. One
+    row and one head at a time: at 4,096 tokens, the weights of 3 rows of 8 heads take 1.5 GiB in float32."""
+    out = [torch.empty_like(t) for t in (weight, *qkv)]
+    for n in range(weight.shape[0]):
+        for h in range(weight.shape[2]):
+            q, k, v = (t[n:n + 1, :, h:h + 1].clone().requires_grad_(True) for t in qkv)
+            o = dropout_reference(q, k, v, mask[n:n + 1], skip, keep[n:n + 1, :, h:h + 1], p)
+            grads = torch.autograd.grad(o, (q, k, v), weight[n:n + 1, :, h:h + 1])
+            for target, value in zip(out, (o.detach(), *grads)):
+                target[n:n + 1, :, h:h + 1] = value
+    return out
+
+
+@pytest.mark.parametrize("streams", ["context", "two", "queries only"])
+def test_attention_dropout_at_the_shapes_of_the_run(streams):
+    """test_attention_with_dropout in float32 at the shapes of the dropout run: 8 heads of 32 (width 256), 2,048
+    patches (window 32,768, patch 16), forecast blocks of 1 to 64 patches, and dropout 0.1. The longest block has 64
+    patches (Intervals.reach): a dK/dV program of the query keys then reads 3 tiles of 32 query tokens, against 2 with
+    blocks of 1 to 9 patches. The interpreter of Triton runs 144 patches, with the same longest block."""
+    T, p, seed = 144 if kernels.INTERPRET else 2048, 0.1, seed_of(2026)
+    mask, iv = time_masks(3, T, streams != "context", K=64)
+    assert int(iv.reach) == (1 if streams == "context" else 64)
+    skip = T if streams == "queries only" else 0
+    N, S = mask.shape[0], mask.shape[-1]
+    g = torch.Generator().manual_seed(4)
+    qkv = [torch.randn(N, S, 8, 32, generator=g).to(DEVICE) for _ in range(3)]
+    qkv[0] = qkv[0][:, skip:]
+    weight = torch.randn(N, S - skip, 8, 32, generator=g).to(DEVICE)
+    q, k, v = (t.clone().requires_grad_(True) for t in qkv)
+    out = kernels.attention(q, k, v, *iv, None, p, seed)
+    fused = [out.detach(), *torch.autograd.grad(out, (q, k, v), weight)]
+    keep = kernels.attention_keep(seed, N, S - skip, 8, S, p)
+    for a, b in zip(fused, dropout_reference_by_head(qkv, weight, mask, skip, keep, p)):
+        assert rel(a, b) < 5e-6
 
 
 @pytest.mark.parametrize("p", [0.1, 0.5])

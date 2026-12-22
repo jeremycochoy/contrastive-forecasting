@@ -221,7 +221,7 @@ def layer_inputs(N=3, T=64, width=64, heads=2, seed=0):
 
 @GPU
 @pytest.mark.parametrize("variate", [False, True])
-def test_a_compiled_layer_with_dropout_gives_the_gradient_of_its_own_forward(variate):
+def test_a_compiled_layer_with_dropout_gives_the_gradient_of_its_own_forward(variate, float32_products):
     """A compiled layer in training, with dropout 0.1 in the fused attention (2 heads of 32), in the feed-forward net,
     after each branch and, with ``variate``, in the variate attention of torch, in float32: the gradient along a
     random direction is the finite difference of the forward with the same draws (the generator of the GPU at the
