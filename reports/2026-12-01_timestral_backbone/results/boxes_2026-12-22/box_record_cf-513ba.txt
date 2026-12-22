@@ -1,0 +1,64 @@
+cf#513, 2026-12-22 (UTC): the box cf-513ba of run_ablation_brief.md: the ablations of L_align (reference [E+Lrep]) and of the
+contrastive loss (reference blue with the sphere), one shared queue (ablation_claims/) for 3 boxes (cf-513ax, cf-513az, cf-513ba).
+The runner scripts: scripts/box_ba/ (the tools of scripts/box_ax/ with the box, the port, the label and the folder of cf-513ba).
+
+cf-513ba (vast 67321925, offer 63417543, 8x RTX 5090, 32,607 MiB each, Ontario)
+  The offer: 6.014 USD/h (the instance: 5.6547 USD/h), disk 1,300 GB, 224 CPUs (quota 215), 282 GB RAM, driver 595.91.07,
+  torch 2.9.1+cu130. The orchestrator rented it at 12:28 UTC. The credit of the account (shared): 408.76 USD at 12:34 UTC.
+  The same public IP as cf-513ax (another host behind the same NAT).
+  12:35      first_steps_ba.sh: the SSH key, the first check, the token of the other account (experiments/hf_token.txt) in
+             /root/.cf513_hf_token (mode 600, root, md5 = the elisa file, never printed). No Hub gate: cf-513ax (its Hub copy)
+             and cf-513aw (2 Hub trainers) use the same account, and the data of cf-513ba comes from cf-513ax.
+  12:35-12:37  setup_ba.sh: gcc, the GIFT-Eval seed (173 files), setup_base_box.sh (pip, gift-eval, the GIFT-Eval data md5 match,
+             imports), the check folder /workspace/stage2_check, no Hugging Face token in a login shell, the HF cache or
+             /workspace/cf513.
+  12:35:09   code_f2c21236 (one tar stream from $CF/code_f2c21236): md5 of the tree MATCH (867b1101...).
+  12:36      the local network from cf-513ax to cf-513ba (ssh, aes128-gcm, 4,000 MB of zeros, no disk read): 700 MB/s with 1
+             stream, 696 MB/s with 4 streams. Thus no Hub copy on cf-513ba (the row of the box table: from cf-513ax over the
+             local network; the Hub only if the local network is slow).
+  12:38:29   the copy of GiftEvalPretrain (revision 6830b624) to /workspace/gift: rsync from cf-513ax (box/copy_from_ax.sh), an
+             ssh key of cf-513ba in authorized_keys of cf-513ax (its runner agreed; the key removed at 13:3x UTC).
+  12:40      the orchestrator agreed to rsync during the Hub copy of cf-513ax, with 4 conditions: (1) only complete files
+             (hf download moves a file to its final path only when it is complete; .cache excluded); (2) the last pass after
+             the READY of cf-513ax; (3) check_local_copy --sha256 PASS on cf-513ba before a trainer reads the copy; (4) if the
+             rsync slows the Hub copy of cf-513ax by more than about 20 %, a pause until that copy ends. copy_from_ax.sh v2
+             (12:41) and v3 (12:51: a file COPY_SYNCED after the pass that follows the end of the cf-513ax copy, and the count
+             of the files that the last pass changes).
+  12:41-12:48  the GPU tests of f2c21236 on the 8 GPUs at the same time (pytest 9.0.1 in a separate venv): test_kernels.py 102
+             passed, test_speed.py 12 passed, test_timestral_blocks.py 31 passed on each GPU.
+  12:44      Tonk: the machine cf-513ba (state setup) and the bookings of the 8 GPUs (30,000 MiB each).
+  12:43-12:59  condition (4), test 1 (the Xet copy of cf-513ax; 2 cycles of 4 min with no rsync pass, then 4 min with passes;
+             the per-minute rate of the copy log of cf-513ax, received bytes): OFF 221, 250, 190, 142, 151, 128 MB/s (mean
+             180), ON 143, 211, 146, 183 MB/s (mean 171), ON/OFF 0.95. The Xet rate fell from about 220 to 140 MB/s also with
+             no pass. (pace_ba.sh v1 read no OFF minute: cf-513ax wrote its copy log again at 12:57. The values above come from
+             copy_gift_xet.log of cf-513ax.)
+  12:57      cf-513ax changed its copy from Xet to HTTP (16 workers).
+  13:01-13:19  condition (4), test 2 (the HTTP copy): OFF 288, 296, 301, 296, 293, 297 MB/s (mean 295), ON 305, 305, 300, 304,
+             303, 302 MB/s (mean 303), ON/OFF 1.03. No pause.
+  13:26:03   the end of the cf-513ax copy (925 GB). 13:26:53 the pass after its end (COPY_SYNCED).
+  13:27:55   the early check on cf-513ba (during the check of cf-513ax): check_local_copy.py --sha256: 6,370 of 6,370 files of
+             the index (924.4 GB) with the size and the sha256 of the Hub (3.2 min, 4,820 MB/s with 16 workers); the first 3
+             batches of the head stream of the local copy = the Hub stream.
+  13:29:19   cf-513ax READY. 13:29:41 the last pass (condition 2): 0 files changed. 6,676 files on both boxes. (The byte sum of
+             that line used awk "%d", which caps at 2147483647: it compared the file count only. The sha256 check above is the
+             check of the content.) The copy: 925 GB, 12:38 to 13:30, no Hub read on cf-513ba.
+  13:31:19   READY (logs/READY_cf-513ba): condition (3) holds, because the checked files are the final files.
+  13:31-13:33  the smoke tests of the 19 rows (20 steps, batch 64, the local copy; args_check_ba.py PASS for the 19 rows):
+             17 PASS. Rows 6 (--patch-embedding gru) and 10 (--dropout 0.1): CUDA out of memory (31 GiB in use of 31.4 GiB),
+             the same on cf-513ax: not started (the orchestrator told).
+  13:33:56   jobs_ba.sh claimed 8 trainers in the order of the tables (cf-513ax had rows 0, 1, 2, 3, 4, 8, 9 and 11 from
+             13:32): rows 12, 13, 16, 17, 18 on GPUs 0 to 4, rows C4, C5, C6 on GPUs 5 to 7. Row C7 stayed open.
+  13:33:57   the starts of rows 18 and C4 aborted at the md5 of the code on the box (an empty md5: 8 starts at one time opened
+             about 24 ssh connections and the sshd refused some; the same on cf-513ax). 13:37 the runner started both again,
+             30 s apart. 13:38 jobs_ba.sh v2 (= jobs_ax.sh v2: 30 s between 2 trainer starts) with the 8 trainers busy.
+  13:38-13:42  the first 600 steps (rate from step ~150 to step 600, data wait = 100 % minus the mean GPU use, peak):
+               row 12 GPU 0: 2.967 steps/s, data wait 2 %, peak 23,762 MiB
+               row 13 GPU 1: 2.872 steps/s, data wait 2 %, peak 23,762 MiB
+               row 16 GPU 2: 3.554 steps/s, data wait 3 %, peak 19,962 MiB
+               row 17 GPU 3: 3.089 steps/s, data wait 2 %, peak 22,782 MiB
+               row 18 GPU 4: 2.876 steps/s, data wait 2 %, peak 23,762 MiB
+               row C4 GPU 5: 2.922 steps/s, data wait 3 %, peak 23,682 MiB
+               row C5 GPU 6: 2.898 steps/s, data wait 2 %, peak 23,822 MiB
+               row C6 GPU 7: 2.825 steps/s, data wait 2 %, peak 22,742 MiB
+             The 1k checks (each AdamW state finite, forecast_query moves from 0): PASS for the 8 rows. 80k near 21:10 UTC.
+             Tonk: the machine running, the 8 bookings running with the trainer PIDs. The credit: 371.01 USD at 13:40 UTC.

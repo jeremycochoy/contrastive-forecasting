@@ -1,0 +1,11 @@
+# 2026-12-22 13:4x UTC: the keys below are the instance keys from tonk query (the first lines had wrong keys: a grep of the assert output).
+machine cf-513ba: did:key:z6MkC14Tw26KAbwvkZ36joX3kZ5aS4xV9gpPbSomsBfG3aWM (asserted 2026-12-22 12:44 UTC)
+cf-513ba GPU 0: did:key:z6MkCad76pzjgcgmUKsgb88VfUA7LA5vPne3nXmythGoyBpC (30000 MiB)
+cf-513ba GPU 1: did:key:z6MkLNp5VgnZchJxnrqdarQnMQEGwebWTB5msx1Tmqe7MBL (30000 MiB)
+cf-513ba GPU 2: did:key:z6MkBFgRDaMKdD7WSoRc9Nxgbzk82jYkgYbfqHrhz5tZPnqj (30000 MiB)
+cf-513ba GPU 3: did:key:z6MkGyKkHZAmHdzaVUrT8wbt696pPRRNcQk9pAA9vcTzQdyU (30000 MiB)
+cf-513ba GPU 4: did:key:z6Mk4YjkNsuTK8AsvWM2TbZt3feSA1m43Aw3Ypgn6c6jD2gV (30000 MiB)
+cf-513ba GPU 5: did:key:z6Mk6vJ2BbfCRoy5SkheNt7bpUg29oKFDCAG32kbWRtEPsCA (30000 MiB)
+cf-513ba GPU 6: did:key:z6Mk716RcxEmTivVCPUxFUP5Qqy3FRmyFWU5DvGcYkvbfUX7 (30000 MiB)
+cf-513ba GPU 7: did:key:z6Mk6cXnhzkheRWNo5qFdF3HucPGg9exkQo4pMkzq7HK7AWU (30000 MiB)
+2026-12-22T13:39:48Z Tonk: machine running; 8 GPU bookings running with the trainer PIDs (GPU 0 65841; GPU 1 65826; GPU 2 65845; GPU 3 65859; GPU 4 71727; GPU 5 73025; GPU 6 65881; GPU 7 65870; )
