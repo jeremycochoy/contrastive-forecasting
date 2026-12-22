@@ -14,9 +14,10 @@ from matplotlib.ticker import FixedLocator, NullFormatter, NullLocator
 
 sys.path.insert(0, str(Path(__file__).parent))
 import scaling_law
-from envelope import GROUPS, envelope_fit, group_of, joint_laws
+from envelope import GROUPS, envelope_fit, fit_points, joint_laws
+from folder_runs import LABELS, scored_runs
 from timestral_configs import size_facts, train_logs
-from timestral_runs import RUN_ROOT, all_scores, load_details
+from timestral_runs import RUN_ROOT, load_details
 
 OUT = Path('/home/jupyter/cf_runs/timestral_curves/score_vs_samples_loglog.png')
 # Blue, green, yellow (viridis without its darkest and lightest ends).
@@ -43,7 +44,7 @@ def draw_run(axis, run, metric):
 
 def note_off_axis(axis, runs, metric, top):
     """Name the runs above the y limit in an empty corner, with their range."""
-    labels = {name: run['label'] for name, run in load_details()['runs'].items()}
+    labels = {**{name: run['label'] for name, run in load_details()['runs'].items()}, **LABELS}
     lines = [f"Above the axis: {labels[r['name']]}, {NAMES[r['kind']]} "
              f"({r[metric].min():.2f} to {r[metric].max():.2f})" for r in runs if r[metric].min() > top]
     axis.text(0.01, 0.98, '\n'.join(lines), transform=axis.transAxes, va='top', fontsize=8, color='#555555')
@@ -74,9 +75,8 @@ def draw_envelopes(axis, runs, metric):
     """For each loss, in its color: the line of this plot (solid) and the joint law (dashed), envelope.py."""
     slopes, laws = {}, joint_laws(runs, metric)
     for group, (_, _, color) in GROUPS.items():
-        members = [r for r in runs if group_of(r) == group]
-        x, y = np.concatenate([r['samples'] for r in members]), np.concatenate([r[metric] for r in members])
-        slope, intercept, records = envelope_fit(x, y)
+        (x, y), floor = fit_points(runs, group, lambda r: r['samples'], metric)
+        slope, intercept, records = envelope_fit(x, y, floor)
         span = np.geomspace(x.min() / 1.3, x.max() * 1.3, 60)
         axis.plot(span, np.exp(intercept + slope * np.log(span)), color=color, linewidth=2.6, zorder=4)
         known = np.geomspace(laws[group]['d_range_largest'][0] / 1.3, laws[group]['d_range_largest'][1] * 1.3, 60)
@@ -109,7 +109,7 @@ def add_step_colorbar(figure, axes, points):
 
 
 def main():
-    runs = all_scores()
+    runs = scored_runs()
     for run in runs:
         run['parameters'] = size_facts(train_logs(RUN_ROOT / run['name']))['parameters']
     figure, axes = plt.subplots(2, 1, figsize=(11, 13), dpi=150, sharex=True)

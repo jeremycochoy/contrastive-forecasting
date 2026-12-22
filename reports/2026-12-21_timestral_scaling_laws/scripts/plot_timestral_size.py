@@ -10,25 +10,26 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import LinearSegmentedColormap, LogNorm
 from matplotlib.lines import Line2D
-from matplotlib.ticker import FixedLocator, MaxNLocator, NullFormatter, NullLocator
+from matplotlib.ticker import FixedLocator, NullFormatter, NullLocator
 from scipy.optimize import linprog
 
 sys.path.insert(0, str(Path(__file__).parent))
 import scaling_law
 from envelope import GROUPS, joint_laws
+from folder_runs import scored_runs
 from timestral_configs import size_facts, train_logs
-from timestral_runs import RUN_ROOT, all_scores, load_details
+from timestral_runs import RUN_ROOT
 
 OUT = Path('/home/jupyter/cf_runs/timestral_curves/score_vs_size_loglog.png')
 SAMPLE_COLORS = LinearSegmentedColormap.from_list('samples', plt.cm.plasma(np.linspace(0.0, 0.9, 256)))
 MARKERS = {'align': 'o', 'contrastive': '^'}
 NAMES = {'align': 'L_align', 'contrastive': 'contrastive loss'}
 FIT_LIMIT = 1.5e7  # the 18.0M column stays out of the envelope fit: no good model of that size
-ENVELOPE_RANGE = (5.8e6, 1.3e7)
+X_LIMITS = (2.6e5, 2.1e7)
 SPREAD = 0.012  # half width of the sideways spread of the runs of one size, in decades
 METRICS = {  # column: (axis label, y limits, y ticks)
-    'gm_mase': ('GM-MASE on GIFT-Eval (lower is better)', (0.775, 0.86), [0.78, 0.8, 0.82, 0.84, 0.86]),
-    'gm_crps': ('GM-CRPS on GIFT-Eval (lower is better)', (0.54, 0.60), [0.54, 0.55, 0.56, 0.57, 0.58, 0.59, 0.6]),
+    'gm_mase': ('GM-MASE on GIFT-Eval (lower is better)', (0.765, 0.95), None),
+    'gm_crps': ('GM-CRPS on GIFT-Eval (lower is better)', (0.529, 0.645), None),
 }
 
 
@@ -66,6 +67,25 @@ def envelope_fit(runs, metric, plateau=0.0):
     return slope, intercept
 
 
+def envelope_range(runs):
+    """The sizes of the line: the fitted columns, a little wider."""
+    sizes = [n for n, _, _ in column_minima(runs, 'gm_mase')]
+    return min(sizes) / 1.15, max(sizes) * 1.15
+
+
+def weights_text(runs):
+    """The weight of each fitted column, for example '0.37M 0.2, 6.5M 1'."""
+    return ', '.join(f'{size_text(n)} {w:.2g}' for n, _, w in column_minima(runs, 'gm_mase'))
+
+
+def log_ticks(low, high):
+    """Ticks of a log axis within (low, high): 1, 1.5, 2, 3, 5 and 7 times a power of 10, more on a short axis."""
+    short = np.log10(high / low) < 0.6
+    multipliers = (1, 1.2, 1.4, 1.6, 1.8, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 8, 9) if short else (1, 1.5, 2, 3, 5, 7)
+    steps = [m * 10.0 ** e for e in range(-4, 2) for m in multipliers]
+    return [round(t, 6) for t in steps if low <= t <= high]
+
+
 def envelope_label(metric, slope, plateau=0.0):
     name = METRICS[metric][0].split(' ')[0] + (' - E' if plateau else '')
     return f'line without 18.0M: {name} ~ N^{slope:+.3f}, doubling N: {(2 ** slope - 1) * 100:+.1f} %'
@@ -91,7 +111,7 @@ def draw_panel(axis, runs, x_of, metric, norm, plateau):
                               marker=MARKERS[run['kind']], s=34, edgecolors='#333333', linewidths=0.4, zorder=3)
     label, limits, _ = METRICS[metric]
     low, high = limits[0] - plateau, limits[1] - plateau
-    ticks = [t for t in MaxNLocator(5).tick_values(low, high) if low <= t <= high]
+    ticks = log_ticks(low, high)
     axis.set(xscale='log', yscale='log', ylim=(low, high),
              ylabel=f"{label.split(' ')[0]} - E, E = {plateau:.3f} (lower is better)")
     axis.yaxis.set_major_locator(FixedLocator(ticks))
@@ -106,7 +126,7 @@ def draw_panel(axis, runs, x_of, metric, norm, plateau):
 
 def draw_envelope(axis, runs, metric, plateau):
     slope, intercept = envelope_fit(runs, metric, plateau)
-    sizes = np.geomspace(*ENVELOPE_RANGE, 30)
+    sizes = np.geomspace(*envelope_range(runs), 40)
     axis.plot(sizes, np.exp(intercept) * sizes ** slope, color=GROUPS['align'][2], linewidth=2.2, zorder=2)
     minima = column_minima(runs, metric, plateau)
     axis.scatter([m[0] for m in minima], [m[1] for m in minima], marker='x', color='black', s=45, linewidths=1.6,
@@ -118,7 +138,7 @@ def draw_envelope(axis, runs, metric, plateau):
 def draw_laws(axis, runs, metric, plateau):
     """The joint law of each loss (dashed): L_align at its most samples, against N; contrastive, one size."""
     laws = joint_laws(runs, metric)
-    sizes = np.geomspace(*ENVELOPE_RANGE, 30)
+    sizes = np.geomspace(*envelope_range(runs), 40)
     axis.plot(sizes, scaling_law.size_curve(laws['align'], sizes) - plateau, color=GROUPS['align'][2],
               linewidth=2.0, dashes=(5, 3), zorder=2)
     point = scaling_law.size_curve(laws['contrastive'], laws['contrastive']['n_range'][1]) - plateau
@@ -135,8 +155,8 @@ def law_footnote(runs):
         lines.append(f"{METRICS[metric][0].split(' ')[0]}: L_align {scaling_law.law_text(laws['align'])}; contrastive "
                      f"{scaling_law.law_text(laws['contrastive'])} (N, D in millions). E from {near[0]:.2f} to "
                      f"{near[1]:.2f} fits about as well: the data does not fix E.")
-    lines.append('Solid line: a column counts with a weight, the samples of its longest run over the most samples '
-                 '(11.6M: 0.2, its runs saw at most 5.1M samples).')
+    lines.append('Solid line: a column counts with a weight, the samples of its longest run over the most samples: '
+                 + weights_text(runs) + '.')
     return '\n'.join(lines)
 
 
@@ -146,20 +166,26 @@ def note_off_axis(axis, runs, metric, top):
               transform=axis.transAxes, va='bottom', fontsize=8, color='#555555')
 
 
+def size_text(n):
+    """A model size in millions: 0.37M and 1.45M, then one decimal (6.5M, 11.5M)."""
+    return f'{n / 1e6:.2f}M' if n < 2e6 else f'{n / 1e6:.1f}M'
+
+
 def style_size_axis(axis, x_values, sizes):
     """Ticks at the sizes of the runs; the points of a size spread a little around its tick."""
-    axis.set_xlim(5e6, 2.1e7)
+    axis.set_xlim(*X_LIMITS)
     axis.xaxis.set_major_locator(FixedLocator(sizes))
-    axis.xaxis.set_minor_locator(FixedLocator([m * 1e6 for m in range(5, 10)] + [1e7, 2e7]))
+    grid = [m * 10 ** e for e in (5, 6) for m in range(1, 10)] + [1e7, 2e7]
+    axis.xaxis.set_minor_locator(FixedLocator([g for g in grid if X_LIMITS[0] <= g <= X_LIMITS[1]]))
     axis.xaxis.set_minor_formatter(NullFormatter())
-    axis.set_xticklabels([f'{s / 1e6:.1f}M' for s in sizes])
+    axis.set_xticklabels([size_text(s) for s in sizes])
     for panel in axis.figure.axes[:2]:
         panel.grid(True, which='minor', axis='x', color='#d0d0d0', linewidth=0.6, linestyle='--')
-    axis.set_xlabel('model size (parameters, log scale; dashed lines every 1M from 5M to 10M, then 20M)')
+    axis.set_xlabel('model size (parameters, log scale; dashed lines at 0.3M to 0.9M, 1M to 9M, 10M and 20M)')
 
 
 def main():
-    runs = all_scores()
+    runs = scored_runs()
     for run in runs:
         run['parameters'] = size_facts(train_logs(RUN_ROOT / run['name']))['parameters']
     x_of = sideways_positions(runs)
@@ -167,12 +193,13 @@ def main():
     norm = LogNorm(vmin=samples.min(), vmax=samples.max())
     figure, axes = plt.subplots(2, 1, figsize=(10, 12), dpi=150, sharex=True)
     plateau = plateaus(runs)
-    points = [draw_panel(axis, runs, x_of, metric, norm, plateau[metric]) for axis, metric in zip(axes, METRICS)][-1]
+    points = [draw_panel(axis, runs, x_of, metric, norm, plateau[metric])
+              for axis, metric in zip(axes, METRICS)][-1]
     axes[1].text(0.0, -0.13, law_footnote(runs), transform=axes[1].transAxes, fontsize=8, color='#555555',
                  va='top')
     shapes = [Line2D([], [], marker=MARKERS[k], linestyle='', color='#888888', markeredgecolor='#333333',
                      label=NAMES[k]) for k in MARKERS]
-    axes[0].legend(handles=shapes, loc='lower left', bbox_to_anchor=(0.62, 0.0), frameon=False)
+    axes[0].legend(handles=shapes, loc='lower left', bbox_to_anchor=(0.0, 0.06), frameon=False)
     axes[0].tick_params(labelbottom=True)
     groups = {}
     for run in runs:

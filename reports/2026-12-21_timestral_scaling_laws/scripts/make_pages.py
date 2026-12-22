@@ -14,6 +14,8 @@ from plotly.subplots import make_subplots
 sys.path.insert(0, str(Path(__file__).parent))
 import make_score_page as score_page
 import plot_timestral_loss as loss_plot
+import plot_timestral_size as size_plot
+from folder_runs import LABELS, folder_scores
 from timestral_configs import run_settings
 from timestral_runs import all_runs, all_scores, load_details, log_binned
 
@@ -24,11 +26,8 @@ NO_SCORE = '#c8c8c8'
 EXTRA_LABELS = {  # runs that are not in details.json
     'timestral_w32768_d192h8_align_cov_rep0_scratch_b256_emafixed_stopped':
         'the run at window 32,768 and batch 256, stopped early on an order of the user (no score)',
-    'timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k':
-        'the width-256 run with L_rep 1 and forecast blocks of up to 1,024 values (trains now, no score yet)',
 }
-SIZE_METRICS = {'gm_mase': ('GM-MASE (lower is better)', (0.775, 0.86), [0.78, 0.8, 0.82, 0.84, 0.86]),
-                'gm_crps': ('GM-CRPS (lower is better)', (0.54, 0.60), [0.54, 0.55, 0.56, 0.57, 0.58, 0.59, 0.6])}
+SIZE_METRICS = size_plot.METRICS
 
 
 def score_color(best_mase):
@@ -52,23 +51,33 @@ def loss_curve(run):
     return {'panel': 0 if run['kind'] == 'contrastive' else 1, 'x': x.tolist(), 'y': y.tolist()}
 
 
+def scored_entry(score, setting, last_step, labels, curve=None, tau=None):
+    """The entry of a run for the page: its card, its stops, its best GM-MASE and its loss curve (or None)."""
+    entry = score_page.run_entry(score, setting, last_step, labels)
+    best = int(np.argmin(score['gm_mase'])) if len(score['gm_mase']) else None
+    entry.update(curve=curve, tau=tau, color=score_color(None if best is None else float(score['gm_mase'][best])),
+                 best=None if best is None else {'gm_mase': float(score['gm_mase'][best]),
+                                                 'samples': int(score['samples'][best])},
+                 parameters=setting['parameters'])
+    return entry
+
+
 def build_entries():
-    runs, scores = all_runs(), {r['name']: r for r in all_scores()}
+    """The runs of figure 1, then the folder runs that figure 1 does not have (folder_runs.py)."""
+    runs, folder_runs = all_runs(), folder_scores()
+    scores = {r['name']: r for r in all_scores() + folder_runs}  # a folder run replaces its details.json version
     folders = {r['name']: r['folder'] for r in runs}
     settings = run_settings([folders[r['name']] for r in runs])
-    labels = {**{n: run['label'] for n, run in load_details()['runs'].items()}, **EXTRA_LABELS}
+    labels = {**{n: run['label'] for n, run in load_details()['runs'].items()}, **EXTRA_LABELS, **LABELS}
     entries, extras = [], []
     for run in runs:
+        setting = settings[folders[run['name']]]
         score = scores.get(run['name'], blank_score(run['name'], run['kind']))
-        entry = score_page.run_entry(score, settings[folders[run['name']]], run['last_step'], labels)
-        best = int(np.argmin(score['gm_mase'])) if len(score['gm_mase']) else None
-        entry.update(curve=loss_curve(run), tau=run['tau'], color=score_color(
-            None if best is None else float(score['gm_mase'][best])),
-            best=None if best is None else {'gm_mase': float(score['gm_mase'][best]),
-                                            'samples': int(score['samples'][best])},
-            parameters=settings[folders[run['name']]]['parameters'])
-        entries.append(entry)
-        extras.append((settings[folders[run['name']]], run['last_step']))
+        entries.append(scored_entry(score, setting, run['last_step'], labels, loss_curve(run), run['tau']))
+        extras.append((setting, run['last_step']))
+    for score in (r for r in folder_runs if r['name'] not in folders):
+        entries.append(scored_entry(score, score['setting'], score['last_step'], labels))
+        extras.append((score['setting'], score['last_step']))
     return entries, extras
 
 
@@ -191,10 +200,8 @@ def envelope_traces(runs, metric, x_of_run, x_name, row, col=None, view=None):
     import envelope
     axes = dict(xaxis=axis_name('x', row, col), yaxis=axis_name('y', row, col))
     for group, (_, _, color) in envelope.GROUPS.items():
-        members = [r for r in runs if envelope.group_of(r) == group]
-        x = np.concatenate([x_of_run(r) for r in members])
-        y = np.concatenate([r[metric] for r in members])
-        slope, intercept, records = envelope.envelope_fit(x, y)
+        (x, y), floor = envelope.fit_points(runs, group, x_of_run, metric)
+        slope, intercept, records = envelope.envelope_fit(x, y, floor)
         span = np.geomspace(x.min() / 1.3, x.max() * 1.3, 60)
         text = envelope.fit_text(group, metric.upper().replace('_', '-'), x_name, slope)
         yield go.Scatter(x=span, y=np.exp(intercept + slope * np.log(span)), mode='lines', line=dict(color=color, width=3),
@@ -227,7 +234,6 @@ def axis_name(letter, row, col=None):
 
 def size_positions(entries):
     """x of each scored run: its parameter count, spread a little within its size group (figure 3)."""
-    import plot_timestral_size as size_plot
     runs = [{'name': e['name'], 'kind': e['kind'], 'parameters': e['parameters']} for e in entries if e['points']]
     return size_plot.sideways_positions(runs)
 
@@ -251,15 +257,15 @@ def size_axes(figure, entries, plateau):
     sizes = sorted({float(f"{e['parameters']:.2g}") for e in entries if e.get('size_x')})
     centers = [float(np.mean([e['parameters'] for e in entries if e.get('size_x')
                               and float(f"{e['parameters']:.2g}") == s])) for s in sizes]
-    minor = dict(tickvals=[m * 1e6 for m in range(5, 10)] + [1e7, 2e7], showgrid=True, griddash='dash',
-                 gridcolor='#d6d6d6')
-    from matplotlib.ticker import MaxNLocator
+    grid = [m * 10 ** e for e in (5, 6) for m in range(1, 10)] + [1e7, 2e7]
+    minor = dict(tickvals=[g for g in grid if size_plot.X_LIMITS[0] <= g <= size_plot.X_LIMITS[1]], showgrid=True,
+                 griddash='dash', gridcolor='#d6d6d6')
     for row, (metric, (label, limits, _)) in enumerate(SIZE_METRICS.items(), start=1):
         low, high = limits[0] - plateau[metric], limits[1] - plateau[metric]
-        ticks = [round(float(t), 3) for t in MaxNLocator(5).tick_values(low, high) if low <= t <= high]
-        log_axis(figure, row, 'y', (low, high), ticks, f"{label.split(' ')[0]} - E, E = {plateau[metric]:.3f}")
-        figure.update_xaxes(type='log', range=[np.log10(5e6), np.log10(2.1e7)], tickvals=centers,
-                            ticktext=[f'{c / 1e6:.1f}M' for c in centers], minor=minor, showticklabels=True,
+        log_axis(figure, row, 'y', (low, high), size_plot.log_ticks(low, high),
+                 f"{label.split(' ')[0]} - E, E = {plateau[metric]:.3f}")
+        figure.update_xaxes(type='log', range=list(np.log10(size_plot.X_LIMITS)), tickvals=centers,
+                            ticktext=[size_plot.size_text(c) for c in centers], minor=minor, showticklabels=True,
                             gridcolor='#ececec', row=row, col=1)
         values = [p[metric] for e in entries for p in e['points']]
         figure.add_annotation(text=f'{sum(v > limits[1] for v in values)} of {len(values)} stops are above the '
@@ -277,10 +283,9 @@ def score_runs(entries):
 
 def size_envelope_traces(figure, entries, metric, row, plateau):
     """The envelope of figure 3 (without the 18.0M column) and the lowest stop of each column, at its size."""
-    import plot_timestral_size as size_plot
     runs = score_runs(entries)
     slope, intercept = size_plot.envelope_fit(runs, metric, plateau)
-    sizes = np.geomspace(*size_plot.ENVELOPE_RANGE, 30)
+    sizes = np.geomspace(*size_plot.envelope_range(runs), 40)
     minima = size_plot.column_minima(runs, metric, plateau)
     xref, yref = ref(row)
     figure.add_annotation(text=size_plot.envelope_label(metric, slope, plateau) + ' (solid; dashed: joint law; x: lowest stop of a column)',
@@ -288,7 +293,7 @@ def size_envelope_traces(figure, entries, metric, row, plateau):
                           showarrow=False, font=dict(size=11))
     import envelope
     import scaling_law
-    text = envelope.size_fit_text(metric.upper().replace('_', '-'), slope)
+    text = envelope.size_fit_text(metric.upper().replace('_', '-'), slope, size_plot.weights_text(runs))
     yield go.Scatter(x=sizes, y=np.exp(intercept) * sizes ** slope, mode='lines', hovertemplate=text + '<extra></extra>',
                      showlegend=False, line=dict(color=envelope.GROUPS['align'][2], width=3))
     laws, name = envelope.joint_laws(runs, metric), metric.upper().replace('_', '-')
@@ -305,7 +310,6 @@ def size_envelope_traces(figure, entries, metric, row, plateau):
 
 def size_figure(entries):
     """Figure 3: the score minus the plateau E of the law, against the model size, with its envelope."""
-    import plot_timestral_size as size_plot
     plateau = size_plot.plateaus(score_runs(entries))
     figure = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.08)
     samples = [p['samples'] for e in entries for p in e['points']]
@@ -338,7 +342,6 @@ def add_compute(entries, extras):
 
 
 def in_fit(entry):
-    import plot_timestral_size as size_plot
     return float(f"{entry['parameters']:.2g}") < size_plot.FIT_LIMIT
 
 
@@ -369,9 +372,8 @@ def group_slopes(runs, metric, x_of_run):
     import envelope
     slopes = {}
     for group in envelope.GROUPS:
-        members = [r for r in runs if envelope.group_of(r) == group]
-        x, y = np.concatenate([x_of_run(r) for r in members]), np.concatenate([r[metric] for r in members])
-        slopes[group] = envelope.envelope_fit(x, y)[0]
+        (x, y), floor = envelope.fit_points(runs, group, x_of_run, metric)
+        slopes[group] = envelope.envelope_fit(x, y, floor)[0]
     return slopes
 
 
@@ -423,14 +425,15 @@ SECTIONS = {
                'which both fits target. Hover a line for its rule.',
     'compute': 'The same stops against the compute C = 6 N D. Left: D = samples (rows of the batches). Right: D = '
                'float values (samples x window). One thin line is one run: blue L_align, orange contrastive loss, '
-               'gray the L_align runs of 18.0M (out of the fit). Solid: the line of this plot for each loss. Dashed, '
+               'gray the L_align runs of 18.0M (no fit target, but every fit stays below them). Solid: the line of '
+               'this plot for each loss. Dashed, '
                'left only: the joint law of each loss (D = samples). x: the record stops. Hover a line for its rule.',
     'size': 'The score minus E, the plateau of the joint law of L_align (the data does not fix E; the page uses the '
             'largest E that fits about as well). The same stops against the parameters of the model, with the bottom '
             'of each column in the frame. The color gives the training samples seen at the stop. The runs of one size '
-            'are spread a little sideways. Solid: the line of this plot (the 11.6M column counts with a weight of '
-            '0.2: its runs saw at most 5.1M samples). Dashed: the joint law of each loss at its most samples. This '
-            'axis magnifies the gaps: a gap of 3 % of the score is about 30 % of the score minus E.',
+            'are spread a little sideways. Solid: the line of this plot (a column counts with a weight: the samples '
+            'of its longest run over the most samples; hover the line). Dashed: the joint law of each loss at its '
+            'most samples. This axis magnifies the gaps: a gap of 3 % of the score is about 30 % of the score minus E.',
 }
 PAGE = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Timestral-backbone runs (cf #513)</title>

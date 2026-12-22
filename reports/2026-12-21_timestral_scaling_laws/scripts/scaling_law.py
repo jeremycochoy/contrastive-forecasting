@@ -9,7 +9,7 @@ are 0 or more: the score can only go down with N and with D. The largest relativ
 record stops of its plot is the smallest. A record stop is the lowest stop of a bin that is lower than all the bins
 on its left: a law that can only go down cannot follow a higher bin. Bins: 0.2 decades of D, one bin for each model
 size, 0.2 decades of C. A size column counts with a weight: the samples of its longest run over the most samples of
-all the runs (the 11.6M runs saw at most 5.1M samples, a fifth of the most).
+all the runs.
 For each (alpha, beta) of a grid, this is a linear program in E, A, B and the largest gap t. The data does not fix E:
 among the fits with a largest gap at most 0.2 points above the best, the law with the largest E (the most careful).
 One model size only (the contrastive runs): A / N^alpha is a constant, part of E."""
@@ -34,13 +34,16 @@ def record_lows(keys, y):
     return np.array([i for j, i in enumerate(lows) if all(y[i] < y[earlier] for earlier in lows[:j])])
 
 
-def stop_set(n, d, y):
+def stop_set(n, d, y, floor=None):
     """The stops of one loss in millions (N, D), the record stops of the 3 plots, and the weight of each size
-    record: the samples of the longest run of its column over the most samples of all the runs."""
+    record: the samples of the longest run of its column over the most samples of all the runs. floor: (N, D, score)
+    of other stops of the loss, which the law must stay at or below with no gap target; 'bound' holds all of them."""
+    bound = (n, d, y) if floor is None else tuple(np.concatenate([a, b]) for a, b in zip((n, d, y), floor))
     n, d = n / 1e6, d / 1e6
     c, columns = 6 * n * d, size_key(n)
     size = record_lows(columns, y)
     return {'n': n, 'd': d, 'y': y, 'c': c, 'one_size': len(np.unique(columns)) == 1,
+            'bound': (bound[0] / 1e6, bound[1] / 1e6, bound[2]),
             'samples': record_lows(np.floor(np.log10(d) / BIN), y), 'size': size,
             'size_weight': np.array([d[columns == columns[i]].max() for i in size]) / d.max(),
             'compute': record_lows(np.floor(np.log10(c) / BIN), y)}
@@ -63,13 +66,13 @@ def near_rows(stops, alpha, beta):
 
 def fit_terms(stops, alpha, beta):
     """The linear program for one (alpha, beta): variables E, A, B, t. Returns (t, E, A, B), or None."""
-    n, d, y = stops['n'], stops['d'], stops['y']
-    below = np.column_stack([np.ones_like(y), n ** -alpha, d ** -beta, np.zeros_like(y)])
+    y, (bn, bd, by) = stops['y'], stops['bound']
+    below = np.column_stack([np.ones_like(by), bn ** -alpha, bd ** -beta, np.zeros_like(by)])
     near = near_rows(stops, alpha, beta)
     bounds = [(0, None), (0, 0) if stops['one_size'] else (0, None), (0, None), (0, None)]
     targets = np.concatenate([y[stops[view]] for view in ('samples', 'size')]
                              + [np.repeat(y[stops['compute']], LINE_POINTS)])
-    result = linprog(c=[0, 0, 0, 1], A_ub=np.vstack([below, -near]), b_ub=np.concatenate([y, -targets]),
+    result = linprog(c=[0, 0, 0, 1], A_ub=np.vstack([below, -near]), b_ub=np.concatenate([by, -targets]),
                      bounds=bounds, method='highs')
     return (result.x[3], *result.x[:3]) if result.status == 0 else None
 
@@ -88,10 +91,11 @@ def careful(fits):
     return close[np.argmax(close[:, 1])], close
 
 
-def fit_law(n, d, y):
+def fit_law(n, d, y, floor=None):
     """The envelope law of one loss (N, D in parameters and samples): a coarse grid, then a finer grid around the
-    careful fit. 'near_best': the range of E, alpha, beta and alpha / beta over the fits that fit about as well."""
-    stops = stop_set(n, d, y)
+    careful fit. 'near_best': the range of E, alpha, beta and alpha / beta over the fits that fit about as well.
+    floor: (N, D, score) of other stops of the loss that the law must stay at or below (stop_set)."""
+    stops = stop_set(n, d, y, floor)
     alphas = [1.0] if stops['one_size'] else GRID
     coarse = scan(stops, alphas, GRID)
     (_, _, _, _, alpha, beta), _ = careful(coarse)
@@ -104,6 +108,18 @@ def fit_law(n, d, y):
             'n_range': (n.min(), n.max()), 'd_range': (d.min(), d.max()),
             'd_range_largest': (largest.min(), largest.max()),
             'near_best': {k: (float(v.min()), float(v.max())) for k, v in ranges.items()}}
+
+
+def ratio_profile(n, d, y, ratios, floor=None):
+    """For each fixed alpha / beta: the fit with the smallest largest gap, as (ratio, gap, E, alpha, beta). Beta stays
+    at most 3: a larger beta makes the D term a step at 1M samples."""
+    stops, alphas = stop_set(n, d, y, floor), np.geomspace(0.005, 4, 120)
+    rows = []
+    for ratio in ratios:
+        fits = [(fit, a) for a in alphas if a / ratio <= 3 and (fit := fit_terms(stops, a, a / ratio)) is not None]
+        (gap, e, _, _), alpha = min(fits, key=lambda f: f[0][0])
+        rows.append((ratio, gap, e, alpha, alpha / ratio))
+    return rows
 
 
 def law_value(law, n, d):

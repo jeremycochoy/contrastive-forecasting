@@ -21,7 +21,7 @@ STEP_RANGE = (np.log10(1e4), np.log10(1.7e5))
 STEP_TICKS = [1e4, 2e4, 4e4, 8e4, 1.66e5]
 VIRIDIS = [cm.viridis(v) for v in np.linspace(0.12, 0.92, 11)]
 COLORSCALE = [[i / 10, colors.to_hex(c)] for i, c in enumerate(VIRIDIS)]
-METRICS = {'gm_mase': ('GM-MASE (lower is better)', (0.77, 1.10), [0.8, 0.85, 0.9, 0.95, 1.0, 1.05, 1.1]),
+METRICS = {'gm_mase': ('GM-MASE (lower is better)', (0.755, 1.10), [0.8, 0.85, 0.9, 0.95, 1.0, 1.05, 1.1]),
            'gm_crps': ('GM-CRPS (lower is better)', (0.53, 0.79), [0.55, 0.6, 0.65, 0.7, 0.75])}
 NAMES = {'align': 'L_align', 'contrastive': 'contrastive loss'}
 # The behaviour of the code before a flag existed: the later default of that flag (details.json of the report).

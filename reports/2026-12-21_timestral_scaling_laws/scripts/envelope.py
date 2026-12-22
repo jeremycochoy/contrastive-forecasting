@@ -1,20 +1,22 @@
 """The fits of the score plots, one for each loss, and the text that explains them.
-Fit groups: L_align, the runs of 6.5M to 11.6M parameters (its 18.0M runs stay out: no good model of that size);
+Fit groups: L_align, the runs below 15M parameters (its 18.0M runs are no target: no good model of that size);
 contrastive loss, its runs, which all have 18.0M parameters.
-Two fits for each loss: the line of each plot (envelope_fit), and one law for the 3 plots (joint_laws)."""
+Two fits for each loss: the line of each plot (envelope_fit), and one law for the 3 plots (joint_laws). Both stay at
+or below every stop of the loss, the 18.0M L_align runs too: no fit crosses a stop of its loss."""
 import numpy as np
 from scipy.optimize import linprog
 
 import scaling_law
 
-FIT_LIMIT = 1.5e7  # the 18.0M column stays out of the L_align fits
+FIT_LIMIT = 1.5e7  # the 18.0M column is no target of the L_align fits
 BIN = scaling_law.BIN
 GROUPS = {  # loss: (name, color of the runs, color of the fits)
-    'align': ('L_align, 6.5M to 11.6M', '#5b9ae6', '#0f4a96'),
+    'align': ('L_align, below 15M', '#5b9ae6', '#0f4a96'),
     'contrastive': ('contrastive loss, 18.0M', '#f58b55', '#a33a0b'),
 }
 LEFT_OUT = '#c4c4c4'  # the L_align runs of 18.0M
-GROUP_TEXT = {'align': 'the L_align runs of 6.5M to 11.6M parameters (the 18.0M L_align runs stay out)',
+GROUP_TEXT = {'align': 'the L_align runs below 15M parameters. The fit also stays at or below the 18.0M L_align '
+                       'runs, with no target there',
               'contrastive': 'the 16 contrastive runs, which all have 18.0M parameters'}
 LINE_RULE = ('the line in log-log space at or below every stop of the loss, with a slope of 0 or less, whose largest '
              'gap to the record stops is the smallest (a linear program). A record stop (x) is the lowest stop of a '
@@ -34,13 +36,27 @@ def group_of(run):
     return 'align' if float(f"{run['parameters']:.2g}") < FIT_LIMIT else None
 
 
-def envelope_fit(x, y):
-    """LINE_RULE. Returns (slope, intercept, the record stops) of log y = intercept + slope log x."""
+def fit_points(runs, group, x_of_run, metric):
+    """(x, y) of the stops that a fit of the loss aims at, and (x, y) of the other stops of the loss (the L_align
+    runs of 18.0M), which the fit must stay at or below."""
+    def points(members):
+        if not members:
+            return np.array([]), np.array([])
+        return (np.concatenate([x_of_run(r) for r in members]).astype(float),
+                np.concatenate([r[metric] for r in members]))
+    return (points([r for r in runs if group_of(r) == group]),
+            points([r for r in runs if r['kind'] == group and group_of(r) != group]))
+
+
+def envelope_fit(x, y, floor=(np.array([]), np.array([]))):
+    """LINE_RULE. floor: (x, y) of other stops that the line must stay at or below, with no gap target.
+    Returns (slope, intercept, the record stops) of log y = intercept + slope log x."""
     lx, ly = np.log(x), np.log(y)
     target = scaling_law.record_lows(np.floor(np.log10(x) / BIN), y)
-    below = np.column_stack([np.ones_like(lx), lx, np.zeros_like(lx)])
+    bx, by = np.log(np.concatenate([x, floor[0]])), np.log(np.concatenate([y, floor[1]]))
+    below = np.column_stack([np.ones_like(bx), bx, np.zeros_like(bx)])
     near = -np.column_stack([np.ones(len(target)), lx[target], np.ones(len(target))])
-    result = linprog([0, 0, 1], A_ub=np.vstack([below, near]), b_ub=np.concatenate([ly, -ly[target]]),
+    result = linprog([0, 0, 1], A_ub=np.vstack([below, near]), b_ub=np.concatenate([by, -ly[target]]),
                      bounds=[(None, None), (None, 0), (0, None)], method='highs')
     intercept, slope, _ = result.x
     return slope, intercept, (x[target], y[target])
@@ -53,14 +69,19 @@ def joint_laws(runs, metric):
     """The law of each loss for one score (scaling_law.py), fitted once for a set of runs."""
     key = (metric, tuple(sorted(r['name'] for r in runs)))
     if key not in _LAWS:
-        _LAWS[key] = {group: scaling_law.fit_law(*law_inputs(runs, group, metric)) for group in GROUPS}
+        _LAWS[key] = {group: scaling_law.fit_law(*law_inputs(runs, group, metric),
+                                                 floor=law_inputs(runs, group, metric, aimed=False))
+                      for group in GROUPS}
     return _LAWS[key]
 
 
-def law_inputs(runs, group, metric):
-    """N, D and the score of each stop of the runs of a loss."""
-    members = [r for r in runs if group_of(r) == group]
-    n = np.concatenate([np.full(len(r['samples']), r['parameters']) for r in members])
+def law_inputs(runs, group, metric, aimed=True):
+    """N, D and the score of each stop of the runs that the law of a loss aims at, or (aimed False) of the other
+    runs of the loss, which the law must stay at or below."""
+    members = [r for r in runs if (group_of(r) == group) == aimed and r['kind'] == group]
+    if not members:
+        return np.array([]), np.array([]), np.array([])
+    n = np.concatenate([np.full(len(r['samples']), r['parameters']) for r in members]).astype(float)
     d = np.concatenate([r['samples'] for r in members]).astype(float)
     return n, d, np.concatenate([r[metric] for r in members])
 
@@ -103,12 +124,13 @@ def wrap(text, width=90):
 
 SIZE_RULE = ('the line in log-log space at or below each column minimum, with a slope of 0 or less, whose largest '
              'weighted gap to a column minimum is the smallest (a linear program). Weight of a column: the samples of '
-             'its longest run over the most samples of all the columns (11.6M: 0.2, its runs saw at most 5.1M '
-             'samples). The y axis is the score minus E, the plateau of the joint law of L_align: the data does not '
-             'fix E. The contrastive runs have one size (18.0M): no line against the size.')
+             'its longest run over the most samples of all the columns. The y axis is the score minus E, the plateau '
+             'of the joint law of L_align: the data does not fix E. The contrastive runs have one size (18.0M): no '
+             'line against the size.')
 
 
-def size_fit_text(metric_name, slope):
-    return (f'<b>Line of this plot, L_align, 6.5M to 11.6M</b>: {metric_name} - E ~ N^{slope:+.4f}<br>'
-            f'Data: the lowest stop of each size column of L_align (the 18.0M column stays out).<br>Rule: '
-            + wrap(SIZE_RULE))
+def size_fit_text(metric_name, slope, weights):
+    """The hover text of the size line. weights: the weight of each column, as text."""
+    return (f'<b>Line of this plot, {GROUPS["align"][0]}</b>: {metric_name} - E ~ N^{slope:+.4f}<br>'
+            f'Data: the lowest stop of each size column of L_align (the 18.0M column stays out).<br>Weights: '
+            f'{weights}.<br>Rule: ' + wrap(SIZE_RULE))

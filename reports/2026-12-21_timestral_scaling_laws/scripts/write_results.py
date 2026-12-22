@@ -1,6 +1,8 @@
-"""The numbers of the report: the joint law of each loss and score, the line of each plot, and the samples for a
-D2Z run of each model config (the joint law of L_align: samples ~ N^(alpha / beta), from the D2Z runs of width 192
-with 8+8 layers, 80k steps at batch 256). Writes results/joint_laws.txt and results/training_length.csv."""
+"""The numbers of the report: the joint law of each loss and score, the line of each plot, the best fit at each
+fixed alpha / beta of L_align, and the samples for a D2Z run of each model config. The samples follow
+samples ~ N^(alpha / beta) from the D2Z runs of width 192 with 8+8 layers (80k steps at batch 256), with alpha / beta
+of the GM-MASE law of L_align, and with alpha / beta = 1. Writes results/joint_laws.txt,
+results/alpha_beta_profile.csv and results/training_length.csv."""
 import csv
 import sys
 from pathlib import Path
@@ -9,14 +11,16 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
 import scaling_law
-from envelope import GROUPS, envelope_fit, joint_laws, law_inputs
+from envelope import GROUPS, envelope_fit, fit_points, joint_laws, law_inputs
+from folder_runs import scored_runs
 from timestral_configs import size_facts, train_logs
-from timestral_runs import RUN_ROOT, all_scores
+from timestral_runs import RUN_ROOT
 
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent.parent / 'results'
 CONFIGS = [(192, 6, 6495819), (192, 8, 8601099), (256, 6, 11531339), (256, 8, 15273291), (320, 6, 17990475),
            (320, 8, 23832715), (384, 6, 25893963), (384, 8, 34307019), (512, 6, 45987915), (512, 8, 60938827)]
 ANCHOR = (8601099, 80000 * 256)  # width 192, 8+8 layers: 80k D2Z steps at batch 256
+RATIOS = (0.02, 0.05, 0.1, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0)
 
 
 def law_lines(runs):
@@ -27,28 +31,41 @@ def law_lines(runs):
             yield (f"{metric} {group}: {scaling_law.law_text(law)} (N, D in millions); largest gap "
                    f"{law['largest_gap'] * 100:.2f} %{ratio}; about as well: "
                    + ', '.join(f'{k} {lo:.3g} to {hi:.3g}' for k, (lo, hi) in near.items()))
-            n, d, y = law_inputs(runs, group, metric)
-            yield f"    line of the samples plot: {metric} ~ D^{envelope_fit(d, y)[0]:+.4f}"
+            (d, y), floor = fit_points(runs, group, lambda r: r['samples'], metric)
+            yield f"    line of the samples plot: {metric} ~ D^{envelope_fit(d, y, floor)[0]:+.4f}"
 
 
-def length_rows():
+def profile_rows(runs):
+    for metric in ('gm_mase', 'gm_crps'):
+        inputs, floor = law_inputs(runs, 'align', metric), law_inputs(runs, 'align', metric, aimed=False)
+        for ratio, gap, e, alpha, beta in scaling_law.ratio_profile(*inputs, RATIOS, floor):
+            yield [metric, ratio, round(100 * gap, 2), round(e, 3), round(alpha, 3), round(beta, 3)]
+
+
+def length_rows(ratio):
+    """For each config: samples and D2Z steps at batch 256, with the ratio alpha / beta of the law, and with 1."""
     n0, d0 = ANCHOR
     for width, layers, n in CONFIGS:
-        low, high = d0 * n / n0, d0 * (n / n0) ** 2
-        yield [width, f'{layers}+{layers}', n, round(low), round(low / 256), round(high), round(high / 256)]
+        best, equal = d0 * (n / n0) ** ratio, d0 * n / n0
+        yield [width, f'{layers}+{layers}', n, round(best), round(best / 256), round(equal), round(equal / 256)]
 
 
 def main():
-    runs = all_scores()
+    runs = scored_runs()
     for run in runs:
         run['parameters'] = size_facts(train_logs(RUN_ROOT / run['name']))['parameters']
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / 'joint_laws.txt').write_text('\n'.join(law_lines(runs)) + '\n')
+    law = joint_laws(runs, 'gm_mase')['align']
     with open(OUT / 'training_length.csv', 'w', newline='') as f:
         writer = csv.writer(f)
-        writer.writerow(['width', 'layers', 'parameters', 'samples_exponent_1', 'steps_b256_exponent_1',
-                         'samples_exponent_2', 'steps_b256_exponent_2'])
-        writer.writerows(length_rows())
+        writer.writerow(['width', 'layers', 'parameters', 'samples_law', 'steps_b256_law', 'samples_exponent_1',
+                         'steps_b256_exponent_1'])
+        writer.writerows(length_rows(law['alpha'] / law['beta']))
+    with open(OUT / 'alpha_beta_profile.csv', 'w', newline='') as f:
+        writer = csv.writer(f)
+        writer.writerow(['score', 'alpha_over_beta', 'largest_gap_percent', 'E', 'alpha', 'beta'])
+        writer.writerows(profile_rows(runs))
     print(OUT)
 
 

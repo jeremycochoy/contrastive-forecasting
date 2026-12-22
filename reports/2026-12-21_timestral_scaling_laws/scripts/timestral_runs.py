@@ -13,7 +13,8 @@ CF_CLONE = Path('/home/jupyter/contrastive-forecasting')
 REPORT_BRANCH = 'origin/feature/contrastive-forecasting-513-sigrege01'
 DETAILS_PATH = 'reports/2026-12-01_timestral_backbone/details.json'
 
-# Runs outside details.json: a run stopped early on an order of the user, and the run that trains now.
+# Runs outside details.json: a run stopped early on an order of the user, and the elisa run with L_rep 1 (its
+# scores: folder_runs.py).
 EXTRA_RUNS = {
     'timestral_w32768_d192h8_align_cov_rep0_scratch_b256_emafixed_stopped': '--batch-size 256',
     'elisa_train/timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k': '--batch-size 64',
