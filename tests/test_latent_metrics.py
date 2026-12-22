@@ -1,7 +1,9 @@
 """The measures of latent_metrics.py on data with a known answer: the quality of one latent, the likeness of 2 latents,
 and the map from one latent to the other."""
 import sys
+import warnings
 from pathlib import Path
+from statistics import NormalDist
 
 import numpy as np
 import pytest
@@ -140,6 +142,13 @@ def test_rankme_of_a_rank_k_matrix_is_near_k():
     assert LM.rankme(gaussian(4000, 16)) == pytest.approx(16.0, rel=0.02)
 
 
+def test_rankme_reads_the_singular_values_of_the_rows_as_they_are():
+    """diag(3, 1): the singular values 3 and 1 give the shares 3/4 and 1/4. Centered rows give rank 1, and the squares
+    of the singular values give the shares 9/10 and 1/10."""
+    shares = np.array([0.75, 0.25])
+    assert LM.rankme(np.diag([3.0, 1.0])) == pytest.approx(np.exp(-(shares * np.log(shares)).sum()), rel=1e-5)
+
+
 # ----------------------------------------------------------------------------- the likeness of 2 latents
 
 def test_cka_of_x_and_a_rotation_of_x_is_1():
@@ -194,6 +203,15 @@ def test_the_cka_interval_draws_whole_series():
     assert high - low > 1.5 * (row_high - row_low)
     spread = np.std([LM.linear_cka(*repeated_sample(150, 4, seed)[:2]) for seed in range(1, 101)])
     assert 0.5 < (high - low) / (2 * 1.96 * spread) < 2.0
+
+
+def test_the_cka_interval_takes_the_normal_quantile_of_its_level():
+    """The same draws give both intervals: their widths have the ratio of the normal quantiles of the 2 levels."""
+    x, y = sample(400, 0)
+    low, high = LM.cka_interval(x, y, np.arange(400), draws=100, seed=0, level=0.5)
+    wide_low, wide_high = LM.cka_interval(x, y, np.arange(400), draws=100, seed=0, level=0.95)
+    ratio = NormalDist().inv_cdf(0.75) / NormalDist().inv_cdf(0.975)
+    assert (high - low) / (wide_high - wide_low) == pytest.approx(ratio, rel=1e-6)
 
 
 def test_the_cka_map_gives_the_cka_of_each_pair_of_layers():
@@ -343,6 +361,12 @@ def test_the_top1_retrieval_gives_one_identity_to_copies():
     assert LM.map_scores(target.copy(), target, identity)["top1"] == 1.0
 
 
+def test_the_r2_reads_the_variance_of_the_target_around_its_mean():
+    """The mean of the target as the prediction of each row explains nothing: R^2 = 0, also for a target far from 0."""
+    target = gaussian(50, 3) + 5.0
+    assert LM.map_scores(np.tile(target.mean(axis=0), (50, 1)), target)["r2"] == pytest.approx(0.0, abs=1e-12)
+
+
 def test_the_group_split_keeps_each_group_on_one_side():
     groups = np.repeat([f"s{i}" for i in range(50)], np.arange(50) % 4 + 1)
     fit, test = LM.group_split(groups, 0.2, seed=3)
@@ -409,6 +433,20 @@ def test_the_ridge_search_centers_each_fold_with_the_mean_of_its_fit_rows():
     assert LM.rotation_fit(source, target, groups, "centered", seed=0)["ridge_alpha"] == best
 
 
+def test_the_rotation_fit_centers_with_the_mean_of_its_fit_rows():
+    """The centered normalization of rotation_fit reads the mean of the fit rows of group_split: the held-out rows do
+    not move the centroid."""
+    rng = np.random.default_rng(0)
+    groups = np.repeat(np.arange(100), 3)
+    source = 3.0 * rng.normal(size=(100, 6))[groups] + rng.normal(size=(300, 6)) + 2.0
+    target = source @ rotation(6) + rng.normal(size=(300, 6))
+    fit, test = LM.group_split(groups, 0.2, seed=0)
+    a, b = LM.prepare(source, target, fit, "centered")
+    expected = LM.map_scores(a[test] @ LM.procrustes(a[fit], b[fit]), b[test])
+    found = LM.rotation_fit(source, target, groups, "centered", seed=0)["procrustes"]
+    assert found == pytest.approx(expected, rel=1e-10)
+
+
 def test_the_ridge_is_a_linear_reference_that_can_score_lower_than_the_rotation():
     """A rotation with much noise. Ridge makes its predictions shorter, which gives a smaller squared error (R^2). Its
     direction is less exact than the direction of the rotation: a lower mean cosine and top-1. Thus ridge is the linear
@@ -464,6 +502,20 @@ def test_the_accuracy_interval_holds_the_accuracy_of_all_the_series():
     pred[np.repeat(wrong, 3)] = np.where(labels[np.repeat(wrong, 3)] == "a", "b", "a")
     low, high = LM.accuracy_interval(labels, pred, groups, draws=200)
     assert low < LM.balanced_accuracy_score(labels, pred) < high and high - low < 0.3
+
+
+def test_the_accuracy_interval_draws_whole_series_and_reads_its_level():
+    """Each series holds 4 rows with one prediction, right or wrong. A draw of the rows takes the 4 rows as independent:
+    its interval is about 2 times too narrow. The interval of the level 0.5 is inside the interval of 0.95."""
+    labels = np.repeat(np.array(["a", "b"] * 50), 4)
+    groups = np.repeat(np.arange(100), 4)
+    wrong = np.repeat(np.random.default_rng(0).random(100) < 0.3, 4)
+    pred = np.where(wrong, np.where(labels == "a", "b", "a"), labels)
+    low, high = LM.accuracy_interval(labels, pred, groups, draws=200, seed=0)
+    row_low, row_high = LM.accuracy_interval(labels, pred, np.arange(400), draws=200, seed=0)
+    assert high - low > 1.5 * (row_high - row_low)
+    narrow_low, narrow_high = LM.accuracy_interval(labels, pred, groups, draws=200, seed=0, level=0.5)
+    assert low < narrow_low < narrow_high < high
 
 
 def test_the_probe_split_holds_each_class_on_both_sides_of_each_fold_of_the_search():
@@ -531,6 +583,41 @@ def test_the_probes_count_the_convergence_warnings(monkeypatch):
     probe = LM.probe_scores(z, labels, groups, seed=0)["probes"]["linear_svm"]
     assert probe["fits"] == len(grid) * LM.SEARCH_FOLDS + 1
     assert probe["convergence_warnings"] == probe["fits"]
+
+
+class WarnsAtFit(OnlyAtC1):
+    """A test classifier: OnlyAtC1 with a UserWarning at each fit."""
+
+    def fit(self, X, y):
+        warnings.warn("a warning of the fit", UserWarning)
+        return super().fit(X, y)
+
+
+def test_the_probes_let_the_other_warnings_go_out(monkeypatch):
+    """The probes count the ConvergenceWarnings and keep them. The other warnings go out as usual."""
+    monkeypatch.setattr(LM, "PROBES", {"warns": (lambda k: WarnsAtFit(), (1.0,))})
+    z, labels, groups = classes()
+    with pytest.warns(UserWarning, match="a warning of the fit"):
+        probe = LM.probe_scores(z, labels, groups, seed=0)["probes"]["warns"]
+    assert probe["convergence_warnings"] == 0
+
+
+def test_the_probes_read_standardized_columns():
+    """2 columns give the class, at a scale of 0.001, and 2 columns of noise have a scale of 1000. The probes that
+    read the standardized columns find the classes."""
+    z, labels, groups = classes(d=2, separation=6.0)
+    scaled = np.hstack([0.001 * z, 1000.0 * np.random.default_rng(1).normal(size=(len(z), 2))])
+    out = LM.probe_scores(scaled, labels, groups, seed=0, k=5)["probes"]
+    for name in ("lda", "logistic", "linear_svm", "rbf_svm"):
+        assert out[name]["accuracy"] > 0.9, name
+
+
+def test_the_knn_probe_takes_at_most_the_rows_of_the_fit_half():
+    """12 series of one row, 2 classes: the fit half holds 6 rows, fewer than the k = 10 neighbours."""
+    labels = np.array(["a", "b"] * 6)
+    z = np.random.default_rng(0).normal(size=(12, 2)) + 5.0 * (labels == "b")[:, None]
+    out = LM.probe_scores(z, labels, np.arange(12), seed=0, k=10)
+    assert set(out["probes"]) == set(LM.PROBES) and out["windows"] == 6
 
 
 def test_the_probes_stay_near_chance_on_random_labels():
@@ -611,3 +698,13 @@ def test_the_probes_take_the_halves_of_the_split_function():
         np.testing.assert_array_equal(split_fit, fit), np.testing.assert_array_equal(split_test, test)
     out = LM.probe_scores(z, domain, dataset, seed=1, k=5, search_groups=series, split=LM.random_half_split)
     assert out["windows"] == len(LM.random_half_split(domain, dataset, 1)[1]) and out["classes"] == 3
+
+
+def test_the_c_search_folds_by_the_search_groups():
+    """12 datasets, 4 for each domain: the fit half holds 2 datasets of each domain, fewer than the 3 folds of the
+    search. The search groups, the series, give each domain 12 series in the fit half."""
+    z, domain, dataset, series = datasets(n=12)
+    out = LM.probe_scores(z, domain, dataset, seed=0, k=5, search_groups=series)
+    assert out["classes"] == 3 and out["dropped"] == []
+    with pytest.raises(LM.TooFewClasses):
+        LM.probe_scores(z, domain, dataset, seed=0, k=5)
