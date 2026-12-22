@@ -11,3 +11,4 @@ cf-513bb GPU 0: did:key:z6MkHeUn92r17hqf2c5rXLm9Rsv8KezKn6TrYesnJKdbdbJJ (95,000
 machine cf-513bc: did:key:z6MkAtHSxrASC1AjUFNXqDiBWD5LMX4QqR5PRnkrZnhnpnUv (asserted by the orchestrator, owner this runner)
 cf-513bc GPU 0: did:key:z6Mk9Xfyf7tXNophuxpuEfvLH5NEdnY2MkQYtJh5XM3TaPgT (95,000 MiB, booked, the trainer of row 10)
 2026-12-22T21:24:16Z Tonk: cf-513bc GPU 0 running (row 10 trainer 4875); cf-513bb GPU 0 running (row 6 trainer 12983, code 3f352926)
+2026-12-22T22:48:49Z Tonk: cf-513bc GPU 0 running (row 10 trainer 16632, code df669ea0)

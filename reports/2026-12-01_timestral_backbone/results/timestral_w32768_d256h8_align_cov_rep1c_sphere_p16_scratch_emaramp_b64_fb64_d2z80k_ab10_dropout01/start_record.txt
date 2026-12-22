@@ -4,6 +4,9 @@ The orders (the orchestrator, from the order of the user to run every row; run_a
   5090 (OOM in the smoke tests of cf-513ax and cf-513az). 20:25 UTC: they train on the 96 GB GPUs of cf-513av. 20:40 UTC (money): row 6 on
   a new box cf-513bb, on the Hub stream; row 10 deferred. 21:00 UTC (the user, 20:57-20:58): row 10 now on a new box cf-513bc on the slow
   path (no torch.compile with dropout), then a resume on a fused attention kernel with dropout (an implementer writes it).
+  22:40 UTC: the fused attention kernel with dropout is ready (commit df669ea0, code commit ac52aff0; torch.compile on with dropout).
+  The slow start (f2c21236, no torch.compile, from 21:05:11 to step 3,800 at 22:36:33, 0.709 steps/s) is kept as timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab10_dropout01_slowpath
+  (box, elisa, S3). This run starts again from step 0 with df669ea0.
 The run: the FLAGS of [E+Lrep] (timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k, the run.env of box_archive/cf-513as_2026-12-21) with --dropout 0.1 after
   --latent-sphere true (the place of the other rows), the run name of the row, and no --data-root (the Hub stream: the disk of the box
   holds no local copy). run_folder/run.env:
@@ -14,37 +17,38 @@ The run: the FLAGS of [E+Lrep] (timestral_w32768_d256h8_align_cov_rep1c_sphere_p
   timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab10_dropout01
   TRAIN_LOOKAHEAD=4 (4 more Hub reads in flight; the batches stay the same), the allocator expandable_segments:True (as [E+Lrep]).
 The checks:
-    _ab10_dropout01: compile: [E+Lrep] True, the row False
-    _ab10_dropout01: data_root: [E+Lrep] /workspace/gift, the row None
-    _ab10_dropout01: dropout: [E+Lrep] 0.0, the row 0.1
-    _ab10_dropout01: run_name: [E+Lrep] timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k, the row timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab10_dropout01
-  _ab10_dropout01: PASS: 4 keys differ: compile, data_root, dropout, run_name
-  args_check_ab_av: PASS
-The smoke test (20 steps, batch 64, on GPU 2 of cf-513av beside a score, code f2c21236):
+    data_root: [E+Lrep] (f2c21236) /workspace/gift, row 10 (df669ea0) None
+    dropout: [E+Lrep] (f2c21236) 0.0, row 10 (df669ea0) 0.1
+    run_name: [E+Lrep] (f2c21236) timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k, row 10 (df669ea0) timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab10_dropout01
+    new keys of df669ea0 (not in f2c21236): mup_base_layers 3, mup_base_width 64, mup_init_input 0.3, mup_init_output 0.0
+  args_check_ab10_df: PASS: 3 keys differ: data_root, dropout, run_name; compile: [E+Lrep] True, row 10 True
+  The GPU tests of the review (comment 7970579400) in the df669ea0 snapshot on cf-513bc, beside the trainer: pytest tests/test_kernels.py
+  tests/test_speed.py -k "dropout or seed_gives": 21 passed, 130 deselected, 1 warning in 119.84s (0:01:59).
+The smoke test (20 steps, batch 64, on GPU 2 of cf-513av beside a score, code f2c21236: the slow path):
   rc 0; nvidia-smi peak of the process: 0 MiB
   smoke_ab10: 11,531,339 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align
   [     10] loss=156.2031  lr=1e-06  0.30 steps/s  step=3309ms  ETA 73.5h
   [     20] loss=152.3156  lr=2e-06  0.34 steps/s  step=2906ms  ETA 64.6h
   smoke: 20 steps done in 63 s; peak GPU memory: allocated 32,078 MiB, reserved 33,238 MiB
-The code: f2c21236deeacb1d7044439a2f8360edd685e5d7 (runner/box_av/code_f2c21236 on elisa, /workspace/cf513/code_f2c21236 on the box, md5 of the tree
-  867b110165b564c0f8679e4cef118c78 on both sides). The trainer, the heads and the scores of the row use it.
+The code: df669ea0d9098d9c0fffe14f82375f42eb366d33 (runner/box_av/code_df669ea0 on elisa, /workspace/cf513/code_df669ea0 on the box, md5 of the tree
+  72f8022e2d0adde11f6ce61792df1118 on both sides). The trainer, the heads and the scores of the row use it.
 The box: cf-513bc (vast 67396476, 1x RTX PRO 6000 Blackwell Server Edition, 97,887 MiB, disk 60 GB, 1.33 USD/h), GPU 0. The data: the Hub stream of GiftEvalPretrain at the revision 6830b624 (the token of the box).
   The Hub reads to step 600: 0 failed range reads (each read again), 0 replaced chunks.
   information: the first batch = the first batch of [E] and [E+Lrep] (first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows)
-The start: 2026-12-22T21:05:11Z supervise: start 1 of 20: a new run.
+The start: 2026-12-22T22:38:13Z supervise: start 1 of 20: a new run.
 The first lines of train.log:
-  2026-12-22T21:05:11Z run.sh: python3 /workspace/cf513/code_f2c21236/train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --com
+  2026-12-22T22:38:13Z run.sh: python3 /workspace/cf513/code_df669ea0/train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --com
   timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab10_dropout01: 11,531,339 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align
   first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
 The first steps (train_sampler.sh, first_steps.py; the data wait: 100 % minus the mean GPU use from step ~100 to step 600):
-  rate near step 300: 0.711 steps/s, 1406 ms a step (steps 264 to 328 of the CSV, 90 s)
-  rate from step 130 to step 600: 0.709 steps/s
-  GPU use from step 130 to step 600: mean 99.1 %, 639 of 662 samples at 90 % or more, lowest 71 %
-  CPU use of the trainer process from step 130 to step 600: mean 141 % of one CPU
-  peak GPU memory to step 328: 33911 of 97887 MiB; to step 728: 33911 MiB
-  data wait from the GPU use: about 1 % of the step time (100 % minus the mean GPU use 99.1 %)
+  rate near step 300: 3.200 steps/s, 312 ms a step (steps 264 to 328 of the CSV, 20 s)
+  rate from step 130 to step 600: 2.919 steps/s
+  GPU use from step 130 to step 600: mean 89.8 %, 103 of 161 samples at 90 % or more, lowest 13 %
+  CPU use of the trainer process from step 130 to step 600: mean 142 % of one CPU
+  peak GPU memory to step 328: 39765 of 97887 MiB; to step 728: 39765 MiB
+  data wait from the GPU use: about 10 % of the step time (100 % minus the mean GPU use 89.8 %)
 The 1k check (first_save_check.py: each AdamW state finite, forecast_query moves from 0):
   save of step 1000: AdamW states not finite: none of 117
-  forecast_query (transformer.forecast_query): L2 norm 6.455e-02 (0 at init), its largest exp_avg_sq 9.484e+02
+  forecast_query (transformer.forecast_query): L2 norm 6.122e-02 (0 at init), its largest exp_avg_sq 4.921e+02
   PASS
 The saves: each 5k, to S3 through elisa with the optimizer files of the stops. Heads and 3 scores at 10k, 40k and 80k.
