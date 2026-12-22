@@ -675,8 +675,9 @@ HEADS_DQ = (32, 32, 4, 4, 1)
 HEADS_DKDV = (32, 32, 4, 4, 1)
 # (BM, BN, num_warps, num_stages) of _head64_fwd, _head64_dq and _head64_dkdv in bf16 or float16: the tokens and the
 # keys of a program, which holds one head. The fastest configs of a sweep at 8 heads of 64 on an RTX 4090
-# (bench_attention_head64.py, scripts/w256 of the same report). Tiles of 64 tokens and 64 keys are slower: in dQ and
-# dK/dV, the registers of 4 warps do not hold them.
+# (bench_attention_head64.py, scripts/w256 of the same report). Tiles of 64 tokens and 64 keys are slower
+# (sweep_head64_backward.py): with 8 warps, dQ takes 2 times and dK/dV 3 to 5 times longer, and dK/dV spills
+# registers with 4 or 8 warps. dV before dK in the loop, or dK and dV in 2 passes, are not faster.
 HEAD64_FWD = (64, 32, 4, 3)
 HEAD64_DQ = (32, 32, 4, 3)
 HEAD64_DKDV = (32, 32, 4, 2)
