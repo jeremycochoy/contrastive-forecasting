@@ -3,7 +3,7 @@ resolve_args.py of the orchestrator gives the resolved args (vars(parse_args(...
 
 Check 1: the resolved args of each run (code 3f3945b4) differ from those of its twin (code f2c21236, the code of the twin) only in
 width, the 5 muP flags (mup, mup_base_width, mup_base_layers, mup_init_input, mup_init_output), run_name and data_root:
-  - [F] against [E] (box_train/<[E]>/run.env);
+  - [F] against [E] (box_train/<[E]>/run.env).
   - [F+Lrep] against [E+Lrep] (box_train/<[E+Lrep]>/run.env).
 The values: width 512 (twin 256), mup true, mup_base_width 256, mup_base_layers 6, mup_init_input 1, mup_init_output 1. The shape
 of both runs: 6 + 6 layers, width 512, 8 heads of 64, patch 16, forecast block 64.
@@ -37,7 +37,7 @@ def flags_of(env):
 
 
 def resolved(code8, flags):
-    # The code of [F]: the private snapshot of this runner (runner/box_av/code_<sha8>; $CF/code_<sha8> is shared with other agents).
+    # The code of [F]: the private snapshot of this runner (runner/box_av/code_<sha8>. Other agents share $CF/code_<sha8>.)
     # f2c21236: the private snapshot of the runner of [E] (runner/box_as/code_f2c21236), the code of [E] and [E+Lrep].
     folder = f"{W}/code_{code8}" if code8 == SHA else f"{CF}/runner/box_as/code_{code8}"
     out = subprocess.run([sys.executable, f"{RA}/resolve_args.py", folder, *flags], capture_output=True,

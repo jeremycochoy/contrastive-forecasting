@@ -5,8 +5,8 @@ The save of 3f3945b4 holds no muP argument, but each layer holds its muP scales 
 residual_branch_scale when the layer count differs from the base). M.load_backbone of the head code (train_head.py and score.py
 load the backbone with it) reads these buffers and gives them to set_scales. The script loads the save on the CPU with
 M.load_backbone of the code folder, and checks each layer (student encoder, forecaster, EMA teacher encoder):
-  - the attribute attn_scale (the scale that the forward pass gives to the attention) = sqrt(32) / 64;
-  - the buffer attn_logit_scale of the save = sqrt(32) / 64;
+  - the attribute attn_scale (the scale that the forward pass gives to the attention) = sqrt(32) / 64.
+  - the buffer attn_logit_scale of the save = sqrt(32) / 64.
   - branch_scale None (6 layers in each stack = the muP base of 6 layers: no branch scale).
 The buffers are float32: the loaded scale is sqrt(32) / 64 rounded to float32 (0.0883883461), and the trainer gives the float64
 value (0.0883883476). The attention kernel and scaled_dot_product_attention compute in float32, so the test compares the 2 values at

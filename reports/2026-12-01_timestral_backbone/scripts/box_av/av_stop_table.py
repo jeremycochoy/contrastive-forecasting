@@ -5,7 +5,7 @@
     512 with muP based on [E]). Its reference: [E+Lrep] at the same step.
 The brief: each stop_<k>k.md compares the run at the same step with [E] or [E+Lrep] and with the Timestral runs of width 256 (6 and 12
 layers: moirai_cov8h_d2z_32k_conv3_flip_w256_6l and moirai_cov8h_d2z_32k_conv3_flip_w256_12l), at the 3 contexts. Our scores:
-summary.txt of the Timestral decode (labels ts, ts_c8192, ts_c1024) in the elisa folder $CF/<run>/ (the puller of the box); the
+summary.txt of the Timestral decode (labels ts, ts_c8192, ts_c1024) in the elisa folder $CF/<run>/ (the puller of the box). The
 score code of this run is the code of its trainer at the stop (the argument sha), that of [E] and [E+Lrep] f2c21236. The Timestral
 runs: the line "all" of summary.csv of score_runs_box of Timestral #25 (the contexts 8,192, 32,768 and 1,024 at each of the 5
 stops). Noise thresholds of the report: 0.0186 GM-MASE, 0.0105 GM-CRPS. Lower is better.

@@ -1,7 +1,7 @@
 """cf#513, 2026-12-22 (the order of the user via the orchestrator, about 12:00 UTC): the check of the third trainer of cf-513av before its
 start: "Check that the resolved args differ from those of blue only in representation_pair and run_name." resolve_args.py of the
 orchestrator gives vars(parse_args(...)) of the code f2c21236 (the private snapshot of this runner) for the FLAGS of each run.env:
-  - [BN] = timestral_w32768_d256h8_tau25_cw20_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (box_train/<[BN]>/run.env);
+  - [BN] = timestral_w32768_d256h8_tau25_cw20_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (box_train/<[BN]>/run.env).
   - blue with the sphere: the source run.env of the order (box_archive/cf-513ar_2026-12-21/cf513/<blue sphere>/run.env).
 The order also says "on the Hub stream like [F]": [BN] has no --data-root, so data_root differs too (None against /workspace/gift:
 the same draws). The test: the keys that differ are representation_pair (blue true, [BN] false), run_name and data_root.

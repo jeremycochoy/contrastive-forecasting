@@ -4,7 +4,7 @@ The brief: "On the GPU, one forward pass on a real batch at width 512: the atten
 The script builds the model and the stream as train.main does (the same seeds, the same order: the stream, then train.build, which
 runs M.mup_setup before make_teacher), takes the first batch of the run, and runs one forward pass of the training objective
 (train.latent_objective, training mode, no backward). Recorders:
-  - a forward pre-hook on each layer (student encoder, forecaster, EMA teacher encoder) names the layer of each attention call;
+  - a forward pre-hook on each layer (student encoder, forecaster, EMA teacher encoder) names the layer of each attention call.
   - kernels.attention (the time attention with the Intervals of the mask) and F.scaled_dot_product_attention (the variate
     attention, and the time attention with a dense mask) record the scale that each call gets. A scale None is the default of
     the kernel: 1 / sqrt(head size) = 1 / 8 at the head size 64.

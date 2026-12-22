@@ -1,5 +1,5 @@
 """cf#513, 2026-12-22: logs_to_s3_as.py of box_as for cf-513av ([F] and [F+Lrep], run_box_av_f_brief.md): only the box and the port change. The text of
-logs_to_s3_as.py: logs_to_s3_ar.py of box_ar (the box and the folder logs/ for both runs; each run trains on this box only). The text of logs_to_s3_ar.py: logs_to_s3_aq.py of
+logs_to_s3_as.py: logs_to_s3_ar.py of box_ar (the box and the folder logs/ for both runs. Each run trains on this box only.). The text of logs_to_s3_ar.py: logs_to_s3_aq.py of
 w32k_fb32 for cf-513ar (blue and orange, run_box_ar_brief.md). The text of
 logs_to_s3_aq.py: logs_to_s3_ap.py for cf-513aq (the fb32 run). Changes for cf-513ar: each losses CSV of the run on the box
 (<run>_losses.csv, and <run>_r<n>_losses.csv of a resume), and the folder logs_cf-513ar/ in place of logs/ for [C] + L_rep
