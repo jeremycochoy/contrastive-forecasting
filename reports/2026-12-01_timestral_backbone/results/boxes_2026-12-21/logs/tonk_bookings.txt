@@ -8,3 +8,4 @@ cf-513ar GPU 3: did:key:z6MkH5jzZaVZcCPFcM4jPUTvxtH1oBzsUjER9VzmgguD2PUv (30,000
 2026-12-21T14:14:25Z Tonk: GPU 0 = blue sphere trainer 138707, GPU 1 = orange sphere trainer 138688 (the no-sphere trainers stopped at 14:01 UTC)
 2026-12-21T18:37:32Z Tonk: GPU 2 = the C+L_rep 80k head and its scores, then S128
 2026-12-21T22:27:41Z Tonk: GPUs 0, 1, 2 = heads and scores of the shared queue (no trainer on cf-513ar)
+2026-12-22T08:10:21Z Tonk: the 4 GPU bookings of cf-513ar retracted (all jobs ended 08:07 UTC); machine idle

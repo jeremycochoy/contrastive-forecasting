@@ -94,3 +94,17 @@ cf-513ar (vast 67124392, offer 44031034, machine 55639, 4x RTX 5090, 32,607 MiB 
              numpy changes, no value). 01:33: the 2 heads of 80k resume from their 10k head saves (a resumed head reads new
              windows after 10k), the 2 heads of 10k start again from step 0 (box/head_run_box.sh). From 01:34 the 4 GPUs run at 90
              to 100 %.
+  01:34-08:07  the last 10 heads and their scores (one job at one time on each GPU): the stops 10k to 80k of blue and orange with
+             the sphere. Each head: 15,000 steps at 2.43 to 2.47 steps/s, peak 28,773 MiB. Each stop: the head final and its
+             optimizer file in S3, the 3 scores, stop_<k>k.md and the rows of scores.csv (the times in logs/events.log).
+  08:07:01   the last score ended. 08:08:42: the dispatcher jobs_ar_v11.sh and the credit watch stopped (kill by PID, stop file).
+             From then, cf-513ar has no job (each GPU at 15 MiB).
+  08:08-08:16  the final check (logs/cf-513ar_final_check.log): 6 runs have stops on cf-513ar ([C] + L_rep, [E], [S64], [S128],
+             blue and orange with the sphere). For each run: each head final in S3 (COMPLETE), each eval folder (15 files) in S3
+             with the md5 of elisa, the S3 complete check COMPLETE. No NOT line. The files that are not .pth or .pt (740 files of
+             /workspace/cf513) are in $CF/box_archive/cf-513ar_2026-12-21/ on elisa (85 MB). Our token files on the box: deleted
+             (0 left).
+  08:10:21   Tonk: the 4 gpu-booking entities retracted, the machine entity at the state idle (logs/tonk_bookings_cf-513ar.txt).
+  The cost (from the price of the rental, because the account is shared): 19.8 h from 12:22 UTC to 08:08 UTC at 2.907 USD/h =
+  57.5 USD, plus the download of the copy (925 GB at 0.0052 USD/GB = 4.8 USD): about 62 USD. Each hour after 08:08 UTC costs
+  2.91 USD until the orchestrator destroys the box. The credit: 76.30 USD at 08:05 UTC (logs/credit.log).
