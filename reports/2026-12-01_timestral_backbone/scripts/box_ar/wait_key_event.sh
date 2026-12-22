@@ -5,7 +5,7 @@
 # STOP RULE, PROBLEM, ABORT, CREDIT UNDER), or with a heartbeat line after MAX s. It prints the new lines.
 #   bash wait_key_event.sh <N> [MAX]
 E=/home/jupyter/cf_runs/cf-513/runner/box_ar/logs/events.log; N=${1:?}; MAX=${2:-3300}; t0=$(date +%s)
-KEY='HELD FOR S128|SPHERE CHECK|FREE AGAIN|HEAD END|HEAD IN S3|TRAINER START|RESUME START|CHECK RESUME|RESUME SAVE CHECK|SAVE ON BOX|FIRST SAVE CHECK|COPY DONE|COPY CHECK|GPU TESTS|HEAD START|STOP COMPLETE|RUN END IN S3|trainer ended|JOBS END|FAILED|FAIL |OOM|ALARM|STOP RULE|PROBLEM|ABORT|CREDIT UNDER|supervise.sh start'
+KEY='HELD FOR S128|SPHERE CHECK|FREE AGAIN|HEAD END|TRAINER START|RESUME START|CHECK RESUME|RESUME SAVE CHECK|SAVE ON BOX|FIRST SAVE CHECK|COPY DONE|COPY CHECK|GPU TESTS|HEAD START|STOP COMPLETE|RUN END IN S3|trainer ended|JOBS END|FAILED|FAIL |OOM|ALARM|STOP RULE|PROBLEM|ABORT|CREDIT UNDER|supervise.sh start'
 while :; do
   n=$(wc -l < "$E" 2> /dev/null || echo 0)
   if [ "$n" -gt "$N" ] && tail -n +"$((N + 1))" "$E" | grep -qE "$KEY"; then sleep 5; tail -n +"$((N + 1))" "$E"; echo "LINES $(wc -l < "$E")"; exit 0; fi
