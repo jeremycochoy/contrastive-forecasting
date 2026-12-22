@@ -1,0 +1,66 @@
+reference E+Lrep = timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: data_root /workspace/gift, latent_sphere true, loss align, ema_tau 0.99995, ema_schedule ramp, sigreg_e 1.0, sigreg_h 1.0, rep_weight 1.0, rep_positive constant, compile True
+reference blue_sphere = timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: data_root /workspace/gift, latent_sphere true, loss contrastive, ema_tau 0.99995, ema_schedule ramp, sigreg_e 0.025, sigreg_h 0.25, rep_weight None, rep_positive pair, compile True
+  row 0 _ab00_seed2: run_name: timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (E+Lrep) -> timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab00_seed2
+  row 0 _ab00_seed2: seed: 1 (E+Lrep) -> 2
+row 0 _ab00_seed2: PASS: 2 keys differ (run_name, seed); 66 keys equal; change: --seed 2
+  row 1 _ab01_noarma: arma_ratio: 0.03125 (E+Lrep) -> 0.0
+  row 1 _ab01_noarma: run_name: timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (E+Lrep) -> timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab01_noarma
+row 1 _ab01_noarma: PASS: 2 keys differ (arma_ratio, run_name); 66 keys equal; change: --arma-ratio 0
+  row 2 _ab02_nocrossfade: crossfade_ratio: 0.078125 (E+Lrep) -> 0.0
+  row 2 _ab02_nocrossfade: run_name: timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (E+Lrep) -> timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab02_nocrossfade
+row 2 _ab02_nocrossfade: PASS: 2 keys differ (crossfade_ratio, run_name); 66 keys equal; change: --crossfade-ratio 0
+  row 3 _ab03_nomixup: mixup_p: 0.3 (E+Lrep) -> 0.0
+  row 3 _ab03_nomixup: run_name: timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (E+Lrep) -> timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab03_nomixup
+row 3 _ab03_nomixup: PASS: 2 keys differ (mixup_p, run_name); 66 keys equal; change: --mixup-p 0
+  row 4 _ab04_ewma: norm: timestral (E+Lrep) -> ewma
+  row 4 _ab04_ewma: run_name: timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (E+Lrep) -> timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab04_ewma
+row 4 _ab04_ewma: PASS: 2 keys differ (norm, run_name); 66 keys equal; change: --norm ewma
+  row 6 _ab06_gru: patch_embedding: timestral (E+Lrep) -> gru
+  row 6 _ab06_gru: run_name: timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (E+Lrep) -> timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab06_gru
+row 6 _ab06_gru: PASS: 2 keys differ (patch_embedding, run_name); 66 keys equal; change: --patch-embedding gru
+  row 8 _ab08_noconv: conv_kernel: 3 (E+Lrep) -> 0
+  row 8 _ab08_noconv: run_name: timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (E+Lrep) -> timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab08_noconv
+row 8 _ab08_noconv: PASS: 2 keys differ (conv_kernel, run_name); 66 keys equal; change: --conv-kernel 0
+  row 9 _ab09_dropkey01: dropkey: 0.0 (E+Lrep) -> 0.1
+  row 9 _ab09_dropkey01: run_name: timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (E+Lrep) -> timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab09_dropkey01
+row 9 _ab09_dropkey01: PASS: 2 keys differ (dropkey, run_name); 66 keys equal; change: --dropkey 0.1
+  row 10 _ab10_dropout01: compile: True (E+Lrep) -> False
+  row 10 _ab10_dropout01: dropout: 0.0 (E+Lrep) -> 0.1
+  row 10 _ab10_dropout01: run_name: timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (E+Lrep) -> timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab10_dropout01
+row 10 _ab10_dropout01: PASS: 3 keys differ (compile, dropout, run_name); 65 keys equal; change: --dropout 0.1
+  row 11 _ab11_noema: ema_tau: 0.99995 (E+Lrep) -> 0.0
+  row 11 _ab11_noema: run_name: timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (E+Lrep) -> timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema
+row 11 _ab11_noema: PASS: 2 keys differ (ema_tau, run_name); 66 keys equal; change: --ema-tau 0
+  row 12 _ab12_nosigrege: run_name: timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (E+Lrep) -> timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab12_nosigrege
+  row 12 _ab12_nosigrege: sigreg_e: 1.0 (E+Lrep) -> 0.0
+row 12 _ab12_nosigrege: PASS: 2 keys differ (run_name, sigreg_e); 66 keys equal; change: --sigreg-e 0
+  row 13 _ab13_nosigregh: run_name: timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (E+Lrep) -> timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab13_nosigregh
+  row 13 _ab13_nosigregh: sigreg_h: 1.0 (E+Lrep) -> 0.0
+row 13 _ab13_nosigregh: PASS: 2 keys differ (run_name, sigreg_h); 66 keys equal; change: --sigreg-h 0
+  row 16 _ab16_noema_norep: ema_tau: 0.99995 (E+Lrep) -> 0.0
+  row 16 _ab16_noema_norep: rep_positive: constant (E+Lrep) -> pair
+  row 16 _ab16_noema_norep: rep_weight: 1.0 (E+Lrep) -> 0.0
+  row 16 _ab16_noema_norep: run_name: timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (E+Lrep) -> timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab16_noema_norep
+row 16 _ab16_noema_norep: PASS: 4 keys differ (ema_tau, rep_positive, rep_weight, run_name); 64 keys equal; change: --ema-tau 0 --rep-weight 0 --rep-positive (removed: --rep-positive)
+  row 17 _ab17_nosigreg: run_name: timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (E+Lrep) -> timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab17_nosigreg
+  row 17 _ab17_nosigreg: sigreg_e: 1.0 (E+Lrep) -> 0.0
+  row 17 _ab17_nosigreg: sigreg_h: 1.0 (E+Lrep) -> 0.0
+row 17 _ab17_nosigreg: PASS: 3 keys differ (run_name, sigreg_e, sigreg_h); 65 keys equal; change: --sigreg-e 0 --sigreg-h 0
+  row 18 _ab18_emaconst: ema_schedule: ramp (E+Lrep) -> constant
+  row 18 _ab18_emaconst: run_name: timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (E+Lrep) -> timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab18_emaconst
+row 18 _ab18_emaconst: PASS: 2 keys differ (ema_schedule, run_name); 66 keys equal; change: --ema-schedule constant
+  row C4 _abC4_nosphere: latent_sphere: true (blue_sphere) -> false
+  row C4 _abC4_nosphere: run_name: timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (blue_sphere) -> timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC4_nosphere
+row C4 _abC4_nosphere: PASS: 2 keys differ (latent_sphere, run_name); 66 keys equal; change: --latent-sphere false
+  row C5 _abC5_noema: ema_tau: 0.99995 (blue_sphere) -> 0.0
+  row C5 _abC5_noema: run_name: timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (blue_sphere) -> timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC5_noema
+row C5 _abC5_noema: PASS: 2 keys differ (ema_tau, run_name); 66 keys equal; change: --ema-tau 0
+  row C6 _abC6_nosigreg: run_name: timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (blue_sphere) -> timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC6_nosigreg
+  row C6 _abC6_nosigreg: sigreg_e: 0.025 (blue_sphere) -> 0.0
+  row C6 _abC6_nosigreg: sigreg_h: 0.25 (blue_sphere) -> 0.0
+row C6 _abC6_nosigreg: PASS: 3 keys differ (run_name, sigreg_e, sigreg_h); 65 keys equal; change: --sigreg-e 0 --sigreg-h 0
+  row C7 _abC7_emaconst: ema_schedule: ramp (blue_sphere) -> constant
+  row C7 _abC7_emaconst: run_name: timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (blue_sphere) -> timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC7_emaconst
+row C7 _abC7_emaconst: PASS: 2 keys differ (ema_schedule, run_name); 66 keys equal; change: --ema-schedule constant
+rows.tsv: 19 rows
+rows_az: PASS (19 of 19 rows pass)

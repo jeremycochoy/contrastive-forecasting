@@ -1,0 +1,21 @@
+== row C7: /home/jupyter/cf_runs/cf-513/box_train/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC7_emaconst (follow_heads.sh head_lookahead.py run.env run.sh score.env score_one.sh stop_at.sh stop_next_save.sh supervise.sh train_lookahead.py)
+== run.env against the source run.env of timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (no comment lines):
+1,2c1,2
+< RUN=timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k
+< FLAGS="--arch timestral --query-tokens --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 256 --heads 8 --patch 16 --forecast-block 64 --late-queries off --latent-sphere true --run-name timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"
+---
+> RUN=timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC7_emaconst
+> FLAGS="--arch timestral --query-tokens --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --ema-schedule constant --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 256 --heads 8 --patch 16 --forecast-block 64 --late-queries off --latent-sphere true --run-name timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC7_emaconst"
+7c7
+< export CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0} CUDA_DEVICE_ORDER=PCI_BUS_ID
+---
+> export CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-7} CUDA_DEVICE_ORDER=PCI_BUS_ID
+9c9
+< STOPS="${STOPS:-10 20 40 60 80}"
+---
+> STOPS="${STOPS:-10 20 40 80}"
+13c13
+< MAX_HEADS=4
+---
+> MAX_HEADS=8
+timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC7_emaconst

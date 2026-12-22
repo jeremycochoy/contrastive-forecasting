@@ -1,0 +1,13 @@
+
+[notice] A new release of pip is available: 24.0 -> 26.3.1
+[notice] To update, run: python3 -m pip install --upgrade pip
+2026-12-22T12:45:33Z copy: start: hf-xet 1.8.2,huggingface_hub 2.8.0 to /workspace/gift, revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874
+2026-12-22T12:46:33Z copy: 26G in /workspace/gift, 272 MB/s in the last minute, 272 MB/s since the start
+2026-12-22T12:47:33Z copy: 35G in /workspace/gift, 122 MB/s in the last minute, 197 MB/s since the start
+2026-12-22T12:48:33Z copy: 35G in /workspace/gift, 3 MB/s in the last minute, 133 MB/s since the start
+2026-12-22T12:49:34Z copy: 35G in /workspace/gift, 3 MB/s in the last minute, 100 MB/s since the start
+2026-12-22T12:50:34Z copy: 35G in /workspace/gift, 1 MB/s in the last minute, 80 MB/s since the start
+2026-12-22T12:51:34Z copy: 34G in /workspace/gift, 0 MB/s in the last minute, 67 MB/s since the start
+2026-12-22T12:52:34Z copy: 35G in /workspace/gift, 25 MB/s in the last minute, 61 MB/s since the start
+2026-12-22T12:53:34Z copy: 36G in /workspace/gift, 5 MB/s in the last minute, 54 MB/s since the start
+[90mHint: The `hf-cli` skill is not installed. Run `hf skills add -g` to teach your AI agents how to use the `hf` CLI.[0m

@@ -1,0 +1,26 @@
+#!/bin/bash
+# cf#513, 2026-12-22: stop_commit_ax.sh of box_ax (runner [17c306]) for cf-513az: only the box, the port, the label and the folder change.
+# cf#513, 2026-12-22 (run_ablation_brief.md): stop_commit_aw.sh of box_aw for cf-513az: the records of one stop of a row on the branch.
+# In order: record_az.sh <row> <k> <sha8>, a commit message with the 3 scores (GM-MASE / GM-CRPS at the contexts 32,768, 8,192 and
+# 1,024), commit_az.sh. It prints the line of the 3 scores (for the PR comment and the message to the orchestrator).
+#   bash stop_commit_az.sh <row> <k> <sha8 of the score code>
+set -euo pipefail
+ROW=${1:?}; K=${2:?}; SHA=${3:?}; CF=/home/jupyter/cf_runs/cf-513; W=$CF/runner/box_az
+source "$W/lib_az.sh"; RUN=$(run_of "$ROW") || { echo "unknown row $ROW"; exit 2; }
+line=$(grep -v '^#' "$ROWS_TSV" | awk -F'\t' -v r="$ROW" '$1 == r')
+if [ -n "$line" ]; then IFS=$'\t' read -r _ SUF REFN CHANGE <<< "$line"; WHAT="ablation row $ROW ($SUF, ${CHANGE/ -rep-positive/, no --rep-positive})"
+else line=$(grep -v '^#' "$EXTRA_TSV" | awk -F'\t' -v r="$ROW" '$1 == r'); IFS=$'\t' read -r _ _ REFN _ CHANGE <<< "$line"; WHAT="[$ROW] ($CHANGE)"; fi
+[ "$REFN" = EL ] && REF="[E+Lrep]" || REF="blue with the sphere"
+bash "$W/record_az.sh" "$ROW" "$K" "$SHA"
+vals=()
+for c in ts ts_c8192 ts_c1024; do
+  s=$CF/$RUN/eval/${K}k/${c}_$SHA/gift_eval_results/summary.txt
+  m=$(grep -m 1 -E '^GM-MASE \(97 configs\)' "$s" | awk '{print $NF}'); r=$(grep -m 1 -E '^GM-CRPS \(97 configs\)' "$s" | awk '{print $NF}')
+  vals+=("$m/$r")
+done
+scores="${vals[0]}, ${vals[1]}, ${vals[2]}"
+msg=$(mktemp)
+printf '%s\n' "cf-513az: the ${K}k stop of $WHAT. GM-MASE/GM-CRPS at the contexts 32,768, 8,192 and 1,024: $scores. The head on cf-513az (train_head.py of $SHA, D2Z 15k), the scores with the Timestral decode. stop_${K}k.md compares it with $REF (#513)" > "$msg"
+bash "$W/commit_az.sh" "$msg"
+rm -f "$msg"
+echo "SCORES row $ROW ${K}k (32,768, 8,192, 1,024): $scores"

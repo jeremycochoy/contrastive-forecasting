@@ -1,0 +1,42 @@
+cf#513, 2026-12-22 (UTC): the box cf-513az of run_ablation_brief.md: the ablations of L_align (reference [E+Lrep]) and of the
+contrastive loss (reference blue with the sphere), one shared queue for 3 boxes (cf-513ax, cf-513az, cf-513ba). Code f2c21236 for
+all runs. The runner scripts: scripts/box_az/ (the toolset of box_ax, with only the box, the port, the label and the folder
+changed). The raw logs: logs_cf-513az/ and the run folders.
+
+cf-513az (vast 67321922, 8x RTX 5090, 32,607 MiB each, Ontario, CA)
+  The rent: 5.6547 USD/h, disk 1,300 GB, 240 CPUs (quota 230), 282 GB RAM, driver 580.159.03, torch 2.9.1+cu130.
+  The orchestrator rented it at 12:28 UTC. The credit of the account: 408.76 USD at 12:35 UTC.
+  12:33:30   first_steps_az.sh: the SSH key, the first check, the token file /root/.cf513_hf_token (mode 600, root; our agent
+             token, the brief), md5 the same as the source file. No Hub read with that token before 12:45 (the copy of cf-513av).
+  12:33-12:35  setup_az.sh: gcc, the GIFT-Eval seed, setup_base_box.sh (pip, gift-eval, the GIFT-Eval data md5 match, imports),
+             the check folder, no Hugging Face token in a login shell, the HF cache or /workspace/cf513.
+  12:33:58   code_f2c21236 (one tar stream): md5 of the tree MATCH (867b1101...).
+  12:35      Tonk: the machine cf-513az (state setup) and the bookings of GPU 0 to GPU 7 (30,000 MiB each).
+  12:36-12:41  the GPU tests of f2c21236 on the 8 GPUs at one time (pytest 9.0.1 in a separate venv): each GPU test_kernels.py 102
+             passed, test_speed.py 12 passed, test_timestral_blocks.py 31 passed.
+  12:4x      the 19 staged run folders (make_run_az.sh). args_check_az.py PASS for the 19 rows: the resolved args differ only in the
+             change of the row and run_name (derived: row 10 compile true -> false, row 16 rep_positive constant -> pair). A
+             second check of this runner (rows_az.py) gives the same 19 FLAGS and PASS.
+  12:45:24   the Hub gate with the agent token, after the end of the cf-513av copy (12:40:01): 192.8 MB/s, PASS (gate 80 MB/s).
+  12:45:33   the copy of GiftEvalPretrain started (copy_gift.sh, Xet, revision 6830b624): 272 MB/s, then 0-25 MB/s from 12:47
+             (the Xet log: TCP time-outs, errno 110, to the CDN of the Hub).
+  12:54:00   copy_gift_http.sh (plain HTTP, HF_HUB_DISABLE_XET=1, 16 workers) continued the copy at 280-290 MB/s.
+  12:57-15:03  the route of this host to the CDN of the Hub stalled for about 6 min at a time, about half of the time (0-50 MB/s,
+             with or without the token, no HTTP 429, no TCP loss). A test from cf-513ax to cf-513az (ssh) gave 0 MB/s for 2 min in
+             a stall, while GitHub gave 88 MB/s. The copies of cf-513ax and cf-513av (other hosts) had no stall.
+  13:21:44   copy_gift_http_v2.sh: 30 tries in place of 5 (a stall ended try 1 at 13:00:52).
+  13:4x      sshd of the box: MaxStartups 100:30:200, MaxSessions 100 (8 parallel starts on cf-513ax got refused connections).
+  14:1x      the orchestrator: keep the box (a new box gains about 1 h at best), no Hub stream trainer beside the copy.
+  15:03:35   the copy ended: rc 0, 926 GB; 925 GB from 12:45 to 15:03, about 112 MB/s in the mean.
+  15:06:10   READY: check_local_copy.py --sha256 PASS (6,370 of 6,370 files, 2.3 min), the first 3 batches of the head stream =
+             the Hub stream.
+  15:06-15:07  the smoke tests of the rows with no claim at READY (the other 16 rows trained on cf-513ax and cf-513ba): row C7
+             PASS (20 rows, loss 284.5 at step 1, 269.6 at step 20, peak 23,796 MiB). Rows 6 (--patch-embedding gru) and 10
+             (--dropout 0.1) FAIL: CUDA out of memory at batch 64 (peak about 31.7 GB), as on cf-513ax. They do not start.
+  15:08:59   row C7 claimed (GPU 7) and started first (the orchestrator: "then row C7 and the heads").
+  15:09:15   jobs_az_v3.sh: the heads in the order of the queue on GPUs 0-6: the 10k heads of rows 0, 1, 2, 3, 4, 8 and 9 (trained
+             on cf-513ax). Each save pair from S3 to the box, each md5 = its S3 ETag.
+
+The first 600 steps (first_steps.py: the rate from step ~115 to step 600; the data wait = 100 % minus the mean GPU use; the peak):
+  row  change                   GPU  steps/s  data wait  peak MiB  80k near (UTC)
+  C7   --ema-schedule constant  7    2.82     2 %        23,794    23:00
