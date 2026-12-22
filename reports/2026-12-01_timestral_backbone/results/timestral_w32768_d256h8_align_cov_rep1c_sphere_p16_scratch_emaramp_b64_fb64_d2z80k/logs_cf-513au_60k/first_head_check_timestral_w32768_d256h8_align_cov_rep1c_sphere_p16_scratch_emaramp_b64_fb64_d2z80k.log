@@ -1,0 +1,8 @@
+save /workspace/cf513/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/checkpoints/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_60k.pth
+head code /workspace/cf513/code_f2c21236; the backbone loads (strict): TimestralBackbone, 17,285,195 parameters
+config of the save: {"arch": "timestral", "width": 256, "heads": 8, "encoder_layers": 6, "forecaster_layers": 6, "patch": 16, "patch_embedding": "timestral", "dropout": 0.0, "dropkey": 0.0, "conv": 3, "sphere": true, "norm": "timestral", "labels": false, "query_tokens": true, "block_size": 64, "qk_norm": false, "attn_out_norm": false, "block_norm": "rms", "ffn": "swiglu", "window": 2048, "missing": "timestral", "late_queries": "off"}
+1. key transformer.latent_sphere in the save: True
+2. buffer transformer.latent_sphere of the loaded backbone: 1.0
+3. sphere fields of the config: [('sphere', True)]
+PASS: want the sphere on; seen 1 2 3 = 1 1 1
+the head code /workspace/cf513/code_f2c21236 = the code of the trainer: # The trainer: /home/jupyter/cf_runs/cf-513/box_train/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/run.env (code f2c21236). This folder holds the heads and the scores of the run on cf-513au (make_runs_au.sh).
