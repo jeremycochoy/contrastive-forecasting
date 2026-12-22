@@ -22,4 +22,4 @@ pr=$(gh pr list --repo "$REPO" --head "$BR" --state open --json number --jq '.[0
   echo "Directory: \`$P/$RUN/stop_${K}k.md\` (commit $commit)."; } > "$L/pr_comment_${ID}_${K}k.md"
 url=$(gh pr comment "$pr" --repo "$REPO" --body-file "$L/pr_comment_${ID}_${K}k.md" 2>&1 | tail -n 1)
 echo "PR comment: $url"
-echo "LINE: STOP COMPLETE row $ID ${K}k: $scores (GM-MASE/GM-CRPS at 32,768, 8,192, 1,024). $(sed -n '/^| Context | Score | Row/,/^$/p' "$md" | awk -F'|' '/^[|]/ && NR > 2 {gsub(/ /, "", $7); v[$7]++} END {for (k in v) printf "%s %d, ", k, v[k]}' | sed 's/, $//'). Commit $commit, PR #$pr."
+echo "LINE: STOP COMPLETE row $ID ${K}k: $scores (GM-MASE/GM-CRPS at 32,768, 8,192, 1,024). $(sed -n '/^| Context | Score | Row/,/^$/p' "$md" | awk -F'|' '/^[|]/ && NR > 2 {gsub(/^ +| +$/, "", $7); v[$7]++} END {for (k in v) printf "%s %d, ", k, v[k]}' | sed 's/, $//'). Commit $commit, PR #$pr."
