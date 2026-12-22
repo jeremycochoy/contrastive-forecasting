@@ -47,7 +47,8 @@ ARCHS = {
     "timestral": dict(norm="timestral", patch_embedding="timestral", dropout=0.0, latent_sphere="true",
                       mup="false", qk_norm="false", attn_out_norm="false", block_norm="rms", ffn="swiglu"),
 }
-TIMESTRAL_FLAGS = ("query_tokens", "forecast_block", "qk_norm", "attn_out_norm", "block_norm", "ffn", "mup")
+TIMESTRAL_FLAGS = ("query_tokens", "forecast_block", "qk_norm", "attn_out_norm", "block_norm", "ffn", "mup",
+                   "mup_base_width", "mup_base_layers", "mup_init_input", "mup_init_output")
 # --query-tokens (#513): random forecast blocks of 1 to --forecast-block patches tile each window, as in
 # Timestral. The default block is 1 of each FORECAST_PART patches of the window (12.5 %), the share of
 # Timestral (32 of 256): 8 patches of a window of 1,024 values, 32 of 4,096. One pooled term of each loss
@@ -140,8 +141,23 @@ def parse_args(argv=None):
     p.add_argument("--block-norm", choices=("rms", "layer"),
                    help="timestral: the norm before the attention and the feed-forward net (rms)")
     p.add_argument("--ffn", choices=("swiglu", "gelu"), help="timestral: the feed-forward net (swiglu)")
-    p.add_argument("--mup", choices=("true", "false"), help="timestral: our muP (false). It needs --heads that "
-                                                            "divides 16, for example --heads 8")
+    p.add_argument("--mup", choices=("true", "false"),
+                   help="timestral: our muP (false). It needs --heads that divides --mup-base-width into heads of a "
+                        "multiple of 4 values, for example --heads 8 at the base width 64")
+    p.add_argument("--mup-base-width", type=int,
+                   help=f"--mup true: the width of the base model of muP ({MUP['base_width']}), with the heads of "
+                        "--heads. At the base width, the attention scale is that of no muP, and each weight keeps its "
+                        "rate and its weight decay")
+    p.add_argument("--mup-base-layers", type=int,
+                   help=f"--mup true: the layers of each stack of the base model ({MUP['base_layers']}). The residual "
+                        "branches of a stack of n layers get the factor base / n")
+    p.add_argument("--mup-init-input", type=float,
+                   help=f"--mup true: the factor of the init of the input weights of the patch embedding "
+                        f"({MUP['init_input']}). 1: the init of no muP")
+    p.add_argument("--mup-init-output", type=float,
+                   help=f"--mup true: the factor of the init of the output weights of the last layer of each stack "
+                        f"({MUP['init_output']}: 0 at init). 1: the init of no muP. With --mup-base-width and "
+                        "--mup-base-layers at the shape of the model and both factors at 1, muP changes nothing")
     p.add_argument("--ema-tau", type=float,
                    help="the EMA momentum (0.99995). 0: the teacher copies the student")
     p.add_argument("--ema-schedule", choices=("ramp", "constant"),
@@ -239,7 +255,7 @@ def parse_args(argv=None):
         p.error(f"--patch {a.patch} needs --arch timestral")
     if a.window % a.patch or a.window < 2 * a.patch:
         p.error(f"--window: a multiple of {a.patch} values (--patch), with 2 patches or more")
-    for preset in (ARCHS[a.arch], LOSSES[a.loss], MIXES[a.mix], DEFAULTS,
+    for preset in (ARCHS[a.arch], LOSSES[a.loss], MIXES[a.mix], DEFAULTS, {f"mup_{k}": v for k, v in MUP.items()},
                    dict(horizons=HORIZONS, forecast_block=max(1, a.window // a.patch // FORECAST_PART))):
         for k, v in preset.items():
             if getattr(a, k, None) is None:
@@ -304,10 +320,15 @@ def check_arch(p, a, given):
     if a.width % a.heads or (a.width // a.heads) % 4:
         p.error("--arch timestral: RoPE needs a head size (width / heads) that is a multiple of 4")
     a.mup, a.qk_norm, a.attn_out_norm = (getattr(a, k) == "true" for k in ("mup", "qk_norm", "attn_out_norm"))
-    base = MUP["base_width"]
+    base_flags = [f for f in given if f.startswith("--mup-")]
+    if base_flags and not a.mup:
+        p.error(f"{', '.join(base_flags)} needs --mup true")
+    base = a.mup_base_width
+    if a.mup and (base < 1 or a.mup_base_layers < 1):
+        p.error("--mup-base-width and --mup-base-layers count from 1")
     if a.mup and (base % a.heads or (base // a.heads) % 4):
-        p.error(f"--mup true needs --heads that divides {base // 4}: the base model of muP has the width {base}, "
-                "and RoPE needs a head size that is a multiple of 4")
+        p.error(f"--mup true needs --heads that divides {base // 4}: the base model of muP has the width {base} "
+                "(--mup-base-width), and RoPE needs a head size that is a multiple of 4")
 
 
 def check_covariates(p, a):
@@ -769,6 +790,12 @@ def ema_tau_at(step, args):
     return float(args.ema_tau) + frac * (EMA_TAU_END - float(args.ema_tau))
 
 
+def mup_arguments(args):
+    """The keyword arguments of M.mup_setup: the flags --mup-base-width, --mup-base-layers, --mup-init-input and
+    --mup-init-output, with the defaults MUP."""
+    return {k: getattr(args, f"mup_{k}") for k in MUP}
+
+
 def build(args, device):
     """The model and its AdamW. muP sets the init and the rate of each parameter group."""
     config = dict(width=args.width, heads=args.heads, encoder_layers=args.encoder_layers,
@@ -784,7 +811,7 @@ def build(args, device):
                       patch=args.patch, window=args.window // args.patch,   # the patches of a training window
                       missing=args.missing, late_queries=args.late_queries)
     model = M.build_backbone(**config)
-    mults = M.mup_setup(model, config, **MUP) if args.mup else {}
+    mults = M.mup_setup(model, config, **mup_arguments(args)) if args.mup else {}
     if args.teacher:
         model.make_teacher()
     model.to(device)

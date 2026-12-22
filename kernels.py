@@ -12,10 +12,10 @@ products of series_lse. They also keep the memory of a step small.
   knots w are the multiples of one step. Thus one cosine and one sine for each value give those of the 17 knots.
 - attention: the time attention (scaled_dot_product_attention with context_mask or dhf_mask of timestral_blocks.py). The
   kept keys of a token are 1 or 2 intervals (Intervals), thus the kernels read no key that the mask drops, and they need
-  no mask of [N, S, S] values. The products have the dtype of the layers: bf16 in a training. A head size of 16, 64 or
-  128 runs one program for each head (_attn_fwd). The head sizes HEADS_SIZES (24: 8 heads at width 192, the runs
-  from cf#513 on, and 32: 8 heads at width 256) run one program for a tile of tokens and a group of heads (_heads_fwd):
-  the intervals, the key loop and the kept keys serve all the heads of the group.
+  no mask of [N, S, S] values. The products have the dtype of the layers: bf16 in a training. A head size of 16 or 128
+  runs one program for each head (_attn_fwd). The head sizes HEADS_SIZES (24: 8 heads at width 192, the runs from
+  cf#513 on, 32: 8 heads at width 256, and 64: 8 heads at width 512) run one program for a tile of tokens and a group
+  of heads (_heads_fwd): the intervals, the key loop and the kept keys serve all the heads of the group.
 
 The kernels need a CUDA tensor and Triton. On the CPU, the torch code runs.
 """
@@ -552,7 +552,8 @@ def attention_tiles(q):
     return tuple(tuple(side // 2 for side in tile) for tile in (ATTENTION_BLOCK, ATTENTION_KEY_BLOCK))
 
 
-HEADS_SIZES, HEADS_DP = (24, 32), 32   # the head sizes of the kernels of all heads, and the side of their tiles
+HEADS_SIZES = (24, 32, 64)   # the head sizes of the kernels of all heads
+HEADS_DP = 32                # the side of the tiles of the head sizes 24 and 32. The head size 64 has tiles of 64
 # (BM, BN, G, num_warps, num_stages) of _heads_fwd, _heads_dq and _heads_dkdv: the tokens, the keys and the heads of
 # a program, G a power of 2. A count of heads that G does not divide runs groups of gcd(H, G) heads. One head in a
 # program is correct but slow: one warp then holds the whole tile. 4 heads and 4 warps are the fastest at 8 heads of
@@ -561,6 +562,14 @@ HEADS_SIZES, HEADS_DP = (24, 32), 32   # the head sizes of the kernels of all he
 HEADS_FWD = (32, 32, 4, 4, 1)
 HEADS_DQ = (32, 32, 4, 4, 1)
 HEADS_DKDV = (32, 32, 4, 4, 1)
+# The same for the head size 64, with tiles of 64 (8 heads at width 512, 4 heads at width 256). A 3D dot of Triton
+# puts all its warps on the axis of the heads: thus G warps, and the registers of one warp hold the tiles of one head.
+# These configs are the fastest at 4 heads of 64 on an RTX 4090 that also run float32: the faster configs of 4 heads
+# need too much shared memory in float32. 4 heads of 64 are then faster than 8 heads of 32 (bench_attention_head64.py,
+# scripts/w256 of the same report).
+HEADS64_FWD = (32, 32, 2, 2, 2)
+HEADS64_DQ = (32, 16, 2, 2, 2)
+HEADS64_DKDV = (16, 32, 2, 2, 1)
 HEADS_EDGES = True    # the mask of the kept keys on the edge tiles only (False: on each tile, for a benchmark)
 LOG2E = 1.4426950408889634
 
@@ -569,6 +578,14 @@ def attention_available(device, head):
     """True when `attention` can run: a GPU, Triton, and a head size of its kernels: a power of 2 (a side of the
     tiles of _attn_fwd), or one of HEADS_SIZES."""
     return triton is not None and (device.type == "cuda" or INTERPRET) and head in {16, 32, 64, 128, *HEADS_SIZES}
+
+
+def heads_setup(D):
+    """(the side of the tiles, the configs of _heads_fwd, _heads_dq and _heads_dkdv) of the head size D, one of
+    HEADS_SIZES."""
+    if D == 64:
+        return 64, HEADS64_FWD, HEADS64_DQ, HEADS64_DKDV
+    return HEADS_DP, HEADS_FWD, HEADS_DQ, HEADS_DKDV
 
 
 def heads_grid(count, tile, N, H, G):
@@ -580,38 +597,41 @@ def heads_grid(count, tile, N, H, G):
 
 def heads_forward(q, k, v, start, first, c_end, scale, config=None):
     """(o, lse) of attention_op with the kernel of all heads (_heads_fwd): lse in base 2. q [N, R, H, D], k and v
-    [N, S, H, D], D one of HEADS_SIZES. ``config``: (BM, BN, G, num_warps, num_stages), None: HEADS_FWD."""
+    [N, S, H, D], D one of HEADS_SIZES. ``config``: (BM, BN, G, num_warps, num_stages), None: that of heads_setup."""
     (N, R, H, D), S = q.shape, k.shape[1]
-    BM, BN, G, warps, stages = config or HEADS_FWD
+    DP, default, _, _ = heads_setup(D)
+    BM, BN, G, warps, stages = config or default
     grid, G = heads_grid(R, BM, N, H, G)
     o, lse = torch.empty((N, R, H, D), device=q.device, dtype=q.dtype), torch.empty((N, R, H), device=q.device)
     _heads_fwd[grid](q.contiguous(), k.contiguous(), v.contiguous(), start, first, c_end, o, lse, scale * LOG2E, S - R,
-                     S, NONE=NONE, H=H, D=D, DP=HEADS_DP, G=G, BM=BM, BN=BN, EDGES=HEADS_EDGES, num_warps=warps,
+                     S, NONE=NONE, H=H, D=D, DP=DP, G=G, BM=BM, BN=BN, EDGES=HEADS_EDGES, num_warps=warps,
                      num_stages=stages)
     return o, lse
 
 
 def heads_dq(q, k, v, start, first, c_end, o, lse, do, scale, config=None):
     """(dq, delta) of the backward of heads_forward (_heads_dq), on contiguous tensors. delta [N, R, H]: the product of
-    the output of a token and of its gradient. ``config``: as in heads_forward, None: HEADS_DQ."""
+    the output of a token and of its gradient. ``config``: as in heads_forward, None: that of heads_setup."""
     (N, R, H, D), S = q.shape, k.shape[1]
-    BM, BN, G, warps, stages = config or HEADS_DQ
+    DP, _, default, _ = heads_setup(D)
+    BM, BN, G, warps, stages = config or default
     grid, G = heads_grid(R, BM, N, H, G)
     dq, delta = torch.empty_like(q), torch.empty_like(lse)
     _heads_dq[grid](q, k, v, start, first, c_end, o, lse, do, delta, dq, scale, scale * LOG2E, S - R, S, H=H, D=D,
-                    DP=HEADS_DP, G=G, BM=BM, BN=BN, EDGES=HEADS_EDGES, num_warps=warps, num_stages=stages)
+                    DP=DP, G=G, BM=BM, BN=BN, EDGES=HEADS_EDGES, num_warps=warps, num_stages=stages)
     return dq, delta
 
 
 def heads_dkdv(q, k, v, start, first, c_end, reach, lse, do, delta, n_ctx, scale, config=None):
     """(dk, dv) of the backward of heads_forward (_heads_dkdv), on contiguous tensors. ``config``: as in
-    heads_forward, None: HEADS_DKDV."""
+    heads_forward, None: that of heads_setup."""
     (N, R, H, D), S = q.shape, k.shape[1]
-    BM, BN, G, warps, stages = config or HEADS_DKDV
+    DP, _, _, default = heads_setup(D)
+    BM, BN, G, warps, stages = config or default
     grid, G = heads_grid(S, BN, N, H, G)
     dk, dv = torch.empty_like(k), torch.empty_like(v)
     _heads_dkdv[grid](q, k, v, start, first, c_end, reach, lse, do, delta, dk, dv, scale, scale * LOG2E, S - R, n_ctx,
-                      S, H=H, D=D, DP=HEADS_DP, G=G, BM=BM, BN=BN, EDGES=HEADS_EDGES, num_warps=warps,
+                      S, H=H, D=D, DP=DP, G=G, BM=BM, BN=BN, EDGES=HEADS_EDGES, num_warps=warps,
                       num_stages=stages)
     return dk, dv
 
