@@ -1,6 +1,6 @@
 """cf#513, 2026-12-22 (the order of the orchestrator of about 21:15 UTC: row 6 on the code 3f352926): the checks before the start:
 (1) the resolved args of row 6 (code 3f352926) differ from those of [E+Lrep] (code f2c21236, the run.env of box_archive/cf-513as) only in
-patch_embedding, run_name and data_root; (2) the model of the FLAGS of row 6 (train.build of 3f352926 on the CPU, --compile false) has a
+patch_embedding, run_name and data_root. (2) The model of the FLAGS of row 6 (train.build of 3f352926 on the CPU, --compile false) has a
 GRU patch embedding whose GRU has input_size 2 (a value and its missing-value flag), and the skip reads the 16 values and the 16 flags.
     python3 gru_check_bb.py
 """
