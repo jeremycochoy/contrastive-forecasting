@@ -33,25 +33,102 @@
    "Timestral, our run",
    "Timestral-5M, released"
   ],
+  "states": {
+   "L_align": [
+    "layer 1",
+    "layer 2",
+    "layer 3",
+    "layer 4",
+    "layer 5",
+    "layer 6",
+    "h"
+   ],
+   "L_align + L_rep": [
+    "layer 1",
+    "layer 2",
+    "layer 3",
+    "layer 4",
+    "layer 5",
+    "layer 6",
+    "h"
+   ],
+   "L_align + L_rep 8+8": [
+    "layer 1",
+    "layer 2",
+    "layer 3",
+    "layer 4",
+    "layer 5",
+    "layer 6",
+    "layer 7",
+    "layer 8",
+    "h"
+   ],
+   "Timestral, our run": [
+    "block 1",
+    "block 2",
+    "block 3",
+    "block 4",
+    "block 5",
+    "block 6",
+    "block 7",
+    "block 8 time-attention norm",
+    "block 8, no forecast path",
+    "out_norm, no forecast path"
+   ],
+   "Timestral-5M, released": [
+    "block 1",
+    "block 2",
+    "block 3",
+    "block 4",
+    "block 5",
+    "block 6",
+    "block 7",
+    "block 8 time-attention norm",
+    "block 8, no forecast path",
+    "out_norm, no forecast path"
+   ]
+  },
+  "latent": {
+   "L_align": "h",
+   "L_align + L_rep": "h",
+   "L_align + L_rep 8+8": "h",
+   "Timestral, our run": "block 8 time-attention norm",
+   "Timestral-5M, released": "block 8 time-attention norm"
+  },
+  "proofs": {
+   "Timestral, our run": {
+    "more query tokens": 7.684364504711994e-07,
+    "another forecast_query": 0.0,
+    "another last patch": 1.3076508045196533,
+    "noise after the last block": 0.0,
+    "noise on the latent": 0.2712467312812805
+   },
+   "Timestral-5M, released": {
+    "more query tokens": 4.97730752613279e-06,
+    "another forecast_query": 0.0,
+    "another last patch": 0.4974522888660431,
+    "noise after the last block": 0.0,
+    "noise on the latent": 0.36213934421539307
+   }
+  },
   "window": 32768,
   "rows": 256,
   "seed": 0,
   "configs": null,
-  "code": "5bacf1d32cd1f20ab108c52eb67d277a0cec1f04",
+  "code": "5afbbea5b3a616d501e238790afe37ba69487faa",
   "device": "cuda",
   "batch": 16,
-  "seconds": 329,
+  "seconds": 343,
   "peak_gpu_mib": 882.81298828125
  },
  "analysis": {
-  "windows": 12243,
+  "windows": 12178,
+  "dropped_windows": 65,
   "groups": 4563,
-  "series": 4625,
-  "distinct_windows": 11805,
+  "series": 4609,
+  "distinct_windows": 11804,
   "parts": {
    "quality": {
-    "windows": 12243,
-    "groups": 4563,
     "k": 10,
     "c_grids": {
      "lda": null,
@@ -81,35 +158,14 @@
      "knn": null
     },
     "search_folds": 3,
-    "ridge_alphas": [
-     0.0001,
-     0.00031622776601683794,
-     0.001,
-     0.0031622776601683794,
-     0.01,
-     0.03162277660168379,
-     0.1,
-     0.31622776601683794,
-     1.0,
-     3.1622776601683795,
-     10.0,
-     31.622776601683793,
-     100.0,
-     316.22776601683796,
-     1000.0,
-     3162.2776601683795,
-     10000.0
-    ],
-    "draws": 200,
-    "seeds": 5,
-    "test_share": 0.2,
-    "seconds": 1919
+    "code": "5afbbea5b3a616d501e238790afe37ba69487faa",
+    "seconds": 524
    },
    "similarity": {
     "k": 10,
     "draws": 200,
-    "code": "5d44c4f3bbc363498ec1988169e5e59988079f86",
-    "seconds": 252
+    "code": "5afbbea5b3a616d501e238790afe37ba69487faa",
+    "seconds": 197
    },
    "rotation": {
     "seeds": 5,
@@ -134,8 +190,8 @@
      10000.0
     ],
     "search_folds": 3,
-    "code": "5d44c4f3bbc363498ec1988169e5e59988079f86",
-    "seconds": 743
+    "code": "5afbbea5b3a616d501e238790afe37ba69487faa",
+    "seconds": 526
    },
    "baseline": {
     "k": 10,
@@ -168,8 +224,14 @@
     },
     "search_folds": 3,
     "feature": "frequency",
-    "code": "e169d09d8261d06f07db8b17baac85d605a4e49a",
-    "seconds": 36
+    "feature_probes": [
+     "lda",
+     "logistic",
+     "linear_svm",
+     "rbf_svm"
+    ],
+    "code": "5afbbea5b3a616d501e238790afe37ba69487faa",
+    "seconds": 18
    },
    "held_out_seeds": {
     "k": 10,
@@ -202,10 +264,16 @@
     },
     "search_folds": 3,
     "feature": "frequency",
+    "feature_probes": [
+     "lda",
+     "logistic",
+     "linear_svm",
+     "rbf_svm"
+    ],
     "seeds": 10,
     "split": "random_half_split",
-    "code": "23b51323d3566b272d8941b69ff75a884dd7f880",
-    "seconds": 3488
+    "code": "5afbbea5b3a616d501e238790afe37ba69487faa",
+    "seconds": 780
    }
   }
  }
