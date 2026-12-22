@@ -1,0 +1,4 @@
+2026-12-22T12:09:49Z box: NVIDIA GeForce RTX 5090, 32607 MiB, 610.57.04;NVIDIA GeForce RTX 5090, 32607 MiB, 610.57.04;cpu.max none;nproc 128;251 GB RAM;disk 400G total, 400G free;torch 2.9.1+cu130 True;gcc none;1 MiB, 0 %;1 MiB, 0 %
+2026-12-22T12:09:54Z cf-513aw (instance 67319024): the Hub token is in /root/.cf513_hf_token (mode/owner: 600 root): same as /home/jupyter/cf_runs/cf-482/secrets/hf_token_agent.txt: yes
+2026-12-22T12:10:01Z hub rate (token): 16 parallel range reads of up to 64 MB: 896 MB of 896 MB in 2.3 s; network interfaces 386.7 MB/s (gate 80)
+2026-12-22T12:10:01Z hub rate: PASS

@@ -1,0 +1,5 @@
+machine cf-513aw: did:key:z6MkBbjjb9EirAD3go4VUUwcA54x3jspYFWJNMDv3DU98DdD (asserted 2026-12-22 12:13 UTC, state setup)
+cf-513aw GPU 0: did:key:z6MkBtkMz6SJqa8dZSnLhK2Dy7aj2EuQ9PXenci2QXySHsmd (30,000 MiB, booked, GPU tests, then the trainer, then heads and scores)
+cf-513aw GPU 1: did:key:z6MkEBEYG3LfGdoj9kREhwkFv8XxmiRfNeA3M2oDgAT9CqtQ (30,000 MiB, booked, GPU tests, then the trainer, then heads and scores)
+2026-12-22T12:20:43Z Tonk: machine running; GPU 0 running ([SC64] trainer 15049), GPU 1 running ([SC128b] trainer 15038)
+2026-12-22T12:38:00Z Tonk: the third start (12:36:58 UTC): GPU 0 = [SC64] trainer 29406, GPU 1 = [SC128b] trainer 29414

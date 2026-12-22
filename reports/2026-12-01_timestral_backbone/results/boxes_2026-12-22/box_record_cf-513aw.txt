@@ -1,0 +1,35 @@
+cf#513, 2026-12-22 (UTC): the box of run_box_aw_blue_small_brief.md: blue with the sphere at 3 + 3 layers, [SC64] (width 64, 4 heads
+of 16) and [SC128b] (width 128, 4 heads of 32), the names of the user. The runner scripts: scripts/box_aw/. The raw logs:
+scripts/box_aw/ and the run folders.
+
+cf-513aw (vast 67319024, offer 66626957, 2x RTX 5090, 32,607 MiB each, Sweden)
+  The offer: 1.447 USD/h (the instance: 1.3084 USD/h), disk 400 GB, 128 CPUs, 251 GB RAM, driver 610.57.04, torch 2.9.1+cu130.
+  The orchestrator rented it at 12:06 UTC. The credit of the account (shared with cf-513av): 65 USD at 12:04 UTC.
+  12:09:54   first_steps_box_v2.sh: the SSH key, the first check, the token of the agent account in /root/.cf513_hf_token (mode
+             600, root), the Hub gate PASS: 386.7 MB/s (gate 80 MB/s).
+  12:10-12:11  setup_aw.sh: gcc, the GIFT-Eval seed, setup_base_box.sh (pip, gift-eval, the GIFT-Eval data md5 match, imports), no
+             Hugging Face token in a login shell, the HF cache or /workspace/cf513. No copy of GiftEvalPretrain: the Hub stream.
+  12:10:40   code_f2c21236 (one tar stream from $CF/code_f2c21236): md5 of the tree MATCH (867b1101...).
+  12:13      Tonk: the machine cf-513aw (state setup) and the bookings of GPU 0 and GPU 1 (30,000 MiB each).
+  12:13-12:19  the GPU tests of f2c21236 on GPU 0 and GPU 1 at the same time (pytest 9.0.1 in a separate venv): test_kernels.py
+             102 passed, test_speed.py 12 passed, test_timestral_blocks.py 31 passed on each GPU. A first try at 12:13 lost the
+             SSH connection and ran no test.
+  12:1x      the order of the user (the orchestrator): the width-128 run uses 4 heads of 32 (the tuned kernel of head size 32).
+  12:1x      make_run_aw.sh: the 2 run folders from blue with the sphere (flags_check PASS: only --width, --heads,
+             --encoder-layers, --forecaster-layers, --data-root and --run-name differ). args_check_aw.py PASS: the resolved args
+             differ from those of blue with the sphere only in the 4 size keys, run_name and data_root, and from those of [S64]
+             and [S128] only in the loss keys of blue, run_name and data_root ([SC128b] also in heads: 4 of 32 against 8 of 16).
+  12:19:41   the first start of both trainers (the token of the agent account). From about 12:20 UTC the Hub gave 429 (Too Many
+             Requests) to these 2 trainers and to the 3 Hub trainers of cf-513av, which use the same account.
+  12:26      the runner stopped the first start (steps 1,000 and 800), deleted its 2 S3 objects (the 0k saves) and put the token
+             of the old account (experiments/hf_token.txt, the rule of the orchestrator: one Hub account for each box) in
+             /root/.cf513_hf_token (md5 = the elisa file, never printed). Hub gate with this token: 259.9 MB/s.
+  12:29:45   the second start from step 0 (no 429): [SC64] 2.53 steps/s, data wait about 84 %; [SC128b] 2.40 steps/s, data wait
+             about 75 % (steps 115 to 600). The Hub reads limit the trainers.
+  12:36      the runner stopped the second start (step 800 each) and deleted its 2 S3 objects: 8 chunks in flight for each large
+             family and 64 read threads (TRAIN_LOOKAHEAD=8, HEAD_READ_THREADS=64 in run.env; the same batches).
+  12:36:58   the third start from step 0 (start_record.txt of each run): [SC64] on GPU 0: 3.57 steps/s, data wait about 77 %,
+             peak 8,588 MiB. [SC128b] on GPU 1: 3.57 steps/s, data wait about 61 %, peak 11,004 MiB. The losses at steps 200
+             and 800 are those of the earlier starts: the same batches. The box reads about 150 MB/s from the Hub.
+  12:37      jobs_aw.sh: no head beside a trainer (a head of these sizes takes 24.8 to 26.0 GB, thus more than 31 GB with the
+             trainer). Each GPU takes heads and scores when its trainer ends. The score code: f2c21236.
