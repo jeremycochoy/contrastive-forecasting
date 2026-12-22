@@ -1007,14 +1007,36 @@ def mup_setup(model, config, base_width=64, base_layers=3, init_input=0.3, init_
                 scale = 1.0
             if scale != 1.0:
                 params[name].mul_(scale)
-    hd, base_hd = config["width"] // config["heads"], base_width // config["heads"]
-    for stack, n in ((model.transformer.encoder_layers, len(model.transformer.encoder_layers)),
-                     (model.transformer.layers, len(model.transformer.layers))):
-        for layer in stack:
-            layer.set_scales(attn_scale=math.sqrt(base_hd) / hd if hd != base_hd else None,
-                             branch_scale=base_layers / n if n != base_layers else None)
+    mup_scales(model, config, base_width, base_layers)
+    record_mup(model, dict(base_width=base_width, base_layers=base_layers, init_input=init_input,
+                           init_output=init_output))
     return {name: ((1.0 / m_in, m_in) if kind in (HIDDEN, OUTPUT) and bias_of is None else (1.0, 1.0))
             for name, (kind, m_in, bias_of) in rules.items()}
+
+
+def mup_scales(model, config, base_width, base_layers):
+    """Set the muP scales of each layer (mup_setup): the attention logit scale sqrt(base head size) / head size, and
+    the residual branch scale base_layers / the layers of its stack. A scale of 1 / sqrt(head size) or 1 stays None."""
+    hd, base_hd = config["width"] // config["heads"], base_width // config["heads"]
+    for stack in (model.transformer.encoder_layers, model.transformer.layers):
+        for layer in stack:
+            layer.set_scales(attn_scale=math.sqrt(base_hd) / hd if hd != base_hd else None,
+                             branch_scale=base_layers / len(stack) if len(stack) != base_layers else None)
+
+
+MUP_RECORD = "mup_config"   # the buffer of the arguments of mup_setup: a save holds them, as arch_config
+
+
+def record_mup(model, arguments):
+    """Write the arguments of mup_setup in the buffer MUP_RECORD of the model."""
+    model.register_buffer(MUP_RECORD, torch.tensor(list(json.dumps(arguments).encode()), dtype=torch.uint8))
+
+
+def mup_of(state):
+    """The arguments of mup_setup of a state dict (record_mup). None: no muP, or a save of the code before the
+    record."""
+    record = state.get(MUP_RECORD)
+    return None if record is None else json.loads(bytes(record.tolist()).decode())
 
 
 # ----------------------------------------------------------------------------- Moirai patch sizes
@@ -1075,17 +1097,23 @@ def config_of(state):
 def load_backbone(path, device="cpu", dtype="fp32"):
     """A saved backbone, in eval mode. ``dtype``: the precision of its pass. The heads and the
     scores of the paper read fp32. fp16 runs the GRU, the attention, the feed-forward net and
-    the convolution in fp16: the frozen pass of the head without attention."""
+    the convolution in fp16: the frozen pass of the head without attention. A save with the
+    arguments of muP (MUP_RECORD) gets the muP scales of its training from them."""
     state = torch.load(path, map_location="cpu", weights_only=False)
     state = {k: v for k, v in state.items() if not k.startswith("channel_mixing_module.")}
-    model = build_backbone(**config_of(state), dtype=dtype)
+    config, mup = config_of(state), mup_of(state)
+    model = build_backbone(**config, dtype=dtype)
     for module in model.modules():
         if isinstance(module, GRUEncoder):
             module.dtype = dtype
-    for name, layer in model.named_modules():
-        if isinstance(layer, (Layer, TB.TimestralLayer)):
-            layer.set_scales(state.get(f"{name}.attn_logit_scale"),
-                             state.get(f"{name}.residual_branch_scale"))
+    if mup is not None:   # the muP scales of the training, from the arguments of mup_setup
+        mup_scales(model, config, mup["base_width"], mup["base_layers"])
+        record_mup(model, mup)
+    else:                 # no muP arguments: the scales of the float32 buffers
+        for name, layer in model.named_modules():
+            if isinstance(layer, (Layer, TB.TimestralLayer)):
+                layer.set_scales(state.get(f"{name}.attn_logit_scale"),
+                                 state.get(f"{name}.residual_branch_scale"))
     if any(k.startswith("teacher_") for k in state):
         model.make_teacher()
     model.load_state_dict(state)

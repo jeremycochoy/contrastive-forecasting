@@ -7,6 +7,7 @@ heads of 64), muP sets the init, the attention scale, the rate and the weight de
 256. The tests run the FLAGS of [E] on the CPU, with a window of 256 values (16 patches) and the corpus of tests/data."""
 import csv
 import math
+import shutil
 import sys
 from pathlib import Path
 
@@ -18,6 +19,7 @@ sys.path.insert(0, str(ROOT))
 import model as M  # noqa: E402
 import timestral_blocks as TB  # noqa: E402
 import train  # noqa: E402
+import train_head  # noqa: E402
 
 DATA = Path(__file__).resolve().parent / "data"
 CORPUS = ["--data-root", str(DATA / "corpus"), "--data-index", str(DATA / "index.json.gz")]
@@ -84,11 +86,14 @@ def test_mup_at_its_base_changes_nothing(rep, trained):
     """The FLAGS of [E] with muP based on [E] against the FLAGS of [E], after 2 steps with the same seed and the same
     batches: the losses CSV, the weights (the EMA teacher too), and the rates, the weight decays and the states of
     AdamW are equal bit for bit. Thus muP gives each weight the init, the attention scale, the branch scale, the rate
-    and the weight decay of [E]. The run with muP runs model.mup_setup at the base of [E]."""
+    and the weight decay of [E]. The run with muP runs model.mup_setup at the base of [E], and its save also holds
+    the arguments of muP (model.MUP_RECORD)."""
     (plain, no_calls), (mup, calls) = trained(rep, False), trained(rep, True)
     assert (no_calls, calls) == ([], [BASE_E])
     assert losses(mup) == losses(plain) and len(losses(plain)) == 3
     weights = [torch.load(p / "t_final.pth") for p in (plain, mup)]
+    assert M.mup_of(weights[0]) is None and M.mup_of(weights[1]) == BASE_E   # the save of muP holds its arguments
+    del weights[1][M.MUP_RECORD]
     assert list(weights[0]) == list(weights[1]) and any(k.startswith("teacher_") for k in weights[0])
     assert all(torch.equal(weights[0][k], weights[1][k]) for k in weights[0])
     states = [torch.load(p / "t_final_optimizer.pth", weights_only=False)["optimizer_state_dict"] for p in (plain, mup)]
@@ -148,3 +153,71 @@ def test_mup_at_twice_its_base_width():
         assert torch.equal(layer.attn_logit_scale, torch.tensor(math.sqrt(32) / 64))
         assert layer.branch_scale is None and not hasattr(layer, "residual_branch_scale")
     assert all(layer.attn_scale is None for layer in plain.modules() if isinstance(layer, TB.TimestralLayer))
+
+
+def frozen_pass(backbone, x):
+    """(h, q): the latents and the query tokens of a frozen pass of a head step (train_head.frozen_latents and
+    train_head.query_pass), with the same forecast blocks at each call."""
+    ids = torch.zeros(len(x), dtype=torch.long)
+    x_norm, keep = train_head.normalise(backbone, x)
+    pad = backbone.rev_norm.pad_mask
+    _, h = train_head.frozen_latents(backbone, x_norm, ids, ids, len(x), pad)
+    torch.manual_seed(7)
+    (q,), _ = train_head.query_pass(backbone, h, M.patch_padding(pad, train_head.P), x, x_norm, keep)
+    return h, q
+
+
+@pytest.mark.parametrize("record", [True, False])
+def test_a_save_of_mup_loads_with_its_scales(record, tmp_path):
+    """[F] (width 512, muP based on [E]): M.load_backbone of its save, as in train_head.py and score.py. The save holds
+    the arguments of muP, and the load applies them: each layer gets the attention scale sqrt(32) / 64 of the
+    training, not 1 / sqrt(64) and not the float32 value of its buffer, and the frozen pass is that of the trained
+    model bit for bit. A save with no muP arguments (``record`` False: a save of the code before them) loads as
+    before: the scales of its float32 buffers."""
+    args = train.parse_args(E + L_REP["[E]"] + ["--width", "512"] + MUP_E)
+    args.precision = "fp32"
+    torch.manual_seed(0)
+    model = train.build(args, torch.device("cpu"))[0].eval()
+    state = model.state_dict()
+    assert M.mup_of(state) == BASE_E
+    if not record:
+        del state[M.MUP_RECORD]
+    torch.save(state, tmp_path / "f.pth")
+    loaded = M.load_backbone(tmp_path / "f.pth")
+    layers = [m for m in loaded.modules() if isinstance(m, TB.TimestralLayer)]
+    assert len(layers) == 12 + 6       # the student, then the encoder of the EMA teacher
+    scale = math.sqrt(32) / 64 if record else float(torch.tensor(math.sqrt(32) / 64))
+    assert all(layer.attn_scale == scale and layer.branch_scale is None for layer in layers)
+    assert M.mup_of(loaded.state_dict()) == (BASE_E if record else None)
+    x = 10.0 + torch.cumsum(torch.randn(3, 256, 1, generator=torch.Generator().manual_seed(0)), dim=1)
+    x[1, :70] = math.nan
+    for a, b in zip(frozen_pass(model, x), frozen_pass(loaded, x)):
+        assert torch.equal(a, b)
+
+
+def test_a_resume_needs_the_mup_flags_of_its_save(trained, tmp_path):
+    """--resume of a save of muP based on [E] with other muP flags stops before the stream starts: another base width,
+    another init, or no muP. With the muP flags of the save, the resume runs. A save with no muP arguments (a save
+    of the code before them) resumes as before, and the saves of the resumed run hold the muP arguments."""
+    folder, _ = trained("[E]", True)
+    resume = E + L_REP["[E]"] + CORPUS + ["--steps", "3", "--save-dir", str(tmp_path), "--resume",
+                                          str(folder / "t_final.pth")]
+    other = {"--mup-base-width": "128", "--mup-init-input": "0.5"}
+    for flag, value in other.items():
+        flags = list(MUP_E)
+        flags[flags.index(flag) + 1] = value
+        with pytest.raises(SystemExit, match=f"the save has {flag} .*, and the command has {flag} {value}"):
+            train.main(resume + flags)
+    with pytest.raises(SystemExit, match="the save has --mup true, and the command has --mup false"):
+        train.main(resume)
+    train.main(resume + MUP_E)
+    assert M.mup_of(torch.load(tmp_path / "t_final.pth")) == BASE_E
+    old = tmp_path / "old"
+    old.mkdir()
+    state = torch.load(folder / "t_final.pth")
+    del state[M.MUP_RECORD]
+    torch.save(state, old / "t_final.pth")
+    shutil.copy(folder / "t_final_optimizer.pth", old / "t_final_optimizer.pth")
+    train.main(E + L_REP["[E]"] + CORPUS + ["--steps", "3", "--save-dir", str(old / "run"), "--resume",
+                                            str(old / "t_final.pth")] + MUP_E)
+    assert M.mup_of(torch.load(old / "run" / "t_final.pth")) == BASE_E

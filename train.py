@@ -915,6 +915,28 @@ def check_resume(args, state):
            "With linear, these flags must not change in the middle of a run: give those of the save")
 
 
+def check_resume_mup(args):
+    """Stop a --resume with other muP flags than the arguments of muP in its save (M.mup_of). A save with no muP
+    arguments (no muP, or a save of the code before them) resumes as before."""
+    saved = M.mup_of(torch.load(args.resume, map_location="cpu", mmap=True))
+    if saved is None:
+        return
+    flags = lambda arguments: {"mup": "true", **{f"mup-{k.replace('_', '-')}": v for k, v in arguments.items()}}
+    record = flags(saved)
+    given = flags(mup_arguments(args)) if args.mup else {"mup": "false"}
+    changed = [k for k in record if record[k] != given[k]] if args.mup else ["mup"]
+    if changed:
+        refuse(f"--resume {args.resume}", record, given, changed, "Give the muP flags of the save")
+
+
+def resume_weights(state, model):
+    """The state dict of a --resume for the model of the command: a save of the code before the muP arguments takes
+    those of the command (M.record_mup)."""
+    if M.MUP_RECORD in state or not hasattr(model, M.MUP_RECORD):
+        return state
+    return {**state, M.MUP_RECORD: getattr(model, M.MUP_RECORD)}
+
+
 def saved_missing(path):
     """The rules of the values that are not observed of the save ``path`` (M.MISSING_RULES): "zeros" for a save
     before #518 and for a save of our backbone. Thus a --resume keeps the rules of its run. The load maps the file
@@ -935,7 +957,11 @@ def model_flags(state):
 
 def init_weights(state, model):
     """The state dict of an --init-from save for the model of the command: all the weights of the save, and the
-    arch_config of the command. Thus the run and its saves have the --window and the --forecast-block of the command."""
+    arch_config and the muP arguments of the command. Thus the run and its saves have the --window, the
+    --forecast-block and the muP flags of the command."""
+    state = {k: v for k, v in state.items() if k != M.MUP_RECORD}
+    if hasattr(model, M.MUP_RECORD):
+        state[M.MUP_RECORD] = getattr(model, M.MUP_RECORD)
     return {**state, "arch_config": model.arch_config} if "arch_config" in state else state
 
 
@@ -966,6 +992,7 @@ def main(argv=None):
     start, rows_done = 0, [0, 0]
     if state:
         check_resume(args, state)
+        check_resume_mup(args)
         args.init_from = state.get("init_from")     # the next saves keep the record of the run
         start, rows_done = state["step"], [state["hf_rows_consumed"], state["synth_rows_consumed"]]
         args.missing = saved_missing(args.resume)
@@ -981,7 +1008,7 @@ def main(argv=None):
                            covariates=args.covariates, missing=args.missing)
     model, opt = build(args, device)
     if args.resume:
-        model.load_state_dict(torch.load(args.resume, map_location=device))
+        model.load_state_dict(resume_weights(torch.load(args.resume, map_location=device), model))
     elif args.init_from:
         model.load_state_dict(init_weights(torch.load(args.init_from, map_location=device), model))
     if state:

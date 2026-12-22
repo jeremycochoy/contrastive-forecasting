@@ -265,6 +265,37 @@ def test_a_save_of_other_model_flags_stops(flags, save_has, command_has, first, 
     assert f"--init-from {first}: the save has {save_has}, and the command has {command_has}." in error
 
 
+@pytest.fixture(scope="module")
+def first_mup(tmp_path_factory):
+    """The last save of the first stage with muP (train.MUP)."""
+    folder = tmp_path_factory.mktemp("first_mup")
+    train.main(FIRST + ["--mup", "true", "--save-dir", str(folder)])
+    return folder / "first_final.pth"
+
+
+@pytest.mark.parametrize("record", [True, False])
+def test_a_run_from_a_save_of_mup_has_the_mup_arguments_of_its_command(record, first_mup, tmp_path, monkeypatch):
+    """--init-from a save of muP with another --mup-init-input: the run has the muP arguments of its command, as it
+    has the arch_config of its command. A save with no muP arguments (``record`` False: a save of the code before
+    them) starts the run as before."""
+    save = first_mup
+    if not record:
+        state, save = load(first_mup), tmp_path / "old.pth"
+        del state[M.MUP_RECORD]
+        torch.save(state, save)
+    models = []
+
+    def first_step(model, *args):
+        models.append(model)
+        raise Stop
+    monkeypatch.setattr(train, "latent_objective", first_step)
+    with pytest.raises(Stop):
+        train.main(SECOND + ["--mup", "true", "--mup-init-input", "1", "--init-from", str(save), "--save-dir",
+                             str(tmp_path / "run")])
+    assert M.mup_of(load(first_mup)) == train.MUP
+    assert M.mup_of(models[0].state_dict()) == dict(train.MUP, init_input=1.0)
+
+
 def test_a_save_of_our_backbone_stops_the_timestral_backbone(tmp_path, monkeypatch):
     save, folder = tmp_path / "ours.pth", tmp_path / "run"
     folder.mkdir()

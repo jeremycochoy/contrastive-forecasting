@@ -261,16 +261,18 @@ def attention_pair(mask, iv, skip, heads, head, seed=4):
 @pytest.mark.parametrize("N, T, heads, head", [(4, 100, 2, 64), (3, 64, 1, 32), (3, 30, 3, 16), (3, 50, 1, 128),
                                                (3, 40, 8, 24), (3, 30, 3, 24), (3, 128, 8, 24),
                                                (3, 40, 8, 32), (3, 30, 3, 32), (3, 128, 8, 32),
-                                               (3, 40, 4, 64), (3, 40, 8, 64), (3, 30, 3, 64), (3, 128, 8, 64)])
+                                               (3, 40, 4, 64), (3, 40, 8, 64), (3, 30, 3, 64), (3, 128, 8, 64),
+                                               (2, 300, 2, 64)])
 @pytest.mark.parametrize("streams", ["context", "two", "queries only"])
 def test_attention(streams, N, T, heads, head):
     """kernels.attention against scaled_dot_product_attention with the mask: the output and the gradients of q, k and v.
     In float32, they agree to the float32 rounding. In HALF, the kernel is as near to float32 as torch is. With
-    float32 at head size 128, the kernels use smaller tiles (kernels.attention_tiles). The head sizes 24, 32 and 64 run
-    the kernels of all heads: 8 heads of 24 as in the runs at width 192, 8 heads of 32 as at width 256, 4 and 8 heads
-    of 64 as at width 256 and 512, and 1, 2 or 3 heads, in groups of 1 or 2 heads (heads_grid). At 128 tokens, each
-    token of some tiles reads all the keys of a tile, thus the kernels of all heads skip the mask there (HEADS_EDGES),
-    as in most tiles of a training."""
+    float32 at head size 128, the kernels use smaller tiles (kernels.attention_tiles). The head sizes 24 and 32 run
+    the kernels of all heads: 8 heads of 24 as in the runs at width 192, 8 heads of 32 as at width 256, and 1 or 3
+    heads, in groups of 1 head (heads_grid). The head size 64 runs its own kernels (head64_forward): 4 and 8 heads as
+    at width 256 and 512, and 1, 2 or 3 heads. At 128 tokens (and at 300 tokens for the larger tiles of the head size
+    64 in HALF), each token of some tiles reads all the keys of a tile, thus the kernels skip the mask there
+    (HEADS_EDGES), as in most tiles of a training."""
     mask, iv = time_masks(N, T, streams != "context")
     run = attention_pair(mask, iv, T if streams == "queries only" else 0, heads, head)
     exact = run(False, torch.float32)
@@ -281,23 +283,25 @@ def test_attention(streams, N, T, heads, head):
 
 
 def test_the_head_sizes_of_the_attention():
-    """kernels.attention_available takes the head sizes 16 and 128 (_attn_fwd) and 24, 32 and 64 (_heads_fwd) only."""
+    """kernels.attention_available takes the head sizes 16 and 128 (_attn_fwd), 24 and 32 (_heads_fwd) and 64
+    (_head64_fwd) only."""
     sizes = [head for head in range(1, 257) if kernels.attention_available(torch.device(DEVICE), head)]
     assert sizes == [16, 24, 32, 64, 128]
 
 
-@pytest.mark.parametrize("head, all_heads", [(24, True), (32, True), (64, True), (16, False), (128, False)])
-def test_the_kernels_of_all_heads_take_the_head_sizes_24_32_and_64(head, all_heads, monkeypatch):
+@pytest.mark.parametrize("head, path", [(24, "heads"), (32, "heads"), (64, "head64"), (16, None), (128, None)])
+def test_the_kernels_of_each_head_size(head, path, monkeypatch):
     """attention_op and its backward run the kernels of all heads (heads_forward, heads_dq, heads_dkdv) at the head
-    sizes 24, 32 and 64 (8 heads at width 192, 256 and 512), and the kernels of one head (_attn_fwd) at the other
-    sizes."""
-    calls, real = [], {n: getattr(kernels, n) for n in ("heads_forward", "heads_dq", "heads_dkdv")}
-    for name, fn in real.items():
+    sizes 24 and 32 (8 heads at width 192 and 256), the kernels of the head size 64 (head64_forward, head64_dq,
+    head64_dkdv) at 64 (8 heads at width 512), and the kernels of one head (_attn_fwd) at the other sizes."""
+    calls = []
+    for name in [f"{p}_{kernel}" for p in ("heads", "head64") for kernel in ("forward", "dq", "dkdv")]:
+        fn = getattr(kernels, name)
         monkeypatch.setattr(kernels, name, lambda *a, _n=name, _f=fn, **k: calls.append(_n) or _f(*a, **k))
     mask, iv = time_masks(2, 40, False)
     run = attention_pair(mask, iv, 0, 2, head)
     run(True, torch.float32)
-    assert calls == (["heads_forward", "heads_dq", "heads_dkdv"] if all_heads else [])
+    assert calls == ([f"{path}_{kernel}" for kernel in ("forward", "dq", "dkdv")] if path else [])
 
 
 @pytest.mark.parametrize("blank", [False, True])

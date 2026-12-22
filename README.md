@@ -260,6 +260,10 @@ The limits:
   --mup-base-layers 6 --mup-init-input 1 --mup-init-output 1` train [E] bit for bit
   (`tests/test_mup.py`). At width 512 (8 heads of 64), muP then changes the attention scale, the
   rates, the weight decays and the init from this base.
+- A save of a run with `--mup true` holds the 4 arguments of muP (the buffer `mup_config`).
+  `model.load_backbone` (`train_head.py`, `score.py`) then gives each layer the muP scales of the
+  training, and a `--resume` with other muP flags stops. A save of the code before this buffer
+  loads and resumes as before.
 - With `--query-tokens`, each patch after the first real patch of a window has one query token.
   The token of patch p goes toward the teacher latent of patch p. One term of each loss replaces
   the 4 terms of the horizons, and its mean reads each query token at the weight 1. The term has 4
