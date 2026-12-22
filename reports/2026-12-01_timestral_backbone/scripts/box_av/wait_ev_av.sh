@@ -4,7 +4,7 @@
 # trainer, the step of each head, the GPUs, the credit.
 #   bash wait_ev_av.sh [MAX]
 L=/home/jupyter/cf_runs/cf-513/runner/box_av/logs; E=$L/events.log; S=$L/wait_ev_seen; MAX=${1:-580}; t0=$(date +%s)
-KEY='TRAINER START|FIRST SAVE CHECK|ROW START|BN SAVE IN S3|HEAD START|HEAD END|STOP COMPLETE|RUN END IN S3|JOBS END|FAILED|FAIL |OOM|ALARM|STOP RULE|PROBLEM|ABORT|CREDIT UNDER|trainer ended|supervise.sh start'
+KEY='HEAD SMOKE|TRAINER START|FIRST SAVE CHECK|ROW START|BN SAVE IN S3|HEAD START|HEAD END|STOP COMPLETE|RUN END IN S3|JOBS END|FAILED|FAIL |OOM|ALARM|STOP RULE|PROBLEM|ABORT|CREDIT UNDER|trainer ended|supervise.sh start'
 n0=$(cat "$S" 2> /dev/null || wc -l < "$E")
 while :; do
   n=$(wc -l < "$E")

@@ -1,0 +1,4 @@
+run,stop_k,decode,score_sha,gm_mase,gm_crps,configs,short_gm_mase,short_gm_crps,medium_gm_mase,medium_gm_crps,long_gm_mase,long_gm_crps
+timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k,10,ts,1bf9dba2,0.8482,0.5755,97,0.8692,0.6299,0.8134,0.5185,0.8296,0.5042
+timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k,10,ts_c8192,1bf9dba2,0.851,0.5754,97,0.8657,0.6268,0.8216,0.5202,0.8427,0.5089
+timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k,10,ts_c1024,1bf9dba2,0.9161,0.6175,97,0.8943,0.644,0.9348,0.5923,0.9562,0.5768
