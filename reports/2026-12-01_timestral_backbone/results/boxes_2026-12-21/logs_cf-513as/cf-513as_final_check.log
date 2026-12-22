@@ -1,0 +1,18 @@
+2026-12-21T23:57:17Z final cf-513as: our score loops and head followers left: 0
+2026-12-21T23:57:19Z final cf-513as: == timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: stops 80
+timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: heads of 80: COMPLETE
+timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 80k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: COMPLETE
+2026-12-21T23:58:24Z final cf-513as: == timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: stops 80
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: heads of 80: COMPLETE
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 80k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: COMPLETE
+2026-12-21T23:59:30Z final cf-513as: == timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: stops 40
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: heads of 40: COMPLETE
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 40k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: COMPLETE
+2026-12-22T00:00:03Z final cf-513as: pull of /workspace/logs/copy_gift.log
+2026-12-22T00:00:08Z final cf-513as: pull of /workspace/cf513: 149 files
+2026-12-22T00:00:10Z final cf-513as: pull of /workspace/stage2_check: 3 files
+2026-12-22T00:00:10Z final cf-513as: our token files deleted, left: 0
+2026-12-22T00:00:12Z final cf-513as: end

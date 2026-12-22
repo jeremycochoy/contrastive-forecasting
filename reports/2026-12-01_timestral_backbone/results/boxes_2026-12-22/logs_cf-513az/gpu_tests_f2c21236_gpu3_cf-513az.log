@@ -1,0 +1,43 @@
+2026-12-22T12:35:58Z gpu_tests: pytest: pytest 9.0.1; code /workspace/cf513/code_f2c21236; GPU (CUDA_VISIBLE_DEVICES=3): NVIDIA GeForce RTX 5090, 1 MiB
+2026-12-22T12:35:58Z gpu_tests: start tests/test_kernels.py
+........................................................................ [ 70%]
+..............................                                           [100%]
+=============================== warnings summary ===============================
+tests/test_kernels.py::test_attention[context-4-100-2-64]
+  /workspace/cf513/code_f2c21236/tests/test_kernels.py:69: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+    return float((a - b).norm() / b.norm())
+
+tests/test_kernels.py::test_fused_losses_do_not_wait_for_the_gpu
+  /opt/conda/lib/python3.11/site-packages/torch/cuda/__init__.py:1191: UserWarning: Synchronization debug mode is a prototype feature and does not yet detect all synchronizing operations (Triggered internally at /pytorch/torch/csrc/cuda/Module.cpp:979.)
+    torch._C._cuda_set_sync_debug_mode(debug_mode)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+102 passed, 2 warnings in 220.29s (0:03:40)
+2026-12-22T12:39:40Z gpu_tests: end tests/test_kernels.py: rc 0
+2026-12-22T12:39:40Z gpu_tests: start tests/test_speed.py
+............                                                             [100%]
+=============================== warnings summary ===============================
+tests/test_speed.py::test_speed
+  /opt/conda/lib/python3.11/site-packages/torch/nn/functional.py:2920: UserWarning: Mismatch dtype between input and weight: input dtype = c10::BFloat16, weight dtype = float, Cannot dispatch to fused implementation. (Triggered internally at /pytorch/aten/src/ATen/native/layer_norm.cpp:344.)
+    return torch.rms_norm(input, normalized_shape, weight, eps)
+
+tests/test_speed.py::test_the_compiled_step_waits_for_no_sync_and_changes_the_numbers_less_than_bf16
+  /opt/conda/lib/python3.11/site-packages/torch/cuda/__init__.py:1191: UserWarning: Synchronization debug mode is a prototype feature and does not yet detect all synchronizing operations (Triggered internally at /pytorch/torch/csrc/cuda/Module.cpp:979.)
+    torch._C._cuda_set_sync_debug_mode(debug_mode)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+12 passed, 2 warnings in 51.03s
+2026-12-22T12:40:36Z gpu_tests: end tests/test_speed.py: rc 0
+2026-12-22T12:40:36Z gpu_tests: start tests/test_timestral_blocks.py
+...............................                                          [100%]
+=============================== warnings summary ===============================
+tests/test_timestral_blocks.py::test_the_outputs_of_the_queries_only[flags0]
+  /workspace/cf513/code_f2c21236/tests/test_timestral_blocks.py:189: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+    assert float((b - a).norm()) <= 1e-5 * float(a.norm())
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+31 passed, 1 warning in 10.72s
+2026-12-22T12:40:48Z gpu_tests: end tests/test_timestral_blocks.py: rc 0
+2026-12-22T12:40:48Z gpu_tests: end

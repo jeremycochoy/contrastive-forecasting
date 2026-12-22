@@ -1,0 +1,91 @@
+The resume of [F+Lrep] = timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k (cf#513) on cf-513av, 2026-12-22
+
+The orders (the orchestrator): about 12:25 UTC, as the user asked: "deploy the new code now [...] For [F] and for 
+  [F+Lrep], each at its own next save: stop the trainer right after that save and resume it with the code 1bf9dba2 and 
+  the same FLAGS, plus the 5 muP flags. If the local copy is READY by then, resume with --data-root /workspace/gift 
+  (the same draws as the Hub stream); else stay on the stream. For [BN]: stay on f2c21236 [...] Write the switch steps 
+  and times in the records". About 12:35 UTC: "the shared Hub token gives 429 since about 12:20 UTC [...] Move all 3 
+  trainers to the local copy at their next save, as soon as the copy is READY [...] and [BN] too (do not wait for the 
+  20 % rule). Count for each run the chunks that a retry replaced while on the stream [...] Do not start a run from 
+  step 0: resume only." (The 429 lines came from 2 trainers of another box on the same token, 12:19:41 to 12:26 UTC: 
+  the message of the cf-513aw runner.)
+The first part (start_record.txt): the code 3f3945b4, the Hub stream (TRAIN_LOOKAHEAD=4), from step 0 to the 5k save.
+  The Hub reads of the first part: 169 failed range reads (168 lines with the HTTP code 429). data.py read each of them again with
+  the same bytes (at most 7 tries of one read, of 20). Replaced chunks: 0 (a replaced chunk is the line 'a chunk failed, retry':
+  after 20 failed reads of one range, the pool draws a new chunk). Small files read again: 0 (the same file). Thus the stream of
+  the first part (the chunks and the windows) is that of [E+Lrep] to the 5k save (the same seed, the same position, no replaced chunk).
+The steps and their times (UTC, logs/switch_timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k.txt of the runner):
+  12:24:37 start: the switch of [F+Lrep] (timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k, GPU 1) to the code 
+           1bf9dba2 at its next save, DATA=auto
+  12:24:48 step 1: stop_next_save.sh started on the box (the newest save before: 1k; the trainer at [   2400] loss=47.0144  lr=0.00024  1.40 steps/s  
+           step=715ms)
+  12:38:02 switch_av.sh stopped by PID (in step 1: its stop_next_save.sh on the box stays armed); switch2_av.sh takes over (the order of about 12:35 
+           UTC: the local copy, WAIT_READY)
+  12:38:02 start: the switch of [F+Lrep] (timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k, GPU 1) to the code 
+           1bf9dba2 at its next save, DATA=local
+  12:38:16 step 1: stop_next_save.sh started on the box (the newest save before: 1k; the trainer at [   3400] loss=44.0604  lr=0.00034  1.43 steps/s  
+           step=698ms). stop_next_save.sh of switch_av.sh (12:24 UTC) also waits: both stop at the same save
+  12:57:20 step 1: the trainer stopped after its 5k save (2026-12-22T12:56:47Z stop_next_save: 
+           timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_5k.pth and its optimizer file load (step 5000): stop file 
+           written, SIGTERM ); supervise.sh: 2026-12-22T12:56:47Z supervise: stop file, end; the last log line of the trainer: [   5000] loss=49.8109  lr=0.0005 
+            1.46 steps/s  step=686ms  ETA 14.3h
+  12:57:22 step 1: the Hub reads of the first part (to the 5k save): 169 failed range reads (168 lines with 429; each read again with the same bytes, 
+           the most tries of one read 7/20 of 20), 0 replaced chunks ('a chunk failed, retry': a new chunk drawn), 0 small files read again (the same file)
+  12:57:22 step 2: the data root at the resume: the local copy (--data-root /workspace/gift; READY_cf-513av: 2026-12-22T12:43:01Z)
+  12:57:23 step 3: run.env and score.env of 
+           /home/jupyter/cf_runs/cf-513/box_train/timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k: < FLAGS="--arch 
+           timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 32768 --batch-size 64 --covaria|> FLAGS="--arch 
+           timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 32768 --batch-size 64 --covaria|< 
+           CODE=/workspace/cf513/code_3f3945b4|> CODE=/workspace/cf513/code_1bf9dba2|< HEAD_CODE=/workspace/cf513/code_3f3945b4|< TRAIN_LOOKAHEAD=4|> 
+           HEAD_CODE=/workspace/cf513/code_1bf9dba2|> TRAIN_LOOKAHEAD=; score.env: SCORE_CODE=/workspace/cf513/code_1bf9dba2
+  12:57:33 step 3: code_1bf9dba2 on the box: md5 of the tree 51ce7a58fe67b2026c64a32ca6a262ba... = elisa (the private snapshot); run.env and 
+           score.env on the box = elisa (md5 51ce7a58fe67b2026c64a32ca6a262ba)
+  12:57:42 step 4: check_resume_av.py PASS: save 
+           /workspace/cf513/timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k/checkpoints/timestral_w32768_d512h8_align_cov
+           _rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_5k.pth: step 5000, real rows 2;check_resume and check_resume_mup: the save is accepted (muP 
+           arguments in the save: None; the command: mup True, base_width 256, base_layers 6, init_input 1.0, init_output 1.0);the model of the command loads 
+           the weights of the save (strict, 68,892,747 parameters), and its AdamW loads the optimizer state (117 states);the attention scale of the model of the 
+           command: 18 of 18 layers at sqrt(32) / 64 = 0.0883883476; the muP record of the model: {'base_width': 256, 'base_layers': 6, 'init_input': 1.0, 
+           'init_output': 1.0};the new stream position (seed_position): 265,000 real windows read before; data root /workspace/gift
+  12:57:55 step 5: the logs of the first part moved to *_r1 on the box; the file stop removed; started: 149613:stop_at.sh 249355:supervise.sh 
+           249357:oom_guard.sh
+  12:59:11 step 6: the trainer PID 249445 on GPU 1 (CUDA_VISIBLE_DEVICES=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True 1); resumed 
+           /workspace/cf513/timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k/checkpoints/timestral_w32768_d512h8_align_cov
+           _rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_5k.pth at step 5000; run.sh: python3 /workspace/cf513/code_1bf9dba2/train.py, with --data-root 
+           /workspace/gift
+  13:06:58 step 7: the first steps of the resume: rate near step 300: 1.348 steps/s, 742 ms a step (steps 262 to 324 of the CSV, 46 s);rate from step 
+           123 to step 600: 1.437 steps/s;GPU use from step 123 to step 600: mean 98.2 %, 306 of 332 samples at 90 % or more, lowest 77 %;peak GPU memory to 
+           step 324: 41466 of 97887 MiB; to step 724: 41466 MiB;data wait from the GPU use: about 2 % of the step time (100 % minus the mean GPU use 98.2 %); 
+           ema_tau at step 5001: 0.9999531256, at step 5724: 0.9999535775; loss at step 5724: 44.6411
+The check of the resume (check_resume_av.py on the CPU of the box, with the code of the resume):
+  save /workspace/cf513/timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k/checkpoints/timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_5k.pth: step 5000, real rows 265000, synthetic r
+    schedule: the save linear, the command linear
+    steps: the save 80000, the command 80000
+    lr: the save 0.001, the command 0.001
+    warmup: the save 10000, the command 10000
+  check_resume and check_resume_mup: the save is accepted (muP arguments in the save: None; the command: mup True, base_width 256, base_layers 6, init_input 1.0, init_output 1.0)
+  the model of the command loads the weights of the save (strict, 68,892,747 parameters), and its AdamW loads the optimizer state (117 states)
+  the attention scale of the model of the command: 18 of 18 layers at sqrt(32) / 64 = 0.0883883476; the muP record of the model: {'base_width': 256, 'base_layers': 6, 'init_input': 1.0, 'init_output': 1.0}
+  the new stream position (seed_position): 265,000 real windows read before; data root /workspace/gift
+  PASS
+run.env of the resume against run.env of the first part (run.env.r1; no comment lines):
+  < FLAGS="--arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --width 512 --heads 8 --patch 16 --forecast-block 64 --late-queries off --latent-sphere true --mup tr
+  > FLAGS="--arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 512 --heads 8 --patch 16 --forecast-block 64 --late-queries off -
+  < CODE=/workspace/cf513/code_3f3945b4
+  > CODE=/workspace/cf513/code_1bf9dba2
+  < HEAD_CODE=/workspace/cf513/code_3f3945b4
+  < TRAIN_LOOKAHEAD=4
+  > HEAD_CODE=/workspace/cf513/code_1bf9dba2
+  > TRAIN_LOOKAHEAD=
+score.env: SCORE_CODE=/workspace/cf513/code_1bf9dba2
+The first steps of the resume (train_sampler.sh, first_steps.py; the data wait: 100 % minus the mean GPU use from step ~100 to step
+  600 of the resume; the steps count from the resume):
+  rate near step 300: 1.348 steps/s, 742 ms a step (steps 262 to 324 of the CSV, 46 s)
+  rate from step 123 to step 600: 1.437 steps/s
+  GPU use from step 123 to step 600: mean 98.2 %, 306 of 332 samples at 90 % or more, lowest 77 %
+  CPU use of the trainer process from step 123 to step 600: mean 154 % of one CPU
+  peak GPU memory to step 324: 41466 of 97887 MiB; to step 724: 41466 MiB
+  data wait from the GPU use: about 2 % of the step time (100 % minus the mean GPU use 98.2 %)
+The data of the resume: the local copy /workspace/gift (READY at 12:43:01 UTC: the sha256 of each file = the Hub). A resume starts
+  a new stream position (train.seed_position from the rows of the save): from step 5001, the chunk order differs from that of
+  [E+Lrep]. The data mix, the rows of a step and the flags stay. The files of the resume: timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_r2_* (losses CSV and saves).

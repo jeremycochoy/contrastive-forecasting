@@ -1,0 +1,8 @@
+2026-12-21T14:21:01Z run.sh: python3 /workspace/cf513/code_f2c21236/train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 256 --heads 8 --patch 16 --forecast-block 64 --late-queries off --latent-sphere true --run-name timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k  (threads 4, Hub token: yes)
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: 11,531,339 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align
+first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+[    200] loss=95.6249  lr=2e-05  2.71 steps/s  step=368ms  ETA 8.2h
+  -> saved checkpoints/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_0k.pth
+[    400] loss=72.0872  lr=4e-05  3.17 steps/s  step=315ms  ETA 7.0h
+[    600] loss=53.6906  lr=6e-05  3.17 steps/s  step=315ms  ETA 7.0h
+[    800] loss=53.6927  lr=8e-05  3.15 steps/s  step=317ms  ETA 7.0h

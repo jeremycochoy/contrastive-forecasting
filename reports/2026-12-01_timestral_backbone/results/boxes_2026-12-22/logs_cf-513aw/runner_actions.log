@@ -1,0 +1,23 @@
+2026-12-22T12:09:49Z box_aw folder made; first_steps_box_v2.sh started (brief run_box_aw_blue_small_brief.md)
+2026-12-22T12:10:32Z setup_aw.sh started (setsid, logs/setup_aw.log)
+2026-12-22T12:10:36Z copy_code_tar.sh f2c21236 started (setsid, logs/code_f2c21236_cf-513aw.log)
+2026-12-22T12:12:07Z gpu_tests_aw.sh f2c21236 started (GPU 0 and 1, setsid, logs/gpu_tests_aw.log)
+2026-12-22T12:13:35Z gpu_tests_aw.sh f2c21236 started again (the first try lost the ssh connection)
+2026-12-22T12:15:52Z start_aw.sh launched for [SC64] (GPU 0) and [SC128b] (GPU 1): they wait for GO_<run> (GPU tests PASS + args_check_aw PASS)
+2026-12-22T12:17:14Z credit_watch_aw.sh started (each 10 min, event under 25 USD)
+2026-12-22T12:19:27Z GO files written for [SC64] and [SC128b] (all checks PASS); READY_cf-513aw written (no copy: the Hub stream)
+2026-12-22T12:20:23Z watch_aw.sh (logs/watch_aw.log) and end_copy_aw.sh (both runs) started
+2026-12-22T12:28:24Z STOPPED the first start of both trainers (steps 571 and 457, the 0k save only): Hub 429 on the shared agent token since about 12:20 UTC, also on the 3 cf-513av trainers; helpers killed by PID (start_aw 3529210 3529212, watch 3560141, end copies 3560143 3560146, pullers 3556966 3556991; box: supervise/stop_at/oom_guard/samplers, trainers 15049 15038)
+2026-12-22T12:28:54Z first start: the 2 S3 objects (the 0k saves of 12:24) deleted; elisa folders, puller, start and end-copy logs moved to runner/box_aw/first_start_429/
+2026-12-22T12:29:26Z the old-account token (experiments/hf_token.txt, another account than cf-513av) in /root/.cf513_hf_token of cf-513aw (first_steps_box_v2.sh, logs/first_steps_box_token2.log); the rule of the orchestrator: one Hub account for each box
+2026-12-22T12:29:34Z second start: start_aw.sh for [SC64] (GPU 0) and [SC128b] (GPU 1), the old-account token, from step 0
+2026-12-22T12:30:12Z second start: watch_aw.sh and end_copy_aw.sh (both runs) started
+2026-12-22T12:36:16Z STOPPED the second start (look-ahead 4, the old-account token, no 429; [SC64] 2.53 steps/s and 84 % data wait from step 115 to 600): third start with TRAIN_LOOKAHEAD=8 and HEAD_READ_THREADS=64 (the same batches)
+2026-12-22T12:36:34Z second start: train logs, elisa folders and logs moved to runner/box_aw/second_start_la4/; box folders to /workspace/cf513/second_start_la4/; its S3 objects deleted
+2026-12-22T12:37:11Z third start: start_aw.sh for both (TRAIN_LOOKAHEAD=8, HEAD_READ_THREADS=64), watch_aw.sh and end_copy_aw.sh
+2026-12-22T12:37:58Z jobs_aw.sh started (logs/jobs_aw_cmd.txt): no head beside a trainer (peaks 8.6 + 24.8 GB and 11.0 + 26.0 GB, both over 31 GB); each GPU takes heads and scores after its trainer; SCORES_GO f2c21236
+2026-12-22T12:46:18Z run.env of both runs (elisa and box): HEAD_LOOKAHEAD=8 for the heads (the same batches); the trainers do not read it
+2026-12-22T18:44:25Z the order of the orchestrator (about 18:4x UTC, to save money): [SC64] to 80k, the running [SC64] 10k head and its 3 scores, then no new job; the other 9 heads go to the 5090 ablation boxes. jobs_aw.sh 3687381 stopped by PID; new jobs_aw.sh with RUNS=[SC64] only, RUN_STOPS=[SC64]=10, BUSY_INIT=1=head:[SC64]:10 (logs/jobs_aw_cmd.txt)
+2026-12-22T18:54:42Z the order of the orchestrator (about 18:55 UTC): the [SC64] 10k head (0.82 steps/s on the Hub) stopped by PID (box: follow_heads 92805 93003 93010, head 93011, sampler 92803; elisa: jobs_aw.sh 1474659 and its child 1442934, head puller 1442932); it goes to the ablation boxes
+2026-12-22T18:54:58Z the claims of the [SC64] 10k head removed (head_claims/ and logs/claims/); its partial files moved to stopped_10k_head/ on the box and runner/box_aw/stopped_10k_head/ on elisa
+2026-12-22T18:56:35Z final check PASS (logs/cf-513aw_final_check.log); helpers stopped by PID: watch_aw 3685762, credit_watch_aw 3536435, pullers 3684340 3684356

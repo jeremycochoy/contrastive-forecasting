@@ -1,0 +1,47 @@
+The start of timestral_w32768_d192h8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k (cf#513) on cf-513an, 2026-12-17
+
+The orders: the user (2026-12-17 09:17:54 UTC): "Lets rerun 32k again the no Lrep, at patch 16. Ok?" (09:18:16 UTC, 
+  on the proposal of the orchestrator: a single 32k run of our best configuration, patch 16, 8 + 8 layers): "Yes we 
+  agree, same idea. I think it's the most stable / most learning run." The orchestrator: run_w32k_p16_brief.md, code 
+  8090b8a0; its change of about 10:05 UTC (the design of the user at about 10:00 UTC): 6 + 6 layers, the FLAGS of run 1 
+  with only --patch 16. The user explores 2 single changes of run 1: this run (patch 16) and a later run (width 256).
+The run: the FLAGS of run 1 (timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k) with the changes below. run_folder/run.env has the full command:
+  --arch timestral --query-tokens --rep-weight 0 --ema-schedule ramp --window 32768 --batch-size 64 --covariates 
+  --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 
+  1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 192 --heads 8 --patch 16 --late-queries 
+  off --run-name timestral_w32768_d192h8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k
+Check 1 of the brief (flags_check.py: each flag that differs from run 1; "8k run" in its text is run 1 here):
+  --patch: 8k run 32, new run 16: allowed
+  --run-name: 8k run timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k, new run timestral_w32768_d192h8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k: allowed
+  20 flags equal; PASS: the differences are only in --patch, --run-name
+Check 2 (the change of about 10:05 UTC: no layer flag, as run 1; parse_args of the code gives 6 + 6 layers):
+  timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: encoder layers 6, forecaster layers 6, patch 32, width 192, heads 8
+  timestral_w32768_d192h8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k: encoder layers 6, forecaster layers 6, patch 16, width 192, heads 8
+  PASS: no layer flag in run 1 or in this run; both have 6 encoder and 6 forecaster layers
+The code: /workspace/cf513/code_8090b8a0 on the box (git 8090b8a0d10bbb1e00e91c3e55fb4e08c3a4b542, the slim snapshot of
+  make_snapshot_slim.sh: no reports/ folder; md5 of the tree b89bbedc25319a2de87f26b4507080fb on elisa and on the box).
+  Against the trainer code of run 1 (c74fa6a4): --late-queries has the default off (run 1 and this run give --late-queries
+  off), and roll_out of model.py has the option full_context of score.py. The training step is the same.
+The box: cf-513an (vast 66392623, 2x RTX 5090, 32,607 MiB each), GPU 0 (CUDA_VISIBLE_DEVICES=0 in the environment of the
+  trainer, nvidia-smi of GPU 0 lists its PID). GPU 1: run B (width 256), then heads and scores. See results/boxes_2026-12-17/box_record.txt.
+The GPU tests of code 8090b8a0 on GPU 1 (pytest 9.0.1, 2026-12-17T09:36:03Z):
+  tests/test_kernels.py: 88 passed, 2 warnings in 67.16s (0:01:07)
+  tests/test_speed.py: 12 passed, 2 warnings in 24.54s
+  tests/test_timestral_blocks.py: 31 passed, 1 warning in 1.14s
+The start: 2026-12-17T10:30:16Z supervise: start 1 of 20: a new run.
+The first lines of train.log:
+  2026-12-17T10:30:16Z run.sh: python3 /workspace/cf513/code_8090b8a0/train.py --arch timestral --query-tokens --rep-weight 0 --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --cr
+  timestral_w32768_d192h8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k: 6,495,819 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align
+  first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+The first steps (train_sampler.sh, first_steps.py; the data wait: the GPU use from step ~100 to step 600, near 100 % with no wait):
+  rate near step 300: 5.000 steps/s, 200 ms a step (steps 275 to 350 of the CSV, 15 s)
+  rate from step 154 to step 600: 5.247 steps/s
+  GPU use from step 154 to step 600: mean 96.8 %, 84 of 85 samples at 90 % or more, lowest 59 %
+  CPU use of the trainer process from step 154 to step 600: mean 129 % of one CPU
+  peak GPU memory to step 350: 16230 of 32607 MiB; to step 748: 16230 MiB
+The 1k check (first_save_check.py: each AdamW state finite, forecast_query moves from 0):
+  save of step 1000: AdamW states not finite: none of 117
+  forecast_query (transformer.forecast_query): L2 norm 3.042e-02 (0 at init), its largest exp_avg_sq 1.249e+03
+  PASS
+The saves: each 5k. stop_at.sh ends the trainer after the 80k save. The elisa puller copies each save to S3, with the
+  optimizer files of the stops 10, 20, 40, 60 and 80 and of the newest save.

@@ -1,0 +1,8 @@
+date -u: 2026-12-18 22:27:34 UTC
+checks: the runner's end 22:25 UTC: final check COMPLETE (heads, eval folders and saves of the 5 stops in S3; head copies on elisa with the S3 md5); small files in box_archive/cf-513aq_2026-12-18/; token file deleted; Tonk bookings retracted. My check: CONTAINER_ID=66638474 (/proc/1/environ), vast label cf-513aq (2x RTX 5090), no token or credential file in /root or /workspace, both GPUs idle (2 MiB, 0 %), no python job; S3 s3://model.artifacts/manual/cf_runs/cf-513/timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k/: 114 objects (saves 0k-80k every 5k, 5 head finals, _final, optimizers); reason: all jobs ended 22:18 UTC (the runner: no job left)
+Destroyed instance 66638474
+  Label:  cf-513aq
+  GPU:    2× RTX 5090
+  Uptime: 6h 26m
+  Spent:  $11.95
+exit=0

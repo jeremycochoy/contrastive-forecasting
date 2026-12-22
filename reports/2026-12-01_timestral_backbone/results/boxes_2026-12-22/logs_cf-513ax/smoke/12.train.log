@@ -1,0 +1,22 @@
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab12_nosigrege: 11,531,339 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align
+first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+[      1] loss=105.2533  lr=1e-07  0.16 steps/s  step=6380ms  ETA 141.8h
+[      2] loss=103.3899  lr=2e-07  2.70 steps/s  step=370ms  ETA 8.2h
+[      3] loss=101.8109  lr=3e-07  3.06 steps/s  step=327ms  ETA 7.3h
+[      4] loss=102.2987  lr=4e-07  2.89 steps/s  step=346ms  ETA 7.7h
+[      5] loss=103.8190  lr=5e-07  2.98 steps/s  step=335ms  ETA 7.4h
+[      6] loss=99.1986  lr=6e-07  3.28 steps/s  step=304ms  ETA 6.8h
+[      7] loss=102.2433  lr=7e-07  2.98 steps/s  step=336ms  ETA 7.5h
+[      8] loss=104.4651  lr=8e-07  2.84 steps/s  step=352ms  ETA 7.8h
+[      9] loss=100.8115  lr=9e-07  3.18 steps/s  step=314ms  ETA 7.0h
+[     10] loss=101.1080  lr=1e-06  2.77 steps/s  step=361ms  ETA 8.0h
+[     11] loss=102.4673  lr=1.1e-06  2.99 steps/s  step=335ms  ETA 7.4h
+[     12] loss=98.4303  lr=1.2e-06  3.34 steps/s  step=299ms  ETA 6.6h
+[     13] loss=99.4959  lr=1.3e-06  2.78 steps/s  step=360ms  ETA 8.0h
+[     14] loss=104.3245  lr=1.4e-06  3.34 steps/s  step=299ms  ETA 6.7h
+[     15] loss=101.5128  lr=1.5e-06  2.69 steps/s  step=372ms  ETA 8.3h
+[     16] loss=99.1769  lr=1.6e-06  2.77 steps/s  step=361ms  ETA 8.0h
+[     17] loss=102.0265  lr=1.7e-06  3.32 steps/s  step=301ms  ETA 6.7h
+[     18] loss=97.2661  lr=1.8e-06  2.93 steps/s  step=341ms  ETA 7.6h
+[     19] loss=98.4605  lr=1.9e-06  2.90 steps/s  step=345ms  ETA 7.7h
+[     20] loss=97.0300  lr=2e-06  2.96 steps/s  step=338ms  ETA 7.5h

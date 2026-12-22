@@ -1,0 +1,15 @@
+2026-12-22T12:37:39Z jobs_aw (cf-513aw): state from the box: heads done ; scores done or running ; score pullers started 
+2026-12-22T12:37:39Z jobs_aw (cf-513aw): start: runs timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k; priority ; extra ; re-scores ; score code f2c21236 (by run: [SC64]=f2c21236 [SC128b]=f2c21236 ); head queue timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k:10 timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k:10 timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k:20 timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k:20 timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k:40 timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k:40 timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k:60 timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k:60 timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k:80 timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k:80; busy at the start: 
+ssh: connect to host 192.165.134.28 port 25717: Connection timed out
+ssh: connect to host 192.165.134.28 port 25717: Connection timed out
+ssh: connect to host 192.165.134.28 port 25717: Connection timed out
+ssh: connect to host 192.165.134.28 port 25717: Connection timed out
+ssh: connect to host 192.165.134.28 port 25717: Connection timed out
+ssh: connect to host 192.165.134.28 port 25717: Connection timed out
+ssh: connect to host 192.165.134.28 port 25717: Connection timed out
+ssh: connect to host 192.165.134.28 port 25717: Connection timed out
+ssh: connect to host 192.165.134.28 port 25717: Connection timed out
+Connection timed out during banner exchange
+2026-12-22T18:41:26Z jobs_aw (cf-513aw): timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 10k on GPU 1: timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_10k.pth md5 19569675eb9186d48bc65a311b79feac = its S3 ETag
+2026-12-22T18:44:01Z jobs_aw (cf-513aw): state from the box: heads done ; scores done or running ; score pullers started 
+2026-12-22T18:44:01Z jobs_aw (cf-513aw): start: runs timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k; priority ; extra ; re-scores ; score code f2c21236 (by run: [SC64]=f2c21236 ); head queue ; busy at the start: head:timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k:10

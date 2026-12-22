@@ -1,0 +1,5 @@
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+102 passed, 2 warnings in 29.83s
+2026-12-17T10:20:56Z copy: 781G in /workspace/gift, 47 MB/s in the last minute, 198 MB/s since the start
+0, 1 MiB
+1, 1 MiB

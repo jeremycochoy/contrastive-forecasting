@@ -1,0 +1,5 @@
+The end of timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k (cf#513) on cf-513an, GPU 1
+
+The trainer: step 80,000 (the end of its D2Z schedule); 2026-12-17T13:24:34Z supervise.sh: "the trainer ended with code 0"; 1 start(s) (start_record.txt). The median rate of the 400 log lines of train.log is 7.68 steps/s. The last loss: 31.29. stop_at.sh wrote the stop file after the 80k save (logs_box/stop_at.log).
+The EMA ramp: ema_tau of the losses CSV is 0.9999500006 at step 1, 0.9999750000 at step 40,000, 1.0000000000 at step 80,000; rep_w 0.0.
+S3: RUN END IN S3 timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: the 80k pair and the 2 _final files (fast_end_copy.sh). The losses CSV, train.log, supervise.log and stop_at.log are in S3 under <run>/logs/ (4 of 4 with ETag = md5, logs_to_s3.py) and here (logs_box/, the losses CSV in gzip). The S3 complete check: s3_complete_check.txt.

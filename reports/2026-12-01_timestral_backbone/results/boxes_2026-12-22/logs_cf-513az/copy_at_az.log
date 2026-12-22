@@ -1,0 +1,5 @@
+2026-12-22T12:34:36Z copy_at_az: start: wait for 12:45:00 UTC and the end of the cf-513av copy
+2026-12-22T12:45:14Z copy_at_az: cf-513av copy: 2026-12-22T12:40:01Z copy: end: rc 0, 925 GB in 117 min, 139 MB/s in the mean
+2026-12-22T12:45:24Z copy_at_az: Hub rate gate: 2026-12-22T12:45:24Z hub rate (token): 16 parallel range reads of up to 64 MB: 896 MB of 896 MB in 4.7 s; network interfaces 192.8 MB/s (gate 80) 2026-12-22T12:45:24Z hub rate: PASS
+2026-12-22T12:45:48Z copy_at_az: EVENT COPY START cf-513az: copy_gift.sh (agent token) to /workspace/gift, revision 6830b624; 
+2026-12-22T12:45:48Z copy_at_az: end

@@ -1,0 +1,11 @@
+2026-12-21T14:02:12Z /home/jupyter/cf_runs/cf-513/elisa_code/code_f2c21236: commit f2c21236deeacb1d7044439a2f8360edd685e5d7 (Timestral backbone: the latent sphere is on by default, on h and f only (#513))
+sparse rule: /* !/experiments/ !/reports/, git status clean, no experiments/
+md5 of the tree (130 files, no .git, no __pycache__): 867b110165b564c0f8679e4cef118c78
+f96cade75680470d77fb8bb2ad51639c  train.py
+eaff599a80d9f43ac09b147c0114da29  train_head.py
+1d8b613403995545e0444667ab8619ea  score.py
+b2914aa3961b42dc25d3d223d774f26b  data.py
+9c47d3b5253ae28493f6a5bc282976a4  model.py
+1240049c3e1c86a418ab928acafd85ec  loss.py
+fc102ece49625e52c5a793aed54c60b3  timestral_blocks.py
+74ea0d6b938bd24a2e568dbc348f0f69  gift_pretrain_index.json.gz

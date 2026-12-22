@@ -1,0 +1,47 @@
+The start of timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k (cf#513) on cf-513an, 2026-12-17
+
+The order: the user (2026-12-17, about 10:00 UTC): "Lets go with 8*32 heads (you may need an extra kernel for this 
+  specific shape, to speed up), and we will train our 6+6 with this 8*32 latent on patch 32 and window size 32k. This 
+  two runs together (the one I asked and this new one) will exploe two direction: Does smaller patch help and does 
+  higher letent dimension help." The orchestrator: run_w32k_w256_brief.md (run B), code e2c14843, the FLAGS of run 1 
+  with --width 256.
+The run: the FLAGS of run 1 (timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k) with the changes below. run_folder/run.env has the full command:
+  --arch timestral --query-tokens --rep-weight 0 --ema-schedule ramp --window 32768 --batch-size 64 --covariates 
+  --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 
+  1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 256 --heads 8 --patch 32 --late-queries 
+  off --run-name timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k
+Check 1 of the brief (flags_check.py: each flag that differs from run 1; "8k run" in its text is run 1 here):
+  --run-name: 8k run timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k, new run timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: allowed
+  --width: 8k run 192, new run 256: allowed
+  20 flags equal; PASS: the differences are only in --run-name, --width
+Check 2 of the brief (8 heads of 32 and the fused kernels). train.py prints no line on them, so fused_check.py builds the
+  model as the trainer does (train.parse_args and train.build of e2c14843 on GPU 1, before the start):
+  GPU 1 before the check (about 10:20 UTC): 1 MiB used
+  timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: width 256, 8 heads of 32; 11,572,299 parameters
+  model.fused True (kernels.attention_available(cuda, 32) = True); the kernels of all heads (HEADS_SIZES (24, 32)): yes
+  PASS: 8 heads of 32 and the fused kernels of all heads
+The code: /workspace/cf513/code_e2c14843 on the box (git e2c148439be2407dafdd5ec9610b0e0305e70e6c, the slim snapshot of
+  make_snapshot_slim.sh: no reports/ folder; md5 of the tree 876f9c4766e8ce4a3fc523b9ebc2613d on elisa and on the box).
+  Against 8090b8a0 (the score code of run 1 and of run A): only kernels.py and tests/test_kernels.py; the kernels of all
+  heads also take the head size 32. score.py, train.py and model.py are the same.
+The box: cf-513an (vast 66392623, 2x RTX 5090, 32,607 MiB each), GPU 1 (CUDA_VISIBLE_DEVICES=1 in the environment of the
+  trainer, nvidia-smi of GPU 1 lists its PID). GPU 0: run A. See results/boxes_2026-12-17/box_record.txt.
+The kernel tests of code e2c14843 on GPU 1 (pytest 9.0.1, 2026-12-17 about 10:20 UTC, before the start):
+  tests/test_kernels.py: 102 passed, 2 warnings in 29.83s
+The start: 2026-12-17T10:30:23Z supervise: start 1 of 20: a new run.
+The first lines of train.log:
+  2026-12-17T10:30:23Z run.sh: python3 /workspace/cf513/code_e2c14843/train.py --arch timestral --query-tokens --rep-weight 0 --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --cr
+  timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: 11,572,299 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align
+  first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+The first steps (train_sampler.sh, first_steps.py; the data wait: the GPU use from step ~100 to step 600, near 100 % with no wait):
+  rate near step 300: 7.500 steps/s, 133 ms a step (steps 275 to 350 of the CSV, 10 s)
+  rate from step 154 to step 600: 7.433 steps/s
+  GPU use from step 154 to step 600: mean 97.2 %, 60 of 60 samples at 90 % or more, lowest 93 %
+  CPU use of the trainer process from step 154 to step 600: mean 140 % of one CPU
+  peak GPU memory to step 350: 11238 of 32607 MiB; to step 874: 11238 MiB
+The 1k check (first_save_check.py: each AdamW state finite, forecast_query moves from 0):
+  save of step 1000: AdamW states not finite: none of 117
+  forecast_query (transformer.forecast_query): L2 norm 4.026e-02 (0 at init), its largest exp_avg_sq 6.121e+02
+  PASS
+The saves: each 5k. stop_at.sh ends the trainer after the 80k save. The elisa puller copies each save to S3, with the
+  optimizer files of the stops 10, 20, 40, 60 and 80 and of the newest save.

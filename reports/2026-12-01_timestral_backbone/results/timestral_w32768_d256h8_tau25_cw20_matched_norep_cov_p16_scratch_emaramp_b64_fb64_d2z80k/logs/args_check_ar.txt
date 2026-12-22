@@ -1,0 +1,51 @@
+C: code e2c14843, FLAGS --arch timestral --query-tokens --rep-weight 0 --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 256 --heads 8 --patch 16 --forecast-block 64 --late-queries off --run-name timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k
+blue: code e2c14843, FLAGS --arch timestral --query-tokens --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 256 --heads 8 --patch 16 --forecast-block 64 --late-queries off --run-name timestral_w32768_d256h8_tau25_cw20_cov_p16_scratch_emaramp_b64_fb64_d2z80k
+orange: code e2c14843, FLAGS --arch timestral --query-tokens --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --forecast-negatives matched --representation-pair false --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 256 --heads 8 --patch 16 --forecast-block 64 --late-queries off --run-name timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_p16_scratch_emaramp_b64_fb64_d2z80k
+blue_151f: code 151f228f, FLAGS --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --run-name timestral_w4096_tau25_cw20
+orange_3ca9: code 3ca9ebd8, FLAGS --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --forecast-negatives matched --representation-pair false --run-name timestral_w4096_tau25_cw20_matched_norep
+  blue vs run C: align_weight: run C 10.0, blue 0.0
+  blue vs run C: contrastive_weight: run C None, blue 20.0
+  blue vs run C: forecast_negatives: run C None, blue forecasts-rows
+  blue vs run C: loss: run C align, blue contrastive
+  blue vs run C: rep_weight: run C 0.0, blue None
+  blue vs run C: representation_pair: run C None, blue true
+  blue vs run C: run_name: run C timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k, blue timestral_w32768_d256h8_tau25_cw20_cov_p16_scratch_emaramp_b64_fb64_d2z80k
+  blue vs run C: sigreg_e: run C 1.0, blue 0.025
+  blue vs run C: sigreg_h: run C 1.0, blue 0.25
+  blue vs run C: tau: run C 1.0, blue 2.5
+check 1 (blue vs run C): PASS: 10 keys differ: align_weight, contrastive_weight, forecast_negatives, loss, rep_weight, representation_pair, run_name, sigreg_e, sigreg_h, tau; loss keys among them: 9 of 9; data_root equal (/workspace/gift)
+  blue vs 151f228f (not a loss key): arma_ratio: blue 0.03125, 151f228f 0.0, run C 0.03125
+  blue vs 151f228f (not a loss key): batch_size: blue 64, 151f228f 256, run C 64
+  blue vs 151f228f (not a loss key): composite_ratio: blue 0.0625, 151f228f 0.1, run C 0.0625
+  blue vs 151f228f (not a loss key): covariates: blue True, 151f228f (absent), run C True
+  blue vs 151f228f (not a loss key): crossfade_ratio: blue 0.078125, 151f228f 0.1, run C 0.078125
+  blue vs 151f228f (not a loss key): data_root: blue /workspace/gift, 151f228f None, run C /workspace/gift
+  blue vs 151f228f (not a loss key): ema_schedule: blue ramp, 151f228f (absent), run C ramp
+  blue vs 151f228f (not a loss key): forecast_block: blue 64, 151f228f 32, run C 64
+  blue vs 151f228f (not a loss key): heads: blue 8, 151f228f 5, run C 8
+  blue vs 151f228f (not a loss key): init_from: blue None, 151f228f (absent), run C None
+  blue vs 151f228f (not a loss key): late_queries: blue off, 151f228f (absent), run C off
+  blue vs 151f228f (not a loss key): missing: blue timestral, 151f228f (absent), run C timestral
+  blue vs 151f228f (not a loss key): patch: blue 16, 151f228f (absent), run C 16
+  blue vs 151f228f (not a loss key): rep_positive: blue pair, 151f228f (absent), run C pair
+  blue vs 151f228f (not a loss key): reseed_gpu: blue False, 151f228f (absent), run C False
+  blue vs 151f228f (not a loss key): schedule: blue linear, 151f228f constant, run C linear
+  blue vs 151f228f (not a loss key): seed: blue 1, 151f228f 20260520, run C 1
+  blue vs 151f228f (not a loss key): steps: blue 80000, 151f228f 166000, run C 80000
+  blue vs 151f228f (not a loss key): width: blue 256, 151f228f 320, run C 256
+  blue vs 151f228f (not a loss key): window: blue 32768, 151f228f 4096, run C 32768
+  note: forecast_negatives: absent in 151f228f, blue forecasts-rows
+check 2 (blue loss keys vs 151f228f): PASS: the 9 loss keys and negatives: equal; 20 other keys differ from 151f228f, 20 of them with the value of run C
+check 3 (blue): PASS: 6 + 6 layers, width 256, 8 heads of 32, patch 16, forecast block 64
+check 3 (orange): PASS: 6 + 6 layers, width 256, 8 heads of 32, patch 16, forecast block 64
+  orange vs blue: forecast_negatives: blue forecasts-rows, orange matched
+  orange vs blue: representation_pair: blue true, orange false
+  orange vs blue: run_name: blue timestral_w32768_d256h8_tau25_cw20_cov_p16_scratch_emaramp_b64_fb64_d2z80k, orange timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_p16_scratch_emaramp_b64_fb64_d2z80k
+orange check 1 (vs blue): PASS: 3 keys differ: forecast_negatives, representation_pair, run_name
+orange check 2 (loss keys vs 3ca9ebd8): PASS: the 9 loss keys and negatives: equal (forecast_negatives matched, representation_pair false)
+orchestrator C.json: PASS: the same values
+orchestrator C_blue.json: PASS: the same values
+orchestrator C_orange.json: PASS: the same values
+orchestrator blue_151f.json: PASS: the same values
+orchestrator orange_3ca9.json: PASS: the same values
+args_check_ar: PASS

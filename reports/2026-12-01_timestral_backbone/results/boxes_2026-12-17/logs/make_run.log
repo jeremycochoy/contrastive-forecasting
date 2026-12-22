@@ -1,0 +1,9 @@
+== /home/jupyter/cf_runs/cf-513/box_train/timestral_w32768_d192h8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k: follow_heads.sh head_lookahead.py run.env run.sh score.env score_one.sh stop_at.sh stop_next_save.sh supervise.sh train_lookahead.py
+== check 1: the FLAGS against run 1 (timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k)
+--patch: 8k run 32, new run 16: allowed
+--run-name: 8k run timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k, new run timestral_w32768_d192h8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k: allowed
+20 flags equal; PASS: the differences are only in --patch, --run-name
+== check 2: the layers (no layer flag, as run 1; parse_args of code_8090b8a0 on the CPU gives the layers of the model)
+timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: encoder layers 6, forecaster layers 6, patch 32, width 192, heads 8
+timestral_w32768_d192h8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k: encoder layers 6, forecaster layers 6, patch 16, width 192, heads 8
+PASS: no layer flag in run 1 or in this run; both have 6 encoder and 6 forecaster layers

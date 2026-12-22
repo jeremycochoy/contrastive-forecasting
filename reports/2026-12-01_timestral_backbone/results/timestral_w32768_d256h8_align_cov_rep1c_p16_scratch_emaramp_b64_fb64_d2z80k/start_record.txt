@@ -1,0 +1,82 @@
+The start of timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k (cf#513) on elisa, 2026-12-20
+
+The orders: the user (2026-12-20 19:55:11 UTC): "I think lets go with C. If there is spare compute on elisa, train C 
+  with L_Rep." (19:56:09 UTC): "once we are done with the L_rep version of C (weight 1, right)" (20:02:27 UTC): "You ar 
+  enot renting a box. Elisa can hold." The orchestrator: run_w32k_c_rep1c_elisa_brief.md: L_rep 1 with the positive 
+  pair removed (as red and R32), code e2c14843 for the training, the heads and the scores, elisa GPU 0 only, no 
+  --data-root (the Hub stream).
+The run: the FLAGS of run C (timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k) with
+  --rep-weight 1 --rep-positive constant in place of --rep-weight 0, and no --data-root. run_folder/run.env has the full command:
+  --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 32768 
+  --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 
+  --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --width 256 --heads 8 --patch 16 --forecast-block 
+  64 --late-queries off --run-name timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k
+Check 1 of the brief (flags_check.py: each flag that differs from run C; "ref run" in its text is run C):
+  --data-root: ref run /workspace/gift, new run (absent): allowed
+  --rep-positive: ref run (absent), new run constant: allowed
+  --rep-weight: ref run 0, new run 1: allowed
+  --run-name: ref run timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k, new run timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k: allowed
+  20 flags equal; PASS: the differences are only in --data-root, --rep-positive, --rep-weight, --run-name
+Check 2 of the brief (the L_rep FLAGS of R32, timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k):
+  --rep-weight: R32 1, new run 1: same
+  --rep-positive: R32 constant, new run constant: same
+  PASS: the L_rep FLAGS are those of R32
+Check 3 of the brief (parse_args of e2c14843 on the CPU of elisa, before the start):
+  timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k: encoder 6 + forecaster 6 layers, width 256, heads 8 (head size 32), patch 16, forecast block 64 patches = 1024 values, window 32768, batch 64, rep_weight 0.0, rep
+    PASS: 6 + 6 layers, width 256, 8 heads of 32, patch 16, forecast block 64
+  timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k: encoder 6 + forecaster 6 layers, width 256, heads 8 (head size 32), patch 16, forecast block 64 patches = 1024 values, window 32768, batch 64, rep_weight 1.0, re
+    PASS: 6 + 6 layers, width 256, 8 heads of 32, patch 16, forecast block 64
+Check 4 of the brief (stream_check.py: the revision of the Hub stream, before the start):
+  index gift_pretrain_index.json.gz: revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874
+  the revision of the local copy of run C (cf-513an, copy_gift_cf-513an.log, check_local_copy PASS): 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874
+  same revision: PASS
+  the URL of data.fetch for alibaba_cluster_trace_2018/data-00001-of-00010.arrow: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/alibaba_cluster_trace_2018/data-00001-of-00010.ar
+  Hub token in the environment: yes
+The code: /home/jupyter/cf_runs/cf-513/code_e2c14843 on elisa (git e2c148439be2407dafdd5ec9610b0e0305e70e6c, the slim snapshot of
+  make_snapshot_slim.sh: no reports/ folder; md5 of the tree 876f9c4766e8ce4a3fc523b9ebc2613d, as on the box of run C).
+  The system python3 of elisa: torch 2.8.0+cu128 Triton 3.4.0 NVIDIA GeForce RTX 4090.
+The GPU: elisa GPU 0 (RTX 4090, 24,564 MiB), CUDA_VISIBLE_DEVICES=0 in run.env. Tonk gpu-booking of GPU 0 (tonk_bookings.txt).
+  GPU 1 belongs to the Timestral orchestrator: no job of this run on it.
+The GPU tests of code e2c14843 on GPU 0 (pytest 6.2.5, before the start, GPU 0 idle):
+  tests/test_kernels.py: 102 passed, 2 warnings in 69.98s (0:01:09)
+  tests/test_speed.py: 12 passed, 1 warning in 39.75s
+  tests/test_timestral_blocks.py: 31 passed, 1 warning in 1.58s
+The Hub stream of elisa before the start (stream_check.py; the elisa link and the other downloads of elisa):
+  link 100 Mb/s, ingress shaper: bandwidth 90Mbit
+  one range read of 16 MB: 3.8 MB/s (4.4 s)
+  8 parallel range reads of 16 MB: 134 MB in 44.4 s = 3.0 MB/s
+Start 1 (logs_start1/): 2026-12-20T20:14:19Z supervise: start 1 of 20: a new run. The stream start read
+  5.81 GB from the Hub in 19 min 40 s (rchar of the trainer, about 4.9 MB/s); the first batch at 20:34:08 UTC. Step 1 ended
+  (loss 167.4956). Then, in the backward of step 2:
+    torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1024.00 MiB
+    this process has 22.76 GiB memory in use. Of the allocated memory 20.35 GiB is allocated by PyTorch, and 1.94 GiB is reserved by PyTorch but unallocated
+  nvidia-smi peak of start 1: 24206 of 24564 MiB. The runner stopped the supervisor before its restart
+  and told the orchestrator.
+Start 2: the order of the orchestrator (about 20:38 UTC): "Go: start again with PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True.
+  It changes only the allocator, and the flags and the math stay those of the brief." run.env exports it for the trainer,
+  the heads and the scores. The FLAGS do not change (check 1 again: PASS). oom_guard.sh writes the file stop at an out of
+  memory line in train.log, so that supervise.sh starts no new trainer.
+  The supervise.sh of start 2: 2026-12-20T20:38:28Z supervise: start 1 of 20: a new run.
+The first lines of train.log (start 2):
+  2026-12-20T20:38:28Z run.sh: python3 /home/jupyter/cf_runs/cf-513/code_e2c14843/train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0
+  train_lookahead: 4 chunks in flight for each large family, 32 read threads
+  timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k: 11,531,339 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align
+  first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+The first steps of start 2 (train_sampler.sh, first_steps.py, read_rate.py; the data wait: the GPU use from step ~100 to step 600):
+  rate near step 300: 0.224 steps/s, 4460 ms a step (steps 263 to 326 of the CSV, 281 s)
+  rate from step 129 to step 600: 0.250 steps/s
+  GPU use from step 129 to step 600: mean 11.4 %, 206 of 1882 samples at 90 % or more, lowest 0 %
+  CPU use of the trainer process from step 129 to step 600: mean 19 % of one CPU
+  peak GPU memory to step 326: 23460 of 24564 MiB; to step 600: 23460 MiB
+  data wait from the GPU use: about 89 % of the step time (100 % minus the mean GPU use 11.4 %)
+  Hub read of the trainer from step 129 to step 600 (1882 s): 5.48 MB/s, 21.9 MB a step
+  link of elisa (enp37s0f1, all processes) in the same time: 11.04 MB/s received
+Projection from these numbers (the link share can change): 80k at 0.25 steps/s in about 85 h. A head reads 256 rows a step,
+  thus about 256 / 53 x 21.9 = 106 MB a step and 1.6 TB for 15k steps: about 80 h at 5.5 MB/s.
+The 1k check (first_save_check.py: each AdamW state finite, forecast_query moves from 0):
+  save of step 1000: AdamW states not finite: none of 117
+  forecast_query (transformer.forecast_query): L2 norm 3.753e-02 (0 at init), its largest exp_avg_sq 1.076e+02
+  PASS
+The saves: each 5k. stop_at.sh ends the trainer after the 80k save. s3_loop.sh copies each save to S3
+  (s3://model.artifacts/manual/cf_runs/cf-513/timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/), with the optimizer files of the stops 10, 20, 40, 60, 80
+  and of the newest save. Then elisa_jobs.sh on GPU 0: the heads of 80k, 10k, 20k, 40k, 60k, each with its 3 scores.

@@ -1,4 +1,4 @@
-"""The scores of 3 Timestral runs of card #25 at each scored step, overall and by term.
+"""The scores of 5 Timestral runs of card #25 at each scored step, overall and by term.
 
     python3 timestral_moirai_cov_terms.py   # on elisa, from reports/2026-12-01_timestral_backbone/scripts/
 
@@ -7,8 +7,10 @@ results/timestral_synthetic8h_const_terms.csv: one row for each scored step and 
 short, medium, long), with the columns stop_k, term, gm_mase, gm_crps, source. GM-MASE and GM-CRPS
 are the geometric means, over the 97 configurations of the term, of the MASE and of the CRPS of
 all_results.csv, each divided by the value of the seasonal naive (summary() of score.py).
-The runs: arm 3 (synthetic8h_moirai_cov_32k), moirai_cov8h_d2z (window 8,192, from scratch) and
-moirai_cov8h_d2z_32k (window 32,768, from scratch), scored at the context of 8,192 values.
+The runs: arm 3 (synthetic8h_moirai_cov_32k), moirai_cov8h_d2z (window 8,192, from scratch),
+moirai_cov8h_d2z_32k (window 32,768, from scratch), and their 2 conv3 runs moirai_cov8h_d2z_conv3 and
+moirai_cov8h_d2z_32k_conv3 (the same commands with --depthwise-conv 3, results/timestral_conv3_commands.txt),
+scored at the context of 8,192 values.
 The step 0 row of arm 3: arm 3 starts from the 80k save of synthetic8h_const, so its scores at
 step 0 are those of synthetic8h_const-step80000. The 2 runs from scratch have no step 0 score.
 The script checks each (gm_mase, gm_crps) of a step against the gm_relative values of summary.csv
@@ -31,6 +33,10 @@ TARGETS = {  # output CSV name: [(stop k, score folder)]
         [(k, f"{BOX25}/moirai_cov8h_d2z-step{k * 1000}") for k in range(10, 81, 10)],
     "timestral_moirai_cov8h_d2z_32k_terms.csv":
         [(k, f"{BOX25}/moirai_cov8h_d2z_32k-step{k * 1000}") for k in range(10, 81, 10)],
+    "timestral_moirai_cov8h_d2z_conv3_terms.csv":
+        [(k, f"{BOX25}/moirai_cov8h_d2z_conv3-step{k * 1000}") for k in range(10, 81, 10)],
+    "timestral_moirai_cov8h_d2z_32k_conv3_terms.csv":
+        [(k, f"{BOX25}/moirai_cov8h_d2z_32k_conv3-step{k * 1000}") for k in range(10, 81, 10)],
 }
 MASE = "eval_metrics/MASE[0.5]"
 CRPS = "eval_metrics/mean_weighted_sum_quantile_loss"

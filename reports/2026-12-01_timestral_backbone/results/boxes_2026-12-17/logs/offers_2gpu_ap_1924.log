@@ -1,0 +1,8 @@
+query: reliability>0.95 direct_port_count>=1 disk_space>=1200 disk_bw>=500 inet_down>500 num_gpus>=2 total_flops>=40
+2026-12-17T19:24:40Z 345 offers; 1 pass; rejected by: {'price': 75, 'dl price': 114, 'rel': 45, 'down': 63, 'end date': 2, 'vram': 80, 'cuda': 2, 'CN': 9}
+ PASS                   50520093  m150483 A40             Belgium, BE        gpu 0.960 + disk 0.416 = 1.376 USD/h (api 1.382) dl 0.0029 down  8025 disk  4955 bw  3349 cpu 128.0 ram 1002 rel 0.997 days 31
+ vram                   61619820  m158455 RTX 4000Ada     Japan, JP          gpu 0.445 + disk 0.329 = 0.774 USD/h (api 0.779) dl 0.0026 down  2169 disk  3181 bw  6158 cpu 64.0 ram 110 rel 0.994 days 104
+ vram                   53490814  m12192  RTX 4070S Ti    Minnesota, US      gpu 0.533 + disk 0.329 = 0.862 USD/h (api 0.867) dl 0.0026 down  8141 disk  2786 bw  2068 cpu 24.0 ram 126 rel 1.000 days 8
+ vram                   57018973  m154782 RTX 3090        Czechia, CZ        gpu 0.496 + disk 0.438 = 0.934 USD/h (api 0.940) dl 0.0026 down  4181 disk  2247 bw  2124 cpu 25.6 ram  50 rel 0.994 days 490
+ vram                   56714057  m154579 RTX 3090        Czechia, CZ        gpu 0.501 + disk 0.438 = 0.940 USD/h (api 0.946) dl 0.0026 down  5396 disk  1581 bw  3698 cpu 21.3 ram  84 rel 0.997 days 677
+ vram                   66363232  m143715 RTX PRO 4000    Australia, AU      gpu 0.667 + disk 0.329 = 0.995 USD/h (api 1.000) dl 0.0027 down  1831 disk  4007 bw  2845 cpu 26.0 ram  65 rel 0.999 days 55

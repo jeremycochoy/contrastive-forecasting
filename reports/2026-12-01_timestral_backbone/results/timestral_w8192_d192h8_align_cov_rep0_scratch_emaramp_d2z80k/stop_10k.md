@@ -35,3 +35,5 @@ The configuration with the largest CRPS ratio (EMA ramp over EMA fixed) at the c
 Over the other 96 configurations at the context 8,192 (GM-MASE / GM-CRPS): EMA ramp 0.8549 / 0.5714, EMA fixed 0.8540 / 0.5765, difference +0.0009 / -0.0051.
 
 car_parts/M/short at the context 8,192: CRPS 985.2 (EMA ramp), 1.1 (EMA fixed). Without it, over 96 configurations: EMA ramp 0.8549 / 0.5714, EMA fixed 0.8540 / 0.5765, difference +0.0009 / -0.0051.
+
+The re-score with the Timestral decode (the order of the orchestrator of about 04:28 UTC on 2026-12-17, cf-513am): the same 10k head, score.py of 8090b8a0 with `--decode timestral`, the folders `ts_8090b8a0` and `ts_c1024_8090b8a0`; GM-MASE / GM-CRPS at 8,192: 0.8350 / 0.5745 (B4: 0.8543 / 0.6136, difference -0.0193 / -0.0391); at 1,024: 0.8701 / 0.6029 (B4: 0.8871 / 0.6477, difference -0.0170 / -0.0448).

@@ -1,0 +1,11 @@
+2026-12-22T12:33:53Z seed start
+downloaded: 175 files, 1522 MB, size mismatches: 0
+moved 175, kept 0 (already there)
+2026-12-22T12:34:06Z seed end (rc 0)
+2026-12-22T15:09:42Z seed: timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab00_seed2_10k: the pair on the box in /workspace/cf513/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab00_seed2/checkpoints, each ETag = the S3 object
+2026-12-22T15:10:16Z seed: timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab01_noarma_10k: the pair on the box in /workspace/cf513/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab01_noarma/checkpoints, each ETag = the S3 object
+2026-12-22T15:10:49Z seed: timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab02_nocrossfade_10k: the pair on the box in /workspace/cf513/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab02_nocrossfade/checkpoints, each ETag = the S3 object
+2026-12-22T15:11:33Z seed: timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab03_nomixup_10k: the pair on the box in /workspace/cf513/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab03_nomixup/checkpoints, each ETag = the S3 object
+2026-12-22T15:12:05Z seed: timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab04_ewma_10k: the pair on the box in /workspace/cf513/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab04_ewma/checkpoints, each ETag = the S3 object
+2026-12-22T15:12:38Z seed: timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab08_noconv_10k: the pair on the box in /workspace/cf513/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab08_noconv/checkpoints, each ETag = the S3 object
+2026-12-22T15:13:10Z seed: timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab09_dropkey01_10k: the pair on the box in /workspace/cf513/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab09_dropkey01/checkpoints, each ETag = the S3 object

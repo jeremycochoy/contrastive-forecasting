@@ -1,0 +1,19 @@
+2026-12-18T09:07:28Z start: the 10k stop of timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k from cf-513ap, a poll each 240 s, score labels 'ts ts_c8192 ts_c1024'
+2026-12-18T09:08:01Z timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k: timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_10k_resblock_final.pth: in S3, ETag 3333d20bcdeb305d541905896955df95 = the box file
+2026-12-18T09:08:16Z timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k: timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_10k_resblock_final_optimizer.pth: in S3, ETag eb87cf3574fd3e5b8a3ba0d1ab0f7353 = the box file
+2026-12-18T09:08:16Z poll: head final and its optimizer file in S3: yes, scores of 10k on elisa: 0 of 3, [ 15000] loss=0.1203  lr=3.57e-08  2.64 steps/s  ETA 0.0h
+2026-12-18T09:12:34Z poll: head final and its optimizer file in S3: yes, scores of 10k on elisa: 0 of 3, [ 15000] loss=0.1203  lr=3.57e-08  2.64 steps/s  ETA 0.0h
+2026-12-18T09:16:58Z poll: head final and its optimizer file in S3: yes, scores of 10k on elisa: 0 of 3, [ 15000] loss=0.1203  lr=3.57e-08  2.64 steps/s  ETA 0.0h
+2026-12-18T09:21:12Z poll: head final and its optimizer file in S3: yes, scores of 10k on elisa: 0 of 3, [ 15000] loss=0.1203  lr=3.57e-08  2.64 steps/s  ETA 0.0h
+2026-12-18T09:25:26Z poll: head final and its optimizer file in S3: yes, scores of 10k on elisa: 0 of 3, [ 15000] loss=0.1203  lr=3.57e-08  2.64 steps/s  ETA 0.0h
+2026-12-18T09:29:39Z poll: head final and its optimizer file in S3: yes, scores of 10k on elisa: 0 of 3, [ 15000] loss=0.1203  lr=3.57e-08  2.64 steps/s  ETA 0.0h
+2026-12-18T09:33:51Z poll: head final and its optimizer file in S3: yes, scores of 10k on elisa: 0 of 3, [ 15000] loss=0.1203  lr=3.57e-08  2.64 steps/s  ETA 0.0h
+2026-12-18T09:38:04Z poll: head final and its optimizer file in S3: yes, scores of 10k on elisa: 0 of 3, [ 15000] loss=0.1203  lr=3.57e-08  2.64 steps/s  ETA 0.0h
+2026-12-18T09:42:17Z poll: head final and its optimizer file in S3: yes, scores of 10k on elisa: 0 of 3, [ 15000] loss=0.1203  lr=3.57e-08  2.64 steps/s  ETA 0.0h
+2026-12-18T09:46:34Z 2026-12-18T09:46:34Z 10k ts: the results file on cf-513ap has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-18T09:46:34Z poll: head final and its optimizer file in S3: yes, scores of 10k on elisa: 1 of 3, [ 15000] loss=0.1203  lr=3.57e-08  2.64 steps/s  ETA 0.0h
+2026-12-18T09:50:48Z poll: head final and its optimizer file in S3: yes, scores of 10k on elisa: 1 of 3, [ 15000] loss=0.1203  lr=3.57e-08  2.64 steps/s  ETA 0.0h
+2026-12-18T09:55:05Z 2026-12-18T09:55:05Z 10k ts_c8192: the results file on cf-513ap has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-18T09:55:09Z 2026-12-18T09:55:09Z 10k ts_c1024: the results file on cf-513ap has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-18T09:55:09Z poll: head final and its optimizer file in S3: yes, scores of 10k on elisa: 3 of 3, [ 15000] loss=0.1203  lr=3.57e-08  2.64 steps/s  ETA 0.0h
+2026-12-18T09:55:09Z end: the stop is complete

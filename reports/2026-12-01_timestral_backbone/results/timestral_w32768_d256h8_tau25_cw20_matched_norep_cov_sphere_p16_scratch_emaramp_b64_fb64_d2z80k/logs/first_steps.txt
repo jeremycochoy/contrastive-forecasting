@@ -1,0 +1,11 @@
+rate near step 300: 3.100 steps/s, 323 ms a step (steps 293 to 324 of the CSV, 10 s)
+rate from step 127 to step 600: 2.766 steps/s
+GPU use from step 127 to step 600: mean 97.1 %, 156 of 171 samples at 90 % or more, lowest 23 %
+CPU use of the trainer process from step 127 to step 600: mean 185 % of one CPU
+peak GPU memory to step 324: 24795 of 32607 MiB; to step 755: 24795 MiB
+train.log: timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: 11,531,339 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet r
+train.log: first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+train.log: [    200] loss=301.6645  lr=2e-05  2.56 steps/s  step=390ms  ETA 8.7h
+train.log: [    400] loss=271.3633  lr=4e-05  2.76 steps/s  step=362ms  ETA 8.0h
+train.log: [    600] loss=294.6073  lr=6e-05  2.78 steps/s  step=360ms  ETA 7.9h
+data wait from the GPU use: about 3 % of the step time (100 % minus the mean GPU use 97.1 %)

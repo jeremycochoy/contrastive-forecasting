@@ -1,0 +1,126 @@
+2026-12-22T13:21:44Z copy: start: hf-xet 1.8.2,huggingface_hub 2.8.0 to /workspace/gift, revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874
+2026-12-22T13:22:44Z copy: 223G in /workspace/gift, 0 MB/s in the last minute, 0 MB/s since the start
+2026-12-22T13:23:44Z copy: 223G in /workspace/gift, 0 MB/s in the last minute, 0 MB/s since the start
+2026-12-22T13:24:44Z copy: 223G in /workspace/gift, 0 MB/s in the last minute, 0 MB/s since the start
+2026-12-22T13:25:44Z copy: 230G in /workspace/gift, 120 MB/s in the last minute, 30 MB/s since the start
+2026-12-22T13:26:44Z copy: 239G in /workspace/gift, 169 MB/s in the last minute, 58 MB/s since the start
+2026-12-22T13:27:44Z copy: 240G in /workspace/gift, 14 MB/s in the last minute, 50 MB/s since the start
+2026-12-22T13:28:44Z copy: 240G in /workspace/gift, 0 MB/s in the last minute, 43 MB/s since the start
+2026-12-22T13:29:44Z copy: 240G in /workspace/gift, 0 MB/s in the last minute, 38 MB/s since the start
+2026-12-22T13:30:44Z copy: 240G in /workspace/gift, 0 MB/s in the last minute, 33 MB/s since the start
+2026-12-22T13:31:45Z copy: 239G in /workspace/gift, 0 MB/s in the last minute, 30 MB/s since the start
+2026-12-22T13:32:45Z copy: 242G in /workspace/gift, 43 MB/s in the last minute, 31 MB/s since the start
+2026-12-22T13:33:45Z copy: 256G in /workspace/gift, 252 MB/s in the last minute, 50 MB/s since the start
+2026-12-22T13:34:45Z copy: 272G in /workspace/gift, 286 MB/s in the last minute, 68 MB/s since the start
+2026-12-22T13:35:45Z copy: 279G in /workspace/gift, 129 MB/s in the last minute, 72 MB/s since the start
+2026-12-22T13:36:45Z copy: 279G in /workspace/gift, 1 MB/s in the last minute, 67 MB/s since the start
+2026-12-22T13:37:45Z copy: 279G in /workspace/gift, 0 MB/s in the last minute, 63 MB/s since the start
+2026-12-22T13:38:45Z copy: 279G in /workspace/gift, 0 MB/s in the last minute, 59 MB/s since the start
+2026-12-22T13:39:45Z copy: 279G in /workspace/gift, 0 MB/s in the last minute, 56 MB/s since the start
+  File "/workspace/hf_venv/lib/python3.11/site-packages/httpx2/_transports/default.py", line 112, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx2.ReadTimeout: The read operation timed out
+2026-12-22T13:40:11Z copy: try 1: hf download rc 1
+2026-12-22T13:40:45Z copy: 280G in /workspace/gift, 22 MB/s in the last minute, 54 MB/s since the start
+2026-12-22T13:41:45Z copy: 294G in /workspace/gift, 255 MB/s in the last minute, 64 MB/s since the start
+2026-12-22T13:42:45Z copy: 308G in /workspace/gift, 248 MB/s in the last minute, 73 MB/s since the start
+2026-12-22T13:43:45Z copy: 322G in /workspace/gift, 250 MB/s in the last minute, 81 MB/s since the start
+2026-12-22T13:44:45Z copy: 335G in /workspace/gift, 250 MB/s in the last minute, 88 MB/s since the start
+2026-12-22T13:45:45Z copy: 349G in /workspace/gift, 253 MB/s in the last minute, 95 MB/s since the start
+2026-12-22T13:46:45Z copy: 357G in /workspace/gift, 138 MB/s in the last minute, 97 MB/s since the start
+2026-12-22T13:47:45Z copy: 360G in /workspace/gift, 54 MB/s in the last minute, 95 MB/s since the start
+2026-12-22T13:48:45Z copy: 361G in /workspace/gift, 25 MB/s in the last minute, 93 MB/s since the start
+2026-12-22T13:49:46Z copy: 361G in /workspace/gift, 0 MB/s in the last minute, 89 MB/s since the start
+2026-12-22T13:50:46Z copy: 361G in /workspace/gift, 0 MB/s in the last minute, 86 MB/s since the start
+2026-12-22T13:51:46Z copy: 361G in /workspace/gift, 0 MB/s in the last minute, 83 MB/s since the start
+2026-12-22T13:52:46Z copy: 361G in /workspace/gift, 0 MB/s in the last minute, 81 MB/s since the start
+2026-12-22T13:53:46Z copy: 364G in /workspace/gift, 42 MB/s in the last minute, 80 MB/s since the start
+2026-12-22T13:54:46Z copy: 369G in /workspace/gift, 91 MB/s in the last minute, 80 MB/s since the start
+2026-12-22T13:55:46Z copy: 371G in /workspace/gift, 43 MB/s in the last minute, 79 MB/s since the start
+2026-12-22T13:56:46Z copy: 371G in /workspace/gift, 0 MB/s in the last minute, 77 MB/s since the start
+2026-12-22T13:57:46Z copy: 371G in /workspace/gift, 0 MB/s in the last minute, 74 MB/s since the start
+2026-12-22T13:58:46Z copy: 371G in /workspace/gift, 0 MB/s in the last minute, 72 MB/s since the start
+2026-12-22T13:59:46Z copy: 371G in /workspace/gift, 0 MB/s in the last minute, 70 MB/s since the start
+2026-12-22T14:00:46Z copy: 371G in /workspace/gift, 0 MB/s in the last minute, 69 MB/s since the start
+2026-12-22T14:01:46Z copy: 382G in /workspace/gift, 202 MB/s in the last minute, 72 MB/s since the start
+2026-12-22T14:02:46Z copy: 393G in /workspace/gift, 187 MB/s in the last minute, 75 MB/s since the start
+2026-12-22T14:03:46Z copy: 398G in /workspace/gift, 111 MB/s in the last minute, 76 MB/s since the start
+2026-12-22T14:04:46Z copy: 398G in /workspace/gift, 1 MB/s in the last minute, 74 MB/s since the start
+2026-12-22T14:05:47Z copy: 398G in /workspace/gift, 0 MB/s in the last minute, 72 MB/s since the start
+2026-12-22T14:06:47Z copy: 398G in /workspace/gift, 0 MB/s in the last minute, 71 MB/s since the start
+2026-12-22T14:07:47Z copy: 398G in /workspace/gift, 0 MB/s in the last minute, 69 MB/s since the start
+2026-12-22T14:08:47Z copy: 398G in /workspace/gift, 0 MB/s in the last minute, 68 MB/s since the start
+  File "/workspace/hf_venv/lib/python3.11/site-packages/httpx2/_transports/default.py", line 112, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx2.ConnectTimeout: timed out
+2026-12-22T14:09:08Z copy: try 2: hf download rc 1
+2026-12-22T14:09:47Z copy: 400G in /workspace/gift, 37 MB/s in the last minute, 67 MB/s since the start
+2026-12-22T14:10:47Z copy: 411G in /workspace/gift, 202 MB/s in the last minute, 70 MB/s since the start
+2026-12-22T14:11:47Z copy: 412G in /workspace/gift, 10 MB/s in the last minute, 68 MB/s since the start
+2026-12-22T14:12:47Z copy: 412G in /workspace/gift, 0 MB/s in the last minute, 67 MB/s since the start
+2026-12-22T14:13:47Z copy: 412G in /workspace/gift, 0 MB/s in the last minute, 66 MB/s since the start
+2026-12-22T14:14:47Z copy: 412G in /workspace/gift, 0 MB/s in the last minute, 65 MB/s since the start
+2026-12-22T14:15:47Z copy: 411G in /workspace/gift, 0 MB/s in the last minute, 63 MB/s since the start
+2026-12-22T14:16:47Z copy: 420G in /workspace/gift, 143 MB/s in the last minute, 65 MB/s since the start
+2026-12-22T14:17:47Z copy: 435G in /workspace/gift, 276 MB/s in the last minute, 69 MB/s since the start
+2026-12-22T14:18:47Z copy: 451G in /workspace/gift, 289 MB/s in the last minute, 72 MB/s since the start
+2026-12-22T14:19:47Z copy: 457G in /workspace/gift, 112 MB/s in the last minute, 73 MB/s since the start
+2026-12-22T14:20:48Z copy: 457G in /workspace/gift, 2 MB/s in the last minute, 72 MB/s since the start
+2026-12-22T14:21:48Z copy: 457G in /workspace/gift, 0 MB/s in the last minute, 71 MB/s since the start
+2026-12-22T14:22:48Z copy: 457G in /workspace/gift, 0 MB/s in the last minute, 70 MB/s since the start
+2026-12-22T14:23:48Z copy: 456G in /workspace/gift, 0 MB/s in the last minute, 68 MB/s since the start
+  File "/workspace/hf_venv/lib/python3.11/site-packages/httpx2/_transports/default.py", line 112, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx2.ReadTimeout: The read operation timed out
+2026-12-22T14:24:08Z copy: try 3: hf download rc 1
+2026-12-22T14:24:48Z copy: 457G in /workspace/gift, 14 MB/s in the last minute, 68 MB/s since the start
+2026-12-22T14:25:48Z copy: 465G in /workspace/gift, 131 MB/s in the last minute, 69 MB/s since the start
+2026-12-22T14:26:48Z copy: 467G in /workspace/gift, 46 MB/s in the last minute, 68 MB/s since the start
+2026-12-22T14:27:48Z copy: 467G in /workspace/gift, 4 MB/s in the last minute, 67 MB/s since the start
+2026-12-22T14:28:48Z copy: 466G in /workspace/gift, 1 MB/s in the last minute, 66 MB/s since the start
+2026-12-22T14:29:48Z copy: 466G in /workspace/gift, 0 MB/s in the last minute, 65 MB/s since the start
+2026-12-22T14:30:48Z copy: 466G in /workspace/gift, 0 MB/s in the last minute, 64 MB/s since the start
+  File "/workspace/hf_venv/lib/python3.11/site-packages/httpx2/_transports/default.py", line 112, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx2.ReadTimeout: The read operation timed out
+2026-12-22T14:30:59Z copy: try 4: hf download rc 1
+2026-12-22T14:31:48Z copy: 466G in /workspace/gift, 1 MB/s in the last minute, 63 MB/s since the start
+2026-12-22T14:32:48Z copy: 479G in /workspace/gift, 234 MB/s in the last minute, 66 MB/s since the start
+2026-12-22T14:33:48Z copy: 493G in /workspace/gift, 258 MB/s in the last minute, 68 MB/s since the start
+2026-12-22T14:34:49Z copy: 508G in /workspace/gift, 265 MB/s in the last minute, 71 MB/s since the start
+2026-12-22T14:35:49Z copy: 523G in /workspace/gift, 258 MB/s in the last minute, 74 MB/s since the start
+2026-12-22T14:36:49Z copy: 531G in /workspace/gift, 156 MB/s in the last minute, 75 MB/s since the start
+2026-12-22T14:37:49Z copy: 540G in /workspace/gift, 158 MB/s in the last minute, 76 MB/s since the start
+2026-12-22T14:38:49Z copy: 554G in /workspace/gift, 259 MB/s in the last minute, 78 MB/s since the start
+2026-12-22T14:39:49Z copy: 569G in /workspace/gift, 273 MB/s in the last minute, 81 MB/s since the start
+2026-12-22T14:40:49Z copy: 585G in /workspace/gift, 275 MB/s in the last minute, 83 MB/s since the start
+2026-12-22T14:41:49Z copy: 600G in /workspace/gift, 287 MB/s in the last minute, 86 MB/s since the start
+2026-12-22T14:42:49Z copy: 616G in /workspace/gift, 287 MB/s in the last minute, 88 MB/s since the start
+2026-12-22T14:43:49Z copy: 632G in /workspace/gift, 279 MB/s in the last minute, 91 MB/s since the start
+2026-12-22T14:44:49Z copy: 647G in /workspace/gift, 285 MB/s in the last minute, 93 MB/s since the start
+2026-12-22T14:45:49Z copy: 663G in /workspace/gift, 280 MB/s in the last minute, 95 MB/s since the start
+2026-12-22T14:46:49Z copy: 678G in /workspace/gift, 276 MB/s in the last minute, 97 MB/s since the start
+2026-12-22T14:47:50Z copy: 694G in /workspace/gift, 289 MB/s in the last minute, 100 MB/s since the start
+2026-12-22T14:48:50Z copy: 710G in /workspace/gift, 282 MB/s in the last minute, 102 MB/s since the start
+2026-12-22T14:49:50Z copy: 715G in /workspace/gift, 99 MB/s in the last minute, 102 MB/s since the start
+2026-12-22T14:50:50Z copy: 715G in /workspace/gift, 4 MB/s in the last minute, 101 MB/s since the start
+2026-12-22T14:51:50Z copy: 714G in /workspace/gift, 2 MB/s in the last minute, 99 MB/s since the start
+2026-12-22T14:52:50Z copy: 714G in /workspace/gift, 0 MB/s in the last minute, 98 MB/s since the start
+  File "/workspace/hf_venv/lib/python3.11/site-packages/httpx2/_transports/default.py", line 112, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx2.ReadTimeout: The read operation timed out
+2026-12-22T14:53:13Z copy: try 5: hf download rc 1
+2026-12-22T14:53:50Z copy: 714G in /workspace/gift, 0 MB/s in the last minute, 97 MB/s since the start
+2026-12-22T14:54:50Z copy: 728G in /workspace/gift, 252 MB/s in the last minute, 99 MB/s since the start
+2026-12-22T14:55:50Z copy: 743G in /workspace/gift, 259 MB/s in the last minute, 101 MB/s since the start
+2026-12-22T14:56:50Z copy: 758G in /workspace/gift, 277 MB/s in the last minute, 102 MB/s since the start
+2026-12-22T14:57:50Z copy: 774G in /workspace/gift, 285 MB/s in the last minute, 104 MB/s since the start
+2026-12-22T14:58:51Z copy: 789G in /workspace/gift, 281 MB/s in the last minute, 106 MB/s since the start
+2026-12-22T14:59:51Z copy: 805G in /workspace/gift, 283 MB/s in the last minute, 108 MB/s since the start
+2026-12-22T15:00:51Z copy: 821G in /workspace/gift, 282 MB/s in the last minute, 110 MB/s since the start
+2026-12-22T15:01:51Z copy: 836G in /workspace/gift, 270 MB/s in the last minute, 111 MB/s since the start
+2026-12-22T15:02:51Z copy: 853G in /workspace/gift, 278 MB/s in the last minute, 113 MB/s since the start
+[32m✓ Downloaded[0m
+  path: /workspace/gift
+2026-12-22T15:03:35Z copy: try 6: hf download rc 0
+2026-12-22T15:03:35Z copy: end: rc 0, 926 GB in 101 min, 114 MB/s in the mean

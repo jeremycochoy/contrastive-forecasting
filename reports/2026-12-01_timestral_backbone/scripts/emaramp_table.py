@@ -6,6 +6,8 @@
 0.99995 to 1 at the last step), the width-192 run (--ema-schedule constant: 0.99995 at each step) and the
 Timestral run moirai_cov8h_d2z at the same step. All 97 configurations, GM-MASE / GM-CRPS, B4. Our runs: the
 contexts 8,192 (full, decode b4) and 1,024 (decode b4_c1024). moirai_cov8h_d2z: the context 8,192 only.
+The last block of `emaramp_w8192`: the Timestral decode (decode labels ts and ts_c1024, score.py of 8090b8a0,
+--decode timestral) minus our decode (b4 and b4_c1024) on the same heads of the 2 EMA-ramp runs.
 `phase2_stops`: phase 2 of the width-192 run at its steps 10,000 and 80,000, against its start (the 80k save of
 the width-192 run) and the 2 Timestral runs from scratch at the same step.
 Sources: results/<run>/scores.csv, results/timestral_moirai_cov8h_d2z_terms.csv,
@@ -77,6 +79,17 @@ def emaramp_table():
     return "\n".join(rows)
 
 
+def decode_table():
+    """The Timestral decode minus our decode, on the same head of each stop of the 2 EMA-ramp runs."""
+    r0, r1 = ours(RAMP0), ours(RAMP1)
+    rows = ["| Stop | Context | EMA ramp 0.99995 to 1 · no L_rep | EMA ramp 0.99995 to 1 · L_rep 1, positive pair removed |",
+            "|---|---|---|---|"]
+    for k in STOPS:
+        for ts, b4, context in (("ts", "b4", "8,192"), ("ts_c1024", "b4_c1024", "1,024")):
+            rows.append(f"| {k}k | {context} | {diff(r0[k, ts], r0[k, b4])} | {diff(r1[k, ts], r1[k, b4])} |")
+    return "\n".join(rows)
+
+
 def phase2_table():
     p2, fx = ours(PHASE2), ours(FIXED)
     ts8, ts32 = timestral("timestral_moirai_cov8h_d2z_terms"), timestral("timestral_moirai_cov8h_d2z_32k_terms")
@@ -111,4 +124,4 @@ def phase2_table():
 
 
 if __name__ == "__main__":
-    print(emaramp_table(), "", phase2_table(), sep="\n")
+    print(emaramp_table(), "", decode_table(), "", phase2_table(), sep="\n")

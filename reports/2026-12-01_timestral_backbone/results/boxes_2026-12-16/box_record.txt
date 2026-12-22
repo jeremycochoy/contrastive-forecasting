@@ -156,3 +156,38 @@ cf-513am (vast 66265090, machine 154857, 4x RTX 5090, 32,607 MiB each, Ontario, 
              next poll. The trainers did not stop.
   20:28      S3 holds the 0k, 1k and 5k backbones and the 5k optimizer file of each run (aws s3 ls: 39.3 MB, 52.4 MB for
              runs 1 and 2; 52.3 MB, 69.3 MB for run 3).
+  20:35:00   the first head (run 1, 10k) on GPU 3: "15000 steps of 256 windows of 32768 values", 5.70 steps/s near step 300,
+             peak 15,420 MiB. End 21:23:16 (5.36 steps/s). Its first score (ts, the context 32,768): 21:23 to 21:40 UTC.
+  21:24-21:28  cf-513am "offline" in vastrun-status: no ping and no ssh from elisa for about 5 min. The box did not reboot
+             (uptime 48 days) and the 3 trainers, the head scores and the pullers went on. The runner told the
+             orchestrator (the resume points in S3: run 1 40k, run 2 35k, run 3 25k).
+  21:29-21:31  the re-score of the 80k stops of the 2 8k EMA-ramp runs (the order of the orchestrator of about 21:23 UTC):
+             rescore_seed.sh put each 80k save pair and 80k head (final and optimizer file) from S3 on the box (each
+             ETag = S3) and a score folder with score.env of 8090b8a0 (the contexts 8,192 and 1,024). jobs_am.sh started
+             again at 21:32:14 UTC with RESCORE (the lowest priority) and BUSY_INIT (the score on GPU 3).
+  21:56-22:49  the run-2 10k head (GPU 3, 5.37 steps/s), the decode test 1 (run-1 10k head, --decode ours at 8,192: 0.9851 /
+             0.7363, against 0.9528 / 0.6670 with the Timestral decode) and the decode test 2 (the 8k rep0 80k head with the
+             Timestral decode at 8,192: 0.8132 / 0.5550, against 0.8323 / 0.5687 with B4). jobs_am.sh got EXTRA and PRIORITY
+             (the orders of the orchestrator of about 22:00 to 22:15 UTC) at its restarts of 22:01, 22:13 and 23:18 UTC.
+  22:30:10   run 1 ended at step 80,000 (exit code 0); 22:30:49 its 80k pair and the 2 _final files in S3 (end_copy_am.sh).
+  22:46:13   run 2 ended at step 80,000 (exit code 0); 22:47:26 its 80k pair and the 2 _final files in S3.
+  22:44-23:15  the run-3 10k head (GPU 3, 15.8 steps/s) and its 3 scores: ts 0.8710 / 0.5877, ts_c1024 0.8916 / 0.6083,
+             ours_c8192 0.8928 / 0.6400.
+  23:17:52   the patch-16 8+8 run (timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k) on GPU 0, the order
+             of the orchestrator of about 23:15 UTC (the run-3 10k ours_c8192 GM-MASE 0.8928 is above 0.8810; run 3 goes on).
+             GPU 0 had the run-3 20k head (40 s old): the runner stopped it, its files went to heads_killed_20k/ on the box,
+             and it went back to the head queue. 3.17 steps/s, peak 22,468 MiB, the 1k check PASS (forecast_query L2 norm
+             4.2e-2, exp_avg_sq 6.3e2).
+  23:30-07:05  the heads and the scores of the 4 runs on the free GPUs (jobs_am.sh: the scores of a done head first, then the
+             heads in stop order, then the re-scores). 22:30, 22:46, 23:30 and 06:19 UTC: the 4 trainers ended at step
+             80,000 (end_record.txt of each run). The 60k stop rule did not stop a run.
+  04:36-05:58  the re-scores of the 10k to 60k stops of the 2 8k EMA-ramp runs with the Timestral decode (the order of the
+             orchestrator of about 04:28 UTC): their heads and saves from S3 (rescore_seed.sh, each ETag checked).
+  05:59      70 results files ended on the box: 98 lines on the box and on elisa, the same md5 (logs/results_check_*.log).
+  07:05      JOBS END: all heads and scores of the 4 runs (5 stops each), the 2 decode tests and the 20 re-scores.
+  07:06-07:18  the final check (logs/cf-513am_final_check.log): for the 6 runs, the heads and their optimizer files in S3
+             (COMPLETE), the eval folders in S3 with the md5 of elisa, the saves in S3 (COMPLETE); 861 small files in
+             box_archive/cf-513am_2026-12-17/ on elisa; our token files on the box deleted. The losses CSVs and the trainer
+             logs of the 4 runs in S3 (logs_to_s3.py, ETag = md5).
+  07:21      Tonk: the 4 GPU bookings retracted, the machine state idle. The orchestrator destroys the box. The box spent
+             40.71 USD (12 h 59 min); the credit of the account was 29.57 USD at 07:20 UTC.

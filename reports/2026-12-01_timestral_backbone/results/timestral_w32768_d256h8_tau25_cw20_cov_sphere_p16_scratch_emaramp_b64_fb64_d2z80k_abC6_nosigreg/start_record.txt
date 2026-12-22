@@ -1,0 +1,52 @@
+The start of row C6 of the ablation = timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC6_nosigreg (cf#513) on cf-513ba, 2026-12-22
+
+The order: the user (2026-12-22 12:1x UTC) starts the L_align ablation with [E+Lrep] as the reference (row 0 is its 
+  second seed), and (12:2x UTC) the contrastive ablation with blue with the sphere as the reference. The plan: 
+  paper/notes/ablation_plan.md. Each row is the FLAGS of its reference with one change. Nothing else changes. The 
+  orchestrator: run_ablation_brief.md (3 boxes of 8x RTX 5090, one shared queue ablation_claims/).
+The row: C6 (suffix _abC6_nosigreg). The change: --sigreg-e 0 --sigreg-h 0. The reference: blue with the sphere = 
+  timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (the FLAGS of 
+  box_archive/cf-513ar_2026-12-21/cf513/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80
+  k/run.env).
+run_folder/run.env FLAGS:
+  --arch timestral --query-tokens --loss contrastive --contrastive-weight 20 --sigreg-e 0 --sigreg-h 0 --tau 2.5 
+  --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 
+  --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear 
+  --data-root /workspace/gift --width 256 --heads 8 --patch 16 --forecast-block 64 --late-queries off --latent-sphere 
+  true --run-name timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC6_nosigreg
+The checks of the brief, before the start:
+  the resolved args (args_check_ba.py: vars(parse_args(...)) of f2c21236 on the CPU of elisa, against the reference):
+    row C6 (--sigreg-e 0 --sigreg-h 0): PASS: run_name; sigreg_e: 0.025 -> 0.0; sigreg_h: 0.25 -> 0.0
+  the smoke test on cf-513ba (20 steps, batch 64, the local copy, smoke_box.sh):
+    GPU 0: PASS: 21 rows, rc 143, loss step 1 279.7718, step 20 265.6147, peak 22742 MiB, 11,531,339 parameters, 
+      53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss contrastive; first 
+      batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+  the GPU tests of f2c21236 on the 8 GPUs of cf-513ba (pytest 9.0.1): 8 of 8 GPUs with 102 + 12 + 31 passed.
+The code: f2c21236deeacb1d7044439a2f8360edd685e5d7 ($CF/code_f2c21236 on elisa, /workspace/cf513/code_f2c21236 on the box, md5
+  of the tree 867b110165b564c0f8679e4cef118c78 on both), for the trainer, the heads and the scores (the Timestral decode).
+The data: the local copy /workspace/gift of GiftEvalPretrain (revision 6830b624), from cf-513ax over the local network (no Hub
+  read on cf-513ba). READY: all sha256 = the Hub; the head stream of the local copy = the Hub stream (3 batches); the 
+  early check PASS (after the sync with the end of the cf-513ax copy) and 0 files changed in the last pass (after the 
+  READY of cf-513ax)
+The box: cf-513ba (vast 67321925, 8x RTX 5090, 32,607 MiB each, Ontario), GPU 7 (CUDA_VISIBLE_DEVICES=7 in the environment of
+  the trainer, nvidia-smi of GPU 7 lists its PID). The allocator: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True (the reference
+  run.env), NUMPY_MADVISE_HUGEPAGE=0 (no change of the math).
+The first lines of train.log:
+  2026-12-22T13:34:11Z run.sh: python3 /workspace/cf513/code_f2c21236/train.py --arch timestral --query-tokens --loss contrastive --contrastive-weight 20 --sigreg-e 0 --sigreg-h 0 --tau 2.5 --ema-schedule ramp --window 32768 --batch-size 64
+  timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC6_nosigreg: 11,531,339 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss contrastive
+  first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+  note: the first batch = the first batch of [C] + L_rep (first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows)
+The first 600 steps (train_sampler.sh, first_steps.py; the data wait: 100 % minus the mean GPU use from step ~100 to step 600):
+  rate near step 300: 3.300 steps/s, 303 ms a step (steps 299 to 332 of the CSV, 10 s)
+  rate from step 131 to step 600: 2.825 steps/s
+  GPU use from step 131 to step 600: mean 98.2 %, 164 of 166 samples at 90 % or more, lowest 85 %
+  CPU use of the trainer process from step 131 to step 600: mean 157 % of one CPU
+  peak GPU memory to step 332: 22742 of 32607 MiB; to step 732: 22742 MiB
+  data wait from the GPU use: about 2 % of the step time (100 % minus the mean GPU use 98.2 %)
+The 1k check (first_save_check.py: each AdamW state finite, forecast_query moves from 0):
+  save of step 1000: AdamW states not finite: none of 117
+  forecast_query (transformer.forecast_query): L2 norm 5.916e-02 (0 at init), its largest exp_avg_sq 1.398e+00
+  PASS
+The saves: each 5k. stop_at.sh ends the trainer after the 80k save. The elisa puller copies each save to S3 with the optimizer
+  files of the stops 10, 20, 40, 80 and of the newest save. Heads at 10k, 20k, 40k and 80k (train_head.py of f2c21236, D2Z 15k,
+  the HEAD_FLAGS of the reference), then 3 scores (the Timestral decode at the contexts 32,768, 8,192 and 1,024).

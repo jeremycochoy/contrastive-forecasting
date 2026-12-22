@@ -1,0 +1,16 @@
+total 157876
+drwxr-xr-x 2 root root     4096 Dec 21 14:22 .
+drwxrwxr-x 5 1000 1000      186 Dec 21 14:19 ..
+-rw-r--r-- 1 root root 69245479 Dec 21 14:20 timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_20k.pth
+-rw-r--r-- 1 root root 92410875 Dec 21 14:22 timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_20k_optimizer.pth
+e07fd7a55ccd259ae15a484886d68552  cf513/timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k/checkpoints/timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_20k.pth
+save cf513/timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k/checkpoints/timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_20k.pth
+head code /workspace/cf513/code_e2c14843; the backbone loads (strict): TimestralBackbone, 17,285,195 parameters
+config of the save: {"arch": "timestral", "width": 256, "heads": 8, "encoder_layers": 6, "forecaster_layers": 6, "patch": 16, "patch_embedding": "timestral", "dropout": 0.0, "dropkey": 0.0, "conv": 3, "sphere": false, "norm": "timestral", "labels": false, "query_tokens": true, "block_size": 64, "qk_norm": false, "attn_out_norm": false, "block_norm": "rms", "ffn": "swiglu", "window": 2048, "missing": "timestral", "late_queries": "off"}
+1. key transformer.latent_sphere in the save: False
+2. buffer transformer.latent_sphere of the loaded backbone: None
+3. sphere fields of the config: [('sphere', False)]
+PASS: want the sphere off; seen 1 2 3 = 0 0 0
+S3 ETag e07fd7a55ccd259ae15a484886d68552
+CODE=/home/jupyter/cf_runs/cf-513/code_e2c14843
+CODE=/workspace/cf513/code_e2c14843

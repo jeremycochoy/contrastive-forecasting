@@ -1,0 +1,10 @@
+2026-12-17T09:24:17Z 729 offers; 9 pass; rejected by: {'price': 65, 'rel': 49, 'dl price': 150, 'down': 94, 'end date': 6, 'cuda': 3, 'vram': 113}
+ PASS                   62002460  m156759 GB10            France, FR         gpu 0.387 + disk 0.329 = 0.715 USD/h (api 0.720) dl 0.0026 down  1971 disk  2490 bw  4539 cpu 20.0 ram 122 rel 0.996 days 357
+ PASS                   57511073  m17730  RTX 5000Ada     Japan, JP          gpu 0.467 + disk 0.329 = 0.795 USD/h (api 0.800) dl 0.0026 down  1722 disk  1512 bw  4199 cpu 32.0 ram 126 rel 0.999 days 3
+ PASS                   64968104  m155386 RTX PRO 5000    Czechia, CZ        gpu 0.733 + disk 0.175 = 0.909 USD/h (api 0.911) dl 0.0001 down  1953 disk  2734 bw  4411 cpu 16.0 ram 220 rel 0.996 days 45
+ PASS                   56472585  m148555 RTX 5090        Florida, US        gpu 0.840 + disk 0.175 = 1.015 USD/h (api 1.018) dl 0.0001 down  4521 disk  2642 bw  8388 cpu 32.0 ram 123 rel 0.995 days 46
+ PASS                   60950676  m152175 RTX PRO 5000    Alberta, CA        gpu 0.653 + disk 0.548 = 1.201 USD/h (api 1.209) dl 0.0026 down  1710 disk  1401 bw  2792 cpu 16.0 ram 125 rel 0.998 days 45
+ PASS                   47461687  m144366 RTX PRO 6000 Max-Q Japan, JP          gpu 1.267 + disk 0.438 = 1.705 USD/h (api 1.711) dl 0.0026 down  3884 disk  1320 bw  4623 cpu 12.0 ram  93 rel 0.999 days 15
+ PASS                   61099577  m27442  L40S            Finland, FI        gpu 0.867 + disk 0.877 = 1.743 USD/h (api 1.756) dl 0.0026 down  7965 disk  1387 bw 16287 cpu 16.0 ram 126 rel 0.993 days 30
+ PASS                   66037827  m49782  RTX PRO 6000 WS Minnesota, US      gpu 1.573 + disk 0.219 = 1.793 USD/h (api 1.796) dl 0.0000 down  1291 disk  6009 bw  4466 cpu 24.0 ram 186 rel 0.999 days 28
+ PASS                   65610325  m139244 RTX PRO 6000 WS South Korea, KR    gpu 1.467 + disk 0.329 = 1.795 USD/h (api 1.800) dl 0.0026 down  1747 disk  3190 bw  9129 cpu 16.0 ram 124 rel 0.995 days 26

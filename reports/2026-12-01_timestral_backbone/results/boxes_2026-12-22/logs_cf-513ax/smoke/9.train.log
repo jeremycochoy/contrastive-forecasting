@@ -1,0 +1,26 @@
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab09_dropkey01: 11,531,339 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align
+first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+[      1] loss=166.1529  lr=1e-07  0.03 steps/s  step=37685ms  ETA 837.4h
+[      2] loss=164.2565  lr=2e-07  2.02 steps/s  step=494ms  ETA 11.0h
+[      3] loss=156.1912  lr=3e-07  2.20 steps/s  step=455ms  ETA 10.1h
+[      4] loss=167.6124  lr=4e-07  2.11 steps/s  step=473ms  ETA 10.5h
+[      5] loss=167.5396  lr=5e-07  2.16 steps/s  step=462ms  ETA 10.3h
+[      6] loss=155.9653  lr=6e-07  2.25 steps/s  step=444ms  ETA 9.9h
+[      7] loss=162.3017  lr=7e-07  2.16 steps/s  step=463ms  ETA 10.3h
+[      8] loss=160.1392  lr=8e-07  2.09 steps/s  step=477ms  ETA 10.6h
+[      9] loss=153.6367  lr=9e-07  2.24 steps/s  step=447ms  ETA 9.9h
+[     10] loss=162.5226  lr=1e-06  2.06 steps/s  step=486ms  ETA 10.8h
+[     11] loss=157.9305  lr=1.1e-06  2.16 steps/s  step=463ms  ETA 10.3h
+[     12] loss=149.4368  lr=1.2e-06  2.32 steps/s  step=430ms  ETA 9.6h
+[     13] loss=163.0827  lr=1.3e-06  2.07 steps/s  step=483ms  ETA 10.7h
+[     14] loss=164.5466  lr=1.4e-06  2.20 steps/s  step=455ms  ETA 10.1h
+[     15] loss=161.9370  lr=1.5e-06  1.92 steps/s  step=520ms  ETA 11.6h
+[     16] loss=155.6307  lr=1.6e-06  2.05 steps/s  step=487ms  ETA 10.8h
+[     17] loss=156.5291  lr=1.7e-06  2.32 steps/s  step=431ms  ETA 9.6h
+[     18] loss=149.8825  lr=1.8e-06  2.13 steps/s  step=469ms  ETA 10.4h
+[     19] loss=155.8831  lr=1.9e-06  2.12 steps/s  step=471ms  ETA 10.5h
+[     20] loss=153.9845  lr=2e-06  2.15 steps/s  step=465ms  ETA 10.3h

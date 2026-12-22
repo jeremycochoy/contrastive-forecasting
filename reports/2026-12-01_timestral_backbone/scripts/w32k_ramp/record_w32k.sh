@@ -6,13 +6,13 @@
 #   3. the head losses CSV (gzip) to results/<run>/heads/;
 #   4. the box logs of the stop (the head log, the 2 sampler files, follow_heads.log, score_loop.log, the row checks) and
 #      the puller log to results/<run>/logs_cf-513am_<k>k/.
-#   bash record_w32k.sh <rep0|rep1c|l8> <k>
+#   bash record_w32k.sh <rep0|rep1c|l8|l8p16> <k>
 set -euo pipefail
 T=$1; K=$2; CF=/home/jupyter/cf_runs/cf-513; W=$CF/w32k_ramp
 E=$CF/runner/wt_sigrege01/reports/2026-12-01_timestral_backbone/results
 RUN=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]]['run'])" "$W/w32k_runs.json" "$T")
 SHA=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['sha'])" "$W/w32k_runs.json")
-case $T in l8) LABELS="ts ts_c1024";; *) LABELS="ts ts_c8192 ts_c1024";; esac   # the Timestral decode (score.py 8090b8a0)
+case $T in l8|l8p16) LABELS="ts ts_c1024";; *) LABELS="ts ts_c8192 ts_c1024";; esac   # the Timestral decode (score.py 8090b8a0)
 R=$E/$RUN; mkdir -p "$R/eval/${K}k" "$R/heads"
 python3 "$W/w32k_stop_table.py" "$T" "$K" --md "$R/stop_${K}k.md" --csv "$R/scores.csv" > /dev/null
 for c in $LABELS; do

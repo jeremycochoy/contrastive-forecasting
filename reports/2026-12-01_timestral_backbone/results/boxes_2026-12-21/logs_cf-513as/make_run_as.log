@@ -1,0 +1,30 @@
+== /home/jupyter/cf_runs/cf-513/box_train/timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: follow_heads.sh head_lookahead.py run.env run.sh score.env score_one.sh stop_at.sh stop_next_save.sh supervise.sh train_lookahead.py
+== /home/jupyter/cf_runs/cf-513/box_train/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: follow_heads.sh head_lookahead.py run.env run.sh score.env score_one.sh stop_at.sh stop_next_save.sh supervise.sh train_lookahead.py
+== score.env of timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k against score.env of run C:
+6c6
+< SCORE_CODE=/workspace/cf513/code_e2c14843
+---
+> SCORE_CODE=/workspace/cf513/code_f2c21236
+10a11
+> # cf-513as (run_box_as_sphere_brief.md): the score code is that of the sphere commit f2c21236 (the brief: its trainers, heads and scores).
+== score.env of timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k against score.env of run C:
+6c6
+< SCORE_CODE=/workspace/cf513/code_e2c14843
+---
+> SCORE_CODE=/workspace/cf513/code_f2c21236
+10a11
+> # cf-513as (run_box_as_sphere_brief.md): the score code is that of the sphere commit f2c21236 (the brief: its trainers, heads and scores).
+== the FLAGS check 1: run 0 (timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k) against run C (timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k)
+--latent-sphere: ref run (absent), new run true: allowed
+--run-name: ref run timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k, new run timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: allowed
+22 flags equal; PASS: the differences are only in --latent-sphere, --run-name
+== the FLAGS check 2: run 1 (timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k) against [C] + L_rep (timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k, the elisa run.env)
+--data-root: ref run (absent), new run /workspace/gift: allowed
+--latent-sphere: ref run (absent), new run true: allowed
+--run-name: ref run timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k, new run timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: allowed
+22 flags equal; PASS: the differences are only in --data-root, --latent-sphere, --run-name
+== run.sh of run 0 against run.sh of run C
+12a13,14
+> # cf-513as (run_box_as_sphere_brief.md): the allocator setting of the trainer, for the trainer only (TRAIN_ALLOC_CONF of run.env).
+> [ -n "${TRAIN_ALLOC_CONF:-}" ] && export PYTORCH_CUDA_ALLOC_CONF=$TRAIN_ALLOC_CONF
+== make_run_as: end

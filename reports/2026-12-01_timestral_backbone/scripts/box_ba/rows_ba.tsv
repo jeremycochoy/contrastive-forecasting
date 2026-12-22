@@ -1,0 +1,22 @@
+# cf#513, 2026-12-22 (run_ablation_brief.md, "The jobs"): the rows of the shared queue in the order of the tables of the brief.
+# Columns: row, suffix of the run name, reference (EL = [E+Lrep], BS = blue with the sphere), the change (flag value pairs; "-flag"
+# removes that flag and its value). The order of this file is the order of the trainers in the queue.
+0	_ab00_seed2	EL	--seed 2
+1	_ab01_noarma	EL	--arma-ratio 0
+2	_ab02_nocrossfade	EL	--crossfade-ratio 0
+3	_ab03_nomixup	EL	--mixup-p 0
+4	_ab04_ewma	EL	--norm ewma
+6	_ab06_gru	EL	--patch-embedding gru
+8	_ab08_noconv	EL	--conv-kernel 0
+9	_ab09_dropkey01	EL	--dropkey 0.1
+10	_ab10_dropout01	EL	--dropout 0.1
+11	_ab11_noema	EL	--ema-tau 0
+12	_ab12_nosigrege	EL	--sigreg-e 0
+13	_ab13_nosigregh	EL	--sigreg-h 0
+16	_ab16_noema_norep	EL	--ema-tau 0 --rep-weight 0 -rep-positive
+17	_ab17_nosigreg	EL	--sigreg-e 0 --sigreg-h 0
+18	_ab18_emaconst	EL	--ema-schedule constant
+C4	_abC4_nosphere	BS	--latent-sphere false
+C5	_abC5_noema	BS	--ema-tau 0
+C6	_abC6_nosigreg	BS	--sigreg-e 0 --sigreg-h 0
+C7	_abC7_emaconst	BS	--ema-schedule constant

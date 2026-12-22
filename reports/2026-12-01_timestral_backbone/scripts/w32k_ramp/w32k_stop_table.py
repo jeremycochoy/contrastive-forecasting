@@ -16,7 +16,7 @@ ts_c<n>) in the elisa folder of each run (one head a stop:
 (full) and 1,024 at window 8,192. Noise thresholds of the report: 0.0186 GM-MASE, 0.0105 GM-CRPS.
 The stop rule of the brief: at 60k, a full-context GM-MASE more than 0.0186 above the best earlier stop of the run.
 Lower is better.
-    python3 w32k_stop_table.py <rep0|rep1c|l8> <k> [--md <stop_<k>k.md>] [--csv <scores.csv>]
+    python3 w32k_stop_table.py <rep0|rep1c|l8|l8p16> <k> [--md <stop_<k>k.md>] [--csv <scores.csv>]
 """
 import argparse
 import csv
@@ -75,29 +75,30 @@ def verdict(d, x):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("which", choices=("rep0", "rep1c", "l8"))
+    p.add_argument("which", choices=("rep0", "rep1c", "l8", "l8p16"))
     p.add_argument("k", type=int)
     p.add_argument("--md")
     p.add_argument("--csv")
     a = p.parse_args()
     k, sha = a.k, CONF["sha"]
     run, ref8k, ref_sha = CONF[a.which]["run"], CONF[a.which]["ref8k"], CONF["ref8k_sha"]
-    labels = LABELS if a.which != "l8" else {8192: "ts", 1024: "ts_c1024"}
+    labels = LABELS if a.which not in ("l8", "l8p16") else {8192: "ts", 1024: "ts_c1024"}
     me = {c: ours(run, labels[c], sha, k) for c in labels}
     if any(v is None for v in me.values()):
         raise SystemExit(f"{run} {k}k: not all {len(labels)} scores are on elisa")
-    if a.which == "l8":
+    if a.which in ("l8", "l8p16"):
+        pt = 32 if a.which == "l8" else 16
         ts = {c: (timestral(k, c, "moirai_cov8h_d2z") if c == 8192 else None) for c in labels}
         ts_name = "Timestral 8k"
-        what = ("window 8,192, batch 256, 8 encoder and 8 forecaster layers, patch 32, from scratch, the EMA ramp, L_rep "
-                f"weight 1 with a constant positive; the flags of `{ref8k}` with `--patch 32 --encoder-layers 8 "
-                "--forecaster-layers 8`")
+        what = (f"window 8,192, batch 256, 8 encoder and 8 forecaster layers, patch {pt}, from scratch, the EMA ramp, L_rep "
+                f"weight 1 with a constant positive; the flags of `{ref8k}` with `--patch {pt} --encoder-layers 8 "
+                "--forecaster-layers 8 --late-queries off`")
     else:
         ts = {c: timestral(k, c) for c in labels}
         ts_name = "Timestral 32k"
         what = ("window 32,768, batch 64, patch 32, from scratch, the EMA ramp, " +
                 ("L_rep weight 0" if a.which == "rep0" else "L_rep weight 1 with a constant positive") +
-                f"; the flags of `{ref8k}` with `--window 32768 --batch-size 64 --patch 32`")
+                f"; the flags of `{ref8k}` with `--window 32768 --batch-size 64 --patch 32 --late-queries off`")
     r8 = {c: (ours(ref8k, REF8K_LABELS[c], ref_sha, k) if c in REF8K_LABELS else None) for c in labels}
     extra = CONF[a.which].get("extra")   # one more Timestral run: {"name": ..., "summary": "<path with {step}>"}
     ex = {c: (summary_csv(extra["summary"].format(step=k * 1000)) if extra and c == 8192 else None) for c in labels}

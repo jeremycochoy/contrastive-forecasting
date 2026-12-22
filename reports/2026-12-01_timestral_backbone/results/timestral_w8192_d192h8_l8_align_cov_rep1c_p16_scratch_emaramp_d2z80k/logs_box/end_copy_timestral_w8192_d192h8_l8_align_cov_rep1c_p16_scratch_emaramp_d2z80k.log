@@ -1,0 +1,8 @@
+2026-12-16T23:18:32Z fast_end_copy timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k: start: wait for the 80k optimizer file on the box
+2026-12-17T06:19:47Z fast_end_copy timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k: the 80k pair is on the box
+2026-12-17T06:20:03Z timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k: timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k_80k.pth: in S3, ETag 3c1f85a2f3cce79a51ec7a867eb86cd8 = the box file
+2026-12-17T06:20:10Z timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k: timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k_80k_optimizer.pth: in S3, ETag 15818fd056526c85640539671ed00c86 = the box file
+2026-12-17T06:20:12Z timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k: timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k_80k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k/ckpt/timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k_75k_optimizer.pth']
+2026-12-17T06:20:22Z timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k: timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k_final.pth: in S3, ETag 5c73a00bf2f688c7d882c60435b41e88 = the box file
+2026-12-17T06:20:29Z timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k: timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k_final_optimizer.pth: in S3, ETag 7596996755a85c7d73a72c1ce3e498d8 = the box file
+2026-12-17T06:20:29Z fast_end_copy timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k: the 80k pair and the 2 _final files are in S3

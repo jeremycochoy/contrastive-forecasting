@@ -73,7 +73,7 @@ def main(src, dst):
     cross = crossing(taus, g_f, g_r)
     if cross:
         ax.axvline(cross, color=INK, linewidth=0.9)
-        ax.text(cross * 1.07, 0.55, f"tau {cross:.2f}", transform=ax.get_xaxis_transform(),
+        ax.text(cross * 1.07, 0.55, f"tau {cross:.2f}: equal gradient norms", transform=ax.get_xaxis_transform(),
                 color=INK, fontsize=8.5)
     style(ax, "Gradient norm on the encoder (patch embedding + encoder layers)", "Gradient norm (log scale)")
     for ax in axes:

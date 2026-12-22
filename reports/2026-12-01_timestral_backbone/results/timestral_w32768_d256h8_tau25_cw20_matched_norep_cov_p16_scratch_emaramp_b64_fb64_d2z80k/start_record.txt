@@ -1,0 +1,72 @@
+The start of timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_p16_scratch_emaramp_b64_fb64_d2z80k (cf#513) on cf-513ar, 2026-12-21
+
+The orders: the user (2026-12-20 20:04:50 UTC): "We may want to try the Blue and orange with D2Z to 80k. Same 
+  architecture and data as the run C, simply change of the loss to the loss of contrastive blue." (20:04:52 UTC): "And 
+  then Orange." (20:04:54 UTC): "Full autonomy." (19:56:36 UTC): "We are comparing to run C so we don't want to change 
+  nay cofounder, we want clean baselines and comparisons." (2026-12-21, about 12:40 UTC): "You are allowed to rent a 
+  machine for the big runs btw. Ideally, cheap per compute." The orchestrator: run_w32k_c_blue_elisa_brief.md (the 
+  FLAGS of blue, its 4 checks) and run_box_ar_brief.md (the box cf-513ar; the local copy of GiftEvalPretrain: 
+  --data-root /workspace/gift, as run C; orange: the FLAGS of blue with --forecast-negatives matched 
+  --representation-pair false).
+The run: the FLAGS of blue (timestral_w32768_d256h8_tau25_cw20_cov_p16_scratch_emaramp_b64_fb64_d2z80k) with --forecast-negatives matched
+  --representation-pair false (the loss of orange, timestral_w4096_tau25_cw20_matched_norep, code 3ca9ebd8). run_folder/run.env:
+  --arch timestral --query-tokens --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 
+  2.5 --forecast-negatives matched --representation-pair false --ema-schedule ramp --window 32768 --batch-size 64 
+  --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 
+  --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 256 --heads 8 --patch 
+  16 --forecast-block 64 --late-queries off --run-name 
+  timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_p16_scratch_emaramp_b64_fb64_d2z80k
+The FLAGS strings (flags_check.py of make_run_ar.sh; "ref run" in its text is the reference run named in the line):
+  the FLAGS check 2: orange against blue
+    --forecast-negatives: ref run (absent), new run matched: allowed
+    --representation-pair: ref run (absent), new run false: allowed
+    --run-name: ref run timestral_w32768_d256h8_tau25_cw20_cov_p16_scratch_emaramp_b64_fb64_d2z80k, new run timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_p16_scratch_emaramp_b64_fb64_d2z80k: allowed
+    26 flags equal; PASS: the differences are only in --forecast-negatives, --representation-pair, --run-name
+The resolved args (args_check_ar.py: vars(parse_args(...)) of e2c14843 on the CPU of elisa, before the start):
+  check 3 (orange): PASS: 6 + 6 layers, width 256, 8 heads of 32, patch 16, forecast block 64
+    orange vs blue: forecast_negatives: blue forecasts-rows, orange matched
+    orange vs blue: representation_pair: blue true, orange false
+    orange vs blue: run_name: blue timestral_w32768_d256h8_tau25_cw20_cov_p16_scratch_emaramp_b64_fb64_d2z80k, orange timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_p16_scratch_emaramp_b64_fb64_d2z80k
+  orange check 1 (vs blue): PASS: 3 keys differ: forecast_negatives, representation_pair, run_name
+  orange check 2 (loss keys vs 3ca9ebd8): PASS: the 9 loss keys and negatives: equal (forecast_negatives matched, representation_pair false)
+  orchestrator C.json: PASS: the same values
+  orchestrator C_blue.json: PASS: the same values
+  orchestrator C_orange.json: PASS: the same values
+  orchestrator blue_151f.json: PASS: the same values
+  orchestrator orange_3ca9.json: PASS: the same values
+Check 4 (the data): the local copy /workspace/gift of GiftEvalPretrain at the revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874
+  (copy_gift.sh; check_local_copy.py --sha256: local copy: PASS;
+  the first 3 batches of the head stream of the local copy have the md5 of the Hub stream: 0 fb1e7c9e1e9226b03c05076df6fb8014 1 83d...).
+  check 4: PASS: the first batch = the first batch of [C] + L_rep (first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows)
+The allocator: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True for the trainer only (run.sh exports TRAIN_ALLOC_CONF of run.env),
+  as the trainer of [C] + L_rep. The heads and the scores run as those of run C (no allocator setting).
+The code: /workspace/cf513/code_e2c14843 on the box (git e2c148439be2407dafdd5ec9610b0e0305e70e6c, the slim snapshot of
+  make_snapshot_slim.sh: no reports/ folder; md5 of the tree 876f9c4766e8ce4a3fc523b9ebc2613d on elisa and on the box).
+  The code of run C and of [C] + L_rep (train, heads, scores with the Timestral decode).
+The box: cf-513ar (vast 67124392, 4x RTX 5090, 32,607 MiB each, Bulgaria), GPU 1 (CUDA_VISIBLE_DEVICES=1 in the environment
+  of the trainer, nvidia-smi of GPU 1 lists its PID). GPU 0: blue, GPU 1: orange, GPU 2: the trainer of [C] + L_rep from its
+  25k save (from 13:44 UTC, the order of the user of about 13:0x UTC), GPU 3: the heads and the scores.
+  See results/boxes_2026-12-21/box_record.txt.
+The GPU tests of code e2c14843 on GPU 2 of this box (pytest 9.0.1, during the data copy, all GPUs idle):
+  tests/test_kernels.py: 102 passed, 2 warnings in 199.04s (0:03:19)
+  tests/test_speed.py: 12 passed, 2 warnings in 51.08s
+  tests/test_timestral_blocks.py: 31 passed, 1 warning in 2.97s
+The start: 2026-12-21T13:37:42Z supervise: start 1 of 20: a new run.
+The first lines of train.log:
+  2026-12-21T13:37:42Z run.sh: python3 /workspace/cf513/code_e2c14843/train.py --arch timestral --query-tokens --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --forecast-negatives matched --representati
+  timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_p16_scratch_emaramp_b64_fb64_d2z80k: 11,531,339 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss contrastive
+  first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+The first steps (train_sampler.sh, first_steps.py; the data wait: 100 % minus the mean GPU use from step ~100 to step 600,
+  the measure of [C] + L_rep):
+  rate near step 300: 1.938 steps/s, 516 ms a step (steps 293 to 324 of the CSV, 16 s)
+  rate from step 127 to step 600: 2.766 steps/s
+  GPU use from step 127 to step 600: mean 95.7 %, 144 of 171 samples at 90 % or more, lowest 0 %
+  CPU use of the trainer process from step 127 to step 600: mean 151 % of one CPU
+  peak GPU memory to step 324: 24657 of 32607 MiB; to step 786: 24657 MiB
+  data wait from the GPU use: about 4 % of the step time (100 % minus the mean GPU use 95.7 %)
+The 1k check (first_save_check.py: each AdamW state finite, forecast_query moves from 0):
+  save of step 1000: AdamW states not finite: none of 117
+  forecast_query (transformer.forecast_query): L2 norm 6.150e-02 (0 at init), its largest exp_avg_sq 1.144e+01
+  PASS
+The saves: each 5k. stop_at.sh ends the trainer after the 80k save. The elisa puller copies each save to S3, with the
+  optimizer files of the stops 10, 20, 40, 60 and 80 and of the newest save.

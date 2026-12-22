@@ -39,14 +39,16 @@ MIXES = {
 # The defaults of all trainings (issue #513): no DropKey, no time-scale embedding.
 DEFAULTS = dict(dropkey=0.0, time_scale_embedding="zero")
 # The blocks of each backbone. A flag wins over the backbone, which wins over the loss. timestral:
-# the blocks of Timestral, with our conv of kernel 3 (--conv-kernel). Its heads have the head size
-# of Timestral (64), and its flags of TIMESTRAL_FLAGS turn our blocks on again.
+# the blocks of Timestral, with our conv of kernel 3 (--conv-kernel) and our latent sphere on h and f
+# (--latent-sphere). Its heads have the head size of Timestral (64), and its flags of TIMESTRAL_FLAGS
+# turn our blocks on again.
 ARCHS = {
     "ours": dict(heads=8, norm="ewma", patch_embedding="gru", dropout=0.1),
-    "timestral": dict(norm="timestral", patch_embedding="timestral", dropout=0.0, latent_sphere="false",
+    "timestral": dict(norm="timestral", patch_embedding="timestral", dropout=0.0, latent_sphere="true",
                       mup="false", qk_norm="false", attn_out_norm="false", block_norm="rms", ffn="swiglu"),
 }
-TIMESTRAL_FLAGS = ("query_tokens", "forecast_block", "qk_norm", "attn_out_norm", "block_norm", "ffn", "mup")
+TIMESTRAL_FLAGS = ("query_tokens", "forecast_block", "qk_norm", "attn_out_norm", "block_norm", "ffn", "mup",
+                   "mup_base_width", "mup_base_layers", "mup_init_input", "mup_init_output")
 # --query-tokens (#513): random forecast blocks of 1 to --forecast-block patches tile each window, as in
 # Timestral. The default block is 1 of each FORECAST_PART patches of the window (12.5 %), the share of
 # Timestral (32 of 256): 8 patches of a window of 1,024 values, 32 of 4,096. One pooled term of each loss
@@ -125,7 +127,11 @@ def parse_args(argv=None):
     p.add_argument("--patch-embedding", choices=("gru", "timesfm", "timestral"), help="ours: gru")
     p.add_argument("--norm", choices=("ewma", "instance", "timestral"), help="ours: ewma")
     p.add_argument("--time-scale-embedding", choices=("learned", "zero"), help="zero (paper mix: learned)")
-    p.add_argument("--latent-sphere", choices=("true", "false"))
+    p.add_argument("--latent-sphere", choices=("true", "false"),
+                   help="true (--loss values: false): the forecaster reads the latents h at the norm sqrt(width), and "
+                        "gives f at this norm. SIGReg reads e and h before the sphere. ours: e also goes on the sphere "
+                        "before the encoder. timestral: e and the query tokens stay as they are. false: the Timestral "
+                        "backbone of the runs before this default")
     p.add_argument("--conv-kernel", type=int, default=3)
     p.add_argument("--dropkey", type=float, help="0 (paper mix: 0.7)")
     p.add_argument("--dropout", type=float, help="ours: 0.1. timestral: 0")
@@ -135,8 +141,23 @@ def parse_args(argv=None):
     p.add_argument("--block-norm", choices=("rms", "layer"),
                    help="timestral: the norm before the attention and the feed-forward net (rms)")
     p.add_argument("--ffn", choices=("swiglu", "gelu"), help="timestral: the feed-forward net (swiglu)")
-    p.add_argument("--mup", choices=("true", "false"), help="timestral: our muP (false). It needs --heads that "
-                                                            "divides 16, for example --heads 8")
+    p.add_argument("--mup", choices=("true", "false"),
+                   help="timestral: our muP (false). It needs --heads that divides --mup-base-width into heads of a "
+                        "multiple of 4 values, for example --heads 8 at the base width 64")
+    p.add_argument("--mup-base-width", type=int,
+                   help=f"--mup true: the width of the base model of muP ({MUP['base_width']}), with the heads of "
+                        "--heads. At the base width, the attention scale is that of no muP, and each weight keeps its "
+                        "rate and its weight decay")
+    p.add_argument("--mup-base-layers", type=int,
+                   help=f"--mup true: the layers of each stack of the base model ({MUP['base_layers']}). The residual "
+                        "branches of a stack of n layers get the factor base / n")
+    p.add_argument("--mup-init-input", type=float,
+                   help=f"--mup true: the factor of the init of the input weights of the patch embedding "
+                        f"({MUP['init_input']}). 1: the init of no muP")
+    p.add_argument("--mup-init-output", type=float,
+                   help=f"--mup true: the factor of the init of the output weights of the last layer of each stack "
+                        f"({MUP['init_output']}: 0 at init). 1: the init of no muP. With --mup-base-width and "
+                        "--mup-base-layers at the shape of the model and both factors at 1, muP changes nothing")
     p.add_argument("--ema-tau", type=float,
                    help="the EMA momentum (0.99995). 0: the teacher copies the student")
     p.add_argument("--ema-schedule", choices=("ramp", "constant"),
@@ -234,7 +255,7 @@ def parse_args(argv=None):
         p.error(f"--patch {a.patch} needs --arch timestral")
     if a.window % a.patch or a.window < 2 * a.patch:
         p.error(f"--window: a multiple of {a.patch} values (--patch), with 2 patches or more")
-    for preset in (ARCHS[a.arch], LOSSES[a.loss], MIXES[a.mix], DEFAULTS,
+    for preset in (ARCHS[a.arch], LOSSES[a.loss], MIXES[a.mix], DEFAULTS, {f"mup_{k}": v for k, v in MUP.items()},
                    dict(horizons=HORIZONS, forecast_block=max(1, a.window // a.patch // FORECAST_PART))):
         for k, v in preset.items():
             if getattr(a, k, None) is None:
@@ -299,10 +320,15 @@ def check_arch(p, a, given):
     if a.width % a.heads or (a.width // a.heads) % 4:
         p.error("--arch timestral: RoPE needs a head size (width / heads) that is a multiple of 4")
     a.mup, a.qk_norm, a.attn_out_norm = (getattr(a, k) == "true" for k in ("mup", "qk_norm", "attn_out_norm"))
-    base = MUP["base_width"]
+    base_flags = [f for f in given if f.startswith("--mup-")]
+    if base_flags and not a.mup:
+        p.error(f"{', '.join(base_flags)} needs --mup true")
+    base = a.mup_base_width
+    if a.mup and (base < 1 or a.mup_base_layers < 1):
+        p.error("--mup-base-width and --mup-base-layers count from 1")
     if a.mup and (base % a.heads or (base // a.heads) % 4):
-        p.error(f"--mup true needs --heads that divides {base // 4}: the base model of muP has the width {base}, "
-                "and RoPE needs a head size that is a multiple of 4")
+        p.error(f"--mup true needs --heads that divides {base // 4}: the base model of muP has the width {base} "
+                "(--mup-base-width), and RoPE needs a head size that is a multiple of 4")
 
 
 def check_covariates(p, a):
@@ -764,6 +790,12 @@ def ema_tau_at(step, args):
     return float(args.ema_tau) + frac * (EMA_TAU_END - float(args.ema_tau))
 
 
+def mup_arguments(args):
+    """The keyword arguments of M.mup_setup: the flags --mup-base-width, --mup-base-layers, --mup-init-input and
+    --mup-init-output, with the defaults MUP."""
+    return {k: getattr(args, f"mup_{k}") for k in MUP}
+
+
 def build(args, device):
     """The model and its AdamW. muP sets the init and the rate of each parameter group."""
     config = dict(width=args.width, heads=args.heads, encoder_layers=args.encoder_layers,
@@ -779,7 +811,7 @@ def build(args, device):
                       patch=args.patch, window=args.window // args.patch,   # the patches of a training window
                       missing=args.missing, late_queries=args.late_queries)
     model = M.build_backbone(**config)
-    mults = M.mup_setup(model, config, **MUP) if args.mup else {}
+    mults = M.mup_setup(model, config, **mup_arguments(args)) if args.mup else {}
     if args.teacher:
         model.make_teacher()
     model.to(device)
@@ -883,6 +915,28 @@ def check_resume(args, state):
            "With linear, these flags must not change in the middle of a run: give those of the save")
 
 
+def check_resume_mup(args):
+    """Stop a --resume with other muP flags than the arguments of muP in its save (M.mup_of). A save with no muP
+    arguments (no muP, or a save of the code before them) resumes as before."""
+    saved = M.mup_of(torch.load(args.resume, map_location="cpu", mmap=True))
+    if saved is None:
+        return
+    flags = lambda arguments: {"mup": "true", **{f"mup-{k.replace('_', '-')}": v for k, v in arguments.items()}}
+    record = flags(saved)
+    given = flags(mup_arguments(args)) if args.mup else {"mup": "false"}
+    changed = [k for k in record if record[k] != given[k]] if args.mup else ["mup"]
+    if changed:
+        refuse(f"--resume {args.resume}", record, given, changed, "Give the muP flags of the save")
+
+
+def resume_weights(state, model):
+    """The state dict of a --resume for the model of the command: a save of the code before the muP arguments takes
+    those of the command (M.record_mup)."""
+    if M.MUP_RECORD in state or not hasattr(model, M.MUP_RECORD):
+        return state
+    return {**state, M.MUP_RECORD: getattr(model, M.MUP_RECORD)}
+
+
 def saved_missing(path):
     """The rules of the values that are not observed of the save ``path`` (M.MISSING_RULES): "zeros" for a save
     before #518 and for a save of our backbone. Thus a --resume keeps the rules of its run. The load maps the file
@@ -903,7 +957,11 @@ def model_flags(state):
 
 def init_weights(state, model):
     """The state dict of an --init-from save for the model of the command: all the weights of the save, and the
-    arch_config of the command. Thus the run and its saves have the --window and the --forecast-block of the command."""
+    arch_config and the muP arguments of the command. Thus the run and its saves have the --window, the
+    --forecast-block and the muP flags of the command."""
+    state = {k: v for k, v in state.items() if k != M.MUP_RECORD}
+    if hasattr(model, M.MUP_RECORD):
+        state[M.MUP_RECORD] = getattr(model, M.MUP_RECORD)
     return {**state, "arch_config": model.arch_config} if "arch_config" in state else state
 
 
@@ -934,6 +992,7 @@ def main(argv=None):
     start, rows_done = 0, [0, 0]
     if state:
         check_resume(args, state)
+        check_resume_mup(args)
         args.init_from = state.get("init_from")     # the next saves keep the record of the run
         start, rows_done = state["step"], [state["hf_rows_consumed"], state["synth_rows_consumed"]]
         args.missing = saved_missing(args.resume)
@@ -949,7 +1008,7 @@ def main(argv=None):
                            covariates=args.covariates, missing=args.missing)
     model, opt = build(args, device)
     if args.resume:
-        model.load_state_dict(torch.load(args.resume, map_location=device))
+        model.load_state_dict(resume_weights(torch.load(args.resume, map_location=device), model))
     elif args.init_from:
         model.load_state_dict(init_weights(torch.load(args.init_from, map_location=device), model))
     if state:

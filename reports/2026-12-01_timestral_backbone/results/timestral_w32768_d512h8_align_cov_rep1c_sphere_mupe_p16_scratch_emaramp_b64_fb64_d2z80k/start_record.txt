@@ -1,0 +1,101 @@
+The start of [F+Lrep] = timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k (cf#513) on cf-513av, 2026-12-22
+
+The orders: the user (2026-12-22 08:37:41 UTC): "I think I want to try [F] and [F+Lrep] which are E and E+Lrep, 
+  exactly the same configuration, but muPDepth configured so that trainng with muP at there current size change 
+  nothing, but when we double the head size to 64, then muPDepth kick in and adjust the LR and parameters. Can you do 
+  this? The two runs runing at the same time on a new machine and head scoring as soon as they come (maybe on the same 
+  machine) ?" (2026-12-15 20:23:23 UTC): "Don't change the recipie." The orchestrator: run_box_av_f_brief.md (the box 
+  cf-513av, 4x RTX PRO 6000 WS; the FLAGS of the PR comment 7946330756; the checks 1 to 3; the start after its message 
+  "start [F]"). The change of order of the user (the orchestrator, about 11:50 UTC): "start both trainers NOW on the 
+  Hub stream (the same draws as the local copy), with the code 3f3945b4 and the FLAGS of PR comment 7946330756, no 
+  SIGReg factor. Do not wait for READY. Let the copy go on beside them; if a Hub 429 retry replaces a chunk, count it 
+  in the start record, as the earlier runs did."
+The run: [F+Lrep] (the code name of the user) = [E+Lrep] (timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k) with --width 512 (8 heads of 64) and muP based on [E]:
+  --mup true --mup-base-width 256 --mup-base-layers 6 --mup-init-input 1 --mup-init-output 1 (at width 256 these flags change
+  nothing: test_mup.py; at width 512 they set the attention scale sqrt(32) / 64, the rate 5e-4 and the weight decay 0.2 for most
+  hidden weights, and a bias of the patch embedding sqrt(2) times larger: the PR comment 7946330756). run_folder/run.env:
+  --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 32768 
+  --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 
+  --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --width 512 --heads 8 --patch 16 --forecast-block 
+  64 --late-queries off --latent-sphere true --mup true --mup-base-width 256 --mup-base-layers 6 --mup-init-input 1 
+  --mup-init-output 1 --run-name 
+  timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k
+  These FLAGS are the string of the PR comment 7946330756 with no --data-root /workspace/gift (the order of about 11:50 UTC: the
+  Hub stream, the same draws as the local copy). The trainer runs through train_lookahead.py with 4 more Hub reads in flight
+  (TRAIN_LOOKAHEAD=4 of run.env, as the earlier Hub runs): the batches stay the same.
+The code: 3f3945b49f4843e149535f5176901d3230a8b723 (runner/box_av/code_3f3945b4 on elisa and /workspace/cf513/code_3f3945b4 on the box, the slim snapshot of
+  make_snapshot_slim.sh: no reports/ folder; md5 of the tree 228471e3566cadb5b8235bb50ce0297b on elisa and on the box).
+  The trainer, the heads and the scores (the Timestral decode) of this run use it until the next commit of the implementer
+  (the brief: then each trainer stops right after its next save and resumes with the new code and the same FLAGS). [E+Lrep] used f2c21236.
+Check 1 of the brief (args_check_av.py: vars(parse_args(...)) of 3f3945b4 against that of [E+Lrep] on f2c21236, on the CPU of elisa, before
+  the start; the brief allows width, the 5 muP flags, run_name and data_root):
+    [F+Lrep] vs [E+Lrep]: data_root: twin /workspace/gift, new run None
+    [F+Lrep] vs [E+Lrep]: mup: twin False, new run True
+    [F+Lrep] vs [E+Lrep]: mup_base_layers: twin (absent), new run 6
+    [F+Lrep] vs [E+Lrep]: mup_base_width: twin (absent), new run 256
+    [F+Lrep] vs [E+Lrep]: mup_init_input: twin (absent), new run 1.0
+    [F+Lrep] vs [E+Lrep]: mup_init_output: twin (absent), new run 1.0
+    [F+Lrep] vs [E+Lrep]: run_name: twin timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k, new run timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k
+    [F+Lrep] vs [E+Lrep]: width: twin 256, new run 512
+  check 1 ([F+Lrep] vs [E+Lrep]): PASS: 8 keys differ: data_root, mup, mup_base_layers, mup_base_width, mup_init_input, mup_init_output, run_name, width; the values of the new run: width 512, mup True, mup_base_width 256, mup_base_layers 6, mup_init_input 1.0, mup_init_output 1.0; data_root: twin /workspace/gift, new run None
+  shape (R1): PASS: 6 + 6 layers, width 512, 8 heads of 64, patch 16, forecast block 64
+  information: the FLAGS of EL with the code 3f3945b4: the keys that differ from EL on f2c21236: none; new keys of 3f3945b4: mup_base_layers 3, mup_base_width 64, mup_init_input 0.3, mup_init_output 0.0
+  args_check_av: PASS
+The FLAGS strings (flags_check.py, logs/flags_check_hub.txt; "ref run" in its text is [E+Lrep]):
+  the FLAGS check 2 (Hub start): [F+Lrep] against [E+Lrep]
+    --data-root: ref run /workspace/gift, new run (absent): allowed
+    --mup: ref run (absent), new run true: allowed
+    --mup-base-layers: ref run (absent), new run 6: allowed
+    --mup-base-width: ref run (absent), new run 256: allowed
+    --mup-init-input: ref run (absent), new run 1: allowed
+    --mup-init-output: ref run (absent), new run 1: allowed
+    --run-name: ref run timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k, new run timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k: allowed
+    --width: ref run 256, new run 512: allowed
+    22 flags equal; PASS: the differences are only in --data-root, --mup, --mup-base-layers, --mup-base-width, --mup-init-input, --mup-init-output, --run-name, --width
+Check 2 of the brief (the GPU tests of the commit on GPU 2 of this box, pytest 9.0.1, before the start):
+  tests/test_kernels.py: 116 passed, 2 warnings in 287.43s (0:04:47)
+  tests/test_timestral_blocks.py: 31 passed, 1 warning in 2.38s
+  tests/test_mup.py: 9 passed in 39.59s
+Check 3 of the brief (attn_scale_check.py on cf-513av before the start, the first batch of the run from the Hub stream, as the run;
+  part 1: the model of the run with torch.compile; part 2: one forward pass of the training objective with no torch.compile and
+  a recorder of the scale of each attention call; the brief: the attention scale of each layer is sqrt(32) / 64):
+  code /workspace/cf513/code_3f3945b4; torch 2.9.1+cu130; GPU NVIDIA RTX PRO 6000 Blackwell Workstation Edition; width 512, heads 8 (head size 64); mup True, base width 256, base layers 6, init input 1.0, init output 1.0; encoder layers 6, forecaster layers 6; data_root None
+  the scale of the test: sqrt(32) / 64 = 0.0883883476; with no muP: 1 / sqrt(64) = 0.1250000000
+  part 1 (the model of the run, compile True, fused attention True): 18 layers; transformer.encoder_layers.0: attn_scale 0.08838834764831845, buffer 0.0883883461356163, branch_scale None; transformer.encoder_layers.1: attn_scale 0.08838834764831845, buffer 0.0883883461356163, branch_scale None; transformer.encoder_layers.2: attn_s
+  part 1: the attribute attn_scale and the buffer attn_logit_scale of each layer = sqrt(32) / 64: PASS: 18 of 18 layers
+  part 2: the model of the pass: compile False, fused attention True
+  first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+  part 2: x (64, 32768, 1), mixup no; loss 199.006088; 22 attention calls
+  peak GPU memory: 5,897 MiB (torch.cuda.max_memory_allocated); time 227 s
+  attn_scale_check: PASS
+  part 2: 18 of 18 layers (6 encoder, 6 forecaster, 6 EMA teacher encoder) PASS; the first: 1 calls (kernels.attention), scales 0.0883883476
+  The same check with the code 1bf9dba2 (the next commit of the implementer, staged on the box): attn_scale_check: PASS.
+The data: the trainer reads the Hub stream of GiftEvalPretrain at the revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874 (the
+  token of the box). The copy of the box (/workspace/gift, copy_gift.sh) went on beside the trainers; the heads read it after
+  its check (READY: check_local_copy.py --sha256, the first 3 batches of the head stream = the Hub stream).
+  The Hub reads of the trainer to step 600: 0 failed range reads (data.py reads the same bytes again, up to 20 tries), 0 replaced chunks (after 20 failed reads of one range, the pool draws a new chunk: the line 'a chunk failed, retry'), 0 small files read again (the same file).
+  information: the first batch = the first batch of [E] and [E+Lrep] (first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows)
+The allocator: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True for the trainer only (run.sh exports TRAIN_ALLOC_CONF of run.env), as the trainer of [E+Lrep]. The allocator changes no math.
+  run.env also exports NUMPY_MADVISE_HUGEPAGE=0 (the fix of cf-513ar for the stalls of numpy in memory compaction): no change of the math.
+The box: cf-513av (vast 67307019, 4x RTX PRO 6000 Blackwell Workstation Edition, 97,887 MiB each, British Columbia), GPU 1
+  (CUDA_VISIBLE_DEVICES=1 in the environment of the trainer, nvidia-smi of GPU 1 lists its PID). GPU 0: [F], GPU 1: [F+Lrep].
+  GPUs 2 and 3: the head and the 3 scores of each stop when its save pair is in S3 (jobs_av.sh); the GPU of a trainer takes
+  heads and scores after its trainer. See results/boxes_2026-12-22/box_record_cf-513av.txt.
+The start: 2026-12-22T11:51:39Z supervise: start 1 of 20: a new run.
+The first lines of train.log:
+  2026-12-22T11:51:39Z run.sh: python3 /workspace/cf513/code_3f3945b4/train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --com
+  timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k: 45,987,915 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align
+  first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+The first steps (train_sampler.sh, first_steps.py; the data wait: 100 % minus the mean GPU use from step ~100 to step 600):
+  rate near step 300: 1.422 steps/s, 703 ms a step (steps 264 to 328 of the CSV, 45 s)
+  rate from step 131 to step 600: 1.457 steps/s
+  GPU use from step 131 to step 600: mean 96.8 %, 288 of 322 samples at 90 % or more, lowest 36 %
+  CPU use of the trainer process from step 131 to step 600: mean 139 % of one CPU
+  peak GPU memory to step 328: 41566 of 97887 MiB; to step 728: 41566 MiB
+  data wait from the GPU use: about 3 % of the step time (100 % minus the mean GPU use 96.8 %)
+The 1k check (first_save_check.py: each AdamW state finite, forecast_query moves from 0):
+  save of step 1000: AdamW states not finite: none of 117
+  forecast_query (transformer.forecast_query): L2 norm 8.982e-02 (0 at init), its largest exp_avg_sq 2.130e+02
+  PASS
+The saves: each 5k. stop_at.sh ends the trainer after the 80k save. The elisa puller copies each save to S3, with the
+  optimizer files of the stops 10, 20, 40, 60 and 80 and of the newest save.

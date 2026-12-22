@@ -1,0 +1,63 @@
+# Notes for the next update of the paper
+
+These notes go into the next update of the paper, after the new ablation and the comparison with Timestral.
+
+## The size of a Timestral baseline against our 2 modules
+
+The words of the user, 2026-12-21 19:59:10 UTC (spelling and grammar corrected):
+
+> We believe that 12L is not the proper reference for 6+6L. The reason is that for classification, only the encoder
+> part of the latent model is used. Therefore we compare 6L with the 6L of a Timestral 6L. For forecasting in latent
+> space, only the 6L forecaster is used. Therefore the proper comparison is 6L with 6L. We postulate that the Timestral
+> model ends up doing both tasks in a superposed state, and that as a result a reasonable baseline is closer to the
+> size of one of our two modules than to the size of both modules together.
+>
+> That is the reasoning. Of course we may adjust to 8+8 and review the wording, but the concept is key.
+
+The claim:
+
+- Our model has 2 modules: an encoder and a forecaster. Run C has 6 encoder layers and 6 forecaster layers at the
+  width 256.
+- A classification reads the encoder only, thus 6 layers.
+- Each step of a forecast in the latent space runs the forecaster only, thus 6 layers. The encoder runs once, on the
+  context.
+- Thus the fair Timestral baseline of each task has the size of one module: 6 layers at the same width. A Timestral
+  model of 12 layers has the size of both modules together.
+- We postulate that one Timestral model does both tasks in one stack, in a superposed state. Thus a reasonable
+  baseline has a size near that of one of our 2 modules.
+- The sizes and the words can change (for example 8 + 8 layers). The concept stays.
+
+The data of 2026-12-21: 2 Timestral runs at the width of run C (width 256, 8 heads of 32, window 32,768): 6 layers
+(6,917,376 parameters) and 12 layers (12,694,272 parameters), from the timestral-reproduction orchestrator (issue 25 of
+jeremycochoy/timestral-reproduction).
+
+## The selection of the architecture on GIFT-Eval
+
+The words of the user, 2026-12-21 23:10:33 UTC (spelling and grammar corrected):
+
+> In the paper, we need to make sure to disclaim that we selected the architecture based on its scores on GIFT-Eval,
+> so the result is slightly biased.
+
+The claim:
+
+- We chose the architecture from its scores on GIFT-Eval: run C, then the base model of the ablation from run C,
+  [C] + L_rep, [E] and [E+Lrep].
+- GIFT-Eval is also the benchmark of the paper. Thus the scores of the chosen model can be a little too good.
+- The paper must state this selection and its small bias.
+
+## The norm of a forecast latent in the rollout
+
+The words of the user, 2026-12-22 09:22:30 UTC (spelling and grammar corrected):
+
+> We need to make sure, maybe it is already the case, that we explain this: for the latent forecast, we renormalize
+> the norm of the forecast latent when we inject it back during the rollout. We normalize it onto the sphere if the
+> model was trained with all latents on the sphere. Otherwise we renormalize it to, I think, the average norm of the
+> latents that the encoder generated. Check the code.
+
+The code (score.py `roll_out`, model.py `TimestralBackbone.roll_out` and `with_queries`):
+
+- Each forecast latent goes back into the forecaster as the next latent, at the mean norm of the encoder latents h
+  over the real patches of its window. A window with no real patch uses the mean norm over all its patches.
+- With the latent sphere, the forecaster puts each latent that it reads on the sphere of radius sqrt(width): the
+  latents of the context and the latents that come back. Thus a latent that comes back is on the sphere.
+- With no sphere, a latent that comes back has the mean norm of the encoder latents of its window.

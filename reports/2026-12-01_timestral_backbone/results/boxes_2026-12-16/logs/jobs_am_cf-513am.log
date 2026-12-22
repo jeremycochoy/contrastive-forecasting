@@ -1,0 +1,284 @@
+2026-12-16T20:12:41Z jobs_am: state from the box: heads done ; scores done or running 
+2026-12-16T20:12:41Z jobs_am: start: runs timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k; score code ; head queue timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:10 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:10 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:20 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:20 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:20 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:40 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:40 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:40 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:60 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:60 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:60 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:80 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:80 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:80; busy at the start: 
+2026-12-16T20:19:22Z jobs_am: STOPPED by the runner before any job (the score labels change from b4 to ts: the Timestral decode of score.py 8090b8a0)
+2026-12-16T20:19:26Z jobs_am: state from the box: heads done ; scores done or running 
+2026-12-16T20:19:26Z jobs_am: start: runs timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k; score code ; head queue timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:10 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:10 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:20 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:20 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:20 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:40 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:40 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:40 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:60 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:60 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:60 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:80 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:80 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:80; busy at the start: 
+ssh: connect to host 76.71.90.228 port 41463: Network is unreachable
+ssh: connect to host 76.71.90.228 port 41463: Network is unreachable
+ssh: connect to host 76.71.90.228 port 41463: Network is unreachable
+ssh: connect to host 76.71.90.228 port 41463: Network is unreachable
+ssh: connect to host 76.71.90.228 port 41463: Network is unreachable
+ssh: connect to host 76.71.90.228 port 41463: Network is unreachable
+ssh: connect to host 76.71.90.228 port 41463: Network is unreachable
+ssh: connect to host 76.71.90.228 port 41463: Network is unreachable
+ssh: connect to host 76.71.90.228 port 41463: Network is unreachable
+2026-12-16T20:34:38Z jobs_am: timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k 10k on GPU 3: timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k_10k.pth md5 973d8a26f5715089c9fe7eedee6c7c30 = its S3 ETag
+2026-12-16T20:38:02Z jobs_am: EVENT HEAD START rep0 10k on cf-513am GPU 3: 15000 steps of 256 windows of 32768 values; rate near step 300: 5.70 steps/s (steps 272 to 500 of the CSV, 40 s);peak GPU memory to step 500: 15420 of 32607 MiB; to now (759 steps): 15420 MiB; GPU use mean 64.4 % to step 500
+2026-12-16T21:23:16Z jobs_am: EVENT HEAD END rep0 10k on GPU 3: [ 15000] loss=0.1725  lr=3.57e-08  5.36 steps/s  ETA 0.0h
+2026-12-16T21:23:18Z jobs_am: GPU 3: score rep0 10k ts (score code 8090b8a0)
+2026-12-16T21:23:18Z jobs_am: the puller of the scores of rep0 10k (score code 8090b8a0)
+ssh: connect to host 76.71.90.228 port 41463: Connection timed out
+ssh: connect to host 76.71.90.228 port 41463: Connection timed out
+ssh: connect to host 76.71.90.228 port 41463: Connection timed out
+ssh: connect to host 76.71.90.228 port 41463: Connection timed out
+ssh: connect to host 76.71.90.228 port 41463: Connection timed out
+ssh: connect to host 76.71.90.228 port 41463: Connection timed out
+2026-12-16T21:32:12Z jobs_am: STOPPED by the runner to add RESCORE (the 80k stops of the 2 8k EMA-ramp runs); the new start gets BUSY_INIT of the score on GPU 3
+2026-12-16T21:32:14Z jobs_am: state from the box: heads done timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10; scores done or running timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10:ts; score pullers started timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10
+2026-12-16T21:32:14Z jobs_am: start: runs timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k; re-scores timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k:80 timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k:80; score code 8090b8a0; head queue timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:10 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:10 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:20 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:20 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:20 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:40 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:40 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:40 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:60 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:60 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:60 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:80 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:80 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:80; busy at the start: score:timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10:ts:8090b8a0
+2026-12-16T21:40:16Z jobs_am: GPU 3: score rep0 10k ts: ok
+2026-12-16T21:40:18Z jobs_am: GPU 3: score rep0 10k ts_c8192 (score code 8090b8a0)
+2026-12-16T21:48:16Z jobs_am: GPU 3: score rep0 10k ts_c8192: ok
+2026-12-16T21:48:22Z jobs_am: GPU 3: score rep0 10k ts_c1024 (score code 8090b8a0)
+2026-12-16T21:56:16Z jobs_am: GPU 3: score rep0 10k ts_c1024: ok
+2026-12-16T21:56:27Z jobs_am: timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k 10k on GPU 3: timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k_10k.pth md5 27a45f854629ceac597ef71b2154e026 = its S3 ETag
+2026-12-16T21:59:51Z jobs_am: EVENT HEAD START rep1c 10k on cf-513am GPU 3: 15000 steps of 256 windows of 32768 values; rate near step 300: 5.70 steps/s (steps 272 to 500 of the CSV, 40 s);peak GPU memory to step 500: 15418 of 32607 MiB; to now (759 steps): 15418 MiB; GPU use mean 68.0 % to step 500
+2026-12-16T22:01:30Z jobs_am: STOPPED by the runner to add EXTRA (run-1 10k ours_c8192); the new start gets BUSY_INIT of the head on GPU 3
+2026-12-16T22:01:32Z jobs_am: state from the box: heads done timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10; scores done or running timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10:ts_c8192 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10:ts timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10:ts_c1024; score pullers started timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10
+2026-12-16T22:01:32Z jobs_am: start: runs timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k; extra timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10:ours_c8192; re-scores timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k:80 timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k:80; score code 8090b8a0; head queue timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:10 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:20 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:20 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:20 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:40 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:40 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:40 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:60 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:60 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:60 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:80 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:80 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:80; busy at the start: head:timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:10
+2026-12-16T22:12:58Z jobs_am: STOPPED by the runner to add PRIORITY (the orders of the orchestrator of about 22:12-22:15 UTC)
+2026-12-16T22:13:00Z jobs_am: state from the box: heads done timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10; scores done or running timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10:ts_c8192 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10:ts timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10:ts_c1024; score pullers started timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10
+2026-12-16T22:13:00Z jobs_am: start: runs timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k; priority score:timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10:ours_c8192 score:timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k:80:ts head:timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:10 score:timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:10:ts score:timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:10:ts_c1024 score:timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:10:ours_c8192; extra timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10:ours_c8192 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:10:ours_c8192; re-scores timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k:80 timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k:80; score code 8090b8a0; head queue timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:10 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:20 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:20 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:20 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:40 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:40 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:40 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:60 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:60 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:60 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:80 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:80 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:80; busy at the start: head:timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:10
+2026-12-16T22:31:30Z jobs_am: GPU 0: score rep0 10k ours_c8192 (score code 8090b8a0)
+2026-12-16T22:31:30Z jobs_am: the puller of the extra score rep0 10k ours_c8192
+2026-12-16T22:38:24Z jobs_am: GPU 0: score rep0 10k ours_c8192: ok
+2026-12-16T22:38:26Z jobs_am: GPU 0: score 8k rep0 80k ts (score code 8090b8a0)
+2026-12-16T22:38:26Z jobs_am: the puller of the re-score of 8k rep0 80k ts (score code 8090b8a0)
+2026-12-16T22:44:20Z jobs_am: EVENT HEAD END rep1c 10k on GPU 3: [ 15000] loss=0.1706  lr=3.57e-08  5.37 steps/s  ETA 0.0h
+2026-12-16T22:44:25Z jobs_am: timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k 10k on GPU 3: timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k_10k.pth md5 2446e5c66e7a5ac0a6fae7af49b7234a = its S3 ETag
+2026-12-16T22:44:27Z jobs_am: the puller of the scores of rep1c 10k (score code 8090b8a0)
+2026-12-16T22:46:13Z jobs_am: EVENT HEAD START l8 rep1c 10k on cf-513am GPU 3: 15000 steps of 256 windows of 8192 values; rate near step 300: 15.27 steps/s (steps 271 to 500 of the CSV, 15 s);peak GPU memory to step 500: 6310 of 32607 MiB; to now (759 steps): 6410 MiB; GPU use mean 37.4 % to step 500
+2026-12-16T22:47:52Z jobs_am: GPU 1: score rep1c 10k ts (score code 8090b8a0)
+2026-12-16T22:49:01Z jobs_am: GPU 0: score 8k rep0 80k ts: ok
+2026-12-16T22:49:02Z jobs_am: GPU 0: score rep1c 10k ts_c8192 (score code 8090b8a0)
+2026-12-16T22:57:14Z jobs_am: GPU 0: score rep1c 10k ts_c8192: ok
+2026-12-16T22:57:16Z jobs_am: GPU 0: score rep1c 10k ts_c1024 (score code 8090b8a0)
+2026-12-16T23:02:13Z jobs_am: EVENT HEAD END l8 rep1c 10k on GPU 3: [ 15000] loss=0.1684  lr=3.57e-08  15.84 steps/s  ETA 0.0h
+2026-12-16T23:02:15Z jobs_am: GPU 3: score l8 rep1c 10k ts (score code 8090b8a0)
+2026-12-16T23:02:15Z jobs_am: the puller of the scores of l8 rep1c 10k (score code 8090b8a0)
+2026-12-16T23:05:37Z jobs_am: GPU 0: score rep1c 10k ts_c1024: ok
+2026-12-16T23:05:40Z jobs_am: GPU 0: score l8 rep1c 10k ts_c1024 (score code 8090b8a0)
+2026-12-16T23:05:42Z jobs_am: GPU 1: score rep1c 10k ts: ok
+2026-12-16T23:05:44Z jobs_am: GPU 1: score l8 rep1c 10k ours_c8192 (score code 8090b8a0)
+2026-12-16T23:05:44Z jobs_am: the puller of the extra score l8 rep1c 10k ours_c8192
+2026-12-16T23:11:39Z jobs_am: GPU 3: score l8 rep1c 10k ts: ok
+2026-12-16T23:11:47Z jobs_am: timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k 20k on GPU 3: timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k_20k.pth md5 1fa2471e136f5d525d99550f0c4168fd = its S3 ETag
+2026-12-16T23:12:55Z jobs_am: GPU 1: score l8 rep1c 10k ours_c8192: ok
+2026-12-16T23:13:01Z jobs_am: timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k 20k on GPU 1: timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k_20k.pth md5 4026d7dbc1c28c9798fda3e3fdb94ec7 = its S3 ETag
+2026-12-16T23:15:17Z jobs_am: EVENT HEAD START rep0 20k on cf-513am GPU 3: 15000 steps of 256 windows of 32768 values; rate near step 300: 5.07 steps/s (steps 272 to 500 of the CSV, 45 s);peak GPU memory to step 500: 15418 of 32607 MiB; to now (759 steps): 15418 MiB; GPU use mean 71.0 % to step 500
+2026-12-16T23:15:21Z jobs_am: GPU 0: score l8 rep1c 10k ts_c1024: ok
+2026-12-16T23:15:27Z jobs_am: timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k 20k on GPU 0: timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k_20k.pth md5 6a63e835a2a5c477ce114f437caf8c9c = its S3 ETag
+2026-12-16T23:16:27Z jobs_am: EVENT HEAD START rep1c 20k on cf-513am GPU 1: 15000 steps of 256 windows of 32768 values; rate near step 300: 5.56 steps/s (steps 272 to 500 of the CSV, 41 s);peak GPU memory to step 500: 15418 of 32607 MiB; to now (759 steps): 15418 MiB; GPU use mean 70.4 % to step 500
+2026-12-16T23:16:53Z jobs_am: STOPPED by the runner: GPU 0 goes to the patch-16 8+8 run (the order of the orchestrator of about 23:15 UTC); the run-3 20k head on GPU 0 (40 s old) stops and goes back to the queue
+2026-12-16T23:18:15Z jobs_am: state from the box: heads done timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:10 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:10 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10; scores done or running timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:10:ts_c1024 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10:ours_c8192 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10:ts_c8192 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:10:ts_c1024 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:10:ts timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:10:ts_c8192 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:10:ts timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10:ts timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10:ts_c1024 timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k:80:ts timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:10:ours_c8192; score pullers started timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:10 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:10 timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k:80:ts timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10
+2026-12-16T23:18:15Z jobs_am: start: runs timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k; priority ; extra ; re-scores timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k:80 timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k:80; score code 8090b8a0; head queue timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k:10 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:20 timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k:20 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:40 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:40 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:40 timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k:40 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:60 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:60 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:60 timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k:60 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:80 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:80 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:80 timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k:80; busy at the start: head:timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:20 head:timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:20
+2026-12-16T23:31:36Z jobs_am: timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k 20k on GPU 2: timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k_20k.pth md5 6a63e835a2a5c477ce114f437caf8c9c = its S3 ETag
+2026-12-16T23:33:23Z jobs_am: EVENT HEAD START l8 rep1c 20k on cf-513am GPU 2: 15000 steps of 256 windows of 8192 values; rate near step 300: 15.27 steps/s (steps 271 to 500 of the CSV, 15 s);peak GPU memory to step 500: 6308 of 32607 MiB; to now (1000 steps): 6408 MiB; GPU use mean 42.5 % to step 500
+2026-12-16T23:48:43Z jobs_am: EVENT HEAD END l8 rep1c 20k on GPU 2: [ 15000] loss=0.1619  lr=3.57e-08  15.57 steps/s  ETA 0.0h
+2026-12-16T23:48:45Z jobs_am: GPU 2: score l8 rep1c 20k ts (score code 8090b8a0)
+2026-12-16T23:48:48Z jobs_am: the puller of the scores of l8 rep1c 20k (score code 8090b8a0)
+2026-12-16T23:58:16Z jobs_am: GPU 2: score l8 rep1c 20k ts: ok
+2026-12-16T23:58:18Z jobs_am: GPU 2: score l8 rep1c 20k ts_c1024 (score code 8090b8a0)
+2026-12-16T23:59:33Z jobs_am: EVENT HEAD END rep0 20k on GPU 3: [ 15000] loss=0.1678  lr=3.57e-08  5.36 steps/s  ETA 0.0h
+2026-12-16T23:59:35Z jobs_am: GPU 3: score rep0 20k ts (score code 8090b8a0)
+2026-12-16T23:59:35Z jobs_am: the puller of the scores of rep0 20k (score code 8090b8a0)
+2026-12-17T00:01:50Z jobs_am: EVENT HEAD END rep1c 20k on GPU 1: [ 15000] loss=0.1681  lr=3.57e-08  5.20 steps/s  ETA 0.0h
+2026-12-17T00:01:55Z jobs_am: GPU 1: score rep0 20k ts_c8192 (score code 8090b8a0)
+2026-12-17T00:01:58Z jobs_am: the puller of the scores of rep1c 20k (score code 8090b8a0)
+2026-12-17T00:07:34Z jobs_am: GPU 2: score l8 rep1c 20k ts_c1024: ok
+2026-12-17T00:07:37Z jobs_am: GPU 2: score rep0 20k ts_c1024 (score code 8090b8a0)
+2026-12-17T00:09:52Z jobs_am: GPU 1: score rep0 20k ts_c8192: ok
+2026-12-17T00:09:54Z jobs_am: GPU 1: score rep1c 20k ts (score code 8090b8a0)
+2026-12-17T00:16:39Z jobs_am: GPU 2: score rep0 20k ts_c1024: ok
+2026-12-17T00:16:40Z jobs_am: GPU 2: score rep1c 20k ts_c8192 (score code 8090b8a0)
+2026-12-17T00:16:42Z jobs_am: GPU 3: score rep0 20k ts: ok
+2026-12-17T00:16:44Z jobs_am: GPU 3: score rep1c 20k ts_c1024 (score code 8090b8a0)
+2026-12-17T00:24:31Z jobs_am: GPU 2: score rep1c 20k ts_c8192: ok
+2026-12-17T00:24:37Z jobs_am: timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k 10k on GPU 2: timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k_10k.pth md5 e048ad7fb2e34c4e3b1678fba02c9b6e = its S3 ETag
+2026-12-17T00:24:41Z jobs_am: GPU 3: score rep1c 20k ts_c1024: ok
+2026-12-17T00:24:46Z jobs_am: timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k 40k on GPU 3: timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k_40k.pth md5 747bf12d6e5b3bc66dd3f3383a24f126 = its S3 ETag
+2026-12-17T00:27:03Z jobs_am: GPU 1: score rep1c 20k ts: ok
+2026-12-17T00:27:08Z jobs_am: timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k 40k on GPU 1: timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k_40k.pth md5 539ce8ebe33e202cce36b14f00e484da = its S3 ETag
+2026-12-17T00:27:28Z jobs_am: EVENT HEAD START l8 rep1c 10k on cf-513am GPU 2: 15000 steps of 256 windows of 8192 values; rate near step 300: 9.12 steps/s (steps 272 to 500 of the CSV, 25 s);peak GPU memory to step 500: 10810 of 32607 MiB; to now (759 steps): 11050 MiB; GPU use mean 53.2 % to step 500
+2026-12-17T00:28:08Z jobs_am: EVENT HEAD START rep0 40k on cf-513am GPU 3: 15000 steps of 256 windows of 32768 values; rate near step 300: 5.07 steps/s (steps 272 to 500 of the CSV, 45 s);peak GPU memory to step 500: 15418 of 32607 MiB; to now (759 steps): 15418 MiB; GPU use mean 71.2 % to step 500
+2026-12-17T00:30:31Z jobs_am: EVENT HEAD START rep1c 40k on cf-513am GPU 1: 15000 steps of 256 windows of 32768 values; rate near step 300: 5.07 steps/s (steps 272 to 500 of the CSV, 45 s);peak GPU memory to step 500: 15418 of 32607 MiB; to now (759 steps): 15418 MiB; GPU use mean 70.8 % to step 500
+2026-12-17T00:56:22Z jobs_am: EVENT HEAD END l8 rep1c 10k on GPU 2: [ 15000] loss=0.1721  lr=3.57e-08  8.45 steps/s  ETA 0.0h
+2026-12-17T00:56:23Z jobs_am: GPU 2: score l8 rep1c 10k ts (score code 8090b8a0)
+2026-12-17T00:56:27Z jobs_am: the puller of the scores of l8 rep1c 10k (score code 8090b8a0)
+2026-12-17T01:08:14Z jobs_am: GPU 2: score l8 rep1c 10k ts: ok
+2026-12-17T01:08:16Z jobs_am: GPU 2: score l8 rep1c 10k ts_c1024 (score code 8090b8a0)
+2026-12-17T01:11:51Z jobs_am: EVENT HEAD END rep0 40k on GPU 3: [ 15000] loss=0.1629  lr=3.57e-08  5.37 steps/s  ETA 0.0h
+2026-12-17T01:11:53Z jobs_am: GPU 3: score rep0 40k ts (score code 8090b8a0)
+2026-12-17T01:11:53Z jobs_am: the puller of the scores of rep0 40k (score code 8090b8a0)
+2026-12-17T01:16:27Z jobs_am: EVENT HEAD END rep1c 40k on GPU 1: [ 15000] loss=0.1627  lr=3.57e-08  5.23 steps/s  ETA 0.0h
+2026-12-17T01:16:29Z jobs_am: GPU 1: score rep0 40k ts_c8192 (score code 8090b8a0)
+2026-12-17T01:16:32Z jobs_am: the puller of the scores of rep1c 40k (score code 8090b8a0)
+2026-12-17T01:17:37Z jobs_am: GPU 2: score l8 rep1c 10k ts_c1024: ok
+2026-12-17T01:17:39Z jobs_am: GPU 2: score rep0 40k ts_c1024 (score code 8090b8a0)
+2026-12-17T01:24:21Z jobs_am: GPU 1: score rep0 40k ts_c8192: ok
+2026-12-17T01:24:23Z jobs_am: GPU 1: score rep1c 40k ts (score code 8090b8a0)
+2026-12-17T01:25:32Z jobs_am: GPU 2: score rep0 40k ts_c1024: ok
+2026-12-17T01:25:34Z jobs_am: GPU 2: score rep1c 40k ts_c8192 (score code 8090b8a0)
+2026-12-17T01:28:59Z jobs_am: GPU 3: score rep0 40k ts: ok
+2026-12-17T01:29:01Z jobs_am: GPU 3: score rep1c 40k ts_c1024 (score code 8090b8a0)
+2026-12-17T01:34:36Z jobs_am: GPU 2: score rep1c 40k ts_c8192: ok
+2026-12-17T01:34:46Z jobs_am: timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k 20k on GPU 2: timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k_20k.pth md5 e6051e51a7677f61ccb433f87aaab866 = its S3 ETag
+2026-12-17T01:37:05Z jobs_am: EVENT HEAD START l8 rep1c 20k on cf-513am GPU 2: 15000 steps of 256 windows of 8192 values; rate near step 300: 7.60 steps/s (steps 272 to 500 of the CSV, 30 s);peak GPU memory to step 500: 10808 of 32607 MiB; to now (759 steps): 11048 MiB; GPU use mean 62.3 % to step 500
+2026-12-17T01:37:09Z jobs_am: GPU 3: score rep1c 40k ts_c1024: ok
+2026-12-17T01:37:15Z jobs_am: timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k 40k on GPU 3: timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k_40k.pth md5 8fa65d38d9970e86e601bd57e22cf849 = its S3 ETag
+2026-12-17T01:39:02Z jobs_am: EVENT HEAD START l8 rep1c 40k on cf-513am GPU 3: 15000 steps of 256 windows of 8192 values; rate near step 300: 22.90 steps/s (steps 271 to 500 of the CSV, 10 s);peak GPU memory to step 500: 6308 of 32607 MiB; to now (1000 steps): 6408 MiB; GPU use mean 42.4 % to step 500
+2026-12-17T01:41:54Z jobs_am: GPU 1: score rep1c 40k ts: ok
+2026-12-17T01:42:00Z jobs_am: timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k 60k on GPU 1: timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k_60k.pth md5 1d189ebf2a4784349038f3e64ef62c60 = its S3 ETag
+2026-12-17T01:45:22Z jobs_am: EVENT HEAD START rep0 60k on cf-513am GPU 1: 15000 steps of 256 windows of 32768 values; rate near step 300: 5.67 steps/s (steps 273 to 500 of the CSV, 40 s);peak GPU memory to step 500: 15418 of 32607 MiB; to now (759 steps): 15418 MiB; GPU use mean 70.4 % to step 500
+2026-12-17T01:54:17Z jobs_am: EVENT HEAD END l8 rep1c 40k on GPU 3: [ 15000] loss=0.1571  lr=3.57e-08  15.91 steps/s  ETA 0.0h
+2026-12-17T01:54:18Z jobs_am: GPU 3: score l8 rep1c 40k ts (score code 8090b8a0)
+2026-12-17T01:54:18Z jobs_am: the puller of the scores of l8 rep1c 40k (score code 8090b8a0)
+2026-12-17T02:03:46Z jobs_am: GPU 3: score l8 rep1c 40k ts: ok
+2026-12-17T02:03:48Z jobs_am: GPU 3: score l8 rep1c 40k ts_c1024 (score code 8090b8a0)
+2026-12-17T02:04:57Z jobs_am: EVENT HEAD END l8 rep1c 20k on GPU 2: [ 15000] loss=0.1664  lr=3.57e-08  8.47 steps/s  ETA 0.0h
+2026-12-17T02:04:58Z jobs_am: GPU 2: score l8 rep1c 20k ts (score code 8090b8a0)
+2026-12-17T02:05:00Z jobs_am: the puller of the scores of l8 rep1c 20k (score code 8090b8a0)
+2026-12-17T02:13:05Z jobs_am: GPU 3: score l8 rep1c 40k ts_c1024: ok
+2026-12-17T02:13:06Z jobs_am: GPU 3: score l8 rep1c 20k ts_c1024 (score code 8090b8a0)
+2026-12-17T02:16:30Z jobs_am: GPU 2: score l8 rep1c 20k ts: ok
+2026-12-17T02:16:35Z jobs_am: timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k 60k on GPU 2: timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k_60k.pth md5 206e3b330f0da66b340ce6e57ae46e57 = its S3 ETag
+2026-12-17T02:19:58Z jobs_am: EVENT HEAD START rep1c 60k on cf-513am GPU 2: 15000 steps of 256 windows of 32768 values; rate near step 300: 5.72 steps/s (steps 271 to 500 of the CSV, 40 s);peak GPU memory to step 500: 15418 of 32607 MiB; to now (759 steps): 15418 MiB; GPU use mean 68.7 % to step 500
+2026-12-17T02:22:41Z jobs_am: GPU 3: score l8 rep1c 20k ts_c1024: ok
+2026-12-17T02:22:49Z jobs_am: timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k 60k on GPU 3: timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k_60k.pth md5 d0495044fc4477cb5643b55b1d420863 = its S3 ETag
+2026-12-17T02:24:43Z jobs_am: EVENT HEAD START l8 rep1c 60k on cf-513am GPU 3: 15000 steps of 256 windows of 8192 values; rate near step 300: 15.20 steps/s (steps 272 to 500 of the CSV, 15 s);peak GPU memory to step 500: 6308 of 32607 MiB; to now (1000 steps): 6408 MiB; GPU use mean 41.7 % to step 500
+2026-12-17T02:31:40Z jobs_am: EVENT HEAD END rep0 60k on GPU 1: [ 15000] loss=0.1626  lr=3.57e-08  5.20 steps/s  ETA 0.0h
+2026-12-17T02:31:43Z jobs_am: GPU 1: score rep0 60k ts (score code 8090b8a0)
+2026-12-17T02:31:55Z jobs_am: the puller of the scores of rep0 60k (score code 8090b8a0)
+2026-12-17T02:39:21Z jobs_am: EVENT HEAD END l8 rep1c 60k on GPU 3: [ 15000] loss=0.1553  lr=3.57e-08  15.85 steps/s  ETA 0.0h
+2026-12-17T02:39:24Z jobs_am: GPU 3: score rep0 60k ts_c8192 (score code 8090b8a0)
+2026-12-17T02:39:24Z jobs_am: the puller of the scores of l8 rep1c 60k (score code 8090b8a0)
+2026-12-17T02:47:34Z jobs_am: GPU 3: score rep0 60k ts_c8192: ok
+2026-12-17T02:47:36Z jobs_am: GPU 3: score rep0 60k ts_c1024 (score code 8090b8a0)
+2026-12-17T02:48:40Z jobs_am: GPU 1: score rep0 60k ts: ok
+2026-12-17T02:48:42Z jobs_am: GPU 1: score l8 rep1c 60k ts (score code 8090b8a0)
+2026-12-17T02:55:41Z jobs_am: GPU 3: score rep0 60k ts_c1024: ok
+2026-12-17T02:55:43Z jobs_am: GPU 3: score l8 rep1c 60k ts_c1024 (score code 8090b8a0)
+2026-12-17T02:57:55Z jobs_am: GPU 1: score l8 rep1c 60k ts: ok
+2026-12-17T02:58:00Z jobs_am: timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k 40k on GPU 1: timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k_40k.pth md5 0839a2350693e84ba515c2010bcc498d = its S3 ETag
+2026-12-17T03:00:19Z jobs_am: EVENT HEAD START l8 rep1c 40k on cf-513am GPU 1: 15000 steps of 256 windows of 8192 values; rate near step 300: 7.60 steps/s (steps 272 to 500 of the CSV, 30 s);peak GPU memory to step 500: 10808 of 32607 MiB; to now (759 steps): 11048 MiB; GPU use mean 61.9 % to step 500
+2026-12-17T03:05:09Z jobs_am: EVENT HEAD END rep1c 60k on GPU 2: [ 15000] loss=0.1608  lr=3.57e-08  5.33 steps/s  ETA 0.0h
+2026-12-17T03:05:11Z jobs_am: GPU 2: score rep1c 60k ts (score code 8090b8a0)
+2026-12-17T03:05:13Z jobs_am: GPU 3: score l8 rep1c 60k ts_c1024: ok
+2026-12-17T03:05:15Z jobs_am: GPU 3: score rep1c 60k ts_c8192 (score code 8090b8a0)
+2026-12-17T03:05:15Z jobs_am: the puller of the scores of rep1c 60k (score code 8090b8a0)
+2026-12-17T03:13:17Z jobs_am: GPU 3: score rep1c 60k ts_c8192: ok
+2026-12-17T03:13:19Z jobs_am: GPU 3: score rep1c 60k ts_c1024 (score code 8090b8a0)
+2026-12-17T03:21:21Z jobs_am: GPU 3: score rep1c 60k ts_c1024: ok
+2026-12-17T03:21:26Z jobs_am: timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k 80k on GPU 3: timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k_80k.pth md5 6c8221d74be64a28b6fd40d79afdc8d3 = its S3 ETag
+2026-12-17T03:22:35Z jobs_am: GPU 2: score rep1c 60k ts: ok
+2026-12-17T03:22:40Z jobs_am: timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k 80k on GPU 2: timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k_80k.pth md5 0f6d5e26e8b91f74f39ff74de62b5a97 = its S3 ETag
+2026-12-17T03:24:48Z jobs_am: EVENT HEAD START rep0 80k on cf-513am GPU 3: 15000 steps of 256 windows of 32768 values; rate near step 300: 5.07 steps/s (steps 272 to 500 of the CSV, 45 s);peak GPU memory to step 500: 15418 of 32607 MiB; to now (759 steps): 15418 MiB; GPU use mean 70.4 % to step 500
+2026-12-17T03:26:03Z jobs_am: EVENT HEAD START rep1c 80k on cf-513am GPU 2: 15000 steps of 256 windows of 32768 values; rate near step 300: 5.07 steps/s (steps 272 to 500 of the CSV, 45 s);peak GPU memory to step 500: 15418 of 32607 MiB; to now (759 steps): 15418 MiB; GPU use mean 70.8 % to step 500
+2026-12-17T03:29:56Z jobs_am: EVENT HEAD END l8 rep1c 40k on GPU 1: [ 15000] loss=0.1630  lr=3.57e-08  8.23 steps/s  ETA 0.0h
+2026-12-17T03:29:58Z jobs_am: GPU 1: score l8 rep1c 40k ts (score code 8090b8a0)
+2026-12-17T03:30:05Z jobs_am: the puller of the scores of l8 rep1c 40k (score code 8090b8a0)
+2026-12-17T03:41:48Z jobs_am: GPU 1: score l8 rep1c 40k ts: ok
+2026-12-17T03:41:50Z jobs_am: GPU 1: score l8 rep1c 40k ts_c1024 (score code 8090b8a0)
+2026-12-17T03:51:15Z jobs_am: GPU 1: score l8 rep1c 40k ts_c1024: ok
+2026-12-17T03:51:20Z jobs_am: timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k 80k on GPU 1: timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k_80k.pth md5 547b0468be56f0d340b1d7c69669905f = its S3 ETag
+2026-12-17T03:53:08Z jobs_am: EVENT HEAD START l8 rep1c 80k on cf-513am GPU 1: 15000 steps of 256 windows of 8192 values; rate near step 300: 22.80 steps/s (steps 272 to 500 of the CSV, 10 s);peak GPU memory to step 500: 6308 of 32607 MiB; to now (1000 steps): 6408 MiB; GPU use mean 42.4 % to step 500
+2026-12-17T04:08:19Z jobs_am: EVENT HEAD END l8 rep1c 80k on GPU 1: [ 15000] loss=0.1527  lr=3.57e-08  15.63 steps/s  ETA 0.0h
+2026-12-17T04:08:21Z jobs_am: GPU 1: score l8 rep1c 80k ts (score code 8090b8a0)
+2026-12-17T04:08:28Z jobs_am: the puller of the scores of l8 rep1c 80k (score code 8090b8a0)
+2026-12-17T04:09:39Z jobs_am: EVENT HEAD END rep0 80k on GPU 3: [ 15000] loss=0.1576  lr=3.57e-08  5.37 steps/s  ETA 0.0h
+2026-12-17T04:09:41Z jobs_am: GPU 3: score rep0 80k ts (score code 8090b8a0)
+2026-12-17T04:09:41Z jobs_am: the puller of the scores of rep0 80k (score code 8090b8a0)
+2026-12-17T04:10:48Z jobs_am: EVENT HEAD END rep1c 80k on GPU 2: [ 15000] loss=0.1585  lr=3.57e-08  5.33 steps/s  ETA 0.0h
+2026-12-17T04:10:50Z jobs_am: GPU 2: score rep0 80k ts_c8192 (score code 8090b8a0)
+2026-12-17T04:10:52Z jobs_am: the puller of the scores of rep1c 80k (score code 8090b8a0)
+2026-12-17T04:17:32Z jobs_am: GPU 1: score l8 rep1c 80k ts: ok
+2026-12-17T04:17:34Z jobs_am: GPU 1: score rep0 80k ts_c1024 (score code 8090b8a0)
+2026-12-17T04:18:43Z jobs_am: GPU 2: score rep0 80k ts_c8192: ok
+2026-12-17T04:18:45Z jobs_am: GPU 2: score rep1c 80k ts (score code 8090b8a0)
+2026-12-17T04:25:27Z jobs_am: GPU 1: score rep0 80k ts_c1024: ok
+2026-12-17T04:25:29Z jobs_am: GPU 1: score rep1c 80k ts_c8192 (score code 8090b8a0)
+2026-12-17T04:26:39Z jobs_am: GPU 3: score rep0 80k ts: ok
+2026-12-17T04:26:42Z jobs_am: GPU 3: score rep1c 80k ts_c1024 (score code 8090b8a0)
+2026-12-17T04:33:21Z jobs_am: GPU 1: score rep1c 80k ts_c8192: ok
+2026-12-17T04:33:23Z jobs_am: GPU 1: score l8 rep1c 80k ts_c1024 (score code 8090b8a0)
+2026-12-17T04:34:34Z jobs_am: GPU 3: score rep1c 80k ts_c1024: ok
+2026-12-17T04:34:37Z jobs_am: GPU 3: score 8k rep0 80k ts_c1024 (score code 8090b8a0)
+2026-12-17T04:34:37Z jobs_am: the puller of the re-score of 8k rep0 80k ts_c1024 (score code 8090b8a0)
+2026-12-17T04:35:42Z jobs_am: GPU 2: score rep1c 80k ts: ok
+2026-12-17T04:35:44Z jobs_am: GPU 2: score 8k rep1c 80k ts (score code 8090b8a0)
+2026-12-17T04:35:44Z jobs_am: the puller of the re-score of 8k rep1c 80k ts (score code 8090b8a0)
+2026-12-17T04:36:22Z jobs_am: STOPPED by the runner to add the re-scores of the 10k-60k stops of the 2 8k EMA-ramp runs (the order of the orchestrator of about 04:28 UTC): the new start gets BUSY_INIT of the 3 scores
+2026-12-17T04:36:24Z jobs_am: state from the box: heads done timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:40 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:40 timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k:20 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:80 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:60 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:60 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:20 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:80 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:80 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:10 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:40 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:20 timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k:40 timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k:10 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:20 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:10 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:60 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10; scores done or running timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:10:ts_c1024 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:80:ts_c8192 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:60:ts_c1024 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10:ours_c8192 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10:ts_c8192 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:60:ts_c1024 timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k:40:ts timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k:10:ts_c1024 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:10:ts_c1024 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:10:ts timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:80:ts_c1024 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:20:ts_c8192 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:80:ts timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:20:ts timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:40:ts_c1024 timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k:80:ts_c1024 timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k:80:ts timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:40:ts_c8192 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:10:ts_c8192 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:40:ts_c8192 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:10:ts timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:60:ts_c8192 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:40:ts timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:40:ts timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k:40:ts_c1024 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:40:ts timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:60:ts timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:20:ts_c1024 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:80:ts_c1024 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:80:ts timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k:10:ts timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:60:ts_c1024 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:80:ts timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:80:ts_c1024 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10:ts timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:60:ts timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:20:ts timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:20:ts_c8192 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:40:ts_c1024 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:20:ts timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10:ts_c1024 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:80:ts_c8192 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:20:ts_c1024 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:40:ts_c1024 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:60:ts_c8192 timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k:20:ts_c1024 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:20:ts_c1024 timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k:80:ts timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:60:ts timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k:20:ts timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:10:ours_c8192; score pullers started timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:40 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:40 timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k:20 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:80 timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k:80:ts_c1024 timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k:80:ts timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:60 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:60 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:20 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:80 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:80 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:10 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:40 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:20 timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k:40 timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k:10 timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:20 timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k:10 timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:60 timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k:80:ts timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k:10
+2026-12-17T04:36:24Z jobs_am: start: runs timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k; priority ; extra ; re-scores timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k:80 timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k:80 timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k:10 timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k:10 timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k:20 timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k:20 timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k:40 timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k:40 timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k:60 timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k:60; score code 8090b8a0; head queue timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k:60 timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k:80; busy at the start: score:timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k:80:ts_c1024:8090b8a0 score:timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k:80:ts:8090b8a0 score:timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k:80:ts_c1024:8090b8a0
+2026-12-17T04:42:04Z jobs_am: GPU 1: score l8 rep1c 80k ts_c1024: ok
+2026-12-17T04:42:11Z jobs_am: timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k 60k on GPU 1: timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k_60k.pth md5 f4f0bee20dfc29cb152ec5f146175209 = its S3 ETag
+2026-12-17T04:43:25Z jobs_am: GPU 3: score 8k rep0 80k ts_c1024: ok
+2026-12-17T04:43:27Z jobs_am: GPU 3: score 8k rep0 10k ts (score code 8090b8a0)
+2026-12-17T04:43:27Z jobs_am: the puller of the re-score of 8k rep0 10k ts (score code 8090b8a0)
+2026-12-17T04:44:30Z jobs_am: EVENT HEAD START l8 rep1c 60k on cf-513am GPU 1: 15000 steps of 256 windows of 8192 values; rate near step 300: 7.63 steps/s (steps 271 to 500 of the CSV, 30 s);peak GPU memory to step 500: 10808 of 32607 MiB; to now (759 steps): 11048 MiB; GPU use mean 62.1 % to step 500
+2026-12-17T04:45:43Z jobs_am: GPU 2: score 8k rep1c 80k ts: ok
+2026-12-17T04:45:47Z jobs_am: GPU 2: score 8k rep1c 10k ts (score code 8090b8a0)
+2026-12-17T04:45:47Z jobs_am: the puller of the re-score of 8k rep1c 10k ts (score code 8090b8a0)
+2026-12-17T04:53:56Z jobs_am: GPU 3: score 8k rep0 10k ts: ok
+2026-12-17T04:53:58Z jobs_am: GPU 3: score 8k rep0 20k ts (score code 8090b8a0)
+2026-12-17T04:53:58Z jobs_am: the puller of the re-score of 8k rep0 20k ts (score code 8090b8a0)
+2026-12-17T04:56:13Z jobs_am: GPU 2: score 8k rep1c 10k ts: ok
+2026-12-17T04:56:15Z jobs_am: GPU 2: score 8k rep1c 20k ts (score code 8090b8a0)
+2026-12-17T04:56:15Z jobs_am: the puller of the re-score of 8k rep1c 20k ts (score code 8090b8a0)
+2026-12-17T05:04:19Z jobs_am: GPU 3: score 8k rep0 20k ts: ok
+2026-12-17T05:04:21Z jobs_am: GPU 3: score 8k rep0 40k ts (score code 8090b8a0)
+2026-12-17T05:04:21Z jobs_am: the puller of the re-score of 8k rep0 40k ts (score code 8090b8a0)
+2026-12-17T05:06:37Z jobs_am: GPU 2: score 8k rep1c 20k ts: ok
+2026-12-17T05:06:39Z jobs_am: GPU 2: score 8k rep1c 40k ts (score code 8090b8a0)
+2026-12-17T05:06:39Z jobs_am: the puller of the re-score of 8k rep1c 40k ts (score code 8090b8a0)
+2026-12-17T05:13:31Z jobs_am: EVENT HEAD END l8 rep1c 60k on GPU 1: [ 15000] loss=0.1608  lr=3.57e-08  8.26 steps/s  ETA 0.0h
+2026-12-17T05:13:33Z jobs_am: GPU 1: score l8 rep1c 60k ts (score code 8090b8a0)
+2026-12-17T05:13:36Z jobs_am: the puller of the scores of l8 rep1c 60k (score code 8090b8a0)
+2026-12-17T05:14:43Z jobs_am: GPU 3: score 8k rep0 40k ts: ok
+2026-12-17T05:14:45Z jobs_am: GPU 3: score l8 rep1c 60k ts_c1024 (score code 8090b8a0)
+2026-12-17T05:16:58Z jobs_am: GPU 2: score 8k rep1c 40k ts: ok
+2026-12-17T05:17:00Z jobs_am: GPU 2: score 8k rep0 60k ts (score code 8090b8a0)
+2026-12-17T05:17:00Z jobs_am: the puller of the re-score of 8k rep0 60k ts (score code 8090b8a0)
+2026-12-17T05:23:46Z jobs_am: GPU 3: score l8 rep1c 60k ts_c1024: ok
+2026-12-17T05:23:48Z jobs_am: GPU 3: score 8k rep1c 60k ts (score code 8090b8a0)
+2026-12-17T05:23:48Z jobs_am: the puller of the re-score of 8k rep1c 60k ts (score code 8090b8a0)
+2026-12-17T05:25:58Z jobs_am: GPU 1: score l8 rep1c 60k ts: ok
+2026-12-17T05:26:00Z jobs_am: GPU 1: score 8k rep1c 80k ts_c1024 (score code 8090b8a0)
+2026-12-17T05:26:00Z jobs_am: the puller of the re-score of 8k rep1c 80k ts_c1024 (score code 8090b8a0)
+2026-12-17T05:27:09Z jobs_am: GPU 2: score 8k rep0 60k ts: ok
+2026-12-17T05:27:11Z jobs_am: GPU 2: score 8k rep0 10k ts_c1024 (score code 8090b8a0)
+2026-12-17T05:27:11Z jobs_am: the puller of the re-score of 8k rep0 10k ts_c1024 (score code 8090b8a0)
+2026-12-17T05:33:56Z jobs_am: GPU 3: score 8k rep1c 60k ts: ok
+2026-12-17T05:33:58Z jobs_am: GPU 3: score 8k rep1c 10k ts_c1024 (score code 8090b8a0)
+2026-12-17T05:33:58Z jobs_am: the puller of the re-score of 8k rep1c 10k ts_c1024 (score code 8090b8a0)
+2026-12-17T05:35:02Z jobs_am: GPU 1: score 8k rep1c 80k ts_c1024: ok
+2026-12-17T05:35:04Z jobs_am: GPU 1: score 8k rep0 20k ts_c1024 (score code 8090b8a0)
+2026-12-17T05:35:04Z jobs_am: the puller of the re-score of 8k rep0 20k ts_c1024 (score code 8090b8a0)
+2026-12-17T05:35:06Z jobs_am: GPU 2: score 8k rep0 10k ts_c1024: ok
+2026-12-17T05:35:07Z jobs_am: GPU 2: score 8k rep1c 20k ts_c1024 (score code 8090b8a0)
+2026-12-17T05:35:07Z jobs_am: the puller of the re-score of 8k rep1c 20k ts_c1024 (score code 8090b8a0)
+2026-12-17T05:41:53Z jobs_am: GPU 3: score 8k rep1c 10k ts_c1024: ok
+2026-12-17T05:41:55Z jobs_am: GPU 3: score 8k rep0 40k ts_c1024 (score code 8090b8a0)
+2026-12-17T05:41:55Z jobs_am: the puller of the re-score of 8k rep0 40k ts_c1024 (score code 8090b8a0)
+2026-12-17T05:42:59Z jobs_am: GPU 1: score 8k rep0 20k ts_c1024: ok
+2026-12-17T05:43:00Z jobs_am: GPU 1: score 8k rep1c 40k ts_c1024 (score code 8090b8a0)
+2026-12-17T05:43:00Z jobs_am: the puller of the re-score of 8k rep1c 40k ts_c1024 (score code 8090b8a0)
+2026-12-17T05:44:09Z jobs_am: GPU 2: score 8k rep1c 20k ts_c1024: ok
+2026-12-17T05:44:11Z jobs_am: GPU 2: score 8k rep0 60k ts_c1024 (score code 8090b8a0)
+2026-12-17T05:44:11Z jobs_am: the puller of the re-score of 8k rep0 60k ts_c1024 (score code 8090b8a0)
+2026-12-17T05:49:48Z jobs_am: GPU 3: score 8k rep0 40k ts_c1024: ok
+2026-12-17T05:49:50Z jobs_am: GPU 3: score 8k rep1c 60k ts_c1024 (score code 8090b8a0)
+2026-12-17T05:49:50Z jobs_am: the puller of the re-score of 8k rep1c 60k ts_c1024 (score code 8090b8a0)
+2026-12-17T05:50:54Z jobs_am: GPU 1: score 8k rep1c 40k ts_c1024: ok
+2026-12-17T05:53:06Z jobs_am: GPU 2: score 8k rep0 60k ts_c1024: ok
+2026-12-17T05:58:27Z jobs_am: GPU 3: score 8k rep1c 60k ts_c1024: ok
+2026-12-17T06:21:12Z jobs_am: timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k 80k on GPU 0: timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k_80k.pth md5 3c1f85a2f3cce79a51ec7a867eb86cd8 = its S3 ETag
+2026-12-17T06:23:31Z jobs_am: EVENT HEAD START l8 rep1c 80k on cf-513am GPU 0: 15000 steps of 256 windows of 8192 values; rate near step 300: 7.60 steps/s (steps 272 to 500 of the CSV, 30 s);peak GPU memory to step 500: 10808 of 32607 MiB; to now (759 steps): 11048 MiB; GPU use mean 62.7 % to step 500
+2026-12-17T06:52:22Z jobs_am: EVENT HEAD END l8 rep1c 80k on GPU 0: [ 15000] loss=0.1582  lr=3.57e-08  8.37 steps/s  ETA 0.0h
+2026-12-17T06:52:23Z jobs_am: GPU 0: score l8 rep1c 80k ts (score code 8090b8a0)
+2026-12-17T06:52:25Z jobs_am: GPU 1: score l8 rep1c 80k ts_c1024 (score code 8090b8a0)
+2026-12-17T06:52:25Z jobs_am: the puller of the scores of l8 rep1c 80k (score code 8090b8a0)
+2026-12-17T07:00:54Z jobs_am: GPU 1: score l8 rep1c 80k ts_c1024: ok
+2026-12-17T07:04:00Z jobs_am: GPU 0: score l8 rep1c 80k ts: ok
+2026-12-17T07:05:00Z jobs_am: end: all heads and scores done
+2026-12-17T07:05:00Z jobs_am: EVENT JOBS END cf-513am: all heads and scores of the runs ended

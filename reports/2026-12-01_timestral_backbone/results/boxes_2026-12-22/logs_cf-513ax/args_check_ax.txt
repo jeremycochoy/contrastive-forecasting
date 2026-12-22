@@ -1,0 +1,20 @@
+row 0 (--seed 2): PASS: run_name; seed: 1 -> 2
+row 1 (--arma-ratio 0): PASS: arma_ratio: 0.03125 -> 0.0; run_name
+row 2 (--crossfade-ratio 0): PASS: crossfade_ratio: 0.078125 -> 0.0; run_name
+row 3 (--mixup-p 0): PASS: mixup_p: 0.3 -> 0.0; run_name
+row 4 (--norm ewma): PASS: norm: timestral -> ewma; run_name
+row 6 (--patch-embedding gru): PASS: patch_embedding: timestral -> gru; run_name
+row 8 (--conv-kernel 0): PASS: conv_kernel: 3 -> 0; run_name
+row 9 (--dropkey 0.1): PASS: dropkey: 0.0 -> 0.1; run_name
+row 10 (--dropout 0.1): PASS: compile: True -> False (derived); dropout: 0.0 -> 0.1; run_name
+row 11 (--ema-tau 0): PASS: ema_tau: 0.99995 -> 0.0; run_name
+row 12 (--sigreg-e 0): PASS: run_name; sigreg_e: 1.0 -> 0.0
+row 13 (--sigreg-h 0): PASS: run_name; sigreg_h: 1.0 -> 0.0
+row 16 (--ema-tau 0 --rep-weight 0 -rep-positive): PASS: ema_tau: 0.99995 -> 0.0; rep_positive: constant -> pair (derived); rep_weight: 1.0 -> 0.0; run_name
+row 17 (--sigreg-e 0 --sigreg-h 0): PASS: run_name; sigreg_e: 1.0 -> 0.0; sigreg_h: 1.0 -> 0.0
+row 18 (--ema-schedule constant): PASS: ema_schedule: ramp -> constant; run_name
+row C4 (--latent-sphere false): PASS: latent_sphere: true -> false; run_name
+row C5 (--ema-tau 0): PASS: ema_tau: 0.99995 -> 0.0; run_name
+row C6 (--sigreg-e 0 --sigreg-h 0): PASS: run_name; sigreg_e: 0.025 -> 0.0; sigreg_h: 0.25 -> 0.0
+row C7 (--ema-schedule constant): PASS: ema_schedule: ramp -> constant; run_name
+args_check_ax: PASS: 0 rows fail

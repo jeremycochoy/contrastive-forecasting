@@ -1,0 +1,9 @@
+== /home/jupyter/cf_runs/cf-513/box_train/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: follow_heads.sh head_lookahead.py oom_guard.sh run.env run.sh score.env score_one.sh stop_at.sh stop_next_save.sh supervise.sh train_lookahead.py
+== the FLAGS check: the box FLAGS against the elisa run (/home/jupyter/cf_runs/cf-513/elisa_train/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/run.env)
+--data-root: ref run (absent), new run /workspace/gift: allowed
+25 flags equal; PASS: the differences are only in --data-root, --run-name
+== the code: the box snapshot code_f2c21236 against the elisa snapshot of the run (elisa_code/code_f2c21236), each file but caches
+Only in /home/jupyter/cf_runs/cf-513/elisa_code/code_f2c21236: .git
+Only in /home/jupyter/cf_runs/cf-513/elisa_code/code_f2c21236: paper
+the files differ (above)
+== make_run_s64_ar: end

@@ -1,0 +1,16 @@
+2026-12-22T12:33:01Z runner box_ax start (run_ablation_brief.md)
+2026-12-22T12:33:13Z setup_ax.sh started (setsid)
+2026-12-22T12:33:34Z copy_gift.sh started on cf-513ax (setsid, /workspace/logs/copy_gift.log, token of the other account: experiments/hf_token.txt)
+2026-12-22T12:36:16Z code_f2c21236 copied (copy_code_tar.sh): 2026-12-22T12:36:16Z md5 of the tree: elisa 867b110165b564c0f8679e4cef118c78 box 867b110165b564c0f8679e4cef118c78 MATCH
+2026-12-22T12:36:28Z gpu_tests_ax.sh f2c21236 started (8 GPUs)
+2026-12-22T12:36:35Z ready_ax.sh started (waits for the copy end)
+2026-12-22T12:37:11Z Tonk: machine cf-513ax (setup) and 8 GPU bookings (30,000 MiB): tonk_bookings.txt
+2026-12-22T12:37:35Z credit_watch_ax.sh started (each 10 min, event under 40 USD)
+2026-12-22T12:43:38Z smoke_ax.sh started (waits for READY and the GPU tests)
+2026-12-22T12:48:37Z jobs_ax.sh started (waits for READY and SMOKE_DONE)
+2026-12-22T12:57:11Z copy: the Xet copy (130-150 MB/s from 12:50) stopped by PID (4389 4446 4447 4449) at 364 GB; copy_gift_http.sh of cf-513az (HF_HUB_DISABLE_XET=1, 16 workers) started; old log /workspace/logs/copy_gift_xet.log
+2026-12-22T13:35:09Z start_ax.sh row 3 GPU 3 again (the first start aborted: no ssh answer at the code check, 8 starts at one time)
+2026-12-22T13:35:39Z start_ax.sh row 4 GPU 4 again (the first start aborted: no ssh answer at the code check, 8 starts at one time)
+2026-12-22T13:36:09Z start_ax.sh row 8 GPU 5 again (the first start aborted: no ssh answer at the code check, 8 starts at one time)
+2026-12-22T13:36:39Z start_ax.sh row 11 GPU 7 again (the first start aborted: no ssh answer at the code check, 8 starts at one time)
+2026-12-22T13:37:37Z jobs_ax.sh v2 restarted with BUSY_INIT (8 trainers); HOLD_gpu3/4/5/7 removed

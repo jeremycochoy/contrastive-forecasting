@@ -1,0 +1,12 @@
+2026-12-17T00:56:27Z start: the 10k stop of timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k from cf-513am, a poll each 240 s, score labels 'ts ts_c1024'
+2026-12-17T00:56:59Z timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k: timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k_10k_resblock_final.pth: in S3, ETag eea9dd6f482b1c71510819f68d03f747 = the box file
+2026-12-17T00:57:06Z timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k: timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k_10k_resblock_final_optimizer.pth: in S3, ETag 5d1e40efce2f1ca9339bcd6e9818678d = the box file
+2026-12-17T00:57:06Z poll: head final and its optimizer file in S3: yes, scores of 10k on elisa: 0 of 2, [ 15000] loss=0.1721  lr=3.57e-08  8.45 steps/s  ETA 0.0h
+2026-12-17T01:01:21Z poll: head final and its optimizer file in S3: yes, scores of 10k on elisa: 0 of 2, [ 15000] loss=0.1721  lr=3.57e-08  8.45 steps/s  ETA 0.0h
+2026-12-17T01:05:36Z poll: head final and its optimizer file in S3: yes, scores of 10k on elisa: 0 of 2, [ 15000] loss=0.1721  lr=3.57e-08  8.45 steps/s  ETA 0.0h
+2026-12-17T01:09:55Z 2026-12-17T01:09:55Z 10k ts: the results file on cf-513am has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-17T01:09:55Z poll: head final and its optimizer file in S3: yes, scores of 10k on elisa: 1 of 2, [ 15000] loss=0.1721  lr=3.57e-08  8.45 steps/s  ETA 0.0h
+2026-12-17T01:14:10Z poll: head final and its optimizer file in S3: yes, scores of 10k on elisa: 1 of 2, [ 15000] loss=0.1721  lr=3.57e-08  8.45 steps/s  ETA 0.0h
+2026-12-17T01:18:29Z 2026-12-17T01:18:29Z 10k ts_c1024: the results file on cf-513am has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-17T01:18:29Z poll: head final and its optimizer file in S3: yes, scores of 10k on elisa: 2 of 2, [ 15000] loss=0.1721  lr=3.57e-08  8.45 steps/s  ETA 0.0h
+2026-12-17T01:18:29Z end: the stop is complete

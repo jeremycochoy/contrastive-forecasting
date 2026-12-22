@@ -1,0 +1,24 @@
+2026-12-21T14:21:26Z fast_end_copy timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: start: wait for the 80k optimizer file on the box
+ssh: connect to host 71.185.123.229 port 40696: Connection timed out
+ssh: connect to host 71.185.123.229 port 40696: No route to host
+ssh: connect to host 71.185.123.229 port 40696: No route to host
+ssh: connect to host 71.185.123.229 port 40696: No route to host
+ssh: connect to host 71.185.123.229 port 40696: Connection timed out
+ssh: connect to host 71.185.123.229 port 40696: No route to host
+ssh: connect to host 71.185.123.229 port 40696: No route to host
+ssh: connect to host 71.185.123.229 port 40696: No route to host
+Connection to 71.185.123.229 closed by remote host.
+ssh: connect to host 71.185.123.229 port 40696: No route to host
+ssh: connect to host 71.185.123.229 port 40696: No route to host
+ssh: connect to host 71.185.123.229 port 40696: No route to host
+ssh: connect to host 71.185.123.229 port 40696: No route to host
+ssh: connect to host 71.185.123.229 port 40696: Connection timed out
+ssh: connect to host 71.185.123.229 port 40696: No route to host
+ssh: connect to host 71.185.123.229 port 40696: No route to host
+2026-12-21T20:23:01Z fast_end_copy timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: the 80k pair is on the box
+2026-12-21T20:23:11Z timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k.pth: in S3, ETag cfe09dab387a7b2a882c7d3a3bf99178 = the box file
+2026-12-21T20:23:20Z timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k_optimizer.pth: in S3, ETag 354db568d90b12f8971b6cc9ff4fefd8 = the box file
+2026-12-21T20:23:20Z timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_75k_optimizer.pth']
+2026-12-21T20:23:30Z timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_final.pth: in S3, ETag fa4457a44492125dfaf1682bc6f17403 = the box file
+2026-12-21T20:24:06Z timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_final_optimizer.pth: in S3, ETag 9892907484ec621841000bc687ee6141 = the box file
+2026-12-21T20:24:07Z fast_end_copy timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: the 80k pair and the 2 _final files are in S3

@@ -1,0 +1,35 @@
+2026-12-22T12:54:00Z copy: start: hf-xet 1.8.2,huggingface_hub 2.8.0 to /workspace/gift, revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874
+2026-12-22T12:55:00Z copy: 53G in /workspace/gift, 282 MB/s in the last minute, 282 MB/s since the start
+2026-12-22T12:56:00Z copy: 69G in /workspace/gift, 289 MB/s in the last minute, 286 MB/s since the start
+2026-12-22T12:57:00Z copy: 69G in /workspace/gift, 10 MB/s in the last minute, 194 MB/s since the start
+2026-12-22T12:58:00Z copy: 67G in /workspace/gift, 3 MB/s in the last minute, 146 MB/s since the start
+2026-12-22T12:59:00Z copy: 66G in /workspace/gift, 1 MB/s in the last minute, 117 MB/s since the start
+2026-12-22T13:00:00Z copy: 65G in /workspace/gift, 0 MB/s in the last minute, 98 MB/s since the start
+  File "/workspace/hf_venv/lib/python3.11/site-packages/httpx2/_transports/default.py", line 112, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx2.ReadTimeout: The read operation timed out
+2026-12-22T13:00:52Z copy: try 1: hf download rc 1
+2026-12-22T13:01:00Z copy: 65G in /workspace/gift, 0 MB/s in the last minute, 84 MB/s since the start
+2026-12-22T13:02:00Z copy: 67G in /workspace/gift, 21 MB/s in the last minute, 76 MB/s since the start
+2026-12-22T13:03:00Z copy: 83G in /workspace/gift, 289 MB/s in the last minute, 99 MB/s since the start
+2026-12-22T13:04:00Z copy: 99G in /workspace/gift, 285 MB/s in the last minute, 118 MB/s since the start
+2026-12-22T13:05:00Z copy: 114G in /workspace/gift, 283 MB/s in the last minute, 133 MB/s since the start
+2026-12-22T13:06:00Z copy: 130G in /workspace/gift, 286 MB/s in the last minute, 146 MB/s since the start
+2026-12-22T13:07:00Z copy: 146G in /workspace/gift, 283 MB/s in the last minute, 156 MB/s since the start
+2026-12-22T13:08:00Z copy: 161G in /workspace/gift, 286 MB/s in the last minute, 166 MB/s since the start
+2026-12-22T13:09:00Z copy: 177G in /workspace/gift, 277 MB/s in the last minute, 173 MB/s since the start
+2026-12-22T13:10:00Z copy: 192G in /workspace/gift, 277 MB/s in the last minute, 180 MB/s since the start
+2026-12-22T13:11:00Z copy: 206G in /workspace/gift, 244 MB/s in the last minute, 183 MB/s since the start
+2026-12-22T13:12:00Z copy: 207G in /workspace/gift, 32 MB/s in the last minute, 175 MB/s since the start
+2026-12-22T13:13:00Z copy: 208G in /workspace/gift, 5 MB/s in the last minute, 166 MB/s since the start
+2026-12-22T13:14:00Z copy: 208G in /workspace/gift, 0 MB/s in the last minute, 158 MB/s since the start
+2026-12-22T13:15:00Z copy: 208G in /workspace/gift, 0 MB/s in the last minute, 150 MB/s since the start
+2026-12-22T13:16:01Z copy: 208G in /workspace/gift, 0 MB/s in the last minute, 143 MB/s since the start
+2026-12-22T13:17:01Z copy: 208G in /workspace/gift, 1 MB/s in the last minute, 137 MB/s since the start
+2026-12-22T13:18:01Z copy: 211G in /workspace/gift, 50 MB/s in the last minute, 133 MB/s since the start
+2026-12-22T13:19:01Z copy: 213G in /workspace/gift, 46 MB/s in the last minute, 130 MB/s since the start
+2026-12-22T13:20:01Z copy: 220G in /workspace/gift, 131 MB/s in the last minute, 130 MB/s since the start
+2026-12-22T13:21:01Z copy: 223G in /workspace/gift, 57 MB/s in the last minute, 127 MB/s since the start
+Trying to resume download...
+Error while downloading from https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/cmip6_1905/data-00049-of-00096.arrow: The read operation timed out
+Trying to resume download...

@@ -1,0 +1,22 @@
+== /home/jupyter/cf_runs/cf-513/box_train/timestral_w32768_d256h8_tau25_cw20_cov_p16_scratch_emaramp_b64_fb64_d2z80k: follow_heads.sh head_lookahead.py run.env run.sh score.env score_one.sh stop_at.sh stop_next_save.sh supervise.sh train_lookahead.py
+== /home/jupyter/cf_runs/cf-513/box_train/timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_p16_scratch_emaramp_b64_fb64_d2z80k: follow_heads.sh head_lookahead.py run.env run.sh score.env score_one.sh stop_at.sh stop_next_save.sh supervise.sh train_lookahead.py
+== /home/jupyter/cf_runs/cf-513/box_train/timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k: follow_heads.sh head_lookahead.py run.env score.env score_one.sh
+== the FLAGS check 1: blue against run C (timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k)
+--contrastive-weight: ref run (absent), new run 20: allowed
+--loss: ref run (absent), new run contrastive: allowed
+--rep-weight: ref run 0, new run (absent): allowed
+--run-name: ref run timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k, new run timestral_w32768_d256h8_tau25_cw20_cov_p16_scratch_emaramp_b64_fb64_d2z80k: allowed
+--sigreg-e: ref run (absent), new run 0.025: allowed
+--sigreg-h: ref run (absent), new run 0.25: allowed
+--tau: ref run (absent), new run 2.5: allowed
+21 flags equal; PASS: the differences are only in --contrastive-weight, --loss, --rep-weight, --run-name, --sigreg-e, --sigreg-h, --tau
+== the FLAGS check 2: orange against blue
+--forecast-negatives: ref run (absent), new run matched: allowed
+--representation-pair: ref run (absent), new run false: allowed
+--run-name: ref run timestral_w32768_d256h8_tau25_cw20_cov_p16_scratch_emaramp_b64_fb64_d2z80k, new run timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_p16_scratch_emaramp_b64_fb64_d2z80k: allowed
+26 flags equal; PASS: the differences are only in --forecast-negatives, --representation-pair, --run-name
+== run.sh of blue against run.sh of run C
+12a13,14
+> # cf-513ar (run_box_ar_brief.md): the allocator setting of the trainer of [C] + L_rep, for the trainer only.
+> [ -n "${TRAIN_ALLOC_CONF:-}" ] && export PYTORCH_CUDA_ALLOC_CONF=$TRAIN_ALLOC_CONF
+== make_run_ar: end

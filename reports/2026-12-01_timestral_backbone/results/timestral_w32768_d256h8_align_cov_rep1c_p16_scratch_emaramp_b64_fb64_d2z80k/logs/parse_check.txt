@@ -1,0 +1,4 @@
+timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k: encoder 6 + forecaster 6 layers, width 256, heads 8 (head size 32), patch 16, forecast block 64 patches = 1024 values, window 32768, batch 64, rep_weight 0.0, rep_positive pair, data_root /workspace/gift
+  PASS: 6 + 6 layers, width 256, 8 heads of 32, patch 16, forecast block 64
+timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k: encoder 6 + forecaster 6 layers, width 256, heads 8 (head size 32), patch 16, forecast block 64 patches = 1024 values, window 32768, batch 64, rep_weight 1.0, rep_positive constant, data_root None
+  PASS: 6 + 6 layers, width 256, 8 heads of 32, patch 16, forecast block 64

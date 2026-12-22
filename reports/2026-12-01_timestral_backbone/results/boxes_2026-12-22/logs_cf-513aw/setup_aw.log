@@ -1,0 +1,5 @@
+2026-12-22T12:10:30Z setup_aw: start
+2026-12-22T12:10:50Z setup_aw: gcc: 2026-12-22T12:10:38Z gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0; seed: 2026-12-22T12:10:50Z seed end (rc 0)
+2026-12-22T12:11:46Z setup_aw: setup_base_box.sh: pip, gift-eval, GIFT-Eval data md5 match, imports
+2026-12-22T12:11:47Z setup_aw: no Hugging Face token in a login shell, the HF cache or /workspace/cf513
+2026-12-22T12:11:47Z setup_aw: end

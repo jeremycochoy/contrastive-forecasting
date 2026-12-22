@@ -1,0 +1,11 @@
+The elisa part of timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (S64S, cf#513): steps 1 to 20,000 on elisa GPU 0, then the box cf-513ar
+
+The order: the user (relayed by rnd#901, about 15:55 UTC, 2026-12-21): "TImestral and contrastive go on their boxes, not here if you need compute." The orchestrator: stop the trainer right after its whole 20k save, release the booking of elisa GPU 0; the box runner of cf-513ar resumes the run from the 20k pair.
+The start: supervise: start 1 of 20: a new run (start_record.txt; code f2c21236). The median rate of the 101 log lines of train.log: 3.27 steps/s. The data wait over the run (data_wait.tsv): 27.4 % of the step time.
+The stream: 778 range reads failed at least once (774 with 429 Too Many Requests), the highest try 7 of 20. Chunk redraws of the stream: none.
+The stop (stop_after_save_small.sh, logs/stop_after_save_S64S.log): the 20k pair loads (step 20000); SIGTERM to the trainer 415537 (last step of the losses CSV: 20200). The last step of the losses CSV is 20,200: the steps after 20,000 are in no save, and the box resumes from the 20k pair.
+The EMA ramp: ema_tau of the losses CSV is 0.9999500006 at step 1, 0.9999625000 at step 20,000; rep_w 0.0. The loss is finite at each step: True.
+The 20k pair (the resume point of the box):
+  timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_20k.pth: md5 a6b524689aba588cc0f636e035ad259a, 2,287,984 bytes; S3 s3://model.artifacts/manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_20k.pth: the same bytes (ETag = md5)
+  timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_20k_optimizer.pth: md5 a4984c21cc63d98569a55e784785d6d6, 3,046,899 bytes; S3 s3://model.artifacts/manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_20k_optimizer.pth: the same bytes (ETag = md5)
+Here: logs/ (train.log, supervise.log, stop_at.log, data_wait.tsv, net.tsv and the logs of w32k_small of the run) and the losses CSV in gzip.

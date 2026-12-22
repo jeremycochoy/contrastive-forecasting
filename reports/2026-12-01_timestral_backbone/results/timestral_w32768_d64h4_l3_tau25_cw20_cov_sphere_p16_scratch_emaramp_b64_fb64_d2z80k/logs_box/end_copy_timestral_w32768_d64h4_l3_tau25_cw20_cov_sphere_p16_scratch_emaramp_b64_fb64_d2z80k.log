@@ -1,0 +1,17 @@
+2026-12-22T12:37:11Z fast_end_copy timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: start: wait for the 80k optimizer file on the box
+ssh: connect to host 192.165.134.28 port 25717: Connection timed out
+ssh: connect to host 192.165.134.28 port 25717: Connection timed out
+ssh: connect to host 192.165.134.28 port 25717: Connection timed out
+ssh: connect to host 192.165.134.28 port 25717: Connection timed out
+ssh: connect to host 192.165.134.28 port 25717: Connection timed out
+ssh: connect to host 192.165.134.28 port 25717: Connection timed out
+ssh: connect to host 192.165.134.28 port 25717: Connection timed out
+ssh: connect to host 192.165.134.28 port 25717: Connection timed out
+ssh: connect to host 192.165.134.28 port 25717: Connection timed out
+2026-12-22T18:52:44Z fast_end_copy timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: the 80k pair is on the box
+2026-12-22T18:52:50Z timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k.pth: in S3, ETag f2eaeb4e8c18627aa69e4bb674955735 = the box file
+2026-12-22T18:52:55Z timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k_optimizer.pth: in S3, ETag b90f35ef15efead0b1dda83f87fad725 = the box file
+2026-12-22T18:52:56Z timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_75k_optimizer.pth']
+2026-12-22T18:53:02Z timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_final.pth: in S3, ETag 580348dd09889e59cad49cfa540f051b = the box file
+2026-12-22T18:53:07Z timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_final_optimizer.pth: in S3, ETag 9fbc912cbe374be0fab81039edca3195 = the box file
+2026-12-22T18:53:07Z fast_end_copy timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: the 80k pair and the 2 _final files are in S3
