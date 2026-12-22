@@ -433,8 +433,9 @@ def test_a_training_step_with_the_fused_kernels(flags, layers, monkeypatch):
     and row 4 is padding only. ``layers``: the passes of a layer with the fused attention, 2 for the encoder of the
     student, 2 for the teacher and 2 for each pass of the forecaster. The torch code runs the encoder of the student with
     DropKey, which drops keys at random, and a head size of 20, which no kernel takes. The flags of the runs at width
-    192 (8 heads of 24), at width 256 (8 heads of 32) and at width 512 (8 heads of 64, with muP based on width 256) run
-    the kernels of all heads. muP sets the attention scale sqrt(32) / 64 there, not 1 / sqrt(64)."""
+    192 (8 heads of 24) and at width 256 (8 heads of 32) run the kernels of all heads. The flags at width 512 (8 heads
+    of 64, with muP based on width 256) run the kernels of the head size 64, and muP sets the attention scale
+    sqrt(32) / 64 there, not 1 / sqrt(64)."""
     monkeypatch.setattr(kernels, "SERIES_DTYPE", torch.float32)
     x = 10.0 + torch.cumsum(torch.randn(5, 512, 1, generator=torch.Generator().manual_seed(0)), dim=1)
     x[1, :70], x[2, :300], x[4] = math.nan, math.nan, math.nan   # the rules of Timestral of a model of train.py

@@ -689,8 +689,8 @@ LOG2E = 1.4426950408889634
 
 
 def attention_available(device, head):
-    """True when `attention` can run: a GPU, Triton, and a head size of its kernels: a power of 2 (a side of the
-    tiles of _attn_fwd), or one of HEADS_SIZES."""
+    """True when `attention` can run: a GPU, Triton, and a head size of its kernels: 16 or 128 (_attn_fwd), one of
+    HEADS_SIZES (_heads_fwd), or 64 (_head64_fwd)."""
     return triton is not None and (device.type == "cuda" or INTERPRET) and head in {16, 32, 64, 128, *HEADS_SIZES}
 
 
