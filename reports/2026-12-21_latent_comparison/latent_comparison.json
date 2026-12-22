@@ -6,9 +6,9 @@
   "pr": "contrastive-forecasting#526"
  },
  "about": {
-  "scope": "The latents of 5 models on the same 12,243 GIFT-Eval validation windows (97 configurations, at most 256 rows each, 4,625 series, 4,563 groups of linked series, window 32,768 values). The latent of a window: the state of its last context token (h for our models, the out_norm state for the Timestral models). Views by class, quality (spectrum, RankMe, probes), similarity (CKA, mutual kNN) and rotation fits.",
+  "scope": "The latents of 5 models on the same 12,243 GIFT-Eval validation windows (97 configurations, at most 256 rows each, 4,625 series (results/meta.json, analysis.series), 4,563 groups of linked series, window 32,768 values). The latent of a window: the state of its last context token (h for our models, the out_norm state for the Timestral models). Views by class, quality (spectrum, RankMe, probes), similarity (CKA, mutual kNN) and rotation fits.",
   "summary": [
-   "Rotation (centered latents, held-out 20 % of the series): between the 3 L_align latents, the mean cosine is 0.653 to 0.689 and the top-1 retrieval 0.813 to 0.869. From an L_align latent to Timestral, our run: cosine 0.471 to 0.481, top-1 0.264 to 0.384. To Timestral-5M, released: cosine 0.359 to 0.364, top-1 0.132 to 0.150. Between the 2 Timestral latents: cosine 0.431, top-1 0.108 to 0.128. The null gives cosine 0.007 or less and top-1 0.0007 or less.",
+   "Rotation (centered latents, held-out 20 % of the series): between the 3 L_align latents, the mean cosine is 0.653 to 0.689 and the top-1 retrieval 0.813 to 0.869. Between an L_align latent and Timestral, our run: cosine 0.471 to 0.481, top-1 0.365 to 0.384 toward our run and 0.264 to 0.281 back. With Timestral-5M, released: cosine 0.359 to 0.364, top-1 0.147 to 0.150 toward it and 0.132 to 0.139 back. Between the 2 Timestral latents: cosine 0.431, top-1 0.108 to 0.128. The null gives cosine 0.007 or less and top-1 0.0007 or less.",
    "Linear CKA groups the latents the same way: 0.607 to 0.649 between the 3 L_align latents, 0.357 to 0.361 between each of them and Timestral, our run, 0.251 to 0.262 with Timestral-5M, released, and 0.362 between the 2 Timestral latents. Mutual kNN alignment: 0.532 to 0.568, 0.351 to 0.356, 0.196 to 0.198 and 0.211 (chance 0.0008).",
    "No single quality rank: GIFT-Eval, the probes by series and RankMe order the 5 models differently.",
    "Quality by measure, forecast: Timestral-5M, released has the best GM-MASE at the context of 8,192 values (0.715), then Timestral, our run (0.772), L_align + L_rep (0.780), L_align (0.791), L_align + L_rep 8+8 (0.811). GM-CRPS gives the same order.",
@@ -27,7 +27,7 @@
   },
   "definitions": [
    "Latent: the state of the last context token of a window. Our models: h, after the encoder. Timestral models: the state of the context token of the last patch after the out_norm RMSNorm (the context stream is the encoder).",
-   "Group: a series with the copies of its windows in other series (connected components). The splits, the bootstrap draws and the kNN candidates read groups, never single windows. 12,243 windows hold 11,805 distinct windows.",
+   "Group: a series with the copies of its windows in other series (connected components). The splits, the bootstrap draws and the kNN candidates read groups, never single windows. 12,243 windows hold 11,805 distinct windows (results/meta.json, analysis.distinct_windows).",
    "RankMe: the effective rank of a latent, exp of the entropy of its singular values (Garrido and others 2023).",
    "Linear CKA: similarity of 2 latents of the same rows, 1.0 when one is a rotation of the other with a scale and a shift (Kornblith and others 2019).",
    "Mutual kNN alignment: the mean share of the 10 nearest windows by cosine that both latents give, candidates from other groups only (Huh and others 2024).",
@@ -40,7 +40,7 @@
   ]
  },
  "limits": [
-  "No seed reference: no model has a second training seed. The CKA interval and the rotation standard deviation cover the windows and the splits, not the training seed. Thus a CKA or rotation difference between 2 models does not show the effect of L_rep, of the encoder size or of the loss. Example: the 2 Timestral models use the same loss, and their CKA (0.362) equals the CKA of L_align and Timestral, our run (0.361).",
+  "No seed reference: no model has a second training seed. The CKA interval and the rotation standard deviation cover the windows and the splits, not the training seed. Thus a CKA or rotation difference between 2 models does not show the effect of L_rep, of the encoder size or of the loss. Example: the 2 Timestral models use the same loss, and their CKA (0.362) is inside the 95 % interval of the CKA of L_align and Timestral, our run (0.361).",
   "The term is not the horizon: no latent reads the horizon. The 3 terms of a dataset (short, medium, long) cut the same series at 3 points, and a short series gives identical windows (bizitobs_application: the short and long windows share their window_id). The term probes (0.59 to 0.83, chance 0.33) and views_term.png show the cut point or the count of the observed values, not the horizon.",
   "Rotation scores: read the mean cosine and the top-1 against the null first. On centered latents, R^2 = 2 x mean cosine - 1, thus the null is -1, not 0. On the sphere, R^2 also depends on the mean of the target: from L_align to Timestral, our run it is -0.451, and back -0.109, with the same cosine (0.451). The ridge map minimizes only the squared error: on top-1 it scores below the rotation on the pairs to Timestral-5M, released (example: L_align -> Timestral-5M, released, 0.129 against 0.150).",
   "The domain probe by series reads the dataset: each held-out series comes from a dataset that the fit saw, and the dataset gives the domain. The single split of quality.json on held-out datasets (0.302 to 0.413) is higher than the mean over the 10 random splits (0.242 to 0.311): the 10 splits are the reference.",
@@ -1112,15 +1112,15 @@
     "seconds": 743
    },
    "baseline": {
-    "code": "70e6e5f1",
-    "seconds": 34
+    "code": "e169d09d",
+    "seconds": 36
    },
    "held_out_seeds": {
     "code": "23b51323",
     "seconds": 3488
    },
    "figures": {
-    "code": "600ec680"
+    "code": "e169d09d"
    }
   },
   "entry_point": "run.sh runs extract.py, analyse.py (parts: quality, similarity, rotation, baseline, held_out_seeds) and plots.py. Logs: logs/.",
@@ -1132,7 +1132,7 @@
   "plots/views_frequency.png": "The same panels by frequency, the 10 frequencies in 7 period groups.",
   "plots/views_observed.png": "The same panels by the count of the observed values of the window, 3 ordered bins.",
   "plots/views_term.png": "The same panels by term, on the 7,140 windows of the 21 datasets with 3 terms. The term marks the cut point of the series, not the horizon.",
-  "plots/gift_eval_quality.png": "GM-MASE and GM-CRPS (context 8,192), RankMe and the RBF SVM dataset probe, one dot for each model, the rows in the 2 groups of the GIFT-Eval protocol (trained head, own quantiles): the 4 measures give different orders.",
+  "plots/gift_eval_quality.png": "GM-MASE and GM-CRPS (context 8,192), RankMe and the RBF SVM dataset probe, one dot for each model, the rows in the 2 groups of the GIFT-Eval protocol (trained head, own quantiles).",
   "plots/probes.png": "The 5 probes for each label on held-out series, and the domain probes on held-out datasets: the mean and standard deviation over the 10 splits, the black mark = the frequency alone.",
   "plots/spectrum.png": "Eigenvalues of the covariance of each latent (log scale) and RankMe after each layer.",
   "plots/similarity.png": "Linear CKA with its 95 % interval and the mutual kNN alignment for the 10 pairs, in 4 groups: within the 3 L_align runs, L_align runs and Timestral, our run, L_align runs and Timestral-5M, released, the 2 Timestral models.",

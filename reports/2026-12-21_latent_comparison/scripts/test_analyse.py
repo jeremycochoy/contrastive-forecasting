@@ -26,7 +26,8 @@ def run(tmp_path, monkeypatch):
     latents = tmp_path / "latents"
     latents.mkdir()
     (latents / "meta.json").write_text(json.dumps(LATENTS_META))
-    monkeypatch.setattr(analyse, "load", lambda folder: (pd.DataFrame({"group": [0, 0, 1]}), {}))
+    labels = pd.DataFrame({"group": [0, 0, 1], "series": ["a", "b", "c"], "window_id": ["x", "x", "y"]})
+    monkeypatch.setattr(analyse, "load", lambda folder: (labels, {}))
     computed = []
     for part in analyse.PARTS:
         monkeypatch.setattr(analyse, part, lambda *args, part=part: computed.append(part) or {"part": part})
@@ -48,6 +49,7 @@ def test_a_run_computes_all_the_parts_by_default(run, tmp_path):
     assert run.computed == list(analyse.PARTS)
     meta = read(tmp_path / "results", "meta")
     assert meta["latents"] == LATENTS_META and (meta["analysis"]["windows"], meta["analysis"]["groups"]) == (3, 2)
+    assert (meta["analysis"]["series"], meta["analysis"]["distinct_windows"]) == (3, 2)
     parts = meta["analysis"]["parts"]
     assert list(parts) == list(analyse.PARTS) and parts["rotation"]["seeds"] == 5 and parts["similarity"]["draws"] == 200
     assert parts["baseline"]["feature"] == "frequency" and parts["baseline"]["c_grids"] == parts["quality"]["c_grids"]

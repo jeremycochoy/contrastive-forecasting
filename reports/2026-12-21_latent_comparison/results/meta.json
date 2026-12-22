@@ -46,6 +46,8 @@
  "analysis": {
   "windows": 12243,
   "groups": 4563,
+  "series": 4625,
+  "distinct_windows": 11805,
   "parts": {
    "quality": {
     "windows": 12243,
@@ -166,8 +168,8 @@
     },
     "search_folds": 3,
     "feature": "frequency",
-    "code": "70e6e5f1a8fe1b6a23f6d82bbc10b7177d502ca6",
-    "seconds": 34
+    "code": "e169d09d8261d06f07db8b17baac85d605a4e49a",
+    "seconds": 36
    },
    "held_out_seeds": {
     "k": 10,
