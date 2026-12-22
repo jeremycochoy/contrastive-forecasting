@@ -1,0 +1,16 @@
+2026-12-22T05:54:58Z start: the 40k stop of timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k from cf-513ar, a poll each 240 s, score labels 'ts ts_c8192 ts_c1024'
+2026-12-22T05:55:12Z timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_40k_resblock_final_optimizer.pth: in S3, ETag 88b358348c4e9e789783194c8c0f52bd = the box file
+2026-12-22T05:55:12Z poll: head final and its optimizer file in S3: yes, scores of 40k on elisa: 0 of 3, [ 15000] loss=0.1147  lr=3.57e-08  2.45 steps/s  ETA 0.0h
+2026-12-22T05:59:19Z poll: head final and its optimizer file in S3: yes, scores of 40k on elisa: 0 of 3, [ 15000] loss=0.1147  lr=3.57e-08  2.45 steps/s  ETA 0.0h
+2026-12-22T06:03:25Z poll: head final and its optimizer file in S3: yes, scores of 40k on elisa: 0 of 3, [ 15000] loss=0.1147  lr=3.57e-08  2.45 steps/s  ETA 0.0h
+2026-12-22T06:07:31Z poll: head final and its optimizer file in S3: yes, scores of 40k on elisa: 0 of 3, [ 15000] loss=0.1147  lr=3.57e-08  2.45 steps/s  ETA 0.0h
+2026-12-22T06:11:40Z 2026-12-22T06:11:40Z 40k ts_c8192: the results file on cf-513ar has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-22T06:11:40Z poll: head final and its optimizer file in S3: yes, scores of 40k on elisa: 1 of 3, [ 15000] loss=0.1147  lr=3.57e-08  2.45 steps/s  ETA 0.0h
+2026-12-22T06:15:46Z poll: head final and its optimizer file in S3: yes, scores of 40k on elisa: 1 of 3, [ 15000] loss=0.1147  lr=3.57e-08  2.45 steps/s  ETA 0.0h
+2026-12-22T06:19:54Z 2026-12-22T06:19:54Z 40k ts_c1024: the results file on cf-513ar has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-22T06:19:54Z poll: head final and its optimizer file in S3: yes, scores of 40k on elisa: 2 of 3, [ 15000] loss=0.1147  lr=3.57e-08  2.45 steps/s  ETA 0.0h
+2026-12-22T06:24:00Z poll: head final and its optimizer file in S3: yes, scores of 40k on elisa: 2 of 3, [ 15000] loss=0.1147  lr=3.57e-08  2.45 steps/s  ETA 0.0h
+2026-12-22T06:28:06Z poll: head final and its optimizer file in S3: yes, scores of 40k on elisa: 2 of 3, [ 15000] loss=0.1147  lr=3.57e-08  2.45 steps/s  ETA 0.0h
+2026-12-22T06:32:14Z 2026-12-22T06:32:14Z 40k ts: the results file on cf-513ar has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-22T06:32:14Z poll: head final and its optimizer file in S3: yes, scores of 40k on elisa: 3 of 3, [ 15000] loss=0.1147  lr=3.57e-08  2.45 steps/s  ETA 0.0h
+2026-12-22T06:32:14Z end: the stop is complete
