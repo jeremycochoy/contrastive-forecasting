@@ -1,12 +1,12 @@
-# A rotation aligns the latents of the 3 L_align models and of the 2 Timestral models
+# The 5 latents form 2 groups: L_align models and Timestral models
 
-Across the 2 groups the fit is weaker (top-1 0.32 to 0.61, inside the groups 0.66 to 0.87).
-
-![Rotation](plots/rotation.png)
+Our Timestral run has the training data of the L_align models, but its latent is nearest to Timestral-5M.
 
 ![Similarity](plots/similarity.png)
 
-![Layer similarity](plots/cka_maps.png)
+![Rotation](plots/rotation.png)
+
+![State similarity](plots/cka_maps.png)
 
 ## Quality measures
 
@@ -28,4 +28,4 @@ Across the 2 groups the fit is weaker (top-1 0.32 to 0.61, inside the groups 0.6
 
 ![Term](plots/views_term.png)
 
-Terms, tables, limits, protocol: [latent_comparison.json](latent_comparison.json).
+Details: [latent_comparison.json](latent_comparison.json).

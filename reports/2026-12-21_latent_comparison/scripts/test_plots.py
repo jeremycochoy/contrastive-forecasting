@@ -137,7 +137,8 @@ def test_the_held_out_domain_panel_shows_the_mean_and_the_spread_over_the_splits
     segments = sorted(marks[0].get_segments(), key=lambda s: s[:, 1].mean())   # y: the probes in their order
     assert [s[0, 0] for s in segments] == list(BASELINE) and all(s[0, 0] == s[1, 0] for s in segments)
     rows = [list(plots.PROBE_NAMES).index(p) for p in analyse.FREQUENCY_PROBES]   # no mark on the kNN row
-    assert [s[:, 1].mean() for s in segments] == pytest.approx(rows) and plots.NO_KNN_NOTE in texts(fig)
+    assert [s[:, 1].mean() for s in segments] == pytest.approx(rows)
+    assert "neighbours" not in texts(fig)   # the reason of the missing kNN mark is in the companion file, not in a note
     legend = [t.get_text() for leg in fig.legends + [ax.get_legend() for ax in fig.axes if ax.get_legend()]
               for t in leg.get_texts()]
     assert plots.BASELINE_LABEL in legend and set(models.MODELS) <= set(legend)
@@ -153,7 +154,7 @@ def test_the_probes_figure_hides_the_held_out_domain_panel_with_no_split_kept(qu
     seeds = {**held_out_seeds(), "kept_seeds": [], "summary": {}}
     fig = plots.probes_figure(quality, seeds)
     assert not [ax for ax in fig.axes if ax.get_visible() and ax.get_title(loc="left").startswith(analyse.HELD_OUT)]
-    assert plots.BASELINE_LABEL not in texts(fig) and "splits" not in texts(fig) and plots.NO_KNN_NOTE not in texts(fig)
+    assert plots.BASELINE_LABEL not in texts(fig) and "splits" not in texts(fig)
     plt.close(fig)
 
 
@@ -209,18 +210,28 @@ def test_the_gift_eval_figure_gives_one_panel_for_each_measure_in_the_model_orde
 
 
 def test_the_spectrum_marks_the_latent_and_the_states_with_no_forecast_path():
-    """RankMe after each state, in the order of the pass: a large mark on the latent of each model, a hollow mark on each
-    state that feeds no forecast (the block 8 and out_norm states of the 2 Timestral models)."""
+    """RankMe after each state in 2 panels on one y scale: the 3 L_align models, then the 2 Timestral models. Each state
+    at the tick of its name: the latent of the 6-layer models goes with the latent of the 8-layer model, with no point
+    at layer 7 or layer 8. A large mark on the latent, a hollow mark on each state that feeds no forecast."""
     layer_quality, _ = layer_results()
     fig = plots.spectrum_figure(layer_quality)
-    right = fig.axes[1]
-    marks = lambda gid: {c.get_label(): c.get_offsets()[:, 0].tolist() for c in right.collections if c.get_gid() == gid}
-    latent = {name: [q["layers"].index(q["latent"]) + 1] for name, q in layer_quality.items()}
-    assert marks("latent") == latent and latent[models.MODELS[0]] == [7] and latent[models.MODELS[3]] == [8]
-    assert marks("no forecast path") == {name: [9, 10] for name in models.MODELS[3:]}
-    lines = {line.get_label(): line.get_ydata().tolist() for line in right.lines if line.get_label() in models.MODELS}
-    assert lines == {name: q["rankme_layers"] for name, q in layer_quality.items()}
-    assert "latent" in right.get_xlabel() and models.NO_FORECAST in right.get_xlabel()
+    align, timestral = fig.axes[1], fig.axes[2]
+    marks = lambda ax, gid: {c.get_label(): c.get_offsets()[:, 0].tolist()
+                             for c in ax.collections if c.get_gid() == gid}
+    assert marks(align, "latent") == {name: [9] for name in models.MODELS[:3]}
+    assert marks(timestral, "latent") == {name: [8] for name in models.MODELS[3:]}
+    assert marks(align, "no forecast path") == {}
+    assert marks(timestral, "no forecast path") == {name: [9, 10] for name in models.MODELS[3:]}
+    lines = {line.get_label(): line for ax in (align, timestral) for line in ax.lines
+             if line.get_label() in models.MODELS}
+    assert {name: line.get_ydata().tolist() for name, line in lines.items()} == \
+        {name: q["rankme_layers"] for name, q in layer_quality.items()}
+    assert lines[models.MODELS[0]].get_xdata().tolist() == [1, 2, 3, 4, 5, 6, 9]   # no layer 7 or 8: a 6-layer model
+    assert [t.get_text() for t in align.get_xticklabels()] == [str(i) for i in range(1, 9)] + ["latent"]
+    assert [t.get_text() for t in timestral.get_xticklabels()] == \
+        [str(i) for i in range(1, 8)] + ["latent", f"8{plots.NO_PATH_MARK}", f"out_norm{plots.NO_PATH_MARK}"]
+    assert align.get_ylim() == timestral.get_ylim()
+    assert "Diamond: the latent" in texts(fig) and models.NO_FORECAST in texts(fig)
     plt.close(fig)
 
 

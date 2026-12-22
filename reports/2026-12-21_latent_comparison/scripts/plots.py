@@ -8,8 +8,9 @@
   drawn on the windows of the other half.
 - pca_dataset.png: the PCA of each latent for the 28 datasets, in small multiples. Each row of panels shows at most 3
   datasets in color over all the windows in gray.
-- spectrum.png: the eigenvalues of the covariance of each latent, and RankMe after each state, with marks on the latent
-  and on the states that feed no forecast (models.NO_FORECAST).
+- spectrum.png: the eigenvalues of the covariance of each latent, then RankMe after each state in 2 panels on one scale
+  (the 3 L_align models, the 2 Timestral models), with marks on the latent and on the states that feed no forecast
+  (models.NO_FORECAST).
 - probes.png: the balanced accuracy of the probes on held-out series, with the bootstrap interval. The domain probes on
   held-out datasets: the mean and the standard deviation over random splits of the datasets, next to the mean of the
   same probes on the frequency alone (held_out_seeds.json, no kNN: analyse.FREQUENCY_PROBES).
@@ -165,7 +166,7 @@ def pca_figure(projections, labels):
 
 
 VIEW_TITLES = {"domain": "domain", "frequency": "frequency (the 10 frequencies in 7 groups)",
-               "term": "term (the 21 datasets with 3 terms)",
+               "term": "term (the 21 dataset-frequency pairs with 3 terms)",
                "observed_bin": "the count of observed values in the window"}
 
 
@@ -234,11 +235,23 @@ def view_figure(projections, latent, labels, column):
     return fig
 
 
-def rankme_marks(ax, q, color, name):
-    """RankMe after each state of a model (a quality.json entry ``q``), in the order of the pass: a line, a large
-    diamond on the latent (gid "latent"), a hollow dot on each state with no forecast path (gid "no forecast path"), a
-    dot on each other state."""
-    x, y = np.arange(1, len(q["rankme_layers"]) + 1), np.array(q["rankme_layers"])
+NO_PATH_MARK = "*"   # the mark of a state with no forecast path in cka_maps.png and in spectrum.png
+
+
+def short_name(state, latent):
+    """The tick label of a state: "latent", the number of a layer or a block, or out_norm. A state with no forecast
+    path (models.NO_FORECAST) gets NO_PATH_MARK."""
+    if state == latent:
+        return "latent"
+    short = state.split(",")[0].replace("layer ", "").replace("block ", "")
+    return short + NO_PATH_MARK if models.NO_FORECAST in state else short
+
+
+def rankme_marks(ax, q, color, name, position):
+    """RankMe after each state of a model (a quality.json entry ``q``) at the x of ``position`` ({state: x}): a line, a
+    large diamond on the latent (gid "latent"), a hollow dot on each state with no forecast path (gid "no forecast
+    path"), a dot on each other state."""
+    x, y = np.array([position[state] for state in q["layers"]]), np.array(q["rankme_layers"])
     latent = np.array([state == q["latent"] for state in q["layers"]])
     no_path = np.array([models.NO_FORECAST in state for state in q["layers"]])
     ax.plot(x, y, color=color, lw=2, label=name)
@@ -250,22 +263,41 @@ def rankme_marks(ax, q, color, name):
                gid="latent")
 
 
+def rankme_panel(ax, quality, names):
+    """RankMe after each state of the models ``names``, x = the states of the longest pass (short_name). A model with
+    fewer states has no point at the states that it misses: its line crosses them."""
+    longest = max((quality[name] for name in names), key=lambda q: len(q["layers"]))
+    position = {state: i + 1 for i, state in enumerate(longest["layers"])}
+    for name in names:
+        rankme_marks(ax, quality[name], MODEL_COLORS[name], name, position)
+    ax.set_xticks(list(position.values()), [short_name(state, longest["latent"]) for state in position], rotation=90)
+
+
 def spectrum_figure(quality):
-    fig, (left, right) = plt.subplots(1, 2, figsize=(WIDTH, 4.6))
+    """The eigenvalues of the covariances, then RankMe after each state: the 3 L_align models and the 2 Timestral
+    models apart, on one y scale."""
+    fig, (left, *panels) = plt.subplots(1, 3, figsize=(WIDTH, 4.6), gridspec_kw={"width_ratios": (1.5, 1, 1)})
     for name in models.MODELS:
-        q, color = quality[name], MODEL_COLORS[name]
+        q = quality[name]
         eig = np.array(q["spectrum"])
-        left.plot(np.arange(1, len(eig) + 1), eig / eig.sum(), color=color, lw=2,
+        left.plot(np.arange(1, len(eig) + 1), eig / eig.sum(), color=MODEL_COLORS[name], lw=2,
                   label=f"{name} (RankMe {q['rankme']:.1f} of {q['width']})")
-        rankme_marks(right, q, color, name)
     left.set(yscale="log", xlabel="eigenvalue index", ylabel="share of the variance",
              title="Eigenvalues of the covariance of each latent")
-    right.set(xlabel=f"state, in the order of the pass\n(diamond: the latent, hollow dot: {models.NO_FORECAST})",
-              ylabel="RankMe", title="RankMe after each state")
-    for ax in (left, right):
+    groups = (models.MODELS[:3], models.MODELS[3:])
+    titles = ("RankMe after each state:\nthe 3 L_align models", "RankMe after each state:\nthe 2 Timestral models")
+    for ax, names, title in zip(panels, groups, titles):
+        rankme_panel(ax, quality, names)
+        ax.set(xlabel="state, in the order of the pass", ylabel="RankMe", title=title)
+    low = min(ax.get_ylim()[0] for ax in panels)
+    high = max(ax.get_ylim()[1] for ax in panels)
+    for ax in (left, *panels):
         ax.grid(True, axis="y")
         ax.legend(handles=ax.lines)
-    fig.tight_layout()
+    for ax in panels:
+        ax.set_ylim(low, high)
+    fig.text(0.01, 0.005, f"Diamond: the latent. Hollow dot and {NO_PATH_MARK}: {models.NO_FORECAST}.", color=INK2)
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
     return fig
 
 
@@ -298,7 +330,6 @@ def probe_panel(ax, quality, label):
 
 
 BASELINE_LABEL = "the same probe on the frequency alone"
-NO_KNN_NOTE = "The kNN has no frequency mark:\non the one-hot code, its 10 neighbours tie."
 
 
 def baseline_marks(ax, accuracy):
@@ -354,8 +385,6 @@ def probes_figure(quality, seeds):
         names.append(BASELINE_LABEL)
     free = axes.flat[PROBE_PANELS.index(None)].get_position()   # the free place, after the layout
     fig.legend(handles, names, loc="center", bbox_to_anchor=(free.x0 + free.width / 2, free.y0 + free.height / 2))
-    if analyse.HELD_OUT in panels:
-        fig.text(free.x0 + free.width / 2, free.y0, NO_KNN_NOTE, ha="center", va="bottom", color=INK2)
     return fig
 
 
@@ -389,7 +418,7 @@ def similarity_figure(similarity):
     right.barh(y, knn, 0.45, color=SLOTS[0])
     chance = pairs[0]["mutual_knn_chance"]
     right.axvline(chance, color=INK2, lw=1.5, ls=(0, (6, 4)))
-    right.text(chance, 0.5, f" chance {chance:.3f}", color=INK2, va="center")   # between 2 bars
+    right.text(chance, 0.5, f" chance {chance:.4f}", color=INK2, va="center")   # between 2 bars
     for ax, values, ends in ((left, cka, cka + errors[1]), (right, knn, knn)):
         for yy, v, end in zip(y, values, ends):
             ax.text(end + 0.015, yy, f"{v:.3f}", va="center", color=INK2)
@@ -404,18 +433,6 @@ def similarity_figure(similarity):
     left.invert_yaxis()
     fig.tight_layout()
     return fig
-
-
-NO_PATH_MARK = "*"   # the mark of a state with no forecast path in cka_maps.png
-
-
-def short_name(state, latent):
-    """The tick label of a state in cka_maps.png: "latent", the number of a layer or a block, or out_norm. A state with
-    no forecast path (models.NO_FORECAST) gets NO_PATH_MARK."""
-    if state == latent:
-        return "latent"
-    short = state.split(",")[0].replace("layer ", "").replace("block ", "")
-    return short + NO_PATH_MARK if models.NO_FORECAST in state else short
 
 
 # The layout of cka_maps.png in inches: the margins (left, right, top, bottom), the gap between 2 panels, the height of
