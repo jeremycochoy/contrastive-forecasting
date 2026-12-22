@@ -1,8 +1,16 @@
-gm_mase align: 0.550 + 0.288 / N^0.151 + 0.0338 / D^2.12 (N, D in millions); largest gap 5.43 %; alpha / beta 0.07; about as well: E 0.0705 to 0.55, alpha 0.0538 to 0.151, beta 1.72 to 2.5, alpha_over_beta 0.0215 to 0.0742
-    line of the samples plot: gm_mase ~ D^-0.0388
+gm_mase align: 0.518 + 0.318 / N^0.134 + 0.0427 / D^1.66 (N, D in millions); largest gap 5.62 %; alpha / beta 0.08; about as well: E 0.078 to 0.518, alpha 0.0538 to 0.134, beta 1.52 to 1.95, alpha_over_beta 0.0276 to 0.0806
+    law of the samples plot: 0.766 + 0.0406 / D^1.23 (D in millions); largest gap 0.27 %; E from 0.760 to 0.766 fits about as well
+    law of the compute plot, D = samples: 0.736 + 0.0538 / C^0.366 (C in 10^14); largest gap 4.44 %; E from 0.717 to 0.736 fits about as well
+    law of the compute plot, D = values: 0.749 + 0.0666 / C^0.448 (C in 10^18); largest gap 2.53 %; E from 0.720 to 0.749 fits about as well
 gm_mase contrastive: 0.787 + 0.513 / D^2.95 (N, D in millions); largest gap 0.14 %; about as well: E 0.785 to 0.787, beta 2.4 to 2.95
-    line of the samples plot: gm_mase ~ D^-0.0198
+    law of the samples plot: 0.788 + 0.895 / D^3.54 (D in millions); largest gap 0.03 %; E from 0.786 to 0.788 fits about as well
+    law of the compute plot, D = samples: 0.788 + 1.17 / C^3.54 (C in 10^14); largest gap 0.03 %; E from 0.786 to 0.788 fits about as well
+    law of the compute plot, D = values: 0.773 + 0.0393 / C^0.857 (C in 10^18); largest gap 1.45 %; E from 0.767 to 0.773 fits about as well
 gm_crps align: 0.394 + 0.175 / N^0.158 + 0.0294 / D^1.73 (N, D in millions); largest gap 5.54 %; alpha / beta 0.09; about as well: E 0.021 to 0.394, alpha 0.0476 to 0.158, beta 1.52 to 2.21, alpha_over_beta 0.0215 to 0.0913
-    line of the samples plot: gm_crps ~ D^-0.0374
+    law of the samples plot: 0.533 + 0.0172 / D^2.09 (D in millions); largest gap 0.69 %; E from 0.530 to 0.533 fits about as well
+    law of the compute plot, D = samples: 0.521 + 0.0219 / C^0.467 (C in 10^14); largest gap 4.05 %; E from 0.516 to 0.521 fits about as well
+    law of the compute plot, D = values: 0.525 + 0.0331 / C^0.527 (C in 10^18); largest gap 2.29 %; E from 0.517 to 0.525 fits about as well
 gm_crps contrastive: 0.546 + 0.304 / D^2.95 (N, D in millions); largest gap 0.23 %; about as well: E 0.545 to 0.546, beta 2.31 to 2.95
-    line of the samples plot: gm_crps ~ D^-0.0372
+    law of the samples plot: 0.547 + 0.551 / D^3.54 (D in millions); largest gap 0.00 %; E from 0.009 to 0.547 fits about as well
+    law of the compute plot, D = samples: 0.547 + 0.722 / C^3.54 (C in 10^14); largest gap 0.00 %; E from 0.009 to 0.547 fits about as well
+    law of the compute plot, D = values: 0.524 + 0.0445 / C^0.62 (C in 10^18); largest gap 0.20 %; E from 0.513 to 0.524 fits about as well

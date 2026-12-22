@@ -178,7 +178,7 @@ def style_figure(figure, entries):
     figure.update_xaxes(title_text='training samples (steps x batch size)', row=2, col=1)
     figure.update_layout(height=1050, template='plotly_white', hovermode='closest', hoverdistance=18,
                          margin=dict(l=70, r=40, t=30, b=60), font=dict(family='system-ui, sans-serif', size=12),
-                         legend=dict(x=0.01, y=0.93, bgcolor='rgba(255,255,255,0.8)', title_text='loss'))
+                         legend=dict(x=0.2, y=0.93, bgcolor='rgba(255,255,255,0.8)', title_text='loss'))
 
 
 PAGE = """<!DOCTYPE html>

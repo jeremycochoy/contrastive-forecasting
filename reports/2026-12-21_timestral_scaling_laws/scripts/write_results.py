@@ -1,4 +1,4 @@
-"""The numbers of the report: the joint law of each loss and score, the line of each plot, the best fit at each
+"""The numbers of the report: the joint law of each loss and score, the law of each plot, the best fit at each
 fixed alpha / beta of L_align, and the samples for a D2Z run of each model config. The samples follow
 samples ~ N^(alpha / beta) from the D2Z runs of width 192 with 8+8 layers (80k steps at batch 256), with alpha / beta
 of the GM-MASE law of L_align, and with alpha / beta = 1. Writes results/joint_laws.txt,
@@ -11,7 +11,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
 import scaling_law
-from envelope import GROUPS, envelope_fit, fit_points, joint_laws, law_inputs
+from envelope import GROUPS, fit_points, joint_laws, law_inputs, plot_law, plot_law_text
+from plot_timestral_compute import X_NAMES, compute, run_windows
 from folder_runs import scored_runs
 from timestral_configs import size_facts, train_logs
 from timestral_runs import RUN_ROOT
@@ -23,7 +24,9 @@ ANCHOR = (8601099, 80000 * 256)  # width 192, 8+8 layers: 80k D2Z steps at batch
 RATIOS = (0.02, 0.05, 0.1, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0)
 
 
-def law_lines(runs):
+def law_lines(runs, windows):
+    views = {'samples plot': (lambda r: r['samples'], 'D')}
+    views.update({f'compute plot, D = {m}': (lambda r, m=m: compute(r, m, windows), X_NAMES[m]) for m in X_NAMES})
     for metric in ('gm_mase', 'gm_crps'):
         for group, law in joint_laws(runs, metric).items():
             near = {k: v for k, v in law['near_best'].items() if not law['one_size'] or k in ('E', 'beta')}
@@ -31,8 +34,11 @@ def law_lines(runs):
             yield (f"{metric} {group}: {scaling_law.law_text(law)} (N, D in millions); largest gap "
                    f"{law['largest_gap'] * 100:.2f} %{ratio}; about as well: "
                    + ', '.join(f'{k} {lo:.3g} to {hi:.3g}' for k, (lo, hi) in near.items()))
-            (d, y), floor = fit_points(runs, group, lambda r: r['samples'], metric)
-            yield f"    line of the samples plot: {metric} ~ D^{envelope_fit(d, y, floor)[0]:+.4f}"
+            for view, (x_of_run, x_name) in views.items():
+                (x, y), floor = fit_points(runs, group, x_of_run, metric)
+                law = plot_law(x, y, floor, x_name)
+                yield (f"    law of the {view}: {plot_law_text(law)}; largest gap {law['largest_gap'] * 100:.2f} %; "
+                       f"E from {law['E_range'][0]:.3f} to {law['E_range'][1]:.3f} fits about as well")
 
 
 def profile_rows(runs):
@@ -55,7 +61,7 @@ def main():
     for run in runs:
         run['parameters'] = size_facts(train_logs(RUN_ROOT / run['name']))['parameters']
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / 'joint_laws.txt').write_text('\n'.join(law_lines(runs)) + '\n')
+    (OUT / 'joint_laws.txt').write_text('\n'.join(law_lines(runs, run_windows(runs))) + '\n')
     law = joint_laws(runs, 'gm_mase')['align']
     with open(OUT / 'training_length.csv', 'w', newline='') as f:
         writer = csv.writer(f)

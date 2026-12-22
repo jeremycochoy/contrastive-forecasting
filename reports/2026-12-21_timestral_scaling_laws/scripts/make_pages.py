@@ -195,20 +195,20 @@ def samples_figure(entries):
 
 
 def envelope_traces(runs, metric, x_of_run, x_name, row, col=None, view=None):
-    """For each loss (envelope.py): the line of this plot with its hover text, the joint law of the loss in this
+    """For each loss (envelope.py): the law of this plot with its hover text, the joint law of the loss in this
     plot (view 'samples' or 'compute', dashed), and the record stops that the fits target."""
     import envelope
     axes = dict(xaxis=axis_name('x', row, col), yaxis=axis_name('y', row, col))
     for group, (_, _, color) in envelope.GROUPS.items():
         (x, y), floor = envelope.fit_points(runs, group, x_of_run, metric)
-        slope, intercept, records = envelope.envelope_fit(x, y, floor)
+        law = envelope.plot_law(x, y, floor, x_name)
         span = np.geomspace(x.min() / 1.3, x.max() * 1.3, 60)
-        text = envelope.fit_text(group, metric.upper().replace('_', '-'), x_name, slope)
-        yield go.Scatter(x=span, y=np.exp(intercept + slope * np.log(span)), mode='lines', line=dict(color=color, width=3),
+        text = envelope.plot_law_hover(group, metric.upper().replace('_', '-'), law)
+        yield go.Scatter(x=span, y=envelope.plot_law_value(law, span), mode='lines', line=dict(color=color, width=3),
                          name=text, hovertemplate=text + '<extra></extra>', showlegend=False, **axes)
         if view:
             yield law_trace(runs, metric, group, view, span, axes)
-        yield go.Scatter(x=records[0], y=records[1], mode='markers', hoverinfo='skip', showlegend=False,
+        yield go.Scatter(x=law['records'][0], y=law['records'][1], mode='markers', hoverinfo='skip', showlegend=False,
                          marker=dict(symbol='x', size=10, color='black'), **axes)
 
 
@@ -368,30 +368,32 @@ def compute_runs(entries):
     return runs
 
 
-def group_slopes(runs, metric, x_of_run):
+def group_laws(runs, metric, x_of_run, x_name):
+    """The law of this plot of each loss."""
     import envelope
-    slopes = {}
+    laws = {}
     for group in envelope.GROUPS:
         (x, y), floor = envelope.fit_points(runs, group, x_of_run, metric)
-        slopes[group] = envelope.envelope_fit(x, y, floor)[0]
-    return slopes
+        laws[group] = envelope.plot_law(x, y, floor, x_name)
+    return laws
 
 
 def compute_figure(entries):
+    import envelope
     import plot_timestral_compute as compute_plot
     runs = compute_runs(entries)
     cells = [(metric, measure) for metric in compute_plot.METRICS for measure in compute_plot.MEASURES]
     x_of = {m: (lambda r, m=m: r[f'compute_{m}']) for m in compute_plot.MEASURES}
-    slopes = {cell: group_slopes(runs, cell[0], x_of[cell[1]]) for cell in cells}
-    titles = [f"{compute_plot.METRICS[m][0]}: L_align ~ C^{slopes[(m, d)]['align']:+.4f}, contrastive ~ "
-              f"C^{slopes[(m, d)]['contrastive']:+.4f}" for m, d in cells]
-    figure = make_subplots(rows=2, cols=2, subplot_titles=titles, horizontal_spacing=0.08, vertical_spacing=0.12)
+    titles = [f"{compute_plot.METRICS[m][0]}, laws of this plot:<br>"
+              + envelope.laws_title(group_laws(runs, m, x_of[d], compute_plot.X_NAMES[d])) for m, d in cells]
+    figure = make_subplots(rows=2, cols=2, subplot_titles=titles, horizontal_spacing=0.08, vertical_spacing=0.14)
+    figure.update_annotations(font_size=12)
     for k, (metric, measure) in enumerate(cells):
         row, col = k // 2 + 1, k % 2 + 1
         for trace in compute_traces(entries, measure, metric):
             figure.add_trace(trace, row=row, col=col)
         view = 'compute' if measure == 'samples' else None  # the joint law has D = samples
-        for trace in envelope_traces(runs, metric, x_of[measure], 'C', row, col, view):
+        for trace in envelope_traces(runs, metric, x_of[measure], compute_plot.X_NAMES[measure], row, col, view):
             figure.add_trace(trace)
     for k in range(4):
         figure.add_trace(go.Scatter(x=[], y=[], mode='lines+markers', hoverinfo='skip', showlegend=False,
@@ -410,7 +412,7 @@ def style_compute(figure, cells):
         figure.update_xaxes(type='log', title_text=f'compute C = 6 N D, {compute_plot.MEASURES[measure]}',
                             row=row, col=col)
     figure.update_layout(height=1000, template='plotly_white', hovermode='closest', hoverdistance=10,
-                         margin=dict(l=70, r=40, t=50, b=60), font=dict(family='system-ui, sans-serif', size=12))
+                         margin=dict(l=70, r=40, t=70, b=60), font=dict(family='system-ui, sans-serif', size=12))
 
 
 TABS = [('loss', '1. Training loss'), ('samples', '2. Score against samples'), ('size', '3. Score against model size'),
@@ -420,13 +422,14 @@ SECTIONS = {
             'lowest value is 0). The color gives the best GM-MASE of the run. A diamond marks the stop with that score.',
     'samples': 'GIFT-Eval GM-MASE and GM-CRPS of the head at each stop. The color gives the optimizer steps at the '
                'stop. Circle: L_align. Triangle: contrastive loss. Two fits for each loss (dark blue: L_align, dark '
-               'orange: contrastive loss). Solid: the line of this plot. Dashed: the joint law of the loss, one law '
+               'orange: contrastive loss). Solid: the law of this plot, E + K / D^s fitted on this plot alone. '
+               'Dashed: the joint law of the loss, one law '
                'L(N, D) = E + A / N^alpha + B / D^beta for the samples, size and compute plots. x: the record stops, '
                'which both fits target. Hover a line for its rule.',
     'compute': 'The same stops against the compute C = 6 N D. Left: D = samples (rows of the batches). Right: D = '
                'float values (samples x window). One thin line is one run: blue L_align, orange contrastive loss, '
-               'gray the L_align runs of 18.0M (no fit target, but every fit stays below them). Solid: the line of '
-               'this plot for each loss. Dashed, '
+               'gray the L_align runs of 18.0M (no fit target, but every fit stays below them). Solid: the law of '
+               'this plot for each loss, E + K / C^s fitted on this plot alone. Dashed, '
                'left only: the joint law of each loss (D = samples). x: the record stops. Hover a line for its rule.',
     'size': 'The score minus E, the plateau of the joint law of L_align (the data does not fix E; the page uses the '
             'largest E that fits about as well). The same stops against the parameters of the model, with the bottom '

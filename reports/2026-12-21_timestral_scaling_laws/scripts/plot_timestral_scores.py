@@ -14,7 +14,7 @@ from matplotlib.ticker import FixedLocator, NullFormatter, NullLocator
 
 sys.path.insert(0, str(Path(__file__).parent))
 import scaling_law
-from envelope import GROUPS, envelope_fit, fit_points, joint_laws
+from envelope import GROUPS, fit_points, joint_laws, laws_title, plot_law, plot_law_value
 from folder_runs import LABELS, scored_runs
 from timestral_configs import size_facts, train_logs
 from timestral_runs import RUN_ROOT, load_details
@@ -72,25 +72,23 @@ def draw_panel(axis, runs, metric):
 
 
 def draw_envelopes(axis, runs, metric):
-    """For each loss, in its color: the line of this plot (solid) and the joint law (dashed), envelope.py."""
-    slopes, laws = {}, joint_laws(runs, metric)
+    """For each loss, in its color: the law of this plot (solid) and the joint law (dashed), envelope.py."""
+    plot_laws, laws = {}, joint_laws(runs, metric)
     for group, (_, _, color) in GROUPS.items():
         (x, y), floor = fit_points(runs, group, lambda r: r['samples'], metric)
-        slope, intercept, records = envelope_fit(x, y, floor)
+        plot_laws[group] = plot_law(x, y, floor, 'D')
         span = np.geomspace(x.min() / 1.3, x.max() * 1.3, 60)
-        axis.plot(span, np.exp(intercept + slope * np.log(span)), color=color, linewidth=2.6, zorder=4)
+        axis.plot(span, plot_law_value(plot_laws[group], span), color=color, linewidth=2.6, zorder=4)
         known = np.geomspace(laws[group]['d_range_largest'][0] / 1.3, laws[group]['d_range_largest'][1] * 1.3, 60)
         axis.plot(known, scaling_law.samples_curve(laws[group], known), color=color, linewidth=2.2, dashes=(5, 3),
                   zorder=4)
-        axis.scatter(*records, marker='x', color='black', s=50, linewidths=1.8, zorder=5)
-        slopes[group] = slope
-    axis.set_title(f"lines of this plot: L_align ~ D^{slopes['align']:+.4f} (dark blue), contrastive ~ "
-                   f"D^{slopes['contrastive']:+.4f} (dark orange)", loc='right', fontsize=9)
+        axis.scatter(*plot_laws[group]['records'], marker='x', color='black', s=50, linewidths=1.8, zorder=5)
+    axis.set_title('laws of this plot: ' + laws_title(plot_laws), loc='right', fontsize=9)
 
 
 def law_footnote(figure, runs):
     """The joint law of each loss and score, under the plots."""
-    lines = ['Solid: the line of this plot. Dashed: the joint law of the loss, one law L(N, D) for the samples, size '
+    lines = ['Solid: the law of this plot, E + K / D^s fitted on this plot alone. Dashed: the joint law of the loss, one law L(N, D) for the samples, size '
              'and compute plots (N, D in millions), shown at the largest N of the loss, on the samples of its runs '
              'of that size.']
     for metric in METRICS:
