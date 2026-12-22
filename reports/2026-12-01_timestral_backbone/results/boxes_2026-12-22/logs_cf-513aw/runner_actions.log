@@ -16,3 +16,8 @@
 2026-12-22T12:36:34Z second start: train logs, elisa folders and logs moved to runner/box_aw/second_start_la4/; box folders to /workspace/cf513/second_start_la4/; its S3 objects deleted
 2026-12-22T12:37:11Z third start: start_aw.sh for both (TRAIN_LOOKAHEAD=8, HEAD_READ_THREADS=64), watch_aw.sh and end_copy_aw.sh
 2026-12-22T12:37:58Z jobs_aw.sh started (logs/jobs_aw_cmd.txt): no head beside a trainer (peaks 8.6 + 24.8 GB and 11.0 + 26.0 GB, both over 31 GB); each GPU takes heads and scores after its trainer; SCORES_GO f2c21236
+2026-12-22T12:46:18Z run.env of both runs (elisa and box): HEAD_LOOKAHEAD=8 for the heads (the same batches); the trainers do not read it
+2026-12-22T18:44:25Z the order of the orchestrator (about 18:4x UTC, to save money): [SC64] to 80k, the running [SC64] 10k head and its 3 scores, then no new job; the other 9 heads go to the 5090 ablation boxes. jobs_aw.sh 3687381 stopped by PID; new jobs_aw.sh with RUNS=[SC64] only, RUN_STOPS=[SC64]=10, BUSY_INIT=1=head:[SC64]:10 (logs/jobs_aw_cmd.txt)
+2026-12-22T18:54:42Z the order of the orchestrator (about 18:55 UTC): the [SC64] 10k head (0.82 steps/s on the Hub) stopped by PID (box: follow_heads 92805 93003 93010, head 93011, sampler 92803; elisa: jobs_aw.sh 1474659 and its child 1442934, head puller 1442932); it goes to the ablation boxes
+2026-12-22T18:54:58Z the claims of the [SC64] 10k head removed (head_claims/ and logs/claims/); its partial files moved to stopped_10k_head/ on the box and runner/box_aw/stopped_10k_head/ on elisa
+2026-12-22T18:56:35Z final check PASS (logs/cf-513aw_final_check.log); helpers stopped by PID: watch_aw 3685762, credit_watch_aw 3536435, pullers 3684340 3684356

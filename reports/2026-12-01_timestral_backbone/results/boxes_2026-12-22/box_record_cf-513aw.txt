@@ -33,3 +33,14 @@ cf-513aw (vast 67319024, offer 66626957, 2x RTX 5090, 32,607 MiB each, Sweden)
              and 800 are those of the earlier starts: the same batches. The box reads about 150 MB/s from the Hub.
   12:37      jobs_aw.sh: no head beside a trainer (a head of these sizes takes 24.8 to 26.0 GB, thus more than 31 GB with the
              trainer). Each GPU takes heads and scores when its trainer ends. The score code: f2c21236.
+  18:39:51   [SC128b] ended at 80,000 (the median of train.log: 3.81 steps/s). The 80k pair, the 2 _final files and the logs in S3.
+  18:41:26   the [SC64] 10k head on GPU 1. On the Hub stream it read 0.82 steps/s at step 500 (an ETA of 4.9 h).
+  18:4x      the plan of the orchestrator (to save money): no new job on cf-513aw. The 9 other heads go to the 5090 ablation boxes.
+  18:52:35   [SC64] ended at 80,000 (the median of train.log: 3.68 steps/s). The 80k pair, the 2 _final files and the logs in S3.
+  18:55      the order of the orchestrator: the [SC64] 10k head stopped by PID at step about 500. Its claim removed. It also goes to
+             the ablation boxes (10 heads in total). Its partial files: stopped_10k_head/ on the box archive and on elisa.
+  18:55-18:56  the final check PASS (final_check_aw.sh): S3 = the box for 25 of 25 files of each run (18 backbones, the optimizer
+             files of the 5 stops, the 2 _final files). 161 small files to box_archive/cf-513aw_2026-12-22/. Our token file deleted.
+  18:58      Tonk: the 2 GPU bookings retracted, the machine idle. No job on the box. The orchestrator destroys it by hand.
+  The cost: about 7 h of the instance at 1.447 USD/h (about 10 USD) and 3,747 GB of downloads at 0.0026 USD/GB (about 9.8 USD).
+  The credit of the account: 235.94 USD at 18:47 UTC.
