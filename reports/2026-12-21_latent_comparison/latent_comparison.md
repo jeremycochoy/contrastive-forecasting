@@ -1,6 +1,6 @@
-# A rotation aligns the latents of the 3 L_align models
+# A rotation aligns the latents of the 3 L_align models and of the 2 Timestral models
 
-It maps them less well onto our Timestral run on the same data, and least well onto Timestral-5M.
+Across the 2 groups the fit is weaker (top-1 0.32 to 0.61, inside the groups 0.66 to 0.87).
 
 ![Rotation](plots/rotation.png)
 

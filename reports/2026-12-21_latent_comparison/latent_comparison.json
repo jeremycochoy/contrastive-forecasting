@@ -6,15 +6,15 @@
   "pr": "contrastive-forecasting#526"
  },
  "about": {
-  "scope": "The latents of 5 models on the same 12,243 GIFT-Eval validation windows (97 configurations, at most 256 rows each, 4,625 series (results/meta.json, analysis.series), 4,563 groups of linked series, window 32,768 values). The latent of a window: the state of its last context token (h for our models, the out_norm state for the Timestral models). Views by class, quality (spectrum, RankMe, probes), similarity (CKA, mutual kNN) and rotation fits.",
+  "scope": "The latents of 5 models on the same GIFT-Eval validation windows (97 configurations, at most 256 rows each, window 32,768 values). The extraction gives 12,243 windows. The analysis drops the 65 windows with no observed value: 12,178 windows, 4,609 series, 4,563 groups of linked series (results/meta.json, analysis). Views by class, quality (spectrum, RankMe, probes), similarity (CKA, mutual kNN) and rotation fits.",
   "summary": [
-   "Rotation (centered latents, held-out 20 % of the series): between the 3 L_align latents, the mean cosine is 0.653 to 0.689 and the top-1 retrieval 0.813 to 0.869. Between an L_align latent and Timestral, our run: cosine 0.471 to 0.481, top-1 0.365 to 0.384 toward our run and 0.264 to 0.281 back. With Timestral-5M, released: cosine 0.359 to 0.364, top-1 0.147 to 0.150 toward it and 0.132 to 0.139 back. Between the 2 Timestral latents: cosine 0.431, top-1 0.108 to 0.128. The null gives cosine 0.007 or less and top-1 0.0007 or less.",
-   "Linear CKA groups the latents the same way: 0.607 to 0.649 between the 3 L_align latents, 0.357 to 0.361 between each of them and Timestral, our run, 0.251 to 0.262 with Timestral-5M, released, and 0.362 between the 2 Timestral latents. Mutual kNN alignment: 0.532 to 0.568, 0.351 to 0.356, 0.196 to 0.198 and 0.211 (chance 0.0008).",
+   "Rotation (centered latents, held-out 20 % of the series): between the 3 L_align latents, the top-1 retrieval is 0.816 to 0.873 and the mean cosine 0.655 to 0.690. Between the 2 Timestral latents: top-1 0.661 and 0.694, cosine 0.630. From an L_align latent to Timestral-5M, released: top-1 0.586 to 0.612, back 0.526 to 0.568, cosine 0.518 to 0.534. To Timestral, our run: top-1 0.413 to 0.426, back 0.319 to 0.344, cosine 0.483 to 0.494. The null gives cosine 0.006 or less and top-1 0.001 or less.",
+   "Linear CKA groups the latents the same way: 0.608 to 0.650 between the 3 L_align latents, 0.635 between the 2 Timestral latents, 0.454 to 0.459 between an L_align latent and Timestral-5M, released, and 0.387 to 0.394 with Timestral, our run. Mutual kNN alignment, in the same order: 0.532 to 0.566, 0.441, 0.369 to 0.376 and 0.361 to 0.369 (chance 0.0008).",
    "No single quality rank: GIFT-Eval, the probes by series and RankMe order the 5 models differently.",
    "Quality by measure, forecast: Timestral-5M, released has the best GM-MASE at the context of 8,192 values (0.715), then Timestral, our run (0.772), L_align + L_rep (0.780), L_align (0.791), L_align + L_rep 8+8 (0.811). GM-CRPS gives the same order.",
-   "Quality by measure, probes on held-out series: Timestral, our run scores the highest on every label (domain, RBF SVM: 0.965) and Timestral-5M, released the lowest (0.840). The LDA views give the same order (domain: 0.895 against 0.742).",
-   "Quality by measure, RankMe: L_align 158.9 and L_align + L_rep 154.8 of width 256. At width 192, Timestral-5M, released has the highest RankMe (142.9) and the lowest probe scores by series, and Timestral, our run the lowest RankMe (122.1) and the highest probe scores. RankMe does not rank like the probes or like GIFT-Eval.",
-   "Quality by measure, domain probes on held-out datasets (10 random splits): every latent gives 0.242 to 0.311 (chance 0.143) against 0.153 to 0.185 for the frequency alone. The difference latent minus frequency is +0.057 to +0.158 and above 0 on 8 to 10 of the 10 splits, for each latent and probe. The 5 models stay within one standard deviation of each other: this measure gives no rank."
+   "Quality by measure, probes on held-out series: Timestral, our run scores the highest on every label and probe (domain, RBF SVM: 0.976). Timestral-5M, released is second on every probe of the dataset and of the frequency. The LDA views give the same first place (domain: 0.895, the other models 0.834 to 0.842).",
+   "Quality by measure, RankMe: L_align 158.9 and L_align + L_rep 154.8 of width 256. At width 192: Timestral-5M, released 149.3, Timestral, our run 142.1, L_align + L_rep 8+8 127.2. Timestral, our run has the higher probe scores and the lower RankMe of the 2 Timestral models: RankMe does not rank like the probes or like GIFT-Eval.",
+   "Quality by measure, domain probes on held-out datasets (10 random splits): every latent gives 0.272 to 0.332 (chance 0.143) against 0.180 to 0.198 for the frequency alone. The difference latent minus frequency is +0.091 to +0.152 and above 0 on 9 or 10 of the 10 splits, for each latent and each probe but the kNN. The 5 models stay within one standard deviation of each other: this measure gives no rank."
   ]
  },
  "terms": {
@@ -26,8 +26,9 @@
    "Timestral-5M, released": "mistralai/Timestral-5M, Hugging Face revision bdd20cfc, the published weights"
   },
   "definitions": [
-   "Latent: the state of the last context token of a window. Our models: h, after the encoder. Timestral models: the state of the context token of the last patch after the out_norm RMSNorm (the context stream is the encoder).",
-   "Group: a series with the copies of its windows in other series (connected components). The splits, the bootstrap draws and the kNN candidates read groups, never single windows. 12,243 windows hold 11,805 distinct windows (results/meta.json, analysis.distinct_windows).",
+   "Latent: the state of the last context token of a window. Our models: h, after the encoder, the input of the forecaster. Timestral models: the output of the norm of the time attention of block 8, at the context token of the last patch. The block-8 queries read the keys and the values made from this state: the forecast reads it, as it reads h.",
+   "No forecast path: the label of the context outputs of block 8 and of out_norm (cka_maps.png, spectrum.png). Noise at the context outputs of block 8 changes the forecast by exactly 0 on both Timestral models, and out_norm reads only these outputs at the context tokens: no forecast reads the 2 states (logs/extract.log).",
+   "Group: a series with the copies of its windows in other series (connected components). The splits, the bootstrap draws and the kNN candidates read groups, never single windows. 12,178 windows hold 11,804 distinct windows (results/meta.json, analysis.distinct_windows).",
    "RankMe: the effective rank of a latent, exp of the entropy of its singular values (Garrido and others 2023).",
    "Linear CKA: similarity of 2 latents of the same rows, 1.0 when one is a rotation of the other with a scale and a shift (Kornblith and others 2019).",
    "Mutual kNN alignment: the mean share of the 10 nearest windows by cosine that both latents give, candidates from other groups only (Huh and others 2024).",
@@ -40,12 +41,12 @@
   ]
  },
  "limits": [
-  "No seed reference: no model has a second training seed. The CKA interval and the rotation standard deviation cover the windows and the splits, not the training seed. Thus a CKA or rotation difference between 2 models does not show the effect of L_rep, of the encoder size or of the loss. Example: the 2 Timestral models use the same loss, and their CKA (0.362) is inside the 95 % interval of the CKA of L_align and Timestral, our run (0.361).",
-  "The term is not the horizon: no latent reads the horizon. The 3 terms of a dataset (short, medium, long) cut the same series at 3 points, and a short series gives identical windows (bizitobs_application: the short and long windows share their window_id). The term probes (0.59 to 0.83, chance 0.33) and views_term.png show the cut point or the count of the observed values, not the horizon.",
-  "Rotation scores: read the mean cosine and the top-1 against the null first. On centered latents, R^2 = 2 x mean cosine - 1, thus the null is -1, not 0. On the sphere, R^2 also depends on the mean of the target: from L_align to Timestral, our run it is -0.451, and back -0.109, with the same cosine (0.451). The ridge map minimizes only the squared error: on top-1 it scores below the rotation on the pairs to Timestral-5M, released (example: L_align -> Timestral-5M, released, 0.129 against 0.150).",
-  "The domain probe by series reads the dataset: each held-out series comes from a dataset that the fit saw, and the dataset gives the domain. The single split of quality.json on held-out datasets (0.302 to 0.413) is higher than the mean over the 10 random splits (0.242 to 0.311): the 10 splits are the reference.",
-  "2 of the 125 probes select C at the top of their grid, thus their scores are lower bounds: L_align + L_rep, frequency, RBF SVM (C 1,000) and Timestral-5M, released, term, logistic regression (C 10). quality.json flags them (C_at_edge).",
-  "65 windows have no observed value (64 bitbrains_rnd, 1 electricity/W). Each model sends them to one point. Without them, each CKA changes by 0.0007 or less (logs/empty_windows_check.log, the table cka_without_empty_windows).",
+  "No seed reference: no model has a second training seed. The CKA interval and the rotation standard deviation cover the windows and the splits, not the training seed. Thus a CKA or rotation difference between 2 models does not show the effect of L_rep, of the encoder size or of the loss. Example: the CKA of the 2 Timestral models (0.635) is inside the span of the 3 L_align pairs (0.608 to 0.650).",
+  "The Timestral latent comes from a choice of state. The proofs pin the choice to the forecast path: noise at the context outputs of block 8 changes the forecast by exactly 0, noise on the latent changes it by 0.27 and 0.36 (logs/extract.log, the meta.json of the latents). With out_norm as the latent, a state with no forecast path, the same analysis gave other numbers: Timestral-5M, released was last on the probes (https://github.com/jeremycochoy/contrastive-forecasting/pull/526#issuecomment-7946299249).",
+  "The term is not the horizon: no latent reads the horizon. The 3 terms of a dataset (short, medium, long) cut the same series at 3 points, and a short series gives identical windows (bizitobs_application: the short and long windows share their window_id). The term probes (0.635 to 0.839, chance 0.333) and views_term.png show the cut point or the count of the observed values, not the horizon.",
+  "Rotation scores: read the mean cosine and the top-1 against the null first. On centered latents, R^2 = 2 x mean cosine - 1 holds for the rotation and for the null, whose predictions have norm 1, not for the ridge map: its predictions are shorter, and its centered R^2 is 0.373 to 0.650 (results/rotation.json). On the sphere, R^2 also depends on the mean of the target: from L_align to Timestral, our run it is -0.304, and back -0.070, with the same cosine (0.470).",
+  "The domain probe by series reads the dataset: each held-out series comes from a dataset that the fit saw, and the dataset gives the domain (0.830 to 0.976 by series, 0.272 to 0.332 on held-out datasets over the 10 splits). quality.json holds one split of the held-out datasets: held_out_seeds.json, with the 10 random splits, is the reference.",
+  "2 of the 125 probes select C at the top of their grid, thus their scores are lower bounds: L_align + L_rep, term, linear SVM and Timestral, our run, domain held-out datasets, linear SVM (C 10 both). quality.json flags them (C_at_edge).",
   "GIFT-Eval protocols differ: our 3 runs score with a trained head on the frozen backbone, the 2 Timestral models with their own quantiles. All 5 scores use the context of 8,192 values. Timestral-5M, released has no score at 32,768 (gift_eval_scores.json)."
  ],
  "tables": {
@@ -101,202 +102,202 @@
     "width": 256
    },
    "L_align + L_rep 8+8": {
-    "rankme": 127.3,
+    "rankme": 127.2,
     "width": 192
    },
    "Timestral, our run": {
-    "rankme": 122.1,
+    "rankme": 142.1,
     "width": 192
    },
    "Timestral-5M, released": {
-    "rankme": 142.9,
+    "rankme": 149.3,
     "width": 192
    }
   },
   "probes_by_series": {
    "dataset": {
     "L_align": {
-     "lda": 0.724,
-     "logistic": 0.786,
-     "linear_svm": 0.782,
-     "rbf_svm": 0.787,
-     "knn": 0.641
+     "lda": 0.731,
+     "logistic": 0.79,
+     "linear_svm": 0.799,
+     "rbf_svm": 0.814,
+     "knn": 0.629
     },
     "L_align + L_rep": {
-     "lda": 0.729,
-     "logistic": 0.777,
-     "linear_svm": 0.785,
-     "rbf_svm": 0.794,
-     "knn": 0.643
+     "lda": 0.747,
+     "logistic": 0.811,
+     "linear_svm": 0.814,
+     "rbf_svm": 0.83,
+     "knn": 0.629
     },
     "L_align + L_rep 8+8": {
-     "lda": 0.707,
-     "logistic": 0.781,
-     "linear_svm": 0.775,
-     "rbf_svm": 0.787,
+     "lda": 0.714,
+     "logistic": 0.796,
+     "linear_svm": 0.789,
+     "rbf_svm": 0.817,
      "knn": 0.629
     },
     "Timestral, our run": {
-     "lda": 0.776,
-     "logistic": 0.823,
-     "linear_svm": 0.827,
-     "rbf_svm": 0.817,
-     "knn": 0.718
+     "lda": 0.822,
+     "logistic": 0.866,
+     "linear_svm": 0.854,
+     "rbf_svm": 0.878,
+     "knn": 0.737
     },
     "Timestral-5M, released": {
-     "lda": 0.587,
-     "logistic": 0.652,
-     "linear_svm": 0.654,
-     "rbf_svm": 0.654,
-     "knn": 0.506
+     "lda": 0.791,
+     "logistic": 0.836,
+     "linear_svm": 0.827,
+     "rbf_svm": 0.847,
+     "knn": 0.701
     }
    },
    "frequency": {
     "L_align": {
-     "lda": 0.762,
-     "logistic": 0.808,
-     "linear_svm": 0.818,
-     "rbf_svm": 0.837,
-     "knn": 0.753
+     "lda": 0.795,
+     "logistic": 0.829,
+     "linear_svm": 0.828,
+     "rbf_svm": 0.846,
+     "knn": 0.767
     },
     "L_align + L_rep": {
-     "lda": 0.782,
+     "lda": 0.795,
      "logistic": 0.819,
-     "linear_svm": 0.828,
-     "rbf_svm": 0.849,
-     "knn": 0.754
+     "linear_svm": 0.82,
+     "rbf_svm": 0.851,
+     "knn": 0.764
     },
     "L_align + L_rep 8+8": {
-     "lda": 0.767,
-     "logistic": 0.819,
-     "linear_svm": 0.797,
-     "rbf_svm": 0.848,
-     "knn": 0.753
+     "lda": 0.791,
+     "logistic": 0.826,
+     "linear_svm": 0.82,
+     "rbf_svm": 0.851,
+     "knn": 0.761
     },
     "Timestral, our run": {
-     "lda": 0.838,
-     "logistic": 0.879,
-     "linear_svm": 0.88,
-     "rbf_svm": 0.903,
-     "knn": 0.829
+     "lda": 0.862,
+     "logistic": 0.895,
+     "linear_svm": 0.891,
+     "rbf_svm": 0.906,
+     "knn": 0.846
     },
     "Timestral-5M, released": {
-     "lda": 0.714,
-     "logistic": 0.747,
-     "linear_svm": 0.75,
-     "rbf_svm": 0.782,
-     "knn": 0.672
+     "lda": 0.851,
+     "logistic": 0.887,
+     "linear_svm": 0.879,
+     "rbf_svm": 0.881,
+     "knn": 0.831
     }
    },
    "domain": {
     "L_align": {
-     "lda": 0.842,
-     "logistic": 0.876,
-     "linear_svm": 0.879,
-     "rbf_svm": 0.933,
-     "knn": 0.844
+     "lda": 0.838,
+     "logistic": 0.886,
+     "linear_svm": 0.887,
+     "rbf_svm": 0.943,
+     "knn": 0.837
     },
     "L_align + L_rep": {
-     "lda": 0.845,
-     "logistic": 0.882,
-     "linear_svm": 0.881,
-     "rbf_svm": 0.937,
-     "knn": 0.836
+     "lda": 0.842,
+     "logistic": 0.897,
+     "linear_svm": 0.895,
+     "rbf_svm": 0.955,
+     "knn": 0.83
     },
     "L_align + L_rep 8+8": {
-     "lda": 0.828,
-     "logistic": 0.869,
-     "linear_svm": 0.868,
-     "rbf_svm": 0.931,
-     "knn": 0.841
+     "lda": 0.834,
+     "logistic": 0.884,
+     "linear_svm": 0.861,
+     "rbf_svm": 0.951,
+     "knn": 0.837
     },
     "Timestral, our run": {
      "lda": 0.895,
-     "logistic": 0.926,
-     "linear_svm": 0.921,
-     "rbf_svm": 0.965,
-     "knn": 0.914
+     "logistic": 0.913,
+     "linear_svm": 0.916,
+     "rbf_svm": 0.976,
+     "knn": 0.911
     },
     "Timestral-5M, released": {
-     "lda": 0.742,
-     "logistic": 0.778,
-     "linear_svm": 0.771,
-     "rbf_svm": 0.84,
-     "knn": 0.724
+     "lda": 0.841,
+     "logistic": 0.884,
+     "linear_svm": 0.88,
+     "rbf_svm": 0.943,
+     "knn": 0.882
     }
    },
    "term": {
     "L_align": {
-     "lda": 0.669,
-     "logistic": 0.669,
-     "linear_svm": 0.671,
-     "rbf_svm": 0.788,
-     "knn": 0.738
+     "lda": 0.662,
+     "logistic": 0.671,
+     "linear_svm": 0.668,
+     "rbf_svm": 0.782,
+     "knn": 0.73
     },
     "L_align + L_rep": {
-     "lda": 0.655,
-     "logistic": 0.666,
-     "linear_svm": 0.664,
+     "lda": 0.651,
+     "logistic": 0.657,
+     "linear_svm": 0.659,
      "rbf_svm": 0.785,
-     "knn": 0.736
+     "knn": 0.722
     },
     "L_align + L_rep 8+8": {
-     "lda": 0.639,
-     "logistic": 0.639,
-     "linear_svm": 0.643,
-     "rbf_svm": 0.771,
-     "knn": 0.728
+     "lda": 0.635,
+     "logistic": 0.637,
+     "linear_svm": 0.636,
+     "rbf_svm": 0.79,
+     "knn": 0.724
     },
     "Timestral, our run": {
-     "lda": 0.71,
-     "logistic": 0.712,
-     "linear_svm": 0.714,
-     "rbf_svm": 0.827,
-     "knn": 0.766
+     "lda": 0.687,
+     "logistic": 0.688,
+     "linear_svm": 0.691,
+     "rbf_svm": 0.839,
+     "knn": 0.783
     },
     "Timestral-5M, released": {
-     "lda": 0.592,
-     "logistic": 0.592,
-     "linear_svm": 0.59,
-     "rbf_svm": 0.682,
-     "knn": 0.618
+     "lda": 0.669,
+     "logistic": 0.669,
+     "linear_svm": 0.668,
+     "rbf_svm": 0.803,
+     "knn": 0.758
     }
    },
    "domain, held-out datasets": {
     "L_align": {
-     "lda": 0.364,
-     "logistic": 0.378,
-     "linear_svm": 0.372,
-     "rbf_svm": 0.37,
-     "knn": 0.315
+     "lda": 0.273,
+     "logistic": 0.284,
+     "linear_svm": 0.287,
+     "rbf_svm": 0.27,
+     "knn": 0.235
     },
     "L_align + L_rep": {
-     "lda": 0.363,
-     "logistic": 0.366,
-     "linear_svm": 0.357,
-     "rbf_svm": 0.367,
-     "knn": 0.302
+     "lda": 0.285,
+     "logistic": 0.281,
+     "linear_svm": 0.279,
+     "rbf_svm": 0.271,
+     "knn": 0.239
     },
     "L_align + L_rep 8+8": {
-     "lda": 0.385,
-     "logistic": 0.388,
-     "linear_svm": 0.391,
-     "rbf_svm": 0.394,
-     "knn": 0.318
+     "lda": 0.284,
+     "logistic": 0.288,
+     "linear_svm": 0.297,
+     "rbf_svm": 0.268,
+     "knn": 0.229
     },
     "Timestral, our run": {
-     "lda": 0.403,
-     "logistic": 0.413,
-     "linear_svm": 0.4,
-     "rbf_svm": 0.413,
-     "knn": 0.402
+     "lda": 0.285,
+     "logistic": 0.302,
+     "linear_svm": 0.309,
+     "rbf_svm": 0.284,
+     "knn": 0.265
     },
     "Timestral-5M, released": {
-     "lda": 0.342,
-     "logistic": 0.382,
-     "linear_svm": 0.369,
-     "rbf_svm": 0.382,
-     "knn": 0.318
+     "lda": 0.301,
+     "logistic": 0.301,
+     "linear_svm": 0.312,
+     "rbf_svm": 0.292,
+     "knn": 0.29
     }
    }
   },
@@ -309,240 +310,221 @@
   },
   "lda_views": {
    "domain": {
-    "L_align": 0.842,
-    "L_align + L_rep": 0.845,
-    "L_align + L_rep 8+8": 0.828,
+    "L_align": 0.838,
+    "L_align + L_rep": 0.842,
+    "L_align + L_rep 8+8": 0.834,
     "Timestral, our run": 0.895,
-    "Timestral-5M, released": 0.742
+    "Timestral-5M, released": 0.841
    },
    "frequency": {
-    "L_align": 0.777,
-    "L_align + L_rep": 0.797,
-    "L_align + L_rep 8+8": 0.781,
-    "Timestral, our run": 0.844,
-    "Timestral-5M, released": 0.717
+    "L_align": 0.806,
+    "L_align + L_rep": 0.802,
+    "L_align + L_rep 8+8": 0.791,
+    "Timestral, our run": 0.871,
+    "Timestral-5M, released": 0.869
    },
    "term": {
-    "L_align": 0.669,
-    "L_align + L_rep": 0.655,
-    "L_align + L_rep 8+8": 0.639,
-    "Timestral, our run": 0.71,
-    "Timestral-5M, released": 0.592
+    "L_align": 0.662,
+    "L_align + L_rep": 0.651,
+    "L_align + L_rep 8+8": 0.635,
+    "Timestral, our run": 0.687,
+    "Timestral-5M, released": 0.669
    },
    "observed_bin": {
-    "L_align": 0.943,
-    "L_align + L_rep": 0.95,
-    "L_align + L_rep 8+8": 0.928,
-    "Timestral, our run": 0.962,
-    "Timestral-5M, released": 0.793
+    "L_align": 0.937,
+    "L_align + L_rep": 0.942,
+    "L_align + L_rep 8+8": 0.922,
+    "Timestral, our run": 0.968,
+    "Timestral-5M, released": 0.943
    }
   },
   "held_out_datasets_10_splits": {
    "L_align": {
     "lda": {
-     "accuracy": 0.292,
-     "std": 0.047,
-     "difference": 0.139,
-     "difference_std": 0.056,
+     "accuracy": 0.313,
+     "std": 0.046,
+     "difference": 0.133,
+     "difference_std": 0.07,
      "splits_above_0": 10
     },
     "logistic": {
-     "accuracy": 0.297,
-     "std": 0.047,
-     "difference": 0.123,
-     "difference_std": 0.072,
+     "accuracy": 0.314,
+     "std": 0.045,
+     "difference": 0.116,
+     "difference_std": 0.096,
      "splits_above_0": 9
     },
     "linear_svm": {
-     "accuracy": 0.304,
-     "std": 0.049,
-     "difference": 0.139,
-     "difference_std": 0.058,
+     "accuracy": 0.319,
+     "std": 0.045,
+     "difference": 0.122,
+     "difference_std": 0.07,
      "splits_above_0": 10
     },
     "rbf_svm": {
-     "accuracy": 0.306,
-     "std": 0.039,
-     "difference": 0.127,
-     "difference_std": 0.075,
-     "splits_above_0": 9
+     "accuracy": 0.332,
+     "std": 0.036,
+     "difference": 0.152,
+     "difference_std": 0.076,
+     "splits_above_0": 10
     },
     "knn": {
-     "accuracy": 0.262,
-     "std": 0.055,
-     "difference": 0.077,
-     "difference_std": 0.073,
-     "splits_above_0": 9
+     "accuracy": 0.287,
+     "std": 0.051
     }
    },
    "L_align + L_rep": {
     "lda": {
-     "accuracy": 0.278,
-     "std": 0.045,
-     "difference": 0.125,
-     "difference_std": 0.05,
+     "accuracy": 0.304,
+     "std": 0.038,
+     "difference": 0.123,
+     "difference_std": 0.077,
      "splits_above_0": 10
     },
     "logistic": {
-     "accuracy": 0.258,
-     "std": 0.061,
-     "difference": 0.085,
-     "difference_std": 0.104,
-     "splits_above_0": 8
+     "accuracy": 0.289,
+     "std": 0.048,
+     "difference": 0.091,
+     "difference_std": 0.106,
+     "splits_above_0": 9
     },
     "linear_svm": {
-     "accuracy": 0.277,
-     "std": 0.057,
-     "difference": 0.111,
-     "difference_std": 0.07,
+     "accuracy": 0.305,
+     "std": 0.041,
+     "difference": 0.109,
+     "difference_std": 0.084,
      "splits_above_0": 9
     },
     "rbf_svm": {
-     "accuracy": 0.277,
-     "std": 0.053,
-     "difference": 0.098,
-     "difference_std": 0.09,
-     "splits_above_0": 8
+     "accuracy": 0.302,
+     "std": 0.038,
+     "difference": 0.122,
+     "difference_std": 0.095,
+     "splits_above_0": 9
     },
     "knn": {
-     "accuracy": 0.252,
-     "std": 0.051,
-     "difference": 0.067,
-     "difference_std": 0.075,
-     "splits_above_0": 9
+     "accuracy": 0.272,
+     "std": 0.037
     }
    },
    "L_align + L_rep 8+8": {
     "lda": {
-     "accuracy": 0.288,
-     "std": 0.068,
-     "difference": 0.136,
-     "difference_std": 0.078,
-     "splits_above_0": 10
+     "accuracy": 0.318,
+     "std": 0.055,
+     "difference": 0.137,
+     "difference_std": 0.091,
+     "splits_above_0": 9
     },
     "logistic": {
-     "accuracy": 0.286,
-     "std": 0.068,
-     "difference": 0.113,
-     "difference_std": 0.108,
+     "accuracy": 0.318,
+     "std": 0.046,
+     "difference": 0.12,
+     "difference_std": 0.097,
      "splits_above_0": 9
     },
     "linear_svm": {
-     "accuracy": 0.292,
-     "std": 0.07,
-     "difference": 0.127,
-     "difference_std": 0.086,
-     "splits_above_0": 9
+     "accuracy": 0.325,
+     "std": 0.042,
+     "difference": 0.129,
+     "difference_std": 0.081,
+     "splits_above_0": 10
     },
     "rbf_svm": {
-     "accuracy": 0.299,
-     "std": 0.065,
-     "difference": 0.121,
-     "difference_std": 0.103,
+     "accuracy": 0.325,
+     "std": 0.05,
+     "difference": 0.145,
+     "difference_std": 0.105,
      "splits_above_0": 9
     },
     "knn": {
-     "accuracy": 0.264,
-     "std": 0.05,
-     "difference": 0.079,
-     "difference_std": 0.076,
-     "splits_above_0": 9
+     "accuracy": 0.287,
+     "std": 0.039
     }
    },
    "Timestral, our run": {
     "lda": {
-     "accuracy": 0.311,
-     "std": 0.041,
-     "difference": 0.158,
-     "difference_std": 0.054,
+     "accuracy": 0.283,
+     "std": 0.032,
+     "difference": 0.102,
+     "difference_std": 0.066,
      "splits_above_0": 10
     },
     "logistic": {
-     "accuracy": 0.305,
-     "std": 0.046,
-     "difference": 0.132,
-     "difference_std": 0.098,
+     "accuracy": 0.315,
+     "std": 0.036,
+     "difference": 0.116,
+     "difference_std": 0.089,
      "splits_above_0": 9
     },
     "linear_svm": {
-     "accuracy": 0.3,
-     "std": 0.044,
-     "difference": 0.134,
-     "difference_std": 0.054,
-     "splits_above_0": 10
+     "accuracy": 0.298,
+     "std": 0.032,
+     "difference": 0.101,
+     "difference_std": 0.07,
+     "splits_above_0": 9
     },
     "rbf_svm": {
-     "accuracy": 0.293,
-     "std": 0.056,
-     "difference": 0.114,
-     "difference_std": 0.079,
+     "accuracy": 0.304,
+     "std": 0.044,
+     "difference": 0.124,
+     "difference_std": 0.077,
      "splits_above_0": 9
     },
     "knn": {
-     "accuracy": 0.258,
-     "std": 0.065,
-     "difference": 0.073,
-     "difference_std": 0.085,
-     "splits_above_0": 8
+     "accuracy": 0.291,
+     "std": 0.052
     }
    },
    "Timestral-5M, released": {
     "lda": {
-     "accuracy": 0.273,
-     "std": 0.048,
-     "difference": 0.12,
-     "difference_std": 0.055,
+     "accuracy": 0.291,
+     "std": 0.047,
+     "difference": 0.111,
+     "difference_std": 0.069,
      "splits_above_0": 10
     },
     "logistic": {
-     "accuracy": 0.297,
-     "std": 0.048,
-     "difference": 0.124,
-     "difference_std": 0.083,
+     "accuracy": 0.317,
+     "std": 0.031,
+     "difference": 0.119,
+     "difference_std": 0.086,
      "splits_above_0": 9
     },
     "linear_svm": {
-     "accuracy": 0.284,
-     "std": 0.045,
-     "difference": 0.119,
-     "difference_std": 0.054,
-     "splits_above_0": 10
+     "accuracy": 0.301,
+     "std": 0.042,
+     "difference": 0.104,
+     "difference_std": 0.079,
+     "splits_above_0": 9
     },
     "rbf_svm": {
-     "accuracy": 0.297,
-     "std": 0.045,
-     "difference": 0.118,
-     "difference_std": 0.074,
+     "accuracy": 0.313,
+     "std": 0.035,
+     "difference": 0.133,
+     "difference_std": 0.081,
      "splits_above_0": 9
     },
     "knn": {
-     "accuracy": 0.242,
-     "std": 0.043,
-     "difference": 0.057,
-     "difference_std": 0.071,
-     "splits_above_0": 8
+     "accuracy": 0.272,
+     "std": 0.037
     }
    },
    "the frequency alone": {
     "lda": {
-     "accuracy": 0.153,
-     "std": 0.033
+     "accuracy": 0.18,
+     "std": 0.053
     },
     "logistic": {
-     "accuracy": 0.173,
+     "accuracy": 0.198,
      "std": 0.069
     },
     "linear_svm": {
-     "accuracy": 0.165,
-     "std": 0.035
+     "accuracy": 0.196,
+     "std": 0.05
     },
     "rbf_svm": {
-     "accuracy": 0.179,
-     "std": 0.049
-    },
-    "knn": {
-     "accuracy": 0.185,
-     "std": 0.064
+     "accuracy": 0.18,
+     "std": 0.072
     }
    },
    "splits": {
@@ -550,58 +532,57 @@
     "classes": 7,
     "chance": 0.143,
     "held_out_windows": [
-     3254,
-     8056
+     4022,
+     6931
     ]
    }
   },
   "frequency_alone_single_split": {
-   "lda": 0.242,
-   "logistic": 0.242,
-   "linear_svm": 0.242,
-   "rbf_svm": 0.242,
-   "knn": 0.272
+   "lda": 0.182,
+   "logistic": 0.182,
+   "linear_svm": 0.182,
+   "rbf_svm": 0.182
   },
   "cka_pairs": [
    {
     "a": "L_align",
     "b": "L_align + L_rep",
-    "cka": 0.649,
+    "cka": 0.65,
     "interval_95": [
-     0.638,
-     0.66
+     0.639,
+     0.661
     ],
-    "mutual_knn": 0.568
+    "mutual_knn": 0.566
    },
    {
     "a": "L_align",
     "b": "L_align + L_rep 8+8",
-    "cka": 0.607,
+    "cka": 0.608,
     "interval_95": [
      0.596,
-     0.619
+     0.62
     ],
     "mutual_knn": 0.532
    },
    {
     "a": "L_align",
     "b": "Timestral, our run",
-    "cka": 0.361,
+    "cka": 0.394,
     "interval_95": [
-     0.349,
-     0.374
+     0.381,
+     0.406
     ],
-    "mutual_knn": 0.352
+    "mutual_knn": 0.363
    },
    {
     "a": "L_align",
     "b": "Timestral-5M, released",
-    "cka": 0.262,
+    "cka": 0.454,
     "interval_95": [
-     0.247,
-     0.278
+     0.44,
+     0.467
     ],
-    "mutual_knn": 0.196
+    "mutual_knn": 0.369
    },
    {
     "a": "L_align + L_rep",
@@ -609,59 +590,59 @@
     "cka": 0.612,
     "interval_95": [
      0.601,
-     0.623
+     0.624
     ],
     "mutual_knn": 0.537
    },
    {
     "a": "L_align + L_rep",
     "b": "Timestral, our run",
-    "cka": 0.357,
+    "cka": 0.387,
     "interval_95": [
-     0.342,
-     0.371
+     0.374,
+     0.4
     ],
-    "mutual_knn": 0.351
+    "mutual_knn": 0.361
    },
    {
     "a": "L_align + L_rep",
     "b": "Timestral-5M, released",
-    "cka": 0.259,
+    "cka": 0.456,
     "interval_95": [
-     0.243,
-     0.275
+     0.441,
+     0.472
     ],
-    "mutual_knn": 0.196
+    "mutual_knn": 0.369
    },
    {
     "a": "L_align + L_rep 8+8",
     "b": "Timestral, our run",
-    "cka": 0.357,
+    "cka": 0.391,
     "interval_95": [
-     0.343,
-     0.37
+     0.379,
+     0.404
     ],
-    "mutual_knn": 0.356
+    "mutual_knn": 0.369
    },
    {
     "a": "L_align + L_rep 8+8",
     "b": "Timestral-5M, released",
-    "cka": 0.251,
+    "cka": 0.459,
     "interval_95": [
-     0.236,
-     0.265
+     0.446,
+     0.473
     ],
-    "mutual_knn": 0.198
+    "mutual_knn": 0.376
    },
    {
     "a": "Timestral, our run",
     "b": "Timestral-5M, released",
-    "cka": 0.362,
+    "cka": 0.635,
     "interval_95": [
-     0.351,
-     0.374
+     0.628,
+     0.641
     ],
-    "mutual_knn": 0.211
+    "mutual_knn": 0.441
    }
   ],
   "mutual_knn_chance": 0.0008,
@@ -670,460 +651,418 @@
     "source": "L_align",
     "target": "L_align + L_rep",
     "procrustes": {
-     "cosine": 0.689,
-     "top1": 0.869,
-     "r2": 0.377
+     "cosine": 0.69,
+     "top1": 0.873,
+     "r2": 0.38
     },
     "ridge": {
      "cosine": 0.798,
-     "top1": 0.888,
-     "r2": 0.644
+     "top1": 0.89,
+     "r2": 0.646
     },
     "null": {
-     "cosine": 0.007,
+     "cosine": -0.001,
+     "top1": 0.0,
+     "r2": -1.004
+    }
+   },
+   {
+    "source": "L_align + L_rep",
+    "target": "L_align",
+    "procrustes": {
+     "cosine": 0.69,
+     "top1": 0.869,
+     "r2": 0.38
+    },
+    "ridge": {
+     "cosine": 0.797,
+     "top1": 0.888,
+     "r2": 0.642
+    },
+    "null": {
+     "cosine": -0.004,
+     "top1": 0.0,
+     "r2": -1.009
+    }
+   },
+   {
+    "source": "L_align",
+    "target": "L_align + L_rep 8+8",
+    "procrustes": {
+     "cosine": 0.655,
+     "top1": 0.832,
+     "r2": 0.309
+    },
+    "ridge": {
+     "cosine": 0.795,
+     "top1": 0.861,
+     "r2": 0.642
+    },
+    "null": {
+     "cosine": -0.003,
+     "top1": 0.0,
+     "r2": -1.008
+    }
+   },
+   {
+    "source": "L_align + L_rep 8+8",
+    "target": "L_align",
+    "procrustes": {
+     "cosine": 0.655,
+     "top1": 0.816,
+     "r2": 0.309
+    },
+    "ridge": {
+     "cosine": 0.75,
+     "top1": 0.84,
+     "r2": 0.572
+    },
+    "null": {
+     "cosine": -0.001,
+     "top1": 0.001,
+     "r2": -1.004
+    }
+   },
+   {
+    "source": "L_align",
+    "target": "Timestral, our run",
+    "procrustes": {
+     "cosine": 0.486,
+     "top1": 0.426,
+     "r2": -0.03
+    },
+    "ridge": {
+     "cosine": 0.714,
+     "top1": 0.464,
+     "r2": 0.516
+    },
+    "null": {
+     "cosine": 0.001,
+     "top1": 0.0,
+     "r2": -1.0
+    }
+   },
+   {
+    "source": "Timestral, our run",
+    "target": "L_align",
+    "procrustes": {
+     "cosine": 0.486,
+     "top1": 0.334,
+     "r2": -0.03
+    },
+    "ridge": {
+     "cosine": 0.597,
+     "top1": 0.447,
+     "r2": 0.375
+    },
+    "null": {
+     "cosine": -0.001,
+     "top1": 0.0,
+     "r2": -1.004
+    }
+   },
+   {
+    "source": "L_align",
+    "target": "Timestral-5M, released",
+    "procrustes": {
+     "cosine": 0.518,
+     "top1": 0.586,
+     "r2": 0.034
+    },
+    "ridge": {
+     "cosine": 0.724,
+     "top1": 0.617,
+     "r2": 0.532
+    },
+    "null": {
+     "cosine": 0.001,
+     "top1": 0.0,
+     "r2": -1.0
+    }
+   },
+   {
+    "source": "Timestral-5M, released",
+    "target": "L_align",
+    "procrustes": {
+     "cosine": 0.518,
+     "top1": 0.526,
+     "r2": 0.035
+    },
+    "ridge": {
+     "cosine": 0.644,
+     "top1": 0.671,
+     "r2": 0.43
+    },
+    "null": {
+     "cosine": -0.002,
+     "top1": 0.0,
+     "r2": -1.005
+    }
+   },
+   {
+    "source": "L_align + L_rep",
+    "target": "L_align + L_rep 8+8",
+    "procrustes": {
+     "cosine": 0.663,
+     "top1": 0.835,
+     "r2": 0.325
+    },
+    "ridge": {
+     "cosine": 0.801,
+     "top1": 0.871,
+     "r2": 0.65
+    },
+    "null": {
+     "cosine": -0.0,
+     "top1": 0.0,
+     "r2": -1.002
+    }
+   },
+   {
+    "source": "L_align + L_rep 8+8",
+    "target": "L_align + L_rep",
+    "procrustes": {
+     "cosine": 0.663,
+     "top1": 0.824,
+     "r2": 0.325
+    },
+    "ridge": {
+     "cosine": 0.757,
+     "top1": 0.845,
+     "r2": 0.584
+    },
+    "null": {
+     "cosine": -0.0,
+     "top1": 0.0,
+     "r2": -1.002
+    }
+   },
+   {
+    "source": "L_align + L_rep",
+    "target": "Timestral, our run",
+    "procrustes": {
+     "cosine": 0.483,
+     "top1": 0.413,
+     "r2": -0.035
+    },
+    "ridge": {
+     "cosine": 0.716,
+     "top1": 0.467,
+     "r2": 0.518
+    },
+    "null": {
+     "cosine": -0.001,
+     "top1": 0.0,
+     "r2": -1.004
+    }
+   },
+   {
+    "source": "Timestral, our run",
+    "target": "L_align + L_rep",
+    "procrustes": {
+     "cosine": 0.483,
+     "top1": 0.319,
+     "r2": -0.035
+    },
+    "ridge": {
+     "cosine": 0.595,
+     "top1": 0.442,
+     "r2": 0.373
+    },
+    "null": {
+     "cosine": -0.001,
+     "top1": 0.0,
+     "r2": -1.003
+    }
+   },
+   {
+    "source": "L_align + L_rep",
+    "target": "Timestral-5M, released",
+    "procrustes": {
+     "cosine": 0.518,
+     "top1": 0.591,
+     "r2": 0.035
+    },
+    "ridge": {
+     "cosine": 0.728,
+     "top1": 0.622,
+     "r2": 0.537
+    },
+    "null": {
+     "cosine": -0.001,
+     "top1": 0.0,
+     "r2": -1.005
+    }
+   },
+   {
+    "source": "Timestral-5M, released",
+    "target": "L_align + L_rep",
+    "procrustes": {
+     "cosine": 0.518,
+     "top1": 0.54,
+     "r2": 0.035
+    },
+    "ridge": {
+     "cosine": 0.645,
+     "top1": 0.684,
+     "r2": 0.432
+    },
+    "null": {
+     "cosine": 0.001,
+     "top1": 0.0,
+     "r2": -1.0
+    }
+   },
+   {
+    "source": "L_align + L_rep 8+8",
+    "target": "Timestral, our run",
+    "procrustes": {
+     "cosine": 0.494,
+     "top1": 0.414,
+     "r2": -0.013
+    },
+    "ridge": {
+     "cosine": 0.702,
+     "top1": 0.45,
+     "r2": 0.499
+    },
+    "null": {
+     "cosine": 0.002,
+     "top1": 0.0,
+     "r2": -0.997
+    }
+   },
+   {
+    "source": "Timestral, our run",
+    "target": "L_align + L_rep 8+8",
+    "procrustes": {
+     "cosine": 0.494,
+     "top1": 0.344,
+     "r2": -0.013
+    },
+    "ridge": {
+     "cosine": 0.625,
+     "top1": 0.476,
+     "r2": 0.408
+    },
+    "null": {
+     "cosine": 0.005,
+     "top1": 0.0,
+     "r2": -0.992
+    }
+   },
+   {
+    "source": "L_align + L_rep 8+8",
+    "target": "Timestral-5M, released",
+    "procrustes": {
+     "cosine": 0.534,
+     "top1": 0.612,
+     "r2": 0.066
+    },
+    "ridge": {
+     "cosine": 0.72,
+     "top1": 0.615,
+     "r2": 0.525
+    },
+    "null": {
+     "cosine": 0.002,
+     "top1": 0.0,
+     "r2": -1.0
+    }
+   },
+   {
+    "source": "Timestral-5M, released",
+    "target": "L_align + L_rep 8+8",
+    "procrustes": {
+     "cosine": 0.534,
+     "top1": 0.568,
+     "r2": 0.066
+    },
+    "ridge": {
+     "cosine": 0.678,
+     "top1": 0.717,
+     "r2": 0.474
+    },
+    "null": {
+     "cosine": 0.006,
      "top1": 0.001,
      "r2": -0.989
     }
    },
    {
-    "source": "L_align + L_rep",
-    "target": "L_align",
-    "procrustes": {
-     "cosine": 0.689,
-     "top1": 0.868,
-     "r2": 0.377
-    },
-    "ridge": {
-     "cosine": 0.796,
-     "top1": 0.886,
-     "r2": 0.64
-    },
-    "null": {
-     "cosine": 0.004,
-     "top1": 0.0,
-     "r2": -0.994
-    }
-   },
-   {
-    "source": "L_align",
-    "target": "L_align + L_rep 8+8",
-    "procrustes": {
-     "cosine": 0.653,
-     "top1": 0.829,
-     "r2": 0.306
-    },
-    "ridge": {
-     "cosine": 0.793,
-     "top1": 0.862,
-     "r2": 0.638
-    },
-    "null": {
-     "cosine": 0.005,
-     "top1": 0.0,
-     "r2": -0.991
-    }
-   },
-   {
-    "source": "L_align + L_rep 8+8",
-    "target": "L_align",
-    "procrustes": {
-     "cosine": 0.653,
-     "top1": 0.813,
-     "r2": 0.306
-    },
-    "ridge": {
-     "cosine": 0.748,
-     "top1": 0.836,
-     "r2": 0.568
-    },
-    "null": {
-     "cosine": 0.007,
-     "top1": 0.0,
-     "r2": -0.988
-    }
-   },
-   {
-    "source": "L_align",
-    "target": "Timestral, our run",
-    "procrustes": {
-     "cosine": 0.476,
-     "top1": 0.384,
-     "r2": -0.05
-    },
-    "ridge": {
-     "cosine": 0.731,
-     "top1": 0.422,
-     "r2": 0.541
-    },
-    "null": {
-     "cosine": 0.001,
-     "top1": 0.0,
-     "r2": -1.001
-    }
-   },
-   {
     "source": "Timestral, our run",
-    "target": "L_align",
-    "procrustes": {
-     "cosine": 0.476,
-     "top1": 0.272,
-     "r2": -0.049
-    },
-    "ridge": {
-     "cosine": 0.602,
-     "top1": 0.466,
-     "r2": 0.379
-    },
-    "null": {
-     "cosine": 0.001,
-     "top1": 0.0,
-     "r2": -1.001
-    }
-   },
-   {
-    "source": "L_align",
     "target": "Timestral-5M, released",
     "procrustes": {
-     "cosine": 0.362,
-     "top1": 0.15,
-     "r2": -0.278
+     "cosine": 0.63,
+     "top1": 0.661,
+     "r2": 0.259
     },
     "ridge": {
-     "cosine": 0.541,
-     "top1": 0.129,
-     "r2": 0.311
-    },
-    "null": {
-     "cosine": 0.005,
-     "top1": 0.001,
-     "r2": -0.994
-    }
-   },
-   {
-    "source": "Timestral-5M, released",
-    "target": "L_align",
-    "procrustes": {
-     "cosine": 0.362,
-     "top1": 0.132,
-     "r2": -0.277
-    },
-    "ridge": {
-     "cosine": 0.483,
-     "top1": 0.185,
-     "r2": 0.257
-    },
-    "null": {
-     "cosine": 0.002,
-     "top1": 0.0,
-     "r2": -0.998
-    }
-   },
-   {
-    "source": "L_align + L_rep",
-    "target": "L_align + L_rep 8+8",
-    "procrustes": {
-     "cosine": 0.662,
-     "top1": 0.833,
-     "r2": 0.322
-    },
-    "ridge": {
-     "cosine": 0.799,
-     "top1": 0.867,
-     "r2": 0.647
-    },
-    "null": {
-     "cosine": 0.004,
-     "top1": 0.0,
-     "r2": -0.994
-    }
-   },
-   {
-    "source": "L_align + L_rep 8+8",
-    "target": "L_align + L_rep",
-    "procrustes": {
-     "cosine": 0.662,
-     "top1": 0.824,
-     "r2": 0.322
-    },
-    "ridge": {
-     "cosine": 0.756,
-     "top1": 0.842,
-     "r2": 0.581
-    },
-    "null": {
-     "cosine": 0.005,
-     "top1": 0.001,
-     "r2": -0.993
-    }
-   },
-   {
-    "source": "L_align + L_rep",
-    "target": "Timestral, our run",
-    "procrustes": {
-     "cosine": 0.471,
-     "top1": 0.368,
-     "r2": -0.059
-    },
-    "ridge": {
-     "cosine": 0.731,
-     "top1": 0.418,
-     "r2": 0.541
-    },
-    "null": {
-     "cosine": 0.002,
-     "top1": 0.0,
-     "r2": -0.999
-    }
-   },
-   {
-    "source": "Timestral, our run",
-    "target": "L_align + L_rep",
-    "procrustes": {
-     "cosine": 0.471,
-     "top1": 0.264,
-     "r2": -0.059
-    },
-    "ridge": {
-     "cosine": 0.598,
-     "top1": 0.458,
-     "r2": 0.377
-    },
-    "null": {
-     "cosine": 0.002,
-     "top1": 0.001,
-     "r2": -0.999
-    }
-   },
-   {
-    "source": "L_align + L_rep",
-    "target": "Timestral-5M, released",
-    "procrustes": {
-     "cosine": 0.359,
-     "top1": 0.15,
-     "r2": -0.284
-    },
-    "ridge": {
-     "cosine": 0.545,
-     "top1": 0.133,
-     "r2": 0.314
-    },
-    "null": {
-     "cosine": 0.007,
-     "top1": 0.001,
-     "r2": -0.99
-    }
-   },
-   {
-    "source": "Timestral-5M, released",
-    "target": "L_align + L_rep",
-    "procrustes": {
-     "cosine": 0.359,
-     "top1": 0.139,
-     "r2": -0.283
-    },
-    "ridge": {
-     "cosine": 0.483,
-     "top1": 0.187,
-     "r2": 0.258
-    },
-    "null": {
-     "cosine": 0.005,
-     "top1": 0.001,
-     "r2": -0.993
-    }
-   },
-   {
-    "source": "L_align + L_rep 8+8",
-    "target": "Timestral, our run",
-    "procrustes": {
-     "cosine": 0.481,
-     "top1": 0.365,
-     "r2": -0.04
-    },
-    "ridge": {
-     "cosine": 0.716,
-     "top1": 0.386,
-     "r2": 0.519
-    },
-    "null": {
-     "cosine": -0.002,
-     "top1": 0.0,
-     "r2": -1.007
-    }
-   },
-   {
-    "source": "Timestral, our run",
-    "target": "L_align + L_rep 8+8",
-    "procrustes": {
-     "cosine": 0.481,
-     "top1": 0.281,
-     "r2": -0.039
-    },
-    "ridge": {
-     "cosine": 0.624,
-     "top1": 0.479,
-     "r2": 0.406
-    },
-    "null": {
-     "cosine": 0.002,
-     "top1": 0.0,
-     "r2": -0.998
-    }
-   },
-   {
-    "source": "L_align + L_rep 8+8",
-    "target": "Timestral-5M, released",
-    "procrustes": {
-     "cosine": 0.364,
-     "top1": 0.147,
-     "r2": -0.275
-    },
-    "ridge": {
-     "cosine": 0.535,
-     "top1": 0.123,
-     "r2": 0.304
-    },
-    "null": {
-     "cosine": 0.004,
-     "top1": 0.0,
-     "r2": -0.996
-    }
-   },
-   {
-    "source": "Timestral-5M, released",
-    "target": "L_align + L_rep 8+8",
-    "procrustes": {
-     "cosine": 0.364,
-     "top1": 0.137,
-     "r2": -0.274
-    },
-    "ridge": {
-     "cosine": 0.505,
-     "top1": 0.204,
-     "r2": 0.279
+     "cosine": 0.742,
+     "top1": 0.687,
+     "r2": 0.557
     },
     "null": {
      "cosine": 0.003,
      "top1": 0.0,
-     "r2": -0.995
-    }
-   },
-   {
-    "source": "Timestral, our run",
-    "target": "Timestral-5M, released",
-    "procrustes": {
-     "cosine": 0.431,
-     "top1": 0.108,
-     "r2": -0.14
-    },
-    "ridge": {
-     "cosine": 0.535,
-     "top1": 0.104,
-     "r2": 0.303
-    },
-    "null": {
-     "cosine": 0.004,
-     "top1": 0.0,
-     "r2": -0.995
+     "r2": -0.997
     }
    },
    {
     "source": "Timestral-5M, released",
     "target": "Timestral, our run",
     "procrustes": {
-     "cosine": 0.431,
-     "top1": 0.128,
-     "r2": -0.139
+     "cosine": 0.63,
+     "top1": 0.694,
+     "r2": 0.26
     },
     "ridge": {
-     "cosine": 0.626,
-     "top1": 0.16,
-     "r2": 0.403
+     "cosine": 0.745,
+     "top1": 0.662,
+     "r2": 0.56
     },
     "null": {
-     "cosine": 0.004,
+     "cosine": 0.002,
      "top1": 0.0,
-     "r2": -0.996
+     "r2": -0.998
     }
    }
-  ],
-  "cka_without_empty_windows": {
-   "L_align / L_align + L_rep": {
-    "all_rows": 0.6493,
-    "without_65": 0.6498
-   },
-   "L_align / L_align + L_rep 8+8": {
-    "all_rows": 0.6073,
-    "without_65": 0.608
-   },
-   "L_align / Timestral, our run": {
-    "all_rows": 0.3611,
-    "without_65": 0.3615
-   },
-   "L_align / Timestral-5M, released": {
-    "all_rows": 0.2622,
-    "without_65": 0.2621
-   },
-   "L_align + L_rep / L_align + L_rep 8+8": {
-    "all_rows": 0.6121,
-    "without_65": 0.6125
-   },
-   "L_align + L_rep / Timestral, our run": {
-    "all_rows": 0.3566,
-    "without_65": 0.3566
-   },
-   "L_align + L_rep / Timestral-5M, released": {
-    "all_rows": 0.2587,
-    "without_65": 0.2581
-   },
-   "L_align + L_rep 8+8 / Timestral, our run": {
-    "all_rows": 0.3566,
-    "without_65": 0.3573
-   },
-   "L_align + L_rep 8+8 / Timestral-5M, released": {
-    "all_rows": 0.2505,
-    "without_65": 0.25
-   },
-   "Timestral, our run / Timestral-5M, released": {
-    "all_rows": 0.3624,
-    "without_65": 0.363
-   }
-  }
+  ]
  },
  "protocol": {
-  "windows": "The 97 configurations of score.py, GIFT-Eval validation split, univariate rows, at most 256 rows for each configuration, seed 0. The window of a row: its last 32,768 values, with the missing rule of Timestral (scripts/samples.py).",
-  "extraction": "scripts/extract.py, one GPU, 329 s, peak 883 MiB, code 5bacf1d3. Before the first configuration, 2 proofs of the Timestral states on each Timestral model: largest relative difference 7.7e-07 and 5.0e-06, limit 1e-4 (logs/extract.log). The saves and the SHA-256 of their files: results/meta.json.",
-  "probes": "latent_metrics.probe_scores: half of the groups for the fit, the other half for the score (stratified halves). C search: 3 folds by series on the fit half, grids in results/meta.json. Intervals: a bootstrap of the held-out series, 200 draws, 95 %. Held-out windows (quality.json): dataset 6,126, frequency 6,121, domain 6,124, term 3,570 (the 21 datasets with 3 terms). The dataset probe leaves out bizitobs_application, saugeen and us_births.",
-  "views": "PCA axes: the 0.5 to 99.5 percentiles of the windows. LDA: fit on the windows of half of the series, drawn on the windows of the other half. Held-out windows of the LDA views (quality.json): domain 6,124, frequency 6,122, observed values 6,123, term 3,570.",
-  "held_out_datasets": "analyse.py part held_out_seeds: 10 random splits (latent_metrics.random_half_split), for each domain a random half of its datasets held out. On one split, every feature (each latent, the frequency alone) has the same split and the same C-search folds. The frequency alone: the one-hot code of the 10 frequencies, no latent. All 10 splits kept the 7 domains, 3,254 to 8,056 held-out windows, no class dropped.",
+  "windows": "The 97 configurations of score.py, GIFT-Eval validation split, univariate rows, at most 256 rows for each configuration, seed 0. The window of a row: its last 32,768 values, with the missing rule of Timestral (scripts/samples.py). The analysis drops the 65 windows with no observed value (64 bitbrains_rnd, 1 electricity/W): they have no content, and their shared window_id would join their series and datasets into one group.",
+  "extraction": "scripts/extract.py, one GPU, 343 s, peak 883 MiB, code 5afbbea5. Before the first configuration, the 5 proofs of models.check_timestral pass on each Timestral model (logs/extract.log, the values in results/meta.json). Examples: noise at the context outputs of block 8 changes the normalized forecast by exactly 0, noise on the latent changes it by 0.27 and 0.36. The saves and the SHA-256 of their files: results/meta.json.",
+  "probes": "latent_metrics.probe_scores: half of the groups for the fit, the other half for the score (stratified halves). C search: 3 folds by series on the fit half, grids in results/meta.json. Intervals: a bootstrap of the held-out series, 200 draws, 95 %. Held-out windows (quality.json): dataset 6,087, frequency 6,088, domain 6,087, term 3,546 (the 21 datasets with 3 terms), domain held-out datasets 5,788. The dataset probe leaves out bizitobs_application, saugeen and us_births.",
+  "views": "PCA axes: the 0.5 to 99.5 percentiles of the windows. LDA: fit on the windows of half of the series, drawn on the windows of the other half. Held-out windows of the LDA views (quality.json): domain 6,087, frequency 6,088, observed values 6,088, term 3,546.",
+  "held_out_datasets": "analyse.py part held_out_seeds: 10 random splits (latent_metrics.random_half_split), for each domain a random half of its datasets held out. On one split, every feature (each latent, the frequency alone) has the same split and the same C-search folds. The frequency alone: the one-hot code of the 10 frequencies, no latent, and no kNN (on the code, the 10 neighbours tie and the row order picks them). All 10 splits kept the 7 domains, 4,022 to 6,931 held-out windows, no class dropped.",
   "rotation": "latent_metrics.rotation_fit: 5 seeds, each holds out 20 % of the series. Ridge alpha: 17 values, 3 folds by series on the fit rows. Top-1: identical windows share one identity.",
   "similarity": "linear CKA with a 95 % bootstrap interval over the series (200 draws). Mutual kNN: k = 10, the candidates of a window leave out its group, a set of identical windows takes one place.",
   "parts": {
    "quality": {
-    "code": "8d818d89",
-    "seconds": 1919
+    "code": "5afbbea5",
+    "seconds": 524
    },
    "similarity": {
-    "code": "5d44c4f3",
-    "seconds": 252
+    "code": "5afbbea5",
+    "seconds": 197
    },
    "rotation": {
-    "code": "5d44c4f3",
-    "seconds": 743
+    "code": "5afbbea5",
+    "seconds": 526
    },
    "baseline": {
-    "code": "e169d09d",
-    "seconds": 36
+    "code": "5afbbea5",
+    "seconds": 18
    },
    "held_out_seeds": {
-    "code": "23b51323",
-    "seconds": 3488
+    "code": "5afbbea5",
+    "seconds": 780
    },
    "figures": {
-    "code": "e169d09d"
+    "code": "5afbbea5"
    }
   },
-  "entry_point": "run.sh runs extract.py, analyse.py (parts: quality, similarity, rotation, baseline, held_out_seeds) and plots.py. Logs: logs/.",
+  "entry_point": "run.sh runs extract.py, analyse.py (parts: quality, similarity, rotation, baseline, held_out_seeds) and plots.py. Logs: logs/extract.log and logs/analyse.log.",
   "full_results": "results/quality.json (intervals, C values, convergence counts), results/similarity.json (layer maps), results/rotation.json (both normalizations, standard deviations, alphas), results/held_out_seeds.json (each split), results/baseline.json, results/gift_eval_scores.json (sources of each score), results/meta.json (settings, codes, SHA-256)."
  },
  "figures": {
@@ -1131,12 +1070,12 @@
   "plots/pca_dataset.png": "PCA of each latent for the 28 datasets, 3 or fewer in color for each row of panels, the other windows in gray.",
   "plots/views_frequency.png": "The same panels by frequency, the 10 frequencies in 7 period groups.",
   "plots/views_observed.png": "The same panels by the count of the observed values of the window, 3 ordered bins.",
-  "plots/views_term.png": "The same panels by term, on the 7,140 windows of the 21 datasets with 3 terms. The term marks the cut point of the series, not the horizon.",
+  "plots/views_term.png": "The same panels by term, on the 7,092 windows of the 21 datasets with 3 terms. The term marks the cut point of the series, not the horizon.",
   "plots/gift_eval_quality.png": "GM-MASE and GM-CRPS (context 8,192), RankMe and the RBF SVM dataset probe, one dot for each model, the rows in the 2 groups of the GIFT-Eval protocol (trained head, own quantiles).",
-  "plots/probes.png": "The 5 probes for each label on held-out series, and the domain probes on held-out datasets: the mean and standard deviation over the 10 splits, the black mark = the frequency alone.",
-  "plots/spectrum.png": "Eigenvalues of the covariance of each latent (log scale) and RankMe after each layer.",
+  "plots/probes.png": "The 5 probes for each label on held-out series, and the domain probes on held-out datasets: the mean and standard deviation over the 10 splits, the black mark = the same probe on the frequency alone (the kNN has no mark).",
+  "plots/spectrum.png": "Eigenvalues of the covariance of each latent (log scale) and RankMe after each state: a diamond on the latent, a hollow dot on a state with no forecast path.",
   "plots/similarity.png": "Linear CKA with its 95 % interval and the mutual kNN alignment for the 10 pairs, in 4 groups: within the 3 L_align runs, L_align runs and Timestral, our run, L_align runs and Timestral-5M, released, the 2 Timestral models.",
-  "plots/cka_maps.png": "Layer x layer linear CKA of each model with itself and of each pair.",
+  "plots/cka_maps.png": "State x state linear CKA of each model with itself and of each pair. The Timestral states block 8 and out_norm keep the mark no forecast path.",
   "plots/rotation.png": "Mean cosine, top-1 retrieval and R^2 of the rotation, the ridge reference and the null, for each pair in both directions and both normalizations (the centered row first, R^2 on the sphere row only), in the same 4 groups as similarity.png."
  }
 }
