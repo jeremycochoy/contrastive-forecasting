@@ -1,0 +1,20 @@
+# cf#513, 2026-12-22 (run_ablation_brief.md): shared names of the runner scripts of cf-513ax (source this file).
+EL=timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k
+BS=timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k
+ROWS_TSV=/home/jupyter/cf_runs/cf-513/runner/box_ax/rows_ax.tsv
+run_of() {  # row -> run name (the reference name with the suffix of the row)
+  local l suf ref
+  l=$(grep -v '^#' "$ROWS_TSV" | awk -F'\t' -v r="$1" '$1 == r')
+  [ -n "$l" ] || return 1
+  IFS=$'\t' read -r _ suf ref _ <<< "$l"
+  if [ "$ref" = EL ]; then echo "$EL$suf"; else echo "$BS$suf"; fi
+}
+row_of() {  # run name -> row
+  local r
+  for r in $(grep -v '^#' "$ROWS_TSV" | cut -f1); do [ "$(run_of "$r")" = "$1" ] && { echo "$r"; return 0; }; done
+  return 1
+}
+all_rows() { grep -v '^#' "$ROWS_TSV" | cut -f1; }
+short_of() {  # run name -> short name for logs (the row)
+  local r; r=$(row_of "$1") && echo "row $r" || echo "$1"
+}

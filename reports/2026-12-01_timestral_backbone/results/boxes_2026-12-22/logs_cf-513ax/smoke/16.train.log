@@ -1,0 +1,27 @@
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab16_noema_norep: 11,531,339 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align
+first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+[      1] loss=153.2730  lr=1e-07  0.19 steps/s  step=5205ms  ETA 115.7h
+[      2] loss=149.1632  lr=2e-07  3.36 steps/s  step=297ms  ETA 6.6h
+[      3] loss=142.0508  lr=3e-07  3.52 steps/s  step=284ms  ETA 6.3h
+[      4] loss=153.5628  lr=4e-07  3.41 steps/s  step=294ms  ETA 6.5h
+[      5] loss=152.8208  lr=5e-07  3.43 steps/s  step=291ms  ETA 6.5h
+[      6] loss=142.3302  lr=6e-07  3.63 steps/s  step=275ms  ETA 6.1h
+[      7] loss=148.5934  lr=7e-07  3.48 steps/s  step=287ms  ETA 6.4h
+[      8] loss=148.1959  lr=8e-07  3.37 steps/s  step=297ms  ETA 6.6h
+[      9] loss=140.3370  lr=9e-07  3.68 steps/s  step=272ms  ETA 6.0h
+[     10] loss=146.1743  lr=1e-06  3.33 steps/s  step=300ms  ETA 6.7h
+[     11] loss=148.0184  lr=1.1e-06  3.48 steps/s  step=287ms  ETA 6.4h
+[     12] loss=141.5621  lr=1.2e-06  3.71 steps/s  step=270ms  ETA 6.0h
+[     13] loss=148.2917  lr=1.3e-06  3.35 steps/s  step=298ms  ETA 6.6h
+[     14] loss=141.6991  lr=1.4e-06  3.71 steps/s  step=270ms  ETA 6.0h
+[     15] loss=151.0065  lr=1.5e-06  3.27 steps/s  step=306ms  ETA 6.8h
+[     16] loss=143.3167  lr=1.6e-06  3.33 steps/s  step=300ms  ETA 6.7h
+[     17] loss=140.1368  lr=1.7e-06  3.77 steps/s  step=265ms  ETA 5.9h
+[     18] loss=138.3585  lr=1.8e-06  3.42 steps/s  step=292ms  ETA 6.5h
+[     19] loss=142.0344  lr=1.9e-06  3.40 steps/s  step=294ms  ETA 6.5h
+[     20] loss=139.8875  lr=2e-06  3.43 steps/s  step=292ms  ETA 6.5h
+[     21] loss=142.4773  lr=2.1e-06  3.17 steps/s  step=316ms  ETA 7.0h
+[     22] loss=133.0525  lr=2.2e-06  3.60 steps/s  step=278ms  ETA 6.2h
+[     23] loss=143.6295  lr=2.3e-06  3.41 steps/s  step=293ms  ETA 6.5h
+[     24] loss=139.7037  lr=2.4e-06  3.34 steps/s  step=299ms  ETA 6.6h
+[     25] loss=136.3326  lr=2.5e-06  3.72 steps/s  step=269ms  ETA 6.0h
