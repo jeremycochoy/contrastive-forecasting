@@ -39,3 +39,32 @@ Columbia, CA)
              code f2c21236 (MATCH 867b1101...); its heads and 3 scores at 10k, 20k, 40k and 80k on GPU 2; the [F] heads keep the
              first place; a head may share a GPU with a trainer if the sum of the peaks fits. The resolved args differ from blue
              with the sphere only in representation_pair, run_name and data_root (the Hub).
+  12:05:18   the [BN] trainer starts on GPU 3 (start_av.sh, code f2c21236, the Hub stream): 1.58 steps/s, data wait about 56 %, peak
+             23,808 MiB; the 1k check PASS. 3 Hub streams and the copy shared the network of the box.
+  12:18      logs/HOLD_gpu3: GPU 3 takes no head until the peak of the first [F] head is known (the head peak + 23,808 MiB of the [BN]
+             trainer must stay under 95 GB).
+  12:24      the order of the orchestrator (the user asked it): the code 1bf9dba2 for [F] and [F+Lrep] at their next save, with
+             --data-root /workspace/gift if the copy is READY then. switch_av.sh armed the stop at the next save of each run.
+  12:35      the order of the orchestrator: the shared Hub token gives 429 from about 12:20 UTC; the 3 trainers go to the local copy at
+             their next save, [BN] too, and the replaced chunks are counted. At 12:37: [F] 211 failed range reads, [F+Lrep] 169, [BN]
+             172 (data.py reads the same bytes again, up to 20 tries; the most tries of one read: 7), 0 replaced chunks. switch2_av.sh
+             (the resume waits for READY) took the place of switch_av.sh for [F] and [F+Lrep], and runs for [BN] (code f2c21236).
+  12:40:01   the copy ended: 925 GB in 117 min, 139 MB/s in the mean, rc 0. 12:43:01: READY (COPY DONE): check_local_copy.py
+             --sha256 PASS (6,370 files with the size and the sha256 of the Hub), the first 3 batches of the head stream of the local
+             copy = the Hub stream.
+  12:34      the credit: 409.18 USD (a top-up of the account).
+  12:43      the GPU 2 test of the orchestrator (for the machine choice of the user): 1, then 2, then 3 trainers of [E+Lrep] at once on
+             GPU 2 (code f2c21236, the local copy, throwaway run names, no saves), each timed 600 steps after the compile
+             (gpu2test/timed_train.py: the rate and the time in next() of the batches). logs/HOLD_gpu2 during the test.
+  12:51-12:58  the switches at the 5k saves (switch2_av.sh; resume_record.txt of each run): each trainer stopped right after its
+             5k save, then check_resume_av.py PASS, then the resume from the 5k save with the same FLAGS and --data-root
+             /workspace/gift (no look-ahead). The Hub reads of the first parts: [F] 211, [F+Lrep] 169, [BN] 172 failed range reads
+             (each read again with the same bytes), 0 replaced chunks.
+             [F]: stop 12:51:18, resume 12:52:34 with 1bf9dba2: 1.68 steps/s, data wait about 2 %, peak 42,936 MiB.
+             [BN]: stop 12:56:01, resume 12:56:51 with f2c21236: 3.30 steps/s, data wait about 4 %, peak 23,846 MiB.
+             [F+Lrep]: stop at 12:57, resume 12:58 with 1bf9dba2: 1.44 steps/s, data wait about 2 %, peak 41,466 MiB.
+             With --data-root, the resolved args of [BN] differ from blue with the sphere only in representation_pair and run_name.
+  12:43-13:07  the GPU 2 test (logs/gpu2test/ of the runner): the sum of the rates 3.334 steps/s for 1 trainer, 3.130 for 2 at
+             once (1.565 + 1.566), 3.118 for 3 at once (1.040 + 1.038 + 1.040); the data wait 0.0 % for each; 23,816 MiB for each
+             trainer; GPU use 91.6 %, 98.3 % and 98.8 %. The throwaway folder of the test is deleted on the box.
+  13:08      jobs_av.sh started again: the score code of [F] and [F+Lrep] is 1bf9dba2 (the heads and the scores of all their stops).

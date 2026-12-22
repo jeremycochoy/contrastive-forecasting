@@ -1,0 +1,4 @@
+case3: 3 trainers on GPU 2; the sum of the rates 3.118 steps/s; GPU 2: mean use 98.8 % over the case, peak 71,468 MiB in total
+  trainer 1: 1.040 steps/s, data wait 0.0 %, peak 23,816 MiB
+  trainer 2: 1.038 steps/s, data wait 0.0 %, peak 23,816 MiB
+  trainer 3: 1.040 steps/s, data wait 0.0 %, peak 23,816 MiB

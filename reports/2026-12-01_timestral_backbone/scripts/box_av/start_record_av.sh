@@ -60,10 +60,11 @@ N1=$L/attn_scale_check_${RUN}_hub_1bf9dba2.log
 echo "The data: the trainer reads the Hub stream of GiftEvalPretrain at the revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874 (the"
 echo "  token of the box). The copy of the box (/workspace/gift, copy_gift.sh) went on beside the trainers; the heads read it after"
 echo "  its check (READY: check_local_copy.py --sha256, the first 3 batches of the head stream = the Hub stream)."
-TL=$CF/$RUN/logs_box/train.log
+TL=$L/first_steps_$RUN/train.log   # the copy of train.log at the first steps (start_av.sh): the counts at the start
 if [ -s "$TL" ]; then
-  echo "  The Hub reads of the trainer to step $(grep -E '^\[ *[0-9]+\]' "$TL" | tail -n 1 | sed -E 's/^\[ *([0-9]+)\].*/\1/'): $(grep -c -E 'range read .* failed' "$TL" || true) failed range reads (each read again)," \
-       "$(grep -c -E ' failed, retry [0-9]+/' "$TL" || true) chunks or files loaded again (data.py with_retries). A chunk loaded again keeps its rows: no chunk replaced."
+  echo "  The Hub reads of the trainer to step $(grep -E '^\[ *[0-9]+\]' "$TL" | tail -n 1 | sed -E 's/^\[ *([0-9]+)\].*/\1/'): $(grep -c -E 'range read .* failed' "$TL" || true) failed range reads" \
+       "(data.py reads the same bytes again, up to 20 tries), $(grep -c 'a chunk failed, retry' "$TL" || true) replaced chunks (after 20 failed reads of one range," \
+       "the pool draws a new chunk: the line 'a chunk failed, retry'), $(grep -c 'a source file failed, retry' "$TL" || true) small files read again (the same file)."
 fi
 grep -E '^information: the first batch' "$L/start_checks_$RUN.txt" | sed 's/^/  /'
 echo "The allocator: $([ -n "$ALLOC" ] && echo "PYTORCH_CUDA_ALLOC_CONF=$ALLOC for the trainer only (run.sh exports TRAIN_ALLOC_CONF of run.env), as the trainer of $TN" || echo "none, as the trainer of $TN"). The allocator changes no math."

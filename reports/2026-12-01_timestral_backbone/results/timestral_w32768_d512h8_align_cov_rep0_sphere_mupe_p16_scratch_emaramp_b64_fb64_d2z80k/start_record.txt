@@ -74,7 +74,7 @@ Check 3 of the brief (attn_scale_check.py on cf-513av before the start, the firs
 The data: the trainer reads the Hub stream of GiftEvalPretrain at the revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874 (the
   token of the box). The copy of the box (/workspace/gift, copy_gift.sh) went on beside the trainers; the heads read it after
   its check (READY: check_local_copy.py --sha256, the first 3 batches of the head stream = the Hub stream).
-  The Hub reads of the trainer to step 800: 0 failed range reads (each read again), 0 chunks or files loaded again (data.py with_retries). A chunk loaded again keeps its rows: no chunk replaced.
+  The Hub reads of the trainer to step 600: 0 failed range reads (data.py reads the same bytes again, up to 20 tries), 0 replaced chunks (after 20 failed reads of one range, the pool draws a new chunk: the line 'a chunk failed, retry'), 0 small files read again (the same file).
   information: the first batch = the first batch of [E] and [E+Lrep] (first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows)
 The allocator: none, as the trainer of [E]. The allocator changes no math.
   run.env also exports NUMPY_MADVISE_HUGEPAGE=0 (the fix of cf-513ar for the stalls of numpy in memory compaction): no change of the math.
