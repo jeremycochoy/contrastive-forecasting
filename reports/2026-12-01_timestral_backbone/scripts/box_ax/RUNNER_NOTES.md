@@ -137,3 +137,12 @@ do not kill its "rsync --server --sender"), cf-513az [f7f73f] (probably). Write 
   rows 0-4, 8, 9, 11 -> mine.
 - 21:3x: cf-513ba runs the 10k heads of C5, C6 and the 40k heads of rows 3, 11 (mine), 12, 13, 16, C5; it tells the owner at each end (rows 3 and 11 40k: I get its line).
 - 22:3x: the new PR for the branch is #527 (https://github.com/jeremycochoy/contrastive-forecasting/pull/527): post the stop comments there (#523 is merged).
+
+## 23:45 UTC: the first stops of cf-513ax; record_loop_ax.sh
+
+- The 7 heads of 40k (rows 2, 8, 17, 18, C6, C7, [BN]) ended 23:05-23:29, each head final in S3. Their 21 scores run (step 1).
+- Row 8 40k STOP COMPLETE 23:44: 0.8017/0.5542, 0.8093/0.5602, 0.8743/0.6029 (within noise of [E+Lrep] 40k). Records 4c80408e.
+- record_loop_ax.sh (logs/record_loop_ax.log, logs/recorded.txt): stop_commit_ax.sh for each new STOP COMPLETE, one after the other;
+  events RECORDED / RECORD FAILED / RECORD MANUAL (SC runs: write with aw_stop_table.py of box_aw by hand). Then: one line to the
+  orchestrator and to the owner, and one PR comment on #527 for each wave of stops. Waiter: heartbeat4_ax.sh with KEY (RECORDED ...).
+- 23:5x: my row 3 (no mixup) 40k stop complete on cf-513ba: 0.7972/0.5516, 0.8048/0.5585, 0.8731/0.5956 (within noise 6 of 6; commit 80259308).
