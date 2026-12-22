@@ -4,7 +4,7 @@
 # save in S3 of each run, the last line of each active head and score log, the GPUs, and the last credit line.
 #   bash heartbeat_av.sh <N> [MAX]
 N=${1:?}; MAX=${2:-570}; CF=/home/jupyter/cf_runs/cf-513; W=$CF/runner/box_av; L=$W/logs; E=$L/events.log; t0=$(date +%s)
-KEY='COPY DONE|COPY CHECK|CHECK 3|RESUME|SWITCH|BN DATA WAIT|TRAINER START|FIRST SAVE CHECK|FIRST BATCH DIFFERS|SAVE SCALE|HEAD START|HEAD END|STOP COMPLETE|RUN END IN S3|trainer ended|JOBS END|FAILED|FAIL |OOM|ALARM|STOP RULE|PROBLEM|ABORT|CREDIT UNDER|supervise.sh start|HEAD IN S3'
+KEY='BN SAVE IN S3|COPY DONE|COPY CHECK|CHECK 3|RESUME|SWITCH|BN DATA WAIT|TRAINER START|FIRST SAVE CHECK|FIRST BATCH DIFFERS|SAVE SCALE|HEAD START|HEAD END|STOP COMPLETE|RUN END IN S3|trainer ended|JOBS END|FAILED|FAIL |OOM|ALARM|STOP RULE|PROBLEM|ABORT|CREDIT UNDER|supervise.sh start'
 O="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=20 -o BatchMode=yes -o LogLevel=ERROR"
 B=root@70.78.140.110; P=37502
 R0=timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k; R1=timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k
