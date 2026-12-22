@@ -11,6 +11,11 @@ line=$(grep -v '^#' "$ROWS_TSV" | awk -F'\t' -v r="$ROW" '$1 == r')
 if [ -n "$line" ]; then IFS=$'\t' read -r _ SUF REFN CHANGE <<< "$line"; WHAT="ablation row $ROW ($SUF, ${CHANGE/ -rep-positive/, no --rep-positive})"
 else line=$(grep -v '^#' "$EXTRA_TSV" | awk -F'\t' -v r="$ROW" '$1 == r'); IFS=$'\t' read -r _ _ REFN _ CHANGE _ <<< "$line"; WHAT="[$ROW] ($CHANGE)"; fi
 [ "$REFN" = EL ] && REF="[E+Lrep]" || REF="blue with the sphere"
+# 21:3x UTC: other boxes write records into the same run folders (scores.csv): start from the newest branch head (the worktree is a
+# detached HEAD with no change after each push), so the rebase of commit_az.sh finds no stale file.
+WT=$CF/runner/wt_box_az; BR=feature/contrastive-forecasting-513-sigrege01
+[ -z "$(git -C "$WT" status --porcelain)" ] || { echo "the worktree $WT has changes: no update, no record"; exit 2; }
+git -C "$WT" fetch -q origin && git -C "$WT" checkout -q --detach "origin/$BR" || { echo "no fetch or checkout of origin/$BR"; exit 2; }
 bash "$W/record_az.sh" "$ROW" "$K" "$SHA"
 vals=()
 for c in ts ts_c8192 ts_c1024; do
