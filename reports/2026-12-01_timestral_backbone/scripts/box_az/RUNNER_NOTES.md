@@ -48,3 +48,16 @@ cf-513ba = [e926b4] (uds:/run/user/1000/cc-socks/3646339.sock).
 - Queue: cf-513ax rows 0 1 2 3 4 8 9 11; cf-513ba rows 12 13 16 17 18 C4 C5 C6; rows 6 and 10 out (OOM at batch 64 on 32 GB);
   C7 open. Extra head jobs: [BN] 20k, 40k, 80k (extra_heads_az.tsv; records to the run folder of [BN], against blue with the sphere).
 - Dispatcher: jobs_az_v3.sh (ax v3, PID see pgrep). Smoke: smoke_az_v2.sh (only the rows with no claim at READY).
+
+## State at 15:20 UTC
+
+- READY 15:06 (copy end 15:03, check PASS 6,370 files). Smoke v2 at READY: C7 PASS; rows 6, 10 FAIL (OOM) again.
+- C7 = timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC7_emaconst on GPU 7, started by hand first
+  (claim 15:08:59, the steps of start_trainer), trainer PID 55364: 2.82 steps/s, data wait 2 %, peak 23,794 MiB, 1k check PASS,
+  80k near 23:00. watch_az.sh (logs/watch_az_C7.log) and end_copy_az.sh run.
+- Dispatcher: jobs_az_v3.sh with BUSY_INIT 7=trainer:<C7> (logs/jobs_az_cmd.txt). GPUs 0-6: the 10k heads of rows 0 1 2 3 4 8 9
+  (about 2 steps/s, ends near 17:20), then their 3 scores.
+- Records: start_record_az.sh (C7 start record), box record + logs_cf-513az/ in wt_box_az; commit 9b067120; PR comment 7956380940.
+- Waiter: heartbeat_az_quiet.sh <N> [MAX] (wakes on HEAD END, STOP COMPLETE, failures, alarms, credit, NO JOB).
+- At each STOP COMPLETE: `bash stop_commit_az.sh <row|BN> <k> f2c21236`, PR comment, one line to the orchestrator (3 scores +
+  credit), one line to the runner of the run (cf-513ax rows 0 1 2 3 4 8 9 11; cf-513ba rows 12 13 16 17 18 C4 C5 C6; [BN]: cf-513av).
