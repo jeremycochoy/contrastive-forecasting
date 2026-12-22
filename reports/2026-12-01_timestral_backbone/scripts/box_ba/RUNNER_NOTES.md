@@ -45,3 +45,61 @@ cf-513az runner [f7f73f]. Write no report (the goal of the user). Records on the
 - Records: ba_stop_table.py, record_ba.sh <row> <k> <sha8>, commit_ba.sh <msg file>, stop_commit_ba.sh <row> <k> <sha8> (worktree
   runner/wt_box_ba, detached, made 12:50 at 674869ec). Each STOP COMPLETE of my claims: stop_commit_ba.sh, PR comment, message.
 - Waiter: heartbeat_ba.sh <N lines> [MAX s] (key events + state), or wait_event_ba.sh (any line). Background task.
+
+## State at 13:50 UTC
+
+- READY 13:31:19 (copy end 13:29:55, 0 files changed in the last pass; sha256 PASS 6370/6370). Copy key removed from both boxes.
+- Smoke: 17/19 PASS; rows 6 (GRU) and 10 (dropout 0.1) CUDA OOM at batch 64 (same on cf-513ax): not started (orchestrator told).
+- Claims of cf-513ba (13:33:56): rows 12 GPU 0, 13 GPU 1, 16 GPU 2, 17 GPU 3, 18 GPU 4, C4 GPU 5, C5 GPU 6, C6 GPU 7.
+  cf-513ax: rows 0, 1, 2, 3, 4, 8, 9, 11. Open: C7 (cf-513az).
+- Rows 18 and C4: the first start aborted (13:33:57, empty code md5: ssh refused with 8 parallel starts); second start 13:37 by hand.
+- jobs_ba.sh v2 (= jobs_ax.sh v2) since 13:38:18 with BUSY_INIT of the 8 trainers (command: logs/jobs_ba_cmd.txt).
+- TRAINER START: 2.83-3.55 steps/s, data wait 2-3 %, peak 19,962-23,822 MiB; 1k checks PASS x8. 80k near 21:10 UTC.
+- Tonk: keys fixed (tonk_bookings.txt); machine running; 8 bookings running with the trainer PIDs.
+- Records: start_record.txt x8 + box_record_cf-513ba.txt, commit 4a49c88a. PR comment 7953285826 (logs/pr_comment_start.md).
+- Next: heads of my runs go to free GPUs of other boxes (queue order); my GPUs take jobs when my trainers end (~21:10).
+  At each STOP COMPLETE of a head that cf-513ba claims: stop_commit_ba.sh <row> <k> f2c21236, PR comment, one line + credit.
+  At NO JOB: tell the orchestrator "cf-513ba has no job" (after the final records and the Tonk retract).
+
+## 14:15 UTC: the [BN] head jobs (order of the orchestrator, about 14:1x UTC)
+
+- [BN] = timestral_w32768_d256h8_tau25_cw20_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (trained on cf-513av, code f2c21236):
+  head jobs at 20k (near 15:00), 40k (near 18:00), 80k (near 21:00) in the shared queue, claim ablation_claims/<run>_<k>k. HEAD_FLAGS of
+  box_train/<BN>/run.env = those of [E+Lrep] (checked). Records to results/<BN>/, compared with blue with the sphere (stop_commit_ba.sh BN <k> f2c21236).
+- jobs_ba_v3.sh (= jobs_ax_v3.sh converted, extra_heads_ba.tsv, lib_ba.sh with extra_ids/stops_of) since 14:14:47 (PID 81370), the same
+  BUSY_INIT (logs/jobs_ba_cmd.txt). sync_check_ba.sh: 26 copies = box_ax (14:16).
+
+## 15:43 UTC: the stop rule of the orchestrator (about 15:4x UTC)
+
+- "For a slow rise, send a message only, with no automatic stop. An ablation row must reach 80k with its heads. The automatic stops stay
+  for NaN, inf and EMERGENCY. Send me one line if row 12 passes +25 % over its lowest 1k block, with the loss terms." (all rows)
+- watch_ba.sh v2 (= watch_ax.sh v2; loss_up_ba.py gives the event LOSS UP with the terms); the 8 v1 watchers stopped by PID; 8 new ones
+  since 15:43 (logs/watch_ba_<row>.log). Waiter: heartbeat2_ba.sh (wakes also on LOSS UP and NOTE). At LOSS UP: one line to the orchestrator.
+- sshd of the box: MaxStartups 100:30:200, MaxSessions 100 (14:3x UTC).
+
+## 18:51 UTC: the low SC heads and the new head order (orders of the orchestrator, about 18:3x-18:5x UTC)
+
+- 9 low-priority head jobs: [SC64] 20 40 60 80 and [SC128b] 10 20 40 60 80 (extra_heads_ba.tsv column 6 "low"): the LAST jobs, only
+  when no other job is open. HEAD_FLAGS of [E+Lrep] (the local copy), HEAD_LOOKAHEAD=, MAX_HEADS=8 in their box run folders.
+- Head order (the credit may end first): 10k, then 40k, then 80k, then 20k heads (rows and [BN]); then the SC heads. A running head keeps running.
+- jobs_ba_v5.sh (= jobs_ax_v5.sh converted, STOPS="10 40 80 20 60") since 18:51:37 (PID 1531309), the same BUSY_INIT.
+
+## 20:41 UTC: the queue change of the orchestrator (20:40 UTC, money)
+
+- Cancelled (claim folders "cancelled by the orchestrator"): the 20k heads of all rows and [BN]; the small-model heads at 10k-60k.
+  Open order: 10k, 40k, 80k heads (rows, [BN]), then the 80k heads of [SC64]/[SC128b]. Row 6 trains on cf-513bb (its heads later,
+  only if the peak fits 32 GB); row 10 waits. PR #523 merged (2edcbec4): records stay on the branch; a new PR comes.
+- jobs_ba_v6.sh (= jobs_ax_v6.sh, HEAD_SKIP "6 10") since 20:41:39, BUSY_INIT with GPU 2 = head C5 10k (logs/jobs_ba_cmd.txt).
+- Row 16 ended at 80k 19:54 (RUN END IN S3). GPU 2: head C5 10k (2.28 steps/s, peak 28,760 MiB) since 19:56.
+- WHEN THE BOX HAS NO JOB LEFT: tell the orchestrator at once (it destroys the box by hand). Before: records, Tonk retract.
+
+## 21:07 UTC: the orders of the user via the orchestrator (21:05 UTC)
+
+- Credit 284 USD: all 27 cancelled heads are back. Order: 10k, 40k, 80k, then 20k heads (rows, [BN]); then the small models, each
+  80k, 60k, 40k, 20k, 10k. Keep every GPU busy. The drain by price: cf-513az (< 16 open jobs) first, cf-513ba (< 8 open jobs), cf-513ax
+  last. Draining: no new claim, the running jobs and the scores of my heads end, then tell the orchestrator "cf-513ba has no job".
+  Rows 6 and 10: heads only when the orchestrator says they fit 32 GB.
+- jobs_ba_v7.sh (DRAIN_BELOW=8, HEAD_SKIP "6 10") since 21:07:38 (PID 2719118), command in logs/jobs_ba_cmd.txt. At a later restart
+  after the event DRAIN: DRAINING=1.
+- Stops of my rows scored on cf-513az: row 12 10k (562e46ac), row 13 10k (bc7d6c10); az does 10k of 16, 17, 18, C4 too.
+- PR comments: the new PR of the branch if it exists (gh pr list --head feature/contrastive-forecasting-513-sigrege01), else #523 (merged 2edcbec4).

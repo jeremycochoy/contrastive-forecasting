@@ -1,0 +1,4 @@
+run,stop_k,decode,score_sha,gm_mase,gm_crps,configs,short_gm_mase,short_gm_crps,medium_gm_mase,medium_gm_crps,long_gm_mase,long_gm_crps
+timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC5_noema,10,ts,f2c21236,1.3521,0.925,97,1.4516,1.0545,1.244,0.8093,1.2201,0.75
+timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC5_noema,10,ts_c8192,f2c21236,1.3071,0.8992,97,1.415,1.0331,1.1835,0.7751,1.173,0.7253
+timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC5_noema,10,ts_c1024,f2c21236,1.314,0.8895,97,1.3997,1.0123,1.2128,0.7712,1.2066,0.7314
