@@ -1,0 +1,6 @@
+2026-12-23T03:15:53Z heads: start: timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC5_noema, stops 20, at most 8 heads at one time on the box
+2026-12-23T03:16:13Z heads: 20k: save /workspace/cf513/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC5_noema/checkpoints/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC5_noema_20k.pth
+2026-12-23T03:16:13Z heads: 20k: try 1: train_head.py --backbone /workspace/cf513/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC5_noema/checkpoints/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC5_noema_20k.pth --head resblock --covariates --data-root /workspace/gift --schedule linear --steps 15000
+2026-12-23T05:14:13Z heads: 20k: try 1: exit code 0
+2026-12-23T05:14:13Z heads: 20k: head done: /workspace/cf513/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC5_noema/heads/checkpoints/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC5_noema_20k_resblock_final.pth
+2026-12-23T05:14:13Z heads: end: all stops
