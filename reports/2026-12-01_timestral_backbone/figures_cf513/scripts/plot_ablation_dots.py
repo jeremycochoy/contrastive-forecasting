@@ -1,7 +1,7 @@
 """cf#513: the ablation at 80k in the style of the paper figure (reports/2026-11-27_paper_ablations/scripts/
 plot_comparison.py): one dot for each run against the mean of the 2 reference seeds, the grey band = that mean plus
 and minus the noise of one training (the largest gap between the 2 seeds at the same stop, from 40k on), and the
-certainty that a run is worse: the share of 100,000 draws of the 23 GIFT-Eval datasets (with replacement; the M4 sets
+certainty that a run is worse: the share of 100,000 draws of the 23 GIFT-Eval datasets (with replacement, the M4 sets
 are one dataset) in which its score is above the mean of the 2 references. Context 32,768, all horizons.
     python3 plot_ablation_dots.py
 """
