@@ -23,6 +23,9 @@ NONE = ["--teacher", "none", "--rep-weight", "0"]
 TINY = ["--arch", "timestral", "--query-tokens", "--width", "32", "--heads", "2", "--encoder-layers", "1",
         "--forecaster-layers", "1", "--window", "256", "--device", "cpu"]
 ENCODER = "transformer.encoder_layers."     # the parameters of the encoder layers, which give h
+# The tiny model with our forecaster (no --query-tokens): f and its rollout give one L_align term for each horizon.
+TINY_HORIZONS = [f for f in TINY if f != "--query-tokens"]
+FORECASTER = ("transformer.layers.", "transformer.forecaster_norm.")    # the parameters of the forecaster
 # The FLAGS of the run of #528: those of [S64] (#513) with --teacher none --sigreg-t 1 in place of --ema-schedule ramp.
 RUN = ("--arch timestral --query-tokens --rep-weight 0 --teacher none --sigreg-t 1 --window 32768 --batch-size 64 "
        "--covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 "
@@ -68,22 +71,23 @@ def test_the_gradient_of_l_align_goes_into_its_target():
     assert not reached[:, 0].any() and torch.equal(reached[:, 1:], ~pad[:, :-1])
 
 
-def objective(flags, detached=False):
+def objective(flags, detached=False, tiny=TINY, term=None):
     """(the model, the loss, {parameter: gradient}) of one train.latent_objective of a tiny model on random rows. The
-    teacher forward stops the test. ``detached``: L_align with the stop-gradient on its target."""
+    teacher forward stops the test. ``detached``: L_align with the stop-gradient on its target. ``tiny``: the flags of
+    the model. ``term``: the gradient of this term of the loss only (None: of the loss)."""
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(M.TimestralBackbone, "teacher", no_teacher)
         if detached:
             align = L.align_loss
             mp.setattr(L, "align_loss", lambda f, target, pad, stop_gradient=False: align(f, target, pad))
-        args = train.parse_args(TINY + NONE + ["--batch-size", "3"] + flags)
+        args = train.parse_args(tiny + NONE + ["--batch-size", "3"] + flags)
         torch.manual_seed(0)
         model, _ = train.build(args, torch.device("cpu"))
         x = 10.0 + torch.cumsum(torch.randn(3, 256, 1, generator=torch.Generator().manual_seed(1)), dim=1)
         ids = torch.zeros(3, dtype=torch.long)
         torch.manual_seed(2)
-        loss, _, _ = train.latent_objective(model.train(), x, ids, ids, None, None, args)
-        loss.backward()
+        loss, terms, _ = train.latent_objective(model.train(), x, ids, ids, None, None, args)
+        (loss if term is None else terms[term]).backward()
     return model, loss.detach(), {n: p.grad.clone() for n, p in model.named_parameters() if p.grad is not None}
 
 
@@ -100,6 +104,22 @@ def test_with_no_teacher_the_gradient_of_l_align_reaches_h_through_the_target(fl
     for n, g in grads.items():
         if n.startswith("transformer.layers."):
             torch.testing.assert_close(g, detached[n], rtol=1e-5, atol=1e-8)
+
+
+@pytest.mark.parametrize("j", range(train.HORIZONS))
+def test_with_no_teacher_and_our_forecaster_the_gradient_of_each_horizon_reaches_h_through_the_target(j):
+    # The horizon j pairs the forecast f^(j)_t with the target h_{t+1+j}: f at j = 0, then the rollout of f. The
+    # forecaster gives f and its rollout, but not h: thus its gradient stays. The encoder gives h: its gradient changes.
+    _, loss, grads = objective([], tiny=TINY_HORIZONS, term=f"l_align_d{j}")
+    _, loss_detached, detached = objective([], detached=True, tiny=TINY_HORIZONS, term=f"l_align_d{j}")
+    assert torch.equal(loss, loss_detached)
+    encoder, encoder_detached = (torch.cat([g.flatten() for n, g in d.items() if n.startswith(ENCODER)])
+                                 for d in (grads, detached))
+    assert float((encoder - encoder_detached).norm() / encoder_detached.norm()) > 0.01
+    forecaster = [n for n in grads if n.startswith(FORECASTER)]
+    assert forecaster
+    for n in forecaster:
+        torch.testing.assert_close(grads[n], detached[n], rtol=1e-5, atol=1e-8)
 
 
 # ----------------------------------------------------------------------------- the flags
