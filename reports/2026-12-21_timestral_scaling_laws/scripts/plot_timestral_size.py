@@ -155,9 +155,11 @@ def contrastive_span(law):
 
 def law_footnote(runs):
     """E and the joint laws, under the plots."""
+    contrastive = joint_laws(runs, 'gm_mase')['contrastive']
+    how = ('the same rule, drawn along its compute-optimal line' if scaling_law.two_plots(contrastive)
+           else 'its one size, at its most samples')
     lines = ['Dashed: the joint law of the loss minus E. L_align: fitted on the size and compute plots only, drawn here '
-             'along the compute-optimal line. Contrastive loss: its one size, at its most samples. E: the plateau of '
-             'the joint law of L_align.']
+             f'along the compute-optimal line. Contrastive loss: {how}. E: the plateau of the joint law of L_align.']
     for metric in METRICS:
         laws = joint_laws(runs, metric)
         near = laws['align']['near_best']['E']

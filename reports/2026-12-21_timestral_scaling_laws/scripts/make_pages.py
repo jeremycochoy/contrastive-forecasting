@@ -437,8 +437,8 @@ SECTIONS = {
             'largest E that fits about as well). The same stops against the parameters of the model, with the bottom '
             'of each column in the frame. The color gives the training samples seen at the stop. The runs of one size '
             'are spread a little sideways. Solid: the line of this plot (a column counts with a weight: the samples '
-            'of its longest run over the most samples; hover the line). Dashed: the joint law of each loss: '
-            'L_align along the compute-optimal line, the contrastive loss at its one size. This axis magnifies the gaps: a gap of 3 % of the score is about 30 % of the score minus E.',
+            'of its longest run over the most samples; hover the line). Dashed: the joint law of each loss, '
+            'along its compute-optimal line (a law of one size: at that size). This axis magnifies the gaps: a gap of 3 % of the score is about 30 % of the score minus E.',
 }
 PAGE = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Timestral-backbone runs (cf #513)</title>

@@ -4,17 +4,22 @@ import json
 import os
 import re
 import shlex
+import shutil
 import subprocess
+import tempfile
 import sys
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from timestral_runs import RUN_ROOT
+from timestral_runs import CF_CLONE, RUN_ROOT
 
 PYTHON = '/home/jupyter/rnd/.venv/bin/python3'
 RESOLVER = Path(__file__).parent / 'resolve_args.py'
+CODE_CACHE = Path(__file__).parent.parent / 'code_cache'  # code copies of versions that RUN_ROOT does not have
+CODE_FILES = ['data.py', 'kernels.py', 'loss.py', 'model.py', 'timestral_blocks.py', 'train.py',
+              'gift_pretrain_index.json.gz']
 COMMAND_LINE = re.compile(r'code_([0-9a-f]+)/train\.py (.*?)(?:\s+\(threads.*\))?$')
 SIZE_LINE = re.compile(r'([\d,]+) parameters, \d+ steps of (.+?) rows(?: of \d+ values)?, loss (\w+)')
 
@@ -44,8 +49,28 @@ def size_facts(logs):
     return {'parameters': None, 'rows': None}
 
 
+def code_folder(code):
+    """The code copy of a version: code_<sha> of RUN_ROOT, else a copy of its module files from the cf clone in
+    CODE_CACHE (made once)."""
+    folder = RUN_ROOT / f'code_{code}'
+    if folder.is_dir():
+        return folder
+    cached = CODE_CACHE / f'code_{code}'
+    if not cached.is_dir():  # extract in a folder of its own, then rename: scripts that run at the same time agree
+        archive = subprocess.run(['git', '-C', str(CF_CLONE), 'archive', code, '--', *CODE_FILES],
+                                 capture_output=True, check=True).stdout
+        CODE_CACHE.mkdir(parents=True, exist_ok=True)
+        staging = Path(tempfile.mkdtemp(dir=CODE_CACHE, prefix=f'.code_{code}_'))
+        subprocess.run(['tar', '-x', '-C', str(staging)], input=archive, check=True)
+        try:
+            staging.rename(cached)
+        except OSError:  # another script made it first
+            shutil.rmtree(staging)
+    return cached
+
+
 def resolve_code_version(code, flag_lists):
-    result = subprocess.run([PYTHON, '-I', str(RESOLVER), str(RUN_ROOT / f'code_{code}')],
+    result = subprocess.run([PYTHON, '-I', str(RESOLVER), str(code_folder(code))],
                             input=json.dumps(flag_lists), capture_output=True, text=True,
                             env={**os.environ, 'CUDA_VISIBLE_DEVICES': ''}, check=True)
     return json.loads(result.stdout)

@@ -21,7 +21,7 @@ OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent.parent /
 CONFIGS = [(192, 6, 6495819), (192, 8, 8601099), (256, 6, 11531339), (256, 8, 15273291), (320, 6, 17990475),
            (320, 8, 23832715), (384, 6, 25893963), (384, 8, 34307019), (512, 6, 45987915), (512, 8, 60938827)]
 ANCHOR = (8601099, 80000 * 256)  # width 192, 8+8 layers: 80k D2Z steps at batch 256
-PLATEAUS = {'gm_mase': np.round(np.arange(0.60, 0.765, 0.01), 3), 'gm_crps': np.round(np.arange(0.40, 0.535, 0.01), 3)}
+PLATEAUS = {'gm_mase': np.round(np.arange(0.70, 0.7651, 0.005), 3), 'gm_crps': np.round(np.arange(0.50, 0.5341, 0.002), 3)}
 
 
 def law_lines(runs, windows):
