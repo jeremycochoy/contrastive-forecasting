@@ -146,3 +146,27 @@ do not kill its "rsync --server --sender"), cf-513az [f7f73f] (probably). Write 
   events RECORDED / RECORD FAILED / RECORD MANUAL (SC runs: write with aw_stop_table.py of box_aw by hand). Then: one line to the
   orchestrator and to the owner, and one PR comment on #527 for each wave of stops. Waiter: heartbeat4_ax.sh with KEY (RECORDED ...).
 - 23:5x: my row 3 (no mixup) 40k stop complete on cf-513ba: 0.7972/0.5516, 0.8048/0.5585, 0.8731/0.5956 (within noise 6 of 6; commit 80259308).
+
+## 23:52 UTC: row 10 heads (code df669ea0); v8 and record_loop2
+
+- The orchestrator (23:55 UTC): the row 10 (dropout) heads fit 32 GB (26,138 MiB reserved): normal heads, order 10/40/80/20, code
+  df669ea0 for head and scores (saves: 10k now, 20k ~00:30, 40k ~02:20, 80k ~06:25). Row 6 (GRU) heads need > 52 GB: never.
+- code_df669ea0 on the box (copy_code_tar_ax.sh from runner/box_av/code_df669ea0, tree 72f8022e MATCH, logs/code_df669ea0_cf-513ax.log).
+- jobs_ax_v8.sh (HEAD_SKIP "6", SSHA per run: row 10 = df669ea0 with the elisa folder of cf-513bc, row 6 = 3f352926 but skipped).
+  BUSY_INIT at 23:52 = 7 scores + row 9 trainer (logs/jobs_ax_cmd.txt). record_loop2_ax.sh: the score code of each run (box_train
+  score.env). Row 2 40k recorded edc31fb0 (GM-MASE worse beyond noise at 32,768 and 8,192).
+- A restart of the dispatcher: BUSY_INIT must list each running score and head (nvidia-smi compute apps -> cwd of the PID).
+- 00:0x: my row 0 (seed 2) 40k stop complete on cf-513az: 0.8037/0.5617, 0.8088/0.5656, 0.8608/0.5965 (GM-CRPS +0.014, +0.013 over [E+Lrep] at 32,768, 8,192: beyond the noise threshold between 2 seeds; commit c6e87bd1).
+- 00:0x: my row 11 (no EMA) 40k stop complete on cf-513ba: 1.7928/1.2083, 1.6874/1.1469, 1.5684/1.0603 (worse 6 of 6; worse than its 10k 1.2694/0.8600; commit ea6bf37f).
+- 00:1x: my row 1 (no ARMA) 40k stop complete on cf-513az: 0.7857/0.5398, 0.7938/0.5441, 0.8574/0.5848 (within noise at 32,768 and 8,192; GM-CRPS better at 1,024; commit 605e3b83).
+
+## 00:05 UTC 2026-12-23: the 2 appendix heads (the user, via the orchestrator); v9
+
+- On the frozen 80k save of [E+Lrep]: (1) resblock30k: --head resblock --steps 30000; (2) linear15k: --head linear --steps 15000; both
+  the HEAD_FLAGS of [E+Lrep] with --schedule linear, code f2c21236. Claims ablation_claims/<EL>_80k_resblock30k and _80k_linear15k.
+  Own folders heads_<variant>/ and run names <EL>_80k_<variant> (the old 80k head stays). Score at 32,768 only (--decode timestral,
+  univariate, 97 configs) -> $CF/<EL>/results_box/score_<EL>_80k_<variant>_ts_f2c21236.txt. Head final + optimizer -> S3
+  <EL>/heads_<variant>/. Logs -> $CF/<EL>/logs_box_cf-513ax_80k_<variant>/. One line to the orchestrator at each start (rate, peak)
+  and end (2 score paths, 2 S3 paths, params line of the linear head).
+- special_box.sh (box side), special_head_ax.sh (elisa side; logs/special_<variant>.log, .done), jobs_ax_v9.sh step 0 (PID see pgrep).
+- 00:1x: my row 4 (EWMA) 40k stop complete on cf-513az: 0.8885/0.6283, 0.8886/0.6289, 0.9259/0.6506 (worse beyond noise at the 3 contexts, GM-MASE +0.10 at 32,768; commit 0887519d).
