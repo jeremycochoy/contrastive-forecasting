@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import make_score_page as score_page
 import plot_timestral_loss as loss_plot
 import plot_timestral_size as size_plot
-from folder_runs import LABELS, folder_scores
+from folder_runs import folder_loss_runs, folder_names, folder_scores, run_label
 from timestral_configs import run_settings
 from timestral_runs import all_runs, all_scores, load_details, log_binned
 
@@ -64,11 +64,12 @@ def scored_entry(score, setting, last_step, labels, curve=None, tau=None):
 
 def build_entries():
     """The runs of figure 1, then the folder runs that figure 1 does not have (folder_runs.py)."""
-    runs, folder_runs = all_runs(), folder_scores()
+    runs, folder_runs = all_runs() + folder_loss_runs(), folder_scores()
     scores = {r['name']: r for r in all_scores() + folder_runs}  # a folder run replaces its details.json version
     folders = {r['name']: r['folder'] for r in runs}
     settings = run_settings([folders[r['name']] for r in runs])
-    labels = {**{n: run['label'] for n, run in load_details()['runs'].items()}, **EXTRA_LABELS, **LABELS}
+    labels = {**{n: run['label'] for n, run in load_details()['runs'].items()}, **EXTRA_LABELS,
+              **{n: run_label(n) for n in folder_names()}}
     entries, extras = [], []
     for run in runs:
         setting = settings[folders[run['name']]]
@@ -91,7 +92,7 @@ def labelled_points(entries):
                                                     e['best']['samples'])
     labels = []
     for rank, e in enumerate(sorted(lowest, key=lambda e: -best_point(e)[1])):
-        text = f"{loss_plot.CONTRASTIVE_NAMES[e['name']]} (best GM-MASE {e['best']['gm_mase']:.3f})"
+        text = f"{loss_plot.contrastive_name(e['name'])} (best GM-MASE {e['best']['gm_mase']:.3f})"
         labels.append((0, best_point(e), text, (1.2e2, 0.034 * 0.84 ** rank)))
     for name, (text, where, position, _) in loss_plot.ALIGN_LABELS.items():
         e = by_name.get(name)
@@ -213,13 +214,15 @@ def envelope_traces(runs, metric, x_of_run, x_name, row, col=None, view=None):
 
 
 def law_trace(runs, metric, group, view, span, axes):
-    """The joint law of a loss in the samples plot (at its largest N, on the samples of the runs of that size) or in
-    the compute plot (its lowest value on the line 6 N D = C), dashed, with its hover text."""
+    """The joint law of a loss in the samples plot (L_align: along the compute-optimal line; contrastive loss: its
+    one size) or in the compute plot (its lowest value at each C = 6 N D), dashed, with its hover text."""
     import envelope
     import scaling_law
     law = envelope.joint_laws(runs, metric)[group]
     if view == 'samples':
-        span = np.geomspace(law['d_range_largest'][0] / 1.3, law['d_range_largest'][1] * 1.3, 60)
+        span = scaling_law.samples_span(law)
+    else:
+        span = scaling_law.compute_span(law, span)
     values = scaling_law.samples_curve(law, span) if view == 'samples' else scaling_law.compute_curve(law, span)
     text = envelope.law_hover(group, metric.upper().replace('_', '-'), law, view)
     return go.Scatter(x=span, y=values, mode='lines', line=dict(color=envelope.GROUPS[group][2], width=2.5, dash='dash'),
@@ -257,7 +260,7 @@ def size_axes(figure, entries, plateau):
     sizes = sorted({float(f"{e['parameters']:.2g}") for e in entries if e.get('size_x')})
     centers = [float(np.mean([e['parameters'] for e in entries if e.get('size_x')
                               and float(f"{e['parameters']:.2g}") == s])) for s in sizes]
-    grid = [m * 10 ** e for e in (5, 6) for m in range(1, 10)] + [1e7, 2e7]
+    grid = [m * 10 ** e for e in (5, 6, 7) for m in range(1, 10)]
     minor = dict(tickvals=[g for g in grid if size_plot.X_LIMITS[0] <= g <= size_plot.X_LIMITS[1]], showgrid=True,
                  griddash='dash', gridcolor='#d6d6d6')
     for row, (metric, (label, limits, _)) in enumerate(SIZE_METRICS.items(), start=1):
@@ -341,17 +344,13 @@ def add_compute(entries, extras):
                             'values': (6.0 * entry['parameters'] * samples * window).tolist()}
 
 
-def in_fit(entry):
-    return float(f"{entry['parameters']:.2g}") < size_plot.FIT_LIMIT
-
-
 def compute_traces(entries, measure, metric):
-    """One line for each run, in the color of its fit group (envelope.py), gray for the L_align runs of 18.0M."""
+    """One line for each run, in the color of its fit group (envelope.py), pale for the 18.0M runs of each loss."""
     import envelope
     for i, e in enumerate(entries):
         if e['points']:
             group = envelope.group_of(e)
-            color = envelope.GROUPS[group][1] if group else envelope.LEFT_OUT
+            color = envelope.GROUPS[group][1] if group else envelope.LEFT_OUT[e['kind']]
             yield go.Scatter(x=e['compute'][measure], y=[p[metric] for p in e['points']], mode='lines+markers',
                              customdata=[[i, j] for j in range(len(e['points']))], hoverinfo='none', showlegend=False,
                              line=dict(color=color, width=1.2), marker=dict(size=5, color=color),
@@ -423,20 +422,23 @@ SECTIONS = {
     'samples': 'GIFT-Eval GM-MASE and GM-CRPS of the head at each stop. The color gives the optimizer steps at the '
                'stop. Circle: L_align. Triangle: contrastive loss. Two fits for each loss (dark blue: L_align, dark '
                'orange: contrastive loss). Solid: the law of this plot, E + K / D^s fitted on this plot alone. '
-               'Dashed: the joint law of the loss, one law '
-               'L(N, D) = E + A / N^alpha + B / D^beta for the samples, size and compute plots. x: the record stops, '
-               'which both fits target. Hover a line for its rule.',
+               'Dashed: the joint law of the loss, L(N, D) = E + A / N^alpha + B / D^beta. L_align: fitted on the '
+               'size and compute plots only (this plot has no long run of a large model yet), drawn here along the '
+               'compute-optimal line C = 6 N D. Contrastive loss: its one size. x: the record stops, which the law of '
+               'this plot targets. Hover a line for its rule.',
     'compute': 'The same stops against the compute C = 6 N D. Left: D = samples (rows of the batches). Right: D = '
                'float values (samples x window). One thin line is one run: blue L_align, orange contrastive loss, '
-               'gray the L_align runs of 18.0M (no fit target, but every fit stays below them). Solid: the law of '
+               'pale: the 18.0M runs of each loss (old settings: no fit target, but every fit stays below them). '
+               'Solid: the law of '
                'this plot for each loss, E + K / C^s fitted on this plot alone. Dashed, '
-               'left only: the joint law of each loss (D = samples). x: the record stops. Hover a line for its rule.',
+               'left only: the joint law of each loss (D = samples), its lowest value at each C. x: the record '
+               'stops. Hover a line for its rule.',
     'size': 'The score minus E, the plateau of the joint law of L_align (the data does not fix E; the page uses the '
             'largest E that fits about as well). The same stops against the parameters of the model, with the bottom '
             'of each column in the frame. The color gives the training samples seen at the stop. The runs of one size '
             'are spread a little sideways. Solid: the line of this plot (a column counts with a weight: the samples '
-            'of its longest run over the most samples; hover the line). Dashed: the joint law of each loss at its '
-            'most samples. This axis magnifies the gaps: a gap of 3 % of the score is about 30 % of the score minus E.',
+            'of its longest run over the most samples; hover the line). Dashed: the joint law of each loss: '
+            'L_align along the compute-optimal line, the contrastive loss at its one size. This axis magnifies the gaps: a gap of 3 % of the score is about 30 % of the score minus E.',
 }
 PAGE = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Timestral-backbone runs (cf #513)</title>

@@ -1,9 +1,8 @@
 """Figure 4: the head score against the compute C = 6 N D, log-log, with one envelope fit for each loss.
 Two measures of the data D: the samples (rows of the batches), and the float values (samples x window).
-L_align: the runs below 15M parameters (its 18.0M runs are gray: no target, but the fits stay below them). Contrastive
-loss: its runs, which all have 18.0M parameters. The fit: the law E + K / C^s of this plot alone, at or below each
+Each loss: its runs, except its 18.0M column (pale: old settings, no target, but the fits stay below them). The fit: the law E + K / C^s of this plot alone, at or below each
 point of its loss, whose largest relative gap to the record stops is the smallest (envelope.PLOT_RULE).
-Dashed, left column only: the joint law of each loss (envelope.LAW_RULE), its lowest value on the line 6 N D = C."""
+Dashed, left column only: the joint law of each loss (envelope.LAW_RULE), its lowest value at each C = 6 N D."""
 import json
 import sys
 from pathlib import Path
@@ -45,7 +44,7 @@ def compute(run, measure, windows):
 def draw_runs(axis, runs, measure, metric, windows):
     for run in runs:
         group = group_of(run)
-        color = GROUPS[group][1] if group else LEFT_OUT
+        color = GROUPS[group][1] if group else LEFT_OUT[run['kind']]
         axis.plot(compute(run, measure, windows), run[metric], color=color, linewidth=0.9, marker='o',
                   markersize=3, alpha=0.8 if group else 0.6, zorder=2 if group else 1)
 
@@ -59,7 +58,9 @@ def draw_envelopes(axis, runs, measure, metric, windows):
         span = np.geomspace(x.min() / 1.3, x.max() * 1.3, 60)
         axis.plot(span, plot_law_value(laws[group], span), color=line_color, linewidth=2.4, zorder=3)
         if measure == 'samples':
-            axis.plot(span, scaling_law.compute_curve(joint_laws(runs, metric)[group], span), color=line_color,
+            law = joint_laws(runs, metric)[group]
+            span = scaling_law.compute_span(law, span)
+            axis.plot(span, scaling_law.compute_curve(law, span), color=line_color,
                       linewidth=2.0, dashes=(5, 3), zorder=3)
         axis.scatter(*laws[group]['records'], marker='x', color='black', s=45, linewidths=1.6, zorder=4)
     return laws
@@ -76,8 +77,8 @@ def style(axis, measure, metric, laws):
     axis.set_title(f'{label}: ' + laws_title(laws), loc='left', fontsize=9)
     handles = [Line2D([], [], color=c, marker='o', markersize=3, linewidth=0.9, label=f'runs: {n}')
                for n, c, _ in GROUPS.values()]
-    handles += [Line2D([], [], color=LEFT_OUT, marker='o', markersize=3, linewidth=0.9,
-                       label='L_align at 18.0M: no target, the fits stay below')]
+    handles += [Line2D([], [], color=LEFT_OUT[kind], marker='o', markersize=3, linewidth=0.9,
+                       label=f'{GROUPS[kind][0]} at 18.0M: no target, the fits stay below') for kind in GROUPS]
     handles += [Line2D([], [], color=d, linewidth=2.4, label=f"law of this plot: {n.split(',')[0]}") for n, _, d in GROUPS.values()]
     if measure == 'samples':
         handles += [Line2D([], [], color=d, linewidth=2.0, dashes=(5, 3), label=f"joint law: {n.split(',')[0]}")

@@ -14,7 +14,8 @@ from matplotlib.lines import Line2D
 from matplotlib.ticker import FixedLocator, NullFormatter
 
 sys.path.insert(0, str(Path(__file__).parent))
-from timestral_runs import all_runs, all_scores, log_binned
+from folder_runs import folder_loss_runs, run_label, scored_runs
+from timestral_runs import all_runs, log_binned
 
 OUT = Path('/home/jupyter/cf_runs/timestral_curves/train_loss_loglog.png')
 NO_SCORE_COLOR = '#c8c8c8'
@@ -46,7 +47,7 @@ EXTRA_CONTRASTIVE_LABELS = {'timestral_dhf8_tau03': (1.2e2, 0.85)}
 # L_align runs: (label, point of the curve to mark, label position (samples, loss), alignment)
 ALIGN_LABELS = {
     'timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k':
-        ('width 256, L_rep 1 (trains now)', 'early', (1.2e2, 0.535), 'left'),
+        ('width 256, L_rep 1', 'early', (1.2e2, 0.535), 'left'),
     'timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k':
         ('width 256, no L_rep', 'early', (1.2e2, 0.51), 'left'),
     'timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k':
@@ -133,16 +134,22 @@ def draw_contrastive(axis, colorbar_axis, runs, best_mase, best_samples):
     good = [name for name in curves if best_mase[name] <= RED_HALF]
     lowest = sorted(good, key=lambda name: curves[name][1][-1])[:3]
     for rank, name in enumerate(sorted(lowest, key=lambda name: -best_points[name][1])):
-        text = f'{CONTRASTIVE_NAMES[name]} (best GM-MASE {best_mase[name]:.3f})'
+        text = f'{contrastive_name(name)} (best GM-MASE {best_mase[name]:.3f})'
         annotate(axis, best_points[name], text, (1.2e2, 0.034 * 0.84 ** rank), 'left')
     for name, position in EXTRA_CONTRASTIVE_LABELS.items():
         if name in best_points and best_mase[name] <= RED_HALF:
-            text = f'{CONTRASTIVE_NAMES[name]} (best GM-MASE {best_mase[name]:.3f})'
+            text = f'{contrastive_name(name)} (best GM-MASE {best_mase[name]:.3f})'
             annotate(axis, best_points[name], text, position, 'left')
     style_panel(axis, curves, 'contrastive loss minus l_floor', f'contrastive loss ({len(curves)} runs)')
     sparse_log_ticks(axis, [0.02, 0.03, 0.05, 0.1, 0.2, 0.3, 0.5, 1, 2, 3, 5])
     axis.set_ylim(bottom=0.019)
     score_colorbar(axis, colorbar_axis)
+
+
+def contrastive_name(name):
+    """The short name of a contrastive run: CONTRASTIVE_NAMES, else its label (folder_runs.run_label) without the
+    name of the loss."""
+    return CONTRASTIVE_NAMES.get(name) or run_label(name).replace('contrastive loss, ', '')
 
 
 def score_colorbar(axis, colorbar_axis):
@@ -173,8 +180,8 @@ def draw_align(axis, colorbar_axis, runs, best_mase, best_samples):
 
 
 def main():
-    runs = all_runs()
-    scores = all_scores()
+    runs = all_runs() + folder_loss_runs()
+    scores = scored_runs()
     best_mase = {r['name']: r['gm_mase'].min() for r in scores}
     best_samples = {r['name']: r['samples'][np.argmin(r['gm_mase'])] for r in scores}
     figure, axes = plt.subplots(2, 2, figsize=(10.5, 13), dpi=150, gridspec_kw={'width_ratios': [1, 0.022], 'wspace': 0.04})

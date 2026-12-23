@@ -1,24 +1,26 @@
 """The fits of the score plots, one for each loss, and the text that explains them.
-Fit groups: L_align, the runs below 15M parameters (its 18.0M runs are no target: no good model of that size);
-contrastive loss, its runs, which all have 18.0M parameters.
+Fit groups: the runs of each loss, except its 18.0M column (old settings: no good model of that size). The 18.0M
+runs of a loss are no target, but each fit of the loss stays at or below them.
 Two fits for each loss, both of the form of Chinchilla: the law of each plot, E + K / x^s fitted on that plot alone
-(plot_law), and one law L(N, D) for the 3 plots (joint_laws). Both stay at or below every stop of the loss, the 18.0M
-L_align runs too: no fit crosses a stop of its loss."""
+(plot_law), and one law L(N, D) for the loss (joint_laws). L_align: the law of the size plot and the compute plot; the
+samples plot gives it no input and shows it along the compute-optimal line C = 6 N D. Each fit stays at or below every
+point of the plots that it fits, the 18.0M runs of the loss too."""
 import numpy as np
 from scipy.optimize import linprog
 
 import scaling_law
 
-FIT_LIMIT = 1.5e7  # the 18.0M column is no target of the L_align fits
+OUT_OF_FIT = 1.8e7  # the size column that is no target of the fits of each loss: 18.0M
 BIN = scaling_law.BIN
 GROUPS = {  # loss: (name, color of the runs, color of the fits)
-    'align': ('L_align, below 15M', '#5b9ae6', '#0f4a96'),
-    'contrastive': ('contrastive loss, 18.0M', '#f58b55', '#a33a0b'),
+    'align': ('L_align', '#5b9ae6', '#0f4a96'),
+    'contrastive': ('contrastive loss', '#f58b55', '#a33a0b'),
 }
-LEFT_OUT = '#c4c4c4'  # the L_align runs of 18.0M
-GROUP_TEXT = {'align': 'the L_align runs below 15M parameters. The fit also stays at or below the 18.0M L_align '
-                       'runs, with no target there',
-              'contrastive': 'the 16 contrastive runs, which all have 18.0M parameters'}
+LEFT_OUT = {'align': '#c4c4c4', 'contrastive': '#e9c9b5'}  # the 18.0M runs of each loss
+GROUP_TEXT = {'align': 'the L_align runs, except the 18.0M column (old settings). The fit also stays at or below the '
+                       '18.0M L_align runs, with no target there',
+              'contrastive': 'the contrastive runs, except the 18.0M column (old settings). The fit also stays at or '
+                             'below the 18.0M contrastive runs, with no target there'}
 PLOT_RULE = ('a law E + K / x^s fitted on this plot alone (the form of Chinchilla, with one variable). It stays at '
              'or below every stop of the loss. Its largest relative gap to the record stops is the smallest (a linear '
              'program for each s). E, K and s are 0 or more: the score can only go down. A record stop (x) is the '
@@ -27,23 +29,28 @@ PLOT_RULE = ('a law E + K / x^s fitted on this plot alone (the form of Chinchill
              '0.2 points above the best, the one with the largest E.')
 X_UNITS = {'D': (1e6, 'D in millions'), 'C': (1e14, 'C in 10^14'), 'C values': (1e18, 'C in 10^18')}
 EXPONENTS = np.geomspace(0.005, 3, 80)  # the values of s of the first scan
-LAW_RULE = ('one law L(N, D) = E + A / N^alpha + B / D^beta for the 3 plots: samples, size and compute (D = samples). '
-            'It stays at or below every stop of the loss. Its largest relative gap to the record stops of the 3 '
-            'plots is the smallest. In each plot, the law shows its lowest value over the other variable, within the '
-            'runs of the loss. A size column counts with a weight: the samples of its longest run over the most '
-            'samples of all the runs of the loss.')
+LAW_RULE = ('one law L(N, D) = E + A / N^alpha + B / D^beta, fitted on the size plot and the compute plot (D = '
+            'samples). The samples plot gives no input: no large model has a long run yet. Along the compute-optimal '
+            'line (at each C = 6 N D, the N with the lowest law), the law has one curve in each plot, all with one '
+            "plateau E: size E + A' / N^alpha, compute E + K / C^gamma, samples E + B' / D^beta. For each E, each of "
+            'the 2 curves stays at or below every point of its plot, with the smallest largest relative gap to the '
+            'record stops of its plot. A size column counts with a weight: the samples of its longest run over the '
+            'most samples of all the runs of the loss. The fit: the E whose larger gap of the 2 plots is the '
+            'smallest. The data does not fix E: among the E with a gap at most 0.2 points above the best, the '
+            'largest E. Then beta = alpha gamma / (alpha - gamma).')
+ONE_SIZE_RULE = ('one law L(D) = E + B / D^beta for a loss with one model size: A / N^alpha is part of E. It stays at '
+                 'or below every stop of the loss. Its largest relative gap to the record stops of the samples plot '
+                 'and of the compute plot is the smallest.')
 
 
 def group_of(run):
-    """The fit group of a run: 'align' (below 18.0M), 'contrastive', or None (L_align at 18.0M)."""
-    if run['kind'] == 'contrastive':
-        return 'contrastive'
-    return 'align' if float(f"{run['parameters']:.2g}") < FIT_LIMIT else None
+    """The fit group of a run: its loss ('align' or 'contrastive'), or None in the 18.0M column."""
+    return None if float(f"{run['parameters']:.2g}") == OUT_OF_FIT else run['kind']
 
 
 def fit_points(runs, group, x_of_run, metric):
-    """(x, y) of the stops that a fit of the loss aims at, and (x, y) of the other stops of the loss (the L_align
-    runs of 18.0M), which the fit must stay at or below."""
+    """(x, y) of the stops that a fit of the loss aims at, and (x, y) of the other stops of the loss (its runs of
+    18.0M), which the fit must stay at or below."""
     def points(members):
         if not members:
             return np.array([]), np.array([])
@@ -133,23 +140,40 @@ def plot_law_hover(group, metric_name, law):
             f"{high:.3f} fits about as well (gap at most 0.2 points more).<br>Rule: " + wrap(PLOT_RULE))
 
 
-LAW_VIEWS = {'samples': 'Here: the law at the largest N of the loss ({n}).',
-             'size': 'Here: the law at the most samples of the loss ({d} samples), minus E of L_align.',
-             'compute': 'Here: the lowest value of the law on the line 6 N D = C, for N from {n0} to {n}.'}
+LAW_VIEWS = {'samples': 'Here: the law along the compute-optimal line C = 6 N D, against D, for the models from '
+                        '{n0} to 4 times {n}. This plot gives no input to the fit.',
+             'size': 'Here: the law along the compute-optimal line, against N, minus E of L_align.',
+             'compute': 'Here: the lowest value of the law at each C = 6 N D.'}
+ONE_SIZE_VIEWS = {'samples': 'Here: the law at its one size ({n}).',
+                  'size': 'Here: the law at the most samples of the loss ({d} samples), minus E of L_align.',
+                  'compute': 'Here: the law at its one size, on the line 6 N D = C.'}
 
 
 def law_hover(group, metric_name, law, view):
     """The hover text of the law of a loss in one plot."""
     n0, n = (f'{v / 1e6:.1f}M' for v in law['n_range'])
-    where = LAW_VIEWS[view].format(n=n, n0=n0, d=f"{law['d_range'][1] / 1e6:.1f}M")
+    where = (ONE_SIZE_VIEWS if law['one_size'] else LAW_VIEWS)[view].format(n=n, n0=n0,
+                                                                           d=f"{law['d_range'][1] / 1e6:.1f}M")
     near = law['near_best']
     spread = f"E from {near['E'][0]:.3f} to {near['E'][1]:.3f}"
-    if not law['one_size']:
-        spread += f", alpha / beta from {near['alpha_over_beta'][0]:.2f} to {near['alpha_over_beta'][1]:.2f}"
-    size_note = '<br>One size only: A / N^alpha is part of E.' if law['one_size'] else ''
-    return (f"<b>Joint law of {GROUPS[group][0]}</b>: {metric_name} = {scaling_law.law_text(law)} "
-            f"(N, D in millions)<br>{where}{size_note}<br>Largest gap {law['largest_gap'] * 100:.1f} %. These fit about "
-            f"as well (gap at most 0.2 points more): {spread}.<br>Rule: " + wrap(LAW_RULE))
+    head = f"<b>Joint law of {GROUPS[group][0]}</b>: {metric_name} = {scaling_law.law_text(law)}"
+    if law['one_size']:
+        note = '<br>' + wrap(law['note']) if 'note' in law else ''
+        return (f"{head} (D in millions)<br>{where}{note}<br>Largest gap {law['largest_gap'] * 100:.1f} %. These fit "
+                f"about as well (gap at most 0.2 points more): {spread}.<br>Rule: " + wrap(ONE_SIZE_RULE))
+    spread += f", alpha / beta from {near['alpha_over_beta'][0]:.2f} to {near['alpha_over_beta'][1]:.2f}"
+    gaps = law['gaps']
+    return (f"{head} (N, D in millions)<br>Curves: {scaling_law.curves_text(law)} (C = 6 N D in 10^12)<br>{where}"
+            f"<br>Largest gap: size plot {gaps['size'] * 100:.1f} %, compute plot {gaps['compute'] * 100:.1f} %. "
+            f"a = gamma / alpha = {law['gamma'] / law['alpha']:.2f}: the compute-optimal N ~ C^a. These fit about as "
+            f"well (gap at most 0.2 points more): {spread}.<br>Rule: " + wrap(LAW_RULE))
+
+
+def law_notes(runs):
+    """The note of each law with one (law of the largest column of a loss that has several sizes), as one text."""
+    notes = {f"{GROUPS[group][0]}: {law['note']}" for metric in ('gm_mase', 'gm_crps')
+             for group, law in joint_laws(runs, metric).items() if 'note' in law}
+    return ' '.join(sorted(notes))
 
 
 def wrap(text, width=90):
@@ -166,8 +190,7 @@ def wrap(text, width=90):
 SIZE_RULE = ('the line in log-log space at or below each column minimum, with a slope of 0 or less, whose largest '
              'weighted gap to a column minimum is the smallest (a linear program). Weight of a column: the samples of '
              'its longest run over the most samples of all the columns. The y axis is the score minus E, the plateau '
-             'of the joint law of L_align: the data does not fix E. The contrastive runs have one size (18.0M): no '
-             'line against the size.')
+             'of the joint law of L_align: the data does not fix E. The line fits the L_align runs only.')
 
 
 def size_fit_text(metric_name, slope, weights):

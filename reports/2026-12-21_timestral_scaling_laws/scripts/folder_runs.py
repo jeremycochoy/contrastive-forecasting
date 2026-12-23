@@ -1,7 +1,8 @@
 """The scored runs: the runs of details.json, and the runs that details.json does not have yet (cf #513, from
-2026-12-21). The scores of the second group come from the score files of each run folder (results_box): the Timestral
-decode at the full window, on all 97 GIFT-Eval configurations. The newest file of a stop wins. A run of
-details.json with the name of a folder run gives way to the folder run, which has the newest stops."""
+2026-12-21): the 5 runs of LABELS, then each other run folder of RUN_ROOT with a score at the full window. The scores
+of the second group come from the score files of each run folder (results_box): the Timestral decode at the full
+window, on all 97 GIFT-Eval configurations. The newest file of a stop wins. A run of details.json with the name of a
+folder run gives way to the folder run, which has the newest stops."""
 import re
 import sys
 from pathlib import Path
@@ -9,8 +10,8 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
-from timestral_configs import run_settings
-from timestral_runs import RUN_ROOT, all_scores, stitch_segments
+from timestral_configs import first_command, run_settings, train_logs
+from timestral_runs import RUN_ROOT, all_scores, load_run_commands, run_record, stitch_segments
 
 LABELS = {  # run folder: its label. All: L_align with covariates, batch 64, window 32,768, D2Z over 80,000 steps
     'timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k':
@@ -27,6 +28,10 @@ LABELS = {  # run folder: its label. All: L_align with covariates, batch 64, win
 ALL_CONFIGS = '97'
 SCORE_LINE = re.compile(r'^(GM-MASE|GM-CRPS) \((\d+) configs\): ([\d.]+)$', re.M)
 FULL_WINDOW_FILE = re.compile(r'(?:r\d+_)?(\d+)k_ts_[0-9a-f]+\.txt')  # a file of a shorter context has _c<context>
+NAME_WORDS = [(r'd(\d+)h\d+', 'width {}'), (r'l(\d+)', '{0} + {0} layers'), (r'align', 'L_align'),
+              (r'tau(\d)(\d)', 'contrastive loss, tau {}.{}'), (r'cw(\d+)', 'weight {}'), (r'matched', 'matched negatives'),
+              (r'norep', 'no representation pair'), (r'rep1c', 'L_rep 1'), (r'rep0', 'no L_rep'),
+              (r'sphere', 'latent sphere'), (r'mupe', 'muP')]
 
 
 def stop_scores(folder):
@@ -40,11 +45,41 @@ def stop_scores(folder):
     return stops
 
 
+def folder_names():
+    """The runs of LABELS, then the other run folders with a score at the full window that details.json does not have."""
+    known = {Path(name).name for name in load_run_commands()} | set(LABELS)
+    found = [p.name for p in sorted(RUN_ROOT.glob('timestral_*')) if p.is_dir() and p.name not in known
+             and stop_scores(p)]
+    return list(LABELS) + found
+
+
+def run_label(name):
+    """The label of LABELS, else the parts of the run name in words, for example 'width 256, L_align, L_rep 1, latent
+    sphere, ablation row 01 (noarma)'."""
+    if name in LABELS:
+        return LABELS[name]
+    base, _, ablation = name.partition('_ab')
+    words = [text.format(*m.groups()) for part in base.split('_') for pattern, text in NAME_WORDS
+             if (m := re.fullmatch(pattern, part))]
+    if ablation:
+        row, _, change = ablation.partition('_')
+        words.append(f'ablation row {row} ({change})')
+    return ', '.join(words)
+
+
+def folder_loss_runs():
+    """The loss records (timestral_runs.run_record) of the folder runs whose losses details.json does not have."""
+    known = {Path(name).name for name in load_run_commands()}
+    return [run_record(name, ' '.join(first_command(train_logs(RUN_ROOT / name))[1]))
+            for name in folder_names() if name not in known]
+
+
 def folder_scores():
     """The score records of the folder runs, in the form of timestral_runs.score_record, with the parameters, the
     resolved settings and the last step of the losses. A run with no score yet is left out."""
-    settings, records = run_settings(list(LABELS)), []
-    for name in LABELS:
+    names = folder_names()
+    settings, records = run_settings(names), []
+    for name in names:
         setting, stops = settings[name], stop_scores(RUN_ROOT / name)
         if not stops:
             continue
