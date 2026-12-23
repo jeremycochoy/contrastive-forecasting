@@ -61,3 +61,12 @@ The code (score.py `roll_out`, model.py `TimestralBackbone.roll_out` and `with_q
 - With the latent sphere, the forecaster puts each latent that it reads on the sphere of radius sqrt(width): the
   latents of the context and the latents that come back. Thus a latent that comes back is on the sphere.
 - With no sphere, a latent that comes back has the mean norm of the encoder latents of its window.
+
+## A candidate appendix figure: the small models (the user, 2026-12-23)
+
+> Oh score small models is nice we may want to add to paper as appendix
+
+The figure: `reports/2026-12-01_timestral_backbone/figures_cf513/plots/scores_small_models.png` (script
+`plot_scores_by_horizon.py` of that folder). At 3 + 3 layers and the widths 64 and 128, it compares L_align ([S64],
+[S128]) with the contrastive loss ([SC64], [SC128b]) at the stops 10k to 80k. At each width, the contrastive loss is
+worse at each stop. The heads differ: [S128] has 8 heads of 16, [SC128b] 4 heads of 32.
