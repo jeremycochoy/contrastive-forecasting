@@ -26,3 +26,7 @@ cf-513bd (vast 67422842, 1x RTX PRO 6000 Blackwell Server Edition, 97,887 MiB, d
              the cheapest plan, no head beside the trainer). Its files: heads/aside_40k_beside_trainer/ on the box,
              logs_box_cf-513bd_40k_beside_trainer/ on elisa. Its claims released.
              The [L9] heads now: 20k, 40k and 80k on cf-513be after its [C0 seed 2] work, 130k on this box after the trainer.
+  08:00      the money order of the orchestrator (07:55 UTC): no head on this box. stop_at.sh with STOP_K=80 started on the box.
+  11:40:37   the trainer stopped right after its 80k save (code 143, then "stop file, end"). The median rate 2.22 steps/s.
+  11:47-12:0x  the 80k pair in S3, the logs in S3, the 10k optimizer file copied again (the first puller had deleted it), the S3
+             check COMPLETE (pause_record.txt of the run). The helpers stopped, the Tonk records retracted. The box has no job.

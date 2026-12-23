@@ -17,3 +17,4 @@ cf-513be GPU booking did:key:z6MkBuYXGY758vnZr3scBKSvJN1QpeYBtrHVjnAUgGFKvefF
 cf-513bd GPU booking did:key:z6MkCu9KgxfmCTE1qdGPB2f7W4ftRMA3GxJKw3Pp6WXC8qy6
 2026-12-23T10:34:05Z Tonk: cf-513av retracted (the machine did:key:z6MkHwqG... and the 4 GPU bookings): the box has no job
 2026-12-23T11:21:44Z Tonk: cf-513bb retracted (the machine did:key:z6Mk7jDV... and the GPU booking did:key:z6MkHeUn...): the GRU moved to cf-513bc, the box has no job
+2026-12-23T11:52:39Z Tonk: cf-513bd retracted (the machine did:key:z6MkAkYw... and the GPU booking did:key:z6MkCu9K...): [L9] paused at 80k, the box has no job
