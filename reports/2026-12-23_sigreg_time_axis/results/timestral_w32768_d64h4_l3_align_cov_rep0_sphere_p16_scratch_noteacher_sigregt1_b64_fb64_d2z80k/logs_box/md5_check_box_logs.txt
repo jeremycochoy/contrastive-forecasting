@@ -1,0 +1,7 @@
+check_local_copy.log: OK
+copy_gift.log: OK
+gpu_tests_6d0067a1_gpu0.log: OK
+gpu_tests_6d0067a1_gpu0_r2.log: OK
+gpu_tests_6d0067a1_gpu1.log: OK
+gpu_tests_6d0067a1_gpu1_r2.log: OK
+speed_synth.log: OK

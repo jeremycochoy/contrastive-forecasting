@@ -1,0 +1,18 @@
+the new run: 2000 steps in the CSV; [S64]: 2000 steps (its steps 1 to 20,000 ran on elisa)
+the mean of the 100 steps that end at each step (new / [S64]; sigreg_t: the new run only)
+  step                  loss               l_align              sigreg_e              sigreg_h              sigreg_t
+   100  122.6176 /  108.2026    1.7500 /    1.7809   29.9105 /   29.8305    7.0369 /    7.1347   15.6700 /         -
+   500   61.0897 /   52.9850    0.4755 /    0.7928   20.8226 /   18.0099    6.5881 /    3.2629   14.6599 /         -
+  1000   40.1742 /   40.2705    0.3561 /    0.7732    9.8515 /    8.0591    3.6608 /    1.2836   12.4181 /         -
+  1500   29.9926 /   36.9302    0.2428 /    0.7438    7.3367 /    6.2085    2.4636 /    0.9701   10.4806 /         -
+  2000   23.1055 /   35.6327    0.1525 /    0.7320    6.2814 /    5.4731    2.3675 /    0.8793    8.3548 /         -
+step 1 (the same weights, the same first batch):
+  l_align: new 1.939024, [S64] 1.939013, relative difference 5.59e-06
+  sigreg_e: new 30.522316, [S64] 30.522316, relative difference 0.00e+00
+  sigreg_h: new 7.283317, [S64] 7.283381, relative difference 8.90e-06
+  sigreg_t: new 14.072208; loss: new 129.4388, [S64] 115.3662
+  hf_rows_consumed at step 2,000: new 106000, [S64] 106000
+  synth_rows_consumed at step 2,000: new 12000, [S64] 12000
+  mixup_applied (sum of steps 1 to 2,000): new 611, [S64] 611
+  steps of the new run with a value that is not a finite number: none
+the step rate, mean of the log lines of steps 1,001 to 2,000: new 11.20 steps/s (5 lines, cf-528a RTX 5090, the local copy); [S64] 3.37 steps/s (5 lines, elisa RTX 4090, the Hub stream)
