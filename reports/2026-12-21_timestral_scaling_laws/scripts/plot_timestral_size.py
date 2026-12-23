@@ -37,6 +37,14 @@ def plateaus(runs):
     return {m: joint_laws(runs, m)['align']['E'] for m in METRICS}
 
 
+def y_range(values, metric, plateau):
+    """The frame of a panel in score minus E: the top of METRICS, and a bottom under the lowest stop. The plot is
+    about the bottom of each column."""
+    _, (bottom, top), _ = METRICS[metric]
+    above = np.asarray(values) - plateau
+    return min(bottom - plateau, above[above > 0].min() / 1.25), top - plateau
+
+
 def column_minima(runs, metric, plateau=0.0):
     """The lowest score minus the plateau of each L_align size column but 18.0M, as (parameters, value, weight).
     Weight: the samples of the longest run of the column over the most samples of all the columns."""
@@ -109,7 +117,7 @@ def draw_panel(axis, runs, x_of, metric, norm, plateau):
         points = axis.scatter(x, run[metric] - plateau, c=run['samples'], cmap=SAMPLE_COLORS, norm=norm,
                               marker=MARKERS[run['kind']], s=34, edgecolors='#333333', linewidths=0.4, zorder=3)
     label, limits, _ = METRICS[metric]
-    low, high = limits[0] - plateau, limits[1] - plateau
+    low, high = y_range(np.concatenate([r[metric] for r in runs]), metric, plateau)
     ticks = log_ticks(low, high)
     axis.set(xscale='log', yscale='log', ylim=(low, high),
              ylabel=f"{label.split(' ')[0]} - E, E = {plateau:.3f} (lower is better)")
@@ -218,8 +226,9 @@ def main():
     plateau = plateaus(runs)
     points = [draw_panel(axis, runs, x_of, metric, norm, plateau[metric])
               for axis, metric in zip(axes, METRICS)][-1]
-    axes[1].text(0.0, -0.13, law_footnote(runs), transform=axes[1].transAxes, fontsize=8, color='#555555',
-                 va='top')
+    # The footnote starts under the x label, which goes lower when the size labels take 2 lines.
+    axes[1].annotate(law_footnote(runs), xy=(0.0, 0.0), xycoords=(axes[1].transAxes, axes[1].xaxis.label),
+                     xytext=(0, -8), textcoords='offset points', fontsize=8, color='#555555', va='top')
     shapes = [Line2D([], [], marker=MARKERS[k], linestyle='', color='#888888', markeredgecolor='#333333',
                      label=NAMES[k]) for k in MARKERS]
     axes[0].legend(handles=shapes, loc='lower left', bbox_to_anchor=(0.0, 0.06), frameon=False)

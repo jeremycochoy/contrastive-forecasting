@@ -14,7 +14,7 @@ but its largest gap is 8.4 %.
 
 The interactive page [`timestral_plots.html`](timestral_plots.html) holds all the plots. Download it and open it in a
 browser: it holds the data and Plotly. Hover a point to see the settings of its run. Hover a fit to see its rule. The
-scores were read on 2026-12-23 at 08:47 UTC.
+scores were read on 2026-12-23 at 11:33 UTC.
 
 ![GM-MASE and GM-CRPS against the compute C = 6 N D, with the law of each plot and the joint law of each loss](plots/score_vs_compute_loglog.png)
 

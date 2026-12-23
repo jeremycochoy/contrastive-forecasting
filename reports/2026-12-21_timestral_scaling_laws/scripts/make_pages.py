@@ -264,13 +264,13 @@ def size_axes(figure, entries, plateau):
     minor = dict(tickvals=[g for g in grid if size_plot.X_LIMITS[0] <= g <= size_plot.X_LIMITS[1]], showgrid=True,
                  griddash='dash', gridcolor='#d6d6d6')
     for row, (metric, (label, limits, _)) in enumerate(SIZE_METRICS.items(), start=1):
-        low, high = limits[0] - plateau[metric], limits[1] - plateau[metric]
+        values = [p[metric] for e in entries for p in e['points']]
+        low, high = size_plot.y_range(values, metric, plateau[metric])
         log_axis(figure, row, 'y', (low, high), size_plot.log_ticks(low, high),
                  f"{label.split(' ')[0]} - E, E = {plateau[metric]:.3f}")
         figure.update_xaxes(type='log', range=list(np.log10(size_plot.X_LIMITS)), tickvals=centers,
                             ticktext=size_plot.tick_texts(centers, '<br>'), minor=minor, showticklabels=True,
                             gridcolor='#ececec', row=row, col=1)
-        values = [p[metric] for e in entries for p in e['points']]
         figure.add_annotation(text=f'{sum(v > limits[1] for v in values)} of {len(values)} stops are above the '
                                    f'frame. Double-click to zoom out.', xref=f'{ref(row)[0]} domain',
                               yref=f'{ref(row)[1]} domain', x=0.01, y=0.02, showarrow=False, xanchor='left',
@@ -398,14 +398,15 @@ def compute_figure(entries):
         figure.add_trace(go.Scatter(x=[], y=[], mode='lines+markers', hoverinfo='skip', showlegend=False,
                                     line=dict(color='#111111', width=3), marker=dict(size=9, color='#111111')),
                          row=k // 2 + 1, col=k % 2 + 1)
-    style_compute(figure, cells)
+    style_compute(figure, cells, runs)
     return figure
 
 
-def style_compute(figure, cells):
+def style_compute(figure, cells, runs):
     import plot_timestral_compute as compute_plot
     for k, (metric, measure) in enumerate(cells):
-        label, limits, ticks = compute_plot.METRICS[metric]
+        label, _, ticks = compute_plot.METRICS[metric]
+        limits = compute_plot.y_limits(runs, metric)
         row, col = k // 2 + 1, k % 2 + 1
         figure.update_yaxes(type='log', range=list(np.log10(limits)), tickvals=ticks, title_text=label, row=row, col=col)
         figure.update_xaxes(type='log', title_text=f'compute C = 6 N D, {compute_plot.MEASURES[measure]}',

@@ -43,8 +43,8 @@ def draw_run(axis, run, metric):
 
 
 def note_off_axis(axis, runs, metric, top):
-    """Name the runs above the y limit in an empty corner, with their range, then the legend of the markers under
-    these lines. A folder run with an ablation row shows that row only."""
+    """Name the runs above the y limit in an empty corner, with their range. A folder run with an ablation row shows
+    that row only."""
     labels = {name: run['label'] for name, run in load_details()['runs'].items()}
     def short(name):
         label = labels.get(name) or run_label(name)
@@ -54,14 +54,26 @@ def note_off_axis(axis, runs, metric, top):
     if lines:
         axis.text(0.01, 0.98, 'Above the axis: ' + '\n'.join(lines), transform=axis.transAxes, va='top', fontsize=8,
                   color='#555555')
+
+
+def add_marker_legend(figure, colorbar):
+    """One legend of the markers for both panels, right of the colorbar: no run line goes under it."""
     shapes = [Line2D([], [], marker=MARKERS[k], linestyle='', color='#888888', markeredgecolor='#333333',
                      label=NAMES[k]) for k in MARKERS]
-    axis.legend(handles=shapes, loc='upper left', bbox_to_anchor=(0, 0.97 - 0.034 * len(lines)), frameon=False)
+    colorbar.ax.apply_aspect()  # else the box is the one before the colorbar shrinks to its aspect
+    box = colorbar.ax.get_position()
+    figure.legend(handles=shapes, loc='upper left', bbox_to_anchor=(box.x1 + 0.07, box.y1), frameon=False)
 
 
-def style_panel(axis, metric):
-    label, limits, ticks = METRICS[metric]
-    axis.set(xscale='log', yscale='log', ylim=limits, ylabel=label)
+def y_limits(runs, metric):
+    """The frame of a panel: the top of METRICS, and a bottom a little under the lowest stop."""
+    _, (bottom, top), _ = METRICS[metric]
+    return min(bottom, min(r[metric].min() for r in runs) / 1.01), top
+
+
+def style_panel(axis, runs, metric):
+    label, _, ticks = METRICS[metric]
+    axis.set(xscale='log', yscale='log', ylim=y_limits(runs, metric), ylabel=label)
     axis.yaxis.set_major_locator(FixedLocator(ticks))
     axis.yaxis.set_minor_formatter(NullFormatter())
     axis.set_yticklabels([f'{t:g}' for t in ticks])
@@ -71,7 +83,7 @@ def style_panel(axis, metric):
 def draw_panel(axis, runs, metric):
     points = [draw_run(axis, run, metric) for run in runs][-1]
     axis.autoscale_view()
-    style_panel(axis, metric)
+    style_panel(axis, runs, metric)
     note_off_axis(axis, runs, metric, METRICS[metric][1][1])
     draw_envelopes(axis, runs, metric)
     return points
@@ -115,6 +127,7 @@ def add_step_colorbar(figure, axes, points):
     colorbar = figure.colorbar(points, ax=axes, label='optimizer steps at the stop', pad=0.02, aspect=40)
     colorbar.ax.yaxis.set_minor_locator(NullLocator())
     colorbar.set_ticks(STEP_TICKS, labels=[f'{t / 1000:.0f}k' for t in STEP_TICKS])
+    return colorbar
 
 
 def main():
@@ -127,7 +140,7 @@ def main():
     axes[1].set_xlabel('training samples (steps x batch size)')
     samples = np.concatenate([run['samples'] for run in runs])
     axes[1].set_xlim(samples.min() / 1.25, samples.max() * 1.25)
-    add_step_colorbar(figure, axes, points)
+    add_marker_legend(figure, add_step_colorbar(figure, axes, points))
     law_footnote(figure, runs)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(OUT, bbox_inches='tight')

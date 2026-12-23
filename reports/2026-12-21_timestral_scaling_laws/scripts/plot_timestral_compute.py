@@ -66,8 +66,14 @@ def draw_envelopes(axis, runs, measure, metric, windows):
     return laws
 
 
-def style(axis, measure, metric, laws):
-    label, limits, ticks = METRICS[metric]
+def y_limits(runs, metric):
+    """The frame of a panel: the top of METRICS, and a bottom a little under the lowest stop."""
+    _, (bottom, top), _ = METRICS[metric]
+    return min(bottom, min(r[metric].min() for r in runs) / 1.01), top
+
+
+def style(axis, measure, metric, laws, limits):
+    label, _, ticks = METRICS[metric]
     axis.set(xscale='log', yscale='log', ylim=limits, ylabel=f'{label} (lower is better)',
              xlabel=f'compute C = 6 N D, {MEASURES[measure]}')
     axis.yaxis.set_major_locator(FixedLocator(ticks))
@@ -96,7 +102,8 @@ def main():
     for row, metric in enumerate(METRICS):
         for col, measure in enumerate(MEASURES):
             draw_runs(axes[row, col], runs, measure, metric, windows)
-            style(axes[row, col], measure, metric, draw_envelopes(axes[row, col], runs, measure, metric, windows))
+            laws = draw_envelopes(axes[row, col], runs, measure, metric, windows)
+            style(axes[row, col], measure, metric, laws, y_limits(runs, metric))
     figure.tight_layout()
     figure.savefig(OUT, bbox_inches='tight')
     print(OUT)

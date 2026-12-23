@@ -165,10 +165,17 @@ def build_figure(entries):
     return figure
 
 
+def y_limits(entries, metric):
+    """The frame of a panel: the top of METRICS, and a bottom a little under the lowest stop."""
+    _, (bottom, top), _ = METRICS[metric]
+    return min(bottom, min(p[metric] for e in entries for p in e['points']) / 1.01), top
+
+
 def style_figure(figure, entries):
     samples = [p['samples'] for e in entries for p in e['points']]
     for row, (metric, (label, limits, ticks)) in enumerate(METRICS.items(), start=1):
-        figure.update_yaxes(type='log', range=list(np.log10(limits)), tickvals=ticks, title_text=label,
+        figure.update_yaxes(type='log', range=list(np.log10(y_limits(entries, metric))), tickvals=ticks,
+                            title_text=label,
                             gridcolor='#ececec', row=row, col=1)
         figure.update_xaxes(type='log', range=[np.log10(min(samples) / 1.25), np.log10(max(samples) * 1.25)],
                             gridcolor='#ececec', showticklabels=True, row=row, col=1)
