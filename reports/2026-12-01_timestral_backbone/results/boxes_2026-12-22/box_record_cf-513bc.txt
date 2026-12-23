@@ -20,3 +20,17 @@ driver 580.178.04)
              shapes of the run): 24 passed, 130 deselected.
   23:47-23:49  the head smoke test of row 10 on cf-513av GPU 2 (the 10k save, train_head.py of df669ea0, 20 steps of 256 windows): peak
              25,339 MiB allocated, 26,138 MiB reserved: its heads go to the RTX 5090 queue of the ablation boxes.
+
+2026-12-23 (UTC)
+  06:29:32   the row 10 trainer ended at 80k (exit code 0), 3.02 steps/s median. The 80k pair, the _final pair, the logs in S3.
+  06:31-10:11  the row 10 80k head on this box (the Hub stream, the agent token): 1.10-1.43 steps/s (its GPU use about 46 %: it
+             waits for Hub data). Paused 09:29-09:47 by the GRU guard (no gain for the GRU). Its 3 scores 10:11-11:09.
+  11:09      the row 10 80k stop complete: 0.8123 / 0.5505, 0.8161 / 0.5549, 0.8652 / 0.5896. The S3 check of row 10 COMPLETE.
+  10:3x-11:10  the GRU run (row 6) comes to this box (its Hub test at the start passed at 207 MB/s): code_3f352926 MATCH, the
+             second token (md5 = cf-513be), its run folder with the run.env of cf-513bb, the 50k pair from S3.
+  11:11-11:28  the starts of the GRU from its 50k save (resume_record.txt of row 6): 1 failed (a torch.compile cache of the row
+             10 code in /tmp/torchinductor_root, moved aside), 2 got 429 at once with token 2, 3 with the agent token (from
+             11:17:51): 1.20-1.33 steps/s, 0 lines with 429.
+  12:07      the GRU stalls: the Hub CDN (us.aws.cdn.hf.co/xet-bridge-us) answers 504 to some range reads (a curl test: 2 of 3
+             files read in 1.9 s, one gives 504 after 61 s). The C0 head on cf-513be stalls in the same way. 12:27: a restart of
+             the GRU from its 50k save did not help (part _r7). The order of the orchestrator: wait, no more restart.

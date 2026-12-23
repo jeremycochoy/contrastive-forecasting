@@ -1,0 +1,19 @@
+The resumes of row 6 (GRU) = timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab06_gru (cf#513), 2026-12-23
+
+The first part (start_record.txt): cf-513bb, code 3f352926, the Hub stream with the agent token, from step 0 (2026-12-22 21:17 UTC).
+  1.21 steps/s to step 48,400. Near 09:08 UTC the rate fell at once to 0.55-1.00 steps/s, with no failed Hub read in the log.
+  The checks on cf-513bb (box_record_cf-513bb.txt): the single-core speed is normal, the GPU is normal, but the GPU use and the
+  network stay at 0 for tens of seconds: the trainer waits for Hub data that comes late. 09:51 UTC: stopped by PID (step 50,400).
+The parts after the 50k save (all from the save timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab06_gru_50k.pth, the same code 3f352926 and FLAGS, check_resume_av.py PASS
+  each time. train.py names each part with the next free suffix):
+  _r2  cf-513bb, 09:56-10:18 UTC, the agent token: 0.23-0.67 steps/s, stopped at step 50,460.
+  _r3  cf-513bb, 10:22-11:10 UTC, the second token (md5 checked): 0.38 steps/s at first, 1.21 steps/s at the end. Stopped at step
+       52,600 for the move (the order of the orchestrator of about 10:30 UTC: cf-513bc has a better Hub link).
+  _r4  cf-513bc, 11:11-11:12 UTC: the trainer failed at its first step. A torch.compile cache of the row 10 code (df669ea0) in
+       /tmp/torchinductor_root called the attention op with 11 arguments (3f352926 has 9). The cache was moved aside.
+  _r5  cf-513bc, 11:13-11:16 UTC, the second token: 429 at once (3 jobs on that token). Stopped.
+  _r6  cf-513bc, from 11:17:51 UTC, the agent token (no other user, md5 checked): 1.20-1.33 steps/s, GPU use 100 %, network
+       21-41 MB/s with no pause, 0 lines with 429 to step 51,200. This part goes to 80k.
+The data: each resume starts a new stream position (train.seed_position from the rows of the save). The steps 50,001 to 52,600 of
+  _r2 and _r3 are not in the final run: _r6 trains them again from the 50k save. The losses CSVs of all parts are on elisa and
+  in S3. The end record takes the rows of the newest part from its first step.
