@@ -171,3 +171,15 @@ do not kill its "rsync --server --sender"), cf-513az [f7f73f] (probably). Write 
 - special_box.sh (box side), special_head_ax.sh (elisa side; logs/special_<variant>.log, .done), jobs_ax_v9.sh step 0 (PID see pgrep).
 - 00:1x: my row 4 (EWMA) 40k stop complete on cf-513az: 0.8885/0.6283, 0.8886/0.6289, 0.9259/0.6506 (worse beyond noise at the 3 contexts, GM-MASE +0.10 at 32,768; commit 0887519d).
 - 00:1x: my row 9 (DropKey) 40k stop complete on cf-513az: 0.8010/0.5502, 0.8084/0.5545, 0.8733/0.5964 (within noise at the 3 contexts; commit 65b947b4).
+
+## 00:21 UTC: the SC 80k heads first (the orchestrator, 00:25 UTC); v10; an overlap of 2 dispatchers
+
+- jobs_ax_v10.sh: PRIO_HEADS="SC64:80 SC128b:80" at step 0b (after the specials, before all other jobs). Running: main PID in
+  logs/jobs_ax.pid (96037). STOP A DISPATCHER ONLY BY THAT PID: pgrep -f "^bash jobs_ax_vN.sh$" also matches the HEAD START watcher
+  subshells (same command line); at 00:20 a kill with 3 PIDs failed and v9 ran beside v10 for about 1 min.
+- The overlap: v9 started the C7 80k head on GPU 4 beside the SC64 80k head of v10: stopped by PID after 40 s (box PIDs 585346,
+  585924, 585932, 585933, 585344), its partial files in <C7>/logs/killed_80k_overlap/ on the box, its puller (100667) and watcher
+  (100668) stopped, its claim released. v9 also claimed [BN] 80k (never started): released. The orchestrator was told.
+- busy_now_ax.py: BUSY_INIT from the GPU processes of the box (scores, heads, specials, trainers) and the recent dispatcher lines.
+- GPUs at 00:23: 0 linear15k, 1 [BN] 40k score, 2 C7 40k score, 3 C4 80k head, 4 SC64 80k head, 5 resblock30k, 6 SC128b 80k head,
+  7 C6 80k head. Row 9 ended at 80k (00:19, in S3).
