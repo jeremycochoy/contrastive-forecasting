@@ -221,3 +221,4 @@ do not kill its "rsync --server --sender"), cf-513az [f7f73f] (probably). Write 
   no puller of cf-513ax); (2) send "cf-513ax has no job" to the orchestrator at once; (3) stop the dispatcher (pid file), the record
   loop (STOP_RECORD_LOOP), the credit watch (STOP_CREDIT_WATCH); (4) Tonk: retract the 8 bookings, machine idle; (5) box record end
   lines + commit; (6) final PR comment on #527 («Agent ExperimentRunner ...»: directory, runs, headline numbers) and the same on stdout.
+- 04:45: SPECIAL END resblock30k: 0.7717/0.5315 at 32,768 (15k: 0.7717/0.5336). Both appendix heads done: score files (98 lines), 4 S3 objects, logs; the orchestrator told with all paths. SC64 10k/20k and SC128b 10k heads done (in S3), their scores run.
