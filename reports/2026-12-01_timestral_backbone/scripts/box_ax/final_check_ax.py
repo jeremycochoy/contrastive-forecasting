@@ -74,7 +74,7 @@ for name in sorted(os.listdir(C)):
         why = [] if ok else ["no 80k pair in the S3 record"]
     bad += not ok
     print(f"{'ok' if ok else 'MISSING'} {name.replace(EL, '[EL]')}{': ' + ', '.join(why) if why else ''}")
-procs = subprocess.run(["bash", "-c", "for p in $(pgrep -f 'pull_head_v4.sh|pull_box_v2.sh|special_head_ax.sh|end_copy_ax.sh'); do "
+procs = subprocess.run(["bash", "-c", "for p in $(pgrep -f '[p]ull_head_v4.sh|[p]ull_box_v2.sh|[s]pecial_head_ax.sh|[e]nd_copy_ax.sh'); do "
                         "tr '\\0' '\\n' < /proc/$p/environ 2> /dev/null | grep -q '^LABEL=cf-513ax$' && echo $p; "
                         "[ \"$(readlink /proc/$p/cwd)\" = /home/jupyter/cf_runs/cf-513/runner/box_ax ] && echo $p; done | sort -u"],
                        capture_output=True, text=True).stdout.split()

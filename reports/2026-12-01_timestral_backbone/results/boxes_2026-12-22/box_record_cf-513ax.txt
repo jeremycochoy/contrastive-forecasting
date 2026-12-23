@@ -46,3 +46,19 @@ The first 600 steps (first_steps.py: the rate from step ~115 to step 600; the da
   8    --conv-kernel 0       5    2.919    3 %        21,352    21:18
   9    --dropkey 0.1         6    2.080    2 %        24,434    00:14 (2026-12-23)
   11   --ema-tau 0           7    2.845    3 %        23,734    21:28
+
+The end (2026-12-22 21:08 to 2026-12-23 07:40, UTC)
+  21:08-21:27  the trainers of rows 0, 1, 2, 3, 4, 8 and 11 ended at 80k (00:19 row 9). Each run is complete in S3: every 5k save,
+             the optimizer files of 10k, 20k, 40k and 80k, and the 2 _final files.
+  21:09-07:38  the GPUs took heads and their 3 scores from the shared queue, and 2 heads of the user for the "Forecast heads"
+             appendix. cf-513ax scored 27 stops: 40k of rows 2, 8, 17, 18, C6, C7, C0 and [BN]; 80k of C4, C6 and [BN]; 20k of rows
+             1, 2, 3, 17 and C5; [SC64] 10k to 80k; [SC128b] 10k to 80k; L9 (9+9 layers) 10k.
+  00:08-04:45  the appendix heads on the frozen 80k save of [E+Lrep] (score at the context 32,768): resblock, 30,000 steps:
+             0.7717 / 0.5315; linear, 15,000 steps, 86,352 parameters: 0.9791 / 0.6811 (the 15k resblock head: 0.7717 / 0.5336).
+  00:20      for about 1 min two dispatchers ran (pgrep also matched the watcher subshells, so the kill of the old one failed). The
+             old one started the C7 80k head beside the [SC64] 80k head on GPU 4. Stopped after 40 s, its claim released; the first
+             try of the [SC64] 80k head ran out of memory, its second try passed. From then on: the dispatcher PID in a pid file.
+  06:11      the L9 20k head stopped by PID and its claim released (the order of the orchestrator: no 8-GPU box stays up for 1 head).
+  07:39      the final check PASS (logs_cf-513ax/cf-513ax_final_check.log): each job of cf-513ax in S3 and on elisa, no puller left.
+  07:40      "cf-513ax has no job" to the orchestrator. The orchestrator destroyed the box (vast 67321908) at about 07:4x.
+  The cost: about 19.3 h at 5.1214 USD/h, about 99 USD, plus the download of 925 GB.
