@@ -93,3 +93,4 @@
 2026-12-23T23:28:17Z pull: poll: 48 .pth files on elisa, 48 in S3
 2026-12-23T23:28:23Z pull: poll: 48 .pth files on elisa, 48 in S3
 2026-12-23T23:28:27Z pull: EVENT PULL END: 215 files on elisa, 2 mismatch; 48 .pth files on elisa, 48 in S3
+2026-12-23T23:31:46Z pull: the 2 mismatches of PULL END were logs/gpu0.job and logs/gpu1.job: stale elisa copies of the state files of jobs_box.sh (the box renames them to gpu<g>.last at the end of each job). Removed on elisa. The new check (CHECK_ONLY=1 pull.sh, 23:28:54Z): 213 files on elisa, 0 mismatch (md5_check.txt).

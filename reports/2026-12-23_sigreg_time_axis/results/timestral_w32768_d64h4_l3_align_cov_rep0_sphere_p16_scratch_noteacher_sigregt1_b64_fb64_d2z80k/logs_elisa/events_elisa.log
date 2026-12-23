@@ -49,3 +49,4 @@
 2026-12-23T23:07:31Z COPY heads/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregt1_b64_fb64_d2z80k_60k_resblock_final.pth: elisa md5 = box md5 (c1ea218e4e47cd4ee6810615186c999e); S3 size and ETag = elisa
 2026-12-23T23:07:47Z COPY heads/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregt1_b64_fb64_d2z80k_60k_resblock_final_optimizer.pth: elisa md5 = box md5 (e2463cca652708350bce67043387b282); S3 size and ETag = elisa
 2026-12-23T23:28:27Z PULL END: 215 files on elisa, 2 mismatch; 48 .pth files on elisa, 48 in S3
+2026-12-23T23:31:46Z the 2 mismatches of PULL END were logs/gpu0.job and logs/gpu1.job: stale elisa copies of the state files of jobs_box.sh (the box renames them to gpu<g>.last at the end of each job). Removed on elisa. The new check (CHECK_ONLY=1 pull.sh, 23:28:54Z): 213 files on elisa, 0 mismatch (md5_check.txt).
