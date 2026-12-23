@@ -40,3 +40,9 @@ driver 580.178.04)
              29 %), with token 2 it gave 429 to the [L9] trainer and stalled (restart at 16:07, then 16:33 with the agent token: the
              GRU then stalled, GPU use 0 %). 16:41: the head paused (SIGSTOP). At the end of the [L9] trainer (near 20:15) it starts
              again from step 0 with token 2 alone (at_l9_end_av.sh). The tries are in heads/aside_40k_* on the box.
+  19:03-20:25  the queue score of [L9] 20k (code df669ea0, the 3 labels): STOP COMPLETE at 20:25:19 (0.8061 / 0.5482, 0.8118 /
+             0.5520, 0.8693 / 0.5888). Its score folders in S3 (15 files, ETag = md5).
+  20:2x      the plan of the orchestrator of 20:22 UTC: the [F+Lrep] 40k head goes to cf-513bj (a local copy, from step 0). The
+             paused head on this box stopped (by PID) and its claims were released. The logs of the run folders went to elisa
+             (<run>/box_files_cf-513bc/). The Tonk records were retracted.
+  20:39:42   the orchestrator destroyed the box (spent 32.00 USD).

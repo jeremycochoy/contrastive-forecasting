@@ -22,3 +22,7 @@ cf-513bd GPU booking did:key:z6MkCu9KgxfmCTE1qdGPB2f7W4ftRMA3GxJKw3Pp6WXC8qy6
 cf-513bg GPU booking did:key:z6MkCSWbR4A5QKRoznGVTJqMuAfM5oCXxdLaMss2K7daPpWS (the [F] 40k scores and the copy, then heads)
 cf-513bh GPU booking did:key:z6MkLMh7c4e99YVP5yxqfBnJmgkduLh5uocwFHpKbQvZ8si (blue seed 3, then scores)
 cf-513bi GPU booking did:key:z6MkBJo3MAB795eKDLeByQvm3qsMvedoXgdT8grTgMbJTMdB (the GRU from 60k, then its 80k head)
+2026-12-23T20:26:31Z Tonk: cf-513bc retracted (the machine did:key:z6MkAtHS... and the GPU booking did:key:z6Mk9Xfy...): the box has no job
+machine cf-513bj: did:key:z6MkHNWn5gPpw3kKxxvmhu9TLmQE9AQWy64GJSLm54VTbSqy (asserted by this runner, the order of the orchestrator of 20:24 UTC)
+cf-513bj GPU 0: did:key:z6Mk8BQWCTs6PkLvmhvp4jBsX7WHdsCAuc9Z6SQEpXft1xqw (61,870 MiB, booked, the GRU 80k head)
+cf-513bj GPU 1: did:key:z6MkD4EEtR41toiAYAQrZ9VjqjApiGA8Sf3Ab5tHL9cwjKfF (34,295 MiB, booked, the [F+Lrep] 40k head)

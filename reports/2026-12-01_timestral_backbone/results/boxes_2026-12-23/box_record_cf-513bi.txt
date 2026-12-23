@@ -11,3 +11,7 @@ Threadripper PRO 9955WX, 754 GB RAM, Oklahoma)
              (the [F+Lrep] 40k head on cf-513bc read with the agent token too: it was restarted with anonymous reads at 15:25).
   15:37      the first steps: 1.215 steps/s, GPU use 99.0 %. The same rate as on cf-513bc: the faster CPU core does not help, so the
              GPU limits this GRU model. 80k near 19:55. Then its 80k head (62 GB: a 96 GB GPU) and its 32,768 score on this box.
+  20:03      the GRU reached 80k (part _r8). The 80k pair and the 2 _final files in S3 at 20:06:11.
+  20:06      the GRU 80k head (code 3f352926, the Hub stream, the agent token): 0.80 steps/s, GPU use 35 %. On cf-513av, with a local
+             copy, the GRU heads ran at 1.98 steps/s (GPU use 87 %). The end of this head is near 01:15 UTC. It runs as the
+             fallback of the GRU 80k head on cf-513bj.

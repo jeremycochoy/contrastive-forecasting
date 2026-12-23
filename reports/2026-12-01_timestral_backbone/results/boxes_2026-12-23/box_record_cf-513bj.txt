@@ -1,0 +1,23 @@
+cf#513, 2026-12-23 (UTC): the head box of the GRU 80k head (row 6) and the [F+Lrep] 40k head, run by the runner of cf-513av
+(scripts/box_av/).
+
+cf-513bj (vast 67598362, 2x RTX PRO 6000 Blackwell Workstation Edition, 97,887 MiB each, disk 1.2 TB, Threadripper 9970X with
+64 cores and no CPU quota, 251 GB RAM, Virginia, 2.9861 USD/h with the disk)
+  The orchestrator rented it near 20:24 UTC (its plan of 20:22 UTC: a local copy, then the 2 heads from step 0, then their scores
+  on this box and in the queue).
+  20:30-20:31  first_steps_box_v2.sh: the agent token file. The Hub gate FAIL: 42.4 MB/s (16 range reads with the token). The heads
+             read the local copy, thus the gate does not stop the plan.
+  20:31      the anonymous local copy (copy_gift_anon.sh, Xet, 8 workers): 161 MB/s in the first minute, 159 MB/s in the mean at
+             20:42 (129 GB). The end near 22:06.
+  20:31-20:43  setup_bj.sh (gcc, the GIFT-Eval seed, setup_base_box.sh). prep_bj.sh: code_3f352926 and code_1bf9dba2 MATCH, the 2 run
+             folders (md5 = elisa, HEAD_FLAGS with --data-root /workspace/gift, no HEAD_LOOKAHEAD), the save pairs from S3.
+  20:55-21:08  the copy slowed to 65-92 MB/s, then went back to about 137 MB/s. A copy from cf-513bg is of no use: one SSH stream
+             from bg to bj gave about 0.8 MB/s (a test of 30 s). The temporary key was removed from both boxes.
+  21:09      a second anonymous download (copy_gift_part2.sh: plain HTTP, 16 workers) for the last 75 empty folders of the sorted
+             list (about 258 GB). The 2 downloads share the locks and the metadata of the folder. Together: 166-172 MB/s.
+  go_bj2.sh (the orders of the orchestrator of 20:42 and 20:5x UTC: no GPU waits, the seed 3 80k head as soon as its pair is in
+  S3): at READY_cf-513bj, the claims of the GRU 80k head move from cf-513bi to this box, then jobs_box4.sh (heads, and only the
+  scores of PRIORITY): the GRU 80k head (GPU 0), the [F+Lrep] 40k head (GPU 1), GRU 80k ts, the seed 3 80k and 20k heads, the 3
+  [F+Lrep] 40k scores, the seed 3 40k head, and last the seed 3 10k head (cf-513bg takes it after the [L9] 130k head). q_free.sh
+  starts a queue runner on each GPU when the dispatcher has no more job for it. At the HEAD START of the GRU head (1.5 steps/s or
+  more), the head on cf-513bi stops.

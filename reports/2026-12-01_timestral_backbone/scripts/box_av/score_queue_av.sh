@@ -8,10 +8,14 @@
 # optimizer file from S3 (ETag = md5), heads/<k>k.done, the stop puller (pull_head_v4.sh: the scores to elisa with the 97-row check,
 # then STOP COMPLETE), then score_one.sh for each label in turn on GPU 0 (a label is skipped when elisa has its 97 rows).
 #   WAIT_RUN=<run> setsid -f nohup bash score_queue_av.sh <be|bh|bg> >> logs/score_queue_<x>.log 2>&1 < /dev/null
+# 2026-12-23 21:0x UTC (the order of the orchestrator of 20:5x UTC: the scores go to the queue on cf-513be and on the free GPUs): the box
+# cf-513bj, QGPU=<g> (the GPU of the scores, default 0), QSKIP=<regex> (the runs that this box skips, for example _ab06_gru on an RTX
+# 5090: the GRU scores need more memory), a lock for each box around the setup of an item (2 runners on one box: one code copy and one
+# seed at a time), and the puller log with the labels of the item.
 set -uo pipefail
 X=${1:?}; CF=/home/jupyter/cf_runs/cf-513; W=$CF/runner/box_av; L=$W/logs; H=/workspace/cf513; PY=/home/jupyter/rnd/.venv/bin/python3
 case $X in
-  be) B=root@204.244.133.155; P=33917;; bh) B=root@70.69.196.44; P=17065;; bg) B=root@72.19.63.172; P=50255;; bc) B=root@31.13.216.156; P=41568;;
+  be) B=root@204.244.133.155; P=33917;; bh) B=root@70.69.196.44; P=17065;; bg) B=root@72.19.63.172; P=50255;; bc) B=root@31.13.216.156; P=41568;; bj) B=root@76.100.228.184; P=23352;;
   *) echo "be, bh or bg"; exit 2;;
 esac
 LABEL=cf-513$X; Q=$L/score_queue.txt; LABELS="ts ts_c8192 ts_c1024"
@@ -47,6 +51,7 @@ while :; do
   item=""; left=0
   while read -r run k sha labs; do
     [ -n "$run" ] || continue
+    [ -n "${QSKIP:-}" ] && [[ $run =~ $QSKIP ]] && continue
     cl="$L/claims/scoreq_${run}_${k}k${labs:+_${labs//,/_}}"; [ -d "$cl" ] && continue
     left=$((left + 1))
     keys=$(head_keys "$run" "$k"); [ -n "$keys" ] || continue
@@ -59,6 +64,7 @@ while :; do
   fi
   read -r run k sha labs <<< "$item"; R=$H/$run; D=$CF/box_train/$run; ITEM_LABELS=${labs:+${labs//,/ }}; ITEM_LABELS=${ITEM_LABELS:-$LABELS}
   log "item: $run ${k}k (score code $sha)"
+  exec 9> "$L/claims/setup_$X.lock"; flock 9
   if [ "$(xa "[ -d $H/code_$sha ] && echo yes")" != yes ]; then
     BOX=$B PORT=$P SHA8=$sha timeout 1800 bash "$W/copy_code_tar_av.sh" >> "$L/code_${sha}_$LABEL.log" 2>&1
     tail -n 1 "$L/code_${sha}_$LABEL.log" | grep -q MATCH || { ev "SCORE QUEUE PROBLEM $LABEL: no code $sha"; exit 2; }
@@ -95,12 +101,13 @@ PYEOF
   [ "$ok" = 2 ] || { ev "SCORE QUEUE PROBLEM $LABEL: the head files of $run ${k}k from S3 ($ok of 2 with ETag = md5)"; exit 2; }
   hfin=$(head -n 1 <<< "$keys"); hfin=${hfin##*/}
   xa "[ -s $R/heads/${k}k.done ] || printf 'save %s\nhead %s\n' $R/checkpoints/$save.pth $R/heads/checkpoints/$hfin > $R/heads/${k}k.done"
+  flock -u 9
   (cd "$W" && BOX=$B PORT=$P RUN=$run LABEL=$LABEL SHA=$sha LABELS="$ITEM_LABELS" SLEEP=240 EVENTS=$L/events.log \
-    setsid -f nohup bash pull_head_v4.sh "$k" >> "$L/pull_head_${run}_${k}k_$X.log" 2>&1 < /dev/null)
-  ev "SCORE QUEUE START $LABEL: $run ${k}k (code $sha), the 3 scores on GPU 0"
+    setsid -f nohup bash pull_head_v4.sh "$k" >> "$L/pull_head_${run}_${k}k_$X${labs:+_${labs//,/_}}.log" 2>&1 < /dev/null)
+  ev "SCORE QUEUE START $LABEL: $run ${k}k (code $sha), the scores $ITEM_LABELS on GPU ${QGPU:-0}"
   for c in $ITEM_LABELS; do
     on_elisa "$run" "$k" "$c" "$sha" && { log "$run ${k}k $c: on elisa before: skip"; continue; }
-    xa "rm -f $R/eval/${k}k/${c}_$sha/end; cd $R && CUDA_VISIBLE_DEVICES=0 CUDA_DEVICE_ORDER=PCI_BUS_ID setsid -f nohup bash score_one.sh $k $c >> logs/score_loop.log 2>&1 < /dev/null"
+    xa "rm -f $R/eval/${k}k/${c}_$sha/end; cd $R && CUDA_VISIBLE_DEVICES=${QGPU:-0} CUDA_DEVICE_ORDER=PCI_BUS_ID setsid -f nohup bash score_one.sh $k $c >> logs/score_loop.log 2>&1 < /dev/null"
     log "$run ${k}k $c: started"
     until e=$(xa "cat $R/eval/${k}k/${c}_$sha/end 2> /dev/null"); [ -n "$e" ]; do sleep 60; done
     log "$run ${k}k $c: $e"
