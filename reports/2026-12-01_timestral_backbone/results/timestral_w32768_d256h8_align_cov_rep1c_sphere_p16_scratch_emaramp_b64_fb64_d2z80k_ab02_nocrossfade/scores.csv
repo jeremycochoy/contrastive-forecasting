@@ -5,3 +5,6 @@ timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z8
 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab02_nocrossfade,40,ts,f2c21236,0.8098,0.5539,97,0.8025,0.594,0.8192,0.5176,0.8196,0.4935
 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab02_nocrossfade,40,ts_c8192,f2c21236,0.8173,0.5591,97,0.8023,0.5935,0.8326,0.5259,0.842,0.5082
 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab02_nocrossfade,40,ts_c1024,f2c21236,0.869,0.5969,97,0.8181,0.6078,0.9325,0.5944,0.9484,0.5716
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab02_nocrossfade,80,ts,f2c21236,0.7863,0.5419,97,0.7874,0.5828,0.7781,0.4969,0.7917,0.4883
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab02_nocrossfade,80,ts_c8192,f2c21236,0.7936,0.5472,97,0.7869,0.5826,0.7937,0.5073,0.8112,0.5009
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab02_nocrossfade,80,ts_c1024,f2c21236,0.8559,0.5863,97,0.8076,0.5975,0.9178,0.5841,0.9293,0.5599
