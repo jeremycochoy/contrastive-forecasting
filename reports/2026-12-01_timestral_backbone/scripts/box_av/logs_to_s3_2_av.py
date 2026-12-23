@@ -7,7 +7,7 @@ logs_to_s3_aq.py: logs_to_s3_ap.py for cf-513aq (the fb32 run). Changes for cf-5
 (s3://model.artifacts/manual/cf_runs/cf-513/<run>/logs/): <run>_losses.csv, train.log, supervise.log and stop_at.log. The box
 sends each file in one PUT (a presigned URL on the input of curl, never on a command line or in a log), so the S3 ETag is the
 md5 of the file: the script checks it against the md5 of the box file. A key that holds an object with that md5 stays.
-    python3 logs_to_s3_2_av.py <cf-513av|cf-513bb|cf-513bc> <run> [<run> ...]
+    python3 logs_to_s3_2_av.py <cf-513av|cf-513bb|cf-513bc|cf-513bd|cf-513be> <run> [<run> ...]
 logs_to_s3_2_av.py (2026-12-22): the box from the first argument, and supervise_r1.log (the first part of a resumed run) when it exists.
 """
 import re
@@ -20,7 +20,8 @@ import boto3  # noqa: E402
 import s3_box_copy as S  # noqa: E402
 
 BOXES = {"cf-513av": ("root@70.78.140.110", "37502"), "cf-513bb": ("root@70.69.196.44", "35977"),
-         "cf-513bc": ("root@31.13.216.156", "41568")}
+         "cf-513bc": ("root@31.13.216.156", "41568"), "cf-513bd": ("root@66.109.25.92", "61153"),
+         "cf-513be": ("root@204.244.133.155", "33917")}
 H = "/workspace/cf513"
 
 
