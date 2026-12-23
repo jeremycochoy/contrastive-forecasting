@@ -171,10 +171,12 @@ def rep_loss(h, teacher, pad, tau=1.0, negatives=NEGATIVES, positive="pair"):
     return masked_mean(denom - log_pos, ~pad_x)
 
 
-def align_loss(f, teacher, pad):
-    """L_align of one depth: f [B, L, C, H] against the teacher h of the next patch."""
+def align_loss(f, teacher, pad, stop_gradient=True):
+    """L_align of one depth: f [B, L, C, H] against the teacher h of the next patch. ``stop_gradient`` False (train.py
+    --teacher none): ``teacher`` is the student h, and the gradient also goes into it."""
     f, target = F.normalize(f, p=2, dim=-1), F.normalize(teacher, p=2, dim=-1)
-    return masked_mean(2.0 - 2.0 * cos(f[:, :-1], target[:, 1:].detach()), ~pad[:, :-1])
+    target = target[:, 1:].detach() if stop_gradient else target[:, 1:]
+    return masked_mean(2.0 - 2.0 * cos(f[:, :-1], target), ~pad[:, :-1])
 
 
 def anchor_masks(pad, no_forecast=None, depth=0):
@@ -328,14 +330,36 @@ def positive_parts(f, h, teacher, pad, tau, no_forecast=None, rep_pair=True):
         return {**parts, "gap_forecast": masked_mean(gaps[0], keep), "gap_latent": masked_mean(gaps[1], keep)}
 
 
-def sigreg(z, pad, M=1024, knots=17, chunk=2048):
-    """SIGReg of the real latents z [B, T, C, K] at the scale 1 / sqrt(K): the distance of the
-    characteristic function of M random projections to that of N(0, 1/K). The fused kernel
-    (kernels.ecf) reads all the latents, with the weight 0 for the padding: thus no step waits for
-    the count of the real latents."""
-    K = z.shape[-1]
+def projections(z, M=1024):
+    """[M, K]: M random directions of the norm 1 for the latents z [..., K], the projections of SIGReg. One draw of the
+    generator of the device of z."""
+    return F.normalize(torch.randn(M, z.shape[-1], device=z.device, dtype=z.dtype), p=2, dim=-1)
+
+
+def ecf_knots(K, knots, like):
+    """(sigma2, step, omega) of SIGReg at the scale 1 / sqrt(K): the variance 1 / K of the target N(0, 1/K), the
+    distance of 2 knots, and the knots [knots] from -6 / sqrt(sigma2) to 6 / sqrt(sigma2), in the dtype of ``like``."""
     sigma2 = 1.0 / K
     W = 6.0 / math.sqrt(sigma2)
+    return sigma2, 2.0 * W / (knots - 1), torch.linspace(-W, W, knots, device=like.device, dtype=like.dtype)
+
+
+def ecf_distance(phi_re, phi_im, sigma2, omega, step):
+    """[...]: the distance of each characteristic function (phi_re, phi_im) [..., knots] at the knots ``omega`` to that
+    of N(0, sigma2): the integral of the squared difference, with the trapezoid weights of the distance ``step``."""
+    integrand = (phi_re - torch.exp(-0.5 * sigma2 * omega.pow(2))).pow(2) + phi_im.pow(2)
+    knots = omega.shape[0]
+    knot = torch.arange(knots, device=omega.device)   # the trapezoid weights, with no copy from the CPU
+    trap = torch.where((knot == 0) | (knot == knots - 1), omega.new_full((), 0.5 * step), omega.new_full((), step))
+    return (integrand * trap).sum(dim=-1)
+
+
+def sigreg(z, pad, M=1024, knots=17, chunk=2048, a=None):
+    """SIGReg of the real latents z [B, T, C, K] at the scale 1 / sqrt(K): the distance of the
+    characteristic function of M random projections to that of N(0, 1/K). ``a`` [M, K]: the
+    projections (None: a new draw of ``projections``). The fused kernel (kernels.ecf) reads all the
+    latents, with the weight 0 for the padding: thus no step waits for the count of the real latents."""
+    K = z.shape[-1]
     keep = (~pad).reshape(-1) if fused(z) else None
     if keep is None:
         z = ((1.0 / math.sqrt(K)) * z[~pad]).reshape(-1, K)
@@ -343,27 +367,65 @@ def sigreg(z, pad, M=1024, knots=17, chunk=2048):
     else:
         z = (1.0 / math.sqrt(K)) * z.reshape(-1, K)
         N = keep.sum()
-    a = F.normalize(torch.randn(M, K, device=z.device, dtype=z.dtype), p=2, dim=-1)
+    a = projections(z, M) if a is None else a
     s = a @ z.t()
-    h = 2.0 * W / (knots - 1)                     # the distance of 2 knots
-    omega = torch.linspace(-W, W, knots, device=z.device, dtype=z.dtype)
+    sigma2, h, omega = ecf_knots(K, knots, z)     # h: the distance of 2 knots
 
     def phi(s_chunk, omega):
         ws = s_chunk.unsqueeze(-1) * omega
         return torch.cos(ws).sum(dim=1), torch.sin(ws).sum(dim=1)
 
     if keep is None:
-        phi_re, phi_im = z.new_zeros(M, knots), z.new_zeros(M, knots)
+        phi_re, phi_im = z.new_zeros(a.shape[0], knots), z.new_zeros(a.shape[0], knots)
         for start in range(0, N, chunk):
             re, im = checkpoint(phi, s[:, start:start + chunk], omega, use_reentrant=False)
             phi_re, phi_im = phi_re + re, phi_im + im
     else:
         phi_re, phi_im = kernels.ecf(s, h, knots, keep)
-    phi_re, phi_im = phi_re / N, phi_im / N
-    integrand = (phi_re - torch.exp(-0.5 * sigma2 * omega.pow(2))).pow(2) + phi_im.pow(2)
-    knot = torch.arange(knots, device=z.device)   # the trapezoid weights, with no copy from the CPU
-    trap = torch.where((knot == 0) | (knot == knots - 1), z.new_full((), 0.5 * h), z.new_full((), h))
-    return (integrand * trap).sum(dim=-1).mean()
+    return ecf_distance(phi_re / N, phi_im / N, sigma2, omega, h).mean()
+
+
+def time_sums(s, keep, omega, chunk=2048):
+    """(the sums of cos(s w) and of sin(s w) over the kept times of each row), each [R, M, knots]: s [R, M, T], keep
+    [R, T] and the knots w (``omega``). The times run in chunks of about ``chunk`` latents of all the rows, each under a
+    gradient checkpoint: the [R, M, T, knots] tensor never exists."""
+    R, M, T = s.shape
+    weight = keep.to(s.dtype)
+    re, im = s.new_zeros(R, M, omega.shape[0]), s.new_zeros(R, M, omega.shape[0])
+
+    def phi(s_chunk, w_chunk, omega):
+        ws = s_chunk.unsqueeze(-1) * omega                  # [R, M, times, knots]
+        w = w_chunk[:, None, :, None]                         # 1 for a real latent, 0 for the padding
+        return (torch.cos(ws) * w).sum(dim=2), (torch.sin(ws) * w).sum(dim=2)
+
+    span = max(1, chunk // R)
+    for start in range(0, T, span):
+        c_re, c_im = checkpoint(phi, s[:, :, start:start + span], weight[:, start:start + span], omega,
+                                use_reentrant=False)
+        re, im = re + c_re, im + c_im
+    return re, im
+
+
+def sigreg_time(z, pad, M=1024, knots=17, chunk=2048, a=None):
+    """SIGReg on the time axis (train.py --sigreg-t): for each row and channel (b, c), the statistic of sigreg over its
+    real latents z[b, :, c] [T, K]. The term is the mean of the statistics over the rows and the channels with 2 real
+    latents or more. A row with less has no term. All the rows read the projections ``a`` [M, K] (None: a new draw).
+    The fused kernel (kernels.ecf) runs one call for each row. The torch code sums the times in chunks (time_sums).
+    No step waits for the count of the real latents."""
+    B, T, C, K = z.shape
+    keep = ~pad.permute(0, 2, 1).reshape(B * C, T)                     # [R, T]: the real latents of each row
+    rows = z.permute(0, 2, 1, 3).reshape(B * C, T, K).masked_fill(~keep[..., None], 0.0)   # a padded NaN reads 0
+    a = projections(z, M) if a is None else a
+    s = torch.matmul(a, ((1.0 / math.sqrt(K)) * rows).transpose(1, 2))    # [R, M, T]
+    sigma2, step, omega = ecf_knots(K, knots, z)
+    if fused(z):
+        sums = [kernels.ecf(s_r, step, knots, keep_r) for s_r, keep_r in zip(s, keep)]
+        phi_re, phi_im = (torch.stack(part) for part in zip(*sums))
+    else:
+        phi_re, phi_im = time_sums(s, keep, omega, chunk)
+    count = keep.sum(dim=1).to(z.dtype)
+    n = count.clamp(min=1.0).view(-1, 1, 1)
+    return masked_mean(ecf_distance(phi_re / n, phi_im / n, sigma2, omega, step).mean(dim=-1), count >= 2)
 
 
 QUANTILES = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)

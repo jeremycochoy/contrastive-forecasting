@@ -4,10 +4,12 @@
     python3 train.py --mix paper              # dark green, the model of the paper
     python3 train.py --loss contrastive       # the single contrastive loss, tau = 0.3
     python3 train.py --loss values            # the Moirai-style value-space baseline
+    python3 train.py --teacher none --rep-weight 0 --sigreg-t 1   # no teacher, SIGReg on the time axis
 
 Each step: a batch of real and synthetic windows, the forward of the student and of the EMA
-teacher, the loss, one AdamW step, the EMA update. The losses CSV, the numbered saves and the
-resume make a run of 166,000 steps on a rented box safe.
+teacher, the loss, one AdamW step, the EMA update. With --teacher none, the loss reads the
+student only, and the step has no teacher. The losses CSV, the numbered saves and the resume
+make a run of 166,000 steps on a rented box safe.
 """
 import argparse
 import csv
@@ -60,22 +62,22 @@ PATCH = 16                  # the values of a patch: the default of --patch
 HORIZONS = 4                # our forecaster: the patches ahead that the loss forecasts
 # The recipe of each loss. A flag on the command line wins over the value of the recipe. These
 # values are not flags: the precision of the attention, the feed-forward net and the convolution,
-# muP, the EMA teacher and the gradient clip (0: none). tau: the temperature of the contrastive
-# fraction and of L_rep (--tau). values: the
-# Moirai-style baseline of the paper, with 5 patch sizes and their value heads. It reads none of the
-# flags of LATENT_FLAGS.
+# muP and the gradient clip (0: none). teacher: the target of the latent losses (--teacher), ema
+# (the EMA teacher). tau: the temperature of the contrastive fraction and of L_rep (--tau).
+# values: the Moirai-style baseline of the paper, with 5 patch sizes and their value heads. It has
+# no teacher, and it reads none of the flags of LATENT_FLAGS.
 _OURS = dict(width=320, encoder_layers=6, forecaster_layers=6, schedule="constant", latent_sphere="true",
-             ema_tau=0.99995, ema_schedule="ramp", sigreg_e=1.0, sigreg_h=1.0, negatives=L.NEGATIVES,
-             horizon_weights="equal", precision="bf16", mup=True, teacher=True, grad_clip=0.0)
+             ema_tau=0.99995, ema_schedule="ramp", sigreg_e=1.0, sigreg_h=1.0, sigreg_t=0.0, negatives=L.NEGATIVES,
+             horizon_weights="equal", precision="bf16", mup=True, teacher="ema", grad_clip=0.0)
 LOSSES = {
     "align": dict(_OURS, align_weight=10.0, rep_weight=0.1, tau=1.0),
     "contrastive": dict(_OURS, align_weight=0.0, tau=0.3, contrastive_weight=POOLED_WEIGHT, representation_pair="true",
                         forecast_negatives="forecasts-rows"),
     "values": dict(width=384, encoder_layers=3, forecaster_layers=3, schedule="cosine",
-                   latent_sphere="false", precision="fp32", mup=False, teacher=False, grad_clip=1.0),
+                   latent_sphere="false", precision="fp32", mup=False, grad_clip=1.0),
 }
-LATENT_FLAGS = ("ema_tau", "ema_schedule", "sigreg_e", "sigreg_h", "negatives", "horizon_weights", "align_weight",
-                "rep_weight", "contrastive_weight", "tau")
+LATENT_FLAGS = ("teacher", "ema_tau", "ema_schedule", "sigreg_e", "sigreg_h", "sigreg_t", "negatives",
+                "horizon_weights", "align_weight", "rep_weight", "contrastive_weight", "tau")
 # The flags that give the rate of each step (lr_at). Each save records them, and check_resume reads them.
 RATE_FLAGS = ("schedule", "steps", "lr", "warmup")
 # The arguments of the model (M.config_of) that do not have the name of their flag.
@@ -158,6 +160,10 @@ def parse_args(argv=None):
                    help=f"--mup true: the factor of the init of the output weights of the last layer of each stack "
                         f"({MUP['init_output']}: 0 at init). 1: the init of no muP. With --mup-base-width and "
                         "--mup-base-layers at the shape of the model and both factors at 1, muP changes nothing")
+    p.add_argument("--teacher", choices=("ema", "none"),
+                   help="the target of the latent losses. ema (the default): the EMA teacher, with a stop-gradient. "
+                        "none: no teacher. L_align reads the student h of the same forward, with its gradient. none "
+                        "needs --loss align and --rep-weight 0, and it refuses --ema-tau and --ema-schedule")
     p.add_argument("--ema-tau", type=float,
                    help="the EMA momentum (0.99995). 0: the teacher copies the student")
     p.add_argument("--ema-schedule", choices=("ramp", "constant"),
@@ -165,6 +171,10 @@ def parse_args(argv=None):
                         "constant: --ema-tau at each step")
     p.add_argument("--sigreg-e", type=float, help="the weight of SIGReg on e (1)")
     p.add_argument("--sigreg-h", type=float, help="the weight of SIGReg on h (1)")
+    p.add_argument("--sigreg-t", type=float,
+                   help="the weight of SIGReg of h on the time axis (0: off). Each row and channel gives one statistic "
+                        "of SIGReg over its real latents, and the term is their mean over the rows with 2 real latents "
+                        "or more. It reads the projections of SIGReg on h. The losses CSV logs sigreg_t")
     p.add_argument("--contrastive-weight", type=float,
                    help="--loss contrastive --query-tokens: the weight of the pooled contrastive term "
                         f"({POOLED_WEIGHT:g}, the weight of the 4 horizons of our forecaster)")
@@ -255,11 +265,13 @@ def parse_args(argv=None):
         p.error(f"--patch {a.patch} needs --arch timestral")
     if a.window % a.patch or a.window < 2 * a.patch:
         p.error(f"--window: a multiple of {a.patch} values (--patch), with 2 patches or more")
+    ema_flags = [f"--{k.replace('_', '-')}" for k in ("ema_tau", "ema_schedule") if getattr(a, k) is not None]
     for preset in (ARCHS[a.arch], LOSSES[a.loss], MIXES[a.mix], DEFAULTS, {f"mup_{k}": v for k, v in MUP.items()},
                    dict(horizons=HORIZONS, forecast_block=max(1, a.window // a.patch // FORECAST_PART))):
         for k, v in preset.items():
             if getattr(a, k, None) is None:
                 setattr(a, k, v)
+    check_teacher(p, a, ema_flags)
     check_arch(p, a, given)
     check_query_tokens(p, a, given, horizon_flags)
     # The rules of the values that are not observed (M.MISSING_RULES): those of Timestral for a new run of the
@@ -297,6 +309,19 @@ def parse_args(argv=None):
     if len(set(blocks)) < len(blocks):
         p.error("--save-at: 2 steps in one block of 1,000 steps write one file")
     return a
+
+
+def check_teacher(p, a, ema_flags):
+    """Stop on --teacher none with a flag of the EMA teacher (``ema_flags``: --ema-tau and --ema-schedule of the
+    command), and with a term that reads a teacher key: --loss contrastive, --loss values and L_rep."""
+    if a.teacher != "none":
+        return
+    refused = ema_flags + ([f"--loss {a.loss}"] if a.loss != "align" else [])
+    if a.loss == "align" and a.rep_weight:
+        refused.append(f"L_rep (--rep-weight {a.rep_weight:g})")
+    if refused:
+        p.error(f"--teacher none refuses {', '.join(refused)}: it has no EMA teacher, and its loss is L_align and "
+                "SIGReg. Give --loss align --rep-weight 0")
 
 
 def check_arch(p, a, given):
@@ -437,7 +462,10 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, s
     first = M.HostCopy(M.first_patches(rows_of(zero_pad), series)) if model.query_tokens else None
     xr = model.inputs(x_norm, freq_ids, seas_ids, freq_embs, seas_embs, pad=model.rev_norm.pad_mask)
     f, h, e = model(xr, zero_pad) if series is None else model(xr, zero_pad, series)
-    teacher = model.teacher(xr, zero_pad) if series is None else model.teacher(xr, zero_pad, series)
+    if args.teacher == "none":      # each term reads the student h of this forward, with its gradient
+        teacher = h
+    else:
+        teacher = model.teacher(xr, zero_pad) if series is None else model.teacher(xr, zero_pad, series)
     pad = zero_pad | start_window_anchors(start, model.W)
     if no_target is not None:
         pad = pad | no_target.expand(-1, pad.shape[1], -1)
@@ -445,9 +473,14 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, s
         terms, total = pooled_terms(*query_forecasts(model, h, zero_pad, first, series), h, teacher, pad, args)
     else:
         terms, total = horizon_terms(horizon_forecasts(model, f, h, zero_pad, args.horizons), h, teacher, pad, args)
-    for name, weight, z in (("sigreg_e", args.sigreg_e, e), ("sigreg_h", args.sigreg_h, h)):
+    if args.sigreg_e:
+        terms["sigreg_e"] = L.sigreg(e, pad)
+        total = total + args.sigreg_e * terms["sigreg_e"]
+    # One draw of the projections for the 2 terms on h, at the place of the draw of SIGReg on h. With no term, no draw.
+    a = L.projections(h) if args.sigreg_h or args.sigreg_t else None
+    for name, weight, term in (("sigreg_h", args.sigreg_h, L.sigreg), ("sigreg_t", args.sigreg_t, L.sigreg_time)):
         if weight:
-            terms[name] = L.sigreg(z, pad)
+            terms[name] = term(h, pad, a=a)
             total = total + weight * terms[name]
     return total, terms, pad
 
@@ -469,7 +502,8 @@ def horizon_terms(forecasts, h, teacher, pad, args):
         copies = []
         for j, f_j in enumerate(forecasts):
             T = f_j.shape[1] - j
-            la = L.align_loss(f_j if j == 0 else f_j[:, :T], teacher[:, j:], pad[:, :T])
+            la = L.align_loss(f_j if j == 0 else f_j[:, :T], teacher[:, j:], pad[:, :T],
+                              stop_gradient=args.teacher == "ema")
             terms[f"l_align_d{j}"] = la
             copies.append(args.align_weight * la)
         # The paper code adds the copies of L_align one by one to L_rep, but as one sum to the joint
@@ -534,7 +568,7 @@ def pooled_terms(f, no_forecast, h, teacher, pad, args):
         terms["l_rep"] = L.rep_loss(h, teacher, pad, args.tau, args.negatives, args.rep_positive)
         total = args.rep_weight * terms["l_rep"]
     if args.align_weight:
-        terms["l_align"] = L.align_loss(f, teacher, pad | no_forecast)
+        terms["l_align"] = L.align_loss(f, teacher, pad | no_forecast, stop_gradient=args.teacher == "ema")
         total = total + POOLED_WEIGHT * args.align_weight * terms["l_align"]
     return terms, total
 
@@ -812,7 +846,7 @@ def build(args, device):
                       missing=args.missing, late_queries=args.late_queries)
     model = M.build_backbone(**config)
     mults = M.mup_setup(model, config, **mup_arguments(args)) if args.mup else {}
-    if args.teacher:
+    if args.teacher == "ema":
         model.make_teacher()
     model.to(device)
     if args.arch == "timestral" and args.kernels == "fused" and args.dropout == 0:
@@ -1052,7 +1086,7 @@ def main(argv=None):
         rows_done[1] += (rows["arma"] + rows["composite"]) * args.channels
         x = sign_flip(x)
         x, freq_embs, seas_embs, mix = mixup(x, freq_ids, seas_ids, model, args.mixup_p)
-        ema_tau, skipped, clean = ema_tau_at(step, args) if args.teacher else None, False, None
+        ema_tau, skipped, clean = ema_tau_at(step, args) if args.teacher == "ema" else None, False, None
         if args.loss == "values":
             loss, terms, skipped, pad = value_step(model, x, freq_ids, seas_ids, freq_embs,
                                                    seas_embs, mix, args, guard)
@@ -1070,13 +1104,13 @@ def main(argv=None):
                 stop(f"the loss is {loss_val}")
         if not skipped:
             opt.step()
-        if args.teacher:
+        if args.teacher == "ema":
             model.update_teacher(ema_tau)
         paper_draw(pad, clean)
         timing += time.perf_counter() - t_step
         row = {"step": step, "loss": loss_val, "hf_rows_consumed": rows_done[0],
                "synth_rows_consumed": rows_done[1], "mixup_applied": int(mix is not None)}
-        if args.teacher:
+        if args.teacher == "ema":
             row["ema_tau"] = ema_tau
         if args.loss == "align":
             row["rep_w"] = args.rep_weight
