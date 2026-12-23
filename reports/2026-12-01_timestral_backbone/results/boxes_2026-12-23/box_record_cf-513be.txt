@@ -1,0 +1,15 @@
+cf#513, 2026-12-23 (UTC): the box of [C0 seed 2] (row C0 of the seed band: blue with the sphere, --seed 2), run by the runner of
+cf-513av (scripts/box_av/).
+
+cf-513be (vast 67422879, 1x RTX 5090, 32,607 MiB, disk 60 GB, 0.62 USD/h, a CPU quota of about 11.5 CPUs, 31 GB RAM, driver 595.71.05)
+  The orchestrator rented it near 00:20 UTC for [C0 seed 2] (the orders of the user). Claim: ablation_claims.
+  00:22:53   first_steps_box_v2.sh: the token file /root/.cf513_hf_token (mode 600, root). The Hub gate PASS: 111.1 MB/s.
+  00:23-00:25  setup_be.sh (gcc, the GIFT-Eval seed, setup_base_box.sh: pip, gift-eval, the data md5 match, imports). The code code_f2c21236
+             MATCH (867b1101...).
+  00:25:50   [C0 seed 2] started (f2c21236): 5.60 steps/s near step 300, 2.25 steps/s from step 115 to step 600, data wait about
+             30 %, peak 23,832 MiB. The 1k check PASS. The resolved args = blue with the sphere apart from seed (2 in place of 1),
+             run_name and data_root. Saves each 5k, heads at 10k, 20k, 40k and 80k: the RTX 5090 queue, else on this box after the
+             trainer.
+  00:33:47   the second Hub token (the account of cf-513ax) in /root/.cf513_hf_token2 (mode 600, root, the same md5 as on elisa).
+             The agent token gave 429 to the 4 boxes. switch_tok.sh stops [C0 seed 2] after its 5k save and resumes it with the second
+             token, the same code and FLAGS (resume_record.txt of the run).

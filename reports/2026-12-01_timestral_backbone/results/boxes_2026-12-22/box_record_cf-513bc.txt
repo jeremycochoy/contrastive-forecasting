@@ -15,3 +15,8 @@ driver 580.178.04)
   22:38      row 10 from step 0 with df669ea0: 2.92 steps/s, data wait about 10 %, peak 39,765 MiB. 80k near 06:25 UTC on 12-23.
   22:46-22:48  the GPU tests of the review in the df669ea0 snapshot (tests/test_kernels.py and tests/test_speed.py, -k "dropout or
              seed_gives"), beside the trainer: 21 passed, 130 deselected.
+  23:39-23:40  the second GPU test command of the review: a separate snapshot of d7487f4b (only tests/test_kernels.py and
+             tests/test_speed.py differ from df669ea0; the run stays on df669ea0), -k "dropout or seed_gives" (with the new test at the
+             shapes of the run): 24 passed, 130 deselected.
+  23:47-23:49  the head smoke test of row 10 on cf-513av GPU 2 (the 10k save, train_head.py of df669ea0, 20 steps of 256 windows): peak
+             25,339 MiB allocated, 26,138 MiB reserved: its heads go to the RTX 5090 queue of the ablation boxes.

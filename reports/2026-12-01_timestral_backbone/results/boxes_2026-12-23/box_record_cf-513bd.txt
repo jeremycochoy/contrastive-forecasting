@@ -1,0 +1,17 @@
+cf#513, 2026-12-23 (UTC): the box of [L9] (the 9 + 9 layer run of the scaling report, PR #524), run by the runner of cf-513av
+(scripts/box_av/).
+
+cf-513bd (vast 67422842, 1x RTX PRO 6000 Blackwell Server Edition, 97,887 MiB, disk 60 GB, 1.41 USD/h, a CPU quota of about 15 CPUs,
+755 GB RAM, driver 580.126.20)
+  The orchestrator rented it near 00:20 UTC for [L9] (the orders of the user). Claim: $CF/<run>/claim, "box cf-513bd GPU 0".
+  00:22:51   first_steps_box_v2.sh: the token file /root/.cf513_hf_token (mode 600, root). The Hub gate FAIL: 73.5 MB/s (gate 80 MB/s).
+             The disk holds no local copy: the Hub stream.
+  00:23-00:25  setup_bd.sh (gcc, the GIFT-Eval seed, setup_base_box.sh: pip, gift-eval, the data md5 match, imports). The code code_df669ea0
+             MATCH (72f8022e...).
+  00:25:49   [L9] started (df669ea0): 2.48 steps/s near step 300, 1.78 steps/s from step 126 to step 600, data wait about 28 %, peak
+             31,585 MiB. The 1k check PASS. The resolved args = [E+Lrep] apart from the 9 + 9 layers, the 5 muP flags, --steps
+             130000, run_name and data_root. 16,980,299 trained parameters (the order: 17.14M). Saves each 5k, heads at 10k, 20k, 40k,
+             80k and 130k.
+  00:33:44   the second Hub token (the account of cf-513ax) in /root/.cf513_hf_token2 (mode 600, root, the same md5 as on elisa).
+             The agent token gave 429 to the 4 boxes. switch_tok.sh stops [L9] after its 5k save and resumes it with the second token,
+             the same code and FLAGS (resume_record.txt of the run).

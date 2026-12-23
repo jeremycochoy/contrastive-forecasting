@@ -13,3 +13,5 @@ cf-513bc GPU 0: did:key:z6Mk9Xfyf7tXNophuxpuEfvLH5NEdnY2MkQYtJh5XM3TaPgT (95,000
 2026-12-22T21:24:16Z Tonk: cf-513bc GPU 0 running (row 10 trainer 4875); cf-513bb GPU 0 running (row 6 trainer 12983, code 3f352926)
 2026-12-22T22:48:49Z Tonk: cf-513bc GPU 0 running (row 10 trainer 16632, code df669ea0)
 2026-12-22T23:19:13Z Tonk: GPU 3 = heads and scores of [F]/[F+Lrep] ([BN] ended at 80k)
+cf-513be GPU booking did:key:z6MkBuYXGY758vnZr3scBKSvJN1QpeYBtrHVjnAUgGFKvefF
+cf-513bd GPU booking did:key:z6MkCu9KgxfmCTE1qdGPB2f7W4ftRMA3GxJKw3Pp6WXC8qy6

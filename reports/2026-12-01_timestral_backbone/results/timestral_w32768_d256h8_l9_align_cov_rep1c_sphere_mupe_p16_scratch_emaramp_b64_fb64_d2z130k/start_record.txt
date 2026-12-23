@@ -1,0 +1,49 @@
+The start of [L9] = timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k (cf#513), 2026-12-23
+
+The order: the orchestrator (about 00:20 UTC, the orders of the user): the 9 + 9 layer run of the scaling report (PR 
+  #524): the FLAGS of [E+Lrep] with --steps 130000 (D2Z to 130k), --encoder-layers 9 --forecaster-layers 9 and muP 
+  based on [E] (--mup true --mup-base-width 256 --mup-base-layers 6 --mup-init-input 1 --mup-init-output 1). On a new 
+  box, the Hub stream (a disk of 60 GB holds no local copy), code df669ea0.
+run_folder/run.env (no --data-root: the Hub stream. TRAIN_LOOKAHEAD=4: 4 more Hub reads in flight, the batches stay the same):
+  --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 32768 
+  --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 
+  --seed 1 --steps 130000 --lr 1e-3 --warmup 10000 --schedule linear --width 256 --heads 8 --patch 16 
+  --forecast-block 64 --late-queries off --latent-sphere true --encoder-layers 9 --forecaster-layers 9 --mup true 
+  --mup-base-width 256 --mup-base-layers 6 --mup-init-input 1 --mup-init-output 1 --run-name 
+  timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k
+The checks (args_check_bdbe_av.py, on the CPU of elisa, before the start):
+    [L9] vs [E+Lrep]: data_root: reference /workspace/gift, run None
+    [L9] vs [E+Lrep]: encoder_layers: reference 6, run 9
+    [L9] vs [E+Lrep]: forecaster_layers: reference 6, run 9
+    [L9] vs [E+Lrep]: mup: reference False, run True
+    [L9] vs [E+Lrep]: mup_base_layers: reference (absent), run 6
+    [L9] vs [E+Lrep]: mup_base_width: reference (absent), run 256
+    [L9] vs [E+Lrep]: mup_init_input: reference (absent), run 1.0
+    [L9] vs [E+Lrep]: mup_init_output: reference (absent), run 1.0
+    [L9] vs [E+Lrep]: steps: reference 80000, run 130000
+  [L9] vs [E+Lrep]: PASS: 10 keys differ: data_root, encoder_layers, forecaster_layers, mup, mup_base_layers, mup_base_width, mup_init_input, mup_init_output, run_name, steps
+  [L9] model: 16,980,299 parameters (the order: 17.14M), 27 layers, (attn_scale, branch_scale) [(None, 0.6666666666666666)]: FAIL
+  The result of args_check_bdbe_av.py is FAIL only for the parameter count. The order gave 17.14M parameters. train.py counts
+    16,980,299 trained parameters for these FLAGS (also its first log line). The FLAGS are those of the order.
+  The muP scales: no attention scale (the head size 32 is the base head size 256/8), the branch scale 6/9 in each layer: as expected.
+The code: df669ea0d9098d9c0fffe14f82375f42eb366d33 (runner/box_av/code_df669ea0 on elisa, /workspace/cf513/code_df669ea0 on the box, md5 of the tree
+  72f8022e2d0adde11f6ce61792df1118 on both sides). The trainer, the heads and the scores use it.
+The box: cf-513bd (vast 67422842, 1x RTX PRO 6000 Blackwell Server Edition, 97,887 MiB, disk 60 GB, a CPU quota of 15), GPU 0. The data: the Hub stream of GiftEvalPretrain at the revision 6830b624 (the agent token, then the second token from the 5k save: resume_record.txt).
+  The Hub reads to step 600: 120 failed range reads (each read again with the same bytes: 4 trainers of 4 boxes read with one token), 0 replaced chunks.
+  information: the first batch = the first batch of [E] and [E+Lrep] (first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows)
+The first lines of train.log:
+  2026-12-23T00:25:49Z run.sh: python3 /workspace/cf513/code_df669ea0/train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --com
+  timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k: 16,980,299 parameters, 130000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align
+  first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+The first steps (train_sampler.sh, first_steps.py. The data wait: 100 % minus the mean GPU use from step ~100 to step 600):
+  rate near step 300: 2.480 steps/s, 403 ms a step (steps 262 to 324 of the CSV, 25 s)
+  rate from step 126 to step 600: 1.775 steps/s
+  GPU use from step 126 to step 600: mean 72.1 %, 148 of 267 samples at 90 % or more, lowest 0 %
+  CPU use of the trainer process from step 126 to step 600: mean 148 % of one CPU
+  peak GPU memory to step 324: 31585 of 97887 MiB, to step 724: 31585 MiB
+  data wait from the GPU use: about 28 % of the step time (100 % minus the mean GPU use 72.1 %)
+The 1k check (first_save_check.py: each AdamW state finite, forecast_query moves from 0):
+  save of step 1000: AdamW states not finite: none of 169
+  forecast_query (transformer.forecast_query): L2 norm 5.738e-02 (0 at init), its largest exp_avg_sq 6.456e+02
+  PASS
+The saves: each 5k, to S3 through elisa with the optimizer files of the stops. Heads and 3 scores at 10k, 20k, 40k, 80k and 130k.

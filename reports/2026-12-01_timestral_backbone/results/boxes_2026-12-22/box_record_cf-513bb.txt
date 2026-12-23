@@ -12,3 +12,6 @@ cf-513bb (vast 67392850, 1x RTX PRO 6000 Blackwell Workstation Edition, 97,887 M
              patch_embedding, run_name and data_root; each GRU (student, teacher) has input_size 2 and a skip of 32 inputs.
   21:17      row 6 from step 0 with 3f352926: 1.21 steps/s, data wait about 2 %, peak 88,344 MiB; the 1k check PASS. 80k near 15:35
              UTC on 12-23.
+  23:47      the head smoke test of row 6 on cf-513av GPU 2 (the 10k save, train_head.py of 3f352926, 256 windows, a cap of 45,000 MiB on
+             the test process): out of memory at its first steps (one block of 50.57 GiB). Its heads need a 96 GB GPU alone: the 10k, 20k
+             and 40k heads on cf-513av after the [F] jobs, the 80k head on cf-513bb after the trainer.
