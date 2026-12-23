@@ -190,3 +190,17 @@ do not kill its "rsync --server --sender"), cf-513az [f7f73f] (probably). Write 
   the stop table of cf-513aw + a line "head and scores on cf-513ax"; worse than [S64] beyond noise at 32,768 and 8,192).
   record_loop3_ax.sh (PID see pgrep, one process) calls record_sc_ax.sh for SC64/SC128b stops. The cf-513aw runner is gone (not in
   the agent list): tell the orchestrator only. GPU 1 took the row 1 20k head (00:42): the 10k/40k/80k heads were all claimed.
+- 01:3x: SC128b 80k recorded by record_loop3 (1f0a8ccc): worse than [S128] beyond noise at the 3 contexts (GM-MASE +0.050 at 32,768). GPU 4 took the row 2 20k head (01:34). Credit 261.15 USD (01:29).
+
+## 01:58 UTC: blue seed 2 and the 9+9 run (the orchestrator, 01:55 UTC); v11, record_loop4
+
+- Row C0 in rows_ax.tsv = blue seed 2 (_abC0_seed2, BS, --seed 2; trainer on cf-513be, code f2c21236): its heads are paper jobs.
+- L9 in extra_heads_ax.tsv = timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k (9+9 layers, muP,
+  code df669ea0, stops 10 20 40 80 130, saves _r2_<k>k, low priority, stop tables against [E+Lrep]).
+- jobs_ax_v11.sh: STOPS 10 40 80 20 60 130; LOW_STOPS 10 20 40 60 80 130 (lowest step first); main PID in logs/jobs_ax.pid (1424019).
+  record_loop4_ax.sh: record_sc_ax.sh only for SC64/SC128b. ax_stop_table.py STOPS (10, 20, 40, 60, 80, 130).
+- GPUs at 01:58: 0 linear15k, 1 row 1 20k, 2 [BN] 80k, 3 C4 80k, 4 row 2 20k, 5 resblock30k, 6 row 3 20k, 7 C6 80k.
+- 02:1x: my row 1 (no ARMA) 80k stop complete on cf-513ba: 0.7768/0.5394, 0.7848/0.5452, 0.8486/0.5856 (within noise 6 of 6; commit a312538b).
+- 02:3x: my row 2 (no crossfade) 80k stop complete on cf-513ba: 0.7863/0.5419, 0.7936/0.5472, 0.8559/0.5863 (within noise 6 of 6; commit a0bb0b8a).
+- 02:4x: my row 3 (no mixup) 80k stop complete on cf-513ba: 0.8090/0.5585, 0.8169/0.5640, 0.8643/0.5933 (worse beyond noise in 4 of 6: 32,768 and 8,192; commit 3456f485).
+- 02:5x: my row 4 (EWMA) 80k stop complete on cf-513az: 0.8831/0.6241, 0.8853/0.6265, 0.9132/0.6397 (worse at the 3 contexts, GM-MASE +0.11 at 32,768; commit e5086860).
