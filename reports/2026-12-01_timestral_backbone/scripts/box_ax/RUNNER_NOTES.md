@@ -210,3 +210,14 @@ do not kill its "rsync --server --sender"), cf-513az [f7f73f] (probably). Write 
 - 03:2x: cf-513ba runs jobs_ba_v12.sh (v11 + the fill rule: job lengths 9,000 s, SC 3,600 s, L9 18,000 s; running head end = ETA + 2,400 s). Note: after a kill of a main, its subshells get parent 1; only the pid file marks the main.
 - 03:3x: my row 0 (seed 2) 20k stop complete on cf-513az: 0.8142/0.5530, 0.8192/0.5564, 0.8776/0.5957 (within noise; commit 5fd594a1). Row 0: all 4 stops (10k, 20k, 40k, 80k) done on cf-513az.
 - 03:51: SPECIAL END linear15k: 0.9791/0.6811 at 32,768 (resblock 15k: 0.7717/0.5336); score file on elisa (98 lines), S3 final + optimizer (heads_linear15k/), logs logs_box_cf-513ax_80k_linear15k/. The orchestrator told with the paths and the params line.
+- 04:0x: no paper job open; 5 low open (SC64 40k/60k, SC128b 20k/40k/60k). cf-513ax runs SC64 10k+20k, SC128b 10k, L9 10k (1.63 steps/s, 28,870 MiB), rows 17/C5 20k, resblock30k. Row 2 20k recorded 398014dd. Coming paper saves: C0 40k ~04:30, row 10 80k ~06:25, C0 80k later. Credit 186.46 USD 03:59.
+
+## 04:1x UTC: the end of the 5090 queue (the orchestrator, 04:10 UTC); v12; the end procedure
+
+- jobs_ax_v12.sh (PID in logs/jobs_ax.pid): SKIP_JOBS "10:80 C0:80" (their own boxes cf-513bc, cf-513be run them; no claim folder
+  from us), NO JOB after 2 min. C0 40k may still come here. L9 later stops come only while the box runs jobs.
+- The 8 trainer pullers have stop files (each run complete in S3: every 5k save, the 10/20/40/80 optimizer files, the finals).
+- END PROCEDURE (at the event NO JOB): (1) python3 final_check_ax.py (rnd venv) must PASS (all claimed jobs in S3 and on elisa,
+  no puller of cf-513ax); (2) send "cf-513ax has no job" to the orchestrator at once; (3) stop the dispatcher (pid file), the record
+  loop (STOP_RECORD_LOOP), the credit watch (STOP_CREDIT_WATCH); (4) Tonk: retract the 8 bookings, machine idle; (5) box record end
+  lines + commit; (6) final PR comment on #527 («Agent ExperimentRunner ...»: directory, runs, headline numbers) and the same on stdout.
