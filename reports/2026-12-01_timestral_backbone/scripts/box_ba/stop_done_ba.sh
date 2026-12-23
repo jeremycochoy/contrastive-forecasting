@@ -8,6 +8,7 @@ RUN=${1:?}; K=${2:?}; CF=/home/jupyter/cf_runs/cf-513; W=$CF/runner/box_ba; L=$W
 REPO=jeremycochoy/contrastive-forecasting; BR=feature/contrastive-forecasting-513-sigrege01
 P=reports/2026-12-01_timestral_backbone/results
 source "$W/lib_ba.sh"; ID=$(row_of "$RUN") || { echo "no row or extra id for $RUN"; exit 2; }
+c=$(bash -c 'source "$1" > /dev/null 2>&1; printf %s "$SCORE_CODE"' _ "$CF/box_train/$RUN/score.env" 2> /dev/null); c=${c##*/code_}; SHA=${c:0:8}; SHA=${SHA:-f2c21236}   # v2: the score code of the run (row 10: df669ea0)
 out=$(timeout 900 bash "$W/stop_commit_ba.sh" "$ID" "$K" "$SHA" 2>&1); rc=$?
 echo "$out" | tail -n 4 | cut -c1-300
 [ "$rc" = 0 ] || { echo "STOP_COMMIT FAIL rc $rc"; exit 2; }

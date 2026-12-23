@@ -112,3 +112,14 @@ cf-513az runner [f7f73f]. Write no report (the goal of the user). Records on the
   cf-513ax runner [17c306] (uds 3645925): rows 0, 1, 2, 3, 4, 8, 9, 11; cf-513az runner [f7f73f] (uds 3646152): row C7;
   [BN]: cf-513av runner [a4b44e]; [SC64]/[SC128b]: cf-513aw runner. My own runs: rows 12, 13, 16, 17, 18, C4, C5, C6.
 - Done: C5 10k (e6c7164d): 1.3521/0.9250, 1.3071/0.8992, 1.3140/0.8895 (worse 6 of 6 vs blue with the sphere).
+
+## 23:58 UTC: row 10 heads (the orchestrator, 23:55 UTC)
+
+- The dropout heads fit 32 GB (26,138 MiB): normal heads, order 10k, 40k, 80k, 20k, claim names <row 10 run>_<k>k, code df669ea0 for
+  head and scores (box_train/<run>/run.env HEAD_CODE, score.env SCORE_CODE). Never the GRU heads (> 52 GB).
+- code_df669ea0 on cf-513ba (copy_code_tar_ba.sh from runner/box_av/code_df669ea0): MATCH 72f8022e (23:56:59).
+- jobs_ba_v8.sh (DRAIN_BELOW=8, HEAD_SKIP "6", SSHA per run) since 23:58:51, BUSY_INIT of 4 scores and 4 heads (logs/jobs_ba_cmd.txt).
+  A restart needs every running job in BUSY_INIT (scores too): read them from the box (nvidia-smi PIDs, cmdline, cwd) and never
+  stop the dispatcher during a head start (the seed of a save from S3).
+- stop_done_ba.sh v2: the score code of the run from box_train/<run>/score.env (default f2c21236).
+- Done since 22:50: C6 10k (71813a48), row 3 40k (80259308), row 11 40k (ea6bf37f).
