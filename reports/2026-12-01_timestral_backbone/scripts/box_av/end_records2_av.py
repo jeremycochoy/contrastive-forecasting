@@ -34,6 +34,9 @@ for spec in sys.argv[1:]:
         with csv_path.open("rb") as f, gzip.open(dst / f"{csv_path.name}.gz", "wb") as g:
             shutil.copyfileobj(f, g)
         part = {int(r["step"]): r for r in csv.DictReader(csv_path.open())}
+        if not part:   # 2026-12-23: a start that failed before its first step (the GRU _r4 on cf-513bc)
+            parts.append(f"{csv_path.name}: no row")
+            continue
         parts.append(f"{csv_path.name}: steps {min(part):,} to {max(part):,}")
         rows.update(part)   # the files sort as <run>_losses.csv, then <run>_r2_losses.csv: the resume replaces
     last = max(rows)

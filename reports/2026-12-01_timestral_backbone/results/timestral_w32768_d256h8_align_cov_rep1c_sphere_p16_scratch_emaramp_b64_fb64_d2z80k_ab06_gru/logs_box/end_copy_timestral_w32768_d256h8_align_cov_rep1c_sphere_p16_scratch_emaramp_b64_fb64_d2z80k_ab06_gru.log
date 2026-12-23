@@ -1,0 +1,4 @@
+2026-12-22T20:58:58Z fast_end_copy timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab06_gru: start: wait for the 80k optimizer file on the box
+2026-12-22T21:16:50Z fast_end_copy timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab06_gru: start: wait for the 80k optimizer file on the box
+ls: cannot access '/workspace/cf513/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab06_gru/checkpoints/': No such file or directory
+2026-12-23T11:20:12Z fast_end_copy timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab06_gru: start: wait for the 80k optimizer file on the box
