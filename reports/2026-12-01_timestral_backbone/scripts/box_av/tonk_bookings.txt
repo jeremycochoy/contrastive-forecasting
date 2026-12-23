@@ -26,3 +26,4 @@ cf-513bi GPU booking did:key:z6MkBJo3MAB795eKDLeByQvm3qsMvedoXgdT8grTgMbJTMdB (t
 machine cf-513bj: did:key:z6MkHNWn5gPpw3kKxxvmhu9TLmQE9AQWy64GJSLm54VTbSqy (asserted by this runner, the order of the orchestrator of 20:24 UTC)
 cf-513bj GPU 0: did:key:z6Mk8BQWCTs6PkLvmhvp4jBsX7WHdsCAuc9Z6SQEpXft1xqw (61,870 MiB, booked, the GRU 80k head)
 cf-513bj GPU 1: did:key:z6MkD4EEtR41toiAYAQrZ9VjqjApiGA8Sf3Ab5tHL9cwjKfF (34,295 MiB, booked, the [F+Lrep] 40k head)
+2026-12-23T22:28:10Z Tonk: cf-513bj GPU 0 idle (faulty), GPU 1 running; bg and bi bookings updated (the plan of the orchestrator of 22:4x UTC)

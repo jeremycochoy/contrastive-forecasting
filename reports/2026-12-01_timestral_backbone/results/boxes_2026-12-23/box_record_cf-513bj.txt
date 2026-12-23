@@ -21,3 +21,16 @@ cf-513bj (vast 67598362, 2x RTX PRO 6000 Blackwell Workstation Edition, 97,887 M
   [F+Lrep] 40k scores, the seed 3 40k head, and last the seed 3 10k head (cf-513bg takes it after the [L9] 130k head). q_free.sh
   starts a queue runner on each GPU when the dispatcher has no more job for it. At the HEAD START of the GRU head (1.5 steps/s or
   more), the head on cf-513bi stops.
+  22:00:26   the 2 downloads ended (rc 0): 925 GB in 89 min, 144 MB/s in the mean.
+  22:00-22:10  check_local_copy.py --sha256 read only about 143 MB/s (one direct read stream: 40 MB/s). The full check would take
+             about 1.7 h. It stopped after 10 min. The fast checks: all 6,370 file sizes = the Hub, and the head stream of the
+             local copy = the Hub stream (3 batches, md5). READY_cf-513bj at 22:11:21 with these 2 checks.
+  22:11      go_bj3.sh: jobs_box4.sh started the GRU 80k head (GPU 0) and the [F+Lrep] 40k head (GPU 1).
+  22:20      FAULT of GPU 0: it read 750-890 W at 45 C under load (550 W and 100 % use at idle with 2 MiB used), thus the power
+             cap (550 W) held it at 585 MHz. The GRU head did fewer than 270 steps in 9 min (the same head on cf-513bi: 2,422 MHz,
+             396 W). The GRU head on GPU 0 stopped, its claims went back to cf-513bi (its head goes on), GPU 0 is held.
+  22:23:11   HEAD START [F+Lrep] 40k on GPU 1: 1.23 steps/s near step 300, peak 34,330 MiB, GPU use 91.1 %.
+  22:26      the order of the orchestrator of 22:4x UTC: keep this box with GPU 1 only. The dispatcher (GPU 1): the [F+Lrep]
+             40k head, then the seed 3 10k and 20k heads. The scores go to the queue (cf-513be, cf-513bi).
+  22:28      check_local_copy_v2.py --sha256 with 2 workers beside the head (the plain HTTP part first). The head stays at
+             1.22 steps/s.

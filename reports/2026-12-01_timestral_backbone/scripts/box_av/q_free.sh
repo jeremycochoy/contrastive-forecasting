@@ -8,7 +8,7 @@
 #   X=<x> G=<g> MODE=<jobs|end> [HEADS="<run>:<k> ..."] [QSKIP=<regex>] setsid -f nohup bash q_free.sh >> logs/q_free_<x>_<g>.log 2>&1 < /dev/null
 set -uo pipefail
 CF=/home/jupyter/cf_runs/cf-513; W=$CF/runner/box_av; L=$W/logs; X=${X:?}; G=${G:?}; MODE=${MODE:?}; LABEL=cf-513$X
-case $X in bg) B=root@72.19.63.172; P=50255;; bj) B=root@76.100.228.184; P=23352;; *) echo "bg or bj"; exit 2;; esac
+case $X in bg) B=root@72.19.63.172; P=50255;; bj) B=root@76.100.228.184; P=23352;; bi) B=root@174.78.228.101; P=41004;; *) echo "bg, bj or bi"; exit 2;; esac
 O="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=20 -o BatchMode=yes -o LogLevel=ERROR"
 xa() { timeout "${T:-60}" ssh -n $O -p "$P" "$B" "$@"; }
 log() { echo "$(date -u +%FT%TZ) q_free $X GPU $G: $*"; }

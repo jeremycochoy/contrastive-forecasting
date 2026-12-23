@@ -15,7 +15,7 @@
 set -uo pipefail
 X=${1:?}; CF=/home/jupyter/cf_runs/cf-513; W=$CF/runner/box_av; L=$W/logs; H=/workspace/cf513; PY=/home/jupyter/rnd/.venv/bin/python3
 case $X in
-  be) B=root@204.244.133.155; P=33917;; bh) B=root@70.69.196.44; P=17065;; bg) B=root@72.19.63.172; P=50255;; bc) B=root@31.13.216.156; P=41568;; bj) B=root@76.100.228.184; P=23352;;
+  be) B=root@204.244.133.155; P=33917;; bh) B=root@70.69.196.44; P=17065;; bg) B=root@72.19.63.172; P=50255;; bc) B=root@31.13.216.156; P=41568;; bj) B=root@76.100.228.184; P=23352;; bi) B=root@174.78.228.101; P=41004;;
   *) echo "be, bh or bg"; exit 2;;
 esac
 LABEL=cf-513$X; Q=$L/score_queue.txt; LABELS="ts ts_c8192 ts_c1024"
