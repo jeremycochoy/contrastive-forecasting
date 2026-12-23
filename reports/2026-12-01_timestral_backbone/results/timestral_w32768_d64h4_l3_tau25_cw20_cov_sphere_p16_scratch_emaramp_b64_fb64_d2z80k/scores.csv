@@ -2,6 +2,9 @@ run,stop_k,decode,score_sha,gm_mase,gm_crps,configs,short_gm_mase,short_gm_crps,
 timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k,10,ts,f2c21236,1.0153,0.7022,97,1.023,0.7608,1.0025,0.6464,1.0081,0.6183
 timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k,10,ts_c8192,f2c21236,1.006,0.6957,97,1.0157,0.7557,0.9893,0.6382,0.9975,0.6106
 timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k,10,ts_c1024,f2c21236,1.032,0.7077,97,1.0187,0.7527,1.0511,0.6738,1.0482,0.6323
+timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k,20,ts,f2c21236,1.0157,0.6919,97,1.0116,0.7334,1.0128,0.6513,1.0295,0.6309
+timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k,20,ts_c8192,f2c21236,0.9882,0.6719,97,0.9914,0.721,0.9764,0.6231,0.9917,0.6023
+timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k,20,ts_c1024,f2c21236,1.0169,0.6864,97,0.9948,0.7173,1.0522,0.6687,1.0408,0.6281
 timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k,80,ts,f2c21236,0.9269,0.6316,97,0.9227,0.6706,0.9303,0.5983,0.9347,0.57
 timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k,80,ts_c8192,f2c21236,0.921,0.6255,97,0.9136,0.6651,0.9268,0.5901,0.9348,0.5643
 timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k,80,ts_c1024,f2c21236,0.959,0.6516,97,0.9278,0.6781,1.0007,0.6359,1.0022,0.6017
