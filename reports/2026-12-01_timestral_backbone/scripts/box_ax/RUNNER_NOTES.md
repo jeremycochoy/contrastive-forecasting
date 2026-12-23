@@ -227,3 +227,4 @@ do not kill its "rsync --server --sender"), cf-513az [f7f73f] (probably). Write 
 - 05:3x: my row 8 (no conv) 20k stop complete on cf-513ba: 0.8191/0.5580, 0.8270/0.5625, 0.8828/0.6027 (worse beyond noise in 2 of 6; commit aa5cfabf).
 - 05:5x: my row 11 (no EMA) 20k stop complete on cf-513az: 1.8004/1.2143, 1.7084/1.1554, 1.5718/1.0605 (GM-MASE +1.00 at 32,768; worse than its 10k; commit c73096ac). Row 11: all 4 stops done. The claims of cf-513ax: 36 (8 trainers, 26 heads, 2 appendix).
 - 06:0x: my row 9 (DropKey) 20k stop complete on cf-513ba: 0.7981/0.5459, 0.8046/0.5518, 0.8765/0.5947 (within noise 6 of 6; commit 4725aff7). Rows 0-4, 8, 9, 11: all 4 stops of each done.
+- 06:0x: C5 20k (e42afb7b, worse 6 of 6), SC128b 20k (3c5bdb3a), SC128b 40k (3cf4957f) recorded. SC128b 60k (the last open job) on GPU 5 from 06:02. Credit 127.12 USD (05:59).
