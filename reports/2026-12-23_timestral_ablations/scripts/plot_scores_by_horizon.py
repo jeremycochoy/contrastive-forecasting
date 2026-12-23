@@ -32,7 +32,7 @@ OURS = [
      "timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k", "#f781bf", "-", "o"),
     ("[R32]", "ours · 8 + 8 layers · width 192 · 8 heads of 24 · patch 16 · conv3 · L_align + L_rep 1, no trivial positive",
      "timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k", "#ccb501", "-", "p"),
-    ("[E]", "ours · [C] + latent sphere (h and f on the sphere; e and the query tokens free)",
+    ("[E]", "ours · [C] + latent sphere (h and f on the sphere, e and the query tokens free)",
      "timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k", "#5d089b", "-", "h"),
     ("[E+Lrep]", "ours · [E] + L_rep 1, no trivial positive",
      "timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k", "#f329f3", "-", "d"),
