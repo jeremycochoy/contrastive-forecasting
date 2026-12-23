@@ -11,3 +11,189 @@
 2026-12-22T15:07:51Z SMOKE TESTS cf-513az: 1 PASS, 2 FAIL of 3 rows (20 steps, batch 64; args check: args_check_az: PASS: 0 rows fail); FAIL: GPU 1 row 6 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab06_gru: FAIL: 0 rows, rc 1, 0 losses, peak 31782 MiB, 11,694,411 parameters, 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align; first batch: 41 target rows,|GPU 0 row 10 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab10_dropout01: FAIL: 0 rows, rc 1, 0 losses, peak 31732 MiB, 11,531,339 parameters, 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align; first batch: 41 targe
 2026-12-22T15:14:04Z TRAINER START timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC7_emaconst on cf-513az GPU 7: rate near step 300: 2.900 steps/s, 345 ms a step (steps 287 to 316 of the CSV, 10 s);rate from step 118 to step 600: 2.819 steps/s;GPU use from step 118 to step 600: mean 97.6 %, 166 of 171 samples at 90 % or more, lowest 89 %;peak GPU memory to step 316: 23794 of 32607 MiB; to step 745: 23794 MiB;data wait from the GPU use: about 2 % of the step time (100 % minus the mean GPU use 97.6 %); ema_tau at step 1: 0.9999500000, at step 774: 0.9999500000; loss at step 774: 262.0183
 2026-12-22T15:15:59Z FIRST SAVE CHECK PASS timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC7_emaconst (1k save): save of step 1000: AdamW states not finite: none of 117;forecast_query (transformer.forecast_query): L2 norm 5.995e-02 (0 at init), its largest exp_avg_sq 1.145e+00
+2026-12-22T15:17:21Z HEAD START row 0 10k on cf-513az GPU 0: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.08 steps/s (steps 271 to 500 of the CSV, 110 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (759 steps): 28730 MiB; GPU use mean 81.1 % to step 500
+2026-12-22T15:17:24Z HEAD START row 1 10k on cf-513az GPU 1: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.17 steps/s (steps 272 to 500 of the CSV, 105 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (759 steps): 28730 MiB; GPU use mean 85.2 % to step 500
+2026-12-22T15:17:25Z HEAD START row 2 10k on cf-513az GPU 2: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.18 steps/s (steps 271 to 500 of the CSV, 105 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (759 steps): 28730 MiB; GPU use mean 94.3 % to step 500
+2026-12-22T15:18:42Z HEAD START row 3 10k on cf-513az GPU 3: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.06 steps/s (steps 271 to 500 of the CSV, 111 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (759 steps): 28730 MiB; GPU use mean 85.5 % to step 500
+2026-12-22T15:19:15Z HEAD START row 4 10k on cf-513az GPU 4: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.07 steps/s (steps 272 to 500 of the CSV, 110 s);peak GPU memory to step 500: 28650 of 32607 MiB; to now (759 steps): 28650 MiB; GPU use mean 85.9 % to step 500
+2026-12-22T15:19:48Z HEAD START row 8 10k on cf-513az GPU 5: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.17 steps/s (steps 272 to 500 of the CSV, 105 s);peak GPU memory to step 500: 28830 of 32607 MiB; to now (759 steps): 28830 MiB; GPU use mean 82.7 % to step 500
+2026-12-22T15:20:19Z HEAD START row 9 10k on cf-513az GPU 6: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.17 steps/s (steps 272 to 500 of the CSV, 105 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (759 steps): 28730 MiB; GPU use mean 85.1 % to step 500
+2026-12-22T17:07:11Z HEAD END row 2 10k on cf-513az GPU 2: [ 15000] loss=0.1205  lr=3.57e-08  2.17 steps/s  ETA 0.0h
+2026-12-22T17:08:45Z HEAD END row 1 10k on cf-513az GPU 1: [ 15000] loss=0.1201  lr=3.57e-08  2.13 steps/s  ETA 0.0h
+2026-12-22T17:09:16Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab01_noarma 10k: the head final and its optimizer file (from cf-513az)
+2026-12-22T17:09:32Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab02_nocrossfade 10k: the head final and its optimizer file (from cf-513az)
+2026-12-22T17:10:24Z HEAD END row 3 10k on cf-513az GPU 3: [ 15000] loss=0.1194  lr=3.57e-08  2.11 steps/s  ETA 0.0h
+2026-12-22T17:10:32Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab03_nomixup 10k: the head final and its optimizer file (from cf-513az)
+2026-12-22T17:10:36Z HEAD END row 8 10k on cf-513az GPU 5: [ 15000] loss=0.1207  lr=3.57e-08  2.13 steps/s  ETA 0.0h
+2026-12-22T17:11:10Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab04_ewma 10k: the head final and its optimizer file (from cf-513az)
+2026-12-22T17:11:15Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab08_noconv 10k: the head final and its optimizer file (from cf-513az)
+2026-12-22T17:12:00Z HEAD END row 4 10k on cf-513az GPU 4: [ 15000] loss=0.1512  lr=3.57e-08  2.11 steps/s  ETA 0.0h
+2026-12-22T17:13:15Z HEAD END row 0 10k on cf-513az GPU 0: [ 15000] loss=0.1212  lr=3.57e-08  2.04 steps/s  ETA 0.0h
+2026-12-22T17:13:30Z HEAD END row 9 10k on cf-513az GPU 6: [ 15000] loss=0.1207  lr=3.57e-08  2.09 steps/s  ETA 0.0h
+2026-12-22T17:16:05Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab09_dropkey01 10k: the head final and its optimizer file (from cf-513az)
+2026-12-22T17:16:43Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab00_seed2 10k: the head final and its optimizer file (from cf-513az)
+2026-12-22T17:50:35Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab02_nocrossfade 10k (GM-MASE/GM-CRPS): ts 0.8461/0.5770 ts_c8192 0.8467/0.5770 ts_c1024 0.9125/0.6203
+2026-12-22T17:51:55Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab01_noarma 10k (GM-MASE/GM-CRPS): ts 0.8333/0.5674 ts_c8192 0.8354/0.5674 ts_c1024 0.9044/0.6106
+2026-12-22T17:52:48Z STOP RECORDED row 1 10k (32,768, 8,192, 1,024): 0.8333/0.5674, 0.8354/0.5674, 0.9044/0.6106; commit d7298997
+2026-12-22T17:56:34Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab00_seed2 10k (GM-MASE/GM-CRPS): ts 0.8597/0.5797 ts_c8192 0.8608/0.5798 ts_c1024 0.9202/0.6202
+2026-12-22T17:57:03Z STOP RECORDED row 0 10k (32,768, 8,192, 1,024): 0.8597/0.5797, 0.8608/0.5798, 0.9202/0.6202; commit 23272887
+2026-12-22T18:06:07Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab03_nomixup 10k (GM-MASE/GM-CRPS): ts 0.8513/0.5756 ts_c8192 0.8535/0.5766 ts_c1024 0.9212/0.6231
+2026-12-22T18:06:49Z HEAD START row 11 10k on cf-513az GPU 6: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.15 steps/s (steps 272 to 500 of the CSV, 106 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (759 steps): 28730 MiB; GPU use mean 85.7 % to step 500
+2026-12-22T18:07:18Z STOP RECORDED row 3 10k (32,768, 8,192, 1,024): 0.8513/0.5756, 0.8535/0.5766, 0.9212/0.6231; commit 2c7f2fa0
+2026-12-22T18:12:37Z HEAD START row 12 10k on cf-513az GPU 1: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.18 steps/s (steps 271 to 500 of the CSV, 105 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (759 steps): 28730 MiB; GPU use mean 85.5 % to step 500
+2026-12-22T18:13:14Z HEAD START row 13 10k on cf-513az GPU 4: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.15 steps/s (steps 272 to 500 of the CSV, 106 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (758 steps): 28730 MiB; GPU use mean 86.0 % to step 500
+2026-12-22T18:14:57Z HEAD START row 16 10k on cf-513az GPU 0: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.07 steps/s (steps 272 to 500 of the CSV, 110 s);peak GPU memory to step 500: 29240 of 32607 MiB; to now (759 steps): 29240 MiB; GPU use mean 86.0 % to step 500
+2026-12-22T18:16:01Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab04_ewma 10k (GM-MASE/GM-CRPS): ts 0.9071/0.6375 ts_c8192 0.9070/0.6368 ts_c1024 0.9397/0.6548
+2026-12-22T18:16:34Z STOP RECORDED row 4 10k (32,768, 8,192, 1,024): 0.9071/0.6375, 0.9070/0.6368, 0.9397/0.6548; commit 992583af
+2026-12-22T18:20:00Z HEAD START row 17 10k on cf-513az GPU 3: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.18 steps/s (steps 271 to 500 of the CSV, 105 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (759 steps): 28730 MiB; GPU use mean 85.7 % to step 500
+2026-12-22T18:23:13Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab08_noconv 10k (GM-MASE/GM-CRPS): ts 0.8413/0.5699 ts_c8192 0.8432/0.5691 ts_c1024 0.9001/0.6088
+2026-12-22T18:23:49Z STOP RECORDED row 8 10k (32,768, 8,192, 1,024): 0.8413/0.5699, 0.8432/0.5691, 0.9001/0.6088; commit 717d5e54
+2026-12-22T18:29:30Z HEAD START row 18 10k on cf-513az GPU 2: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.17 steps/s (steps 272 to 500 of the CSV, 105 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (759 steps): 28730 MiB; GPU use mean 84.7 % to step 500
+2026-12-22T18:30:17Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab09_dropkey01 10k (GM-MASE/GM-CRPS): ts 0.8338/0.5707 ts_c8192 0.8345/0.5702 ts_c1024 0.8977/0.6079
+2026-12-22T18:31:06Z STOP RECORDED row 9 10k (32,768, 8,192, 1,024): 0.8338/0.5707, 0.8345/0.5702, 0.8977/0.6079; commit 60c92bb0
+2026-12-22T18:38:03Z HEAD START row C4 10k on cf-513az GPU 5: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.18 steps/s (steps 271 to 500 of the CSV, 105 s);peak GPU memory to step 500: 29010 of 32607 MiB; to now (759 steps): 29010 MiB; GPU use mean 85.2 % to step 500
+2026-12-22T19:59:59Z HEAD END row 11 10k on cf-513az GPU 6: [ 15000] loss=0.1510  lr=3.57e-08  2.09 steps/s  ETA 0.0h
+2026-12-22T20:02:47Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema 10k: the head final and its optimizer file (from cf-513az)
+2026-12-22T20:04:20Z HEAD END row 12 10k on cf-513az GPU 1: [ 15000] loss=0.1188  lr=3.57e-08  2.13 steps/s  ETA 0.0h
+2026-12-22T20:04:28Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab12_nosigrege 10k: the head final and its optimizer file (from cf-513az)
+2026-12-22T20:05:11Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab13_nosigregh 10k: the head final and its optimizer file (from cf-513az)
+2026-12-22T20:06:07Z HEAD END row 13 10k on cf-513az GPU 4: [ 15000] loss=0.1200  lr=3.57e-08  2.11 steps/s  ETA 0.0h
+2026-12-22T20:11:44Z HEAD END row 16 10k on cf-513az GPU 0: [ 15000] loss=0.1557  lr=3.57e-08  2.03 steps/s  ETA 0.0h
+2026-12-22T20:11:55Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab17_nosigreg 10k: the head final and its optimizer file (from cf-513az)
+2026-12-22T20:11:58Z HEAD END row 17 10k on cf-513az GPU 3: [ 15000] loss=0.1193  lr=3.57e-08  2.11 steps/s  ETA 0.0h
+2026-12-22T20:15:04Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab16_noema_norep 10k: the head final and its optimizer file (from cf-513az)
+2026-12-22T20:18:44Z HEAD END row 18 10k on cf-513az GPU 2: [ 15000] loss=0.1204  lr=3.57e-08  2.17 steps/s  ETA 0.0h
+2026-12-22T20:21:07Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab18_emaconst 10k: the head final and its optimizer file (from cf-513az)
+2026-12-22T20:29:57Z HEAD IN S3 timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC4_nosphere 10k: the head final and its optimizer file (from cf-513az)
+2026-12-22T20:30:33Z HEAD END row C4 10k on cf-513az GPU 5: [ 15000] loss=0.1221  lr=3.57e-08  2.12 steps/s  ETA 0.0h
+2026-12-22T20:43:10Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema 10k (GM-MASE/GM-CRPS): ts 1.2694/0.8600 ts_c8192 1.2449/0.8480 ts_c1024 1.2876/0.8720
+2026-12-22T20:44:19Z STOP RECORDED row 11 10k (32,768, 8,192, 1,024): 1.2694/0.8600, 1.2449/0.8480, 1.2876/0.8720; commit fc90578e
+2026-12-22T20:56:07Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab12_nosigrege 10k (GM-MASE/GM-CRPS): ts 0.8255/0.5665 ts_c8192 0.8261/0.5666 ts_c1024 0.8912/0.6089
+2026-12-22T20:56:36Z STOP RECORDED row 12 10k (32,768, 8,192, 1,024): 0.8255/0.5665, 0.8261/0.5666, 0.8912/0.6089; commit 562e46ac
+2026-12-22T20:57:34Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab13_nosigregh 10k (GM-MASE/GM-CRPS): ts 0.8291/0.5743 ts_c8192 0.8326/0.5754 ts_c1024 0.8950/0.6161
+2026-12-22T20:57:55Z STOP RECORDED row 13 10k (32,768, 8,192, 1,024): 0.8291/0.5743, 0.8326/0.5754, 0.8950/0.6161; commit bc7d6c10
+2026-12-22T21:07:52Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab16_noema_norep 10k (GM-MASE/GM-CRPS): ts 1.2704/0.8798 ts_c8192 1.2551/0.8614 ts_c1024 1.2903/0.8762
+2026-12-22T21:08:15Z STOP RECORDED row 16 10k (32,768, 8,192, 1,024): 1.2704/0.8798, 1.2551/0.8614, 1.2903/0.8762; commit caa6719b
+2026-12-22T21:11:50Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab17_nosigreg 10k (GM-MASE/GM-CRPS): ts 0.8076/0.5672 ts_c8192 0.8096/0.5684 ts_c1024 0.8894/0.6142
+2026-12-22T21:12:28Z STOP RECORDED row 17 10k (32,768, 8,192, 1,024): 0.8076/0.5672, 0.8096/0.5684, 0.8894/0.6142; commit 8844464c
+2026-12-22T21:16:22Z HEAD START row 1 40k on cf-513az GPU 5: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.15 steps/s (steps 272 to 500 of the CSV, 106 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (758 steps): 28730 MiB; GPU use mean 85.8 % to step 500
+2026-12-22T21:18:03Z HEAD START row 4 40k on cf-513az GPU 1: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.18 steps/s (steps 271 to 500 of the CSV, 105 s);peak GPU memory to step 500: 28650 of 32607 MiB; to now (758 steps): 28650 MiB; GPU use mean 84.8 % to step 500
+2026-12-22T21:19:30Z HEAD START row 9 40k on cf-513az GPU 2: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.15 steps/s (steps 272 to 500 of the CSV, 106 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (758 steps): 28730 MiB; GPU use mean 85.2 % to step 500
+2026-12-22T21:27:22Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab18_emaconst 10k (GM-MASE/GM-CRPS): ts 0.8513/0.5930 ts_c8192 0.8524/0.5932 ts_c1024 0.9169/0.6387
+2026-12-22T21:27:42Z STOP RECORDED row 18 10k (32,768, 8,192, 1,024): 0.8513/0.5930, 0.8524/0.5932, 0.9169/0.6387; commit 7a0994e5
+2026-12-22T21:31:13Z HEAD START row C4 40k on cf-513az GPU 4: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.17 steps/s (steps 272 to 500 of the CSV, 105 s);peak GPU memory to step 500: 29010 of 32607 MiB; to now (758 steps): 29010 MiB; GPU use mean 85.3 % to step 500
+2026-12-22T21:38:51Z STOP COMPLETE timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC4_nosphere 10k (GM-MASE/GM-CRPS): ts 0.8387/0.5714 ts_c8192 0.8397/0.5724 ts_c1024 0.9060/0.6168
+2026-12-22T21:39:57Z STOP RECORDED row C4 10k (32,768, 8,192, 1,024): 0.8387/0.5714, 0.8397/0.5724, 0.9060/0.6168; commit e8d31ed0
+2026-12-22T21:43:55Z HEAD START row 0 80k on cf-513az GPU 0: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.07 steps/s (steps 272 to 500 of the CSV, 110 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (758 steps): 28730 MiB; GPU use mean 85.7 % to step 500
+2026-12-22T23:02:50Z RUN END IN S3 timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC7_emaconst: the 80k pair and the 2 _final files (fast_end_copy.sh)
+2026-12-22T23:03:51Z HEAD END row C7 10k on cf-513az GPU 6: [ 15000] loss=0.1220  lr=3.57e-08  2.09 steps/s  ETA 0.0h
+2026-12-22T23:05:06Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab00_seed2 40k: the head final and its optimizer file (from cf-513az)
+2026-12-22T23:05:16Z HEAD END row 0 40k on cf-513az GPU 3: [ 15000] loss=0.1139  lr=3.57e-08  2.11 steps/s  ETA 0.0h
+2026-12-22T23:05:53Z HEAD IN S3 timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC7_emaconst 10k: the head final and its optimizer file (from cf-513az)
+2026-12-22T23:06:37Z RUN timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC7_emaconst: the trainer ended (2026-12-22T23:02:01Z supervise: the trainer ended with code 0|2026-12-22T23:03:01Z supervise: stop file, end)
+2026-12-22T23:09:43Z HEAD END row 4 40k on cf-513az GPU 1: [ 15000] loss=0.1447  lr=3.57e-08  2.13 steps/s  ETA 0.0h
+2026-12-22T23:09:50Z HEAD END row 9 40k on cf-513az GPU 2: [ 15000] loss=0.1133  lr=3.57e-08  2.17 steps/s  ETA 0.0h
+2026-12-22T23:10:04Z HEAD END row 1 40k on cf-513az GPU 5: [ 15000] loss=0.1129  lr=3.57e-08  2.10 steps/s  ETA 0.0h
+2026-12-22T23:10:15Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab04_ewma 40k: the head final and its optimizer file (from cf-513az)
+2026-12-22T23:11:57Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab09_dropkey01 40k: the head final and its optimizer file (from cf-513az)
+2026-12-22T23:12:31Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab01_noarma 40k: the head final and its optimizer file (from cf-513az)
+2026-12-22T23:23:29Z HEAD IN S3 timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC4_nosphere 40k: the head final and its optimizer file (from cf-513az)
+2026-12-22T23:23:36Z HEAD END row C4 40k on cf-513az GPU 4: [ 15000] loss=0.1152  lr=3.57e-08  2.12 steps/s  ETA 0.0h
+2026-12-22T23:40:27Z HEAD END row 0 80k on cf-513az GPU 0: [ 15000] loss=0.1101  lr=3.57e-08  2.04 steps/s  ETA 0.0h
+2026-12-22T23:44:21Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab00_seed2 80k: the head final and its optimizer file (from cf-513az)
+2026-12-22T23:46:58Z STOP COMPLETE timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC7_emaconst 10k (GM-MASE/GM-CRPS): ts 0.8388/0.5773 ts_c8192 0.8388/0.5770 ts_c1024 0.9082/0.6248
+2026-12-22T23:47:18Z STOP RECORDED row C7 10k (32,768, 8,192, 1,024): 0.8388/0.5773, 0.8388/0.5770, 0.9082/0.6248; commit b243de8c
+2026-12-22T23:52:34Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab00_seed2 40k (GM-MASE/GM-CRPS): ts 0.8037/0.5617 ts_c8192 0.8088/0.5656 ts_c1024 0.8608/0.5965
+2026-12-22T23:53:31Z STOP RECORDED row 0 40k (32,768, 8,192, 1,024): 0.8037/0.5617, 0.8088/0.5656, 0.8608/0.5965; commit c6e87bd1
+2026-12-22T23:57:26Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab01_noarma 40k (GM-MASE/GM-CRPS): ts 0.7857/0.5398 ts_c8192 0.7938/0.5441 ts_c1024 0.8574/0.5848
+2026-12-22T23:58:22Z STOP RECORDED row 1 40k (32,768, 8,192, 1,024): 0.7857/0.5398, 0.7938/0.5441, 0.8574/0.5848; commit 605e3b83
+2026-12-23T00:02:55Z HEAD START row 10 10k on cf-513az GPU 3: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.15 steps/s (steps 272 to 500 of the CSV, 106 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (759 steps): 28730 MiB; GPU use mean 84.1 % to step 500
+2026-12-23T00:04:43Z HEAD START row 4 80k on cf-513az GPU 4: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.17 steps/s (steps 272 to 500 of the CSV, 105 s);peak GPU memory to step 500: 28650 of 32607 MiB; to now (759 steps): 28650 MiB; GPU use mean 85.8 % to step 500
+2026-12-23T00:05:36Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab04_ewma 40k (GM-MASE/GM-CRPS): ts 0.8885/0.6283 ts_c8192 0.8886/0.6289 ts_c1024 0.9259/0.6506
+2026-12-23T00:06:37Z STOP RECORDED row 4 40k (32,768, 8,192, 1,024): 0.8885/0.6283, 0.8886/0.6289, 0.9259/0.6506; commit 0887519d
+2026-12-23T00:10:08Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab09_dropkey01 40k (GM-MASE/GM-CRPS): ts 0.8010/0.5502 ts_c8192 0.8084/0.5545 ts_c1024 0.8733/0.5964
+2026-12-23T00:10:24Z HEAD START row 12 80k on cf-513az GPU 1: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.17 steps/s (steps 272 to 500 of the CSV, 105 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (758 steps): 28730 MiB; GPU use mean 85.4 % to step 500
+2026-12-23T00:10:24Z HEAD START row 13 80k on cf-513az GPU 2: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.16 steps/s (steps 271 to 500 of the CSV, 106 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (758 steps): 28730 MiB; GPU use mean 85.5 % to step 500
+2026-12-23T00:11:13Z STOP RECORDED row 9 40k (32,768, 8,192, 1,024): 0.8010/0.5502, 0.8084/0.5545, 0.8733/0.5964; commit 65b947b4
+2026-12-23T00:11:39Z HEAD START row 17 80k on cf-513az GPU 6: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.18 steps/s (steps 271 to 500 of the CSV, 105 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (758 steps): 28730 MiB; GPU use mean 85.5 % to step 500
+2026-12-23T00:16:50Z HEAD START row 18 80k on cf-513az GPU 7: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.06 steps/s (steps 271 to 500 of the CSV, 111 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (758 steps): 28730 MiB; GPU use mean 85.0 % to step 500
+2026-12-23T00:23:24Z STOP COMPLETE timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC4_nosphere 40k (GM-MASE/GM-CRPS): ts 0.7844/0.5482 ts_c8192 0.7894/0.5528 ts_c1024 0.8705/0.5996
+2026-12-23T00:24:32Z STOP RECORDED row C4 40k (32,768, 8,192, 1,024): 0.7844/0.5482, 0.7894/0.5528, 0.8705/0.5996; commit 40c15724
+2026-12-23T00:27:56Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab00_seed2 80k (GM-MASE/GM-CRPS): ts 0.7956/0.5509 ts_c8192 0.8034/0.5571 ts_c1024 0.8500/0.5850
+2026-12-23T00:28:52Z STOP RECORDED row 0 80k (32,768, 8,192, 1,024): 0.7956/0.5509, 0.8034/0.5571, 0.8500/0.5850; commit ec36c5e9
+2026-12-23T00:30:31Z HEAD START row C7 80k on cf-513az GPU 0: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.07 steps/s (steps 272 to 500 of the CSV, 110 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (758 steps): 28730 MiB; GPU use mean 84.6 % to step 500
+2026-12-23T00:36:16Z HEAD START row 0 20k on cf-513az GPU 5: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.17 steps/s (steps 272 to 500 of the CSV, 105 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (759 steps): 28730 MiB; GPU use mean 84.6 % to step 500
+2026-12-23T01:54:51Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab10_dropout01 10k: the head final and its optimizer file (from cf-513az)
+2026-12-23T01:56:06Z HEAD END row 10 10k on cf-513az GPU 3: [ 15000] loss=0.1206  lr=3.57e-08  2.10 steps/s  ETA 0.0h
+2026-12-23T01:57:02Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab04_ewma 80k: the head final and its optimizer file (from cf-513az)
+2026-12-23T01:57:50Z HEAD END row 4 80k on cf-513az GPU 4: [ 15000] loss=0.1408  lr=3.57e-08  2.10 steps/s  ETA 0.0h
+2026-12-23T02:00:57Z HEAD END row 13 80k on cf-513az GPU 2: [ 15000] loss=0.1091  lr=3.57e-08  2.16 steps/s  ETA 0.0h
+2026-12-23T02:02:28Z HEAD END row 12 80k on cf-513az GPU 1: [ 15000] loss=0.1092  lr=3.57e-08  2.12 steps/s  ETA 0.0h
+2026-12-23T02:02:55Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab12_nosigrege 80k: the head final and its optimizer file (from cf-513az)
+2026-12-23T02:03:02Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab13_nosigregh 80k: the head final and its optimizer file (from cf-513az)
+2026-12-23T02:05:39Z HEAD END row 17 80k on cf-513az GPU 6: [ 15000] loss=0.1080  lr=3.57e-08  2.09 steps/s  ETA 0.0h
+2026-12-23T02:08:14Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab17_nosigreg 80k: the head final and its optimizer file (from cf-513az)
+2026-12-23T02:08:34Z HEAD END row 18 80k on cf-513az GPU 7: [ 15000] loss=0.1106  lr=3.57e-08  2.13 steps/s  ETA 0.0h
+2026-12-23T02:09:10Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab18_emaconst 80k: the head final and its optimizer file (from cf-513az)
+2026-12-23T02:28:00Z HEAD END row C7 80k on cf-513az GPU 0: [ 15000] loss=0.1116  lr=3.57e-08  2.02 steps/s  ETA 0.0h
+2026-12-23T02:29:31Z HEAD END row 0 20k on cf-513az GPU 5: [ 15000] loss=0.1168  lr=3.57e-08  2.09 steps/s  ETA 0.0h
+2026-12-23T02:30:58Z HEAD IN S3 timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC7_emaconst 80k: the head final and its optimizer file (from cf-513az)
+2026-12-23T02:32:35Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab00_seed2 20k: the head final and its optimizer file (from cf-513az)
+2026-12-23T02:39:21Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab10_dropout01 10k (GM-MASE/GM-CRPS): ts 0.8338/0.5675 ts_c8192 0.8348/0.5688 ts_c1024 0.9012/0.6083
+2026-12-23T02:40:12Z STOP RECORDED row 10 10k (32,768, 8,192, 1,024): 0.8338/0.5675, 0.8348/0.5688, 0.9012/0.6083; commit 11385c22
+2026-12-23T02:45:11Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab04_ewma 80k (GM-MASE/GM-CRPS): ts 0.8831/0.6241 ts_c8192 0.8853/0.6265 ts_c1024 0.9132/0.6397
+2026-12-23T02:45:42Z STOP RECORDED row 4 80k (32,768, 8,192, 1,024): 0.8831/0.6241, 0.8853/0.6265, 0.9132/0.6397; commit e5086860
+2026-12-23T02:49:53Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab12_nosigrege 80k (GM-MASE/GM-CRPS): ts 0.7967/0.5434 ts_c8192 0.7997/0.5454 ts_c1024 0.8423/0.5788
+2026-12-23T02:51:11Z STOP RECORDED row 12 80k (32,768, 8,192, 1,024): 0.7967/0.5434, 0.7997/0.5454, 0.8423/0.5788; commit 496d2177
+2026-12-23T03:01:20Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab13_nosigregh 80k (GM-MASE/GM-CRPS): ts 0.7737/0.5466 ts_c8192 0.7832/0.5539 ts_c1024 0.8538/0.5954
+2026-12-23T03:02:40Z STOP RECORDED row 13 80k (32,768, 8,192, 1,024): 0.7737/0.5466, 0.7832/0.5539, 0.8538/0.5954; commit 393d145e
+2026-12-23T03:05:01Z HEAD START row 10 20k on cf-513az GPU 2: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.18 steps/s (steps 271 to 500 of the CSV, 105 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (758 steps): 28730 MiB; GPU use mean 85.4 % to step 500
+2026-12-23T03:07:28Z HEAD START row 11 20k on cf-513az GPU 6: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.07 steps/s (steps 272 to 500 of the CSV, 110 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (760 steps): 28730 MiB; GPU use mean 85.8 % to step 500
+2026-12-23T03:10:02Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab17_nosigreg 80k (GM-MASE/GM-CRPS): ts 0.7695/0.5440 ts_c8192 0.7786/0.5512 ts_c1024 0.8421/0.5898
+2026-12-23T03:10:34Z HEAD START row 12 20k on cf-513az GPU 5: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.16 steps/s (steps 271 to 500 of the CSV, 106 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (759 steps): 28730 MiB; GPU use mean 85.4 % to step 500
+2026-12-23T03:11:10Z STOP RECORDED row 17 80k (32,768, 8,192, 1,024): 0.7695/0.5440, 0.7786/0.5512, 0.8421/0.5898; commit c69a8b6f
+2026-12-23T03:11:12Z HEAD START row 13 20k on cf-513az GPU 7: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.08 steps/s (steps 271 to 500 of the CSV, 110 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (758 steps): 28730 MiB; GPU use mean 85.4 % to step 500
+2026-12-23T03:16:29Z DRAIN cf-513az: 13 open jobs, fewer than 16: no new claim from now (the order of 21:05 UTC)
+2026-12-23T03:17:04Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab18_emaconst 80k (GM-MASE/GM-CRPS): ts 0.7758/0.5420 ts_c8192 0.7822/0.5465 ts_c1024 0.8545/0.5848
+2026-12-23T03:17:38Z STOP RECORDED row 18 80k (32,768, 8,192, 1,024): 0.7758/0.5420, 0.7822/0.5465, 0.8545/0.5848; commit e733f03a
+2026-12-23T03:18:48Z HEAD START row 18 20k on cf-513az GPU 0: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.06 steps/s (steps 271 to 500 of the CSV, 111 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (758 steps): 28730 MiB; GPU use mean 85.8 % to step 500
+2026-12-23T03:24:01Z STOP COMPLETE timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC7_emaconst 80k (GM-MASE/GM-CRPS): ts 0.7831/0.5470 ts_c8192 0.7884/0.5512 ts_c1024 0.8639/0.5930
+2026-12-23T03:24:13Z DRAIN cf-513az: 11 open jobs, fewer than 16: from now only jobs that end before the last running job (the orders of 21:05 and 03:2x UTC)
+2026-12-23T03:25:08Z STOP RECORDED row C7 80k (32,768, 8,192, 1,024): 0.7831/0.5470, 0.7884/0.5512, 0.8639/0.5930; commit 4c1c7a28
+2026-12-23T03:25:34Z HEAD START row C7 20k on cf-513az GPU 4: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.18 steps/s (steps 271 to 500 of the CSV, 105 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (758 steps): 28730 MiB; GPU use mean 85.0 % to step 500
+2026-12-23T03:31:51Z HEAD START row C0 20k on cf-513az GPU 1: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.18 steps/s (steps 271 to 500 of the CSV, 105 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (759 steps): 28730 MiB; GPU use mean 85.1 % to step 500
+2026-12-23T03:33:50Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab00_seed2 20k (GM-MASE/GM-CRPS): ts 0.8142/0.5530 ts_c8192 0.8192/0.5564 ts_c1024 0.8776/0.5957
+2026-12-23T03:34:35Z STOP RECORDED row 0 20k (32,768, 8,192, 1,024): 0.8142/0.5530, 0.8192/0.5564, 0.8776/0.5957; commit 5fd594a1
+2026-12-23T03:38:02Z HEAD START row BN 20k on cf-513az GPU 3: 15000 steps of 256 windows of 32768 values; rate near step 300: 2.15 steps/s (steps 272 to 500 of the CSV, 106 s);peak GPU memory to step 500: 28730 of 32607 MiB; to now (758 steps): 28730 MiB; GPU use mean 85.3 % to step 500
+2026-12-23T04:56:41Z HEAD END row 10 20k on cf-513az GPU 2: [ 15000] loss=0.1169  lr=3.57e-08  2.15 steps/s  ETA 0.0h
+2026-12-23T04:57:40Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab10_dropout01 20k: the head final and its optimizer file (from cf-513az)
+2026-12-23T05:01:56Z HEAD END row 11 20k on cf-513az GPU 6: [ 15000] loss=0.2176  lr=3.57e-08  2.08 steps/s  ETA 0.0h
+2026-12-23T05:03:19Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab13_nosigregh 20k: the head final and its optimizer file (from cf-513az)
+2026-12-23T05:03:35Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema 20k: the head final and its optimizer file (from cf-513az)
+2026-12-23T05:03:37Z HEAD END row 13 20k on cf-513az GPU 7: [ 15000] loss=0.1153  lr=3.57e-08  2.12 steps/s  ETA 0.0h
+2026-12-23T05:05:05Z HEAD END row 12 20k on cf-513az GPU 5: [ 15000] loss=0.1149  lr=3.57e-08  2.09 steps/s  ETA 0.0h
+2026-12-23T05:06:41Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab12_nosigrege 20k: the head final and its optimizer file (from cf-513az)
+2026-12-23T05:17:56Z HEAD END row 18 20k on cf-513az GPU 0: [ 15000] loss=0.1160  lr=3.57e-08  2.01 steps/s  ETA 0.0h
+2026-12-23T05:18:15Z HEAD END row C7 20k on cf-513az GPU 4: [ 15000] loss=0.1172  lr=3.57e-08  2.11 steps/s  ETA 0.0h
+2026-12-23T05:19:09Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab18_emaconst 20k: the head final and its optimizer file (from cf-513az)
+2026-12-23T05:21:38Z HEAD IN S3 timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC7_emaconst 20k: the head final and its optimizer file (from cf-513az)
+2026-12-23T05:23:30Z HEAD END row C0 20k on cf-513az GPU 1: [ 15000] loss=0.1177  lr=3.57e-08  2.12 steps/s  ETA 0.0h
+2026-12-23T05:23:37Z HEAD IN S3 timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed2 20k: the head final and its optimizer file (from cf-513az)
+2026-12-23T05:31:24Z HEAD END row BN 20k on cf-513az GPU 3: [ 15000] loss=0.1160  lr=3.57e-08  2.11 steps/s  ETA 0.0h
+2026-12-23T05:33:50Z HEAD IN S3 timestral_w32768_d256h8_tau25_cw20_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 20k: the head final and its optimizer file (from cf-513az)
+2026-12-23T05:40:10Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab10_dropout01 20k (GM-MASE/GM-CRPS): ts 0.8227/0.5612 ts_c8192 0.8282/0.5647 ts_c1024 0.8889/0.6081
+2026-12-23T05:41:01Z STOP RECORDED row 10 20k (32,768, 8,192, 1,024): 0.8227/0.5612, 0.8282/0.5647, 0.8889/0.6081; commit d1877cf5
+2026-12-23T05:49:17Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema 20k (GM-MASE/GM-CRPS): ts 1.8004/1.2143 ts_c8192 1.7084/1.1554 ts_c1024 1.5718/1.0605
+2026-12-23T05:50:38Z STOP RECORDED row 11 20k (32,768, 8,192, 1,024): 1.8004/1.2143, 1.7084/1.1554, 1.5718/1.0605; commit c73096ac
+2026-12-23T06:00:53Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab12_nosigrege 20k (GM-MASE/GM-CRPS): ts 0.8193/0.5645 ts_c8192 0.8209/0.5661 ts_c1024 0.8654/0.5989
+2026-12-23T06:01:54Z STOP RECORDED row 12 20k (32,768, 8,192, 1,024): 0.8193/0.5645, 0.8209/0.5661, 0.8654/0.5989; commit 806b65d7
+2026-12-23T06:07:32Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab13_nosigregh 20k (GM-MASE/GM-CRPS): ts 0.8025/0.5468 ts_c8192 0.8083/0.5513 ts_c1024 0.8734/0.5983
+2026-12-23T06:08:09Z STOP RECORDED row 13 20k (32,768, 8,192, 1,024): 0.8025/0.5468, 0.8083/0.5513, 0.8734/0.5983; commit 33190af1
+2026-12-23T06:14:02Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab18_emaconst 20k (GM-MASE/GM-CRPS): ts 0.8026/0.5467 ts_c8192 0.8104/0.5526 ts_c1024 0.8792/0.5980
+2026-12-23T06:14:25Z STOP RECORDED row 18 20k (32,768, 8,192, 1,024): 0.8026/0.5467, 0.8104/0.5526, 0.8792/0.5980; commit 137de71c
+2026-12-23T06:18:20Z STOP COMPLETE timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC7_emaconst 20k (GM-MASE/GM-CRPS): ts 0.7953/0.5486 ts_c8192 0.7995/0.5512 ts_c1024 0.8795/0.5959
+2026-12-23T06:18:41Z STOP RECORDED row C7 20k (32,768, 8,192, 1,024): 0.7953/0.5486, 0.7995/0.5512, 0.8795/0.5959; commit 3c3ab09c
+2026-12-23T06:27:39Z STOP COMPLETE timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed2 20k (GM-MASE/GM-CRPS): ts 0.8244/0.5621 ts_c8192 0.8293/0.5658 ts_c1024 0.8832/0.6020
+2026-12-23T06:27:57Z STOP RECORDED row C0 20k (32,768, 8,192, 1,024): 0.8244/0.5621, 0.8293/0.5658, 0.8832/0.6020; commit 637e9658
+2026-12-23T06:35:38Z STOP COMPLETE timestral_w32768_d256h8_tau25_cw20_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 20k (GM-MASE/GM-CRPS): ts 0.8074/0.5536 ts_c8192 0.8127/0.5552 ts_c1024 0.8656/0.5874
+2026-12-23T06:36:13Z STOP RECORDED row BN 20k (32,768, 8,192, 1,024): 0.8074/0.5536, 0.8127/0.5552, 0.8656/0.5874; commit 91b0cc08

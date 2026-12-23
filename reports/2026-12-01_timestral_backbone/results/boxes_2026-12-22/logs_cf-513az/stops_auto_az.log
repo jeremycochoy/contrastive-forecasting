@@ -1,0 +1,150 @@
+2026-12-22T17:52:33Z stops_auto: start
+2026-12-22T17:52:33Z stops_auto: row 1 10k: stop_commit_az.sh
+  row 1 10k: 10 log files in logs_cf-513az_10k; stop_10k.md; scores.csv: 3 rows of 10k
+  d7298997 cf-513az: the 10k stop of ablation row 1 (_ab01_noarma, --arma-ratio 0). GM-MASE/GM-CRPS at the contexts 32,768
+  SCORES row 1 10k (32,768, 8,192, 1,024): 0.8333/0.5674, 0.8354/0.5674, 0.9044/0.6106
+2026-12-22T17:56:48Z stops_auto: row 0 10k: stop_commit_az.sh
+  row 0 10k: 10 log files in logs_cf-513az_10k; stop_10k.md; scores.csv: 3 rows of 10k
+  23272887 cf-513az: the 10k stop of ablation row 0 (_ab00_seed2, --seed 2). GM-MASE/GM-CRPS at the contexts 32,768, 8,192
+  SCORES row 0 10k (32,768, 8,192, 1,024): 0.8597/0.5797, 0.8608/0.5798, 0.9202/0.6202
+2026-12-22T18:07:03Z stops_auto: row 3 10k: stop_commit_az.sh
+  row 3 10k: 10 log files in logs_cf-513az_10k; stop_10k.md; scores.csv: 3 rows of 10k
+  2c7f2fa0 cf-513az: the 10k stop of ablation row 3 (_ab03_nomixup, --mixup-p 0). GM-MASE/GM-CRPS at the contexts 32,768, 
+  SCORES row 3 10k (32,768, 8,192, 1,024): 0.8513/0.5756, 0.8535/0.5766, 0.9212/0.6231
+2026-12-22T18:16:18Z stops_auto: row 4 10k: stop_commit_az.sh
+  row 4 10k: 10 log files in logs_cf-513az_10k; stop_10k.md; scores.csv: 3 rows of 10k
+  992583af cf-513az: the 10k stop of ablation row 4 (_ab04_ewma, --norm ewma). GM-MASE/GM-CRPS at the contexts 32,768, 8,1
+  SCORES row 4 10k (32,768, 8,192, 1,024): 0.9071/0.6375, 0.9070/0.6368, 0.9397/0.6548
+2026-12-22T18:23:34Z stops_auto: row 8 10k: stop_commit_az.sh
+  row 8 10k: 10 log files in logs_cf-513az_10k; stop_10k.md; scores.csv: 3 rows of 10k
+  717d5e54 cf-513az: the 10k stop of ablation row 8 (_ab08_noconv, --conv-kernel 0). GM-MASE/GM-CRPS at the contexts 32,76
+  SCORES row 8 10k (32,768, 8,192, 1,024): 0.8413/0.5699, 0.8432/0.5691, 0.9001/0.6088
+2026-12-22T18:30:49Z stops_auto: row 9 10k: stop_commit_az.sh
+  row 9 10k: 10 log files in logs_cf-513az_10k; stop_10k.md; scores.csv: 3 rows of 10k
+  60c92bb0 cf-513az: the 10k stop of ablation row 9 (_ab09_dropkey01, --dropkey 0.1). GM-MASE/GM-CRPS at the contexts 32,7
+  SCORES row 9 10k (32,768, 8,192, 1,024): 0.8338/0.5707, 0.8345/0.5702, 0.8977/0.6079
+2026-12-22T20:44:08Z stops_auto: row 11 10k: stop_commit_az.sh
+  row 11 10k: 10 log files in logs_cf-513az_10k; stop_10k.md; scores.csv: 3 rows of 10k
+  fc90578e cf-513az: the 10k stop of ablation row 11 (_ab11_noema, --ema-tau 0). GM-MASE/GM-CRPS at the contexts 32,768, 8
+  SCORES row 11 10k (32,768, 8,192, 1,024): 1.2694/0.8600, 1.2449/0.8480, 1.2876/0.8720
+2026-12-22T20:56:20Z stops_auto: row 12 10k: stop_commit_az.sh
+  row 12 10k: 10 log files in logs_cf-513az_10k; stop_10k.md; scores.csv: 3 rows of 10k
+  562e46ac cf-513az: the 10k stop of ablation row 12 (_ab12_nosigrege, --sigreg-e 0). GM-MASE/GM-CRPS at the contexts 32,7
+  SCORES row 12 10k (32,768, 8,192, 1,024): 0.8255/0.5665, 0.8261/0.5666, 0.8912/0.6089
+2026-12-22T20:57:37Z stops_auto: row 13 10k: stop_commit_az.sh
+  row 13 10k: 10 log files in logs_cf-513az_10k; stop_10k.md; scores.csv: 3 rows of 10k
+  bc7d6c10 cf-513az: the 10k stop of ablation row 13 (_ab13_nosigregh, --sigreg-h 0). GM-MASE/GM-CRPS at the contexts 32,7
+  SCORES row 13 10k (32,768, 8,192, 1,024): 0.8291/0.5743, 0.8326/0.5754, 0.8950/0.6161
+2026-12-22T21:07:56Z stops_auto: row 16 10k: stop_commit_az.sh
+  row 16 10k: 10 log files in logs_cf-513az_10k; stop_10k.md; scores.csv: 3 rows of 10k
+  caa6719b cf-513az: the 10k stop of ablation row 16 (_ab16_noema_norep, --ema-tau 0 --rep-weight 0, no --rep-positive). G
+  SCORES row 16 10k (32,768, 8,192, 1,024): 1.2704/0.8798, 1.2551/0.8614, 1.2903/0.8762
+2026-12-22T21:12:16Z stops_auto: row 17 10k: stop_commit_az.sh
+  row 17 10k: 10 log files in logs_cf-513az_10k; stop_10k.md; scores.csv: 3 rows of 10k
+  8844464c cf-513az: the 10k stop of ablation row 17 (_ab17_nosigreg, --sigreg-e 0 --sigreg-h 0). GM-MASE/GM-CRPS at the c
+  SCORES row 17 10k (32,768, 8,192, 1,024): 0.8076/0.5672, 0.8096/0.5684, 0.8894/0.6142
+2026-12-22T21:27:29Z stops_auto: row 18 10k: stop_commit_az.sh
+  row 18 10k: 10 log files in logs_cf-513az_10k; stop_10k.md; scores.csv: 3 rows of 10k
+  7a0994e5 cf-513az: the 10k stop of ablation row 18 (_ab18_emaconst, --ema-schedule constant). GM-MASE/GM-CRPS at the con
+  SCORES row 18 10k (32,768, 8,192, 1,024): 0.8513/0.5930, 0.8524/0.5932, 0.9169/0.6387
+2026-12-22T21:39:42Z stops_auto: row C4 10k: stop_commit_az.sh
+  row C4 10k: 10 log files in logs_cf-513az_10k; stop_10k.md; scores.csv: 3 rows of 10k
+  e8d31ed0 cf-513az: the 10k stop of ablation row C4 (_abC4_nosphere, --latent-sphere false). GM-MASE/GM-CRPS at the conte
+  SCORES row C4 10k (32,768, 8,192, 1,024): 0.8387/0.5714, 0.8397/0.5724, 0.9060/0.6168
+2026-12-22T23:47:05Z stops_auto: row C7 10k: stop_commit_az.sh
+  row C7 10k: 10 log files in logs_cf-513az_10k; stop_10k.md; scores.csv: 3 rows of 10k
+  b243de8c cf-513az: the 10k stop of ablation row C7 (_abC7_emaconst, --ema-schedule constant). GM-MASE/GM-CRPS at the con
+  SCORES row C7 10k (32,768, 8,192, 1,024): 0.8388/0.5773, 0.8388/0.5770, 0.9082/0.6248
+2026-12-22T23:53:19Z stops_auto: row 0 40k: stop_commit_az.sh
+  row 0 40k: 10 log files in logs_cf-513az_40k; stop_40k.md; scores.csv: 3 rows of 40k
+  c6e87bd1 cf-513az: the 40k stop of ablation row 0 (_ab00_seed2, --seed 2). GM-MASE/GM-CRPS at the contexts 32,768, 8,192
+  SCORES row 0 40k (32,768, 8,192, 1,024): 0.8037/0.5617, 0.8088/0.5656, 0.8608/0.5965
+2026-12-22T23:55:07Z stops_auto: start
+2026-12-22T23:58:07Z stops_auto: row 1 40k: stop_commit_az.sh
+  row 1 40k: 10 log files in logs_cf-513az_40k; stop_40k.md; scores.csv: 3 rows of 40k
+  605e3b83 cf-513az: the 40k stop of ablation row 1 (_ab01_noarma, --arma-ratio 0). GM-MASE/GM-CRPS at the contexts 32,768
+  SCORES row 1 40k (32,768, 8,192, 1,024): 0.7857/0.5398, 0.7938/0.5441, 0.8574/0.5848
+2026-12-23T00:06:22Z stops_auto: row 4 40k: stop_commit_az.sh
+  row 4 40k: 10 log files in logs_cf-513az_40k; stop_40k.md; scores.csv: 3 rows of 40k
+  0887519d cf-513az: the 40k stop of ablation row 4 (_ab04_ewma, --norm ewma). GM-MASE/GM-CRPS at the contexts 32,768, 8,1
+  SCORES row 4 40k (32,768, 8,192, 1,024): 0.8885/0.6283, 0.8886/0.6289, 0.9259/0.6506
+2026-12-23T00:10:37Z stops_auto: row 9 40k: stop_commit_az.sh
+  hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+  push try 1 failed: fetch and rebase again
+  65b947b4 cf-513az: the 40k stop of ablation row 9 (_ab09_dropkey01, --dropkey 0.1). GM-MASE/GM-CRPS at the contexts 32,7
+  SCORES row 9 40k (32,768, 8,192, 1,024): 0.8010/0.5502, 0.8084/0.5545, 0.8733/0.5964
+2026-12-23T00:24:13Z stops_auto: row C4 40k: stop_commit_az.sh
+  row C4 40k: 10 log files in logs_cf-513az_40k; stop_40k.md; scores.csv: 3 rows of 40k
+  40c15724 cf-513az: the 40k stop of ablation row C4 (_abC4_nosphere, --latent-sphere false). GM-MASE/GM-CRPS at the conte
+  SCORES row C4 40k (32,768, 8,192, 1,024): 0.7844/0.5482, 0.7894/0.5528, 0.8705/0.5996
+2026-12-23T00:28:33Z stops_auto: row 0 80k: stop_commit_az.sh
+  row 0 80k: 10 log files in logs_cf-513az_80k; stop_80k.md; scores.csv: 3 rows of 80k
+  ec36c5e9 cf-513az: the 80k stop of ablation row 0 (_ab00_seed2, --seed 2). GM-MASE/GM-CRPS at the contexts 32,768, 8,192
+  SCORES row 0 80k (32,768, 8,192, 1,024): 0.7956/0.5509, 0.8034/0.5571, 0.8500/0.5850
+2026-12-23T02:08:39Z stops_auto: start
+2026-12-23T02:39:43Z stops_auto: row 10 10k: stop_commit_az.sh
+  row 10 10k: 10 log files in logs_cf-513az_10k; stop_10k.md; scores.csv: 3 rows of 10k
+  11385c22 cf-513az: the 10k stop of ablation row 10 (_ab10_dropout01, --dropout 0.1). GM-MASE/GM-CRPS at the contexts 32,
+  SCORES row 10 10k (32,768, 8,192, 1,024): 0.8338/0.5675, 0.8348/0.5688, 0.9012/0.6083
+2026-12-23T02:45:12Z stops_auto: row 4 80k: stop_commit_az.sh
+  row 4 80k: 10 log files in logs_cf-513az_80k; stop_80k.md; scores.csv: 3 rows of 80k
+  e5086860 cf-513az: the 80k stop of ablation row 4 (_ab04_ewma, --norm ewma). GM-MASE/GM-CRPS at the contexts 32,768, 8,1
+  SCORES row 4 80k (32,768, 8,192, 1,024): 0.8831/0.6241, 0.8853/0.6265, 0.9132/0.6397
+2026-12-23T02:50:42Z stops_auto: row 12 80k: stop_commit_az.sh
+  row 12 80k: 10 log files in logs_cf-513az_80k; stop_80k.md; scores.csv: 3 rows of 80k
+  496d2177 cf-513az: the 80k stop of ablation row 12 (_ab12_nosigrege, --sigreg-e 0). GM-MASE/GM-CRPS at the contexts 32,7
+  SCORES row 12 80k (32,768, 8,192, 1,024): 0.7967/0.5434, 0.7997/0.5454, 0.8423/0.5788
+2026-12-23T03:02:12Z stops_auto: row 13 80k: stop_commit_az.sh
+  row 13 80k: 10 log files in logs_cf-513az_80k; stop_80k.md; scores.csv: 3 rows of 80k
+  393d145e cf-513az: the 80k stop of ablation row 13 (_ab13_nosigregh, --sigreg-h 0). GM-MASE/GM-CRPS at the contexts 32,7
+  SCORES row 13 80k (32,768, 8,192, 1,024): 0.7737/0.5466, 0.7832/0.5539, 0.8538/0.5954
+2026-12-23T03:10:41Z stops_auto: row 17 80k: stop_commit_az.sh
+  row 17 80k: 10 log files in logs_cf-513az_80k; stop_80k.md; scores.csv: 3 rows of 80k
+  c69a8b6f cf-513az: the 80k stop of ablation row 17 (_ab17_nosigreg, --sigreg-e 0 --sigreg-h 0). GM-MASE/GM-CRPS at the c
+  SCORES row 17 80k (32,768, 8,192, 1,024): 0.7695/0.5440, 0.7786/0.5512, 0.8421/0.5898
+2026-12-23T03:17:10Z stops_auto: row 18 80k: stop_commit_az.sh
+  row 18 80k: 10 log files in logs_cf-513az_80k; stop_80k.md; scores.csv: 3 rows of 80k
+  e733f03a cf-513az: the 80k stop of ablation row 18 (_ab18_emaconst, --ema-schedule constant). GM-MASE/GM-CRPS at the con
+  SCORES row 18 80k (32,768, 8,192, 1,024): 0.7758/0.5420, 0.7822/0.5465, 0.8545/0.5848
+2026-12-23T03:24:39Z stops_auto: row C7 80k: stop_commit_az.sh
+  row C7 80k: 10 log files in logs_cf-513az_80k; stop_80k.md; scores.csv: 3 rows of 80k
+  4c1c7a28 cf-513az: the 80k stop of ablation row C7 (_abC7_emaconst, --ema-schedule constant). GM-MASE/GM-CRPS at the con
+  SCORES row C7 80k (32,768, 8,192, 1,024): 0.7831/0.5470, 0.7884/0.5512, 0.8639/0.5930
+2026-12-23T03:34:09Z stops_auto: row 0 20k: stop_commit_az.sh
+  row 0 20k: 10 log files in logs_cf-513az_20k; stop_20k.md; scores.csv: 3 rows of 20k
+  5fd594a1 cf-513az: the 20k stop of ablation row 0 (_ab00_seed2, --seed 2). GM-MASE/GM-CRPS at the contexts 32,768, 8,192
+  SCORES row 0 20k (32,768, 8,192, 1,024): 0.8142/0.5530, 0.8192/0.5564, 0.8776/0.5957
+2026-12-23T05:40:45Z stops_auto: row 10 20k: stop_commit_az.sh
+  row 10 20k: 10 log files in logs_cf-513az_20k; stop_20k.md; scores.csv: 3 rows of 20k
+  d1877cf5 cf-513az: the 20k stop of ablation row 10 (_ab10_dropout01, --dropout 0.1). GM-MASE/GM-CRPS at the contexts 32,
+  SCORES row 10 20k (32,768, 8,192, 1,024): 0.8227/0.5612, 0.8282/0.5647, 0.8889/0.6081
+2026-12-23T05:50:01Z stops_auto: row 11 20k: stop_commit_az.sh
+  hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+  push try 1 failed: fetch and rebase again
+  c73096ac cf-513az: the 20k stop of ablation row 11 (_ab11_noema, --ema-tau 0). GM-MASE/GM-CRPS at the contexts 32,768, 8
+  SCORES row 11 20k (32,768, 8,192, 1,024): 1.8004/1.2143, 1.7084/1.1554, 1.5718/1.0605
+2026-12-23T06:01:38Z stops_auto: row 12 20k: stop_commit_az.sh
+  row 12 20k: 10 log files in logs_cf-513az_20k; stop_20k.md; scores.csv: 3 rows of 20k
+  806b65d7 cf-513az: the 20k stop of ablation row 12 (_ab12_nosigrege, --sigreg-e 0). GM-MASE/GM-CRPS at the contexts 32,7
+  SCORES row 12 20k (32,768, 8,192, 1,024): 0.8193/0.5645, 0.8209/0.5661, 0.8654/0.5989
+2026-12-23T06:07:54Z stops_auto: row 13 20k: stop_commit_az.sh
+  row 13 20k: 10 log files in logs_cf-513az_20k; stop_20k.md; scores.csv: 3 rows of 20k
+  33190af1 cf-513az: the 20k stop of ablation row 13 (_ab13_nosigregh, --sigreg-h 0). GM-MASE/GM-CRPS at the contexts 32,7
+  SCORES row 13 20k (32,768, 8,192, 1,024): 0.8025/0.5468, 0.8083/0.5513, 0.8734/0.5983
+2026-12-23T06:14:10Z stops_auto: row 18 20k: stop_commit_az.sh
+  row 18 20k: 10 log files in logs_cf-513az_20k; stop_20k.md; scores.csv: 3 rows of 20k
+  137de71c cf-513az: the 20k stop of ablation row 18 (_ab18_emaconst, --ema-schedule constant). GM-MASE/GM-CRPS at the con
+  SCORES row 18 20k (32,768, 8,192, 1,024): 0.8026/0.5467, 0.8104/0.5526, 0.8792/0.5980
+2026-12-23T06:18:26Z stops_auto: row C7 20k: stop_commit_az.sh
+  row C7 20k: 10 log files in logs_cf-513az_20k; stop_20k.md; scores.csv: 3 rows of 20k
+  3c3ab09c cf-513az: the 20k stop of ablation row C7 (_abC7_emaconst, --ema-schedule constant). GM-MASE/GM-CRPS at the con
+  SCORES row C7 20k (32,768, 8,192, 1,024): 0.7953/0.5486, 0.7995/0.5512, 0.8795/0.5959
+2026-12-23T06:27:41Z stops_auto: row C0 20k: stop_commit_az.sh
+  row C0 20k: 10 log files in logs_cf-513az_20k; stop_20k.md; scores.csv: 3 rows of 20k
+  637e9658 cf-513az: the 20k stop of ablation row C0 (_abC0_seed2, --seed 2). GM-MASE/GM-CRPS at the contexts 32,768, 8,19
+  SCORES row C0 20k (32,768, 8,192, 1,024): 0.8244/0.5621, 0.8293/0.5658, 0.8832/0.6020
+2026-12-23T06:35:57Z stops_auto: row BN 20k: stop_commit_az.sh
+  row BN 20k: 10 log files in logs_cf-513az_20k; stop_20k.md; scores.csv: 3 rows of 20k
+  91b0cc08 cf-513az: the 20k stop of [BN] (--representation-pair false (trained on cf-513av)). GM-MASE/GM-CRPS at the cont
+  SCORES row BN 20k (32,768, 8,192, 1,024): 0.8074/0.5536, 0.8127/0.5552, 0.8656/0.5874
+2026-12-23T06:39:13Z stops_auto: end: stop file
