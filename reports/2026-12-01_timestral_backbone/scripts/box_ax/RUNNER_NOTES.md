@@ -186,3 +186,7 @@ do not kill its "rsync --server --sender"), cf-513az [f7f73f] (probably). Write 
 - 00:3x: SC64 80k try 1 out of memory (the overlap), try 2 runs (files _80k_resblock_r2_*). C6 40k record failed at the lint (busy_now_ax.py docstring semicolons), fixed, recorded 77f5423e. linear15k: 1.43 steps/s, peak 18,082 MiB, ends ~03:05. resblock30k ends ~04:00.
 - 00:4x: my row 0 (seed 2) 80k stop complete on cf-513az: 0.7956/0.5509, 0.8034/0.5571, 0.8500/0.5850 (worse than seed 1 beyond the noise threshold at 32,768 and 8,192: GM-MASE +0.024; commit ec36c5e9). The seed spread exceeds the eval noise threshold.
 - 00:5x: [BN] 40k recorded cd4dd480 (the first try failed: commit_ax.sh added only the rows' results folders; fixed: + extra_ids). The first wave (40k of rows 2, 8, 17, 18, C6, C7, [BN]) recorded; PR comment 7973726991 on #527 (logs/pr_comment_wave1.md). The cf-513av runner address: 'experiment: ...issues/513 [parent: orchestrate-contrastive-forecasting-513] [a4b44e]'.
+- 01:2x: SC64 80k head 00:22-00:58 (try 2), SC128b 80k head ended 01:12. SC64 80k recorded by hand with record_sc_ax.sh (60833dc6:
+  the stop table of cf-513aw + a line "head and scores on cf-513ax"; worse than [S64] beyond noise at 32,768 and 8,192).
+  record_loop3_ax.sh (PID see pgrep, one process) calls record_sc_ax.sh for SC64/SC128b stops. The cf-513aw runner is gone (not in
+  the agent list): tell the orchestrator only. GPU 1 took the row 1 20k head (00:42): the 10k/40k/80k heads were all claimed.
