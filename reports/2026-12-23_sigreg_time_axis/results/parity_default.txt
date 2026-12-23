@@ -1,0 +1,6 @@
+new code: 5beb7d632f9982e725558982138d1fdacb4f72cc and the files of the checkout; old code: f2c21236
+synthetic: EQUAL, bit for bit. 20 rows of 10 columns. sha256 old 4511019309a15ced, new 4511019309a15ced.
+  columns: step,loss,hf_rows_consumed,synth_rows_consumed,mixup_applied,ema_tau,rep_w,l_align,sigreg_e,sigreg_h
+covariates: EQUAL, bit for bit. 20 rows of 10 columns. sha256 old 9bf58954387bc04b, new 9bf58954387bc04b.
+  columns: step,loss,hf_rows_consumed,synth_rows_consumed,mixup_applied,ema_tau,rep_w,l_align,sigreg_e,sigreg_h
+39c23843 after 5beb7d63 changes tests/test_sphere.py only: the code of this check is the code of the PR.
