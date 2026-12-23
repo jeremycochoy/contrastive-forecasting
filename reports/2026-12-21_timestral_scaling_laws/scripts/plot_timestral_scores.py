@@ -10,10 +10,11 @@ import numpy as np
 from matplotlib.collections import LineCollection
 from matplotlib.colors import LinearSegmentedColormap, LogNorm
 from matplotlib.lines import Line2D
-from matplotlib.ticker import FixedLocator, NullFormatter, NullLocator
+from matplotlib.ticker import NullLocator
 
 sys.path.insert(0, str(Path(__file__).parent))
 import scaling_law
+import shifted_axis
 from envelope import GROUPS, fit_points, joint_laws, law_notes, laws_title, plot_law, plot_law_value
 from folder_runs import run_label, scored_runs
 from timestral_configs import size_facts, train_logs
@@ -26,9 +27,9 @@ STEP_NORM = LogNorm(vmin=1e4, vmax=1.7e5)
 STEP_TICKS = [1e4, 2e4, 4e4, 8e4, 1.66e5]
 MARKERS = {'align': 'o', 'contrastive': '^'}
 NAMES = {'align': 'L_align', 'contrastive': 'contrastive loss'}
-METRICS = {  # column: (axis label, y limits, y ticks)
-    'gm_mase': ('GM-MASE on GIFT-Eval (lower is better)', (0.745, 1.10), [0.75, 0.8, 0.85, 0.9, 0.95, 1.0, 1.05, 1.1]),
-    'gm_crps': ('GM-CRPS on GIFT-Eval (lower is better)', (0.515, 0.79), [0.52, 0.55, 0.6, 0.65, 0.7, 0.75]),
+METRICS = {  # column: (axis label, y limits)
+    'gm_mase': ('GM-MASE on GIFT-Eval (lower is better)', (0.745, 1.10)),
+    'gm_crps': ('GM-CRPS on GIFT-Eval (lower is better)', (0.515, 0.79)),
 }
 
 
@@ -65,36 +66,43 @@ def add_marker_legend(figure, colorbar):
     figure.legend(handles=shapes, loc='upper left', bbox_to_anchor=(box.x1 + 0.07, box.y1), frameon=False)
 
 
-def y_limits(runs, metric):
+def y_limits(runs, metric, plateau):
     """The frame of a panel: the top of METRICS, and a bottom a little under the lowest stop."""
-    _, (bottom, top), _ = METRICS[metric]
-    return min(bottom, min(r[metric].min() for r in runs) / 1.01), top
+    _, (bottom, top) = METRICS[metric]
+    return shifted_axis.frame(min(r[metric].min() for r in runs), plateau, bottom, top, margin=0.03)
 
 
-def style_panel(axis, runs, metric):
-    label, _, ticks = METRICS[metric]
-    axis.set(xscale='log', yscale='log', ylim=y_limits(runs, metric), ylabel=label)
-    axis.yaxis.set_major_locator(FixedLocator(ticks))
-    axis.yaxis.set_minor_formatter(NullFormatter())
-    axis.set_yticklabels([f'{t:g}' for t in ticks])
+def style_panel(axis, runs, metric, plateau):
+    """Log x; y spaced as log(score - plateau), numbered with the score (shifted_axis.py)."""
+    label, _ = METRICS[metric]
+    axis.set(xscale='log', ylabel=f'{label}\n{shifted_axis.spacing_text(plateau)}')
+    shifted_axis.apply(axis, plateau, y_limits(runs, metric, plateau))
     axis.grid(True, which='both', color='#e6e6e6', linewidth=0.6)
+
+
+def panel_laws(runs, metric):
+    """The law of this plot of each loss (envelope.PLOT_RULE) and the joint law of each loss."""
+    plot_laws = {}
+    for group in GROUPS:
+        (x, y), floor = fit_points(runs, group, lambda r: r['samples'], metric)
+        plot_laws[group] = plot_law(x, y, floor, 'D')
+    return plot_laws, joint_laws(runs, metric)
 
 
 def draw_panel(axis, runs, metric):
     points = [draw_run(axis, run, metric) for run in runs][-1]
     axis.autoscale_view()
-    style_panel(axis, runs, metric)
+    plot_laws, laws = panel_laws(runs, metric)
+    style_panel(axis, runs, metric, shifted_axis.axis_plateau([*plot_laws.values(), *laws.values()]))
     note_off_axis(axis, runs, metric, METRICS[metric][1][1])
-    draw_envelopes(axis, runs, metric)
+    draw_envelopes(axis, runs, metric, plot_laws, laws)
     return points
 
 
-def draw_envelopes(axis, runs, metric):
+def draw_envelopes(axis, runs, metric, plot_laws, laws):
     """For each loss, in its color: the law of this plot (solid) and the joint law (dashed), envelope.py."""
-    plot_laws, laws = {}, joint_laws(runs, metric)
     for group, (_, _, color) in GROUPS.items():
-        (x, y), floor = fit_points(runs, group, lambda r: r['samples'], metric)
-        plot_laws[group] = plot_law(x, y, floor, 'D')
+        (x, _), _ = fit_points(runs, group, lambda r: r['samples'], metric)
         span = np.geomspace(x.min() / 1.3, x.max() * 1.3, 60)
         axis.plot(span, plot_law_value(plot_laws[group], span), color=color, linewidth=2.6, zorder=4)
         known = scaling_law.samples_span(laws[group])
@@ -116,6 +124,7 @@ def law_footnote(figure, runs):
             f"{NAMES[g]} {scaling_law.law_text(law)}" + ('' if law['one_size'] else
                                                          f", here {law['E']:.3f} + {law['B_samples']:.3g} / D^{law['beta']:.3g}")
             for g, law in laws.items()))
+    lines.append(shifted_axis.NOTE)
     lines.append('x: the record stops, which the law of this plot targets. The data does not fix E: see the hover of '
                  'the page.')
     if law_notes(runs):

@@ -12,10 +12,10 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
-from matplotlib.ticker import FixedLocator, NullFormatter
 
 sys.path.insert(0, str(Path(__file__).parent))
 import scaling_law
+import shifted_axis
 from envelope import GROUPS, LEFT_OUT, fit_points, group_of, joint_laws, laws_title, plot_law, plot_law_value
 from folder_runs import scored_runs
 from timestral_configs import size_facts, train_logs
@@ -25,8 +25,7 @@ OUT = Path('/home/jupyter/cf_runs/timestral_curves/score_vs_compute_loglog.png')
 SETTINGS = Path(__file__).parent / 'run_settings.json'
 MEASURES = {'samples': 'D = samples', 'values': 'D = float values (samples x window)'}
 X_NAMES = {'samples': 'C', 'values': 'C values'}  # the units of the law of each plot (envelope.X_UNITS)
-METRICS = {'gm_mase': ('GM-MASE', (0.762, 1.04), [0.8, 0.85, 0.9, 0.95, 1.0]),
-           'gm_crps': ('GM-CRPS', (0.528, 0.71), [0.55, 0.6, 0.65, 0.7])}
+METRICS = {'gm_mase': ('GM-MASE', (0.762, 1.04)), 'gm_crps': ('GM-CRPS', (0.528, 0.71))}  # label, y limits
 
 
 def run_windows(runs):
@@ -66,19 +65,24 @@ def draw_envelopes(axis, runs, measure, metric, windows):
     return laws
 
 
-def y_limits(runs, metric):
+def panel_plateau(runs, metric, measure, laws):
+    """E of the y axis of a panel: the lowest plateau of the laws drawn in it (shifted_axis.py). The joint laws are
+    drawn with D = samples only."""
+    drawn = [*laws.values(), *(joint_laws(runs, metric).values() if measure == 'samples' else [])]
+    return shifted_axis.axis_plateau(drawn)
+
+
+def y_limits(runs, metric, plateau):
     """The frame of a panel: the top of METRICS, and a bottom a little under the lowest stop."""
-    _, (bottom, top), _ = METRICS[metric]
-    return min(bottom, min(r[metric].min() for r in runs) / 1.01), top
+    _, (bottom, top) = METRICS[metric]
+    return shifted_axis.frame(min(r[metric].min() for r in runs), plateau, bottom, top, margin=0.03)
 
 
-def style(axis, measure, metric, laws, limits):
-    label, _, ticks = METRICS[metric]
-    axis.set(xscale='log', yscale='log', ylim=limits, ylabel=f'{label} (lower is better)',
+def style(axis, measure, metric, laws, plateau, limits):
+    label, _ = METRICS[metric]
+    axis.set(xscale='log', ylabel=f'{label} (lower is better)\n{shifted_axis.spacing_text(plateau)}',
              xlabel=f'compute C = 6 N D, {MEASURES[measure]}')
-    axis.yaxis.set_major_locator(FixedLocator(ticks))
-    axis.yaxis.set_minor_formatter(NullFormatter())
-    axis.set_yticklabels([f'{t:g}' for t in ticks])
+    shifted_axis.apply(axis, plateau, limits)
     axis.grid(True, which='major', color='#e6e6e6', linewidth=0.6)
     axis.set_title(f'{label}: ' + laws_title(laws), loc='left', fontsize=9)
     handles = [Line2D([], [], color=c, marker='o', markersize=3, linewidth=0.9, label=f'runs: {n}')
@@ -103,7 +107,8 @@ def main():
         for col, measure in enumerate(MEASURES):
             draw_runs(axes[row, col], runs, measure, metric, windows)
             laws = draw_envelopes(axes[row, col], runs, measure, metric, windows)
-            style(axes[row, col], measure, metric, laws, y_limits(runs, metric))
+            plateau = panel_plateau(runs, metric, measure, laws)
+            style(axes[row, col], measure, metric, laws, plateau, y_limits(runs, metric, plateau))
     figure.tight_layout()
     figure.savefig(OUT, bbox_inches='tight')
     print(OUT)

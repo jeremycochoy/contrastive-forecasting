@@ -15,6 +15,7 @@ from scipy.optimize import linprog
 
 sys.path.insert(0, str(Path(__file__).parent))
 import scaling_law
+import shifted_axis
 from envelope import GROUPS, OUT_OF_FIT, joint_laws, law_notes
 from folder_runs import scored_runs
 from timestral_configs import size_facts, train_logs
@@ -37,12 +38,16 @@ def plateaus(runs):
     return {m: joint_laws(runs, m)['align']['E'] for m in METRICS}
 
 
-def y_range(values, metric, plateau):
-    """The frame of a panel in score minus E: the top of METRICS, and a bottom under the lowest stop. The plot is
-    about the bottom of each column."""
+def axis_plateaus(runs):
+    """E of the y axis for each score: the lowest plateau of the joint laws (shifted_axis.py)."""
+    return {m: shifted_axis.axis_plateau(joint_laws(runs, m).values()) for m in METRICS}
+
+
+def y_range(values, metric, axis_plateau):
+    """The frame of a panel, in score: the top of METRICS, and a bottom under the lowest stop. The plot is about the
+    bottom of each column."""
     _, (bottom, top), _ = METRICS[metric]
-    above = np.asarray(values) - plateau
-    return min(bottom - plateau, above[above > 0].min() / 1.25), top - plateau
+    return shifted_axis.frame(np.min(values), axis_plateau, bottom, top, margin=0.08)
 
 
 def column_minima(runs, metric, plateau=0.0):
@@ -85,16 +90,8 @@ def weights_text(runs):
     return ', '.join(f'{size_text(n)} {w:.2g}' for n, _, w in column_minima(runs, 'gm_mase'))
 
 
-def log_ticks(low, high):
-    """Ticks of a log axis within (low, high): 1, 1.5, 2, 3, 5 and 7 times a power of 10, more on a short axis."""
-    short = np.log10(high / low) < 0.6
-    multipliers = (1, 1.2, 1.4, 1.6, 1.8, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 8, 9) if short else (1, 1.5, 2, 3, 5, 7)
-    steps = [m * 10.0 ** e for e in range(-4, 2) for m in multipliers]
-    return [round(t, 6) for t in steps if low <= t <= high]
-
-
 def envelope_label(metric, slope, plateau=0.0):
-    name = METRICS[metric][0].split(' ')[0] + (' - E' if plateau else '')
+    name = METRICS[metric][0].split(' ')[0] + (f' - {plateau:.3f}' if plateau else '')
     return f'line without 18.0M: {name} ~ N^{slope:+.3f}, doubling N: {(2 ** slope - 1) * 100:+.1f} %'
 
 
@@ -110,48 +107,44 @@ def sideways_positions(runs):
     return {r['name']: r['parameters'] * 10 ** positions[r['name']] for r in runs}
 
 
-def draw_panel(axis, runs, x_of, metric, norm, plateau):
-    """The score minus the plateau E of the law, log-log, with the envelope fitted on the same values."""
+def draw_panel(axis, runs, x_of, metric, norm, plateau, axis_plateau):
+    """The score against the size on a log x axis and a y axis spaced as log(score - axis_plateau) (shifted_axis.py),
+    with the envelope fitted on the score minus plateau, the E of the joint law of L_align."""
     for run in runs:
         x = np.full(len(run[metric]), x_of[run['name']])
-        points = axis.scatter(x, run[metric] - plateau, c=run['samples'], cmap=SAMPLE_COLORS, norm=norm,
+        points = axis.scatter(x, run[metric], c=run['samples'], cmap=SAMPLE_COLORS, norm=norm,
                               marker=MARKERS[run['kind']], s=34, edgecolors='#333333', linewidths=0.4, zorder=3)
     label, limits, _ = METRICS[metric]
-    low, high = y_range(np.concatenate([r[metric] for r in runs]), metric, plateau)
-    ticks = log_ticks(low, high)
-    axis.set(xscale='log', yscale='log', ylim=(low, high),
-             ylabel=f"{label.split(' ')[0]} - E, E = {plateau:.3f} (lower is better)")
-    axis.yaxis.set_major_locator(FixedLocator(ticks))
-    axis.yaxis.set_minor_formatter(NullFormatter())
-    axis.set_yticklabels([f'{t:g}' for t in ticks])
+    axis.set(xscale='log', ylabel=f"{label.split(' ')[0]} (lower is better)\n{shifted_axis.spacing_text(axis_plateau)}")
+    shifted_axis.apply(axis, axis_plateau, y_range(np.concatenate([r[metric] for r in runs]), metric, axis_plateau))
     axis.grid(True, which='major', color='#e6e6e6', linewidth=0.6)
     note_off_axis(axis, runs, metric, limits[1])
     draw_envelope(axis, runs, metric, plateau)
-    draw_laws(axis, runs, metric, plateau)
+    draw_laws(axis, runs, metric)
     return points
 
 
 def draw_envelope(axis, runs, metric, plateau):
     slope, intercept = envelope_fit(runs, metric, plateau)
     sizes = np.geomspace(*envelope_range(runs), 40)
-    axis.plot(sizes, np.exp(intercept) * sizes ** slope, color=GROUPS['align'][2], linewidth=2.2, zorder=2)
+    axis.plot(sizes, plateau + np.exp(intercept) * sizes ** slope, color=GROUPS['align'][2], linewidth=2.2, zorder=2)
     minima = column_minima(runs, metric, plateau)
-    axis.scatter([m[0] for m in minima], [m[1] for m in minima], marker='x', color='black', s=45, linewidths=1.6,
-                 zorder=4)
+    axis.scatter([m[0] for m in minima], [m[1] + plateau for m in minima], marker='x', color='black', s=45,
+                 linewidths=1.6, zorder=4)
     axis.set_title(envelope_label(metric, slope, plateau) + ' (solid; x: lowest stop of a column, at its size)',
                    loc='right', fontsize=8.5)
 
 
-def draw_laws(axis, runs, metric, plateau):
+def draw_laws(axis, runs, metric):
     """The joint law of each loss (dashed): L_align along the compute-optimal line, against N; contrastive, its one
     size, at its most samples."""
     laws = joint_laws(runs, metric)
     sizes = np.geomspace(*envelope_range(runs), 40)
-    axis.plot(sizes, scaling_law.size_curve(laws['align'], sizes) - plateau, color=GROUPS['align'][2],
+    axis.plot(sizes, scaling_law.size_curve(laws['align'], sizes), color=GROUPS['align'][2],
               linewidth=2.0, dashes=(5, 3), zorder=2)
     contrastive = laws['contrastive']
     span = contrastive_span(contrastive)
-    axis.plot(span, scaling_law.size_curve(contrastive, span) - plateau, color=GROUPS['contrastive'][2], linewidth=2.0,
+    axis.plot(span, scaling_law.size_curve(contrastive, span), color=GROUPS['contrastive'][2], linewidth=2.0,
               dashes=(5, 3), zorder=2)
 
 
@@ -166,8 +159,9 @@ def law_footnote(runs):
     contrastive = joint_laws(runs, 'gm_mase')['contrastive']
     how = ('the same rule, drawn along its compute-optimal line' if scaling_law.two_plots(contrastive)
            else 'its one size, at its most samples')
-    lines = ['Dashed: the joint law of the loss minus E. L_align: fitted on the size and compute plots only, drawn here '
-             f'along the compute-optimal line. Contrastive loss: {how}. E: the plateau of the joint law of L_align.']
+    lines = ['Dashed: the joint law of the loss. L_align: fitted on the size and compute plots only, drawn here along '
+             f'the compute-optimal line. Contrastive loss: {how}. Solid: the line of this plot, with the E of the '
+             'joint law of L_align.', shifted_axis.NOTE]
     for metric in METRICS:
         laws = joint_laws(runs, metric)
         near = laws['align']['near_best']['E']
@@ -223,8 +217,8 @@ def main():
     samples = np.concatenate([r['samples'] for r in runs])
     norm = LogNorm(vmin=samples.min(), vmax=samples.max())
     figure, axes = plt.subplots(2, 1, figsize=(10, 12), dpi=150, sharex=True)
-    plateau = plateaus(runs)
-    points = [draw_panel(axis, runs, x_of, metric, norm, plateau[metric])
+    plateau, axis_plateau = plateaus(runs), axis_plateaus(runs)
+    points = [draw_panel(axis, runs, x_of, metric, norm, plateau[metric], axis_plateau[metric])
               for axis, metric in zip(axes, METRICS)][-1]
     # The footnote starts under the x label, which goes lower when the size labels take 2 lines.
     axes[1].annotate(law_footnote(runs), xy=(0.0, 0.0), xycoords=(axes[1].transAxes, axes[1].xaxis.label),

@@ -44,18 +44,22 @@ CONTRASTIVE_NAMES = {
 }
 # More contrastive labels: run -> label position (samples, loss). The red curve at the top.
 EXTRA_CONTRASTIVE_LABELS = {'timestral_dhf8_tau03': (1.2e2, 0.85)}
-# L_align runs: (label, point of the curve to mark, label position (samples, loss), alignment)
-ALIGN_LABELS = {
-    'timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k':
-        ('width 256, L_rep 1', 'early', (1.2e2, 0.535), 'left'),
-    'timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k':
-        ('width 256, no L_rep', 'early', (1.2e2, 0.51), 'left'),
+# Short names of older L_align runs; the other runs take their label (folder_runs.run_label)
+ALIGN_NAMES = {
+    'timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k': 'width 256, L_rep 1',
+    'timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k': 'width 256, no L_rep',
     'timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k':
-        ('8 + 8 layers, width 192, L_rep 1', 'early', (1.2e2, 0.487), 'left'),
-    'timestral_w8192_align_rep1c_synth': ('synthetic rows only, window 8,192', 'lowest', (4e6, 0.432), 'center'),
+        '8 + 8 layers, width 192, L_rep 1',
+    'timestral_w8192_align_rep1c_synth': 'synthetic rows only, window 8,192',
 }
 EARLY_GROUP_NOTE = ('lowest early: window 32,768, patch 16, batch 64,\nforecast blocks up to 1,024 values',
                     (1.2e2, 0.555))
+# Label positions (samples, loss) of the lowest L_align curves, among the runs on the blue half
+EARLY_POSITIONS = [(1.2e2, 0.535), (1.2e2, 0.51), (1.2e2, 0.487)]  # the lowest early dips, the highest dip first
+LATE_POSITIONS = [(1.2e2, 0.405), (1.2e2, 0.425)]  # the lowest curve ends, the lowest first
+# L_align runs with a label at the end of the curve: run -> label position
+END_LABELS = {'timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k':
+              (1.5e6, 1.3)}
 
 
 def plain_log_ticks(axis, values):
@@ -168,15 +172,41 @@ def draw_align(axis, colorbar_axis, runs, best_mase, best_samples):
     axis.legend([best_legend_handle(), no_score], ['stop with the best GM-MASE of the run', 'no score yet'],
                 loc='upper right', frameon=False, fontsize=8)
     score_colorbar(axis, colorbar_axis)
-    for name in curves.keys() & ALIGN_LABELS.keys():
-        if best_mase.get(name, 0) > RED_HALF:
-            continue  # a red curve is a bad run: no label
-        text, where, position, alignment = ALIGN_LABELS[name]
-        annotate(axis, marked_point(*curves[name], where), text, position, alignment)
     note, position = EARLY_GROUP_NOTE
     axis.text(*position, note, ha='left', va='bottom', fontsize=7.5, color='black')
+    for point, text, position, alignment in align_labels(curves, best_mase):
+        annotate(axis, point, text, position, alignment)
     style_panel(axis, curves, 'training loss (L_align term)', f'L_align ({len(curves)} runs)')
-    axis.set_ylim(bottom=0.41)
+    axis.set_ylim(bottom=0.38)
+
+
+def align_labels(curves, best_mase):
+    """The labels of the lowest L_align curves among the runs on the blue half: at their end (LATE_POSITIONS), in the
+    early dip (EARLY_POSITIONS, the other runs), and the runs of END_LABELS at their end. Each label: (point of the
+    curve, text, label position, alignment)."""
+    good = [name for name in curves if best_mase.get(name, np.inf) <= RED_HALF]
+    late = sorted(good, key=lambda name: curves[name][1][-1])[:len(LATE_POSITIONS)]
+    dips = {name: marked_point(*curves[name], 'early') for name in good if name not in late and has_dip(curves[name])}
+    early = sorted(sorted(dips, key=lambda name: dips[name][1])[:len(EARLY_POSITIONS)], key=lambda name: -dips[name][1])
+    end = {name: (curves[name][0][-1], curves[name][1][-1]) for name in good}
+    placed = [(name, end[name], position, 'left') for name, position in zip(late, LATE_POSITIONS)]
+    placed += [(name, dips[name], position, 'left') for name, position in zip(early, EARLY_POSITIONS)]
+    placed += [(name, end[name], position, 'center') for name, position in END_LABELS.items()
+               if name in good and name not in late]
+    return [(point, f'{align_name(name)} (best GM-MASE {best_mase[name]:.3f})', position, alignment)
+            for name, point, position, alignment in placed]
+
+
+def has_dip(curve):
+    x, _ = curve
+    return bool(((x > EARLY_DIP[0]) & (x < EARLY_DIP[1])).any())
+
+
+def align_name(name):
+    """The short name of an L_align run: ALIGN_NAMES, else its label without the name of the loss. An ablation run
+    shows its row only."""
+    label = ALIGN_NAMES.get(name) or run_label(name).replace('L_align, ', '')
+    return 'ablation row' + label.partition('ablation row')[2] if 'ablation row' in label else label
 
 
 def main():

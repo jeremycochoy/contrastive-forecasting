@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import make_score_page as score_page
 import plot_timestral_loss as loss_plot
 import plot_timestral_size as size_plot
+import shifted_axis
 from folder_runs import folder_loss_runs, folder_names, folder_scores, run_label
 from timestral_configs import run_settings
 from timestral_runs import all_runs, all_scores, load_details, log_binned
@@ -83,8 +84,7 @@ def build_entries():
 
 
 def labelled_points(entries):
-    """The black labels of figure 1, as in the PNG: (panel, point, text, label position)."""
-    by_name = {e['name']: e for e in entries}
+    """The black labels of figure 1, as in the PNG: (panel, point, text, label position, alignment)."""
     good = [e for e in entries if e['curve'] and e['curve']['panel'] == 0 and e['best']
             and e['best']['gm_mase'] <= loss_plot.RED_HALF]
     lowest = sorted(good, key=lambda e: e['curve']['y'][-1])[:3]
@@ -93,13 +93,11 @@ def labelled_points(entries):
     labels = []
     for rank, e in enumerate(sorted(lowest, key=lambda e: -best_point(e)[1])):
         text = f"{loss_plot.contrastive_name(e['name'])} (best GM-MASE {e['best']['gm_mase']:.3f})"
-        labels.append((0, best_point(e), text, (1.2e2, 0.034 * 0.84 ** rank)))
-    for name, (text, where, position, _) in loss_plot.ALIGN_LABELS.items():
-        e = by_name.get(name)
-        if e and e['curve'] and not (e['best'] and e['best']['gm_mase'] > loss_plot.RED_HALF):
-            point = loss_plot.marked_point(np.array(e['curve']['x']), np.array(e['curve']['y']), where)
-            labels.append((1, point, text, position))
-    return labels
+        labels.append((0, best_point(e), text, (1.2e2, 0.034 * 0.84 ** rank), 'left'))
+    curves = {e['name']: (np.array(e['curve']['x']), np.array(e['curve']['y'])) for e in entries
+              if e['curve'] and e['curve']['panel'] == 1}
+    best = {e['name']: e['best']['gm_mase'] for e in entries if e['best']}
+    return labels + [(1, *label) for label in loss_plot.align_labels(curves, best)]
 
 
 def log_axis(figure, row, axis, limits, ticks, title=None, **extra):
@@ -151,11 +149,11 @@ def legend_traces():
 
 
 def label_annotations(figure, entries):
-    for panel, (px, py), text, (tx, ty) in labelled_points(entries):
+    for panel, (px, py), text, (tx, ty), alignment in labelled_points(entries):
         xref, yref = ref(panel + 1)
         figure.add_annotation(x=np.log10(px), y=np.log10(py), ax=np.log10(tx), ay=np.log10(ty), xref=xref, yref=yref,
                               axref=xref, ayref=yref, text=text, showarrow=True, arrowhead=0, arrowwidth=0.8,
-                              xanchor='left', font=dict(size=11, color='black'), bgcolor='rgba(255,255,255,0.9)')
+                              xanchor=alignment, font=dict(size=11, color='black'), bgcolor='rgba(255,255,255,0.9)')
     note, (nx, ny) = loss_plot.EARLY_GROUP_NOTE
     figure.add_annotation(x=np.log10(nx), y=np.log10(ny), xref='x2', yref='y2', text=note.replace('\n', '<br>'),
                           showarrow=False, xanchor='left', yanchor='bottom', align='left', font=dict(size=11))
@@ -173,7 +171,7 @@ def loss_figure(entries):
     figure.update_traces(selector=dict(mode='lines+markers'), mode='lines')  # a curve turns into a thick black line
     label_annotations(figure, entries)
     log_axis(figure, 1, 'y', (0.019, 3), [0.02, 0.03, 0.05, 0.1, 0.2, 0.3, 0.5, 1, 2], 'contrastive loss minus l_floor')
-    log_axis(figure, 2, 'y', (0.41, 2.3), [0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.5, 2], 'training loss (L_align term)')
+    log_axis(figure, 2, 'y', (0.38, 2.3), [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.5, 2], 'training loss (L_align term)')
     for row in (1, 2):
         figure.update_xaxes(type='log', range=[np.log10(40), np.log10(8e7)], gridcolor='#ececec',
                             showticklabels=True, row=row, col=1)
@@ -192,7 +190,25 @@ def samples_figure(entries):
              for trace in envelope_traces(runs, metric, lambda r: r['samples'], 'D', row, view='samples')]
     figure = go.Figure(data=data[:-2] + lines + data[-2:], layout=figure.layout)  # the highlight traces stay last
     figure.update_layout(height=1050)
+    shift_axes(figure, entries, runs)
     return figure
+
+
+def shift_axes(figure, entries, runs):
+    """The y axes of the samples tab, spaced as log(score - E) (shifted_axis.py)."""
+    import envelope
+    plateaus = {}
+    for row, (metric, (label, (bottom, top), _)) in enumerate(score_page.METRICS.items(), start=1):
+        laws = [*group_laws(runs, metric, lambda r: r['samples'], 'D').values(),
+                *envelope.joint_laws(runs, metric).values()]
+        name = axis_name('y', row)
+        plateau = plateaus[name] = shifted_axis.axis_plateau(laws)
+        lowest = min(p[metric] for e in entries for p in e['points'])
+        axis = shifted_axis.plotly_axis(plateau, shifted_axis.frame(lowest, plateau, bottom, top, 0.03))
+        title = dict(text=f'{label}<br>{shifted_axis.spacing_text(plateau)}')
+        figure.update_layout({'yaxis' + name[1:]: dict(**axis, title=title)})
+    shifted_axis.shift_traces(figure, plateaus)
+    figure.layout.meta = {'shift': list(plateaus.values())}
 
 
 def envelope_traces(runs, metric, x_of_run, x_name, row, col=None, view=None):
@@ -241,7 +257,7 @@ def size_positions(entries):
     return size_plot.sideways_positions(runs)
 
 
-def size_marker_trace(entries, metric, kind, sample_range, show_scale, plateau):
+def size_marker_trace(entries, metric, kind, sample_range, show_scale):
     picked = [(i, j, p) for i, e in enumerate(entries) if e['kind'] == kind and e.get('size_x')
               for j, p in enumerate(e['points'])]
     ticks = [1e6, 2e6, 5e6, 1e7, 2e7, 4e7]
@@ -251,12 +267,12 @@ def size_marker_trace(entries, metric, kind, sample_range, show_scale, plateau):
                   colorbar=dict(title=dict(text='training samples seen at the stop', side='right'), thickness=14,
                                 tickvals=list(np.log10(ticks)), ticktext=['1M', '2M', '5M', '10M', '20M', '40M'])
                   if show_scale else None)
-    return go.Scatter(x=[entries[i]['size_x'] for i, _, _ in picked], y=[p[metric] - plateau for _, _, p in picked],
+    return go.Scatter(x=[entries[i]['size_x'] for i, _, _ in picked], y=[p[metric] for _, _, p in picked],
                       customdata=[[i, j] for i, j, _ in picked], mode='markers', marker=marker,
                       name=score_page.NAMES[kind], hoverinfo='none', showlegend=metric == 'gm_mase', legendgroup=kind)
 
 
-def size_axes(figure, entries, plateau):
+def size_axes(figure, entries, axis_plateau):
     sizes = sorted({float(f"{e['parameters']:.2g}") for e in entries if e.get('size_x')})
     centers = [float(np.mean([e['parameters'] for e in entries if e.get('size_x')
                               and float(f"{e['parameters']:.2g}") == s])) for s in sizes]
@@ -265,9 +281,10 @@ def size_axes(figure, entries, plateau):
                  griddash='dash', gridcolor='#d6d6d6')
     for row, (metric, (label, limits, _)) in enumerate(SIZE_METRICS.items(), start=1):
         values = [p[metric] for e in entries for p in e['points']]
-        low, high = size_plot.y_range(values, metric, plateau[metric])
-        log_axis(figure, row, 'y', (low, high), size_plot.log_ticks(low, high),
-                 f"{label.split(' ')[0]} - E, E = {plateau[metric]:.3f}")
+        plateau = axis_plateau[metric]
+        figure.update_yaxes(**shifted_axis.plotly_axis(plateau, size_plot.y_range(values, metric, plateau)),
+                            title_text=f"{label.split(' ')[0]}<br>{shifted_axis.spacing_text(plateau)}",
+                            gridcolor='#ececec', row=row, col=1)
         figure.update_xaxes(type='log', range=list(np.log10(size_plot.X_LIMITS)), tickvals=centers,
                             ticktext=size_plot.tick_texts(centers, '<br>'), minor=minor, showticklabels=True,
                             gridcolor='#ececec', row=row, col=1)
@@ -297,38 +314,40 @@ def size_envelope_traces(figure, entries, metric, row, plateau):
     import envelope
     import scaling_law
     text = envelope.size_fit_text(metric.upper().replace('_', '-'), slope, size_plot.weights_text(runs))
-    yield go.Scatter(x=sizes, y=np.exp(intercept) * sizes ** slope, mode='lines', hovertemplate=text + '<extra></extra>',
-                     showlegend=False, line=dict(color=envelope.GROUPS['align'][2], width=3))
+    yield go.Scatter(x=sizes, y=plateau + np.exp(intercept) * sizes ** slope, mode='lines',
+                     hovertemplate=text + '<extra></extra>', showlegend=False, line=dict(color=envelope.GROUPS['align'][2], width=3))
     laws, name = envelope.joint_laws(runs, metric), metric.upper().replace('_', '-')
-    yield go.Scatter(x=sizes, y=scaling_law.size_curve(laws['align'], sizes) - plateau, mode='lines',
+    yield go.Scatter(x=sizes, y=scaling_law.size_curve(laws['align'], sizes), mode='lines',
                      hovertemplate=envelope.law_hover('align', name, laws['align'], 'size') + '<extra></extra>',
                      showlegend=False, line=dict(color=envelope.GROUPS['align'][2], width=2.5, dash='dash'))
     span = size_plot.contrastive_span(laws['contrastive'])
-    yield go.Scatter(x=span, y=scaling_law.size_curve(laws['contrastive'], span) - plateau, mode='lines', showlegend=False,
+    yield go.Scatter(x=span, y=scaling_law.size_curve(laws['contrastive'], span), mode='lines', showlegend=False,
                      hovertemplate=envelope.law_hover('contrastive', name, laws['contrastive'], 'size') + '<extra></extra>',
                      line=dict(color=envelope.GROUPS['contrastive'][2], width=2.5, dash='dash'))
-    yield go.Scatter(x=[m[0] for m in minima], y=[m[1] for m in minima], mode='markers', hoverinfo='skip',
+    yield go.Scatter(x=[m[0] for m in minima], y=[m[1] + plateau for m in minima], mode='markers', hoverinfo='skip',
                      showlegend=False, marker=dict(symbol='x', size=10, color='black'))
 
 
 def size_figure(entries):
-    """Figure 3: the score minus the plateau E of the law, against the model size, with its envelope."""
-    plateau = size_plot.plateaus(score_runs(entries))
+    """Figure 3: the score against the model size, with its envelope. The y axes: shifted_axis.py."""
+    runs = score_runs(entries)
+    plateau, axis_plateau = size_plot.plateaus(runs), size_plot.axis_plateaus(runs)
     figure = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.08)
     samples = [p['samples'] for e in entries for p in e['points']]
     sample_range = (np.log10(min(samples)), np.log10(max(samples)))
     for row, metric in enumerate(SIZE_METRICS, start=1):
         for kind in ('align', 'contrastive'):
             figure.add_trace(size_marker_trace(entries, metric, kind, sample_range,
-                                               row == 1 and kind == 'align', plateau[metric]), row=row, col=1)
+                                               row == 1 and kind == 'align'), row=row, col=1)
     for row, metric in enumerate(SIZE_METRICS, start=1):
         for trace in size_envelope_traces(figure, entries, metric, row, plateau[metric]):
             figure.add_trace(trace, row=row, col=1)
     for row in (1, 2):
         figure.add_trace(score_page.highlight_trace(row), row=row, col=1)
     figure.update_traces(selector=dict(mode='lines+markers'), mode='markers')
-    size_axes(figure, entries, plateau)
-    figure.layout.meta = {'plateau': plateau}
+    size_axes(figure, entries, axis_plateau)
+    shifted_axis.shift_traces(figure, {'y': axis_plateau['gm_mase'], 'y2': axis_plateau['gm_crps']})
+    figure.layout.meta = {'shift': [axis_plateau['gm_mase'], axis_plateau['gm_crps']]}
     figure.update_layout(height=1000, template='plotly_white', hovermode='closest', hoverdistance=12,
                          margin=dict(l=70, r=40, t=30, b=60), font=dict(family='system-ui, sans-serif', size=12),
                          legend=dict(x=0.01, y=0.09, bgcolor='rgba(255,255,255,0.85)', title_text='loss'))
@@ -398,17 +417,23 @@ def compute_figure(entries):
         figure.add_trace(go.Scatter(x=[], y=[], mode='lines+markers', hoverinfo='skip', showlegend=False,
                                     line=dict(color='#111111', width=3), marker=dict(size=9, color='#111111')),
                          row=k // 2 + 1, col=k % 2 + 1)
-    style_compute(figure, cells, runs)
+    plateaus = {axis_name('y', k // 2 + 1, k % 2 + 1): compute_plot.panel_plateau(
+        runs, metric, measure, group_laws(runs, metric, x_of[measure], compute_plot.X_NAMES[measure]))
+        for k, (metric, measure) in enumerate(cells)}
+    style_compute(figure, cells, runs, plateaus)
+    shifted_axis.shift_traces(figure, plateaus)
+    figure.layout.meta = {'shift': list(plateaus.values())}
     return figure
 
 
-def style_compute(figure, cells, runs):
+def style_compute(figure, cells, runs, plateaus):
     import plot_timestral_compute as compute_plot
     for k, (metric, measure) in enumerate(cells):
-        label, _, ticks = compute_plot.METRICS[metric]
-        limits = compute_plot.y_limits(runs, metric)
+        label, _ = compute_plot.METRICS[metric]
         row, col = k // 2 + 1, k % 2 + 1
-        figure.update_yaxes(type='log', range=list(np.log10(limits)), tickvals=ticks, title_text=label, row=row, col=col)
+        plateau = plateaus[axis_name('y', row, col)]
+        figure.update_yaxes(**shifted_axis.plotly_axis(plateau, compute_plot.y_limits(runs, metric, plateau)),
+                            title_text=f'{label}<br>{shifted_axis.spacing_text(plateau)}', row=row, col=col)
         figure.update_xaxes(type='log', title_text=f'compute C = 6 N D, {compute_plot.MEASURES[measure]}',
                             row=row, col=col)
     figure.update_layout(height=1000, template='plotly_white', hovermode='closest', hoverdistance=10,
@@ -434,12 +459,12 @@ SECTIONS = {
                'this plot for each loss, E + K / C^s fitted on this plot alone. Dashed, '
                'left only: the joint law of each loss (D = samples), its lowest value at each C. x: the record '
                'stops. Hover a line for its rule.',
-    'size': 'The score minus E, the plateau of the joint law of L_align (the data does not fix E; the page uses the '
-            'largest E that fits about as well). The same stops against the parameters of the model, with the bottom '
+    'size': 'The same stops against the parameters of the model, with the bottom '
             'of each column in the frame. The color gives the training samples seen at the stop. The runs of one size '
             'are spread a little sideways. Solid: the line of this plot (a column counts with a weight: the samples '
             'of its longest run over the most samples; hover the line). Dashed: the joint law of each loss, '
-            'along its compute-optimal line (a law of one size: at that size). This axis magnifies the gaps: a gap of 3 % of the score is about 30 % of the score minus E.',
+            'along its compute-optimal line (a law of one size: at that size). The data does not fix E of the laws: '
+            'the page uses the largest E that fits about as well.',
 }
 PAGE = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Timestral-backbone runs (cf #513)</title>
@@ -513,16 +538,17 @@ function hlData(mode, run) {
   if (!pts.length) return Array(HL_COUNT[mode]).fill(none);
   if (mode === 'compute') { const c = run.compute;
     return [[c.samples, scores('gm_mase')], [c.values, scores('gm_mase')], [c.samples, scores('gm_crps')], [c.values, scores('gm_crps')]]; }
-  if (mode === 'size') { const e = FIGS.size.layout.meta.plateau, xs = pts.map(() => run.size_x);
-    return [[xs, scores('gm_mase').map(v => v - e.gm_mase)], [xs, scores('gm_crps').map(v => v - e.gm_crps)]]; }
+  if (mode === 'size') { const xs = pts.map(() => run.size_x);
+    return [[xs, scores('gm_mase')], [xs, scores('gm_crps')]]; }
   const xs = pts.map(p => p.samples);
   return [[xs, scores('gm_mase')], [xs, scores('gm_crps')]];
 }
 function highlight(mode, i) {
   const div = divs[mode]; if (!made[mode]) return;
-  const n = div.data.length, count = HL_COUNT[mode];
+  const n = div.data.length, count = HL_COUNT[mode], shift = (FIGS[mode].layout.meta || {}).shift || [];
   const d = i === null ? Array(count).fill([[], []]) : hlData(mode, RUNS[i]);
-  Plotly.restyle(div, {x: d.map(p => p[0]), y: d.map(p => p[1])}, [...Array(count).keys()].map(c => n - count + c));
+  Plotly.restyle(div, {x: d.map(p => p[0]), y: d.map((p, c) => p[1].map(v => v - (shift[c] || 0)))},
+                 [...Array(count).keys()].map(c => n - count + c));
 }
 function makePlot(mode) {
   const div = divs[mode] = document.getElementById('plot-' + mode);
@@ -564,8 +590,9 @@ def table_rows(entries, extras):
 
 
 def sections_html():
-    return ''.join(f'<section id="tab-{key}" hidden><p class="sub">{text}</p><div id="plot-{key}"></div></section>'
-                   for key, text in SECTIONS.items())
+    notes = {key: ' ' + shifted_axis.NOTE for key in ('samples', 'size', 'compute')}
+    return ''.join(f'<section id="tab-{key}" hidden><p class="sub">{text}{notes.get(key, "")}</p>'
+                   f'<div id="plot-{key}"></div></section>' for key, text in SECTIONS.items())
 
 
 def main():

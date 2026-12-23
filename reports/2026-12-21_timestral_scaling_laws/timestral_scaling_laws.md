@@ -14,7 +14,7 @@ but its largest gap is 8.4 %.
 
 The interactive page [`timestral_plots.html`](timestral_plots.html) holds all the plots. Download it and open it in a
 browser: it holds the data and Plotly. Hover a point to see the settings of its run. Hover a fit to see its rule. The
-scores were read on 2026-12-23 at 11:33 UTC.
+scores were read on 2026-12-23 at 18:11 UTC.
 
 ![GM-MASE and GM-CRPS against the compute C = 6 N D, with the law of each plot and the joint law of each loss](plots/score_vs_compute_loglog.png)
 
@@ -33,20 +33,24 @@ no L_rep has the lowest stop at 80k (0.7653). The dashed L_align curve is the jo
 line: at each C, the model size with the lowest law. This plot gives the joint law no input. Stops below this curve
 come from larger models with the same samples, which used more compute.
 
-![The score minus E against the model size](plots/score_vs_size_loglog.png)
+![GM-MASE and GM-CRPS against the model size](plots/score_vs_size_loglog.png)
 
-The size plot shows the score minus E, with E the plateau of the L_align joint law. On this axis, the size curve of
-the law is a straight line. The solid line is the fit of this plot, with the same E as the law. The dashed joint law
-lies on it. Each doubling of the model lowers the score minus E on the line: by 28 % for GM-MASE, and by 40 % for
-GM-CRPS. For GM-MASE, the lowest stop of the 11.5M column is 0.7695, the 80k stop of the ablation run with no SIGReg.
-A size column counts with a weight: the samples of its longest run over the most samples. The runs of 0.37M, 1.45M and
-11.5M saw at most 5.1M samples, at batch 64: their weight is 0.2. The 46.0M column has the same weight. The weight of
-6.5M is 1, and the weight of 8.6M is 0.8. The 17.0M run has its 10k stop only: its weight is 0.025.
+Each y axis of the score plots shows the score, with the spacing of log(score - E). E of a panel is the lowest plateau
+of its laws. Thus each law is a straight line or bends toward less gain. In the size plot, E is the plateau of the
+contrastive joint law: 0.630 for GM-MASE and 0.477 for GM-CRPS. The solid line is the fit of this plot, with the plateau
+of the L_align joint law (0.741 and 0.526). The dashed L_align joint law lies on it. Each doubling of the model lowers
+the score minus this plateau on the line: by 28 % for GM-MASE, and by 40 % for GM-CRPS. For GM-MASE, the lowest stop of
+the 11.5M column is 0.7695, the 80k stop of the ablation run with no SIGReg. A size column counts with a weight: the
+samples of its longest run over the most samples. The runs of 0.37M, 1.45M and 11.5M saw at most 5.1M samples, at batch
+64: their weight is 0.2. The 46.0M column has the same weight. The weight of 6.5M is 1, and the weight of 8.6M is 0.8.
+The 17.0M run has its 10k stop only: its weight is 0.025.
 
 ![The training loss of each run against the samples, colored by the best GM-MASE of the run](plots/train_loss_loglog.png)
 
 The training loss of the 25 contrastive runs and of the 44 L_align runs. The color gives the best GM-MASE of the run,
-and a diamond marks the stop with that score.
+and a diamond marks the stop with that score. Black labels name the lowest curves of the runs with a best GM-MASE of
+0.84 or less. In each panel, they name the lowest curves at the end. In the L_align panel, they also name the 3 lowest
+early dips and the 9 + 9 run. Only the 10k stop of the 9 + 9 run has a score yet.
 
 ## Samples for a bigger model
 
@@ -161,6 +165,9 @@ plot, with D = samples, can be 0.671 to 0.699.
   stop of its loss. Its largest relative gap to the record stops is the smallest. A record stop (x) is the lowest
   stop of a bin of 0.2 decades. It must be lower than all the bins on its left. A law that can only go down cannot
   follow a higher bin. For each s, the fit is a linear program in E, K and the largest gap.
+- **The y axis of the score plots.** It shows the score, with the spacing of log(score - E). E of a panel is the
+  lowest plateau of its laws. A law with this plateau is a straight line. A law with a higher plateau bends toward
+  less gain. No law bends down.
 - **Solid in the size plot.** The line in log-log space of the score minus E, with E of the joint law of L_align. It
   stays at or below the lowest stop of each size column of L_align. Its largest weighted gap to these stops is the
   smallest. The weight of a column is the samples of its longest run over the most samples of all the columns.
@@ -192,6 +199,7 @@ plot, with D = samples, can be 0.671 to 0.699.
 - [`results/training_length.csv`](results/training_length.csv): the samples for each model size.
 - [`scripts/`](scripts): the code. It reads the run folders in `~/cf_runs/cf-513` on elisa, and writes into
   `~/cf_runs/timestral_curves`. `make_pages.py` makes the page. `plot_timestral_*.py` make the figures.
+  `shifted_axis.py` makes the y axes of the score plots.
   `folder_runs.py` reads the scores of the runs that details.json does not have yet. `write_results.py <folder>`
   writes the results. A code version that `~/cf_runs/cf-513` does not have comes from the cf clone, into
   `~/cf_runs/timestral_curves/code_cache`.
