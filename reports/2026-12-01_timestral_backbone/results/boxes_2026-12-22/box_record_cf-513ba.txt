@@ -62,3 +62,19 @@ cf-513ba (vast 67321925, offer 63417543, 8x RTX 5090, 32,607 MiB each, Ontario)
                row C6 GPU 7: 2.825 steps/s, data wait 2 %, peak 22,742 MiB
              The 1k checks (each AdamW state finite, forecast_query moves from 0): PASS for the 8 rows. 80k near 21:10 UTC.
              Tonk: the machine running, the 8 bookings running with the trainer PIDs. The credit: 371.01 USD at 13:40 UTC.
+  20:41-21:07  the queue changes of the orchestrator (20:40: the 20k heads cancelled for money; 21:05: the credit topped up, all heads
+             back, the order 10k, 40k, 80k, 20k, then the small blue heads; the drain by price: cf-513ba claims no new job when
+             fewer than 8 jobs are open). Dispatcher v7, v8 (23:58: the row 10 heads, code df669ea0), v11 (02:08: rows C0 and L9),
+             v12 (03:20: the fill rule of the drain), v13 (04:17: no claim for the 80k heads of row 10 and C0).
+  19:54-21:21  the 8 trainers reached 80k: each run has its 18 backbone saves (0k, 1k, then each 5k to 80k) and the 2 final
+             files in S3. The 8 trainer pullers stopped at 04:2x (stop files).
+  19:56-06:15  24 heads, each with its 3 scores (the Timestral decode at the contexts 32,768, 8,192 and 1,024), on cf-513ba:
+               10k: C0, C5, C6. 20k: rows 4, 8, 9, 16, C4, C6. 40k: rows 3, 10, 11, 12, 13, 16, C5. 80k: rows 1, 2, 3, 8, 9, 11, 16, C5.
+             Each stop: stop_<k>k.md, scores.csv, eval/, the head losses CSV and the box logs in results/<run>/ (stop_done_ba.sh),
+             and one comment on PR #527 (PR #523 for C5 10k). The heads of rows 12, 13, 16, 17, 18, C4, C6 at the other stops:
+             cf-513ax and cf-513az. The row 8 80k stop was complete at 02:41; the runner recorded it at 06:2x (its waiter skipped
+             the event line).
+  05:41      DRAIN (1 open job, the C0 40k head, longer than the last running job of the box). 06:15: the last score ended. NO JOB.
+  06:2x      the last copy of the box logs to $CF/<run>/logs_box_cf-513ba_final/ (end_logs_ba.sh). Tonk: the 8 GPU bookings
+             retracted, the machine idle. The box stays up: the orchestrator destroys it by hand.
+  The cost: about 18 h at 5.65 USD/h, about 102 USD. The credit of the account: 126.43 USD at 06:01 UTC.

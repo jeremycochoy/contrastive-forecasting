@@ -18,3 +18,4 @@ cf-513ba GPU 7: did:key:z6Mk6cXnhzkheRWNo5qFdF3HucPGg9exkQo4pMkzq7HK7AWU (30000 
 2026-12-22T21:20:31Z Tonk GPU 6: the head of row 16 40k and its 3 scores (PIDs 387704)
 2026-12-22T21:24:58Z Tonk GPU 7: the head of row C5 40k and its 3 scores (row C6 trainer ended at 80k, 21:21 UTC) (PIDs 392694)
 2026-12-22T21:50:31Z Tonk GPU 2: the 3 scores of row C5 10k, then the next head (PIDs 416242)
+2026-12-23T06:18:25Z Tonk: the 8 GPU bookings of cf-513ba retracted; machine cf-513ba state idle (no job since 06:15 UTC)

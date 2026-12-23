@@ -142,3 +142,10 @@ cf-513az runner [f7f73f]. Write no report (the goal of the user). Records on the
   main PID in logs/jobs_ba.pid (2189855). The sync check compares v11 (v12 is mine only). Tested: /tmp/test_fill.sh.
 - Done since 02:20: rows 1 (a312538b), 2 (a0bb0b8a), 3 (3456f485), 11 (23fed3e9), 9 (2e70ce3b), 16 (181688e4), C5 (b75bcf1e) at 80k.
 - Restart rule: the main PID is in logs/jobs_ba.pid. After a kill, its HEAD START subshells get parent 1 (not a second main).
+
+## 2026-12-23 06:2x UTC: END
+
+- All 24 head claims of cf-513ba recorded (the row 8 80k one late: my waiter read the line count after the work on the stop before;
+  the next runner: keep the last line number that was handled). The 8 trainers at 80k in S3. Drain 05:41, no job 06:15.
+- end_logs_ba.sh done; the dispatcher and the credit watch stopped; Tonk: 8 bookings retracted, machine idle. Box record end section.
+- Then: commit, final PR comment on #527, "cf-513ba has no job" to the orchestrator. The orchestrator destroys the box by hand.
