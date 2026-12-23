@@ -92,3 +92,12 @@ The rules:
 - Do not use a colour ("orange", "blue") or a short code ("[BN]") as the name of a run.
 - The 2 positives of an InfoNCE fraction are the forecast positive and the representation positive. The flag
   `--representation-pair false` removes the representation positive: its run is "no representation positive".
+
+## The GRU row stays out of the v2 (the user, 2026-12-23)
+
+> Maybe we should simply remove it since it's so bad? [...] Not stopt he run, I mean remove from the paper...
+
+The v2 of the paper has no GRU row (row 6, the GRU patch embedding with the flags of the missing values). At 10k, 20k
+and 40k its GM-MASE at context 32,768 is worse than the reference by more than the seed gap, and the gap grows with
+each stop. The run continues to 80k. The report `reports/2026-12-23_timestral_ablations/` keeps the GRU row with
+the other rows, all the runs of cf#513 and the figures.
