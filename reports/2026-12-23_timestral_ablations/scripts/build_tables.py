@@ -199,17 +199,16 @@ HEAD_ROWS = [("resblock 30k head", "eval_resblock30k", "resblock30k",
               "the resblock head of 30,000 steps on [E+Lrep] at 80k", "head 30,000"),
              ("linear 15k head", "eval_linear15k", "linear15k",
               "the linear head of 15,000 steps on [E+Lrep] at 80k", "head 15,000")]
-# The times: the queue plan of the runner (orchestrator/STATE.md, 17:07 to 18:17 UTC on 2026-12-23).
+# The times: the queue plan of the runner (orchestrator/STATE.md, 20:58 to 22:18 UTC on 2026-12-23).
 L9 = "timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k"
 F_LREP = "timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k"
-PENDING = {(GRU, 80): "about 00:30 UTC 2026-12-24",
-           (REF_C + "_abC0_seed3", 10): "about 07:00 UTC 2026-12-24",
-           (REF_C + "_abC0_seed3", 20): "about 09:30 UTC 2026-12-24",
-           (REF_C + "_abC0_seed3", 40): "about 11:30 UTC 2026-12-24",
-           (REF_C + "_abC0_seed3", 80): "about 04:30 UTC 2026-12-24",
-           (L9, 20): "about 20:00 UTC 2026-12-23", (L9, 40): "about 22:10 UTC 2026-12-23",
+PENDING = {(GRU, 80): "about 01:20 UTC 2026-12-24",
+           (REF_C + "_abC0_seed3", 10): "about 06:30 UTC 2026-12-24",
+           (REF_C + "_abC0_seed3", 20): "about 06:30 UTC 2026-12-24",
+           (REF_C + "_abC0_seed3", 40): "about 06:30 UTC 2026-12-24",
+           (REF_C + "_abC0_seed3", 80): "about 05:35 UTC 2026-12-24",
            (L9, 80): "about 00:25 UTC 2026-12-24", (L9, 130): "about 02:45 UTC 2026-12-24",
-           (F_LREP, 20): "about 19:30 UTC 2026-12-23", (F_LREP, 40): "about 03:00 UTC 2026-12-24"}
+           (F_LREP, 40): "about 03:20 UTC 2026-12-24"}
 STOPS = (10, 20, 40, 60, 80, 130)
 
 

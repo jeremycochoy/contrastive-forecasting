@@ -8,7 +8,7 @@ Each value is the GM of the ratio to the seasonal naive over the 97 GIFT-Eval co
 
 ![](plots/dots_ablation_lalign_mase.png)
 
-GM-MASE of each L_align ablation at 80k. Grey band: the reference mean ± the seed gap. Right column: the certainty that the run is worse. The figure has no GRU row before the GRU run has its 80k scores, near 00:30 UTC on 2026-12-24.
+GM-MASE of each L_align ablation at 80k. Grey band: the reference mean ± the seed gap. Right column: the certainty that the run is worse. The figure has no GRU row before the GRU run has its 80k scores, near 01:20 UTC on 2026-12-24.
 
 | Part | Our recipe | Replaced by | GM-MASE 32,768 | GM-CRPS 32,768 |
 |---|---|---|---|---|
@@ -70,7 +70,7 @@ The same in GM-CRPS.
 
 ## Ablation of the contrastive loss
 
-The reference: the contrastive loss with the sphere on the backbone of [E] (weight 20, tau 2.5), seeds 1 and 2. Seed 3 will have its 80k scores near 04:30 UTC on 2026-12-24.
+The reference: the contrastive loss with the sphere on the backbone of [E] (weight 20, tau 2.5), seeds 1 and 2. Seed 3 will have its 80k scores near 05:35 UTC on 2026-12-24.
 
 ![](plots/dots_ablation_contrastive_mase.png)
 
@@ -122,8 +122,8 @@ Each cell: GM-MASE / GM-CRPS at the context 32,768, or the time the score will c
 | [E+Lrep] `timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k` | [E] + L_rep. The reference of the L_align ablation, seed 1 | f2c21236 | 80,000 | 0.8531 / 0.5836 | 0.7982 / 0.5511 | 0.7877 / 0.5478 | 0.7738 / 0.5377 | 0.7717 / 0.5336 | not planned |
 | [E+Lrep] seed 2 `timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab00_seed2` | [E+Lrep] with seed 2 | f2c21236 | 80,000 | 0.8597 / 0.5797 | 0.8142 / 0.5530 | 0.8037 / 0.5617 | not planned | 0.7956 / 0.5509 | not planned |
 | [F] `timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k` | [E] at width 512 (8 attention heads of 64), muP based on [E] | 1bf9dba2 | 80,000 | 0.8482 / 0.5755 | 0.7965 / 0.5403 | 0.7787 / 0.5370 | not planned | 0.7653 / 0.5300 | not planned |
-| [F+Lrep] `timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k` | [E+Lrep] at width 512 (8 attention heads of 64), muP based on [E] | 1bf9dba2 | 80,000 | 0.8319 / 0.5676 | 0.7960 / 0.5414 | about 03:00 UTC 2026-12-24 | not planned | 0.7661 / 0.5280 | not planned |
-| [L9] `timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k` | [E+Lrep] at 9 + 9 layers, muP depth based on [E] | df669ea0 | 130,000 | 0.8355 / 0.5660 | about 20:00 UTC 2026-12-23 | about 22:10 UTC 2026-12-23 | not planned | about 00:25 UTC 2026-12-24 | about 02:45 UTC 2026-12-24 |
+| [F+Lrep] `timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k` | [E+Lrep] at width 512 (8 attention heads of 64), muP based on [E] | 1bf9dba2 | 80,000 | 0.8319 / 0.5676 | 0.7960 / 0.5414 | about 03:20 UTC 2026-12-24 | not planned | 0.7661 / 0.5280 | not planned |
+| [L9] `timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k` | [E+Lrep] at 9 + 9 layers, muP depth based on [E] | df669ea0 | 130,000 | 0.8355 / 0.5660 | 0.8061 / 0.5482 | 0.8030 / 0.5536 | not planned | about 00:25 UTC 2026-12-24 | about 02:45 UTC 2026-12-24 |
 | [S64] `timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k` | [E] at 3 + 3 layers, width 64, 4 attention heads of 16 | f2c21236 | 80,000 | 1.0282 / 0.7015 | 0.9436 / 0.6499 | 0.8899 / 0.6049 | 0.8981 / 0.6054 | 0.8909 / 0.6024 | not planned |
 | [S128] `timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k` | [E] at 3 + 3 layers, width 128, 8 attention heads of 16 | f2c21236 | 80,000 | 0.9332 / 0.6352 | 0.8752 / 0.5851 | 0.8615 / 0.5809 | 0.8545 / 0.5802 | 0.8443 / 0.5784 | not planned |
 | [SC64] `timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k` | the contrastive loss with the sphere at 3 + 3 layers, width 64, 4 attention heads of 16 | f2c21236 | 80,000 | 1.0153 / 0.7022 | 1.0157 / 0.6919 | 0.9502 / 0.6468 | 0.9307 / 0.6327 | 0.9269 / 0.6316 | not planned |
@@ -132,7 +132,7 @@ Each cell: GM-MASE / GM-CRPS at the context 32,768, or the time the score will c
 | No crossfade series `timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab02_nocrossfade` | [E+Lrep] with no crossfade series | f2c21236 | 80,000 | 0.8461 / 0.5770 | 0.8021 / 0.5509 | 0.8098 / 0.5539 | not planned | 0.7863 / 0.5419 | not planned |
 | No mixup `timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab03_nomixup` | [E+Lrep] with no mixup | f2c21236 | 80,000 | 0.8513 / 0.5756 | 0.8123 / 0.5468 | 0.7972 / 0.5516 | not planned | 0.8090 / 0.5585 | not planned |
 | EWMA normalisation `timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab04_ewma` | [E+Lrep] with EWMA normalisation | f2c21236 | 80,000 | 0.9071 / 0.6375 | 0.8982 / 0.6326 | 0.8885 / 0.6283 | not planned | 0.8831 / 0.6241 | not planned |
-| GRU patch embedding `timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab06_gru` | [E+Lrep] with the GRU patch embedding (with the missing-value flags) | 3f352926 | 80,000 | 0.8894 / 0.6114 | 0.8592 / 0.5911 | 0.9222 / 0.6566 | not planned | about 00:30 UTC 2026-12-24 | not planned |
+| GRU patch embedding `timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab06_gru` | [E+Lrep] with the GRU patch embedding (with the missing-value flags) | 3f352926 | 80,000 | 0.8894 / 0.6114 | 0.8592 / 0.5911 | 0.9222 / 0.6566 | not planned | about 01:20 UTC 2026-12-24 | not planned |
 | No convolution `timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab08_noconv` | [E+Lrep] with no convolution | f2c21236 | 80,000 | 0.8413 / 0.5699 | 0.8191 / 0.5580 | 0.8017 / 0.5542 | not planned | 0.7859 / 0.5469 | not planned |
 | DropKey, p = 0.1 `timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab09_dropkey01` | [E+Lrep] with DropKey 0.1 | f2c21236 | 80,000 | 0.8338 / 0.5707 | 0.7981 / 0.5459 | 0.8010 / 0.5502 | not planned | 0.7917 / 0.5407 | not planned |
 | Dropout, p = 0.1, in the blocks `timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab10_dropout01` | [E+Lrep] with dropout 0.1 in the blocks | df669ea0 | 80,000 | 0.8338 / 0.5675 | 0.8227 / 0.5612 | 0.8188 / 0.5526 | not planned | 0.8123 / 0.5505 | not planned |
@@ -144,7 +144,7 @@ Each cell: GM-MASE / GM-CRPS at the context 32,768, or the time the score will c
 | Constant momentum 0.99995 `timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab18_emaconst` | [E+Lrep] with the constant EMA momentum 0.99995 | f2c21236 | 80,000 | 0.8513 / 0.5930 | 0.8026 / 0.5467 | 0.7922 / 0.5468 | not planned | 0.7758 / 0.5420 | not planned |
 | Contrastive `timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k` | the contrastive loss with the sphere on the backbone of [E] (weight 20, tau 2.5). The reference of the contrastive ablation, seed 1 | f2c21236 | 80,000 | 0.8299 / 0.5770 | 0.7925 / 0.5469 | 0.7766 / 0.5417 | 0.7711 / 0.5341 | 0.7728 / 0.5368 | not planned |
 | Contrastive seed 2 `timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed2` | the contrastive reference with seed 2 | f2c21236 | 80,000 | 0.8724 / 0.5880 | 0.8244 / 0.5621 | 0.8180 / 0.5618 | not planned | 0.8164 / 0.5691 | not planned |
-| Contrastive seed 3 `timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed3` | the contrastive reference with seed 3 | f2c21236 | 80,000 | about 07:00 UTC 2026-12-24 | about 09:30 UTC 2026-12-24 | about 11:30 UTC 2026-12-24 | not planned | about 04:30 UTC 2026-12-24 | not planned |
+| Contrastive seed 3 `timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed3` | the contrastive reference with seed 3 | f2c21236 | 80,000 | about 06:30 UTC 2026-12-24 | about 06:30 UTC 2026-12-24 | about 06:30 UTC 2026-12-24 | not planned | about 05:35 UTC 2026-12-24 | not planned |
 | No representation positive `timestral_w32768_d256h8_tau25_cw20_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k` | the contrastive reference with no representation positive | f2c21236 | 80,000 | 0.8580 / 0.5922 | 0.8074 / 0.5536 | 0.7834 / 0.5466 | not planned | 0.7714 / 0.5359 | not planned |
 | Matched negatives, no representation positive `timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k` | the contrastive reference with matched negatives and no representation positive | f2c21236 | 80,000 | 0.8562 / 0.5848 | 0.8115 / 0.5535 | 0.7822 / 0.5526 | 0.7784 / 0.5334 | 0.7737 / 0.5344 | not planned |
 | No sphere `timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC4_nosphere` | the contrastive reference with no sphere | f2c21236 | 80,000 | 0.8387 / 0.5714 | 0.7915 / 0.5595 | 0.7844 / 0.5482 | not planned | 0.7767 / 0.5453 | not planned |
