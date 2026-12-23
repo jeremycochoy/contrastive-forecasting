@@ -204,3 +204,5 @@ do not kill its "rsync --server --sender"), cf-513az [f7f73f] (probably). Write 
 - 02:3x: my row 2 (no crossfade) 80k stop complete on cf-513ba: 0.7863/0.5419, 0.7936/0.5472, 0.8559/0.5863 (within noise 6 of 6; commit a0bb0b8a).
 - 02:4x: my row 3 (no mixup) 80k stop complete on cf-513ba: 0.8090/0.5585, 0.8169/0.5640, 0.8643/0.5933 (worse beyond noise in 4 of 6: 32,768 and 8,192; commit 3456f485).
 - 02:5x: my row 4 (EWMA) 80k stop complete on cf-513az: 0.8831/0.6241, 0.8853/0.6265, 0.9132/0.6397 (worse at the 3 contexts, GM-MASE +0.11 at 32,768; commit e5086860).
+- 03:0x: my row 11 (no EMA) 80k stop complete on cf-513ba: 1.7475/1.1749, 1.6737/1.1337, 1.5641/1.0555 (worse 6 of 6; commit 23fed3e9).
+- 03:1x: my row 9 (DropKey) 80k stop complete on cf-513ba: 0.7917/0.5407, 0.8008/0.5477, 0.8573/0.5859 (worse beyond noise in 2 of 6, within in 4; commit 2e70ce3b).
