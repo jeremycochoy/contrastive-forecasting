@@ -222,3 +222,6 @@ do not kill its "rsync --server --sender"), cf-513az [f7f73f] (probably). Write 
   loop (STOP_RECORD_LOOP), the credit watch (STOP_CREDIT_WATCH); (4) Tonk: retract the 8 bookings, machine idle; (5) box record end
   lines + commit; (6) final PR comment on #527 («Agent ExperimentRunner ...»: directory, runs, headline numbers) and the same on stdout.
 - 04:45: SPECIAL END resblock30k: 0.7717/0.5315 at 32,768 (15k: 0.7717/0.5336). Both appendix heads done: score files (98 lines), 4 S3 objects, logs; the orchestrator told with all paths. SC64 10k/20k and SC128b 10k heads done (in S3), their scores run.
+- 05:0x: SC64 10k (550dbc42), SC64 20k (4a0a0164), SC128b 10k (a311ddb0) recorded by the loop. cf-513ax took C0 40k (GPU 0, 05:02). Credit 156.56 USD (04:59).
+- 05:1x: my row 4 (EWMA) 20k stop complete on cf-513ba: 0.8982/0.6326, 0.8977/0.6321, 0.9307/0.6504 (worse 6 of 6; commit 66596ccf). Row 4: all 4 stops done.
+- 05:3x: my row 8 (no conv) 20k stop complete on cf-513ba: 0.8191/0.5580, 0.8270/0.5625, 0.8828/0.6027 (worse beyond noise in 2 of 6; commit aa5cfabf).
