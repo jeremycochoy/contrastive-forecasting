@@ -170,3 +170,4 @@ do not kill its "rsync --server --sender"), cf-513az [f7f73f] (probably). Write 
   and end (2 score paths, 2 S3 paths, params line of the linear head).
 - special_box.sh (box side), special_head_ax.sh (elisa side; logs/special_<variant>.log, .done), jobs_ax_v9.sh step 0 (PID see pgrep).
 - 00:1x: my row 4 (EWMA) 40k stop complete on cf-513az: 0.8885/0.6283, 0.8886/0.6289, 0.9259/0.6506 (worse beyond noise at the 3 contexts, GM-MASE +0.10 at 32,768; commit 0887519d).
+- 00:1x: my row 9 (DropKey) 40k stop complete on cf-513az: 0.8010/0.5502, 0.8084/0.5545, 0.8733/0.5964 (within noise at the 3 contexts; commit 65b947b4).
