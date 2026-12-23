@@ -50,8 +50,8 @@ def main():
         ax.spines[["top", "right"]].set_visible(False)
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, frameon=False, loc="lower center", ncol=3)
-    fig.suptitle("cf#513 · forecast heads on one frozen backbone ([E+Lrep] at 80k) · GIFT-Eval by term, context 32,768, "
-                 "decode timestral", x=0.01, ha="left")
+    fig.suptitle("forecast heads on one frozen backbone ([E+Lrep] at 80k) · GIFT-Eval by term, context 32,768, "
+                 "Timestral decode", x=0.01, ha="left")
     fig.tight_layout(rect=(0, 0.07, 1, 0.94))
     out = OUT / "heads_appendix.png"
     fig.savefig(out, dpi=110)

@@ -6,8 +6,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-from plot_ablation_bars import REF_C, REF_L
-from plot_scores_by_horizon import ours_points
+from plot_scores_by_horizon import REF_C, REF_L, ours_points
 
 OUT = Path(__file__).parent
 PAIRS = [("[E+Lrep] (L_align)", REF_L, REF_L + "_ab00_seed2"),
@@ -36,9 +35,9 @@ def main():
             panel(ax, run1, run2, metric)
             ax.set_title(f"{name} · GM-{metric.upper()}", fontsize=11)
     axes[0, 0].legend(frameon=False)
-    fig.suptitle("cf#513 · the 2 seeds of each reference, the same recipe (--seed 1 and --seed 2) · each head stop · "
+    fig.suptitle("the 2 seeds of each reference, the same recipe (--seed 1 and --seed 2) · each stop\n"
                  "context 32,768, all horizons · number: seed 2 minus seed 1", x=0.01, ha="left")
-    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
     out = OUT / "seed_pairs.png"
     fig.savefig(out, dpi=110)
     print(out)

@@ -38,7 +38,7 @@ def main():
         row[0].set_ylabel(f"GM-{metric.upper()} (lower is better)")
     handles, labels = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=6, frameon=False, fontsize=10)
-    fig.suptitle("cf#513 · the base models by horizon term, context 32,768 · hue: [C] no sphere (green), [E] sphere "
+    fig.suptitle("the base models by horizon term, context 32,768 · hue: [C] no sphere (green), [E] sphere "
                  "(blue), [F] sphere at width 512 with muP (orange) · solid: no L_rep, dashed: with L_rep",
                  x=0.01, ha="left", fontsize=12)
     fig.tight_layout(rect=(0, 0.05, 1, 0.95))

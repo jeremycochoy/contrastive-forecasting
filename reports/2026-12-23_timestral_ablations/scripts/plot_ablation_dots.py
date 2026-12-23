@@ -12,8 +12,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-from plot_ablation_bars import C1_RUN, REF_C, REF_L
-from plot_scores_by_horizon import BOXRES, ours_points
+from plot_scores_by_horizon import BOXRES, C1_RUN, REF_C, REF_L, ours_points
 
 OUT = Path(__file__).parent
 NAIVE = OUT / "seasonal_naive.csv"
@@ -106,7 +105,7 @@ def table(rows, ref, ref2, metric, weights):
     for part, num, label, run in rows:
         s = log_sums(run, metric)
         if s is not None:
-            lines.append((part, f"{num} · {label}", float(drawn(s, full)[0]), float((drawn(s, weights) > mean_d).mean())))
+            lines.append((part, label, float(drawn(s, full)[0]), float((drawn(s, weights) > mean_d).mean())))
     return mean_v, (v1, v2), seed2, lines
 
 
@@ -157,7 +156,7 @@ def draw(rows, ref, ref2, ref_name, metric, name, weights):
     fig.text(0.01, 0.026, note, fontsize=7.5, color=INK)
     fig.text(0.01, 0.008, f"certainty: the share of {DRAWS:,} draws of the 23 GIFT-Eval datasets, with replacement, in "
              "which the run is above the mean of the 2 references · bold: outside the band", fontsize=7.5, color=INK)
-    fig.suptitle(f"cf#513 · GM-{metric.upper()} of each ablation at 80k against the reference ({ref_name})",
+    fig.suptitle(f"GM-{metric.upper()} of each ablation at 80k against the reference ({ref_name})",
                  color=INK, x=0.01, ha="left")
     fig.tight_layout(rect=(0, 0.045, 0.88, 0.97))
     fig.savefig(OUT / name, dpi=110)

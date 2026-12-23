@@ -7,8 +7,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-from plot_ablation_bars import C1_RUN, REF_C, REF_L
-from plot_scores_by_horizon import BOXRES, ours_points
+from plot_scores_by_horizon import BOXRES, C1_RUN, REF_C, REF_L, ours_points
 
 OUT = Path(__file__).parent
 CLAIMS = BOXRES / "ablation_claims"
@@ -122,7 +121,7 @@ def draw(rows, ref, ref2, metric, name, title):
         ax.set_visible(False)
     for ax, (num, label, run) in zip(axes.flat, rows):
         panel(ax, run, ref, ref2, metric, high)
-        ax.set_title(f"{num} · {label}", color=INK, fontsize=10)
+        ax.set_title(label, color=INK, fontsize=10)
         ax.set_ylim(low, high)
         style(ax)
     for col in range(ncols):
@@ -156,9 +155,9 @@ def main():
     for metric in ("mase", "crps"):
         note = f"GM-{metric.upper()} against the steps · context 32,768, all horizons, D2Z 15k heads · lower is better"
         draw(l_rows, REF_L, REF_L + "_ab00_seed2", metric, f"curves_ablation_lalign_{metric}.png",
-             f"cf#513 · L_align ablation: {note}\nreference: [E+Lrep]")
+             f"L_align ablation: {note}\nreference: [E+Lrep]")
         draw(C_RUNS, REF_C, seed2_c, metric, f"curves_ablation_contrastive_{metric}.png",
-             f"cf#513 · contrastive ablation: {note}\nreference: the contrastive loss with the sphere")
+             f"contrastive ablation: {note}\nreference: the contrastive loss with the sphere")
 
 if __name__ == "__main__":
     main()
