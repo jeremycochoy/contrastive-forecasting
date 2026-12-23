@@ -14,3 +14,6 @@ cf-513be (vast 67422879, 1x RTX 5090, 32,607 MiB, disk 60 GB, 0.62 USD/h, a CPU 
              The agent token gave 429 to the 4 boxes. switch_tok.sh stops [C0 seed 2] after its 5k save and resumes it with the second
              token, the same code and FLAGS (resume_record.txt of the run).
   01:01:26   [C0 seed 2] resumed from its 5k save with the second token: 3.06 steps/s, data wait about 4 %, peak 23,790 MiB, no 429 line.
+  06:23      code_df669ea0 MATCH (72f8022e...) and the [L9] run folder (run.env: the Hub stream with the second token,
+             HEAD_LOOKAHEAD=4). The dispatcher (jobs_box2.sh): the [C0 seed 2] 80k head and its 3 scores after the trainer, then the
+             [L9] 20k, 40k and 80k heads, each with its 3 scores. The [C0 seed 2] 40k head runs on cf-513ax (its claim).

@@ -84,7 +84,9 @@ xa "mkdir -p $R/logs && cd $R && setsid -f nohup bash supervise.sh >> logs/super
 sleep 3
 pids=$(xa "for p in \$(pgrep -f '^bash (supervise|stop_at|oom_guard)[.]sh'); do [ \"\$(readlink /proc/\$p/cwd)\" = $R ] && echo \$p; done" | paste -sd' ')
 log "started on the box: supervise.sh, stop_at.sh and oom_guard.sh: $pids"
-STOPS="$(seq -s ' ' 5 5 130)" S3_ARGS="--card cf-513 --keep-optimizer 10,20,40,80,130 --every-save --folder checkpoints"   # cf-513bd: D2Z to 130k \
+# cf-513bd: D2Z to 130k. (2026-12-23 05:58 UTC: the first start had this comment at the end of the next line. The comment ended the
+# line continuation, so the puller started with the defaults of pull_box_v2.sh. The runner restarted it with these values.)
+STOPS="$(seq -s ' ' 5 5 130)" S3_ARGS="--card cf-513 --keep-optimizer 10,20,40,80,130 --every-save --folder checkpoints" \
   MAX_HOURS=60 SLEEP=300 RUN=$RUN LABEL=$LABEL ID=$ID BOX=$B BOX_PORT=$BP CF=$CF \
   setsid -f nohup bash "$CF/tools_sigrege01/pull_box_v2.sh" >> "$CF/logs/pull_${RUN}.log" 2>&1 < /dev/null
 log "elisa puller started (log $CF/logs/pull_${RUN}.log)"

@@ -18,3 +18,11 @@ cf-513bd (vast 67422842, 1x RTX PRO 6000 Blackwell Server Edition, 97,887 MiB, d
   01:12:32   [L9] resumed from its 5k save with the second token: 2.22 steps/s, data wait about 9 %, peak 31,565 MiB, no 429 line.
   01:55      the head smoke test of [L9] on cf-513av GPU 2 (the 10k save, train_head.py of df669ea0, 20 steps of 256 windows): peak
              25,371 MiB allocated, 25,918 MiB reserved. Under 30 GB: its heads go to the RTX 5090 queue.
+  05:58      the elisa puller restarted with STOPS 5 to 130 and --keep-optimizer 10,20,40,80,130. Its first start had the defaults of
+             pull_box_v2.sh (a comment in start_bd.sh ended the line continuation), so the 20k and 40k optimizer files were not in
+             S3. They are now (and the 25k one, from the defaults).
+  05:59-06:22  the [L9] 40k head beside the trainer (the order of about 02:05 UTC): 0.68 steps/s near step 300, peak 28,920 MiB (the
+             GPU 60,490 MiB in use), the trainer from 2.2 to 1.34 steps/s. Stopped at 06:22 by PID (the order of about 06:20 UTC:
+             the cheapest plan, no head beside the trainer). Its files: heads/aside_40k_beside_trainer/ on the box,
+             logs_box_cf-513bd_40k_beside_trainer/ on elisa. Its claims released.
+             The [L9] heads now: 20k, 40k and 80k on cf-513be after its [C0 seed 2] work, 130k on this box after the trainer.
