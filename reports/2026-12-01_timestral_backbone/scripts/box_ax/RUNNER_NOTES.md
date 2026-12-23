@@ -206,3 +206,5 @@ do not kill its "rsync --server --sender"), cf-513az [f7f73f] (probably). Write 
 - 02:5x: my row 4 (EWMA) 80k stop complete on cf-513az: 0.8831/0.6241, 0.8853/0.6265, 0.9132/0.6397 (worse at the 3 contexts, GM-MASE +0.11 at 32,768; commit e5086860).
 - 03:0x: my row 11 (no EMA) 80k stop complete on cf-513ba: 1.7475/1.1749, 1.6737/1.1337, 1.5641/1.0555 (worse 6 of 6; commit 23fed3e9).
 - 03:1x: my row 9 (DropKey) 80k stop complete on cf-513ba: 0.7917/0.5407, 0.8008/0.5477, 0.8573/0.5859 (worse beyond noise in 2 of 6, within in 4; commit 2e70ce3b).
+- 03:1x: the drain refinement of the orchestrator (a draining box still claims a job that ends before its last running job): no change on cf-513ax (DRAIN_BELOW 0, it drains last). cf-513az/ba told that v11 has only the plain latch (a simple fill rule suggested). C6 80k recorded 61611f88 (within noise 6 of 6).
+- 03:2x: cf-513ba runs jobs_ba_v12.sh (v11 + the fill rule: job lengths 9,000 s, SC 3,600 s, L9 18,000 s; running head end = ETA + 2,400 s). Note: after a kill of a main, its subshells get parent 1; only the pid file marks the main.
