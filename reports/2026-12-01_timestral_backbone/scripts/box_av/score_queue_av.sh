@@ -45,19 +45,19 @@ if [ -n "${WAIT_RUN:-}" ]; then
 fi
 while :; do
   item=""; left=0
-  while read -r run k sha; do
+  while read -r run k sha labs; do
     [ -n "$run" ] || continue
-    [ -d "$L/claims/scoreq_${run}_${k}k" ] && continue
+    cl="$L/claims/scoreq_${run}_${k}k${labs:+_${labs//,/_}}"; [ -d "$cl" ] && continue
     left=$((left + 1))
     keys=$(head_keys "$run" "$k"); [ -n "$keys" ] || continue
-    mkdir "$L/claims/scoreq_${run}_${k}k" 2> /dev/null || continue
-    echo "$LABEL $(date -u +%FT%TZ)" > "$L/claims/scoreq_${run}_${k}k/box"; item="$run $k $sha"; break
+    mkdir "$cl" 2> /dev/null || continue
+    echo "$LABEL $(date -u +%FT%TZ)" > "$L/claims/scoreq_${run}_${k}k${labs:+_${labs//,/_}}/box" 2> /dev/null || echo "$LABEL $(date -u +%FT%TZ)" > "$L/claims/scoreq_${run}_${k}k/box"; item="$run $k $sha ${labs:-}"; break
   done < <(grep -v '^#' "$Q")
   if [ -z "$item" ]; then
     [ "$left" = 0 ] && { ev "SCORE QUEUE END $LABEL: no item left"; exit 0; }
     sleep 120; continue
   fi
-  read -r run k sha <<< "$item"; R=$H/$run; D=$CF/box_train/$run
+  read -r run k sha labs <<< "$item"; R=$H/$run; D=$CF/box_train/$run; ITEM_LABELS=${labs:+${labs//,/ }}; ITEM_LABELS=${ITEM_LABELS:-$LABELS}
   log "item: $run ${k}k (score code $sha)"
   if [ "$(xa "[ -d $H/code_$sha ] && echo yes")" != yes ]; then
     BOX=$B PORT=$P SHA8=$sha timeout 1800 bash "$W/copy_code_tar_av.sh" >> "$L/code_${sha}_$LABEL.log" 2>&1
@@ -95,10 +95,10 @@ PYEOF
   [ "$ok" = 2 ] || { ev "SCORE QUEUE PROBLEM $LABEL: the head files of $run ${k}k from S3 ($ok of 2 with ETag = md5)"; exit 2; }
   hfin=$(head -n 1 <<< "$keys"); hfin=${hfin##*/}
   xa "[ -s $R/heads/${k}k.done ] || printf 'save %s\nhead %s\n' $R/checkpoints/$save.pth $R/heads/checkpoints/$hfin > $R/heads/${k}k.done"
-  (cd "$W" && BOX=$B PORT=$P RUN=$run LABEL=$LABEL SHA=$sha LABELS="$LABELS" SLEEP=240 EVENTS=$L/events.log \
+  (cd "$W" && BOX=$B PORT=$P RUN=$run LABEL=$LABEL SHA=$sha LABELS="$ITEM_LABELS" SLEEP=240 EVENTS=$L/events.log \
     setsid -f nohup bash pull_head_v4.sh "$k" >> "$L/pull_head_${run}_${k}k_$X.log" 2>&1 < /dev/null)
   ev "SCORE QUEUE START $LABEL: $run ${k}k (code $sha), the 3 scores on GPU 0"
-  for c in $LABELS; do
+  for c in $ITEM_LABELS; do
     on_elisa "$run" "$k" "$c" "$sha" && { log "$run ${k}k $c: on elisa before: skip"; continue; }
     xa "rm -f $R/eval/${k}k/${c}_$sha/end; cd $R && CUDA_VISIBLE_DEVICES=0 CUDA_DEVICE_ORDER=PCI_BUS_ID setsid -f nohup bash score_one.sh $k $c >> logs/score_loop.log 2>&1 < /dev/null"
     log "$run ${k}k $c: started"

@@ -44,7 +44,7 @@
 #   [DATA=auto|local|hub] [WAIT_READY=1] setsid -f nohup bash switch2_av.sh <run> <GPU> <short name> <new code sha8> >> logs/switch_<run>.log 2>&1 < /dev/null
 set -uo pipefail
 RUN=${1:?}; X=${2:?}; SHORT=${3:?}; NEW=${4:?}; DATA=hub; G=0
-case $X in bb) BXX=root@70.69.196.44; BPX=35977; LBX=cf-513bb;; bf) BXX=root@79.101.2.169; BPX=40349; LBX=cf-513bf;; bc) BXX=root@31.13.216.156; BPX=41568; LBX=cf-513bc;; be) BXX=root@204.244.133.155; BPX=33917; LBX=cf-513be;; bh) BXX=root@70.69.196.44; BPX=17065; LBX=cf-513bh;; *) echo "bb, bf, bc, be or bh"; exit 2;; esac
+case $X in bb) BXX=root@70.69.196.44; BPX=35977; LBX=cf-513bb;; bf) BXX=root@79.101.2.169; BPX=40349; LBX=cf-513bf;; bc) BXX=root@31.13.216.156; BPX=41568; LBX=cf-513bc;; be) BXX=root@204.244.133.155; BPX=33917; LBX=cf-513be;; bh) BXX=root@70.69.196.44; BPX=17065; LBX=cf-513bh;; bi) BXX=root@174.78.228.101; BPX=41004; LBX=cf-513bi;; *) echo "bb, bf, bc, be, bh or bi"; exit 2;; esac
 CF=/home/jupyter/cf_runs/cf-513; W=$CF/runner/box_av; L=$W/logs; H=/workspace/cf513; R=$H/$RUN; D=$CF/box_train/$RUN
 B=$BXX; BP=$BPX; LABEL=$LBX
 O="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=20 -o BatchMode=yes -o LogLevel=ERROR -o ServerAliveInterval=30"

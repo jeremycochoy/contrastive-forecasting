@@ -1,0 +1,13 @@
+cf#513, 2026-12-23 (UTC): the second box of the GRU run (row 6) after cf-513bc, run by the runner of cf-513av (scripts/box_av/).
+
+cf-513bi (vast 67544441, 1x RTX PRO 6000 Blackwell Server Edition, 97,887 MiB, disk 60 GB, a CPU quota of about 7.7 CPUs of a
+Threadripper PRO 9955WX, 754 GB RAM, Oklahoma)
+  The orchestrator rented it near 14:50 UTC (the GRU trainer seemed bound by one CPU core: a single-core loop takes 0.56 s here,
+  1.27 s on cf-513bc).
+  14:55:06   first_steps_box_v2.sh: the agent token file, the Hub gate PASS: 96.7 MB/s. setup_bi.sh. code_3f352926 MATCH.
+  15:17:43   the GRU stopped on cf-513bc right after its 60k save (stop_next_save.sh). move_gru_bi.sh: the 60k pair in S3, the bc
+             helpers of the run stopped, the losses CSVs of all parts and the 60k pair (S3) to this box.
+  15:22-15:24  resume_bb.sh bi (part _r8 from the 60k save, the agent token): check_resume_av.py PASS. 98 lines with 429 at the start
+             (the [F+Lrep] 40k head on cf-513bc read with the agent token too: it was restarted with anonymous reads at 15:25).
+  15:37      the first steps: 1.215 steps/s, GPU use 99.0 %. The same rate as on cf-513bc: the faster CPU core does not help, so the
+             GPU limits this GRU model. 80k near 19:55. Then its 80k head (62 GB: a 96 GB GPU) and its 32,768 score on this box.

@@ -18,3 +18,7 @@ cf-513bd GPU booking did:key:z6MkCu9KgxfmCTE1qdGPB2f7W4ftRMA3GxJKw3Pp6WXC8qy6
 2026-12-23T10:34:05Z Tonk: cf-513av retracted (the machine did:key:z6MkHwqG... and the 4 GPU bookings): the box has no job
 2026-12-23T11:21:44Z Tonk: cf-513bb retracted (the machine did:key:z6Mk7jDV... and the GPU booking did:key:z6MkHeUn...): the GRU moved to cf-513bc, the box has no job
 2026-12-23T11:52:39Z Tonk: cf-513bd retracted (the machine did:key:z6MkAkYw... and the GPU booking did:key:z6MkCu9K...): [L9] paused at 80k, the box has no job
+2026-12-23T14:57:07Z Tonk: the GPU bookings updated (the order of the orchestrator of about 14:55 UTC): cf-513bc did:key:z6Mk9Xfy... (the GRU to 60k, then the [F+Lrep] 40k head), cf-513be did:key:z6MkBuYX... (the [L9] trainer to 130k, then scores)
+cf-513bg GPU booking did:key:z6MkCSWbR4A5QKRoznGVTJqMuAfM5oCXxdLaMss2K7daPpWS (the [F] 40k scores and the copy, then heads)
+cf-513bh GPU booking did:key:z6MkLMh7c4e99YVP5yxqfBnJmgkduLh5uocwFHpKbQvZ8si (blue seed 3, then scores)
+cf-513bi GPU booking did:key:z6MkBJo3MAB795eKDLeByQvm3qsMvedoXgdT8grTgMbJTMdB (the GRU from 60k, then its 80k head)
