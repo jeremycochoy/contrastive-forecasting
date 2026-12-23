@@ -14,7 +14,7 @@ but its largest gap is 8.4 %.
 
 The interactive page [`timestral_plots.html`](timestral_plots.html) holds all the plots. Download it and open it in a
 browser: it holds the data and Plotly. Hover a point to see the settings of its run. Hover a fit to see its rule. The
-scores were read on 2026-12-23 at 18:11 UTC.
+scores were read on 2026-12-23 at 20:04 UTC.
 
 ![GM-MASE and GM-CRPS against the compute C = 6 N D, with the law of each plot and the joint law of each loss](plots/score_vs_compute_loglog.png)
 
@@ -43,14 +43,14 @@ the score minus this plateau on the line: by 28 % for GM-MASE, and by 40 % for G
 the 11.5M column is 0.7695, the 80k stop of the ablation run with no SIGReg. A size column counts with a weight: the
 samples of its longest run over the most samples. The runs of 0.37M, 1.45M and 11.5M saw at most 5.1M samples, at batch
 64: their weight is 0.2. The 46.0M column has the same weight. The weight of 6.5M is 1, and the weight of 8.6M is 0.8.
-The 17.0M run has its 10k stop only: its weight is 0.025.
+The 17.0M run has its 10k and 20k stops only: its weight is 0.05.
 
 ![The training loss of each run against the samples, colored by the best GM-MASE of the run](plots/train_loss_loglog.png)
 
 The training loss of the 25 contrastive runs and of the 44 L_align runs. The color gives the best GM-MASE of the run,
 and a diamond marks the stop with that score. Black labels name the lowest curves of the runs with a best GM-MASE of
 0.84 or less. In each panel, they name the lowest curves at the end. In the L_align panel, they also name the 3 lowest
-early dips and the 9 + 9 run. Only the 10k stop of the 9 + 9 run has a score yet.
+early dips and the 9 + 9 run. Only the 10k and 20k stops of the 9 + 9 run have a score yet.
 
 ## Samples for a bigger model
 
@@ -86,10 +86,21 @@ a comparison.
 | 512 | 8+8 | 60.9M | 22.8M | 89k | 145M | 567k |
 
 A run of 17.0M parameters started on 2026-12-23 at 00:26 UTC. It has width 256, 9+9 layers, batch 64, the latent
-sphere and L_rep 1. It uses muP from the 11.5M model. It has 130k D2Z steps, the choice of the user. Its 10k stop is
-0.8355 in GM-MASE and 0.5660 in GM-CRPS. The 11.5M run with the same settings has 0.8531 and 0.5836 at 10k. The
-trainer stops at its 80k save, near 10:30 UTC, because the credit does not cover the rest. It continues from that save
-when the user adds credit.
+sphere and L_rep 1. It uses muP from the 11.5M model. It has 130k D2Z steps, the choice of the user. The trainer
+stopped at its 80k save because the credit did not cover the rest. It continued from that save at 14:03 UTC, after the
+user added credit.
+
+| Stop | Score | 17.0M, 9+9 layers, 130k steps | 11.5M, 6+6 layers, 80k steps |
+|---|---|---|---|
+| 10k | GM-MASE | 0.8355 | 0.8531 |
+| 20k | GM-MASE | 0.8061 | 0.7982 |
+| 10k | GM-CRPS | 0.5660 | 0.5836 |
+| 20k | GM-CRPS | 0.5482 | 0.5511 |
+
+The 2 runs have 4 differences. The 11.5M run has 6+6 layers, 80k steps and no muP, and it reads a local copy of the
+data. The 17.0M run streams its data from the Hugging Face Hub. At 20k, the 17.0M run has done 15 % of its D2Z steps,
+and the 11.5M run 25 %. At 130k, the joint law of L_align gives 0.7635 in GM-MASE and 0.5298 in GM-CRPS for the 17.0M
+run.
 
 ## The runs of 46.0M parameters
 
@@ -123,7 +134,7 @@ from more parameters and more samples.
 
 The D term of the joint laws is uncertain. Among the fits that fit about as well, beta is 8.7 to 39 for the GM-MASE of
 L_align. For its GM-CRPS, beta is 4.5 to 56. Thus the D term is almost a step at 1M to 3M samples. For GM-MASE, the
-joint law is above 57 of the 186 L_align stops, at their N and D. Thus the law gives the compute-optimal line. It does
+joint law is above 60 of the 192 L_align stops, at their N and D. Thus the law gives the compute-optimal line. It does
 not give the curve of one run against its samples.
 
 The contrastive runs have 3 sizes: 0.37M, 1.45M and 11.5M parameters. Each size has a run with all 5 stops, from 10k
@@ -152,8 +163,8 @@ plot, with D = samples, can be 0.671 to 0.699.
   20k, 0.7781 at 40k and 0.7695 at 80k steps. Thus the envelope of 11.5M also mixes in this setting.
 - In the size plot, the largest gap of the joint law of L_align is at the 6.5M column (4.0 %). In the compute plot,
   it is at the 60k stop of the 1.45M run (5.6 %).
-- The 2 runs of 46.0M have their 10k and 80k stops only, and the 17.0M run its 10k stop only. Above 11.5M, the fits
-  have no stop from 20k to 60k yet.
+- The 46.0M run with no L_rep has its 10k, 20k, 40k and 80k stops. The 46.0M run with L_rep 1 has its 10k, 20k and
+  80k stops. The 17.0M run has its 10k and 20k stops. Above 11.5M, no run has a 60k stop yet.
 - A D2Z run at width 256 with 6+6 layers, batch 256 and 107k steps would test the D term of the 11.5M model. From
   5.1M to 27M samples, the joint law expects a gain of less than 0.001 in GM-MASE. The reason: its D term is almost
   a step. This run waits for the OK of the user.
