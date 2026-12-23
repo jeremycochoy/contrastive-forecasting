@@ -8,6 +8,9 @@ timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2
 timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k,40,ts,f2c21236,0.9101,0.6163,97,0.9112,0.6629,0.9081,0.5738,0.9093,0.547
 timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k,40,ts_c8192,f2c21236,0.9029,0.6133,97,0.9017,0.6584,0.902,0.5714,0.9069,0.5468
 timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k,40,ts_c1024,f2c21236,0.9344,0.6388,97,0.8992,0.6585,0.9761,0.6236,0.9889,0.6041
+timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k,60,ts,f2c21236,0.9036,0.615,97,0.9034,0.6618,0.9026,0.5709,0.9052,0.5467
+timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k,60,ts_c8192,f2c21236,0.8963,0.6123,97,0.8925,0.6564,0.8977,0.5702,0.9051,0.5481
+timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k,60,ts_c1024,f2c21236,0.9288,0.6383,97,0.8936,0.6595,0.9663,0.6201,0.9877,0.6031
 timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k,80,ts,f2c21236,0.8941,0.6072,97,0.8937,0.6545,0.8942,0.5622,0.895,0.5387
 timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k,80,ts_c8192,f2c21236,0.8871,0.6038,97,0.885,0.6502,0.8878,0.5595,0.8919,0.5369
 timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k,80,ts_c1024,f2c21236,0.9234,0.6342,97,0.8864,0.6544,0.9668,0.618,0.9816,0.5996
