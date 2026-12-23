@@ -24,7 +24,7 @@ REFS = {"EL": ("[E+Lrep]", EL), "BS": ("blue with the sphere", BS)}
 NOISE = {"GM-MASE": 0.0186, "GM-CRPS": 0.0105}
 TERMS = ("short", "medium", "long")
 LABELS = {32768: "ts", 8192: "ts_c8192", 1024: "ts_c1024"}
-STOPS = (10, 20, 40, 80)
+STOPS = (10, 20, 40, 60, 80, 130)
 
 
 def ours(run, label, k, sha):

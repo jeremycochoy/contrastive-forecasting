@@ -123,3 +123,13 @@ cf-513az runner [f7f73f]. Write no report (the goal of the user). Records on the
   stop the dispatcher during a head start (the seed of a save from S3).
 - stop_done_ba.sh v2: the score code of the run from box_train/<run>/score.env (default f2c21236).
 - Done since 22:50: C6 10k (71813a48), row 3 40k (80259308), row 11 40k (ea6bf37f).
+- 00:3x UTC: cf-513ax v10 (SPECIALS of cf-513ax, PRIO_HEADS SC64:80 SC128b:80, both claimed by cf-513ax): no effect on cf-513ba, so v8 stays. A restart: kill only the MAIN dispatcher PID (parent 1); pgrep also matches its HEAD START subshells. Records by others: C4 40k (az 40c15724), 17 40k (ax 4c584ff4), 18 40k (ax 4b46aee8), C6 40k (ax 77f5423e). Mine: 12 40k (50f7d614), 13 40k (f8f00b4a), 16 40k (88ddff4d), C5 40k (12f492ea).
+
+## 02:08 UTC: rows C0 and L9 (the orchestrator, 01:55 UTC)
+
+- Row C0 = blue seed 2 (_abC0_seed2, BS, --seed 2; its trainer on cf-513be): its heads are jobs of the paper. L9 = the 9+9 run
+  (timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k, code df669ea0, stops 10 20 40 80 130): low
+  group with the SC heads, lowest step first. rows_ba.tsv, extra_heads_ba.tsv, ba_stop_table.py (60, 130) = box_ax.
+- jobs_ba_v11.sh (= jobs_ax_v11.sh with SPECIALS empty: the appendix heads belong to cf-513ax) since 02:08:00, main PID in
+  logs/jobs_ba.pid (1522898). Restart: wait until the last claim has its "S3 ETag" line, kill only the main PID, then
+  BUSY_INIT="$(bash busy_now_ba.sh)" (from the GPU processes), DRAIN_BELOW=8 HEAD_SKIP="6".
