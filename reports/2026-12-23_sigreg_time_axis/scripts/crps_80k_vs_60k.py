@@ -2,7 +2,8 @@
 
 For each context, the share of each configuration in the change of the log GM-CRPS (the mean over the
 97 configurations of log(CRPS 80k / CRPS 60k)), with its MASE and MSIS at both stops. Then the GM-CRPS
-at each stop without the 2 configurations with the largest share.
+at each stop without the 2 configurations with the largest share. Then, for each stop, context and term
+(short, medium, long), the geometric means of the MASE, the CRPS and the MSIS over the seasonal naive.
 
 Run from the repository root: python3 reports/2026-12-23_sigreg_time_axis/scripts/crps_80k_vs_60k.py
 """
@@ -35,21 +36,51 @@ def shares(context):
     return sorted(rows, key=lambda row: -row["share"])
 
 
+def naive_scores():
+    """{configuration: its row of the seasonal naive}."""
+    with open(NAIVE) as f:
+        return {row["dataset"]: row for row in csv.DictReader(f)}
+
+
+def gm(rows, column, names):
+    """The geometric mean over names of the value of column over the value of the seasonal naive."""
+    naive = naive_scores()
+    logs = [math.log(float(rows[name][column]) / float(naive[name][column])) for name in names]
+    return math.exp(sum(logs) / len(logs))
+
+
 def gm_crps(stop, drop):
     """GM-CRPS at context 32,768 over the configurations with a naive value, without those of drop."""
-    with open(NAIVE) as f:
-        naive = {row["dataset"]: float(row[CRPS]) for row in csv.DictReader(f)}
-    rows = scores(stop, "ts")
-    logs = [math.log(float(rows[name][CRPS]) / naive[name]) for name in rows if name in naive and name not in drop]
-    return math.exp(sum(logs) / len(logs))
+    rows, naive = scores(stop, "ts"), naive_scores()
+    return gm(rows, CRPS, [name for name in rows if name in naive and name not in drop])
+
+
+def terms():
+    """The rows of terms_by_stop.csv: the geometric means of each stop, context and term."""
+    naive, table = naive_scores(), []
+    for stop in STOPS:
+        for context in CONTEXTS:
+            rows = scores(stop, context)
+            for term in ("short", "medium", "long"):
+                names = [name for name in rows if name in naive and name.endswith(f"/{term}")]
+                table.append({"stop_k": stop, "context": context, "term": term, "configs": len(names),
+                              **{key: round(gm(rows, column, names), 4)
+                                 for key, column in (("gm_mase", MASE), ("gm_crps", CRPS), ("gm_msis", MSIS))}})
+    return table
+
+
+def write(path, rows):
+    """Write rows (a list of dicts) to a CSV file."""
+    with open(path, "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 def main():
     rows = [row for context in CONTEXTS for row in shares(context)]
-    with open(f"{REPORT}/results/crps_80k_vs_60k.csv", "w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
-        writer.writeheader()
-        writer.writerows(rows)
+    write(f"{REPORT}/results/crps_80k_vs_60k.csv", rows)
+    write(f"{REPORT}/results/terms_by_stop.csv", terms())
     drop = [row["config"] for row in rows[:2]]
     print("The 2 configurations with the largest share at context 32,768:", ", ".join(drop))
     for stop in STOPS:
