@@ -183,3 +183,4 @@ do not kill its "rsync --server --sender"), cf-513az [f7f73f] (probably). Write 
 - busy_now_ax.py: BUSY_INIT from the GPU processes of the box (scores, heads, specials, trainers) and the recent dispatcher lines.
 - GPUs at 00:23: 0 linear15k, 1 [BN] 40k score, 2 C7 40k score, 3 C4 80k head, 4 SC64 80k head, 5 resblock30k, 6 SC128b 80k head,
   7 C6 80k head. Row 9 ended at 80k (00:19, in S3).
+- 00:3x: SC64 80k try 1 out of memory (the overlap), try 2 runs (files _80k_resblock_r2_*). C6 40k record failed at the lint (busy_now_ax.py docstring semicolons), fixed, recorded 77f5423e. linear15k: 1.43 steps/s, peak 18,082 MiB, ends ~03:05. resblock30k ends ~04:00.
