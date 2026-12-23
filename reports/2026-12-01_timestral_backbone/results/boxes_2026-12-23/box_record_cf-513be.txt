@@ -13,3 +13,4 @@ cf-513be (vast 67422879, 1x RTX 5090, 32,607 MiB, disk 60 GB, 0.62 USD/h, a CPU 
   00:33:47   the second Hub token (the account of cf-513ax) in /root/.cf513_hf_token2 (mode 600, root, the same md5 as on elisa).
              The agent token gave 429 to the 4 boxes. switch_tok.sh stops [C0 seed 2] after its 5k save and resumes it with the second
              token, the same code and FLAGS (resume_record.txt of the run).
+  01:01:26   [C0 seed 2] resumed from its 5k save with the second token: 3.06 steps/s, data wait about 4 %, peak 23,790 MiB, no 429 line.

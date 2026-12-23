@@ -15,3 +15,6 @@ cf-513bd (vast 67422842, 1x RTX PRO 6000 Blackwell Server Edition, 97,887 MiB, d
   00:33:44   the second Hub token (the account of cf-513ax) in /root/.cf513_hf_token2 (mode 600, root, the same md5 as on elisa).
              The agent token gave 429 to the 4 boxes. switch_tok.sh stops [L9] after its 5k save and resumes it with the second token,
              the same code and FLAGS (resume_record.txt of the run).
+  01:12:32   [L9] resumed from its 5k save with the second token: 2.22 steps/s, data wait about 9 %, peak 31,565 MiB, no 429 line.
+  01:55      the head smoke test of [L9] on cf-513av GPU 2 (the 10k save, train_head.py of df669ea0, 20 steps of 256 windows): peak
+             25,371 MiB allocated, 25,918 MiB reserved. Under 30 GB: its heads go to the RTX 5090 queue.
