@@ -1,6 +1,7 @@
 # cf#513, 2026-12-22 (run_ablation_brief.md, "The jobs"): the rows of the shared queue in the order of the tables of the brief.
 # Columns: row, suffix of the run name, reference (EL = [E+Lrep], BS = blue with the sphere), the change (flag value pairs; "-flag"
-# removes that flag and its value). The order of this file is the order of the trainers in the queue.
+# removes that flag and its value). The order of this file is the order of the trainers in the queue. Row C0 (blue seed 2, the orchestrator,
+# 01:55 UTC 2026-12-23): its trainer runs on cf-513be (claimed): this box takes only its heads.
 0	_ab00_seed2	EL	--seed 2
 1	_ab01_noarma	EL	--arma-ratio 0
 2	_ab02_nocrossfade	EL	--crossfade-ratio 0
@@ -20,3 +21,4 @@ C4	_abC4_nosphere	BS	--latent-sphere false
 C5	_abC5_noema	BS	--ema-tau 0
 C6	_abC6_nosigreg	BS	--sigreg-e 0 --sigreg-h 0
 C7	_abC7_emaconst	BS	--ema-schedule constant
+C0	_abC0_seed2	BS	--seed 2

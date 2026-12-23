@@ -78,3 +78,5 @@ cf-513ba = [e926b4] (uds:/run/user/1000/cc-socks/3646339.sock).
 - 23:00 UTC: stop comments go to PR #527 (the new PR of the branch; #523 is merged).
 - 23:55 UTC: row 10 heads (code df669ea0 on the box, MATCH 72f8022e): jobs_az_v8.sh (DRAIN_BELOW=16 HEAD_SKIP=6, score code per run), stops_auto_az_v2.sh (score code from box_train/<run>/score.env). BUSY_INIT regex: score folders <label>_<sha8>.
 - To stop the dispatcher: kill only the main PID (logs/jobs_az.pid; its parent is PID 1); the HEAD START watcher subshells have the same command line.
+- 00:3x UTC: the C7 40k stop was done on cf-513ax (commit a8905bd1, within noise of blue with the sphere).
+- 02:09 UTC: jobs_az_v11.sh (ax v11 with SPECIALS empty; row C0 = blue seed 2 as a row; L9 = the 9+9 run, low; LOW_STOPS lowest first; main PID in logs/jobs_az.pid); stops_auto_az_v3.sh (SC64/SC128b by record_sc_az.sh). Restart: kill $(cat logs/jobs_az.pid) only.
