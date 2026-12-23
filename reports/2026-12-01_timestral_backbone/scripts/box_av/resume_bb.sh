@@ -3,7 +3,9 @@
 # its 50k save with the same code (3f352926), the same FLAGS and the same run.env (the agent token, the Hub stream): the trainer slowed
 # from 1.21 to about 0.7 steps/s near 09:08 UTC, and the runner stopped it after its 50k save. The text of switch_tok.sh with no change of
 # run.env and score.env (its step 3 checks only the code tree). The boxes: bb (cf-513bb) or bf (cf-513bf).
-#   setsid -f nohup bash resume_bb.sh <run> <bb|bf> "<short name>" <code sha8> >> logs/switch_<run>.log 2>&1 < /dev/null
+#   [LOGSUF=r1] [PART=r2] setsid -f nohup bash resume_bb.sh <run> <bb|bf> "<short name>" <code sha8> >> logs/switch_<run>.log 2>&1 < /dev/null
+# 10:2x UTC: LOGSUF (the suffix of the moved logs of the part before) and PART (the name of the new part, train.py run_name) for a
+# second resume: LOGSUF=r2 PART=r3.
 # cf#513, 2026-12-22 (the order of the orchestrator of about 12:25 UTC, as the user asked): the switch of one trainer of cf-513av at its
 # next save. The order: "For [F] and for [F+Lrep], each at its own next save: stop the trainer right after that save and resume it with
 # the code 1bf9dba2 and the same FLAGS, plus the 5 muP flags. If the local copy is READY by then, resume with --data-root
@@ -103,7 +105,7 @@ T=900 xa "cd $R && source run.env && CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=4 pyt
 rec "step 4: check_resume_av.py PASS: $(grep -E '^(save |check_resume|the model|the attention|no muP|the new stream)' "$L/check_resume_${RUN}_${k}k.txt" | cut -c1-240 | paste -sd';')"
 ev "CHECK RESUME PASS $SHORT ${k}k (code $NEW) on $LABEL"
 # 5. the logs of the first part, the new start
-xa "cd $R/logs && for f in supervise.log first_rows.tsv first_gpu.csv first_cpu.tsv train_sampler.log oom_guard.log; do [ -e \$f ] && mv \$f \${f%.*}_r1.\${f##*.}; done; rm -f $R/stop; true" || fail "no move of the logs of the first part"
+xa "cd $R/logs && for f in supervise.log first_rows.tsv first_gpu.csv first_cpu.tsv train_sampler.log oom_guard.log; do [ -e \$f ] && mv \$f \${f%.*}_${LOGSUF:-r1}.\${f##*.}; done; rm -f $R/stop; true" || fail "no move of the logs of the first part"
 used=$(xa "nvidia-smi -i $G --query-gpu=memory.used --format=csv,noheader,nounits; nvidia-smi -i $G --query-compute-apps=pid --format=csv,noheader | wc -l" | paste -sd' ')
 [ "${used% *}" -lt 1000 ] 2> /dev/null && [ "${used#* }" = 0 ] || fail "GPU $G is not free: $used (MiB used, processes)"
 xa "cd $R && setsid -f nohup bash supervise.sh >> logs/supervise.log 2>&1 < /dev/null && setsid -f nohup bash oom_guard.sh >> logs/oom_guard.log 2>&1 < /dev/null" || fail "no start of supervise.sh"
@@ -112,7 +114,7 @@ pids=$(xa "for p in \$(pgrep -f '^bash (supervise|stop_at|oom_guard)[.]sh'); do 
 grep -q "stop_at.sh" <<< "$pids" || { xa "cd $R && setsid -f nohup bash stop_at.sh >> logs/stop_at.log 2>&1 < /dev/null"; rec "step 5: stop_at.sh did not run: started again"; }
 rec "step 5: the logs of the first part moved to *_r1 on the box; the file stop removed; started: $pids"
 # 6. the sampler, the GPU, the resume line
-CSV=$R/checkpoints/${RUN}_r2_losses.csv
+CSV=$R/checkpoints/${RUN}_${PART:-r2}_losses.csv
 xa "cd $R && setsid -f nohup bash train_sampler.sh $R $CSV $G 1200 >> logs/train_sampler.log 2>&1 < /dev/null"
 pid=""; for i in $(seq 1 40); do pid=$(xa "cat $R/trainer.pid 2> /dev/null"); [ -n "$pid" ] && xa "kill -0 $pid" && xa "grep -q 'resume' /proc/$pid/cmdline" && break; pid=""; sleep 15; done
 [ -n "$pid" ] || fail "no trainer PID with --resume"
@@ -135,7 +137,7 @@ until [ "$(xa "tail -n 1 $R/logs/first_rows.tsv | cut -d' ' -f2")" -ge 700 ] 2> 
   fi
   sleep 30
 done
-S=$L/first_steps_${RUN}_resume; mkdir -p "$S"
+S=$L/first_steps_${RUN}_resume${PART:+_$PART}; mkdir -p "$S"
 scp -q -P "$BP" $O "$B:$R/logs/first_rows.tsv" "$B:$R/logs/first_gpu.csv" "$B:$R/logs/first_cpu.tsv" "$B:$R/logs/train.log" "$B:$CSV" "$S/" || fail "no copy of the samples"
 python3 "$W/first_steps.py" "$S/first_rows.tsv" "$S/first_gpu.csv" "$S/first_cpu.tsv" "$S/train.log" > "$S/first_steps.txt" 2>&1
 use=$(grep -o -E "^GPU use from step [0-9]+ to step [0-9]+: mean [0-9.]+" "$S/first_steps.txt" | awk '{print $NF}')
@@ -143,7 +145,7 @@ use=$(grep -o -E "^GPU use from step [0-9]+ to step [0-9]+: mean [0-9.]+" "$S/fi
 ema=$(python3 -c "
 import csv, sys
 r = list(csv.DictReader(open(sys.argv[1])))
-print(f\"ema_tau at step {r[0]['step']}: {float(r[0]['ema_tau']):.10f}, at step {r[-1]['step']}: {float(r[-1]['ema_tau']):.10f}; loss at step {r[-1]['step']}: {float(r[-1]['loss']):.4f}\")" "$S/${RUN}_r2_losses.csv" 2>&1)
+print(f\"ema_tau at step {r[0]['step']}: {float(r[0]['ema_tau']):.10f}, at step {r[-1]['step']}: {float(r[-1]['ema_tau']):.10f}; loss at step {r[-1]['step']}: {float(r[-1]['loss']):.4f}\")" "$S/${RUN}_${PART:-r2}_losses.csv" 2>&1)
 rec "step 7: the first steps of the resume: $(grep -E '^(rate near|rate from|GPU use|peak|data wait)' "$S/first_steps.txt" | paste -sd';'); $ema"
 ev "RESUME START $SHORT from ${k}k (code $NEW, $([ $LOCAL = 1 ] && echo 'the local copy' || echo 'the Hub stream')) on $LABEL GPU $G: $(grep -E '^(rate near|rate from|GPU use|peak|data wait)' "$S/first_steps.txt" | paste -sd';'); $ema"
 # 8. the first save of the resume
