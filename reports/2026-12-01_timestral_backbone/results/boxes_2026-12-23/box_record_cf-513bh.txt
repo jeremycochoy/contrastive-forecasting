@@ -1,0 +1,11 @@
+cf#513, 2026-12-23 (UTC): the box of blue seed 3 (_abC0_seed3), run by the runner of cf-513av (scripts/box_av/).
+
+cf-513bh (vast 67534072, 1x RTX 5090, 32,607 MiB, disk 1,100 GB, 1.11 USD/h, 128 CPUs, 503 GB RAM, the host IP of cf-513bb)
+  The orchestrator rented it near 13:40 UTC (the user allows a third seed of blue).
+  13:43:43   first_steps_box_v2.sh: the agent token file, the Hub gate PASS: 92.0 MB/s (cf-513bb had a slow Hub link on this host).
+  13:44-13:48  setup_bh.sh. 13:46 the second token file (md5 = elisa). 13:48 code_f2c21236 MATCH.
+  13:47-14:28  an anonymous local copy: stopped at 186 GB by the runner (the heads of the run go to cf-513bg, this box ends after its
+             trainer). The copy filled the link and the trainer waited for data.
+  13:49:31   blue seed 3 started (args check PASS, the Hub stream with the second token, claim in ablation_claims): 1.12 steps/s to
+             step 600 (the copy), 1.64 steps/s at step 3,600 after the copy stop. The 1k check PASS.
+  After its trainer: the score queue (score_queue_av.sh): scores of blue seed 3, the [F+Lrep] 20k scores, then the [L9] scores.

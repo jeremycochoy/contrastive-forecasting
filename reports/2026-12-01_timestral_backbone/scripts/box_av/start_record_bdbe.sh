@@ -2,7 +2,8 @@
 # cf#513, 2026-12-23 (the order of the orchestrator of about 00:20 UTC): results/<run>/start_record.txt of [L9] (cf-513bd) and [C0 seed 2]
 # (cf-513be): the order, the FLAGS, the checks (the resolved args; [L9]: the parameters and the muP scales), the code, the box, the first
 # lines of train.log, the first steps (the rate, the data wait, the peak), the Hub reads and the 1k check.
-#   bash start_record_bdbe.sh <bd|be> > <results/run>/start_record.txt
+#   bash start_record_bdbe.sh <bd|be|bh> > <results/run>/start_record.txt
+# 2026-12-23 14:3x UTC: also bh (blue seed 3 on cf-513bh, its checks: args_check_c0s3_av.py).
 set -euo pipefail
 X=${1:?}; CF=/home/jupyter/cf_runs/cf-513; W=$CF/runner/box_av; L=$W/logs
 case $X in
@@ -14,7 +15,11 @@ case $X in
       BOX="cf-513be (vast 67422879, 1x RTX 5090, 32,607 MiB, disk 60 GB, 12 CPUs, 31 GB RAM)"
       WHAT="row C0 of the contrastive ablation with the seed 2 (the seed band): the FLAGS of blue with the sphere with --seed 2 (in place of 1)"
       STOPSX="10k, 20k, 40k and 80k" ;;
-  *) echo "bd or be"; exit 2 ;;
+  bh) RUN=timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed3; SHA=f2c21236; NAME="[C0 seed 3]"
+      BOX="cf-513bh (vast 67534072, 1x RTX 5090, 32,607 MiB, disk 1,100 GB, 128 CPUs, 503 GB RAM)"
+      WHAT="a third seed of blue with the sphere (the seed band, the order of about 13:35 UTC): the FLAGS of blue with the sphere with --seed 3 (in place of 1), the second token"
+      STOPSX="10k, 20k, 40k and 80k (10k, 20k and 40k on cf-513bg from its local copy, 80k on this box)" ;;
+  *) echo "bd, be or bh"; exit 2 ;;
 esac
 FL=$(bash -c 'source "$1" > /dev/null 2>&1; printf %s "$FLAGS"' _ "$CF/box_train/$RUN/run.env")
 echo "The start of $NAME = $RUN (cf#513), 2026-12-23"
@@ -22,9 +27,15 @@ echo
 echo "The order: the orchestrator (about 00:20 UTC, the orders of the user): $WHAT. On a new box, the Hub stream (a disk of 60 GB holds no local copy), code $SHA." | fold -s -w 118 | sed '2,$s/^/  /'
 echo "run_folder/run.env (no --data-root: the Hub stream. TRAIN_LOOKAHEAD=4: 4 more Hub reads in flight, the batches stay the same):"
 echo "  $FL" | fold -s -w 116 | sed '2,$s/^/  /'
+if [ "$X" = bh ]; then
+  echo "The checks (args_check_c0s3_av.py, on the CPU of elisa, before the start):"
+  sed 's/^/  /' "$L/args_check_c0s3_av.txt" | cut -c1-250
+else
 echo "The checks (args_check_bdbe_av.py, on the CPU of elisa, before the start):"
 grep -F -e "$NAME" "$L/args_check_bdbe_av.txt" | sed 's/^/  /' | cut -c1-250
-if [ "$X" = bd ]; then
+fi
+if [ "$X" = bh ]; then :
+elif [ "$X" = bd ]; then
   echo "  The result of args_check_bdbe_av.py is FAIL only for the parameter count. The order gave 17.14M parameters. train.py counts"
   echo "    16,980,299 trained parameters for these FLAGS (also its first log line). The FLAGS are those of the order."
   echo "  The muP scales: no attention scale (the head size 32 is the base head size 256/8), the branch scale 6/9 in each layer: as expected."

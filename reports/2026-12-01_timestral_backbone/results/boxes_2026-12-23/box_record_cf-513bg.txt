@@ -1,0 +1,14 @@
+cf#513, 2026-12-23 (UTC): a head box with a local copy of GiftEvalPretrain, run by the runner of cf-513av (scripts/box_av/).
+
+cf-513bg (vast 67533707, 1x RTX 5090, 32,607 MiB, disk 1,100 GB, 1.03 USD/h, a CPU quota of 23, 125 GB RAM, Nevada)
+  The orchestrator rented it near 13:40 UTC (the user: money-efficient heads from a local copy, no download charges for the heads).
+  13:43:42   first_steps_box_v2.sh: the agent token file, the Hub gate PASS: 102.6 MB/s. 13:46 the second token file (md5 = elisa).
+  13:44-13:48  setup_bg.sh (gcc, the GIFT-Eval seed, setup_base_box.sh, the check folder).
+  13:47      the local copy (copy_gift_anon.sh: hf download with no token, each box has its own IP limit) into /workspace/gift,
+             about 105 MB/s (925 GB: the end near 16:40). ready_bg.sh checks it (check_local_copy.py --sha256, the head stream).
+  13:50-14:29  the codes 1bf9dba2, df669ea0, f2c21236 (md5 MATCH). The [F] 40k and [F+Lrep] 20k saves and head finals from S3 (ETag =
+             md5). The copy was paused 14:12-14:14 so these downloads could pass.
+  14:25      phase 1: the [F] 40k scores (a score reads only the GIFT-Eval test data). The 32,768 score uses about 8 GB.
+  14:3x      the orders of the orchestrator (the paper first): the [F+Lrep] 20k scores go to cf-513bh. Phase 2 (bg_phase2b_av.sh at
+             the checked copy): only heads (jobs_box3.sh, HEADS_ONLY=1): blue seed 3 10k, 20k, 40k, 80k, then [L9] 20k, 40k, 80k,
+             130k. Their scores run on cf-513be and cf-513bh (score_queue_av.sh).
