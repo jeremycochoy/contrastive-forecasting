@@ -1,6 +1,6 @@
 """cf#513, 2026-12-23 (the order of the orchestrator of about 00:20 UTC): the checks of the 2 runs of cf-513bd and cf-513be before their start.
   A) [L9] (code df669ea0) against [E+Lrep] (f2c21236): only steps, encoder_layers, forecaster_layers, the muP flags (mup, mup_base_width,
-     mup_base_layers, mup_init_input, mup_init_output), run_name and data_root differ; the model of the FLAGS has 17.14M parameters (the
+     mup_base_layers, mup_init_input, mup_init_output), run_name and data_root differ. The model of the FLAGS has 17.14M parameters (the
      order), and muP sets a branch scale 6 / 9 and no attention scale (width 256 = the base width).
   B) [C0 seed 2] (f2c21236) against blue with the sphere (f2c21236): only seed, run_name and data_root differ.
     python3 args_check_bdbe_av.py

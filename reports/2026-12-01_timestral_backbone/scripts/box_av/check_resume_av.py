@@ -6,7 +6,7 @@ check_resume_ar.py of box_ar with the muP parts of 1bf9dba2. The check of a resu
   2. the model of the command (train.build on the CPU, --compile false) loads the weights of the save (strict, through
      train.resume_weights, as train.main), and its AdamW loads the optimizer state of the save.
   3. with muP in the command: each layer of the model of the command has the attention scale of muP: sqrt(base head size) / head size
-     (sqrt(32) / 64 for [F] at width 512), or none when the head size is that of the base ([L9] at width 256); and the muP record of
+     (sqrt(32) / 64 for [F] at width 512), or none when the head size is that of the base ([L9] at width 256). It also checks that the muP record of
      the model has the 5 muP flags.
   4. the step, the rows of the save and the new stream position (train.seed_position). The chunk order of a resumed run starts
      at this position.
