@@ -15,3 +15,15 @@ cf-513bb (vast 67392850, 1x RTX PRO 6000 Blackwell Workstation Edition, 97,887 M
   23:47      the head smoke test of row 6 on cf-513av GPU 2 (the 10k save, train_head.py of 3f352926, 256 windows, a cap of 45,000 MiB on
              the test process): out of memory at its first steps (one block of 50.57 GiB). Its heads need a 96 GB GPU alone: the 10k, 20k
              and 40k heads on cf-513av after the [F] jobs, the 80k head on cf-513bb after the trainer.
+
+2026-12-23 (UTC)
+  near 09:08  the GRU trainer slowed at once at step 48,400: from 1.21 to 0.55-1.00 steps/s. No failed Hub read in its log.
+  09:29-09:47  the guard paused the row 10 head on cf-513bc (the same agent token): no gain for the GRU.
+  09:4x      the checks on this box: one core of the trainer (its autograd thread) at 100 %. A Python loop of the same length took
+             1.17-1.29 s on each core (so the core speed is normal). The GPU: 272 TFLOPS in bf16 matmuls (310 on cf-513av), the power
+             limit 400 W (default 600 W), no thermal or hardware slowdown. During the slow steps: the GPU use 0 % and the network
+             0 MB/s for tens of seconds, then 14-30 MB/s: the trainer waits for Hub data that comes late (no 429).
+  09:51      the trainer stopped by PID after its 50k save. 09:56-10:18 a resume from 50k with the agent token: 0.23-0.67 steps/s.
+  10:22      a resume from 50k with the second token (on cf-513bd and cf-513be token 2 has no stall): 0.38-0.67 steps/s, the
+             network of this box still stalls. Thus the Hub link of this box is the cause (its Hub test at the start: 18, then
+             64 MB/s). The run moves to cf-513bc from its 50k save (the order of the orchestrator of about 10:30 UTC).
