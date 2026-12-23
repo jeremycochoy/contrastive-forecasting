@@ -70,3 +70,25 @@ The figure: `reports/2026-12-01_timestral_backbone/figures_cf513/plots/scores_sm
 `plot_scores_by_horizon.py` of that folder). At 3 + 3 layers and the widths 64 and 128, it compares L_align ([S64],
 [S128]) with the contrastive loss ([SC64], [SC128b]) at the stops 10k to 80k. At each width, the contrastive loss is
 worse at each stop. The heads differ: [S128] has 8 heads of 16, [SC128b] 4 heads of 32.
+
+## The names of the runs in the figures and the texts (the user, 2026-12-23)
+
+The words of the user, 2026-12-23 14:22:00 UTC (spelling and grammar corrected):
+
+> And I see something called Orange. That does not work: Orange is not the name of something. You cannot say it like
+> this. No sphere makes sense, but the name of each thing should show what the ablation is made of. Look at the table
+> of the ablation if you have a doubt on how to name it.
+
+The words of the user, 2026-12-23 14:24:15 UTC (spelling and grammar corrected):
+
+> It is better to use forecast positive and representation positive instead of forecast pair or representation pair.
+> There are lots of representation pairs that are representation negative pairs, so there is ambiguity. That is why I
+> say positive: there is only one single positive for the representation.
+
+The rules:
+
+- The name of a run tells what the ablation removes or changes, with the words of the ablation table. Examples: "no
+  sphere", "no representation positive", "matched negatives, no representation positive".
+- Do not use a colour ("orange", "blue") or a short code ("[BN]") as the name of a run.
+- The 2 positives of an InfoNCE fraction are the forecast positive and the representation positive. The flag
+  `--representation-pair false` removes the representation positive: its run is "no representation positive".
