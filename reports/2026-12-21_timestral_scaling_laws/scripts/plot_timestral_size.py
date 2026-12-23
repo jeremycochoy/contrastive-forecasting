@@ -179,6 +179,16 @@ def note_off_axis(axis, runs, metric, top):
               transform=axis.transAxes, va='bottom', fontsize=8, color='#555555')
 
 
+def tick_texts(sizes, line_break='\n', close=1.4):
+    """The labels of the size ticks. A size within a factor close of the size before it goes one line lower, so that
+    the labels of near sizes (17.0M and 18.0M) do not overlap."""
+    texts, low = [], False
+    for k, size in enumerate(sizes):
+        low = k > 0 and size / sizes[k - 1] < close and not low
+        texts.append(line_break + size_text(size) if low else size_text(size))
+    return texts
+
+
 def size_text(n):
     """A model size in millions: 0.37M and 1.45M, then one decimal (6.5M, 11.5M)."""
     return f'{n / 1e6:.2f}M' if n < 2e6 else f'{n / 1e6:.1f}M'
@@ -191,7 +201,7 @@ def style_size_axis(axis, x_values, sizes):
     grid = [m * 10 ** e for e in (5, 6, 7) for m in range(1, 10)]
     axis.xaxis.set_minor_locator(FixedLocator([g for g in grid if X_LIMITS[0] <= g <= X_LIMITS[1]]))
     axis.xaxis.set_minor_formatter(NullFormatter())
-    axis.set_xticklabels([size_text(s) for s in sizes])
+    axis.set_xticklabels(tick_texts(sizes))
     for panel in axis.figure.axes[:2]:
         panel.grid(True, which='minor', axis='x', color='#d0d0d0', linewidth=0.6, linestyle='--')
     axis.set_xlabel('model size (parameters, log scale; dashed lines at 0.3M to 0.9M, 1M to 9M, 10M to 60M)')

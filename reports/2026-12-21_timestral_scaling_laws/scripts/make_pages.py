@@ -268,7 +268,7 @@ def size_axes(figure, entries, plateau):
         log_axis(figure, row, 'y', (low, high), size_plot.log_ticks(low, high),
                  f"{label.split(' ')[0]} - E, E = {plateau[metric]:.3f}")
         figure.update_xaxes(type='log', range=list(np.log10(size_plot.X_LIMITS)), tickvals=centers,
-                            ticktext=[size_plot.size_text(c) for c in centers], minor=minor, showticklabels=True,
+                            ticktext=size_plot.tick_texts(centers, '<br>'), minor=minor, showticklabels=True,
                             gridcolor='#ececec', row=row, col=1)
         values = [p[metric] for e in entries for p in e['points']]
         figure.add_annotation(text=f'{sum(v > limits[1] for v in values)} of {len(values)} stops are above the '
@@ -303,8 +303,8 @@ def size_envelope_traces(figure, entries, metric, row, plateau):
     yield go.Scatter(x=sizes, y=scaling_law.size_curve(laws['align'], sizes) - plateau, mode='lines',
                      hovertemplate=envelope.law_hover('align', name, laws['align'], 'size') + '<extra></extra>',
                      showlegend=False, line=dict(color=envelope.GROUPS['align'][2], width=2.5, dash='dash'))
-    point = scaling_law.size_curve(laws['contrastive'], laws['contrastive']['n_range'][1]) - plateau
-    yield go.Scatter(x=[1.65e7, 1.95e7], y=[point, point], mode='lines', showlegend=False,
+    span = size_plot.contrastive_span(laws['contrastive'])
+    yield go.Scatter(x=span, y=scaling_law.size_curve(laws['contrastive'], span) - plateau, mode='lines', showlegend=False,
                      hovertemplate=envelope.law_hover('contrastive', name, laws['contrastive'], 'size') + '<extra></extra>',
                      line=dict(color=envelope.GROUPS['contrastive'][2], width=2.5, dash='dash'))
     yield go.Scatter(x=[m[0] for m in minima], y=[m[1] for m in minima], mode='markers', hoverinfo='skip',
@@ -331,7 +331,7 @@ def size_figure(entries):
     figure.layout.meta = {'plateau': plateau}
     figure.update_layout(height=1000, template='plotly_white', hovermode='closest', hoverdistance=12,
                          margin=dict(l=70, r=40, t=30, b=60), font=dict(family='system-ui, sans-serif', size=12),
-                         legend=dict(x=0.62, y=0.04, bgcolor='rgba(255,255,255,0.85)', title_text='loss'))
+                         legend=dict(x=0.01, y=0.09, bgcolor='rgba(255,255,255,0.85)', title_text='loss'))
     return figure
 
 
