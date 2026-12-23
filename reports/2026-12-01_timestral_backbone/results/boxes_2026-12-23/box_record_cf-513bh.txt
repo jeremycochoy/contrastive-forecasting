@@ -9,3 +9,9 @@ cf-513bh (vast 67534072, 1x RTX 5090, 32,607 MiB, disk 1,100 GB, 1.11 USD/h, 128
   13:49:31   blue seed 3 started (args check PASS, the Hub stream with the second token, claim in ablation_claims): 1.12 steps/s to
              step 600 (the copy), 1.64 steps/s at step 3,600 after the copy stop. The 1k check PASS.
   After its trainer: the score queue (score_queue_av.sh): scores of blue seed 3, the [F+Lrep] 20k scores, then the [L9] scores.
+  14:42-14:57  the switch to the anonymous stream at its 5k save (the order of the orchestrator): 174 lines with 429 in 685 steps,
+             0.6-2.75 steps/s. 15:07-16:05 back to token 2 at its 10k save, then (16:07, the order "a": token 2 serves the
+             [F+Lrep] 40k head) anonymous again from the 10k save by a trainer restart.
+  16:19      the score runner of this box started too early (it took the "stop file, end" of the 10k switch for the end of the
+             trainer) and ran the [F+Lrep] 20k 32,768 score beside the trainer (31,845 of 32,607 MiB). Stopped by PID at once, no
+             OOM. The runner starts again after the trainer ends.

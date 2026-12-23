@@ -34,3 +34,9 @@ driver 580.178.04)
   12:07      the GRU stalls: the Hub CDN (us.aws.cdn.hf.co/xet-bridge-us) answers 504 to some range reads (a curl test: 2 of 3
              files read in 1.9 s, one gives 504 after 61 s). The C0 head on cf-513be stalls in the same way. 12:27: a restart of
              the GRU from its 50k save did not help (part _r7). The order of the orchestrator: wait, no more restart.
+  14:44-15:17  stop_next_save.sh: the GRU stopped right after its 60k save (15:17:43). It moved to cf-513bi (box_record_cf-513bi.txt).
+  15:19-16:41  the [F+Lrep] 40k head (code 1bf9dba2, its 40k pair from S3), the Hub stream. Each Hub account held about one job:
+             with the agent token it gave 429 to the GRU on cf-513bi (restart at 15:25 with anonymous reads: 0.34 steps/s, GPU use
+             29 %), with token 2 it gave 429 to the [L9] trainer and stalled (restart at 16:07, then 16:33 with the agent token: the
+             GRU then stalled, GPU use 0 %). 16:41: the head paused (SIGSTOP). At the end of the [L9] trainer (near 20:15) it starts
+             again from step 0 with token 2 alone (at_l9_end_av.sh). The tries are in heads/aside_40k_* on the box.
