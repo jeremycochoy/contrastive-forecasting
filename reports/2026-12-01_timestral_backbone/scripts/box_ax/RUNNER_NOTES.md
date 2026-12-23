@@ -184,3 +184,4 @@ do not kill its "rsync --server --sender"), cf-513az [f7f73f] (probably). Write 
 - GPUs at 00:23: 0 linear15k, 1 [BN] 40k score, 2 C7 40k score, 3 C4 80k head, 4 SC64 80k head, 5 resblock30k, 6 SC128b 80k head,
   7 C6 80k head. Row 9 ended at 80k (00:19, in S3).
 - 00:3x: SC64 80k try 1 out of memory (the overlap), try 2 runs (files _80k_resblock_r2_*). C6 40k record failed at the lint (busy_now_ax.py docstring semicolons), fixed, recorded 77f5423e. linear15k: 1.43 steps/s, peak 18,082 MiB, ends ~03:05. resblock30k ends ~04:00.
+- 00:4x: my row 0 (seed 2) 80k stop complete on cf-513az: 0.7956/0.5509, 0.8034/0.5571, 0.8500/0.5850 (worse than seed 1 beyond the noise threshold at 32,768 and 8,192: GM-MASE +0.024; commit ec36c5e9). The seed spread exceeds the eval noise threshold.
