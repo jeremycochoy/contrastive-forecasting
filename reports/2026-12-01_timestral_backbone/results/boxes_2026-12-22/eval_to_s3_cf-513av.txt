@@ -1,0 +1,4 @@
+d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k 10,20,80: 45 files written, 0 already in S3, ETag = md5 for each file
+d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k 10,80: 30 files written, 0 already in S3, ETag = md5 for each file
+d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab06_gru 10,20,40: 45 files written, 0 already in S3, ETag = md5 for each file
+d256h8_tau25_cw20_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k 10: 15 files written, 0 already in S3, ETag = md5 for each file

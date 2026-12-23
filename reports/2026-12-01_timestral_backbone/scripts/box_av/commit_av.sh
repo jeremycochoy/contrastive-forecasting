@@ -21,6 +21,7 @@ for r in $FOREIGN; do for f in "$P"/results/$r/stop_*k.md "$P"/results/$r/eval "
 for b in av bb bc; do [ -e "$P/results/boxes_2026-12-22/box_record_cf-513$b.txt" ] && paths+=("$P/results/boxes_2026-12-22/box_record_cf-513$b.txt"); done
 for b in bd be; do [ -e "$P/results/boxes_2026-12-23/box_record_cf-513$b.txt" ] && paths+=("$P/results/boxes_2026-12-23/box_record_cf-513$b.txt"); done
 [ -e "$P/results/boxes_2026-12-22/logs_cf-513av" ] && paths+=("$P/results/boxes_2026-12-22/logs_cf-513av")
+[ -e "$P/results/boxes_2026-12-22/eval_to_s3_cf-513av.txt" ] && paths+=("$P/results/boxes_2026-12-22/eval_to_s3_cf-513av.txt")
 if grep -rlE 'hf_[A-Za-z0-9]{20,}' "${paths[@]}"; then echo "A TOKEN IN THE FILES: no commit"; exit 2; fi
 git add "${paths[@]}"
 git diff --cached --quiet && { echo "nothing to commit"; exit 0; }
