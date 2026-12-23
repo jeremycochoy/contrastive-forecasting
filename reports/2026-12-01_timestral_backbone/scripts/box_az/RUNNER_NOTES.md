@@ -77,3 +77,4 @@ cf-513ba = [e926b4] (uds:/run/user/1000/cc-socks/3646339.sock).
 - 21:08 UTC: the orders of 21:05 (the 27 heads back; small models last from 80k; cf-513az drains first: DRAIN_BELOW=16). Dispatcher jobs_az_v7.sh (DRAIN_BELOW=16 HEAD_SKIP="6 10"; restart with DRAINING=1 once the DRAIN event came). Waiter: heartbeat_az_quiet5.sh (adds DRAIN). At the end: Tonk retract, final records, "cf-513az has no job" to the orchestrator.
 - 23:00 UTC: stop comments go to PR #527 (the new PR of the branch; #523 is merged).
 - 23:55 UTC: row 10 heads (code df669ea0 on the box, MATCH 72f8022e): jobs_az_v8.sh (DRAIN_BELOW=16 HEAD_SKIP=6, score code per run), stops_auto_az_v2.sh (score code from box_train/<run>/score.env). BUSY_INIT regex: score folders <label>_<sha8>.
+- To stop the dispatcher: kill only the main PID (logs/jobs_az.pid; its parent is PID 1); the HEAD START watcher subshells have the same command line.
