@@ -13,19 +13,29 @@ OUT = Path(__file__).parent
 CLAIMS = BOXRES / "ablation_claims"
 STOPS = (10, 20, 40, 80)
 DECODES = ("ts", "ts_c8192", "ts_c1024")
-L_RUNS = [("0", "second seed", "_ab00_seed2"), ("1", "no forked ARMA series", "_ab01_noarma"),
-          ("2", "no crossfade series", "_ab02_nocrossfade"), ("3", "no mixup", "_ab03_nomixup"),
-          ("4", "EWMA normalisation", "_ab04_ewma"), ("6", "GRU patch embedding (with the flags)", "_ab06_gru"),
-          ("8", "no depthwise conv", "_ab08_noconv"), ("9", "DropKey 0.1", "_ab09_dropkey01"),
-          ("10", "dropout 0.1", "_ab10_dropout01"), ("11", "no EMA teacher", "_ab11_noema"),
-          ("12", "no SIGReg on e", "_ab12_nosigrege"), ("13", "no SIGReg on h", "_ab13_nosigregh"),
-          ("16", "no EMA teacher, no L_rep", "_ab16_noema_norep"), ("17", "no SIGReg on e and h", "_ab17_nosigreg"),
-          ("18", "constant EMA momentum", "_ab18_emaconst")]
-C_RUNS = [("C1", "no representation positive", C1_RUN),
-          ("C3", "matched negatives, no representation positive",
+# The panel titles take the words of the "Replaced by" column of the report tables.
+L_RUNS = [("0", "[E+Lrep] seed 2", REF_L + "_ab00_seed2"),
+          ("1", "No forked ARMA series", REF_L + "_ab01_noarma"),
+          ("2", "No crossfade series", REF_L + "_ab02_nocrossfade"),
+          ("3", "No mixup", REF_L + "_ab03_nomixup"),
+          ("4", "EWMA normalisation", REF_L + "_ab04_ewma"),
+          ("6", "GRU patch embedding", REF_L + "_ab06_gru"),
+          ("7", "No sphere ([C+Lrep])", "timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k"),
+          ("8", "No convolution", REF_L + "_ab08_noconv"),
+          ("9", "DropKey, p = 0.1", REF_L + "_ab09_dropkey01"),
+          ("10", "Dropout, p = 0.1, in the blocks", REF_L + "_ab10_dropout01"),
+          ("11", "Student targets", REF_L + "_ab11_noema"),
+          ("12", "No SIGReg on e", REF_L + "_ab12_nosigrege"),
+          ("13", "No SIGReg on h", REF_L + "_ab13_nosigregh"),
+          ("14", "No L_rep ([E])", "timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"),
+          ("16", "Student targets and no L_rep", REF_L + "_ab16_noema_norep"),
+          ("17", "No SIGReg at all", REF_L + "_ab17_nosigreg"),
+          ("18", "Constant momentum 0.99995", REF_L + "_ab18_emaconst")]
+C_RUNS = [("C1", "No representation positive", C1_RUN),
+          ("C3", "Matched negatives, no representation positive",
            "timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"),
-          ("C4", "no sphere", REF_C + "_abC4_nosphere"), ("C5", "no EMA teacher", REF_C + "_abC5_noema"),
-          ("C6", "no SIGReg on e and h", REF_C + "_abC6_nosigreg"), ("C7", "constant EMA momentum", REF_C + "_abC7_emaconst")]
+          ("C4", "No sphere", REF_C + "_abC4_nosphere"), ("C5", "Student targets", REF_C + "_abC5_noema"),
+          ("C6", "No SIGReg at all", REF_C + "_abC6_nosigreg"), ("C7", "Constant momentum 0.99995", REF_C + "_abC7_emaconst")]
 
 
 def step_of(run):
@@ -147,14 +157,13 @@ def draw(rows, ref, ref2, metric, name, title):
 
 
 def main():
-    l_rows = [(n, name, REF_L + s) for n, name, s in L_RUNS]
-    print(table(l_rows, "L_align ablation (reference [E+Lrep])"))
+    print(table(L_RUNS, "L_align ablation (reference [E+Lrep])"))
     print()
     print(table(C_RUNS, "Contrastive ablation (reference: the contrastive loss with the sphere)"))
     seed2_c = REF_C + "_abC0_seed2"
     for metric in ("mase", "crps"):
         note = f"GM-{metric.upper()} against the steps · context 32,768, all horizons, D2Z 15k heads · lower is better"
-        draw(l_rows, REF_L, REF_L + "_ab00_seed2", metric, f"curves_ablation_lalign_{metric}.png",
+        draw(L_RUNS, REF_L, REF_L + "_ab00_seed2", metric, f"curves_ablation_lalign_{metric}.png",
              f"L_align ablation: {note}\nreference: [E+Lrep]")
         draw(C_RUNS, REF_C, seed2_c, metric, f"curves_ablation_contrastive_{metric}.png",
              f"contrastive ablation: {note}\nreference: the contrastive loss with the sphere")

@@ -19,29 +19,30 @@ NAIVE = OUT / "seasonal_naive.csv"
 COLUMNS = {"mase": "eval_metrics/MASE[0.5]", "crps": "eval_metrics/mean_weighted_sum_quantile_loss"}
 DRAWS, SEED, STOP = 100_000, 482, 80
 ROW_HUE, REF_HUE, INK, BAND = "#257de0", "#8c8c8c", "#191919", "#e6e6e6"
-L_ROWS = [("Data", "1", "no forked ARMA series", REF_L + "_ab01_noarma"),
-          ("Data", "2", "no crossfade series", REF_L + "_ab02_nocrossfade"),
-          ("Data", "3", "no mixup", REF_L + "_ab03_nomixup"),
+# The labels take the words of the "Replaced by" column of the report tables.
+L_ROWS = [("Data", "1", "No forked ARMA series", REF_L + "_ab01_noarma"),
+          ("Data", "2", "No crossfade series", REF_L + "_ab02_nocrossfade"),
+          ("Data", "3", "No mixup", REF_L + "_ab03_nomixup"),
           ("Input", "4", "EWMA normalisation", REF_L + "_ab04_ewma"),
           ("Input", "6", "GRU patch embedding", REF_L + "_ab06_gru"),
-          ("Model", "7", "no sphere",
+          ("Model", "7", "No sphere ([C+Lrep])",
            "timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k"),
-          ("Model", "8", "no depthwise conv", REF_L + "_ab08_noconv"),
-          ("Model", "9", "DropKey 0.1", REF_L + "_ab09_dropkey01"),
-          ("Model", "10", "dropout 0.1", REF_L + "_ab10_dropout01"),
-          ("Loss", "11", "no EMA teacher", REF_L + "_ab11_noema"),
-          ("Loss", "12", "no SIGReg on e", REF_L + "_ab12_nosigrege"),
-          ("Loss", "13", "no SIGReg on h", REF_L + "_ab13_nosigregh"),
-          ("Loss", "14", "no L_rep", "timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"),
-          ("Loss", "16", "no EMA teacher, no L_rep", REF_L + "_ab16_noema_norep"),
-          ("Loss", "17", "no SIGReg on e and h", REF_L + "_ab17_nosigreg"),
-          ("Loss", "18", "constant EMA momentum", REF_L + "_ab18_emaconst")]
-C_ROWS = [("Model", "C4", "no sphere", REF_C + "_abC4_nosphere"),
-          ("Loss", "C1", "no representation positive", C1_RUN),
-          ("Loss", "C3", "matched negatives, no representation positive", "timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"),
-          ("Loss", "C5", "no EMA teacher", REF_C + "_abC5_noema"),
-          ("Loss", "C6", "no SIGReg on e and h", REF_C + "_abC6_nosigreg"),
-          ("Loss", "C7", "constant EMA momentum", REF_C + "_abC7_emaconst")]
+          ("Model", "8", "No convolution", REF_L + "_ab08_noconv"),
+          ("Model", "9", "DropKey, p = 0.1", REF_L + "_ab09_dropkey01"),
+          ("Model", "10", "Dropout, p = 0.1, in the blocks", REF_L + "_ab10_dropout01"),
+          ("Loss", "11", "Student targets", REF_L + "_ab11_noema"),
+          ("Loss", "12", "No SIGReg on e", REF_L + "_ab12_nosigrege"),
+          ("Loss", "13", "No SIGReg on h", REF_L + "_ab13_nosigregh"),
+          ("Loss", "14", "No L_rep ([E])", "timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"),
+          ("Loss", "16", "Student targets and no L_rep", REF_L + "_ab16_noema_norep"),
+          ("Loss", "17", "No SIGReg at all", REF_L + "_ab17_nosigreg"),
+          ("Loss", "18", "Constant momentum 0.99995", REF_L + "_ab18_emaconst")]
+C_ROWS = [("Model", "C4", "No sphere", REF_C + "_abC4_nosphere"),
+          ("Loss", "C1", "No representation positive", C1_RUN),
+          ("Loss", "C3", "Matched negatives, no representation positive", "timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"),
+          ("Loss", "C5", "Student targets", REF_C + "_abC5_noema"),
+          ("Loss", "C6", "No SIGReg at all", REF_C + "_abC6_nosigreg"),
+          ("Loss", "C7", "Constant momentum 0.99995", REF_C + "_abC7_emaconst")]
 
 
 def dataset(config):

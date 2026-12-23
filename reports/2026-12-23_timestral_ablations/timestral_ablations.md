@@ -1,14 +1,14 @@
 # Ablations of [E+Lrep] and of the contrastive loss at 80,000 steps
 
-Student targets, EWMA normalisation and the GRU patch embedding (at 40k) are worse than [E+Lrep] in both metrics at the 3 contexts, beyond the seed gap. In the ablation of the contrastive loss, only student targets are worse beyond the seed gap.
+Student targets, EWMA normalisation and the GRU patch embedding (at 40k) are worse than [E+Lrep] beyond the seed gap in both metrics at the context 32,768. The 3 runs are worse in both metrics at the contexts 8,192 and 1,024. In the ablation of the contrastive loss, only student targets are worse beyond the seed gap.
 
-Each value is the GM of the ratio to the seasonal naive over the 97 GIFT-Eval configurations (lower is better). The scores use the D2Z 15k head and the Timestral decode: the mean of the forecasts of the context and of its negative, a cap, and a floor at 0 for a context with no negative value. The reference row of each table is the mean of the 2 reference seeds at 80k, plus or minus half the seed gap. Bold marks a score above the reference mean by more than the full seed gap (2 times the ± value), at the context 32,768 only. At the context 1,024, the 2 L_align seeds give the same GM-CRPS, so 2 seeds do not measure the noise there.
+Each value is the GM of the ratio to the seasonal naive over the 97 GIFT-Eval configurations (lower is better). The scores use the D2Z 15k head and the Timestral decode (the mean of the forecasts of the context and of the negated context, with a cap, and with a floor at 0 when the context has no negative value). The reference row of each table is the mean of the 2 reference seeds at 80k, plus or minus half the seed gap. Bold marks a score above the reference mean by more than the full seed gap (2 times the ± value), at the context 32,768 only. At the context 1,024, the 2 L_align seeds give the same GM-CRPS, so 2 seeds do not measure the noise there.
 
 ## Ablation of L_align ([E+Lrep])
 
 ![](plots/dots_ablation_lalign_mase.png)
 
-GM-MASE of each L_align ablation at 80k. Grey band: the reference mean ± the seed gap. Right column: the certainty that the run is worse. The GRU row will come with its 80k scores, near 00:30 UTC on 2026-12-24.
+GM-MASE of each L_align ablation at 80k. Grey band: the reference mean ± the seed gap. Right column: the certainty that the run is worse. The figure has no GRU row before the GRU run has its 80k scores, near 00:30 UTC on 2026-12-24.
 
 | Part | Our recipe | Replaced by | GM-MASE 32,768 | GM-CRPS 32,768 |
 |---|---|---|---|---|
@@ -30,7 +30,7 @@ GM-MASE of each L_align ablation at 80k. Grey band: the reference mean ± the se
 | Loss | SIGReg on e and on h | No SIGReg at all | 0.7695 | 0.5440 |
 | Loss | EMA ramp 0.99995 to 1 | Constant momentum 0.99995 | 0.7758 | 0.5420 |
 
-\* The GRU row shows its 40k scores against the reference at 40k. The GRU row will have its 80k scores near 00:30 UTC on 2026-12-24.
+\* The GRU row shows its 40k scores against the reference at 40k.
 
 ![](plots/dots_ablation_lalign_crps.png)
 
@@ -152,6 +152,7 @@ Each cell: GM-MASE / GM-CRPS at the context 32,768, or the time the score will c
 | No SIGReg at all `timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC6_nosigreg` | the contrastive reference with no SIGReg at all | f2c21236 | 80,000 | 0.8637 / 0.6030 | 0.8301 / 0.5778 | 0.8014 / 0.5540 | not planned | 0.7873 / 0.5449 | not planned |
 | Constant momentum 0.99995 `timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC7_emaconst` | the contrastive reference with the constant EMA momentum 0.99995 | f2c21236 | 80,000 | 0.8388 / 0.5773 | 0.7953 / 0.5486 | 0.7861 / 0.5465 | not planned | 0.7831 / 0.5470 | not planned |
 | resblock 30k head `timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k_resblock30k` | the resblock head of 30,000 steps on [E+Lrep] at 80k | f2c21236 | head 30,000 | not planned | not planned | not planned | not planned | 0.7717 / 0.5315 | not planned |
+| linear 15k head `timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k_linear15k` | the linear head of 15,000 steps on [E+Lrep] at 80k | f2c21236 | head 15,000 | not planned | not planned | not planned | not planned | 0.9791 / 0.6811 | not planned |
 
 ## Other figures
 

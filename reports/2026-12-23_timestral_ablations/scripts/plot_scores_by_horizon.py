@@ -193,15 +193,15 @@ FOCUS = ("[C]", "[C+Lrep]", "[E]", "[E+Lrep]", "Timestral w256 6L", "Timestral w
 def draw_focus(runs):
     """The base-model choice: the 4 candidates and the 2 Timestral runs of the same width."""
     draw_all_horizons([r for r in runs if r[0] in FOCUS], "scores_base_model.png",
-                      "the base model: [C], [C] + L_rep, [E] (= [C] + sphere), [E+Lrep], and Timestral at width 256")
+                      "the base model: [C], [C+Lrep], [E] (= [C] + sphere), [E+Lrep], and Timestral at width 256")
 
 
 def draw_scaling(runs):
     """[F] and [F+Lrep] (width 512, muP based on [E]) against [E] and [E+Lrep] (width 256): same hue for the same
     losses, a dashed line at width 512."""
     draw_all_horizons([r for r in runs if r[0] in ("[E]", "[E+Lrep]", "[F]", "[F+Lrep]", "[L9]")], "scores_scaling_F.png",
-                      "muP runs: [F] and [F+Lrep] (width 512, 8 attention heads of 64; dashed) and [L9] (9 + 9 layers; "
-                      "dotted), muP based on [E], against [E] and [E+Lrep]")
+                      "muP runs: [F] and [F+Lrep] (dashed, width 512, 8 attention heads of 64) and [L9] (dotted, "
+                      "9 + 9 layers), muP based on [E], against [E] and [E+Lrep]")
 
 
 def draw_small(runs):
@@ -226,13 +226,13 @@ BASES = ("[C]", "[C+Lrep]", "[E]", "[E+Lrep]")
 
 
 def draw_contrastive(runs):
-    """The contrastive reference and 2 of its ablations against the 4 runs with L_align: [C], [C] + L_rep, [E], [E+Lrep]."""
+    """The contrastive reference and 2 of its ablations against the 4 runs with L_align: [C], [C+Lrep], [E], [E+Lrep]."""
     extra = [(code, label, hue, line, marker,
               {(c, "all", m): ours_points(run, d, "all", m) for c, d in CONTEXTS for m in ("mase", "crps")})
              for code, label, run, hue, line, marker in CONTRASTIVE]
     draw_all_horizons([r for r in runs if r[0] in BASES] + extra, "scores_contrastive_sphere.png",
                       "the contrastive reference and 2 of its ablations (the contrastive loss, with the sphere) "
-                      "against [C], [C] + L_rep, [E] and [E+Lrep] (L_align)")
+                      "against [C], [C+Lrep], [E] and [E+Lrep] (L_align)")
 
 
 def draw_all_horizons(runs, name, title):
