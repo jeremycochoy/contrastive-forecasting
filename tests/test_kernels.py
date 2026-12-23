@@ -210,6 +210,27 @@ def test_sigreg(B, T, C, H, monkeypatch):
     assert float(g1[pad].abs().max()) == 0.0       # a padded latent takes no gradient
 
 
+@pytest.mark.parametrize("B,T,C,H", [(4, 40, 1, 320), (3, 20, 2, 64), (5, 600, 1, 64)])
+def test_sigreg_time(B, T, C, H, monkeypatch):
+    """SIGReg on the time axis (#528) with one call of kernels.ecf for each row, against the torch code: the values and
+    the gradients agree as those of SIGReg. Row 0 has left padding, row 1 has 1 real latent and row 2 has none: these 2
+    rows have no term. 600 times: 2 blocks of the kernel for each row, the second one partial."""
+    h, _, pad = latents(B, T, C, H)
+    pad[1, 1:] = True
+    values = []
+    for mode in ("torch", "fused"):
+        monkeypatch.setattr(L, "KERNELS", mode)
+        z = (3.0 * h).detach().requires_grad_(True)
+        torch.manual_seed(5)                       # the random projections of SIGReg
+        value = L.sigreg_time(z, pad, M=256)
+        value.backward()
+        values.append((value.detach(), z.grad))
+    (v0, g0), (v1, g1) = values
+    torch.testing.assert_close(v1, v0, rtol=1e-5, atol=0)
+    torch.testing.assert_close(g1, g0, rtol=1e-4, atol=1e-7)
+    assert float(g1[pad].abs().max()) == 0.0 and float(g1[1].abs().max()) == 0.0
+
+
 @pytest.mark.parametrize("loss", ["rep", "joint"])
 def test_losses(loss, monkeypatch):
     h, key, pad = latents(6, 33, 1, 128)
@@ -426,6 +447,8 @@ STEP = ["--arch", "timestral", "--width", "64", "--heads", "2", "--encoder-layer
     (["--query-tokens", "--covariates", "--rep-weight", "0", "--width", "256", "--heads", "8"], 6),
     (["--query-tokens", "--covariates", "--rep-weight", "0", "--width", "512", "--heads", "8", "--mup", "true",
       "--mup-base-width", "256", "--mup-base-layers", "2", "--mup-init-input", "1", "--mup-init-output", "1"], 6),
+    (["--query-tokens", "--covariates", "--rep-weight", "0", "--teacher", "none", "--sigreg-t", "1", "--heads", "4"],
+     4),
     (["--horizons", "3"], 10)])
 def test_a_training_step_with_the_fused_kernels(flags, layers, monkeypatch):
     """The loss and the gradients of a step with --kernels fused and with --kernels torch, with float32 layers and
@@ -461,14 +484,14 @@ def test_a_training_step_with_the_fused_kernels(flags, layers, monkeypatch):
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a GPU")
 def test_fused_losses_do_not_wait_for_the_gpu(monkeypatch):
-    """No sync in the forward and the backward of the fused SIGReg and series negatives."""
+    """No sync in the forward and the backward of the fused SIGReg, SIGReg on the time axis and series negatives."""
     monkeypatch.setattr(L, "KERNELS", "fused")
     h, key, pad = latents(6, 33, 1, 128)
     z = h.detach().requires_grad_(True)
-    L.sigreg(z, pad).backward()                    # the first call compiles the kernels
+    (L.sigreg(z, pad) + L.sigreg_time(z, pad)).backward()     # the first call compiles the kernels
     torch.cuda.synchronize()
     torch.cuda.set_sync_debug_mode("error")
     try:
-        (L.sigreg(z, pad) + L.rep_loss(z, key, pad)).backward()
+        (L.sigreg(z, pad) + L.sigreg_time(z, pad) + L.rep_loss(z, key, pad)).backward()
     finally:
         torch.cuda.set_sync_debug_mode("default")
