@@ -133,3 +133,12 @@ cf-513az runner [f7f73f]. Write no report (the goal of the user). Records on the
 - jobs_ba_v11.sh (= jobs_ax_v11.sh with SPECIALS empty: the appendix heads belong to cf-513ax) since 02:08:00, main PID in
   logs/jobs_ba.pid (1522898). Restart: wait until the last claim has its "S3 ETag" line, kill only the main PID, then
   BUSY_INIT="$(bash busy_now_ba.sh)" (from the GPU processes), DRAIN_BELOW=8 HEAD_SKIP="6".
+
+## 03:20 UTC: the fill rule of the drain (the orchestrator, 03:1x UTC)
+
+- "A free GPU of a draining box still claims an open job when that job will end (head and its scores) before the last running job of
+  the box." jobs_ba_v12.sh = v11 + last_end/fits/job_len (15k head + scores 9,000 s, SC64/SC128b 3,600 s, L9 18,000 s; a running
+  head ends at its log ETA + 2,400 s, a score at now + 1,800 s; no running job: no claim; no trainer in the drain). Since 03:20:25,
+  main PID in logs/jobs_ba.pid (2189855). The sync check compares v11 (v12 is mine only). Tested: /tmp/test_fill.sh.
+- Done since 02:20: rows 1 (a312538b), 2 (a0bb0b8a), 3 (3456f485), 11 (23fed3e9), 9 (2e70ce3b), 16 (181688e4), C5 (b75bcf1e) at 80k.
+- Restart rule: the main PID is in logs/jobs_ba.pid. After a kill, its HEAD START subshells get parent 1 (not a second main).
