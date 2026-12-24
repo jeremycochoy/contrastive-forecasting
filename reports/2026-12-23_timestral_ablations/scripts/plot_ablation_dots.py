@@ -1,7 +1,7 @@
 """cf#513: the ablation at 80k in the style of the paper figure (reports/2026-11-27_paper_ablations/scripts/
 plot_comparison.py): one dot for each run against the mean of the reference seeds ([E+Lrep]: seeds 1 and 2,
 the contrastive reference: seeds 1, 2 and 3), the grey band = that mean plus and minus the noise of one
-training (the seed gap at 80k, the highest minus the lowest, the comparison point), and the certainty that
+training (the seed gap at 80k, the comparison point. The seed gap is the highest minus the lowest.), and the certainty that
 a run is worse: the share of 100,000 draws of the 23 GIFT-Eval datasets (with replacement, the M4 sets are
 one dataset) in which its score is above the mean of the reference seeds. Context 32,768, all horizons.
     python3 plot_ablation_dots.py
@@ -129,10 +129,12 @@ def draw(rows, refs, ref_name, metric, name, weights):
     if band:
         ax.axvspan(mean_v - band, mean_v + band, color=BAND, zorder=0)
     ax.axvline(mean_v, color=REF_HUE, lw=1.6, zorder=1)
-    ax.plot(values[0], -1.0, "o", color=REF_HUE, ms=7)
-    for v, (marker, ms) in zip(values[1:], (("o", 10), ("D", 9))):
+    markers = (("o", 7, REF_HUE), ("o", 10, "white"), ("D", 9, "white"))
+    for seed, (v, (marker, ms, face)) in enumerate(zip(values, markers), start=1):
         if v is not None:
-            ax.plot(v, -1.0, marker, mfc="white", mec=REF_HUE, ms=ms, mew=1.6)
+            ax.plot(v, -1.0, marker, mfc=face, mec=REF_HUE, ms=ms, mew=1.6)
+            ax.annotate(str(seed), (v, -1.0), textcoords="offset points", xytext=(0, 8), ha="center",
+                        fontsize=7, color=INK)
     for (part, label, v, cert), yy in zip(lines, ys):
         shown = min(v, hi)
         ax.plot([mean_v, shown], [yy, yy], color=ROW_HUE, lw=2, zorder=2)
@@ -143,7 +145,7 @@ def draw(rows, refs, ref_name, metric, name, weights):
         ax.text(1.03, yy, f"{100 * cert:.1f} %", transform=ax.get_yaxis_transform(), va="center", fontsize=9,
                 weight="bold" if outside else "normal", color=INK)
     if later:
-        text = " · ".join(f"seed {i + 2}: {100 * c:.0f} %" for i, c in enumerate(later))
+        text = " · ".join(f"seed {i + 2} vs seed 1: {100 * c:.0f} %" for i, c in enumerate(later))
         ax.text(1.03, -1.0, text, transform=ax.get_yaxis_transform(), va="center", fontsize=9, color=INK)
     ax.text(1.03, -2.0, "certainty\nit is worse", transform=ax.get_yaxis_transform(), va="center", fontsize=9)
     seed_words = "seeds 1 and 2" if len(refs) == 2 else "seeds 1, 2 and 3"
@@ -156,8 +158,8 @@ def draw(rows, refs, ref_name, metric, name, weights):
     ax.set_xlabel(f"GM-{metric.upper()} at 80k steps, context 32,768 (lower is better)", color=INK)
     ax.grid(axis="x", color="#eeeeee")
     ax.spines[["top", "right"]].set_visible(False)
-    note = (f"grey band: ± the noise of one training, the seed gap at 80k, the highest minus the lowest of the "
-            f"{len(refs)} reference seeds ({band:.4f})"
+    note = (f"grey band: ± the seed gap at 80k ({band:.4f}), the noise of one training · seed gap: the highest "
+            f"minus the lowest of the {len(refs)} reference seeds"
             if band else "no grey band yet: a reference seed has no 80k score yet")
     fig.text(0.01, 0.026, note, fontsize=7.5, color=INK)
     fig.text(0.01, 0.008, f"certainty: the share of {DRAWS:,} draws of the 23 GIFT-Eval datasets, with replacement, in "

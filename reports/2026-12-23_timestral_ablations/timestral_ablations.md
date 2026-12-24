@@ -2,7 +2,7 @@
 
 Student targets, EWMA normalisation and the GRU patch embedding are worse than [E+Lrep] beyond the seed gap in both metrics at the context 32,768. The 3 runs are worse in both metrics at the contexts 8,192 and 1,024. In the ablation of the contrastive loss, only student targets are worse beyond the seed gap.
 
-Each value is the GM of the ratio to the seasonal naive over the 97 GIFT-Eval configurations (lower is better). The scores use the D2Z 15k head and the Timestral decode (the mean of the forecasts of the context and of the negated context, with a cap, and with a floor at 0 when the context has no negative value). The reference row of each table is the mean of the reference seeds at 80k ([E+Lrep]: seeds 1 and 2, the contrastive reference: seeds 1, 2 and 3), plus or minus half the seed gap (the highest seed minus the lowest seed). Bold marks a score above the reference mean by more than the full seed gap (2 times the ± value), at the context 32,768 only. At the context 1,024, the 2 L_align seeds give the same GM-CRPS, so 2 seeds do not measure the noise there.
+Each value is the GM of the ratio to the seasonal naive over the 97 GIFT-Eval configurations (lower is better). The scores use the D2Z 15k head and the Timestral decode (the mean of the forecasts of the context and of the negated context, with a cap, and with a floor at 0 when the context has no negative value). The reference row of each table is the mean of the reference seeds at 80k, plus or minus half the seed gap (the highest score of the seeds minus the lowest score). Bold marks a score above the reference mean by more than the full seed gap (2 times the ± value), at the context 32,768 only. At the context 1,024, the 2 L_align seeds give the same GM-CRPS, so 2 seeds do not measure the noise there.
 
 ## Ablation of L_align ([E+Lrep])
 
@@ -66,7 +66,7 @@ The same in GM-CRPS.
 
 ## Ablation of the contrastive loss
 
-The reference: the contrastive loss with the sphere on the backbone of [E] (weight 20, tau 2.5), seeds 1, 2 and 3. At the context 32,768, seed 3 is near seed 2 at the stops 10k to 40k and between seeds 1 and 2 at 80k. Seed 1 is the lowest seed at each stop, thus the seed gap at 80k does not change.
+The reference: the contrastive loss with the sphere on the backbone of [E] (weight 20, tau 2.5), seeds 1, 2 and 3. At the context 32,768, seed 3 is near seed 2 at the stops 10k to 40k and between seeds 1 and 2 at 80k. At the contexts 32,768 and 8,192, seed 1 has the lowest score at each stop. Thus at these contexts, seed 3 does not change the seed gap at 80k. At the context 1,024, seed 3 has the highest GM-CRPS at 80k. Thus the seed gap of GM-CRPS at 1,024 is larger.
 
 ![](plots/dots_ablation_contrastive_mase.png)
 
@@ -154,7 +154,7 @@ Each cell: GM-MASE / GM-CRPS at the context 32,768.
 
 ![](plots/seed_pairs.png)
 
-The seeds of each reference at each stop ([E+Lrep]: seeds 1 and 2, the contrastive reference: seeds 1, 2 and 3). The number at each stop is the spread of the seeds (the highest minus the lowest).
+The seeds of each reference at each stop ([E+Lrep]: seeds 1 and 2, the contrastive reference: seeds 1, 2 and 3). The number at each stop is the seed gap.
 
 ![](plots/base_models_by_term.png)
 

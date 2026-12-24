@@ -150,7 +150,7 @@ def draw(rows, refs, metric, name, title):
     for ax in axes.flat:
         for h, n in zip(*ax.get_legend_handles_labels()):
             handles.setdefault(n, h)
-    fig.legend(list(handles.values()), list(handles), loc="lower center", frameon=False, ncol=4)
+    fig.legend(list(handles.values()), list(handles), loc="lower center", frameon=False, ncol=5)
     fig.suptitle(title, color=INK, x=0.02, ha="left")
     fig.tight_layout(rect=(0, 0.04, 1, 0.94))
     out = OUT / name

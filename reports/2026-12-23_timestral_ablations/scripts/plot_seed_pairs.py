@@ -1,6 +1,6 @@
 """cf#513: the seeds of each reference at each head stop (the same recipe, another --seed): [E+Lrep] (seeds 1 and 2)
 and the contrastive reference (the contrastive loss with the sphere, seeds 1, 2 and 3). GM-MASE and GM-CRPS at the
-context 32,768, all horizons, with the spread of the seeds (the highest value minus the lowest value) at each stop.
+context 32,768, all horizons, with the seed gap (the highest value minus the lowest value) at each stop.
     python3 plot_seed_pairs.py
 """
 from pathlib import Path
@@ -17,7 +17,7 @@ SEED_STYLES = [("seed 1", "#0072b2", "-", "o"), ("seed 2", "#e69f00", "--", "s")
 
 
 def annotate_spread(ax, seeds):
-    """Write the spread of the seeds above each stop that has 2 seeds or more."""
+    """Write the seed gap above each stop that has 2 seeds or more."""
     for k in sorted({k for points in seeds for k in points}):
         values = [points[k] for points in seeds if k in points]
         if len(values) >= 2:
@@ -47,7 +47,7 @@ def main():
             ax.set_title(f"{name} · GM-{metric.upper()}", fontsize=11)
     axes[1, 0].legend(frameon=False)
     fig.suptitle("the seeds of each reference, the same recipe (--seed 1, 2 and 3) · each stop\n"
-                 "context 32,768, all horizons · number: the spread of the seeds (highest minus lowest)",
+                 "context 32,768, all horizons · number: the seed gap (highest minus lowest)",
                  x=0.01, ha="left")
     fig.tight_layout(rect=(0, 0, 1, 0.93))
     out = OUT / "seed_pairs.png"

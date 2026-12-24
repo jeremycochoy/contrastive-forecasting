@@ -62,7 +62,7 @@ L_TABLE = [
     ("Loss", "SIGReg on e and on h", "No SIGReg at all", REF_L + "_ab17_nosigreg"),
     ("Loss", "EMA ramp 0.99995 to 1", "Constant momentum 0.99995", REF_L + "_ab18_emaconst"),
 ]
-# The contrastive table. The reference: the contrastive loss with the sphere, seeds 1 and 2.
+# The contrastive table. The reference: the contrastive loss with the sphere, seeds 1, 2 and 3.
 C_TABLE = [
     ("Model", "Latent sphere after each stage", "No sphere", REF_C + "_abC4_nosphere"),
     ("Loss", "Representation positive", "No representation positive", NOREP_C),
