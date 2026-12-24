@@ -66,7 +66,7 @@ The same in GM-CRPS.
 
 ## Ablation of the contrastive loss
 
-The reference: the contrastive loss with the sphere on the backbone of [E] (weight 20, tau 2.5), seeds 1, 2 and 3. At the context 32,768, seed 3 is near seed 2 at the stops 10k to 40k and between seeds 1 and 2 at 80k. At the contexts 32,768 and 8,192, seed 1 has the lowest score at each stop. Thus at these contexts, seed 3 does not change the seed gap at 80k. At the context 1,024, seed 3 has the highest GM-CRPS at 80k. Thus the seed gap of GM-CRPS at 1,024 is larger.
+The reference: the contrastive loss with the sphere on the backbone of [E] (weight 20, tau 2.5), seeds 1, 2 and 3. At the context 32,768, seed 3 is near seed 2 at the stops 10k to 40k and between seeds 1 and 2 at 80k. At the contexts 32,768 and 8,192, seed 3 is between seeds 1 and 2 at 80k. Thus at these contexts, seed 3 does not change the seed gap at 80k. At the context 1,024, seed 3 has the highest GM-CRPS at 80k. Thus seed 3 makes the seed gap of GM-CRPS at 1,024 larger.
 
 ![](plots/dots_ablation_contrastive_mase.png)
 
