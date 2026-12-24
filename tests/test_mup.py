@@ -46,6 +46,9 @@ F = ["--width", "512"]
 L9 = ["--encoder-layers", "9", "--forecaster-layers", "9"]
 DEPTH = math.sqrt(6 / 9)   # Depth-muP: the factor of a stack of 9 layers with the base 6
 STACKS = ("transformer.encoder_layers.", "transformer.layers.")
+# The embeddings of CompleteP: the input weights of the patch embedding and their biases, the query token, the labels
+EMBEDDINGS = {f"encoder.{w}.{k}" for w in ("hidden_layer", "residual_layer") for k in ("weight", "bias")} | {
+    "transformer.forecast_query", "freq_embedding.embedding.weight", "seasonality_embedding.embedding.weight"}
 
 
 def old_record():
@@ -245,7 +248,7 @@ def test_depth_mup_at_9_layers(width, monkeypatch):
         lr, decay, eps = groups[1][name]
         branch = name.startswith(STACKS) and p.dim() == 2
         branch_matrices += branch
-        assert groups[0][name] == pytest.approx((lr * DEPTH if branch else lr, decay, eps), rel=1e-12), name
+        assert groups[0][name] == pytest.approx((lr * DEPTH if branch else lr, decay, eps), rel=1e-12, abs=0), name
     assert branch_matrices == 2 * (9 * 5 + 2 * 3)   # wQKV, wO, gate, w12 and w3, and the variate attention of 2 layers
     assert all(layer.branch_scale == DEPTH and torch.equal(layer.residual_branch_scale, torch.tensor(DEPTH))
                for layer in timestral_layers(mup))
@@ -280,8 +283,6 @@ def test_completep_at_twice_its_base_width(monkeypatch):
     assert M.OUTPUT not in {kind for kind, _, _ in captured[0].values()}
     rates, mup_rates = rates_of(completep, opt), rates_of(mup, mup_opt)
     mup_params = dict(mup.named_parameters())
-    embeddings = {f"encoder.{w}.{k}" for w in ("hidden_layer", "residual_layer") for k in ("weight", "bias")} | {
-        "transformer.forecast_query", "freq_embedding.embedding.weight", "seasonality_embedding.embedding.weight"}
     seen = set()
     for name, p in completep.named_parameters():
         assert torch.equal(p, mup_params[name]), name
@@ -298,14 +299,14 @@ def test_completep_at_twice_its_base_width(monkeypatch):
             expected = 1e-8
             seen.add(name)
         else:
-            assert name in embeddings, name
+            assert name in EMBEDDINGS, name
             expected = 1e-8 / 2
             seen.add(name)
-        assert eps == pytest.approx(expected, rel=1e-12), name
-    assert seen == embeddings | {"encoder.output_layer.weight", "encoder.output_layer.bias",
+        assert eps == pytest.approx(expected, rel=1e-12, abs=0), name
+    assert seen == EMBEDDINGS | {"encoder.output_layer.weight", "encoder.output_layer.bias",
                                  "transformer.encoder_norm.scale", "transformer.forecaster_norm.scale"}
     w3 = "transformer.layers.5.mlp.w3.weight"
-    assert rates[w3] == pytest.approx((1e-3 * 683 / 1365, 0.1 * 1365 / 683, 1e-8 * 683 / 1365), rel=1e-12)
+    assert rates[w3] == pytest.approx((1e-3 * 683 / 1365, 0.1 * 1365 / 683, 1e-8 * 683 / 1365), rel=1e-12, abs=0)
     assert rates["transformer.layers.5.mlp_norm.scale"] == (1e-3, 0.1, 1e-8 / 2)
     assert all(layer.attn_scale == math.sqrt(32) / 64 and layer.branch_scale is None
                for layer in timestral_layers(completep))
@@ -334,6 +335,36 @@ def test_completep_at_9_layers(monkeypatch):
     x = 10.0 + torch.cumsum(torch.randn(2, 256, 1, generator=torch.Generator().manual_seed(0)), dim=1)
     frozen_pass(completep.eval(), x)
     assert len(calls) == 2 * (9 * 2 + 2) and all(torch.equal(result, out * (6 / 9)) for out, result in calls)
+
+
+def test_completep_at_twice_its_base_width_and_another_depth_in_each_stack():
+    """CompleteP with m_N = 2 and m_L != 1 together: the FLAGS of [E] at width 512 with 9 encoder layers and 6
+    forecaster layers, with --completep true based on [E] (width 256, 6 layers). Each stack has its m_L: 9 / 6 in the
+    encoder, 1 in the forecaster. With m the fan-in factor of a weight matrix, Table 1 (alpha = 1) gives:
+    - the branch factor 1 / m_L: 6 / 9 in the encoder and in the encoder of the EMA teacher, no scale in the forecaster,
+    - the rate 1e-3 / m and the weight decay 0.1 m of each weight matrix of a block, with no depth factor. The other
+      parameters of a block keep 1e-3 and 0.1,
+    - the AdamW epsilon 1e-8 / (m m_L) of each weight matrix of a block, and 1e-8 / (m_N m_L) of each other parameter
+      of a block,
+    - the AdamW epsilon 1e-8 / m_N of the embeddings, with the rate 1e-3 and the weight decay 0.1."""
+    layers = ["--encoder-layers", "9", "--forecaster-layers", "6"]
+    completep, opt, _ = built(F + layers + COMPLETEP_E)
+    base_params = dict(built(layers)[0].named_parameters())
+    rates, m_l, seen = rates_of(completep, opt), dict(zip(STACKS, (9 / 6, 1.0))), set()
+    for name, p in completep.named_parameters():
+        stack = next((s for s in STACKS if name.startswith(s)), None)
+        if stack is not None:
+            seen.add(stack)
+            m = fan_in(p) / fan_in(base_params[name]) if p.dim() == 2 else 2.0
+            lr, decay = (1e-3 / m, 0.1 * m) if p.dim() == 2 else (1e-3, 0.1)
+            assert rates[name] == pytest.approx((lr, decay, 1e-8 / (m * m_l[stack])), rel=1e-12, abs=0), name
+    assert seen == set(STACKS)
+    assert all(rates[name] == pytest.approx((1e-3, 0.1, 1e-8 / 2), rel=1e-12, abs=0) for name in EMBEDDINGS)
+    encoder, forecaster = completep.transformer.encoder_layers, completep.transformer.layers
+    assert len(encoder) == len(completep.teacher_encoder_layers) == 9 and len(forecaster) == 6
+    assert all(layer.branch_scale == 6 / 9 and torch.equal(layer.residual_branch_scale, torch.tensor(6 / 9))
+               for layer in (*encoder, *completep.teacher_encoder_layers))
+    assert all(layer.branch_scale is None and not hasattr(layer, "residual_branch_scale") for layer in forecaster)
 
 
 def names(model, group):
@@ -470,3 +501,19 @@ def test_a_resume_with_another_rule_stops(trained, tmp_path):
     train.main(E + L_REP["[E]"] + CORPUS + COMPLETEP_E + ["--steps", "3", "--save-dir", str(tmp_path / "next"),
                                                           "--resume", str(completep / "t_final.pth")])
     assert M.mup_of(torch.load(tmp_path / "next" / "t_final.pth")) == dict(BASE_E, rule=M.COMPLETEP_RULE)
+
+
+@pytest.mark.parametrize("flags", [[], MUP_E], ids=["no muP", "the code before the record"])
+def test_a_save_with_no_mup_record_does_not_resume_with_completep(flags, trained, tmp_path):
+    """A save with no muP record: a save of no muP, or a save of muP of the code before the record. No code before
+    --completep had CompleteP, thus a --resume of this save with --completep true stops. With --mup true, it resumes as
+    before (test_a_resume_needs_the_mup_flags_of_its_save)."""
+    folder = trained("[E]", flags)[0]
+    state = torch.load(folder / "t_final.pth")
+    state.pop(M.MUP_RECORD, None)
+    torch.save(state, tmp_path / "t_final.pth")
+    shutil.copy(folder / "t_final_optimizer.pth", tmp_path / "t_final_optimizer.pth")
+    text = r"the save has --completep \(no record\), and the command has --completep true"
+    with pytest.raises(SystemExit, match=text):
+        train.main(E + L_REP["[E]"] + CORPUS + COMPLETEP_E + ["--steps", "3", "--save-dir", str(tmp_path / "run"),
+                                                              "--resume", str(tmp_path / "t_final.pth")])

@@ -240,7 +240,7 @@ gives the value of `--arch timestral`.
 | `--dropkey 0.7` | 0 | DropKey in the encoder | `python3 train.py --arch timestral --dropkey 0.7` |
 | `--mup true` | `false` | muP: the width rules of muP and the depth rule of Depth-muP, from a base model (the 4 flags below). It excludes `--completep` ([muP and CompleteP](#mup-and-completep)) | `python3 train.py --arch timestral --mup true --heads 8` |
 | `--completep true` | `false` | CompleteP: its width and depth rules with alpha = 1, from the base model of the 4 flags below. It excludes `--mup` ([muP and CompleteP](#mup-and-completep)) | `python3 train.py --arch timestral --completep true --heads 8` |
-| `--mup-base-width 256` | 64 | With `--mup true` or `--completep true`: the width of the base model, with the heads of `--heads`. A weight with m times the fan-in of the base gets the rate `--lr` / m and the weight decay 0.1 × m. The attention scale is sqrt(base head size) / head size. At the base width, the rates, the weight decays, the AdamW epsilons and the attention scale are those of no muP | `python3 train.py --arch timestral --width 512 --heads 8 --mup true --mup-base-width 256` |
+| `--mup-base-width 256` | 64 | With `--mup true` or `--completep true`: the width of the base model, with the heads of `--heads`. A weight with m times the fan-in of the base gets the rate `--lr` / m and the weight decay 0.1 × m. The attention scale is sqrt(base head size) / head size. At the base width and the base depth, the rates, the weight decays, the AdamW epsilons and the attention scale are those of no muP | `python3 train.py --arch timestral --width 512 --heads 8 --mup true --mup-base-width 256` |
 | `--mup-base-layers 6` | 3 | With `--mup true` or `--completep true`: the layers of each stack of the base model. In a stack of L layers, `--mup true` multiplies each residual branch, and the rate of each weight matrix of a branch, by sqrt(base / L). `--completep true` multiplies each residual branch, and the AdamW epsilon of each parameter of a block, by base / L | `python3 train.py --arch timestral --mup true --heads 8 --mup-base-layers 6` |
 | `--mup-init-input 1` | 0.3 | With `--mup true` or `--completep true`: the factor of the init of the input weights of the patch embedding. 1: the init of no muP | `python3 train.py --arch timestral --mup true --heads 8 --mup-init-input 1` |
 | `--mup-init-output 1` | 0 | With `--mup true` or `--completep true`: the factor of the init of the output weights of the last layer of each stack. 0: zero at init. 1: the init of no muP | `python3 train.py --arch timestral --mup true --heads 8 --mup-init-output 1` |
@@ -380,11 +380,12 @@ to the Timestral backbone.
 A save of muP holds the 4 arguments of muP and its rule (the buffer `mup_config`).
 `model.load_backbone` (`train_head.py`, `score.py`) then gives each layer the muP scales of its
 training, and a `--resume` with other muP flags stops. A save of the code before this buffer loads
-and resumes as before. A record with no rule comes from the code before the 2 flags. That code is
-`--completep true` with the AdamW epsilon 1e-8 for each parameter. When each stack has B layers,
-its model is that of `--mup true`: it loads and resumes as `--mup true`. At another depth, no flag
-gives its model, thus the load and the `--resume` stop with an error. The run [L9] (9 + 9 layers,
-B = 6) is this case: the epsilon of its blocks is 1e-8, and 1e-8 / 1.5 with `--completep true`.
+and resumes as before, but not with `--completep true`: that code had no CompleteP. A record with
+no rule comes from the code before the 2 flags. That code is `--completep true` with the AdamW
+epsilon 1e-8 for each parameter. When each stack has B layers, its model is that of `--mup true`:
+it loads and resumes as `--mup true`. At another depth, no flag gives its model, thus the load and
+the `--resume` stop with an error. The run [L9] (9 + 9 layers, B = 6) is this case: the epsilon of
+its blocks is 1e-8, and 1e-8 / 1.5 with `--completep true`.
 
 This example is [L9-Fixed]: the flags of [L9] with Depth-muP. The width 256 is the base width,
 thus muP changes only the depth. Each branch and the rate of each weight matrix of a branch get the

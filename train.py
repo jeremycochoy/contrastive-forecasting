@@ -152,8 +152,8 @@ def parse_args(argv=None):
                         "excludes --mup. The same base flags and needs as --mup")
     p.add_argument("--mup-base-width", type=int,
                    help=f"--mup true or --completep true: the width of the base model ({MUP['base_width']}), with the "
-                        "heads of --heads. At the base width, the attention scale is that of no muP, and each weight "
-                        "keeps its rate, its weight decay and its AdamW epsilon")
+                        "heads of --heads. At the base width and the base depth, the attention scale is that of no "
+                        "muP, and each weight keeps its rate, its weight decay and its AdamW epsilon")
     p.add_argument("--mup-base-layers", type=int,
                    help=f"--mup true or --completep true: the layers of each stack of the base model "
                         f"({MUP['base_layers']}). In a stack of L layers, --mup multiplies each residual branch, and "
@@ -949,10 +949,14 @@ def mup_flags(arguments):
 
 def check_resume_mup(args):
     """Stop a --resume with other muP flags than the arguments of muP in its save (M.mup_of): another rule, another
-    base, or no muP. A save with no muP arguments (no muP, or a save of the code before them) resumes as before. A
-    record with no rule (the code before the rules) is that of --mup true at the base depth. At another depth, M.mup_of
-    stops the run."""
+    base, or no muP. A save with no muP arguments (no muP, or a save of the code before them) resumes as before, but
+    not with --completep true: that code had no CompleteP. A record with no rule (the code before the rules) is that of
+    --mup true at the base depth. At another depth, M.mup_of stops the run."""
     saved = M.mup_of(torch.load(args.resume, map_location="cpu", mmap=True))
+    if saved is None and args.mup_rule == M.COMPLETEP_RULE:
+        refuse(f"--resume {args.resume}", {}, {"completep": "true"}, ["completep"],
+               "A save with no muP record has no CompleteP: the code before the record had no CompleteP. Give the muP "
+               "flags of its run")
     if saved is None:
         return
     record, given = mup_flags(saved), mup_flags(mup_arguments(args) if args.mup_rule else None)
