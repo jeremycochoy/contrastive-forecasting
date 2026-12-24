@@ -1,0 +1,43 @@
+\section[Forecast heads]{\chg{Forecast heads}}
+\label{app:heads}
+
+\chg{Table}~\ref{tab:heads} \chg{compares forecast heads on the frozen
+backbone of our model at $80{,}000$ steps. Each head reads one
+forecast latent and gives the $21$ quantiles of each value of the next
+patch. The residual-block head is the head of} \chg{Section}~\ref{sec:forecast-head}\chg{. The linear head is one linear
+map from the latent to the quantiles. Each head trains with a learning
+rate that decays linearly to $0$, for $15{,}000$ or $30{,}000$ steps.}
+
+% PLACEHOLDER: the 30k residual-block row and the linear row wait for the runs on elisa
+% (asked of the session "Timestral retraining and ablation" on 2026-12-22, then cancelled:
+% only the cf-513 orchestrator rents GPU boxes, and elisa is full).
+% Backbone: timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k
+% at 80k, code f2c21236, decode timestral, full context. The 15k row:
+% results_box/score_<run>_80k_ts_f2c21236.txt (0.7717 / 0.5336), head
+% <run>_80k_resblock_final.pth (5,448,096 parameters, 15,000 steps, schedule linear).
+\begin{table}[!htb]
+  \centering
+  \caption{\chg{GM-MASE and GM-CRPS on the $97$ configurations of
+    GIFT-Eval, for forecast heads on the same frozen backbone (lower
+    is better). TBD: the run is not finished.}}
+  \label{tab:heads}
+  \begin{tabular}{lrrcc}
+    \toprule
+    \chg{Head} & \chg{Parameters} & \chg{Steps} & \chg{GM-MASE} & \chg{GM-CRPS} \\
+    \midrule
+    \chg{Residual blocks} & \chg{$5{,}448{,}096$} & \chg{$15{,}000$} & \chg{$0.772$} & \chg{$0.534$} \\
+    \chg{Residual blocks} & \chg{$5{,}448{,}096$} & \chg{$30{,}000$} & \chg{TBD} & \chg{TBD} \\
+    \chg{Linear} & \chg{TBD} & \chg{$15{,}000$} & \chg{TBD} & \chg{TBD} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% PLACEHOLDER figure: GM-MASE of each head by horizon (short, medium, long), once the runs end.
+\begin{figure}[!htb]
+  \centering
+  \fbox{\parbox{0.6\linewidth}{\centering\vspace{1.2cm}\chg{Placeholder: the
+    scores of each head by horizon.}\vspace{1.2cm}}}
+  \caption{\chg{GM-MASE of each head of} \chg{Table}~\ref{tab:heads}
+    \chg{on the short, medium and long horizons of GIFT-Eval.}}
+  \label{fig:heads}
+\end{figure}

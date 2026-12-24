@@ -1,0 +1,53 @@
+\section{Parameter counts and training compute}
+\label{app:parameters}
+
+% This version (contrastive-forecasting#513, code f2c21236). Backbone: the params line of
+% the train.log of [E+Lrep] (11,531,339, teacher excluded); the same line in the train.log
+% of the single-loss run. Its parts, by hand from the shapes: 12 layers 11,225,856
+% (9 x 853,504 + 3 x 1,181,440 with the variate attention), patch embedding 304,640
+% (32 x 1024 + 1024, 1024 x 256 + 256, 32 x 256 + 256), 2 RMSNorms 512, query token 256,
+% unused label embeddings 75 (15 x 3 + 10 x 3). Head: the params line of head_80k.log
+% (5,448,096). Sum: 16,979,435. Timestral references: the run records of
+% timestral-reproduction issue 25 (6,917,376 and 12,694,272).
+% The first version (arXiv v1): backbone 15,461,771, attention head 2,512,784, sum
+% 17,974,555; Moirai-style 14.4M.
+
+\del{The backbone of our model has $15{,}461{,}771$ parameters: the
+patch embedding, the encoder and the forecaster, without the EMA
+teacher. The forecast head has $2{,}512{,}784$ parameters. The
+forecast at inference uses both: $17{,}974{,}555$ parameters. The
+model with the single contrastive loss has the same architecture, so
+the same counts. The Moirai-style model has $14.4$ million
+parameters, with its five patch embeddings and its five output
+heads. The output heads hold about $0.9$ million of them, so the
+model has about $13.5$ million parameters without its heads.}
+
+\del{The backbone trains at $1.9$ steps per second on one RTX 5090:
+about $24$ hours for the $166{,}000$ steps. The forecast head trains
+at $4.8$ steps per second on one RTX 4090: about two hours for its
+$30{,}000$ steps. For the Moirai-style model, we use a second
+training of the same model for $332{,}000$ steps, on one RTX 4080. It
+ran at $0.8$ steps per second for about $115$ hours, so about $57$
+hours for $166{,}000$ steps.}
+
+\chg{The backbone of our model has $11{,}531{,}339$ parameters: the
+encoder and the forecaster ($11{,}225{,}856$), the patch embedding
+($304{,}640$), their two final RMSNorms ($512$), the query token
+($256$), and $75$ parameters of time-scale embeddings that the model
+does not read. The EMA teacher is not counted. The forecast head has
+$5{,}448{,}096$ parameters. The forecast at inference uses both:
+$16{,}979{,}435$ parameters. The model with the single contrastive loss
+has the same architecture, so the same counts. The two Timestral
+references have $6{,}917{,}376$ parameters with $6$ layers and
+$12{,}694{,}272$ with $12$ layers, their output head included.}
+
+% Backbone rate: the steps/s lines of the train.log of [E+Lrep] (median 3.16 over 400 lines);
+% 80,000 / 3.16 = 25,316 s = 7.0 h. Its box: cf-513as (vast 67132547, 2x RTX 5090; one GPU a
+% trainer), box_record_cf-513as.txt of reports/2026-12-01_timestral_backbone. Head rate:
+% head_80k.log (2.46 steps/s on the same box); 15,000 / 2.46 = 6,098 s = 1.7 h.
+
+\chg{The backbone trains at $3.2$ steps per second on one RTX 5090:
+about $7$ hours for the $80{,}000$ steps. The forecast head trains at
+$2.5$ steps per second on the same GPU: about $1.7$ hours for its
+$15{,}000$ steps. The Timestral references ran on several types of GPU,
+so we give no speed for them.}

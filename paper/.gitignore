@@ -17,3 +17,7 @@ arxiv_submission.tar.gz
 
 # Locally-rendered preview PDF (built by Makefile or prepare-arxiv.sh)
 main.pdf
+
+# Clean build without the review marks, and the local exports
+main_nochg.pdf
+export/

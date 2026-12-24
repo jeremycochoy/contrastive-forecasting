@@ -1,0 +1,4 @@
+key,label,gm_mase,gm_crps,mase_short,mase_medium,mase_long,crps_short,crps_medium,crps_long
+resblock15k,"Residual blocks, 15k steps",0.771714,0.533632,0.778460,0.757364,0.768615,0.572094,0.494078,0.480315
+resblock30k,"Residual blocks, 30k steps",0.771723,0.531539,0.776165,0.761470,0.770445,0.567844,0.494466,0.480600
+linear15k,"Linear, 15k steps",0.979139,0.681057,1.052332,0.891129,0.890738,0.805024,0.555309,0.539044

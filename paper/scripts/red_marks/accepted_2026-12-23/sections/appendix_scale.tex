@@ -1,0 +1,59 @@
+\section[Our model at three sizes]{Our model at three sizes}
+\label{app:scale}
+
+% New after the review of 2026-12-23 (blue). Scores: paper/data/scale/scale_by_step.csv
+% (README there), figure: paper/scripts/plot_scale.py. The small runs are [S64], [S128],
+% [SC64], [SC128b] of the cf-513 orchestrator (code f2c21236); the 6+6 runs are [E] and
+% [contrastive]. Parameter counts: the train.log lines of each run, forecast head and
+% EMA teacher left out.
+
+We train our model at three sizes, with the same recipe, data
+and schedule as in Section~\ref{sec:results}. The two small sizes have
+$3$ encoder and $3$ forecaster layers. The large size is the model of
+Section~\ref{sec:results}. Each size trains once with
+$\mathcal{L}_{\mathrm{align}}$ and once with
+$\mathcal{L}_{\mathrm{contrastive}}$. The small runs with
+$\mathcal{L}_{\mathrm{align}}$ have no $\mathcal{L}_{\mathrm{rep}}$, so
+the large run with $\mathcal{L}_{\mathrm{align}}$ in this appendix has
+none either. Table~\ref{tab:scale} and Figure~\ref{fig:scale} give the
+sizes and the scores.
+
+Both scores decrease at each larger size, for both losses. At
+the two small sizes, $\mathcal{L}_{\mathrm{align}}$ is clearly better than
+$\mathcal{L}_{\mathrm{contrastive}}$. At width $256$, the two losses
+score the same. Each point is one training.
+
+\begin{table}[!htb]
+  \centering
+  \caption{GM-MASE and GM-CRPS of our model at three sizes, on
+    the $97$ configurations of GIFT-Eval, after $80{,}000$ steps, with a
+    context of $32{,}768$ values. Lower is better. The parameter counts
+    leave out the forecast head and the EMA teacher. Each row is one
+    training.}
+  \label{tab:scale}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lcccccc}
+    \toprule
+    Loss & Layers & Width & Heads & Parameters & GM-MASE & GM-CRPS \\
+    \midrule
+    $\mathcal{L}_{\mathrm{align}}$ & $3 + 3$ & $64$ & $4$ of $16$ & $0.37$M & $0.891$ & $0.602$ \\
+    $\mathcal{L}_{\mathrm{align}}$ & $3 + 3$ & $128$ & $8$ of $16$ & $1.45$M & $0.844$ & $0.578$ \\
+    $\mathcal{L}_{\mathrm{align}}$ & $6 + 6$ & $256$ & $8$ of $32$ & $11.5$M & $0.777$ & $0.536$ \\
+    \midrule
+    $\mathcal{L}_{\mathrm{contrastive}}$ & $3 + 3$ & $64$ & $4$ of $16$ & $0.37$M & $0.927$ & $0.632$ \\
+    $\mathcal{L}_{\mathrm{contrastive}}$ & $3 + 3$ & $128$ & $4$ of $32$ & $1.45$M & $0.894$ & $0.607$ \\
+    $\mathcal{L}_{\mathrm{contrastive}}$ & $6 + 6$ & $256$ & $8$ of $32$ & $11.5$M & $0.773$ & $0.537$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\linewidth]{figures/scale.pdf}
+  \caption{GM-MASE (left) and GM-CRPS (right) of the six runs
+    of Table~\ref{tab:scale} at each scored stop, with a context of
+    $32{,}768$ values. Lower is better. The colour gives the loss, and
+    the line style gives the size. Each line is one training.}
+  \label{fig:scale}
+\end{figure}

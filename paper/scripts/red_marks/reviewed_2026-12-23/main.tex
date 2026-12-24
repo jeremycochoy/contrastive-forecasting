@@ -1,0 +1,161 @@
+\documentclass{article}
+
+% arXiv / preprint version (non-anonymized, "Preprint. Work in progress." footer).
+% See neurips_guidelines.md for the other modes (review, [final]).
+\usepackage[preprint]{neurips_2024}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{placeins}
+
+% Review marks: \chg{...} light green, \chgb{...} light blue, in the PDF
+% and in the paper view. The arXiv version of 2026-11-30 has no mark left.
+% The green marks of 2026-12-22: the update to the model of contrastive-forecasting#513
+% (the Timestral blocks), the Timestral baselines and the new ablation.
+% A build with NOCHG defined shows the text with no mark:
+%   latexmk -pdf -jobname=main_nochg \
+%     -pdflatex='pdflatex %O "\def\NOCHG{1}\input{%S}"' main.tex
+\usepackage{soul}
+% soul reads a \ref, \eqref or \citep inside \chg{...} as one unit.
+\soulregister\ref7
+\soulregister\eqref7
+\soulregister\citep7
+\soulregister\citet7
+\definecolor{chggreen}{RGB}{214,241,214}
+\sethlcolor{chggreen}
+% \chgb{...}: the marks of the review round of 2026-11-30, light blue.
+\definecolor{chgblue}{RGB}{214,228,241}
+% \del{...}: text of the arXiv version that this version removes, light red.
+% delblock: a removed block (a display equation, a heading), light red. Its
+%   \begin{delblock} and \end{delblock} stand each on a line of their own.
+% \delfigure{file}{width}{caption}: a removed figure, in a red frame.
+% \deltable{name}{tabular}: a removed table, on a red ground.
+% The build with NOCHG drops the three.
+% scripts/red_marks/apply_red.py writes all the red marks again from git (the
+% arXiv commit) after an edit; it stops if the text without red would change.
+% chgblock: new display math, light green (\chg cannot hold a display). Its
+%   \begin{chgblock} and \end{chgblock} stand each on a line of their own.
+% scripts/red_marks/check_green.py lists the new words outside every green mark;
+% run it after an edit, with apply_red.py --check.
+\definecolor{delred}{RGB}{248,208,208}
+\definecolor{delframe}{RGB}{200,60,60}
+\usepackage{framed}
+\usepackage{comment}
+\usepackage{adjustbox}
+\ifdefined\NOCHG
+  \DeclareRobustCommand{\chg}[1]{#1}
+  \DeclareRobustCommand{\chgb}[1]{#1}
+  \DeclareRobustCommand{\del}[1]{}
+  \excludecomment{delblock}
+  \newenvironment{chgblock}{}{\ignorespacesafterend}
+  \newcommand{\delfigure}[3]{}
+  \newcommand{\deltable}[2]{}
+\else
+  % In a mark, a citation stays on one line: soul draws the mark of a
+  % citation as one box, and a citation cut over two lines puts the box
+  % in the margin.
+  \let\chgcitep\citep
+  \let\chgcitet\citet
+  \newcommand{\chgnobreak}{\def\citep##1{\mbox{\chgcitep{##1}}}\def\citet##1{\mbox{\chgcitet{##1}}}}
+  \DeclareRobustCommand{\chg}[1]{\begingroup\chgnobreak\hl{#1}\endgroup}
+  \DeclareRobustCommand{\chgb}[1]{\begingroup\chgnobreak\sethlcolor{chgblue}\hl{#1}\endgroup}
+  \DeclareRobustCommand{\del}[1]{\begingroup\chgnobreak\sethlcolor{delred}\hspace{0.2em}\hl{#1}\hspace{0.2em}\endgroup}
+  \colorlet{shadecolor}{delred}
+  \newenvironment{delblock}{\begin{shaded}}{\end{shaded}}
+  % New display math: a green frame (\chg cannot hold a display).
+  \newenvironment{chgblock}{\def\FrameCommand{\fboxsep=\FrameSep \colorbox{chggreen}}\MakeFramed{\FrameRestore}}{\endMakeFramed}
+  \newcommand{\delfigure}[3]{\begin{figure}[t]\centering
+    \fcolorbox{delframe}{white}{\includegraphics[width=\dimexpr#2-2\fboxsep-2\fboxrule\relax]{#1}}\par\smallskip
+    \small\del{Removed figure. #3}\end{figure}}
+  \newcommand{\deltable}[2]{\begin{table}[!htb]\centering\small\del{Removed table: #1}\par\smallskip
+    \footnotesize\setlength{\fboxsep}{4pt}\adjustbox{max width=\linewidth}{\colorbox{delred}{#2}}\end{table}}
+\fi
+
+% The width of the model: the size of each latent and of each transformer
+% stream, the d_model of a standard transformer.
+\newcommand{\dmodel}{d_{\mathrm{model}}}
+
+
+\title{Don't Forecast the Noise: Latent-Space Pretraining for
+  Time-Series Foundation Models}
+
+\author{%
+  Jeremy Sylvain Cochoy \\
+  \texttt{jeremy.cochoy@gmail.com}
+}
+
+
+\begin{document}
+
+
+\maketitle
+
+
+\input{sections/abstract}
+
+
+\input{sections/introduction}
+
+
+\input{sections/related_work}
+
+
+\input{sections/method}
+
+
+\input{sections/data}
+
+
+\input{sections/experiments}
+
+
+\input{sections/timestral}
+
+
+\input{sections/results}
+
+
+\input{sections/ablation}
+
+
+
+
+\FloatBarrier
+\input{sections/conclusion}
+
+
+\input{sections/acknowledgements}
+
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+
+\appendix
+\input{sections/appendix_ablation_curves}
+
+\FloatBarrier
+\input{sections/appendix_heads}
+\input{sections/appendix_head_removed}
+
+
+
+\FloatBarrier
+\input{sections/appendix_parameters}
+
+\FloatBarrier
+\input{sections/appendix_horizon}
+
+
+
+
+\end{document}

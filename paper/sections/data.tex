@@ -20,23 +20,29 @@ frequency and one term, and the benchmark has $97$ configurations.
 
 \paragraph{Real series.}
 The pretraining corpus, GiftEvalPretrain, has $152$ sources,
-$3.3$ million rows and $231$ billion values. We sample it with the
+$3.3$ million series and $231$ billion values. We sample it with the
 method of Moirai~\citep{woo2024moirai}. A source is drawn with a
-probability proportional to its number of rows times the weight of the
-source in the Moirai training mix. A row is drawn with a probability
-proportional to its length (the ERA5 and CMIP6 sources draw their rows
-uniformly, as in Moirai), and a window of $1024$ values starts at a
-uniform position in the row. A draw keeps a random subset of the
-variates of the row, as in Moirai, and each kept variate becomes a
-separate univariate series. The covariates of a row train like its
-target variates. A series shorter than the window gets zeros on its
-left, and the normalisation of Section~\ref{sec:normalisation} treats
-these zeros as padding. A run of $166{,}000$ steps reads $254$ real
-windows at each step: $42$ million windows, or $43$ billion window
-values. This is $18.7\%$ of the values of the corpus.
+probability proportional to its number of series times the weight of the
+source in the Moirai training mix. A series is drawn with a probability
+proportional to its length (the ERA5 and CMIP6 sources draw their series
+uniformly, as in Moirai), and a window of $32{,}768$ values starts at a
+uniform position in the series. A draw keeps a random subset of the
+variates of the series, as in Moirai, for its target variates and for
+its past covariates. The kept variates of a draw form one
+multivariate series: the variate attention reads them
+together (Section~\ref{sec:forecaster}). A step packs whole draws into
+its $53$ real variates, and variates of NaN values fill the rest. A series
+shorter than the window gets NaN values on its left. Each
+value that is not finite in the corpus also becomes NaN, with no
+forward fill. A NaN value is not observed: we do not use it in the statistics of
+the normalisation, nor in any loss. A run of $80{,}000$ steps reads at
+most $53$ real variates at each step, so at most $4.2$ million variates of
+$32{,}768$ values: $139$ billion values, NaN padding included. The
+corpus has $231$ billion values. Many of its series are shorter than
+the window, so the run reads fewer real values than this count.
 
 \paragraph{Synthetic series.}
-Each batch holds two synthetic series, a \emph{forked ARMA} pair. The
+Each batch holds a \emph{forked ARMA} pair of synthetic series. The
 two series share one past and have two different futures. We draw the
 orders $p, q$ uniformly in $\{1, \ldots, 8\}$ and the coefficients
 from a standard normal distribution, then we rescale each coefficient
@@ -61,27 +67,49 @@ Figure~\ref{fig:forked-arma} shows one pair.
   \label{fig:forked-arma}
 \end{figure}
 
+\paragraph{Composite series.}
+Each batch also holds four composite series. We build them in
+the style of TimesFM~\citep{das2024timesfm}, as in our retraining of
+Timestral (Section~\ref{sec:timestral}). A
+composite series is a weighted sum of up to four parts, each with a
+weight uniform in $[0, 1]$: an ARMA series, two waves with a period
+log-uniform between $4$ and $512$ values, and a wave of a seasonal
+period. Each part is present with probability $0.5$. A wave is a sine,
+a square or a sawtooth. The ARMA series has orders in
+$\{1, \ldots, 8\}$ and the roots of its two polynomials inside the
+disk of radius $1/1.1$. With probability $0.5$, it is replaced by its
+cumulative sum. A piecewise linear trend of $3$ to $8$ pieces then
+multiplies the sum or adds to it, with probability $0.5$ each. With
+probability $0.3$, an exponential envelope multiplies the series by a
+factor that goes from $1$ to a log-uniform value between $0.1$ and $10$
+over the window. Last, a scale log-uniform between $0.1$ and $1000$
+multiplies the series.
+
 \paragraph{Crossfade series.}
-Each batch also holds three series built from two real windows $A$ and
-$B$ of the batch: $A$ and $B$, each normalised to zero mean and unit
-variance, and their crossfade
+Each batch also holds five crossfade series. Each one comes from
+two different variates $A$ and $B$ of the step: real, forked ARMA or
+composite. $A$ and $B$ are each normalised to zero mean and unit
+variance over their observed values, and their crossfade is
 \[
   C_t \;=\; (1 - s_t)\, A_t \;+\; s_t\, B_t .
 \]
 The weight $s_t$ goes linearly from $0$ to $1$ over a transition
 around a midpoint. The midpoint is uniform in the window, and the
 width of the transition is log-uniform between $1/128$ of the window
-and the full window (Figure~\ref{fig:crossfade}).
+and the full window (Figure~\ref{fig:crossfade}). $C_t$ is not
+observed where $A_t$ or $B_t$ is not observed. The batch keeps only
+$C$.
 
-Each step has $259$ series: $254$ real windows, the forked ARMA
-pair and the three crossfade series ($254 + 2 + 3 = 259$).
+Each step has $64$ variates: $53$ real variates, the $2$ variates of the forked
+ARMA pair, $4$ composite variates and $5$ crossfade variates
+($53 + 2 + 4 + 5 = 64$).
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.6\linewidth]{figures/synthetic_crossfade.pdf}
   \caption{A crossfade $C$ (thick) of two series $A$ and $B$ (thin).
     The bottom panel gives the weight $s_t$. In
-    training, $A$ and $B$ are real windows of the batch.}
+    training, $A$ and $B$ are two variates of the step.}
   \label{fig:crossfade}
 \end{figure}
 
@@ -89,19 +117,14 @@ pair and the three crossfade series ($254 + 2 + 3 = 259$).
 At each step, with probability $0.3$, we mix the whole batch with the
 mixup of~\citet{zhang2018mixup}. We draw one weight
 $a \sim \mathrm{Beta}(0.2, 0.2)$ and one random permutation $\pi$ of
-the batch, and each series $x_b$ becomes
+the batch, and each variate $x_b$ becomes
 \[
   \tilde{x}_b \;=\; a\, x_b \;+\; (1 - a)\, x_{\pi(b)} .
 \]
-The frequency and seasonality embeddings of
-Section~\ref{sec:scale-embedding} mix with the same weight. The mixup
-acts on the raw values, before the normalisation. A mixed series keeps
-the longer zero padding of its two series. The TSMixup of
+The  mixup acts on the raw values, before the normalisation. A
+mixed value is not observed where one of its two values is not
+observed. The TSMixup of
 Chronos~\citep{ansari2024chronos} mixes up to $k$ series after a
 scaling of each series; our mixup mixes two raw series. Before the
-mixup, each series changes sign with probability $0.5$.
-
-
-
-
+mixup, each variate changes sign with probability $0.5$.
 

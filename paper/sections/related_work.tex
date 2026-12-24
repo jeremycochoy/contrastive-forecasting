@@ -51,12 +51,15 @@ LeJEPA~\citep{balestriero2025lejepa} removes the EMA teacher and the
 stop-gradient. It adds SIGReg, a regulariser that pushes the
 distribution of the embeddings to an isotropic Gaussian, and this
 regulariser prevents the collapse.
+LeNEPA~\citep{chemeris2026lenepa} brings SIGReg to time series. A
+causal transformer predicts the embedding of the next patch with an
+$L^2$ loss, with no augmentation and no EMA teacher. A SIGReg term over
+the time steps of each series prevents the collapse. LeNEPA evaluates
+its frozen representations on classification, not on forecasting.
 
-
-Our model takes from each of these works. It forecasts the next patch
-with a causal transformer, as TimesFM~\citep{das2024timesfm} does. Its
-forecast is a latent, as in CPC and JEPA, and it must match an EMA
-target, as in JEPA. A contrastive loss with negatives, as in CPC, and
+Our model puts together the causal next-patch forecast of
+TimesFM~\citep{das2024timesfm}, the latent target of CPC and JEPA,
+the EMA teacher of JEPA, and a contrastive loss with negatives, as in CPC. The EMA teacher and
 the SIGReg regulariser of LeJEPA keep the latents away from collapse.
 Unlike CPC and TS-JEPA, it trains one model on many datasets for
 forecasting, and we score it with a forecast error on the GIFT-Eval
