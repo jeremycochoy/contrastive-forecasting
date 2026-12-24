@@ -36,3 +36,9 @@ cf-513bj (vast 67598362, 2x RTX PRO 6000 Blackwell Workstation Edition, 97,887 M
              1.22 steps/s.
   00:30:10   the sha256 check PASS: 6,370 of 6,370 files = the Hub (119.8 min, 129 MB/s with 2 workers). The plain HTTP part
              (1,925 files) passed at 23:05.
+  01:38:18   the [F+Lrep] 40k head ended (1.21 steps/s). Its 3 scores ran on cf-513be (stop record 729baf9a).
+  01:44-01:45  a short hold of GPU 1 until the seed 3 80k pair was in S3 (cf-513bg had taken the 40k head), then the seed 3 80k head
+             (2.68 steps/s) to 03:23:38, then the seed 3 10k head (2.53 steps/s) to 05:01:56. All 3 head finals in S3.
+  05:03-05:54  the queue on GPU 1: seed 3 10k ts, then seed 3 40k ts_c8192 and ts_c1024.
+  05:54:42   close_box.sh: the queue and its pullers ended, no job process (GPU 0 still reads 100 % with no process), the 3 run
+             folders without .pth files on elisa. The Tonk records retracted.
