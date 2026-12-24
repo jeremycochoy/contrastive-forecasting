@@ -15,3 +15,8 @@ cf-513bh (vast 67534072, 1x RTX 5090, 32,607 MiB, disk 1,100 GB, 1.11 USD/h, 128
   16:19      the score runner of this box started too early (it took the "stop file, end" of the 10k switch for the end of the
              trainer) and ran the [F+Lrep] 20k 32,768 score beside the trainer (31,845 of 32,607 MiB). Stopped by PID at once, no
              OOM. The runner starts again after the trainer ends.
+  01:43:49   seed 3 reached 80k (the end of its D2Z schedule, part _r7). stop_at.sh: the 80k pair loads, then the stop file and
+             SIGTERM (exit code 143), supervise.sh "stop file, end". 2.87 steps/s in the last hours (token 2).
+  01:45:14   RUN END IN S3: the 80k pair and the 2 _final files (fast_end_copy.sh).
+  01:49:57   close_bh.sh: no trainer process on the box, the logs on elisa (logs_box/, box_files_cf-513bh/) and in S3 (11 files,
+             ETag = md5), s3_complete_check.py COMPLETE, the trainer puller stopped. The end record: results/<seed 3>/end_record.txt.

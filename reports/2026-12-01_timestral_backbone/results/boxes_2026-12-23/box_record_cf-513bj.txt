@@ -34,3 +34,5 @@ cf-513bj (vast 67598362, 2x RTX PRO 6000 Blackwell Workstation Edition, 97,887 M
              40k head, then the seed 3 10k and 20k heads. The scores go to the queue (cf-513be, cf-513bi).
   22:28      check_local_copy_v2.py --sha256 with 2 workers beside the head (the plain HTTP part first). The head stays at
              1.22 steps/s.
+  00:30:10   the sha256 check PASS: 6,370 of 6,370 files = the Hub (119.8 min, 129 MB/s with 2 workers). The plain HTTP part
+             (1,925 files) passed at 23:05.
