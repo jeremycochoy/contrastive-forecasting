@@ -2,7 +2,7 @@
 
 Student targets, EWMA normalisation and the GRU patch embedding are worse than [E+Lrep] beyond the seed gap in both metrics at the context 32,768. The 3 runs are worse in both metrics at the contexts 8,192 and 1,024. In the ablation of the contrastive loss, only student targets are worse beyond the seed gap.
 
-Each value is the GM of the ratio to the seasonal naive over the 97 GIFT-Eval configurations (lower is better). The scores use the D2Z 15k head and the Timestral decode (the mean of the forecasts of the context and of the negated context, with a cap, and with a floor at 0 when the context has no negative value). The reference row of each table is the mean of the 2 reference seeds at 80k, plus or minus half the seed gap. Bold marks a score above the reference mean by more than the full seed gap (2 times the ± value), at the context 32,768 only. At the context 1,024, the 2 L_align seeds give the same GM-CRPS, so 2 seeds do not measure the noise there.
+Each value is the GM of the ratio to the seasonal naive over the 97 GIFT-Eval configurations (lower is better). The scores use the D2Z 15k head and the Timestral decode (the mean of the forecasts of the context and of the negated context, with a cap, and with a floor at 0 when the context has no negative value). The reference row of each table is the mean of the reference seeds at 80k ([E+Lrep]: seeds 1 and 2, the contrastive reference: seeds 1, 2 and 3), plus or minus half the seed gap (the highest seed minus the lowest seed). Bold marks a score above the reference mean by more than the full seed gap (2 times the ± value), at the context 32,768 only. At the context 1,024, the 2 L_align seeds give the same GM-CRPS, so 2 seeds do not measure the noise there.
 
 ## Ablation of L_align ([E+Lrep])
 
@@ -66,7 +66,7 @@ The same in GM-CRPS.
 
 ## Ablation of the contrastive loss
 
-The reference: the contrastive loss with the sphere on the backbone of [E] (weight 20, tau 2.5), seeds 1 and 2. Seed 3 will have its 80k scores near 05:40 UTC on 2026-12-24.
+The reference: the contrastive loss with the sphere on the backbone of [E] (weight 20, tau 2.5), seeds 1, 2 and 3. At the context 32,768, seed 3 is near seed 2 at the stops 10k to 40k and between seeds 1 and 2 at 80k. Seed 1 is the lowest seed at each stop, thus the seed gap at 80k does not change.
 
 ![](plots/dots_ablation_contrastive_mase.png)
 
@@ -74,7 +74,7 @@ GM-MASE of each contrastive ablation at 80k. Grey band: the reference mean ± th
 
 | Part | Our recipe | Replaced by | GM-MASE 32,768 | GM-CRPS 32,768 |
 |---|---|---|---|---|
-| | Reference: the contrastive loss with the sphere, seeds 1 and 2 | | 0.7946 ± 0.0218 | 0.5529 ± 0.0161 |
+| | Reference: the contrastive loss with the sphere, seeds 1, 2 and 3 | | 0.7908 ± 0.0218 | 0.5539 ± 0.0161 |
 | Model | Latent sphere after each stage | No sphere | 0.7767 | 0.5453 |
 | Loss | Representation positive | No representation positive | 0.7714 | 0.5359 |
 | Loss | Default negatives, representation positive | Matched negatives, no representation positive | 0.7737 | 0.5344 |
@@ -88,7 +88,7 @@ GM-CRPS of each contrastive ablation at 80k.
 
 ![](plots/curves_ablation_contrastive_mase.png)
 
-GM-MASE of each contrastive ablation at the stops 10k to 80k, against the range of the 2 reference seeds.
+GM-MASE of each contrastive ablation at the stops 10k to 80k, against the range of the 3 reference seeds.
 
 ![](plots/curves_ablation_contrastive_crps.png)
 
@@ -98,7 +98,7 @@ The same in GM-CRPS.
 
 | Part | Our recipe | Replaced by | GM-MASE 8,192 | GM-CRPS 8,192 | GM-MASE 1,024 | GM-CRPS 1,024 |
 |---|---|---|---|---|---|---|
-| | Reference: the contrastive loss with the sphere, seeds 1 and 2 | | 0.8013 ± 0.0219 | 0.5572 ± 0.0154 | 0.8646 ± 0.0067 | 0.5987 ± 0.0071 |
+| | Reference: the contrastive loss with the sphere, seeds 1, 2 and 3 | | 0.7981 ± 0.0219 | 0.5581 ± 0.0154 | 0.8647 ± 0.0067 | 0.6015 ± 0.0077 |
 | Model | Latent sphere after each stage | No sphere | 0.7820 | 0.5500 | 0.8614 | 0.5971 |
 | Loss | Representation positive | No representation positive | 0.7796 | 0.5433 | 0.8418 | 0.5796 |
 | Loss | Default negatives, representation positive | Matched negatives, no representation positive | 0.7817 | 0.5401 | 0.8399 | 0.5756 |
@@ -108,7 +108,7 @@ The same in GM-CRPS.
 
 ## All runs
 
-Each cell: GM-MASE / GM-CRPS at the context 32,768, or the time the score will come.
+Each cell: GM-MASE / GM-CRPS at the context 32,768.
 
 | Run | What it is | Code | Steps | 10k | 20k | 40k | 60k | 80k | 130k |
 |---|---|---|---|---|---|---|---|---|---|
@@ -118,7 +118,7 @@ Each cell: GM-MASE / GM-CRPS at the context 32,768, or the time the score will c
 | [E+Lrep] `timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k` | [E] + L_rep. The reference of the L_align ablation, seed 1 | f2c21236 | 80,000 | 0.8531 / 0.5836 | 0.7982 / 0.5511 | 0.7877 / 0.5478 | 0.7738 / 0.5377 | 0.7717 / 0.5336 | not planned |
 | [E+Lrep] seed 2 `timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab00_seed2` | [E+Lrep] with seed 2 | f2c21236 | 80,000 | 0.8597 / 0.5797 | 0.8142 / 0.5530 | 0.8037 / 0.5617 | not planned | 0.7956 / 0.5509 | not planned |
 | [F] `timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k` | [E] at width 512 (8 attention heads of 64), muP based on [E] | 1bf9dba2 | 80,000 | 0.8482 / 0.5755 | 0.7965 / 0.5403 | 0.7787 / 0.5370 | not planned | 0.7653 / 0.5300 | not planned |
-| [F+Lrep] `timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k` | [E+Lrep] at width 512 (8 attention heads of 64), muP based on [E] | 1bf9dba2 | 80,000 | 0.8319 / 0.5676 | 0.7960 / 0.5414 | about 04:20 UTC 2026-12-24 | not planned | 0.7661 / 0.5280 | not planned |
+| [F+Lrep] `timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k` | [E+Lrep] at width 512 (8 attention heads of 64), muP based on [E] | 1bf9dba2 | 80,000 | 0.8319 / 0.5676 | 0.7960 / 0.5414 | 0.7810 / 0.5373 | not planned | 0.7661 / 0.5280 | not planned |
 | [L9] `timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k` | [E+Lrep] at 9 + 9 layers, muP depth based on [E] | df669ea0 | 130,000 | 0.8355 / 0.5660 | 0.8061 / 0.5482 | 0.8030 / 0.5536 | not planned | 0.7985 / 0.5452 | 0.7959 / 0.5426 |
 | [S64] `timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k` | [E] at 3 + 3 layers, width 64, 4 attention heads of 16 | f2c21236 | 80,000 | 1.0282 / 0.7015 | 0.9436 / 0.6499 | 0.8899 / 0.6049 | 0.8981 / 0.6054 | 0.8909 / 0.6024 | not planned |
 | [S128] `timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k` | [E] at 3 + 3 layers, width 128, 8 attention heads of 16 | f2c21236 | 80,000 | 0.9332 / 0.6352 | 0.8752 / 0.5851 | 0.8615 / 0.5809 | 0.8545 / 0.5802 | 0.8443 / 0.5784 | not planned |
@@ -140,7 +140,7 @@ Each cell: GM-MASE / GM-CRPS at the context 32,768, or the time the score will c
 | Constant momentum 0.99995 `timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab18_emaconst` | [E+Lrep] with the constant EMA momentum 0.99995 | f2c21236 | 80,000 | 0.8513 / 0.5930 | 0.8026 / 0.5467 | 0.7922 / 0.5468 | not planned | 0.7758 / 0.5420 | not planned |
 | Contrastive `timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k` | the contrastive loss with the sphere on the backbone of [E] (weight 20, tau 2.5). The reference of the contrastive ablation, seed 1 | f2c21236 | 80,000 | 0.8299 / 0.5770 | 0.7925 / 0.5469 | 0.7766 / 0.5417 | 0.7711 / 0.5341 | 0.7728 / 0.5368 | not planned |
 | Contrastive seed 2 `timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed2` | the contrastive reference with seed 2 | f2c21236 | 80,000 | 0.8724 / 0.5880 | 0.8244 / 0.5621 | 0.8180 / 0.5618 | not planned | 0.8164 / 0.5691 | not planned |
-| Contrastive seed 3 `timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed3` | the contrastive reference with seed 3 | f2c21236 | 80,000 | about 06:15 UTC 2026-12-24 | about 06:15 UTC 2026-12-24 | about 05:20 UTC 2026-12-24 | not planned | about 05:40 UTC 2026-12-24 | not planned |
+| Contrastive seed 3 `timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed3` | the contrastive reference with seed 3 | f2c21236 | 80,000 | 0.8768 / 0.5974 | 0.8225 / 0.5623 | 0.8050 / 0.5635 | not planned | 0.7832 / 0.5559 | not planned |
 | No representation positive `timestral_w32768_d256h8_tau25_cw20_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k` | the contrastive reference with no representation positive | f2c21236 | 80,000 | 0.8580 / 0.5922 | 0.8074 / 0.5536 | 0.7834 / 0.5466 | not planned | 0.7714 / 0.5359 | not planned |
 | Matched negatives, no representation positive `timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k` | the contrastive reference with matched negatives and no representation positive | f2c21236 | 80,000 | 0.8562 / 0.5848 | 0.8115 / 0.5535 | 0.7822 / 0.5526 | 0.7784 / 0.5334 | 0.7737 / 0.5344 | not planned |
 | No sphere `timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC4_nosphere` | the contrastive reference with no sphere | f2c21236 | 80,000 | 0.8387 / 0.5714 | 0.7915 / 0.5595 | 0.7844 / 0.5482 | not planned | 0.7767 / 0.5453 | not planned |
@@ -154,7 +154,7 @@ Each cell: GM-MASE / GM-CRPS at the context 32,768, or the time the score will c
 
 ![](plots/seed_pairs.png)
 
-The 2 seeds of each reference at each stop, with the gap between them.
+The seeds of each reference at each stop ([E+Lrep]: seeds 1 and 2, the contrastive reference: seeds 1, 2 and 3). The number at each stop is the spread of the seeds (the highest minus the lowest).
 
 ![](plots/base_models_by_term.png)
 

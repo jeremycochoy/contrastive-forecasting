@@ -87,29 +87,32 @@ def points(run, metric):
     return dict(ours_points(run, "ts", "all", metric)) if run else {}
 
 
-def limits(rows, ref, ref2, metric):
+def limits(rows, refs, metric):
     """The shared y range of the paper figure: the reference seeds and every ablation value near them. A value
     far above (the runs with no EMA teacher) sits at the top edge with its number."""
-    refs = list(points(ref, metric).values()) + list(points(ref2, metric).values())
-    low, high = min(refs), max(refs)
+    ref_values = [v for run in refs for v in points(run, metric).values()]
+    low, high = min(ref_values), max(ref_values)
     near = [v for _, _, run in rows for v in points(run, metric).values() if v < high + 2 * (high - low)]
-    low, high = min(refs + near), max(refs + near)
+    low, high = min(ref_values + near), max(ref_values + near)
     pad = 0.08 * (high - low or 0.05)
     return low - pad, high + pad
 
 
-def panel(ax, run, ref, ref2, metric, top):
-    """One ablation: the 2 reference seeds, their range, and the ablation (the paper figure, plot_ablations.py)."""
-    r1, r2, got = points(ref, metric), points(ref2, metric), points(run, metric)
-    if r1:
-        ax.plot(*zip(*sorted(r1.items())), color=REF_HUE, lw=2, marker="o", ms=5, label="reference, seed 1")
-    if r2 and run != ref2:
-        ax.plot(*zip(*sorted(r2.items())), color=REF_HUE, lw=1.6, ls="--", marker="o", ms=5, mfc="white",
-                label="reference, seed 2")
-    ks = [k for k in sorted(r1) if k in r2]
+SEED_STYLES = (("seed 1", "-", 2.0, None), ("seed 2", "--", 1.6, "white"), ("seed 3", ":", 1.6, "white"))
+
+
+def panel(ax, run, refs, metric, top):
+    """One ablation: the reference seeds, their range, and the ablation (the paper figure, plot_ablations.py)."""
+    seeds = [points(r, metric) for r in refs]
+    got = points(run, metric)
+    for r, pts, (label, ls, lw, mfc) in zip(refs, seeds, SEED_STYLES):
+        if pts and run != r:
+            ax.plot(*zip(*sorted(pts.items())), color=REF_HUE, lw=lw, ls=ls, marker="o", ms=5,
+                    mfc=mfc or REF_HUE, label=f"reference, {label}")
+    ks = [k for k in sorted(seeds[0]) if all(k in p for p in seeds[1:])]
     if len(ks) > 1:
-        ax.fill_between(ks, [min(r1[k], r2[k]) for k in ks], [max(r1[k], r2[k]) for k in ks], color=REF_HUE,
-                        alpha=0.25, lw=0, zorder=0, label="range of the 2 seeds")
+        ax.fill_between(ks, [min(p[k] for p in seeds) for k in ks], [max(p[k] for p in seeds) for k in ks],
+                        color=REF_HUE, alpha=0.25, lw=0, zorder=0, label=f"range of the {len(seeds)} seeds")
     if got:
         ks = sorted(got)
         ax.plot(ks, [min(got[k], top) for k in ks], color=ROW_HUE, lw=2, marker="o", ms=6, label="ablation")
@@ -120,9 +123,9 @@ def panel(ax, run, ref, ref2, metric, top):
                             color=INK)
 
 
-def draw(rows, ref, ref2, metric, name, title):
+def draw(rows, refs, metric, name, title):
     """One panel for each ablation run, shared axes, the steps on a log scale (as the figures of the paper)."""
-    low, high = limits(rows, ref, ref2, metric)
+    low, high = limits(rows, refs, metric)
     ncols = 4
     nrows = -(-len(rows) // ncols)
     fig, axes = plt.subplots(nrows, ncols, figsize=(3.4 * ncols, 2.6 * nrows + 0.8), sharex=True, sharey=True,
@@ -130,7 +133,7 @@ def draw(rows, ref, ref2, metric, name, title):
     for ax in axes.flat[len(rows):]:
         ax.set_visible(False)
     for ax, (num, label, run) in zip(axes.flat, rows):
-        panel(ax, run, ref, ref2, metric, high)
+        panel(ax, run, refs, metric, high)
         ax.set_title(label, color=INK, fontsize=10)
         ax.set_ylim(low, high)
         style(ax)
@@ -160,13 +163,14 @@ def main():
     print(table(L_RUNS, "L_align ablation (reference [E+Lrep])"))
     print()
     print(table(C_RUNS, "Contrastive ablation (reference: the contrastive loss with the sphere)"))
-    seed2_c = REF_C + "_abC0_seed2"
+    refs_l = [REF_L, REF_L + "_ab00_seed2"]
+    refs_c = [REF_C, REF_C + "_abC0_seed2", REF_C + "_abC0_seed3"]
     for metric in ("mase", "crps"):
         note = f"GM-{metric.upper()} against the steps · context 32,768, all horizons, D2Z 15k heads · lower is better"
-        draw(L_RUNS, REF_L, REF_L + "_ab00_seed2", metric, f"curves_ablation_lalign_{metric}.png",
-             f"L_align ablation: {note}\nreference: [E+Lrep]")
-        draw(C_RUNS, REF_C, seed2_c, metric, f"curves_ablation_contrastive_{metric}.png",
-             f"contrastive ablation: {note}\nreference: the contrastive loss with the sphere")
+        draw(L_RUNS, refs_l, metric, f"curves_ablation_lalign_{metric}.png",
+             f"L_align ablation: {note}\nreference: [E+Lrep], seeds 1 and 2")
+        draw(C_RUNS, refs_c, metric, f"curves_ablation_contrastive_{metric}.png",
+             f"contrastive ablation: {note}\nreference: the contrastive loss with the sphere, seeds 1, 2 and 3")
 
 if __name__ == "__main__":
     main()

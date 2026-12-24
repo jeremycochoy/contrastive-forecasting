@@ -1,6 +1,7 @@
-"""cf#513: the markdown tables of the ablation report. The 2 ablation tables at 80k with their reference
-(the mean of the 2 seeds, plus or minus half their gap), the same tables at the contexts 8,192 and 1,024,
-and the table of all the runs. Each value is the geometric mean (GM), over the 97 GIFT-Eval configurations,
+"""cf#513: the markdown tables of the ablation report. The 2 ablation tables at 80k with their reference,
+the same tables at the contexts 8,192 and 1,024, and the table of all the runs. The reference of a table
+is the mean of its seeds, plus or minus half the seed gap (the highest minus the lowest at 80k).
+[E+Lrep] has seeds 1 and 2, the contrastive reference has seeds 1, 2 and 3. Each value is the geometric mean (GM), over the 97 GIFT-Eval configurations,
 of the ratio to the seasonal naive, from eval/<stop>k/<decode>_<sha>/gift_eval_results/all_results.csv of
 the run. The script checks each value against the score file of the box and stops on a difference.
     python3 build_tables.py
@@ -114,10 +115,10 @@ def value(run, stop, context, metric, eval_dir=None, variant=""):
     return v
 
 
-def reference(ref, seed2, stop, context, metric):
-    """(mean of the 2 seeds, their gap) at one stop and context."""
-    a, b = value(ref, stop, context, metric), value(seed2, stop, context, metric)
-    return (a + b) / 2, abs(a - b)
+def reference(seeds, stop, context, metric):
+    """(mean of the seeds, the seed gap: the highest minus the lowest) at one stop and context."""
+    values = [value(run, stop, context, metric) for run in seeds]
+    return sum(values) / len(values), max(values) - min(values)
 
 
 def cells(run, context, refs):
@@ -133,9 +134,9 @@ def cells(run, context, refs):
     return out
 
 
-def ablation_table(rows, ref, seed2, ref_label, contexts):
+def ablation_table(rows, seeds, ref_label, contexts):
     """One markdown ablation table at 80k."""
-    refs = {(c, m): reference(ref, seed2, 80, c, m) for c in contexts for m in ("mase", "crps")}
+    refs = {(c, m): reference(seeds, 80, c, m) for c in contexts for m in ("mase", "crps")}
     metric_names = [f"GM-MASE {c:,}" for c in contexts]
     head = [x for c, n in zip(contexts, metric_names) for x in (n, n.replace("MASE", "CRPS"))]
     lines = ["| Part | Our recipe | Replaced by | " + " | ".join(head) + " |",
@@ -208,22 +209,13 @@ HEAD_ROWS = [("resblock 30k head", "eval_resblock30k", "resblock30k",
               "the resblock head of 30,000 steps on [E+Lrep] at 80k", "head 30,000"),
              ("linear 15k head", "eval_linear15k", "linear15k",
               "the linear head of 15,000 steps on [E+Lrep] at 80k", "head 15,000")]
-# The times: the queue plan of the runner (orchestrator/STATE.md, 02:23 UTC on 2026-12-24).
-F_LREP = "timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k"
-PENDING = {(REF_C + "_abC0_seed3", 10): "about 06:15 UTC 2026-12-24",
-           (REF_C + "_abC0_seed3", 20): "about 06:15 UTC 2026-12-24",
-           (REF_C + "_abC0_seed3", 40): "about 05:20 UTC 2026-12-24",
-           (REF_C + "_abC0_seed3", 80): "about 05:40 UTC 2026-12-24",
-           (F_LREP, 40): "about 04:20 UTC 2026-12-24"}
 STOPS = (10, 20, 40, 60, 80, 130)
 
 
 def run_cell(run, stop):
-    """'GM-MASE / GM-CRPS' at one stop (context 32,768), the time a pending score comes, or 'not planned'."""
+    """'GM-MASE / GM-CRPS' at one stop (context 32,768), or 'not planned'."""
     m, c = value(run, stop, 32768, "mase"), value(run, stop, 32768, "crps")
-    if m is not None:
-        return f"{m:.4f} / {c:.4f}"
-    return PENDING.get((run, stop), "not planned")
+    return f"{m:.4f} / {c:.4f}" if m is not None else "not planned"
 
 
 def all_runs_table():
@@ -241,15 +233,16 @@ def all_runs_table():
 
 
 def main():
-    seed2_l, seed2_c = REF_L + "_ab00_seed2", REF_C + "_abC0_seed2"
+    seeds_l = [REF_L, REF_L + "_ab00_seed2"]
+    seeds_c = [REF_C, REF_C + "_abC0_seed2", REF_C + "_abC0_seed3"]
     print("## L_align, context 32,768\n")
-    print(ablation_table(L_TABLE, REF_L, seed2_l, "[E+Lrep], seeds 1 and 2", (32768,)))
+    print(ablation_table(L_TABLE, seeds_l, "[E+Lrep], seeds 1 and 2", (32768,)))
     print("\n## L_align, contexts 8,192 and 1,024\n")
-    print(ablation_table(L_TABLE, REF_L, seed2_l, "[E+Lrep], seeds 1 and 2", (8192, 1024)))
+    print(ablation_table(L_TABLE, seeds_l, "[E+Lrep], seeds 1 and 2", (8192, 1024)))
     print("\n## Contrastive, context 32,768\n")
-    print(ablation_table(C_TABLE, REF_C, seed2_c, "the contrastive loss with the sphere, seeds 1 and 2", (32768,)))
+    print(ablation_table(C_TABLE, seeds_c, "the contrastive loss with the sphere, seeds 1, 2 and 3", (32768,)))
     print("\n## Contrastive, contexts 8,192 and 1,024\n")
-    print(ablation_table(C_TABLE, REF_C, seed2_c, "the contrastive loss with the sphere, seeds 1 and 2", (8192, 1024)))
+    print(ablation_table(C_TABLE, seeds_c, "the contrastive loss with the sphere, seeds 1, 2 and 3", (8192, 1024)))
     print("\n## All runs\n")
     print(all_runs_table())
 
