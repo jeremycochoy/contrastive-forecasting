@@ -57,6 +57,23 @@ $L^2$ loss, with no augmentation and no EMA teacher. A SIGReg term over
 the time steps of each series prevents the collapse. LeNEPA evaluates
 its frozen representations on classification, not on forecasting.
 
+Three recent works also predict the future in a latent space.
+Eidos~\citep{zhou2026eidos} pretrains a time-series foundation model to
+predict future latents, and evaluates it on GIFT-Eval. Its pretraining
+also uses two losses on the values: a head restores the observations
+from the target latents, and a quantile head forecasts the values. This
+contrasts with our approach, where we force the backbone to train on
+latent losses only. A head, trained on the frozen model, then maps the
+latent forecasts back to values.
+LatentTSF~\citep{yang2026latenttsf} pretrains an autoencoder with a
+reconstruction loss and freezes it. A forecasting model then predicts
+the future latents in this fixed space, with one model per dataset. We
+learn the latent space and the forecaster together, with no
+reconstruction loss. Contrastive Neural
+Forecasting~\citep{zahorodnii2025cnf} predicts the latents of future
+brain activity with an InfoNCE loss. It evaluates its representations
+on decoding tasks, not on forecasts.
+
 Our model puts together the causal next-patch forecast of
 TimesFM~\citep{das2024timesfm}, the latent target of CPC and JEPA,
 the EMA teacher of JEPA, and a contrastive loss with negatives, as in CPC. The EMA teacher and
