@@ -198,7 +198,7 @@ def draw_scaling(runs):
     """[F] and [F+Lrep] (width 512, muP based on [E]) against [E] and [E+Lrep] (width 256): same hue for the same
     losses, a dashed line at width 512."""
     draw_all_horizons([r for r in runs if r[0] in ("[E]", "[E+Lrep]", "[F]", "[F+Lrep]")], "scores_scaling_F.png",
-                      "muP runs: [F] and [F+Lrep] (dashed, width 512, 8 attention heads of 64), muP based on [E], "
+                      "[F] and [F+Lrep] (dashed, width 512, 8 attention heads of 64, muP based on [E]) "
                       "against [E] and [E+Lrep]")
 
 
