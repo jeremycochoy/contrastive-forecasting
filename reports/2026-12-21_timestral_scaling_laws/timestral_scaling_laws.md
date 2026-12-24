@@ -15,7 +15,7 @@ runs have a joint law of the 2 plots too, but its largest gap is 8.4 %.
 
 The interactive page [`timestral_plots.html`](timestral_plots.html) holds all the plots. Download it and open it in a
 browser: it holds the data and Plotly. Hover a point to see the settings of its run. Hover a fit to see its rule. The
-scores were read on 2026-12-24 at 02:29 UTC.
+scores were read on 2026-12-24 at 04:02 UTC.
 
 ![GM-MASE and GM-CRPS against the compute C = 6 N D, with the law of each plot and the joint law of each loss](plots/score_vs_compute_loglog.png)
 
@@ -145,7 +145,7 @@ from more parameters and more samples.
 
 The D term of the joint laws is uncertain. Among the fits that fit about as well, beta is 8.7 to 39 for the GM-MASE of
 L_align. For its GM-CRPS, beta is 4.5 to 56. Thus the D term is almost a step at 1M to 3M samples. For GM-MASE, the
-joint law is above 60 of the 196 L_align stops, at their N and D. Thus the law gives the compute-optimal line. It does
+joint law is above 60 of the 197 L_align stops, at their N and D. Thus the law gives the compute-optimal line. It does
 not give the curve of one run against its samples.
 
 The contrastive runs have 3 sizes: 0.37M, 1.45M and 11.5M parameters. Each size has a run with all 5 stops, from 10k
@@ -174,8 +174,8 @@ plot, with D = samples, can be 0.671 to 0.699.
   20k, 0.7781 at 40k and 0.7695 at 80k steps. Thus the envelope of 11.5M also mixes in this setting.
 - In the size plot, the largest gap of the joint law of L_align is at the 6.5M column (4.0 %). In the compute plot,
   it is at the 60k stop of the 1.45M run (5.6 %).
-- The 46.0M run with no L_rep has its 10k, 20k, 40k and 80k stops. The 46.0M run with L_rep 1 has its 10k, 20k and
-  80k stops. The 17.0M run has its 10k, 20k, 40k, 80k and 130k stops. Above 11.5M, no run has a 60k stop yet.
+- The 2 runs of 46.0M have their 10k, 20k, 40k and 80k stops. The 17.0M run has its 10k, 20k, 40k, 80k and 130k
+  stops. Above 11.5M, no run has a 60k stop yet.
 - A D2Z run at width 256 with 6+6 layers, batch 256 and 107k steps would test the D term of the 11.5M model. From
   5.1M to 27M samples, the joint law expects a gain of less than 0.001 in GM-MASE. The reason: its D term is almost
   a step. This run waits for the OK of the user.
