@@ -40,8 +40,6 @@ OURS = [
      "timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k", "#5d089b", "--", "^"),
     ("[F+Lrep]", "ours · [E+Lrep] at width 512 (8 heads of 64), muP based on [E]",
      "timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k", "#f329f3", "--", "v"),
-    ("[L9]", "ours · [E+Lrep] at 9 + 9 layers (width 256), muP depth based on [E], D2Z 130k",
-     "timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k", "#1b9e77", ":", "P"),
     ("[S64]", "ours · as [E] at 3 + 3 layers · width 64 · 4 heads of 16",
      "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k", "#3b4cc0", "-", "s"),
     ("[SC64]", "ours · the contrastive loss with the sphere at 3 + 3 layers · width 64 · 4 heads of 16",
@@ -199,9 +197,9 @@ def draw_focus(runs):
 def draw_scaling(runs):
     """[F] and [F+Lrep] (width 512, muP based on [E]) against [E] and [E+Lrep] (width 256): same hue for the same
     losses, a dashed line at width 512."""
-    draw_all_horizons([r for r in runs if r[0] in ("[E]", "[E+Lrep]", "[F]", "[F+Lrep]", "[L9]")], "scores_scaling_F.png",
-                      "muP runs: [F] and [F+Lrep] (dashed, width 512, 8 attention heads of 64) and [L9] (dotted, "
-                      "9 + 9 layers), muP based on [E], against [E] and [E+Lrep]")
+    draw_all_horizons([r for r in runs if r[0] in ("[E]", "[E+Lrep]", "[F]", "[F+Lrep]")], "scores_scaling_F.png",
+                      "muP runs: [F] and [F+Lrep] (dashed, width 512, 8 attention heads of 64), muP based on [E], "
+                      "against [E] and [E+Lrep]")
 
 
 def draw_small(runs):

@@ -167,8 +167,6 @@ ALL_RUNS = [
      "[E] at width 512 (8 attention heads of 64), muP based on [E]", "80,000"),
     ("[F+Lrep]", "timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k",
      "[E+Lrep] at width 512 (8 attention heads of 64), muP based on [E]", "80,000"),
-    ("[L9]", "timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k",
-     "[E+Lrep] at 9 + 9 layers, muP depth based on [E]", "130,000"),
     ("[S64]", "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k",
      "[E] at 3 + 3 layers, width 64, 4 attention heads of 16", "80,000"),
     ("[S128]", "timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k",
@@ -209,7 +207,7 @@ HEAD_ROWS = [("resblock 30k head", "eval_resblock30k", "resblock30k",
               "the resblock head of 30,000 steps on [E+Lrep] at 80k", "head 30,000"),
              ("linear 15k head", "eval_linear15k", "linear15k",
               "the linear head of 15,000 steps on [E+Lrep] at 80k", "head 15,000")]
-STOPS = (10, 20, 40, 60, 80, 130)
+STOPS = (10, 20, 40, 60, 80)
 
 
 def run_cell(run, stop):
@@ -227,7 +225,7 @@ def all_runs_table():
     for name, eval_dir, variant, what, steps in HEAD_ROWS:
         m = value(REF_L, 80, 32768, "mase", eval_dir, variant)
         c = value(REF_L, 80, 32768, "crps", eval_dir, variant)
-        row = ["not planned"] * 4 + [f"{m:.4f} / {c:.4f}", "not planned"]
+        row = ["not planned"] * 4 + [f"{m:.4f} / {c:.4f}"]
         lines.append(f"| {name} `{REF_L}_80k_{variant}` | {what} | f2c21236 | {steps} | " + " | ".join(row) + " |")
     return "\n".join(lines)
 
