@@ -6,12 +6,12 @@ The windows: the GIFT-Eval validation split, as samples.py of reports/2026-12-21
 rows, score.context_values with the missing rule of Timestral: the last 32,768 values of each row). Only the short term of
 each dataset of score.configs(), thus each series comes one time. Only the rows whose 32,768 values are all finite: then
 the patch t is the same time step of each window, and no patch is padding. In each dataset, the rows are drawn with the
-seed 0; then a round robin over the datasets (in name order) gives 64 windows. windows.npz keeps them, thus each save and
-each new start read the same windows; windows.csv gives the dataset, the series and latents.window_id of each window.
+seed 0. Then a round robin over the datasets (in name order) gives 64 windows. windows.npz keeps them, thus each save and
+each new start read the same windows. windows.csv gives the dataset, the series and latents.window_id of each window.
 h [n, T, H] of the encoder: latents.encoder_latents (the pass of score.py up to h), on the CPU in fp32, 8 windows at a time.
 The backbone reads no frequency label (arch_config labels false): the freq argument has no effect.
 The measures, each a mean cosine of h:
-  across: 2 different windows (2 different series) at the same patch t, all pairs, all t;
+  across: 2 different windows (2 different series) at the same patch t, all pairs, all t.
   lag k: one window at the patches t and t + k (k = 1, 4, 16, 64, 512 patches), all t, all windows.
     python3 latent_position.py <code folder> <work folder> <out csv> <run>:<stop k>=<save> [...]
 """
