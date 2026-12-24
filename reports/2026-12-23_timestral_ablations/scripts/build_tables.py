@@ -11,7 +11,17 @@ import re
 from pathlib import Path
 
 CF = Path("/home/jupyter/cf_runs/cf-513")
-NAIVE = Path(__file__).resolve().parents[3] / "paper/data/gift_eval/seasonal_naive.csv"
+
+
+def repo_file(rel):
+    """The file rel in the nearest parent folder of this script that has it, at each copy depth."""
+    for folder in Path(__file__).resolve().parents:
+        if (folder / rel).exists():
+            return folder / rel
+    raise FileNotFoundError(rel)
+
+
+NAIVE = repo_file("paper/data/gift_eval/seasonal_naive.csv")
 COLUMNS = {"mase": "eval_metrics/MASE[0.5]", "crps": "eval_metrics/mean_weighted_sum_quantile_loss"}
 DECODES = {32768: "ts", 8192: "ts_c8192", 1024: "ts_c1024"}
 
@@ -110,31 +120,30 @@ def reference(ref, seed2, stop, context, metric):
     return (a + b) / 2, abs(a - b)
 
 
-def cells(run, stop, context, refs, mark=""):
+def cells(run, context, refs):
     """The 2 metric cells of one ablation row. Bold, at the context 32,768 only: above the reference mean
     by more than the full seed gap. At the context 1,024 the 2 L_align seeds give the same GM-CRPS, so
     2 seeds do not measure the noise outside the context 32,768."""
     out = []
     for metric in ("mase", "crps"):
-        v = value(run, stop, context, metric)
-        mean, gap = refs[(stop, context, metric)]
+        v = value(run, 80, context, metric)
+        mean, gap = refs[(context, metric)]
         bold = context == 32768 and v > mean + gap
-        out.append(f"**{v:.4f}**{mark}" if bold else f"{v:.4f}{mark}")
+        out.append(f"**{v:.4f}**" if bold else f"{v:.4f}")
     return out
 
 
 def ablation_table(rows, ref, seed2, ref_label, contexts):
-    """One markdown ablation table at 80k. The GRU row uses its 40k scores (its 80k scores come later)."""
-    refs = {(s, c, m): reference(ref, seed2, s, c, m) for s in (40, 80) for c in contexts for m in ("mase", "crps")}
+    """One markdown ablation table at 80k."""
+    refs = {(c, m): reference(ref, seed2, 80, c, m) for c in contexts for m in ("mase", "crps")}
     metric_names = [f"GM-MASE {c:,}" for c in contexts]
     head = [x for c, n in zip(contexts, metric_names) for x in (n, n.replace("MASE", "CRPS"))]
     lines = ["| Part | Our recipe | Replaced by | " + " | ".join(head) + " |",
              "|---|---|---|" + "---|" * len(head)]
-    ref_cells = [f"{refs[(80, c, m)][0]:.4f} ± {refs[(80, c, m)][1] / 2:.4f}" for c in contexts for m in ("mase", "crps")]
+    ref_cells = [f"{refs[(c, m)][0]:.4f} ± {refs[(c, m)][1] / 2:.4f}" for c in contexts for m in ("mase", "crps")]
     lines.append(f"| | Reference: {ref_label} | | " + " | ".join(ref_cells) + " |")
     for part, ours, replaced, run in rows:
-        stop, mark = (40, "\\*") if run == GRU else (80, "")
-        row = [c for ctx in contexts for c in cells(run, stop, ctx, refs, mark)]
+        row = [c for ctx in contexts for c in cells(run, ctx, refs)]
         lines.append(f"| {part} | {ours} | {replaced} | " + " | ".join(row) + " |")
     return "\n".join(lines)
 
@@ -199,16 +208,15 @@ HEAD_ROWS = [("resblock 30k head", "eval_resblock30k", "resblock30k",
               "the resblock head of 30,000 steps on [E+Lrep] at 80k", "head 30,000"),
              ("linear 15k head", "eval_linear15k", "linear15k",
               "the linear head of 15,000 steps on [E+Lrep] at 80k", "head 15,000")]
-# The times: the queue plan of the runner (orchestrator/STATE.md, 20:58 to 22:18 UTC on 2026-12-23).
+# The times: the queue plan of the runner (orchestrator/STATE.md, 01:29 UTC on 2026-12-24).
 L9 = "timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k"
 F_LREP = "timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k"
-PENDING = {(GRU, 80): "about 01:20 UTC 2026-12-24",
-           (REF_C + "_abC0_seed3", 10): "about 06:30 UTC 2026-12-24",
-           (REF_C + "_abC0_seed3", 20): "about 06:30 UTC 2026-12-24",
-           (REF_C + "_abC0_seed3", 40): "about 06:30 UTC 2026-12-24",
-           (REF_C + "_abC0_seed3", 80): "about 05:35 UTC 2026-12-24",
-           (L9, 80): "about 00:25 UTC 2026-12-24", (L9, 130): "about 02:45 UTC 2026-12-24",
-           (F_LREP, 40): "about 03:20 UTC 2026-12-24"}
+PENDING = {(REF_C + "_abC0_seed3", 10): "about 06:10 UTC 2026-12-24",
+           (REF_C + "_abC0_seed3", 20): "about 06:10 UTC 2026-12-24",
+           (REF_C + "_abC0_seed3", 40): "about 04:20 UTC 2026-12-24",
+           (REF_C + "_abC0_seed3", 80): "about 05:10 UTC 2026-12-24",
+           (L9, 130): "about 02:15 UTC 2026-12-24",
+           (F_LREP, 40): "about 03:30 UTC 2026-12-24"}
 STOPS = (10, 20, 40, 60, 80, 130)
 
 
