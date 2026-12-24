@@ -1,6 +1,6 @@
 # SIGReg on the time axis does not replace the EMA teacher
 
-This run trains [S64] (3 + 3 layers, width 64, EMA teacher) with 2 changes (no EMA teacher, SIGReg of h on the time axis): 80,000 steps, seed 1.
+This run trains [S64] (3 + 3 layers, width 64, EMA teacher) for 80,000 steps, seed 1, with 2 changes: no EMA teacher, and SIGReg of h on the time axis.
 
 ![Scores](plots/scores.png)
 
