@@ -15,3 +15,10 @@ Threadripper PRO 9955WX, 754 GB RAM, Oklahoma)
   20:06      the GRU 80k head (code 3f352926, the Hub stream, the agent token): 0.80 steps/s, GPU use 35 %. On cf-513av, with a local
              copy, the GRU heads ran at 1.98 steps/s (GPU use 87 %). The end of this head is near 01:15 UTC. It runs as the
              fallback of the GRU 80k head on cf-513bj.
+  22:20      the GRU 80k head on cf-513bj stopped (a faulty GPU 0 there): this head stays the GRU 80k head. Its claims came back.
+  00:57:21   the GRU 80k head ended (15,000 steps, 0.88-0.97 steps/s). Its final and its optimizer file in S3 at 00:56:40.
+  00:57-01:57  the GRU 80k score ts (32,768, 55 GB) on this box: 0.9036 / 0.6372. ts_c8192 and ts_c1024 ran on cf-513be. The 80k
+             stop record: 6c00f837.
+  01:59:29   close_bi.sh: no process left, the run folder logs on elisa (box_files_cf-513bi/), s3_complete_check.py for the bi part
+             COMPLETE, the trainer puller stopped. No queue job (the order of the orchestrator: only scores above 32 GB). The Tonk
+             records retracted.

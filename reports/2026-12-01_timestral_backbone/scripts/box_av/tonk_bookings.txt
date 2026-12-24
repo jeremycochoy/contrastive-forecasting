@@ -28,3 +28,4 @@ cf-513bj GPU 0: did:key:z6Mk8BQWCTs6PkLvmhvp4jBsX7WHdsCAuc9Z6SQEpXft1xqw (61,870
 cf-513bj GPU 1: did:key:z6MkD4EEtR41toiAYAQrZ9VjqjApiGA8Sf3Ab5tHL9cwjKfF (34,295 MiB, booked, the [F+Lrep] 40k head)
 2026-12-23T22:28:10Z Tonk: cf-513bj GPU 0 idle (faulty), GPU 1 running; bg and bi bookings updated (the plan of the orchestrator of 22:4x UTC)
 2026-12-24T01:52:27Z Tonk: cf-513bh retracted (the machine did:key:z6MkB7D5... and the GPU booking did:key:z6MkLMh7...): the seed 3 trainer ended at 80k, the box has no job
+2026-12-24T02:00:29Z Tonk: cf-513bi retracted (the machine did:key:z6MkFtxM... and the GPU booking did:key:z6MkBJo3...): the GRU 80k point complete, the box has no job
