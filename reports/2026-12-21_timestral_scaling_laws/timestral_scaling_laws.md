@@ -1,6 +1,6 @@
 # Scaling laws of the Timestral-backbone runs: the L_align law gives a bigger model almost the same samples
 
-Two fits of the form of Chinchilla describe the head score of the 69 scored runs of #513. The law of each plot,
+Two fits of the form of Chinchilla describe the head score of the 70 scored runs of #513. The law of each plot,
 E + K / x^s, fits one plot alone. The joint law of each loss has the form L(N, D) = E + A / N^alpha + B / D^beta. It
 fits 2 plots: the score against the model size N, and the score against the compute C = 6 N D. D is the samples. The
 samples plot gives it no input. The user set this rule: the large models have few long runs yet.
@@ -15,7 +15,7 @@ runs have a joint law of the 2 plots too, but its largest gap is 8.4 %.
 
 The interactive page [`timestral_plots.html`](timestral_plots.html) holds all the plots. Download it and open it in a
 browser: it holds the data and Plotly. Hover a point to see the settings of its run. Hover a fit to see its rule. The
-scores were read on 2026-12-24 at 04:02 UTC.
+scores were read on 2026-12-24 at 05:11 UTC.
 
 ![GM-MASE and GM-CRPS against the compute C = 6 N D, with the law of each plot and the joint law of each loss](plots/score_vs_compute_loglog.png)
 
@@ -48,7 +48,7 @@ the weight of 17.0M is 0.33.
 
 ![The training loss of each run against the samples, colored by the best GM-MASE of the run](plots/train_loss_loglog.png)
 
-The training loss of the 25 contrastive runs and of the 44 L_align runs. The color gives the best GM-MASE of the run,
+The training loss of the 26 contrastive runs and of the 44 L_align runs. The color gives the best GM-MASE of the run,
 and a diamond marks the stop with that score. Black labels name the lowest curves of the runs with a best GM-MASE of
 0.84 or less. In each panel, they name the lowest curves at the end. In the L_align panel, they also name the 3 lowest
 early dips and the 9 + 9 run.
@@ -176,6 +176,10 @@ plot, with D = samples, can be 0.671 to 0.699.
   it is at the 60k stop of the 1.45M run (5.6 %).
 - The 2 runs of 46.0M have their 10k, 20k, 40k and 80k stops. The 17.0M run has its 10k, 20k, 40k, 80k and 130k
   stops. Above 11.5M, no run has a 60k stop yet.
+- The contrastive run of 11.5M with tau 2.5 and the latent sphere has 3 seeds. Seed 1 reads a local copy of the
+  data. Seeds 2 and 3 stream it from the Hugging Face Hub. At 80k, the 3 seeds score 0.7728, 0.8164 and 0.7832 in
+  GM-MASE. In GM-CRPS, they score 0.5368, 0.5691 and 0.5559. Thus they differ by up to 0.044 in GM-MASE and by up
+  to 0.032 in GM-CRPS.
 - A D2Z run at width 256 with 6+6 layers, batch 256 and 107k steps would test the D term of the 11.5M model. From
   5.1M to 27M samples, the joint law expects a gain of less than 0.001 in GM-MASE. The reason: its D term is almost
   a step. This run waits for the OK of the user.
