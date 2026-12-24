@@ -235,8 +235,15 @@ def draw_contrastive(runs):
                       "against [C], [C+Lrep], [E] and [E+Lrep] (L_align)")
 
 
+def step_ticks(runs):
+    """The step ticks: 10k to 80k, and 130k only when a run of the figure has a point after 80k."""
+    late = any(k > 80 for *_, pts in runs for points in pts.values() for k, _ in points)
+    return [*range(10, 81, 10)] + ([130] if late else [])
+
+
 def draw_all_horizons(runs, name, title):
     """One figure of all horizons: rows = GM-MASE and GM-CRPS, columns = contexts."""
+    ticks = step_ticks(runs)
     fig, axes = plt.subplots(2, len(CONTEXTS), figsize=(18, 9.5), sharex=True)
     for i, metric in enumerate(("mase", "crps")):
         for j, (ctx, _) in enumerate(CONTEXTS):
@@ -248,7 +255,7 @@ def draw_all_horizons(runs, name, title):
                             mfc="white" if code.startswith("Timestral") else hue)
             ax.grid(color="#e7e7e7")
             ax.spines[["top", "right"]].set_visible(False)
-            ax.set_xticks([*range(10, 81, 10), 130])
+            ax.set_xticks(ticks)
             if i == 0:
                 ax.set_title(f"context {ctx:,} values", fontsize=12)
             if j == 0:
