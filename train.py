@@ -5,6 +5,7 @@
     python3 train.py --loss contrastive       # the single contrastive loss, tau = 0.3
     python3 train.py --loss values            # the Moirai-style value-space baseline
     python3 train.py --teacher none --rep-weight 0 --sigreg-t 1   # no teacher, SIGReg on the time axis
+    python3 train.py --teacher none --rep-weight 0 --sigreg-h 0 --sigreg-batch 1   # SIGReg of h on the batch axis
 
 Each step: a batch of real and synthetic windows, the forward of the student and of the EMA
 teacher, the loss, one AdamW step, the EMA update. With --teacher none, the loss reads the
@@ -67,8 +68,8 @@ HORIZONS = 4                # our forecaster: the patches ahead that the loss fo
 # values: the Moirai-style baseline of the paper, with 5 patch sizes and their value heads. It has
 # no teacher, and it reads none of the flags of LATENT_FLAGS.
 _OURS = dict(width=320, encoder_layers=6, forecaster_layers=6, schedule="constant", latent_sphere="true",
-             ema_tau=0.99995, ema_schedule="ramp", sigreg_e=1.0, sigreg_h=1.0, sigreg_t=0.0, negatives=L.NEGATIVES,
-             horizon_weights="equal", precision="bf16", mup=True, teacher="ema", grad_clip=0.0)
+             ema_tau=0.99995, ema_schedule="ramp", sigreg_e=1.0, sigreg_h=1.0, sigreg_t=0.0, sigreg_batch=0.0,
+             negatives=L.NEGATIVES, horizon_weights="equal", precision="bf16", mup=True, teacher="ema", grad_clip=0.0)
 LOSSES = {
     "align": dict(_OURS, align_weight=10.0, rep_weight=0.1, tau=1.0),
     "contrastive": dict(_OURS, align_weight=0.0, tau=0.3, contrastive_weight=POOLED_WEIGHT, representation_pair="true",
@@ -76,7 +77,7 @@ LOSSES = {
     "values": dict(width=384, encoder_layers=3, forecaster_layers=3, schedule="cosine",
                    latent_sphere="false", precision="fp32", mup=False, grad_clip=1.0),
 }
-LATENT_FLAGS = ("teacher", "ema_tau", "ema_schedule", "sigreg_e", "sigreg_h", "sigreg_t", "negatives",
+LATENT_FLAGS = ("teacher", "ema_tau", "ema_schedule", "sigreg_e", "sigreg_h", "sigreg_t", "sigreg_batch", "negatives",
                 "horizon_weights", "align_weight", "rep_weight", "contrastive_weight", "tau")
 # The flags that give the rate of each step (lr_at). Each save records them, and check_resume reads them.
 RATE_FLAGS = ("schedule", "steps", "lr", "warmup")
@@ -175,6 +176,11 @@ def parse_args(argv=None):
                    help="the weight of SIGReg of h on the time axis (0: off). Each row and channel gives one statistic "
                         "of SIGReg over its real latents, and the term is their mean over the rows with 2 real latents "
                         "or more. It reads the projections of SIGReg on h. The losses CSV logs sigreg_t")
+    p.add_argument("--sigreg-batch", type=float,
+                   help="the weight of SIGReg of h on the batch axis (0: off). Each patch gives one statistic of "
+                        "SIGReg over the real latents of all the rows and channels of the batch at that patch, and "
+                        "the term is their mean over the patches with 2 real latents or more. It reads the projections "
+                        "of SIGReg on h. The losses CSV logs sigreg_batch")
     p.add_argument("--contrastive-weight", type=float,
                    help="--loss contrastive --query-tokens: the weight of the pooled contrastive term "
                         f"({POOLED_WEIGHT:g}, the weight of the 4 horizons of our forecaster)")
@@ -476,9 +482,10 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, s
     if args.sigreg_e:
         terms["sigreg_e"] = L.sigreg(e, pad)
         total = total + args.sigreg_e * terms["sigreg_e"]
-    # One draw of the projections for the 2 terms on h, at the place of the draw of SIGReg on h. With no term, no draw.
-    a = L.projections(h) if args.sigreg_h or args.sigreg_t else None
-    for name, weight, term in (("sigreg_h", args.sigreg_h, L.sigreg), ("sigreg_t", args.sigreg_t, L.sigreg_time)):
+    # One draw of the projections for the terms on h, at the place of the draw of SIGReg on h. With no term, no draw.
+    a = L.projections(h) if args.sigreg_h or args.sigreg_t or args.sigreg_batch else None
+    for name, weight, term in (("sigreg_h", args.sigreg_h, L.sigreg), ("sigreg_t", args.sigreg_t, L.sigreg_time),
+                               ("sigreg_batch", args.sigreg_batch, L.sigreg_batch)):
         if weight:
             terms[name] = term(h, pad, a=a)
             total = total + weight * terms[name]

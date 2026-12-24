@@ -137,6 +137,7 @@ python3 train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive c
 | `--sigreg-e`, `--sigreg-h` | 1, 1 | the weights of SIGReg on e and on h |
 | `--teacher` | `ema` (`values`: no teacher) | `ema` or `none`. `ema`: the EMA teacher gives the targets of the latent losses, with a stop-gradient. `none` (#528): no teacher. The model has no copy of the student parts. A step has no EMA update and no teacher forward. The saves have no teacher weights, and the losses CSV has no `ema_tau`. L_align = 2 - 2 cos(f_t, h_{t+1}) reads the student latent h of the same forward. It has no stop-gradient: its gradient goes into f_t and into h_{t+1}. `none` refuses `--ema-tau`, `--ema-schedule`, `--loss contrastive`, `--loss values` and a weight of L_rep above 0 (give `--rep-weight 0`). Each of them stops the run with an error before its first step. A `--resume` or an `--init-from` needs a save with the same `--teacher` |
 | `--sigreg-t` | 0 | a float: the weight of SIGReg of h on the time axis (#528). 0: off, with no random draw. For each row and channel, the real latents of h are the samples of one statistic of SIGReg. The real latents and the statistic are those of `--sigreg-h`: 1,024 projections, 17 knots, the target N(0, 1/K). The term is the mean of the statistics over the rows and channels with 2 real latents or more. A row with less has no term. The term reads the projections of SIGReg on h, thus it draws no random number of its own. With `--sigreg-h 0`, it draws its projections, one draw for each step. The losses CSV logs `sigreg_t`. Both values of `--teacher` accept it. With `--kernels fused` on a GPU, it calls `kernels.ecf` one time for each row and channel |
+| `--sigreg-batch` | 0 | a float: the weight of SIGReg of h on the batch axis (#528). 0: off, with no random draw. For each patch, the real latents of h of all the rows and channels of the batch are the samples of one statistic of SIGReg. The real latents and the statistic are those of `--sigreg-h`: 1,024 projections, 17 knots, the target N(0, 1/K). The term is the mean of the statistics over the patches with 2 real latents or more. A patch with less has no term. The term reads the projections of SIGReg on h, thus it draws no random number of its own. With `--sigreg-h 0`, it draws its projections, one draw for each step. The losses CSV logs `sigreg_batch`. Both values of `--teacher` accept it. With `--kernels fused` on a GPU, it calls `kernels.ecf` one time for all the patches. A sample of N latents from the target gives a statistic of about 10.2 √K / N (1.3 for 64 latents of width 64), thus its values do not compare with those of `--sigreg-h` |
 | `--tau` | 0.3 (`contrastive`), 1 (`align`) | the temperature of the contrastive fraction and of L_rep. Above 0 |
 | `--representation-pair` | `true` | `--loss contrastive` only. `true`: the representation pair (h_t, h^T_t) is in the numerator and in the denominator of the contrastive fraction. `false`: the fraction keeps the forecast pair as its only positive pair, and the negatives of all kept families. With `--ema-tau 0`, the teacher copies the student, thus the representation pair is at cosine 1: a constant term |
 | `--forecast-negatives` | `forecasts-rows` | `--loss contrastive` only. The negatives of the forecast f_t (the f side) in the contrastive fraction. `forecasts-rows`: the next forecasts (`forecasts`) and the keys of the other rows at the same time (`rows`). `matched`: for each negative (h_{t+1}, h^T_x) of the h side, the negative (f_t, h^T_x). Thus f_t has the families `channels`, `times` and `series` of h_{t+1}. Its positive h^T_{t+1} is not a negative, but h^T_t is. The 2 sides then have as many negatives, except at the left padding. The numerator does not change. `matched` refuses `forecasts` and `rows` in `--negatives`. It runs the series family 2 times, thus a step is slower ([Speed](#speed)). Example: `python3 train.py --arch timestral --query-tokens --loss contrastive --forecast-negatives matched` |
@@ -155,7 +156,7 @@ python3 train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive c
 each, the pinball loss at each rollout depth, fp32, no muP, a gradient clip of 1, and a guard that
 drops the rows of a step with a NaN or a gradient norm spike. It has no teacher and no latent loss,
 so it refuses `--teacher`, `--ema-tau`, `--ema-schedule`, `--sigreg-e`, `--sigreg-h`, `--sigreg-t`,
-`--align-weight`, `--rep-weight`, `--contrastive-weight`, `--tau`, `--representation-pair`,
+`--sigreg-batch`, `--align-weight`, `--rep-weight`, `--contrastive-weight`, `--tau`, `--representation-pair`,
 `--forecast-negatives`, `--negatives` and `--horizon-weights`.
 
 ### No teacher, and SIGReg on the time axis
@@ -172,6 +173,22 @@ python3 train.py --arch timestral --query-tokens --rep-weight 0 --teacher none -
   --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --width 64 --heads 4 \
   --encoder-layers 3 --forecaster-layers 3 --patch 16 --forecast-block 64 --late-queries off --latent-sphere true \
   --run-name timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregt1_b64_fb64_d2z80k
+```
+
+### No teacher, and SIGReg of h on the batch axis
+
+`--teacher none --sigreg-h 0 --sigreg-batch 1` trains with no EMA teacher, and with SIGReg of h on the batch axis in
+place of SIGReg on h (#528). In LeJEPA, the samples of one statistic of SIGReg are the embeddings of the batch. Here, the
+samples of one statistic are the latents of all the rows and channels at one patch. The loss of `--query-tokens`: 40 ×
+L_align + SIGReg on e + SIGReg of h on the batch axis. The run of #528 is [S64] of #513, with the 3 flags in place of
+`--ema-schedule ramp`:
+
+```bash
+python3 train.py --arch timestral --query-tokens --rep-weight 0 --teacher none --sigreg-h 0 --sigreg-batch 1 \
+  --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 \
+  --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --width 64 --heads 4 \
+  --encoder-layers 3 --forecaster-layers 3 --patch 16 --forecast-block 64 --late-queries off --latent-sphere true \
+  --run-name timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k
 ```
 
 ### The linear decay of the rate
@@ -723,6 +740,8 @@ in place of NaN), and that the run refuses `--covariates`.
 `tests/test_sigreg_time.py` checks SIGReg on the time axis (`--sigreg-t`) against a loop of `loss.sigreg` over the
 rows, with the same projections: the value and the gradient. The padding and the rows with 0 or 1 real latent are out of
 the term. The term reads the projections of SIGReg on h and draws no random number of its own.
+`tests/test_sigreg_batch.py` checks SIGReg on the batch axis (`--sigreg-batch`) in the same way, with a loop of
+`loss.sigreg` over the patches. A torch copy of `kernels.ecf` checks its one call of the kernel on the CPU.
 `tests/test_teacher_none.py` checks `--teacher none`: the gradient of L_align goes into its target, the model has no
 teacher, and each refused flag stops the run. A run on the CPU saves, loads with `model.load_backbone` and resumes, on
 synthetic rows only and with `--covariates` on the corpus of the tests.
@@ -738,7 +757,8 @@ and no wait for the GPU in the forward and the backward of the losses. It also c
 and of B4 with the fused attention, and a head step of `train_head.py` that runs it. The check of B4 also runs in
 `--mode multivariate`, with a past covariate row. It also checks the series negatives and the
 sums of SIGReg against float64: latents near each other at tau 0.1 and 0.3, and sums that cancel. It checks SIGReg on
-the time axis with the fused kernels, and a step of `--teacher none --sigreg-t 1`. The GPU tests do
+the time axis and on the batch axis with the fused kernels, and a step of `--teacher none --sigreg-t 1` and of
+`--teacher none --sigreg-h 0 --sigreg-batch 1`. The GPU tests do
 not run on a machine with no GPU. The first run on a machine compiles their kernels (about 1 minute). Later runs read the
 caches of Triton and of torch.compile. `TRITON_INTERPRET=1 CUDA_VISIBLE_DEVICES= python3 -m pytest
 tests/test_kernels.py` runs the kernels with no GPU, in the interpreter of Triton (about 5 minutes).
