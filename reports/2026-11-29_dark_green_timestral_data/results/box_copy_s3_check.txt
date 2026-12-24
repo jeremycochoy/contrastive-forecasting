@@ -1,0 +1,21 @@
+# bash scripts/check_box_copy_s3.sh <work folder>: the S3 copies of the run (#489) from end to end, on the S3 of the runs
+# (prefix manual/cf_runs/cf-489/r1_box_copy_check/ckpt, deleted at the exit), with a local folder as the box.
+ok: step 1: the 4 backbones and the optimizer files of 125k and 150k in S3
+ok: step 2: the 166k pair in S3, the optimizer file of 150k deleted, the one of 125k kept
+ok: step 3: a new box with only the 166k pair keeps the optimizer file of 125k in S3
+ok: step 4: the 125k pair in the init/ folder of the cooldown, the same bytes
+ok: step 5: no init on a box that holds the save
+ok: step 6: no output holds a presigned URL
+2026-11-29T16:41:01Z r1_box_copy_check: r1_box_copy_check_10k.pth: in S3, ETag 35400c5624ccab2e3a448f5df18742b5 = the box file
+2026-11-29T16:41:02Z r1_box_copy_check: r1_box_copy_check_125k.pth: in S3, ETag a0cc4f34db7e361b80666d1415657f2a = the box file
+2026-11-29T16:41:03Z r1_box_copy_check: r1_box_copy_check_150k.pth: in S3, ETag 62c1521b8253f0c39a502294a7194768 = the box file
+2026-11-29T16:41:05Z r1_box_copy_check: r1_box_copy_check_125k_optimizer.pth: in S3, ETag 37a75f0bdcf0547ba8d4e19d1a6b4641 = the box file
+2026-11-29T16:41:07Z r1_box_copy_check: r1_box_copy_check_150k_optimizer.pth: in S3, ETag 9e7e193a856fc9752fb3520ce2302b51 = the box file
+2026-11-29T16:41:08Z r1_box_copy_check: r1_box_copy_check_5k.pth: in S3, ETag 0907b3ff58ef160e41f0451fe5aa028b = the box file
+2026-11-29T16:41:14Z r1_box_copy_check: r1_box_copy_check_166k.pth: in S3, ETag 1721f88bd87edfdcf053b9119ae69785 = the box file
+2026-11-29T16:41:15Z r1_box_copy_check: r1_box_copy_check_166k_optimizer.pth: in S3, ETag 9d75d671b2019eaa8116ec986acece3b = the box file
+2026-11-29T16:41:16Z r1_box_copy_check: r1_box_copy_check_166k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-489/r1_box_copy_check/ckpt/r1_box_copy_check_150k_optimizer.pth']
+2026-11-29T16:41:22Z r1_box_copy_check: r1_box_copy_check_125k: the pair on the box in /tmp/claude-489/s3copy/box2/r1_box_copy_check_cd125to1em6/init, each ETag = the S3 object
+the box holds a .pth file of r1_box_copy_check_cd125to1em6 in /tmp/claude-489/s3copy/box2/r1_box_copy_check_cd125to1em6/init
+ok: S3 holds no file of r1_box_copy_check at the end
+exit 0

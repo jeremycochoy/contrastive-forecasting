@@ -1,0 +1,3 @@
+2026-12-16T10:07:34Z timestral_w8192_align_cov_rep0_scratch_d2z80k: the runner (2026-12-16, before the destroy of cf-513v): the optimizer file of the _0k save (the only save of the width-320 run) to S3
+2026-12-16T10:07:53Z timestral_w8192_align_cov_rep0_scratch_d2z80k: timestral_w8192_align_cov_rep0_scratch_d2z80k_0k_optimizer.pth: in S3, ETag 0914ee7342da9e6a954e43fdd857159a = the box file
+2026-12-16T10:07:53Z timestral_w8192_align_cov_rep0_scratch_d2z80k: recorded in /home/jupyter/cf_runs/cf-513/timestral_w8192_align_cov_rep0_scratch_d2z80k/s3_box_record.tsv

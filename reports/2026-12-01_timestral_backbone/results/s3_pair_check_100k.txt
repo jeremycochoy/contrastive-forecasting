@@ -1,0 +1,4 @@
+timestral_query_align_100k.pth: 107,925,989 bytes, md5 c631536bbd4d39ecac7dda63a26e244f = ETag: True
+timestral_query_align_100k_optimizer.pth: 144,041,549 bytes, md5 153d458810026e84a3e4651997dff61c = ETag: True 
+backbone: 186 tensors, 27,423,804 values, all finite: True; M.load_backbone: TimestralBackbone, query tokens True
+optimizer file: step 100000, real windows 20,400,000, synthetic rows 2,600,000, 117 parameter states, all finite: True 

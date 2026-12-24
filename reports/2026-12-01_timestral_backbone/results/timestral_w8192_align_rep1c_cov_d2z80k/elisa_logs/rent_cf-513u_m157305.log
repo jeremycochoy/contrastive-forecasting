@@ -1,0 +1,2 @@
+2026-12-14T12:14:57Z offer 60193683, disk 1200 GB
+Error: Instance 65826754 did not reach 'running' (reason: preempted). Check with vastrun-status; clean up with vastrun-destroy 65826754 --force.

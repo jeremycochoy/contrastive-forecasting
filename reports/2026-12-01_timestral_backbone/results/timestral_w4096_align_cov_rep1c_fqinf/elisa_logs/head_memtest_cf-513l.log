@@ -1,0 +1,11 @@
+2026-12-10T14:07:40Z memtest: the 5k save: /workspace/cf513/timestral_w4096_align_cov_rep1c/checkpoints/timestral_w4096_align_cov_rep1c_5k.pth; the trainer: [   5000] loss=46.0539  lr=0.0005  1.90 steps/s  step=527ms  ETA 23.6h
+2026-12-10T14:07:40Z memtest: GPU before the head: 15978 MiB, 24564 MiB
+2026-12-10T14:07:40Z memtest: head test pid 10321: train_head.py --backbone <5k save> --head resblock --covariates (the defaults: 30,000 steps, batch 256)
+2026-12-10T14:08:10Z memtest: 30 s: total 16509 MiB; per process: 3992, 15968 MiB;10321, 526 MiB;
+2026-12-10T14:08:41Z memtest: 60 s: total 17491 MiB; per process: 3992, 15968 MiB;10321, 1508 MiB;
+2026-12-10T14:09:06Z memtest: STOP: total 24067 MiB or an out-of-memory line at 85 s
+2026-12-10T14:09:06Z memtest: largest total over the test: 24067 MiB of 24564
+2026-12-10T14:09:06Z memtest: head log: 
+2026-12-10T14:09:11Z memtest: head test stopped
+2026-12-10T14:09:11Z memtest: the trainer after the test: alive yes, [   5200] loss=46.6228  lr=0.00052  1.81 steps/s  step=550ms  ETA 24.6, Traceback lines 0
+2026-12-10T14:09:11Z memtest: scratch folder removed

@@ -1,0 +1,14 @@
+one pass of 64 windows, ms: patches        b4   advance reference
+                                 1      14.2      14.2      13.5
+                                 2      14.1      14.3      17.3
+                                 3      14.2      14.5      21.1
+                                 4      14.3      14.5      25.0
+                                30      61.1     114.6     136.8
+                                38      74.5     144.0     177.8
+                                45      88.4     173.0     217.0
+                                57     108.5     216.7     287.4
+full score, min:       term reference        b4   advance
+                      short       9.9       9.6       9.6
+                     medium       2.2       1.6       2.0
+                       long       2.6       1.8       2.3
+                        all      14.8      13.0      14.0

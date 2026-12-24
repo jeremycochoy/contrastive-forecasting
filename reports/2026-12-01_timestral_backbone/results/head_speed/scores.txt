@@ -1,0 +1,16 @@
+out/score/old_full: 97 configurations; out/score/new_full: 97 configurations; the same names: True
+old GM-MASE (97 configs): 0.8882 | new GM-MASE (97 configs): 0.8882
+old GM-CRPS (97 configs): 0.5981 | new GM-CRPS (97 configs): 0.5981
+eval_metrics/MASE[0.5]: the same text in 0 of 97 configurations, the largest relative difference 1.1e-06 (m4_weekly/W/short)
+eval_metrics/mean_weighted_sum_quantile_loss: the same text in 0 of 97 configurations, the largest relative difference 1.2e-06 (m4_daily/D/short)
+out/score/old_1024: 97 configurations; out/score/new_1024: 97 configurations; the same names: True
+old GM-MASE (97 configs): 0.9295 | new GM-MASE (97 configs): 0.9295
+old GM-CRPS (97 configs): 0.6444 | new GM-CRPS (97 configs): 0.6444
+eval_metrics/MASE[0.5]: the same text in 0 of 97 configurations, the largest relative difference 1.0e-06 (m4_weekly/W/short)
+eval_metrics/mean_weighted_sum_quantile_loss: the same text in 0 of 97 configurations, the largest relative difference 6.5e-06 (jena_weather/10T/medium)
+
+score.py run times (s), with the head runs of gate 3 on the same GPU: 
+2026-12-14T20:17:51Z old full rc 0 754 s
+2026-12-14T20:22:19Z old 1024 rc 0 268 s
+2026-12-14T20:35:36Z new full rc 0 797 s
+2026-12-14T20:40:09Z new 1024 rc 0 273 s

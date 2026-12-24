@@ -1,0 +1,26 @@
+2026-12-02T18:49:25Z elisa box_train/timestral_dhf8_align: HF_TOKEN_FILE=/root/.cf513_hf_token STOP_K=${STOP_K:-30} MAX_HEADS=1  run.sh 9df98f14 follow_heads.sh 872ae667 score_loop.sh 8964fcde
+2026-12-02T18:49:25Z elisa box_train/timestral_dhf8_tau03: HF_TOKEN_FILE=/root/.cf513_hf_token STOP_K=${STOP_K:-20} MAX_HEADS=1  run.sh 9df98f14 follow_heads.sh 872ae667 score_loop.sh 8964fcde
+2026-12-02T18:49:39Z cf-513: token file /root/.cf513_hf_token, mode 600, owner root, 38 bytes (source: hf_token.txt, 38 bytes)
+2026-12-02T18:49:54Z cf-513c: token file /root/.cf513_hf_token, mode 600, owner root, 37 bytes (source: hf_token_agent.txt, 37 bytes)
+2026-12-02T18:50:39Z /workspace/cf513/timestral_dhf8_align/run.env: md5 match (71769451), in place
+2026-12-02T18:50:54Z /workspace/cf513/timestral_dhf8_align/run.sh: md5 match (9df98f14), in place
+2026-12-02T18:51:09Z /workspace/cf513/timestral_dhf8_align/follow_heads.sh: md5 match (872ae667), in place
+2026-12-02T18:51:24Z /workspace/cf513/timestral_dhf8_align/score_loop.sh: md5 match (8964fcde), in place
+2026-12-02T18:51:28Z follower 129477 stopped (its running head continues)
+2026-12-02T18:51:28Z score loop 79068 stopped
+2026-12-02T18:51:31Z leaders: follower 130066, score loop 130086; heads running: 1
+2026-12-02T18:51:28Z heads: 10k: done before
+2026-12-02T18:51:28Z score: start: timestral_dhf8_align, stops 10 25 50 75 100
+2026-12-02T18:51:46Z /workspace/cf513/timestral_dhf8_tau03/run.env: md5 match (795d18a4), in place
+2026-12-02T18:52:00Z /workspace/cf513/timestral_dhf8_tau03/run.sh: md5 match (9df98f14), in place
+2026-12-02T18:52:15Z /workspace/cf513/timestral_dhf8_tau03/follow_heads.sh: md5 match (872ae667), in place
+2026-12-02T18:52:30Z /workspace/cf513/timestral_dhf8_tau03/score_loop.sh: md5 match (8964fcde), in place
+2026-12-02T18:52:36Z follower 3602 stopped (its running head continues)
+2026-12-02T18:52:36Z score loop 3624 stopped
+2026-12-02T18:52:39Z leaders: follower 52971, score loop 52985; heads running: 1
+2026-12-02T18:52:36Z heads: start: timestral_dhf8_tau03, stops 10 25 50 75 100, at most 1 heads at one time on the box
+2026-12-02T18:52:36Z score: start: timestral_dhf8_tau03, stops 10 25 50 75 100
+2026-12-02T18:53:08Z puller 3780747 of timestral_dhf8_align stopped while it slept
+2026-12-02T18:53:08Z puller of timestral_dhf8_align started again (tools_r8, keep-optimizer 25,30,50,75,100)
+2026-12-02T18:53:19Z puller 311760 of timestral_dhf8_tau03 stopped while it slept
+2026-12-02T18:53:19Z puller of timestral_dhf8_tau03 started again (tools_r8, keep-optimizer 5,10,20,25,50,75,100)

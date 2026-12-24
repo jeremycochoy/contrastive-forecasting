@@ -1,0 +1,4 @@
+label	stop_k	gm	short	medium	long
+DGY, normalised rollout	288	0.9928	0.8764	1.1578	1.1802
+MPE	166	0.9362	0.8495	1.0516	1.0751
+Moirai small 1.1-R		0.9461	0.8880	1.0215	1.0345

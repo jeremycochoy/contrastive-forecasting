@@ -1,0 +1,8 @@
+2026-12-02T05:41:31Z start_after: start timestral_query_tau03 after the stop of timestral_query_align (/workspace/cf513/timestral_query_align/stop and no trainer of timestral_query_align), poll 30 s, at most 8 h
+2026-12-02T05:41:34Z start_after: box: nostop 1
+2026-12-02T08:24:14Z start_after: box: stop 0
+2026-12-02T08:24:14Z start_after: timestral_query_align stopped: start_run.sh timestral_query_tau03
+2026-12-02T08:24:41Z cf-513: started on the box: supervise, stop_at, follow_heads, score_loop: 47901 47967 47985 48009
+2026-12-02T08:24:41Z cf-513: elisa puller started (log /home/jupyter/cf_runs/cf-513/logs/pull_timestral_query_tau03.log)
+2026-12-02T08:24:41Z cf-513: boxes.tsv: cf-513	-p 44377 root@180.189.55.38	timestral_query_tau03	47901 47967 47985 48009
+2026-12-02T08:24:41Z start_after: start_run.sh exit code 0

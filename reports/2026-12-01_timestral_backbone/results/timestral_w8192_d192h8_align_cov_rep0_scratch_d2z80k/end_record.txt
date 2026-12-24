@@ -1,0 +1,32 @@
+The end of timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k (cf#513, stage one of the d192h8 run), 2026-12-15
+
+The trainer: step 80,000 (the end of its D2Z schedule) at 15:41:01 UTC on cf-513ah (vast 65993655), exit code 0. It wrote
+  the 80k pair and the 2 _r4_final files. The crash of elisa (14:16 to 19:06 UTC) stopped its puller after the _r4_50k
+  pair. The runner copied the rest to S3 from 19:34 to 19:47 UTC (logs/s3_80k_cf-513ah.log, logs/s3_60k_cf-513ah.log,
+  logs/s3_stage1_rest_cf-513ah.log).
+The stops (B4, 97 configs, GM-MASE / GM-CRPS; stop_<k>k.md), against the second stage with no L_rep
+  (timestral_w8192_align_cov_rep0_d2z80k) and the Timestral run moirai_cov8h_d2z (context 8,192) at the same step:
+
+| Stop | This run, full (8,192) | This run, 1,024 | No L_rep second stage, full | Timestral 8k | Head box | Head and score code |
+|---|---|---|---|---|---|---|
+| 10k | 0.8532 / 0.5771 | 0.8849 / 0.6067 | 0.8131 / 0.5497 | 0.8362 / 0.5650 | cf-513v | 04a7ce72 |
+| 20k | 0.8264 / 0.5643 | 0.8623 / 0.5942 | 0.8121 / 0.5551 | 0.8015 / 0.5508 | cf-513ai | 384eda78 |
+| 40k | 0.8377 / 0.6013 | 0.8630 / 0.6189 | 0.8095 / 0.5538 | 0.8106 / 0.5492 | cf-513ai | 384eda78 |
+| 60k | 0.8330 / 0.5673 | 0.8651 / 0.5901 | 0.8098 / 0.5584 | 0.8057 / 0.5437 | cf-513ai | 384eda78 |
+| 80k | 0.8370 / 0.5653 | 0.8671 / 0.5884 | 0.8155 / 0.5594 | 0.8068 / 0.5416 | cf-513ai | 384eda78 |
+
+At 80k, this run minus the second stage with no L_rep: +0.0215 GM-MASE (above the noise threshold 0.0186) and +0.0059
+  GM-CRPS (inside the noise threshold 0.0105) at the full context; +0.0172 and +0.0055 at 1,024 (inside). This run
+  minus Timestral 8k at 80k: +0.0302 GM-MASE, +0.0237 GM-CRPS. The lowest full-context GM-MASE of this run: 20k (0.8264).
+The heads of this run: D2Z 15k (train_head.py --schedule linear --steps 15000), 256 rows of 8,192, from the Hub. The
+  heads of the second stage with no L_rep: the classic head (30,000 steps, cosine). At the 10k save of that run, its D2Z
+  15k head scored inside the noise of its classic head (../timestral_w8192_align_cov_rep0_d2z80k/head_schedule_test.md).
+  At its 80k save, its D2Z 15k head scored in the noise of its classic head (the order of the user of 20:41:09 UTC:
+  ../timestral_w8192_align_cov_rep0_d2z80k/head_test_80k.md).
+S3: COMPLETE on each box (s3_complete_check.py): cf-513ah 20 of 20 files (the backbones 15k to 80k, the optimizer files of
+  20k, 40k, 60k and 80k, the 2 _r4_final files), cf-513v 7 of 7 (the saves 0k to 15k, the 10k optimizer file, the 10k
+  head final), cf-513ai 14 of 14 (the 5 stop pairs, the head finals of 20k to 80k). The elisa copies of the 5 head finals
+  have the md5 of S3 (logs/s3_complete_check_*). The optimizer files of 50k, 55k, 65k, 70k and 75k are in S3 too (the
+  brief of the recovery: the pairs 55k to 80k). The losses CSVs of the 2 starts are in S3 (<run>/logs/).
+The boxes: cf-513ah trains phase 2 since 19:36 UTC. cf-513ai: the orchestrator destroyed it at 22:12 UTC (both token files deleted first),
+  after its last job ended at 22:10 UTC. cf-513v stays (the user keeps it).

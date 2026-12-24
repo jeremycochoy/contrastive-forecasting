@@ -1,0 +1,6 @@
+2026-12-16T14:53:31Z ready_al: start: wait for the check folder and the end of the copy
+2026-12-16T14:53:36Z ready_al: start: wait for the check folder and the end of the copy
+2026-12-16T14:59:01Z ready_al: FAIL: setup_al.sh failed
+2026-12-16T15:22:01Z ready_al: copy: 2026-12-16T15:21:06Z copy: end: rc 0, 925 GB in 48 min, 237 MB/s in the mean
+2026-12-16T15:24:16Z ready_al: the check of the copy: PASS (3. files with the sha256 of the Hub: 6370 of 6370. Other: none. 2.2 min, 7031 MB/s with 12 workers)
+2026-12-16T15:24:20Z ready_al: READY: the head stream of the local copy = the Hub stream (3 batches)

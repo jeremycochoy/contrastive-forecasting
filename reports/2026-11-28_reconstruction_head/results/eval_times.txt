@@ -1,0 +1,18 @@
+head	configs_seconds	wall_seconds_of_the_eval_processes	configs	peak_gpu_mib
+block_s20260722	845.4	846.2	97	1904
+block_s20260723	891.8	893.0	97	1904
+block_s20260724	866.4	867.9	97	1904
+block_wide_s20260722	804.5	805.7	97	1900
+block_wide_s20260723	742.1	742.9	97	1900
+block_wide_s20260724	744.9	746.3	97	1900
+block_k3_s20260722	753.6	754.5	97	1904
+block_k3_s20260723	751.2	752.5	97	1904
+block_k3_s20260724	749.8	750.9	97	1904
+block_wide_k3_s20260722	749.2	750.1	97	1900
+block_wide_k3_s20260723	742.9	743.7	97	1900
+block_wide_k3_s20260724	721.3	722.8	97	1900
+linear_s20260722	719.3	720.2	97	1898
+linear_s20260723	750.7	752.1	97	1898
+linear_s20260724	637.2	638.3	97	1898
+
+the largest sum of the eval processes of one second: 3808 MiB (nvidia-smi, one sample each second)

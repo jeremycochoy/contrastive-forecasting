@@ -1,0 +1,19 @@
+2026-12-04T07:31:12Z code code_fc028619: commit fc0286190adbb4c520d5548ef32cfc8de75d24a0
+2026-12-04T07:31:17Z CPU quota 30.71 CPUs (cpu.max 3071999 100000, nproc 32) >= 11 threads of run.env
+2026-12-04T07:31:20Z box: NVIDIA GeForce RTX 5090, 32607 MiB, 580.126.09 3071999 100000 32 overlay              60G    2G       59G   3% / 2.9.1+cu130 
+2026-12-04T07:31:44Z gift-eval copied
+pip rc 0
+  DEPRECATION: Building 'antlr4-python3-runtime' using the legacy setup.py bdist_wheel mechanism, which will be removed in a future version. pip 25.3 will enforce this behaviour change. A possible replacement is to use the standardized build interface by setting the `--use-pep517` option, (possibly combined with `--no-build-isolation`), or adding a `pyproject.toml` file to the source tree of 'antlr4-python3-runtime'. Discussion can be found at https://github.com/pypa/pip/issues/6334
+  DEPRECATION: Building 'supersmoother' using the legacy setup.py bdist_wheel mechanism, which will be removed in a future version. pip 25.3 will enforce this behaviour change. A possible replacement is to use the standardized build interface by setting the `--use-pep517` option, (possibly combined with `--no-build-isolation`), or adding a `pyproject.toml` file to the source tree of 'supersmoother'. Discussion can be found at https://github.com/pypa/pip/issues/6334
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+pip 25.2 from /opt/conda/lib/python3.11/site-packages/pip (python 3.11)
+gift-eval rc 0
+2026-12-04T07:32:26Z GIFT-Eval data copied: 1.5G
+2026-12-04T07:32:32Z GIFT-Eval data md5 match
+2.9.1+cu130 True
+imports rc 0
+2026-12-04T07:32:35Z base end
+2026-12-04T07:37:01Z /workspace/cf513/code_fc028619 md5 match 40371441123ca595fa26c9e9a13d656d
+2026-12-04T07:37:05Z /workspace/cf513/timestral_w4096_tau03_sigrege01 md5 match 30f1e37b8e1ad04d0eb7a7d746bb8543
+2026-12-04T07:37:07Z no Hugging Face token on the box
+2026-12-04T07:37:09Z setup_box end: /workspace/cf513/setup_done_timestral_w4096_tau03_sigrege01 written

@@ -1,0 +1,8 @@
+2026-12-14T15:11:50Z 18 pass (RTX 5090 2.00 steps/s; price <= 0.80, end 2 days, rel 0.98, 12 CPUs, CUDA 13, verified, not CN); full = price + 160 GB/h x download price; rank = steps/s / full
+  2.47 65831100  m10515  RTX 5090         Poland, PL         price 0.601 dl 0.0013 full 0.810 down   746 cpu 12.0 vram  32 rel 0.988 days 17
+  1.84 47289367  m146981 RTX 5090         Ontario, CA        price 0.668 dl 0.0026 full 1.085 down   932 cpu 12.0 vram  32 rel 0.997 days 7
+  1.66 58270316  m141914 RTX 5090         Thailand, TH       price 0.787 dl 0.0026 full 1.203 down   826 cpu 32.0 vram  32 rel 0.997 days 103
+  1.50 45669379  m145194 RTX 5090         South Korea, KR    price 0.496 dl 0.0052 full 1.329 down   615 cpu 16.0 vram  32 rel 0.998 days 16
+  1.30 64589519  m140767 RTX 5090         California, US     price 0.494 dl 0.0065 full 1.536 down  1698 cpu 32.0 vram  32 rel 0.989 days 24
+  1.27 65575230  m43180  RTX 5090         Washington, US     price 0.722 dl 0.0053 full 1.575 down  3580 cpu 48.0 vram  32 rel 0.992 days 25
+  0.91 61708583  m155224 RTX 5090         Romania, RO        price 0.736 dl 0.0091 full 2.194 down  2258 cpu 32.0 vram  32 rel 0.993 days 17

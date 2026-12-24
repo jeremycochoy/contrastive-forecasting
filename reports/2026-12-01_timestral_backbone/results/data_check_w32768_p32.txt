@@ -1,0 +1,18 @@
+# The data check of the loader of the 2 window-32,768 runs of code c74fa6a4, on elisa, on the CPU (scripts/box/data_check_box.py, code c74fa6a4, 300 batches, no token, the Hub: the flags leave out --data-root /workspace/gift, a path on the box), 2026-12-17 02:22 to 02:42 UTC
+acecbdc2d774ca7b6c1c7fa2b987aa00  /home/jupyter/cf_runs/cf-513/orch_wt/reports/2026-12-01_timestral_backbone/scripts/box/data_check_box.py
+flags --arch timestral --query-tokens --rep-weight 0 --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --width 192 --heads 8 --patch 32 --late-queries off --run-name timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k
+mix timestral, batch 64, seed 1, mixup p 0.3: rows of a step {'real': 53, 'arma': 2, 'composite': 4, 'cross': 5, 'triplet': 0}
+batch x (64, 32768, 1) torch.float32, finite False, rules of the values that are not observed: timestral
+series ids (64,) torch.int64, roles (64,) torch.int64 (target 0, past covariate 1)
+first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows (data.role_counts, as train.main prints it)
+series of the first batch: 46 series ids for 64 rows. The 53 drawn real rows are 35 draws, 1 to 4 rows each, 6 with past covariate rows, 0 with no target row. Each of the 0 padding rows and of the 11 synthetic rows is a series of its own
+real target: 41 rows (64.1%); frequency ids [2, 3, 4, 6, 7, 8, 9, 10], seasonality ids [0, 4, 5, 7, 8, 9]; over 300 batches 12,101 rows, 0.73% all 0, 5.08% start with a 0, 73.76% start with a value that is not observed, 53.72% of the values not observed
+real covariate: 12 rows (18.8%); frequency ids [3, 4], seasonality ids [7, 8]; over 300 batches 3,799 rows, 7.69% all 0, 0.08% start with a 0, 90.68% start with a value that is not observed, 78.79% of the values not observed
+real padding: 0 rows (0.0%); frequency ids [], seasonality ids []; over 300 batches 0 rows
+arma: 2 rows (3.1%); frequency ids [0], seasonality ids [0]; over 300 batches 0.00% all 0, 0.00% start with a 0, 0.00% start with a value that is not observed, 0.00% of the values not observed
+composite: 4 rows (6.2%); frequency ids [1, 2, 7, 8], seasonality ids [0, 4]; over 300 batches 0.00% all 0, 0.00% start with a 0, 0.00% start with a value that is not observed, 0.00% of the values not observed
+cross: 5 rows (7.8%); frequency ids [0], seasonality ids [0]; over 300 batches 1.67% all 0, 0.40% start with a 0, 91.07% start with a value that is not observed, 74.88% of the values not observed
+first batch after 503.9 s (1239 range reads, 4738 MB), then 299 batches in 718.8 s (0.4 per s), 1695 more range reads (6427 MB)
+mixup of the first batch: a = 0.978, finite False, 67.49% of the values not observed
+wrote /home/jupyter/cf_runs/cf-513/data_check/batch_w32768_p32.pt
+# Not in the output: the flags are those of timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k. The flags of timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k differ only in --rep-weight 1 --rep-positive constant and --run-name, and train.main does not give these flags to data.batches (train.py lines 943 to 948 at c74fa6a4). The start_record.txt of each of the 2 runs has the same first batch (line 28: 41 target, 12 past covariate, 0 padding rows). With the rules of Timestral, NaN marks each value that is not observed: the left padding of a series shorter than the window and each value that is not finite (data.py lines 28 to 31 at c74fa6a4). The plot: scripts/box/data_check_plot.py, plots/data_check_w32768_p32.png.

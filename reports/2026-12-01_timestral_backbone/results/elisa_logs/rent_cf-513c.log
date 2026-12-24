@@ -1,0 +1,6 @@
+16:37:24 try 1: no 1-GPU offer of machine 144913 (end date 4 days away, CUDA 13.0, download cost 0.006 USD/GB)
+16:37:47 try 2: no 1-GPU offer of machine 144913 (end date 4 days away, CUDA 13.0, download cost 0.006 USD/GB)
+16:38:10 try 3: no 1-GPU offer of machine 144913 (end date 4 days away, CUDA 13.0, download cost 0.006 USD/GB)
+16:38:33 try 4: offer 45669159
+Error: Instance 63723533 did not reach 'running' (reason: doa). Check with vastrun-status; clean up with vastrun-destroy 63723533 --force.
+rent exit 0

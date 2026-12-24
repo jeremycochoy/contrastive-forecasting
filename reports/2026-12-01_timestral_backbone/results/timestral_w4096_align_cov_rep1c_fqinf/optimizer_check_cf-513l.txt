@@ -1,0 +1,9 @@
+timestral_w4096_align_cov_rep1c_0k_optimizer.pth: step 250, 117 optimizer states, 1 non-finite tensors: BAD
+   /optimizer_state_dict/state/8/exp_avg_sq (transformer.forecast_query) shape (320,): 0 NaN, 320 inf of 320
+timestral_w4096_align_cov_rep1c_1k_optimizer.pth: step 1000, 117 optimizer states, 1 non-finite tensors: BAD
+   /optimizer_state_dict/state/8/exp_avg_sq (transformer.forecast_query) shape (320,): 0 NaN, 320 inf of 320
+timestral_w4096_align_cov_rep1c_5k_optimizer.pth: step 5000, 117 optimizer states, 1 non-finite tensors: BAD
+   /optimizer_state_dict/state/8/exp_avg_sq (transformer.forecast_query) shape (320,): 0 NaN, 320 inf of 320
+timestral_w4096_align_cov_rep1c_10k_optimizer.pth: step 10000, 117 optimizer states, 1 non-finite tensors: BAD
+   /optimizer_state_dict/state/8/exp_avg_sq (transformer.forecast_query) shape (320,): 0 NaN, 320 inf of 320
+BAD

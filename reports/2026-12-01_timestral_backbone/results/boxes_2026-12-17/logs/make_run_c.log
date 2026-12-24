@@ -1,0 +1,7 @@
+== /home/jupyter/cf_runs/cf-513/box_train/timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k: follow_heads.sh head_lookahead.py run.env run.sh score.env score_one.sh stop_at.sh stop_next_save.sh supervise.sh train_lookahead.py
+== the FLAGS check against run 1 (timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k)
+--forecast-block: 8k run (absent), new run 64: allowed
+--patch: 8k run 32, new run 16: allowed
+--run-name: 8k run timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k, new run timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k: allowed
+--width: 8k run 192, new run 256: allowed
+19 flags equal; PASS: the differences are only in --forecast-block, --patch, --run-name, --width

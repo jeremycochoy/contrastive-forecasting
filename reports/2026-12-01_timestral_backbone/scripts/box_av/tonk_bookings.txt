@@ -1,0 +1,7 @@
+machine cf-513av: did:key:z6MkHwqGohzsVWtS3vsUtXrrpLxN2BHs3Yx2vBA1KZKsTrr1 (asserted 2026-12-22 10:4x UTC, state setup)
+cf-513av GPU 0: did:key:z6MkF2K3CHzSWMpCj7HgfyEr1NrNVQvHeNwyJKjsXp28g71m (95,000 MiB, booked, the [F] trainer, then heads and scores)
+cf-513av GPU 1: did:key:z6Mk5PqMstSTVnkDNezi5NqTHqHtpk4fxWN8PMB2mqYi1qk6 (95,000 MiB, booked, the [F+Lrep] trainer, then heads and scores)
+cf-513av GPU 2: did:key:z6MkGqDVwgqfiXfsqydb1pBTr2Uea25cMa76tKUmBS9NDHDr (95,000 MiB, booked, GPU tests, then heads and scores)
+cf-513av GPU 3: did:key:z6MkHtHhYKNMh3yDmkiMPrRiGLQ3MRomDf9QnmQeA8yXgKi9 (95,000 MiB, booked, GPU tests, then heads and scores)
+2026-12-22T11:54:10Z Tonk: machine running; GPU 0 running ([F] trainer 149644), GPU 1 running ([F+Lrep] trainer 149753), GPU 2 and 3 running (the code tests of 1bf9dba2, then heads and scores)
+2026-12-22T12:06:58Z Tonk: GPU 3 = the [BN] trainer 180619 (blue + sphere, no representation pair), and [F] heads beside it when they fit

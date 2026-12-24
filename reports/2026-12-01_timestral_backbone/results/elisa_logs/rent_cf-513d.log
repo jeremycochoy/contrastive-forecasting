@@ -1,0 +1,12 @@
+18:40:41 try 1: offer 63331208
+
+Instance 63737005 ready
+  Hardware: 1x RTX 5090 · 31GB · 108.1 TFLOPS/GPU · Sweden, SE
+  SSH: ssh -p 11610 root@ssh5.vast.ai
+  Cost: $0.6956/h (on-demand)
+  Label: cf-513d
+
+Next:
+  vastrun-exec 63737005 "<command>"  - run a command
+  vastrun-destroy 63737005 cf-513d   - tear it down
+rent exit 0

@@ -1,0 +1,15 @@
+2026-12-16T09:36:54Z p2_head_v 10k: start: the head of the phase-2 10k save on cf-513v from the Hub
+2026-12-16T09:37:02Z p2_head_v 10k: the second Hub token is in /root/.cf513_hf_token2 on cf-513v (mode/owner: 600 root): same as the elisa file: yes
+2026-12-16T09:37:05Z p2_head_v 10k: 2026-12-16T09:37:45Z seed: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_10k: the pair on the box in /workspace/cf513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/checkpoints, each ETag = the S3 object
+2026-12-16T09:37:52Z p2_head_v 10k: the 10k pair on cf-513v: 301d956c279a76ccced6dd510f45d65f
+2026-12-16T09:37:56Z p2_head_v 10k: code_3c5e53e4 on cf-513v: the 8 code files and the index have the md5 of git 3c5e53e4
+2026-12-16T09:38:00Z p2_head_v 10k: run.env before: HF_TOKEN_FILE=/root/.cf513_hf_token
+2026-12-16T09:38:07Z p2_head_v 10k: run.env after: HF_TOKEN_FILE=${HF_TOKEN_FILE:-/root/.cf513_hf_token}
+2026-12-16T09:38:10Z p2_head_v 10k: run.env and score.env: --covariates --schedule linear --steps 15000|4|/workspace/cf513/code_3c5e53e4|/workspace/cf513/code_3c5e53e4|full 8192 1024|1|/workspace/gift-eval-data
+2026-12-16T09:38:14Z p2_head_v 10k: the GPU of cf-513v is free (2 MiB used)
+2026-12-16T09:38:18Z p2_head_v 10k: on cf-513v: 2026-12-16T09:38:21Z heads: start: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k, stops 10, at most 1 heads at one time on the box
+2026-12-16T09:38:18Z p2_head_v 10k: on cf-513v: 2026-12-16T09:38:41Z heads: 10k: save /workspace/cf513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/checkpoints/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_10k.pth
+2026-12-16T09:38:18Z p2_head_v 10k: on cf-513v: 2026-12-16T09:38:41Z heads: 10k: try 1: train_head.py --backbone /workspace/cf513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/checkpoints/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_10k.pth --head resblock --covariates --schedule linear --steps 15000
+2026-12-16T09:38:59Z p2_head_v 10k: the head trains: 15000 steps of 256 windows of 32768 values (save timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_10k); the head reads the Hub with the second token: yes
+2026-12-16T09:38:59Z p2_head_v 10k: the elisa puller of 10k started (log pull_p2_10k_cf-513v.log)
+2026-12-16T10:04:45Z p2_head_v 10k: stopped by the runner (the order of the orchestrator of about 10:04 UTC: the head ran 0.47 steps/s from the Hub; the 10k head moves to GPU 1 of cf-513aj)

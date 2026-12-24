@@ -1,0 +1,5 @@
+head,metric,noise,stop_k,stops
+new head,gm_mase,0.0186,100,50k 75k 100k 125k 150k 166k
+new head,gm_crps,0.0105,166,50k 75k 100k 125k 150k 166k
+attention head,gm_mase,0.0189,150,50k 75k 100k 125k 150k 166k
+attention head,gm_crps,0.0132,150,50k 75k 100k 125k 150k 166k

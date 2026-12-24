@@ -1,0 +1,6 @@
+The end of timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k (cf#513), in 2 parts
+
+Part 1: cf-513an GPU 0, steps 1 to 50,200 (the losses CSV). GPU 1 of the box failed at about 20:32 UTC; the trainer wrote its last line at 20:51:11 UTC and hung. Its last save: 50k (in S3). The median rate of its 251 log lines: 3.79 steps/s.
+Part 2: cf-513ap GPU 1, the resume from the 50k pair (resume_record.txt), steps 50,001 to 80,000; 2026-12-18T00:13:16Z supervise.sh: "the trainer ended with code 0". The median rate of its 150 log lines: 3.81 steps/s. The last loss: 31.49. stop_at.sh wrote the stop file after the 80k save (logs_box_cf-513ap/stop_at.log). Steps 50,001 to 50,200 of part 1 are lost (no save).
+The EMA ramp: ema_tau is 0.9999500006 at step 1, 0.9999750000 at step 40,000 (part 1) and 0.9999812506 at step 50,001, 1.0000000000 at step 80,000 (part 2); rep_w 0.0.
+S3: RUN END IN S3 timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k: the 80k pair and the 2 _final files (fast_end_copy.sh) (the _final files of the resume: <run>_r2_final*.pth). The logs: 8 files with ETag = md5 (part 2 under <run>/logs/, part 1 under <run>/logs/cf-513an/). Here: logs_box_cf-513an/, logs_box_cf-513ap/ and the 2 losses CSVs in gzip.

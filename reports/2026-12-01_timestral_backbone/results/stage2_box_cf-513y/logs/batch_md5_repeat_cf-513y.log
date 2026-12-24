@@ -1,0 +1,20 @@
+0 0b1c1f83d6398871194cc491f7f028f3
+1 12386ef9db65d7203dfb24fceacee99a
+2 5127eda338e0823400517d48132fd666
+3 8f7a4928fa2949b6ebfff63fe96019e3
+4 b2d353c62c7698ae0340d5d5a9a7dcca
+-- run 1
+0 0b1c1f83d6398871194cc491f7f028f3
+1 12386ef9db65d7203dfb24fceacee99a
+2 5127eda338e0823400517d48132fd666
+3 8f7a4928fa2949b6ebfff63fe96019e3
+4 b2d353c62c7698ae0340d5d5a9a7dcca
+-- run 2
+Model name:                              Intel(R) Core(TM) Ultra 9 285K
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_t
+  blas:
+    name: openblas64
+    openblas configuration: USE_64BITINT=1 DYNAMIC_ARCH=1 DYNAMIC_OLDER= NO_CBLAS=
+      NO_LAPACK= NO_LAPACKE= NO_AFFINITY=1 USE_OPENMP= HASWELL MAX_THREADS=2
+  lapack:
+    name: dep140213194937296

@@ -1,0 +1,3 @@
+2026-12-03T15:57:42Z supervise: start 1 of 20: resume from /workspace/cf513/timestral_w4096_align/checkpoints/timestral_w4096_align_30k.pth (step 30000)
+2026-12-03T22:20:01Z supervise: the trainer ended with code 143
+2026-12-03T22:20:01Z supervise: stop file, end

@@ -1,0 +1,11 @@
+2026-12-14T19:33:35Z /home/jupyter/cf_runs/cf-513/code_ba9779ad: commit ba9779adc49f7272dcbe3e27bea25ed3f081b792 (train_head.py --schedule: cosine, linear (D2Z) or constant after the warmup of t)
+sparse rule: /* !/experiments/, git status clean, no experiments/
+md5 of the tree (8450 files, no .git, no __pycache__): 56658fef0cc97121fb1b8e5d10a2ce42
+e743bdc07c2aadbead3343f39dd0a7e3  train.py
+ec41a0a66349b6984ea44e3bb3ffa01a  train_head.py
+dd685ee4ac4fbb910bceebb8b4cdfc30  score.py
+04f167a27fd239c8d18b99722bddd776  data.py
+de0c2372f1287f3edf2f4996e91dc110  model.py
+c79b14864ea5c2108ea22319702f4eef  loss.py
+b3ffb5f73c22f4c8e2e170a3a408b470  timestral_blocks.py
+74ea0d6b938bd24a2e568dbc348f0f69  gift_pretrain_index.json.gz

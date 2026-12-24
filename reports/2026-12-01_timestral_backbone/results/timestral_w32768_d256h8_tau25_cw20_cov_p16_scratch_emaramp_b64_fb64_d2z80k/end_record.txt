@@ -1,0 +1,9 @@
+The end of timestral_w32768_d256h8_tau25_cw20_cov_p16_scratch_emaramp_b64_fb64_d2z80k (cf#513) on cf-513ar, GPU 0
+
+The trainer started at 13:37:42 UTC and stopped at 14:01:15 UTC, at step 4,228 (the last row of the losses CSV), by the
+order of the user (about 13:5x UTC, through the orchestrator): blue and orange train with the latent sphere. The runner wrote
+the file stop and sent SIGTERM to the trainer (exit code 143, logs_box/supervise.log). The run with the sphere:
+timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k.
+The checkpoints: deleted by the order of the user (13:58 UTC): "we don't need the checkpoint of the wrong blue and wrong
+orange, it will use space for nothing". S3 held the 0k and 1k backbones, the box the 0k and 1k pairs, elisa no checkpoint
+(logs_box/deleted_checkpoints.txt). The losses CSV (gzip) and the logs stay here. This run has no head and no score.

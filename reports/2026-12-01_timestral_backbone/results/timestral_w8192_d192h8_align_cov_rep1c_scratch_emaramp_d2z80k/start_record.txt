@@ -1,0 +1,21 @@
+The start of timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k (cf#513) on cf-513aj, 2026-12-16
+
+The order of the user (about 11:35 UTC, through the orchestrator): "Ther eis no point scoring broken EMA. We have in
+  emergency to do the following runs again: EMA schedule on the new smaller model that is like timestram with timestral
+  mix no_rep term, 80k, D2Z, ema chedule. Then the same with l_rep wieght 1."
+The run: the flags of the width-192 run (timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k, run_folder/run.env_cf-513ah)
+  with --ema-schedule ramp in place of constant (L_rep weight 1 with a constant positive: --rep-weight 1 --rep-positive constant). The teacher momentum ramps linearly from 0.99995
+  (--ema-tau) to 1 at step 80,000 (train.py ema_tau_at). Window 8,192, batch 256 (212 real + 8 forked ARMA + 16 composite +
+  20 crossfade rows), seed 1, D2Z: learning rate 1e-3, warmup 10,000 steps, linear decay to 0 at step 80,000, width 192,
+  8 heads, 6,495,819 parameters. The stream reads the local copy /workspace/gift. run_folder/run.env has the full command.
+The code: /workspace/cf513/code_3c5e53e4 (its train.py = 384eda78 with the --init-from window change, not used here).
+The box: cf-513aj, GPU 1 (CUDA_VISIBLE_DEVICES=1 in the environment of the trainer, nvidia-smi of GPU 1 lists its PID).
+  The other GPU trains the other run with the EMA ramp. The heads and the scores run on cf-513ak and on the GPUs of
+  cf-513aj after the end of their trainers.
+The start: 11:34:10 UTC (supervise.sh: a new run). The log line of run.sh has "--rep-weight 1 --rep-positive constant" and "--ema-schedule ramp", the
+  model line has 6,495,819 parameters. The first batch: 179 target rows, 33 past covariate rows, 0 padding rows of the
+  212 GiftEvalPretrain rows. The losses CSV: ema_tau 0.9999500006 at step 1 and 0.9999505788 at step 926 (the ramp).
+The first steps (train_sampler.sh, first_steps.py, logs/first_steps/): 4.267 steps/s near step 300 (234 ms a step, steps 264 to 328, 15 s), 4.71 steps/s from step 129 to step 600. GPU use from step ~140 to step 600:
+  96.9 % in the mean (97 of 100 samples at 90 % or more): the data does not make a step wait. Peak GPU memory: 18,910 of 97,887 MiB. Later, in train.log: 4.89 to 4.92 steps/s (203 to 205 ms a step) at steps 3,600 to 4,000.
+The saves: each 5k. stop_at.sh ends the trainer after the 80k save. The elisa puller copies each save to S3, with the
+  optimizer files of the stops 10, 20, 40, 60 and 80 and of the newest save.

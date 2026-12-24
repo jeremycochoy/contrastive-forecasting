@@ -1,0 +1,6 @@
+ea630e719f0419f20112cfa75d541bd7  /workspace/copy_gift.sh
+
+[notice] A new release of pip is available: 24.0 -> 26.3.1
+[notice] To update, run: python3 -m pip install --upgrade pip
+2026-12-14T18:00:26Z copy: start: hf-xet 1.8.2,huggingface_hub 2.7.0 to /workspace/gift, revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874
+overlay         1.2T   29G  1.2T   3% /

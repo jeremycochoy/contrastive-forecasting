@@ -1,0 +1,6 @@
+2026-12-15T13:35:08Z phase2: start: wait for the phase-2 code, the 80k pair of timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k in S3 and the end of its trainer
+2026-12-15T13:35:08Z phase2: wait: the phase-2 code (run.env CODE 'code_PHASE2'), its MATCH log or setup_done_timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k
+2026-12-15T14:16Z (the crash of elisa, 14:16 to 19:06 UTC, stopped start_phase2.sh; the runner started phase 2 by hand at 19:35, below: recovery_1932)
+2026-12-15T19:35:43Z phase2: the init file ..._r4_80k.pth: md5 on the box 56565019fd2101e979838172cbec6630 = its S3 ETag (s3_80k.log)
+2026-12-15T19:36:06Z cf-513ah: started on the box: supervise, stop_at: 198639 198641
+2026-12-15T19:36:06Z cf-513ah: elisa puller started (log /home/jupyter/cf_runs/cf-513/logs/pull_timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k.log)

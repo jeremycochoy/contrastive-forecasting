@@ -1,0 +1,3 @@
+2026-12-06T18:04:48Z /home/jupyter/cf_runs/cf-513/code_f12494bc: commit f12494bc52828e8d764358be4575cc273e20f50b (--ema-schedule constant: the EMA momentum stays at --ema-tau at each step (#513))
+sparse rule: /* !/experiments/, git status clean, no experiments/
+md5 of the tree (6973 files, no .git, no __pycache__): e3705277fa16b1c99630a7ca29aafbac

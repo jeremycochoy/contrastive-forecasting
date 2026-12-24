@@ -1,0 +1,7 @@
+2026-12-15T12:00:37Z supervise: start 1 of 20: resume from /workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_15k.pth (step 15000)
+2026-12-15T12:01:03Z supervise: the trainer ended with code 1
+2026-12-15T12:02:04Z supervise: start 2 of 20: resume from /workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_15k.pth (step 15000)
+2026-12-15T12:02:14Z supervise: the trainer ended with code 1
+2026-12-15T12:03:15Z supervise: start 3 of 20: resume from /workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_15k.pth (step 15000)
+2026-12-15T15:41:01Z supervise: the trainer ended with code 0
+2026-12-15T15:42:01Z supervise: stop file, end

@@ -1,0 +1,9 @@
+2026-12-10T14:51:49Z the 10k pair loads on the box: timestral_w4096_align_cov_rep1c_10k.pth step 10000; trainer at [  10000] lo
+2026-12-10T14:52:23Z timestral_w4096_align_cov_rep1c: timestral_w4096_align_cov_rep1c_10k.pth: in S3, ETag d9ebcd00896cff23ec4550e17d92124c = the box file
+2026-12-10T14:52:38Z timestral_w4096_align_cov_rep1c: timestral_w4096_align_cov_rep1c_10k_optimizer.pth: in S3, ETag 308d5b0ec8646d502be2c3cc0da9dc23 = the box file
+2026-12-10T14:52:39Z timestral_w4096_align_cov_rep1c: timestral_w4096_align_cov_rep1c_10k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_align_cov_rep1c/ckpt/timestral_w4096_align_cov_rep1c_5k_optimizer.pth']
+timestral_w4096_align_cov_rep1c_10k.pth: 107,927,663 bytes, md5 d9ebcd00896cff23ec4550e17d92124c = ETag: True
+timestral_w4096_align_cov_rep1c_10k_optimizer.pth: 144,044,771 bytes, md5 308d5b0ec8646d502be2c3cc0da9dc23 = ETag: True 
+backbone: 186 tensors, 27,423,806 values, all finite: True; M.load_backbone: TimestralBackbone, query tokens True
+optimizer file: step 10000, real windows 2,040,000, synthetic rows 260,000, 117 parameter states, all finite: False 
+2026-12-10T14:52:56Z checks done: the runner stops the trainer now

@@ -1,0 +1,11 @@
+2026-12-04T07:26:06Z /home/jupyter/cf_runs/cf-513/code_fc028619: commit fc0286190adbb4c520d5548ef32cfc8de75d24a0 (The Timestral backbone report, with the window 4,096 runs to their 75k stop (#51)
+sparse rule: /* !/experiments/, git status clean, no experiments/
+md5 of the tree (6630 files, no .git, no __pycache__): 40371441123ca595fa26c9e9a13d656d
+6a512ae48e420686e5ad5c4ed32601e9  train.py
+3eeb818614d31c86b46fa7f6dfdfad9c  train_head.py
+89af5797e3cecc0ab72db29e65eb110a  score.py
+071391fcff3429ebe00b6de7b433e807  data.py
+314b052ec290d73f2a18214a263b7231  model.py
+9c80c4d652425c037d6c0769ac6b5db0  loss.py
+e6618a71d4bf7660393a36d7ed1c0c67  timestral_blocks.py
+74ea0d6b938bd24a2e568dbc348f0f69  gift_pretrain_index.json.gz

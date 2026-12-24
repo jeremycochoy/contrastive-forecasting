@@ -1,0 +1,11 @@
+0
+0
+2026-12-02T14:04:00Z SIGTERM to 69836 (bash score_loop.sh , /workspace/cf513/timestral_query_align)
+2026-12-02T14:04:00Z SIGTERM to 70104 (bash score_loop.sh , /workspace/cf513/timestral_query_tau03)
+2026-12-02T14:04:00Z SIGTERM to 47985 (bash follow_heads.sh , /workspace/cf513/timestral_query_tau03)
+69836 ended
+70104 ended
+47985 ended
+no job of a run on the box
+2026-12-02T14:04:14Z stop file /home/jupyter/cf_runs/cf-513/logs/stop_pull_timestral_query_align written (puller of timestral_query_align)
+2026-12-02T14:04:14Z stop file /home/jupyter/cf_runs/cf-513/logs/stop_pull_timestral_query_tau03 written (puller of timestral_query_tau03)

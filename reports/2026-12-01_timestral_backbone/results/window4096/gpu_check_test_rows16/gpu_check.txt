@@ -1,0 +1,17 @@
+2026-12-02T23:26:24Z GPU check: code /workspace/cf513/code_76227923, loss align, head save /workspace/cf513/gpu_check/smoke_w4096_align_2k.pth, Hub token: yes
+2026-12-02T23:26:24Z GPU: NVIDIA GeForce RTX 5090, 9151 MiB, 32607 MiB
+2026-12-02T23:26:24Z the processes on the GPU before the check:
+  131317 6192 MiB python3 /workspace/cf513/code_1080cb66/train.py --arch timestral --query-tokens --steps 166000 --run-name timestral_dhf8_align --resume /workspace/cf5
+  138947 2944 MiB python3 /workspace/cf513/code_1080cb66/train_head.py --backbone /workspace/cf513/timestral_dhf8_align/checkpoints/timestral_dhf8_align_r2_75k.pth --he
+2026-12-02T23:26:24Z head: train_head.py --batch-size 16, PID 141641
+2026-12-02T23:27:33Z head: [     5] loss=0.3014  lr=2e-06  0.08 steps/s  ETA 11.0h
+2026-12-02T23:27:33Z training step: window_memory.py --window 4096 --batch-sizes 16 --loss align --steps 2 --kernel fused
+2026-12-02T23:27:37Z training step: exit code 0; head still runs at its end: yes
+2026-12-02T23:27:37Z training step: {"window": 4096, "batch": 16, "loss": "align", "forecast_block": 32, "peak_reserved_mib": 2056.0, "peak_allocated_mib": 1939.91064453125, "steps_per_s": 6.293034125800031, "finite": true, "kernel": "fused"}
+2026-12-02T23:27:38Z head: last step [    50] loss=0.2528  lr=2.45e-05  15.40 steps/s  ETA 0.1h
+GPU total 32607 MiB
+training step, 16 rows of 4,096 values: peak of the process 2488 MiB (nvidia-smi, with the CUDA context); torch reserved 2056 MiB, allocated 1940 MiB; 6.293 steps/s next to the head; finite loss: True
+head step, 16 rows of 4,096 values: peak of the process 1318 MiB (nvidia-smi, with the CUDA context)
+sum of the 2 peaks: 3806 MiB of 32607 MiB (28801 MiB free)
+total GPU memory during the training step (all processes of the box): max 12988 MiB (8 samples)
+GPU CHECK: PASS

@@ -1,0 +1,6 @@
+2026-12-14 22:27:04 UTC: date -u of the orchestrator, just before the command vastrun-destroy 65642052 cf-513t
+Destroyed instance 65642052
+  Label:  cf-513t
+  GPU:    1× RTX 3090 Ti
+  Uptime: 33h 1m
+  Spent:  $9.28

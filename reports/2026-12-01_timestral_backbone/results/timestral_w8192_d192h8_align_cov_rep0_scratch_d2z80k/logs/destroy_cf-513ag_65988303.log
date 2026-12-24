@@ -1,0 +1,5 @@
+  Label:  cf-513ag
+  GPU:    1× RTX 5090
+  Uptime: 31m
+  Spent:  $0.60
+2026-12-15T09:47:47Z cf-513ag (vast 65988303): rented 09:16 UTC, preempted (actual loading, intended stopped), never ran, no data; destroyed by the runner on the order of the orchestrator (09:46 UTC)

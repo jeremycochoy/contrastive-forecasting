@@ -1,0 +1,23 @@
+0
+0
+2026-12-02T16:40:41Z SIGTERM to 4784 (bash follow_heads.sh , /workspace/cf513/timestral_dhf8_tau03)
+2026-12-02T16:40:41Z SIGTERM to 4806 (bash score_loop.sh , /workspace/cf513/timestral_dhf8_tau03)
+4784 ended
+4806 ended
+   4652 bash supervise.sh
+   4746 bash stop_at.sh
+[   3400] loss=50.9250  lr=0.00034  0.80 steps/s  step=1253ms  ETA 56.6h
+2026-12-02T16:55:53Z stop file of the cf-513b puller of timestral_dhf8_tau03 written (the run moves to cf-513c)
+2026-12-02T16:56:47Z timestral_dhf8_tau03: timestral_dhf8_tau03_5k.pth: in S3, ETag f076ba528b98262d8562e04b49b28bef = the box file
+2026-12-02T16:57:50Z timestral_dhf8_tau03: timestral_dhf8_tau03_5k_optimizer.pth: in S3, ETag 6b4e89cdc7099a8c0321b6f734dc6a47 = the box file
+2026-12-02T17:13:11Z stop file written: /workspace/cf513/timestral_dhf8_tau03/stop (supervise.sh starts no trainer)
+2026-12-02T17:13:11Z SIGTERM to the trainer 4730 (the run moves to cf-513c; it resumes from the 5k save)
+2026-12-02T17:13:12Z the trainer 4730 ended
+2026-12-02T17:13:11Z supervise: the trainer ended with code 143
+2026-12-02T17:13:11Z supervise: stop file, end
+2026-12-02T17:13:12Z stop_at.sh 4746 stopped
+no job of the run on the box
+[   8600] loss=49.3057  lr=0.00086  3.72 steps/s  step=269ms  ETA 11.8h
+8670
+2026-12-02T17:13:43Z stop file of the tau03 puller removed (the cf-513b puller ended at 17:04:39)
+2026-12-02T17:14:37Z timestral_dhf8_tau03: timestral_dhf8_tau03_5k: the pair on the box, each ETag = the S3 object; the run script resumes from it

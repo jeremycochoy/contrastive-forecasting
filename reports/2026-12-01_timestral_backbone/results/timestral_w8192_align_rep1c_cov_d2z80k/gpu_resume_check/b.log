@@ -1,0 +1,11 @@
+starts at step 0 from the weights of /workspace/cf513/init/timestral_w8192_align_rep1c_synth_r5_80k.pth
+rchk_b: 17,990,475 parameters, 200 steps of 206 real + 8 forked ARMA + 19 composite + 23 crossfade + 0 triplet rows of 8192 values, loss align
+first batch: 174 target rows, 32 past covariate rows, 0 padding rows of the 206 GiftEvalPretrain rows
+[     20] loss=61.4557  lr=0.0004  1.85 steps/s  step=539ms  ETA 0.0h
+[     40] loss=59.3084  lr=0.0008  2.35 steps/s  step=425ms  ETA 0.0h
+[     60] loss=58.0083  lr=0.000933  2.34 steps/s  step=428ms  ETA 0.0h
+[     80] loss=54.1825  lr=0.0008  2.31 steps/s  step=433ms  ETA 0.0h
+[    100] loss=55.1763  lr=0.000667  2.36 steps/s  step=424ms  ETA 0.0h
+  -> saved /workspace/rcheck/rchk_b_0k.pth
+[    120] loss=54.1406  lr=0.000533  2.32 steps/s  step=427ms  ETA 0.0h
+Terminated

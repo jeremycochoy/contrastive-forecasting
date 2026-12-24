@@ -1,0 +1,10 @@
+2026-12-02T18:44:57Z elisa box_train/timestral_dhf8_align: MAX_HEADS=1, follow_heads.sh md5 7a3d4f16c8240973548e948ad47be96d
+2026-12-02T18:44:57Z elisa box_train/timestral_dhf8_tau03: MAX_HEADS=1, follow_heads.sh md5 7a3d4f16c8240973548e948ad47be96d
+2026-12-02T18:45:11Z cf-513 /workspace/cf513/timestral_dhf8_align/run.env: md5 match, in place
+2026-12-02T18:45:25Z cf-513 /workspace/cf513/timestral_dhf8_align/follow_heads.sh: md5 match, in place
+2026-12-02T18:45:29Z old follower 79046 stopped (its 25k head continues)
+2026-12-02T18:45:29Z heads: start: timestral_dhf8_align, stops 10 25 50 75 100, at most 1 heads at one time on the box
+2026-12-02T18:45:29Z heads: 10k: done before
+2026-12-02T18:45:49Z heads: 25k: save /workspace/cf513/timestral_dhf8_align/checkpoints/timestral_dhf8_align_25k.pth
+2026-12-02T18:45:49Z heads: 25k: 1 heads train on the box: wait
+followers: 86085 86089 129477 , heads: 1

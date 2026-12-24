@@ -1,0 +1,33 @@
+2026-12-03T13:02:32Z cold check: code /workspace/cf513/code_0ea3a758, loss contrastive, resume /workspace/cf513/timestral_w4096_tau03/checkpoints/timestral_w4096_tau03_20k.pth, 16 rows, 6 steps, batch md5 a5d5b0315f2912ac6639874f3fe3d1d5
+2026-12-03T13:02:32Z GPU before: 20152 MiB, 32607 MiB; processes: 75100, 20142 MiB
+code /workspace/cf513/code_0ea3a758, NVIDIA GeForce RTX 5090, torch 2.9.1+cu130; flags --arch timestral --query-tokens --window 4096 --loss contrastive --batch-size 16 --steps 20006 --save-every 1000000 --save-at  --log-every 1 --save-dir /workspace/cf513/switch/cold_check_timestral_w4096_tau03/saves --run-name cold --resume /workspace/cf513/timestral_w4096_tau03/checkpoints/timestral_w4096_tau03_20k.pth; kernels fused, compile True, dropout 0.0
+resumed /workspace/cf513/timestral_w4096_tau03/checkpoints/timestral_w4096_tau03_20k.pth at step 20000
+cold: 17,990,475 parameters, 20006 steps of 12 real + 0 forked ARMA + 2 composite + 2 crossfade + 0 triplet rows of 4096 values, loss contrastive
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+[  20001] loss=31.6138  lr=0.001  0.03 steps/s  step=35013ms  ETA 0.0h
+[  20002] loss=31.6484  lr=0.001  19.33 steps/s  step=52ms  ETA 0.0h
+[  20003] loss=32.5347  lr=0.001  19.95 steps/s  step=50ms  ETA 0.0h
+[  20004] loss=32.3135  lr=0.001  19.62 steps/s  step=51ms  ETA 0.0h
+[  20005] loss=32.4714  lr=0.001  19.12 steps/s  step=52ms  ETA 0.0h
+[  20006] loss=32.3586  lr=0.001  19.37 steps/s  step=52ms  ETA 0.0h
+  -> saved /workspace/cf513/switch/cold_check_timestral_w4096_tau03/saves/cold_final.pth
+step 20001: loss 31.614 (35.01 s; mixup_applied 1, ema_tau 1, l_joint 6.7768, sigreg_e 3.3412, sigreg_h 1.1656)
+step 20002: loss 31.648 (0.05 s; mixup_applied 1, ema_tau 1, l_joint 6.7499, sigreg_e 3.6504, sigreg_h 0.99847)
+step 20003: loss 32.535 (0.05 s; mixup_applied 0, ema_tau 1, l_joint 7.1161, sigreg_e 3.3393, sigreg_h 0.73101)
+step 20004: loss 32.313 (0.05 s; mixup_applied 0, ema_tau 1, l_joint 7.1212, sigreg_e 3.2877, sigreg_h 0.54094)
+step 20005: loss 32.471 (0.05 s; mixup_applied 0, ema_tau 1, l_joint 7.1105, sigreg_e 3.5058, sigreg_h 0.52365)
+step 20006: loss 32.359 (0.15 s; mixup_applied 0, ema_tau 1, l_joint 7.1277, sigreg_e 3.3117, sigreg_h 0.53596)
+start to the end of the last step: 37.4 s; peak torch reserved 1154 MiB, allocated 1067 MiB
+COLD CHECK: PASS
+2026-12-03T13:03:12Z exit code 0; peak of the process (nvidia-smi, with the CUDA context): {"root_pid": 119028, "gpu": 0, "peak_mib": 1760, "mean_mib": 1484, "samples": 77, "samples_with_memory": 74, "seconds": 40.4}

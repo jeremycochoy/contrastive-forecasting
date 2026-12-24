@@ -1,0 +1,80 @@
+The resume of timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (cf#513) on cf-513ar, 2026-12-21
+
+The order: the user (2026-12-21, about 15:4x UTC, through the orchestrator): no contrastive training on elisa. The 
+  orchestrator: if 2 processes can share GPU 0 of cf-513ar (its compute mode is Default), resume S64 from its 20k pair 
+  on GPU 0 beside blue with the sphere (the peaks 23,836 + about 4,600 MiB stay under 31 GB), with its FLAGS, --resume 
+  <the 20k save> and --data-root /workspace/gift, to 80k; check_resume first; its heads stay on cf-513at. Runner 2 
+  stopped the elisa trainer (RTX 4090, the Hub stream) right after its 20k save (its last CSV step 20,200: the steps 
+  20,001 to 20,200 run again on the box).
+The run: the FLAGS of the elisa run (elisa_train/<run>/run.env) with --data-root /workspace/gift (make_run_s64_ar.sh):
+  --arch timestral --query-tokens --rep-weight 0 --ema-schedule ramp --window 32768 --batch-size 64 --covariates 
+  --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 
+  1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 64 --heads 4 --encoder-layers 3 
+  --forecaster-layers 3 --patch 16 --forecast-block 64 --late-queries off --latent-sphere true --run-name 
+  timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k
+  the FLAGS check: the box FLAGS against the elisa run (/home/jupyter/cf_runs/cf-513/elisa_train/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/run.env)
+    --data-root: ref run (absent), new run /workspace/gift: allowed
+    25 flags equal; PASS: the differences are only in --data-root, --run-name
+  the code: the box snapshot code_f2c21236 against the elisa snapshot of the run (elisa_code/code_f2c21236), each file but caches
+    Only in /home/jupyter/cf_runs/cf-513/elisa_code/code_f2c21236: .git
+    Only in /home/jupyter/cf_runs/cf-513/elisa_code/code_f2c21236: paper
+    the files differ (above)
+  supervise.sh adds --resume <the newest whole save> (run.sh): the 20k pair. The resumed trainer writes <run>_r2_* (train.py
+  run_name), next to the elisa files of 20k.
+The 20k pair (copy_saves_ar.sh: from elisa to the box, the md5 of each file = the md5 of the S3 record of runner 2):
+  timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_20k.pth (2287984 bytes) on the box, md5 a6b524689aba588cc0f636e035ad259a = the S3 record
+  timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_20k_optimizer.pth (3046899 bytes) on the box, md5 a4984c21cc63d98569a55e784785d6d6 = the S3 record
+check_resume (check_resume_ar.py on the CPU of the box, before the start):
+  save /workspace/cf513/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_20k.pth: step 20000, real rows 1060000, synthetic rows 120000, init_from None
+    schedule: the save linear, the command linear
+    steps: the save 80000, the command 80000
+    lr: the save 0.001, the command 0.001
+    warmup: the save 10000, the command 10000
+  check_resume: the save is accepted
+  the model of the command loads the weights of the save (strict, 557,579 parameters), and its AdamW loads the optimizer state (61 states)
+  the new stream position (seed_position): 1,060,000 real windows read before; data root /workspace/gift
+  PASS
+The data: the local copy /workspace/gift of GiftEvalPretrain at the revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874, the
+  revision of the Hub stream of the elisa part (check_local_copy.py --sha256 PASS; the first 3 batches of the head stream of
+  the local copy have the md5 of the Hub stream). A resume starts a new stream position (train.py seed_position: the real
+  windows that the run read before). Thus the chunk order changes from 20k. The data mix and the flags stay the same.
+The allocator: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True for the trainer only (as the elisa trainer). The heads and
+  the scores: cf-513at.
+The code: /workspace/cf513/code_f2c21236 on the box, the files of the elisa snapshot of the run (elisa_code/code_f2c21236) but
+  .git and paper/ (make_run_s64_ar.log). At 16:06 UTC paper/ of git f2c21236 came in (score.py reads it, the trainer does not), and
+  .pytest_cache went: tree md5 867b110165b564c0f8679e4cef118c78, the snapshot of the orchestrator (logs/code_f2c21236_cf-513ar.log).
+The box: cf-513ar (vast 67124392, 4x RTX 5090, 32,607 MiB each, Bulgaria), GPU 0 beside the trainer of blue with the sphere
+  (CUDA_VISIBLE_DEVICES=0 in the environment of the trainer, nvidia-smi of GPU 0 lists its PID). See results/boxes_2026-12-21/box_record.txt.
+The first lines of train.log:
+  2026-12-21T16:05:02Z run.sh: python3 /workspace/cf513/code_f2c21236/train.py --arch timestral --query-tokens --rep-weight 0 --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --cr
+  timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_r2: 369,611 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align
+  resumed /workspace/cf513/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_20k.pth at step 20000
+  2026-12-21T16:05:02Z supervise: start 1 of 20: resume from /workspace/cf513/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaram
+The first steps of the resume (train_sampler.sh, first_steps.py; GPU 0 holds both trainers, thus the GPU use and the peak count both):
+  rate near step 300: 7.000 steps/s, 143 ms a step (steps 270 to 340 of the CSV, 10 s)
+  rate from step 139 to step 600: 8.382 steps/s
+  GPU use from step 139 to step 600: mean 100.0 %, 55 of 55 samples at 90 % or more, lowest 100 %
+  CPU use of the trainer process from step 139 to step 600: mean 215 % of one CPU
+  peak GPU memory to step 340: 28544 of 32607 MiB; to step 940: 28544 MiB
+  the GPU use and the peak above count GPU 0 with both trainers (blue with the sphere and S64)
+  the memory of the S64 process (nvidia-smi of PID 181439): 4702 MiB
+  blue with the sphere before the start of S64: [ 21200] loss=262.6938 lr=0.00084 3.11 steps/s step=321ms ETA 5.2h|[ 21400] loss=269.5563 lr=0.000837 3.13 steps/s step=320ms ETA 5.2h|[ 21600] loss=262.0797 lr=0.000834 3.10 steps/s step=323ms ETA 5.2h
+The rate of blue with the sphere while S64 runs (its log lines):
+  [ 21800] loss=277.0151 lr=0.000831 2.35 steps/s step=425ms ETA 6.9h
+  [ 22000] loss=271.7318 lr=0.000829 1.40 steps/s step=715ms ETA 11.5h
+  [ 22200] loss=261.1679 lr=0.000826 1.39 steps/s step=718ms ETA 11.5h
+  [ 22400] loss=274.4042 lr=0.000823 1.42 steps/s step=706ms ETA 11.3h
+  [ 22600] loss=276.0442 lr=0.00082 1.41 steps/s step=708ms ETA 11.3h
+  [ 22800] loss=216.9642 lr=0.000817 1.42 steps/s step=704ms ETA 11.2h
+  S64:
+  [ 26800] loss=30.6194 lr=0.00076 8.87 steps/s step=113ms ETA 1.7h
+  [ 27000] loss=27.6080 lr=0.000757 8.89 steps/s step=112ms ETA 1.7h
+The continuity at the resume (the elisa losses CSV, the box losses CSV <run>_r2_losses.csv from 20,001):
+  the last elisa step 20,000, the first box step 20,001; ema_tau 0.999962500000 then 0.999962500625; rep_w 0.0 then 0.0
+  the mean loss: 31.783 (elisa, steps 19,001 to 20,000), 31.386 (box, steps 20,001 to 20,700)
+The 25k check (first_save_check.py on the first save of the resume: each AdamW state finite, forecast_query not 0):
+  save of step 25000: AdamW states not finite: none of 61
+  forecast_query (transformer.forecast_query): L2 norm 3.038e-01 (0 at init), its largest exp_avg_sq 1.495e+02
+  PASS
+The saves: each 5k. stop_at.sh ends the trainer after the 80k save. The elisa puller copies each save to S3, with the
+  optimizer files of the stops 40, 60 and 80 and of the newest save (the saves to 20k are in S3 from elisa).

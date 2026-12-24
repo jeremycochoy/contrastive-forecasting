@@ -1,0 +1,68 @@
+2026-12-21T14:03:50Z s3_loop (S64S): start, a pass each 300 s, stop file /home/jupyter/cf_runs/cf-513/w32k_small/STOP_S3_S64S
+2026-12-21T14:03:50Z s3_loop (S64S): pass
+pass: 0 sent, 0 failed, 0 whole saves on elisa, newest None, 0 ckpt objects in S3
+2026-12-21T14:08:51Z s3_loop (S64S): pass
+sent manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_0k.pth (2287881 bytes, ETag = MD5 172e6c092ebf9fd84a86191177c55b64)
+sent manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_0k_optimizer.pth (3046708 bytes, ETag = MD5 dde3363ede7e057a4f9a62141f2b2fdd)
+pass: 2 sent, 0 failed, 1 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_0k.pth, 2 ckpt objects in S3
+2026-12-21T14:13:55Z s3_loop (S64S): pass
+sent manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_1k.pth (2287881 bytes, ETag = MD5 41fccd6603685796247885f9e7574300)
+sent manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_1k_optimizer.pth (3046708 bytes, ETag = MD5 e0e70d24a3f5001b98646cb8e75563b3)
+deleted manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_0k_optimizer.pth (not a stop, not the newest save)
+pass: 2 sent, 0 failed, 2 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_1k.pth, 3 ckpt objects in S3
+2026-12-21T14:18:59Z s3_loop (S64S): pass
+pass: 0 sent, 0 failed, 2 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_1k.pth, 3 ckpt objects in S3
+2026-12-21T14:24:00Z s3_loop (S64S): pass
+pass: 0 sent, 0 failed, 2 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_1k.pth, 3 ckpt objects in S3
+2026-12-21T14:29:01Z s3_loop (S64S): pass
+pass: 0 sent, 0 failed, 2 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_1k.pth, 3 ckpt objects in S3
+2026-12-21T14:34:02Z s3_loop (S64S): pass
+sent manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_5k.pth (2287881 bytes, ETag = MD5 6df21a778d644c353fe2632bd6f8fc72)
+sent manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_5k_optimizer.pth (3046708 bytes, ETag = MD5 a6339270132229b8b777f85b1be9ec58)
+deleted manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_1k_optimizer.pth (not a stop, not the newest save)
+pass: 2 sent, 0 failed, 3 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_5k.pth, 4 ckpt objects in S3
+2026-12-21T14:39:07Z s3_loop (S64S): pass
+pass: 0 sent, 0 failed, 3 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_5k.pth, 4 ckpt objects in S3
+2026-12-21T14:44:09Z s3_loop (S64S): pass
+pass: 0 sent, 0 failed, 3 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_5k.pth, 4 ckpt objects in S3
+2026-12-21T14:49:10Z s3_loop (S64S): pass
+pass: 0 sent, 0 failed, 3 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_5k.pth, 4 ckpt objects in S3
+2026-12-21T14:54:11Z s3_loop (S64S): pass
+pass: 0 sent, 0 failed, 3 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_5k.pth, 4 ckpt objects in S3
+2026-12-21T14:59:13Z s3_loop (S64S): pass
+pass: 0 sent, 0 failed, 3 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_5k.pth, 4 ckpt objects in S3
+2026-12-21T15:04:14Z s3_loop (S64S): pass
+sent manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_10k.pth (2287984 bytes, ETag = MD5 fe3cac69f6bc6a0c0afd8663d8ba35e0)
+sent manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_10k_optimizer.pth (3046899 bytes, ETag = MD5 650e0d8cebcdccf83ce92e45089615b5)
+deleted manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_5k_optimizer.pth (not a stop, not the newest save)
+pass: 2 sent, 0 failed, 4 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_10k.pth, 5 ckpt objects in S3
+2026-12-21T15:09:18Z s3_loop (S64S): pass
+pass: 0 sent, 0 failed, 4 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_10k.pth, 5 ckpt objects in S3
+2026-12-21T15:14:19Z s3_loop (S64S): pass
+pass: 0 sent, 0 failed, 4 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_10k.pth, 5 ckpt objects in S3
+2026-12-21T15:19:20Z s3_loop (S64S): pass
+pass: 0 sent, 0 failed, 4 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_10k.pth, 5 ckpt objects in S3
+2026-12-21T15:24:21Z s3_loop (S64S): pass
+pass: 0 sent, 0 failed, 4 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_10k.pth, 5 ckpt objects in S3
+2026-12-21T15:29:22Z s3_loop (S64S): pass
+sent manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_15k.pth (2287984 bytes, ETag = MD5 33910fb550f43b7949f5136ba8f118d9)
+sent manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_15k_optimizer.pth (3046899 bytes, ETag = MD5 59b2b67a0eec9be340ffca590c94105f)
+pass: 2 sent, 0 failed, 5 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_15k.pth, 7 ckpt objects in S3
+2026-12-21T15:34:26Z s3_loop (S64S): pass
+pass: 0 sent, 0 failed, 5 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_15k.pth, 7 ckpt objects in S3
+2026-12-21T15:39:28Z s3_loop (S64S): pass
+pass: 0 sent, 0 failed, 5 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_15k.pth, 7 ckpt objects in S3
+2026-12-21T15:44:29Z s3_loop (S64S): pass
+pass: 0 sent, 0 failed, 5 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_15k.pth, 7 ckpt objects in S3
+2026-12-21T15:49:30Z s3_loop (S64S): pass
+pass: 0 sent, 0 failed, 5 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_15k.pth, 7 ckpt objects in S3
+2026-12-21T15:54:31Z s3_loop (S64S): pass
+pass: 0 sent, 0 failed, 5 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_15k.pth, 7 ckpt objects in S3
+2026-12-21T15:59:32Z s3_loop (S64S): pass
+sent manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_20k.pth (2287984 bytes, ETag = MD5 a6b524689aba588cc0f636e035ad259a)
+sent manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_20k_optimizer.pth (3046899 bytes, ETag = MD5 a4984c21cc63d98569a55e784785d6d6)
+deleted manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_15k_optimizer.pth (not a stop, not the newest save)
+pass: 2 sent, 0 failed, 6 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_20k.pth, 8 ckpt objects in S3
+Terminated
+2026-12-21T15:59:55Z s3_loop (S64S): end
+2026-12-21T15:59:57Z s3_loop (S64S): stopped by runner 2 (STOP_S3_S64S): the 20k pair is in S3 (logs/pair_in_s3_S64S_20k.txt); no more training on elisa

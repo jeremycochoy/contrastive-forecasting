@@ -1,0 +1,7 @@
+Config                                            MASE  SN_MASE   Relative
+bizitobs_l2c/H/long                             1.1893   1.4261     0.8340
+ett1/D/short                                    2.2896   1.7784     1.2875
+GM-MASE (2 configs): 1.0362
+GM-CRPS (2 configs): 0.7498
+short (1 configs): GM-MASE 1.2875, GM-CRPS 0.9060
+long (1 configs): GM-MASE 0.8340, GM-CRPS 0.6205

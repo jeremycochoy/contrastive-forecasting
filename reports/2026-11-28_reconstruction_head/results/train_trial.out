@@ -1,0 +1,7 @@
+15 jobs -> cf_runs/cf-486/trial/logs/train.jsonl
+[11-28 20:14:08] [cf-486] train train: 15 heads, 30000 steps, cuda 0, code cf_runs/cf-486/code_29a4a81f_notoken -> cf_runs/cf-486/trial/logs/train.log
+[11-28 23:10:26] [cf-486] train train: rc=0
+1 jobs -> cf_runs/cf-486/trial/logs/probe.jsonl
+[11-28 23:10:26] [cf-486] train probe: 1 heads, 500 steps, cuda 0, code cf_runs/cf-486/code_29a4a81f_notoken -> cf_runs/cf-486/trial/logs/probe.log
+[11-28 23:12:16] [cf-486] train probe: rc=0
+[11-28 23:12:16] [cf-486] TRAIN_END rc=0

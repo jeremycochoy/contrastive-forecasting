@@ -1,0 +1,8 @@
+2026-12-14T19:24:22Z cf-513aa: the Hub gate passes: network interfaces 85.3 MB/s
+2026-12-14T19:24:26Z cf-513aa: the copy of GiftEvalPretrain started
+2026-12-14T19:40:44Z cf-513aa: setup_box.sh done for both runs (code and run folders with their md5)
+2026-12-14T19:40:44Z cf-513aa: timestral_w8192_align_rep1c_cov_d2z80k run.env: HEAD_FLAGS="--covariates --data-root /workspace/gift" HEAD_LOOKAHEAD=
+2026-12-14T19:40:45Z cf-513aa: timestral_w8192_align_cov_rep0_d2z80k run.env: HEAD_FLAGS="--covariates --data-root /workspace/gift" HEAD_LOOKAHEAD=
+2026-12-14T20:22:40Z cf-513aa: copy: 2026-12-14T20:22:22Z copy: end: rc 0, 925 GB in 57 min, 197 MB/s in the mean
+2026-12-14T20:25:21Z cf-513aa: the check of the copy: PASS
+2026-12-14T20:25:23Z cf-513aa: READY: the head stream of the local copy = the Hub stream (3 batches)

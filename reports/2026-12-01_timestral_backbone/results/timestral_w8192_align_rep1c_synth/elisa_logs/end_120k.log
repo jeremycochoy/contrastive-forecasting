@@ -1,0 +1,18 @@
+2026-12-13T18:31:12Z end 120k: the trainer stopped before this script
+2026-12-13T18:31:17Z end 120k: the trainer stopped: 2026-12-13T16:24:08Z stop_at: timestral_w8192_align_rep1c_synth_r6_120k.pth and its optimizer file load (step 120000): stop file written, SIGTERM to the trainer 469
+2026-12-13T18:31:19Z end 120k: no score runs on the box
+timestral_w8192_align_rep1c_synth_r6_120k.pth: 107,928,779 bytes, md5 33bcbd447de0a4c96896795d66ecd5a1 = ETag: True
+timestral_w8192_align_rep1c_synth_r6_120k_optimizer.pth: 144,048,519 bytes, md5 aa7ac6bb55de29ae84ee81247c284297 = ETag: True 
+backbone: 186 tensors, 27,423,806 values, all finite: True; M.load_backbone: TimestralBackbone, query tokens True
+optimizer file: step 120000, real windows 0, synthetic rows 15,600,000, 117 parameter states, all finite: True 
+2026-12-13T18:31:43Z end 120k: losses CSV pulled
+2026-12-13T18:31:46Z end 120k: box logs pulled
+2026-12-13T18:31:50Z end 120k: puller stopped by PID 3522859
+2026-12-13T18:31:52Z runner: bash score_loop.sh (PID 6786) stopped (the run ended at its 120k save)
+left: 0 python and loop processes; GPU 2 MiB, 0 %
+2026-12-13T18:31:54Z S3 complete check of timestral_w8192_align_rep1c_synth after its end at the 120k save
+timestral_w8192_align_rep1c_synth: S3 = the box for 36 of 36 files: 26 backbones (timestral_w8192_align_rep1c_synth_0k.pth to timestral_w8192_align_rep1c_synth_r6_120k.pth), the optimizer files ['timestral_w8192_align_rep1c_synth_10k_optimizer.pth', 'timestral_w8192_align_rep1c_synth_r2_25k_optimizer.pth', 'timestral_w8192_align_rep1c_synth_r3_50k_optimizer.pth', 'timestral_w8192_align_rep1c_synth_r4_75k_optimizer.pth', 'timestral_w8192_align_rep1c_synth_r6_120k_optimizer.pth'], 5 head finals (the elisa copies: same md5)
+timestral_w8192_align_rep1c_synth: not in S3 by design, optimizer files of the other saves: 21
+timestral_w8192_align_rep1c_synth: not in S3 by design, head files before the final (and head optimizer files): 65
+timestral_w8192_align_rep1c_synth: COMPLETE
+rc 0

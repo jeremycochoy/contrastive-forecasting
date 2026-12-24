@@ -1,0 +1,9 @@
+2026-12-04T07:37:36Z heads: start: timestral_w4096_tau03_sigrege01, stops 10 25 50 75 100 125 150 166, at most 1 heads at one time on the box
+2026-12-04T08:42:27Z heads: 10k: save /workspace/cf513/timestral_w4096_tau03_sigrege01/checkpoints/timestral_w4096_tau03_sigrege01_10k.pth
+2026-12-04T08:42:27Z heads: 10k: try 1: train_head.py --backbone /workspace/cf513/timestral_w4096_tau03_sigrege01/checkpoints/timestral_w4096_tau03_sigrege01_10k.pth --head resblock
+2026-12-04T11:22:35Z heads: 10k: try 1: exit code 0
+2026-12-04T11:22:35Z heads: 10k: head done: /workspace/cf513/timestral_w4096_tau03_sigrege01/heads/checkpoints/timestral_w4096_tau03_sigrege01_10k_resblock_final.pth
+2026-12-04T11:42:18Z heads: 25k: save /workspace/cf513/timestral_w4096_tau03_sigrege01/checkpoints/timestral_w4096_tau03_sigrege01_25k.pth
+2026-12-04T11:42:18Z heads: 25k: try 1: train_head.py --backbone /workspace/cf513/timestral_w4096_tau03_sigrege01/checkpoints/timestral_w4096_tau03_sigrege01_25k.pth --head resblock
+2026-12-04T13:58:32Z heads: 25k: try 1: exit code 0
+2026-12-04T13:58:32Z heads: 25k: head done: /workspace/cf513/timestral_w4096_tau03_sigrege01/heads/checkpoints/timestral_w4096_tau03_sigrege01_25k_resblock_final.pth

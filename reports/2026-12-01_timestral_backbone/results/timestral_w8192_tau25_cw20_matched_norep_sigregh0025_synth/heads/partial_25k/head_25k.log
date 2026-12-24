@@ -1,0 +1,17 @@
+head_lookahead: 4 chunks in flight for each large family, 32 read threads
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k_resblock: resblock head, 6,699,872 parameters, 30000 steps of 256 windows of 8192 values
+[   500] loss=0.1989  lr=0.000249  1.84 steps/s  ETA 4.5h
+[  1000] loss=0.1987  lr=0.0005  2.45 steps/s  ETA 3.3h
+[  1500] loss=0.1949  lr=0.0005  2.43 steps/s  ETA 3.3h
+[  2000] loss=0.1968  lr=0.000499  2.43 steps/s  ETA 3.2h
+[  2500] loss=0.1970  lr=0.000497  1.99 steps/s  ETA 3.8h
+[  3000] loss=0.1899  lr=0.000495  2.48 steps/s  ETA 3.0h
+[  3500] loss=0.1867  lr=0.000492  2.44 steps/s  ETA 3.0h
+[  4000] loss=0.1950  lr=0.000488  2.33 steps/s  ETA 3.1h
+[  4500] loss=0.1986  lr=0.000484  2.33 steps/s  ETA 3.0h
+[  5000] loss=0.1931  lr=0.000479  0.90 steps/s  ETA 7.7h
+  -> saved checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k_resblock_5k.pth
+[  5500] loss=0.1993  lr=0.000474  0.90 steps/s  ETA 7.6h
+[  6000] loss=0.1846  lr=0.000468  0.87 steps/s  ETA 7.6h
+[  6500] loss=0.1877  lr=0.000461  0.88 steps/s  ETA 7.4h
+[  7000] loss=0.1924  lr=0.000454  0.93 steps/s  ETA 6.9h

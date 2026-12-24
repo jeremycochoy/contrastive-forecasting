@@ -1,0 +1,6 @@
+2026-12-15 02:21:19 UTC: date -u of the orchestrator, just before the command vastrun-destroy 65884789 cf-513ad --force (a box of rent_disk.sh with no kit marker; id, label and GPU checked against box_record.txt)
+Destroyed instance 65884789
+  Label:  cf-513ad
+  GPU:    1× RTX 5090
+  Uptime: 6h 53m
+  Spent:  $6.19

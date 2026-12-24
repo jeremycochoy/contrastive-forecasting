@@ -1,0 +1,57 @@
+{
+ "what": "GIFT-Eval scores of the 5 models at step 80k (the released model: its published weights), univariate protocol, 97 configurations. GM-MASE and GM-CRPS: geometric means of MASE and CRPS, each divided by the value of the seasonal naive. These files exist outside this PR: no new scoring.",
+ "protocol": {
+  "our models": "score.py of cf, the resblock head of the 80k stop on the frozen backbone, Timestral decode",
+  "Timestral models": "score.py of timestral-reproduction: the quantiles of the model itself"
+ },
+ "context_8192": {
+  "L_align": {
+   "gm_mase": 0.7915,
+   "gm_crps": 0.5512,
+   "source": "/home/jupyter/cf_runs/cf-513/timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/eval/80k/ts_c8192_e2c14843/gift_eval_results/summary.txt"
+  },
+  "L_align + L_rep": {
+   "gm_mase": 0.7805,
+   "gm_crps": 0.54,
+   "source": "/home/jupyter/cf_runs/cf-513/timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k/eval/80k/ts_c8192_e2c14843/gift_eval_results/summary.txt"
+  },
+  "L_align + L_rep 8+8": {
+   "gm_mase": 0.8111,
+   "gm_crps": 0.5547,
+   "source": "/home/jupyter/cf_runs/cf-513/timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k/eval/80k/ts_c8192_8090b8a0/gift_eval_results/summary.txt"
+  },
+  "Timestral, our run": {
+   "gm_mase": 0.7722490338708662,
+   "gm_crps": 0.5310096657668701,
+   "source": "/home/jupyter/rnd_runs/timestral-reproduction-25/score_runs_box/moirai_cov8h_d2z_32k_conv3_flip-step80000/summary.csv"
+  },
+  "Timestral-5M, released": {
+   "gm_mase": 0.7145960195655712,
+   "gm_crps": 0.48643406538404876,
+   "source": "timestral-reproduction origin/master reports/2026-11-28_timestral_5m_gift_only/results/scores/released-5m-univariate-ctx8192/summary.csv"
+  }
+ },
+ "context_32768": {
+  "L_align": {
+   "gm_mase": 0.7849,
+   "gm_crps": 0.5464,
+   "source": "/home/jupyter/cf_runs/cf-513/timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/eval/80k/ts_e2c14843/gift_eval_results/summary.txt"
+  },
+  "L_align + L_rep": {
+   "gm_mase": 0.7747,
+   "gm_crps": 0.5361,
+   "source": "/home/jupyter/cf_runs/cf-513/timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k/eval/80k/ts_e2c14843/gift_eval_results/summary.txt"
+  },
+  "L_align + L_rep 8+8": {
+   "gm_mase": 0.8025,
+   "gm_crps": 0.5479,
+   "source": "/home/jupyter/cf_runs/cf-513/timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k/eval/80k/ts_8090b8a0/gift_eval_results/summary.txt"
+  },
+  "Timestral, our run": {
+   "gm_mase": 0.763444221886004,
+   "gm_crps": 0.5257458031146003,
+   "source": "/home/jupyter/rnd_runs/timestral-reproduction-25/score_runs_box/moirai_cov8h_d2z_32k_conv3_flip-step80000-ctx32768/summary.csv"
+  }
+ },
+ "note": "The released model has no score at a context of 32,768 values. The scores of L_align + L_rep 8+8 come from the scoring code 8090b8a0, the other 2 of our models from e2c14843."
+}

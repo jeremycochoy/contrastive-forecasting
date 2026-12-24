@@ -1,0 +1,4 @@
+2026-12-10T00:12:49Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_final.pth: in S3, ETag fa7742c35d1bf733571bf8a694df3ad2 = the box file
+2026-12-10T00:12:49Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_final.pth: in S3 at manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched/ckpt/timestral_w4096_tau25_cw20_matched_final.pth, size 107928593, ETag fa7742c35d1bf733571bf8a694df3ad2
+2026-12-10T00:13:03Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_final_optimizer.pth: in S3, ETag f73239a7ec158a63ba0ba51d225d63da = the box file
+2026-12-10T00:13:03Z timestral_w4096_tau25_cw20_matched: timestral_w4096_tau25_cw20_matched_final_optimizer.pth: in S3 at manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched/ckpt/timestral_w4096_tau25_cw20_matched_final_optimizer.pth, size 144046561, ETag f73239a7ec158a63ba0ba51d225d63da

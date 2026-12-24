@@ -1,0 +1,9 @@
+2026-12-22T18:55:11Z final cf-513aw: our score loops and head followers left: 0
+2026-12-22T18:55:12Z final cf-513aw: == timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: the saves of the stops 10 20 40 60 80
+timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: COMPLETE
+2026-12-22T18:55:39Z final cf-513aw: == timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: the saves of the stops 10 20 40 60 80
+timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: COMPLETE
+2026-12-22T18:56:11Z final cf-513aw: pull of /workspace/cf513: 161 files
+2026-12-22T18:56:12Z final cf-513aw: pull of /workspace/logs: 2 files
+2026-12-22T18:56:12Z final cf-513aw: our token files deleted, left: 0
+2026-12-22T18:56:13Z final cf-513aw: end

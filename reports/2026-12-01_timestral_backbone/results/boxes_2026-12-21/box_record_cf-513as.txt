@@ -1,0 +1,66 @@
+cf#513, 2026-12-21 (UTC): the box of run_box_as_sphere_brief.md: [E] = [C] + the latent sphere and [E+Lrep] = [C] + L_rep + the
+latent sphere (the code names of the user). The runner scripts: scripts/box_as/. The raw logs: scripts/box_as/ and the run folders.
+
+cf-513as (vast 67132547, offer 58660424, machine 154940 (the host of cf-513ap), 2x RTX 5090, 32,607 MiB each, Pennsylvania, US)
+  The offer: 1.694 USD/h with a disk of 1,300 GB, reliability 0.997, download 0.0026 USD/GB, 32 CPUs, 187 GB RAM, driver
+  615.71.09, torch 2.9.1+cu130. The orchestrator rented it at 13:30 UTC. The credit of the account (shared with cf-513ar):
+  241.31 USD at 13:33 UTC.
+  13:32:32   first_steps_box_v2.sh: the SSH key, the first check, the token file /root/.cf513_hf_token (mode 600, root), the Hub
+             gate PASS: 131.9 MB/s (gate 80 MB/s).
+  13:32:56   the copy of GiftEvalPretrain started (copy_gift.sh, revision 6830b624), about 270 MB/s.
+  13:32-13:39  setup_as.sh: gcc, the GIFT-Eval seed, setup_base_box.sh (pip, gift-eval, the GIFT-Eval data md5 match, imports),
+             the check folder, no Hugging Face token in a login shell, the HF cache or /workspace/cf513.
+  13:3x      Tonk: the machine cf-513as (state setup) and the bookings of GPU 0 and GPU 1 (30,000 MiB each).
+  13:42:28   code_e2c14843 (one tar stream): md5 of the tree MATCH (876f9c47...), for a test of the check script of check 3 only:
+             on e2c14843 with --latent-sphere true (the sphere on e and on the query tokens), sphere_gpu_check.py fails the tests
+             of e and of the query tokens. At init, the gradient norm of forecast_query is then 8.4e15 (its largest exp_avg_sq
+             9.7e28 after one step): the query tokens are 0 at init, and the sphere multiplies their gradient by 16 / 1e-12.
+  13:58:16   code_f2c21236 (the sphere commit, one tar stream): md5 of the tree MATCH (867b1101...).
+  13:59-14:01  the GPU tests of f2c21236 on GPU 1 (pytest 9.0.1 in a separate venv, during the copy): test_kernels.py 102 passed,
+             test_speed.py 12 passed, test_timestral_blocks.py 31 passed.
+  13:59      checks 1 and 2 of the brief PASS (the diff of the commit, the resolved args), on the CPU of elisa.
+  14:02:28   check 3 PASS for [E] on GPU 0; 14:04:32: check 3 PASS for [E+Lrep] on GPU 1 (sphere_gpu_check.py, the first batch
+             from the Hub stream). The gradient norm of forecast_query after one step from init: 421 (the query tokens are not
+             on the sphere).
+  14:17:08   the copy ended (925 GB in 44 min, 267 MB/s in the mean). 14:20:28: check_local_copy.py: 6,370 of 6,370 files
+             with the size and the sha256 of the Hub (3.2 min, 16 workers).
+  14:20:33   READY (COPY DONE): the first 3 batches of the head stream from the local copy have the md5 of the Hub stream.
+  14:21:01   both trainers start (start_as.sh, code f2c21236; start_record.txt of each run):
+             [E] on GPU 0: 3.73 steps/s, data wait about 2 %, peak 21,700 MiB; the 1k check PASS.
+             [E+Lrep] on GPU 1: 3.13 steps/s, data wait about 2 %, peak 23,778 MiB; the 1k check PASS.
+  The heads and the scores: the head box cf-513at does the stops 10k, 20k, 40k and 60k of both runs (the order of the
+  orchestrator, about 14:20 UTC). This box does the 80k head of each run on the GPU of its trainer, after the trainer, then
+  the 3 scores of each 80k head (jobs_as.sh, JOB_STOPS=80). No head runs beside a trainer: a head takes about 16 GB and a
+  trainer 22 to 24 GB, more than 31 GB together.
+  16:48-16:58  the link from elisa to the box dropped for 30 s to 2 min at a time ("No route to host": 5 of 12 SSH tests failed
+             from 16:51 to 16:58, logs/link_monitor.log). The jobs on the box do not need the link. The pullers retried. Short
+             drops came again near 20:10 and 20:24.
+  20:07:17   the shared head queue of the 4 boxes (the order of the user of 20:0x UTC, head_claims/README.md): the 80k stops
+             of [E] (GPU 0) and [E+Lrep] (GPU 1) claimed in head_claims/.
+  20:22:38   the trainer of [E] ended at step 80,000 (exit code 0, the median of 400 log lines 3.69 steps/s). 20:24:07: the 80k
+             pair and the 2 _final files in S3 (end_copy_as.sh). 20:33: logs_to_s3_as.py (4 of 4 with ETag = md5) and
+             s3_complete_check.py: COMPLETE (25 of 25 files: 18 backbones, the optimizer files of the 5 stops, the final files).
+  20:24:39   the head 80k of [E] on GPU 0 (2.41 steps/s, peak 28,776 MiB).
+  20:31-20:39  2 more drops of the link of about 1 min (logs/link_monitor.log).
+  21:23:48   the trainer of [E+Lrep] ended at step 80,000 (stop_at.sh: SIGTERM after the 80k save and the _final save, exit code
+             143; the median of 400 log lines 3.16 steps/s). 21:24:30: the 80k pair and the 2 _final files in S3. 21:33:
+             logs_to_s3_as.py (4 of 4 with ETag = md5) and s3_complete_check.py: COMPLETE (25 of 25 files).
+  21:25:07   the head 80k of [E+Lrep] on GPU 1 (2.41 steps/s, peak 28,776 MiB).
+  21:31:32   the dispatcher v9 (jobs_as9.sh, the shared head queue) in place of jobs_as.sh (stopped by its PID): after the 80k
+             heads and their scores, each GPU takes the first unclaimed stop of the order of head_claims/README.md.
+  20:24-21:31  the shared head queue (the order of the user of 20:0x UTC): the stops 10k to 60k of [E] and [E+Lrep] went to
+             cf-513at, cf-513ar and cf-513au (their claims in head_claims/). This box kept its 2 80k stops.
+  22:07:37   the head 80k of [E] ended (2.45 steps/s); its 3 scores on GPU 0 (2,094 s, 535 s and 235 s). 22:59:10: the 80k stop
+             of [E] complete: GM-MASE / GM-CRPS 0.7773 / 0.5364 at 32,768, 0.7857 / 0.5432 at 8,192, 0.8515 / 0.5823 at 1,024.
+  22:57:42   GPU 0 took [S64] 40k in the shared queue (the pair from S3, md5 = ETag): the head at 7.60 steps/s (peak 24,850
+             MiB) to 23:32:44, then its 3 scores (375 s, 194 s, 189 s). 23:50:13: the 40k stop of [S64] complete: 0.8899 / 0.6049,
+             0.8888 / 0.6037, 0.9584 / 0.6574 (the runner of cf-513au told).
+  23:01      the consolidation on cf-513ar (the order of the user of 22:51 UTC): the dispatcher of this box took no new stop.
+  23:08:17   the head 80k of [E+Lrep] ended (2.44 steps/s); its 3 scores on both GPUs. 23:55:41: the 80k stop of [E+Lrep]
+             complete: 0.7717 / 0.5336 at 32,768, 0.7807 / 0.5396 at 8,192, 0.8574 / 0.5850 at 1,024.
+  23:57-00:00  box_final_check.sh (w32k_p16, DAY=2026-12-21, TOKENS=delete): no job of ours on the box; the heads of the 3 stops
+             in S3 (COMPLETE), 15 eval files of each stop in S3 with the md5 of elisa, the S3 complete checks COMPLETE; all files
+             that are not .pth or .pt to $CF/box_archive/cf-513as_2026-12-21/ on elisa; our Hub token file deleted (0 left).
+  00:01      the orchestrator told: "cf-513as has no job". Tonk: the 2 GPU bookings retracted, the machine state idle.
+  The cost: 1.694 USD/h from 13:30 to 00:01 UTC, about 17.8 USD (the destroy by the orchestrator adds the time after 00:01).
+  The credit of the account (shared): 241.31 USD at 13:33 UTC, 126.18 USD at 23:45 UTC (logs_cf-513as/credit.log).

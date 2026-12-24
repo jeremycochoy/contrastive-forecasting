@@ -1,0 +1,13 @@
+# The output of the search of 17:55:14 UTC (runner/offers_disk.py 1200 1.0 0.003 "RTX 5090"), copied from the terminal of
+# the runner: the search loop of 17:55:40 UTC wrote its own output over this file (now offers_disk_5090_175540.log).
+query: reliability>0.95 direct_port_count>=1 disk_space>=1200 disk_bw>=500 inet_down>500 num_gpus>=1 total_flops>=20
+2026-12-14T17:55:14Z 594 offers; 0 pass; rejected by: {'price': 115, 'dl price': 134, 'end date': 11, 'cuda': 3, 'vram': 90, 'CN': 1}
+ dl price               64373905  m157926 RTX 5090        Wyoming, US        gpu 0.667 + disk 0.329 = 0.995 USD/h (api 1.000) dl 0.0156 down  2586 disk  1424 bw 13926 cpu 16.0 ram  63 rel 0.994 days 26 ip 68.164.57.9
+ price                  62032461  m149345 RTX 5090        Washington, US     gpu 0.760 + disk 0.329 = 1.089 USD/h (api 1.093) dl 0.0002 down  6819 disk  2990 bw  4056 cpu 12.0 ram  94 rel 0.985 days 10 ip 207.32.164.220
+ price                  65670595  m156975 RTX 5090        United Kingdom, GB gpu 0.933 + disk 0.329 = 1.262 USD/h (api 1.267) dl 0.0026 down   571 disk  3249 bw 22016 cpu 64.0 ram 126 rel 0.992 days 76 ip 89.22.197.55
+ price                  65370187  m160184 RTX 5090        Nevada, US         gpu 0.800 + disk 0.658 = 1.458 USD/h (api 1.467) dl 0.0026 down  2258 disk  1540 bw  1945 cpu 32.0 ram  46 rel 0.955 days 393 ip 162.35.128.121
+ price,dl price         63727880  m159403 RTX 5090        Texas, US          gpu 0.700 + disk 0.329 = 1.029 USD/h (api 1.033) dl 0.0195 down   752 disk  2309 bw  2531 cpu 16.0 ram 126 rel 0.987 days 18 ip 162.43.172.182
+ price,dl price         60226959  m154726 RTX 5090        France, FR         gpu 0.733 + disk 0.329 = 1.062 USD/h (api 1.067) dl 0.0169 down  2226 disk  1421 bw  2550 cpu 32.0 ram  62 rel 0.995 days 30 ip 86.214.252.21
+ price,dl price         51888136  m148045 RTX 5090        Slovakia, SK       gpu 0.787 + disk 0.329 = 1.115 USD/h (api 1.120) dl 0.0065 down  2240 disk  1475 bw  4558 cpu 32.0 ram  62 rel 0.999 days 32 ip 87.197.138.159
+ price,dl price         59240867  m110750 RTX 5090        Sweden, SE         gpu 0.570 + disk 0.548 = 1.118 USD/h (api 1.126) dl 0.0052 down  6797 disk  1462 bw  2737 cpu 48.0 ram  63 rel 0.975 days 7 ip 192.165.134.28
+(the other 18 rows of the terminal output: RTX 5090 offers of 1.129 USD/h or more, each with the price reject and a download, CUDA or end-date reject)

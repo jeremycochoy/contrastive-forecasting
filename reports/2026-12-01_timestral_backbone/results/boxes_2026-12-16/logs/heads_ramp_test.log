@@ -1,0 +1,22 @@
+2026-12-16T12:13:09Z the runner: the test of a head beside a trainer: the rep0 10k head on GPU 0 of cf-513aj beside its trainer (the rule of the orchestrator: the trainer must stay above 80 % of its speed)
+killed follow_heads 183173
+killed follow_heads 183195
+2026-12-16T12:17:35Z runner: the test head (10k, beside the trainer on GPU 0) stopped: the trainer fell from 5.88 to 2.85 steps/s (48 %, the rule: 80 %); its files in heads_test_beside/
+/workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/heads:
+
+/workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/heads_test_beside:
+checkpoints
+head_10k.log
+0, 29157 MiB
+1, 18910 MiB
+183199 bash follow_heads.sh
+183200 python3 /workspace/cf513/code_3c5e53e4/train_head.py --backbone /workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/checkpoints
+killed train_head 183200
+0, 18140 MiB
+1, 18910 MiB
+184537 bash -c pgrep -af "[t]rain_head[.]py|[f]ollow_heads" | cut -c1-160; for p in $(pgrep -f "^bash [f]ollow_heads[.]sh"); do echo "follow_heads $p cwd $(read
+184537 bash -c pgrep -af "[t]rain_head[.]py|[f]ollow_heads" | cut -c1-160; for p in $(pgrep -f "^bash [f]ollow_heads[.]sh"); do echo "follow_heads $p cwd $(readlink /proc/$p/cwd)"; [ "$(readlink /proc/$p/cwd)" = /workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/heads ] || [ "$(readlink /proc/$p/cwd)" = /workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k ] && kill $p && echo "killed $p"; done; sleep 3; pgrep -af "[t]rain_head[.]py|[f]ollow_heads" || echo "no head process"; nvidia-smi --query-gpu=index,memory.used --format=csv,noheader; grep -E "^\[" /workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/logs/train.log | tail -n 2 | cut -c1-80
+0, 18140 MiB
+1, 18910 MiB
+[  14400] loss=31.9937  lr=0.000937  2.85 steps/s  step=351ms  ETA 6.4h
+[  14600] loss=35.4155  lr=0.000934  2.87 steps/s  step=349ms  ETA 6.3h

@@ -1,0 +1,10 @@
+2026-12-13T18:35:15Z destroy cf-513q (65310250): the L_align run on synthetic rows ended at its 120k save on the order of the user; checks in check_before_destroy_cf-513q_65310250.log
+Instance 65310250 has no marker — it was provisioned outside vastrun-kit. Re-run with --force to destroy anyway.
+rc=1
+2026-12-13T18:35:26Z the kit found no vastrun-kit marker on 65310250 (refused). Identity check: start_record.txt names cf-513q and 65310250; vastai gives 65310250 cf-513q ssh4.vast.ai:10502. Destroy with --force by contract ID and label (the other-account box stays).
+Destroyed instance 65310250
+  Label:  cf-513q
+  GPU:    1× RTX 5090
+  Uptime: 50h 2m
+  Spent:  $28.19
+rc=0

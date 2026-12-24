@@ -1,0 +1,6 @@
+2026-12-02T23:57:38Z cf-513c: /root/.ssh/authorized_keys was rewritten at 2026-12-02 23:50:09 UTC (not by this runner): 2 keys (ssh-rsa of the user, ssh-ed25519 jupyter@elisa-vastai-20260503); the key ssh-rsa jupyter@elisa (the key of the cf-513 tools on elisa) was gone. Direct ssh with it: Permission denied (publickey) from about 23:50. cf-513 keeps the 3 keys (file of 2026-12-01 19:32). The instance runs (vastrun-status: running, uptime 435 min, GPU 98 %).
+1: ssh-rsa ... (the key of the user)
+2: ssh-ed25519 ... jupyter@elisa-vastai-20260503
+3: ssh-rsa ... jupyter@elisa
+2026-12-02T23:57:41Z the key ssh-rsa jupyter@elisa is back in /root/.ssh/authorized_keys (login with the key ssh-ed25519 jupyter@elisa-vastai-20260503; copy of the old file: authorized_keys.bak-20261202-2350-rewrite)
+2026-12-02T23:57:45Z direct ssh with id_rsa: ok

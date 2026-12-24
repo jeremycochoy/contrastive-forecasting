@@ -1,0 +1,4 @@
+2026-12-16T10:11:12Z timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k: the runner (before the destroy of cf-513v): timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_15k_optimizer.pth to S3 again (the cleanup of the puller deleted it: not a stop of KEEP)
+2026-12-16T10:11:27Z timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k: timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_15k_optimizer.pth: in S3, ETag 0bd0ccb3fa8b4255195757008647330e = the box file
+2026-12-16T10:11:27Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: the runner (before the destroy of cf-513v): timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_5k_optimizer.pth to S3 again (the cleanup of the puller deleted it: not a stop of KEEP)
+2026-12-16T10:11:41Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_5k_optimizer.pth: in S3, ETag 00b572abe418c4824379329bc48a1f6e = the box file

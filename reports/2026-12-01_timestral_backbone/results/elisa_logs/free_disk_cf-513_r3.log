@@ -1,0 +1,6 @@
+2026-12-02T14:08:36Z disk before: 14G used, 47G free
+2026-12-02T14:08:36Z timestral_query_align/checkpoints: 44 .pth files deleted (5.5 GB); left: timestral_query_align_losses.csv 
+2026-12-02T14:08:36Z timestral_query_align/heads/checkpoints: 70 .pth files deleted (2.8 GB); left: timestral_query_align_100k_resblock_losses.csv timestral_query_align_10k_resblock_losses.csv timestral_query_align_25k_resblock_losses.csv timestral_query_align_50k_resblock_losses.csv timestral_query_align_75k_resblock_losses.csv 
+2026-12-02T14:08:36Z timestral_query_tau03/checkpoints: 12 .pth files deleted (1.5 GB); left: timestral_query_tau03_losses.csv 
+2026-12-02T14:08:36Z timestral_query_tau03/heads/checkpoints: 14 .pth files deleted (0.6 GB); left: timestral_query_tau03_10k_resblock_losses.csv 
+2026-12-02T14:08:36Z disk after: 3.8G used, 57G free

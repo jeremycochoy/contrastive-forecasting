@@ -1,0 +1,11 @@
+2026-12-10T14:56:52Z old puller 3644237 (cf-513l), its child: sleep
+2026-12-10T14:56:52Z old puller 3644237 stopped in its sleep
+2026-12-10T14:56:54Z /home/jupyter/cf_runs/cf-513/timestral_w4096_align_cov_rep1c -> /home/jupyter/cf_runs/cf-513/timestral_w4096_align_cov_rep1c_fqinf
+2026-12-10T14:56:54Z logs/start_timestral_w4096_align_cov_rep1c.log -> logs/start_timestral_w4096_align_cov_rep1c_fqinf.log
+2026-12-10T14:56:54Z logs/pull_timestral_w4096_align_cov_rep1c.log -> logs/pull_timestral_w4096_align_cov_rep1c_fqinf.log
+2026-12-10T14:56:54Z logs/speed_first10min_timestral_w4096_align_cov_rep1c.log -> logs/speed_first10min_timestral_w4096_align_cov_rep1c_fqinf.log
+2026-12-10T14:56:54Z logs/loss_watch_timestral_w4096_align_cov_rep1c.log -> logs/loss_watch_timestral_w4096_align_cov_rep1c_fqinf.log
+2026-12-10T14:56:54Z logs/before_stop_10k_timestral_w4096_align_cov_rep1c_cf-513l.log -> logs/before_stop_10k_timestral_w4096_align_cov_rep1c_fqinf_cf-513l.log
+2026-12-10T14:56:54Z logs/stop_pull_timestral_w4096_align_cov_rep1c removed (the new start on cf-513m has its own puller)
+2026-12-10T14:56:54Z runner/wait_timestral_w4096_align_cov_rep1c.state -> wait_timestral_w4096_align_cov_rep1c_fqinf.state
+2026-12-10T15:50:11Z logs/setup_cf-513l_timestral_w4096_align_cov_rep1c_b587ca3f.log -> logs/setup_cf-513l_timestral_w4096_align_cov_rep1c_fqinf_b587ca3f.log (the failed start)

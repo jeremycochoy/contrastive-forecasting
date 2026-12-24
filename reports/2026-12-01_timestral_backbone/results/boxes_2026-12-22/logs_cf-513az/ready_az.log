@@ -1,0 +1,6 @@
+2026-12-22T12:41:12Z ready_az: start: wait for the check folder and the end of the copy
+2026-12-22T13:57:49Z ready_az: start: wait for the check folder and the end of the copy
+2026-12-22T15:03:47Z ready_az: copy: 2026-12-22T15:03:35Z copy: end: rc 0, 926 GB in 101 min, 114 MB/s in the mean
+2026-12-22T15:06:05Z ready_az: the check of the copy: PASS (3. files with the sha256 of the Hub: 6370 of 6370. Other: none. 2.3 min, 6825 MB/s with 16 workers)
+2026-12-22T15:06:10Z ready_az: READY: the head stream of the local copy = the Hub stream (3 batches)
+2026-12-22T15:06:10Z ready_az: EVENT COPY DONE cf-513az: rc 0, 926 GB in 101 min, 114 MB/s in the mean; check_local_copy.py --sha256 PASS (files with the sha256 of the Hub: 6370 of); the first 3 batches of the head stream = the Hub stream

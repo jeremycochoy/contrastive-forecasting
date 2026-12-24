@@ -1,0 +1,18 @@
+keys equal: True 186 186
+shapes and dtypes equal: True
+extra keys in the new save: [] missing: []
+all finite: True
+|w30k - w25k| / |w25k| = 3.7864e-01
+optimizer keys: True ['hf_rows_consumed', 'optimizer_state_dict', 'rng_state_numpy', 'rng_state_torch', 'spike_norms', 'step', 'synth_rows_consumed']
+param groups equal (no lr): True
+checkpoints/timestral_w4096_tau03_0k.pth
+checkpoints/timestral_w4096_tau03_10k.pth
+checkpoints/timestral_w4096_tau03_15k.pth
+checkpoints/timestral_w4096_tau03_1k.pth
+checkpoints/timestral_w4096_tau03_20k.pth
+checkpoints/timestral_w4096_tau03_25k.pth
+checkpoints/timestral_w4096_tau03_5k.pth
+checkpoints/timestral_w4096_tau03_r2_30k.pth
+old code, 15k to 20k: 4.5455e-01
+old code, 20k to 25k: 3.8763e-01
+new code, 25k to 30k: 3.7864e-01

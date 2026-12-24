@@ -1,0 +1,14 @@
+2026-12-17T09:23:59Z 459 offers; 0 pass; rejected by: {'price': 67, 'dl price': 126, 'rel': 52, 'down': 76, 'cuda': 4, 'vram': 97, 'end date': 2, 'CN': 4}
+ rel                    65642609  m160717 A40             Virginia, US       gpu 0.981 + disk 0.329 = 1.310 USD/h (api 1.315) dl 0.0013 down  2319 disk  4012 bw  3437 cpu 48.0 ram 420 rel 0.957 days 31
+ rel                    65948056  m52804  RTX 5090        Minnesota, US      gpu 1.280 + disk 0.197 = 1.477 USD/h (api 1.480) dl 0.0000 down  1720 disk  2678 bw  2859 cpu 32.0 ram 123 rel 0.972 days 28
+ dl price               56026500  m154116 A40             Belgium, BE        gpu 1.067 + disk 0.548 = 1.615 USD/h (api 1.622) dl 0.0039 down 10881 disk  6115 bw  3801 cpu 128.0 ram 1002 rel 0.998 days 40
+ dl price               61642428  m158305 RTX 5090        Wyoming, US        gpu 1.349 + disk 0.329 = 1.678 USD/h (api 1.683) dl 0.0187 down  2467 disk  2692 bw 11687 cpu 32.0 ram 126 rel 0.995 days 24
+ dl price               65366541  m36359  RTX 5090        Texas, US          gpu 1.200 + disk 0.482 = 1.682 USD/h (api 1.689) dl 0.0286 down  6052 disk  1503 bw 11366 cpu 85.3 ram 168 rel 0.993 days 26
+ dl price               50740339  m150627 L40S            Romania, RO        gpu 1.467 + disk 0.219 = 1.686 USD/h (api 1.689) dl 0.0033 down  1911 disk  5657 bw  2775 cpu 16.0 ram 126 rel 0.994 days 226
+ dl price               65044449  m157927 RTX 5090        Wyoming, US        gpu 1.387 + disk 0.329 = 1.715 USD/h (api 1.720) dl 0.0156 down  2269 disk  3071 bw 12891 cpu 32.0 ram 126 rel 0.995 days 17
+ dl price               65224938  m31526  RTX 5090        Australia, AU      gpu 1.653 + disk 0.175 = 1.829 USD/h (api 1.831) dl 0.0195 down  2289 disk  6340 bw  8150 cpu 32.0 ram 378 rel 0.998 days 23
+ rel                    47484992  m147119 RTX 5090        Washington, US     gpu 1.520 + disk 0.329 = 1.849 USD/h (api 1.853) dl 0.0001 down  5914 disk  5999 bw  5089 cpu 24.0 ram 188 rel 0.982 days 16
+ dl price               58153476  m146291 RTX 5090        Missouri, US       gpu 1.533 + disk 0.438 = 1.972 USD/h (api 1.978) dl 0.0391 down  1898 disk  2915 bw 10489 cpu 32.0 ram  92 rel 0.993 days 32
+ dl price               59274816  m150092 RTX 5090        Denmark, DK        gpu 1.467 + disk 0.548 = 2.015 USD/h (api 2.022) dl 0.0326 down  4601 disk  2031 bw 10342 cpu 16.0 ram  94 rel 0.990 days 74
+ dl price               62531079  m150099 RTX 5090        Denmark, DK        gpu 1.493 + disk 0.548 = 2.041 USD/h (api 2.049) dl 0.0326 down  4536 disk  2940 bw 14029 cpu 64.0 ram 126 rel 0.994 days 74
+ dl price               64131865  m56401  RTX 5090        Texas, US          gpu 1.467 + disk 0.658 = 2.124 USD/h (api 2.133) dl 0.0104 down  3445 disk  2318 bw  3390 cpu 25.6 ram 151 rel 0.995 days 103

@@ -1,0 +1,4 @@
+2026-12-14T14:31:12Z stop of cf-513t (vast 65642052, rented 2026-12-13 13:26 UTC by the runner) on the order of the orchestrator (run_stage2_box_brief.md, step 6): the 75k head and its 2 scores are done (commit 7c54cba6), the 81 files that are not weights are on elisa with the same md5, and the head finals are in S3. The disk stays.
+Forwarding to vastai (you should have an issue tracked at https://github.com/jeremycochoy/vastrun-kit/issues for this gap).
+stopping instance 65642052.
+2026-12-14T14:31:43Z {'id': 65642052, 'actual_status': 'exited', 'intended_status': 'stopped', 'cur_state': 'stopped', 'storage_cost': 0.17333333333333334, 'dph_total': 0.2811111111111111}

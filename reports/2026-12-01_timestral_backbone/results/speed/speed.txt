@@ -1,0 +1,80 @@
+# A faster training step with the same numbers (#513, implement brief round 7)
+# Old code: b343f20d (the code 76227923 of the running runs). New code: the branch feature/contrastive-forecasting-513-speed.
+# GPU 1 of elisa (RTX 4090), shared: other jobs held 99 % of its time, thus each time here is longer than on a free
+# GPU, and it changes from one run to the next. The booking held 4,500 MiB: the old code ran up to 40 rows, the new
+# code up to 64 rows. The final benchmark at 256 rows runs on the RTX 5090 boxes at the switch.
+# Run configuration: --arch timestral --query-tokens --window 4096, loss align unless named.
+
+## Profile of the old step (scripts/speed/profile_step.py, trace_parts.py), 32 rows: profile_old_b32/
+GPU kernels 220 ms of a step of 290 ms: the GPU waits 23 % of the step.
+  SIGReg (cos, sin, their sums, forward and backward)       54 ms   25 %
+  series negatives ([B, 8, T - 1, T] Gram chunks, 3 passes)  31 ms   14 %, and B^2 T^2: 2,048 ms at 256 rows
+  model, forward and backward (with the recompute of 5 checkpointed forecaster layers)   128 ms   58 %
+    of which many small float32 element-wise kernels: add, multiply, sum, copies, RMSNorm pow
+  about 15 syncs a step: nonzero and 2 scalar writes in SIGReg, 2 copies to and 2 from the CPU in sample_blocks,
+  .item() before the backward, the paper draw, the terms of the CSV row, the batch from pageable memory.
+
+## The changes
+- kernels.py (--kernels fused): one Triton pass for the series negatives (TF32 products, no Gram matrix in memory)
+  and for the sums of SIGReg (padding at the weight 0, no nonzero).
+- --compile: torch.compile of each Timestral layer (and of the head and of the frozen backbone in train_head.py).
+- One sync a step, after the backward: one copy of the loss, the terms and the paper-draw count. The forecast
+  blocks read an early asynchronous copy of the first real patches. The batch goes to the GPU from pinned memory.
+- New profile, 32 rows: profile_new_b32/. GPU kernels 78 ms a step: the compiled layers 44 ms of backward.
+
+## Speed of the training step, old and new in turns, the same batch at each step (bench_step.py --data fixed)
+rows   old s/step       new s/step       speed     peak reserved MiB, old / new
+  16   0.158  0.160     0.066  0.053     2.4-3.0x  2,116 / 1,072
+  32   0.300  0.213     0.121  0.089     2.4-2.5x  3,150 / 1,954
+  40   0.262  0.332     0.131  0.131     2.0-2.5x  3,758 / 2,414
+  64       -                0.208  0.209              - / 3,592
+Raw rows: bench_turns_elisa.jsonl.
+With the Hub stream, 32 rows (run_pair.sh): align 3.95 -> 9.10 steps/s, contrastive 3.87 -> 9.05 steps/s (2.3x).
+
+## The parts that grow faster than the rows, at 256 rows (bench_kernels.py): kernels.txt
+series negatives, forward and backward: loss.py 2,048 ms (3,058 MiB), kernel 224 ms (656 MiB): 9.2x
+SIGReg sums, forward and backward, 65,536 latents: loss.py 382 ms, kernel 28 ms (2 calls a step): 13.8x
+
+## The line to 256 rows (this shared GPU)
+Memory: old 1,017 + 67.9 MiB/row = 18.4 GB, new 266 + 52.4 MiB/row = 13.7 GB (16 to 64 rows; + about 0.5 GB of CUDA
+context). The old code took 18.9 GB on the box. A head of 9.1 GB still fits next to a run on an RTX 5090.
+Time: the step time minus the series term is linear in the rows: old about 80 ms + 4.6 ms/row, new about 2 ms +
+3.1 ms/row (16 to 64 rows). With the series term at 256 rows: old about 1.26 + 2.05 = 3.3 s, new about 0.80 + 0.22 =
+1.0 s: about 3.2 times the speed. The box gave the old step 1.38 s (RTX 5090, alone): the same ratio gives about
+0.43 s, 2.3 steps/s. The orchestrator measures it on the box.
+
+## Head (train_head.py, resblock head, 64 rows)
+Hub stream, 150 steps (head_pair.sh): old 7.31 steps/s, new 9.20 steps/s (1.26x): head_pair.txt.
+The same batch at each step: old 0.126 s/step, new 0.102 s/step (1.24x): head_fixed_batch.jsonl.
+The new head step spends most of its GPU time in the TF32 products of the float32 head and in the fp16 products of
+the frozen backbone (the math of the head does not change).
+
+## Score (score.py, no change)
+m4_monthly, 750 batches of 64 windows: the B4 pass of the model takes 56 s of 122 s, GluonTS on the CPU the rest.
+A compiled float32 pass (one graph for all sizes) gave 80 ms against 91 ms a batch after 100 batches, and the
+first 100 batches took 7 s more for the compile. The float32 products and GluonTS lead: no change to score.py.
+
+## The same numbers
+1. One step from a fixed seed and a fixed batch (parity_step.py, 32 rows of batch_256x4096.pt, the 10k saves of the
+   running runs): parity_step.txt. Gradient: |b - a| / |a| over all the parameters. The bf16 rounding is the reference.
+   align         loss parts, largest relative difference   gradient   largest one tensor
+     old bf16 against old fp32 (the bf16 rounding)   1.2e-4 (SIGReg h)     1.00e-2    1.4e-2
+     new against old                                 2.0e-4 (SIGReg h)     1.01e-2    1.4e-2
+     new against old fp32                            7.9e-5 (SIGReg h)     0.90e-2    1.3e-2
+   contrastive
+     old bf16 against old fp32 (the bf16 rounding)   8.1e-5 (SIGReg h)     0.37e-2    6.7e-2
+     new against old                                 6.6e-5 (SIGReg h)     0.55e-2    1.0e-1
+     new against old fp32                            1.8e-5 (l_joint)      0.28e-2    4.0e-2
+   The new step is as near to a float32 step as the old step.
+2. A short run from the same save (run_pair.sh, compare_pair.py, 300 steps at 32 rows): pair_align.txt, pair_tau03.txt.
+   Both codes resume the 10k save at step 10,001 with the same Hub row position (2,040,026 after step 1), and the same
+   Hub rows, synthetic rows, mixup draws and EMA momentum at each step. Loss at step 1: 5.0e-5 (align), 1.2e-5
+   (contrastive). Means over 50 steps: largest difference 8.2e-3 (align), 3.3e-4 (contrastive). The loss moves by
+   1.0e-1 (align) and 6.6e-2 (contrastive) of its mean from one step to the next.
+3. The saves (save_check.sh): save_check.txt. A save of the new code resumes in the old code. score.py of the old and
+   of the new code gives the same all_results.csv on the 10k save and on the new save (m4_hourly, ett1/H, us_births/D).
+4. The head (head_pair.sh): the same Hub rows at each step, loss within 7.0e-7 at step 1 and 1.4e-5 at most.
+
+## Tests
+CUDA_VISIBLE_DEVICES=1 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 nice -n 19 /usr/bin/python3 -m pytest tests
+117 passed in 47.5 s (GPU visible, no skip, warm caches of Triton and torch.compile).

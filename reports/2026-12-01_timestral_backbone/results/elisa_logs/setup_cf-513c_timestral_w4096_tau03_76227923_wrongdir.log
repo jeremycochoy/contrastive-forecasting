@@ -1,0 +1,2 @@
+bash: setup_box.sh: No such file or directory
+setup exit 127

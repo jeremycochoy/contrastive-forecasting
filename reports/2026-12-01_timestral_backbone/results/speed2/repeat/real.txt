@@ -1,0 +1,113 @@
+# Gate 3 with no added noise (round 2 of the speed changes, #513): each run resumes the save of the setup with the
+# same weights and trains 300 steps on the same 48 rows of 8,192 values. The setup with real rows reads the first 38
+# real rows, 5 composite and 5 crossfade rows of each batch of batches_real.pt. GPU 0 of elisa (RTX 4090, with a job
+# of another session on it), torch 2.8.0+cu128, Triton 3.4.0. old: the code of a83d6312 (TF32 series negatives).
+# new: the code of a57f2763 (the speed changes and the fixes of round 2). old_ieee: the old code with float32 (IEEE)
+# products in its series negatives. old - new / se: the Welch t of the means of the runs of each code.
+# python3 scripts/speed2/pair_repeat.py --work <work> --setup real --rows 48 --out <out> --runs old_1,old_2,new_1,new_2,old_ieee_1
+300 steps of each run, the means of the blocks of 50 steps
+loss:
+  new_1              53.44248   48.48219   45.49757   42.60260   39.94440   38.02959
+  new_2              53.45045   48.50559   45.71026   42.67743   40.22152   38.05599
+  old_1              53.44724   48.50102   45.64817   42.70822   40.19629   38.03591
+  old_2              53.43337   48.48391   45.60130   42.82127   40.11388   38.07200
+  old_ieee_1         53.43239   48.45501   45.56789   42.77803   40.15298   38.16206
+  old 1 - old 2     +1.39e-02  +1.71e-02  +4.69e-02  -1.13e-01  +8.24e-02  -3.61e-02
+  new 1 - new 2     -7.97e-03  -2.34e-02  -2.13e-01  -7.48e-02  -2.77e-01  -2.64e-02
+  old - new (means)  -6.16e-03  -1.42e-03  +2.08e-02  +1.25e-01  +7.21e-02  +1.12e-02
+  old - new / se         -0.8       -0.1       +0.2       +1.8       +0.5       +0.5
+  (2 old runs, 2 new runs)
+  new_1 and new_2: first other value at step 120002, gap of the first step 0.0e+00, largest gap of one step 1.9e-02
+  new_1 and old_1: first other value at step 120001, gap of the first step 2.1e-05, largest gap of one step 2.0e-02
+  new_1 and old_2: first other value at step 120001, gap of the first step 2.5e-05, largest gap of one step 1.8e-02
+  new_1 and old_ieee_1: first other value at step 120001, gap of the first step 2.3e-05, largest gap of one step 1.6e-02
+  new_2 and old_1: first other value at step 120001, gap of the first step 2.1e-05, largest gap of one step 1.5e-02
+  new_2 and old_2: first other value at step 120001, gap of the first step 2.5e-05, largest gap of one step 1.1e-02
+  new_2 and old_ieee_1: first other value at step 120001, gap of the first step 2.3e-05, largest gap of one step 1.3e-02
+  old_1 and old_2: first other value at step 120001, gap of the first step 4.5e-06, largest gap of one step 1.3e-02
+  old_1 and old_ieee_1: first other value at step 120001, gap of the first step 1.6e-06, largest gap of one step 1.7e-02
+  old_2 and old_ieee_1: first other value at step 120001, gap of the first step 2.9e-06, largest gap of one step 1.2e-02
+l_align:
+  new_1               0.94303    0.83794    0.76363    0.69258    0.62945    0.57863
+  new_2               0.94322    0.83854    0.76873    0.69439    0.63625    0.57928
+  old_1               0.94314    0.83837    0.76729    0.69513    0.63560    0.57875
+  old_2               0.94281    0.83794    0.76614    0.69794    0.63356    0.57968
+  old_ieee_1          0.94278    0.83727    0.76533    0.69681    0.63461    0.58190
+  old 1 - old 2     +3.34e-04  +4.32e-04  +1.15e-03  -2.81e-03  +2.04e-03  -9.32e-04
+  new 1 - new 2     -1.88e-04  -6.06e-04  -5.10e-03  -1.81e-03  -6.80e-03  -6.48e-04
+  old - new (means)  -1.49e-04  -8.06e-05  +5.37e-04  +3.05e-03  +1.73e-03  +2.59e-04
+  old - new / se         -0.8       -0.2       +0.2       +1.8       +0.5       +0.5
+  (2 old runs, 2 new runs)
+  new_1 and new_2: first other value at step 120002, gap of the first step 0.0e+00, largest gap of one step 2.9e-02
+  new_1 and old_1: first other value at step 120001, gap of the first step 2.5e-05, largest gap of one step 2.9e-02
+  new_1 and old_2: first other value at step 120001, gap of the first step 3.1e-05, largest gap of one step 2.9e-02
+  new_1 and old_ieee_1: first other value at step 120001, gap of the first step 2.8e-05, largest gap of one step 2.4e-02
+  new_2 and old_1: first other value at step 120001, gap of the first step 2.5e-05, largest gap of one step 2.5e-02
+  new_2 and old_2: first other value at step 120001, gap of the first step 3.1e-05, largest gap of one step 2.0e-02
+  new_2 and old_ieee_1: first other value at step 120001, gap of the first step 2.8e-05, largest gap of one step 2.2e-02
+  old_1 and old_2: first other value at step 120001, gap of the first step 6.0e-06, largest gap of one step 2.1e-02
+  old_1 and old_ieee_1: first other value at step 120001, gap of the first step 2.5e-06, largest gap of one step 2.5e-02
+  old_2 and old_ieee_1: first other value at step 120001, gap of the first step 3.5e-06, largest gap of one step 1.8e-02
+l_rep:
+  new_1              12.07845   11.94290   12.00944   12.00235   11.96412   12.03448
+  new_2              12.07845   11.94291   12.00951   12.00235   11.96407   12.03459
+  old_1              12.07843   11.94293   12.00952   12.00242   11.96400   12.03451
+  old_2              12.07844   11.94290   12.00951   12.00240   11.96408   12.03454
+  old_ieee_1         12.07845   11.94292   12.00952   12.00244   11.96399   12.03451
+  old 1 - old 2     -3.17e-06  +2.77e-05  +3.38e-06  +1.49e-05  -7.47e-05  -2.40e-05
+  new 1 - new 2     +3.81e-08  -1.45e-05  -7.31e-05  -2.82e-06  +4.91e-05  -1.06e-04
+  old - new (means)  -1.26e-05  +1.05e-05  +3.71e-05  +6.15e-05  -5.37e-05  -1.05e-05
+  old - new / se         -8.0       +0.7       +1.0       +8.1       -1.2       -0.2
+  (2 old runs, 2 new runs)
+  new_1 and new_2: first other value at step 120002, gap of the first step 0.0e+00, largest gap of one step 1.0e-04
+  new_1 and old_1: first other value at step 120001, gap of the first step 1.3e-06, largest gap of one step 1.0e-04
+  new_1 and old_2: first other value at step 120001, gap of the first step 1.3e-06, largest gap of one step 1.0e-04
+  new_1 and old_ieee_1: first other value at step 120002, gap of the first step 0.0e+00, largest gap of one step 8.3e-05
+  new_2 and old_1: first other value at step 120001, gap of the first step 1.3e-06, largest gap of one step 8.8e-05
+  new_2 and old_2: first other value at step 120001, gap of the first step 1.3e-06, largest gap of one step 9.7e-05
+  new_2 and old_ieee_1: first other value at step 120002, gap of the first step 0.0e+00, largest gap of one step 9.3e-05
+  old_1 and old_2: first other value at step 120002, gap of the first step 0.0e+00, largest gap of one step 9.9e-05
+  old_1 and old_ieee_1: first other value at step 120001, gap of the first step 1.3e-06, largest gap of one step 8.7e-05
+  old_2 and old_ieee_1: first other value at step 120001, gap of the first step 1.3e-06, largest gap of one step 1.1e-04
+sigreg_e:
+  new_1               3.36758    2.84375    2.78352    2.74290    2.66450    2.71819
+  new_2               3.36766    2.84321    2.78686    2.74595    2.66664    2.72172
+  old_1               3.36794    2.84526    2.78497    2.74577    2.66892    2.72126
+  old_2               3.36784    2.84571    2.78430    2.74475    2.66860    2.72012
+  old_ieee_1          3.36797    2.84475    2.78538    2.74800    2.66662    2.72062
+  old 1 - old 2     +1.01e-04  -4.46e-04  +6.73e-04  +1.02e-03  +3.20e-04  +1.14e-03
+  new 1 - new 2     -7.97e-05  +5.45e-04  -3.34e-03  -3.05e-03  -2.14e-03  -3.53e-03
+  old - new (means)  +2.66e-04  +2.00e-03  -5.60e-04  +8.38e-04  +3.18e-03  +7.30e-04
+  old - new / se         +4.1       +5.7       -0.3       +0.5       +2.9       +0.4
+  (2 old runs, 2 new runs)
+  new_1 and new_2: first other value at step 120002, gap of the first step 0.0e+00, largest gap of one step 1.7e-02
+  new_1 and old_1: first other value at step 120001, gap of the first step 1.8e-07, largest gap of one step 2.2e-02
+  new_1 and old_2: first other value at step 120001, gap of the first step 1.8e-07, largest gap of one step 2.2e-02
+  new_1 and old_ieee_1: first other value at step 120001, gap of the first step 1.8e-07, largest gap of one step 1.8e-02
+  new_2 and old_1: first other value at step 120001, gap of the first step 1.8e-07, largest gap of one step 1.8e-02
+  new_2 and old_2: first other value at step 120001, gap of the first step 1.8e-07, largest gap of one step 1.5e-02
+  new_2 and old_ieee_1: first other value at step 120001, gap of the first step 1.8e-07, largest gap of one step 1.4e-02
+  old_1 and old_2: first other value at step 120002, gap of the first step 0.0e+00, largest gap of one step 1.3e-02
+  old_1 and old_ieee_1: first other value at step 120002, gap of the first step 0.0e+00, largest gap of one step 1.6e-02
+  old_2 and old_ieee_1: first other value at step 120002, gap of the first step 0.0e+00, largest gap of one step 1.8e-02
+sigreg_h:
+  new_1               0.27517    0.17810    0.15938    0.15415    0.13796    0.13165
+  new_2               0.27555    0.17781    0.16473    0.15366    0.14080    0.12849
+  old_1               0.27511    0.17787    0.16203    0.15486    0.13934    0.13017
+  old_2               0.27471    0.17761    0.16181    0.15641    0.13865    0.13011
+  old_ieee_1          0.27463    0.17673    0.15959    0.15519    0.13798    0.13108
+  old 1 - old 2     +4.00e-04  +2.58e-04  +2.25e-04  -1.55e-03  +6.90e-04  +6.37e-05
+  new 1 - new 2     -3.77e-04  +2.97e-04  -5.35e-03  +4.89e-04  -2.84e-03  +3.17e-03
+  old - new (means)  -4.45e-04  -2.12e-04  -1.33e-04  +1.72e-03  -3.89e-04  +7.12e-05
+  old - new / se         -1.6       -1.1       -0.0       +2.1       -0.3       +0.0
+  (2 old runs, 2 new runs)
+  new_1 and new_2: first other value at step 120002, gap of the first step 0.0e+00, largest gap of one step 2.0e-01
+  new_1 and old_1: first other value at step 120001, gap of the first step 2.3e-04, largest gap of one step 1.9e-01
+  new_1 and old_2: first other value at step 120001, gap of the first step 2.3e-04, largest gap of one step 1.7e-01
+  new_1 and old_ieee_1: first other value at step 120001, gap of the first step 2.3e-04, largest gap of one step 1.5e-01
+  new_2 and old_1: first other value at step 120001, gap of the first step 2.3e-04, largest gap of one step 1.2e-01
+  new_2 and old_2: first other value at step 120001, gap of the first step 2.3e-04, largest gap of one step 1.3e-01
+  new_2 and old_ieee_1: first other value at step 120001, gap of the first step 2.3e-04, largest gap of one step 1.3e-01
+  old_1 and old_2: first other value at step 120002, gap of the first step 0.0e+00, largest gap of one step 9.7e-02
+  old_1 and old_ieee_1: first other value at step 120002, gap of the first step 0.0e+00, largest gap of one step 1.3e-01
+  old_2 and old_ieee_1: first other value at step 120002, gap of the first step 0.0e+00, largest gap of one step 1.3e-01

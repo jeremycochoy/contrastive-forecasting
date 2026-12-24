@@ -1,0 +1,11 @@
+2026-12-14T19:27:19Z offer 65495048, disk 1200 GB
+
+Instance 65884789 ready
+  Hardware: 1x RTX 5090 · 31GB · 119.1 TFLOPS/GPU · Finland, FI
+  SSH: ssh -p 18858 root@ssh1.vast.ai
+  Cost: $0.7871/h (on-demand)
+  Label: cf-513ad
+
+Next:
+  vastrun-exec 65884789 "<command>"  - run a command
+  vastrun-destroy 65884789 cf-513ad   - tear it down

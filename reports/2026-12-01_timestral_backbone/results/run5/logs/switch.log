@@ -1,0 +1,28 @@
+2026-12-03T13:35:05Z switch: start: timestral_w4096_align, switch after the 30k save, loss align, old code /workspace/cf513/code_76227923, new code /workspace/cf513/code_0ea3a758
+2026-12-03T15:53:16Z switch: timestral_w4096_align_30k.pth and its optimizer file load: step 30000 hf_rows 6120000 synth_rows 780000
+2026-12-03T15:53:16Z switch: stop file written, SIGTERM to the trainer 149342 (last log line: [  30000] loss=33.4757  lr=0.001  0.72 steps/s  step=1380ms  ETA 52.1h)
+2026-12-03T15:53:17Z switch: the old supervise.sh 149307 ended
+2026-12-03T15:53:17Z switch: GPU after the stop: 2 MiB; processes: 
+2026-12-03T15:53:17Z switch: parity: old_bf16 (/workspace/cf513/code_76227923 ), head: no
+2026-12-03T15:53:22Z switch: parity: old_bf16 exit code 0: /workspace/cf513/timestral_w4096_align/switch/parity_old_bf16.pt: loss 35.69847, l_rep 15.53138, l_align 0.7835069, sigreg_e 2.730846, sigreg_h 0.07421088; 1.9 s, peak allocated 17851 MiB
+2026-12-03T15:53:22Z switch: parity: new (/workspace/cf513/code_0ea3a758 ), head: no
+2026-12-03T15:53:49Z switch: parity: new exit code 0: /workspace/cf513/timestral_w4096_align/switch/parity_new.pt: loss 35.69899, l_rep 15.53138, l_align 0.7835199, sigreg_e 2.730846, sigreg_h 0.07421044; 23.0 s, peak allocated 11911 MiB
+2026-12-03T15:53:49Z switch: parity: old_fp32 (/workspace/cf513/code_76227923 fp32), head: no
+2026-12-03T15:53:55Z switch: parity: old_fp32 exit code 0: /workspace/cf513/timestral_w4096_align/switch/parity_old_fp32.pt: loss 35.6984, l_rep 15.53139, l_align 0.7835053, sigreg_e 2.730846, sigreg_h 0.07420432; 2.2 s, peak allocated 24164 MiB
+2026-12-03T15:54:01Z switch: parity done
+2026-12-03T15:54:01Z switch: heads/hold removed
+2026-12-03T15:54:01Z switch: no head on the box: probe head of the new code on timestral_w4096_align_30k.pth (Hub token: yes)
+2026-12-03T15:55:03Z switch: probe head: [     5] loss=0.2942  lr=2e-06  0.08 steps/s  ETA 9.8h
+2026-12-03T15:55:03Z switch: head before the benchmark: PID 215350; processes: 215350, 8684 MiB
+2026-12-03T15:55:03Z switch: bench: old1 (/workspace/cf513/code_76227923), head: yes
+2026-12-03T15:55:46Z switch: bench: old1 exit code 0: {"label": "old1", "code": "/workspace/cf513/code_76227923", "batch_size": 256, "loss": "align", "data": "fixed", "extra": "", "gpu": "NVIDIA GeForce RTX 5090", "torch": "2.9.1+cu130", "steps_counted": 15, "median_step_s": 1.9344303039833903, "steps_per_s": 0.5448872952868035, "peak_reserved_mib": 19532.0, "utc": "2026-12-03 15:55:45"}; peak {"root_pid": 216958, "gpu": 0, "peak_mib": 20136, "mean_mib": 19609, "samples": ; head: yes
+2026-12-03T15:55:46Z switch: bench: new1 (/workspace/cf513/code_0ea3a758), head: yes
+2026-12-03T15:56:03Z switch: bench: new1 exit code 0: {"label": "new1", "code": "/workspace/cf513/code_0ea3a758", "batch_size": 256, "loss": "align", "data": "fixed", "extra": "", "gpu": "NVIDIA GeForce RTX 5090", "torch": "2.9.1+cu130", "steps_counted": 15, "median_step_s": 0.43732916936278343, "steps_per_s": 2.085547674516383, "peak_reserved_mib": 13254.0, "utc": "2026-12-03 15:56:02"}; peak {"root_pid": 217535, "gpu": 0, "peak_mib": 13860, "mean_mib": 11520, "samples": ; head: yes
+2026-12-03T15:56:03Z switch: bench: old2 (/workspace/cf513/code_76227923), head: yes
+2026-12-03T15:56:47Z switch: bench: old2 exit code 0: {"label": "old2", "code": "/workspace/cf513/code_76227923", "batch_size": 256, "loss": "align", "data": "fixed", "extra": "", "gpu": "NVIDIA GeForce RTX 5090", "torch": "2.9.1+cu130", "steps_counted": 15, "median_step_s": 1.9259132300503552, "steps_per_s": 0.5285610403578691, "peak_reserved_mib": 19532.0, "utc": "2026-12-03 15:56:46"}; peak {"root_pid": 217809, "gpu": 0, "peak_mib": 20136, "mean_mib": 19551, "samples": ; head: yes
+2026-12-03T15:56:47Z switch: bench: new2 (/workspace/cf513/code_0ea3a758), head: yes
+2026-12-03T15:57:04Z switch: bench: new2 exit code 0: {"label": "new2", "code": "/workspace/cf513/code_0ea3a758", "batch_size": 256, "loss": "align", "data": "fixed", "extra": "", "gpu": "NVIDIA GeForce RTX 5090", "torch": "2.9.1+cu130", "steps_counted": 15, "median_step_s": 0.46482354681938887, "steps_per_s": 1.8846930512668052, "peak_reserved_mib": 13254.0, "utc": "2026-12-03 15:57:03"}; peak {"root_pid": 218392, "gpu": 0, "peak_mib": 13860, "mean_mib": 11434, "samples": ; head: yes
+2026-12-03T15:57:04Z switch: GPU after the benchmark: 215350, 8684 MiB
+2026-12-03T15:57:04Z switch: probe head: last step [   315] loss=0.1766  lr=0.000157  3.69 steps/s  ETA 0.2h; SIGTERM to 215350
+2026-12-03T15:57:05Z switch: probe head: peak {"root_pid": 215350, "gpu": 0, "peak_mib": 8684, "mean_mib": 6205, "samples": 35
+2026-12-03T15:57:05Z switch: checks done: read them, then start supervise_fast.sh

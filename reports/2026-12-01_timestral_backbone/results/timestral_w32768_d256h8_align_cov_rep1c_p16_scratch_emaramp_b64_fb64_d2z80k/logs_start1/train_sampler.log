@@ -1,0 +1,1 @@
+/home/jupyter/cf_runs/cf-513/w32k_c_rep1c/train_sampler.sh: line 14: /home/jupyter/cf_runs/cf-513/elisa_train/timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k/checkpoints/timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_losses.csv: No such file or directory

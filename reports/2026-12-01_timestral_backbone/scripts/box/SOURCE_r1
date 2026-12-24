@@ -1,0 +1,20 @@
+from /home/jupyter/cf_runs/cf-513/runner/tools, 2026-12-01T19:54:42Z
+8d371bc88e4d1154a481a41dbf873f76  ./deploy_tools.sh
+37b8fea48a3f8a17856f01bc86b3d1f1  ./hb_check.sh
+0f8349412126c3c2732bca3dd4d35150  ./hub_test.sh
+2fd5566d1142fef6f4406199a12eb8f2  ./make_run.sh
+723be33f03a6e402e69fc4c0e379e8d7  ./pull_box.sh
+7389ec123b4c7b5025d305b78a566557  ./rent_box.sh
+e4efac15b17c86557dc53a49b71832dd  ./seed_gift_eval.sh
+03f4bd7a6203992a7da5ac3bc2274927  ./setup_base_box.sh
+86ecfc9294b486f691a54f2f2f334a99  ./setup_box.sh
+23e3de5641eca796e6be4fde0c7139a1  ./start_run.sh
+d3aba1ee58123586e4641e0db7dfe779  ./data_check_box.py
+52c69a3cd2243f99ce7ab6db790280b7  ./data_check_plot.py
+9950d7a016b63ed93c4ced019ac87c2c  ./s3_box_copy.py
+3d8fd8246175570e8cce77f9e48ceced  ./gift_eval_files.tsv
+42e04d0a0a29511a23ded3aa123df5ca  ./run_folder/follow_heads.sh
+a100e2a22e66bab1295b78004ee96413  ./run_folder/run.sh
+cca64a42d14bc1c487e9e5a0ce1fa23d  ./run_folder/score_loop.sh
+edd9b1bd233000355511b269e3dd9709  ./run_folder/stop_at.sh
+dd7b5a407c35c424c4a014d55c9e9433  ./run_folder/supervise.sh

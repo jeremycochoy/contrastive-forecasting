@@ -1,0 +1,8 @@
+backbone /workspace/cf513/timestral_w8192_align_cov_rep0_d2z80k/checkpoints/timestral_w8192_align_cov_rep0_d2z80k_10k.pth
+head /workspace/cf513/timestral_w8192_align_cov_rep0_d2z80k/heads_d2z15k/checkpoints/timestral_w8192_align_cov_rep0_d2z80k_10k_resblock_d2z15k_final.pth
+score code /workspace/cf513/code_fa01ce5e, decode b4, context full
+GM-MASE (97 configs): 0.8140
+GM-CRPS (97 configs): 0.5510
+short (55 configs): GM-MASE 0.8003, GM-CRPS 0.5845
+medium (21 configs): GM-MASE 0.8151, GM-CRPS 0.5141
+long (21 configs): GM-MASE 0.8498, GM-CRPS 0.5056

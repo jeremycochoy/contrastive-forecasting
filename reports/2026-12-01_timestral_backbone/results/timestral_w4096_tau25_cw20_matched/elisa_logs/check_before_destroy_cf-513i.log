@@ -1,0 +1,9 @@
+2026-12-10T00:22:06Z the checks of cf-513i (vast 64592766) before its destroy, by the orchestrator of cf#513
+identity: results/timestral_w4096_tau25_cw100/elisa_logs/rent_cf-513i_m17419.log: 'Instance 64592766 ready', 'Label: cf-513i'; vastrun-status: 64592766 cf-513i running RTX 5090
+box state at 00:1x UTC: GPU memory 16 MiB, utilization 0 %; no trainer, head or score work (only an idle score_loop.sh); the matched run ended at step 166,000 (2026-12-09 21:58 UTC)
+timestral_w4096_tau25_cw100: S3 COMPLETE, 44 of 44 files (results/timestral_w4096_tau25_cw100/s3_complete_check.txt, at its stop of 2026-12-08)
+timestral_w4096_tau25_cw20_matched: S3 = the box for 52 of 52 classed files (s3_complete_check.txt); the final pair (<run>_final.pth, <run>_final_optimizer.pth) in S3 with ETag = box md5 (final_files_check.txt)
+my own S3 listing (00:1x UTC): 54 objects under manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_matched/: 37 backbones (0k to 166k and final), 9 optimizer files (8 scored stops and final), 8 heads; the box has the same 37 backbones; the 166k head md5 77df29429fda1157d1bd6582610c4194 = its ETag
+pull_check_513: its 3 JSON files and pull_check_matched.py equal the elisa copies (md5); its saves folder holds copies of S3 files
+small files (< 20 MB, 250 files: 135 matched, 104 cw100, 8 pull_check_513, 3 others) archived on elisa: /home/jupyter/cf_runs/cf-513/box_archive/cf-513i_small_files_2026-12-10.tar.gz
+decision: the matched run ends at 166k (the 166k schedule); the runner left the destroy to the orchestrator (its message of 00:1x UTC); no word of the user to keep the box

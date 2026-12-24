@@ -1,0 +1,5 @@
+old: [   150] loss=0.1892  lr=7.45e-05  7.31 steps/s  ETA 0.0h
+new: [   150] loss=0.1892  lr=7.45e-05  9.20 steps/s  ETA 0.0h
+150 steps: the same Hub rows at each step: True
+loss, relative difference: step 1 7.0e-07, median 1.9e-06, largest 1.4e-05
+mean loss of the last 50 steps: old 0.20333, new 0.20333

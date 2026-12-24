@@ -1,0 +1,4 @@
+gpu-booking elisa GPU 0: did:key:z6Mk3kWmVDvHp9JrsKabDsComS1gbkV9Utt9kCJPK93XiEGx (asserted 2026-12-20 20:12 UTC, state booked, 24,564 MiB)
+2026-12-20T20:36:50Z Tonk: start 1 ran out of memory at step 2 (20:35 UTC); GPU 0 free, booking kept (state booked)
+2026-12-20T20:40:30Z Tonk: start 2 (expandable segments) from 20:38:28 UTC: state running, pids "trainer 2052281"
+2026-12-20T21:38Z Tonk: ends = the trainer to 80k near 2026-12-24 10:00 UTC, then the heads

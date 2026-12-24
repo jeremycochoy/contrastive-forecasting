@@ -1,0 +1,19 @@
+2026-12-14T17:43:52Z timestral_w8192_align_rep1c_cov_d2z80k: timestral_w8192_align_rep1c_cov_d2z80k_10k: the pair on the box, each ETag = the S3 object; the run script resumes from it
+54f85c070f423b5ad6c02a03ec6154db timestral_w8192_align_rep1c_cov_d2z80k_10k_optimizer.pth
+6611d8b51b95f1578971330579b8dd8d timestral_w8192_align_rep1c_cov_d2z80k_10k.pth
+2026-12-14T17:43:54Z cf-513t: the md5 of both files of the 10k pair on the box = their S3 ETag
+total 246072
+drwxr-xr-x 2 root root       124 Dec 14 17:43 .
+drwxrwxr-x 3 1000 1000       178 Dec 14 17:43 ..
+-rw-r--r-- 1 root root 107928965 Dec 14 17:43 timestral_w8192_align_rep1c_cov_d2z80k_10k.pth
+-rw-r--r-- 1 root root 144047768 Dec 14 17:43 timestral_w8192_align_rep1c_cov_d2z80k_10k_optimizer.pth
+2026-12-14T17:43:55Z heads: start: timestral_w8192_align_rep1c_cov_d2z80k, stops 10, at most 1 heads at one time on the box
+2026-12-14T17:44:15Z heads: 10k: save /workspace/cf513/timestral_w8192_align_rep1c_cov_d2z80k/checkpoints/timestral_w8192_align_rep1c_cov_d2z80k_10k.pth
+2026-12-14T17:44:15Z heads: 10k: try 1: train_head.py --backbone /workspace/cf513/timestral_w8192_align_rep1c_cov_d2z80k/checkpoints/timestral_w8192_align_rep1c_cov_d2z80k_10k.pth --head resblock --co
+2026-12-14T17:43:55Z score: start: timestral_w8192_align_rep1c_cov_d2z80k, stops 10
+head_lookahead: 4 chunks in flight for each large family, 32 read threads
+timestral_w8192_align_rep1c_cov_d2z80k_10k_resblock: resblock head, 6,699,872 parameters, 30000 steps of 256 windows of 8192 values
+3768 python3 /workspace/cf513/timestral_w8192_align_rep1c_cov_d2z80k/head_lookahead.py /workspace/cf513/code_fa01ce5e/tr
+1934 MiB, 24564 MiB
+2026-12-14T17:45:10Z cf-513t: the head of 10k and its score loop started
+2026-12-14T17:45:10Z stage2 10k: the head of 10k runs on cf-513t, its puller logs to stage2_box/logs/pull_10k_cf-513t.log

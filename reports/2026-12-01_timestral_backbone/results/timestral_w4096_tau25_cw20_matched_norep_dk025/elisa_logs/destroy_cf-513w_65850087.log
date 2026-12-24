@@ -1,0 +1,8 @@
+2026-12-14T15:16:49Z destroy of cf-513w (65850087, machine 10515, rented 15:12 UTC by the runner): its Hub gate failed 3 times (51.2, 40.8, 39.8 MB/s, limit 80). The box holds no file of a run.
+Instance 65850087 has no marker — it was provisioned outside vastrun-kit. Re-run with --force to destroy anyway.
+2026-12-14T15:17:41Z the destroy with --force: instance 65850087 came from the vastrun-provision call of the runner at 15:12:04 UTC (rent_cf-513w_m10515.log), label cf-513w, 1 x RTX 5090, machine 10515. The kit wrote no marker, because it saw the start as failed (doa).
+Destroyed instance 65850087
+  Label:  cf-513w
+  GPU:    1× RTX 5090
+  Uptime: 5m
+  Spent:  $0.06

@@ -1,0 +1,27 @@
+2026-12-02T23:36:57Z first_save_after: timestral_w4096_tau03: wait for the 5k save on the box, poll 60 s, at most 12 h
+root@180.189.55.43: Permission denied (publickey).
+root@180.189.55.43: Permission denied (publickey).
+root@180.189.55.43: Permission denied (publickey).
+root@180.189.55.43: Permission denied (publickey).
+root@180.189.55.43: Permission denied (publickey).
+root@180.189.55.43: Permission denied (publickey).
+root@180.189.55.43: Permission denied (publickey).
+2026-12-03T03:52:38Z first_save_after: save: /workspace/cf513/timestral_w4096_tau03/checkpoints/timestral_w4096_tau03_5k.pth; wait 60 s (the trainer writes the optimizer file after the backbone)
+2026-12-03T03:53:41Z first_save_after: first_save_check.sh /workspace/cf513/code_76227923 /workspace/cf513/timestral_w4096_tau03/checkpoints/timestral_w4096_tau03_5k.pth /workspace/cf513/first_save/timestral_w4096_tau03 (setsid on the box; poll 60 s for its last line, at most 3 h)
+2026-12-03T04:08:48Z first_save_after: 2026-12-03T03:53:45Z first-save check: code /workspace/cf513/code_76227923, save /workspace/cf513/timestral_w4096_tau03/checkpoints/timestral_w4096_tau03_5k.pth
+2026-12-03T04:08:48Z first_save_after: 2026-12-03T03:53:46Z 1. load: 186 tensors in the backbone; optimizer file: step 5000, 117 parameter states
+2026-12-03T04:08:48Z first_save_after: 2026-12-03T03:55:06Z    exit code 0; [   200] loss=0.2276  lr=9.95e-05  9.18 steps/s  ETA 0.0h
+2026-12-03T04:08:48Z first_save_after: 2026-12-03T03:55:06Z 3. raw B4, context full
+2026-12-03T04:08:48Z first_save_after: 2026-12-03T04:03:21Z    exit code 0
+2026-12-03T04:08:48Z first_save_after: context the window of the backbone: 97 configurations, 5857 passes, 371330 windows, 854,077,959 raw values
+2026-12-03T04:08:48Z first_save_after: NaN 0, +inf 0, -inf 0; configurations with a non-finite value: 0
+2026-12-03T04:08:48Z first_save_after: time 493 s; peak GPU memory of the process 610 MiB (torch reserved, without the CUDA context)
+2026-12-03T04:08:48Z first_save_after: RAW CHECK: PASS
+2026-12-03T04:08:48Z first_save_after: 2026-12-03T04:03:21Z 3. raw B4, context 1024
+2026-12-03T04:08:48Z first_save_after: 2026-12-03T04:07:58Z    exit code 0
+2026-12-03T04:08:48Z first_save_after: context 1024: 97 configurations, 5857 passes, 371330 windows, 854,077,959 raw values
+2026-12-03T04:08:48Z first_save_after: NaN 0, +inf 0, -inf 0; configurations with a non-finite value: 0
+2026-12-03T04:08:48Z first_save_after: time 275 s; peak GPU memory of the process 398 MiB (torch reserved, without the CUDA context)
+2026-12-03T04:08:48Z first_save_after: RAW CHECK: PASS
+2026-12-03T04:08:48Z first_save_after: 2026-12-03T04:07:58Z FIRST-SAVE CHECK: PASS
+2026-12-03T04:08:48Z first_save_after: end

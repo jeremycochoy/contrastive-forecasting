@@ -1,0 +1,9 @@
+smoke_w4096_align_2k_resblock: resblock head, 6,699,872 parameters, 3000 steps of 256 windows of 4096 values
+[     5] loss=0.3224  lr=2e-06  0.08 steps/s  ETA 9.9h
+[    10] loss=0.3052  lr=4.5e-06  2.99 steps/s  ETA 0.3h
+[    15] loss=0.2853  lr=7e-06  2.96 steps/s  ETA 0.3h
+[    20] loss=0.2783  lr=9.5e-06  2.04 steps/s  ETA 0.4h
+[    25] loss=0.2585  lr=1.2e-05  1.99 steps/s  ETA 0.4h
+[    30] loss=0.2523  lr=1.45e-05  2.18 steps/s  ETA 0.4h
+[    35] loss=0.2619  lr=1.7e-05  1.88 steps/s  ETA 0.4h
+[    40] loss=0.2555  lr=1.95e-05  1.88 steps/s  ETA 0.4h

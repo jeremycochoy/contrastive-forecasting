@@ -1,0 +1,4 @@
+GPU 1 before the check (about 10:20 UTC): 1 MiB used
+timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k: width 256, 8 heads of 32; 11,572,299 parameters
+model.fused True (kernels.attention_available(cuda, 32) = True); the kernels of all heads (HEADS_SIZES (24, 32)): yes
+PASS: 8 heads of 32 and the fused kernels of all heads

@@ -1,0 +1,74 @@
+timestral_w4096_tau25_cw20_ema_const_10k_resblock: resblock head, 6,699,872 parameters, 30000 steps of 256 windows of 4096 values
+[   500] loss=0.1819  lr=0.000249  2.18 steps/s  ETA 3.8h
+[  1000] loss=0.1854  lr=0.0005  3.03 steps/s  ETA 2.7h
+[  1500] loss=0.1842  lr=0.0005  3.12 steps/s  ETA 2.5h
+[  2000] loss=0.1656  lr=0.000499  3.26 steps/s  ETA 2.4h
+[  2500] loss=0.1826  lr=0.000497  3.25 steps/s  ETA 2.3h
+[  3000] loss=0.1739  lr=0.000495  3.29 steps/s  ETA 2.3h
+[  3500] loss=0.1634  lr=0.000492  3.16 steps/s  ETA 2.3h
+[  4000] loss=0.1712  lr=0.000488  3.30 steps/s  ETA 2.2h
+[  4500] loss=0.1790  lr=0.000484  3.25 steps/s  ETA 2.2h
+[  5000] loss=0.1732  lr=0.000479  3.07 steps/s  ETA 2.3h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_ema_const_10k_resblock_5k.pth
+[  5500] loss=0.1766  lr=0.000474  3.43 steps/s  ETA 2.0h
+[  6000] loss=0.1709  lr=0.000468  3.63 steps/s  ETA 1.8h
+[  6500] loss=0.1733  lr=0.000461  3.40 steps/s  ETA 1.9h
+[  7000] loss=0.1678  lr=0.000454  3.33 steps/s  ETA 1.9h
+[  7500] loss=0.1805  lr=0.000447  3.33 steps/s  ETA 1.9h
+[  8000] loss=0.1742  lr=0.000438  3.30 steps/s  ETA 1.9h
+[  8500] loss=0.1760  lr=0.00043  3.23 steps/s  ETA 1.8h
+[  9000] loss=0.1799  lr=0.000421  3.41 steps/s  ETA 1.7h
+[  9500] loss=0.1913  lr=0.000411  3.45 steps/s  ETA 1.6h
+[ 10000] loss=0.1612  lr=0.000401  3.40 steps/s  ETA 1.6h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_ema_const_10k_resblock_10k.pth
+[ 10500] loss=0.1774  lr=0.000391  3.27 steps/s  ETA 1.7h
+[ 11000] loss=0.1720  lr=0.00038  3.35 steps/s  ETA 1.6h
+[ 11500] loss=0.1632  lr=0.000369  3.27 steps/s  ETA 1.6h
+[ 12000] loss=0.1749  lr=0.000358  3.18 steps/s  ETA 1.6h
+[ 12500] loss=0.1778  lr=0.000347  3.34 steps/s  ETA 1.5h
+[ 13000] loss=0.1718  lr=0.000335  3.38 steps/s  ETA 1.4h
+[ 13500] loss=0.1714  lr=0.000323  3.48 steps/s  ETA 1.3h
+[ 14000] loss=0.1760  lr=0.000311  3.35 steps/s  ETA 1.3h
+[ 14500] loss=0.1765  lr=0.000299  3.04 steps/s  ETA 1.4h
+[data] range read era5_2006/data-00062-of-00096.arrow [11016, 13000) failed, try 1/20: 504 Server Error: Gateway Timeout for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/era5_2006/data-00062-of-00096.arrow
+[data] range read kdd2022/data-00000-of-00001.arrow [3732, 3788) failed, try 1/20: 504 Server Error: Gateway Timeout for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/kdd2022/data-00000-of-00001.arrow
+[data] range read borg_cluster_data_2011/data-00000-of-00031.arrow [340433232, 340433964) failed, try 1/20: 500 Server Error: Internal Server Error for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00000-of-00031.arrow
+[data] range read kdd2022/data-00000-of-00001.arrow [3732, 3788) failed, try 2/20: 500 Server Error: Internal Server Error for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/kdd2022/data-00000-of-00001.arrow
+[data] range read alibaba_cluster_trace_2018/data-00005-of-00010.arrow [56024072, 60364944) failed, try 1/20: 500 Server Error: Internal Server Error for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/alibaba_cluster_trace_2018/data-00005-of-00010.arrow
+[data] range read london_smart_meters_with_missing/data-00000-of-00002.arrow [156518648, 174510008) failed, try 1/20: 500 Server Error: Internal Server Error for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/london_smart_meters_with_missing/data-00000-of-00002.arrow
+[ 15000] loss=0.1742  lr=0.000287  1.93 steps/s  ETA 2.2h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_ema_const_10k_resblock_15k.pth
+[ 15500] loss=0.1803  lr=0.000275  3.25 steps/s  ETA 1.2h
+[ 16000] loss=0.1601  lr=0.000263  3.22 steps/s  ETA 1.2h
+[ 16500] loss=0.1695  lr=0.000251  3.34 steps/s  ETA 1.1h
+[ 17000] loss=0.1818  lr=0.000239  3.47 steps/s  ETA 1.0h
+[ 17500] loss=0.1714  lr=0.000227  3.39 steps/s  ETA 1.0h
+[ 18000] loss=0.1724  lr=0.000215  3.23 steps/s  ETA 1.0h
+[ 18500] loss=0.1866  lr=0.000203  3.39 steps/s  ETA 0.9h
+[ 19000] loss=0.1695  lr=0.000192  3.43 steps/s  ETA 0.9h
+[ 19500] loss=0.1950  lr=0.000181  3.50 steps/s  ETA 0.8h
+[ 20000] loss=0.1766  lr=0.00017  3.42 steps/s  ETA 0.8h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_ema_const_10k_resblock_20k.pth
+[ 20500] loss=0.1676  lr=0.000159  3.22 steps/s  ETA 0.8h
+[ 21000] loss=0.1701  lr=0.000149  3.17 steps/s  ETA 0.8h
+[ 21500] loss=0.1642  lr=0.000139  3.52 steps/s  ETA 0.7h
+[ 22000] loss=0.1657  lr=0.000129  3.24 steps/s  ETA 0.7h
+[ 22500] loss=0.1783  lr=0.00012  3.40 steps/s  ETA 0.6h
+[ 23000] loss=0.1725  lr=0.000112  3.08 steps/s  ETA 0.6h
+[ 23500] loss=0.1777  lr=0.000104  3.50 steps/s  ETA 0.5h
+[ 24000] loss=0.1676  lr=9.59e-05  3.39 steps/s  ETA 0.5h
+[ 24500] loss=0.1665  lr=8.88e-05  3.36 steps/s  ETA 0.5h
+[ 25000] loss=0.1719  lr=8.22e-05  3.30 steps/s  ETA 0.4h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_ema_const_10k_resblock_25k.pth
+[ 25500] loss=0.1705  lr=7.62e-05  3.39 steps/s  ETA 0.4h
+[ 26000] loss=0.1787  lr=7.08e-05  3.36 steps/s  ETA 0.3h
+[ 26500] loss=0.1617  lr=6.6e-05  3.31 steps/s  ETA 0.3h
+[ 27000] loss=0.1767  lr=6.18e-05  3.31 steps/s  ETA 0.3h
+[ 27500] loss=0.1692  lr=5.82e-05  3.49 steps/s  ETA 0.2h
+[ 28000] loss=0.1684  lr=5.53e-05  3.56 steps/s  ETA 0.2h
+[ 28500] loss=0.1726  lr=5.3e-05  3.58 steps/s  ETA 0.1h
+[ 29000] loss=0.1687  lr=5.13e-05  3.53 steps/s  ETA 0.1h
+[ 29500] loss=0.1858  lr=5.03e-05  3.35 steps/s  ETA 0.0h
+[ 30000] loss=0.1778  lr=5e-05  3.28 steps/s  ETA 0.0h
+  -> saved checkpoints/timestral_w4096_tau25_cw20_ema_const_10k_resblock_30k.pth
+  -> saved checkpoints/timestral_w4096_tau25_cw20_ema_const_10k_resblock_final.pth

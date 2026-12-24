@@ -1,0 +1,8 @@
+try 1: root@122.117.118.68: Permission denied (publickey).
+try 2: root@122.117.118.68: Permission denied (publickey).
+try 3: root@122.117.118.68: Permission denied (publickey).
+try 4: root@122.117.118.68: Permission denied (publickey).
+try 5: root@122.117.118.68: Permission denied (publickey).
+try 6: root@122.117.118.68: Permission denied (publickey).
+root@122.117.118.68: Permission denied (publickey).
+2026-12-02T15:33:00Z box: NVIDIA GeForce RTX 5090, 32607 MiB, 580.178.04; cpu.max 2687999 100000; nproc 224; 503 GB RAM; disk 60G total, 60G free; torch 2.9.1+cu130 True; tools: /usr/bin/curl /usr/bin/rsync 

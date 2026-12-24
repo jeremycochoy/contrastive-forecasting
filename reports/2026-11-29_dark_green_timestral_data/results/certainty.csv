@@ -1,0 +1,7 @@
+metric,name,at_166k,gap_166k,certainty_166k,best_stop_k,at_best,gap_best,certainty_best
+gm_mase,"Dark green, seed 1",0.930348,,,150,0.926034,,
+gm_mase,"Dark green, seed 2",0.929853,,0.47597,166,0.929853,,0.72166
+gm_mase,Timestral data,0.919658,-0.010442,0.01424,75,0.915546,-0.012398,0.00072
+gm_crps,"Dark green, seed 1",0.659453,,,150,0.657518,,
+gm_crps,"Dark green, seed 2",0.665556,,0.86167,166,0.665556,,0.90497
+gm_crps,Timestral data,0.648048,-0.014456,0.00005,75,0.658559,-0.002978,0.07898

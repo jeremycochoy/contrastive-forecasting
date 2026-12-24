@@ -1,0 +1,5 @@
+2026-12-09T14:35:45Z seed start
+size mismatch: temperature_rain_with_missing/data-00000-of-00001.arrow
+downloaded: 174 files, 1433 MB, size mismatches: 1
+moved 174, kept 0 (already there)
+2026-12-09T14:36:10Z seed end (rc 0)

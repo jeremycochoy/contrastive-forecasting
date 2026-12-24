@@ -1,0 +1,68 @@
+timestral_query_tau03_10k_resblock: resblock head, 6,699,872 parameters, 30000 steps of 256 windows
+[   500] loss=0.1405  lr=0.000249  1.54 steps/s  ETA 5.3h
+[  1000] loss=0.1359  lr=0.0005  1.87 steps/s  ETA 4.3h
+[  1500] loss=0.1295  lr=0.0005  1.87 steps/s  ETA 4.2h
+[  2000] loss=0.1296  lr=0.000499  1.87 steps/s  ETA 4.2h
+[  2500] loss=0.1304  lr=0.000497  1.87 steps/s  ETA 4.1h
+[  3000] loss=0.1247  lr=0.000495  1.87 steps/s  ETA 4.0h
+[  3500] loss=0.1329  lr=0.000492  1.87 steps/s  ETA 3.9h
+[  4000] loss=0.1296  lr=0.000488  1.87 steps/s  ETA 3.9h
+[  4500] loss=0.1207  lr=0.000484  1.87 steps/s  ETA 3.8h
+[  5000] loss=0.1302  lr=0.000479  1.87 steps/s  ETA 3.7h
+  -> saved checkpoints/timestral_query_tau03_10k_resblock_5k.pth
+[  5500] loss=0.1309  lr=0.000474  1.87 steps/s  ETA 3.6h
+[  6000] loss=0.1241  lr=0.000468  1.87 steps/s  ETA 3.6h
+[  6500] loss=0.1285  lr=0.000461  1.87 steps/s  ETA 3.5h
+[  7000] loss=0.1301  lr=0.000454  1.87 steps/s  ETA 3.4h
+[  7500] loss=0.1263  lr=0.000447  1.87 steps/s  ETA 3.3h
+[  8000] loss=0.1372  lr=0.000438  1.87 steps/s  ETA 3.3h
+[  8500] loss=0.1270  lr=0.00043  1.87 steps/s  ETA 3.2h
+[  9000] loss=0.1281  lr=0.000421  1.87 steps/s  ETA 3.1h
+[  9500] loss=0.1225  lr=0.000411  1.87 steps/s  ETA 3.0h
+[ 10000] loss=0.1337  lr=0.000401  1.87 steps/s  ETA 3.0h
+  -> saved checkpoints/timestral_query_tau03_10k_resblock_10k.pth
+[ 10500] loss=0.1299  lr=0.000391  1.87 steps/s  ETA 2.9h
+[ 11000] loss=0.1317  lr=0.00038  1.87 steps/s  ETA 2.8h
+[ 11500] loss=0.1397  lr=0.000369  1.87 steps/s  ETA 2.7h
+[ 12000] loss=0.1263  lr=0.000358  1.87 steps/s  ETA 2.7h
+[ 12500] loss=0.1280  lr=0.000347  1.87 steps/s  ETA 2.6h
+[ 13000] loss=0.1197  lr=0.000335  1.87 steps/s  ETA 2.5h
+[ 13500] loss=0.1229  lr=0.000323  1.87 steps/s  ETA 2.4h
+[ 14000] loss=0.1271  lr=0.000311  1.87 steps/s  ETA 2.4h
+[ 14500] loss=0.1268  lr=0.000299  1.87 steps/s  ETA 2.3h
+[ 15000] loss=0.1294  lr=0.000287  1.87 steps/s  ETA 2.2h
+  -> saved checkpoints/timestral_query_tau03_10k_resblock_15k.pth
+[ 15500] loss=0.1171  lr=0.000275  1.87 steps/s  ETA 2.2h
+[ 16000] loss=0.1321  lr=0.000263  1.87 steps/s  ETA 2.1h
+[ 16500] loss=0.1237  lr=0.000251  2.15 steps/s  ETA 1.7h
+[ 17000] loss=0.1290  lr=0.000239  4.51 steps/s  ETA 0.8h
+[ 17500] loss=0.1232  lr=0.000227  5.42 steps/s  ETA 0.6h
+[ 18000] loss=0.1244  lr=0.000215  3.89 steps/s  ETA 0.9h
+[ 18500] loss=0.1283  lr=0.000203  4.10 steps/s  ETA 0.8h
+[ 19000] loss=0.1300  lr=0.000192  4.63 steps/s  ETA 0.7h
+[ 19500] loss=0.1261  lr=0.000181  5.64 steps/s  ETA 0.5h
+[ 20000] loss=0.1306  lr=0.00017  5.62 steps/s  ETA 0.5h
+  -> saved checkpoints/timestral_query_tau03_10k_resblock_20k.pth
+[ 20500] loss=0.1229  lr=0.000159  5.45 steps/s  ETA 0.5h
+[ 21000] loss=0.1253  lr=0.000149  5.55 steps/s  ETA 0.5h
+[ 21500] loss=0.1238  lr=0.000139  5.51 steps/s  ETA 0.4h
+[ 22000] loss=0.1257  lr=0.000129  5.63 steps/s  ETA 0.4h
+[ 22500] loss=0.1256  lr=0.00012  5.59 steps/s  ETA 0.4h
+[ 23000] loss=0.1247  lr=0.000112  5.62 steps/s  ETA 0.3h
+[ 23500] loss=0.1288  lr=0.000104  5.64 steps/s  ETA 0.3h
+[ 24000] loss=0.1297  lr=9.59e-05  5.62 steps/s  ETA 0.3h
+[ 24500] loss=0.1299  lr=8.88e-05  5.57 steps/s  ETA 0.3h
+[ 25000] loss=0.1302  lr=8.22e-05  5.63 steps/s  ETA 0.2h
+  -> saved checkpoints/timestral_query_tau03_10k_resblock_25k.pth
+[ 25500] loss=0.1249  lr=7.62e-05  5.63 steps/s  ETA 0.2h
+[ 26000] loss=0.1228  lr=7.08e-05  5.34 steps/s  ETA 0.2h
+[ 26500] loss=0.1272  lr=6.6e-05  5.59 steps/s  ETA 0.2h
+[ 27000] loss=0.1277  lr=6.18e-05  5.57 steps/s  ETA 0.1h
+[ 27500] loss=0.1235  lr=5.82e-05  5.64 steps/s  ETA 0.1h
+[ 28000] loss=0.1321  lr=5.53e-05  5.62 steps/s  ETA 0.1h
+[ 28500] loss=0.1269  lr=5.3e-05  5.64 steps/s  ETA 0.1h
+[ 29000] loss=0.1246  lr=5.13e-05  5.59 steps/s  ETA 0.0h
+[ 29500] loss=0.1296  lr=5.03e-05  5.62 steps/s  ETA 0.0h
+[ 30000] loss=0.1301  lr=5e-05  5.64 steps/s  ETA 0.0h
+  -> saved checkpoints/timestral_query_tau03_10k_resblock_30k.pth
+  -> saved checkpoints/timestral_query_tau03_10k_resblock_final.pth

@@ -1,0 +1,13 @@
+rows 2000, steps 1 to 2000; NaN or inf values in any column: 0
+step 1: loss 125.830, sigreg_e 60.974, sigreg_h 8.370, l_joint 14.1216
+      steps  sigreg_e    (min    max)  sigreg_h     loss  l_joint
+    1-   10    58.536  56.168  60.974     7.869  122.192  13.9466
+   11-  100    56.261  50.376  60.488     3.913  114.561  13.5967
+  101-  250    44.659  30.073  56.492     0.865   98.133  13.1524
+  251-  500    23.254  13.665  34.845     0.555   75.927  13.0296
+  501- 1000    10.998   7.193  16.866     0.504   63.462  12.9900
+ 1001- 1500     7.262   5.175  10.225     0.438   59.263  12.8908
+ 1501- 2000     5.557   4.311   7.661     0.382   57.366  12.8566
+mixup on 600 of 2000 steps = 0.300 (p = 0.3, binomial 95 % range 0.280 to 0.320)
+ema_tau 0.99995000 at step 1, 0.99995060 at step 2000
+loss = 4 x l_joint + 1 x sigreg_e + 1 x sigreg_h: largest gap 7.63e-06 (step 2), largest relative gap 1.13e-07; the parts give the loss

@@ -1,0 +1,52 @@
+nonregression_check.py: the heads of before #486 on origin/experiments (9f22948f) and on this branch (the final code), CPU of elisa, 2026-11-28.
+Loss rows and final heads of 21 kinds of head (solo and shared runs, 4 steps), and the result tables of 5 heads (B4, 2 configs).
+
+solo control (4 steps): EQUAL
+solo control_ewma (4 steps): EQUAL
+solo transformer_f_only (4 steps): EQUAL
+solo linear_f_only (4 steps): EQUAL
+solo linear_point (4 steps): EQUAL
+solo gru (4 steps): EQUAL
+solo bank (4 steps): EQUAL
+solo bank_linear (4 steps): EQUAL
+solo bank_row4 (4 steps): EQUAL
+solo recon (4 steps): EQUAL
+solo recon_linear_bank (4 steps): EQUAL
+solo family_shared (4 steps): EQUAL
+solo family_heads_draw (4 steps): EQUAL
+solo blocks (4 steps): EQUAL
+solo blocks_sep (4 steps): EQUAL
+solo old_control (4 steps): EQUAL
+solo old_gru_point (4 steps): EQUAL
+solo old_mixed_rollout (4 steps): EQUAL
+solo old_recon_forecaster (4 steps): EQUAL
+solo old_gaussian (4 steps): EQUAL
+solo old_wsd (4 steps): EQUAL
+shared control (4 steps): EQUAL
+shared control_ewma (4 steps): EQUAL
+shared transformer_f_only (4 steps): EQUAL
+shared linear_f_only (4 steps): EQUAL
+shared linear_point (4 steps): EQUAL
+shared gru (4 steps): EQUAL
+shared bank (4 steps): EQUAL
+shared bank_linear (4 steps): EQUAL
+shared bank_row4 (4 steps): EQUAL
+shared recon (4 steps): EQUAL
+shared recon_linear_bank (4 steps): EQUAL
+shared family_shared (4 steps): EQUAL
+shared family_heads_draw (4 steps): EQUAL
+shared blocks (4 steps): EQUAL
+shared blocks_sep (4 steps): EQUAL
+shared old_control (4 steps): EQUAL
+shared old_gru_point (4 steps): EQUAL
+shared old_mixed_rollout (4 steps): EQUAL
+shared old_recon_forecaster (4 steps): EQUAL
+shared old_gaussian (4 steps): EQUAL
+shared old_wsd (4 steps): EQUAL
+score control (2 configs): EQUAL
+score linear_f_only (2 configs): EQUAL
+score bank (2 configs): EQUAL
+score family_shared (2 configs): EQUAL
+score blocks (2 configs): EQUAL
+21 heads, solo and shared, and 5 scores: 0 different
+rc=0

@@ -1,0 +1,2 @@
+step,loss,hf_rows_consumed,synth_rows_consumed,mixup_applied,ema_tau,rep_w,l_rep,l_align,sigreg_e,sigreg_h
+1,167.49563598632812,53,6,0,0.9999500006250001,1.0,14.07882308959961,1.9546703100204468,62.43756866455078,12.79241943359375

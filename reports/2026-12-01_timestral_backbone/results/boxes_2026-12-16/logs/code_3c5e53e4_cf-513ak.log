@@ -1,0 +1,4 @@
+2026-12-16T11:45:16Z copy_code (cf-513ak): the tar in S3 in 116 s
+2026-12-16T11:45:51Z code_s3_parallel: the tar on the box in 30 s (32 ranges), md5 a767f3d621ad054f72bf8c150646d476 = the elisa tar (S3 ETag 2ef06cd555d6a420357b8a35da4b30b7-40)
+2026-12-16T11:46:09Z code_s3_parallel: md5 of the tree: elisa 63cd59811f35088efeacd663b7c6e259 box 63cd59811f35088efeacd663b7c6e259 MATCH
+2026-12-16T11:46:09Z code_s3_parallel rc 0

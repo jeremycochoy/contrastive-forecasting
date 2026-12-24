@@ -1,0 +1,60 @@
+Gate of the STL jumps 'tenth' against 'faithful' on 25,626 rows (2026-12-07T04:42Z): FAIL
+1. Same code: 75.2% of the rows (89.7% with no weights). Mismatches one step away: 90.9%. FAIL (limit 90%, or 80% with 95% one step away)
+2. C 3,359 against 3,772 (-10.9%), n_max 35,927 against 35,927 (+0.0%), S 589,255 against 661,706 (-10.9%). FAIL (limit 10%)
+3. Total variation of the source draw shares: 0.0517, floor 0.0583. pass (limit 0.02 and the floor)
+4. Adjusted Rand index on the faithful plane: 0.948, floor 0.905. pass (617 new codes transformed)
+Metric time of a row of 'tenth' on the worker processes: mean 1.89 s, median 2.13 s. Full job: 1,529 CPU-hours, 63.7 h on 24 processes.
+
+Map faithful_seed0:
+3,772 valid cells of 10,000, largest cell: 35,927 rows, 3,126,249 rows with a cell
+cells by their rows: 1: 430, 2-9: 426, 10-99: 790, 100-999: 1,628, 1,000-9,999: 457, 10,000+: 41
+d = 204.8 draws a step: one draw of each row in expectation after C x n_max / d = 661,706 steps
+coverage (the mean over the rows of the chance of one draw or more): 88.3% at 332,000 steps, 96.5% at 661,706 steps
+the 20 rows with the most expected draws at 332,000 steps (source, row, draws):
+  HZMETRO 6 18025.87
+  HZMETRO 9 18025.87
+  HZMETRO 33 18025.87
+  HZMETRO 38 18025.87
+  HZMETRO 64 18025.87
+  HZMETRO 67 18025.87
+  HZMETRO 75 18025.87
+  LOS_LOOP 9 18025.87
+  LOS_LOOP 58 18025.87
+  LOS_LOOP 61 18025.87
+  LOS_LOOP 90 18025.87
+  LOS_LOOP 96 18025.87
+  LOS_LOOP 112 18025.87
+  LOS_LOOP 126 18025.87
+  LOS_LOOP 127 18025.87
+  LOS_LOOP 155 18025.87
+  LOS_LOOP 163 18025.87
+  LOS_LOOP 171 18025.87
+  LOS_LOOP 198 18025.87
+  LOS_LOOP 199 18025.87
+
+Map tenth:
+3,359 valid cells of 10,000, largest cell: 35,927 rows, 3,126,249 rows with a cell
+cells by their rows: 1: 341, 2-9: 342, 10-99: 687, 100-999: 1,473, 1,000-9,999: 472, 10,000+: 44
+d = 204.8 draws a step: one draw of each row in expectation after C x n_max / d = 589,255 steps
+coverage (the mean over the rows of the chance of one draw or more): 89.9% at 332,000 steps, 96.4% at 589,255 steps
+the 20 rows with the most expected draws at 332,000 steps (source, row, draws):
+  HZMETRO 9 20242.21
+  HZMETRO 25 20242.21
+  HZMETRO 29 20242.21
+  LOS_LOOP 9 20242.21
+  LOS_LOOP 62 20242.21
+  LOS_LOOP 83 20242.21
+  LOS_LOOP 87 20242.21
+  LOS_LOOP 96 20242.21
+  LOS_LOOP 127 20242.21
+  LOS_LOOP 155 20242.21
+  LOS_LOOP 163 20242.21
+  LOS_LOOP 187 20242.21
+  LOS_LOOP 199 20242.21
+  LOS_LOOP 205 20242.21
+  PEMS08 10 20242.21
+  PEMS08 13 20242.21
+  PEMS08 60 20242.21
+  PEMS08 64 20242.21
+  PEMS08 114 20242.21
+  PEMS08 136 20242.21

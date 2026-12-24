@@ -1,0 +1,11 @@
+== /home/jupyter/cf_runs/cf-513/elisa_train/timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k: checkpoints eval follow_heads.sh head_lookahead.py heads logs results run.env run.sh score.env score_one.sh stop_at.sh stop_next_save.sh supervise.sh train_lookahead.py
+== check 1: the FLAGS against run C (timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k)
+--data-root: ref run /workspace/gift, new run (absent): allowed
+--rep-positive: ref run (absent), new run constant: allowed
+--rep-weight: ref run 0, new run 1: allowed
+--run-name: ref run timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k, new run timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k: allowed
+20 flags equal; PASS: the differences are only in --data-root, --rep-positive, --rep-weight, --run-name
+== check 2: the L_rep FLAGS against R32 (timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k)
+--rep-weight: R32 1, new run 1: same
+--rep-positive: R32 constant, new run constant: same
+PASS: the L_rep FLAGS are those of R32

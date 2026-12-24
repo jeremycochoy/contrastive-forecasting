@@ -1,0 +1,61 @@
+The 125k stop of timestral_w4096_align_cov_rep1c (code 8b6a790b): the multivariate score (eval/125k/b4_mv_8b6a790b,
+score.py --mode multivariate --copy-from the univariate all_results.csv) against the univariate score (eval/125k/b4_8b6a790b).
+The values are the columns of summary.txt: MASE, the MASE of the seasonal naive forecast (SN_MASE), and Relative =
+MASE / SN_MASE. GM-MASE of summary.txt is the geometric mean of Relative over the 97 configurations.
+
+GM-MASE (summary.txt): univariate 0.8035, multivariate 0.8155
+Recomputed from the Relative column: univariate 0.8035, multivariate 0.8155
+Configurations with a value of their own in the multivariate mode (MASE of all_results.csv at full precision): 47 of 97. The other 50 copy their univariate row (score.log: 50 lines "(copied)").
+Configurations with another 4-decimal Relative value in summary.txt: 47 of 97.
+GM of Relative over the 47 with a value of their own: univariate 0.8221, multivariate 0.8475
+GM of Relative with no bitbrains_fast_storage/5T/long (96 configurations): univariate 0.8034, multivariate 0.8154
+GM of Relative with no bitbrains_fast_storage/H/short, the configuration of the largest ratio (96 configurations): univariate 0.8039, multivariate 0.8068
+
+configuration                                 MASE u   MASE mv      SN u     SN mv  Rel mv/u
+bitbrains_fast_storage/H/short                0.9950    2.9357    1.2985    1.2985      2.95
+bizitobs_service/10S/long                     3.2779    3.5669    1.3672    1.3672      1.09
+ett2/W/short                                  0.8614    0.9332    0.7785    0.7785      1.08
+bizitobs_application/10S/medium               6.3203    6.7738    2.6914    2.6914      1.07
+bizitobs_service/10S/short                    1.4311    1.5324    1.2253    1.2253      1.07
+bizitobs_application/10S/short                2.3929    2.5198    2.2423    2.2423      1.05
+bizitobs_service/10S/medium                   3.4261    3.5913    1.3206    1.3206      1.05
+ett1/H/medium                                 1.2608    1.3151    1.5678    1.5678      1.04
+bizitobs_l2c/H/short                          0.5599    0.5838    1.2141    1.2141      1.04
+bizitobs_l2c/5T/short                         0.2876    0.2990    0.9860    0.9860      1.04
+bizitobs_application/10S/long                 6.9316    7.1919    3.2063    3.2063      1.04
+jena_weather/D/short                          1.0704    1.0906    1.5734    1.5734      1.02
+bizitobs_l2c/H/long                           0.6187    0.6283    1.4261    1.4261      1.02
+jena_weather/H/medium                         0.8361    0.8467    0.8886    0.8886      1.01
+bizitobs_l2c/5T/medium                        0.7949    0.8045    1.2436    1.2436      1.01
+ett2/H/short                                  0.7539    0.7621    0.9232    0.9232      1.01
+ett1/H/short                                  0.8415    0.8501    0.9773    0.9773      1.01
+m_dense/H/long                                0.7108    0.7177    1.4779    1.4779      1.01
+bizitobs_l2c/5T/long                          1.2539    1.2659    1.4543    1.4543      1.01
+m_dense/H/medium                              0.7047    0.7114    1.5699    1.5699      1.01
+jena_weather/H/short                          0.5554    0.5589    0.7229    0.7229      1.01
+ett2/H/long                                   1.1320    1.1389    1.1284    1.1284      1.01
+bitbrains_fast_storage/5T/medium              0.9844    0.9896    1.2203    1.2203      1.01
+m_dense/H/short                               0.8048    0.8087    1.4875    1.4875      1.00
+bitbrains_fast_storage/5T/long                0.9237    0.9274    1.1366    1.1366      1.00
+ett2/H/medium                                 1.1152    1.1171    1.2384    1.2384      1.00
+ett2/D/short                                  1.2705    1.2719    1.3901    1.3901      1.00
+bitbrains_rnd/H/short                         5.8785    5.8838    6.0374    6.0374      1.00
+bitbrains_rnd/5T/short                        1.6904    1.6901    1.9708    1.9708      1.00
+bitbrains_rnd/5T/long                         3.3429    3.3402    3.5013    3.5013      1.00
+bitbrains_rnd/5T/medium                       4.4223    4.4158    4.5424    4.5424      1.00
+bizitobs_l2c/H/medium                         0.5431    0.5419    1.5103    1.5103      1.00
+ett1/H/long                                   1.3943    1.3904    1.4787    1.4787      1.00
+ett2/15T/medium                               0.9039    0.8979    1.0512    1.0512      0.99
+ett2/15T/long                                 0.9207    0.9139    1.0127    1.0127      0.99
+ett1/W/short                                  1.5041    1.4919    1.7689    1.7689      0.99
+ett1/15T/short                                0.7110    0.7047    0.9342    0.9342      0.99
+ett2/15T/short                                0.7679    0.7609    1.0673    1.0673      0.99
+jena_weather/10T/medium                       0.6235    0.6105    0.7160    0.7160      0.98
+jena_weather/10T/long                         0.6538    0.6384    0.7615    0.7615      0.98
+bitbrains_fast_storage/5T/short               0.8391    0.8163    1.1360    1.1360      0.97
+m_dense/D/short                               0.7442    0.7239    1.6693    1.6693      0.97
+jena_weather/10T/short                        0.3012    0.2924    0.7429    0.7429      0.97
+ett1/15T/medium                               1.0107    0.9801    1.1883    1.1883      0.97
+ett1/D/short                                  1.6891    1.6223    1.7784    1.7784      0.96
+jena_weather/H/long                           0.9914    0.9472    1.2677    1.2677      0.96
+ett1/15T/long                                 1.0470    0.9927    1.1909    1.1909      0.95

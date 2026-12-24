@@ -1,0 +1,8 @@
+date -u: 2026-12-18 13:53:14 UTC
+checks: runner final check 13:49 UTC (w32k_p16/logs/cf-513ap_final_check.log): R32 heads 10/20/40/60/80k COMPLETE, C heads 20/40/60/80k COMPLETE, each stop 15 files in S3 with the md5 of elisa; 291 files of /workspace/cf513 + 3 of stage2_check pulled to box_archive/cf-513ap_2026-12-17/; token files deleted (left 0); Tonk bookings retracted. My check: CONTAINER_ID=66480955 (/proc/1/environ), vast label cf-513ap (2x RTX 5090), no token or credential file in /root or /workspace, both GPUs idle (1 MiB, 0 %), no python job; S3 s3://model.artifacts/manual/cf_runs/cf-513/<run>/: R32 114 objects (saves 0k-80k every 5k, 5 head finals, _final, optimizers), C 118 objects (0k-50k, _r2_55k-80k, 5 head finals, _r2_final, optimizers); reason: all jobs ended 13:42 UTC (the runner: no job left)
+Destroyed instance 66480955
+  Label:  cf-513ap
+  GPU:    2× RTX 5090
+  Uptime: 17h 41m
+  Spent:  $29.49
+exit=0

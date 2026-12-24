@@ -1,0 +1,10 @@
+The GPU resume check of the second stage on cf-513u, 2026-12-14 15:55 to 16:01 UTC (gpu_resume_check.sh, code fa01ce5e,
+the command of the run with --steps 200 --warmup 50 and a save at step 100). Relative loss differences |x - y| / |x|:
+  A2 against A (no stop, run again): max 0.00e+00, mean 0.00e+00
+  B against A (no stop, the same batches), steps 1 to 100: max 2.48e-04, mean 3.29e-05
+  B3 against B2 (2 resumes of the same save), steps 101 to 200: max 6.98e-05, mean 1.51e-05
+  B2 against A (a resume reads a new stream), steps 101 to 200: max 9.60e-02, mean 2.82e-02
+  mean loss, steps 101 to 200: A 54.7057, B2 55.1780, B3 55.1781
+The first step after each start is equal (A and B at step 1, B2 and B3 at step 101). The difference starts at the
+next step: the backward pass of a step is not bit-reproducible on this GPU, so the weights after one update differ.
+Each resume has the log line 'the GPU generator continues from the save'.

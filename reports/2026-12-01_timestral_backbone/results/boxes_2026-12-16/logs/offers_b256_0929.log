@@ -1,0 +1,18 @@
+# offers_b256.py 1200 6 0.003 <1|2> at 2026-12-16 09:29 UTC (the lines of the runner terminal; the RTX PRO 6000, H100 and H200 lines)
+=== 1 GPU
+2026-12-16T09:29:34Z 646 offers; 18 pass; rejected by: {'rel': 51, 'price': 7, 'dl price': 158, 'end date': 4, 'down': 91, 'CN': 1}
+ PASS             52123206  m111175 1x RTX PRO 6000 Max-Q   96G Ohio, US         1.373+disk 0.329=1.702/h dl 0.0026 down  1374 disk  1838 cpu 12.0 ram  126 rel 0.993 days 35 ver verified cuda 13.2
+ PASS             61477882  m34311  1x RTX PRO 6000 WS    96G Japan, JP        1.533+disk 0.219=1.753/h dl 0.0026 down  6328 disk  4241 cpu 32.0 ram  249 rel 0.999 days 8 ver verified cuda 13.4
+ PASS             64994249  m153870 1x RTX PRO 6000 Max-Q   96G Czechia, CZ      1.467+disk 0.329=1.795/h dl 0.0026 down  5628 disk  1347 cpu 12.0 ram  126 rel 0.992 days 365 ver verified cuda 13.3
+ PASS             64619715  m38194  1x RTX PRO 6000 WS    96G Minnesota, US    1.667+disk 0.548=2.215/h dl 0.0026 down  7886 disk  6299 cpu 32.0 ram  188 rel 0.998 days 44 ver verified cuda 13.5
+ PASS             65719263  m157762 1x H100 NVL           94G Bulgaria, BG     3.133+disk 0.438=3.572/h dl 0.0026 down  5082 disk  2602 cpu 28.0 ram  189 rel 0.991 days 29 ver verified cuda 13.2
+ PASS             58415942  m152183 1x H200 NVL          140G New Mexico, US   4.000+disk 0.329=4.329/h dl 0.0026 down  8410 disk  1840 cpu 85.3 ram  336 rel 0.997 days 12 ver verified cuda 13.2
+ PASS             57696999  m155215 1x H200 NVL          140G Germany, DE      4.000+disk 0.329=4.329/h dl 0.0026 down  3118 disk  2040 cpu 16.0 ram  153 rel 0.994 days 10 ver verified cuda 13.4
+=== 2 GPU
+2026-12-16T09:29:35Z 401 offers; 13 pass; rejected by: {'price': 23, 'dl price': 128, 'rel': 51, 'down': 62, 'end date': 2, 'CN': 8}
+ PASS             65021880  m149883 2x RTX 5090           32G British Columbia 1.547+disk 0.329=1.875/h dl 0.0027 down  1325 disk  1382 cpu 48.0 ram  126 rel 0.998 days 6 ver verified cuda 13.2
+ PASS             65021889  m149833 2x RTX 5090           32G British Columbia 1.547+disk 0.329=1.875/h dl 0.0027 down  1581 disk  1425 cpu 24.0 ram  126 rel 0.998 days 6 ver verified cuda 13.2
+ PASS             52123202  m111175 2x RTX PRO 6000 Max-Q   96G Ohio, US         2.747+disk 0.329=3.075/h dl 0.0026 down  1374 disk  3676 cpu 24.0 ram  252 rel 0.993 days 35 ver verified cuda 13.2
+ PASS             64994254  m153870 2x RTX PRO 6000 Max-Q   96G Czechia, CZ      2.933+disk 0.329=3.262/h dl 0.0026 down  5628 disk  2693 cpu 24.0 ram  252 rel 0.992 days 365 ver verified cuda 13.3
+ PASS             66037634  m47036  2x RTX PRO 6000 WS    96G Minnesota, US    3.147+disk 0.219=3.366/h dl 0.0026 down  1746 disk  6266 cpu 48.0 ram  251 rel 0.995 days 29 ver verified cuda 13.2
+ PASS             65323436  m56389  2x RTX PRO 6000 S     96G Texas, US        3.467+disk 0.438=3.905/h dl 0.0027 down 14723 disk  1853 cpu 64.0 ram  252 rel 0.992 days 16 ver verified cuda 13.1

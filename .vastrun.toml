@@ -2,5 +2,5 @@
 exclude = [".venv", "checkpoints", "results", "__pycache__", "*.pyc", "*.pth", "*.log", ".git", ".env"]
 
 [artifacts]
-download = ["results/", "checkpoints/*best*", "checkpoints/*losses*"]
+download = ["results/", "checkpoints/*_final*", "checkpoints/*losses*"]
 

@@ -1,0 +1,12 @@
+2026-12-10T14:56:01Z the failed start of timestral_w4096_align_cov_rep1c (cf-513l, forecast_query exp_avg_sq inf from step 250): its S3 objects move from manual/cf_runs/cf-513/timestral_w4096_align_cov_rep1c/ to manual/cf_runs/cf-513/timestral_w4096_align_cov_rep1c_fqinf/ (the order of the orchestrator, 2026-12-10 about 15:00 UTC)
+2026-12-10T14:56:03Z ckpt/timestral_w4096_align_cov_rep1c_0k.pth -> manual/cf_runs/cf-513/timestral_w4096_align_cov_rep1c_fqinf/ckpt/timestral_w4096_align_cov_rep1c_0k.pth: size 107927477, ETag 99a4802065c5c14e55d1aefdd78da8e6: same as the source
+2026-12-10T14:56:03Z   ckpt/timestral_w4096_align_cov_rep1c_0k.pth deleted
+2026-12-10T14:56:05Z ckpt/timestral_w4096_align_cov_rep1c_10k.pth -> manual/cf_runs/cf-513/timestral_w4096_align_cov_rep1c_fqinf/ckpt/timestral_w4096_align_cov_rep1c_10k.pth: size 107927663, ETag d9ebcd00896cff23ec4550e17d92124c: same as the source
+2026-12-10T14:56:05Z   ckpt/timestral_w4096_align_cov_rep1c_10k.pth deleted
+2026-12-10T14:56:07Z ckpt/timestral_w4096_align_cov_rep1c_10k_optimizer.pth -> manual/cf_runs/cf-513/timestral_w4096_align_cov_rep1c_fqinf/ckpt/timestral_w4096_align_cov_rep1c_10k_optimizer.pth: size 144044771, ETag 308d5b0ec8646d502be2c3cc0da9dc23: same as the source
+2026-12-10T14:56:07Z   ckpt/timestral_w4096_align_cov_rep1c_10k_optimizer.pth deleted
+2026-12-10T14:56:08Z ckpt/timestral_w4096_align_cov_rep1c_1k.pth -> manual/cf_runs/cf-513/timestral_w4096_align_cov_rep1c_fqinf/ckpt/timestral_w4096_align_cov_rep1c_1k.pth: size 107927477, ETag 6796188292e8d246d652b765e1286351: same as the source
+2026-12-10T14:56:09Z   ckpt/timestral_w4096_align_cov_rep1c_1k.pth deleted
+2026-12-10T14:56:10Z ckpt/timestral_w4096_align_cov_rep1c_5k.pth -> manual/cf_runs/cf-513/timestral_w4096_align_cov_rep1c_fqinf/ckpt/timestral_w4096_align_cov_rep1c_5k.pth: size 107927477, ETag d11987c9669d3191aa7eb5e256347eba: same as the source
+2026-12-10T14:56:10Z   ckpt/timestral_w4096_align_cov_rep1c_5k.pth deleted
+2026-12-10T14:56:11Z objects left under the old prefix: 0; under the failed-start prefix: 5

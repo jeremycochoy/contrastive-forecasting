@@ -1,0 +1,13 @@
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_10k_resblock: resblock head, 6,699,872 parameters, 30000 steps of 256 windows of 8192 values
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+[   500] loss=0.2012  lr=0.000249  0.93 steps/s  ETA 8.8h
+[  1000] loss=0.2031  lr=0.0005  1.02 steps/s  ETA 7.9h
+[  1500] loss=0.1965  lr=0.0005  1.37 steps/s  ETA 5.8h
+[  2000] loss=0.1995  lr=0.000499  1.32 steps/s  ETA 5.9h

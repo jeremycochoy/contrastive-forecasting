@@ -1,0 +1,74 @@
+The start of timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (S64S, cf#513) on elisa GPU 0, 2026-12-21
+
+The orders: the user (2026-12-21 12:12 to 12:17 UTC): the recipe of run C with a very small model (3 + 3 layers, 
+  width 64 or 128, heads of 16). The orchestrator: run_small_elisa_brief.md. The user (about 13:5x UTC): the new runs 
+  train with the latent sphere; (13:58 UTC) start the sphere runs as early as possible. The orchestrator: the FLAGS of 
+  S64 with --latent-sphere true, from step 0, on the sphere commit f2c21236 (the sphere on h and f only).
+The run: the FLAGS of S64 (timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k) with --latent-sphere true and the new --run-name. The full command:
+  --arch timestral --query-tokens --rep-weight 0 --ema-schedule ramp --window 32768 --batch-size 64 --covariates 
+  --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 
+  1e-3 --warmup 10000 --schedule linear --width 64 --heads 4 --encoder-layers 3 --forecaster-layers 3 --patch 16 
+  --forecast-block 64 --late-queries off --latent-sphere true --run-name 
+  timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k
+Check a (args_check_sphere.py: both FLAGS parsed by f2c21236, which makes the sphere the default):
+    run_name: no sphere timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k, sphere run timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: allowed
+    67 args equal; PASS: the differences are only in latent_sphere, run_name, and latent_sphere is true
+  S64 on its code e2c14843 against S64S on f2c21236 (args_cross_check.py):
+    latent_sphere: A false, B true
+    run_name: A timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k, B timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k
+    66 args equal, 2 differ
+Check 2 of the brief:
+  parse_args gives encoder 3 + forecaster 3 layers, width 64, 4 heads (head size 16), patch 16, forecast block 64 
+  patches = 1024 values, window 32768, batch 64, data_root None: PASS
+The parameters: 369,536 trainable parameters (the sphere adds no parameter).
+Checks b and c (sphere_check.py on GPU 0: one batch of 8 rows of 32,768 values; the second step sets random RMSNorm
+  gains of h and f and a random forecast_query, since at init these give the norm sqrt(width) or 0 with no sphere):
+  b1. context tokens at the input of the forecaster (8 rows x 2048 tokens, random gain of encoder_norm): norm min 8.00000, max 8.00000: norm sqrt(width)
+  b2. f, the output of run_forecaster ((8, 2048, 64), random gain of forecaster_norm): 16384 rows not 0, norm min 8.00000, max 8.00000; 0 rows 0: norm sqrt(width)
+  b3. the query tokens at the input of the forecaster (2048 tokens a row, forecast_query random, norm 8.3575): unchanged
+  b4. e at the input of the encoder layers ((8, 2048, 64), e norm mean 3.7506): unchanged
+  c.  one step from init: loss 116.0599, 61 gradients: all finite
+  PASS: b1 b2 b3 b4 c = 1 1 1 1 1, expected 1 1 1 1 1
+Check 3 of the brief (gpu_tests_small.sh: the GPU tests of f2c21236 on GPU 0, idle; the head size of S64S is 16):
+  tests/test_kernels.py: 102 passed, 2 warnings in 9.17s
+  tests/test_speed.py: 12 passed, 1 warning in 20.31s
+  tests/test_timestral_blocks.py: 31 passed, 1 warning in 2.94s
+    test_attention[context-3-30-3-16] PASSED
+    test_attention[two-3-30-3-16] PASSED
+    test_attention[queries only-3-30-3-16] PASSED
+    test_the_head_sizes_of_the_attention PASSED
+    test_the_kernels_of_all_heads_take_the_head_sizes_24_and_32[16-False] PASSED
+Check 4 of the brief (stream_check.py: the revision of the Hub stream, before the start):
+  the default route of elisa: enp37s0f0, 1000 Mb/s
+  index gift_pretrain_index.json.gz: revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874
+  the revision of the local copy of run C (cf-513an, copy_gift_cf-513an.log, check_local_copy PASS): 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874
+  same revision: PASS
+  Hub token in the environment: yes
+The code: /home/jupyter/cf_runs/cf-513/elisa_code/code_f2c21236 (a git worktree of the main checkout at f2c21236deeacb1d7044439a2f8360edd685e5d7, the slim snapshot of
+  make_snapshot_slim.sh; md5 of the tree 867b110165b564c0f8679e4cef118c78).
+  train_lookahead.py of run C with the timer of data_wait.py, head_lookahead.py of run C with head_memlog.py.
+The GPU: elisa GPU 0 (RTX 4090, 24,564 MiB), CUDA_VISIBLE_DEVICES=0 and expandable segments in run.env. Tonk gpu-booking
+  of GPU 0. GPU 1 belongs to the Timestral orchestrator: no job of this run on it.
+The first lines of train.log:
+  2026-12-21T14:03:52Z run.sh: python3 /home/jupyter/cf_runs/cf-513/elisa_code/code_f2c21236/train.py --arch timestral --query-tokens --rep-weight 0 --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --comp
+  train_lookahead: 4 chunks in flight for each large family, 32 read threads
+  timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: 369,611 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align
+  first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+The first 600 steps (first_steps_small.py: train_sampler.sh, data_wait.py, net_sampler_small.sh):
+  rate near step 300: 2.960 steps/s, 338 ms a step (steps 274 to 348 of the CSV, 25 s)
+  rate from step 151 to step 600: 2.974 steps/s
+  GPU use from step 151 to step 600: mean 19.1 %, 1 of 151 samples at 90 % or more, lowest 0 %
+  CPU use of the trainer process from step 151 to step 600: mean 158 % of one CPU
+  peak GPU memory to step 348: 4568 of 24564 MiB; to step 874: 4568 MiB
+  data wait from step 100 to step 600 (data_wait.tsv): 37.3 s of 161.9 s = 23.0 % of the step time
+  Hub read of the trainer from step 151 to step 600 (140 s): 67.94 MB/s, 21.2 MB a step; link of elisa (enp37s0f0, 
+    all processes): 98.63 MB/s received
+Chunk redraws of the stream: none.
+The 1k check (first_save_check.py of w32k_c_rep1c: each AdamW state finite, forecast_query moves from 0):
+  save of step 1000: AdamW states not finite: none of 61
+  forecast_query (transformer.forecast_query): L2 norm 2.690e-02 (0 at init), its largest exp_avg_sq 3.330e+03
+  PASS
+The saves: each 5k. stop_at.sh ends the trainer after the 80k save. s3_loop_small.sh copies each save to S3
+  (s3://model.artifacts/manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/), with the optimizer files of the stops 10, 20, 40, 60, 80
+  and of the newest save. The heads and the scores (80k, 10k, 20k, 40k, 60k, 3 scores each): the head box cf-513at (the
+  order of the orchestrator, 2026-12-21 about 14:10 UTC). Elisa GPU 0 runs the trainers only.

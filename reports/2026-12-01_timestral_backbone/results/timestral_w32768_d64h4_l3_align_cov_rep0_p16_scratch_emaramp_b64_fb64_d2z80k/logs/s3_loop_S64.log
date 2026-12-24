@@ -1,0 +1,15 @@
+2026-12-21T13:43:52Z s3_loop (S64): start, a pass each 300 s, stop file /home/jupyter/cf_runs/cf-513/w32k_small/STOP_S3_S64
+2026-12-21T13:43:52Z s3_loop (S64): pass
+pass: 0 sent, 0 failed, 0 whole saves on elisa, newest None, 0 ckpt objects in S3
+2026-12-21T13:48:54Z s3_loop (S64): pass
+sent manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_0k.pth (2286515 bytes, ETag = MD5 3afdc680879e2322f072fcc27a47f1fc)
+sent manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_0k_optimizer.pth (3045371 bytes, ETag = MD5 b44f0f7a473401271444fdc5bea15deb)
+pass: 2 sent, 0 failed, 1 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_0k.pth, 2 ckpt objects in S3
+2026-12-21T13:53:58Z s3_loop (S64): pass
+sent manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_1k.pth (2286515 bytes, ETag = MD5 d77a8e20eca601f1fbb56ab48a35c07f)
+sent manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_1k_optimizer.pth (3045371 bytes, ETag = MD5 b6e9a6c5306ba4f03162a739b497b1d2)
+deleted manual/cf_runs/cf-513/timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/ckpt/timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_0k_optimizer.pth (not a stop, not the newest save)
+pass: 2 sent, 0 failed, 2 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_1k.pth, 3 ckpt objects in S3
+2026-12-21T13:59:02Z s3_loop (S64): pass
+pass: 0 sent, 0 failed, 2 whole saves on elisa, newest timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_1k.pth, 3 ckpt objects in S3
+2026-12-21T14:00:51Z s3_loop (S64): stopped by runner 2 (STOP_S3_S64 and SIGTERM): the order to delete the checkpoints of S64

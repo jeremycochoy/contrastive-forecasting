@@ -1,0 +1,15 @@
+# The test suite of f7afc6e3 on the box (python3 -m pytest tests, 8 threads), 2026-12-01 19:47 UTC
+...............................sss................................       [100%]
+=============================== warnings summary ===============================
+tests/test_speed.py::test_speed
+  /opt/conda/lib/python3.11/site-packages/torch/nn/functional.py:2920: UserWarning: Mismatch dtype between input and weight: input dtype = c10::BFloat16, weight dtype = float, Cannot dispatch to fused implementation. (Triggered internally at /pytorch/aten/src/ATen/native/layer_norm.cpp:344.)
+    return torch.rms_norm(input, normalized_shape, weight, eps)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 5 durations ==============================
+3.85s call     tests/test_numbers.py::test_numbers[additions]
+3.05s call     tests/test_numbers.py::test_numbers[values]
+1.86s call     tests/test_numbers.py::test_numbers[align]
+1.78s call     tests/test_numbers.py::test_numbers[contrastive]
+1.74s call     tests/test_speed.py::test_speed
+63 passed, 3 skipped, 1 warning in 25.93s

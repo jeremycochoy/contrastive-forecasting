@@ -1,0 +1,17 @@
+2026-12-15T11:21:28Z the 10k pair is in S3
+2026-12-15T11:22:10Z timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k: timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_10k: the pair on the box, each E
+3b412006745b7b7a9789e0b7384a0a2f  checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_10k.pth
+5c5a326f86b562f99992091fc0e166a8  checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_10k_optimizer.pth
+MAX_HEADS=2 HEAD_FLAGS="--covariates --schedule linear --steps 15000" HEAD_LOOKAHEAD=4 HEAD_CODE=/workspace/cf513/code_04a7ce72
+SCORE_CODE=/workspace/cf513/code_04a7ce72
+2026-12-15T11:22:34Z heads: 10k: save /workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_10k.pth
+2026-12-15T11:22:34Z heads: 10k: try 1: train_head.py --backbone /workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_10k.pth --head resblock --cova
+head_lookahead: 4 chunks in flight for each large family, 32 read threads
+timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_10k_resblock: resblock head, 4,196,320 parameters, 15000 steps of 256 windows of 8192 values, schedule linear
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functio
+9927 python3 /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/head_lookahead.py /workspace/cf513/code_04a7ce72/train_head.py --backbone /workspace/cf513/timestral_w8192_tau2
+127039 python3 /workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/head_lookahead.py /workspace/cf513/code_04a7ce72/train_head.py --backbone /workspace/cf513/timestral_w8192_d192h8_a
+22995 MiB, 100 %
+S3 ETag 3b412006745b7b7a9789e0b7384a0a2f timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_10k.pth
+S3 ETag 5c5a326f86b562f99992091fc0e166a8 timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_10k_optimizer.pth
+2026-12-15T11:24:15Z the puller of 10k started

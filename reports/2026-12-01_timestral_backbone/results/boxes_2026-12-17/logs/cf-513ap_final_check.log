@@ -1,0 +1,21 @@
+2026-12-18T13:44:23Z final cf-513ap: our score loops and head followers left: 0
+2026-12-18T13:44:25Z final cf-513ap: == timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k: stops 10 20 40 60 80
+timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k: heads of 10 20 40 60 80: COMPLETE
+timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k 10k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k 20k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k 40k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k 60k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k 80k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k: COMPLETE
+2026-12-18T13:47:12Z final cf-513ap: == timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k: stops 20 40 60 80
+timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k: heads of 20 40 60 80: COMPLETE
+timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k 20k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k 40k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k 60k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k 80k: 15 files in S3 with the md5 of elisa
+timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k: COMPLETE
+2026-12-18T13:49:15Z final cf-513ap: pull of /workspace/logs/copy_gift.log
+2026-12-18T13:49:21Z final cf-513ap: pull of /workspace/cf513: 291 files
+2026-12-18T13:49:24Z final cf-513ap: pull of /workspace/stage2_check: 3 files
+2026-12-18T13:49:24Z final cf-513ap: our token files deleted, left: 0
+2026-12-18T13:49:25Z final cf-513ap: end

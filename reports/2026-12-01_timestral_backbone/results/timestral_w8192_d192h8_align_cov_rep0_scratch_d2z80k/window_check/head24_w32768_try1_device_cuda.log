@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/workspace/head24_check/head24_window_check.py", line 137, in <module>
+    main()
+  File "/workspace/head24_check/head24_window_check.py", line 112, in main
+    torch.cuda.set_per_process_memory_fraction(min(1.0, args.memory_mib * 2 ** 20 / total), device)
+  File "/opt/conda/lib/python3.11/site-packages/torch/cuda/memory.py", line 187, in set_per_process_memory_fraction
+    device = _get_device_index(device)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/cuda/_utils.py", line 373, in _get_device_index
+    return _torch_get_device_index(device, optional, allow_cpu)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_utils.py", line 872, in _get_device_index
+    raise ValueError(
+ValueError: Expected a torch.device with a specified index or an integer, but got:cuda
+exit code 1 at 2026-12-15T13:31:08Z

@@ -1,0 +1,4 @@
+new_contrastive: 17,990,475 parameters, 166000 steps of 204 real + 0 forked ARMA + 26 composite + 26 crossfade + 0 triplet rows, loss contrastive
+[    100] loss=99.7961  lr=1e-05  0.99 steps/s  step=1005ms  ETA 46.4h
+[    200] loss=86.5502  lr=2e-05  1.33 steps/s  step=750ms  ETA 34.6h
+[    300] loss=76.0230  lr=3e-05  1.34 steps/s  step=744ms  ETA 34.3h

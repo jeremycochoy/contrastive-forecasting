@@ -1,0 +1,18 @@
+2026-12-21T13:40:33Z gpu_tests_small: torch 2.8.0+cu128 Triton 3.4.0 NVIDIA GeForce RTX 4090, GPU 0 before: 2 MiB, 0 %
+tests/test_kernels.py: 
+tests/test_kernels.py: -- Docs: https://docs.pytest.org/en/stable/warnings.html
+tests/test_kernels.py: 102 passed, 2 warnings in 7.43s
+tests/test_speed.py: 
+tests/test_speed.py: -- Docs: https://docs.pytest.org/en/stable/warnings.html
+tests/test_speed.py: 12 passed, 1 warning in 14.50s
+tests/test_timestral_blocks.py: 
+tests/test_timestral_blocks.py: -- Docs: https://docs.pytest.org/en/stable/warnings.html
+tests/test_timestral_blocks.py: 31 passed, 1 warning in 2.39s
+== the 5 tests of the head size 16:
+  tests/test_kernels.py::test_attention[context-3-30-3-16] PASSED          [ 20%]
+  tests/test_kernels.py::test_attention[two-3-30-3-16] PASSED              [ 40%]
+  tests/test_kernels.py::test_attention[queries only-3-30-3-16] PASSED     [ 60%]
+  tests/test_kernels.py::test_the_head_sizes_of_the_attention PASSED       [ 80%]
+  tests/test_kernels.py::test_the_kernels_of_all_heads_take_the_head_sizes_24_and_32[16-False] PASSED [100%]
+  ================= 5 passed, 97 deselected, 1 warning in 4.23s ==================
+2026-12-21T13:41:09Z gpu_tests_small: end

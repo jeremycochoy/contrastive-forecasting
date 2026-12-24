@@ -1,0 +1,5 @@
+2026-12-07T14:10:32Z destroy cf-513g (64587938): it fails the gate (Hub 25.1 MB/s, US host 0.1 MB/s, one stream from France 4.4 MB/s); no file of a run and no token on it
+  Label:  cf-513g
+  GPU:    1× RTX 5090
+  Uptime: 9m
+  Spent:  $0.13

@@ -1,0 +1,16 @@
+STOPS 160 STOP_K 160
+2026-12-13T15:01:51Z runner: the host rebooted at 14:41 UTC; the run resumes from its 115k save, the last stop is 160k (stop_loop.sh: the head of 160k trains on cf-513t)
+2026-12-13T15:01:51Z stop_loop: start: timestral_w8192_align_rep1c_synth, stops 160, the trainer waits for a decision at: no stop
+2026-12-13T15:01:51Z stop_loop: 160k: the trainer runs to its save of 160k
+2026-12-13T15:01:52Z supervise: start 1 of 20: resume from /workspace/cf513/timestral_w8192_align_rep1c_synth/checkpoints/timestral_w8192_align_rep1c_synth_r5_115k.pth (step 115000)
+2026-12-13T15:01:51Z stop_at: waiting for the 160k save of timestral_w8192_align_rep1c_synth
+resumed /workspace/cf513/timestral_w8192_align_rep1c_synth/checkpoints/timestral_w8192_align_rep1c_synth_r5_115k.pth at step 115000
+timestral_w8192_align_rep1c_synth_r6: 17,990,475 parameters, 320000 steps of 0 real + 4 forked ARMA + 126 composite + 126 crossfade + 0 triplet rows of 8192 values, loss align
+115001,39.290626525878906,0,14950130,0,0.99995,1.0,16.332826614379883,0.5467605590820312,1.0198538303375244,0.0675220936536789
+115002,39.437801361083984,0,14950260,0,0.99995,1.0,16.332866668701172,0.5465529561042786,1.1701265573501587,0.07268890738487244
+    411     100 bash stop_loop.sh
+    423     100 bash supervise.sh
+    428     100 bash stop_at.sh
+    469     100 python3 /workspace/cf513/code_5642826f/train.py --arch timestral --query-tokens --rep-weight 1
+28626 MiB, 100 %
+15:03:31

@@ -1,0 +1,150 @@
+loop_seattle/5T/short                         MASE=  0.5414  (copied)
+loop_seattle/5T/medium                        MASE=  0.8142  (copied)
+loop_seattle/5T/long                          MASE=  0.9335  (copied)
+loop_seattle/D/short                          MASE=  0.8893  (copied)
+loop_seattle/H/short                          MASE=  0.8416  (copied)
+loop_seattle/H/medium                         MASE=  0.9008  (copied)
+loop_seattle/H/long                           MASE=  0.9046  (copied)
+0it [00:00, ?it/s]90it [00:01, 81.79it/s]90it [00:01, 81.78it/s]
+m_dense/D/short                               MASE=  0.7260  (1.1 s)
+0it [00:00, ?it/s]512it [00:03, 128.48it/s]600it [00:04, 129.90it/s]600it [00:04, 129.53it/s]
+m_dense/H/short                               MASE=  0.8104  (4.6 s)
+0it [00:00, ?it/s]120it [00:01, 114.85it/s]120it [00:01, 114.83it/s]
+m_dense/H/medium                              MASE=  0.7060  (1.1 s)
+0it [00:00, ?it/s]90it [00:01, 82.72it/s]90it [00:01, 82.71it/s]
+m_dense/H/long                                MASE=  0.7174  (1.1 s)
+sz_taxi/15T/short                             MASE=  0.5491  (copied)
+sz_taxi/15T/medium                            MASE=  0.5433  (copied)
+sz_taxi/15T/long                              MASE=  0.5157  (copied)
+sz_taxi/H/short                               MASE=  0.5702  (copied)
+0it [00:00, ?it/s]512it [00:03, 139.12it/s]1024it [00:07, 140.70it/s]1536it [00:10, 142.05it/s]2048it [00:14, 142.61it/s]2560it [00:18, 140.46it/s]3072it [00:21, 139.53it/s]3584it [00:25, 139.71it/s]4096it [00:29, 139.20it/s]4608it [00:32, 139.50it/s]5120it [00:36, 138.12it/s]5632it [00:40, 138.01it/s]6144it [00:44, 138.11it/s]6656it [00:47, 138.50it/s]7168it [00:51, 136.95it/s]7680it [00:55, 137.47it/s]8192it [00:59, 136.77it/s]8704it [01:02, 137.51it/s]9216it [01:06, 138.02it/s]9728it [01:10, 138.86it/s]10240it [01:13, 139.08it/s]10752it [01:17, 139.06it/s]11264it [01:21, 140.06it/s]11776it [01:24, 140.74it/s]12288it [01:28, 139.88it/s]12800it [01:32, 139.38it/s]13312it [01:35, 139.52it/s]13824it [01:39, 139.94it/s]14336it [01:43, 139.70it/s]14848it [01:46, 139.23it/s]15360it [01:50, 139.70it/s]15872it [01:54, 138.58it/s]16384it [01:57, 138.81it/s]16896it [02:01, 138.25it/s]17408it [02:05, 138.75it/s]17920it [02:08, 138.54it/s]18432it [02:12, 139.64it/s]18944it [02:16, 138.33it/s]19456it [02:20, 136.74it/s]19968it [02:23, 137.49it/s]20480it [02:27, 137.81it/s]20992it [02:31, 139.03it/s]21504it [02:34, 140.04it/s]22016it [02:38, 139.81it/s]22500it [02:41, 139.67it/s]22500it [02:41, 139.02it/s]
+bitbrains_fast_storage/5T/short               MASE=  0.8561  (161.9 s)
+0it [00:00, ?it/s]512it [00:04, 118.70it/s]1024it [00:08, 118.95it/s]1536it [00:12, 119.96it/s]2048it [00:17, 119.27it/s]2500it [00:21, 118.65it/s]2500it [00:21, 118.95it/s]
+bitbrains_fast_storage/5T/medium              MASE=  1.0016  (21.1 s)
+0it [00:00, ?it/s]512it [00:05, 88.52it/s]1024it [00:11, 88.79it/s]1536it [00:17, 88.46it/s]2048it [00:23, 88.76it/s]2500it [00:28, 89.14it/s]2500it [00:28, 88.91it/s]
+bitbrains_fast_storage/5T/long                MASE=  0.9798  (28.2 s)
+0it [00:00, ?it/s]512it [00:03, 149.62it/s]1024it [00:06, 149.97it/s]1536it [00:10, 150.43it/s]2048it [00:13, 150.41it/s]2500it [00:16, 150.94it/s]2500it [00:16, 150.61it/s]
+bitbrains_fast_storage/H/short                MASE=  1.8230  (16.6 s)
+0it [00:00, ?it/s]512it [00:03, 138.16it/s]1024it [00:07, 138.48it/s]1536it [00:11, 138.89it/s]2048it [00:14, 137.28it/s]2560it [00:18, 138.31it/s]3072it [00:22, 139.44it/s]3584it [00:25, 139.81it/s]4096it [00:29, 139.62it/s]4608it [00:33, 140.79it/s]5120it [00:36, 140.66it/s]5632it [00:40, 141.05it/s]6144it [00:43, 140.36it/s]6656it [00:47, 146.50it/s]7168it [00:50, 144.87it/s]7680it [00:54, 143.04it/s]8192it [00:58, 142.48it/s]8704it [01:01, 142.35it/s]9000it [01:03, 142.96it/s]9000it [01:03, 141.32it/s]
+bitbrains_rnd/5T/short                        MASE=  1.7131  (63.7 s)
+0it [00:00, ?it/s]512it [00:04, 122.84it/s]1000it [00:08, 122.44it/s]1000it [00:08, 122.50it/s]
+bitbrains_rnd/5T/medium                       MASE=  4.4107  (8.2 s)
+0it [00:00, ?it/s]512it [00:05, 88.46it/s]1000it [00:11, 89.09it/s]1000it [00:11, 88.99it/s]
+bitbrains_rnd/5T/long                         MASE=  3.4273  (11.3 s)
+0it [00:00, ?it/s]512it [00:03, 150.99it/s]1000it [00:06, 148.20it/s]1000it [00:06, 148.62it/s]
+bitbrains_rnd/H/short                         MASE=  5.7996  (6.7 s)
+0it [00:00, ?it/s]15it [00:00, 23.91it/s]15it [00:00, 23.90it/s]
+bizitobs_application/10S/short                MASE=  2.3005  (0.6 s)
+0it [00:00, ?it/s]2it [00:00, 16.17it/s]2it [00:00, 16.16it/s]
+bizitobs_application/10S/medium               MASE=  7.1715  (0.1 s)
+0it [00:00, ?it/s]1it [00:00, 15.34it/s]
+bizitobs_application/10S/long                 MASE=  7.6383  (0.1 s)
+0it [00:00, ?it/s]20it [00:00, 111.03it/s]20it [00:00, 110.94it/s]
+bizitobs_l2c/5T/short                         MASE=  0.3038  (0.2 s)
+0it [00:00, ?it/s]7it [00:00, 93.69it/s]
+bizitobs_l2c/5T/medium                        MASE=  0.8163  (0.1 s)
+0it [00:00, ?it/s]5it [00:00, 67.48it/s]
+bizitobs_l2c/5T/long                          MASE=  1.2391  (0.1 s)
+0it [00:00, ?it/s]6it [00:00, 106.96it/s]
+bizitobs_l2c/H/short                          MASE=  0.7736  (0.1 s)
+0it [00:00, ?it/s]1it [00:00, 41.69it/s]
+bizitobs_l2c/H/medium                         MASE=  0.7928  (0.0 s)
+0it [00:00, ?it/s]1it [00:00, 29.68it/s]
+bizitobs_l2c/H/long                           MASE=  0.8732  (0.0 s)
+0it [00:00, ?it/s]315it [00:12, 25.66it/s]315it [00:12, 25.66it/s]
+bizitobs_service/10S/short                    MASE=  1.4031  (12.3 s)
+0it [00:00, ?it/s]42it [00:02, 17.59it/s]42it [00:02, 17.59it/s]
+bizitobs_service/10S/medium                   MASE=  3.7323  (2.4 s)
+0it [00:00, ?it/s]21it [00:01, 17.21it/s]21it [00:01, 17.20it/s]
+bizitobs_service/10S/long                     MASE=  3.7988  (1.2 s)
+car_parts/M/short                             MASE=  0.9006  (copied)
+covid_deaths/D/short                          MASE= 38.5662  (copied)
+electricity/15T/short                         MASE=  1.0915  (copied)
+electricity/15T/medium                        MASE=  0.8898  (copied)
+electricity/15T/long                          MASE=  0.9441  (copied)
+electricity/D/short                           MASE=  1.4363  (copied)
+electricity/H/short                           MASE=  1.0409  (copied)
+electricity/H/medium                          MASE=  1.1126  (copied)
+electricity/H/long                            MASE=  1.2515  (copied)
+electricity/W/short                           MASE=  1.7661  (copied)
+0it [00:00, ?it/s]20it [00:00, 121.70it/s]20it [00:00, 121.57it/s]
+ett1/15T/short                                MASE=  0.6900  (0.2 s)
+0it [00:00, ?it/s]15it [00:00, 110.77it/s]15it [00:00, 110.65it/s]
+ett1/15T/medium                               MASE=  1.0232  (0.1 s)
+0it [00:00, ?it/s]10it [00:00, 71.44it/s]10it [00:00, 71.35it/s]
+ett1/15T/long                                 MASE=  1.0305  (0.1 s)
+0it [00:00, ?it/s]3it [00:00, 120.54it/s]
+ett1/D/short                                  MASE=  1.6799  (0.0 s)
+0it [00:00, ?it/s]20it [00:00, 129.98it/s]20it [00:00, 129.86it/s]
+ett1/H/short                                  MASE=  0.8433  (0.2 s)
+0it [00:00, ?it/s]4it [00:00, 96.76it/s]
+ett1/H/medium                                 MASE=  1.3292  (0.0 s)
+0it [00:00, ?it/s]3it [00:00, 60.00it/s]
+ett1/H/long                                   MASE=  1.3501  (0.1 s)
+0it [00:00, ?it/s]2it [00:00, 70.70it/s]
+ett1/W/short                                  MASE=  1.4841  (0.0 s)
+0it [00:00, ?it/s]20it [00:00, 122.07it/s]20it [00:00, 121.95it/s]
+ett2/15T/short                                MASE=  0.7830  (0.2 s)
+0it [00:00, ?it/s]15it [00:00, 110.46it/s]15it [00:00, 110.30it/s]
+ett2/15T/medium                               MASE=  0.9419  (0.1 s)
+0it [00:00, ?it/s]10it [00:00, 72.09it/s]10it [00:00, 72.02it/s]
+ett2/15T/long                                 MASE=  0.9231  (0.1 s)
+0it [00:00, ?it/s]3it [00:00, 93.64it/s]
+ett2/D/short                                  MASE=  1.3417  (0.0 s)
+0it [00:00, ?it/s]20it [00:00, 131.09it/s]20it [00:00, 130.97it/s]
+ett2/H/short                                  MASE=  0.7544  (0.2 s)
+0it [00:00, ?it/s]4it [00:00, 97.62it/s]
+ett2/H/medium                                 MASE=  1.0695  (0.0 s)
+0it [00:00, ?it/s]3it [00:00, 61.63it/s]
+ett2/H/long                                   MASE=  1.0689  (0.1 s)
+0it [00:00, ?it/s]2it [00:00, 63.93it/s]
+ett2/W/short                                  MASE=  0.9103  (0.0 s)
+hierarchical_sales/D/short                    MASE=  0.7424  (copied)
+hierarchical_sales/W/short                    MASE=  0.7401  (copied)
+hospital/M/short                              MASE=  0.7790  (copied)
+0it [00:00, ?it/s]20it [00:00, 34.33it/s]20it [00:00, 34.32it/s]
+jena_weather/10T/short                        MASE=  0.2963  (0.6 s)
+0it [00:00, ?it/s]11it [00:00, 29.72it/s]11it [00:00, 29.70it/s]
+jena_weather/10T/medium                       MASE=  0.6259  (0.4 s)
+0it [00:00, ?it/s]8it [00:00, 23.31it/s]8it [00:00, 23.30it/s]
+jena_weather/10T/long                         MASE=  0.6531  (0.4 s)
+0it [00:00, ?it/s]2it [00:00, 44.03it/s]
+jena_weather/D/short                          MASE=  1.1515  (0.1 s)
+0it [00:00, ?it/s]19it [00:00, 45.09it/s]19it [00:00, 45.07it/s]
+jena_weather/H/short                          MASE=  0.5493  (0.4 s)
+0it [00:00, ?it/s]2it [00:00, 36.81it/s]
+jena_weather/H/medium                         MASE=  0.7664  (0.1 s)
+0it [00:00, ?it/s]2it [00:00, 33.08it/s]
+jena_weather/H/long                           MASE=  1.0096  (0.1 s)
+kdd_cup_2018/D/short                          MASE=  1.1917  (copied)
+kdd_cup_2018/H/short                          MASE=  0.9873  (copied)
+kdd_cup_2018/H/medium                         MASE=  1.1096  (copied)
+kdd_cup_2018/H/long                           MASE=  1.0656  (copied)
+m4_daily/D/short                              MASE=  3.8327  (copied)
+m4_hourly/H/short                             MASE=  1.4209  (copied)
+m4_monthly/M/short                            MASE=  1.0459  (copied)
+m4_quarterly/Q/short                          MASE=  1.3587  (copied)
+m4_weekly/W/short                             MASE=  3.2156  (copied)
+m4_yearly/A/short                             MASE=  4.5367  (copied)
+restaurant/D/short                            MASE=  0.6944  (copied)
+saugeen/D/short                               MASE=  2.9927  (copied)
+saugeen/M/short                               MASE=  0.7651  (copied)
+saugeen/W/short                               MASE=  1.3629  (copied)
+solar/10T/short                               MASE=  1.2339  (copied)
+solar/10T/medium                              MASE=  0.8775  (copied)
+solar/10T/long                                MASE=  0.9080  (copied)
+solar/D/short                                 MASE=  0.9666  (copied)
+solar/H/short                                 MASE=  0.8748  (copied)
+solar/H/medium                                MASE=  0.9025  (copied)
+solar/H/long                                  MASE=  0.9570  (copied)
+solar/W/short                                 MASE=  1.2267  (copied)
+temperature_rain/D/short                      MASE=  1.3728  (copied)
+us_births/D/short                             MASE=  0.4835  (copied)
+us_births/M/short                             MASE=  1.0392  (copied)
+us_births/W/short                             MASE=  1.4267  (copied)
+GM-MASE (97 configs): 0.8255
+GM-CRPS (97 configs): 0.5661
+short (55 configs): GM-MASE 0.7824, GM-CRPS 0.5733
+medium (21 configs): GM-MASE 0.8723, GM-CRPS 0.5584
+long (21 configs): GM-MASE 0.8988, GM-CRPS 0.5552
+97 configurations in 347 s

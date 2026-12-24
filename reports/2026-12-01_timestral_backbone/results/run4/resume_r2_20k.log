@@ -1,0 +1,14 @@
+2026-12-02T19:16:25Z stop file and no trainer: 2026-12-02T19:15:58Z stop_at: timestral_dhf8_tau03_r2_20k.pth and its optimizer file load (step 20000): stop file written, SIGTERM to the trainer 3548
+2026-12-02T19:16:47Z timestral_dhf8_tau03: timestral_dhf8_tau03_r2_20k.pth: in S3, ETag a6432333720e9243da076d3f86afd5b6 = the box file
+2026-12-02T19:17:07Z timestral_dhf8_tau03: timestral_dhf8_tau03_r2_20k_optimizer.pth: in S3, ETag 8b3f3fa15917e50ec8be3505d74bb00e = the box file
+timestral_dhf8_tau03_r2_20k.pth: 107,926,175 bytes, md5 a6432333720e9243da076d3f86afd5b6 = ETag: True
+timestral_dhf8_tau03_r2_20k_optimizer.pth: 144,043,571 bytes, md5 8b3f3fa15917e50ec8be3505d74bb00e = ETag: True 
+backbone: 186 tensors, 27,423,804 values, all finite: True; M.load_backbone: TimestralBackbone, query tokens True
+optimizer file: step 20000, real windows 4,080,000, synthetic rows 520,000, 117 parameter states, all finite: True 
+2026-12-02T19:17:44Z /workspace/cf513/timestral_dhf8_tau03/run.env md5 match: STOP_K=${STOP_K:-100}
+2026-12-02T19:18:03Z stop_at.sh of timestral_dhf8_tau03: 54518: 2026-12-02T19:17:53Z stop_at: waiting for the 100k save of timestral_dhf8_tau03
+2026-12-02T19:18:07Z stop file removed, supervise.sh started
+2026-12-02T19:15:58Z supervise: stop file, end
+2026-12-02T19:18:08Z supervise: start 1 of 20: resume from /workspace/cf513/timestral_dhf8_tau03/checkpoints/timestral_dhf8_tau03_r2_20k.pth (step 20000)
+2026-12-02T19:18:08Z run.sh: python3 /workspace/cf513/code_1080cb66/train.py --arch timestral --query-tokens --steps 166000 --loss contrastive --run-name timestral_dhf8_tau03 --resume /workspace/cf513/timestral_dhf8_tau0
+resumed /workspace/cf513/timestral_dhf8_tau03/checkpoints/timestral_dhf8_tau03_r2_20k.pth at step 20000

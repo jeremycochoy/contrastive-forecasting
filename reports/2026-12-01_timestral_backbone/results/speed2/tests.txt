@@ -1,0 +1,26 @@
+# The tests of each commit of the second speed round (#513). The code of each commit is that of the tested commit.
+
+## CPU: elisa, CUDA_VISIBLE_DEVICES= (the GPU hidden). tests/test_ste_lint.py::TestChangedFiles reads a git diff: it
+## runs in the worktree, the other tests in a copy of the files of each commit.
+2c5a496a: 233 passed, 18 skipped, 1 deselected, 95 warnings in 58.44s
+f6970828: 233 passed, 24 skipped, 1 deselected, 95 warnings in 60.38s (0:01:00)
+8b883141: 233 passed, 27 skipped, 1 deselected, 95 warnings in 58.41s
+30dda075: 238 passed, 41 skipped, 1 deselected, 96 warnings in 58.72s
+72ee8cb5: 239 passed, 41 skipped, 1 deselected, 97 warnings in 62.76s (0:01:02)
+the worktree at 72ee8cb5, tests/test_ste_lint.py: 3 passed in 5.76s
+72ee8cb5, the interpreter of Triton: 32 passed, 1 skipped, 7037 warnings in 261.19s (0:04:21)
+
+## GPU: the RTX 5090 of cf-513u, after all the measurements. tests/test_kernels.py, test_speed.py,
+## test_timestral_blocks.py, test_timestral.py and test_covariates.py:
+2c5a496a: 111 passed
+f6970828: 117 passed
+8b883141: 120 passed
+30dda075: 139 passed
+72ee8cb5: 140 passed
+
+## Round 3 (orchestrator/implement_speed_r3_brief.md): the CPU of elisa, CUDA_VISIBLE_DEVICES= (the GPU hidden). No GPU
+## test: the rule of the user (2026-12-14 16:25 UTC) permits no GPU work.
+the CPU tests: 242 passed, 70 skipped, 98 warnings in 71.12s (0:01:11)
+tests/test_kernels.py, the interpreter of Triton: 61 passed, 1 skipped, 8141 warnings in 282.25s (0:04:42)
+test_series_negatives_of_latents_near_each_other, 24 cases, the interpreter with the dot of gpu_dots.py: all pass with the
+GPU rounding (gpu_dots.emulate()), all fail with a bf16 sum after each 8 products

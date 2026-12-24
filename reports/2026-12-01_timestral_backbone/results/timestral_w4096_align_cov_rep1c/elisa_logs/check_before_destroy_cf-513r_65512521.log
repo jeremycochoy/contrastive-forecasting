@@ -1,0 +1,9 @@
+2026-12-13T12:15:22Z the checks of cf-513r (vast 65512521) before its destroy, by the orchestrator of cf#513
+identity: vastrun-status: 65512521 cf-513r running RTX 5090, ssh6.vast.ai:26962 (rented by the runner on 2026-12-12 for the resume of timestral_w4096_align_cov_rep1c; resume_start_record.txt)
+decision source: the order of the user (2026-12-12 20:00:59 UTC) "Please continue the l align weight 1 constant positive OK?"; the resume ran to its last step, 166,000; the trainer ended by itself at 10:04:05 UTC with code 0 (runner commit 7c113f4c)
+box state (12:15 UTC, my ssh): GPU 2 MiB used, 0 % utilization, 0 compute apps, 0 python processes, 0 .sh processes (onstart excluded)
+scores: 100k, 125k, 150k and 166k, each with b4, b4_c1024 and b4_mv, in results/timestral_w4096_align_cov_rep1c/scores.csv; my recompute of 150k and 166k from all_results.csv gives the same values (166k: 0.8105 / 0.5561, 0.8386 / 0.5712, 0.8215 / 0.5574)
+S3 (my aws s3 ls of manual/cf_runs/cf-513/timestral_w4096_align_cov_rep1c/ at 12:15 UTC): 55 objects, 36 backbone saves from 0k to 166k, _r2_166k.pth (107,928,407 B) and its optimizer file, _r2_final.pth and its optimizer file, the 166k head final; s3_pair_check_166k.txt: md5 = ETag, all finite, step 166000; s3_complete_check_166k.txt: COMPLETE, 30 of 30 box files
+GPU tests: the 3 GPU test files of the PR head code 90d8a151 ran on this box at 12:11 and 12:12 UTC (my session, /root/cf_tests_90d8a151): 36 passed with pytest 7.4.4 (torch 2.9.1)
+elisa: the runner stopped the puller and the box loops; the elisa copies hold the 86,000 loss rows (80,001 to 166,000) and the 4 head finals
+decision: the run ended at its last step; destroy cf-513r

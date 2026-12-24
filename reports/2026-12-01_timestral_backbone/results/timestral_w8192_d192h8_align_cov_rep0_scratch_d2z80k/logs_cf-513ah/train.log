@@ -1,0 +1,498 @@
+2026-12-15T12:00:37Z run.sh: python3 /workspace/cf513/code_384eda78/train.py --arch timestral --query-tokens --rep-weight 0 --ema-schedule constant --window 8192 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 192 --heads 8 --run-name timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k --resume /workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_15k.pth (threads 4, Hub token: yes)
+resumed /workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_15k.pth at step 15000
+the GPU generator continues from the save
+timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r2: 6,495,819 parameters, 80000 steps of 212 real + 8 forked ARMA + 16 composite + 20 crossfade + 0 triplet rows of 8192 values, loss align
+first batch: 165 target rows, 47 past covariate rows, 0 padding rows of the 212 GiftEvalPretrain rows
+Traceback (most recent call last):
+  File "/workspace/cf513/code_384eda78/train.py", line 1006, in <module>
+    main()
+  File "/workspace/cf513/code_384eda78/train.py", line 969, in main
+    loss, terms, pad = latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, series)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/cf513/code_384eda78/train.py", line 399, in latent_objective
+    terms, total = pooled_terms(*query_forecasts(model, h, zero_pad, first, series), h, teacher, pad, args)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/cf513/code_384eda78/train.py", line 462, in query_forecasts
+    q, _, active = model.tiled_queries(h.transpose(1, 2).reshape(B * C, T, H), rows_of(zero_pad), first, series)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/cf513/code_384eda78/model.py", line 785, in tiled_queries
+    return self.queries(h, valid, anchor, active, series), anchor, active
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/cf513/code_384eda78/model.py", line 765, in queries
+    return self.run_forecaster(self.with_queries(h, T), self.time_mask(valid, anchor, active), positions, T,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/cf513/code_384eda78/model.py", line 741, in run_forecaster
+    x = layer(x, mask, cos, sin, n_ctx, variate, queries_only and i == n - 1)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+    return self._compiled_call_impl(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 832, in compile_wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/cf513/code_384eda78/timestral_blocks.py", line 198, in forward
+    def forward(self, x, mask, cos, sin, n_ctx=None, variate_mask=None, queries_only=False):
+  File "/opt/conda/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 1044, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/aot_autograd.py", line 1130, in forward
+    return compiled_fn(full_args)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 339, in runtime_wrapper
+    all_outs = call_func_at_runtime_with_args(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 129, in call_func_at_runtime_with_args
+    out = normalize_as_list(f(args))
+                            ^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 103, in g
+    return f(*args)
+           ^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/autograd/function.py", line 581, in apply
+    return super().apply(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 2118, in forward
+    fw_outs = call_func_at_runtime_with_args(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 129, in call_func_at_runtime_with_args
+    out = normalize_as_list(f(args))
+                            ^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 526, in wrapper
+    return compiled_fn(runtime_args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 724, in inner_fn
+    outs = compiled_fn(args)
+           ^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_inductor/output_code.py", line 613, in __call__
+    return self.current_callable(inputs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_inductor/utils.py", line 3017, in run
+    out = model(new_inputs)
+          ^^^^^^^^^^^^^^^^^
+  File "/tmp/torchinductor_root/my/cmyspluzula4yhvphfvmse2tl7cqd6srapiyvc5zcoazds7krii4.py", line 1295, in call
+    buf21 = empty_strided_cuda((262144, 576), (576, 1), torch.bfloat16)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 288.00 MiB. GPU 0 has a total capacity of 31.32 GiB of which 129.31 MiB is free. Process 9927 has 12.08 GiB memory in use. Process 127039 has 10.97 GiB memory in use. Including non-PyTorch memory, this process has 8.09 GiB memory in use. Of the allocated memory 6.99 GiB is allocated by PyTorch, and 535.35 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+2026-12-15T12:02:04Z run.sh: python3 /workspace/cf513/code_384eda78/train.py --arch timestral --query-tokens --rep-weight 0 --ema-schedule constant --window 8192 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 192 --heads 8 --run-name timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k --resume /workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_15k.pth (threads 4, Hub token: yes)
+resumed /workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_15k.pth at step 15000
+the GPU generator continues from the save
+timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r3: 6,495,819 parameters, 80000 steps of 212 real + 8 forked ARMA + 16 composite + 20 crossfade + 0 triplet rows of 8192 values, loss align
+first batch: 165 target rows, 47 past covariate rows, 0 padding rows of the 212 GiftEvalPretrain rows
+Traceback (most recent call last):
+  File "/workspace/cf513/code_384eda78/train.py", line 1006, in <module>
+    main()
+  File "/workspace/cf513/code_384eda78/train.py", line 969, in main
+    loss, terms, pad = latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, series)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/cf513/code_384eda78/train.py", line 399, in latent_objective
+    terms, total = pooled_terms(*query_forecasts(model, h, zero_pad, first, series), h, teacher, pad, args)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/cf513/code_384eda78/train.py", line 462, in query_forecasts
+    q, _, active = model.tiled_queries(h.transpose(1, 2).reshape(B * C, T, H), rows_of(zero_pad), first, series)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/cf513/code_384eda78/model.py", line 785, in tiled_queries
+    return self.queries(h, valid, anchor, active, series), anchor, active
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/cf513/code_384eda78/model.py", line 765, in queries
+    return self.run_forecaster(self.with_queries(h, T), self.time_mask(valid, anchor, active), positions, T,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/cf513/code_384eda78/model.py", line 741, in run_forecaster
+    x = layer(x, mask, cos, sin, n_ctx, variate, queries_only and i == n - 1)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+    return self._compiled_call_impl(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 832, in compile_wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/cf513/code_384eda78/timestral_blocks.py", line 198, in forward
+    def forward(self, x, mask, cos, sin, n_ctx=None, variate_mask=None, queries_only=False):
+  File "/opt/conda/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 1044, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/aot_autograd.py", line 1130, in forward
+    return compiled_fn(full_args)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 339, in runtime_wrapper
+    all_outs = call_func_at_runtime_with_args(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 129, in call_func_at_runtime_with_args
+    out = normalize_as_list(f(args))
+                            ^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 103, in g
+    return f(*args)
+           ^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/autograd/function.py", line 581, in apply
+    return super().apply(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 2118, in forward
+    fw_outs = call_func_at_runtime_with_args(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 129, in call_func_at_runtime_with_args
+    out = normalize_as_list(f(args))
+                            ^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 526, in wrapper
+    return compiled_fn(runtime_args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 724, in inner_fn
+    outs = compiled_fn(args)
+           ^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_inductor/output_code.py", line 613, in __call__
+    return self.current_callable(inputs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_inductor/utils.py", line 3017, in run
+    out = model(new_inputs)
+          ^^^^^^^^^^^^^^^^^
+  File "/tmp/torchinductor_root/my/cmyspluzula4yhvphfvmse2tl7cqd6srapiyvc5zcoazds7krii4.py", line 1295, in call
+    buf21 = empty_strided_cuda((262144, 576), (576, 1), torch.bfloat16)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 288.00 MiB. GPU 0 has a total capacity of 31.32 GiB of which 97.31 MiB is free. Process 9927 has 12.08 GiB memory in use. Process 127039 has 10.97 GiB memory in use. Including non-PyTorch memory, this process has 8.12 GiB memory in use. Of the allocated memory 6.99 GiB is allocated by PyTorch, and 567.35 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+2026-12-15T12:03:15Z run.sh: python3 /workspace/cf513/code_384eda78/train.py --arch timestral --query-tokens --rep-weight 0 --ema-schedule constant --window 8192 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 192 --heads 8 --run-name timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k --resume /workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_15k.pth (threads 4, Hub token: yes)
+resumed /workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k/checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_15k.pth at step 15000
+the GPU generator continues from the save
+timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4: 6,495,819 parameters, 80000 steps of 212 real + 8 forked ARMA + 16 composite + 20 crossfade + 0 triplet rows of 8192 values, loss align
+first batch: 165 target rows, 47 past covariate rows, 0 padding rows of the 212 GiftEvalPretrain rows
+[  15200] loss=32.5485  lr=0.000926  1.81 steps/s  step=551ms  ETA 9.9h
+[  15400] loss=33.0092  lr=0.000923  2.57 steps/s  step=389ms  ETA 7.0h
+[  15600] loss=34.1443  lr=0.00092  3.92 steps/s  step=255ms  ETA 4.6h
+[  15800] loss=34.1123  lr=0.000917  2.52 steps/s  step=396ms  ETA 7.1h
+[  16000] loss=34.4774  lr=0.000914  2.84 steps/s  step=353ms  ETA 6.3h
+[  16200] loss=35.5820  lr=0.000911  2.44 steps/s  step=410ms  ETA 7.3h
+[  16400] loss=34.6683  lr=0.000909  3.11 steps/s  step=322ms  ETA 5.7h
+[  16600] loss=33.4976  lr=0.000906  2.46 steps/s  step=406ms  ETA 7.2h
+[  16800] loss=31.7094  lr=0.000903  3.58 steps/s  step=279ms  ETA 4.9h
+[  17000] loss=30.2076  lr=0.0009  3.51 steps/s  step=285ms  ETA 5.0h
+[  17200] loss=34.0386  lr=0.000897  2.70 steps/s  step=371ms  ETA 6.5h
+[  17400] loss=30.8266  lr=0.000894  3.07 steps/s  step=326ms  ETA 5.7h
+[  17600] loss=35.2210  lr=0.000891  3.19 steps/s  step=313ms  ETA 5.4h
+[  17800] loss=36.1749  lr=0.000889  4.46 steps/s  step=224ms  ETA 3.9h
+[  18000] loss=28.6011  lr=0.000886  5.15 steps/s  step=194ms  ETA 3.3h
+[  18200] loss=32.1778  lr=0.000883  5.13 steps/s  step=195ms  ETA 3.3h
+[  18400] loss=30.3438  lr=0.00088  5.15 steps/s  step=194ms  ETA 3.3h
+[  18600] loss=34.3702  lr=0.000877  5.15 steps/s  step=194ms  ETA 3.3h
+[  18800] loss=33.0622  lr=0.000874  5.14 steps/s  step=195ms  ETA 3.3h
+[  19000] loss=32.9513  lr=0.000871  5.15 steps/s  step=194ms  ETA 3.3h
+[  19200] loss=32.9815  lr=0.000869  5.16 steps/s  step=194ms  ETA 3.3h
+[  19400] loss=34.5991  lr=0.000866  5.14 steps/s  step=194ms  ETA 3.3h
+[  19600] loss=32.4543  lr=0.000863  5.15 steps/s  step=194ms  ETA 3.3h
+[  19800] loss=32.2551  lr=0.00086  5.16 steps/s  step=194ms  ETA 3.2h
+[  20000] loss=34.4156  lr=0.000857  5.16 steps/s  step=194ms  ETA 3.2h
+  -> saved checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_20k.pth
+[  20200] loss=36.2411  lr=0.000854  5.14 steps/s  step=194ms  ETA 3.2h
+[  20400] loss=34.2267  lr=0.000851  5.15 steps/s  step=194ms  ETA 3.2h
+[  20600] loss=31.1403  lr=0.000849  5.15 steps/s  step=194ms  ETA 3.2h
+[  20800] loss=38.1102  lr=0.000846  5.15 steps/s  step=194ms  ETA 3.2h
+[  21000] loss=34.2152  lr=0.000843  5.15 steps/s  step=194ms  ETA 3.2h
+[  21200] loss=30.5258  lr=0.00084  5.14 steps/s  step=195ms  ETA 3.2h
+[  21400] loss=37.5569  lr=0.000837  5.14 steps/s  step=195ms  ETA 3.2h
+[  21600] loss=30.8492  lr=0.000834  5.14 steps/s  step=194ms  ETA 3.2h
+[  21800] loss=34.0406  lr=0.000831  5.14 steps/s  step=195ms  ETA 3.1h
+[  22000] loss=33.5934  lr=0.000829  5.15 steps/s  step=194ms  ETA 3.1h
+[  22200] loss=30.1927  lr=0.000826  5.16 steps/s  step=194ms  ETA 3.1h
+[  22400] loss=31.7343  lr=0.000823  5.15 steps/s  step=194ms  ETA 3.1h
+[  22600] loss=32.3162  lr=0.00082  5.16 steps/s  step=194ms  ETA 3.1h
+[  22800] loss=31.7053  lr=0.000817  5.16 steps/s  step=194ms  ETA 3.1h
+[  23000] loss=31.4384  lr=0.000814  5.16 steps/s  step=194ms  ETA 3.1h
+[  23200] loss=31.3696  lr=0.000811  5.15 steps/s  step=194ms  ETA 3.1h
+[  23400] loss=30.1285  lr=0.000809  5.16 steps/s  step=194ms  ETA 3.0h
+[  23600] loss=37.4083  lr=0.000806  5.16 steps/s  step=194ms  ETA 3.0h
+[  23800] loss=37.0759  lr=0.000803  5.14 steps/s  step=195ms  ETA 3.0h
+[  24000] loss=31.7992  lr=0.0008  5.14 steps/s  step=194ms  ETA 3.0h
+[  24200] loss=29.6057  lr=0.000797  5.13 steps/s  step=195ms  ETA 3.0h
+[  24400] loss=30.2618  lr=0.000794  5.14 steps/s  step=194ms  ETA 3.0h
+[  24600] loss=35.1960  lr=0.000791  5.16 steps/s  step=194ms  ETA 3.0h
+[  24800] loss=29.3594  lr=0.000789  5.16 steps/s  step=194ms  ETA 3.0h
+[  25000] loss=32.6270  lr=0.000786  5.16 steps/s  step=194ms  ETA 3.0h
+  -> saved checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_25k.pth
+[  25200] loss=32.4426  lr=0.000783  5.15 steps/s  step=194ms  ETA 3.0h
+[  25400] loss=36.8142  lr=0.00078  5.16 steps/s  step=194ms  ETA 2.9h
+[  25600] loss=32.4499  lr=0.000777  5.15 steps/s  step=194ms  ETA 2.9h
+[  25800] loss=35.2670  lr=0.000774  5.15 steps/s  step=194ms  ETA 2.9h
+[  26000] loss=32.6654  lr=0.000771  5.15 steps/s  step=194ms  ETA 2.9h
+[  26200] loss=33.8934  lr=0.000769  5.15 steps/s  step=194ms  ETA 2.9h
+[  26400] loss=29.3070  lr=0.000766  5.15 steps/s  step=194ms  ETA 2.9h
+[  26600] loss=35.5992  lr=0.000763  5.15 steps/s  step=194ms  ETA 2.9h
+[  26800] loss=33.3373  lr=0.00076  5.16 steps/s  step=194ms  ETA 2.9h
+[  27000] loss=34.9337  lr=0.000757  5.13 steps/s  step=195ms  ETA 2.9h
+[  27200] loss=33.0666  lr=0.000754  5.15 steps/s  step=194ms  ETA 2.8h
+[  27400] loss=32.0458  lr=0.000751  5.16 steps/s  step=194ms  ETA 2.8h
+[  27600] loss=36.4931  lr=0.000749  5.15 steps/s  step=194ms  ETA 2.8h
+[  27800] loss=34.4774  lr=0.000746  5.15 steps/s  step=194ms  ETA 2.8h
+[  28000] loss=29.9146  lr=0.000743  5.15 steps/s  step=194ms  ETA 2.8h
+[  28200] loss=36.3757  lr=0.00074  5.14 steps/s  step=194ms  ETA 2.8h
+[  28400] loss=36.4487  lr=0.000737  5.15 steps/s  step=194ms  ETA 2.8h
+[  28600] loss=31.6990  lr=0.000734  5.15 steps/s  step=194ms  ETA 2.8h
+[  28800] loss=30.8813  lr=0.000731  5.15 steps/s  step=194ms  ETA 2.8h
+[  29000] loss=31.8344  lr=0.000729  5.15 steps/s  step=194ms  ETA 2.7h
+[  29200] loss=37.1586  lr=0.000726  5.14 steps/s  step=195ms  ETA 2.7h
+[  29400] loss=37.7713  lr=0.000723  5.14 steps/s  step=194ms  ETA 2.7h
+[  29600] loss=35.2306  lr=0.00072  5.14 steps/s  step=194ms  ETA 2.7h
+[  29800] loss=37.4067  lr=0.000717  5.16 steps/s  step=194ms  ETA 2.7h
+[  30000] loss=34.0710  lr=0.000714  5.15 steps/s  step=194ms  ETA 2.7h
+  -> saved checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_30k.pth
+[  30200] loss=34.0376  lr=0.000711  5.14 steps/s  step=194ms  ETA 2.7h
+[  30400] loss=31.3547  lr=0.000709  5.15 steps/s  step=194ms  ETA 2.7h
+[  30600] loss=38.4778  lr=0.000706  5.14 steps/s  step=194ms  ETA 2.7h
+[  30800] loss=36.5299  lr=0.000703  5.14 steps/s  step=194ms  ETA 2.7h
+[  31000] loss=34.4441  lr=0.0007  5.15 steps/s  step=194ms  ETA 2.6h
+[  31200] loss=34.1704  lr=0.000697  5.15 steps/s  step=194ms  ETA 2.6h
+[  31400] loss=35.7001  lr=0.000694  5.14 steps/s  step=194ms  ETA 2.6h
+[  31600] loss=30.9741  lr=0.000691  5.14 steps/s  step=195ms  ETA 2.6h
+[  31800] loss=34.6263  lr=0.000689  5.14 steps/s  step=194ms  ETA 2.6h
+[  32000] loss=35.5956  lr=0.000686  5.15 steps/s  step=194ms  ETA 2.6h
+[  32200] loss=30.4745  lr=0.000683  5.14 steps/s  step=194ms  ETA 2.6h
+[  32400] loss=35.2848  lr=0.00068  5.15 steps/s  step=194ms  ETA 2.6h
+[  32600] loss=31.0117  lr=0.000677  5.15 steps/s  step=194ms  ETA 2.6h
+[  32800] loss=33.1553  lr=0.000674  5.14 steps/s  step=195ms  ETA 2.6h
+[  33000] loss=33.0053  lr=0.000671  5.14 steps/s  step=195ms  ETA 2.5h
+[  33200] loss=30.9499  lr=0.000669  5.15 steps/s  step=194ms  ETA 2.5h
+[  33400] loss=31.8994  lr=0.000666  5.15 steps/s  step=194ms  ETA 2.5h
+[  33600] loss=34.9105  lr=0.000663  5.11 steps/s  step=196ms  ETA 2.5h
+[  33800] loss=33.8771  lr=0.00066  5.14 steps/s  step=194ms  ETA 2.5h
+[  34000] loss=32.4041  lr=0.000657  5.15 steps/s  step=194ms  ETA 2.5h
+[  34200] loss=30.6854  lr=0.000654  5.15 steps/s  step=194ms  ETA 2.5h
+[  34400] loss=32.1814  lr=0.000651  5.14 steps/s  step=195ms  ETA 2.5h
+[  34600] loss=37.8987  lr=0.000649  5.15 steps/s  step=194ms  ETA 2.4h
+[  34800] loss=33.0377  lr=0.000646  5.14 steps/s  step=194ms  ETA 2.4h
+[  35000] loss=33.9168  lr=0.000643  5.14 steps/s  step=195ms  ETA 2.4h
+  -> saved checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_35k.pth
+[  35200] loss=37.7677  lr=0.00064  5.14 steps/s  step=194ms  ETA 2.4h
+[  35400] loss=32.3085  lr=0.000637  5.14 steps/s  step=194ms  ETA 2.4h
+[  35600] loss=35.1384  lr=0.000634  5.14 steps/s  step=195ms  ETA 2.4h
+[  35800] loss=33.9505  lr=0.000631  5.14 steps/s  step=195ms  ETA 2.4h
+[  36000] loss=31.4739  lr=0.000629  5.14 steps/s  step=195ms  ETA 2.4h
+[  36200] loss=32.4930  lr=0.000626  5.15 steps/s  step=194ms  ETA 2.4h
+[  36400] loss=32.0127  lr=0.000623  5.13 steps/s  step=195ms  ETA 2.4h
+[  36600] loss=32.0223  lr=0.00062  5.15 steps/s  step=194ms  ETA 2.3h
+[  36800] loss=30.7304  lr=0.000617  5.15 steps/s  step=194ms  ETA 2.3h
+[  37000] loss=33.4905  lr=0.000614  5.14 steps/s  step=194ms  ETA 2.3h
+[  37200] loss=36.1070  lr=0.000611  5.15 steps/s  step=194ms  ETA 2.3h
+[  37400] loss=39.7115  lr=0.000609  5.14 steps/s  step=194ms  ETA 2.3h
+[  37600] loss=37.9444  lr=0.000606  5.15 steps/s  step=194ms  ETA 2.3h
+[  37800] loss=33.4470  lr=0.000603  5.13 steps/s  step=195ms  ETA 2.3h
+[  38000] loss=30.7289  lr=0.0006  5.14 steps/s  step=194ms  ETA 2.3h
+[  38200] loss=32.1339  lr=0.000597  5.15 steps/s  step=194ms  ETA 2.3h
+[  38400] loss=35.7860  lr=0.000594  5.15 steps/s  step=194ms  ETA 2.2h
+[  38600] loss=37.9769  lr=0.000591  5.16 steps/s  step=194ms  ETA 2.2h
+[  38800] loss=37.1789  lr=0.000589  5.15 steps/s  step=194ms  ETA 2.2h
+[  39000] loss=32.0701  lr=0.000586  5.14 steps/s  step=194ms  ETA 2.2h
+[  39200] loss=32.9498  lr=0.000583  5.14 steps/s  step=195ms  ETA 2.2h
+[  39400] loss=36.8720  lr=0.00058  5.15 steps/s  step=194ms  ETA 2.2h
+[  39600] loss=34.8598  lr=0.000577  5.14 steps/s  step=195ms  ETA 2.2h
+[  39800] loss=38.8060  lr=0.000574  5.15 steps/s  step=194ms  ETA 2.2h
+[  40000] loss=30.4974  lr=0.000571  5.14 steps/s  step=194ms  ETA 2.2h
+  -> saved checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_40k.pth
+[  40200] loss=31.6427  lr=0.000569  5.14 steps/s  step=194ms  ETA 2.1h
+[  40400] loss=33.3864  lr=0.000566  5.16 steps/s  step=194ms  ETA 2.1h
+[  40600] loss=34.3204  lr=0.000563  5.15 steps/s  step=194ms  ETA 2.1h
+[  40800] loss=34.0980  lr=0.00056  5.15 steps/s  step=194ms  ETA 2.1h
+[  41000] loss=32.3738  lr=0.000557  5.15 steps/s  step=194ms  ETA 2.1h
+[  41200] loss=33.9417  lr=0.000554  5.15 steps/s  step=194ms  ETA 2.1h
+[  41400] loss=34.3389  lr=0.000551  5.15 steps/s  step=194ms  ETA 2.1h
+[  41600] loss=32.2173  lr=0.000549  5.16 steps/s  step=194ms  ETA 2.1h
+[  41800] loss=32.4608  lr=0.000546  5.14 steps/s  step=194ms  ETA 2.1h
+[  42000] loss=30.8217  lr=0.000543  5.16 steps/s  step=194ms  ETA 2.0h
+[  42200] loss=33.9631  lr=0.00054  5.15 steps/s  step=194ms  ETA 2.0h
+[  42400] loss=30.4532  lr=0.000537  5.16 steps/s  step=194ms  ETA 2.0h
+[  42600] loss=37.8168  lr=0.000534  5.14 steps/s  step=195ms  ETA 2.0h
+[  42800] loss=32.7802  lr=0.000531  5.15 steps/s  step=194ms  ETA 2.0h
+[  43000] loss=34.3334  lr=0.000529  5.14 steps/s  step=194ms  ETA 2.0h
+[  43200] loss=40.1146  lr=0.000526  5.14 steps/s  step=194ms  ETA 2.0h
+[  43400] loss=36.4908  lr=0.000523  5.14 steps/s  step=194ms  ETA 2.0h
+[  43600] loss=36.1805  lr=0.00052  5.15 steps/s  step=194ms  ETA 2.0h
+[  43800] loss=29.9696  lr=0.000517  5.14 steps/s  step=195ms  ETA 2.0h
+[  44000] loss=33.5910  lr=0.000514  5.14 steps/s  step=194ms  ETA 1.9h
+[  44200] loss=33.8347  lr=0.000511  5.13 steps/s  step=195ms  ETA 1.9h
+[  44400] loss=33.5809  lr=0.000509  5.15 steps/s  step=194ms  ETA 1.9h
+[  44600] loss=35.0051  lr=0.000506  5.13 steps/s  step=195ms  ETA 1.9h
+[  44800] loss=35.2165  lr=0.000503  5.15 steps/s  step=194ms  ETA 1.9h
+[  45000] loss=40.3449  lr=0.0005  5.15 steps/s  step=194ms  ETA 1.9h
+  -> saved checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_45k.pth
+[  45200] loss=31.2293  lr=0.000497  5.14 steps/s  step=195ms  ETA 1.9h
+[  45400] loss=34.3999  lr=0.000494  5.14 steps/s  step=194ms  ETA 1.9h
+[  45600] loss=32.0922  lr=0.000491  5.13 steps/s  step=195ms  ETA 1.9h
+[  45800] loss=35.0952  lr=0.000489  5.15 steps/s  step=194ms  ETA 1.8h
+[  46000] loss=36.3115  lr=0.000486  5.15 steps/s  step=194ms  ETA 1.8h
+[  46200] loss=32.0628  lr=0.000483  5.15 steps/s  step=194ms  ETA 1.8h
+[  46400] loss=31.8326  lr=0.00048  5.15 steps/s  step=194ms  ETA 1.8h
+[  46600] loss=36.4460  lr=0.000477  5.16 steps/s  step=194ms  ETA 1.8h
+[  46800] loss=32.7542  lr=0.000474  5.16 steps/s  step=194ms  ETA 1.8h
+[  47000] loss=35.3219  lr=0.000471  5.15 steps/s  step=194ms  ETA 1.8h
+[  47200] loss=32.6199  lr=0.000469  5.15 steps/s  step=194ms  ETA 1.8h
+[  47400] loss=35.3666  lr=0.000466  5.15 steps/s  step=194ms  ETA 1.8h
+[  47600] loss=38.7383  lr=0.000463  5.15 steps/s  step=194ms  ETA 1.7h
+[  47800] loss=31.1126  lr=0.00046  5.16 steps/s  step=194ms  ETA 1.7h
+[  48000] loss=31.5144  lr=0.000457  5.15 steps/s  step=194ms  ETA 1.7h
+[  48200] loss=29.9584  lr=0.000454  5.17 steps/s  step=194ms  ETA 1.7h
+[  48400] loss=31.9060  lr=0.000451  5.15 steps/s  step=194ms  ETA 1.7h
+[  48600] loss=34.1628  lr=0.000449  5.15 steps/s  step=194ms  ETA 1.7h
+[  48800] loss=31.7883  lr=0.000446  5.14 steps/s  step=194ms  ETA 1.7h
+[  49000] loss=30.4182  lr=0.000443  5.15 steps/s  step=194ms  ETA 1.7h
+[  49200] loss=39.6099  lr=0.00044  5.15 steps/s  step=194ms  ETA 1.7h
+[  49400] loss=33.3349  lr=0.000437  5.15 steps/s  step=194ms  ETA 1.6h
+[  49600] loss=38.2773  lr=0.000434  5.15 steps/s  step=194ms  ETA 1.6h
+[  49800] loss=31.4376  lr=0.000431  5.15 steps/s  step=194ms  ETA 1.6h
+[  50000] loss=30.2513  lr=0.000429  5.15 steps/s  step=194ms  ETA 1.6h
+  -> saved checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_50k.pth
+[  50200] loss=30.1789  lr=0.000426  5.14 steps/s  step=194ms  ETA 1.6h
+[  50400] loss=34.3452  lr=0.000423  5.15 steps/s  step=194ms  ETA 1.6h
+[  50600] loss=35.6488  lr=0.00042  5.15 steps/s  step=194ms  ETA 1.6h
+[  50800] loss=31.3523  lr=0.000417  5.15 steps/s  step=194ms  ETA 1.6h
+[  51000] loss=38.4006  lr=0.000414  5.16 steps/s  step=194ms  ETA 1.6h
+[  51200] loss=41.8769  lr=0.000411  5.15 steps/s  step=194ms  ETA 1.6h
+[  51400] loss=32.8633  lr=0.000409  5.14 steps/s  step=195ms  ETA 1.5h
+[  51600] loss=36.6131  lr=0.000406  5.16 steps/s  step=194ms  ETA 1.5h
+[  51800] loss=37.3246  lr=0.000403  5.16 steps/s  step=194ms  ETA 1.5h
+[  52000] loss=31.4085  lr=0.0004  5.15 steps/s  step=194ms  ETA 1.5h
+[  52200] loss=36.0803  lr=0.000397  5.15 steps/s  step=194ms  ETA 1.5h
+[  52400] loss=35.3915  lr=0.000394  5.16 steps/s  step=194ms  ETA 1.5h
+[  52600] loss=31.7076  lr=0.000391  5.15 steps/s  step=194ms  ETA 1.5h
+[  52800] loss=32.4249  lr=0.000389  5.15 steps/s  step=194ms  ETA 1.5h
+[  53000] loss=32.5825  lr=0.000386  5.15 steps/s  step=194ms  ETA 1.5h
+[  53200] loss=33.1253  lr=0.000383  5.15 steps/s  step=194ms  ETA 1.4h
+[  53400] loss=30.2713  lr=0.00038  5.16 steps/s  step=194ms  ETA 1.4h
+[  53600] loss=33.8746  lr=0.000377  5.15 steps/s  step=194ms  ETA 1.4h
+[  53800] loss=30.7495  lr=0.000374  5.15 steps/s  step=194ms  ETA 1.4h
+[  54000] loss=31.5217  lr=0.000371  5.14 steps/s  step=194ms  ETA 1.4h
+[  54200] loss=35.2802  lr=0.000369  5.15 steps/s  step=194ms  ETA 1.4h
+[  54400] loss=30.6301  lr=0.000366  5.16 steps/s  step=194ms  ETA 1.4h
+[  54600] loss=29.7645  lr=0.000363  5.15 steps/s  step=194ms  ETA 1.4h
+[  54800] loss=33.2101  lr=0.00036  5.15 steps/s  step=194ms  ETA 1.4h
+[  55000] loss=37.7919  lr=0.000357  5.15 steps/s  step=194ms  ETA 1.3h
+  -> saved checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_55k.pth
+[  55200] loss=31.5058  lr=0.000354  5.15 steps/s  step=194ms  ETA 1.3h
+[  55400] loss=34.0728  lr=0.000351  5.14 steps/s  step=195ms  ETA 1.3h
+[  55600] loss=39.9549  lr=0.000349  5.14 steps/s  step=194ms  ETA 1.3h
+[  55800] loss=35.2245  lr=0.000346  5.15 steps/s  step=194ms  ETA 1.3h
+[  56000] loss=34.0831  lr=0.000343  5.14 steps/s  step=195ms  ETA 1.3h
+[  56200] loss=33.2166  lr=0.00034  5.14 steps/s  step=194ms  ETA 1.3h
+[  56400] loss=29.6002  lr=0.000337  5.15 steps/s  step=194ms  ETA 1.3h
+[  56600] loss=32.3142  lr=0.000334  5.14 steps/s  step=194ms  ETA 1.3h
+[  56800] loss=33.2282  lr=0.000331  5.14 steps/s  step=194ms  ETA 1.3h
+[  57000] loss=33.2287  lr=0.000329  5.15 steps/s  step=194ms  ETA 1.2h
+[  57200] loss=35.9583  lr=0.000326  5.17 steps/s  step=194ms  ETA 1.2h
+[  57400] loss=34.3556  lr=0.000323  5.15 steps/s  step=194ms  ETA 1.2h
+[  57600] loss=32.5203  lr=0.00032  5.14 steps/s  step=194ms  ETA 1.2h
+[  57800] loss=36.8621  lr=0.000317  5.15 steps/s  step=194ms  ETA 1.2h
+[  58000] loss=34.3881  lr=0.000314  5.14 steps/s  step=194ms  ETA 1.2h
+[  58200] loss=35.2875  lr=0.000311  5.15 steps/s  step=194ms  ETA 1.2h
+[  58400] loss=35.7291  lr=0.000309  5.14 steps/s  step=195ms  ETA 1.2h
+[  58600] loss=33.2002  lr=0.000306  5.14 steps/s  step=195ms  ETA 1.2h
+[  58800] loss=30.8788  lr=0.000303  5.13 steps/s  step=195ms  ETA 1.1h
+[  59000] loss=32.1413  lr=0.0003  5.14 steps/s  step=194ms  ETA 1.1h
+[  59200] loss=32.1239  lr=0.000297  5.14 steps/s  step=195ms  ETA 1.1h
+[  59400] loss=30.4703  lr=0.000294  5.15 steps/s  step=194ms  ETA 1.1h
+[  59600] loss=28.8873  lr=0.000291  5.14 steps/s  step=195ms  ETA 1.1h
+[  59800] loss=34.3164  lr=0.000289  5.14 steps/s  step=195ms  ETA 1.1h
+[  60000] loss=36.6231  lr=0.000286  5.14 steps/s  step=194ms  ETA 1.1h
+  -> saved checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_60k.pth
+[  60200] loss=32.6943  lr=0.000283  5.14 steps/s  step=194ms  ETA 1.1h
+[  60400] loss=38.3098  lr=0.00028  5.15 steps/s  step=194ms  ETA 1.1h
+[  60600] loss=41.7516  lr=0.000277  5.15 steps/s  step=194ms  ETA 1.0h
+[  60800] loss=30.9427  lr=0.000274  5.15 steps/s  step=194ms  ETA 1.0h
+[  61000] loss=30.0340  lr=0.000271  5.15 steps/s  step=194ms  ETA 1.0h
+[  61200] loss=34.8811  lr=0.000269  5.14 steps/s  step=194ms  ETA 1.0h
+[  61400] loss=32.7697  lr=0.000266  5.16 steps/s  step=194ms  ETA 1.0h
+[  61600] loss=35.7627  lr=0.000263  5.14 steps/s  step=194ms  ETA 1.0h
+[  61800] loss=30.7389  lr=0.00026  5.14 steps/s  step=194ms  ETA 1.0h
+[  62000] loss=30.9109  lr=0.000257  5.15 steps/s  step=194ms  ETA 1.0h
+[  62200] loss=30.6107  lr=0.000254  5.14 steps/s  step=195ms  ETA 1.0h
+[  62400] loss=31.1405  lr=0.000251  5.14 steps/s  step=195ms  ETA 1.0h
+[  62600] loss=33.9054  lr=0.000249  5.15 steps/s  step=194ms  ETA 0.9h
+[  62800] loss=37.5309  lr=0.000246  5.14 steps/s  step=194ms  ETA 0.9h
+[  63000] loss=36.9378  lr=0.000243  5.15 steps/s  step=194ms  ETA 0.9h
+[  63200] loss=34.5581  lr=0.00024  5.15 steps/s  step=194ms  ETA 0.9h
+[  63400] loss=28.4536  lr=0.000237  5.14 steps/s  step=194ms  ETA 0.9h
+[  63600] loss=33.3039  lr=0.000234  5.14 steps/s  step=194ms  ETA 0.9h
+[  63800] loss=30.9911  lr=0.000231  5.14 steps/s  step=195ms  ETA 0.9h
+[  64000] loss=31.2485  lr=0.000229  5.14 steps/s  step=195ms  ETA 0.9h
+[  64200] loss=30.4289  lr=0.000226  5.13 steps/s  step=195ms  ETA 0.9h
+[  64400] loss=33.4860  lr=0.000223  5.14 steps/s  step=195ms  ETA 0.8h
+[  64600] loss=33.4430  lr=0.00022  5.14 steps/s  step=195ms  ETA 0.8h
+[  64800] loss=33.3765  lr=0.000217  5.15 steps/s  step=194ms  ETA 0.8h
+[  65000] loss=33.8937  lr=0.000214  5.15 steps/s  step=194ms  ETA 0.8h
+  -> saved checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_65k.pth
+[  65200] loss=31.2064  lr=0.000211  5.14 steps/s  step=194ms  ETA 0.8h
+[  65400] loss=37.6864  lr=0.000209  5.13 steps/s  step=195ms  ETA 0.8h
+[  65600] loss=30.3883  lr=0.000206  5.13 steps/s  step=195ms  ETA 0.8h
+[  65800] loss=31.0541  lr=0.000203  5.15 steps/s  step=194ms  ETA 0.8h
+[  66000] loss=31.2028  lr=0.0002  5.15 steps/s  step=194ms  ETA 0.8h
+[  66200] loss=30.4207  lr=0.000197  5.14 steps/s  step=195ms  ETA 0.7h
+[  66400] loss=35.1567  lr=0.000194  5.14 steps/s  step=194ms  ETA 0.7h
+[  66600] loss=31.5452  lr=0.000191  5.14 steps/s  step=194ms  ETA 0.7h
+[  66800] loss=31.3658  lr=0.000189  5.14 steps/s  step=195ms  ETA 0.7h
+[  67000] loss=38.9533  lr=0.000186  5.14 steps/s  step=194ms  ETA 0.7h
+[  67200] loss=36.6160  lr=0.000183  5.13 steps/s  step=195ms  ETA 0.7h
+[  67400] loss=33.0917  lr=0.00018  5.13 steps/s  step=195ms  ETA 0.7h
+[  67600] loss=35.8578  lr=0.000177  5.14 steps/s  step=194ms  ETA 0.7h
+[  67800] loss=36.5266  lr=0.000174  5.14 steps/s  step=195ms  ETA 0.7h
+[  68000] loss=30.8936  lr=0.000171  5.15 steps/s  step=194ms  ETA 0.6h
+[  68200] loss=29.3500  lr=0.000169  5.13 steps/s  step=195ms  ETA 0.6h
+[  68400] loss=33.0228  lr=0.000166  5.14 steps/s  step=194ms  ETA 0.6h
+[  68600] loss=33.1801  lr=0.000163  5.14 steps/s  step=195ms  ETA 0.6h
+[  68800] loss=32.1422  lr=0.00016  5.15 steps/s  step=194ms  ETA 0.6h
+[  69000] loss=30.0523  lr=0.000157  5.14 steps/s  step=194ms  ETA 0.6h
+[  69200] loss=35.0072  lr=0.000154  5.14 steps/s  step=195ms  ETA 0.6h
+[  69400] loss=35.9111  lr=0.000151  5.13 steps/s  step=195ms  ETA 0.6h
+[  69600] loss=33.4178  lr=0.000149  5.14 steps/s  step=194ms  ETA 0.6h
+[  69800] loss=32.6715  lr=0.000146  5.15 steps/s  step=194ms  ETA 0.6h
+[  70000] loss=31.5752  lr=0.000143  5.14 steps/s  step=194ms  ETA 0.5h
+  -> saved checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_70k.pth
+[  70200] loss=29.5966  lr=0.00014  5.13 steps/s  step=195ms  ETA 0.5h
+[  70400] loss=34.3521  lr=0.000137  5.14 steps/s  step=195ms  ETA 0.5h
+[  70600] loss=31.6752  lr=0.000134  5.14 steps/s  step=194ms  ETA 0.5h
+[  70800] loss=34.5917  lr=0.000131  5.14 steps/s  step=195ms  ETA 0.5h
+[  71000] loss=29.8979  lr=0.000129  5.14 steps/s  step=195ms  ETA 0.5h
+[  71200] loss=33.9410  lr=0.000126  5.14 steps/s  step=195ms  ETA 0.5h
+[  71400] loss=30.0540  lr=0.000123  5.15 steps/s  step=194ms  ETA 0.5h
+[  71600] loss=31.8099  lr=0.00012  5.15 steps/s  step=194ms  ETA 0.5h
+[  71800] loss=30.8638  lr=0.000117  5.15 steps/s  step=194ms  ETA 0.4h
+[  72000] loss=36.5363  lr=0.000114  5.16 steps/s  step=194ms  ETA 0.4h
+[  72200] loss=33.0053  lr=0.000111  5.15 steps/s  step=194ms  ETA 0.4h
+[  72400] loss=35.7658  lr=0.000109  5.16 steps/s  step=194ms  ETA 0.4h
+[  72600] loss=31.6035  lr=0.000106  5.16 steps/s  step=194ms  ETA 0.4h
+[  72800] loss=35.1226  lr=0.000103  5.16 steps/s  step=194ms  ETA 0.4h
+[  73000] loss=32.5214  lr=0.0001  5.16 steps/s  step=194ms  ETA 0.4h
+[  73200] loss=30.4616  lr=9.71e-05  5.12 steps/s  step=195ms  ETA 0.4h
+[  73400] loss=32.9640  lr=9.43e-05  5.15 steps/s  step=194ms  ETA 0.4h
+[  73600] loss=33.9874  lr=9.14e-05  5.14 steps/s  step=194ms  ETA 0.3h
+[  73800] loss=31.7492  lr=8.86e-05  5.15 steps/s  step=194ms  ETA 0.3h
+[  74000] loss=35.8442  lr=8.57e-05  5.15 steps/s  step=194ms  ETA 0.3h
+[  74200] loss=30.8736  lr=8.29e-05  5.14 steps/s  step=194ms  ETA 0.3h
+[  74400] loss=34.5710  lr=8e-05  5.14 steps/s  step=194ms  ETA 0.3h
+[  74600] loss=33.8339  lr=7.71e-05  5.15 steps/s  step=194ms  ETA 0.3h
+[  74800] loss=32.0624  lr=7.43e-05  5.14 steps/s  step=194ms  ETA 0.3h
+[  75000] loss=30.9013  lr=7.14e-05  5.15 steps/s  step=194ms  ETA 0.3h
+  -> saved checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_75k.pth
+[  75200] loss=36.4943  lr=6.86e-05  5.13 steps/s  step=195ms  ETA 0.3h
+[  75400] loss=31.8753  lr=6.57e-05  5.15 steps/s  step=194ms  ETA 0.2h
+[  75600] loss=32.1691  lr=6.29e-05  5.15 steps/s  step=194ms  ETA 0.2h
+[  75800] loss=30.4280  lr=6e-05  5.15 steps/s  step=194ms  ETA 0.2h
+[  76000] loss=34.9751  lr=5.71e-05  5.15 steps/s  step=194ms  ETA 0.2h
+[  76200] loss=28.8204  lr=5.43e-05  5.15 steps/s  step=194ms  ETA 0.2h
+[  76400] loss=30.5146  lr=5.14e-05  5.15 steps/s  step=194ms  ETA 0.2h
+[  76600] loss=32.2883  lr=4.86e-05  5.15 steps/s  step=194ms  ETA 0.2h
+[  76800] loss=30.7526  lr=4.57e-05  5.15 steps/s  step=194ms  ETA 0.2h
+[  77000] loss=31.5447  lr=4.29e-05  5.14 steps/s  step=194ms  ETA 0.2h
+[  77200] loss=33.2455  lr=4e-05  5.15 steps/s  step=194ms  ETA 0.2h
+[  77400] loss=34.4083  lr=3.71e-05  5.15 steps/s  step=194ms  ETA 0.1h
+[  77600] loss=29.7304  lr=3.43e-05  5.15 steps/s  step=194ms  ETA 0.1h
+[  77800] loss=30.7530  lr=3.14e-05  5.15 steps/s  step=194ms  ETA 0.1h
+[  78000] loss=31.7502  lr=2.86e-05  5.15 steps/s  step=194ms  ETA 0.1h
+[  78200] loss=31.9271  lr=2.57e-05  5.15 steps/s  step=194ms  ETA 0.1h
+[  78400] loss=30.1524  lr=2.29e-05  5.16 steps/s  step=194ms  ETA 0.1h
+[  78600] loss=30.1693  lr=2e-05  5.16 steps/s  step=194ms  ETA 0.1h
+[  78800] loss=33.0809  lr=1.71e-05  5.16 steps/s  step=194ms  ETA 0.1h
+[  79000] loss=29.6769  lr=1.43e-05  5.16 steps/s  step=194ms  ETA 0.1h
+[  79200] loss=30.5882  lr=1.14e-05  5.16 steps/s  step=194ms  ETA 0.0h
+[  79400] loss=29.9509  lr=8.57e-06  5.16 steps/s  step=194ms  ETA 0.0h
+[  79600] loss=29.8984  lr=5.71e-06  5.15 steps/s  step=194ms  ETA 0.0h
+[  79800] loss=36.5786  lr=2.86e-06  5.17 steps/s  step=193ms  ETA 0.0h
+[  80000] loss=33.0061  lr=0  5.17 steps/s  step=193ms  ETA 0.0h
+  -> saved checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_80k.pth
+  -> saved checkpoints/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_r4_final.pth

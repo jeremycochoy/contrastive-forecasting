@@ -1,0 +1,15 @@
+0it [00:00, ?it/s]7it [00:00, 14.69it/s]7it [00:00, 14.69it/s]
+bizitobs_l2c/H/long                           MASE=  1.1893  (0.5 s)
+0it [00:00, ?it/s]21it [00:00, 1008.20it/s]
+ett1/D/short                                  MASE=  2.2896  (0.0 s)
+GM-MASE (2 configs): 1.0362
+GM-CRPS (2 configs): 0.7498
+short (1 configs): GM-MASE 1.2875, GM-CRPS 0.9060
+long (1 configs): GM-MASE 0.8340, GM-CRPS 0.6205
+2 configurations in 1 s
+context the window of the backbone: 2 configurations, 2 passes, 28 windows, 119,070 raw values
+NaN 0, +inf 0, -inf 0; configurations with a non-finite value: 0
+configurations with no raw value: 0
+finite values from -522.284 to 3039.68
+time 1 s; peak GPU memory of the process 190 MiB (torch reserved, without the CUDA context)
+RAW CHECK: PASS

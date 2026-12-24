@@ -1,0 +1,8 @@
+2026-12-12T09:32:57Z the checks of cf-513o (vast 65302361) before its destroy, by the orchestrator of cf#513
+identity: vastrun-status: 65302361 cf-513o running RTX 5090 (rented by the runner on 2026-12-11 about 15:40 UTC for timestral_w4096_tau25_cw20_norep_dk025; start_record.txt)
+decision source: the rule of the expert answer of 2026-12-12 04:31 UTC (PR comment 7644457701): stop after the next save if the full-context GM-MASE at 75k is above 0.8211; it is 0.8261 (stop_75k.md, alarm_divergence_75k.txt)
+box state (09:33:01 and 09:33:32 UTC, my ssh): GPU 2 MiB used, no compute app in nvidia-smi, 0 python and 0 .sh processes (the onstart script excluded); nvidia-smi gives a utilization of 100 % with no process and 2 MiB (3 samples), a reading with no job behind it; the trainer got SIGTERM right after its 90k pair at 09:30:22 UTC (the runner, stop_at.log)
+scores: 10k, 25k, 50k and 75k, each with b4 and b4_c1024, in results/timestral_w4096_tau25_cw20_norep_dk025/scores.csv (my recompute of 10k, 25k, 50k and 75k from all_results.csv gives the same values); no head and no score at 90k
+S3 (my aws s3 ls of manual/cf_runs/cf-513/timestral_w4096_tau25_cw20_norep_dk025/ at 09:33 UTC): 29 objects, with ckpt/..._90k.pth (107,928,965 B, 09:30:32) and ..._90k_optimizer.pth (144,047,277 B, 09:30:47); s3_pair_check_90k.txt: md5 = ETag, all finite, step 90000; s3_complete_check_90k.txt: COMPLETE, 29 of 29 (the runner, commit edf632ad)
+elisa: the last pull of the losses CSV (to step 90,000) and the box logs at 09:31 UTC; the elisa puller (PID 3782690) stopped 09:31:17, the box loops 09:31:18 (the runner)
+decision: the run ended at its 90k save; destroy cf-513o

@@ -1,0 +1,29 @@
+{
+ "rows": [
+  {
+   "window": 4096,
+   "batch": 256,
+   "loss": "align",
+   "forecast_block": 32,
+   "peak_reserved_mib": 19158.0,
+   "peak_allocated_mib": 17851.892578125,
+   "steps_per_s": 0.23455722634701628,
+   "finite": true,
+   "kernel": "fused"
+  }
+ ],
+ "fit": {
+  "peak_reserved_mib": {
+   "base_mib": 9578.999999999998,
+   "mib_per_row": 37.417968749999986,
+   "at_128": 14368.499999999996,
+   "at_256": 19157.999999999993
+  },
+  "peak_allocated_mib": {
+   "base_mib": 8925.946289062498,
+   "mib_per_row": 34.86697769165037,
+   "at_128": 13388.919433593746,
+   "at_256": 17851.892578124993
+  }
+ }
+}

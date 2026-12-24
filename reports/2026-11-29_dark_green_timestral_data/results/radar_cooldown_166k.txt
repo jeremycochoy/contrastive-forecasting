@@ -1,0 +1,40 @@
+# GM-Relative MASE of the cooldowns at 166k steps: the values of the radars (radar.py)
+
+## GM-Relative MASE per dataset at 166k steps (Dark green, cooldown 1, Dark green, cooldown 2, Timestral data, cooldown, side)
+bitbrains_fast_storage	0.8714	0.8742	0.8750	above both
+bitbrains_rnd	0.9937	0.9927	0.9995	above both
+bizitobs_application	3.2053	3.3085	2.8820	below both
+bizitobs_l2c	0.6695	0.6699	0.6368	below both
+bizitobs_service	3.5669	3.7095	3.1581	below both
+car_parts	0.9573	0.9893	0.8779	below both
+covid_deaths	1.2996	1.2763	1.2767	between
+electricity	0.8981	0.8983	0.9032	above both
+ett1	0.9228	0.9200	0.9233	above both
+ett2	0.9252	0.9313	0.9312	between
+hierarchical_sales	0.6877	0.6861	0.6879	above both
+hospital	0.8814	0.8698	0.8575	below both
+jena_weather	0.8124	0.8053	0.7897	below both
+kdd_cup_2018	0.7402	0.7417	0.7471	above both
+loop_seattle	0.7626	0.7640	0.7793	above both
+m4_daily	1.1077	1.1129	1.1196	above both
+m4_hourly	1.2584	1.2971	1.4342	above both
+m4_monthly	0.8546	0.8435	0.8320	below both
+m4_quarterly	0.9124	0.8880	0.8672	below both
+m4_weekly	1.0656	1.0702	0.9452	below both
+m4_yearly	1.1245	1.1240	1.1293	above both
+m_dense	0.5773	0.5750	0.5753	between
+restaurant	0.6851	0.6836	0.6895	above both
+saugeen	0.8307	0.8222	0.8385	above both
+solar	1.2824	1.2851	1.1417	below both
+sz_taxi	0.7600	0.7594	0.7696	above both
+temperature_rain	0.6905	0.6885	0.6903	between
+us_births	0.5636	0.5855	0.5928	above both
+
+## GM-Relative MASE per domain at 166k steps (Dark green, cooldown 1, Dark green, cooldown 2, Timestral data, cooldown, side)
+Econ/Fin	1.0450	1.0448	1.0360	below both
+Energy	0.9958	0.9973	0.9704	below both
+Healthcare	0.7284	0.7406	0.7440	above both
+Nature	0.7875	0.7829	0.7805	below both
+Sales	0.7463	0.7511	0.7316	below both
+Transport	0.7074	0.7071	0.7163	above both
+Web/CloudOps	1.2415	1.2555	1.1842	below both

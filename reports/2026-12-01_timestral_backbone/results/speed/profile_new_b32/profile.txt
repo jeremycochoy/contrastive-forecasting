@@ -1,0 +1,68 @@
+code ., 32 rows, loss align 
+GPU NVIDIA GeForce RTX 4090, torch 2.8.0+cu128, peak reserved 1954 MiB
+step wall time (profiled steps): 0.224 0.192 0.159 s
+step wall time (steps 2 to 12): 0.211 0.146 0.158 0.136 0.192 0.145 0.178 0.132 0.149 0.163 0.216 s
+data wait in the profiled steps: 0.004 0.005 0.001 s
+GPU kernels: 80.6 ms a step, 42% of the wall time
+
+part                            CPU ms    GPU ms   calls
+student encoder                   33.9      32.6     1.0
+query pass (forecaster)           14.9      16.7     1.0
+input block                       12.3      12.1     1.0
+teacher encoder                    9.0       9.9     1.0
+loss: pooled terms                 4.0       9.8     1.0
+loss: L_rep                        3.1       9.7     1.0
+loss: series negatives             0.4       9.1     1.0
+loss: SIGReg                       2.6       4.9     2.0
+EMA update                         2.9       1.9     1.0
+loss: times negatives              0.6       0.2     1.0
+loss: L_align                      0.7       0.1     1.0
+batch: sign flip                   0.4       0.1     1.0
+paper draw                         0.3       0.1     1.0
+loss: channel negatives            0.6       0.0     1.0
+batch: mixup                       0.6       0.0     1.0
+backward                          53.7       0.0     1.0
+data wait                          3.3       0.0     1.0
+optimizer step                     4.1       0.0     1.0
+
+ GPU ms a step   calls  kernel
+           9.1       1  _series_fwd
+           7.1      39  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_nt_align8>(cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_nt_
+           5.6      51  ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_stages_32x1_tn
+           5.2      79  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_tn_align8>(cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_tn_
+           4.5       2  _ecf_fwd
+           4.3       2  _ecf_bwd
+           4.0      11  triton_red_fused__to_copy_add_cat_mean_mul_pow_rsqrt_2
+           3.9      12  fmha_cutlassB_bf16_aligned_64x64_k64_seqaligned_sm80(PyTorchMemEffAttention::AttentionBackwardKernel<cutlass::arch::Sm80, cutlass::bfloat16_t, true, f
+           3.5      23  fmha_cutlassF_bf16_aligned_64x64_rf_sm80(PyTorchMemEffAttention::AttentionKernel<cutlass::bfloat16_t, cutlass::arch::Sm80, true, 64, 64, 64, true, tru
+           2.8      57  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_nn_align8>(cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_nn_
+           2.6       1  Optimizer.step#AdamW.step
+           2.5      12  triton_poi_fused_cat_3
+           2.2      30  ampere_bf16_s16816gemm_bf16_64x64_ldg8_f2f_stages_64x5_nt
+           1.6       9  triton_red_fused__to_copy_add_mul_sum_12
+           1.2       6  ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_stages_32x1_nn
+           1.0       1  void cutlass::Kernel2<cutlass_80_simt_sgemm_128x64_8x5_nt_align1>(cutlass_80_simt_sgemm_128x64_8x5_nt_align1::Params)
+           1.0       9  triton_red_fused__to_copy_add_div_mul_pow_sum_view_7
+           0.9      18  triton_poi_fused_mm_13
+           0.9       3  triton_red_fused__to_copy_add_mul_sum_20
+           0.9      11  void at::native::reduce_kernel<128, 4, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_functor<float, float, float>::ope
+           0.7       3  void at::native::tensor_kernel_scan_outer_dim<double, std::plus<double> >(double*, double const*, unsigned int, unsigned int, unsigned int, double, st
+           0.7      17  triton_per_fused__to_copy_add_mean_mul_pow_rsqrt_10
+           0.6      12  triton_poi_fused_mm_4
+           0.5       9  triton_poi_fused_add_constant_pad_nd_mul_slice_backward_17
+           0.5      14  triton_poi_fused__to_copy_add_16
+           0.5      17  triton_poi_fused_add_cat_clone_mul_5
+           0.4      17  triton_poi_fused_constant_pad_nd_0
+           0.4       2  ampere_sgemm_64x64_tn
+           0.4       3  triton_red_fused__to_copy_add_div_mul_pow_sum_view_14
+           0.3       9  triton_per_fused__to_copy_add_div_mul_pow_sum_11
+           0.3      18  triton_poi_fused_mm_15
+           0.3       3  void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListScalarListMetadata<float, 3>, at::nativ
+           0.3       9  triton_red_fused__to_copy_add_mul_sum_16
+           0.3       4  void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous nam
+           0.3       2  ampere_sgemm_128x64_tn
+           0.3      86  void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>
+           0.3       3  triton_red_fused__to_copy_add_mul_sum_19
+           0.3      17  triton_poi_fused_clone_6
+           0.3       9  triton_poi_fused_stack_9
+           0.3       2  void cutlass::Kernel2<cutlass_80_simt_sgemm_128x256_8x4_nt_align1>(cutlass_80_simt_sgemm_128x256_8x4_nt_align1::Params)

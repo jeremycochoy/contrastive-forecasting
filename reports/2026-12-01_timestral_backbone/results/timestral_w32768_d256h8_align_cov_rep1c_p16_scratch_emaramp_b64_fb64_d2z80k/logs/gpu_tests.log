@@ -1,0 +1,11 @@
+2026-12-20T20:11:02Z gpu_tests: torch 2.8.0+cu128 Triton 3.4.0 NVIDIA GeForce RTX 4090
+tests/test_kernels.py: 
+tests/test_kernels.py: -- Docs: https://docs.pytest.org/en/stable/warnings.html
+tests/test_kernels.py: 102 passed, 2 warnings in 69.98s (0:01:09)
+tests/test_speed.py: 
+tests/test_speed.py: -- Docs: https://docs.pytest.org/en/stable/warnings.html
+tests/test_speed.py: 12 passed, 1 warning in 39.75s
+tests/test_timestral_blocks.py: 
+tests/test_timestral_blocks.py: -- Docs: https://docs.pytest.org/en/stable/warnings.html
+tests/test_timestral_blocks.py: 31 passed, 1 warning in 1.58s
+2026-12-20T20:12:58Z gpu_tests: end

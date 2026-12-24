@@ -1,0 +1,23 @@
+2026-12-10T13:20:17Z code code_b587ca3f: commit b587ca3fd1a6758448c0ef18f697f68a9bcb2325
+cat: /sys/fs/cgroup/cpu.max: No such file or directory
+(standard_in) 2: syntax error
+(standard_in) 1: syntax error
+2026-12-10T13:20:19Z ABORT: CPU quota  CPUs (cpu.max 32 ) < 11 threads of run.env
+2026-12-10T13:20:52Z code code_b587ca3f: commit b587ca3fd1a6758448c0ef18f697f68a9bcb2325
+2026-12-10T13:20:54Z CPU quota 15.36 CPUs (cgroup quota 1536000 100000, nproc 32) >= 11 threads of run.env
+cat: /sys/fs/cgroup/cpu.max: No such file or directory
+2026-12-10T13:20:57Z box: NVIDIA GeForce RTX 4090, 24564 MiB, 590.48.01 32 overlay              60G    4G       57G   7% / 2.9.1+cu130 
+2026-12-10T13:20:59Z gift-eval copied
+pip rc 0
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+pip 25.2 from /opt/conda/lib/python3.11/site-packages/pip (python 3.11)
+gift-eval rc 0
+2026-12-10T13:21:03Z GIFT-Eval data copied: 1.5G
+2026-12-10T13:21:08Z GIFT-Eval data md5 match
+2.9.1+cu130 True
+imports rc 0
+2026-12-10T13:21:11Z base end
+2026-12-10T13:21:23Z /workspace/cf513/code_b587ca3f md5 match 3819b28189af259113bfd80e05da6f85
+2026-12-10T13:21:26Z /workspace/cf513/timestral_w4096_align_cov_rep1c md5 match 6c94b5012daaeef26d3c261b8b35d53e
+2026-12-10T13:21:27Z no Hugging Face token on the box
+2026-12-10T13:21:28Z setup_box end: /workspace/cf513/setup_done_timestral_w4096_align_cov_rep1c written

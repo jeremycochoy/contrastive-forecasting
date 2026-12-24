@@ -1,0 +1,27 @@
+2026-12-18T16:10:04Z GPU TESTS e2c14843 on cf-513aq GPU 1: tests/test_kernels.py: 102 passed;tests/test_speed.py: 12 passed;tests/test_timestral_blocks.py: 31 passed
+2026-12-18T16:39:20Z COPY DONE cf-513aq: rc 0, 925 GB in 32 min, 352 MB/s in the mean; check_local_copy.py --sha256 PASS (files with the sha256 of the Hub: 6370 of); the first 3 batches of the head stream = the Hub stream
+2026-12-18T16:42:33Z TRAINER START timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k on cf-513aq GPU 0: rate near step 300: 7.500 steps/s, 133 ms a step (steps 275 to 350 of the CSV, 10 s);rate from step 154 to step 600: 7.433 steps/s;GPU use from step 154 to step 600: mean 89.0 %, 31 of 59 samples at 90 % or more, lowest 67 %;peak GPU memory to step 350: 11238 of 32607 MiB; to step 749: 11238 MiB; ema_tau at step 1: 0.9999500006, at step 874: 0.9999505463; rep_w 0.0
+2026-12-18T16:43:23Z FIRST SAVE CHECK PASS timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k (1k save): save of step 1000: AdamW states not finite: none of 117;forecast_query (transformer.forecast_query): L2 norm 6.624e-02 (0 at init), its largest exp_avg_sq 8.904e+02
+2026-12-18T17:10:59Z HEAD START fb32 10k on cf-513aq GPU 1: 15000 steps of 256 windows of 32768 values; rate near step 300: 4.58 steps/s (steps 271 to 500 of the CSV, 50 s);peak GPU memory to step 500: 16216 of 32607 MiB; to now (759 steps): 16216 MiB; GPU use mean 70.7 % to step 500
+2026-12-18T18:03:36Z HEAD END fb32 10k on GPU 1: [ 15000] loss=0.1169  lr=3.57e-08  4.52 steps/s  ETA 0.0h
+2026-12-18T18:04:27Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k 10k: the head final and its optimizer file (from cf-513aq)
+2026-12-18T18:39:33Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k 10k (GM-MASE/GM-CRPS): ts 0.8725/0.5934 ts_c8192 0.8769/0.5973 ts_c1024 0.9229/0.6308
+2026-12-18T18:40:13Z HEAD START fb32 20k on cf-513aq GPU 1: 15000 steps of 256 windows of 32768 values; rate near step 300: 4.56 steps/s (steps 272 to 500 of the CSV, 50 s);peak GPU memory to step 500: 16214 of 32607 MiB; to now (758 steps): 16214 MiB; GPU use mean 74.6 % to step 500
+2026-12-18T19:32:58Z HEAD END fb32 20k on GPU 1: [ 15000] loss=0.1132  lr=3.57e-08  4.50 steps/s  ETA 0.0h
+2026-12-18T19:33:24Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k 20k: the head final and its optimizer file (from cf-513aq)
+2026-12-18T19:53:51Z RUN END IN S3 timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k: the 80k pair and the 2 _final files (fast_end_copy.sh)
+2026-12-18T19:57:28Z RUN timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k: the trainer ended (2026-12-18T19:52:48Z supervise: the trainer ended with code 0|2026-12-18T19:53:48Z supervise: stop file, end)
+2026-12-18T19:58:14Z HEAD START fb32 80k on cf-513aq GPU 0: 15000 steps of 256 windows of 32768 values; rate near step 300: 4.58 steps/s (steps 271 to 500 of the CSV, 50 s);peak GPU memory to step 500: 16214 of 32607 MiB; to now (758 steps): 16214 MiB; GPU use mean 75.1 % to step 500
+2026-12-18T20:08:18Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k 20k (GM-MASE/GM-CRPS): ts 0.8517/0.5795 ts_c8192 0.8573/0.5815 ts_c1024 0.8882/0.6061
+2026-12-18T20:09:17Z HEAD START fb32 40k on cf-513aq GPU 1: 15000 steps of 256 windows of 32768 values; rate near step 300: 4.58 steps/s (steps 271 to 500 of the CSV, 50 s);peak GPU memory to step 500: 16214 of 32607 MiB; to now (758 steps): 16214 MiB; GPU use mean 74.6 % to step 500
+2026-12-18T20:50:21Z HEAD END fb32 80k on GPU 0: [ 15000] loss=0.1071  lr=3.57e-08  4.55 steps/s  ETA 0.0h
+2026-12-18T20:51:14Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k 80k: the head final and its optimizer file (from cf-513aq)
+2026-12-18T21:02:05Z HEAD END fb32 40k on GPU 1: [ 15000] loss=0.1104  lr=3.57e-08  4.53 steps/s  ETA 0.0h
+2026-12-18T21:03:27Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k 40k: the head final and its optimizer file (from cf-513aq)
+2026-12-18T21:05:39Z HEAD START fb32 60k on cf-513aq GPU 1: 15000 steps of 256 windows of 32768 values; rate near step 300: 4.58 steps/s (steps 271 to 500 of the CSV, 50 s);peak GPU memory to step 500: 16214 of 32607 MiB; to now (758 steps): 16214 MiB; GPU use mean 74.7 % to step 500
+2026-12-18T21:21:42Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k 80k (GM-MASE/GM-CRPS): ts 0.8224/0.5622 ts_c8192 0.8304/0.5692 ts_c1024 0.8588/0.5887
+2026-12-18T21:55:41Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k 40k (GM-MASE/GM-CRPS): ts 0.8404/0.5725 ts_c8192 0.8463/0.5785 ts_c1024 0.8807/0.6022
+2026-12-18T21:58:46Z HEAD END fb32 60k on GPU 1: [ 15000] loss=0.1087  lr=3.57e-08  4.56 steps/s  ETA 0.0h
+2026-12-18T21:59:03Z HEAD IN S3 timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k 60k: the head final and its optimizer file (from cf-513aq)
+2026-12-18T22:19:01Z JOBS END cf-513aq: all heads and scores of the runs ended
+2026-12-18T22:20:56Z STOP COMPLETE timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k 60k (GM-MASE/GM-CRPS): ts 0.8286/0.5656 ts_c8192 0.8352/0.5717 ts_c1024 0.8659/0.5961

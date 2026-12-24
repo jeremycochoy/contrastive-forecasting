@@ -1,0 +1,37 @@
+2026-12-15T20:51:46Z start: the head schedule test of timestral_w8192_align_cov_rep0_d2z80k from root@180.189.55.43 -p 27377, a poll each 180 s
+2026-12-15T20:52:07Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T20:55:28Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T20:58:52Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T21:02:13Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T21:05:34Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T21:08:55Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T21:12:16Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T21:15:37Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T21:18:58Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T21:22:19Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T21:25:41Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T21:29:02Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T21:32:23Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T21:35:45Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T21:39:06Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T21:42:27Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T21:45:48Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T21:49:09Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T21:52:30Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T21:55:51Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T21:59:14Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T22:02:35Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T22:05:56Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T22:09:17Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T22:12:41Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T22:16:02Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T22:19:23Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T22:22:44Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T22:26:05Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T22:29:26Z poll: 0 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T22:33:31Z timestral_w8192_align_cov_rep0_d2z80k_80k_resblock_d2z15k_final.pth: in S3, ETag bb9a7d21d3868e4be6f89adc014b3d8c = the box file
+2026-12-15T22:33:31Z poll: 1 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T22:36:58Z poll: 1 of 1 test head final in S3, 0 of 2 scores on elisa
+2026-12-15T22:40:25Z poll: 1 of 1 test head final in S3, 1 of 2 scores on elisa
+2026-12-15T22:43:52Z poll: 1 of 1 test head final in S3, 2 of 2 scores on elisa
+2026-12-15T22:43:52Z end: the test is complete

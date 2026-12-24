@@ -1,0 +1,18 @@
+2026-12-02T23:04:41Z code code_76227923: commit 76227923445acf71d72f887488f8b1a7f05cff17
+2026-12-02T23:04:51Z CPU quota 15.36 CPUs (cpu.max 1536000 100000, nproc 16) >= 11 threads of run.env
+2026-12-02T23:04:56Z box: NVIDIA GeForce RTX 5090, 32607 MiB, 580.178.04 1536000 100000 16 overlay              60G   11G       50G  18% / 2.9.1+cu130 
+2026-12-02T23:05:10Z gift-eval copied
+pip rc 0
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+pip 25.2 from /opt/conda/lib/python3.11/site-packages/pip (python 3.11)
+gift-eval rc 0
+2026-12-02T23:05:26Z GIFT-Eval data copied: 1.5G
+2026-12-02T23:05:34Z GIFT-Eval data md5 match
+2.9.1+cu130 True
+imports rc 0
+2026-12-02T23:05:39Z base end
+2026-12-02T23:18:15Z /workspace/cf513/code_76227923 md5 match 0fd8dcb224ce39dc37f4b95bb9dd0272
+2026-12-02T23:18:25Z /workspace/cf513/timestral_w4096_align md5 match 3c23f4eb497054d7475e87cb2838f3ee
+2026-12-02T23:18:28Z no Hugging Face token on the box
+2026-12-02T23:18:32Z setup_box end: /workspace/cf513/setup_done_timestral_w4096_align written
+setup exit 0

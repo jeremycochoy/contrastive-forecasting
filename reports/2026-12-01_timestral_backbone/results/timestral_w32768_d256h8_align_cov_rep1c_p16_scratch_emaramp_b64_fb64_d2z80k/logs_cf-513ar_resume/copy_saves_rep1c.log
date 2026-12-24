@@ -1,0 +1,18 @@
+2026-12-21T12:36:53Z copy_saves_rep1c: start: stops 10 20 40 60 80; the S3 record /home/jupyter/cf_runs/cf-513/elisa_train/timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k/s3_record.tsv
+2026-12-21T12:36:56Z copy_saves_rep1c: the head folder /workspace/cf513/timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k on the box: md5 match b35ccaa07189beb262f58dd9df9d59b0
+2026-12-21T12:36:56Z copy_saves_rep1c: 10k: wait for the pair in the S3 record and on elisa
+2026-12-21T12:37:03Z copy_saves_rep1c: 10k: timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_10k.pth (69245479 bytes) on the box, md5 2b42ac4e196ea02cb1fdc63bef865b73 = the S3 record
+2026-12-21T12:37:09Z copy_saves_rep1c: 10k: timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_10k_optimizer.pth (92410875 bytes) on the box, md5 b0f5264c3ac25174da9680a9360d06d0 = the S3 record
+2026-12-21T12:37:09Z copy_saves_rep1c: EVENT SAVE ON BOX C+L_rep 10k: timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_10k.pth and its optimizer file from elisa, md5 = the S3 ETag
+2026-12-21T12:37:09Z copy_saves_rep1c: 20k: wait for the pair in the S3 record and on elisa
+2026-12-21T12:58:45Z copy_saves_rep1c: start: stops 20 25; the S3 record /home/jupyter/cf_runs/cf-513/elisa_train/timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k/s3_record.tsv
+2026-12-21T12:58:47Z copy_saves_rep1c: the run folder /workspace/cf513/timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k on the box: the md5 of its 11 files match (da0a19903b84ff06e669438e46088c52)
+2026-12-21T12:58:47Z copy_saves_rep1c: 20k: wait for the pair in the S3 record and on elisa
+2026-12-21T13:00:54Z copy_saves_rep1c: 20k: timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_20k.pth (69245479 bytes) on the box, md5 e07fd7a55ccd259ae15a484886d68552 = the S3 record
+2026-12-21T13:01:01Z copy_saves_rep1c: 20k: timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_20k_optimizer.pth (92410875 bytes) on the box, md5 100e7e9b7a36cd8319d1d938f341d0d2 = the S3 record
+2026-12-21T13:01:01Z copy_saves_rep1c: EVENT SAVE ON BOX C+L_rep 20k: timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_20k.pth and its optimizer file from elisa, md5 = the S3 ETag
+2026-12-21T13:01:01Z copy_saves_rep1c: 25k: wait for the pair in the S3 record and on elisa
+2026-12-21T13:43:09Z copy_saves_rep1c: 25k: timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_25k.pth (69245479 bytes) on the box, md5 9dcb543e7c31584d3cefbc7991fa7935 = the S3 record
+2026-12-21T13:43:17Z copy_saves_rep1c: 25k: timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_25k_optimizer.pth (92410875 bytes) on the box, md5 7dbc0957b000e43216729a3c0535ebc4 = the S3 record
+2026-12-21T13:43:17Z copy_saves_rep1c: EVENT SAVE ON BOX C+L_rep 25k: timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k_25k.pth and its optimizer file from elisa, md5 = the S3 ETag
+2026-12-21T13:43:17Z copy_saves_rep1c: end: all stops

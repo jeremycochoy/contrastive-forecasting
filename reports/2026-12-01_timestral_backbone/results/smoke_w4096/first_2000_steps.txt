@@ -1,0 +1,30 @@
+# smoke_w4096_align (scripts/smoke_w4096.sh 9bf1de39 <run folder> 0 20): python3 scripts/box/first_steps.py smoke_w4096_align_losses.csv 2000
+rows 2000, steps 1 to 2000; NaN or inf values in any column: 0
+step 1: loss 147.673, sigreg_e 55.939, sigreg_h 6.946, l_align 2.0945, l_rep 10.0684
+      steps  sigreg_e    (min    max)  sigreg_h     loss  l_align    l_rep
+    1-   10    58.927  50.321  68.013     9.252  152.467   2.0818  10.1781
+   11-  100    57.389  45.445  71.161     7.612  128.292   1.5569  10.1373
+  101-  250    45.380  30.247  66.823     3.604   89.254   0.9814  10.1577
+  251-  500    25.056  11.755  43.301     1.955   63.677   0.8911  10.2390
+  501- 1000    12.553   6.410  23.493     1.445   47.530   0.8125  10.3341
+ 1001- 1500     9.057   4.117  23.792     1.027   42.141   0.7755  10.3562
+ 1501- 2000     7.269   3.261  15.067     0.774   39.373   0.7571  10.4377
+mixup on 637 of 2000 steps = 0.319 (p = 0.3, binomial 95 % range 0.280 to 0.320)
+ema_tau 0.99995000 at step 1, 0.99995060 at step 2000
+loss = 40 x l_align + rep_w x l_rep + 1 x sigreg_e + 1 x sigreg_h: largest gap 1.52e-05 (step 4), largest relative gap 1.57e-07; the parts give the loss
+
+# smoke_w4096_tau03 (scripts/smoke_w4096.sh 9bf1de39 <run folder> 0 20): python3 scripts/box/first_steps.py smoke_w4096_tau03_losses.csv 2000
+rows 2000, steps 1 to 2000; NaN or inf values in any column: 0
+step 1: loss 97.342, sigreg_e 55.939, sigreg_h 6.946, l_joint 8.6142
+      steps  sigreg_e    (min    max)  sigreg_h     loss  l_joint
+    1-   10    58.924  50.320  68.008     9.199  103.555   8.8579
+   11-  100    57.197  45.141  70.849     5.254   97.080   8.6572
+  101-  250    44.765  29.622  66.292     1.942   79.749   8.2604
+  251-  500    24.477  11.431  42.465     1.355   58.228   8.0989
+  501- 1000    12.228   6.298  23.014     1.029   45.416   8.0398
+ 1001- 1500     8.711   4.129  23.174     0.835   41.251   7.9262
+ 1501- 2000     7.012   3.140  15.500     0.708   39.386   7.9165
+mixup on 637 of 2000 steps = 0.319 (p = 0.3, binomial 95 % range 0.280 to 0.320)
+ema_tau 0.99995000 at step 1, 0.99995060 at step 2000
+loss = 4 x l_joint + 1 x sigreg_e + 1 x sigreg_h: largest gap 7.63e-06 (step 38), largest relative gap 1.08e-07; the parts give the loss
+

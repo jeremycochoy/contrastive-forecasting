@@ -1,0 +1,28 @@
+# Round 8 of #513: --representation-pair, and the 2 parts of the negatives in the losses CSV
+# Old code: 731e47d3 (/home/jupyter/cf_runs/cf-513/round8/code_old). New code: 7b60af6a
+# (/home/jupyter/cf_runs/cf-513/round8/code_new: the same loss.py and train.py, by sha256).
+# GPU: GPU 0 of elisa (RTX 4090), with no other job on it.
+
+## The default numbers do not change
+CPU (default_bits.py, default_bits.txt): the 6 recipes of tests/test_numbers.py, 3 steps each. Each old column of
+the losses CSV is equal as text. The weights and the AdamW state are equal bit for bit.
+GPU (step_time.py): the run configuration below, 61 steps. In each of the 2 rounds, the old columns of the new code
+are equal as text to the columns of the old code. The 2 runs of the old code are also equal as text.
+
+## The step time (step_time.sh, step_time.py, step_time.jsonl)
+The command of timestral_w4096_tau25_cw1 plus --ema-tau 0: 256 rows of 4,096 values, the same batch at each step.
+The median of the steps 21 to 60. The arms ran in turns: old, new, new with no pair, then again.
+arm                                  round 1    round 2    mean       change    peak reserved
+old                                  0.4689 s   0.4694 s   0.4691 s             13,748 and 13,702 MiB
+new, the default fraction            0.4695 s   0.4689 s   0.4692 s   +0.01 %   13,702 MiB
+new, --representation-pair false     0.4689 s   0.4683 s   0.4686 s   -0.11 %   13,702 MiB
+
+## The identity of the losses CSV
+The largest |l_joint - (l_floor + gap_forecast + gap_latent + gap_negatives)| over the 61 steps: 1.6e-06 with the
+representation pair, 2.1e-06 without it. l_joint is 14.9 to 16.3.
+Step 1 with --representation-pair false: l_joint 16.3113 = l_floor 15.7992 + gap_forecast 0.4195 + gap_latent 0
++ gap_negatives 0.0926. cos_latent 0.999989.
+
+## The tests
+137 passed in 45.6 s, with GPU 0 visible and no skip:
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 nice -n 19 /usr/bin/python3 -m pytest tests

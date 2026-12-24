@@ -1,0 +1,26 @@
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab08_noconv: 11,522,123 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align
+first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+[      1] loss=164.6328  lr=1e-07  0.03 steps/s  step=37044ms  ETA 823.2h
+[      2] loss=163.7805  lr=2e-07  2.73 steps/s  step=367ms  ETA 8.2h
+[      3] loss=159.9324  lr=3e-07  3.35 steps/s  step=299ms  ETA 6.6h
+[      4] loss=170.5983  lr=4e-07  2.90 steps/s  step=344ms  ETA 7.7h
+[      5] loss=170.6392  lr=5e-07  2.99 steps/s  step=335ms  ETA 7.4h
+[      6] loss=158.9866  lr=6e-07  3.16 steps/s  step=316ms  ETA 7.0h
+[      7] loss=164.1260  lr=7e-07  2.98 steps/s  step=335ms  ETA 7.5h
+[      8] loss=161.8264  lr=8e-07  2.85 steps/s  step=351ms  ETA 7.8h
+[      9] loss=156.6265  lr=9e-07  3.23 steps/s  step=309ms  ETA 6.9h
+[     10] loss=161.6673  lr=1e-06  2.78 steps/s  step=359ms  ETA 8.0h
+[     11] loss=161.7933  lr=1.1e-06  3.36 steps/s  step=298ms  ETA 6.6h
+[     12] loss=151.5043  lr=1.2e-06  3.08 steps/s  step=325ms  ETA 7.2h
+[     13] loss=163.6965  lr=1.3e-06  2.80 steps/s  step=357ms  ETA 7.9h
+[     14] loss=166.1211  lr=1.4e-06  2.93 steps/s  step=341ms  ETA 7.6h
+[     15] loss=163.6852  lr=1.5e-06  2.69 steps/s  step=371ms  ETA 8.2h
+[     16] loss=158.0211  lr=1.6e-06  2.78 steps/s  step=360ms  ETA 8.0h
+[     17] loss=159.5079  lr=1.7e-06  3.13 steps/s  step=319ms  ETA 7.1h
+[     18] loss=151.4509  lr=1.8e-06  2.93 steps/s  step=341ms  ETA 7.6h
+[     19] loss=155.2794  lr=1.9e-06  2.90 steps/s  step=345ms  ETA 7.7h
+[     20] loss=156.7708  lr=2e-06  2.97 steps/s  step=337ms  ETA 7.5h
+[     21] loss=158.1006  lr=2.1e-06  2.61 steps/s  step=384ms  ETA 8.5h
+[     22] loss=144.4276  lr=2.2e-06  3.13 steps/s  step=320ms  ETA 7.1h
+[     23] loss=158.4714  lr=2.3e-06  2.90 steps/s  step=345ms  ETA 7.7h
+[     24] loss=157.3534  lr=2.4e-06  3.16 steps/s  step=317ms  ETA 7.0h

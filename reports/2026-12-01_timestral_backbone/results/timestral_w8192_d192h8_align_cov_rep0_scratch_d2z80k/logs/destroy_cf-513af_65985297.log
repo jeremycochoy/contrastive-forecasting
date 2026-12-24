@@ -1,0 +1,6 @@
+Instance 65985297 has no marker — it was provisioned outside vastrun-kit. Re-run with --force to destroy anyway.
+  Label:  cf-513af
+  GPU:    2× RTX 5090
+  Uptime: 21m
+  Spent:  $0.59
+2026-12-15T09:15:55Z cf-513af (vast 65985297): Hub gate 7.0 and 59.5 MB/s (gate 80), FAIL twice; destroyed by the runner (its own rental, no run on it)

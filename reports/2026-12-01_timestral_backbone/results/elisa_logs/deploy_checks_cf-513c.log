@@ -1,0 +1,4 @@
+2026-12-02T23:29:11Z /workspace/cf513/gpu_check/gpu_check_box.sh: md5 match 3a9741c42f1ec54ab4c2d2158775c533
+2026-12-02T23:34:05Z /workspace/cf513/gpu_check/smoke_w4096_align_2k.pth: md5 match b50b9699fa546975b477240cfff04a82
+2026-12-02T23:34:14Z /workspace/cf513/first_save/first_save_check.sh: md5 match 578aa50d9308ff4f22d8039ce05407ae
+2026-12-02T23:34:23Z /workspace/cf513/first_save/raw_b4_check.py: md5 match cf17579816eeb462dfaa7e68554db0a4

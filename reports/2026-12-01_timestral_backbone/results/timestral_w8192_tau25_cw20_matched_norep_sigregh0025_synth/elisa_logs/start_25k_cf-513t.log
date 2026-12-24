@@ -1,0 +1,19 @@
+2026-12-13T18:13:07Z score loop of an earlier stop stopped by PID 5417
+2026-12-13T18:15:05Z timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k: the pair on the box, each ETag = the S3 object; the run script resumes from it
+a930a993730bc1d32be878348302352e timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k_optimizer.pth
+f8e3bb1be4e7a7bcddfad65df81726d4 timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k.pth
+2026-12-13T18:15:08Z cf-513t: the md5 of both files of the 25k pair on the box = their S3 ETag
+total 246112
+drwxr-xr-x 2 root root       170 Dec 13 18:15 .
+drwxrwxr-x 3 1000 1000      4096 Dec 13 18:13 ..
+-rw-r--r-- 1 root root 107933435 Dec 13 18:13 timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k.pth
+-rw-r--r-- 1 root root 144079959 Dec 13 18:15 timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k_optimizer.pth
+2026-12-13T18:15:09Z heads: start: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth, stops 25, at most 1 heads at one time on the box
+2026-12-13T18:15:29Z heads: 25k: save /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k.pth
+2026-12-13T18:15:29Z heads: 25k: try 1: train_head.py --backbone /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigreg
+2026-12-13T18:15:09Z score: start: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth, stops 25
+head_lookahead: 4 chunks in flight for each large family, 32 read threads
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k_resblock: resblock head, 6,699,872 parameters, 30000 steps of 256 windows of 8192 values
+17995 python3 /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/head_lookahead.py /workspace/c
+15870 MiB, 24564 MiB
+2026-12-13T18:16:24Z cf-513t: the head of 25k and its score loop started

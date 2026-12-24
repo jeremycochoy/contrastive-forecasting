@@ -1,0 +1,14 @@
+The measure of a phase-2 head on cf-513v (cf#513, 2026-12-15, step 5 of run_recovery_after_crash_brief.md)
+
+The head: train_head.py of code_3c5e53e4 (8 code files = git 3c5e53e4) on the 5k save of phase 2, through
+  head_lookahead.py (4 chunks in flight), the Hub with the token of the box, 3 threads: resblock, 4,196,320 weights,
+  256 windows of 32,768 values a step, --covariates, D2Z over 15,000 steps. The backbone is frozen. The flags are those
+  of follow_heads.sh, plus --log-every 50 and no save. The 5k pair came from S3 (each ETag checked). The backbone has
+  the md5 of cf-513ah (51f4216d5c469cf842e067dafb1207b1).
+The box: cf-513v (vast 65868624, RTX 5090, 32,607 MiB). No other GPU job.
+The time: 20:00:47 to 20:10:50 UTC, 300 steps (the stop of the measure; scripts/sigrege01/p2_head_measure_v.sh).
+Steps a second (train_head.py, each 50 steps): 0.30 (the compile), then 0.68, 0.62, 0.64, 0.67, 0.61. At 0.61 to 0.68
+  steps/s, a head of 15,000 steps takes 6.1 to 6.8 h.
+Peak GPU memory (nvidia-smi each second, gpu.csv): 27,590 of 32,607 MiB, first at step 200. 24,810 MiB at step 50.
+GPU use: 15.8 % mean over 620 s, 17.9 % after the first 120 s. The GPU waits for the data most of the time: the Hub
+  read of cf-513v limits the step rate, not the GPU.

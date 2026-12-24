@@ -1,0 +1,30 @@
+13:06:16 head_20k.log 429:0 maxtry:0
+13:08:17 head_20k.log 429:0 maxtry:0
+13:10:18 head_20k.log 429:0 maxtry:0
+13:12:19 head_20k.log 429:1 maxtry:0
+13:14:20 head_20k.log 429:1 maxtry:0
+13:16:20 head_20k.log 429:1 maxtry:0
+13:18:21 head_20k.log 429:1 maxtry:0
+13:20:22 head_20k.log 429:1 maxtry:0
+13:22:23 head_20k.log 429:1 maxtry:0
+13:24:24 head_20k.log 429:1 maxtry:0
+13:26:25 head_20k.log 429:1 maxtry:0
+13:28:26 head_20k.log 429:1 maxtry:0
+13:30:26 head_20k.log 429:1 maxtry:0
+13:32:29 head_20k.log 429:1 maxtry:0
+13:34:31 head_20k.log 429:1 maxtry:0
+13:36:32 head_20k.log 429:1 maxtry:0
+13:38:32 
+13:40:35 head_20k.log 429:1 maxtry:0 head_40k.log 429:0 maxtry:0
+13:42:37 head_20k.log 429:1 maxtry:0 head_40k.log 429:0 maxtry:0
+13:44:37 head_20k.log 429:1 maxtry:0 head_40k.log 429:0 maxtry:0
+13:46:38 head_20k.log 429:170 maxtry:6 head_40k.log 429:168 maxtry:6
+13:48:39 head_20k.log 429:170 maxtry:6 head_40k.log 429:168 maxtry:6
+13:50:40 head_20k.log 429:192 maxtry:6 head_40k.log 429:169 maxtry:6
+13:52:41 head_20k.log 429:192 maxtry:6 head_40k.log 429:169 maxtry:6
+13:54:43 head_20k.log 429:192 maxtry:6 head_40k.log 429:169 maxtry:6
+13:56:44 head_20k.log 429:352 maxtry:6 head_40k.log 429:331 maxtry:6
+13:58:45 head_20k.log 429:352 maxtry:6 head_40k.log 429:331 maxtry:6
+14:00:46 head_20k.log 429:512 maxtry:6 head_40k.log 429:493 maxtry:6
+14:02:47 head_20k.log 429:512 maxtry:6 head_40k.log 429:493 maxtry:6
+14:04:47 head_20k.log 429:512 maxtry:6 head_40k.log 429:494 maxtry:6

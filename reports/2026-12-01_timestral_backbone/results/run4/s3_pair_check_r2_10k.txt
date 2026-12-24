@@ -1,0 +1,4 @@
+timestral_dhf8_tau03_r2_10k.pth: 107,926,175 bytes, md5 3b8a66c55844664b254388808b2cff51 = ETag: True
+timestral_dhf8_tau03_r2_10k_optimizer.pth: 144,043,571 bytes, md5 8dd8e1391964c2dec3352719fe719432 = ETag: True 
+backbone: 186 tensors, 27,423,804 values, all finite: True; M.load_backbone: TimestralBackbone, query tokens True
+optimizer file: step 10000, real windows 2,040,000, synthetic rows 260,000, 117 parameter states, all finite: True 

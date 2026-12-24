@@ -1,0 +1,2 @@
+2026-12-11T15:46:37Z cf-513o: the box had only the vastrun-kit key; the public key ~/.ssh/id_rsa.pub of elisa added to /root/.ssh/authorized_keys, so that the box scripts (ssh with the default key, as on cf-513n) reach it
+2026-12-11T15:47:04Z cf-513o: fix: the last line of authorized_keys had no newline, so the added key joined it; split again: 3 keys, the default key of elisa works

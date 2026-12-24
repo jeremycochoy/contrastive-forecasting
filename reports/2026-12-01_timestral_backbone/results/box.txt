@@ -1,0 +1,30 @@
+# The box of cf#513 (rented 2026-12-01 19:31 UTC with scripts/box/rent_box.sh, vastrun-kit)
+label cf-513, vast instance 63561833, machine 100608, host 406325, South Korea (KR)
+offer 36984451: verified, reliability 0.9961, on-demand 0.4943 USD/h (0.5044 USD/h with the disk), download and upload 0.0052 USD/GB, end date 12.8 days after the rental
+1 x RTX 5090 (32,607 MiB), driver 580.178.04, CUDA 13.0, image pytorch/pytorch:2.9.1-cuda13.0-cudnn9-runtime (torch 2.9.1+cu130)
+cpu.max 1536000 100000 (15.36 CPUs of 16), RAM 30 GB, disk 60 GB
+ssh root@180.189.55.38 -p 44377 (direct). Ping from elisa: 5 of 5, 374 ms
+Hub tests with no token (logs/hub_test_cf-513.log): GIFT-Eval data 40 of 40 HTTP 206, GiftEvalPretrain 40 of 40 HTTP 206 (no 401, 403 or 429), 3 range reads of 32 MB at 12.5, 22.5 and 23.0 MB/s
+GIFT-Eval data from the Hub: 175 files, 1,522 MB, 0 size mismatches, md5 of the tree = the elisa copy
+Packages: requirements_extra_b.txt of #489 (pinned, --no-deps), python 3.11.14, numpy 1.26.4, pandas 2.3.3, scipy 1.17.1, pyarrow 17.0.0, huggingface_hub 0.36.0, gluonts 0.15.1; pytest 8.3.5 and iniconfig 2.0.0 for the test suite
+No Hugging Face token on the box (setup_box.sh checks the login environment, the HF cache and the hf_token files)
+Owner in Tonk: orchestrate: jeremycochoy/contrastive-forecasting#513 (machine cf-513, GPU booking of 20,000 MiB). No script destroys the box.
+
+# Round 3 (2026-12-02): the 2 runs of the query tokens in blocks of 1 to 8 patches, one run on each box
+cf-513 (above): timestral_dhf8_align from 16:07 UTC. Before: the jobs of the stopped runs ended, S3 held all their saves and heads
+  (scripts/box/s3_complete_check.py), and their .pth files left the box (57 GB free).
+cf-513b: vast 63711520, machine 154241, Taiwan, offer 62503637, verified, reliability 0.9964, 0.6513 USD/h with the disk, download
+  0.0013 USD/GB, 1 x RTX 5090 (driver 580.178.04), cpu.max 2687999 100000 (26.88 of 224 CPUs, Xeon Platinum 8481C). timestral_dhf8_tau03
+  ran here from 16:08 to 17:13 UTC (step 8,670). The host link was busy: at 16:33, 3.2 MB/s for one Hub read and 2.5 MB/s in total for
+  8 parallel reads (cf-513: 19.8 and 51.7 MB/s), so the run was data-bound (0.8 to 3.7 steps/s). The orchestrator destroyed the box.
+  Before it, instance 63704911 (machine 51460, California) did not load in 34 min; the orchestrator destroyed it.
+cf-513c: vast 63723533, machine 144913, South Korea, offer 45669159, verified, reliability 0.9981, 0.5044 USD/h with the disk, download
+  0.0052 USD/GB, 1 x RTX 5090 (driver 580.178.04) on a 1-GPU host (Ryzen 7 7800X3D, as cf-513), cpu.max 1536000 100000.
+  Hub gate (scripts/box/hub_gate.sh, 8 parallel reads of 16 MB, at least 30 MB/s): 47.9 MB/s at 16:42, 47.6 MB/s at 17:12 UTC.
+  timestral_dhf8_tau03 resumed here at 17:15 UTC from its 5k save (S3: md5 = ETag, the pair loads, step 5,000). The steps 5,001 to
+  8,670 of cf-513b went away. The resumed run writes timestral_dhf8_tau03_r2_*.
+cf-513 and cf-513c leave through one outbound IP (180.189.55.38): they share the anonymous Hub limit (bursts of HTTP 429, retried).
+The code code_1080cb66 went to cf-513 by rsync and to cf-513b and cf-513c through S3 from cf-513 (scripts/box/relay_code.py): the
+  elisa uplink gave 8 kB/s to Taiwan. setup_box.sh compared the md5 of the tree on each box with elisa.
+cf-513b and cf-513c accepted only the key id_ed25519_vastai of the account: the elisa key id_rsa.pub went into their authorized_keys.
+No Hugging Face token on any box. Owner in Tonk: orchestrate: jeremycochoy/contrastive-forecasting#513. No script destroys a box.

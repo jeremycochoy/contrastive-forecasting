@@ -1,0 +1,56 @@
+# The older data paths give the batches of before (#489): scripts/check_old_paths.py.
+# 1. experiments 5dc30cf1 and the PR (the data mix commit 23821ffb). 2. c886f88e and the run code 65d4c937.
+EQUAL  3f329d47a2e9  forked-arma crossfade 0.0 triplets 1 padding True labels True
+EQUAL  e856d76e304b  forked-arma crossfade 0.0 triplets 1 padding False labels True
+EQUAL  c97076eac3bc  forked-arma crossfade 0.0 triplets 0 padding True labels True
+EQUAL  c97076eac3bc  forked-arma crossfade 0.0 triplets 0 padding False labels True
+EQUAL  6bf12b946a06  forked-arma crossfade 0.1 triplets 0 padding True labels True
+EQUAL  62508491cacf  forked-arma crossfade 0.1 triplets 0 padding False labels True
+EQUAL  25e1cd2bf8eb  forked-arma crossfade 0.1 triplets 1 padding True labels True
+EQUAL  6276b5eb63c3  forked-arma crossfade 0.1 triplets 1 padding False labels True
+EQUAL  119b26243407  composite mix 0.1 labels True
+EQUAL  3812f1395032  periodic mix 0.1 labels True
+EQUAL  be2a675b2f54  composite mix 0.5 labels True
+EQUAL  22c7327b7978  periodic mix 0.5 labels True
+EQUAL  593a0846920c  forked-arma crossfade 0.0 triplets 1 padding True labels False
+EQUAL  0efa3216b6cc  forked-arma crossfade 0.0 triplets 1 padding False labels False
+EQUAL  25fa825ba3c9  forked-arma crossfade 0.0 triplets 0 padding True labels False
+EQUAL  25fa825ba3c9  forked-arma crossfade 0.0 triplets 0 padding False labels False
+EQUAL  5c022e59d66f  forked-arma crossfade 0.1 triplets 0 padding True labels False
+EQUAL  cfeff4006d00  forked-arma crossfade 0.1 triplets 0 padding False labels False
+EQUAL  f755ad57307e  forked-arma crossfade 0.1 triplets 1 padding True labels False
+EQUAL  918248c1f2f6  forked-arma crossfade 0.1 triplets 1 padding False labels False
+EQUAL  523a676db84f  composite mix 0.1 labels False
+EQUAL  770599d89106  periodic mix 0.1 labels False
+EQUAL  9bfc432858dc  composite mix 0.5 labels False
+EQUAL  eaf0e4696e63  periodic mix 0.5 labels False
+EQUAL  13c96ca4ab58  composite mix 1.0 T_raw 4096
+/tmp/claude-489/base_5dc30cf1 and /tmp/contrastive-forecasting-489: 25 of 25 paths EQUAL bit for bit
+exit 0
+EQUAL  3f329d47a2e9  forked-arma crossfade 0.0 triplets 1 padding True labels True
+EQUAL  e856d76e304b  forked-arma crossfade 0.0 triplets 1 padding False labels True
+EQUAL  c97076eac3bc  forked-arma crossfade 0.0 triplets 0 padding True labels True
+EQUAL  c97076eac3bc  forked-arma crossfade 0.0 triplets 0 padding False labels True
+EQUAL  6bf12b946a06  forked-arma crossfade 0.1 triplets 0 padding True labels True
+EQUAL  62508491cacf  forked-arma crossfade 0.1 triplets 0 padding False labels True
+EQUAL  25e1cd2bf8eb  forked-arma crossfade 0.1 triplets 1 padding True labels True
+EQUAL  6276b5eb63c3  forked-arma crossfade 0.1 triplets 1 padding False labels True
+EQUAL  119b26243407  composite mix 0.1 labels True
+EQUAL  3812f1395032  periodic mix 0.1 labels True
+EQUAL  be2a675b2f54  composite mix 0.5 labels True
+EQUAL  22c7327b7978  periodic mix 0.5 labels True
+EQUAL  593a0846920c  forked-arma crossfade 0.0 triplets 1 padding True labels False
+EQUAL  0efa3216b6cc  forked-arma crossfade 0.0 triplets 1 padding False labels False
+EQUAL  25fa825ba3c9  forked-arma crossfade 0.0 triplets 0 padding True labels False
+EQUAL  25fa825ba3c9  forked-arma crossfade 0.0 triplets 0 padding False labels False
+EQUAL  5c022e59d66f  forked-arma crossfade 0.1 triplets 0 padding True labels False
+EQUAL  cfeff4006d00  forked-arma crossfade 0.1 triplets 0 padding False labels False
+EQUAL  f755ad57307e  forked-arma crossfade 0.1 triplets 1 padding True labels False
+EQUAL  918248c1f2f6  forked-arma crossfade 0.1 triplets 1 padding False labels False
+EQUAL  523a676db84f  composite mix 0.1 labels False
+EQUAL  770599d89106  periodic mix 0.1 labels False
+EQUAL  9bfc432858dc  composite mix 0.5 labels False
+EQUAL  eaf0e4696e63  periodic mix 0.5 labels False
+EQUAL  13c96ca4ab58  composite mix 1.0 T_raw 4096
+/home/jupyter/cf_runs/cf-482/code_c886f88e and /home/jupyter/cf_runs/cf-489/code_65d4c937: 25 of 25 paths EQUAL bit for bit
+exit 0

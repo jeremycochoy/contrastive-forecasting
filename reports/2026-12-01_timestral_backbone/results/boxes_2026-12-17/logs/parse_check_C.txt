@@ -1,0 +1,1 @@
+timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k: width 256, heads 8 (head size 32), patch 16, forecast block 64 patches = 1024 values, encoder 6 + forecaster 6, window 32768, batch 64

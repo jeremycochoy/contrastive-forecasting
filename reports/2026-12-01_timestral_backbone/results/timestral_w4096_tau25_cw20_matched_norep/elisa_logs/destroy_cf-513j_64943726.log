@@ -1,0 +1,10 @@
+2026-12-11T07:05:59Z destroy cf-513j (64943726): the run with no representation pair ended at its last step (166,000) and its 166k scores; checks in check_before_destroy_cf-513j_64943726.log
+Destroyed instance 64943726
+  Label:  cf-513j
+  GPU:    1× RTX 4090
+  Uptime: 40h 35m
+  Spent:  $19.08
+rc=0
+ID        Label               Status   GPU       Uptime   Cost/h   Spent   SSH Address       
+64927019  timestral-repro-25  running  RTX 4090  42h 46m  $0.8089  $34.59  ssh7.vast.ai:32922
+Total: 1 instance(s)

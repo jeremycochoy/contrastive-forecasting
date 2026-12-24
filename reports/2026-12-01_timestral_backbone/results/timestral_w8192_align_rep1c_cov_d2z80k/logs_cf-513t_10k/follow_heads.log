@@ -1,0 +1,6 @@
+2026-12-14T17:43:55Z heads: start: timestral_w8192_align_rep1c_cov_d2z80k, stops 10, at most 1 heads at one time on the box
+2026-12-14T17:44:15Z heads: 10k: save /workspace/cf513/timestral_w8192_align_rep1c_cov_d2z80k/checkpoints/timestral_w8192_align_rep1c_cov_d2z80k_10k.pth
+2026-12-14T17:44:15Z heads: 10k: try 1: train_head.py --backbone /workspace/cf513/timestral_w8192_align_rep1c_cov_d2z80k/checkpoints/timestral_w8192_align_rep1c_cov_d2z80k_10k.pth --head resblock --covariates
+2026-12-14T21:57:21Z heads: 10k: try 1: exit code 0
+2026-12-14T21:57:21Z heads: 10k: head done: /workspace/cf513/timestral_w8192_align_rep1c_cov_d2z80k/heads/checkpoints/timestral_w8192_align_rep1c_cov_d2z80k_10k_resblock_final.pth
+2026-12-14T21:57:21Z heads: end: all stops

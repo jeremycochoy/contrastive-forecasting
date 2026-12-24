@@ -1,0 +1,29 @@
+new code: rows 2000, steps 30001 to 32000 (the first step after the save of step 30000: True); NaN or inf values in any column: 0
+old code: the last 2000 steps before the switch, steps 28001 to 30000
+        steps  rows       loss    l_align      l_rep   sigreg_e   sigreg_h
+     old mean  2000    34.5060     0.7510    15.2755     2.8627     0.0747
+      old std  2000     1.2868     0.0363     0.2455     0.2792     0.0063
+  30001-30010    10    34.4450     0.7516    15.1511     2.7881     0.0792
+  30011-30100    90    34.2332     0.7474    15.2203     2.7380     0.0760
+  30101-30250   150    33.9002     0.7344    15.2755     2.9216     0.0746
+  30251-30500   250    34.3311     0.7491    15.2808     2.7660     0.0741
+  30501-31000   500    34.0178     0.7423    15.2538     2.7262     0.0739
+  31001-32000  1000    34.0961     0.7463    15.2661     2.6427     0.0734
+loss: old 1 % to 99 % range 31.868 to 37.857; 96.0% of the new steps inside it; mean of the new steps 34.099 against the old mean 34.506 (-0.32 old std, the noise of one step; std of the mean of the new steps 0.029)
+mixup on 609 of 2000 new steps = 0.304 (p = 0.3, binomial 95 % range 0.280 to 0.320)
+ema_tau: old 0.99995904 at step 30000, new 0.99995904 at step 30001
+loss = 40 x l_align + rep_w x l_rep + 1 x sigreg_e + 1 x sigreg_h: largest relative gap 1.63e-07; the parts give the loss
+rows of the stream: old hf_rows_consumed 6120000 at step 30000, new 6120204 at step 30001 (step of rows 204)
+the trend around the switch, windows of 500 steps (old code to 30000, new code after):
+  26001-26500 old: loss 34.641, l_align 0.7473, l_rep 15.231, sigreg_e 3.147, sigreg_h 0.0777
+  26501-27000 old: loss 34.449, l_align 0.7414, l_rep 15.256, sigreg_e 3.191, sigreg_h 0.0763
+  27001-27500 old: loss 34.491, l_align 0.7448, l_rep 15.267, sigreg_e 3.097, sigreg_h 0.0763
+  27501-28000 old: loss 34.733, l_align 0.7517, l_rep 15.268, sigreg_e 3.060, sigreg_h 0.0758
+  28001-28500 old: loss 34.686, l_align 0.7544, l_rep 15.274, sigreg_e 2.909, sigreg_h 0.0748
+  28501-29000 old: loss 34.463, l_align 0.7485, l_rep 15.285, sigreg_e 2.918, sigreg_h 0.0747
+  29001-29500 old: loss 34.465, l_align 0.7520, l_rep 15.264, sigreg_e 2.785, sigreg_h 0.0747
+  29501-30000 old: loss 34.411, l_align 0.7493, l_rep 15.279, sigreg_e 2.838, sigreg_h 0.0746
+  30001-30500 new: loss 34.186, l_align 0.7444, l_rep 15.266, sigreg_e 2.808, sigreg_h 0.0747
+  30501-31000 new: loss 34.018, l_align 0.7423, l_rep 15.254, sigreg_e 2.726, sigreg_h 0.0739
+  31001-31500 new: loss 33.876, l_align 0.7389, l_rep 15.245, sigreg_e 2.720, sigreg_h 0.0742
+  31501-32000 new: loss 34.316, l_align 0.7537, l_rep 15.288, sigreg_e 2.566, sigreg_h 0.0726

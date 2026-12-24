@@ -1,0 +1,5 @@
+2026-12-11T15:21:16Z 4 offers of 1 RTX 5090/4090 with download < 0.0015 USD/GB, dph <= 1.0, rel >= 0.95 (all hosts)
+65107422 m154316 5090 Australia, AU dph 0.481 dl 0.0000 cpu 32.0 rel 0.989 days 384.4 cuda 13.0 verified down 949 disk 285
+60312673 m17049 4090 California, US dph 0.535 dl 0.0013 cpu 32.0 rel 0.956 days 45.0 cuda 13.3 verified down 2036 disk 975
+58803892 m156115 5090 Taiwan, TW dph 0.593 dl 0.0013 cpu 14.0 rel 0.996 days 200.5 cuda 13.0 verified down 530 disk 598
+52002501 m151745 5090 California, US dph 0.734 dl 0.0000 cpu 12.0 rel 0.998 days 14.0 cuda 13.0 verified down 722 disk 125

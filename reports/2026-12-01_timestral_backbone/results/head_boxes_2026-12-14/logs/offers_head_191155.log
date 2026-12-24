@@ -1,0 +1,21 @@
+query: reliability>0.95 direct_port_count>=1 disk_space>=60 disk_bw>=500 inet_down>500 num_gpus>=1 total_flops>=80.0 datacenter=True
+2026-12-14T19:11:56Z 108 offers; 3 pass; rejected by: {'price': 16}
+ PASS             44173716  m143371 RTX 5090    South Korea, KR    0.521 USD/h (api 0.521) dl 0.0052 down   603 cpu 16.0 ram  30 rel 0.997 days 16 ip 180.189.55.43
+ PASS             49024408  m149059 RTX 5090    South Korea, KR    0.521 USD/h (api 0.521) dl 0.0052 down   525 cpu  8.0 ram  30 rel 0.998 days 16 ip 180.189.55.43
+ PASS             50466116  m143395 RTX 5090    South Korea, KR    0.561 USD/h (api 0.561) dl 0.0052 down   564 cpu 16.0 ram  30 rel 0.998 days 16 ip 180.189.55.43
+ price            33038304  m58013  RTX 5090    Czechia, CZ        0.823 USD/h (api 0.824) dl 0.0365 down  9178 cpu 48.0 ram  94 rel 0.991 days 229 ip 93.91.156.104
+ price            31183537  m38941  RTX 5090    Czechia, CZ        0.832 USD/h (api 0.833) dl 0.0352 down  8883 cpu 48.0 ram 142 rel 0.993 days 228 ip 93.91.156.82
+ price            46907783  m144837 RTX 5090    Czechia, CZ        0.883 USD/h (api 0.883) dl 0.0117 down  9050 cpu 12.0 ram  63 rel 0.979 days 76 ip 80.188.223.200
+ price            62143496  m35231  RTX 5090    Czechia, CZ        0.962 USD/h (api 0.962) dl 0.0117 down  9202 cpu 16.0 ram  47 rel 0.995 days 76 ip 80.188.223.200
+ price            61448345  m33777  RTX 5090    Czechia, CZ        0.967 USD/h (api 0.967) dl 0.0120 down  9136 cpu 16.0 ram  63 rel 0.995 days 76 ip 80.188.223.200
+ price            53194846  m40322  RTX 5090    Czechia, CZ        0.967 USD/h (api 0.967) dl 0.0117 down 16082 cpu 16.0 ram  63 rel 0.995 days 76 ip 80.188.223.200
+ price            62115437  m136514 RTX 5090    Czechia, CZ        0.976 USD/h (api 0.977) dl 0.0117 down   854 cpu  8.0 ram  63 rel 0.996 days 76 ip 185.62.108.226
+ price            28247748  m40773  RTX 5090    Czechia, CZ        0.982 USD/h (api 0.983) dl 0.0365 down  8896 cpu 48.0 ram  94 rel 0.998 days 229 ip 93.91.156.85
+ price            65801961  m77325  RTX 5090    Hungary, HU        1.050 USD/h (api 1.050) dl 0.0391 down  7146 cpu 32.0 ram 126 rel 0.998 days 76 ip 188.36.196.73
+ price            61711767  m147982 RTX 5090    Czechia, CZ        1.062 USD/h (api 1.063) dl 0.0117 down  1586 cpu 32.0 ram  31 rel 0.996 days 76 ip 185.62.108.226
+ price            56898824  m73927  RTX 5090    Hungary, HU        1.074 USD/h (api 1.074) dl 0.0391 down  7549 cpu 32.0 ram 126 rel 0.997 days 76 ip 188.36.196.73
+ price            65055086  m46200  RTX 5090    Maryland, US       1.094 USD/h (api 1.094) dl 0.0326 down  2360 cpu 32.0 ram  92 rel 0.990 days 3 ip 72.10.69.61
+ price            63365044  m82763  RTX 5090    Hungary, HU        1.160 USD/h (api 1.160) dl 0.0391 down  6533 cpu 32.0 ram 250 rel 0.993 days 76 ip 188.36.196.73
+ price            35967353  m38630  RTX 5090    Germany, DE        1.160 USD/h (api 1.161) dl 0.0130 down  7772 cpu 40.0 ram  94 rel 0.996 days 213 ip 85.10.218.46
+ price            53334404  m152518 RTX 5090    Germany, DE        1.187 USD/h (api 1.187) dl 0.0130 down  8924 cpu 42.7 ram 168 rel 0.991 days 383 ip 85.10.218.46
+ price            64519004  m138679 RTX 5090    Maryland, US       1.427 USD/h (api 1.428) dl 0.0326 down  2243 cpu 18.0 ram 126 rel 0.996 days 4 ip 72.10.69.61

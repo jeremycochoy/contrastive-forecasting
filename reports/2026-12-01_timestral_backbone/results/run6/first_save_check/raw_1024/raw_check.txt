@@ -1,0 +1,6 @@
+context 1024: 97 configurations, 5857 passes, 371330 windows, 854,077,959 raw values
+NaN 0, +inf 0, -inf 0; configurations with a non-finite value: 0
+configurations with no raw value: 0
+finite values from -4.94832e+07 to 2.25446e+08
+time 275 s; peak GPU memory of the process 398 MiB (torch reserved, without the CUDA context)
+RAW CHECK: PASS

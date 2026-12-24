@@ -1,0 +1,15 @@
+new code: rows 718, steps 30001 to 30718 (the first step after the save of step 30000: True); NaN or inf values in any column: 0
+old code: the last 2000 steps before the switch, steps 28001 to 30000
+        steps  rows       loss    l_align      l_rep   sigreg_e   sigreg_h
+     old mean  2000    34.5060     0.7510    15.2755     2.8627     0.0747
+      old std  2000     1.2868     0.0363     0.2455     0.2792     0.0063
+  30001-30010    10    34.4450     0.7516    15.1511     2.7881     0.0792
+  30011-30100    90    34.2332     0.7474    15.2203     2.7380     0.0760
+  30101-30250   150    33.9002     0.7344    15.2755     2.9216     0.0746
+  30251-30500   250    34.3311     0.7491    15.2808     2.7660     0.0741
+  30501-30718   218    34.1295     0.7447    15.2466     2.7435     0.0746
+loss: old 1 % to 99 % range 31.868 to 37.857; 96.2% of the new steps inside it; mean of the new steps 34.169 against the old mean 34.506 (-0.26 old std, the noise of one step; std of the mean of the new steps 0.048)
+mixup on 224 of 718 new steps = 0.312 (p = 0.3, binomial 95 % range 0.266 to 0.334)
+ema_tau: old 0.99995904 at step 30000, new 0.99995904 at step 30001
+loss = 40 x l_align + rep_w x l_rep + 1 x sigreg_e + 1 x sigreg_h: largest relative gap 1.63e-07; the parts give the loss
+rows of the stream: old hf_rows_consumed 6120000 at step 30000, new 6120204 at step 30001 (step of rows 204)

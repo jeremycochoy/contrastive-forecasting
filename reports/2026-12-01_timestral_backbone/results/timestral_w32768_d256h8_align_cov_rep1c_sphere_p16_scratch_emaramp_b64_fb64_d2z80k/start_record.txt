@@ -1,0 +1,126 @@
+The start of [E+Lrep] = timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (cf#513) on cf-513as, 2026-12-21
+
+The orders: the user (2026-12-21 13:26:41 UTC): "Why the timestral setting was writing in a way that turn off latent 
+  sphere. It's not good. Fix the code and start on a separate machine [C] + L_rep with latent sphere and [C] + Latent 
+  sphere. [...] It means that each latent from the encoder has to be normalized on the sphere, period. And then, when 
+  the forecaster output a new latent, it's also normalized on the sphere. It's normalized after the sigreg, to not 
+  fuckup the sigred loss signal. It's important the network "eat" normalized tokens, or they will be confused. We don't 
+  normalize the embedded thingy." (2026-12-15 20:23:23 UTC): "Don't change the recipie." The orchestrator: 
+  run_box_as_sphere_brief.md (the box cf-513as; the FLAGS of the twin with --latent-sphere true; the checks 1 to 4) 
+  and, about 13:45 UTC, the query tokens stay off the sphere (as e: a learned input embedding, as in run C).
+The run: [E+Lrep] (the code name of the user) = [C] + L_rep + the latent sphere: the FLAGS of [C] + L_rep (timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k, its
+  elisa run.env) with --data-root /workspace/gift (as run C) and --latent-sphere true. run_folder/run.env:
+  --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 32768 
+  --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 
+  --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 256 --heads 8 
+  --patch 16 --forecast-block 64 --late-queries off --latent-sphere true --run-name 
+  timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k
+The code: the sphere commit f2c21236deeacb1d7044439a2f8360edd685e5d7 (runner/box_as/code_f2c21236 on elisa and /workspace/cf513/code_f2c21236 on the box, the slim snapshot of
+  make_snapshot_slim.sh: no reports/ folder; md5 of the tree 867b110165b564c0f8679e4cef118c78 on elisa and on the box).
+  The trainer, the heads and the scores (the Timestral decode) of this run use it. The twin with no sphere used e2c14843.
+Check 1 of the brief (the diff of the commit against e2c14843 touches only the sphere: code, tests, docs):
+  git diff --stat e2c14843 f2c21236 -- . ':!reports' ':!experiments' (the code, the tests and the docs; reports/ holds the records):
+     README.md               |   9 ++-
+     kernels.py              |   4 +-
+     model.py                |  19 ++++--
+     tests/data/numbers.json |  38 +++++++++++
+     tests/test_defaults.py  |  18 +++++-
+     tests/test_numbers.py   |  16 ++++-
+     tests/test_sphere.py    | 167 ++++++++++++++++++++++++++++++++++++++++++++++++
+     tests/test_timestral.py |   6 +-
+     train.py                |  13 ++--
+     9 files changed, 268 insertions(+), 22 deletions(-)
+  The reading of the diff, file by file:
+    model.py: TimestralBackbone.encode puts e no longer on the sphere (x = e, in the student and the teacher); with_queries puts
+      only the context latents on the sphere (torch.cat([self.sphere(ctx), query])): the query tokens stay as they are. The
+      sphere on the input of forecaster() and on f (run_forecaster) stays. Docstrings of these 3 places.
+    train.py: ARCHS["timestral"] latent_sphere "true" (was "false"); the help text of --latent-sphere.
+    README.md: the meaning of the sphere of the Timestral backbone and the flag table (--latent-sphere false, default true).
+    tests/test_sphere.py (new), tests/test_defaults.py, tests/test_numbers.py with tests/data/numbers.json (the old numbers with
+      --latent-sphere false, and the recipe timestral_run_c from the code e2c14843), tests/test_timestral.py: tests of the sphere.
+    kernels.py: a docstring only (the head size 32), commit a083bf03 of 2026-12-17, on the branch before the sphere commit.
+  check 1: PASS: the diff touches only the sphere (code, tests, docs), and the docstring of kernels.py of a083bf03.
+Check 2 of the brief (args_check_as.py: vars(parse_args(...)) of the commit against that of the twin on e2c14843, on the CPU
+  of elisa, before the start):
+    run 1 ([C] + L_rep + sphere) vs [C] + L_rep: data_root: twin None, sphere run /workspace/gift
+    run 1 ([C] + L_rep + sphere) vs [C] + L_rep: latent_sphere: twin false, sphere run true
+    run 1 ([C] + L_rep + sphere) vs [C] + L_rep: run_name: twin timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k, sphere run timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k
+  check 2 (run 1 ([C] + L_rep + sphere) vs [C] + L_rep): PASS: 3 keys differ: data_root, latent_sphere, run_name; latent_sphere: twin false, sphere run true; data_root: twin None, sphere run /workspace/gift
+  shape (R1): PASS: 6 + 6 layers, width 256, 8 heads of 32, patch 16, forecast block 64
+  default of f2c21236 (the FLAGS of C): PASS: no --latent-sphere: true; --latent-sphere false: false; with --latent-sphere false, keys that differ from the twin on e2c14843: none
+  default of f2c21236 (the FLAGS of REP): PASS: no --latent-sphere: true; --latent-sphere false: false; with --latent-sphere false, keys that differ from the twin on e2c14843: none
+  args_check_as: PASS
+The FLAGS strings (flags_check.py of make_run_as.sh; "ref run" in its text is [C] + L_rep):
+  the FLAGS check 2: run 1 (timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k) against [C] + L_rep (timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k, the elisa run.env)
+    --data-root: ref run (absent), new run /workspace/gift: allowed
+    --latent-sphere: ref run (absent), new run true: allowed
+    --run-name: ref run timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k, new run timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: allowed
+    22 flags equal; PASS: the differences are only in --data-root, --latent-sphere, --run-name
+Check 3 of the brief (sphere_gpu_check.py on GPU 1 of cf-513as before the start, the first batch of the run from the Hub stream:
+  the copy was not complete yet, and check_local_copy.py --sha256 shows the same rows; torch.compile as in the run; pass A: one
+  training step from init; pass B: random RMSNorm scales and a random forecast_query, so that each test can fail; roll_out:
+  2 forecast blocks of the Timestral decode with no torch.compile):
+  code /workspace/cf513/code_f2c21236; torch 2.9.1+cu130; GPU NVIDIA GeForce RTX 5090; compile True; data_root None; width 256 (the norm sqrt(width) = 16); sphere_on True; buffer transformer.latent_sphere: True
+  first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+  pass A: loss 167.352280; terms l_rep 14.07882, l_align 1.95467, sigreg_e 62.32613, sigreg_h 12.76058
+  pass A: e reaches the first encoder layer with no change (student): PASS: e (64, 2048, 1, 256) float32, its token norms 1.691 to 19.477 (mean 6.207); the input of the first encoder layer (64, 2048, 256): equal to e
+  pass A: e reaches the first encoder layer with no change (teacher): PASS: e (64, 2048, 1, 256) float32, its token norms 1.691 to 19.477 (mean 6.207); the input of the first encoder layer (64, 2048, 256): equal to e
+  pass A: forecaster call 1 (input (64, 4096, 256), n_ctx 2048): each context token at the norm 16: PASS: 131,072 context tokens (float32), largest |norm - 16| 1.91e-06 (tolerance 0.001)
+  pass A: forecaster call 1 (input (64, 4096, 256), n_ctx 2048): the query tokens reach the first forecaster layer with no change: PASS: query tokens equal to forecast_query, their mean norm 0.0000
+  pass A: forecaster call 1 (input (64, 4096, 256), n_ctx 2048): each f of a query token in a forecast block at the norm 16: PASS: 70,155 tokens of f in a block (float32), largest |norm - 16| 1.91e-06 (tolerance 0.001); the 60,917 query tokens outside the blocks (no loss reads them): 60,917 with f = 0, 0 at the norm 16; all 131,07
+  pass A: SIGReg input (64, 2048, 1, 256): token norms 1.691 to 19.477 (mean 6.207); share at the norm 16 (within 1e-3): 0.0000
+  pass A: SIGReg input (64, 2048, 1, 256): token norms 16.000 to 16.000 (mean 16.000); share at the norm 16 (within 1e-3): 1.0000
+  pass A: finite gradients after one step from init: PASS: loss 167.352280; 0 of 111 parameters with a non-finite gradient; the gradient norm of forecast_query 4.215e+02
+  pass A: finite AdamW states after one step from init: PASS: 0 of 222 AdamW states (exp_avg, exp_avg_sq) with a non-finite value; forecast_query: L2 norm 1.600e-06 after the step, its largest exp_avg_sq 2.230e+02
+  pass B: loss 166.504745 (random RMSNorm scales of the encoder, the teacher and the forecaster; forecast_query of norm 5.000)
+  pass B: e reaches the first encoder layer with no change (student): PASS: e (64, 2048, 1, 256) float32, its token norms 1.691 to 19.477 (mean 6.207); the input of the first encoder layer (64, 2048, 256): equal to e
+  pass B: e reaches the first encoder layer with no change (teacher): PASS: e (64, 2048, 1, 256) float32, its token norms 1.691 to 19.477 (mean 6.207); the input of the first encoder layer (64, 2048, 256): equal to e
+  pass B: forecaster call 1 (input (64, 4096, 256), n_ctx 2048): each context token at the norm 16: PASS: 131,072 context tokens (float32), largest |norm - 16| 2.86e-06 (tolerance 0.001)
+  pass B: forecaster call 1 (input (64, 4096, 256), n_ctx 2048): the query tokens reach the first forecaster layer with no change: PASS: query tokens equal to forecast_query, their mean norm 5.0000
+  pass B: forecaster call 1 (input (64, 4096, 256), n_ctx 2048): each f of a query token in a forecast block at the norm 16: PASS: 70,155 tokens of f in a block (float32), largest |norm - 16| 2.86e-06 (tolerance 0.001); the 60,917 query tokens outside the blocks (no loss reads them): 0 with f = 0, 60,917 at the norm 16; all 131,07
+  pass B: SIGReg input (64, 2048, 1, 256): token norms 1.691 to 19.477 (mean 6.207); share at the norm 16 (within 1e-3): 0.0000
+  pass B: SIGReg input (64, 2048, 1, 256): token norms 15.836 to 18.609 (mean 16.970); share at the norm 16 (within 1e-3): 0.0000
+  roll_out: h (2, 2048, 256), 128 steps with full_context, 2 forecaster passes, output (2, 128, 256)
+  roll_out: each context token of each pass at the norm 16 (also the fed-back latents): PASS: pass 1: 4,096 context tokens, largest |norm - 16| 1.91e-06; pass 2: 4,096 context tokens, largest |norm - 16| 1.91e-06
+  roll_out: the query tokens reach the forecaster with no change: PASS: 2 of 2 passes with the query tokens equal to forecast_query
+  roll_out: each output at the norm 16: PASS: 256 output tokens (float32), largest |norm - 16| 1.91e-06
+  peak GPU memory of pass A: 21,252 MiB (torch.cuda.max_memory_allocated); time 87 s
+  sphere_gpu_check: PASS
+  The loss of pass A (167.352280) equals the loss of step 1 of the trainer (167.35227966308594, the losses CSV): the same batch and the same init.
+  The same script on e2c14843 with --latent-sphere true (the sphere on e and on the query tokens) fails the tests of e and of
+  the query tokens (logs/sphere_check_test_e2c14843.log of the runner folder).
+Check 4 of the brief, part 1 (the GPU tests of the commit on GPU 1 of this box, pytest 9.0.1, before the start):
+  tests/test_kernels.py: 102 passed, 2 warnings in 126.49s (0:02:06)
+  tests/test_speed.py: 12 passed, 2 warnings in 44.13s
+  tests/test_timestral_blocks.py: 31 passed, 1 warning in 12.32s
+Check 4 of the brief, part 2 (the first batch, from the first lines of train.log):
+  check 4: PASS: the first batch = the first batch of run C (first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows)
+The data: the local copy /workspace/gift of GiftEvalPretrain at the revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874
+  (copy_gift.sh; check_local_copy.py --sha256: local copy: PASS;
+  the first 3 batches of the head stream of the local copy have the md5 of the Hub stream: 0 fb1e7c9e1e9226b03c05076df6fb8014 1 83d...).
+  [C] + L_rep read the Hub stream on elisa to its 25k save, then the local copy of cf-513ar: the same rows (sha256 = the Hub).
+  Its chunk order differs from that of this run from step 10,400 on (the elisa outage drew 33 chunks again) and from its
+  resume at 25k (a resume starts a new stream position). This run reads the chunk order of run C from step 1.
+The allocator: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True for the trainer only (run.sh exports TRAIN_ALLOC_CONF of run.env), as the trainer of [C] + L_rep. The allocator changes no math.
+The box: cf-513as (vast 67132547, 2x RTX 5090, 32,607 MiB each, Pennsylvania), GPU 1 (CUDA_VISIBLE_DEVICES=1 in the environment
+  of the trainer, nvidia-smi of GPU 1 lists its PID). GPU 0: [E], GPU 1: [E+Lrep]. After its trainer, each GPU takes the 80k
+  head and the 80k scores of its run. The head box cf-513at does the heads and the scores of 10k, 20k, 40k and 60k (the order
+  of the orchestrator, about 14:20 UTC). See results/boxes_2026-12-21/box_record_cf-513as.txt.
+The start: 2026-12-21T14:21:01Z supervise: start 1 of 20: a new run.
+The first lines of train.log:
+  2026-12-21T14:21:01Z run.sh: python3 /workspace/cf513/code_f2c21236/train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --com
+  timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: 11,531,339 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align
+  first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+The first steps (train_sampler.sh, first_steps.py; the data wait: 100 % minus the mean GPU use from step ~100 to step 600):
+  rate near step 300: 3.200 steps/s, 312 ms a step (steps 264 to 328 of the CSV, 20 s)
+  rate from step 130 to step 600: 3.133 steps/s
+  GPU use from step 130 to step 600: mean 98.5 %, 150 of 150 samples at 90 % or more, lowest 91 %
+  CPU use of the trainer process from step 130 to step 600: mean 134 % of one CPU
+  peak GPU memory to step 328: 23778 of 32607 MiB; to step 800: 23778 MiB
+  data wait from the GPU use: about 2 % of the step time (100 % minus the mean GPU use 98.5 %)
+The 1k check (first_save_check.py: each AdamW state finite, forecast_query moves from 0):
+  save of step 1000: AdamW states not finite: none of 117
+  forecast_query (transformer.forecast_query): L2 norm 3.640e-02 (0 at init), its largest exp_avg_sq 9.793e+01
+  PASS
+The saves: each 5k. stop_at.sh ends the trainer after the 80k save. The elisa puller copies each save to S3, with the
+  optimizer files of the stops 10, 20, 40, 60 and 80 and of the newest save.

@@ -1,0 +1,4 @@
+2026-12-14T18:05:10Z head queue: start: stops 20 40 60 80 on root@94.65.121.53 -p 50106, after the stop 10
+2026-12-14T18:48:26Z head queue: start: stops 20 on root@94.65.121.53 -p 50106, after the stop 10
+2026-12-14T18:48:28Z head queue: the runner stopped the queue of stops 20 40 60 80 and started one with the stop 20 only: cf-513u trains the heads of 40k, 60k and 80k after its trainer ends (the order of the orchestrator of about 18:10 UTC)
+2026-12-14T19:35:05Z head queue: the runner stopped the queue (stop 20): the L_rep 20k head goes to a local-copy head box (run_head_boxes_brief.md, option B of the orchestrator)

@@ -1,0 +1,10 @@
+# The age of the versions that the pip line of setup_base_box.sh installs (scripts/package_ages.py).
+/home/jupyter/cf_runs/rescore_normalised/extra_box/requirements_extra_b.txt: 139 pinned versions on 2026-11-29, 134 of them on PyPI
+not on PyPI (the image holds them): conda==25.7.0, conda-build==25.9.0, conda-libmamba-solver==25.4.0, libmambapy==2.3.3, menuinst==2.4.1
+  xxhash==4.0.2: 2026-10-19, 41 days
+  antropy==0.2.3: 2026-10-17, 43 days
+  wrapt==2.5.1: 2026-10-14, 46 days
+  pydantic_core==2.50.1: 2026-10-11, 49 days
+  pydantic==2.14.1: 2026-10-11, 49 days
+versions of less than 7 days: none
+exit 0

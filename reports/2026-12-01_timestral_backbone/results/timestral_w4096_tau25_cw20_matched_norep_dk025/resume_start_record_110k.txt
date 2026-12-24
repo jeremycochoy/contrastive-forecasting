@@ -1,0 +1,30 @@
+The resume of timestral_w4096_tau25_cw20_matched_norep_dk025 from its 110k save to step 166,000 (cf#513, 2026-12-14)
+
+The order: the goal of the runner session, "continue the DropKey 0.25 run from its 50k save to step 166,000 on a new
+  box", from the words of the user (UTC, 2026-12-11): 10:29:44 "continue the dropkey, it looks good.", 10:32:20 "can
+  you continue the dropkey?". The run had ended at its 110k save on the order of the orchestrator (2026-12-11 21:21 UTC,
+  the expert answer of PR comment 7635273258). The user never ordered that stop. The orchestrator agreed to the resume
+  at about 15:12 UTC (end_decision_2026-12-14.txt has the steps before it).
+The box: cf-513x, vast.ai instance 65850995 (machine 143669), 1 x RTX 5090 with 32,607 MiB, Puerto Rico, 0.687 USD/h,
+  download 0 USD/GB, verified, reliability 0.994, 11.52 CPUs (cgroup quota), 91 GB RAM. Our boxes then cost about
+  1.69 USD/h (cf-513u 0.987, cf-513x 0.687, the disk of cf-513t 0.014).
+The boxes before it: cf-513w (Poland, 65850087) failed the Hub gate 3 times (51.2, 40.8, 39.8 MB/s) and was destroyed
+  after 5 min (0.06 USD). The kit wrote no marker for it (it saw a doa), thus the destroy used --force on the id of its
+  own provision call.
+The Hub gate of cf-513x (hub_rate.sh, gate 80 MB/s): 32.6, 88.3, 36.5 and 97.8 MB/s. A test of 16 reads gave 130.1 MB/s
+  with the agent token, 98.9 with the second token and 87.8 with no token (15:19 UTC). The slow runs come and go on 3
+  boxes in 3 countries, so the runner kept the box: the trainer alone reads about 26 MB/s (cf-513r at window 4,096).
+  A head beside it can wait for data in the slow runs.
+Setup: setup_box.sh (code 3ca9ebd8, md5 b53aa8031efe7cb4014903438739b96f; run folder md5 match). The agent-account Hub
+  token is in /root/.cf513_hf_token, mode 600, owner root.
+The pair: timestral_w4096_tau25_cw20_matched_norep_dk025_r2_110k.pth and its optimizer file from S3. The md5 of each file on
+  the box = its S3 ETag (a34b449c04848940b4148328a9853998, 412b130281e605ffd85bd9389c648f0e).
+run.env: STOP_K 166, stops 125 150 166 (the stops 75 and 100 are done; resume_dk025_110k/run_50k_110k.env on elisa
+  holds the file before). The puller copies each save to S3 and deletes no optimizer file (--no-cleanup).
+The start: 15:28:54 UTC (supervise.sh: resume from the 110k save, step 110000). The trainer writes the files _r3. The
+  optimizer file restores the step, the stream position and the CPU generators. The GPU generator starts again from
+  the seed, for the second time in this run (the first time at the 50k resume on cf-513n).
+The resume check (resume_check_110k.txt): ema_tau and the learning rate equal the schedule, the loss of the first 500
+  steps is inside the spread of steps 109,000 to 110,000 at 499 of 500 steps, and the counters continue from the save.
+The rate: 2.09 steps/s with no head. The 166k save comes near 22:55 UTC, its head and 2 scores near 01:30 UTC on
+  2026-12-15. About 10 h and 7 USD.

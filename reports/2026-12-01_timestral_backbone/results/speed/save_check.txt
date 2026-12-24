@@ -1,0 +1,8 @@
+new save:   -> saved /home/jupyter/cf_runs/cf-513/speed/save_check/new_save/pair_final.pth
+old resume of the new save: resumed /home/jupyter/cf_runs/cf-513/speed/save_check/new_save/pair_final.pth at step 10002, [  10003] loss=32.6933  lr=0.001  0.03 steps/s  step=32532ms  ETA 0.0h
+old score.py, timestral_w4096_align_10k.pth: 3 configurations in 2 s
+new score.py, timestral_w4096_align_10k.pth: 3 configurations in 2 s
+  the same all_results.csv
+old score.py, pair_final.pth: 3 configurations in 2 s
+new score.py, pair_final.pth: 3 configurations in 2 s
+  the same all_results.csv

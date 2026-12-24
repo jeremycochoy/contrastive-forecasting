@@ -1,0 +1,344 @@
+{
+ "code": ".",
+ "batch_size": 32,
+ "loss": "align",
+ "extra": "",
+ "gpu": "NVIDIA GeForce RTX 4090",
+ "torch": "2.8.0+cu128",
+ "step_s_all": [
+  30.477042453130707,
+  0.2110658949241042,
+  0.14589118212461472,
+  0.1575982419308275,
+  0.1360942148603499,
+  0.1922221512068063,
+  0.14488853490911424,
+  0.17804338387213647,
+  0.13179116416722536,
+  0.1490527829155326,
+  0.16261314996518195,
+  0.21637559006921947,
+  0.22438183892518282,
+  0.1919750440865755,
+  0.15879273088648915
+ ],
+ "step_s_active": [
+  0.22438183892518282,
+  0.1919750440865755,
+  0.15879273088648915
+ ],
+ "data_wait_s": [
+  23.287994568934664,
+  6.991298869252205e-05,
+  7.454096339643002e-05,
+  5.910196341574192e-05,
+  0.00013939407654106617,
+  0.003891292028129101,
+  0.007796742022037506,
+  6.677582859992981e-05,
+  7.722596637904644e-05,
+  0.0005762400105595589,
+  0.0018603799398988485,
+  0.01279652095399797,
+  0.003576377173885703,
+  0.005361014045774937,
+  0.001078770961612463,
+  8.813687600195408e-05
+ ],
+ "gpu_kernel_ms_per_step": 80.57693599999932,
+ "parts": {
+  "data wait": {
+   "cpu_ms": 3.313796666666647,
+   "gpu_ms": 0.0,
+   "count": 1.0
+  },
+  "batch: sign flip": {
+   "cpu_ms": 0.43068166666665153,
+   "gpu_ms": 0.07755766666665538,
+   "count": 1.0
+  },
+  "batch: mixup": {
+   "cpu_ms": 0.5678143333333258,
+   "gpu_ms": 0.037493666666666585,
+   "count": 1.0
+  },
+  "input block": {
+   "cpu_ms": 12.254873333333322,
+   "gpu_ms": 12.088571333333311,
+   "count": 1.0
+  },
+  "student encoder": {
+   "cpu_ms": 33.850576666666676,
+   "gpu_ms": 32.646796,
+   "count": 1.0
+  },
+  "teacher encoder": {
+   "cpu_ms": 8.998852666666663,
+   "gpu_ms": 9.924309666666657,
+   "count": 1.0
+  },
+  "query pass (forecaster)": {
+   "cpu_ms": 14.868097666666678,
+   "gpu_ms": 16.743582333333343,
+   "count": 1.0
+  },
+  "loss: pooled terms": {
+   "cpu_ms": 4.028495333333344,
+   "gpu_ms": 9.823423666666669,
+   "count": 1.0
+  },
+  "loss: L_rep": {
+   "cpu_ms": 3.114208666666673,
+   "gpu_ms": 9.725545666666681,
+   "count": 1.0
+  },
+  "loss: channel negatives": {
+   "cpu_ms": 0.6053720000000128,
+   "gpu_ms": 0.047339000000007216,
+   "count": 1.0
+  },
+  "loss: times negatives": {
+   "cpu_ms": 0.5920403333333379,
+   "gpu_ms": 0.23557499999999224,
+   "count": 1.0
+  },
+  "loss: series negatives": {
+   "cpu_ms": 0.4344453333333271,
+   "gpu_ms": 9.144698333333334,
+   "count": 1.0
+  },
+  "loss: L_align": {
+   "cpu_ms": 0.6850593333333381,
+   "gpu_ms": 0.08936599999999938,
+   "count": 1.0
+  },
+  "loss: SIGReg": {
+   "cpu_ms": 2.611117000000008,
+   "gpu_ms": 4.936762666666637,
+   "count": 2.0
+  },
+  "backward": {
+   "cpu_ms": 53.702136333333335,
+   "gpu_ms": 0.0008429999999934808,
+   "count": 1.0
+  },
+  "optimizer step": {
+   "cpu_ms": 4.053071333333336,
+   "gpu_ms": 0.0,
+   "count": 1.0
+  },
+  "EMA update": {
+   "cpu_ms": 2.9194036666666605,
+   "gpu_ms": 1.946340333333336,
+   "count": 1.0
+  },
+  "paper draw": {
+   "cpu_ms": 0.2826379999999772,
+   "gpu_ms": 0.07090200000000187,
+   "count": 1.0
+  }
+ },
+ "top_kernels": [
+  {
+   "name": "_series_fwd",
+   "ms_per_step": 9.07869266666665,
+   "calls_per_step": 1.0
+  },
+  {
+   "name": "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_nt_align8>(cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_nt_align8::Params)",
+   "ms_per_step": 7.107626333333212,
+   "calls_per_step": 39.0
+  },
+  {
+   "name": "ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_stages_32x1_tn",
+   "ms_per_step": 5.604733999999909,
+   "calls_per_step": 51.0
+  },
+  {
+   "name": "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_tn_align8>(cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_tn_align8::Params)",
+   "ms_per_step": 5.2303116666669185,
+   "calls_per_step": 79.0
+  },
+  {
+   "name": "_ecf_fwd",
+   "ms_per_step": 4.472407333333327,
+   "calls_per_step": 2.0
+  },
+  {
+   "name": "_ecf_bwd",
+   "ms_per_step": 4.2530553333333225,
+   "calls_per_step": 2.0
+  },
+  {
+   "name": "triton_red_fused__to_copy_add_cat_mean_mul_pow_rsqrt_2",
+   "ms_per_step": 4.0347516666666,
+   "calls_per_step": 11.0
+  },
+  {
+   "name": "fmha_cutlassB_bf16_aligned_64x64_k64_seqaligned_sm80(PyTorchMemEffAttention::AttentionBackwardKernel<cutlass::arch::Sm80, cutlass::bfloat16_t, true, false, true, 64, 64, 64, true>::Params)",
+   "ms_per_step": 3.854088000000008,
+   "calls_per_step": 12.0
+  },
+  {
+   "name": "fmha_cutlassF_bf16_aligned_64x64_rf_sm80(PyTorchMemEffAttention::AttentionKernel<cutlass::bfloat16_t, cutlass::arch::Sm80, true, 64, 64, 64, true, true>::Params)",
+   "ms_per_step": 3.5209866666667224,
+   "calls_per_step": 23.0
+  },
+  {
+   "name": "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_nn_align8>(cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_nn_align8::Params)",
+   "ms_per_step": 2.817494333333229,
+   "calls_per_step": 57.0
+  },
+  {
+   "name": "Optimizer.step#AdamW.step",
+   "ms_per_step": 2.6249793333333318,
+   "calls_per_step": 1.0
+  },
+  {
+   "name": "triton_poi_fused_cat_3",
+   "ms_per_step": 2.4966043333332055,
+   "calls_per_step": 12.0
+  },
+  {
+   "name": "ampere_bf16_s16816gemm_bf16_64x64_ldg8_f2f_stages_64x5_nt",
+   "ms_per_step": 2.1800369999999725,
+   "calls_per_step": 30.0
+  },
+  {
+   "name": "triton_red_fused__to_copy_add_mul_sum_12",
+   "ms_per_step": 1.608278666666612,
+   "calls_per_step": 9.0
+  },
+  {
+   "name": "ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_stages_32x1_nn",
+   "ms_per_step": 1.1788993333332765,
+   "calls_per_step": 6.0
+  },
+  {
+   "name": "void cutlass::Kernel2<cutlass_80_simt_sgemm_128x64_8x5_nt_align1>(cutlass_80_simt_sgemm_128x64_8x5_nt_align1::Params)",
+   "ms_per_step": 0.9783010000000165,
+   "calls_per_step": 1.0
+  },
+  {
+   "name": "triton_red_fused__to_copy_add_div_mul_pow_sum_view_7",
+   "ms_per_step": 0.9760709999999962,
+   "calls_per_step": 9.0
+  },
+  {
+   "name": "triton_poi_fused_mm_13",
+   "ms_per_step": 0.9090200000001253,
+   "calls_per_step": 18.0
+  },
+  {
+   "name": "triton_red_fused__to_copy_add_mul_sum_20",
+   "ms_per_step": 0.8822786666666119,
+   "calls_per_step": 3.0
+  },
+  {
+   "name": "void at::native::reduce_kernel<128, 4, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_functor<float, float, float>::operator()(at::TensorIterator&)::{lambda(float, float)#1}>, unsigned int, float, 4, 4> >(at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_functor<float, float, float>::operator()(at::TensorIterator&)::{lambda(float, float)#1}>, unsigned int, float, 4, 4>)",
+   "ms_per_step": 0.8555903333332875,
+   "calls_per_step": 11.0
+  },
+  {
+   "name": "void at::native::tensor_kernel_scan_outer_dim<double, std::plus<double> >(double*, double const*, unsigned int, unsigned int, unsigned int, double, std::plus<double>)",
+   "ms_per_step": 0.6898296666666647,
+   "calls_per_step": 3.0
+  },
+  {
+   "name": "triton_per_fused__to_copy_add_mean_mul_pow_rsqrt_10",
+   "ms_per_step": 0.6825230000000156,
+   "calls_per_step": 17.0
+  },
+  {
+   "name": "triton_poi_fused_mm_4",
+   "ms_per_step": 0.5609426666667278,
+   "calls_per_step": 12.0
+  },
+  {
+   "name": "triton_poi_fused_add_constant_pad_nd_mul_slice_backward_17",
+   "ms_per_step": 0.5339033333332724,
+   "calls_per_step": 9.0
+  },
+  {
+   "name": "triton_poi_fused__to_copy_add_16",
+   "ms_per_step": 0.5295293333333102,
+   "calls_per_step": 14.0
+  },
+  {
+   "name": "triton_poi_fused_add_cat_clone_mul_5",
+   "ms_per_step": 0.46769266666671805,
+   "calls_per_step": 17.0
+  },
+  {
+   "name": "triton_poi_fused_constant_pad_nd_0",
+   "ms_per_step": 0.44333233333342165,
+   "calls_per_step": 17.0
+  },
+  {
+   "name": "ampere_sgemm_64x64_tn",
+   "ms_per_step": 0.4431286666666419,
+   "calls_per_step": 2.0
+  },
+  {
+   "name": "triton_red_fused__to_copy_add_div_mul_pow_sum_view_14",
+   "ms_per_step": 0.41143800000003344,
+   "calls_per_step": 3.0
+  },
+  {
+   "name": "triton_per_fused__to_copy_add_div_mul_pow_sum_11",
+   "ms_per_step": 0.34354266666678207,
+   "calls_per_step": 9.0
+  },
+  {
+   "name": "triton_poi_fused_mm_15",
+   "ms_per_step": 0.33146999999983623,
+   "calls_per_step": 18.0
+  },
+  {
+   "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListScalarListMetadata<float, 3>, at::native::(anonymous namespace)::PointwiseOpScalarListFunctor<float, 3, 3, 0>, std::divides<float> >(at::native::(anonymous namespace)::TensorListScalarListMetadata<float, 3>, at::native::(anonymous namespace)::PointwiseOpScalarListFunctor<float, 3, 3, 0>, std::divides<float>)",
+   "ms_per_step": 0.317463333333338,
+   "calls_per_step": 3.0
+  },
+  {
+   "name": "triton_red_fused__to_copy_add_mul_sum_16",
+   "ms_per_step": 0.3158429999999547,
+   "calls_per_step": 9.0
+  },
+  {
+   "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarFunctor<float, 1, 1, 0>, std::multiplies<float>, float>(at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarFunctor<float, 1, 1, 0>, std::multiplies<float>, float)",
+   "ms_per_step": 0.3122156666666657,
+   "calls_per_step": 4.0
+  },
+  {
+   "name": "ampere_sgemm_128x64_tn",
+   "ms_per_step": 0.29990599999999784,
+   "calls_per_step": 2.0
+  },
+  {
+   "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+   "ms_per_step": 0.2927393333333482,
+   "calls_per_step": 86.0
+  },
+  {
+   "name": "triton_red_fused__to_copy_add_mul_sum_19",
+   "ms_per_step": 0.2909989999999719,
+   "calls_per_step": 3.0
+  },
+  {
+   "name": "triton_poi_fused_clone_6",
+   "ms_per_step": 0.2826690000000041,
+   "calls_per_step": 17.0
+  },
+  {
+   "name": "triton_poi_fused_stack_9",
+   "ms_per_step": 0.27909633333332023,
+   "calls_per_step": 9.0
+  },
+  {
+   "name": "void cutlass::Kernel2<cutlass_80_simt_sgemm_128x256_8x4_nt_align1>(cutlass_80_simt_sgemm_128x256_8x4_nt_align1::Params)",
+   "ms_per_step": 0.2527589999999909,
+   "calls_per_step": 2.0
+  }
+ ],
+ "peak_reserved_mib": 1954.0
+}

@@ -1,0 +1,21 @@
+2026-12-03T03:53:45Z first-save check: code /workspace/cf513/code_76227923, save /workspace/cf513/timestral_w4096_tau03/checkpoints/timestral_w4096_tau03_5k.pth
+2026-12-03T03:53:46Z 1. load: 186 tensors in the backbone; optimizer file: step 5000, 117 parameter states
+2026-12-03T03:53:46Z 2. short head: train_head.py --steps 200 --batch-size 64
+2026-12-03T03:55:06Z    exit code 0; [   200] loss=0.2276  lr=9.95e-05  9.18 steps/s  ETA 0.0h
+2026-12-03T03:55:06Z 3. raw B4, context full
+2026-12-03T04:03:21Z    exit code 0
+   context the window of the backbone: 97 configurations, 5857 passes, 371330 windows, 854,077,959 raw values
+   NaN 0, +inf 0, -inf 0; configurations with a non-finite value: 0
+   configurations with no raw value: 0
+   finite values from -4.94831e+07 to 2.25446e+08
+   time 493 s; peak GPU memory of the process 610 MiB (torch reserved, without the CUDA context)
+   RAW CHECK: PASS
+2026-12-03T04:03:21Z 3. raw B4, context 1024
+2026-12-03T04:07:58Z    exit code 0
+   context 1024: 97 configurations, 5857 passes, 371330 windows, 854,077,959 raw values
+   NaN 0, +inf 0, -inf 0; configurations with a non-finite value: 0
+   configurations with no raw value: 0
+   finite values from -4.94832e+07 to 2.25446e+08
+   time 275 s; peak GPU memory of the process 398 MiB (torch reserved, without the CUDA context)
+   RAW CHECK: PASS
+2026-12-03T04:07:58Z FIRST-SAVE CHECK: PASS

@@ -1,0 +1,21 @@
+2026-12-13T23:41:53Z score loop of an earlier stop stopped by PID 17964
+copy of an earlier stop removed 'timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k.pth'
+copy of an earlier stop removed 'timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k_optimizer.pth'
+2026-12-13T23:42:37Z timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r3_50k: the pair on the box, each ETag = the S3 object; the run script resumes from it
+7dca832fd565e8205bee682e669cc30e timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r3_50k_optimizer.pth
+2fb23e1f571208acc91c5f04b28ae611 timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r3_50k.pth
+2026-12-13T23:42:40Z cf-513t: the md5 of both files of the 50k pair on the box = their S3 ETag
+total 246112
+drwxr-xr-x 2 root root       170 Dec 13 23:42 .
+drwxrwxr-x 7 1000 1000      4096 Dec 13 18:15 ..
+-rw-r--r-- 1 root root 107933435 Dec 13 23:42 timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r3_50k.pth
+-rw-r--r-- 1 root root 144079959 Dec 13 23:42 timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r3_50k_optimizer.pth
+2026-12-13T23:42:41Z heads: start: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth, stops 50, at most 1 heads at one time on the box
+2026-12-13T23:43:01Z heads: 50k: save /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r3_50k.pth
+2026-12-13T23:43:01Z heads: 50k: try 1: train_head.py --backbone /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigreg
+2026-12-13T23:42:41Z score: start: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth, stops 50
+head_lookahead: 4 chunks in flight for each large family, 32 read threads
+timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r3_50k_resblock: resblock head, 6,699,872 parameters, 30000 steps of 256 windows of 8192 values
+30837 python3 /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/head_lookahead.py /workspace/c
+15870 MiB, 24564 MiB
+2026-12-13T23:43:56Z cf-513t: the head of 50k and its score loop started

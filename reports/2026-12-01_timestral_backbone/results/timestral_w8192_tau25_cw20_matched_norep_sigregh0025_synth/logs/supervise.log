@@ -1,0 +1,12 @@
+2026-12-12T20:42:18Z supervise: start 1 of 20: a new run
+2026-12-13T00:47:35Z supervise: the trainer ended with code 143
+2026-12-13T00:47:35Z supervise: stop file, end
+2026-12-13T05:54:59Z supervise: start 1 of 20: resume from /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_10k.pth (step 10000)
+2026-12-13T12:03:31Z supervise: the trainer ended with code 143
+2026-12-13T12:03:31Z supervise: stop file, end
+2026-12-13T13:24:37Z supervise: start 1 of 20: resume from /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k.pth (step 25000)
+2026-12-13T23:38:41Z supervise: the trainer ended with code 143
+2026-12-13T23:38:41Z supervise: stop file, end
+2026-12-13T23:39:14Z supervise: start 1 of 20: resume from /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r3_50k.pth (step 50000)
+2026-12-14T09:53:03Z supervise: the trainer ended with code 143
+2026-12-14T09:53:03Z supervise: stop file, end

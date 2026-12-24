@@ -1,0 +1,22 @@
+14:11:39 try 1: offer 40001196
+Error: Instance 63704911 did not reach 'running' (reason: timeout). Check with vastrun-status; clean up with vastrun-destroy 63704911 --force.
+rent exit 0
+14:57:00 try 1: no 1-GPU offer of machine 58485 (end date 4 days away, CUDA 13.0, download cost 0.003 USD/GB)
+14:57:24 try 2: no 1-GPU offer of machine 58485 (end date 4 days away, CUDA 13.0, download cost 0.003 USD/GB)
+14:57:47 try 3: no 1-GPU offer of machine 58485 (end date 4 days away, CUDA 13.0, download cost 0.003 USD/GB)
+14:58:11 try 4: no 1-GPU offer of machine 58485 (end date 4 days away, CUDA 13.0, download cost 0.003 USD/GB)
+14:58:35 try 5: no 1-GPU offer of machine 58485 (end date 4 days away, CUDA 13.0, download cost 0.003 USD/GB)
+14:58:59 try 6: no 1-GPU offer of machine 58485 (end date 4 days away, CUDA 13.0, download cost 0.003 USD/GB)
+14:59:23 try 7: no 1-GPU offer of machine 58485 (end date 4 days away, CUDA 13.0, download cost 0.003 USD/GB)
+14:59:46 try 8: no 1-GPU offer of machine 58485 (end date 4 days away, CUDA 13.0, download cost 0.003 USD/GB)
+15:00:11 try 9: no 1-GPU offer of machine 58485 (end date 4 days away, CUDA 13.0, download cost 0.003 USD/GB)
+15:00:35 try 10: no 1-GPU offer of machine 58485 (end date 4 days away, CUDA 13.0, download cost 0.003 USD/GB)
+15:00:59 try 11: no 1-GPU offer of machine 58485 (end date 4 days away, CUDA 13.0, download cost 0.003 USD/GB)
+15:01:22 try 12: no 1-GPU offer of machine 58485 (end date 4 days away, CUDA 13.0, download cost 0.003 USD/GB)
+15:01:42 no rental after 12 tries
+rent exit 0
+15:02:59 try 1: offer 62503637
+Error: Offer 62503637 is no longer available. Run `vastrun-search` to list current offers.
+15:03:23 try 2: offer 62503637
+Error: Instance 63711520 did not reach 'running' (reason: timeout). Check with vastrun-status; clean up with vastrun-destroy 63711520 --force.
+rent exit 0

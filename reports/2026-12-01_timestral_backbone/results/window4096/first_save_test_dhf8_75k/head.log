@@ -1,0 +1,2 @@
+timestral_dhf8_align_r2_75k_resblock: resblock head, 6,699,872 parameters, 20 steps of 64 windows of 1024 values
+  -> saved /workspace/cf513/first_save/test_dhf8_75k/head/timestral_dhf8_align_r2_75k_resblock_final.pth

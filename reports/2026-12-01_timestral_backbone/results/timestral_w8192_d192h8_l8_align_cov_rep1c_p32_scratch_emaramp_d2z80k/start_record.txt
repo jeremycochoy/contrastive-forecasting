@@ -1,0 +1,36 @@
+The start of timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k (cf#513) on cf-513am, 2026-12-16
+
+The orders: the user (2026-12-16 18:25:07 UTC): "if timestral has L layers, example L=8, then our run should do L+L" 
+  (18:25:44 UTC): "all the run from now need to use ptch 32." (about 20:10 UTC, through the orchestrator): "Yes query 
+  can only come after some data of the time series went in. Correct. So bring back the proper safety correct behavior." 
+  The orchestrator: code c74fa6a4, the FLAGS of the 8k rep1c EMA-ramp run with --patch 32 --encoder-layers 8 
+  --forecaster-layers 8 --late-queries off.
+The run: the FLAGS of timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k with the changes below. run_folder/run.env has the full command:
+  --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 8192 
+  --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 
+  --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 192 --heads 8 --patch 
+  32 --encoder-layers 8 --forecaster-layers 8 --late-queries off --run-name 
+  timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k
+The FLAGS check (flags_check.py of make_runs.sh: each flag that differs from the 8k run):
+  --encoder-layers: 8k run (absent), new run 8: allowed
+  --forecaster-layers: 8k run (absent), new run 8: allowed
+  --late-queries: 8k run (absent), new run off: allowed
+  --patch: 8k run (absent), new run 32: allowed
+  --run-name: 8k run timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k, new run timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k: allowed
+  19 flags equal; PASS: the differences are only in --encoder-layers, --forecaster-layers, --late-queries, --patch, --run-name
+The code: /workspace/cf513/code_c74fa6a4 on the box (git c74fa6a408a8a11de6ad815c140ffdd01826687d, the slim snapshot of
+  make_snapshot_slim.sh: no reports/ folder; md5 of the tree dff259eaf70678e9d7381cf37540bb29 on elisa and on the box).
+The box: cf-513am, GPU 2 (CUDA_VISIBLE_DEVICES=2 in the environment of the trainer, nvidia-smi of GPU 2 lists its PID).
+The start: 2026-12-16T20:11:41Z supervise: start 1 of 20: a new run.
+The first lines of train.log:
+  2026-12-16T20:11:41Z run.sh: python3 /workspace/cf513/code_c74fa6a4/train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 8192 --covariates --arma-ratio 0.03125 --composite-ratio 0.06
+  timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k: 8,631,819 parameters, 80000 steps of 212 real + 8 forked ARMA + 16 composite + 20 crossfade + 0 triplet rows of 8192 values, loss align
+  first batch: 179 target rows, 33 past covariate rows, 0 padding rows of the 212 GiftEvalPretrain rows
+The first steps (train_sampler.sh, first_steps.py, logs/first_steps/):
+  rate near step 300: 6.400 steps/s, 156 ms a step (steps 264 to 328 of the CSV, 10 s)
+  rate from step 129 to step 600: 6.729 steps/s
+  GPU use from step 129 to step 600: mean 78.1 %, 13 of 70 samples at 90 % or more, lowest 55 %
+  CPU use of the trainer process from step 129 to step 600: mean 262 % of one CPU
+  peak GPU memory to step 328: 11522 of 32607 MiB; to step 926: 11522 MiB
+The saves: each 5k. stop_at.sh ends the trainer after the 80k save. The elisa puller copies each save to S3, with the
+  optimizer files of the stops 10, 20, 40, 60 and 80 and of the newest save.

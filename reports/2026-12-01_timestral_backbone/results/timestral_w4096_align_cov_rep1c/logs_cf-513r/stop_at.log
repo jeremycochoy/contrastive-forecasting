@@ -1,0 +1,4 @@
+2026-12-12T20:46:51Z stop_at: waiting for the 166k save of timestral_w4096_align_cov_rep1c
+2026-12-13T10:04:13Z stop_at: timestral_w4096_align_cov_rep1c_r2_166k.pth and its optimizer file load (step 166000): stop file written, SIGTERM to the trainer 5180
+stop_at.sh: line 24: kill: (5180) - No such process
+2026-12-13T10:04:43Z stop_at: end

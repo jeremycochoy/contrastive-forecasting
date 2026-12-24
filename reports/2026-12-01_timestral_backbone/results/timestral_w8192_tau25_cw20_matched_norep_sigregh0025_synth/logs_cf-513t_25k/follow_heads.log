@@ -1,0 +1,6 @@
+2026-12-13T18:15:09Z heads: start: timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth, stops 25, at most 1 heads at one time on the box
+2026-12-13T18:15:29Z heads: 25k: save /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k.pth
+2026-12-13T18:15:29Z heads: 25k: try 1: train_head.py --backbone /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k.pth --head resblock
+2026-12-13T22:29:53Z heads: 25k: try 1: exit code 0
+2026-12-13T22:29:53Z heads: 25k: head done: /workspace/cf513/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth/heads/checkpoints/timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth_r2_25k_resblock_final.pth
+2026-12-13T22:29:53Z heads: end: all stops

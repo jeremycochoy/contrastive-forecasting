@@ -1,0 +1,4 @@
+2026-12-16T09:38:21Z heads: start: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k, stops 10, at most 1 heads at one time on the box
+2026-12-16T09:38:41Z heads: 10k: save /workspace/cf513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/checkpoints/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_10k.pth
+2026-12-16T09:38:41Z heads: 10k: try 1: train_head.py --backbone /workspace/cf513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/checkpoints/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_10k.pth --head resblock --covariates --schedule linear --steps 15000
+2026-12-16T10:04:43Z runner: the 10k head stopped by PID (follow_heads.sh 119138 119192 119197, then train_head.py 119198), the sampler 119136 and 119142, and the score loop 119150 (score_stop file): the order of the orchestrator of about 10:04 UTC (the 10k head moves to GPU 1 of cf-513aj)

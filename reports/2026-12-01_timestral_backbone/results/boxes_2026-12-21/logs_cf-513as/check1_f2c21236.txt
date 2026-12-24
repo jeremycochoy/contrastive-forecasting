@@ -1,0 +1,21 @@
+git diff --stat e2c14843 f2c21236 -- . ':!reports' ':!experiments' (the code, the tests and the docs; reports/ holds the records):
+   README.md               |   9 ++-
+   kernels.py              |   4 +-
+   model.py                |  19 ++++--
+   tests/data/numbers.json |  38 +++++++++++
+   tests/test_defaults.py  |  18 +++++-
+   tests/test_numbers.py   |  16 ++++-
+   tests/test_sphere.py    | 167 ++++++++++++++++++++++++++++++++++++++++++++++++
+   tests/test_timestral.py |   6 +-
+   train.py                |  13 ++--
+   9 files changed, 268 insertions(+), 22 deletions(-)
+The reading of the diff, file by file:
+  model.py: TimestralBackbone.encode puts e no longer on the sphere (x = e, in the student and the teacher); with_queries puts
+    only the context latents on the sphere (torch.cat([self.sphere(ctx), query])): the query tokens stay as they are. The
+    sphere on the input of forecaster() and on f (run_forecaster) stays. Docstrings of these 3 places.
+  train.py: ARCHS["timestral"] latent_sphere "true" (was "false"); the help text of --latent-sphere.
+  README.md: the meaning of the sphere of the Timestral backbone and the flag table (--latent-sphere false, default true).
+  tests/test_sphere.py (new), tests/test_defaults.py, tests/test_numbers.py with tests/data/numbers.json (the old numbers with
+    --latent-sphere false, and the recipe timestral_run_c from the code e2c14843), tests/test_timestral.py: tests of the sphere.
+  kernels.py: a docstring only (the head size 32), commit a083bf03 of 2026-12-17, on the branch before the sphere commit.
+check 1: PASS: the diff touches only the sphere (code, tests, docs), and the docstring of kernels.py of a083bf03.

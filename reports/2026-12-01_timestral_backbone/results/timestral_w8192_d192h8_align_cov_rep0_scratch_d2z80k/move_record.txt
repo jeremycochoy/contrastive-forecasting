@@ -1,0 +1,48 @@
+cf#513, 2026-12-15 (UTC): the move of the run timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k from cf-513v to
+cf-513ah at its 15k save, with the code switch. The run: width 192, 8 heads of size 24, 6+6 layers, 6,495,819 weights.
+The order is in the header of ../../scripts/sigrege01/move_d192h8.sh. The log: logs/move_d192h8.log.
+
+Start 1 on cf-513v (vast 65868624), steps 0 to 15,000, 09:54:43 to 11:58:39
+  Code fa01ce5e: the torch attention (the fused kernel of that code has no head size 24).
+  Rows from the Hub through train_lookahead.py (4 chunks in flight). run_folder/run.env_cf-513v.
+  Losses CSV in S3 .../logs/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k_losses.csv, md5 5d86a5f4, last row 15000.
+  train.log in S3 .../logs/train_cf-513v_steps_0_15000.log, md5 0a38fd4a.
+
+The stop
+  11:58:39  the trainer on cf-513v stopped right after its 15k save (the 2 files whole).
+  11:59:09  the 15k pair in S3: backbone 0ad1fc38e0085188010281e76afb3fee, optimizer 0bd0ccb3fa8b4255195757008647330e
+            (ETag = md5).
+  12:00:17  the 15k pair on cf-513ah from S3, each ETag checked.
+
+Starts on cf-513ah (vast 65993655)
+  Code 384eda78: the fused kernel for head size 24. GPU tests on cf-513ah: 116 passed (kernel_logs/gpu_tests_384eda78_cf-513ah.log).
+  Rows from the local copy of GiftEvalPretrain: --data-root /workspace/gift, revision 6830b624, 6,370 of 6,370 files
+  with the sha256 of the Hub (logs/check_local_copy_cf-513ah.log). The head stream of the local copy = the Hub stream
+  (logs/setup_local_cf-513ah.log). TRAIN_LOOKAHEAD is empty. The other flags do not change. run_folder/run.env_cf-513ah.
+  Start 1 (12:00:37, files _r2) and start 2 (12:02:04, files _r3): CUDA out of memory before the first step. Two heads
+  held the GPU: the cs 155k head 12.1 GB and the d192h8 10k head 11.0 GB.
+  12:03      the orchestrator stopped the d192h8 10k head on cf-513ah (step 6,000 of 15,000).
+  Start 3 (12:03:15, files _r4): resumed at step 15,000, trains.
+
+Step rate (train.log, 6 windows of 200 steps, harmonic mean)
+  cf-513v,  steps 13,801-15,000, no other job, Hub:            2.01 steps/s (498 ms/step). GPU memory 23.2 GB.
+  cf-513ah, steps 15,201-16,400, the cs 155k head on the GPU:  2.82 steps/s (354 ms/step). GPU memory 17.7 GB.
+  cf-513ah, steps 18,401-20,200, no other job (the cs head ended at 12:19:14): 5.15 steps/s (194 ms/step), GPU 99 %.
+
+The heads of the run (the orders of the orchestrator, 12:03 and 12:29 UTC): D2Z 15k, code 04a7ce72, from the Hub with
+4 chunks in flight. The 10k head started again on cf-513v at 12:06:52. head_dispatch_d192h8.sh gives each next save
+(20, 40, 60, 80) to the first free head GPU: cf-513ai (vast 66015553, rented at 12:32 for this), then cf-513v.
+The files of the stopped 10k head: /workspace/cf513/killed_head_d192h8_10k_cf-513ah/ on cf-513ah.
+
+Gate 2 of the code switch (gate2/, gate2_v.sh on cf-513v, 12:37 to 12:38 UTC): gates.py dumps of 3 steps on the 10k
+save with the 8 saved batches of cf-513ah. The relative L2 distance to code 04a7ce72 in float32 with no TF32:
+  h     old as-trained 8.759e-04, new as-trained 8.762e-04, ratio 1.000
+  q     old as-trained 5.707e-04, new as-trained 5.703e-04, ratio 0.999
+  grad  old as-trained 4.263e-04, new as-trained 4.273e-04, ratio 1.002
+  GATE 2: PASS (the largest ratio must be 1.1 or less). The 3 dumps (654 MB each) stay on cf-513v in /workspace/gate2/out.
+
+Gate 2 on the RTX 4090 of cf-513ai (gate2_cf-513ai/, 12:47 to 12:50 UTC): h ratio 1.000, q 1.000, grad 0.993. PASS.
+The kernel configs of 384eda78 come from an RTX 5090, so this gate checks the kernel on the GPU of the head box.
+From the 20k stop on, the heads and the scores use code 384eda78 (the order of the orchestrator of about 12:43 UTC).
+The 10k head and its 2 scores keep code 04a7ce72. head_dispatch_d192h8_v2.sh started the 20k head on cf-513ai at
+12:51:39.

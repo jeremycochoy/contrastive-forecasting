@@ -1,0 +1,1 @@
+short rows: 55 (b4), 55 (advance), 55 in both; equal as text: 55; largest relative difference 0

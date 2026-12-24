@@ -1,0 +1,3 @@
+2026-12-11T17:00:08Z cf-513q: started on the box: pause_loop.sh, score_loop.sh: 13290 (pause_loop.sh starts supervise.sh and stop_at.sh for each stop)
+2026-12-11T17:00:08Z cf-513q: elisa puller started (log /home/jupyter/cf_runs/cf-513/logs/pull_timestral_w8192_align_rep1c_synth.log)
+2026-12-11T17:00:08Z cf-513q: boxes.tsv: cf-513q	-p 34569 root@179.236.226.178	timestral_w8192_align_rep1c_synth	13290

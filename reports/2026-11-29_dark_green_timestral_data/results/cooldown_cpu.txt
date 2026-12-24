@@ -1,0 +1,17 @@
+# The cooldown script (#489) on the run code 65d4c937, from a save at 125k with its optimizer file (scripts/check_cooldown_cpu.py): --resume, 3 steps on the CPU.
+# CPU, batch 16 (12 real rows, 2 composite rows, 2 crossfade rows), the corpus of tests/test_419_gift_pretrain.py, seed 20260520.
+# The save comes from 1 CPU step of the training script. Its optimizer file has the step 125000 and the row count of the real save (125000 x 204).
+# python3 check_cooldown_cpu.py --run-code /home/jupyter/cf_runs/cf-489/code_65d4c937 --box-train /home/jupyter/cf_runs/cf-489/box_train --out <folder>
+
+  [checkpoint] Restored optimizer from cooldown/init/g166b_w320e6f6_timestral_mix_125k_optimizer.pth (step=125000, best_ff=-0.2026)
+  [lr] WARNING: the checkpoint holds (0.001, 0.001, 166000, 10000, 'cosine', 0, 0) and the command line names (0.001, 0.0, 166000, 10000, 'exponential', 125000, 4114). The command line wins.
+Resumed from cooldown/init/g166b_w320e6f6_timestral_mix_125k.pth at step 125000
+Data: MIX 80% HF + 10% synth (composite) + 10% crossfade + 0 triplet(s)=0 rows, hf_bs=12, synth_bs=2, cross_bs=2, total_bs=16
+Data: the real rows are Salesforce/GiftEvalPretrain (#419), uni2ts sampling, 1,024-value windows, left zero padding, frequency vocabulary v2, stream seed [20260520, 25500000]
+Data: each crossfade row blends 2 rows of the real rows and the composite rows (#489), synthetic seed [20270520, 25500000]
+[ 125001] loss=95.8644  ema_loss=96.0122  gap=-0.2228  ema_gap=-0.2028  mixup=0/1  0.0 sps  ETA 0.1h
+[ 125002] loss=75.1463  ema_loss=95.8035  gap=-0.1697  ema_gap=-0.2025  mixup=1/1  0.0 sps  ETA 0.1h
+[ 125003] loss=63.1262  ema_loss=95.4768  gap=-0.1490  ema_gap=-0.2019  mixup=0/1  0.0 sps  ETA 0.0h
+step 125003: base rates [0.000999494673], 1e-3 x 0.5^(3/4114) = 0.000999494673
+cooldown: the save, the rate and the positions are right
+exit 0

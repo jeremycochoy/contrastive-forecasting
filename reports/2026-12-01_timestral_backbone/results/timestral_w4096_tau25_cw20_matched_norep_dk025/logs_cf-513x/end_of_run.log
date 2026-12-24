@@ -1,0 +1,5 @@
+2026-12-14T16:25:44Z runner: bash supervise.sh (PID 6212) stopped: the user ends the DropKey resume (2026-12-14 16:25:03 UTC)
+2026-12-14T16:25:44Z runner: bash stop_at.sh (PID 6276) stopped: the user ends the DropKey resume (2026-12-14 16:25:03 UTC)
+2026-12-14T16:25:44Z runner: bash follow_heads.sh (PID 6307) stopped: the user ends the DropKey resume (2026-12-14 16:25:03 UTC)
+2026-12-14T16:25:44Z runner: bash score_loop.sh (PID 6330) stopped: the user ends the DropKey resume (2026-12-14 16:25:03 UTC)
+2026-12-14T16:25:44Z runner: the trainer (PID 6252) stopped by SIGTERM at step 115660: the user ends the DropKey resume

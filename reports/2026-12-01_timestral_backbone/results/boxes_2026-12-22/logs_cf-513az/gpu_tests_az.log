@@ -1,0 +1,10 @@
+[notice] To update, run: python3 -m pip install --upgrade pip
+pytest 9.0.1
+2026-12-22T12:40:46Z gpu_tests_az GPU 6: tests/test_kernels.py: 102 passed;tests/test_speed.py: 12 passed;tests/test_timestral_blocks.py: 31 passed
+2026-12-22T12:40:49Z gpu_tests_az GPU 7: tests/test_kernels.py: 102 passed;tests/test_speed.py: 12 passed;tests/test_timestral_blocks.py: 31 passed
+2026-12-22T12:40:50Z gpu_tests_az GPU 3: tests/test_kernels.py: 102 passed;tests/test_speed.py: 12 passed;tests/test_timestral_blocks.py: 31 passed
+2026-12-22T12:40:51Z gpu_tests_az GPU 2: tests/test_kernels.py: 102 passed;tests/test_speed.py: 12 passed;tests/test_timestral_blocks.py: 31 passed
+2026-12-22T12:40:51Z gpu_tests_az GPU 4: tests/test_kernels.py: 102 passed;tests/test_speed.py: 12 passed;tests/test_timestral_blocks.py: 31 passed
+2026-12-22T12:40:52Z gpu_tests_az GPU 0: tests/test_kernels.py: 102 passed;tests/test_speed.py: 12 passed;tests/test_timestral_blocks.py: 31 passed
+2026-12-22T12:40:52Z gpu_tests_az GPU 5: tests/test_kernels.py: 102 passed;tests/test_speed.py: 12 passed;tests/test_timestral_blocks.py: 31 passed
+2026-12-22T12:40:52Z gpu_tests_az GPU 1: tests/test_kernels.py: 102 passed;tests/test_speed.py: 12 passed;tests/test_timestral_blocks.py: 31 passed

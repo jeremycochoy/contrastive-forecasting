@@ -1,0 +1,48 @@
+cf#513, 2026-12-22 (UTC): the box cf-513ax of run_ablation_brief.md: the ablations of L_align (reference [E+Lrep]) and of the
+contrastive loss (reference blue with the sphere), one shared queue for 3 boxes (cf-513ax, cf-513az, cf-513ba). Code f2c21236 for
+all runs. The runner scripts: scripts/box_ax/. The raw logs: logs_cf-513ax/ and the run folders.
+
+cf-513ax (vast 67321908, 8x RTX 5090, 32,607 MiB each, Ontario, CA)
+  The offer: 5.1214 USD/h with a disk of 1,300 GB, 240 CPUs (quota 230), 282 GB RAM, driver 580.159.03, torch 2.9.1+cu130.
+  The orchestrator rented it at 12:28 UTC. The credit of the account: 407.77 USD at 12:37 UTC.
+  12:33:11   first_steps_box_v2.sh: the SSH key, the first check, the token file /root/.cf513_hf_token (mode 600, root; the token
+             of the other account, experiments/hf_token.txt, the brief), the Hub gate PASS: 467.8 MB/s (gate 80 MB/s).
+  12:33-12:34  setup_ax.sh: gcc, the GIFT-Eval seed, setup_base_box.sh (pip, gift-eval, the GIFT-Eval data md5 match, imports),
+             the check folder, no Hugging Face token in a login shell, the HF cache or /workspace/cf513.
+  12:33:36   the copy of GiftEvalPretrain started (copy_gift.sh, Xet, revision 6830b624): 755 MB/s at first, 130-180 MB/s from
+             12:50.
+  12:36:16   code_f2c21236 (one tar stream): md5 of the tree MATCH (867b1101...).
+  12:36-12:41  the GPU tests of f2c21236 on the 8 GPUs at one time (pytest 9.0.1 in a separate venv, during the copy): each GPU
+             test_kernels.py 102 passed, test_speed.py 12 passed, test_timestral_blocks.py 31 passed.
+  12:36      Tonk: the machine cf-513ax (state setup) and the bookings of GPU 0 to GPU 7 (30,000 MiB each).
+  12:4x      the run folders of the 19 rows of the brief (make_run_ax.sh, rows_ax.tsv): the FLAGS of the reference with the change
+             of the row, the new run name; the run.env of the reference with the GPU, the stops 10 20 40 80, MAX_HEADS=8 and
+             NUMPY_MADVISE_HUGEPAGE=0. args_check_ax.py PASS for the 19 rows: the resolved args differ only in the change of the
+             row and run_name. 2 keys follow from a change: row 10 compile true -> false (no torch.compile with dropout), row 16
+             rep_positive constant -> pair (the default, with the L_rep weight 0).
+  12:57:03   the Xet copy stopped at 388 GB (it fell to 130-180 MB/s, as on cf-513az); copy_gift_http.sh (plain HTTP,
+             HF_HUB_DISABLE_XET=1, 16 workers) continued the copy at 250-300 MB/s.
+  13:26:03   the copy ended: rc 0, 925 GB in 29 min (the HTTP part).
+  13:29:19   READY: check_local_copy.py --sha256 PASS (6370 of 6370 files), the first 3 batches of the head stream = the Hub stream.
+             cf-513ba copied /workspace/gift from cf-513ax over the local network (its last pass after READY changed 0 files).
+  13:29-13:31  the smoke tests of the 19 rows on the 8 GPUs (smoke_box.sh: the FLAGS of the row, --log-every 1 and a smoke save
+             folder, SIGTERM at 20 rows of the losses CSV, so the learning-rate and EMA schedules are those of the run):
+             17 PASS. Row 6 (--patch-embedding gru) and row 10 (--dropout 0.1) FAIL: CUDA out of memory at batch 64 (row 6:
+             the GRU tried to allocate 26 GiB more; row 10: 30.2 GiB allocated in the backward, no torch.compile). The
+             orchestrator was told; the dispatcher does not start them.
+  13:32      jobs_ax.sh claimed 8 trainers in ablation_claims/: rows 0, 1, 2, 3, 4, 8, 9, 11. 4 starts aborted at the code md5
+             check (no answer of the box: about 24 ssh connections at one time). Started again by hand at 13:34-13:36.
+             jobs_ax.sh v2: 30 s between 2 trainer starts.
+  13:37-13:43  the 8 trainers run; the 8 checks of the 1k save PASS (each AdamW state finite, forecast_query moves). The model
+             line and the first batch of each trainer = those of its smoke test.
+
+The first 600 steps (first_steps.py: the rate from step ~115 to step 600; the data wait = 100 % minus the mean GPU use; the peak):
+  row  change                GPU  steps/s  data wait  peak MiB  80k near (UTC)
+  0    --seed 2              0    2.919    2 %        23,794    21:27
+  1    --arma-ratio 0        1    3.013    1 %        23,734    21:07
+  2    --crossfade-ratio 0   2    2.831    2 %        23,734    21:18
+  3    --mixup-p 0           3    2.831    2 %        23,732    21:23
+  4    --norm ewma           4    2.919    4 %        23,774    21:08
+  8    --conv-kernel 0       5    2.919    3 %        21,352    21:18
+  9    --dropkey 0.1         6    2.080    2 %        24,434    00:14 (2026-12-23)
+  11   --ema-tau 0           7    2.845    3 %        23,734    21:28

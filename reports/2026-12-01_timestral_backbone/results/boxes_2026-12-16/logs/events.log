@@ -1,0 +1,44 @@
+2026-12-16T10:37:40Z HEAD START phase 2 10k on cf-513aj GPU 1: 15000 steps of 256 windows of 32768 values; rate near step 300: 3.49 steps/s (steps 273 to 500 of the CSV, 65 s);peak GPU memory to step 500: 27684 of 97887 MiB; to now (759 steps): 27684 MiB; GPU use mean 80.2 % to step 500
+2026-12-16T10:42:08Z TASK B TRAINS on cf-513aj GPU 0: rate near step 300: 1.436 steps/s, 696 ms a step (steps 280 to 359 of the CSV, 55 s);GPU use from step 160 to step 600: mean 98.8 %, 313 of 314 samples at 90 % or more, lowest 87 %;peak GPU memory to step 359: 68728 of 97887 MiB; to step 754: 68728 MiB
+2026-12-16T11:37:18Z RUN TRAINS timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k on cf-513aj GPU 0: rate near step 300: 7.400 steps/s, 135 ms a step (steps 275 to 349 of the CSV, 10 s);GPU use from step 152 to step 600: mean 97.0 %, 80 of 80 samples at 90 % or more, lowest 90 %;peak GPU memory to step 349: 18140 of 97887 MiB; to step 800: 18140 MiB; ema_tau at step 1: 0.9999500006, at step 873: 0.9999505456; rep_w 0.0
+2026-12-16T11:37:52Z RUN TRAINS timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k on cf-513aj GPU 1: rate near step 300: 4.267 steps/s, 234 ms a step (steps 264 to 328 of the CSV, 15 s);GPU use from step 129 to step 600: mean 96.9 %, 97 of 100 samples at 90 % or more, lowest 88 %;peak GPU memory to step 328: 18910 of 97887 MiB; to step 863: 18910 MiB; ema_tau at step 1: 0.9999500006, at step 926: 0.9999505788; rep_w 1.0
+2026-12-16T12:58:07Z CREDIT UNDER 15 USD: 14.74 USD
+2026-12-16T13:13:30Z HEAD START rep0 10k on ak (cf-513ak GPU 0): 15000 steps of 256 windows of 8192 values; rate near step 300: 11.40 steps/s (steps 272 to 500 of the CSV, 20 s);peak GPU memory to step 500: 10696 of 32607 MiB; to now (1000 steps): 10956 MiB; GPU use mean 53.9 % to step 500
+2026-12-16T13:34:46Z HEAD END rep0 10k on ak: [ 15000] loss=0.1692  lr=3.57e-08  11.07 steps/s  ETA 0.0h
+2026-12-16T13:46:15Z STOP COMPLETE timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k 10k (GM-MASE/GM-CRPS): b4 0.8543/0.6136 b4_c1024 0.8871/0.6477
+2026-12-16T13:53:27Z CREDIT UNDER 10 USD: 9.96 USD
+2026-12-16T15:25:33Z RUN END IN S3 timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k: the 80k pair and the 2 _final files (fast_end_copy.sh)
+2026-12-16T15:28:16Z HEAD START rep1c 10k on al (cf-513al GPU 0): 15000 steps of 256 windows of 8192 values; rate near step 300: 11.45 steps/s (steps 271 to 500 of the CSV, 20 s);peak GPU memory to step 500: 10696 of 32607 MiB; to now (1000 steps): 10956 MiB; GPU use mean 56.7 % to step 500
+2026-12-16T15:29:39Z HEAD START rep1c 10k on aj0 (cf-513aj GPU 0): 15000 steps of 256 windows of 8192 values; rate near step 300: 11.40 steps/s (steps 272 to 500 of the CSV, 20 s);peak GPU memory to step 500: 10760 of 97887 MiB; to now (759 steps): 11020 MiB; GPU use mean 59.2 % to step 500
+2026-12-16T15:30:24Z RUN timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k: the trainer ended (2026-12-16T15:24:28Z supervise: the trainer ended with code 0|2026-12-16T15:25:28Z supervise: stop file, end)
+2026-12-16T15:33:07Z HEAD START rep0 20k on aj0 (cf-513aj GPU 0): 15000 steps of 256 windows of 8192 values; rate near step 300: 11.45 steps/s (steps 271 to 500 of the CSV, 20 s);peak GPU memory to step 500: 10760 of 97887 MiB; to now (759 steps): 11020 MiB; GPU use mean 60.6 % to step 500
+2026-12-16T15:49:31Z HEAD END rep1c 10k on al: [ 15000] loss=0.1698  lr=3.57e-08  11.06 steps/s  ETA 0.0h
+2026-12-16T15:52:26Z HEAD START rep1c 20k on al (cf-513al GPU 0): 15000 steps of 256 windows of 8192 values; rate near step 300: 6.51 steps/s (steps 272 to 500 of the CSV, 35 s);peak GPU memory to step 500: 12005 of 32607 MiB; to now (759 steps): 12267 MiB; GPU use mean 69.0 % to step 500
+2026-12-16T15:52:55Z HEAD END rep0 20k on aj0: [ 15000] loss=0.1644  lr=3.57e-08  12.49 steps/s  ETA 0.0h
+2026-12-16T15:54:53Z HEAD START rep0 40k on aj0 (cf-513aj GPU 0): 15000 steps of 256 windows of 8192 values; rate near step 300: 11.40 steps/s (steps 272 to 500 of the CSV, 20 s);peak GPU memory to step 500: 12069 of 97887 MiB; to now (759 steps): 12395 MiB; GPU use mean 59.6 % to step 500
+2026-12-16T16:05:42Z STOP COMPLETE timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k 10k (GM-MASE/GM-CRPS): b4 0.8624/0.6121 b4_c1024 0.8938/0.6430
+2026-12-16T16:07:06Z STOP COMPLETE timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k 20k (GM-MASE/GM-CRPS): b4 0.8302/0.5783 b4_c1024 0.8609/0.6089
+2026-12-16T16:07:36Z RUN END IN S3 timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k: the 80k pair and the 2 _final files (fast_end_copy.sh)
+2026-12-16T16:10:55Z RUN timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k: the trainer ended (2026-12-16T16:06:53Z supervise: the trainer ended with code 0|2026-12-16T16:07:53Z supervise: stop file, end)
+2026-12-16T16:10:56Z HEAD START rep1c 40k on aj1 (cf-513aj GPU 1): 15000 steps of 256 windows of 8192 values; rate near step 300: 11.40 steps/s (steps 272 to 500 of the CSV, 20 s);peak GPU memory to step 500: 10760 of 97887 MiB; to now (759 steps): 11020 MiB; GPU use mean 59.9 % to step 500
+2026-12-16T16:16:50Z HEAD END rep0 40k on aj0: [ 15000] loss=0.1609  lr=3.57e-08  12.44 steps/s  ETA 0.0h
+2026-12-16T16:17:42Z HEAD END rep1c 20k on al: [ 15000] loss=0.1639  lr=3.57e-08  11.05 steps/s  ETA 0.0h
+2026-12-16T16:18:47Z HEAD START rep0 60k on aj0 (cf-513aj GPU 0): 15000 steps of 256 windows of 8192 values; rate near step 300: 11.45 steps/s (steps 271 to 500 of the CSV, 20 s);peak GPU memory to step 500: 10760 of 97887 MiB; to now (759 steps): 12339 MiB; GPU use mean 59.7 % to step 500
+2026-12-16T16:21:04Z HEAD START rep1c 60k on al (cf-513al GPU 0): 15000 steps of 256 windows of 8192 values; rate near step 300: 7.63 steps/s (steps 271 to 500 of the CSV, 30 s);peak GPU memory to step 500: 12005 of 32607 MiB; to now (759 steps): 12267 MiB; GPU use mean 81.4 % to step 500
+2026-12-16T16:30:50Z HEAD END rep1c 40k on aj1: [ 15000] loss=0.1606  lr=3.57e-08  12.36 steps/s  ETA 0.0h
+2026-12-16T16:32:50Z HEAD START rep0 80k on aj1 (cf-513aj GPU 1): 15000 steps of 256 windows of 8192 values; rate near step 300: 11.40 steps/s (steps 272 to 500 of the CSV, 20 s);peak GPU memory to step 500: 10760 of 97887 MiB; to now (759 steps): 11020 MiB; GPU use mean 59.7 % to step 500
+2026-12-16T16:33:11Z STOP COMPLETE timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k 40k (GM-MASE/GM-CRPS): b4 0.8269/0.5697 b4_c1024 0.8632/0.5940
+2026-12-16T16:34:23Z STOP COMPLETE timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k 20k (GM-MASE/GM-CRPS): b4 0.8190/0.5654 b4_c1024 0.8698/0.5997
+2026-12-16T16:43:39Z HEAD END rep0 60k on aj0: [ 15000] loss=0.1595  lr=3.57e-08  12.45 steps/s  ETA 0.0h
+2026-12-16T16:44:35Z HEAD END rep1c 60k on al: [ 15000] loss=0.1589  lr=3.57e-08  11.07 steps/s  ETA 0.0h
+2026-12-16T16:44:39Z STOP COMPLETE timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k 40k (GM-MASE/GM-CRPS): b4 0.8301/0.5705 b4_c1024 0.8640/0.5977
+2026-12-16T16:45:38Z HEAD START rep1c 80k on aj0 (cf-513aj GPU 0): 15000 steps of 256 windows of 8192 values; rate near step 300: 11.40 steps/s (steps 272 to 500 of the CSV, 20 s);peak GPU memory to step 500: 10760 of 97887 MiB; to now (759 steps): 12329 MiB; GPU use mean 59.3 % to step 500
+2026-12-16T16:52:32Z HEAD END rep0 80k on aj1: [ 15000] loss=0.1564  lr=3.57e-08  12.39 steps/s  ETA 0.0h
+2026-12-16T16:52:38Z P2X START phase-2 10k head resumed from its 10k head save on aj1 (cf-513aj GPU 1)
+2026-12-16T16:58:04Z STOP COMPLETE timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k 60k (GM-MASE/GM-CRPS): b4 0.8312/0.5975 b4_c1024 0.8641/0.6196
+2026-12-16T17:01:09Z STOP COMPLETE timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k 60k (GM-MASE/GM-CRPS): b4 0.8256/0.5659 b4_c1024 0.8566/0.5895
+2026-12-16T17:10:43Z HEAD END rep1c 80k on aj0: [ 15000] loss=0.1556  lr=3.57e-08  11.33 steps/s  ETA 0.0h
+2026-12-16T17:10:54Z STOP COMPLETE timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k 80k (GM-MASE/GM-CRPS): b4 0.8323/0.5687 b4_c1024 0.8589/0.5907
+2026-12-16T17:17:11Z HEAD END phase 2 10k on aj1: [ 15000] loss=0.1641  lr=3.57e-08  3.48 steps/s  ETA 0.0h
+2026-12-16T17:23:37Z STOP COMPLETE timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k 80k (GM-MASE/GM-CRPS): b4 0.8423/0.5853 b4_c1024 0.8575/0.5907
+2026-12-16T17:45:27Z STOP COMPLETE timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k 10k (GM-MASE/GM-CRPS): b4 0.9008/0.6149 b4_c8192 0.8916/0.6095 b4_c1024 0.9502/0.6503

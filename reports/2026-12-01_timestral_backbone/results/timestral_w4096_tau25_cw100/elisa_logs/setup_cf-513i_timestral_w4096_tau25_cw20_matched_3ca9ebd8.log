@@ -1,0 +1,17 @@
+2026-12-08T14:11:21Z code code_3ca9ebd8: commit 3ca9ebd8cdc7a72bb8c98c23f9a1351111c705d8
+2026-12-08T14:11:25Z CPU quota 15.36 CPUs (cpu.max 1536000 100000, nproc 64) >= 11 threads of run.env
+2026-12-08T14:11:29Z box: NVIDIA GeForce RTX 5090, 32607 MiB, 595.91.07 1536000 100000 64 overlay              60G   15G       46G  24% / 2.9.1+cu130 
+2026-12-08T14:11:35Z gift-eval copied
+pip rc 0
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+pip 25.2 from /opt/conda/lib/python3.11/site-packages/pip (python 3.11)
+gift-eval rc 0
+2026-12-08T14:11:43Z GIFT-Eval data copied: 1.5G
+2026-12-08T14:11:50Z GIFT-Eval data md5 match
+2.9.1+cu130 True
+imports rc 0
+2026-12-08T14:11:54Z base end
+2026-12-08T14:12:13Z /workspace/cf513/code_3ca9ebd8 md5 match b53aa8031efe7cb4014903438739b96f
+2026-12-08T14:12:17Z /workspace/cf513/timestral_w4096_tau25_cw20_matched md5 match 9cd69e92b0559b0a933a1bc9aa402f28
+2026-12-08T14:12:19Z no Hugging Face token on the box
+2026-12-08T14:12:21Z setup_box end: /workspace/cf513/setup_done_timestral_w4096_tau25_cw20_matched written

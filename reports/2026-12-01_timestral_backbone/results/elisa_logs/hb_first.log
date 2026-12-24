@@ -1,0 +1,9 @@
+## cf-513 timestral_query_align
+3678:14:11 3744:14:07 3762:14:02 3784:13:57 
+trainer: 3708 [   3600] loss=30.9615  lr=0.00036  4.55 steps/s  step=220ms  ETA 9.9h
+nan: 0 traceback: 0 emergency: 0 hub fails: 0 429: 0
+gpu: 6220 MiB, 98 % disk free: 57G cpu: nr_periods 15406 nr_throttled 0 
+heads: 2026-12-01T20:03:00Z heads: start: timestral_query_align, stops 10 25 50 75 100, at most 2 heads at one time
+score: 2026-12-01T20:03:04Z score: start: timestral_query_align, stops 10 25 50 75 100
+stop_at: 2026-12-01T20:02:55Z stop_at: waiting for the 100k save of timestral_query_align
+20:17:02

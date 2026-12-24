@@ -1,0 +1,11 @@
+date -u: 2026-12-15 22:12:16 UTC
+checks: head finals 60k/80k elisa md5 = S3 ETag (cc5c25ff, d43c56c5); 4 eval folders on elisa (97 rows each); no job on the box; both token files deleted; CONTAINER_ID=66015553
+Instance 66015553 has no marker — it was provisioned outside vastrun-kit. Re-run with --force to destroy anyway.
+exit=1
+date -u: 2026-12-15 22:12:31 UTC (rerun with --force after the identity check: CONTAINER_ID=66015553, label cf-513ai)
+Destroyed instance 66015553
+  Label:  cf-513ai
+  GPU:    1× RTX 4090
+  Uptime: 9h 40m
+  Spent:  $4.94
+exit=0

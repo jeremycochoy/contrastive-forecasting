@@ -1,0 +1,20 @@
+2026-12-13T14:40:20Z HEARTBEAT: jobs 1 failed 0 gpu 16300,100; 2026-12-13T14:38:26Z poll: head final in /home/jupyter/cf_runs/cf-513/head_box/parity_10k: no, scores of 10k on elisa: 0 of 2, [  7000] loss=0.1955  lr=0.000454  2.04 steps/s  ETA 3.1h
+2026-12-13T15:41:06Z HEARTBEAT: jobs 1 failed 0 gpu 16300,100; 2026-12-13T15:40:56Z poll: head final in /home/jupyter/cf_runs/cf-513/head_box/parity_10k: no, scores of 10k on elisa: 0 of 2, [ 14500] loss=0.1782  lr=0.000299  2.04 steps/s  ETA 2.1h
+2026-12-13T16:41:52Z HEARTBEAT: jobs 1 failed 0 gpu 16300,100; 2026-12-13T16:40:22Z poll: head final in /home/jupyter/cf_runs/cf-513/head_box/parity_10k: no, scores of 10k on elisa: 0 of 2, [ 22000] loss=0.1863  lr=0.000129  2.04 steps/s  ETA 1.1h
+2026-12-13T17:42:39Z HEARTBEAT: jobs 1 failed 0 gpu 16300,100; 2026-12-13T17:39:49Z poll: head final in /home/jupyter/cf_runs/cf-513/head_box/parity_10k: no, scores of 10k on elisa: 0 of 2, [ 29000] loss=0.1906  lr=5.13e-05  2.04 steps/s  ETA 0.1h
+2026-12-13T18:13:01Z DONE 10k: 2026-12-13T18:11:01Z poll: head final in /home/jupyter/cf_runs/cf-513/head_box/parity_10k: yes, scores of 10k on elisa: 2 of 2, [ 30000] loss=0.1625  lr=5e-05  2.04 steps/s  ETA 0.0h
+2026-12-13T19:17:26Z HEARTBEAT: jobs 1 failed 0 gpu 15870,100; 2026-12-13T19:16:21Z poll: head final in S3: no, scores of 25k on elisa: 0 of 2, [  7000] loss=0.1924  lr=0.000454  2.04 steps/s  ETA 3.1h
+2026-12-13T20:18:05Z HEARTBEAT: jobs 1 failed 0 gpu 15870,100; 2026-12-13T20:16:25Z poll: head final in S3: no, scores of 25k on elisa: 0 of 2, [ 14500] loss=0.1751  lr=0.000299  2.05 steps/s  ETA 2.1h
+2026-12-13T21:18:50Z HEARTBEAT: jobs 1 failed 0 gpu 15870,100; 2026-12-13T21:16:40Z poll: head final in S3: no, scores of 25k on elisa: 0 of 2, [ 21000] loss=0.1853  lr=0.000149  1.90 steps/s  ETA 1.3h
+2026-12-13T22:19:32Z HEARTBEAT: jobs 1 failed 0 gpu 15870,100; 2026-12-13T22:16:31Z poll: head final in S3: no, scores of 25k on elisa: 0 of 2, [ 28000] loss=0.1790  lr=5.53e-05  2.05 steps/s  ETA 0.3h
+2026-12-13T22:58:01Z DONE 25k: 2026-12-13T22:57:32Z poll: head final in S3: yes, scores of 25k on elisa: 2 of 2, [ 30000] loss=0.1602  lr=5e-05  2.05 steps/s  ETA 0.0h
+2026-12-14T00:44:55Z HEARTBEAT: jobs 1 failed 0 gpu 15870,100; 2026-12-14T00:43:41Z poll: head final in S3: no, scores of 50k on elisa: 0 of 2, [  7000] loss=0.1934  lr=0.000454  2.04 steps/s  ETA 3.1h
+2026-12-14T01:45:32Z HEARTBEAT: jobs 1 failed 0 gpu 15870,100; 2026-12-14T01:43:29Z poll: head final in S3: no, scores of 50k on elisa: 0 of 2, [ 14500] loss=0.1764  lr=0.000299  2.04 steps/s  ETA 2.1h
+2026-12-14T02:46:17Z HEARTBEAT: jobs 1 failed 0 gpu 15870,100; 2026-12-14T02:43:17Z poll: head final in S3: no, scores of 50k on elisa: 0 of 2, [ 21500] loss=0.1802  lr=0.000139  2.04 steps/s  ETA 1.2h
+2026-12-14T03:46:56Z HEARTBEAT: jobs 1 failed 0 gpu 15870,100; 2026-12-14T03:46:03Z poll: head final in S3: no, scores of 50k on elisa: 0 of 2, [ 29500] loss=0.1848  lr=5.03e-05  2.04 steps/s  ETA 0.1h
+2026-12-14T04:19:21Z DONE 50k: 2026-12-14T04:17:33Z poll: head final in S3: yes, scores of 50k on elisa: 2 of 2, [ 30000] loss=0.1602  lr=5e-05  2.04 steps/s  ETA 0.0h
+2026-12-14T10:58:13Z HEARTBEAT: jobs 1 failed 0 gpu 15870,100; 2026-12-14T10:57:09Z poll: head final in S3: no, scores of 75k on elisa: 0 of 2, [  7000] loss=0.1946  lr=0.000454  2.04 steps/s  ETA 3.1h
+2026-12-14T11:59:01Z HEARTBEAT: jobs 1 failed 0 gpu 15870,95; 2026-12-14T11:57:18Z poll: head final in S3: no, scores of 75k on elisa: 0 of 2, [ 14500] loss=0.1765  lr=0.000299  2.05 steps/s  ETA 2.1h
+2026-12-14T12:59:53Z HEARTBEAT: jobs 1 failed 0 gpu 15870,100; 2026-12-14T12:57:28Z poll: head final in S3: no, scores of 75k on elisa: 0 of 2, [ 22000] loss=0.1854  lr=0.000129  2.04 steps/s  ETA 1.1h
+2026-12-14T14:00:51Z HEARTBEAT: jobs 1 failed 0 gpu 15870,100; 2026-12-14T14:00:35Z poll: head final in S3: no, scores of 75k on elisa: 0 of 2, [ 29500] loss=0.1848  lr=5.03e-05  2.04 steps/s  ETA 0.1h
+2026-12-14T14:29:35Z DONE 75k: 2026-12-14T14:29:08Z poll: head final in S3: yes, scores of 75k on elisa: 2 of 2, [ 30000] loss=0.1609  lr=5e-05  2.04 steps/s  ETA 0.0h

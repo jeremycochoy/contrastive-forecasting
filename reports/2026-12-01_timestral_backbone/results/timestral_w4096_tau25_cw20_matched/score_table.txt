@@ -1,0 +1,88 @@
+== stop 10k
+                                    GM-MASE  GM-CRPS  gap MASE  gap CRPS
+run, b4 (3ca9ebd8)                   0.8342   0.5664   -0.1851   -0.1377
+run, b4_c1024 (3ca9ebd8)             0.8611   0.5905   -0.1582   -0.1136
+dark green, mean of 2 seeds          1.0193   0.7041
+dark green seed 1                    1.0203   0.7010
+dark green seed 2                    1.0183   0.7073
+tau 0.3                              0.9935   0.6992
+No DropKey                           1.0411   0.7213
+No time-scale embedding              1.0035   0.6872
+noise of the rule: 0.0186 GM-MASE, 0.0105 GM-CRPS
+== stop 25k
+                                    GM-MASE  GM-CRPS  gap MASE  gap CRPS
+run, b4 (3ca9ebd8)                   0.8001   0.5525   -0.1700   -0.1255
+run, b4_c1024 (3ca9ebd8)             0.8326   0.5719   -0.1375   -0.1061
+dark green, mean of 2 seeds          0.9701   0.6780
+dark green seed 1                    0.9702   0.6762
+dark green seed 2                    0.9700   0.6798
+tau 0.3                              0.9678   0.6880
+No DropKey                           0.9943   0.6908
+No time-scale embedding              0.9703   0.6728
+noise of the rule: 0.0186 GM-MASE, 0.0105 GM-CRPS
+== stop 50k
+                                    GM-MASE  GM-CRPS  gap MASE  gap CRPS
+run, b4 (3ca9ebd8)                   0.8184   0.5700   -0.1314   -0.0937
+run, b4_c1024 (3ca9ebd8)             0.8480   0.5849   -0.1018   -0.0788
+dark green, mean of 2 seeds          0.9498   0.6637
+dark green seed 1                    0.9465   0.6640
+dark green seed 2                    0.9530   0.6633
+tau 0.3                              0.9406   0.6659
+No DropKey                           0.9590   0.6761
+No time-scale embedding              0.9528   0.6667
+noise of the rule: 0.0186 GM-MASE, 0.0105 GM-CRPS
+== stop 75k
+                                    GM-MASE  GM-CRPS  gap MASE  gap CRPS
+run, b4 (3ca9ebd8)                   0.8140   0.5624   -0.1325   -0.0995
+run, b4_c1024 (3ca9ebd8)             0.8471   0.5803   -0.0994   -0.0816
+dark green, mean of 2 seeds          0.9465   0.6619
+dark green seed 1                    0.9437   0.6584
+dark green seed 2                    0.9493   0.6654
+tau 0.3                              0.9533   0.6762
+No DropKey                           0.9354   0.6533
+No time-scale embedding              0.9421   0.6599
+noise of the rule: 0.0186 GM-MASE, 0.0105 GM-CRPS
+== stop 100k
+                                    GM-MASE  GM-CRPS  gap MASE  gap CRPS
+run, b4 (3ca9ebd8)                   0.8163   0.5606   -0.1268   -0.1007
+run, b4_c1024 (3ca9ebd8)             0.8431   0.5828   -0.1000   -0.0785
+dark green, mean of 2 seeds          0.9431   0.6613
+dark green seed 1                    0.9338   0.6567
+dark green seed 2                    0.9524   0.6659
+tau 0.3                              0.9522   0.6774
+No DropKey                           0.9373   0.6531
+No time-scale embedding              0.9357   0.6547
+noise of the rule: 0.0186 GM-MASE, 0.0105 GM-CRPS
+== stop 125k
+                                    GM-MASE  GM-CRPS  gap MASE  gap CRPS
+run, b4 (3ca9ebd8)                   0.8282   0.5641   -0.1182   -0.1014
+run, b4_c1024 (3ca9ebd8)             0.8499   0.5875   -0.0965   -0.0780
+dark green, mean of 2 seeds          0.9464   0.6655
+dark green seed 1                    0.9411   0.6639
+dark green seed 2                    0.9517   0.6671
+tau 0.3                              0.9326   0.6694
+No DropKey                           0.9305   0.6537
+No time-scale embedding              0.9303   0.6493
+noise of the rule: 0.0186 GM-MASE, 0.0105 GM-CRPS
+== stop 150k
+                                    GM-MASE  GM-CRPS  gap MASE  gap CRPS
+run, b4 (3ca9ebd8)                   0.8159   0.5631   -0.1291   -0.0999
+run, b4_c1024 (3ca9ebd8)             0.8457   0.5784   -0.0993   -0.0846
+dark green, mean of 2 seeds          0.9450   0.6630
+dark green seed 1                    0.9378   0.6580
+dark green seed 2                    0.9523   0.6681
+tau 0.3                              0.9403   0.6703
+No DropKey                           0.9313   0.6544
+No time-scale embedding              0.9335   0.6525
+noise of the rule: 0.0186 GM-MASE, 0.0105 GM-CRPS
+== stop 166k
+                                    GM-MASE  GM-CRPS  gap MASE  gap CRPS
+run, b4 (3ca9ebd8)                   0.8217   0.5683   -0.1117   -0.0890
+run, b4_c1024 (3ca9ebd8)             0.8487   0.5866   -0.0847   -0.0707
+dark green, mean of 2 seeds          0.9334   0.6573
+dark green seed 1                    0.9274   0.6521
+dark green seed 2                    0.9393   0.6626
+tau 0.3                              0.9401   0.6710
+No DropKey                           0.9373   0.6574
+No time-scale embedding              0.9336   0.6520
+noise of the rule: 0.0186 GM-MASE, 0.0105 GM-CRPS

@@ -1,0 +1,16 @@
+2026-12-02T19:50:09Z elisa box_train/timestral_dhf8_align: STOP_K=${STOP_K:-100} MAX_HEADS=2 follow_heads.sh 3e70b8b9
+2026-12-02T19:50:09Z elisa box_train/timestral_dhf8_tau03: STOP_K=${STOP_K:-100} MAX_HEADS=2 follow_heads.sh 3e70b8b9
+2026-12-02T19:50:29Z /workspace/cf513/timestral_dhf8_align/run.env: md5 match (593359a8), in place
+2026-12-02T19:50:41Z /workspace/cf513/timestral_dhf8_align/follow_heads.sh: md5 match (3e70b8b9), in place
+2026-12-02T19:50:45Z follower 130066 stopped (its running head continues)
+2026-12-02T19:50:45Z score loop 130086 stopped
+2026-12-02T19:50:48Z leaders: follower 133674, score loop 133695; heads running: 0
+2026-12-02T19:50:45Z heads: 25k: done before
+2026-12-02T19:50:45Z score: start: timestral_dhf8_align, stops 10 25 50 75 100
+2026-12-02T19:51:01Z /workspace/cf513/timestral_dhf8_tau03/run.env: md5 match (563e1a5a), in place
+2026-12-02T19:51:14Z /workspace/cf513/timestral_dhf8_tau03/follow_heads.sh: md5 match (3e70b8b9), in place
+2026-12-02T19:51:18Z follower 52971 stopped (its running head continues)
+2026-12-02T19:51:18Z score loop 52985 stopped
+2026-12-02T19:51:21Z leaders: follower 56550, score loop 56570; heads running: 1
+2026-12-02T19:51:18Z heads: 10k: done before
+2026-12-02T19:51:18Z score: start: timestral_dhf8_tau03, stops 10 25 50 75 100

@@ -1,0 +1,14 @@
+timestral_w4096_tau25_cw20_matched (start of 2026-12-08 14:13:59 UTC on cf-513i, old token, code 3ca9ebd8), the first 1029 logged steps
+ema_tau: step 1 0.9999500003012048, step 1029 0.9999503099397591; distinct values over these steps: 1029 (0.9999500003012048 .. 0.9999503099397591)
+largest |loss - (20 x l_joint + 0.025 x sigreg_e + 0.25 x sigreg_h)|: 4.31e-05
+largest |l_joint - (l_floor + gap_forecast + gap_latent + gap_negatives)|: 4.03e-06
+non-finite values in 10 columns: 0
+cos_forecast  min -0.051843, max 0.453370, step 1 -0.0487846, last 0.373163
+cos_latent    min 0.833772, max 0.999989, step 1 0.999989, last 0.847753
+step 1 against timestral_w4096_tau25_cw20 (the same weights, seed and data; --forecast-negatives matched adds the f-side negatives):
+  equal at step 1: cos_forecast, cos_latent, gap_forecast, gap_latent, sigreg_e, sigreg_h, ema_tau
+  different at step 1: loss (this run 324.0846862792969, timestral_w4096_tau25_cw20 311.34637451171875); l_joint (this run 16.023399353027344, timestral_w4096_tau25_cw20 15.386483192443848); l_floor (this run 15.7952299118042, timestral_w4096_tau25_cw20 15.106030464172363); gap_negatives (this run 0.04030934348702431, timestral_w4096_tau25_cw20 0.09259392321109772)
+step-1 losses: loss 324.0846862792969, l_joint 16.023399353027344, sigreg_e 60.97401428222656, sigreg_h 8.36941146850586
+largest |negatives_f + negatives_h - (l_floor + gap_negatives)|: 3.77e-06
+k_f and k_h: step 1 10864362.0 and 10864362.0; rows with a relative difference above 1e-6: 0 of 1029 (largest 0)
+l_floor at step 1: this run 15.7952299118042, timestral_w4096_tau25_cw20 15.106030464172363, difference 0.6892 (log 2 = 0.6931)

@@ -1,0 +1,17 @@
+line,term,metric,gm,source
+released,all,mase,0.7146,timestral-reproduction a41e500 reports/2026-11-28_timestral_5m_gift_only/results/scores/released-5m-univariate-ctx8192/all_results.csv
+released,all,crps,0.4864,timestral-reproduction a41e500 reports/2026-11-28_timestral_5m_gift_only/results/scores/released-5m-univariate-ctx8192/all_results.csv
+released,short,mase,0.6792,timestral-reproduction a41e500 reports/2026-11-28_timestral_5m_gift_only/results/scores/released-5m-univariate-ctx8192/all_results.csv
+released,short,crps,0.4985,timestral-reproduction a41e500 reports/2026-11-28_timestral_5m_gift_only/results/scores/released-5m-univariate-ctx8192/all_results.csv
+released,medium,mase,0.7468,timestral-reproduction a41e500 reports/2026-11-28_timestral_5m_gift_only/results/scores/released-5m-univariate-ctx8192/all_results.csv
+released,medium,crps,0.4717,timestral-reproduction a41e500 reports/2026-11-28_timestral_5m_gift_only/results/scores/released-5m-univariate-ctx8192/all_results.csv
+released,long,mase,0.7811,timestral-reproduction a41e500 reports/2026-11-28_timestral_5m_gift_only/results/scores/released-5m-univariate-ctx8192/all_results.csv
+released,long,crps,0.4705,timestral-reproduction a41e500 reports/2026-11-28_timestral_5m_gift_only/results/scores/released-5m-univariate-ctx8192/all_results.csv
+best,all,mase,0.7998,timestral-reproduction a41e500 reports/2026-11-30_timestral_5m_data_mixes/results/scores/composite_lr1e-3_cool20-step166000/all_results.csv
+best,all,crps,0.5407,timestral-reproduction a41e500 reports/2026-11-30_timestral_5m_data_mixes/results/scores/composite_lr1e-3_cool20-step166000/all_results.csv
+best,short,mase,0.7620,timestral-reproduction a41e500 reports/2026-11-30_timestral_5m_data_mixes/results/scores/composite_lr1e-3_cool20-step166000/all_results.csv
+best,short,crps,0.5608,timestral-reproduction a41e500 reports/2026-11-30_timestral_5m_data_mixes/results/scores/composite_lr1e-3_cool20-step166000/all_results.csv
+best,medium,mase,0.8449,timestral-reproduction a41e500 reports/2026-11-30_timestral_5m_data_mixes/results/scores/composite_lr1e-3_cool20-step166000/all_results.csv
+best,medium,crps,0.5198,timestral-reproduction a41e500 reports/2026-11-30_timestral_5m_data_mixes/results/scores/composite_lr1e-3_cool20-step166000/all_results.csv
+best,long,mase,0.8593,timestral-reproduction a41e500 reports/2026-11-30_timestral_5m_data_mixes/results/scores/composite_lr1e-3_cool20-step166000/all_results.csv
+best,long,crps,0.5113,timestral-reproduction a41e500 reports/2026-11-30_timestral_5m_data_mixes/results/scores/composite_lr1e-3_cool20-step166000/all_results.csv

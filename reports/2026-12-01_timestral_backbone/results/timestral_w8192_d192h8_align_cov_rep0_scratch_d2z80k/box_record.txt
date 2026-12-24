@@ -1,0 +1,25 @@
+cf#513, 2026-12-15 (UTC): the boxes of the scratch runs with no L_rep (logs/ holds the raw logs).
+
+cf-513v (vast 65868624, 1x RTX 5090, Korea, 0.521 USD/h; rented on 2026-12-12 for the cs run)
+  09:26:21   the start of the first scratch run timestral_w8192_align_cov_rep0_scratch_d2z80k. It stopped at step 478
+             (the order to change the width and the heads). Logs: start_cf-513v.log, stop_cf-513v.log.
+  09:54:43   the d192h8 run, start 1 (code fa01ce5e, Hub). Logs: start_d192h8_cf-513v.log, first_steps_d192h8_cf-513v.log.
+  11:58:39   the d192h8 trainer stopped at its 15k save (move_record.txt).
+  12:06:52   the heads of the d192h8 run, from the 10k head (D2Z 15k, code 04a7ce72, Hub).
+
+cf-513af (vast 65985297, 2x RTX 5090, Thailand, 1.622 USD/h)
+  09:01      running. Hub gate: 7.0 and 59.5 MB/s, FAIL twice (gate 80 MB/s).
+  09:15:55   destroyed by the runner: its own rental, no run, no data. 0.59 USD.
+
+cf-513ag (vast 65988303, 1x RTX 5090, Florida, 1.138 USD/h)
+  09:16      rented; preempted, never ran, no data.
+  09:47:47   destroyed by the runner on the order of the orchestrator (09:46 UTC). 0.60 USD.
+
+cf-513ah (vast 65993655, 1x RTX 5090, Japan, 1.2 USD/h, disk 1,200 GB)
+  10:00:51   running. Hub gate: 58.9 FAIL, 62.3 FAIL, 259.6 MB/s PASS (10:02-10:03).
+  10:03:52   the copy of GiftEvalPretrain started: 925 GB in 108 min, 172 MB/s mean.
+  10:13      the cs 155k head (D2Z 15k, code 04a7ce72, Hub).
+  11:22      the d192h8 10k head (Hub). Stopped at 12:03 for the trainer.
+  11:57:17   READY: all sha256 = the Hub; the head stream of the local copy = the Hub stream.
+  12:03:15   the d192h8 trainer, start 3 (code 384eda78, the local copy). From the end of the cs head, the trainer is
+             the only job on the box (the order of the orchestrator, 12:03 UTC).

@@ -1,0 +1,18 @@
+2026-12-18T00:17:41Z heads: start: timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k, stops 80, at most 2 heads at one time on the box
+2026-12-18T00:18:01Z heads: 80k: save /workspace/cf513/timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/checkpoints/timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_r2_80k.pth
+2026-12-18T00:18:01Z heads: 80k: try 1: train_head.py --backbone /workspace/cf513/timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/checkpoints/timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_r2_80k.pth --head resblock --covariates --data-root /workspace/gift --schedule linear --steps 15000
+2026-12-18T01:59:13Z heads: 80k: try 1: exit code 0
+2026-12-18T01:59:13Z heads: 80k: head done: /workspace/cf513/timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/heads/checkpoints/timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_r2_80k_resblock_final.pth
+2026-12-18T01:59:13Z heads: end: all stops
+2026-12-18T02:49:09Z heads: start: timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k, stops 20, at most 2 heads at one time on the box
+2026-12-18T02:49:29Z heads: 20k: save /workspace/cf513/timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/checkpoints/timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_20k.pth
+2026-12-18T02:49:29Z heads: 20k: try 1: train_head.py --backbone /workspace/cf513/timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/checkpoints/timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_20k.pth --head resblock --covariates --data-root /workspace/gift --schedule linear --steps 15000
+2026-12-18T04:28:12Z heads: start: timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k, stops 40, at most 2 heads at one time on the box
+2026-12-18T04:28:32Z heads: 40k: save /workspace/cf513/timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/checkpoints/timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_40k.pth
+2026-12-18T04:28:32Z heads: 40k: try 1: train_head.py --backbone /workspace/cf513/timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/checkpoints/timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_40k.pth --head resblock --covariates --data-root /workspace/gift --schedule linear --steps 15000
+2026-12-18T04:30:18Z heads: 20k: try 1: exit code 0
+2026-12-18T04:30:18Z heads: 20k: head done: /workspace/cf513/timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/heads/checkpoints/timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_20k_resblock_final.pth
+2026-12-18T04:30:18Z heads: end: all stops
+2026-12-18T06:09:58Z heads: 40k: try 1: exit code 0
+2026-12-18T06:09:58Z heads: 40k: head done: /workspace/cf513/timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k/heads/checkpoints/timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k_40k_resblock_final.pth
+2026-12-18T06:09:58Z heads: end: all stops

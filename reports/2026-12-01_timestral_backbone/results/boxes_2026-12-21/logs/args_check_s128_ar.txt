@@ -1,0 +1,5 @@
+  S128 vs S64: heads: 4 (S64) -> 8 (S128)
+  S128 vs S64: run_name: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (S64) -> timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (S128)
+  S128 vs S64: width: 64 (S64) -> 128 (S128)
+S128: PASS: 3 keys differ: heads, run_name, width; 65 keys equal; latent_sphere true, 3 + 3 layers, width 128, 8 heads of 16
+args_check_s128_ar: PASS

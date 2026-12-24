@@ -1,0 +1,98 @@
+The start of [SC128b] = timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (cf#513) on cf-513aw, 2026-12-22
+
+The orders: the user (2026-12-22 12:0x UTC): "On a side machine, could you also train our blue one at size 3+3, like 
+  the two small runs we did". The rule of the user: a run starts as soon as its code and box exist (stream the data, do 
+  not wait for a copy). The recipe of blue stays: only the size changes, as [S64] and [S128] changed only the size of 
+  [E]. The user (12:1x UTC, through the orchestrator): the width-128 run uses 4 heads of 32 in place of 8 heads of 16. 
+  The orchestrator: run_box_aw_blue_small_brief.md (the box cf-513aw, 2x RTX 5090, the names [SC64] and [SC128b]).
+The run: [SC128b] = blue with the sphere 
+  (timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k) at width 128, 4 heads of 32, 3 + 
+  3 layers (the user, 12:1x UTC: 4 heads of 32 for the tuned kernel of head size 32; [S128] has 8 heads of 16). 
+  run_folder/run.env:
+  --arch timestral --query-tokens --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 
+  2.5 --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 
+  --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --width 
+  128 --heads 4 --encoder-layers 3 --forecaster-layers 3 --patch 16 --forecast-block 64 --late-queries off 
+  --latent-sphere true --run-name timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k
+  These FLAGS are those of blue with the sphere (box_archive/cf-513ar_2026-12-21) with the size flags, the run name, and no
+  --data-root /workspace/gift (the Hub stream: the same draws as the local copy). The trainer runs through train_lookahead.py with 8
+  chunks in flight for each large family and 64 read threads (TRAIN_LOOKAHEAD=8 and HEAD_READ_THREADS=64 of run.env): the batches
+  stay the same (each pool draws its chunks with its own generator).
+The checks of the brief, before the start (args_check_aw.py: vars(parse_args(...)) of f2c21236 on the CPU of elisa):
+    [SC128b] vs blue with the sphere: data_root: /workspace/gift (blue with the sphere) -> None ([SC128b])
+    [SC128b] vs blue with the sphere: encoder_layers: 6 (blue with the sphere) -> 3 ([SC128b])
+    [SC128b] vs blue with the sphere: forecaster_layers: 6 (blue with the sphere) -> 3 ([SC128b])
+    [SC128b] vs blue with the sphere: heads: 8 (blue with the sphere) -> 4 ([SC128b])
+    [SC128b] vs blue with the sphere: run_name: timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (blue with the sphere) -> timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k ([SC128b])
+    [SC128b] vs blue with the sphere: width: 256 (blue with the sphere) -> 128 ([SC128b])
+  [SC128b] vs blue with the sphere: PASS: 6 keys differ: data_root, encoder_layers, forecaster_layers, heads, run_name, width; 62 keys equal
+    [SC128b] vs [S128]: align_weight: 10.0 ([S128]) -> 0.0 ([SC128b])
+    [SC128b] vs [S128]: contrastive_weight: None ([S128]) -> 20.0 ([SC128b])
+    [SC128b] vs [S128]: data_root: /workspace/gift ([S128]) -> None ([SC128b])
+    [SC128b] vs [S128]: forecast_negatives: None ([S128]) -> forecasts-rows ([SC128b])
+    [SC128b] vs [S128]: heads: 8 ([S128]) -> 4 ([SC128b])
+    [SC128b] vs [S128]: loss: align ([S128]) -> contrastive ([SC128b])
+    [SC128b] vs [S128]: rep_weight: 0.0 ([S128]) -> None ([SC128b])
+    [SC128b] vs [S128]: representation_pair: None ([S128]) -> true ([SC128b])
+    [SC128b] vs [S128]: run_name: timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k ([S128]) -> timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k ([SC128b])
+    [SC128b] vs [S128]: sigreg_e: 1.0 ([S128]) -> 0.025 ([SC128b])
+    [SC128b] vs [S128]: sigreg_h: 1.0 ([S128]) -> 0.25 ([SC128b])
+    [SC128b] vs [S128]: tau: 1.0 ([S128]) -> 2.5 ([SC128b])
+  [SC128b] vs [S128]: PASS: 12 keys differ: align_weight, contrastive_weight, data_root, forecast_negatives, heads, loss, rep_weight, representation_pair, run_name, sigreg_e, sigreg_h, tau; 56 keys equal
+  [SC128b]: latent_sphere true, 3 + 3 layers, width 128, 4 heads of 32, data_root None (the Hub stream)
+  the loss keys: align_weight, contrastive_weight, forecast_negatives, loss, rep_weight, representation_pair, sigreg_e, sigreg_h, tau
+  args_check_aw: PASS
+  [S128] has the loss of L_align (--rep-weight 0). The loss keys above come from the 5 loss flags of blue (--loss contrastive
+  --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5): --loss contrastive sets its recipe (align_weight 0,
+  representation_pair true, forecast_negatives forecasts-rows), and train.py refuses --rep-weight with --loss contrastive.
+  [SC128b] also differs from [S128] in the heads: 4 heads of 32 against 8 heads of 16 (the order of the user of 12:1x UTC).
+The FLAGS strings (flags_check.py in make_run_aw.sh, logs/make_run_aw.log; "ref run" in its text is blue with the sphere):
+    --data-root: ref run /workspace/gift, new run (absent): allowed
+    --encoder-layers: ref run (absent), new run 3: allowed
+    --forecaster-layers: ref run (absent), new run 3: allowed
+    --heads: ref run 8, new run 4: allowed
+    --run-name: ref run timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k, new run timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: allowed
+    --width: ref run 256, new run 128: allowed
+    24 flags equal; PASS: the differences are only in --data-root, --encoder-layers, --forecaster-layers, --heads, --run-name, --width
+The GPU tests of f2c21236 on both GPUs of this box (pytest 9.0.1, before the start):
+  GPU 0: tests/test_kernels.py: 102 passed;tests/test_speed.py: 12 passed;tests/test_timestral_blocks.py: 31 passed
+  GPU 1: tests/test_kernels.py: 102 passed;tests/test_speed.py: 12 passed;tests/test_timestral_blocks.py: 31 passed
+The code: f2c21236deeacb1d7044439a2f8360edd685e5d7 ($CF/code_f2c21236 on elisa, /workspace/cf513/code_f2c21236 on the box, md5
+  of the tree 867b110165b564c0f8679e4cef118c78 on both), for the trainer, the heads and the scores (the Timestral decode).
+The data: the Hub stream of GiftEvalPretrain at the revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874. The token: that of the
+  old account (experiments/hf_token.txt, the rule of the orchestrator: one Hub account for each box), in /root/.cf513_hf_token
+  (mode 600, md5 = the elisa file, never printed). Hub gate with this token: network interfaces 259.9 MB/s.
+  The Hub reads of the trainer to step 800: 0 failed range reads (each read again, 0 of them with a Hub 429), 0 chunks or files loaded again. A chunk loaded again keeps its rows: no chunk replaced.
+  information: the first batch = the first batch of blue with the sphere (first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows)
+The first start (12:19:41 UTC, the token of the agent account, which the 3 Hub trainers of cf-513av also use): the Hub gave 429
+  (Too Many Requests) to all 5 trainers from about 12:20 UTC. The runner stopped the 2 trainers of cf-513aw at 12:26 UTC (step
+  800, 232 lines with 429), deleted its 0k save from S3, and started again from step 0 at 12:29:45 UTC with the
+  token of the old account. The logs of the first start: runner/box_aw/first_start_429/ on elisa.
+The second start (12:29:45 UTC, the token of the old account, 4 chunks in flight and 32 read threads): no 429, but the Hub
+  reads limited the trainer: steps 115 to step 600: 2.401 steps/s, about 75 % data wait.
+  The runner stopped it at 12:36 UTC (step 800), deleted its 0k save from S3, and started again from step 0 at 12:36:58 UTC
+  with 8 chunks in flight and 64 read threads. The losses at steps 200 and 800 of the 3 starts are equal: the same batches.
+  The logs of the second start: runner/box_aw/second_start_la4/ on elisa.
+The allocator: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True for the trainer only, as blue with the sphere. No change of the
+  math. run.env also exports NUMPY_MADVISE_HUGEPAGE=0 (the fix of cf-513ar for the stalls of numpy): no change of the math.
+The box: cf-513aw (vast 67319024, 2x RTX 5090, 32,607 MiB each, Sweden), GPU 1 (CUDA_VISIBLE_DEVICES=1 in the environment
+  of the trainer, nvidia-smi of GPU 1 lists its PID). GPU 0: [SC64], GPU 1: [SC128b]. Heads and scores: jobs_aw.sh. See
+  results/boxes_2026-12-22/box_record_cf-513aw.txt.
+The start: 2026-12-22T12:36:56Z supervise: start 1 of 20: a new run.
+The first lines of train.log:
+  2026-12-22T12:36:56Z run.sh: python3 /workspace/cf513/code_f2c21236/train.py --arch timestral --query-tokens --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --ema-schedule ramp --window 32768 --batch-
+  timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: 1,450,315 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss contrastive
+  first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+The first steps (train_sampler.sh, first_steps.py; the data wait: 100 % minus the mean GPU use from step ~100 to step 600):
+  rate near step 300: 2.800 steps/s, 357 ms a step (steps 284 to 312 of the CSV, 10 s)
+  rate from step 115 to step 600: 3.566 steps/s
+  GPU use from step 115 to step 600: mean 38.6 %, 3 of 136 samples at 90 % or more, lowest 1 %
+  CPU use of the trainer process from step 115 to step 600: mean 254 % of one CPU
+  peak GPU memory to step 312: 11004 of 32607 MiB; to step 769: 11004 MiB
+  data wait from the GPU use: about 61 % of the step time (100 % minus the mean GPU use 38.6 %)
+The 1k check (first_save_check.py: each AdamW state finite, forecast_query moves from 0):
+  save of step 1000: AdamW states not finite: none of 61
+  forecast_query (transformer.forecast_query): L2 norm 5.085e-02 (0 at init), its largest exp_avg_sq 4.442e+01
+  PASS
+The saves: each 5k. stop_at.sh ends the trainer after the 80k save. The elisa puller copies each save to S3, with the
+  optimizer files of the stops 10, 20, 40, 60 and 80 and of the newest save.

@@ -1,0 +1,49 @@
+wrote /tmp/contrastive-forecasting-489/reports/2026-11-29_dark_green_timestral_data/results/scores.csv: 33 lines
+
+GM-MASE, noise of one training 0.0189
+| Stop | Timestral data | Dark green, seed 1 | Dark green, seed 2 | Gap to their mean | Threshold (mean + noise) | Side of the 2 seeds |
+|---|---|---|---|---|---|---|
+| 10k | 0.9844 | 0.9863 | 0.9748 | +0.0038 | 0.9995 | between |
+| 25k | 0.9580 | 0.9510 | 0.9445 | +0.0103 | 0.9667 | above both |
+| 50k | 0.9302 | 0.9325 | 0.9390 | -0.0055 | 0.9547 | below both |
+| 75k | 0.9155 | 0.9336 | 0.9396 | -0.0211 | 0.9555 | below both |
+| 100k | 0.9185 | 0.9345 | 0.9455 | -0.0215 | 0.9589 | below both |
+| 125k | 0.9229 | 0.9412 | 0.9431 | -0.0192 | 0.9611 | below both |
+| 150k | 0.9187 | 0.9260 | 0.9450 | -0.0168 | 0.9544 | below both |
+| 166k | 0.9197 | 0.9303 | 0.9299 | -0.0104 | 0.9490 | below both |
+Timestral data, cooldown: 140k 0.9174, 150k 0.9210, 166k 0.9131
+Dark green, cooldown 1: 140k 0.9260, 150k 0.9368, 166k 0.9296
+Dark green, cooldown 2: 140k 0.9274, 150k 0.9315, 166k 0.9324
+
+GM-CRPS, noise of one training 0.0132
+| Stop | Timestral data | Dark green, seed 1 | Dark green, seed 2 | Gap to their mean | Threshold (mean + noise) | Side of the 2 seeds |
+|---|---|---|---|---|---|---|
+| 10k | 0.7087 | 0.6936 | 0.6925 | +0.0156 | 0.7063 | above both |
+| 25k | 0.6843 | 0.6766 | 0.6716 | +0.0102 | 0.6873 | above both |
+| 50k | 0.6643 | 0.6627 | 0.6594 | +0.0032 | 0.6743 | above both |
+| 75k | 0.6586 | 0.6591 | 0.6702 | -0.0061 | 0.6779 | below both |
+| 100k | 0.6503 | 0.6633 | 0.6700 | -0.0163 | 0.6799 | below both |
+| 125k | 0.6536 | 0.6733 | 0.6636 | -0.0148 | 0.6817 | below both |
+| 150k | 0.6472 | 0.6575 | 0.6707 | -0.0169 | 0.6773 | below both |
+| 166k | 0.6480 | 0.6595 | 0.6656 | -0.0145 | 0.6758 | below both |
+Timestral data, cooldown: 140k 0.6535, 150k 0.6550, 166k 0.6482
+Dark green, cooldown 1: 140k 0.6602, 150k 0.6655, 166k 0.6636
+Dark green, cooldown 2: 140k 0.6615, 150k 0.6637, 166k 0.6627
+
+Rule at 75k: continue to 166k
+GM-MASE: not worse (50k 0.9302 at or under 0.9547, 75k 0.9155 at or under 0.9555)
+GM-CRPS: not worse (50k 0.6643 at or under 0.6743, 75k 0.6586 at or under 0.6779)
+
+Rule at 166k: make the cooldown
+GM-MASE: not worse (50k 0.9302 at or under 0.9547, 75k 0.9155 at or under 0.9555, 100k 0.9185 at or under 0.9589, 125k 0.9229 at or under 0.9611, 150k 0.9187 at or under 0.9544, 166k 0.9197 at or under 0.9490)
+GM-CRPS: not worse (50k 0.6643 at or under 0.6743, 75k 0.6586 at or under 0.6779, 100k 0.6503 at or under 0.6799, 125k 0.6536 at or under 0.6817, 150k 0.6472 at or under 0.6773, 166k 0.6480 at or under 0.6758)
+
+Information only: 4 of 16 scores are above both dark green seeds (all the stops, with no margin)
+
+Verdict of #482 (a gap to the mean of the 2 dark green trainings beyond the noise of one training, on the same side, at each stop from 50k on)
+GM-MASE: no clear difference. Under the mean minus the noise at 3 of 6 stops (75k, 100k, 125k), above the mean plus the noise at 0 of 6 (no stop)
+GM-CRPS: no clear difference. Under the mean minus the noise at 4 of 6 stops (100k, 125k, 150k, 166k), above the mean plus the noise at 0 of 6 (no stop)
+
+Verdict of the cooldown with the same rule (a gap to the mean of the 2 dark green cooldowns beyond the noise of one training, on the same side, at each of the 3 stops of the cooldown)
+GM-MASE: no clear difference. Under the mean minus the noise at 0 of 3 stops (no stop), above the mean plus the noise at 0 of 3 (no stop). Gaps to their mean: 140k -0.0093, 150k -0.0131, 166k -0.0179
+GM-CRPS: no clear difference. Under the mean minus the noise at 1 of 3 stops (166k), above the mean plus the noise at 0 of 3 (no stop). Gaps to their mean: 140k -0.0073, 150k -0.0096, 166k -0.0150

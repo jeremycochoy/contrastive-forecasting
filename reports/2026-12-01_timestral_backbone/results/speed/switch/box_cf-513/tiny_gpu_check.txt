@@ -1,0 +1,4 @@
+torch 2.9.1+cu130, triton 3.5.1, NVIDIA GeForce RTX 5090, gcc /usr/bin/gcc, cc /usr/bin/cc
+Triton kernel: PASS (1.0 s with the build)
+torch.compile: PASS (1.1 s with the compile), peak reserved 98 MiB
+exit code 0

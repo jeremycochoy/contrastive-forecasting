@@ -1,0 +1,24 @@
+# The run script of the training (#489) on the run code 65d4c937, 3 steps on the CPU (cpu_check.py rows of #482).
+# CPU, batch 128 (102 real rows, 13 composite rows, 13 crossfade rows), the corpus of tests/test_419_gift_pretrain.py, seed 20260520.
+# The command (the dry run of the script with the CPU changes of cpu_check.py):
+# python3 -u /home/jupyter/cf_runs/cf-489/code_65d4c937/experiments/2026-04-27_freq-embedding/scripts/train.py --qk-norm --attn-out-norm --batch-size 128 --device cpu --total-steps 3 --lr 1e-3 --lr-warmup-steps 10000 --lr-final 1e-3 --weight-decay 0.1 --adam-beta1 0.9 --adam-beta2 0.98 --seed 20260520 --save-every 1000000 --extra-save-steps 250,1000,166000 --save-dir save --run-name g166b_w320e6f6_timestral_mix --log-every 1 --gift-pretrain --freq-vocab v2 --t-raw 4096 --n-channels 1 --d-model 320 --n-heads 8 --num-encoder-layers 6 --num-layers 6 --encoder-dropkey 0.70 --encoder-dropkey-share-heads --encoder-dropkey-share-layers --depthwise-conv 3 --deprecated-depthwise-conv 0 --loss-shape cosine_similarity_batch_rep_only --align-loss-weight 10.0 --moco-rep-keys --tau-rep 1.0 --align-target teacher --ema-embedding --ema-encoder --ema-tau 0.99995 --ema-tau-end 1.0 --ema-tau-ramp-steps 166000 --cpc-infonce-weight 0.0 --sigreg-embedding --sigreg-encoding --sigreg-n-chunk 2048 --sigreg-embedding-weight 1.0 --sigreg-encoding-weight 1.0 --tau 0.10 --rev-norm-kind ewma --rev-norm-span 128 --encoder-type gru --synth-kind composite --mix-ratio 0.1 --mixup-p 0.3 --freq-emb-dim 3 --seasonality-emb-dim 3 --log-attn-amplitude --log-attn-amplitude-every 200 --residual-dtype fp32 --attn-dtype bf16 --ffn-dtype bf16 --conv-dtype bf16 --patch-emb-dtype fp32 --train-rollout-depth 3 --train-rollout-reduce sum --rep-loss-weight 0.1 --sigreg-latent-scale inv_sqrt_d --mup-base-d-model 64 --mup-base-num-layers 3 --mup-base-num-encoder-layers 3 --mup-init-output 0 --mup-init-input 0.3 --latent-sphere --crossfade-ratio 0.1 --crossfade-parents all --lr-cosine-steps 166000 --gift-pretrain-root corpus --gift-pretrain-index index.json.gz
+
+Device: cpu | Params: 15,461,771
+Data: MIX 80% HF + 10% synth (composite) + 10% crossfade + 0 triplet(s)=0 rows, hf_bs=102, synth_bs=13, cross_bs=13, total_bs=128
+Data: the real rows are Salesforce/GiftEvalPretrain (#419), uni2ts sampling, 1,024-value windows, left zero padding, frequency vocabulary v2, stream seed [20260520, 0]
+Data: each crossfade row blends 2 rows of the real rows and the composite rows (#489), synthetic seed [20270520, 0]
+
+[      1] loss=95.6638  ema_loss=95.6638  gap=-0.2144  ema_gap=-0.2144  mixup=0/1  0.0 sps  ETA 0.2h
+[      2] loss=95.2586  ema_loss=95.6598  gap=-0.2191  ema_gap=-0.2145  mixup=0/1  0.0 sps  ETA 0.1h
+[      3] loss=94.6351  ema_loss=95.6495  gap=-0.2165  ema_gap=-0.2145  mixup=0/1  0.0 sps  ETA 0.0h
+
+the losses CSV (the unweighted terms):
+  step 1: loss 95.6638412475586, l_rep 13.072854042053223, l_align 1.131210446357727, sigreg_e 12.976627349853516, sigreg_h 16.065927505493164, mixup 0
+  step 2: loss 95.25856018066406, l_rep 13.170084953308105, l_align 1.1370489597320557, sigreg_e 12.64447021484375, sigreg_h 16.288211822509766, mixup 0
+  step 3: loss 94.63507843017578, l_rep 13.094557762145996, l_align 1.1231247186660767, sigreg_e 12.761519432067871, sigreg_h 15.939523696899414, mixup 0
+
+lines with nan or Traceback in the log: 0
+g166b_w320e6f6_timestral_mix: rc 0, 1061 s, log g166b_w320e6f6_timestral_mix/train.log
+  g166b_w320e6f6_timestral_mix: step 3, loss 94.63507843017578, l_rep 13.094557762145996, l_align 1.1231247186660767, sigreg_e 12.761519432067871, sigreg_h 15.939523696899414
+rows: 1 of 1 ran; failed: []
+exit 0

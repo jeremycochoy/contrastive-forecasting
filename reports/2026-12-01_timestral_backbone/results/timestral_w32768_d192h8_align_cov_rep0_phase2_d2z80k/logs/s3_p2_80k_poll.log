@@ -1,0 +1,3 @@
+2026-12-16T00:10:25Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_80k.pth: in S3, ETag 72ec0548c15dbc963e8f611d86a94785 = the box file
+2026-12-16T00:10:42Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_80k_optimizer.pth: in S3, ETag d1e4dee3034b9e4da106b72196f3bad4 = the box file
+2026-12-16T00:10:42Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_80k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/ckpt/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_75k_optimizer.pth']

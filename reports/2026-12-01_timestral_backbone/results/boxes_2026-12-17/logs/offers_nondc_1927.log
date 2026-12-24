@@ -1,0 +1,21 @@
+2026-12-17T19:27:21Z 38 2-GPU 5090/PRO 6000 offers; 0 pass
+ price                28705776  m48296  datacenter     RTX PRO 6000 S   Texas, US          3.905 USD/h dl 0.0027 down 16914 rel 0.999 ip 154.59.156.34
+ dl price,down        52015839  m55053  NOT datacenter RTX 5090         Belgium, BE        1.553 USD/h dl 0.0391 down   830 rel 0.998 ip 213.224.31.105
+ down,rel             62356422  m153056 NOT datacenter RTX 5090         Shanghai, CN       1.662 USD/h dl 0.0026 down   582 rel 0.987 ip 218.78.178.54
+ price,dl price       65224938  m31526  NOT datacenter RTX 5090         Australia, AU      1.829 USD/h dl 0.0195 down  2355 rel 0.998 ip 74.215.176.125
+ price,dl price       65801958  m77325  datacenter     RTX 5090         Hungary, HU        2.628 USD/h dl 0.0391 down  7280 rel 0.998 ip 188.36.196.73
+ price,dl price       66302793  m30024  datacenter     RTX 5090         Hungary, HU        2.697 USD/h dl 0.0391 down  7106 rel 0.995 ip 81.183.231.113
+ price,dl price       59610558  m36130  datacenter     RTX PRO 6000 Max-Q Maryland, US       4.548 USD/h dl 0.0326 down  1772 rel 0.997 ip 108.39.26.2
+ price,dl price       30989535  m54830  datacenter     RTX PRO 6000 Max-Q Czechia, CZ        4.831 USD/h dl 0.0378 down  8754 rel 0.999 ip 93.91.156.102
+ price,dl price       57876706  m155323 datacenter     RTX PRO 6000 Max-Q Czechia, CZ        4.941 USD/h dl 0.0378 down  9141 rel 0.997 ip 93.91.156.110
+ price,dl price       44623525  m143946 datacenter     RTX PRO 6000 S   Czechia, CZ        5.852 USD/h dl 0.0326 down  8858 rel 0.999 ip 93.91.156.99
+ price,dl price       49566522  m56846  datacenter     RTX PRO 6000 Max-Q Czechia, CZ        6.007 USD/h dl 0.0365 down  8938 rel 0.998 ip 93.91.156.103
+ price,dl price       59167735  m156466 datacenter     RTX PRO 6000 Max-Q Czechia, CZ        14.141 USD/h dl 0.0378 down  8029 rel 0.996 ip 195.146.103.54
+ dl price,down,rel    63727816  m159402 NOT datacenter RTX 5090         Texas, US          1.795 USD/h dl 0.0156 down   753 rel 0.989 ip 162.43.172.181
+ price,dl price,rel   58153476  m146291 NOT datacenter RTX 5090         Missouri, US       1.972 USD/h dl 0.0391 down  1891 rel 0.993 ip 164.152.206.133
+ price,dl price,rel   48229490  m136795 NOT datacenter RTX 5090         North Carolina, US 2.013 USD/h dl 0.0124 down  3248 rel 0.991 ip 108.255.76.60
+ price,dl price,rel   62531079  m150099 NOT datacenter RTX 5090         Denmark, DK        2.041 USD/h dl 0.0326 down  4536 rel 0.994 ip 62.107.25.204
+ price,dl price,rel   64614795  m152598 NOT datacenter RTX 5090         Denmark, DK        2.041 USD/h dl 0.0326 down  4189 rel 0.989 ip 62.107.25.204
+ price,dl price,rel   61812272  m150101 NOT datacenter RTX 5090         Denmark, DK        2.068 USD/h dl 0.0326 down  4438 rel 0.989 ip 62.107.25.204
+ price,dl price,rel   61069691  m155112 NOT datacenter RTX 5090         Estonia, EE        2.077 USD/h dl 0.0391 down  3413 rel 0.987 ip 84.50.156.90
+ price,dl price,rel   61101958  m150490 NOT datacenter RTX 5090         Denmark, DK        2.095 USD/h dl 0.0326 down  4508 rel 0.991 ip 62.107.25.204

@@ -1,0 +1,4 @@
+ PASS             33241939  m58325  4x RTX 5070 Ti        16G Vietnam, VN      0.800+disk 0.438=1.238/h dl 0.0026 down  7710 disk  1340 cpu 32.0 ram   94 rel 0.996 days 279 ver verified cuda 13.2
+ PASS             62915396  m44329  4x RTX 5080           16G Czechia, CZ      1.493+disk 0.219=1.713/h dl 0.0026 down  4358 disk  1940 cpu 21.3 ram  126 rel 0.995 days 7734 ver verified cuda 13.2
+ PASS             63972554  m140938 4x RTX 3090           24G Oregon, US       1.600+disk 0.723=2.323/h dl 0.0026 down  2244 disk  4077 cpu 128.0 ram  252 rel 0.993 days 18 ver verified cuda 13.2
+ PASS             65021886  m149833 4x RTX 5090           32G British Columbia 3.093+disk 0.329=3.422/h dl 0.0027 down  1581 disk  2850 cpu 48.0 ram  252 rel 0.998 days 5 ver verified cuda 13.2

@@ -1,0 +1,13 @@
+# grad_check.py, 300 steps on elisa GPU 1, 2026-12-10 UTC: code 37127068 (before the fix), then 8b6a790b (the fix)
+# CUDA_VISIBLE_DEVICES=1 python3 reports/2026-12-01_timestral_backbone/scripts/covariates/grad_check.py <code folder> 300
+== code 37127068
+300 steps: largest gradient of forecast_query 2.030e+15
+AdamW states not finite: none of 117
+largest exp_avg_sq: forecast_query 1.962e+26, the other states 2.920e+00
+peak GPU memory of the tensors: 802 MiB
+== code 8b6a790b
+300 steps: largest gradient of forecast_query 5.732e+02
+AdamW states not finite: none of 117
+largest exp_avg_sq: forecast_query 1.316e+04, the other states 3.010e+00
+peak GPU memory of the tensors: 802 MiB
+

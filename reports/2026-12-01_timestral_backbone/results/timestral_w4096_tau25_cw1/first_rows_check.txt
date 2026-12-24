@@ -1,0 +1,12 @@
+timestral_w4096_tau25_cw1, the first 486 logged steps (code 731e47d3)
+columns: step, loss, hf_rows_consumed, synth_rows_consumed, mixup_applied, ema_tau, l_joint, cos_forecast, cos_latent, gap_forecast, gap_latent, sigreg_e, sigreg_h
+largest |loss - (l_joint + 0.025 x sigreg_e + 0.25 x sigreg_h)| over these steps: 1.91e-06
+non-finite values in the 4 new columns: 0
+cos_forecast  min -0.049156, max 0.602098, step 1 -0.0487846, last 0.580933
+cos_latent    min 0.570393, max 0.999989, step 1 0.999989, last 0.603473
+gap_forecast  min 0.078342, max 0.187909, step 1 0.187857, last 0.0823957
+gap_latent    min 0.000002, max 0.084596, step 1 2.33847e-06, last 0.0783758
+step 1, the same seed and data as timestral_w4096_tau03_cw1 (tau 0.3): the SIGReg terms come before any update
+  sigreg_e  tau 2.5: 60.97401428222656, tau 0.3: 60.97401428222656
+  sigreg_h  tau 2.5: 8.36941146850586, tau 0.3: 8.36941146850586
+  l_joint   tau 2.5: 15.386483192443848, tau 0.3: 14.120271682739258

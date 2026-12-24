@@ -1,0 +1,1162 @@
+2026-12-05T22:22:18Z start: timestral_w4096_tau25_cw20 from cf-513e (64029082), stops 10 25 50 75 100 125 150 166, S3 args --card cf-513 --keep-optimizer 75,100,125,150,166 --every-save --folder checkpoints --heads, a poll each 600 s, stop file /home/jupyter/cf_runs/cf-513/logs/stop_pull_timestral_w4096_tau25_cw20
+/home/jupyter/cf_runs/cf-513/tools_sigrege01/pull_box.sh: line 47: /home/jupyter/cf_runs/cf-513/timestral_w4096_tau25_cw20/s3_box_record.tsv: No such file or directory
+2026-12-05T22:22:39Z poll: 0 scores, 0 heads on elisa, 0 S3 objects
+2026-12-05T22:32:55Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_0k.pth: in S3, ETag 2195006ebead1eed085f13dbab1da84f = the box file
+2026-12-05T22:33:08Z poll: 0 scores, 0 heads on elisa, 1 S3 objects
+2026-12-05T22:43:24Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_1k.pth: in S3, ETag 29f50fe90992d9a71a488df67538d78f = the box file
+2026-12-05T22:43:37Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-05T22:53:56Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-05T23:04:14Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-05T23:14:45Z poll: 0 scores, 0 heads on elisa, 2 S3 objects
+2026-12-05T23:25:04Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_5k.pth: in S3, ETag 4f34e2420d8e5c34de0130dadf93af6e = the box file
+2026-12-05T23:25:16Z poll: 0 scores, 0 heads on elisa, 3 S3 objects
+2026-12-05T23:35:35Z poll: 0 scores, 0 heads on elisa, 3 S3 objects
+2026-12-05T23:46:01Z poll: 0 scores, 0 heads on elisa, 3 S3 objects
+2026-12-05T23:56:24Z poll: 0 scores, 0 heads on elisa, 3 S3 objects
+2026-12-06T00:06:45Z poll: 0 scores, 0 heads on elisa, 3 S3 objects
+2026-12-06T00:17:06Z poll: 0 scores, 0 heads on elisa, 3 S3 objects
+2026-12-06T00:27:28Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_10k.pth: in S3, ETag 21fa49b897f50a1f197c5e51bda01034 = the box file
+2026-12-06T00:27:49Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_10k_optimizer.pth: in S3, ETag 3c1040d896b5283751fe0e6c9eddc781 = the box file
+2026-12-06T00:28:03Z poll: 0 scores, 0 heads on elisa, 5 S3 objects
+2026-12-06T00:38:24Z poll: 0 scores, 0 heads on elisa, 5 S3 objects
+2026-12-06T00:48:46Z poll: 0 scores, 0 heads on elisa, 5 S3 objects
+2026-12-06T00:59:07Z poll: 0 scores, 0 heads on elisa, 5 S3 objects
+2026-12-06T01:09:29Z poll: 0 scores, 0 heads on elisa, 5 S3 objects
+2026-12-06T01:19:48Z poll: 0 scores, 0 heads on elisa, 5 S3 objects
+2026-12-06T01:30:05Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_15k.pth: in S3, ETag cccaf7b2cae2022e5c260f5907854392 = the box file
+2026-12-06T01:30:21Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-06T01:40:45Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-06T01:51:06Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-06T02:01:53Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-06T02:12:15Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-06T02:22:35Z poll: 0 scores, 0 heads on elisa, 6 S3 objects
+2026-12-06T02:32:53Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_20k.pth: in S3, ETag cbe0ba7247af5b3d9249da976d98eb8d = the box file
+2026-12-06T02:33:02Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_10k_resblock_final.pth: in S3, ETag bfeeb285f2600d253a3e757f7c84be03 = the box file
+2026-12-06T02:33:16Z poll: 0 scores, 1 heads on elisa, 8 S3 objects
+2026-12-06T02:43:34Z poll: 2 scores, 1 heads on elisa, 8 S3 objects
+2026-12-06T02:53:51Z poll: 2 scores, 1 heads on elisa, 8 S3 objects
+2026-12-06T03:04:10Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_25k.pth: in S3, ETag f1aac9516c33d673ac0b651b2ac501b8 = the box file
+2026-12-06T03:04:24Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_25k_optimizer.pth: in S3, ETag 1ec6f532a219aaef4967125411437630 = the box file
+2026-12-06T03:04:26Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_25k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20/ckpt/timestral_w4096_tau25_cw20_10k_optimizer.pth']
+2026-12-06T03:04:38Z poll: 2 scores, 1 heads on elisa, 10 S3 objects
+2026-12-06T03:15:01Z poll: 2 scores, 1 heads on elisa, 10 S3 objects
+2026-12-06T03:25:21Z poll: 2 scores, 1 heads on elisa, 10 S3 objects
+2026-12-06T03:35:42Z poll: 2 scores, 1 heads on elisa, 10 S3 objects
+2026-12-06T03:46:05Z poll: 2 scores, 1 heads on elisa, 10 S3 objects
+2026-12-06T03:56:26Z poll: 2 scores, 1 heads on elisa, 10 S3 objects
+2026-12-06T04:06:41Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_30k.pth: in S3, ETag 926c807e2a9cdc1842c1c05bebf8abd8 = the box file
+2026-12-06T04:06:55Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-06T04:17:18Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-06T04:27:38Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-06T04:38:00Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-06T04:48:24Z poll: 2 scores, 1 heads on elisa, 11 S3 objects
+2026-12-06T04:58:40Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_25k_resblock_final.pth: in S3, ETag 56bcef030531149d70972011d45340c0 = the box file
+2026-12-06T04:58:54Z poll: 2 scores, 2 heads on elisa, 12 S3 objects
+2026-12-06T05:09:09Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_35k.pth: in S3, ETag 5e1912efb237c8d6b98a9ab587436d24 = the box file
+2026-12-06T05:09:25Z poll: 3 scores, 2 heads on elisa, 13 S3 objects
+2026-12-06T05:19:44Z poll: 4 scores, 2 heads on elisa, 13 S3 objects
+2026-12-06T05:30:02Z poll: 4 scores, 2 heads on elisa, 13 S3 objects
+2026-12-06T05:40:17Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_40k.pth: in S3, ETag f2793ea14705033ffd5ba23d658dd73f = the box file
+2026-12-06T05:40:30Z poll: 4 scores, 2 heads on elisa, 14 S3 objects
+2026-12-06T05:50:49Z poll: 4 scores, 2 heads on elisa, 14 S3 objects
+2026-12-06T06:01:07Z poll: 4 scores, 2 heads on elisa, 14 S3 objects
+2026-12-06T06:11:23Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_45k.pth: in S3, ETag e71a5a107a3416126b08602c8e2c5095 = the box file
+2026-12-06T06:11:35Z poll: 4 scores, 2 heads on elisa, 15 S3 objects
+2026-12-06T06:21:54Z poll: 4 scores, 2 heads on elisa, 15 S3 objects
+2026-12-06T06:32:13Z poll: 4 scores, 2 heads on elisa, 15 S3 objects
+2026-12-06T06:42:36Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_50k.pth: in S3, ETag 7819b5959f1add2fb2374eb9ddeaf432 = the box file
+2026-12-06T06:42:47Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_50k_optimizer.pth: in S3, ETag bfe35f20498a268a14dd4e6c44cb16af = the box file
+2026-12-06T06:42:51Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_50k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20/ckpt/timestral_w4096_tau25_cw20_25k_optimizer.pth']
+2026-12-06T06:43:03Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+2026-12-06T06:53:24Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+2026-12-06T07:03:43Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T07:13:44Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T07:13:44Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T07:13:44Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T07:13:45Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T07:13:45Z pull of heads failed (rc 255)
+2026-12-06T07:13:45Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T07:23:45Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T07:23:45Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T07:23:46Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T07:23:46Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T07:23:46Z pull of heads failed (rc 255)
+2026-12-06T07:23:46Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T07:33:46Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T07:33:47Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T07:33:47Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T07:33:47Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T07:33:47Z pull of heads failed (rc 255)
+2026-12-06T07:33:47Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T07:43:47Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T07:43:48Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T07:43:48Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T07:43:48Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T07:43:48Z pull of heads failed (rc 255)
+2026-12-06T07:43:48Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T07:53:49Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T07:53:49Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T07:53:49Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T07:53:49Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T07:53:50Z pull of heads failed (rc 255)
+2026-12-06T07:53:50Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:03:50Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:03:50Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:03:51Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:03:51Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:03:51Z pull of heads failed (rc 255)
+2026-12-06T08:03:51Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:13:51Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:13:52Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:13:52Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:13:52Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:13:52Z pull of heads failed (rc 255)
+2026-12-06T08:13:52Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:23:52Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:23:53Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:23:53Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:23:53Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:23:53Z pull of heads failed (rc 255)
+2026-12-06T08:23:53Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:33:53Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:33:54Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:33:54Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:33:54Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:33:55Z pull of heads failed (rc 255)
+2026-12-06T08:33:55Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:43:55Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:43:55Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:43:55Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:43:56Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:43:56Z pull of heads failed (rc 255)
+2026-12-06T08:43:56Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:53:57Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:53:58Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:53:58Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:53:58Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T08:53:58Z pull of heads failed (rc 255)
+2026-12-06T08:53:58Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:03:58Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:03:59Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:03:59Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:03:59Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:03:59Z pull of heads failed (rc 255)
+2026-12-06T09:03:59Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:13:59Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:14:00Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:14:00Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:14:00Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:14:00Z pull of heads failed (rc 255)
+2026-12-06T09:14:00Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:24:01Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:24:01Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:24:01Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:24:01Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:24:02Z pull of heads failed (rc 255)
+2026-12-06T09:24:02Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:34:02Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:34:02Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:34:03Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:34:03Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:34:03Z pull of heads failed (rc 255)
+2026-12-06T09:34:03Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:44:03Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:44:04Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:44:04Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:44:04Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:44:04Z pull of heads failed (rc 255)
+2026-12-06T09:44:04Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:54:04Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:54:05Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:54:05Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:54:05Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T09:54:05Z pull of heads failed (rc 255)
+2026-12-06T09:54:05Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:04:05Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:04:07Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:04:07Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:04:08Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:04:10Z pull of heads failed (rc 255)
+2026-12-06T10:04:10Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:14:10Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:14:10Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:14:11Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:14:11Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:14:11Z pull of heads failed (rc 255)
+2026-12-06T10:14:11Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:24:11Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:24:12Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:24:12Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:24:12Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:24:12Z pull of heads failed (rc 255)
+2026-12-06T10:24:12Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:34:12Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:34:13Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:34:13Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:34:13Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:34:13Z pull of heads failed (rc 255)
+2026-12-06T10:34:13Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:44:13Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:44:14Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:44:14Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:44:14Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:44:14Z pull of heads failed (rc 255)
+2026-12-06T10:44:15Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:54:15Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:54:15Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:54:15Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:54:16Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T10:54:16Z pull of heads failed (rc 255)
+2026-12-06T10:54:16Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:04:16Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:04:17Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:04:17Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:04:17Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:04:17Z pull of heads failed (rc 255)
+2026-12-06T11:04:17Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:14:17Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:14:18Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:14:18Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:14:18Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:14:18Z pull of heads failed (rc 255)
+2026-12-06T11:14:18Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:24:18Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:24:19Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:24:19Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:24:19Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:24:19Z pull of heads failed (rc 255)
+2026-12-06T11:24:19Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:34:20Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:34:20Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:34:20Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:34:21Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:34:21Z pull of heads failed (rc 255)
+2026-12-06T11:34:21Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:44:21Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:44:22Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:44:22Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:44:22Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:44:22Z pull of heads failed (rc 255)
+2026-12-06T11:44:22Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:54:22Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:54:23Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:54:23Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:54:23Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T11:54:23Z pull of heads failed (rc 255)
+2026-12-06T11:54:23Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:04:24Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:04:24Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:04:24Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:04:24Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:04:25Z pull of heads failed (rc 255)
+2026-12-06T12:04:25Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:14:25Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:14:25Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:14:26Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:14:26Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:14:26Z pull of heads failed (rc 255)
+2026-12-06T12:14:26Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:24:26Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:24:27Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:24:27Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:24:27Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:24:27Z pull of heads failed (rc 255)
+2026-12-06T12:24:27Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:34:27Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:34:28Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:34:28Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:34:28Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:34:28Z pull of heads failed (rc 255)
+2026-12-06T12:34:28Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:44:29Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:44:29Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:44:29Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:44:30Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:44:30Z pull of heads failed (rc 255)
+2026-12-06T12:44:30Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:54:30Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:54:31Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:54:31Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:54:31Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T12:54:31Z pull of heads failed (rc 255)
+2026-12-06T12:54:31Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:04:31Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:04:32Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:04:32Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:04:32Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:04:32Z pull of heads failed (rc 255)
+2026-12-06T13:04:32Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:14:32Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:14:33Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:14:33Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:14:33Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:14:34Z pull of heads failed (rc 255)
+2026-12-06T13:14:34Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:24:34Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:24:34Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:24:35Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:24:35Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:24:35Z pull of heads failed (rc 255)
+2026-12-06T13:24:35Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:34:35Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:34:36Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:34:36Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:34:36Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:34:36Z pull of heads failed (rc 255)
+2026-12-06T13:34:36Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:44:36Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:44:37Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:44:37Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:44:37Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:44:37Z pull of heads failed (rc 255)
+2026-12-06T13:44:37Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:54:37Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:54:38Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:54:38Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:54:38Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T13:54:38Z pull of heads failed (rc 255)
+2026-12-06T13:54:38Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T14:04:39Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T14:04:39Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T14:04:39Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T14:04:40Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T14:04:40Z pull of heads failed (rc 255)
+2026-12-06T14:04:40Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T14:14:40Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T14:14:41Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T14:14:41Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T14:14:41Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T14:14:41Z pull of heads failed (rc 255)
+2026-12-06T14:14:41Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T14:24:41Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T14:24:42Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T14:24:42Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T14:24:42Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T14:24:42Z pull of heads failed (rc 255)
+2026-12-06T14:24:42Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T14:34:42Z pull of checkpoints failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T14:34:43Z pull of logs failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T14:34:43Z pull of results failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T14:34:43Z pull of eval failed (rc 255)
+ssh: connect to host 76.100.228.184 port 25099: Connection refused
+rsync: connection unexpectedly closed (0 bytes received so far) [Receiver]
+rsync error: unexplained error (code 255) at io.c(262) [Receiver=3.2.8]
+2026-12-06T14:34:43Z pull of heads failed (rc 255)
+2026-12-06T14:34:43Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+2026-12-06T14:38:41Z puller 1852866 of timestral_w4096_tau25_cw20 (cf-513e, root@76.100.228.184) stopped: the run moves to cf-513f
+2026-12-06T14:38:58Z start: timestral_w4096_tau25_cw20 from cf-513f (64413922), stops 50 75 100 125 150 166, S3 args --card cf-513 --keep-optimizer 75,100,125,150,166 --every-save --folder checkpoints --heads, a poll each 600 s, stop file /home/jupyter/cf_runs/cf-513/logs/stop_pull_timestral_w4096_tau25_cw20_cf-513f
+2026-12-06T14:39:06Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+2026-12-06T14:49:15Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+2026-12-06T14:59:25Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+2026-12-06T15:09:37Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+2026-12-06T15:19:48Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+2026-12-06T15:29:57Z poll: 4 scores, 2 heads on elisa, 17 S3 objects
+2026-12-06T15:40:15Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_55k.pth: in S3, ETag 18cccfcd6f2a3b82081f57cd9fdbdc54 = the box file
+2026-12-06T15:40:21Z poll: 4 scores, 2 heads on elisa, 18 S3 objects
+2026-12-06T15:46:25Z puller 332178 of timestral_w4096_tau25_cw20 stopped in its sleep: a new puller copies the optimizer file of each 5k save (the order of the user: resume from the freshest checkpoint)
+2026-12-06T15:46:25Z start: timestral_w4096_tau25_cw20 from cf-513f (64413922), stops 5 10 15 20 25 30 35 40 45 50 55 60 65 70 75 80 85 90 95 100 105 110 115 120 125 130 135 140 145 150 155 160 165 166, S3 args --card cf-513 --keep-optimizer 50,75,100,125,150,166 --every-save --folder checkpoints --heads, a poll each 600 s, stop file /home/jupyter/cf_runs/cf-513/logs/stop_pull_timestral_w4096_tau25_cw20_cf-513f
+2026-12-06T15:46:47Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_55k_optimizer.pth: in S3, ETag d8e21635f2ef8c2bda5429551c8d3993 = the box file
+2026-12-06T15:46:54Z poll: 4 scores, 2 heads on elisa, 19 S3 objects
+2026-12-06T15:57:04Z poll: 4 scores, 2 heads on elisa, 19 S3 objects
+2026-12-06T16:07:14Z poll: 4 scores, 2 heads on elisa, 19 S3 objects
+2026-12-06T16:17:24Z poll: 4 scores, 2 heads on elisa, 19 S3 objects
+2026-12-06T16:27:34Z poll: 4 scores, 2 heads on elisa, 19 S3 objects
+2026-12-06T16:37:53Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_60k.pth: in S3, ETag b54bb617cac758ac8fdb195340d3379f = the box file
+2026-12-06T16:38:14Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_60k_optimizer.pth: in S3, ETag 430e654a698485c409bccc06434f15cf = the box file
+2026-12-06T16:38:15Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_60k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20/ckpt/timestral_w4096_tau25_cw20_r2_55k_optimizer.pth']
+2026-12-06T16:38:20Z poll: 4 scores, 2 heads on elisa, 21 S3 objects
+2026-12-06T16:48:31Z poll: 4 scores, 2 heads on elisa, 21 S3 objects
+2026-12-06T16:58:41Z poll: 4 scores, 2 heads on elisa, 21 S3 objects
+2026-12-06T17:08:50Z poll: 4 scores, 2 heads on elisa, 21 S3 objects
+2026-12-06T17:19:02Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_50k_resblock_final.pth: in S3, ETag 775ec5dbfe8b2e7b2b34232ab38f6746 = the box file
+2026-12-06T17:19:15Z poll: 4 scores, 3 heads on elisa, 22 S3 objects
+2026-12-06T17:29:33Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_65k.pth: in S3, ETag c4eafc5ed947e746a1ecbbe0800a93d7 = the box file
+2026-12-06T17:29:50Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_65k_optimizer.pth: in S3, ETag 0bc32adcf9575c161e7894f72841cc9a = the box file
+2026-12-06T17:29:51Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_65k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20/ckpt/timestral_w4096_tau25_cw20_r2_60k_optimizer.pth']
+2026-12-06T17:29:57Z poll: 5 scores, 3 heads on elisa, 24 S3 objects
+2026-12-06T17:40:06Z poll: 6 scores, 3 heads on elisa, 24 S3 objects
+2026-12-06T17:50:20Z poll: 6 scores, 3 heads on elisa, 24 S3 objects
+2026-12-06T18:00:39Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_70k.pth: in S3, ETag 04b5e1b0ee8b9998c2d6c5908a5bb1e1 = the box file
+2026-12-06T18:00:55Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_70k_optimizer.pth: in S3, ETag 59555d0946810ed56947b3952eca5a21 = the box file
+2026-12-06T18:00:57Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_70k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20/ckpt/timestral_w4096_tau25_cw20_r2_65k_optimizer.pth']
+2026-12-06T18:01:01Z poll: 6 scores, 3 heads on elisa, 26 S3 objects
+2026-12-06T18:11:12Z poll: 6 scores, 3 heads on elisa, 26 S3 objects
+2026-12-06T18:21:21Z poll: 6 scores, 3 heads on elisa, 26 S3 objects
+2026-12-06T18:31:38Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_75k.pth: in S3, ETag 3efb20ece36eeb025981e2e80e03fa2d = the box file
+2026-12-06T18:31:55Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_75k_optimizer.pth: in S3, ETag 2edc001d4da297c7057c489c85c7dee3 = the box file
+2026-12-06T18:31:57Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_75k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20/ckpt/timestral_w4096_tau25_cw20_r2_70k_optimizer.pth']
+2026-12-06T18:32:01Z poll: 6 scores, 3 heads on elisa, 28 S3 objects
+2026-12-06T18:42:12Z poll: 6 scores, 3 heads on elisa, 28 S3 objects
+2026-12-06T18:52:22Z poll: 6 scores, 3 heads on elisa, 28 S3 objects
+2026-12-06T19:02:33Z poll: 6 scores, 3 heads on elisa, 28 S3 objects
+2026-12-06T19:12:42Z poll: 6 scores, 3 heads on elisa, 28 S3 objects
+2026-12-06T19:23:00Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_80k.pth: in S3, ETag 58384e1fd7fefee99daed1c71cd59327 = the box file
+2026-12-06T19:23:20Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_80k_optimizer.pth: in S3, ETag a53061940862fa00abd5e947ae4c4e96 = the box file
+2026-12-06T19:23:28Z poll: 6 scores, 3 heads on elisa, 30 S3 objects
+2026-12-06T19:33:37Z poll: 6 scores, 3 heads on elisa, 30 S3 objects
+2026-12-06T19:43:48Z poll: 6 scores, 3 heads on elisa, 30 S3 objects
+2026-12-06T19:53:59Z poll: 6 scores, 3 heads on elisa, 30 S3 objects
+2026-12-06T20:04:10Z poll: 6 scores, 3 heads on elisa, 30 S3 objects
+2026-12-06T20:14:20Z poll: 6 scores, 3 heads on elisa, 30 S3 objects
+2026-12-06T20:24:38Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_85k.pth: in S3, ETag f1b150fdf57a4f06de23e7606a21318c = the box file
+2026-12-06T20:24:56Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_85k_optimizer.pth: in S3, ETag 8c38e14921b99645c039f6dabb829c40 = the box file
+2026-12-06T20:24:58Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_85k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20/ckpt/timestral_w4096_tau25_cw20_r2_80k_optimizer.pth']
+2026-12-06T20:25:03Z poll: 6 scores, 3 heads on elisa, 32 S3 objects
+2026-12-06T20:35:14Z poll: 6 scores, 3 heads on elisa, 32 S3 objects
+2026-12-06T20:45:25Z poll: 6 scores, 3 heads on elisa, 32 S3 objects
+2026-12-06T20:55:36Z poll: 6 scores, 3 heads on elisa, 32 S3 objects
+2026-12-06T21:05:48Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_75k_resblock_final.pth: in S3, ETag 3995dbfc28409de6924d0975b5488e35 = the box file
+2026-12-06T21:05:57Z poll: 6 scores, 4 heads on elisa, 33 S3 objects
+2026-12-06T21:16:21Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_90k.pth: in S3, ETag ab2d82baa0456a198b23ceefaa5ca46b = the box file
+2026-12-06T21:16:41Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_90k_optimizer.pth: in S3, ETag 9e3a91c80564b8891388503462a371db = the box file
+2026-12-06T21:16:42Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_90k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20/ckpt/timestral_w4096_tau25_cw20_r2_85k_optimizer.pth']
+2026-12-06T21:16:50Z poll: 7 scores, 4 heads on elisa, 35 S3 objects
+2026-12-06T21:26:58Z poll: 8 scores, 4 heads on elisa, 35 S3 objects
+2026-12-06T21:37:08Z poll: 8 scores, 4 heads on elisa, 35 S3 objects
+2026-12-06T21:47:25Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_95k.pth: in S3, ETag 7f38f390b56841f37ced2ac035da332d = the box file
+2026-12-06T21:47:42Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_95k_optimizer.pth: in S3, ETag 13251775f0273e685c1807d7b0d05d9b = the box file
+2026-12-06T21:47:44Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_95k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20/ckpt/timestral_w4096_tau25_cw20_r2_90k_optimizer.pth']
+2026-12-06T21:47:48Z poll: 8 scores, 4 heads on elisa, 37 S3 objects
+2026-12-06T21:57:58Z poll: 8 scores, 4 heads on elisa, 37 S3 objects
+2026-12-06T22:08:07Z poll: 8 scores, 4 heads on elisa, 37 S3 objects
+2026-12-06T22:18:16Z poll: 8 scores, 4 heads on elisa, 37 S3 objects
+2026-12-06T22:28:39Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_100k.pth: in S3, ETag e141659f07728d8249d8b4abaa3a7e56 = the box file
+2026-12-06T22:28:57Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_100k_optimizer.pth: in S3, ETag 16adaac63fe9e43fc291614134f6db60 = the box file
+2026-12-06T22:28:58Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_100k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20/ckpt/timestral_w4096_tau25_cw20_r2_95k_optimizer.pth']
+2026-12-06T22:29:04Z poll: 8 scores, 4 heads on elisa, 39 S3 objects
+2026-12-06T22:39:16Z poll: 8 scores, 4 heads on elisa, 39 S3 objects
+2026-12-06T22:49:28Z poll: 8 scores, 4 heads on elisa, 39 S3 objects
+2026-12-06T22:59:39Z poll: 8 scores, 4 heads on elisa, 39 S3 objects
+2026-12-06T23:09:48Z poll: 8 scores, 4 heads on elisa, 39 S3 objects
+2026-12-06T23:20:40Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_105k.pth: in S3, ETag 96bc6f427ccb8c0e328ff924b9af3311 = the box file
+2026-12-06T23:20:59Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_105k_optimizer.pth: in S3, ETag 34993d53013f3ad75b91fd621f3420c1 = the box file
+2026-12-06T23:21:05Z poll: 8 scores, 4 heads on elisa, 41 S3 objects
+2026-12-06T23:31:14Z poll: 8 scores, 4 heads on elisa, 41 S3 objects
+2026-12-06T23:41:24Z poll: 8 scores, 4 heads on elisa, 41 S3 objects
+2026-12-06T23:51:34Z poll: 8 scores, 4 heads on elisa, 41 S3 objects
+2026-12-07T00:01:44Z poll: 8 scores, 4 heads on elisa, 41 S3 objects
+2026-12-07T00:12:03Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_110k.pth: in S3, ETag 49e06d7c85d49320ef3c5e8e914eb208 = the box file
+2026-12-07T00:12:25Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_110k_optimizer.pth: in S3, ETag f10ae4542413221f1326887356db7f3c = the box file
+2026-12-07T00:12:27Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_110k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20/ckpt/timestral_w4096_tau25_cw20_r2_105k_optimizer.pth']
+2026-12-07T00:12:32Z poll: 8 scores, 4 heads on elisa, 43 S3 objects
+2026-12-07T00:22:58Z poll: 8 scores, 4 heads on elisa, 43 S3 objects
+2026-12-07T00:33:09Z poll: 8 scores, 4 heads on elisa, 43 S3 objects
+2026-12-07T00:43:19Z poll: 8 scores, 4 heads on elisa, 43 S3 objects
+2026-12-07T00:53:34Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_100k_resblock_final.pth: in S3, ETag 911da6b720a56e35600e65f8c59378ec = the box file
+2026-12-07T00:53:43Z poll: 8 scores, 5 heads on elisa, 44 S3 objects
+2026-12-07T01:04:02Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_115k.pth: in S3, ETag 19b5fd2acb052be9c24fac03260767a5 = the box file
+2026-12-07T01:04:19Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_115k_optimizer.pth: in S3, ETag f11911dde77516a92d62a67cd1baae4a = the box file
+2026-12-07T01:04:20Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_115k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20/ckpt/timestral_w4096_tau25_cw20_r2_110k_optimizer.pth']
+2026-12-07T01:04:25Z poll: 9 scores, 5 heads on elisa, 46 S3 objects
+2026-12-07T01:14:35Z poll: 10 scores, 5 heads on elisa, 46 S3 objects
+2026-12-07T01:24:44Z poll: 10 scores, 5 heads on elisa, 46 S3 objects
+2026-12-07T01:35:04Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_120k.pth: in S3, ETag dffa17a5296dc80b869015063565b252 = the box file
+2026-12-07T01:35:24Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_120k_optimizer.pth: in S3, ETag ec2f624bcfc78d5df74646b0723114ca = the box file
+2026-12-07T01:35:27Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_120k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20/ckpt/timestral_w4096_tau25_cw20_r2_115k_optimizer.pth']
+2026-12-07T01:35:35Z poll: 10 scores, 5 heads on elisa, 48 S3 objects
+2026-12-07T01:45:44Z poll: 10 scores, 5 heads on elisa, 48 S3 objects
+2026-12-07T01:55:54Z poll: 10 scores, 5 heads on elisa, 48 S3 objects
+2026-12-07T02:06:03Z poll: 10 scores, 5 heads on elisa, 48 S3 objects
+2026-12-07T02:16:21Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_125k.pth: in S3, ETag b22d839a2120558aa65939790c175bc8 = the box file
+2026-12-07T02:16:39Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_125k_optimizer.pth: in S3, ETag 438446a8b608e5788654e00c95808c8d = the box file
+2026-12-07T02:16:41Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_125k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20/ckpt/timestral_w4096_tau25_cw20_r2_120k_optimizer.pth']
+2026-12-07T02:16:48Z poll: 10 scores, 5 heads on elisa, 50 S3 objects
+2026-12-07T02:26:59Z poll: 10 scores, 5 heads on elisa, 50 S3 objects
+2026-12-07T02:37:13Z poll: 10 scores, 5 heads on elisa, 50 S3 objects
+2026-12-07T02:47:22Z poll: 10 scores, 5 heads on elisa, 50 S3 objects
+2026-12-07T02:57:49Z poll: 10 scores, 5 heads on elisa, 50 S3 objects
+2026-12-07T03:08:16Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_130k.pth: in S3, ETag da5244d83741972965111a180064edb0 = the box file
+2026-12-07T03:08:45Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_130k_optimizer.pth: in S3, ETag 0df7653eb4479b8b63d8f0c13ec03b85 = the box file
+2026-12-07T03:08:53Z poll: 10 scores, 5 heads on elisa, 52 S3 objects
+2026-12-07T03:19:03Z poll: 10 scores, 5 heads on elisa, 52 S3 objects
+2026-12-07T03:29:15Z poll: 10 scores, 5 heads on elisa, 52 S3 objects
+2026-12-07T03:39:28Z poll: 10 scores, 5 heads on elisa, 52 S3 objects
+2026-12-07T03:49:38Z poll: 10 scores, 5 heads on elisa, 52 S3 objects
+2026-12-07T03:59:58Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_135k.pth: in S3, ETag deca29b8928e135dc2d64b68df3a6f2c = the box file
+2026-12-07T04:00:16Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_135k_optimizer.pth: in S3, ETag 98a41bd7333c6c197c18798f2359d24b = the box file
+2026-12-07T04:00:17Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_135k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20/ckpt/timestral_w4096_tau25_cw20_r2_130k_optimizer.pth']
+2026-12-07T04:00:23Z poll: 10 scores, 5 heads on elisa, 54 S3 objects
+2026-12-07T04:10:33Z poll: 10 scores, 5 heads on elisa, 54 S3 objects
+2026-12-07T04:20:43Z poll: 10 scores, 5 heads on elisa, 54 S3 objects
+2026-12-07T04:30:54Z poll: 10 scores, 5 heads on elisa, 54 S3 objects
+2026-12-07T04:41:05Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_125k_resblock_final.pth: in S3, ETag ffa3a2e66c2f275798c88f2effa753e1 = the box file
+2026-12-07T04:41:22Z poll: 10 scores, 6 heads on elisa, 55 S3 objects
+2026-12-07T04:51:39Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_140k.pth: in S3, ETag 6d8fadfb0edbb13ee72ab1d3dbe3068a = the box file
+2026-12-07T04:51:56Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_140k_optimizer.pth: in S3, ETag 0d937fc054c5198fd6602aedeca950f5 = the box file
+2026-12-07T04:51:57Z timestral_w4096_tau25_cw20: timestral_w4096_tau25_cw20_r2_140k_optimizer.pth: the newest pair in S3; deleted ['manual/cf_runs/cf-513/timestral_w4096_tau25_cw20/ckpt/timestral_w4096_tau25_cw20_r2_135k_optimizer.pth']
+2026-12-07T04:52:02Z poll: 11 scores, 6 heads on elisa, 57 S3 objects
+2026-12-07T05:02:12Z poll: 12 scores, 6 heads on elisa, 57 S3 objects
+2026-12-07T05:12:21Z poll: 12 scores, 6 heads on elisa, 57 S3 objects
+2026-12-07T05:22:36Z poll: 12 scores, 6 heads on elisa, 59 S3 objects

@@ -1,0 +1,57 @@
+# The tests on the run code 65d4c937 (worktree of run/cf-489-timestral-mix), CPU, OMP_NUM_THREADS=1, nice 19.
+
+## tests/test_489_composite_mix.py of the PR (with the tests of round 1), on the run code
+tests/test_489_composite_mix.py::test_the_slope_follows_the_window[1024-0.003] PASSED
+tests/test_489_composite_mix.py::test_the_slope_follows_the_window[8192-0.000375] PASSED
+tests/test_489_composite_mix.py::test_a_step_of_256_rows_holds_204_real_26_composite_and_26_crossfade_rows PASSED
+tests/test_489_composite_mix.py::test_each_batch_continues_the_draws_of_the_one_before PASSED
+tests/test_489_composite_mix.py::test_the_synthetic_rows_have_the_length_of_the_real_windows[512] PASSED
+tests/test_489_composite_mix.py::test_the_synthetic_rows_have_the_length_of_the_real_windows[1024] PASSED
+tests/test_489_composite_mix.py::test_the_synthetic_rows_have_the_length_of_the_real_windows[2048] PASSED
+tests/test_489_composite_mix.py::test_the_composite_flags_reach_the_generator PASSED
+tests/test_489_composite_mix.py::test_a_step_with_no_labels_gives_the_same_values PASSED
+tests/test_489_composite_mix.py::test_a_step_with_no_real_row_or_no_2_parents_is_refused[4-0.5-0.5] PASSED
+tests/test_489_composite_mix.py::test_a_step_with_no_real_row_or_no_2_parents_is_refused[2-0.0-0.5] PASSED
+tests/test_489_composite_mix.py::test_a_step_with_no_real_row_or_no_2_parents_is_refused[4-0.75-0.5] PASSED
+tests/test_489_composite_mix.py::test_a_step_with_no_real_row_or_no_2_parents_is_refused[8-0.1-1.5] PASSED
+tests/test_489_composite_mix.py::test_a_parent_of_a_crossfade_row_can_be_a_composite_row PASSED
+tests/test_489_composite_mix.py::test_with_no_composite_row_each_parent_is_a_real_row PASSED
+tests/test_489_composite_mix.py::test_a_crossfade_row_never_blends_a_crossfade_row PASSED
+tests/test_489_composite_mix.py::test_the_labels_are_those_of_the_stream_of_the_generator_and_0 PASSED
+tests/test_489_composite_mix.py::test_real_rows_with_a_source_id_take_the_labels_of_the_source PASSED
+tests/test_489_composite_mix.py::test_the_zero_padding_of_the_real_parents_stays_0 PASSED
+tests/test_489_composite_mix.py::test_a_blend_with_a_parent_of_0_is_0 PASSED
+tests/test_489_composite_mix.py::test_a_thread_makes_the_batches_ahead_of_the_trainer PASSED
+tests/test_489_composite_mix.py::test_a_second_pass_gives_the_batches_again PASSED
+tests/test_489_composite_mix.py::test_an_error_of_the_real_rows_raises_in_the_trainer[DyingRows] PASSED
+tests/test_489_composite_mix.py::test_an_error_of_the_real_rows_raises_in_the_trainer[DyingStream] PASSED
+tests/test_489_composite_mix.py::test_an_error_of_a_generator_raises_in_the_trainer[src.synthetic_composite-generate_composite_batch] PASSED
+tests/test_489_composite_mix.py::test_an_error_of_a_generator_raises_in_the_trainer[src.synthetic_crossfade-generate_crossfade_batch] PASSED
+tests/test_489_composite_mix.py::test_a_leg_at_another_position_draws_new_synthetic_rows PASSED
+tests/test_489_composite_mix.py::test_the_first_leg_draws_the_rows_of_the_seed_alone PASSED
+tests/test_489_composite_mix.py::test_the_forked_arma_path_does_not_change[False-0.0-0] PASSED
+tests/test_489_composite_mix.py::test_the_forked_arma_path_does_not_change[False-0.2-0] PASSED
+tests/test_489_composite_mix.py::test_the_forked_arma_path_does_not_change[False-0.0-2] PASSED
+tests/test_489_composite_mix.py::test_the_forked_arma_path_does_not_change[False-0.2-2] PASSED
+tests/test_489_composite_mix.py::test_the_forked_arma_path_does_not_change[True-0.0-0] PASSED
+tests/test_489_composite_mix.py::test_the_forked_arma_path_does_not_change[True-0.2-0] PASSED
+tests/test_489_composite_mix.py::test_the_forked_arma_path_does_not_change[True-0.0-2] PASSED
+tests/test_489_composite_mix.py::test_the_forked_arma_path_does_not_change[True-0.2-2] PASSED
+tests/test_489_composite_mix.py::test_the_composite_path_with_no_crossfade_does_not_change[0.25-1024] PASSED
+tests/test_489_composite_mix.py::test_the_composite_path_with_no_crossfade_does_not_change[1.0-2048] PASSED
+tests/test_489_composite_mix.py::test_a_composite_mix_with_no_synthetic_row_is_the_real_stream PASSED
+tests/test_489_composite_mix.py::test_the_trainer_trains_on_the_mix PASSED
+tests/test_489_composite_mix.py::test_a_resumed_leg_draws_from_the_seed_and_its_position PASSED
+tests/test_489_composite_mix.py::test_the_trainer_ends_with_an_error_when_the_stream_fails PASSED
+tests/test_489_composite_mix.py::test_the_older_paths_keep_their_fixed_seed PASSED
+tests/test_489_composite_mix.py::test_the_trainer_refuses_the_parents_all_out_of_the_mix[flags0] PASSED
+tests/test_489_composite_mix.py::test_the_trainer_refuses_the_parents_all_out_of_the_mix[flags1] PASSED
+tests/test_489_composite_mix.py::test_the_trainer_refuses_the_parents_all_out_of_the_mix[flags2] PASSED
+tests/test_489_composite_mix.py::test_the_trainer_refuses_the_parents_all_out_of_the_mix[flags3] PASSED
+tests/test_489_composite_mix.py::test_the_crossfade_rows_of_the_composite_rows_need_the_parents_all PASSED
+======================== 48 passed in 77.02s (0:01:17) =========================
+exit 0
+
+## the tests of the paths of the run code: test_489_composite_mix.py (as in 1797c11d), test_lr_decay_start_exponential.py, test_482_ablation_flags.py, test_synthetic_crossfade.py, test_synthetic_forked_arma.py, test_dataloader.py, test_414_lr_schedule_resume.py
+151 passed in 587.77s (0:09:47)
+exit 0

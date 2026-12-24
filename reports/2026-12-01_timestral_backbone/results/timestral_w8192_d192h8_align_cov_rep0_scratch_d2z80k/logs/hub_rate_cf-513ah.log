@@ -1,0 +1,6 @@
+2026-12-15T10:02:07Z hub rate (token): 16 parallel range reads of up to 64 MB: 896 MB of 896 MB in 15.3 s; network interfaces 58.9 MB/s (gate 80)
+2026-12-15T10:02:07Z hub rate: FAIL
+2026-12-15T10:03:01Z hub rate (token): 16 parallel range reads of up to 64 MB: 896 MB of 896 MB in 14.5 s; network interfaces 62.3 MB/s (gate 80)
+2026-12-15T10:03:01Z hub rate: FAIL
+2026-12-15T10:03:21Z hub rate (token): 16 parallel range reads of up to 64 MB: 896 MB of 896 MB in 3.5 s; network interfaces 259.6 MB/s (gate 80)
+2026-12-15T10:03:21Z hub rate: PASS

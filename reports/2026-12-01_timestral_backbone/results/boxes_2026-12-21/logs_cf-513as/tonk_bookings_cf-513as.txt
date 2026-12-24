@@ -1,0 +1,4 @@
+machine cf-513as: did:key:z6MkGG5azb57iKQ12cC6kBRU13rGTvZ9b4FYd92FNusGqMtR (asserted 2026-12-21 13:3x UTC, state setup)
+cf-513as GPU 0: did:key:z6Mk7n7ZUTHD7vTZTH6ACXUmKD2M451d9AFYeK83dZt18QZ3 (30,000 MiB, booked, the trainer of run C + latent sphere, then heads and scores)
+cf-513as GPU 1: did:key:z6MkG3Pz2fF1AbeYgC2vHai3UCWbwDs2mnBzU4JXiFTTWcrQ (30,000 MiB, booked, the trainer of run C + L_rep + latent sphere, then heads and scores)
+2026-12-22T00:00:57Z Tonk: the 2 GPU bookings of cf-513as retracted; the machine cf-513as state idle

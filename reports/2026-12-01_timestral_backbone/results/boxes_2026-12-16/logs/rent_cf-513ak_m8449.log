@@ -1,0 +1,12 @@
+2026-12-16T11:39:42Z offer 57510717, disk 1200 GB
+
+Instance 66205652 ready
+  Hardware: 1x RTX 5090 · 31GB · 108.1 TFLOPS/GPU · Japan, JP
+  SSH: ssh -p 12350 root@ssh9.vast.ai
+  Cost: $0.8014/h (on-demand)
+  Label: cf-513ak
+
+Next:
+  vastrun-exec 66205652 "<command>"  - run a command
+  vastrun-destroy 66205652 cf-513ak   - tear it down
+{'id': 66205652, 'label': 'cf-513ak', 'actual_status': 'running', 'public_ipaddr': '202.215.2.218', 'direct_port_start': 55585, 'dph_total': 1.1333333333333333, 'disk_space': 1200.0, 'geolocation': 'Japan, JP', 'inet_down': 1644.1, 'gpu_name': 'RTX 5090', 'num_gpus': 1, 'cpu_cores_effective': 32.0}

@@ -1,0 +1,4 @@
+2026-12-04T07:29:51Z hub gate: one read of 32 MB 42.9 MB/s (33554432 bytes); 8 parallel reads of 16 MB: 134 MB in 2.0 s = 65.8 MB/s in total (gate 30)
+2026-12-04T07:29:51Z hub gate: PASS
+2026-12-04T10:20:47Z hub gate: one read of 32 MB 6.2 MB/s (33554432 bytes); 8 parallel reads of 16 MB: 134 MB in 7.4 s = 18.0 MB/s in total (gate 30)
+2026-12-04T10:20:47Z hub gate: FAIL

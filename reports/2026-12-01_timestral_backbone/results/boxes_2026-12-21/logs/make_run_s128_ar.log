@@ -1,0 +1,7 @@
+== /home/jupyter/cf_runs/cf-513/box_train/timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: follow_heads.sh head_lookahead.py oom_guard.sh run.env run.sh score.env score_one.sh stop_at.sh stop_next_save.sh supervise.sh train_lookahead.py
+== the FLAGS check: S128 against S64
+--heads: ref run 4, new run 8: allowed
+--run-name: ref run timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k, new run timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: allowed
+--width: ref run 64, new run 128: allowed
+23 flags equal; PASS: the differences are only in --heads, --run-name, --width
+== make_run_s128_ar: end

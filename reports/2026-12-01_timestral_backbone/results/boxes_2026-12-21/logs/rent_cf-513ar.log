@@ -1,0 +1,15 @@
+Mon 21 Dec 12:22:43 UTC 2026
+exit 0
+2026-12-21T12:22:46Z offer 44031034 RTX 5090 x4 2.907 USD/h rel 0.994 dl 0.0052, disk 1300 GB
+
+Instance 67124392 ready
+  Hardware: 4x RTX 5090 · 31GB · 108.1 TFLOPS/GPU · Bulgaria, BG
+  SSH: ssh -p 24216 root@151.237.25.16
+  Cost: $2.6676/h (on-demand)
+  Label: cf-513ar
+
+Next:
+  vastrun-exec 67124392 "<command>"  - run a command
+  vastrun-destroy 67124392 cf-513ar   - tear it down
+
+[exited with code 0]

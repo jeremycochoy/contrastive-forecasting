@@ -1,0 +1,20 @@
+# scripts/parity.py on the code 919421ab: the fused attention kernel (#513, implement brief round 6). Before: results/parity.txt.
+timestral: <venv>/timestral (a534bdbd), timestral_repro: timestral-reproduction at 7b6bfa2
+input block: mean, causal, at the end of each patch         timestral/scaler.py:62                    0.00e+00
+input block: standard deviation                             timestral/scaler.py:62                    0.00e+00
+input block: asinh of the normalised value                  timestral/scaler.py:88                    0.00e+00
+patch embedding: values and missing flags, residual block   timestral/model.py:35                     0.00e+00
+RoPE, theta 10,000, half of each head                       timestral/layers.py:58                    0.00e+00
+block time: RMSNorm, RoPE, attention, gate, SwiGLU          timestral/layers.py:191                   0.00e+00
+block time_variate: RMSNorm, RoPE, attention, gate, SwiGLU  timestral/layers.py:191                   0.00e+00
+last norm: RMSNorm with a learned scale                     timestral/layers.py:18                    0.00e+00
+the keys: the patches from the first real patch on          timestral/masks.py:12                     0.00e+00
+context mask: causal over the keys                          timestral/masks.py:25                     0.00e+00
+forecast blocks of 1 to 4 patches: anchors                  timestral_repro/dhf.py:21                 0.00e+00
+forecast blocks: the queries in a block                     timestral_repro/dhf.py:21                 0.00e+00
+mask of the training: context, then query tokens            timestral_repro/dhf.py:55                 0.00e+00
+mask of the decode: k query tokens after the context        timestral/masks.py:34                     0.00e+00
+block time with the conv of kernel 3, 2 streams             timestral_repro/conv.py:68                2.38e-07
+block time_variate with the conv of kernel 3, 2 streams     timestral_repro/conv.py:68                4.77e-07
+quantile output: 21 levels that cannot cross                timestral/model.py:57                     0.00e+00
+largest difference: 4.77e-07 (PASS)

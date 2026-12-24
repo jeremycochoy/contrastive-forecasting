@@ -1,0 +1,10 @@
+2026-12-12T20:15:10Z destroy cf-513r (65510901, machine 155954, California, RTX 5090, 0.483 USD/h, download 0 USD/GB): hub rate 1.6 MB/s, gate 80: FAIL (hub_rate_cf-513r.log). The kit's SSH check failed at the rental, but direct SSH worked. No run files on the box.
+Destroyed instance 65510901
+  Label:  cf-513r
+  GPU:    1× RTX 5090
+  Uptime: 11m
+  Spent:  $0.10
+ID        Label               Status   GPU       Uptime   Cost/h   Spent   SSH Address       
+64927019  timestral-repro-25  running  RTX 4090  79h 55m  $0.8089  $64.65  ssh7.vast.ai:32922
+65310250  cf-513q             running  RTX 5090  27h 42m  $0.5633  $15.61  ssh4.vast.ai:10502
+Total: 2 instance(s)

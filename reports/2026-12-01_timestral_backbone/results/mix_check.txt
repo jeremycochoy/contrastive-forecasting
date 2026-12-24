@@ -1,0 +1,6 @@
+default of train.py: --mix timestral, --mixup-p 0.3, mixup Beta(0.2, 0.2). Recipe: --mixup-p 0.3, Beta(0.2, 0.2)
+rows of a step at batch 256, ours:   real 204, forked ARMA 0, composite 26, crossfade 26
+rows of a step at batch 256, recipe: real 204, forked ARMA 0, composite 26, crossfade 26
+one step, the same real rows and the same generator: 256 rows, the largest difference of a value 0.0e+00, equal: True
+mixup with the same weight and permutation: equal: True
+the default --mix timestral is the composite recipe: PASS

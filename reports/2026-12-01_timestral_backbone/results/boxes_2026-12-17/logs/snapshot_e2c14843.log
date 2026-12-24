@@ -1,0 +1,11 @@
+2026-12-17T10:14:52Z /home/jupyter/cf_runs/cf-513/code_e2c14843: commit e2c148439be2407dafdd5ec9610b0e0305e70e6c (kernels: the kernels of all heads also take the head size 32 (8 heads at width 2)
+sparse rule: /* !/experiments/ !/reports/, git status clean, no experiments/
+md5 of the tree (129 files, no .git, no __pycache__): 876f9c4766e8ce4a3fc523b9ebc2613d
+bb4a76d80d074fc5bc8fd958a473471a  train.py
+eaff599a80d9f43ac09b147c0114da29  train_head.py
+1d8b613403995545e0444667ab8619ea  score.py
+b2914aa3961b42dc25d3d223d774f26b  data.py
+8392003a5c3ffdbd2725a444093d92c6  model.py
+1240049c3e1c86a418ab928acafd85ec  loss.py
+fc102ece49625e52c5a793aed54c60b3  timestral_blocks.py
+74ea0d6b938bd24a2e568dbc348f0f69  gift_pretrain_index.json.gz

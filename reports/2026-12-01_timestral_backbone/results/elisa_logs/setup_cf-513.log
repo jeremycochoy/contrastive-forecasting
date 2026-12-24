@@ -1,0 +1,17 @@
+2026-12-01T19:54:50Z code code_f7afc6e3: commit f7afc6e3b83720b6d166a74c9bb9c1f503171a94
+2026-12-01T19:55:06Z box: NVIDIA GeForce RTX 5090, 32607 MiB, 580.178.04 1536000 100000 16 overlay              60G    4G       57G   6% / 2.9.1+cu130 
+2026-12-01T19:55:24Z gift-eval copied
+pip rc 0
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+pip 25.2 from /opt/conda/lib/python3.11/site-packages/pip (python 3.11)
+gift-eval rc 0
+2026-12-01T19:55:47Z GIFT-Eval data copied: 1.5G
+2026-12-01T19:55:56Z GIFT-Eval data md5 match
+2.9.1+cu130 True
+imports rc 0
+2026-12-01T19:56:02Z base end
+2026-12-01T19:58:15Z /workspace/cf513/code_f7afc6e3 md5 match e85e99cbccbac4bbbc4f743c435b15dd
+2026-12-01T19:58:28Z /workspace/cf513/timestral_query_align md5 match 4e86aa6e4dab982a75074834d89c48cc
+2026-12-01T19:58:32Z no Hugging Face token on the box
+2026-12-01T19:58:37Z setup_box end: /workspace/cf513/setup_done_timestral_query_align written
+setup exit 0

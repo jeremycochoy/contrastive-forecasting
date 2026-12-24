@@ -1,0 +1,72 @@
+timestral_w4096_align_30k_resblock: resblock head, 6,699,872 parameters, 3000 steps of 256 windows of 4096 values
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+/opt/conda/lib/python3.11/site-packages/torch/_inductor/lowering.py:1744: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+[     5] loss=0.2942  lr=2e-06  0.08 steps/s  ETA 9.8h
+[    10] loss=0.2814  lr=4.5e-06  9.60 steps/s  ETA 0.1h
+[    15] loss=0.2716  lr=7e-06  9.76 steps/s  ETA 0.1h
+[    20] loss=0.2666  lr=9.5e-06  3.14 steps/s  ETA 0.3h
+[    25] loss=0.2475  lr=1.2e-05  1.82 steps/s  ETA 0.5h
+[    30] loss=0.2377  lr=1.45e-05  1.94 steps/s  ETA 0.4h
+[    35] loss=0.2434  lr=1.7e-05  3.81 steps/s  ETA 0.2h
+[    40] loss=0.2339  lr=1.95e-05  3.17 steps/s  ETA 0.3h
+[    45] loss=0.2378  lr=2.2e-05  4.57 steps/s  ETA 0.2h
+[    50] loss=0.2177  lr=2.45e-05  4.53 steps/s  ETA 0.2h
+[    55] loss=0.2062  lr=2.7e-05  2.98 steps/s  ETA 0.3h
+[    60] loss=0.2230  lr=2.95e-05  3.50 steps/s  ETA 0.2h
+[    65] loss=0.2052  lr=3.2e-05  3.75 steps/s  ETA 0.2h
+[    70] loss=0.2102  lr=3.45e-05  4.65 steps/s  ETA 0.2h
+[    75] loss=0.2103  lr=3.7e-05  1.36 steps/s  ETA 0.6h
+[    80] loss=0.2173  lr=3.95e-05  2.56 steps/s  ETA 0.3h
+[    85] loss=0.1955  lr=4.2e-05  1.00 steps/s  ETA 0.8h
+[    90] loss=0.2237  lr=4.45e-05  2.53 steps/s  ETA 0.3h
+[    95] loss=0.2009  lr=4.7e-05  1.97 steps/s  ETA 0.4h
+[   100] loss=0.1951  lr=4.95e-05  2.67 steps/s  ETA 0.3h
+[   105] loss=0.1893  lr=5.2e-05  1.38 steps/s  ETA 0.6h
+[   110] loss=0.1955  lr=5.45e-05  2.49 steps/s  ETA 0.3h
+[   115] loss=0.1877  lr=5.7e-05  4.57 steps/s  ETA 0.2h
+[   120] loss=0.1946  lr=5.95e-05  3.30 steps/s  ETA 0.2h
+[   125] loss=0.1763  lr=6.2e-05  2.43 steps/s  ETA 0.3h
+[   130] loss=0.1739  lr=6.45e-05  9.69 steps/s  ETA 0.1h
+[   135] loss=0.1782  lr=6.7e-05  2.09 steps/s  ETA 0.4h
+[   140] loss=0.1914  lr=6.95e-05  2.19 steps/s  ETA 0.4h
+[   145] loss=0.1882  lr=7.2e-05  4.12 steps/s  ETA 0.2h
+[   150] loss=0.1731  lr=7.45e-05  1.94 steps/s  ETA 0.4h
+[   155] loss=0.1793  lr=7.7e-05  2.43 steps/s  ETA 0.3h
+[   160] loss=0.1835  lr=7.95e-05  1.45 steps/s  ETA 0.5h
+[   165] loss=0.1695  lr=8.2e-05  9.78 steps/s  ETA 0.1h
+[   170] loss=0.1869  lr=8.45e-05  3.27 steps/s  ETA 0.2h
+[   175] loss=0.1733  lr=8.7e-05  2.14 steps/s  ETA 0.4h
+[   180] loss=0.1818  lr=8.95e-05  4.41 steps/s  ETA 0.2h
+[   185] loss=0.1718  lr=9.2e-05  1.66 steps/s  ETA 0.5h
+[   190] loss=0.1798  lr=9.45e-05  4.57 steps/s  ETA 0.2h
+[   195] loss=0.1765  lr=9.7e-05  4.52 steps/s  ETA 0.2h
+[   200] loss=0.1768  lr=9.95e-05  4.57 steps/s  ETA 0.2h
+[   205] loss=0.1707  lr=0.000102  2.60 steps/s  ETA 0.3h
+[   210] loss=0.1757  lr=0.000104  1.55 steps/s  ETA 0.5h
+[   215] loss=0.1817  lr=0.000107  2.74 steps/s  ETA 0.3h
+[   220] loss=0.1840  lr=0.00011  2.35 steps/s  ETA 0.3h
+[   225] loss=0.1691  lr=0.000112  1.61 steps/s  ETA 0.5h
+[   230] loss=0.1879  lr=0.000115  3.10 steps/s  ETA 0.2h
+[   235] loss=0.1762  lr=0.000117  3.61 steps/s  ETA 0.2h
+[   240] loss=0.1751  lr=0.000119  4.55 steps/s  ETA 0.2h
+[   245] loss=0.1828  lr=0.000122  2.51 steps/s  ETA 0.3h
+[   250] loss=0.1721  lr=0.000124  4.51 steps/s  ETA 0.2h
+[   255] loss=0.1761  lr=0.000127  1.20 steps/s  ETA 0.6h
+[   260] loss=0.1940  lr=0.00013  2.54 steps/s  ETA 0.3h
+[   265] loss=0.1648  lr=0.000132  1.86 steps/s  ETA 0.4h
+[   270] loss=0.1758  lr=0.000135  2.67 steps/s  ETA 0.3h
+[   275] loss=0.1796  lr=0.000137  2.91 steps/s  ETA 0.3h
+[   280] loss=0.1847  lr=0.00014  3.00 steps/s  ETA 0.3h
+[   285] loss=0.1906  lr=0.000142  1.88 steps/s  ETA 0.4h
+[   290] loss=0.1763  lr=0.000144  5.72 steps/s  ETA 0.1h
+[   295] loss=0.1770  lr=0.000147  1.18 steps/s  ETA 0.6h
+[   300] loss=0.1681  lr=0.00015  1.72 steps/s  ETA 0.4h
+[   305] loss=0.1781  lr=0.000152  2.98 steps/s  ETA 0.3h
+[   310] loss=0.1896  lr=0.000155  4.56 steps/s  ETA 0.2h
+[   315] loss=0.1766  lr=0.000157  3.69 steps/s  ETA 0.2h

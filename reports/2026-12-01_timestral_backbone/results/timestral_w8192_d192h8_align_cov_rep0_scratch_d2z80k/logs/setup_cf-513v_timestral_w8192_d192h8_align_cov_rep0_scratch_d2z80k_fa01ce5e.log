@@ -1,0 +1,17 @@
+2026-12-15T09:52:54Z code code_fa01ce5e: commit fa01ce5e84d12a78d2ffa633d46939e67cdaa63c
+2026-12-15T09:53:05Z CPU quota 15.36 CPUs (cgroup quota 1536000 100000, nproc 16) >= 11 threads of run.env
+2026-12-15T09:53:09Z box: NVIDIA GeForce RTX 5090, 32607 MiB, 580.178.04 1536000 100000 16 overlay              60G   10G       51G  16% / 2.9.1+cu130 
+2026-12-15T09:53:22Z gift-eval copied
+pip rc 0
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+pip 25.2 from /opt/conda/lib/python3.11/site-packages/pip (python 3.11)
+gift-eval rc 0
+2026-12-15T09:53:39Z GIFT-Eval data copied: 1.5G
+2026-12-15T09:53:46Z GIFT-Eval data md5 match
+2.9.1+cu130 True
+imports rc 0
+2026-12-15T09:53:51Z base end
+2026-12-15T09:54:05Z /workspace/cf513/code_fa01ce5e md5 match 8e7128f10c68e479f328bb0562f08f92
+2026-12-15T09:54:14Z /workspace/cf513/timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k md5 match 8f5d0bcdc908530633779b7ebd858863
+2026-12-15T09:54:17Z no Hugging Face token on the box
+2026-12-15T09:54:21Z setup_box end: /workspace/cf513/setup_done_timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k written

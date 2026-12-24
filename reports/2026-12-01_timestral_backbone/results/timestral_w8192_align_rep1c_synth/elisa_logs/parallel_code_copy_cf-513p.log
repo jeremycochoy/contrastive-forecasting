@@ -1,0 +1,9 @@
+2026-12-11T16:16:02Z start: 115 parts to root@144.6.107.170 -p 22486
+rsync: [receiver] stat "/workspace/cf513/code_5642826f/reports/2026-08-08_rollout_depth/results/eval/A4_k3_bb200k_teacher/.head.log.gDJCEe" failed: No such file or directory (2)
+rsync: [receiver] rename "/workspace/cf513/code_5642826f/reports/2026-08-08_rollout_depth/results/eval/A4_k3_bb200k_teacher/.head.log.gDJCEe" -> "reports/2026-08-08_rollout_depth/results/eval/A4_k3_bb200k_teacher/head.log": No such file or directory (2)
+rsync: [receiver] stat "/workspace/cf513/code_5642826f/reports/2026-06-20_lejepa_sigreg/runs/.qhead_2L_allt08_xftrip_nobn_enc3_emateach_sigreg_qk_aon_b512_cpc_losses.csv.joQQkh" failed: No such file or directory (2)
+rsync: [receiver] rename "/workspace/cf513/code_5642826f/reports/2026-06-20_lejepa_sigreg/runs/.qhead_2L_allt08_xftrip_nobn_enc3_emateach_sigreg_qk_aon_b512_cpc_losses.csv.joQQkh" -> "reports/2026-06-20_lejepa_sigreg/runs/qhead_2L_allt08_xftrip_nobn_enc3_emateach_sigreg_qk_aon_b512_cpc_losses.csv": No such file or directory (2)
+rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1381) [sender=3.2.8]
+rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1381) [sender=3.2.8]
+2026-12-11T16:21:19Z end: rc 0
+2026-12-11T16:22:48Z the last rsyncs of the parallel copy ended after the setup gate (they copy the bytes of elisa)

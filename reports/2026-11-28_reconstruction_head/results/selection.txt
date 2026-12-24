@@ -1,0 +1,9 @@
+the lowest mean: block_wide 0.9430
+
+variation        params    K  mean     std      difference  limit    tie
+block            195168    0  0.9456   0.0004   0.0027      0.0015   no
+block_wide       641568    0  0.9430   0.0015   0.0000      0.0015   yes
+block_k3         195168    3  0.9516   0.0007   0.0087      0.0015   no
+block_wide_k3    641568    3  0.9492   0.0023   0.0062      0.0023   no
+
+selected: block_wide (641,568 parameters, K = 0)

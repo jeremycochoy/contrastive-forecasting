@@ -1,0 +1,5 @@
+timestral_w8192_align_cov_rep0_d2z80k_80k_resblock: resblock head, 6,699,872 parameters, 30000 steps of 256 windows of 8192 values, schedule cosine
+[   500] loss=0.1523  lr=0.000249  4.96 steps/s  ETA 1.7h
+[  1000] loss=0.1345  lr=0.0005  6.37 steps/s  ETA 1.3h
+[  1500] loss=0.1637  lr=0.0005  6.33 steps/s  ETA 1.3h
+[  2000] loss=0.1597  lr=0.000499  6.34 steps/s  ETA 1.2h

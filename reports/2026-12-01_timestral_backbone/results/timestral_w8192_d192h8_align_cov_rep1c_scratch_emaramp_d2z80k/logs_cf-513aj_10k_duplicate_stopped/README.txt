@@ -1,0 +1,1 @@
+The rep1c 10k head that a bug of heads_ramp.sh started a second time on GPU 0 of cf-513aj (15:27:48 UTC). The runner stopped it at 15:30 UTC (about 1,000 steps). Its files on the box are in heads_duplicate_10k/ of the run folder. The scored 10k head is the one of cf-513al (logs_cf-513al_10k/).

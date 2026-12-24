@@ -1,0 +1,20 @@
+2026-12-16T09:53:38Z code code_3c5e53e4: commit 3c5e53e41e6759123706a47155105f66c4bee10d
+2026-12-16T09:53:44Z CPU quota 46.08 CPUs (cgroup quota 4608000 100000, nproc 48) >= 11 threads of run.env
+cat: /sys/fs/cgroup/cpu.max: No such file or directory
+2026-12-16T09:53:46Z box: NVIDIA RTX PRO 6000 Blackwell Workstation Edition, 97887 MiB, 595.99.02 NVIDIA RTX PRO 6000 Blackwell Workstation Edition, 97887 MiB, 595.99.02 48 overlay            1200G  363G      838G  31% / 2.9.1+cu130 
+2026-12-16T09:55:06Z gift-eval copied
+pip rc 0
+  DEPRECATION: Building 'antlr4-python3-runtime' using the legacy setup.py bdist_wheel mechanism, which will be removed in a future version. pip 25.3 will enforce this behaviour change. A possible replacement is to use the standardized build interface by setting the `--use-pep517` option, (possibly combined with `--no-build-isolation`), or adding a `pyproject.toml` file to the source tree of 'antlr4-python3-runtime'. Discussion can be found at https://github.com/pypa/pip/issues/6334
+  DEPRECATION: Building 'supersmoother' using the legacy setup.py bdist_wheel mechanism, which will be removed in a future version. pip 25.3 will enforce this behaviour change. A possible replacement is to use the standardized build interface by setting the `--use-pep517` option, (possibly combined with `--no-build-isolation`), or adding a `pyproject.toml` file to the source tree of 'supersmoother'. Discussion can be found at https://github.com/pypa/pip/issues/6334
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+pip 25.2 from /opt/conda/lib/python3.11/site-packages/pip (python 3.11)
+gift-eval rc 0
+2026-12-16T09:56:12Z GIFT-Eval data copied: 1.5G
+2026-12-16T09:56:18Z GIFT-Eval data md5 match
+2.9.1+cu130 True
+imports rc 0
+2026-12-16T09:56:22Z base end
+2026-12-16T09:56:30Z /workspace/cf513/code_3c5e53e4 md5 match 63cd59811f35088efeacd663b7c6e259
+2026-12-16T09:56:35Z /workspace/cf513/timestral_w32768_d192h8_align_cov_rep0_scratch_b256_d2z80k md5 match 813b38885320f7aa53291e46a8503150
+2026-12-16T09:56:36Z no Hugging Face token on the box
+2026-12-16T09:56:38Z setup_box end: /workspace/cf513/setup_done_timestral_w32768_d192h8_align_cov_rep0_scratch_b256_d2z80k written

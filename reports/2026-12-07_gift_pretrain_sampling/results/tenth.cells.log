@@ -1,0 +1,31 @@
+[build_blast_cells] wrote /workspace/blast/gate/tenth/embedding.npz and /workspace/blast/gate/tenth/blast_cells.npz
+rows: 30,187 computed, 3,339,925 with the weights
+no cell: 4,561 rows with fewer than 512 values (213,676 with the weights), 0 errors
+unique codes: 5,545
+metric time of a row with values: mean 1.890 s, median 2.129 s, 95% 2.456 s, max 4.4 s (one process)
+metric time of all the rows: 1,529.4 CPU-hours with the weights
+3,359 valid cells of 10,000, largest cell: 35,927 rows, 3,126,249 rows with a cell
+cells by their rows: 1: 341, 2-9: 342, 10-99: 687, 100-999: 1,473, 1,000-9,999: 472, 10,000+: 44
+d = 204.8 draws a step: one draw of each row in expectation after C x n_max / d = 589,255 steps
+coverage (the mean over the rows of the chance of one draw or more): 89.9% at 332,000 steps, 96.4% at 589,255 steps
+the 20 rows with the most expected draws at 332,000 steps (source, row, draws):
+  HZMETRO 9 20242.21
+  HZMETRO 25 20242.21
+  HZMETRO 29 20242.21
+  LOS_LOOP 9 20242.21
+  LOS_LOOP 62 20242.21
+  LOS_LOOP 83 20242.21
+  LOS_LOOP 87 20242.21
+  LOS_LOOP 96 20242.21
+  LOS_LOOP 127 20242.21
+  LOS_LOOP 155 20242.21
+  LOS_LOOP 163 20242.21
+  LOS_LOOP 187 20242.21
+  LOS_LOOP 199 20242.21
+  LOS_LOOP 205 20242.21
+  PEMS08 10 20242.21
+  PEMS08 13 20242.21
+  PEMS08 60 20242.21
+  PEMS08 64 20242.21
+  PEMS08 114 20242.21
+  PEMS08 136 20242.21

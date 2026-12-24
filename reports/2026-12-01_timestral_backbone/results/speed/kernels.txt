@@ -1,0 +1,5 @@
+NVIDIA GeForce RTX 4090 2.8.0+cu128
+series negatives, 64 rows: loss.py 108.3 ms (771 MiB), kernel 7.4 ms (176 MiB), speed x14.6. Largest difference: lse 4.77e-06, gradient 6.18e-06 (largest gradient 7.45e-03)
+SIGReg sums, 16384 latents: loss.py 52.1 ms, kernel 6.3 ms, speed x8.3. Largest difference over the largest value: cos sums 1.79e-07, sin sums 1.78e-07, gradient 3.00e-07
+series negatives, 256 rows: loss.py 2047.8 ms (3058 MiB), kernel 223.5 ms (656 MiB), speed x9.2. Largest difference: lse 6.68e-06, gradient 4.72e-06 (largest gradient 4.73e-03)
+SIGReg sums, 65536 latents: loss.py 382.3 ms, kernel 27.8 ms, speed x13.8. Largest difference over the largest value: cos sums 2.38e-07, sin sums 3.04e-07, gradient 3.11e-07

@@ -1,0 +1,23 @@
+smoke_dhf8_align: 17,990,475 parameters, 166000 steps of 204 real + 0 forked ARMA + 26 composite + 26 crossfade + 0 triplet rows, loss align
+[    100] loss=99.8976  lr=1e-05  0.57 steps/s  step=1750ms  ETA 80.8h
+[    200] loss=78.9255  lr=2e-05  0.85 steps/s  step=1174ms  ETA 54.2h
+[    300] loss=62.0804  lr=3e-05  0.86 steps/s  step=1165ms  ETA 53.8h
+[    400] loss=52.1667  lr=4e-05  0.86 steps/s  step=1164ms  ETA 53.8h
+[    500] loss=46.0740  lr=5e-05  0.85 steps/s  step=1169ms  ETA 53.9h
+[    600] loss=43.8858  lr=6e-05  0.85 steps/s  step=1167ms  ETA 53.8h
+[    700] loss=41.0181  lr=7e-05  0.86 steps/s  step=1161ms  ETA 53.5h
+[    800] loss=38.7172  lr=8e-05  0.85 steps/s  step=1171ms  ETA 53.9h
+[    900] loss=38.9343  lr=9e-05  0.86 steps/s  step=1159ms  ETA 53.4h
+[   1000] loss=35.4752  lr=0.0001  0.85 steps/s  step=1165ms  ETA 53.6h
+[   1100] loss=36.1360  lr=0.00011  0.85 steps/s  step=1165ms  ETA 53.6h
+[   1200] loss=34.0519  lr=0.00012  0.86 steps/s  step=1161ms  ETA 53.4h
+[   1300] loss=35.0372  lr=0.00013  0.86 steps/s  step=1154ms  ETA 53.0h
+[   1400] loss=34.3923  lr=0.00014  0.86 steps/s  step=1164ms  ETA 53.4h
+[   1500] loss=34.4284  lr=0.00015  0.94 steps/s  step=1065ms  ETA 48.8h
+[   1600] loss=33.5946  lr=0.00016  0.92 steps/s  step=1078ms  ETA 49.4h
+[   1700] loss=33.5538  lr=0.00017  0.93 steps/s  step=1072ms  ETA 49.1h
+[   1800] loss=33.7122  lr=0.00018  0.89 steps/s  step=1119ms  ETA 51.2h
+[   1900] loss=33.0838  lr=0.00019  0.89 steps/s  step=1122ms  ETA 51.3h
+[   2000] loss=34.5727  lr=0.0002  0.90 steps/s  step=1107ms  ETA 50.6h
+  -> saved /home/jupyter/cf_runs/cf-513/smoke_dhf8/smoke_dhf8_align_2k.pth
+stopped after the 2k save: 2026-12-02 13:36:14 UTC

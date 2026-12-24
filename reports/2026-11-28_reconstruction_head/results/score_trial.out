@@ -1,0 +1,19 @@
+[11-28 23:14:38] [cf-486] score: 1 heads, 1 at once, device=cuda configs=97 filter= fbs=64
+[11-28 23:28:49] [cf-486] score g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_bb166k_h30k_block_s20260722: 0.9460 (851 s)
+[11-28 23:28:49] [cf-486] SCORE_END rc=0
+[11-28 23:19:06] [cf-486] score: 14 heads, 2 at once, device=cuda configs=97 filter= fbs=64
+[11-28 23:34:04] [cf-486] score g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_bb166k_h30k_block_s20260723: 0.9452 (898 s)
+[11-28 23:43:39] [cf-486] score g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_bb166k_h30k_block_s20260724: 0.9457 (1473 s)
+[11-28 23:47:35] [cf-486] score g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_bb166k_h30k_block_wide_s20260722: 0.9440 (811 s)
+[11-28 23:56:08] [cf-486] score g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_bb166k_h30k_block_wide_s20260723: 0.9413 (749 s)
+[11-29 00:00:06] [cf-486] score g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_bb166k_h30k_block_wide_s20260724: 0.9437 (751 s)
+[11-29 00:08:47] [cf-486] score g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_bb166k_h30k_block_k3_s20260722: 0.9522 (759 s)
+[11-29 00:12:44] [cf-486] score g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_bb166k_h30k_block_k3_s20260723: 0.9518 (758 s)
+[11-29 00:21:24] [cf-486] score g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_bb166k_h30k_block_k3_s20260724: 0.9509 (757 s)
+[11-29 00:25:19] [cf-486] score g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_bb166k_h30k_block_wide_k3_s20260722: 0.9509 (755 s)
+[11-29 00:33:52] [cf-486] score g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_bb166k_h30k_block_wide_k3_s20260723: 0.9500 (748 s)
+[11-29 00:37:27] [cf-486] score g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_bb166k_h30k_block_wide_k3_s20260724: 0.9466 (728 s)
+[11-29 00:45:57] [cf-486] score g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_bb166k_h30k_linear_s20260722: 0.9756 (725 s)
+[11-29 00:50:04] [cf-486] score g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_bb166k_h30k_linear_s20260723: 0.9756 (757 s)
+[11-29 00:56:41] [cf-486] score g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k_bb166k_h30k_linear_s20260724: 0.9757 (644 s)
+[11-29 00:56:41] [cf-486] SCORE_END rc=0

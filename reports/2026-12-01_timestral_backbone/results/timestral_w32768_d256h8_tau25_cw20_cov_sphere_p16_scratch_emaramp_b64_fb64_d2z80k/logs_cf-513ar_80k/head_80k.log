@@ -1,0 +1,40 @@
+timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k_resblock: resblock head, 5,448,096 parameters, 15000 steps of 256 windows of 32768 values, schedule linear
+[   500] loss=0.1344  lr=0.000249  2.37 steps/s  ETA 1.7h
+[  1000] loss=0.1155  lr=0.0005  2.48 steps/s  ETA 1.6h
+[  1500] loss=0.1058  lr=0.000482  2.48 steps/s  ETA 1.5h
+[  2000] loss=0.1050  lr=0.000464  2.47 steps/s  ETA 1.5h
+[  2500] loss=0.1015  lr=0.000446  2.48 steps/s  ETA 1.4h
+[  3000] loss=0.1305  lr=0.000429  2.48 steps/s  ETA 1.3h
+[  3500] loss=0.1110  lr=0.000411  2.48 steps/s  ETA 1.3h
+[  4000] loss=0.1143  lr=0.000393  2.48 steps/s  ETA 1.2h
+[  4500] loss=0.1141  lr=0.000375  2.48 steps/s  ETA 1.2h
+[  5000] loss=0.1359  lr=0.000357  2.48 steps/s  ETA 1.1h
+  -> saved checkpoints/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k_resblock_5k.pth
+[  5500] loss=0.1102  lr=0.000339  2.48 steps/s  ETA 1.1h
+[  6000] loss=0.1199  lr=0.000321  2.48 steps/s  ETA 1.0h
+[  6500] loss=0.1134  lr=0.000304  2.47 steps/s  ETA 1.0h
+[  7000] loss=0.1155  lr=0.000286  2.48 steps/s  ETA 0.9h
+[  7500] loss=0.1117  lr=0.000268  2.48 steps/s  ETA 0.8h
+[  8000] loss=0.1288  lr=0.00025  2.39 steps/s  ETA 0.8h
+[  8500] loss=0.0985  lr=0.000232  2.47 steps/s  ETA 0.7h
+[  9000] loss=0.1179  lr=0.000214  2.49 steps/s  ETA 0.7h
+[  9500] loss=0.1001  lr=0.000196  2.48 steps/s  ETA 0.6h
+[ 10000] loss=0.1039  lr=0.000179  2.14 steps/s  ETA 0.6h
+  -> saved checkpoints/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k_resblock_10k.pth
+[ 10500] loss=0.1031  lr=0.000161  1.45 steps/s  ETA 0.9h
+resumed /workspace/cf513/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/heads/checkpoints/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k_resblock_10k.pth at step 10000
+timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k_resblock_r2: resblock head, 5,448,096 parameters, 15000 steps of 256 windows of 32768 values, schedule linear
+resumed /workspace/cf513/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/heads/checkpoints/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k_resblock_10k.pth at step 10000
+timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k_resblock_r2: resblock head, 5,448,096 parameters, 15000 steps of 256 windows of 32768 values, schedule linear
+[ 10500] loss=0.1123  lr=0.000161  2.35 steps/s  ETA 0.5h
+[ 11000] loss=0.1026  lr=0.000143  2.45 steps/s  ETA 0.5h
+[ 11500] loss=0.1098  lr=0.000125  2.45 steps/s  ETA 0.4h
+[ 12000] loss=0.1128  lr=0.000107  2.46 steps/s  ETA 0.3h
+[ 12500] loss=0.1015  lr=8.93e-05  2.46 steps/s  ETA 0.3h
+[ 13000] loss=0.0946  lr=7.15e-05  2.46 steps/s  ETA 0.2h
+[ 13500] loss=0.1185  lr=5.36e-05  2.46 steps/s  ETA 0.2h
+[ 14000] loss=0.1028  lr=3.57e-05  2.46 steps/s  ETA 0.1h
+[ 14500] loss=0.1062  lr=1.79e-05  2.45 steps/s  ETA 0.1h
+[ 15000] loss=0.1063  lr=3.57e-08  2.45 steps/s  ETA 0.0h
+  -> saved checkpoints/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k_resblock_r2_15k.pth
+  -> saved checkpoints/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k_resblock_r2_final.pth

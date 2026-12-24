@@ -1,10 +1,10 @@
 """What an evaluation cell is called — the Python half of the grammar.
 
-`eval_cell_identity.sh` is the half the evaluation scripts source; this is
+`eval_cell_identity.sh` is the half the evaluation scripts source. This file is
 the half the readers import: the wave-3 gate, the table builder, the
-bootstrap, the report's figures. Two bindings, not two grammars —
-`tests/test_eval_cell_identity.py` generates every name both ways and
-requires them to agree character for character.
+bootstrap, the report's figures. Two bindings, not two grammars. A test
+generated every name both ways and required them to agree character for
+character (`tests/test_eval_cell_identity.py`, deleted with the old code in #497).
 
 A cell name is::
 
@@ -39,7 +39,7 @@ from typing import NamedTuple
 
 # The head seed every wave, and so every committed cell, was measured under.
 # Pinned to `EVAL_DEFAULT_HEAD_SEED` in eval_cell_identity.sh by the parity
-# test; moving one without the other renames every cell.
+# test. A change of one without the other renames every cell.
 DEFAULT_HEAD_SEED = "20260722"
 
 # `_r[0-9]+` rather than `_r.*`, so a sibling recipe suffix (`_revin_`) does
@@ -99,7 +99,7 @@ def parse_cell(cell: str) -> Cell | None:
 
 
 def split_head_seed(slug: str) -> tuple[str, str]:
-    """`arm5_s20260723` -> `("arm5", "20260723")`; a bare slug -> the default.
+    """`arm5_s20260723` -> `("arm5", "20260723")`. A bare slug -> the default.
 
     The inverse of the token `cell_name` appends, so a reader recovers the
     seed a cell was measured under from its name alone.

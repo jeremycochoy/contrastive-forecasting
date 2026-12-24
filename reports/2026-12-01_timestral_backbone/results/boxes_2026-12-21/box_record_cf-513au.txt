@@ -1,0 +1,61 @@
+cf#513, 2026-12-21 (UTC): the box of run_box_au_small_brief.md. It trains [S128] from step 0 on GPU 0 and runs the heads and the scores
+of [S64] (80k, 60k, 40k, 20k) and [S128] (10k to 80k), then the stops of the shared head queue (head_claims/README.md). The runner
+scripts: scripts/box_au/. The records of each stop: stop_<k>k.md, scores.csv, eval/<k>k/, heads/ and logs_cf-513au_<k>k/ in the
+results folder of the run.
+
+cf-513au (vast 67185863, offer 53202661, machine 13828, 2x RTX 5090, 32,607 MiB each, Minnesota, US)
+  The offer: 2.014 USD/h (the brief) with a disk of 1,300 GB, reliability 0.999, link 7.4 Gb/s, download 0.0026 USD/GB, 64 CPUs
+  (cpu.max 61), 251 GB RAM, driver 610.57.04, torch 2.9.1+cu130. The orchestrator rented it at 19:56 UTC. The credit of the
+  account (shared by the 4 boxes): 175.68 USD at 20:03 UTC.
+  20:01:22   first_steps_box_v2.sh: the SSH key, the first check, the token file /root/.cf513_hf_token (mode 600, root), the Hub
+             gate PASS: 343.8 MB/s (gate 80 MB/s).
+  20:02      the copy of GiftEvalPretrain started (copy_gift.sh, revision 6830b624).
+  20:02-20:04  setup_au.sh: gcc, the GIFT-Eval seed, setup_base_box.sh (pip, gift-eval, the GIFT-Eval data md5 match, imports),
+             the check folder, no Hugging Face token in a login shell, the HF cache or /workspace/cf513.
+  20:02:46   code_f2c21236 (one tar stream of $CF/code_f2c21236): md5 of the tree MATCH (867b110165b564c0f8679e4cef118c78, the
+             tree md5 of the brief).
+  20:03      Tonk: the machine cf-513au (state setup) and the bookings of GPU 0 and GPU 1 (30,000 MiB each).
+  20:04-20:08  the GPU tests of f2c21236 on GPU 1 (pytest 9.0.1 in a separate venv, during the copy): test_kernels.py 102 passed,
+             test_speed.py 12 passed, test_timestral_blocks.py 31 passed.
+  20:06:47   code_e2c14843 (one tar stream, for the shared head queue): md5 of the tree MATCH (876f9c47...).
+  20:07-20:12  the run folders (make_runs_au.sh), args_check_s128_au.py PASS (the resolved args of [S128] differ from [S64] only in
+             width, heads and run_name), the dispatcher jobs_au.sh and s128_start_au.sh wait for READY.
+  20:27:44   the copy ended (925 GB in 26 min, 437 MB/s in the mean). 20:31:35: check_local_copy.py: 6,370 of 6,370 files with the
+             size and the sha256 of the Hub (3.2 min, 16 workers).
+  20:31:41   READY (COPY DONE): the first 3 batches of the head stream from the local copy have the md5 of the Hub stream. From then
+             on, each head and the trainer read the local copy.
+  20:32:16   [S64] 80k: the claim head_claims/<S64>_80k, the pair from S3 (md5 = S3 ETag), the check before the first head PASS (key
+             and buffer transformer.latent_sphere = 1, sphere true in the config), the head on GPU 1: 6.51 steps/s, peak 24,834 MiB.
+  20:33:13   [S128]: sphere_check_ar.py on GPU 0 PASS (the context tokens of the forecaster and f at the norm 11.3137, largest
+             relative gap 1.9e-7; e and the query tokens unchanged; a finite first step from init).
+  20:33:29   [S128] starts on GPU 0 (start_au.sh): 11.18 steps/s from step 153 to step 600, data wait about 9 % (GPU use 91.4 %),
+             peak 7,170 MiB. A [S64] head does not fit beside it: 7,170 + 24,834 = 32,004 MiB, above 31 GB. logs/HOLD_gpu0 keeps
+             the dispatcher off GPU 0 while the trainer runs.
+  20:36:20   [S128] 1k check PASS (each AdamW state finite, forecast_query moves from 0).
+  21:11:35   [S64] 80k head end (6.72 steps/s). 21:1x: logs/HOLD_gpu0 replaced by logs/SCORES_ONLY_gpu0: GPU 0 takes scores beside the
+             trainer (a [S64] score peaks at 1,960 MiB, mean GPU use 53 %; the trainer goes from 10.8 to about 8 steps/s while a
+             score runs), GPU 1 takes the heads first (jobs_au.sh v2).
+  21:20:34   [S128] 10k head on GPU 1: 5.09 steps/s, peak 26,046 MiB (ended 22:08:19).
+  21:29:16   [S64] 80k COMPLETE: GM-MASE/GM-CRPS 0.8909/0.6024 (32,768), 0.8910/0.6014 (8,192), 0.9523/0.6504 (1,024).
+  21:3x      the order of the orchestrator: the order of head_claims/README.md ([E] and [E+Lrep] first, then [C] + L_rep, then [S64]
+             and [S128], then blue and orange). The dispatcher restarted with that order (kill by PID).
+  22:08:52   [E+Lrep] 60k head on GPU 1 (the shared queue; owner cf-513as told): 2.41 steps/s, peak 28,760 MiB.
+  22:19-22:26  cf-513ar takes [S64] 20k and [S128] 20k from the shared queue.
+  22:47:50   [S128] 10k COMPLETE: 0.9332/0.6352 (32,768), 0.9251/0.6311 (8,192), 0.9598/0.6498 (1,024).
+  22:50:55   [S128] ends at step 80,000 (exit code 0; median 10.87 steps/s). 22:51:24: the 80k pair and the 2 _final files in S3.
+             22:52:25: logs/SCORES_ONLY_gpu0 removed (free_gpu0_au.sh). 22:55: the losses CSV and the logs in S3 (ETag = md5).
+  22:53:36   [S128] 80k head on GPU 0: 5.72 steps/s, peak 26,044 MiB.
+  22:5x      the consolidation order (the user 22:51 UTC, through the orchestrator): finish the running stops ([S128] 80k and
+             [E+Lrep] 60k), no new head (logs/SCORES_ONLY_gpu0 and gpu1), then "cf-513au has no job".
+  23:41:04   [S128] 80k head end (5.37 steps/s). 23:42: s3_complete_check.py [S128]: COMPLETE (27 of 27 box files in S3: 18
+             backbones 0k to 80k, the optimizer files of 10k, 20k, 40k, 60k, 80k and of the newest save, the 2 _final files, the head
+             finals of 10k and 80k with their optimizer files). The elisa puller of [S128] ends (stop file).
+  23:58:00   [E+Lrep] 60k head end (2.31 steps/s).
+  00:24:06   [S128] 80k COMPLETE: 0.8443/0.5784 (32,768), 0.8409/0.5763 (8,192), 0.8928/0.6135 (1,024). The [S64] 80k record gets the
+             [S128] 80k column, and the [S64] scores.csv gets the stops of the other boxes (20k cf-513ar, 40k cf-513as, 60k cf-513at).
+  00:36:59   [E+Lrep] 60k COMPLETE: 0.7738/0.5377 (32,768), 0.7820/0.5435 (8,192), 0.8638/0.5891 (1,024); the owner cf-513as told.
+  00:37      no job: no GPU process on the box, the dispatcher stopped (kill by PID), the credit watch stopped (stop file), the 2
+             Tonk bookings retracted, the machine state "no job". "cf-513au has no job" to the orchestrator, who destroys the box by
+             hand. The credit of the account: 116.16 USD at 00:4x UTC.
+  The work of the box: the [S128] trainer from step 0 to 80,000 (GPU 0, 2.3 h), 4 heads (D2Z 15k) and 12 scores: [S64] 80k,
+  [S128] 10k, [S128] 80k, [E+Lrep] 60k.

@@ -1,0 +1,11 @@
+machine cf-513az: did:key:z6Mk94CC8kbr4ULwu1nmirKJNAdbVsAHyzQ1mLUG2LuxuwKX (asserted 2026-12-22 12:35 UTC, state setup)
+cf-513az GPU 0: did:key:z6Mk7vmQ35aRWDsM4hsznFHogcJXeu77bFwX1JxLaxBVUVZ6 (30000 MiB, booked, GPU tests, then trainers, heads and scores of the ablation queue)
+cf-513az GPU 1: did:key:z6MkEp4SvZaomkiEhXjgrqfHTMDA2PZaHWTq8JG4v9QmK7Nu (30000 MiB, booked, GPU tests, then trainers, heads and scores of the ablation queue)
+cf-513az GPU 2: did:key:z6MkD1qJHckc22wuuBL83gkQqwX5rziVeCNwsVtdXGyfWeW5 (30000 MiB, booked, GPU tests, then trainers, heads and scores of the ablation queue)
+cf-513az GPU 3: did:key:z6Mk29WgwrYYvyqr1Nh9NvCZZKhngVNE8ejszeoT964EBsTD (30000 MiB, booked, GPU tests, then trainers, heads and scores of the ablation queue)
+cf-513az GPU 4: did:key:z6MkFSjQC4t35GaUszg78RS4xCRXWWNcAjtC4UATEmzNbbdv (30000 MiB, booked, GPU tests, then trainers, heads and scores of the ablation queue)
+cf-513az GPU 5: did:key:z6MkEG1nkfL7kP9L7m6RodjvCo1GUDKRFCvV6WacuUo7nezf (30000 MiB, booked, GPU tests, then trainers, heads and scores of the ablation queue)
+cf-513az GPU 6: did:key:z6Mk2i9Jfaj9QfgQgrLUUKa61WPDEX2AYr3N7BghqdtbrTAc (30000 MiB, booked, GPU tests, then trainers, heads and scores of the ablation queue)
+cf-513az GPU 7: did:key:z6Mk4MyPva4AxcrTE1MdEJf3UrpWFAJ4kH7MMiX3ocpvHmUw (30000 MiB, booked, GPU tests, then trainers, heads and scores of the ablation queue)
+2026-12-22T15:10:14Z Tonk: machine cf-513az running; GPU 7 = the C7 trainer, GPUs 0-6 = heads and scores of the queue
+2026-12-22T15:14:36Z Tonk: GPU 7 = the C7 trainer 55364

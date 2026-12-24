@@ -1,0 +1,21 @@
+timestral_w4096_tau25_cw20_matched_norep_dk025 (resumed from the 50k pair of S3 at 11:00:18 UTC on cf-513n, RTX 5090, agent-account token, code 3ca9ebd8), the first 980 logged steps of the resumed start (steps 50001 to 50980)
+the earlier start: last row at step 50000; the resumed start: first row at step 50001 (the next step)
+learning rate at step 50001 (lr_at of code_3ca9ebd8 with the FLAGS of each run.env): this run 0.001, timestral_w4096_tau25_cw20_matched_norep 0.001: equal
+first train.log line after the save: this run step 50200 lr=0.001, timestral_w4096_tau25_cw20_matched_norep step 50200 lr=0.001: equal
+rows of timestral_w4096_tau25_cw20_matched_norep at the same steps: 980 of 980
+ema_tau             step 50001: this run 0.9999650605421687, timestral_w4096_tau25_cw20_matched_norep 0.9999650605421687; equal at 980 of 980 steps
+hf_rows_consumed    step 50001: this run 10200204, timestral_w4096_tau25_cw20_matched_norep 10200204; equal at 980 of 980 steps
+synth_rows_consumed step 50001: this run 1300026, timestral_w4096_tau25_cw20_matched_norep 1300026; equal at 980 of 980 steps
+mixup_applied       step 50001: this run 0, timestral_w4096_tau25_cw20_matched_norep 0; equal at 980 of 980 steps
+mixup_applied = 1 (a draw of the CPU generator): this run at 295 of 980 steps, timestral_w4096_tau25_cw20_matched_norep at 295
+hf_rows_consumed    the earlier start at step 50000: 10200000; the resumed start at step 50001: 10200204 (difference 204)
+synth_rows_consumed the earlier start at step 50000: 1300000; the resumed start at step 50001: 1300026 (difference 26)
+non-finite values in 10 columns: 0
+step 50001 against timestral_w4096_tau25_cw20_matched_norep:
+  equal: hf_rows_consumed, synth_rows_consumed, mixup_applied, ema_tau, gap_latent
+  different: loss, l_joint, cos_forecast, cos_latent, gap_forecast, l_floor, gap_negatives, k_f, k_h, negatives_f, negatives_h, sigreg_e, sigreg_h
+The generators at the resume (train.py of code 3ca9ebd8): the optimizer file restores the step, the stream position
+(hf_rows_consumed, synth_rows_consumed) and the CPU generators (torch and numpy). The GPU generator starts again from
+the seed (torch.cuda.manual_seed_all at the start). The optimizer file holds no GPU generator state
+(elisa_logs/pair_load_50k_cf-513n.log). The DropKey masks (model.py), the sign flips (train.py) and the SIGReg
+projections (loss.py) draw on the GPU, so their draws after step 50,000 are not those of a run with no stop.

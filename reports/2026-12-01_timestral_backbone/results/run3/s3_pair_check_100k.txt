@@ -1,0 +1,5 @@
+timestral_dhf8_align_r2_100k.pth: 107,926,361 bytes, md5 a9dca8ab536c131e9272dc8bb7fc47c7 = ETag: True
+timestral_dhf8_align_r2_100k_optimizer.pth: 144,043,929 bytes, md5 8103473f5955822c4af976f680e7029d = ETag: True 
+backbone: 186 tensors, 27,423,804 values, all finite: True; M.load_backbone: TimestralBackbone, query tokens True
+optimizer file: step 100000, real windows 20,400,000, synthetic rows 2,600,000, 117 parameter states, all finite: True 
+exit 0

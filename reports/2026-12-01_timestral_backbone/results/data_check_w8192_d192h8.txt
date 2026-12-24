@@ -1,0 +1,18 @@
+# The data check of the loader of the 3 width-192 runs, on elisa, on the CPU (scripts/box/data_check_box.py, code 3c5e53e4, 300 batches, no token, the Hub: the flags leave out --data-root /workspace/gift, a path on the box), 2026-12-16 22:57 to 23:13 UTC
+cabf3e9ff070d4af21f4be8037938d74  /home/jupyter/cf_runs/cf-513/orch_wt/reports/2026-12-01_timestral_backbone/scripts/box/data_check_box.py
+flags --arch timestral --query-tokens --rep-weight 0 --ema-schedule constant --window 8192 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --width 192 --heads 8 --run-name timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k
+mix timestral, batch 256, seed 1, mixup p 0.3: rows of a step {'real': 212, 'arma': 8, 'composite': 16, 'cross': 20, 'triplet': 0}
+batch x (256, 8192, 1) torch.float32, finite True
+series ids (256,) torch.int64, roles (256,) torch.int64 (target 0, past covariate 1)
+first batch: 179 target rows, 33 past covariate rows, 0 padding rows of the 212 GiftEvalPretrain rows (data.role_counts, as train.main prints it)
+series of the first batch: 194 series ids for 256 rows. The 212 drawn real rows are 150 draws, 1 to 6 rows each, 16 with past covariate rows, 0 with no target row. Each of the 0 padding rows and of the 44 synthetic rows is a series of its own
+real target: 179 rows (69.9%); frequency ids [2, 3, 5, 6, 7, 8, 9, 10], seasonality ids [0, 4, 5, 6, 8, 9]; over 300 batches 47,916 rows, 1.26% all 0, 48.82% start with a 0
+real covariate: 33 rows (12.9%); frequency ids [3], seasonality ids [8]; over 300 batches 15,684 rows, 7.68% all 0, 88.85% start with a 0
+real padding: 0 rows (0.0%); frequency ids [], seasonality ids []; over 300 batches 0 rows
+arma: 8 rows (3.1%); frequency ids [0], seasonality ids [0]; over 300 batches 0.00% all 0, 0.00% start with a 0
+composite: 16 rows (6.2%); frequency ids [1, 2, 4, 5, 6, 7, 9], seasonality ids [0, 6, 7, 8]; over 300 batches 0.00% all 0, 0.00% start with a 0
+cross: 20 rows (7.8%); frequency ids [0], seasonality ids [0]; over 300 batches 4.92% all 0, 77.18% start with a 0
+first batch after 234.7 s (627 range reads, 2512 MB), then 299 batches in 693.0 s (0.4 per s), 1836 more range reads (6803 MB)
+mixup of the first batch: a = 0.978, finite True
+wrote /home/jupyter/cf_runs/cf-513/data_check/batch_w8192_d192h8.pt
+# Not in the output: the train.log of each of the 3 runs has the same first-batch line (179 target, 33 past covariate, 0 padding rows). The EMA-fixed width-192 run read the Hub with code fa01ce5e (logs_cf-513v_10k/train.log line 4). The 2 EMA-ramp runs read the local copy with code 3c5e53e4 (logs_box/train.log line 3). A run of 3 batches at 22:51 UTC gave the same first batch and the same mixup. The all-0 rows of the first batch are the target rows 53, 54 and 55 and the covariate rows 10, 37, 142, 144 and 192. The network link of elisa is 100 Mbit/s: the stream read 9.8 to 10.7 MB/s.

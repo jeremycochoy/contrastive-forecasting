@@ -1,0 +1,8 @@
+2026-12-15 03:15:20 UTC: date -u of the orchestrator, just before the command vastrun-destroy 65826754 cf-513u
+Instance 65826754 has no marker — it was provisioned outside vastrun-kit. Re-run with --force to destroy anyway.
+2026-12-15 03:15:25 UTC: date -u of the orchestrator, just before the command vastrun-destroy 65826754 cf-513u --force (no kit marker; id, label and GPU checked against results/stage2_box_cf-513u/box_record.txt)
+Destroyed instance 65826754
+  Label:  cf-513u
+  GPU:    1× RTX 5090
+  Uptime: 15h 0m
+  Spent:  $14.81

@@ -1,0 +1,10 @@
+2026-12-17T19:24:51Z 344 offers; 1 pass; rejected by: {'price': 48, 'rel': 48, 'down': 61, 'end date': 2, 'dl price': 114, 'cuda': 2, 'vram': 79, 'CN': 9}
+ dl price               55377518  m149198 RTX 6000Ada     South Africa, ZA   gpu 1.285 + disk 0.478 = 1.763 USD/h (api 1.770) dl 0.0400 down  2018 disk  1256 bw  6375 cpu 32.0 ram 126 rel 0.997 days 28
+ dl price               65224938  m31526  RTX 5090        Australia, AU      gpu 1.653 + disk 0.175 = 1.829 USD/h (api 1.831) dl 0.0195 down  2355 disk  6344 bw  8436 cpu 32.0 ram 378 rel 0.998 days 23
+ dl price               58153476  m146291 RTX 5090        Missouri, US       gpu 1.533 + disk 0.438 = 1.972 USD/h (api 1.978) dl 0.0391 down  1891 disk  2914 bw 10987 cpu 32.0 ram  92 rel 0.993 days 32
+ dl price               61101958  m150490 RTX 5090        Denmark, DK        gpu 1.547 + disk 0.548 = 2.095 USD/h (api 2.102) dl 0.0326 down  4508 disk  2966 bw  6906 cpu 128.0 ram 252 rel 0.991 days 105
+ dl price               64131865  m56401  RTX 5090        Texas, US          gpu 1.467 + disk 0.658 = 2.124 USD/h (api 2.133) dl 0.0104 down  3445 disk  2368 bw  3371 cpu 25.6 ram 151 rel 0.990 days 103
+ down                   66388448  m136853 RTX 5090        United Kingdom, GB gpu 1.867 + disk 0.329 = 2.195 USD/h (api 2.200) dl 0.0026 down   808 disk  3282 bw 12852 cpu 128.0 ram 252 rel 0.998 days 45
+ down                   65670596  m156975 RTX 5090        United Kingdom, GB gpu 1.867 + disk 0.329 = 2.195 USD/h (api 2.200) dl 0.0026 down   813 disk  6516 bw 19446 cpu 128.0 ram 252 rel 0.994 days 73
+ price                  64674670  m135430 RTX 5090        Texas, US          gpu 1.493 + disk 1.096 = 2.589 USD/h (api 2.604) dl 0.0026 down  2035 disk  2624 bw  5802 cpu 32.0 ram 125 rel 0.992 days 165
+ price                  28705776  m48296  RTX PRO 6000 S  Texas, US          gpu 3.467 + disk 0.438 = 3.905 USD/h (api 3.911) dl 0.0027 down 16914 disk  1829 bw  9434 cpu 64.0 ram 252 rel 0.999 days 14

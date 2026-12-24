@@ -1,0 +1,14 @@
+2026-12-15T20:28:13Z s3_p2_end: start: wait for the end of the trainer of timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k and for its 80k pair in S3
+2026-12-16T00:11:18Z s3_p2_end: the trainer ended and the 80k pair is in S3
+2026-12-16T00:11:46Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_final.pth: in S3, ETag c0bf0bb555166af368cb358aa68fe793 = the box file
+2026-12-16T00:11:46Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_final.pth: in S3 with the bytes of the box file (39052773, 'c0bf0bb555166af368cb358aa68fe793')
+2026-12-16T00:12:00Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_final_optimizer.pth: in S3, ETag 30a33b6e4a397601bbe1ba8e428c6e5c = the box file
+2026-12-16T00:12:00Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_final_optimizer.pth: in S3 with the bytes of the box file (52103560, '30a33b6e4a397601bbe1ba8e428c6e5c')
+2026-12-16T00:12:07Z timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_losses.csv: in S3 at manual/cf_runs/cf-513/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k/logs/timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_losses.csv, ETag 130eb50ab83b71790511e3c54d8b8bb5 = the md5 on elisa and on the box (8855494 bytes)
+2026-12-16T00:12:07Z s3_p2_end: the S3 complete check of timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k on cf-513ah
+timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: S3 = the box for 25 of 25 files: 18 backbones (timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_0k.pth to timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_80k.pth), the optimizer files ['timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_10k_optimizer.pth', 'timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_20k_optimizer.pth', 'timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_40k_optimizer.pth', 'timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_60k_optimizer.pth', 'timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_80k_optimizer.pth'], 0 head finals (the elisa copies: same md5), the files of the last step ['timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_final.pth', 'timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k_final_optimizer.pth']
+timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: not in S3 by design, optimizer files of the other saves: 13
+timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: not in S3 by design, head files before the final (and head optimizer files): 0
+timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k: COMPLETE
+rc 0
+2026-12-16T00:13:51Z s3_p2_end: end

@@ -1,0 +1,34 @@
+# The bits of the final commits against the gated code, and the heads and the scores (#513, the second speed round).
+
+## gates.py stores the gradients of each step. The commits 30dda075 (4) and 72ee8cb5 (5) against the code of the gates
+## c4 and c5: other test cases, and the forecaster with no query tokens reads the Intervals. The 3 setups have query
+## tokens. A float32 step of the same code gives 0 to 5.4e-7 (gate 1), and a bf16 step is never the same bits.
+c4 against 30dda075:
+align fp32: the same bits of the gradients in 0 of 8 batches
+align bf16: the same bits of the gradients in 0 of 8 batches
+real fp32: the same bits of the gradients in 8 of 8 batches
+real bf16: the same bits of the gradients in 0 of 8 batches
+contrastive fp32: the same bits of the gradients in 8 of 8 batches
+contrastive bf16: the same bits of the gradients in 0 of 8 batches
+c5 against 72ee8cb5:
+align fp32: the same bits of the gradients in 0 of 8 batches
+align bf16: the same bits of the gradients in 0 of 8 batches
+real fp32: the same bits of the gradients in 0 of 8 batches
+real bf16: the same bits of the gradients in 0 of 8 batches
+contrastive fp32: the same bits of the gradients in 0 of 8 batches
+contrastive bf16: the same bits of the gradients in 0 of 8 batches
+gates.py, gate 1 (float32) of c4 -> 30dda075: 4.3e-7, 0, 0 (align, real, contrastive, the mean of 8 batches).
+gates.py, gate 1 (float32) of c5 -> 72ee8cb5: 5.4e-7, 3.4e-7, 4.8e-7.
+
+## A float32 pass of the 120k save of L_align on 4 rows of 8,192 values (2 of them with left padding), on the GPU:
+## the latents of the encoder, roll_out (score.py, B4) and tiled_queries (train_head.py). uni: each row a series of
+## its own. multi: 2 series of a target and a past covariate. The code before the changes against 72ee8cb5:
+uni latents        same bits True, |new - old| / |old| 0.0e+00
+uni roll_out       same bits True, |new - old| / |old| 0.0e+00
+uni head pass      same bits True, |new - old| / |old| 0.0e+00
+multi latents      same bits False, |new - old| / |old| 3.0e-07
+multi roll_out     same bits False, |new - old| / |old| 3.6e-07
+multi head pass    same bits False, |new - old| / |old| 5.7e-07
+Change 1 moves the passes with covariates on a GPU: the variate attention runs a fused kernel. On the CPU of elisa, the
+6 passes keep their bits (the CPU ran a fused kernel before the change too). The other changes do not run in a head or
+a score. The script: scripts/speed2/score_bits.py.

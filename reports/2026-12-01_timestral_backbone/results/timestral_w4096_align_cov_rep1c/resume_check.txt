@@ -1,0 +1,14 @@
+timestral_w4096_align_cov_rep1c (resumed from the 80k pair of S3 at 2026-12-12 20:46:49 UTC on cf-513r, RTX 5090, agent-account token, code 8b6a790b): the earlier start ends at step 80000, the resumed start begins at step 80001 (the next step)
+hf_rows_consumed: 16320000 at step 80000, 16320204 at step 80001 (+204, one step: 204): continues
+synth_rows_consumed: 2080000 at step 80000, 2080026 at step 80001 (+26, one step: 26): continues
+ema_tau at step 80001: 0.999974096686747, the schedule of --steps 166000: 0.999974096686747: equal
+learning rate at step 80001 (lr_at with the FLAGS of run.env): 0.001 (schedule constant, warmup 10000 steps)
+the first train.log line after the resume: step 80200, lr=0.001, the schedule 0.001: equal
+loss of the earlier start, steps 79000 to 80000 (1001 rows): min 43.2410, max 55.3742, mean 47.7859
+loss after the resume, steps 80001 to 80500 (500 rows): min 43.7569, max 55.7986, mean 48.1207; inside the spread at 498 of 500 steps
+non-finite values in the 858 rows of the resumed start: 0
+the steps outside the spread: 80080 (55.7986, +0.4244 from the maximum), 80124 (55.7373, +0.3631 from the maximum)
+What the optimizer file restores (train.py of code 8b6a790b): the step, the stream position (hf_rows_consumed,
+synth_rows_consumed) and the CPU generators (torch and numpy). The GPU generator starts again from the seed. The
+optimizer file holds no GPU generator state (seed_pair_80k_cf-513r.log). The sign flips, the SIGReg projections and the
+mixup partner draws run on the GPU, so their draws after step 80,000 are not those of a run with no stop.

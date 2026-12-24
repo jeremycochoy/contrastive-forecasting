@@ -1,0 +1,6 @@
+switch_save /workspace/cf513/timestral_w4096_align/checkpoints/timestral_w4096_align_30k.pth
+switch_step 30000
+old_code /workspace/cf513/code_76227923
+new_code /workspace/cf513/code_0ea3a758
+stopped_utc 2026-12-03T15:53:17Z
+resume_start_utc 2026-12-03T15:57:41Z

@@ -1,0 +1,16 @@
+rate near step 300: 7.000 steps/s, 143 ms a step (steps 270 to 340 of the CSV, 10 s)
+rate from step 139 to step 600: 8.382 steps/s
+GPU use from step 139 to step 600: mean 100.0 %, 55 of 55 samples at 90 % or more, lowest 100 %
+CPU use of the trainer process from step 139 to step 600: mean 215 % of one CPU
+peak GPU memory to step 340: 28544 of 32607 MiB; to step 940: 28544 MiB
+train.log: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_r2: 369,611 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768
+train.log: first batch: 46 target rows, 7 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+train.log: [  20200] loss=32.3302  lr=0.000854  3.10 steps/s  step=323ms  ETA 5.4h
+train.log: [  20400] loss=30.8424  lr=0.000851  8.61 steps/s  step=116ms  ETA 1.9h
+train.log: [  20600] loss=28.7500  lr=0.000849  8.74 steps/s  step=114ms  ETA 1.9h
+train.log: [  20800] loss=28.3511  lr=0.000846  8.69 steps/s  step=115ms  ETA 1.9h
+train.log: [  21000] loss=27.3803  lr=0.000843  8.62 steps/s  step=116ms  ETA 1.9h
+the GPU use and the peak above count GPU 0 with both trainers (blue with the sphere and S64)
+the memory of the S64 process (nvidia-smi of PID 181439): 4702 MiB
+blue with the sphere before the start of S64: [ 21200] loss=262.6938 lr=0.00084 3.11 steps/s step=321ms ETA 5.2h|[ 21400] loss=269.5563 lr=0.000837 3.13 steps/s step=320ms ETA 5.2h|[ 21600] loss=262.0797 lr=0.000834 3.10 steps/s step=323ms ETA 5.2h
+blue with the sphere after 700 steps of S64: [ 21400] loss=269.5563 lr=0.000837 3.13 steps/s step=320ms ETA 5.2h|[ 21600] loss=262.0797 lr=0.000834 3.10 steps/s step=323ms ETA 5.2h|[ 21800] loss=277.0151 lr=0.000831 2.35 steps/s step=425ms ETA 6.9h

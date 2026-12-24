@@ -1,0 +1,6 @@
+2026-12-17T05:49:50Z start: the 60k stop of timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k from cf-513am, a poll each 240 s, score labels 'ts_c1024'
+2026-12-17T05:50:04Z poll: head final and its optimizer file in S3: yes, scores of 60k on elisa: 0 of 1, 
+2026-12-17T05:54:19Z poll: head final and its optimizer file in S3: yes, scores of 60k on elisa: 0 of 1, 
+2026-12-17T05:58:41Z 2026-12-17T05:58:41Z 60k ts_c1024: the results file on cf-513am has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-17T05:58:41Z poll: head final and its optimizer file in S3: yes, scores of 60k on elisa: 1 of 1, 
+2026-12-17T05:58:41Z end: the stop is complete

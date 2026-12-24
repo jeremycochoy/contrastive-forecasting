@@ -1,0 +1,2 @@
+20:03:38 try 1: offer 65432674
+Error: Instance 65510901 created but SSH unreachable at ssh7.vast.ai:21322. Run vastrun-destroy 65510901 --force to clean up.

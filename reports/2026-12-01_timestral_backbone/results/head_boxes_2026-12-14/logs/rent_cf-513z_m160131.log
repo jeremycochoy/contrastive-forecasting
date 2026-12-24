@@ -1,0 +1,12 @@
+19:15:24 try 1: offer 64433131
+
+Instance 65882908 ready
+  Hardware: 1x RTX 3090 Ti · 23GB · 36.1 TFLOPS/GPU · Quebec, CA
+  SSH: ssh -p 35976 root@ssh9.vast.ai
+  Cost: $0.2547/h (on-demand)
+  Label: cf-513z
+
+Next:
+  vastrun-exec 65882908 "<command>"  - run a command
+  vastrun-destroy 65882908 cf-513z   - tear it down
+19:18:29 65882908 running 209.171.125.159 40044 0.26999999999999996 0.0026041666666666665 Quebec, CA

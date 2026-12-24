@@ -1,0 +1,32 @@
+query: reliability>0.99 direct_port_count>=1 disk_space>=60 disk_bw>=500 inet_down>500 num_gpus>=1 total_flops>=20
+2026-12-15T12:31:59Z 987 offers; 11 pass; rejected by: {'CN': 5, 'dl price': 82, 'cpu': 2, 'price': 16, 'cuda': 2, 'end date': 1}
+ PASS                 61182013  m157740 RTX 4090  South Korea, KR    0.390 USD/h  dl 0.0026  rel 0.9945  down     922  up    880  end   2.7 d  cuda 13.2  cpu 8.0
+ PASS                 62521393  m158101 RTX 4090  Bulgaria, BG       0.416 USD/h  dl 0.0026  rel 0.9946  down     891  up    923  end  30.0 d  cuda 13.2  cpu 14.222222222222221
+ PASS                 55797043  m153585 RTX 4090  Malaysia, MY       0.416 USD/h  dl 0.0026  rel 0.9975  down     907  up    897  end 113.9 d  cuda 13.2  cpu 21.333333333333332
+ PASS                 60413764  m143767 RTX 4090  Texas, US          0.454 USD/h  dl 0.0026  rel 0.9987  down    1389  up   1117  end 381.7 d  cuda 13.2  cpu 12.0
+ PASS                 62021544  m148378 RTX 4090  United Kingdom, GB 0.456 USD/h  dl 0.0026  rel 0.9929  down    1143  up     99  end 387.2 d  cuda 13.2  cpu 12.0
+ PASS                 64998069  m153652 RTX 4090  Florida, US        0.483 USD/h  dl 0.0027  rel 0.9976  down     931  up    935  end  89.5 d  cuda 13.2  cpu 12.0
+ PASS                 36643057  m67876  RTX 4090  United Kingdom, GB 0.511 USD/h  dl 0.0026  rel 0.9932  down    5688  up   4140  end 106.4 d  cuda 13.4  cpu 20.0
+ PASS                 63263175  m144152 RTX 5090  South Korea, KR    0.616 USD/h  dl 0.0026  rel 0.9971  down     896  up    384  end  46.7 d  cuda 13.0  cpu 28.0
+ PASS                 58667297  m136815 RTX 5090  Thailand, TH       0.666 USD/h  dl 0.0026  rel 0.9962  down     661  up    835  end 105.9 d  cuda 13.4  cpu 32.0
+ PASS                 57853798  m57215  RTX 4090  United States, US  0.830 USD/h  dl 0.0008  rel 0.9961  down     744  up    860  end  72.0 d  cuda 13.2  cpu 32.0
+ PASS                 56808672  m146111 RTX 4090  British Columbia,  0.907 USD/h  dl 0.0026  rel 0.9959  down     916  up    177  end 177.7 d  cuda 13.3  cpu 64.0
+ CN                   62511803  m123134 RTX 4090  China, CN          0.366 USD/h  dl 0.0026  rel 0.9974  down     617  up    614  end  15.1 d  cuda 13.0  cpu 24.0
+ cuda                 60677213  m10641  RTX 4090  France, FR         0.416 USD/h  dl 0.0026  rel 0.9985  down     926  up    905  end 599.9 d  cuda 12.0  cpu 8.0
+ dl price             64494115  m158310 RTX 4090  Wyoming, US        0.430 USD/h  dl 0.0156  rel 0.9913  down     781  up    871  end  25.5 d  cuda 13.2  cpu 16.0
+ dl price             62371019  m155482 RTX 4090  The Netherlands, N 0.456 USD/h  dl 0.0039  rel 0.9954  down    1073  up   1255  end 273.1 d  cuda 13.2  cpu 32.0
+ dl price             56896853  m19345  RTX 4090  Bulgaria, BG       0.462 USD/h  dl 0.0039  rel 0.9994  down     900  up    673  end  30.0 d  cuda 13.2  cpu 12.0
+ dl price             64703454  m51612  RTX 4090  The Netherlands, N 0.462 USD/h  dl 0.0039  rel 0.9936  down    1240  up   1227  end 356.7 d  cuda 13.2  cpu 32.0
+ dl price             62154933  m142764 RTX 4090  Taiwan, TW         0.470 USD/h  dl 0.0260  rel 0.9984  down     812  up    569  end  59.5 d  cuda 13.3  cpu 12.0
+ dl price             63767357  m150327 RTX 4090  California, US     0.471 USD/h  dl 0.0120  rel 0.9978  down   13068  up   6312  end   8.0 d  cuda 13.3  cpu 32.0
+ dl price             61198998  m154037 RTX 4090  California, US     0.471 USD/h  dl 0.0120  rel 0.9967  down    5215  up   5475  end   7.9 d  cuda 13.3  cpu 32.0
+ dl price             60685647  m57182  RTX 4090  Estonia, EE        0.471 USD/h  dl 0.0391  rel 0.9944  down    3568  up   3465  end 364.3 d  cuda 13.5  cpu 32.0
+ dl price             41245402  m14726  RTX 4090  Texas, US          0.473 USD/h  dl 0.0286  rel 0.9984  down    6229  up   6530  end  16.7 d  cuda 13.2  cpu 32.0
+ dl price             58143454  m155543 RTX 4090  The Netherlands, N 0.475 USD/h  dl 0.0039  rel 0.9947  down    1210  up   1266  end 310.9 d  cuda 13.2  cpu 32.0
+ dl price             59606151  m156782 RTX 4090  The Netherlands, N 0.475 USD/h  dl 0.0039  rel 0.9959  down    1165  up   1136  end 229.2 d  cuda 13.2  cpu 32.0
+ dl price             65236354  m3752   RTX 4090  Norway, NO         0.485 USD/h  dl 0.0133  rel 0.9978  down     743  up    827  end  14.5 d  cuda 13.0  cpu 16.0
+ dl price             65239469  m4590   RTX 4090  Norway, NO         0.485 USD/h  dl 0.0133  rel 0.9981  down     890  up    904  end  14.5 d  cuda 13.0  cpu 18.285714285714285
+ dl price             65379840  m26487  RTX 4090  Oregon, US         0.491 USD/h  dl 0.0053  rel 0.9963  down    3824  up   4626  end  24.3 d  cuda 13.4  cpu 32.0
+ dl price             64849550  m18166  RTX 4090  Taiwan, TW         0.496 USD/h  dl 0.0260  rel 0.9994  down     701  up    521  end 129.5 d  cuda 13.3  cpu 10.0
+ dl price             64461174  m33069  RTX 4090  Texas, US          0.500 USD/h  dl 0.0052  rel 0.9963  down    3827  up   7550  end 105.0 d  cuda 13.4  cpu 19.200000000000003
+ dl price             63898701  m157580 RTX 4090  France, FR         0.500 USD/h  dl 0.0052  rel 0.9951  down    1743  up   1044  end  63.9 d  cuda 13.2  cpu 12.8

@@ -1,0 +1,48 @@
+== /home/jupyter/cf_runs/cf-513/elisa_train/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: checkpoints data_wait.py eval follow_heads.sh head_lookahead.py head_memlog.py heads logs results run.env run.sh score.env score_one.sh stop_at.sh stop_next_save.sh supervise.sh train_lookahead.py
+== the code: /home/jupyter/cf_runs/cf-513/elisa_code/code_f2c21236 (git f2c21236deeacb1d7044439a2f8360edd685e5d7)
+== checks a and 2, the parameters (args_check_sphere.py, the CPU of elisa)
+Check a: the resolved args (vars(parse_args) of the sphere commit) that differ from the run with no sphere:
+  run_name: no sphere timestral_w32768_d64h4_l3_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k, sphere run timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: allowed
+  67 args equal; PASS: the differences are only in latent_sphere, run_name, and latent_sphere is true
+Check 2: parse_args gives encoder 3 + forecaster 3 layers, width 64, 4 heads (head size 16), patch 16, forecast block 64 patches = 1024 values, window 32768, batch 64, data_root None: PASS
+Trainable parameters: 369,536
+== check 4: the revision of the Hub stream (stream_check.py of w32k_c_rep1c, data.py of the commit)
+2026-12-21T14:02:21Z stream_check: the default route of elisa: enp37s0f0, 1000 Mb/s
+index gift_pretrain_index.json.gz: revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874
+the revision of the local copy of run C (cf-513an, copy_gift_cf-513an.log, check_local_copy PASS): 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874
+same revision: PASS
+the URL of data.fetch for borg_cluster_data_2011/data-00023-of-00031.arrow: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00023-of-00031.arrow
+Hub token in the environment: yes
+one range read of 16 MB: 15.8 MB/s (1.1 s)
+8 parallel range reads of 16 MB: 134 MB in 2.8 s = 48.2 MB/s
+== check 3: the GPU tests of the commit on GPU 0 (gpu_tests_small.sh)
+2026-12-21T14:02:28Z gpu_tests_small: code /home/jupyter/cf_runs/cf-513/elisa_code/code_f2c21236 (git f2c21236deeacb1d7044439a2f8360edd685e5d7)
+2026-12-21T14:02:28Z gpu_tests_small: torch 2.8.0+cu128 Triton 3.4.0 NVIDIA GeForce RTX 4090, GPU 0 before: 2 MiB, 0 %
+tests/test_kernels.py: 
+tests/test_kernels.py: -- Docs: https://docs.pytest.org/en/stable/warnings.html
+tests/test_kernels.py: 102 passed, 2 warnings in 9.17s
+tests/test_speed.py: 
+tests/test_speed.py: -- Docs: https://docs.pytest.org/en/stable/warnings.html
+tests/test_speed.py: 12 passed, 1 warning in 20.31s
+tests/test_timestral_blocks.py: 
+tests/test_timestral_blocks.py: -- Docs: https://docs.pytest.org/en/stable/warnings.html
+tests/test_timestral_blocks.py: 31 passed, 1 warning in 2.94s
+== the 5 tests of the head size 16:
+  tests/test_kernels.py::test_attention[context-3-30-3-16] PASSED          [ 20%]
+  tests/test_kernels.py::test_attention[two-3-30-3-16] PASSED              [ 40%]
+  tests/test_kernels.py::test_attention[queries only-3-30-3-16] PASSED     [ 60%]
+  tests/test_kernels.py::test_the_head_sizes_of_the_attention PASSED       [ 80%]
+  tests/test_kernels.py::test_the_kernels_of_all_heads_take_the_head_sizes_24_and_32[16-False] PASSED [100%]
+  ================= 5 passed, 97 deselected, 1 warning in 4.28s ==================
+2026-12-21T14:03:14Z gpu_tests_small: end
+== checks b and c: the latent sphere on GPU 0 (sphere_check.py, a batch of 8 rows of 32,768 values)
+/home/jupyter/cf_runs/cf-513/w32k_small/sphere_check.py:79: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.)
+  finite = math.isfinite(float(total)) and all(bool(gr.isfinite().all()) for gr in grads)
+run timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: width 64 (sqrt 8.0000), latent_sphere true, device cuda, a batch of 8 rows of 32768 values (rows 0 and 1: a target and a past covariate)
+b1. context tokens at the input of the forecaster (8 rows x 2048 tokens, random gain of encoder_norm): norm min 8.00000, max 8.00000: norm sqrt(width)
+b2. f, the output of run_forecaster ((8, 2048, 64), random gain of forecaster_norm): 16384 rows not 0, norm min 8.00000, max 8.00000; 0 rows 0: norm sqrt(width)
+b3. the query tokens at the input of the forecaster (2048 tokens a row, forecast_query random, norm 8.3575): unchanged
+b4. e at the input of the encoder layers ((8, 2048, 64), e norm mean 3.7506): unchanged
+c.  one step from init: loss 116.0599, 61 gradients: all finite
+PASS: b1 b2 b3 b4 c = 1 1 1 1 1, expected 1 1 1 1 1
