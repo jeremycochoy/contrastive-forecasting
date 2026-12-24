@@ -81,9 +81,9 @@ def test_the_timestral_backbone_has_the_latent_sphere_unless_the_command_turns_i
 
 
 @pytest.mark.parametrize("flags", [["--loss", "values"], ["--norm", "instance"], ["--mup", "true"],
-                                   ["--width", "100"]])
+                                   ["--completep", "true"], ["--width", "100"]])
 def test_the_limits_of_the_timestral_backbone(flags):
-    # --mup true needs a count of heads that divides 64 (5 heads at width 320), and the width needs --heads when it
-    # is not a multiple of 64.
+    # --mup true and --completep true need a count of heads that divides 64 (5 heads at width 320), and the width
+    # needs --heads when it is not a multiple of 64.
     with pytest.raises(SystemExit):
         train.parse_args(["--arch", "timestral"] + flags)

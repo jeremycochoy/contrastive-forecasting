@@ -239,11 +239,11 @@ gives the value of `--arch timestral`.
 | `--dropout 0.1` | 0 | our dropout in the attention, in the feed-forward net and after each branch. At a head size of 24 or 32, the fused attention drops the weights after the softmax (`--kernels`) | `python3 train.py --arch timestral --dropout 0.1` |
 | `--dropkey 0.7` | 0 | DropKey in the encoder | `python3 train.py --arch timestral --dropkey 0.7` |
 | `--mup true` | `false` | muP: the width rules of muP and the depth rule of Depth-muP, from a base model (the 4 flags below). It excludes `--completep` ([muP and CompleteP](#mup-and-completep)) | `python3 train.py --arch timestral --mup true --heads 8` |
-| `--completep true` | `false` | CompleteP. It excludes `--mup`. This code does not have it at this time: the flag stops the run | |
-| `--mup-base-width 256` | 64 | With `--mup true`: the width of the base model of muP, with the heads of `--heads`. A weight with m times the fan-in of the base gets the rate `--lr` / m and the weight decay 0.1 × m. The attention scale is sqrt(base head size) / head size. At the base width, the rates, the weight decays and the attention scale are those of no muP | `python3 train.py --arch timestral --width 512 --heads 8 --mup true --mup-base-width 256` |
-| `--mup-base-layers 6` | 3 | With `--mup true`: the layers of each stack of the base model. A stack of L layers multiplies each residual branch, and the rate of each weight matrix of a branch, by sqrt(base / L) | `python3 train.py --arch timestral --mup true --heads 8 --mup-base-layers 6` |
-| `--mup-init-input 1` | 0.3 | With `--mup true`: the factor of the init of the input weights of the patch embedding. 1: the init of no muP | `python3 train.py --arch timestral --mup true --heads 8 --mup-init-input 1` |
-| `--mup-init-output 1` | 0 | With `--mup true`: the factor of the init of the output weights of the last layer of each stack. 0: zero at init. 1: the init of no muP | `python3 train.py --arch timestral --mup true --heads 8 --mup-init-output 1` |
+| `--completep true` | `false` | CompleteP: its width and depth rules with alpha = 1, from the base model of the 4 flags below. It excludes `--mup` ([muP and CompleteP](#mup-and-completep)) | `python3 train.py --arch timestral --completep true --heads 8` |
+| `--mup-base-width 256` | 64 | With `--mup true` or `--completep true`: the width of the base model, with the heads of `--heads`. A weight with m times the fan-in of the base gets the rate `--lr` / m and the weight decay 0.1 × m. The attention scale is sqrt(base head size) / head size. At the base width, the rates, the weight decays, the AdamW epsilons and the attention scale are those of no muP | `python3 train.py --arch timestral --width 512 --heads 8 --mup true --mup-base-width 256` |
+| `--mup-base-layers 6` | 3 | With `--mup true` or `--completep true`: the layers of each stack of the base model. In a stack of L layers, `--mup true` multiplies each residual branch, and the rate of each weight matrix of a branch, by sqrt(base / L). `--completep true` multiplies each residual branch, and the AdamW epsilon of each parameter of a block, by base / L | `python3 train.py --arch timestral --mup true --heads 8 --mup-base-layers 6` |
+| `--mup-init-input 1` | 0.3 | With `--mup true` or `--completep true`: the factor of the init of the input weights of the patch embedding. 1: the init of no muP | `python3 train.py --arch timestral --mup true --heads 8 --mup-init-input 1` |
+| `--mup-init-output 1` | 0 | With `--mup true` or `--completep true`: the factor of the init of the output weights of the last layer of each stack. 0: zero at init. 1: the init of no muP | `python3 train.py --arch timestral --mup true --heads 8 --mup-init-output 1` |
 | `--heads 8` | width / 64 | our 8 heads of 40 values | `python3 train.py --arch timestral --heads 8` |
 | `--conv-kernel 0` | 3 | no conv | `python3 train.py --arch timestral --conv-kernel 0` |
 
@@ -253,13 +253,13 @@ The limits:
   `--query-tokens`, `--forecast-block`, `--qk-norm`, `--attn-out-norm`, `--block-norm`, `--ffn`,
   `--mup` and `--completep` need it.
 - RoPE needs a head size (width / heads) that is a multiple of 4. A width that is not a multiple
-  of 64 needs `--heads`. `--mup true` needs `--heads` that divides the base width / 4: 16 at the
-  default base width 64. `--mup-base-width`, `--mup-base-layers`, `--mup-init-input` and
-  `--mup-init-output` need `--mup true`.
+  of 64 needs `--heads`. `--mup true` and `--completep true` need `--heads` that divides the base
+  width / 4: 16 at the default base width 64. `--mup-base-width`, `--mup-base-layers`,
+  `--mup-init-input` and `--mup-init-output` need `--mup true` or `--completep true`.
 - muP with the shape of the model as its base and the 2 init factors at 1 changes nothing. Thus
   the FLAGS of run [E] (width 256, 8 heads, 6 + 6 layers) with `--mup true --mup-base-width 256
-  --mup-base-layers 6 --mup-init-input 1 --mup-init-output 1` train [E] bit for bit
-  (`tests/test_mup.py`). At width 512 (8 heads of 64), muP then changes the attention scale, the
+  --mup-base-layers 6 --mup-init-input 1 --mup-init-output 1` train [E] bit for bit, also with
+  `--completep true` in place of `--mup true` (`tests/test_mup.py`). At width 512 (8 heads of 64), muP then changes the attention scale, the
   rates, the weight decays and the init from this base.
 - With `--query-tokens`, each patch after the first real patch of a window has one query token.
   The token of patch p goes toward the teacher latent of patch p. One term of each loss replaces
@@ -337,9 +337,9 @@ their own count of layers L. B is `--mup-base-layers`.
 - Each residual branch gets the factor sqrt(B / L): the time attention, the variate attention and
   the feed-forward net of each layer. The paper writes a / sqrt(L). Here a = sqrt(B), thus a stack
   of B layers keeps the factor 1.
-- With AdamW, the rate of each weight matrix of a branch also gets this factor. Its width factor
-  stays. These matrices are the attention projections, the gate of the attention and the 2 linear
-  layers of the feed-forward net. The paper writes this rate η / sqrt(L).
+- With AdamW, the rate of each weight matrix of a branch gets the same factor. The width factor
+  of the rate stays. The paper writes this rate η / sqrt(L). These matrices are the attention
+  projections, the gate of the attention and the 2 linear layers of the feed-forward net.
 - The depth does not change the init, the AdamW epsilon or the weight decay. The paper gives no
   depth rule for the biases, the norm gains and the depthwise convolution. They keep their width
   rules.
@@ -349,7 +349,29 @@ transformer layer has 2 linear layers in sequence: a block depth of 2. Sec. 10.3
 "no parametrization of (learning rate, block multiplier) will be able to robustly transfer
 hyperparameters across depth for transformers".
 
-This code does not have `--completep true` at this time: the flag stops the run.
+`--completep true` is CompleteP with alpha = 1: Table 1 of Dey and others, 2025
+([arXiv 2505.01618](https://arxiv.org/abs/2505.01618)). m_N is the width / `--mup-base-width`, and
+m_L = L / B in each stack.
+
+- Each residual branch gets the factor 1 / m_L = B / L.
+- The init, the rates and the weight decays are those of the muP width rules. Table 1 gives the
+  same rules, and the depth does not change them. The PyTorch init of a hidden weight has the
+  variance 1 / (3 fan-in): at m_N times the base width, it is the variance of the base divided by
+  m_N, as in Table 1.
+- The AdamW epsilon 1e-8 gets the factor of the table below. Table 1 gives the first 2 rows. The
+  other rows are our choices.
+- Our backbone has no unembedding: h and f go from an RMSNorm into the loss. Thus the output
+  multiplier 1 / m_N of Table 1 has no weight.
+- The attention logit scale is sqrt(base head size) / head size, as with `--mup true`. The paper
+  writes Q^T K / N, with a fixed head size of 64. Our head size changes with the width.
+- Table 1 gives no weight decay rule for the embeddings, the norms and the biases. They keep 0.1.
+
+| Parameters | AdamW epsilon |
+|---|---|
+| Each parameter of a residual block: the weight matrices, the norms, the depthwise convolution | 1e-8 / (m_N × m_L). A weight matrix uses its fan-in factor m for m_N: m = 1,365 / 683 for w3 of SwiGLU at 2 times the base width |
+| The embeddings: the input weights of the patch embedding and their biases, the query token, the label tables | 1e-8 / m_N |
+| The hidden layer of the patch embedding and its bias | 1e-8 / m |
+| The 2 norms after the stacks | 1e-8 |
 
 Our backbone (`--arch ours`) keeps the muP of the paper runs. It has the width rules, and each
 residual branch times B / L: the residual scale of CompleteP (alpha = 1). No flag gives this rule
@@ -358,10 +380,11 @@ to the Timestral backbone.
 A save of muP holds the 4 arguments of muP and its rule (the buffer `mup_config`).
 `model.load_backbone` (`train_head.py`, `score.py`) then gives each layer the muP scales of its
 training, and a `--resume` with other muP flags stops. A save of the code before this buffer loads
-and resumes as before. A record with no rule comes from the code before the 2 flags. That code had
-the width rules and the residual factor B / L. When each stack has B layers, its model is that of
-`--mup true`: it loads and resumes as `--mup true`. At another depth, no flag gives its model, thus
-the load and the `--resume` stop with an error. The run [L9] (9 + 9 layers, B = 6) is this case.
+and resumes as before. A record with no rule comes from the code before the 2 flags. That code is
+`--completep true` with the AdamW epsilon 1e-8 for each parameter. When each stack has B layers,
+its model is that of `--mup true`: it loads and resumes as `--mup true`. At another depth, no flag
+gives its model, thus the load and the `--resume` stop with an error. The run [L9] (9 + 9 layers,
+B = 6) is this case: the epsilon of its blocks is 1e-8, and 1e-8 / 1.5 with `--completep true`.
 
 This example is [L9-Fixed]: the flags of [L9] with Depth-muP. The width 256 is the base width,
 thus muP changes only the depth. Each branch and the rate of each weight matrix of a branch get the

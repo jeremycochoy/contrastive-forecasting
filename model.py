@@ -962,6 +962,7 @@ def build_backbone(arch="ours", **config):
 
 HIDDEN, OUTPUT, INPUT, FIXED = "hidden", "output", "input", "fixed"
 MUP_RULE, COMPLETEP_RULE, PAPER_RULE = "mup", "completep", "paper"   # the rules of mup_setup: 2 flags, our backbone
+NORMS = (nn.LayerNorm, nn.RMSNorm, TB.RMSNorm)   # out of the blocks, their gains keep the AdamW epsilon (completep_eps)
 
 
 def mup_rules(model, base, delta):
@@ -1011,12 +1012,18 @@ def mup_setup(model, config, base_width=64, base_layers=3, init_input=0.3, init_
       multiplies each residual branch (branch_factor) and the rate of each weight matrix of a branch (depth_rates) by
       sqrt(base_layers / L). The paper gives no depth rule of the init, the AdamW epsilon and the weight decay, and no
       depth rule of the biases, the norm gains and the depthwise conv: they keep their width rules.
+    - COMPLETEP_RULE (--completep): CompleteP (Dey and others, "Don't be lazy: CompleteP enables compute-efficient deep
+      transformers", arXiv 2505.01618, Table 1 with alpha = 1). Its init, rates and weight decays are those of the width
+      rules, with no depth factor. Each residual branch gets base_layers / L, and each parameter the AdamW epsilon of
+      completep_eps. Our backbone has no unembedding: h and f leave through an RMSNorm. Thus the output multiplier of
+      Table 1 has no weight.
     - PAPER_RULE: the muP of the paper runs, our backbone. The width rules, and each residual branch times base_layers
-      / L, the residual scale of CompleteP (alpha = 1). The --mup of the code before the rules had it.
+      / L, the residual scale of CompleteP. The --mup of the code before the rules had it.
     The width rules give the init (mup_init), the attention logit scale (mup_scales), and the rate and the weight decay
-    of each weight. Returns {name: (lr multiplier, weight decay multiplier)} of each parameter."""
-    if rule not in (MUP_RULE, PAPER_RULE):
-        raise ValueError(f"rule {rule!r}: give {MUP_RULE!r} or {PAPER_RULE!r}")
+    of each weight. Returns {name: (lr multiplier, weight decay multiplier, AdamW epsilon multiplier)} of each
+    parameter."""
+    if rule not in (MUP_RULE, COMPLETEP_RULE, PAPER_RULE):
+        raise ValueError(f"rule {rule!r}: give {MUP_RULE!r}, {COMPLETEP_RULE!r} or {PAPER_RULE!r}")
     with torch.random.fork_rng(devices=[]), torch.device("meta"):
         base = build_backbone(**dict(config, width=base_width))
         delta = build_backbone(**dict(config, width=2 * base_width))
@@ -1027,10 +1034,9 @@ def mup_setup(model, config, base_width=64, base_layers=3, init_input=0.3, init_
                            init_output=init_output, rule=rule))
     rates = {name: ((1.0 / m_in, m_in) if kind in (HIDDEN, OUTPUT) and bias_of is None else (1.0, 1.0))
              for name, (kind, m_in, bias_of) in rules.items()}
-    if rule == MUP_RULE:
-        for name, factor in depth_rates(model, base_layers).items():
-            rates[name] = (rates[name][0] * factor, rates[name][1])
-    return rates
+    depth = depth_rates(model, base_layers) if rule == MUP_RULE else {}
+    eps = completep_eps(model, rules, config["width"] / base_width, base_layers) if rule == COMPLETEP_RULE else {}
+    return {name: (lr * depth.get(name, 1.0), decay, eps.get(name, 1.0)) for name, (lr, decay) in rates.items()}
 
 
 def mup_init(model, rules, init_input, init_output):
@@ -1072,7 +1078,7 @@ def mup_scales(model, config, base_width, base_layers, rule):
 
 def branch_factor(rule, base_layers, layers):
     """The factor of each residual branch of a stack of ``layers`` layers: sqrt(base_layers / layers) with MUP_RULE
-    (Depth-muP), base_layers / layers with PAPER_RULE. None at the base depth."""
+    (Depth-muP), base_layers / layers with COMPLETEP_RULE and PAPER_RULE. None at the base depth."""
     if layers == base_layers:
         return None
     return math.sqrt(base_layers / layers) if rule == MUP_RULE else base_layers / layers
@@ -1086,6 +1092,32 @@ def depth_rates(model, base_layers):
     return {prefix + name: math.sqrt(base_layers / len(layers))
             for prefix, layers in mup_stacks(model).items() if len(layers) != base_layers
             for name, p in layers.named_parameters() if p.dim() == 2}
+
+
+def completep_eps(model, rules, m_n, base_layers):
+    """{name: the factor of its AdamW epsilon} of CompleteP (mup_setup), with m_N = ``m_n`` the width over the base
+    width, and m_L = L / ``base_layers`` in a stack of L layers. Table 1 gives 2 rows:
+    - each parameter of a residual block: 1 / (m_N m_L). A weight matrix of a block takes its fan-in factor m (the
+      factor of its rate) for m_N: our choice, as w3 of SwiGLU has m = 1,365 / 683 at 2 times the base width,
+    - the embeddings and the unembedding: 1 / m_N. Our embeddings are the input weights of the patch embedding, the
+      query token and the label tables. Our backbone has no unembedding.
+    Our choices for the parameters out of the blocks that Table 1 does not name: a hidden weight (the hidden layer of
+    the patch embedding) 1 / m, a bias the factor of its weight, and a norm 1."""
+    stacks = {prefix: len(layers) / base_layers for prefix, layers in mup_stacks(model).items()}
+    norms = {f"{mod_name}.{name}" for mod_name, module in model.named_modules() if isinstance(module, NORMS)
+             for name, _ in module.named_parameters(recurse=False)}
+    eps = {}
+    for name, (kind, m_in, bias_of) in rules.items():
+        m_l = next((m_l for prefix, m_l in stacks.items() if name.startswith(prefix)), None)
+        if m_l is not None:
+            eps[name] = 1.0 / ((m_in if kind == HIDDEN and bias_of is None else m_n) * m_l)
+        elif bias_of is not None:
+            eps[name] = eps[bias_of]
+        elif name in norms:
+            eps[name] = 1.0
+        else:
+            eps[name] = 1.0 / m_in if kind == HIDDEN else 1.0 / m_n
+    return eps
 
 
 MUP_RECORD = "mup_config"   # the buffer of the arguments of mup_setup: a save holds them, as arch_config

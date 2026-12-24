@@ -88,7 +88,7 @@ WINDOW_FLAGS = ("window", "forecast-block")
 MUP = dict(base_width=64, base_layers=3, init_input=0.3, init_output=0.0)
 EMA_TAU_END = 1.0           # --ema-schedule ramp: the EMA momentum ramps to 1 over the run
 MIXUP_ALPHA = 0.2
-BETAS, WEIGHT_DECAY = (0.9, 0.98), 0.1
+BETAS, WEIGHT_DECAY, EPS = (0.9, 0.98), 0.1, 1e-8
 
 
 def parse_args(argv=None):
@@ -148,23 +148,25 @@ def parse_args(argv=None):
                         "It excludes --completep. It needs --heads that divides --mup-base-width into heads of a "
                         "multiple of 4 values, for example --heads 8 at the base width 64")
     p.add_argument("--completep", choices=("true", "false"),
-                   help="timestral: CompleteP (false), its width and depth rules. It excludes --mup. Not implemented "
-                        "yet")
+                   help="timestral: CompleteP (false), its width and depth rules with alpha = 1 (README.md). It "
+                        "excludes --mup. The same base flags and needs as --mup")
     p.add_argument("--mup-base-width", type=int,
-                   help=f"--mup true: the width of the base model of muP ({MUP['base_width']}), with the heads of "
-                        "--heads. At the base width, the attention scale is that of no muP, and each weight keeps its "
-                        "rate and its weight decay")
+                   help=f"--mup true or --completep true: the width of the base model ({MUP['base_width']}), with the "
+                        "heads of --heads. At the base width, the attention scale is that of no muP, and each weight "
+                        "keeps its rate, its weight decay and its AdamW epsilon")
     p.add_argument("--mup-base-layers", type=int,
-                   help=f"--mup true: the layers of each stack of the base model ({MUP['base_layers']}). A stack of L "
-                        "layers multiplies each residual branch, and the rate of each weight matrix of a branch, by "
-                        "sqrt(base / L) (Depth-muP)")
+                   help=f"--mup true or --completep true: the layers of each stack of the base model "
+                        f"({MUP['base_layers']}). In a stack of L layers, --mup multiplies each residual branch, and "
+                        "the rate of each weight matrix of a branch, by sqrt(base / L) (Depth-muP). --completep "
+                        "multiplies each residual branch by base / L, and the AdamW epsilon of the block by base / L")
     p.add_argument("--mup-init-input", type=float,
-                   help=f"--mup true: the factor of the init of the input weights of the patch embedding "
-                        f"({MUP['init_input']}). 1: the init of no muP")
+                   help=f"--mup true or --completep true: the factor of the init of the input weights of the patch "
+                        f"embedding ({MUP['init_input']}). 1: the init of no muP")
     p.add_argument("--mup-init-output", type=float,
-                   help=f"--mup true: the factor of the init of the output weights of the last layer of each stack "
-                        f"({MUP['init_output']}: 0 at init). 1: the init of no muP. With --mup-base-width and "
-                        "--mup-base-layers at the shape of the model and both factors at 1, muP changes nothing")
+                   help=f"--mup true or --completep true: the factor of the init of the output weights of the last "
+                        f"layer of each stack ({MUP['init_output']}: 0 at init). 1: the init of no muP. With "
+                        "--mup-base-width and --mup-base-layers at the shape of the model and both factors at 1, the 2 "
+                        "rules change nothing")
     p.add_argument("--ema-tau", type=float,
                    help="the EMA momentum (0.99995). 0: the teacher copies the student")
     p.add_argument("--ema-schedule", choices=("ramp", "constant"),
@@ -338,18 +340,16 @@ def check_mup(p, a, given):
     if a.mup and a.completep:
         p.error("--mup true and --completep true exclude each other. --mup true: the width rules of muP and the depth "
                 "rule of Depth-muP. --completep true: the width and depth rules of CompleteP")
-    if a.completep:
-        p.error("--completep true is not implemented yet")
-    a.mup_rule = M.MUP_RULE if a.mup else None
+    a.mup_rule = M.MUP_RULE if a.mup else M.COMPLETEP_RULE if a.completep else None
     base_flags = [f for f in given if f.startswith("--mup-")]
     if base_flags and not a.mup_rule:
-        p.error(f"{', '.join(base_flags)} needs --mup true")
+        p.error(f"{', '.join(base_flags)} needs --mup true or --completep true")
     base = a.mup_base_width
     if a.mup_rule and (base < 1 or a.mup_base_layers < 1):
         p.error("--mup-base-width and --mup-base-layers count from 1")
     if a.mup_rule and (base % a.heads or (base // a.heads) % 4):
-        p.error(f"--{a.mup_rule} true needs --heads that divides {base // 4}: the base model of muP has the width "
-                f"{base} (--mup-base-width), and RoPE needs a head size that is a multiple of 4")
+        p.error(f"--{a.mup_rule} true needs --heads that divides {base // 4}: the base model has the width {base} "
+                "(--mup-base-width), and RoPE needs a head size that is a multiple of 4")
 
 
 def check_covariates(p, a):
@@ -818,7 +818,8 @@ def mup_arguments(args):
 
 
 def build(args, device):
-    """The model and its AdamW. muP sets the init and the rate of each parameter group."""
+    """The model and its AdamW. muP sets the init, and the rate, the weight decay and the AdamW epsilon of each
+    parameter group."""
     config = dict(width=args.width, heads=args.heads, encoder_layers=args.encoder_layers,
                   forecaster_layers=args.forecaster_layers, patch_embedding=args.patch_embedding,
                   dropout=args.dropout, dropkey=args.dropkey, conv=args.conv_kernel,
@@ -844,13 +845,13 @@ def build(args, device):
     for name, p in model.named_parameters():
         if name.startswith("teacher_"):
             continue
-        lr_m, wd_m = mults.get(name, (1.0, 1.0))
-        group = groups.setdefault((lr_m, wd_m), {"params": [], "lr": args.lr * lr_m,
-                                                 "weight_decay": WEIGHT_DECAY * wd_m})
+        lr_m, wd_m, eps_m = mults.get(name, (1.0, 1.0, 1.0))
+        group = groups.setdefault((lr_m, wd_m, eps_m), {"params": [], "lr": args.lr * lr_m,
+                                                        "weight_decay": WEIGHT_DECAY * wd_m, "eps": EPS * eps_m})
         if mults:
             group["lr_mult"] = lr_m
         group["params"].append(p)
-    opt = torch.optim.AdamW(list(groups.values()), lr=args.lr, weight_decay=WEIGHT_DECAY, betas=BETAS)
+    opt = torch.optim.AdamW(list(groups.values()), lr=args.lr, weight_decay=WEIGHT_DECAY, betas=BETAS, eps=EPS)
     if args.time_scale_embedding == "zero":                  # ablation row 5: no time scale
         with torch.no_grad():
             for table in (model.freq_embedding, model.seasonality_embedding):
