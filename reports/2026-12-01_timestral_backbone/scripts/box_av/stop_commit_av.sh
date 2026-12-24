@@ -2,7 +2,7 @@
 # cf#513, 2026-12-22 (run_box_av_f_brief.md): stop_commit_as.sh of box_as for cf-513av: the records of one stop on the branch. In order:
 # record_av.sh <which> <k> <sha8>, a commit message with the 3 scores (GM-MASE / GM-CRPS at the contexts 32,768, 8,192 and 1,024),
 # commit_av.sh. It prints the line of the 3 scores (for the PR comment and the message to the orchestrator).
-#   bash stop_commit_av.sh <f|frep|bn|gru|drop|c0s2|l9> <k> <sha8 of the score code> [<box of the head: cf-513av>]
+#   bash stop_commit_av.sh <f|frep|bn|gru|drop|c0s2|c0s3|l9> <k> <sha8 of the score code> [<box of the head: cf-513av>]
 set -euo pipefail
 WHICH=${1:?}; K=${2:?}; SHA=${3:?}; LAB=${4:-cf-513av}; CF=/home/jupyter/cf_runs/cf-513; W=$CF/runner/box_av
 case $WHICH in
@@ -12,6 +12,7 @@ case $WHICH in
   gru) RUN=timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab06_gru; NAME="row 6 (_ab06_gru, [E+Lrep] with the GRU patch embedding)" ;;
   drop) RUN=timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab10_dropout01; NAME="row 10 (_ab10_dropout01, [E+Lrep] with dropout 0.1)" ;;
   c0s2) RUN=timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed2; NAME="[C0 seed 2] (blue with the sphere, seed 2)" ;;
+  c0s3) RUN=timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed3; NAME="[C0 seed 3] (blue with the sphere, seed 3)" ;;
   l9) RUN=timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k; NAME="[L9] ([E+Lrep] with 9 + 9 layers, muP based on [E], D2Z to 130k)" ;;
   *) echo "unknown run $WHICH"; exit 2 ;;
 esac

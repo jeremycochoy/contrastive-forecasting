@@ -7,7 +7,7 @@
 #   3. the head losses CSV (gzip) to results/<run>/heads/;
 #   4. the box logs of the stop (the head log, the 2 sampler files, follow_heads.log, score_loop.log, the row checks, the save
 #      scale check) and the puller logs to results/<run>/logs_cf-513av_<k>k/.
-#   bash record_av.sh <f|frep|bn|gru|drop|c0s2|l9> <k> <sha8 of the score code> [<box of the head: cf-513av>]
+#   bash record_av.sh <f|frep|bn|gru|drop|c0s2|c0s3|l9> <k> <sha8 of the score code> [<box of the head: cf-513av>]
 # 2026-12-23: the rows of the other boxes (gru, drop, c0s2, l9), with the box of the head and the scores as the 4th argument.
 set -euo pipefail
 WHICH=$1; K=$2; SHA=$3; CF=/home/jupyter/cf_runs/cf-513; W=$CF/runner/box_av; LABELS="ts ts_c8192 ts_c1024"; LAB=${4:-cf-513av}
@@ -18,6 +18,7 @@ case $WHICH in
   gru) RUN=timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab06_gru ;;
   drop) RUN=timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab10_dropout01 ;;
   c0s2) RUN=timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed2 ;;
+  c0s3) RUN=timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed3 ;;
   l9) RUN=timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k ;;
   *) echo "unknown run $WHICH"; exit 2 ;;
 esac

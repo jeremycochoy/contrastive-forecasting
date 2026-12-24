@@ -51,6 +51,7 @@ RUNS["bn"] = (BN, f"[BN] = blue with the sphere and no representation pair: {SHA
 A6 = EL + "_ab06_gru"
 A10 = EL + "_ab10_dropout01"
 C0 = BS + "_abC0_seed2"
+C3 = BS + "_abC0_seed3"
 L9 = "timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k"
 RUNS["gru"] = (A6, f"row 6 of the L_align ablation: the FLAGS of [E+Lrep] `{EL}` with `--patch-embedding gru` (code 3f352926: "
                    "the GRU reads the missing-value flags), the trainer on cf-513bb", ("[E+Lrep]", EL))
@@ -58,11 +59,13 @@ RUNS["drop"] = (A10, f"row 10 of the L_align ablation: the FLAGS of [E+Lrep] `{E
                      "fused attention kernel with dropout), the trainer on cf-513bc", ("[E+Lrep]", EL))
 RUNS["c0s2"] = (C0, f"row C0 of the seed band: the FLAGS of blue with the sphere `{BS}` with `--seed 2` (code f2c21236), the "
                     "trainer on cf-513be", ("blue with the sphere (seed 1)", BS))
+RUNS["c0s3"] = (C3, f"row C0 of the seed band: the FLAGS of blue with the sphere `{BS}` with `--seed 3` (code f2c21236), the "
+                    "trainer on cf-513bh", ("blue with the sphere (seed 1)", BS))
 RUNS["l9"] = (L9, f"[L9]: the FLAGS of [E+Lrep] `{EL}` with 9 encoder and 9 forecaster layers, muP based on [E] (`--mup true "
                   "--mup-base-width 256 --mup-base-layers 6 --mup-init-input 1 --mup-init-output 1`: the branch scale 6/9, no "
                   "attention scale at width 256) and D2Z to 130k (`--steps 130000`), code df669ea0, the trainer on cf-513bd",
                ("[E+Lrep]", EL))
-ROWS = {"gru", "drop", "c0s2", "l9"}
+ROWS = {"gru", "drop", "c0s2", "c0s3", "l9"}
 TS = Path("/home/jupyter/rnd_runs/timestral-reproduction-25/score_runs_box")
 TS_RUNS = {"moirai_cov8h_d2z_32k_conv3_flip_w256_6l": "Timestral w256 6 layers (moirai_cov8h_d2z_32k_conv3_flip_w256_6l)",
            "moirai_cov8h_d2z_32k_conv3_flip_w256_12l": "Timestral w256 12 layers (moirai_cov8h_d2z_32k_conv3_flip_w256_12l)"}
