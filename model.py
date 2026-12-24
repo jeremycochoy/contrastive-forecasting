@@ -961,6 +961,7 @@ def build_backbone(arch="ours", **config):
 # ----------------------------------------------------------------------------- muP
 
 HIDDEN, OUTPUT, INPUT, FIXED = "hidden", "output", "input", "fixed"
+MUP_RULE, COMPLETEP_RULE, PAPER_RULE = "mup", "completep", "paper"   # the rules of mup_setup: 2 flags, our backbone
 
 
 def mup_rules(model, base, delta):
@@ -997,16 +998,47 @@ def mup_class(shapes, out_dims, in_dims):
     return OUTPUT if in_scales else INPUT if out_scales else FIXED
 
 
-def mup_setup(model, config, base_width=64, base_layers=3, init_input=0.3, init_output=0.0):
-    """muP with a base width (Tensor Programs V) and the depth rule of CompleteP (base 3 layers):
-    the init scales, the attention logit scale and the residual branch scale. Returns
-    {name: (lr multiplier, weight decay multiplier)} of each parameter."""
+def mup_stacks(model):
+    """{the name prefix: the layers} of the 2 stacks of residual layers: the encoder and the forecaster."""
+    return {"transformer.encoder_layers.": model.transformer.encoder_layers,
+            "transformer.layers.": model.transformer.layers}
+
+
+def mup_setup(model, config, base_width=64, base_layers=3, init_input=0.3, init_output=0.0, *, rule):
+    """muP from a base model of the width ``base_width`` with ``base_layers`` layers in each stack. The rules:
+    - MUP_RULE (--mup): the width rules of muP (Tensor Programs V, Adam) and the depth rule of Depth-muP (Yang, Yu, Zhu
+      and Hayou, Tensor Programs VI, ICLR 2024, arXiv 2310.02244, Eq. 1 and Table 1 with Adam). A stack of L layers
+      multiplies each residual branch (branch_factor) and the rate of each weight matrix of a branch (depth_rates) by
+      sqrt(base_layers / L). The paper gives no depth rule of the init, the AdamW epsilon and the weight decay, and no
+      depth rule of the biases, the norm gains and the depthwise conv: they keep their width rules.
+    - PAPER_RULE: the muP of the paper runs, our backbone. The width rules, and each residual branch times base_layers
+      / L, the residual scale of CompleteP (alpha = 1). The --mup of the code before the rules had it.
+    The width rules give the init (mup_init), the attention logit scale (mup_scales), and the rate and the weight decay
+    of each weight. Returns {name: (lr multiplier, weight decay multiplier)} of each parameter."""
+    if rule not in (MUP_RULE, PAPER_RULE):
+        raise ValueError(f"rule {rule!r}: give {MUP_RULE!r} or {PAPER_RULE!r}")
     with torch.random.fork_rng(devices=[]), torch.device("meta"):
         base = build_backbone(**dict(config, width=base_width))
         delta = build_backbone(**dict(config, width=2 * base_width))
     rules = mup_rules(model, base, delta)
-    stacks = {"transformer.encoder_layers.": model.transformer.encoder_layers,
-              "transformer.layers.": model.transformer.layers}
+    mup_init(model, rules, init_input, init_output)
+    mup_scales(model, config, base_width, base_layers, rule)
+    record_mup(model, dict(base_width=base_width, base_layers=base_layers, init_input=init_input,
+                           init_output=init_output, rule=rule))
+    rates = {name: ((1.0 / m_in, m_in) if kind in (HIDDEN, OUTPUT) and bias_of is None else (1.0, 1.0))
+             for name, (kind, m_in, bias_of) in rules.items()}
+    if rule == MUP_RULE:
+        for name, factor in depth_rates(model, base_layers).items():
+            rates[name] = (rates[name][0] * factor, rates[name][1])
+    return rates
+
+
+def mup_init(model, rules, init_input, init_output):
+    """The init of the width rules (mup_setup, with the classes of mup_rules). A bias gets sqrt(m) times its init, with
+    m the fan-in factor of its weight. The output weights of the last layer of each stack get ``init_output`` times
+    their init, and an output weight ``init_output`` / sqrt(m). An input weight out of the stacks gets ``init_input``
+    times its init. A hidden weight keeps its init: its variance 1 / fan-in falls with the width."""
+    stacks = mup_stacks(model)
     last = {f"{s}{len(layers) - 1}.{w}" for s, layers in stacks.items() if len(layers)
             for w in layers[-1].output_weights}
     params = dict(model.named_parameters())
@@ -1026,21 +1058,34 @@ def mup_setup(model, config, base_width=64, base_layers=3, init_input=0.3, init_
                 scale = 1.0
             if scale != 1.0:
                 params[name].mul_(scale)
-    mup_scales(model, config, base_width, base_layers)
-    record_mup(model, dict(base_width=base_width, base_layers=base_layers, init_input=init_input,
-                           init_output=init_output))
-    return {name: ((1.0 / m_in, m_in) if kind in (HIDDEN, OUTPUT) and bias_of is None else (1.0, 1.0))
-            for name, (kind, m_in, bias_of) in rules.items()}
 
 
-def mup_scales(model, config, base_width, base_layers):
+def mup_scales(model, config, base_width, base_layers, rule):
     """Set the muP scales of each layer (mup_setup): the attention logit scale sqrt(base head size) / head size, and
-    the residual branch scale base_layers / the layers of its stack. A scale of 1 / sqrt(head size) or 1 stays None."""
+    the residual branch scale of the rule (branch_factor). A scale of 1 / sqrt(head size) or 1 stays None."""
     hd, base_hd = config["width"] // config["heads"], base_width // config["heads"]
-    for stack in (model.transformer.encoder_layers, model.transformer.layers):
+    for stack in mup_stacks(model).values():
         for layer in stack:
             layer.set_scales(attn_scale=math.sqrt(base_hd) / hd if hd != base_hd else None,
-                             branch_scale=base_layers / len(stack) if len(stack) != base_layers else None)
+                             branch_scale=branch_factor(rule, base_layers, len(stack)))
+
+
+def branch_factor(rule, base_layers, layers):
+    """The factor of each residual branch of a stack of ``layers`` layers: sqrt(base_layers / layers) with MUP_RULE
+    (Depth-muP), base_layers / layers with PAPER_RULE. None at the base depth."""
+    if layers == base_layers:
+        return None
+    return math.sqrt(base_layers / layers) if rule == MUP_RULE else base_layers / layers
+
+
+def depth_rates(model, base_layers):
+    """{name: sqrt(base_layers / L)} of each weight matrix of a residual branch in a stack of L layers: the factor of
+    its rate in Depth-muP with Adam (Tensor Programs VI, Table 1: eta / sqrt(L)). These matrices are the attention
+    projections, the gate of the attention and the linear layers of the feed-forward net. A stack at the base depth
+    keeps its rates."""
+    return {prefix + name: math.sqrt(base_layers / len(layers))
+            for prefix, layers in mup_stacks(model).items() if len(layers) != base_layers
+            for name, p in layers.named_parameters() if p.dim() == 2}
 
 
 MUP_RECORD = "mup_config"   # the buffer of the arguments of mup_setup: a save holds them, as arch_config
@@ -1053,9 +1098,28 @@ def record_mup(model, arguments):
 
 def mup_of(state):
     """The arguments of mup_setup of a state dict (record_mup). None: no muP, or a save of the code before the
-    record."""
+    record. A record with no rule comes from the code before the rules: old_rule gives its rule."""
     record = state.get(MUP_RECORD)
-    return None if record is None else json.loads(bytes(record.tolist()).decode())
+    if record is None:
+        return None
+    arguments = json.loads(bytes(record.tolist()).decode())
+    return arguments if "rule" in arguments else {**arguments, "rule": old_rule(config_of(state), arguments)}
+
+
+def old_rule(config, arguments):
+    """The rule of the muP ``arguments`` of the code before the rules, for the model ``config`` (config_of). That code
+    had the width rules and the residual scale base_layers / L: PAPER_RULE, which our backbone keeps. A Timestral
+    backbone with the base depth in each stack has the model of MUP_RULE. At another depth, no flag gives its model:
+    ValueError."""
+    layers = (config["encoder_layers"], config["forecaster_layers"])
+    if config.get("arch", "ours") == "ours":
+        return PAPER_RULE
+    if all(n in (0, arguments["base_layers"]) for n in layers):
+        return MUP_RULE
+    raise ValueError(f"the muP record {arguments} has no rule: it comes from the code before --mup and --completep. "
+                     f"That code multiplied each residual branch by {arguments['base_layers']} / layers ({layers[0]} "
+                     f"+ {layers[1]} layers) with the width rules of muP, and no flag gives this model. Use the code "
+                     "of its run")
 
 
 # ----------------------------------------------------------------------------- Moirai patch sizes
@@ -1117,7 +1181,8 @@ def load_backbone(path, device="cpu", dtype="fp32"):
     """A saved backbone, in eval mode. ``dtype``: the precision of its pass. The heads and the
     scores of the paper read fp32. fp16 runs the GRU, the attention, the feed-forward net and
     the convolution in fp16: the frozen pass of the head without attention. A save with the
-    arguments of muP (MUP_RECORD) gets the muP scales of its training from them."""
+    arguments of muP (MUP_RECORD) gets the muP scales of its training from them, with the rule of
+    the save (mup_of)."""
     state = torch.load(path, map_location="cpu", weights_only=False)
     state = {k: v for k, v in state.items() if not k.startswith("channel_mixing_module.")}
     config, mup = config_of(state), mup_of(state)
@@ -1126,8 +1191,9 @@ def load_backbone(path, device="cpu", dtype="fp32"):
         if isinstance(module, GRUEncoder):
             module.dtype = dtype
     if mup is not None:   # the muP scales of the training, from the arguments of mup_setup
-        mup_scales(model, config, mup["base_width"], mup["base_layers"])
+        mup_scales(model, config, mup["base_width"], mup["base_layers"], mup["rule"])
         record_mup(model, mup)
+        state[MUP_RECORD] = getattr(model, MUP_RECORD)   # a record of the code before the rules gets its rule
     else:                 # no muP arguments: the scales of the float32 buffers
         for name, layer in model.named_modules():
             if isinstance(layer, (Layer, TB.TimestralLayer)):

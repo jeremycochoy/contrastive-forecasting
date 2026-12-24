@@ -292,8 +292,8 @@ def test_a_run_from_a_save_of_mup_has_the_mup_arguments_of_its_command(record, f
     with pytest.raises(Stop):
         train.main(SECOND + ["--mup", "true", "--mup-init-input", "1", "--init-from", str(save), "--save-dir",
                              str(tmp_path / "run")])
-    assert M.mup_of(load(first_mup)) == train.MUP
-    assert M.mup_of(models[0].state_dict()) == dict(train.MUP, init_input=1.0)
+    assert M.mup_of(load(first_mup)) == dict(train.MUP, rule=M.MUP_RULE)
+    assert M.mup_of(models[0].state_dict()) == dict(train.MUP, init_input=1.0, rule=M.MUP_RULE)
 
 
 def test_a_save_of_our_backbone_stops_the_timestral_backbone(tmp_path, monkeypatch):

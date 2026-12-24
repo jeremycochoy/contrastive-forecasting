@@ -238,9 +238,10 @@ gives the value of `--arch timestral`.
 | `--ffn gelu` | `swiglu` | our feed-forward net: GELU, 4 times the width | `python3 train.py --arch timestral --ffn gelu` |
 | `--dropout 0.1` | 0 | our dropout in the attention, in the feed-forward net and after each branch. At a head size of 24 or 32, the fused attention drops the weights after the softmax (`--kernels`) | `python3 train.py --arch timestral --dropout 0.1` |
 | `--dropkey 0.7` | 0 | DropKey in the encoder | `python3 train.py --arch timestral --dropkey 0.7` |
-| `--mup true` | `false` | our muP: the init, the rate of each weight, the attention scale and the branch factor base / layers, from a base model (the 4 flags below) | `python3 train.py --arch timestral --mup true --heads 8` |
+| `--mup true` | `false` | muP: the width rules of muP and the depth rule of Depth-muP, from a base model (the 4 flags below). It excludes `--completep` ([muP and CompleteP](#mup-and-completep)) | `python3 train.py --arch timestral --mup true --heads 8` |
+| `--completep true` | `false` | CompleteP. It excludes `--mup`. This code does not have it at this time: the flag stops the run | |
 | `--mup-base-width 256` | 64 | With `--mup true`: the width of the base model of muP, with the heads of `--heads`. A weight with m times the fan-in of the base gets the rate `--lr` / m and the weight decay 0.1 × m. The attention scale is sqrt(base head size) / head size. At the base width, the rates, the weight decays and the attention scale are those of no muP | `python3 train.py --arch timestral --width 512 --heads 8 --mup true --mup-base-width 256` |
-| `--mup-base-layers 6` | 3 | With `--mup true`: the layers of each stack of the base model. A stack of n layers multiplies its residual branches by base / n | `python3 train.py --arch timestral --mup true --heads 8 --mup-base-layers 6` |
+| `--mup-base-layers 6` | 3 | With `--mup true`: the layers of each stack of the base model. A stack of L layers multiplies each residual branch, and the rate of each weight matrix of a branch, by sqrt(base / L) | `python3 train.py --arch timestral --mup true --heads 8 --mup-base-layers 6` |
 | `--mup-init-input 1` | 0.3 | With `--mup true`: the factor of the init of the input weights of the patch embedding. 1: the init of no muP | `python3 train.py --arch timestral --mup true --heads 8 --mup-init-input 1` |
 | `--mup-init-output 1` | 0 | With `--mup true`: the factor of the init of the output weights of the last layer of each stack. 0: zero at init. 1: the init of no muP | `python3 train.py --arch timestral --mup true --heads 8 --mup-init-output 1` |
 | `--heads 8` | width / 64 | our 8 heads of 40 values | `python3 train.py --arch timestral --heads 8` |
@@ -249,8 +250,8 @@ gives the value of `--arch timestral`.
 The limits:
 
 - `--arch timestral` reads no `--loss values`, `--norm instance` or `--patch-embedding timesfm`.
-  `--query-tokens`, `--forecast-block`, `--qk-norm`, `--attn-out-norm`, `--block-norm`, `--ffn` and
-  `--mup` need it.
+  `--query-tokens`, `--forecast-block`, `--qk-norm`, `--attn-out-norm`, `--block-norm`, `--ffn`,
+  `--mup` and `--completep` need it.
 - RoPE needs a head size (width / heads) that is a multiple of 4. A width that is not a multiple
   of 64 needs `--heads`. `--mup true` needs `--heads` that divides the base width / 4: 16 at the
   default base width 64. `--mup-base-width`, `--mup-base-layers`, `--mup-init-input` and
@@ -260,10 +261,6 @@ The limits:
   --mup-base-layers 6 --mup-init-input 1 --mup-init-output 1` train [E] bit for bit
   (`tests/test_mup.py`). At width 512 (8 heads of 64), muP then changes the attention scale, the
   rates, the weight decays and the init from this base.
-- A save of a run with `--mup true` holds the 4 arguments of muP (the buffer `mup_config`).
-  `model.load_backbone` (`train_head.py`, `score.py`) then gives each layer the muP scales of the
-  training, and a `--resume` with other muP flags stops. A save of the code before this buffer
-  loads and resumes as before.
 - With `--query-tokens`, each patch after the first real patch of a window has one query token.
   The token of patch p goes toward the teacher latent of patch p. One term of each loss replaces
   the 4 terms of the horizons, and its mean reads each query token at the weight 1. The term has 4
@@ -325,6 +322,59 @@ backbone holds about 9 GB. Thus one run and one head fit together on an RTX 5090
 ```bash
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --run-name timestral_w4096_align
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --run-name timestral_w4096_tau03
+```
+
+### muP and CompleteP
+
+`--mup true` and `--completep true` exclude each other: a command with the 2 flags stops at the
+start. The 4 flags `--mup-*` give the base model.
+
+`--mup true` is muP. The width rules come from Tensor Programs V, with Adam. The depth rule is that
+of Depth-muP, Eq. 1 and Table 1 of Tensor Programs VI (Yang, Yu, Zhu and Hayou, ICLR 2024,
+[arXiv 2310.02244](https://arxiv.org/abs/2310.02244)). The encoder and the forecaster each have
+their own count of layers L. B is `--mup-base-layers`.
+
+- Each residual branch gets the factor sqrt(B / L): the time attention, the variate attention and
+  the feed-forward net of each layer. The paper writes a / sqrt(L). Here a = sqrt(B), thus a stack
+  of B layers keeps the factor 1.
+- With AdamW, the rate of each weight matrix of a branch also gets this factor. Its width factor
+  stays. These matrices are the attention projections, the gate of the attention and the 2 linear
+  layers of the feed-forward net. The paper writes this rate η / sqrt(L).
+- The depth does not change the init, the AdamW epsilon or the weight decay. The paper gives no
+  depth rule for the biases, the norm gains and the depthwise convolution. They keep their width
+  rules.
+
+The limit: the paper proves the depth rule for blocks of depth 1 only. Each branch of a
+transformer layer has 2 linear layers in sequence: a block depth of 2. Sec. 10.3 of the paper:
+"no parametrization of (learning rate, block multiplier) will be able to robustly transfer
+hyperparameters across depth for transformers".
+
+This code does not have `--completep true` at this time: the flag stops the run.
+
+Our backbone (`--arch ours`) keeps the muP of the paper runs. It has the width rules, and each
+residual branch times B / L: the residual scale of CompleteP (alpha = 1). No flag gives this rule
+to the Timestral backbone.
+
+A save of muP holds the 4 arguments of muP and its rule (the buffer `mup_config`).
+`model.load_backbone` (`train_head.py`, `score.py`) then gives each layer the muP scales of its
+training, and a `--resume` with other muP flags stops. A save of the code before this buffer loads
+and resumes as before. A record with no rule comes from the code before the 2 flags. That code had
+the width rules and the residual factor B / L. When each stack has B layers, its model is that of
+`--mup true`: it loads and resumes as `--mup true`. At another depth, no flag gives its model, thus
+the load and the `--resume` stop with an error. The run [L9] (9 + 9 layers, B = 6) is this case.
+
+This example is [L9-Fixed]: the flags of [L9] with Depth-muP. The width 256 is the base width,
+thus muP changes only the depth. Each branch and the rate of each weight matrix of a branch get the
+factor sqrt(6 / 9) = 0.816. In [L9], each branch had the factor 6 / 9.
+
+```bash
+python3 train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp \
+  --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 \
+  --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 130000 --lr 1e-3 --warmup 10000 --schedule linear \
+  --width 256 --heads 8 --patch 16 --forecast-block 64 --late-queries off --latent-sphere true \
+  --encoder-layers 9 --forecaster-layers 9 --mup true --mup-base-width 256 --mup-base-layers 6 \
+  --mup-init-input 1 --mup-init-output 1 \
+  --run-name timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k
 ```
 
 ### The values that are not observed
