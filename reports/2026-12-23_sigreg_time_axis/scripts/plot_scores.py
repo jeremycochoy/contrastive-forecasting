@@ -42,10 +42,10 @@ def main():
             a = new[new.decode == decode].sort_values("stop_k")
             b = s64[s64.decode == decode].sort_values("stop_k")
             ax.fill_between(b.stop_k, b[metric] - BAND[metric], b[metric] + BAND[metric], color=HUE_S64,
-                            alpha=0.2, lw=0, label="noise threshold (2 seeds)")
+                            alpha=0.2, lw=0, label="noise threshold")
             ax.plot(b.stop_k, b[metric], color=HUE_S64, lw=2, marker="o", ms=5, label="[S64]")
             ax.plot(a.stop_k, a[metric], color=HUE_NEW, lw=2, marker="o", ms=5,
-                    label="no EMA teacher, SIGReg t")
+                    label="no EMA teacher, SIGReg on time axis")
             ax.axhline(1.0, color="#8c8c8c", lw=1, ls=":")
             ax.set_xticks([10, 20, 40, 60, 80])
             if i == 0:

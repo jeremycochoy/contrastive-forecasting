@@ -11,7 +11,7 @@ import pandas as pd
 
 HERE = Path(__file__).parent
 HUE = {"new": "#e66101", "S64": "#3b4cc0"}
-LABEL = {"new": "no EMA teacher, SIGReg t", "S64": "[S64]"}
+LABEL = {"new": "no EMA teacher, SIGReg on time axis", "S64": "[S64]"}
 INK, GRID = "#191919", "#e6e6e6"
 
 

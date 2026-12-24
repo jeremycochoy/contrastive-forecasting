@@ -7,8 +7,8 @@
  "about": {
   "scope": "One training run: [S64] with 2 changes. Change 1: no EMA teacher (L_align compares the forecast with the student latent h, no stop-gradient). Change 2: SIGReg of h on the time axis (for each series, the SIGReg statistic over its patches, weight 1). All the other settings are those of [S64]. 80,000 steps, seed 1, 5 stops (10k, 20k, 40k, 60k, 80k), 3 contexts (32,768, 8,192, 1,024), 97 GIFT-Eval configurations.",
   "summary": [
-   "The run does not match [S64] at any stop or context. At 80k, context 32,768: GM-MASE 1.8044 against 0.8909, GM-CRPS 1.3233 against 0.6024. The scores stay above 1.0 (the seasonal naive) at each stop and context. At context 32,768, the GM-MASE stays between 1.7958 and 1.8078 from 10k to 80k.",
-   "L_align of the run falls to 0.0005 at 80k ([S64]: 0.7 to 0.8), while its scores stay far above those of [S64] at each stop.",
+   "The run does not match [S64] at any stop or context. At 80k, context 32,768: GM-MASE 1.8044 against 0.8909, GM-CRPS 1.3233 against 0.6024. The scores of the run stay above 1.0 (the seasonal naive) at each stop and context. The GM-MASE of [S64] is below 1.0 from 40k on. At context 32,768, the GM-MASE of the run stays between 1.7958 and 1.8078 from 10k to 80k.",
+   "The mean of L_align over the last 1,000 steps is 0.00051 for the run and 0.7093 for [S64]. The scores of the run stay far above those of [S64] at each stop.",
    "The mean cosine of h between 2 different series at the same patch is 0.9885 at 10k and 0.8805 at 80k ([S64]: 0.0974 and 0.0891). The latent of the run is almost the same for all series at the same patch.",
    "At 80k, the short-term prediction intervals become much worse: at context 32,768, the short-term GM-MSIS is 11.09 at 80k and 1.16 to 1.73 at 10k to 60k. This gives the GM-CRPS rise from 60k (1.2196) to 80k (1.3233). The GM-MASE of each term does not change at 80k. The GM-MASE is the main evidence of the verdict."
   ]
@@ -19,7 +19,8 @@
    "S64": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: the same model with the EMA teacher (ramp schedule) and no SIGReg on the time axis, code f2c21236. Scores: reports/2026-12-01_timestral_backbone/results/<run>/scores.csv on the cf#513 branch"
   },
   "definitions": [
-   "GM-MASE, GM-CRPS, GM-MSIS: geometric means of MASE, CRPS and MSIS over the GIFT-Eval configurations, each divided by the value of the seasonal naive. 1.0 is the score of the seasonal naive.",
+   "GM-MASE, GM-CRPS, GM-MSIS: geometric means of MASE, CRPS and MSIS over the GIFT-Eval configurations, each divided by the value of the seasonal naive. 1.0 is the score of the seasonal naive. MSIS scores the prediction intervals.",
+   "h: the latent of one patch. In [S64], L_align compares the forecast with the teacher latent (stop-gradient). In this run, it compares the forecast with the student latent h (no stop-gradient).",
    "SIGReg on the time axis: the SIGReg statistic of h over the patches of one series, in place of over the batch. The loss keeps the batch SIGReg terms on e and on h.",
    "Latent measure: the mean cosine of h between 2 different series at the same patch, 64 real windows, 2,048 patches each (results/latent_position.csv, scripts/latent_position.py).",
    "Noise threshold: the largest gap between the 2 seeds of [E+Lrep] at one stop from 40k on, 0.0186 GM-MASE and 0.0105 GM-CRPS (figures_cf513/README.md and EXECUTION_LOG.md of the cf#513 branch).",
@@ -34,9 +35,9 @@
   "Figures: scripts/plot_scores.py, scripts/plot_losses.py, scripts/plot_latents.py. The loss curves are means over 200 steps."
  ],
  "limits": [
-  "One run, one seed, 2 changes at once. The effect is the joint effect of no EMA teacher and SIGReg on the time axis: this experiment does not give the effect of either change alone. The cf#513 ablation measured no EMA teacher alone on the width-256 model.",
+  "One run, one seed, 2 changes at once. The effect is the joint effect of no EMA teacher and SIGReg on the time axis: this experiment does not give the effect of either change alone. Row 11 of the cf#513 ablation ([E+Lrep], width 256, --ema-tau 0) removed the EMA update but kept the stop-gradient (the teacher is a copy of the student). It gave GM-MASE 1.7475 and GM-CRPS 1.1749 at 80k, context 32,768 (its stop_80k.md on the cf#513 branch). This run has no teacher and no stop-gradient.",
   "The 80k GM-CRPS does not show a trend: the rise from 60k comes from the short-term prediction intervals. One configuration, bitbrains_rnd/H/short, gives 43% of the rise at context 32,768 (CRPS 0.98 at 60k, 30.36 at 80k), and m4_monthly/M/short gives 14% (results/crps_80k_vs_60k.csv). The MASE of these 2 configurations does not change.",
-  "At the contexts 32,768 and 8,192, the GM-MSIS of the medium and long terms does not change from 60k to 80k. At context 1,024 it goes up: medium 1.0332 to 3.2038, long 0.8877 to 2.3959 (results/terms_by_stop.csv).",
+  "At the contexts 32,768 and 8,192, the GM-MSIS of the medium and long terms does not change from 60k to 80k. At context 1,024 it goes up from 60k to 80k: medium 1.0332 to 3.2038, long 0.8877 to 2.3959 (results/terms_by_stop.csv).",
   "The noise thresholds come from the 2 seeds of [E+Lrep] (width 256), not from seeds of [S64].",
   "The latent measure uses 64 windows. The mean cosine of the run (0.88 to 0.99) sits far from [S64] (0.09): the gap does not depend on this sample size."
  ],
@@ -85,11 +86,11 @@
    "source": "results/latent_position.csv"
   },
   "loss_terms_at_80k": {
-   "columns": ["term", "new (mean of the last 1,000 steps)", "S64 (last row)"],
+   "columns": ["term", "new (mean of the last 1,000 steps)", "S64 (mean of the last 1,000 steps)"],
    "rows": [
-    ["l_align", 0.00051, 0.8318],
-    ["sigreg_e", 1.7557, 2.1601],
-    ["sigreg_h", 0.1161, 0.1604],
+    ["l_align", 0.00051, 0.7093],
+    ["sigreg_e", 1.7557, 2.2253],
+    ["sigreg_h", 0.116, 0.1709],
     ["sigreg_t", 1.0425, null]
    ],
    "source": "results/<run>/<run>_losses.csv.gz and the 2 losses files of [S64] on origin/experiments"

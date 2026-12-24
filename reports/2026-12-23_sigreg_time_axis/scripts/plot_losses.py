@@ -47,7 +47,7 @@ def main():
     ax = axes[0]
     style(ax)
     ax.plot(*smooth(s64, "l_align"), color=HUE_S64, lw=1.6, label="[S64]")
-    ax.plot(*smooth(new, "l_align"), color=HUE_NEW, lw=1.6, label="no EMA teacher, SIGReg t")
+    ax.plot(*smooth(new, "l_align"), color=HUE_NEW, lw=1.6, label="no EMA teacher, SIGReg on time axis")
     ax.set_yscale("log")
     ax.set_title("L_align", fontsize=10, color=INK)
     ax.legend(fontsize=8, frameon=False)
