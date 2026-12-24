@@ -14,7 +14,7 @@ CF = Path("/home/jupyter/cf_runs/cf-513")
 
 
 def repo_file(rel):
-    """The file rel in the nearest parent folder of this script that has it, at each copy depth."""
+    """The path of rel in the nearest parent folder of this script that contains rel."""
     for folder in Path(__file__).resolve().parents:
         if (folder / rel).exists():
             return folder / rel
@@ -208,15 +208,13 @@ HEAD_ROWS = [("resblock 30k head", "eval_resblock30k", "resblock30k",
               "the resblock head of 30,000 steps on [E+Lrep] at 80k", "head 30,000"),
              ("linear 15k head", "eval_linear15k", "linear15k",
               "the linear head of 15,000 steps on [E+Lrep] at 80k", "head 15,000")]
-# The times: the queue plan of the runner (orchestrator/STATE.md, 01:29 UTC on 2026-12-24).
-L9 = "timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k"
+# The times: the queue plan of the runner (orchestrator/STATE.md, 02:23 UTC on 2026-12-24).
 F_LREP = "timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k"
-PENDING = {(REF_C + "_abC0_seed3", 10): "about 06:10 UTC 2026-12-24",
-           (REF_C + "_abC0_seed3", 20): "about 06:10 UTC 2026-12-24",
-           (REF_C + "_abC0_seed3", 40): "about 04:20 UTC 2026-12-24",
-           (REF_C + "_abC0_seed3", 80): "about 05:10 UTC 2026-12-24",
-           (L9, 130): "about 02:15 UTC 2026-12-24",
-           (F_LREP, 40): "about 03:30 UTC 2026-12-24"}
+PENDING = {(REF_C + "_abC0_seed3", 10): "about 06:15 UTC 2026-12-24",
+           (REF_C + "_abC0_seed3", 20): "about 06:15 UTC 2026-12-24",
+           (REF_C + "_abC0_seed3", 40): "about 05:20 UTC 2026-12-24",
+           (REF_C + "_abC0_seed3", 80): "about 05:40 UTC 2026-12-24",
+           (F_LREP, 40): "about 04:20 UTC 2026-12-24"}
 STOPS = (10, 20, 40, 60, 80, 130)
 
 

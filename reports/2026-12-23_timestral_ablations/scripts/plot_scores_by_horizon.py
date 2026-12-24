@@ -248,7 +248,7 @@ def draw_all_horizons(runs, name, title):
                             mfc="white" if code.startswith("Timestral") else hue)
             ax.grid(color="#e7e7e7")
             ax.spines[["top", "right"]].set_visible(False)
-            ax.set_xticks(range(10, 81, 10))
+            ax.set_xticks([*range(10, 81, 10), 130])
             if i == 0:
                 ax.set_title(f"context {ctx:,} values", fontsize=12)
             if j == 0:
