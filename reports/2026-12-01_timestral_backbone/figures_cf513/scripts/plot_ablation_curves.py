@@ -7,26 +7,35 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-from plot_ablation_bars import C1_RUN, REF_C, REF_L
-from plot_scores_by_horizon import BOXRES, ours_points
+from plot_scores_by_horizon import BOXRES, C1_RUN, REF_C, REF_L, ours_points
 
 OUT = Path(__file__).parent
 CLAIMS = BOXRES / "ablation_claims"
 STOPS = (10, 20, 40, 80)
 DECODES = ("ts", "ts_c8192", "ts_c1024")
-L_RUNS = [("0", "second seed", "_ab00_seed2"), ("1", "no forked ARMA series", "_ab01_noarma"),
-          ("2", "no crossfade series", "_ab02_nocrossfade"), ("3", "no mixup", "_ab03_nomixup"),
-          ("4", "EWMA normalisation", "_ab04_ewma"), ("6", "GRU patch embedding (with the flags)", "_ab06_gru"),
-          ("8", "no depthwise conv", "_ab08_noconv"), ("9", "DropKey 0.1", "_ab09_dropkey01"),
-          ("10", "dropout 0.1", "_ab10_dropout01"), ("11", "no EMA teacher", "_ab11_noema"),
-          ("12", "no SIGReg on e", "_ab12_nosigrege"), ("13", "no SIGReg on h", "_ab13_nosigregh"),
-          ("16", "no EMA teacher, no L_rep", "_ab16_noema_norep"), ("17", "no SIGReg on e and h", "_ab17_nosigreg"),
-          ("18", "constant EMA momentum", "_ab18_emaconst")]
-C_RUNS = [("C1", "no representation pair", C1_RUN),
-          ("C3", "orange",
+# The panel titles take the words of the "Replaced by" column of the report tables.
+L_RUNS = [("0", "[E+Lrep] seed 2", REF_L + "_ab00_seed2"),
+          ("1", "No forked ARMA series", REF_L + "_ab01_noarma"),
+          ("2", "No crossfade series", REF_L + "_ab02_nocrossfade"),
+          ("3", "No mixup", REF_L + "_ab03_nomixup"),
+          ("4", "EWMA normalisation", REF_L + "_ab04_ewma"),
+          ("6", "GRU patch embedding", REF_L + "_ab06_gru"),
+          ("7", "No sphere ([C+Lrep])", "timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k"),
+          ("8", "No convolution", REF_L + "_ab08_noconv"),
+          ("9", "DropKey, p = 0.1", REF_L + "_ab09_dropkey01"),
+          ("10", "Dropout, p = 0.1, in the blocks", REF_L + "_ab10_dropout01"),
+          ("11", "Student targets", REF_L + "_ab11_noema"),
+          ("12", "No SIGReg on e", REF_L + "_ab12_nosigrege"),
+          ("13", "No SIGReg on h", REF_L + "_ab13_nosigregh"),
+          ("14", "No L_rep ([E])", "timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"),
+          ("16", "Student targets and no L_rep", REF_L + "_ab16_noema_norep"),
+          ("17", "No SIGReg at all", REF_L + "_ab17_nosigreg"),
+          ("18", "Constant momentum 0.99995", REF_L + "_ab18_emaconst")]
+C_RUNS = [("C1", "No representation positive", C1_RUN),
+          ("C3", "Matched negatives, no representation positive",
            "timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"),
-          ("C4", "no sphere", REF_C + "_abC4_nosphere"), ("C5", "no EMA teacher", REF_C + "_abC5_noema"),
-          ("C6", "no SIGReg on e and h", REF_C + "_abC6_nosigreg"), ("C7", "constant EMA momentum", REF_C + "_abC7_emaconst")]
+          ("C4", "No sphere", REF_C + "_abC4_nosphere"), ("C5", "Student targets", REF_C + "_abC5_noema"),
+          ("C6", "No SIGReg at all", REF_C + "_abC6_nosigreg"), ("C7", "Constant momentum 0.99995", REF_C + "_abC7_emaconst")]
 
 
 def step_of(run):
@@ -78,29 +87,32 @@ def points(run, metric):
     return dict(ours_points(run, "ts", "all", metric)) if run else {}
 
 
-def limits(rows, ref, ref2, metric):
+def limits(rows, refs, metric):
     """The shared y range of the paper figure: the reference seeds and every ablation value near them. A value
     far above (the runs with no EMA teacher) sits at the top edge with its number."""
-    refs = list(points(ref, metric).values()) + list(points(ref2, metric).values())
-    low, high = min(refs), max(refs)
+    ref_values = [v for run in refs for v in points(run, metric).values()]
+    low, high = min(ref_values), max(ref_values)
     near = [v for _, _, run in rows for v in points(run, metric).values() if v < high + 2 * (high - low)]
-    low, high = min(refs + near), max(refs + near)
+    low, high = min(ref_values + near), max(ref_values + near)
     pad = 0.08 * (high - low or 0.05)
     return low - pad, high + pad
 
 
-def panel(ax, run, ref, ref2, metric, top):
-    """One ablation: the 2 reference seeds, their range, and the ablation (the paper figure, plot_ablations.py)."""
-    r1, r2, got = points(ref, metric), points(ref2, metric), points(run, metric)
-    if r1:
-        ax.plot(*zip(*sorted(r1.items())), color=REF_HUE, lw=2, marker="o", ms=5, label="reference, seed 1")
-    if r2 and run != ref2:
-        ax.plot(*zip(*sorted(r2.items())), color=REF_HUE, lw=1.6, ls="--", marker="o", ms=5, mfc="white",
-                label="reference, seed 2")
-    ks = [k for k in sorted(r1) if k in r2]
+SEED_STYLES = (("seed 1", "-", 2.0, None), ("seed 2", "--", 1.6, "white"), ("seed 3", ":", 1.6, "white"))
+
+
+def panel(ax, run, refs, metric, top):
+    """One ablation: the reference seeds, their range, and the ablation (the paper figure, plot_ablations.py)."""
+    seeds = [points(r, metric) for r in refs]
+    got = points(run, metric)
+    for r, pts, (label, ls, lw, mfc) in zip(refs, seeds, SEED_STYLES):
+        if pts and run != r:
+            ax.plot(*zip(*sorted(pts.items())), color=REF_HUE, lw=lw, ls=ls, marker="o", ms=5,
+                    mfc=mfc or REF_HUE, label=f"reference, {label}")
+    ks = [k for k in sorted(seeds[0]) if all(k in p for p in seeds[1:])]
     if len(ks) > 1:
-        ax.fill_between(ks, [min(r1[k], r2[k]) for k in ks], [max(r1[k], r2[k]) for k in ks], color=REF_HUE,
-                        alpha=0.25, lw=0, zorder=0, label="range of the 2 seeds")
+        ax.fill_between(ks, [min(p[k] for p in seeds) for k in ks], [max(p[k] for p in seeds) for k in ks],
+                        color=REF_HUE, alpha=0.25, lw=0, zorder=0, label=f"range of the {len(seeds)} seeds")
     if got:
         ks = sorted(got)
         ax.plot(ks, [min(got[k], top) for k in ks], color=ROW_HUE, lw=2, marker="o", ms=6, label="ablation")
@@ -111,9 +123,9 @@ def panel(ax, run, ref, ref2, metric, top):
                             color=INK)
 
 
-def draw(rows, ref, ref2, metric, name, title):
+def draw(rows, refs, metric, name, title):
     """One panel for each ablation run, shared axes, the steps on a log scale (as the figures of the paper)."""
-    low, high = limits(rows, ref, ref2, metric)
+    low, high = limits(rows, refs, metric)
     ncols = 4
     nrows = -(-len(rows) // ncols)
     fig, axes = plt.subplots(nrows, ncols, figsize=(3.4 * ncols, 2.6 * nrows + 0.8), sharex=True, sharey=True,
@@ -121,8 +133,8 @@ def draw(rows, ref, ref2, metric, name, title):
     for ax in axes.flat[len(rows):]:
         ax.set_visible(False)
     for ax, (num, label, run) in zip(axes.flat, rows):
-        panel(ax, run, ref, ref2, metric, high)
-        ax.set_title(f"{num} · {label}", color=INK, fontsize=10)
+        panel(ax, run, refs, metric, high)
+        ax.set_title(label, color=INK, fontsize=10)
         ax.set_ylim(low, high)
         style(ax)
     for col in range(ncols):
@@ -138,9 +150,9 @@ def draw(rows, ref, ref2, metric, name, title):
     for ax in axes.flat:
         for h, n in zip(*ax.get_legend_handles_labels()):
             handles.setdefault(n, h)
-    fig.legend(list(handles.values()), list(handles), loc="lower center", frameon=False, ncol=4)
+    fig.legend(list(handles.values()), list(handles), loc="lower center", frameon=False, ncol=5)
     fig.suptitle(title, color=INK, x=0.02, ha="left")
-    fig.tight_layout(rect=(0, 0.04, 1, 0.96))
+    fig.tight_layout(rect=(0, 0.04, 1, 0.94))
     out = OUT / name
     fig.savefig(out, dpi=110)
     plt.close(fig)
@@ -148,17 +160,17 @@ def draw(rows, ref, ref2, metric, name, title):
 
 
 def main():
-    l_rows = [(n, name, REF_L + s) for n, name, s in L_RUNS]
-    print(table(l_rows, "L_align ablation (reference [E+Lrep])"))
+    print(table(L_RUNS, "L_align ablation (reference [E+Lrep])"))
     print()
-    print(table(C_RUNS, "Contrastive ablation (reference: blue with the sphere)"))
-    seed2_c = REF_C + "_abC0_seed2"
+    print(table(C_RUNS, "Contrastive ablation (reference: the contrastive loss with the sphere)"))
+    refs_l = [REF_L, REF_L + "_ab00_seed2"]
+    refs_c = [REF_C, REF_C + "_abC0_seed2", REF_C + "_abC0_seed3"]
     for metric in ("mase", "crps"):
         note = f"GM-{metric.upper()} against the steps · context 32,768, all horizons, D2Z 15k heads · lower is better"
-        draw(l_rows, REF_L, REF_L + "_ab00_seed2", metric, f"curves_ablation_lalign_{metric}.png",
-             f"cf#513 · L_align ablation: {note} · reference [E+Lrep]")
-        draw(C_RUNS, REF_C, seed2_c, metric, f"curves_ablation_contrastive_{metric}.png",
-             f"cf#513 · contrastive ablation: {note} · reference: blue with the sphere")
+        draw(L_RUNS, refs_l, metric, f"curves_ablation_lalign_{metric}.png",
+             f"L_align ablation: {note}\nreference: [E+Lrep], seeds 1 and 2")
+        draw(C_RUNS, refs_c, metric, f"curves_ablation_contrastive_{metric}.png",
+             f"contrastive ablation: {note}\nreference: the contrastive loss with the sphere, seeds 1, 2 and 3")
 
 if __name__ == "__main__":
     main()

@@ -19,6 +19,11 @@ OUT = Path(__file__).with_name("scores_by_horizon.png")   # _mase.png, _crps.png
 TERMS = ("all", "short", "medium", "long")
 CONTEXTS = ((32768, "ts"), (8192, "ts_c8192"), (1024, "ts_c1024"))   # (context, our decode)
 
+# The references of the 2 ablations, shared by the other figure scripts.
+REF_L = "timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"   # [E+Lrep]
+REF_C = "timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"    # contrastive + sphere
+C1_RUN = "timestral_w32768_d256h8_tau25_cw20_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"
+
 # (code name, label, run, hue, line, marker). Ours: the scores.csv of the report on the branch.
 OURS = [
     ("[C]", "ours · 6 + 6 layers · width 256 · 8 heads of 32 · patch 16 · conv3 · L_align, no L_rep",
@@ -27,7 +32,7 @@ OURS = [
      "timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k", "#f781bf", "-", "o"),
     ("[R32]", "ours · 8 + 8 layers · width 192 · 8 heads of 24 · patch 16 · conv3 · L_align + L_rep 1, no trivial positive",
      "timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k", "#ccb501", "-", "p"),
-    ("[E]", "ours · [C] + latent sphere (h and f on the sphere; e and the query tokens free)",
+    ("[E]", "ours · [C] + latent sphere (h and f on the sphere, e and the query tokens free)",
      "timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k", "#5d089b", "-", "h"),
     ("[E+Lrep]", "ours · [E] + L_rep 1, no trivial positive",
      "timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k", "#f329f3", "-", "d"),
@@ -39,9 +44,9 @@ OURS = [
      "timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k", "#1b9e77", ":", "P"),
     ("[S64]", "ours · as [E] at 3 + 3 layers · width 64 · 4 heads of 16",
      "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k", "#3b4cc0", "-", "s"),
-    ("[SC64]", "ours · blue with the sphere at 3 + 3 layers · width 64 · 4 heads of 16 (contrastive)",
+    ("[SC64]", "ours · the contrastive loss with the sphere at 3 + 3 layers · width 64 · 4 heads of 16",
      "timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k", "#3b4cc0", "--", "v"),
-    ("[SC128b]", "ours · blue with the sphere at 3 + 3 layers · width 128 · 4 heads of 32 (contrastive)",
+    ("[SC128b]", "ours · the contrastive loss with the sphere at 3 + 3 layers · width 128 · 4 heads of 32",
      "timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k", "#e66101", "--", "^"),
     ("[S128]", "ours · as [E] at 3 + 3 layers · width 128 · 8 heads of 16",
      "timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k", "#e66101", "-", "D"),
@@ -159,10 +164,8 @@ def draw(runs, metric, table):
                       mfc="white" if c.startswith("Timestral") else h) for c, _, h, l, mk, _ in runs]
     labels = [f"{code} {label} — {status(pts)}" for code, label, _, _, _, pts in runs]
     fig.legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, 0.005), ncol=2, frameon=False, fontsize=9)
-    noise = "0.0186" if metric == "mase" else "0.0105"
-    fig.suptitle(f"cf#513 · GM-{metric.upper()} by step at the contexts 32,768, 8,192 and 1,024, by horizon term · "
-                 f"window 32,768 · ours: backbone + D2Z 15k head, Timestral decode · noise threshold (all): {noise}",
-                 fontsize=12)
+    fig.suptitle(f"GM-{metric.upper()} by step at the contexts 32,768, 8,192 and 1,024, by horizon term · "
+                 "window 32,768 · ours: backbone + D2Z 15k head, Timestral decode", fontsize=12)
     fig.tight_layout(rect=(0, 0.13, 1, 0.97))
     out = OUT.with_name(f"{OUT.stem}_{metric}.png")
     fig.savefig(out, dpi=90)
@@ -190,50 +193,57 @@ FOCUS = ("[C]", "[C+Lrep]", "[E]", "[E+Lrep]", "Timestral w256 6L", "Timestral w
 def draw_focus(runs):
     """The base-model choice: the 4 candidates and the 2 Timestral runs of the same width."""
     draw_all_horizons([r for r in runs if r[0] in FOCUS], "scores_base_model.png",
-                      "cf#513 · the base model: [C], [C] + L_rep, [E] (= [C] + sphere), [E+Lrep], and Timestral at "
-                      "width 256 · noise thresholds 0.0186 GM-MASE, 0.0105 GM-CRPS")
+                      "the base model: [C], [C+Lrep], [E] (= [C] + sphere), [E+Lrep], and Timestral at width 256")
 
 
 def draw_scaling(runs):
     """[F] and [F+Lrep] (width 512, muP based on [E]) against [E] and [E+Lrep] (width 256): same hue for the same
     losses, a dashed line at width 512."""
     draw_all_horizons([r for r in runs if r[0] in ("[E]", "[E+Lrep]", "[F]", "[F+Lrep]", "[L9]")], "scores_scaling_F.png",
-                      "cf#513 · muP runs: [F] and [F+Lrep] (width 512, 8 heads of 64; dashed) and [L9] (9 + 9 layers; dotted), "
-                      "muP based on [E], against [E] and [E+Lrep] · noise thresholds 0.0186 GM-MASE, 0.0105 GM-CRPS")
+                      "muP runs: [F] and [F+Lrep] (dashed, width 512, 8 attention heads of 64) and [L9] (dotted, "
+                      "9 + 9 layers), muP based on [E], against [E] and [E+Lrep]")
 
 
 def draw_small(runs):
     """The small models at 3 + 3 layers: L_align (solid) against the contrastive loss (dashed), same hue per width."""
     draw_all_horizons([r for r in runs if r[0] in ("[S64]", "[SC64]", "[S128]", "[SC128b]")], "scores_small_models.png",
-                      "cf#513 · small models (3 + 3 layers): L_align [S64], [S128] (solid) against the contrastive loss "
-                      "[SC64], [SC128b] (dashed) · noise thresholds 0.0186 GM-MASE, 0.0105 GM-CRPS")
+                      "small models (3 + 3 layers): L_align [S64], [S128] (solid) against the contrastive loss "
+                      "[SC64], [SC128b] (dashed)")
 
 
-# Blue and orange with the sphere: the backbone of [E] with the contrastive loss (code, label, run, hue, line, marker).
+# The contrastive loss with the sphere, on the backbone of [E]: the reference and 2 of its ablations
+# (code, label, run, hue, line, marker).
 CONTRASTIVE = [
-    ("blue", "ours · [E] with the contrastive loss, with the representation pair",
+    ("contrastive reference", "ours · [E] with the contrastive loss, with the representation positive",
      "timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k", "#0072b2", "-", "^"),
-    ("orange", "ours · blue, matched negatives, no representation pair",
+    ("matched negatives, no representation positive", "ours · the contrastive reference with matched negatives and no representation positive",
      "timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k", "#e69f00", "-",
      "v"),
-    ("[BN]", "ours · blue, no representation pair (row C1)",
+    ("no representation positive", "ours · the contrastive reference with no representation positive (row C1)",
      "timestral_w32768_d256h8_tau25_cw20_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k", "#009e73", "-", "s"),
 ]
 BASES = ("[C]", "[C+Lrep]", "[E]", "[E+Lrep]")
 
 
 def draw_contrastive(runs):
-    """Blue and orange with the sphere against the 4 runs with L_align: [C], [C] + L_rep, [E] and [E+Lrep]."""
+    """The contrastive reference and 2 of its ablations against the 4 runs with L_align: [C], [C+Lrep], [E], [E+Lrep]."""
     extra = [(code, label, hue, line, marker,
               {(c, "all", m): ours_points(run, d, "all", m) for c, d in CONTEXTS for m in ("mase", "crps")})
              for code, label, run, hue, line, marker in CONTRASTIVE]
     draw_all_horizons([r for r in runs if r[0] in BASES] + extra, "scores_contrastive_sphere.png",
-                      "cf#513 · blue, orange and [BN] (the contrastive loss, with the sphere) against [C], [C] + L_rep, [E] "
-                      "and [E+Lrep] (L_align) · noise thresholds 0.0186 GM-MASE, 0.0105 GM-CRPS")
+                      "the contrastive reference and 2 of its ablations (the contrastive loss, with the sphere) "
+                      "against [C], [C+Lrep], [E] and [E+Lrep] (L_align)")
+
+
+def step_ticks(runs):
+    """The step ticks: 10k to 80k, and 130k only when a run of the figure has a point after 80k."""
+    late = any(k > 80 for *_, pts in runs for points in pts.values() for k, _ in points)
+    return [*range(10, 81, 10)] + ([130] if late else [])
 
 
 def draw_all_horizons(runs, name, title):
     """One figure of all horizons: rows = GM-MASE and GM-CRPS, columns = contexts."""
+    ticks = step_ticks(runs)
     fig, axes = plt.subplots(2, len(CONTEXTS), figsize=(18, 9.5), sharex=True)
     for i, metric in enumerate(("mase", "crps")):
         for j, (ctx, _) in enumerate(CONTEXTS):
@@ -245,7 +255,7 @@ def draw_all_horizons(runs, name, title):
                             mfc="white" if code.startswith("Timestral") else hue)
             ax.grid(color="#e7e7e7")
             ax.spines[["top", "right"]].set_visible(False)
-            ax.set_xticks(range(10, 81, 10))
+            ax.set_xticks(ticks)
             if i == 0:
                 ax.set_title(f"context {ctx:,} values", fontsize=12)
             if j == 0:

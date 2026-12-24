@@ -1,5 +1,6 @@
-"""cf#513: the training loss terms of [F] and [F+Lrep] against [E] and [E+Lrep], and of [BN] (blue with no
-representation pair) against blue and orange, in bins of 1,000 steps. Run it again to update:
+"""cf#513: the training loss terms of [F] and [F+Lrep] against [E] and [E+Lrep], and of the contrastive
+reference against its runs with no representation positive and with matched negatives and no representation positive, in
+bins of 1,000 steps. Run it again to update:
     python3 plot_training_curves_f_bn.py
 """
 from pathlib import Path
@@ -19,13 +20,13 @@ F_RUNS = [  # (code, run, hue, marker)
 F_TERMS = [("l_align", "L_align", False), ("sigreg_e", "SIGReg on e", True), ("sigreg_h", "SIGReg on h", True),
            ("l_rep", "L_rep", False)]
 C_RUNS = [
-    ("blue", "timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k", "#0072b2", "^"),
-    ("orange", "timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k",
+    ("contrastive reference", "timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k", "#0072b2", "^"),
+    ("matched negatives, no representation positive", "timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k",
      "#e69f00", "v"),
-    ("[BN]", "timestral_w32768_d256h8_tau25_cw20_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k", "#009e73", "s"),
+    ("no representation positive", "timestral_w32768_d256h8_tau25_cw20_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k", "#009e73", "s"),
 ]
-C_TERMS = [("l_joint", "L_joint (the contrastive loss)", False), ("cos_forecast", "cosine of the forecast pair", False),
-           ("cos_latent", "cosine of the representation pair", False), ("sigreg_e", "SIGReg on e", True),
+C_TERMS = [("l_joint", "L_joint (the contrastive loss)", False), ("cos_forecast", "cosine of the forecast positive", False),
+           ("cos_latent", "cosine of the representation positive", False), ("sigreg_e", "SIGReg on e", True),
            ("sigreg_h", "SIGReg on h", True)]
 
 
@@ -61,8 +62,9 @@ def main():
     draw(F_RUNS, F_TERMS, f"cf#513 · training loss terms (means of {BIN:,} steps): [F] and [F+Lrep] (width 512, muP based "
          "on [E]) against [E] and [E+Lrep] (width 256) · our SIGReg grows with sqrt(width): at width 512 it is sqrt(2) "
          "times the value of latents of the same shape", "training_curves_F.png")
-    draw(C_RUNS, C_TERMS, f"cf#513 · training loss terms (means of {BIN:,} steps): blue, orange and [BN] (blue with no "
-         "representation pair), the contrastive loss with the sphere", "training_curves_contrastive.png")
+    draw(C_RUNS, C_TERMS, f"cf#513 · training loss terms (means of {BIN:,} steps): the contrastive reference, its run with "
+         "matched negatives and no representation positive, and its run with no representation positive (the contrastive loss "
+         "with the sphere)", "training_curves_contrastive.png")
 
 
 if __name__ == "__main__":

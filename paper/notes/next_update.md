@@ -99,5 +99,16 @@ The rules:
 
 The v2 of the paper has no GRU row (row 6, the GRU patch embedding with the flags of the missing values). At 10k, 20k
 and 40k its GM-MASE at context 32,768 is worse than the reference by more than the seed gap, and the gap grows with
-each stop. The run continues to 80k. The report `reports/2026-12-23_timestral_ablations/` keeps the GRU row with
+each stop. At 80k it has 0.9036 / 0.6372 at the context 32,768, also worse than the reference by more than the seed
+gap. The report `reports/2026-12-23_timestral_ablations/` keeps the GRU row with
 the other rows, all the runs of cf#513 and the figures.
+
+## The third seed of the contrastive reference (2026-12-24)
+
+> I guess we can do the paper without this one. And update the paper later. (the user, 2026-12-23 14:42:10 UTC)
+
+The v2 of the paper uses seeds 1 and 2 of each reference. Seed 3 of the contrastive reference is now complete. At the
+context 32,768 at 80k, seed 3 is between seeds 1 and 2: GM-MASE 0.7728, 0.8164 and 0.7832, GM-CRPS 0.5368, 0.5691
+and 0.5559 (seeds 1, 2 and 3). Thus the seed gap of the paper (0.0436 / 0.0323) does not change. With 3 seeds, the
+reference mean is 0.7908 / 0.5539 (with 2 seeds: 0.7946 / 0.5529), and no bold mark of the table changes. The report
+`reports/2026-12-23_timestral_ablations/` uses the 3 seeds, and `seed_pairs.png` shows them at each stop.
