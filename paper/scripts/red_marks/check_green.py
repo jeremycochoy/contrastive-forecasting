@@ -8,7 +8,7 @@ files with no mark. The new mark is \\chgb (blue), and chgbblock for display mat
 (\\chg, chgblock) or a red mark (\\del, delblock, \\delfigure, \\deltable) left outside a comment
 stops it too.
 
-    python3 check_green.py            # all the section files; exit code 1 if a word has no mark
+    python3 check_green.py            # all the section files. Exit code 1 if a word has no mark
 
 For each file: A = the accepted text, C = the current text with the blue marks removed (with their
 content). If each new word is blue, C keeps only old words, in their old order. So each word that
@@ -29,7 +29,7 @@ from redmarks import match  # noqa: E402  (brace matching)
 
 PAPER = HERE.parent.parent
 # The old text of this round: the section files of the newest accepted_* folder (by name). The first
-# one holds the text after the green was accepted (2026-12-23); accept_marks.py writes the next ones.
+# one holds the text after the green was accepted (2026-12-23). accept_marks.py writes the next ones.
 _BASES = sorted(HERE.glob("accepted_*/sections"))
 ACCEPTED = _BASES[-1] if _BASES else HERE / "accepted_MISSING" / "sections"
 LABEL = ACCEPTED.parent.name.removeprefix("accepted_")
@@ -107,7 +107,7 @@ def old_marks():
 # The user's rule: the tables hold the numbers. The text says what they mean, and gives a number
 # only to point at something very important.
 MAX_NUMBERS = 2
-NUMBER = re.compile(r"\$\s*[0-9][0-9.,{}\\%]*\s*\$")   # $0.13$, $12{,}178$, $95\%$; not $6 + 6$
+NUMBER = re.compile(r"\$\s*[0-9][0-9.,{}\\%]*\s*\$")   # $0.13$, $12{,}178$, $95\%$, but not $6 + 6$
 
 
 def many_numbers(name):

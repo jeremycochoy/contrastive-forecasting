@@ -88,7 +88,7 @@ def convert(s, log):
                s, flags=re.S)
     # The begin and end markers.
     s = re.sub(r"\\DIF(add|del)(begin|end)(FL)? ?", "", s)
-    # \DIFadd{X} -> X ; \DIFdel{X} -> \del{X}
+    # \DIFadd{X} -> X, and \DIFdel{X} -> \del{X}
     out, i = [], 0
     pat = re.compile(r"\\DIF(add|del)(FL)?\{")
     while True:

@@ -1,13 +1,13 @@
 """Rebuild the red marks of the paper: the text of the arXiv version (commit ARXIV) that the current version removes.
 
-The current source, without its red marks, gives the new text; git gives the old text. latexdiff finds the removed
+The current source, without its red marks, gives the new text. Git gives the old text. latexdiff finds the removed
 pieces, and transplant.py puts them into the new text as \\del{...} (removed text) and delblock (removed display
 math), with no other change to the new text. Then the three changed tables get their old version on a red ground
 (\\deltable), the removed figures come back in a red frame (\\delfigure), and the red text stops pointing to
-labels that no longer exist. main.tex defines the macros; the build with NOCHG drops them all.
+labels that no longer exist. main.tex defines the macros. The build with NOCHG drops them all.
 
-Usage: python3 scripts/red_marks/apply_red.py [--check]   (from paper/; --check: write nothing, report the files
-that would change)"""
+Usage: python3 scripts/red_marks/apply_red.py [--check]   (run it from paper/. With --check, it writes
+nothing and reports the files that would change.)"""
 import re, subprocess, sys
 from pathlib import Path
 HERE = Path(__file__).parent
@@ -37,7 +37,7 @@ CHECK = "--check" in sys.argv
 ONLY = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--only=")), None)  # --only=data,method: write these files only
 NAMES = ["abstract", "introduction", "method", "data", "experiments", "results", "ablation", "conclusion",
          "appendix_parameters", "appendix_ablation_curves", "appendix_horizon"]
-# appendix_head.tex: removed in this revision; sections/appendix_head_removed.tex shows its old text in red.
+# appendix_head.tex: removed in this revision. sections/appendix_head_removed.tex shows its old text in red.
 
 def tabular(t, label):
     k = t.index("\\label{" + label + "}")
@@ -66,7 +66,7 @@ def replace_once(s, o, n, what):
 
 out = {}
 def one_punct(t):
-    """A red piece that ends with the mark (. , ; :) that comes right after it, as text or as the start of a
+    """A red piece that ends with the mark (a period, comma, semicolon or colon) that comes right after it, as text or as the start of a
     green piece, loses that mark: "left\\del{, and ... corpus.}. Each" would show "corpus. ." in the PDF.
     The old text keeps the mark that follows. A red piece with nothing left goes. The text without red is the same."""
     from redmarks import match

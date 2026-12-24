@@ -6,7 +6,7 @@ code f2c21236, context 32,768). Per-config GIFT-Eval results:
   residual blocks, 30,000 steps: paper/data/heads/resblock30k_80k.csv
   linear, 15,000 steps:          paper/data/heads/linear15k_80k.csv
 Each GM is checked against the score file that the run wrote on elisa (paper/data/heads/score_*.txt,
-4 decimals); a mismatch stops the script.
+4 decimals). A mismatch stops the script.
 Writes paper/data/heads/scores.csv and paper/figures/heads_by_term.pdf: the GM-MASE and
 GM-CRPS of the two residual-block heads by term (the linear head is in the table only), and
 paper/figures/heads_gap.pdf: the change of the 30k residual-block head from the 15k one, in percent.

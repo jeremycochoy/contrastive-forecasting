@@ -3,7 +3,7 @@
 Then it saves the accepted sections in accepted_<label>/sections: check_green.py takes the newest
 accepted_* folder (by name) as the text with no mark.
 
-    python3 accept_marks.py <label>        # e.g. 2026-12-24_arxiv_v2
+    python3 accept_marks.py <label>        # for example 2026-12-24_arxiv_v2
 
 All or nothing: it writes no file if a mark does not close, if a mark is left outside the comments,
 or if a file changed while it ran. It keeps a space, or adds {}, where a command name would
@@ -19,7 +19,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from redmarks import match  # noqa: E402  (brace matching; skips escaped braces and comments)
+from redmarks import match  # noqa: E402  (brace matching that skips escaped braces and comments)
 
 PAPER = HERE.parent.parent
 BLOCK_LINE = re.compile(r"^[ \t]*\\(?:begin|end)\{chgbblock\}[ \t]*\n", re.M)

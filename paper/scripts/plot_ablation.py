@@ -9,10 +9,10 @@ reference of L_contrastive has one training (the user, 2026-12-23: its second se
 seeds), so its figures have no band and no bold.
 Best stop of a run: its stop with the lowest GM-MASE, for both metrics (as in the first version).
 Certainty that a row is worse: the share of 100,000 draws of the 23 GIFT-Eval datasets, with
-replacement (a dataset keeps all its configurations; the 6 M4 sets are one dataset), in which
-the row is above its reference (L_align: the mean of the two trainings; for seed 2: above
-seed 1). A draw selects the best stop of each run again. It gives the effect of the choice of the
-datasets, not the effect of a second training.
+replacement (a dataset keeps all its configurations, and the 6 M4 sets are one dataset), in
+which the row is above its reference (for L_align, the mean of the two training runs, and for
+seed 2, seed 1). A draw selects the best stop of each run again. It gives the effect of the
+choice of the datasets, not the effect of a second training run.
 A run with no 80k score yet is only in the step figures.
 
 Writes:
@@ -70,7 +70,7 @@ def load():
 
 
 def bootstrap(meta, scores, sums):
-    """{metric: array (key, stop, draw)} of the GM scores; draw 0 is the data itself. NaN: no score."""
+    """{metric: array (key, stop, draw)} of the GM scores. Draw 0 is the data itself. NaN: no score."""
     keys = list(meta)
     names = sorted({d for v in sums.values() for d in v})
     counts = np.array([next(v[d][1] for v in sums.values() if d in v) for d in names], float)
@@ -181,7 +181,7 @@ def column(ax, x, header, texts):
 
 
 def dot(ax, base, value, y, xlim):
-    """The line from the reference and the dot of one row; a score beyond the axis sits at its edge."""
+    """The line from the reference and the dot of one row. A score beyond the axis sits at its edge."""
     if value > xlim[1]:
         x = xlim[1]
         ax.plot([base, x], [y, y], color=ROW_HUE, lw=1.4, zorder=2)
@@ -316,7 +316,7 @@ def series(scores, key, column):
 
 def block(sub, meta, scores, table, draw, own_scale, legend):
     """One panel per ablation of a table (4 columns). draw(ax, key) draws a panel and returns its
-    values; the panels outside own_scale share the y range of their values. An empty slot holds
+    values. The panels outside own_scale share the y range of their values. An empty slot holds
     the legend."""
     refs = REFS[table]
     keys = [k for k in meta if meta[k][0] == table and k not in refs]

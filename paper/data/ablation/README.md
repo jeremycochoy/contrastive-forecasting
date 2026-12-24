@@ -38,7 +38,7 @@ The rows are those of the table of the cf#513 orchestrator at 20:35 UTC on 2026-
 
 - Reference of L_align: the mean of its two trainings (seeds 1 and 2). Noise of one
   training: the gap between the two at 80k (the user: the noise is measured at 80k). It is
-  also the largest gap over the four stops; `plot_ablation.py` stops if that changes, since
+  also the largest gap over the four stops. `plot_ablation.py` stops if that changes, since
   the captions say "the largest gap at the same stop". Bold: worse than the mean by more
   than the noise. The user, 2026-12-23: "we keep the two seeds and noise band for the
   L_align. We only remove for L_contrastive."

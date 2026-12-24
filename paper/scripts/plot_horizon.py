@@ -4,9 +4,9 @@ long) along training.
 Reads paper/data/horizon/gm_by_term.csv (from paper/scripts/horizon_scores.py)
 and writes:
   paper/figures/horizon_models.pdf: GM-MASE and GM-CRPS of the models of
-    Table 1 on each term, at each scored stop;
+    Table 1 on each term, at each scored stop.
   paper/figures/horizon_ablations_mase.pdf, horizon_ablations_crps.pdf: the
-    gap between each ablation and the mean of the two trainings of the
+    gap between each ablation and the mean of the two training runs of the
     reference, on each term, at each scored stop.
 Usage: python3 paper/scripts/plot_horizon.py          (the figures of the first version)
        python3 paper/scripts/plot_horizon.py --v2     (horizon_models.pdf of this version)

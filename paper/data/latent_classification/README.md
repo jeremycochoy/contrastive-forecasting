@@ -24,7 +24,7 @@ add `lda_points.py`, then `run_paper.sh setup`, `smoke`, `extract`, `analyse`.
   windows with at least one observed value.
 - Latent: the state of the last context token that the forecast reads. Our models: `h` on the
   sphere of radius 16. Timestral: the output of the norm of the time attention of the last block
-  (the query tokens read keys and values made from it; report 525 proves it on each model).
+  (the query tokens read keys and values made from it, and report 525 proves it on each model).
 - Probes (`latent_metrics.probe_scores`): fit on the windows of half of the series, scored on the
   other half (a series and the series that share a window with it stay on one side). The C of a
   probe comes from 3 folds by series on the fit half. Balanced accuracy, with a 95 % interval from
@@ -41,5 +41,5 @@ add `lda_points.py`, then `run_paper.sh setup`, `smoke`, `extract`, `analyse`.
   10 frequencies: 10S, A and Q are each in one dataset only, so a split of the datasets cannot put
   them on both sides.
 - `lda_points.csv`, `lda_accuracy.csv`: the points of Figure `fig:latent-lda`
-  (`latent_metrics.lda_view`: an LDA fit on half of the series, the points of the other half; the
+  (`latent_metrics.lda_view`: an LDA fit on half of the series, the points of the other half, and the
   frequency in 7 groups). `scripts/plot_latent_lda.py` draws `figures/latent_lda.pdf`.

@@ -5,7 +5,7 @@ GM-CRPS over the 97 GIFT-Eval configurations and over each term (short, medium, 
 paper/data/gift_eval/seasonal_naive.csv. For the bootstrap of plot_ablation.py: the sum of
 log(score / seasonal naive) over the configurations of each dataset (the 6 M4 sets are one
 dataset, as in the first version). Each GM is checked against the score file that the run wrote
-on elisa (4 decimals); a mismatch stops the script.
+on elisa (4 decimals). A mismatch stops the script.
 
 Input: a local copy of these files of /home/jupyter/cf_runs/cf-513 on elisa (scp, read only):
   <run>/eval/<k>k/ts_<code>/gift_eval_results/all_results.csv
@@ -118,8 +118,8 @@ def main():
             for m in COLUMNS:
                 for term in TERMS:
                     line[f"{m}_{term}"] = gm([v for c, v in logs[m].items() if c.split("/")[-1] == term])
-            # A run scored again after a resume has "_r<N>" before the stop (_r2; the GRU run went to
-            # _r8): the highest N is the newest file. With no resume, the name has no suffix.
+            # A run scored again after a resume has "_r<N>" before the stop (_r2, and up to _r8 for the
+            # GRU run). The highest N is the newest file. With no resume, the name has no suffix.
             box = copy / run / "results_box"
             plain = box / f"score_{run}_{k}k_ts_{code}.txt"
             resumed = {int(m.group(1)): p for p in box.glob(f"score_{run}_r*_{k}k_ts_{code}.txt")
