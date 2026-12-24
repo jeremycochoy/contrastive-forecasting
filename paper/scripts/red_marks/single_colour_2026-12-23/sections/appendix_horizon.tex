@@ -1,0 +1,119 @@
+\section{Scores by forecast horizon}
+\label{app:horizon}
+% c Yes, now for both. The table has our two models, the ablations of L_align (Table tab:ablation) and, new, those of L_contrastive (Table tab:ablation-contrastive); the matched-negatives row is filled from ours_v2_contrastive_matched_norep_80k.csv (its "all" scores give back 0.774 / 0.534). Figure fig:horizon-models shows both models. The two figures of the ablations are pending; they will show the ablations of both tables. I also named the rows L_align / L_contrastive and cut the numbers that repeat the table from the text.
+
+GIFT-Eval sorts its $97$ configurations into three terms: $55$
+short-term, $21$ medium-term and $21$ long-term configurations. A
+medium-term forecast has $10$ times as many steps as the short-term
+forecast of the same dataset, and a long-term forecast $15$
+times~\citep{aksu2024gifteval}. Table~\ref{tab:horizon} gives the
+GM-MASE and the GM-CRPS of each term after \chg{$80{,}000$} steps, for the
+models of Table~\ref{tab:gift-eval} and the ablations of
+Table~\ref{tab:ablation}\chg{ and Table~\ref{tab:ablation-contrastive}}. Figure~\ref{fig:horizon-models} gives the
+scores of the models on each term at each scored stop.
+Figures~\ref{fig:horizon-ablations-mase}
+and~\ref{fig:horizon-ablations-crps} give the gap between each
+ablation and the reference on each term.
+
+A term has fewer configurations than the full benchmark, so its
+scores are noisier. 
+
+\chg{Our two models are above the Timestral model of $6$ layers on each
+term. The gap is largest on the short term and smallest on the long
+term. Earlier in training, our two models score close to this
+Timestral model or below it in GM-MASE on the medium and the long
+terms (Figure~\ref{fig:horizon-models}).}
+
+\chg{Dropout of $0.1$ and no mixup degrade the performance.}
+
+% Scores of this version: the per-configuration tables of paper/data/gift_eval/
+% (ours_v2_*, timestral_w256_*l_80k) against seasonal_naive.csv, by the term of each
+% configuration (the "all" rows give back Tables 1 and 2). Along training:
+% paper/data/timestral_backbone/scores_by_step.csv. Figure: paper/scripts/plot_horizon.py --v2.
+% The ablations, by term: paper/data/ablation/scores_by_step.csv (paper/scripts/ablation_scores.py);
+% their figures: paper/scripts/plot_ablation.py (horizon_ablations_v2_*.pdf).
+% The first version (arXiv v1): paper/data/horizon/gm_by_term.csv (paper/scripts/horizon_scores.py).
+% The term multipliers 1, 10 and 15: Term.multiplier in gift_eval/data.py of the GIFT-Eval code.
+\begin{table}[!htb]
+  \centering
+  \caption{GM-MASE and GM-CRPS on each GIFT-Eval term after \chg{$80{,}000$
+    steps, with a context of $32{,}768$ values}. Lower is better, and seasonal naive scores $1$. The short,
+    medium and long terms have $55$, $21$ and $21$ configurations. The
+    ablations are the rows of Table~\ref{tab:ablation}\chg{ and of
+    Table~\ref{tab:ablation-contrastive}}, in the same
+    order. \chg{A dash marks a run that has not ended yet.}}
+  \label{tab:horizon}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lcccccc}
+    \toprule
+    & \multicolumn{3}{c}{GM-MASE} & \multicolumn{3}{c}{GM-CRPS} \\
+    \cmidrule(lr){2-4} \cmidrule(lr){5-7}
+    Model & Short & Medium & Long & Short & Medium & Long \\
+    \midrule
+    \chg{Ours, $\mathcal{L}_{\mathrm{align}}$, seed $1$} & \chg{$0.778$} & \chg{$0.757$} & \chg{$0.769$} & \chg{$0.572$} & \chg{$0.494$} & \chg{$0.480$} \\
+    \chg{Ours, $\mathcal{L}_{\mathrm{align}}$, seed $2$} & \chg{$0.797$} & \chg{$0.785$} & \chg{$0.802$} & \chg{$0.593$} & \chg{$0.505$} & \chg{$0.494$} \\
+    \chg{Ours, $\mathcal{L}_{\mathrm{contrastive}}$} & \chg{$0.783$} & \chg{$0.754$} & \chg{$0.764$} & \chg{$0.579$} & \chg{$0.492$} & \chg{$0.480$} \\
+    \chg{Timestral, $8$ layers} & \chg{$0.767$} & \chg{$0.753$} & \chg{$0.765$} & \chg{$0.566$} & \chg{$0.484$} & \chg{$0.471$} \\
+    \chg{Timestral, $6$ layers} & \chg{$0.750$} & \chg{$0.746$} & \chg{$0.767$} & \chg{$0.550$} & \chg{$0.475$} & \chg{$0.469$} \\
+    \chg{Timestral, $12$ layers} & \chg{$0.742$} & \chg{$0.743$} & \chg{$0.764$} & \chg{$0.548$} & \chg{$0.469$} & \chg{$0.464$} \\
+    \midrule
+    No \chg{forked ARMA} series & \chg{$0.777$} & \chg{$0.767$} & \chg{$0.785$} & \chg{$0.582$} & \chg{$0.494$} & \chg{$0.482$} \\
+    No crossfade series & \chg{$0.787$} & \chg{$0.778$} & \chg{$0.792$} & \chg{$0.583$} & \chg{$0.497$} & \chg{$0.488$} \\
+    No mixup & \chg{$0.806$} & \chg{$0.807$} & \chg{$0.820$} & \chg{$0.601$} & \chg{$0.514$} & \chg{$0.502$} \\
+    \midrule
+    \chg{EWMA normalisation} & \chg{$0.842$} & \chg{$0.960$} & \chg{$0.921$} & \chg{$0.635$} & \chg{$0.642$} & \chg{$0.579$} \\
+    \chg{GRU patch embedding} & \chg{---} & \chg{---} & \chg{---} & \chg{---} & \chg{---} & \chg{---} \\
+    \midrule
+    No sphere & \chg{$0.779$} & \chg{$0.766$} & \chg{$0.772$} & \chg{$0.578$} & \chg{$0.494$} & \chg{$0.477$} \\
+    No convolution & \chg{$0.797$} & \chg{$0.766$} & \chg{$0.777$} & \chg{$0.603$} & \chg{$0.486$} & \chg{$0.476$} \\
+    \chg{DropKey, $p = 0.1$} & \chg{$0.793$} & \chg{$0.790$} & \chg{$0.790$} & \chg{$0.584$} & \chg{$0.497$} & \chg{$0.482$} \\
+    \chg{Dropout of $0.1$} & \chg{$0.800$} & \chg{$0.823$} & \chg{$0.835$} & \chg{$0.585$} & \chg{$0.518$} & \chg{$0.499$} \\
+    \midrule
+    Student targets with stop-gradient & \chg{$1.808$} & \chg{$1.690$} & \chg{$1.653$} & \chg{$1.310$} & \chg{$1.067$} & \chg{$0.974$} \\
+    \chg{Constant momentum $0.99995$} & \chg{$0.785$} & \chg{$0.757$} & \chg{$0.772$} & \chg{$0.584$} & \chg{$0.498$} & \chg{$0.485$} \\
+    No SIGReg on $e$ & \chg{$0.785$} & \chg{$0.805$} & \chg{$0.819$} & \chg{$0.581$} & \chg{$0.505$} & \chg{$0.491$} \\
+    No SIGReg on $h$ & \chg{$0.779$} & \chg{$0.756$} & \chg{$0.777$} & \chg{$0.598$} & \chg{$0.490$} & \chg{$0.481$} \\
+    No $\mathcal{L}_{\mathrm{rep}}$ & \chg{$0.783$} & \chg{$0.764$} & \chg{$0.776$} & \chg{$0.576$} & \chg{$0.495$} & \chg{$0.481$} \\
+    \midrule
+    EMA teacher and $\mathcal{L}_{\mathrm{rep}}$ removed & \chg{$1.769$} & \chg{$1.615$} & \chg{$1.569$} & \chg{$1.294$} & \chg{$1.033$} & \chg{$0.936$} \\
+    No SIGReg at all & \chg{$0.773$} & \chg{$0.756$} & \chg{$0.776$} & \chg{$0.595$} & \chg{$0.487$} & \chg{$0.480$} \\
+    \midrule
+    \chg{$\mathcal{L}_{\mathrm{contrastive}}$: no representation} \chg{positive} & \chg{$0.772$} & \chg{$0.765$} & \chg{$0.777$} & \chg{$0.574$} & \chg{$0.497$} & \chg{$0.483$} \\
+    \chg{$\mathcal{L}_{\mathrm{contrastive}}$: matched negatives} & \chg{$0.776$} & \chg{$0.762$} & \chg{$0.779$} & \chg{$0.574$} & \chg{$0.491$} & \chg{$0.481$} \\
+    \chg{$\mathcal{L}_{\mathrm{contrastive}}$: no sphere} & \chg{$0.792$} & \chg{$0.749$} & \chg{$0.765$} & \chg{$0.599$} & \chg{$0.485$} & \chg{$0.478$} \\
+    \chg{$\mathcal{L}_{\mathrm{contrastive}}$: student targets} & \chg{$1.765$} & \chg{$1.643$} & \chg{$1.584$} & \chg{$1.312$} & \chg{$1.048$} & \chg{$0.953$} \\
+    \chg{$\mathcal{L}_{\mathrm{contrastive}}$: constant momentum} & \chg{$0.798$} & \chg{$0.758$} & \chg{$0.770$} & \chg{$0.598$} & \chg{$0.492$} & \chg{$0.482$} \\
+    \chg{$\mathcal{L}_{\mathrm{contrastive}}$: no SIGReg at all} & \chg{$0.792$} & \chg{$0.775$} & \chg{$0.789$} & \chg{$0.587$} & \chg{$0.501$} & \chg{$0.488$} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\linewidth]{figures/horizon_models.pdf}
+  \caption{GM-MASE (top) and GM-CRPS (bottom) on each GIFT-Eval term
+    at each scored stop\chg{, with a context of $32{,}768$ values: our
+    model with $\mathcal{L}_{\mathrm{align}}$ and with
+    $\mathcal{L}_{\mathrm{contrastive}}$, and the two Timestral references.}}
+  \label{fig:horizon-models}
+\end{figure}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\linewidth]{figures/horizon_ablations_v2_mase.pdf}
+  \caption{The GM-MASE of each ablation minus that of the reference, on
+    each term, at each scored stop. The reference is the mean of its
+    two trainings. Above the dashed line, the ablation is worse. Each
+    panel has its own scale.\chg{ The lower panels give the ablations of
+    $\mathcal{L}_{\mathrm{contrastive}}$, against one training of its
+    reference.}}
+  \label{fig:horizon-ablations-mase}
+\end{figure}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\linewidth]{figures/horizon_ablations_v2_crps.pdf}
+  \caption{The same gaps in GM-CRPS.}
+  \label{fig:horizon-ablations-crps}
+\end{figure}

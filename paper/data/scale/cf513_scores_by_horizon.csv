@@ -1,0 +1,2057 @@
+run,context,term,metric,stop_k,value
+[C],32768,all,mase,10,0.8472
+[C],32768,all,mase,20,0.8095
+[C],32768,all,mase,40,0.7988
+[C],32768,all,mase,60,0.7889
+[C],32768,all,mase,80,0.7849
+[C+Lrep],32768,all,mase,10,0.8372
+[C+Lrep],32768,all,mase,20,0.8022
+[C+Lrep],32768,all,mase,40,0.7837
+[C+Lrep],32768,all,mase,60,0.7804
+[C+Lrep],32768,all,mase,80,0.7747
+[R32],32768,all,mase,10,0.8824
+[R32],32768,all,mase,20,0.8279
+[R32],32768,all,mase,40,0.8187
+[R32],32768,all,mase,60,0.8086
+[R32],32768,all,mase,80,0.8025
+[E],32768,all,mase,10,0.8365
+[E],32768,all,mase,20,0.8017
+[E],32768,all,mase,40,0.7916
+[E],32768,all,mase,60,0.7825
+[E],32768,all,mase,80,0.7773
+[E+Lrep],32768,all,mase,10,0.8531
+[E+Lrep],32768,all,mase,20,0.7982
+[E+Lrep],32768,all,mase,40,0.7877
+[E+Lrep],32768,all,mase,60,0.7738
+[E+Lrep],32768,all,mase,80,0.7717
+[F],32768,all,mase,10,0.8482
+[F],32768,all,mase,20,0.7965
+[F],32768,all,mase,80,0.7653
+[F+Lrep],32768,all,mase,10,0.8319
+[F+Lrep],32768,all,mase,80,0.7661
+[L9],32768,all,mase,10,0.8355
+[S64],32768,all,mase,10,1.0282
+[S64],32768,all,mase,20,0.9436
+[S64],32768,all,mase,40,0.8899
+[S64],32768,all,mase,60,0.8981
+[S64],32768,all,mase,80,0.8909
+[SC64],32768,all,mase,10,1.0153
+[SC64],32768,all,mase,20,1.0157
+[SC64],32768,all,mase,40,0.9502
+[SC64],32768,all,mase,60,0.9307
+[SC64],32768,all,mase,80,0.9269
+[SC128b],32768,all,mase,10,0.9644
+[SC128b],32768,all,mase,20,0.9366
+[SC128b],32768,all,mase,40,0.9101
+[SC128b],32768,all,mase,60,0.9036
+[SC128b],32768,all,mase,80,0.8941
+[S128],32768,all,mase,10,0.9332
+[S128],32768,all,mase,20,0.8752
+[S128],32768,all,mase,40,0.8615
+[S128],32768,all,mase,60,0.8545
+[S128],32768,all,mase,80,0.8443
+Timestral 32k conv3,32768,all,mase,10,0.8426163832124995
+Timestral 32k conv3,32768,all,mase,20,0.815287961261219
+Timestral 32k conv3,32768,all,mase,40,0.7993765500703515
+Timestral 32k conv3,32768,all,mase,60,0.7665277333317809
+Timestral 32k conv3,32768,all,mase,80,0.7658693187280557
+Timestral 32k,32768,all,mase,10,0.8600415712377829
+Timestral 32k,32768,all,mase,20,0.8261098976369767
+Timestral 32k,32768,all,mase,40,0.7959828705409564
+Timestral 32k,32768,all,mase,60,0.7774678741207124
+Timestral 32k,32768,all,mase,80,0.771163027502938
+Timestral w256 6L,32768,all,mase,10,0.839381052934728
+Timestral w256 6L,32768,all,mase,20,0.7986401454628326
+Timestral w256 6L,32768,all,mase,40,0.8033472616251915
+Timestral w256 6L,32768,all,mase,60,0.7766891138143481
+Timestral w256 6L,32768,all,mase,80,0.7526139295550317
+Timestral w256 12L,32768,all,mase,10,0.8300586867905184
+Timestral w256 12L,32768,all,mase,20,0.7837101254517754
+Timestral w256 12L,32768,all,mase,40,0.7721718027228773
+Timestral w256 12L,32768,all,mase,60,0.76180280332179
+Timestral w256 12L,32768,all,mase,80,0.746946787628611
+[C],8192,all,mase,10,0.8493
+[C],8192,all,mase,20,0.8179
+[C],8192,all,mase,40,0.8052
+[C],8192,all,mase,60,0.7973
+[C],8192,all,mase,80,0.7915
+[C+Lrep],8192,all,mase,10,0.8364
+[C+Lrep],8192,all,mase,20,0.8091
+[C+Lrep],8192,all,mase,40,0.7883
+[C+Lrep],8192,all,mase,60,0.7854
+[C+Lrep],8192,all,mase,80,0.7805
+[R32],8192,all,mase,10,0.8803
+[R32],8192,all,mase,20,0.8336
+[R32],8192,all,mase,40,0.8239
+[R32],8192,all,mase,60,0.817
+[R32],8192,all,mase,80,0.8111
+[E],8192,all,mase,10,0.8373
+[E],8192,all,mase,20,0.8065
+[E],8192,all,mase,40,0.7985
+[E],8192,all,mase,60,0.7896
+[E],8192,all,mase,80,0.7857
+[E+Lrep],8192,all,mase,10,0.8543
+[E+Lrep],8192,all,mase,20,0.8055
+[E+Lrep],8192,all,mase,40,0.7944
+[E+Lrep],8192,all,mase,60,0.782
+[E+Lrep],8192,all,mase,80,0.7807
+[F],8192,all,mase,10,0.851
+[F],8192,all,mase,20,0.8026
+[F],8192,all,mase,80,0.7748
+[F+Lrep],8192,all,mase,10,0.8371
+[F+Lrep],8192,all,mase,80,0.7728
+[L9],8192,all,mase,10,0.8371
+[S64],8192,all,mase,10,1.0088
+[S64],8192,all,mase,20,0.9359
+[S64],8192,all,mase,40,0.8888
+[S64],8192,all,mase,60,0.8975
+[S64],8192,all,mase,80,0.891
+[SC64],8192,all,mase,10,1.006
+[SC64],8192,all,mase,20,0.9882
+[SC64],8192,all,mase,40,0.9385
+[SC64],8192,all,mase,60,0.9227
+[SC64],8192,all,mase,80,0.921
+[SC128b],8192,all,mase,10,0.9517
+[SC128b],8192,all,mase,20,0.9287
+[SC128b],8192,all,mase,40,0.9029
+[SC128b],8192,all,mase,60,0.8963
+[SC128b],8192,all,mase,80,0.8871
+[S128],8192,all,mase,10,0.9251
+[S128],8192,all,mase,20,0.8719
+[S128],8192,all,mase,40,0.8575
+[S128],8192,all,mase,60,0.8517
+[S128],8192,all,mase,80,0.8409
+Timestral 32k conv3,8192,all,mase,10,0.8492727274448286
+Timestral 32k conv3,8192,all,mase,20,0.8207705418408358
+Timestral 32k conv3,8192,all,mase,30,0.8078426284609858
+Timestral 32k conv3,8192,all,mase,40,0.8106315451194047
+Timestral 32k conv3,8192,all,mase,50,0.7852118593123061
+Timestral 32k conv3,8192,all,mase,60,0.7757940055902194
+Timestral 32k conv3,8192,all,mase,70,0.7742001987371367
+Timestral 32k conv3,8192,all,mase,80,0.7725255552642946
+Timestral 32k,8192,all,mase,10,0.8625934462040913
+Timestral 32k,8192,all,mase,20,0.8304354813945569
+Timestral 32k,8192,all,mase,30,0.8193454349411685
+Timestral 32k,8192,all,mase,40,0.8039262250627768
+Timestral 32k,8192,all,mase,50,0.7916292902904816
+Timestral 32k,8192,all,mase,60,0.7875465398173763
+Timestral 32k,8192,all,mase,70,0.7835121567465646
+Timestral 32k,8192,all,mase,80,0.7800902249300177
+Timestral 8k conv3,8192,all,mase,10,0.8209440947294676
+Timestral 8k conv3,8192,all,mase,20,0.7944627921046098
+Timestral 8k conv3,8192,all,mase,30,0.7901864307192389
+Timestral 8k conv3,8192,all,mase,40,0.7990915676593114
+Timestral 8k conv3,8192,all,mase,50,0.7897356499843758
+Timestral 8k conv3,8192,all,mase,60,0.7788119827107755
+Timestral 8k conv3,8192,all,mase,70,0.786405611179554
+Timestral 8k conv3,8192,all,mase,80,0.7794645395744852
+Timestral 8k,8192,all,mase,10,0.8361501871082383
+Timestral 8k,8192,all,mase,20,0.8014708186228172
+Timestral 8k,8192,all,mase,30,0.8105381507800445
+Timestral 8k,8192,all,mase,40,0.8106171586881973
+Timestral 8k,8192,all,mase,50,0.8121803854836364
+Timestral 8k,8192,all,mase,60,0.8056690862055436
+Timestral 8k,8192,all,mase,70,0.8093965446847853
+Timestral 8k,8192,all,mase,80,0.8067567936977329
+Timestral w256 6L,8192,all,mase,10,0.8408007908407645
+Timestral w256 6L,8192,all,mase,20,0.8053328765206853
+Timestral w256 6L,8192,all,mase,30,0.7938667650393983
+Timestral w256 6L,8192,all,mase,40,0.8102355162545816
+Timestral w256 6L,8192,all,mase,50,0.7795006239511713
+Timestral w256 6L,8192,all,mase,60,0.7838729483318457
+Timestral w256 6L,8192,all,mase,70,0.7722069353271335
+Timestral w256 6L,8192,all,mase,80,0.7609082427580951
+Timestral w256 12L,8192,all,mase,10,0.8387364898690127
+Timestral w256 12L,8192,all,mase,20,0.791667726126009
+Timestral w256 12L,8192,all,mase,30,0.7966456947101308
+Timestral w256 12L,8192,all,mase,40,0.7829506877824635
+Timestral w256 12L,8192,all,mase,50,0.7687606096477834
+Timestral w256 12L,8192,all,mase,60,0.7750455874942155
+Timestral w256 12L,8192,all,mase,70,0.7590199695696356
+Timestral w256 12L,8192,all,mase,80,0.7555249995194977
+[C],1024,all,mase,10,0.9195
+[C],1024,all,mase,20,0.8754
+[C],1024,all,mase,40,0.8643
+[C],1024,all,mase,60,0.8613
+[C],1024,all,mase,80,0.854
+[C+Lrep],1024,all,mase,10,0.9058
+[C+Lrep],1024,all,mase,20,0.8701
+[C+Lrep],1024,all,mase,40,0.8624
+[C+Lrep],1024,all,mase,60,0.8536
+[C+Lrep],1024,all,mase,80,0.8487
+[R32],1024,all,mase,10,0.9313
+[R32],1024,all,mase,20,0.8808
+[R32],1024,all,mase,40,0.8629
+[R32],1024,all,mase,60,0.8627
+[R32],1024,all,mase,80,0.8515
+[E],1024,all,mase,10,0.9026
+[E],1024,all,mase,20,0.8855
+[E],1024,all,mase,40,0.8625
+[E],1024,all,mase,60,0.8576
+[E],1024,all,mase,80,0.8515
+[E+Lrep],1024,all,mase,10,0.9068
+[E+Lrep],1024,all,mase,20,0.8768
+[E+Lrep],1024,all,mase,40,0.8685
+[E+Lrep],1024,all,mase,60,0.8638
+[E+Lrep],1024,all,mase,80,0.8574
+[F],1024,all,mase,10,0.9161
+[F],1024,all,mase,20,0.8698
+[F],1024,all,mase,80,0.8429
+[F+Lrep],1024,all,mase,10,0.8994
+[F+Lrep],1024,all,mase,80,0.836
+[L9],1024,all,mase,10,0.9021
+[S64],1024,all,mase,10,1.0098
+[S64],1024,all,mase,20,1.0007
+[S64],1024,all,mase,40,0.9584
+[S64],1024,all,mase,60,0.9567
+[S64],1024,all,mase,80,0.9523
+[SC64],1024,all,mase,10,1.032
+[SC64],1024,all,mase,20,1.0169
+[SC64],1024,all,mase,40,0.9798
+[SC64],1024,all,mase,60,0.963
+[SC64],1024,all,mase,80,0.959
+[SC128b],1024,all,mase,10,0.9867
+[SC128b],1024,all,mase,20,0.9557
+[SC128b],1024,all,mase,40,0.9344
+[SC128b],1024,all,mase,60,0.9288
+[SC128b],1024,all,mase,80,0.9234
+[S128],1024,all,mase,10,0.9598
+[S128],1024,all,mase,20,0.9346
+[S128],1024,all,mase,40,0.9025
+[S128],1024,all,mase,60,0.8988
+[S128],1024,all,mase,80,0.8928
+Timestral 32k conv3,1024,all,mase,10,0.9228876615333153
+Timestral 32k conv3,1024,all,mase,20,0.8980858129480812
+Timestral 32k conv3,1024,all,mase,40,0.8745367639931948
+Timestral 32k conv3,1024,all,mase,60,0.852765683819816
+Timestral 32k conv3,1024,all,mase,80,0.8439230271890813
+Timestral 32k,1024,all,mase,10,0.9554708114104185
+Timestral 32k,1024,all,mase,20,0.9156939502168351
+Timestral 32k,1024,all,mase,40,0.8857239386249783
+Timestral 32k,1024,all,mase,60,0.8668588067002062
+Timestral 32k,1024,all,mase,80,0.8653085838916763
+Timestral 8k conv3,1024,all,mase,10,0.8827186493194727
+Timestral 8k conv3,1024,all,mase,20,0.865240877928228
+Timestral 8k conv3,1024,all,mase,30,0.8568324011993673
+Timestral 8k conv3,1024,all,mase,40,0.8636239293090677
+Timestral 8k conv3,1024,all,mase,50,0.8491704028465237
+Timestral 8k conv3,1024,all,mase,60,0.8418513529763947
+Timestral 8k conv3,1024,all,mase,70,0.8395649887309319
+Timestral 8k conv3,1024,all,mase,80,0.834412680358304
+Timestral 8k,1024,all,mase,10,0.8894648309136037
+Timestral 8k,1024,all,mase,20,0.8643168688894525
+Timestral 8k,1024,all,mase,30,0.861648752506654
+Timestral 8k,1024,all,mase,40,0.8565095160224058
+Timestral 8k,1024,all,mase,50,0.8538921448516107
+Timestral 8k,1024,all,mase,60,0.8476492770127468
+Timestral 8k,1024,all,mase,70,0.8428696767993151
+Timestral 8k,1024,all,mase,80,0.838917839114279
+Timestral w256 6L,1024,all,mase,10,0.9253536043794633
+Timestral w256 6L,1024,all,mase,20,0.8907602057282652
+Timestral w256 6L,1024,all,mase,40,0.8813338990005986
+Timestral w256 6L,1024,all,mase,60,0.8583775621887842
+Timestral w256 6L,1024,all,mase,80,0.834746879594626
+Timestral w256 12L,1024,all,mase,10,0.9205446089252718
+Timestral w256 12L,1024,all,mase,20,0.8689373559659268
+Timestral w256 12L,1024,all,mase,40,0.8534436051516859
+Timestral w256 12L,1024,all,mase,60,0.835273523163905
+Timestral w256 12L,1024,all,mase,80,0.8263147463950941
+[C],32768,short,mase,10,0.8702
+[C],32768,short,mase,20,0.8145
+[C],32768,short,mase,40,0.811
+[C],32768,short,mase,60,0.7974
+[C],32768,short,mase,80,0.7915
+[C+Lrep],32768,short,mase,10,0.8588
+[C+Lrep],32768,short,mase,20,0.8162
+[C+Lrep],32768,short,mase,40,0.7983
+[C+Lrep],32768,short,mase,60,0.7908
+[C+Lrep],32768,short,mase,80,0.7791
+[R32],32768,short,mase,10,0.8859
+[R32],32768,short,mase,20,0.8255
+[R32],32768,short,mase,40,0.8095
+[R32],32768,short,mase,60,0.7977
+[R32],32768,short,mase,80,0.7899
+[E],32768,short,mase,10,0.8588
+[E],32768,short,mase,20,0.8177
+[E],32768,short,mase,40,0.7982
+[E],32768,short,mase,60,0.7918
+[E],32768,short,mase,80,0.7829
+[E+Lrep],32768,short,mase,10,0.8737
+[E+Lrep],32768,short,mase,20,0.8103
+[E+Lrep],32768,short,mase,40,0.7961
+[E+Lrep],32768,short,mase,60,0.7883
+[E+Lrep],32768,short,mase,80,0.7785
+[F],32768,short,mase,10,0.8692
+[F],32768,short,mase,20,0.8139
+[F],32768,short,mase,80,0.7659
+[F+Lrep],32768,short,mase,10,0.8543
+[F+Lrep],32768,short,mase,80,0.7639
+[L9],32768,short,mase,10,0.8548
+[S64],32768,short,mase,10,0.9963
+[S64],32768,short,mase,20,0.9402
+[S64],32768,short,mase,40,0.9039
+[S64],32768,short,mase,60,0.9052
+[S64],32768,short,mase,80,0.8981
+[SC64],32768,short,mase,10,1.023
+[SC64],32768,short,mase,20,1.0116
+[SC64],32768,short,mase,40,0.9524
+[SC64],32768,short,mase,60,0.9328
+[SC64],32768,short,mase,80,0.9227
+[SC128b],32768,short,mase,10,0.9652
+[SC128b],32768,short,mase,20,0.9318
+[SC128b],32768,short,mase,40,0.9112
+[SC128b],32768,short,mase,60,0.9034
+[SC128b],32768,short,mase,80,0.8937
+[S128],32768,short,mase,10,0.9171
+[S128],32768,short,mase,20,0.8678
+[S128],32768,short,mase,40,0.8536
+[S128],32768,short,mase,60,0.8517
+[S128],32768,short,mase,80,0.8425
+Timestral 32k conv3,32768,short,mase,10,0.8693300062200456
+Timestral 32k conv3,32768,short,mase,20,0.8336609392901916
+Timestral 32k conv3,32768,short,mase,40,0.8069223047331714
+Timestral 32k conv3,32768,short,mase,60,0.7705427851218193
+Timestral 32k conv3,32768,short,mase,80,0.7607796547849065
+Timestral 32k,32768,short,mase,10,0.8991151368080944
+Timestral 32k,32768,short,mase,20,0.8291837635426649
+Timestral 32k,32768,short,mase,40,0.8049412494677526
+Timestral 32k,32768,short,mase,60,0.7840694792484634
+Timestral 32k,32768,short,mase,80,0.7734606588872067
+Timestral w256 6L,32768,short,mase,10,0.8678343447328589
+Timestral w256 6L,32768,short,mase,20,0.8166329912520833
+Timestral w256 6L,32768,short,mase,40,0.8229432976898323
+Timestral w256 6L,32768,short,mase,60,0.7890100508125286
+Timestral w256 6L,32768,short,mase,80,0.7497427216339744
+Timestral w256 12L,32768,short,mase,10,0.8709845193605377
+Timestral w256 12L,32768,short,mase,20,0.796667761547461
+Timestral w256 12L,32768,short,mase,40,0.7782036573225893
+Timestral w256 12L,32768,short,mase,60,0.7599131848229924
+Timestral w256 12L,32768,short,mase,80,0.7421731426178144
+[C],8192,short,mase,10,0.87
+[C],8192,short,mase,20,0.8153
+[C],8192,short,mase,40,0.8113
+[C],8192,short,mase,60,0.7983
+[C],8192,short,mase,80,0.7915
+[C+Lrep],8192,short,mase,10,0.8556
+[C+Lrep],8192,short,mase,20,0.814
+[C+Lrep],8192,short,mase,40,0.7947
+[C+Lrep],8192,short,mase,60,0.7874
+[C+Lrep],8192,short,mase,80,0.7761
+[R32],8192,short,mase,10,0.8819
+[R32],8192,short,mase,20,0.8248
+[R32],8192,short,mase,40,0.8087
+[R32],8192,short,mase,60,0.7983
+[R32],8192,short,mase,80,0.7906
+[E],8192,short,mase,10,0.8548
+[E],8192,short,mase,20,0.8144
+[E],8192,short,mase,40,0.7961
+[E],8192,short,mase,60,0.7891
+[E],8192,short,mase,80,0.7805
+[E+Lrep],8192,short,mase,10,0.8696
+[E+Lrep],8192,short,mase,20,0.8098
+[E+Lrep],8192,short,mase,40,0.7946
+[E+Lrep],8192,short,mase,60,0.7887
+[E+Lrep],8192,short,mase,80,0.7792
+[F],8192,short,mase,10,0.8657
+[F],8192,short,mase,20,0.8123
+[F],8192,short,mase,80,0.7661
+[F+Lrep],8192,short,mase,10,0.8509
+[F+Lrep],8192,short,mase,80,0.7621
+[L9],8192,short,mase,10,0.8522
+[S64],8192,short,mase,10,0.9806
+[S64],8192,short,mase,20,0.9313
+[S64],8192,short,mase,40,0.8972
+[S64],8192,short,mase,60,0.898
+[S64],8192,short,mase,80,0.892
+[SC64],8192,short,mase,10,1.0157
+[SC64],8192,short,mase,20,0.9914
+[SC64],8192,short,mase,40,0.9428
+[SC64],8192,short,mase,60,0.9231
+[SC64],8192,short,mase,80,0.9136
+[SC128b],8192,short,mase,10,0.9528
+[SC128b],8192,short,mase,20,0.923
+[SC128b],8192,short,mase,40,0.9017
+[SC128b],8192,short,mase,60,0.8925
+[SC128b],8192,short,mase,80,0.885
+[S128],8192,short,mase,10,0.9094
+[S128],8192,short,mase,20,0.8647
+[S128],8192,short,mase,40,0.8501
+[S128],8192,short,mase,60,0.8478
+[S128],8192,short,mase,80,0.8381
+Timestral 32k conv3,8192,short,mase,10,0.867071293061236
+Timestral 32k conv3,8192,short,mase,20,0.8321630434414351
+Timestral 32k conv3,8192,short,mase,30,0.8077565986759871
+Timestral 32k conv3,8192,short,mase,40,0.807955164064683
+Timestral 32k conv3,8192,short,mase,50,0.7867390195260677
+Timestral 32k conv3,8192,short,mase,60,0.7709534429397672
+Timestral 32k conv3,8192,short,mase,70,0.7725401044962208
+Timestral 32k conv3,8192,short,mase,80,0.7622663750023703
+Timestral 32k,8192,short,mase,10,0.8961518839713649
+Timestral 32k,8192,short,mase,20,0.8275147608659836
+Timestral 32k,8192,short,mase,30,0.8124828772961391
+Timestral 32k,8192,short,mase,40,0.8043957512852873
+Timestral 32k,8192,short,mase,50,0.7931476775113707
+Timestral 32k,8192,short,mase,60,0.7848472039374673
+Timestral 32k,8192,short,mase,70,0.7818205906554745
+Timestral 32k,8192,short,mase,80,0.7744140550277553
+Timestral 8k conv3,8192,short,mase,10,0.822147099642887
+Timestral 8k conv3,8192,short,mase,20,0.7966550303014167
+Timestral 8k conv3,8192,short,mase,30,0.7848304505036989
+Timestral 8k conv3,8192,short,mase,40,0.7901101393802422
+Timestral 8k conv3,8192,short,mase,50,0.7852592437167962
+Timestral 8k conv3,8192,short,mase,60,0.769982379793189
+Timestral 8k conv3,8192,short,mase,70,0.7631723131233952
+Timestral 8k conv3,8192,short,mase,80,0.7586120627762669
+Timestral 8k,8192,short,mase,10,0.8297254860847578
+Timestral 8k,8192,short,mase,20,0.7919063397850636
+Timestral 8k,8192,short,mase,30,0.7933136229532701
+Timestral 8k,8192,short,mase,40,0.7888088729291304
+Timestral 8k,8192,short,mase,50,0.7937187060494293
+Timestral 8k,8192,short,mase,60,0.7829954786153767
+Timestral 8k,8192,short,mase,70,0.7725700793144501
+Timestral 8k,8192,short,mase,80,0.771917423567835
+Timestral w256 6L,8192,short,mase,10,0.8635286688408357
+Timestral w256 6L,8192,short,mase,20,0.8156324151019634
+Timestral w256 6L,8192,short,mase,30,0.7970479679378164
+Timestral w256 6L,8192,short,mase,40,0.8210724003105443
+Timestral w256 6L,8192,short,mase,50,0.7769644511238504
+Timestral w256 6L,8192,short,mase,60,0.7892122536712409
+Timestral w256 6L,8192,short,mase,70,0.7659953580476428
+Timestral w256 6L,8192,short,mase,80,0.7503660999302793
+Timestral w256 12L,8192,short,mase,10,0.8703256202281767
+Timestral w256 12L,8192,short,mase,20,0.7962370954108726
+Timestral w256 12L,8192,short,mase,30,0.7999678959788775
+Timestral w256 12L,8192,short,mase,40,0.7794454279312625
+Timestral w256 12L,8192,short,mase,50,0.7685430817687207
+Timestral w256 12L,8192,short,mase,60,0.7620256370505565
+Timestral w256 12L,8192,short,mase,70,0.7522627484903198
+Timestral w256 12L,8192,short,mase,80,0.7430990636896285
+[C],1024,short,mase,10,0.8829
+[C],1024,short,mase,20,0.8306
+[C],1024,short,mase,40,0.8235
+[C],1024,short,mase,60,0.8131
+[C],1024,short,mase,80,0.8067
+[C+Lrep],1024,short,mase,10,0.8765
+[C+Lrep],1024,short,mase,20,0.8306
+[C+Lrep],1024,short,mase,40,0.8155
+[C+Lrep],1024,short,mase,60,0.8075
+[C+Lrep],1024,short,mase,80,0.8002
+[R32],1024,short,mase,10,0.8976
+[R32],1024,short,mase,20,0.8412
+[R32],1024,short,mase,40,0.8161
+[R32],1024,short,mase,60,0.8113
+[R32],1024,short,mase,80,0.8
+[E],1024,short,mase,10,0.875
+[E],1024,short,mase,20,0.8487
+[E],1024,short,mase,40,0.8173
+[E],1024,short,mase,60,0.811
+[E],1024,short,mase,80,0.8022
+[E+Lrep],1024,short,mase,10,0.8818
+[E+Lrep],1024,short,mase,20,0.8348
+[E+Lrep],1024,short,mase,40,0.8208
+[E+Lrep],1024,short,mase,60,0.8204
+[E+Lrep],1024,short,mase,80,0.8068
+[F],1024,short,mase,10,0.8943
+[F],1024,short,mase,20,0.8332
+[F],1024,short,mase,80,0.7862
+[F+Lrep],1024,short,mase,10,0.8723
+[F+Lrep],1024,short,mase,80,0.7847
+[L9],1024,short,mase,10,0.8719
+[S64],1024,short,mase,10,0.9766
+[S64],1024,short,mase,20,0.9638
+[S64],1024,short,mase,40,0.9214
+[S64],1024,short,mase,60,0.9233
+[S64],1024,short,mase,80,0.9136
+[SC64],1024,short,mase,10,1.0187
+[SC64],1024,short,mase,20,0.9948
+[SC64],1024,short,mase,40,0.953
+[SC64],1024,short,mase,60,0.9383
+[SC64],1024,short,mase,80,0.9278
+[SC128b],1024,short,mase,10,0.9603
+[SC128b],1024,short,mase,20,0.9302
+[SC128b],1024,short,mase,40,0.8992
+[SC128b],1024,short,mase,60,0.8936
+[SC128b],1024,short,mase,80,0.8864
+[S128],1024,short,mase,10,0.9195
+[S128],1024,short,mase,20,0.8879
+[S128],1024,short,mase,40,0.8671
+[S128],1024,short,mase,60,0.8629
+[S128],1024,short,mase,80,0.8539
+Timestral 32k conv3,1024,short,mase,10,0.8925513808013851
+Timestral 32k conv3,1024,short,mase,20,0.8603722421063436
+Timestral 32k conv3,1024,short,mase,40,0.830444063190276
+Timestral 32k conv3,1024,short,mase,60,0.8047613792298351
+Timestral 32k conv3,1024,short,mase,80,0.789595208293279
+Timestral 32k,1024,short,mase,10,0.9354007342641752
+Timestral 32k,1024,short,mase,20,0.8601356158526161
+Timestral 32k,1024,short,mase,40,0.8364124461384549
+Timestral 32k,1024,short,mase,60,0.8139527569527802
+Timestral 32k,1024,short,mase,80,0.8049485292973508
+Timestral 8k conv3,1024,short,mase,10,0.8445783355104414
+Timestral 8k conv3,1024,short,mase,20,0.8170729125315626
+Timestral 8k conv3,1024,short,mase,30,0.8056797831095186
+Timestral 8k conv3,1024,short,mase,40,0.8014653411741066
+Timestral 8k conv3,1024,short,mase,50,0.7982794029486684
+Timestral 8k conv3,1024,short,mase,60,0.7889213235774757
+Timestral 8k conv3,1024,short,mase,70,0.7787637622987448
+Timestral 8k conv3,1024,short,mase,80,0.775715719011025
+Timestral 8k,1024,short,mase,10,0.8465660407341453
+Timestral 8k,1024,short,mase,20,0.8110773102826648
+Timestral 8k,1024,short,mase,30,0.8079952748711647
+Timestral 8k,1024,short,mase,40,0.8039835165046237
+Timestral 8k,1024,short,mase,50,0.8039959022803894
+Timestral 8k,1024,short,mase,60,0.795058076001079
+Timestral 8k,1024,short,mase,70,0.7833403014725506
+Timestral 8k,1024,short,mase,80,0.7811863030311732
+Timestral w256 6L,1024,short,mase,10,0.8872065897743586
+Timestral w256 6L,1024,short,mase,20,0.8485921835669291
+Timestral w256 6L,1024,short,mase,40,0.8449238877877782
+Timestral w256 6L,1024,short,mase,60,0.8171413981886302
+Timestral w256 6L,1024,short,mase,80,0.7809555863638858
+Timestral w256 12L,1024,short,mase,10,0.9047503408568482
+Timestral w256 12L,1024,short,mase,20,0.8254389527572855
+Timestral w256 12L,1024,short,mase,40,0.8032859498555959
+Timestral w256 12L,1024,short,mase,60,0.7861493939677441
+Timestral w256 12L,1024,short,mase,80,0.7697487985255613
+[C],32768,medium,mase,10,0.8083
+[C],32768,medium,mase,20,0.7967
+[C],32768,medium,mase,40,0.7765
+[C],32768,medium,mase,60,0.77
+[C],32768,medium,mase,80,0.7685
+[C+Lrep],32768,medium,mase,10,0.8031
+[C+Lrep],32768,medium,mase,20,0.7818
+[C+Lrep],32768,medium,mase,40,0.7596
+[C+Lrep],32768,medium,mase,60,0.7637
+[C+Lrep],32768,medium,mase,80,0.766
+[R32],32768,medium,mase,10,0.873
+[R32],32768,medium,mase,20,0.8242
+[R32],32768,medium,mase,40,0.825
+[R32],32768,medium,mase,60,0.8171
+[R32],32768,medium,mase,80,0.8102
+[E],32768,medium,mase,10,0.8007
+[E],32768,medium,mase,20,0.7745
+[E],32768,medium,mase,40,0.7773
+[E],32768,medium,mase,60,0.7648
+[E],32768,medium,mase,80,0.7643
+[E+Lrep],32768,medium,mase,10,0.8207
+[E+Lrep],32768,medium,mase,20,0.7761
+[E+Lrep],32768,medium,mase,40,0.7704
+[E+Lrep],32768,medium,mase,60,0.75
+[E+Lrep],32768,medium,mase,80,0.7574
+[F],32768,medium,mase,10,0.8134
+[F],32768,medium,mase,20,0.7639
+[F],32768,medium,mase,80,0.7574
+[F+Lrep],32768,medium,mase,10,0.7961
+[F+Lrep],32768,medium,mase,80,0.7605
+[L9],32768,medium,mase,10,0.8007
+[S64],32768,medium,mase,10,1.0676
+[S64],32768,medium,mase,20,0.9341
+[S64],32768,medium,mase,40,0.865
+[S64],32768,medium,mase,60,0.8838
+[S64],32768,medium,mase,80,0.8762
+[SC64],32768,medium,mase,10,1.0025
+[SC64],32768,medium,mase,20,1.0128
+[SC64],32768,medium,mase,40,0.9437
+[SC64],32768,medium,mase,60,0.9261
+[SC64],32768,medium,mase,80,0.9303
+[SC128b],32768,medium,mase,10,0.9577
+[SC128b],32768,medium,mase,20,0.94
+[SC128b],32768,medium,mase,40,0.9081
+[SC128b],32768,medium,mase,60,0.9026
+[SC128b],32768,medium,mase,80,0.8942
+[S128],32768,medium,mase,10,0.9418
+[S128],32768,medium,mase,20,0.8796
+[S128],32768,medium,mase,40,0.8626
+[S128],32768,medium,mase,60,0.8493
+[S128],32768,medium,mase,80,0.8362
+Timestral 32k conv3,32768,medium,mase,10,0.8035220544864246
+Timestral 32k conv3,32768,medium,mase,20,0.7869879861760521
+Timestral 32k conv3,32768,medium,mase,40,0.7833922937745751
+Timestral 32k conv3,32768,medium,mase,60,0.7538339626639665
+Timestral 32k conv3,32768,medium,mase,80,0.7670602416157415
+Timestral 32k,32768,medium,mase,10,0.8018979284129752
+Timestral 32k,32768,medium,mase,20,0.8184687057660069
+Timestral 32k,32768,medium,mase,40,0.7761568031632842
+Timestral 32k,32768,medium,mase,60,0.7595427226618655
+Timestral 32k,32768,medium,mase,80,0.7554730055014334
+Timestral w256 6L,32768,medium,mase,10,0.7943590377825466
+Timestral w256 6L,32768,medium,mase,20,0.7646864979508857
+Timestral w256 6L,32768,medium,mase,40,0.7719535153451594
+Timestral w256 6L,32768,medium,mase,60,0.7485482763049578
+Timestral w256 6L,32768,medium,mase,80,0.7456488995441583
+Timestral w256 12L,32768,medium,mase,10,0.7728088551478244
+Timestral w256 12L,32768,medium,mase,20,0.760911594625379
+Timestral w256 12L,32768,medium,mase,40,0.7615622395103787
+Timestral w256 12L,32768,medium,mase,60,0.7573872344540753
+Timestral w256 12L,32768,medium,mase,80,0.7425138057849479
+[C],8192,medium,mase,10,0.8115
+[C],8192,medium,mase,20,0.811
+[C],8192,medium,mase,40,0.786
+[C],8192,medium,mase,60,0.783
+[C],8192,medium,mase,80,0.7802
+[C+Lrep],8192,medium,mase,10,0.8039
+[C+Lrep],8192,medium,mase,20,0.7941
+[C+Lrep],8192,medium,mase,40,0.7695
+[C+Lrep],8192,medium,mase,60,0.7733
+[C+Lrep],8192,medium,mase,80,0.7778
+[R32],8192,medium,mase,10,0.8728
+[R32],8192,medium,mase,20,0.8381
+[R32],8192,medium,mase,40,0.839
+[R32],8192,medium,mase,60,0.8368
+[R32],8192,medium,mase,80,0.832
+[E],8192,medium,mase,10,0.806
+[E],8192,medium,mase,20,0.7861
+[E],8192,medium,mase,40,0.7915
+[E],8192,medium,mase,60,0.7796
+[E],8192,medium,mase,80,0.783
+[E+Lrep],8192,medium,mase,10,0.8279
+[E+Lrep],8192,medium,mase,20,0.7891
+[E+Lrep],8192,medium,mase,40,0.7851
+[E+Lrep],8192,medium,mase,60,0.7641
+[E+Lrep],8192,medium,mase,80,0.7732
+[F],8192,medium,mase,10,0.8216
+[F],8192,medium,mase,20,0.775
+[F],8192,medium,mase,80,0.7763
+[F+Lrep],8192,medium,mase,10,0.8102
+[F+Lrep],8192,medium,mase,80,0.7762
+[L9],8192,medium,mase,10,0.8059
+[S64],8192,medium,mase,10,1.0381
+[S64],8192,medium,mase,20,0.9248
+[S64],8192,medium,mase,40,0.8672
+[S64],8192,medium,mase,60,0.8878
+[S64],8192,medium,mase,80,0.8816
+[SC64],8192,medium,mase,10,0.9893
+[SC64],8192,medium,mase,20,0.9764
+[SC64],8192,medium,mase,40,0.9286
+[SC64],8192,medium,mase,60,0.9187
+[SC64],8192,medium,mase,80,0.9268
+[SC128b],8192,medium,mase,10,0.946
+[SC128b],8192,medium,mase,20,0.93
+[SC128b],8192,medium,mase,40,0.902
+[SC128b],8192,medium,mase,60,0.8977
+[SC128b],8192,medium,mase,80,0.8878
+[S128],8192,medium,mase,10,0.933
+[S128],8192,medium,mase,20,0.8739
+[S128],8192,medium,mase,40,0.8563
+[S128],8192,medium,mase,60,0.8464
+[S128],8192,medium,mase,80,0.8315
+Timestral 32k conv3,8192,medium,mase,10,0.8158646131938185
+Timestral 32k conv3,8192,medium,mase,20,0.7975936104255077
+Timestral 32k conv3,8192,medium,mase,30,0.7972776728261243
+Timestral 32k conv3,8192,medium,mase,40,0.8029643191777083
+Timestral 32k conv3,8192,medium,mase,50,0.7706896969156006
+Timestral 32k conv3,8192,medium,mase,60,0.76909422474679
+Timestral 32k conv3,8192,medium,mase,70,0.7632482998575174
+Timestral 32k conv3,8192,medium,mase,80,0.7748667829994452
+Timestral 32k,8192,medium,mase,10,0.8075067021909622
+Timestral 32k,8192,medium,mase,20,0.826011005896672
+Timestral 32k,8192,medium,mase,30,0.8218483612189144
+Timestral 32k,8192,medium,mase,40,0.7905731272664566
+Timestral 32k,8192,medium,mase,50,0.776875034505034
+Timestral 32k,8192,medium,mase,60,0.7781987072191229
+Timestral 32k,8192,medium,mase,70,0.7732263545033792
+Timestral 32k,8192,medium,mase,80,0.772782757679845
+Timestral 8k conv3,8192,medium,mase,10,0.8073973836814117
+Timestral 8k conv3,8192,medium,mase,20,0.7790008627157152
+Timestral 8k conv3,8192,medium,mase,30,0.7834631943151176
+Timestral 8k conv3,8192,medium,mase,40,0.7994640813032243
+Timestral 8k conv3,8192,medium,mase,50,0.786038143751944
+Timestral 8k conv3,8192,medium,mase,60,0.7814251465725106
+Timestral 8k conv3,8192,medium,mase,70,0.8108573469498115
+Timestral 8k conv3,8192,medium,mase,80,0.799279345123448
+Timestral 8k,8192,medium,mase,10,0.8367410980610066
+Timestral 8k,8192,medium,mase,20,0.8014054768603279
+Timestral 8k,8192,medium,mase,30,0.8217402742475558
+Timestral 8k,8192,medium,mase,40,0.8288691808259444
+Timestral 8k,8192,medium,mase,50,0.827285433313168
+Timestral 8k,8192,medium,mase,60,0.8266429302202614
+Timestral 8k,8192,medium,mase,70,0.8498930599632055
+Timestral 8k,8192,medium,mase,80,0.8456304811018529
+Timestral w256 6L,8192,medium,mase,10,0.7993814470685755
+Timestral w256 6L,8192,medium,mase,20,0.7773065663657637
+Timestral w256 6L,8192,medium,mase,30,0.776537489103036
+Timestral w256 6L,8192,medium,mase,40,0.7847169781429406
+Timestral w256 6L,8192,medium,mase,50,0.7671396618671517
+Timestral w256 6L,8192,medium,mase,60,0.7605183501978284
+Timestral w256 6L,8192,medium,mase,70,0.76544616878345
+Timestral w256 6L,8192,medium,mase,80,0.759973142114697
+Timestral w256 12L,8192,medium,mase,10,0.7865674934513661
+Timestral w256 12L,8192,medium,mase,20,0.7737058222891924
+Timestral w256 12L,8192,medium,mase,30,0.7808353572347083
+Timestral w256 12L,8192,medium,mase,40,0.7780243552581324
+Timestral w256 12L,8192,medium,mase,50,0.7606046011061303
+Timestral w256 12L,8192,medium,mase,60,0.7806624145235086
+Timestral w256 12L,8192,medium,mase,70,0.7575761123947355
+Timestral w256 12L,8192,medium,mase,80,0.7598497803160676
+[C],1024,medium,mase,10,0.9554
+[C],1024,medium,mase,20,0.9252
+[C],1024,medium,mase,40,0.9121
+[C],1024,medium,mase,60,0.9189
+[C],1024,medium,mase,80,0.9116
+[C+Lrep],1024,medium,mase,10,0.9329
+[C+Lrep],1024,medium,mase,20,0.9111
+[C+Lrep],1024,medium,mase,40,0.9165
+[C+Lrep],1024,medium,mase,60,0.9116
+[C+Lrep],1024,medium,mase,80,0.9101
+[R32],1024,medium,mase,10,0.9591
+[R32],1024,medium,mase,20,0.9224
+[R32],1024,medium,mase,40,0.9154
+[R32],1024,medium,mase,60,0.9236
+[R32],1024,medium,mase,80,0.9108
+[E],1024,medium,mase,10,0.9309
+[E],1024,medium,mase,20,0.9236
+[E],1024,medium,mase,40,0.9172
+[E],1024,medium,mase,60,0.9167
+[E],1024,medium,mase,80,0.9124
+[E+Lrep],1024,medium,mase,10,0.9311
+[E+Lrep],1024,medium,mase,20,0.9278
+[E+Lrep],1024,medium,mase,40,0.9281
+[E+Lrep],1024,medium,mase,60,0.9126
+[E+Lrep],1024,medium,mase,80,0.9173
+[F],1024,medium,mase,10,0.9348
+[F],1024,medium,mase,20,0.9062
+[F],1024,medium,mase,80,0.915
+[F+Lrep],1024,medium,mase,10,0.9225
+[F+Lrep],1024,medium,mase,80,0.8973
+[L9],1024,medium,mase,10,0.9329
+[S64],1024,medium,mase,10,1.054
+[S64],1024,medium,mase,20,1.046
+[S64],1024,medium,mase,40,1.0081
+[S64],1024,medium,mase,60,1.0016
+[S64],1024,medium,mase,80,1.001
+[SC64],1024,medium,mase,10,1.0511
+[SC64],1024,medium,mase,20,1.0522
+[SC64],1024,medium,mase,40,1.0188
+[SC64],1024,medium,mase,60,0.9982
+[SC64],1024,medium,mase,80,1.0007
+[SC128b],1024,medium,mase,10,1.0112
+[SC128b],1024,medium,mase,20,0.9864
+[SC128b],1024,medium,mase,40,0.9761
+[SC128b],1024,medium,mase,60,0.9663
+[SC128b],1024,medium,mase,80,0.9668
+[S128],1024,medium,mase,10,1.0169
+[S128],1024,medium,mase,20,0.9915
+[S128],1024,medium,mase,40,0.9455
+[S128],1024,medium,mase,60,0.939
+[S128],1024,medium,mase,80,0.9376
+Timestral 32k conv3,1024,medium,mase,10,0.9568294815161521
+Timestral 32k conv3,1024,medium,mase,20,0.9405181773258141
+Timestral 32k conv3,1024,medium,mase,40,0.926328498313464
+Timestral 32k conv3,1024,medium,mase,60,0.912336797952087
+Timestral 32k conv3,1024,medium,mase,80,0.9129890403130465
+Timestral 32k,1024,medium,mase,10,0.9693712536296393
+Timestral 32k,1024,medium,mase,20,0.9856182798631847
+Timestral 32k,1024,medium,mase,40,0.9500213113503516
+Timestral 32k,1024,medium,mase,60,0.932356195838721
+Timestral 32k,1024,medium,mase,80,0.9437858909157393
+Timestral 8k conv3,1024,medium,mase,10,0.9286087369238324
+Timestral 8k conv3,1024,medium,mase,20,0.9240654800596354
+Timestral 8k conv3,1024,medium,mase,30,0.9135499031546022
+Timestral 8k conv3,1024,medium,mase,40,0.9339160993547401
+Timestral 8k conv3,1024,medium,mase,50,0.9111957542466911
+Timestral 8k conv3,1024,medium,mase,60,0.9116394216110102
+Timestral 8k conv3,1024,medium,mase,70,0.9164968674182213
+Timestral 8k conv3,1024,medium,mase,80,0.9085905689717538
+Timestral 8k,1024,medium,mase,10,0.9363035880843926
+Timestral 8k,1024,medium,mase,20,0.9249521022333543
+Timestral 8k,1024,medium,mase,30,0.9238466147708319
+Timestral 8k,1024,medium,mase,40,0.9132398807712231
+Timestral 8k,1024,medium,mase,50,0.9142629911737334
+Timestral 8k,1024,medium,mase,60,0.9139067092455003
+Timestral 8k,1024,medium,mase,70,0.9152338240027682
+Timestral 8k,1024,medium,mase,80,0.9096199283558914
+Timestral w256 6L,1024,medium,mase,10,0.9584418364927515
+Timestral w256 6L,1024,medium,mase,20,0.937555717580371
+Timestral w256 6L,1024,medium,mase,40,0.918025891138233
+Timestral w256 6L,1024,medium,mase,60,0.9030268156488346
+Timestral w256 6L,1024,medium,mase,80,0.8992064565506892
+Timestral w256 12L,1024,medium,mase,10,0.9310175367070755
+Timestral w256 12L,1024,medium,mase,20,0.918526138562316
+Timestral w256 12L,1024,medium,mase,40,0.9127909492503797
+Timestral w256 12L,1024,medium,mase,60,0.8938935460707829
+Timestral w256 12L,1024,medium,mase,80,0.8972655298913286
+[C],32768,long,mase,10,0.8277
+[C],32768,long,mase,20,0.8093
+[C],32768,long,mase,40,0.7895
+[C],32768,long,mase,60,0.786
+[C],32768,long,mase,80,0.7846
+[C+Lrep],32768,long,mase,10,0.8165
+[C+Lrep],32768,long,mase,20,0.7868
+[C+Lrep],32768,long,mase,40,0.7702
+[C+Lrep],32768,long,mase,60,0.7704
+[C+Lrep],32768,long,mase,80,0.7722
+[R32],32768,long,mase,10,0.8826
+[R32],32768,long,mase,20,0.8379
+[R32],32768,long,mase,40,0.8367
+[R32],32768,long,mase,60,0.829
+[R32],32768,long,mase,80,0.8283
+[E],32768,long,mase,10,0.8157
+[E],32768,long,mase,20,0.788
+[E],32768,long,mase,40,0.7886
+[E],32768,long,mase,60,0.7761
+[E],32768,long,mase,80,0.7758
+[E+Lrep],32768,long,mase,10,0.8331
+[E+Lrep],32768,long,mase,20,0.7893
+[E+Lrep],32768,long,mase,40,0.7832
+[E+Lrep],32768,long,mase,60,0.7604
+[E+Lrep],32768,long,mase,80,0.7686
+[F],32768,long,mase,10,0.8296
+[F],32768,long,mase,20,0.7849
+[F],32768,long,mase,80,0.7716
+[F+Lrep],32768,long,mase,10,0.8108
+[F+Lrep],32768,long,mase,80,0.7776
+[L9],32768,long,mase,10,0.8214
+[S64],32768,long,mase,10,1.0754
+[S64],32768,long,mase,20,0.9623
+[S64],32768,long,mase,40,0.8785
+[S64],32768,long,mase,60,0.8938
+[S64],32768,long,mase,80,0.8868
+[SC64],32768,long,mase,10,1.0081
+[SC64],32768,long,mase,20,1.0295
+[SC64],32768,long,mase,40,0.9509
+[SC64],32768,long,mase,60,0.93
+[SC64],32768,long,mase,80,0.9347
+[SC128b],32768,long,mase,10,0.9689
+[SC128b],32768,long,mase,20,0.946
+[SC128b],32768,long,mase,40,0.9093
+[SC128b],32768,long,mase,60,0.9052
+[SC128b],32768,long,mase,80,0.895
+[S128],32768,long,mase,10,0.9675
+[S128],32768,long,mase,20,0.8905
+[S128],32768,long,mase,40,0.8815
+[S128],32768,long,mase,60,0.8673
+[S128],32768,long,mase,80,0.8574
+Timestral 32k conv3,32768,long,mase,10,0.8142568207224294
+Timestral 32k conv3,32768,long,mase,20,0.7967199704945634
+Timestral 32k conv3,32768,long,mase,40,0.7958605360713765
+Timestral 32k conv3,32768,long,mase,60,0.7688431064866648
+Timestral 32k conv3,32768,long,mase,80,0.7781513244221991
+Timestral 32k,32768,long,mase,10,0.8210753355467767
+Timestral 32k,32768,long,mase,20,0.8257510653887431
+Timestral 32k,32768,long,mase,40,0.7927352949656712
+Timestral 32k,32768,long,mase,60,0.77838651407692
+Timestral 32k,32768,long,mase,80,0.7810692904214444
+Timestral w256 6L,32768,long,mase,10,0.8128001425870173
+Timestral w256 6L,32768,long,mase,20,0.7868238466730035
+Timestral w256 6L,32768,long,mase,40,0.7848794810325479
+Timestral w256 6L,32768,long,mase,60,0.7733437849030037
+Timestral w256 6L,32768,long,mase,80,0.7672867973986944
+Timestral w256 12L,32768,long,mase,10,0.7859648523908975
+Timestral w256 12L,32768,long,mase,20,0.7732579951991618
+Timestral w256 12L,32768,long,mase,40,0.7671350945514723
+Timestral w256 12L,32768,long,mase,60,0.7712443969247234
+Timestral w256 12L,32768,long,mase,80,0.7641301719851851
+[C],8192,long,mase,10,0.8344
+[C],8192,long,mase,20,0.8318
+[C],8192,long,mase,40,0.8088
+[C],8192,long,mase,60,0.8091
+[C],8192,long,mase,80,0.8027
+[C+Lrep],8192,long,mase,10,0.8199
+[C+Lrep],8192,long,mase,20,0.8115
+[C+Lrep],8192,long,mase,40,0.7905
+[C+Lrep],8192,long,mase,60,0.7922
+[C+Lrep],8192,long,mase,80,0.795
+[R32],8192,long,mase,10,0.8837
+[R32],8192,long,mase,20,0.8527
+[R32],8192,long,mase,40,0.8494
+[R32],8192,long,mase,60,0.8475
+[R32],8192,long,mase,80,0.8456
+[E],8192,long,mase,10,0.8238
+[E],8192,long,mase,20,0.8065
+[E],8192,long,mase,40,0.8117
+[E],8192,long,mase,60,0.8012
+[E],8192,long,mase,80,0.8024
+[E+Lrep],8192,long,mase,10,0.8416
+[E+Lrep],8192,long,mase,20,0.811
+[E+Lrep],8192,long,mase,40,0.8034
+[E+Lrep],8192,long,mase,60,0.7825
+[E+Lrep],8192,long,mase,80,0.792
+[F],8192,long,mase,10,0.8427
+[F],8192,long,mase,20,0.8053
+[F],8192,long,mase,80,0.7966
+[F+Lrep],8192,long,mase,10,0.8286
+[F+Lrep],8192,long,mase,80,0.7982
+[L9],8192,long,mase,10,0.8298
+[S64],8192,long,mase,10,1.0557
+[S64],8192,long,mase,20,0.9596
+[S64],8192,long,mase,40,0.889
+[S64],8192,long,mase,60,0.9058
+[S64],8192,long,mase,80,0.8981
+[SC64],8192,long,mase,10,0.9975
+[SC64],8192,long,mase,20,0.9917
+[SC64],8192,long,mase,40,0.9372
+[SC64],8192,long,mase,60,0.9259
+[SC64],8192,long,mase,80,0.9348
+[SC128b],8192,long,mase,10,0.9545
+[SC128b],8192,long,mase,20,0.9425
+[SC128b],8192,long,mase,40,0.9069
+[SC128b],8192,long,mase,60,0.9051
+[SC128b],8192,long,mase,80,0.8919
+[S128],8192,long,mase,10,0.9593
+[S128],8192,long,mase,20,0.8889
+[S128],8192,long,mase,40,0.8784
+[S128],8192,long,mase,60,0.8671
+[S128],8192,long,mase,80,0.8577
+Timestral 32k conv3,8192,long,mase,10,0.8373072413626376
+Timestral 32k conv3,8192,long,mase,20,0.8146714515781915
+Timestral 32k conv3,8192,long,mase,30,0.8187759291935341
+Timestral 32k conv3,8192,long,mase,40,0.8254909773089392
+Timestral 32k conv3,8192,long,mase,50,0.7959468905785841
+Timestral 32k conv3,8192,long,mase,60,0.7954860360973988
+Timestral 32k conv3,8192,long,mase,70,0.7897366697183239
+Timestral 32k conv3,8192,long,mase,80,0.7976366443691559
+Timestral 32k,8192,long,mase,10,0.833785297428042
+Timestral 32k,8192,long,mase,20,0.842623347185283
+Timestral 32k,8192,long,mase,30,0.8350438766812353
+Timestral 32k,8192,long,mase,40,0.8162557005573717
+Timestral 32k,8192,long,mase,50,0.8026255252809075
+Timestral 32k,8192,long,mase,60,0.8042058807728348
+Timestral 32k,8192,long,mase,70,0.7984416076237622
+Timestral 32k,8192,long,mase,80,0.8026733509051243
+Timestral 8k conv3,8192,long,mase,10,0.8315229806994148
+Timestral 8k conv3,8192,long,mase,20,0.8044051929264556
+Timestral 8k conv3,8192,long,mase,30,0.8112906613133032
+Timestral 8k conv3,8192,long,mase,40,0.8227176522154749
+Timestral 8k conv3,8192,long,mase,50,0.8053514979158407
+Timestral 8k conv3,8192,long,mase,60,0.7997365896686152
+Timestral 8k conv3,8192,long,mase,70,0.8250100142550395
+Timestral 8k conv3,8192,long,mase,80,0.8160892533962292
+Timestral 8k,8192,long,mase,10,0.8526109924374324
+Timestral 8k,8192,long,mase,20,0.8271391188914001
+Timestral 8k,8192,long,mase,30,0.8457543965320248
+Timestral 8k,8192,long,mase,40,0.8514626590626314
+Timestral 8k,8192,long,mase,50,0.8468434146154978
+Timestral 8k,8192,long,mase,60,0.8461842638406971
+Timestral 8k,8192,long,mase,70,0.8708124272799516
+Timestral 8k,8192,long,mase,80,0.8640054021581731
+Timestral w256 6L,8192,long,mase,10,0.8246962695898257
+Timestral w256 6L,8192,long,mase,20,0.807056371802487
+Timestral w256 6L,8192,long,mase,30,0.8031264932844594
+Timestral w256 6L,8192,long,mase,40,0.8079735311683003
+Timestral w256 6L,8192,long,mase,50,0.7988500815319656
+Timestral w256 6L,8192,long,mase,60,0.793707219986526
+Timestral w256 6L,8192,long,mase,70,0.7956814045423405
+Timestral w256 6L,8192,long,mase,80,0.7901969724250938
+Timestral w256 12L,8192,long,mase,10,0.8118261732419282
+Timestral w256 12L,8192,long,mase,20,0.7979281641057346
+Timestral w256 12L,8192,long,mase,30,0.8039655393680396
+Timestral w256 12L,8192,long,mase,40,0.7972221475579905
+Timestral w256 12L,8192,long,mase,50,0.7775801954901604
+Timestral w256 12L,8192,long,mase,60,0.8043800701384072
+Timestral w256 12L,8192,long,mase,70,0.7784873957782555
+Timestral w256 12L,8192,long,mase,80,0.7845717112607484
+[C],1024,long,mase,10,0.9842
+[C],1024,long,mase,20,0.9505
+[C],1024,long,mase,40,0.9294
+[C],1024,long,mase,60,0.9388
+[C],1024,long,mase,80,0.9291
+[C+Lrep],1024,long,mase,10,0.9585
+[C+Lrep],1024,long,mase,20,0.9386
+[C+Lrep],1024,long,mase,40,0.9397
+[C+Lrep],1024,long,mase,60,0.9243
+[C+Lrep],1024,long,mase,80,0.9233
+[R32],1024,long,mase,10,0.9962
+[R32],1024,long,mase,20,0.9485
+[R32],1024,long,mase,40,0.9416
+[R32],1024,long,mase,60,0.9466
+[R32],1024,long,mase,80,0.9372
+[E],1024,long,mase,10,0.9496
+[E],1024,long,mase,20,0.9487
+[E],1024,long,mase,40,0.9339
+[E],1024,long,mase,60,0.9288
+[E],1024,long,mase,80,0.929
+[E+Lrep],1024,long,mase,10,0.9503
+[E+Lrep],1024,long,mase,20,0.942
+[E+Lrep],1024,long,mase,40,0.9421
+[E+Lrep],1024,long,mase,60,0.9356
+[E+Lrep],1024,long,mase,80,0.94
+[F],1024,long,mase,10,0.9562
+[F],1024,long,mase,20,0.9343
+[F],1024,long,mase,80,0.9319
+[F+Lrep],1024,long,mase,10,0.9502
+[F+Lrep],1024,long,mase,80,0.9196
+[L9],1024,long,mase,10,0.9538
+[S64],1024,long,mase,10,1.0558
+[S64],1024,long,mase,20,1.0563
+[S64],1024,long,mase,40,1.01
+[S64],1024,long,mase,60,1.0029
+[S64],1024,long,mase,80,1.01
+[SC64],1024,long,mase,10,1.0482
+[SC64],1024,long,mase,20,1.0408
+[SC64],1024,long,mase,40,1.013
+[SC64],1024,long,mase,60,0.9946
+[SC64],1024,long,mase,80,1.0022
+[SC128b],1024,long,mase,10,1.0335
+[SC128b],1024,long,mase,20,0.9942
+[SC128b],1024,long,mase,40,0.9889
+[SC128b],1024,long,mase,60,0.9877
+[SC128b],1024,long,mase,80,0.9816
+[S128],1024,long,mase,10,1.0134
+[S128],1024,long,mase,20,1.0075
+[S128],1024,long,mase,40,0.9567
+[S128],1024,long,mase,60,0.9574
+[S128],1024,long,mase,80,0.9554
+Timestral 32k conv3,1024,long,mase,10,0.9715836873568632
+Timestral 32k conv3,1024,long,mase,20,0.9595445014205536
+Timestral 32k conv3,1024,long,mase,40,0.9454423626011781
+Timestral 32k conv3,1024,long,mase,60,0.927697227761889
+Timestral 32k conv3,1024,long,mase,80,0.9285947424115804
+Timestral 32k,1024,long,mase,10,0.9956153693459894
+Timestral 32k,1024,long,mase,20,1.002274303038845
+Timestral 32k,1024,long,mase,40,0.9594443983202662
+Timestral 32k,1024,long,mase,60,0.9504814410432815
+Timestral 32k,1024,long,mase,80,0.9587695567656046
+Timestral 8k conv3,1024,long,mase,10,0.942001005181888
+Timestral 8k conv3,1024,long,mase,20,0.9412897005067515
+Timestral 8k conv3,1024,long,mase,30,0.9442251696434437
+Timestral 8k conv3,1024,long,mase,40,0.9711876926388245
+Timestral 8k conv3,1024,long,mase,50,0.9304071765307352
+Timestral 8k conv3,1024,long,mase,60,0.9215297875132598
+Timestral 8k conv3,1024,long,mase,70,0.9364527139431347
+Timestral 8k conv3,1024,long,mase,80,0.9275995962256178
+Timestral 8k,1024,long,mase,10,0.9617593686362429
+Timestral 8k,1024,long,mase,20,0.9539828547044396
+Timestral 8k,1024,long,mase,30,0.9510169183126824
+Timestral 8k,1024,long,mase,40,0.9481218707655946
+Timestral 8k,1024,long,mase,50,0.9337290107171374
+Timestral 8k,1024,long,mase,60,0.9297912845522038
+Timestral 8k,1024,long,mase,70,0.9403739621365745
+Timestral 8k,1024,long,mase,80,0.9325609015258085
+Timestral w256 6L,1024,long,mase,10,0.9975475985006571
+Timestral w256 6L,1024,long,mase,20,0.9609180057516283
+Timestral w256 6L,1024,long,mase,40,0.9449624062114681
+Timestral w256 6L,1024,long,mase,60,0.9282272184146095
+Timestral w256 6L,1024,long,mase,80,0.9226037770969692
+Timestral w256 12L,1024,long,mase,10,0.9523943211274758
+Timestral w256 12L,1024,long,mase,20,0.9403713036204449
+Timestral w256 12L,1024,long,mase,40,0.9351289089059577
+Timestral w256 12L,1024,long,mase,60,0.9147753899790843
+Timestral w256 12L,1024,long,mase,80,0.9162784647879877
+[C],32768,all,crps,10,0.5968
+[C],32768,all,crps,20,0.5507
+[C],32768,all,crps,40,0.5645
+[C],32768,all,crps,60,0.5536
+[C],32768,all,crps,80,0.5464
+[C+Lrep],32768,all,crps,10,0.5768
+[C+Lrep],32768,all,crps,20,0.5471
+[C+Lrep],32768,all,crps,40,0.5396
+[C+Lrep],32768,all,crps,60,0.5377
+[C+Lrep],32768,all,crps,80,0.5361
+[R32],32768,all,crps,10,0.592
+[R32],32768,all,crps,20,0.5582
+[R32],32768,all,crps,40,0.5667
+[R32],32768,all,crps,60,0.5489
+[R32],32768,all,crps,80,0.5479
+[E],32768,all,crps,10,0.5872
+[E],32768,all,crps,20,0.5502
+[E],32768,all,crps,40,0.5501
+[E],32768,all,crps,60,0.5382
+[E],32768,all,crps,80,0.5364
+[E+Lrep],32768,all,crps,10,0.5836
+[E+Lrep],32768,all,crps,20,0.5511
+[E+Lrep],32768,all,crps,40,0.5478
+[E+Lrep],32768,all,crps,60,0.5377
+[E+Lrep],32768,all,crps,80,0.5336
+[F],32768,all,crps,10,0.5755
+[F],32768,all,crps,20,0.5403
+[F],32768,all,crps,80,0.53
+[F+Lrep],32768,all,crps,10,0.5676
+[F+Lrep],32768,all,crps,80,0.528
+[L9],32768,all,crps,10,0.566
+[S64],32768,all,crps,10,0.7015
+[S64],32768,all,crps,20,0.6499
+[S64],32768,all,crps,40,0.6049
+[S64],32768,all,crps,60,0.6054
+[S64],32768,all,crps,80,0.6024
+[SC64],32768,all,crps,10,0.7022
+[SC64],32768,all,crps,20,0.6919
+[SC64],32768,all,crps,40,0.6468
+[SC64],32768,all,crps,60,0.6327
+[SC64],32768,all,crps,80,0.6316
+[SC128b],32768,all,crps,10,0.6579
+[SC128b],32768,all,crps,20,0.6426
+[SC128b],32768,all,crps,40,0.6163
+[SC128b],32768,all,crps,60,0.615
+[SC128b],32768,all,crps,80,0.6072
+[S128],32768,all,crps,10,0.6352
+[S128],32768,all,crps,20,0.5851
+[S128],32768,all,crps,40,0.5809
+[S128],32768,all,crps,60,0.5802
+[S128],32768,all,crps,80,0.5784
+Timestral 32k conv3,32768,all,crps,10,0.5741892947632634
+Timestral 32k conv3,32768,all,crps,20,0.5579730745057814
+Timestral 32k conv3,32768,all,crps,40,0.5379745927062264
+Timestral 32k conv3,32768,all,crps,60,0.5260013551788701
+Timestral 32k conv3,32768,all,crps,80,0.528301079250181
+Timestral 32k,32768,all,crps,10,0.589184279236868
+Timestral 32k,32768,all,crps,20,0.5618971934172179
+Timestral 32k,32768,all,crps,40,0.5483419295677358
+Timestral 32k,32768,all,crps,60,0.5354010719550161
+Timestral 32k,32768,all,crps,80,0.5309526770495006
+Timestral w256 6L,32768,all,crps,10,0.5758188896161768
+Timestral w256 6L,32768,all,crps,20,0.548824772265328
+Timestral w256 6L,32768,all,crps,40,0.5463796285271305
+Timestral w256 6L,32768,all,crps,60,0.5302448893250349
+Timestral w256 6L,32768,all,crps,80,0.5148429874218898
+Timestral w256 12L,32768,all,crps,10,0.5692306406101048
+Timestral w256 12L,32768,all,crps,20,0.5360478638962279
+Timestral w256 12L,32768,all,crps,40,0.526029495610777
+Timestral w256 12L,32768,all,crps,60,0.5173842286542736
+Timestral w256 12L,32768,all,crps,80,0.5110839661773383
+[C],8192,all,crps,10,0.5965
+[C],8192,all,crps,20,0.5556
+[C],8192,all,crps,40,0.5694
+[C],8192,all,crps,60,0.5591
+[C],8192,all,crps,80,0.5512
+[C+Lrep],8192,all,crps,10,0.5766
+[C+Lrep],8192,all,crps,20,0.5522
+[C+Lrep],8192,all,crps,40,0.544
+[C+Lrep],8192,all,crps,60,0.5416
+[C+Lrep],8192,all,crps,80,0.54
+[R32],8192,all,crps,10,0.5905
+[R32],8192,all,crps,20,0.5618
+[R32],8192,all,crps,40,0.571
+[R32],8192,all,crps,60,0.555
+[R32],8192,all,crps,80,0.5547
+[E],8192,all,crps,10,0.5871
+[E],8192,all,crps,20,0.5545
+[E],8192,all,crps,40,0.5559
+[E],8192,all,crps,60,0.5443
+[E],8192,all,crps,80,0.5432
+[E+Lrep],8192,all,crps,10,0.5841
+[E+Lrep],8192,all,crps,20,0.5571
+[E+Lrep],8192,all,crps,40,0.5522
+[E+Lrep],8192,all,crps,60,0.5435
+[E+Lrep],8192,all,crps,80,0.5396
+[F],8192,all,crps,10,0.5754
+[F],8192,all,crps,20,0.5442
+[F],8192,all,crps,80,0.5377
+[F+Lrep],8192,all,crps,10,0.57
+[F+Lrep],8192,all,crps,80,0.5336
+[L9],8192,all,crps,10,0.5649
+[S64],8192,all,crps,10,0.6865
+[S64],8192,all,crps,20,0.6447
+[S64],8192,all,crps,40,0.6037
+[S64],8192,all,crps,60,0.6036
+[S64],8192,all,crps,80,0.6014
+[SC64],8192,all,crps,10,0.6957
+[SC64],8192,all,crps,20,0.6719
+[SC64],8192,all,crps,40,0.6375
+[SC64],8192,all,crps,60,0.626
+[SC64],8192,all,crps,80,0.6255
+[SC128b],8192,all,crps,10,0.6491
+[SC128b],8192,all,crps,20,0.6387
+[SC128b],8192,all,crps,40,0.6133
+[SC128b],8192,all,crps,60,0.6123
+[SC128b],8192,all,crps,80,0.6038
+[S128],8192,all,crps,10,0.6311
+[S128],8192,all,crps,20,0.5827
+[S128],8192,all,crps,40,0.5774
+[S128],8192,all,crps,60,0.5787
+[S128],8192,all,crps,80,0.5763
+Timestral 32k conv3,8192,all,crps,10,0.5778241023529429
+Timestral 32k conv3,8192,all,crps,20,0.5613378944472631
+Timestral 32k conv3,8192,all,crps,30,0.5508327169994818
+Timestral 32k conv3,8192,all,crps,40,0.5453843534784044
+Timestral 32k conv3,8192,all,crps,50,0.5348184418298174
+Timestral 32k conv3,8192,all,crps,60,0.5315600073974662
+Timestral 32k conv3,8192,all,crps,70,0.5321036248281357
+Timestral 32k conv3,8192,all,crps,80,0.5317562414628013
+Timestral 32k,8192,all,crps,10,0.5904478730404374
+Timestral 32k,8192,all,crps,20,0.5647515205767374
+Timestral 32k,8192,all,crps,30,0.5564952995506887
+Timestral 32k,8192,all,crps,40,0.5542662523198539
+Timestral 32k,8192,all,crps,50,0.5450650202792906
+Timestral 32k,8192,all,crps,60,0.5424391442799273
+Timestral 32k,8192,all,crps,70,0.5418330726530488
+Timestral 32k,8192,all,crps,80,0.5378502615239914
+Timestral 8k conv3,8192,all,crps,10,0.5598047973516597
+Timestral 8k conv3,8192,all,crps,20,0.5492954795209786
+Timestral 8k conv3,8192,all,crps,30,0.5383965829770029
+Timestral 8k conv3,8192,all,crps,40,0.5461127185661871
+Timestral 8k conv3,8192,all,crps,50,0.5425815938016005
+Timestral 8k conv3,8192,all,crps,60,0.5337258300720354
+Timestral 8k conv3,8192,all,crps,70,0.5357332525891744
+Timestral 8k conv3,8192,all,crps,80,0.5323193582852039
+Timestral 8k,8192,all,crps,10,0.5650372111910786
+Timestral 8k,8192,all,crps,20,0.5508135501838692
+Timestral 8k,8192,all,crps,30,0.5512138703579561
+Timestral 8k,8192,all,crps,40,0.5491783448069674
+Timestral 8k,8192,all,crps,50,0.5482751006483908
+Timestral 8k,8192,all,crps,60,0.5437257934423472
+Timestral 8k,8192,all,crps,70,0.5466602237701611
+Timestral 8k,8192,all,crps,80,0.5416251534588555
+Timestral w256 6L,8192,all,crps,10,0.5761132319835579
+Timestral w256 6L,8192,all,crps,20,0.5522481621133017
+Timestral w256 6L,8192,all,crps,30,0.5409822821775281
+Timestral w256 6L,8192,all,crps,40,0.5508719575508548
+Timestral w256 6L,8192,all,crps,50,0.5328817201202014
+Timestral w256 6L,8192,all,crps,60,0.5348671940627059
+Timestral w256 6L,8192,all,crps,70,0.5272369873781482
+Timestral w256 6L,8192,all,crps,80,0.5202206741999411
+Timestral w256 12L,8192,all,crps,10,0.5745937070469253
+Timestral w256 12L,8192,all,crps,20,0.5417936727310603
+Timestral w256 12L,8192,all,crps,30,0.5419722405262484
+Timestral w256 12L,8192,all,crps,40,0.5330020389125262
+Timestral w256 12L,8192,all,crps,50,0.5241160377039639
+Timestral w256 12L,8192,all,crps,60,0.5263103039091314
+Timestral w256 12L,8192,all,crps,70,0.5193240022257862
+Timestral w256 12L,8192,all,crps,80,0.5175170326254297
+[C],1024,all,crps,10,0.6437
+[C],1024,all,crps,20,0.5962
+[C],1024,all,crps,40,0.606
+[C],1024,all,crps,60,0.6022
+[C],1024,all,crps,80,0.5916
+[C+Lrep],1024,all,crps,10,0.6168
+[C+Lrep],1024,all,crps,20,0.594
+[C+Lrep],1024,all,crps,40,0.5879
+[C+Lrep],1024,all,crps,60,0.5861
+[C+Lrep],1024,all,crps,80,0.5817
+[R32],1024,all,crps,10,0.6323
+[R32],1024,all,crps,20,0.5989
+[R32],1024,all,crps,40,0.6025
+[R32],1024,all,crps,60,0.5966
+[R32],1024,all,crps,80,0.5871
+[E],1024,all,crps,10,0.6297
+[E],1024,all,crps,20,0.5976
+[E],1024,all,crps,40,0.5894
+[E],1024,all,crps,60,0.5858
+[E],1024,all,crps,80,0.5823
+[E+Lrep],1024,all,crps,10,0.6173
+[E+Lrep],1024,all,crps,20,0.5962
+[E+Lrep],1024,all,crps,40,0.596
+[E+Lrep],1024,all,crps,60,0.5891
+[E+Lrep],1024,all,crps,80,0.585
+[F],1024,all,crps,10,0.6175
+[F],1024,all,crps,20,0.5879
+[F],1024,all,crps,80,0.5839
+[F+Lrep],1024,all,crps,10,0.6083
+[F+Lrep],1024,all,crps,80,0.5747
+[L9],1024,all,crps,10,0.6041
+[S64],1024,all,crps,10,0.6917
+[S64],1024,all,crps,20,0.685
+[S64],1024,all,crps,40,0.6574
+[S64],1024,all,crps,60,0.6535
+[S64],1024,all,crps,80,0.6504
+[SC64],1024,all,crps,10,0.7077
+[SC64],1024,all,crps,20,0.6864
+[SC64],1024,all,crps,40,0.6658
+[SC64],1024,all,crps,60,0.6529
+[SC64],1024,all,crps,80,0.6516
+[SC128b],1024,all,crps,10,0.6768
+[SC128b],1024,all,crps,20,0.6587
+[SC128b],1024,all,crps,40,0.6388
+[SC128b],1024,all,crps,60,0.6383
+[SC128b],1024,all,crps,80,0.6342
+[S128],1024,all,crps,10,0.6498
+[S128],1024,all,crps,20,0.6329
+[S128],1024,all,crps,40,0.6185
+[S128],1024,all,crps,60,0.6156
+[S128],1024,all,crps,80,0.6135
+Timestral 32k conv3,1024,all,crps,10,0.6285457085639826
+Timestral 32k conv3,1024,all,crps,20,0.6085257552118073
+Timestral 32k conv3,1024,all,crps,40,0.5896378430854463
+Timestral 32k conv3,1024,all,crps,60,0.5789717699305266
+Timestral 32k conv3,1024,all,crps,80,0.5739864094981886
+Timestral 32k,1024,all,crps,10,0.6491744391229134
+Timestral 32k,1024,all,crps,20,0.61812771994447
+Timestral 32k,1024,all,crps,40,0.601980628964131
+Timestral 32k,1024,all,crps,60,0.5915453045974834
+Timestral 32k,1024,all,crps,80,0.5886966243598936
+Timestral 8k conv3,1024,all,crps,10,0.5962990353242736
+Timestral 8k conv3,1024,all,crps,20,0.5919882443316552
+Timestral 8k conv3,1024,all,crps,30,0.5795148090806187
+Timestral 8k conv3,1024,all,crps,40,0.5852133385824313
+Timestral 8k conv3,1024,all,crps,50,0.576949415955653
+Timestral 8k conv3,1024,all,crps,60,0.5733293124543803
+Timestral 8k conv3,1024,all,crps,70,0.5701831842413007
+Timestral 8k conv3,1024,all,crps,80,0.5681754374153823
+Timestral 8k,1024,all,crps,10,0.6034861766964036
+Timestral 8k,1024,all,crps,20,0.5887097912940119
+Timestral 8k,1024,all,crps,30,0.586098283028608
+Timestral 8k,1024,all,crps,40,0.5787319854300531
+Timestral 8k,1024,all,crps,50,0.5802977308747003
+Timestral 8k,1024,all,crps,60,0.5764573661615532
+Timestral 8k,1024,all,crps,70,0.5734351514628664
+Timestral 8k,1024,all,crps,80,0.571449051275638
+Timestral w256 6L,1024,all,crps,10,0.6240501486152152
+Timestral w256 6L,1024,all,crps,20,0.6031514330936982
+Timestral w256 6L,1024,all,crps,40,0.5947160882943555
+Timestral w256 6L,1024,all,crps,60,0.5781903275468296
+Timestral w256 6L,1024,all,crps,80,0.5633948717624795
+Timestral w256 12L,1024,all,crps,10,0.62194802952818
+Timestral w256 12L,1024,all,crps,20,0.5874861924602433
+Timestral w256 12L,1024,all,crps,40,0.5780609965602839
+Timestral w256 12L,1024,all,crps,60,0.5652509732445252
+Timestral w256 12L,1024,all,crps,80,0.5614590165954337
+[C],32768,short,crps,10,0.6661
+[C],32768,short,crps,20,0.5937
+[C],32768,short,crps,40,0.6216
+[C],32768,short,crps,60,0.6082
+[C],32768,short,crps,80,0.5944
+[C+Lrep],32768,short,crps,10,0.6327
+[C+Lrep],32768,short,crps,20,0.5952
+[C+Lrep],32768,short,crps,40,0.5815
+[C+Lrep],32768,short,crps,60,0.5824
+[C+Lrep],32768,short,crps,80,0.5782
+[R32],32768,short,crps,10,0.6397
+[R32],32768,short,crps,20,0.5992
+[R32],32768,short,crps,40,0.613
+[R32],32768,short,crps,60,0.5866
+[R32],32768,short,crps,80,0.5856
+[E],32768,short,crps,10,0.6568
+[E],32768,short,crps,20,0.5967
+[E],32768,short,crps,40,0.5898
+[E],32768,short,crps,60,0.5792
+[E],32768,short,crps,80,0.5764
+[E+Lrep],32768,short,crps,10,0.6392
+[E+Lrep],32768,short,crps,20,0.5937
+[E+Lrep],32768,short,crps,40,0.5899
+[E+Lrep],32768,short,crps,60,0.5803
+[E+Lrep],32768,short,crps,80,0.5721
+[F],32768,short,crps,10,0.6299
+[F],32768,short,crps,20,0.5879
+[F],32768,short,crps,80,0.5687
+[F+Lrep],32768,short,crps,10,0.6158
+[F+Lrep],32768,short,crps,80,0.5659
+[L9],32768,short,crps,10,0.6123
+[S64],32768,short,crps,10,0.7336
+[S64],32768,short,crps,20,0.6959
+[S64],32768,short,crps,40,0.6624
+[S64],32768,short,crps,60,0.6584
+[S64],32768,short,crps,80,0.6553
+[SC64],32768,short,crps,10,0.7608
+[SC64],32768,short,crps,20,0.7334
+[SC64],32768,short,crps,40,0.6908
+[SC64],32768,short,crps,60,0.6769
+[SC64],32768,short,crps,80,0.6706
+[SC128b],32768,short,crps,10,0.706
+[SC128b],32768,short,crps,20,0.6924
+[SC128b],32768,short,crps,40,0.6629
+[SC128b],32768,short,crps,60,0.6618
+[SC128b],32768,short,crps,80,0.6545
+[S128],32768,short,crps,10,0.6669
+[S128],32768,short,crps,20,0.6259
+[S128],32768,short,crps,40,0.6234
+[S128],32768,short,crps,60,0.6273
+[S128],32768,short,crps,80,0.6266
+Timestral 32k conv3,32768,short,crps,10,0.6337746462576772
+Timestral 32k conv3,32768,short,crps,20,0.608903646024962
+Timestral 32k conv3,32768,short,crps,40,0.5813793910488112
+Timestral 32k conv3,32768,short,crps,60,0.5643977962793444
+Timestral 32k conv3,32768,short,crps,80,0.563001985432674
+Timestral 32k,32768,short,crps,10,0.6565355872278233
+Timestral 32k,32768,short,crps,20,0.6084224148582419
+Timestral 32k,32768,short,crps,40,0.5965001522899479
+Timestral 32k,32768,short,crps,60,0.5782479051086203
+Timestral 32k,32768,short,crps,80,0.570954217753074
+Timestral w256 6L,32768,short,crps,10,0.6346220769803257
+Timestral w256 6L,32768,short,crps,20,0.5986654161827144
+Timestral w256 6L,32768,short,crps,40,0.5977758685177148
+Timestral w256 6L,32768,short,crps,60,0.57494735610154
+Timestral w256 6L,32768,short,crps,80,0.5498908152559967
+Timestral w256 12L,32768,short,crps,10,0.6364382723613247
+Timestral w256 12L,32768,short,crps,20,0.5802736142715609
+Timestral w256 12L,32768,short,crps,40,0.5665205606249669
+Timestral w256 12L,32768,short,crps,60,0.5561759691290783
+Timestral w256 12L,32768,short,crps,80,0.5480161897006123
+[C],8192,short,crps,10,0.665
+[C],8192,short,crps,20,0.5945
+[C],8192,short,crps,40,0.6218
+[C],8192,short,crps,60,0.6083
+[C],8192,short,crps,80,0.5943
+[C+Lrep],8192,short,crps,10,0.631
+[C+Lrep],8192,short,crps,20,0.5947
+[C+Lrep],8192,short,crps,40,0.5804
+[C+Lrep],8192,short,crps,60,0.5811
+[C+Lrep],8192,short,crps,80,0.5765
+[R32],8192,short,crps,10,0.6381
+[R32],8192,short,crps,20,0.5996
+[R32],8192,short,crps,40,0.6131
+[R32],8192,short,crps,60,0.5875
+[R32],8192,short,crps,80,0.5873
+[E],8192,short,crps,10,0.6546
+[E],8192,short,crps,20,0.5957
+[E],8192,short,crps,40,0.5891
+[E],8192,short,crps,60,0.5783
+[E],8192,short,crps,80,0.5756
+[E+Lrep],8192,short,crps,10,0.6374
+[E+Lrep],8192,short,crps,20,0.5942
+[E+Lrep],8192,short,crps,40,0.5888
+[E+Lrep],8192,short,crps,60,0.5807
+[E+Lrep],8192,short,crps,80,0.5731
+[F],8192,short,crps,10,0.6268
+[F],8192,short,crps,20,0.5878
+[F],8192,short,crps,80,0.5695
+[F+Lrep],8192,short,crps,10,0.6147
+[F+Lrep],8192,short,crps,80,0.565
+[L9],8192,short,crps,10,0.6099
+[S64],8192,short,crps,10,0.7215
+[S64],8192,short,crps,20,0.691
+[S64],8192,short,crps,40,0.6581
+[S64],8192,short,crps,60,0.6541
+[S64],8192,short,crps,80,0.6519
+[SC64],8192,short,crps,10,0.7557
+[SC64],8192,short,crps,20,0.721
+[SC64],8192,short,crps,40,0.6845
+[SC64],8192,short,crps,60,0.6712
+[SC64],8192,short,crps,80,0.6651
+[SC128b],8192,short,crps,10,0.6972
+[SC128b],8192,short,crps,20,0.6868
+[SC128b],8192,short,crps,40,0.6584
+[SC128b],8192,short,crps,60,0.6564
+[SC128b],8192,short,crps,80,0.6502
+[S128],8192,short,crps,10,0.6625
+[S128],8192,short,crps,20,0.6239
+[S128],8192,short,crps,40,0.6208
+[S128],8192,short,crps,60,0.6256
+[S128],8192,short,crps,80,0.6243
+Timestral 32k conv3,8192,short,crps,10,0.6321080458560234
+Timestral 32k conv3,8192,short,crps,20,0.6078346144798408
+Timestral 32k conv3,8192,short,crps,30,0.5901757656216353
+Timestral 32k conv3,8192,short,crps,40,0.5824672877357263
+Timestral 32k conv3,8192,short,crps,50,0.5735114230242843
+Timestral 32k conv3,8192,short,crps,60,0.5645963956607805
+Timestral 32k conv3,8192,short,crps,70,0.5688977854866479
+Timestral 32k conv3,8192,short,crps,80,0.5636006383619163
+Timestral 32k,8192,short,crps,10,0.6543258610774242
+Timestral 32k,8192,short,crps,20,0.6077821217733894
+Timestral 32k,8192,short,crps,30,0.5948731905925684
+Timestral 32k,8192,short,crps,40,0.5969599410913264
+Timestral 32k,8192,short,crps,50,0.5857056460919989
+Timestral 32k,8192,short,crps,60,0.5792788121566557
+Timestral 32k,8192,short,crps,70,0.5786699439344627
+Timestral 32k,8192,short,crps,80,0.5722954003243967
+Timestral 8k conv3,8192,short,crps,10,0.6036528556681491
+Timestral 8k conv3,8192,short,crps,20,0.5898059065158548
+Timestral 8k conv3,8192,short,crps,30,0.5707411591625259
+Timestral 8k conv3,8192,short,crps,40,0.5754112451453203
+Timestral 8k conv3,8192,short,crps,50,0.5742484239654186
+Timestral 8k conv3,8192,short,crps,60,0.5665080856343808
+Timestral 8k conv3,8192,short,crps,70,0.5618720111486127
+Timestral 8k conv3,8192,short,crps,80,0.5586234156899832
+Timestral 8k,8192,short,crps,10,0.6071452350886198
+Timestral 8k,8192,short,crps,20,0.5846978630510198
+Timestral 8k,8192,short,crps,30,0.5841887071141877
+Timestral 8k,8192,short,crps,40,0.5781104875159148
+Timestral 8k,8192,short,crps,50,0.5823777077217783
+Timestral 8k,8192,short,crps,60,0.5759676793372998
+Timestral 8k,8192,short,crps,70,0.5710347928632913
+Timestral 8k,8192,short,crps,80,0.5677856440214656
+Timestral w256 6L,8192,short,crps,10,0.6317347616624401
+Timestral w256 6L,8192,short,crps,20,0.5980598813367245
+Timestral w256 6L,8192,short,crps,30,0.580890269725453
+Timestral w256 6L,8192,short,crps,40,0.5962768244310791
+Timestral w256 6L,8192,short,crps,50,0.5689097692541751
+Timestral w256 6L,8192,short,crps,60,0.5751301276242219
+Timestral w256 6L,8192,short,crps,70,0.5611037126864677
+Timestral w256 6L,8192,short,crps,80,0.5506498675293372
+Timestral w256 12L,8192,short,crps,10,0.6365903395429192
+Timestral w256 12L,8192,short,crps,20,0.5809569878577612
+Timestral w256 12L,8192,short,crps,30,0.582540098330948
+Timestral w256 12L,8192,short,crps,40,0.5678187855763741
+Timestral w256 12L,8192,short,crps,50,0.563611029870674
+Timestral w256 12L,8192,short,crps,60,0.5581709719757808
+Timestral w256 12L,8192,short,crps,70,0.5534024343899075
+Timestral w256 12L,8192,short,crps,80,0.5494321812414983
+[C],1024,short,crps,10,0.6762
+[C],1024,short,crps,20,0.6068
+[C],1024,short,crps,40,0.6316
+[C],1024,short,crps,60,0.6237
+[C],1024,short,crps,80,0.6079
+[C+Lrep],1024,short,crps,10,0.6439
+[C+Lrep],1024,short,crps,20,0.6112
+[C+Lrep],1024,short,crps,40,0.5964
+[C+Lrep],1024,short,crps,60,0.599
+[C+Lrep],1024,short,crps,80,0.5949
+[R32],1024,short,crps,10,0.6498
+[R32],1024,short,crps,20,0.6152
+[R32],1024,short,crps,40,0.6238
+[R32],1024,short,crps,60,0.605
+[R32],1024,short,crps,80,0.5976
+[E],1024,short,crps,10,0.6683
+[E],1024,short,crps,20,0.614
+[E],1024,short,crps,40,0.6011
+[E],1024,short,crps,60,0.5943
+[E],1024,short,crps,80,0.5896
+[E+Lrep],1024,short,crps,10,0.6462
+[E+Lrep],1024,short,crps,20,0.6105
+[E+Lrep],1024,short,crps,40,0.6041
+[E+Lrep],1024,short,crps,60,0.5997
+[E+Lrep],1024,short,crps,80,0.5912
+[F],1024,short,crps,10,0.644
+[F],1024,short,crps,20,0.6012
+[F],1024,short,crps,80,0.5855
+[F+Lrep],1024,short,crps,10,0.6298
+[F+Lrep],1024,short,crps,80,0.5826
+[L9],1024,short,crps,10,0.6241
+[S64],1024,short,crps,10,0.7157
+[S64],1024,short,crps,20,0.7123
+[S64],1024,short,crps,40,0.6796
+[S64],1024,short,crps,60,0.6787
+[S64],1024,short,crps,80,0.6745
+[SC64],1024,short,crps,10,0.7527
+[SC64],1024,short,crps,20,0.7173
+[SC64],1024,short,crps,40,0.6905
+[SC64],1024,short,crps,60,0.6835
+[SC64],1024,short,crps,80,0.6781
+[SC128b],1024,short,crps,10,0.7068
+[SC128b],1024,short,crps,20,0.6927
+[SC128b],1024,short,crps,40,0.6585
+[SC128b],1024,short,crps,60,0.6595
+[SC128b],1024,short,crps,80,0.6544
+[S128],1024,short,crps,10,0.6685
+[S128],1024,short,crps,20,0.6437
+[S128],1024,short,crps,40,0.637
+[S128],1024,short,crps,60,0.6397
+[S128],1024,short,crps,80,0.6397
+Timestral 32k conv3,1024,short,crps,10,0.6573037020033103
+Timestral 32k conv3,1024,short,crps,20,0.6294031122549313
+Timestral 32k conv3,1024,short,crps,40,0.6044920680204426
+Timestral 32k conv3,1024,short,crps,60,0.5921480393673625
+Timestral 32k conv3,1024,short,crps,80,0.5849400696474528
+Timestral 32k,1024,short,crps,10,0.6829939032835168
+Timestral 32k,1024,short,crps,20,0.6307763374914968
+Timestral 32k,1024,short,crps,40,0.6206308287179564
+Timestral 32k,1024,short,crps,60,0.6028574758009326
+Timestral 32k,1024,short,crps,80,0.5956522844396037
+Timestral 8k conv3,1024,short,crps,10,0.6167246120809572
+Timestral 8k conv3,1024,short,crps,20,0.6058154613626967
+Timestral 8k conv3,1024,short,crps,30,0.5851916485212114
+Timestral 8k conv3,1024,short,crps,40,0.5860904688929863
+Timestral 8k conv3,1024,short,crps,50,0.5847298734231436
+Timestral 8k conv3,1024,short,crps,60,0.5810487464730435
+Timestral 8k conv3,1024,short,crps,70,0.5728864026189068
+Timestral 8k conv3,1024,short,crps,80,0.5707972658840911
+Timestral 8k,1024,short,crps,10,0.619362679272858
+Timestral 8k,1024,short,crps,20,0.5978792170890118
+Timestral 8k,1024,short,crps,30,0.5941893196852671
+Timestral 8k,1024,short,crps,40,0.5879961974740919
+Timestral 8k,1024,short,crps,50,0.5906856437594448
+Timestral 8k,1024,short,crps,60,0.5863158407780235
+Timestral 8k,1024,short,crps,70,0.5785884812175338
+Timestral 8k,1024,short,crps,80,0.5769640462867945
+Timestral w256 6L,1024,short,crps,10,0.6463832787031674
+Timestral w256 6L,1024,short,crps,20,0.6239830542985152
+Timestral w256 6L,1024,short,crps,40,0.6164374891791117
+Timestral w256 6L,1024,short,crps,60,0.5953115227330705
+Timestral w256 6L,1024,short,crps,80,0.5700937191661066
+Timestral w256 12L,1024,short,crps,10,0.6606463021517754
+Timestral w256 12L,1024,short,crps,20,0.6028133404365545
+Timestral w256 12L,1024,short,crps,40,0.5890856525216996
+Timestral w256 12L,1024,short,crps,60,0.5757714083693057
+Timestral w256 12L,1024,short,crps,80,0.5684992074498286
+[C],32768,medium,crps,10,0.5235
+[C],32768,medium,crps,20,0.5069
+[C],32768,medium,crps,40,0.5052
+[C],32768,medium,crps,60,0.4951
+[C],32768,medium,crps,80,0.4951
+[C+Lrep],32768,medium,crps,10,0.5162
+[C+Lrep],32768,medium,crps,20,0.4971
+[C+Lrep],32768,medium,crps,40,0.4984
+[C+Lrep],32768,medium,crps,60,0.4939
+[C+Lrep],32768,medium,crps,80,0.4944
+[R32],32768,medium,crps,10,0.5422
+[R32],32768,medium,crps,20,0.5177
+[R32],32768,medium,crps,40,0.5182
+[R32],32768,medium,crps,60,0.51
+[R32],32768,medium,crps,80,0.5074
+[E],32768,medium,crps,10,0.512
+[E],32768,medium,crps,20,0.5012
+[E],32768,medium,crps,40,0.5109
+[E],32768,medium,crps,60,0.4971
+[E],32768,medium,crps,80,0.4949
+[E+Lrep],32768,medium,crps,10,0.5256
+[E+Lrep],32768,medium,crps,20,0.5063
+[E+Lrep],32768,medium,crps,40,0.5036
+[E+Lrep],32768,medium,crps,60,0.4945
+[E+Lrep],32768,medium,crps,80,0.4941
+[F],32768,medium,crps,10,0.5185
+[F],32768,medium,crps,20,0.4879
+[F],32768,medium,crps,80,0.4887
+[F+Lrep],32768,medium,crps,10,0.5156
+[F+Lrep],32768,medium,crps,80,0.4876
+[L9],32768,medium,crps,10,0.5147
+[S64],32768,medium,crps,10,0.6726
+[S64],32768,medium,crps,20,0.597
+[S64],32768,medium,crps,40,0.545
+[S64],32768,medium,crps,60,0.5505
+[S64],32768,medium,crps,80,0.5477
+[SC64],32768,medium,crps,10,0.6464
+[SC64],32768,medium,crps,20,0.6513
+[SC64],32768,medium,crps,40,0.6069
+[SC64],32768,medium,crps,60,0.5941
+[SC64],32768,medium,crps,80,0.5983
+[SC128b],32768,medium,crps,10,0.6112
+[SC128b],32768,medium,crps,20,0.5958
+[SC128b],32768,medium,crps,40,0.5738
+[SC128b],32768,medium,crps,60,0.5709
+[SC128b],32768,medium,crps,80,0.5622
+[S128],32768,medium,crps,10,0.5985
+[S128],32768,medium,crps,20,0.5424
+[S128],32768,medium,crps,40,0.5345
+[S128],32768,medium,crps,60,0.5301
+[S128],32768,medium,crps,80,0.5264
+Timestral 32k conv3,32768,medium,crps,10,0.5109271323358349
+Timestral 32k conv3,32768,medium,crps,20,0.5054199570080034
+Timestral 32k conv3,32768,medium,crps,40,0.4908994578694449
+Timestral 32k conv3,32768,medium,crps,60,0.4844424870338211
+Timestral 32k conv3,32768,medium,crps,80,0.49135345571288663
+Timestral 32k,32768,medium,crps,10,0.5171097921311862
+Timestral 32k,32768,medium,crps,20,0.5144360318953549
+Timestral 32k,32768,medium,crps,40,0.4972577058743877
+Timestral 32k,32768,medium,crps,60,0.4875082024861641
+Timestral 32k,32768,medium,crps,80,0.4829976272889042
+Timestral w256 6L,32768,medium,crps,10,0.5134340125624649
+Timestral w256 6L,32768,medium,crps,20,0.4947355580707243
+Timestral w256 6L,32768,medium,crps,40,0.49273536247396393
+Timestral w256 6L,32768,medium,crps,60,0.4790836903316428
+Timestral w256 6L,32768,medium,crps,80,0.47546441914178156
+Timestral w256 12L,32768,medium,crps,10,0.5007172753036275
+Timestral w256 12L,32768,medium,crps,20,0.4912029852481207
+Timestral w256 12L,32768,medium,crps,40,0.48719108853344417
+Timestral w256 12L,32768,medium,crps,60,0.47679866624844713
+Timestral w256 12L,32768,medium,crps,80,0.469148076503987
+[C],8192,medium,crps,10,0.5228
+[C],8192,medium,crps,20,0.5135
+[C],8192,medium,crps,40,0.5117
+[C],8192,medium,crps,60,0.5032
+[C],8192,medium,crps,80,0.5033
+[C+Lrep],8192,medium,crps,10,0.517
+[C+Lrep],8192,medium,crps,20,0.5048
+[C+Lrep],8192,medium,crps,40,0.5058
+[C+Lrep],8192,medium,crps,60,0.4997
+[C+Lrep],8192,medium,crps,80,0.5013
+[R32],8192,medium,crps,10,0.5407
+[R32],8192,medium,crps,20,0.5236
+[R32],8192,medium,crps,40,0.5272
+[R32],8192,medium,crps,60,0.5225
+[R32],8192,medium,crps,80,0.5211
+[E],8192,medium,crps,10,0.5131
+[E],8192,medium,crps,20,0.5086
+[E],8192,medium,crps,40,0.52
+[E],8192,medium,crps,60,0.5074
+[E],8192,medium,crps,80,0.5077
+[E+Lrep],8192,medium,crps,10,0.5281
+[E+Lrep],8192,medium,crps,20,0.5161
+[E+Lrep],8192,medium,crps,40,0.5127
+[E+Lrep],8192,medium,crps,60,0.5033
+[E+Lrep],8192,medium,crps,80,0.5029
+[F],8192,medium,crps,10,0.5202
+[F],8192,medium,crps,20,0.4933
+[F],8192,medium,crps,80,0.5021
+[F+Lrep],8192,medium,crps,10,0.5208
+[F+Lrep],8192,medium,crps,80,0.499
+[L9],8192,medium,crps,10,0.5139
+[S64],8192,medium,crps,10,0.6522
+[S64],8192,medium,crps,20,0.5903
+[S64],8192,medium,crps,40,0.5453
+[S64],8192,medium,crps,60,0.5489
+[S64],8192,medium,crps,80,0.5478
+[SC64],8192,medium,crps,10,0.6382
+[SC64],8192,medium,crps,20,0.6231
+[SC64],8192,medium,crps,40,0.5938
+[SC64],8192,medium,crps,60,0.5848
+[SC64],8192,medium,crps,80,0.5901
+[SC128b],8192,medium,crps,10,0.6053
+[SC128b],8192,medium,crps,20,0.5914
+[SC128b],8192,medium,crps,40,0.5714
+[SC128b],8192,medium,crps,60,0.5702
+[SC128b],8192,medium,crps,80,0.5595
+[S128],8192,medium,crps,10,0.594
+[S128],8192,medium,crps,20,0.5383
+[S128],8192,medium,crps,40,0.5292
+[S128],8192,medium,crps,60,0.5271
+[S128],8192,medium,crps,80,0.5231
+Timestral 32k conv3,8192,medium,crps,10,0.5169538351396678
+Timestral 32k conv3,8192,medium,crps,20,0.5112963891541243
+Timestral 32k conv3,8192,medium,crps,30,0.5066355924721817
+Timestral 32k conv3,8192,medium,crps,40,0.5022527420676123
+Timestral 32k conv3,8192,medium,crps,50,0.4875910683589747
+Timestral 32k conv3,8192,medium,crps,60,0.49164343425767243
+Timestral 32k conv3,8192,medium,crps,70,0.4877334969701676
+Timestral 32k conv3,8192,medium,crps,80,0.4941020805259482
+Timestral 32k,8192,medium,crps,10,0.5202424248284947
+Timestral 32k,8192,medium,crps,20,0.5189138120102498
+Timestral 32k,8192,medium,crps,30,0.5168986954228444
+Timestral 32k,8192,medium,crps,40,0.5064418620287786
+Timestral 32k,8192,medium,crps,50,0.4977424783029155
+Timestral 32k,8192,medium,crps,60,0.49879180326461875
+Timestral 32k,8192,medium,crps,70,0.4972870002933006
+Timestral 32k,8192,medium,crps,80,0.4946277829931375
+Timestral 8k conv3,8192,medium,crps,10,0.5096275784483306
+Timestral 8k conv3,8192,medium,crps,20,0.5029147574278116
+Timestral 8k conv3,8192,medium,crps,30,0.501412349211748
+Timestral 8k conv3,8192,medium,crps,40,0.5144880775255594
+Timestral 8k conv3,8192,medium,crps,50,0.5106352350796732
+Timestral 8k conv3,8192,medium,crps,60,0.49847136428401095
+Timestral 8k conv3,8192,medium,crps,70,0.510584546880849
+Timestral 8k conv3,8192,medium,crps,80,0.5059470773768052
+Timestral 8k,8192,medium,crps,10,0.5177648011686461
+Timestral 8k,8192,medium,crps,20,0.5125087368362305
+Timestral 8k,8192,medium,crps,30,0.5132719841522642
+Timestral 8k,8192,medium,crps,40,0.517142611681765
+Timestral 8k,8192,medium,crps,50,0.5114726138315986
+Timestral 8k,8192,medium,crps,60,0.506198972905841
+Timestral 8k,8192,medium,crps,70,0.5204773489766558
+Timestral 8k,8192,medium,crps,80,0.5118835275797629
+Timestral w256 6L,8192,medium,crps,10,0.5152421034809449
+Timestral w256 6L,8192,medium,crps,20,0.4998378615675562
+Timestral w256 6L,8192,medium,crps,30,0.49416195394069
+Timestral w256 6L,8192,medium,crps,40,0.5002776468771732
+Timestral w256 6L,8192,medium,crps,50,0.48895680347003245
+Timestral w256 6L,8192,medium,crps,60,0.48556432898061685
+Timestral w256 6L,8192,medium,crps,70,0.48572317239236934
+Timestral w256 6L,8192,medium,crps,80,0.48242377816828097
+Timestral w256 12L,8192,medium,crps,10,0.5077166380086708
+Timestral w256 12L,8192,medium,crps,20,0.49941231101156897
+Timestral w256 12L,8192,medium,crps,30,0.4978971021199825
+Timestral w256 12L,8192,medium,crps,40,0.49705092287585123
+Timestral w256 12L,8192,medium,crps,50,0.4803702745880766
+Timestral w256 12L,8192,medium,crps,60,0.49017119721227936
+Timestral w256 12L,8192,medium,crps,70,0.48116716197772186
+Timestral w256 12L,8192,medium,crps,80,0.4802770165275882
+[C],1024,medium,crps,10,0.6115
+[C],1024,medium,crps,20,0.59
+[C],1024,medium,crps,40,0.5852
+[C],1024,medium,crps,60,0.5869
+[C],1024,medium,crps,80,0.5823
+[C+Lrep],1024,medium,crps,10,0.5902
+[C+Lrep],1024,medium,crps,20,0.579
+[C+Lrep],1024,medium,crps,40,0.5849
+[C+Lrep],1024,medium,crps,60,0.5811
+[C+Lrep],1024,medium,crps,80,0.5755
+[R32],1024,medium,crps,10,0.6104
+[R32],1024,medium,crps,20,0.5878
+[R32],1024,medium,crps,40,0.5839
+[R32],1024,medium,crps,60,0.5952
+[R32],1024,medium,crps,80,0.5828
+[E],1024,medium,crps,10,0.5903
+[E],1024,medium,crps,20,0.5847
+[E],1024,medium,crps,40,0.5829
+[E],1024,medium,crps,60,0.5867
+[E],1024,medium,crps,80,0.5841
+[E+Lrep],1024,medium,crps,10,0.5898
+[E+Lrep],1024,medium,crps,20,0.5862
+[E+Lrep],1024,medium,crps,40,0.5989
+[E+Lrep],1024,medium,crps,60,0.5864
+[E+Lrep],1024,medium,crps,80,0.5876
+[F],1024,medium,crps,10,0.5923
+[F],1024,medium,crps,20,0.5779
+[F],1024,medium,crps,80,0.5951
+[F+Lrep],1024,medium,crps,10,0.5838
+[F+Lrep],1024,medium,crps,80,0.5756
+[L9],1024,medium,crps,10,0.5877
+[S64],1024,medium,crps,10,0.6794
+[S64],1024,medium,crps,20,0.6643
+[S64],1024,medium,crps,40,0.6436
+[S64],1024,medium,crps,60,0.637
+[S64],1024,medium,crps,80,0.6334
+[SC64],1024,medium,crps,10,0.6738
+[SC64],1024,medium,crps,20,0.6687
+[SC64],1024,medium,crps,40,0.6596
+[SC64],1024,medium,crps,60,0.634
+[SC64],1024,medium,crps,80,0.6359
+[SC128b],1024,medium,crps,10,0.6509
+[SC128b],1024,medium,crps,20,0.6338
+[SC128b],1024,medium,crps,40,0.6236
+[SC128b],1024,medium,crps,60,0.6201
+[SC128b],1024,medium,crps,80,0.618
+[S128],1024,medium,crps,10,0.6447
+[S128],1024,medium,crps,20,0.6301
+[S128],1024,medium,crps,40,0.6046
+[S128],1024,medium,crps,60,0.5961
+[S128],1024,medium,crps,80,0.5917
+Timestral 32k conv3,1024,medium,crps,10,0.6052782163475462
+Timestral 32k conv3,1024,medium,crps,20,0.593183918306687
+Timestral 32k conv3,1024,medium,crps,40,0.5818364484141972
+Timestral 32k conv3,1024,medium,crps,60,0.5730008063936525
+Timestral 32k conv3,1024,medium,crps,80,0.5700307516965589
+Timestral 32k,1024,medium,crps,10,0.6195528281823273
+Timestral 32k,1024,medium,crps,20,0.6130536377901569
+Timestral 32k,1024,medium,crps,40,0.5914710059275649
+Timestral 32k,1024,medium,crps,60,0.5902094716453838
+Timestral 32k,1024,medium,crps,80,0.5919993061232283
+Timestral 8k conv3,1024,medium,crps,10,0.5847090211207051
+Timestral 8k conv3,1024,medium,crps,20,0.5825562670792398
+Timestral 8k conv3,1024,medium,crps,30,0.5797019247600764
+Timestral 8k conv3,1024,medium,crps,40,0.589786339668111
+Timestral 8k conv3,1024,medium,crps,50,0.5753277561455584
+Timestral 8k conv3,1024,medium,crps,60,0.575082847046356
+Timestral 8k conv3,1024,medium,crps,70,0.5773977636223051
+Timestral 8k conv3,1024,medium,crps,80,0.572530381884496
+Timestral 8k,1024,medium,crps,10,0.5919514502588451
+Timestral 8k,1024,medium,crps,20,0.5819909651447279
+Timestral 8k,1024,medium,crps,30,0.5813594063184515
+Timestral 8k,1024,medium,crps,40,0.5715408619823054
+Timestral 8k,1024,medium,crps,50,0.5745900586390114
+Timestral 8k,1024,medium,crps,60,0.5724787520706215
+Timestral 8k,1024,medium,crps,70,0.5761721853226296
+Timestral 8k,1024,medium,crps,80,0.5702028455542466
+Timestral w256 6L,1024,medium,crps,10,0.6000218085138002
+Timestral w256 6L,1024,medium,crps,20,0.585298469688738
+Timestral w256 6L,1024,medium,crps,40,0.5771784359062256
+Timestral w256 6L,1024,medium,crps,60,0.5646136265633165
+Timestral w256 6L,1024,medium,crps,80,0.5649300968183799
+Timestral w256 12L,1024,medium,crps,10,0.5828495719486658
+Timestral w256 12L,1024,medium,crps,20,0.57768760659112
+Timestral w256 12L,1024,medium,crps,40,0.5724522607010314
+Timestral w256 12L,1024,medium,crps,60,0.5635788485246163
+Timestral w256 12L,1024,medium,crps,80,0.5646156988693033
+[C],32768,long,crps,10,0.5103
+[C],32768,long,crps,20,0.4914
+[C],32768,long,crps,40,0.4903
+[C],32768,long,crps,60,0.4838
+[C],32768,long,crps,80,0.4836
+[C+Lrep],32768,long,crps,10,0.5057
+[C+Lrep],32768,long,crps,20,0.4827
+[C+Lrep],32768,long,crps,40,0.4804
+[C+Lrep],32768,long,crps,60,0.4747
+[C+Lrep],32768,long,crps,80,0.4767
+[R32],32768,long,crps,10,0.5278
+[R32],32768,long,crps,20,0.5
+[R32],32768,long,crps,40,0.5047
+[R32],32768,long,crps,60,0.4965
+[R32],32768,long,crps,80,0.4969
+[E],32768,long,crps,10,0.5024
+[E],32768,long,crps,20,0.4885
+[E],32768,long,crps,40,0.4936
+[E],32768,long,crps,60,0.4809
+[E],32768,long,crps,80,0.4814
+[E+Lrep],32768,long,crps,10,0.5104
+[E+Lrep],32768,long,crps,20,0.4937
+[E+Lrep],32768,long,crps,40,0.4907
+[E+Lrep],32768,long,crps,60,0.4788
+[E+Lrep],32768,long,crps,80,0.4803
+[F],32768,long,crps,10,0.5042
+[F],32768,long,crps,20,0.4798
+[F],32768,long,crps,80,0.4779
+[F+Lrep],32768,long,crps,10,0.5049
+[F+Lrep],32768,long,crps,80,0.4771
+[L9],32768,long,crps,10,0.5065
+[S64],32768,long,crps,10,0.6507
+[S64],32768,long,crps,20,0.5914
+[S64],32768,long,crps,40,0.5291
+[S64],32768,long,crps,60,0.5345
+[S64],32768,long,crps,80,0.5314
+[SC64],32768,long,crps,10,0.6183
+[SC64],32768,long,crps,20,0.6309
+[SC64],32768,long,crps,40,0.5799
+[SC64],32768,long,crps,60,0.5645
+[SC64],32768,long,crps,80,0.57
+[SC128b],32768,long,crps,10,0.5885
+[SC128b],32768,long,crps,20,0.5702
+[SC128b],32768,long,crps,40,0.547
+[SC128b],32768,long,crps,60,0.5467
+[SC128b],32768,long,crps,80,0.5387
+[S128],32768,long,crps,10,0.5935
+[S128],32768,long,crps,20,0.529
+[S128],32768,long,crps,40,0.5247
+[S128],32768,long,crps,60,0.5179
+[S128],32768,long,crps,80,0.5155
+Timestral 32k conv3,32768,long,crps,10,0.49824971153016384
+Timestral 32k conv3,32768,long,crps,20,0.49002660061279024
+Timestral 32k conv3,32768,long,crps,40,0.4811435402342806
+Timestral 32k conv3,32768,long,crps,60,0.4748896595314371
+Timestral 32k conv3,32768,long,crps,80,0.48084910395022706
+Timestral 32k,32768,long,crps,10,0.5055983517691
+Timestral 32k,32768,long,crps,20,0.4983088399869734
+Timestral 32k,32768,long,crps,40,0.4850330791963949
+Timestral 32k,32768,long,crps,60,0.4806280677430602
+Timestral 32k,32768,long,crps,80,0.4825558028821493
+Timestral w256 6L,32768,long,crps,10,0.5005952396231523
+Timestral w256 6L,32768,long,crps,20,0.4848685571334153
+Timestral w256 6L,32768,long,crps,40,0.47875958615476716
+Timestral w256 6L,32768,long,crps,60,0.4747641404370932
+Timestral w256 6L,32768,long,crps,80,0.46916160196212775
+Timestral w256 12L,32768,long,crps,10,0.48310764921204186
+Timestral w256 12L,32768,long,crps,20,0.4753070847451249
+Timestral w256 12L,32768,long,crps,40,0.46770596735063613
+Timestral w256 12L,32768,long,crps,60,0.4645749346682874
+Timestral w256 12L,32768,long,crps,80,0.4637826141267664
+[C],8192,long,crps,10,0.5121
+[C],8192,long,crps,20,0.5035
+[C],8192,long,crps,40,0.5029
+[C],8192,long,crps,60,0.4981
+[C],8192,long,crps,80,0.4957
+[C+Lrep],8192,long,crps,10,0.5079
+[C+Lrep],8192,long,crps,20,0.4976
+[C+Lrep],8192,long,crps,40,0.4938
+[C+Lrep],8192,long,crps,60,0.4881
+[C+Lrep],8192,long,crps,80,0.4901
+[R32],8192,long,crps,10,0.5265
+[R32],8192,long,crps,20,0.5083
+[R32],8192,long,crps,40,0.5133
+[R32],8192,long,crps,60,0.508
+[R32],8192,long,crps,80,0.5084
+[E],8192,long,crps,10,0.5052
+[E],8192,long,crps,20,0.5012
+[E],8192,long,crps,40,0.5103
+[E],8192,long,crps,60,0.4978
+[E],8192,long,crps,80,0.4995
+[E+Lrep],8192,long,crps,10,0.514
+[E+Lrep],8192,long,crps,20,0.5081
+[E+Lrep],8192,long,crps,40,0.5027
+[E+Lrep],8192,long,crps,60,0.4934
+[E+Lrep],8192,long,crps,80,0.4946
+[F],8192,long,crps,10,0.5089
+[F],8192,long,crps,20,0.4907
+[F],8192,long,crps,80,0.4955
+[F+Lrep],8192,long,crps,10,0.5117
+[F+Lrep],8192,long,crps,80,0.4913
+[L9],8192,long,crps,10,0.5079
+[S64],8192,long,crps,10,0.6343
+[S64],8192,long,crps,20,0.5873
+[S64],8192,long,crps,40,0.533
+[S64],8192,long,crps,60,0.5377
+[S64],8192,long,crps,80,0.5346
+[SC64],8192,long,crps,10,0.6106
+[SC64],8192,long,crps,20,0.6023
+[SC64],8192,long,crps,40,0.5678
+[SC64],8192,long,crps,60,0.5582
+[SC64],8192,long,crps,80,0.5643
+[SC128b],8192,long,crps,10,0.5774
+[SC128b],8192,long,crps,20,0.5701
+[SC128b],8192,long,crps,40,0.5468
+[SC128b],8192,long,crps,60,0.5481
+[SC128b],8192,long,crps,80,0.5369
+[S128],8192,long,crps,10,0.5906
+[S128],8192,long,crps,20,0.5273
+[S128],8192,long,crps,40,0.5211
+[S128],8192,long,crps,60,0.5178
+[S128],8192,long,crps,80,0.515
+Timestral 32k conv3,8192,long,crps,10,0.5105144525050312
+Timestral 32k conv3,8192,long,crps,20,0.500332733215501
+Timestral 32k conv3,8192,long,crps,30,0.4998880837058199
+Timestral 32k conv3,8192,long,crps,40,0.4984938597566263
+Timestral 32k conv3,8192,long,crps,50,0.4885470207306488
+Timestral 32k conv3,8192,long,crps,60,0.4907637656555738
+Timestral 32k conv3,8192,long,crps,70,0.4872567669434288
+Timestral 32k conv3,8192,long,crps,80,0.49142166555662375
+Timestral 32k,8192,long,crps,10,0.5120531450581027
+Timestral 32k,8192,long,crps,20,0.5071037448641297
+Timestral 32k,8192,long,crps,30,0.5031093167746854
+Timestral 32k,8192,long,crps,40,0.499463638865308
+Timestral 32k,8192,long,crps,50,0.4944201744545655
+Timestral 32k,8192,long,crps,60,0.4966425956913631
+Timestral 32k,8192,long,crps,70,0.4969466077195571
+Timestral 32k,8192,long,crps,80,0.49709305306473917
+Timestral 8k conv3,8192,long,crps,10,0.5047133764725986
+Timestral 8k conv3,8192,long,crps,20,0.4979445685971982
+Timestral 8k conv3,8192,long,crps,30,0.4961934434898376
+Timestral 8k conv3,8192,long,crps,40,0.5055303349246824
+Timestral 8k conv3,8192,long,crps,50,0.4969351746470865
+Timestral 8k conv3,8192,long,crps,60,0.4888713738560441
+Timestral 8k conv3,8192,long,crps,70,0.4961861075473405
+Timestral 8k conv3,8192,long,crps,80,0.4936038776216532
+Timestral 8k,8192,long,crps,10,0.5108184649802636
+Timestral 8k,8192,long,crps,20,0.5062956491794763
+Timestral 8k,8192,long,crps,30,0.5084008096738468
+Timestral 8k,8192,long,crps,40,0.5098218154401232
+Timestral 8k,8192,long,crps,50,0.5018100156653206
+Timestral 8k,8192,long,crps,60,0.5022440642551368
+Timestral 8k,8192,long,crps,70,0.5121710281235962
+Timestral 8k,8192,long,crps,80,0.5064933877288378
+Timestral w256 6L,8192,long,crps,10,0.5060249531907999
+Timestral w256 6L,8192,long,crps,20,0.49521426473258817
+Timestral w256 6L,8192,long,crps,30,0.4915177876861798
+Timestral w256 6L,8192,long,crps,40,0.4929491890979261
+Timestral w256 6L,8192,long,crps,50,0.4893023263860377
+Timestral w256 6L,8192,long,crps,60,0.4871832588944
+Timestral w256 6L,8192,long,crps,70,0.486195586950928
+Timestral w256 6L,8192,long,crps,80,0.48337884695456895
+Timestral w256 12L,8192,long,crps,10,0.49722718799912485
+Timestral w256 12L,8192,long,crps,20,0.4895816672611425
+Timestral w256 12L,8192,long,crps,30,0.488326771589788
+Timestral w256 12L,8192,long,crps,40,0.48426502782998265
+Timestral w256 12L,8192,long,crps,50,0.47276192453695554
+Timestral w256 12L,8192,long,crps,60,0.48448884897781486
+Timestral w256 12L,8192,long,crps,70,0.47455669347759755
+Timestral w256 12L,8192,long,crps,80,0.47674911655509145
+[C],1024,long,crps,10,0.5957
+[C],1024,long,crps,20,0.5754
+[C],1024,long,crps,40,0.5632
+[C],1024,long,crps,60,0.5639
+[C],1024,long,crps,80,0.5597
+[C+Lrep],1024,long,crps,10,0.5758
+[C+Lrep],1024,long,crps,20,0.5656
+[C+Lrep],1024,long,crps,40,0.5689
+[C+Lrep],1024,long,crps,60,0.5583
+[C+Lrep],1024,long,crps,80,0.5545
+[R32],1024,long,crps,10,0.6096
+[R32],1024,long,crps,20,0.5689
+[R32],1024,long,crps,40,0.5678
+[R32],1024,long,crps,60,0.5766
+[R32],1024,long,crps,80,0.5648
+[E],1024,long,crps,10,0.5745
+[E],1024,long,crps,20,0.5691
+[E],1024,long,crps,40,0.5659
+[E],1024,long,crps,60,0.5633
+[E],1024,long,crps,80,0.562
+[E+Lrep],1024,long,crps,10,0.5731
+[E+Lrep],1024,long,crps,20,0.5696
+[E+Lrep],1024,long,crps,40,0.5723
+[E+Lrep],1024,long,crps,60,0.5649
+[E+Lrep],1024,long,crps,80,0.5664
+[F],1024,long,crps,10,0.5768
+[F],1024,long,crps,20,0.5642
+[F],1024,long,crps,80,0.5688
+[F+Lrep],1024,long,crps,10,0.5788
+[F+Lrep],1024,long,crps,80,0.5537
+[L9],1024,long,crps,10,0.5704
+[S64],1024,long,crps,10,0.6441
+[S64],1024,long,crps,20,0.6374
+[S64],1024,long,crps,40,0.6158
+[S64],1024,long,crps,60,0.6072
+[S64],1024,long,crps,80,0.6072
+[SC64],1024,long,crps,10,0.6323
+[SC64],1024,long,crps,20,0.6281
+[SC64],1024,long,crps,40,0.6111
+[SC64],1024,long,crps,60,0.5965
+[SC64],1024,long,crps,80,0.6017
+[SC128b],1024,long,crps,10,0.6281
+[SC128b],1024,long,crps,20,0.6001
+[SC128b],1024,long,crps,40,0.6041
+[SC128b],1024,long,crps,60,0.6031
+[SC128b],1024,long,crps,80,0.5996
+[S128],1024,long,crps,10,0.6083
+[S128],1024,long,crps,20,0.608
+[S128],1024,long,crps,40,0.5857
+[S128],1024,long,crps,60,0.5751
+[S128],1024,long,crps,80,0.5701
+Timestral 32k conv3,1024,long,crps,10,0.580540675152051
+Timestral 32k conv3,1024,long,crps,20,0.5714782630875862
+Timestral 32k conv3,1024,long,crps,40,0.559848204512632
+Timestral 32k conv3,1024,long,crps,60,0.5515232618538608
+Timestral 32k conv3,1024,long,crps,80,0.5500512724650729
+Timestral 32k,1024,long,crps,10,0.5954979835846662
+Timestral 32k,1024,long,crps,20,0.591041193400597
+Timestral 32k,1024,long,crps,40,0.5656229499854993
+Timestral 32k,1024,long,crps,60,0.5641880564336502
+Timestral 32k,1024,long,crps,80,0.5676771772519318
+Timestral 8k conv3,1024,long,crps,10,0.5567742667526019
+Timestral 8k conv3,1024,long,crps,20,0.5662736949240226
+Timestral 8k conv3,1024,long,crps,30,0.5647241812647916
+Timestral 8k conv3,1024,long,crps,40,0.578402528923654
+Timestral 8k conv3,1024,long,crps,50,0.5586293176141197
+Timestral 8k conv3,1024,long,crps,60,0.5519062908452097
+Timestral 8k conv3,1024,long,crps,70,0.5561268995334221
+Timestral 8k conv3,1024,long,crps,80,0.5570956556217322
+Timestral 8k,1024,long,crps,10,0.5747933242871897
+Timestral 8k,1024,long,crps,20,0.5718823703218961
+Timestral 8k,1024,long,crps,30,0.5700347846327026
+Timestral 8k,1024,long,crps,40,0.5621394067009903
+Timestral 8k,1024,long,crps,50,0.5594515120483678
+Timestral 8k,1024,long,crps,60,0.5552482630985631
+Timestral 8k,1024,long,crps,70,0.5574938732113814
+Timestral 8k,1024,long,crps,80,0.5584714669256704
+Timestral w256 6L,1024,long,crps,10,0.5919396884551191
+Timestral w256 6L,1024,long,crps,20,0.5686613780010574
+Timestral w256 6L,1024,long,crps,40,0.557835569904129
+Timestral w256 6L,1024,long,crps,60,0.5485268318234349
+Timestral w256 6L,1024,long,crps,80,0.5447365733368663
+Timestral w256 12L,1024,long,crps,10,0.5666222275662252
+Timestral w256 12L,1024,long,crps,20,0.5584801348809421
+Timestral w256 12L,1024,long,crps,40,0.555545143079408
+Timestral w256 12L,1024,long,crps,60,0.5401975201233118
+Timestral w256 12L,1024,long,crps,80,0.5403926114270036

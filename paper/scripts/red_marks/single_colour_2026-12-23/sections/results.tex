@@ -1,0 +1,172 @@
+\section{Results}
+\label{sec:results}
+
+Table~\ref{tab:gift-eval} gives the GM-MASE and the GM-CRPS of
+our model and of \chg{the two Timestral references of
+Section~\ref{sec:timestral} after $80{,}000$ steps. Our model has width
+$256$, $6$ encoder and $6$ forecaster layers, and the loss of
+Equation~\eqref{eq:loss-total}.} It is the reference of
+Section~\ref{sec:ablation}. \chg{The table gives our model with $\mathcal{L}_{\mathrm{align}}$ and
+with $\mathcal{L}_{\mathrm{contrastive}}$ (Section~\ref{sec:joint-loss}). As
+Section~\ref{sec:timestral} explains, we think that the fair baseline
+is the Timestral model of $6$ layers, and we give the model of $12$
+layers for completeness.}\chg{ The Timestral model of $8$ layers is the
+released architecture with our two changes.}
+
+\chg{Figure~\ref{fig:ours-curves} gives the scores along training.
+At the end of training, the two Timestral models gain much more than
+our two models.}
+Figure~\ref{fig:gift-radar} gives the
+relative MASE of each GIFT-Eval dataset, and
+Figure~\ref{fig:gift-radar-crps} the relative CRPS\chg{, for the four
+models of Table~\ref{tab:gift-eval}}. Appendix~\ref{app:horizon}
+gives the scores of these models and of the ablations on each forecast
+horizon. \chg{The gap to Timestral is largest on the short term, and
+smallest on the long term.}
+
+% Scores at 80k, context 32,768, univariate: paper/data/gift_eval/{ours_v2_align_80k,
+% ours_v2_contrastive_80k,timestral_w256_6l_80k,timestral_w256_12l_80k}.csv against
+% seasonal_naive.csv (0.7717 / 0.5336, 0.7728 / 0.5368, 0.7526 / 0.5148, 0.7469 / 0.5111).
+% Along training: paper/data/timestral_backbone/scores_by_step.csv. Gains from 60k to 80k
+% (GM-MASE): 6L 0.7767 -> 0.7526, 12L 0.7618 -> 0.7469, ours 0.7738 -> 0.7717,
+% contrastive 0.7711 -> 0.7728.
+% Parameters: the train.log lines (11,531,339 for both of ours) and the run records of
+% timestral-reproduction issue 25 (6,917,376 and 12,694,272, output head included).
+% The first version (arXiv v1): ours 0.930 +- 0.009 / 0.663 +- 0.007 (15.5M), Moirai-style
+% 0.936 / 0.685 (14.4M), single contrastive loss 0.939 / 0.681 at 166k.
+% paper/scripts/plot_timestral_curves.py, from paper/data/timestral_backbone/scores_by_step.csv.
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/ours_vs_timestral_curves.pdf}
+  \caption{\chg{GM-MASE (left) and GM-CRPS (right) at each scored stop,
+    with a context of $32{,}768$ values: our model with
+    $\mathcal{L}_{\mathrm{align}}$, our model with
+    $\mathcal{L}_{\mathrm{contrastive}}$, and the two Timestral references of
+    Section~\ref{sec:timestral}. Each line is one training.}\chg{ The
+    Timestral model of $8$ layers has a score at this context only after
+    $80{,}000$ steps.}}
+  \label{fig:ours-curves}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{GM-MASE and GM-CRPS on the $97$ configurations of
+    GIFT-Eval\chg{, after $80{,}000$ steps, with a context of $32{,}768$
+    values}. Lower is better, and seasonal naive
+    scores $1$. The layers are the encoder layers plus the forecaster
+    layers. Our parameter counts leave out the forecast head \chg{($5.4$M)} and
+    the EMA teacher. The \chg{Timestral} count includes its output \chg{head}:
+    \chg{it is} part of the model. Appendix~\ref{app:parameters}
+    gives the exact counts.}
+  \label{tab:gift-eval}
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{lccccc}
+    \toprule
+    Model & Width & Layers & Parameters & GM-MASE & GM-CRPS \\
+    \midrule
+    \chg{Ours, $\mathcal{L}_{\mathrm{align}}$} & \chg{$256$} & $6 + 6$ & \chg{$11.5$M} & \chg{$0.772$} & \chg{$0.534$} \\
+    \chg{Ours, $\mathcal{L}_{\mathrm{contrastive}}$} & \chg{$256$} & $6 + 6$ & \chg{$11.5$M} & \chg{$0.773$} & \chg{$0.537$} \\
+    \chg{Timestral, $8$ layers} & \chg{$192$} & \chg{$8$} & \chg{$5.2$M} & \chg{$0.763$} & \chg{$0.526$} \\
+    \chg{Timestral, $6$ layers} & \chg{$256$} & \chg{$6$} & \chg{$6.9$M} & \chg{$0.753$} & \chg{$0.515$} \\
+    \chg{Timestral, $12$ layers} & \chg{$256$} & \chg{$12$} & \chg{$12.7$M} & \chg{$0.747$} & \chg{$0.511$} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/gift_eval_radar.png}
+  \caption{Relative MASE of each GIFT-Eval dataset, with M4 split by
+    frequency: the geometric mean, over the
+    configurations of the dataset,
+    of the MASE of the model divided by the MASE of seasonal naive. The
+    dotted ring is seasonal naive. Inside the ring is better. The
+    hardest datasets are at the top. The legend gives the GM-MASE over
+    the $97$ configurations\chg{, after $80{,}000$ steps, with a context
+    of $32{,}768$ values}.\chg{ The grey
+    line is the released Timestral-5M, with a context of $8{,}192$
+    values.}}
+  \label{fig:gift-radar}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/gift_eval_radar_crps.png}
+  \caption{Relative CRPS of each GIFT-Eval dataset: the geometric
+    mean, over the configurations of the dataset, of the CRPS of the
+    model divided by the CRPS of seasonal naive. The models, the ring
+    and the order of the datasets are those of
+    Figure~\ref{fig:gift-radar}.}
+  \label{fig:gift-radar-crps}
+\end{figure}
+
+% The single-loss run of this version (contrastive-forecasting#513, code f2c21236):
+% timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k
+% (--loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5).
+% GM-MASE / GM-CRPS by stop (context 32,768): 10k 0.8299 / 0.5770, 20k 0.7925 / 0.5469,
+% 40k 0.7766 / 0.5417, 60k 0.7711 / 0.5341, 80k 0.7728 / 0.5368. Ours with L_align:
+% 10k 0.8531 / 0.5836, 20k 0.7982 / 0.5511, 40k 0.7877 / 0.5478, 60k 0.7738 / 0.5377,
+% 80k 0.7717 / 0.5336.
+
+\subsection[Classification from the latents]{\chg{Classification from the latents}}
+\label{sec:latent-classification}
+
+% New after the review of 2026-12-23 (blue). Data, provenance and the other probes:
+% paper/data/latent_classification/README.md and probes.csv (the table gives the logistic rows).
+% Method and code: contrastive-forecasting report 2026-12-21_latent_comparison (issue 525).
+
+\chg{We want to know if the latents encode the domain of a series in
+a form that a simple classifier can read. We test if a linear
+classifier can find the dataset, the domain and the frequency of a
+series from its latent. We take the latent at the last
+context token of each series of the GIFT-Eval validation split. For our
+models, it is $h_t$, which the forecaster reads. For Timestral, it is
+the normalised input of the time attention of its last block. A
+classifier fits on the frozen latents of half of the series, and we
+score it on the other half. Table~\ref{tab:latent-probes} and
+Figure~\ref{fig:latent-lda} give the results.}
+
+\chg{When the classifier holds out whole datasets, the domain score
+falls for all four models. So
+most of that score comes from datasets that the classifier saw in its
+fit. The frequency of a new dataset stays easier to find.}
+
+\begin{table}[!htb]
+  \centering
+  \caption{\chg{Scores of a logistic regression on the frozen latents:
+    the balanced accuracy $a$ adjusted for chance,
+    $(a - 1/K)/(1 - 1/K)$ with $K$ classes. $0$ is chance and $1$ is
+    perfect. Left: held-out series. Right: held-out datasets, where the
+    dataset label has no score. The $95\%$ intervals are up to $0.43$
+    wide on held-out datasets.}}
+  \label{tab:latent-probes}
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{lccccc}
+    \toprule
+    & \multicolumn{3}{c}{\chg{Held-out series}} & \multicolumn{2}{c}{\chg{Held-out datasets}} \\
+    \cmidrule(lr){2-4} \cmidrule(lr){5-6}
+    \chg{Model} & \chg{Dataset} & \chg{Domain} & \chg{Frequency} & \chg{Domain} & \chg{Frequency} \\
+    \midrule
+    \chg{Ours, $\mathcal{L}_{\mathrm{align}}$} & \chg{$0.785$} & \chg{$0.863$} & \chg{$0.798$} & \chg{$0.152$} & \chg{$0.231$} \\
+    \chg{Ours, $\mathcal{L}_{\mathrm{contrastive}}$} & \chg{$0.698$} & \chg{$0.746$} & \chg{$0.723$} & \chg{$0.127$} & \chg{$0.234$} \\
+    \chg{Timestral, $6$ layers} & \chg{$0.866$} & \chg{$0.941$} & \chg{$0.888$} & \chg{$0.191$} & \chg{$0.398$} \\
+    \chg{Timestral-5M, released} & \chg{$0.829$} & \chg{$0.864$} & \chg{$0.874$} & \chg{$0.184$} & \chg{$0.510$} \\
+    \midrule
+    \chg{Classes $K$} & \chg{$25$} & \chg{$7$} & \chg{$10$} & \chg{$7$} & \chg{$7$} \\
+    \chg{Chance, $1/K$} & \chg{$0.040$} & \chg{$0.143$} & \chg{$0.100$} & \chg{$0.143$} & \chg{$0.143$} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\linewidth]{figures/latent_lda.pdf}
+  \caption{\chg{The latents of the held-out windows of the four
+    models of Table~\ref{tab:latent-probes}, in the first two linear
+    discriminants of an LDA. The LDA is fit on the latents of
+    the other half of the series. Top: by domain. Bottom: by frequency,
+    in $7$ groups. Below each panel: the score of the LDA on the
+    held-out windows, its balanced accuracy adjusted for chance as in
+    Table~\ref{tab:latent-probes}, with $K = 7$.}}
+  \label{fig:latent-lda}
+\end{figure}

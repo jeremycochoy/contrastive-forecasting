@@ -1,0 +1,24 @@
+\begin{abstract}
+  Current time-series foundation models forecast in value space,
+  following the language-modelling recipe of next-token prediction.
+  Because the observed series is one realisation of a stochastic
+  process, a value-space loss trains the model against targets
+  that carry intrinsic noise that no model can predict. We propose \emph{Latent
+  Forecasting}, a training framework in which a patch embedding, an
+  encoder and a causal forecaster are trained jointly to predict the
+  next patch in latent space. The forecasts align with the latents of
+  an EMA teacher, a contrastive loss separates the latents of
+  different patches and series, and the SIGReg regulariser prevents
+  the collapse of the latents. The framework is decoupled from the
+  choice of encoder and forecaster architecture. A head, trained
+  on the frozen model, maps each latent forecast back to values. We
+  demonstrate the feasibility of training a forecasting model in latent
+  space only. Our model uses the blocks of Timestral, a
+  value-space model, which we retrain with the same data and schedule.
+  We train and evaluate all the models on GIFT-Eval. After $80{,}000$
+  steps, our models score a GM-MASE of $0.772$ with the
+  alignment loss and $0.773$ with a single contrastive loss. Timestral with $6$
+  layers, the depth of one of our two stacks, scores $0.753$. The
+  downstream forecast in value space thus comes close to that of a
+  value-space model.
+\end{abstract}

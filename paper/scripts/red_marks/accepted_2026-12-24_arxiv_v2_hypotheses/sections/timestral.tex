@@ -1,0 +1,114 @@
+\section[Timestral baselines]{Timestral baselines}
+\label{sec:timestral}
+
+% The whole section is new in this version (green). Sources:
+% - Released model and the first retrains: jeremycochoy/timestral-reproduction,
+%   reports/2026-11-30_timestral_5m_data_mixes (composite_lr1e-3 at 166k: 0.8219 / 0.5563;
+%   its 20 % cooldown composite_lr1e-3_cool20: 0.7998 / 0.5407; released 0.7146 / 0.4864),
+%   and issue 25 (journey.json: "8 heads of 24", constant 0.8151 / 0.5500, cooldown
+%   0.7891 / 0.5334). Context 8,192, univariate.
+% - Runs at window 32,768 (issue 25): moirai_cov8h_d2z_32k (BlueMix-32k-D2Z80k),
+%   moirai_cov8h_d2z_32k_conv3, moirai_cov8h_d2z_32k_conv3_flip and its two runs of width
+%   256 (_w256_6l, _w256_12l). Scores at step 80,000, context 32,768, univariate:
+%   paper/data/timestral_backbone/scores_by_step.csv (the flip run: issue 25 journey.json).
+% - The 6L / 12L argument: paper/notes/next_update.md on feature/contrastive-forecasting-513-sigrege01
+%   (the note of the user of 2026-12-21).
+Timestral~\citep{mistral2026timestral} is a value-space foundation
+model with $5.2$ million parameters. Our model uses its normalisation,
+its patch embedding and its blocks (Section~\ref{sec:method}). We do
+not know the full training recipe of Timestral, so we train it again
+ourselves. Table~\ref{tab:timestral} gives all the scores.
+
+\paragraph{The released model.}
+We first train the Timestral architecture with our recipe and
+windows of $8{,}192$ values. Its GM-MASE is $10\%$ higher than that of
+the released model (Table~\ref{tab:timestral}). We think that the
+authors of Timestral trained it on a different data distribution, and that this data gives
+the better score of the released model. So we compare our model only
+with the Timestral models that we train.
+
+\paragraph{Two changes to the architecture.}
+We noticed that the released architecture is not optimal for our
+training data, and we make two small changes to it. First, we use $8$
+attention heads of $24$ values in place of $3$ heads of $64$. At a
+fixed size, the loss of a transformer changes only a little while the
+number of heads and the head size stay balanced (Figure~5 of
+\citet{kaplan2020scaling}). We think that $3$ heads of $64$ values are
+not balanced for a width of $192$. With windows of $8{,}192$ values,
+this change improves both scores (Table~\ref{tab:timestral}). Second,
+inspired by the token shift of RWKV~\citep{peng2023rwkv}, we add our
+depthwise causal convolution of kernel $3$ on the input of the time
+attention. With our data and our training schedule
+(Section~\ref{sec:experiments}), it improves both scores again, and the
+sign flip of Section~\ref{sec:data} improves them a little more.
+Figure~\ref{fig:timestral-curves} shows these runs during training.
+Each gain is small and comes from one training run of each model. We keep
+the two changes, because they give a stronger baseline for our model.
+
+\paragraph{Baselines of the same size.}
+Last, we train Timestral with the width and the attention heads of
+our model, with $6$ layers and with $12$ layers. Our model has two modules of $6$
+layers each. A classification uses only the first module, the encoder.
+A forecast runs the encoder once on the context, then each step of the
+latent rollout uses only the second module, the forecaster. We
+hypothesise that one Timestral model does both tasks in a superposed
+state, with the same layers. If so, a fair baseline has a size close to one of our two modules,
+not to their sum. The model with $6$ layers is our main baseline, and
+we give the model with $12$ layers for completeness. Figure~\ref{fig:timestral-radar} shows
+the scores of these runs on each dataset.
+
+\begin{table}[!htb]
+  \centering
+  \caption{GM-MASE and GM-CRPS of Timestral on the $97$
+    configurations of GIFT-Eval. Lower is better. Each retrain is one
+    training run. The released model and the first two retrains are scored
+    with a context of $8{,}192$ values. The runs with our data and
+    schedule are scored at step $80{,}000$ with a context of
+    $32{,}768$ values, as our model (Section~\ref{sec:experiments}). The run with the sign flip also
+    skips the loss of the forecasts that read no observed value. The
+    parameter counts include the output head.}
+  \label{tab:timestral}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{llccc}
+    \toprule
+    Model & Recipe & Parameters & GM-MASE & GM-CRPS \\
+    \midrule
+    Released Timestral-5M & not known to us & $5.2$M & $0.715$ & $0.486$ \\
+    Width $192$, $3$ heads of $64$ & window $8{,}192$, $166$k steps, cooldown & $5.2$M & $0.800$ & $0.541$ \\
+    Width $192$, $8$ heads of $24$ & window $8{,}192$, $166$k steps, cooldown & $5.2$M & $0.789$ & $0.533$ \\
+    \midrule
+    Width $192$, $8$ heads of $24$ & our data, $80$k steps & $5.2$M & $0.771$ & $0.531$ \\
+    \quad with the convolution & our data, $80$k steps & $5.2$M & $0.766$ & $0.528$ \\
+    \quad and the sign flip & our data, $80$k steps & $5.2$M & $0.763$ & $0.526$ \\
+    \midrule
+    Width $256$, $6$ layers & our data, $80$k steps & $6.9$M & $0.753$ & $0.515$ \\
+    Width $256$, $12$ layers & our data, $80$k steps & $12.7$M & $0.747$ & $0.511$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% paper/scripts/plot_timestral_curves.py, from paper/data/timestral_backbone/scores_by_step.csv.
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\linewidth]{figures/timestral_curves.pdf}
+  \caption{GM-MASE (left) and GM-CRPS (right) of four Timestral
+    runs with our data and our schedule of $80{,}000$ steps, at each
+    scored stop, with a context of $32{,}768$ values. The runs of width $192$ have $8$
+    heads of $24$, with and without the convolution. The runs of width
+    $256$ have the convolution and the sign flip. Each line is one
+    training run.}
+  \label{fig:timestral-curves}
+\end{figure}
+
+% paper/scripts/plot_gift_eval_radar.py --models timestral, from paper/data/gift_eval/.
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/timestral_radar.png}
+  \caption{Relative MASE of each GIFT-Eval dataset for the
+    Timestral runs of Table~\ref{tab:timestral} with our data, after
+    $80{,}000$ steps, with a context of $32{,}768$ values. As in Figure~\ref{fig:gift-radar}, the dotted
+    ring is seasonal naive and inside the ring is better. The grey line is the released
+    Timestral-5M, with a context of $8{,}192$ values.}
+  \label{fig:timestral-radar}
+\end{figure}

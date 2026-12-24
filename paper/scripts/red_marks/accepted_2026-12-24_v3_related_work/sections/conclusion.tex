@@ -1,0 +1,37 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We follow the next-token objective of language models: our model
+predicts the next patch of a series. Following JEPA, it predicts the
+latent of that patch rather than its raw values, so its target
+can leave out the noise of the series. A contrastive loss with negatives
+separates the latents of different patches and series. The EMA teacher and
+SIGReg keep them from collapsing (Section~\ref{sec:method}).
+The whole
+model trains without labels. To show that its latent forecasts hold the
+information of the future values, we freeze the model and train only a head that maps each
+latent forecast back to values.
+
+On GIFT-Eval (Section~\ref{sec:results}), our model forecasts almost
+as well as Timestral, a value-space model that we retrain with the same
+data for the same number of training steps. Unlike Timestral, our backbone trains with no
+loss on the values: only the head, trained afterwards on the frozen
+model, maps the latent forecasts back to values. We test only two
+heads (Appendix~\ref{app:heads}). We take this result as evidence
+that forecasting in latent space is a viable way to train a time-series
+foundation model. Section~\ref{sec:ablation} measures the
+effect of each part of our recipe.
+
+The evaluation is still narrow. We test the latents only on
+forecasting and on the classification of
+Section~\ref{sec:latent-classification}. They could also serve other
+tasks, such as anomaly detection, each with a head on the frozen
+model. We have also not tried to fine-tune the backbone on a task, which
+may score better than a head on a frozen model.
+
+One limit of the method is that its training loss does not tell how
+good the model is. A low loss in latent space can still hide a poor
+representation. To judge a model, we must train the head and score the
+forecasts on a benchmark, which costs time at each save. A metric in
+latent space that predicts the forecast error would make the iteration
+loop much faster.

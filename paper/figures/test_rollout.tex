@@ -1,44 +1,78 @@
 % The forecast at test time (Section "Forecast head", "Forecast at test
-% time"). The forecaster rolls out r_0, r_1, ... after the encoder latents
-% of the context; each r_i is the input of the next step. The head reads
-% the whole sequence with a causal mask, and its output at r_i gives the
-% quantiles of patch T_p + i. Build: pdflatex test_rollout.tex
+% time"). The forecaster reads the encoder latents of the context, then k
+% query tokens; the output r_i of the query token i is the forecast of the
+% latent of patch T_p + i. The head maps each r_i alone to the quantiles of
+% patch T_p + i. A longer horizon needs a next pass: r_0 .. r_{k-1} join the
+% context as latents, at the mean norm of h (score.py, roll_out at code
+% f2c21236). The first version of the paper (arXiv v1) drew a rollout of one
+% patch at a time, read by an attention head. Build: pdflatex test_rollout.tex
 \documentclass[tikz,border=1pt]{standalone}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath}
-\usetikzlibrary{arrows.meta,positioning,calc}
+\usetikzlibrary{arrows.meta,positioning,calc,fit}
 \definecolor{clat}{HTML}{A2D6F3}   % encoder latent h: sky blue
-\definecolor{cfor}{HTML}{F1CA73}   % rollout forecast r: orange
+\definecolor{cfor}{HTML}{F1CA73}   % forecast r: orange
+\definecolor{cqry}{HTML}{DDDDDD}   % query token: grey
 \begin{document}
 \begin{tikzpicture}[
   font=\footnotesize,
   tok/.style={draw=black!70, rounded corners=1.5pt, minimum width=9mm,
     minimum height=5mm, inner sep=1pt},
   arr/.style={-{Stealth[length=1.5mm]}, black!70},
+  back/.style={-{Stealth[length=1.5mm]}, black!70, dashed},
+  lab/.style={font=\scriptsize, text=black!60},
+  title/.style={font=\footnotesize\bfseries},
   node distance=1.5mm,
 ]
+  % (a) One pass: the query tokens after the context.
   \node[tok, fill=clat] (h0) {$h_0$};
   \node[right=of h0] (hd) {$\cdots$};
   \node[tok, fill=clat, right=of hd] (hT) {$h_{T_p - 1}$};
-  \node[tok, fill=cfor, right=4mm of hT] (r0) {$r_0$};
-  \node[tok, fill=cfor, right=7mm of r0] (r1) {$r_1$};
-  \node[tok, fill=cfor, right=7mm of r1] (r2) {$r_2$};
-  \node[right=of r2] (rd) {$\cdots$};
+  \node[tok, fill=cqry, right=4mm of hT] (q0) {$q$};
+  \node[tok, fill=cqry, right=of q0] (q1) {$q$};
+  \node[tok, fill=cqry, right=of q1] (q2) {$q$};
+  \node[right=of q2] (qd) {$\cdots$};
+  \foreach \i/\n in {0/q0, 1/q1, 2/q2} {
+    \node[tok, fill=cfor, above=6mm of \n] (r\i) {$r_\i$};
+    \draw[arr] (\n.north) -- (r\i.south);
+    \draw[arr] (r\i.north) -- ++(0, 4mm) node[above, inner sep=1pt] (p\i) {$T_p {+} \i$};
+  }
+  \node[lab, anchor=east] at ($(r0.south west)!0.5!(q0.north west) + (-1.5mm, 0)$) {forecaster};
+  \node[lab, anchor=east] at ($(r0.north west) + (-1.5mm, 2mm)$) {head};
+  \node[anchor=east, text=black!75] at ($(p0.west) + (-9mm, 0)$) {forecast of patch};
+  \node[title, anchor=south west] at ($(h0.north west) + (0, 19mm)$) {(a) One pass};
 
-  % The rollout: the forecaster output at a position is the next input.
-  \draw[arr] (hT.north) to[bend left=40] node[above, font=\scriptsize,
-    text=black!60] {forecaster} (r0.north);
-  \draw[arr] (r0.north) to[bend left=40] (r1.north);
-  \draw[arr] (r1.north) to[bend left=40] (r2.north);
-  \draw[arr] (r2.north) to[bend left=40] (rd.north);
-
-  % The head: its output at r_i is the forecast of patch T_p + i.
-  \foreach \i/\n in {0/r0, 1/r1, 2/r2}
-    \draw[arr] (\n.south) -- ++(0, -5mm)
-      node[below, inner sep=1pt] (p\i) {$T_p {+} \i$};
-  \node[anchor=east, font=\scriptsize, text=black!60]
-    at ($(r0.south) + (-3mm, -3mm)$) {head};
-  \node[anchor=east, text=black!75] at ($(p0.west) + (-2mm, 0)$)
-    {forecast of patch};
+  % (b) A latent rollout: the forecasts of a pass join the context of the next pass.
+  \begin{scope}[xshift=90mm]
+    % Pass 1.
+    \node[tok, fill=clat] (bh) {$h_{T_p - 1}$};
+    \node[left=of bh] (bd) {$\cdots$};
+    \node[tok, fill=cqry, right=4mm of bh] (bq0) {$q$};
+    \node[tok, fill=cqry, right=of bq0] (bq1) {$q$};
+    \foreach \i/\n in {0/bq0, 1/bq1} {
+      \node[tok, fill=cfor, above=6mm of \n] (br\i) {$r_\i$};
+      \draw[arr] (\n.north) -- (br\i.south);
+    }
+    \node[lab, anchor=east] at ($(bd.west) + (0, 0)$) {pass 1};
+    % Pass 2: r_0 and r_1 are latents of the context.
+    \node[tok, fill=clat, below=17mm of bh] (ch) {$h_{T_p - 1}$};
+    \node[left=of ch] (cd) {$\cdots$};
+    \node[tok, fill=cfor, right=4mm of ch] (cr0) {$r_0$};
+    \node[tok, fill=cfor, right=of cr0] (cr1) {$r_1$};
+    \node[tok, fill=cqry, right=4mm of cr1] (cq0) {$q$};
+    \node[tok, fill=cqry, right=of cq0] (cq1) {$q$};
+    \foreach \i/\n in {2/cq0, 3/cq1} {
+      \node[tok, fill=cfor, above=6mm of \n] (cr\i) {$r_\i$};
+      \draw[arr] (\n.north) -- (cr\i.south);
+    }
+    \node[lab, anchor=east] at ($(cd.west) + (0, 0)$) {pass 2};
+    % The forecasts of pass 1 join the context of pass 2.
+    \node[draw=black!60, dashed, rounded corners=2pt, inner sep=0.8mm, fit=(br0) (br1)] (out1) {};
+    \node[draw=black!60, dashed, rounded corners=2pt, inner sep=0.8mm, fit=(cr0) (cr1)] (in2) {};
+    \coordinate (x0) at ($(bh.east)!0.5!(bq0.west)$);
+    \draw[back] (out1.west) -| ($(x0) + (0, -5.5mm)$) -| (in2.north);
+    \node[lab, anchor=east, align=right] at ($(x0) + (-1mm, -9mm)$) {$r_0, r_1$ join\\the context};
+    \node[title, anchor=south west] at ($(bd.north west) + (-8mm, 19mm)$) {(b) Latent rollout};
+  \end{scope}
 \end{tikzpicture}
 \end{document}
