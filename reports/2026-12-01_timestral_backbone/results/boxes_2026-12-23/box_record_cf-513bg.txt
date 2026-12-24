@@ -12,3 +12,9 @@ cf-513bg (vast 67533707, 1x RTX 5090, 32,607 MiB, disk 1,100 GB, 1.03 USD/h, a C
   14:3x      the orders of the orchestrator (the paper first): the [F+Lrep] 20k scores go to cf-513bh. Phase 2 (bg_phase2b_av.sh at
              the checked copy): only heads (jobs_box3.sh, HEADS_ONLY=1): blue seed 3 10k, 20k, 40k, 80k, then [L9] 20k, 40k, 80k,
              130k. Their scores run on cf-513be and cf-513bh (score_queue_av.sh).
+  2026-12-23 22:26 and 2026-12-24 01:17  the dispatcher again with the orders of the orchestrator (22:4x and 01:1x UTC): the [L9] 80k
+             and 130k heads (to 01:06:57), [L9] 130k ts_c1024 in the gap (5 min), the seed 3 40k head (01:12-02:56) and the seed 3
+             20k head (02:57-04:40). All head finals in S3 (HEAD IN S3).
+  04:42-06:08  the queue (score_queue_av.sh bg, no GRU item): seed 3 80k ts_c8192 and ts_c1024, seed 3 20k ts, seed 3 40k ts.
+  06:12:48   close_box.sh: the queue and its pullers ended, no job process, the 4 run folders without .pth files on elisa. The
+             Tonk records retracted.

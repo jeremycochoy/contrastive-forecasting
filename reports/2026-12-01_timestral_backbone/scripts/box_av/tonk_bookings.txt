@@ -31,3 +31,4 @@ cf-513bj GPU 1: did:key:z6MkD4EEtR41toiAYAQrZ9VjqjApiGA8Sf3Ab5tHL9cwjKfF (34,295
 2026-12-24T02:00:29Z Tonk: cf-513bi retracted (the machine did:key:z6MkFtxM... and the GPU booking did:key:z6MkBJo3...): the GRU 80k point complete, the box has no job
 2026-12-24T06:04:11Z Tonk: cf-513be retracted (the machine did:key:z6Mk42TB... and the GPU booking did:key:z6MkBuYX...): the queue ended, the box has no job
 2026-12-24T06:04:33Z Tonk: cf-513bj retracted (the machine did:key:z6MkHNWn... and the GPU bookings did:key:z6Mk8BQW... and did:key:z6MkD4EE...): its heads and its queue ended, the box has no job
+2026-12-24T06:17:25Z Tonk: cf-513bg retracted (the machine did:key:z6Mk14Jx... and the GPU booking did:key:z6MkCSWb...): its heads and its queue ended, the box has no job
