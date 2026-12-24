@@ -1,0 +1,84 @@
+The start of [L9-Fixed] = timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k (cf#513, PR #527), 2026-12-24
+
+The order: run_box_bk_l9fixed_brief.md of the orchestrator (22:47 UTC). The words of the user (UTC, 2026-12-24):
+  21:58:09: «Thats why it doesn't work the muP. You can't mix CompleteP and muP together. MuP Depth has to be muP depth and nothing
+  else. So we need to do L9-Fixed that is muP with the real muPDepth's paper rule, and we will just decay to zero to 130k samples. We
+  will check that on the trajectory it's quickly bellow the broken L9. If it's not really looking better after 40k steps, It's
+  probably worth stopping.»
+  22:11:17: «Complete P should use width and depth complete P rule. muP should use width and depth MuP rule. No mixing.»
+The run: the FLAGS of [L9] (timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k, line 7 of the run.env of box_files_cf-513bc) with the run name of [L9-Fixed], on the code 756450d0:
+  its --mup true is muP for the width and Depth-muP for the depth (Tensor Programs VI): each residual branch x sqrt(6/9) and the AdamW
+  rate of each weight matrix of a branch x sqrt(6/9), at 9 layers on the base of 6. [L9] had the branch scale 6/9 and no depth rule
+  of the rate. Seed 1, 130,000 steps, D2Z to 130k, the Hub stream (no --data-root). Width 256 = the base width: no attention scale.
+box_files_cf-513bk/run.env (TRAIN_LOOKAHEAD=4: 4 more Hub reads in flight, the batches stay the same):
+  --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 32768 
+  --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 
+  --seed 1 --steps 130000 --lr 1e-3 --warmup 10000 --schedule linear --width 256 --heads 8 --patch 16 --forecast-block 
+  64 --late-queries off --latent-sphere true --encoder-layers 9 --forecaster-layers 9 --mup true --mup-base-width 256 
+  --mup-base-layers 6 --mup-init-input 1 --mup-init-output 1 --run-name 
+  timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k
+
+The checks before the start (the brief):
+1. The resolved args (args_check_bk.py, on the CPU of elisa) and the muP record of a step-1 save:
+    [L9] (df669ea0): 72 keys; [L9-Fixed] (756450d0): 74 keys; 72 keys in both
+      differs: run_name: [L9] timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k, [L9-Fixed] timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k
+      only in 756450d0: {'completep': False, 'mup_rule': 'mup'}; only in df669ea0: none
+      the muP keys of both: mup True, mup_base_layers 6, mup_base_width 256, mup_init_input 1.0, mup_init_output 1.0; data_root None
+    args_check_bk: PASS: the resolved args differ only in run_name; the new keys are completep False and mup_rule mup
+    the step-1 save checkpoints/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_0k.pth: the muP record {'base_width': 256, 'base_layers': 6, 'init_input': 1.0, 'init_output': 1.0, 'rule': 'mup'}: PASS
+    The step-1 save: the trainer of the run (run.sh, train_lookahead.py) with the FLAGS + --save-at 1 in a copy of the run folder on GPU 0
+    (check_step1_bk.sh). It stopped after its save of step 1; its .pth files left the box after the check.
+    its first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+    the first save of the run: the muP record of timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_0k.pth (step 250): {'base_width': 256, 'base_layers': 6, 'init_input': 1.0, 'init_output': 1.0, 'rule': 'mup'}
+    the first save of the run: PASS
+2. The GPU tests of 756450d0 on GPU 1 (gpu_tests_box_bk.sh, pytest 9.0.1):
+    tests/test_kernels.py: 137 passed;tests/test_timestral_blocks.py: 31 passed;tests/test_mup.py: 22 
+    passed;tests/test_speed.py: 17 passed;tests/test_gpu_generator.py: 3 passed (pytest exit codes: test_kernels.py: rc 
+    0;test_timestral_blocks.py: rc 0;test_mup.py: rc 0;test_speed.py: rc 0;test_gpu_generator.py: rc 0)
+3. On the GPU, the step-1 model (check_step1_bk.py model, train.build of the FLAGS on GPU 0) and the step-1 save (CPU):
+    the model of the FLAGS on NVIDIA GeForce RTX 5090: rule mup, 16,980,299 trained parameters
+      stack transformer.encoder_layers.: 9 layers, branch scales [0.816496580927726], attention scales ['None']: PASS
+      stack transformer.layers.: 9 layers, branch scales [0.816496580927726], attention scales ['None']: PASS
+      all 27 layers of the model (the teacher included): branch scale 0.8164965809: PASS
+      AdamW: 102 branch matrices with lr_mult 0.8164965809 and lr 0.000816497: PASS; 69 other trained parameters with lr_mult 1: PASS; weight decays [0.1], eps [1e-08]
+      the muP record of the model: {'base_width': 256, 'base_layers': 6, 'init_input': 1.0, 'init_output': 1.0, 'rule': 'mup'}: PASS
+    PASS
+    the step-1 save:   its optimizer file: step 1, 171 parameters in 2 groups (lr_mult [0.8164965809, 1.0], lr at step 1 [8.16496580927726e-08, 1e-07]); 102 branch matrices at lr_mult 0.8164965809, the other 69 at 1: PASS
+    the step-1 save:   M.load_backbone (the loader of the heads and the scores): 27 layers, branch scales [0.8164965809], attention scales ['None']: PASS
+    the step-1 save: PASS
+    Note: the first run of the save check (23:05:40 UTC) gave FAIL for the optimizer file. It was a bug of check_step1_bk.py: it read the
+    parameter indices of the optimizer file in the order of named_parameters, and optimizer.state_dict() numbers them group by group.
+    The fixed check (load_state_dict into the AdamW of the FLAGS, each parameter by identity) passed on the same save.
+
+The code: 756450d0d7c3f7b298b17668b1a73a28f791cdfd (/home/jupyter/cf_runs/cf-513/code_756450d0 on elisa, /workspace/cf513/code_756450d0 on the box, md5 of the
+  tree d7d529c843d2853f7ee5c848b7fe3781 on both sides). The trainer, the heads and the scores use it.
+The box: cf-513bk (vast 67822973, 2 x RTX 5090, 32,607 MiB each, Taiwan, 1.174 USD/h, 224 CPU cores, disk 60 GB), the trainer on GPU 0.
+  The data: the Hub stream of GiftEvalPretrain with the token of [L9] (/root/.cf513_hf_token2). The Hub gate of the box: network interfaces 57.3 MB/s (gate 80: FAIL).
+The first lines of train.log:
+  2026-12-24T23:11:00Z run.sh: python3 /workspace/cf513/code_756450d0/train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma
+  timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k: 16,980,299 parameters, 130000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768
+  first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+  information: the first batch = the first batch of [E] and [E+Lrep] (first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows)
+The first steps (train_sampler.sh, first_steps.py. The data wait: 100 % minus the mean GPU use from step ~100 to step 600):
+  rate near step 300: 2.480 steps/s, 403 ms a step (steps 262 to 324 of the CSV, 25 s)
+  rate from step 127 to step 600: 2.190 steps/s
+  GPU use from step 127 to step 600: mean 94.2 %, 172 of 216 samples at 90 % or more, lowest 24 %
+  CPU use of the trainer process from step 127 to step 600: mean 140 % of one CPU
+  peak GPU memory to step 324: 31601 of 32607 MiB; to step 1061: 31601 MiB
+  train.log: timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k: 16,980,299 parameters, 130000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 tri
+  train.log: first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+  train.log: [    200] loss=96.1396  lr=2e-05  1.00 steps/s  step=997ms  ETA 36.0h
+  train.log: [    400] loss=73.1099  lr=4e-05  2.18 steps/s  step=458ms  ETA 16.5h
+  train.log: [    600] loss=54.4844  lr=6e-05  2.20 steps/s  step=455ms  ETA 16.4h
+  train.log: [    800] loss=54.4854  lr=8e-05  2.19 steps/s  step=457ms  ETA 16.4h
+  train.log: [   1000] loss=49.6190  lr=0.0001  2.20 steps/s  step=454ms  ETA 16.3h
+  data wait from the GPU use: about 6 % of the step time (100 % minus the mean GPU use 94.2 %)
+The 1k check (first_save_check.py: each AdamW state finite, forecast_query moves from 0):
+  save of step 1000: AdamW states not finite: none of 169
+  forecast_query (transformer.forecast_query): L2 norm 5.463e-02 (0 at init), its largest exp_avg_sq 1.612e+02
+  PASS
+The plan: a save each 5k, each to S3 through elisa (s3://model.artifacts/manual/cf_runs/cf-513/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k/), with the optimizer files of 10k,
+  20k, 40k, 80k and 130k and of the newest save. On GPU 1, one job at a time (an [L9] head peaks near 29.5 GB of 32 GB): for 10k,
+  20k and 40k, the head (train_head.py of 756450d0, D2Z 15k, --covariates --schedule linear --steps 15000, the Hub stream), then 3
+  scores (the Timestral decode, contexts 32,768, 8,192 and 1,024). No score fits on GPU 0 beside the trainer (31,601 MiB of 32,607 at
+  step 1). The trainer does not wait at 40k. 80k and 130k heads only on the word of the orchestrator.

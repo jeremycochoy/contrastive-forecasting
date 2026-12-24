@@ -1,0 +1,20 @@
+the model of the FLAGS on NVIDIA GeForce RTX 5090: rule mup, 16,980,299 trained parameters
+  stack transformer.encoder_layers.: 9 layers, branch scales [0.816496580927726], attention scales ['None']: PASS
+  stack transformer.layers.: 9 layers, branch scales [0.816496580927726], attention scales ['None']: PASS
+  all 27 layers of the model (the teacher included): branch scale 0.8164965809: PASS
+  AdamW: 102 branch matrices with lr_mult 0.8164965809 and lr 0.000816497: PASS; 69 other trained parameters with lr_mult 1: PASS; weight decays [0.1], eps [1e-08]
+  the muP record of the model: {'base_width': 256, 'base_layers': 6, 'init_input': 1.0, 'init_output': 1.0, 'rule': 'mup'}: PASS
+PASS
+the trainer of the check: 2026-12-24T23:01:08Z run.sh: python3 /workspace/cf513/code_756450d0/train.py --arch timestral --query-tokens -... --save-at 1 (PID 6504, stopped after 248 s; GPU 0 memory 31601 MiB at the save)
+timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k: 16,980,299 parameters, 130000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align
+first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+  -> saved checkpoints/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_0k.pth
+the losses CSV of the check: 0 lines (train.py writes its rows each 200 steps)
+note: the first run of part 3 (23:05:40 UTC) gave FAIL for the optimizer file: a bug of check_step1_bk.py (it read the parameter indices of the optimizer file in the order of named_parameters; optimizer.state_dict() numbers them group by group). The fixed check (load_state_dict into the AdamW of the FLAGS, each parameter by identity) on the same save:
+timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_0k.pth
+timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_0k_optimizer.pth
+timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_losses.csv
+the step-1 save checkpoints/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_0k.pth: the muP record {'base_width': 256, 'base_layers': 6, 'init_input': 1.0, 'init_output': 1.0, 'rule': 'mup'}: PASS
+  its optimizer file: step 1, 171 parameters in 2 groups (lr_mult [0.8164965809, 1.0], lr at step 1 [8.16496580927726e-08, 1e-07]); 102 branch matrices at lr_mult 0.8164965809, the other 69 at 1: PASS
+  M.load_backbone (the loader of the heads and the scores): 27 layers, branch scales [0.8164965809], attention scales ['None']: PASS
+PASS

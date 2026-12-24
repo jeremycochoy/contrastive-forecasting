@@ -1,0 +1,6 @@
+2026-12-24T22:55:08Z runner: setup_bk.sh started (gcc, GIFT-Eval seed, setup_base_box.sh, check folder, token check)
+2026-12-24T22:59:07Z runner: gpu_tests_bk.sh 756450d0 1 started (GPU 1)
+2026-12-24T23:00:33Z runner: check_step1_bk.sh started (GPU 0)
+2026-12-24T23:07:00Z runner: check_step1_bk.py fixed (the parameter order of the optimizer file); part 3 run again by hand: PASS; the .pth of the check folder deleted
+2026-12-24T23:10:28Z runner: GO; go_bk.sh (start_bk.sh, then watch_bk.sh, end_copy_bk130.sh, stops_gpu1_bk.sh) and stop_watch_bk.sh started
+2026-12-24T23:21:33Z runner: start_bk.sh aborted at 23:19:37 on one failed SSH call (kill -0); the trainer PID 18343 runs (step 1,000 at 23:20). go_bk.sh ended with it. Started by hand: start_rest_bk.sh (first steps, TRAINER START, the 1k check, the muP record), watch_bk.sh, end_copy_bk130.sh, stops_gpu1_bk.sh on the box

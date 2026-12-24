@@ -1,0 +1,2 @@
+the muP record of timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_0k.pth (step 250): {'base_width': 256, 'base_layers': 6, 'init_input': 1.0, 'init_output': 1.0, 'rule': 'mup'}
+PASS

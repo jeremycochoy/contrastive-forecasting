@@ -1,0 +1,4 @@
+gpu did:key:z6Mk9GHJcCDj8aHdhC6UdwM1LTmzrUKfiWeAibUTakNNEENF cf-513bk 0 32000 booked
+gpu did:key:z6MkA5YSKJzNxk7cMrRyusUTKF16YmZELzTu4qZdnrYQzjMv cf-513bk 1 30000 booked
+machine cf-513bk: did:key:z6MkCXnU7cB36u1kgmyYJBa5gfL3fmiudfd7aPMcpkn3Zaeu (asserted 2026-12-24 23:01 UTC, state setup)
+2026-12-24T23:21:58Z Tonk: machine running; GPU 0 running (the trainer 18343), GPU 1 running (stops_gpu1_bk.sh 20809: heads and scores of 10k, 20k, 40k)

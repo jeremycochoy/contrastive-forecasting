@@ -1,0 +1,7 @@
+timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_0k.pth
+timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_0k_optimizer.pth
+timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_losses.csv
+the step-1 save checkpoints/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_0k.pth: the muP record {'base_width': 256, 'base_layers': 6, 'init_input': 1.0, 'init_output': 1.0, 'rule': 'mup'}: PASS
+  its optimizer file: step 1, 171 parameters in 2 groups (lr_mult [0.8164965809, 1.0], lr at step 1 [8.16496580927726e-08, 1e-07]); 102 branch matrices at lr_mult 0.8164965809, the other 69 at 1: PASS
+  M.load_backbone (the loader of the heads and the scores): 27 layers, branch scales [0.8164965809], attention scales ['None']: PASS
+PASS
