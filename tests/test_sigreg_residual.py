@@ -1,4 +1,4 @@
-"""SIGReg on the forecast residual (#528 runs 3 and 3b, train.py --sigreg-residual). r = sphere(h_{t+1}) - f_t, with
+"""SIGReg on the forecast residual (#528 runs 3 to 3c, train.py --sigreg-residual). r = sphere(h_{t+1}) - f_t, with
 f_t the forecast of h_{t+1} at the horizon 1: one more pass of the query tokens with blocks of 1 patch
 (model.tiled_queries horizon_1), with no gradient. The term is loss.sigreg_batch of r with the target N(0, c/K) of
 --residual-variance. The tests run the torch code on the CPU."""
@@ -19,6 +19,7 @@ import train  # noqa: E402
 TINY = ["--arch", "timestral", "--query-tokens", "--rep-weight", "0", "--teacher", "none", "--width", "32", "--heads",
         "2", "--encoder-layers", "1", "--forecaster-layers", "1", "--window", "256", "--device", "cpu"]
 RUN3 = ["--sigreg-h", "0", "--sigreg-t", "1", "--sigreg-batch", "1", "--sigreg-residual", "1"]
+RUN3C = RUN3 + ["--sigreg-h-sphere", "true"]
 FORECASTER = ("transformer.forecast_query", "transformer.layers.", "transformer.forecaster_norm.")
 
 
@@ -112,6 +113,27 @@ def test_the_residual_does_not_change_with_the_scale_of_h():
     assert torch.equal(r_pad_long, r_pad) and float(r[~r_pad].pow(2).sum(-1).max()) <= 4 * h.shape[-1] + 1e-3
 
 
+def terms_of_a_scaled_h(flags, scale):
+    """The terms of one train.latent_objective of a tiny model, with the latents h of the model times ``scale``."""
+    args, model, x, ids = tiny(flags)
+    forward = model.forward
+    model.forward = lambda *arguments, **keywords: (lambda f, h, e: (f, scale * h, e))(*forward(*arguments, **keywords))
+    torch.manual_seed(2)
+    return train.latent_objective(model.train(), x, ids, ids, None, None, args)[1]
+
+
+def test_with_sigreg_h_sphere_the_loss_does_not_change_with_the_scale_of_h():
+    """Run 3c (#528): the SIGReg terms on h read sphere(h). Then each term of the loss reads h on the sphere or through
+    a cosine, thus no scale of h changes it. With the flag off, the terms along T and along B change with the scale."""
+    base, long = terms_of_a_scaled_h(RUN3C, 1.0), terms_of_a_scaled_h(RUN3C, 2.5)
+    assert sorted(base) == ["l_align", "sigreg_batch", "sigreg_e", "sigreg_residual", "sigreg_t"]
+    for name in base:
+        torch.testing.assert_close(long[name], base[name], rtol=1e-5, atol=1e-6)
+    off, off_long = terms_of_a_scaled_h(RUN3, 1.0), terms_of_a_scaled_h(RUN3, 2.5)
+    for name in ("sigreg_t", "sigreg_batch"):
+        assert not torch.allclose(off_long[name], off[name], rtol=1e-3)
+
+
 def step(flags):
     """One train.latent_objective of a tiny model: (the generator state after it, the projections of each call of
     loss.sigreg_batch, the terms, the gradients of the parameters for the residual term alone)."""
@@ -153,7 +175,8 @@ def test_the_residual_term_gives_its_gradient_to_the_encoder_only():
 
 
 @pytest.mark.parametrize("flags", [["--sigreg-residual", "1"], ["--query-tokens", "--residual-variance", "0"],
-                                   ["--query-tokens", "--sigreg-residual", "1", "--latent-sphere", "false"]])
+                                   ["--query-tokens", "--sigreg-residual", "1", "--latent-sphere", "false"],
+                                   ["--query-tokens", "--sigreg-h-sphere", "true", "--latent-sphere", "false"]])
 def test_the_flags_refuse_no_query_tokens_a_variance_of_0_and_no_sphere(flags):
     with pytest.raises(SystemExit):
         train.parse_args(["--arch", "timestral", "--rep-weight", "0", "--device", "cpu"] + flags)

@@ -71,8 +71,8 @@ RESIDUAL_VARIANCE = 0.72    # --residual-variance: the mean c of [S64], [E+Lrep]
 # no teacher, and it reads none of the flags of LATENT_FLAGS.
 _OURS = dict(width=320, encoder_layers=6, forecaster_layers=6, schedule="constant", latent_sphere="true",
              ema_tau=0.99995, ema_schedule="ramp", sigreg_e=1.0, sigreg_h=1.0, sigreg_t=0.0, sigreg_batch=0.0,
-             sigreg_residual=0.0, residual_variance=RESIDUAL_VARIANCE, negatives=L.NEGATIVES, horizon_weights="equal",
-             precision="bf16", mup=True, teacher="ema", grad_clip=0.0)
+             sigreg_residual=0.0, residual_variance=RESIDUAL_VARIANCE, sigreg_h_sphere="false", negatives=L.NEGATIVES,
+             horizon_weights="equal", precision="bf16", mup=True, teacher="ema", grad_clip=0.0)
 LOSSES = {
     "align": dict(_OURS, align_weight=10.0, rep_weight=0.1, tau=1.0),
     "contrastive": dict(_OURS, align_weight=0.0, tau=0.3, contrastive_weight=POOLED_WEIGHT, representation_pair="true",
@@ -81,8 +81,8 @@ LOSSES = {
                    latent_sphere="false", precision="fp32", mup=False, grad_clip=1.0),
 }
 LATENT_FLAGS = ("teacher", "ema_tau", "ema_schedule", "sigreg_e", "sigreg_h", "sigreg_t", "sigreg_batch", "negatives",
-                "sigreg_residual", "residual_variance", "horizon_weights", "align_weight", "rep_weight",
-                "contrastive_weight", "tau")
+                "sigreg_residual", "residual_variance", "sigreg_h_sphere", "horizon_weights", "align_weight",
+                "rep_weight", "contrastive_weight", "tau")
 # The flags that give the rate of each step (lr_at). Each save records them, and check_resume reads them.
 RATE_FLAGS = ("schedule", "steps", "lr", "warmup")
 # The arguments of the model (M.config_of) that do not have the name of their flag.
@@ -191,6 +191,10 @@ def parse_args(argv=None):
                         "the horizon 1, from one more pass of the query tokens with blocks of 1 patch and no gradient: "
                         "only the encoder gets the gradient of r. It needs --query-tokens and --latent-sphere true, "
                         "reads the projections of SIGReg on h, and the losses CSV logs sigreg_residual")
+    p.add_argument("--sigreg-h-sphere", choices=("true", "false"),
+                   help="true: the SIGReg terms on h (--sigreg-h, --sigreg-t, --sigreg-batch) read h on the sphere "
+                        "of the forecaster, thus they do not change with the scale of h. It needs --latent-sphere true "
+                        "(false)")
     p.add_argument("--residual-variance", type=float,
                    help=f"c of --sigreg-residual ({RESIDUAL_VARIANCE:g}): the variance of each coordinate of r. "
                         "sphere(h) and f lie on the sphere of radius sqrt(K), thus c is a share of their variance")
@@ -399,6 +403,8 @@ def check_query_tokens(p, a, given, horizon_flags):
     a flag of the horizons of our forecaster with --query-tokens (it has no horizon)."""
     if a.residual_variance is not None and a.residual_variance <= 0:
         p.error("--residual-variance: above 0")
+    if a.sigreg_h_sphere == "true" and a.latent_sphere != "true":
+        p.error("--sigreg-h-sphere true needs --latent-sphere true: the terms read h on the sphere of the forecaster")
     if not a.query_tokens:
         if "--forecast-block" in given:
             p.error("--forecast-block needs --query-tokens")
@@ -503,10 +509,11 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, s
         total = total + args.sigreg_e * terms["sigreg_e"]
     # One draw of the projections for the terms on h, at the place of the draw of SIGReg on h. With no term, no draw.
     a = L.projections(h) if args.sigreg_h or args.sigreg_t or args.sigreg_batch or args.sigreg_residual else None
+    latent = model.sphere(h) if args.sigreg_h_sphere == "true" else h
     for name, weight, term in (("sigreg_h", args.sigreg_h, L.sigreg), ("sigreg_t", args.sigreg_t, L.sigreg_time),
                                ("sigreg_batch", args.sigreg_batch, L.sigreg_batch)):
         if weight:
-            terms[name] = term(h, pad, a=a)
+            terms[name] = term(latent, pad, a=a)
             total = total + weight * terms[name]
     if args.sigreg_residual:
         r, r_pad = forecast_residual(model, h, zero_pad, pad, first, series)
