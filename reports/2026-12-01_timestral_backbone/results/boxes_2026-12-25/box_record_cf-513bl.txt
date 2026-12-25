@@ -11,3 +11,7 @@ cf-513bl (vast 67838566, machine 148215, 1 x RTX 5090, 32,607 MiB, driver 595.91
              source package (as setup_base_box.sh); 01:00-01:05 the GPU tests again: 210 passed, each pytest exit code 0.
              test_mup.py leaves about 4.8 GB in /tmp/pytest-of-root: deleted before the head.
   01:05      the 10k head (heads_bl.sh; the backbone from S3, ETag checked): 1.71 steps/s, 29,100 MiB, the link 183 MB/s.
+  01:05-08:38  the heads of 10k (01:05-03:35), 20k (03:37-06:06) and 40k (06:08-08:38), 1.6-1.8 steps/s, 29,100 MiB at most.
+  10:03-12:32  the 80k head (the order of the orchestrator of about 09:45: the run goes on to 130k), 1.61 steps/s.
+  12:5x      the order of the orchestrator (about 12:50, the user: «turn boxes off when they are not needed»): the 130k head on cf-513bm.
+             The jobs of this box stopped (by PID), its 36 files on elisa (md5 checked), Tonk released. The box has no job.
