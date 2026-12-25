@@ -11,3 +11,4 @@ cf-513bm GPU 1: did:key:z6Mk59nscaqctU7obmoCvtunKsFJbf96D75JnxsDF9QLLq71 (10000 
 cf-513bm GPU 0: did:key:z6Mk9nzbdjA89CeLozjtm6tKEL5Sis37Rrwcen554HLBbV14 (32000 MiB, booked)
 2026-12-25T05:14:06Z Tonk: cf-513bk retracted (the machine did:key:z6MkCXnU... and the GPU bookings did:key:z6Mk9GHJ... and did:key:z6MkA5YS...): the trainer moved to cf-513bm, the 10k stop complete, the box has no job
 2026-12-25T05:14:17Z Tonk: cf-513bm machine running; GPU 0 running (the trainer 13121), GPU 1 running (scores_gpu1_bk.sh 17299: the scores of 20k and 40k)
+2026-12-25T08:44:30Z Tonk: cf-513bl GPU 0 booked (no job: the 3 heads are done; kept for an 80k head, the order of the orchestrator of about 08:40 UTC)
