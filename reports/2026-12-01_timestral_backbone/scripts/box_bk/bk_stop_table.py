@@ -63,7 +63,9 @@ def main(k, results):
            "branch scale 6/9 and no depth rule of the rate. 97 configs, GM-MASE / GM-CRPS. Lower is better.", "",
            "The heads: train_head.py, D2Z 15k. The scores: score.py with the Timestral decode. train_head.py and score.py are the same "
            "files in the codes of the 3 runs (756450d0 for this run, df669ea0 for [L9], f2c21236 for [E+Lrep]). model.py of each code "
-           "loads the backbone with its muP rule. The data of this run: the Hub stream for the trainer (cf-513bk) and the head (cf-513bl).", "",
+           "loads the backbone with its muP rule. The boxes of this run: the trainer on cf-513bk to 35k and on cf-513bm from 35k (the Hub "
+           "stream); the heads on cf-513bl (10k to 80k) and on cf-513bm (130k), the Hub stream; the scores on cf-513bk (10k) and cf-513bm (20k "
+           "to 130k).", "",
            f"| Context | [L9-Fixed] at {k}k | [L9] at {k}k | [E+Lrep] at {k}k |", "|---|---|---|---|"]
     for label, ctx in LABELS.items():
         out.append(f"| {ctx} | {pair(rows[label][0])} | {pair(l9.get(label))} | {pair(el.get(label))} |")

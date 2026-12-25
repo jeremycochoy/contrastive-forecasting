@@ -1,0 +1,5 @@
+2026-12-25T20:42:51Z release2_bm: the head final timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_r2_130k_resblock_final.pth on elisa: md5 7d2dc4d18cc1cf31ac7b03bf2f8a5faa = cf-513bm
+2026-12-25T20:43:19Z release2_bm: the head finals in S3: 5 head records
+2026-12-25T20:44:42Z release2_bm: S3 check: timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k: COMPLETE
+2026-12-25T20:45:01Z release2_bm: elisa = cf-513bm for 94 of 94 files
+2026-12-25T20:45:01Z release2_bm: EVENT BM READY timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k: the 130k scores done; the 130k head final on elisa and in S3 (md5 7d2dc4d18cc1cf31ac7b03bf2f8a5faa); timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k: COMPLETE; elisa = cf-513bm for 94 of 94 files (logs, results, eval, .done, losses CSV)

@@ -1,0 +1,26 @@
+The end of [L9-Fixed] = timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k (cf#513, PR #527)
+
+The trainer: step 130000 of 130,000 (D2Z to 130k). Steps 1 to 35,000 on cf-513bk GPU 0 (start_record.txt), 35,001 to 130000 on
+  cf-513bm GPU 0 (resume_record.txt, the files <run>_r2_*). The ends of supervise.sh:
+    cf-513bk: 2026-12-25T04:08:56Z supervise: the trainer ended with code 143
+    cf-513bk: 2026-12-25T04:08:56Z supervise: stop file, end
+    cf-513bm: 2026-12-25T16:47:01Z supervise: the trainer ended with code 0
+    cf-513bm: 2026-12-25T16:48:01Z supervise: stop file, end
+The losses CSV files on elisa: timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_losses.csv (35000 rows), timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_r2_losses.csv (95000 rows).
+S3 (s3://model.artifacts/manual/cf_runs/cf-513/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k/): 58 ckpt records and 5 head records in s3_box_record.tsv.
+  s3_complete_check_cf-513bk.txt:
+    NOT IN S3: timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_35k_optimizer.pth
+    timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k: S3 = the box for 12 of 13 files: 9 backbones (timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z13
+    timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k: not in S3 by design, optimizer files of the other saves: 6
+    timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k: not in S3 by design, head files before the final (and head optimizer files): 0
+    timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k: S3 objects with no box file: ['timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_r2_40k.pth',
+    timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k: NOT COMPLETE (1 problems)
+  s3_complete_check_cf-513bm.txt:
+    timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k: S3 = the box for 30 of 30 files: 21 backbones (timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z1
+    timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k: not in S3 by design, optimizer files of the other saves: 17
+    timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k: not in S3 by design, head files before the final (and head optimizer files): 7
+    timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k: S3 objects with no box file: ['timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_0k.pth', 'ti
+    timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k: COMPLETE
+The stops (stop_<k>k.md, scores.csv): 10k 20k 40k 80k 130k. The heads on cf-513bl (logs_cf-513bl_<k>k/),
+  the scores on cf-513bk (10k) and cf-513bm (20k and later).
+The boxes: results/boxes_2026-12-24/box_record_cf-513bk.txt, results/boxes_2026-12-25/box_record_cf-513bl.txt and box_record_cf-513bm.txt.
