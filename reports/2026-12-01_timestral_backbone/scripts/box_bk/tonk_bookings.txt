@@ -6,3 +6,6 @@ machine cf-513bl: did:key:z6MkFqWxSJxDFfs4rgs8JvRLW7A5uiWWPqGT97LaaVz25MzW (asse
 cf-513bl GPU 0: did:key:z6MkeaQeyGV6ZGutk74YACp8puwVWNUAasvGjYjQNvnZLEM (30,000 MiB, booked, the GPU tests and the heads)
 2026-12-25T00:54:29Z Tonk: cf-513bk GPU 1 booking: the scores only (10,000 MiB, booked); the heads moved to cf-513bl
 2026-12-25T01:09:46Z Tonk: cf-513bl machine running; its GPU 0 running (heads_bl.sh, head 12838); cf-513bk GPU 1 running (scores_gpu1_bk.sh 32563)
+machine cf-513bm: did:key:z6MkGfGSUy9ucFMJXNdTaVYrfLEtm4tQqinRFrCzKFPXannD (asserted 2026-12-25 03:45 UTC, state setup)
+cf-513bm GPU 1: did:key:z6Mk59nscaqctU7obmoCvtunKsFJbf96D75JnxsDF9QLLq71 (10000 MiB, booked)
+cf-513bm GPU 0: did:key:z6Mk9nzbdjA89CeLozjtm6tKEL5Sis37Rrwcen554HLBbV14 (32000 MiB, booked)

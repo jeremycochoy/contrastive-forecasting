@@ -61,9 +61,9 @@ def main(k, results):
     out = [f"**{k}k stop** of `{RUN}`: [L9-Fixed], the FLAGS of [L9] `{L9}` with the code 756450d0: `--mup true` is muP for the width and "
            "Depth-muP for the depth (each residual branch x sqrt(6/9), the AdamW rate of each branch matrix x sqrt(6/9)). [L9] has the "
            "branch scale 6/9 and no depth rule of the rate. 97 configs, GM-MASE / GM-CRPS. Lower is better.", "",
-           "The decodes: the Timestral decode with score.py of 756450d0 for this run, of df669ea0 for [L9], of f2c21236 for [E+Lrep]. The "
-           "heads: train_head.py of 756450d0 (this run), of df669ea0 ([L9]) and of f2c21236 ([E+Lrep]), D2Z 15k. The data: the Hub stream "
-           "for the trainer and the head of this run.", "",
+           "The heads: train_head.py, D2Z 15k. The scores: score.py with the Timestral decode. train_head.py and score.py are the same "
+           "files in the codes of the 3 runs (756450d0 for this run, df669ea0 for [L9], f2c21236 for [E+Lrep]). model.py of each code "
+           "loads the backbone with its muP rule. The data of this run: the Hub stream for the trainer (cf-513bk) and the head (cf-513bl).", "",
            f"| Context | [L9-Fixed] at {k}k | [L9] at {k}k | [E+Lrep] at {k}k |", "|---|---|---|---|"]
     for label, ctx in LABELS.items():
         out.append(f"| {ctx} | {pair(rows[label][0])} | {pair(l9.get(label))} | {pair(el.get(label))} |")
