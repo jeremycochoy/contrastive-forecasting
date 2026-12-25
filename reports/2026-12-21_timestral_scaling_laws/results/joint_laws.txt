@@ -1,7 +1,7 @@
 gm_mase align: 0.656 + 0.188 / N^0.21 + 6.31e+03 / D^19.6 (N, D in millions); largest gap 5.02 %; alpha / beta 0.011; a = gamma / alpha 0.989; largest gap of the size plot 3.31 %, of the compute plot 5.02 %; curves: size 0.656 + 0.19 / N^0.21, compute 0.656 + 0.323 / C^0.208, samples 0.656 + 5.94e+05 / D^19.6 (C in 10^12); about as well: E 0.641 to 0.656, alpha 0.191 to 0.21, beta 8.84 to 19.6, alpha_over_beta 0.0107 to 0.0216
     law of the samples plot: 0.764 + 0.0204 / D^1.7 (D in millions); largest gap 1.00 %; E from 0.743 to 0.764 fits about as well
     law of the compute plot, D = samples: 0.699 + 0.0809 / C^0.299 (C in 10^14); largest gap 5.04 %; E from 0.655 to 0.699 fits about as well
-    law of the compute plot, D = values: 0.727 + 0.0845 / C^0.381 (C in 10^18); largest gap 2.79 %; E from 0.720 to 0.727 fits about as well
+    law of the compute plot, D = values: 0.727 + 0.0838 / C^0.381 (C in 10^18); largest gap 2.85 %; E from 0.717 to 0.727 fits about as well
 gm_mase contrastive: 0.630 + 0.232 / N^0.217 + 1.78 / D^6.66 (N, D in millions); largest gap 8.35 %; alpha / beta 0.033; a = gamma / alpha 0.968; largest gap of the size plot 4.85 %, of the compute plot 8.35 %; curves: size 0.630 + 0.239 / N^0.217, compute 0.630 + 0.414 / C^0.21, samples 0.630 + 56.6 / D^6.66 (C in 10^12); about as well: E 0.592 to 0.63, alpha 0.183 to 0.217, beta 6.38 to 18.5, alpha_over_beta 0.0107 to 0.0326
     law of the samples plot: 0.766 + 0.0344 / D^1.39 (D in millions); largest gap 0.16 %; E from 0.761 to 0.766 fits about as well
     law of the compute plot, D = samples: 0.236 + 0.55 / C^0.0819 (C in 10^14); largest gap 7.30 %; E from 0.019 to 0.236 fits about as well
