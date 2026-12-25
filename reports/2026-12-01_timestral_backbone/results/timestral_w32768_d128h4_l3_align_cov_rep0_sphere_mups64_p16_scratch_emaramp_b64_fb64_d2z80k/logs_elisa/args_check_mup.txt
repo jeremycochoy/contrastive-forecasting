@@ -1,0 +1,18 @@
+1. mup: the resolved args of /home/jupyter/cf_runs/cf-528/box_run4/timestral_w32768_d128h4_l3_align_cov_rep0_sphere_mups64_p16_scratch_emaramp_b64_fb64_d2z80k/run.env against those of /home/jupyter/cf_runs/cf-528/s64_ref/run_cf-513ar.env, both with the code /home/jupyter/cf_runs/cf-528/code_4f5f4dc7
+   mup: reference False, new True: allowed
+   mup_init_input: reference 0.3, new 1.0: allowed
+   mup_init_output: reference 0.0, new 1.0: allowed
+   mup_rule: reference None, new mup: allowed
+   run_name: reference timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k, new timestral_w32768_d128h4_l3_align_cov_rep0_sphere_mups64_p16_scratch_emaramp_b64_fb64_d2z80k: allowed
+   width: reference 64, new 128: allowed
+   68 args equal, 6 differ
+2. the reference FLAGS: the code /home/jupyter/cf_runs/cf-528/code_4f5f4dc7 against the code /home/jupyter/cf_runs/cf-513/code_f2c21236
+   completep: a flag of the new code, False
+   mup_base_layers: a flag of the new code, 3 (the MUP constant of the old code)
+   mup_base_width: a flag of the new code, 64 (the MUP constant of the old code)
+   mup_init_input: a flag of the new code, 0.3 (the MUP constant of the old code)
+   mup_init_output: a flag of the new code, 0.0 (the MUP constant of the old code)
+   mup_rule: a flag of the new code, None
+   68 keys in both codes
+3. the model of the new FLAGS: 1,450,315 parameters (no teacher); arch_config {"arch": "timestral", "attn_out_norm": false, "block_norm": "rms", "block_size": 64, "conv": 3, "dropkey": 0.0, "dropout": 0.0, "encoder_layers": 3, "ffn": "swiglu", "forecaster_layers": 3, "heads": 4, "labels": false, "late_queries": "off", "missing": "timestral", "norm": "timestral", "patch": 16, "patch_embedding": "timestral", "qk_norm": false, "query_tokens": true, "sphere": true, "width": 128, "window": 2048}
+args check mup: PASS

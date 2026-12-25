@@ -1,0 +1,15 @@
+2026-12-25T19:07:24Z start4f: 0. the base: 2026-12-25T19:06:09Z setup_box4: 2. setup_base_box.sh rc 0: pip rc 0|2026-12-25T19:06:06Z GIFT-Eval data md5 match|imports rc 0|2026-12-25T19:06:09Z base end; /workspace/code_4f5f4dc7 md5 cce912e983b5cb5923f7f692e939450a
+2026-12-25T19:07:26Z start4f: 1. the GPU tests of 4f5f4dc7 run on the 4 GPUs
+2026-12-25T19:32:59Z start4f: 1. the copy: 2026-12-25T19:32:04Z copy: end: rc 0, 925 GB in 30 min, 506 MB/s in the mean|2026-12-25T19:23:40Z copy part_a: end: rc 0, 22 min, 271 GB in its folders|2026-12-25T19:29:55Z copy part_b: end: rc 0, 28 min, 320 GB in its folders
+2026-12-25T19:34:34Z start4f: EVENT COPY CHECK PASS: 1. files of the index in the folder: 6370 of 6370 (924.4 GB). Missing: none. Shorter than the index needs: none;2. files with the size of the Hub: 6370 of 6370. Other: none;3. files with the sha256 of the Hub: 6370 of 6370. Other: none. 1.1 min, 14553 MB/s with 32 workers
+2026-12-25T19:34:36Z start4f: 1. GPU 0: 137 passed, 2 warnings in 258.09s (0:04:18)
+2026-12-25T19:34:36Z start4f: 1. GPU 1: 137 passed, 2 warnings in 26.96s
+2026-12-25T19:34:36Z start4f: 1. GPU 2: 137 passed, 2 warnings in 258.09s (0:04:18)
+2026-12-25T19:34:36Z start4f: 1. GPU 3: 137 passed, 2 warnings in 258.13s (0:04:18)
+2026-12-25T19:34:36Z start4f: EVENT GPU TESTS: 4f5f4dc7 test_kernels rc 0 on the 4 GPUs
+2026-12-25T19:34:42Z start4f: 2. /dev/shm/gift-eval-data: md5 of the tree 17fcc7a62603f1e055467a83ac39e591 (= cf-528e)
+2026-12-25T19:34:45Z start4f: 3. /workspace/cf513/timestral_w32768_d64h4_l3_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k md5 8c31414591e6535010284c285d3fc914 on both sides
+2026-12-25T19:34:51Z start4f: 3. /workspace/cf513/timestral_w32768_d128h4_l3_align_cov_rep0_sphere_mups64_p16_scratch_emaramp_b64_fb64_d2z80k md5 d38bea166c717487d5abb1498b3826f7 on both sides
+2026-12-25T19:35:00Z start4f: EVENT QUEUE START on cf-528f: jobs4.py pid 15730, the 7 heads in the order of the brief
+2026-12-25T19:35:00Z start4f: 5. the pullers (logs/cf-528f/pull_<tag>.log)
+2026-12-25T19:35:00Z start4f: end

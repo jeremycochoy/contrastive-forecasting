@@ -1,0 +1,10 @@
+2026-12-25T14:57:29Z copy part_a: start: 75 folders (era5_2000 to wind_power) to /workspace/gift, revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874, no token
+  File "/workspace/hf_venv/lib/python3.11/site-packages/httpx2/_transports/default.py", line 112, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx2.ConnectError: [Errno -3] Temporary failure in name resolution
+2026-12-25T15:09:53Z copy part_a: try 1: hf download rc 1
+Rate limited. Waiting 10.0s before retry [Retry 1/5].
+[32m✓ Downloaded[0m
+  path: /workspace/gift
+2026-12-25T15:23:24Z copy part_a: try 2: hf download rc 0
+2026-12-25T15:23:24Z copy part_a: end: rc 0, 25 min, 271 GB in its folders

@@ -1,0 +1,25 @@
+cf#513, 2026-12-25 (UTC): cf-528f, a box of cf#528. It ran the 7 heads of 2 cf#513 runs that cf-528e did not run, each head with
+its 3 scores: [S64+Lrep] 20k, 40k, 80k and [S64-muP-1.45M] 10k, 20k, 40k, 80k (code 4f5f4dc7). The cf#528 runner ran the box. Its
+notes and scripts: reports/2026-12-23_sigreg_time_axis/scripts/runner4/ on feature/contrastive-forecasting-528. The records of the
+2 runs: end_record.txt in the results folder of each run. The box logs: logs_cf-528f/.
+
+cf-528f (vast 67978581, offer 65791009, machine 160743, 4x RTX 5090, 32,607 MiB each, Finland, 128 CPU threads, 503 GB RAM)
+  The cost: 4.219 USD/h with the disk, download 2.6 USD/TB. The disk: md0 of 2 enterprise NVMe (KIOXIA KCD8XRUG3T84): 5.7 GB/s
+  write, 4.1 GB/s read, 11,438 random reads of 64 KB a second at queue depth 1.
+  18:57:27   rented by the cf#528 runner (the go of the cf#528 orchestrator for the 7 heads).
+  19:01-19:32  the copy of GiftEvalPretrain, revision 6830b624 (925 GB in 30 min). 19:34:34: check_local_copy.py --sha256 PASS
+             (6,370 of 6,370 files).
+  19:06      setup_box4.sh: /workspace/code_4f5f4dc7, tree md5 cce912e983b5cb5923f7f692e939450a: MATCH. The GIFT-Eval data md5 match.
+  19:07-19:34  the GPU tests of 4f5f4dc7: tests/test_kernels.py 137 passed on each of the 4 GPUs (GPU 1 on its second try: the
+             first try stopped with "ABORT: no pytest").
+  19:34      /dev/shm/gift-eval-data: md5 of the tree 17fcc7a62603f1e055467a83ac39e591 (= cf-528e). The 2 run folders: the
+             cf-528e folders with the saves of the stops (md5 = the md5_record.tsv of the cf-528e copy), md5 on both sides.
+  19:34:56   jobs4.py (jobs4.json: the 7 heads in the order of the brief, each head then its 3 scores) starts 4 heads:
+             [S64-muP-1.45M] 10k (GPU 0) and 20k (GPU 2) at 5.7 steps/s, [S64+Lrep] 20k (GPU 1) and 40k (GPU 3) at 7.0 steps/s.
+  20:32-20:36  the last 3 heads: [S64-muP-1.45M] 40k (GPU 3), [S64+Lrep] 80k (GPU 2), [S64-muP-1.45M] 80k (GPU 0).
+  21:21:59   RUN END [S64+Lrep] (heads 20k 40k 80k, scores 9 of 9). 21:32:59: RUN END [S64-muP-1.45M] (heads 10k 20k 40k 80k,
+             scores 12 of 12) and QUEUE END.
+  21:31:58   PULL END [S64+Lrep]: 110 files, 0 mismatch, 12 .pth files on elisa and in S3. 21:42:38: PULL END [S64-muP-1.45M]: 142
+             files, 0 mismatch, 16 .pth files on elisa and in S3.
+  21:42:59   destroyed by the cf#528 runner (vastrun-destroy 67978581 cf-528f): uptime 2 h 45 min, 11.65 USD, plus about 2.4 USD
+             of download.

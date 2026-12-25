@@ -1,0 +1,27 @@
+The end of [S64+Lrep] = timestral_w32768_d64h4_l3_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (cf#513): the trainer on cf-528e GPU 1, the heads and the scores on cf-528e and cf-528f
+
+The trainer: step 80,000 (the end of its D2Z schedule). 2026-12-25T18:57:09Z supervise.sh: "the trainer ended with code 0".
+  1 start (start_record.txt). stop_at.sh wrote the stop file after the 80k pair loaded (logs_cf-528e/stop_at.log).
+The rate: the median of the 400 log lines of train.log is 12.90 steps/s. The 400 intervals of train.log add up to 3.30 h,
+  thus the mean is 6.74 steps/s. The host disk of cf-528e was slow from about 16:20 UTC (the box record): 72 intervals are
+  below 5 steps/s, from step 29,400 to step 77,800. The last loss: 42.26 (one step).
+The losses CSV: 80,000 rows (steps 1 to 80,000), each value finite. The EMA ramp: ema_tau is 0.9999500006 at step 1,
+  0.9999750000 at step 40,000, 1.0000000000 at step 80,000. rep_w is 1.0 at each step. Here in gzip.
+The saves: the steps 250 (0k) and 1,000, each 5k to 80k, and the 2 _final files: 19 saves with their optimizer files on elisa
+  (md5 = box) and in S3. The S3 check: s3_complete_check.txt (COMPLETE, 46 of 46 files).
+The heads (train_head.py of 4f5f4dc7, the resblock head of 1,692,768 parameters, D2Z 15k: 15,000 steps of 256 windows of
+  32,768 values, schedule linear, the local copy /workspace/gift):
+  10k: cf-528e GPU 3, 15:56:17 to 16:53:22 UTC, 4.00 steps/s at the end (the slow host disk). Head loss at 15k: 0.1332.
+  20k: cf-528f GPU 1, 19:34:56 to 20:11:57 UTC, 6.98 steps/s. Head loss at 15k: 0.1292.
+  40k: cf-528f GPU 3, 19:34:56 to 20:11:57 UTC, 6.96 steps/s. Head loss at 15k: 0.1263.
+  80k: cf-528f GPU 2, 20:34:58 to 21:11:59 UTC, 6.97 steps/s. Head loss at 15k: 0.1243.
+  The logs: logs_cf-528e/ (10k) and logs_cf-528f/ (20k, 40k, 80k). The head losses: heads/ (in gzip).
+The scores (score.py of 4f5f4dc7, the Timestral decode, the contexts 32,768, 8,192 and 1,024, 1 try each): 10k on cf-528e
+  (19:00:42 to 19:12:43 UTC), 20k, 40k and 80k on cf-528f (20:11:57 to 21:21:59 UTC). The GIFT-Eval data (GIFT_EVAL of run.env):
+  the copy in RAM /dev/shm/gift-eval-data of each box (md5 of the tree 17fcc7a62603f1e055467a83ac39e591 = /workspace/gift-eval-data). The score
+  files: /home/jupyter/cf_runs/cf-513/<run>/results_box/ on elisa (12 files). Here: eval/<k>k/ (score.log and tries), scores.csv and
+  stop_<k>k.md. The per-config results stay in gift_eval_results/ of the elisa copies (not in git). Each score file = the summary.txt of its eval folder
+  (scripts/box_cf-528/build_records.py).
+The run ends: cf-528e 19:12:43 UTC (RUN END: the 10k head, 3 of 12 scores), cf-528f 21:21:59 UTC (RUN END: the 20k, 40k
+  and 80k heads, 9 of 9 scores). The elisa pullers: PULL END cf-528e 95 files, cf-528f 110 files, 0 mismatch (logs_elisa/).
+The boxes: results/boxes_2026-12-25/box_record_cf-528e.txt and box_record_cf-528f.txt.
