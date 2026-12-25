@@ -71,7 +71,8 @@ RESIDUAL_VARIANCE = 0.72    # --residual-variance: the mean c of [S64], [E+Lrep]
 # no teacher, and it reads none of the flags of LATENT_FLAGS.
 _OURS = dict(width=320, encoder_layers=6, forecaster_layers=6, schedule="constant", latent_sphere="true",
              ema_tau=0.99995, ema_schedule="ramp", sigreg_e=1.0, sigreg_h=1.0, sigreg_t=0.0, sigreg_batch=0.0,
-             sigreg_residual=0.0, residual_variance=RESIDUAL_VARIANCE, sigreg_h_sphere="false", negatives=L.NEGATIVES,
+             sigreg_residual=0.0, residual_variance=RESIDUAL_VARIANCE, sigreg_h_sphere="false",
+             residual_before_sphere="false", negatives=L.NEGATIVES,
              horizon_weights="equal", precision="bf16", mup=True, teacher="ema", grad_clip=0.0)
 LOSSES = {
     "align": dict(_OURS, align_weight=10.0, rep_weight=0.1, tau=1.0),
@@ -81,7 +82,8 @@ LOSSES = {
                    latent_sphere="false", precision="fp32", mup=False, grad_clip=1.0),
 }
 LATENT_FLAGS = ("teacher", "ema_tau", "ema_schedule", "sigreg_e", "sigreg_h", "sigreg_t", "sigreg_batch", "negatives",
-                "sigreg_residual", "residual_variance", "sigreg_h_sphere", "horizon_weights", "align_weight",
+                "sigreg_residual", "residual_variance", "sigreg_h_sphere", "residual_before_sphere",
+                "horizon_weights", "align_weight",
                 "rep_weight", "contrastive_weight", "tau")
 # The flags that give the rate of each step (lr_at). Each save records them, and check_resume reads them.
 RATE_FLAGS = ("schedule", "steps", "lr", "warmup")
@@ -195,6 +197,10 @@ def parse_args(argv=None):
                    help="true: the SIGReg terms on h (--sigreg-h, --sigreg-t, --sigreg-batch) read h on the sphere "
                         "of the forecaster, thus they do not change with the scale of h. It needs --latent-sphere true "
                         "(false)")
+    p.add_argument("--residual-before-sphere", choices=("true", "false"),
+                   help="true: r of --sigreg-residual compares h and f before the sphere of the forecaster: "
+                        "r = h_{t+1} - f_t, with f_t the output of the forecaster after its RMSNorm (false: "
+                        "sphere(h_{t+1}) - f_t on the sphere)")
     p.add_argument("--residual-variance", type=float,
                    help=f"c of --sigreg-residual ({RESIDUAL_VARIANCE:g}): the variance of each coordinate of r. "
                         "sphere(h) and f lie on the sphere of radius sqrt(K), thus c is a share of their variance")
@@ -516,20 +522,22 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, s
             terms[name] = term(latent, pad, a=a)
             total = total + weight * terms[name]
     if args.sigreg_residual:
-        r, r_pad = forecast_residual(model, h, zero_pad, pad, first, series)
+        r, r_pad = forecast_residual(model, h, zero_pad, pad, first, series, args.residual_before_sphere == "true")
         terms["sigreg_residual"] = L.sigreg_batch(r, r_pad, a=a, variance=args.residual_variance)
         total = total + args.sigreg_residual * terms["sigreg_residual"]
     return total, terms, pad
 
 
-def forecast_residual(model, h, zero_pad, pad, first=None, series=None):
+def forecast_residual(model, h, zero_pad, pad, first=None, series=None, before_sphere=False):
     """(r, its padding), each over the anchors t of L_align: r = sphere(h_{t+1}) - f_t, with f_t the forecast of the
     latent of the patch t + 1 at the horizon 1 (query_forecasts with blocks of 1 patch) and no gradient. Thus only the
     encoder gets the gradient of r. The forecaster reads h on the sphere and gives f on it (model.sphere): thus r does
-    not change with the scale of h. The padding: that of L_align, pad and no forecast."""
+    not change with the scale of h. ``before_sphere``: r = h_{t+1} - f_t, with h and f before the sphere (f after
+    the RMSNorm of the forecaster). The padding: that of L_align, pad and no forecast."""
     with torch.no_grad():
-        f, no_forecast = query_forecasts(model, h, zero_pad, first, series, horizon_1=True)
-    return model.sphere(h[:, 1:]) - f[:, :-1], (pad | no_forecast)[:, :-1]
+        f, no_forecast = query_forecasts(model, h, zero_pad, first, series, horizon_1=True, on_sphere=not before_sphere)
+    target = h[:, 1:] if before_sphere else model.sphere(h[:, 1:])
+    return target - f[:, :-1], (pad | no_forecast)[:, :-1]
 
 
 def horizon_terms(forecasts, h, teacher, pad, args):
@@ -575,7 +583,7 @@ def rows_of(pad):
     return pad.transpose(1, 2).reshape(-1, pad.shape[1])
 
 
-def query_forecasts(model, h, zero_pad, first=None, series=None, horizon_1=False):
+def query_forecasts(model, h, zero_pad, first=None, series=None, horizon_1=False, on_sphere=True):
     """(f, no_forecast): the query tokens in the layout of the forecast f of our forecaster. One pass
     of random forecast blocks (TimestralBackbone.tiled_queries) gives a query token to each patch
     after the first real patch. It forecasts the latent of its patch from the patches before its
@@ -585,10 +593,10 @@ def query_forecasts(model, h, zero_pad, first=None, series=None, horizon_1=False
     (tiled_queries). ``series`` (--covariates, C = 1): the M.Series of the rows. Each
     patch of a past covariate row has no forecast: the released rule, the score reads no forecast
     of a covariate. ``horizon_1``: blocks of 1 patch (model.tiled_queries), thus f at patch t forecasts the latent
-    of patch t + 1 from all the patches up to t."""
+    of patch t + 1 from all the patches up to t. ``on_sphere`` False: q before the sphere of the forecaster."""
     B, T, C, H = h.shape
     q, _, active = model.tiled_queries(h.transpose(1, 2).reshape(B * C, T, H), rows_of(zero_pad), first, series,
-                                       horizon_1)
+                                       horizon_1, on_sphere)
     f = torch.cat([q[:, 1:], q.new_zeros(B * C, 1, H)], dim=1)
     no_forecast = torch.cat([~active[:, 1:], active.new_ones(B * C, 1)], dim=1)
     if series is not None:

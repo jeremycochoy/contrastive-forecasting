@@ -113,6 +113,25 @@ def test_the_residual_does_not_change_with_the_scale_of_h():
     assert torch.equal(r_pad_long, r_pad) and float(r[~r_pad].pow(2).sum(-1).max()) <= 4 * h.shape[-1] + 1e-3
 
 
+def test_the_residual_before_the_sphere_reads_h_and_f_at_their_own_scale():
+    """3Clean (#528): r = h_{t+1} - f_t with h and f before the sphere. f before the sphere is the output of the RMSNorm
+    of the forecaster, and on the sphere it gives the forecast of the residual on the sphere. Thus this r changes with
+    the scale of h."""
+    args, model, x, ids = tiny(RUN3 + ["--residual-before-sphere", "true"])
+    model.eval()
+    with torch.no_grad():
+        xr = model.inputs(model.rev_norm(x), ids, ids, None, None, pad=model.rev_norm.pad_mask)
+        zero_pad = M.patch_padding(model.rev_norm.pad_mask, model.W)
+        _, h, _ = model(xr, zero_pad)
+        f_on, _ = train.query_forecasts(model, h, zero_pad, horizon_1=True)
+        f_pre, _ = train.query_forecasts(model, h, zero_pad, horizon_1=True, on_sphere=False)
+        r, r_pad = train.forecast_residual(model, h, zero_pad, zero_pad, before_sphere=True)
+        r_long, _ = train.forecast_residual(model, 2.5 * h, zero_pad, zero_pad, before_sphere=True)
+    torch.testing.assert_close(model.sphere(f_pre), f_on, rtol=1e-5, atol=1e-5)
+    torch.testing.assert_close(r, h[:, 1:] - f_pre[:, :-1])
+    assert not torch.allclose(r_long[~r_pad], r[~r_pad], rtol=1e-3)
+
+
 def terms_of_a_scaled_h(flags, scale):
     """The terms of one train.latent_objective of a tiny model, with the latents h of the model times ``scale``."""
     args, model, x, ids = tiny(flags)
