@@ -4,7 +4,7 @@ No run matches [S64]. The 5 runs train the model of [S64] (3 + 3 layers, width 6
 
 ![GM-MASE and GM-CRPS of the 5 runs and [S64] against the training step, at 3 contexts](plots/scores.png)
 
-Run 1 gives almost the same h to all the series at a patch. In run 2, h almost does not change from patch to patch in a series. Runs 3 and 3c spread h on both axes. In run 3b, the 3 cosines rise together toward 40k. No run holds the scale of h: it grows in runs 3 and 3b and falls toward 0 in run 3c.
+Run 1 gives almost the same h to all the series at a patch. In run 2, h almost does not change from patch to patch in a series. Runs 3 and 3c spread h on both axes. In run 3b, the 3 cosines rise together toward 40k. Runs 3, 3b and 3c do not hold the scale of h: it grows in runs 3 and 3b and falls toward 0 in run 3c.
 
 ![3 mean cosines of h, and its mean square per coordinate, against the training step](plots/latent_cosine.png)
 
