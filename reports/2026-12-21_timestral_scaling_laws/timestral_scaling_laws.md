@@ -15,7 +15,7 @@ runs have a joint law of the 2 plots too, but its largest gap is 8.4 %.
 
 The interactive page [`timestral_plots.html`](timestral_plots.html) holds all the plots. Download it and open it in a
 browser: it holds the data and Plotly. Hover a point to see the settings of its run. Hover a fit to see its rule. The
-scores were read on 2026-12-24 at 06:20 UTC.
+scores were read on 2026-12-24 at 23:57 UTC.
 
 ![GM-MASE and GM-CRPS against the compute C = 6 N D, with the law of each plot and the joint law of each loss](plots/score_vs_compute_loglog.png)
 
@@ -48,10 +48,10 @@ the weight of 17.0M is 0.33.
 
 ![The training loss of each run against the samples, colored by the best GM-MASE of the run](plots/train_loss_loglog.png)
 
-The training loss of the 26 contrastive runs and of the 44 L_align runs. The color gives the best GM-MASE of the run,
+The training loss of the 26 contrastive runs and of the 45 L_align runs. The color gives the best GM-MASE of the run,
 and a diamond marks the stop with that score. Black labels name the lowest curves of the runs with a best GM-MASE of
 0.84 or less. In each panel, they name the lowest curves at the end. In the L_align panel, they also name the 3 lowest
-early dips and the 9 + 9 run.
+early dips and the 2 runs of 9 + 9 layers.
 
 ## Samples for a bigger model
 
@@ -86,10 +86,10 @@ a comparison.
 | 512 | 6+6 | 46.0M | 22.5M | 88k | 110M | 428k |
 | 512 | 8+8 | 60.9M | 22.8M | 89k | 145M | 567k |
 
-A run of 17.0M parameters started on 2026-12-23 at 00:26 UTC. It has width 256, 9+9 layers, batch 64, the latent
-sphere and L_rep 1. It uses muP from the 11.5M model. It has 130k D2Z steps, the choice of the user. The trainer
-stopped at its 80k save because the credit did not cover the rest. It continued from that save at 14:03 UTC, after the
-user added credit.
+A run of 17.0M parameters started on 2026-12-23 at 00:26 UTC. It has width 256, 9+9 layers, batch 64, the latent sphere
+and L_rep 1. It uses muP from the 11.5M model: the width rules, and each residual branch times 6/9. Its learning rate
+has no depth factor. It has 130k D2Z steps, the choice of the user. The trainer stopped at its 80k save because the
+credit did not cover the rest. It continued from that save at 14:03 UTC, after the user added credit.
 
 At 130k, the run scores 0.7959 in GM-MASE and 0.5426 in GM-CRPS. For this run, the joint law of L_align gives 0.7635 and
 0.5298. Thus the run ends 4.2 % above the law in GM-MASE, and 2.4 % above it in GM-CRPS.
@@ -112,6 +112,10 @@ have 6+6 layers, 80k steps and no muP, and they read a local copy of the data. T
 Hugging Face Hub. At 80k, the 2 seeds of 11.5M differ by 0.024 in GM-MASE and by 0.017 in GM-CRPS. Compare the ends
 of the runs: the 17.0M run at 130k, the 11.5M runs at 80k. The 17.0M run is between the 2 seeds in GM-CRPS, and 0.0003
 above seed 2 in GM-MASE. The 2 runs of 46.0M score better than the 17.0M run: 0.7653 and 0.7661 in GM-MASE at 80k.
+
+A second run of 9+9 layers started on 2026-12-24 at 23:11 UTC. It has the same flags and a new code version. In this
+code, muP has the depth rule of Depth-muP. This rule multiplies each residual branch and the learning rate of its weight
+matrices by sqrt(6/9) = 0.82. It also streams its data from the Hugging Face Hub. It has no score yet.
 
 ## The runs of 46.0M parameters
 
@@ -174,8 +178,8 @@ plot, with D = samples, can be 0.671 to 0.699.
   20k, 0.7781 at 40k and 0.7695 at 80k steps. Thus the envelope of 11.5M also mixes in this setting.
 - In the size plot, the largest gap of the joint law of L_align is at the 6.5M column (4.0 %). In the compute plot,
   it is at the 60k stop of the 1.45M run (5.6 %).
-- The 2 runs of 46.0M have their 10k, 20k, 40k and 80k stops. The 17.0M run has its 10k, 20k, 40k, 80k and 130k
-  stops. Above 11.5M, no run has a 60k stop yet.
+- The 2 runs of 46.0M have their 10k, 20k, 40k and 80k stops. The first 17.0M run has its 10k, 20k, 40k, 80k and
+  130k stops. The second has no stop yet. Above 11.5M, no run has a 60k stop yet.
 - The contrastive run of 11.5M with tau 2.5 and the latent sphere has 3 seeds. Seed 1 reads a local copy of the
   data. Seeds 2 and 3 stream it from the Hugging Face Hub. At 10k, 20k, 40k and 80k, seed 1 has the lowest GM-MASE
   and the lowest GM-CRPS. At 80k, the 3 seeds score 0.7728, 0.8164 and 0.7832 in GM-MASE. In GM-CRPS, they score

@@ -51,6 +51,10 @@ ALIGN_NAMES = {
     'timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k':
         '8 + 8 layers, width 192, L_rep 1',
     'timestral_w8192_align_rep1c_synth': 'synthetic rows only, window 8,192',
+    'timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k':
+        'width 256, 9 + 9 layers, muP, branch x 6/9',
+    'timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k':
+        'width 256, 9 + 9 layers,\nDepth-muP',
 }
 EARLY_GROUP_NOTE = ('lowest early: window 32,768, patch 16, batch 64,\nforecast blocks up to 1,024 values',
                     (1.2e2, 0.555))
@@ -59,7 +63,9 @@ EARLY_POSITIONS = [(1.2e2, 0.535), (1.2e2, 0.51), (1.2e2, 0.487)]  # the lowest 
 LATE_POSITIONS = [(1.2e2, 0.405), (1.2e2, 0.425)]  # the lowest curve ends, the lowest first
 # L_align runs with a label at the end of the curve: run -> label position
 END_LABELS = {'timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k':
-              (1.5e6, 1.3)}
+              (1.5e6, 1.3),
+              'timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k':
+              (4e5, 1.15)}
 
 
 def plain_log_ticks(axis, values):
@@ -183,18 +189,22 @@ def draw_align(axis, colorbar_axis, runs, best_mase, best_samples):
 def align_labels(curves, best_mase):
     """The labels of the lowest L_align curves among the runs on the blue half: at their end (LATE_POSITIONS), in the
     early dip (EARLY_POSITIONS, the other runs), and the runs of END_LABELS at their end. Each label: (point of the
-    curve, text, label position, alignment)."""
+    curve, text, label position, alignment). A run of END_LABELS with no score yet has its label too."""
     good = [name for name in curves if best_mase.get(name, np.inf) <= RED_HALF]
     late = sorted(good, key=lambda name: curves[name][1][-1])[:len(LATE_POSITIONS)]
     dips = {name: marked_point(*curves[name], 'early') for name in good if name not in late and has_dip(curves[name])}
     early = sorted(sorted(dips, key=lambda name: dips[name][1])[:len(EARLY_POSITIONS)], key=lambda name: -dips[name][1])
-    end = {name: (curves[name][0][-1], curves[name][1][-1]) for name in good}
+    end = {name: (curves[name][0][-1], curves[name][1][-1]) for name in curves}
     placed = [(name, end[name], position, 'left') for name, position in zip(late, LATE_POSITIONS)]
     placed += [(name, dips[name], position, 'left') for name, position in zip(early, EARLY_POSITIONS)]
     placed += [(name, end[name], position, 'center') for name, position in END_LABELS.items()
-               if name in good and name not in late]
-    return [(point, f'{align_name(name)} (best GM-MASE {best_mase[name]:.3f})', position, alignment)
+               if name in curves and name not in late and best_mase.get(name, -np.inf) <= RED_HALF]
+    return [(point, f'{align_name(name)} ({score_text(best_mase, name)})', position, alignment)
             for name, point, position, alignment in placed]
+
+
+def score_text(best_mase, name):
+    return f'best GM-MASE {best_mase[name]:.3f}' if name in best_mase else 'no score yet'
 
 
 def has_dip(curve):

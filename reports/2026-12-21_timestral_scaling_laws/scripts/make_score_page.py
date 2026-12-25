@@ -2,6 +2,7 @@
 of its run and the scores of its stop. One self-contained file: Plotly inline, data inline."""
 import html
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -67,13 +68,33 @@ def block_text(args, label):
     return f"1 to {args['forecast_block']} patches (up to {args['forecast_block'] * patch:,} values)"
 
 
+def mup_text(args):
+    """The muP of a run: its base model, then the depth factor of each stack deeper than the base. mup_rule 'mup' is
+    Depth-muP; the code before mup_rule multiplies each residual branch by base / L."""
+    if args.get('completep'):
+        return f"CompleteP from width {args['mup_base_width']}, base depth {args['mup_base_layers']} layers"
+    if not args.get('mup'):
+        return 'no'
+    base = args['mup_base_layers']
+    text = f"width rules from width {args['mup_base_width']}, base depth {base} layers"
+    deeper = sorted({n for n in (args['encoder_layers'], args['forecaster_layers']) if n != base})
+    if not deeper:
+        return text + ': no depth factor'
+    if args.get('mup_rule') == 'mup':
+        factors = ', '.join(f'sqrt({base}/{n}) = {math.sqrt(base / n):.2f}' for n in deeper)
+        return text + f'; Depth-muP: each residual branch and its learning rate x {factors}'
+    factors = ', '.join(f'{base}/{n} = {base / n:.2f}' for n in deeper)
+    return text + f'; each residual branch x {factors}, no depth factor of the learning rate'
+
+
 def architecture_rows(args, setting, label):
     patch = args.get('patch') or 16
     return [('width (latent size)', f"{args['width']}"),
             ('heads', f"{args['heads']} (head size {args['width'] // args['heads']})"),
             ('encoder + forecaster layers', f"{args['encoder_layers']} + {args['forecaster_layers']}"),
             ('patch', f'{patch} values'), ('window', f"{args['window']:,} values ({args['window'] // patch} patches)"),
-            ('forecast blocks', block_text(args, label)), ('parameters', f"{setting['parameters']:,}")]
+            ('forecast blocks', block_text(args, label)), ('muP', mup_text(args)),
+            ('parameters', f"{setting['parameters']:,}")]
 
 
 def schedule_rows(args, name, last_step, labels):

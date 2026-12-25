@@ -25,13 +25,15 @@ LABELS = {  # run folder: its label. All: L_align with covariates, batch 64, win
     'timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k':
         'the width-256 run with the latent sphere and L_rep 1',
 }
+# Runs that train now: the loss plot draws them before their first score
+TRAINING = ['timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k']
 ALL_CONFIGS = '97'
 SCORE_LINE = re.compile(r'^(GM-MASE|GM-CRPS) \((\d+) configs\): ([\d.]+)$', re.M)
 FULL_WINDOW_FILE = re.compile(r'(?:r\d+_)?(\d+)k_ts_[0-9a-f]+\.txt')  # a file of a shorter context has _c<context>
 NAME_WORDS = [(r'd(\d+)h\d+', 'width {}'), (r'l(\d+)', '{0} + {0} layers'), (r'align', 'L_align'),
               (r'tau(\d)(\d)', 'contrastive loss, tau {}.{}'), (r'cw(\d+)', 'weight {}'), (r'matched', 'matched negatives'),
               (r'norep', 'no representation pair'), (r'rep1c', 'L_rep 1'), (r'rep0', 'no L_rep'),
-              (r'sphere', 'latent sphere'), (r'mupe', 'muP')]
+              (r'sphere', 'latent sphere'), (r'mupe', 'muP'), (r'depthmup', 'Depth-muP')]
 
 
 def stop_scores(folder):
@@ -46,10 +48,11 @@ def stop_scores(folder):
 
 
 def folder_names():
-    """The runs of LABELS, then the other run folders with a score at the full window that details.json does not have."""
+    """The runs of LABELS, then the other run folders that details.json does not have, with a score at the full
+    window or in TRAINING."""
     known = {Path(name).name for name in load_run_commands()} | set(LABELS)
     found = [p.name for p in sorted(RUN_ROOT.glob('timestral_*')) if p.is_dir() and p.name not in known
-             and stop_scores(p)]
+             and (p.name in TRAINING or stop_scores(p))]
     return list(LABELS) + found
 
 
