@@ -1,0 +1,4 @@
+2026-12-25T04:24:03Z go_bm: 2026-12-25T04:23:49Z RESUME START timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k on cf-513bm GPU 0 from the 35k save (code 756450d0, the same FLAGS, --resume): rate near step 300: 2.269 steps/s, 441 ms a step (steps 259 to 318 of the CSV, 26 s);rate from step 117 to step 600: 2.236 steps/s;GPU use from step 117 to step 600: mean 98.3 %, 213 of 216 samples at 90 % or more, lowest 88 %;peak GPU memory to step 318: 31654 of 32607 MiB; to step 718: 31654 MiB;data wait from the GPU use: about 2 % of the step time (100 % minus the mean GPU use 98.3 %)
+2026-12-25T04:24:08Z go_bm: watch_bm.sh, end_copy_bm130.sh, stop_watch_bm.sh and scores_gpu1_bk.sh '20 40' on cf-513bm (PID 17299) started
+2026-12-25T04:25:08Z go_bm: end_copy_bk130.sh 264469: SIGTERM
+2026-12-25T04:25:08Z go_bm: end

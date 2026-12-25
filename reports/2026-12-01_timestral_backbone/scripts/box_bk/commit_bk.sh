@@ -17,7 +17,7 @@ cd "$R"
 paths=("$P/scripts/box_bk")
 [ -e "$P/results/$RUN" ] && paths+=("$P/results/$RUN")
 [ -e "$P/results/boxes_2026-12-24/box_record_cf-513bk.txt" ] && paths+=("$P/results/boxes_2026-12-24/box_record_cf-513bk.txt")
-[ -e "$P/results/boxes_2026-12-25/box_record_cf-513bl.txt" ] && paths+=("$P/results/boxes_2026-12-25/box_record_cf-513bl.txt")
+for b in bl bm; do [ -e "$P/results/boxes_2026-12-25/box_record_cf-513$b.txt" ] && paths+=("$P/results/boxes_2026-12-25/box_record_cf-513$b.txt"); done
 if grep -rlE 'hf_[A-Za-z0-9]{20,}' "${paths[@]}"; then echo "A TOKEN IN THE FILES: no commit"; exit 2; fi
 git add "${paths[@]}"
 git diff --cached --quiet && { echo "nothing to commit"; exit 0; }

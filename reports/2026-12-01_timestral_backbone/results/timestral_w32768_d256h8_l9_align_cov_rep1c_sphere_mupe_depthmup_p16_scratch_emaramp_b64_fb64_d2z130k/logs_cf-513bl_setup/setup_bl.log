@@ -1,0 +1,7 @@
+2026-12-25T00:53:45Z setup_bl: start
+2026-12-25T00:53:56Z setup_bl: gcc: 2026-12-25T00:53:56Z gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0
+2026-12-25T00:54:21Z setup_bl: pip rc 0, free disk after pip: 6G
+2026-12-25T00:54:25Z setup_bl: imports: 2.9.1+cu130 True 1.26.4 imports rc 0
+2026-12-25T00:54:27Z setup_bl: no Hugging Face token in a login shell, the HF cache or /workspace/cf513
+2026-12-25T00:54:27Z setup_bl: end
+2026-12-25T00:59:48Z setup_bl: the gift-eval source package (rsync of extra_box/gift-eval, the .pth file of setup_base_box.sh): test_kernels.py imports gift_eval
