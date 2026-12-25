@@ -82,3 +82,4 @@ The Orchestrator, 2026-12-24 23:5x UTC: continue to 80k with no change; at each 
   target N(0, 0.73/K)); FLAGS --teacher none --sigreg-h 0 --sigreg-t 1 --sigreg-batch 1 --sigreg-residual 1, new run3.env with the
   go commit. The 5k stop rule is dropped (only NaN/inf stops). New 5k check: the variance of each coordinate of r against 0.73.
   Keep cf-528b until 04:30 UTC. Still on hold until the go. The runner3/ scripts need the new commit and FLAGS at the go.
+- Correction of PR comment 8054374694 ("4 saves"): md5_record.tsv has 53 rows for 48 files: 5 more copies of 15k, 30k (2 times), 45k and the 50k optimizer file, each with the md5 of its first copy (0 files with 2 md5). s3_record.tsv has 49 rows for 48 files: the 80k head again ("already in S3"). The cause: `cut | grep -q` under pipefail in pull.sh can give a false "not recorded" or "not in S3". No file on elisa or in S3 changed.
