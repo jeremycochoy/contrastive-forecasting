@@ -113,7 +113,7 @@ def fig_losses(out):
         for name, b in data.items():
             ks = [k for k in sorted(b) if first <= k <= max(last, 40)]
             ax.plot(ks, [b[k][col] for k in ks], color=COLORS[name], linewidth=2, label=name)
-            if col == "l_align":   # the ends of the 2 lines sit apart here; in the SIGReg panel they meet: a legend there
+            if col == "l_align":   # the ends of the 2 lines sit apart here. In the SIGReg panel they meet: a legend there
                 ax.annotate(name, (ks[-1], b[ks[-1]][col]), xytext=(6, 0), textcoords="offset points", va="center",
                             fontsize=9, color=TEXT)
         if col == "sigreg_h":
