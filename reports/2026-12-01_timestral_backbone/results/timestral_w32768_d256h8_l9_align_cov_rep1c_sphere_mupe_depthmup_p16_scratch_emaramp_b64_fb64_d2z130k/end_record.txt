@@ -21,6 +21,9 @@ S3 (s3://model.artifacts/manual/cf_runs/cf-513/timestral_w32768_d256h8_l9_align_
     timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k: not in S3 by design, head files before the final (and head optimizer files): 7
     timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k: S3 objects with no box file: ['timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_0k.pth', 'ti
     timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k: COMPLETE
-The stops (stop_<k>k.md, scores.csv): 10k 20k 40k 80k 130k. The heads on cf-513bl (logs_cf-513bl_<k>k/),
-  the scores on cf-513bk (10k) and cf-513bm (20k and later).
+  The one problem of the cf-513bk check: the 35k optimizer file. The cf-513bm puller deleted it from S3 after the r2_40k save, by the
+  rule of the brief (in S3: the optimizer files of the stops and of the newest save). 35k is not a stop. The 35k backbone is in S3.
+The stops (stop_<k>k.md, scores.csv): 10k 20k 40k 80k 130k. The heads of 10k to 80k on cf-513bl
+  (logs_cf-513bl_<k>k/), the 130k head on cf-513bm GPU 0 (logs_cf-513bm_130k/). The scores on cf-513bk (10k) and on cf-513bm GPU 1 (20k to
+  130k). At 130k the 8,192 and 1,024 scores ran on cf-513bm GPU 0 (logs_cf-513bm_130k/stops_gpu0.log).
 The boxes: results/boxes_2026-12-24/box_record_cf-513bk.txt, results/boxes_2026-12-25/box_record_cf-513bl.txt and box_record_cf-513bm.txt.

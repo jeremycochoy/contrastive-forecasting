@@ -18,8 +18,11 @@ echo "S3 (s3://model.artifacts/manual/cf_runs/cf-513/$RUN/): $(grep -c '/ckpt/' 
 for f in s3_complete_check_cf-513bk.txt s3_complete_check_cf-513bm.txt; do
   [ -e "$L/$f" ] && { echo "  $f:"; grep -v -E "^$" "$L/$f" | sed 's/^/    /' | cut -c1-250; }
 done
-echo "The stops (stop_<k>k.md, scores.csv): $(cut -d, -f2 "$D/scores.csv" | tail -n +2 | sort -n -u | sed 's/$/k/' | paste -sd' '). The heads on cf-513bl (logs_cf-513bl_<k>k/),"
-echo "  the scores on cf-513bk (10k) and cf-513bm (20k and later)."
+echo "  The one problem of the cf-513bk check: the 35k optimizer file. The cf-513bm puller deleted it from S3 after the r2_40k save, by the"
+echo "  rule of the brief (in S3: the optimizer files of the stops and of the newest save). 35k is not a stop. The 35k backbone is in S3."
+echo "The stops (stop_<k>k.md, scores.csv): $(cut -d, -f2 "$D/scores.csv" | tail -n +2 | sort -n -u | sed 's/$/k/' | paste -sd' '). The heads of 10k to 80k on cf-513bl"
+echo "  (logs_cf-513bl_<k>k/), the 130k head on cf-513bm GPU 0 (logs_cf-513bm_130k/). The scores on cf-513bk (10k) and on cf-513bm GPU 1 (20k to"
+echo "  130k). At 130k the 8,192 and 1,024 scores ran on cf-513bm GPU 0 (logs_cf-513bm_130k/stops_gpu0.log)."
 echo "The boxes: results/boxes_2026-12-24/box_record_cf-513bk.txt, results/boxes_2026-12-25/box_record_cf-513bl.txt and box_record_cf-513bm.txt."
 } > "$D/end_record.txt"
 echo "$D/end_record.txt: $(wc -l < "$D/end_record.txt") lines"

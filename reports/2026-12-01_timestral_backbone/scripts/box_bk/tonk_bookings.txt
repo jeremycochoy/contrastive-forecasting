@@ -24,3 +24,4 @@ elisa GPU 1: did:key:z6MkFo8UKeF8rbxALJwoea1JCD3q49DdrnYCHue71v2BFatL (6,000 MiB
 2026-12-25T19:58:51Z Tonk: cf-513bm GPU 0 booked again: did:key:z6Mk3XGJm6G2mh9hn2nh8ALSfPnTdLUfxUgf94YiWB6vWZoe (the 8,192 and 1,024 scores of 130k, scores_gpu0_130k.sh PID 125557, the order of the orchestrator of about 19:58 UTC); the GPU 1 booking: ends about 20:45 UTC
 2026-12-25T20:15:09Z Tonk: cf-513bm GPU 0 booking did:key:z6Mk3XGJ... retracted (the 8,192 and 1,024 scores of 130k ended ok at 20:14:14)
 2026-12-25T20:44:53Z Tonk: cf-513bm GPU 1 booking did:key:z6Mk59ns... retracted (the 32,768 score of 130k ended ok, STOP COMPLETE 130k at 20:44:15)
+2026-12-25T20:47:26Z Tonk: the cf-513bm machine did:key:z6MkGfGSUy9ucFMJXNdTaVYrfLEtm4tQqinRFrCzKFPXannD retracted (no job: the trainer, the 130k head and the 130k scores are done, all files in S3 and on elisa); no booking of cf-513bm is left

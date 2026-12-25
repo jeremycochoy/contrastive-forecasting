@@ -29,3 +29,5 @@
 2026-12-25T18:53:16Z runner: the 2 backbone copies of elisa_scores/checkpoints deleted (S3 holds them); scores_gpu1_bk.sh 130 started on cf-513bm GPU 1 (the first plan)
 2026-12-25T18:54:15Z runner: release2_bm.sh started (waits for STOP COMPLETE 130k on cf-513bm)
 2026-12-25T19:55:49Z HANDLED 47 (HEAD END 130k sent to the orchestrator with credit 111.95)
+2026-12-25T20:47:11Z the end: touch STOP_WATCH (stop_watch_bm.sh, credit_watch_bk.sh) and the stop file of the cf-513bm puller (PID 3334938)
+2026-12-25T20:48:37Z the end: killed by PID the watchers credit_watch_bk.sh (449996) and stop_watch_bm.sh (3347421) in their sleep, and their sleep children (2724676, 2736496); STOP_WATCH was set at 20:47
