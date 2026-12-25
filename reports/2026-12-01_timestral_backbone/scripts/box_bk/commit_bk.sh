@@ -12,10 +12,12 @@ RUN=timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_
 mkdir -p "$R/$P/scripts/box_bk/box"
 cp -p "$W"/*.sh "$W"/*.py "$W"/tonk_bookings.txt "$R/$P/scripts/box_bk/"
 cp -p "$W"/box/*.sh "$R/$P/scripts/box_bk/box/"
+mkdir -p "$R/$P/scripts/box_bk/box_bl" && cp -p "$CF/box_train_bl/$RUN"/{heads_bl.sh,run.env} "$R/$P/scripts/box_bk/box_bl/"
 cd "$R"
 paths=("$P/scripts/box_bk")
 [ -e "$P/results/$RUN" ] && paths+=("$P/results/$RUN")
 [ -e "$P/results/boxes_2026-12-24/box_record_cf-513bk.txt" ] && paths+=("$P/results/boxes_2026-12-24/box_record_cf-513bk.txt")
+[ -e "$P/results/boxes_2026-12-25/box_record_cf-513bl.txt" ] && paths+=("$P/results/boxes_2026-12-25/box_record_cf-513bl.txt")
 if grep -rlE 'hf_[A-Za-z0-9]{20,}' "${paths[@]}"; then echo "A TOKEN IN THE FILES: no commit"; exit 2; fi
 git add "${paths[@]}"
 git diff --cached --quiet && { echo "nothing to commit"; exit 0; }

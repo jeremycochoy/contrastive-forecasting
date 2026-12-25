@@ -14,3 +14,7 @@ cf-513bk (vast 67822973, offer 65422174, machine 154241, 2 x RTX 5090, 32,607 Mi
   23:19      start_bk.sh stopped on one failed SSH call (its kill -0 test of the trainer PID). The trainer ran on. start_rest_bk.sh did the
              rest: the first steps, the 1k check, the muP record of the first save. 23:21 stops_gpu1_bk.sh on GPU 1 (heads and scores of
              10k, 20k, 40k), watch_bk.sh (the stop rule), end_copy_bk130.sh, stop_watch_bk.sh (the events, the disk, the credit).
+  00:29-00:51 (12-25)  the 10k head on GPU 1 (the Hub stream): no step in its first 11 min, then 0.46 steps/s. The trainer fell to 1.43
+             steps/s (data wait 36 %, the window 00:40-00:50) from 2.23 (data wait 5 %, 23:58-00:08). The order of the orchestrator
+             (about 00:50): the head stopped by PID at 00:51, the heads on the new box cf-513bl, the 3 scores of each stop on GPU 1 of
+             cf-513bk (scores_gpu1_bk.sh from 00:58, local GIFT-Eval data). The trainer is back at 2.18 steps/s.

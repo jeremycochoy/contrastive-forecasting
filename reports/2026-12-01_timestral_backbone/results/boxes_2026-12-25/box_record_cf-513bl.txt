@@ -1,0 +1,13 @@
+cf#513, 2026-12-25 (UTC): the head box of [L9-Fixed], run by the runner of cf-513bk (scripts/box_bk/: first_steps_bl.sh, setup_bl.sh,
+gpu_tests_bl.sh, relay_bl.sh, box_bl/heads_bl.sh).
+
+cf-513bl (vast 67838566, machine 148215, 1 x RTX 5090, 32,607 MiB, driver 595.91.07, Maryland, 0.868 USD/h, download free, 12 CPUs,
+  62 GB RAM, disk 19 GB with about 6 GB free)
+  00:45      the orchestrator rented it (orchestrator/logs/rent_cf-513bl.log): the 10k head beside the trainer on cf-513bk gave the
+             trainer a data wait of 36 % (1.43 vs 2.23 steps/s) and ran at 0.46 steps/s (one Hub link of about 60 MB/s for both).
+  00:53      first_steps_bl.sh: the agent token file (token 1, not the token of the trainer), md5 = elisa; the Hub gate 494.1 MB/s (PASS).
+  00:53-00:54  setup_bl.sh: gcc, the pinned packages of setup_base_box.sh (no GIFT-Eval data), the imports. code_756450d0 MATCH.
+  00:54-00:57  the GPU tests, try 1: test_kernels.py could not import gift_eval (rc 2); the 4 other files passed. 01:00 the gift-eval
+             source package (as setup_base_box.sh); 01:00-01:05 the GPU tests again: 210 passed, each pytest exit code 0.
+             test_mup.py leaves about 4.8 GB in /tmp/pytest-of-root: deleted before the head.
+  01:05      the 10k head (heads_bl.sh; the backbone from S3, ETag checked): 1.71 steps/s, 29,100 MiB, the link 183 MB/s.
