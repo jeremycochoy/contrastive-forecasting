@@ -295,6 +295,10 @@ def parse_args(argv=None):
     if a.window % a.patch or a.window < 2 * a.patch:
         p.error(f"--window: a multiple of {a.patch} values (--patch), with 2 patches or more")
     ema_flags = [f"--{k.replace('_', '-')}" for k in ("ema_tau", "ema_schedule") if getattr(a, k) is not None]
+    if a.residual_before_sphere == "true" and not a.sigreg_residual:
+        p.error("--residual-before-sphere true needs --sigreg-residual above 0")
+    if a.residual_before_sphere == "true" and a.residual_variance is None:
+        p.error("--residual-before-sphere true needs --residual-variance: the default c is that of r on the sphere")
     for preset in (ARCHS[a.arch], LOSSES[a.loss], MIXES[a.mix], DEFAULTS, {f"mup_{k}": v for k, v in MUP.items()},
                    dict(horizons=HORIZONS, forecast_block=max(1, a.window // a.patch // FORECAST_PART))):
         for k, v in preset.items():

@@ -117,7 +117,7 @@ def test_the_residual_before_the_sphere_reads_h_and_f_at_their_own_scale():
     """3Clean (#528): r = h_{t+1} - f_t with h and f before the sphere. f before the sphere is the output of the RMSNorm
     of the forecaster, and on the sphere it gives the forecast of the residual on the sphere. Thus this r changes with
     the scale of h."""
-    args, model, x, ids = tiny(RUN3 + ["--residual-before-sphere", "true"])
+    args, model, x, ids = tiny(RUN3 + ["--residual-before-sphere", "true", "--residual-variance", "0.95"])
     model.eval()
     with torch.no_grad():
         xr = model.inputs(model.rev_norm(x), ids, ids, None, None, pad=model.rev_norm.pad_mask)
@@ -130,6 +130,18 @@ def test_the_residual_before_the_sphere_reads_h_and_f_at_their_own_scale():
     torch.testing.assert_close(model.sphere(f_pre), f_on, rtol=1e-5, atol=1e-5)
     torch.testing.assert_close(r, h[:, 1:] - f_pre[:, :-1])
     assert not torch.allclose(r_long[~r_pad], r[~r_pad], rtol=1e-3)
+
+
+def test_the_residual_before_the_sphere_in_the_loss_gives_its_gradient_to_the_encoder_only():
+    """3Clean (#528) through train.latent_objective: the flag changes the residual term, and the term gives no gradient
+    to the forecaster."""
+    _, _, on_sphere, _ = step(RUN3 + ["--residual-variance", "0.95"])
+    _, _, terms, grads = step(RUN3 + ["--residual-before-sphere", "true", "--residual-variance", "0.95"])
+    assert not torch.equal(terms["sigreg_residual"], on_sphere["sigreg_residual"])
+    forecaster = [n for n in grads if n.startswith(FORECASTER)]
+    encoder = [n for n in grads if n.startswith(("encoder.", "transformer.encoder_layers."))]
+    assert forecaster and all(grads[n] is None or float(grads[n].abs().max()) == 0.0 for n in forecaster)
+    assert any(grads[n] is not None and float(grads[n].abs().max()) > 0 for n in encoder)
 
 
 def terms_of_a_scaled_h(flags, scale):
@@ -197,7 +209,10 @@ def test_the_residual_term_gives_its_gradient_to_the_encoder_only():
 
 @pytest.mark.parametrize("flags", [["--sigreg-residual", "1"], ["--query-tokens", "--residual-variance", "0"],
                                    ["--query-tokens", "--sigreg-residual", "1", "--latent-sphere", "false"],
-                                   ["--query-tokens", "--sigreg-h-sphere", "true", "--latent-sphere", "false"]])
+                                   ["--query-tokens", "--sigreg-h-sphere", "true", "--latent-sphere", "false"],
+                                   ["--query-tokens", "--residual-before-sphere", "true", "--residual-variance",
+                                    "0.95"],
+                                   ["--query-tokens", "--sigreg-residual", "1", "--residual-before-sphere", "true"]])
 def test_the_flags_refuse_no_query_tokens_a_variance_of_0_and_no_sphere(flags):
     with pytest.raises(SystemExit):
         train.parse_args(["--arch", "timestral", "--rep-weight", "0", "--device", "cpu"] + flags)
