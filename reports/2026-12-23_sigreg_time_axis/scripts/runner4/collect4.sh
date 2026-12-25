@@ -61,23 +61,37 @@ done
 cp -p "$D/run.env" "$OUT/run$S.env"; cp -p "$D/score.env" "$OUT/score$S.env"
 cp -p "$D"/logs/*.log "$D"/logs/*.tsv "$D"/logs/*.csv "$D"/logs/*.txt "$D"/logs/trainer.* "$D"/logs/run.end "$OUT/logs$S/" 2> /dev/null || true
 for f in md5_record.tsv s3_record.tsv md5_check.txt no_load.txt; do [ -e "$D/$f" ] && cp -p "$D/$f" "$OUT/${f%.*}$S.${f##*.}"; done
-for f in "$W"/logs/*; do
-  [ -f "$f" ] || continue
-  case $(basename "$f") in
-    watch4.state|rent_cf-528e.log) continue ;;
-    *lrep*|*mup*|s3_*wrong*) continue ;;   # the records of the cf#513 runs: the orchestrator of cf#513
-    *cf-528f*) continue ;;                 # cf-528f: the box of the 7 cf#513 heads
-    *cf-528g*) [ "$TAG" = 3clean ] || continue ;;   # cf-528g: the box of 3Clean
-  esac
-  cp -p "$f" "$OUT/logs_elisa$S/"
-done
-# logs_box: the logs of cf-528e outside the run folders (fetch_box_logs4.sh: the copy, the copy check, the GPU tests, the queue)
-for f in "$W"/logs/box/logs/*.log "$W"/logs/box/md5_check_box_logs.txt; do [ -f "$f" ] && cp -p "$f" "$OUT/logs_box$S/"; done
-mkdir -p "$OUT/logs_box$S/runner4"; for f in "$W"/logs/box/runner4/*; do [ -f "$f" ] && cp -p "$f" "$OUT/logs_box$S/runner4/"; done
+if [ "$TAG" = 3sphere ]; then
+  for f in "$W"/logs/*; do
+    [ -f "$f" ] || continue
+    case $(basename "$f") in
+      watch4.state|rent_cf-528e.log) continue ;;
+      *lrep*|*mup*|s3_*wrong*) continue ;;   # the records of the cf#513 runs: the orchestrator of cf#513
+      *cf-528f*|*cf-528g*|*3clean*) continue ;;   # cf-528f: the 7 cf#513 heads; cf-528g and the 3Clean setups: not 3Sphere
+    esac
+    cp -p "$f" "$OUT/logs_elisa$S/"
+  done
+  # logs_box: the logs of cf-528e outside the run folders (fetch_box_logs4.sh: the copy, the copy check, the GPU tests, the queue)
+  for f in "$W"/logs/box/logs/*.log "$W"/logs/box/md5_check_box_logs.txt; do [ -f "$f" ] && cp -p "$f" "$OUT/logs_box$S/"; done
+  mkdir -p "$OUT/logs_box$S/runner4"; for f in "$W"/logs/box/runner4/*; do [ -f "$f" ] && cp -p "$f" "$OUT/logs_box$S/runner4/"; done
+else
+  # 3clean: only the records of the 3Clean that runs (0ba21599 on cf-528g); the setups of 79a3b5cc, cdbf3977 and 6ca9d28a never ran
+  for f in box_first_look_cf-528g.txt rent_cf-528g.log tonk_machine_cf-528g.txt tonk_gpu_cf-528g_0.txt tonk_gpu_cf-528g_1.txt \
+           events_elisa.log events_elisa_3clean.log; do
+    [ -f "$W/logs/$f" ] && cp -p "$W/logs/$f" "$OUT/logs_elisa/"
+  done
+  for f in setup_box4.log seed_gift_eval.log setup_base_box.log make_run4_3clean_0ba21599.log args_check_3clean_0ba21599.txt \
+           start4g.log start_checks.txt pull_3clean.log check_local_copy.log destroy_cf-528g.log; do
+    [ -f "$W/logs/cf-528g/$f" ] && cp -p "$W/logs/cf-528g/$f" "$OUT/logs_elisa/"
+  done
+  # logs_box: the logs of cf-528g outside the run folder (fetch_box_logs4.sh with FETCH_D=logs/cf-528g/box)
+  for f in "$W"/logs/cf-528g/box/logs/*.log "$W"/logs/cf-528g/box/md5_check_box_logs.txt; do [ -f "$f" ] && cp -p "$f" "$OUT/logs_box/"; done
+  mkdir -p "$OUT/logs_box/runner4"; for f in "$W"/logs/cf-528g/box/runner4/*; do [ -f "$f" ] && cp -p "$f" "$OUT/logs_box/runner4/"; done
+fi
 [ "$TAG" = 3sphere ] && [ -e "$W/logs/resume_check.txt" ] && cp -p "$W/logs/resume_check.txt" "$OUT/resume_check_3sphere.txt"
 for f in offers4.py rent4.sh setup_box4.sh copy_gift_anon.sh copy_gift_part.sh make_run4.sh args_check4.py mup_check.py gpu_tests4.sh \
          jobs4.py jobs4.json start4.sh start4_late.sh pull4.sh s3_put.py audit_s3.py check_resume.py watch4.sh wait4.sh collect4.sh \
-         fetch_box_logs4.sh \
+         fetch_box_logs4.sh start4f.sh start4g.sh jobs4f.json jobs4g.json jobs4_v1.py \
          RUNNER_NOTES.md; do
   [ -e "$W/$f" ] && cp -p "$W/$f" "$EXP/scripts/runner4/"
 done

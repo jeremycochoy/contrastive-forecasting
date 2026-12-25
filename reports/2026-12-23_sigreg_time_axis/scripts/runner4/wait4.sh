@@ -8,11 +8,11 @@ MAX=${1:-3300}; B=root@76.71.90.228; P=40325; W="$(cd "$(dirname "${BASH_SOURCE[
 O="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=20 -o BatchMode=yes -o LogLevel=ERROR"
 S=$W/logs/watch4.state; touch "$S"
 # the boxes (name:user@host:port): a box with no events.log yet gives no line
-BOXES=${BOXES:-"cf-528e:root@76.71.90.228:40325 cf-528f:root@82.141.118.45:17363 cf-528g:root@154.59.156.9:28988"}
+BOXES=${BOXES:-"cf-528g:root@154.59.156.9:28988"}   # cf-528e: destroyed 19:20 UTC; cf-528f: destroyed 21:43 UTC
 skip='\] (HEAD START|SCORE START) | EVENT COPY [^P]|^[^ ]+ COPY (checkpoints|heads)/'
 get() { awk -v k="$1" '$1 == k {print $2}' "$S"; }
 put() { grep -v -F "$1 " "$S" > "$S.tmp"; echo "$1 $2" >> "$S.tmp"; mv "$S.tmp" "$S"; }
-t0=$(date +%s); fail_since=""
+t0=$(date +%s); declare -A FAIL
 while :; do
   got=""
   for bx in $BOXES; do   # name:user@host:port; the state key of cf-528e stays "box"
@@ -22,10 +22,10 @@ while :; do
       n0=$(get "$key"); n0=${n0:-0}
       lines=$(sed '/^__END__$/d' <<< "$out"); n=$(grep -c . <<< "$lines")
       if [ "$n" -gt "$n0" ]; then new=$(tail -n +"$((n0 + 1))" <<< "$lines" | grep -v -E "$skip" | sed "s/^/[$nm] /"); put "$key" "$n"; [ -n "$new" ] && { echo "$new"; got=1; }; fi
-      [ "$nm" = cf-528e ] && fail_since=""
-    elif [ "$nm" = cf-528e ]; then
-      [ -z "$fail_since" ] && fail_since=$(date +%s)
-      [ $(( $(date +%s) - fail_since )) -ge 600 ] && { echo "$(date -u +%FT%TZ) BOX UNREACHABLE: cf-528e, no ssh answer since $(date -u -d @"$fail_since" +%H:%M) UTC"; got=1; }
+      FAIL[$nm]=""
+    else
+      [ -z "${FAIL[$nm]:-}" ] && FAIL[$nm]=$(date +%s)
+      [ $(( $(date +%s) - FAIL[$nm] )) -ge 600 ] && { echo "$(date -u +%FT%TZ) BOX UNREACHABLE: $nm, no ssh answer since $(date -u -d @"${FAIL[$nm]}" +%H:%M) UTC"; got=1; }
     fi
   done
   for f in "$W"/logs/events_elisa*.log; do

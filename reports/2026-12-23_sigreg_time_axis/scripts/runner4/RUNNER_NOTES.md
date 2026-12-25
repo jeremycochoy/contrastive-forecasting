@@ -149,3 +149,44 @@ PR comment drafts: /home/jupyter/cf_runs/cf-528/runner4_drafts/ (never in the re
   results_box/ of the run. start4f.sh: the GPU tests during the copy, the copy check, the RAM copy of the GIFT-Eval data, the
   folders, jobs4.py, the pullers.
 - 19:08:44 UTC: PULL END mup (cf-528e): 64 files, 0 mismatch; 38 .pth files on elisa, 38 in S3.
+- 19:10:43 to 19:12:43 UTC: the 3 lrep 10k scores (ts 0.9989 / 0.6885, ts_c8192 0.9814 / 0.6778, ts_c1024 1.0114 / 0.6924);
+  QUEUE END of cf-528e 19:12:43 UTC. PULL END: 3sphere 102 files, mup 64, lrep 95, each 0 mismatch; audit_s3.py: 20, 38, 40
+  .pth files, 0 problem; fetch_box_logs4.sh: 22 files, 0 mismatch.
+- 19:20:20 UTC: cf-528e destroyed by hand (`vastrun-destroy 67946192 cf-528e`): uptime 4 h 26 min, 13.36 USD, plus about 2.4
+  USD of download. Its Tonk entries retracted (the machine, 4 GPU bookings).
+- 19:2x UTC: commit a9e3397a (3Sphere: scores.csv +6 rows, the r4 losses, eval/60k and 80k, the head losses, the logs, the
+  runner scripts), pushed; only these paths (`git commit -- <paths>`: the worktree is shared with the orchestrator).
+- 3Clean: the go at 19:2x UTC with 6ca9d28a (SIGReg of f before the sphere: --sigreg-f-t 1 --sigreg-f-batch 1), then 19:2x UTC
+  0ba21599 (c = 0.73 in place of 0.95; the code outside reports/ = 6ca9d28a: the tree md5 b0c31720abd543c06440ab078279edd9 of
+  both). GPU tests of that tree on cf-528g GPUs 0 and 1: test_kernels 128, test_sigreg_residual 18, test_sigreg_f 9 passed.
+  Args check (logs/cf-528g/args_check_3clean_0ba21599.txt): PASS, only residual_before_sphere, residual_variance (0.72 ->
+  0.73), sigreg_f_t, sigreg_f_batch (0 -> 1) and run_name. The folders of 79a3b5cc, cdbf3977 and 6ca9d28a: box_run4_prep/,
+  never run. start4g.sh stopped by hand once (PID 2551214) for the new run name, then started again.
+- cf-528f GPU tests: GPU 1 failed at the start ("ABORT: no pytest": the 4 tests made the venv at the same time); run again at
+  19:25:42 UTC: 137 passed (the first log: gpu_tests_4f5f4dc7_gpu1_try1.txt on the box). gpu_tests4.sh now takes a lock (flock)
+  around the venv.
+- cf-528f (19:32 to 21:43 UTC): the copy 925 GB in 30 min; copy check PASS (6,370 of 6,370, about 1.5 min); test_kernels of
+  4f5f4dc7 137 passed on each GPU; /dev/shm GIFT-Eval md5 = cf-528e. 19:34:56 UTC the 4 first heads (mup 10k, lrep 20k, mup 20k,
+  lrep 40k: 7.0 steps/s lrep, 5.7 steps/s mup), then each head's 3 scores, then mup 40k, lrep 80k, mup 80k. RUN END lrep
+  21:21:59 UTC (9 of 9), mup 21:32:59 UTC (12 of 12); QUEUE END 21:32:59 UTC. ts (32,768), GM-MASE / GM-CRPS: lrep 20k 0.9344 /
+  0.6386, 40k 0.9042 / 0.6126, 80k 0.8896 / 0.6052; mup 10k 0.9441 / 0.6381, 20k 0.8776 / 0.6001, 40k 0.8617 / 0.5888, 80k
+  0.8637 / 0.5916 ([S64] 80k 0.8909 / 0.6024). All 24 score files in /home/jupyter/cf_runs/cf-513/<run>/results_box/.
+  PULL END (box_cf-528f/<run>): lrep 110 files, mup 142 files, 0 mismatch; audit_s3: 12 and 16 .pth files, 0 problem;
+  fetch_box_logs4.sh (logs/cf-528f/box): 20 files, 0 mismatch. 21:42:59 UTC: cf-528f destroyed by hand (`vastrun-destroy
+  67978581 cf-528f`): 2 h 45 min, 11.65 USD, plus about 2.4 USD of download. Tonk entries retracted.
+- cf-528g (3Clean): the copy 925 GB in 40 min (19:44:02 UTC); copy check PASS (1.3 min, 12 GB/s). 19:47:34 UTC TRAINER START (GPU
+  0, PID 15675). start4g.sh stopped at its CSV check by error (the header ends with \r\n: the last column did not match); the
+  CSV has sigreg_f_t and sigreg_f_batch, 747 finite rows at 19:50 UTC; the puller started by hand (19:50:15 UTC). 7.1 to 7.4
+  steps/s, GPU 0 at 72 to 93 %: the 2 more SIGReg terms of 3Clean (run 3b on an RTX 5090 of cf-528d: 12.1 steps/s). The 1k and
+  5k saves on elisa and in S3 at 20:02 UTC. Heads at once on GPU 1 (2 heads at a time: 3.4 steps/s each, the same total rate).
+  10k scores: ts 1.7570 / 1.1961, ts_c8192 1.6622 / 1.1360, ts_c1024 1.5702 / 1.0631.
+- 3Clean end: TRAINER END 22:55:15 UTC (80k, code 0; 80,000 CSV rows, 0 non-finite). Heads 10k to 80k and 15 of 15 scores; RUN
+  END and QUEUE END 23:48:50 UTC. ts (32,768), GM-MASE / GM-CRPS: 10k 1.7570 / 1.1961, 20k 1.7920 / 1.2045, 40k 1.7946 /
+  1.2923, 60k 1.7989 / 1.2392, 80k 1.7927 / 1.2181. PULL END: 212 files, 0 mismatch; audit_s3.py: 48 .pth files, 0 problem;
+  fetch_box_logs4.sh (logs/cf-528g/box): 18 files, 0 mismatch. The final pair also in cf-528/permanent/ (md5 = md5_record.tsv).
+  23:53:43 UTC: cf-528g destroyed by hand (`vastrun-destroy 67979214 cf-528g`): 4 h 51 min, 18.72 USD, plus about 2.5 USD of
+  download. Tonk entries retracted. No box and no Tonk entry of this runner remains. vastrun-balance: 76.31 USD at 23:54 UTC.
+- The cost of the 3 boxes: cf-528e 13.36 + cf-528f 11.65 + cf-528g 18.72 + the failed contract 0.05 = 43.78 USD (vastrun-status
+  "Spent"), plus about 7.3 USD for the 3 downloads of 924 GB.
+- The ste-lint gate of the report (rnd .vale/ste-lint.sh: the comments and docstrings of each Python file) passes on
+  scripts/runner4/*.py. Commit 15b32413 of the orchestrator removed 9 semicolons from 3 of them. The same fixes are in this folder.

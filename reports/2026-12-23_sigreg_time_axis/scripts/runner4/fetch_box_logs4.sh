@@ -6,7 +6,7 @@
 #   bash fetch_box_logs4.sh
 set -uo pipefail
 W="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-B=${BOX:-root@76.71.90.228}; P=${BOX_PORT:-40325}; D=$W/logs/box
+B=${BOX:-root@76.71.90.228}; P=${BOX_PORT:-40325}; D=${FETCH_D:-$W/logs/box}   # cf-528f, cf-528g: FETCH_D=logs/<box>/box (logs/box holds cf-528e)
 O="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=20 -o BatchMode=yes -o LogLevel=ERROR"
 mkdir -p "$D/logs" "$D/runner4"
 timeout 300 rsync -a -e "ssh -p $P $O" --include='*.log' --exclude='*' "$B:/workspace/logs/" "$D/logs/" < /dev/null || echo "rsync logs rc $?"

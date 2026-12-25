@@ -1,0 +1,51 @@
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3.1
+[notice] To update, run: python3 -m pip install --upgrade pip
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3.1
+[notice] To update, run: /workspace/hf_venv/bin/python3 -m pip install --upgrade pip
+2026-12-25T19:03:59Z copy: start: hf-xet 1.8.2,huggingface_hub 2.8.0 to /workspace/gift, revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874, no token
+2026-12-25T19:04:59Z copy: 27G in /workspace/gift, 450 MB/s in the last minute, 450 MB/s since the start
+2026-12-25T19:05:59Z copy: 53G in /workspace/gift, 478 MB/s in the last minute, 464 MB/s since the start
+2026-12-25T19:06:59Z copy: 82G in /workspace/gift, 538 MB/s in the last minute, 489 MB/s since the start
+2026-12-25T19:07:59Z copy: 112G in /workspace/gift, 539 MB/s in the last minute, 501 MB/s since the start
+2026-12-25T19:08:59Z copy: 140G in /workspace/gift, 515 MB/s in the last minute, 504 MB/s since the start
+2026-12-25T19:09:59Z copy: 167G in /workspace/gift, 485 MB/s in the last minute, 501 MB/s since the start
+2026-12-25T19:10:59Z copy: 192G in /workspace/gift, 441 MB/s in the last minute, 492 MB/s since the start
+2026-12-25T19:11:59Z copy: 219G in /workspace/gift, 494 MB/s in the last minute, 492 MB/s since the start
+2026-12-25T19:12:59Z copy: 247G in /workspace/gift, 501 MB/s in the last minute, 493 MB/s since the start
+2026-12-25T19:13:59Z copy: 270G in /workspace/gift, 446 MB/s in the last minute, 489 MB/s since the start
+2026-12-25T19:14:59Z copy: 291G in /workspace/gift, 380 MB/s in the last minute, 479 MB/s since the start
+2026-12-25T19:15:59Z copy: 314G in /workspace/gift, 418 MB/s in the last minute, 474 MB/s since the start
+2026-12-25T19:16:59Z copy: 338G in /workspace/gift, 426 MB/s in the last minute, 470 MB/s since the start
+2026-12-25T19:18:00Z copy: 359G in /workspace/gift, 377 MB/s in the last minute, 463 MB/s since the start
+2026-12-25T19:19:00Z copy: 379G in /workspace/gift, 360 MB/s in the last minute, 456 MB/s since the start
+2026-12-25T19:20:00Z copy: 399G in /workspace/gift, 358 MB/s in the last minute, 450 MB/s since the start
+2026-12-25T19:21:00Z copy: 421G in /workspace/gift, 403 MB/s in the last minute, 447 MB/s since the start
+2026-12-25T19:22:00Z copy: 447G in /workspace/gift, 469 MB/s in the last minute, 449 MB/s since the start
+2026-12-25T19:23:00Z copy: 470G in /workspace/gift, 414 MB/s in the last minute, 447 MB/s since the start
+2026-12-25T19:24:00Z copy: 491G in /workspace/gift, 390 MB/s in the last minute, 444 MB/s since the start
+2026-12-25T19:25:00Z copy: 515G in /workspace/gift, 418 MB/s in the last minute, 443 MB/s since the start
+2026-12-25T19:26:00Z copy: 533G in /workspace/gift, 341 MB/s in the last minute, 438 MB/s since the start
+2026-12-25T19:27:00Z copy: 547G in /workspace/gift, 236 MB/s in the last minute, 429 MB/s since the start
+2026-12-25T19:28:00Z copy: 569G in /workspace/gift, 401 MB/s in the last minute, 428 MB/s since the start
+2026-12-25T19:29:00Z copy: 591G in /workspace/gift, 405 MB/s in the last minute, 427 MB/s since the start
+2026-12-25T19:30:00Z copy: 615G in /workspace/gift, 431 MB/s in the last minute, 427 MB/s since the start
+2026-12-25T19:31:01Z copy: 638G in /workspace/gift, 432 MB/s in the last minute, 428 MB/s since the start
+2026-12-25T19:32:01Z copy: 663G in /workspace/gift, 430 MB/s in the last minute, 428 MB/s since the start
+2026-12-25T19:33:01Z copy: 690G in /workspace/gift, 486 MB/s in the last minute, 430 MB/s since the start
+2026-12-25T19:34:01Z copy: 717G in /workspace/gift, 483 MB/s in the last minute, 431 MB/s since the start
+2026-12-25T19:35:01Z copy: 739G in /workspace/gift, 384 MB/s in the last minute, 430 MB/s since the start
+2026-12-25T19:36:01Z copy: 757G in /workspace/gift, 358 MB/s in the last minute, 428 MB/s since the start
+2026-12-25T19:37:01Z copy: 771G in /workspace/gift, 260 MB/s in the last minute, 423 MB/s since the start
+2026-12-25T19:38:01Z copy: 787G in /workspace/gift, 285 MB/s in the last minute, 419 MB/s since the start
+2026-12-25T19:39:01Z copy: 804G in /workspace/gift, 307 MB/s in the last minute, 415 MB/s since the start
+2026-12-25T19:40:01Z copy: 820G in /workspace/gift, 297 MB/s in the last minute, 412 MB/s since the start
+2026-12-25T19:41:01Z copy: 839G in /workspace/gift, 333 MB/s in the last minute, 410 MB/s since the start
+2026-12-25T19:42:02Z copy: 849G in /workspace/gift, 195 MB/s in the last minute, 404 MB/s since the start
+2026-12-25T19:43:02Z copy: 856G in /workspace/gift, 128 MB/s in the last minute, 397 MB/s since the start
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[32m✓ Downloaded[0m
+  path: /workspace/gift
+2026-12-25T19:44:01Z copy: try 1: hf download rc 0
+2026-12-25T19:44:02Z copy: end: rc 0, 925 GB in 40 min, 390 MB/s in the mean

@@ -1,0 +1,7 @@
+2026-12-25T23:53:43Z
+cf-528g: the last score of 3Clean (15 of 15) on elisa; PULL END 212 files, 0 mismatch; audit_s3: 48 files, 0 problem; box logs 18 files, 0 mismatch
+Destroyed instance 67979214
+  Label:  cf-528g
+  GPU:    2× RTX PRO 6000 S
+  Uptime: 4h 51m
+  Spent:  $18.72

@@ -7,7 +7,10 @@
 set -uo pipefail
 V=/workspace/test_venv; C=${C:?}
 log() { echo "$(date -u +%FT%TZ) gpu_tests: $*"; }
+# cf-528f, 19:07 UTC: 4 tests at once made the venv at the same time, and one found no pip ("ABORT: no pytest"). A lock now.
+exec 9> /workspace/test_venv.lock; flock 9
 [ -x "$V/bin/pytest" ] || { python3 -m venv --system-site-packages "$V" && PIP_UPLOADED_PRIOR_TO=P7D "$V/bin/pip" install -q pytest==9.0.1 || { log "ABORT: no pytest"; exit 2; }; }
+flock -u 9
 log "pytest: $("$V/bin/pytest" --version 2>&1 | head -n 1); code $C; GPU (CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-unset}): $(nvidia-smi -i "${CUDA_VISIBLE_DEVICES:-0}" --query-gpu=name,memory.used --format=csv,noheader)"
 cd "$C" || exit 2
 for f in "$@"; do
