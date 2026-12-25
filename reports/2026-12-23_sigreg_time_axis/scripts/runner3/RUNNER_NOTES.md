@@ -35,3 +35,4 @@ Run: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigre
 - 07:18 UTC: QUEUE END, 15 of 15 scores. 07:24 PULL END; md5 check 213 files, 0 mismatch (after the removal of the stale
   logs/gpu0.job and gpu1.job, as in runs 1 and 2); md5_record.tsv and s3_record.tsv 48 rows for 48 files (the pull.sh fix works);
   audit_s3.py 48 files, 0 problem.
+- 07:28 UTC: cf-528b destroyed by hand (vastrun-destroy 67822681 cf-528b): uptime 8 h 46 min, 33.86 USD (runs 2 and 3; the first box 67821915: 5 min, 0.30 USD). Tonk entries retracted (machine cf-528b, the 2 bookings).
