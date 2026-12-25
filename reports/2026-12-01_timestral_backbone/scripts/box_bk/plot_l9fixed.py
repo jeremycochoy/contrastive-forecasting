@@ -24,7 +24,8 @@ COLORS = {"[L9-Fixed]": "#257de0", "[L9]": "#f47230", "[E+Lrep]": "#00b894"}
 TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
 CONTEXTS = {"ts": "context 32,768", "ts_c8192": "context 8,192", "ts_c1024": "context 1,024"}
 NOISE = {"gm_mase": 0.0186, "gm_crps": 0.0105}
-STOPS = (10, 20, 40)
+STOPS = (10, 20, 40, 80, 130)
+POS = {k: i for i, k in enumerate(STOPS)}   # the stops at even places on the x axis
 
 
 def scores(path, run):
@@ -58,17 +59,17 @@ def fig_scores(res, out):
             ref = [(k, float(data["[L9]"][(label, k)][col])) for k in STOPS if (label, k) in data["[L9]"]]
             if ref:
                 ks, vs = zip(*ref)
-                ax.fill_between(ks, [v - NOISE[col] for v in vs], [v + NOISE[col] for v in vs], color=COLORS["[L9]"], alpha=0.12,
-                                linewidth=0)
+                ax.fill_between([POS[k] for k in ks], [v - NOISE[col] for v in vs], [v + NOISE[col] for v in vs], color=COLORS["[L9]"],
+                                alpha=0.12, linewidth=0)
             for name, rows in data.items():
                 pts = [(k, float(rows[(label, k)][col])) for k in STOPS if (label, k) in rows]
                 if not pts:
                     continue
                 ks, vs = zip(*pts)
-                ax.plot(ks, vs, color=COLORS[name], linewidth=2, marker="o", markersize=6.5,
+                ax.plot([POS[k] for k in ks], vs, color=COLORS[name], linewidth=2, marker="o", markersize=6.5,
                         markeredgecolor="white", markeredgewidth=1.5, label=name, zorder=3)
                 if i == 0 and j == 0:
-                    ends.append([name, ks[-1], vs[-1]])
+                    ends.append([name, POS[ks[-1]], vs[-1]])
             if ends:   # the end labels of the first panel, 6 % of the axis height apart at least (points of 2 runs can meet). Only a
                 # line that reaches the last stop of the panel gets a label at its end: the legend names the other lines.
                 last = max(e[1] for e in ends)
@@ -81,17 +82,17 @@ def fig_scores(res, out):
                         b.append(a[2] + gap)
                 for e in ends:
                     y = e[3] if len(e) > 3 else e[2]
-                    ax.annotate(e[0], (e[1], e[2]), xytext=(e[1] + 1.2, y), textcoords="data", va="center", fontsize=9,
+                    ax.annotate(e[0], (e[1], e[2]), xytext=(e[1] + 0.12, y), textcoords="data", va="center", fontsize=9,
                                 color=TEXT)
-            ax.set_xticks(STOPS)
+            ax.set_xticks(range(len(STOPS)))
             ax.set_xticklabels([f"{k}k" for k in STOPS])
-            ax.set_xlim(7, 46)
+            ax.set_xlim(-0.3, len(STOPS) - 0.3)
             if i == 0:
                 ax.set_title(ctx, fontsize=10, color=TEXT)
             if j == 0:
                 ax.set_ylabel(f"{title} (lower is better)", fontsize=9, color=TEXT2)
             if i == 1:
-                ax.set_xlabel("training step (the stop)", fontsize=9, color=TEXT2)
+                ax.set_xlabel("the stop (training step, even places)", fontsize=9, color=TEXT2)
     handles, labels = axes[0][0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", ncol=3, frameon=False, fontsize=9, handlelength=2.5, bbox_to_anchor=(0.5, 0.955))
     fig.suptitle("[L9-Fixed] (Depth-muP) against [L9] and [E+Lrep]: GIFT-Eval, 97 configs. Band: [L9] ± the noise of the report",
