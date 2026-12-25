@@ -1,0 +1,91 @@
+#!/bin/bash
+# cf#528 run 3c (run_brief_r3c.md; pull.sh of run 3b and of runs 1 to 3, "The copies and the records"): the copies of the run folder of cf-528d to elisa, then to S3.
+# Each POLL seconds (300):
+#   1. rsync of each file of the run folder of the box but the .pth files, to $D (rsync writes a temporary name, then renames).
+#   2. Each .pth of checkpoints/ (each save and its optimizer file) and each head final and its optimizer file of
+#      heads/checkpoints/, 30 s or more after its last write: scp to <name>.tmp; the size and the md5 of the elisa file = those
+#      of the box file (md5sum on the box); then mv. md5_record.tsv: UTC time, the file, the size, the md5.
+#   3. Each file of 2. that loads (torch.load on the CPU) to s3://model.artifacts/manual/cf_runs/cf-528/<run>/ckpt/<name> from
+#      elisa (the box has no AWS credentials): s3_put.py (one PUT; the size and the ETag of the object = the size and the md5
+#      of elisa). s3_record.tsv. A file that does not load goes to no_load.txt, with an event.
+# The file $D/FINAL (the runner writes it after the end of the queue) gives one last pass, then the md5 check of each file of
+# $D against the box (md5_check.txt), then the end. CHECK_ONLY=1: the md5 check only. The lines "EVENT ..." also go to
+# logs/events_elisa.log of this folder.
+#   setsid -f nohup bash pull.sh >> logs/pull.log 2>&1 < /dev/null
+set -uo pipefail
+W="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+RUN=timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_sigreghsphere_b64_fb64_d2z80k
+B=root@91.226.144.238; P=40322; H=/workspace/cf528/$RUN; D=/home/jupyter/cf_runs/cf-528/$RUN
+PY=/home/jupyter/rnd/.venv/bin/python3; PREFIX=manual/cf_runs/cf-528/$RUN/ckpt
+POLL=${POLL:-300}
+O="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=20 -o BatchMode=yes -o LogLevel=ERROR -o ServerAliveInterval=30"
+xb() { timeout "${T:-120}" ssh -n $O -p "$P" "$B" "$@"; }
+log() { echo "$(date -u +%FT%TZ) pull: $*"; }
+ev() { echo "$(date -u +%FT%TZ) $*" >> "$W/logs/events_elisa.log"; log "EVENT $*"; }
+mkdir -p "$D" "$W/logs"
+touch "$D/md5_record.tsv" "$D/s3_record.tsv"
+# run 3: grep with no -q reads all its input. With -q and pipefail, an early match can give cut a SIGPIPE, thus a false
+# "not recorded" (run 2: 4 saves copied a second time, with the same md5).
+recorded() { cut -f2 "$D/md5_record.tsv" | grep -x -F -- "$1" > /dev/null; }
+in_s3() { cut -f2 "$D/s3_record.tsv" | grep -x -F -- "$PREFIX/$(basename "$1")" > /dev/null; }
+poll() {
+  local list f size mt now m e r
+  timeout 900 rsync -a --exclude='*.pth' --exclude='__pycache__' -e "ssh -p $P $O" "$B:$H/" "$D/" < /dev/null \
+    || log "rsync of the other files: rc $?"
+  list=$(T=300 xb "cd $H && now=\$(date +%s) && for f in checkpoints/*.pth heads/checkpoints/*_final.pth heads/checkpoints/*_final_optimizer.pth; do [ -e \"\$f\" ] && echo \"\$f \$(stat -c '%s %Y' \"\$f\") \$now\"; done; echo listed")
+  grep -q -x listed <<< "$list" || { log "no list of the .pth files of the box"; return 1; }
+  while read -r f size mt now; do
+    [ -n "$f" ] && [ "$f" != listed ] || continue
+    if ! recorded "$f"; then
+      [ $((now - mt)) -ge 30 ] || continue
+      m=$(T=300 xb "md5sum $H/$f" | cut -c1-32)
+      mkdir -p "$(dirname "$D/$f")"
+      timeout 600 scp -q -P "$P" $O "$B:$H/$f" "$D/$f.tmp" < /dev/null || { log "scp $f: rc $?"; rm -f "$D/$f.tmp"; continue; }
+      e=$(md5sum "$D/$f.tmp" | cut -c1-32)
+      if [ -n "$m" ] && [ "$m" = "$e" ] && [ "$(stat -c %s "$D/$f.tmp")" = "$size" ]; then
+        mv "$D/$f.tmp" "$D/$f"; printf '%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$f" "$size" "$m" >> "$D/md5_record.tsv"
+      else
+        log "$f: md5 of the box '$m', of elisa '$e' (size $size): no copy"; rm -f "$D/$f.tmp"; continue
+      fi
+    fi
+    in_s3 "$f" && continue
+    if ! OMP_NUM_THREADS=1 CUDA_VISIBLE_DEVICES= "$PY" -c "import sys, torch; torch.load(sys.argv[1], map_location='cpu', weights_only=False)" "$D/$f" > /dev/null 2>&1; then
+      grep -q -x -F -- "$f" "$D/no_load.txt" 2> /dev/null || { echo "$f" >> "$D/no_load.txt"; ev "COPY PROBLEM $f: the file does not load (torch.load): not in S3"; }
+      continue
+    fi
+    if r=$("$PY" "$W/s3_put.py" "$D/$f" "$PREFIX/$(basename "$f")" 2>&1); then
+      echo "$r" >> "$D/s3_record.tsv"; ev "COPY $f: elisa md5 = box md5 ($(grep -F -- "	$f	" "$D/md5_record.tsv" | tail -n 1 | cut -f4)); S3 size and ETag = elisa"
+    else
+      ev "COPY PROBLEM $f: S3: $(tail -n 1 <<< "$r" | cut -c1-300)"
+    fi
+  done <<< "$list"
+  log "poll: $(wc -l < "$D/md5_record.tsv") .pth files on elisa, $(wc -l < "$D/s3_record.tsv") in S3"
+}
+final_check() {  # the md5 of each file of $D (but the records of this script) against the same file of the box
+  local own='^\./(md5_record\.tsv|s3_record\.tsv|FINAL|md5_check\.txt|no_load\.txt)$' box ela bad
+  ela=$(cd "$D" && find . -type f ! -path '*/__pycache__/*' | grep -v -E "$own" | LC_ALL=C sort)
+  box=$(T=900 xb "cd $H && find . -type f ! -path '*/__pycache__/*' | LC_ALL=C sort | xargs -d '\n' md5sum")
+  {
+    echo "$(date -u +%FT%TZ) the md5 of each file of $D against the box ($H)"
+    bad=0
+    while read -r f; do
+      a=$(cd "$D" && md5sum "$f" | cut -c1-32); b=$(grep -F -- "  $f" <<< "$box" | awk -v f="$f" '$2 == f {print $1}')
+      if [ -n "$b" ] && [ "$a" = "$b" ]; then echo "ok $a $f"; else echo "MISMATCH elisa $a box ${b:-none} $f"; bad=$((bad + 1)); fi
+    done <<< "$ela"
+    echo "files on the box, not on elisa (by rule: the numbered saves of the heads):"
+    comm -13 <(sed 's#^\./##' <<< "$ela" | sort) <(awk '{print $2}' <<< "$box" | sed 's#^\./##' | sort) | sed 's/^/  /'
+    echo "$(grep -c . <<< "$ela") files on elisa, $bad mismatch"
+  } > "$D/md5_check.txt"
+  tail -n 1 "$D/md5_check.txt"
+}
+if [ "${CHECK_ONLY:-0}" = 1 ]; then final_check; exit 0; fi   # CHECK_ONLY=1: the md5 check only
+log "start: $H of cf-528d to $D, then the .pth files to s3://model.artifacts/$PREFIX/; a poll each $POLL s"
+while :; do
+  poll
+  if [ -e "$D/FINAL" ]; then
+    poll; poll
+    ev "PULL END: $(final_check); $(wc -l < "$D/md5_record.tsv") .pth files on elisa, $(wc -l < "$D/s3_record.tsv") in S3"
+    exit 0
+  fi
+  sleep "$POLL"
+done

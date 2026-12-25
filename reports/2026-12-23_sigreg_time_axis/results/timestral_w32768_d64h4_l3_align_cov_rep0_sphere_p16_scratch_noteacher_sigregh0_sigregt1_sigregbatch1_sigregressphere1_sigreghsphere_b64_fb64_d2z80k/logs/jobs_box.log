@@ -1,0 +1,64 @@
+2026-12-25T10:02:16Z jobs: start: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_sigreghsphere_b64_fb64_d2z80k, score code c9239c99, stops 10 20 40 60 80, labels ts ts_c8192 ts_c1024
+2026-12-25T10:02:16Z jobs: heartbeat: trainer step none (no rate); GPU index,use %,MiB: 0,0,678 1,95,25168; GPU 0: trainer - - 26989; GPU 1: hold - - 26927
+2026-12-25T10:12:16Z jobs: heartbeat: trainer step 7061 (12.02 steps/s); GPU index,use %,MiB: 0,97,6878 1,55,2062; GPU 0: trainer - - 26989; GPU 1: hold - - 27982
+2026-12-25T10:22:16Z jobs: heartbeat: trainer step 14260 (11.91 steps/s); GPU index,use %,MiB: 0,93,6878 1,92,24848; GPU 0: trainer - - 26989; GPU 1: hold - - 27982
+2026-12-25T10:32:16Z jobs: heartbeat: trainer step 21400 (11.84 steps/s); GPU index,use %,MiB: 0,97,6878 1,95,25168; GPU 0: trainer - - 26989; GPU 1: hold - - 27982
+2026-12-25T10:42:16Z jobs: heartbeat: trainer step 28600 (11.92 steps/s); GPU index,use %,MiB: 0,98,6878 1,92,25168; GPU 0: trainer - - 26989; GPU 1: hold - - 27982
+2026-12-25T10:52:16Z jobs: heartbeat: trainer step 35718 (12.00 steps/s); GPU index,use %,MiB: 0,96,6878 1,89,2062; GPU 0: trainer - - 26989; GPU 1: hold - - 27982
+2026-12-25T10:57:16Z jobs: EVENT HEAD START 10k on GPU 1: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_sigreghsphere_b64_fb64_d2z80k_10k.pth (follow_heads.sh, pid 36944)
+2026-12-25T11:02:17Z jobs: heartbeat: trainer step 42919 (11.97 steps/s); GPU index,use %,MiB: 0,95,6878 1,96,24848; GPU 0: trainer - - 26989; GPU 1: head 10 - 36944
+2026-12-25T11:12:17Z jobs: heartbeat: trainer step 50059 (11.93 steps/s); GPU index,use %,MiB: 0,96,6878 1,95,25168; GPU 0: trainer - - 26989; GPU 1: head 10 - 36944
+2026-12-25T11:22:17Z jobs: heartbeat: trainer step 57260 (11.89 steps/s); GPU index,use %,MiB: 0,92,6878 1,99,25168; GPU 0: trainer - - 26989; GPU 1: head 10 - 36944
+2026-12-25T11:31:17Z jobs: EVENT HEAD END 10k on GPU 1: [ 15000] loss=0.1912  lr=3.57e-08  7.59 steps/s  ETA 0.0h
+2026-12-25T11:31:17Z jobs: EVENT SCORE START 10k ts on GPU 1 (score_one.sh, pid 41898)
+2026-12-25T11:32:17Z jobs: heartbeat: trainer step 64400 (12.03 steps/s); GPU index,use %,MiB: 0,96,6878 1,92,2058; GPU 0: trainer - - 26989; GPU 1: score 10 ts 41898
+2026-12-25T11:37:17Z jobs: EVENT SCORE END 10k ts on GPU 1: GM-MASE (97 configs): 1.4787 GM-CRPS (97 configs): 1.0301
+2026-12-25T11:37:17Z jobs: EVENT HEAD START 20k on GPU 1: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_sigreghsphere_b64_fb64_d2z80k_20k.pth (follow_heads.sh, pid 43035)
+2026-12-25T11:42:17Z jobs: heartbeat: trainer step 71577 (11.75 steps/s); GPU index,use %,MiB: 0,96,6878 1,95,24848; GPU 0: trainer - - 26989; GPU 1: head 20 - 43035
+2026-12-25T11:52:17Z jobs: heartbeat: trainer step 78718 (11.92 steps/s); GPU index,use %,MiB: 0,95,6878 1,95,25168; GPU 0: trainer - - 26989; GPU 1: head 20 - 43035
+2026-12-25T12:02:17Z jobs: heartbeat: trainer step 80000 (11.99 steps/s); GPU index,use %,MiB: 0,4,978 1,94,25168; GPU 0: hold - - 28165; GPU 1: head 20 - 43035
+2026-12-25T12:11:18Z jobs: EVENT HEAD END 20k on GPU 1: [ 15000] loss=0.2062  lr=3.57e-08  7.61 steps/s  ETA 0.0h
+2026-12-25T12:11:18Z jobs: EVENT HEAD START 80k on GPU 1: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_sigreghsphere_b64_fb64_d2z80k_80k.pth (follow_heads.sh, pid 48762)
+2026-12-25T12:12:18Z jobs: EVENT SCORE START 20k ts on GPU 0 (score_one.sh, pid 49134)
+2026-12-25T12:12:18Z jobs: heartbeat: trainer step 80000 (11.99 steps/s); GPU index,use %,MiB: 0,0,1 1,96,24848; GPU 0: score 20 ts 49134; GPU 1: head 80 - 48762
+2026-12-25T12:18:18Z jobs: EVENT SCORE END 20k ts on GPU 0: GM-MASE (97 configs): 1.6535 GM-CRPS (97 configs): 1.1284
+2026-12-25T12:18:18Z jobs: EVENT HEAD START 40k on GPU 0: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_sigreghsphere_b64_fb64_d2z80k_40k.pth (follow_heads.sh, pid 49927)
+2026-12-25T12:22:18Z jobs: heartbeat: trainer step 80000 (11.99 steps/s); GPU index,use %,MiB: 0,91,24848 1,95,24848; GPU 0: head 40 - 49927; GPU 1: head 80 - 48762
+2026-12-25T12:32:18Z jobs: heartbeat: trainer step 80000 (11.99 steps/s); GPU index,use %,MiB: 0,96,25168 1,95,25168; GPU 0: head 40 - 49927; GPU 1: head 80 - 48762
+2026-12-25T12:42:18Z jobs: heartbeat: trainer step 80000 (11.99 steps/s); GPU index,use %,MiB: 0,95,25168 1,100,25168; GPU 0: head 40 - 49927; GPU 1: head 80 - 48762
+2026-12-25T12:45:18Z jobs: EVENT HEAD END 80k on GPU 1: [ 15000] loss=0.2058  lr=3.57e-08  7.59 steps/s  ETA 0.0h
+2026-12-25T12:45:18Z jobs: EVENT SCORE START 80k ts on GPU 1 (score_one.sh, pid 52041)
+2026-12-25T12:51:18Z jobs: EVENT SCORE END 80k ts on GPU 1: GM-MASE (97 configs): 1.5933 GM-CRPS (97 configs): 1.1025
+2026-12-25T12:51:18Z jobs: EVENT SCORE START 80k ts_c8192 on GPU 1 (score_one.sh, pid 52718)
+2026-12-25T12:52:18Z jobs: EVENT HEAD END 40k on GPU 0: [ 15000] loss=0.2052  lr=3.57e-08  7.64 steps/s  ETA 0.0h
+2026-12-25T12:52:18Z jobs: EVENT SCORE START 80k ts_c1024 on GPU 0 (score_one.sh, pid 52896)
+2026-12-25T12:52:18Z jobs: heartbeat: trainer step 80000 (11.99 steps/s); GPU index,use %,MiB: 0,0,1 1,12,978; GPU 0: score 80 ts_c1024 52896; GPU 1: score 80 ts_c8192 52718
+2026-12-25T12:54:18Z jobs: EVENT SCORE END 80k ts_c8192 on GPU 1: GM-MASE (97 configs): 1.5595 GM-CRPS (97 configs): 1.0731
+2026-12-25T12:54:18Z jobs: EVENT SCORE START 40k ts on GPU 1 (score_one.sh, pid 53490)
+2026-12-25T12:55:18Z jobs: EVENT SCORE END 80k ts_c1024 on GPU 0: GM-MASE (97 configs): 1.5301 GM-CRPS (97 configs): 1.0363
+2026-12-25T12:55:18Z jobs: EVENT HEAD START 60k on GPU 0: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_sigreghsphere_b64_fb64_d2z80k_60k.pth (follow_heads.sh, pid 53654)
+2026-12-25T13:00:18Z jobs: EVENT SCORE END 40k ts on GPU 1: GM-MASE (97 configs): 1.5625 GM-CRPS (97 configs): 1.0816
+2026-12-25T13:00:18Z jobs: EVENT SCORE START 10k ts_c8192 on GPU 1 (score_one.sh, pid 54297)
+2026-12-25T13:02:18Z jobs: heartbeat: trainer step 80000 (11.99 steps/s); GPU index,use %,MiB: 0,100,24848 1,0,978; GPU 0: head 60 - 53654; GPU 1: score 10 ts_c8192 54297
+2026-12-25T13:03:18Z jobs: EVENT SCORE END 10k ts_c8192 on GPU 1: GM-MASE (97 configs): 1.4479 GM-CRPS (97 configs): 1.0043
+2026-12-25T13:03:18Z jobs: EVENT SCORE START 10k ts_c1024 on GPU 1 (score_one.sh, pid 54818)
+2026-12-25T13:06:18Z jobs: EVENT SCORE END 10k ts_c1024 on GPU 1: GM-MASE (97 configs): 1.4761 GM-CRPS (97 configs): 1.0049
+2026-12-25T13:06:18Z jobs: EVENT SCORE START 20k ts_c8192 on GPU 1 (score_one.sh, pid 55224)
+2026-12-25T13:09:18Z jobs: EVENT SCORE END 20k ts_c8192 on GPU 1: GM-MASE (97 configs): 1.5776 GM-CRPS (97 configs): 1.0778
+2026-12-25T13:09:18Z jobs: EVENT SCORE START 20k ts_c1024 on GPU 1 (score_one.sh, pid 55701)
+2026-12-25T13:12:18Z jobs: EVENT SCORE END 20k ts_c1024 on GPU 1: GM-MASE (97 configs): 1.5349 GM-CRPS (97 configs): 1.0399
+2026-12-25T13:12:18Z jobs: EVENT SCORE START 40k ts_c8192 on GPU 1 (score_one.sh, pid 56107)
+2026-12-25T13:12:18Z jobs: heartbeat: trainer step 80000 (11.99 steps/s); GPU index,use %,MiB: 0,100,25168 1,0,1; GPU 0: head 60 - 53654; GPU 1: score 40 ts_c8192 56107
+2026-12-25T13:15:19Z jobs: EVENT SCORE END 40k ts_c8192 on GPU 1: GM-MASE (97 configs): 1.5289 GM-CRPS (97 configs): 1.0558
+2026-12-25T13:15:19Z jobs: EVENT SCORE START 40k ts_c1024 on GPU 1 (score_one.sh, pid 56614)
+2026-12-25T13:18:19Z jobs: EVENT SCORE END 40k ts_c1024 on GPU 1: GM-MASE (97 configs): 1.5358 GM-CRPS (97 configs): 1.0425
+2026-12-25T13:22:19Z jobs: heartbeat: trainer step 80000 (11.99 steps/s); GPU index,use %,MiB: 0,100,25168 1,0,1; GPU 0: head 60 - 53654; GPU 1: free
+2026-12-25T13:28:19Z jobs: EVENT HEAD END 60k on GPU 0: [ 15000] loss=0.2057  lr=3.57e-08  7.67 steps/s  ETA 0.0h
+2026-12-25T13:28:19Z jobs: EVENT SCORE START 60k ts on GPU 0 (score_one.sh, pid 57794)
+2026-12-25T13:28:19Z jobs: EVENT SCORE START 60k ts_c8192 on GPU 1 (score_one.sh, pid 57807)
+2026-12-25T13:31:19Z jobs: EVENT SCORE END 60k ts_c8192 on GPU 1: GM-MASE (97 configs): 1.4848 GM-CRPS (97 configs): 1.0354
+2026-12-25T13:31:19Z jobs: EVENT SCORE START 60k ts_c1024 on GPU 1 (score_one.sh, pid 58389)
+2026-12-25T13:32:19Z jobs: heartbeat: trainer step 80000 (11.99 steps/s); GPU index,use %,MiB: 0,89,2062 1,0,732; GPU 0: score 60 ts 57794; GPU 1: score 60 ts_c1024 58389
+2026-12-25T13:34:19Z jobs: EVENT SCORE END 60k ts on GPU 0: GM-MASE (97 configs): 1.5256 GM-CRPS (97 configs): 1.0653
+2026-12-25T13:34:19Z jobs: EVENT SCORE END 60k ts_c1024 on GPU 1: GM-MASE (97 configs): 1.4931 GM-CRPS (97 configs): 1.0172
+2026-12-25T13:34:19Z jobs: EVENT QUEUE END: no job runs and no job can start. Heads done: 10k.done 20k.done 40k.done 60k.done 80k.done; scores ok: 15 of 15

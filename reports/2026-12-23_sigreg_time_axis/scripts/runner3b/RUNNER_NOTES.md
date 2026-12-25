@@ -91,3 +91,6 @@ PR comment drafts: /home/jupyter/cf_runs/cf-528/runner3b_drafts/ (never in the r
 - 11:55:20 UTC: leftover3b.sh (runner3c) starts the 6 scores on GPU 0: SCORE START 10k ts_c8192 (the lines in logs/events.log).
 - 12:12:09 UTC: the last of the 6 scores (40k ts_c1024). 12:12:52 UTC: QUEUE END (heads 10k, 20k, 40k; 9 scores ok). 12:16 UTC:
   the file FINAL for pull.sh.
+- 12:20:01 UTC: PULL END: 143 files, 2 mismatch: the stale elisa copies logs/gpu0.job and gpu1.job (as in runs 1 to 3), removed;
+  CHECK_ONLY=1 pull.sh: 141 files, 0 mismatch. audit_s3.py: 30 files, 0 problem. 12:2x UTC: collect.sh, commit c78ad675.
+- 13:39 UTC: cf-528d destroyed by hand after run 3c (runner3c/RUNNER_NOTES.md): 5 h 24 min, 10.59 USD for runs 3b and 3c.
