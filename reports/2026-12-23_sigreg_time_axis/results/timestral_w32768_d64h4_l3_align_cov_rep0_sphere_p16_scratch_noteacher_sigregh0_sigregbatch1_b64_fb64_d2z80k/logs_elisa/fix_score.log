@@ -1,0 +1,7 @@
+2026-12-25T00:43:14Z fix_score.sh: score.py --backbone /workspace/cf528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k_10k.pth --head /workspace/cf528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k/heads/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k_10k_resblock_final.pth --decode timestral --resume (GPU 1)
+2026-12-25T00:43:18Z fix_score.sh: score.py exit code 0
+2026-12-25T00:43:18Z SCORE END 10k ts on GPU 1 (fix_score.sh: score.py --resume after the fix of the code copy): GM-MASE (97 configs): 1.6173 GM-CRPS (97 configs): 1.1332
+medium (21 configs): GM-MASE 1.5866, GM-CRPS 1.0171
+long (21 configs): GM-MASE 1.5395, GM-CRPS 0.9319
+97 configurations in 1 s
+2026-12-25T00:43:18Z fix_score.sh: score.py exit code 0

@@ -1,0 +1,15 @@
+speed_run1: 369,611 parameters, 80000 steps of 0 real + 16 forked ARMA + 24 composite + 24 crossfade + 0 triplet rows of 32768 values, loss align
+[    100] loss=99.7610  lr=1e-05  5.92 steps/s  step=169ms  ETA 3.7h
+[    200] loss=72.2409  lr=2e-05  8.64 steps/s  step=116ms  ETA 2.6h
+  -> saved /workspace/smoke2/speed_run1_0k.pth
+[    300] loss=64.4902  lr=3e-05  8.76 steps/s  step=114ms  ETA 2.5h
+[    400] loss=53.2085  lr=4e-05  8.59 steps/s  step=116ms  ETA 2.6h
+[    500] loss=51.2122  lr=5e-05  8.91 steps/s  step=112ms  ETA 2.5h
+[    600] loss=45.6663  lr=6e-05  7.86 steps/s  step=127ms  ETA 2.8h
+[    700] loss=41.0341  lr=7e-05  8.43 steps/s  step=119ms  ETA 2.6h
+[    800] loss=37.4634  lr=8e-05  8.47 steps/s  step=118ms  ETA 2.6h
+[    900] loss=34.3291  lr=9e-05  9.39 steps/s  step=106ms  ETA 2.3h
+[   1000] loss=32.1924  lr=0.0001  8.89 steps/s  step=112ms  ETA 2.5h
+  -> saved /workspace/smoke2/speed_run1_1k.pth
+[   1100] loss=29.6741  lr=0.00011  8.95 steps/s  step=112ms  ETA 2.4h
+[   1200] loss=28.5382  lr=0.00012  8.91 steps/s  step=112ms  ETA 2.5h

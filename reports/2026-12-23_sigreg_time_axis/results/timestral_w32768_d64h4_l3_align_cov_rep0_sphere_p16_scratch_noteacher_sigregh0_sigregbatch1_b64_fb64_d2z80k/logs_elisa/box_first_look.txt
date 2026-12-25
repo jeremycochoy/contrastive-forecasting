@@ -1,0 +1,12 @@
+{"hostname": "elisa", "label": "cf-528b", "pid": 97878, "created_at": "2026-12-24T22:45:18+00:00"}
+0, NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB, 0 MiB, 580.95.05
+1, NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB, 0 MiB, 580.95.05
+no cpu.max
+6143999
+100000
+256
+               total        used        free      shared  buff/cache   available
+Mem:            1007         285         391           7         329         705
+2.9.1+cu130 True 2.3.4
+onstart.sh
+ports.log
