@@ -1,14 +1,14 @@
 # SIGReg along the time or the batch axis does not replace the EMA teacher
 
-5 runs train [S64] (3 + 3 layers, width 64) with no EMA teacher, seed 1, and SIGReg of h along the time axis (T), along the batch axis (B), or along both plus SIGReg of the forecast residual. No run matches [S64]. Only run 3b at 40k is below the seasonal naive (GM-CRPS 0.95 to 0.98). Run 3b stopped at 50k.
+No run matches [S64]. The 5 runs train the model of [S64] (3 + 3 layers, width 64) with no EMA teacher, seed 1, and SIGReg of h along the time axis (T), along the batch axis (B), or along both axes and on the forecast residual. Only run 3b at 40k has a GM-CRPS below the seasonal naive.
 
 ![GM-MASE and GM-CRPS of the 5 runs and [S64] against the training step, at 3 contexts](plots/scores.png)
 
-Each run moves h where its terms look. Run 1 gives almost the same h to all the series at a patch. In run 2, h almost does not change along the time in a series. Runs 3, 3b and 3c spread h on both axes, but none holds the scale of h: runs 3 and 3b grow it, and in run 3c it falls to 0.002.
+Run 1 gives almost the same h to all the series at a patch. In run 2, h almost does not change from patch to patch in a series. Runs 3 and 3c spread h on both axes. In run 3b, the 3 cosines rise together toward 40k. No run holds the scale of h: it grows in runs 3 and 3b and falls toward 0 in run 3c.
 
 ![3 mean cosines of h, and its mean square per coordinate, against the training step](plots/latent_cosine.png)
 
-The residual term of run 3 reads h at its own scale against f on the sphere: the model grew h, and its forecast gives the direction of h almost exactly (cos(h, f) 0.999 at 80k, the residual on the sphere 0.003). Run 3b corrects the term (r = sphere(h) - f), and run 3c also reads sphere(h) in the terms along T and B.
+The residual term of run 3 compares h at its own scale with the forecast f on the sphere. The model grew the scale of h, and f gives the direction of h almost exactly. Run 3b compares sphere(h), h on the sphere of the forecaster, with f. Run 3c also uses sphere(h) in the terms along T and B.
 
 ![L_align and the SIGReg terms of each run against the training step](plots/loss_terms.png)
 
