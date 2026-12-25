@@ -1,0 +1,22 @@
+1. the 0k save timestral_w32768_d128h4_l3_align_cov_rep0_sphere_mups64_p16_scratch_emaramp_b64_fb64_d2z80k_0k.pth (step 250 in its optimizer file): 1,450,315 parameters (no teacher)
+2. the parameter groups of the 0k optimizer file: 3 (train.build on the CPU: 3)
+   the groups of the file and of build have the same sizes: True
+   lr_mult 1 (lr 2.5e-05 at step 250), weight decay 0.1, eps 1e-08: 29 tensors ({'weight': 10, 'bias': 3, 'forecast_query': 1, 'scale': 15}), e.g. ['freq_embedding.embedding.weight', 'seasonality_embedding.embedding.weight', 'encoder.hidden_layer.weight']
+   lr_mult 0.5 (lr 1.25e-05 at step 250), weight decay 0.2, eps 1e-08: 28 tensors ({'weight': 28}), e.g. ['encoder.output_layer.weight', 'transformer.encoder_layers.0.attns.0.wQKV.weight', 'transformer.encoder_layers.0.attns.0.wO.weight']
+   lr_mult 0.5015 (lr 1.254e-05 at step 250), weight decay 0.1994, eps 1e-08: 6 tensors ({'weight': 6}), e.g. ['transformer.encoder_layers.0.mlp.w3.weight', 'transformer.encoder_layers.1.mlp.w3.weight', 'transformer.encoder_layers.2.mlp.w3.weight']
+3. the init factor of each parameter with a random init: std in the 0k save / std with no muP (same FLAGS, --mup false, the same seed), by muP class
+   hidden: x 0.999 (4 weights), e.g. ['transformer.layers.0.attns.0.wO.weight', 'transformer.layers.0.attns.1.wO.weight', 'transformer.layers.1.attns.0.wO.weight']
+   hidden: x 1.0 (28 weights), e.g. ['transformer.encoder_layers.0.attns.0.wQKV.weight', 'transformer.encoder_layers.0.attns.0.wO.weight', 'transformer.encoder_layers.0.attns.0.gate.weight']
+   hidden: x 1.001 (2 weights), e.g. ['encoder.output_layer.weight', 'transformer.encoder_layers.2.mlp.w3.weight']
+   input: x 0.997 (1 weights), e.g. ['encoder.residual_layer.bias']
+   input: x 0.999 (1 weights), e.g. ['encoder.hidden_layer.bias']
+   input: x 1.0 (6 weights), e.g. ['transformer.encoder_layers.0.time_conv.weight', 'transformer.encoder_layers.1.time_conv.weight', 'transformer.encoder_layers.2.time_conv.weight']
+   input: x 1.001 (1 weights), e.g. ['encoder.hidden_layer.weight']
+   input: x 1.004 (1 weights), e.g. ['encoder.residual_layer.weight']
+   input: x 1.408 (1 weights), e.g. ['encoder.output_layer.bias']
+4. the attention logit scale: [0.125] in 6 layers (1 / sqrt(head size 32) = 0.1768; sqrt(16) / 32 = 0.125)
+   yes: about 1.45M parameters
+   yes: hidden rate x 1/2 (a group of weights with lr_mult 0.5)
+   NO : output init x 1/sqrt(2) (a weight of the muP class output with the init factor 0.707) (0 weights of the class output in the model)
+   yes: attention scale sqrt(16)/32 = 0.125
+muP check: NOT ALL: output init x 1/sqrt(2) (a weight of the muP class output with the init factor 0.707)

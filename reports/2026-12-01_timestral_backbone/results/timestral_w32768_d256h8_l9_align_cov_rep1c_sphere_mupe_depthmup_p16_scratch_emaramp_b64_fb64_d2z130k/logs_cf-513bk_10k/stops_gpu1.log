@@ -1,0 +1,13 @@
+2026-12-24T23:21:28Z stops (GPU 1): start: timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k, stops 10 20 40, head code /workspace/cf513/code_756450d0, HEAD_FLAGS '--covariates --schedule linear --steps 15000', HEAD_LOOKAHEAD 4, score code /workspace/cf513/code_756450d0, labels ts ts_c8192 ts_c1024
+2026-12-25T00:29:31Z stops (GPU 1): HEAD START 10k: save /workspace/cf513/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k/checkpoints/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_10k.pth (step 10000, both files load)
+2026-12-25T00:29:31Z stops (GPU 1): 10k: try 1: train_head.py --backbone /workspace/cf513/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k/checkpoints/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_10k.pth --head resblock --covariates --schedule linear --steps 15000
+2026-12-25T00:51:48Z stops (GPU 1): STOPPED by the runner (the order of the orchestrator of about 00:50 UTC: the heads move to cf-513bl; GPU 1 of cf-513bk runs the scores only)
+2026-12-25T00:58:32Z stops (GPU 1): start (scores only, the heads run on cf-513bl): timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k, stops 10 20 40, score code /workspace/cf513/code_756450d0, labels ts ts_c8192 ts_c1024
+2026-12-25T03:39:33Z stops (GPU 1): 10k: heads/10k.done: /workspace/cf513/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k/heads/checkpoints/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_10k_resblock_final.pth
+2026-12-25T03:39:33Z stops (GPU 1): SCORE START 10k ts
+2026-12-25T04:37:04Z stops (GPU 1): SCORE END 10k ts: ok (peak GPU memory 5778 MiB)
+2026-12-25T04:37:04Z stops (GPU 1): SCORE START 10k ts_c8192
+2026-12-25T04:52:22Z stops (GPU 1): SCORE END 10k ts_c8192: ok (peak GPU memory 1944 MiB)
+2026-12-25T04:52:22Z stops (GPU 1): SCORE START 10k ts_c1024
+2026-12-25T05:01:14Z stops (GPU 1): SCORE END 10k ts_c1024: ok (peak GPU memory 944 MiB)
+2026-12-25T05:01:14Z stops (GPU 1): STOP COMPLETE 10k

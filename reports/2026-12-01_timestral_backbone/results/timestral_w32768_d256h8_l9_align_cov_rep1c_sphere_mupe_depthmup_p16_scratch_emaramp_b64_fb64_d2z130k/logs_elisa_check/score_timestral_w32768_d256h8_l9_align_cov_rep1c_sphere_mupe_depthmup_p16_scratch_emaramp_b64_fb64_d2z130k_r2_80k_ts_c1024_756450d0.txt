@@ -1,0 +1,8 @@
+backbone /home/jupyter/cf_runs/cf-513/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k/elisa_scores/checkpoints/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_r2_80k.pth
+head /home/jupyter/cf_runs/cf-513/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k/heads/checkpoints/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_80k_resblock_final.pth
+score code /home/jupyter/cf_runs/cf-513/code_756450d0 (elisa, RTX 4090), decode timestral, context 1024
+GM-MASE (97 configs): 0.8442
+GM-CRPS (97 configs): 0.5833
+short (55 configs): GM-MASE 0.7938, GM-CRPS 0.5960
+medium (21 configs): GM-MASE 0.9084, GM-CRPS 0.5797
+long (21 configs): GM-MASE 0.9218, GM-CRPS 0.5550

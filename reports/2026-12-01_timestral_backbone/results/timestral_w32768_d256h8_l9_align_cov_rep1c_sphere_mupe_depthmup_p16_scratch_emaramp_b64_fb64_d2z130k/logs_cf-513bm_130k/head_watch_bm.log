@@ -1,0 +1,5 @@
+2026-12-25T12:52:59Z head_watch_bm: start: stops 130
+2026-12-25T16:48:41Z head_watch_bm: EVENT HEAD START timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k 130k on cf-513bm GPU 0: 2026-12-25T16:48:28Z heads (cf-513bm GPU (the Hub stream with token 2, the trainer has ended)
+2026-12-25T17:03:30Z head_watch_bm: EVENT HEAD RATE timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k 130k on cf-513bm GPU 0: 1.53 steps/s (steps 272 to 1000 of the CSV in 475 s); the first CSV write at step 272, 267 s after the head start; GPU use mean 86.5 %, peak GPU memory 29100 MiB; link of cf-513bm 165.8 MB/s received; the 15k head ends in about 2.7 h
+2026-12-25T19:50:49Z head_watch_bm: EVENT HEAD END 130k: /workspace/cf513/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k/heads/checkpoints/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere (timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k, cf-513bm; its 3 scores on GPU 1 follow)
+2026-12-25T19:50:49Z head_watch_bm: end: stops 130

@@ -2,3 +2,12 @@ run,stop_k,decode,score_sha,gm_mase,gm_crps,configs,short_gm_mase,short_gm_crps,
 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab09_dropkey01,10,ts,f2c21236,0.8338,0.5707,97,0.8516,0.6216,0.8048,0.5177,0.8172,0.5031
 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab09_dropkey01,10,ts_c8192,f2c21236,0.8345,0.5702,97,0.8476,0.6181,0.8096,0.5186,0.8256,0.5075
 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab09_dropkey01,10,ts_c1024,f2c21236,0.8977,0.6079,97,0.877,0.6348,0.9155,0.583,0.936,0.5658
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab09_dropkey01,20,ts,f2c21236,0.7981,0.5459,97,0.8122,0.5928,0.774,0.4976,0.7858,0.4827
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab09_dropkey01,20,ts_c8192,f2c21236,0.8046,0.5518,97,0.8099,0.5932,0.7869,0.5061,0.8085,0.4976
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab09_dropkey01,20,ts_c1024,f2c21236,0.8765,0.5947,97,0.8376,0.6124,0.9194,0.5792,0.9411,0.5655
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab09_dropkey01,40,ts,f2c21236,0.801,0.5502,97,0.8015,0.5927,0.7958,0.5068,0.8048,0.4916
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab09_dropkey01,40,ts_c8192,f2c21236,0.8084,0.5545,97,0.8003,0.5913,0.8098,0.5144,0.8283,0.5052
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab09_dropkey01,40,ts_c1024,f2c21236,0.8733,0.5964,97,0.8217,0.606,0.9419,0.5973,0.9496,0.5713
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab09_dropkey01,80,ts,f2c21236,0.7917,0.5407,97,0.7928,0.5835,0.7905,0.4971,0.7901,0.4815
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab09_dropkey01,80,ts_c8192,f2c21236,0.8008,0.5477,97,0.7925,0.5837,0.8076,0.5086,0.8163,0.4992
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab09_dropkey01,80,ts_c1024,f2c21236,0.8573,0.5859,97,0.8087,0.597,0.923,0.5852,0.9277,0.5584

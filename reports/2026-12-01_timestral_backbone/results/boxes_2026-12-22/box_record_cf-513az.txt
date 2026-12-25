@@ -40,3 +40,23 @@ cf-513az (vast 67321922, 8x RTX 5090, 32,607 MiB each, Ontario, CA)
 The first 600 steps (first_steps.py: the rate from step ~115 to step 600; the data wait = 100 % minus the mean GPU use; the peak):
   row  change                   GPU  steps/s  data wait  peak MiB  80k near (UTC)
   C7   --ema-schedule constant  7    2.82     2 %        23,794    23:00
+
+The heads and the scores (the shared queue, the orders of the orchestrator):
+  15:09-03:16  GPUs 0-6 (and GPU 7 from the end of the C7 trainer at 23:02) took the heads of the saves in S3 in the order of the
+             queue, each with its 3 scores (train_head.py, D2Z 15k, the HEAD_FLAGS of [E+Lrep]; the Timestral decode at 32,768,
+             8,192 and 1,024). A head took about 2 h (2.0-2.2 steps/s, peak about 29 GB); the scores about 40, 12 and 9 min.
+  18:53, 21:08 the head order of the orchestrator (10k, 40k, 80k, 20k, then the small models); the drain rule of cf-513az (no new
+             claim below 16 open jobs).
+  23:55      the heads of row 10 (code df669ea0 on the box, tree 72f8022e) join the queue; the heads of row 6 never (out of memory).
+  03:16      DRAIN: 13 open jobs. From 03:18 the fill rule (the orchestrator, 03:2x): a free GPU still claims a head that ends before
+             the last running head of the box (jobs_az_v12b.sh): the 20k heads of C7, C0 and [BN].
+  06:38      END: 37 heads of cf-513az, each with its 3 scores, all recorded (stop_<k>k.md of each run, commits on the branch).
+  06:56      the final check PASS (final_check_az.sh: for 18 runs, the head finals and their optimizer files in S3, the eval
+             folders in S3 with the md5 of elisa, the save pairs COMPLETE; 0 failure lines), the small files of the box to
+             box_archive/cf-513az_2026-12-22/, our token file deleted on the box. Tonk: the 8 bookings retracted, machine idle.
+
+The stops scored on cf-513az (37): row 0: 10k 20k 40k 80k; row 1: 10k 40k; row 2: 10k; row 3: 10k; row 4: 10k 40k 80k; row 8: 10k;
+  row 9: 10k 40k; row 10: 10k 20k; row 11: 10k 20k; row 12: 10k 20k 80k; row 13: 10k 20k 80k; row 16: 10k; row 17: 10k 80k;
+  row 18: 10k 20k 80k; row C4: 10k 40k; row C7: 10k 20k 80k; row C0: 20k; [BN]: 20k.
+The rent: 12:28 UTC 2026-12-22 to about 07:00 UTC 2026-12-23 (18.5 h at 5.6547 USD/h: about 105 USD). The credit of the account:
+  105.27 USD at 06:47 UTC.

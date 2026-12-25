@@ -1,0 +1,30 @@
+cf#513, 2026-12-25 (UTC): the second box of the trainer of [L9-Fixed], of the scores of its stops 20k to 130k and of its 130k head, run by
+the runner of cf-513bk (scripts/box_bk/: setup_bm.sh, gpu_tests_bm.sh, resume_bm.sh, go_bm.sh, watch_bm.sh, stop_watch_bm.sh,
+end_copy_bm130.sh, box/heads_bm.sh, box/scores_gpu1_bk.sh, box/scores_gpu0_130k.sh, release2_bm.sh).
+
+cf-513bm (vast 67859902, machine 32507, 2 x RTX 5090, 32,607 MiB each, driver 595.112.07, Alberta, 1.469 USD/h, download 2.60 USD/TB,
+  32 CPUs, 187 GB RAM, disk 60 GB)
+  03:3x      the orchestrator rented it (orchestrator/logs/rent_cf-513bm.log): the Hub route of cf-513bk fell to 26.5 MB/s, its trainer
+             to 0.90 steps/s (data wait about 62 %).
+  03:40      first_steps_box_v2.sh with token 2 (the token of the trainer): the Hub gate 123.5 MB/s (gate 100 of the orchestrator: PASS);
+             the token moved to /root/.cf513_hf_token2 (the path of run.env), the only token on the box (md5 = elisa).
+  03:40-03:42  setup_bm.sh: gcc, the GIFT-Eval seed, setup_base_box.sh (GIFT-Eval data md5 = elisa, the imports), the check folder, no
+             token in a login shell. code_756450d0 MATCH (d7d529c8).
+  03:42-03:47  the GPU tests of 756450d0 on GPU 1: 210 passed, each pytest exit code 0.
+  04:13-04:17  resume_bm.sh: the 35k pair of cf-513bk in S3 and on this box (md5 = cf-513bk), check_resume_av.py PASS, the resume on GPU 0
+             (supervise.sh, stop_at.sh at 130k, oom_guard.sh) and the elisa puller of this box (its own stop file).
+  04:23      RESUME START: 2.24 steps/s, data wait about 2 %, peak 31,654 MiB. 04:24 go_bm.sh: watch_bm.sh, end_copy_bm130.sh,
+             stop_watch_bm.sh, scores_gpu1_bk.sh "20 40" on GPU 1.
+  06:08-13:42  the scores of the stops 20k (06:08-07:16), 40k (08:39-09:47) and 80k (12:34-13:42) on GPU 1 (the heads on cf-513bl).
+  12:53      heads_bm.sh 130 on GPU 0 (the order of the orchestrator of about 12:50: the 130k head on this box, token 2), after the trainer.
+  14:16-14:29  the Hub route was slow (the Hub gate 30.4 MB/s at 14:16, the trainer under 1.8 steps/s), then the rate came back.
+  16:47      the trainer ended at step 130,000 (code 0). 16:48 the 130k pair and the _final files in S3 (end_copy_bm130.sh).
+  16:48-19:50  the 130k head on GPU 0 (train_head.py of 756450d0, D2Z 15k, the Hub stream, token 2): 0.87 to 1.7 steps/s, with 429
+             answers of the Hub on token 2 (the order of the orchestrator: no stop, no resume).
+  18:50      the user cancelled Plan B (the 130k scores on elisa): the elisa jobs stopped by PID, the elisa booking retracted.
+  19:50-20:42  the 32,768 score of 130k on GPU 1 (scores_gpu1_bk.sh 130). 19:58-20:14 the 8,192 and 1,024 scores of 130k on GPU 0
+             (box/scores_gpu0_130k.sh, the order of the orchestrator of about 19:58: keep all GPUs busy). 20:42 STOP COMPLETE 130k.
+  20:42-20:45  release2_bm.sh: the 130k head final on elisa (md5 = this box) and in S3, the S3 check of this box COMPLETE, elisa = this
+             box for 94 of 94 files (md5).
+  20:47-20:48  no job of the runner on this box (both GPUs at 2 MiB), the elisa puller and the watchers stopped (stop files), Tonk
+             released (the machine and the bookings). The box has no job: the orchestrator destroys it by hand.

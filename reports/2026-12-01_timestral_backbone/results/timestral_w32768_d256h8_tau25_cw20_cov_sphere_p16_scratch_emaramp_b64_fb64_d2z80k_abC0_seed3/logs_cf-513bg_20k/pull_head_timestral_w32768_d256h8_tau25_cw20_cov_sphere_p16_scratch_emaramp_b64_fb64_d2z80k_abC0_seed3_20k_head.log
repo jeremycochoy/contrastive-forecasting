@@ -1,0 +1,30 @@
+2026-12-24T02:57:24Z start: the 20k stop of timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed3 from cf-513bg, a poll each 240 s, score labels ' '
+2026-12-24T02:57:40Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, 
+2026-12-24T03:01:56Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [   500] loss=0.1398  lr=0.000249  2.38 steps/s  ETA 1.7h
+2026-12-24T03:06:12Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [  1000] loss=0.1227  lr=0.0005  2.43 steps/s  ETA 1.6h
+2026-12-24T03:10:29Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [  1500] loss=0.1119  lr=0.000482  2.43 steps/s  ETA 1.5h
+2026-12-24T03:14:45Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [  2000] loss=0.1134  lr=0.000464  2.43 steps/s  ETA 1.5h
+2026-12-24T03:19:01Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [  3000] loss=0.1414  lr=0.000429  2.44 steps/s  ETA 1.4h
+2026-12-24T03:23:17Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [  3500] loss=0.1193  lr=0.000411  2.43 steps/s  ETA 1.3h
+2026-12-24T03:27:33Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [  4000] loss=0.1215  lr=0.000393  2.43 steps/s  ETA 1.3h
+2026-12-24T03:31:49Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [  4500] loss=0.1241  lr=0.000375  2.43 steps/s  ETA 1.2h
+2026-12-24T03:36:05Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [  5500] loss=0.1201  lr=0.000339  2.43 steps/s  ETA 1.1h
+2026-12-24T03:40:22Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [  6000] loss=0.1262  lr=0.000321  2.43 steps/s  ETA 1.0h
+2026-12-24T03:44:39Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [  6500] loss=0.1216  lr=0.000304  2.43 steps/s  ETA 1.0h
+2026-12-24T03:48:55Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [  7000] loss=0.1255  lr=0.000286  2.44 steps/s  ETA 0.9h
+2026-12-24T03:53:11Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [  8000] loss=0.1360  lr=0.00025  2.44 steps/s  ETA 0.8h
+2026-12-24T03:57:27Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [  8500] loss=0.1073  lr=0.000232  2.43 steps/s  ETA 0.7h
+2026-12-24T04:01:44Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [  9000] loss=0.1262  lr=0.000214  2.44 steps/s  ETA 0.7h
+2026-12-24T04:06:01Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [  9500] loss=0.1090  lr=0.000196  2.43 steps/s  ETA 0.6h
+2026-12-24T04:10:17Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [ 10500] loss=0.1118  lr=0.000161  2.44 steps/s  ETA 0.5h
+2026-12-24T04:14:34Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [ 11000] loss=0.1247  lr=0.000143  2.44 steps/s  ETA 0.5h
+2026-12-24T04:18:52Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [ 11500] loss=0.1275  lr=0.000125  2.43 steps/s  ETA 0.4h
+2026-12-24T04:23:09Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [ 12000] loss=0.1327  lr=0.000107  2.43 steps/s  ETA 0.3h
+2026-12-24T04:27:25Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [ 13000] loss=0.1097  lr=7.15e-05  2.44 steps/s  ETA 0.2h
+2026-12-24T04:31:41Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [ 13500] loss=0.1147  lr=5.36e-05  2.44 steps/s  ETA 0.2h
+2026-12-24T04:35:57Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [ 14000] loss=0.1000  lr=3.57e-05  2.44 steps/s  ETA 0.1h
+2026-12-24T04:40:14Z poll: head final and its optimizer file in S3: no, scores of 20k on elisa: 0 of 0, [ 14500] loss=0.1155  lr=1.79e-05  2.43 steps/s  ETA 0.1h
+2026-12-24T04:44:40Z timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed3: timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed3_r5_20k_resblock_final.pth: in S3, ETag 380c4bd3d2b8a34b3361eb59a091076a = the box file
+2026-12-24T04:44:47Z timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed3: timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed3_r5_20k_resblock_final_optimizer.pth: in S3, ETag bcbd0ae8bbb017745aaa67b552712f63 = the box file
+2026-12-24T04:44:47Z poll: head final and its optimizer file in S3: yes, scores of 20k on elisa: 0 of 0, [ 15000] loss=0.1180  lr=3.57e-08  2.43 steps/s  ETA 0.0h
+2026-12-24T04:44:47Z end: the stop is complete

@@ -1,0 +1,7 @@
+the model of the FLAGS on NVIDIA GeForce RTX 5090: rule mup, 16,980,299 trained parameters
+  stack transformer.encoder_layers.: 9 layers, branch scales [0.816496580927726], attention scales ['None']: PASS
+  stack transformer.layers.: 9 layers, branch scales [0.816496580927726], attention scales ['None']: PASS
+  all 27 layers of the model (the teacher included): branch scale 0.8164965809: PASS
+  AdamW: 102 branch matrices with lr_mult 0.8164965809 and lr 0.000816497: PASS; 69 other trained parameters with lr_mult 1: PASS; weight decays [0.1], eps [1e-08]
+  the muP record of the model: {'base_width': 256, 'base_layers': 6, 'init_input': 1.0, 'init_output': 1.0, 'rule': 'mup'}: PASS
+PASS

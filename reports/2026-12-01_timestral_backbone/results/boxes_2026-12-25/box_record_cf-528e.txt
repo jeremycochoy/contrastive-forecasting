@@ -1,0 +1,35 @@
+cf#513, 2026-12-25 (UTC): cf-528e, a box of cf#528 (run_brief_4runs.md of the cf#528 orchestrator). It trained 2 runs of cf#513,
+[S64+Lrep] and [S64-muP-1.45M] (code 4f5f4dc7), beside 3Sphere of cf#528. The cf#528 runner ran the box. Its notes and scripts:
+reports/2026-12-23_sigreg_time_axis/scripts/runner4/ on feature/contrastive-forecasting-528. This record gives the facts for the
+2 cf#513 runs. Their records: start_record.txt and end_record.txt in the results folder of each run. The box logs: logs_cf-528e/.
+
+cf-528e (vast 67946192, machine 154851, 4x RTX 5090, 32,607 MiB each, Ontario CA, 224 CPU threads, 281 GB RAM)
+  The cost: 3.0117 USD/h + the disk 0.2917 USD/h = 3.3034 USD/h, download 2.6 USD/TB.
+  14:54:13   rented by the cf#528 runner.
+  14:56-15:26  the copy of GiftEvalPretrain, revision 6830b624 (925 GB in 30 min). The box was offline from about 15:05 to
+             15:10, and 2 parts of the copy started again. 15:35:14: check_local_copy.py --sha256 PASS (6,370 of 6,370 files).
+  15:12      setup_box4.sh: /workspace/code_4f5f4dc7, tree md5 cce912e983b5cb5923f7f692e939450a: MATCH. The GIFT-Eval data md5 match.
+  15:13-15:20  the GPU tests of 4f5f4dc7 on GPUs 1, 2 and 3: tests/test_kernels.py 137 passed on each GPU.
+  15:37:17   jobs4.py starts the 3 trainers: GPU 0 3Sphere (cf#528, code 33e5df3d), GPU 1 [S64+Lrep], GPU 2 [S64-muP-1.45M].
+             GPU 3 runs the heads and the scores.
+  15:40-15:42  the 3Sphere trainer stopped 2 times at step 50,001. It loaded a backward graph of 4f5f4dc7 from the shared
+             torch.compile cache /tmp/torchinductor_root (33e5df3d declares attention_backward with 12 arguments, 4f5f4dc7 with
+             14). The fix: a TORCHINDUCTOR_CACHE_DIR for each run in run.env. The 2 cf#513 trainers kept the shared cache in
+             their processes. Their heads and scores used their own caches. No value of the 2 runs changes.
+  15:45-15:50  a bug of pull4.sh put the 0k and 1k pairs of the 2 cf#513 runs under the cf-528 prefix of S3. The fixed puller
+             put them again under the cf-513 prefix, and the runner deleted the 8 objects of the cf-528 prefix.
+  15:50      12.9 steps/s ([S64+Lrep]) and 12.1 steps/s ([S64-muP-1.45M]), GPUs 0 to 2 at 80 to 94 %.
+  15:56-16:53  the [S64+Lrep] 10k head on GPU 3.
+  16:20-18:57  the host disk was slow (one consumer SSD for the containers of the host, io.pressure of the container 77 to 88 %).
+             The 2 trainers ran at 4 to 9 steps/s, and the 10k head took 57 min (normal: 37 min).
+  17:5x      the order of the cf#528 orchestrator (a low vast credit): on cf-528e only the 2 cf#513 trainers to 80k, the
+             3Sphere heads and the 3 [S64+Lrep] 10k scores. The 7 other cf#513 heads go to a box with a fast disk: cf-528f.
+  18:49      the GIFT-Eval data in RAM (/dev/shm/gift-eval-data, md5 of the tree 17fcc7a62603f1e055467a83ac39e591 =
+             /workspace/gift-eval-data), for the next scores of [S64+Lrep] and 3Sphere.
+  18:57:09   [S64+Lrep] ends at step 80,000 (code 0). 18:57:21: [S64-muP-1.45M] ends at step 80,000 (code 143: the SIGTERM of
+             stop_at.sh after its 80k pair loaded).
+  19:00-19:12  the 3 [S64+Lrep] 10k scores. 19:12:43: QUEUE END.
+  19:08:44   PULL END [S64-muP-1.45M]: 64 files, 0 mismatch, 38 .pth files on elisa and in S3. 19:19:41: PULL END [S64+Lrep]: 95
+             files, 0 mismatch, 40 .pth files on elisa and in S3.
+  19:20:20   destroyed by the cf#528 runner (vastrun-destroy 67946192 cf-528e): uptime 4 h 26 min, 13.36 USD, plus about 2.4 USD
+             of download, for the 3 runs of the box.

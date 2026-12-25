@@ -1,0 +1,13 @@
+run,stop_k,decode,score_sha,gm_mase,gm_crps,configs,short_gm_mase,short_gm_crps,medium_gm_mase,medium_gm_crps,long_gm_mase,long_gm_crps
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab06_gru,10,ts,3f352926,0.8894,0.6114,97,0.9251,0.676,0.8406,0.546,0.8489,0.5265
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab06_gru,10,ts_c8192,3f352926,0.8881,0.6113,97,0.916,0.6712,0.8432,0.5477,0.8625,0.534
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab06_gru,10,ts_c1024,3f352926,0.9498,0.6456,97,0.9293,0.678,0.9669,0.6161,0.9879,0.595
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab06_gru,20,ts,3f352926,0.8592,0.5911,97,0.8876,0.6493,0.8178,0.531,0.8289,0.5145
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab06_gru,20,ts_c8192,3f352926,0.8642,0.5961,97,0.8828,0.6473,0.8299,0.5401,0.8511,0.53
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab06_gru,20,ts_c1024,3f352926,0.9242,0.6612,97,0.9014,0.6702,0.9445,0.6527,0.9653,0.6464
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab06_gru,40,ts,3f352926,0.9222,0.6566,97,0.9495,0.7295,0.8823,0.5803,0.8929,0.5637
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab06_gru,40,ts_c8192,3f352926,0.9184,0.6533,97,0.9391,0.7226,0.8811,0.5776,0.9028,0.5672
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab06_gru,40,ts_c1024,3f352926,0.9516,0.6842,97,0.9341,0.7244,0.9684,0.659,0.9816,0.6116
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab06_gru,80,ts,3f352926,0.9036,0.6372,97,0.9109,0.6922,0.8908,0.5832,0.8976,0.5603
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab06_gru,80,ts_c8192,3f352926,0.9036,0.6343,97,0.9022,0.6839,0.8965,0.583,0.9143,0.5666
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab06_gru,80,ts_c1024,3f352926,0.9285,0.6493,97,0.9018,0.6706,0.9586,0.638,0.9707,0.6072

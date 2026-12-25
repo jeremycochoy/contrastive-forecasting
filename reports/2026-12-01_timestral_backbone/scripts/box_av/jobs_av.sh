@@ -14,6 +14,9 @@
 #   - RUN_STOPS="<run>=<k>,<k> ...": the stops of a run (no entry: STOPS); the queue, the scores and remaining() read them;
 #   - logs/HOLD_gpu<g>: GPU g takes no new job (for example a head beside a trainer that would not fit).
 #   The trainer GPU "x" of [BN] in RUNS lets GPU 3 take jobs beside the [BN] trainer.
+# v11 (20:3x UTC, rows 6 and 10 of the L_align ablation on GPU 0 and GPU 1 after the [F] trainers, the order of the orchestrator of
+# about 20:25 UTC): the claim of a head of an ablation row (a run name with _ab<row>) goes to the shared ablation queue
+# $CF/ablation_claims/<run>_<k>k (owner.txt "<box> <GPU> <UTC time>", run_ablation_brief.md), the other heads to head_claims/.
 # The text of jobs_as.sh:
 # cf#513, 2026-12-21: v8 for cf-513as (2x RTX 5090, run_box_as_sphere_brief.md): jobs_ar.sh of box_ar with the folder runner/box_as,
 # the default box cf-513as, GPUS="0 1", the short names [E] and [E+Lrep] (the code names of the user). Each GPU takes heads and scores when its
@@ -84,7 +87,7 @@ for spec in ${RUNS:?}; do
   IFS=: read -r run g w labs <<< "$spec"
   NAMES+=("$run"); TG[$run]=$g; WIN[$run]=$w; LABS[$run]=${labs//,/ }
   c=$(bash -c 'source "$1" > /dev/null 2>&1; printf %s "$SCORE_CODE"' _ "$CF/box_train/$run/score.env"); c=${c##*/code_}; SSHA[$run]=${c:0:8}
-  case $run in *d512h8_align_cov_rep0_sphere_mupe*) SHORT[$run]="[F]";; *tau25_cw20_norep_cov_sphere*) SHORT[$run]="[BN]";; *d512h8_align_cov_rep1c_sphere_mupe*) SHORT[$run]="[F+Lrep]";; *align_cov_rep0_sphere_p16*) SHORT[$run]="[E]";; *align_cov_rep1c_sphere_p16*) SHORT[$run]="[E+Lrep]";; *tau25_cw20_matched_norep_cov_p16*) SHORT[$run]="orange";; *tau25_cw20_cov_p16*) SHORT[$run]="blue";; *d256h8_align_cov_rep1c_p16*fb64*) SHORT[$run]="C+L_rep";; *w32768_d256h8*p32*fb32*) SHORT[$run]="fb32";; *w32768_d192h8_l8*fb64*) SHORT[$run]="R32";; *w32768_d256h8*p16*fb64*) SHORT[$run]="w32k C";; *w32768*rep0_p16*) SHORT[$run]="w32k p16";; *w32768_d256h8*) SHORT[$run]="w32k w256";; *l8_*) SHORT[$run]="l8 rep1c";; *rep0*) SHORT[$run]=rep0;; *rep1c*) SHORT[$run]=rep1c;; *) SHORT[$run]=$run;; esac
+  case $run in *d512h8_align_cov_rep0_sphere_mupe*) SHORT[$run]="[F]";; *tau25_cw20_norep_cov_sphere*) SHORT[$run]="[BN]";; *_ab06_gru) SHORT[$run]="[row 6]";; *_ab10_dropout01) SHORT[$run]="[row 10]";; *d512h8_align_cov_rep1c_sphere_mupe*) SHORT[$run]="[F+Lrep]";; *align_cov_rep0_sphere_p16*) SHORT[$run]="[E]";; *align_cov_rep1c_sphere_p16*) SHORT[$run]="[E+Lrep]";; *tau25_cw20_matched_norep_cov_p16*) SHORT[$run]="orange";; *tau25_cw20_cov_p16*) SHORT[$run]="blue";; *d256h8_align_cov_rep1c_p16*fb64*) SHORT[$run]="C+L_rep";; *w32768_d256h8*p32*fb32*) SHORT[$run]="fb32";; *w32768_d192h8_l8*fb64*) SHORT[$run]="R32";; *w32768_d256h8*p16*fb64*) SHORT[$run]="w32k C";; *w32768*rep0_p16*) SHORT[$run]="w32k p16";; *w32768_d256h8*) SHORT[$run]="w32k w256";; *l8_*) SHORT[$run]="l8 rep1c";; *rep0*) SHORT[$run]=rep0;; *rep1c*) SHORT[$run]=rep1c;; *) SHORT[$run]=$run;; esac
 done
 declare -A ONLY_OF=() RSTOPS=()
 for x in ${ONLY:-}; do ONLY_OF[${x%%=*}]=${x#*=}; done
@@ -145,8 +148,13 @@ in_s3() {  # 0 when the save pair of run $1 at $2k is in S3
   grep -q -E "/ckpt/${1}(_r[0-9]+)?_${2}k_optimizer\.pth$" "$CF/$1/s3_box_record.tsv" 2> /dev/null \
     && grep -q -E "/ckpt/${1}(_r[0-9]+)?_${2}k\.pth$" "$CF/$1/s3_box_record.tsv" 2> /dev/null
 }
+HC0=$HC   # v11: the head_claims folder (claim() and release() have a local HC)
+hc_of() {  # run: the shared claim folder of its heads (v11: an ablation row -> ablation_claims)
+  case $1 in *_ab[0-9]*) echo "$CF/ablation_claims";; *) echo "$HC0";; esac
+}
 claim() {  # run k [gpu]: 0 when this box holds the claim of the head (new or its own), 1 when another box holds it
-  if mkdir "$HC/${1}_${2}k" 2> /dev/null; then echo "$LABEL ${3:-?} $(date -u '+%F %H:%M UTC')" > "$HC/${1}_${2}k/owner.txt"
+  local HC; HC=$(hc_of "$1")
+  if mkdir "$HC/${1}_${2}k" 2> /dev/null; then echo "$LABEL ${3:-?} $(date -u +%FT%TZ)" > "$HC/${1}_${2}k/owner.txt"
   elif [ "$(cut -d' ' -f1 "$HC/${1}_${2}k/owner.txt" 2> /dev/null)" != "$LABEL" ]; then
     mkdir -p "$C/head_${1}_${2}k" && echo "$(cut -d' ' -f1 "$HC/${1}_${2}k/owner.txt" 2> /dev/null) (the shared claim)" > "$C/head_${1}_${2}k/box"; return 1
   fi
@@ -154,6 +162,7 @@ claim() {  # run k [gpu]: 0 when this box holds the claim of the head (new or it
   [ "$(cut -d' ' -f1 "$C/head_${1}_${2}k/box" 2> /dev/null)" = "$LABEL" ]
 }
 release() {  # run k: a head that did not start: its claims go
+  local HC; HC=$(hc_of "$1")
   rm -f "$C/head_${1}_${2}k/box"; rmdir "$C/head_${1}_${2}k" 2> /dev/null
   [ "$(cut -d' ' -f1 "$HC/${1}_${2}k/owner.txt" 2> /dev/null)" = "$LABEL" ] && { rm -f "$HC/${1}_${2}k/owner.txt"; rmdir "$HC/${1}_${2}k" 2> /dev/null; }
   return 0
@@ -335,7 +344,8 @@ init_state() {  # a new start: the heads with <k>k.done and the scores with an e
   done
   for x in "${QUEUE[@]}"; do   # the claims of the other box at the start
     [ -s "$C/head_${x%:*}_${x#*:}k/box" ] && [ "$(cut -d' ' -f1 "$C/head_${x%:*}_${x#*:}k/box")" != "$LABEL" ] && other_box "${x%:*}" "${x#*:}"
-    [ -s "$HC/${x%:*}_${x#*:}k/owner.txt" ] && [ "$(cut -d' ' -f1 "$HC/${x%:*}_${x#*:}k/owner.txt")" != "$LABEL" ] && other_box "${x%:*}" "${x#*:}"
+    y=$(hc_of "${x%:*}")
+    [ -s "$y/${x%:*}_${x#*:}k/owner.txt" ] && [ "$(cut -d' ' -f1 "$y/${x%:*}_${x#*:}k/owner.txt")" != "$LABEL" ] && other_box "${x%:*}" "${x#*:}"
   done
   log "state from the box: heads done ${!HEADDONE[*]}; scores done or running ${!SCORED[*]}; score pullers started ${!PULLED[*]}"
 }

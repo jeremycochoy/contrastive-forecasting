@@ -1,0 +1,64 @@
+The start of [S64-muP-1.45M] = timestral_w32768_d128h4_l3_align_cov_rep0_sphere_mups64_p16_scratch_emaramp_b64_fb64_d2z80k (cf#513) on cf-528e GPU 2, 2026-12-25
+
+The order of the user (2026-12-25 14:4x UTC, to the cf#513 orchestrator): "So please do an S64+Lrep and the S64 push to
+  1.45M. We push with 4 heads of 32 because it will probably run faster." and "So my green light for this two runs I
+  described." The brief: run_brief_4runs.md of the cf#528 orchestrator (14:51 UTC): 4 runs on the box cf-528e, 2 of them for
+  cf#513. The cf#528 runner ran them (its notes and scripts: reports/2026-12-23_sigreg_time_axis/scripts/runner4/ on the
+  branch feature/contrastive-forecasting-528).
+The run: the FLAGS of [S64] (run_folder_cf-513ar/run.env of the [S64] record) with --width 128 --heads 4 (4 heads of 32) and
+  muP from the base width 64 and 3 layers, and the new --run-name. [S128] has the same size (1,450,315 parameters) with 8 heads
+  of 16 and no muP. run_folder_cf-528e/run.env:
+  --arch timestral --query-tokens --rep-weight 0 --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio
+  0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000
+  --schedule linear --data-root /workspace/gift --width 128 --heads 4 --encoder-layers 3 --forecaster-layers 3 --patch 16
+  --forecast-block 64 --late-queries off --latent-sphere true --mup true --mup-base-width 64 --mup-base-layers 3
+  --mup-init-input 1 --mup-init-output 1 --run-name timestral_w32768_d128h4_l3_align_cov_rep0_sphere_mups64_p16_scratch_emaramp_b64_fb64_d2z80k
+  --mup-base-layers 3 is the depth of the run, thus the depth rule of muP changes nothing. --mup-init-input 1 and
+  --mup-init-output 1 keep the init of no muP.
+  The other lines of run.env against the [S64] box run.env (logs_elisa/make_run4_mup.log): the code 4f5f4dc7 for the trainer,
+  the heads and the scores, no Hub token and HF_HUB_OFFLINE=1 (the local copy), STOPS 10 20 40 80 (no 60k), MAX_HEADS=4,
+  NUMPY_MADVISE_HUGEPAGE=0. The 6 scripts run.sh, supervise.sh, stop_at.sh, oom_guard.sh, follow_heads.sh and score_one.sh
+  are those of [S64] and [S128] (the same md5 as run_folder_cf-513au/ of [S128]).
+The args check (args_check4.py, logs_elisa/args_check_mup.txt: the resolved args of both FLAGS with the code 4f5f4dc7):
+    mup: reference False, new True: allowed
+    mup_init_input: reference 0.3, new 1.0: allowed
+    mup_init_output: reference 0.0, new 1.0: allowed
+    mup_rule: reference None, new mup: allowed
+    run_name: reference timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k, new timestral_w32768_d128h4_l3_align_cov_rep0_sphere_mups64_p16_scratch_emaramp_b64_fb64_d2z80k: allowed
+    width: reference 64, new 128: allowed
+    68 args equal, 6 differ
+  The model: 1,450,315 parameters (no teacher), width 128, 4 heads (head size 32), 3 + 3 layers, sphere true.
+  args check mup: PASS
+The muP check (mup_check.py of the cf#528 runner on the 0k save = step 250, logs_elisa/mup_check_0k.txt). A CPU build before
+  the start gave the same result:
+  the parameter groups:
+    lr_mult 1: 29 tensors (the input weights, the biases, forecast_query and the norm gains)
+    lr_mult 0.5 and weight decay 0.2: 28 hidden weights
+    lr_mult 0.5015 and weight decay 0.1994: the 6 mlp.w3 of the SwiGLU (fan-in 341, and 171 at the base width)
+  the std of each parameter with a random init over its std with no muP (same FLAGS with --mup false, same seed): 0.997 to
+    1.004, and 1.408 for one bias (encoder.output_layer.bias, after 250 steps).
+  the attention logit scale: 0.125 in 6 layers (sqrt(16) / 32, and 1 / sqrt(32) = 0.1768 with no muP).
+  muP check: hidden rate x 0.5: yes. Attention scale 0.125: yes. About 1.45M parameters: yes. Output init x 1/sqrt(2): NO,
+    because the model has no parameter of the muP class output. Thus muP changes no output init. The cf#513 orchestrator
+    (15:2x UTC): "my brief was wrong on that item": start with the brief FLAGS.
+The code: /workspace/code_4f5f4dc7 on the box, tree md5 cce912e983b5cb5923f7f692e939450a = the elisa copy of 4f5f4dc7
+  (setup_box4.sh: MATCH). The GPU tests of 4f5f4dc7 on cf-528e GPUs 1, 2 and 3 (15:13 to 15:20 UTC): tests/test_kernels.py
+  137 passed on each GPU.
+The data: the local copy /workspace/gift of GiftEvalPretrain, revision 6830b624 (check_local_copy.py --sha256, 15:35:14 UTC:
+  6,370 of 6,370 files with the size and the sha256 of the Hub).
+The box: cf-528e, a box of cf#528 (results/boxes_2026-12-25/box_record_cf-528e.txt). GPU 2: this trainer. The allocator:
+  PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True for the trainer only (as [S64]).
+The torch.compile cache: the trainer kept the shared cache /tmp/torchinductor_root. From 15:42 UTC each run.env sets its own
+  TORCHINDUCTOR_CACHE_DIR, for the heads and the scores (the box record). No value of the run changes.
+The start: 2026-12-25T15:37:19Z supervise: start 1 of 20: a new run (jobs4.py: TRAINER START on GPU 2, 15:37:17 UTC).
+The first lines of train.log:
+  2026-12-25T15:37:19Z run.sh: python3 /workspace/code_4f5f4dc7/train.py --arch timestral --query-tokens --rep-weight 0 --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --cr
+  timestral_w32768_d128h4_l3_align_cov_rep0_sphere_mups64_p16_scratch_emaramp_b64_fb64_d2z80k: 1,450,315 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align
+  first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+The first steps (train.log): 12.23 steps/s at step 400, 12.22 steps/s at step 1,000 (82 ms a step).
+The saves: at the steps 250 (the 0k save) and 1,000, then each 5k. stop_at.sh ends the trainer after the 80k save. The elisa
+  puller pull4.sh copies each save and its optimizer file to elisa (md5 = box, logs_cf-528e/md5_record.tsv) and to S3
+  (s3://model.artifacts/manual/cf_runs/cf-513/<run>/ckpt/, size and ETag = elisa, logs_cf-528e/s3_record.tsv). From 15:45 to
+  15:50 UTC, a bug of pull4.sh put the 0k and 1k pairs under the cf-528 prefix. The fixed puller put them again under the
+  cf-513 prefix. Then the runner deleted the 4 objects of the cf-528 prefix (logs_elisa/s3_wrong_prefix_delete.txt).
+The heads and the scores: the 4 heads and their 12 scores on cf-528f (end_record.txt).

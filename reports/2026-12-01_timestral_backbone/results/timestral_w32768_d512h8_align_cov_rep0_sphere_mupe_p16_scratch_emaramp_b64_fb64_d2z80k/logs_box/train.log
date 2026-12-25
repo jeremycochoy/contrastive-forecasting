@@ -1,0 +1,639 @@
+2026-12-22T11:51:38Z run.sh: python3 /workspace/cf513/code_3f3945b4/train.py --arch timestral --query-tokens --rep-weight 0 --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --width 512 --heads 8 --patch 16 --forecast-block 64 --late-queries off --latent-sphere true --mup true --mup-base-width 256 --mup-base-layers 6 --mup-init-input 1 --mup-init-output 1 --run-name timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k  (threads 4, Hub token: yes)
+train_lookahead: 4 chunks in flight for each large family, 32 read threads
+timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k: 45,987,915 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align
+first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+[    200] loss=108.4084  lr=2e-05  0.63 steps/s  step=1584ms  ETA 35.1h
+  -> saved checkpoints/timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_0k.pth
+[    400] loss=67.8323  lr=4e-05  1.68 steps/s  step=593ms  ETA 13.2h
+[    600] loss=48.8397  lr=6e-05  1.53 steps/s  step=653ms  ETA 14.4h
+[    800] loss=43.8291  lr=8e-05  1.65 steps/s  step=607ms  ETA 13.3h
+[   1000] loss=38.5319  lr=0.0001  1.68 steps/s  step=595ms  ETA 13.1h
+  -> saved checkpoints/timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_1k.pth
+[   1200] loss=42.0253  lr=0.00012  1.62 steps/s  step=614ms  ETA 13.5h
+[   1400] loss=40.0243  lr=0.00014  1.67 steps/s  step=598ms  ETA 13.1h
+[   1600] loss=34.4186  lr=0.00016  1.67 steps/s  step=598ms  ETA 13.0h
+[   1800] loss=36.1048  lr=0.00018  1.67 steps/s  step=600ms  ETA 13.0h
+[   2000] loss=33.5255  lr=0.0002  1.67 steps/s  step=598ms  ETA 12.9h
+[   2200] loss=29.8057  lr=0.00022  1.65 steps/s  step=606ms  ETA 13.1h
+[   2400] loss=33.2551  lr=0.00024  1.53 steps/s  step=652ms  ETA 14.1h
+[   2600] loss=31.4039  lr=0.00026  1.56 steps/s  step=639ms  ETA 13.7h
+[   2800] loss=31.7665  lr=0.00028  1.60 steps/s  step=627ms  ETA 13.4h
+[data] range read alibaba_cluster_trace_2018/data-00007-of-00010.arrow [272234600, 272241324) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/alibaba_cluster_trace_2018/data-00007-of-00010.arrow
+[data] range read alibaba_cluster_trace_2018/data-00007-of-00010.arrow [272234600, 272241324) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/alibaba_cluster_trace_2018/data-00007-of-00010.arrow
+[data] range read favorita_sales/data-00000-of-00002.arrow [64453696, 64457700) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/favorita_sales/data-00000-of-00002.arrow
+[data] range read azure_vm_traces_2017/data-00020-of-00022.arrow [25640, 26644) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/azure_vm_traces_2017/data-00020-of-00022.arrow
+[data] range read taxi_30min/data-00000-of-00001.arrow [58959504, 58963508) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/taxi_30min/data-00000-of-00001.arrow
+[data] range read borg_cluster_data_2011/data-00010-of-00031.arrow [77894288, 77895436) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00010-of-00031.arrow
+[data] range read favorita_sales/data-00000-of-00002.arrow [64453696, 64457700) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/favorita_sales/data-00000-of-00002.arrow
+[data] range read azure_vm_traces_2017/data-00020-of-00022.arrow [25640, 26644) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/azure_vm_traces_2017/data-00020-of-00022.arrow
+[data] range read taxi_30min/data-00000-of-00001.arrow [58959504, 58963508) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/taxi_30min/data-00000-of-00001.arrow
+[data] range read borg_cluster_data_2011/data-00010-of-00031.arrow [77894288, 77895436) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00010-of-00031.arrow
+[data] range read favorita_sales/data-00001-of-00002.arrow [248976216, 248980220) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/favorita_sales/data-00001-of-00002.arrow
+[data] range read taxi_30min/data-00000-of-00001.arrow [19366672, 19370676) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/taxi_30min/data-00000-of-00001.arrow
+[data] range read alibaba_cluster_trace_2018/data-00007-of-00010.arrow [272234600, 272241324) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/alibaba_cluster_trace_2018/data-00007-of-00010.arrow
+[data] range read borg_cluster_data_2011/data-00020-of-00031.arrow [234307688, 234308356) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00020-of-00031.arrow
+[data] range read weather/data-00000-of-00001.arrow [74028196, 74029532) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/weather/data-00000-of-00001.arrow
+[data] range read favorita_sales/data-00001-of-00002.arrow [136026672, 136030676) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/favorita_sales/data-00001-of-00002.arrow
+[data] range read favorita_sales/data-00001-of-00002.arrow [248976216, 248980220) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/favorita_sales/data-00001-of-00002.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [61841152, 61845156) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read alibaba_cluster_trace_2018/data-00001-of-00010.arrow [261702816, 261705060) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/alibaba_cluster_trace_2018/data-00001-of-00010.arrow
+[data] range read taxi_30min/data-00000-of-00001.arrow [19366672, 19370676) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/taxi_30min/data-00000-of-00001.arrow
+[data] range read borg_cluster_data_2011/data-00020-of-00031.arrow [234307688, 234308356) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00020-of-00031.arrow
+[data] range read weather/data-00000-of-00001.arrow [74028196, 74029532) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/weather/data-00000-of-00001.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [82439104, 82443108) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [135545584, 135549588) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read favorita_sales/data-00001-of-00002.arrow [136026672, 136030676) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/favorita_sales/data-00001-of-00002.arrow
+[data] range read residential_load_power/data-00000-of-00004.arrow [3496, 3524) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_load_power/data-00000-of-00004.arrow
+[data] range read alibaba_cluster_trace_2018/data-00001-of-00010.arrow [261707304, 261709548) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/alibaba_cluster_trace_2018/data-00001-of-00010.arrow
+[data] range read favorita_sales/data-00000-of-00002.arrow [64453696, 64457700) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/favorita_sales/data-00000-of-00002.arrow
+[data] range read azure_vm_traces_2017/data-00020-of-00022.arrow [25640, 26644) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/azure_vm_traces_2017/data-00020-of-00022.arrow
+[data] range read borg_cluster_data_2011/data-00010-of-00031.arrow [77894288, 77895436) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00010-of-00031.arrow
+[data] range read taxi_30min/data-00000-of-00001.arrow [58959504, 58963508) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/taxi_30min/data-00000-of-00001.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [61841152, 61845156) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read alibaba_cluster_trace_2018/data-00001-of-00010.arrow [261702816, 261705060) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/alibaba_cluster_trace_2018/data-00001-of-00010.arrow
+[data] range read buildings_900k/data-00022-of-00127.arrow [491443784, 491509320) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/buildings_900k/data-00022-of-00127.arrow
+[data] range read buildings_900k/data-00039-of-00127.arrow [210607136, 210672672) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/buildings_900k/data-00039-of-00127.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [113996032, 114000036) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read alibaba_cluster_trace_2018/data-00001-of-00010.arrow [261707304, 261709548) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/alibaba_cluster_trace_2018/data-00001-of-00010.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [82439104, 82443108) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read residential_load_power/data-00000-of-00004.arrow [3496, 3524) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_load_power/data-00000-of-00004.arrow
+[data] range read residential_pv_power/data-00000-of-00004.arrow [2924, 2964) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_pv_power/data-00000-of-00004.arrow
+[data] range read residential_load_power/data-00001-of-00004.arrow [3868, 3896) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_load_power/data-00001-of-00004.arrow
+[data] range read favorita_sales/data-00001-of-00002.arrow [248976216, 248980220) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/favorita_sales/data-00001-of-00002.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [135545584, 135549588) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read taxi_30min/data-00000-of-00001.arrow [19366672, 19370676) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/taxi_30min/data-00000-of-00001.arrow
+[data] range read azure_vm_traces_2017/data-00016-of-00022.arrow [132195720, 132196724) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/azure_vm_traces_2017/data-00016-of-00022.arrow
+[data] range read borg_cluster_data_2011/data-00022-of-00031.arrow [375711936, 375777472) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00022-of-00031.arrow
+[data] range read buildings_900k/data-00022-of-00127.arrow [491443784, 491509320) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/buildings_900k/data-00022-of-00127.arrow
+[data] range read buildings_900k/data-00039-of-00127.arrow [210607136, 210672672) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/buildings_900k/data-00039-of-00127.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [113996032, 114000036) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read weather/data-00000-of-00001.arrow [74028196, 74029532) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/weather/data-00000-of-00001.arrow
+[data] range read borg_cluster_data_2011/data-00020-of-00031.arrow [234307688, 234308356) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00020-of-00031.arrow
+[data] range read taxi_30min/data-00000-of-00001.arrow [106021112, 106025116) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/taxi_30min/data-00000-of-00001.arrow
+[data] range read residential_pv_power/data-00000-of-00004.arrow [3116, 3144) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_pv_power/data-00000-of-00004.arrow
+[data] range read residential_pv_power/data-00000-of-00004.arrow [2924, 2964) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_pv_power/data-00000-of-00004.arrow
+[data] range read favorita_sales/data-00001-of-00002.arrow [136026672, 136030676) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/favorita_sales/data-00001-of-00002.arrow
+[data] range read residential_load_power/data-00001-of-00004.arrow [3868, 3896) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_load_power/data-00001-of-00004.arrow
+[data] range read alibaba_cluster_trace_2018/data-00007-of-00010.arrow [272234600, 272241324) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/alibaba_cluster_trace_2018/data-00007-of-00010.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [61841152, 61845156) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read alibaba_cluster_trace_2018/data-00001-of-00010.arrow [261702816, 261705060) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/alibaba_cluster_trace_2018/data-00001-of-00010.arrow
+[data] range read azure_vm_traces_2017/data-00016-of-00022.arrow [132195720, 132196724) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/azure_vm_traces_2017/data-00016-of-00022.arrow
+[data] range read borg_cluster_data_2011/data-00022-of-00031.arrow [375711936, 375777472) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00022-of-00031.arrow
+[data] range read alibaba_cluster_trace_2018/data-00001-of-00010.arrow [261707304, 261709548) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/alibaba_cluster_trace_2018/data-00001-of-00010.arrow
+[data] range read residential_load_power/data-00000-of-00004.arrow [3496, 3524) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_load_power/data-00000-of-00004.arrow
+[data] range read taxi_30min/data-00000-of-00001.arrow [106021112, 106025116) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/taxi_30min/data-00000-of-00001.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [82439104, 82443108) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read m5/data-00000-of-00001.arrow [69366792, 69370796) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/m5/data-00000-of-00001.arrow
+[data] range read residential_pv_power/data-00000-of-00004.arrow [3116, 3144) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_pv_power/data-00000-of-00004.arrow
+[data] range read buildings_900k/data-00022-of-00127.arrow [491443784, 491509320) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/buildings_900k/data-00022-of-00127.arrow
+[data] range read buildings_900k/data-00039-of-00127.arrow [210607136, 210672672) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/buildings_900k/data-00039-of-00127.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [135545584, 135549588) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [113996032, 114000036) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read favorita_sales/data-00000-of-00002.arrow [64453696, 64457700) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/favorita_sales/data-00000-of-00002.arrow
+[data] range read azure_vm_traces_2017/data-00020-of-00022.arrow [25640, 26644) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/azure_vm_traces_2017/data-00020-of-00022.arrow
+[data] range read borg_cluster_data_2011/data-00010-of-00031.arrow [77894288, 77895436) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00010-of-00031.arrow
+[data] range read taxi_30min/data-00000-of-00001.arrow [58959504, 58963508) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/taxi_30min/data-00000-of-00001.arrow
+[data] range read residential_pv_power/data-00000-of-00004.arrow [2924, 2964) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_pv_power/data-00000-of-00004.arrow
+[data] range read residential_load_power/data-00001-of-00004.arrow [3868, 3896) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_load_power/data-00001-of-00004.arrow
+[data] range read m5/data-00000-of-00001.arrow [69366792, 69370796) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/m5/data-00000-of-00001.arrow
+[data] range read azure_vm_traces_2017/data-00016-of-00022.arrow [132195720, 132196724) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/azure_vm_traces_2017/data-00016-of-00022.arrow
+[data] range read borg_cluster_data_2011/data-00007-of-00031.arrow [449182864, 449183476) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00007-of-00031.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [41954800, 41958804) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read favorita_sales/data-00001-of-00002.arrow [248976216, 248980220) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/favorita_sales/data-00001-of-00002.arrow
+[data] range read taxi_30min/data-00000-of-00001.arrow [106021112, 106025116) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/taxi_30min/data-00000-of-00001.arrow
+[data] range read taxi_30min/data-00000-of-00001.arrow [19366672, 19370676) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/taxi_30min/data-00000-of-00001.arrow
+[data] range read borg_cluster_data_2011/data-00022-of-00031.arrow [375711936, 375777472) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00022-of-00031.arrow
+[data] range read residential_pv_power/data-00000-of-00004.arrow [3116, 3144) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_pv_power/data-00000-of-00004.arrow
+[data] range read weather/data-00000-of-00001.arrow [74028196, 74029532) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/weather/data-00000-of-00001.arrow
+[data] range read borg_cluster_data_2011/data-00020-of-00031.arrow [234307688, 234308356) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00020-of-00031.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [41954800, 41958804) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read borg_cluster_data_2011/data-00007-of-00031.arrow [449182864, 449183476) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00007-of-00031.arrow
+[data] range read favorita_sales/data-00001-of-00002.arrow [136026672, 136030676) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/favorita_sales/data-00001-of-00002.arrow
+[data] range read m5/data-00000-of-00001.arrow [69366792, 69370796) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/m5/data-00000-of-00001.arrow
+[data] range read alibaba_cluster_trace_2018/data-00001-of-00010.arrow [261702816, 261705060) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/alibaba_cluster_trace_2018/data-00001-of-00010.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [61841152, 61845156) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read alibaba_cluster_trace_2018/data-00001-of-00010.arrow [261707304, 261709548) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/alibaba_cluster_trace_2018/data-00001-of-00010.arrow
+[data] range read residential_load_power/data-00000-of-00004.arrow [3496, 3524) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_load_power/data-00000-of-00004.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [82439104, 82443108) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read buildings_900k/data-00022-of-00127.arrow [491443784, 491509320) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/buildings_900k/data-00022-of-00127.arrow
+[data] range read buildings_900k/data-00039-of-00127.arrow [210607136, 210672672) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/buildings_900k/data-00039-of-00127.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [135545584, 135549588) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [113996032, 114000036) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [41954800, 41958804) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read residential_pv_power/data-00000-of-00004.arrow [2924, 2964) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_pv_power/data-00000-of-00004.arrow
+[data] range read residential_load_power/data-00001-of-00004.arrow [3868, 3896) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_load_power/data-00001-of-00004.arrow
+[data] range read borg_cluster_data_2011/data-00007-of-00031.arrow [449182864, 449183476) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00007-of-00031.arrow
+[data] range read azure_vm_traces_2017/data-00016-of-00022.arrow [132195720, 132196724) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/azure_vm_traces_2017/data-00016-of-00022.arrow
+[data] range read taxi_30min/data-00000-of-00001.arrow [106021112, 106025116) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/taxi_30min/data-00000-of-00001.arrow
+[data] range read borg_cluster_data_2011/data-00022-of-00031.arrow [375711936, 375777472) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00022-of-00031.arrow
+[data] range read residential_pv_power/data-00000-of-00004.arrow [3116, 3144) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_pv_power/data-00000-of-00004.arrow
+[data] range read alibaba_cluster_trace_2018/data-00007-of-00010.arrow [272234600, 272241324) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/alibaba_cluster_trace_2018/data-00007-of-00010.arrow
+[data] range read m5/data-00000-of-00001.arrow [69366792, 69370796) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/m5/data-00000-of-00001.arrow
+[data] range read favorita_sales/data-00000-of-00002.arrow [64453696, 64457700) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/favorita_sales/data-00000-of-00002.arrow
+[data] range read azure_vm_traces_2017/data-00020-of-00022.arrow [25640, 26644) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/azure_vm_traces_2017/data-00020-of-00022.arrow
+[data] range read borg_cluster_data_2011/data-00010-of-00031.arrow [77894288, 77895436) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00010-of-00031.arrow
+[data] range read taxi_30min/data-00000-of-00001.arrow [58959504, 58963508) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/taxi_30min/data-00000-of-00001.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [41954800, 41958804) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read borg_cluster_data_2011/data-00007-of-00031.arrow [449182864, 449183476) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00007-of-00031.arrow
+[data] range read favorita_sales/data-00001-of-00002.arrow [248976216, 248980220) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/favorita_sales/data-00001-of-00002.arrow
+[data] range read taxi_30min/data-00000-of-00001.arrow [19366672, 19370676) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/taxi_30min/data-00000-of-00001.arrow
+[data] range read weather/data-00000-of-00001.arrow [74028196, 74029532) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/weather/data-00000-of-00001.arrow
+[data] range read borg_cluster_data_2011/data-00020-of-00031.arrow [288081960, 291714592) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00020-of-00031.arrow
+[data] range read alibaba_cluster_trace_2018/data-00001-of-00010.arrow [261702816, 261705060) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/alibaba_cluster_trace_2018/data-00001-of-00010.arrow
+[data] range read favorita_sales/data-00001-of-00002.arrow [136026672, 136030676) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/favorita_sales/data-00001-of-00002.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [61841152, 61845156) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read borg_cluster_data_2011/data-00020-of-00031.arrow [288081960, 291714592) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00020-of-00031.arrow
+[data] range read residential_load_power/data-00000-of-00004.arrow [3496, 3524) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_load_power/data-00000-of-00004.arrow
+[data] range read alibaba_cluster_trace_2018/data-00001-of-00010.arrow [261707304, 261709548) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/alibaba_cluster_trace_2018/data-00001-of-00010.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [82439104, 82443108) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read buildings_900k/data-00022-of-00127.arrow [491443784, 491509320) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/buildings_900k/data-00022-of-00127.arrow
+[data] range read buildings_900k/data-00039-of-00127.arrow [210607136, 210672672) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/buildings_900k/data-00039-of-00127.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [135545584, 135549588) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [113996032, 114000036) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read residential_pv_power/data-00000-of-00004.arrow [2924, 2964) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_pv_power/data-00000-of-00004.arrow
+[data] range read residential_load_power/data-00001-of-00004.arrow [3868, 3896) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_load_power/data-00001-of-00004.arrow
+[data] range read azure_vm_traces_2017/data-00016-of-00022.arrow [132195720, 132196724) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/azure_vm_traces_2017/data-00016-of-00022.arrow
+[data] range read taxi_30min/data-00000-of-00001.arrow [106021112, 106025116) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/taxi_30min/data-00000-of-00001.arrow
+[data] range read borg_cluster_data_2011/data-00020-of-00031.arrow [288081960, 291714592) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00020-of-00031.arrow
+[data] range read borg_cluster_data_2011/data-00022-of-00031.arrow [375711936, 375777472) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00022-of-00031.arrow
+[data] range read residential_pv_power/data-00000-of-00004.arrow [3116, 3144) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_pv_power/data-00000-of-00004.arrow
+[data] range read m5/data-00000-of-00001.arrow [69366792, 69370796) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/m5/data-00000-of-00001.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [41954800, 41958804) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read borg_cluster_data_2011/data-00007-of-00031.arrow [449182864, 449183476) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00007-of-00031.arrow
+[data] range read borg_cluster_data_2011/data-00020-of-00031.arrow [288081960, 291714592) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00020-of-00031.arrow
+[data] range read alibaba_cluster_trace_2018/data-00007-of-00010.arrow [272234600, 272241324) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/alibaba_cluster_trace_2018/data-00007-of-00010.arrow
+[data] range read favorita_sales/data-00000-of-00002.arrow [64453696, 64457700) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/favorita_sales/data-00000-of-00002.arrow
+[data] range read azure_vm_traces_2017/data-00020-of-00022.arrow [25640, 26644) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/azure_vm_traces_2017/data-00020-of-00022.arrow
+[data] range read taxi_30min/data-00000-of-00001.arrow [58959504, 58963508) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/taxi_30min/data-00000-of-00001.arrow
+[data] range read borg_cluster_data_2011/data-00010-of-00031.arrow [77894288, 77895436) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00010-of-00031.arrow
+[data] range read favorita_sales/data-00001-of-00002.arrow [248976216, 248980220) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/favorita_sales/data-00001-of-00002.arrow
+[data] range read taxi_30min/data-00000-of-00001.arrow [19366672, 19370676) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/taxi_30min/data-00000-of-00001.arrow
+[data] range read borg_cluster_data_2011/data-00020-of-00031.arrow [288081960, 291714592) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00020-of-00031.arrow
+[data] range read weather/data-00000-of-00001.arrow [74028196, 74029532) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/weather/data-00000-of-00001.arrow
+[data] range read favorita_sales/data-00001-of-00002.arrow [136026672, 136030676) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/favorita_sales/data-00001-of-00002.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [61841152, 61845156) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read alibaba_cluster_trace_2018/data-00001-of-00010.arrow [261702816, 261705060) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/alibaba_cluster_trace_2018/data-00001-of-00010.arrow
+[data] range read residential_load_power/data-00000-of-00004.arrow [3496, 3524) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_load_power/data-00000-of-00004.arrow
+[data] range read alibaba_cluster_trace_2018/data-00001-of-00010.arrow [261707304, 261709548) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/alibaba_cluster_trace_2018/data-00001-of-00010.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [82439104, 82443108) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read buildings_900k/data-00022-of-00127.arrow [491443784, 491509320) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/buildings_900k/data-00022-of-00127.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [113996032, 114000036) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [135545584, 135549588) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read buildings_900k/data-00039-of-00127.arrow [210607136, 210672672) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/buildings_900k/data-00039-of-00127.arrow
+[data] range read residential_pv_power/data-00000-of-00004.arrow [2924, 2964) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_pv_power/data-00000-of-00004.arrow
+[data] range read residential_load_power/data-00001-of-00004.arrow [3868, 3896) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_load_power/data-00001-of-00004.arrow
+[data] range read azure_vm_traces_2017/data-00016-of-00022.arrow [132195720, 132196724) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/azure_vm_traces_2017/data-00016-of-00022.arrow
+[data] range read borg_cluster_data_2011/data-00022-of-00031.arrow [375711936, 375777472) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00022-of-00031.arrow
+[data] range read residential_pv_power/data-00000-of-00004.arrow [3116, 3144) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_pv_power/data-00000-of-00004.arrow
+[data] range read taxi_30min/data-00000-of-00001.arrow [106021112, 106025116) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/taxi_30min/data-00000-of-00001.arrow
+[data] range read m5/data-00000-of-00001.arrow [69366792, 69370796) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/m5/data-00000-of-00001.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [41954800, 41958804) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read borg_cluster_data_2011/data-00007-of-00031.arrow [449182864, 449183476) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00007-of-00031.arrow
+[data] range read borg_cluster_data_2011/data-00020-of-00031.arrow [288081960, 291714592) failed, try 6/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00020-of-00031.arrow
+[data] range read alibaba_cluster_trace_2018/data-00007-of-00010.arrow [272234600, 272241324) failed, try 7/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/alibaba_cluster_trace_2018/data-00007-of-00010.arrow
+[data] range read azure_vm_traces_2017/data-00020-of-00022.arrow [25640, 26644) failed, try 7/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/azure_vm_traces_2017/data-00020-of-00022.arrow
+[data] range read favorita_sales/data-00000-of-00002.arrow [64453696, 64457700) failed, try 7/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/favorita_sales/data-00000-of-00002.arrow
+[data] range read taxi_30min/data-00000-of-00001.arrow [58959504, 58963508) failed, try 7/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/taxi_30min/data-00000-of-00001.arrow
+[data] range read borg_cluster_data_2011/data-00010-of-00031.arrow [77894288, 77895436) failed, try 7/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00010-of-00031.arrow
+[data] range read taxi_30min/data-00000-of-00001.arrow [19366672, 19370676) failed, try 7/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/taxi_30min/data-00000-of-00001.arrow
+[data] range read favorita_sales/data-00001-of-00002.arrow [248980224, 251962852) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/favorita_sales/data-00001-of-00002.arrow
+[data] range read weather/data-00000-of-00001.arrow [110862804, 128735468) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/weather/data-00000-of-00001.arrow
+[data] range read favorita_sales/data-00001-of-00002.arrow [136026672, 136030676) failed, try 7/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/favorita_sales/data-00001-of-00002.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [61841152, 61845156) failed, try 7/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read favorita_sales/data-00001-of-00002.arrow [248980224, 251962852) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/favorita_sales/data-00001-of-00002.arrow
+[data] range read alibaba_cluster_trace_2018/data-00001-of-00010.arrow [261702816, 261705060) failed, try 7/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/alibaba_cluster_trace_2018/data-00001-of-00010.arrow
+[data] range read residential_load_power/data-00000-of-00004.arrow [3496, 3524) failed, try 7/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_load_power/data-00000-of-00004.arrow
+[data] range read weather/data-00000-of-00001.arrow [110862804, 128735468) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/weather/data-00000-of-00001.arrow
+[data] range read alibaba_cluster_trace_2018/data-00001-of-00010.arrow [261707304, 261709548) failed, try 7/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/alibaba_cluster_trace_2018/data-00001-of-00010.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [82439104, 82443108) failed, try 7/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read buildings_900k/data-00022-of-00127.arrow [491443784, 491509320) failed, try 7/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/buildings_900k/data-00022-of-00127.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [113996032, 114000036) failed, try 7/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [135545584, 135549588) failed, try 7/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read buildings_900k/data-00039-of-00127.arrow [210607136, 210672672) failed, try 7/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/buildings_900k/data-00039-of-00127.arrow
+[data] range read residential_pv_power/data-00000-of-00004.arrow [2924, 2964) failed, try 7/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_pv_power/data-00000-of-00004.arrow
+[data] range read residential_load_power/data-00001-of-00004.arrow [3868, 3896) failed, try 7/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_load_power/data-00001-of-00004.arrow
+[data] range read azure_vm_traces_2017/data-00016-of-00022.arrow [132195720, 132196724) failed, try 7/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/azure_vm_traces_2017/data-00016-of-00022.arrow
+[data] range read favorita_sales/data-00001-of-00002.arrow [248980224, 251962852) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/favorita_sales/data-00001-of-00002.arrow
+[data] range read borg_cluster_data_2011/data-00022-of-00031.arrow [375711936, 375777472) failed, try 7/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00022-of-00031.arrow
+[data] range read weather/data-00000-of-00001.arrow [110862804, 128735468) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/weather/data-00000-of-00001.arrow
+[data] range read residential_pv_power/data-00000-of-00004.arrow [3116, 3144) failed, try 7/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/residential_pv_power/data-00000-of-00004.arrow
+[data] range read taxi_30min/data-00000-of-00001.arrow [106021112, 106025116) failed, try 7/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/taxi_30min/data-00000-of-00001.arrow
+[data] range read m5/data-00000-of-00001.arrow [69370800, 77022800) failed, try 1/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/m5/data-00000-of-00001.arrow
+[data] range read m5/data-00000-of-00001.arrow [69370800, 77022800) failed, try 2/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/m5/data-00000-of-00001.arrow
+[data] range read favorita_sales/data-00001-of-00002.arrow [248980224, 251962852) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/favorita_sales/data-00001-of-00002.arrow
+[data] range read wiki-rolling_nips/data-00000-of-00001.arrow [41954800, 41958804) failed, try 7/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/wiki-rolling_nips/data-00000-of-00001.arrow
+[data] range read borg_cluster_data_2011/data-00007-of-00031.arrow [449182864, 449183476) failed, try 7/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00007-of-00031.arrow
+[data] range read weather/data-00000-of-00001.arrow [110862804, 128735468) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/weather/data-00000-of-00001.arrow
+[data] range read m5/data-00000-of-00001.arrow [69370800, 77022800) failed, try 3/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/m5/data-00000-of-00001.arrow
+[data] range read m5/data-00000-of-00001.arrow [69370800, 77022800) failed, try 4/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/m5/data-00000-of-00001.arrow
+[data] range read favorita_sales/data-00001-of-00002.arrow [248980224, 251962852) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/favorita_sales/data-00001-of-00002.arrow
+[data] range read borg_cluster_data_2011/data-00020-of-00031.arrow [288081960, 291714592) failed, try 7/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/borg_cluster_data_2011/data-00020-of-00031.arrow
+[data] range read weather/data-00000-of-00001.arrow [110862804, 128735468) failed, try 5/20: 429 Client Error: Too Many Requests for url: https://huggingface.co/datasets/Salesforce/GiftEvalPretrain/resolve/6830b624de7ed2b3d3e5b85bb6959d81dcc5d874/weather/data-00000-of-00001.arrow
+[   3000] loss=32.2861  lr=0.0003  0.81 steps/s  step=1234ms  ETA 26.4h
+[   3200] loss=29.7969  lr=0.00032  1.45 steps/s  step=691ms  ETA 14.7h
+[   3400] loss=29.9993  lr=0.00034  1.51 steps/s  step=662ms  ETA 14.1h
+[   3600] loss=30.9434  lr=0.00036  1.43 steps/s  step=698ms  ETA 14.8h
+[   3800] loss=30.4032  lr=0.00038  1.45 steps/s  step=689ms  ETA 14.6h
+[   4000] loss=27.4809  lr=0.0004  0.89 steps/s  step=1127ms  ETA 23.8h
+[   4200] loss=27.6110  lr=0.00042  1.70 steps/s  step=590ms  ETA 12.4h
+[   4400] loss=28.0262  lr=0.00044  1.67 steps/s  step=598ms  ETA 12.6h
+[   4600] loss=29.9305  lr=0.00046  1.68 steps/s  step=596ms  ETA 12.5h
+[   4800] loss=33.1296  lr=0.00048  1.67 steps/s  step=599ms  ETA 12.5h
+[   5000] loss=35.8551  lr=0.0005  1.26 steps/s  step=794ms  ETA 16.5h
+  -> saved checkpoints/timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_5k.pth
+2026-12-22T12:52:29Z run.sh: python3 /workspace/cf513/code_1bf9dba2/train.py --arch timestral --query-tokens --rep-weight 0 --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 512 --heads 8 --patch 16 --forecast-block 64 --late-queries off --latent-sphere true --mup true --mup-base-width 256 --mup-base-layers 6 --mup-init-input 1 --mup-init-output 1 --run-name timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k --resume /workspace/cf513/timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k/checkpoints/timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_5k.pth (threads 4, Hub token: yes)
+resumed /workspace/cf513/timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k/checkpoints/timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_5k.pth at step 5000
+the GPU generator continues from the save
+timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_r2: 45,987,915 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align
+first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+[   5200] loss=31.8618  lr=0.00052  1.56 steps/s  step=642ms  ETA 13.3h
+[   5400] loss=28.6086  lr=0.00054  1.67 steps/s  step=599ms  ETA 12.4h
+[   5600] loss=33.0379  lr=0.00056  1.67 steps/s  step=598ms  ETA 12.4h
+[   5800] loss=44.2738  lr=0.00058  1.68 steps/s  step=597ms  ETA 12.3h
+[   6000] loss=31.3793  lr=0.0006  1.67 steps/s  step=598ms  ETA 12.3h
+[   6200] loss=29.5138  lr=0.00062  1.68 steps/s  step=597ms  ETA 12.2h
+[   6400] loss=33.5695  lr=0.00064  1.66 steps/s  step=602ms  ETA 12.3h
+[   6600] loss=37.2901  lr=0.00066  1.67 steps/s  step=599ms  ETA 12.2h
+[   6800] loss=31.3090  lr=0.00068  1.67 steps/s  step=600ms  ETA 12.2h
+[   7000] loss=31.3509  lr=0.0007  1.67 steps/s  step=601ms  ETA 12.2h
+[   7200] loss=30.0928  lr=0.00072  1.67 steps/s  step=600ms  ETA 12.1h
+[   7400] loss=31.8527  lr=0.00074  1.67 steps/s  step=597ms  ETA 12.0h
+[   7600] loss=31.0816  lr=0.00076  1.68 steps/s  step=597ms  ETA 12.0h
+[   7800] loss=30.2216  lr=0.00078  1.66 steps/s  step=601ms  ETA 12.1h
+[   8000] loss=29.5249  lr=0.0008  1.67 steps/s  step=598ms  ETA 12.0h
+[   8200] loss=39.9265  lr=0.00082  1.68 steps/s  step=597ms  ETA 11.9h
+[   8400] loss=38.8406  lr=0.00084  1.67 steps/s  step=601ms  ETA 11.9h
+[   8600] loss=36.5727  lr=0.00086  1.67 steps/s  step=599ms  ETA 11.9h
+[   8800] loss=35.2212  lr=0.00088  1.67 steps/s  step=599ms  ETA 11.8h
+[   9000] loss=31.0641  lr=0.0009  1.66 steps/s  step=602ms  ETA 11.9h
+[   9200] loss=39.5047  lr=0.00092  1.67 steps/s  step=599ms  ETA 11.8h
+[   9400] loss=26.0921  lr=0.00094  1.66 steps/s  step=602ms  ETA 11.8h
+[   9600] loss=27.3033  lr=0.00096  1.67 steps/s  step=598ms  ETA 11.7h
+[   9800] loss=34.5770  lr=0.00098  1.66 steps/s  step=602ms  ETA 11.7h
+[  10000] loss=30.8627  lr=0.001  1.67 steps/s  step=600ms  ETA 11.7h
+  -> saved checkpoints/timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_r2_10k.pth
+[  10200] loss=31.2639  lr=0.000997  1.66 steps/s  step=600ms  ETA 11.7h
+[  10400] loss=32.5897  lr=0.000994  1.67 steps/s  step=600ms  ETA 11.6h
+[  10600] loss=40.3403  lr=0.000991  1.66 steps/s  step=601ms  ETA 11.6h
+[  10800] loss=39.5061  lr=0.000989  1.66 steps/s  step=602ms  ETA 11.6h
+[  11000] loss=32.3298  lr=0.000986  1.68 steps/s  step=596ms  ETA 11.4h
+[  11200] loss=38.4639  lr=0.000983  1.67 steps/s  step=597ms  ETA 11.4h
+[  11400] loss=33.5391  lr=0.00098  1.67 steps/s  step=599ms  ETA 11.4h
+[  11600] loss=35.1912  lr=0.000977  1.67 steps/s  step=600ms  ETA 11.4h
+[  11800] loss=32.2786  lr=0.000974  1.67 steps/s  step=599ms  ETA 11.4h
+[  12000] loss=31.2574  lr=0.000971  1.67 steps/s  step=598ms  ETA 11.3h
+[  12200] loss=34.2700  lr=0.000969  1.66 steps/s  step=601ms  ETA 11.3h
+[  12400] loss=29.9436  lr=0.000966  1.67 steps/s  step=599ms  ETA 11.3h
+[  12600] loss=27.5784  lr=0.000963  1.67 steps/s  step=599ms  ETA 11.2h
+[  12800] loss=49.5432  lr=0.00096  1.66 steps/s  step=601ms  ETA 11.2h
+[  13000] loss=26.2572  lr=0.000957  1.67 steps/s  step=599ms  ETA 11.2h
+[  13200] loss=45.3393  lr=0.000954  1.67 steps/s  step=599ms  ETA 11.1h
+[  13400] loss=32.2599  lr=0.000951  1.66 steps/s  step=601ms  ETA 11.1h
+[  13600] loss=32.5802  lr=0.000949  1.67 steps/s  step=599ms  ETA 11.0h
+[  13800] loss=32.0535  lr=0.000946  1.67 steps/s  step=600ms  ETA 11.0h
+[  14000] loss=31.1955  lr=0.000943  1.67 steps/s  step=599ms  ETA 11.0h
+[  14200] loss=32.7746  lr=0.00094  1.67 steps/s  step=599ms  ETA 11.0h
+[  14400] loss=33.7817  lr=0.000937  1.67 steps/s  step=601ms  ETA 10.9h
+[  14600] loss=32.6439  lr=0.000934  1.67 steps/s  step=600ms  ETA 10.9h
+[  14800] loss=34.6309  lr=0.000931  1.67 steps/s  step=597ms  ETA 10.8h
+[  15000] loss=36.3770  lr=0.000929  1.68 steps/s  step=596ms  ETA 10.8h
+  -> saved checkpoints/timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_r2_15k.pth
+[  15200] loss=32.3069  lr=0.000926  1.65 steps/s  step=602ms  ETA 10.9h
+[  15400] loss=33.5625  lr=0.000923  1.67 steps/s  step=600ms  ETA 10.8h
+[  15600] loss=28.9895  lr=0.00092  1.65 steps/s  step=606ms  ETA 10.8h
+[  15800] loss=37.3769  lr=0.000917  1.66 steps/s  step=603ms  ETA 10.8h
+[  16000] loss=37.0055  lr=0.000914  1.67 steps/s  step=600ms  ETA 10.7h
+[  16200] loss=30.2044  lr=0.000911  1.67 steps/s  step=598ms  ETA 10.6h
+[  16400] loss=32.4728  lr=0.000909  1.67 steps/s  step=600ms  ETA 10.6h
+[  16600] loss=35.5597  lr=0.000906  1.67 steps/s  step=597ms  ETA 10.5h
+[  16800] loss=30.2968  lr=0.000903  1.68 steps/s  step=597ms  ETA 10.5h
+[  17000] loss=37.9144  lr=0.0009  1.67 steps/s  step=601ms  ETA 10.5h
+[  17200] loss=32.3687  lr=0.000897  1.67 steps/s  step=599ms  ETA 10.5h
+[  17400] loss=35.2139  lr=0.000894  1.67 steps/s  step=601ms  ETA 10.4h
+[  17600] loss=34.0886  lr=0.000891  1.67 steps/s  step=599ms  ETA 10.4h
+[  17800] loss=38.6211  lr=0.000889  1.67 steps/s  step=600ms  ETA 10.4h
+[  18000] loss=37.3898  lr=0.000886  1.67 steps/s  step=600ms  ETA 10.3h
+[  18200] loss=36.2586  lr=0.000883  1.67 steps/s  step=598ms  ETA 10.3h
+[  18400] loss=34.6587  lr=0.00088  1.67 steps/s  step=598ms  ETA 10.2h
+[  18600] loss=36.0302  lr=0.000877  1.66 steps/s  step=603ms  ETA 10.3h
+[  18800] loss=37.8368  lr=0.000874  1.68 steps/s  step=595ms  ETA 10.1h
+[  19000] loss=34.3306  lr=0.000871  1.67 steps/s  step=599ms  ETA 10.1h
+[  19200] loss=38.7023  lr=0.000869  1.67 steps/s  step=597ms  ETA 10.1h
+[  19400] loss=32.2561  lr=0.000866  1.67 steps/s  step=597ms  ETA 10.1h
+[  19600] loss=28.4118  lr=0.000863  1.67 steps/s  step=598ms  ETA 10.0h
+[  19800] loss=50.7402  lr=0.00086  1.66 steps/s  step=601ms  ETA 10.1h
+[  20000] loss=34.1559  lr=0.000857  1.67 steps/s  step=599ms  ETA 10.0h
+  -> saved checkpoints/timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_r2_20k.pth
+[  20200] loss=35.4782  lr=0.000854  1.67 steps/s  step=598ms  ETA 10.0h
+[  20400] loss=30.1825  lr=0.000851  1.67 steps/s  step=597ms  ETA 9.9h
+[  20600] loss=44.8135  lr=0.000849  1.67 steps/s  step=597ms  ETA 9.9h
+[  20800] loss=30.8124  lr=0.000846  1.68 steps/s  step=597ms  ETA 9.8h
+[  21000] loss=34.6903  lr=0.000843  1.67 steps/s  step=600ms  ETA 9.8h
+[  21200] loss=34.7421  lr=0.00084  1.67 steps/s  step=598ms  ETA 9.8h
+[  21400] loss=31.3128  lr=0.000837  1.67 steps/s  step=598ms  ETA 9.7h
+[  21600] loss=32.0171  lr=0.000834  1.67 steps/s  step=598ms  ETA 9.7h
+[  21800] loss=29.3925  lr=0.000831  1.66 steps/s  step=601ms  ETA 9.7h
+[  22000] loss=33.4696  lr=0.000829  1.67 steps/s  step=598ms  ETA 9.6h
+[  22200] loss=34.2408  lr=0.000826  1.66 steps/s  step=601ms  ETA 9.6h
+[  22400] loss=38.0950  lr=0.000823  1.67 steps/s  step=601ms  ETA 9.6h
+[  22600] loss=33.8914  lr=0.00082  1.67 steps/s  step=597ms  ETA 9.5h
+[  22800] loss=31.1658  lr=0.000817  1.66 steps/s  step=601ms  ETA 9.5h
+[  23000] loss=31.6275  lr=0.000814  1.67 steps/s  step=600ms  ETA 9.5h
+[  23200] loss=45.5349  lr=0.000811  1.66 steps/s  step=603ms  ETA 9.5h
+[  23400] loss=39.5269  lr=0.000809  1.67 steps/s  step=600ms  ETA 9.4h
+[  23600] loss=42.6637  lr=0.000806  1.67 steps/s  step=601ms  ETA 9.4h
+[  23800] loss=27.1821  lr=0.000803  1.68 steps/s  step=597ms  ETA 9.3h
+[  24000] loss=33.4362  lr=0.0008  1.67 steps/s  step=599ms  ETA 9.3h
+[  24200] loss=52.3672  lr=0.000797  1.67 steps/s  step=598ms  ETA 9.3h
+[  24400] loss=34.3723  lr=0.000794  1.67 steps/s  step=599ms  ETA 9.3h
+[  24600] loss=40.1163  lr=0.000791  1.67 steps/s  step=600ms  ETA 9.2h
+[  24800] loss=32.8591  lr=0.000789  1.68 steps/s  step=596ms  ETA 9.1h
+[  25000] loss=33.6872  lr=0.000786  1.66 steps/s  step=603ms  ETA 9.2h
+  -> saved checkpoints/timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_r2_25k.pth
+[  25200] loss=28.8235  lr=0.000783  1.67 steps/s  step=596ms  ETA 9.1h
+[  25400] loss=39.6567  lr=0.00078  1.67 steps/s  step=599ms  ETA 9.1h
+[  25600] loss=33.6765  lr=0.000777  1.67 steps/s  step=599ms  ETA 9.1h
+[  25800] loss=36.5981  lr=0.000774  1.66 steps/s  step=601ms  ETA 9.0h
+[  26000] loss=34.4240  lr=0.000771  1.68 steps/s  step=595ms  ETA 8.9h
+[  26200] loss=34.3599  lr=0.000769  1.67 steps/s  step=599ms  ETA 9.0h
+[  26400] loss=40.3439  lr=0.000766  1.67 steps/s  step=599ms  ETA 8.9h
+[  26600] loss=38.5011  lr=0.000763  1.67 steps/s  step=599ms  ETA 8.9h
+[  26800] loss=36.1832  lr=0.00076  1.67 steps/s  step=599ms  ETA 8.9h
+[  27000] loss=33.4501  lr=0.000757  1.66 steps/s  step=601ms  ETA 8.9h
+[  27200] loss=31.9389  lr=0.000754  1.68 steps/s  step=596ms  ETA 8.7h
+[  27400] loss=33.2579  lr=0.000751  1.68 steps/s  step=595ms  ETA 8.7h
+[  27600] loss=31.4438  lr=0.000749  1.68 steps/s  step=596ms  ETA 8.7h
+[  27800] loss=40.2565  lr=0.000746  1.67 steps/s  step=599ms  ETA 8.7h
+[  28000] loss=35.9042  lr=0.000743  1.67 steps/s  step=597ms  ETA 8.6h
+[  28200] loss=30.8271  lr=0.00074  1.67 steps/s  step=598ms  ETA 8.6h
+[  28400] loss=37.2079  lr=0.000737  1.68 steps/s  step=596ms  ETA 8.5h
+[  28600] loss=41.2991  lr=0.000734  1.68 steps/s  step=596ms  ETA 8.5h
+[  28800] loss=36.2979  lr=0.000731  1.67 steps/s  step=600ms  ETA 8.5h
+[  29000] loss=37.7714  lr=0.000729  1.66 steps/s  step=601ms  ETA 8.5h
+[  29200] loss=33.4163  lr=0.000726  1.67 steps/s  step=598ms  ETA 8.4h
+[  29400] loss=32.5574  lr=0.000723  1.67 steps/s  step=597ms  ETA 8.4h
+[  29600] loss=33.5284  lr=0.00072  1.67 steps/s  step=597ms  ETA 8.4h
+[  29800] loss=30.9896  lr=0.000717  1.66 steps/s  step=601ms  ETA 8.4h
+[  30000] loss=33.3545  lr=0.000714  1.67 steps/s  step=599ms  ETA 8.3h
+  -> saved checkpoints/timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_r2_30k.pth
+[  30200] loss=39.5501  lr=0.000711  1.67 steps/s  step=598ms  ETA 8.3h
+[  30400] loss=34.8878  lr=0.000709  1.67 steps/s  step=598ms  ETA 8.2h
+[  30600] loss=34.1489  lr=0.000706  1.68 steps/s  step=596ms  ETA 8.2h
+[  30800] loss=32.0077  lr=0.000703  1.67 steps/s  step=598ms  ETA 8.2h
+[  31000] loss=39.4988  lr=0.0007  1.66 steps/s  step=601ms  ETA 8.2h
+[  31200] loss=37.6593  lr=0.000697  1.67 steps/s  step=598ms  ETA 8.1h
+[  31400] loss=35.8403  lr=0.000694  1.67 steps/s  step=600ms  ETA 8.1h
+[  31600] loss=37.5890  lr=0.000691  1.67 steps/s  step=600ms  ETA 8.1h
+[  31800] loss=34.9296  lr=0.000689  1.67 steps/s  step=597ms  ETA 8.0h
+[  32000] loss=32.9307  lr=0.000686  1.67 steps/s  step=599ms  ETA 8.0h
+[  32200] loss=36.1238  lr=0.000683  1.67 steps/s  step=600ms  ETA 8.0h
+[  32400] loss=42.1962  lr=0.00068  1.68 steps/s  step=596ms  ETA 7.9h
+[  32600] loss=35.3092  lr=0.000677  1.67 steps/s  step=599ms  ETA 7.9h
+[  32800] loss=39.3020  lr=0.000674  1.67 steps/s  step=600ms  ETA 7.9h
+[  33000] loss=28.8148  lr=0.000671  1.67 steps/s  step=597ms  ETA 7.8h
+[  33200] loss=36.7911  lr=0.000669  1.67 steps/s  step=598ms  ETA 7.8h
+[  33400] loss=35.7803  lr=0.000666  1.67 steps/s  step=599ms  ETA 7.7h
+[  33600] loss=35.0368  lr=0.000663  1.67 steps/s  step=599ms  ETA 7.7h
+[  33800] loss=38.0502  lr=0.00066  1.67 steps/s  step=598ms  ETA 7.7h
+[  34000] loss=34.7104  lr=0.000657  1.67 steps/s  step=599ms  ETA 7.7h
+[  34200] loss=35.0638  lr=0.000654  1.66 steps/s  step=601ms  ETA 7.7h
+[  34400] loss=30.3537  lr=0.000651  1.67 steps/s  step=600ms  ETA 7.6h
+[  34600] loss=33.4078  lr=0.000649  1.66 steps/s  step=601ms  ETA 7.6h
+[  34800] loss=32.0790  lr=0.000646  1.66 steps/s  step=601ms  ETA 7.6h
+[  35000] loss=31.0287  lr=0.000643  1.67 steps/s  step=600ms  ETA 7.5h
+  -> saved checkpoints/timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_r2_35k.pth
+[  35200] loss=30.7820  lr=0.00064  1.66 steps/s  step=602ms  ETA 7.5h
+[  35400] loss=35.5605  lr=0.000637  1.67 steps/s  step=598ms  ETA 7.4h
+[  35600] loss=31.8517  lr=0.000634  1.66 steps/s  step=601ms  ETA 7.4h
+[  35800] loss=33.0541  lr=0.000631  1.67 steps/s  step=599ms  ETA 7.4h
+[  36000] loss=32.7843  lr=0.000629  1.67 steps/s  step=600ms  ETA 7.3h
+[  36200] loss=32.9634  lr=0.000626  1.68 steps/s  step=597ms  ETA 7.3h
+[  36400] loss=34.1887  lr=0.000623  1.66 steps/s  step=601ms  ETA 7.3h
+[  36600] loss=43.8732  lr=0.00062  1.68 steps/s  step=596ms  ETA 7.2h
+[  36800] loss=36.8867  lr=0.000617  1.66 steps/s  step=601ms  ETA 7.2h
+[  37000] loss=33.5337  lr=0.000614  1.66 steps/s  step=601ms  ETA 7.2h
+[  37200] loss=33.1594  lr=0.000611  1.66 steps/s  step=602ms  ETA 7.2h
+[  37400] loss=30.2000  lr=0.000609  1.67 steps/s  step=599ms  ETA 7.1h
+[  37600] loss=34.1496  lr=0.000606  1.66 steps/s  step=601ms  ETA 7.1h
+[  37800] loss=46.5703  lr=0.000603  1.67 steps/s  step=600ms  ETA 7.0h
+[  38000] loss=35.0463  lr=0.0006  1.67 steps/s  step=598ms  ETA 7.0h
+[  38200] loss=44.9688  lr=0.000597  1.67 steps/s  step=598ms  ETA 6.9h
+[  38400] loss=35.7852  lr=0.000594  1.67 steps/s  step=600ms  ETA 6.9h
+[  38600] loss=31.4697  lr=0.000591  1.67 steps/s  step=598ms  ETA 6.9h
+[  38800] loss=33.2446  lr=0.000589  1.67 steps/s  step=600ms  ETA 6.9h
+[  39000] loss=38.6389  lr=0.000586  1.66 steps/s  step=603ms  ETA 6.9h
+[  39200] loss=33.6093  lr=0.000583  1.66 steps/s  step=602ms  ETA 6.8h
+[  39400] loss=44.7486  lr=0.00058  1.65 steps/s  step=605ms  ETA 6.8h
+[  39600] loss=39.4915  lr=0.000577  1.67 steps/s  step=599ms  ETA 6.7h
+[  39800] loss=35.9958  lr=0.000574  1.66 steps/s  step=602ms  ETA 6.7h
+[  40000] loss=36.0146  lr=0.000571  1.67 steps/s  step=598ms  ETA 6.6h
+  -> saved checkpoints/timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_r2_40k.pth
+[  40200] loss=37.5572  lr=0.000569  1.66 steps/s  step=599ms  ETA 6.6h
+[  40400] loss=37.9363  lr=0.000566  1.68 steps/s  step=597ms  ETA 6.6h
+[  40600] loss=35.4101  lr=0.000563  1.68 steps/s  step=595ms  ETA 6.5h
+[  40800] loss=34.8934  lr=0.00056  1.67 steps/s  step=598ms  ETA 6.5h
+[  41000] loss=39.9928  lr=0.000557  1.66 steps/s  step=602ms  ETA 6.5h
+[  41200] loss=38.3204  lr=0.000554  1.66 steps/s  step=601ms  ETA 6.5h
+[  41400] loss=35.9390  lr=0.000551  1.67 steps/s  step=600ms  ETA 6.4h
+[  41600] loss=30.4244  lr=0.000549  1.67 steps/s  step=600ms  ETA 6.4h
+[  41800] loss=35.3875  lr=0.000546  1.67 steps/s  step=599ms  ETA 6.4h
+[  42000] loss=30.3049  lr=0.000543  1.67 steps/s  step=599ms  ETA 6.3h
+[  42200] loss=39.1731  lr=0.00054  1.67 steps/s  step=599ms  ETA 6.3h
+[  42400] loss=39.9899  lr=0.000537  1.67 steps/s  step=600ms  ETA 6.3h
+[  42600] loss=36.2902  lr=0.000534  1.66 steps/s  step=601ms  ETA 6.2h
+[  42800] loss=40.2617  lr=0.000531  1.67 steps/s  step=598ms  ETA 6.2h
+[  43000] loss=39.4163  lr=0.000529  1.67 steps/s  step=600ms  ETA 6.2h
+[  43200] loss=32.0898  lr=0.000526  1.67 steps/s  step=599ms  ETA 6.1h
+[  43400] loss=48.2121  lr=0.000523  1.66 steps/s  step=601ms  ETA 6.1h
+[  43600] loss=27.7801  lr=0.00052  1.66 steps/s  step=601ms  ETA 6.1h
+[  43800] loss=34.7144  lr=0.000517  1.67 steps/s  step=598ms  ETA 6.0h
+[  44000] loss=36.4650  lr=0.000514  1.67 steps/s  step=600ms  ETA 6.0h
+[  44200] loss=36.4356  lr=0.000511  1.67 steps/s  step=599ms  ETA 6.0h
+[  44400] loss=38.7718  lr=0.000509  1.67 steps/s  step=600ms  ETA 5.9h
+[  44600] loss=33.7761  lr=0.000506  1.66 steps/s  step=602ms  ETA 5.9h
+[  44800] loss=39.6203  lr=0.000503  1.66 steps/s  step=601ms  ETA 5.9h
+[  45000] loss=41.0600  lr=0.0005  1.67 steps/s  step=599ms  ETA 5.8h
+  -> saved checkpoints/timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_r2_45k.pth
+[  45200] loss=41.3019  lr=0.000497  1.66 steps/s  step=599ms  ETA 5.8h
+[  45400] loss=34.3994  lr=0.000494  1.66 steps/s  step=602ms  ETA 5.8h
+[  45600] loss=34.9847  lr=0.000491  1.66 steps/s  step=603ms  ETA 5.8h
+[  45800] loss=33.3838  lr=0.000489  1.68 steps/s  step=597ms  ETA 5.7h
+[  46000] loss=35.5448  lr=0.000486  1.67 steps/s  step=599ms  ETA 5.7h
+[  46200] loss=37.3783  lr=0.000483  1.66 steps/s  step=601ms  ETA 5.6h
+[  46400] loss=32.3694  lr=0.00048  1.67 steps/s  step=600ms  ETA 5.6h
+[  46600] loss=35.9580  lr=0.000477  1.66 steps/s  step=601ms  ETA 5.6h
+[  46800] loss=36.3037  lr=0.000474  1.66 steps/s  step=601ms  ETA 5.5h
+[  47000] loss=39.8974  lr=0.000471  1.66 steps/s  step=603ms  ETA 5.5h
+[  47200] loss=34.6472  lr=0.000469  1.67 steps/s  step=598ms  ETA 5.4h
+[  47400] loss=28.6142  lr=0.000466  1.66 steps/s  step=601ms  ETA 5.4h
+[  47600] loss=41.7698  lr=0.000463  1.67 steps/s  step=599ms  ETA 5.4h
+[  47800] loss=34.5293  lr=0.00046  1.66 steps/s  step=601ms  ETA 5.4h
+[  48000] loss=39.0946  lr=0.000457  1.66 steps/s  step=602ms  ETA 5.4h
+[  48200] loss=30.8556  lr=0.000454  1.66 steps/s  step=601ms  ETA 5.3h
+[  48400] loss=34.0808  lr=0.000451  1.66 steps/s  step=601ms  ETA 5.3h
+[  48600] loss=52.0502  lr=0.000449  1.66 steps/s  step=602ms  ETA 5.2h
+[  48800] loss=36.2905  lr=0.000446  1.67 steps/s  step=599ms  ETA 5.2h
+[  49000] loss=39.1586  lr=0.000443  1.66 steps/s  step=602ms  ETA 5.2h
+[  49200] loss=31.0423  lr=0.00044  1.66 steps/s  step=603ms  ETA 5.2h
+[  49400] loss=43.9632  lr=0.000437  1.66 steps/s  step=601ms  ETA 5.1h
+[  49600] loss=34.6698  lr=0.000434  1.67 steps/s  step=600ms  ETA 5.1h
+[  49800] loss=34.9401  lr=0.000431  1.67 steps/s  step=598ms  ETA 5.0h
+[  50000] loss=39.3363  lr=0.000429  1.66 steps/s  step=601ms  ETA 5.0h
+  -> saved checkpoints/timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_r2_50k.pth
+[  50200] loss=43.5149  lr=0.000426  1.66 steps/s  step=600ms  ETA 5.0h
+[  50400] loss=32.7653  lr=0.000423  1.67 steps/s  step=600ms  ETA 4.9h
+[  50600] loss=33.1938  lr=0.00042  1.67 steps/s  step=600ms  ETA 4.9h
+[  50800] loss=44.9802  lr=0.000417  1.66 steps/s  step=603ms  ETA 4.9h
+[  51000] loss=34.7061  lr=0.000414  1.67 steps/s  step=600ms  ETA 4.8h
+[  51200] loss=38.9628  lr=0.000411  1.66 steps/s  step=602ms  ETA 4.8h
+[  51400] loss=30.7350  lr=0.000409  1.66 steps/s  step=601ms  ETA 4.8h
+[  51600] loss=50.0117  lr=0.000406  1.66 steps/s  step=601ms  ETA 4.7h
+[  51800] loss=38.9705  lr=0.000403  1.67 steps/s  step=600ms  ETA 4.7h
+[  52000] loss=37.7772  lr=0.0004  1.66 steps/s  step=601ms  ETA 4.7h
+[  52200] loss=33.3629  lr=0.000397  1.66 steps/s  step=602ms  ETA 4.6h
+[  52400] loss=30.9831  lr=0.000394  1.67 steps/s  step=599ms  ETA 4.6h
+[  52600] loss=35.3351  lr=0.000391  1.66 steps/s  step=601ms  ETA 4.6h
+[  52800] loss=32.5079  lr=0.000389  1.67 steps/s  step=598ms  ETA 4.5h
+[  53000] loss=32.4185  lr=0.000386  1.67 steps/s  step=599ms  ETA 4.5h
+[  53200] loss=34.3831  lr=0.000383  1.66 steps/s  step=603ms  ETA 4.5h
+[  53400] loss=39.5685  lr=0.00038  1.66 steps/s  step=601ms  ETA 4.4h
+[  53600] loss=38.1299  lr=0.000377  1.66 steps/s  step=602ms  ETA 4.4h
+[  53800] loss=30.4733  lr=0.000374  1.66 steps/s  step=602ms  ETA 4.4h
+[  54000] loss=36.5473  lr=0.000371  1.66 steps/s  step=601ms  ETA 4.3h
+[  54200] loss=43.0792  lr=0.000369  1.66 steps/s  step=602ms  ETA 4.3h
+[  54400] loss=32.6151  lr=0.000366  1.66 steps/s  step=601ms  ETA 4.3h
+[  54600] loss=38.3223  lr=0.000363  1.66 steps/s  step=601ms  ETA 4.2h
+[  54800] loss=43.0390  lr=0.00036  1.67 steps/s  step=599ms  ETA 4.2h
+[  55000] loss=34.7858  lr=0.000357  1.67 steps/s  step=598ms  ETA 4.2h
+  -> saved checkpoints/timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_r2_55k.pth
+[  55200] loss=32.3432  lr=0.000354  1.65 steps/s  step=603ms  ETA 4.2h
+[  55400] loss=32.9781  lr=0.000351  1.67 steps/s  step=599ms  ETA 4.1h
+[  55600] loss=36.8946  lr=0.000349  1.66 steps/s  step=601ms  ETA 4.1h
+[  55800] loss=40.8466  lr=0.000346  1.66 steps/s  step=603ms  ETA 4.1h
+[  56000] loss=29.9412  lr=0.000343  1.67 steps/s  step=600ms  ETA 4.0h
+[  56200] loss=39.9763  lr=0.00034  1.66 steps/s  step=603ms  ETA 4.0h
+[  56400] loss=41.0738  lr=0.000337  1.66 steps/s  step=603ms  ETA 4.0h
+[  56600] loss=31.7877  lr=0.000334  1.66 steps/s  step=602ms  ETA 3.9h
+[  56800] loss=35.2827  lr=0.000331  1.66 steps/s  step=603ms  ETA 3.9h
+[  57000] loss=38.3880  lr=0.000329  1.67 steps/s  step=600ms  ETA 3.8h
+[  57200] loss=33.1196  lr=0.000326  1.66 steps/s  step=601ms  ETA 3.8h
+[  57400] loss=40.9399  lr=0.000323  1.67 steps/s  step=600ms  ETA 3.8h
+[  57600] loss=37.0264  lr=0.00032  1.66 steps/s  step=601ms  ETA 3.7h
+[  57800] loss=32.2257  lr=0.000317  1.67 steps/s  step=599ms  ETA 3.7h
+[  58000] loss=44.5156  lr=0.000314  1.66 steps/s  step=601ms  ETA 3.7h
+[  58200] loss=44.5937  lr=0.000311  1.66 steps/s  step=601ms  ETA 3.6h
+[  58400] loss=33.1071  lr=0.000309  1.66 steps/s  step=604ms  ETA 3.6h
+[  58600] loss=49.7580  lr=0.000306  1.67 steps/s  step=597ms  ETA 3.6h
+[  58800] loss=34.9949  lr=0.000303  1.66 steps/s  step=603ms  ETA 3.6h
+[  59000] loss=36.3095  lr=0.0003  1.67 steps/s  step=600ms  ETA 3.5h
+[  59200] loss=35.9985  lr=0.000297  1.67 steps/s  step=600ms  ETA 3.5h
+[  59400] loss=31.5312  lr=0.000294  1.67 steps/s  step=600ms  ETA 3.4h
+[  59600] loss=35.4883  lr=0.000291  1.66 steps/s  step=602ms  ETA 3.4h
+[  59800] loss=30.9219  lr=0.000289  1.66 steps/s  step=601ms  ETA 3.4h
+[  60000] loss=49.5937  lr=0.000286  1.67 steps/s  step=600ms  ETA 3.3h
+  -> saved checkpoints/timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_r2_60k.pth
+[  60200] loss=32.6782  lr=0.000283  1.66 steps/s  step=601ms  ETA 3.3h
+[  60400] loss=38.3008  lr=0.00028  1.66 steps/s  step=602ms  ETA 3.3h
+[  60600] loss=26.7076  lr=0.000277  1.66 steps/s  step=603ms  ETA 3.2h
+[  60800] loss=37.5917  lr=0.000274  1.66 steps/s  step=601ms  ETA 3.2h
+[  61000] loss=31.0567  lr=0.000271  1.66 steps/s  step=601ms  ETA 3.2h
+[  61200] loss=44.5066  lr=0.000269  1.66 steps/s  step=601ms  ETA 3.1h
+[  61400] loss=35.2082  lr=0.000266  1.67 steps/s  step=599ms  ETA 3.1h
+[  61600] loss=33.1062  lr=0.000263  1.66 steps/s  step=604ms  ETA 3.1h
+[  61800] loss=31.6069  lr=0.00026  1.66 steps/s  step=603ms  ETA 3.1h
+[  62000] loss=36.2371  lr=0.000257  1.67 steps/s  step=600ms  ETA 3.0h
+[  62200] loss=31.0012  lr=0.000254  1.67 steps/s  step=600ms  ETA 3.0h
+[  62400] loss=34.9884  lr=0.000251  1.66 steps/s  step=602ms  ETA 2.9h
+[  62600] loss=32.2195  lr=0.000249  1.67 steps/s  step=598ms  ETA 2.9h
+[  62800] loss=33.0479  lr=0.000246  1.66 steps/s  step=601ms  ETA 2.9h
+[  63000] loss=38.7631  lr=0.000243  1.66 steps/s  step=601ms  ETA 2.8h
+[  63200] loss=38.5328  lr=0.00024  1.66 steps/s  step=601ms  ETA 2.8h
+[  63400] loss=30.1155  lr=0.000237  1.67 steps/s  step=598ms  ETA 2.8h
+[  63600] loss=35.7451  lr=0.000234  1.67 steps/s  step=599ms  ETA 2.7h
+[  63800] loss=34.7135  lr=0.000231  1.68 steps/s  step=594ms  ETA 2.7h
+[  64000] loss=42.5125  lr=0.000229  1.67 steps/s  step=599ms  ETA 2.7h
+[  64200] loss=33.2566  lr=0.000226  1.67 steps/s  step=599ms  ETA 2.6h
+[  64400] loss=38.0548  lr=0.000223  1.66 steps/s  step=602ms  ETA 2.6h
+[  64600] loss=37.4123  lr=0.00022  1.67 steps/s  step=601ms  ETA 2.6h
+[  64800] loss=37.2689  lr=0.000217  1.66 steps/s  step=602ms  ETA 2.5h
+[  65000] loss=34.6579  lr=0.000214  1.67 steps/s  step=600ms  ETA 2.5h
+  -> saved checkpoints/timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_r2_65k.pth
+[  65200] loss=36.0022  lr=0.000211  1.66 steps/s  step=601ms  ETA 2.5h
+[  65400] loss=36.9887  lr=0.000209  1.67 steps/s  step=599ms  ETA 2.4h
+[  65600] loss=35.9999  lr=0.000206  1.66 steps/s  step=603ms  ETA 2.4h
+[  65800] loss=47.5632  lr=0.000203  1.67 steps/s  step=600ms  ETA 2.4h
+[  66000] loss=33.8619  lr=0.0002  1.67 steps/s  step=599ms  ETA 2.3h
+[  66200] loss=35.5314  lr=0.000197  1.67 steps/s  step=600ms  ETA 2.3h
+[  66400] loss=38.2363  lr=0.000194  1.66 steps/s  step=601ms  ETA 2.3h
+[  66600] loss=31.8701  lr=0.000191  1.67 steps/s  step=599ms  ETA 2.2h
+[  66800] loss=34.4184  lr=0.000189  1.67 steps/s  step=600ms  ETA 2.2h
+[  67000] loss=36.0599  lr=0.000186  1.67 steps/s  step=599ms  ETA 2.2h
+[  67200] loss=35.6889  lr=0.000183  1.67 steps/s  step=600ms  ETA 2.1h
+[  67400] loss=35.3412  lr=0.00018  1.67 steps/s  step=598ms  ETA 2.1h
+[  67600] loss=38.3948  lr=0.000177  1.67 steps/s  step=599ms  ETA 2.1h
+[  67800] loss=30.2546  lr=0.000174  1.67 steps/s  step=598ms  ETA 2.0h
+[  68000] loss=29.3967  lr=0.000171  1.67 steps/s  step=600ms  ETA 2.0h
+[  68200] loss=32.5841  lr=0.000169  1.67 steps/s  step=598ms  ETA 2.0h
+[  68400] loss=34.8250  lr=0.000166  1.66 steps/s  step=601ms  ETA 1.9h
+[  68600] loss=28.3558  lr=0.000163  1.67 steps/s  step=598ms  ETA 1.9h
+[  68800] loss=30.9947  lr=0.00016  1.68 steps/s  step=596ms  ETA 1.9h
+[  69000] loss=35.8686  lr=0.000157  1.67 steps/s  step=600ms  ETA 1.8h
+[  69200] loss=49.2851  lr=0.000154  1.68 steps/s  step=597ms  ETA 1.8h
+[  69400] loss=35.2200  lr=0.000151  1.67 steps/s  step=600ms  ETA 1.8h
+[  69600] loss=37.1191  lr=0.000149  1.67 steps/s  step=600ms  ETA 1.7h
+[  69800] loss=29.0530  lr=0.000146  1.67 steps/s  step=599ms  ETA 1.7h
+[  70000] loss=39.5000  lr=0.000143  1.68 steps/s  step=596ms  ETA 1.7h
+  -> saved checkpoints/timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_r2_70k.pth
+[  70200] loss=34.7841  lr=0.00014  1.66 steps/s  step=599ms  ETA 1.6h
+[  70400] loss=55.7233  lr=0.000137  1.67 steps/s  step=597ms  ETA 1.6h
+[  70600] loss=31.2680  lr=0.000134  1.68 steps/s  step=596ms  ETA 1.6h
+[  70800] loss=29.6657  lr=0.000131  1.67 steps/s  step=599ms  ETA 1.5h
+[  71000] loss=38.9742  lr=0.000129  1.68 steps/s  step=597ms  ETA 1.5h
+[  71200] loss=33.2053  lr=0.000126  1.67 steps/s  step=600ms  ETA 1.5h
+[  71400] loss=33.7038  lr=0.000123  1.68 steps/s  step=595ms  ETA 1.4h
+[  71600] loss=36.1532  lr=0.00012  1.68 steps/s  step=597ms  ETA 1.4h
+[  71800] loss=35.1514  lr=0.000117  1.67 steps/s  step=600ms  ETA 1.4h
+[  72000] loss=34.7338  lr=0.000114  1.68 steps/s  step=595ms  ETA 1.3h
+[  72200] loss=36.8051  lr=0.000111  1.67 steps/s  step=597ms  ETA 1.3h
+[  72400] loss=30.6401  lr=0.000109  1.68 steps/s  step=595ms  ETA 1.3h
+[  72600] loss=39.6751  lr=0.000106  1.67 steps/s  step=600ms  ETA 1.2h
+[  72800] loss=25.3030  lr=0.000103  1.66 steps/s  step=602ms  ETA 1.2h
+[  73000] loss=34.4084  lr=0.0001  1.66 steps/s  step=601ms  ETA 1.2h
+[  73200] loss=34.6341  lr=9.71e-05  1.66 steps/s  step=601ms  ETA 1.1h
+[  73400] loss=34.8186  lr=9.43e-05  1.66 steps/s  step=601ms  ETA 1.1h
+[  73600] loss=33.4445  lr=9.14e-05  1.66 steps/s  step=602ms  ETA 1.1h
+[  73800] loss=49.8673  lr=8.86e-05  1.67 steps/s  step=599ms  ETA 1.0h
+[  74000] loss=31.6817  lr=8.57e-05  1.66 steps/s  step=602ms  ETA 1.0h
+[  74200] loss=40.7920  lr=8.29e-05  1.67 steps/s  step=599ms  ETA 1.0h
+[  74400] loss=30.0962  lr=8e-05  1.66 steps/s  step=602ms  ETA 0.9h
+[  74600] loss=28.9558  lr=7.71e-05  1.66 steps/s  step=601ms  ETA 0.9h
+[  74800] loss=41.5131  lr=7.43e-05  1.66 steps/s  step=601ms  ETA 0.9h
+[  75000] loss=34.3009  lr=7.14e-05  1.68 steps/s  step=596ms  ETA 0.8h
+  -> saved checkpoints/timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_r2_75k.pth
+[  75200] loss=31.3868  lr=6.86e-05  1.66 steps/s  step=599ms  ETA 0.8h
+[  75400] loss=37.2024  lr=6.57e-05  1.66 steps/s  step=602ms  ETA 0.8h
+[  75600] loss=33.6895  lr=6.29e-05  1.66 steps/s  step=601ms  ETA 0.7h
+[  75800] loss=41.1443  lr=6e-05  1.67 steps/s  step=599ms  ETA 0.7h
+[  76000] loss=32.6011  lr=5.71e-05  1.66 steps/s  step=601ms  ETA 0.7h
+[  76200] loss=32.8768  lr=5.43e-05  1.66 steps/s  step=601ms  ETA 0.6h
+[  76400] loss=32.9966  lr=5.14e-05  1.67 steps/s  step=600ms  ETA 0.6h
+[  76600] loss=31.0396  lr=4.86e-05  1.67 steps/s  step=601ms  ETA 0.6h
+[  76800] loss=28.8475  lr=4.57e-05  1.67 steps/s  step=599ms  ETA 0.5h
+[  77000] loss=33.1260  lr=4.29e-05  1.66 steps/s  step=603ms  ETA 0.5h
+[  77200] loss=33.4175  lr=4e-05  1.66 steps/s  step=604ms  ETA 0.5h
+[  77400] loss=36.1806  lr=3.71e-05  1.66 steps/s  step=602ms  ETA 0.4h
+[  77600] loss=38.3769  lr=3.43e-05  1.66 steps/s  step=601ms  ETA 0.4h
+[  77800] loss=32.5794  lr=3.14e-05  1.66 steps/s  step=601ms  ETA 0.4h
+[  78000] loss=33.4304  lr=2.86e-05  1.66 steps/s  step=601ms  ETA 0.3h
+[  78200] loss=33.5907  lr=2.57e-05  1.67 steps/s  step=600ms  ETA 0.3h
+[  78400] loss=35.8593  lr=2.29e-05  1.67 steps/s  step=600ms  ETA 0.3h
+[  78600] loss=36.5723  lr=2e-05  1.66 steps/s  step=601ms  ETA 0.2h
+[  78800] loss=31.3223  lr=1.71e-05  1.67 steps/s  step=599ms  ETA 0.2h
+[  79000] loss=30.2497  lr=1.43e-05  1.66 steps/s  step=602ms  ETA 0.2h
+[  79200] loss=31.6977  lr=1.14e-05  1.67 steps/s  step=599ms  ETA 0.1h
+[  79400] loss=33.3955  lr=8.57e-06  1.67 steps/s  step=601ms  ETA 0.1h
+[  79600] loss=34.8005  lr=5.71e-06  1.66 steps/s  step=602ms  ETA 0.1h
+[  79800] loss=30.5964  lr=2.86e-06  1.67 steps/s  step=600ms  ETA 0.0h
+[  80000] loss=33.1050  lr=0  1.67 steps/s  step=599ms  ETA 0.0h
+  -> saved checkpoints/timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_r2_80k.pth
+  -> saved checkpoints/timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_r2_final.pth

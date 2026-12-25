@@ -45,10 +45,11 @@ DEFAULTS = dict(dropkey=0.0, time_scale_embedding="zero")
 ARCHS = {
     "ours": dict(heads=8, norm="ewma", patch_embedding="gru", dropout=0.1),
     "timestral": dict(norm="timestral", patch_embedding="timestral", dropout=0.0, latent_sphere="true",
-                      mup="false", qk_norm="false", attn_out_norm="false", block_norm="rms", ffn="swiglu"),
+                      mup="false", completep="false", qk_norm="false", attn_out_norm="false", block_norm="rms",
+                      ffn="swiglu"),
 }
 TIMESTRAL_FLAGS = ("query_tokens", "forecast_block", "qk_norm", "attn_out_norm", "block_norm", "ffn", "mup",
-                   "mup_base_width", "mup_base_layers", "mup_init_input", "mup_init_output")
+                   "completep", "mup_base_width", "mup_base_layers", "mup_init_input", "mup_init_output")
 # --query-tokens (#513): random forecast blocks of 1 to --forecast-block patches tile each window, as in
 # Timestral. The default block is 1 of each FORECAST_PART patches of the window (12.5 %), the share of
 # Timestral (32 of 256): 8 patches of a window of 1,024 values, 32 of 4,096. One pooled term of each loss
@@ -60,19 +61,20 @@ PATCH = 16                  # the values of a patch: the default of --patch
 HORIZONS = 4                # our forecaster: the patches ahead that the loss forecasts
 # The recipe of each loss. A flag on the command line wins over the value of the recipe. These
 # values are not flags: the precision of the attention, the feed-forward net and the convolution,
-# muP, the EMA teacher and the gradient clip (0: none). tau: the temperature of the contrastive
+# the muP rule of our backbone (that of the paper runs), the EMA teacher and the gradient clip (0: none). The
+# flags of the Timestral backbone give its muP rule (check_mup). tau: the temperature of the contrastive
 # fraction and of L_rep (--tau). values: the
 # Moirai-style baseline of the paper, with 5 patch sizes and their value heads. It reads none of the
 # flags of LATENT_FLAGS.
 _OURS = dict(width=320, encoder_layers=6, forecaster_layers=6, schedule="constant", latent_sphere="true",
              ema_tau=0.99995, ema_schedule="ramp", sigreg_e=1.0, sigreg_h=1.0, negatives=L.NEGATIVES,
-             horizon_weights="equal", precision="bf16", mup=True, teacher=True, grad_clip=0.0)
+             horizon_weights="equal", precision="bf16", mup_rule=M.PAPER_RULE, teacher=True, grad_clip=0.0)
 LOSSES = {
     "align": dict(_OURS, align_weight=10.0, rep_weight=0.1, tau=1.0),
     "contrastive": dict(_OURS, align_weight=0.0, tau=0.3, contrastive_weight=POOLED_WEIGHT, representation_pair="true",
                         forecast_negatives="forecasts-rows"),
     "values": dict(width=384, encoder_layers=3, forecaster_layers=3, schedule="cosine",
-                   latent_sphere="false", precision="fp32", mup=False, teacher=False, grad_clip=1.0),
+                   latent_sphere="false", precision="fp32", mup_rule=None, teacher=False, grad_clip=1.0),
 }
 LATENT_FLAGS = ("ema_tau", "ema_schedule", "sigreg_e", "sigreg_h", "negatives", "horizon_weights", "align_weight",
                 "rep_weight", "contrastive_weight", "tau")
@@ -86,7 +88,7 @@ WINDOW_FLAGS = ("window", "forecast-block")
 MUP = dict(base_width=64, base_layers=3, init_input=0.3, init_output=0.0)
 EMA_TAU_END = 1.0           # --ema-schedule ramp: the EMA momentum ramps to 1 over the run
 MIXUP_ALPHA = 0.2
-BETAS, WEIGHT_DECAY = (0.9, 0.98), 0.1
+BETAS, WEIGHT_DECAY, EPS = (0.9, 0.98), 0.1, 1e-8
 
 
 def parse_args(argv=None):
@@ -142,22 +144,29 @@ def parse_args(argv=None):
                    help="timestral: the norm before the attention and the feed-forward net (rms)")
     p.add_argument("--ffn", choices=("swiglu", "gelu"), help="timestral: the feed-forward net (swiglu)")
     p.add_argument("--mup", choices=("true", "false"),
-                   help="timestral: our muP (false). It needs --heads that divides --mup-base-width into heads of a "
+                   help="timestral: muP (false), the width rules of muP and the depth rule of Depth-muP (README.md). "
+                        "It excludes --completep. It needs --heads that divides --mup-base-width into heads of a "
                         "multiple of 4 values, for example --heads 8 at the base width 64")
+    p.add_argument("--completep", choices=("true", "false"),
+                   help="timestral: CompleteP (false), its width and depth rules with alpha = 1 (README.md). It "
+                        "excludes --mup. The same base flags and needs as --mup")
     p.add_argument("--mup-base-width", type=int,
-                   help=f"--mup true: the width of the base model of muP ({MUP['base_width']}), with the heads of "
-                        "--heads. At the base width, the attention scale is that of no muP, and each weight keeps its "
-                        "rate and its weight decay")
+                   help=f"--mup true or --completep true: the width of the base model ({MUP['base_width']}), with the "
+                        "heads of --heads. At the base width and the base depth, the attention scale is that of no "
+                        "muP, and each weight keeps its rate, its weight decay and its AdamW epsilon")
     p.add_argument("--mup-base-layers", type=int,
-                   help=f"--mup true: the layers of each stack of the base model ({MUP['base_layers']}). The residual "
-                        "branches of a stack of n layers get the factor base / n")
+                   help=f"--mup true or --completep true: the layers of each stack of the base model "
+                        f"({MUP['base_layers']}). In a stack of L layers, --mup multiplies each residual branch, and "
+                        "the rate of each weight matrix of a branch, by sqrt(base / L) (Depth-muP). --completep "
+                        "multiplies each residual branch by base / L, and the AdamW epsilon of the block by base / L")
     p.add_argument("--mup-init-input", type=float,
-                   help=f"--mup true: the factor of the init of the input weights of the patch embedding "
-                        f"({MUP['init_input']}). 1: the init of no muP")
+                   help=f"--mup true or --completep true: the factor of the init of the input weights of the patch "
+                        f"embedding ({MUP['init_input']}). 1: the init of no muP")
     p.add_argument("--mup-init-output", type=float,
-                   help=f"--mup true: the factor of the init of the output weights of the last layer of each stack "
-                        f"({MUP['init_output']}: 0 at init). 1: the init of no muP. With --mup-base-width and "
-                        "--mup-base-layers at the shape of the model and both factors at 1, muP changes nothing")
+                   help=f"--mup true or --completep true: the factor of the init of the output weights of the last "
+                        f"layer of each stack ({MUP['init_output']}: 0 at init). 1: the init of no muP. With "
+                        "--mup-base-width and --mup-base-layers at the shape of the model and both factors at 1, the 2 "
+                        "rules change nothing")
     p.add_argument("--ema-tau", type=float,
                    help="the EMA momentum (0.99995). 0: the teacher copies the student")
     p.add_argument("--ema-schedule", choices=("ramp", "constant"),
@@ -211,13 +220,14 @@ def parse_args(argv=None):
     p.add_argument("--device", default="cuda")
     p.add_argument("--compile", choices=("true", "false"),
                    help="--arch timestral on a GPU: torch.compile of each layer, with the numbers of the layers to the "
-                        "bf16 rounding (default: true with --dropout 0, else false). The first step compiles for about "
-                        "1 minute")
+                        "bf16 rounding (default: true, also with --dropout). The first step compiles for about 1 "
+                        "minute")
     p.add_argument("--kernels", choices=("fused", "torch"), default="fused",
                    help="the series negatives, the sums of SIGReg and the time attention of --arch timestral: fused (the "
                         "kernels of kernels.py on a GPU) or torch (the code of loss.py and "
-                        "scaled_dot_product_attention). DropKey, dropout and a head size other than 16, 24, 32, 64 or "
-                        "128 run the attention of torch")
+                        "scaled_dot_product_attention). DropKey and a head size other than 16, 24, 32, 64 or 128 run "
+                        "the attention of torch. --dropout runs the attention of torch at a head size other than 24 or "
+                        "32")
     p.add_argument("--run-name", default="run")
     p.add_argument("--save-dir", default="checkpoints")
     p.add_argument("--save-every", type=int, default=5000)
@@ -265,9 +275,9 @@ def parse_args(argv=None):
     # The rules of the values that are not observed (M.MISSING_RULES): those of Timestral for a new run of the
     # Timestral backbone. A --resume keeps the rules of its save (main).
     a.missing = "timestral" if a.arch == "timestral" else "zeros"
-    if a.compile == "true" and (a.arch != "timestral" or a.dropout > 0):
-        p.error("--compile true needs --arch timestral and --dropout 0: the compiled layers draw other dropout masks")
-    a.compile = a.arch == "timestral" and a.dropout == 0 if a.compile is None else a.compile == "true"
+    if a.compile == "true" and a.arch != "timestral":
+        p.error("--compile true needs --arch timestral")
+    a.compile = a.arch == "timestral" if a.compile is None else a.compile == "true"
     if a.mix != "paper" and a.triplets:
         p.error("--triplets needs --mix paper")
     if a.mix != "timestral" and (a.composite_ratio or a.crossfade_ratio):
@@ -319,15 +329,26 @@ def check_arch(p, a, given):
         a.heads = a.width // TB.HEAD_SIZE
     if a.width % a.heads or (a.width // a.heads) % 4:
         p.error("--arch timestral: RoPE needs a head size (width / heads) that is a multiple of 4")
-    a.mup, a.qk_norm, a.attn_out_norm = (getattr(a, k) == "true" for k in ("mup", "qk_norm", "attn_out_norm"))
+    a.qk_norm, a.attn_out_norm = (getattr(a, k) == "true" for k in ("qk_norm", "attn_out_norm"))
+    check_mup(p, a, given)
+
+
+def check_mup(p, a, given):
+    """Set the muP rule of the Timestral backbone from --mup and --completep, which exclude each other, then stop on a
+    base flag with no rule, and on a base out of its limits. The rules have the names of their flags."""
+    a.mup, a.completep = a.mup == "true", a.completep == "true"
+    if a.mup and a.completep:
+        p.error("--mup true and --completep true exclude each other. --mup true: the width rules of muP and the depth "
+                "rule of Depth-muP. --completep true: the width and depth rules of CompleteP")
+    a.mup_rule = M.MUP_RULE if a.mup else M.COMPLETEP_RULE if a.completep else None
     base_flags = [f for f in given if f.startswith("--mup-")]
-    if base_flags and not a.mup:
-        p.error(f"{', '.join(base_flags)} needs --mup true")
+    if base_flags and not a.mup_rule:
+        p.error(f"{', '.join(base_flags)} needs --mup true or --completep true")
     base = a.mup_base_width
-    if a.mup and (base < 1 or a.mup_base_layers < 1):
+    if a.mup_rule and (base < 1 or a.mup_base_layers < 1):
         p.error("--mup-base-width and --mup-base-layers count from 1")
-    if a.mup and (base % a.heads or (base // a.heads) % 4):
-        p.error(f"--mup true needs --heads that divides {base // 4}: the base model of muP has the width {base} "
+    if a.mup_rule and (base % a.heads or (base // a.heads) % 4):
+        p.error(f"--{a.mup_rule} true needs --heads that divides {base // 4}: the base model has the width {base} "
                 "(--mup-base-width), and RoPE needs a head size that is a multiple of 4")
 
 
@@ -792,12 +813,13 @@ def ema_tau_at(step, args):
 
 def mup_arguments(args):
     """The keyword arguments of M.mup_setup: the flags --mup-base-width, --mup-base-layers, --mup-init-input and
-    --mup-init-output, with the defaults MUP."""
-    return {k: getattr(args, f"mup_{k}") for k in MUP}
+    --mup-init-output, with the defaults MUP, and the muP rule of the command."""
+    return {**{k: getattr(args, f"mup_{k}") for k in MUP}, "rule": args.mup_rule}
 
 
 def build(args, device):
-    """The model and its AdamW. muP sets the init and the rate of each parameter group."""
+    """The model and its AdamW. muP sets the init, and the rate, the weight decay and the AdamW epsilon of each
+    parameter group."""
     config = dict(width=args.width, heads=args.heads, encoder_layers=args.encoder_layers,
                   forecaster_layers=args.forecaster_layers, patch_embedding=args.patch_embedding,
                   dropout=args.dropout, dropkey=args.dropkey, conv=args.conv_kernel,
@@ -811,25 +833,25 @@ def build(args, device):
                       patch=args.patch, window=args.window // args.patch,   # the patches of a training window
                       missing=args.missing, late_queries=args.late_queries)
     model = M.build_backbone(**config)
-    mults = M.mup_setup(model, config, **mup_arguments(args)) if args.mup else {}
+    mults = M.mup_setup(model, config, **mup_arguments(args)) if args.mup_rule else {}
     if args.teacher:
         model.make_teacher()
     model.to(device)
-    if args.arch == "timestral" and args.kernels == "fused" and args.dropout == 0:
-        model.fused = kernels.attention_available(device, args.width // args.heads)
+    if args.arch == "timestral" and args.kernels == "fused":
+        model.fused = kernels.attention_available(device, args.width // args.heads, args.dropout)
     if args.compile and device.type == "cuda":
         M.compile_layers(model)
     groups = {}
     for name, p in model.named_parameters():
         if name.startswith("teacher_"):
             continue
-        lr_m, wd_m = mults.get(name, (1.0, 1.0))
-        group = groups.setdefault((lr_m, wd_m), {"params": [], "lr": args.lr * lr_m,
-                                                 "weight_decay": WEIGHT_DECAY * wd_m})
+        lr_m, wd_m, eps_m = mults.get(name, (1.0, 1.0, 1.0))
+        group = groups.setdefault((lr_m, wd_m, eps_m), {"params": [], "lr": args.lr * lr_m,
+                                                        "weight_decay": WEIGHT_DECAY * wd_m, "eps": EPS * eps_m})
         if mults:
             group["lr_mult"] = lr_m
         group["params"].append(p)
-    opt = torch.optim.AdamW(list(groups.values()), lr=args.lr, weight_decay=WEIGHT_DECAY, betas=BETAS)
+    opt = torch.optim.AdamW(list(groups.values()), lr=args.lr, weight_decay=WEIGHT_DECAY, betas=BETAS, eps=EPS)
     if args.time_scale_embedding == "zero":                  # ablation row 5: no time scale
         with torch.no_grad():
             for table in (model.freq_embedding, model.seasonality_embedding):
@@ -915,24 +937,39 @@ def check_resume(args, state):
            "With linear, these flags must not change in the middle of a run: give those of the save")
 
 
+def mup_flags(arguments):
+    """{flag: value} of the muP arguments of a save or of a command (M.mup_of, mup_arguments). None: no muP. The rule
+    gives --mup and --completep: the rule of our backbone has neither flag."""
+    if arguments is None:
+        return {"mup": "false", "completep": "false"}
+    rules = {"mup": M.MUP_RULE, "completep": M.COMPLETEP_RULE}
+    return {**{flag: str(arguments["rule"] == rule).lower() for flag, rule in rules.items()},
+            **{f"mup-{k.replace('_', '-')}": v for k, v in arguments.items() if k != "rule"}}
+
+
 def check_resume_mup(args):
-    """Stop a --resume with other muP flags than the arguments of muP in its save (M.mup_of). A save with no muP
-    arguments (no muP, or a save of the code before them) resumes as before."""
+    """Stop a --resume with other muP flags than the arguments of muP in its save (M.mup_of): another rule, another
+    base, or no muP. A save with no muP arguments (no muP, or a save of the code before them) resumes as before, but
+    not with --completep true: that code had no CompleteP. A record with no rule (the code before the rules) is that of
+    --mup true at the base depth. At another depth, M.mup_of stops the run."""
     saved = M.mup_of(torch.load(args.resume, map_location="cpu", mmap=True))
+    if saved is None and args.mup_rule == M.COMPLETEP_RULE:
+        refuse(f"--resume {args.resume}", {}, {"completep": "true"}, ["completep"],
+               "A save with no muP record has no CompleteP: the code before the record had no CompleteP. Give the muP "
+               "flags of its run")
     if saved is None:
         return
-    flags = lambda arguments: {"mup": "true", **{f"mup-{k.replace('_', '-')}": v for k, v in arguments.items()}}
-    record = flags(saved)
-    given = flags(mup_arguments(args)) if args.mup else {"mup": "false"}
-    changed = [k for k in record if record[k] != given[k]] if args.mup else ["mup"]
+    record, given = mup_flags(saved), mup_flags(mup_arguments(args) if args.mup_rule else None)
+    changed = [k for k in given if record[k] != given[k]]
     if changed:
         refuse(f"--resume {args.resume}", record, given, changed, "Give the muP flags of the save")
 
 
 def resume_weights(state, model):
-    """The state dict of a --resume for the model of the command: a save of the code before the muP arguments takes
-    those of the command (M.record_mup)."""
-    if M.MUP_RECORD in state or not hasattr(model, M.MUP_RECORD):
+    """The state dict of a --resume for the model of the command: it takes the muP arguments of the command
+    (M.record_mup). check_resume_mup checked them against those of the save, which can come from the code before the
+    arguments or before the rules."""
+    if not hasattr(model, M.MUP_RECORD):
         return state
     return {**state, M.MUP_RECORD: getattr(model, M.MUP_RECORD)}
 

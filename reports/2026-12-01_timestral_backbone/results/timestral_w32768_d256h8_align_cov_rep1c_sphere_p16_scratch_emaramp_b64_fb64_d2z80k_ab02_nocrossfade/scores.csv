@@ -2,3 +2,12 @@ run,stop_k,decode,score_sha,gm_mase,gm_crps,configs,short_gm_mase,short_gm_crps,
 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab02_nocrossfade,10,ts,f2c21236,0.8461,0.577,97,0.8658,0.632,0.8162,0.5199,0.8258,0.5045
 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab02_nocrossfade,10,ts_c8192,f2c21236,0.8467,0.577,97,0.8617,0.6297,0.8198,0.5209,0.8349,0.5084
 timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab02_nocrossfade,10,ts_c1024,f2c21236,0.9125,0.6203,97,0.8862,0.6467,0.9367,0.5938,0.9598,0.5808
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab02_nocrossfade,20,ts,f2c21236,0.8021,0.5509,97,0.8072,0.5943,0.7886,0.504,0.8026,0.4937
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab02_nocrossfade,20,ts_c8192,f2c21236,0.8067,0.5538,97,0.8061,0.5936,0.7968,0.5081,0.8181,0.5032
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab02_nocrossfade,20,ts_c1024,f2c21236,0.8733,0.5947,97,0.831,0.6121,0.9212,0.5816,0.9427,0.564
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab02_nocrossfade,40,ts,f2c21236,0.8098,0.5539,97,0.8025,0.594,0.8192,0.5176,0.8196,0.4935
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab02_nocrossfade,40,ts_c8192,f2c21236,0.8173,0.5591,97,0.8023,0.5935,0.8326,0.5259,0.842,0.5082
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab02_nocrossfade,40,ts_c1024,f2c21236,0.869,0.5969,97,0.8181,0.6078,0.9325,0.5944,0.9484,0.5716
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab02_nocrossfade,80,ts,f2c21236,0.7863,0.5419,97,0.7874,0.5828,0.7781,0.4969,0.7917,0.4883
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab02_nocrossfade,80,ts_c8192,f2c21236,0.7936,0.5472,97,0.7869,0.5826,0.7937,0.5073,0.8112,0.5009
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab02_nocrossfade,80,ts_c1024,f2c21236,0.8559,0.5863,97,0.8076,0.5975,0.9178,0.5841,0.9293,0.5599

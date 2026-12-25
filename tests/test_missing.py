@@ -88,6 +88,30 @@ def test_the_statistics_the_flags_and_the_input_skip_the_missing_values():
     same(flags.permute(0, 1, 3, 2).reshape(2, 128, 1), x.isnan().float())
 
 
+def test_the_gru_patch_embedding_reads_the_flags_of_the_missing_values():
+    """--patch-embedding gru in the Timestral backbone: each step of the GRU reads a value and its flag, and the skip
+    reads the values and the flags, as the Timestral patch embedding does. Thus a missing value (0 after the norm) and
+    a value 0 give another e. The GRU of our paper backbone keeps 1 input for each step."""
+    model = timestral_model("--patch-embedding", "gru")
+    encoder, W = model.transformer.input_to_latent, model.W
+    assert isinstance(encoder, M.GRUEncoder) and encoder.gru.input_size == 2 and encoder.skip.in_features == 2 * W
+    x = walk(1, 128)
+    x[0, 40:45] = NAN                            # missing values inside patch 2
+    x_norm = model.rev_norm(x)
+    inputs = model.inputs(x_norm, None, None, pad=model.rev_norm.pad_mask)
+    assert inputs.shape == (1, 128 // W, 1, 2 * W)
+    steps = encoder.steps(inputs)
+    same(steps[..., 0], x_norm[0, :, 0].reshape(-1, W))
+    same(steps[..., 1], x.isnan()[0, :, 0].reshape(-1, W).float())
+    no_flags = inputs.clone()
+    no_flags[..., W:] = 0.0
+    with torch.no_grad():
+        moved = (encoder(inputs) - encoder(no_flags)).abs().amax(dim=-1)[0, :, 0]
+    assert float(moved[2]) > 1e-4 and float(moved[[0, 1, 3, 4, 5, 6, 7]].max()) == 0.0
+    paper = M.GRUEncoder(W, 32)
+    assert paper.gru.input_size == 1 and paper.skip.in_features == W and paper.steps(x_norm.reshape(1, -1, 1, W)).shape[-1] == 1
+
+
 def test_a_series_that_starts_with_zeros_has_no_padding():
     """A finite 0 is a value, also at the start of a series: only the left padding of the window is padding."""
     model = timestral_model()

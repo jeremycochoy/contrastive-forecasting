@@ -1,0 +1,9 @@
+z_from_dropped_weights: fails AMW of AMW PASS
+no_scale_in_forward: fails AMW of AMW PASS
+dq_without_mask: fails AW of AW PASS
+dv_without_mask: fails AW of AW PASS
+dkdv_other_keys: fails AW of AW PASS
+backward_other_seed: fails AW of AW PASS
+dropout_lost_with_seed: fails AMSW of SAMW PASS
+dkdv_reach_of_one_tile: fails W of W, passes A PASS
+budget_half_with_dropout: fails BF of BF PASS

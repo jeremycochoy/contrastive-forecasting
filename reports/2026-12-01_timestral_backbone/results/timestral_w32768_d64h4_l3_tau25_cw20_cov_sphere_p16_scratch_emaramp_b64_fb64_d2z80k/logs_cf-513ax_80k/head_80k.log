@@ -1,0 +1,115 @@
+timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k_resblock: resblock head, 1,692,768 parameters, 15000 steps of 256 windows of 32768 values, schedule linear
+Traceback (most recent call last):
+  File "/workspace/cf513/code_f2c21236/train_head.py", line 535, in <module>
+    main()
+  File "/workspace/cf513/code_f2c21236/train_head.py", line 510, in main
+    else copy_loss(head, copies[j], *targets[j]))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/cf513/code_f2c21236/train_head.py", line 370, in copy_loss
+    return L.pinball(head(latents[rows, patches]), targets[rows, patches], keep[rows, patches], head.levels)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+    return self._compiled_call_impl(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 832, in compile_wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/cf513/code_f2c21236/train_head.py", line 170, in forward
+    def forward(self, x):
+  File "/opt/conda/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 1044, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/aot_autograd.py", line 1130, in forward
+    return compiled_fn(full_args)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 339, in runtime_wrapper
+    all_outs = call_func_at_runtime_with_args(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 129, in call_func_at_runtime_with_args
+    out = normalize_as_list(f(args))
+                            ^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 103, in g
+    return f(*args)
+           ^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/autograd/function.py", line 581, in apply
+    return super().apply(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 2118, in forward
+    fw_outs = call_func_at_runtime_with_args(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 129, in call_func_at_runtime_with_args
+    out = normalize_as_list(f(args))
+                            ^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 526, in wrapper
+    return compiled_fn(runtime_args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 724, in inner_fn
+    outs = compiled_fn(args)
+           ^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_inductor/output_code.py", line 613, in __call__
+    return self.current_callable(inputs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_inductor/utils.py", line 3017, in run
+    out = model(new_inputs)
+          ^^^^^^^^^^^^^^^^^
+  File "/tmp/torchinductor_root/tr/ctrgcdpj243qkwlsjz6lqbt2u6jdeldzqmingkaekdkyelz7yyg4.py", line 1199, in call
+    triton_per_fused_add_addmm_native_layer_norm_native_layer_norm_backward_3.run(primals_4, buf7, buf15, primals_14, primals_15, primals_16, buf19, buf20, buf79, s77, 64, stream=stream0)
+  File "/opt/conda/lib/python3.11/site-packages/torch/_inductor/runtime/triton_heuristics.py", line 1272, in run
+    self.autotune_to_one_config(*args, **kwargs)
+  File "/opt/conda/lib/python3.11/site-packages/torch/_inductor/runtime/triton_heuristics.py", line 1048, in autotune_to_one_config
+    timings = self.benchmark_all_configs(*args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_inductor/runtime/triton_heuristics.py", line 1022, in benchmark_all_configs
+    timings = {
+              ^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_inductor/runtime/triton_heuristics.py", line 1023, in <dictcomp>
+    launcher: self.bench(launcher, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_inductor/runtime/triton_heuristics.py", line 891, in bench
+    return benchmarker.benchmark_gpu(kernel_call, rep=40)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_inductor/runtime/benchmarking.py", line 39, in wrapper
+    return fn(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_inductor/runtime/benchmarking.py", line 254, in benchmark_gpu
+    buffer = torch.empty(self.L2_cache_size // 4, dtype=torch.int, device="cuda")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 96.00 MiB. GPU 0 has a total capacity of 31.36 GiB of which 46.56 MiB is free. Including non-PyTorch memory, this process has 5.18 GiB memory in use. Process 585933 has 26.11 GiB memory in use. Of the allocated memory 4.52 GiB is allocated by PyTorch, and 89.39 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k_resblock_r2: resblock head, 1,692,768 parameters, 15000 steps of 256 windows of 32768 values, schedule linear
+[   500] loss=0.1444  lr=0.000249  6.23 steps/s  ETA 0.6h
+[  1000] loss=0.1270  lr=0.0005  7.11 steps/s  ETA 0.5h
+[  1500] loss=0.1244  lr=0.000482  7.09 steps/s  ETA 0.5h
+[  2000] loss=0.1202  lr=0.000464  7.09 steps/s  ETA 0.5h
+[  2500] loss=0.1165  lr=0.000446  7.11 steps/s  ETA 0.5h
+[  3000] loss=0.1479  lr=0.000429  7.12 steps/s  ETA 0.5h
+[  3500] loss=0.1244  lr=0.000411  7.11 steps/s  ETA 0.4h
+[  4000] loss=0.1348  lr=0.000393  7.08 steps/s  ETA 0.4h
+[  4500] loss=0.1367  lr=0.000375  7.11 steps/s  ETA 0.4h
+[  5000] loss=0.1512  lr=0.000357  7.09 steps/s  ETA 0.4h
+  -> saved checkpoints/timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k_resblock_r2_5k.pth
+[  5500] loss=0.1317  lr=0.000339  7.07 steps/s  ETA 0.4h
+[  6000] loss=0.1347  lr=0.000321  7.08 steps/s  ETA 0.4h
+[  6500] loss=0.1280  lr=0.000304  6.97 steps/s  ETA 0.3h
+[  7000] loss=0.1263  lr=0.000286  7.07 steps/s  ETA 0.3h
+[  7500] loss=0.1287  lr=0.000268  7.07 steps/s  ETA 0.3h
+[  8000] loss=0.1343  lr=0.00025  7.10 steps/s  ETA 0.3h
+[  8500] loss=0.1149  lr=0.000232  7.06 steps/s  ETA 0.3h
+[  9000] loss=0.1372  lr=0.000214  7.13 steps/s  ETA 0.2h
+[  9500] loss=0.1249  lr=0.000196  7.07 steps/s  ETA 0.2h
+[ 10000] loss=0.1163  lr=0.000179  7.10 steps/s  ETA 0.2h
+  -> saved checkpoints/timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k_resblock_r2_10k.pth
+[ 10500] loss=0.1206  lr=0.000161  7.09 steps/s  ETA 0.2h
+[ 11000] loss=0.1310  lr=0.000143  7.11 steps/s  ETA 0.2h
+[ 11500] loss=0.1353  lr=0.000125  7.03 steps/s  ETA 0.1h
+[ 12000] loss=0.1383  lr=0.000107  7.07 steps/s  ETA 0.1h
+[ 12500] loss=0.1226  lr=8.93e-05  7.11 steps/s  ETA 0.1h
+[ 13000] loss=0.1173  lr=7.15e-05  7.12 steps/s  ETA 0.1h
+[ 13500] loss=0.1267  lr=5.36e-05  7.10 steps/s  ETA 0.1h
+[ 14000] loss=0.1093  lr=3.57e-05  7.08 steps/s  ETA 0.0h
+[ 14500] loss=0.1250  lr=1.79e-05  7.05 steps/s  ETA 0.0h
+[ 15000] loss=0.1277  lr=3.57e-08  7.04 steps/s  ETA 0.0h
+  -> saved checkpoints/timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k_resblock_r2_15k.pth
+  -> saved checkpoints/timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k_resblock_r2_final.pth

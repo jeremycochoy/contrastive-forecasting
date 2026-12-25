@@ -1,0 +1,9 @@
+8 heads of 32, context : the output, dQ, dK and dV equal to the bit: True
+8 heads of 32, two     : the output, dQ, dK and dV equal to the bit: True
+8 heads of 32, queries : the output, dQ, dK and dV equal to the bit: True
+8 heads of 24, context : the output, dQ, dK and dV equal to the bit: True
+8 heads of 24, two     : the output, dQ, dK and dV equal to the bit: True
+8 heads of 24, queries : the output, dQ, dK and dV equal to the bit: True
+8 heads of 64, context : the output, dQ, dK and dV equal to the bit: True
+8 heads of 64, two     : the output, dQ, dK and dV equal to the bit: True
+8 heads of 64, queries : the output, dQ, dK and dV equal to the bit: True

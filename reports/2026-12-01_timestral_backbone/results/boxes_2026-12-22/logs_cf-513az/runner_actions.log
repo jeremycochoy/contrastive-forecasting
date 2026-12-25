@@ -21,3 +21,18 @@
 2026-12-22T15:07:37Z jobs_az_v3.sh stopped by PID before SMOKE_DONE (no job): C7 starts by hand first on GPU 7 after its smoke PASS (the orchestrator: "then row C7 and the heads"), then the dispatcher restarts with BUSY_INIT 7=trainer:C7
 2026-12-22T15:09:02Z C7 smoke PASS (20 rows, peak 23,796 MiB); rows 6 and 10 FAIL again (out of memory, peak about 31.7 GB). C7 claimed (cf-513az GPU 7), make_run_az.sh C7 7 box_train (run.env = staged but the GPU line), start_az.sh, watch_az.sh, end_copy_az.sh started by hand (the steps of start_trainer of jobs_az_v3.sh)
 2026-12-22T15:09:34Z jobs_az_v3.sh started with BUSY_INIT 7=trainer:C7 (logs/jobs_az_cmd.txt)
+2026-12-22T15:37:43Z the stop rule of the orchestrator (15:3x): a slow loss rise gives a message only. watch_az.sh v1 of C7 (PID 441044) stopped by PID; watch_az.sh v2 (ax v2: NOTE for a loss rise, LOSS UP at each +25 % with the loss terms; stops only for NaN, inf, EMERGENCY) started for C7; loss_up_az.py, heartbeat2_az.sh copied
+2026-12-22T17:52:36Z stops_auto_az.sh started: stop_commit_az.sh for each new STOP COMPLETE (row 2 10k done by hand: commit ee8717c0)
+2026-12-22T18:53:00Z jobs_az_v3.sh stopped by PID; jobs_az_v5.sh started with BUSY_INIT from the GPU processes of the box (the new head order of the orchestrator: 10k, 40k, 80k, 20k, then the low SC jobs; the [SC64]/[SC128b] jobs of extra_heads_az.tsv)
+2026-12-22T19:02:44Z extra_heads_az.tsv: SC64 stops 10 20 40 60 80 (the orchestrator: the SC64 10k head joins the low group); jobs_az_v5.sh restarted with BUSY_INIT from the box
+2026-12-22T20:45:21Z jobs_az_v6.sh (ax v6: HEAD_SKIP 6 10; the queue change of 20:40: the 20k heads and the small heads at 10k-60k cancelled by claim folders) started with BUSY_INIT (8 jobs) from the box
+2026-12-22T21:08:43Z the orders of 21:05 (the 27 heads back; the small models last from 80k; cf-513az drains first: no new claim below 16 open jobs): jobs_az_v7.sh started with DRAIN_BELOW=16 HEAD_SKIP="6 10" and BUSY_INIT from the box
+2026-12-22T21:38:11Z stop_commit_az.sh = the ax fix of 21:3x (fetch and checkout of origin/<branch> before each record: several boxes write the same scores.csv)
+2026-12-22T23:54:39Z code_df669ea0 (runner/box_av snapshot) copied to the box for the row 10 heads and scores: 2026-12-22T23:54:39Z md5 of the tree: elisa 72f8022e2d0adde11f6ce61792df1118 box 72f8022e2d0adde11f6ce61792df1118 MATCH
+2026-12-22T23:55:22Z row 10 heads (the orchestrator 23:55, code df669ea0): stops_auto_az_v2.sh (the score code of each run) and jobs_az_v8.sh (DRAIN_BELOW=16 HEAD_SKIP=6, BUSY_INIT from the box) started
+2026-12-23T00:48:44Z commit_az.sh = the ax fix of 00:4x (it stages the results folders of the extra runs too)
+2026-12-23T02:09:06Z the order of 01:55 (row C0 heads, the 9+9 run L9 low): jobs_az_v11.sh (SPECIALS empty, DRAIN_BELOW=16 HEAD_SKIP=6, BUSY_INIT from the box) and stops_auto_az_v3.sh (SC64/SC128b by record_sc_az.sh) started
+2026-12-23T03:19:15Z the drain refinement of the orchestrator (03:2x): GPU 4 claimed the C7 20k head (the other GPUs held 1 min by HOLD files, v11 without drain); v11 restarted with DRAINING=1 and BUSY_INIT (4=head:C7:20 added); HOLD files removed
+2026-12-23T03:21:23Z jobs_az_v12.sh (v11 + the fill rule in the drain) started with DRAINING=1 and BUSY_INIT from the box
+2026-12-23T03:25:23Z jobs_az_v12b.sh (the DRAIN event only once) started with DRAINING=1 and BUSY_INIT (1=head:C0:20 and 4=head:C7:20 added when not yet on the GPU)
+2026-12-23T06:38:23Z END (06:38): 37 head claims recorded, no GPU process. jobs_az_v12b.sh stopped by its main PID; stop files: STOP_STOPS_AUTO, STOP_CREDIT_WATCH, $CF/logs/stop_pull_<C7 run>; final_check_az.sh started

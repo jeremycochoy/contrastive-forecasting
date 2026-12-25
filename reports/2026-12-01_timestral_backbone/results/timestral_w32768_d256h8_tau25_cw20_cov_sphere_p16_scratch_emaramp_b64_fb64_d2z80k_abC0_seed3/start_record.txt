@@ -1,0 +1,40 @@
+The start of [C0 seed 3] = timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed3 (cf#513), 2026-12-23
+
+The order: the orchestrator (about 00:20 UTC, the orders of the user): a third seed of blue with the sphere (the seed 
+  band, the order of about 13:35 UTC): the FLAGS of blue with the sphere with --seed 3 (in place of 1), the second 
+  token. On a new box, the Hub stream (a disk of 60 GB holds no local copy), code f2c21236.
+run_folder/run.env (no --data-root: the Hub stream. TRAIN_LOOKAHEAD=4: 4 more Hub reads in flight, the batches stay the same):
+  --arch timestral --query-tokens --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 
+  2.5 --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 
+  --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 3 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --width 
+  256 --heads 8 --patch 16 --forecast-block 64 --late-queries off --latent-sphere true --run-name 
+  timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed3
+The checks (args_check_c0s3_av.py, on the CPU of elisa, before the start):
+    [C0 seed 3] vs blue with the sphere: data_root: reference /workspace/gift, run None
+    [C0 seed 3] vs blue with the sphere: seed: reference 1, run 3
+  [C0 seed 3] vs blue with the sphere: PASS: 3 keys differ: data_root, run_name, seed
+The code: f2c21236deeacb1d7044439a2f8360edd685e5d7 (runner/box_av/code_f2c21236 on elisa, /workspace/cf513/code_f2c21236 on the box, md5 of the tree
+  867b110165b564c0f8679e4cef118c78 on both sides). The trainer, the heads and the scores use it.
+The box: cf-513bh (vast 67534072, 1x RTX 5090, 32,607 MiB, disk 1,100 GB, 128 CPUs, 503 GB RAM), GPU 0. The data: the Hub stream of GiftEvalPretrain at the revision 6830b624 with the second token.
+  The Hub reads to step 600: 0 failed range reads (each read again with the same bytes: 4 trainers of 4 boxes read with one token), 0 replaced chunks.
+  information: the first batch is NOT that of [E] and [E+Lrep] (first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows): first batch: 44 target rows, 9 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+The first lines of train.log:
+  2026-12-23T13:49:27Z run.sh: python3 /workspace/cf513/code_f2c21236/train.py --arch timestral --query-tokens --loss contrastive --contrastive-weight 20 --sigreg-e 0.025 --sigreg-h 0.25 --tau 2.5 --ema-schedule ramp --window 32768 --batch-
+  timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed3: 11,531,339 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss contrastive
+  first batch: 44 target rows, 9 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+The first steps (train_sampler.sh, first_steps.py. The data wait: 100 % minus the mean GPU use from step ~100 to step 600):
+  rate near step 300: 1.120 steps/s, 893 ms a step (steps 285 to 313 of the CSV, 25 s)
+  rate from step 115 to step 600: 1.123 steps/s
+  GPU use from step 115 to step 600: mean 36.9 %, 137 of 432 samples at 90 % or more, lowest 0 %
+  CPU use of the trainer process from step 115 to step 600: mean 85 % of one CPU
+  peak GPU memory to step 313: 23844 of 32607 MiB, to step 713: 23844 MiB
+  data wait from the GPU use: about 63 % of the step time (100 % minus the mean GPU use 36.9 %)
+The 1k check (first_save_check.py: each AdamW state finite, forecast_query moves from 0):
+  save of step 1000: AdamW states not finite: none of 117
+  forecast_query (transformer.forecast_query): L2 norm 6.803e-02 (0 at init), its largest exp_avg_sq 5.877e-01
+  PASS
+The saves: each 5k, to S3 through elisa with the optimizer files of the stops. Heads and 3 scores at 10k, 20k, 40k and 80k (10k, 20k and 40k on cf-513bg from its local copy, 80k on this box).
+The data wait of the first steps: the anonymous local copy of the box filled its link (about 95 MB/s). The runner stopped that copy at
+  14:28 UTC (the heads of this run run on cf-513bg). At step 3,600 (14:40 UTC) the rate was 1.64 steps/s, the network 22-81 MB/s.
+The seeds: the step-1 losses are 284.5 (seed 1), 250.0 (seed 2) and 278.0 (seed 3). The per-step mixup flags of seeds 2 and 3 agree at
+  113 of the first 200 steps (chance level). The first batches of seeds 2 and 3 both have 44 target and 9 covariate rows: a coincidence.

@@ -1,0 +1,1 @@
+2026-12-25T03:40:28Z cf-513bm: the second Hub token (the token of the trainer, the account of experiments/hf_token.txt) is in /root/.cf513_hf_token2 (mode/owner and files at the old path: 600 root 0): same as the elisa file: yes; the gate of first_steps_box_v2.sh measured with it (123.5 MB/s, PASS)

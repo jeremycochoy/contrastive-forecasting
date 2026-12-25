@@ -61,3 +61,26 @@ cf-513ba = [e926b4] (uds:/run/user/1000/cc-socks/3646339.sock).
 - Waiter: heartbeat_az_quiet.sh <N> [MAX] (wakes on HEAD END, STOP COMPLETE, failures, alarms, credit, NO JOB).
 - At each STOP COMPLETE: `bash stop_commit_az.sh <row|BN> <k> f2c21236`, PR comment, one line to the orchestrator (3 scores +
   credit), one line to the runner of the run (cf-513ax rows 0 1 2 3 4 8 9 11; cf-513ba rows 12 13 16 17 18 C4 C5 C6; [BN]: cf-513av).
+
+## State at 18:35 UTC
+
+- Stop rule of the orchestrator (15:3x): a slow loss rise = message only (watch_az.sh v2 = ax v2, loss_up_az.py); stops only for NaN,
+  inf, EMERGENCY; a row over +25 % of its lowest 1k block: one line with its loss terms (event LOSS UP).
+- stops_auto_az.sh: stop_commit_az.sh for each new STOP COMPLETE (event STOP RECORDED with the commit). stop_line_az.sh <row> <k>:
+  one summary line. Waiter: heartbeat_az_quiet4.sh <N> 3000 (wakes on STOP RECORDED, LOSS UP, NOTE, failures).
+- Done on cf-513az: the 10k stops of rows 0 1 2 3 4 8 9 (commits ee8717c0 d7298997 23272887 2c7f2fa0 992583af 717d5e54 60c92bb0),
+  PR comment 7962880512 (the 7 stops). Next: the 10k heads of rows 11 12 13 16 ... in the queue order.
+- A head: about 2 h (2.0-2.2 steps/s); scores: ts about 40 min, ts_c8192 about 12 min, ts_c1024 about 9 min.
+- Credit 245.32 USD at 18:25; about 26 USD/h for all boxes (40 USD near 02:30; the orchestrator knows).
+- 18:53 UTC: dispatcher jobs_az_v5.sh (ax v5: head order 10k, 40k, 80k, 20k, then the low [SC64]/[SC128b] jobs; extra_heads_az.tsv has 6 columns) with BUSY_INIT from the GPU processes (logs/jobs_az_cmd.txt). To restart: list the GPU processes of the box (head/score/trainer per GPU) as BUSY_INIT.
+- 20:45 UTC: queue change of the orchestrator (20:40): the 20k heads and the small heads at 10k-60k cancelled (claim folders); open: 10k, 40k, 80k heads, then the 80k heads of the 2 small models; row 6 trains on cf-513bb, row 10 waits. Dispatcher jobs_az_v6.sh (HEAD_SKIP 6 10). PR #523 merged (2edcbec4): records stay on the same branch; the orchestrator opens a new PR.
+- 21:08 UTC: the orders of 21:05 (the 27 heads back; small models last from 80k; cf-513az drains first: DRAIN_BELOW=16). Dispatcher jobs_az_v7.sh (DRAIN_BELOW=16 HEAD_SKIP="6 10"; restart with DRAINING=1 once the DRAIN event came). Waiter: heartbeat_az_quiet5.sh (adds DRAIN). At the end: Tonk retract, final records, "cf-513az has no job" to the orchestrator.
+- 23:00 UTC: stop comments go to PR #527 (the new PR of the branch; #523 is merged).
+- 23:55 UTC: row 10 heads (code df669ea0 on the box, MATCH 72f8022e): jobs_az_v8.sh (DRAIN_BELOW=16 HEAD_SKIP=6, score code per run), stops_auto_az_v2.sh (score code from box_train/<run>/score.env). BUSY_INIT regex: score folders <label>_<sha8>.
+- To stop the dispatcher: kill only the main PID (logs/jobs_az.pid; its parent is PID 1); the HEAD START watcher subshells have the same command line.
+- 00:3x UTC: the C7 40k stop was done on cf-513ax (commit a8905bd1, within noise of blue with the sphere).
+- 02:09 UTC: jobs_az_v11.sh (ax v11 with SPECIALS empty; row C0 = blue seed 2 as a row; L9 = the 9+9 run, low; LOW_STOPS lowest first; main PID in logs/jobs_az.pid); stops_auto_az_v3.sh (SC64/SC128b by record_sc_az.sh). Restart: kill $(cat logs/jobs_az.pid) only.
+- 03:16 UTC DRAIN. 03:18 GPU 4 claimed the C7 20k head (the fill refinement of the orchestrator; HOLD files for 1 min). 03:21 jobs_az_v12.sh (v11 + the fill rule: box_end, job_len, fits) with DRAINING=1 (main PID in logs/jobs_az.pid). The end: no job near 06:00; then the final check, Tonk retract, the token file deleted on the box, the box record end, a PR comment on #527, "cf-513az has no job".
+
+## END (2026-12-23 06:56 UTC)
+- 37 heads with 3 scores each, all recorded; final check PASS (logs/cf-513az_final_check.log); token deleted on the box; Tonk released; "cf-513az has no job" sent at 06:57. The box stays up: the orchestrator destroys it by hand.

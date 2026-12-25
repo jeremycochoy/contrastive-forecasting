@@ -1,0 +1,10 @@
+save checkpoints/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_35k.pth: step 35000, real rows 1855000, synthetic rows 210000, init_from None
+  schedule: the save linear, the command linear
+  steps: the save 130000, the command 130000
+  lr: the save 0.001, the command 0.001
+  warmup: the save 10000, the command 10000
+check_resume and check_resume_mup: the save is accepted (muP arguments in the save: {'base_width': 256, 'base_layers': 6, 'init_input': 1.0, 'init_output': 1.0, 'rule': 'mup'}; the command: mup True, base_width 256, base_layers 6, init_input 1.0, init_output 1.0, rule mup)
+the model of the command loads the weights of the save (strict, 25,622,603 parameters), and its AdamW loads the optimizer state (169 states)
+the attention scale of the model of the command: 27 of 27 layers at the muP scale none (head size = the base head size); the muP record of the model: {'base_width': 256, 'base_layers': 6, 'init_input': 1.0, 'init_output': 1.0, 'rule': 'mup'}
+the new stream position (seed_position): 1,855,000 real windows read before; data root None
+PASS

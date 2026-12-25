@@ -1,0 +1,27 @@
+gpu did:key:z6Mk9GHJcCDj8aHdhC6UdwM1LTmzrUKfiWeAibUTakNNEENF cf-513bk 0 32000 booked
+gpu did:key:z6MkA5YSKJzNxk7cMrRyusUTKF16YmZELzTu4qZdnrYQzjMv cf-513bk 1 30000 booked
+machine cf-513bk: did:key:z6MkCXnU7cB36u1kgmyYJBa5gfL3fmiudfd7aPMcpkn3Zaeu (asserted 2026-12-24 23:01 UTC, state setup)
+2026-12-24T23:21:58Z Tonk: machine running; GPU 0 running (the trainer 18343), GPU 1 running (stops_gpu1_bk.sh 20809: heads and scores of 10k, 20k, 40k)
+machine cf-513bl: did:key:z6MkFqWxSJxDFfs4rgs8JvRLW7A5uiWWPqGT97LaaVz25MzW (asserted 2026-12-25 00:54 UTC, state setup)
+cf-513bl GPU 0: did:key:z6MkeaQeyGV6ZGutk74YACp8puwVWNUAasvGjYjQNvnZLEM (30,000 MiB, booked, the GPU tests and the heads)
+2026-12-25T00:54:29Z Tonk: cf-513bk GPU 1 booking: the scores only (10,000 MiB, booked); the heads moved to cf-513bl
+2026-12-25T01:09:46Z Tonk: cf-513bl machine running; its GPU 0 running (heads_bl.sh, head 12838); cf-513bk GPU 1 running (scores_gpu1_bk.sh 32563)
+machine cf-513bm: did:key:z6MkGfGSUy9ucFMJXNdTaVYrfLEtm4tQqinRFrCzKFPXannD (asserted 2026-12-25 03:45 UTC, state setup)
+cf-513bm GPU 1: did:key:z6Mk59nscaqctU7obmoCvtunKsFJbf96D75JnxsDF9QLLq71 (10000 MiB, booked)
+cf-513bm GPU 0: did:key:z6Mk9nzbdjA89CeLozjtm6tKEL5Sis37Rrwcen554HLBbV14 (32000 MiB, booked)
+2026-12-25T05:14:06Z Tonk: cf-513bk retracted (the machine did:key:z6MkCXnU... and the GPU bookings did:key:z6Mk9GHJ... and did:key:z6MkA5YS...): the trainer moved to cf-513bm, the 10k stop complete, the box has no job
+2026-12-25T05:14:17Z Tonk: cf-513bm machine running; GPU 0 running (the trainer 13121), GPU 1 running (scores_gpu1_bk.sh 17299: the scores of 20k and 40k)
+2026-12-25T08:44:30Z Tonk: cf-513bl GPU 0 booked (no job: the 3 heads are done; kept for an 80k head, the order of the orchestrator of about 08:40 UTC)
+2026-12-25T10:04:16Z Tonk: cf-513bl GPU 0 running (the 80k head 53794)
+2026-12-25T12:39:33Z Tonk: cf-513bl GPU 0 booked (no job: the 80k head is done; the 130k head waits for its save)
+2026-12-25T12:51:39Z Tonk: cf-513bl retracted (the machine did:key:z6MkFqWx... and the GPU booking did:key:z6MkeaQe...): the heads of 10k, 20k, 40k and 80k are done, the 130k head runs on cf-513bm, the box has no job
+2026-12-25T12:53:11Z Tonk: cf-513bm GPU 0 = the trainer, then the 130k head; GPU 1 = the scores of 20k to 130k
+2026-12-25T16:52:13Z Tonk: cf-513bm GPU 0 = the 130k head 99934 (the trainer ended at 130k)
+elisa GPU 1: did:key:z6MkFo8UKeF8rbxALJwoea1JCD3q49DdrnYCHue71v2BFatL (6,000 MiB, booked 18:0x UTC, the 3 scores of 130k, Plan B; the room was 17,540 MiB)
+2026-12-25T18:52:58Z Tonk: the elisa GPU 1 booking did:key:z6MkFo8UKeF8rbxALJwoea1JCD3q49DdrnYCHue71v2BFatL retracted (Plan B cancelled by the user)
+2026-12-25T18:53:29Z Tonk: cf-513bm GPU 1 running (scores_gpu1_bk.sh 130, PID 116871)
+2026-12-25T19:53:54Z Tonk: cf-513bm GPU 0 booking did:key:z6Mk9nzb... retracted (the trainer and the 130k head are done)
+2026-12-25T19:58:51Z Tonk: cf-513bm GPU 0 booked again: did:key:z6Mk3XGJm6G2mh9hn2nh8ALSfPnTdLUfxUgf94YiWB6vWZoe (the 8,192 and 1,024 scores of 130k, scores_gpu0_130k.sh PID 125557, the order of the orchestrator of about 19:58 UTC); the GPU 1 booking: ends about 20:45 UTC
+2026-12-25T20:15:09Z Tonk: cf-513bm GPU 0 booking did:key:z6Mk3XGJ... retracted (the 8,192 and 1,024 scores of 130k ended ok at 20:14:14)
+2026-12-25T20:44:53Z Tonk: cf-513bm GPU 1 booking did:key:z6Mk59ns... retracted (the 32,768 score of 130k ended ok, STOP COMPLETE 130k at 20:44:15)
+2026-12-25T20:47:26Z Tonk: the cf-513bm machine did:key:z6MkGfGSUy9ucFMJXNdTaVYrfLEtm4tQqinRFrCzKFPXannD retracted (no job: the trainer, the 130k head and the 130k scores are done, all files in S3 and on elisa); no booking of cf-513bm is left

@@ -5,8 +5,9 @@ check_resume_ar.py of box_ar with the muP parts of 1bf9dba2. The check of a resu
      3f3945b4 has none: the command gives them).
   2. the model of the command (train.build on the CPU, --compile false) loads the weights of the save (strict, through
      train.resume_weights, as train.main), and its AdamW loads the optimizer state of the save.
-  3. with muP in the command: each layer of the model of the command has the attention scale sqrt(32) / 64 (muP based on [E] at
-     width 512), and the muP record of the model has the 5 muP flags.
+  3. with muP in the command: each layer of the model of the command has the attention scale of muP: sqrt(base head size) / head size
+     (sqrt(32) / 64 for [F] at width 512), or none when the head size is that of the base ([L9] at width 256). It also checks that the muP record of
+     the model has the 5 muP flags.
   4. the step, the rows of the save and the new stream position (train.seed_position). The chunk order of a resumed run starts
      at this position.
 Exit code 0 and the last line PASS: the check passes.
@@ -46,14 +47,16 @@ def main(code, save, flags):
     n = sum(p.numel() for p in model.parameters())
     print(f"the model of the command loads the weights of the save (strict, {n:,} parameters), and its AdamW loads the "
           f"optimizer state ({len(state['optimizer_state_dict']['state'])} states)")
-    want = math.sqrt(256 // args.heads) / (args.width // args.heads)
+    base_hd, hd = getattr(args, "mup_base_width", 256) // args.heads, args.width // args.heads
+    want = math.sqrt(base_hd) / hd if hd != base_hd else None   # the head size of the muP base: no attention scale (for example [L9])
     layers = [(nm, m) for nm, m in model.named_modules() if isinstance(m, (M.Layer, TB.TimestralLayer))]
     if not args.mup:   # a run with no muP ([BN]): no attention scale of muP to check
         layers = []
         print("no muP in the command: the check of the attention scale of muP does not apply")
-    good = [nm for nm, m in layers if m.attn_scale is not None and abs(m.attn_scale - want) < 1e-12]
+    good = [nm for nm, m in layers if (m.attn_scale is None and want is None) or (m.attn_scale is not None and want is not None and abs(m.attn_scale - want) < 1e-12)]
     record = M.mup_of(model.state_dict()) if hasattr(M, "mup_of") and args.mup else None
-    print(f"the attention scale of the model of the command: {len(good)} of {len(layers)} layers at sqrt(32) / 64 = {want:.10f}; "
+    print(f"the attention scale of the model of the command: {len(good)} of {len(layers)} layers at the muP scale "
+          f"{'none (head size = the base head size)' if want is None else format(want, '.10f')}; "
           f"the muP record of the model: {record}")
     if args.mup and (len(good) != len(layers) or not layers):
         raise SystemExit("FAIL: the attention scale of the model of the command")

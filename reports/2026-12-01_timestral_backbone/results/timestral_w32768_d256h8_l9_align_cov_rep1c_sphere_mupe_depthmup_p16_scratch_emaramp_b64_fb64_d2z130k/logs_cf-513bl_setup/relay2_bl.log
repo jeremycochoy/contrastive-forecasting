@@ -1,0 +1,6 @@
+2026-12-25T03:43:15Z relay2_bl: start: stops 20 40
+2026-12-25T03:43:15Z relay2_bl: 20k: the S3 key manual/cf_runs/cf-513/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k/ckpt/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_20k.pth
+2026-12-25T03:43:17Z relay2_bl: 20k: the backbone is on cf-513bl before
+2026-12-25T03:43:19Z relay2_bl: 20k: the backbone is on cf-513bl
+2026-12-25T03:43:24Z relay2_bl: EVENT HEAD START timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k 20k on cf-513bl GPU 0: 2026-12-25T03:37:27Z heads (cf-513bl GPU 0): HEAD START 20k: (the Hub stream with token 1)
+2026-12-25T03:53:36Z relay2_bl: EVENT HEAD RATE timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k 20k on cf-513bl: 1.83 steps/s (steps 759 to 1500 of the CSV in 405 s); the first CSV write at step 272, -170 s after the head start; GPU use mean 87.2 %, peak GPU memory 29100 MiB; link of cf-513bl 175.2 MB/s received; the 15k head ends in about 2.3 h

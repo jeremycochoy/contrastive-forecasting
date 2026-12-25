@@ -1,0 +1,6 @@
+2026-12-24T22:54:04Z box: NVIDIA GeForce RTX 5090, 32607 MiB, 580.178.04;NVIDIA GeForce RTX 5090, 32607 MiB, 580.178.04;cpu.max 5375999 100000;nproc 224;503 GB RAM;disk 60G total, 60G free;torch 2.9.1+cu130 True;gcc none;17 MiB, 0 %;16 MiB, 0 %
+2026-12-24T22:54:18Z cf-513bk (instance 67822973): the Hub token is in /root/.cf513_hf_token (mode/owner: 600 root): same as /home/jupyter/cf_runs/cf-482/secrets/hf_token_agent.txt: yes
+2026-12-24T22:54:45Z hub rate (token): 16 parallel range reads of up to 64 MB: 896 MB of 896 MB in 15.9 s; network interfaces 57.3 MB/s (gate 80)
+2026-12-24T22:54:45Z hub rate: FAIL
+2026-12-24T22:54:54Z cf-513bk: the second Hub token (the account of experiments/hf_token.txt, the token of [L9]) is in /root/.cf513_hf_token2 (mode/owner: 600 root): same as the elisa file: yes
+2026-12-24T22:54:54Z first_steps_bk: end

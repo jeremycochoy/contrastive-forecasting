@@ -1,0 +1,11 @@
+2026-12-23T16:05:53Z supervise: start 1 of 20: resume from /workspace/cf513/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed3/checkpoints/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed3_r2_10k.pth (step 10000)
+2026-12-23T16:06:29Z supervise: the trainer ended with code 143
+2026-12-23T16:07:31Z supervise: start 2 of 20: resume from /workspace/cf513/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed3/checkpoints/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed3_r2_10k.pth (step 10000)
+2026-12-23T17:16:14Z supervise: the trainer ended with code 143
+2026-12-23T17:17:15Z supervise: start 3 of 20: resume from /workspace/cf513/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed3/checkpoints/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed3_r4_15k.pth (step 15000)
+2026-12-23T19:25:50Z supervise: the trainer ended with code 143
+2026-12-23T19:26:51Z supervise: start 4 of 20: resume from /workspace/cf513/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed3/checkpoints/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed3_r5_25k.pth (step 25000)
+2026-12-23T19:36:43Z supervise: the trainer ended with code 143
+2026-12-23T19:37:44Z supervise: start 5 of 20: resume from /workspace/cf513/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed3/checkpoints/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed3_r5_25k.pth (step 25000)
+2026-12-24T01:43:49Z supervise: the trainer ended with code 143
+2026-12-24T01:43:49Z supervise: stop file, end

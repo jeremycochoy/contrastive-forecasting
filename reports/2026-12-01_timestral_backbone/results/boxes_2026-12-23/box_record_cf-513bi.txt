@@ -1,0 +1,24 @@
+cf#513, 2026-12-23 (UTC): the second box of the GRU run (row 6) after cf-513bc, run by the runner of cf-513av (scripts/box_av/).
+
+cf-513bi (vast 67544441, 1x RTX PRO 6000 Blackwell Server Edition, 97,887 MiB, disk 60 GB, a CPU quota of about 7.7 CPUs of a
+Threadripper PRO 9955WX, 754 GB RAM, Oklahoma)
+  The orchestrator rented it near 14:50 UTC (the GRU trainer seemed bound by one CPU core: a single-core loop takes 0.56 s here,
+  1.27 s on cf-513bc).
+  14:55:06   first_steps_box_v2.sh: the agent token file, the Hub gate PASS: 96.7 MB/s. setup_bi.sh. code_3f352926 MATCH.
+  15:17:43   the GRU stopped on cf-513bc right after its 60k save (stop_next_save.sh). move_gru_bi.sh: the 60k pair in S3, the bc
+             helpers of the run stopped, the losses CSVs of all parts and the 60k pair (S3) to this box.
+  15:22-15:24  resume_bb.sh bi (part _r8 from the 60k save, the agent token): check_resume_av.py PASS. 98 lines with 429 at the start
+             (the [F+Lrep] 40k head on cf-513bc read with the agent token too: it was restarted with anonymous reads at 15:25).
+  15:37      the first steps: 1.215 steps/s, GPU use 99.0 %. The same rate as on cf-513bc: the faster CPU core does not help, so the
+             GPU limits this GRU model. 80k near 19:55. Then its 80k head (62 GB: a 96 GB GPU) and its 32,768 score on this box.
+  20:03      the GRU reached 80k (part _r8). The 80k pair and the 2 _final files in S3 at 20:06:11.
+  20:06      the GRU 80k head (code 3f352926, the Hub stream, the agent token): 0.80 steps/s, GPU use 35 %. On cf-513av, with a local
+             copy, the GRU heads ran at 1.98 steps/s (GPU use 87 %). The end of this head is near 01:15 UTC. It runs as the
+             fallback of the GRU 80k head on cf-513bj.
+  22:20      the GRU 80k head on cf-513bj stopped (a faulty GPU 0 there): this head stays the GRU 80k head. Its claims came back.
+  00:57:21   the GRU 80k head ended (15,000 steps, 0.88-0.97 steps/s). Its final and its optimizer file in S3 at 00:56:40.
+  00:57-01:57  the GRU 80k score ts (32,768, 55 GB) on this box: 0.9036 / 0.6372. ts_c8192 and ts_c1024 ran on cf-513be. The 80k
+             stop record: 6c00f837.
+  01:59:29   close_bi.sh: no process left, the run folder logs on elisa (box_files_cf-513bi/), s3_complete_check.py for the bi part
+             COMPLETE, the trainer puller stopped. No queue job (the order of the orchestrator: only scores above 32 GB). The Tonk
+             records retracted.

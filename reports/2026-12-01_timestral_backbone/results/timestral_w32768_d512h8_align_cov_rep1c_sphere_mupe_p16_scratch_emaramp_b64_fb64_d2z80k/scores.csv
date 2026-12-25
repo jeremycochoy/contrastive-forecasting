@@ -1,0 +1,13 @@
+run,stop_k,decode,score_sha,gm_mase,gm_crps,configs,short_gm_mase,short_gm_crps,medium_gm_mase,medium_gm_crps,long_gm_mase,long_gm_crps
+timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k,10,ts,1bf9dba2,0.8319,0.5676,97,0.8543,0.6158,0.7961,0.5156,0.8108,0.5049
+timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k,10,ts_c8192,1bf9dba2,0.8371,0.57,97,0.8509,0.6147,0.8102,0.5208,0.8286,0.5117
+timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k,10,ts_c1024,1bf9dba2,0.8994,0.6083,97,0.8723,0.6298,0.9225,0.5838,0.9502,0.5788
+timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k,20,ts,1bf9dba2,0.796,0.5414,97,0.8106,0.5878,0.771,0.494,0.7838,0.4781
+timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k,20,ts_c8192,1bf9dba2,0.8028,0.545,97,0.8087,0.5863,0.7838,0.4998,0.8064,0.491
+timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k,20,ts_c1024,1bf9dba2,0.8673,0.5858,97,0.8303,0.6008,0.9099,0.577,0.9268,0.5565
+timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k,40,ts,1bf9dba2,0.781,0.5373,97,0.7888,0.5787,0.763,0.4929,0.779,0.4822
+timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k,40,ts_c8192,1bf9dba2,0.7867,0.5414,97,0.7865,0.5776,0.7755,0.5,0.7985,0.495
+timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k,40,ts_c1024,1bf9dba2,0.8556,0.5873,97,0.81,0.5974,0.9095,0.586,0.929,0.5629
+timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k,80,ts,1bf9dba2,0.7661,0.528,97,0.7639,0.5659,0.7605,0.4876,0.7776,0.4771
+timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k,80,ts_c8192,1bf9dba2,0.7728,0.5336,97,0.7621,0.565,0.7762,0.499,0.7982,0.4913
+timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k,80,ts_c1024,1bf9dba2,0.836,0.5747,97,0.7847,0.5826,0.8973,0.5756,0.9196,0.5537

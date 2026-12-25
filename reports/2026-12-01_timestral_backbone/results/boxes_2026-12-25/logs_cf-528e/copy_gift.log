@@ -1,0 +1,45 @@
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3.1
+[notice] To update, run: python3 -m pip install --upgrade pip
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3.1
+[notice] To update, run: /workspace/hf_venv/bin/python3 -m pip install --upgrade pip
+2026-12-25T14:56:36Z copy: start: hf-xet 1.8.2,huggingface_hub 2.8.0 to /workspace/gift, revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874, no token
+2026-12-25T14:57:36Z copy: 21G in /workspace/gift, 336 MB/s in the last minute, 336 MB/s since the start
+2026-12-25T14:58:36Z copy: 68G in /workspace/gift, 849 MB/s in the last minute, 592 MB/s since the start
+2026-12-25T14:59:36Z copy: 111G in /workspace/gift, 760 MB/s in the last minute, 648 MB/s since the start
+2026-12-25T15:00:36Z copy: 127G in /workspace/gift, 298 MB/s in the last minute, 561 MB/s since the start
+2026-12-25T15:01:36Z copy: 157G in /workspace/gift, 532 MB/s in the last minute, 555 MB/s since the start
+2026-12-25T15:02:36Z copy: 197G in /workspace/gift, 719 MB/s in the last minute, 582 MB/s since the start
+2026-12-25T15:03:37Z copy: 238G in /workspace/gift, 749 MB/s in the last minute, 606 MB/s since the start
+2026-12-25T15:04:37Z copy: 267G in /workspace/gift, 552 MB/s in the last minute, 600 MB/s since the start
+2026-12-25T15:05:37Z copy: 297G in /workspace/gift, 541 MB/s in the last minute, 593 MB/s since the start
+2026-12-25T15:06:37Z copy: 306G in /workspace/gift, 184 MB/s in the last minute, 552 MB/s since the start
+2026-12-25T15:07:37Z copy: 306G in /workspace/gift, 0 MB/s in the last minute, 502 MB/s since the start
+2026-12-25T15:08:37Z copy: 306G in /workspace/gift, 0 MB/s in the last minute, 460 MB/s since the start
+2026-12-25T15:09:37Z copy: 303G in /workspace/gift, 0 MB/s in the last minute, 425 MB/s since the start
+  File "/workspace/hf_venv/lib/python3.11/site-packages/httpx2/_transports/default.py", line 112, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx2.ConnectError: [Errno -3] Temporary failure in name resolution
+2026-12-25T15:09:53Z copy: try 1: hf download rc 1
+2026-12-25T15:10:37Z copy: 313G in /workspace/gift, 180 MB/s in the last minute, 407 MB/s since the start
+2026-12-25T15:11:37Z copy: 361G in /workspace/gift, 850 MB/s in the last minute, 437 MB/s since the start
+2026-12-25T15:12:37Z copy: 410G in /workspace/gift, 885 MB/s in the last minute, 465 MB/s since the start
+2026-12-25T15:13:37Z copy: 427G in /workspace/gift, 306 MB/s in the last minute, 456 MB/s since the start
+2026-12-25T15:14:38Z copy: 449G in /workspace/gift, 393 MB/s in the last minute, 452 MB/s since the start
+2026-12-25T15:15:38Z copy: 481G in /workspace/gift, 551 MB/s in the last minute, 457 MB/s since the start
+2026-12-25T15:16:38Z copy: 514G in /workspace/gift, 597 MB/s in the last minute, 464 MB/s since the start
+2026-12-25T15:17:38Z copy: 543G in /workspace/gift, 536 MB/s in the last minute, 468 MB/s since the start
+2026-12-25T15:18:38Z copy: 571G in /workspace/gift, 502 MB/s in the last minute, 469 MB/s since the start
+2026-12-25T15:19:38Z copy: 616G in /workspace/gift, 800 MB/s in the last minute, 484 MB/s since the start
+2026-12-25T15:20:38Z copy: 663G in /workspace/gift, 858 MB/s in the last minute, 499 MB/s since the start
+2026-12-25T15:21:39Z copy: 705G in /workspace/gift, 742 MB/s in the last minute, 509 MB/s since the start
+2026-12-25T15:22:39Z copy: 739G in /workspace/gift, 597 MB/s in the last minute, 512 MB/s since the start
+2026-12-25T15:23:39Z copy: 779G in /workspace/gift, 741 MB/s in the last minute, 521 MB/s since the start
+2026-12-25T15:24:39Z copy: 805G in /workspace/gift, 475 MB/s in the last minute, 519 MB/s since the start
+2026-12-25T15:25:39Z copy: 838G in /workspace/gift, 595 MB/s in the last minute, 522 MB/s since the start
+Rate limited. Waiting 20.0s before retry [Retry 1/5].
+[32m✓ Downloaded[0m
+  path: /workspace/gift
+2026-12-25T15:26:37Z copy: try 2: hf download rc 0
+2026-12-25T15:26:37Z copy: end: rc 0, 925 GB in 30 min, 519 MB/s in the mean

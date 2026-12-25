@@ -1,0 +1,13 @@
+run,stop_k,decode,score_sha,gm_mase,gm_crps,configs,short_gm_mase,short_gm_crps,medium_gm_mase,medium_gm_crps,long_gm_mase,long_gm_crps
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema,10,ts,f2c21236,1.2694,0.86,97,1.3857,1.0026,1.1437,0.7269,1.1201,0.6807
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema,10,ts_c8192,f2c21236,1.2449,0.848,97,1.3585,0.9888,1.1187,0.7177,1.1021,0.67
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema,10,ts_c1024,f2c21236,1.2876,0.872,97,1.3693,0.9945,1.1874,0.7531,1.1885,0.7155
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema,20,ts,f2c21236,1.8004,1.2143,97,1.8485,1.3447,1.7621,1.1154,1.7168,1.012
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema,20,ts_c8192,f2c21236,1.7084,1.1554,97,1.777,1.2956,1.6468,1.0443,1.5987,0.9468
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema,20,ts_c1024,f2c21236,1.5718,1.0605,97,1.6595,1.199,1.4695,0.9335,1.4583,0.8736
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema,40,ts,f2c21236,1.7928,1.2083,97,1.8386,1.3385,1.7574,1.1066,1.7118,1.0094
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema,40,ts_c8192,f2c21236,1.6874,1.1469,97,1.7566,1.2876,1.6222,1.0328,1.58,0.9406
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema,40,ts_c1024,f2c21236,1.5684,1.0603,97,1.6491,1.196,1.4749,0.9331,1.4623,0.8787
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema,80,ts,f2c21236,1.7475,1.1749,97,1.8082,1.3096,1.6897,1.067,1.6529,0.9738
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema,80,ts_c8192,f2c21236,1.6737,1.1337,97,1.7546,1.2769,1.5937,1.0181,1.5533,0.9245
+timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema,80,ts_c1024,f2c21236,1.5641,1.0555,97,1.6453,1.189,1.4702,0.9325,1.4574,0.8744
