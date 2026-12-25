@@ -1,4 +1,0 @@
-run,stop_k,save,term_h1,term_h1_count,train_h1,train_h1_count,train_h16,train_h16_count,train_h64,train_h64_count,train_all,train_all_count
-run3,5,timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregres1_b64_fb64_d2z80k_5k.pth,0.4504,131008,0.4507,16400,0.4432,12288,0.4715,272,0.4505,524032
-run3,1,timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregres1_b64_fb64_d2z80k_1k.pth,0.3902,131008,0.3970,16400,0.3853,12288,0.3850,272,0.3874,524032
-S64,80,timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_r2_80k.pth,0.6793,131008,0.6840,16400,0.8138,12288,0.9208,272,0.8127,524032
