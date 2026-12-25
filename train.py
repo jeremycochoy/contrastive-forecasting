@@ -62,7 +62,7 @@ TIMESTRAL_FLAGS = ("query_tokens", "forecast_block", "qk_norm", "attn_out_norm",
 FORECAST_PART, POOLED_WEIGHT = 8, 4.0
 PATCH = 16                  # the values of a patch: the default of --patch
 HORIZONS = 4                # our forecaster: the patches ahead that the loss forecasts
-RESIDUAL_VARIANCE = 0.73    # --residual-variance: the mean c of [S64], [E+Lrep] and [F+Lrep] at 80k
+RESIDUAL_VARIANCE = 0.72    # --residual-variance: the mean c of [S64], [E+Lrep] and [F+Lrep] at 80k
 # The recipe of each loss. A flag on the command line wins over the value of the recipe. These
 # values are not flags: the precision of the attention, the feed-forward net and the convolution,
 # muP and the gradient clip (0: none). teacher: the target of the latent losses (--teacher), ema
@@ -186,11 +186,11 @@ def parse_args(argv=None):
                         "the term is their mean over the patches with 2 real latents or more. It reads the projections "
                         "of SIGReg on h. The losses CSV logs sigreg_batch")
     p.add_argument("--sigreg-residual", type=float,
-                   help="the weight of SIGReg of the forecast residual r = h_{t+1} - f_t on the batch axis (0: off), "
-                        "with the target N(0, c/K) of --residual-variance. f_t: the forecast of h_{t+1} at the horizon "
-                        "1, from one more pass of the query tokens with blocks of 1 patch and no gradient: only the "
-                        "encoder gets the gradient of r. It needs --query-tokens, reads the projections of SIGReg on "
-                        "h, and the losses CSV logs sigreg_residual")
+                   help="the weight of SIGReg of the forecast residual r = sphere(h_{t+1}) - f_t on the batch axis "
+                        "(0: off), with the target N(0, c/K) of --residual-variance. f_t: the forecast of h_{t+1} at "
+                        "the horizon 1, from one more pass of the query tokens with blocks of 1 patch and no gradient: "
+                        "only the encoder gets the gradient of r. It needs --query-tokens and --latent-sphere true, "
+                        "reads the projections of SIGReg on h, and the losses CSV logs sigreg_residual")
     p.add_argument("--residual-variance", type=float,
                    help=f"c of --sigreg-residual ({RESIDUAL_VARIANCE:g}): the variance of each coordinate of r. h "
                         "lies on the sphere of radius sqrt(K), thus c is a share of the variance of h")
@@ -405,6 +405,8 @@ def check_query_tokens(p, a, given, horizon_flags):
         if a.sigreg_residual:
             p.error("--sigreg-residual needs --query-tokens: a query token gives its forecast at the horizon 1")
         return
+    if a.sigreg_residual and a.latent_sphere != "true":
+        p.error("--sigreg-residual needs --latent-sphere true: r compares h and f on the sphere of the forecaster")
     window = a.window // a.patch
     if not 1 <= a.forecast_block < window:
         p.error(f"--forecast-block: 1 to {window - 1} patches. A pass of the score reads {window} - K latents")
@@ -514,12 +516,13 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, s
 
 
 def forecast_residual(model, h, zero_pad, pad, first=None, series=None):
-    """(r, its padding), each over the anchors t of L_align: r = h_{t+1} - f_t, with f_t the forecast of the latent of
-    the patch t + 1 at the horizon 1 (query_forecasts with blocks of 1 patch) and no gradient. Thus only the encoder
-    gets the gradient of r. The padding: that of L_align, pad and no forecast."""
+    """(r, its padding), each over the anchors t of L_align: r = sphere(h_{t+1}) - f_t, with f_t the forecast of the
+    latent of the patch t + 1 at the horizon 1 (query_forecasts with blocks of 1 patch) and no gradient. Thus only the
+    encoder gets the gradient of r. The forecaster reads h on the sphere and gives f on it (model.sphere): thus r does
+    not change with the scale of h. The padding: that of L_align, pad and no forecast."""
     with torch.no_grad():
         f, no_forecast = query_forecasts(model, h, zero_pad, first, series, horizon_1=True)
-    return h[:, 1:] - f[:, :-1], (pad | no_forecast)[:, :-1]
+    return model.sphere(h[:, 1:]) - f[:, :-1], (pad | no_forecast)[:, :-1]
 
 
 def horizon_terms(forecasts, h, teacher, pad, args):

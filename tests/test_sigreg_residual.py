@@ -91,6 +91,21 @@ def test_the_horizon_1_forecast_reads_all_the_patches_before_its_patch():
     assert not no_forecast[:, 3:-1].any() and no_forecast[:, -1].all()
 
 
+def test_the_residual_does_not_change_with_the_scale_of_h():
+    # The forecaster reads h on the sphere: a residual of h at its own scale lets the encoder meet the target c with a
+    # longer h and an exact forecast (#528 run 3). r compares sphere(h) with f, thus no scale of h changes it.
+    args, model, x, ids = tiny(RUN3)
+    model.eval()
+    with torch.no_grad():
+        xr = model.inputs(model.rev_norm(x), ids, ids, None, None, pad=model.rev_norm.pad_mask)
+        zero_pad = M.patch_padding(model.rev_norm.pad_mask, model.W)
+        _, h, _ = model(xr, zero_pad)
+        r, r_pad = train.forecast_residual(model, h, zero_pad, zero_pad)
+        r_long, r_pad_long = train.forecast_residual(model, 2.5 * h, zero_pad, zero_pad)
+    torch.testing.assert_close(r_long, r, rtol=1e-5, atol=1e-5)
+    assert torch.equal(r_pad_long, r_pad) and float(r[~r_pad].pow(2).sum(-1).max()) <= 4 * h.shape[-1] + 1e-3
+
+
 def step(flags):
     """One train.latent_objective of a tiny model: (the generator state after it, the projections of each call of
     loss.sigreg_batch, the terms, the gradients of the parameters for the residual term alone)."""
@@ -131,7 +146,8 @@ def test_the_residual_term_gives_its_gradient_to_the_encoder_only():
     assert any(grads[n] is not None and float(grads[n].abs().max()) > 0 for n in encoder)
 
 
-@pytest.mark.parametrize("flags", [["--sigreg-residual", "1"], ["--query-tokens", "--residual-variance", "0"]])
-def test_the_flags_refuse_no_query_tokens_and_a_variance_of_0(flags):
+@pytest.mark.parametrize("flags", [["--sigreg-residual", "1"], ["--query-tokens", "--residual-variance", "0"],
+                                   ["--query-tokens", "--sigreg-residual", "1", "--latent-sphere", "false"]])
+def test_the_flags_refuse_no_query_tokens_a_variance_of_0_and_no_sphere(flags):
     with pytest.raises(SystemExit):
         train.parse_args(["--arch", "timestral", "--rep-weight", "0", "--device", "cpu"] + flags)

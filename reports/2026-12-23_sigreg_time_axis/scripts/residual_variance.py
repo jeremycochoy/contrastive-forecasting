@@ -1,9 +1,11 @@
 """cf#528, run 3: the value c of SIGReg on the forecast residual (train.py --residual-variance), from trained backbones.
 
-r = h(t + 1) - f(t): the latent of the encoder at the patch t + 1, minus its forecast at the horizon 1 (the query token
-of the patch t + 1 in a block of 1 patch: it reads all the patches up to t, TB.unit_blocks). c = the mean over the K
-coordinates of the variance of r, over the 64 windows of latent_position.py (windows.npz) and each patch t. h and f lie
-on the sphere of radius sqrt(K), thus each coordinate of h has a variance near 1, and c is a share of it.
+r = sphere(h(t + 1)) - f(t): the latent of the encoder at the patch t + 1 on the sphere of the forecaster, minus its
+forecast at the horizon 1 (the query token of the patch t + 1 in a block of 1 patch: it reads all the patches up to t,
+TB.unit_blocks), as train.forecast_residual. c = the mean over the K coordinates of the variance of r, over the 64
+windows of latent_position.py (windows.npz) and each patch t. sphere(h) and f lie on the sphere of radius sqrt(K), thus
+each coordinate has a variance near 1, and c is a share of it. The columns also give the scale of h (its mean square per
+coordinate, before the sphere) and the mean cosine of h and f.
 The pass: latents.encoder_latents (as latent_position.py), then the query tokens of model.queries, on the CPU in fp32,
 8 windows at a time. The windows have no padding.
     python3 residual_variance.py <code folder> <folder of windows.npz> <out csv> <run>:<stop k>=<save> [...]
@@ -55,11 +57,14 @@ def main(code, work, out, saves):
             q = torch.cat([horizon_1_forecasts(backbone, h[i:i + CHUNK], TB) for i in range(0, len(h), CHUNK)])
         if not (torch.isfinite(h).all() and torch.isfinite(q).all()):
             raise SystemExit(f"{path}: h or f has values that are not finite")
-        c, mean_sq, norm_sq = residual_stats(h, q)
+        c, mean_sq, norm_sq = residual_stats(backbone.sphere(h), q)
+        cos_h_f = torch.nn.functional.cosine_similarity(h[:, 1:], q[:, 1:], dim=-1).mean().item()
         rows.append({"run": run, "stop_k": k, "save": os.path.basename(path), "windows": h.shape[0],
                      "patches": h.shape[1], "width": h.shape[2], "c": f"{c:.4f}", "mean_r_sq": f"{mean_sq:.4f}",
-                     "r_sq_per_coordinate": f"{norm_sq:.4f}", "h_sq_per_coordinate": f"{h.double().pow(2).mean():.4f}"})
-        print(f"{run} {k}k: c {c:.4f}, mean of r squared {mean_sq:.4f}, r squared per coordinate {norm_sq:.4f}"
+                     "r_sq_per_coordinate": f"{norm_sq:.4f}", "h_sq_per_coordinate": f"{h.double().pow(2).mean():.4f}",
+                     "cos_h_f": f"{cos_h_f:.4f}"})
+        print(f"{run} {k}k: c {c:.4f}, mean of r squared {mean_sq:.4f}, r squared per coordinate {norm_sq:.4f}, "
+              f"h squared per coordinate {h.double().pow(2).mean():.4f}, cos(h, f) {cos_h_f:.4f}"
               f" ({time.time() - t0:.0f} s)", flush=True)
     with open(out, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")

@@ -4,9 +4,9 @@ residual term, on the 64 windows of latent_position.py (windows.npz).
 The pass of training: the query tokens with the random blocks of 1 to block_size patches (TB.sample_blocks, 4 draws with
 the seeds 0 to 3). The query token of the patch p forecasts h(p) from the patches before its block: the horizon is
 p - anchor(p) + 1, thus 1 for the first query of each block. The pass of the term: blocks of 1 patch (horizon 1 at each
-patch). The measure: the mean square of r = h(p) - f(p) per coordinate, thus 2 - 2 cos(h(p), f(p)), because h and f lie
-on the sphere of radius sqrt(K). The pass of training gives it at the horizons 1, 16 and 64, and over all its patches (as
-L_align, but on the windows).
+patch). The measure: the mean square of r = sphere(h(p)) - f(p) per coordinate, thus 2 - 2 cos(h(p), f(p)), because
+sphere(h) and f lie on the sphere of radius sqrt(K) (train.forecast_residual). The pass of training gives it at the
+horizons 1, 16 and 64, and over all its patches (as L_align, but on the windows).
     python3 horizon_residuals.py <code folder> <folder of windows.npz> <out csv> <run>:<stop k>=<save> [...]
 """
 import csv
@@ -34,13 +34,14 @@ def passes(backbone, h, TB):
     p = torch.arange(T)
     start = torch.ones(n, dtype=torch.long)
     unit_anchor, unit_active = TB.unit_blocks(start, T)
-    sums = {"term_h1": mean_square(h, backbone.queries(h, valid, unit_anchor, unit_active), unit_active)}
+    target = backbone.sphere(h)
+    sums = {"term_h1": mean_square(target, backbone.queries(h, valid, unit_anchor, unit_active), unit_active)}
     for seed in range(DRAWS):
         anchor, active = TB.sample_blocks(start, T, backbone.block_size, generator=torch.Generator().manual_seed(seed))
         q = backbone.queries(h, valid, anchor, active)
         horizon = p[None] - anchor + 1
         for name, keep in [(f"train_h{k}", active & (horizon == k)) for k in HORIZONS] + [("train_all", active)]:
-            s, c = mean_square(h, q, keep)
+            s, c = mean_square(target, q, keep)
             old = sums.get(name, (0.0, 0))
             sums[name] = (old[0] + s, old[1] + c)
     return sums
