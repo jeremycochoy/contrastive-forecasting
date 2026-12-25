@@ -1,0 +1,54 @@
+run 3: 5000 steps in the CSV (the check at step 5000); columns: step,loss,hf_rows_consumed,synth_rows_consumed,mixup_applied,rep_w,l_align,sigreg_e,sigreg_t,sigreg_batch,sigreg_residual
+the mean of the 100 steps that end at each step; the runs that have the term: run 3 / run 1 / run 2 / [S64]
+  l_align (run 3 / run 1 / run 2 / [S64]):
+      100:    1.7519 /    1.7500 /    1.7424 /    1.7809
+      500:    0.5091 /    0.4755 /    0.2856 /    0.7928
+     1000:    0.4369 /    0.3561 /    0.1219 /    0.7732
+     2000:    0.3134 /    0.1525 /    0.0397 /    0.7320
+     3000:    0.1984 /    0.0365 /    0.0211 /    0.6896
+     4000:    0.1063 /    0.0127 /    0.0147 /    0.6648
+     5000:    0.0689 /    0.0079 /    0.0099 /    0.6459
+  sigreg_e (run 3 / run 1 / run 2 / [S64]):
+      100:   29.9195 /   29.9105 /   29.8975 /   29.8305
+      500:   21.7334 /   20.8226 /   19.7179 /   18.0099
+     1000:    9.9711 /    9.8515 /    8.9309 /    8.0591
+     2000:    6.1773 /    6.2814 /    5.6466 /    5.4731
+     3000:    5.1527 /    4.6208 /    4.3044 /    4.5851
+     4000:    4.1684 /    3.0373 /    3.0837 /    3.4268
+     5000:    3.4157 /    2.9382 /    2.9879 /    2.9588
+  sigreg_t (run 3 / run 1):
+      100:   15.6421 /   15.6700
+      500:   13.9204 /   14.6599
+     1000:   10.9249 /   12.4181
+     2000:    6.9148 /    8.3548
+     3000:    4.7453 /    3.1367
+     4000:    4.2245 /    1.9621
+     5000:    3.9193 /    1.5464
+  sigreg_batch (run 3 / run 2):
+      100:   12.7272 /   12.9095
+      500:   12.4541 /   16.4234
+     1000:   10.1601 /   10.9802
+     2000:    8.3918 /    8.9208
+     3000:    8.5406 /    8.2344
+     4000:    8.8090 /    7.9540
+     5000:    8.1021 /    6.9846
+  sigreg_residual (run 3):
+      100:   14.9776
+      500:   10.4466
+     1000:    8.9699
+     2000:    9.5618
+     3000:    9.6533
+     4000:    9.1648
+     5000:    7.7454
+step 1 (the same weights, the same first batch):
+  l_align: run 3 1.939024; run 1 1.939024, run 2 1.939024, [S64] 1.939013
+  sigreg_e: run 3 30.522316; run 1 30.522316, run 2 30.522316, [S64] 30.522316
+  sigreg_t: run 3 14.072208
+  sigreg_batch: run 3 14.226569
+  sigreg_residual: run 3 17.812445
+  hf_rows_consumed at step 5000: run 3 265000, run 1 265000, run 2 265000, [S64] 265000
+  synth_rows_consumed at step 5000: run 3 30000, run 1 30000, run 2 30000, [S64] 30000
+  mixup_applied (sum of steps 1 to 5000): run 3 1470, run 1 1470, run 2 1470, [S64] 1470
+  steps of run 3 with a value that is not a finite number: none
+  sigreg_h in the run-3 CSV: no
+the step rate, mean of the log lines of steps 4,001 to 5,000 (steps/s): run 3 9.10 (5 lines); run 1 11.67 (5 lines); run 2 15.42 (5 lines); [S64] 3.06 (5 lines) (run 3 and run 2: cf-528b RTX PRO 6000; run 1: cf-528a RTX 5090; [S64]: elisa RTX 4090, the Hub stream)

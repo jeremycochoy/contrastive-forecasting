@@ -1,0 +1,7 @@
+S64 1k: c 1.0779, mean of r squared 0.7250, r squared per coordinate 1.8028 (36 s)
+run1 1k: c 0.2810, mean of r squared 0.0147, r squared per coordinate 0.2957 (40 s)
+run2 1k: c 0.0850, mean of r squared 0.0049, r squared per coordinate 0.0899 (33 s)
+S64 5k: c 1.1610, mean of r squared 0.3696, r squared per coordinate 1.5306 (43 s)
+run1 5k: c 0.0117, mean of r squared 0.0013, r squared per coordinate 0.0130 (40 s)
+run2 5k: c 0.0065, mean of r squared 0.0004, r squared per coordinate 0.0069 (48 s)
+/home/jupyter/cf_runs/cf-528/runner3/logs/residual_variance_ref.csv: 6 rows
