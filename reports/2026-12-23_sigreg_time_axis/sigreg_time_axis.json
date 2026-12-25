@@ -8,10 +8,10 @@
   "scope": "5 training runs: [S64] with no EMA teacher (L_align compares the forecast with the student latent h, no stop-gradient) and SIGReg of h along the time axis (run 1), along the batch axis (run 2), or along both plus SIGReg of the forecast residual (runs 3, 3b, 3c). Run 3 reads the residual with h at its own scale, run 3b reads it on the sphere of the forecaster, and run 3c also reads h on the sphere in the terms along T and B. All the other settings are those of [S64]. 80,000 steps, seed 1, 5 stops (10k, 20k, 40k, 60k, 80k) for each run. Run 3b (3Sphere) stopped at 50,000 steps and resumed from its 50k save to 80k (protocol). 3 contexts (32,768, 8,192, 1,024), 97 GIFT-Eval configurations.",
   "summary": [
    "No run matches [S64] at any stop or context. At 80k, context 32,768: GM-MASE 1.8044 (run 1), 1.7263 (run 2), 1.8014 (run 3), 1.1518 (run 3b), 1.5933 (run 3c) against 0.8909 ([S64]). The GM-MASE of the 5 runs stays above the seasonal naive (1.0) at each stop and context.",
-   "Run 3b improves at each stop from 20k to 80k, at each context, and it stays far from [S64] (GM-MASE 1.1518 against 0.8909 and GM-CRPS 0.8199 against 0.6024 at 80k, context 32,768). From 40k on, its GM-CRPS is below the seasonal naive at each context. On the sphere, c of run 3b stays at 0.21 to 0.23 from 55k to 80k (the target 0.72), and its sigreg_residual term stays near 11.8: the residual term does not get r to its target variance. At 80k, run 3b is better than run 3c at each context (GM-MASE 1.1518 against 1.5933, 1.1413 against 1.5595, 1.2506 against 1.5301): the terms on sphere(h) did not improve on run 3b.",
+   "At each context, the scores of run 3b improve at each stop after 20k, and they stay far from [S64] (GM-MASE 1.1518 against 0.8909 and GM-CRPS 0.8199 against 0.6024 at 80k, context 32,768). From 40k on, its GM-CRPS is below the seasonal naive at each context. On the sphere, c of run 3b stays at 0.21 to 0.23 from 55k to 80k (the target 0.72), and its sigreg_residual term stays near 11.9 (the mean of the last 1,000 steps): the residual term does not get r to its target variance. At 80k, run 3b is better than run 3c at each context (GM-MASE 1.1518 against 1.5933, 1.1413 against 1.5595, 1.2506 against 1.5301): the terms on sphere(h) did not improve on run 3b.",
    "The first 2 runs collapse h on one axis. Run 1: the mean cosine of h between 2 series at the same patch is 0.88 to 0.99 ([S64]: 0.09). Run 2: the cosine at lag 1 patch in one series is 0.999 to 1.000, and the R2 of the copy h(t+1) = h(t) is 0.9956 at 5k.",
    "Run 3 spreads h on both axes (cosines near 0) but grew its scale: the mean square of h per coordinate is 2.3 to 2.6 from 5k on ([S64]: 0.97). The residual at this scale holds c at 0.60 to 0.63 from 10k on (the target 0.73), while the forecast gives the direction of h almost exactly: cos(h, f) 0.9986 at 80k, the residual on the sphere 0.0029.",
-   "Run 3b (the residual on the sphere) grew the scale of h from about 1 at 5k (1.1273) to 10.8 to 13.1, and the scale stays in this range from 30k to 80k (11.7824 at 80k). The mean vector of h holds about half of this scale (5.6149 of 11.7824 at 80k). The 3 mean cosines of h rise together to 60k and decrease at 80k: 0.2957 / 0.3804 / 0.2646 at 10k, 0.7496 / 0.7411 / 0.7391 at 60k, 0.6896 / 0.6662 / 0.6708 at 80k (across 2 series at the same patch / lag 1 / lag 512). Its terms along T and B read h at its own scale, and their statistic almost stops changing far from the scale 1. On the sphere, c stays at 0.21 to 0.35 (the target 0.72) and cos(h, f) at 0.81 to 0.89.",
+   "Run 3b (the residual on the sphere) grew the scale of h from about 1 at 5k (1.1273). From 30k to 80k, the scale stays in 10.8 to 13.1 (11.7824 at 80k). The mean vector of h holds about half of this scale (5.6149 of 11.7824 at 80k). The 3 mean cosines of h rise together to 40k, then they stay near their 40k level. Its terms along T and B read h at its own scale, and their statistic almost stops changing far from the scale 1. On the sphere, c stays at 0.21 to 0.35 (the target 0.72) and cos(h, f) at 0.81 to 0.89.",
    "Run 3c reads h on the sphere in each SIGReg term of h: the scale of h falls with no floor (1.00 at 1k, 0.4802 at 10k, 0.0019 at 80k), and no loss reads it. On the sphere, c stays at 0.21 to 0.37 and cos(h, f) at 0.80 to 0.89.",
    "The mean of L_align over the last 1,000 steps: 0.0005 to 0.0027 (runs 1, 2, 3), 0.26 to 0.27 (runs 3b and 3c), 0.7093 ([S64])."
   ]
@@ -21,9 +21,9 @@
    "run1": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregt1_b64_fb64_d2z80k: 3 + 3 layers, width 64, window 32,768, patch 16, latent sphere, D2Z 80k, batch 64, --teacher none --sigreg-t 1, seed 1, code 6d0067a1 (trainer, heads and scores), on cf-528a",
    "run2": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k: run 1 with --sigreg-h 0 --sigreg-batch 1 in place of --sigreg-t 1, code 0efdb47f, on cf-528b",
    "run3": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregres1_b64_fb64_d2z80k: run 1 with --sigreg-h 0 --sigreg-t 1 --sigreg-batch 1 --sigreg-residual 1, code 5271b73a, on cf-528b",
-   "run3b": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k: the FLAGS of run 3 with a new run name, on the code 33e5df3d: its --sigreg-residual reads the residual on the sphere, c = 0.72. On cf-528d, stopped after the 50k save. Resumed from the 50k save and its optimizer state on cf-528e, code 33e5df3d, to 80k (the saves _r4_60k and _r4_80k). The name that the user gave: 3Sphere",
+   "run3b": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k: the FLAGS of run 3 with a new run name, on the code 33e5df3d: its --sigreg-residual reads the residual on the sphere, c = 0.72. It ran on cf-528d and stopped after the 50k save. It resumed from the 50k save and its optimizer state on cf-528e, code 33e5df3d, to 80k (the saves _r4_60k and _r4_80k). The name that the user gave: 3Sphere",
    "run3c": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_sigreghsphere_b64_fb64_d2z80k: run 3b with --sigreg-h-sphere true, code c9239c99, on cf-528d",
-   "S64": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: the same model with the EMA teacher (ramp schedule) and SIGReg on e and on h only, code f2c21236. Scores: reports/2026-12-01_timestral_backbone/results/<run>/scores.csv on the cf#513 branch"
+   "S64": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: the same model with the EMA teacher (ramp schedule) and SIGReg on e and on h only, code f2c21236. Scores: origin/feature/contrastive-forecasting-513-sigrege01:reports/2026-12-01_timestral_backbone/results/<run>/scores.csv (scripts/plot_scores.py)"
   },
   "definitions": [
    "GM-MASE, GM-CRPS, GM-MSIS: geometric means of MASE, CRPS and MSIS over the GIFT-Eval configurations, each divided by the value of the seasonal naive. 1.0 is the score of the seasonal naive. MSIS scores the prediction intervals.",
@@ -52,11 +52,11 @@
   "One seed for each run: do not rank 2 runs with a small gap, for example run 3b and run 2 at 10k and 20k, run 3c and run 2 at 80k and context 1,024 (GM-MASE 1.5301 against 1.5601), or run 3c and run 3b at 20k (1.6535 against 1.6095). The stops of run 3c after 10k give no trend (GM-MASE 1.4787, 1.6535, 1.5625, 1.5256, 1.5933 at context 32,768).",
   "Each run changes the teacher and the SIGReg terms at once: this experiment does not give the effect of either change alone. Row 11 of the cf#513 ablation ([E+Lrep], width 256, --ema-tau 0) removed the EMA update but kept the stop-gradient (the teacher is a copy of the student). It gave GM-MASE 1.7475 and GM-CRPS 1.1749 at 80k, context 32,768 (its stop_80k.md on the cf#513 branch).",
   "Run 1 ran on cf-528a, runs 2 and 3 on cf-528b, runs 3b and 3c on cf-528d, and the resume of run 3b (50k to 80k) on cf-528e.",
-  "The noise thresholds come from the 2 seeds of [E+Lrep] (width 256), not from seeds of [S64].",
-  "The latent measures use 64 windows. The gaps between the runs (cosines 0.00 to 1.00) sit far above this sample noise.",
+  "The noise thresholds come from the 2 seeds of [E+Lrep] (width 256).",
+  "The latent measures use 64 windows.",
   "In run 3c, the mean square of h per coordinate falls with no floor (1.00 at 1k, 0.0019 at 80k): no loss term holds the scale of h.",
-  "In the 3 trained models with the EMA teacher ([S64], [E+Lrep], [F+Lrep]), f before the sphere has a mean square per coordinate of 0.0010 to 0.0013, against about 1 for h (results/residual_variance_before_sphere.csv). In run 3b it falls from 0.0047 at 55k to 0.0019 at 80k. No loss of run 3b reads the scale of f before the sphere.",
-  "The residual of run 3 on the sphere (0.0016 at 80k over all the horizons, [S64]: 0.8148) reflects cos(h, f) near 1, not an informative forecast: the term let the forecast give the direction of h.",
+  "In the 3 trained models with the EMA teacher ([S64], [E+Lrep], [F+Lrep]), f before the sphere has a mean square per coordinate of 0.0010 to 0.0013, against about 1 for h (results/residual_variance_before_sphere.csv). In run 3b, this mean square falls from 0.0047 at 55k to 0.0019 at 80k (results/<run 3b>/residual_variance_3sphere.csv, the column f_before_sphere_sq_per_coordinate). No loss of run 3b reads the scale of f before the sphere.",
+  "The residual of run 3 on the sphere is 0.0016 at 80k over all the horizons ([S64]: 0.8148), with cos(h, f) 0.9986.",
   "The 80k GM-CRPS of run 1 does not show a trend: the rise from 60k (1.2196 to 1.3233, context 32,768) comes from the short-term prediction intervals (GM-MSIS 11.09 at 80k, 1.16 to 1.73 at 10k to 60k). One configuration, bitbrains_rnd/H/short, gives 43% of the rise (CRPS 0.98 at 60k, 30.36 at 80k), and m4_monthly/M/short gives 14% (results/crps_80k_vs_60k.csv). The MASE of these 2 configurations does not change. At context 1,024 the medium and long GM-MSIS of run 1 also go up from 60k to 80k (results/terms_by_stop.csv)."
  ],
  "tables": {
@@ -79,7 +79,7 @@
     [80, 8192, 0.891, 1.7213, 1.6669, 1.7166, 1.1413, 1.5595],
     [80, 1024, 0.9523, 1.5776, 1.5601, 1.5763, 1.2506, 1.5301]
    ],
-   "source": "results/<run>/scores.csv and the scores.csv of [S64] on the cf#513 branch"
+   "source": "results/<run>/scores.csv and the scores.csv of [S64] at origin/feature/contrastive-forecasting-513-sigrege01:reports/2026-12-01_timestral_backbone/results/<run>/scores.csv (scripts/plot_scores.py)"
   },
   "scores_gm_crps": {
    "columns": ["stop_k", "context", "S64", "run1", "run2", "run3", "run3b", "run3c"],
@@ -100,7 +100,7 @@
     [80, 8192, 0.6014, 1.2645, 1.2806, 1.1841, 0.8063, 1.0731],
     [80, 1024, 0.6504, 1.1591, 1.2144, 1.0869, 0.8522, 1.0363]
    ],
-   "source": "results/<run>/scores.csv and the scores.csv of [S64] on the cf#513 branch"
+   "source": "results/<run>/scores.csv and the scores.csv of [S64] at origin/feature/contrastive-forecasting-513-sigrege01:reports/2026-12-01_timestral_backbone/results/<run>/scores.csv (scripts/plot_scores.py)"
   },
   "latent_cosines": {
    "columns": ["run", "stop_k", "across_2_series_same_patch", "within_lag1", "within_lag512"],
@@ -189,7 +189,11 @@
     ["run3b", 30, 0.232, 10.7873, 5.3321, 5.4553, 0.8757],
     ["run3b", 40, 0.2078, 11.9208, 5.7987, 6.1221, 0.8898],
     ["run3b", 50, 0.2232, 13.1319, 6.6211, 6.5109, 0.8816],
+    ["run3b", 55, 0.2287, 12.6966, 6.2877, 6.409, 0.8783],
     ["run3b", 60, 0.2069, 12.7937, 6.56, 6.2338, 0.891],
+    ["run3b", 65, 0.2241, 12.1678, 6.0238, 6.1441, 0.882],
+    ["run3b", 70, 0.2237, 12.1266, 5.938, 6.1887, 0.8825],
+    ["run3b", 75, 0.2272, 11.9717, 5.7512, 6.2205, 0.8803],
     ["run3b", 80, 0.2266, 11.7824, 5.6149, 6.1676, 0.8812],
     ["run3c", 1, 0.3504, 0.9969, 0.4846, 0.5124, 0.8059],
     ["run3c", 5, 0.2184, 0.853, 0.148, 0.7051, 0.885],
