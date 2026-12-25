@@ -4,18 +4,18 @@ a run (supervise.sh, with stop_at.sh and oom_guard.sh), the head of one stop (fo
 (score_one.sh <k> <label>): the scripts of [S64] in each run folder, unchanged.
   - The runs: jobs4.json of this folder (read again each minute): for each run its tag, its folder, its stops, the stops of its
     group ("first") and the GPU of its trainer (null: the first free GPU, GPU 3 first). "slot_gpu" (optional, cf-528g): the
-    physical GPU of a slot, thus a GPU of 96 GB runs the jobs of several slots at once; with no entry, a slot is its GPU.
+    physical GPU of a slot, thus a GPU of 96 GB runs the jobs of several slots at once. With no entry, a slot is its GPU.
   - A trainer starts when the file go of its folder exists (start4.sh writes it after the checks of the run).
   - The order on a free GPU (the brief: "the 3 trainers first, one GPU each. Then the heads and the scores, first those of
     3Sphere (60k, 80k), then those of the 2 runs of cf#513 at 10k and 20k as soon as they exist"):
-      1. a trainer with a go and no start;
-      2. the stops of group 0 (3Sphere 60k, 80k), stop by stop: the head, then the scores ts, ts_c8192, ts_c1024;
-      3. the stops of group 1 (the 2 runs of cf#513 at 10k, then at 20k), the same;
+      1. a trainer with a go and no start.
+      2. the stops of group 0 (3Sphere 60k, 80k), stop by stop: the head, then the scores ts, ts_c8192, ts_c1024.
+      3. the stops of group 1 (the 2 runs of cf#513 at 10k, then at 20k), the same.
       4. the other stops, in the order of their saves: the score ts of a done head, then a head, then the other scores (v2 of
          jobs_box.sh: each stop gives its main score early).
     A head starts 30 s or more after the write of the optimizer file of its save (the trainer writes the pair).
   - The state of each run stays in its folder, as with jobs_box.sh: heads/<k>k.done, eval/<k>k/<label>_<sha8>/end, and the
-    claims logs/claims/<job> (a job starts one time; a failed job stays failed: the runner decides). Thus a new start of this
+    claims logs/claims/<job> (a job starts one time. A failed job stays failed: the runner decides). Thus a new start of this
     script continues. The state of each GPU: gpu<g>.job of this folder ("<tag> <kind> <k> <label> <pid>"), then gpu<g>.last.
   - Each minute, the alarms of each run: an EMERGENCY save, a nan or inf value in the last 50 rows of the losses CSV (the stop
     rule), a new start of the trainer, an out-of-memory line, no new CSV row for 10 min. Each 10 min: a heartbeat line and a
@@ -138,7 +138,7 @@ def busy(g):
     return bool(j) and alive(int(j[4]))
 
 
-SLOT_GPU = {}  # slot -> physical GPU (jobs4.json "slot_gpu"; cf-528g: 3 slots on GPU 1 of 96 GB). No entry: the slot is the GPU.
+SLOT_GPU = {}  # slot -> physical GPU (jobs4.json "slot_gpu". cf-528g: 3 slots on GPU 1 of 96 GB). No entry: the slot is the GPU.
 
 
 def phys(g):

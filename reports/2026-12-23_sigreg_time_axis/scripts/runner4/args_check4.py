@@ -2,7 +2,7 @@
   1. vars(train.parse_args(FLAGS)) of the new run against that of the reference FLAGS, both with the code of the new run: only
      the keys of ALLOWED[tag] differ (the change of the brief).
   2. The reference FLAGS with the code of the new run against the same FLAGS with the code of the reference: each key of both
-     is equal (a new flag of the new code is listed with its value; a key mup_<name> that the old args do not have passes
+     is equal (a new flag of the new code is listed with its value. A key mup_<name> that the old args do not have passes
      when its value is the MUP constant of the old code).
   3. The model of the new FLAGS (on the CPU, --compile false): its parameters (no teacher), and its arch_config. With a save
      (3sphere: the 50k save of run 3b): the arch_config of the save = that of the model, and the RATE_FLAGS of its optimizer
@@ -17,7 +17,7 @@ import subprocess
 import sys
 
 ALLOWED = {
-    "3sphere": set(),                                              # the FLAGS of run 3b; the resume adds --resume only
+    "3sphere": set(),                                              # the FLAGS of run 3b. The resume adds --resume only
     "lrep": {"rep_weight", "rep_positive", "run_name"},
     "mup": {"width", "mup", "mup_rule", "mup_init_input", "mup_init_output", "run_name"},
     "3clean": {"residual_before_sphere", "residual_variance", "sigreg_f_t", "sigreg_f_batch", "run_name"},   # 6ca9d28a: + SIGReg on f

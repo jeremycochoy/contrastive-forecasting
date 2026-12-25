@@ -18,8 +18,8 @@ import time
 
 from vastrun_kit import offers, vastai_cli
 
-# The GPUs with 32 GB or more only: a head of the protocol holds about 25,150 MiB (run 1 on an RTX 5090: 24,834 to 25,154 MiB;
-# run 3 on an RTX PRO 6000: 24,863 to 25,183 MiB), more than the 24,564 MiB of an RTX 4090. The RTX 5090 at 0.75: run 1 gave
+# The GPUs with 32 GB or more only: a head of the protocol holds about 25,150 MiB (run 1 on an RTX 5090: 24,834 to 25,154 MiB.
+# Run 3 on an RTX PRO 6000: 24,863 to 25,183 MiB), more than the 24,564 MiB of an RTX 4090. The RTX 5090 at 0.75: run 1 gave
 # 11.2 to 11.7 steps/s on cf-528a (2 x RTX 5090), run 2 15.4 on cf-528b, with the same speed on synthetic rows on cf-528b.
 SPEED = {"RTX 5090": 0.75, "RTX PRO 6000 S": 1.0, "RTX PRO 6000 WS": 1.0, "RTX PRO 6000 Max-Q": 0.85, "H100": 1.1,
          "H200": 1.1, "A100": 0.7, "L40S": 0.6, "RTX 6000Ada": 0.6, "L40": 0.55, "RTX A6000": 0.45, "A40": 0.4,
