@@ -1,6 +1,6 @@
 # SIGReg along the time or the batch axis does not replace the EMA teacher
 
-No run matches [S64]. The 5 runs train the model of [S64] (3 + 3 layers, width 64) with no EMA teacher, seed 1, and SIGReg of h along the time axis (T), along the batch axis (B), or along both axes and on the forecast residual. Only run 3b at 40k has a GM-CRPS below the seasonal naive.
+No run matches [S64]. The 5 runs train the model of [S64] (3 + 3 layers, width 64) again, with no EMA teacher and seed 1. Each run uses SIGReg of h along the time axis (T), along the batch axis (B), or along both axes and on the forecast residual. Only run 3b at 40k has a GM-CRPS below the seasonal naive.
 
 ![GM-MASE and GM-CRPS of the 5 runs and [S64] against the training step, at 3 contexts](plots/scores.png)
 
