@@ -1,7 +1,8 @@
 """cf#528 figure 2: L_align and the SIGReg terms of the 6 runs against the training step, one panel for each term.
 
 Data: results/<run>/<run>_losses.csv.gz (this PR) and the 2 losses files of [S64] on origin/experiments (the base
-file to step 20,000, the _r2 resume file from step 20,001). Each curve is the mean over 200 steps. The logged values
+file to step 20,000, the _r2 resume file from step 20,001). Run 3b also has 2 files: the base file to step 50,000
+and the _r4 resume file from step 50,001. Each curve is the mean over 200 steps. The logged values
 of the different SIGReg terms do not compare with each other: each term has its own count of samples. Run from this
 folder:
     python3 plot_losses.py
@@ -30,7 +31,7 @@ HUE = {"S64": "#3b4cc0", "run1": "#e66101", "run2": "#1b9e77", "run3": "#9c27b0"
        "run3c": "#17becf"}
 LABEL = {"S64": "[S64] (EMA teacher)", "run1": "run 1: along T, and on h", "run2": "run 2: along B",
          "run3": "run 3: along T and B, the residual at the scale of h",
-         "run3b": "run 3b: along T and B, the residual on the sphere",
+         "run3b": "run 3b (3Sphere): along T and B, the residual on the sphere",
          "run3c": "run 3c: along T and B on sphere(h), the residual on the sphere"}
 PANELS = [("l_align", "L_align"), ("sigreg_e", "SIGReg on e"), ("sigreg_h", "SIGReg on h"),
           ("sigreg_t", "SIGReg along T"), ("sigreg_batch", "SIGReg along B"),
@@ -57,6 +58,9 @@ def main():
     base = git_csv(f"{S64_DIR}/{S64}_losses.csv.gz")
     r2 = git_csv(f"{S64_DIR}/{S64}_r2_losses.csv.gz")
     runs["S64"] = pd.concat([base[base.step <= 20000], r2]).sort_values("step")
+    r4 = pd.read_csv(HERE.parent / "results" / RUN3B / f"{RUN3B}_r4_losses.csv.gz")
+    b = runs["run3b"]
+    runs["run3b"] = pd.concat([b[b.step <= 50000], r4]).sort_values("step")
     fig, axes = plt.subplots(2, 3, figsize=(10.5, 6.2), sharex=True)
     for ax, (col, title) in zip(axes.flat, PANELS):
         ax.grid(axis="y", color=GRID, lw=0.8)

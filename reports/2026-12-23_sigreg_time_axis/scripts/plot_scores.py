@@ -2,8 +2,8 @@
 
 Data: results/<run>/scores.csv (this PR) and the scores.csv of [S64] (the branch of cf#513). The band around
 [S64] is the noise threshold of the paper figure: the largest gap between the 2 seeds of [E+Lrep] at one stop from
-40k on (0.0186 GM-MASE, 0.0105 GM-CRPS, figures_cf513/README.md of the cf#513 branch). Run 3b stopped at 50k:
-its scores end at 40k. Run from this folder:
+40k on (0.0186 GM-MASE, 0.0105 GM-CRPS, figures_cf513/README.md of the cf#513 branch). The 60k and 80k scores of
+run 3b come from its resume (the _r4 saves). Run from this folder:
     python3 plot_scores.py
 """
 import io
@@ -33,7 +33,7 @@ HUE = {"S64": "#3b4cc0", "run1": "#e66101", "run2": "#1b9e77", "run3": "#9c27b0"
        "run3c": "#17becf"}
 LABEL = {"S64": "[S64] (EMA teacher)", "run1": "run 1: along T, and on h", "run2": "run 2: along B",
          "run3": "run 3: along T and B, the residual at the scale of h",
-         "run3b": "run 3b: along T and B, the residual on the sphere",
+         "run3b": "run 3b (3Sphere): along T and B, the residual on the sphere",
          "run3c": "run 3c: along T and B on sphere(h), the residual on the sphere"}
 INK, GRID = "#191919", "#e6e6e6"
 
