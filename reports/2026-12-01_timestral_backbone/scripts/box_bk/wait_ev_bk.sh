@@ -14,4 +14,4 @@ done
 n=$(wc -l < "$E")
 echo "events.log lines $N -> $n"
 [ "$n" -gt "$N" ] && tail -n +"$((N + 1))" "$E" | sed -E 's/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k/[L9-Fixed]/g' | cut -c1-700
-tail -n 1 "$L/stop_watch_bk.log" | cut -c1-300
+tail -n 1 "$L/stop_watch_bm.log" | cut -c1-300
