@@ -142,6 +142,8 @@ python3 train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive c
 | `--residual-variance` | 0.72 | c of `--sigreg-residual`: the variance of each coordinate of r, above 0. sphere(h) and f lie on the sphere of radius sqrt(K), thus each coordinate has a variance near 1, and c is a share of it. 0.72 is the mean of c at 80k of [S64] (0.65), [E+Lrep] (0.75) and [F+Lrep] (0.77), on the 64 windows of the latent check of #528. Run 3 of #528 ran with 0.73, the mean of the same models with h at its own scale |
 | `--sigreg-h-sphere` | `false` | `true` or `false`. `true`: the SIGReg terms on h (`--sigreg-h`, `--sigreg-t`, `--sigreg-batch`) read h on the sphere of the forecaster, thus they do not change with the scale of h (#528, run 3c). In the Timestral backbone, h is the output of the encoder norm, and the forecaster reads h on the sphere. With `true`, each latent term reads h on the sphere or through a cosine, and the heads decode the query tokens, which lie on the sphere: thus no loss and no score reads the scale of h. It needs `--latent-sphere true` |
 | `--residual-before-sphere` | `false` | `true` or `false`. `true`: r of `--sigreg-residual` compares h and f before the sphere of the forecaster (#528, 3Clean): r = h_{t+1} - f_t, with f_t the output of the RMSNorm of the forecaster. `false`: r = sphere(h_{t+1}) - f_t on the sphere. In the trained models of #513, f before the sphere has a mean square per coordinate of about 0.001, against about 1 for h: thus there r is almost h_{t+1}. The value of c with `true` is 0.95 (the mean of [S64], [E+Lrep] and [F+Lrep] at 80k): give it with `--residual-variance` |
+| `--sigreg-f-t` | 0 | a float: the weight of SIGReg of f on the time axis (#528, 3Clean). 0: off. f: the query tokens of the training pass, before the sphere of the forecaster (the output of its RMSNorm), with their gradient. The real f are the forecasts of L_align. The statistic and the axis are those of `--sigreg-t`, with the target N(0, 1/K) of SIGReg on h. L_align reads f on the sphere, and the residual of `--sigreg-residual` reads f with no gradient: thus with no term on f, no loss reads the scale of f before the sphere. The term reads the projections of SIGReg on h. The losses CSV logs `sigreg_f_t`. It needs `--query-tokens` and `--latent-sphere true` |
+| `--sigreg-f-batch` | 0 | a float: the weight of SIGReg of f on the batch axis (#528, 3Clean), as `--sigreg-f-t` with the statistic and the axis of `--sigreg-batch`. The losses CSV logs `sigreg_f_batch` |
 | `--tau` | 0.3 (`contrastive`), 1 (`align`) | the temperature of the contrastive fraction and of L_rep. Above 0 |
 | `--representation-pair` | `true` | `--loss contrastive` only. `true`: the representation pair (h_t, h^T_t) is in the numerator and in the denominator of the contrastive fraction. `false`: the fraction keeps the forecast pair as its only positive pair, and the negatives of all kept families. With `--ema-tau 0`, the teacher copies the student, thus the representation pair is at cosine 1: a constant term |
 | `--forecast-negatives` | `forecasts-rows` | `--loss contrastive` only. The negatives of the forecast f_t (the f side) in the contrastive fraction. `forecasts-rows`: the next forecasts (`forecasts`) and the keys of the other rows at the same time (`rows`). `matched`: for each negative (h_{t+1}, h^T_x) of the h side, the negative (f_t, h^T_x). Thus f_t has the families `channels`, `times` and `series` of h_{t+1}. Its positive h^T_{t+1} is not a negative, but h^T_t is. The 2 sides then have as many negatives, except at the left padding. The numerator does not change. `matched` refuses `forecasts` and `rows` in `--negatives`. It runs the series family 2 times, thus a step is slower ([Speed](#speed)). Example: `python3 train.py --arch timestral --query-tokens --loss contrastive --forecast-negatives matched` |
@@ -161,7 +163,7 @@ each, the pinball loss at each rollout depth, fp32, no muP, a gradient clip of 1
 drops the rows of a step with a NaN or a gradient norm spike. It has no teacher and no latent loss,
 so it refuses `--teacher`, `--ema-tau`, `--ema-schedule`, `--sigreg-e`, `--sigreg-h`, `--sigreg-t`,
 `--sigreg-batch`, `--sigreg-residual`, `--residual-variance`, `--sigreg-h-sphere`,
-`--residual-before-sphere`, `--align-weight`,
+`--residual-before-sphere`, `--sigreg-f-t`, `--sigreg-f-batch`, `--align-weight`,
 `--rep-weight`, `--contrastive-weight`, `--tau`, `--representation-pair`,
 `--forecast-negatives`, `--negatives` and `--horizon-weights`.
 
@@ -768,7 +770,8 @@ the term. The term reads the projections of SIGReg on h and draws no random numb
 `tests/test_sigreg_residual.py` checks SIGReg of the forecast residual (`--sigreg-residual`): the blocks of 1 patch
 with no random draw, the forecast at the horizon 1 against `model.forecast_block`, the target variance, the
 projections, no gradient into the forecaster, and no change of r with the scale of h. With `--sigreg-h-sphere true`,
-no term of the loss changes with the scale of h.
+no term of the loss changes with the scale of h. With `--sigreg-f-t` and `--sigreg-f-batch`, the 2 terms read f before
+the sphere: they change with the scale of the RMSNorm of the forecaster, and their gradient reaches it.
 `tests/test_teacher_none.py` checks `--teacher none`: the gradient of L_align goes into its target, the model has no
 teacher, and each refused flag stops the run. A run on the CPU saves, loads with `model.load_backbone` and resumes, on
 synthetic rows only and with `--covariates` on the corpus of the tests.

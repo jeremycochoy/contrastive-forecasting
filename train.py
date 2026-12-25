@@ -72,7 +72,7 @@ RESIDUAL_VARIANCE = 0.72    # --residual-variance: the mean c of [S64], [E+Lrep]
 _OURS = dict(width=320, encoder_layers=6, forecaster_layers=6, schedule="constant", latent_sphere="true",
              ema_tau=0.99995, ema_schedule="ramp", sigreg_e=1.0, sigreg_h=1.0, sigreg_t=0.0, sigreg_batch=0.0,
              sigreg_residual=0.0, residual_variance=RESIDUAL_VARIANCE, sigreg_h_sphere="false",
-             residual_before_sphere="false", negatives=L.NEGATIVES,
+             residual_before_sphere="false", sigreg_f_t=0.0, sigreg_f_batch=0.0, negatives=L.NEGATIVES,
              horizon_weights="equal", precision="bf16", mup=True, teacher="ema", grad_clip=0.0)
 LOSSES = {
     "align": dict(_OURS, align_weight=10.0, rep_weight=0.1, tau=1.0),
@@ -83,6 +83,7 @@ LOSSES = {
 }
 LATENT_FLAGS = ("teacher", "ema_tau", "ema_schedule", "sigreg_e", "sigreg_h", "sigreg_t", "sigreg_batch", "negatives",
                 "sigreg_residual", "residual_variance", "sigreg_h_sphere", "residual_before_sphere",
+                "sigreg_f_t", "sigreg_f_batch",
                 "horizon_weights", "align_weight",
                 "rep_weight", "contrastive_weight", "tau")
 # The flags that give the rate of each step (lr_at). Each save records them, and check_resume reads them.
@@ -201,6 +202,15 @@ def parse_args(argv=None):
                    help="true: r of --sigreg-residual compares h and f before the sphere of the forecaster: "
                         "r = h_{t+1} - f_t, with f_t the output of the forecaster after its RMSNorm (false: "
                         "sphere(h_{t+1}) - f_t on the sphere)")
+    p.add_argument("--sigreg-f-t", type=float,
+                   help="the weight of SIGReg of f on the time axis (0: off): the term of --sigreg-t on f, the "
+                        "query tokens of the training pass before the sphere of the forecaster (after its RMSNorm), "
+                        "with their gradient, over the forecasts of L_align. It needs --query-tokens and "
+                        "--latent-sphere true, reads the projections of SIGReg on h, and the losses CSV logs "
+                        "sigreg_f_t")
+    p.add_argument("--sigreg-f-batch", type=float,
+                   help="the weight of SIGReg of f on the batch axis (0: off): the term of --sigreg-batch on f "
+                        "before the sphere, as --sigreg-f-t. The losses CSV logs sigreg_f_batch")
     p.add_argument("--residual-variance", type=float,
                    help=f"c of --sigreg-residual ({RESIDUAL_VARIANCE:g}): the variance of each coordinate of r. "
                         "sphere(h) and f lie on the sphere of radius sqrt(K), thus c is a share of their variance")
@@ -420,9 +430,13 @@ def check_query_tokens(p, a, given, horizon_flags):
             p.error("--forecast-block needs --query-tokens")
         if a.sigreg_residual:
             p.error("--sigreg-residual needs --query-tokens: a query token gives its forecast at the horizon 1")
+        if a.sigreg_f_t or a.sigreg_f_batch:
+            p.error("--sigreg-f-t and --sigreg-f-batch need --query-tokens: they read the query tokens")
         return
     if a.sigreg_residual and a.latent_sphere != "true":
         p.error("--sigreg-residual needs --latent-sphere true: r compares h and f on the sphere of the forecaster")
+    if (a.sigreg_f_t or a.sigreg_f_batch) and a.latent_sphere != "true":
+        p.error("--sigreg-f-t and --sigreg-f-batch need --latent-sphere true: they read f before the sphere")
     window = a.window // a.patch
     if not 1 <= a.forecast_block < window:
         p.error(f"--forecast-block: 1 to {window - 1} patches. A pass of the score reads {window} - K latents")
@@ -510,7 +524,11 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, s
     pad = zero_pad | start_window_anchors(start, model.W)
     if no_target is not None:
         pad = pad | no_target.expand(-1, pad.shape[1], -1)
-    if model.query_tokens:
+    f_terms = args.sigreg_f_t or args.sigreg_f_batch
+    if model.query_tokens and f_terms:
+        f_before_sphere, no_forecast = query_forecasts(model, h, zero_pad, first, series, on_sphere=False)
+        terms, total = pooled_terms(model.sphere(f_before_sphere), no_forecast, h, teacher, pad, args)
+    elif model.query_tokens:
         terms, total = pooled_terms(*query_forecasts(model, h, zero_pad, first, series), h, teacher, pad, args)
     else:
         terms, total = horizon_terms(horizon_forecasts(model, f, h, zero_pad, args.horizons), h, teacher, pad, args)
@@ -518,7 +536,8 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, s
         terms["sigreg_e"] = L.sigreg(e, pad)
         total = total + args.sigreg_e * terms["sigreg_e"]
     # One draw of the projections for the terms on h, at the place of the draw of SIGReg on h. With no term, no draw.
-    a = L.projections(h) if args.sigreg_h or args.sigreg_t or args.sigreg_batch or args.sigreg_residual else None
+    a = L.projections(h) if args.sigreg_h or args.sigreg_t or args.sigreg_batch or args.sigreg_residual or f_terms \
+        else None
     latent = model.sphere(h) if args.sigreg_h_sphere == "true" else h
     for name, weight, term in (("sigreg_h", args.sigreg_h, L.sigreg), ("sigreg_t", args.sigreg_t, L.sigreg_time),
                                ("sigreg_batch", args.sigreg_batch, L.sigreg_batch)):
@@ -529,6 +548,11 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, s
         r, r_pad = forecast_residual(model, h, zero_pad, pad, first, series, args.residual_before_sphere == "true")
         terms["sigreg_residual"] = L.sigreg_batch(r, r_pad, a=a, variance=args.residual_variance)
         total = total + args.sigreg_residual * terms["sigreg_residual"]
+    for name, weight, term in (("sigreg_f_t", args.sigreg_f_t, L.sigreg_time),
+                               ("sigreg_f_batch", args.sigreg_f_batch, L.sigreg_batch)):
+        if weight:
+            terms[name] = term(f_before_sphere, pad | no_forecast, a=a)
+            total = total + weight * terms[name]
     return total, terms, pad
 
 
