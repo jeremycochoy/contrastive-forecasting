@@ -154,6 +154,15 @@ def test_in_place_of_sigreg_on_h_the_term_draws_the_projections_of_sigreg_on_h()
     assert torch.equal(state_b, state_h)                    # one draw, at the place of the draw of SIGReg on h
 
 
+def test_with_the_time_axis_and_no_sigreg_on_h_the_2_terms_share_one_draw():
+    # The terms on h of run 3 (#528): SIGReg on the time axis and on the batch axis, with no SIGReg on h.
+    state_h, _, _ = step([])
+    state, calls, terms = step(["--sigreg-h", "0", "--sigreg-t", "1", "--sigreg-batch", "1"])
+    assert sorted(t for t in terms if t.startswith("sigreg")) == ["sigreg_batch", "sigreg_e", "sigreg_t"]
+    assert len(calls["sigreg"]) == 1 and len(calls["sigreg_batch"]) == 1
+    assert torch.equal(state, state_h)                      # one draw, at the place of the draw of SIGReg on h
+
+
 def test_the_values_recipe_refuses_the_flag():
     with pytest.raises(SystemExit):
         train.parse_args(["--loss", "values", "--sigreg-batch", "1"])
