@@ -1,0 +1,37 @@
+asserted machine
+revision-before: did:key:z6MkBYziHMmTNLPZcbBfhKiCTCioZv7FM58cCTUg6UkHw74V
+revision-after: did:key:z6Mk4kjTa1898Wo8m85s6bCzJUEHgNkrpoBAj5dZUBuoeyet
+claims: 12
+---
+machine:
+  this: did:key:z6Mk4M3zpo2MqzVUcUeJch3BArhFuKhkFyzoANQtjFr6iH3t
+  details: "The Netherlands, machine 54873, disk 1,050 GB, 41 CPU cores, download 3.89 USD/TB, rented by the cf#528 runner at 07:52 UTC. Never touch it: label cf-528c, owner this session."
+  ends: "the last score of run 3b and the S3 check, about 2026-12-25 17:00 UTC"
+  gpus: "2 x RTX 4090, 24,564 MiB each"
+  instance: "67891510"
+  job: "cf#528 run 3b: the trainer (GPU 0), then the 5 heads and the 15 scores (GPUs 0 and 1), code 33e5df3d"
+  name: "cf-528c"
+  owner: "experiment: https://github.com/jeremycochoy/contrastive-forecasting/issues/528"
+  provider: "vast.ai"
+  since: "2026-12-25 07:52 UTC"
+  ssh: "ssh -p 16793 root@149.143.16.148"
+  state: "running"
+  usd-per-hour: 1.201
+verification: verified (local requested fields)
+push: no-upstream
+current state:
+machine:
+  this: did:key:z6Mk4M3zpo2MqzVUcUeJch3BArhFuKhkFyzoANQtjFr6iH3t
+  details: "The Netherlands, machine 54873, disk 1,050 GB, 41 CPU cores, download 3.89 USD/TB, rented by the cf#528 runner at 07:52 UTC. Never touch it: label cf-528c, owner this session."
+  ends: "the last score of run 3b and the S3 check, about 2026-12-25 17:00 UTC"
+  gpus: "2 x RTX 4090, 24,564 MiB each"
+  instance: "67891510"
+  job: "cf#528 run 3b: the trainer (GPU 0), then the 5 heads and the 15 scores (GPUs 0 and 1), code 33e5df3d"
+  name: "cf-528c"
+  owner: "experiment: https://github.com/jeremycochoy/contrastive-forecasting/issues/528"
+  provider: "vast.ai"
+  since: "2026-12-25 07:52 UTC"
+  ssh: "ssh -p 16793 root@149.143.16.148"
+  state: "running"
+  usd-per-hour: 1.201
+# 1 machine instance

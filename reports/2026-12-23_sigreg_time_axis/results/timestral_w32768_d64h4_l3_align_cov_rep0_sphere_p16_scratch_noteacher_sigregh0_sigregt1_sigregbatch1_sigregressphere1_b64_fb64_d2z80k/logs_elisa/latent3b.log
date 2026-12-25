@@ -1,0 +1,30 @@
+2026-12-25T12:21:47Z latent3b.sh, code 33e5df3d, 5 saves
+82411f323c053f04096ffaccfdf768e5  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_1k.pth
+001f9b4d6a7105ae4a795ad235e2fed1  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_5k.pth
+3cbe1cde3d9e308b138700731b83cc6c  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_10k.pth
+8ab63a92d28527e876a4ba80d0d32c7c  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_20k.pth
+6e1f898ec2247f9e448693a54c35a4d2  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_40k.pth
+64 windows of 32768 values, 6 datasets
+run3b 1k: across 0.5151; lag 1: 0.7036, lag 4: 0.6360, lag 16: 0.6473, lag 64: 0.6496, lag 512: 0.6195 (2 s)
+run3b 5k: across 0.2968; lag 1: 0.4804, lag 4: 0.3011, lag 16: 0.1921, lag 64: 0.4022, lag 512: 0.2389 (2 s)
+run3b 10k: across 0.2957; lag 1: 0.3804, lag 4: 0.2536, lag 16: 0.2576, lag 64: 0.3354, lag 512: 0.2646 (2 s)
+run3b 20k: across 0.4777; lag 1: 0.5285, lag 4: 0.4907, lag 16: 0.4771, lag 64: 0.5145, lag 512: 0.5010 (2 s)
+run3b 40k: across 0.7419; lag 1: 0.7303, lag 4: 0.7253, lag 16: 0.7275, lag 64: 0.7314, lag 512: 0.7323 (2 s)
+/home/jupyter/cf_runs/cf-528/runner3b/logs/latent_position.csv: 5 rows
+latent_position.py rc 0
+64 windows of 32768 values
+run3b 1k: R2 of the linear map with a bias 0.5106; R2 of the copy h(t+1) = h(t) -0.1719; 131008 pairs (2 s)
+run3b 5k: R2 of the linear map with a bias 0.3390; R2 of the copy h(t+1) = h(t) -0.2087; 131008 pairs (2 s)
+run3b 10k: R2 of the linear map with a bias 0.1228; R2 of the copy h(t+1) = h(t) -0.6599; 131008 pairs (2 s)
+run3b 20k: R2 of the linear map with a bias 0.0935; R2 of the copy h(t+1) = h(t) -0.8340; 131008 pairs (2 s)
+run3b 40k: R2 of the linear map with a bias 0.1063; R2 of the copy h(t+1) = h(t) -1.0621; 131008 pairs (2 s)
+/home/jupyter/cf_runs/cf-528/runner3b/logs/latent_r2.csv: 5 rows
+latent_r2.py rc 0
+run3b 1k: c 0.3466, mean of r squared 0.0371, r squared per coordinate 0.3837, h squared per coordinate 1.0683, cos(h, f) 0.8082 (7 s)
+run3b 5k: c 0.2120, mean of r squared 0.0101, r squared per coordinate 0.2221, h squared per coordinate 1.1273, cos(h, f) 0.8889 (7 s)
+run3b 10k: c 0.3053, mean of r squared 0.0155, r squared per coordinate 0.3208, h squared per coordinate 1.2510, cos(h, f) 0.8396 (7 s)
+run3b 20k: c 0.2780, mean of r squared 0.0185, r squared per coordinate 0.2965, h squared per coordinate 3.0263, cos(h, f) 0.8517 (7 s)
+run3b 40k: c 0.2078, mean of r squared 0.0126, r squared per coordinate 0.2204, h squared per coordinate 11.9208, cos(h, f) 0.8898 (7 s)
+/home/jupyter/cf_runs/cf-528/runner3b/logs/residual_variance.csv: 5 rows
+residual_variance.py rc 0
+2026-12-25T12:22:45Z end

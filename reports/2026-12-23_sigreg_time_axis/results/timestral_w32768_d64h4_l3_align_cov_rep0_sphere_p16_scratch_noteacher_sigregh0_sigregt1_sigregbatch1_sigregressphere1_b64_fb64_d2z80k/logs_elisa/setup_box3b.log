@@ -1,0 +1,10 @@
+2026-12-25T07:57:35Z setup_box3b: start: cf-528c (root@149.143.16.148 -p 16793), code 33e5df3d
+2026-12-25T07:57:35Z setup_box3b: 1. apt-get update rc 0
+2026-12-25T07:57:35Z setup_box3b: 1. apt-get install gcc rc 0
+2026-12-25T07:57:35Z setup_box3b: 1. gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0
+2026-12-25T07:59:04Z setup_box3b: 2. seed_gift_eval.sh rc 0: downloaded: 175 files, 1522 MB, size mismatches: 0|moved 175, kept 0 (already there)|2026-12-25T07:59:04Z seed end (rc 0)
+2026-12-25T08:07:01Z setup_box3b: 2. setup_base_box.sh rc 0: pip rc 0|2026-12-25T08:06:57Z GIFT-Eval data md5 match|imports rc 0|2026-12-25T08:07:01Z base end
+2026-12-25T08:07:12Z setup_box3b: 3. the elisa copy /home/jupyter/cf_runs/cf-528/code_33e5df3d of 33e5df3d: md5 of the tree 4045c5bf525f603d15093bdd087b6c3a; paper/data/gift_eval/seasonal_naive.csv md5 f2a6debaecc39fce06ecec7b22828e7d
+2026-12-25T08:07:15Z setup_box3b: 3. /workspace/code_33e5df3d md5 of the tree: elisa 4045c5bf525f603d15093bdd087b6c3a, box 4045c5bf525f603d15093bdd087b6c3a: MATCH
+2026-12-25T08:07:15Z setup_box3b: end
+2026-12-25T08:10:08Z code_5271b73a (run 3, for the speed check only): md5 of the tree elisa 0daabdac13e87f788b1b1e1ad45e01ad, box 0daabdac13e87f788b1b1e1ad45e01ad: MATCH

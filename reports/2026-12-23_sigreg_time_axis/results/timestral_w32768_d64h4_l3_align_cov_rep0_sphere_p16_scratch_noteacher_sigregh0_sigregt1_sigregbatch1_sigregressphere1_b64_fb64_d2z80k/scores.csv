@@ -1,0 +1,10 @@
+run,stop_k,decode,score_sha,gm_mase,gm_crps,configs,short_gm_mase,short_gm_crps,medium_gm_mase,medium_gm_crps,long_gm_mase,long_gm_crps
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k,10,ts,33e5df3d,1.6413,1.1202,97,1.7221,1.2628,1.5677,1.0078,1.5152,0.9099
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k,10,ts_c8192,33e5df3d,1.5678,1.07,97,1.6592,1.2174,1.4771,0.9494,1.4345,0.8601
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k,10,ts_c1024,33e5df3d,1.5284,1.0239,97,1.5996,1.1528,1.4513,0.9085,1.4285,0.8461
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k,20,ts,33e5df3d,1.6095,1.1044,97,1.7097,1.2578,1.5117,0.9767,1.4629,0.8881
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k,20,ts_c8192,33e5df3d,1.5782,1.0786,97,1.6801,1.2343,1.4789,0.9498,1.4298,0.8605
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k,20,ts_c1024,33e5df3d,1.547,1.0446,97,1.6286,1.1823,1.4588,0.9195,1.434,0.858
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k,40,ts,33e5df3d,1.4389,0.9797,97,1.5756,1.1503,1.2983,0.8318,1.2575,0.7578
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k,40,ts_c8192,33e5df3d,1.4206,0.9689,97,1.5559,1.1404,1.2827,0.8195,1.2397,0.7475
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k,40,ts_c1024,33e5df3d,1.3997,0.9491,97,1.4979,1.0933,1.2887,0.8158,1.2729,0.7622

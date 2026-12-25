@@ -1,0 +1,23 @@
+total 16
+drwx------ 1 root root  163 Dec 25 07:52 .
+drwxr-xr-x 1 root root  141 Dec 25 07:52 ..
+-rw-r--r-- 1 root root 3866 Dec 25 07:52 .bashrc
+drwx------ 2 root root   42 Dec 25 07:52 .cache
+-rw-r--r-- 1 root root  161 Jul  9  2019 .profile
+drwx------ 2 root root   37 Dec 25 07:52 .ssh
+-rw-r--r-- 1 root root   65 Dec 25 07:52 .vast_api_key
+-rw-r--r-- 1 root root   11 Dec 25 07:52 .vast_containerlabel
+-rw-r--r-- 1 root root    0 Dec 25 07:52 hasbooted
+0, NVIDIA GeForce RTX 4090, 24564 MiB, 1 MiB, 595.99.02
+1, NVIDIA GeForce RTX 4090, 24564 MiB, 1 MiB, 595.99.02
+no cpu.max
+4095999
+100000
+64
+               total        used        free      shared  buff/cache   available
+Mem:             251          38          98           0         114         212
+overlay            1050G    1G     1050G   1% /
+2.9.1+cu128 True
+Model name:                              AMD Ryzen Threadripper PRO 5975WX 32-Cores
+CPU max MHz:                             7006.6401
+CPU min MHz:                             1800.0000

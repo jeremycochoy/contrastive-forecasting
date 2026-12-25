@@ -1,0 +1,1 @@
+2026-12-25T08:32:29Z speed (speed_synth3b.sh, GPU 0 of cf-528d, synthetic rows, during the copy): run 3b (33e5df3d) 10.15 steps/s, peak 6,800 MiB; run 3 (5271b73a) about 10.3 steps/s, 6,798 MiB; run 3 on cf-528b (speed_synth3.sh) 7.95 steps/s, 6,811 MiB
