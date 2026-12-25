@@ -94,3 +94,7 @@ PR comment drafts: /home/jupyter/cf_runs/cf-528/runner3b_drafts/ (never in the r
 - 12:20:01 UTC: PULL END: 143 files, 2 mismatch: the stale elisa copies logs/gpu0.job and gpu1.job (as in runs 1 to 3), removed;
   CHECK_ONLY=1 pull.sh: 141 files, 0 mismatch. audit_s3.py: 30 files, 0 problem. 12:2x UTC: collect.sh, commit c78ad675.
 - 13:39 UTC: cf-528d destroyed by hand after run 3c (runner3c/RUNNER_NOTES.md): 5 h 24 min, 10.59 USD for runs 3b and 3c.
+- 13:5x UTC (the run review, comment 8067729761, through the Orchestrator): results/<run 3b>/residual_variance_parts.csv = the
+  header and the run3b rows of runner3c/logs/residual_variance_ref.csv, with no change of a value: residual_variance.py of
+  c9239c99 (the mean square of h with its 2 parts, the mean vector and the variance) on each save of run 3b, 1k to 50k (45k:
+  12.6079, mean vector 6.3308; 50k: 13.1319, mean vector 6.6211). No 50k head and no 50k score: run 3b stopped by decision.
