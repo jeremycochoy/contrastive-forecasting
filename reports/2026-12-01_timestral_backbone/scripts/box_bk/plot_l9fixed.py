@@ -54,6 +54,7 @@ def fig_scores(res, out):
         for j, (label, ctx) in enumerate(CONTEXTS.items()):
             ax = axes[i][j]
             style(ax)
+            ends = []
             ref = [(k, float(data["[L9]"][(label, k)][col])) for k in STOPS if (label, k) in data["[L9]"]]
             if ref:
                 ks, vs = zip(*ref)
@@ -67,8 +68,21 @@ def fig_scores(res, out):
                 ax.plot(ks, vs, color=COLORS[name], linewidth=2, marker="o", markersize=6.5,
                         markeredgecolor="white", markeredgewidth=1.5, label=name, zorder=3)
                 if i == 0 and j == 0:
-                    ax.annotate(name, (ks[-1], vs[-1]), xytext=(8, 0), textcoords="offset points", va="center",
-                                fontsize=9, color=TEXT)
+                    ends.append([name, ks[-1], vs[-1]])
+            if ends:   # the end labels of the first panel, 6 % of the axis height apart at least (points of 2 runs can meet). Only a
+                # line that reaches the last stop of the panel gets a label at its end: the legend names the other lines.
+                last = max(e[1] for e in ends)
+                ends = [e for e in ends if e[1] == last]
+                lo, hi = ax.get_ylim()
+                gap = 0.06 * (hi - lo)
+                ends.sort(key=lambda e: e[2])
+                for a, b in zip(ends, ends[1:]):
+                    if b[2] - a[2] < gap:
+                        b.append(a[2] + gap)
+                for e in ends:
+                    y = e[3] if len(e) > 3 else e[2]
+                    ax.annotate(e[0], (e[1], e[2]), xytext=(e[1] + 1.2, y), textcoords="data", va="center", fontsize=9,
+                                color=TEXT)
             ax.set_xticks(STOPS)
             ax.set_xticklabels([f"{k}k" for k in STOPS])
             ax.set_xlim(7, 46)
