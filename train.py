@@ -192,8 +192,8 @@ def parse_args(argv=None):
                         "only the encoder gets the gradient of r. It needs --query-tokens and --latent-sphere true, "
                         "reads the projections of SIGReg on h, and the losses CSV logs sigreg_residual")
     p.add_argument("--residual-variance", type=float,
-                   help=f"c of --sigreg-residual ({RESIDUAL_VARIANCE:g}): the variance of each coordinate of r. h "
-                        "lies on the sphere of radius sqrt(K), thus c is a share of the variance of h")
+                   help=f"c of --sigreg-residual ({RESIDUAL_VARIANCE:g}): the variance of each coordinate of r. "
+                        "sphere(h) and f lie on the sphere of radius sqrt(K), thus c is a share of their variance")
     p.add_argument("--contrastive-weight", type=float,
                    help="--loss contrastive --query-tokens: the weight of the pooled contrastive term "
                         f"({POOLED_WEIGHT:g}, the weight of the 4 horizons of our forecaster)")

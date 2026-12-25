@@ -51,7 +51,8 @@ def latents(seed=0, scale=1.0):
 
 
 def test_the_target_variance_scales_the_statistic():
-    # samples s z against N(0, s^2/K) give the statistic of z against N(0, 1/K), divided by s: the knots scale with s.
+    """Samples s z against N(0, s^2/K) give the statistic of z against N(0, 1/K), divided by s: the knots scale with
+    s."""
     z, pad = latents()
     a = L.projections(z, 64)
     for s in (0.5, 0.85, 2.0):
@@ -92,8 +93,8 @@ def test_the_horizon_1_forecast_reads_all_the_patches_before_its_patch():
 
 
 def test_the_residual_does_not_change_with_the_scale_of_h():
-    # The forecaster reads h on the sphere: a residual of h at its own scale lets the encoder meet the target c with a
-    # longer h and an exact forecast (#528 run 3). r compares sphere(h) with f, thus no scale of h changes it.
+    """The forecaster reads h on the sphere: a residual of h at its own scale lets the encoder meet the target c with a
+    longer h and an exact forecast (#528 run 3). r compares sphere(h) with f, thus no scale of h changes it."""
     args, model, x, ids = tiny(RUN3)
     model.eval()
     with torch.no_grad():
