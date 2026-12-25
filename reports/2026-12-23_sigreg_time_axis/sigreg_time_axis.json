@@ -5,65 +5,187 @@
   "pr": "contrastive-forecasting#529"
  },
  "about": {
-  "scope": "One training run: [S64] with 2 changes. Change 1: no EMA teacher (L_align compares the forecast with the student latent h, no stop-gradient). Change 2: SIGReg of h on the time axis (for each series, the SIGReg statistic over its patches, weight 1). All the other settings are those of [S64]. 80,000 steps, seed 1, 5 stops (10k, 20k, 40k, 60k, 80k), 3 contexts (32,768, 8,192, 1,024), 97 GIFT-Eval configurations.",
+  "scope": "3 training runs: [S64] with no EMA teacher (L_align compares the forecast with the student latent h, no stop-gradient) and SIGReg of h along the time axis (run 1), along the batch axis (run 2), or along both plus SIGReg of the forecast residual (run 3). All the other settings are those of [S64]. 80,000 steps, seed 1, 5 stops (10k, 20k, 40k, 60k, 80k), 3 contexts (32,768, 8,192, 1,024), 97 GIFT-Eval configurations.",
   "summary": [
-   "The run does not match [S64] at any stop or context. At 80k, context 32,768: GM-MASE 1.8044 against 0.8909, GM-CRPS 1.3233 against 0.6024. The scores of the run stay above 1.0 (the seasonal naive) at each stop and context. The GM-MASE of [S64] is below 1.0 from 40k on. At context 32,768, the GM-MASE of the run stays between 1.7958 and 1.8078 from 10k to 80k.",
-   "The mean of L_align over the last 1,000 steps is 0.00051 for the run and 0.7093 for [S64]. The scores of the run stay far above those of [S64] at each stop.",
-   "The mean cosine of h between 2 different series at the same patch is 0.9885 at 10k and 0.8805 at 80k ([S64]: 0.0974 and 0.0891). The latent of the run is almost the same for all series at the same patch.",
-   "At 80k, the short-term prediction intervals become much worse: at context 32,768, the short-term GM-MSIS is 11.09 at 80k and 1.16 to 1.73 at 10k to 60k. This gives the GM-CRPS rise from 60k (1.2196) to 80k (1.3233). The GM-MASE of each term does not change at 80k. The GM-MASE is the main evidence of the verdict."
+   "No run matches [S64] at any stop or context. Each run stays worse than the seasonal naive (1.0) at each stop and context. At 80k, context 32,768: GM-MASE 1.8044 (run 1), 1.7263 (run 2), 1.8014 (run 3) against 0.8909 ([S64]); GM-CRPS 1.3233, 1.3266, 1.2398 against 0.6024. The GM-MASE of [S64] is below 1.0 from 40k on.",
+   "The mean of L_align over the last 1,000 steps is 0.0005 to 0.0027 for the 3 runs and 0.7093 for [S64]. The scores of the 3 runs stay far above those of [S64] at each stop.",
+   "The first 2 runs collapse h on one axis. Run 1: the mean cosine of h between 2 series at the same patch is 0.88 to 0.99 ([S64]: 0.09). Run 2: the cosine at lag 1 patch in one series is 0.999 to 1.000, and the R2 of the copy h(t+1) = h(t) is 0.9956 at 5k.",
+   "Run 3 spreads h on both axes (cosines near 0), but it grows the scale of h: the mean square of h per coordinate is 2.60 at 5k and 2.38 at 80k ([S64] at 80k: 0.97; runs 1 and 2 at 1k and 5k: 0.99 to 1.07). Its residual term compares h at this scale with f on the sphere: h leaves the encoder through an RMSNorm and is not on the sphere."
   ]
  },
  "terms": {
   "runs": {
-   "new": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregt1_b64_fb64_d2z80k: 3 + 3 layers, width 64, window 32,768, patch 16, latent sphere, D2Z 80k, batch 64, --teacher none --sigreg-t 1, seed 1, code 6d0067a1 (trainer, heads and scores)",
-   "S64": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: the same model with the EMA teacher (ramp schedule) and no SIGReg on the time axis, code f2c21236. Scores: reports/2026-12-01_timestral_backbone/results/<run>/scores.csv on the cf#513 branch"
+   "run1": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregt1_b64_fb64_d2z80k: 3 + 3 layers, width 64, window 32,768, patch 16, latent sphere, D2Z 80k, batch 64, --teacher none --sigreg-t 1, seed 1, code 6d0067a1 (trainer, heads and scores), on cf-528a",
+   "run2": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k: run 1 with --sigreg-h 0 --sigreg-batch 1 in place of --sigreg-t 1, code 0efdb47f, on cf-528b",
+   "run3": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregres1_b64_fb64_d2z80k: run 1 with --sigreg-h 0 --sigreg-t 1 --sigreg-batch 1 --sigreg-residual 1, code 5271b73a, on cf-528b",
+   "S64": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: the same model with the EMA teacher (ramp schedule) and SIGReg on e and on h only, code f2c21236. Scores: reports/2026-12-01_timestral_backbone/results/<run>/scores.csv on the cf#513 branch"
   },
   "definitions": [
    "GM-MASE, GM-CRPS, GM-MSIS: geometric means of MASE, CRPS and MSIS over the GIFT-Eval configurations, each divided by the value of the seasonal naive. 1.0 is the score of the seasonal naive. MSIS scores the prediction intervals.",
-   "h: the latent of one patch. In [S64], L_align compares the forecast with the teacher latent (stop-gradient). In this run, it compares the forecast with the student latent h (no stop-gradient).",
-   "SIGReg on the time axis: the SIGReg statistic of h over the patches of one series, in place of over the batch. The loss keeps the batch SIGReg terms on e and on h.",
-   "Latent measure: the mean cosine of h between 2 different series at the same patch, 64 real windows, 2,048 patches each (results/latent_position.csv, scripts/latent_position.py).",
+   "h: the latent of one patch. In [S64], L_align compares the forecast with the teacher latent (stop-gradient). In the 3 runs, it compares the forecast with the student latent h (no stop-gradient). Each run keeps SIGReg on e.",
+   "SIGReg along T (--sigreg-t): the SIGReg statistic of h over the patches of one series. Runs 1 and 3 have it; run 1 also keeps SIGReg on h (the statistic over all the latents).",
+   "SIGReg along B (--sigreg-batch): the SIGReg statistic of h over the batch at each patch. Runs 2 and 3 have it, with --sigreg-h 0.",
+   "The residual term (--sigreg-residual, run 3): SIGReg of r = h(t+1) - f(t) over the batch, with the target N(0, c/K). c = 0.73 (--residual-variance): the mean c of [S64] (0.6515), [E+Lrep] (0.7602) and [F+Lrep] (0.7741) at 80k, 64 windows (results/residual_variance.csv, scripts/residual_variance.py). The term mixes 2 scales: h leaves the encoder through an RMSNorm and is not on the sphere, while the forecaster reads h on the sphere of radius sqrt(K) and gives f on it (model.py, TimestralBackbone).",
+   "Loss weights: L_align has the weight 40 in the loss of --query-tokens; each SIGReg term has the weight 1.",
+   "Latent measures, on 64 real windows of 2,048 patches each: the mean cosines of h (scripts/latent_position.py); the R2 of one linear map with a bias from h(t) to h(t+1), and of the copy h(t+1) = h(t), least squares over all the pairs of consecutive patches (scripts/runner3/latent_r2.py); the forecast residual (the mean square of h - f per coordinate) at the horizons 1, 16 and 64 patches of the training pass (scripts/horizon_residuals.py).",
    "Noise threshold: the largest gap between the 2 seeds of [E+Lrep] at one stop from 40k on, 0.0186 GM-MASE and 0.0105 GM-CRPS (figures_cf513/README.md and EXECUTION_LOG.md of the cf#513 branch).",
    "Term: the horizon class of a GIFT-Eval configuration (short, medium, long)."
   ]
  },
  "protocol": [
-  "Train: the FLAGS of [S64] with --teacher none --sigreg-t 1 in place of --ema-schedule ramp, and a new run name (scripts/run.env). The parity check: the new code gives the losses of f2c21236 bit for bit with the 2 changes off (results/parity_default.txt).",
-  "The args check: only teacher, sigreg_t and run_name differ from [S64] (4 new mup_* keys hold the old constants, muP off). The step-1 loss terms equal those of [S64] (relative difference below 1e-5).",
-  "Heads: one resblock head per stop, 15,000 steps, the recipe of [S64]. The 80k head final loss (0.2265) is in the range of the other heads (0.2190 to 0.2272).",
-  "Scores: score.py with the Timestral decode, 97 configurations, contexts 32,768 (full window), 8,192 and 1,024. score.py, train_head.py, data.py and timestral_blocks.py are the same files for both runs (f2c21236 and 6d0067a1).",
+  "Train: the FLAGS of [S64] with --teacher none and the SIGReg flags of each run in place of --ema-schedule ramp, and a new run name (scripts/run.env, run2.env, run3.env).",
+  "Parity: each new code gives the losses of the code before it bit for bit with its new flags off (results/parity_default.txt, parity_sigreg_batch.txt, parity_sigreg_residual.txt, 20 steps, synthetic and covariates).",
+  "The args check of each run passes: only the teacher, the SIGReg flags and the run name differ from [S64] (run 1) or from run 1 (runs 2 and 3).",
+  "Heads: one resblock head per stop, 15,000 steps, the recipe of [S64], 5 heads per run. The 80k head final loss of run 1 (0.2265) is in the range of its other heads (0.2190 to 0.2272).",
+  "Scores: score.py with the Timestral decode, 97 configurations, contexts 32,768 (full window), 8,192 and 1,024. score.py, train_head.py, data.py and timestral_blocks.py are the same files in the 4 codes (f2c21236, 6d0067a1, 0efdb47f, 5271b73a).",
   "Figures: scripts/plot_scores.py, scripts/plot_losses.py, scripts/plot_latents.py. The loss curves are means over 200 steps."
  ],
  "limits": [
-  "One run, one seed, 2 changes at once. The effect is the joint effect of no EMA teacher and SIGReg on the time axis: this experiment does not give the effect of either change alone. Row 11 of the cf#513 ablation ([E+Lrep], width 256, --ema-tau 0) removed the EMA update but kept the stop-gradient (the teacher is a copy of the student). It gave GM-MASE 1.7475 and GM-CRPS 1.1749 at 80k, context 32,768 (its stop_80k.md on the cf#513 branch). This run has no teacher and no stop-gradient.",
-  "The 80k GM-CRPS does not show a trend: the rise from 60k comes from the short-term prediction intervals. One configuration, bitbrains_rnd/H/short, gives 43% of the rise at context 32,768 (CRPS 0.98 at 60k, 30.36 at 80k), and m4_monthly/M/short gives 14% (results/crps_80k_vs_60k.csv). The MASE of these 2 configurations does not change.",
-  "At the contexts 32,768 and 8,192, the GM-MSIS of the medium and long terms does not change from 60k to 80k. At context 1,024 it goes up from 60k to 80k: medium 1.0332 to 3.2038, long 0.8877 to 2.3959 (results/terms_by_stop.csv).",
+  "One seed for each run. Each run changes the teacher and the SIGReg terms at once: this experiment does not give the effect of either change alone. Row 11 of the cf#513 ablation ([E+Lrep], width 256, --ema-tau 0) removed the EMA update but kept the stop-gradient (the teacher is a copy of the student). It gave GM-MASE 1.7475 and GM-CRPS 1.1749 at 80k, context 32,768 (its stop_80k.md on the cf#513 branch).",
+  "Run 1 ran on cf-528a, runs 2 and 3 on cf-528b.",
   "The noise thresholds come from the 2 seeds of [E+Lrep] (width 256), not from seeds of [S64].",
-  "The latent measure uses 64 windows. The mean cosine of the run (0.88 to 0.99) sits far from [S64] (0.09): the gap does not depend on this sample size."
+  "The latent measures use 64 windows. The gaps between the runs (cosines 0.00 to 1.00) sit far above this sample noise. c comes from the same 64 windows of 3 models.",
+  "The forecast residual of run 3 by horizon does not compare with [S64]: run 3 grew the mean square of h per coordinate to 2.38 at 80k ([S64]: 0.97), and the residual includes this scale gap. Its flat value over the horizons (0.60 to 0.64 at 80k) reflects the scale of h, not the information of the forecast.",
+  "The 80k GM-CRPS of run 1 does not show a trend: the rise from 60k (1.2196 to 1.3233, context 32,768) comes from the short-term prediction intervals (GM-MSIS 11.09 at 80k, 1.16 to 1.73 at 10k to 60k). One configuration, bitbrains_rnd/H/short, gives 43% of the rise (CRPS 0.98 at 60k, 30.36 at 80k), and m4_monthly/M/short gives 14% (results/crps_80k_vs_60k.csv). The MASE of these 2 configurations does not change. At context 1,024 the medium and long GM-MSIS of run 1 also go up from 60k to 80k (results/terms_by_stop.csv)."
  ],
  "tables": {
-  "scores": {
-   "columns": ["stop_k", "context", "new gm_mase", "S64 gm_mase", "new gm_crps", "S64 gm_crps"],
+  "scores_gm_mase": {
+   "columns": ["stop_k", "context", "S64", "run1", "run2", "run3"],
    "rows": [
-    [10, 32768, 1.7958, 1.0282, 1.2206, 0.7015],
-    [10, 8192, 1.7148, 1.0088, 1.1698, 0.6865],
-    [10, 1024, 1.5707, 1.0098, 1.0581, 0.6917],
-    [20, 32768, 1.8006, 0.9436, 1.2189, 0.6499],
-    [20, 8192, 1.7134, 0.9359, 1.1606, 0.6447],
-    [20, 1024, 1.58, 1.0007, 1.0661, 0.685],
-    [40, 32768, 1.8044, 0.8899, 1.2203, 0.6049],
-    [40, 8192, 1.7266, 0.8888, 1.1684, 0.6037],
-    [40, 1024, 1.5776, 0.9584, 1.0657, 0.6574],
-    [60, 32768, 1.8078, 0.8981, 1.2196, 0.6054],
-    [60, 8192, 1.7204, 0.8975, 1.1644, 0.6036],
-    [60, 1024, 1.5794, 0.9567, 1.0667, 0.6535],
-    [80, 32768, 1.8044, 0.8909, 1.3233, 0.6024],
-    [80, 8192, 1.7213, 0.891, 1.2645, 0.6014],
-    [80, 1024, 1.5776, 0.9523, 1.1591, 0.6504]
+    [10, 32768, 1.0282, 1.7958, 1.6173, 1.7796],
+    [10, 8192, 1.0088, 1.7148, 1.5424, 1.7057],
+    [10, 1024, 1.0098, 1.5707, 1.4577, 1.574],
+    [20, 32768, 0.9436, 1.8006, 1.5348, 1.7037],
+    [20, 8192, 0.9359, 1.7134, 1.4979, 1.6364],
+    [20, 1024, 1.0007, 1.58, 1.451, 1.5762],
+    [40, 32768, 0.8899, 1.8044, 1.6413, 1.7946],
+    [40, 8192, 0.8888, 1.7266, 1.5844, 1.7116],
+    [40, 1024, 0.9584, 1.5776, 1.528, 1.5763],
+    [60, 32768, 0.8981, 1.8078, 1.7171, 1.791],
+    [60, 8192, 0.8975, 1.7204, 1.6578, 1.7065],
+    [60, 1024, 0.9567, 1.5794, 1.5559, 1.5701],
+    [80, 32768, 0.8909, 1.8044, 1.7263, 1.8014],
+    [80, 8192, 0.891, 1.7213, 1.6669, 1.7166],
+    [80, 1024, 0.9523, 1.5776, 1.5601, 1.5763]
    ],
    "source": "results/<run>/scores.csv and the scores.csv of [S64] on the cf#513 branch"
   },
-  "short_term_msis_context_32768": {
+  "scores_gm_crps": {
+   "columns": ["stop_k", "context", "S64", "run1", "run2", "run3"],
+   "rows": [
+    [10, 32768, 0.7015, 1.2206, 1.1332, 1.1994],
+    [10, 8192, 0.6865, 1.1698, 1.0905, 1.1485],
+    [10, 1024, 0.6917, 1.0581, 1.0181, 1.0614],
+    [20, 32768, 0.6499, 1.2189, 1.1899, 1.1615],
+    [20, 8192, 0.6447, 1.1606, 1.1554, 1.12],
+    [20, 1024, 0.685, 1.0661, 1.114, 1.0639],
+    [40, 32768, 0.6049, 1.2203, 1.2582, 1.2085],
+    [40, 8192, 0.6037, 1.1684, 1.2175, 1.1569],
+    [40, 1024, 0.6574, 1.0657, 1.1572, 1.0626],
+    [60, 32768, 0.6054, 1.2196, 1.3748, 1.222],
+    [60, 8192, 0.6036, 1.1644, 1.3312, 1.1664],
+    [60, 1024, 0.6535, 1.0667, 1.2494, 1.0711],
+    [80, 32768, 0.6024, 1.3233, 1.3266, 1.2398],
+    [80, 8192, 0.6014, 1.2645, 1.2806, 1.1841],
+    [80, 1024, 0.6504, 1.1591, 1.2144, 1.0869]
+   ],
+   "source": "results/<run>/scores.csv and the scores.csv of [S64] on the cf#513 branch"
+  },
+  "latent_cosines": {
+   "columns": ["run", "stop_k", "across_2_series_same_patch", "within_lag1", "within_lag512"],
+   "rows": [
+    ["S64", 10, 0.0974, 0.2208, 0.0242],
+    ["S64", 20, 0.093, 0.229, -0.0111],
+    ["S64", 40, 0.0923, 0.2471, -0.0135],
+    ["S64", 60, 0.0901, 0.2484, -0.0132],
+    ["S64", 80, 0.0891, 0.2464, -0.0199],
+    ["run1", 10, 0.9885, 0.4926, -0.0667],
+    ["run1", 20, 0.9484, 0.4084, -0.0415],
+    ["run1", 40, 0.9214, 0.442, -0.0641],
+    ["run1", 60, 0.894, 0.4417, -0.06],
+    ["run1", 80, 0.8805, 0.4708, -0.0575],
+    ["run2", 10, 0.0551, 0.999, 0.9628],
+    ["run2", 20, 0.0356, 0.9996, 0.9366],
+    ["run2", 40, 0.0272, 0.9996, 0.9737],
+    ["run2", 60, 0.0232, 0.9995, 0.9538],
+    ["run2", 80, 0.0298, 0.9997, 0.9492],
+    ["run3", 10, 0.025, 0.0147, 0.0294],
+    ["run3", 20, 0.0108, -0.0154, 0.0327],
+    ["run3", 40, 0.0206, -0.0167, -0.0468],
+    ["run3", 60, 0.0064, -0.0259, -0.0001],
+    ["run3", 80, 0.0038, -0.023, 0.0004]
+   ],
+   "source": "results/latent_position.csv ([S64] and run 1) and the latent_position.csv in the results folder of runs 2 and 3"
+  },
+  "r2_of_the_linear_map_h_t_to_h_t_plus_1": {
+   "columns": ["run", "stop_k", "r2_linear_bias", "r2_copy"],
+   "rows": [
+    ["S64", 1, 0.4389, -0.4255],
+    ["S64", 5, 0.496, -0.5186],
+    ["run1", 1, 0.7535, 0.428],
+    ["run1", 5, 0.9046, 0.2111],
+    ["run2", 1, 0.931, 0.8531],
+    ["run2", 5, 0.9972, 0.9956],
+    ["run3", 1, 0.5387, -0.0974],
+    ["run3", 5, 0.3795, -0.4746],
+    ["run3", 10, 0.2292, -0.9878],
+    ["run3", 20, 0.1636, -1.0327],
+    ["run3", 40, 0.1893, -1.0247],
+    ["run3", 60, 0.1757, -1.0395],
+    ["run3", 80, 0.1126, -1.0354]
+   ],
+   "source": "latent_r2.csv and latent_r2_ref.csv in the results folder of run 3 (scripts/runner3/latent_r2.py)"
+  },
+  "c_the_variance_of_the_forecast_residual_and_the_scale_of_h_per_coordinate": {
+   "columns": ["run", "stop_k", "c", "h_sq_per_coordinate"],
+   "rows": [
+    ["S64", 80, 0.6515, 0.9715],
+    ["E+Lrep", 80, 0.7602, 1.0153],
+    ["F+Lrep", 80, 0.7741, 1.0118],
+    ["S64", 10, 1.1004, 0.9747],
+    ["S64", 1, 1.0779, 1.0223],
+    ["S64", 5, 1.161, 1.0069],
+    ["run1", 1, 0.281, 1.0721],
+    ["run1", 5, 0.0117, 1.0219],
+    ["run2", 1, 0.085, 1.0425],
+    ["run2", 5, 0.0065, 0.9912],
+    ["run3", 1, 0.3639, 1.0816],
+    ["run3", 5, 0.4392, 2.6001],
+    ["run3", 10, 0.6081, 2.4657],
+    ["run3", 20, 0.6035, 2.4058],
+    ["run3", 40, 0.6026, 2.3896],
+    ["run3", 60, 0.6278, 2.3226],
+    ["run3", 80, 0.6004, 2.3832]
+   ],
+   "source": "results/residual_variance.csv, and residual_variance.csv and residual_variance_ref.csv in the results folder of run 3. The mean of the c of [S64], [E+Lrep] and [F+Lrep] at 80k gives c = 0.73, the target of the residual term"
+  },
+  "forecast_residual_by_horizon": {
+   "columns": ["run", "stop_k", "horizon_1", "horizon_16", "horizon_64", "all_horizons"],
+   "rows": [
+    ["run3", 1, 0.397, 0.3853, 0.385, 0.3874],
+    ["run3", 5, 0.4507, 0.4432, 0.4715, 0.4505],
+    ["run3", 10, 0.6031, 0.6048, 0.6422, 0.6067],
+    ["run3", 20, 0.6054, 0.5977, 0.6742, 0.6019],
+    ["run3", 40, 0.6052, 0.5986, 0.6923, 0.6011],
+    ["run3", 60, 0.6276, 0.5807, 0.5891, 0.5812],
+    ["run3", 80, 0.5999, 0.6025, 0.6415, 0.5988],
+    ["S64", 80, 0.684, 0.8138, 0.9208, 0.8127]
+   ],
+   "source": "results/horizon_residuals.csv (scripts/horizon_residuals.py, the training pass, 4 draws). The rows of run 3 include the scale gap between h and f: see the limits"
+  },
+  "loss_terms_at_80k_mean_of_the_last_1000_steps": {
+   "columns": ["term", "S64", "run1", "run2", "run3"],
+   "rows": [
+    ["l_align", 0.7093, 0.00051, 0.00111, 0.00274],
+    ["sigreg_e", 2.2253, 1.7557, 1.9593, 2.4848],
+    ["sigreg_h", 0.1709, 0.116, null, null],
+    ["sigreg_t", null, 1.0425, null, 1.6194],
+    ["sigreg_batch", null, null, 6.4041, 6.9214],
+    ["sigreg_residual", null, null, null, 7.7502]
+   ],
+   "source": "results/<run>/<run>_losses.csv.gz and the 2 losses files of [S64] on origin/experiments. The values of different terms do not compare with each other: each term has its own count of samples"
+  },
+  "short_term_msis_of_run1_context_32768": {
    "columns": ["stop_k", "gm_crps", "gm_msis"],
    "rows": [
     [10, 1.3483, 1.1642],
@@ -73,27 +195,6 @@
     [80, 1.5612, 11.0939]
    ],
    "source": "results/terms_by_stop.csv, 55 short-term configurations"
-  },
-  "latent_cosine_across_series_same_patch": {
-   "columns": ["stop_k", "new", "S64"],
-   "rows": [
-    [10, 0.9885, 0.0974],
-    [20, 0.9484, 0.093],
-    [40, 0.9214, 0.0923],
-    [60, 0.894, 0.0901],
-    [80, 0.8805, 0.0891]
-   ],
-   "source": "results/latent_position.csv"
-  },
-  "loss_terms_at_80k": {
-   "columns": ["term", "new (mean of the last 1,000 steps)", "S64 (mean of the last 1,000 steps)"],
-   "rows": [
-    ["l_align", 0.00051, 0.7093],
-    ["sigreg_e", 1.7557, 2.2253],
-    ["sigreg_h", 0.116, 0.1709],
-    ["sigreg_t", 1.0425, null]
-   ],
-   "source": "results/<run>/<run>_losses.csv.gz and the 2 losses files of [S64] on origin/experiments"
   }
  }
 }

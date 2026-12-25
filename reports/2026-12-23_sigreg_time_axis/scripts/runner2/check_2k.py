@@ -1,4 +1,4 @@
-"""cf#528 run 2 (run_brief_r2.md, "The early checks" 1; check_2k.py of run 1): the loss terms of run 2 (l_align, sigreg_e,
+"""cf#528 run 2 (run_brief_r2.md, "The early checks" 1, from check_2k.py of run 1): the loss terms of run 2 (l_align, sigreg_e,
 sigreg_batch) beside those of run 1 and [S64] at the same steps, and the step rate. The means over the 100 steps that end at
 each step of STEPS (one step is noisy), the values at step 1 (the same weights and the same first batch: the forward pass is
 the same, thus l_align and sigreg_e are the same), and the rows of the stream at step 2,000. sigreg_batch has a higher floor

@@ -1,4 +1,4 @@
-"""cf#528 run 3 (run_brief_r3.md, "The go"; args_check.py of run 2): the args check before the trainer. The resolved args of
+"""cf#528 run 3 (run_brief_r3.md, "The go", from args_check.py of run 2): the args check before the trainer. The resolved args of
 run 3 differ from the args in the 80k save of [S64] only in the teacher, the EMA settings, sigreg_h, sigreg_t, sigreg_batch,
 sigreg_residual, residual_variance, data_root and run_name. 1b: they differ from the args of the command of run 1 (code
 6d0067a1, the run.env of its run folder) only in sigreg_h, sigreg_batch, sigreg_residual, residual_variance and run_name.

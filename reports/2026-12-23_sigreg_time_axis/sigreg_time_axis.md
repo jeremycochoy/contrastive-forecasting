@@ -1,13 +1,15 @@
-# SIGReg on the time axis does not replace the EMA teacher
+# SIGReg along the time or the batch axis does not replace the EMA teacher
 
-This run trains [S64] (3 + 3 layers, width 64, EMA teacher) for 80,000 steps, seed 1, with 2 changes: no EMA teacher, and SIGReg of h on the time axis.
+3 runs train [S64] (3 + 3 layers, width 64) for 80,000 steps, seed 1, with no EMA teacher and SIGReg of h along the time axis (T), along the batch axis (B), or along both plus SIGReg of the forecast residual. Each run stays worse than the seasonal naive at each stop and context.
 
-![Scores](plots/scores.png)
+![GM-MASE and GM-CRPS of the 4 runs against the training step, at 3 contexts](plots/scores.png)
 
-The run is worse than the seasonal naive at each stop and context. At 80k, the prediction intervals become much worse, most in the short term, and the GM-CRPS goes up.
+The first 2 runs collapse h on one axis. Along T, all the series get almost the same h at a patch. Along B, h almost does not change along the time in a series.
 
-![Losses](plots/loss_terms.png)
+![3 mean cosines of h against the training step](plots/latent_cosine.png)
 
-![Latents](plots/latent_cosine.png)
+The run with the residual term spreads h on both axes, but it grows the scale of h: the mean square per coordinate is 2.38 at 80k ([S64]: 0.97). The term compares h at this scale with f on the sphere.
+
+![L_align and the SIGReg terms of each run against the training step](plots/loss_terms.png)
 
 Details: [sigreg_time_axis.json](sigreg_time_axis.json).

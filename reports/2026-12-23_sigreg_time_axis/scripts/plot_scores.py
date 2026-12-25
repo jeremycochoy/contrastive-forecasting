@@ -1,4 +1,4 @@
-"""cf#528 figure 1: GM-MASE and GM-CRPS against the training step, the new run against [S64].
+"""cf#528 figure 1: GM-MASE and GM-CRPS against the training step, the 3 runs against [S64].
 
 Data: results/<run>/scores.csv (this PR) and the scores.csv of [S64] (the branch of cf#513). The grey band around
 [S64] is the noise threshold of the paper figure: the largest gap between the 2 seeds of [E+Lrep] at one stop from
@@ -13,14 +13,20 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 HERE = Path(__file__).parent
-NEW = "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregt1_b64_fb64_d2z80k"
+RUN1 = "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregt1_b64_fb64_d2z80k"
+RUN2 = "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k"
+RUN3 = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1"
+        "_sigregres1_b64_fb64_d2z80k")
 S64 = "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"
 S64_REF = ("origin/feature/contrastive-forecasting-513-sigrege01:"
            f"reports/2026-12-01_timestral_backbone/results/{S64}/scores.csv")
 CONTEXTS = [("ts", "context 32,768"), ("ts_c8192", "context 8,192"), ("ts_c1024", "context 1,024")]
 METRICS = [("gm_mase", "GM-MASE"), ("gm_crps", "GM-CRPS")]
 BAND = {"gm_mase": 0.0186, "gm_crps": 0.0105}
-HUE_NEW, HUE_S64, INK, GRID = "#e66101", "#3b4cc0", "#191919", "#e6e6e6"
+HUE = {"S64": "#3b4cc0", "run1": "#e66101", "run2": "#1b9e77", "run3": "#9c27b0"}
+LABEL = {"S64": "[S64] (EMA teacher)", "run1": "no teacher, SIGReg along T", "run2": "no teacher, SIGReg along B",
+         "run3": "no teacher, along T and B,\nand on the forecast residual"}
+INK, GRID = "#191919", "#e6e6e6"
 
 
 def style(ax):
@@ -31,21 +37,21 @@ def style(ax):
 
 
 def main():
-    new = pd.read_csv(HERE.parent / "results" / NEW / "scores.csv")
+    runs = {name: pd.read_csv(HERE.parent / "results" / d / "scores.csv")
+            for name, d in [("run1", RUN1), ("run2", RUN2), ("run3", RUN3)]}
     csv = subprocess.run(["git", "show", S64_REF], capture_output=True, check=True).stdout
-    s64 = pd.read_csv(io.BytesIO(csv))
+    runs["S64"] = pd.read_csv(io.BytesIO(csv))
     fig, axes = plt.subplots(2, 3, figsize=(10.5, 5.6), sharex=True, sharey="row")
     for i, (metric, mname) in enumerate(METRICS):
         for j, (decode, cname) in enumerate(CONTEXTS):
             ax = axes[i, j]
             style(ax)
-            a = new[new.decode == decode].sort_values("stop_k")
-            b = s64[s64.decode == decode].sort_values("stop_k")
-            ax.fill_between(b.stop_k, b[metric] - BAND[metric], b[metric] + BAND[metric], color=HUE_S64,
+            b = runs["S64"][runs["S64"].decode == decode].sort_values("stop_k")
+            ax.fill_between(b.stop_k, b[metric] - BAND[metric], b[metric] + BAND[metric], color=HUE["S64"],
                             alpha=0.2, lw=0, label="noise threshold")
-            ax.plot(b.stop_k, b[metric], color=HUE_S64, lw=2, marker="o", ms=5, label="[S64]")
-            ax.plot(a.stop_k, a[metric], color=HUE_NEW, lw=2, marker="o", ms=5,
-                    label="no EMA teacher, SIGReg on time axis")
+            for name in ("S64", "run1", "run2", "run3"):
+                d = runs[name][runs[name].decode == decode].sort_values("stop_k")
+                ax.plot(d.stop_k, d[metric], color=HUE[name], lw=2, marker="o", ms=4, label=LABEL[name])
             ax.axhline(1.0, color="#8c8c8c", lw=1, ls=":")
             ax.set_xticks([10, 20, 40, 60, 80])
             if i == 0:
@@ -56,7 +62,7 @@ def main():
                 ax.set_ylabel(mname, fontsize=10, color=INK)
         axes[i, 0].annotate("seasonal naive = 1.0", (10, 1.0), textcoords="offset points", xytext=(2, 4),
                             fontsize=8, color="#8c8c8c")
-    axes[0, 0].legend(fontsize=8, frameon=False, loc="center left")
+    axes[0, 0].legend(fontsize=7, frameon=False, loc="center left")
     fig.tight_layout()
     out = HERE.parent / "plots" / "scores.png"
     out.parent.mkdir(exist_ok=True)

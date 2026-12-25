@@ -1,4 +1,4 @@
-"""cf#528 run 2 (run_brief_r2.md, "Protocol": the same checks as run 1; args_check.py of run 1): the args check before the
+"""cf#528 run 2 (run_brief_r2.md, "Protocol": the same checks as run 1, from args_check.py of run 1): the args check before the
 trainer. The resolved args of run 2 differ from the args in the 80k save of [S64] only in the teacher, the EMA settings,
 sigreg_h, sigreg_batch, data_root and run_name. 1b (new for run 2): they differ from the args of the command of run 1 (code
 6d0067a1, the run.env of its run folder) only in sigreg_t, sigreg_h, sigreg_batch and run_name.

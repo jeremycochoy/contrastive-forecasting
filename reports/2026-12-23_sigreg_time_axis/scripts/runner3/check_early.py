@@ -1,4 +1,4 @@
-"""cf#528 run 3 (run_brief_r3.md, "The early checks and the scores" 1; check_2k.py of run 2): the loss terms of run 3 at the 1k
+"""cf#528 run 3 (run_brief_r3.md, "The early checks and the scores" 1, from check_2k.py of run 2): the loss terms of run 3 at the 1k
 and the 5k checks, beside those of runs 1 and 2 and of [S64], and the step rate. The means over the 100 steps that end at each
 step of STEPS, the values at step 1 (the same weights and the same first batch: l_align and sigreg_e equal those of run 1),
 and the rows of the stream at the last step. A term is shown only for the runs that have it: sigreg_t (runs 1 and 3),
