@@ -1,7 +1,7 @@
-"""cf#528 run 3b (run_brief_r3b.md, "The early checks and the scores" 1; check_early.py of run 3): the loss terms of run 3b at
+"""cf#528 run 3b (run_brief_r3b.md, "The early checks and the scores" 1, and the check_early.py of run 3): the loss terms of run 3b at
 the 1k and the 5k checks, beside those of run 3 and of [S64], and the step rate. The means over the 100 steps that end at each
 step of STEPS, the values at step 1 (the same weights and the same first batch: l_align, sigreg_e, sigreg_t and sigreg_batch
-equal those of run 3; sigreg_residual uses sphere(h) in run 3b), and the rows of the stream at the last step. A term is shown
+equal those of run 3, and sigreg_residual uses sphere(h) in run 3b), and the rows of the stream at the last step. A term is shown
 only for the runs that have it: sigreg_t, sigreg_batch and sigreg_residual (runs 3b and 3). sigreg_h of [S64] is not a term
 of run 3b.
     python3 check_early.py <last step> <run 3b CSV> <run 3b train.log> <run 3 CSV> <run 3 train.log> <[S64] CSV.gz> \

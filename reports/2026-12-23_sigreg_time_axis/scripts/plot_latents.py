@@ -1,8 +1,10 @@
-"""cf#528 figure 3: 3 mean cosines of h against the training step, the 3 runs against [S64].
+"""cf#528 figure 3: 3 mean cosines of h, and its mean square per coordinate, against the training step.
 
-One panel for each cosine: 2 different series at the same patch, lag 1 patch in one series, and lag 512 patches in
-one series. Data (scripts/latent_position.py: 64 real windows, 2,048 patches each): results/latent_position.csv ([S64]
-and run 1) and the latent_position.csv in the results folder of run 2 and of run 3. Run from this folder:
+One panel for each cosine (2 different series at the same patch, lag 1 patch in one series, lag 512 patches in one
+series) and one panel for the scale of h. Cosines (scripts/latent_position.py: 64 real windows, 2,048 patches each):
+results/latent_position.csv ([S64] and run 1) and the latent_position.csv in the results folder of runs 2, 3, 3b
+and 3c. The scale of h (scripts/residual_variance.py, the same windows): results/residual_variance.csv, the
+residual_variance*.csv in the results folders of runs 3, 3b and 3c. Run from this folder:
     python3 plot_latents.py
 """
 from pathlib import Path
@@ -14,36 +16,76 @@ HERE = Path(__file__).parent
 RUN2 = "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k"
 RUN3 = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1"
         "_sigregres1_b64_fb64_d2z80k")
-HUE = {"S64": "#3b4cc0", "run1": "#e66101", "run2": "#1b9e77", "run3": "#9c27b0"}
-LABEL = {"S64": "[S64] (EMA teacher)", "run1": "no teacher, SIGReg along T", "run2": "no teacher, SIGReg along B",
-         "run3": "no teacher, along T and B,\nand on the forecast residual"}
+RUN3B = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1"
+         "_sigregressphere1_b64_fb64_d2z80k")
+RUN3C = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1"
+         "_sigregressphere1_sigreghsphere_b64_fb64_d2z80k")
+RUNS = ("S64", "run1", "run2", "run3", "run3b", "run3c")
+HUE = {"S64": "#3b4cc0", "run1": "#e66101", "run2": "#1b9e77", "run3": "#9c27b0", "run3b": "#d62728",
+       "run3c": "#17becf"}
+LABEL = {"S64": "[S64] (EMA teacher)", "run1": "run 1: along T, and on h", "run2": "run 2: along B",
+         "run3": "run 3: along T and B, the residual at the scale of h",
+         "run3b": "run 3b: along T and B, the residual on the sphere",
+         "run3c": "run 3c: along T and B on sphere(h), the residual on the sphere"}
 PANELS = [("across_same_patch", "2 series, the same patch"), ("within_lag1", "lag 1 patch, one series"),
           ("within_lag512", "lag 512 patches, one series")]
 INK, GRID = "#191919", "#e6e6e6"
 
 
-def main():
+def style(ax):
+    ax.grid(axis="y", color=GRID, lw=0.8)
+    ax.set_axisbelow(True)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.tick_params(colors=INK, labelsize=9)
+    ax.set_xticks([10, 20, 40, 60, 80])
+
+
+def cosines():
     top = pd.read_csv(HERE.parent / "results" / "latent_position.csv")
     top.loc[top.run == "new", "run"] = "run1"
-    df = pd.concat([top, pd.read_csv(HERE.parent / "results" / RUN2 / "latent_position.csv"),
-                    pd.read_csv(HERE.parent / "results" / RUN3 / "latent_position.csv")])
-    df = df[df.stop_k >= 10]
-    fig, axes = plt.subplots(1, 3, figsize=(10.5, 3.4), sharex=True, sharey=True)
-    for ax, (col, title) in zip(axes, PANELS):
-        ax.grid(axis="y", color=GRID, lw=0.8)
-        ax.set_axisbelow(True)
-        ax.spines[["top", "right"]].set_visible(False)
-        ax.tick_params(colors=INK, labelsize=9)
-        for run in ("S64", "run1", "run2", "run3"):
-            d = df[df.run == run].sort_values("stop_k")
-            ax.plot(d.stop_k, d[col], color=HUE[run], lw=2, marker="o", ms=4, label=LABEL[run])
-        ax.set_xticks([10, 20, 40, 60, 80])
+    frames = [top] + [pd.read_csv(HERE.parent / "results" / d / "latent_position.csv")
+                      for d in (RUN2, RUN3, RUN3B, RUN3C)]
+    df = pd.concat(frames)
+    return df[df.stop_k >= 10]
+
+
+def h_scale():
+    """The mean square of h per coordinate at each stop, from the residual_variance CSV files."""
+    r = HERE.parent / "results"
+    frames = [pd.read_csv(p) for p in
+              [r / "residual_variance.csv", r / RUN3 / "residual_variance.csv",
+               r / RUN3 / "residual_variance_ref.csv", r / RUN3B / "residual_variance_parts.csv",
+               r / RUN3C / "residual_variance.csv", r / RUN3C / "residual_variance_ref.csv"]]
+    df = pd.concat(frames)[["run", "stop_k", "h_sq_per_coordinate"]]
+    df = df[df.run.isin(RUNS)].drop_duplicates(["run", "stop_k"])
+    return df.astype({"stop_k": int})
+
+
+def main():
+    cos, scale = cosines(), h_scale()
+    fig, axes = plt.subplots(2, 2, figsize=(9.2, 6.4))
+    for ax, (col, title) in zip(axes.flat, PANELS):
+        style(ax)
+        for run in RUNS:
+            d = cos[cos.run == run].sort_values("stop_k")
+            ax.plot(d.stop_k, d[col], color=HUE[run], lw=2, marker="o", ms=4)
+        ax.set_ylim(-0.12, 1.08)
         ax.set_title(title, fontsize=10, color=INK)
+        ax.set_ylabel("mean cosine of h", fontsize=9, color=INK)
+    ax = axes[1, 1]
+    style(ax)
+    for run in RUNS:
+        d = scale[scale.run == run].sort_values("stop_k")
+        ax.plot(d.stop_k, d.h_sq_per_coordinate, color=HUE[run], lw=2, marker="o", ms=4)
+    ax.set_yscale("log")
+    ax.set_title("the scale of h", fontsize=10, color=INK)
+    ax.set_ylabel("mean square of h per coordinate", fontsize=9, color=INK)
+    for ax in axes[1]:
         ax.set_xlabel("step (thousands)", fontsize=9, color=INK)
-    axes[0].set_ylim(-0.12, 1.08)
-    axes[0].set_ylabel("mean cosine of h", fontsize=10, color=INK)
-    axes[2].legend(fontsize=7, frameon=False, loc="center right")
-    fig.tight_layout()
+    handles = [plt.Line2D([], [], color=HUE[r], lw=2, label=LABEL[r]) for r in RUNS]
+    fig.legend(handles=handles, loc="lower center", ncol=2, fontsize=7.5, frameon=False,
+               bbox_to_anchor=(0.5, 0.0))
+    fig.tight_layout(rect=(0, 0.085, 1, 1))
     out = HERE.parent / "plots" / "latent_cosine.png"
     out.parent.mkdir(exist_ok=True)
     fig.savefig(out, dpi=150)
