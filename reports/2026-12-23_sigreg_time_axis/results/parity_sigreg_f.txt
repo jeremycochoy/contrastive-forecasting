@@ -1,0 +1,18 @@
+new code: 3131f189d8d01e718e4dd20dcc15f02877820913 and the files of the checkout, with --sigreg-f-t 0 --sigreg-f-batch 0; old code: cdbf3977
+s64, synthetic: EQUAL, bit for bit. 20 rows of 10 columns. sha256 old 4511019309a15ced, new 4511019309a15ced.
+  columns: step,loss,hf_rows_consumed,synth_rows_consumed,mixup_applied,ema_tau,rep_w,l_align,sigreg_e,sigreg_h
+s64, covariates: EQUAL, bit for bit. 20 rows of 10 columns. sha256 old 9bf58954387bc04b, new 9bf58954387bc04b.
+  columns: step,loss,hf_rows_consumed,synth_rows_consumed,mixup_applied,ema_tau,rep_w,l_align,sigreg_e,sigreg_h
+run2, synthetic: EQUAL, bit for bit. 20 rows of 9 columns. sha256 old 48c79a24450e357c, new 48c79a24450e357c.
+  columns: step,loss,hf_rows_consumed,synth_rows_consumed,mixup_applied,rep_w,l_align,sigreg_e,sigreg_batch
+run2, covariates: EQUAL, bit for bit. 20 rows of 9 columns. sha256 old c0950cf3a9520f2e, new c0950cf3a9520f2e.
+  columns: step,loss,hf_rows_consumed,synth_rows_consumed,mixup_applied,rep_w,l_align,sigreg_e,sigreg_batch
+run3b, synthetic: EQUAL, bit for bit. 20 rows of 11 columns. sha256 old a2ae98013d36eaaa, new a2ae98013d36eaaa.
+  columns: step,loss,hf_rows_consumed,synth_rows_consumed,mixup_applied,rep_w,l_align,sigreg_e,sigreg_t,sigreg_batch,sigreg_residual
+run3b, covariates: EQUAL, bit for bit. 20 rows of 11 columns. sha256 old 81058cc738ce6acc, new 81058cc738ce6acc.
+  columns: step,loss,hf_rows_consumed,synth_rows_consumed,mixup_applied,rep_w,l_align,sigreg_e,sigreg_t,sigreg_batch,sigreg_residual
+clean, synthetic: EQUAL, bit for bit. 20 rows of 11 columns. sha256 old 7a988726ceeb53ff, new 7a988726ceeb53ff.
+  columns: step,loss,hf_rows_consumed,synth_rows_consumed,mixup_applied,rep_w,l_align,sigreg_e,sigreg_t,sigreg_batch,sigreg_residual
+clean, covariates: EQUAL, bit for bit. 20 rows of 11 columns. sha256 old 7221196da2c63c1b, new 7221196da2c63c1b.
+  columns: step,loss,hf_rows_consumed,synth_rows_consumed,mixup_applied,rep_w,l_align,sigreg_e,sigreg_t,sigreg_batch,sigreg_residual
+The files of the checkout at the run: the code files of 6ca9d28a (train.py, loss.py, model.py, kernels.py, data.py, timestral_blocks.py), on top of 3131f189.
