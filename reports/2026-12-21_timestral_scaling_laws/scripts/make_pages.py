@@ -97,7 +97,8 @@ def labelled_points(entries):
     curves = {e['name']: (np.array(e['curve']['x']), np.array(e['curve']['y'])) for e in entries
               if e['curve'] and e['curve']['panel'] == 1}
     best = {e['name']: e['best']['gm_mase'] for e in entries if e['best']}
-    return labels + [(1, *label) for label in loss_plot.align_labels(curves, best)]
+    best_points = {e['name']: best_point(e) for e in entries if e['best'] and e['name'] in curves}
+    return labels + [(1, *label) for label in loss_plot.align_labels(curves, best, best_points)]
 
 
 def log_axis(figure, row, axis, limits, ticks, title=None, **extra):

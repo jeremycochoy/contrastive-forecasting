@@ -61,7 +61,7 @@ EARLY_GROUP_NOTE = ('lowest early: window 32,768, patch 16, batch 64,\nforecast 
 # Label positions (samples, loss) of the lowest L_align curves, among the runs on the blue half
 EARLY_POSITIONS = [(1.2e2, 0.535), (1.2e2, 0.51), (1.2e2, 0.487)]  # the lowest early dips, the highest dip first
 LATE_POSITIONS = [(1.2e2, 0.405), (1.2e2, 0.425)]  # the lowest curve ends, the lowest first
-# L_align runs with a label at the end of the curve: run -> label position
+# L_align runs with a label at their best stop (at the curve end with no score yet): run -> label position
 END_LABELS = {'timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k':
               (1.5e6, 1.3),
               'timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k':
@@ -173,23 +173,24 @@ def draw_align(axis, colorbar_axis, runs, best_mase, best_samples):
     for name in worst_first:
         color = SCORE_COLORS(SCORE_NORM(best_mase[name])) if name in best_mase else NO_SCORE_COLOR
         axis.plot(*curves[name], color=color, linewidth=1.5, alpha=0.9)
-    mark_best(axis, curves, best_samples)
+    best_points = mark_best(axis, curves, best_samples)
     no_score = Line2D([], [], color=NO_SCORE_COLOR, linewidth=1.5)
     axis.legend([best_legend_handle(), no_score], ['stop with the best GM-MASE of the run', 'no score yet'],
                 loc='upper right', frameon=False, fontsize=8)
     score_colorbar(axis, colorbar_axis)
     note, position = EARLY_GROUP_NOTE
     axis.text(*position, note, ha='left', va='bottom', fontsize=7.5, color='black')
-    for point, text, position, alignment in align_labels(curves, best_mase):
+    for point, text, position, alignment in align_labels(curves, best_mase, best_points):
         annotate(axis, point, text, position, alignment)
     style_panel(axis, curves, 'training loss (L_align term)', f'L_align ({len(curves)} runs)')
     axis.set_ylim(bottom=0.38)
 
 
-def align_labels(curves, best_mase):
+def align_labels(curves, best_mase, best_points):
     """The labels of the lowest L_align curves among the runs on the blue half: at their end (LATE_POSITIONS), in the
-    early dip (EARLY_POSITIONS, the other runs), and the runs of END_LABELS at their end. Each label: (point of the
-    curve, text, label position, alignment). A run of END_LABELS with no score yet has its label too."""
+    early dip (EARLY_POSITIONS, the other runs), and the runs of END_LABELS at their best stop (best_points). Each
+    label: (point of the curve, text, label position, alignment). A run of END_LABELS with no score yet has its label
+    too, at the end of its curve."""
     good = [name for name in curves if best_mase.get(name, np.inf) <= RED_HALF]
     late = sorted(good, key=lambda name: curves[name][1][-1])[:len(LATE_POSITIONS)]
     dips = {name: marked_point(*curves[name], 'early') for name in good if name not in late and has_dip(curves[name])}
@@ -197,7 +198,7 @@ def align_labels(curves, best_mase):
     end = {name: (curves[name][0][-1], curves[name][1][-1]) for name in curves}
     placed = [(name, end[name], position, 'left') for name, position in zip(late, LATE_POSITIONS)]
     placed += [(name, dips[name], position, 'left') for name, position in zip(early, EARLY_POSITIONS)]
-    placed += [(name, end[name], position, 'center') for name, position in END_LABELS.items()
+    placed += [(name, best_points.get(name, end[name]), position, 'center') for name, position in END_LABELS.items()
                if name in curves and name not in late and best_mase.get(name, -np.inf) <= RED_HALF]
     return [(point, f'{align_name(name)} ({score_text(best_mase, name)})', position, alignment)
             for name, point, position, alignment in placed]
