@@ -69,10 +69,11 @@ def main():
                 ax.set_xlabel("step (thousands)", fontsize=9, color=INK)
             if j == 0:
                 ax.set_ylabel(mname, fontsize=10, color=INK)
-        axes[i, 0].annotate("seasonal naive = 1.0", (10, 1.0), textcoords="offset points", xytext=(2, 4),
-                            fontsize=8, color="#8c8c8c")
-    axes[0, 0].legend(fontsize=6.4, frameon=False, loc="center left")
-    fig.tight_layout()
+        axes[i, 0].annotate("seasonal naive = 1.0", (80, 1.0), textcoords="offset points", xytext=(0, -11),
+                            fontsize=8, color="#8c8c8c", ha="right")
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=7.5, frameon=False, bbox_to_anchor=(0.5, 0.0))
+    fig.tight_layout(rect=(0, 0.09, 1, 1))
     out = HERE.parent / "plots" / "scores.png"
     out.parent.mkdir(exist_ok=True)
     fig.savefig(out, dpi=150)
