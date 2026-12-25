@@ -1,0 +1,7 @@
+2026-12-25T15:37:19Z supervise: start 1 of 20: resume from /workspace/cf528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_50k.pth (step 50000)
+2026-12-25T15:40:50Z supervise: the trainer ended with code 1
+2026-12-25T15:41:51Z supervise: start 2 of 20: resume from /workspace/cf528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_50k.pth (step 50000)
+2026-12-25T15:42:04Z supervise: the trainer ended with code 1
+2026-12-25T15:43:05Z supervise: start 3 of 20: resume from /workspace/cf528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_50k.pth (step 50000)
+2026-12-25T16:53:00Z supervise: the trainer ended with code 0
+2026-12-25T16:54:00Z supervise: stop file, end

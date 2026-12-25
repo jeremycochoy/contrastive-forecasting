@@ -1,0 +1,11 @@
+1. 3clean: the resolved args of /home/jupyter/cf_runs/cf-528/box_run4/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregresprespherec095_b64_fb64_d2z80k/run.env against those of /home/jupyter/cf_runs/cf-528/box_run/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/run.env, both with the code /home/jupyter/cf_runs/cf-528/code_79a3b5cc
+   residual_before_sphere: reference false, new true: allowed
+   residual_variance: reference 0.72, new 0.95: allowed
+   run_name: reference timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k, new timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregresprespherec095_b64_fb64_d2z80k: allowed
+   75 args equal, 3 differ
+2. the reference FLAGS: the code /home/jupyter/cf_runs/cf-528/code_79a3b5cc against the code /home/jupyter/cf_runs/cf-528/code_33e5df3d
+   residual_before_sphere: a flag of the new code, false
+   sigreg_h_sphere: a flag of the new code, false
+   76 keys in both codes
+3. the model of the new FLAGS: 369,611 parameters (no teacher); arch_config {"arch": "timestral", "attn_out_norm": false, "block_norm": "rms", "block_size": 64, "conv": 3, "dropkey": 0.0, "dropout": 0.0, "encoder_layers": 3, "ffn": "swiglu", "forecaster_layers": 3, "heads": 4, "labels": false, "late_queries": "off", "missing": "timestral", "norm": "timestral", "patch": 16, "patch_embedding": "timestral", "qk_norm": false, "query_tokens": true, "sphere": true, "width": 64, "window": 2048}
+args check 3clean: PASS

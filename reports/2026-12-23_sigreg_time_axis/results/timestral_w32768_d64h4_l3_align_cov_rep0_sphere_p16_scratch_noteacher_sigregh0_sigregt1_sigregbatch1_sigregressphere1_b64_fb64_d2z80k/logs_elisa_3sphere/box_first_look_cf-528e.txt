@@ -1,0 +1,14 @@
+0, NVIDIA GeForce RTX 5090, 32607 MiB, 2 MiB
+1, NVIDIA GeForce RTX 5090, 32607 MiB, 2 MiB
+2, NVIDIA GeForce RTX 5090, 32607 MiB, 2 MiB
+3, NVIDIA GeForce RTX 5090, 32607 MiB, 2 MiB
+overlay         1.1T  1.2M  1.1T   1% /
+overlay         1.1T  1.2M  1.1T   1% /
+224
+10751999 100000
+               total        used        free      shared  buff/cache   available
+Mem:             281         101         159           2          21         155
+Model name:                              Intel(R) Xeon(R) Platinum 8481C
+2.9.1+cu130 True 4
+onstart.sh
+ports.log

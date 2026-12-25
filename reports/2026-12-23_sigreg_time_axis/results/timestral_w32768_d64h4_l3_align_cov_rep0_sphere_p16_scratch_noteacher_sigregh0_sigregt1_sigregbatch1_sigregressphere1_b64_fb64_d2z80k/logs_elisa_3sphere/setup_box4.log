@@ -1,0 +1,28 @@
+2026-12-25T15:01:35Z setup_box4: start: cf-528e (root@76.71.90.228 -p 40325), codes 33e5df3d 4f5f4dc7
+2026-12-25T15:01:35Z setup_box4: 1. apt-get update rc 0
+2026-12-25T15:01:35Z setup_box4: 1. apt-get install gcc rc 0
+2026-12-25T15:01:35Z setup_box4: 1. gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0
+2026-12-25T15:04:37Z setup_box4: 2. seed_gift_eval.sh rc 0: downloaded: 175 files, 1522 MB, size mismatches: 0|moved 175, kept 0 (already there)|2026-12-25T15:04:37Z seed end (rc 0)
+2026-12-25T15:07:36Z setup_box4: 2. setup_base_box.sh rc 0: 2026-12-25T15:07:16Z GIFT-Eval data md5 MISMATCH|2026-12-25T15:07:36Z base end
+2026-12-25T15:07:36Z setup_box4: 3. the elisa copy /home/jupyter/cf_runs/cf-528/code_33e5df3d of 33e5df3d: md5 of the tree 4045c5bf525f603d15093bdd087b6c3a; paper/data/gift_eval/seasonal_naive.csv md5 f2a6debaecc39fce06ecec7b22828e7d
+ssh: connect to host 76.71.90.228 port 40325: Connection timed out
+ssh: connect to host 76.71.90.228 port 40325: Connection timed out
+rsync: connection unexpectedly closed (0 bytes received so far) [sender]
+rsync error: unexplained error (code 255) at io.c(262) [sender=3.2.8]
+2026-12-25T15:08:16Z setup_box4: 3. ABORT: rsync of the code
+2026-12-25T15:11:14Z setup_box4: try 2 (try 1: the box was offline from about 15:05 to 15:10 UTC: ssh timed out)
+2026-12-25T15:11:14Z setup_box4: start: cf-528e (root@76.71.90.228 -p 40325), codes 33e5df3d 4f5f4dc7
+2026-12-25T15:11:14Z setup_box4: 1. apt-get update rc 0
+2026-12-25T15:11:14Z setup_box4: 1. apt-get install gcc rc 0
+2026-12-25T15:11:14Z setup_box4: 1. gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0
+2026-12-25T15:11:24Z setup_box4: 2. seed_gift_eval.sh rc 0: downloaded: 0 files, 0 MB, size mismatches: 0|moved 0, kept 0 (already there)|2026-12-25T15:11:24Z seed end (rc 0)
+2026-12-25T15:11:55Z setup_box4: 2. setup_base_box.sh rc 0: pip rc 0|2026-12-25T15:11:50Z GIFT-Eval data md5 match|imports rc 0|2026-12-25T15:11:55Z base end
+2026-12-25T15:11:55Z setup_box4: 3. the elisa copy /home/jupyter/cf_runs/cf-528/code_33e5df3d of 33e5df3d: md5 of the tree 4045c5bf525f603d15093bdd087b6c3a; paper/data/gift_eval/seasonal_naive.csv md5 f2a6debaecc39fce06ecec7b22828e7d
+2026-12-25T15:12:01Z setup_box4: 3. /workspace/code_33e5df3d md5 of the tree: elisa 4045c5bf525f603d15093bdd087b6c3a, box 4045c5bf525f603d15093bdd087b6c3a: MATCH
+2026-12-25T15:12:01Z setup_box4: 3. the elisa copy /home/jupyter/cf_runs/cf-528/code_4f5f4dc7 of 4f5f4dc7: md5 of the tree cce912e983b5cb5923f7f692e939450a; paper/data/gift_eval/seasonal_naive.csv md5 f2a6debaecc39fce06ecec7b22828e7d
+2026-12-25T15:12:07Z setup_box4: 3. /workspace/code_4f5f4dc7 md5 of the tree: elisa cce912e983b5cb5923f7f692e939450a, box cce912e983b5cb5923f7f692e939450a: MATCH
+2026-12-25T15:12:07Z setup_box4: end
+2026-12-25T15:51:55Z setup_box4: start: cf-528e (root@76.71.90.228 -p 40325), codes cdbf3977
+2026-12-25T15:52:06Z setup_box4: 3. the elisa copy /home/jupyter/cf_runs/cf-528/code_cdbf3977 of cdbf3977: md5 of the tree 97b45798e3fc61e347dda9e98e96d88f; paper/data/gift_eval/seasonal_naive.csv md5 f2a6debaecc39fce06ecec7b22828e7d
+2026-12-25T15:52:12Z setup_box4: 3. /workspace/code_cdbf3977 md5 of the tree: elisa 97b45798e3fc61e347dda9e98e96d88f, box 97b45798e3fc61e347dda9e98e96d88f: MATCH
+2026-12-25T15:52:12Z setup_box4: end
