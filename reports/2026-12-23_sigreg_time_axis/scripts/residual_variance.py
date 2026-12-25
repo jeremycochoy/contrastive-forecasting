@@ -4,8 +4,8 @@ r = sphere(h(t + 1)) - f(t): the latent of the encoder at the patch t + 1 on the
 forecast at the horizon 1 (the query token of the patch t + 1 in a block of 1 patch: it reads all the patches up to t,
 TB.unit_blocks), as train.forecast_residual. c = the mean over the K coordinates of the variance of r, over the 64
 windows of latent_position.py (windows.npz) and each patch t. sphere(h) and f lie on the sphere of radius sqrt(K), thus
-each coordinate has a variance near 1, and c is a share of it. The columns also give the scale of h (its mean square per
-coordinate, before the sphere) and the mean cosine of h and f.
+each coordinate has a variance near 1, and c is a share of it. The columns also give the scale of h before the sphere
+(its mean square per coordinate, and its 2 parts: the mean vector and the variance) and the mean cosine of h and f.
 The pass: latents.encoder_latents (as latent_position.py), then the query tokens of model.queries, on the CPU in fp32,
 8 windows at a time. The windows have no padding.
     python3 residual_variance.py <code folder> <folder of windows.npz> <out csv> <run>:<stop k>=<save> [...]
@@ -53,16 +53,19 @@ def main(code, work, out, saves):
         t0 = time.time()
         backbone = M.load_backbone(path, "cpu", "fp32")
         with torch.no_grad():
-            h = torch.cat([latents.encoder_latents(backbone, x[i:i + CHUNK], "H").float() for i in range(0, len(x), CHUNK)])
+            h = torch.cat([latents.encoder_latents(backbone, x[i:i + CHUNK], "H").float()
+                           for i in range(0, len(x), CHUNK)])
             q = torch.cat([horizon_1_forecasts(backbone, h[i:i + CHUNK], TB) for i in range(0, len(h), CHUNK)])
         if not (torch.isfinite(h).all() and torch.isfinite(q).all()):
             raise SystemExit(f"{path}: h or f has values that are not finite")
         c, mean_sq, norm_sq = residual_stats(backbone.sphere(h), q)
         cos_h_f = torch.nn.functional.cosine_similarity(h[:, 1:], q[:, 1:], dim=-1).mean().item()
+        flat = h.reshape(-1, h.shape[-1]).double()
         rows.append({"run": run, "stop_k": k, "save": os.path.basename(path), "windows": h.shape[0],
                      "patches": h.shape[1], "width": h.shape[2], "c": f"{c:.4f}", "mean_r_sq": f"{mean_sq:.4f}",
                      "r_sq_per_coordinate": f"{norm_sq:.4f}", "h_sq_per_coordinate": f"{h.double().pow(2).mean():.4f}",
-                     "cos_h_f": f"{cos_h_f:.4f}"})
+                     "h_mean_sq_per_coordinate": f"{flat.mean(dim=0).pow(2).mean():.4f}",
+                     "h_variance_per_coordinate": f"{flat.var(dim=0).mean():.4f}", "cos_h_f": f"{cos_h_f:.4f}"})
         print(f"{run} {k}k: c {c:.4f}, mean of r squared {mean_sq:.4f}, r squared per coordinate {norm_sq:.4f}, "
               f"h squared per coordinate {h.double().pow(2).mean():.4f}, cos(h, f) {cos_h_f:.4f}"
               f" ({time.time() - t0:.0f} s)", flush=True)

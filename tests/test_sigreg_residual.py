@@ -122,15 +122,17 @@ def terms_of_a_scaled_h(flags, scale):
     return train.latent_objective(model.train(), x, ids, ids, None, None, args)[1]
 
 
-def test_with_sigreg_h_sphere_the_loss_does_not_change_with_the_scale_of_h():
+@pytest.mark.parametrize("pooled", [[], ["--sigreg-h", "1"]])
+def test_with_sigreg_h_sphere_the_loss_does_not_change_with_the_scale_of_h(pooled):
     """Run 3c (#528): the SIGReg terms on h read sphere(h). Then each term of the loss reads h on the sphere or through
-    a cosine, thus no scale of h changes it. With the flag off, the terms along T and along B change with the scale."""
-    base, long = terms_of_a_scaled_h(RUN3C, 1.0), terms_of_a_scaled_h(RUN3C, 2.5)
-    assert sorted(base) == ["l_align", "sigreg_batch", "sigreg_e", "sigreg_residual", "sigreg_t"]
+    a cosine, thus no scale of h changes it. With the flag off, the terms on h change with the scale."""
+    base, long = terms_of_a_scaled_h(RUN3C + pooled, 1.0), terms_of_a_scaled_h(RUN3C + pooled, 2.5)
+    on_h = ["sigreg_t", "sigreg_batch"] + (["sigreg_h"] if pooled else [])
+    assert sorted(base) == sorted(["l_align", "sigreg_e", "sigreg_residual"] + on_h)
     for name in base:
         torch.testing.assert_close(long[name], base[name], rtol=1e-5, atol=1e-6)
-    off, off_long = terms_of_a_scaled_h(RUN3, 1.0), terms_of_a_scaled_h(RUN3, 2.5)
-    for name in ("sigreg_t", "sigreg_batch"):
+    off, off_long = terms_of_a_scaled_h(RUN3 + pooled, 1.0), terms_of_a_scaled_h(RUN3 + pooled, 2.5)
+    for name in on_h:
         assert not torch.allclose(off_long[name], off[name], rtol=1e-3)
 
 
