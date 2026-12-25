@@ -603,9 +603,9 @@ class Series:
         """(anchor, active), each [N, T] on the CPU: the forecast blocks of TB.sample_blocks, one draw for each
         series, which starts after the first real patch of its rows. ``start`` [N]: first_patches + 1, the patch
         after the first real patch of each row, and T + 1 for a row of padding only. Thus a series of padding rows
-        only has no block."""
+        only has no block. K None: the blocks of 1 patch of TB.unit_blocks, with no random draw."""
         first = torch.full((self.count,), T, dtype=start.dtype).scatter_reduce(0, self.inverse, start, "amin")
-        anchor, active = TB.sample_blocks(first, T, K)
+        anchor, active = TB.unit_blocks(first, T) if K is None else TB.sample_blocks(first, T, K)
         return anchor[self.inverse], active[self.inverse]
 
 
@@ -823,7 +823,7 @@ class TimestralBackbone(Backbone):
         return self.run_forecaster(self.with_queries(h, T), self.time_mask(valid, anchor, active), positions, T,
                                    self.variate_mask(series, valid, T, active))
 
-    def tiled_queries(self, h, pad, first=None, series=None):
+    def tiled_queries(self, h, pad, first=None, series=None, horizon_1=False):
         """(q, anchor, active), each [N, T, ...]: one pass of the query tokens, as in training. Random
         forecast blocks of 1 to ``block_size`` patches tile each row from the patch after its first
         real patch (TB.sample_blocks). h [N, T, H]: the latents of the encoder, pad [N, T]: the
@@ -833,10 +833,15 @@ class TimestralBackbone(Backbone):
         their blocks (Series.blocks), else a target reads covariate values from inside its block.
         With ``late_queries`` "on", a query token of a row that starts after its series stays
         active, as in Timestral (timestral-reproduction dhf.py, score_weights). With "off", it is
-        active only when it reads a valid key of its row before its block (TB.reading_queries)."""
+        active only when it reads a valid key of its row before its block (TB.reading_queries).
+        ``horizon_1``: blocks of 1 patch with no random draw (TB.unit_blocks), thus each query token
+        forecasts its patch from all the patches before it."""
         start = (first_patches(pad, series) if first is None else first.get()) + 1
-        draw = TB.sample_blocks(start, h.shape[1], self.block_size) if series is None else series.blocks(
-            start.cpu(), h.shape[1], self.block_size)
+        K = None if horizon_1 else self.block_size
+        if series is not None:
+            draw = series.blocks(start.cpu(), h.shape[1], K)
+        else:
+            draw = TB.unit_blocks(start, h.shape[1]) if horizon_1 else TB.sample_blocks(start, h.shape[1], K)
         anchor, active = (to_device(t, h.device) for t in draw)
         valid = TB.key_validity(pad)
         if series is not None and self.late_queries == "off":

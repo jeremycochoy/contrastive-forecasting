@@ -336,10 +336,11 @@ def projections(z, M=1024):
     return F.normalize(torch.randn(M, z.shape[-1], device=z.device, dtype=z.dtype), p=2, dim=-1)
 
 
-def ecf_knots(K, knots, like):
-    """(sigma2, step, omega) of SIGReg at the scale 1 / sqrt(K): the variance 1 / K of the target N(0, 1/K), the
-    distance of 2 knots, and the knots [knots] from -6 / sqrt(sigma2) to 6 / sqrt(sigma2), in the dtype of ``like``."""
-    sigma2 = 1.0 / K
+def ecf_knots(K, knots, like, variance=1.0):
+    """(sigma2, step, omega) of SIGReg at the scale 1 / sqrt(K): the variance variance / K of the target
+    N(0, variance/K), the distance of 2 knots, and the knots [knots] from -6 / sqrt(sigma2) to 6 / sqrt(sigma2), in the
+    dtype of ``like``."""
+    sigma2 = variance / K
     W = 6.0 / math.sqrt(sigma2)
     return sigma2, 2.0 * W / (knots - 1), torch.linspace(-W, W, knots, device=like.device, dtype=like.dtype)
 
@@ -422,17 +423,17 @@ def kernel_sums_in_one_call(s, step, knots, keep):
     return re.view(G, M, -1) - padded, im.view(G, M, -1)
 
 
-def group_sigreg(groups, keep, M, knots, chunk, a, kernel_sums):
+def group_sigreg(groups, keep, M, knots, chunk, a, kernel_sums, variance=1.0):
     """SIGReg of groups of latents, groups [G, n, K] with the real latents keep [G, n]. Each group gives the statistic
     of sigreg over its real latents. The term is the mean of the statistics over the groups with 2 real latents or more.
     A group with less has no term. All the groups read the projections ``a`` [M, K] (None: a new draw). On a GPU, the
     function kernel_sums gives the sums of the fused kernel. The torch code sums the latents in chunks (group_sums). No
-    step waits for the count of the real latents."""
+    step waits for the count of the real latents. ``variance``: the target is N(0, variance/K) (ecf_knots)."""
     K = groups.shape[-1]
     groups = groups.masked_fill(~keep[..., None], 0.0)                  # a padded NaN reads 0
     a = projections(groups, M) if a is None else a
     s = torch.matmul(a, ((1.0 / math.sqrt(K)) * groups).transpose(1, 2))    # [G, M, n]
-    sigma2, step, omega = ecf_knots(K, knots, groups)
+    sigma2, step, omega = ecf_knots(K, knots, groups, variance)
     phi_re, phi_im = kernel_sums(s, step, knots, keep) if fused(groups) else group_sums(s, keep, omega, chunk)
     count = keep.sum(dim=1).to(groups.dtype)
     n = count.clamp(min=1.0).view(-1, 1, 1)
@@ -448,14 +449,14 @@ def sigreg_time(z, pad, M=1024, knots=17, chunk=2048, a=None):
     return group_sigreg(rows, keep, M, knots, chunk, a, kernel_sums_by_group)
 
 
-def sigreg_batch(z, pad, M=1024, knots=17, chunk=2048, a=None):
+def sigreg_batch(z, pad, M=1024, knots=17, chunk=2048, a=None, variance=1.0):
     """SIGReg on the batch axis (train.py --sigreg-batch): one group for each patch t, with the latents z[:, t, :]
     [B × C, K] of all the rows and channels of the batch (group_sigreg). The fused kernel runs one call for all the
-    patches."""
+    patches. ``variance``: the target is N(0, variance/K) (train.py --sigreg-residual)."""
     B, T, C, K = z.shape
     keep = ~pad.permute(1, 0, 2).reshape(T, B * C)
     patches = z.permute(1, 0, 2, 3).reshape(T, B * C, K)
-    return group_sigreg(patches, keep, M, knots, chunk, a, kernel_sums_in_one_call)
+    return group_sigreg(patches, keep, M, knots, chunk, a, kernel_sums_in_one_call, variance)
 
 
 QUANTILES = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)

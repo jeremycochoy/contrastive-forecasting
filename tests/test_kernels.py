@@ -475,7 +475,7 @@ STEP = ["--arch", "timestral", "--width", "64", "--heads", "2", "--encoder-layer
     (["--query-tokens", "--covariates", "--rep-weight", "0", "--teacher", "none", "--sigreg-h", "0", "--sigreg-batch",
       "1", "--heads", "4"], 4),
     (["--query-tokens", "--covariates", "--rep-weight", "0", "--teacher", "none", "--sigreg-h", "0", "--sigreg-t", "1",
-      "--sigreg-batch", "1", "--heads", "4"], 4),
+      "--sigreg-batch", "1", "--sigreg-residual", "1", "--heads", "4"], 6),
     (["--horizons", "3"], 10)])
 def test_a_training_step_with_the_fused_kernels(flags, layers, monkeypatch):
     """The loss and the gradients of a step with --kernels fused and with --kernels torch, with float32 layers and

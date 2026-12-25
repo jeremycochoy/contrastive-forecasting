@@ -6,6 +6,7 @@
     python3 train.py --loss values            # the Moirai-style value-space baseline
     python3 train.py --teacher none --rep-weight 0 --sigreg-t 1   # no teacher, SIGReg on the time axis
     python3 train.py --teacher none --rep-weight 0 --sigreg-h 0 --sigreg-batch 1   # SIGReg of h on the batch axis
+    python3 train.py --teacher none --rep-weight 0 --sigreg-h 0 --sigreg-t 1 --sigreg-batch 1 --sigreg-residual 1
 
 Each step: a batch of real and synthetic windows, the forward of the student and of the EMA
 teacher, the loss, one AdamW step, the EMA update. With --teacher none, the loss reads the
@@ -61,6 +62,7 @@ TIMESTRAL_FLAGS = ("query_tokens", "forecast_block", "qk_norm", "attn_out_norm",
 FORECAST_PART, POOLED_WEIGHT = 8, 4.0
 PATCH = 16                  # the values of a patch: the default of --patch
 HORIZONS = 4                # our forecaster: the patches ahead that the loss forecasts
+RESIDUAL_VARIANCE = 0.73    # --residual-variance: the mean c of [S64], [E+Lrep] and [F+Lrep] at 80k
 # The recipe of each loss. A flag on the command line wins over the value of the recipe. These
 # values are not flags: the precision of the attention, the feed-forward net and the convolution,
 # muP and the gradient clip (0: none). teacher: the target of the latent losses (--teacher), ema
@@ -69,7 +71,8 @@ HORIZONS = 4                # our forecaster: the patches ahead that the loss fo
 # no teacher, and it reads none of the flags of LATENT_FLAGS.
 _OURS = dict(width=320, encoder_layers=6, forecaster_layers=6, schedule="constant", latent_sphere="true",
              ema_tau=0.99995, ema_schedule="ramp", sigreg_e=1.0, sigreg_h=1.0, sigreg_t=0.0, sigreg_batch=0.0,
-             negatives=L.NEGATIVES, horizon_weights="equal", precision="bf16", mup=True, teacher="ema", grad_clip=0.0)
+             sigreg_residual=0.0, residual_variance=RESIDUAL_VARIANCE, negatives=L.NEGATIVES, horizon_weights="equal",
+             precision="bf16", mup=True, teacher="ema", grad_clip=0.0)
 LOSSES = {
     "align": dict(_OURS, align_weight=10.0, rep_weight=0.1, tau=1.0),
     "contrastive": dict(_OURS, align_weight=0.0, tau=0.3, contrastive_weight=POOLED_WEIGHT, representation_pair="true",
@@ -78,7 +81,8 @@ LOSSES = {
                    latent_sphere="false", precision="fp32", mup=False, grad_clip=1.0),
 }
 LATENT_FLAGS = ("teacher", "ema_tau", "ema_schedule", "sigreg_e", "sigreg_h", "sigreg_t", "sigreg_batch", "negatives",
-                "horizon_weights", "align_weight", "rep_weight", "contrastive_weight", "tau")
+                "sigreg_residual", "residual_variance", "horizon_weights", "align_weight", "rep_weight",
+                "contrastive_weight", "tau")
 # The flags that give the rate of each step (lr_at). Each save records them, and check_resume reads them.
 RATE_FLAGS = ("schedule", "steps", "lr", "warmup")
 # The arguments of the model (M.config_of) that do not have the name of their flag.
@@ -181,6 +185,15 @@ def parse_args(argv=None):
                         "SIGReg over the real latents of all the rows and channels of the batch at that patch, and "
                         "the term is their mean over the patches with 2 real latents or more. It reads the projections "
                         "of SIGReg on h. The losses CSV logs sigreg_batch")
+    p.add_argument("--sigreg-residual", type=float,
+                   help="the weight of SIGReg of the forecast residual r = h_{t+1} - f_t on the batch axis (0: off), "
+                        "with the target N(0, c/K) of --residual-variance. f_t: the forecast of h_{t+1} at the horizon "
+                        "1, from one more pass of the query tokens with blocks of 1 patch and no gradient: only the "
+                        "encoder gets the gradient of r. It needs --query-tokens, reads the projections of SIGReg on "
+                        "h, and the losses CSV logs sigreg_residual")
+    p.add_argument("--residual-variance", type=float,
+                   help=f"c of --sigreg-residual ({RESIDUAL_VARIANCE:g}): the variance of each coordinate of r. h "
+                        "lies on the sphere of radius sqrt(K), thus c is a share of the variance of h")
     p.add_argument("--contrastive-weight", type=float,
                    help="--loss contrastive --query-tokens: the weight of the pooled contrastive term "
                         f"({POOLED_WEIGHT:g}, the weight of the 4 horizons of our forecaster)")
@@ -384,9 +397,13 @@ def check_covariates(p, a):
 def check_query_tokens(p, a, given, horizon_flags):
     """Stop on --forecast-block without --query-tokens, on a forecast block out of its limits, and on
     a flag of the horizons of our forecaster with --query-tokens (it has no horizon)."""
+    if a.residual_variance is not None and a.residual_variance <= 0:
+        p.error("--residual-variance: above 0")
     if not a.query_tokens:
         if "--forecast-block" in given:
             p.error("--forecast-block needs --query-tokens")
+        if a.sigreg_residual:
+            p.error("--sigreg-residual needs --query-tokens: a query token gives its forecast at the horizon 1")
         return
     window = a.window // a.patch
     if not 1 <= a.forecast_block < window:
@@ -483,13 +500,26 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, s
         terms["sigreg_e"] = L.sigreg(e, pad)
         total = total + args.sigreg_e * terms["sigreg_e"]
     # One draw of the projections for the terms on h, at the place of the draw of SIGReg on h. With no term, no draw.
-    a = L.projections(h) if args.sigreg_h or args.sigreg_t or args.sigreg_batch else None
+    a = L.projections(h) if args.sigreg_h or args.sigreg_t or args.sigreg_batch or args.sigreg_residual else None
     for name, weight, term in (("sigreg_h", args.sigreg_h, L.sigreg), ("sigreg_t", args.sigreg_t, L.sigreg_time),
                                ("sigreg_batch", args.sigreg_batch, L.sigreg_batch)):
         if weight:
             terms[name] = term(h, pad, a=a)
             total = total + weight * terms[name]
+    if args.sigreg_residual:
+        r, r_pad = forecast_residual(model, h, zero_pad, pad, first, series)
+        terms["sigreg_residual"] = L.sigreg_batch(r, r_pad, a=a, variance=args.residual_variance)
+        total = total + args.sigreg_residual * terms["sigreg_residual"]
     return total, terms, pad
+
+
+def forecast_residual(model, h, zero_pad, pad, first=None, series=None):
+    """(r, its padding), each over the anchors t of L_align: r = h_{t+1} - f_t, with f_t the forecast of the latent of
+    the patch t + 1 at the horizon 1 (query_forecasts with blocks of 1 patch) and no gradient. Thus only the encoder
+    gets the gradient of r. The padding: that of L_align, pad and no forecast."""
+    with torch.no_grad():
+        f, no_forecast = query_forecasts(model, h, zero_pad, first, series, horizon_1=True)
+    return h[:, 1:] - f[:, :-1], (pad | no_forecast)[:, :-1]
 
 
 def horizon_terms(forecasts, h, teacher, pad, args):
@@ -535,7 +565,7 @@ def rows_of(pad):
     return pad.transpose(1, 2).reshape(-1, pad.shape[1])
 
 
-def query_forecasts(model, h, zero_pad, first=None, series=None):
+def query_forecasts(model, h, zero_pad, first=None, series=None, horizon_1=False):
     """(f, no_forecast): the query tokens in the layout of the forecast f of our forecaster. One pass
     of random forecast blocks (TimestralBackbone.tiled_queries) gives a query token to each patch
     after the first real patch. It forecasts the latent of its patch from the patches before its
@@ -544,9 +574,11 @@ def query_forecasts(model, h, zero_pad, first=None, series=None):
     the patches t with no query token at patch t + 1. ``first``: a HostCopy of M.first_patches
     (tiled_queries). ``series`` (--covariates, C = 1): the M.Series of the rows. Each
     patch of a past covariate row has no forecast: the released rule, the score reads no forecast
-    of a covariate."""
+    of a covariate. ``horizon_1``: blocks of 1 patch (model.tiled_queries), thus f at patch t forecasts the latent
+    of patch t + 1 from all the patches up to t."""
     B, T, C, H = h.shape
-    q, _, active = model.tiled_queries(h.transpose(1, 2).reshape(B * C, T, H), rows_of(zero_pad), first, series)
+    q, _, active = model.tiled_queries(h.transpose(1, 2).reshape(B * C, T, H), rows_of(zero_pad), first, series,
+                                       horizon_1)
     f = torch.cat([q[:, 1:], q.new_zeros(B * C, 1, H)], dim=1)
     no_forecast = torch.cat([~active[:, 1:], active.new_ones(B * C, 1)], dim=1)
     if series is not None:
