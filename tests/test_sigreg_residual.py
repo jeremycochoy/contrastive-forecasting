@@ -1,7 +1,7 @@
-"""SIGReg on the forecast residual (#528 run 3, train.py --sigreg-residual). r = h_{t+1} - f_t, with f_t the forecast of
-h_{t+1} at the horizon 1: one more pass of the query tokens with blocks of 1 patch (model.tiled_queries horizon_1), with
-no gradient. The term is loss.sigreg_batch of r with the target N(0, c/K) of --residual-variance. The tests run the torch
-code on the CPU."""
+"""SIGReg on the forecast residual (#528 runs 3 and 3b, train.py --sigreg-residual). r = sphere(h_{t+1}) - f_t, with
+f_t the forecast of h_{t+1} at the horizon 1: one more pass of the query tokens with blocks of 1 patch
+(model.tiled_queries horizon_1), with no gradient. The term is loss.sigreg_batch of r with the target N(0, c/K) of
+--residual-variance. The tests run the torch code on the CPU."""
 import inspect
 import sys
 from pathlib import Path
@@ -41,11 +41,11 @@ def test_the_blocks_of_a_series_with_no_k_are_the_blocks_of_1_patch_with_no_rand
     assert torch.equal(anchor, reference[0]) and torch.equal(active, reference[1])
 
 
-def latents(seed=0, scale=1.0):
-    """(z [B, T, C, K] in float64 from N(0, scale^2) at each coordinate, pad): patch 0 has no real latent."""
+def latents(seed=0, scale=1.0, rows=64):
+    """(z [rows, T, C, K] in float64 from N(0, scale^2) at each coordinate, pad): patch 0 has no real latent."""
     g = torch.Generator().manual_seed(seed)
-    z = scale * torch.randn(64, 6, 1, 16, generator=g, dtype=torch.float64)
-    pad = torch.zeros(64, 6, 1, dtype=torch.bool)
+    z = scale * torch.randn(rows, 6, 1, 16, generator=g, dtype=torch.float64)
+    pad = torch.zeros(rows, 6, 1, dtype=torch.bool)
     pad[:, 0] = True
     return z, pad
 
@@ -61,11 +61,16 @@ def test_the_target_variance_scales_the_statistic():
 
 
 def test_a_sample_of_the_target_is_nearer_to_the_target_than_to_other_variances():
-    c = 0.73
-    z, pad = latents(scale=c ** 0.5)
-    a = L.projections(z, 64)
+    """512 latents at each patch from N(0, c), against the targets c, c / 2 and 2 c. The projections come from a
+    generator of their own: the test draws no number of the global generator."""
+    c = 0.72
+    z, pad = latents(scale=c ** 0.5, rows=512)
+    with torch.random.fork_rng():
+        torch.manual_seed(0)
+        a = L.projections(z, 64)
     matched = L.sigreg_batch(z, pad, a=a, variance=c)
-    assert matched < L.sigreg_batch(z, pad, a=a, variance=0.5 * c) and matched < L.sigreg_batch(z, pad, a=a)
+    others = [L.sigreg_batch(z, pad, a=a, variance=v) for v in (0.5 * c, 2 * c)]
+    assert all(matched < other for other in others)
 
 
 def tiny(flags, seed=0):
