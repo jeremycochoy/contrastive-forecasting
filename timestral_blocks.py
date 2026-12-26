@@ -82,8 +82,8 @@ class Attention(nn.Module):
     with no RoPE. With no variate mask, each channel of our rows is a series of its own (to_rows of
     timestral-reproduction), thus a variate attention reads its own row: its output is the gated value of the token.
     With a variate mask (--covariates, ``variate_mask``), it reads the rows of the mask. ``qk_norm``: our RMSNorm of
-    Q and K on each head. With the Intervals of the mask, the time attention runs kernels.attention, else
-    scaled_dot_product_attention."""
+    Q and K on each head. With the Intervals of the mask, the time attention runs kernels.attention, with its
+    dropout of the weights, else scaled_dot_product_attention."""
 
     def __init__(self, width, heads, is_time=True, qk_norm=False):
         super().__init__()
@@ -115,9 +115,7 @@ class Attention(nn.Module):
                 q, k = self.q_norm(q).to(v.dtype), self.k_norm(k).to(v.dtype)
             q, k = rotate(q, cos[skip:], sin[skip:]), rotate(k, cos, sin)
             if isinstance(mask, Intervals):
-                if dropout:
-                    raise ValueError("kernels.attention has no dropout: give the mask, not its Intervals")
-                out = kernels.attention(q, k, v, *mask, scale)
+                out = kernels.attention(q, k, v, *mask, scale, dropout)
             else:
                 out = F.scaled_dot_product_attention(q.transpose(1, 2), k.transpose(1, 2), v.transpose(1, 2),
                                                      attn_mask=mask[:, None, skip:], dropout_p=dropout, scale=scale)

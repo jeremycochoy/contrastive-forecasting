@@ -16,7 +16,7 @@ cp -p "$W"/*.sh "$W"/*.py "$W"/rows_az.tsv "$W"/tonk_bookings.txt "$W"/RUNNER_NO
 cp -p "$W"/box/*.sh "$R/$P/scripts/box_az/box/"
 cd "$R"
 paths=("$P/scripts/box_az")
-for r in $(all_rows); do n=$(run_of "$r"); [ -e "$P/results/$n" ] && paths+=("$P/results/$n"); done
+for r in $(all_rows) $(extra_ids); do n=$(run_of "$r"); [ -e "$P/results/$n" ] && paths+=("$P/results/$n"); done   # 00:4x UTC: also the extra runs ([BN], SC64, SC128b)
 [ -e "$P/results/boxes_2026-12-22/box_record_cf-513az.txt" ] && paths+=("$P/results/boxes_2026-12-22/box_record_cf-513az.txt")
 [ -e "$P/results/boxes_2026-12-22/logs_cf-513az" ] && paths+=("$P/results/boxes_2026-12-22/logs_cf-513az")
 if grep -rlE 'hf_[A-Za-z0-9]{20,}' "${paths[@]}"; then echo "A TOKEN IN THE FILES: no commit"; exit 2; fi

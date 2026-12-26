@@ -1,0 +1,57 @@
+The resume of [L9-Fixed] = timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k (cf#513, PR #527) on cf-513bm, 2026-12-25
+
+The order (the orchestrator, about 03:38 UTC): set up cf-513bm as cf-513bk (code 756450d0, token 2, the GIFT-Eval data of the
+  scores, the GPU tests); keep the trainer on cf-513bk until its 35k save, stop it right after that save (by PID), copy the 35k pair
+  to cf-513bm (md5 checked) and resume it there on GPU 0 with the same FLAGS and --resume of that save. The reason: from about 03:05
+  UTC the Hub route of cf-513bk fell to 26.5 MB/s (its Hub gate, 03:29; 57.3 MB/s at 22:54), and the trainer ran 0.90 steps/s with a
+  data wait of about 62 % (03:15-03:25 UTC, GPU 0 use 37.9 %), with no head on the box.
+The first part (start_record.txt): cf-513bk GPU 0, from step 0 to the 35k save, 23:11 to 04:08 UTC. The Hub reads of the trainer:
+  0 lines with 429, 0 replaced chunks ('a chunk failed, retry').
+The steps (UTC, logs/resume_bm.log of the runner):
+  04:13:30 the stop on cf-513bk: 2026-12-25T04:08:55Z stop_at: 
+           timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_35k.pth and its optimizer file load 
+           (step 35000): stop file written, SIGTERM to the trainer 18343; 2026-12-25T04:08:56Z supervise: the t
+  04:15:53 2. the 35k pair is in S3 (the record of the puller)
+  04:16:05 3. the run folder on cf-513bm: md5 match dbc4a2432e6b97415399921c308f1f0b
+  04:16:30 4. seed: 2026-12-25T04:16:30Z 
+           timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k: 
+           timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_35k: the pair on the box, 
+  04:16:38 md5 of timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_35k.pth: cf-513bk 
+           a7f8043a9449fe6b3fb0f62a795f1e55 = cf-513bm a7f8043a9449fe6b3fb0f62a795f1e55
+  04:16:46 md5 of timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_35k_optimizer.pth: 
+           cf-513bk 207d6cfc81cb53d922fad3bf76c9447b = cf-513bm 207d6cfc81cb53d922fad3bf76c9447b
+  04:16:46 5. GPU TESTS 756450d0 on cf-513bm GPU 1: tests/test_kernels.py: 137 passed;tests/test_timestral_blocks.py: 31 
+           passed;tests/test_mup.py: 22 passed;tests/test_speed.py: 17 passed;tests/test_gpu_generator.py: 3 passed (pytest exit codes: 
+           test_kernels.py: rc 0;test_timestral_blocks.py: rc 0;t
+  04:16:54 6. check_resume_av.py PASS: check_resume and check_resume_mup: the save is accepted (muP arguments in the save: {'base_width': 
+           256, 'base_layers': 6, 'init_input': 1.0, 'init_output': 1.0, 'rule': 'mup'}; the command: mup True, base_width 256, base_layers 6, 
+           init_input 1.0, init_output 1.
+  04:17:06 7. started on cf-513bm: supervise.sh, stop_at.sh and oom_guard.sh: 13062 13064 13066
+  04:18:21 the trainer PID 13121: CUDA_VISIBLE_DEVICES=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True 1; the CSV of the resume: 
+           timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_r2_losses.csv
+The resume check (check_resume_av.py on the CPU of cf-513bm, the code 756450d0, the FLAGS + --resume of the 35k save):
+  save checkpoints/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_35k.pth: step 35000, real rows 1855000, synthetic rows 210000, init_from None
+    schedule: the save linear, the command linear
+    steps: the save 130000, the command 130000
+    lr: the save 0.001, the command 0.001
+    warmup: the save 10000, the command 10000
+  check_resume and check_resume_mup: the save is accepted (muP arguments in the save: {'base_width': 256, 'base_layers': 6, 'init_input': 1.0, 'init_output': 1.0, 'rule': 'mup'}; the command: mup True, base_width 256, base_layers 6, init_input 1.0, init_output
+  the model of the command loads the weights of the save (strict, 25,622,603 parameters), and its AdamW loads the optimizer state (169 states)
+  the attention scale of the model of the command: 27 of 27 layers at the muP scale none (head size = the base head size); the muP record of the model: {'base_width': 256, 'base_layers': 6, 'init_input': 1.0, 'init_output': 1.0, 'rule': 'mup'}
+  the new stream position (seed_position): 1,855,000 real windows read before; data root None
+  PASS
+The first lines of train.log on cf-513bm:
+  2026-12-25T04:17:01Z run.sh: python3 /workspace/cf513/code_756450d0/train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma
+  timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_r2: 16,980,299 parameters, 130000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32
+  first batch: 48 target rows, 5 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+  2026-12-25T04:17:01Z run.sh: python3 /workspace/cf513/code_756450d0/train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma
+  resumed /workspace/cf513/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k/checkpoints/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emar
+The first steps of the resume (train_sampler.sh, first_steps.py. The data wait: 100 % minus the mean GPU use from step ~100 to 600):
+  rate near step 300: 2.269 steps/s, 441 ms a step (steps 259 to 318 of the CSV, 26 s)
+  rate from step 117 to step 600: 2.236 steps/s
+  GPU use from step 117 to step 600: mean 98.3 %, 213 of 216 samples at 90 % or more, lowest 88 %
+  CPU use of the trainer process from step 117 to step 600: mean 111 % of one CPU
+  peak GPU memory to step 318: 31654 of 32607 MiB; to step 718: 31654 MiB
+  data wait from the GPU use: about 2 % of the step time (100 % minus the mean GPU use 98.3 %)
+The files of the resume: <run>_r2_*. A resume starts a new stream position (train.seed_position): the chunk order changes from 35k,
+  the data mix and the flags stay.

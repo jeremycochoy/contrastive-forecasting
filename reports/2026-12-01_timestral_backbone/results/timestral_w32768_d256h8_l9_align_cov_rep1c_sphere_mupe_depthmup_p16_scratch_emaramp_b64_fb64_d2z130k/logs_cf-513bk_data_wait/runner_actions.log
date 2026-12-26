@@ -1,0 +1,12 @@
+2026-12-24T22:55:08Z runner: setup_bk.sh started (gcc, GIFT-Eval seed, setup_base_box.sh, check folder, token check)
+2026-12-24T22:59:07Z runner: gpu_tests_bk.sh 756450d0 1 started (GPU 1)
+2026-12-24T23:00:33Z runner: check_step1_bk.sh started (GPU 0)
+2026-12-24T23:07:00Z runner: check_step1_bk.py fixed (the parameter order of the optimizer file); part 3 run again by hand: PASS; the .pth of the check folder deleted
+2026-12-24T23:10:28Z runner: GO; go_bk.sh (start_bk.sh, then watch_bk.sh, end_copy_bk130.sh, stops_gpu1_bk.sh) and stop_watch_bk.sh started
+2026-12-24T23:21:33Z runner: start_bk.sh aborted at 23:19:37 on one failed SSH call (kill -0); the trainer PID 18343 runs (step 1,000 at 23:20). go_bk.sh ended with it. Started by hand: start_rest_bk.sh (first steps, TRAINER START, the 1k check, the muP record), watch_bk.sh, end_copy_bk130.sh, stops_gpu1_bk.sh on the box
+2026-12-25T00:52:07Z runner: the order of the orchestrator (about 00:50 UTC): the 10k head on cf-513bk stopped by PID (loop 20809, subshell 27339, head 27341, sampler 27337, nvidia-smi 27340); it had no step after 22 min; its files in logs/stopped_10k_head_bk/ on the box. The heads move to cf-513bl.
+2026-12-25T00:53:45Z runner: cf-513bl: first_steps_bl.sh done, setup_bl.sh started
+2026-12-25T00:58:37Z runner: cf-513bl: run folder (box_train_bl/<run>), heads_bl.sh started (waits for its GPU tests); relay_bl.sh started on elisa (STOPS 10 20 40); cf-513bk GPU 1: scores_gpu1_bk.sh started (scores only)
+2026-12-25T00:59:31Z runner: cf-513bl: test_kernels.py failed at collection (no gift_eval module: setup_bl.sh skipped it); gift-eval source installed; GPU tests started again (try 1 log kept as gpu_tests_756450d0_cf-513bl_try1.log); heads_bl.sh and relay_bl.sh ended on HEAD HOLD: to start again after the tests
+2026-12-25T00:59:48Z runner: cf-513bl: test_kernels.py failed at collection (no gift_eval module: setup_bl.sh skipped it); gift-eval source installed; GPU tests started again (try 1 log kept as gpu_tests_756450d0_cf-513bl_try1.log); heads_bl.sh and relay_bl.sh ended on HEAD HOLD: to start again after the tests
+2026-12-25T01:00:25Z runner: cf-513bl: /tmp/pytest-of-root/pytest-0,1,2 of the first test run deleted (4.8 GB of test_mup.py): 368 MB free before

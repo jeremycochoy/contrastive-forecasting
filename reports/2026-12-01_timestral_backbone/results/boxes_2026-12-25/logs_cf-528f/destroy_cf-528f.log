@@ -1,0 +1,7 @@
+2026-12-25T21:42:59Z
+cf-528f: the last scores of lrep (9) and mup (12) on elisa (results_box/); PULL END lrep 110 files, mup 142 files: 0 mismatch; audit_s3: 12 and 16 files, 0 problem; box logs 20 files, 0 mismatch
+Destroyed instance 67978581
+  Label:  cf-528f
+  GPU:    4× RTX 5090
+  Uptime: 2h 45m
+  Spent:  $11.65

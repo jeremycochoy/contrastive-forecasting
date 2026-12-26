@@ -1,0 +1,4 @@
+2026-12-25T03:39:54Z box: NVIDIA GeForce RTX 5090, 32607 MiB, 595.112.07;NVIDIA GeForce RTX 5090, 32607 MiB, 595.112.07;cpu.max 3071999 100000;nproc 32;187 GB RAM;disk 60G total, 60G free;torch 2.9.1+cu130 True;gcc none;2 MiB, 0 %;2 MiB, 0 %
+2026-12-25T03:40:02Z cf-513bm (instance 67859902): the Hub token is in /root/.cf513_hf_token (mode/owner: 600 root): same as /home/jupyter/contrastive-forecasting/experiments/hf_token.txt: yes
+2026-12-25T03:40:16Z hub rate (token): 16 parallel range reads of up to 64 MB: 896 MB of 896 MB in 7.3 s; network interfaces 123.5 MB/s (gate 100)
+2026-12-25T03:40:16Z hub rate: PASS

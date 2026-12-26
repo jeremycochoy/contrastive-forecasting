@@ -1,0 +1,16 @@
+The pause of [L9] = timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k (cf#513) on cf-513bd, 2026-12-23
+
+The order (the orchestrator, 07:55 UTC, money: the paper first): the trainer runs to its 80k save, then stops right after it. The run
+  resumes later from that save, on a new box, when the money is there.
+The stop: stop_at.sh with STOP_K=80 (logs_box/stop_at_80k.log) loaded the 80k pair at 11:40:37 UTC, wrote the file stop and sent
+  SIGTERM (supervise.sh: the trainer ended with code 143, then "stop file, end"). The last row of the losses: step 80,000, loss 46.50.
+The parts: steps 1 to 5,000 with the agent token (timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k_losses.csv), steps 5,001 to 80,000 with the second token
+  (timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k_r2_losses.csv, resume_record.txt). The median rate of the log lines of train.log:  steps/s. From 05:59 to 06:22 UTC
+  the 40k head ran beside the trainer (the trainer at 1.34 steps/s), then it stopped (the box record of cf-513bd).
+S3 (s3_complete_check.txt: COMPLETE): the 18 backbones of the saves to 80k, the optimizer files of 10k, 20k, 40k and 80k, and 6 log
+  files under <run>/logs/. The 10k optimizer file: the first puller of the box (the defaults of pull_box_v2.sh, keep-optimizer 100)
+  deleted it after its copy, and its record line stayed. The runner copied it again at 11:5x UTC from the box (ETag = md5 608906d1).
+The heads: 10k on cf-513ax (stop_10k.md). 20k: no head (cf-513ax released its claim). 40k: stopped at step about 800 beside the
+  trainer (no result). 80k and 130k: none yet.
+To resume: the pair timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k_r2_80k.pth and timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k_r2_80k_optimizer.pth from S3, code df669ea0, the FLAGS of run.env
+  (box_train/<run>/run.env, D2Z to 130k), supervise.sh with --resume of that save. The heads of 20k, 40k, 80k and 130k are open.

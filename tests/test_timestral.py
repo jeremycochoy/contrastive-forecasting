@@ -40,6 +40,7 @@ CASES = {"default": [], "query tokens": ["--query-tokens"], "contrastive": ["--l
          "time scale": ["--time-scale-embedding", "learned"],
          "no sphere": ["--latent-sphere", "false", "--query-tokens"], "our layer": OUR_LAYER,
          "dropkey": ["--dropkey", "0.7"], "mup": ["--mup", "true", "--query-tokens"],
+         "completep": ["--completep", "true", "--query-tokens"],
          "patch 32": ["--patch", "32"], "patch 32 query tokens": ["--patch", "32", "--query-tokens"]}
 HORIZON = 160   # 10 patches: 2 passes of query tokens (8 + 2), and more latents than the window of 64 holds
 

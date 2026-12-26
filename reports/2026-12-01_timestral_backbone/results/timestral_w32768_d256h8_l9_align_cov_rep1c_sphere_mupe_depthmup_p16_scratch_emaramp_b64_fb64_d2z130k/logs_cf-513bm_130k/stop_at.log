@@ -1,0 +1,4 @@
+2026-12-25T04:17:00Z stop_at: waiting for the 130k save of timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k
+2026-12-25T16:47:04Z stop_at: timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_r2_130k.pth and its optimizer file load (step 130000): stop file written, SIGTERM to the trainer 13121
+stop_at.sh: line 24: kill: (13121) - No such process
+2026-12-25T16:47:34Z stop_at: end

@@ -1,0 +1,32 @@
+== /home/jupyter/cf_runs/cf-513/box_train/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k: follow_heads.sh head_lookahead.py run.env run.sh score.env score_one.sh stop_at.sh stop_next_save.sh supervise.sh train_lookahead.py
+== run.env against the run.env of box_files_cf-513bc of [L9] (no comment lines):
+1,2c1,2
+< RUN=timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k
+< FLAGS="--arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 130000 --lr 1e-3 --warmup 10000 --schedule linear --width 256 --heads 8 --patch 16 --forecast-block 64 --late-queries off --latent-sphere true --encoder-layers 9 --forecaster-layers 9 --mup true --mup-base-width 256 --mup-base-layers 6 --mup-init-input 1 --mup-init-output 1 --run-name timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k"
+---
+> RUN=timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k
+> FLAGS="--arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 130000 --lr 1e-3 --warmup 10000 --schedule linear --width 256 --heads 8 --patch 16 --forecast-block 64 --late-queries off --latent-sphere true --encoder-layers 9 --forecaster-layers 9 --mup true --mup-base-width 256 --mup-base-layers 6 --mup-init-input 1 --mup-init-output 1 --run-name timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k"
+4c4
+< CODE=/workspace/cf513/code_df669ea0
+---
+> CODE=/workspace/cf513/code_756450d0
+9c9
+< STOPS="${STOPS:-10 20 40 80 130}"
+---
+> STOPS="${STOPS:-10 20 40}"
+13,16c13,16
+< MAX_HEADS=4
+< HEAD_FLAGS="--covariates --data-root /workspace/gift --schedule linear --steps 15000"
+< HEAD_LOOKAHEAD=
+< HEAD_CODE=/workspace/cf513/code_df669ea0
+---
+> MAX_HEADS=1
+> HEAD_FLAGS="--covariates --schedule linear --steps 15000"
+> HEAD_LOOKAHEAD=4
+> HEAD_CODE=/workspace/cf513/code_756450d0
+== score.env against that of box_files_cf-513bg (no comment lines):
+1c1
+< SCORE_CODE=/workspace/cf513/code_df669ea0
+---
+> SCORE_CODE=/workspace/cf513/code_756450d0
+== make_run_bk: end

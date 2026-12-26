@@ -1,0 +1,3 @@
+2026-12-22T12:56:46Z supervise: start 1 of 20: resume from /workspace/cf513/timestral_w32768_d256h8_tau25_cw20_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/checkpoints/timestral_w32768_d256h8_tau25_cw20_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_5k.pth (step 5000)
+2026-12-22T23:12:48Z supervise: the trainer ended with code 0
+2026-12-22T23:13:48Z supervise: stop file, end

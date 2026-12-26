@@ -1,0 +1,36 @@
+#!/bin/bash
+# cf#513, 2026-12-22 (run_ablation_brief.md, "Records and messages"): the records of each stop that cf-513ax scores, one after the other
+# (one git worktree). Each 60 s it reads logs/events.log; for each line "STOP COMPLETE <run> <k>k" that logs/recorded.txt does not hold,
+# it runs stop_commit_ax.sh <row or id> <k> f2c21236 (stop_<k>k.md against the reference, scores.csv, eval, logs; commit; rebase; lint;
+# push) and writes the event "RECORDED <id> <k>k: <commit>: <3 scores>" or "RECORD FAILED <id> <k>k". A stop of a low-priority run
+# (SC64, SC128b: the owner cf-513aw compares them with other references) gets the event "RECORD MANUAL" (the runner writes it). The
+# runner sends the lines to the orchestrator and to the owner of the run, and the PR comment. The file STOP_RECORD_LOOP ends it.
+#   setsid -f nohup bash record_loop_ax.sh >> logs/record_loop_ax.log 2>&1 < /dev/null
+set -uo pipefail
+CF=/home/jupyter/cf_runs/cf-513; W=$CF/runner/box_ax; L=$W/logs; SHA=f2c21236
+source "$W/lib_ax.sh"
+log() { echo "$(date -u +%FT%TZ) record_loop: $*"; }
+ev() { echo "$(date -u +%FT%TZ) $*" >> "$L/events.log"; log "EVENT $*"; }
+touch "$L/recorded.txt"
+log "start"
+while [ ! -e "$W/STOP_RECORD_LOOP" ]; do
+  while read -r run k; do
+    key="$run $k"
+    grep -q -x -F "$key" "$L/recorded.txt" && continue
+    id=$(row_of "$run") || { log "no row or id for $run"; echo "$key" >> "$L/recorded.txt"; continue; }
+    if [ "$(prio_of "$id")" = low ]; then
+      ev "RECORD MANUAL $id ${k}k: a low-priority run (the stop table of its owner cf-513aw)"; echo "$key" >> "$L/recorded.txt"; continue
+    fi
+    out=$(timeout 900 bash "$W/stop_commit_ax.sh" "$id" "${k%k}" "$SHA" 2>&1); rc=$?
+    echo "$out" > "$L/stop_commit_${id}_${k}.log"
+    if [ "$rc" = 0 ] && grep -q "^SCORES " <<< "$out"; then
+      commit=$(grep -E '^[0-9a-f]{8} ' <<< "$out" | tail -n 1 | cut -c1-8)
+      ev "RECORDED $id ${k}: commit ${commit:-?}: $(grep '^SCORES ' <<< "$out" | sed 's/^SCORES [^:]*: //')"
+    else
+      ev "RECORD FAILED $id ${k}: exit code $rc ($(tail -n 2 <<< "$out" | paste -sd'|' | cut -c1-200))"
+    fi
+    echo "$key" >> "$L/recorded.txt"
+  done < <(sed -nE 's/^[^ ]+ STOP COMPLETE ([^ ]+) ([0-9]+k) .*/\1 \2/p' "$L/events.log")
+  sleep 60
+done
+log "end (STOP_RECORD_LOOP)"

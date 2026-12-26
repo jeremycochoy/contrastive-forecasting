@@ -1,7 +1,7 @@
 {
  "report": {
   "file": "timestral_backbone.md",
-  "standard": "rnd PR #959: the report has at most 50 words, the title, the headings and the captions included",
+  "standard": "rnd PR #959 gives the 50-word rule. The user's order of 2026-12-26 19:14:54 UTC (a report structured by the hypothesis of each stage) overrides the 50-word limit. The other rules of reports/REPORT_STANDARD.md stay in force.",
   "issue": "contrastive-forecasting#513"
  },
  "about": {
@@ -56,7 +56,7 @@
    "- The released Timestral-5M: d_model 192, 3 heads of 64, 8 blocks, patch 32 (`timestral-reproduction-1/released_5m/config.json`).",
    "- The parametrization: all our runs use the standard parametrization, with no muP. `--arch timestral` sets `mup` to false (`train.py` line 47), the muP multipliers apply only with `--mup true` (`train.py` line 764), and no run command has `--mup` (the setup commands of `protocol`, the `FLAGS` of the run.env files). The Timestral run moirai_cov8h_d2z has no `--mup-*` flag on its command (`timestral-reproduction-25/box_mc8hd2z8k/chain_moirai_cov8h_d2z.sh`), and the trainer of `timestral-reproduction-25` uses the standard parametrization (the Model entry of `timestral-reproduction-25/journey_fae34dd.json`)."
   ],
-  "noise_thresholds": "The noise threshold of a metric is the largest absolute score difference between 2 seeds of one backbone training (width 320) at the same stop, over the stops 50k to 166k: 0.0186 GM-MASE and 0.0105 GM-CRPS (`reports/2026-11-28_reconstruction_head/results/step4_noise.csv`, rows `new head`).",
+  "noise_thresholds": "The noise threshold of a metric is the largest absolute score difference between 2 seeds of one backbone training (width 320) at the same stop, over the stops 50k to 166k: 0.0186 GM-MASE and 0.0105 GM-CRPS (`reports/2026-11-28_reconstruction_head/results/step4_noise.csv`, rows `new head`). The noise of each term, with the same rule: short 0.0099/0.0026, medium 0.0257/0.0210, long 0.0420/0.0324. The noise of an interaction (a difference of 2 gaps): sqrt(2) x 0.0105 GM-CRPS.",
   "divergence": [
    "The divergence test compares the run with its own best stop.",
    "The stop rule: a divergence is a full-context GM-MASE more than 0.0186 (the noise threshold) above the best earlier stop, from 50k on."
@@ -67,7 +67,7 @@
   }
  },
  "limits": [
-  "Our width-192 runs and the Timestral run moirai_cov8h_d2z differ in more than the loss. The table gives the 13 differences that an audit of the code found on 2026-12-16 (`results/timestral_differences_2026-12-16.md`, the released timestral package a534bdb, timestral-reproduction ee2a329). Each comparison of our runs with a Timestral run has these differences, except row 4 for the 2 conv3 runs (`terms.definitions`).\n\nRows 10 and 11 add a decode difference to each comparison of a score with our decode and a score of a Timestral run. On the 80k save of the EMA-ramp run with no L_rep (context 8,192), our decode gives a GM-MASE / GM-CRPS of 0.8323 / 0.5687. The Timestral decode gives 0.8132 / 0.5550 (lines 10 and 12 of `results/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/scores.csv`). It uses the Timestral column of rows 10 and 11, except the advancing frame. The Timestral decode minus our decode, −0.0191 / −0.0137, is beyond both noise thresholds. The Timestral decode minus our decode is −0.0082 to −0.0218 GM-MASE and −0.0087 to −0.0448 GM-CRPS on the 5 stops of the 2 EMA-ramp runs, at the contexts 8,192 and 1,024 (the rows `b4`, `b4_c1024`, `ts` and `ts_c1024` of their `scores.csv`, the last table of `emaramp_w8192`).\n\nThe 3 patch-32 runs (code c74fa6a4, `score.py` 8090b8a0) have no difference in rows 1, 6, 7 and 11. The 8 + 8-layer window-8,192 run at patch 16 and the 8 + 8-layer window-32,768 run (the same code) have no difference in rows 6, 7 and 11. Row 10 stays different only in the advancing frame for 9 runs (the 3 patch-32 runs, the 2 runs with 8 + 8 layers at patch 16, the window-32,768 runs at width 256 and at patch 16, the width-256 run with forecast blocks of up to 1,024 values and the patch-32 run with forecast blocks of up to 1,024 values). The 8 + 8-layer run at patch 32 also has no difference in row 2.\n\nThe window-32,768 run at width 256 (code e2c14843) has the differences of the window-32,768 run with no L_rep. It also has width 256 with 8 heads of 32 (Timestral: width 192, 8 heads of 24). The patch-32 run with forecast blocks of up to 1,024 values (the same code) has these differences, except row 2. The window-32,768 run at patch 16 (code 8090b8a0) has no difference in rows 6, 7 and 11. In row 2, the 3 window-32,768 runs at patch 32 with no `--forecast-block` have forecast blocks of 1 to 128 patches of 32 (`train.py` line 237 at c74fa6a4, line 238 at e2c14843). The window-32,768 run at patch 16 has forecast blocks of 1 to 256 patches of 16 (`train.py` line 238 at 8090b8a0). The width-256 run with forecast blocks of up to 1,024 values and the 8 + 8-layer window-32,768 run have forecast blocks of 1 to 64 patches of 16 (`--forecast-block 64`). The patch-32 run with forecast blocks of up to 1,024 values has forecast blocks of 1 to 32 patches of 32 (`--forecast-block 32`). The Timestral runs moirai_cov8h_d2z_32k and moirai_cov8h_d2z_32k_conv3 have forecast blocks of 1 to 32 patches of 32 (`block_size` 32 in `results/timestral_moirai_cov8h_d2z_32k_config.json` and `results/timestral_moirai_cov8h_d2z_32k_conv3_config.json`).\n\nWith the Timestral decode, the 2 EMA-ramp runs (code 3c5e53e4) also have no difference in row 11, and row 10 stays different only in the advancing frame. They keep the differences of rows 6 and 7.\n\nThe 3 runs with 8 + 8 layers (the 2 window-8,192 runs at patch 32 and at patch 16, and the 8 + 8-layer window-32,768 run) have 8 encoder and 8 forecaster layers (row 3). The EMA-fixed width-192 run, its phase 2 and the 2 EMA-ramp runs have 6,495,819 parameters, and moirai_cov8h_d2z has 5,208,960 parameters (`results/timestral_moirai_cov8h_d2z_model.txt`). The 3 patch-32 runs have 6,526,539 (6 + 6 layers) and 8,631,819 (8 + 8 layers) parameters (`results/<run>/start_record.txt`, the first lines of train.log). The 2 runs with 8 + 8 layers at patch 16 have 8,601,099 (the same files). The window-32,768 run at patch 16 has 6,495,819 parameters, and the window-32,768 run at width 256 has 11,572,299 (the same files).\n\nThe scores of our runs at width 192 and 256 use a D2Z 15k head on the latents. The noise thresholds come from 2 seeds of a width-320 backbone. No run at width 192 or 256 and no Timestral run has a second seed.\n\n| # | Difference | Timestral | Ours (code 3c5e53e4) |\n|---|---|---|---|\n| 1 | Patch | 32 values (256 patches in 8,192) | 16 values (512 patches) |\n| 2 | Forecast blocks | 1 to 32 patches of 32 | 1 to 64 patches of 16 |\n| 3 | Layers | one stack of 8 layers · variate attention in layers 4 and 8 | 6 + 6 (encoder + forecaster) · variate attention in layers 4, 8 and 12 |\n| 4 | Convolution before the time attention | none in moirai_cov8h_d2z and moirai_cov8h_d2z_32k, kernel 3 in their 2 conv3 runs | depthwise causal, kernel 3, all layers |\n| 5 | Random sign flip of each row, each step | none | yes |\n| 6 | Forward-filled missing values | not observed: out of the statistics, the input and the loss | used as real values |\n| 7 | Leading zeros | a finite 0 is a value | every leading 0 is padding |\n| 8 | Query tokens of a row that starts late | active and scored | turned off |\n| 9 | Precision, RoPE origin | bf16 autocast · RoPE from the first observed patch | mixed · RoPE from patch 0 |\n| 10 | Score: mirror average (the mean of the forecast of the context and the negated forecast of the negated context), clamp at 0, quantile cap, advancing frame (each forecast patch after the first gets its own location and scale) | yes | none |\n| 11 | Score: context per pass | 8,192 values | at most 448 latents (7,168 values) |\n| 12 | Head | 1 residual block (792,576 parameters), trained with the backbone | 7 blocks + 1 (4,196,320 parameters), trained after the backbone, on real rows |\n| 13 | 2 stacks, latent loss, EMA teacher | none | yes |",
+  "Our width-192 runs and the Timestral run moirai_cov8h_d2z differ in more than the loss. The table gives the 13 differences that an audit of the code found on 2026-12-16 (`results/timestral_differences_2026-12-16.md`, the released timestral package a534bdb, timestral-reproduction ee2a329). Each comparison of our runs with a Timestral run has these differences, except row 4 for the 2 conv3 runs (`terms.definitions`).\n\nRows 10 and 11 add a decode difference to each comparison of a score with our decode and a score of a Timestral run. On the 80k save of the EMA-ramp run with no L_rep (context 8,192), our decode gives a GM-MASE / GM-CRPS of 0.8323 / 0.5687. The Timestral decode gives 0.8132 / 0.5550 (lines 10 and 12 of `results/timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k/scores.csv`). It uses the Timestral column of rows 10 and 11, except the advancing frame. The Timestral decode minus our decode, −0.0191 / −0.0137, is beyond both noise thresholds. The Timestral decode minus our decode is −0.0082 to −0.0218 GM-MASE and −0.0087 to −0.0448 GM-CRPS on the 5 stops of the 2 EMA-ramp runs, at the contexts 8,192 and 1,024 (the rows `b4`, `b4_c1024`, `ts` and `ts_c1024` of their `scores.csv`, the last table of `emaramp_w8192`).\n\nThe 3 patch-32 runs (code c74fa6a4, `score.py` 8090b8a0) have no difference in rows 1, 6, 7 and 11. The 8 + 8-layer window-8,192 run at patch 16 and the 8 + 8-layer window-32,768 run (the same code) have no difference in rows 6, 7 and 11. Row 10 stays different only in the advancing frame for 9 runs (the 3 patch-32 runs, the 2 runs with 8 + 8 layers at patch 16, the window-32,768 runs at width 256 and at patch 16, the width-256 run with forecast blocks of up to 1,024 values and the patch-32 run with forecast blocks of up to 1,024 values). The 8 + 8-layer run at patch 32 also has no difference in row 2.\n\nThe window-32,768 run at width 256 (code e2c14843) has the differences of the window-32,768 run with no L_rep. It also has width 256 with 8 heads of 32 (Timestral: width 192, 8 heads of 24). The patch-32 run with forecast blocks of up to 1,024 values (the same code) has these differences, except row 2. The window-32,768 run at patch 16 (code 8090b8a0) has no difference in rows 6, 7 and 11. In row 2, the 3 window-32,768 runs at patch 32 with no `--forecast-block` have forecast blocks of 1 to 128 patches of 32 (`train.py` line 237 at c74fa6a4, line 238 at e2c14843). The window-32,768 run at patch 16 has forecast blocks of 1 to 256 patches of 16 (`train.py` line 238 at 8090b8a0). The width-256 run with forecast blocks of up to 1,024 values and the 8 + 8-layer window-32,768 run have forecast blocks of 1 to 64 patches of 16 (`--forecast-block 64`). The patch-32 run with forecast blocks of up to 1,024 values has forecast blocks of 1 to 32 patches of 32 (`--forecast-block 32`). The Timestral runs moirai_cov8h_d2z_32k and moirai_cov8h_d2z_32k_conv3 have forecast blocks of 1 to 32 patches of 32 (`block_size` 32 in `results/timestral_moirai_cov8h_d2z_32k_config.json` and `results/timestral_moirai_cov8h_d2z_32k_conv3_config.json`).\n\nWith the Timestral decode, the 2 EMA-ramp runs (code 3c5e53e4) also have no difference in row 11, and row 10 stays different only in the advancing frame. They keep the differences of rows 6 and 7.\n\nThe 3 runs with 8 + 8 layers (the 2 window-8,192 runs at patch 32 and at patch 16, and the 8 + 8-layer window-32,768 run) have 8 encoder and 8 forecaster layers (row 3). The EMA-fixed width-192 run, its phase 2 and the 2 EMA-ramp runs have 6,495,819 parameters, and moirai_cov8h_d2z has 5,208,960 parameters (`results/timestral_moirai_cov8h_d2z_model.txt`). The 3 patch-32 runs have 6,526,539 (6 + 6 layers) and 8,631,819 (8 + 8 layers) parameters (`results/<run>/start_record.txt`, the first lines of train.log). The 2 runs with 8 + 8 layers at patch 16 have 8,601,099 (the same files). The window-32,768 run at patch 16 has 6,495,819 parameters, and the window-32,768 run at width 256 has 11,572,299 (the same files).\n\nThe scores of our runs at width 192 and 256 use a D2Z 15k head on the latents. The noise thresholds come from 2 seeds of a width-320 backbone. At width 256, [E+Lrep] has 2 seeds and the contrastive reference has 3 (stage 5). Each ablation row has one seed. No width-192 run and no Timestral run has a second seed.\n\n| # | Difference | Timestral | Ours (code 3c5e53e4) |\n|---|---|---|---|\n| 1 | Patch | 32 values (256 patches in 8,192) | 16 values (512 patches) |\n| 2 | Forecast blocks | 1 to 32 patches of 32 | 1 to 64 patches of 16 |\n| 3 | Layers | one stack of 8 layers · variate attention in layers 4 and 8 | 6 + 6 (encoder + forecaster) · variate attention in layers 4, 8 and 12 |\n| 4 | Convolution before the time attention | none in moirai_cov8h_d2z and moirai_cov8h_d2z_32k, kernel 3 in their 2 conv3 runs | depthwise causal, kernel 3, all layers |\n| 5 | Random sign flip of each row, each step | none | yes |\n| 6 | Forward-filled missing values | not observed: out of the statistics, the input and the loss | used as real values |\n| 7 | Leading zeros | a finite 0 is a value | every leading 0 is padding |\n| 8 | Query tokens of a row that starts late | active and scored | turned off |\n| 9 | Precision, RoPE origin | bf16 autocast · RoPE from the first observed patch | mixed · RoPE from patch 0 |\n| 10 | Score: mirror average (the mean of the forecast of the context and the negated forecast of the negated context), clamp at 0, quantile cap, advancing frame (each forecast patch after the first gets its own location and scale) | yes | none |\n| 11 | Score: context per pass | 8,192 values | at most 448 latents (7,168 values) |\n| 12 | Head | 1 residual block (792,576 parameters), trained with the backbone | 7 blocks + 1 (4,196,320 parameters), trained after the backbone, on real rows |\n| 13 | 2 stacks, latent loss, EMA teacher | none | yes |",
   "The teacher momentum stayed at 0.99995 at each step (EMA fixed at 0.99995, `--ema-schedule constant`) in 7 runs from 2026-12-11 on: `timestral_w8192_align_rep1c_synth`, `timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth`, `timestral_w8192_align_rep1c_cov_d2z80k`, `timestral_w8192_align_cov_rep0_d2z80k`, `timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k`, `timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k` and `timestral_w32768_d192h8_align_cov_rep0_scratch_b256_emafixed_stopped` (the command of each run). The fixed momentum came from an expert answer of 2026-12-11 (PR comment 7618861589). The user (2026-12-16 11:24:49 UTC): \"That's what I call a not EMA teacher. Momenteum shoukd move.\" and \"Please reo all the label of curves so that I know whow as fixed.\" The user (11:25:14 UTC): \"Yes and it is a necessity, we had an ablation study who made it clear !\" The user (11:26:08 UTC): \"experimental design change need to be surfaced to me.\" The user (11:29:07 UTC): \"Ther eis no point scoring broken EMA.\" Thus no other stop of these runs gets a score. The phase-2 10k head continued to its end on the order of the user (11:39:30 UTC): \"We can finish it out of curiousity\".",
   "The D2Z 15k heads are temporary. The user (2026-12-15 08:58:30 UTC): \"I'm fine to switch the heads to 15k D2Z for now, to speed up our searches. But it's temporry and for final paper we will use 30k D2Z.\" The stops of the EMA-fixed width-192 run and of the 2 EMA-ramp runs use D2Z 15k heads, and the stops of the 2 second stages use the default head (30,000 steps, cosine). Thus each difference between these runs in the table `d192h8_stops` includes a head-recipe difference. At the 10k and 80k saves of the second stage with no L_rep, its measured size is +0.0003 to +0.0106, inside the noise thresholds (the entry `head_recipes` of `protocol`). The column `Minus moirai_cov8h_d2z` of the same table compares the EMA-fixed width-192 run (D2Z 15k heads, trained after the backbone) with the Timestral run, whose head trains with the backbone and forecasts the values (row 12 of the table of the first entry). After we subtract the head-recipe difference at the 80k save (+0.0100 / +0.0066), the 80k GM-MASE gap between the EMA-ramp run with no L_rep and moirai_cov8h_d2z changes from +0.0255 to +0.0155, inside the noise threshold. Each 80k GM-CRPS gap stays above its threshold. The smallest is +0.0171 (the EMA-fixed width-192 run, +0.0237 − 0.0066). With the Timestral decode, the same subtraction gives −0.0036 GM-MASE and +0.0068 GM-CRPS for the EMA-ramp run with no L_rep, both inside the thresholds. The head-recipe difference comes from the 80k save of the second stage with no L_rep. The decode difference comes from the 80k save of the EMA-ramp run with no L_rep.",
   "The score difference to synthetic8h_const at 10k is the joint effect of 3 changes (the expert answer, PR comment 7618861589): our head trains on real GiftEvalPretrain rows, our model has a different size, and our patch has 16 values against 32.",
@@ -6933,6 +6933,471 @@
   "w32768_patch32_block1024": {
    "table": "| Stop | Context | This run | Minus the same run at patch 16 (`--forecast-block 64`) | Minus the same run with no `--forecast-block` | Minus the 8 + 8-layer window-32,768 run | Minus the 8 + 8-layer window-8,192 run at patch 16 | Minus the 8 + 8-layer window-8,192 run at patch 32 | Minus moirai_cov8h_d2z_32k | Minus moirai_cov8h_d2z_32k_conv3 |\n|---|---|---|---|---|---|---|---|---|---|\n| 10k | 8,192 | 0.8769 / 0.5973 | **+0.0276** / +0.0008 | **−0.0596** / **−0.0424** | −0.0034 / +0.0068 | **+0.0469** / **+0.0163** | +0.0059 / +0.0096 | +0.0143 / +0.0069 | **+0.0276** / **+0.0195** |\n| 20k | 8,192 | 0.8573 / 0.5815 | **+0.0394** / **+0.0259** | **−0.0447** / **−0.0371** | **+0.0237** / **+0.0197** | **+0.0529** / **+0.0339** | **+0.0239** / **+0.0111** | **+0.0269** / **+0.0167** | **+0.0365** / **+0.0202** |\n| 40k | 8,192 | 0.8463 / 0.5785 | **+0.0411** / +0.0091 | **−0.0298** / **−0.0200** | **+0.0224** / +0.0075 | **+0.0367** / **+0.0257** | +0.0020 / +0.0033 | **+0.0424** / **+0.0242** | **+0.0357** / **+0.0331** |\n| 60k | 8,192 | 0.8352 / 0.5717 | **+0.0379** / **+0.0126** | **−0.0432** / **−0.0417** | +0.0182 / **+0.0167** | **+0.0363** / **+0.0260** | **+0.0252** / **+0.0187** | **+0.0477** / **+0.0293** | **+0.0594** / **+0.0401** |\n| 80k | 8,192 | 0.8304 / 0.5692 | **+0.0389** / **+0.0180** | **−0.0361** / **−0.0327** | **+0.0193** / **+0.0145** | **+0.0216** / **+0.0123** | +0.0150 / **+0.0119** | **+0.0503** / **+0.0313** | **+0.0579** / **+0.0374** |\n| 80k | 32,768 | 0.8224 / 0.5622 | **+0.0375** / **+0.0158** | **−0.0386** / **−0.0370** | **+0.0199** / **+0.0143** | n/a | n/a | **+0.0512** / **+0.0312** | **+0.0565** / **+0.0339** |",
    "caption": "GM-MASE / GM-CRPS of the patch-32 run with forecast blocks of up to 1,024 values at its 5 stops, all 97 configurations. The table also gives this run minus 7 runs at the same step and context:\n- the same run at patch 16: the width-256 run with forecast blocks of up to 1,024 values (`--patch 16 --forecast-block 64`)\n- the same run with no `--forecast-block`: the window-32,768 run at width 256 (forecast blocks of up to 4,096 values)\n- the 8 + 8-layer window-32,768 run (patch 16, forecast blocks of up to 1,024 values)\n- the 8 + 8-layer window-8,192 runs at patch 16 (our best window-8,192 run) and at patch 32\n- moirai_cov8h_d2z_32k and moirai_cov8h_d2z_32k_conv3\n\nBold: a difference beyond its noise threshold (0.0186 GM-MASE, 0.0105 GM-CRPS). n/a: a window-8,192 run has no score at the context of 32,768 values. Our runs: B4 with the Timestral decode, a D2Z 15k head at each stop (in each `results/<run>/scores.csv`, the rows `ts_c8192` at window 32,768 and `ts` at window 8,192 for the context of 8,192 values, the rows `ts` for the context of 32,768 values). The Timestral runs: the term `all` of `results/timestral_moirai_cov8h_d2z_32k_terms.csv` and `results/timestral_moirai_cov8h_d2z_32k_conv3_terms.csv` (context 8,192). At 80k and the context of 32,768 values: the first table of `results/timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k/stop_80k.md`. Each run has 1 seed. The computation: `table_fb32` of `scripts/plot_scores_p32.py`."
+  },
+  "samples_for_size": {
+   "about": "The samples of a D2Z schedule for bigger models, from the GM-MASE joint law of L_align (alpha / beta 0.011) and, for comparison, with alpha / beta 1. Source: the scaling-law report, results/training_length.csv.",
+   "table": "| Width | Layers | Parameters | Samples (alpha / beta 0.011) | D2Z steps at batch 256 | Samples (alpha / beta 1) | D2Z steps at batch 256 |\n|---|---|---|---|---|---|---|\n| 192 | 6+6 | 6.5M | 20.4M | 80k | 15M | 60k |\n| 192 | 8+8 | 8.6M | 20.5M | 80k | 20M | 80k |\n| 256 | 6+6 | 11.5M | 20.5M | 80k | 27M | 107k |\n| 256 | 8+8 | 15.3M | 20.6M | 80k | 36M | 142k |\n| 320 | 6+6 | 18.0M | 20.6M | 81k | 43M | 167k |\n| 320 | 8+8 | 23.8M | 20.7M | 81k | 57M | 222k |\n| 384 | 6+6 | 25.9M | 20.7M | 81k | 62M | 241k |\n| 384 | 8+8 | 34.3M | 20.8M | 81k | 82M | 319k |\n| 512 | 6+6 | 46.0M | 20.9M | 81k | 110M | 428k |\n| 512 | 8+8 | 60.9M | 20.9M | 82k | 145M | 567k |"
   }
+ },
+ "setup_facts": {
+  "model_sizes": [
+   "width 320, 5 heads of 64, 6 + 6 layers: 17,990,475 (dark green and all runs to the second stages). The EMA teacher adds 8.97M weights with no gradient",
+   "width 192, 8 heads of 24, 6 + 6 layers: 6,495,819 at patch 16, 6,526,539 at patch 32",
+   "width 192, 8 + 8 layers: 8,601,099 at patch 16 ([Red], [R32]), 8,631,819 at patch 32 ([Light blue])",
+   "width 256, 8 heads of 32, 6 + 6 layers: 11,531,339 at patch 16 ([C], [E], [E+Lrep]), 11,572,299 at patch 32 ([B], [D])",
+   "width 256, 9 + 9 layers: 16,980,299 ([L9-Fixed])",
+   "width 512, 8 heads of 64, 6 + 6 layers: 45,987,915 ([F], [F+Lrep])",
+   "width 64, 4 heads of 16, 3 + 3 layers: 369,611 ([S64], [S64+Lrep], [SC64], the cf#528 runs)",
+   "width 128, 3 + 3 layers: 1,450,315 ([S128] with 8 heads of 16; [S64-muP-1.45M] and [SC128b] with 4 heads of 32)",
+   "the resblock head: 4,196,320 at width 192, 5,448,096 for [C] and [E+Lrep], 5,964,864 for [D]. The linear head: 86,352",
+   "Timestral: moirai_cov8h_d2z 5,208,960 (conv3 5,213,568); width 256: 6L 6,917,376, 12L 12,694,272; the Timestral head is 1 residual block (792,576)"
+  ],
+  "data": [
+   "the card's Timestral mix: 80 % real, 10 % composite, 10 % crossfade, mixup on 30 % of the steps",
+   "synthetic only (synthetic8h_const): 0 real, 4 forked ARMA, 126 composite, 126 crossfade rows of 256",
+   "arm 3 shares (the second stages): 206 real, 8 ARMA, 19 composite, 23 crossfade rows of 256",
+   "moirai_cov8h_d2z shares (width 192 and later): 212/8/16/20 of 256, and 53/2/4/5 of 64 at window 32,768",
+   "covariates: whole draws, one series id. A past covariate row reads no target row and has no forecast term. 24.4 % of the GiftEvalPretrain rows are past covariates",
+   "source: GiftEvalPretrain, a local copy of 925 GB (6,370 files, sha256 checked), or the Hugging Face stream",
+   "Timestral missing-value rules since bbe02011 (2026-12-16): non-finite values and the left padding are NaN, no forward fill, the normalizers use observed values only",
+   "sign flip: our step flips the sign of each row at random"
+  ],
+  "schedules": [
+   "training rate: a 10,000-step warmup to 1e-3, then constant (166k runs) or a linear decay to 0 (D2Z, 80,000 steps for most runs, 130,000 for [L9-Fixed])",
+   "AdamW (0.9, 0.98), weight decay 0.1, batch 256 (64 at window 32,768)",
+   "the EMA teacher ramp follows --steps: the momentum goes linearly from 0.99995 to 1.0 over the run (train.py:803-812). A longer run stretches the ramp. --ema-schedule constant keeps 0.99995. --ema-tau 0 means no teacher",
+   "the latent sphere: radius sqrt(width) (model.py:489-494), on h and f only, on by default for --arch timestral since f2c21236 (2026-12-21). No flag sets the radius, muP does not scale it, depth does not change it",
+   "SIGReg: the code divides the latent by sqrt(K), K = width, and tests against N(0, 1/K) (loss.py lines 337 to 344 at 756450d0). Thus each raw coordinate of e and h has the target variance 1, the scale of the sphere, at every width. The SIGReg weight has no width factor. SIGReg reads e and h before the sphere"
+  ],
+  "mup": [
+   "before 2026-12-22 no run used muP. --arch timestral sets mup false",
+   "--mup true (756450d0): the muP width rules (hidden and output lr x 1/m, weight decay x m, attention scale sqrt(base head size)/head size) plus Depth-muP (each residual branch and the rate of its matrices x sqrt(base layers / L)). It excludes --completep",
+   "--completep (280e8875): branches x base layers / L, AdamW eps 1/(m_N m_L) in the blocks, no output multiplier",
+   "bases: [F], [F+Lrep] and [L9-Fixed] use the shape of [E] and [E+Lrep] (width 256, 6 layers), init factors 1/1. [S64-muP-1.45M] uses [S64] (width 64, 3 layers), init factors 1/1",
+   "flag defaults: --mup-base-width 64, --mup-base-layers 3, --mup-init-input 0.3, --mup-init-output 0.0",
+   "the paper model (--arch ours) keeps PAPER_RULE: the muP width rules plus each branch x base layers / layers. It may equal CompleteP except the eps (not checked). experiments.tex lines 18 to 21 state branch x 0.5",
+   "the mup_depth of rnd is also the CompleteP rule (rnd docs/model_spec_flags.md line 431 at rnd 8710473f)"
+  ],
+  "references_80k": {
+   "dark_green_mean_100k": "0.9431/0.6613",
+   "our_best_timestral5m_training_8192": "0.7998/0.5407",
+   "released_timestral5m_8192": "0.7146/0.4864",
+   "timestral_8k": "0.8068/0.5416, conv3 0.7795/0.5323",
+   "timestral_32k_at_32768": "0.7712/0.5310, conv3 0.7659/0.5283",
+   "timestral_w256_at_32768": "6L 0.7526/0.5148, 12L 0.7469/0.5111",
+   "synthetic8h_const": "10k 0.9633/0.6616, 80k 0.9043/0.6283, 120k 0.9028/0.6302",
+   "arm3_80k": "0.7675/0.5282"
+  },
+  "paper_notes": [
+   "the fair Timestral baseline, the user, 2026-12-21 19:59:10 UTC: «We postulate that timestral model end up doing bth task in a superposed state, and that as a result a resonable baseline is closer to the size of one of our two modules than the size of both moduels together.»",
+   "the selection bias, the user, 2026-12-21 23:10:33 UTC: «int he paper (to add to not in the paper) we need to make sure to disclaim we selected the architecture based on scoring on gift eval, so it's slightly biased.»",
+   "the rollout, the user, 2026-12-22 09:22:30 UTC: «we do renormalize the norm of the forecasted latent when we inject it back during the rollout.»"
+  ]
+ },
+ "speed": {
+  "fast_code_w4096": "0.73 to 2.71 steps/s (code 0ea3a758). Gradient difference 7.5e-4 and 7.5e-3, at the bf16 rounding",
+  "profile_and_5_changes": "one step, 256 rows of 8,192, RTX 5090: L_align 1,006 to 495 ms, with covariates 1,051 to 424 ms, contrastive 1,464 to 639 ms. A Timestral step: 310 ms (32,768 x 64), 247 ms (8,192 x 256). Gates: 5.6e-6 (limit 1e-4), 1.038 (limit 1.1)",
+  "head": "one head step 227 to 153 ms (4.41 to 6.55 steps/s), memory 15,294 to 11,090 MiB, scores equal to 4 decimals. A head that streams the Hub reads about 840 GB in 30,000 steps, so head boxes keep local copies",
+  "head24_kernel": "the attention of one step: torch 144.0 ms, generic kernel 30.1 ms, 3D kernel 21.7 ms. The trainer: 2.01 to 5.15 steps/s",
+  "head64_kernels": "4 x 32 37.5 ms, 4 x 64 67.5 ms, 8 x 32 73.7 ms, 8 x 64 133.5 ms: the time doubles with the head size, the 10 % target fails. 8 x 64 needs 18.4 TFLOP a step",
+  "fused_dropout": "step ratio 1.033 at 8 rows. The dropout ablation row: 2.92 steps/s against 0.34 on the slow path. Bit for bit at p = 0"
+ },
+ "cost": {
+  "total_usd": 1515.99,
+  "parts_usd": {
+   "gpu": 1154.32,
+   "disk": 109.82,
+   "download": 244.36,
+   "upload": 7.48
+  },
+  "overhead": "factor 1.39 = price factor 1.20 x time factor 1.16 (808.1 busy h of 923.0 billed h)",
+  "overhead_parts_usd": {
+   "downloads": 244.36,
+   "setup": 81.89,
+   "idle_between_jobs": 67.12,
+   "idle_after_last_job": 21.24
+  },
+  "per_run": "paid / listed 1.22; paid / (listed + data) 1.02",
+  "estimate_rule": "listed USD/h x run hours x 1.2 + downloaded GB x USD/GB (short form x 1.4)",
+  "source": "the vast.ai invoices of 70 instances (cf-513 cost/cost_per_run.md)"
+ },
+ "mistakes_and_fixes": [
+  "C1. 'Without the teacher schedule' read as a constant momentum (2026-12-06). The order meant no teacher. Effect: an extra run, a later start of the no-teacher run",
+  "C2. The 4x kept in front of the contrastive loss (2026-12-04). Fix: the 1 / 0.025 / 0.25 run",
+  "C3. A constant EMA in 7 runs with no decision of the user (2026-12-11 to 12-16): the 2 synthetic-only runs, the 2 second stages, the EMA-fixed width-192 run, phase 2, the stopped b256 run. Found 2026-12-16. The 8k runs ran again with the ramp. Measured effect at width 192: -0.0047/+0.0034 at 80k, within thr",
+  "C4. The Fable study: the 'constant' choice did not reproduce (0 of 2 reruns). The user quarantined the Fable expert for ML judgement",
+  "C5. The forecast_query Adam state was inf with --covariates (b587ca3f). Fix 8b6a790b, restart from step 0",
+  "C6. The late query tokens broke under the Timestral missing-value rules (exp_avg_sq 7.8e17). Off by default since e9883260. Timestral had the same defect",
+  "C7. The faster head had a wrong multivariate mask (59957afa). Fix 947c11a4. No recorded score had the defect",
+  "C8. The decodes: B4 reads latents that training never makes, 'advance' feeds values back (dropped). The Timestral decode is the default since 2026-12-16. Old comparisons understated our models by 0.008 to 0.022 GM-MASE",
+  "C9. The first runs used blocks of 1 to 4 patches. The user stopped them",
+  "C10. The DropKey run resumed from 110k on an old order. Those steps do not count",
+  "C11. The width gap: all runs to A29 had width 320 against 192 for Timestral. Found 2026-12-15",
+  "C12. Head size 24 ran on the torch attention for the first 15k steps of the width-192 run. Fix: the kernel 384eda78",
+  "C13. Patch 16 against Timestral's 32. The test showed patch 16 is better for our model",
+  "C14. The forecast-block rule: at window 32,768 the 1/8 rule gives blocks of up to 4,096 values against 1,024 for Timestral. [Run 1], [Violet], [A], [B] and phase 2 carry the tag '(incorrect 4k forecast blocks)'. Fix: --forecast-block 64 or 32. The default rule (1/8 of the window) is unchanged",
+  "C15. The sphere was off in every --arch timestral run from b343f20d (2026-12-03) to f2c21236 (2026-12-21). Blue, orange and [S64] restarted with the sphere. [E] and [E+Lrep] are the sphere versions of [C] and [C+Lrep]",
+  "C16. The GRU patch embedding read the values with no missing-value flags. Fix 2a0dcda6. Open risk: 3f352926 breaks the strict load of old GRU saves",
+  "C17. The first 9 + 9 run ([L9]) used the CompleteP branch scale in place of Depth-muP, and [L9-Fixed] replaced it. Its old --mup (df669ea0) was the width rules plus each branch x base / L with no depth factor on the rate. It equals --completep except the block eps (1e-8 against 1e-8/1.5). Fix: 756450d0 (Depth-muP), 280e8875 (CompleteP). [L9] left the ablation report, and it is out of the reports on the order of the user (2026-12-24 21:59:04 UTC)",
+  "C18. The user did not know that [F+Lrep] had muP. [F] and [F+Lrep] are at the base depth, so the depth rule did not touch them, and 756450d0 keeps them bit for bit",
+  "C19. Partial score files: a copy of 93 rows gave 0.8225/0.5540 against the final 0.8132/0.5550. Rule: numbers on elisa are final only after the STOP COMPLETE event",
+  "C20. The puller deleted final optimizer files from S3, twice. s3_box_copy.py now keeps them",
+  "C21. Compute on elisa with no order (2026-12-25)",
+  "C22. cf#528 run 1 put SIGReg along the time axis. LeJEPA applies it over the batch. Fix: run 2",
+  "C23. cf#528 run 3 compared h off the sphere with f on the sphere in r, so it did not test the residual term. Fix 33e5df3d (run 3b)",
+  "C24. cf#528 run 3c lost the floor of the scale of h (0.0019 at 80k). The PR removes --sigreg-h-sphere",
+  "C25. The c of 3Clean was first 0.95, then 0.73. Comments in 2 env files still say 0.95",
+  "C26. Two sources disagree on the output init of [S64-muP-1.45M]: 'output init x 1/sqrt(2)' against 'no output-class weight, so muP changes no output init'",
+  "C27. lalign1.png and r_angle.png read the wrong files for the sphere panels. Fixed 2026-12-26 20:16 UTC: both read c_measure/sphere/residual_variance.csv",
+  "C28. The noise thresholds had 2 definitions. The [E+Lrep] seed gap at 80k is 0.0239/0.0173, not 0.0186/0.0105",
+  "C29. figures_cf513/README.md was out of date. Updated 2026-12-26",
+  "C30. Record defects: 4 commit subjects of contrastive seed 3 end with an empty run name",
+  "C31. The 50-word report rule was missed for a day. The report moved to the 50-word form with details.json (661bcf6e)",
+  "C32. The suspected l_floor bug was no bug: over 376,609 steps of 3 runs, l_joint is never below l_floor (smallest margin 0.063)",
+  "C33. Large CRPS values of single configurations (car_parts/M/short: 1,023 in phase 2). The torch.sinh candidate was never tested",
+  "C34. The dropout ablation row first ran on the slow path, at 0.34 steps/s",
+  "C35. Recipe changes and cuts the user did not ask for. The user's rule: no change to an asked run, no cut of planned heads",
+  "C36. Box and data incidents: the cf-513an GPU fault ([C] resumed from 50k), the cf-513q host reboot (steps 115,001 to 118,265 lost), the elisa internet outage (33 chunks drawn again in [C+Lrep]). Each resume reads a new stream position"
+ ],
+ "glossary": {
+  "note": "the bracket names of the report. The user banned colour names and short codes as run names in report text. See also terms/code_names",
+  "runs": [
+   [
+    "the width-320 reference (dark green)",
+    "g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k",
+    "width 320, 6 + 6",
+    "our backbone with L_align, the paper reference"
+   ],
+   [
+    "tau 0.3",
+    "g166b_w320e6f6_lr1em3_tau99995_bs256_sigfix_ss_sphere_joint_tau03_rollfix_wu10k",
+    "width 320",
+    "our backbone with the contrastive loss, the paper reference"
+   ],
+   [
+    "the 4 / 1 / 1 run",
+    "timestral_w4096_tau03",
+    "17,990,475",
+    "contrastive loss, tau 0.3, window 4,096"
+   ],
+   [
+    "the weight-20 run",
+    "timestral_w4096_tau25_cw20",
+    "17,990,475",
+    "weights 20 / 0.025 / 0.25, tau 2.5"
+   ],
+   [
+    "cw100",
+    "timestral_w4096_tau25_cw100",
+    "17,990,475",
+    "weight 100"
+   ],
+   [
+    "ema_const",
+    "timestral_w4096_tau25_cw20_ema_const",
+    "17,990,475",
+    "constant momentum"
+   ],
+   [
+    "ema0",
+    "timestral_w4096_tau25_cw20_ema0",
+    "17,990,475",
+    "no teacher"
+   ],
+   [
+    "matched",
+    "timestral_w4096_tau25_cw20_matched",
+    "17,990,475",
+    "matched negatives"
+   ],
+   [
+    "norep",
+    "timestral_w4096_tau25_cw20_matched_norep",
+    "17,990,475",
+    "matched, no representation pair"
+   ],
+   [
+    "dk025",
+    "timestral_w4096_tau25_cw20_matched_norep_dk025",
+    "17,990,475",
+    "+ DropKey 0.25"
+   ],
+   [
+    "norep_dk025",
+    "timestral_w4096_tau25_cw20_norep_dk025",
+    "17,990,475",
+    "DropKey 0.25, default negatives"
+   ],
+   [
+    "the L_align run with covariates",
+    "timestral_w4096_align_cov_rep1c",
+    "17,990,475",
+    "covariates + L_rep 1, positive pair removed"
+   ],
+   [
+    "cs",
+    "timestral_w8192_tau25_cw20_matched_norep_sigregh0025_synth",
+    "17,990,475",
+    "contrastive, synthetic rows only"
+   ],
+   [
+    "the synthetic L_align run",
+    "timestral_w8192_align_rep1c_synth",
+    "17,990,475",
+    "L_align, synthetic rows only"
+   ],
+   [
+    "the second stages",
+    "timestral_w8192_align_rep1c_cov_d2z80k and timestral_w8192_align_cov_rep0_d2z80k",
+    "17,990,475",
+    "D2Z 80k on real and synthetic rows"
+   ],
+   [
+    "the EMA-fixed width-192 run",
+    "timestral_w8192_d192h8_align_cov_rep0_scratch_d2z80k",
+    "6,495,819",
+    "width 192, 8 heads of 24"
+   ],
+   [
+    "phase 2",
+    "timestral_w32768_d192h8_align_cov_rep0_phase2_d2z80k",
+    "6,495,819",
+    "window 32,768 from the 80k save of the width-192 run"
+   ],
+   [
+    "the width-192 EMA-ramp run ([Navy])",
+    "timestral_w8192_d192h8_align_cov_rep0_scratch_emaramp_d2z80k",
+    "6,495,819",
+    "the width-192 run with the EMA ramp"
+   ],
+   [
+    "the width-192 EMA-ramp run + L_rep ([Brown])",
+    "timestral_w8192_d192h8_align_cov_rep1c_scratch_emaramp_d2z80k",
+    "6,495,819",
+    "[Navy] + L_rep 1"
+   ],
+   [
+    "the 8 + 8 patch-32 run ([Light blue])",
+    "timestral_w8192_d192h8_l8_align_cov_rep1c_p32_scratch_emaramp_d2z80k",
+    "8,631,819",
+    "8 + 8, patch 32"
+   ],
+   [
+    "the 8 + 8 run ([Red])",
+    "timestral_w8192_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_d2z80k",
+    "8,601,099",
+    "8 + 8, patch 16, our best window-8,192 run"
+   ],
+   [
+    "the first window-32,768 run ([Run 1])",
+    "timestral_w32768_d192h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k",
+    "6,526,539",
+    "window 32,768, 4,096-value blocks"
+   ],
+   [
+    "the first window-32,768 run + L_rep ([Violet])",
+    "timestral_w32768_d192h8_align_cov_rep1c_p32_scratch_emaramp_b64_d2z80k",
+    "6,526,539",
+    "[Run 1] + L_rep 1"
+   ],
+   [
+    "[A]",
+    "timestral_w32768_d192h8_align_cov_rep0_p16_scratch_emaramp_b64_d2z80k",
+    "6,495,819",
+    "[Run 1] at patch 16"
+   ],
+   [
+    "[B]",
+    "timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_d2z80k",
+    "11,572,299",
+    "[Run 1] at width 256"
+   ],
+   [
+    "[C]",
+    "timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k",
+    "11,531,339",
+    "patch 16, width 256, 1,024-value blocks, no sphere"
+   ],
+   [
+    "[R32]",
+    "timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k",
+    "8,601,099",
+    "[Red] at window 32,768"
+   ],
+   [
+    "[D]",
+    "timestral_w32768_d256h8_align_cov_rep0_p32_scratch_emaramp_b64_fb32_d2z80k",
+    "11,572,299",
+    "[C] at patch 32"
+   ],
+   [
+    "[C+Lrep]",
+    "timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k",
+    "11,531,339",
+    "[C] + L_rep 1, positive pair removed; ablation row 'no sphere'"
+   ],
+   [
+    "[E]",
+    "timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k",
+    "11,531,339",
+    "[C] + the sphere; ablation row 'no L_rep'"
+   ],
+   [
+    "[E+Lrep]",
+    "timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k",
+    "11,531,339",
+    "the L_align reference of the ablation (seed 2: _ab00_seed2)"
+   ],
+   [
+    "the contrastive reference (blue, C0)",
+    "timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k",
+    "11,531,339",
+    "the contrastive reference: weight 20, tau 2.5 (seeds 2, 3: _abC0_seed2, _abC0_seed3)"
+   ],
+   [
+    "matched negatives, no representation positive (orange, C3)",
+    "timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k",
+    "11,531,339",
+    "blue with matched negatives and no representation positive"
+   ],
+   [
+    "C1",
+    "timestral_w32768_d256h8_tau25_cw20_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k",
+    "11,531,339",
+    "blue with no representation positive"
+   ],
+   [
+    "C4 to C7",
+    "..._abC4_nosphere, _abC5_noema, _abC6_nosigreg, _abC7_emaconst",
+    "11,531,339",
+    "the contrastive ablation rows"
+   ],
+   [
+    "rows 0 to 18",
+    "timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abNN_<change>",
+    "11,531,339",
+    "the L_align ablation rows"
+   ],
+   [
+    "[F]",
+    "timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k",
+    "45,987,915",
+    "[E] at width 512, muP based on [E]"
+   ],
+   [
+    "[F+Lrep]",
+    "timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k",
+    "45,987,915",
+    "[E+Lrep] at width 512, muP based on [E]"
+   ],
+   [
+    "[L9-Fixed]",
+    "timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k",
+    "16,980,299",
+    "9 + 9 with Depth-muP, 130k"
+   ],
+   [
+    "[L9-CompleteP]",
+    "none",
+    "none",
+    "proposed, never run"
+   ],
+   [
+    "[S64]",
+    "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k",
+    "369,611",
+    "3 + 3, width 64, L_align; the cf#528 base"
+   ],
+   [
+    "[S128]",
+    "timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k",
+    "1,450,315",
+    "3 + 3, width 128, 8 heads of 16"
+   ],
+   [
+    "[S64+Lrep]",
+    "timestral_w32768_d64h4_l3_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k",
+    "369,611",
+    "[S64] + L_rep 1"
+   ],
+   [
+    "[S64-muP-1.45M]",
+    "timestral_w32768_d128h4_l3_align_cov_rep0_sphere_mups64_p16_scratch_emaramp_b64_fb64_d2z80k",
+    "1,450,315",
+    "[S64] pushed to width 128 with muP, 4 heads of 32"
+   ],
+   [
+    "[SC64]",
+    "timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k",
+    "369,611",
+    "blue at 3 + 3, width 64"
+   ],
+   [
+    "[SC128b]",
+    "timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k",
+    "1,450,315",
+    "blue at 3 + 3, width 128, 4 heads of 32"
+   ],
+   [
+    "cf#528 runs 1, 2, 3",
+    "..._noteacher_sigregt1_..., ..._noteacher_sigregh0_sigregbatch1_..., ..._noteacher_sigregh0_sigregt1_sigregbatch1_sigregres1_...",
+    "369,611",
+    "no teacher: SIGReg along T; along B; T + B + r with h off the sphere"
+   ],
+   [
+    "3Sphere (run 3b)",
+    "..._sigregressphere1_b64_fb64_d2z80k",
+    "369,611",
+    "r on the sphere"
+   ],
+   [
+    "run 3c",
+    "..._sigregressphere1_sigreghsphere_b64_fb64_d2z80k",
+    "369,611",
+    "T and B on sphere(h)"
+   ],
+   [
+    "3Clean (run 3d)",
+    "..._sigregresprespherec073_sigregf1_b64_fb64_d2z80k",
+    "369,611",
+    "r before the sphere, SIGReg on f"
+   ],
+   [
+    "3Sphere@1, 3Clean@1",
+    "the 2 runs above with lalign1 in the name",
+    "369,611",
+    "L_align coefficient 1"
+   ],
+   [
+    "Timestral 8k, 32k",
+    "moirai_cov8h_d2z, moirai_cov8h_d2z_32k",
+    "5,208,960",
+    "Timestral runs from scratch, D2Z 80k (conv3: with a depthwise convolution of kernel 3)"
+   ],
+   [
+    "Timestral w256 6L, 12L",
+    "moirai_cov8h_d2z_32k_conv3_flip_w256_6l, ..._12l",
+    "6,917,376 and 12,694,272",
+    "Timestral at the width of [C]"
+   ],
+   [
+    "arm 3",
+    "synthetic8h_moirai_cov_32k",
+    "Timestral-5M",
+    "Timestral second stage from synthetic8h_const"
+   ],
+   [
+    "synthetic8h_const",
+    "(timestral-reproduction)",
+    "Timestral-5M",
+    "Timestral on synthetic rows only"
+   ]
+  ],
+  "name_clashes": [
+   "'run 1' to 'run 3' name 3 different sets: the 2 runs of the card, [Run 1] / [Violet] / [Light blue], and the cf#528 runs",
+   "'red' names the EMA-fixed width-192 run on 2026-12-15, and [Red] (8 + 8, patch 16) from 2026-12-17",
+   "'orange' names timestral_w8192_align_cov_rep0_d2z80k on 2026-12-15, and the matched-negatives contrastive run at window 32,768 from 2026-12-20",
+   "'the blue mix' is the Timestral 8k data. 'blue' is the contrastive reference at window 32,768"
+  ]
  }
 }

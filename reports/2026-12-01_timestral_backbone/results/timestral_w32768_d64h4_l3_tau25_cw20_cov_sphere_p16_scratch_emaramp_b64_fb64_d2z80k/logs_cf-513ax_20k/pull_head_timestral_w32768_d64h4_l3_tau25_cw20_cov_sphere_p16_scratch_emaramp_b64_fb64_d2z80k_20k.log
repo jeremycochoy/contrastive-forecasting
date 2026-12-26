@@ -1,0 +1,13 @@
+2026-12-23T04:39:24Z start: the 20k stop of timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k from cf-513ax, a poll each 240 s, score labels 'ts ts_c8192 ts_c1024'
+2026-12-23T04:39:43Z timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_20k_resblock_final.pth: in S3, ETag 5bc50951e0fb1f98260687f7552e4fe6 = the box file
+2026-12-23T04:39:48Z timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_20k_resblock_final_optimizer.pth: in S3, ETag 19108bf964e0836752f1d3baf3741778 = the box file
+2026-12-23T04:39:49Z poll: head final and its optimizer file in S3: yes, scores of 20k on elisa: 0 of 3, [ 15000] loss=0.1323  lr=3.57e-08  7.12 steps/s  ETA 0.0h
+2026-12-23T04:44:01Z poll: head final and its optimizer file in S3: yes, scores of 20k on elisa: 0 of 3, [ 15000] loss=0.1323  lr=3.57e-08  7.12 steps/s  ETA 0.0h
+2026-12-23T04:48:14Z poll: head final and its optimizer file in S3: yes, scores of 20k on elisa: 0 of 3, [ 15000] loss=0.1323  lr=3.57e-08  7.12 steps/s  ETA 0.0h
+2026-12-23T04:52:27Z poll: head final and its optimizer file in S3: yes, scores of 20k on elisa: 0 of 3, [ 15000] loss=0.1323  lr=3.57e-08  7.12 steps/s  ETA 0.0h
+2026-12-23T04:56:44Z 2026-12-23T04:56:44Z 20k ts: the results file on cf-513ax has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-23T04:56:44Z poll: head final and its optimizer file in S3: yes, scores of 20k on elisa: 1 of 3, [ 15000] loss=0.1323  lr=3.57e-08  7.12 steps/s  ETA 0.0h
+2026-12-23T05:01:01Z 2026-12-23T05:01:01Z 20k ts_c8192: the results file on cf-513ax has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-23T05:01:05Z 2026-12-23T05:01:05Z 20k ts_c1024: the results file on cf-513ax has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-23T05:01:05Z poll: head final and its optimizer file in S3: yes, scores of 20k on elisa: 3 of 3, [ 15000] loss=0.1323  lr=3.57e-08  7.12 steps/s  ETA 0.0h
+2026-12-23T05:01:05Z end: the stop is complete

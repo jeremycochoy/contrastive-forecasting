@@ -238,34 +238,31 @@ gives the value of `--arch timestral`.
 | `--attn-out-norm true` | `false` | our RMSNorm of the output of the attention | `python3 train.py --arch timestral --attn-out-norm true` |
 | `--block-norm layer` | `rms` | our LayerNorm without bias before the attention and before the feed-forward net | `python3 train.py --arch timestral --block-norm layer` |
 | `--ffn gelu` | `swiglu` | our feed-forward net: GELU, 4 times the width | `python3 train.py --arch timestral --ffn gelu` |
-| `--dropout 0.1` | 0 | our dropout in the attention, in the feed-forward net and after each branch | `python3 train.py --arch timestral --dropout 0.1` |
+| `--dropout 0.1` | 0 | our dropout in the attention, in the feed-forward net and after each branch. At a head size of 24 or 32, the fused attention drops the weights after the softmax (`--kernels`) | `python3 train.py --arch timestral --dropout 0.1` |
 | `--dropkey 0.7` | 0 | DropKey in the encoder | `python3 train.py --arch timestral --dropkey 0.7` |
-| `--mup true` | `false` | our muP: the init, the rate of each weight, the attention scale and the branch factor base / layers, from a base model (the 4 flags below) | `python3 train.py --arch timestral --mup true --heads 8` |
-| `--mup-base-width 256` | 64 | With `--mup true`: the width of the base model of muP, with the heads of `--heads`. A weight with m times the fan-in of the base gets the rate `--lr` / m and the weight decay 0.1 × m. The attention scale is sqrt(base head size) / head size. At the base width, the rates, the weight decays and the attention scale are those of no muP | `python3 train.py --arch timestral --width 512 --heads 8 --mup true --mup-base-width 256` |
-| `--mup-base-layers 6` | 3 | With `--mup true`: the layers of each stack of the base model. A stack of n layers multiplies its residual branches by base / n | `python3 train.py --arch timestral --mup true --heads 8 --mup-base-layers 6` |
-| `--mup-init-input 1` | 0.3 | With `--mup true`: the factor of the init of the input weights of the patch embedding. 1: the init of no muP | `python3 train.py --arch timestral --mup true --heads 8 --mup-init-input 1` |
-| `--mup-init-output 1` | 0 | With `--mup true`: the factor of the init of the output weights of the last layer of each stack. 0: zero at init. 1: the init of no muP | `python3 train.py --arch timestral --mup true --heads 8 --mup-init-output 1` |
+| `--mup true` | `false` | muP: the width rules of muP and the depth rule of Depth-muP, from a base model (the 4 flags below). It excludes `--completep` ([muP and CompleteP](#mup-and-completep)) | `python3 train.py --arch timestral --mup true --heads 8` |
+| `--completep true` | `false` | CompleteP: its width and depth rules with alpha = 1, from the base model of the 4 flags below. It excludes `--mup` ([muP and CompleteP](#mup-and-completep)) | `python3 train.py --arch timestral --completep true --heads 8` |
+| `--mup-base-width 256` | 64 | With `--mup true` or `--completep true`: the width of the base model, with the heads of `--heads`. A weight with m times the fan-in of the base gets the rate `--lr` / m and the weight decay 0.1 × m. The attention scale is sqrt(base head size) / head size. At the base width and the base depth, the rates, the weight decays, the AdamW epsilons and the attention scale are those of no muP | `python3 train.py --arch timestral --width 512 --heads 8 --mup true --mup-base-width 256` |
+| `--mup-base-layers 6` | 3 | With `--mup true` or `--completep true`: the layers of each stack of the base model. In a stack of L layers, `--mup true` multiplies each residual branch, and the rate of each weight matrix of a branch, by sqrt(base / L). `--completep true` multiplies each residual branch, and the AdamW epsilon of each parameter of a block, by base / L | `python3 train.py --arch timestral --mup true --heads 8 --mup-base-layers 6` |
+| `--mup-init-input 1` | 0.3 | With `--mup true` or `--completep true`: the factor of the init of the input weights of the patch embedding. 1: the init of no muP | `python3 train.py --arch timestral --mup true --heads 8 --mup-init-input 1` |
+| `--mup-init-output 1` | 0 | With `--mup true` or `--completep true`: the factor of the init of the output weights of the last layer of each stack. 0: zero at init. 1: the init of no muP | `python3 train.py --arch timestral --mup true --heads 8 --mup-init-output 1` |
 | `--heads 8` | width / 64 | our 8 heads of 40 values | `python3 train.py --arch timestral --heads 8` |
 | `--conv-kernel 0` | 3 | no conv | `python3 train.py --arch timestral --conv-kernel 0` |
 
 The limits:
 
 - `--arch timestral` reads no `--loss values`, `--norm instance` or `--patch-embedding timesfm`.
-  `--query-tokens`, `--forecast-block`, `--qk-norm`, `--attn-out-norm`, `--block-norm`, `--ffn` and
-  `--mup` need it.
+  `--query-tokens`, `--forecast-block`, `--qk-norm`, `--attn-out-norm`, `--block-norm`, `--ffn`,
+  `--mup` and `--completep` need it.
 - RoPE needs a head size (width / heads) that is a multiple of 4. A width that is not a multiple
-  of 64 needs `--heads`. `--mup true` needs `--heads` that divides the base width / 4: 16 at the
-  default base width 64. `--mup-base-width`, `--mup-base-layers`, `--mup-init-input` and
-  `--mup-init-output` need `--mup true`.
+  of 64 needs `--heads`. `--mup true` and `--completep true` need `--heads` that divides the base
+  width / 4: 16 at the default base width 64. `--mup-base-width`, `--mup-base-layers`,
+  `--mup-init-input` and `--mup-init-output` need `--mup true` or `--completep true`.
 - muP with the shape of the model as its base and the 2 init factors at 1 changes nothing. Thus
   the FLAGS of run [E] (width 256, 8 heads, 6 + 6 layers) with `--mup true --mup-base-width 256
-  --mup-base-layers 6 --mup-init-input 1 --mup-init-output 1` train [E] bit for bit
-  (`tests/test_mup.py`). At width 512 (8 heads of 64), muP then changes the attention scale, the
+  --mup-base-layers 6 --mup-init-input 1 --mup-init-output 1` train [E] bit for bit, also with
+  `--completep true` in place of `--mup true` (`tests/test_mup.py`). At width 512 (8 heads of 64), muP then changes the attention scale, the
   rates, the weight decays and the init from this base.
-- A save of a run with `--mup true` holds the 4 arguments of muP (the buffer `mup_config`).
-  `model.load_backbone` (`train_head.py`, `score.py`) then gives each layer the muP scales of the
-  training, and a `--resume` with other muP flags stops. A save of the code before this buffer
-  loads and resumes as before.
 - With `--query-tokens`, each patch after the first real patch of a window has one query token.
   The token of patch p goes toward the teacher latent of patch p. One term of each loss replaces
   the 4 terms of the horizons, and its mean reads each query token at the weight 1. The term has 4
@@ -327,6 +324,83 @@ backbone holds about 9 GB. Thus one run and one head fit together on an RTX 5090
 ```bash
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --run-name timestral_w4096_align
 python3 train.py --arch timestral --query-tokens --window 4096 --steps 166000 --loss contrastive --run-name timestral_w4096_tau03
+```
+
+### muP and CompleteP
+
+`--mup true` and `--completep true` exclude each other: a command with the 2 flags stops at the
+start. The 4 flags `--mup-*` give the base model.
+
+`--mup true` is muP. The width rules come from Tensor Programs V, with Adam. The depth rule is that
+of Depth-muP, Eq. 1 and Table 1 of Tensor Programs VI (Yang, Yu, Zhu and Hayou, ICLR 2024,
+[arXiv 2310.02244](https://arxiv.org/abs/2310.02244)). The encoder and the forecaster each have
+their own count of layers L. B is `--mup-base-layers`.
+
+- Each residual branch gets the factor sqrt(B / L): the time attention, the variate attention and
+  the feed-forward net of each layer. The paper writes a / sqrt(L). Here a = sqrt(B), thus a stack
+  of B layers keeps the factor 1.
+- With AdamW, the rate of each weight matrix of a branch gets the same factor. The width factor
+  of the rate stays. The paper writes this rate η / sqrt(L). These matrices are the attention
+  projections, the gate of the attention and the 2 linear layers of the feed-forward net.
+- The depth does not change the init, the AdamW epsilon or the weight decay. The paper gives no
+  depth rule for the biases, the norm gains and the depthwise convolution. They keep their width
+  rules.
+
+The limit: the paper proves the depth rule for blocks of depth 1 only. Each branch of a
+transformer layer has 2 linear layers in sequence: a block depth of 2. Sec. 10.3 of the paper:
+"no parametrization of (learning rate, block multiplier) will be able to robustly transfer
+hyperparameters across depth for transformers".
+
+`--completep true` is CompleteP with alpha = 1: Table 1 of Dey and others, 2025
+([arXiv 2505.01618](https://arxiv.org/abs/2505.01618)). m_N is the width / `--mup-base-width`, and
+m_L = L / B in each stack.
+
+- Each residual branch gets the factor 1 / m_L = B / L.
+- The init, the rates and the weight decays are those of the muP width rules. Table 1 gives the
+  same rules, and the depth does not change them. The PyTorch init of a hidden weight has the
+  variance 1 / (3 fan-in): at m_N times the base width, it is the variance of the base divided by
+  m_N, as in Table 1.
+- The AdamW epsilon 1e-8 gets the factor of the table below. Table 1 gives the first 2 rows. The
+  other rows are our choices.
+- Our backbone has no unembedding: h and f go from an RMSNorm into the loss. Thus the output
+  multiplier 1 / m_N of Table 1 has no weight.
+- The attention logit scale is sqrt(base head size) / head size, as with `--mup true`. The paper
+  writes Q^T K / N, with a fixed head size of 64. Our head size changes with the width.
+- Table 1 gives no weight decay rule for the embeddings, the norms and the biases. They keep 0.1.
+
+| Parameters | AdamW epsilon |
+|---|---|
+| Each parameter of a residual block: the weight matrices, the norms, the depthwise convolution | 1e-8 / (m_N × m_L). A weight matrix uses its fan-in factor m for m_N: m = 1,365 / 683 for w3 of SwiGLU at 2 times the base width |
+| The embeddings: the input weights of the patch embedding and their biases, the query token, the label tables | 1e-8 / m_N |
+| The hidden layer of the patch embedding and its bias | 1e-8 / m |
+| The 2 norms after the stacks | 1e-8 |
+
+Our backbone (`--arch ours`) keeps the muP of the paper runs. It has the width rules, and each
+residual branch times B / L: the residual scale of CompleteP (alpha = 1). No flag gives this rule
+to the Timestral backbone.
+
+A save of muP holds the 4 arguments of muP and its rule (the buffer `mup_config`).
+`model.load_backbone` (`train_head.py`, `score.py`) then gives each layer the muP scales of its
+training, and a `--resume` with other muP flags stops. A save of the code before this buffer loads
+and resumes as before, but not with `--completep true`: that code had no CompleteP. A record with
+no rule comes from the code before the 2 flags. That code is `--completep true` with the AdamW
+epsilon 1e-8 for each parameter. When each stack has B layers, its model is that of `--mup true`:
+it loads and resumes as `--mup true`. At another depth, no flag gives its model, thus the load and
+the `--resume` stop with an error. The run [L9] (9 + 9 layers, B = 6) is this case: the epsilon of
+its blocks is 1e-8, and 1e-8 / 1.5 with `--completep true`.
+
+This example is [L9-Fixed]: the flags of [L9] with Depth-muP. The width 256 is the base width,
+thus muP changes only the depth. Each branch and the rate of each weight matrix of a branch get the
+factor sqrt(6 / 9) = 0.816. In [L9], each branch had the factor 6 / 9.
+
+```bash
+python3 train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp \
+  --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 \
+  --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 130000 --lr 1e-3 --warmup 10000 --schedule linear \
+  --width 256 --heads 8 --patch 16 --forecast-block 64 --late-queries off --latent-sphere true \
+  --encoder-layers 9 --forecaster-layers 9 --mup true --mup-base-width 256 --mup-base-layers 6 \
+  --mup-init-input 1 --mup-init-output 1 \
+  --run-name timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k
 ```
 
 ### The values that are not observed
@@ -442,8 +516,8 @@ reads new windows from its position. A run with 0 real rows has no stream. With 
 count of its synthetic rows gives the position, thus a resumed run makes new synthetic rows. The
 synthetic seed of `--mix paper` has no position: a resumed run of this mix makes the same synthetic rows again.
 
-The generator of the GPU gives the sign flips, the mixup partners, the projections of SIGReg, and the masks of DropKey
-and dropout. Each save keeps the state of this generator, and a `--resume` continues from this state. A save of the code
+The generator of the GPU gives the sign flips, the mixup partners, the projections of SIGReg, the masks of DropKey
+and dropout, and the seeds of the dropout of the fused attention. Each save keeps the state of this generator, and a `--resume` continues from this state. A save of the code
 before `--reseed-gpu` does not have this state. Its resume starts the generator again from `--seed`, as each resume of
 that code did. The log of each resume on a GPU has one of these lines: `the GPU generator continues from the save`, or
 `the GPU generator starts again from --seed`.
@@ -514,8 +588,8 @@ context outputs.
 
 | Flag | Default | Effect | Limits | Example |
 |---|---|---|---|---|
-| `--kernels` (`train.py`) | `fused` | The series negatives, the sums of SIGReg and the time attention run the Triton kernels of `kernels.py`, with no Gram matrix of [B, B, T, T] values in memory. The series negatives read the real patches only. Their products are float16: on the latents of a step of 256 rows of 8,192 values (tau 1 and 2.5), the gradient of this term moves by at most 1.0e-4 of its norm. With latents near each other (a cosine of 0.99), the gradient of L_rep moves by about 2.5e-3 of its norm (`tests/test_kernels.py`). SIGReg computes one cosine and one sine for each value, and the 17 knots follow from them. The attention reads the kept keys of its mask only. The other values agree to the rounding. `torch`: the code of `loss.py`, and `scaled_dot_product_attention` | A GPU and Triton. On the CPU, the torch code runs. The attention of torch also runs with `--dropout`, with a head size other than 16, 24, 32, 64 or 128, and in the encoder of the student with `--dropkey`. At a head size of 24 or 32 (8 heads at width 192 or 256), one program of the attention reads the keys for a group of heads (`kernels.HEADS_FWD`). The head size 64 (8 heads at width 512) runs its own kernels, with one head in each program (`kernels.HEAD64_FWD`). The frozen backbone of `train_head.py` and of `score.py` runs the fused attention with no flag: in eval mode, it has no dropout and no DropKey | `python3 train.py --arch timestral --query-tokens --kernels torch` |
-| `--compile` (`train.py`) | `true` with `--arch timestral` and `--dropout 0`, else `false` | `torch.compile` of each layer of the Timestral backbone: the small kernels of a layer fuse into few kernels. The forecaster then has no gradient checkpoint: a compiled layer keeps one half of the values that it keeps by default for its backward, and computes the others again (`MEMORY_BUDGET` of `model.py`). The first step compiles for about 1 minute | `--arch timestral` on a GPU. `true` needs `--dropout 0`: a compiled layer draws other dropout masks. The compile needs a C compiler and `networkx`, which come with a pip or conda torch. A training also needs the setting `activation_memory_budget` of torch: without it, the run stops with an error that names the version of torch | `python3 train.py --arch timestral --query-tokens --compile false` |
+| `--kernels` (`train.py`) | `fused` | The series negatives, the sums of SIGReg and the time attention run the Triton kernels of `kernels.py`, with no Gram matrix of [B, B, T, T] values in memory. The series negatives read the real patches only. Their products are float16: on the latents of a step of 256 rows of 8,192 values (tau 1 and 2.5), the gradient of this term moves by at most 1.0e-4 of its norm. With latents near each other (a cosine of 0.99), the gradient of L_rep moves by about 2.5e-3 of its norm (`tests/test_kernels.py`). SIGReg computes one cosine and one sine for each value, and the 17 knots follow from them. The attention reads the kept keys of its mask only. The other values agree to the rounding. With `--dropout` p, the attention keeps each weight after the softmax with the probability 1 - p (rounded to 1/65,536), and divides it by this probability. The sums of the softmax add all the weights, as `dropout_p` of `scaled_dot_product_attention`. A Philox random number of the seed and of the place of a weight gives its mask, thus the backward draws the mask of the forward again. Each pass draws its seed from the GPU generator, thus a resume continues with the same draws. `torch`: the code of `loss.py`, and `scaled_dot_product_attention` | A GPU and Triton. On the CPU, the torch code runs. The attention of torch also runs with a head size other than 16, 24, 32, 64 or 128, with `--dropout` at a head size other than 24 or 32, and in the encoder of the student with `--dropkey`. At a head size of 24 or 32 (8 heads at width 192 or 256), one program of the attention reads the keys for a group of heads (`kernels.HEADS_FWD`). The head size 64 (8 heads at width 512) runs its own kernels, with one head in each program (`kernels.HEAD64_FWD`). The frozen backbone of `train_head.py` and of `score.py` runs the fused attention with no flag: in eval mode, it has no dropout and no DropKey | `python3 train.py --arch timestral --query-tokens --kernels torch` |
+| `--compile` (`train.py`) | `true` with `--arch timestral`, else `false` | `torch.compile` of each layer of the Timestral backbone: the small kernels of a layer fuse into few kernels. The forecaster then has no gradient checkpoint: a compiled layer keeps one half of the values that it keeps by default for its backward, and computes the others again (`MEMORY_BUDGET` of `model.py`). With `--dropout`, a compiled layer keeps all these values (`DROPOUT_MEMORY_BUDGET`): with a smaller budget, torch 2.9 draws the dropout masks again in the backward, and the gradient then does not agree with the forward. The first step compiles for about 1 minute | `--arch timestral` on a GPU. A compiled layer draws other dropout masks than an eager layer. The compile needs a C compiler and `networkx`, which come with a pip or conda torch. A training also needs the setting `activation_memory_budget` of torch: without it, the run stops with an error that names the version of torch | `python3 train.py --arch timestral --query-tokens --compile false` |
 | `--compile` (`train_head.py`) | `true` | `torch.compile` of the resblock or linear head, with dynamic shapes (the count of its latents changes at each step), and of the layers of a frozen Timestral backbone. The numbers change less than the TF32 rounding of the head | A GPU. The attention head of the paper stays eager. The first steps compile for about 1 minute | `python3 train_head.py --backbone X.pth --compile false` |
 
 A step of 256 rows has a peak of about 11,700 MiB of allocated memory at 4,096 values, and about

@@ -223,16 +223,16 @@ def test_losses(loss, monkeypatch):
     assert rel(g1, g0) < 3e-3
 
 
-def time_masks(N, T, queries):
+def time_masks(N, T, queries, K=9):
     """(mask, intervals) of N rows of T patches with left padding, the last one of padding only: the context mask, or the
-    mask of the 2 streams with random forecast blocks of 1 to 9 patches. Row 1 has no padding."""
+    mask of the 2 streams with random forecast blocks of 1 to K patches. Row 1 has no padding."""
     g = torch.Generator().manual_seed(2)
     pad = torch.arange(T)[None] < torch.randint(0, T, (N, 1), generator=g)
     pad[1], pad[-1] = False, True
     valid = TB.key_validity(pad)
     if not queries:
         return TB.context_mask(valid).to(DEVICE), TB.intervals(valid.to(DEVICE))
-    anchor, active = TB.sample_blocks(TB.first_real(pad) + 1, T, 9, g)
+    anchor, active = TB.sample_blocks(TB.first_real(pad) + 1, T, K, g)
     active = TB.reading_queries(anchor, active, valid)
     return TB.dhf_mask(anchor, active, valid).to(DEVICE), TB.intervals(*(t.to(DEVICE) for t in (valid, anchor, active)))
 
@@ -325,6 +325,176 @@ def test_attention_of_a_forecast_block(k, queries_only, blank):
     exact = F.scaled_dot_product_attention(q[:, skip:].transpose(1, 2), keys.transpose(1, 2), v.transpose(1, 2),
                                            attn_mask=mask[:, None, skip:]).transpose(1, 2)
     assert rel(out, exact) < 5e-6
+
+
+# ----------------------------------------------------------------------------- the dropout of the attention
+
+def seed_of(value):
+    """A seed of the dropout: an int64 tensor of 1 value on the device."""
+    return torch.tensor([value], dtype=torch.int64, device=DEVICE)
+
+
+def dropout_reference(q, k, v, mask, skip, keep, p):
+    """The float32 torch attention with the dropout mask ``keep`` [N, R, H, S]: the weights of the softmax, then the
+    dropped weights at 0 and the kept weights over the keep probability."""
+    s = torch.einsum("nrhd,nshd->nhrs", q, k) * q.shape[-1] ** -0.5
+    weights = torch.softmax(s.masked_fill(~mask[:, None, skip:], float("-inf")), dim=-1)
+    return torch.einsum("nhrs,nshd->nrhd", weights * keep.transpose(1, 2) / kernels.keep_probability(p), v)
+
+
+@pytest.mark.parametrize("heads, head", [(8, 32), (8, 24), (3, 32)])
+@pytest.mark.parametrize("streams", ["context", "two", "queries only"])
+def test_attention_with_dropout(streams, heads, head):
+    """kernels.attention with dropout against the float32 torch attention with the mask of kernels.attention_keep for
+    the same seed: the output, and the gradients of q, k and v of the backward kernels, which draw the mask again. In
+    float32, they agree to the float32 rounding. In HALF, the kernel is as near to float32 as the torch attention in
+    HALF. The masks of the runs: the encoder, the 2 streams of the forecaster and its last layer (the query tokens
+    only). 8 heads of 32 as at width 256, 8 heads of 24 as at width 192, and 3 heads of 32 in groups of 1 head."""
+    T, p, seed = 64, 0.25, seed_of(2026)
+    mask, iv = time_masks(3, T, streams != "context")
+    skip = T if streams == "queries only" else 0
+    N, S = mask.shape[0], mask.shape[-1]
+    g = torch.Generator().manual_seed(4)
+    qkv = [torch.randn(N, S, heads, head, generator=g).to(DEVICE) for _ in range(3)]
+    qkv[0] = qkv[0][:, skip:]
+    weight = torch.randn(N, S - skip, heads, head, generator=g).to(DEVICE)
+    keep = kernels.attention_keep(seed, N, S - skip, heads, S, p)
+    assert 0.6 < keep.float().mean() < 0.9
+
+    def run(fused, dtype):
+        q, k, v = (t.to(dtype).requires_grad_(True) for t in qkv)
+        out = (kernels.attention(q, k, v, *iv, None, p, seed) if fused
+               else dropout_reference(q, k, v, mask, skip, keep, p))
+        return [t.detach().float() for t in (out, *torch.autograd.grad(out, (q, k, v), weight.to(dtype)))]
+    exact = run(False, torch.float32)
+    for a, b in zip(run(True, torch.float32), exact):
+        assert rel(a, b) < 5e-6
+    for a, b, c in zip(run(True, HALF), run(False, HALF), exact):
+        assert rel(a, c) < 1.5 * rel(b, c)
+
+
+def dropout_reference_by_head(qkv, weight, mask, skip, keep, p):
+    """[the output, the gradients of q, k and v] of dropout_reference, with ``weight`` the gradient of the output. One
+    row and one head at a time: at 4,096 tokens, the weights of 3 rows of 8 heads take 1.5 GiB in float32."""
+    out = [torch.empty_like(t) for t in (weight, *qkv)]
+    for n in range(weight.shape[0]):
+        for h in range(weight.shape[2]):
+            q, k, v = (t[n:n + 1, :, h:h + 1].clone().requires_grad_(True) for t in qkv)
+            o = dropout_reference(q, k, v, mask[n:n + 1], skip, keep[n:n + 1, :, h:h + 1], p)
+            grads = torch.autograd.grad(o, (q, k, v), weight[n:n + 1, :, h:h + 1])
+            for target, value in zip(out, (o.detach(), *grads)):
+                target[n:n + 1, :, h:h + 1] = value
+    return out
+
+
+@pytest.mark.parametrize("streams", ["context", "two", "queries only"])
+def test_attention_dropout_at_the_shapes_of_the_run(streams):
+    """test_attention_with_dropout in float32 at the shapes of the dropout run: 8 heads of 32 (width 256), 2,048
+    patches (window 32,768, patch 16), forecast blocks of 1 to 64 patches, and dropout 0.1. The longest block has 64
+    patches (Intervals.reach): a dK/dV program of the query keys then reads 3 tiles of 32 query tokens, against 2 with
+    blocks of 1 to 9 patches. The interpreter of Triton runs 144 patches, with the same longest block."""
+    T, p, seed = 144 if kernels.INTERPRET else 2048, 0.1, seed_of(2026)
+    mask, iv = time_masks(3, T, streams != "context", K=64)
+    assert int(iv.reach) == (1 if streams == "context" else 64)
+    skip = T if streams == "queries only" else 0
+    N, S = mask.shape[0], mask.shape[-1]
+    g = torch.Generator().manual_seed(4)
+    qkv = [torch.randn(N, S, 8, 32, generator=g).to(DEVICE) for _ in range(3)]
+    qkv[0] = qkv[0][:, skip:]
+    weight = torch.randn(N, S - skip, 8, 32, generator=g).to(DEVICE)
+    q, k, v = (t.clone().requires_grad_(True) for t in qkv)
+    out = kernels.attention(q, k, v, *iv, None, p, seed)
+    fused = [out.detach(), *torch.autograd.grad(out, (q, k, v), weight)]
+    keep = kernels.attention_keep(seed, N, S - skip, 8, S, p)
+    for a, b in zip(fused, dropout_reference_by_head(qkv, weight, mask, skip, keep, p)):
+        assert rel(a, b) < 5e-6
+
+
+@pytest.mark.parametrize("p", [0.1, 0.5])
+def test_dropout_keeps_each_weight_with_the_keep_probability(p):
+    """kernels.attention_keep keeps a weight with the probability 1 - p, to the 16 bits of its random number, and the
+    masks of 2 neighbours are independent: 2 keys of one Philox call or of 2 calls, 2 tokens, 2 heads, 2 rows. Each
+    bound is 5 standard deviations."""
+    keep = kernels.attention_keep(seed_of(7), 4, 128, 8, 128, p)
+    rate, n = kernels.keep_probability(p), keep.numel()
+    assert abs(rate - (1 - p)) < 2 ** -16
+    assert abs(float(keep.float().mean()) - rate) < 5 * math.sqrt(rate * (1 - rate) / n)
+    for dim, lag in [(3, 1), (3, 2), (3, 7), (3, 8), (1, 1), (2, 1), (0, 1)]:
+        size = keep.shape[dim] - lag
+        both = float((keep.narrow(dim, 0, size) & keep.narrow(dim, lag, size)).float().mean())
+        assert abs(both - rate ** 2) < 5 * math.sqrt(rate ** 2 * (1 - rate ** 2) / (n * size / keep.shape[dim]))
+
+
+def test_dropout_keeps_the_mean_output():
+    """With values of 1, the output of each token is the sum of its kept weights over the keep probability. Its mean
+    over the tokens, the heads and 8 seeds is 1, to 5 standard deviations, and the outputs move with the mask."""
+    p, (mask, iv) = 0.3, time_masks(3, 64, True)
+    N, S = mask.shape[0], mask.shape[-1]
+    g = torch.Generator().manual_seed(9)
+    q, k = (torch.randn(N, S, 8, 32, generator=g).to(DEVICE) for _ in range(2))
+    v = torch.ones(N, S, 8, 32, device=DEVICE)
+    out = torch.stack([kernels.attention(q, k, v, *iv, None, p, seed_of(s))[..., 0] for s in range(8)])
+    assert torch.allclose(kernels.attention(q, k, v, *iv)[..., 0], torch.ones(()), atol=1e-6)
+    assert abs(float(out.mean()) - 1) < 5 * float(out.std()) / math.sqrt(out.numel()) and float(out.std()) > 0.02
+
+
+def test_the_seed_gives_the_mask():
+    """2 calls with the same seed give the same output and the same gradients. Another seed gives another mask: the
+    2 masks agree on a weight with the probability r^2 + (1 - r)^2 of 2 independent masks, r the keep probability."""
+    mask, iv = time_masks(3, 64, True)
+    N, S, p = mask.shape[0], mask.shape[-1], 0.2
+    g = torch.Generator().manual_seed(10)
+    qkv = [torch.randn(N, S, 8, 32, generator=g).to(DEVICE) for _ in range(3)]
+
+    def run(seed):
+        q, k, v = (t.clone().requires_grad_(True) for t in qkv)
+        out = kernels.attention(q, k, v, *iv, None, p, seed_of(seed))
+        return [out, *torch.autograd.grad(out.square().sum(), (q, k, v))]
+    a, b, c = run(11), run(11), run(12)
+    assert all(torch.equal(x, y) for x, y in zip(a, b))
+    assert not any(torch.equal(x, y) for x, y in zip(a, c))
+    one, other = (kernels.attention_keep(seed_of(s), N, S, 8, S, p) for s in (11, 12))
+    r, n = kernels.keep_probability(p), one.numel()
+    same = r ** 2 + (1 - r) ** 2
+    assert abs(float((one == other).float().mean()) - same) < 5 * math.sqrt(same * (1 - same) / n)
+
+
+def generator_state():
+    """The state of the generator of DEVICE."""
+    return torch.cuda.get_rng_state() if DEVICE == "cuda" else torch.get_rng_state()
+
+
+def test_dropout_0_is_the_attention_without_dropout():
+    """Dropout 0 runs the kernels without dropout: the same output and gradients to the bit, and no draw from the
+    generator. With dropout and no seed, kernels.attention draws its seed from the generator of the device of q
+    (kernels.dropout_seed)."""
+    _, iv = time_masks(3, 64, True)
+    g = torch.Generator().manual_seed(12)
+    qkv = [torch.randn(3, 128, 8, 32, generator=g).to(DEVICE) for _ in range(3)]
+
+    def run(*dropout):
+        q, k, v = (t.clone().requires_grad_(True) for t in qkv)
+        out = kernels.attention(q, k, v, *iv, None, *dropout)
+        return [out, *torch.autograd.grad(out.square().sum(), (q, k, v))]
+    state = generator_state()
+    assert all(torch.equal(x, y) for x, y in zip(run(), run(0.0)))
+    assert torch.equal(generator_state(), state)
+    torch.manual_seed(13)
+    seed = kernels.dropout_seed(torch.device(DEVICE))
+    torch.manual_seed(13)
+    assert all(torch.equal(x, y) for x, y in zip(run(0.2), run(0.2, seed)))
+    assert not torch.equal(run(0.2)[0], run(0.2)[0])      # each call draws a new seed
+
+
+def test_dropout_needs_the_kernels_of_all_heads():
+    """The kernels of all heads (head sizes 24 and 32) have the dropout. The other head sizes have none: dropout there
+    stops with an error, and the attention of torch runs (attention_available)."""
+    sizes = [head for head in range(1, 257) if kernels.attention_available(torch.device(DEVICE), head, 0.1)]
+    assert sizes == [24, 32]
+    mask, iv = time_masks(2, 40, False)
+    q = torch.randn(2, 40, 2, 64, device=DEVICE)
+    with pytest.raises(ValueError, match="head size 64"):
+        kernels.attention(q, q, q, *iv, None, 0.1)
 
 
 def frozen_backbone(query_tokens=True, width=64, heads=1):

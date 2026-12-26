@@ -1,0 +1,25 @@
+cf#513, 2026-12-24 (UTC): the box of [L9-Fixed] (run_box_bk_l9fixed_brief.md), run by its runner (scripts/box_bk/).
+
+cf-513bk (vast 67822973, offer 65422174, machine 154241, 2 x RTX 5090, 32,607 MiB each, driver 580.178.04, Taiwan, 1.174 USD/h,
+  download 1.30 USD/TB, 224 CPU cores, 503 GB RAM, disk 60 GB: no local copy of GiftEvalPretrain, the trainer and the heads read the Hub)
+  22:45      the orchestrator rented it (orchestrator/logs/rent_cf-513bk.log: the kit provision stopped at its SSH check, a timeout of
+             30 s; SSH works).
+  22:54      first_steps_bk.sh: the agent token file and the second token file (/root/.cf513_hf_token2, the token of [L9]), md5 = elisa;
+             the Hub gate 57.3 MB/s (gate 80: FAIL; a measure only).
+  22:55-22:58  setup_bk.sh: gcc, the GIFT-Eval seed, setup_base_box.sh (GIFT-Eval data md5 = elisa, the imports), the check folder, no
+             token in a login shell, the HF cache or /workspace/cf513. 22:56 code_756450d0 (md5 of the tree MATCH d7d529c8).
+  22:59-23:09  the GPU tests of 756450d0 on GPU 1: 210 passed (5 files, each pytest exit code 0).
+  23:00-23:07  check_step1_bk.sh on GPU 0: the step-1 model of the FLAGS and a step-1 save of the trainer (PASS after a fix of the check).
+  23:11      the trainer of [L9-Fixed] on GPU 0 (supervise.sh, stop_at.sh at 130k, oom_guard.sh) and the elisa puller (each 5k save to S3).
+  23:19      start_bk.sh stopped on one failed SSH call (its kill -0 test of the trainer PID). The trainer ran on. start_rest_bk.sh did the
+             rest: the first steps, the 1k check, the muP record of the first save. 23:21 stops_gpu1_bk.sh on GPU 1 (heads and scores of
+             10k, 20k, 40k), watch_bk.sh (the stop rule), end_copy_bk130.sh, stop_watch_bk.sh (the events, the disk, the credit).
+  00:29-00:51 (12-25)  the 10k head on GPU 1 (the Hub stream): no step in its first 11 min, then 0.46 steps/s. The trainer fell to 1.43
+             steps/s (data wait 36 %, the window 00:40-00:50) from 2.23 (data wait 5 %, 23:58-00:08). The order of the orchestrator
+             (about 00:50): the head stopped by PID at 00:51, the heads on the new box cf-513bl, the 3 scores of each stop on GPU 1 of
+             cf-513bk (scores_gpu1_bk.sh from 00:58, local GIFT-Eval data). The trainer is back at 2.18 steps/s.
+  03:05-03:35 (12-25)  the Hub route of the box fell: the trainer 0.90 steps/s (data wait about 62 %, 03:15-03:25), the Hub gate 26.5 MB/s
+             (03:29). The order of the orchestrator (about 03:38): the trainer moves to cf-513bm at its 35k save.
+  03:39-     the 10k scores on GPU 1 (scores_gpu1_bk.sh; the 10k head final of cf-513bl copied again after a cut copy).
+  04:08:55   stop_at.sh (STOP_K 35): the trainer stopped right after its 35k save (SIGTERM to PID 18343). 04:16 the 35k pair on cf-513bm
+             (md5 = this box). 04:25 the jobs that waited for 130k stopped (end_copy_bk130.sh on elisa, stop_at.sh 130k on the box).

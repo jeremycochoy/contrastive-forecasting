@@ -232,24 +232,37 @@ class CausalNorm(nn.Module):
 class GRUEncoder(nn.Module):
     """Each patch is a sequence of W values for a bidirectional GRU of 2 layers. The last
     hidden states, a projection and a skip of the patch give e. The GRU of the student runs
-    under a gradient checkpoint, as in the paper runs (at batch 256: 16,384 sequences of a patch)."""
+    under a gradient checkpoint, as in the paper runs (at batch 256: 16,384 sequences of a patch).
 
-    def __init__(self, W, H, hidden=128):
+    ``flags`` (the Timestral backbone): the count of the flags of the missing values. They come
+    after the values of the patch, as for the Timestral patch embedding. Each step of the GRU then
+    reads a value and its flag (a label value gets the flag 0), and the skip reads all inputs."""
+
+    def __init__(self, W, H, hidden=128, flags=0):
         super().__init__()
-        self.W, self.dtype = W, "fp32"   # load_backbone sets the precision of a frozen pass
-        self.gru = nn.GRU(input_size=1, hidden_size=hidden, num_layers=2, batch_first=True,
-                          bidirectional=True)
+        self.W, self.flags, self.dtype = W, flags, "fp32"   # load_backbone sets the precision of a frozen pass
+        self.gru = nn.GRU(input_size=2 if flags else 1, hidden_size=hidden, num_layers=2,
+                          batch_first=True, bidirectional=True)
         self.proj = nn.Linear(hidden * 2, H)
-        self.skip = nn.Linear(W, H)
+        self.skip = nn.Linear(W + flags, H)
         self.layer_norm = nn.LayerNorm(H)
 
     def last_hidden(self, flat):
         _, hidden = self.gru(flat)
         return torch.cat([hidden[-2], hidden[-1]], dim=-1)
 
-    def forward(self, x):                                   # x: [B, T, C, W]
+    def steps(self, x):
+        """[B, T, C, W + flags] -> [B * T * C, W, 1 or 2]: the steps of the GRU."""
+        if not self.flags:
+            return x.reshape(-1, self.W, 1)
+        n = self.flags
+        values = torch.cat([x[..., :n], x[..., 2 * n:]], dim=-1)
+        flags = F.pad(x[..., n:2 * n], (0, self.W - n))
+        return torch.stack([values, flags], dim=-1).reshape(-1, self.W, 2)
+
+    def forward(self, x):                                   # x: [B, T, C, W + flags]
         with autocast(self.dtype):
-            flat = x.reshape(-1, self.W, 1)
+            flat = self.steps(x)
             if self.training:
                 h = checkpoint(self.last_hidden, flat, use_reentrant=False)
             else:
@@ -692,7 +705,7 @@ class TimestralBackbone(Backbone):
         self.seasonality_embedding = LabelEmbedding(n_seasonalities, label_dim)
         tail = 2 * label_dim if labels else 0
         self.encoder = (PatchEmbedding(2 * patch + tail, width) if patch_embedding == "timestral"
-                        else GRUEncoder(patch + tail, width))
+                        else GRUEncoder(patch + tail, width, flags=patch))
         self.transformer = TimestralStack(
             self.encoder, width, heads, encoder_layers, forecaster_layers, query_tokens, conv=conv,
             dropout=dropout, dtype=dtype, qk_norm=qk_norm, attn_out_norm=attn_out_norm,
@@ -710,12 +723,13 @@ class TimestralBackbone(Backbone):
     def inputs(self, x_norm, freq_ids, seasonality_ids, freq_embs=None, seasonality_embs=None,
                patch=None, pad=None):
         """[B, T_raw, C] -> [B, T, C, F]: the values of each patch, then the flags of its missing
-        values (the Timestral patch embedding: ``pad`` [B, T_raw, C], the values that are not
-        observed, rev_norm.pad_mask), then the 2 label embeddings (with ``labels``)."""
+        values (the Timestral patch embedding and the GRU: ``pad`` [B, T_raw, C], the values that are
+        not observed, rev_norm.pad_mask), then the 2 label embeddings (with ``labels``)."""
         B, T_raw, C = x_norm.shape
         to_patches = lambda t: t.view(B, T_raw // self.W, self.W, C).permute(0, 1, 3, 2)
         x = to_patches(x_norm)
-        if isinstance(self.transformer.input_to_latent, PatchEmbedding):
+        encoder = self.transformer.input_to_latent
+        if isinstance(encoder, PatchEmbedding) or getattr(encoder, "flags", 0):
             flags = torch.zeros_like(x_norm) if pad is None else pad.to(x_norm.dtype)
             x = torch.cat([x, to_patches(flags)], dim=-1)
         if self.labels:
@@ -898,19 +912,22 @@ class TimestralBackbone(Backbone):
 # A private setting of torch (torch._functorch.config.activation_memory_budget): measure the memory and the time of a
 # step again after an update of torch. With 1.0 (no limit), a step of 256 rows of 8,192 values does not fit in 32 GB.
 MEMORY_BUDGET = 0.5
+# The budget of the layers with dropout: no limit. With a budget below 1.0, torch 2.9 can compute the random draws of a
+# dropout again in the backward, and the backward then reads other masks than the forward (the gradient of a layer
+# moved by about 4 % in tests/test_speed.py).
+DROPOUT_MEMORY_BUDGET = 1.0
 
 
 def compile_layers(model, frozen=False):
     """torch.compile of each Timestral layer of the model (TB.TimestralLayer), for a GPU: the many small kernels of a
     layer fuse into few kernels. The numbers of a layer change less than its bf16 rounding. The first call of each
     kind of pass compiles it: about 1 minute for a run. Call it after make_teacher: a copy of a compiled layer runs
-    the original layer. The compiled layers draw other dropout masks, thus a model in training needs dropout 0. It
-    also has no gradient checkpoint: a compiled layer keeps the values for its backward in MEMORY_BUDGET of the memory
-    that they take by default, and computes the others again. ``frozen``: the model only runs in eval mode (a head),
-    with no dropout. One graph for each size of a pass."""
+    the original layer. The compiled layers draw other dropout masks than the eager layers. A model in training has
+    no gradient checkpoint: a compiled layer keeps the values for its backward in MEMORY_BUDGET of the memory that
+    they take by default, and computes the others again. With dropout, it keeps all of them
+    (DROPOUT_MEMORY_BUDGET). ``frozen``: the model only runs in eval mode (a head), with no dropout. One graph for
+    each size of a pass."""
     layers = [m for m in model.modules() if isinstance(m, TB.TimestralLayer)]
-    if not frozen and any(layer.p > 0 for layer in layers):
-        raise ValueError("the compiled layers need dropout 0: they draw other dropout masks than the eager layers")
     if not frozen and not hasattr(torch._functorch.config, "activation_memory_budget"):
         raise RuntimeError(f"torch {torch.__version__} has no setting "
                            "torch._functorch.config.activation_memory_budget: the compiled layers of a training need "
@@ -919,7 +936,9 @@ def compile_layers(model, frozen=False):
     # attention, and the passes of a head. The default limit of 8 would run the next kinds without compile.
     torch._dynamo.config.recompile_limit = max(torch._dynamo.config.recompile_limit, 64)
     if not frozen:
-        torch._functorch.config.activation_memory_budget, model.checkpointing = MEMORY_BUDGET, False
+        dropout = any(layer.p > 0 for layer in layers)
+        torch._functorch.config.activation_memory_budget = DROPOUT_MEMORY_BUDGET if dropout else MEMORY_BUDGET
+        model.checkpointing = False
     for layer in layers:
         layer.compile(dynamic=False)
     return model
@@ -942,6 +961,8 @@ def build_backbone(arch="ours", **config):
 # ----------------------------------------------------------------------------- muP
 
 HIDDEN, OUTPUT, INPUT, FIXED = "hidden", "output", "input", "fixed"
+MUP_RULE, COMPLETEP_RULE, PAPER_RULE = "mup", "completep", "paper"   # the rules of mup_setup: 2 flags, our backbone
+NORMS = (nn.LayerNorm, nn.RMSNorm, TB.RMSNorm)   # out of the blocks, their gains keep the AdamW epsilon (completep_eps)
 
 
 def mup_rules(model, base, delta):
@@ -978,16 +999,52 @@ def mup_class(shapes, out_dims, in_dims):
     return OUTPUT if in_scales else INPUT if out_scales else FIXED
 
 
-def mup_setup(model, config, base_width=64, base_layers=3, init_input=0.3, init_output=0.0):
-    """muP with a base width (Tensor Programs V) and the depth rule of CompleteP (base 3 layers):
-    the init scales, the attention logit scale and the residual branch scale. Returns
-    {name: (lr multiplier, weight decay multiplier)} of each parameter."""
+def mup_stacks(model):
+    """{the name prefix: the layers} of the 2 stacks of residual layers: the encoder and the forecaster."""
+    return {"transformer.encoder_layers.": model.transformer.encoder_layers,
+            "transformer.layers.": model.transformer.layers}
+
+
+def mup_setup(model, config, base_width=64, base_layers=3, init_input=0.3, init_output=0.0, *, rule):
+    """muP from a base model of the width ``base_width`` with ``base_layers`` layers in each stack. The rules:
+    - MUP_RULE (--mup): the width rules of muP (Tensor Programs V, Adam) and the depth rule of Depth-muP (Yang, Yu, Zhu
+      and Hayou, Tensor Programs VI, ICLR 2024, arXiv 2310.02244, Eq. 1 and Table 1 with Adam). A stack of L layers
+      multiplies each residual branch (branch_factor) and the rate of each weight matrix of a branch (depth_rates) by
+      sqrt(base_layers / L). The paper gives no depth rule of the init, the AdamW epsilon and the weight decay, and no
+      depth rule of the biases, the norm gains and the depthwise conv: they keep their width rules.
+    - COMPLETEP_RULE (--completep): CompleteP (Dey and others, "Don't be lazy: CompleteP enables compute-efficient deep
+      transformers", arXiv 2505.01618, Table 1 with alpha = 1). Its init, rates and weight decays are those of the width
+      rules, with no depth factor. Each residual branch gets base_layers / L, and each parameter the AdamW epsilon of
+      completep_eps. Our backbone has no unembedding: h and f leave through an RMSNorm. Thus the output multiplier of
+      Table 1 has no weight.
+    - PAPER_RULE: the muP of the paper runs, our backbone. The width rules, and each residual branch times base_layers
+      / L, the residual scale of CompleteP. The --mup of the code before the rules had it.
+    The width rules give the init (mup_init), the attention logit scale (mup_scales), and the rate and the weight decay
+    of each weight. Returns {name: (lr multiplier, weight decay multiplier, AdamW epsilon multiplier)} of each
+    parameter."""
+    if rule not in (MUP_RULE, COMPLETEP_RULE, PAPER_RULE):
+        raise ValueError(f"rule {rule!r}: give {MUP_RULE!r}, {COMPLETEP_RULE!r} or {PAPER_RULE!r}")
     with torch.random.fork_rng(devices=[]), torch.device("meta"):
         base = build_backbone(**dict(config, width=base_width))
         delta = build_backbone(**dict(config, width=2 * base_width))
     rules = mup_rules(model, base, delta)
-    stacks = {"transformer.encoder_layers.": model.transformer.encoder_layers,
-              "transformer.layers.": model.transformer.layers}
+    mup_init(model, rules, init_input, init_output)
+    mup_scales(model, config, base_width, base_layers, rule)
+    record_mup(model, dict(base_width=base_width, base_layers=base_layers, init_input=init_input,
+                           init_output=init_output, rule=rule))
+    rates = {name: ((1.0 / m_in, m_in) if kind in (HIDDEN, OUTPUT) and bias_of is None else (1.0, 1.0))
+             for name, (kind, m_in, bias_of) in rules.items()}
+    depth = depth_rates(model, base_layers) if rule == MUP_RULE else {}
+    eps = completep_eps(model, rules, config["width"] / base_width, base_layers) if rule == COMPLETEP_RULE else {}
+    return {name: (lr * depth.get(name, 1.0), decay, eps.get(name, 1.0)) for name, (lr, decay) in rates.items()}
+
+
+def mup_init(model, rules, init_input, init_output):
+    """The init of the width rules (mup_setup, with the classes of mup_rules). A bias gets sqrt(m) times its init, with
+    m the fan-in factor of its weight. The output weights of the last layer of each stack get ``init_output`` times
+    their init, and an output weight ``init_output`` / sqrt(m). An input weight out of the stacks gets ``init_input``
+    times its init. A hidden weight keeps its init: its variance 1 / fan-in falls with the width."""
+    stacks = mup_stacks(model)
     last = {f"{s}{len(layers) - 1}.{w}" for s, layers in stacks.items() if len(layers)
             for w in layers[-1].output_weights}
     params = dict(model.named_parameters())
@@ -1007,21 +1064,60 @@ def mup_setup(model, config, base_width=64, base_layers=3, init_input=0.3, init_
                 scale = 1.0
             if scale != 1.0:
                 params[name].mul_(scale)
-    mup_scales(model, config, base_width, base_layers)
-    record_mup(model, dict(base_width=base_width, base_layers=base_layers, init_input=init_input,
-                           init_output=init_output))
-    return {name: ((1.0 / m_in, m_in) if kind in (HIDDEN, OUTPUT) and bias_of is None else (1.0, 1.0))
-            for name, (kind, m_in, bias_of) in rules.items()}
 
 
-def mup_scales(model, config, base_width, base_layers):
+def mup_scales(model, config, base_width, base_layers, rule):
     """Set the muP scales of each layer (mup_setup): the attention logit scale sqrt(base head size) / head size, and
-    the residual branch scale base_layers / the layers of its stack. A scale of 1 / sqrt(head size) or 1 stays None."""
+    the residual branch scale of the rule (branch_factor). A scale of 1 / sqrt(head size) or 1 stays None."""
     hd, base_hd = config["width"] // config["heads"], base_width // config["heads"]
-    for stack in (model.transformer.encoder_layers, model.transformer.layers):
+    for stack in mup_stacks(model).values():
         for layer in stack:
             layer.set_scales(attn_scale=math.sqrt(base_hd) / hd if hd != base_hd else None,
-                             branch_scale=base_layers / len(stack) if len(stack) != base_layers else None)
+                             branch_scale=branch_factor(rule, base_layers, len(stack)))
+
+
+def branch_factor(rule, base_layers, layers):
+    """The factor of each residual branch of a stack of ``layers`` layers: sqrt(base_layers / layers) with MUP_RULE
+    (Depth-muP), base_layers / layers with COMPLETEP_RULE and PAPER_RULE. None at the base depth."""
+    if layers == base_layers:
+        return None
+    return math.sqrt(base_layers / layers) if rule == MUP_RULE else base_layers / layers
+
+
+def depth_rates(model, base_layers):
+    """{name: sqrt(base_layers / L)} of each weight matrix of a residual branch in a stack of L layers: the factor of
+    its rate in Depth-muP with Adam (Tensor Programs VI, Table 1: eta / sqrt(L)). These matrices are the attention
+    projections, the gate of the attention and the linear layers of the feed-forward net. A stack at the base depth
+    keeps its rates."""
+    return {prefix + name: math.sqrt(base_layers / len(layers))
+            for prefix, layers in mup_stacks(model).items() if len(layers) != base_layers
+            for name, p in layers.named_parameters() if p.dim() == 2}
+
+
+def completep_eps(model, rules, m_n, base_layers):
+    """{name: the factor of its AdamW epsilon} of CompleteP (mup_setup), with m_N = ``m_n`` the width over the base
+    width, and m_L = L / ``base_layers`` in a stack of L layers. Table 1 gives 2 rows:
+    - each parameter of a residual block: 1 / (m_N m_L). A weight matrix of a block takes its fan-in factor m (the
+      factor of its rate) for m_N: our choice, as w3 of SwiGLU has m = 1,365 / 683 at 2 times the base width,
+    - the embeddings and the unembedding: 1 / m_N. Our embeddings are the input weights of the patch embedding, the
+      query token and the label tables. Our backbone has no unembedding.
+    Our choices for the parameters out of the blocks that Table 1 does not name: a hidden weight (the hidden layer of
+    the patch embedding) 1 / m, a bias the factor of its weight, and a norm 1."""
+    stacks = {prefix: len(layers) / base_layers for prefix, layers in mup_stacks(model).items()}
+    norms = {f"{mod_name}.{name}" for mod_name, module in model.named_modules() if isinstance(module, NORMS)
+             for name, _ in module.named_parameters(recurse=False)}
+    eps = {}
+    for name, (kind, m_in, bias_of) in rules.items():
+        m_l = next((m_l for prefix, m_l in stacks.items() if name.startswith(prefix)), None)
+        if m_l is not None:
+            eps[name] = 1.0 / ((m_in if kind == HIDDEN and bias_of is None else m_n) * m_l)
+        elif bias_of is not None:
+            eps[name] = eps[bias_of]
+        elif name in norms:
+            eps[name] = 1.0
+        else:
+            eps[name] = 1.0 / m_in if kind == HIDDEN else 1.0 / m_n
+    return eps
 
 
 MUP_RECORD = "mup_config"   # the buffer of the arguments of mup_setup: a save holds them, as arch_config
@@ -1034,9 +1130,28 @@ def record_mup(model, arguments):
 
 def mup_of(state):
     """The arguments of mup_setup of a state dict (record_mup). None: no muP, or a save of the code before the
-    record."""
+    record. A record with no rule comes from the code before the rules: old_rule gives its rule."""
     record = state.get(MUP_RECORD)
-    return None if record is None else json.loads(bytes(record.tolist()).decode())
+    if record is None:
+        return None
+    arguments = json.loads(bytes(record.tolist()).decode())
+    return arguments if "rule" in arguments else {**arguments, "rule": old_rule(config_of(state), arguments)}
+
+
+def old_rule(config, arguments):
+    """The rule of the muP ``arguments`` of the code before the rules, for the model ``config`` (config_of). That code
+    had the width rules and the residual scale base_layers / L: PAPER_RULE, which our backbone keeps. A Timestral
+    backbone with the base depth in each stack has the model of MUP_RULE. At another depth, no flag gives its model:
+    ValueError."""
+    layers = (config["encoder_layers"], config["forecaster_layers"])
+    if config.get("arch", "ours") == "ours":
+        return PAPER_RULE
+    if all(n in (0, arguments["base_layers"]) for n in layers):
+        return MUP_RULE
+    raise ValueError(f"the muP record {arguments} has no rule: it comes from the code before --mup and --completep. "
+                     f"That code multiplied each residual branch by {arguments['base_layers']} / layers ({layers[0]} "
+                     f"+ {layers[1]} layers) with the width rules of muP, and no flag gives this model. Use the code "
+                     "of its run")
 
 
 # ----------------------------------------------------------------------------- Moirai patch sizes
@@ -1098,7 +1213,8 @@ def load_backbone(path, device="cpu", dtype="fp32"):
     """A saved backbone, in eval mode. ``dtype``: the precision of its pass. The heads and the
     scores of the paper read fp32. fp16 runs the GRU, the attention, the feed-forward net and
     the convolution in fp16: the frozen pass of the head without attention. A save with the
-    arguments of muP (MUP_RECORD) gets the muP scales of its training from them."""
+    arguments of muP (MUP_RECORD) gets the muP scales of its training from them, with the rule of
+    the save (mup_of)."""
     state = torch.load(path, map_location="cpu", weights_only=False)
     state = {k: v for k, v in state.items() if not k.startswith("channel_mixing_module.")}
     config, mup = config_of(state), mup_of(state)
@@ -1107,8 +1223,9 @@ def load_backbone(path, device="cpu", dtype="fp32"):
         if isinstance(module, GRUEncoder):
             module.dtype = dtype
     if mup is not None:   # the muP scales of the training, from the arguments of mup_setup
-        mup_scales(model, config, mup["base_width"], mup["base_layers"])
+        mup_scales(model, config, mup["base_width"], mup["base_layers"], mup["rule"])
         record_mup(model, mup)
+        state[MUP_RECORD] = getattr(model, MUP_RECORD)   # a record of the code before the rules gets its rule
     else:                 # no muP arguments: the scales of the float32 buffers
         for name, layer in model.named_modules():
             if isinstance(layer, (Layer, TB.TimestralLayer)):

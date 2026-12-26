@@ -31,7 +31,7 @@ def test_a_flag_wins_over_the_paper_mix():
 
 @pytest.mark.parametrize("flags", [["--query-tokens"], ["--qk-norm", "true"], ["--attn-out-norm", "true"],
                                    ["--block-norm", "layer"], ["--ffn", "gelu"], ["--mup", "true"],
-                                   ["--norm", "timestral"], ["--patch-embedding", "timestral"],
+                                   ["--completep", "true"], ["--norm", "timestral"], ["--patch-embedding", "timestral"],
                                    ["--forecast-block", "8"]])
 def test_the_timestral_flags_need_the_timestral_backbone(flags):
     with pytest.raises(SystemExit):
@@ -60,8 +60,9 @@ def test_the_defaults_of_the_timestral_backbone():
     args = train.parse_args(["--arch", "timestral"])
     assert (args.heads, args.norm, args.patch_embedding, args.latent_sphere, args.dropout, args.dropkey) == (
         5, "timestral", "timestral", "true", 0.0, 0.0)
-    assert (args.qk_norm, args.attn_out_norm, args.block_norm, args.ffn, args.mup, args.conv_kernel) == (
-        False, False, "rms", "swiglu", False, 3)
+    assert (args.qk_norm, args.attn_out_norm, args.block_norm, args.ffn, args.conv_kernel) == (
+        False, False, "rms", "swiglu", 3)
+    assert (args.mup, args.completep, args.mup_rule) == (False, False, None)
     assert (args.query_tokens, args.time_scale_embedding, args.width) == (False, "zero", 320)
 
 
@@ -80,9 +81,9 @@ def test_the_timestral_backbone_has_the_latent_sphere_unless_the_command_turns_i
 
 
 @pytest.mark.parametrize("flags", [["--loss", "values"], ["--norm", "instance"], ["--mup", "true"],
-                                   ["--width", "100"]])
+                                   ["--completep", "true"], ["--width", "100"]])
 def test_the_limits_of_the_timestral_backbone(flags):
-    # --mup true needs a count of heads that divides 64 (5 heads at width 320), and the width needs --heads when it
-    # is not a multiple of 64.
+    # --mup true and --completep true need a count of heads that divides 64 (5 heads at width 320), and the width
+    # needs --heads when it is not a multiple of 64.
     with pytest.raises(SystemExit):
         train.parse_args(["--arch", "timestral"] + flags)
