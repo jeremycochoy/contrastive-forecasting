@@ -1,4 +1,4 @@
-"""cf#528 figure 1: GM-MASE and GM-CRPS against the training step, the 5 runs against [S64].
+"""cf#528 figure 1: GM-MASE and GM-CRPS against the training step, the 6 runs against [S64].
 
 Data: results/<run>/scores.csv (this PR) and the scores.csv of [S64] (the branch of cf#513). The band around
 [S64] is the noise threshold of the paper figure: the largest gap between the 2 seeds of [E+Lrep] at one stop from
@@ -22,19 +22,22 @@ RUN3B = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_
          "_sigregressphere1_b64_fb64_d2z80k")
 RUN3C = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1"
          "_sigregressphere1_sigreghsphere_b64_fb64_d2z80k")
+RUN3CLEAN = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1"
+             "_sigregresprespherec073_sigregf1_b64_fb64_d2z80k")
 S64 = "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"
 S64_REF = ("origin/feature/contrastive-forecasting-513-sigrege01:"
            f"reports/2026-12-01_timestral_backbone/results/{S64}/scores.csv")
 CONTEXTS = [("ts", "context 32,768"), ("ts_c8192", "context 8,192"), ("ts_c1024", "context 1,024")]
 METRICS = [("gm_mase", "GM-MASE"), ("gm_crps", "GM-CRPS")]
 BAND = {"gm_mase": 0.0186, "gm_crps": 0.0105}
-RUNS = ("S64", "run1", "run2", "run3", "run3b", "run3c")
+RUNS = ("S64", "run1", "run2", "run3", "run3b", "run3c", "run3clean")
 HUE = {"S64": "#3b4cc0", "run1": "#e66101", "run2": "#1b9e77", "run3": "#9c27b0", "run3b": "#d62728",
-       "run3c": "#17becf"}
+       "run3c": "#17becf", "run3clean": "#8c510a"}
 LABEL = {"S64": "[S64] (EMA teacher)", "run1": "run 1: along T, and on h", "run2": "run 2: along B",
          "run3": "run 3: along T and B, the residual at the scale of h",
          "run3b": "run 3b (3Sphere): along T and B, the residual on the sphere",
-         "run3c": "run 3c: along T and B on sphere(h), the residual on the sphere"}
+         "run3c": "run 3c: along T and B on sphere(h), the residual on the sphere",
+         "run3clean": "3Clean: along T and B on h and f before the sphere, the residual before the sphere"}
 INK, GRID = "#191919", "#e6e6e6"
 
 
@@ -47,7 +50,8 @@ def style(ax):
 
 def main():
     runs = {name: pd.read_csv(HERE.parent / "results" / d / "scores.csv")
-            for name, d in [("run1", RUN1), ("run2", RUN2), ("run3", RUN3), ("run3b", RUN3B), ("run3c", RUN3C)]}
+            for name, d in [("run1", RUN1), ("run2", RUN2), ("run3", RUN3), ("run3b", RUN3B), ("run3c", RUN3C),
+                            ("run3clean", RUN3CLEAN)]}
     csv = subprocess.run(["git", "show", S64_REF], capture_output=True, check=True).stdout
     runs["S64"] = pd.read_csv(io.BytesIO(csv))
     fig, axes = plt.subplots(2, 3, figsize=(10.5, 5.6), sharex=True, sharey="row")

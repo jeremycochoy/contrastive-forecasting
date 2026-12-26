@@ -2,10 +2,10 @@
 
 One panel for each cosine (2 different series at the same patch, lag 1 patch in one series, lag 512 patches in one
 series) and one panel for the scale of h. Cosines (scripts/latent_position.py: 64 real windows, 2,048 patches each):
-results/latent_position.csv ([S64] and run 1) and the latent_position.csv in the results folder of runs 2, 3, 3b
-and 3c. The scale of h (scripts/residual_variance.py, the same windows): results/residual_variance.csv, the
-residual_variance*.csv in the results folders of runs 3, 3b and 3c, and the residual_variance_3sphere.csv of the
-resume of run 3b (scripts/measure3sphere.sh, the stops 55k to 80k). Run from this folder:
+results/latent_position.csv ([S64] and run 1) and the latent_position.csv in the results folder of runs 2, 3, 3b,
+3c and 3Clean. The scale of h (scripts/residual_variance.py, the same windows): results/residual_variance.csv, the
+residual_variance*.csv in the results folders of runs 3, 3b, 3c and 3Clean, and the residual_variance_3sphere.csv of
+the resume of run 3b (scripts/measure3sphere.sh, the stops 55k to 80k). Run from this folder:
     python3 plot_latents.py
 """
 from pathlib import Path
@@ -21,13 +21,16 @@ RUN3B = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_
          "_sigregressphere1_b64_fb64_d2z80k")
 RUN3C = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1"
          "_sigregressphere1_sigreghsphere_b64_fb64_d2z80k")
-RUNS = ("S64", "run1", "run2", "run3", "run3b", "run3c")
+RUN3CLEAN = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1"
+             "_sigregresprespherec073_sigregf1_b64_fb64_d2z80k")
+RUNS = ("S64", "run1", "run2", "run3", "run3b", "run3c", "run3clean")
 HUE = {"S64": "#3b4cc0", "run1": "#e66101", "run2": "#1b9e77", "run3": "#9c27b0", "run3b": "#d62728",
-       "run3c": "#17becf"}
+       "run3c": "#17becf", "run3clean": "#8c510a"}
 LABEL = {"S64": "[S64] (EMA teacher)", "run1": "run 1: along T, and on h", "run2": "run 2: along B",
          "run3": "run 3: along T and B, the residual at the scale of h",
          "run3b": "run 3b (3Sphere): along T and B, the residual on the sphere",
-         "run3c": "run 3c: along T and B on sphere(h), the residual on the sphere"}
+         "run3c": "run 3c: along T and B on sphere(h), the residual on the sphere",
+         "run3clean": "3Clean: along T and B on h and f before the sphere, the residual before the sphere"}
 PANELS = [("across_same_patch", "2 series, the same patch"), ("within_lag1", "lag 1 patch, one series"),
           ("within_lag512", "lag 512 patches, one series")]
 INK, GRID = "#191919", "#e6e6e6"
@@ -45,7 +48,7 @@ def cosines():
     top = pd.read_csv(HERE.parent / "results" / "latent_position.csv")
     top.loc[top.run == "new", "run"] = "run1"
     frames = [top] + [pd.read_csv(HERE.parent / "results" / d / "latent_position.csv")
-                      for d in (RUN2, RUN3, RUN3B, RUN3C)]
+                      for d in (RUN2, RUN3, RUN3B, RUN3C, RUN3CLEAN)]
     df = pd.concat(frames)
     return df[df.stop_k >= 10]
 
@@ -57,7 +60,8 @@ def h_scale():
               [r / "residual_variance.csv", r / RUN3 / "residual_variance.csv",
                r / RUN3 / "residual_variance_ref.csv", r / RUN3B / "residual_variance_parts.csv",
                r / RUN3B / "residual_variance_3sphere.csv",
-               r / RUN3C / "residual_variance.csv", r / RUN3C / "residual_variance_ref.csv"]]
+               r / RUN3C / "residual_variance.csv", r / RUN3C / "residual_variance_ref.csv",
+               r / RUN3CLEAN / "residual_variance.csv"]]
     df = pd.concat(frames)[["run", "stop_k", "h_sq_per_coordinate"]]
     df = df[df.run.isin(RUNS)].drop_duplicates(["run", "stop_k"])
     return df.astype({"stop_k": int})
