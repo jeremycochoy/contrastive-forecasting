@@ -1,4 +1,4 @@
-"""SIGReg on the forecast residual (#528 runs 3 to 3c, train.py --sigreg-residual). r = sphere(h_{t+1}) - f_t, with
+"""SIGReg on the forecast residual (#528, train.py --sigreg-residual). r = sphere(h_{t+1}) - f_t, with
 f_t the forecast of h_{t+1} at the horizon 1: one more pass of the query tokens with blocks of 1 patch
 (model.tiled_queries horizon_1), with no gradient. The term is loss.sigreg_batch of r with the target N(0, c/K) of
 --residual-variance. The tests run the torch code on the CPU."""
@@ -18,8 +18,7 @@ import train  # noqa: E402
 
 TINY = ["--arch", "timestral", "--query-tokens", "--rep-weight", "0", "--teacher", "none", "--width", "32", "--heads",
         "2", "--encoder-layers", "1", "--forecaster-layers", "1", "--window", "256", "--device", "cpu"]
-RUN3 = ["--sigreg-h", "0", "--sigreg-t", "1", "--sigreg-batch", "1", "--sigreg-residual", "1"]
-RUN3C = RUN3 + ["--sigreg-h-sphere", "true"]
+RSPHERE = ["--sigreg-h", "0", "--sigreg-t", "1", "--sigreg-batch", "1", "--sigreg-residual", "1"]
 FORECASTER = ("transformer.forecast_query", "transformer.layers.", "transformer.forecaster_norm.")
 
 
@@ -100,8 +99,8 @@ def test_the_horizon_1_forecast_reads_all_the_patches_before_its_patch():
 
 def test_the_residual_does_not_change_with_the_scale_of_h():
     """The forecaster reads h on the sphere: a residual of h at its own scale lets the encoder meet the target c with a
-    longer h and an exact forecast (#528 run 3). r compares sphere(h) with f, thus no scale of h changes it."""
-    args, model, x, ids = tiny(RUN3)
+    longer h and an exact forecast (#528). r compares sphere(h) with f, thus no scale of h changes it."""
+    args, model, x, ids = tiny(RSPHERE)
     model.eval()
     with torch.no_grad():
         xr = model.inputs(model.rev_norm(x), ids, ids, None, None, pad=model.rev_norm.pad_mask)
@@ -114,10 +113,10 @@ def test_the_residual_does_not_change_with_the_scale_of_h():
 
 
 def test_the_residual_before_the_sphere_reads_h_and_f_at_their_own_scale():
-    """3Clean (#528): r = h_{t+1} - f_t with h and f before the sphere. f before the sphere is the output of the RMSNorm
+    """Clean (#528): r = h_{t+1} - f_t with h and f before the sphere. f before the sphere is the output of the RMSNorm
     of the forecaster, and on the sphere it gives the forecast of the residual on the sphere. Thus this r changes with
     the scale of h."""
-    args, model, x, ids = tiny(RUN3 + ["--residual-before-sphere", "true", "--residual-variance", "0.95"])
+    args, model, x, ids = tiny(RSPHERE + ["--residual-before-sphere", "true", "--residual-variance", "0.95"])
     model.eval()
     with torch.no_grad():
         xr = model.inputs(model.rev_norm(x), ids, ids, None, None, pad=model.rev_norm.pad_mask)
@@ -133,38 +132,15 @@ def test_the_residual_before_the_sphere_reads_h_and_f_at_their_own_scale():
 
 
 def test_the_residual_before_the_sphere_in_the_loss_gives_its_gradient_to_the_encoder_only():
-    """3Clean (#528) through train.latent_objective: the flag changes the residual term, and the term gives no gradient
+    """Clean (#528) through train.latent_objective: the flag changes the residual term, and the term gives no gradient
     to the forecaster."""
-    _, _, on_sphere, _ = step(RUN3 + ["--residual-variance", "0.95"])
-    _, _, terms, grads = step(RUN3 + ["--residual-before-sphere", "true", "--residual-variance", "0.95"])
+    _, _, on_sphere, _ = step(RSPHERE + ["--residual-variance", "0.95"])
+    _, _, terms, grads = step(RSPHERE + ["--residual-before-sphere", "true", "--residual-variance", "0.95"])
     assert not torch.equal(terms["sigreg_residual"], on_sphere["sigreg_residual"])
     forecaster = [n for n in grads if n.startswith(FORECASTER)]
     encoder = [n for n in grads if n.startswith(("encoder.", "transformer.encoder_layers."))]
     assert forecaster and all(grads[n] is None or float(grads[n].abs().max()) == 0.0 for n in forecaster)
     assert any(grads[n] is not None and float(grads[n].abs().max()) > 0 for n in encoder)
-
-
-def terms_of_a_scaled_h(flags, scale):
-    """The terms of one train.latent_objective of a tiny model, with the latents h of the model times ``scale``."""
-    args, model, x, ids = tiny(flags)
-    forward = model.forward
-    model.forward = lambda *arguments, **keywords: (lambda f, h, e: (f, scale * h, e))(*forward(*arguments, **keywords))
-    torch.manual_seed(2)
-    return train.latent_objective(model.train(), x, ids, ids, None, None, args)[1]
-
-
-@pytest.mark.parametrize("pooled", [[], ["--sigreg-h", "1"]])
-def test_with_sigreg_h_sphere_the_loss_does_not_change_with_the_scale_of_h(pooled):
-    """Run 3c (#528): the SIGReg terms on h read sphere(h). Then each term of the loss reads h on the sphere or through
-    a cosine, thus no scale of h changes it. With the flag off, the terms on h change with the scale."""
-    base, long = terms_of_a_scaled_h(RUN3C + pooled, 1.0), terms_of_a_scaled_h(RUN3C + pooled, 2.5)
-    on_h = ["sigreg_t", "sigreg_batch"] + (["sigreg_h"] if pooled else [])
-    assert sorted(base) == sorted(["l_align", "sigreg_e", "sigreg_residual"] + on_h)
-    for name in base:
-        torch.testing.assert_close(long[name], base[name], rtol=1e-5, atol=1e-6)
-    off, off_long = terms_of_a_scaled_h(RUN3 + pooled, 1.0), terms_of_a_scaled_h(RUN3 + pooled, 2.5)
-    for name in on_h:
-        assert not torch.allclose(off_long[name], off[name], rtol=1e-3)
 
 
 def step(flags):
@@ -191,7 +167,7 @@ def step(flags):
 
 def test_the_term_reads_the_projections_of_sigreg_on_h_and_draws_no_random_number():
     state_off, _, terms_off = step(["--sigreg-h", "0", "--sigreg-t", "1", "--sigreg-batch", "1"])[:3]
-    state_on, calls, terms_on, _ = step(RUN3)
+    state_on, calls, terms_on, _ = step(RSPHERE)
     assert "sigreg_residual" not in terms_off and "sigreg_residual" in terms_on
     assert torch.equal(state_on, state_off) and len(calls) == 2 and calls[1] is calls[0] is not None
     for name in ("l_align", "sigreg_e", "sigreg_t", "sigreg_batch"):
@@ -199,7 +175,7 @@ def test_the_term_reads_the_projections_of_sigreg_on_h_and_draws_no_random_numbe
 
 
 def test_the_residual_term_gives_its_gradient_to_the_encoder_only():
-    _, _, terms, grads = step(RUN3)
+    _, _, terms, grads = step(RSPHERE)
     assert torch.isfinite(terms["sigreg_residual"]) and float(terms["sigreg_residual"]) > 0
     forecaster = [n for n in grads if n.startswith(FORECASTER)]
     encoder = [n for n in grads if n.startswith(("encoder.", "transformer.encoder_layers."))]
@@ -209,7 +185,6 @@ def test_the_residual_term_gives_its_gradient_to_the_encoder_only():
 
 @pytest.mark.parametrize("flags", [["--sigreg-residual", "1"], ["--query-tokens", "--residual-variance", "0"],
                                    ["--query-tokens", "--sigreg-residual", "1", "--latent-sphere", "false"],
-                                   ["--query-tokens", "--sigreg-h-sphere", "true", "--latent-sphere", "false"],
                                    ["--query-tokens", "--residual-before-sphere", "true", "--residual-variance",
                                     "0.95"],
                                    ["--query-tokens", "--sigreg-residual", "1", "--residual-before-sphere", "true"]])

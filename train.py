@@ -71,7 +71,7 @@ RESIDUAL_VARIANCE = 0.72    # --residual-variance: the mean c of [S64], [E+Lrep]
 # no teacher, and it reads none of the flags of LATENT_FLAGS.
 _OURS = dict(width=320, encoder_layers=6, forecaster_layers=6, schedule="constant", latent_sphere="true",
              ema_tau=0.99995, ema_schedule="ramp", sigreg_e=1.0, sigreg_h=1.0, sigreg_t=0.0, sigreg_batch=0.0,
-             sigreg_residual=0.0, residual_variance=RESIDUAL_VARIANCE, sigreg_h_sphere="false",
+             sigreg_residual=0.0, residual_variance=RESIDUAL_VARIANCE,
              residual_before_sphere="false", sigreg_f_t=0.0, sigreg_f_batch=0.0, negatives=L.NEGATIVES,
              horizon_weights="equal", precision="bf16", mup=True, teacher="ema", grad_clip=0.0)
 LOSSES = {
@@ -82,10 +82,12 @@ LOSSES = {
                    latent_sphere="false", precision="fp32", mup=False, grad_clip=1.0),
 }
 LATENT_FLAGS = ("teacher", "ema_tau", "ema_schedule", "sigreg_e", "sigreg_h", "sigreg_t", "sigreg_batch", "negatives",
-                "sigreg_residual", "residual_variance", "sigreg_h_sphere", "residual_before_sphere",
+                "sigreg_residual", "residual_variance", "residual_before_sphere",
                 "sigreg_f_t", "sigreg_f_batch",
-                "horizon_weights", "align_weight",
+                "horizon_weights", "align_weight", "sigreg_lambda",
                 "rep_weight", "contrastive_weight", "tau")
+# The weights of the SIGReg terms: --lambda multiplies each of them by lambda.
+SIGREG_WEIGHTS = ("sigreg_e", "sigreg_h", "sigreg_t", "sigreg_batch", "sigreg_residual", "sigreg_f_t", "sigreg_f_batch")
 # The flags that give the rate of each step (lr_at). Each save records them, and check_resume reads them.
 RATE_FLAGS = ("schedule", "steps", "lr", "warmup")
 # The arguments of the model (M.config_of) that do not have the name of their flag.
@@ -194,10 +196,6 @@ def parse_args(argv=None):
                         "the horizon 1, from one more pass of the query tokens with blocks of 1 patch and no gradient: "
                         "only the encoder gets the gradient of r. It needs --query-tokens and --latent-sphere true, "
                         "reads the projections of SIGReg on h, and the losses CSV logs sigreg_residual")
-    p.add_argument("--sigreg-h-sphere", choices=("true", "false"),
-                   help="true: the SIGReg terms on h (--sigreg-h, --sigreg-t, --sigreg-batch) read h on the sphere "
-                        "of the forecaster, thus they do not change with the scale of h. It needs --latent-sphere true "
-                        "(false)")
     p.add_argument("--residual-before-sphere", choices=("true", "false"),
                    help="true: r of --sigreg-residual compares h and f before the sphere of the forecaster: "
                         "r = h_{t+1} - f_t, with f_t the output of the forecaster after its RMSNorm (false: "
@@ -230,6 +228,11 @@ def parse_args(argv=None):
     p.add_argument("--align-weight", type=float,
                    help="the weight of L_align at each horizon (align: 10). The pooled term of --query-tokens has "
                         f"{POOLED_WEIGHT:g} times this weight")
+    p.add_argument("--lambda", dest="sigreg_lambda", type=float,
+                   help="the share of SIGReg in the loss, above 0 and below 1 (off): lambda x (the SIGReg terms at "
+                        "their weights) + (1 - lambda) x L_align. It sets the weight of L_align to 1 - lambda and "
+                        "multiplies the weight of each SIGReg term by lambda. It needs --loss align, --rep-weight 0 and "
+                        "--query-tokens, and refuses --align-weight")
     p.add_argument("--rep-weight", type=float, help="the weight of L_rep (align: 0.1)")
     p.add_argument("--rep-positive", choices=L.REP_POSITIVES,
                    help="--loss align: the positive of L_rep. pair (the default): the cosine of (h_t, h^T_t). "
@@ -309,11 +312,13 @@ def parse_args(argv=None):
         p.error("--residual-before-sphere true needs --sigreg-residual above 0")
     if a.residual_before_sphere == "true" and a.residual_variance is None:
         p.error("--residual-before-sphere true needs --residual-variance: the default c is that of r on the sphere")
+    align_given = a.align_weight is not None
     for preset in (ARCHS[a.arch], LOSSES[a.loss], MIXES[a.mix], DEFAULTS, {f"mup_{k}": v for k, v in MUP.items()},
                    dict(horizons=HORIZONS, forecast_block=max(1, a.window // a.patch // FORECAST_PART))):
         for k, v in preset.items():
             if getattr(a, k, None) is None:
                 setattr(a, k, v)
+    apply_lambda(p, a, align_given)
     check_teacher(p, a, ema_flags)
     check_arch(p, a, given)
     check_query_tokens(p, a, given, horizon_flags)
@@ -352,6 +357,22 @@ def parse_args(argv=None):
     if len(set(blocks)) < len(blocks):
         p.error("--save-at: 2 steps in one block of 1,000 steps write one file")
     return a
+
+
+def apply_lambda(p, a, align_given):
+    """--lambda: the loss is lambda x (the SIGReg terms at their weights) + (1 - lambda) x L_align. The pooled term of
+    --query-tokens has POOLED_WEIGHT times --align-weight, thus --align-weight is (1 - lambda) / POOLED_WEIGHT."""
+    if a.sigreg_lambda is None:
+        return
+    if not 0 < a.sigreg_lambda < 1:
+        p.error("--lambda: above 0 and below 1")
+    if align_given:
+        p.error("--lambda sets the weight of L_align: give no --align-weight")
+    if a.loss != "align" or a.rep_weight or not a.query_tokens:
+        p.error("--lambda needs --loss align, --rep-weight 0 and --query-tokens: its loss is L_align and SIGReg only")
+    a.align_weight = (1 - a.sigreg_lambda) / POOLED_WEIGHT
+    for name in SIGREG_WEIGHTS:
+        setattr(a, name, a.sigreg_lambda * getattr(a, name))
 
 
 def check_teacher(p, a, ema_flags):
@@ -423,8 +444,6 @@ def check_query_tokens(p, a, given, horizon_flags):
     a flag of the horizons of our forecaster with --query-tokens (it has no horizon)."""
     if a.residual_variance is not None and a.residual_variance <= 0:
         p.error("--residual-variance: above 0")
-    if a.sigreg_h_sphere == "true" and a.latent_sphere != "true":
-        p.error("--sigreg-h-sphere true needs --latent-sphere true: the terms read h on the sphere of the forecaster")
     if not a.query_tokens:
         if "--forecast-block" in given:
             p.error("--forecast-block needs --query-tokens")
@@ -538,11 +557,10 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, s
     # One draw of the projections for the terms on h, at the place of the draw of SIGReg on h. With no term, no draw.
     a = L.projections(h) if args.sigreg_h or args.sigreg_t or args.sigreg_batch or args.sigreg_residual or f_terms \
         else None
-    latent = model.sphere(h) if args.sigreg_h_sphere == "true" else h
     for name, weight, term in (("sigreg_h", args.sigreg_h, L.sigreg), ("sigreg_t", args.sigreg_t, L.sigreg_time),
                                ("sigreg_batch", args.sigreg_batch, L.sigreg_batch)):
         if weight:
-            terms[name] = term(latent, pad, a=a)
+            terms[name] = term(h, pad, a=a)
             total = total + weight * terms[name]
     if args.sigreg_residual:
         r, r_pad = forecast_residual(model, h, zero_pad, pad, first, series, args.residual_before_sphere == "true")

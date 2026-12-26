@@ -1,4 +1,4 @@
-"""SIGReg of f before the sphere (#528, 3Clean, train.py --sigreg-f-t and --sigreg-f-batch). f: the query tokens of
+"""SIGReg of f before the sphere (#528, Clean, train.py --sigreg-f-t and --sigreg-f-batch). f: the query tokens of
 the training pass after the RMSNorm of the forecaster, before its sphere, with their gradient. The 2 terms are those of
 --sigreg-t and --sigreg-batch, over the forecasts of L_align. The tests run the torch code on the CPU."""
 import inspect
