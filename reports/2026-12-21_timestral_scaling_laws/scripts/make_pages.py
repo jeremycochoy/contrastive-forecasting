@@ -231,7 +231,7 @@ def envelope_traces(runs, metric, x_of_run, x_name, row, col=None, view=None):
 
 
 def law_trace(runs, metric, group, view, span, axes):
-    """The joint law of a loss in the samples plot (L_align: along the compute-optimal line; contrastive loss: its
+    """The joint law of a loss in the samples plot (L_align: along the compute-optimal line, contrastive loss: its
     one size) or in the compute plot (its lowest value at each C = 6 N D), dashed, with its hover text."""
     import envelope
     import scaling_law

@@ -47,7 +47,7 @@ def batch_size(command):
 
 
 def read_segment(path):
-    """One losses CSV; the live run can end with a partial line."""
+    """One losses CSV. The live run can end with a partial line."""
     frame = pd.read_csv(path, on_bad_lines='skip')
     return frame.apply(pd.to_numeric, errors='coerce').dropna(subset=['step'])
 

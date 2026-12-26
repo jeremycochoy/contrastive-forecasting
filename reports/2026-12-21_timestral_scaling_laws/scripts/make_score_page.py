@@ -70,7 +70,7 @@ def block_text(args, label):
 
 def mup_text(args):
     """The muP of a run: its base model, then the depth factor of each stack deeper than the base. mup_rule 'mup' is
-    Depth-muP; the code before mup_rule multiplies each residual branch by base / L."""
+    Depth-muP. The code before mup_rule multiplies each residual branch by base / L."""
     if args.get('completep'):
         return f"CompleteP from width {args['mup_base_width']}, base depth {args['mup_base_layers']} layers"
     if not args.get('mup'):

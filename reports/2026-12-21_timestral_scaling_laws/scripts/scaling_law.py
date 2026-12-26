@@ -41,7 +41,7 @@ def record_lows(keys, y):
 def stop_set(n, d, y, floor=None):
     """The stops of one loss in millions (N, D), the record stops of the 3 plots, and the weight of each size
     record: the samples of the longest run of its column over the most samples of all the runs. floor: (N, D, score)
-    of other stops of the loss, which the law must stay at or below with no gap target; 'bound' holds all of them."""
+    of other stops of the loss, which the law must stay at or below with no gap target. 'bound' holds all of them."""
     bound = (n, d, y) if floor is None else tuple(np.concatenate([a, b]) for a, b in zip((n, d, y), floor))
     n, d = n / 1e6, d / 1e6
     c, columns = 6 * n * d, size_key(n)
@@ -90,7 +90,7 @@ def scan(stops, alphas, betas):
 
 def careful(fits):
     """Among the fits with a largest gap at most NEAR_BEST above the best: the one with the largest E. The data does
-    not fix E; the largest E gives the most careful law, with the smallest gains from more N and more D."""
+    not fix E. The largest E gives the most careful law, with the smallest gains from more N and more D."""
     close = fits[fits[:, 0] <= fits[:, 0].min() + NEAR_BEST]
     return close[np.argmax(close[:, 1])], close
 
@@ -255,8 +255,8 @@ def size_curve(law, n):
 
 
 def compute_curve(law, c):
-    """The lowest value of the law at each C = 6 N D: two plots, E + K / C^gamma (C in 10^12, N and D in millions);
-    one size, on the line 6 N D = C, for N in the range of the runs."""
+    """The lowest value of the law at each C = 6 N D: two plots, E + K / C^gamma (C in 10^12, N and D in millions).
+    One size: on the line 6 N D = C, for N in the range of the runs."""
     if two_plots(law):
         return law['E'] + law['K'] * (c / 1e12) ** -law['gamma']
     line = np.geomspace(*law['n_range'], 200)

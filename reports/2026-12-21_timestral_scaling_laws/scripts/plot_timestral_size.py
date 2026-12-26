@@ -136,7 +136,7 @@ def draw_envelope(axis, runs, metric, plateau):
 
 
 def draw_laws(axis, runs, metric):
-    """The joint law of each loss (dashed): L_align along the compute-optimal line, against N; contrastive, its one
+    """The joint law of each loss (dashed): L_align along the compute-optimal line, against N. Contrastive, its one
     size, at its most samples."""
     laws = joint_laws(runs, metric)
     sizes = np.geomspace(*envelope_range(runs), 40)
@@ -197,7 +197,7 @@ def size_text(n):
 
 
 def style_size_axis(axis, x_values, sizes):
-    """Ticks at the sizes of the runs; the points of a size spread a little around its tick."""
+    """Ticks at the sizes of the runs. The points of a size spread a little around its tick."""
     axis.set_xlim(*X_LIMITS)
     axis.xaxis.set_major_locator(FixedLocator(sizes))
     grid = [m * 10 ** e for e in (5, 6, 7) for m in range(1, 10)]

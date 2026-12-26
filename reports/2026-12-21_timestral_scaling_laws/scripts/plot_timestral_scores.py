@@ -1,5 +1,5 @@
 """Figure 2: GIFT-Eval GM-MASE and GM-CRPS of the head at each stop against the samples seen, log-log.
-All runs in each panel; the color of a point gives the optimizer steps at that stop."""
+All runs in each panel. The color of a point gives the optimizer steps at that stop."""
 import sys
 from pathlib import Path
 
@@ -73,7 +73,7 @@ def y_limits(runs, metric, plateau):
 
 
 def style_panel(axis, runs, metric, plateau):
-    """Log x; y spaced as log(score - plateau), numbered with the score (shifted_axis.py)."""
+    """A log x axis, and a y axis spaced as log(score - plateau), numbered with the score (shifted_axis.py)."""
     label, _ = METRICS[metric]
     axis.set(xscale='log', ylabel=f'{label}\n{shifted_axis.spacing_text(plateau)}')
     shifted_axis.apply(axis, plateau, y_limits(runs, metric, plateau))

@@ -44,7 +44,7 @@ CONTRASTIVE_NAMES = {
 }
 # More contrastive labels: run -> label position (samples, loss). The red curve at the top.
 EXTRA_CONTRASTIVE_LABELS = {'timestral_dhf8_tau03': (1.2e2, 0.85)}
-# Short names of older L_align runs; the other runs take their label (folder_runs.run_label)
+# Short names of older L_align runs. The other runs take their label (folder_runs.run_label)
 ALIGN_NAMES = {
     'timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k': 'width 256, L_rep 1',
     'timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k': 'width 256, no L_rep',

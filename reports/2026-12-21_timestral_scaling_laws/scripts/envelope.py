@@ -2,7 +2,7 @@
 Fit groups: the runs of each loss, except its 18.0M column (old settings: no good model of that size). The 18.0M
 runs of a loss are no target, but each fit of the loss stays at or below them.
 Two fits for each loss, both of the form of Chinchilla: the law of each plot, E + K / x^s fitted on that plot alone
-(plot_law), and one law L(N, D) for the loss (joint_laws). L_align: the law of the size plot and the compute plot; the
+(plot_law), and one law L(N, D) for the loss (joint_laws). L_align: the law of the size plot and the compute plot. The
 samples plot gives it no input and shows it along the compute-optimal line C = 6 N D. Each fit stays at or below every
 point of the plots that it fits, the 18.0M runs of the loss too."""
 import numpy as np
