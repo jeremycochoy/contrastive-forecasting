@@ -428,7 +428,7 @@ Mixed. For each metric, the joint law of L_align is one law of the size N (the p
 
 Refuted for GM-MASE. The law gives D ~ N^0.011, so a bigger model needs almost the same number of samples: 20.4M samples (80k D2Z steps at batch 256) at 6.5M parameters, and 20.9M (82k steps) at 60.9M parameters. With alpha / beta at 1, 60.9M would need 145M samples (567k steps): the answer depends on the fit. At 46.0M the law predicted 0.741 to 0.754, and [F] gives 0.7653: the runs at 17.0M and 46.0M gain less than the law. For GM-CRPS the runs agree with the law. The samples table is in details.json (key `tables.samples_for_size`).
 
-The fits and figures are in the [scaling-law report](https://github.com/jeremycochoy/contrastive-forecasting/blob/feature/contrastive-forecasting-513-scaling-laws/reports/2026-12-21_timestral_scaling_laws/timestral_scaling_laws.md).
+The fits and figures are in the [scaling-law report](https://github.com/jeremycochoy/contrastive-forecasting/blob/experiments/reports/2026-12-21_timestral_scaling_laws/timestral_scaling_laws.md).
 
 ## 10. Open hypotheses
 
