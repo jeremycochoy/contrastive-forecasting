@@ -1,0 +1,9 @@
+2026-12-25T04:24:05Z stops (GPU 1): start (scores only, the heads run on cf-513bl): timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k, stops 20 40, score code /workspace/cf513/code_756450d0, labels ts ts_c8192 ts_c1024
+2026-12-25T06:08:06Z stops (GPU 1): 20k: heads/20k.done: /workspace/cf513/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k/heads/checkpoints/timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k_20k_resblock_final.pth
+2026-12-25T06:08:06Z stops (GPU 1): SCORE START 20k ts
+2026-12-25T07:00:09Z stops (GPU 1): SCORE END 20k ts: ok (peak GPU memory 5794 MiB)
+2026-12-25T07:00:09Z stops (GPU 1): SCORE START 20k ts_c8192
+2026-12-25T07:12:11Z stops (GPU 1): SCORE END 20k ts_c8192: ok (peak GPU memory 1960 MiB)
+2026-12-25T07:12:11Z stops (GPU 1): SCORE START 20k ts_c1024
+2026-12-25T07:16:01Z stops (GPU 1): SCORE END 20k ts_c1024: ok (peak GPU memory 960 MiB)
+2026-12-25T07:16:01Z stops (GPU 1): STOP COMPLETE 20k

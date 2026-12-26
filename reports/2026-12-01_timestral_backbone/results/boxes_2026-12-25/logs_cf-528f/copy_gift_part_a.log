@@ -1,0 +1,6 @@
+2026-12-25T19:01:23Z copy part_a: start: 75 folders (era5_2000 to wind_power) to /workspace/gift, revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874, no token
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[32m✓ Downloaded[0m
+  path: /workspace/gift
+2026-12-25T19:23:40Z copy part_a: try 1: hf download rc 0
+2026-12-25T19:23:40Z copy part_a: end: rc 0, 22 min, 271 GB in its folders

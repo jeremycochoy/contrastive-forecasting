@@ -1,0 +1,7 @@
+2026-12-25T19:20:20Z
+cf-528e: the last scores (3Sphere 6, lrep 10k 3) on elisa; PULL END 3sphere 102 files, mup 64, lrep 95: 0 mismatch; audit_s3: 20, 38, 40 files, 0 problem; box logs 22 files, 0 mismatch
+Destroyed instance 67946192
+  Label:  cf-528e
+  GPU:    4× RTX 5090
+  Uptime: 4h 26m
+  Spent:  $13.36

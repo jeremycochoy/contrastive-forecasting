@@ -1,0 +1,12 @@
+The end of the trainer of row C7 of the ablation = timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC7_emaconst (cf#513) on cf-513az, 2026-12-22
+
+The row: C7 (suffix _abC7_emaconst). The change: --ema-schedule constant. The reference: blue with the sphere.
+The trainer: GPU 7 of cf-513az, start 15:09:16 UTC (supervise.sh, start 1 of 20, no new start), end 23:02:01 UTC with exit code 0
+  after step 80,000 (7 h 52 min 45 s, 2.82 steps/s in the mean). stop_at.sh found the 80k save and its optimizer file (step 80000)
+  at 23:02:06. The losses at step 79,800 and 80,000: 272.7514 and 274.4241 (the means of the last 1k blocks: 261.7 to 262.4).
+The stop rule (the orchestrator, 15:3x UTC): no NaN, no inf, no EMERGENCY save, no "rows dropped" line in train.log, no ALARM, no
+  NOTE and no LOSS UP event of watch_az.sh v2.
+S3 (s3://model.artifacts/manual/cf_runs/cf-513/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC7_emaconst/ckpt/, each ETag = the box file): the saves of the 4 stops 10k, 20k, 40k and 80k
+  with their optimizer files, the _final.pth and the _final_optimizer.pth (fast_end_copy.sh, the event RUN END IN S3 at 23:02:50),
+  and the backbone of each other save (the puller).
+The heads at 10k, 40k, 80k and 20k: jobs of the shared queue ablation_claims/ (the order of the orchestrator of 21:05 UTC).

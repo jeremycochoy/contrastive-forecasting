@@ -1,0 +1,437 @@
+\section{Latent Forecasting}
+\label{sec:method}
+
+Latent Forecasting predicts the next patch of a series in latent
+space. The model has three stages: a patch embedding, an encoder and a
+forecaster. A small head, trained after the model, maps the latent
+forecasts back to values. The subsections below define each part, then
+the loss and the head.
+
+\subsection{Architecture}
+\label{sec:architecture}
+
+A multivariate series has several variates, and the model reads
+each variate as one sequence of values. A batch counts variates.
+In training, the variates of one series can read each other through a
+variate attention (Section~\ref{sec:forecaster}). At test time, each
+variate is a separate series. A training window has $T = 32{,}768$
+values. We normalise it (Section~\ref{sec:normalisation}) and cut it into
+$T_p = T / W = 2{,}048$ non-overlapping patches of $W = 16$ values. Each
+stage of the model writes one latent of size $\dmodel$ for each patch.
+\begin{itemize}
+\item The patch embedding maps patch $t$ to the embedding $e_t$
+  (Section~\ref{sec:patch-embedding}).
+\item The encoder, a causal transformer, maps $e_0, \ldots, e_t$ to
+  the encoder latent $h_t$.
+\item The forecaster, a causal transformer, maps $h_0, \ldots, h_s$ and the
+  query tokens $q_{s+1}, \ldots, q_{t+1}$ to $f_t$, the forecast of
+  the latent of patch $t + 1$. All the query tokens are one learned
+  vector. The query token $q_t$ is this vector at the RoPE position of
+  patch $t$. The forecast block of patch
+  $t + 1$ starts after patch $s$, and the forecaster reads no latent
+  of the block (Section~\ref{sec:loss}).
+\end{itemize}
+
+The encoder ends with an RMSNorm, and the latent $h_t$ is its
+output. The forecaster reads $h_t$ on the sphere of radius
+$\sqrt{\dmodel}$. The forecaster also ends with an RMSNorm, and the
+forecast $f_t$ is its output on the sphere. The embedding $e_t$ and the
+query tokens are not on the sphere. We preferred a sphere of radius $\sqrt{\dmodel}$ because a vector on it has a
+root mean square of $1$ for each coordinate, which is the scale of the
+output of a layer normalisation. During a \emph{latent rollout}, at test time for a long horizon, the forecaster also reads its
+own forecasts in latent space (Section~\ref{sec:forecast-head}), and the sphere fixes the norm of these
+inputs too.
+
+\subsection{Normalisation}
+\label{sec:normalisation}
+
+The series of a pretraining corpus have levels and amplitudes that
+differ by orders of magnitude, so a foundation model normalises each
+series before it reads it. A standard method is instance
+normalisation, as in RevIN~\citep{kim2022revin}. It computes one mean
+$\mu$ and one standard deviation $\sigma$ over the observed values of
+the context, and the model reads $(x_t - \mu) / \sigma$. The forecast
+$\hat{y}$ goes back to values as $\hat{y}\,\sigma + \mu$.
+Moirai~\citep{woo2024moirai} uses this method, and computes $\sigma$ as
+the square root of the unbiased variance plus $10^{-5}$.
+
+Our forecaster predicts the next patch at every position of the window
+in one pass, so the window also holds the targets. One mean and one
+standard deviation over the whole window would put information from
+these targets into the inputs.
+
+\subsubsection[Causal normalisation]{Causal normalisation}
+\label{sec:causal-norm}
+
+We use the causal normalisation
+of Timestral~\citep{mistral2026timestral}. The statistics of a value
+read the observed values of the variate up to the end of its patch: their
+mean $m_t$ and their standard deviation $s_t$, with the Bessel
+correction and a floor of $10^{-6}$. All the values of a patch share
+these statistics. The model reads
+%
+\[
+  z_t \;=\; \operatorname{asinh}\!\Big(\frac{x_t - m_t}{s_t}\Big).
+\]
+The asinh is close to the identity near $0$ and grows as a logarithm
+for large values, so a spike stays in a small range. A value that is
+not observed (NaN in the data, Section~\ref{sec:data}) gets
+$z_t = 0$, and no statistic reads it.
+
+At test time, the future values are unknown, so the statistics
+stop at the last patch of the context. A forecast $\hat{z}$ of every
+future step goes back to values as $m + s \sinh(\hat{z})$, with $m$
+and $s$ the statistics of this last patch.
+
+\subsubsection[Exponentially weighted moving average]{Exponentially weighted moving average}
+\label{sec:ewma}
+
+Our ablation replaces the causal normalisation with an
+exponentially weighted moving average (EWMA), whose statistics at
+step $t$ read the observed values up to $t$, with no asinh
+(Section~\ref{sec:ablation}):
+\begin{align*}
+  m_t &= (1 - \alpha)\, m_{t-1} + \alpha\, x_t, \\
+  v_t &= (1 - \alpha)\, v_{t-1} + \alpha\, (x_t - m_t)^2, \\
+  z_t &= \frac{x_t - m_t}{\max\big(\sqrt{v_t},\, 10^{-5}\big)}.
+\end{align*}
+We set $\alpha = 2 / (s + 1)$ with the span $s = 128$. This gives
+$\alpha \approx 0.0155$ and a half-life of about $44$ values. The
+recursion starts at $t = 0$ from $m_{-1}$ and $v_{-1}$, the mean and
+the variance of the first $16$ observed values, so the statistics inside the
+first patch read the whole patch. When a series starts with padding
+(Section~\ref{sec:data}), the statistics start at the first observed
+value, and the
+padding stays at $0$. A value that is not observed gets $0$ and does
+not change the statistics. If the padding ends inside a patch, the first
+$16$ observed values extend into the next patch, and $m_{-1}$ and
+$v_{-1}$ include values from the target of the patch that holds the
+first observed value. The losses therefore skip this patch.
+
+With the EWMA, the statistics at test time stop at
+the last value of the context. The forecast $\hat{y}$ of every future
+step goes back to values as $\hat{y}\,\sigma + \mu$, with $\mu = m_t$
+and $\sigma = \max(\sqrt{v_t}, 10^{-5})$ at this last value.
+
+\subsection{Patch embedding}
+\label{sec:patch-embedding}
+
+TimesFM~\citep{das2024timesfm} embeds a patch with the residual block of
+TiDE~\citep{das2023tide}: a small MLP (linear, activation, linear) of
+the patch values, summed with a linear map of the same values, then a
+layer normalisation. The first layer of the MLP reads the patch as one
+vector of $W$ values.
+
+Our patch embedding is the residual block of Timestral. It reads
+$2W$ numbers: the $W$ normalised values of the patch, and $W$ flags,
+each $1$ for a value that is not observed and $0$ otherwise. A linear
+map to the hidden width $4\dmodel$, a SiLU and a linear map to
+$\dmodel$ give the MLP output. We add a linear map of the same $2W$
+numbers, and the sum is $e_t$, with no normalisation after it.
+
+Our ablation replaces this patch embedding with a bidirectional GRU.
+This GRU (Section~\ref{sec:ablation}) reads the $W$ values and the $W$ flags of a patch as a sequence of  $W$
+steps, in time order. Each step reads a value and its flag. This gives
+the patch embedding a chance to model the local temporal structure
+that an MLP collapses into a single linear projection. The GRU has
+$2$ layers with $128$ units in each direction. A linear map takes the
+final hidden states of the two directions ($256$ numbers) to
+$\mathbb{R}^{\dmodel}$. We add a linear map of the  $W$ values, and a
+layer normalisation gives $e_t$.
+
+\subsection{Encoder and forecaster}
+\label{sec:forecaster}
+
+The encoder and the forecaster are causal transformers with the same
+block (Figure~\ref{fig:block}), the block of Timestral with our
+convolution, of width $\dmodel$ and with
+$n_{\mathrm{head}} = 8$ attention heads. In each block, a depthwise causal convolution of kernel size
+$k_{\mathrm{conv}} = 3$ reads the stream, an RMSNorm follows,
+and the time attention reads the result.
+The residual connection adds the attention output to the stream as it
+was before the convolution. The time attention is causal over the
+patches of a variate. It applies RoPE to half of the dimensions of each
+head, and a sigmoid gate of its normalised input multiplies its output.
+In each fourth block, counted over the encoder and then the forecaster
+(blocks $4$, $8$ and $12$), a variate attention follows, with its own
+RMSNorm: each patch reads the patches of the other variates of its series
+at the same time. A past covariate reads no target variate. A
+feed-forward network SwiGLU of hidden width $8\dmodel/3$ ($683$
+at our width) follows, with a pre-norm residual connection. The convolution follows the observation
+of Elhage et al.~\citep{elhage2021circuits} that a short-range
+depthwise convolution lets induction-head-like circuits form without
+the second attention layer that the canonical induction circuit
+requires. Our model has $6$ encoder layers and $6$ forecaster
+layers (Section~\ref{sec:experiments}). The residual stream is in
+fp32, and the branches run in bf16. Each weight starts at the PyTorch
+initialisation, and the query token starts at $0$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/arch_block.pdf}
+  \caption{The model (top), and the block of the encoder and
+    the forecaster (bottom).  A stack repeats the block $L$ times ($6$ in the
+    encoder and $6$ in the forecaster), and ends with an RMSNorm.
+    The forecaster reads $h_t$ on the sphere of radius $\sqrt{\dmodel}$,
+    then the query tokens, and $f_t$ goes on the sphere. The variate
+    attention (dashed box) is only in blocks $4$, $8$ and $12$. The
+    causal norm gives the normalised values and the flags of the values
+    that are not observed.}
+  \label{fig:block}
+\end{figure}
+\paragraph{DropKey and dropout.}
+Our model uses neither DropKey nor dropout. Our ablation adds
+each of them (Section~\ref{sec:ablation}).
+During training, DropKey~\citep{li2023dropkey} hides past patches from
+the attention of the encoder: for each patch $t$ and each past patch
+$j < t$, patch $t$ cannot attend to patch $j$ with probability $0.1$.
+One random mask serves each variate, for all heads and layers, and a
+patch always attends to itself. DropKey removes keys before the
+softmax, so the weights of the other keys still sum to $1$. The teacher
+hides no patch (Section~\ref{sec:loss}), so the query and the positive
+key of the loss term $\mathcal{L}_{\mathrm{rep}}$ read two different views of the
+same past. With dropout, both
+stacks use a standard dropout of $0.1$ in each block: on the
+attention weights, on the attention output, in the hidden layer of the
+feed-forward network, and on the output of the feed-forward network.
+
+\subsection{Loss function}
+\label{sec:loss}
+
+The targets of the loss come from a teacher: a copy of the patch
+embedding and of the encoder, whose weights are an exponential moving
+average (EMA) of the weights of the model.  After each step, the
+teacher weights become $\theta_T \leftarrow \alpha\,\theta_T +
+(1 - \alpha)\,\theta$, with a linear schedule of $\alpha$ from
+$0.99995$ at the first step to $1$ at the last step. The teacher reads the same context as the model,
+with no hidden
+patch and no dropout, and no gradient flows through it. We write $h^T_t$ for its
+encoder latent of patch $t$. The loss has four terms:
+%
+\begin{equation}
+  \mathcal{L} \;=\;
+  \mathrm{SIGReg}(e) \;+\; \mathrm{SIGReg}(h)
+  \;+\; \mathcal{L}_{\mathrm{rep}}
+  \;+\; 40\, \mathcal{L}_{\mathrm{align}}.
+  \label{eq:loss-total}
+\end{equation}
+Every
+term skips the patches with no observed value.
+
+\paragraph{SIGReg on the embedding and on the encoder latent.}
+A loss between two latents has a collapsed minimum: the same latent for
+every patch. SIGReg~\citep{balestriero2025lejepa} pushes the latents to
+an isotropic Gaussian distribution, and a collapsed distribution is far
+from it. SIGReg projects the latents of the batch on random unit
+directions and compares the distribution of each projection with a
+Gaussian through their characteristic functions. For the latents
+$z_1, \ldots, z_N \in \mathbb{R}^{\dmodel}$ of all the real patches of the
+batch,  and $M = 1024$ unit directions $a_1, \ldots, a_M$ drawn again
+at each step,
+\begin{equation*}
+  \mathrm{SIGReg}(z) \;=\; \frac{1}{M} \sum_{m=1}^{M}
+  \int_{-6\sqrt{\dmodel}}^{6\sqrt{\dmodel}}
+  \bigg|\, \frac{1}{N} \sum_{n=1}^{N}
+  \exp\!\Big(i\,\omega\, \frac{\langle a_m, z_n \rangle}{\sqrt{\dmodel}}\Big)
+  \;-\; \exp\!\Big(-\frac{\omega^2}{2\dmodel}\Big) \bigg|^2 \, d\omega .
+\end{equation*}
+The target of each projection of $z / \sqrt{\dmodel}$ is the Gaussian
+$\mathcal{N}(0, 1/\dmodel)$, so each coordinate of $z$ gets a variance close
+to $1$, the scale of the sphere. SIGReg reads the embeddings $e$,
+which are not on the sphere, and the encoder latents $h$ before their
+projection onto the sphere.
+
+\paragraph{Contrastive loss on the representation.}
+$\mathcal{L}_{\mathrm{rep}}$ is a contrastive loss on the encoder
+latent, in the style of MoCo~\citep{he2020moco}. For the anchor
+$(b, t)$, patch $t$ of series $b$, the query is the latent $h_{b,t}$
+of the model, and the positive key is the teacher latent
+$h^T_{b,t}$ of the same patch. The model and the teacher read the same
+context, so this pair is close to trivial. We replace its similarity
+with the constant $1$. The negative keys are the teacher latents of the
+other patches of series $b$ and of all the patches of the other series
+of the batch. The loss is
+%
+\begin{equation*}
+  \mathcal{L}_{\mathrm{rep}} \;=\; -\frac{1}{|\mathcal{A}|}
+  \sum_{(b,t) \in \mathcal{A}}
+  \log \frac{e^{1 / \tau}}{e^{1 / \tau}
+   + \sum_{q,\,k} e^{\mathrm{sim}(q, k) / \tau}},
+\end{equation*}
+with $\mathrm{sim}$ the cosine similarity, the temperature $\tau = 1$,
+and $\mathcal{A}$ the set of the anchors of the batch. The inner
+sum runs over the queries $q$ of all the anchors at time $t$ and over
+their negative keys $k$. All the anchors at time $t$ share this sum.
+$\mathcal{L}_{\mathrm{rep}}$ pushes the latent of a patch away from
+the teacher latents of the other patches and of the other series. It
+has no positive pair. Every patch of the window is an
+anchor, except the last one.
+
+\paragraph{Alignment of the forecasts.}
+$\mathcal{L}_{\mathrm{align}}$ ties each forecast to the teacher latent
+of the patch that it predicts, at distances from $1$ to $64$ patches.
+In training, random forecast blocks of $1$ to $64$ patches
+($1{,}024$ values) tile each variate, from the patch after its first real
+patch, as in Timestral. The variates of one series share their blocks. The
+query token of a patch has the position of its patch. It reads the
+latents before its block, and the query tokens of its block up to
+itself. Its output forecasts the latent of its patch. One pass of the
+forecaster thus gives one forecast for each patch, at a distance of $1$
+to $64$ patches from its context. With $f_t$ the output of the query
+token of patch $t + 1$, the loss is
+%
+\begin{equation*}
+  \mathcal{L}_{\mathrm{align}} \;=\;
+  \underset{t}{\mathrm{mean}}
+  \Big[\, 2 - 2 \cos\!\big(f_t,\; \mathrm{sg}(h^T_{t+1})\big) \Big],
+\end{equation*}
+with $\mathrm{sg}$ the stop-gradient, over the query tokens of the
+target variates. The forecasts of the past covariates get no loss.
+
+On the sphere, this cosine loss is a mean squared error. For two
+vectors $u, v$ of norm $\sqrt{\dmodel}$,
+\[
+  \frac{\|u - v\|^2}{\dmodel} \;=\; 2 - 2 \cos(u, v).
+\]
+The forecast lies on the sphere, and the cosine does not depend on the
+norm of the teacher latent. So each term of
+$\mathcal{L}_{\mathrm{align}}$ is the mean squared error per coordinate
+between the forecast and the teacher latent put on the same sphere.
+
+For the curious reader, the cosine loss also has a probabilistic
+reading. The von Mises--Fisher distribution on the sphere, with mean
+direction $\mu$ and concentration $\kappa > 0$, has a density
+proportional to $\exp\big(\kappa \cos(x, \mu)\big)$. For a fixed
+$\kappa$, and up to a scale and a constant, each term $2 - 2\cos(f, h^T)$ is thus the negative log-likelihood of
+the teacher latent under a von Mises--Fisher distribution centred on
+the forecast: $\mathcal{L}_{\mathrm{align}}$ is a cross-entropy on the
+sphere. This is the next-token objective of a language model.
+$\mathcal{L}_{\mathrm{align}}$ has no negatives: SIGReg and
+$\mathcal{L}_{\mathrm{rep}}$ prevent the collapse.
+
+\paragraph{Contrastive Forecasting: a single contrastive loss.}
+\label{sec:joint-loss}
+Our recipe trains with a contrastive loss on the representation,
+$\mathcal{L}_{\mathrm{rep}}$, and an alignment loss on the forecasts,
+$\mathcal{L}_{\mathrm{align}}$. As a variant of the recipe,
+we also train our model with one single contrastive loss in their
+place,
+$\mathcal{L}_{\mathrm{contrastive}}$: one InfoNCE-style fraction over
+all the forecast distances, with every
+key and every target from the EMA teacher. For the anchor
+$(b, t)$ and the distance $d$, the forecast positive ties
+$f^{(d)}_{b,t}$ to $h^T_{b,t+1}$, with $f^{(d)}_{b,t}$ the
+forecast of patch $t + 1$ from a context that ends $d$ patches
+before it, the representation positive ties
+$h_{b,t}$ to $h^T_{b,t}$, and both positives sit in the numerator:
+%
+\begin{equation*}
+  \mathcal{L}_{\mathrm{contrastive}} =
+  -\frac{1}{|\mathcal{A}|} \sum_{(b,t) \in \mathcal{A}}
+  \log \frac{e^{\mathrm{sim}(f^{(d)}_{b,t},\, h^T_{b,t+1}) / \tau}
+   + e^{\mathrm{sim}(h_{b,t},\, h^T_{b,t}) / \tau}}
+  {e^{\mathrm{sim}(f^{(d)}_{b,t},\, h^T_{b,t+1}) / \tau}
+   + e^{\mathrm{sim}(h_{b,t},\, h^T_{b,t}) / \tau}
+   + \sum_{q,\,k} e^{\mathrm{sim}(q,\, k) / \tau}},
+\end{equation*}
+with the temperature $\tau = 2.5$ and $\mathcal{A}$ the anchors
+with a real patch at $t$ and at $t + 1$. With the query tokens, $d$ is
+the place of patch $t + 1$ in its forecast block, from $1$ to $64$, so
+each anchor has one distance. A past covariate has no forecast, so its
+anchors keep only the representation positive. The
+inner sum runs over the queries of all the anchors at time $t$ and
+over their negative keys: the keys of $\mathcal{L}_{\mathrm{rep}}$, the
+teacher latents $h^T_{b',t+1}$ of the other variates, and the forecast
+$f^{(d')}_{b,t+1}$ of the next patch of the same series, with
+$d'$ the distance of the anchor $(b, t + 1)$. All the
+anchors at time $t$ share this sum, as in
+$\mathcal{L}_{\mathrm{rep}}$. The total loss of this variant is
+$\mathcal{L} = 0.025\, \mathrm{SIGReg}(e) + 0.25\, \mathrm{SIGReg}(h)
++ 20\, \mathcal{L}_{\mathrm{contrastive}}$.
+
+\subsection{Forecast head}
+% c Yes: Figure fig:head-block matches train_head.py of f2c21236 (ResBlockHead): 7 blocks x + Linear(SiLU(Linear(LayerNorm(x)))), hidden 1280, then LayerNorm, Linear+SiLU, Linear to 21 x W plus a linear skip, then the non-crossing quantiles. Its count gives 5,448,096 parameters, as the text says. Only change: "LN" is now "LayerNorm". Recompiled.
+\label{sec:forecast-head}
+The forecast head maps the latents to values. We use it to compute all
+our GIFT-Eval scores. The head reads one forecast latent and
+nothing else, and it has no attention (Figure~\ref{fig:head-block}): $7$ residual blocks, each a layer
+normalisation, a linear map to the hidden width $1280$, a SiLU and a
+linear map back, then the residual block of
+TimesFM~\citep{das2024timesfm} in the other direction. For one forecast
+latent, it gives $21$ quantiles of each of the $W$ values of the next
+patch, at the levels of Timestral: $0.01$, $0.05$, $0.1$, $0.15$,
+\ldots, $0.9$, $0.95$ and $0.99$. The quantiles cannot cross: the median
+is free, and each other level is the level next to it toward the median
+plus or minus a positive step. The head has $5{,}448{,}096$ parameters.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/head_block.pdf}
+  \caption{The forecast head. It reads one forecast latent $f_t$,
+    repeats a residual block $7$ times, and maps the result to $21$
+    quantiles of each of the $W$ values of the next patch. A linear skip
+    joins the last map. The quantiles cannot cross.}
+  \label{fig:head-block}
+\end{figure}
+
+\paragraph{Training.}
+Once the backbone is trained, we freeze its weights and train the
+forecast head on top of it. The frozen backbone reads windows of
+$T = 32{,}768$ values. One pass of its forecaster, with random forecast
+blocks as in training (Section~\ref{sec:loss}), gives the forecasts
+$f_t$. The target of $f_t$ is patch $t + 1$, normalised with the
+statistics of the last patch before its forecast block, then the asinh.
+This is the frame of a forecast at test time. The loss is the pinball
+loss of the $21$ quantiles, averaged over the levels, the values and
+the forecasts. Only the target variates get a loss, and the values that are
+not observed get none. Section~\ref{sec:experiments} gives
+its optimiser settings. Appendix~\ref{app:heads} compares this head with a
+linear head.
+
+\paragraph{Forecast at test time.}
+For a horizon of $H$ values, the head reads the forecasts of the
+query tokens and, for a long horizon, of a latent rollout (Figure~\ref{fig:test-rollout}).
+\begin{enumerate}
+\item The backbone normalises the last $32{,}768$ values of the context
+  and encodes them into $h_0, \ldots, h_{T_p - 1}$. A shorter context
+  gets NaN values on its left, which the model reads as not
+  observed.
+\item The forecaster reads $h_0, \ldots, h_{T_p - 1}$, then
+  $k = \min(64, \lceil H / W \rceil)$ query tokens. The output $r_i$ of
+  the query token $i$ is the forecast of the latent of patch $T_p + i$.
+  A longer horizon needs more passes: a \emph{latent rollout}. The
+  forecasts $r_0, \ldots, r_{k-1}$ join the context as latents, and the forecaster reads
+  the next query tokens. Each pass reads at most the last $T_p$
+  latents. A forecast that joins the context gets the mean norm of the
+  encoder latents of the real patches of its window. With the sphere,
+  the forecaster then puts it on the sphere, as each latent that it
+  reads. Our recipe does not need the query tokens. A
+  forecaster with no query token forecasts the next patch only: its
+  output at $h_t$ is $f_t$. A latent rollout of one patch in each pass
+  then reaches any horizon, as with one query token in each pass.
+\item The head maps each $r_i$ alone to the $21$ quantiles of
+  patch $T_p + i$.
+\item The statistics of the last patch of the context and the
+  sinh map the quantiles back to values (Section~\ref{sec:normalisation}). The
+  point forecast is the median.
+\end{enumerate}
+We decode as Timestral does. The model also forecasts $-x$, and
+the quantiles of the forecast are the mean of the quantiles of $x$ and
+of the mirrored quantiles of $-x$. Each forecast stays in the range of
+the context, widened on each side by $10^4$ times the last scale $s$.
+When the context has no negative value, the forecast is clamped at
+$0$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/test_rollout.pdf}
+  \caption{The forecast at test time. (a) After the encoder latents of
+    the context, the forecaster reads query tokens $q$. The output $r_i$
+    of the token $i$ is the forecast of the latent of patch $T_p + i$.
+    The head maps each $r_i$ alone to the quantiles of patch
+    $T_p + i$. (b) A latent rollout, here with $2$ query tokens in each
+    pass: the forecasts of a pass join the context of the next pass as
+    latents, and new query tokens follow them.}
+  \label{fig:test-rollout}
+\end{figure}
+

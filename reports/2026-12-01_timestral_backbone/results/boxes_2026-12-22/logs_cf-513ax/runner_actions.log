@@ -14,3 +14,23 @@
 2026-12-22T13:36:09Z start_ax.sh row 8 GPU 5 again (the first start aborted: no ssh answer at the code check, 8 starts at one time)
 2026-12-22T13:36:39Z start_ax.sh row 11 GPU 7 again (the first start aborted: no ssh answer at the code check, 8 starts at one time)
 2026-12-22T13:37:37Z jobs_ax.sh v2 restarted with BUSY_INIT (8 trainers); HOLD_gpu3/4/5/7 removed
+2026-12-22T13:46:22Z sshd of the box: /etc/ssh/sshd_config.d/cf513.conf (MaxStartups 100:30:200, MaxSessions 100; the tip of cf-513az), sshd -t PASS, HUP to the listener PID 1266
+2026-12-22T14:10:33Z jobs_ax_v3.sh started (BUSY_INIT 8 trainers): the extra head jobs of [BN] 20k/40k/80k (the orchestrator)
+2026-12-22T15:35:14Z watch_ax.sh v2 (a loss rise gives a message only; LOSS UP at each +25 %; auto stop only for NaN, inf, EMERGENCY): the 8 old watchers stopped by PID, 8 new ones started
+2026-12-22T16:03:16Z heartbeat3_ax.sh replaces heartbeat2_ax.sh (the regex fix of cf-513ba)
+2026-12-22T18:44:58Z jobs_ax_v4.sh started (BUSY_INIT 8 trainers): the low-priority SC64 and SC128b heads (the orchestrator)
+2026-12-22T18:50:04Z jobs_ax_v5.sh started (BUSY_INIT 8 trainers): the head order 10 40 80 20 (then SC, 60 last) of the orchestrator
+2026-12-22T18:54:17Z extra_heads_ax.tsv: SC64 stops 10 20 40 60 80 (the SC64 10k head joins the low group, the orchestrator); jobs_ax_v5.sh restarted with BUSY_INIT
+2026-12-22T20:38:16Z jobs_ax_v6.sh started (BUSY_INIT 8 trainers, HEAD_SKIP 6 10): the queue change of 20:40 UTC (20k and small heads cancelled by claim folders; no row 6/10 head on this box)
+2026-12-22T21:01:19Z jobs_ax_v7.sh started (DRAIN_BELOW=0, HEAD_SKIP 6 10, BUSY_INIT 8 trainers): the orders of 21:05 UTC (27 heads back, SC order 80 60 40 20 10, the drain by price: cf-513ax last)
+2026-12-22T23:45:17Z record_loop_ax.sh started (the records of each STOP COMPLETE of cf-513ax, one after the other); row 8 40k recorded by hand (4c80408e)
+2026-12-22T23:51:11Z code_df669ea0 (private snapshot of box_av) copied to the box: 2026-12-22T23:51:11Z md5 of the tree: elisa 72f8022e2d0adde11f6ce61792df1118 box 72f8022e2d0adde11f6ce61792df1118 MATCH
+2026-12-22T23:52:47Z jobs_ax_v8.sh (HEAD_SKIP 6: row 10 heads with code df669ea0; a score code per run) and record_loop2_ax.sh started; BUSY_INIT = 7 scores + the row 9 trainer
+2026-12-23T00:05:21Z jobs_ax_v9.sh started (the 2 special heads of the appendix at step 0; BUSY_INIT = 7 scores + the row 9 trainer)
+2026-12-23T00:21:08Z jobs_ax_v10.sh started (PRIO_HEADS SC64:80 SC128b:80 before all other jobs; BUSY_INIT from busy_now_ax.py)
+2026-12-23T01:22:37Z record_loop3_ax.sh started (SC stops by record_sc_ax.sh); SC64 80k recorded by hand (60833dc6)
+2026-12-23T01:58:14Z jobs_ax_v11.sh (C0 heads as paper jobs, L9 heads in the low group, LOW_STOPS ascending; pid file) and record_loop4_ax.sh started
+2026-12-23T04:08:37Z jobs_ax_v12.sh started (SKIP_JOBS 10:80 C0:80; NO JOB after 2 min)
+2026-12-23T04:09:50Z the 8 trainer pullers (pull_box_v2.sh) get their stop files: each run complete in S3 (every 5k save, the optimizer files of 10/20/40/80, the finals)
+2026-12-23T06:11:55Z L9 20k head stopped by PID (box 857640 857994 857998 857999 857638; puller 3589237), partial files in <L9>/logs/killed_20k_release/ on the box, claim released (the orchestrator: option b); jobs_ax_v12.sh restarted with HEAD_SKIP "6 L9"
+2026-12-23T07:41:01Z END: final check PASS (logs/cf-513ax_final_check.log); 'cf-513ax has no job' sent at 07:40; dispatcher stopped (PID 3678134), STOP_RECORD_LOOP and STOP_CREDIT_WATCH

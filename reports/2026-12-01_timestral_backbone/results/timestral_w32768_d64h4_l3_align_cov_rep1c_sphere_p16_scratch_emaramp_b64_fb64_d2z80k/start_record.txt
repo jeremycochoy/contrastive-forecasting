@@ -1,0 +1,51 @@
+The start of [S64+Lrep] = timestral_w32768_d64h4_l3_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k (cf#513) on cf-528e GPU 1, 2026-12-25
+
+The order of the user (2026-12-25 14:4x UTC, to the cf#513 orchestrator): "So please do an S64+Lrep and the S64 push to
+  1.45M. We push with 4 heads of 32 because it will probably run faster." and "So my green light for this two runs I
+  described." The brief: run_brief_4runs.md of the cf#528 orchestrator (14:51 UTC): 4 runs on the box cf-528e, 2 of them for
+  cf#513. The cf#528 runner ran them (its notes and scripts: reports/2026-12-23_sigreg_time_axis/scripts/runner4/ on the
+  branch feature/contrastive-forecasting-528).
+The run: the FLAGS of [S64] (run_folder_cf-513ar/run.env of the [S64] record) with --rep-weight 1 --rep-positive constant in
+  place of --rep-weight 0, and the new --run-name. L_rep has the weight 1. Its positive is the cosine 1 with no gradient, thus
+  L_rep pushes the negatives only. run_folder_cf-528e/run.env:
+  --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 32768 --batch-size 64
+  --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000
+  --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 64 --heads 4 --encoder-layers 3
+  --forecaster-layers 3 --patch 16 --forecast-block 64 --late-queries off --latent-sphere true --run-name
+  timestral_w32768_d64h4_l3_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k
+  The other lines of run.env against the [S64] box run.env (logs_elisa/make_run4_lrep.log): the code 4f5f4dc7 for the trainer,
+  the heads and the scores, no Hub token and HF_HUB_OFFLINE=1 (the local copy), STOPS 10 20 40 80 (no 60k), MAX_HEADS=4,
+  NUMPY_MADVISE_HUGEPAGE=0. The 6 scripts run.sh, supervise.sh, stop_at.sh, oom_guard.sh, follow_heads.sh and score_one.sh
+  are those of [S64] and [S128] (the same md5 as run_folder_cf-513au/ of [S128]).
+The args check (args_check4.py, logs_elisa/args_check_lrep.txt: the resolved args of both FLAGS with the code 4f5f4dc7):
+    rep_positive: reference pair, new constant: allowed
+    rep_weight: reference 0.0, new 1.0: allowed
+    run_name: reference timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k, new timestral_w32768_d64h4_l3_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: allowed
+    71 args equal, 3 differ
+  4f5f4dc7 against f2c21236 (the code of [S64]) on the FLAGS of [S64]: the same 68 keys. The new keys of 4f5f4dc7: completep
+    false, mup_base_layers 3, mup_base_width 64, mup_init_input 0.3, mup_init_output 0.0 (the MUP constants of f2c21236),
+    mup_rule None.
+  The model: 369,611 parameters (no teacher), width 64, 4 heads (head size 16), 3 + 3 layers, sphere true.
+  args check lrep: PASS
+The code: /workspace/code_4f5f4dc7 on the box, tree md5 cce912e983b5cb5923f7f692e939450a = the elisa copy of 4f5f4dc7
+  (setup_box4.sh: MATCH). The GPU tests of 4f5f4dc7 on cf-528e GPUs 1, 2 and 3 (15:13 to 15:20 UTC): tests/test_kernels.py
+  137 passed on each GPU.
+The data: the local copy /workspace/gift of GiftEvalPretrain, revision 6830b624 (check_local_copy.py --sha256, 15:35:14 UTC:
+  6,370 of 6,370 files with the size and the sha256 of the Hub).
+The box: cf-528e, a box of cf#528 (results/boxes_2026-12-25/box_record_cf-528e.txt). GPU 1: this trainer. The allocator:
+  PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True for the trainer only (as [S64]).
+The torch.compile cache: the trainer kept the shared cache /tmp/torchinductor_root. From 15:42 UTC each run.env sets its own
+  TORCHINDUCTOR_CACHE_DIR, for the heads and the scores (the box record). No value of the run changes.
+The start: 2026-12-25T15:37:19Z supervise: start 1 of 20: a new run (jobs4.py: TRAINER START on GPU 1, 15:37:17 UTC).
+The first lines of train.log:
+  2026-12-25T15:37:19Z run.sh: python3 /workspace/code_4f5f4dc7/train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --comp
+  timestral_w32768_d64h4_l3_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: 369,611 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align
+  first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+The first steps (train.log): 13.23 steps/s at step 400, 13.19 steps/s at step 1,000 (76 ms a step).
+The saves: at the steps 250 (the 0k save) and 1,000, then each 5k. stop_at.sh ends the trainer after the 80k save. The elisa
+  puller pull4.sh copies each save and its optimizer file to elisa (md5 = box, logs_cf-528e/md5_record.tsv) and to S3
+  (s3://model.artifacts/manual/cf_runs/cf-513/<run>/ckpt/, size and ETag = elisa, logs_cf-528e/s3_record.tsv). From 15:45 to
+  15:50 UTC, a bug of pull4.sh put the 0k and 1k pairs under the cf-528 prefix. The fixed puller put them again under the
+  cf-513 prefix. Then the runner deleted the 4 objects of the cf-528 prefix (logs_elisa/s3_wrong_prefix_delete.txt).
+The heads and the scores: the 10k head and its 3 scores on cf-528e, the 20k, 40k and 80k heads and their scores on cf-528f
+  (end_record.txt).

@@ -1,0 +1,71 @@
+The resume of [C0 seed 2] = timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed2 (cf#513) on cf-513be, 2026-12-23
+
+The order (the orchestrator, about 00:33 UTC): give cf-513bd and cf-513be the second Hub token (the one of cf-513ax). If they run
+  already, count their 429 retries. If the count grows, switch them at their first save (5k): stop right after the save and
+  resume with the second token. The count grew (4 boxes read with the agent token), thus switch_tok.sh switched [C0 seed 2] at its 5k save.
+The first part (start_record.txt): code f2c21236, the Hub stream with the agent token (TRAIN_LOOKAHEAD=4), from step 0 to the 5k save.
+  The Hub reads of the first part: 928 failed range reads (928 lines with the HTTP code 429). data.py read each of them again with
+  the same bytes (at most 6 tries of one read, of 20). Replaced chunks: 0 (a replaced chunk is the line 'a chunk failed, retry':
+  after 20 failed reads of one range, the pool draws a new chunk). Small files read again: 0 (the same file).
+The steps and their times (UTC, logs/switch_timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed2.txt of the runner):
+  00:37:34 start: the switch of [C0 seed2] (timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed2, GPU 0) to 
+           the code f2c21236 at its next save, DATA=hub
+  00:37:42 step 1: stop_next_save.sh started on the box (the newest save before: 1k; the trainer at [   1400] loss=267.9644  lr=0.00014  3.06 steps/s 
+            step=327m). stop_next_save.sh of switch_av.sh (12:24 UTC) also waits: both stop at the same save
+  00:59:46 step 1: the trainer stopped after its 5k save (2026-12-23T00:59:27Z stop_next_save: 
+           timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed2_5k.pth and its optimizer file load (step 5000): stop 
+           file written, SIG); supervise.sh: 2026-12-23T00:59:28Z supervise: stop file, end; the last log line of the trainer: [   5000] loss=261.6257  
+           lr=0.0005  3.03 steps/s  step=330ms  ETA 6.9h
+  00:59:48 step 1: the Hub reads of the first part (to the 5k save): 928 failed range reads (928 lines with 429; each read again with the same bytes, 
+           the most tries of one read 6/20 of 20), 0 replaced chunks ('a chunk failed, retry': a new chunk drawn), 0 small files read again (the same file)
+  00:59:48 step 2: the data root at the resume: the Hub stream (no READY_cf-513be at the resume, or DATA=hub)
+  00:59:48 step 3: run.env and score.env of 
+           /home/jupyter/cf_runs/cf-513/box_train/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed2: < 
+           HF_TOKEN_FILE=${HF_TOKEN_FILE:-/root/.cf513_hf_token}|> HF_TOKEN_FILE=/root/.cf513_hf_token2; score.env: SCORE_CODE=/workspace/cf513/code_f2c21236
+  00:59:55 step 3: code_f2c21236 on the box: md5 of the tree 5c4b549a05ce474ec3a474670667613c... = elisa (the private snapshot); run.env and 
+           score.env on the box = elisa (md5 5c4b549a05ce474ec3a474670667613c)
+  01:00:02 step 4: check_resume_av.py PASS: save 
+           /workspace/cf513/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed2/checkpoints/timestral_w32768_d256h8_tau2
+           5_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed2_5k.pth: step 5000, r;check_resume and check_resume_mup: the save is accepted (muP 
+           arguments in the save: None; the command: mup False);the model of the command loads the weights of the save (strict, 17,285,195 parameters), and its 
+           AdamW loads the optimizer state (117 states);no muP in the command: the check of the attention scale of muP does not apply;the attention scale of the 
+           model of the command: 0 of 0 layers at the muP scale none (head size = the base head size); the muP record of the model: None;the new stream position 
+           (seed_position): 265,000 real windows read before; data root None
+  01:00:12 step 5: the logs of the first part moved to *_r1 on the box; the file stop removed; started: 3577:stop_at.sh 12759:supervise.sh 
+           12761:oom_guard.sh
+  01:01:26 step 6: the trainer PID 12792 on GPU 0 (CUDA_VISIBLE_DEVICES=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True 1); resumed 
+           /workspace/cf513/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed2/checkpoints/timestral_w32768_d256h8_tau2
+           5_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed2_5k.pth at step 5000; run.sh: python3 /workspace/cf513/code_f2c21236/train.py, the 
+           Hub stream
+  01:05:32 step 7: the first steps of the resume: rate near step 300: 2.800 steps/s, 357 ms a step (steps 284 to 312 of the CSV, 10 s);rate from step 
+           111 to step 600: 3.056 steps/s;GPU use from step 111 to step 600: mean 95.5 %, 128 of 160 samples at 90 % or more, lowest 55 %;peak GPU memory to 
+           step 312: 23790 of 32607 MiB; to step 712: 23790 MiB;data wait from the GPU use: about 4 % of the step time (100 % minus the mean GPU use 95.5 %); 
+           ema_tau at step 5001: 0.9999531256, at step 5740: 0.9999535875; loss at step 5740: 266.5135
+The check of the resume (check_resume_av.py on the CPU of the box, with the code of the resume):
+  save /workspace/cf513/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed2/checkpoints/timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed2_5k.pth: step 5000, real rows 265000, s
+    schedule: the save linear, the command linear
+    steps: the save 80000, the command 80000
+    lr: the save 0.001, the command 0.001
+    warmup: the save 10000, the command 10000
+  check_resume and check_resume_mup: the save is accepted (muP arguments in the save: None; the command: mup False)
+  the model of the command loads the weights of the save (strict, 17,285,195 parameters), and its AdamW loads the optimizer state (117 states)
+  no muP in the command: the check of the attention scale of muP does not apply
+  the attention scale of the model of the command: 0 of 0 layers at the muP scale none (head size = the base head size); the muP record of the model: None
+  the new stream position (seed_position): 265,000 real windows read before; data root None
+  PASS
+run.env of the resume against run.env of the first part (run.env.r1, no comment lines). The code and the FLAGS stay:
+  < HF_TOKEN_FILE=${HF_TOKEN_FILE:-/root/.cf513_hf_token}
+  > HF_TOKEN_FILE=/root/.cf513_hf_token2
+The token of the resumed trainer (the md5 of HF_TOKEN in the trainer process against the md5 of each token file): the second token.
+  The 429 lines of train.log after the resume, to step 6000: 0.
+The first steps of the resume (train_sampler.sh, first_steps.py. The data wait: 100 % minus the mean GPU use from step ~100 to
+  step 600 of the resume. The steps count from the resume):
+  rate near step 300: 2.800 steps/s, 357 ms a step (steps 284 to 312 of the CSV, 10 s)
+  rate from step 111 to step 600: 3.056 steps/s
+  GPU use from step 111 to step 600: mean 95.5 %, 128 of 160 samples at 90 % or more, lowest 55 %
+  CPU use of the trainer process from step 111 to step 600: mean 179 % of one CPU
+  peak GPU memory to step 312: 23790 of 32607 MiB, to step 712: 23790 MiB
+  data wait from the GPU use: about 4 % of the step time (100 % minus the mean GPU use 95.5 %)
+The data of the resume: the Hub stream with the second token. A resume starts a new stream position (train.seed_position from
+  the rows of the save): from step 5001, the chunk order differs from that of a run with no stop. The data mix, the rows of
+  a step and the flags stay. The files of the resume: timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC0_seed2_r2_losses.csv and the saves.

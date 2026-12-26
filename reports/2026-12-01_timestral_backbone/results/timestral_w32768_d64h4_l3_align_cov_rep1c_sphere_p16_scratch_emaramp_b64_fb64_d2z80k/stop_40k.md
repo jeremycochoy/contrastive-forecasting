@@ -1,0 +1,41 @@
+**40k stop** of `timestral_w32768_d64h4_l3_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k`. [S64+Lrep] = the FLAGS of [S64] with `--rep-weight 1 --rep-positive constant`. L_rep has the weight 1. Its positive is the cosine 1 with no gradient, thus L_rep pushes the negatives only. Width 64 (4 heads of 16), 369,611 parameters, 3 encoder and 3 forecaster layers, window 32,768, batch 64, patch 16, forecast blocks of 1 to 64 patches (1,024 values), from scratch, the EMA ramp, the latent sphere, code 4f5f4dc7. The trainer ran on cf-528e GPU 1 (the local copy of GiftEvalPretrain). The head and the scores ran on cf-528f, the head on the local copy (`--data-root /workspace/gift`). 97 configs, GM-MASE / GM-CRPS. Lower is better.
+
+The decodes: the Timestral decode for all runs, with train_head.py and score.py of 4f5f4dc7 (D2Z 15k) for [S64+Lrep], and of f2c21236 for [S64].
+
+| Context | [S64+Lrep] at 40k | [S64] (L_rep weight 0) at 40k |
+|---|---|---|
+| 32,768 | 0.9042 / 0.6126 | 0.8899 / 0.6049 |
+| 8,192 | 0.8973 / 0.6078 | 0.8888 / 0.6037 |
+| 1,024 | 0.9686 / 0.6644 | 0.9584 / 0.6574 |
+
+[S64+Lrep] minus the reference at the same context. Noise thresholds: 0.0186 GM-MASE, 0.0105 GM-CRPS.
+
+| Context | Reference | Score | Ours | Reference value | Diff | Verdict |
+|---|---|---|---|---|---|---|
+| 32,768 | [S64] at 40k | GM-MASE | 0.9042 | 0.8899 | +0.0143 | within noise |
+| 32,768 | [S64] at 40k | GM-CRPS | 0.6126 | 0.6049 | +0.0077 | within noise |
+| 8,192 | [S64] at 40k | GM-MASE | 0.8973 | 0.8888 | +0.0085 | within noise |
+| 8,192 | [S64] at 40k | GM-CRPS | 0.6078 | 0.6037 | +0.0041 | within noise |
+| 1,024 | [S64] at 40k | GM-MASE | 0.9686 | 0.9584 | +0.0102 | within noise |
+| 1,024 | [S64] at 40k | GM-CRPS | 0.6644 | 0.6574 | +0.0070 | within noise |
+
+The terms (GM-MASE / GM-CRPS):
+
+| Run and context | short | medium | long |
+|---|---|---|---|
+| [S64+Lrep] at 40k, 32,768 | 0.9182 / 0.6647 | 0.8774 / 0.5561 | 0.8952 / 0.5451 |
+| [S64+Lrep] at 40k, 8,192 | 0.9078 / 0.6584 | 0.8730 / 0.5515 | 0.8946 / 0.5435 |
+| [S64+Lrep] at 40k, 1,024 | 0.9284 / 0.6829 | 1.0194 / 0.6563 | 1.0284 / 0.6259 |
+| [S64] at 40k, 32,768 | 0.9039 / 0.6624 | 0.8650 / 0.5450 | 0.8785 / 0.5291 |
+| [S64] at 40k, 8,192 | 0.8972 / 0.6581 | 0.8672 / 0.5453 | 0.8890 / 0.5330 |
+| [S64] at 40k, 1,024 | 0.9214 / 0.6796 | 1.0081 / 0.6436 | 1.0100 / 0.6158 |
+
+[S64+Lrep] minus the reference in each term (GM-MASE / GM-CRPS):
+
+| Reference and context | short | medium | long |
+|---|---|---|---|
+| [S64] at 40k, 32,768 | +0.0143 / +0.0023 | +0.0124 / +0.0111 | +0.0167 / +0.0160 |
+| [S64] at 40k, 8,192 | +0.0106 / +0.0003 | +0.0058 / +0.0062 | +0.0056 / +0.0105 |
+| [S64] at 40k, 1,024 | +0.0070 / +0.0033 | +0.0113 / +0.0127 | +0.0184 / +0.0101 |
+
+The full-context GM-MASE / GM-CRPS of the other scored stops of [S64+Lrep]: 10k 0.9989 / 0.6885, 20k 0.9344 / 0.6386, 80k 0.8896 / 0.6052.

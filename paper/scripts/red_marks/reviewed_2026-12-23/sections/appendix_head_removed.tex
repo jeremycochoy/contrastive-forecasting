@@ -1,0 +1,30 @@
+% Red only: the build with NOCHG shows nothing of this file. It shows the appendix "A head
+% without attention" of the arXiv version (commit 9c9f8dc8, sections/appendix_head.tex), which
+% this revision removes: Appendix "Forecast heads" (appendix_heads.tex) takes its place. The
+% text is the old text; only the two references to its own figure and appendix change, because
+% their labels are gone.
+
+% The old label: the red sentence of method.tex that cites this appendix resolves to it (the
+% build with NOCHG has no reference to it).
+\label{app:head-no-attn}
+\del{\textbf{Removed appendix: A head without attention.}}
+
+\del{The forecast head of Section~\ref{sec:forecast-head} reads
+the latents of all the past patches. We also trained a head that
+reads one forecast latent and nothing else. It is a stack of $8$
+residual blocks of TimesFM~\citep{das2024timesfm}, with a
+hidden width of $1280$ and a layer normalisation before each
+block. The stack runs in the other direction: one latent gives the
+$9$ quantiles of its patch. The head trains on the frozen backbone
+with the data and the budget of the forecast head, and also on the
+three rolled latents, which carry a quarter of the loss.}
+
+\del{The removed figure below gives the GM-MASE of our
+model at each scored stop, with each head. The two heads are close
+from $100{,}000$ steps on, except at $150{,}000$. At the last stop
+the head without attention scores $0.9274$, against $0.9303$ for the
+forecast head. The gap is largest at the early stops.}
+
+\delfigure{figures/gm_curves_head.pdf}{0.62\linewidth}{GM-MASE of our model at each scored stop, with the
+  forecast head of Section~\ref{sec:forecast-head} and with
+  the head without attention of this removed appendix.}

@@ -9,3 +9,5 @@ cf-513az GPU 6: did:key:z6Mk2i9Jfaj9QfgQgrLUUKa61WPDEX2AYr3N7BghqdtbrTAc (30000 
 cf-513az GPU 7: did:key:z6Mk4MyPva4AxcrTE1MdEJf3UrpWFAJ4kH7MMiX3ocpvHmUw (30000 MiB, booked, GPU tests, then trainers, heads and scores of the ablation queue)
 2026-12-22T15:10:14Z Tonk: machine cf-513az running; GPU 7 = the C7 trainer, GPUs 0-6 = heads and scores of the queue
 2026-12-22T15:14:36Z Tonk: GPU 7 = the C7 trainer 55364
+2026-12-22T23:04:07Z Tonk: GPU 7 = heads and scores (the C7 trainer ended at 80k)
+2026-12-23T06:48:38Z Tonk: the 8 GPU bookings of cf-513az retracted; machine cf-513az state idle (the orchestrator destroys the box)

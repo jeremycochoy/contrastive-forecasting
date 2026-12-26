@@ -1,0 +1,6 @@
+2026-12-25T19:58:10Z stops (GPU 0): start (the split of the 130k scores: 8,192 and 1,024 on GPU 0, 32,768 on GPU 1), score code /workspace/cf513/code_756450d0
+2026-12-25T19:58:10Z stops (GPU 0): SCORE START 130k ts_c8192
+2026-12-25T20:10:28Z stops (GPU 0): SCORE END 130k ts_c8192: ok (peak GPU memory 1960 MiB)
+2026-12-25T20:10:28Z stops (GPU 0): SCORE START 130k ts_c1024
+2026-12-25T20:14:14Z stops (GPU 0): SCORE END 130k ts_c1024: ok (peak GPU memory 960 MiB)
+2026-12-25T20:14:14Z stops (GPU 0): end

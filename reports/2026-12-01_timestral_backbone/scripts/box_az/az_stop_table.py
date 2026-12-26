@@ -1,4 +1,4 @@
-# cf#513, 2026-12-22: ax_stop_table.py of box_ax (runner [17c306]) for cf-513az: only the box, the port, the label and the folder change.
+# cf#513, 2026-12-23: ax_stop_table.py of box_ax (runner [17c306]) for cf-513az: only the box, the port, the label and the folder change.
 """The table of one stop of a row of the ablation on cf-513az (cf#513, run_ablation_brief.md): aw_stop_table.py of box_aw for the rows of
 rows_az.tsv. The brief: "Each stop_<k>k.md compares the row at the same step with its reference ([E+Lrep] or blue with the sphere) at
 the 3 contexts." The references:
@@ -24,7 +24,7 @@ REFS = {"EL": ("[E+Lrep]", EL), "BS": ("blue with the sphere", BS)}
 NOISE = {"GM-MASE": 0.0186, "GM-CRPS": 0.0105}
 TERMS = ("short", "medium", "long")
 LABELS = {32768: "ts", 8192: "ts_c8192", 1024: "ts_c1024"}
-STOPS = (10, 20, 40, 80)
+STOPS = (10, 20, 40, 60, 80, 130)
 
 
 def ours(run, label, k, sha):
@@ -64,7 +64,7 @@ def main():
         run = ref + suffix
         what, label = f"row {a.row} of the ablation", f"Row {a.row}"
     else:   # an extra head job (extra_heads_az.tsv): its own run name
-        _, run, refn, _, change = extra[a.row]
+        _, run, refn, _, change = extra[a.row][:5]
         ref_name, ref = REFS[refn]
         what, label = f"[{a.row}] (an extra head job of the shared queue)", f"[{a.row}]"
     me = {c: ours(run, LABELS[c], k, sha) for c in LABELS}

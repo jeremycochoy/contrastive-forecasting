@@ -17,22 +17,42 @@
 \usepackage{graphicx}
 \usepackage{placeins}
 
-% Review marks: \chg{...} light green, \chgb{...} light blue, in the PDF
-% and in the paper view. The arXiv version of 2026-11-30 has no mark left.
+% Review mark: \chgb{...}, light blue, in the PDF and in the paper view. It marks each change
+% made after v3 (2026-12-24: arXiv v2 plus the Eidos, LatentTSF and CNF paragraph of Related
+% Work). All earlier changes are accepted and have no mark; the accepted text is in
+% scripts/red_marks/accepted_2026-12-24_v3_related_work. scripts/red_marks/
+% check_green.py checks that each new word is blue, and stops on a green or a red mark. The green
+% macro is not defined any more: the build stops on it.
 % A build with NOCHG defined shows the text with no mark:
 %   latexmk -pdf -jobname=main_nochg \
 %     -pdflatex='pdflatex %O "\def\NOCHG{1}\input{%S}"' main.tex
 \usepackage{soul}
-\definecolor{chggreen}{RGB}{214,241,214}
-\sethlcolor{chggreen}
-% \chgb{...}: the marks of the review round of 2026-11-30, light blue.
-\definecolor{chgblue}{RGB}{214,228,241}
+% soul reads a \ref, \eqref or \citep inside \chgb{...} as one unit.
+\soulregister\ref7
+\soulregister\eqref7
+\soulregister\citep7
+\soulregister\citet7
+\definecolor{chgblue}{RGB}{212,232,255}
+\sethlcolor{chgblue}
+% chgbblock: new display math, light blue (\chgb cannot hold a display). Its
+%   \begin{chgbblock} and \end{chgbblock} stand each on a line of their own.
+% Run scripts/red_marks/check_green.py after an edit.
+\usepackage{framed}
+\usepackage{comment}
+\usepackage{adjustbox}
 \ifdefined\NOCHG
-  \DeclareRobustCommand{\chg}[1]{#1}
   \DeclareRobustCommand{\chgb}[1]{#1}
+  \newenvironment{chgbblock}{}{\ignorespacesafterend}
 \else
-  \DeclareRobustCommand{\chg}[1]{\hl{#1}}
-  \DeclareRobustCommand{\chgb}[1]{\begingroup\sethlcolor{chgblue}\hl{#1}\endgroup}
+  % In a mark, a citation stays on one line: soul draws the mark of a
+  % citation as one box, and a citation cut over two lines puts the box
+  % in the margin.
+  \let\chgcitep\citep
+  \let\chgcitet\citet
+  \newcommand{\chgnobreak}{\def\citep##1{\mbox{\chgcitep{##1}}}\def\citet##1{\mbox{\chgcitet{##1}}}}
+  \DeclareRobustCommand{\chgb}[1]{\begingroup\chgnobreak\hl{#1}\endgroup}
+  % New display math: a blue frame (\chgb cannot hold a display).
+  \newenvironment{chgbblock}{\def\FrameCommand{\fboxsep=\FrameSep \colorbox{chgblue}}\MakeFramed{\FrameRestore}}{\endMakeFramed}
 \fi
 
 % The width of the model: the size of each latent and of each transformer
@@ -73,6 +93,9 @@
 \input{sections/experiments}
 
 
+\input{sections/timestral}
+
+
 \input{sections/results}
 
 
@@ -95,15 +118,19 @@
 \appendix
 \input{sections/appendix_ablation_curves}
 
-
 \FloatBarrier
-\input{sections/appendix_head}
+\input{sections/appendix_heads}
+
+
 
 \FloatBarrier
 \input{sections/appendix_parameters}
 
 \FloatBarrier
 \input{sections/appendix_horizon}
+
+\FloatBarrier
+\input{sections/appendix_scale}
 
 
 

@@ -1,0 +1,4 @@
+2026-12-25T01:05:45Z restart_bl_heads: 2026-12-25T01:05:39Z GPU TESTS 756450d0 on cf-513bl GPU 0: tests/test_kernels.py: 137 passed;tests/test_timestral_blocks.py: 31 passed;tests/test_mup.py: 22 passed;tests/test_speed.py: 17 passed;tests/test_gpu_generator.py: 3 passed (pytest exit codes: test_kernels.py: rc 0;test_timestral_blocks.py: rc 0;test_mup.py: rc 0;test_speed.py: rc 0;test_gpu_generator.py: rc 0)
+overlay          19G   14G  5.2G  73% /
+12818 12835
+2026-12-25T01:05:50Z restart_bl_heads: heads_bl.sh and relay_bl.sh started

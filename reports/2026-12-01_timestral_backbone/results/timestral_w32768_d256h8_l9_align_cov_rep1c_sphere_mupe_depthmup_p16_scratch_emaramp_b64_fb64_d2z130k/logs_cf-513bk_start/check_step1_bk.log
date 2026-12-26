@@ -1,0 +1,6 @@
+2026-12-24T23:00:55Z check_step1_bk: 1. the model of the FLAGS on GPU 0
+2026-12-24T23:01:05Z check_step1_bk: 2. the trainer for the step-1 save (GPU 0, the check folder)
+2026-12-24T23:05:16Z check_step1_bk: the trainer of the check (PID 6504) stopped after 248 s; GPU 0 memory at the save: 31601 MiB
+2026-12-24T23:05:31Z check_step1_bk: 3. the step-1 save
+2026-12-24T23:05:40Z check_step1_bk: FAIL: check_step1_bk.py save:   M.load_backbone (the loader of the heads and the scores): 27 layers, branch scales [0.8164965809], attention scales ['None']: PASS|FAIL: optimizer file
+2026-12-24T23:05:40Z check_step1_bk: EVENT STEP1 CHECK FAIL timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k: check_step1_bk.py save:   M.load_backbone (the loader of the heads and the scores): 27 layers, branch scales [0.8164965809], attention scales ['None']: PASS|FAIL: optimizer file

@@ -1,0 +1,208 @@
+\section{Ablation}
+\label{sec:ablation}
+
+Our recipe changes several parts of a standard time-series foundation
+model. Table~\ref{tab:ablation} lists these changes. Each ablation
+starts from the reference, our model of
+Section~\ref{sec:results}, and replaces one change with its
+standard counterpart\chg{, or adds a part that our model does not
+use}. A new forecast head
+trains on each backbone (Section~\ref{sec:forecast-head})\chg{, at
+each scored stop}.
+
+\chg{Despite our limited compute, to} read the ablation scores better, we
+train the reference a second time with another seed. The gap
+between the two trainings gives an approximate idea of the training
+noise. The reference row of Table~\ref{tab:ablation} is the mean
+of the two, $\pm$ half this noise.  Figures~\ref{fig:ablation-mase-best}
+and~\ref{fig:ablation-crps-best} give each ablation at the
+end of training and at its best stop. \chg{Four changes degrade the model both at the end of training and at
+the best stop: EWMA normalisation, dropout of $0.1$, and student
+targets, with and without $\mathcal{L}_{\mathrm{rep}}$.}
+
+\paragraph{\chg{Certainty.}}
+\chg{We draw the $23$ datasets of GIFT-Eval with replacement, $100{,}000$
+times. A dataset keeps all its configurations, and the M4 sets count
+as one dataset. On each draw, we score each run and its reference. The
+reference of $\mathcal{L}_{\mathrm{align}}$ is the mean of its two
+trainings. For the best stop, each run takes again its stop with the
+lowest GM-MASE on the draw. The certainty is the share of the draws in
+which the ablation is worse than the reference. It shows how much a gap
+depends on the choice of the datasets, not the noise of training.}
+
+\paragraph{Student targets with stop-gradient.}
+We remove the teacher. The targets of $\mathcal{L}_{\mathrm{align}}$
+and the keys of $\mathcal{L}_{\mathrm{rep}}$ are the latents of the
+student on the full context, with stop-gradient, as in
+SimSiam~\citep{chen2021simsiam}.
+
+\paragraph{\chg{Constant EMA momentum.}}
+\chg{The momentum of the teacher stays at $0.99995$ for the whole run,
+in place of the linear ramp to $1$.}
+
+Appendix~\ref{app:ablation-curves} gives the GM-MASE and
+the GM-CRPS of every ablation at each scored stop, with the two
+trainings of the reference.
+
+% The reference is [E+Lrep] of contrastive-forecasting#513 (code f2c21236):
+% timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k, at 80k,
+% context 32,768 (0.7717 / 0.5336). The rows, exactly (the user, 2026-12-22, the table of the
+% cf#513 orchestrator at 20:35 UTC; no other row): 0 second seed (--seed 2), 1 --arma-ratio 0,
+% 2 --crossfade-ratio 0, 3 --mixup-p 0, 4 --norm ewma, 6 --patch-embedding gru,
+% 7 no sphere = [C] + L_rep, 8 --conv-kernel 0, 9 --dropkey 0.1, 10 --dropout 0.1, 11 --ema-tau 0,
+% 12 --sigreg-e 0, 13 --sigreg-h 0, 14 no L_rep = [E], 16 --ema-tau 0 --rep-weight 0,
+% 17 --sigreg-e 0 --sigreg-h 0, 18 --ema-schedule constant. Rows trained before the ablation:
+% no sphere = [C] + L_rep (timestral_w32768_d256h8_align_cov_rep1c_p16_..., code e2c14843:
+% 0.7747 / 0.5361), no L_rep = [E] (..._align_cov_rep0_sphere_p16_...: 0.7773 / 0.5364).
+% Source: paper/data/timestral_backbone/scores_by_step.csv. The first version (arXiv v1): the
+% #425 reference at 166k, reports/2026-11-27_paper_ablations.
+\begin{table}[!htb]
+  \centering
+  \caption{Ablations of our recipe. Each ablation replaces one part of
+    the reference recipe with its standard counterpart\chg{, or adds
+    a part that our model does not use}. GM-MASE
+    and GM-CRPS on the $97$ configurations of GIFT-Eval after
+    \chg{$80{,}000$ steps, with a context of $32{,}768$ values} (lower is better). The reference row is the
+    mean of its two trainings, $\pm$ half the largest gap
+    between them at the same stop.
+    Bold marks a score worse than the reference by more
+    than the noise of one training. \chg{A dash marks a run that has
+    not ended yet.}}
+  \label{tab:ablation}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{lllll}
+    \toprule
+    Part & Our recipe & Replaced by & GM-MASE & GM-CRPS \\
+    \midrule
+    & \multicolumn{2}{l}{Reference: width \chg{$256$}, $6$ encoder and $6$ forecaster layers} & \chg{$0.784 \pm 0.012$} & \chg{$0.542 \pm 0.009$} \\
+    \midrule
+    Data & Forked ARMA series (Sec.~\ref{sec:data}) & No \chg{forked ARMA} series & \chg{$0.777$} & \chg{$0.539$} \\
+    Data & Crossfade series (Sec.~\ref{sec:data}) & No crossfade series & \chg{$0.786$} & \chg{$0.542$} \\
+    Data & Mixup, $p = 0.3$ (Sec.~\ref{sec:data}) & No mixup & \chg{$\mathbf{0.809}$} & \chg{$0.559$} \\
+    \midrule
+    Input & \chg{Causal statistics and asinh (Sec.~\ref{sec:normalisation})} & \chg{EWMA normalisation} & \chg{$\mathbf{0.883}$} & \chg{$\mathbf{0.624}$} \\
+    Input & \chg{Residual block of Timestral (Sec.~\ref{sec:patch-embedding})} & \chg{GRU patch embedding} & \chg{---} & \chg{---} \\
+    \midrule
+    Model & Latent sphere \chg{on $h$ and $f$} & No sphere & \chg{$0.775$} & \chg{$0.536$} \\
+    Model & Depthwise causal convolution & No convolution & \chg{$0.786$} & \chg{$0.547$} \\
+    Model & \chg{No DropKey (Sec.~\ref{sec:forecaster})} & \chg{DropKey in the encoder, $p = 0.1$} & \chg{$0.792$} & \chg{$0.541$} \\
+    Model & \chg{No dropout (Sec.~\ref{sec:forecaster})} & \chg{Dropout of $0.1$ in the blocks} & \chg{$\mathbf{0.812}$} & \chg{$0.551$} \\
+    \midrule
+    Loss & EMA teacher & Student targets with stop-gradient & \chg{$\mathbf{1.748}$} & \chg{$\mathbf{1.175}$} \\
+    Loss & \chg{EMA momentum ramp to $1$} & \chg{Constant momentum $0.99995$} & \chg{$0.776$} & \chg{$0.542$} \\
+    Loss & SIGReg on $e$ & No SIGReg on $e$ & \chg{$0.797$} & \chg{$0.543$} \\
+    Loss & SIGReg on $h$ & No SIGReg on $h$ & \chg{$0.774$} & \chg{$0.547$} \\
+    Loss & $\mathcal{L}_{\mathrm{rep}}$ & No $\mathcal{L}_{\mathrm{rep}}$ & \chg{$0.777$} & \chg{$0.536$} \\
+    \midrule
+    Loss & EMA teacher and $\mathcal{L}_{\mathrm{rep}}$ & Both removed at once & \chg{$\mathbf{1.690}$} & \chg{$\mathbf{1.149}$} \\
+    Loss & SIGReg on $e$ and on $h$ & No SIGReg at all & \chg{$0.770$} & \chg{$0.544$} \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+% The figures of the first version came from reports/2026-11-27_paper_ablations/plots/
+% (ablation_gm_mase_166k_best.png, ablation_gm_crps_166k_best.png). The figures of this
+% version: paper/scripts/plot_ablation.py, from paper/data/ablation/ (scores, verdicts.csv).
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\linewidth]{figures/ablation_v2_mase_best.pdf}
+  \caption{GM-MASE of each ablation at the end of training (left)
+    and at its best stop (right), against the reference. The grey band
+    is the noise of one training: the largest gap between the two
+    trainings of the reference at the same stop. Bold marks a score
+    outside the band.\chg{ On the reference row, the certainty is that
+    the second training is worse than the first. An arrow marks a score
+    beyond the axis, with its value. The run with the GRU patch embedding
+    has not ended, so it is not in the figure.}}
+  \label{fig:ablation-mase-best}
+\end{figure}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\linewidth]{figures/ablation_v2_crps_best.pdf}
+  \caption{The GM-CRPS of the same runs, as in
+    Figure~\ref{fig:ablation-mase-best}.}
+  \label{fig:ablation-crps-best}
+\end{figure}
+
+\FloatBarrier
+\subsection[Ablation of the single contrastive loss]{\chg{Ablation of the single contrastive loss}}
+\label{sec:ablation-contrastive}
+
+\chg{Table~\ref{tab:ablation-contrastive} gives the ablation of our
+model with $\mathcal{L}_{\mathrm{contrastive}}$
+(Section~\ref{sec:joint-loss}). Its reference is this model.}\chg{ It keeps only the rows of the
+loss and of the latent sphere.}
+
+\paragraph{\chg{Matched negatives.}}
+\chg{In the reference, the negative keys of a forecast $f_t$ are the
+next forecast $f_{t+1}$ and the teacher latents of the other variates at
+$t + 1$. With matched negatives, $f_t$ takes the negative keys of
+$h_{t+1}$ in $\mathcal{L}_{\mathrm{rep}}$, so a forecast has as many
+negatives as a latent. This row also removes the representation}
+\chg{positive. The loss of
+this row is}
+%
+\begin{chgblock}
+\begin{equation*}
+  -\frac{1}{|\mathcal{A}|} \sum_{(b,t) \in \mathcal{A}}
+  \log \frac{e^{\mathrm{sim}(f^{(d)}_{b,t},\, h^T_{b,t+1}) / \tau}}
+  {e^{\mathrm{sim}(f^{(d)}_{b,t},\, h^T_{b,t+1}) / \tau}
+   + \sum_{q,\,k} e^{\mathrm{sim}(q,\, k) / \tau}
+   + \sum_{f,\,k'} e^{\mathrm{sim}(f,\, k') / \tau}},
+\end{equation*}
+\end{chgblock}
+\chg{with the notation of Section~\ref{sec:joint-loss}.}
+
+\chg{Figure~\ref{fig:ablation-contrastive-best} gives each row at the end of
+training and at its best stop.}
+
+% The reference: timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k
+% (0.7728 / 0.5368). Matched negatives without the representation pair (trained before the
+% ablation): timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k
+% (--forecast-negatives matched --representation-pair false: 0.7737 / 0.5344). The rows, exactly
+% (the user, 2026-12-22, the table of the cf#513 orchestrator at 20:35 UTC; no other row):
+% C0 reference, C1 --representation-pair false, C3 matched negatives and no representation pair
+% (the run above), C4 --latent-sphere false, C5 --ema-tau 0, C6 --sigreg-e 0 --sigreg-h 0,
+% C7 --ema-schedule constant.
+\begin{table}[!htb]
+  \centering
+  \caption{\chg{Ablations of our model with
+    $\mathcal{L}_{\mathrm{contrastive}}$. GM-MASE and GM-CRPS on the $97$ configurations of GIFT-Eval
+    after $80{,}000$ steps, with a context of $32{,}768$ values (lower is
+    better). Each row is one training.}\chg{ We use one training of
+    the reference, so no score is in bold.}}
+  \label{tab:ablation-contrastive}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{lllll}
+    \toprule
+    \chg{Part} & \chg{Our recipe} & \chg{Replaced by} & \chg{GM-MASE} & \chg{GM-CRPS} \\
+    \midrule
+    & \multicolumn{2}{l}{\chg{Reference: $\mathcal{L}_{\mathrm{contrastive}}$, width $256$, $6 + 6$ layers}} & \chg{$0.773$} & \chg{$0.537$} \\
+    \midrule
+    \chg{Loss} & \chg{Representation} \chg{positive} & \chg{No representation} \chg{positive} & \chg{$0.771$} & \chg{$0.536$} \\
+    \chg{Loss} & \chg{Negatives of $f_t$ and representation} \chg{positive} & \chg{Matched negatives, no representation} \chg{positive} & \chg{$0.774$} & \chg{$0.534$} \\
+    \chg{Model} & \chg{Latent sphere on $h$ and $f$} & \chg{No sphere} & \chg{$0.777$} & \chg{$0.545$} \\
+    \chg{Loss} & \chg{EMA teacher} & \chg{Student targets with stop-gradient} & \chg{$1.698$} & \chg{$1.166$} \\
+    \chg{Loss} & \chg{EMA momentum ramp to $1$} & \chg{Constant momentum $0.99995$} & \chg{$0.783$} & \chg{$0.547$} \\
+    \chg{Loss} & \chg{SIGReg on $e$ and on $h$} & \chg{No SIGReg at all} & \chg{$0.787$} & \chg{$0.545$} \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+% paper/scripts/plot_ablation.py. One training of the reference (the user, 2026-12-23: its second
+% seed is left out until more seeds end), so no band and no bold. L_align keeps its two seeds.
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\linewidth]{figures/ablation_v2_contrastive_best.pdf}
+  \caption{\chg{GM-MASE (top) and GM-CRPS (bottom) of each ablation of
+    Table~\ref{tab:ablation-contrastive}, at the end of training (left)
+    and at its best stop (right), against the reference. We use one
+    training of the reference, so the figure has no band. The certainty
+    columns and the arrows are as in Figure~\ref{fig:ablation-mase-best}.}}
+  \label{fig:ablation-contrastive-best}
+\end{figure}

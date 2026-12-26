@@ -1,0 +1,5 @@
+[L9] (df669ea0): 72 keys; [L9-Fixed] (756450d0): 74 keys; 72 keys in both
+  differs: run_name: [L9] timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k, [L9-Fixed] timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k
+  only in 756450d0: {'completep': False, 'mup_rule': 'mup'}; only in df669ea0: none
+  the muP keys of both: mup True, mup_base_layers 6, mup_base_width 256, mup_init_input 1.0, mup_init_output 1.0; data_root None
+args_check_bk: PASS: the resolved args differ only in run_name; the new keys are completep False and mup_rule mup

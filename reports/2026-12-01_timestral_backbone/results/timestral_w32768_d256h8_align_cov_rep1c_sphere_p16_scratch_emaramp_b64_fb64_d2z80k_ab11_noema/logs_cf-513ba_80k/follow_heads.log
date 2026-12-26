@@ -1,0 +1,12 @@
+2026-12-22T21:14:01Z heads: start: timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema, stops 40, at most 8 heads at one time on the box
+2026-12-22T21:14:21Z heads: 40k: save /workspace/cf513/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema/checkpoints/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema_40k.pth
+2026-12-22T21:14:21Z heads: 40k: try 1: train_head.py --backbone /workspace/cf513/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema/checkpoints/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema_40k.pth --head resblock --covariates --data-root /workspace/gift --schedule linear --steps 15000
+2026-12-22T23:11:46Z heads: 40k: try 1: exit code 0
+2026-12-22T23:11:46Z heads: 40k: head done: /workspace/cf513/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema/heads/checkpoints/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema_40k_resblock_final.pth
+2026-12-22T23:11:46Z heads: end: all stops
+2026-12-22T23:59:26Z heads: start: timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema, stops 80, at most 8 heads at one time on the box
+2026-12-22T23:59:46Z heads: 80k: save /workspace/cf513/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema/checkpoints/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema_80k.pth
+2026-12-22T23:59:46Z heads: 80k: try 1: train_head.py --backbone /workspace/cf513/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema/checkpoints/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema_80k.pth --head resblock --covariates --data-root /workspace/gift --schedule linear --steps 15000
+2026-12-23T01:51:51Z heads: 80k: try 1: exit code 0
+2026-12-23T01:51:51Z heads: 80k: head done: /workspace/cf513/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema/heads/checkpoints/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab11_noema_80k_resblock_final.pth
+2026-12-23T01:51:51Z heads: end: all stops

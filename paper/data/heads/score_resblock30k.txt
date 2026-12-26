@@ -1,0 +1,8 @@
+backbone /workspace/cf513/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/checkpoints/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k.pth
+head /workspace/cf513/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/heads_resblock30k/checkpoints/timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k_resblock30k_final.pth
+score code /workspace/cf513/code_f2c21236, decode timestral, context full
+GM-MASE (97 configs): 0.7717
+GM-CRPS (97 configs): 0.5315
+short (55 configs): GM-MASE 0.7762, GM-CRPS 0.5678
+medium (21 configs): GM-MASE 0.7615, GM-CRPS 0.4945
+long (21 configs): GM-MASE 0.7704, GM-CRPS 0.4806

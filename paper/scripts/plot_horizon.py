@@ -4,11 +4,16 @@ long) along training.
 Reads paper/data/horizon/gm_by_term.csv (from paper/scripts/horizon_scores.py)
 and writes:
   paper/figures/horizon_models.pdf: GM-MASE and GM-CRPS of the models of
-    Table 1 on each term, at each scored stop;
+    Table 1 on each term, at each scored stop.
   paper/figures/horizon_ablations_mase.pdf, horizon_ablations_crps.pdf: the
-    gap between each ablation and the mean of the two trainings of the
+    gap between each ablation and the mean of the two training runs of the
     reference, on each term, at each scored stop.
-Usage: python3 paper/scripts/plot_horizon.py
+Usage: python3 paper/scripts/plot_horizon.py          (the figures of the first version)
+       python3 paper/scripts/plot_horizon.py --v2     (horizon_models.pdf of this version)
+
+--v2 reads paper/data/timestral_backbone/scores_by_step.csv (context 32,768) and draws the
+models of Table 1 of this version: our model with L_align and with the single contrastive
+loss, and the two Timestral references of width 256.
 """
 import csv
 from collections import defaultdict
@@ -120,8 +125,57 @@ def plot_ablations(data, order, column, name):
     print(f"wrote {out}")
 
 
+V2_TABLE = PAPER / "data" / "timestral_backbone" / "scores_by_step.csv"
+V2_MODELS = [
+    ("Timestral w256 12L", "Timestral, width 256, 12 layers", "#E69F00", "-", "X"),
+    ("Timestral w256 6L", "Timestral, width 256, 6 layers", "#D55E00", "-", "P"),
+    ("[contrastive]", "ours, $\\mathcal{L}_{\\mathrm{contrastive}}$", "#CC79A7", "-", "s"),
+    ("[E+Lrep]", "ours, $\\mathcal{L}_{\\mathrm{align}}$", "#0072B2", "-", "o"),
+]
+
+
+def load_v2(context=32768):
+    """{(code, term): {stop_k: {"gm_mase": value, "gm_crps": value}}} of scores_by_step.csv."""
+    data = defaultdict(lambda: defaultdict(dict))
+    with open(V2_TABLE) as f:
+        for r in csv.DictReader(f):
+            if int(r["context"]) == context:
+                data[(r["code"], r["term"])][int(r["stop_k"])]["gm_" + r["metric"]] = r["value"]
+    return data
+
+
+def plot_models_v2(data):
+    fig, axes = plt.subplots(2, 3, figsize=(7.0, 4.0), sharex=True)
+    for row, (column, name) in enumerate(METRICS):
+        for col, term in enumerate(TERMS):
+            ax = axes[row, col]
+            for series, label, colour, line, marker in V2_MODELS:
+                points = sorted(data[(series, term)].items())
+                ax.plot([k for k, _ in points], [float(r[column]) for _, r in points],
+                        color=colour, ls=line, lw=1.2, marker=marker, ms=2.8, label=label)
+            ax.set_title(f"{term} term", fontsize=7.5)
+            ax.set_xticks([10, 20, 40, 60, 80])
+            ax.set_xlim(5, 85)
+            ax.tick_params(labelsize=6, colors=MUTED)
+            ax.grid(axis="y", color="#e6e6e6", lw=0.5)
+            if col == 0:
+                ax.set_ylabel(f"{name} (lower is better)", fontsize=7)
+            if row == 1:
+                ax.set_xlabel("training step (thousands)", fontsize=7)
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles[::-1], labels[::-1], loc="lower center", ncol=4, frameon=False, fontsize=6.5)
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    out = FIGURES / "horizon_models.pdf"
+    fig.savefig(out)
+    print(f"wrote {out}")
+
+
 def main():
+    import sys
     style()
+    if "--v2" in sys.argv[1:]:
+        plot_models_v2(load_v2())
+        return
     data, order = load()
     plot_models(data)
     for column, name in METRICS:

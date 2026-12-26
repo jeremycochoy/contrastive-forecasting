@@ -1,0 +1,11 @@
+2026-12-23T04:40:52Z start: the 10k stop of timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k from cf-513ax, a poll each 240 s, score labels 'ts ts_c8192 ts_c1024'
+2026-12-23T04:41:12Z timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_10k_resblock_final.pth: in S3, ETag 110e010e8480daaa4a9317a2cd44dbf3 = the box file
+2026-12-23T04:41:17Z timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_10k_resblock_final_optimizer.pth: in S3, ETag 13d139863b5c653a1a2293b005189efd = the box file
+2026-12-23T04:41:17Z poll: head final and its optimizer file in S3: yes, scores of 10k on elisa: 0 of 3, [ 15000] loss=0.1262  lr=3.57e-08  5.21 steps/s  ETA 0.0h
+2026-12-23T04:45:30Z poll: head final and its optimizer file in S3: yes, scores of 10k on elisa: 0 of 3, [ 15000] loss=0.1262  lr=3.57e-08  5.21 steps/s  ETA 0.0h
+2026-12-23T04:49:43Z poll: head final and its optimizer file in S3: yes, scores of 10k on elisa: 0 of 3, [ 15000] loss=0.1262  lr=3.57e-08  5.21 steps/s  ETA 0.0h
+2026-12-23T04:53:59Z 2026-12-23T04:53:59Z 10k ts: the results file on cf-513ax has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-23T04:54:03Z 2026-12-23T04:54:03Z 10k ts_c8192: the results file on cf-513ax has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-23T04:54:07Z 2026-12-23T04:54:07Z 10k ts_c1024: the results file on cf-513ax has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-23T04:54:07Z poll: head final and its optimizer file in S3: yes, scores of 10k on elisa: 3 of 3, [ 15000] loss=0.1262  lr=3.57e-08  5.21 steps/s  ETA 0.0h
+2026-12-23T04:54:07Z end: the stop is complete

@@ -1,0 +1,65 @@
+\section{Experiments}
+\label{sec:experiments}
+
+On GIFT-Eval, we compare our model with Timestral, a value-space
+model that we retrain with our data
+(Section~\ref{sec:timestral}).\footnote{Code, training scripts
+and experiment notebooks are available at
+\url{https://github.com/jeremycochoy/contrastive-forecasting}.}
+
+% Our model ([E+Lrep] of contrastive-forecasting#513, code f2c21236):
+% timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k
+% (elisa cf_runs/cf-513/<run>/logs_box/train.log holds the full command line). The single
+% contrastive loss: timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k.
+% The first version (arXiv v1): the #425 run
+% g166b_w320e6f6_lr1em3_tau99995_bs256_rep01_sigfix_ss_sphere_align10_rollfix_wu10k and
+% the Moirai-style run MPE cf421ew_moirai_k3 (width 384).
+
+\paragraph{Our model.}
+Our model is the model of Section~\ref{sec:method}, trained with the
+loss of Equation~\eqref{eq:loss-total} on the data of
+Section~\ref{sec:data}. It has $\dmodel = 256$, $6$ encoder
+layers and $6$ forecaster layers, with $8$ heads of $32$. It
+trains with AdamW ($\beta_1 = 0.9$, $\beta_2 = 0.98$) and a weight
+decay of $0.1$, at batch size $64$ variates, for the budget below.
+We also train our model with the single contrastive loss of
+Section~\ref{sec:joint-loss}, with the same settings.
+The learning rate rises to $10^{-3}$ over the first $10{,}000$
+steps, then decays linearly to $0$ at the last step. The
+forecast head of Section~\ref{sec:forecast-head} then trains
+on the frozen backbone for $15{,}000$ steps at batch size $256$, with
+AdamW ($\beta_1 = 0.9$, $\beta_2 = 0.999$), a  learning rate of
+$5 \times 10^{-4}$ after a warmup of $1{,}000$ steps, with a linear
+decay to $0$, a weight decay of $0.01$ and a gradient norm clipped at $1$.
+
+\paragraph{The Timestral baselines.}
+Section~\ref{sec:timestral} gives our Timestral runs. The two
+references have the width and the heads of our model, the same data and
+the same schedule. They differ from our model in a few more ways. Their
+patches have $32$ values, and their forecast blocks have $1$ to $32$
+patches. Their output head trains with the model, on the values. They
+run the whole model in bf16, and their RoPE starts at the first
+observed patch of a variate.
+
+\paragraph{Training budget.}
+All the models train for $80{,}000$ steps of $64$
+variates of $32{,}768$ values (Section~\ref{sec:data}).
+
+\paragraph{Metric.}
+For each of the $97$ configurations, we compute the MASE of the median
+forecast, with the seasonal period of the frequency, and we divide it
+by the MASE of the seasonal naive forecast. The GM-MASE is the
+geometric mean of this ratio over the $97$ configurations. Lower is
+better, and the seasonal naive forecast scores $1$. The GM-CRPS
+repeats this with the CRPS of the nine quantile forecasts, at the
+levels $0.1, \ldots, 0.9$, divided by
+the CRPS of seasonal naive, as on the GIFT-Eval leaderboard.
+All the models forecast each variate as a separate series, with
+a context of $32{,}768$ values, the training window, unless a caption
+says otherwise. Each score comes from one training run.
+
+We chose the architecture of our two models, and the references of
+the ablations, from their scores on GIFT-Eval. GIFT-Eval is also the
+benchmark of this paper, so the scores of our models can be a little
+too good.
+

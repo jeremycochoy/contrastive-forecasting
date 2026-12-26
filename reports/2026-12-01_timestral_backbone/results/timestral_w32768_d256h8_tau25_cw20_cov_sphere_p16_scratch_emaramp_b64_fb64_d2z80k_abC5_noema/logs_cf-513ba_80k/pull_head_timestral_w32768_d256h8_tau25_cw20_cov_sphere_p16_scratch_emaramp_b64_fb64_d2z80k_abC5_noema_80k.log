@@ -1,0 +1,23 @@
+2026-12-23T02:13:37Z start: the 80k stop of timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC5_noema from cf-513ba, a poll each 240 s, score labels 'ts ts_c8192 ts_c1024'
+2026-12-23T02:13:58Z timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC5_noema: timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC5_noema_80k_resblock_final.pth: in S3, ETag de11de38751cfb063aa783e58986b4f3 = the box file
+2026-12-23T02:14:03Z timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC5_noema: timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_abC5_noema_80k_resblock_final_optimizer.pth: in S3, ETag db07800346be6284338e01ab9684d50c = the box file
+2026-12-23T02:14:03Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 0 of 3, [ 15000] loss=0.2023  lr=3.57e-08  2.12 steps/s  ETA 0.0h
+2026-12-23T02:18:16Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 0 of 3, [ 15000] loss=0.2023  lr=3.57e-08  2.12 steps/s  ETA 0.0h
+2026-12-23T02:22:28Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 0 of 3, [ 15000] loss=0.2023  lr=3.57e-08  2.12 steps/s  ETA 0.0h
+2026-12-23T02:26:41Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 0 of 3, [ 15000] loss=0.2023  lr=3.57e-08  2.12 steps/s  ETA 0.0h
+2026-12-23T02:30:53Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 0 of 3, [ 15000] loss=0.2023  lr=3.57e-08  2.12 steps/s  ETA 0.0h
+2026-12-23T02:35:06Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 0 of 3, [ 15000] loss=0.2023  lr=3.57e-08  2.12 steps/s  ETA 0.0h
+2026-12-23T02:39:19Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 0 of 3, [ 15000] loss=0.2023  lr=3.57e-08  2.12 steps/s  ETA 0.0h
+2026-12-23T02:43:32Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 0 of 3, [ 15000] loss=0.2023  lr=3.57e-08  2.12 steps/s  ETA 0.0h
+2026-12-23T02:47:45Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 0 of 3, [ 15000] loss=0.2023  lr=3.57e-08  2.12 steps/s  ETA 0.0h
+2026-12-23T02:52:01Z 2026-12-23T02:52:01Z 80k ts_c8192: the results file on cf-513ba has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-23T02:52:05Z 2026-12-23T02:52:05Z 80k ts_c1024: the results file on cf-513ba has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-23T02:52:05Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 2 of 3, [ 15000] loss=0.2023  lr=3.57e-08  2.12 steps/s  ETA 0.0h
+2026-12-23T02:56:18Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 2 of 3, [ 15000] loss=0.2023  lr=3.57e-08  2.12 steps/s  ETA 0.0h
+2026-12-23T03:00:30Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 2 of 3, [ 15000] loss=0.2023  lr=3.57e-08  2.12 steps/s  ETA 0.0h
+2026-12-23T03:04:43Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 2 of 3, [ 15000] loss=0.2023  lr=3.57e-08  2.12 steps/s  ETA 0.0h
+2026-12-23T03:08:56Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 2 of 3, [ 15000] loss=0.2023  lr=3.57e-08  2.12 steps/s  ETA 0.0h
+2026-12-23T03:13:08Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 2 of 3, [ 15000] loss=0.2023  lr=3.57e-08  2.12 steps/s  ETA 0.0h
+2026-12-23T03:17:25Z 2026-12-23T03:17:25Z 80k ts: the results file on cf-513ba has 98 lines (97 rows and the header) before the final pull; on elisa after it: 98 lines
+2026-12-23T03:17:25Z poll: head final and its optimizer file in S3: yes, scores of 80k on elisa: 3 of 3, [ 15000] loss=0.2023  lr=3.57e-08  2.12 steps/s  ETA 0.0h
+2026-12-23T03:17:25Z end: the stop is complete

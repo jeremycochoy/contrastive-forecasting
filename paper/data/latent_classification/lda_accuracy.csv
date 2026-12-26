@@ -1,0 +1,9 @@
+model,label,balanced_accuracy
+L_align,domain,0.8253
+L_align,frequency,0.8017
+L_contrastive,domain,0.7327
+L_contrastive,frequency,0.7139
+"Timestral, our run",domain,0.9099
+"Timestral, our run",frequency,0.8868
+"Timestral-5M, released",domain,0.8406
+"Timestral-5M, released",frequency,0.8690

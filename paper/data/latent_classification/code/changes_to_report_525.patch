@@ -1,0 +1,68 @@
+--- a/reports/2026-12-21_latent_comparison/scripts/models.py
++++ b/reports/2026-12-21_latent_comparison/scripts/models.py
+@@ -26,18 +26,20 @@
+ import latents  # noqa: E402
+ import model as M  # noqa: E402
+ 
+-RUN = Path("/home/jupyter/cf_runs/cf-525")   # the saves, the latents and the logs: never in git
+-MODELS = ("L_align", "L_align + L_rep", "L_align + L_rep 8+8", "Timestral, our run", "Timestral-5M, released")
+-FILES = {"L_align": "l_align", "L_align + L_rep": "l_align_l_rep", "L_align + L_rep 8+8": "l_align_l_rep_8x8",
+-         "Timestral, our run": "timestral", "Timestral-5M, released": "timestral_5m_released"}   # the file names
+-CF_RUNS = {"L_align": "timestral_w32768_d256h8_align_cov_rep0_p16_scratch_emaramp_b64_fb64_d2z80k",
+-           "L_align + L_rep": "timestral_w32768_d256h8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k",
+-           "L_align + L_rep 8+8": "timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k"}
+-# The end of the name of each save: a resumed run adds _r2. The step of L_align + L_rep is an argument (60k for a test).
+-SAVE_ENDS = {"L_align": "_r2_80k", "L_align + L_rep": "_r2_{step}", "L_align + L_rep 8+8": "_80k"}
++RUN = Path("/home/jupyter/cf_runs/paper-latents")   # the saves, the latents and the logs: never in git
++# The 4 models of the paper (classification subsection of Results, 2026-12-23): our 2 models of Table tab:gift-eval
++# at step 80,000, the Timestral run of 6 layers and width 256 of Section sec:timestral (the fair baseline), and the
++# released Timestral-5M.
++MODELS = ("L_align", "L_contrastive", "Timestral, our run", "Timestral-5M, released")
++FILES = {"L_align": "l_align", "L_contrastive": "l_contrastive", "Timestral, our run": "timestral_w256_6l",
++         "Timestral-5M, released": "timestral_5m_released"}   # the file names
++CF_RUNS = {"L_align": "timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k",
++           "L_contrastive": "timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"}
++# The end of the name of each save. Both runs end at step 80,000 with no resume.
++SAVE_ENDS = {"L_align": "_80k", "L_contrastive": "_80k"}
+ TIMESTRAL_RUNS = {
+     "Timestral, our run": Path("/home/jupyter/rnd_runs/timestral-reproduction-25/box_runs/"
+-                               "moirai_cov8h_d2z_32k_conv3_flip"),
++                               "moirai_cov8h_d2z_32k_conv3_flip_w256_6l/saves/80000"),
+     "Timestral-5M, released": Path("/home/jupyter/.cache/huggingface/hub/models--mistralai--Timestral-5M/snapshots/"
+                                    "bdd20cfc15a3fea0e4cb5ccef37f8d3ca7aa335f"),
+ }
+@@ -227,10 +229,18 @@
+             if not (value <= CHECK_LIMIT if PROOFS[name] else value > CHANGE_FLOOR)]
+ 
+ 
++def sphere_h(backbone, states):
++    """The states of layer_states with h on the sphere when the backbone has it: its forecaster reads sphere(h)
++    (TimestralBackbone.forecaster and with_queries). The states before h stay as the layers give them."""
++    if getattr(backbone, "sphere_on", False):
++        states[:, -1] = backbone.sphere(states[:, -1])
++    return states
++
++
+ def load_models(device, rep_step="80k"):
+     """{name: (model, states)} in the order of MODELS: each model, and its function (model, windows [n, T], freq) ->
+     states [n, states, H], in the order of state_names."""
+-    cf_states = lambda backbone, x, freq: latents.layer_states(backbone, x[:, :, None], freq)
++    cf_states = lambda backbone, x, freq: sphere_h(backbone, latents.layer_states(backbone, x[:, :, None], freq))
+     loaded = {name: (load_cf(cf_save(name, rep_step), device), cf_states) for name in CF_RUNS}
+     loaded.update({name: (load_timestral(folder, device), lambda model, x, freq: timestral_states(model, x))
+                    for name, folder in TIMESTRAL_RUNS.items()})
+--- a/reports/2026-12-21_latent_comparison/scripts/analyse.py
++++ b/reports/2026-12-21_latent_comparison/scripts/analyse.py
+@@ -298,10 +298,8 @@
+     results folder come from one latents folder. A meta.json with no records of parts (before --parts) gives its whole
+     analysis record to each kept part. Else stop when a kept part has no record: a run that stops after a part leaves
+     the JSON files of the next parts from other latents."""
+-    kept = [part for part in PARTS if part not in parts]
+-    missing = [f"{part}.json" for part in kept if not (out / f"{part}.json").is_file()]
+-    if missing:
+-        raise SystemExit(f"{out}: no {', '.join(missing)}: add these parts to --parts")
++    # The paper run (2026-12-23) computes only some parts: a part with no JSON file is not kept, and not an error.
++    kept = [part for part in PARTS if part not in parts and (out / f"{part}.json").is_file()]
+     if not kept:
+         return {}
+     meta = json.loads((out / "meta.json").read_text()) if (out / "meta.json").is_file() else {}

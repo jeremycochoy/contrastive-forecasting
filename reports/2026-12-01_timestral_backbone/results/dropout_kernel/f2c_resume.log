@@ -1,0 +1,18 @@
+old code: f2c21236
+d: 262,347 parameters, 6 steps of 0 real + 0 forked ARMA + 2 composite + 2 crossfade + 0 triplet rows of 1024 values, loss align
+[      1] loss=115.9995  lr=0.0005  0.50 steps/s  step=2019ms  ETA 0.0h
+[      2] loss=120.2648  lr=0.001  17.11 steps/s  step=58ms  ETA 0.0h
+[      3] loss=111.3223  lr=0.00075  16.94 steps/s  step=59ms  ETA 0.0h
+  -> saved <work dir>/old/d_0k.pth
+[      4] loss=93.9975  lr=0.0005  11.50 steps/s  step=54ms  ETA 0.0h
+[      5] loss=92.4505  lr=0.00025  19.83 steps/s  step=50ms  ETA 0.0h
+[      6] loss=85.8463  lr=0  19.53 steps/s  step=51ms  ETA 0.0h
+  -> saved <work dir>/old/d_final.pth
+new code: c825d206
+resumed <work dir>/old/d_0k.pth at step 3
+the GPU generator continues from the save
+d: 262,347 parameters, 6 steps of 0 real + 0 forked ARMA + 2 composite + 2 crossfade + 0 triplet rows of 1024 values, loss align
+[      4] loss=93.8516  lr=0.0005  0.14 steps/s  step=7235ms  ETA 0.0h
+[      5] loss=95.3435  lr=0.00025  8.69 steps/s  step=115ms  ETA 0.0h
+[      6] loss=89.0987  lr=0  13.12 steps/s  step=76ms  ETA 0.0h
+  -> saved <work dir>/new/d_final.pth

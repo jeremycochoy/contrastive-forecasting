@@ -68,3 +68,28 @@ Columbia, CA)
              once (1.565 + 1.566), 3.118 for 3 at once (1.040 + 1.038 + 1.040); the data wait 0.0 % for each; 23,816 MiB for each
              trainer; GPU use 91.6 %, 98.3 % and 98.8 %. The throwaway folder of the test is deleted on the box.
   13:08      jobs_av.sh started again: the score code of [F] and [F+Lrep] is 1bf9dba2 (the heads and the scores of all their stops).
+  20:40      the orders of the orchestrator (money): rows 6 and 10 of the L_align ablation train on the new boxes cf-513bb and
+             cf-513bc (their box records), not on cf-513av. [BN]: its heads of 20k, 40k and 80k go to the ablation boxes.
+  21:03      the [F] 10k head ended on GPU 3 (0.57 steps/s beside the [BN] trainer). No more head beside a trainer.
+  23:12:48   the [BN] trainer ended at 80k (exit code 0); the 80k pair and the 2 _final files in S3 (23:14); the S3 complete check
+             COMPLETE; the end record. GPU 3 then takes heads and scores of [F] and [F+Lrep].
+  23:14      the [F] 10k stop complete (the head on GPU 3, the scores on GPU 2): 0.8482 / 0.5755, 0.8510 / 0.5754, 0.9161 / 0.6175.
+
+2026-12-23 (UTC)
+  01:22      the [F] trainer ended at 80k (exit code 0), 1.67 steps/s median. The 80k pair, the _final pair and the logs in S3.
+  01:40      the order of the orchestrator (the user: the paper first, then the 80k comparison of [F] and [F+Lrep]): the dispatcher
+             runs first the 80k heads and scores, then the GRU heads of row 6 (10k, 20k, 40k), then the other [F] and [F+Lrep] jobs.
+  03:27      the [F+Lrep] trainer ended at 80k (exit code 0), 1.44 steps/s median. GPU 1 waited for its 80k pair in S3 (03:29),
+             then took its 80k head.
+  03:18-09:14  the GRU heads (code 3f352926): 1.98 steps/s, peak 61,870 MiB, one GPU each.
+  07:59      the [F] 80k stop complete: 0.7653 / 0.5300, 0.7748 / 0.5377, 0.8429 / 0.5839.
+  08:39      the [F+Lrep] 80k stop complete: 0.7661 / 0.5280, 0.7728 / 0.5336, 0.8360 / 0.5747.
+  07:51, 08:50, 10:17  the GRU 10k, 20k and 40k stops complete (stop_<k>k.md of row 6).
+  09:53      the [F] 20k stop complete: 0.7965 / 0.5403, 0.8026 / 0.5442, 0.8698 / 0.5879.
+  09:52-09:58  the money order of the orchestrator (the credit under 60 USD, no top-up): the [F+Lrep] 40k head (step about 4,000)
+             and the [F+Lrep] 20k score of 32,768 stopped by PID, their files aside on the box (heads/aside_40k_stopped/,
+             eval/20k/aside_ts_1bf9dba2_stopped/), the claims released. Not done: the [F+Lrep] 20k scores, the [F] 40k scores, the
+             [F+Lrep] 40k head and scores. The head finals of [F] 20k, [F] 40k and [F+Lrep] 20k are in S3 for later scores.
+  10:2x      the end checks: s3_complete_check.py COMPLETE for [F] (29 of 29 files), [F+Lrep] (28 of 28) and the GRU heads of this
+             box. The score folders of the stops of this box to S3 (eval_to_s3_av.py: 135 files, ETag = md5 of each file). The Tonk
+             records of the box (the machine and the 4 GPU bookings) retracted. The box has no job.

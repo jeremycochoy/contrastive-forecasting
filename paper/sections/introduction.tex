@@ -1,12 +1,12 @@
 \section{Introduction}
 \label{sec:introduction}
 
-Deep learning improved forecasting in steps:
+Deep learning improved forecasting in several ways:
 DeepAR~\citep{salinas2020deepar} trains one probabilistic recurrent
 network on many related series, N-BEATS~\citep{oreshkin2020nbeats}
-forecasts with deep stacks of simple blocks, and
-PatchTST~\citep{nie2023patchtst} cuts the series into patches that a
-transformer reads. Time-series forecasting has converged on a
+forecasts with deep stacks of fully connected blocks, and
+PatchTST~\citep{nie2023patchtst} cuts the series into patches, which
+become the tokens of a transformer. Time-series forecasting has converged on a
 foundation-model recipe inherited from language modelling: patched
 inputs, a transformer backbone, and a head that forecasts the next
 patch in value space.
@@ -18,14 +18,20 @@ target. As Ilya Sutskever has
 argued for large language models, next-token prediction is far less
 narrow than it looks: it forces
 the model to encode grammar, style, world knowledge and arithmetic,
-since each is a sub-task of the same prediction problem. The
-next-patch analogue should inherit this property for time series.
-The choice of value space, however, is suboptimal: the
+since each is a sub-task of the same prediction problem. We
+hypothesise that next-patch prediction has the same property for time
+series.
+However, we hypothesise that the choice of value space may be suboptimal: the
 observed series is one realisation of a stochastic process, so
 the targets of a value-space loss carry the intrinsic noise of
 that process. No model can predict this noise,
 and the training loss never reaches zero, even on processes whose
 predictable component the model captures perfectly.
+This motivates us to explore an approach that works directly in
+latent space. A model that trains only in latent space has two main
+problems: its latents can collapse, and no single metric measures the
+quality of its latent representation. This paper addresses the first
+problem.
 
 A second line of work shifts the prediction target from raw values to
 a learned representation. The Joint Embedding Predictive
@@ -34,9 +40,9 @@ for vision, encodes a context block with one network and a target
 block with another, and trains a predictor to map the context latent
 to the target latent. The recent time-series
 adaptations~\citep{verdenius2024latpfn, ennadir2025tsjepa} apply the
-same idea to univariate series. By predicting an abstract feature of
-the future rather than its raw values, the model is no longer
-punished for missing the noise. The siamese architecture used by
+same idea to univariate series. A JEPA-style model predicts an abstract feature of
+the future rather than its raw values, so its target can leave out
+the noise. The siamese architecture used by
 JEPA, however, is at risk of collapse by construction: the constant
 function is a global minimum of its loss. Contrastive learning with
 explicit negatives is the classical anti-collapse remedy, and has
@@ -57,12 +63,12 @@ The contributions of the paper are the following.
 \item A training framework, \emph{Latent Forecasting}, in which
   a patch embedding, an encoder and a causal forecaster are trained
   jointly in latent space. The forecasts align with the latents of an
-  EMA teacher, an InfoNCE-style objective contrasts the latents of different
-  patches and series, while SIGReg prevents the collapse
+  EMA teacher, and an InfoNCE-style objective contrasts the latents of different
+  patches and series. The EMA teacher and SIGReg prevent the collapse
   (Section~\ref{sec:method}). The framework is decoupled from the
   choice of encoder and forecaster architecture.
-\item A comparison on GIFT-Eval with Moirai-style value-space models
-  trained with the same data for the same number of training
-  steps (Section~\ref{sec:results}), and the ablations of
+\item A comparison on GIFT-Eval with Timestral, a value-space
+  model that we retrain with the same data for the same number of training
+  steps (Sections~\ref{sec:timestral} and~\ref{sec:results}), and the ablations of
   our recipe (Section~\ref{sec:ablation}).
 \end{itemize}

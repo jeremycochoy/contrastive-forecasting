@@ -1,0 +1,32 @@
+cf#513, 2026-12-23 (UTC): the box of [L9] (the 9 + 9 layer run of the scaling report, PR #524), run by the runner of cf-513av
+(scripts/box_av/).
+
+cf-513bd (vast 67422842, 1x RTX PRO 6000 Blackwell Server Edition, 97,887 MiB, disk 60 GB, 1.41 USD/h, a CPU quota of about 15 CPUs,
+755 GB RAM, driver 580.126.20)
+  The orchestrator rented it near 00:20 UTC for [L9] (the orders of the user). Claim: $CF/<run>/claim, "box cf-513bd GPU 0".
+  00:22:51   first_steps_box_v2.sh: the token file /root/.cf513_hf_token (mode 600, root). The Hub gate FAIL: 73.5 MB/s (gate 80 MB/s).
+             The disk holds no local copy: the Hub stream.
+  00:23-00:25  setup_bd.sh (gcc, the GIFT-Eval seed, setup_base_box.sh: pip, gift-eval, the data md5 match, imports). The code code_df669ea0
+             MATCH (72f8022e...).
+  00:25:49   [L9] started (df669ea0): 2.48 steps/s near step 300, 1.78 steps/s from step 126 to step 600, data wait about 28 %, peak
+             31,585 MiB. The 1k check PASS. The resolved args = [E+Lrep] apart from the 9 + 9 layers, the 5 muP flags, --steps
+             130000, run_name and data_root. 16,980,299 trained parameters (the order: 17.14M). Saves each 5k, heads at 10k, 20k, 40k,
+             80k and 130k.
+  00:33:44   the second Hub token (the account of cf-513ax) in /root/.cf513_hf_token2 (mode 600, root, the same md5 as on elisa).
+             The agent token gave 429 to the 4 boxes. switch_tok.sh stops [L9] after its 5k save and resumes it with the second token,
+             the same code and FLAGS (resume_record.txt of the run).
+  01:12:32   [L9] resumed from its 5k save with the second token: 2.22 steps/s, data wait about 9 %, peak 31,565 MiB, no 429 line.
+  01:55      the head smoke test of [L9] on cf-513av GPU 2 (the 10k save, train_head.py of df669ea0, 20 steps of 256 windows): peak
+             25,371 MiB allocated, 25,918 MiB reserved. Under 30 GB: its heads go to the RTX 5090 queue.
+  05:58      the elisa puller restarted with STOPS 5 to 130 and --keep-optimizer 10,20,40,80,130. Its first start had the defaults of
+             pull_box_v2.sh (a comment in start_bd.sh ended the line continuation), so the 20k and 40k optimizer files were not in
+             S3. They are now (and the 25k one, from the defaults).
+  05:59-06:22  the [L9] 40k head beside the trainer (the order of about 02:05 UTC): 0.68 steps/s near step 300, peak 28,920 MiB (the
+             GPU 60,490 MiB in use), the trainer from 2.2 to 1.34 steps/s. Stopped at 06:22 by PID (the order of about 06:20 UTC:
+             the cheapest plan, no head beside the trainer). Its files: heads/aside_40k_beside_trainer/ on the box,
+             logs_box_cf-513bd_40k_beside_trainer/ on elisa. Its claims released.
+             The [L9] heads now: 20k, 40k and 80k on cf-513be after its [C0 seed 2] work, 130k on this box after the trainer.
+  08:00      the money order of the orchestrator (07:55 UTC): no head on this box. stop_at.sh with STOP_K=80 started on the box.
+  11:40:37   the trainer stopped right after its 80k save (code 143, then "stop file, end"). The median rate 2.22 steps/s.
+  11:47-12:0x  the 80k pair in S3, the logs in S3, the 10k optimizer file copied again (the first puller had deleted it), the S3
+             check COMPLETE (pause_record.txt of the run). The helpers stopped, the Tonk records retracted. The box has no job.

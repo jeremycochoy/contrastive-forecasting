@@ -1,0 +1,14 @@
+0, NVIDIA GeForce RTX 5090, 32607 MiB 1, NVIDIA GeForce RTX 5090, 32607 MiB 2, NVIDIA GeForce RTX 5090, 32607 MiB 3, NVIDIA GeForce RTX 5090, 32607 MiB
+overlay         1.1T  1.2M  1.1T   1% /
+128
+6143999 100000
+Mem:             503         115         215          15         171         369
+Model name:                              AMD EPYC 9334 32-Core Processor
+md0 nvme0n1 nvme1n1
+nvme0n1: KIOXIA KCD8XRUG3T84                     
+nvme1n1: KIOXIA KCD8XRUG3T84                     
+default 910
+some avg10=0.00 avg60=0.00 avg300=0.00 total=72513148
+4294967296 bytes (4.3 GB, 4.0 GiB) copied, 0.751713 s, 5.7 GB/s
+4294967296 bytes (4.3 GB, 4.0 GiB) copied, 1.06011 s, 4.1 GB/s
+random 64 KB reads, O_DIRECT, queue depth 1: 11438 IO/s, 750 MB/s

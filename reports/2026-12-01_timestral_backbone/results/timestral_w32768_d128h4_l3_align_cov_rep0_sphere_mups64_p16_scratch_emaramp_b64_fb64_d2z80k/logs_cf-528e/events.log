@@ -1,0 +1,3 @@
+2026-12-25T15:37:17Z TRAINER START on GPU 2: supervise.sh pid 23164 (with stop_at.sh and oom_guard.sh)
+2026-12-25T18:57:41Z TRAINER END on GPU 2: 2026-12-25T18:57:21Z supervise: the trainer ended with code 143 | 2026-12-25T18:57:21Z supervise: stop file, end
+2026-12-25T18:57:41Z RUN END: heads done none; scores ok 0 of 12 (0 ended)
