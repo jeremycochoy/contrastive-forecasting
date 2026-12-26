@@ -1,0 +1,9 @@
+2026-12-26T02:23:35Z cf-528h GPU TESTS: 33e5df3d test_kernels, test_sigreg_residual rc 0 on GPUs 0 and 2; 0ba21599 test_kernels, test_sigreg_residual, test_sigreg_f rc 0 on GPUs 1 and 3
+2026-12-26T02:45:37Z cf-528h COPY CHECK PASS: 1. files of the index in the folder: 6370 of 6370 (924.4 GB). Missing: none. Shorter than the index needs: none;2. files with the size of the Hub: 6370 of 6370. Other: none;3. files with the sha256 of the Hub: 6370 of 6370. Other: none. 1.1 min, 14271 MB/s with 32 workers
+2026-12-26T02:45:52Z cf-528h QUEUE START on cf-528h: jobs5.py pid 18740
+2026-12-26T02:47:48Z cf-528h TRAINER START (3sphere1) on cf-528h GPU 0: PID 19039; timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80; loss = 1 x l_align + the SIGReg terms (rows 1 to 5: max relative gap 8.25e-08)
+2026-12-26T02:47:51Z cf-528h TRAINER START (3clean1) on cf-528h GPU 1: PID 19029; timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1; loss = 1 x l_align + the SIGReg terms (rows 1 to 5: max relative gap 6.24e-08)
+2026-12-26T06:20:19Z cf-528h END CHECK 1: QUEUE END; 3sphere1: heads 10k 20k 40k 80k; scores ok 12 of 12; 3clean1: heads 10k 20k 40k 80k; scores ok 12 of 12;
+2026-12-26T06:21:27Z cf-528h END CHECKS PASS: the last score of each run on elisa; PULL END 0 mismatch (both); audit_s3 exit 0 (both); box logs 27 files, 0 mismatch; final pairs in permanent/
+2026-12-26T06:21:55Z cf-528h BOX DESTROYED:  Uptime: 4h 10m, Spent: $17.60
+2026-12-26T06:21:56Z cf-528h TONK: the 4 GPU bookings and the machine retracted (entries of cf-528h left: 0+0)

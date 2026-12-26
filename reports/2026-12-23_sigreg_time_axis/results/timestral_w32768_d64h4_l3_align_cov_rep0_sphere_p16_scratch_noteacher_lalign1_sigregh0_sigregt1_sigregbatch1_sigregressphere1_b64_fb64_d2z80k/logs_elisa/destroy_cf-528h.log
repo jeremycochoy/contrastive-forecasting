@@ -1,0 +1,8 @@
+2026-12-26T06:21:28Z
+cf-528h: the last score of each run on elisa; 3sphere1: heads 10k 20k 40k 80k; scores ok 12 of 12; 3clean1: heads 10k 20k 40k 80k; scores ok 12 of 12; PULL END 0 mismatch (both), audit_s3 exit 0 (both), box logs 27 files, 0 mismatch
+Destroyed instance 68034253
+  Label:  cf-528h
+  GPU:    4× RTX 5090
+  Uptime: 4h 10m
+  Spent:  $17.60
+vastrun-destroy rc 0

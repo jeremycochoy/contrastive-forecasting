@@ -1,0 +1,94 @@
+2026-12-26T02:45:48Z jobs5: start: 2 runs (3sphere1 3clean1), GPUs [4, 5, 0, 1, 2, 3]
+2026-12-26T02:45:48Z jobs5: heartbeat: 3sphere1 step none (no rate); 3clean1 step none (no rate); GPU index,use %,MiB: 0,0,0 1,0,0 2,0,0 3,0,0; GPU 4: free; GPU 5: free; GPU 0: free; GPU 1: free; GPU 2: free; GPU 3: free
+2026-12-26T02:46:48Z jobs5: EVENT [3sphere1] TRAINER START on GPU 0: supervise.sh pid 18859 (with stop_at.sh and oom_guard.sh)
+2026-12-26T02:46:48Z jobs5: EVENT [3clean1] TRAINER START on GPU 1: supervise.sh pid 18867 (with stop_at.sh and oom_guard.sh)
+2026-12-26T02:55:49Z jobs5: heartbeat: 3sphere1 step 4722 (9.66 steps/s); 3clean1 step 3848 (7.95 steps/s); GPU index,use %,MiB: 0,79,6837 1,76,8277 2,0,0 3,0,0; GPU 4: free; GPU 5: free; GPU 0: 3sphere1 trainer - -; GPU 1: 3clean1 trainer - -; GPU 2: free; GPU 3: free
+2026-12-26T03:05:49Z jobs5: EVENT [3sphere1] HEAD START 10k on GPU 2: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_10k.pth (follow_heads.sh, pid 26291)
+2026-12-26T03:05:49Z jobs5: heartbeat: 3sphere1 step 10520 (9.72 steps/s); 3clean1 step 8648 (7.98 steps/s); GPU index,use %,MiB: 0,74,6837 1,90,8277 2,0,0 3,0,0; GPU 4: free; GPU 5: free; GPU 0: 3sphere1 trainer - -; GPU 1: 3clean1 trainer - -; GPU 2: 3sphere1 head 10 -; GPU 3: free
+2026-12-26T03:09:49Z jobs5: EVENT [3clean1] HEAD START 10k on GPU 3: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k_10k.pth (follow_heads.sh, pid 28181)
+2026-12-26T03:15:50Z jobs5: heartbeat: 3sphere1 step 16260 (9.53 steps/s); 3clean1 step 13447 (7.98 steps/s); GPU index,use %,MiB: 0,75,6837 1,73,8277 2,89,24849 3,80,24889; GPU 4: free; GPU 5: free; GPU 0: 3sphere1 trainer - -; GPU 1: 3clean1 trainer - -; GPU 2: 3sphere1 head 10 -; GPU 3: 3clean1 head 10 -
+2026-12-26T03:25:50Z jobs5: heartbeat: 3sphere1 step 22000 (9.40 steps/s); 3clean1 step 18200 (7.91 steps/s); GPU index,use %,MiB: 0,81,6837 1,68,8277 2,90,25169 3,93,25169; GPU 4: free; GPU 5: free; GPU 0: 3sphere1 trainer - -; GPU 1: 3clean1 trainer - -; GPU 2: 3sphere1 head 10 -; GPU 3: 3clean1 head 10 -
+2026-12-26T03:35:51Z jobs5: heartbeat: 3sphere1 step 27800 (9.68 steps/s); 3clean1 step 22988 (7.87 steps/s); GPU index,use %,MiB: 0,67,6837 1,83,8277 2,93,25169 3,97,25169; GPU 4: free; GPU 5: free; GPU 0: 3sphere1 trainer - -; GPU 1: 3clean1 trainer - -; GPU 2: 3sphere1 head 10 -; GPU 3: 3clean1 head 10 -
+2026-12-26T03:42:51Z jobs5: EVENT [3sphere1] HEAD END 10k on GPU 2: [ 15000] loss=0.2148  lr=3.57e-08  6.90 steps/s  ETA 0.0h
+2026-12-26T03:42:51Z jobs5: EVENT [3sphere1] SCORE START 10k ts on GPU 2 (slot 4) (score_one.sh, pid 35026)
+2026-12-26T03:42:51Z jobs5: EVENT [3sphere1] SCORE START 10k ts_c8192 on GPU 3 (slot 5) (score_one.sh, pid 35029)
+2026-12-26T03:42:51Z jobs5: EVENT [3sphere1] HEAD START 20k on GPU 2: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_20k.pth (follow_heads.sh, pid 35033)
+2026-12-26T03:45:52Z jobs5: heartbeat: 3sphere1 step 33600 (9.71 steps/s); 3clean1 step 27694 (7.99 steps/s); GPU index,use %,MiB: 0,85,6837 1,90,8277 2,76,26900 3,99,26142; GPU 4: 3sphere1 score 10 ts; GPU 5: 3sphere1 score 10 ts_c8192; GPU 0: 3sphere1 trainer - -; GPU 1: 3clean1 trainer - -; GPU 2: 3sphere1 head 20 -; GPU 3: 3clean1 head 10 -
+2026-12-26T03:47:52Z jobs5: EVENT [3clean1] HEAD END 10k on GPU 3: [ 15000] loss=0.2353  lr=3.57e-08  5.81 steps/s  ETA 0.0h
+2026-12-26T03:47:52Z jobs5: EVENT [3clean1] HEAD START 20k on GPU 3: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k_20k.pth (follow_heads.sh, pid 36372)
+2026-12-26T03:48:52Z jobs5: EVENT [3sphere1] SCORE END 10k ts_c8192 on GPU 3 (slot 5): GM-MASE (97 configs): 1.5785 GM-CRPS (97 configs): 1.0696
+2026-12-26T03:48:52Z jobs5: EVENT [3clean1] SCORE START 10k ts on GPU 3 (slot 5) (score_one.sh, pid 36823)
+2026-12-26T03:55:52Z jobs5: EVENT [3sphere1] SCORE END 10k ts on GPU 2 (slot 4): GM-MASE (97 configs): 1.6534 GM-CRPS (97 configs): 1.1182
+2026-12-26T03:55:52Z jobs5: EVENT [3sphere1] SCORE START 10k ts_c1024 on GPU 2 (slot 4) (score_one.sh, pid 38298)
+2026-12-26T03:55:52Z jobs5: heartbeat: 3sphere1 step 39400 (9.75 steps/s); 3clean1 step 32494 (7.90 steps/s); GPU index,use %,MiB: 0,80,6837 1,91,8277 2,89,24847 3,73,26944; GPU 4: 3sphere1 score 10 ts_c1024; GPU 5: 3clean1 score 10 ts; GPU 0: 3sphere1 trainer - -; GPU 1: 3clean1 trainer - -; GPU 2: 3sphere1 head 20 -; GPU 3: 3clean1 head 20 -
+2026-12-26T04:01:53Z jobs5: EVENT [3sphere1] SCORE END 10k ts_c1024 on GPU 2 (slot 4): GM-MASE (97 configs): 1.5345 GM-CRPS (97 configs): 1.0340
+2026-12-26T04:01:53Z jobs5: EVENT [3clean1] SCORE END 10k ts on GPU 3 (slot 5): GM-MASE (97 configs): 1.7921 GM-CRPS (97 configs): 1.2087
+2026-12-26T04:01:53Z jobs5: EVENT [3clean1] SCORE START 10k ts_c8192 on GPU 2 (slot 4) (score_one.sh, pid 39641)
+2026-12-26T04:01:53Z jobs5: EVENT [3clean1] SCORE START 10k ts_c1024 on GPU 3 (slot 5) (score_one.sh, pid 39644)
+2026-12-26T04:05:53Z jobs5: heartbeat: 3sphere1 step 45200 (9.70 steps/s); 3clean1 step 37294 (7.98 steps/s); GPU index,use %,MiB: 0,82,6837 1,89,8277 2,87,26140 3,95,25894; GPU 4: 3clean1 score 10 ts_c8192; GPU 5: 3clean1 score 10 ts_c1024; GPU 0: 3sphere1 trainer - -; GPU 1: 3clean1 trainer - -; GPU 2: 3sphere1 head 20 -; GPU 3: 3clean1 head 20 -
+2026-12-26T04:07:53Z jobs5: EVENT [3clean1] SCORE END 10k ts_c8192 on GPU 2 (slot 4): GM-MASE (97 configs): 1.7082 GM-CRPS (97 configs): 1.1553
+2026-12-26T04:07:53Z jobs5: EVENT [3clean1] SCORE END 10k ts_c1024 on GPU 3 (slot 5): GM-MASE (97 configs): 1.5706 GM-CRPS (97 configs): 1.0619
+2026-12-26T04:15:54Z jobs5: heartbeat: 3sphere1 step 51118 (9.85 steps/s); 3clean1 step 42094 (8.04 steps/s); GPU index,use %,MiB: 0,79,6837 1,84,8277 2,94,25167 3,94,25167; GPU 4: free; GPU 5: free; GPU 0: 3sphere1 trainer - -; GPU 1: 3clean1 trainer - -; GPU 2: 3sphere1 head 20 -; GPU 3: 3clean1 head 20 -
+2026-12-26T04:24:55Z jobs5: EVENT [3sphere1] HEAD END 20k on GPU 2: [ 15000] loss=0.2253  lr=3.57e-08  6.96 steps/s  ETA 0.0h
+2026-12-26T04:24:55Z jobs5: EVENT [3sphere1] SCORE START 20k ts on GPU 2 (slot 4) (score_one.sh, pid 44234)
+2026-12-26T04:24:55Z jobs5: EVENT [3sphere1] SCORE START 20k ts_c8192 on GPU 3 (slot 5) (score_one.sh, pid 44235)
+2026-12-26T04:24:55Z jobs5: EVENT [3sphere1] HEAD START 40k on GPU 2: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_40k.pth (follow_heads.sh, pid 44238)
+2026-12-26T04:25:55Z jobs5: heartbeat: 3sphere1 step 57000 (9.81 steps/s); 3clean1 step 46894 (8.00 steps/s); GPU index,use %,MiB: 0,77,6837 1,86,8277 2,100,24938 3,92,26138; GPU 4: 3sphere1 score 20 ts; GPU 5: 3sphere1 score 20 ts_c8192; GPU 0: 3sphere1 trainer - -; GPU 1: 3clean1 trainer - -; GPU 2: 3sphere1 head 40 -; GPU 3: 3clean1 head 20 -
+2026-12-26T04:29:56Z jobs5: EVENT [3clean1] HEAD END 20k on GPU 3: [ 15000] loss=0.2359  lr=3.57e-08  5.79 steps/s  ETA 0.0h
+2026-12-26T04:29:56Z jobs5: EVENT [3clean1] HEAD START 40k on GPU 3: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k_40k.pth (follow_heads.sh, pid 45579)
+2026-12-26T04:30:56Z jobs5: EVENT [3sphere1] SCORE END 20k ts_c8192 on GPU 3 (slot 5): GM-MASE (97 configs): 1.6639 GM-CRPS (97 configs): 1.1213
+2026-12-26T04:30:56Z jobs5: EVENT [3clean1] SCORE START 20k ts on GPU 3 (slot 5) (score_one.sh, pid 45960)
+2026-12-26T04:35:56Z jobs5: heartbeat: 3sphere1 step 62918 (9.72 steps/s); 3clean1 step 51694 (8.00 steps/s); GPU index,use %,MiB: 0,74,6837 1,82,8277 2,80,26904 3,100,26924; GPU 4: 3sphere1 score 20 ts; GPU 5: 3clean1 score 20 ts; GPU 0: 3sphere1 trainer - -; GPU 1: 3clean1 trainer - -; GPU 2: 3sphere1 head 40 -; GPU 3: 3clean1 head 40 -
+2026-12-26T04:37:57Z jobs5: EVENT [3sphere1] SCORE END 20k ts on GPU 2 (slot 4): GM-MASE (97 configs): 1.7339 GM-CRPS (97 configs): 1.1684
+2026-12-26T04:37:57Z jobs5: EVENT [3sphere1] SCORE START 20k ts_c1024 on GPU 2 (slot 4) (score_one.sh, pid 47563)
+2026-12-26T04:43:57Z jobs5: EVENT [3sphere1] SCORE END 20k ts_c1024 on GPU 2 (slot 4): GM-MASE (97 configs): 1.5669 GM-CRPS (97 configs): 1.0561
+2026-12-26T04:43:57Z jobs5: EVENT [3clean1] SCORE END 20k ts on GPU 3 (slot 5): GM-MASE (97 configs): 1.7936 GM-CRPS (97 configs): 1.2093
+2026-12-26T04:43:57Z jobs5: EVENT [3clean1] SCORE START 20k ts_c8192 on GPU 2 (slot 4) (score_one.sh, pid 48974)
+2026-12-26T04:43:57Z jobs5: EVENT [3clean1] SCORE START 20k ts_c1024 on GPU 3 (slot 5) (score_one.sh, pid 48977)
+2026-12-26T04:45:58Z jobs5: heartbeat: 3sphere1 step 68718 (9.66 steps/s); 3clean1 step 56494 (7.98 steps/s); GPU index,use %,MiB: 0,84,6837 1,81,8277 2,99,26140 3,80,25614; GPU 4: 3clean1 score 20 ts_c8192; GPU 5: 3clean1 score 20 ts_c1024; GPU 0: 3sphere1 trainer - -; GPU 1: 3clean1 trainer - -; GPU 2: 3sphere1 head 40 -; GPU 3: 3clean1 head 40 -
+2026-12-26T04:49:58Z jobs5: EVENT [3clean1] SCORE END 20k ts_c8192 on GPU 2 (slot 4): GM-MASE (97 configs): 1.7094 GM-CRPS (97 configs): 1.1550
+2026-12-26T04:49:58Z jobs5: EVENT [3clean1] SCORE END 20k ts_c1024 on GPU 3 (slot 5): GM-MASE (97 configs): 1.5693 GM-CRPS (97 configs): 1.0612
+2026-12-26T04:55:59Z jobs5: heartbeat: 3sphere1 step 74600 (9.74 steps/s); 3clean1 step 61294 (7.90 steps/s); GPU index,use %,MiB: 0,88,6837 1,76,8277 2,92,25167 3,78,25167; GPU 4: free; GPU 5: free; GPU 0: 3sphere1 trainer - -; GPU 1: 3clean1 trainer - -; GPU 2: 3sphere1 head 40 -; GPU 3: 3clean1 head 40 -
+2026-12-26T05:06:00Z jobs5: heartbeat: 3sphere1 step 80000 (9.73 steps/s); 3clean1 step 66047 (7.94 steps/s); GPU index,use %,MiB: 0,0,0 1,93,8277 2,94,25167 3,90,25167; GPU 4: free; GPU 5: free; GPU 0: 3sphere1 trainer - -; GPU 1: 3clean1 trainer - -; GPU 2: 3sphere1 head 40 -; GPU 3: 3clean1 head 40 -
+2026-12-26T05:07:00Z jobs5: EVENT [3sphere1] TRAINER END on GPU 0: 2026-12-26T05:05:13Z supervise: the trainer ended with code 0 | 2026-12-26T05:06:13Z supervise: stop file, end
+2026-12-26T05:07:00Z jobs5: EVENT [3sphere1] HEAD END 40k on GPU 2: [ 15000] loss=0.2199  lr=3.57e-08  6.96 steps/s  ETA 0.0h
+2026-12-26T05:07:00Z jobs5: EVENT [3sphere1] SCORE START 40k ts on GPU 2 (slot 4) (score_one.sh, pid 53842)
+2026-12-26T05:07:00Z jobs5: EVENT [3sphere1] SCORE START 40k ts_c8192 on GPU 3 (slot 5) (score_one.sh, pid 53846)
+2026-12-26T05:07:00Z jobs5: EVENT [3sphere1] HEAD START 80k on GPU 0: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_80k.pth (follow_heads.sh, pid 53849)
+2026-12-26T05:07:00Z jobs5: EVENT [3sphere1] SCORE START 40k ts_c1024 on GPU 2 (score_one.sh, pid 53853)
+2026-12-26T05:12:01Z jobs5: EVENT [3sphere1] SCORE END 40k ts_c1024 on GPU 2: GM-MASE (97 configs): 1.5684 GM-CRPS (97 configs): 1.0581
+2026-12-26T05:12:01Z jobs5: EVENT [3clean1] HEAD END 40k on GPU 3: [ 15000] loss=0.2360  lr=3.57e-08  5.74 steps/s  ETA 0.0h
+2026-12-26T05:12:01Z jobs5: EVENT [3clean1] SCORE START 40k ts on GPU 2 (score_one.sh, pid 55516)
+2026-12-26T05:12:01Z jobs5: EVENT [3clean1] SCORE START 40k ts_c8192 on GPU 3 (score_one.sh, pid 55519)
+2026-12-26T05:13:01Z jobs5: EVENT [3sphere1] SCORE END 40k ts_c8192 on GPU 3 (slot 5): GM-MASE (97 configs): 1.6488 GM-CRPS (97 configs): 1.1151
+2026-12-26T05:13:01Z jobs5: EVENT [3clean1] SCORE START 40k ts_c1024 on GPU 3 (slot 5) (score_one.sh, pid 55757)
+2026-12-26T05:16:01Z jobs5: EVENT [3sphere1] SCORE END 40k ts on GPU 2 (slot 4): GM-MASE (97 configs): 1.7232 GM-CRPS (97 configs): 1.1599
+2026-12-26T05:16:01Z jobs5: heartbeat: 3sphere1 step 80000 (9.73 steps/s); 3clean1 step 70800 (8.05 steps/s); GPU index,use %,MiB: 0,93,24847 1,82,8277 2,53,2061 3,24,1704; GPU 4: free; GPU 5: 3clean1 score 40 ts_c1024; GPU 0: 3sphere1 head 80 -; GPU 1: 3clean1 trainer - -; GPU 2: 3clean1 score 40 ts; GPU 3: 3clean1 score 40 ts_c8192
+2026-12-26T05:17:02Z jobs5: EVENT [3clean1] SCORE END 40k ts_c8192 on GPU 3: GM-MASE (97 configs): 1.7101 GM-CRPS (97 configs): 1.1547
+2026-12-26T05:18:02Z jobs5: EVENT [3clean1] SCORE END 40k ts_c1024 on GPU 3 (slot 5): GM-MASE (97 configs): 1.5697 GM-CRPS (97 configs): 1.0602
+2026-12-26T05:20:02Z jobs5: EVENT [3clean1] SCORE END 40k ts on GPU 2: GM-MASE (97 configs): 1.7947 GM-CRPS (97 configs): 1.2089
+2026-12-26T05:26:03Z jobs5: heartbeat: 3sphere1 step 80000 (9.73 steps/s); 3clean1 step 75588 (7.99 steps/s); GPU index,use %,MiB: 0,97,25167 1,87,8277 2,0,0 3,0,0; GPU 4: free; GPU 5: free; GPU 0: 3sphere1 head 80 -; GPU 1: 3clean1 trainer - -; GPU 2: free; GPU 3: free
+2026-12-26T05:36:04Z jobs5: EVENT [3clean1] TRAINER END on GPU 1: 2026-12-26T05:35:22Z supervise: the trainer ended with code 143 | 2026-12-26T05:35:22Z supervise: stop file, end
+2026-12-26T05:36:04Z jobs5: EVENT [3clean1] HEAD START 80k on GPU 1: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k_80k.pth (follow_heads.sh, pid 60199)
+2026-12-26T05:36:04Z jobs5: heartbeat: 3sphere1 step 80000 (9.73 steps/s); 3clean1 step 80000 (7.89 steps/s); GPU index,use %,MiB: 0,97,25167 1,0,0 2,0,0 3,0,0; GPU 4: free; GPU 5: free; GPU 0: 3sphere1 head 80 -; GPU 1: 3clean1 head 80 -; GPU 2: free; GPU 3: free
+2026-12-26T05:44:05Z jobs5: EVENT [3sphere1] HEAD END 80k on GPU 0: [ 15000] loss=0.2188  lr=3.57e-08  6.93 steps/s  ETA 0.0h
+2026-12-26T05:44:05Z jobs5: EVENT [3sphere1] SCORE START 80k ts on GPU 2 (slot 4) (score_one.sh, pid 61555)
+2026-12-26T05:44:05Z jobs5: EVENT [3sphere1] SCORE START 80k ts_c8192 on GPU 3 (slot 5) (score_one.sh, pid 61558)
+2026-12-26T05:44:05Z jobs5: EVENT [3sphere1] SCORE START 80k ts_c1024 on GPU 0 (score_one.sh, pid 61565)
+2026-12-26T05:46:06Z jobs5: heartbeat: 3sphere1 step 80000 (9.73 steps/s); 3clean1 step 80000 (7.89 steps/s); GPU index,use %,MiB: 0,0,731 1,87,24887 2,48,2057 3,0,977; GPU 4: 3sphere1 score 80 ts; GPU 5: 3sphere1 score 80 ts_c8192; GPU 0: 3sphere1 score 80 ts_c1024; GPU 1: 3clean1 head 80 -; GPU 2: free; GPU 3: free
+2026-12-26T05:49:06Z jobs5: EVENT [3sphere1] SCORE END 80k ts_c8192 on GPU 3 (slot 5): GM-MASE (97 configs): 1.6363 GM-CRPS (97 configs): 1.1063
+2026-12-26T05:49:06Z jobs5: EVENT [3sphere1] SCORE END 80k ts_c1024 on GPU 0: GM-MASE (97 configs): 1.5682 GM-CRPS (97 configs): 1.0560
+2026-12-26T05:52:06Z jobs5: EVENT [3sphere1] SCORE END 80k ts on GPU 2 (slot 4): GM-MASE (97 configs): 1.7034 GM-CRPS (97 configs): 1.1543
+2026-12-26T05:52:06Z jobs5: EVENT [3sphere1] RUN END: heads done 10k 20k 40k 80k; scores ok 12 of 12 (12 ended)
+2026-12-26T05:56:07Z jobs5: heartbeat: 3sphere1 step 80000 (9.73 steps/s); 3clean1 step 80000 (7.89 steps/s); GPU index,use %,MiB: 0,0,0 1,98,25167 2,0,0 3,0,0; GPU 4: free; GPU 5: free; GPU 0: free; GPU 1: 3clean1 head 80 -; GPU 2: free; GPU 3: free
+2026-12-26T06:06:09Z jobs5: heartbeat: 3sphere1 step 80000 (9.73 steps/s); 3clean1 step 80000 (7.89 steps/s); GPU index,use %,MiB: 0,0,0 1,92,25167 2,0,0 3,0,0; GPU 4: free; GPU 5: free; GPU 0: free; GPU 1: 3clean1 head 80 -; GPU 2: free; GPU 3: free
+2026-12-26T06:13:09Z jobs5: EVENT [3clean1] HEAD END 80k on GPU 1: [ 15000] loss=0.2359  lr=3.57e-08  6.84 steps/s  ETA 0.0h
+2026-12-26T06:13:09Z jobs5: EVENT [3clean1] SCORE START 80k ts on GPU 2 (slot 4) (score_one.sh, pid 66164)
+2026-12-26T06:13:09Z jobs5: EVENT [3clean1] SCORE START 80k ts_c8192 on GPU 3 (slot 5) (score_one.sh, pid 66167)
+2026-12-26T06:13:09Z jobs5: EVENT [3clean1] SCORE START 80k ts_c1024 on GPU 0 (score_one.sh, pid 66173)
+2026-12-26T06:16:10Z jobs5: heartbeat: 3sphere1 step 80000 (9.73 steps/s); 3clean1 step 80000 (7.89 steps/s); GPU index,use %,MiB: 0,18,731 1,0,0 2,59,2061 3,29,977; GPU 4: 3clean1 score 80 ts; GPU 5: 3clean1 score 80 ts_c8192; GPU 0: 3clean1 score 80 ts_c1024; GPU 1: free; GPU 2: free; GPU 3: free
+2026-12-26T06:18:10Z jobs5: EVENT [3clean1] SCORE END 80k ts_c8192 on GPU 3 (slot 5): GM-MASE (97 configs): 1.7104 GM-CRPS (97 configs): 1.1554
+2026-12-26T06:18:10Z jobs5: EVENT [3clean1] SCORE END 80k ts_c1024 on GPU 0: GM-MASE (97 configs): 1.5705 GM-CRPS (97 configs): 1.0670
+2026-12-26T06:20:10Z jobs5: EVENT [3clean1] SCORE END 80k ts on GPU 2 (slot 4): GM-MASE (97 configs): 1.7945 GM-CRPS (97 configs): 1.2097
+2026-12-26T06:20:10Z jobs5: EVENT [3clean1] RUN END: heads done 10k 20k 40k 80k; scores ok 12 of 12 (12 ended)
+2026-12-26T06:20:10Z jobs5: EVENT [-] QUEUE END: each run has its RUN END, no file HOLD

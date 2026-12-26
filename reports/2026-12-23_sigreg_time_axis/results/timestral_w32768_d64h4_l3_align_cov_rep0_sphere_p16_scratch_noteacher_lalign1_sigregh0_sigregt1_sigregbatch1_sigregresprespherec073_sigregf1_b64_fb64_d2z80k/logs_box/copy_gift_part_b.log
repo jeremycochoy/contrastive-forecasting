@@ -1,0 +1,6 @@
+2026-12-26T02:13:12Z copy part_b: start: 30 folders (cmip6_1945 to era5_1999) to /workspace/gift, revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874, no token
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[32m✓ Downloaded[0m
+  path: /workspace/gift
+2026-12-26T02:40:22Z copy part_b: try 1: hf download rc 0
+2026-12-26T02:40:22Z copy part_b: end: rc 0, 27 min, 320 GB in its folders

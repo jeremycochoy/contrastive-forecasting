@@ -1,0 +1,71 @@
+2026-12-26T02:46:48Z [3sphere1] TRAINER START on GPU 0: supervise.sh pid 18859 (with stop_at.sh and oom_guard.sh)
+2026-12-26T02:46:48Z [3clean1] TRAINER START on GPU 1: supervise.sh pid 18867 (with stop_at.sh and oom_guard.sh)
+2026-12-26T03:05:49Z [3sphere1] HEAD START 10k on GPU 2: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_10k.pth (follow_heads.sh, pid 26291)
+2026-12-26T03:09:49Z [3clean1] HEAD START 10k on GPU 3: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k_10k.pth (follow_heads.sh, pid 28181)
+2026-12-26T03:42:51Z [3sphere1] HEAD END 10k on GPU 2: [ 15000] loss=0.2148  lr=3.57e-08  6.90 steps/s  ETA 0.0h
+2026-12-26T03:42:51Z [3sphere1] SCORE START 10k ts on GPU 2 (slot 4) (score_one.sh, pid 35026)
+2026-12-26T03:42:51Z [3sphere1] SCORE START 10k ts_c8192 on GPU 3 (slot 5) (score_one.sh, pid 35029)
+2026-12-26T03:42:51Z [3sphere1] HEAD START 20k on GPU 2: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_20k.pth (follow_heads.sh, pid 35033)
+2026-12-26T03:47:52Z [3clean1] HEAD END 10k on GPU 3: [ 15000] loss=0.2353  lr=3.57e-08  5.81 steps/s  ETA 0.0h
+2026-12-26T03:47:52Z [3clean1] HEAD START 20k on GPU 3: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k_20k.pth (follow_heads.sh, pid 36372)
+2026-12-26T03:48:52Z [3sphere1] SCORE END 10k ts_c8192 on GPU 3 (slot 5): GM-MASE (97 configs): 1.5785 GM-CRPS (97 configs): 1.0696
+2026-12-26T03:48:52Z [3clean1] SCORE START 10k ts on GPU 3 (slot 5) (score_one.sh, pid 36823)
+2026-12-26T03:55:52Z [3sphere1] SCORE END 10k ts on GPU 2 (slot 4): GM-MASE (97 configs): 1.6534 GM-CRPS (97 configs): 1.1182
+2026-12-26T03:55:52Z [3sphere1] SCORE START 10k ts_c1024 on GPU 2 (slot 4) (score_one.sh, pid 38298)
+2026-12-26T04:01:53Z [3sphere1] SCORE END 10k ts_c1024 on GPU 2 (slot 4): GM-MASE (97 configs): 1.5345 GM-CRPS (97 configs): 1.0340
+2026-12-26T04:01:53Z [3clean1] SCORE END 10k ts on GPU 3 (slot 5): GM-MASE (97 configs): 1.7921 GM-CRPS (97 configs): 1.2087
+2026-12-26T04:01:53Z [3clean1] SCORE START 10k ts_c8192 on GPU 2 (slot 4) (score_one.sh, pid 39641)
+2026-12-26T04:01:53Z [3clean1] SCORE START 10k ts_c1024 on GPU 3 (slot 5) (score_one.sh, pid 39644)
+2026-12-26T04:07:53Z [3clean1] SCORE END 10k ts_c8192 on GPU 2 (slot 4): GM-MASE (97 configs): 1.7082 GM-CRPS (97 configs): 1.1553
+2026-12-26T04:07:53Z [3clean1] SCORE END 10k ts_c1024 on GPU 3 (slot 5): GM-MASE (97 configs): 1.5706 GM-CRPS (97 configs): 1.0619
+2026-12-26T04:24:55Z [3sphere1] HEAD END 20k on GPU 2: [ 15000] loss=0.2253  lr=3.57e-08  6.96 steps/s  ETA 0.0h
+2026-12-26T04:24:55Z [3sphere1] SCORE START 20k ts on GPU 2 (slot 4) (score_one.sh, pid 44234)
+2026-12-26T04:24:55Z [3sphere1] SCORE START 20k ts_c8192 on GPU 3 (slot 5) (score_one.sh, pid 44235)
+2026-12-26T04:24:55Z [3sphere1] HEAD START 40k on GPU 2: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_40k.pth (follow_heads.sh, pid 44238)
+2026-12-26T04:29:56Z [3clean1] HEAD END 20k on GPU 3: [ 15000] loss=0.2359  lr=3.57e-08  5.79 steps/s  ETA 0.0h
+2026-12-26T04:29:56Z [3clean1] HEAD START 40k on GPU 3: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k_40k.pth (follow_heads.sh, pid 45579)
+2026-12-26T04:30:56Z [3sphere1] SCORE END 20k ts_c8192 on GPU 3 (slot 5): GM-MASE (97 configs): 1.6639 GM-CRPS (97 configs): 1.1213
+2026-12-26T04:30:56Z [3clean1] SCORE START 20k ts on GPU 3 (slot 5) (score_one.sh, pid 45960)
+2026-12-26T04:37:57Z [3sphere1] SCORE END 20k ts on GPU 2 (slot 4): GM-MASE (97 configs): 1.7339 GM-CRPS (97 configs): 1.1684
+2026-12-26T04:37:57Z [3sphere1] SCORE START 20k ts_c1024 on GPU 2 (slot 4) (score_one.sh, pid 47563)
+2026-12-26T04:43:57Z [3sphere1] SCORE END 20k ts_c1024 on GPU 2 (slot 4): GM-MASE (97 configs): 1.5669 GM-CRPS (97 configs): 1.0561
+2026-12-26T04:43:57Z [3clean1] SCORE END 20k ts on GPU 3 (slot 5): GM-MASE (97 configs): 1.7936 GM-CRPS (97 configs): 1.2093
+2026-12-26T04:43:57Z [3clean1] SCORE START 20k ts_c8192 on GPU 2 (slot 4) (score_one.sh, pid 48974)
+2026-12-26T04:43:57Z [3clean1] SCORE START 20k ts_c1024 on GPU 3 (slot 5) (score_one.sh, pid 48977)
+2026-12-26T04:49:58Z [3clean1] SCORE END 20k ts_c8192 on GPU 2 (slot 4): GM-MASE (97 configs): 1.7094 GM-CRPS (97 configs): 1.1550
+2026-12-26T04:49:58Z [3clean1] SCORE END 20k ts_c1024 on GPU 3 (slot 5): GM-MASE (97 configs): 1.5693 GM-CRPS (97 configs): 1.0612
+2026-12-26T05:07:00Z [3sphere1] TRAINER END on GPU 0: 2026-12-26T05:05:13Z supervise: the trainer ended with code 0 | 2026-12-26T05:06:13Z supervise: stop file, end
+2026-12-26T05:07:00Z [3sphere1] HEAD END 40k on GPU 2: [ 15000] loss=0.2199  lr=3.57e-08  6.96 steps/s  ETA 0.0h
+2026-12-26T05:07:00Z [3sphere1] SCORE START 40k ts on GPU 2 (slot 4) (score_one.sh, pid 53842)
+2026-12-26T05:07:00Z [3sphere1] SCORE START 40k ts_c8192 on GPU 3 (slot 5) (score_one.sh, pid 53846)
+2026-12-26T05:07:00Z [3sphere1] HEAD START 80k on GPU 0: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_80k.pth (follow_heads.sh, pid 53849)
+2026-12-26T05:07:00Z [3sphere1] SCORE START 40k ts_c1024 on GPU 2 (score_one.sh, pid 53853)
+2026-12-26T05:12:01Z [3sphere1] SCORE END 40k ts_c1024 on GPU 2: GM-MASE (97 configs): 1.5684 GM-CRPS (97 configs): 1.0581
+2026-12-26T05:12:01Z [3clean1] HEAD END 40k on GPU 3: [ 15000] loss=0.2360  lr=3.57e-08  5.74 steps/s  ETA 0.0h
+2026-12-26T05:12:01Z [3clean1] SCORE START 40k ts on GPU 2 (score_one.sh, pid 55516)
+2026-12-26T05:12:01Z [3clean1] SCORE START 40k ts_c8192 on GPU 3 (score_one.sh, pid 55519)
+2026-12-26T05:13:01Z [3sphere1] SCORE END 40k ts_c8192 on GPU 3 (slot 5): GM-MASE (97 configs): 1.6488 GM-CRPS (97 configs): 1.1151
+2026-12-26T05:13:01Z [3clean1] SCORE START 40k ts_c1024 on GPU 3 (slot 5) (score_one.sh, pid 55757)
+2026-12-26T05:16:01Z [3sphere1] SCORE END 40k ts on GPU 2 (slot 4): GM-MASE (97 configs): 1.7232 GM-CRPS (97 configs): 1.1599
+2026-12-26T05:17:02Z [3clean1] SCORE END 40k ts_c8192 on GPU 3: GM-MASE (97 configs): 1.7101 GM-CRPS (97 configs): 1.1547
+2026-12-26T05:18:02Z [3clean1] SCORE END 40k ts_c1024 on GPU 3 (slot 5): GM-MASE (97 configs): 1.5697 GM-CRPS (97 configs): 1.0602
+2026-12-26T05:20:02Z [3clean1] SCORE END 40k ts on GPU 2: GM-MASE (97 configs): 1.7947 GM-CRPS (97 configs): 1.2089
+2026-12-26T05:36:04Z [3clean1] TRAINER END on GPU 1: 2026-12-26T05:35:22Z supervise: the trainer ended with code 143 | 2026-12-26T05:35:22Z supervise: stop file, end
+2026-12-26T05:36:04Z [3clean1] HEAD START 80k on GPU 1: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k_80k.pth (follow_heads.sh, pid 60199)
+2026-12-26T05:44:05Z [3sphere1] HEAD END 80k on GPU 0: [ 15000] loss=0.2188  lr=3.57e-08  6.93 steps/s  ETA 0.0h
+2026-12-26T05:44:05Z [3sphere1] SCORE START 80k ts on GPU 2 (slot 4) (score_one.sh, pid 61555)
+2026-12-26T05:44:05Z [3sphere1] SCORE START 80k ts_c8192 on GPU 3 (slot 5) (score_one.sh, pid 61558)
+2026-12-26T05:44:05Z [3sphere1] SCORE START 80k ts_c1024 on GPU 0 (score_one.sh, pid 61565)
+2026-12-26T05:49:06Z [3sphere1] SCORE END 80k ts_c8192 on GPU 3 (slot 5): GM-MASE (97 configs): 1.6363 GM-CRPS (97 configs): 1.1063
+2026-12-26T05:49:06Z [3sphere1] SCORE END 80k ts_c1024 on GPU 0: GM-MASE (97 configs): 1.5682 GM-CRPS (97 configs): 1.0560
+2026-12-26T05:52:06Z [3sphere1] SCORE END 80k ts on GPU 2 (slot 4): GM-MASE (97 configs): 1.7034 GM-CRPS (97 configs): 1.1543
+2026-12-26T05:52:06Z [3sphere1] RUN END: heads done 10k 20k 40k 80k; scores ok 12 of 12 (12 ended)
+2026-12-26T06:13:09Z [3clean1] HEAD END 80k on GPU 1: [ 15000] loss=0.2359  lr=3.57e-08  6.84 steps/s  ETA 0.0h
+2026-12-26T06:13:09Z [3clean1] SCORE START 80k ts on GPU 2 (slot 4) (score_one.sh, pid 66164)
+2026-12-26T06:13:09Z [3clean1] SCORE START 80k ts_c8192 on GPU 3 (slot 5) (score_one.sh, pid 66167)
+2026-12-26T06:13:09Z [3clean1] SCORE START 80k ts_c1024 on GPU 0 (score_one.sh, pid 66173)
+2026-12-26T06:18:10Z [3clean1] SCORE END 80k ts_c8192 on GPU 3 (slot 5): GM-MASE (97 configs): 1.7104 GM-CRPS (97 configs): 1.1554
+2026-12-26T06:18:10Z [3clean1] SCORE END 80k ts_c1024 on GPU 0: GM-MASE (97 configs): 1.5705 GM-CRPS (97 configs): 1.0670
+2026-12-26T06:20:10Z [3clean1] SCORE END 80k ts on GPU 2 (slot 4): GM-MASE (97 configs): 1.7945 GM-CRPS (97 configs): 1.2097
+2026-12-26T06:20:10Z [3clean1] RUN END: heads done 10k 20k 40k 80k; scores ok 12 of 12 (12 ended)
+2026-12-26T06:20:10Z [-] QUEUE END: each run has its RUN END, no file HOLD

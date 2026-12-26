@@ -1,0 +1,13 @@
+2026-12-26T03:09:46Z end5: start: wait for QUEUE END on cf-528h
+2026-12-26T06:20:19Z end5: EVENT END CHECK 1: QUEUE END; 3sphere1: heads 10k 20k 40k 80k; scores ok 12 of 12; 3clean1: heads 10k 20k 40k 80k; scores ok 12 of 12;
+2026-12-26T06:21:04Z end5: 2. 3sphere1: 2026-12-26T06:20:50Z PULL END: 182 files on elisa, 0 mismatch; 46 .pth files on elisa, 46 in S3
+2026-12-26T06:21:04Z end5: 2. 3clean1: 2026-12-26T06:20:29Z PULL END: 182 files on elisa, 0 mismatch; 46 .pth files on elisa, 46 in S3
+2026-12-26T06:21:14Z end5: 3. 3sphere1: audit_s3.py: 46 files of md5_record.tsv, 46 .pth files on elisa, 0 problem(s)
+2026-12-26T06:21:24Z end5: 3. 3clean1: audit_s3.py: 46 files of md5_record.tsv, 46 .pth files on elisa, 0 problem(s)
+2026-12-26T06:21:27Z end5: 4. fetch_box_logs5.sh: 27 files, 0 mismatch
+2026-12-26T06:21:27Z end5: 5. 3sphere1: the pair final in permanent/ (md5 = md5_record.tsv)
+2026-12-26T06:21:27Z end5: 5. 3clean1: the pair final in permanent/ (md5 = md5_record.tsv)
+2026-12-26T06:21:27Z end5: EVENT END CHECKS PASS: the last score of each run on elisa; PULL END 0 mismatch (both); audit_s3 exit 0 (both); box logs 27 files, 0 mismatch; final pairs in permanent/
+2026-12-26T06:21:55Z end5: EVENT BOX DESTROYED:  Uptime: 4h 10m, Spent: $17.60
+2026-12-26T06:21:56Z end5: EVENT TONK: the 4 GPU bookings and the machine retracted (entries of cf-528h left: 0+0)
+2026-12-26T06:21:56Z end5: end
