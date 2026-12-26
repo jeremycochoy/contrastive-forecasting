@@ -8,7 +8,7 @@ Run 1 gives almost the same h to all the series at a patch. In run 2, h almost d
 
 ![3 mean cosines of h, and its mean square per coordinate, against the training step](plots/latent_cosine.png)
 
-The residual term of run 3 compares h at its own scale with the forecast f on the sphere. The model grew the scale of h, and f gives the direction of h almost exactly. Run 3b compares sphere(h), h on the sphere of the forecaster, with f. Run 3c also uses sphere(h) in the terms along T and B. 3Clean compares h and f before the sphere, and also applies the terms along T and B to f. In 3Clean also, f gives the direction of h almost exactly, and the residual stays below its target variance.
+The residual term of run 3 compares h at its own scale with the forecast f on the sphere. The model grew the scale of h, and f gives the direction of h almost exactly. Run 3b compares sphere(h), h on the sphere of the forecaster, with f. Run 3c also uses sphere(h) in the terms along T and B. 3Clean compares h and f before the sphere, and also applies the terms along T and B to f. As in run 3, f in 3Clean gives the direction of h almost exactly, and the residual stays below its target variance.
 
 ![L_align and the SIGReg terms of each run against the training step](plots/loss_terms.png)
 
