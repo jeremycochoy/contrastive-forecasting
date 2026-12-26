@@ -58,3 +58,4 @@ run3sphere_lalign1 80k: c 0.5944, mean of r squared 0.0029, r squared per coordi
 /home/jupyter/cf_runs/cf-528/c_measure/lalign1/logs/residual_variance_run3sphere_lalign1_80.csv: 1 rows
 residual_variance.py rc 0
 2026-12-26T05:14:16Z end
+The source of these measures (run reviews 8086528398 and 8086528494): scripts/latent_position.py (md5 16eb6d3ac0b9123d12c7bb07bd7f9d35) and scripts/residual_variance.py (md5 20f1c4e1d28f74948a1e0e3fbbce9dab) of the worktree at commit dafe30ac (the same files in ea2ec4f9), with the model code /home/jupyter/cf_runs/cf-528/code_0ba21599 (the code files of 6ca9d28a). Its model.py differs from 33e5df3d only by the on_sphere arguments (79a3b5cc), with no new parameter, thus load_backbone reads the saves of 33e5df3d with no change.
