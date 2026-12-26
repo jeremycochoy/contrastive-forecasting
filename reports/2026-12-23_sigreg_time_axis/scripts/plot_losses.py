@@ -1,4 +1,4 @@
-"""cf#528 figure 2: L_align and the SIGReg terms of the 9 runs against the training step, one panel for each term.
+"""cf#528 figure 2: L_align and the SIGReg terms of the 8 runs and [S64] against the training step, one panel for each term.
 The terms of 3Clean and 3Clean@1 on f (sigreg_f_t, sigreg_f_batch) go as dotted and dash-dot lines into the panels
 of the terms along T and B. 3Sphere@1 and 3Clean@1 (L_align at 1) are dashed, in the hue of their base run.
 
