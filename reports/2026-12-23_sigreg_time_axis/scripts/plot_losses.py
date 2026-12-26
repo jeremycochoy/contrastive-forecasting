@@ -2,10 +2,10 @@
 Only [S64] has the pooled SIGReg on h, and only Clean and Clean@1 have the 2 terms on f.
 
 Data: results/<run>/<run>_losses.csv.gz (this PR) and the 2 losses files of [S64] on origin/experiments (the base
-file to step 20,000, the _r2 resume file from step 20,001). RSphere also has 2 files: the base file to step 50,000
-and the _r4 resume file from step 50,001. Each curve is the mean over 200 steps. The logged values
-of the different SIGReg terms do not compare with each other: each term has its own count of samples. Run from this
-folder:
+file to step 20,000, the _r2 resume file from step 20,001). RSphere also has 2 files: the base file, trimmed to
+step 50,000, and the _r4 resume file from step 50,001. Each curve is the mean over 200 steps. The logged values
+of the different SIGReg terms do not compare with each other: each term has its own count of samples (the JSON says
+it). Run from this folder:
     python3 plot_losses.py
 """
 import gzip
@@ -31,16 +31,12 @@ RUNS = ("S64", "run3b", "run3sphere_lalign1", "run3clean", "run3clean_lalign1")
 HUE = {"S64": "#56b4e9", "run3b": "#d62728", "run3sphere_lalign1": "#ee7fac", "run3clean": "#bcbd22",
        "run3clean_lalign1": "#009e73"}
 LABEL = {"S64": "[S64] (EMA teacher)",
-         "run3b": "RSphere λ=1/41: along T and B, the residual on the sphere",
-         "run3sphere_lalign1": "RSphere λ=1/2",
-         "run3clean": "Clean λ=1/41: along T and B on h and f before the sphere, the residual before the sphere",
+         "run3b": "RSphere λ=1/41", "run3sphere_lalign1": "RSphere λ=1/2", "run3clean": "Clean λ=1/41",
          "run3clean_lalign1": "Clean λ=1/2"}
 PANELS = [("l_align", "L_align"), ("sigreg_e", "SIGReg on e"), ("sigreg_h", "SIGReg on h"),
           ("sigreg_residual", "SIGReg on the forecast residual"), ("sigreg_t", "SIGReg on h along T"),
           ("sigreg_batch", "SIGReg on h along B"), ("sigreg_f_t", "SIGReg on f along T"),
           ("sigreg_f_batch", "SIGReg on f along B")]
-NOTE = ("The logged values of the different SIGReg terms do not compare with each other: "
-        "each term has its own count of samples.")
 INK, GRID = "#191919", "#e6e6e6"
 WINDOW = 200
 
@@ -79,10 +75,9 @@ def main():
     for ax in axes[1]:
         ax.set_xlabel("step (thousands)", fontsize=9, color=INK)
     handles = [plt.Line2D([], [], color=HUE[r], lw=2, label=LABEL[r]) for r in RUNS]
-    fig.legend(handles=handles, loc="lower center", ncol=2, fontsize=7.5, frameon=False,
-               bbox_to_anchor=(0.5, 0.03))
-    fig.text(0.5, 0.008, NOTE, ha="center", fontsize=7.5, color=INK)
-    fig.tight_layout(rect=(0, 0.13, 1, 1))
+    fig.legend(handles=handles, loc="lower center", ncol=len(handles), fontsize=8.5, frameon=False,
+               bbox_to_anchor=(0.5, 0.0))
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
     out = HERE.parent / "plots" / "loss_terms.png"
     out.parent.mkdir(exist_ok=True)
     fig.savefig(out, dpi=150)
