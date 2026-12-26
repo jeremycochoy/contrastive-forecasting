@@ -32,7 +32,7 @@ METRICS = [("gm_mase", "GM-MASE"), ("gm_crps", "GM-CRPS")]
 BAND = {"gm_mase": 0.0186, "gm_crps": 0.0105}
 RUNS = ("S64", "run1", "run2", "run3", "run3b", "run3c", "run3clean")
 HUE = {"S64": "#3b4cc0", "run1": "#e66101", "run2": "#1b9e77", "run3": "#9c27b0", "run3b": "#d62728",
-       "run3c": "#17becf", "run3clean": "#8c510a"}
+       "run3c": "#17becf", "run3clean": "#bcbd22"}
 LABEL = {"S64": "[S64] (EMA teacher)", "run1": "run 1: along T, and on h", "run2": "run 2: along B",
          "run3": "run 3: along T and B, the residual at the scale of h",
          "run3b": "run 3b (3Sphere): along T and B, the residual on the sphere",
