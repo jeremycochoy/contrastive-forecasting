@@ -1,0 +1,60 @@
+2026-12-26T02:52:13Z measure_lalign1.sh run3sphere_lalign1, stops 1
+c889289d3bd1431e53aeeb7069478eff  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_1k.pth
+64 windows of 32768 values, 6 datasets
+run3sphere_lalign1 1k: across 0.1516; lag 1: 0.1877, lag 4: 0.0627, lag 16: 0.0745, lag 64: 0.0989, lag 512: 0.0899 (3 s)
+/home/jupyter/cf_runs/cf-528/c_measure/lalign1/logs/latent_position_run3sphere_lalign1_1.csv: 1 rows
+latent_position.py rc 0
+run3sphere_lalign1 1k: c 0.9731, mean of r squared 0.3208, r squared per coordinate 1.2940, h squared per coordinate 1.0410, cos(h, f) 0.3530, c before the sphere 1.0060, f before the sphere squared 0.9956 (27 s)
+/home/jupyter/cf_runs/cf-528/c_measure/lalign1/logs/residual_variance_run3sphere_lalign1_1.csv: 1 rows
+residual_variance.py rc 0
+2026-12-26T02:52:50Z end
+2026-12-26T03:08:07Z measure_lalign1.sh run3sphere_lalign1, stops 10
+dab95052ea1ff857957ef1273c22f64f  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_10k.pth
+64 windows of 32768 values, 6 datasets
+run3sphere_lalign1 10k: across 0.0493; lag 1: 0.1642, lag 4: 0.0491, lag 16: 0.0022, lag 64: 0.1260, lag 512: 0.0263 (21 s)
+/home/jupyter/cf_runs/cf-528/c_measure/lalign1/logs/latent_position_run3sphere_lalign1_10.csv: 1 rows
+latent_position.py rc 0
+run3sphere_lalign1 10k: c 0.6778, mean of r squared 0.0047, r squared per coordinate 0.6825, h squared per coordinate 0.9537, cos(h, f) 0.6588, c before the sphere 0.5414, f before the sphere squared 0.3517 (37 s)
+/home/jupyter/cf_runs/cf-528/c_measure/lalign1/logs/residual_variance_run3sphere_lalign1_10.csv: 1 rows
+residual_variance.py rc 0
+2026-12-26T03:09:11Z end
+2026-12-26T04:08:17Z measure_lalign1.sh run3sphere_lalign1, stops 20
+0b1187273de183384a44099f0d8c17cd  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_20k.pth
+64 windows of 32768 values, 6 datasets
+run3sphere_lalign1 20k: across 0.0475; lag 1: 0.0569, lag 4: 0.0171, lag 16: 0.0027, lag 64: 0.0388, lag 512: 0.0265 (3 s)
+/home/jupyter/cf_runs/cf-528/c_measure/lalign1/logs/latent_position_run3sphere_lalign1_20.csv: 1 rows
+latent_position.py rc 0
+run3sphere_lalign1 20k: c 0.7226, mean of r squared 0.0073, r squared per coordinate 0.7299, h squared per coordinate 0.9567, cos(h, f) 0.6350, c before the sphere 0.7017, f before the sphere squared 0.0650 (18 s)
+/home/jupyter/cf_runs/cf-528/c_measure/lalign1/logs/residual_variance_run3sphere_lalign1_20.csv: 1 rows
+residual_variance.py rc 0
+2026-12-26T04:08:44Z end
+2026-12-26T04:11:08Z measure_lalign1.sh run3sphere_lalign1, stops 40
+2e32815dc71372905758d4a7deb9c57e  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_40k.pth
+64 windows of 32768 values, 6 datasets
+run3sphere_lalign1 40k: across 0.0318; lag 1: 0.0373, lag 4: 0.0202, lag 16: 0.0013, lag 64: 0.0170, lag 512: 0.0106 (2 s)
+/home/jupyter/cf_runs/cf-528/c_measure/lalign1/logs/latent_position_run3sphere_lalign1_40.csv: 1 rows
+latent_position.py rc 0
+run3sphere_lalign1 40k: c 0.5871, mean of r squared 0.0047, r squared per coordinate 0.5918, h squared per coordinate 0.9407, cos(h, f) 0.7041, c before the sphere 0.8187, f before the sphere squared 0.0084 (16 s)
+/home/jupyter/cf_runs/cf-528/c_measure/lalign1/logs/residual_variance_run3sphere_lalign1_40.csv: 1 rows
+residual_variance.py rc 0
+2026-12-26T04:11:31Z end
+2026-12-26T02:59:39Z measure_lalign1.sh run3sphere_lalign1, stops 5
+dd58de8aa3dd342f62750e6d77170b54  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_5k.pth
+64 windows of 32768 values, 6 datasets
+run3sphere_lalign1 5k: across 0.1297; lag 1: 0.1189, lag 4: 0.1089, lag 16: 0.1117, lag 64: 0.1162, lag 512: 0.1130 (3 s)
+/home/jupyter/cf_runs/cf-528/c_measure/lalign1/logs/latent_position_run3sphere_lalign1_5.csv: 1 rows
+latent_position.py rc 0
+run3sphere_lalign1 5k: c 0.8819, mean of r squared 0.3765, r squared per coordinate 1.2584, h squared per coordinate 1.0060, cos(h, f) 0.3708, c before the sphere 0.8761, f before the sphere squared 0.7706 (25 s)
+/home/jupyter/cf_runs/cf-528/c_measure/lalign1/logs/residual_variance_run3sphere_lalign1_5.csv: 1 rows
+residual_variance.py rc 0
+2026-12-26T03:00:13Z end
+2026-12-26T05:13:54Z measure_lalign1.sh run3sphere_lalign1, stops 80
+14f9c10f7b5c6995bd0dc9b1f1b0a610  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_80k.pth
+64 windows of 32768 values, 6 datasets
+run3sphere_lalign1 80k: across 0.0245; lag 1: 0.0203, lag 4: 0.0002, lag 16: -0.0018, lag 64: -0.0036, lag 512: 0.0029 (2 s)
+/home/jupyter/cf_runs/cf-528/c_measure/lalign1/logs/latent_position_run3sphere_lalign1_80.csv: 1 rows
+latent_position.py rc 0
+run3sphere_lalign1 80k: c 0.5944, mean of r squared 0.0029, r squared per coordinate 0.5973, h squared per coordinate 0.9364, cos(h, f) 0.7014, c before the sphere 0.8666, f before the sphere squared 0.0025 (16 s)
+/home/jupyter/cf_runs/cf-528/c_measure/lalign1/logs/residual_variance_run3sphere_lalign1_80.csv: 1 rows
+residual_variance.py rc 0
+2026-12-26T05:14:16Z end
