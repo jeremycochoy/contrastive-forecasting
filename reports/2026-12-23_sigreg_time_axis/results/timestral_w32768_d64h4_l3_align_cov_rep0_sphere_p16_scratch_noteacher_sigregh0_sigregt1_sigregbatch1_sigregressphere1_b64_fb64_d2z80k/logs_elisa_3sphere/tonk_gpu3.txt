@@ -1,0 +1,29 @@
+asserted gpu-booking
+revision-before: did:key:z6Mk4hnKNTxpGNrXHTDMJcBDmk7kiRTXsZpdwethoi1yFDUv
+revision-after: did:key:z6MkGQfxjV1jKrMN5JfsMfjjc6RjpibJobPDnWqj64iXx2LC
+claims: 8
+---
+gpu-booking:
+  this: did:key:z6Mk6awKGWdW25rNSdJ4roQci1Gg5zubgpyYLnqW5Yf5Vc6W
+  ends: "the last score of the 4 runs, about 2026-12-25 23:00 UTC"
+  gpu: 3
+  job: "cf#528 and cf#513 on cf-528e: the heads and the scores on GPU 3, then the trainer of 3Clean (cf#528 run 3d) after the go"
+  machine: "cf-528e"
+  memory-mib: 25600
+  owner: "experiment: https://github.com/jeremycochoy/contrastive-forecasting/issues/528"
+  since: "2026-12-25 14:59 UTC"
+  state: "booked"
+verification: verified (local requested fields)
+push: no-upstream
+current state:
+gpu-booking:
+  this: did:key:z6Mk6awKGWdW25rNSdJ4roQci1Gg5zubgpyYLnqW5Yf5Vc6W
+  ends: "the last score of the 4 runs, about 2026-12-25 23:00 UTC"
+  gpu: 3
+  job: "cf#528 and cf#513 on cf-528e: the heads and the scores on GPU 3, then the trainer of 3Clean (cf#528 run 3d) after the go"
+  machine: "cf-528e"
+  memory-mib: 25600
+  owner: "experiment: https://github.com/jeremycochoy/contrastive-forecasting/issues/528"
+  since: "2026-12-25 14:59 UTC"
+  state: "booked"
+# 1 gpu-booking instance

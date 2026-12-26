@@ -1,0 +1,14 @@
+1. the resolved args: the new run (/home/jupyter/cf_runs/cf-528/code_6d0067a1, box_run/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregt1_b64_fb64_d2z80k/run.env) against the command of the 80k save of [S64] (/home/jupyter/cf_runs/cf-513/code_f2c21236, s64_ref/run_cf-513ar.env; its --resume <20k save> left out)
+   mup_base_layers: [S64] (absent), new 3: the MUP constant of the old code: same value
+   mup_base_width: [S64] (absent), new 64: the MUP constant of the old code: same value
+   mup_init_input: [S64] (absent), new 0.3: the MUP constant of the old code: same value
+   mup_init_output: [S64] (absent), new 0.0: the MUP constant of the old code: same value
+   run_name: [S64] timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k, new timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregt1_b64_fb64_d2z80k: allowed
+   sigreg_t: [S64] (absent), new 1.0: allowed
+   teacher: [S64] True, new none: allowed
+   MUP of the old code: {'base_width': 64, 'base_layers': 3, 'init_input': 0.3, 'init_output': 0.0}; mup (muP on): [S64] False, new False
+   66 args equal, 7 differ
+2. the arch_config of the model of the new FLAGS against that of the 80k save (timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_r2_80k.pth): equal: {"arch": "timestral", "attn_out_norm": false, "block_norm": "rms", "block_size": 64, "conv": 3, "dropkey": 0.0, "dropout": 0.0, "encoder_layers": 3, "ffn": "swiglu", "forecaster_layers": 3, "heads": 4, "labels": false, "late_queries": "off", "missing": "timestral", "norm": "timestral", "patch": 16, "patch_embedding": "timestral", "qk_norm": false, "query_tokens": true, "sphere": true, "width": 64, "window": 2048}
+   the new model: 369,611 parameters (no teacher)
+3. the RATE_FLAGS: the 80k optimizer file of [S64] (step 80000) {'schedule': 'linear', 'steps': 80000, 'lr': 0.001, 'warmup': 10000}, the new args {'schedule': 'linear', 'steps': 80000, 'lr': 0.001, 'warmup': 10000}: equal
+args check: PASS

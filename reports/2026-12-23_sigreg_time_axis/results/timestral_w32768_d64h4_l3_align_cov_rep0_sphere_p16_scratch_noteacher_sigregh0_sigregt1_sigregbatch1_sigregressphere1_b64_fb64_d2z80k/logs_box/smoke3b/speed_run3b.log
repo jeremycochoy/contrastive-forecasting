@@ -1,0 +1,14 @@
+speed_run3b: 369,611 parameters, 80000 steps of 0 real + 16 forked ARMA + 24 composite + 24 crossfade + 0 triplet rows of 32768 values, loss align
+[    100] loss=108.0324  lr=1e-05  2.28 steps/s  step=439ms  ETA 9.7h
+[    200] loss=78.8684  lr=2e-05  10.21 steps/s  step=98ms  ETA 2.2h
+  -> saved /workspace/smoke3b/speed_run3b_0k.pth
+[    300] loss=71.6295  lr=3e-05  10.26 steps/s  step=97ms  ETA 2.2h
+[    400] loss=61.1977  lr=4e-05  10.24 steps/s  step=98ms  ETA 2.2h
+[    500] loss=59.1116  lr=5e-05  10.27 steps/s  step=97ms  ETA 2.1h
+[    600] loss=53.4092  lr=6e-05  10.20 steps/s  step=98ms  ETA 2.2h
+[    700] loss=49.4332  lr=7e-05  10.21 steps/s  step=98ms  ETA 2.2h
+[    800] loss=45.5142  lr=8e-05  10.14 steps/s  step=99ms  ETA 2.2h
+[    900] loss=43.2060  lr=9e-05  10.17 steps/s  step=98ms  ETA 2.2h
+[   1000] loss=41.2270  lr=0.0001  10.18 steps/s  step=98ms  ETA 2.2h
+  -> saved /workspace/smoke3b/speed_run3b_1k.pth
+[   1100] loss=40.5181  lr=0.00011  10.15 steps/s  step=98ms  ETA 2.2h

@@ -1,0 +1,7 @@
+run,stop_k,save,windows,patches,width,c,mean_r_sq,r_sq_per_coordinate,h_sq_per_coordinate,cos_h_f
+S64,80,timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_r2_80k.pth,64,2048,64,0.6537,0.0277,0.6813,0.9715,0.6593
+S64,10,timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_10k.pth,64,2048,64,1.1106,0.1683,1.2788,0.9747,0.3606
+E+Lrep,80,timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_80k.pth,64,2048,256,0.7530,0.0244,0.7774,1.0153,0.6113
+F+Lrep,80,timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k_r2_80k.pth,64,2048,512,0.7674,0.0274,0.7948,1.0118,0.6026
+run3,5,timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregres1_b64_fb64_d2z80k_5k.pth,64,2048,64,0.0459,0.0009,0.0468,2.6001,0.9766
+run3,80,timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregres1_b64_fb64_d2z80k_80k.pth,64,2048,64,0.0029,0.0000,0.0029,2.3832,0.9986

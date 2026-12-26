@@ -1,0 +1,9 @@
+2026-12-25T13:35:02Z the md5 of each file of /home/jupyter/cf_runs/cf-528/box_logs3c against the box (/workspace/logs, /workspace/smoke3c/*.log, handoff_gpu1.log)
+ok cfd45e932145ebb5b65d41ccf4453de5 check_local_copy.log
+ok 88b1e3c58e643ac542226a25e4ed8e2c gpu_tests_c9239c99_gpu0.log
+ok 0d3679dff2e94565522a28c6c92165d3 speed_synth3c.log
+ok 182ccf8d22b69402eb5589dd639d7f94 smoke3c/speed_run3b.log
+ok 8759a8f22ea4d0d122f9cd77cd8b8369 smoke3c/speed_run3c.log
+ok a60efc1be1d1a1183cdb609c371fd3c3 handoff_gpu1.log
+6 files, 0 mismatch
+leftover3b.log: elisa e8306775b6172d3b16d878a3c24f3acd, box e8306775b6172d3b16d878a3c24f3acd: MATCH

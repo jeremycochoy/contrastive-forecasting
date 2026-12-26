@@ -1,0 +1,17 @@
+2026-12-25T10:06:35Z leftover3b: start: wait for the step 79,000 of timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_sigreghsphere_b64_fb64_d2z80k or the end of its supervise.sh 26989
+2026-12-25T11:53:05Z leftover3b: run 3c at step 79259: logs/gpu0.job = 'hold - - 28165'
+2026-12-25T11:55:20Z leftover3b: EVENT TRAINER END on GPU 0: 2026-12-25T11:54:06Z supervise: the trainer ended with code 0|2026-12-25T11:55:06Z supervise: stop file, end (leftover3b.sh: the GPU-0 hold 28165 until the 6 scores of run 3b end)
+2026-12-25T11:55:20Z leftover3b: EVENT SCORE START 10k ts_c8192 on GPU 0 (leftover3b.sh, score_one.sh, pid 45676)
+2026-12-25T11:58:16Z leftover3b: EVENT SCORE END 10k ts_c8192 on GPU 0: GM-MASE (97 configs): 1.5678 GM-CRPS (97 configs): 1.0700
+2026-12-25T11:58:16Z leftover3b: EVENT SCORE START 10k ts_c1024 on GPU 0 (leftover3b.sh, score_one.sh, pid 46322)
+2026-12-25T12:00:58Z leftover3b: EVENT SCORE END 10k ts_c1024 on GPU 0: GM-MASE (97 configs): 1.5284 GM-CRPS (97 configs): 1.0239
+2026-12-25T12:00:58Z leftover3b: EVENT SCORE START 20k ts_c8192 on GPU 0 (leftover3b.sh, score_one.sh, pid 46832)
+2026-12-25T12:03:54Z leftover3b: EVENT SCORE END 20k ts_c8192 on GPU 0: GM-MASE (97 configs): 1.5782 GM-CRPS (97 configs): 1.0786
+2026-12-25T12:03:54Z leftover3b: EVENT SCORE START 20k ts_c1024 on GPU 0 (leftover3b.sh, score_one.sh, pid 47367)
+2026-12-25T12:06:36Z leftover3b: EVENT SCORE END 20k ts_c1024 on GPU 0: GM-MASE (97 configs): 1.5470 GM-CRPS (97 configs): 1.0446
+2026-12-25T12:06:36Z leftover3b: EVENT SCORE START 40k ts_c8192 on GPU 0 (leftover3b.sh, score_one.sh, pid 47844)
+2026-12-25T12:09:33Z leftover3b: EVENT SCORE END 40k ts_c8192 on GPU 0: GM-MASE (97 configs): 1.4206 GM-CRPS (97 configs): 0.9689
+2026-12-25T12:09:33Z leftover3b: EVENT SCORE START 40k ts_c1024 on GPU 0 (leftover3b.sh, score_one.sh, pid 48355)
+2026-12-25T12:12:09Z leftover3b: EVENT SCORE END 40k ts_c1024 on GPU 0: GM-MASE (97 configs): 1.3997 GM-CRPS (97 configs): 0.9491
+2026-12-25T12:12:09Z leftover3b: the GPU-0 hold 24225 of run 3b ended
+2026-12-25T12:12:09Z leftover3b: end: GPU 0 goes to the queue of run 3c

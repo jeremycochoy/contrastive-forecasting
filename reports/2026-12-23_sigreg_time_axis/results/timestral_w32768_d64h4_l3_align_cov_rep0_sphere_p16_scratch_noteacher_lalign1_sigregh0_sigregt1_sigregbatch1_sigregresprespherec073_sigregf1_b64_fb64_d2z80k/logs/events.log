@@ -1,0 +1,35 @@
+2026-12-26T02:46:48Z TRAINER START on GPU 1: supervise.sh pid 18867 (with stop_at.sh and oom_guard.sh)
+2026-12-26T03:09:49Z HEAD START 10k on GPU 3: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k_10k.pth (follow_heads.sh, pid 28181)
+2026-12-26T03:47:52Z HEAD END 10k on GPU 3: [ 15000] loss=0.2353  lr=3.57e-08  5.81 steps/s  ETA 0.0h
+2026-12-26T03:47:52Z HEAD START 20k on GPU 3: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k_20k.pth (follow_heads.sh, pid 36372)
+2026-12-26T03:48:52Z SCORE START 10k ts on GPU 3 (slot 5) (score_one.sh, pid 36823)
+2026-12-26T04:01:53Z SCORE END 10k ts on GPU 3 (slot 5): GM-MASE (97 configs): 1.7921 GM-CRPS (97 configs): 1.2087
+2026-12-26T04:01:53Z SCORE START 10k ts_c8192 on GPU 2 (slot 4) (score_one.sh, pid 39641)
+2026-12-26T04:01:53Z SCORE START 10k ts_c1024 on GPU 3 (slot 5) (score_one.sh, pid 39644)
+2026-12-26T04:07:53Z SCORE END 10k ts_c8192 on GPU 2 (slot 4): GM-MASE (97 configs): 1.7082 GM-CRPS (97 configs): 1.1553
+2026-12-26T04:07:53Z SCORE END 10k ts_c1024 on GPU 3 (slot 5): GM-MASE (97 configs): 1.5706 GM-CRPS (97 configs): 1.0619
+2026-12-26T04:29:56Z HEAD END 20k on GPU 3: [ 15000] loss=0.2359  lr=3.57e-08  5.79 steps/s  ETA 0.0h
+2026-12-26T04:29:56Z HEAD START 40k on GPU 3: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k_40k.pth (follow_heads.sh, pid 45579)
+2026-12-26T04:30:56Z SCORE START 20k ts on GPU 3 (slot 5) (score_one.sh, pid 45960)
+2026-12-26T04:43:57Z SCORE END 20k ts on GPU 3 (slot 5): GM-MASE (97 configs): 1.7936 GM-CRPS (97 configs): 1.2093
+2026-12-26T04:43:57Z SCORE START 20k ts_c8192 on GPU 2 (slot 4) (score_one.sh, pid 48974)
+2026-12-26T04:43:57Z SCORE START 20k ts_c1024 on GPU 3 (slot 5) (score_one.sh, pid 48977)
+2026-12-26T04:49:58Z SCORE END 20k ts_c8192 on GPU 2 (slot 4): GM-MASE (97 configs): 1.7094 GM-CRPS (97 configs): 1.1550
+2026-12-26T04:49:58Z SCORE END 20k ts_c1024 on GPU 3 (slot 5): GM-MASE (97 configs): 1.5693 GM-CRPS (97 configs): 1.0612
+2026-12-26T05:12:01Z HEAD END 40k on GPU 3: [ 15000] loss=0.2360  lr=3.57e-08  5.74 steps/s  ETA 0.0h
+2026-12-26T05:12:01Z SCORE START 40k ts on GPU 2 (score_one.sh, pid 55516)
+2026-12-26T05:12:01Z SCORE START 40k ts_c8192 on GPU 3 (score_one.sh, pid 55519)
+2026-12-26T05:13:01Z SCORE START 40k ts_c1024 on GPU 3 (slot 5) (score_one.sh, pid 55757)
+2026-12-26T05:17:02Z SCORE END 40k ts_c8192 on GPU 3: GM-MASE (97 configs): 1.7101 GM-CRPS (97 configs): 1.1547
+2026-12-26T05:18:02Z SCORE END 40k ts_c1024 on GPU 3 (slot 5): GM-MASE (97 configs): 1.5697 GM-CRPS (97 configs): 1.0602
+2026-12-26T05:20:02Z SCORE END 40k ts on GPU 2: GM-MASE (97 configs): 1.7947 GM-CRPS (97 configs): 1.2089
+2026-12-26T05:36:04Z TRAINER END on GPU 1: 2026-12-26T05:35:22Z supervise: the trainer ended with code 143 | 2026-12-26T05:35:22Z supervise: stop file, end
+2026-12-26T05:36:04Z HEAD START 80k on GPU 1: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k_80k.pth (follow_heads.sh, pid 60199)
+2026-12-26T06:13:09Z HEAD END 80k on GPU 1: [ 15000] loss=0.2359  lr=3.57e-08  6.84 steps/s  ETA 0.0h
+2026-12-26T06:13:09Z SCORE START 80k ts on GPU 2 (slot 4) (score_one.sh, pid 66164)
+2026-12-26T06:13:09Z SCORE START 80k ts_c8192 on GPU 3 (slot 5) (score_one.sh, pid 66167)
+2026-12-26T06:13:09Z SCORE START 80k ts_c1024 on GPU 0 (score_one.sh, pid 66173)
+2026-12-26T06:18:10Z SCORE END 80k ts_c8192 on GPU 3 (slot 5): GM-MASE (97 configs): 1.7104 GM-CRPS (97 configs): 1.1554
+2026-12-26T06:18:10Z SCORE END 80k ts_c1024 on GPU 0: GM-MASE (97 configs): 1.5705 GM-CRPS (97 configs): 1.0670
+2026-12-26T06:20:10Z SCORE END 80k ts on GPU 2 (slot 4): GM-MASE (97 configs): 1.7945 GM-CRPS (97 configs): 1.2097
+2026-12-26T06:20:10Z RUN END: heads done 10k 20k 40k 80k; scores ok 12 of 12 (12 ended)

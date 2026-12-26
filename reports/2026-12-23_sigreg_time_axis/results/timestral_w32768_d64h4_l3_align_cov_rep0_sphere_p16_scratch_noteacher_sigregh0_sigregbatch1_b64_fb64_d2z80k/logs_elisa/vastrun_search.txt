@@ -1,0 +1,11 @@
+Offer ID  Machine ID  GPU                 Num  VRAM/GPU  TFLOPS/GPU  $/h      DLPerf/$  Region  Reliability  CPU                                      RAM    Bus           Disk GB  Disk BW  Up     Down   Driver      CUDA
+59184221  156482      RTX PRO 6000 Max-Q  2    96GB      119.0       $3.0712  183.9     CZ      0.996        AMD EPYC 9J14 96-Core Processor (384c)   188GB  PCIe 5.0 x16  961      5570     8660   8607   620.70.06   13.5
+61486490  152449      RTX PRO 6000 WS     2    96GB      119.0       $3.4583  163.7     CZ      0.992        AMD EPYC 9354 32-Core Processor (128c)   204GB  PCIe 5.0 x16  513      3344     8946   17037  610.57.04   13.3
+65028141  48308       RTX PRO 6000 S      2    96GB      93.6        $3.4685  160.8     US      0.999        Xeon® 6767P (256c)                       251GB  PCIe 5.0 x16  1286     9522     7890   15048  580.95.05   13.0
+30474081  43934       RTX PRO 6000 Max-Q  2    96GB      119.0       $3.6042  156.6     CZ      0.987        XEON® PLATINUM 8573C (208c)              251GB  PCIe 5.0 x16  2164     22323    6415   9028   610.57.04   13.3
+49566522  56846       RTX PRO 6000 Max-Q  2    96GB      119.0       $3.8259  147.7     CZ      0.998        AMD EPYC 9J14 96-Core Processor (384c)   283GB  PCIe 5.0 x16  1992     10168    8528   8758   615.71.09   13.4
+47792400  147654      RTX PRO 6000 Max-Q  2    96GB      119.0       $3.8392  147.4     CZ      0.999        AMD EPYC 9J14 96-Core Processor (384c)   251GB  PCIe 5.0 x16  692      12135    6193   8553   610.57.04   13.3
+65846353  160525      RTX PRO 6000 S      2    96GB      93.6        $3.6156  136.1     CZ      0.983        AMD EPYC 9575F 64-Core Processor (256c)  377GB  PCIe 4.0 x16  2820     6752     10426  33437  595.104.02  13.2
+60146786  157269      RTX PRO 6000 Max-Q  2    96GB      119.0       $3.5059  135.4     CZ      0.986        AMD EPYC 7B13 64-Core Processor (256c)   251GB  PCIe 4.0 x16  1320     9521     8353   9072   620.70.06   13.5
+36131357  98261       RTX PRO 6000 Max-Q  2    96GB      119.0       $3.6712  129.1     CZ      0.999        AMD EPYC 9J14 96-Core Processor (384c)   251GB  PCIe 5.0 x16  1701     11571    7047   8806   595.45.04   13.2
+Total: 37 offers (showing top 9).

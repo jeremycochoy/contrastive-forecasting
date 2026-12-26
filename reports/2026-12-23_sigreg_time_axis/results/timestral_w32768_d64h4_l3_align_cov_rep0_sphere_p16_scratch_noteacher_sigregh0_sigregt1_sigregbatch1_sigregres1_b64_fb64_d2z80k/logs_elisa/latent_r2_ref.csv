@@ -1,0 +1,7 @@
+run,stop_k,save,windows,patches,width,pairs,r2_linear_bias,r2_copy
+S64,5,timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_5k.pth,64,2048,64,131008,0.4960,-0.5186
+run1,5,timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregt1_b64_fb64_d2z80k_5k.pth,64,2048,64,131008,0.9046,0.2111
+run2,5,timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k_5k.pth,64,2048,64,131008,0.9972,0.9956
+S64,1,timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_1k.pth,64,2048,64,131008,0.4389,-0.4255
+run1,1,timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregt1_b64_fb64_d2z80k_1k.pth,64,2048,64,131008,0.7535,0.4280
+run2,1,timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k_1k.pth,64,2048,64,131008,0.9310,0.8531

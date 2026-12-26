@@ -1,0 +1,37 @@
+asserted machine
+revision-before: did:key:z6MkGnJZmVAjcvHDn1U2is9HTRvCbRjciRUunqwSnz26CqTg
+revision-after: did:key:z6Mk4fiXRkYDaB7K6iUPVXTENTANsdNXEcifRGezEUL5MZWR
+claims: 12
+---
+machine:
+  this: did:key:z6MkHGqUYc3tjAjKeQqnowZFJZt1ArzVWAXoPQB19YwXkhnm
+  details: "Ontario CA, machine 154851, disk 1,050 GB, 224 CPU threads (quota 107), 281 GB RAM, download 2.6 USD/TB, rented by the cf#528 runner at 14:54 UTC (run_brief_4runs.md). GPUs 0 to 2: the trainers of 3Sphere (cf#528 run 3b, 50k to 80k), [S64+Lrep] and [S64-muP-1.45M] (cf#513), then the heads and the scores; GPU 3: the heads and the scores, then 3Clean (cf#528 run 3d) after the go of the cf#528 orchestrator. Never touch it: label cf-528e, owner this session."
+  ends: "destroyed by hand after the last score and the S3 check, about 2026-12-25 23:00 UTC"
+  gpus: "4 x RTX 5090, 32,607 MiB"
+  instance: "67946192"
+  job: "3Sphere and 2 cf#513 runs"
+  name: "cf-528e"
+  owner: "experiment: https://github.com/jeremycochoy/contrastive-forecasting/issues/528"
+  provider: "vast.ai (a shared account of the user)"
+  since: "2026-12-25 14:54 UTC"
+  ssh: "ssh -p 40325 root@76.71.90.228"
+  state: "setup"
+  usd-per-hour: 3.3034
+verification: verified (local requested fields)
+push: no-upstream
+current state:
+machine:
+  this: did:key:z6MkHGqUYc3tjAjKeQqnowZFJZt1ArzVWAXoPQB19YwXkhnm
+  details: "Ontario CA, machine 154851, disk 1,050 GB, 224 CPU threads (quota 107), 281 GB RAM, download 2.6 USD/TB, rented by the cf#528 runner at 14:54 UTC (run_brief_4runs.md). GPUs 0 to 2: the trainers of 3Sphere (cf#528 run 3b, 50k to 80k), [S64+Lrep] and [S64-muP-1.45M] (cf#513), then the heads and the scores; GPU 3: the heads and the scores, then 3Clean (cf#528 run 3d) after the go of the cf#528 orchestrator. Never touch it: label cf-528e, owner this session."
+  ends: "destroyed by hand after the last score and the S3 check, about 2026-12-25 23:00 UTC"
+  gpus: "4 x RTX 5090, 32,607 MiB"
+  instance: "67946192"
+  job: "3Sphere and 2 cf#513 runs"
+  name: "cf-528e"
+  owner: "experiment: https://github.com/jeremycochoy/contrastive-forecasting/issues/528"
+  provider: "vast.ai (a shared account of the user)"
+  since: "2026-12-25 14:54 UTC"
+  ssh: "ssh -p 40325 root@76.71.90.228"
+  state: "setup"
+  usd-per-hour: 3.3034
+# 1 machine instance

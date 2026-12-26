@@ -1,0 +1,16 @@
+run,stop_k,decode,score_sha,gm_mase,gm_crps,configs,short_gm_mase,short_gm_crps,medium_gm_mase,medium_gm_crps,long_gm_mase,long_gm_crps
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k,10,ts,0efdb47f,1.6173,1.1332,97,1.6602,1.2725,1.5866,1.0171,1.5395,0.9319
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k,10,ts_c8192,0efdb47f,1.5424,1.0905,97,1.6095,1.2397,1.4813,0.9608,1.4364,0.8844
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k,10,ts_c1024,0efdb47f,1.4577,1.0181,97,1.5242,1.1579,1.3897,0.8882,1.3603,0.8329
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k,20,ts,0efdb47f,1.5348,1.1899,97,1.577,1.4303,1.5003,0.975,1.4624,0.8968
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k,20,ts_c8192,0efdb47f,1.4979,1.1554,97,1.5533,1.4036,1.4483,0.933,1.4086,0.8594
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k,20,ts_c1024,0efdb47f,1.451,1.114,97,1.5029,1.3513,1.397,0.8916,1.3748,0.8394
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k,40,ts,0efdb47f,1.6413,1.2582,97,1.7048,1.5251,1.5854,1.0232,1.5382,0.9349
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k,40,ts_c8192,0efdb47f,1.5844,1.2175,97,1.6652,1.4927,1.5067,0.9795,1.4627,0.8875
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k,40,ts_c1024,0efdb47f,1.528,1.1572,97,1.6084,1.421,1.4384,0.912,1.4193,0.8577
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k,60,ts,0efdb47f,1.7171,1.3748,97,1.7984,1.7562,1.6378,1.0435,1.5945,0.9537
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k,60,ts_c8192,0efdb47f,1.6578,1.3312,97,1.752,1.7186,1.5622,0.9986,1.5222,0.909
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k,60,ts_c1024,0efdb47f,1.5559,1.2494,97,1.664,1.6213,1.4449,0.9201,1.4053,0.8574
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k,80,ts,0efdb47f,1.7263,1.3266,97,1.8125,1.6374,1.6452,1.0545,1.5944,0.9617
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k,80,ts_c8192,0efdb47f,1.6669,1.2806,97,1.7667,1.598,1.5693,1.0041,1.5203,0.9146
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k,80,ts_c1024,0efdb47f,1.5601,1.2144,97,1.6737,1.5423,1.4344,0.918,1.4113,0.8588

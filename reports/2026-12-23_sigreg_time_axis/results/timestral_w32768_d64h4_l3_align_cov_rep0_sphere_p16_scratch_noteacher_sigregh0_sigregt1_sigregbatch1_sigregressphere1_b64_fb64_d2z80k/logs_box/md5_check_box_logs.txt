@@ -1,0 +1,11 @@
+2026-12-25T08:42:55Z the md5 of each file of /home/jupyter/cf_runs/cf-528/box_logs3b against the box (/workspace/logs, /workspace/smoke3b/*.log)
+ok 2c744a18039f6e78464fd4c4fd5efbb3 copy_gift.log
+ok 5b83ea1ef9717a62387f69803169f1ac copy_gift_part_a.log
+ok c2761274e6864799d63a0ed65bb6e03a copy_gift_part_b.log
+ok 37d0e68d9bc6b84ccfa30bb7a0d879aa check_local_copy.log
+ok 1043f01947fbf9b96c8c8b1535415b66 gpu_tests_33e5df3d_gpu0.log
+ok e6e6859493879cfae4e6857ee4792fe6 gpu_tests_33e5df3d_gpu1.log
+ok aafc0fa0a807560dd0f73e7bde3d7145 speed_synth3b.log
+ok f1db708eb490e036f3530cf0d7a7133d smoke3b/speed_run3.log
+ok 542f3cc5063a13a28dc88f7876270c0f smoke3b/speed_run3b.log
+9 files, 0 mismatch

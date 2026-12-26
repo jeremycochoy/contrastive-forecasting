@@ -1,0 +1,12 @@
+2026-12-23T19:02:54Z start new: --teacher none --sigreg-t 1
+2026-12-23T19:05:26Z end new: peak GPU memory 5142 MiB
+[    600] loss=45.6880  lr=6e-05  7.70 steps/s  step=130ms  ETA 2.9h
+[    700] loss=41.0415  lr=7e-05  7.23 steps/s  step=138ms  ETA 3.0h
+[    800] loss=37.4704  lr=8e-05  7.42 steps/s  step=135ms  ETA 3.0h
+[    900] loss=34.3489  lr=9e-05  7.41 steps/s  step=135ms  ETA 3.0h
+2026-12-23T19:05:26Z start base: --ema-schedule ramp
+2026-12-23T19:07:57Z end base: peak GPU memory 4694 MiB
+[    800] loss=38.8451  lr=8e-05  7.51 steps/s  step=133ms  ETA 2.9h
+[    900] loss=38.8938  lr=9e-05  7.56 steps/s  step=132ms  ETA 2.9h
+[   1000] loss=39.5099  lr=0.0001  7.80 steps/s  step=128ms  ETA 2.8h
+  -> saved /workspace/smoke/speed_base_1k.pth

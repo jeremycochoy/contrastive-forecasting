@@ -1,0 +1,19 @@
+run 2: 2000 steps in the CSV; run 1: 2000; [S64]: 2000 (its steps 1 to 20,000 ran on elisa)
+the columns of the run-2 CSV: step,loss,hf_rows_consumed,synth_rows_consumed,mixup_applied,rep_w,l_align,sigreg_e,sigreg_batch
+the mean of the 100 steps that end at each step (run 2 / run 1 / [S64]; sigreg_batch: run 2 only)
+  step                      l_align                     sigreg_e  sigreg_batch
+   100   1.7424 /   1.7500 /   1.7809  29.8975 /  29.9105 /  29.8305       12.9095
+   500   0.2856 /   0.4755 /   0.7928  19.7179 /  20.8226 /  18.0099       16.4234
+  1000   0.1219 /   0.3561 /   0.7732   8.9309 /   9.8515 /   8.0591       10.9802
+  1500   0.0604 /   0.2428 /   0.7438   6.6553 /   7.3367 /   6.2085       10.0356
+  2000   0.0397 /   0.1525 /   0.7320   5.6466 /   6.2814 /   5.4731        8.9208
+step 1 (the same weights, the same first batch):
+  l_align: run 2 1.939024, run 1 1.939024, [S64] 1.939013; relative difference to run 1 1.84e-07, to [S64] 5.78e-06
+  sigreg_e: run 2 30.522316, run 1 30.522316, [S64] 30.522316; relative difference to run 1 0.00e+00, to [S64] 0.00e+00
+  sigreg_batch: run 2 14.226569; loss: run 2 122.3099, run 1 129.4388, [S64] 115.3662
+  hf_rows_consumed at step 2,000: run 2 106000, run 1 106000, [S64] 106000
+  synth_rows_consumed at step 2,000: run 2 12000, run 1 12000, [S64] 12000
+  mixup_applied (sum of steps 1 to 2,000): run 2 611, run 1 611, [S64] 611
+  steps of run 2 with a value that is not a finite number: none
+  sigreg_h or sigreg_t in the run-2 CSV: none
+the step rate, mean of the log lines of steps 1,001 to 2,000: run 2 15.27 steps/s (5 lines, cf-528b RTX PRO 6000, the local copy); run 1 11.20 (5 lines, cf-528a RTX 5090, the local copy); [S64] 3.37 (5 lines, elisa RTX 4090, the Hub stream)

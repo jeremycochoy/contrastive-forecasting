@@ -1,0 +1,4 @@
+2026-12-25T10:02:08Z handoff_gpu1: start: wait for the end of the GPU-1 jobs of timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k (3 heads, 9 scores); then end the GPU-0 hold 24225 of run 3b
+2026-12-25T10:05:50Z handoff_gpu1_v2: start: wait for the 3 heads and the 3 scores at the context 32,768 of timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k, and a free GPU 1 in its queue
+2026-12-25T10:56:20Z handoff_gpu1_v2: run 3b: 3 heads, 3 score ends at the context 32,768 (      3 ok), GPU 1 free in its queue
+2026-12-25T10:56:20Z handoff_gpu1_v2: end: GPU 1 goes to the queue of run 3c

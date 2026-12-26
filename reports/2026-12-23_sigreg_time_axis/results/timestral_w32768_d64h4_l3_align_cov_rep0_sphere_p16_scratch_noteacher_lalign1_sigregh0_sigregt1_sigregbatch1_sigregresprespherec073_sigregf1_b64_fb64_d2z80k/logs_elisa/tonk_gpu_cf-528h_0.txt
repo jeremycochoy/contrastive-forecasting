@@ -1,0 +1,29 @@
+asserted gpu-booking
+revision-before: did:key:z6Mk6w9b7LASesALTzvo4zHvGFr5tU4E7FC3PnDRhovBDiHH
+revision-after: did:key:z6Mk9ES75ddmzyqwUajr7YDNnbtYC3T2JsHPeZ7Z8riFprBd
+claims: 8
+---
+gpu-booking:
+  this: did:key:z6MkBmQJCXaJ7H1iLavpJ9QxDH3iRAHAGTgFhCgSeA6PTFLW
+  ends: "the last score of both runs, about 07:30 UTC"
+  gpu: 0
+  job: "cf#528 L_align 1: trainer 3Sphere@1, then heads and scores"
+  machine: "cf-528h"
+  memory-mib: 32607
+  owner: "experiment: https://github.com/jeremycochoy/contrastive-forecasting/issues/528"
+  since: "2026-12-26 02:13 UTC"
+  state: "booked"
+verification: verified (local requested fields)
+push: no-upstream
+current state:
+gpu-booking:
+  this: did:key:z6MkBmQJCXaJ7H1iLavpJ9QxDH3iRAHAGTgFhCgSeA6PTFLW
+  ends: "the last score of both runs, about 07:30 UTC"
+  gpu: 0
+  job: "cf#528 L_align 1: trainer 3Sphere@1, then heads and scores"
+  machine: "cf-528h"
+  memory-mib: 32607
+  owner: "experiment: https://github.com/jeremycochoy/contrastive-forecasting/issues/528"
+  since: "2026-12-26 02:13 UTC"
+  state: "booked"
+# 1 gpu-booking instance

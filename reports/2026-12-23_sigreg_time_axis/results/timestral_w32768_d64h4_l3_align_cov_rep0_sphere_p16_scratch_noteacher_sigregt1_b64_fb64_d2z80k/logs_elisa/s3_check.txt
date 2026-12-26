@@ -1,0 +1,5 @@
+s3://model.artifacts/manual/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregt1_b64_fb64_d2z80k/ckpt/: 48 objects; elisa md5 record: 48 files; size and ETag = elisa size and md5: 48 of 48; other: none; objects not in the record: none
+  backbone saves: 19
+  optimizer files of the saves: 19
+  head finals: 5
+  optimizer files of the head finals: 5

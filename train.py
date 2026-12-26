@@ -4,10 +4,14 @@
     python3 train.py --mix paper              # dark green, the model of the paper
     python3 train.py --loss contrastive       # the single contrastive loss, tau = 0.3
     python3 train.py --loss values            # the Moirai-style value-space baseline
+    python3 train.py --teacher none --rep-weight 0 --sigreg-t 1   # no teacher, SIGReg on the time axis
+    python3 train.py --teacher none --rep-weight 0 --sigreg-h 0 --sigreg-batch 1   # SIGReg of h on the batch axis
+    python3 train.py --teacher none --rep-weight 0 --sigreg-h 0 --sigreg-t 1 --sigreg-batch 1 --sigreg-residual 1
 
 Each step: a batch of real and synthetic windows, the forward of the student and of the EMA
-teacher, the loss, one AdamW step, the EMA update. The losses CSV, the numbered saves and the
-resume make a run of 166,000 steps on a rented box safe.
+teacher, the loss, one AdamW step, the EMA update. With --teacher none, the loss reads the
+student only, and the step has no teacher. The losses CSV, the numbered saves and the resume
+make a run of 166,000 steps on a rented box safe.
 """
 import argparse
 import csv
@@ -58,24 +62,32 @@ TIMESTRAL_FLAGS = ("query_tokens", "forecast_block", "qk_norm", "attn_out_norm",
 FORECAST_PART, POOLED_WEIGHT = 8, 4.0
 PATCH = 16                  # the values of a patch: the default of --patch
 HORIZONS = 4                # our forecaster: the patches ahead that the loss forecasts
+RESIDUAL_VARIANCE = 0.72    # --residual-variance: the mean c of [S64], [E+Lrep] and [F+Lrep] at 80k
 # The recipe of each loss. A flag on the command line wins over the value of the recipe. These
 # values are not flags: the precision of the attention, the feed-forward net and the convolution,
-# muP, the EMA teacher and the gradient clip (0: none). tau: the temperature of the contrastive
-# fraction and of L_rep (--tau). values: the
-# Moirai-style baseline of the paper, with 5 patch sizes and their value heads. It reads none of the
-# flags of LATENT_FLAGS.
+# muP and the gradient clip (0: none). teacher: the target of the latent losses (--teacher), ema
+# (the EMA teacher). tau: the temperature of the contrastive fraction and of L_rep (--tau).
+# values: the Moirai-style baseline of the paper, with 5 patch sizes and their value heads. It has
+# no teacher, and it reads none of the flags of LATENT_FLAGS.
 _OURS = dict(width=320, encoder_layers=6, forecaster_layers=6, schedule="constant", latent_sphere="true",
-             ema_tau=0.99995, ema_schedule="ramp", sigreg_e=1.0, sigreg_h=1.0, negatives=L.NEGATIVES,
-             horizon_weights="equal", precision="bf16", mup=True, teacher=True, grad_clip=0.0)
+             ema_tau=0.99995, ema_schedule="ramp", sigreg_e=1.0, sigreg_h=1.0, sigreg_t=0.0, sigreg_batch=0.0,
+             sigreg_residual=0.0, residual_variance=RESIDUAL_VARIANCE,
+             residual_before_sphere="false", sigreg_f_t=0.0, sigreg_f_batch=0.0, negatives=L.NEGATIVES,
+             horizon_weights="equal", precision="bf16", mup=True, teacher="ema", grad_clip=0.0)
 LOSSES = {
     "align": dict(_OURS, align_weight=10.0, rep_weight=0.1, tau=1.0),
     "contrastive": dict(_OURS, align_weight=0.0, tau=0.3, contrastive_weight=POOLED_WEIGHT, representation_pair="true",
                         forecast_negatives="forecasts-rows"),
     "values": dict(width=384, encoder_layers=3, forecaster_layers=3, schedule="cosine",
-                   latent_sphere="false", precision="fp32", mup=False, teacher=False, grad_clip=1.0),
+                   latent_sphere="false", precision="fp32", mup=False, grad_clip=1.0),
 }
-LATENT_FLAGS = ("ema_tau", "ema_schedule", "sigreg_e", "sigreg_h", "negatives", "horizon_weights", "align_weight",
+LATENT_FLAGS = ("teacher", "ema_tau", "ema_schedule", "sigreg_e", "sigreg_h", "sigreg_t", "sigreg_batch", "negatives",
+                "sigreg_residual", "residual_variance", "residual_before_sphere",
+                "sigreg_f_t", "sigreg_f_batch",
+                "horizon_weights", "align_weight", "sigreg_lambda",
                 "rep_weight", "contrastive_weight", "tau")
+# The weights of the SIGReg terms: --lambda multiplies each of them by lambda.
+SIGREG_WEIGHTS = ("sigreg_e", "sigreg_h", "sigreg_t", "sigreg_batch", "sigreg_residual", "sigreg_f_t", "sigreg_f_batch")
 # The flags that give the rate of each step (lr_at). Each save records them, and check_resume reads them.
 RATE_FLAGS = ("schedule", "steps", "lr", "warmup")
 # The arguments of the model (M.config_of) that do not have the name of their flag.
@@ -158,6 +170,10 @@ def parse_args(argv=None):
                    help=f"--mup true: the factor of the init of the output weights of the last layer of each stack "
                         f"({MUP['init_output']}: 0 at init). 1: the init of no muP. With --mup-base-width and "
                         "--mup-base-layers at the shape of the model and both factors at 1, muP changes nothing")
+    p.add_argument("--teacher", choices=("ema", "none"),
+                   help="the target of the latent losses. ema (the default): the EMA teacher, with a stop-gradient. "
+                        "none: no teacher. L_align reads the student h of the same forward, with its gradient. none "
+                        "needs --loss align and --rep-weight 0, and it refuses --ema-tau and --ema-schedule")
     p.add_argument("--ema-tau", type=float,
                    help="the EMA momentum (0.99995). 0: the teacher copies the student")
     p.add_argument("--ema-schedule", choices=("ramp", "constant"),
@@ -165,6 +181,37 @@ def parse_args(argv=None):
                         "constant: --ema-tau at each step")
     p.add_argument("--sigreg-e", type=float, help="the weight of SIGReg on e (1)")
     p.add_argument("--sigreg-h", type=float, help="the weight of SIGReg on h (1)")
+    p.add_argument("--sigreg-t", type=float,
+                   help="the weight of SIGReg of h on the time axis (0: off). Each row and channel gives one statistic "
+                        "of SIGReg over its real latents, and the term is their mean over the rows with 2 real latents "
+                        "or more. It reads the projections of SIGReg on h. The losses CSV logs sigreg_t")
+    p.add_argument("--sigreg-batch", type=float,
+                   help="the weight of SIGReg of h on the batch axis (0: off). Each patch gives one statistic of "
+                        "SIGReg over the real latents of all the rows and channels of the batch at that patch, and "
+                        "the term is their mean over the patches with 2 real latents or more. It reads the projections "
+                        "of SIGReg on h. The losses CSV logs sigreg_batch")
+    p.add_argument("--sigreg-residual", type=float,
+                   help="the weight of SIGReg of the forecast residual r = sphere(h_{t+1}) - f_t on the batch axis "
+                        "(0: off), with the target N(0, c/K) of --residual-variance. f_t: the forecast of h_{t+1} at "
+                        "the horizon 1, from one more pass of the query tokens with blocks of 1 patch and no gradient: "
+                        "only the encoder gets the gradient of r. It needs --query-tokens and --latent-sphere true, "
+                        "reads the projections of SIGReg on h, and the losses CSV logs sigreg_residual")
+    p.add_argument("--residual-before-sphere", choices=("true", "false"),
+                   help="true: r of --sigreg-residual compares h and f before the sphere of the forecaster: "
+                        "r = h_{t+1} - f_t, with f_t the output of the forecaster after its RMSNorm (false: "
+                        "sphere(h_{t+1}) - f_t on the sphere)")
+    p.add_argument("--sigreg-f-t", type=float,
+                   help="the weight of SIGReg of f on the time axis (0: off): the term of --sigreg-t on f, the "
+                        "query tokens of the training pass before the sphere of the forecaster (after its RMSNorm), "
+                        "with their gradient, over the forecasts of L_align. It needs --query-tokens and "
+                        "--latent-sphere true, reads the projections of SIGReg on h, and the losses CSV logs "
+                        "sigreg_f_t")
+    p.add_argument("--sigreg-f-batch", type=float,
+                   help="the weight of SIGReg of f on the batch axis (0: off): the term of --sigreg-batch on f "
+                        "before the sphere, as --sigreg-f-t. The losses CSV logs sigreg_f_batch")
+    p.add_argument("--residual-variance", type=float,
+                   help=f"c of --sigreg-residual ({RESIDUAL_VARIANCE:g}): the variance of each coordinate of r. "
+                        "sphere(h) and f lie on the sphere of radius sqrt(K), thus c is a share of their variance")
     p.add_argument("--contrastive-weight", type=float,
                    help="--loss contrastive --query-tokens: the weight of the pooled contrastive term "
                         f"({POOLED_WEIGHT:g}, the weight of the 4 horizons of our forecaster)")
@@ -181,6 +228,11 @@ def parse_args(argv=None):
     p.add_argument("--align-weight", type=float,
                    help="the weight of L_align at each horizon (align: 10). The pooled term of --query-tokens has "
                         f"{POOLED_WEIGHT:g} times this weight")
+    p.add_argument("--lambda", dest="sigreg_lambda", type=float,
+                   help="the share of SIGReg in the loss, above 0 and below 1 (off): lambda x (the SIGReg terms at "
+                        "their weights) + (1 - lambda) x L_align. It sets the weight of L_align to 1 - lambda and "
+                        "multiplies the weight of each SIGReg term by lambda. It needs --loss align, --rep-weight 0 and "
+                        "--query-tokens, and refuses --align-weight")
     p.add_argument("--rep-weight", type=float, help="the weight of L_rep (align: 0.1)")
     p.add_argument("--rep-positive", choices=L.REP_POSITIVES,
                    help="--loss align: the positive of L_rep. pair (the default): the cosine of (h_t, h^T_t). "
@@ -255,11 +307,19 @@ def parse_args(argv=None):
         p.error(f"--patch {a.patch} needs --arch timestral")
     if a.window % a.patch or a.window < 2 * a.patch:
         p.error(f"--window: a multiple of {a.patch} values (--patch), with 2 patches or more")
+    ema_flags = [f"--{k.replace('_', '-')}" for k in ("ema_tau", "ema_schedule") if getattr(a, k) is not None]
+    if a.residual_before_sphere == "true" and not a.sigreg_residual:
+        p.error("--residual-before-sphere true needs --sigreg-residual above 0")
+    if a.residual_before_sphere == "true" and a.residual_variance is None:
+        p.error("--residual-before-sphere true needs --residual-variance: the default c is that of r on the sphere")
+    align_given = a.align_weight is not None
     for preset in (ARCHS[a.arch], LOSSES[a.loss], MIXES[a.mix], DEFAULTS, {f"mup_{k}": v for k, v in MUP.items()},
                    dict(horizons=HORIZONS, forecast_block=max(1, a.window // a.patch // FORECAST_PART))):
         for k, v in preset.items():
             if getattr(a, k, None) is None:
                 setattr(a, k, v)
+    apply_lambda(p, a, align_given)
+    check_teacher(p, a, ema_flags)
     check_arch(p, a, given)
     check_query_tokens(p, a, given, horizon_flags)
     # The rules of the values that are not observed (M.MISSING_RULES): those of Timestral for a new run of the
@@ -297,6 +357,35 @@ def parse_args(argv=None):
     if len(set(blocks)) < len(blocks):
         p.error("--save-at: 2 steps in one block of 1,000 steps write one file")
     return a
+
+
+def apply_lambda(p, a, align_given):
+    """--lambda: the loss is lambda x (the SIGReg terms at their weights) + (1 - lambda) x L_align. The pooled term of
+    --query-tokens has POOLED_WEIGHT times --align-weight, thus --align-weight is (1 - lambda) / POOLED_WEIGHT."""
+    if a.sigreg_lambda is None:
+        return
+    if not 0 < a.sigreg_lambda < 1:
+        p.error("--lambda: above 0 and below 1")
+    if align_given:
+        p.error("--lambda sets the weight of L_align: give no --align-weight")
+    if a.loss != "align" or a.rep_weight or not a.query_tokens:
+        p.error("--lambda needs --loss align, --rep-weight 0 and --query-tokens: its loss is L_align and SIGReg only")
+    a.align_weight = (1 - a.sigreg_lambda) / POOLED_WEIGHT
+    for name in SIGREG_WEIGHTS:
+        setattr(a, name, a.sigreg_lambda * getattr(a, name))
+
+
+def check_teacher(p, a, ema_flags):
+    """Stop on --teacher none with a flag of the EMA teacher (``ema_flags``: --ema-tau and --ema-schedule of the
+    command), and with a term that reads a teacher key: --loss contrastive, --loss values and L_rep."""
+    if a.teacher != "none":
+        return
+    refused = ema_flags + ([f"--loss {a.loss}"] if a.loss != "align" else [])
+    if a.loss == "align" and a.rep_weight:
+        refused.append(f"L_rep (--rep-weight {a.rep_weight:g})")
+    if refused:
+        p.error(f"--teacher none refuses {', '.join(refused)}: it has no EMA teacher, and its loss is L_align and "
+                "SIGReg. Give --loss align --rep-weight 0")
 
 
 def check_arch(p, a, given):
@@ -353,10 +442,20 @@ def check_covariates(p, a):
 def check_query_tokens(p, a, given, horizon_flags):
     """Stop on --forecast-block without --query-tokens, on a forecast block out of its limits, and on
     a flag of the horizons of our forecaster with --query-tokens (it has no horizon)."""
+    if a.residual_variance is not None and a.residual_variance <= 0:
+        p.error("--residual-variance: above 0")
     if not a.query_tokens:
         if "--forecast-block" in given:
             p.error("--forecast-block needs --query-tokens")
+        if a.sigreg_residual:
+            p.error("--sigreg-residual needs --query-tokens: a query token gives its forecast at the horizon 1")
+        if a.sigreg_f_t or a.sigreg_f_batch:
+            p.error("--sigreg-f-t and --sigreg-f-batch need --query-tokens: they read the query tokens")
         return
+    if a.sigreg_residual and a.latent_sphere != "true":
+        p.error("--sigreg-residual needs --latent-sphere true: r compares h and f on the sphere of the forecaster")
+    if (a.sigreg_f_t or a.sigreg_f_batch) and a.latent_sphere != "true":
+        p.error("--sigreg-f-t and --sigreg-f-batch need --latent-sphere true: they read f before the sphere")
     window = a.window // a.patch
     if not 1 <= a.forecast_block < window:
         p.error(f"--forecast-block: 1 to {window - 1} patches. A pass of the score reads {window} - K latents")
@@ -437,19 +536,54 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, s
     first = M.HostCopy(M.first_patches(rows_of(zero_pad), series)) if model.query_tokens else None
     xr = model.inputs(x_norm, freq_ids, seas_ids, freq_embs, seas_embs, pad=model.rev_norm.pad_mask)
     f, h, e = model(xr, zero_pad) if series is None else model(xr, zero_pad, series)
-    teacher = model.teacher(xr, zero_pad) if series is None else model.teacher(xr, zero_pad, series)
+    if args.teacher == "none":      # each term reads the student h of this forward, with its gradient
+        teacher = h
+    else:
+        teacher = model.teacher(xr, zero_pad) if series is None else model.teacher(xr, zero_pad, series)
     pad = zero_pad | start_window_anchors(start, model.W)
     if no_target is not None:
         pad = pad | no_target.expand(-1, pad.shape[1], -1)
-    if model.query_tokens:
+    f_terms = args.sigreg_f_t or args.sigreg_f_batch
+    if model.query_tokens and f_terms:
+        f_before_sphere, no_forecast = query_forecasts(model, h, zero_pad, first, series, on_sphere=False)
+        terms, total = pooled_terms(model.sphere(f_before_sphere), no_forecast, h, teacher, pad, args)
+    elif model.query_tokens:
         terms, total = pooled_terms(*query_forecasts(model, h, zero_pad, first, series), h, teacher, pad, args)
     else:
         terms, total = horizon_terms(horizon_forecasts(model, f, h, zero_pad, args.horizons), h, teacher, pad, args)
-    for name, weight, z in (("sigreg_e", args.sigreg_e, e), ("sigreg_h", args.sigreg_h, h)):
+    if args.sigreg_e:
+        terms["sigreg_e"] = L.sigreg(e, pad)
+        total = total + args.sigreg_e * terms["sigreg_e"]
+    # One draw of the projections for the terms on h, at the place of the draw of SIGReg on h. With no term, no draw.
+    a = L.projections(h) if args.sigreg_h or args.sigreg_t or args.sigreg_batch or args.sigreg_residual or f_terms \
+        else None
+    for name, weight, term in (("sigreg_h", args.sigreg_h, L.sigreg), ("sigreg_t", args.sigreg_t, L.sigreg_time),
+                               ("sigreg_batch", args.sigreg_batch, L.sigreg_batch)):
         if weight:
-            terms[name] = L.sigreg(z, pad)
+            terms[name] = term(h, pad, a=a)
+            total = total + weight * terms[name]
+    if args.sigreg_residual:
+        r, r_pad = forecast_residual(model, h, zero_pad, pad, first, series, args.residual_before_sphere == "true")
+        terms["sigreg_residual"] = L.sigreg_batch(r, r_pad, a=a, variance=args.residual_variance)
+        total = total + args.sigreg_residual * terms["sigreg_residual"]
+    for name, weight, term in (("sigreg_f_t", args.sigreg_f_t, L.sigreg_time),
+                               ("sigreg_f_batch", args.sigreg_f_batch, L.sigreg_batch)):
+        if weight:
+            terms[name] = term(f_before_sphere, pad | no_forecast, a=a)
             total = total + weight * terms[name]
     return total, terms, pad
+
+
+def forecast_residual(model, h, zero_pad, pad, first=None, series=None, before_sphere=False):
+    """(r, its padding), each over the anchors t of L_align: r = sphere(h_{t+1}) - f_t, with f_t the forecast of the
+    latent of the patch t + 1 at the horizon 1 (query_forecasts with blocks of 1 patch) and no gradient. Thus only the
+    encoder gets the gradient of r. The forecaster reads h on the sphere and gives f on it (model.sphere): thus r does
+    not change with the scale of h. ``before_sphere``: r = h_{t+1} - f_t, with h and f before the sphere (f after
+    the RMSNorm of the forecaster). The padding: that of L_align, pad and no forecast."""
+    with torch.no_grad():
+        f, no_forecast = query_forecasts(model, h, zero_pad, first, series, horizon_1=True, on_sphere=not before_sphere)
+    target = h[:, 1:] if before_sphere else model.sphere(h[:, 1:])
+    return target - f[:, :-1], (pad | no_forecast)[:, :-1]
 
 
 def horizon_terms(forecasts, h, teacher, pad, args):
@@ -469,7 +603,8 @@ def horizon_terms(forecasts, h, teacher, pad, args):
         copies = []
         for j, f_j in enumerate(forecasts):
             T = f_j.shape[1] - j
-            la = L.align_loss(f_j if j == 0 else f_j[:, :T], teacher[:, j:], pad[:, :T])
+            la = L.align_loss(f_j if j == 0 else f_j[:, :T], teacher[:, j:], pad[:, :T],
+                              stop_gradient=args.teacher == "ema")
             terms[f"l_align_d{j}"] = la
             copies.append(args.align_weight * la)
         # The paper code adds the copies of L_align one by one to L_rep, but as one sum to the joint
@@ -494,7 +629,7 @@ def rows_of(pad):
     return pad.transpose(1, 2).reshape(-1, pad.shape[1])
 
 
-def query_forecasts(model, h, zero_pad, first=None, series=None):
+def query_forecasts(model, h, zero_pad, first=None, series=None, horizon_1=False, on_sphere=True):
     """(f, no_forecast): the query tokens in the layout of the forecast f of our forecaster. One pass
     of random forecast blocks (TimestralBackbone.tiled_queries) gives a query token to each patch
     after the first real patch. It forecasts the latent of its patch from the patches before its
@@ -503,9 +638,11 @@ def query_forecasts(model, h, zero_pad, first=None, series=None):
     the patches t with no query token at patch t + 1. ``first``: a HostCopy of M.first_patches
     (tiled_queries). ``series`` (--covariates, C = 1): the M.Series of the rows. Each
     patch of a past covariate row has no forecast: the released rule, the score reads no forecast
-    of a covariate."""
+    of a covariate. ``horizon_1``: blocks of 1 patch (model.tiled_queries), thus f at patch t forecasts the latent
+    of patch t + 1 from all the patches up to t. ``on_sphere`` False: q before the sphere of the forecaster."""
     B, T, C, H = h.shape
-    q, _, active = model.tiled_queries(h.transpose(1, 2).reshape(B * C, T, H), rows_of(zero_pad), first, series)
+    q, _, active = model.tiled_queries(h.transpose(1, 2).reshape(B * C, T, H), rows_of(zero_pad), first, series,
+                                       horizon_1, on_sphere)
     f = torch.cat([q[:, 1:], q.new_zeros(B * C, 1, H)], dim=1)
     no_forecast = torch.cat([~active[:, 1:], active.new_ones(B * C, 1)], dim=1)
     if series is not None:
@@ -534,7 +671,7 @@ def pooled_terms(f, no_forecast, h, teacher, pad, args):
         terms["l_rep"] = L.rep_loss(h, teacher, pad, args.tau, args.negatives, args.rep_positive)
         total = args.rep_weight * terms["l_rep"]
     if args.align_weight:
-        terms["l_align"] = L.align_loss(f, teacher, pad | no_forecast)
+        terms["l_align"] = L.align_loss(f, teacher, pad | no_forecast, stop_gradient=args.teacher == "ema")
         total = total + POOLED_WEIGHT * args.align_weight * terms["l_align"]
     return terms, total
 
@@ -812,7 +949,7 @@ def build(args, device):
                       missing=args.missing, late_queries=args.late_queries)
     model = M.build_backbone(**config)
     mults = M.mup_setup(model, config, **mup_arguments(args)) if args.mup else {}
-    if args.teacher:
+    if args.teacher == "ema":
         model.make_teacher()
     model.to(device)
     if args.arch == "timestral" and args.kernels == "fused" and args.dropout == 0:
@@ -1052,7 +1189,7 @@ def main(argv=None):
         rows_done[1] += (rows["arma"] + rows["composite"]) * args.channels
         x = sign_flip(x)
         x, freq_embs, seas_embs, mix = mixup(x, freq_ids, seas_ids, model, args.mixup_p)
-        ema_tau, skipped, clean = ema_tau_at(step, args) if args.teacher else None, False, None
+        ema_tau, skipped, clean = ema_tau_at(step, args) if args.teacher == "ema" else None, False, None
         if args.loss == "values":
             loss, terms, skipped, pad = value_step(model, x, freq_ids, seas_ids, freq_embs,
                                                    seas_embs, mix, args, guard)
@@ -1070,13 +1207,13 @@ def main(argv=None):
                 stop(f"the loss is {loss_val}")
         if not skipped:
             opt.step()
-        if args.teacher:
+        if args.teacher == "ema":
             model.update_teacher(ema_tau)
         paper_draw(pad, clean)
         timing += time.perf_counter() - t_step
         row = {"step": step, "loss": loss_val, "hf_rows_consumed": rows_done[0],
                "synth_rows_consumed": rows_done[1], "mixup_applied": int(mix is not None)}
-        if args.teacher:
+        if args.teacher == "ema":
             row["ema_tau"] = ema_tau
         if args.loss == "align":
             row["rep_w"] = args.rep_weight

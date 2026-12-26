@@ -1,0 +1,21 @@
+
+Instance 67821915 ready
+  Hardware: 2x RTX PRO 6000 S · 95GB · 93.6 TFLOPS/GPU · Texas, US
+  SSH: ssh -p 48016 root@154.59.156.21
+  Cost: $3.4685/h (on-demand)
+  Label: cf-528b
+
+Next:
+  vastrun-exec 67821915 "<command>"  - run a command
+  vastrun-destroy 67821915 cf-528b   - tear it down
+Destroyed instance 67821915
+  Label:  cf-528b
+  GPU:    2× RTX PRO 6000 S
+  Uptime: 5m
+  Spent:  $0.30
+Forwarding to vastai (you should have an issue tracked at https://github.com/jeremycochoy/vastrun-kit/issues for this gap).
+Started. {'success': True, 'new_contract': 67822681, 'instance_api_key': '(removed)'}
+Forwarding to vastai (you should have an issue tracked at https://github.com/jeremycochoy/vastrun-kit/issues for this gap).
+{'success': True, 'msg': 'SSH key added to instance.', 'key': '{"id": 2638194, "user_id": null, "default": null, "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMbyF4ZXsuwq7vyljBnIIASbLN79r+A0oRGgdb1xfDVZ jupyter@elisa 2026-12-16", "private_key": null, "created_at": 1798152299.9415338, "deleted_at": null}'}
+Claimed UNCLAIMED instance 67822681 as 'elisa'.
+Vast.ai display label set to 'cf-528b'.

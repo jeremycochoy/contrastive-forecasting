@@ -1,0 +1,123 @@
+"""cf#528 figure 2: the latents and the forecast residual against the training step. Top row: 3 mean cosines of h and
+the scale of h. Bottom row: c of r on the sphere (r = sphere(h) - f, the target 0.72 of RSphere), c of r before the
+sphere (r = h - f, the target 0.73 of Clean), cos(h, f) and the scale of f before the sphere.
+
+Cosines (scripts/latent_position.py: 64 real windows, 2,048 patches each): results/latent_position.csv ([S64] from 10k),
+the latent_position.csv of the results folder with sigregbatch1 and no sigregt1 in its name ([S64] at 1k and 5k), and
+the latent_position.csv in the results folder of each run. The other measures (scripts/residual_variance.py, the same
+windows): results/residual_variance.csv and residual_variance_before_sphere.csv ([S64], [E+Lrep] and [F+Lrep]), the
+residual_variance*.csv files in the results folder of each run, and the residual_variance_ref.csv of the results folder
+with sigreghsphere in its name ([S64] at 1k to 20k). For each run and stop, a measure takes its first value in the
+order of SOURCES. Run from this folder:
+    python3 plot_latents.py
+"""
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+HERE = Path(__file__).parent
+RESULTS = HERE.parent / "results"
+STEM = "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_"
+RUN3B = STEM + "sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k"
+RUN3CLEAN = STEM + "sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k"
+RUN3B_L1 = STEM + "lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k"
+RUN3CLEAN_L1 = STEM + "lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k"
+S64_PARTS = STEM + "sigregh0_sigregt1_sigregbatch1_sigregressphere1_sigreghsphere_b64_fb64_d2z80k"
+S64_EARLY = STEM + "sigregh0_sigregbatch1_b64_fb64_d2z80k"
+SOURCES = [("residual_variance.csv", None), ("residual_variance_before_sphere.csv", None),
+           (f"{RUN3B}/residual_variance_parts.csv", None), (f"{RUN3B}/residual_variance_3sphere.csv", None),
+           (f"{RUN3B}/residual_variance_ref.csv", "S64"), (f"{S64_PARTS}/residual_variance_ref.csv", "S64"),
+           (f"{RUN3CLEAN}/residual_variance.csv", None), (f"{RUN3B_L1}/residual_variance.csv", None),
+           (f"{RUN3CLEAN_L1}/residual_variance.csv", None)]
+RUNS = ("S64", "run3b", "run3sphere_lalign1", "run3clean", "run3clean_lalign1")
+HUE = {"S64": "#56b4e9", "run3b": "#d62728", "run3sphere_lalign1": "#ee7fac", "run3clean": "#bcbd22",
+       "run3clean_lalign1": "#009e73"}
+LABEL = {"S64": "[S64] (EMA teacher)", "run3b": "RSphere λ=1/41", "run3sphere_lalign1": "RSphere λ=1/2",
+         "run3clean": "Clean λ=1/41", "run3clean_lalign1": "Clean λ=1/2"}
+OTHERS, OTHER_HUE = ("E+Lrep", "F+Lrep"), "#7f7f7f"
+COSINES = [("across_same_patch", "2 series, the same patch"), ("within_lag1", "lag 1 patch, one series"),
+           ("within_lag512", "lag 512 patches, one series")]
+MEASURES = [("h_sq_per_coordinate", "mean square of h per coordinate", "log", None),
+            ("c", "c: variance of r = sphere(h) − f", "log", ("RSphere target", 0.72)),
+            ("c_before_sphere", "c: variance of r = h − f,\nbefore the sphere", "log", ("Clean target", 0.73)),
+            ("cos_h_f", "cos(h, forecast f)", "linear", None),
+            ("f_before_sphere_sq_per_coordinate", "mean square of forecast f per coordinate,\nbefore the sphere", "log", None)]
+INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
+
+
+def style(ax):
+    ax.grid(axis="y", color=GRID, lw=0.8)
+    ax.set_axisbelow(True)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.tick_params(colors=INK, labelsize=9)
+    ax.set_xticks([0, 10, 20, 40, 60, 80])
+
+
+def cosines():
+    files = [RESULTS / "latent_position.csv"] + [RESULTS / d / "latent_position.csv"
+                                                 for d in (RUN3B, RUN3CLEAN, RUN3B_L1, RUN3CLEAN_L1)]
+    early = pd.read_csv(RESULTS / S64_EARLY / "latent_position.csv")
+    return pd.concat([pd.read_csv(f) for f in files] + [early[early.run == "S64"]])
+
+
+def measures():
+    """One row for each run and stop, with the first value of each column in the order of SOURCES."""
+    frames = []
+    for name, only in SOURCES:
+        frame = pd.read_csv(RESULTS / name)
+        frames.append(frame[frame.run == only] if only else frame)
+    df = pd.concat(frames)
+    df = df[df.run.isin(RUNS + OTHERS)].astype({"stop_k": int})
+    return df.groupby(["run", "stop_k"], as_index=False, sort=False).first()
+
+
+def lines(ax, df, column):
+    for run in RUNS:
+        d = df[df.run == run].dropna(subset=[column]).sort_values("stop_k")
+        ax.plot(d.stop_k, d[column], color=HUE[run], lw=2, marker="o", ms=4)
+
+
+def measure_panel(ax, df, column, title, scale, target):
+    style(ax)
+    lines(ax, df, column)
+    others = df[df.run.isin(OTHERS)].dropna(subset=[column])
+    ax.plot(others.stop_k, others[column], ls="none", marker="D", ms=5, color=OTHER_HUE)
+    if target:
+        name, value = target
+        ax.axhline(value, color=INK2, lw=1, ls="--")
+        ax.annotate(f"{name} {value:g}", (80, value), textcoords="offset points", xytext=(0, 3), fontsize=8,
+                    color=INK2, ha="right")
+    ax.set_yscale(scale)
+    ax.set_title(title, fontsize=10, color=INK)
+
+
+def legend(fig):
+    handles = [plt.Line2D([], [], color=HUE[r], lw=2, label=LABEL[r]) for r in RUNS]
+    handles += [plt.Line2D([], [], ls="none", marker="D", ms=5, color=OTHER_HUE,
+                           label="[E+Lrep] and [F+Lrep] at 80k (EMA teacher)")]
+    fig.legend(handles=handles, loc="lower center", ncol=len(handles), fontsize=8, frameon=False, bbox_to_anchor=(0.5, 0.0))
+
+
+def main():
+    cos, df = cosines(), measures()
+    fig, axes = plt.subplots(2, 4, figsize=(14.0, 7.0))
+    for ax, (column, title) in zip(axes[0], COSINES):
+        style(ax)
+        lines(ax, cos, column)
+        ax.set_ylim(-0.12, 1.08)
+        ax.set_title(title, fontsize=10, color=INK)
+        ax.set_ylabel("mean cosine of h (patch latent)", fontsize=9, color=INK)
+    for ax, spec in zip([axes[0, 3]] + list(axes[1]), MEASURES):
+        measure_panel(ax, df, *spec)
+    for ax in axes[1]:
+        ax.set_xlabel("step (thousands)", fontsize=9, color=INK)
+    legend(fig)
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    out = HERE.parent / "plots" / "latent_cosine.png"
+    fig.savefig(out, dpi=150)
+    print(out)
+
+
+if __name__ == "__main__":
+    main()

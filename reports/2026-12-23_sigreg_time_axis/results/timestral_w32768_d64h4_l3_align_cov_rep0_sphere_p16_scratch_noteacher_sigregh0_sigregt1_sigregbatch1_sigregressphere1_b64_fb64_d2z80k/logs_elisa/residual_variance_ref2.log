@@ -1,0 +1,4 @@
+run3 10k: c 0.0144, mean of r squared 0.0005, r squared per coordinate 0.0148, h squared per coordinate 2.4657, cos(h, f) 0.9926 (9 s)
+run3 20k: c 0.0084, mean of r squared 0.0001, r squared per coordinate 0.0085, h squared per coordinate 2.4058, cos(h, f) 0.9957 (7 s)
+S64 20k: c 0.9471, mean of r squared 0.0795, r squared per coordinate 1.0266, h squared per coordinate 0.9791, cos(h, f) 0.4867 (8 s)
+/home/jupyter/cf_runs/cf-528/runner3b/logs/residual_variance_ref2.csv: 3 rows

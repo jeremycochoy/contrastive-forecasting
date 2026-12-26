@@ -1,0 +1,8 @@
+64 windows of 32768 values
+S64 5k: R2 of the linear map with a bias 0.4960; R2 of the copy h(t+1) = h(t) -0.5186; 131008 pairs (8 s)
+run1 5k: R2 of the linear map with a bias 0.9046; R2 of the copy h(t+1) = h(t) 0.2111; 131008 pairs (8 s)
+run2 5k: R2 of the linear map with a bias 0.9972; R2 of the copy h(t+1) = h(t) 0.9956; 131008 pairs (8 s)
+S64 1k: R2 of the linear map with a bias 0.4389; R2 of the copy h(t+1) = h(t) -0.4255; 131008 pairs (7 s)
+run1 1k: R2 of the linear map with a bias 0.7535; R2 of the copy h(t+1) = h(t) 0.4280; 131008 pairs (6 s)
+run2 1k: R2 of the linear map with a bias 0.9310; R2 of the copy h(t+1) = h(t) 0.8531; 131008 pairs (12 s)
+logs/latent_r2_ref.csv: 6 rows

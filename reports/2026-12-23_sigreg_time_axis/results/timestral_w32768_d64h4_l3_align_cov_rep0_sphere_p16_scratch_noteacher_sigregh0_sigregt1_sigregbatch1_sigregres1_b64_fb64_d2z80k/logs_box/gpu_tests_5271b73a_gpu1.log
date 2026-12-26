@@ -1,0 +1,44 @@
+2026-12-25T03:07:43Z gpu_tests: pytest: pytest 9.0.1; code /workspace/code_5271b73a; GPU (CUDA_VISIBLE_DEVICES=1): NVIDIA RTX PRO 6000 Blackwell Server Edition, 0 MiB
+2026-12-25T03:07:43Z gpu_tests: start tests/test_kernels.py
+........................................................................ [ 56%]
+........................................................                 [100%]
+=============================== warnings summary ===============================
+tests/test_kernels.py::test_attention[context-4-100-2-64]
+  /workspace/code_5271b73a/tests/test_kernels.py:69: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+    return float((a - b).norm() / b.norm())
+
+tests/test_kernels.py::test_fused_losses_do_not_wait_for_the_gpu
+  /opt/conda/lib/python3.11/site-packages/torch/cuda/__init__.py:1191: UserWarning: Synchronization debug mode is a prototype feature and does not yet detect all synchronizing operations (Triggered internally at /pytorch/torch/csrc/cuda/Module.cpp:979.)
+    torch._C._cuda_set_sync_debug_mode(debug_mode)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+128 passed, 2 warnings in 16.76s
+2026-12-25T03:08:02Z gpu_tests: end tests/test_kernels.py: rc 0
+2026-12-25T03:08:02Z gpu_tests: start tests/test_sigreg_batch.py
+..........                                                               [100%]
+10 passed in 3.94s
+2026-12-25T03:08:08Z gpu_tests: end tests/test_sigreg_batch.py: rc 0
+2026-12-25T03:08:08Z gpu_tests: start tests/test_sigreg_time.py
+......                                                                   [100%]
+=============================== warnings summary ===============================
+tests/test_sigreg_time.py::test_with_no_row_of_2_real_latents_the_term_is_0
+  /workspace/code_5271b73a/tests/test_sigreg_time.py:73: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+    assert float(value) == 0.0 and float(z.grad.abs().max()) == 0.0
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+6 passed, 1 warning in 3.68s
+2026-12-25T03:08:13Z gpu_tests: end tests/test_sigreg_time.py: rc 0
+2026-12-25T03:08:13Z gpu_tests: start tests/test_sigreg_residual.py
+.........                                                                [100%]
+=============================== warnings summary ===============================
+tests/test_sigreg_residual.py::test_the_residual_term_gives_its_gradient_to_the_encoder_only
+  /workspace/code_5271b73a/tests/test_sigreg_residual.py:127: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+    assert torch.isfinite(terms["sigreg_residual"]) and float(terms["sigreg_residual"]) > 0
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+9 passed, 1 warning in 6.46s
+2026-12-25T03:08:21Z gpu_tests: end tests/test_sigreg_residual.py: rc 0
+2026-12-25T03:08:21Z gpu_tests: end

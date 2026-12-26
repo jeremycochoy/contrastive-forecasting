@@ -1,0 +1,4 @@
+2026-12-25T02:18:46Z setup_box3: the elisa copy /home/jupyter/cf_runs/cf-528/code_d873fe98 of d873fe98: md5 of the tree 815ea6280ce12a351534f4fc75f86f4e; paper/data/gift_eval/seasonal_naive.csv md5 f2a6debaecc39fce06ecec7b22828e7d
+2026-12-25T02:18:54Z setup_box3: /workspace/code_d873fe98 md5 of the tree: elisa 815ea6280ce12a351534f4fc75f86f4e, box 815ea6280ce12a351534f4fc75f86f4e: MATCH
+2026-12-25T03:01:31Z setup_box3: the elisa copy /home/jupyter/cf_runs/cf-528/code_5271b73a of 5271b73a: md5 of the tree 0daabdac13e87f788b1b1e1ad45e01ad; paper/data/gift_eval/seasonal_naive.csv md5 f2a6debaecc39fce06ecec7b22828e7d
+2026-12-25T03:01:39Z setup_box3: /workspace/code_5271b73a md5 of the tree: elisa 0daabdac13e87f788b1b1e1ad45e01ad, box 0daabdac13e87f788b1b1e1ad45e01ad: MATCH

@@ -1,0 +1,58 @@
+asserted gpu-booking
+revision-before: did:key:z6Mk4kjTa1898Wo8m85s6bCzJUEHgNkrpoBAj5dZUBuoeyet
+revision-after: did:key:z6MkELMAyxs7H3jyHiBr1AWJmLeuCVV2oYftaHEEivTGijJ3
+claims: 8
+---
+gpu-booking:
+  this: did:key:z6Mk37stq1xjcagV9GdBWuAHZhnNTcYdCG1JyriUAvcmz8SX
+  ends: "the last score of run 3b, about 2026-12-25 17:00 UTC"
+  gpu: 0
+  job: "cf#528 run 3b on cf-528c: GPU 0 (the trainer on GPU 0, the heads and the scores on both GPUs)"
+  machine: "cf-528c"
+  memory-mib: 24564
+  owner: "experiment: https://github.com/jeremycochoy/contrastive-forecasting/issues/528"
+  since: "2026-12-25 08:07 UTC"
+  state: "running"
+verification: verified (local requested fields)
+push: no-upstream
+current state:
+gpu-booking:
+  this: did:key:z6Mk37stq1xjcagV9GdBWuAHZhnNTcYdCG1JyriUAvcmz8SX
+  ends: "the last score of run 3b, about 2026-12-25 17:00 UTC"
+  gpu: 0
+  job: "cf#528 run 3b on cf-528c: GPU 0 (the trainer on GPU 0, the heads and the scores on both GPUs)"
+  machine: "cf-528c"
+  memory-mib: 24564
+  owner: "experiment: https://github.com/jeremycochoy/contrastive-forecasting/issues/528"
+  since: "2026-12-25 08:07 UTC"
+  state: "running"
+# 1 gpu-booking instance
+asserted gpu-booking
+revision-before: did:key:z6MkELMAyxs7H3jyHiBr1AWJmLeuCVV2oYftaHEEivTGijJ3
+revision-after: did:key:z6Mk2vNTFuR8xHDYgV6Y1kkbRgcuPnasdaAhkSkJqBn1hxQr
+claims: 8
+---
+gpu-booking:
+  this: did:key:z6MkF6MbAyvwp679onY3uQbvVUZytJKB3PNX7VNSVHUpcx5x
+  ends: "the last score of run 3b, about 2026-12-25 17:00 UTC"
+  gpu: 1
+  job: "cf#528 run 3b on cf-528c: GPU 1 (the trainer on GPU 0, the heads and the scores on both GPUs)"
+  machine: "cf-528c"
+  memory-mib: 24564
+  owner: "experiment: https://github.com/jeremycochoy/contrastive-forecasting/issues/528"
+  since: "2026-12-25 08:07 UTC"
+  state: "running"
+verification: verified (local requested fields)
+push: no-upstream
+current state:
+gpu-booking:
+  this: did:key:z6MkF6MbAyvwp679onY3uQbvVUZytJKB3PNX7VNSVHUpcx5x
+  ends: "the last score of run 3b, about 2026-12-25 17:00 UTC"
+  gpu: 1
+  job: "cf#528 run 3b on cf-528c: GPU 1 (the trainer on GPU 0, the heads and the scores on both GPUs)"
+  machine: "cf-528c"
+  memory-mib: 24564
+  owner: "experiment: https://github.com/jeremycochoy/contrastive-forecasting/issues/528"
+  since: "2026-12-25 08:07 UTC"
+  state: "running"
+# 1 gpu-booking instance

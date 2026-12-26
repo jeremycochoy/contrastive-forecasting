@@ -603,9 +603,9 @@ class Series:
         """(anchor, active), each [N, T] on the CPU: the forecast blocks of TB.sample_blocks, one draw for each
         series, which starts after the first real patch of its rows. ``start`` [N]: first_patches + 1, the patch
         after the first real patch of each row, and T + 1 for a row of padding only. Thus a series of padding rows
-        only has no block."""
+        only has no block. K None: the blocks of 1 patch of TB.unit_blocks, with no random draw."""
         first = torch.full((self.count,), T, dtype=start.dtype).scatter_reduce(0, self.inverse, start, "amin")
-        anchor, active = TB.sample_blocks(first, T, K)
+        anchor, active = TB.unit_blocks(first, T) if K is None else TB.sample_blocks(first, T, K)
         return anchor[self.inverse], active[self.inverse]
 
 
@@ -780,13 +780,14 @@ class TimestralBackbone(Backbone):
         """The targets h of the teacher: the full context, no DropKey, no dropout."""
         return self.encode(xr, pad, teacher=True, series=series)[0]
 
-    def run_forecaster(self, x, mask, positions, n_ctx=None, variate=None):
+    def run_forecaster(self, x, mask, positions, n_ctx=None, variate=None, on_sphere=True):
         """The forecaster layers on [N, S, H] with the mask [N, S, S] (or its TB.Intervals) and the
         RoPE positions [S], then its RMSNorm and the sphere. The first ``n_ctx`` tokens are the
         context, and the output is that of the query tokens after them (None: all the tokens).
         ``variate``: the variate mask [S, N, N], or None. The last layer computes no output of the
         context, which no loss, no head and no score reads. In training, each layer before it runs
-        under a gradient checkpoint when the layers are not compiled."""
+        under a gradient checkpoint when the layers are not compiled. ``on_sphere`` False: the
+        output after the RMSNorm, before the sphere."""
         cos, sin = self.transformer.rope.tables(positions)
         n = len(self.transformer.layers)
         queries_only = n_ctx is not None and n > 0      # the last layer, if any
@@ -796,7 +797,8 @@ class TimestralBackbone(Backbone):
             else:
                 x = layer(x, mask, cos, sin, n_ctx, variate, queries_only and i == n - 1)
         x = x if n_ctx is None or queries_only else x[:, n_ctx:]
-        return self.sphere(self.transformer.forecaster_norm(x.float()))
+        x = self.transformer.forecaster_norm(x.float())
+        return self.sphere(x) if on_sphere else x
 
     def forecaster(self, x, valid=None):
         """f [N, T, H]: the forecaster layers on the latents [N, T, H]. f_t is the forecast of the
@@ -813,7 +815,7 @@ class TimestralBackbone(Backbone):
         query = self.transformer.forecast_query.to(ctx.dtype).expand(ctx.shape[0], k, -1)
         return torch.cat([self.sphere(ctx), query], dim=1)
 
-    def queries(self, h, valid, anchor, active, series=None):
+    def queries(self, h, valid, anchor, active, series=None, on_sphere=True):
         """[N, T, H]: the output of the query token of each patch, in the forecast blocks of
         ``anchor`` and ``active`` [N, T] (TB.dhf_mask). h [N, T, H]: the latents of the encoder,
         valid [N, T]: the keys. A query token has the position of its patch. ``series``: see encode.
@@ -821,9 +823,9 @@ class TimestralBackbone(Backbone):
         T = h.shape[1]
         positions = torch.arange(T, device=h.device).repeat(2)
         return self.run_forecaster(self.with_queries(h, T), self.time_mask(valid, anchor, active), positions, T,
-                                   self.variate_mask(series, valid, T, active))
+                                   self.variate_mask(series, valid, T, active), on_sphere)
 
-    def tiled_queries(self, h, pad, first=None, series=None):
+    def tiled_queries(self, h, pad, first=None, series=None, horizon_1=False, on_sphere=True):
         """(q, anchor, active), each [N, T, ...]: one pass of the query tokens, as in training. Random
         forecast blocks of 1 to ``block_size`` patches tile each row from the patch after its first
         real patch (TB.sample_blocks). h [N, T, H]: the latents of the encoder, pad [N, T]: the
@@ -833,15 +835,21 @@ class TimestralBackbone(Backbone):
         their blocks (Series.blocks), else a target reads covariate values from inside its block.
         With ``late_queries`` "on", a query token of a row that starts after its series stays
         active, as in Timestral (timestral-reproduction dhf.py, score_weights). With "off", it is
-        active only when it reads a valid key of its row before its block (TB.reading_queries)."""
+        active only when it reads a valid key of its row before its block (TB.reading_queries).
+        ``horizon_1``: blocks of 1 patch with no random draw (TB.unit_blocks), thus each query token
+        forecasts its patch from all the patches before it. ``on_sphere`` False: q before the sphere of
+        the forecaster (run_forecaster)."""
         start = (first_patches(pad, series) if first is None else first.get()) + 1
-        draw = TB.sample_blocks(start, h.shape[1], self.block_size) if series is None else series.blocks(
-            start.cpu(), h.shape[1], self.block_size)
+        K = None if horizon_1 else self.block_size
+        if series is not None:
+            draw = series.blocks(start.cpu(), h.shape[1], K)
+        else:
+            draw = TB.unit_blocks(start, h.shape[1]) if horizon_1 else TB.sample_blocks(start, h.shape[1], K)
         anchor, active = (to_device(t, h.device) for t in draw)
         valid = TB.key_validity(pad)
         if series is not None and self.late_queries == "off":
             active = TB.reading_queries(anchor, active, valid)
-        return self.queries(h, valid, anchor, active, series), anchor, active
+        return self.queries(h, valid, anchor, active, series, on_sphere), anchor, active
 
     def forecast_block(self, ctx, valid, k, series=None):
         """[N, k, H]: the outputs of k query tokens after the latents ctx [N, L, H], the forecasts

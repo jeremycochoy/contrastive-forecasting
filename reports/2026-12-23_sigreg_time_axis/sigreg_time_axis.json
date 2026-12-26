@@ -1,0 +1,1550 @@
+{
+ "report": {
+  "file": "sigreg_time_axis.md",
+  "issue": "contrastive-forecasting#528",
+  "pr": "contrastive-forecasting#529"
+ },
+ "about": {
+  "scope": "4 training runs: [S64] with no EMA teacher, with SIGReg of h along the time axis (T) and along the batch axis (B), and with SIGReg of the forecast residual r. L_align compares the forecast with the student latent h, with no stop-gradient. RSphere reads r on the sphere of the forecaster: r = sphere(h(t+1)) - f(t). Clean reads r before the sphere, r = h(t+1) - f(t) with h and f before the sphere, and adds SIGReg of f before the sphere along T and B. Each recipe runs at 2 values of λ, the weight of the SIGReg terms against L_align: λ x (the SIGReg terms) + (1 - λ) x L_align (definitions). All the other settings are those of [S64]. 80,000 steps, seed 1. The runs at λ=1/41 have 5 stops (10k, 20k, 40k, 60k, 80k), and the runs at λ=1/2 have 4 stops (10k, 20k, 40k, 80k). RSphere λ=1/41 stopped at step 50,119, after its 50k save, and resumed from that save to 80k (protocol). 3 contexts (32,768, 8,192, 1,024), 97 GIFT-Eval configurations.",
+  "summary": [
+   "No run matches [S64] at any stop or context. At 80k, context 32,768: GM-MASE 1.1518 (RSphere λ=1/41), 1.7034 (RSphere λ=1/2), 1.7927 (Clean λ=1/41), 1.7945 (Clean λ=1/2) against 0.8909 ([S64]). The GM-MASE of the 4 runs stays above the seasonal naive (1.0) at each stop and context.",
+   "At each context, the scores of RSphere λ=1/41 improve at each stop after 20k, and they stay far from [S64] (GM-MASE 1.1518 against 0.8909 and GM-CRPS 0.8199 against 0.6024 at 80k, context 32,768). From 40k on, its GM-CRPS is below the seasonal naive at each context.",
+   "In RSphere λ=1/41, the scale of h is about 1 at 5k (1.1273). From 30k to 80k, the scale stays in 10.8 to 13.1 (11.7824 at 80k). The mean vector of h holds about half of this scale (5.6149 of 11.7824 at 80k). The 3 mean cosines of h are 0.52, 0.70 and 0.62 at 1k and 0.30, 0.38 and 0.26 at 10k. They rise together from 10k to 40k, then they stay in 0.67 to 0.75 up to 80k.",
+   "On the sphere, c of RSphere λ=1/41 stays at 0.21 to 0.23 from 55k to 80k, a third of its target 0.72, and cos(h, f) at 0.88 to 0.89. Its sigreg_residual term is 11.92 (the mean of the last 1,000 steps). At 80k, the 3 trained models with the EMA teacher have c 0.6537 ([S64]), 0.7530 ([E+Lrep]) and 0.7674 ([F+Lrep]), and cos(h, f) 0.60 to 0.66.",
+   "At context 32,768, from 10k to 80k, the GM-MASE of Clean λ=1/41 is 1.7570 to 1.7989 and its GM-CRPS is 1.1961 to 1.2923. Before the sphere, the scale of h is 2.68 at 5k and 2.24 to 2.42 from 10k on. The scale of f is 0.92 (25k) to 0.97 (10k) from 10k on (results/<Clean λ=1/41>/residual_variance.csv, the column f_before_sphere_sq_per_coordinate). cos(h, f) is 0.990 at 10k and 0.999 at 80k, and c of r on the sphere falls to 0.0025. Thus r = h - f points almost in the direction of h, with a smaller length. r before the sphere keeps a variance of 0.56 to 0.61 from 10k on, under the target 0.73. The cosine of h at lag 1 patch falls from 0.95 at 10k to 0.04 at 80k, and the cosine of 2 series at the same patch stays near 0.",
+   "The 2 runs at λ=1/2: at context 32,768, the GM-MASE of RSphere λ=1/2 is 1.6534 at 10k and 1.7034 to 1.7339 at the later stops, thus above its 10k value. It is behind RSphere λ=1/41 at each context from 40k on (1.7034 against 1.1518 at 80k, context 32,768). The GM-MASE of Clean λ=1/2 is 1.7921 to 1.7947 at each stop, at the level of Clean λ=1/41 from 20k on (1.7945 against 1.7927 at 80k). Both runs stay above the seasonal naive at each stop, context and metric.",
+   "The latents at λ=1/2: in RSphere λ=1/2 the scale of h is 1.04 at 1k and 0.94 to 1.01 from 5k on, and in Clean λ=1/2 it is 0.98 at 1k and 0.79 to 0.82 from 5k on. In RSphere λ=1/2, each of the 3 mean cosines of h is 0.11 to 0.13 at 5k and 0.06 or less from 20k on (lag 1 patch: 0.0569 at 20k). In Clean λ=1/2, each of the 3 cosines is near 0 from 5k on. In RSphere λ=1/2, cos(h, f) is 0.35 at 1k and 0.64 to 0.70 from 10k on, c on the sphere is 0.59 to 0.72 from 10k on (the target 0.72), and the scale of f before the sphere falls from 1.00 at 1k to 0.0025 at 80k. In Clean λ=1/2, cos(h, f) is 0.002 to 0.03 at each stop: the forecast has no direction in common with h. Its r before the sphere keeps a variance of 1.65 to 1.81 (the target 0.73), and the scale of f before the sphere is 0.92 to 1.00.",
+   "The mean of L_align over the last 1,000 steps: 0.2558 (RSphere λ=1/41), 0.7427 (RSphere λ=1/2), 0.0025 (Clean λ=1/41), 1.9995 (Clean λ=1/2), 0.7093 ([S64]). Before each stop: RSphere λ=1/2 1.31 at 5k, then 0.74 to 0.80 (RSphere λ=1/41: 0.26 to 0.39). Clean λ=1/2: 2.00 at each stop (Clean λ=1/41: 0.10 at 5k, 0.0025 at 80k).",
+   "The weighted parts of the loss, the means of the last 1,000 steps (plots/loss_parts.png): L_align is 10.23 of 38.86 in RSphere λ=1/41 (26 %), 0.10 of 26.26 in Clean λ=1/41 (0.4 %), 0.74 of 17.59 in RSphere λ=1/2 (4 %) and 2.00 of 27.90 in Clean λ=1/2 (7 %). At step 1, it is 77.56 of 154.34 in RSphere λ=1/41 and 77.56 of 220.71 in Clean λ=1/41."
+  ]
+ },
+ "terms": {
+  "runs": {
+   "RSphere λ=1/41": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k: 3 + 3 layers, width 64, window 32,768, patch 16, latent sphere, D2Z 80k, batch 64, --teacher none --rep-weight 0 --sigreg-h 0 --sigreg-t 1 --sigreg-batch 1 --sigreg-residual 1, seed 1 (scripts/run3b.env), on the code 33e5df3d: its --sigreg-residual reads the residual on the sphere, c = 0.72. It ran on cf-528d and stopped after the 50k save. It resumed from the 50k save and its optimizer state on cf-528e, code 33e5df3d, to 80k (the saves _r4_60k and _r4_80k). Earlier names in the PR comments: run 3b, 3Sphere",
+   "RSphere λ=1/2": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k: RSphere λ=1/41 with --align-weight 0.25 and a new run name (scripts/run3sphere_lalign1.env), code 33e5df3d, on cf-528h. Earlier name: 3Sphere@1",
+   "Clean λ=1/41": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k: RSphere λ=1/41 with --residual-before-sphere true, --sigreg-f-t 1 --sigreg-f-batch 1 and c = 0.73 (scripts/run3clean.env of the commit 0ba21599), code 6ca9d28a, on cf-528g. Earlier names: 3Clean, run 3d",
+   "Clean λ=1/2": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k: Clean λ=1/41 with --align-weight 0.25 and a new run name (scripts/run3clean_lalign1.env), the code files of 6ca9d28a (the tree of 0ba21599), on cf-528h. Earlier name: 3Clean@1",
+   "S64": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: the same model with the EMA teacher (ramp schedule) and SIGReg on e and on h only, code f2c21236. Scores: origin/feature/contrastive-forecasting-513-sigrege01:reports/2026-12-01_timestral_backbone/results/<run>/scores.csv (scripts/plot_scores.py)"
+  },
+  "definitions": [
+   "GM-MASE, GM-CRPS, GM-MSIS: geometric means of MASE, CRPS and MSIS over the GIFT-Eval configurations, each divided by the value of the seasonal naive. 1.0 is the score of the seasonal naive. MSIS scores the prediction intervals.",
+   "h: the latent of one patch. In [S64], L_align compares the forecast with the teacher latent (stop-gradient). In the 4 runs, it compares the forecast with the student latent h (no stop-gradient). Each run keeps SIGReg on e.",
+   "SIGReg along T (--sigreg-t): the SIGReg statistic of h over the patches of one series. SIGReg along B (--sigreg-batch): the SIGReg statistic of h over the batch at each patch. The 4 runs have both, with --sigreg-h 0. Both read h at its own scale, with the target N(0, 1/K).",
+   "λ: the weight of the SIGReg terms against L_align in the loss λ x (the SIGReg terms at their weights) + (1 - λ) x L_align. The 4 runs set the weights with --align-weight: L_align has the weight 4 x --align-weight in the loss of --query-tokens (POOLED_WEIGHT 4), and each SIGReg term has the weight 1. --align-weight 10 (the default) gives 40 x L_align + the SIGReg terms, 41 times the loss of λ=1/41. --align-weight 0.25 gives 1 x L_align + the SIGReg terms, 2 times the loss of λ=1/2. A constant factor of the loss changes almost nothing in the steps of AdamW: only the epsilon of AdamW depends on the size of the gradient. The train.py of the runs has no gradient clip and uses AdamW. In 33e5df3d, line 75 of the recipe ends with \"teacher=\\\"ema\\\", grad_clip=0.0)\", the step clips only with \"if args.grad_clip and not skipped:\" (line 1139), and line 908 is \"opt = torch.optim.AdamW(list(groups.values()), lr=args.lr, weight_decay=WEIGHT_DECAY, betas=BETAS)\". 6ca9d28a has the same recipe line and the same AdamW line (lines 76 and 951). The flag --lambda of train.py (this PR) sets these weights directly.",
+   "The residual on the sphere (RSphere, --sigreg-residual of the code 33e5df3d): r = sphere(h(t+1)) - f(t), with sphere(h) and f on the sphere of radius sqrt(K) of the forecaster. The target N(0, c/K) with c = 0.72: the mean c of [S64] (0.6537), [E+Lrep] (0.7530) and [F+Lrep] (0.7674) at 80k on the sphere (results/residual_variance.csv). Only the encoder gets the gradient of r. On the sphere, the mean square of r per coordinate is 2 - 2 cos(h, f), and c is its part around the mean of r.",
+   "The residual before the sphere (Clean, --residual-before-sphere of the code cdbf3977): r = h(t+1) - f(t), with h and f before the sphere of the forecaster (f after the RMSNorm of the forecaster), with the target N(0, c/K). In the 3 trained models with the EMA teacher, f before the sphere is near 0, thus r is near h(t+1) and gives the mean c of 0.95 (results/residual_variance_before_sphere.csv). c = 0.73 is a decision of the Orchestrator (PR comment 8074567116), told to the user before the start.",
+   "--sigreg-f-t and --sigreg-f-batch (Clean, code 6ca9d28a): the SIGReg statistic of f before the sphere over the patches of one series (T) and over the batch at each patch (B), as the terms on h. L_align reads f on the sphere, and the residual reads f with no gradient: with no term on f, no loss reads the scale of f before the sphere. In the 3 trained models with the EMA teacher, this scale is 0.0010 to 0.0013 per coordinate, and in RSphere λ=1/41 it falls to 0.0019 at 80k (limits).",
+   "Latent measures, on 64 real windows of 2,048 patches each: the mean cosines of h (scripts/latent_position.py); c, the scale of h (its mean square per coordinate, with its 2 parts: the mean vector and the variance) and cos(h, f) (scripts/residual_variance.py).",
+   "Noise threshold: the largest gap between the 2 seeds of [E+Lrep] at one stop from 40k on, 0.0186 GM-MASE and 0.0105 GM-CRPS (figures_cf513/README.md and EXECUTION_LOG.md of the cf#513 branch).",
+   "The run column of the CSV files in results/: run3b (RSphere λ=1/41), run3sphere_lalign1 (RSphere λ=1/2), run3clean (Clean λ=1/41), run3clean_lalign1 (Clean λ=1/2)."
+  ]
+ },
+ "protocol": [
+  "Train: the FLAGS of [S64] with --teacher none and the SIGReg flags of each run in place of --ema-schedule ramp, and a new run name (scripts/run3b.env, run3clean.env, run3sphere_lalign1.env, run3clean_lalign1.env). RSphere λ=1/41 ran on cf-528d (the resume from 50k to 80k on cf-528e), Clean λ=1/41 on cf-528g (2 x RTX PRO 6000), and the runs at λ=1/2 on cf-528h (4 x RTX 5090).",
+  "The runs at λ=1/2 ran from scratch, at the same time, each with a torch.compile cache of its own (results/<run>/run.env). The args check of each run passes against its run at λ=1/41: only align_weight (10 to 0.25) and the run name differ (logs_elisa/args_check_3sphere1.txt: 74 args equal, 2 differ; args_check_3clean1.txt: 78 args equal, 2 differ).",
+  "The latent measures of the runs at λ=1/2: scripts/measure_lalign1.sh on the same 64 windows, at the stops 1k, 5k, 10k, 20k, 40k and 80k (results/<run>/latent_position.csv and residual_variance.csv). The md5 of latent_position.py and residual_variance.py and the model code code_0ba21599: results/<run>/logs/measure_lalign1.log (commit b1240dcd).",
+  "Parity: the codes 6d0067a1, 0efdb47f and 5271b73a each give the losses of the code before them bit for bit with their new flags off (results/parity_default.txt, parity_sigreg_batch.txt, parity_sigreg_residual.txt, 20 steps, synthetic and covariates). The code of Clean (6ca9d28a) gives the losses of cdbf3977 bit for bit with --sigreg-f-t 0 --sigreg-f-batch 0, 8 of 8 cases (results/parity_sigreg_f.txt, tests/test_sigreg_f.py). With no --lambda, the weights do not change (tests/test_lambda.py).",
+  "The args check of each run passes: only the teacher, the SIGReg flags and the run name differ from [S64] or from the run before it. Clean λ=1/41 against RSphere λ=1/41: only --residual-before-sphere, --residual-variance 0.73, --sigreg-f-t, --sigreg-f-batch and the run name. RSphere λ=1/41 against the earlier run that it comes from: only --residual-variance (0.73 to 0.72) and the run name.",
+  "results/ also keeps the folders of 4 earlier runs of this PR that the report does not use: the user removed them, because their recipes had defects. The args checks from [S64] to RSphere λ=1/41 go through 2 of them (the folders with sigregt1_b64 and sigregres1 in their names). The residual_variance_ref.csv of a third (sigreghsphere in its name) gives [S64] at 1k to 20k with the 2 parts of the mean square.",
+  "Clean λ=1/41: the trainer ran the tree of 0ba21599. This tree has the code files of 6ca9d28a and changes only scripts/run3clean.env (c = 0.73). The comments in results/<Clean λ=1/41>/run.env and score.env (c = 0.95, cf-528e) come from the first setup. The setup of Clean λ=1/41 is the FLAGS line and logs_elisa/args_check_3clean_0ba21599.txt.",
+  "RSphere λ=1/41 stopped right after its 50k save, to give its GPU to an earlier run of this PR (scripts/runner3b/RUNNER_NOTES.md). It has no 50k head and no 50k score. It resumed from the 50k save and its optimizer state on cf-528e, code 33e5df3d, to 80k, with the stops 60k and 80k (results/<RSphere λ=1/41>/run_3sphere.env, scripts/runner4/RUNNER_NOTES.md). The first 2 starts of the resume stopped at step 50,001: the trainer loaded a torch.compile cache that a different code wrote. A compile cache directory for each run fixed it, with no change to the flags or the code. The first losses of the resume equal the level of the run near 50k: the mean loss is 39.33 over the steps 49,001 to 50,000 and 39.13 over 50,001 to 51,000 (results/<RSphere λ=1/41>/resume_check_3sphere.txt).",
+  "Heads: one resblock head per stop, 15,000 steps, the recipe of [S64]: 5 heads for each run at λ=1/41, 4 for each run at λ=1/2.",
+  "Scores: score.py with the Timestral decode, 97 configurations, contexts 32,768 (full window), 8,192 and 1,024. score.py, train_head.py, data.py and timestral_blocks.py are the same files in the code of [S64] (f2c21236) and in the codes 6d0067a1, 0efdb47f and 5271b73a; the score code of RSphere λ=1/41 and Clean λ=1/41 (33e5df3d, 0ba21599) keeps the score.py of 6d0067a1 (results/<run>/score.env). The runs at λ=1/2 score with the code of their run (33e5df3d and 0ba21599).",
+  "Figures: scripts/plot_scores.py, scripts/plot_latents.py, scripts/plot_losses.py, scripts/plot_loss_parts.py. The curves of plot_losses.py are means over 200 steps. plot_loss_parts.py stacks the weighted parts of the loss in 90 bins of equal width on a log scale of the step, and stops when the parts do not add up to the logged loss at a step (largest gap 1.7e-7 of the loss)."
+ ],
+ "limits": [
+  "One seed for each run: do not rank 2 runs with a small gap, for example RSphere λ=1/2 against RSphere λ=1/41 at 10k and context 32,768 (1.6534 against 1.6413). The gaps of Clean λ=1/2 and Clean λ=1/41 are 0.0001 to 0.0351 GM-MASE at context 32,768. The gap at 10k (0.0351) is above the noise threshold, and the gaps at the other stops are within it. At 40k, the GM-CRPS of the 2 Clean runs differ by 0.0834, 0.0803 and 0.0756 at the 3 contexts, above the noise threshold.",
+  "Each run changes the teacher and the SIGReg terms at once: this experiment does not give the effect of either change alone. Row 11 of the cf#513 ablation ([E+Lrep], width 256, --ema-tau 0) removed the EMA update but kept the stop-gradient (the teacher is a copy of the student). It gave GM-MASE 1.7475 and GM-CRPS 1.1749 at 80k, context 32,768 (its stop_80k.md on the cf#513 branch).",
+  "The noise thresholds come from the 2 seeds of [E+Lrep] (width 256).",
+  "In the 3 trained models with the EMA teacher ([S64], [E+Lrep], [F+Lrep]), f before the sphere has a mean square per coordinate of 0.0010 to 0.0013, against about 1 for h (results/residual_variance_before_sphere.csv). In RSphere λ=1/41, this mean square falls from 0.0047 at 55k to 0.0019 at 80k (results/<RSphere λ=1/41>/residual_variance_3sphere.csv, the column f_before_sphere_sq_per_coordinate). No loss of RSphere reads the scale of f before the sphere."
+ ],
+ "tables": {
+  "scores_gm_mase": {
+   "columns": [
+    "stop_k",
+    "context",
+    "S64",
+    "RSphere λ=1/41",
+    "Clean λ=1/41",
+    "RSphere λ=1/2",
+    "Clean λ=1/2"
+   ],
+   "rows": [
+    [
+     10,
+     32768,
+     1.0282,
+     1.6413,
+     1.757,
+     1.6534,
+     1.7921
+    ],
+    [
+     10,
+     8192,
+     1.0088,
+     1.5678,
+     1.6622,
+     1.5785,
+     1.7082
+    ],
+    [
+     10,
+     1024,
+     1.0098,
+     1.5284,
+     1.5702,
+     1.5345,
+     1.5706
+    ],
+    [
+     20,
+     32768,
+     0.9436,
+     1.6095,
+     1.792,
+     1.7339,
+     1.7936
+    ],
+    [
+     20,
+     8192,
+     0.9359,
+     1.5782,
+     1.7058,
+     1.6639,
+     1.7094
+    ],
+    [
+     20,
+     1024,
+     1.0007,
+     1.547,
+     1.5695,
+     1.5669,
+     1.5693
+    ],
+    [
+     40,
+     32768,
+     0.8899,
+     1.4389,
+     1.7946,
+     1.7232,
+     1.7947
+    ],
+    [
+     40,
+     8192,
+     0.8888,
+     1.4206,
+     1.7086,
+     1.6488,
+     1.7101
+    ],
+    [
+     40,
+     1024,
+     0.9584,
+     1.3997,
+     1.5726,
+     1.5684,
+     1.5697
+    ],
+    [
+     60,
+     32768,
+     0.8981,
+     1.2243,
+     1.7989,
+     null,
+     null
+    ],
+    [
+     60,
+     8192,
+     0.8975,
+     1.206,
+     1.7103,
+     null,
+     null
+    ],
+    [
+     60,
+     1024,
+     0.9567,
+     1.3011,
+     1.5715,
+     null,
+     null
+    ],
+    [
+     80,
+     32768,
+     0.8909,
+     1.1518,
+     1.7927,
+     1.7034,
+     1.7945
+    ],
+    [
+     80,
+     8192,
+     0.891,
+     1.1413,
+     1.7086,
+     1.6363,
+     1.7104
+    ],
+    [
+     80,
+     1024,
+     0.9523,
+     1.2506,
+     1.5707,
+     1.5682,
+     1.5705
+    ]
+   ],
+   "source": "results/<run>/scores.csv and the scores.csv of [S64] at origin/feature/contrastive-forecasting-513-sigrege01:reports/2026-12-01_timestral_backbone/results/<run>/scores.csv (scripts/plot_scores.py). The runs at λ=1/2 have no 60k stop"
+  },
+  "scores_gm_crps": {
+   "columns": [
+    "stop_k",
+    "context",
+    "S64",
+    "RSphere λ=1/41",
+    "Clean λ=1/41",
+    "RSphere λ=1/2",
+    "Clean λ=1/2"
+   ],
+   "rows": [
+    [
+     10,
+     32768,
+     0.7015,
+     1.1202,
+     1.1961,
+     1.1182,
+     1.2087
+    ],
+    [
+     10,
+     8192,
+     0.6865,
+     1.07,
+     1.136,
+     1.0696,
+     1.1553
+    ],
+    [
+     10,
+     1024,
+     0.6917,
+     1.0239,
+     1.0631,
+     1.034,
+     1.0619
+    ],
+    [
+     20,
+     32768,
+     0.6499,
+     1.1044,
+     1.2045,
+     1.1684,
+     1.2093
+    ],
+    [
+     20,
+     8192,
+     0.6447,
+     1.0786,
+     1.1515,
+     1.1213,
+     1.155
+    ],
+    [
+     20,
+     1024,
+     0.685,
+     1.0446,
+     1.0581,
+     1.0561,
+     1.0612
+    ],
+    [
+     40,
+     32768,
+     0.6049,
+     0.9797,
+     1.2923,
+     1.1599,
+     1.2089
+    ],
+    [
+     40,
+     8192,
+     0.6037,
+     0.9689,
+     1.235,
+     1.1151,
+     1.1547
+    ],
+    [
+     40,
+     1024,
+     0.6574,
+     0.9491,
+     1.1358,
+     1.0581,
+     1.0602
+    ],
+    [
+     60,
+     32768,
+     0.6054,
+     0.8707,
+     1.2392,
+     null,
+     null
+    ],
+    [
+     60,
+     8192,
+     0.6036,
+     0.8509,
+     1.1811,
+     null,
+     null
+    ],
+    [
+     60,
+     1024,
+     0.6535,
+     0.8876,
+     1.0978,
+     null,
+     null
+    ],
+    [
+     80,
+     32768,
+     0.6024,
+     0.8199,
+     1.2181,
+     1.1543,
+     1.2097
+    ],
+    [
+     80,
+     8192,
+     0.6014,
+     0.8063,
+     1.1643,
+     1.1063,
+     1.1554
+    ],
+    [
+     80,
+     1024,
+     0.6504,
+     0.8522,
+     1.077,
+     1.056,
+     1.067
+    ]
+   ],
+   "source": "results/<run>/scores.csv and the scores.csv of [S64] at origin/feature/contrastive-forecasting-513-sigrege01:reports/2026-12-01_timestral_backbone/results/<run>/scores.csv (scripts/plot_scores.py). The runs at λ=1/2 have no 60k stop"
+  },
+  "latent_cosines": {
+   "columns": [
+    "run",
+    "stop_k",
+    "across_same_patch",
+    "within_lag1",
+    "within_lag512"
+   ],
+   "rows": [
+    [
+     "S64",
+     1,
+     0.0907,
+     0.3036,
+     0.0677
+    ],
+    [
+     "S64",
+     5,
+     0.1068,
+     0.2607,
+     0.0589
+    ],
+    [
+     "S64",
+     10,
+     0.0974,
+     0.2208,
+     0.0242
+    ],
+    [
+     "S64",
+     20,
+     0.093,
+     0.229,
+     -0.0111
+    ],
+    [
+     "S64",
+     40,
+     0.0923,
+     0.2471,
+     -0.0135
+    ],
+    [
+     "S64",
+     60,
+     0.0901,
+     0.2484,
+     -0.0132
+    ],
+    [
+     "S64",
+     80,
+     0.0891,
+     0.2464,
+     -0.0199
+    ],
+    [
+     "RSphere λ=1/41",
+     1,
+     0.5151,
+     0.7036,
+     0.6195
+    ],
+    [
+     "RSphere λ=1/41",
+     5,
+     0.2968,
+     0.4804,
+     0.2389
+    ],
+    [
+     "RSphere λ=1/41",
+     10,
+     0.2957,
+     0.3804,
+     0.2646
+    ],
+    [
+     "RSphere λ=1/41",
+     20,
+     0.4777,
+     0.5285,
+     0.501
+    ],
+    [
+     "RSphere λ=1/41",
+     40,
+     0.7419,
+     0.7303,
+     0.7323
+    ],
+    [
+     "RSphere λ=1/41",
+     60,
+     0.7496,
+     0.7411,
+     0.7391
+    ],
+    [
+     "RSphere λ=1/41",
+     80,
+     0.6896,
+     0.6662,
+     0.6708
+    ],
+    [
+     "RSphere λ=1/2",
+     1,
+     0.1516,
+     0.1877,
+     0.0899
+    ],
+    [
+     "RSphere λ=1/2",
+     5,
+     0.1297,
+     0.1189,
+     0.113
+    ],
+    [
+     "RSphere λ=1/2",
+     10,
+     0.0493,
+     0.1642,
+     0.0263
+    ],
+    [
+     "RSphere λ=1/2",
+     20,
+     0.0475,
+     0.0569,
+     0.0265
+    ],
+    [
+     "RSphere λ=1/2",
+     40,
+     0.0318,
+     0.0373,
+     0.0106
+    ],
+    [
+     "RSphere λ=1/2",
+     80,
+     0.0245,
+     0.0203,
+     0.0029
+    ],
+    [
+     "Clean λ=1/41",
+     0,
+     0.3479,
+     0.537,
+     0.3091
+    ],
+    [
+     "Clean λ=1/41",
+     1,
+     0.2677,
+     0.694,
+     0.5247
+    ],
+    [
+     "Clean λ=1/41",
+     5,
+     0.0748,
+     0.9675,
+     0.013
+    ],
+    [
+     "Clean λ=1/41",
+     10,
+     0.0162,
+     0.9465,
+     -0.0571
+    ],
+    [
+     "Clean λ=1/41",
+     15,
+     0.0335,
+     0.6689,
+     -0.0807
+    ],
+    [
+     "Clean λ=1/41",
+     20,
+     0.0136,
+     0.683,
+     -0.0551
+    ],
+    [
+     "Clean λ=1/41",
+     25,
+     0.0109,
+     0.6742,
+     -0.0592
+    ],
+    [
+     "Clean λ=1/41",
+     30,
+     0.0066,
+     0.5799,
+     -0.0464
+    ],
+    [
+     "Clean λ=1/41",
+     35,
+     0.0105,
+     0.1876,
+     -0.0298
+    ],
+    [
+     "Clean λ=1/41",
+     40,
+     0.0132,
+     0.1172,
+     -0.0302
+    ],
+    [
+     "Clean λ=1/41",
+     45,
+     0.0087,
+     0.077,
+     -0.0361
+    ],
+    [
+     "Clean λ=1/41",
+     50,
+     0.0088,
+     0.0648,
+     -0.038
+    ],
+    [
+     "Clean λ=1/41",
+     55,
+     0.0124,
+     0.056,
+     -0.0249
+    ],
+    [
+     "Clean λ=1/41",
+     60,
+     0.0063,
+     0.0568,
+     -0.0257
+    ],
+    [
+     "Clean λ=1/41",
+     65,
+     0.0078,
+     0.0457,
+     -0.0196
+    ],
+    [
+     "Clean λ=1/41",
+     70,
+     0.0062,
+     0.0451,
+     -0.0193
+    ],
+    [
+     "Clean λ=1/41",
+     75,
+     0.0072,
+     0.046,
+     -0.0173
+    ],
+    [
+     "Clean λ=1/41",
+     80,
+     0.005,
+     0.0398,
+     -0.0173
+    ],
+    [
+     "Clean λ=1/2",
+     1,
+     0.0838,
+     0.1697,
+     0.0021
+    ],
+    [
+     "Clean λ=1/2",
+     5,
+     0.0176,
+     0.0014,
+     -0.0035
+    ],
+    [
+     "Clean λ=1/2",
+     10,
+     0.0263,
+     0.0117,
+     0.0106
+    ],
+    [
+     "Clean λ=1/2",
+     20,
+     0.0192,
+     -0.0004,
+     -0.0059
+    ],
+    [
+     "Clean λ=1/2",
+     40,
+     0.0202,
+     0.0075,
+     -0.0051
+    ],
+    [
+     "Clean λ=1/2",
+     80,
+     0.0098,
+     -0.0052,
+     -0.0123
+    ]
+   ],
+   "source": "results/latent_position.csv ([S64] from 10k), the latent_position.csv of the results folder with sigregbatch1 and no sigregt1 in its name ([S64] at 1k and 5k) and the latent_position.csv in the results folder of each run. Clean λ=1/41 also has the stops at each 5k (scripts/measure3clean.sh). The runs at λ=1/2: the stops 1k, 5k, 10k, 20k, 40k and 80k (scripts/measure_lalign1.sh)"
+  },
+  "the_residual_on_the_sphere_and_the_scale_of_h": {
+   "columns": [
+    "run",
+    "stop_k",
+    "c",
+    "h_sq_per_coordinate",
+    "h_mean_sq_per_coordinate",
+    "h_variance_per_coordinate",
+    "cos_h_f"
+   ],
+   "rows": [
+    [
+     "S64",
+     1,
+     1.0576,
+     1.0223,
+     0.0227,
+     0.9995,
+     0.1084
+    ],
+    [
+     "S64",
+     5,
+     1.1517,
+     1.0069,
+     0.039,
+     0.9679,
+     0.2392
+    ],
+    [
+     "S64",
+     10,
+     1.1106,
+     0.9747,
+     0.0261,
+     0.9487,
+     0.3606
+    ],
+    [
+     "S64",
+     20,
+     0.9471,
+     0.9791,
+     0.0163,
+     0.9628,
+     0.4867
+    ],
+    [
+     "S64",
+     80,
+     0.6537,
+     0.9715,
+     0.0112,
+     0.9603,
+     0.6593
+    ],
+    [
+     "RSphere λ=1/41",
+     1,
+     0.3466,
+     1.0683,
+     0.5278,
+     0.5406,
+     0.8082
+    ],
+    [
+     "RSphere λ=1/41",
+     5,
+     0.212,
+     1.1273,
+     0.1592,
+     0.9681,
+     0.8889
+    ],
+    [
+     "RSphere λ=1/41",
+     10,
+     0.3053,
+     1.251,
+     0.3154,
+     0.9356,
+     0.8396
+    ],
+    [
+     "RSphere λ=1/41",
+     15,
+     0.2522,
+     2.7946,
+     1.3379,
+     1.4567,
+     0.8674
+    ],
+    [
+     "RSphere λ=1/41",
+     20,
+     0.278,
+     3.0263,
+     1.1477,
+     1.8787,
+     0.8517
+    ],
+    [
+     "RSphere λ=1/41",
+     25,
+     0.2381,
+     8.9425,
+     4.5106,
+     4.4319,
+     0.8733
+    ],
+    [
+     "RSphere λ=1/41",
+     30,
+     0.232,
+     10.7873,
+     5.3321,
+     5.4553,
+     0.8757
+    ],
+    [
+     "RSphere λ=1/41",
+     35,
+     0.2336,
+     13.0828,
+     6.59,
+     6.4929,
+     0.8747
+    ],
+    [
+     "RSphere λ=1/41",
+     40,
+     0.2078,
+     11.9208,
+     5.7987,
+     6.1221,
+     0.8898
+    ],
+    [
+     "RSphere λ=1/41",
+     45,
+     0.2295,
+     12.6079,
+     6.3308,
+     6.2772,
+     0.8772
+    ],
+    [
+     "RSphere λ=1/41",
+     50,
+     0.2232,
+     13.1319,
+     6.6211,
+     6.5109,
+     0.8816
+    ],
+    [
+     "RSphere λ=1/41",
+     55,
+     0.2287,
+     12.6966,
+     6.2877,
+     6.409,
+     0.8783
+    ],
+    [
+     "RSphere λ=1/41",
+     60,
+     0.2069,
+     12.7937,
+     6.56,
+     6.2338,
+     0.891
+    ],
+    [
+     "RSphere λ=1/41",
+     65,
+     0.2241,
+     12.1678,
+     6.0238,
+     6.1441,
+     0.882
+    ],
+    [
+     "RSphere λ=1/41",
+     70,
+     0.2237,
+     12.1266,
+     5.938,
+     6.1887,
+     0.8825
+    ],
+    [
+     "RSphere λ=1/41",
+     75,
+     0.2272,
+     11.9717,
+     5.7512,
+     6.2205,
+     0.8803
+    ],
+    [
+     "RSphere λ=1/41",
+     80,
+     0.2266,
+     11.7824,
+     5.6149,
+     6.1676,
+     0.8812
+    ],
+    [
+     "RSphere λ=1/2",
+     1,
+     0.9731,
+     1.041,
+     0.104,
+     0.937,
+     0.353
+    ],
+    [
+     "RSphere λ=1/2",
+     5,
+     0.8819,
+     1.006,
+     0.1153,
+     0.8907,
+     0.3708
+    ],
+    [
+     "RSphere λ=1/2",
+     10,
+     0.6778,
+     0.9537,
+     0.0056,
+     0.9482,
+     0.6588
+    ],
+    [
+     "RSphere λ=1/2",
+     20,
+     0.7226,
+     0.9567,
+     0.0107,
+     0.9459,
+     0.635
+    ],
+    [
+     "RSphere λ=1/2",
+     40,
+     0.5871,
+     0.9407,
+     0.0072,
+     0.9335,
+     0.7041
+    ],
+    [
+     "RSphere λ=1/2",
+     80,
+     0.5944,
+     0.9364,
+     0.0061,
+     0.9303,
+     0.7014
+    ],
+    [
+     "Clean λ=1/41",
+     0,
+     1.0926,
+     1.0003,
+     0.2893,
+     0.711,
+     0.3658
+    ],
+    [
+     "Clean λ=1/41",
+     1,
+     0.5941,
+     1.0423,
+     0.2408,
+     0.8016,
+     0.6797
+    ],
+    [
+     "Clean λ=1/41",
+     5,
+     0.0529,
+     2.6791,
+     0.0165,
+     2.6627,
+     0.9728
+    ],
+    [
+     "Clean λ=1/41",
+     10,
+     0.0189,
+     2.3709,
+     0.0035,
+     2.3674,
+     0.9904
+    ],
+    [
+     "Clean λ=1/41",
+     15,
+     0.0111,
+     2.346,
+     0.0023,
+     2.3437,
+     0.9944
+    ],
+    [
+     "Clean λ=1/41",
+     20,
+     0.0118,
+     2.3499,
+     0.0015,
+     2.3485,
+     0.994
+    ],
+    [
+     "Clean λ=1/41",
+     25,
+     0.0093,
+     2.362,
+     0.0008,
+     2.3613,
+     0.9953
+    ],
+    [
+     "Clean λ=1/41",
+     30,
+     0.0076,
+     2.3906,
+     0.0013,
+     2.3893,
+     0.9962
+    ],
+    [
+     "Clean λ=1/41",
+     35,
+     0.0071,
+     2.3802,
+     0.0007,
+     2.3796,
+     0.9964
+    ],
+    [
+     "Clean λ=1/41",
+     40,
+     0.0073,
+     2.2362,
+     0.001,
+     2.2353,
+     0.9963
+    ],
+    [
+     "Clean λ=1/41",
+     45,
+     0.0062,
+     2.3905,
+     0.0012,
+     2.3893,
+     0.9968
+    ],
+    [
+     "Clean λ=1/41",
+     50,
+     0.0053,
+     2.3578,
+     0.0011,
+     2.3567,
+     0.9973
+    ],
+    [
+     "Clean λ=1/41",
+     55,
+     0.0046,
+     2.3782,
+     0.0012,
+     2.377,
+     0.9977
+    ],
+    [
+     "Clean λ=1/41",
+     60,
+     0.0046,
+     2.4243,
+     0.0006,
+     2.4237,
+     0.9977
+    ],
+    [
+     "Clean λ=1/41",
+     65,
+     0.0041,
+     2.4184,
+     0.0012,
+     2.4173,
+     0.9979
+    ],
+    [
+     "Clean λ=1/41",
+     70,
+     0.0036,
+     2.407,
+     0.0005,
+     2.4065,
+     0.9982
+    ],
+    [
+     "Clean λ=1/41",
+     75,
+     0.0033,
+     2.4179,
+     0.0009,
+     2.4171,
+     0.9984
+    ],
+    [
+     "Clean λ=1/41",
+     80,
+     0.0025,
+     2.3921,
+     0.0006,
+     2.3915,
+     0.9987
+    ],
+    [
+     "Clean λ=1/2",
+     1,
+     1.8264,
+     0.9842,
+     0.0175,
+     0.9667,
+     0.0303
+    ],
+    [
+     "Clean λ=1/2",
+     5,
+     1.9693,
+     0.806,
+     0.0028,
+     0.8032,
+     0.0048
+    ],
+    [
+     "Clean λ=1/2",
+     10,
+     1.8811,
+     0.8238,
+     0.009,
+     0.8148,
+     0.0212
+    ],
+    [
+     "Clean λ=1/2",
+     20,
+     1.9858,
+     0.8024,
+     0.0028,
+     0.7997,
+     0.002
+    ],
+    [
+     "Clean λ=1/2",
+     40,
+     1.9813,
+     0.7917,
+     0.0042,
+     0.7875,
+     0.004
+    ],
+    [
+     "Clean λ=1/2",
+     80,
+     1.9879,
+     0.7934,
+     0.001,
+     0.7924,
+     0.0023
+    ],
+    [
+     "E+Lrep",
+     80,
+     0.753,
+     1.0153,
+     0.0047,
+     1.0106,
+     0.6113
+    ],
+    [
+     "F+Lrep",
+     80,
+     0.7674,
+     1.0118,
+     0.0031,
+     1.0087,
+     0.6026
+    ]
+   ],
+   "source": "results/residual_variance.csv ([S64] at 10k and 80k, [E+Lrep] and [F+Lrep] at 80k) and results/residual_variance_before_sphere.csv (the 2 parts of the mean square of h at 80k). The results folder of RSphere λ=1/41: residual_variance_parts.csv (each 5k stop to 50k), residual_variance_3sphere.csv (each 5k stop from 55k to 80k, scripts/measure3sphere.sh) and residual_variance_ref.csv ([S64] at 1k and 5k). The results folder with sigreghsphere in its name: residual_variance_ref.csv ([S64] at 1k to 20k with the 2 parts of the mean square, protocol). c: the variance per coordinate of r = sphere(h(t+1)) - f(t). The mean c of [S64], [E+Lrep] and [F+Lrep] at 80k gives the target c = 0.72 of RSphere. Clean λ=1/41: its residual_variance.csv (scripts/measure3clean.sh, each 5k stop). The runs at λ=1/2: the residual_variance.csv in their results folders (scripts/measure_lalign1.sh). For each run and stop, a value comes from the first file of this list that has it (scripts/plot_latents.py, SOURCES)"
+  },
+  "the_residual_before_the_sphere_the_term_of_clean": {
+   "columns": [
+    "run",
+    "stop_k",
+    "c_before_sphere",
+    "f_before_sphere_sq_per_coordinate"
+   ],
+   "rows": [
+    [
+     "S64",
+     80,
+     0.9181,
+     0.0012
+    ],
+    [
+     "RSphere λ=1/41",
+     55,
+     6.3784,
+     0.0047
+    ],
+    [
+     "RSphere λ=1/41",
+     60,
+     6.2103,
+     0.004
+    ],
+    [
+     "RSphere λ=1/41",
+     65,
+     6.1113,
+     0.0029
+    ],
+    [
+     "RSphere λ=1/41",
+     70,
+     6.1573,
+     0.0024
+    ],
+    [
+     "RSphere λ=1/41",
+     75,
+     6.1862,
+     0.0022
+    ],
+    [
+     "RSphere λ=1/41",
+     80,
+     6.1316,
+     0.0019
+    ],
+    [
+     "RSphere λ=1/2",
+     1,
+     1.006,
+     0.9956
+    ],
+    [
+     "RSphere λ=1/2",
+     5,
+     0.8761,
+     0.7706
+    ],
+    [
+     "RSphere λ=1/2",
+     10,
+     0.5414,
+     0.3517
+    ],
+    [
+     "RSphere λ=1/2",
+     20,
+     0.7017,
+     0.065
+    ],
+    [
+     "RSphere λ=1/2",
+     40,
+     0.8187,
+     0.0084
+    ],
+    [
+     "RSphere λ=1/2",
+     80,
+     0.8666,
+     0.0025
+    ],
+    [
+     "Clean λ=1/41",
+     0,
+     1.0942,
+     1.003
+    ],
+    [
+     "Clean λ=1/41",
+     1,
+     0.6262,
+     1.0736
+    ],
+    [
+     "Clean λ=1/41",
+     5,
+     0.4602,
+     1.0511
+    ],
+    [
+     "Clean λ=1/41",
+     10,
+     0.5964,
+     0.9724
+    ],
+    [
+     "Clean λ=1/41",
+     15,
+     0.5816,
+     0.9487
+    ],
+    [
+     "Clean λ=1/41",
+     20,
+     0.5843,
+     0.9476
+    ],
+    [
+     "Clean λ=1/41",
+     25,
+     0.5834,
+     0.9217
+    ],
+    [
+     "Clean λ=1/41",
+     30,
+     0.5828,
+     0.9341
+    ],
+    [
+     "Clean λ=1/41",
+     35,
+     0.5837,
+     0.9434
+    ],
+    [
+     "Clean λ=1/41",
+     40,
+     0.5572,
+     0.9371
+    ],
+    [
+     "Clean λ=1/41",
+     45,
+     0.5886,
+     0.9476
+    ],
+    [
+     "Clean λ=1/41",
+     50,
+     0.5893,
+     0.9299
+    ],
+    [
+     "Clean λ=1/41",
+     55,
+     0.5842,
+     0.9475
+    ],
+    [
+     "Clean λ=1/41",
+     60,
+     0.6068,
+     0.9411
+    ],
+    [
+     "Clean λ=1/41",
+     65,
+     0.5988,
+     0.9401
+    ],
+    [
+     "Clean λ=1/41",
+     70,
+     0.5978,
+     0.9363
+    ],
+    [
+     "Clean λ=1/41",
+     75,
+     0.5986,
+     0.9353
+    ],
+    [
+     "Clean λ=1/41",
+     80,
+     0.5971,
+     0.9382
+    ],
+    [
+     "Clean λ=1/2",
+     1,
+     1.8147,
+     1.0044
+    ],
+    [
+     "Clean λ=1/2",
+     5,
+     1.7134,
+     0.9356
+    ],
+    [
+     "Clean λ=1/2",
+     10,
+     1.6485,
+     0.9347
+    ],
+    [
+     "Clean λ=1/2",
+     20,
+     1.7215,
+     0.932
+    ],
+    [
+     "Clean λ=1/2",
+     40,
+     1.7001,
+     0.9249
+    ],
+    [
+     "Clean λ=1/2",
+     80,
+     1.7098,
+     0.9272
+    ],
+    [
+     "E+Lrep",
+     80,
+     0.9671,
+     0.0013
+    ],
+    [
+     "F+Lrep",
+     80,
+     0.9721,
+     0.001
+    ]
+   ],
+   "source": "results/<Clean λ=1/41>/residual_variance.csv (scripts/measure3clean.sh, the columns c_before_sphere and f_before_sphere_sq_per_coordinate) and results/residual_variance_before_sphere.csv ([S64], [E+Lrep] and [F+Lrep] at 80k). c_before_sphere: the variance per coordinate of r = h(t+1) - f(t) with h and f before the sphere. The target of Clean is c = 0.73. The runs at λ=1/2: the same columns of their residual_variance.csv. The residual term of RSphere λ=1/2 reads r on the sphere: its c_before_sphere here is only a measure. RSphere λ=1/41: its residual_variance_3sphere.csv (55k to 80k)"
+  },
+  "loss_terms_mean_of_the_last_1000_steps": {
+   "columns": [
+    "term",
+    "S64",
+    "RSphere λ=1/41",
+    "Clean λ=1/41",
+    "RSphere λ=1/2",
+    "Clean λ=1/2"
+   ],
+   "rows": [
+    [
+     "l_align",
+     0.7093,
+     0.2558,
+     0.0025,
+     0.7427,
+     1.9995
+    ],
+    [
+     "sigreg_e",
+     2.2253,
+     2.6013,
+     2.6257,
+     2.3746,
+     2.4924
+    ],
+    [
+     "sigreg_h",
+     0.1709,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "sigreg_t",
+     null,
+     4.4006,
+     1.5879,
+     1.1487,
+     1.2685
+    ],
+    [
+     "sigreg_batch",
+     null,
+     9.7089,
+     6.9321,
+     5.9539,
+     5.9274
+    ],
+    [
+     "sigreg_residual",
+     null,
+     11.922,
+     7.7481,
+     7.3694,
+     9.4017
+    ],
+    [
+     "sigreg_f_t",
+     null,
+     null,
+     0.9646,
+     null,
+     0.8773
+    ],
+    [
+     "sigreg_f_batch",
+     null,
+     null,
+     6.2989,
+     null,
+     5.9304
+    ]
+   ],
+   "source": "results/<run>/<run>_losses.csv.gz and the 2 losses files of [S64] on origin/experiments, at the step 80,000. RSphere λ=1/41: its _r4 resume losses file. Its base losses file goes to step 50,119 (the run stopped 119 steps after its 50k save), and the resume starts from the 50k save at step 50,001. The values of different terms do not compare with each other: each term has its own count of samples. Clean λ=1/41 and Clean λ=1/2 have sigreg_f_t and sigreg_f_batch (the terms on f before the sphere). The parts of the loss are these terms times their weights (definitions: λ)"
+  },
+  "l_align_mean_of_the_1000_steps_before_each_stop": {
+   "columns": [
+    "stop_k",
+    "RSphere λ=1/41",
+    "Clean λ=1/41",
+    "RSphere λ=1/2",
+    "Clean λ=1/2"
+   ],
+   "rows": [
+    [
+     5,
+     0.2893,
+     0.1008,
+     1.3104,
+     1.9992
+    ],
+    [
+     10,
+     0.3947,
+     0.0228,
+     0.7962,
+     1.9987
+    ],
+    [
+     20,
+     0.3159,
+     0.0104,
+     0.8042,
+     1.9994
+    ],
+    [
+     40,
+     0.2634,
+     0.007,
+     0.7638,
+     1.9996
+    ],
+    [
+     80,
+     0.2558,
+     0.0025,
+     0.7427,
+     1.9995
+    ]
+   ],
+   "source": "results/<run>/<run>_losses.csv.gz (RSphere λ=1/41: its base file to 50k and its _r4 resume file): the mean of l_align over the 1,000 steps before each stop"
+  }
+ }
+}

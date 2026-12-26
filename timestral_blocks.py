@@ -413,6 +413,14 @@ def sample_blocks(start, T, K, generator=None):
     return torch.where(active, anchor, 0).to(start.device), active.to(start.device)
 
 
+def unit_blocks(start, T):
+    """(anchor, active), each [N, T]: the blocks of sample_blocks with K = 1, with no random draw. Each patch from
+    ``start`` on is a block of its own, thus its query token forecasts it from all the patches before it."""
+    p, first = torch.arange(T), start.cpu()
+    active = p[None] >= first[:, None]
+    return torch.where(active, p, 0).to(start.device), active.to(start.device)
+
+
 def shifted_blocks(N, T, K, shift, device=None):
     """(anchor, active), each [N, T]: blocks of K patches that start at each patch p with p = shift (mod K). Each
     query is in a block."""

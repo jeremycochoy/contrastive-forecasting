@@ -1,0 +1,88 @@
+"""cf#528 figure 3: L_align and the SIGReg terms of the 4 runs and [S64] against the training step, one panel for each term.
+Only [S64] has the pooled SIGReg on h, and only Clean λ=1/41 and Clean λ=1/2 have the 2 terms on f.
+
+Data: results/<run>/<run>_losses.csv.gz (this PR) and the 2 losses files of [S64] on origin/experiments (the base
+file to step 20,000, the _r2 resume file from step 20,001). RSphere also has 2 files: the base file, trimmed to
+step 50,000, and the _r4 resume file from step 50,001. Each curve is the mean over 200 steps. The logged values
+of the different SIGReg terms do not compare with each other: each term has its own count of samples (the JSON says
+it). Run from this folder:
+    python3 plot_losses.py
+"""
+import gzip
+import io
+import subprocess
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+HERE = Path(__file__).parent
+RUN3B = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1"
+         "_sigregressphere1_b64_fb64_d2z80k")
+RUN3CLEAN = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1"
+             "_sigregresprespherec073_sigregf1_b64_fb64_d2z80k")
+RUN3B_L1 = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1"
+            "_sigregbatch1_sigregressphere1_b64_fb64_d2z80k")
+RUN3CLEAN_L1 = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1"
+                "_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k")
+S64 = "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"
+S64_DIR = f"origin/experiments:reports/2026-12-01_timestral_backbone/results/{S64}"
+RUNS = ("S64", "run3b", "run3sphere_lalign1", "run3clean", "run3clean_lalign1")
+HUE = {"S64": "#56b4e9", "run3b": "#d62728", "run3sphere_lalign1": "#ee7fac", "run3clean": "#bcbd22",
+       "run3clean_lalign1": "#009e73"}
+LABEL = {"S64": "[S64] (EMA teacher)",
+         "run3b": "RSphere λ=1/41", "run3sphere_lalign1": "RSphere λ=1/2", "run3clean": "Clean λ=1/41",
+         "run3clean_lalign1": "Clean λ=1/2"}
+PANELS = [("l_align", "L_align"), ("sigreg_e", "SIGReg on e"), ("sigreg_h", "SIGReg on h"),
+          ("sigreg_residual", "SIGReg on the forecast residual"), ("sigreg_t", "SIGReg on h along T"),
+          ("sigreg_batch", "SIGReg on h along B"), ("sigreg_f_t", "SIGReg on f along T"),
+          ("sigreg_f_batch", "SIGReg on f along B")]
+INK, GRID = "#191919", "#e6e6e6"
+WINDOW = 200
+
+
+def smooth(df, col):
+    s = df.set_index("step")[col].rolling(WINDOW, min_periods=1).mean()
+    return s.index / 1000, s.values
+
+
+def git_csv(path):
+    raw = subprocess.run(["git", "show", path], capture_output=True, check=True).stdout
+    return pd.read_csv(io.BytesIO(gzip.decompress(raw)))
+
+
+def main():
+    runs = {name: pd.read_csv(HERE.parent / "results" / d / f"{d}_losses.csv.gz")
+            for name, d in [("run3b", RUN3B), ("run3clean", RUN3CLEAN), ("run3sphere_lalign1", RUN3B_L1),
+                            ("run3clean_lalign1", RUN3CLEAN_L1)]}
+    base = git_csv(f"{S64_DIR}/{S64}_losses.csv.gz")
+    r2 = git_csv(f"{S64_DIR}/{S64}_r2_losses.csv.gz")
+    runs["S64"] = pd.concat([base[base.step <= 20000], r2]).sort_values("step")
+    r4 = pd.read_csv(HERE.parent / "results" / RUN3B / f"{RUN3B}_r4_losses.csv.gz")
+    b = runs["run3b"]
+    runs["run3b"] = pd.concat([b[b.step <= 50000], r4]).sort_values("step")
+    fig, axes = plt.subplots(2, 4, figsize=(13.2, 6.4), sharex=True)
+    for ax, (col, title) in zip(axes.flat, PANELS):
+        ax.grid(axis="y", color=GRID, lw=0.8)
+        ax.set_axisbelow(True)
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.tick_params(colors=INK, labelsize=9)
+        for run in RUNS:
+            if col in runs[run].columns:
+                ax.plot(*smooth(runs[run], col), color=HUE[run], lw=1.4, label=LABEL[run])
+        ax.set_yscale("log")
+        ax.set_title(title, fontsize=10, color=INK)
+    for ax in axes[1]:
+        ax.set_xlabel("step (thousands)", fontsize=9, color=INK)
+    handles = [plt.Line2D([], [], color=HUE[r], lw=2, label=LABEL[r]) for r in RUNS]
+    fig.legend(handles=handles, loc="lower center", ncol=len(handles), fontsize=8.5, frameon=False,
+               bbox_to_anchor=(0.5, 0.0))
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    out = HERE.parent / "plots" / "loss_terms.png"
+    out.parent.mkdir(exist_ok=True)
+    fig.savefig(out, dpi=150)
+    print(out)
+
+
+if __name__ == "__main__":
+    main()

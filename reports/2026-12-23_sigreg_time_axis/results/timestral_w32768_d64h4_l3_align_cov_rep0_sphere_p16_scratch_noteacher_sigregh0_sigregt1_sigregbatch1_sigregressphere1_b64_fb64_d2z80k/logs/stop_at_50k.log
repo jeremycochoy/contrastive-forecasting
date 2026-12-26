@@ -1,0 +1,3 @@
+2026-12-25T09:49:49Z stop_at: waiting for the 50k save of timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k
+2026-12-25T09:50:35Z stop_at: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_50k.pth and its optimizer file load (step 50000): stop file written, SIGTERM to the trainer 14531
+2026-12-25T09:51:05Z stop_at: end
