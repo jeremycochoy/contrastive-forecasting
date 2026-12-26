@@ -1,5 +1,5 @@
-"""cf#513: [L9-Fixed] (9 + 9 layers, Depth-muP) against [E+Lrep] (6 + 6 layers): GM-MASE (top) and GM-CRPS (bottom)
-by stop at the contexts 32,768, 8,192 and 1,024, log scale on x.
+"""cf#513: [L9-Fixed] (9 + 9 layers, Depth-muP) against the [E+Lrep] seed mean (6 + 6 layers): GM-MASE (top) and
+GM-CRPS (bottom) by stop at the contexts 32,768, 8,192 and 1,024, log scale on x.
 Through plot_scores_by_horizon.py, the script reads the files outside the repository that the docstring of that
 script lists.
     python3 plot_l9fixed_scores.py
@@ -9,9 +9,9 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 from matplotlib.ticker import NullLocator
 
-from plot_scores_by_horizon import REF_L, ours_points
+from plot_scores_by_horizon import REF_L_SEEDS, pts_of
 
-RUNS = [("[E+Lrep]: 6 + 6 layers", REF_L, "#f329f3", "-", "d"),
+RUNS = [("[E+Lrep]: 6 + 6 layers, mean of 2 seeds", REF_L_SEEDS, "#f329f3", "-", "d"),
         ("[L9-Fixed]: 9 + 9 layers, Depth-muP (branches and block rate x 0.82)",
          "timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k", "#0072b2", "-", "o")]
 CONTEXTS = [("32,768", "ts"), ("8,192", "ts_c8192"), ("1,024", "ts_c1024")]
@@ -20,7 +20,7 @@ TICKS = (10, 20, 40, 80, 130)
 
 def panel(ax, decode, metric):
     for label, run, hue, ls, mk in RUNS:
-        pts = [(k, v) for k, v in ours_points(run, decode, "all", metric) if k in TICKS]
+        pts = [(k, v) for k, v in pts_of(run, decode, "all", metric) if k in TICKS]
         if pts:
             ax.plot([k for k, _ in pts], [v for _, v in pts], color=hue, ls=ls, marker=mk, lw=2, ms=8, label=label)
     ax.set_xscale("log")

@@ -1,6 +1,6 @@
 # The Timestral backbone with latent losses: the hypotheses we tested
 
-At 80,000 steps, our 2 best L_align runs, [F] and [F+Lrep] (width 512, 46.0M parameters, one seed each), score 0.7653 / 0.5300 and 0.7661 / 0.5280 GM-MASE / GM-CRPS at the context 32,768. They are level with Timestral 32k with convolution (5.2M parameters, 0.7659 / 0.5283): the gaps are −0.0006 / +0.0017 and +0.0002 / −0.0003. Their GM-CRPS is worse than the 2 Timestral width-256 runs (6.9M and 12.7M parameters) at the 3 contexts (+0.0113 to +0.0224, beyond thr). Our L_align reference [E+Lrep] (11.5M parameters, the mean of 2 seeds ± half their gap) scores 0.7837 ± 0.0120 / 0.5423 ± 0.0086: +0.0178 / +0.0140 against Timestral 32k with convolution, within its seed gap, and worse in GM-CRPS than the 2 width-256 runs beyond the seed gap (+0.0275 and +0.0312).
+At 80,000 steps, our 2 best L_align runs, [F] and [F+Lrep] (width 512, 46.0M parameters, one seed each), score 0.7653 / 0.5300 and 0.7661 / 0.5280 GM-MASE / GM-CRPS at the context 32,768. Their gaps to Timestral 32k with convolution (5.2M parameters, 0.7659 / 0.5283) are −0.0006 / +0.0017 and +0.0002 / −0.0003, within thr. Their GM-CRPS is worse than the 2 Timestral width-256 runs (6.9M and 12.7M parameters) at the 3 contexts (+0.0113 to +0.0224, beyond thr). Our L_align reference [E+Lrep] (11.5M parameters, the mean of 2 seeds ± half their gap) scores 0.7837 ± 0.0120 / 0.5423 ± 0.0086. Its gap to Timestral 32k with convolution is +0.0178 / +0.0140, within its seed gap. Its GM-CRPS is worse than the 2 width-256 runs beyond the seed gap (+0.0275 and +0.0312).
 
 How to read:
 
@@ -8,7 +8,7 @@ How to read:
 - A stop is a save with a head and a score. 80k is the stop at step 80,000.
 - thr (0.0186 / 0.0105) and the seed gap (the highest minus the lowest score of the seeds of a reference) are the noise rules of stage 5.
 - A run diverges when its GM-MASE goes more than 0.0186 above its best earlier stop, from 50k on.
-- L_align is 2 − 2 × the cosine of the forecast latent f with the teacher latent of the next patch. L_rep applies InfoNCE to each latent h and its teacher latent. In this report, L_rep has weight 1 and no trivial positive: its positive cosine is the constant 1.
+- L_align is 2 − 2 × the cosine of the forecast latent f with the teacher latent of the next patch. L_rep applies InfoNCE to each latent h and its teacher latent. The L_align runs of stage 1 (windows 1,024 and 4,096) and the width-320 reference have L_rep 0.1. Each later run with L_rep has weight 1 and no trivial positive: its positive cosine is the constant 1.
 - The contrastive loss is one InfoNCE fraction at the temperature tau. Its 2 positives are the forecast positive (the positive of L_align) and the representation positive (the positive of L_rep).
 - SIGReg (from LeJEPA) makes the distribution of the patch embeddings e or of the latents h close to a Gaussian. r is the forecast residual.
 - The latent sphere scales h and f to the norm sqrt(width). The EMA ramp moves the teacher momentum from 0.99995 to 1 over the run.
@@ -64,7 +64,7 @@ Refuted at 80k: Timestral w256 6L scores 0.7526 / 0.5148 and 12L 0.7469 / 0.5111
 
 ![](plots/scores_base_model.png)
 
-[C], [C+Lrep], [E], [E+Lrep] and Timestral at width 256, at the 3 contexts.
+[C], [C+Lrep], [E], the [E+Lrep] mean of 2 seeds and Timestral at width 256, at the 3 contexts.
 
 ## 2. The loss: can the contrastive loss match L_align?
 
@@ -138,11 +138,11 @@ Refuted: the check passed (a slow recompute of the loss agrees to 4e-7). Horizon
 
 ### We expected the contrastive reference (weight 20, tau 2.5) to match L_align at window 32,768 with the sphere
 
-Mixed: a tie by the seed-gap rule. At 80k the contrastive reference (the mean of 3 seeds ± half their gap) scores 0.7908 ± 0.0218 / 0.5539 ± 0.0161, against 0.7773 / 0.5364 for [E] (+0.0135 / +0.0175: beyond thr, within the seed gap 0.0436 / 0.0323). With matched negatives and no representation positive it scores 0.7737 / 0.5344.
+Mixed: a tie by the seed-gap rule. At 80k the contrastive reference (the mean of 3 seeds ± half their gap) scores 0.7908 ± 0.0218 / 0.5539 ± 0.0161, against 0.7773 / 0.5364 for [E] (+0.0135 / +0.0175: the GM-CRPS gap is beyond thr, and both gaps are within the seed gap 0.0436 / 0.0323). With matched negatives and no representation positive it scores 0.7737 / 0.5344.
 
 ![](plots/scores_contrastive_sphere.png)
 
-The contrastive runs with the sphere against the L_align runs at window 32,768.
+The contrastive runs with the sphere (the reference is the mean of 3 seeds) against the L_align runs ([E+Lrep] is the mean of 2 seeds) at window 32,768.
 
 ### We expected the contrastive loss to match L_align at small sizes
 
@@ -154,7 +154,7 @@ The 3 + 3 models at the widths 64 and 128. Solid: L_align ([S64], [S64+Lrep], [S
 
 ### We expected the contrastive reference to keep its score with no representation positive
 
-Confirmed within the seed gap: 0.7714 / 0.5359 at 80k, against the reference 0.7908 ± 0.0218 / 0.5539 ± 0.0161, with a 1,024 GM-CRPS better than the mean (−0.0219, beyond the seed gap).
+Confirmed within the seed gap: 0.7714 / 0.5359 at 80k, against the reference 0.7908 ± 0.0218 / 0.5539 ± 0.0161, with a 1,024 GM-CRPS better than the mean (−0.0219, beyond the seed gap at that context, 0.0153).
 
 ## 3. The teacher: is the EMA teacher necessary, and can SIGReg replace it?
 
@@ -218,11 +218,11 @@ The user, 2026-12-25 14:26:20 UTC: «Ok so about sigreg alone, always a filaure,
 
 ### «Maybe we should try to add back the stop gradient on the pré sphere 3clean? Or you think that won't prevent mechanically the collapse?» (the user, 2026-12-26 01:42:26 UTC)
 
-Answered, with no run: a stop-gradient on h(t+1) stops L_align from pulling h(t+1) toward f(t). It does not block the easy code by construction: h(t+1) and the past patches come from the same encoder, and L_align trains that encoder through the past. In 3Clean, r also got its size from the length gap between h and f. A stop-gradient does not change that. A run of this kind should use 3Sphere.
+Answered, with no run: a stop-gradient on h(t+1) stops L_align from pulling h(t+1) toward f(t). It does not block the easy code by construction. The easy code is the end state of 3Clean: f(t) has the direction of h(t+1) (cosine 0.999), but the score is 1.7927 / 1.2181. h(t+1) and the past patches come from the same encoder, and L_align trains that encoder through the past. In 3Clean, r also got its size from the length gap between h and f. A stop-gradient does not change that. A run of this kind should use 3Sphere.
 
 ### A shape-only r (divide r by its own spread before the SIGReg, so that the error has to look Gaussian at any size): «would this aminé have stopped the bad run?» (the user, 2026-12-26 01:49:03 UTC)
 
-Answered, with no run: no, a shape-only SIGReg on r would not have stopped 3Clean. With no size, a very small Gaussian error passes the test, so L_align can make the error very small. A floor on the size blocks the easy code. Our SIGReg code on fake Gaussian batches of 64 gives 1.28 for a perfect batch, 2.95 at scale 2.4 and 8.98 at scale 12. A length jitter of sd 0.3 costs 1.43 and gives r 0.09. A jitter of sd 0.62 costs 3.96 and gives r 0.38. Thus the SIGReg weight was mostly too small to stop the length shortcut.
+Answered, with no run: no, a shape-only SIGReg on r would not have stopped 3Clean. With no size, a very small Gaussian error passes the test, so L_align can make the error very small. A lower limit on the size of r blocks the easy code. Our SIGReg code on fake Gaussian batches of 64 gives 1.28 for a perfect batch, 2.95 at scale 2.4 and 8.98 at scale 12. A length jitter (a random change of the length, with the same direction) of sd 0.3 gives a SIGReg value of 1.43 and an r of 0.09, against the target 0.73 of 3Clean. A jitter of sd 0.62 gives 3.96 and an r of 0.38. Thus the SIGReg weight was mostly too small to stop r from coming from the length gap alone.
 
 ## 4. The data: do covariates and synthetic rows help?
 
@@ -386,19 +386,19 @@ Confirmed: [S128] scores 0.8443 / 0.5784 at 80k, against 0.8909 / 0.6024 for [S6
 
 ### We expected width 512 with muP to beat [E] and [E+Lrep]
 
-Refuted at 80k: [F] 0.7653 / 0.5300 against [E] 0.7773 / 0.5364, and [F+Lrep] 0.7661 / 0.5280 against the [E+Lrep] mean 0.7837 / 0.5423, all within the noise. The scaling law predicted a GM-MASE of 0.741 to 0.754 at 46.0M parameters. L_rep at width 512 is within thr at the 3 contexts ([F+Lrep] minus [F]: +0.0008 / −0.0020 at 32,768). The user, 2026-12-23 01:37:38 UTC: «They was supposed to show me if  sphere/l rep is worth it.» The largest gain over the reference is the [F+Lrep] GM-MASE at the context 1,024: −0.0177 against the [E+Lrep] mean, beyond the seed gap at that context (0.0074). Both runs are worse than the 2 Timestral width-256 runs in GM-CRPS at the 3 contexts (stage 1).
+Refuted at 80k: [F] 0.7653 / 0.5300 against [E] 0.7773 / 0.5364, and [F+Lrep] 0.7661 / 0.5280 against the [E+Lrep] mean 0.7837 / 0.5423, all within the noise. The scaling law predicted a GM-MASE of 0.741 to 0.754 at 46.0M parameters. L_rep at width 512 is within thr at the 3 contexts ([F+Lrep] minus [F]: +0.0008 / −0.0020 at 32,768). The user, 2026-12-23 01:37:38 UTC: «They was supposed to show me if  sphere/l rep is worth it.» Against the [E+Lrep] mean, the [F+Lrep] GM-MASE is −0.0176 at 32,768, −0.0193 at 8,192 and −0.0177 at 1,024. Only the gain at 1,024 is beyond the seed gap of its context (0.0074, against 0.0239 at 32,768 and 0.0227 at 8,192). Both runs are worse than the 2 Timestral width-256 runs in GM-CRPS at the 3 contexts (stage 1).
 
 ![](plots/scores_scaling_F.png)
 
-[F] and [F+Lrep] (width 512, muP based on [E]) against [E] and [E+Lrep].
+[F] and [F+Lrep] (width 512, muP based on [E]) against [E] and the [E+Lrep] mean of 2 seeds.
 
 ### We expected 9 + 9 layers with Depth-muP to reach the prediction of the law at 18M parameters
 
-Refuted: [L9-Fixed] (17.0M) scores 0.7744 / 0.5353 at 130k, 2.0 % / 1.0 % above the joint law (0.7595 / 0.5299). The prediction was 0.760 to 0.765 GM-MASE. Against the [E+Lrep] mean at 80k it is −0.0093 / −0.0070, within the seed gap. Its GM-CRPS is flat from 20k to 80k (0.5428 to 0.5442) and falls at 130k. Its muP base is the shape of [E] and [E+Lrep] (width 256, 6 layers).
+Refuted: [L9-Fixed] (17.0M) scores 0.7744 / 0.5353 at 130k, 2.0 % / 1.0 % above the joint law (0.7595 / 0.5299). The prediction was 0.760 to 0.765 GM-MASE. At 130k, against the [E+Lrep] mean at 80k, it is −0.0093 / −0.0070, within the seed gap. Its GM-CRPS is flat from 20k to 80k (0.5428 to 0.5442) and falls at 130k. Its muP base is the shape of [E] and [E+Lrep] (width 256, 6 layers).
 
 ![](plots/l9fixed_scores.png)
 
-[L9-Fixed] against [E+Lrep] at the 3 contexts.
+[L9-Fixed] against the [E+Lrep] mean of 2 seeds at the 3 contexts. The [L9-Fixed] 130k stop compares with the [E+Lrep] mean at 80k.
 
 ### We expected CompleteP to beat Depth-muP at 9 + 9 layers
 
@@ -414,11 +414,11 @@ Mixed: better at 10k (−0.0293 / −0.0130, medium and long terms), equal at 80
 
 ### We expected [S64], pushed with muP to width 128 (1.45M parameters), to beat [S128]
 
-Refuted: worse at 80k at all 3 contexts (+0.0194 / +0.0132 at 32,768, beyond thr), with a worse short term at each stop (+0.024 to +0.031 GM-MASE). Its best stop is 40k (0.8617 / 0.5888). On the size plot, its best stops are 3.6 % (GM-MASE) and 6.2 % (GM-CRPS) above the fitted line at 1.45M, against 1.6 % and 4.3 % for [S128]. [S64] was below the line, and the push did not keep it there. The long term is better than [S128] from 10k to 40k (−0.026 to −0.038), and the medium term at 20k and 40k (−0.039 and −0.038).
+Refuted: worse at 80k at all 3 contexts (+0.0194 / +0.0132 at 32,768, beyond thr), with a worse short term at each stop (+0.024 to +0.031 GM-MASE). Its best stop is 40k (0.8617 / 0.5888). On the size plot, [S64] is on the fitted line (+0.03 % GM-MASE, 0.00 % GM-CRPS). The best stops of [S64-muP-1.45M] are 3.6 % and 6.2 % above the line at 1.45M, against 1.6 % and 4.3 % for [S128]. The long-term GM-MASE of [S64-muP-1.45M] is better than [S128] from 10k to 40k (−0.026 to −0.038), and its medium-term GM-MASE at 20k and 40k (−0.039 and −0.038).
 
 ![](plots/size_loglog_mup.png)
 
-Score against model size, with each stop of [S64-muP-1.45M], [S128], [E+Lrep] and [L9-Fixed] ringed. The first 9 + 9 run is not in the points or in the fitted laws.
+Score against model size, with each stop of [S64-muP-1.45M], [S128], [E+Lrep] and [L9-Fixed] ringed.
 
 ### We expected one law to fit score against size and score against compute
 
@@ -449,9 +449,9 @@ Each quote is the user, verbatim, with the UTC time.
 
 «Keep also somewher ein some notes that I suspect for best scaling, we should take the small L_Align model that did way better than expected on our scaling law, and start from a muPDepth or COmpleteP from this one, then scale back to our usual size and confirm it's better, then scale higher to unseen size.» (2026-12-22 12:11:47) Open: [S64-muP-1.45M] was the first step, and it failed (stage 9).
 
-The paper model (`--arch ours`) keeps PAPER_RULE: the muP width rules plus each branch × base layers / layers. It may equal CompleteP except the eps (not checked). «Is it relevant for the V2 of the paper?» (2026-12-24 22:54:31) No answer.
+The paper model (`--arch ours`) keeps its own muP rule: the muP width rules plus each branch × base layers / layers. It may equal CompleteP except the AdamW epsilon of the blocks (not checked). «Is it relevant for the V2 of the paper?» (2026-12-24 22:54:31) No answer.
 
-Untested remarks of the log-log session, 2026-12-21: «Do you think you could try to use the single same formula for fiting score against compute and score against model size? Because ti should me the same underlying law I believe. [...]» (11:56:38, on the link of the optima of GM-MASE and GM-CRPS), and «score vs copue is very interesting. It seams contrastive focus on CPRS space whereas L-Align focus on MASE space.» (15:58:19)
+Untested remarks of the log-log session, 2026-12-21: «However I don't know how to link GM mase and CRPS> I'm sure they are somehow weakly linked. (not the run, but the optimums)» (11:56:38), and «score vs copue is very interesting. It seams contrastive focus on CPRS space whereas L-Align focus on MASE space.» (15:58:19)
 
 «It seams like the negative are too strong and destabilize the convergence of the latent. :'(» (2026-12-12 20:00:23) Open: no test.
 
@@ -469,9 +469,9 @@ The default forecast block stays at 1/8 of the window: only a run with `--foreca
 
 «Has the latent rollout been tested in the last version with timestrsl, since query token cn already query quite far?» and «And did we tried smart combination like uerying vs lqtent rollit qnd looking at both together.» (2026-12-22 21:11:58 and 21:13:14) No answer.
 
-The next cf#528 run (a stronger pull on r: RSphere lambda 1/41, all else equal) waits for the user.
+The next cf#528 run (3Sphere with a larger weight on the r term, all else equal) waits for the user.
 
-The cf#528 follow-ups wait for the user: the contrastive loss with no EMA teacher, and the floor test of the head (one head and one score on a 0k save).
+The cf#528 follow-ups wait for the user: the contrastive loss with no EMA teacher, and one head and one score on the save at step 0.
 
 «Could you replace range by some sort of confidence interval, like maybe 80%? Cause we have a very bad seed...» (2026-12-24 18:11:06) The dots figures of stage 8 give the certainty that a run is worse, from 100,000 draws. The curves figures of the ablation report still show the range of the seeds.
 
@@ -504,7 +504,6 @@ The 70 vast.ai instances cost 1,515.99 USD: GPU 1,154.32, disk 109.82, download 
 - Every `--arch timestral` run before 2026-12-21 had no latent sphere: the preset disabled it.
 - 7 runs of 2026-12-11 to 12-16 had a constant EMA momentum with no decision of the user. The measured effect at width 192 is within thr at 80k.
 - The first window-32,768 runs trained forecast blocks of up to 4,096 values, against 1,024 for Timestral.
-- The first 9 + 9 run used a CompleteP branch scale in place of Depth-muP. [L9-Fixed] replaced it.
 - With the missing-value rules, the late query tokens made an Adam state reach 7.8e17. They are off by default since the fix.
 - Scores before 2026-12-16 used our decode, which understates the models by 0.008 to 0.022 GM-MASE.
 - The first cf#528 run put SIGReg along the time axis, but LeJEPA applies it over the batch. The cf#528 run with SIGReg on r compared h off the sphere with f on the sphere.

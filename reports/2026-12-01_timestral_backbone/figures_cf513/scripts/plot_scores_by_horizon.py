@@ -1,5 +1,7 @@
 """cf#513: GM-MASE and GM-CRPS by training step, at the contexts 32,768, 8,192 and 1,024, for each horizon term (all,
-short, medium, long), one figure for each metric. Our runs and the Timestral baselines. A run with no score yet keeps its legend entry. Run it again to
+short, medium, long), one figure for each metric. Our runs and the Timestral baselines. The curves of [E+Lrep] and of
+the contrastive reference are the means of their seeds (2 and 3 seeds), at the stops that every seed holds.
+A run with no score yet keeps its legend entry. Run it again to
 update: python3 plot_scores_by_horizon.py
 The script reads files outside the repository:
 - the branch origin/feature/contrastive-forecasting-513-sigrege01 of the clone /home/jupyter/contrastive-forecasting,
@@ -28,6 +30,9 @@ CONTEXTS = ((32768, "ts"), (8192, "ts_c8192"), (1024, "ts_c1024"))   # (context,
 REF_L = "timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"   # [E+Lrep]
 REF_C = "timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"    # contrastive + sphere
 C1_RUN = "timestral_w32768_d256h8_tau25_cw20_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"
+# The seeds of the 2 references. A tuple of runs in place of a run name draws the mean of the seeds.
+REF_L_SEEDS = (REF_L, REF_L + "_ab00_seed2")
+REF_C_SEEDS = (REF_C, REF_C + "_abC0_seed2", REF_C + "_abC0_seed3")
 
 # (code name, label, run, hue, line, marker). Ours: the scores.csv of the report on the branch.
 OURS = [
@@ -39,8 +44,8 @@ OURS = [
      "timestral_w32768_d192h8_l8_align_cov_rep1c_p16_scratch_emaramp_b64_fb64_d2z80k", "#ccb501", "-", "p"),
     ("[E]", "ours · [C] + latent sphere (h and f on the sphere, e and the query tokens free)",
      "timestral_w32768_d256h8_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k", "#5d089b", "-", "h"),
-    ("[E+Lrep]", "ours · [E] + L_rep 1, no trivial positive",
-     "timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k", "#f329f3", "-", "d"),
+    ("[E+Lrep]", "ours · [E] + L_rep 1, no trivial positive · mean of 2 seeds",
+     REF_L_SEEDS, "#f329f3", "-", "d"),
     ("[F]", "ours · [E] at width 512 (8 heads of 64), muP based on [E]",
      "timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k", "#5d089b", "--", "^"),
     ("[F+Lrep]", "ours · [E+Lrep] at width 512 (8 heads of 64), muP based on [E]",
@@ -119,6 +124,20 @@ def ours_points(run, decode, term, metric):
     return sorted(rows.items())
 
 
+def mean_points(runs, decode, term, metric):
+    """[(step k, mean of the seed runs)] at each stop that every seed holds."""
+    per = [dict(ours_points(r, decode, term, metric)) for r in runs]
+    stops = sorted(set.intersection(*(set(p) for p in per)))
+    return [(k, sum(p[k] for p in per) / len(per)) for k in stops]
+
+
+def pts_of(run, decode, term, metric):
+    """The points of one run name, or the seed mean of a tuple of runs."""
+    if isinstance(run, tuple):
+        return mean_points(run, decode, term, metric)
+    return ours_points(run, decode, term, metric)
+
+
 def timestral_points(name, context, term, metric):
     pts = []
     for k in range(10, 81, 10):
@@ -134,7 +153,7 @@ def series():
     """(code, label, hue, line, marker, points[(context, term, metric)])."""
     out = []
     for code, label, run, hue, line, marker in OURS:
-        pts = {(c, t, m): ours_points(run, d, t, m) for c, d in CONTEXTS for t in TERMS for m in ("mase", "crps")}
+        pts = {(c, t, m): pts_of(run, d, t, m) for c, d in CONTEXTS for t in TERMS for m in ("mase", "crps")}
         out.append((code, label, hue, line, marker, pts))
     for code, label, name, hue, line, marker in TIMESTRAL:
         pts = {(c, t, m): timestral_points(name, c, t, m) for c, _ in CONTEXTS for t in TERMS for m in ("mase", "crps")}
@@ -223,8 +242,8 @@ def draw_small(runs):
 # The contrastive loss with the sphere, on the backbone of [E]: the reference and 2 of its ablations
 # (code, label, run, hue, line, marker).
 CONTRASTIVE = [
-    ("contrastive reference", "ours · [E] with the contrastive loss, with the representation positive",
-     "timestral_w32768_d256h8_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k", "#0072b2", "-", "^"),
+    ("contrastive reference", "ours · [E] with the contrastive loss, with the representation positive · mean of 3 seeds",
+     REF_C_SEEDS, "#0072b2", "-", "^"),
     ("matched negatives, no representation positive", "ours · the contrastive reference with matched negatives and no representation positive",
      "timestral_w32768_d256h8_tau25_cw20_matched_norep_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k", "#e69f00", "-",
      "v"),
@@ -237,7 +256,7 @@ BASES = ("[C]", "[C+Lrep]", "[E]", "[E+Lrep]")
 def draw_contrastive(runs):
     """The contrastive reference and 2 of its ablations against the 4 runs with L_align: [C], [C+Lrep], [E], [E+Lrep]."""
     extra = [(code, label, hue, line, marker,
-              {(c, "all", m): ours_points(run, d, "all", m) for c, d in CONTEXTS for m in ("mase", "crps")})
+              {(c, "all", m): pts_of(run, d, "all", m) for c, d in CONTEXTS for m in ("mase", "crps")})
              for code, label, run, hue, line, marker in CONTRASTIVE]
     draw_all_horizons([r for r in runs if r[0] in BASES] + extra, "scores_contrastive_sphere.png",
                       "the contrastive reference and 2 of its ablations (the contrastive loss, with the sphere) "

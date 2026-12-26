@@ -6945,7 +6945,7 @@
    "width 192, 8 heads of 24, 6 + 6 layers: 6,495,819 at patch 16, 6,526,539 at patch 32",
    "width 192, 8 + 8 layers: 8,601,099 at patch 16 ([Red], [R32]), 8,631,819 at patch 32 ([Light blue])",
    "width 256, 8 heads of 32, 6 + 6 layers: 11,531,339 at patch 16 ([C], [E], [E+Lrep]), 11,572,299 at patch 32 ([B], [D])",
-   "width 256, 9 + 9 layers: 16,980,299 ([L9-Fixed] and the first 9 + 9 run)",
+   "width 256, 9 + 9 layers: 16,980,299 ([L9-Fixed])",
    "width 512, 8 heads of 64, 6 + 6 layers: 45,987,915 ([F], [F+Lrep])",
    "width 64, 4 heads of 16, 3 + 3 layers: 369,611 ([S64], [S64+Lrep], [SC64], the cf#528 runs)",
    "width 128, 3 + 3 layers: 1,450,315 ([S128] with 8 heads of 16; [S64-muP-1.45M] and [SC128b] with 4 heads of 32)",
@@ -6963,7 +6963,7 @@
    "sign flip: our step flips the sign of each row at random"
   ],
   "schedules": [
-   "training rate: a 10,000-step warmup to 1e-3, then constant (166k runs) or a linear decay to 0 (D2Z, 80,000 steps for most runs, 130,000 for the 2 runs with 9 + 9 layers)",
+   "training rate: a 10,000-step warmup to 1e-3, then constant (166k runs) or a linear decay to 0 (D2Z, 80,000 steps for most runs, 130,000 for [L9-Fixed])",
    "AdamW (0.9, 0.98), weight decay 0.1, batch 256 (64 at window 32,768)",
    "the EMA teacher ramp follows --steps: the momentum goes linearly from 0.99995 to 1.0 over the run (train.py:803-812). A longer run stretches the ramp. --ema-schedule constant keeps 0.99995. --ema-tau 0 means no teacher",
    "the latent sphere: radius sqrt(width) (model.py:489-494), on h and f only, on by default for --arch timestral since f2c21236 (2026-12-21). No flag sets the radius, muP does not scale it, depth does not change it",
@@ -6973,11 +6973,10 @@
    "before 2026-12-22 no run used muP. --arch timestral sets mup false",
    "--mup true (756450d0): the muP width rules (hidden and output lr x 1/m, weight decay x m, attention scale sqrt(base head size)/head size) plus Depth-muP (each residual branch and the rate of its matrices x sqrt(base layers / L)). It excludes --completep",
    "--completep (280e8875): branches x base layers / L, AdamW eps 1/(m_N m_L) in the blocks, no output multiplier",
-   "the old --mup of the first 9 + 9 run (df669ea0): the width rules plus each branch x base / L with no depth factor on the rate. It equals --completep except the block eps (1e-8 against 1e-8/1.5)",
-   "bases: [F], [F+Lrep], [L9-Fixed] and the first 9 + 9 run use the shape of [E] and [E+Lrep] (width 256, 6 layers), init factors 1/1. [S64-muP-1.45M] uses [S64] (width 64, 3 layers), init factors 1/1",
+   "bases: [F], [F+Lrep] and [L9-Fixed] use the shape of [E] and [E+Lrep] (width 256, 6 layers), init factors 1/1. [S64-muP-1.45M] uses [S64] (width 64, 3 layers), init factors 1/1",
    "flag defaults: --mup-base-width 64, --mup-base-layers 3, --mup-init-input 0.3, --mup-init-output 0.0",
    "the paper model (--arch ours) keeps PAPER_RULE: the muP width rules plus each branch x base layers / layers. It may equal CompleteP except the eps (not checked). experiments.tex lines 18 to 21 state branch x 0.5",
-   "the mup_depth of rnd is also the CompleteP rule (rnd docs/model_spec_flags.md line 401)"
+   "the mup_depth of rnd is also the CompleteP rule (rnd docs/model_spec_flags.md line 431 at rnd 8710473f)"
   ],
   "references_80k": {
    "dark_green_mean_100k": "0.9431/0.6613",
@@ -7039,7 +7038,7 @@
   "C14. The forecast-block rule: at window 32,768 the 1/8 rule gives blocks of up to 4,096 values against 1,024 for Timestral. [Run 1], [Violet], [A], [B] and phase 2 carry the tag '(incorrect 4k forecast blocks)'. Fix: --forecast-block 64 or 32. The default rule (1/8 of the window) is unchanged",
   "C15. The sphere was off in every --arch timestral run from b343f20d (2026-12-03) to f2c21236 (2026-12-21). Blue, orange and [S64] restarted with the sphere. [E] and [E+Lrep] are the sphere versions of [C] and [C+Lrep]",
   "C16. The GRU patch embedding read the values with no missing-value flags. Fix 2a0dcda6. Open risk: 3f352926 breaks the strict load of old GRU saves",
-  "C17. The first 9 + 9 run ([L9]) used the CompleteP branch scale in place of Depth-muP, and [L9-Fixed] replaced it. Fix: 756450d0 (Depth-muP), 280e8875 (CompleteP). [L9] left the ablation report, and it is out of the reports on the order of the user (2026-12-24 21:59:04 UTC)",
+  "C17. The first 9 + 9 run ([L9]) used the CompleteP branch scale in place of Depth-muP, and [L9-Fixed] replaced it. Its old --mup (df669ea0) was the width rules plus each branch x base / L with no depth factor on the rate. It equals --completep except the block eps (1e-8 against 1e-8/1.5). Fix: 756450d0 (Depth-muP), 280e8875 (CompleteP). [L9] left the ablation report, and it is out of the reports on the order of the user (2026-12-24 21:59:04 UTC)",
   "C18. The user did not know that [F+Lrep] had muP. [F] and [F+Lrep] are at the base depth, so the depth rule did not touch them, and 756450d0 keeps them bit for bit",
   "C19. Partial score files: a copy of 93 rows gave 0.8225/0.5540 against the final 0.8132/0.5550. Rule: numbers on elisa are final only after the STOP COMPLETE event",
   "C20. The puller deleted final optimizer files from S3, twice. s3_box_copy.py now keeps them",
@@ -7052,7 +7051,7 @@
   "C27. lalign1.png and r_angle.png read the wrong files for the sphere panels. Fixed 2026-12-26 20:16 UTC: both read c_measure/sphere/residual_variance.csv",
   "C28. The noise thresholds had 2 definitions. The [E+Lrep] seed gap at 80k is 0.0239/0.0173, not 0.0186/0.0105",
   "C29. figures_cf513/README.md was out of date. Updated 2026-12-26",
-  "C30. Record defects: the 10k stop note of the first 9 + 9 run names the wrong code, 4 commit subjects of contrastive seed 3 end with an empty run name",
+  "C30. Record defects: 4 commit subjects of contrastive seed 3 end with an empty run name",
   "C31. The 50-word report rule was missed for a day. The report moved to the 50-word form with details.json (661bcf6e)",
   "C32. The suspected l_floor bug was no bug: over 376,609 steps of 3 runs, l_joint is never below l_floor (smallest margin 0.063)",
   "C33. Large CRPS values of single configurations (car_parts/M/short: 1,023 in phase 2). The torch.sinh candidate was never tested",
@@ -7290,12 +7289,6 @@
     "timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k",
     "45,987,915",
     "[E+Lrep] at width 512, muP based on [E]"
-   ],
-   [
-    "the first 9 + 9 run",
-    "timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k",
-    "16,980,299",
-    "9 + 9, the old muP depth rule (a CompleteP branch scale), 130k. Out of the reports (the user, 2026-12-24 21:59:04 UTC)"
    ],
    [
     "[L9-Fixed]",
