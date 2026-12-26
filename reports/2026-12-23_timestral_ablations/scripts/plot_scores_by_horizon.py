@@ -1,6 +1,8 @@
 """cf#513: GM-MASE and GM-CRPS by training step, at the contexts 32,768, 8,192 and 1,024, for each horizon term (all,
 short, medium, long), one figure for each metric. Our runs and the Timestral baselines. A run with no score yet keeps its legend entry. Run it again to
-update: python3 plot_scores_by_horizon.py"""
+update: python3 plot_scores_by_horizon.py
+The script reads files outside the repository: the branch in /home/jupyter/contrastive-forecasting, and the score
+files that the box runners copy to elisa."""
 import csv
 import io
 import subprocess
@@ -48,6 +50,11 @@ OURS = [
      "timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k", "#e66101", "--", "^"),
     ("[S128]", "ours · as [E] at 3 + 3 layers · width 128 · 8 heads of 16",
      "timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k", "#e66101", "-", "D"),
+    ("[S64+Lrep]", "ours · [S64] + L_rep 1, no trivial positive",
+     "timestral_w32768_d64h4_l3_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k", "#f329f3", "-", "d"),
+    ("[S64-muP-1.45M]", "ours · [S64] at width 128 (4 heads of 32), muP based on [S64]",
+     "timestral_w32768_d128h4_l3_align_cov_rep0_sphere_mups64_p16_scratch_emaramp_b64_fb64_d2z80k", "#009e73", "--",
+     "^"),
 ]
 # Timestral: the summary.csv of each score folder <name>-step<k>[-ctx<context>]
 TIMESTRAL = [
@@ -204,9 +211,10 @@ def draw_scaling(runs):
 
 def draw_small(runs):
     """The small models at 3 + 3 layers: L_align (solid) against the contrastive loss (dashed), same hue per width."""
-    draw_all_horizons([r for r in runs if r[0] in ("[S64]", "[SC64]", "[S128]", "[SC128b]")], "scores_small_models.png",
-                      "small models (3 + 3 layers): L_align [S64], [S128] (solid) against the contrastive loss "
-                      "[SC64], [SC128b] (dashed)")
+    draw_all_horizons([r for r in runs if r[0] in ("[S64]", "[S64+Lrep]", "[S64-muP-1.45M]", "[SC64]", "[S128]",
+                                                   "[SC128b]")], "scores_small_models.png",
+                      "small models (3 + 3 layers): L_align [S64], [S64+Lrep], [S128] (solid) against the "
+                      "contrastive loss [SC64], [SC128b] (dashed) and the muP push [S64-muP-1.45M] (dashed)")
 
 
 # The contrastive loss with the sphere, on the backbone of [E]: the reference and 2 of its ablations
@@ -263,9 +271,12 @@ def draw_all_horizons(runs, name, title):
     handles = [Line2D([], [], color=h, ls=l, marker=mk, lw=2.4, ms=9, mew=1.6,
                       mfc="white" if c.startswith("Timestral") else h) for c, _, h, l, mk, _ in runs]
     labels = [f"{code} {label} — {status(pts)}" for code, label, _, _, _, pts in runs]
-    fig.legend(handles, labels, loc="lower center", ncol=2, frameon=False, fontsize=9.5)
+    # One column when a label is too wide for two columns, so that no label is cut.
+    ncol = 1 if max(len(t) for t in labels) > 95 else 2
+    rows = -(-len(labels) // ncol)
+    fig.legend(handles, labels, loc="lower center", ncol=ncol, frameon=False, fontsize=9.5)
     fig.suptitle(title, fontsize=12)
-    fig.tight_layout(rect=(0, 0.12, 1, 0.96))
+    fig.tight_layout(rect=(0, 0.035 + 0.026 * rows, 1, 0.96))
     out = OUT.with_name(name)
     fig.savefig(out, dpi=90)
     print(out)

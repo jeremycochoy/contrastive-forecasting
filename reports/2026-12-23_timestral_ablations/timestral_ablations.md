@@ -119,8 +119,11 @@ Each cell: GM-MASE / GM-CRPS at the context 32,768.
 | [E+Lrep] seed 2 `timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab00_seed2` | [E+Lrep] with seed 2 | f2c21236 | 80,000 | 0.8597 / 0.5797 | 0.8142 / 0.5530 | 0.8037 / 0.5617 | not planned | 0.7956 / 0.5509 |
 | [F] `timestral_w32768_d512h8_align_cov_rep0_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k` | [E] at width 512 (8 attention heads of 64), muP based on [E] | 1bf9dba2 | 80,000 | 0.8482 / 0.5755 | 0.7965 / 0.5403 | 0.7787 / 0.5370 | not planned | 0.7653 / 0.5300 |
 | [F+Lrep] `timestral_w32768_d512h8_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z80k` | [E+Lrep] at width 512 (8 attention heads of 64), muP based on [E] | 1bf9dba2 | 80,000 | 0.8319 / 0.5676 | 0.7960 / 0.5414 | 0.7810 / 0.5373 | not planned | 0.7661 / 0.5280 |
+| [L9-Fixed] `timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k` | [E+Lrep] at 9 + 9 layers, Depth-muP based on [E+Lrep], D2Z 130k. At 130k: 0.7744 / 0.5353 | 756450d0 | 130,000 | 0.8370 / 0.5746 | 0.7976 / 0.5428 | 0.7863 / 0.5429 | not planned | 0.7738 / 0.5442 |
 | [S64] `timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k` | [E] at 3 + 3 layers, width 64, 4 attention heads of 16 | f2c21236 | 80,000 | 1.0282 / 0.7015 | 0.9436 / 0.6499 | 0.8899 / 0.6049 | 0.8981 / 0.6054 | 0.8909 / 0.6024 |
 | [S128] `timestral_w32768_d128h8_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k` | [E] at 3 + 3 layers, width 128, 8 attention heads of 16 | f2c21236 | 80,000 | 0.9332 / 0.6352 | 0.8752 / 0.5851 | 0.8615 / 0.5809 | 0.8545 / 0.5802 | 0.8443 / 0.5784 |
+| [S64+Lrep] `timestral_w32768_d64h4_l3_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k` | [S64] + L_rep (weight 1, no trivial positive) | 4f5f4dc7 | 80,000 | 0.9989 / 0.6885 | 0.9344 / 0.6386 | 0.9042 / 0.6126 | not planned | 0.8896 / 0.6052 |
+| [S64-muP-1.45M] `timestral_w32768_d128h4_l3_align_cov_rep0_sphere_mups64_p16_scratch_emaramp_b64_fb64_d2z80k` | [S64] at width 128 (4 attention heads of 32), muP based on [S64] | 4f5f4dc7 | 80,000 | 0.9441 / 0.6381 | 0.8776 / 0.6001 | 0.8617 / 0.5888 | not planned | 0.8637 / 0.5916 |
 | [SC64] `timestral_w32768_d64h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k` | the contrastive loss with the sphere at 3 + 3 layers, width 64, 4 attention heads of 16 | f2c21236 | 80,000 | 1.0153 / 0.7022 | 1.0157 / 0.6919 | 0.9502 / 0.6468 | 0.9307 / 0.6327 | 0.9269 / 0.6316 |
 | [SC128b] `timestral_w32768_d128h4_l3_tau25_cw20_cov_sphere_p16_scratch_emaramp_b64_fb64_d2z80k` | the contrastive loss with the sphere at 3 + 3 layers, width 128, 4 attention heads of 32 | f2c21236 | 80,000 | 0.9644 / 0.6579 | 0.9366 / 0.6426 | 0.9101 / 0.6163 | 0.9036 / 0.6150 | 0.8941 / 0.6072 |
 | No forked ARMA series `timestral_w32768_d256h8_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_ab01_noarma` | [E+Lrep] with no forked ARMA series | f2c21236 | 80,000 | 0.8333 / 0.5674 | 0.8156 / 0.5517 | 0.7857 / 0.5398 | not planned | 0.7768 / 0.5394 |
@@ -165,7 +168,7 @@ The seeds of each reference at each stop ([E+Lrep]: seeds 1 and 2, the contrasti
 
 ![](plots/scores_small_models.png)
 
-The small models at 3 + 3 layers: L_align and the contrastive loss at the widths 64 and 128.
+The small models at 3 + 3 layers: L_align and the contrastive loss at the widths 64 and 128, with [S64+Lrep] and [S64-muP-1.45M].
 
 ![](plots/heads_appendix.png)
 
