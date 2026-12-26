@@ -1,7 +1,8 @@
 """cf#513: the 2 small runs of 2026-12-25 against [S64], by horizon term (all, short, medium, long), GM-MASE (top) and
 GM-CRPS (bottom), context 32,768, head stops 10k, 20k, 40k and 80k, log scale on x. A run with no score yet is left out.
-The number left of a [S64+Lrep] point: [S64+Lrep] minus [S64]. The number right of a [S64-muP-1.45M] point: it minus
-[S128]. The script reads score files outside the repository (the box copies on elisa).
+The number left of a [S64+Lrep] point: [S64+Lrep] minus [S64]. The number right of a [S64-muP-1.45M] point:
+[S64-muP-1.45M] minus [S128]. Through plot_scores_by_horizon.py, the script reads the files outside the repository
+that the docstring of that script lists.
     python3 plot_small_runs.py
 """
 from pathlib import Path

@@ -1,6 +1,7 @@
 """The score-against-size figure of the scaling-law report (PR #524, plot_timestral_size.py), with each stop of the
-2 muP runs and of their references ringed and named. The script reads files outside the repository: the scripts and
-data of /home/jupyter/cf_runs/timestral_curves.
+2 muP runs and of their references ringed and named. [L9] is left out of the points and of the fitted laws. The
+script reads files outside the repository: the scripts and data of /home/jupyter/cf_runs/timestral_curves. It writes
+the figure into the plots folder next to its own folder.
     python3 plot_size_loglog_mup.py
 """
 import sys
@@ -14,8 +15,9 @@ LOGLOG_SCRIPTS = Path("/home/jupyter/cf_runs/timestral_curves/scripts")
 sys.path.insert(0, str(LOGLOG_SCRIPTS))
 import plot_timestral_size as size_plot  # noqa: E402
 
-OUT = Path("/home/jupyter/cf_runs/cf-513/orchestrator/plots/size_loglog_mup.png")
+OUT = Path(__file__).resolve().parent.parent / "plots" / "size_loglog_mup.png"
 W = "timestral_w32768_"
+LEFT_OUT = W + "d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k"
 RINGED = [  # (name, run, hue, side of the name, legend text)
     ("[S64-muP-1.45M]", W + "d128h4_l3_align_cov_rep0_sphere_mups64_p16_scratch_emaramp_b64_fb64_d2z80k", "#008856",
      "left", "[S64-muP-1.45M]: [S64] at width 128, 4 heads of 32, muP based on [S64] (1.45M)"),
@@ -28,6 +30,10 @@ RINGED = [  # (name, run, hue, side of the name, legend text)
 ]
 INK = "#191919"
 captured = {}
+
+
+def runs_without_left_out():
+    return [run for run in original_runs() if run["name"] != LEFT_OUT]
 
 
 def capture_positions(runs):
@@ -58,8 +64,10 @@ def style_and_ring(axis, x_values, sizes):
                   title="Ringed: each stop of the run; the number is its lowest score", title_fontsize=9)
 
 
+original_runs = size_plot.scored_runs
 original_positions = size_plot.sideways_positions
 original_style = size_plot.style_size_axis
+size_plot.scored_runs = runs_without_left_out
 size_plot.sideways_positions = capture_positions
 size_plot.style_size_axis = style_and_ring
 size_plot.OUT = OUT

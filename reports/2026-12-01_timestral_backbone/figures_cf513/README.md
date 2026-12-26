@@ -12,9 +12,10 @@ the context of its label (`ts` for 32,768, `ts_c8192`, `ts_c1024`).
 | `curves_ablation_{lalign,contrastive}_{mase,crps}.png` | `plot_ablation_curves.py` | Each ablation run against the steps, with the reference seeds and their range. |
 | `seed_pairs.png` | `plot_seed_pairs.py` | The seeds of each reference at each stop, with the seed gap at each stop. |
 | `scores_scaling_F.png` | `plot_scores_by_horizon.py` | [F] and [F+Lrep] (width 512, muP based on [E]) against [E] and [E+Lrep]. The 9 + 9 runs are not in it: see `l9fixed_scores.png` in `../plots/`. |
-| `scores_small_models.png` | `plot_scores_by_horizon.py` | The small models (3 + 3 layers): L_align against the contrastive loss at the widths 64 and 128, with [S64+Lrep] and [S64-muP-1.45M] (added 2026-12-26). |
+| `scores_small_models.png` | `plot_scores_by_horizon.py` | The small models (3 + 3 layers): L_align against the contrastive loss at the widths 64 and 128, with [S64+Lrep] and [S64-muP-1.45M] (added 2026-12-26, solid from the round-2 report). |
 | `heads_appendix.png` | `plot_heads_appendix.py` | 3 forecast heads on one frozen backbone ([E+Lrep] at 80k), by term. |
 
 Run a script from its folder on elisa, for example `python3 plot_ablation_dots.py`. A script writes its figures in
-its own folder. The plots of this folder are those of 2026-12-26. The reports `reports/2026-12-23_timestral_ablations/`
-and `reports/2026-12-01_timestral_backbone/` use the same scripts and figures.
+its own folder. 10 plots of this folder are of 2026-12-24. `scores_scaling_F.png` and `scores_small_models.png` are
+of 2026-12-26. The reports `reports/2026-12-23_timestral_ablations/` and `reports/2026-12-01_timestral_backbone/`
+use the same scripts, and the shared figures are byte-equal across the 3 folders (checked 2026-12-26).

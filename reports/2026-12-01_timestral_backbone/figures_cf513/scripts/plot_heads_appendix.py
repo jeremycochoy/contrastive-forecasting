@@ -1,5 +1,6 @@
 """cf#513: the forecast heads of the paper appendix on one frozen backbone ([E+Lrep] at 80k): GM-MASE and GM-CRPS by
-term (short, medium, long) and over all terms, at the context 32,768. Run it again to update:
+term (short, medium, long) and over all terms, at the context 32,768. The script reads files outside the repository:
+the score files in /home/jupyter/cf_runs/cf-513/<run>/results_box/. Run it again to update:
     python3 plot_heads_appendix.py
 """
 from pathlib import Path

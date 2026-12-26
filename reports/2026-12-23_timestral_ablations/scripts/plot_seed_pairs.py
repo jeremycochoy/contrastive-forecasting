@@ -1,6 +1,8 @@
 """cf#513: the seeds of each reference at each head stop (the same recipe, another --seed): [E+Lrep] (seeds 1 and 2)
 and the contrastive reference (the contrastive loss with the sphere, seeds 1, 2 and 3). GM-MASE and GM-CRPS at the
 context 32,768, all horizons, with the seed gap (the highest score minus the lowest score) at each stop.
+Through plot_scores_by_horizon.py, the script reads the files outside the repository that the docstring of that
+script lists.
     python3 plot_seed_pairs.py
 """
 from pathlib import Path

@@ -1,7 +1,7 @@
-"""cf#513: [L9-Fixed] (9 + 9 layers, Depth-muP) against [L9] (9 + 9 layers, the CompleteP residual scale) and
-[E+Lrep] (6 + 6 layers): GM-MASE (top) and GM-CRPS (bottom) by stop at the contexts 32,768, 8,192 and 1,024, log
-scale on x. Through plot_scores_by_horizon, the script reads files outside the repository (the branch clone and the
-box copies on elisa).
+"""cf#513: [L9-Fixed] (9 + 9 layers, Depth-muP) against [E+Lrep] (6 + 6 layers): GM-MASE (top) and GM-CRPS (bottom)
+by stop at the contexts 32,768, 8,192 and 1,024, log scale on x.
+Through plot_scores_by_horizon.py, the script reads the files outside the repository that the docstring of that
+script lists.
     python3 plot_l9fixed_scores.py
 """
 from pathlib import Path
@@ -12,8 +12,6 @@ from matplotlib.ticker import NullLocator
 from plot_scores_by_horizon import REF_L, ours_points
 
 RUNS = [("[E+Lrep]: 6 + 6 layers", REF_L, "#f329f3", "-", "d"),
-        ("[L9]: 9 + 9 layers, CompleteP residual scale (branches x 6/9)",
-         "timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_p16_scratch_emaramp_b64_fb64_d2z130k", "#1b9e77", ":", "P"),
         ("[L9-Fixed]: 9 + 9 layers, Depth-muP (branches and block rate x 0.82)",
          "timestral_w32768_d256h8_l9_align_cov_rep1c_sphere_mupe_depthmup_p16_scratch_emaramp_b64_fb64_d2z130k", "#0072b2", "-", "o")]
 CONTEXTS = [("32,768", "ts"), ("8,192", "ts_c8192"), ("1,024", "ts_c1024")]
@@ -43,7 +41,7 @@ def main():
         row[0].set_ylabel(f"GM-{metric.upper()}, all horizons (lower is better)")
     handles, labels = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=len(handles), frameon=False, fontsize=11)
-    fig.suptitle("[L9-Fixed] against [L9] and [E+Lrep] · noise threshold at 32,768 (the largest gap of 2 seeds of the width-320 backbone at one stop, 50k to 166k): "
+    fig.suptitle("[L9-Fixed] against [E+Lrep] · noise threshold at 32,768 (the largest gap of 2 seeds of the width-320 backbone at one stop, 50k to 166k): "
                  "0.0186 GM-MASE, 0.0105 GM-CRPS", x=0.01, ha="left", fontsize=12)
     fig.tight_layout(rect=(0, 0.05, 1, 0.95))
     out = Path(__file__).with_name("l9fixed_scores.png")

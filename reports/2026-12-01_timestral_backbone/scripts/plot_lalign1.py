@@ -1,6 +1,8 @@
 """cf#528: 3Sphere and 3Clean with L_align at 1 (--align-weight 0.25) against the same runs at L_align 40 and [S64]
 (EMA teacher). Scores at the context 32,768, the scale of h before the sphere, the cosine of the forecast with h, and
-2 cosines of h, by stop. The script reads files outside the repository: /home/jupyter/cf_runs/cf-528.
+2 cosines of h, by stop. The script reads files outside the repository: /home/jupyter/cf_runs/cf-528. It imports
+plot_3clean.py and plot_runs_528.py from its own folder. The 2 modules are copies of
+/home/jupyter/cf_runs/cf-528/report_figures/, and the copies stay the same.
     python3 plot_lalign1.py
 """
 import csv

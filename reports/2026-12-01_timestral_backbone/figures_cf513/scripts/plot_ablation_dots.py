@@ -4,6 +4,9 @@ the contrastive reference: seeds 1, 2 and 3), the grey band = that mean plus and
 training (the seed gap: the highest score minus the lowest score of the reference seeds at 80k, the comparison point), and the certainty that
 a run is worse: the share of 100,000 draws of the 23 GIFT-Eval datasets (with replacement, the M4 sets are
 one dataset) in which its score is above the mean of the reference seeds. Context 32,768, all horizons.
+The script reads seasonal_naive.csv from its own folder. It reads files outside the repository: the
+per-configuration results in /home/jupyter/cf_runs/cf-513/<run>/eval/80k/, and the files that the docstring of
+plot_scores_by_horizon.py lists.
     python3 plot_ablation_dots.py
 """
 import csv

@@ -1,8 +1,11 @@
 """cf#513: GM-MASE and GM-CRPS by training step, at the contexts 32,768, 8,192 and 1,024, for each horizon term (all,
 short, medium, long), one figure for each metric. Our runs and the Timestral baselines. A run with no score yet keeps its legend entry. Run it again to
 update: python3 plot_scores_by_horizon.py
-The script reads files outside the repository: the branch in /home/jupyter/contrastive-forecasting, and the score
-files that the box runners copy to elisa."""
+The script reads files outside the repository:
+- the branch origin/feature/contrastive-forecasting-513-sigrege01 of the clone /home/jupyter/contrastive-forecasting,
+  else the worktree /home/jupyter/cf_runs/cf-513/orch_wt (LOCAL)
+- the score files that the runners of the rented machines copy to /home/jupyter/cf_runs/cf-513/<run>/results_box/
+- the Timestral score folders in /home/jupyter/rnd_runs/timestral-reproduction-25/score_runs_box (BOX)"""
 import csv
 import io
 import subprocess
@@ -53,7 +56,7 @@ OURS = [
     ("[S64+Lrep]", "ours · [S64] + L_rep 1, no trivial positive",
      "timestral_w32768_d64h4_l3_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k", "#f329f3", "-", "d"),
     ("[S64-muP-1.45M]", "ours · [S64] at width 128 (4 heads of 32), muP based on [S64]",
-     "timestral_w32768_d128h4_l3_align_cov_rep0_sphere_mups64_p16_scratch_emaramp_b64_fb64_d2z80k", "#009e73", "--",
+     "timestral_w32768_d128h4_l3_align_cov_rep0_sphere_mups64_p16_scratch_emaramp_b64_fb64_d2z80k", "#008856", "-",
      "^"),
 ]
 # Timestral: the summary.csv of each score folder <name>-step<k>[-ctx<context>]
@@ -213,8 +216,8 @@ def draw_small(runs):
     """The small models at 3 + 3 layers: L_align (solid) against the contrastive loss (dashed), same hue per width."""
     draw_all_horizons([r for r in runs if r[0] in ("[S64]", "[S64+Lrep]", "[S64-muP-1.45M]", "[SC64]", "[S128]",
                                                    "[SC128b]")], "scores_small_models.png",
-                      "small models (3 + 3 layers): L_align [S64], [S64+Lrep], [S128] (solid) against the "
-                      "contrastive loss [SC64], [SC128b] (dashed) and the muP push [S64-muP-1.45M] (dashed)")
+                      "small models (3 + 3 layers): L_align [S64], [S64+Lrep], [S128] and [S64-muP-1.45M] (solid) "
+                      "against the contrastive loss [SC64], [SC128b] (dashed)")
 
 
 # The contrastive loss with the sphere, on the backbone of [E]: the reference and 2 of its ablations
