@@ -1,4 +1,4 @@
-"""cf#528: the weighted parts of the training loss of RSphere and Clean at λ=1/41 and λ=1/2, stacked, one panel each.
+"""cf#528 figure 4: the weighted parts of the training loss of RSphere and Clean at λ=1/41 and λ=1/2, stacked, one panel each.
 
     python3 plot_loss_parts.py   # from reports/2026-12-23_sigreg_time_axis/scripts/
 

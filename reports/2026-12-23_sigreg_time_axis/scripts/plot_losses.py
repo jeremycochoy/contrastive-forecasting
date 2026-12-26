@@ -1,5 +1,5 @@
-"""cf#528 figure 2: L_align and the SIGReg terms of the 4 runs and [S64] against the training step, one panel for each term.
-Only [S64] has the pooled SIGReg on h, and only Clean and Clean@1 have the 2 terms on f.
+"""cf#528 figure 3: L_align and the SIGReg terms of the 4 runs and [S64] against the training step, one panel for each term.
+Only [S64] has the pooled SIGReg on h, and only Clean λ=1/41 and Clean λ=1/2 have the 2 terms on f.
 
 Data: results/<run>/<run>_losses.csv.gz (this PR) and the 2 losses files of [S64] on origin/experiments (the base
 file to step 20,000, the _r2 resume file from step 20,001). RSphere also has 2 files: the base file, trimmed to
