@@ -1,1 +1,10 @@
 2026-12-27T12:50:30Z end7: start: wait for QUEUE END on cf-528m
+2026-12-27T20:17:18Z end7: EVENT END CHECK 1: QUEUE END; lambda10: heads 10k 20k 40k 60k 80k; scores ok 15 of 15;
+2026-12-27T20:18:48Z end7: 2. lambda10: 2026-12-27T20:18:43Z PULL END: 214 files on elisa, 0 mismatch; 48 .pth files on elisa, 48 in S3
+2026-12-27T20:18:58Z end7: 3. lambda10: audit_s3.py: 48 files of md5_record.tsv, 48 .pth files on elisa, 0 problem(s)
+2026-12-27T20:19:14Z end7: 4. fetch_box_logs7.sh: 17 files, 0 mismatch
+2026-12-27T20:19:14Z end7: 5. lambda10: the pair final in permanent/ (md5 = md5_record.tsv)
+2026-12-27T20:19:14Z end7: EVENT END CHECKS PASS: the last score of the run on elisa; PULL END 0 mismatch; audit_s3 exit 0; box logs 17 files, 0 mismatch; final pair in permanent/
+2026-12-27T20:19:44Z end7: EVENT BOX DESTROYED: ID Label Status GPU Uptime Cost/h Spent SSH Address ,68314678 cf-528m running RTX 5090 8h 58m $0.9652 $8.66 131.226.222.77:40033, Uptime: 8h 58m, Spent: $8.66
+2026-12-27T20:19:45Z end7: EVENT TONK: the GPU booking and the machine retracted (entries of cf-528m left: 0+0)
+2026-12-27T20:19:45Z end7: end

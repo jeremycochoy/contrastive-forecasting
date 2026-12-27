@@ -1,8 +1,8 @@
 """train_head.py with more Hub reads in flight, for a box with a slow read of each chunk (cf#513, cf-513s).
 
 cf#528 λ=1/10 (runner7, cf-528j): head_lookahead.py of cf-513s (md5 282b0955) with one more setting in deepen(): requests reads
-the body of each response in pieces of PIECE bytes (requests.models.CONTENT_CHUNK_SIZE, default 10,240 bytes; here
-HEAD_READ_PIECE, default 1 MB). On cf-528j, the head stream with 4 chunks and 32 threads gave 2.90 batches/s with pieces of
+the body of each response in pieces of PIECE bytes (requests.models.CONTENT_CHUNK_SIZE: 10,240 bytes by default, here
+HEAD_READ_PIECE, 1 MB by default). On cf-528j, the head stream with 4 chunks and 32 threads gave 2.90 batches/s with pieces of
 10 KB and 3.88 with pieces of 1 MB (rate7.py, new chunks). The piece changes no byte of a response, thus no batch.
 train_lookahead.py of the run folder imports deepen from this file, thus the trainer gets the same settings.
 

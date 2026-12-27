@@ -13,3 +13,7 @@
 2026-12-27T11:30:37Z cf-528m ARGS CHECK PASS on the box: align_weight: reference 10.0, new 2.25: allowed;run_name: allowed;74 args equal, 2 differ;76 keys in both codes
 2026-12-27T11:30:52Z cf-528m QUEUE START on cf-528m: jobs7.py pid 7136
 2026-12-27T11:32:55Z cf-528m TRAINER START (lambda10) on cf-528m GPU 0: PID 7257; timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80; loss = 9 x l_align + the SIGReg terms (rows 1 to 5: max relative gap 7.73e-08); step 1 = run 3b (each term: max relative gap 9.88e-06; the loss: run 3b - 31 x l_align)
+2026-12-27T20:17:18Z cf-528m END CHECK 1: QUEUE END; lambda10: heads 10k 20k 40k 60k 80k; scores ok 15 of 15;
+2026-12-27T20:19:14Z cf-528m END CHECKS PASS: the last score of the run on elisa; PULL END 0 mismatch; audit_s3 exit 0; box logs 17 files, 0 mismatch; final pair in permanent/
+2026-12-27T20:19:44Z cf-528m BOX DESTROYED: ID Label Status GPU Uptime Cost/h Spent SSH Address ,68314678 cf-528m running RTX 5090 8h 58m $0.9652 $8.66 131.226.222.77:40033, Uptime: 8h 58m, Spent: $8.66
+2026-12-27T20:19:45Z cf-528m TONK: the GPU booking and the machine retracted (entries of cf-528m left: 0+0)

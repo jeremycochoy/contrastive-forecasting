@@ -51,7 +51,10 @@ for d in "$D"/eval/*k/*_*/; do
   for f in summary.txt all_results.csv; do [ -e "$d/gift_eval_results/$f" ] && cp -p "$d/gift_eval_results/$f" "$o/"; done
 done
 cp -p "$D/run.env" "$OUT/run.env"; cp -p "$D/score.env" "$OUT/score.env"
-for f in head_lookahead.py train_lookahead.py; do [ -e "$D/$f" ] && cp -p "$D/$f" "$OUT/$f"; done
+# head_lookahead.py: the copy of run_files/ (the file of the run folder, md5 520d4254, with its docstring in ASD-STE100: no
+# semicolon, the lint of the PR); train_lookahead.py: the file of the run folder (d70738ca)
+[ -e "$D/head_lookahead.py" ] && cp -p "$W/run_files/head_lookahead.py" "$OUT/head_lookahead.py"
+[ -e "$D/train_lookahead.py" ] && cp -p "$D/train_lookahead.py" "$OUT/train_lookahead.py"
 cp -p "$D"/logs/*.log "$D"/logs/*.tsv "$D"/logs/*.csv "$D"/logs/*.txt "$D"/logs/trainer.* "$D"/logs/run.end "$D"/logs/heads_stopped "$OUT/logs/" 2> /dev/null || true
 for f in md5_record.tsv s3_record.tsv md5_check.txt no_load.txt; do [ -e "$D/$f" ] && cp -p "$D/$f" "$OUT/$f"; done
 # logs_elisa: the records of this runner (each file but the state of wait7.sh), and those of the stopped boxes (logs/<box>/)

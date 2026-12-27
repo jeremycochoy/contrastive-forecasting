@@ -11,3 +11,38 @@
 2026-12-27T15:48:56Z SCORE END 80k ts_c8192 on GPU 0 (slot 1): GM-MASE (97 configs): 1.4467 GM-CRPS (97 configs): 0.9970
 2026-12-27T15:48:56Z SCORE START 80k ts_c1024 on GPU 0 (slot 1) (score_one.sh, pid 37296)
 2026-12-27T15:53:56Z SCORE END 80k ts_c1024 on GPU 0 (slot 1): GM-MASE (97 configs): 1.4431 GM-CRPS (97 configs): 0.9791
+2026-12-27T16:39:58Z HEAD END 60k on GPU 0: [ 15000] loss=0.1899  lr=3.57e-08  3.85 steps/s  ETA 0.0h
+2026-12-27T16:39:58Z SCORE START 60k ts on GPU 0 (slot 1) (score_one.sh, pid 42787)
+2026-12-27T16:39:58Z HEAD GUARD 40k: so far 5.77 USD (0.64 USD of the earlier boxes + this box 5.31 h), at 0.9652 USD/h: the head 1.13 h (the wall time of the 60k head), its 3 scores 0.36 h (the wall time of the 80k scores), the end 0.3 h: total 7.49 USD <= 10.0: start
+2026-12-27T16:39:58Z HEAD START 40k on GPU 0: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_40k.pth (follow_heads.sh, pid 42790)
+2026-12-27T16:49:59Z SCORE END 60k ts on GPU 0 (slot 1): GM-MASE (97 configs): 1.4931 GM-CRPS (97 configs): 1.0274
+2026-12-27T16:49:59Z SCORE START 60k ts_c8192 on GPU 0 (slot 1) (score_one.sh, pid 44135)
+2026-12-27T16:55:59Z SCORE END 60k ts_c8192 on GPU 0 (slot 1): GM-MASE (97 configs): 1.4710 GM-CRPS (97 configs): 1.0152
+2026-12-27T16:55:59Z SCORE START 60k ts_c1024 on GPU 0 (slot 1) (score_one.sh, pid 44998)
+2026-12-27T17:00:59Z SCORE END 60k ts_c1024 on GPU 0 (slot 1): GM-MASE (97 configs): 1.4625 GM-CRPS (97 configs): 0.9851
+2026-12-27T17:49:02Z HEAD END 40k on GPU 0: [ 15000] loss=0.2061  lr=3.57e-08  3.80 steps/s  ETA 0.0h
+2026-12-27T17:49:02Z SCORE START 40k ts on GPU 0 (slot 1) (score_one.sh, pid 50693)
+2026-12-27T17:49:02Z HEAD GUARD 20k: so far 6.88 USD (0.64 USD of the earlier boxes + this box 6.47 h), at 0.9652 USD/h: the head 1.14 h (the wall time of the 40k head), its 3 scores 0.34 h (the wall time of the 60k scores), the end 0.3 h: total 8.60 USD <= 10.0: start
+2026-12-27T17:49:02Z HEAD START 20k on GPU 0: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_20k.pth (follow_heads.sh, pid 50696)
+2026-12-27T18:00:02Z SCORE END 40k ts on GPU 0 (slot 1): GM-MASE (97 configs): 1.5940 GM-CRPS (97 configs): 1.1042
+2026-12-27T18:00:02Z SCORE START 40k ts_c8192 on GPU 0 (slot 1) (score_one.sh, pid 52168)
+2026-12-27T18:06:02Z SCORE END 40k ts_c8192 on GPU 0 (slot 1): GM-MASE (97 configs): 1.5452 GM-CRPS (97 configs): 1.0684
+2026-12-27T18:06:02Z SCORE START 40k ts_c1024 on GPU 0 (slot 1) (score_one.sh, pid 53059)
+2026-12-27T18:11:03Z SCORE END 40k ts_c1024 on GPU 0 (slot 1): GM-MASE (97 configs): 1.5252 GM-CRPS (97 configs): 1.0349
+2026-12-27T18:56:05Z HEAD END 20k on GPU 0: [ 15000] loss=0.2169  lr=3.57e-08  3.77 steps/s  ETA 0.0h
+2026-12-27T18:56:05Z SCORE START 20k ts on GPU 0 (slot 1) (score_one.sh, pid 58493)
+2026-12-27T18:56:05Z HEAD GUARD 10k: so far 7.96 USD (0.64 USD of the earlier boxes + this box 7.58 h), at 0.9652 USD/h: the head 1.11 h (the wall time of the 20k head), its 3 scores 0.36 h (the wall time of the 40k scores), the end 0.3 h: total 9.67 USD <= 10.0: start
+2026-12-27T18:56:05Z HEAD START 10k on GPU 0: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_10k.pth (follow_heads.sh, pid 58496)
+2026-12-27T19:07:05Z SCORE END 20k ts on GPU 0 (slot 1): GM-MASE (97 configs): 1.6609 GM-CRPS (97 configs): 1.1422
+2026-12-27T19:07:05Z SCORE START 20k ts_c8192 on GPU 0 (slot 1) (score_one.sh, pid 60031)
+2026-12-27T19:12:05Z SCORE END 20k ts_c8192 on GPU 0 (slot 1): GM-MASE (97 configs): 1.5889 GM-CRPS (97 configs): 1.0969
+2026-12-27T19:12:05Z SCORE START 20k ts_c1024 on GPU 0 (slot 1) (score_one.sh, pid 60780)
+2026-12-27T19:17:06Z SCORE END 20k ts_c1024 on GPU 0 (slot 1): GM-MASE (97 configs): 1.5350 GM-CRPS (97 configs): 1.0463
+2026-12-27T20:09:08Z HEAD END 10k on GPU 0: [ 15000] loss=0.2113  lr=3.57e-08  3.77 steps/s  ETA 0.0h
+2026-12-27T20:09:08Z SCORE START 10k ts on GPU 0 (slot 1) (score_one.sh, pid 66923)
+2026-12-27T20:09:08Z SCORE START 10k ts_c8192 on GPU 0 (score_one.sh, pid 66926)
+2026-12-27T20:11:08Z SCORE START 10k ts_c1024 on GPU 0 (slot 2) (score_one.sh, pid 67426)
+2026-12-27T20:14:08Z SCORE END 10k ts_c8192 on GPU 0: GM-MASE (97 configs): 1.5374 GM-CRPS (97 configs): 1.0518
+2026-12-27T20:16:08Z SCORE END 10k ts_c1024 on GPU 0 (slot 2): GM-MASE (97 configs): 1.5238 GM-CRPS (97 configs): 1.0275
+2026-12-27T20:17:09Z SCORE END 10k ts on GPU 0 (slot 1): GM-MASE (97 configs): 1.6060 GM-CRPS (97 configs): 1.0943
+2026-12-27T20:17:09Z RUN END: heads done 10k 20k 40k 60k 80k; scores ok 15 of 15 (15 ended)

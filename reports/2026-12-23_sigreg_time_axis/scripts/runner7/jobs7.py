@@ -6,15 +6,18 @@ jobs6.py of runner6 with its own file names (jobs7.json, jobs7.log, the prefix "
   - The brief: "The trainer alone on GPU 0. Never a head next to the trainer". A score slot starts no job while a trainer runs on
     its GPU (trainer_on): a head slot is the slot of the trainer, so it starts no head while the trainer runs.
   - The run reads the Hub stream (no local copy): the TCP peers of the trainer and of the heads are the stream. net_check.log
-    keeps the peers of each job; ALARM NET only for a score.py job with a TCP peer on another host (a score reads local files).
+    keeps the peers of each job. ALARM NET comes only for a score.py job with a TCP peer on another host (a score reads local
+    files).
     The heartbeat also gives the count of the failed range reads of the stream ("range read ... failed") in train.log and in
     the head logs.
-  - The cf#528 orchestrator, 2026-12-27 10:3x UTC (plan C): the heads in the order of jobs7.json "head_order" (80k, 40k, 10k,
-    20k, 60k), and a cost guard before each head (head_guard): the USD so far (the prices of jobs7.json "guard", from the
-    rent), plus the price now x (the hours of this head, at the wall time of the earlier head, or for the first head at the
-    rate of the stream test; the hours of its 3 scores, at the wall time of the scores of an earlier stop, or a default; and
-    end_h for the last scores, the copies and the destroy). Above limit_usd: no more heads (logs/heads_stopped). The saves of
-    each stop still go to elisa and S3 (pull7.sh), thus a later box can score the other stops.
+  - The cf#528 orchestrator, 2026-12-27 10:3x UTC (plan C): the heads in the order of jobs7.json "head_order" (plan C: 80k,
+    40k, 10k, 20k, 60k. On cf-528m: 80k, 60k, 40k, 20k, 10k), and a cost guard before each head (head_guard). The total of the
+    guard is the USD so far (the prices of jobs7.json "guard", from the rent) plus the price now x the hours of 3 parts:
+      - this head: the wall time of the earlier head, or for the first head the rate of the stream test,
+      - its 3 scores: the wall time of the scores of an earlier stop, or a default,
+      - end_h: the last scores, the copies and the destroy.
+    Above limit_usd: no more heads (logs/heads_stopped). The saves of each stop still go to elisa and S3 (pull7.sh), thus a
+    later box can score the other stops.
 The text of runner6:
 cf#528 RSphere λ=1/41 at c = 1.44 (run_brief_c144.md): the GPU queue and the alarms of c144 on cf-528i (2 x RTX 5090).
 jobs5.py of runner5 with its own file names (jobs6.json, jobs6.log, the prefix "jobs6"). No other change. jobs6.json: slot 0 =
@@ -533,7 +536,7 @@ def net_check(all_runs):
         f.write(f"{now()} the python3 jobs (train.py, train_head.py, score.py) and their TCP peers on other hosts: {line}\n")
     scores = set(subprocess.run(["pgrep", "-f", r"python3 .*/score[.]py "], capture_output=True, text=True).stdout.split())
     bad = [x for x in line.split() if x.split(":")[0] in scores and not re.match(r"^[0-9]+:(none|gone)$", x)]
-    if bad and not STATE.get("net"):   # runner7: the trainer and the heads read the Hub stream; a score reads local files
+    if bad and not STATE.get("net"):   # runner7: the trainer and the heads read the Hub stream. A score reads local files.
         STATE["net"] = True
         ev(None, f"ALARM NET: a score job has a TCP connection to another host: {' '.join(bad)}")
 

@@ -213,3 +213,34 @@ the names of runner7, one GPU, and the changes below.
   Each sent to the cf#528 orchestrator as it came (logs/scores_sent.tsv).
 - 15:56 UTC: the early commit of the cf#528 orchestrator (the cf-528m losses CSV, scores.csv with the 80k rows, run.env,
   score.env, the records and the logs), while the other heads run.
+- The lint of the PR (`./.vale/ste-lint.sh --changed origin/experiments`, the cf#528 orchestrator, 16:5x UTC): 7 semicolons
+  (ASD-STE100 rule 8.1) in comments and docstrings of jobs7.py, rate7.py and head_lookahead.py. Fixed in the comments and
+  docstrings only (the code without them is the same: ast.dump). Thus the committed copies differ from the files that ran. The
+  md5 of the files that ran (logs/md5_before_lint_fix.txt): jobs7.py 1fe1dbbe572e8adf9f9c3da12ad47f28 (cf-528k and cf-528m;
+  cf-528j had the version before the extra_usd change), rate7.py 4483681b5f76a400533b9de1b0732200 (tests 10 and 11;
+  4f81d80031ff6cc6041c6033bfe42c1a for tests 7 to 9), head_lookahead.py 520d4254da6f257b9cc06bc2025ee9bb (the run folders of
+  cf-528j, cf-528k and cf-528m; the copies in scripts/runner7/run_files/ and in results/<run>/ have the fixed docstring).
+- 16:39:58 UTC: HEAD END 60k (loss 0.1899 at step 15,000; wall time 68 min, a score next to it for 22 min). HEAD GUARD 40k (so
+  far 5.77 USD, total 7.49 USD <= 10.0: start), HEAD START 40k. The 60k scores: 32,768: GM-MASE 1.4931, GM-CRPS 1.0274 (run 3b
+  1.2243, 0.8707), 16:49:59 UTC; 8,192: 1.4710, 1.0152 (run 3b 1.2060, 0.8509), 16:55:59 UTC; 1,024: 1.4625, 0.9851 (run 3b
+  1.3011, 0.8876), 17:00:59 UTC.
+- 17:49:02 UTC: HEAD END 40k (loss 0.2061; wall time 69 min). HEAD GUARD 20k (so far 6.88 USD, total 8.60 USD <= 10.0: start),
+  HEAD START 20k. The 40k scores: 32,768: GM-MASE 1.5940, GM-CRPS 1.1042 (run 3b 1.4389, 0.9797), 18:00:02 UTC; 8,192: 1.5452,
+  1.0684 (run 3b 1.4206, 0.9689), 18:06:02 UTC; 1,024: 1.5252, 1.0349 (run 3b 1.3997, 0.9491), 18:11:03 UTC.
+- 18:56:05 UTC: HEAD END 20k (loss 0.2169; wall time 67 min). HEAD GUARD 10k (so far 7.96 USD, total 9.67 USD <= 10.0: start),
+  HEAD START 10k. The 20k scores: 32,768: GM-MASE 1.6609, GM-CRPS 1.1422 (run 3b 1.6095, 1.1044), 19:07:05 UTC; 8,192: 1.5889,
+  1.0969 (run 3b 1.5782, 1.0786), 19:12:05 UTC; 1,024: 1.5350, 1.0463 (run 3b 1.5470, 1.0446), 19:17:06 UTC.
+- 20:09:08 UTC: HEAD END 10k (loss 0.2113; wall time 73 min; the stream gave only about 93 MB/s for some minutes near 19:55 UTC,
+  0 failed range reads). The 10k scores: 20:10 UTC, jobs7.json of the box with a 3rd score slot (logs/jobs7_5heads.json is the
+  file before; no head was left, thus 3 scores at once fit): 8,192: GM-MASE 1.5374, GM-CRPS 1.0518 (run 3b 1.5678, 1.0700),
+  20:14:08 UTC; 1,024: 1.5238, 1.0275 (run 3b 1.5284, 1.0239), 20:16:08 UTC; 32,768: 1.6060, 1.0943 (run 3b 1.6413, 1.1202),
+  20:17:09 UTC. 20:17:09 UTC: RUN END (heads 10k 20k 40k 60k 80k, scores ok 15 of 15) and QUEUE END.
+- end7.sh (logs/end7.log): PULL END 0 mismatch; audit_s3.py 48 of 48 files, 0 problems (logs/audit_s3_lambda10.txt);
+  fetch_box_logs7.sh 17 files, 0 mismatch; the final pair in cf-528/permanent/ (<run>_lambda10_80k_final.pth and
+  _final_optimizer.pth, md5 = md5_record.tsv). 20:19:44 UTC: cf-528m destroyed (vastrun-destroy 68314678 cf-528m, rc 0;
+  logs/destroy_cf-528m.log): uptime 8 h 58 min, spent 8.66 USD. Tonk: the GPU booking and the machine retracted (0 left).
+  head_saves7.sh: 30 files in runner7/head_saves/ (the numbered saves of the 5 heads, md5 = box). No stop of cf-528m.
+- The cost of the run: cf-528j 0.35 USD (39 min, spot), cf-528k 0.25 USD (27 min, spot), cf-528l 0.04 USD (4 min, spot), cf-528m
+  8.66 USD (8 h 58 min, on demand at 0.9652 USD/h): 9.30 USD in total (the limit of the orchestrator: 10 USD). The credit:
+  28.67 USD at 10:06 UTC, 14.78 USD at 20:19 UTC (logs/balance_*.txt). The difference (13.89 USD) also has the boxes of other
+  sessions (llm-rl-27-vllm, then llm-rl-8-rl-generation: 5.35 USD at 20:19 UTC).

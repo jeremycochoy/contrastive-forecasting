@@ -22,7 +22,7 @@ import data  # noqa: E402
 if depth:
     from head_lookahead import deepen  # noqa: E402
     deepen(data, depth, threads)
-if os.environ.get("REQ_CHUNK"):   # requests reads a body (.content) in pieces of CONTENT_CHUNK_SIZE (10 KB); the bytes stay the same
+if os.environ.get("REQ_CHUNK"):   # requests reads a body (.content) in pieces of CONTENT_CHUNK_SIZE (10 KB). The bytes stay the same.
     import requests.models  # noqa: E402
     requests.models.CONTENT_CHUNK_SIZE = int(os.environ["REQ_CHUNK"])
 counts = {"bytes": 0, "reads": 0}

@@ -1,0 +1,10 @@
+2026-12-27T20:19:15Z
+cf-528m: the last score of the run on elisa; lambda10: heads 10k 20k 40k 60k 80k; scores ok 15 of 15; PULL END 0 mismatch, audit_s3 exit 0, box logs 17 files, 0 mismatch
+ID        Label                   Status   GPU       Uptime   Cost/h   Spent  SSH Address         
+68314678  cf-528m                 running  RTX 5090  8h 58m   $0.9652  $8.66  131.226.222.77:40033
+Destroyed instance 68314678
+  Label:  cf-528m
+  GPU:    1× RTX 5090
+  Uptime: 8h 58m
+  Spent:  $8.66
+vastrun-destroy rc 0
