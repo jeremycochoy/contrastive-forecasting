@@ -3,7 +3,7 @@
 Data: results/<run>/scores.csv (this PR) and the scores.csv of [S64] (the branch of cf#513). The band around
 [S64] is the noise threshold of the paper figure: the largest gap between the 2 seeds of [E+Lrep] at one stop from
 40k on (0.0186 GM-MASE, 0.0105 GM-CRPS, figures_cf513/README.md of the cf#513 branch). The 60k and 80k scores of
-RSphere λ=1/41 come from its resume (the _r4 saves). RSphere λ=1/10 has scores at 80k only. Run from this folder:
+RSphere λ=1/41 come from its resume (the _r4 saves). Run from this folder:
     python3 plot_scores.py
 """
 import io

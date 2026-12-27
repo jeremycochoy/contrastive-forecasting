@@ -5,12 +5,12 @@
   "pr": "contrastive-forecasting#529, contrastive-forecasting#532"
  },
  "about": {
-  "scope": "6 training runs with the setup of [S64] and no EMA teacher. Each run applies SIGReg to h along the time axis (T) and along the batch axis (B), and to the forecast residual r. L_align compares the forecast with the student latent h, with no stop-gradient. RSphere computes r on the sphere of the forecaster: r = sphere(h(t+1)) - f(t). Clean computes r = h(t+1) - f(t) with h and f before the sphere, and also applies SIGReg to f before the sphere along T and B. RSphere runs at λ=1/41, λ=1/10 and λ=1/2, and Clean runs at λ=1/41 and λ=1/2. The loss is λ x (the SIGReg terms) + (1 - λ) x L_align (definitions). One more RSphere run at λ=1/41 increases the target residual variance c of r from 0.72 to 1.44 (RSphere λ=1/41, c=1.44). All the other settings are those of [S64]. 80,000 steps, seed 1. The runs at λ=1/41 have 5 stops (10k, 20k, 40k, 60k, 80k), and the runs at λ=1/2 have 4 stops (10k, 20k, 40k, 80k). RSphere λ=1/10 reads the Hub stream with no local copy (protocol). RSphere λ=1/41 stopped at step 50,119, after its 50k save, and resumed from that save to 80k (limits). 3 contexts (32,768, 8,192, 1,024), 97 GIFT-Eval configurations.",
+  "scope": "6 training runs with the setup of [S64] and no EMA teacher. Each run applies SIGReg to h along the time axis (T) and along the batch axis (B), and to the forecast residual r. L_align compares the forecast with the student latent h, with no stop-gradient. RSphere computes r on the sphere of the forecaster: r = sphere(h(t+1)) - f(t). Clean computes r = h(t+1) - f(t) with h and f before the sphere, and also applies SIGReg to f before the sphere along T and B. RSphere runs at λ=1/41, λ=1/10 and λ=1/2, and Clean runs at λ=1/41 and λ=1/2. The loss is λ x (the SIGReg terms) + (1 - λ) x L_align (definitions). One more RSphere run at λ=1/41 increases the target residual variance c of r from 0.72 to 1.44 (RSphere λ=1/41, c=1.44). All the other settings are those of [S64]. 80,000 steps, seed 1. The runs at λ=1/41 and λ=1/10 have 5 stops (10k, 20k, 40k, 60k, 80k), and the runs at λ=1/2 have 4 stops (10k, 20k, 40k, 80k). RSphere λ=1/10 read the Hub stream with no local copy (protocol). RSphere λ=1/41 stopped at step 50,119, after its 50k save, and resumed from that save to 80k (limits). 3 contexts (32,768, 8,192, 1,024), 97 GIFT-Eval configurations.",
   "summary": [
    "At each scored stop and context, the 6 runs have higher GM-MASE and GM-CRPS than [S64]. The GM-MASE of the 6 runs also stays above the seasonal naive (1.0) at each scored stop and context.",
    "At each context, the scores of RSphere λ=1/41 improve at each stop after 20k, and they stay far from [S64] (GM-MASE 1.1518 against 0.8909 and GM-CRPS 0.8199 against 0.6024 at 80k, context 32,768). From 40k on, its GM-CRPS is below the seasonal naive at each context.",
    "RSphere λ=1/41, c=1.44 (the target c of r at 1.44 in place of 0.72, all else equal): at context 32,768, its GM-MASE is 1.5708 to 1.6234 and its GM-CRPS 1.0723 to 1.1165 from 10k to 80k (1.5838 and 1.0982 at 80k, against 1.1518 and 0.8199 for RSphere λ=1/41). At 10k, its GM-MASE is below that of RSphere λ=1/41 at each context by more than the noise threshold (1.5805 against 1.6413 at context 32,768). At 20k, the gaps of both metrics are within the noise threshold. From 40k on, it is behind RSphere λ=1/41 at each context and metric.",
-   "At 80k, RSphere λ=1/10 has higher GM-MASE and GM-CRPS than [S64] at each context. At 80k, the GM-MASE and the GM-CRPS of RSphere increase from λ=1/41 to λ=1/10 to λ=1/2 at each context. At 80k, λ=1/10 is between λ=1/41 and λ=1/2 on c, c before the sphere, the mean square of h and cos(h, f). The 3 mean cosines of h of λ=1/10 are also between those of λ=1/41 and λ=1/2. The mean square of f before the sphere of λ=1/10 is above that of λ=1/41 and above that of λ=1/2.",
+   "At each stop, RSphere λ=1/10 has higher GM-MASE and GM-CRPS than [S64] at each context. At each context, the GM-MASE and the GM-CRPS of λ=1/10 decrease at each stop from 20k to 80k (GM-MASE 1.6609 to 1.4665 at context 32,768). At 10k, its GM-MASE is lower than that of λ=1/41 by more than the noise threshold at the contexts 32,768 and 8,192 (1.6060 against 1.6413, 1.5374 against 1.5678). At 80k, the GM-MASE and the GM-CRPS of RSphere increase from λ=1/41 to λ=1/10 to λ=1/2 at each context. At 80k, λ=1/10 is between λ=1/41 and λ=1/2 on c, c before the sphere, the mean square of h and cos(h, f). The 3 mean cosines of h of λ=1/10 are also between those of λ=1/41 and λ=1/2. The mean square of f before the sphere of λ=1/10 is above that of λ=1/41 and above that of λ=1/2.",
    "In RSphere λ=1/10, the 2 parts of the mean square of h increase from 10k to 80k (table the_residual_on_the_sphere_and_the_scale_of_h). From 10k to 80k, sigreg_t stays at 2.39 to 2.72 and sigreg_batch stays at 6.94 to 7.71 (the means of the 1,000 steps before each stop). A check multiplies the saved 80k latents by a common factor (protocol). For λ=1/10 and λ=1/41, each term is near its minimum at the factor 1 (the slopes are -0.59 to -0.34). The factors 0.5 and 2 both give larger terms.",
    "In RSphere λ=1/41, the scale of h is about 1 at 5k (1.1273). From 30k to 80k, the scale stays in 10.8 to 13.1 (11.7824 at 80k). The mean vector of h holds about half of this scale (5.6149 of 11.7824 at 80k). The 3 mean cosines of h are 0.52, 0.70 and 0.62 at 1k and 0.30, 0.38 and 0.26 at 10k. They rise together from 10k to 40k, then they stay in 0.67 to 0.75 up to 80k.",
    "On the sphere, c of RSphere λ=1/41 stays at 0.21 to 0.23 from 55k to 80k, a third of its target 0.72, and cos(h, f) at 0.88 to 0.89. Its sigreg_residual term is 11.92 (the mean of the last 1,000 steps). At 80k, the 3 trained models with the EMA teacher have c 0.6537 ([S64]), 0.7530 ([E+Lrep]) and 0.7674 ([F+Lrep]), and cos(h, f) 0.60 to 0.66.",
@@ -60,10 +60,10 @@
   "RSphere λ=1/10 ran the code 33e5df3d with scripts/cdn_fetch_33e5df3d.patch (data.py only). With this patch, the stream asks the Hub for the signed CDN address of a file. It reads the file from that address until 5 minutes before the address expires (CDN_MARGIN in data.py), then it asks for a new address. With no token, the Hub allows 3,000 requests in 5 minutes. The branch of this report has the same change in data.py, tests/test_cdn_address.py and the README section \"The stream from the Hub\".",
   "RSphere λ=1/10 ran with no local copy: the trainer and the heads read the Hub stream on cf-528m (on demand, 1 x RTX 5090, AVX-512 CPU). The batch hash check of this box is in limits. Before cf-528m, other users rented the machines of 3 spot boxes, and these boxes stopped (cf-528j, cf-528k and cf-528l). Their logs and partial CSV files are in results/<RSphere λ=1/10>/logs_box/ and logs_elisa/. The run of the report is a new start from step 0 on cf-528m, with the stream seed 1 (the seed of the other runs). The trainer ran from 11:31:47 to 14:22:02 UTC at 7.83 steps/s (scripts/runner7/RUNNER_NOTES.md).",
   "The args check of RSphere λ=1/10 against RSphere λ=1/41 (scripts/run3b.env): 74 args are equal, and only align_weight (10 to 2.25) and the run name differ (results/<RSphere λ=1/10>/logs_elisa/args_check_lambda10_elisa.txt and args_check_lambda10_box.txt). The first rows of the losses CSV show loss = 9 x l_align + the 4 SIGReg terms (logs_elisa/start_checks_lambda10.txt).",
-  "The heads of RSphere λ=1/10 run on cf-528m: one resblock head for each stop, 15,000 steps, with the recipe of [S64], as the heads of the other runs. The user set the order of the heads: 80k, 60k, 40k, 20k and 10k.",
+  "The heads of RSphere λ=1/10 ran on cf-528m: one resblock head for each stop, 15,000 steps, with the recipe of [S64], as the heads of the other runs. The user set the order of the heads: 80k, 60k, 40k, 20k and 10k.",
   "scripts/measure_lambda10.sh measured the latents of RSphere λ=1/10 on the same 64 windows, at the stops 1k, 5k, 10k, 20k, 40k, 60k and 80k (results/<RSphere λ=1/10>/latent_position.csv and residual_variance.csv, with the md5 of the scripts and the saves in results/<RSphere λ=1/10>/logs/measure_lambda10.log). scripts/measure_ema_cosines.sh measured the 3 cosines of h of [E+Lrep] and [F+Lrep] at 80k on the same 64 windows (results/latent_position_ema_80k.csv). The diamonds in the 3 cosine panels of plots/latent_cosine.png show these values.",
   "scripts/sigreg_scale_on_latents.py checks the SIGReg terms on the saved latents, on the CPU, in float32. It computes h of the 80k saves of RSphere λ=1/10 and RSphere λ=1/41 on the same 64 windows. Then it multiplies h by a common factor (0.5, 1 or 2). For each factor, it gives each term and its slope with respect to the root mean square of the scaled h (results/sigreg_scale_on_latents.csv and sigreg_scale_on_latents.log).",
-  "The estimated cost of RSphere λ=1/10 through the 80k scores is 5.03 USD (from the hourly price), below the 10 USD limit of the user. The 3 stopped spot boxes cost 0.64 USD (the Spent lines of logs_elisa/cf-528j/destroy_cf-528j.log, of cf-528k and of cf-528l: 0.35 + 0.25 + 0.04). cf-528m cost 4.39 USD: 4.55 h at 0.9652 USD/h, from the rent at 11:21:06 UTC to the last 80k score at 15:53:56 UTC (logs/events.log).",
+  "The cost of RSphere λ=1/10 is 9.30 USD, below the 10 USD limit of the user (the Spent lines of vastrun-destroy). The 3 stopped spot boxes cost 0.64 USD (logs_elisa/cf-528j/destroy_cf-528j.log, cf-528k and cf-528l: 0.35 + 0.25 + 0.04). cf-528m cost 8.66 USD: 8 h 58 min at 0.9652 USD/h (logs_elisa/destroy_cf-528m.log).",
   "Figures: scripts/plot_scores.py, scripts/plot_latents.py, scripts/plot_losses.py, scripts/plot_loss_parts.py. The curves of plot_losses.py are means over 200 steps. plot_loss_parts.py stacks the weighted parts of the loss in 80 bins: 90 points of equal spacing on a log scale of the step, rounded to whole steps with the duplicates removed, give their edges. It stops when the parts do not add up to the logged loss at a step (the script prints the largest gap of each run over its 80,000 steps: at most 1.7e-7 of the loss)."
  ],
  "limits": [
@@ -93,7 +93,7 @@
      1.0282,
      1.6413,
      1.5805,
-     null,
+     1.606,
      1.757,
      1.6534,
      1.7921
@@ -104,7 +104,7 @@
      1.0088,
      1.5678,
      1.5239,
-     null,
+     1.5374,
      1.6622,
      1.5785,
      1.7082
@@ -115,7 +115,7 @@
      1.0098,
      1.5284,
      1.5018,
-     null,
+     1.5238,
      1.5702,
      1.5345,
      1.5706
@@ -126,7 +126,7 @@
      0.9436,
      1.6095,
      1.6014,
-     null,
+     1.6609,
      1.792,
      1.7339,
      1.7936
@@ -137,7 +137,7 @@
      0.9359,
      1.5782,
      1.5652,
-     null,
+     1.5889,
      1.7058,
      1.6639,
      1.7094
@@ -148,7 +148,7 @@
      1.0007,
      1.547,
      1.5291,
-     null,
+     1.535,
      1.5695,
      1.5669,
      1.5693
@@ -159,7 +159,7 @@
      0.8899,
      1.4389,
      1.5708,
-     null,
+     1.594,
      1.7946,
      1.7232,
      1.7947
@@ -170,7 +170,7 @@
      0.8888,
      1.4206,
      1.5118,
-     null,
+     1.5452,
      1.7086,
      1.6488,
      1.7101
@@ -181,7 +181,7 @@
      0.9584,
      1.3997,
      1.5413,
-     null,
+     1.5252,
      1.5726,
      1.5684,
      1.5697
@@ -192,7 +192,7 @@
      0.8981,
      1.2243,
      1.6234,
-     null,
+     1.4931,
      1.7989,
      null,
      null
@@ -203,7 +203,7 @@
      0.8975,
      1.206,
      1.5947,
-     null,
+     1.471,
      1.7103,
      null,
      null
@@ -214,7 +214,7 @@
      0.9567,
      1.3011,
      1.5411,
-     null,
+     1.4625,
      1.5715,
      null,
      null
@@ -253,7 +253,7 @@
      1.5705
     ]
    ],
-   "source": "results/<run>/scores.csv and the scores.csv of [S64] at origin/feature/contrastive-forecasting-513-sigrege01:reports/2026-12-01_timestral_backbone/results/<run>/scores.csv (scripts/plot_scores.py). The runs at λ=1/2 have no 60k stop. For RSphere λ=1/10, its scores.csv gives the 80k rows, and a null marks a stop with no score"
+   "source": "results/<run>/scores.csv and the scores.csv of [S64] at origin/feature/contrastive-forecasting-513-sigrege01:reports/2026-12-01_timestral_backbone/results/<run>/scores.csv (scripts/plot_scores.py). The runs at λ=1/2 have no 60k stop. For RSphere λ=1/10, its scores.csv gives the rows of 10k, 20k, 40k, 60k and 80k"
   },
   "scores_gm_crps": {
    "columns": [
@@ -274,7 +274,7 @@
      0.7015,
      1.1202,
      1.0867,
-     null,
+     1.0943,
      1.1961,
      1.1182,
      1.2087
@@ -285,7 +285,7 @@
      0.6865,
      1.07,
      1.0401,
-     null,
+     1.0518,
      1.136,
      1.0696,
      1.1553
@@ -296,7 +296,7 @@
      0.6917,
      1.0239,
      1.0167,
-     null,
+     1.0275,
      1.0631,
      1.034,
      1.0619
@@ -307,7 +307,7 @@
      0.6499,
      1.1044,
      1.1063,
-     null,
+     1.1422,
      1.2045,
      1.1684,
      1.2093
@@ -318,7 +318,7 @@
      0.6447,
      1.0786,
      1.081,
-     null,
+     1.0969,
      1.1515,
      1.1213,
      1.155
@@ -329,7 +329,7 @@
      0.685,
      1.0446,
      1.0392,
-     null,
+     1.0463,
      1.0581,
      1.0561,
      1.0612
@@ -340,7 +340,7 @@
      0.6049,
      0.9797,
      1.0723,
-     null,
+     1.1042,
      1.2923,
      1.1599,
      1.2089
@@ -351,7 +351,7 @@
      0.6037,
      0.9689,
      1.0399,
-     null,
+     1.0684,
      1.235,
      1.1151,
      1.1547
@@ -362,7 +362,7 @@
      0.6574,
      0.9491,
      1.0415,
-     null,
+     1.0349,
      1.1358,
      1.0581,
      1.0602
@@ -373,7 +373,7 @@
      0.6054,
      0.8707,
      1.1165,
-     null,
+     1.0274,
      1.2392,
      null,
      null
@@ -384,7 +384,7 @@
      0.6036,
      0.8509,
      1.0983,
-     null,
+     1.0152,
      1.1811,
      null,
      null
@@ -395,7 +395,7 @@
      0.6535,
      0.8876,
      1.0473,
-     null,
+     0.9851,
      1.0978,
      null,
      null
@@ -434,7 +434,7 @@
      1.067
     ]
    ],
-   "source": "results/<run>/scores.csv and the scores.csv of [S64] at origin/feature/contrastive-forecasting-513-sigrege01:reports/2026-12-01_timestral_backbone/results/<run>/scores.csv (scripts/plot_scores.py). The runs at λ=1/2 have no 60k stop. For RSphere λ=1/10, its scores.csv gives the 80k rows, and a null marks a stop with no score"
+   "source": "results/<run>/scores.csv and the scores.csv of [S64] at origin/feature/contrastive-forecasting-513-sigrege01:reports/2026-12-01_timestral_backbone/results/<run>/scores.csv (scripts/plot_scores.py). The runs at λ=1/2 have no 60k stop. For RSphere λ=1/10, its scores.csv gives the rows of 10k, 20k, 40k, 60k and 80k"
   },
   "latent_cosines": {
    "columns": [
@@ -1989,12 +1989,66 @@
     "sigreg_time_slope"
    ],
    "rows": [
-    ["RSphere λ=1/10", 80, 0.5, 1.4558, 8.018, -10.8984, 7.5898, -11.5883],
-    ["RSphere λ=1/10", 80, 1.0, 5.8233, 3.3868, -0.3454, 2.4544, -0.5856],
-    ["RSphere λ=1/10", 80, 2.0, 23.2934, 5.574, 1.0961, 4.3557, 1.041],
-    ["RSphere λ=1/41", 80, 0.5, 2.9456, 9.3084, -5.5311, 8.6335, -5.639],
-    ["RSphere λ=1/41", 80, 1.0, 11.7824, 5.3482, -0.3421, 4.4755, -0.442],
-    ["RSphere λ=1/41", 80, 2.0, 47.1296, 6.3902, 0.4062, 5.3131, 0.3742]
+    [
+     "RSphere λ=1/10",
+     80,
+     0.5,
+     1.4558,
+     8.018,
+     -10.8984,
+     7.5898,
+     -11.5883
+    ],
+    [
+     "RSphere λ=1/10",
+     80,
+     1.0,
+     5.8233,
+     3.3868,
+     -0.3454,
+     2.4544,
+     -0.5856
+    ],
+    [
+     "RSphere λ=1/10",
+     80,
+     2.0,
+     23.2934,
+     5.574,
+     1.0961,
+     4.3557,
+     1.041
+    ],
+    [
+     "RSphere λ=1/41",
+     80,
+     0.5,
+     2.9456,
+     9.3084,
+     -5.5311,
+     8.6335,
+     -5.639
+    ],
+    [
+     "RSphere λ=1/41",
+     80,
+     1.0,
+     11.7824,
+     5.3482,
+     -0.3421,
+     4.4755,
+     -0.442
+    ],
+    [
+     "RSphere λ=1/41",
+     80,
+     2.0,
+     47.1296,
+     6.3902,
+     0.4062,
+     5.3131,
+     0.3742
+    ]
    ],
    "source": "results/sigreg_scale_on_latents.csv (scripts/sigreg_scale_on_latents.py, protocol): h of the 80k save of each run on the 64 windows, times the factor. h_sq_per_coordinate is the mean square of the scaled h per coordinate. Each slope is with respect to the root mean square of the scaled h. The run IDs in the CSV: rsphere_lambda10 (RSphere λ=1/10) and run3b (RSphere λ=1/41)."
   }
