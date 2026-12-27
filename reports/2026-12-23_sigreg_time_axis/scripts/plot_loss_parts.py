@@ -6,7 +6,8 @@ and of RSphere λ=1/41 at c=1.44, stacked, one panel each.
 Data: results/<run>/<run>_losses.csv.gz. RSphere also has the _r4 resume file: the base file keeps only the steps
 before the first step of the resume. A part is a logged term times its coefficient in the loss: 40 or 1 for L_align
 (4 x --align-weight 10 or 0.25), 1 for each SIGReg term. The script stops when the parts do not add up to the logged
-loss. The steps go into 90 bins of equal width on a log scale. Writes plots/loss_parts.png.
+loss. The steps go into 80 bins: 90 points of equal spacing on a log scale, rounded to whole steps with the duplicates
+removed, give their edges. Writes plots/loss_parts.png.
 """
 import re
 from pathlib import Path
