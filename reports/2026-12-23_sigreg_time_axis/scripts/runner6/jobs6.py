@@ -1,5 +1,5 @@
 """cf#528 RSphere λ=1/41 at c = 1.44 (run_brief_c144.md): the GPU queue and the alarms of c144 on cf-528i (2 x RTX 5090).
-jobs5.py of runner5 with its own file names (jobs6.json, jobs6.log, the prefix "jobs6"); no other change. jobs6.json: slot 0 =
+jobs5.py of runner5 with its own file names (jobs6.json, jobs6.log, the prefix "jobs6"). No other change. jobs6.json: slot 0 =
 GPU 0 (the trainer, then heads and scores), slot 1 = GPU 1 (heads first, then scores), slot 2 = a score-only slot on GPU 1
 (a head holds about 25.2 GB and a score 1.0 to 3.3 GB: together 28.5 GB of 32.6 GB, as on cf-528h). The text of runner5:
 cf#528 L_align 1 (run_brief_lalign1.md): the GPU queue and the alarms of 3Sphere@1 and 3Clean@1 on cf-528h (4 x RTX 5090).
