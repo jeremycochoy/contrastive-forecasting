@@ -1,0 +1,56 @@
+2026-12-27T11:45:08Z measure_lambda10.sh rsphere_lambda10, stops 1 5
+b9827a4117a815098e48f32ab7d5c811  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_1k.pth
+4dfcc4d6eca109ae68d27c01710226e2  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_5k.pth
+64 windows of 32768 values, 6 datasets
+rsphere_lambda10 1k: across 0.3271; lag 1: 0.3986, lag 4: 0.2887, lag 16: 0.3054, lag 64: 0.3228, lag 512: 0.3085 (3 s)
+rsphere_lambda10 5k: across 0.1530; lag 1: 0.2022, lag 4: 0.0916, lag 16: 0.0673, lag 64: 0.1416, lag 512: 0.1559 (2 s)
+/tmp/contrastive-forecasting-528/reports/2026-12-23_sigreg_time_axis/scripts/logs/latent_position_rsphere_lambda10_1_5.csv: 2 rows
+latent_position.py rc 0
+rsphere_lambda10 1k: c 0.6819, mean of r squared 0.1472, r squared per coordinate 0.8291, h squared per coordinate 1.0628, cos(h, f) 0.5854, c before the sphere 0.7202, f before the sphere squared 0.9957 (17 s)
+rsphere_lambda10 5k: c 0.4145, mean of r squared 0.0096, r squared per coordinate 0.4241, h squared per coordinate 1.0240, cos(h, f) 0.7880, c before the sphere 0.3920, f before the sphere squared 0.7867 (16 s)
+/tmp/contrastive-forecasting-528/reports/2026-12-23_sigreg_time_axis/scripts/logs/residual_variance_rsphere_lambda10_1_5.csv: 2 rows
+residual_variance.py rc 0
+2026-12-27T11:45:52Z end
+2026-12-27T12:17:52Z measure_lambda10.sh rsphere_lambda10, stops 10 20
+2734e4d89c833a60d72830e0f937f56b  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_10k.pth
+fc5daf80404bb3bb999fe15b146ad974  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_20k.pth
+64 windows of 32768 values, 6 datasets
+rsphere_lambda10 10k: across 0.1169; lag 1: 0.0911, lag 4: 0.0831, lag 16: 0.0929, lag 64: 0.0803, lag 512: 0.1129 (2 s)
+rsphere_lambda10 20k: across 0.2357; lag 1: 0.2762, lag 4: 0.2285, lag 16: 0.2394, lag 64: 0.2607, lag 512: 0.2525 (2 s)
+/tmp/contrastive-forecasting-528/reports/2026-12-23_sigreg_time_axis/scripts/logs/latent_position_rsphere_lambda10_10_20.csv: 2 rows
+latent_position.py rc 0
+rsphere_lambda10 10k: c 0.5054, mean of r squared 0.0416, r squared per coordinate 0.5470, h squared per coordinate 1.0437, cos(h, f) 0.7265, c before the sphere 0.5049, f before the sphere squared 0.3867 (11 s)
+rsphere_lambda10 20k: c 0.6029, mean of r squared 0.0707, r squared per coordinate 0.6737, h squared per coordinate 1.4566, cos(h, f) 0.6632, c before the sphere 0.9762, f before the sphere squared 0.0692 (11 s)
+/tmp/contrastive-forecasting-528/reports/2026-12-23_sigreg_time_axis/scripts/logs/residual_variance_rsphere_lambda10_10_20.csv: 2 rows
+residual_variance.py rc 0
+2026-12-27T12:18:21Z end
+2026-12-27T12:59:51Z measure_lambda10.sh rsphere_lambda10, stops 40
+c97572c3893b8e99f3bc4e073ba905ee  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_40k.pth
+64 windows of 32768 values, 6 datasets
+rsphere_lambda10 40k: across 0.3675; lag 1: 0.3894, lag 4: 0.3643, lag 16: 0.3693, lag 64: 0.3759, lag 512: 0.3757 (2 s)
+/tmp/contrastive-forecasting-528/reports/2026-12-23_sigreg_time_axis/scripts/logs/latent_position_rsphere_lambda10_40.csv: 1 rows
+latent_position.py rc 0
+rsphere_lambda10 40k: c 0.5037, mean of r squared 0.0724, r squared per coordinate 0.5761, h squared per coordinate 2.5380, cos(h, f) 0.7119, c before the sphere 1.5707, f before the sphere squared 0.0119 (11 s)
+/tmp/contrastive-forecasting-528/reports/2026-12-23_sigreg_time_axis/scripts/logs/residual_variance_rsphere_lambda10_40.csv: 1 rows
+residual_variance.py rc 0
+2026-12-27T13:00:08Z end
+2026-12-27T13:41:39Z measure_lambda10.sh rsphere_lambda10, stops 60
+43ca89ae7705772e0e28746f542e1ea0  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_60k.pth
+64 windows of 32768 values, 6 datasets
+rsphere_lambda10 60k: across 0.3351; lag 1: 0.3353, lag 4: 0.3193, lag 16: 0.3243, lag 64: 0.3231, lag 512: 0.3345 (2 s)
+/tmp/contrastive-forecasting-528/reports/2026-12-23_sigreg_time_axis/scripts/logs/latent_position_rsphere_lambda10_60.csv: 1 rows
+latent_position.py rc 0
+rsphere_lambda10 60k: c 0.4661, mean of r squared 0.0509, r squared per coordinate 0.5169, h squared per coordinate 4.4241, cos(h, f) 0.7415, c before the sphere 3.0084, f before the sphere squared 0.0053 (13 s)
+/tmp/contrastive-forecasting-528/reports/2026-12-23_sigreg_time_axis/scripts/logs/residual_variance_rsphere_lambda10_60.csv: 1 rows
+residual_variance.py rc 0
+2026-12-27T13:41:58Z end
+2026-12-27T14:24:28Z measure_lambda10.sh rsphere_lambda10, stops 80
+03d464fda2af3242d612909d6ff2c444  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_80k.pth
+64 windows of 32768 values, 6 datasets
+rsphere_lambda10 80k: across 0.3568; lag 1: 0.3792, lag 4: 0.3419, lag 16: 0.3445, lag 64: 0.3627, lag 512: 0.3474 (2 s)
+/tmp/contrastive-forecasting-528/reports/2026-12-23_sigreg_time_axis/scripts/logs/latent_position_rsphere_lambda10_80.csv: 1 rows
+latent_position.py rc 0
+rsphere_lambda10 80k: c 0.4388, mean of r squared 0.0433, r squared per coordinate 0.4821, h squared per coordinate 5.8233, cos(h, f) 0.7590, c before the sphere 3.8130, f before the sphere squared 0.0037 (14 s)
+/tmp/contrastive-forecasting-528/reports/2026-12-23_sigreg_time_axis/scripts/logs/residual_variance_rsphere_lambda10_80.csv: 1 rows
+residual_variance.py rc 0
+2026-12-27T14:24:49Z end

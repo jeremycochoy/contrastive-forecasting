@@ -3,6 +3,7 @@ the scale of h. Bottom row: c of r on the sphere (r = sphere(h) - f, the targets
 sphere (r = h - f, the target 0.73 of Clean), cos(h, f) and the scale of f before the sphere.
 
 Cosines (scripts/latent_position.py: 64 real windows, 2,048 patches each): results/latent_position.csv ([S64] from 10k),
+results/latent_position_ema_80k.csv ([E+Lrep] and [F+Lrep] at 80k, scripts/measure_ema_cosines.sh),
 the latent_position.csv of the results folder with sigregbatch1 and no sigregt1 in its name ([S64] at 1k and 5k), and
 the latent_position.csv in the results folder of each run. The other measures (scripts/residual_variance.py, the same
 windows): results/residual_variance.csv and residual_variance_before_sphere.csv ([S64], [E+Lrep] and [F+Lrep]), the
@@ -21,6 +22,7 @@ RESULTS = HERE.parent / "results"
 STEM = "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_"
 RUN3B = STEM + "sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k"
 RUN_C144 = STEM + "sigregh0_sigregt1_sigregbatch1_sigregressphere1c144_b64_fb64_d2z80k"
+RUN_L10 = STEM + "lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k"
 RUN3CLEAN = STEM + "sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k"
 RUN3B_L1 = STEM + "lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k"
 RUN3CLEAN_L1 = STEM + "lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k"
@@ -30,12 +32,13 @@ SOURCES = [("residual_variance.csv", None), ("residual_variance_before_sphere.cs
            (f"{RUN3B}/residual_variance_parts.csv", None), (f"{RUN3B}/residual_variance_3sphere.csv", None),
            (f"{RUN3B}/residual_variance_ref.csv", "S64"), (f"{S64_PARTS}/residual_variance_ref.csv", "S64"),
            (f"{RUN3CLEAN}/residual_variance.csv", None), (f"{RUN3B_L1}/residual_variance.csv", None),
-           (f"{RUN3CLEAN_L1}/residual_variance.csv", None), (f"{RUN_C144}/residual_variance.csv", None)]
-RUNS = ("S64", "run3b", "rsphere_c144", "run3sphere_lalign1", "run3clean", "run3clean_lalign1")
-HUE = {"S64": "#56b4e9", "run3b": "#d62728", "rsphere_c144": "#7b3294", "run3sphere_lalign1": "#ee7fac", "run3clean": "#bcbd22",
-       "run3clean_lalign1": "#009e73"}
-LABEL = {"S64": "[S64] (EMA teacher)", "run3b": "RSphere λ=1/41", "rsphere_c144": "RSphere λ=1/41, c=1.44",
-         "run3sphere_lalign1": "RSphere λ=1/2",
+           (f"{RUN3CLEAN_L1}/residual_variance.csv", None), (f"{RUN_C144}/residual_variance.csv", None),
+           (f"{RUN_L10}/residual_variance.csv", None)]
+RUNS = ("S64", "run3b", "rsphere_lambda10", "run3sphere_lalign1", "rsphere_c144", "run3clean", "run3clean_lalign1")
+HUE = {"S64": "#56b4e9", "run3b": "#d62728", "rsphere_lambda10": "#0072b2", "run3sphere_lalign1": "#ee7fac",
+       "rsphere_c144": "#7b3294", "run3clean": "#bcbd22", "run3clean_lalign1": "#009e73"}
+LABEL = {"S64": "[S64] (EMA teacher)", "run3b": "RSphere λ=1/41", "rsphere_lambda10": "RSphere λ=1/10",
+         "run3sphere_lalign1": "RSphere λ=1/2", "rsphere_c144": "RSphere λ=1/41, c=1.44",
          "run3clean": "Clean λ=1/41", "run3clean_lalign1": "Clean λ=1/2"}
 OTHERS, OTHER_HUE = ("E+Lrep", "F+Lrep"), "#7f7f7f"
 COSINES = [("across_same_patch", "2 series, the same patch"), ("within_lag1", "lag 1 patch, one series"),
@@ -57,8 +60,8 @@ def style(ax):
 
 
 def cosines():
-    files = [RESULTS / "latent_position.csv"] + [RESULTS / d / "latent_position.csv"
-                                                 for d in (RUN3B, RUN_C144, RUN3CLEAN, RUN3B_L1, RUN3CLEAN_L1)]
+    files = [RESULTS / "latent_position.csv", RESULTS / "latent_position_ema_80k.csv"] + [RESULTS / d / "latent_position.csv"
+                                                 for d in (RUN3B, RUN_C144, RUN_L10, RUN3CLEAN, RUN3B_L1, RUN3CLEAN_L1)]
     early = pd.read_csv(RESULTS / S64_EARLY / "latent_position.csv")
     return pd.concat([pd.read_csv(f) for f in files] + [early[early.run == "S64"]])
 
@@ -80,11 +83,15 @@ def lines(ax, df, column):
         ax.plot(d.stop_k, d[column], color=HUE[run], lw=2, marker="o", ms=4)
 
 
+def others(ax, df, column):
+    d = df[df.run.isin(OTHERS)].dropna(subset=[column])
+    ax.plot(d.stop_k, d[column], ls="none", marker="D", ms=5, color=OTHER_HUE)
+
+
 def measure_panel(ax, df, column, title, scale, targets):
     style(ax)
     lines(ax, df, column)
-    others = df[df.run.isin(OTHERS)].dropna(subset=[column])
-    ax.plot(others.stop_k, others[column], ls="none", marker="D", ms=5, color=OTHER_HUE)
+    others(ax, df, column)
     for value in targets:
         ax.axhline(value, color=INK2, lw=1, ls="--")
     ax.set_yscale(scale)
@@ -104,6 +111,7 @@ def main():
     for ax, (column, title) in zip(axes[0], COSINES):
         style(ax)
         lines(ax, cos, column)
+        others(ax, cos, column)
         ax.set_ylim(-0.12, 1.08)
         ax.set_title(title, fontsize=10, color=INK)
         ax.set_ylabel("mean cosine of h (patch latent)", fontsize=9, color=INK)

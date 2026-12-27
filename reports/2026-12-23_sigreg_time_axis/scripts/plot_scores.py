@@ -1,9 +1,9 @@
-"""cf#528 figure 1: GM-MASE and GM-CRPS against the training step, the 5 runs against [S64].
+"""cf#528 figure 1: GM-MASE and GM-CRPS against the training step, the 6 runs against [S64].
 
 Data: results/<run>/scores.csv (this PR) and the scores.csv of [S64] (the branch of cf#513). The band around
 [S64] is the noise threshold of the paper figure: the largest gap between the 2 seeds of [E+Lrep] at one stop from
 40k on (0.0186 GM-MASE, 0.0105 GM-CRPS, figures_cf513/README.md of the cf#513 branch). The 60k and 80k scores of
-RSphere come from its resume (the _r4 saves). Run from this folder:
+RSphere λ=1/41 come from its resume (the _r4 saves). RSphere λ=1/10 has scores at 80k only. Run from this folder:
     python3 plot_scores.py
 """
 import io
@@ -18,6 +18,8 @@ RUN3B = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_
          "_sigregressphere1_b64_fb64_d2z80k")
 RUN_C144 = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1"
             "_sigregbatch1_sigregressphere1c144_b64_fb64_d2z80k")
+RUN_L10 = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1"
+           "_sigregbatch1_sigregressphere1_b64_fb64_d2z80k")
 RUN3CLEAN = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1"
              "_sigregresprespherec073_sigregf1_b64_fb64_d2z80k")
 RUN3B_L1 = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1"
@@ -30,13 +32,12 @@ S64_REF = ("origin/feature/contrastive-forecasting-513-sigrege01:"
 CONTEXTS = [("ts", "context 32,768"), ("ts_c8192", "context 8,192"), ("ts_c1024", "context 1,024")]
 METRICS = [("gm_mase", "GM-MASE"), ("gm_crps", "GM-CRPS")]
 BAND = {"gm_mase": 0.0186, "gm_crps": 0.0105}
-RUNS = ("S64", "run3b", "rsphere_c144", "run3sphere_lalign1", "run3clean", "run3clean_lalign1")
-HUE = {"S64": "#56b4e9", "run3b": "#d62728", "rsphere_c144": "#7b3294", "run3sphere_lalign1": "#ee7fac", "run3clean": "#bcbd22",
-       "run3clean_lalign1": "#009e73"}
-LABEL = {"S64": "[S64] (EMA teacher)",
-         "run3b": "RSphere λ=1/41", "rsphere_c144": "RSphere λ=1/41, c=1.44", "run3sphere_lalign1": "RSphere λ=1/2",
-         "run3clean": "Clean λ=1/41",
-         "run3clean_lalign1": "Clean λ=1/2"}
+RUNS = ("S64", "run3b", "rsphere_lambda10", "run3sphere_lalign1", "rsphere_c144", "run3clean", "run3clean_lalign1")
+HUE = {"S64": "#56b4e9", "run3b": "#d62728", "rsphere_lambda10": "#0072b2", "run3sphere_lalign1": "#ee7fac",
+       "rsphere_c144": "#7b3294", "run3clean": "#bcbd22", "run3clean_lalign1": "#009e73"}
+LABEL = {"S64": "[S64] (EMA teacher)", "run3b": "RSphere λ=1/41", "rsphere_lambda10": "RSphere λ=1/10",
+         "run3sphere_lalign1": "RSphere λ=1/2", "rsphere_c144": "RSphere λ=1/41, c=1.44",
+         "run3clean": "Clean λ=1/41", "run3clean_lalign1": "Clean λ=1/2"}
 INK, GRID = "#191919", "#e6e6e6"
 
 
@@ -49,8 +50,8 @@ def style(ax):
 
 def main():
     runs = {name: pd.read_csv(HERE.parent / "results" / d / "scores.csv")
-            for name, d in [("run3b", RUN3B), ("rsphere_c144", RUN_C144), ("run3clean", RUN3CLEAN), ("run3sphere_lalign1", RUN3B_L1),
-                            ("run3clean_lalign1", RUN3CLEAN_L1)]}
+            for name, d in [("run3b", RUN3B), ("rsphere_c144", RUN_C144), ("rsphere_lambda10", RUN_L10),
+                            ("run3clean", RUN3CLEAN), ("run3sphere_lalign1", RUN3B_L1), ("run3clean_lalign1", RUN3CLEAN_L1)]}
     csv = subprocess.run(["git", "show", S64_REF], capture_output=True, check=True).stdout
     runs["S64"] = pd.read_csv(io.BytesIO(csv))
     fig, axes = plt.subplots(2, 3, figsize=(10.5, 5.9), sharex=True, sharey="row")
