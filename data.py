@@ -51,6 +51,7 @@ import threading
 import time
 import warnings
 from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import parse_qs, urlparse
 
 import numpy as np
 import pyarrow as pa
@@ -109,31 +110,52 @@ SHUFFLE_WINDOWS = 4096
 FETCH_TRIES = 20  # 19 waits of 1, 2, 4 ... up to 300 s: a Hub outage of 1 hour costs no run
 FETCH_WAIT_CAP = 300.0
 LOAD_RETRIES = 3  # the stream reads a failed chunk or file again, up to this count
+CDN_MARGIN = 300.0  # the reads use a signed CDN address until 5 minutes before it expires
+CDN_ADDRESSES = {}  # (path, revision): (address, headers, the end of its use), for all the threads
 
 
 def log(message):
     print(f"[data] {message}", flush=True)
 
 
+def read_address(path, revision):
+    """The address and the headers of the range reads of a file of the dataset. The Hub sends a
+    file to a signed CDN address that expires after 1 hour. The Hub counts each request to its own
+    address (3,000 in 5 minutes with no token), and it does not count the reads of the CDN address.
+    Thus one read of 1 byte finds the CDN address, and the reads use it until CDN_MARGIN before it
+    expires. A file that the Hub sends itself keeps the Hub address."""
+    kept = CDN_ADDRESSES.get((path, revision))
+    if kept and time.time() < kept[2]:
+        return kept[0], kept[1]
+    hub = hf_hub_url(HF_REPO, path, repo_type="dataset", revision=revision)
+    headers = build_hf_headers()  # the token of HF_TOKEN, else of `huggingface-cli login`
+    r = get_session().get(hub, headers={**headers, "Range": "bytes=0-0"}, timeout=120)
+    r.raise_for_status()
+    expires = parse_qs(urlparse(r.url).query).get("Expires")
+    kept = (r.url, {}, float(expires[0]) - CDN_MARGIN) if expires else (hub, headers, math.inf)
+    CDN_ADDRESSES[(path, revision)] = kept
+    return kept[0], kept[1]
+
+
 def fetch(path, start, end, revision, root):
     """The bytes [start, end) of a file of the dataset: from the folder `root`, or from the Hub by
-    an HTTP range request. A failed request starts again after 1, 2, 4 ... up to 300 s."""
+    an HTTP range request to the address of read_address. A failed request forgets the address,
+    and starts again after 1, 2, 4 ... up to 300 s."""
     if root is not None:
         with open(os.path.join(root, path), "rb") as f:
             f.seek(start)
             return f.read(end - start)
-    url = hf_hub_url(HF_REPO, path, repo_type="dataset", revision=revision)
-    headers = build_hf_headers()  # the token of HF_TOKEN, else of `huggingface-cli login`
-    headers["Range"] = f"bytes={start}-{end - 1}"
     for attempt in range(FETCH_TRIES):
         try:
-            r = get_session().get(url, headers=headers, timeout=120)
+            url, headers = read_address(path, revision)
+            r = get_session().get(url, headers={**headers, "Range": f"bytes={start}-{end - 1}"}, timeout=120)
             r.raise_for_status()
             if r.status_code == 206 and len(r.content) == end - start:
                 return r.content
             error = RuntimeError(f"HTTP {r.status_code}, {len(r.content)} bytes")
-        except Exception as e:  # a network error: read the same range again
+        except Exception as e:  # a network error, or an expired address: read the same range again
             error = e
+        CDN_ADDRESSES.pop((path, revision), None)
         log(f"range read {path} [{start}, {end}) failed, try {attempt + 1}/{FETCH_TRIES}: "
             f"{str(error)[:300]}")
         if attempt + 1 < FETCH_TRIES:

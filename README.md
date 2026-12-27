@@ -35,6 +35,14 @@ pip install --uploaded-prior-to=P7D torch numpy pandas scipy pyarrow huggingface
 export HF_TOKEN=<a read token of Hugging Face>   # the stream reads Salesforce/GiftEvalPretrain
 ```
 
+### The stream from the Hub
+
+The stream reads the record batches of the dataset by HTTP byte range. The Hub sends each file to a signed CDN
+address that expires after 1 hour. The Hub counts each request to its own address: with no token, 3,000 requests in
+5 minutes. The stream asks the Hub for the CDN address of a file one time, and reads from that address until
+5 minutes before it expires. A run at window 32,768 and batch 64 reads approximately 22 MB at each step, thus
+approximately 1.7 TB in 80,000 steps.
+
 ### A local copy of GiftEvalPretrain
 
 With `--data-root <folder>`, the stream of `train.py` and `train_head.py` reads a local copy of the dataset.
@@ -831,6 +839,8 @@ only. A save before #518 trains its head and scores with the numbers of the code
 rules of its save, and an `--init-from` starts a run with the rules of Timestral.
 `tests/test_local_copy.py` checks that the download of a local copy reads the revision of the package index,
 and each file of the index.
+`tests/test_cdn_address.py` checks that one request to the Hub serves the reads of a file until 5 minutes before
+its CDN address expires, that the reads give the bytes of a local copy, and that the CDN reads send no token.
 `tests/test_synthetic_only.py` checks a run on synthetic rows only: the rows of the mix of
 `synthetic8h_const`, the error of a mix that does not fit in the batch, no read of the stream, and
 one batch of 8,192 values against the digests of timestral-reproduction. It also checks that a
