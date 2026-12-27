@@ -1,0 +1,13 @@
+2026-12-27T16:17:19Z
+03d464fda2af3242d612909d6ff2c444  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_80k.pth
+b649455a6703638b43d93dcb418e2d2c  /home/jupyter/cf_runs/cf-528/3sphere_cf-528e/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_80k.pth
+8a9dd9218a6874b8cd3f237008ec01e2  sigreg_scale_on_latents.py
+16eb6d3ac0b9123d12c7bb07bd7f9d35  latent_position.py
+a091d4265617e582b1467a1d559b27c5  /home/jupyter/cf_runs/cf-528/code_33e5df3d_cdn/loss.py
+2c39681d8447058e095bbfd31f83db1e  /home/jupyter/cf_runs/cf-528/latent_position/windows.npz
+{'run': 'rsphere_lambda10', 'stop_k': '80', 'factor': 0.5, 'h_sq_per_coordinate': '1.4558', 'sigreg_batch': '8.0180', 'sigreg_batch_slope': '-10.8984', 'sigreg_time': '7.5898', 'sigreg_time_slope': '-11.5883'}
+{'run': 'rsphere_lambda10', 'stop_k': '80', 'factor': 1.0, 'h_sq_per_coordinate': '5.8233', 'sigreg_batch': '3.3868', 'sigreg_batch_slope': '-0.3454', 'sigreg_time': '2.4544', 'sigreg_time_slope': '-0.5856'}
+{'run': 'rsphere_lambda10', 'stop_k': '80', 'factor': 2.0, 'h_sq_per_coordinate': '23.2934', 'sigreg_batch': '5.5740', 'sigreg_batch_slope': '+1.0961', 'sigreg_time': '4.3557', 'sigreg_time_slope': '+1.0410'}
+{'run': 'run3b', 'stop_k': '80', 'factor': 0.5, 'h_sq_per_coordinate': '2.9456', 'sigreg_batch': '9.3084', 'sigreg_batch_slope': '-5.5311', 'sigreg_time': '8.6335', 'sigreg_time_slope': '-5.6390'}
+{'run': 'run3b', 'stop_k': '80', 'factor': 1.0, 'h_sq_per_coordinate': '11.7824', 'sigreg_batch': '5.3482', 'sigreg_batch_slope': '-0.3421', 'sigreg_time': '4.4755', 'sigreg_time_slope': '-0.4420'}
+{'run': 'run3b', 'stop_k': '80', 'factor': 2.0, 'h_sq_per_coordinate': '47.1296', 'sigreg_batch': '6.3902', 'sigreg_batch_slope': '+0.4062', 'sigreg_time': '5.3131', 'sigreg_time_slope': '+0.3742'}
