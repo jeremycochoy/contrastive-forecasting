@@ -1,0 +1,5 @@
+2026-12-27T00:27:50Z suite: pytest: pytest 9.0.1; code /workspace/code_108cd141; GPU 0: NVIDIA GeForce RTX 5090, 25167 MiB; TORCHINDUCTOR_CACHE_DIR=/workspace/inductor_cache/suite_108cd141; 4 threads
+2026-12-27T00:27:50Z suite: start: python -m pytest -q -p no:cacheprovider -rfEs --continue-on-collection-errors tests/test_synthetic_only.py::test_the_rows_are_those_of_timestral_bit_for_bit
+..                                                                       [100%]
+2 passed in 2.94s
+2026-12-27T00:27:54Z suite: end: rc 0; the used memory of GPU 0 during the suite: 25167 to 25167 MiB (1 samples)

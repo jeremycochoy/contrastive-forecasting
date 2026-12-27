@@ -1,0 +1,4 @@
+{"gpus": [2, 0, 1], "slot_gpu": {"2": 1}, "score_slots": [2],
+ "runs": [
+  {"tag": "c144", "dir": "/workspace/cf528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1c144_b64_fb64_d2z80k", "stops": [10, 20, 40, 60, 80], "trainer_gpu": 0}
+ ]}

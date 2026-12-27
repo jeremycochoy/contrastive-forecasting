@@ -1,0 +1,8 @@
+2026-12-27T01:09:05Z
+cf-528i: the last score of the run on elisa; c144: heads 10k 20k 40k 60k 80k; scores ok 15 of 15; PULL END 0 mismatch, audit_s3 exit 0, box logs 26 files, 0 mismatch
+Destroyed instance 68198612
+  Label:  cf-528i
+  GPU:    2× RTX 5090
+  Uptime: 3h 50m
+  Spent:  $9.04
+vastrun-destroy rc 0

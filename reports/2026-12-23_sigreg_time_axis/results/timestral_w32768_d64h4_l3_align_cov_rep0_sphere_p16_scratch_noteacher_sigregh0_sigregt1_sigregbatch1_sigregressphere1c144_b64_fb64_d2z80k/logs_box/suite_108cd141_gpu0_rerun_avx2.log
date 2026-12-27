@@ -1,0 +1,39 @@
+2026-12-27T00:27:19Z suite: pytest: pytest 9.0.1; code /workspace/code_108cd141; GPU 0: NVIDIA GeForce RTX 5090, 25167 MiB; TORCHINDUCTOR_CACHE_DIR=/workspace/inductor_cache/suite_108cd141; 4 threads
+2026-12-27T00:27:19Z suite: start: python -m pytest -q -p no:cacheprovider -rfEs --continue-on-collection-errors tests/test_numbers.py::test_numbers[timestral_contrastive] tests/test_synthetic_only.py::test_the_rows_are_those_of_timestral_bit_for_bit
+..F                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_the_rows_are_those_of_timestral_bit_for_bit[256-8192-shares1-3258e931f9aa029d] _
+
+batch_size = 256, window = 8192
+shares = {'arma_ratio': 0.015625, 'composite_ratio': 0.4921875, 'crossfade_ratio': 0.4921875, 'mix': 'timestral', ...}
+expected = '3258e931f9aa029d'
+target = [(tensor([[[-8.7951e-01],
+         [-2.2092e+00],
+         [-2.2563e+00],
+         ...,
+         [-2.2755e+01],
+      ... 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]))]
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bb0b8f13050>
+
+    @pytest.mark.parametrize("batch_size, window, shares, expected", [
+        (16, 256, SMALL, "6d4756762a8e2215"),
+        (256, W, TARGET, "3258e931f9aa029d")])
+    def test_the_rows_are_those_of_timestral_bit_for_bit(batch_size, window, shares, expected, target, monkeypatch):
+        """The digests of the values of the first 2 batches of FracMixLoader of timestral-reproduction c444d80, the code of
+        synthetic8h_const, at seed 0 (synthetic seed 10,000), with no mixup. Our synthetic seed [seed + 10,000, 0] gives
+        the draws of the seed seed + 10,000."""
+        no_stream(monkeypatch)
+        batches = target if batch_size == 256 else itertools.islice(data.batches(batch_size, **shares, seed=0,
+                                                                                 window=window), 2)
+>       assert digest(x for x, _, _ in batches) == expected
+E       AssertionError: assert '9d82d34bee4acd28' == '3258e931f9aa029d'
+E         
+E         - 3258e931f9aa029d
+E         + 9d82d34bee4acd28
+
+tests/test_synthetic_only.py:108: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_synthetic_only.py::test_the_rows_are_those_of_timestral_bit_for_bit[256-8192-shares1-3258e931f9aa029d]
+1 failed, 2 passed in 4.63s
+2026-12-27T00:27:25Z suite: end: rc 1; the used memory of GPU 0 during the suite: 25167 to 25167 MiB (3 samples)

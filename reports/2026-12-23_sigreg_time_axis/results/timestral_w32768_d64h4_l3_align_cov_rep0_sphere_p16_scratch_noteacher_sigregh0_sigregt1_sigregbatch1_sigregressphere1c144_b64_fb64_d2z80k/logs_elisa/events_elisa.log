@@ -1,0 +1,9 @@
+2026-12-26T21:29:44Z cf-528i GPU TESTS: 33e5df3d test_kernels, test_sigreg_residual rc 0 on GPUs 0 and 1
+2026-12-26T21:51:45Z cf-528i COPY CHECK PASS: 1. files of the index in the folder: 6370 of 6370 (924.4 GB). Missing: none. Shorter than the index needs: none;2. files with the size of the Hub: 6370 of 6370. Other: none;3. files with the sha256 of the Hub: 6370 of 6370. Other: none. 1.1 min, 13499 MB/s with 32 workers
+2026-12-26T21:51:57Z cf-528i ARGS CHECK PASS on the box: residual_variance: reference 0.72, new 1.44: allowed;run_name: allowed;74 args equal, 2 differ
+2026-12-26T21:52:05Z cf-528i QUEUE START on cf-528i: jobs6.py pid 12336
+2026-12-26T21:54:16Z cf-528i TRAINER START (c144) on cf-528i GPU 0: PID 12511; timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1c144_b64_fb64_d2z80k: 3; loss = 40 x l_align + the SIGReg terms (rows 1 to 5: max relative gap 1.38e-07)
+2026-12-27T01:07:21Z cf-528i END CHECK 1: QUEUE END; c144: heads 10k 20k 40k 60k 80k; scores ok 15 of 15;
+2026-12-27T01:09:04Z cf-528i END CHECKS PASS: the last score of the run on elisa; PULL END 0 mismatch; audit_s3 exit 0; box logs 26 files, 0 mismatch; final pairs in permanent/
+2026-12-27T01:09:30Z cf-528i BOX DESTROYED:  Uptime: 3h 50m, Spent: $9.04
+2026-12-27T01:09:31Z cf-528i TONK: the 2 GPU bookings and the machine retracted (entries of cf-528i left: 0+0)

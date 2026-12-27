@@ -1,0 +1,10 @@
+2026-12-26T21:53:02Z run.sh: python3 /workspace/code_33e5df3d/train.py --arch timestral --query-tokens --rep-weight 0 --teacher none --sigreg-h 0 --sigreg-t 1 --sigreg-batch 1 --sigreg-residual 1 --residual-variance 1.44 --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 64 --heads 4 --encoder-layers 3 --forecaster-layers 3 --patch 16 --forecast-block 64 --late-queries off --latent-sphere true --run-name timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1c144_b64_fb64_d2z80k  (threads 4, Hub token: no)
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1c144_b64_fb64_d2z80k: 369,611 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align
+first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+[    200] loss=99.4727  lr=2e-05  3.01 steps/s  step=332ms  ETA 7.4h
+step,loss,hf_rows_consumed,synth_rows_consumed,mixup_applied,rep_w,l_align,sigreg_e,sigreg_t,sigreg_batch,sigreg_residual
+1,149.10595703125,53,6,1,0.0,1.9390110969543457,30.522315979003906,14.072216033935547,14.226578712463379,12.724417686462402
+2,144.98239135742188,106,12,0,0.0,1.9539361000061035,31.301319122314453,16.929920196533203,9.770358085632324,8.823369979858398
+3,138.30494689941406,159,18,0,0.0,1.952349305152893,26.548011779785156,14.878158569335938,9.584257125854492,9.200550079345703
+4,159.59716796875,212,24,1,0.0,1.9343394041061401,33.01628112792969,13.506715774536133,18.787979125976562,16.912620544433594
+5,151.05003356933594,265,30,0,0.0,1.9522935152053833,33.13160705566406,18.692676544189453,11.244348526000977,9.889641761779785

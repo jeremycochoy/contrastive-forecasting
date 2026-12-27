@@ -1,0 +1,10 @@
+2026-12-27T00:40:13Z end6: start: wait for QUEUE END on cf-528i
+2026-12-27T01:07:21Z end6: EVENT END CHECK 1: QUEUE END; c144: heads 10k 20k 40k 60k 80k; scores ok 15 of 15;
+2026-12-27T01:08:51Z end6: 2. c144: 2026-12-27T01:08:39Z PULL END: 212 files on elisa, 0 mismatch; 48 .pth files on elisa, 48 in S3
+2026-12-27T01:09:01Z end6: 3. c144: audit_s3.py: 48 files of md5_record.tsv, 48 .pth files on elisa, 0 problem(s)
+2026-12-27T01:09:04Z end6: 4. fetch_box_logs6.sh: 26 files, 0 mismatch
+2026-12-27T01:09:04Z end6: 5. c144: the pair final in permanent/ (md5 = md5_record.tsv)
+2026-12-27T01:09:04Z end6: EVENT END CHECKS PASS: the last score of the run on elisa; PULL END 0 mismatch; audit_s3 exit 0; box logs 26 files, 0 mismatch; final pairs in permanent/
+2026-12-27T01:09:30Z end6: EVENT BOX DESTROYED:  Uptime: 3h 50m, Spent: $9.04
+2026-12-27T01:09:31Z end6: EVENT TONK: the 2 GPU bookings and the machine retracted (entries of cf-528i left: 0+0)
+2026-12-27T01:09:31Z end6: end
