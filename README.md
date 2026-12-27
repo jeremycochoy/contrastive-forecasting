@@ -39,10 +39,10 @@ export HF_TOKEN=<a read token of Hugging Face>   # the stream reads Salesforce/G
 
 The stream reads the record batches of the dataset by HTTP byte range. The Hub redirects each file request to a
 signed content delivery network (CDN) address, and that address expires after 1 hour. The Hub counts only the
-requests to its own address: with no token, it allows 3,000 requests in 5 minutes. The stream asks the Hub for
-the CDN address of a file one time. It reads from that address until 5 minutes before the address expires. With
-a window of 32,768 and a batch of 64, the stream reads approximately 22 MB at each step (approximately 1.7 TB in
-80,000 steps).
+requests to its own address: with no token, it allows 3,000 requests in 5 minutes. The stream asks the Hub for the
+CDN address of a file. It reads from that address until 5 minutes before the address expires, then it asks for a
+new address. With a window of 32,768 and a batch of 64, the stream reads approximately 22 MB at each step
+(approximately 1.7 TB in 80,000 steps).
 
 ### A local copy of GiftEvalPretrain
 
@@ -840,8 +840,9 @@ only. A save before #518 trains its head and scores with the numbers of the code
 rules of its save, and an `--init-from` starts a run with the rules of Timestral.
 `tests/test_local_copy.py` checks that the download of a local copy reads the revision of the package index,
 and each file of the index.
-`tests/test_cdn_address.py` checks 3 points: one Hub request serves the reads of a file until 5 minutes before
-its CDN address expires, the reads give the bytes of a local copy, and the CDN reads send no token.
+`tests/test_cdn_address.py` checks that one Hub request serves the reads of a file until 5 minutes before its CDN
+address expires. It also checks that the reads give the bytes of a local copy, and that the CDN reads send no
+token.
 `tests/test_synthetic_only.py` checks a run on synthetic rows only: the rows of the mix of
 `synthetic8h_const`, the error of a mix that does not fit in the batch, no read of the stream, and
 one batch of 8,192 values against the digests of timestral-reproduction. It also checks that a
