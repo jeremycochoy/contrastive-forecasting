@@ -1,0 +1,4 @@
+run,stop_k,save,windows,patches,width,c,mean_r_sq,r_sq_per_coordinate,h_sq_per_coordinate,cos_h_f
+run3,10,timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregres1_b64_fb64_d2z80k_10k.pth,64,2048,64,0.0144,0.0005,0.0148,2.4657,0.9926
+run3,20,timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregres1_b64_fb64_d2z80k_20k.pth,64,2048,64,0.0084,0.0001,0.0085,2.4058,0.9957
+S64,20,timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_20k.pth,64,2048,64,0.9471,0.0795,1.0266,0.9791,0.4867

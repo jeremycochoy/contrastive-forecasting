@@ -1,0 +1,43 @@
+2026-12-24T23:53:43Z HEAD START 10k on GPU 1: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k_10k.pth (follow_heads.sh, pid 19833)
+2026-12-25T00:30:44Z HEAD END 10k on GPU 1: [ 15000] loss=0.2126  lr=3.57e-08  6.63 steps/s  ETA 0.0h
+2026-12-25T00:30:44Z SCORE START 10k ts on GPU 1 (score_one.sh, pid 24354)
+2026-12-25T00:40:45Z SCORE FAILED 10k ts on GPU 1: end 'failed'
+2026-12-25T00:40:45Z HEAD START 20k on GPU 1: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k_20k.pth (follow_heads.sh, pid 25604)
+2026-12-25T00:43:18Z SCORE END 10k ts on GPU 1 (fix_score.sh: score.py --resume after the fix of the code copy): GM-MASE (97 configs): 1.6173 GM-CRPS (97 configs): 1.1332
+2026-12-25T01:14:47Z TRAINER END on GPU 0: 2026-12-25T01:13:53Z supervise: the trainer ended with code 0|2026-12-25T01:13:53Z supervise: stop file, end
+2026-12-25T01:14:47Z HEAD START 80k on GPU 0: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k_80k.pth (follow_heads.sh, pid 28858)
+2026-12-25T01:17:48Z HEAD END 20k on GPU 1: [ 15000] loss=0.2078  lr=3.57e-08  7.08 steps/s  ETA 0.0h
+2026-12-25T01:17:48Z SCORE START 20k ts on GPU 1 (score_one.sh, pid 29321)
+2026-12-25T01:27:48Z SCORE END 20k ts on GPU 1: GM-MASE (97 configs): 1.5348 GM-CRPS (97 configs): 1.1899
+2026-12-25T01:27:48Z HEAD START 40k on GPU 1: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k_40k.pth (follow_heads.sh, pid 30155)
+2026-12-25T01:52:50Z HEAD END 80k on GPU 0: [ 15000] loss=0.2234  lr=3.57e-08  6.93 steps/s  ETA 0.0h
+2026-12-25T01:52:50Z SCORE START 80k ts on GPU 0 (score_one.sh, pid 31628)
+2026-12-25T02:02:50Z SCORE END 80k ts on GPU 0: GM-MASE (97 configs): 1.7263 GM-CRPS (97 configs): 1.3266
+2026-12-25T02:02:50Z SCORE START 80k ts_c8192 on GPU 0 (score_one.sh, pid 32442)
+2026-12-25T02:05:50Z HEAD END 40k on GPU 1: [ 15000] loss=0.2145  lr=3.57e-08  6.91 steps/s  ETA 0.0h
+2026-12-25T02:05:50Z SCORE START 80k ts_c1024 on GPU 1 (score_one.sh, pid 32776)
+2026-12-25T02:08:50Z SCORE END 80k ts_c8192 on GPU 0: GM-MASE (97 configs): 1.6669 GM-CRPS (97 configs): 1.2806
+2026-12-25T02:08:50Z SCORE START 40k ts on GPU 0 (score_one.sh, pid 33244)
+2026-12-25T02:12:51Z SCORE END 80k ts_c1024 on GPU 1: GM-MASE (97 configs): 1.5601 GM-CRPS (97 configs): 1.2144
+2026-12-25T02:12:51Z HEAD START 60k on GPU 1: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k_60k.pth (follow_heads.sh, pid 33617)
+2026-12-25T02:18:51Z SCORE END 40k ts on GPU 0: GM-MASE (97 configs): 1.6413 GM-CRPS (97 configs): 1.2582
+2026-12-25T02:18:51Z SCORE START 10k ts_c8192 on GPU 0 (score_one.sh, pid 34266)
+2026-12-25T02:24:51Z SCORE END 10k ts_c8192 on GPU 0: GM-MASE (97 configs): 1.5424 GM-CRPS (97 configs): 1.0905
+2026-12-25T02:24:51Z SCORE START 10k ts_c1024 on GPU 0 (score_one.sh, pid 34877)
+2026-12-25T02:30:51Z SCORE END 10k ts_c1024 on GPU 0: GM-MASE (97 configs): 1.4577 GM-CRPS (97 configs): 1.0181
+2026-12-25T02:30:51Z SCORE START 20k ts_c8192 on GPU 0 (score_one.sh, pid 35416)
+2026-12-25T02:37:52Z SCORE END 20k ts_c8192 on GPU 0: GM-MASE (97 configs): 1.4979 GM-CRPS (97 configs): 1.1554
+2026-12-25T02:37:52Z SCORE START 20k ts_c1024 on GPU 0 (score_one.sh, pid 36041)
+2026-12-25T02:43:52Z SCORE END 20k ts_c1024 on GPU 0: GM-MASE (97 configs): 1.4510 GM-CRPS (97 configs): 1.1140
+2026-12-25T02:43:52Z SCORE START 40k ts_c8192 on GPU 0 (score_one.sh, pid 36680)
+2026-12-25T02:49:52Z SCORE END 40k ts_c8192 on GPU 0: GM-MASE (97 configs): 1.5844 GM-CRPS (97 configs): 1.2175
+2026-12-25T02:49:52Z HEAD END 60k on GPU 1: [ 15000] loss=0.2218  lr=3.57e-08  6.87 steps/s  ETA 0.0h
+2026-12-25T02:49:52Z SCORE START 60k ts on GPU 0 (score_one.sh, pid 37211)
+2026-12-25T02:49:52Z SCORE START 40k ts_c1024 on GPU 1 (score_one.sh, pid 37222)
+2026-12-25T02:55:52Z SCORE END 40k ts_c1024 on GPU 1: GM-MASE (97 configs): 1.5280 GM-CRPS (97 configs): 1.1572
+2026-12-25T02:55:52Z SCORE START 60k ts_c8192 on GPU 1 (score_one.sh, pid 38032)
+2026-12-25T02:59:53Z SCORE END 60k ts on GPU 0: GM-MASE (97 configs): 1.7171 GM-CRPS (97 configs): 1.3748
+2026-12-25T02:59:53Z SCORE START 60k ts_c1024 on GPU 0 (score_one.sh, pid 38510)
+2026-12-25T03:01:53Z SCORE END 60k ts_c8192 on GPU 1: GM-MASE (97 configs): 1.6578 GM-CRPS (97 configs): 1.3312
+2026-12-25T03:05:53Z SCORE END 60k ts_c1024 on GPU 0: GM-MASE (97 configs): 1.5559 GM-CRPS (97 configs): 1.2494
+2026-12-25T03:05:53Z QUEUE END: no job runs and no job can start. Heads done: 10k.done 20k.done 40k.done 60k.done 80k.done; scores ok: 15 of 15

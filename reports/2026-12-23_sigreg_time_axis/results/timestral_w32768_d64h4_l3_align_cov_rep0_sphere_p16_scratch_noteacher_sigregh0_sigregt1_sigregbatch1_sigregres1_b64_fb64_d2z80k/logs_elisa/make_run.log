@@ -1,0 +1,33 @@
+== /home/jupyter/cf_runs/cf-528/box_run/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregres1_b64_fb64_d2z80k: follow_heads.sh jobs_box.sh net_peers.py oom_guard.sh run.env run.sh score.env score_one.sh stop_at.sh supervise.sh
+== run.env against the [S64] box run.env (no comment lines):
+1,2c1,2
+< RUN=timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k
+< FLAGS="--arch timestral --query-tokens --rep-weight 0 --ema-schedule ramp --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 64 --heads 4 --encoder-layers 3 --forecaster-layers 3 --patch 16 --forecast-block 64 --late-queries off --latent-sphere true --run-name timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"
+---
+> RUN=timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregres1_b64_fb64_d2z80k
+> FLAGS="--arch timestral --query-tokens --rep-weight 0 --teacher none --sigreg-h 0 --sigreg-t 1 --sigreg-batch 1 --sigreg-residual 1 --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 64 --heads 4 --encoder-layers 3 --forecaster-layers 3 --patch 16 --forecast-block 64 --late-queries off --latent-sphere true --run-name timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregres1_b64_fb64_d2z80k"
+4c4
+< CODE=/workspace/cf513/code_f2c21236
+---
+> CODE=/workspace/code_5271b73a
+6c6
+< HF_TOKEN_FILE=${HF_TOKEN_FILE:-/root/.cf513_hf_token}
+---
+> HF_TOKEN_FILE=
+13c13
+< MAX_HEADS=4
+---
+> MAX_HEADS=2
+16c16
+< HEAD_CODE=/workspace/cf513/code_f2c21236
+---
+> HEAD_CODE=/workspace/code_5271b73a
+17a18,19
+> export HF_HUB_OFFLINE=1
+> export NUMPY_MADVISE_HUGEPAGE=0
+== score.env against the [S64] box score.env (no comment lines):
+1c1
+< SCORE_CODE=/workspace/cf513/code_f2c21236
+---
+> SCORE_CODE=/workspace/code_5271b73a
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregres1_b64_fb64_d2z80k

@@ -1,0 +1,14 @@
+2026-12-25T08:14:50Z
+cf-528d: the heads need about 25.1 GB (runs 1 and 3), more than the 24,564 MiB of the RTX 4090 of cf-528c
+Forwarding to vastai (you should have an issue tracked at https://github.com/jeremycochoy/vastrun-kit/issues for this gap).
+{
+ "instance_api_key": "(removed)",
+ "new_contract": 67894569,
+ "success": true
+}
+boot: running after 49 s
+key attached: 2026-12-16
+endpoint: ('91.226.144.238', 40322)
+ssh ok: True
+Claimed UNCLAIMED instance 67894569 as 'elisa'.
+Vast.ai display label set to 'cf-528d'.

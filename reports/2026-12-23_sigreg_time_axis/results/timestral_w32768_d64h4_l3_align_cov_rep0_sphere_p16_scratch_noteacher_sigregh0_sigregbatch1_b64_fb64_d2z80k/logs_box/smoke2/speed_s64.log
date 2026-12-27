@@ -1,0 +1,15 @@
+speed_s64: 369,611 parameters, 80000 steps of 0 real + 16 forked ARMA + 24 composite + 24 crossfade + 0 triplet rows of 32768 values, loss align
+[    100] loss=87.8163  lr=1e-05  5.90 steps/s  step=170ms  ETA 3.8h
+[    200] loss=68.7447  lr=2e-05  8.36 steps/s  step=120ms  ETA 2.7h
+  -> saved /workspace/smoke2/speed_s64_0k.pth
+[    300] loss=55.1232  lr=3e-05  9.12 steps/s  step=109ms  ETA 2.4h
+[    400] loss=50.8771  lr=4e-05  8.95 steps/s  step=112ms  ETA 2.5h
+[    500] loss=45.7914  lr=5e-05  8.82 steps/s  step=113ms  ETA 2.5h
+[    600] loss=44.6545  lr=6e-05  8.95 steps/s  step=112ms  ETA 2.5h
+[    700] loss=43.1125  lr=7e-05  8.69 steps/s  step=115ms  ETA 2.5h
+[    800] loss=38.8435  lr=8e-05  8.62 steps/s  step=116ms  ETA 2.6h
+[    900] loss=38.8872  lr=9e-05  8.99 steps/s  step=111ms  ETA 2.4h
+[   1000] loss=39.5119  lr=0.0001  9.06 steps/s  step=110ms  ETA 2.4h
+  -> saved /workspace/smoke2/speed_s64_1k.pth
+[   1100] loss=34.8909  lr=0.00011  9.25 steps/s  step=108ms  ETA 2.4h
+[   1200] loss=36.9638  lr=0.00012  9.58 steps/s  step=104ms  ETA 2.3h

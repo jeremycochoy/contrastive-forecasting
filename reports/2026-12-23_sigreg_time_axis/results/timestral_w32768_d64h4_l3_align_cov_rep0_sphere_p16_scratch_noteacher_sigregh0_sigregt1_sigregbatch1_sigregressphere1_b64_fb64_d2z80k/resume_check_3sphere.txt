@@ -1,0 +1,9 @@
+1. the 50k optimizer file: step 50000, hf_rows_consumed 2650000, synth_rows_consumed 300000
+   the first row of the resume: step 50001, hf_rows_consumed 2650053, synth_rows_consumed 300006
+   run 3b step 50,001 (cf-528d): hf_rows_consumed 2650053, synth_rows_consumed 300006
+   the resume starts at step 50001: yes
+2. the mean (std) of each term
+                 span |              steps |               loss |            l_align |           sigreg_e |           sigreg_t |       sigreg_batch |    sigreg_residual
+   run 3b 49,001-50,000 |               1000 |   39.3343 ( 9.642) |    0.2616 ( 0.015) |    2.7517 ( 0.512) |    4.5216 ( 0.315) |    9.7481 ( 4.690) |   11.8506 ( 4.697)
+   run 3b 50,001-50,119 |                119 |   39.8643 ( 9.481) |    0.2609 ( 0.016) |    2.7497 ( 0.471) |    4.5327 ( 0.290) |    9.9821 ( 4.664) |   12.1647 ( 4.572)
+   resume 50,001-51,000 |               1000 |   39.1305 ( 9.557) |    0.2620 ( 0.015) |    2.6953 ( 0.466) |    4.5125 ( 0.334) |    9.6866 ( 4.670) |   11.7558 ( 4.649)

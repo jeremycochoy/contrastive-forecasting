@@ -1,0 +1,1 @@
+2026-12-25T09:59:56Z speed (speed_synth3c.sh, GPU 0 of cf-528d, synthetic rows, 09:54 to 09:59 UTC): run 3c (c9239c99, --sigreg-h-sphere true) 11.06 steps/s, peak 6,818 MiB; run 3b (33e5df3d) 11.10 steps/s, 6,798 MiB

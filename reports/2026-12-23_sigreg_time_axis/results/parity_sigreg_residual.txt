@@ -1,0 +1,13 @@
+new code: 5271b73a092498a7518601d0df0c7dda4d88f575 and the files of the checkout, with --sigreg-residual 0; old code: d873fe98
+s64, synthetic: EQUAL, bit for bit. 20 rows of 10 columns. sha256 old 4511019309a15ced, new 4511019309a15ced.
+  columns: step,loss,hf_rows_consumed,synth_rows_consumed,mixup_applied,ema_tau,rep_w,l_align,sigreg_e,sigreg_h
+s64, covariates: EQUAL, bit for bit. 20 rows of 10 columns. sha256 old 9bf58954387bc04b, new 9bf58954387bc04b.
+  columns: step,loss,hf_rows_consumed,synth_rows_consumed,mixup_applied,ema_tau,rep_w,l_align,sigreg_e,sigreg_h
+run1, synthetic: EQUAL, bit for bit. 20 rows of 10 columns. sha256 old 081f880e7d26d428, new 081f880e7d26d428.
+  columns: step,loss,hf_rows_consumed,synth_rows_consumed,mixup_applied,rep_w,l_align,sigreg_e,sigreg_h,sigreg_t
+run1, covariates: EQUAL, bit for bit. 20 rows of 10 columns. sha256 old ffdd58345bc3eb10, new ffdd58345bc3eb10.
+  columns: step,loss,hf_rows_consumed,synth_rows_consumed,mixup_applied,rep_w,l_align,sigreg_e,sigreg_h,sigreg_t
+run2, synthetic: EQUAL, bit for bit. 20 rows of 9 columns. sha256 old 48c79a24450e357c, new 48c79a24450e357c.
+  columns: step,loss,hf_rows_consumed,synth_rows_consumed,mixup_applied,rep_w,l_align,sigreg_e,sigreg_batch
+run2, covariates: EQUAL, bit for bit. 20 rows of 9 columns. sha256 old c0950cf3a9520f2e, new c0950cf3a9520f2e.
+  columns: step,loss,hf_rows_consumed,synth_rows_consumed,mixup_applied,rep_w,l_align,sigreg_e,sigreg_batch

@@ -1,0 +1,13 @@
+2026-12-26T02:22:49Z gpu_tests: pytest: pytest 9.0.1; code /workspace/code_33e5df3d; GPU (CUDA_VISIBLE_DEVICES=2): NVIDIA GeForce RTX 5090, 0 MiB
+2026-12-26T02:22:49Z gpu_tests: start tests/test_sigreg_residual.py
+...........                                                              [100%]
+=============================== warnings summary ===============================
+tests/test_sigreg_residual.py::test_the_residual_term_gives_its_gradient_to_the_encoder_only
+  /workspace/code_33e5df3d/tests/test_sigreg_residual.py:143: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+    assert torch.isfinite(terms["sigreg_residual"]) and float(terms["sigreg_residual"]) > 0
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+11 passed, 1 warning in 3.64s
+2026-12-26T02:22:55Z gpu_tests: end tests/test_sigreg_residual.py: rc 0
+2026-12-26T02:22:55Z gpu_tests: end

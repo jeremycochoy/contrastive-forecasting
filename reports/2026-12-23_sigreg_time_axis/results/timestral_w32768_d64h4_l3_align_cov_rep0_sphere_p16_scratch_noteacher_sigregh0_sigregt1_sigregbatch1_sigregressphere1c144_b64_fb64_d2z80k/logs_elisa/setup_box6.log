@@ -1,0 +1,18 @@
+2026-12-26T21:22:03Z setup_box6: start: cf-528i (root@82.141.118.45 -p 2248), codes 33e5df3d
+2026-12-26T21:22:03Z setup_box6: 1. apt-get update rc 0
+2026-12-26T21:22:03Z setup_box6: 1. apt-get install gcc rc 0
+2026-12-26T21:22:03Z setup_box6: 1. gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0
+2026-12-26T21:22:19Z setup_box6: 2. seed_gift_eval.sh rc 0: downloaded: 175 files, 1522 MB, size mismatches: 0|moved 175, kept 0 (already there)|2026-12-26T21:22:19Z seed end (rc 0)
+2026-12-26T21:23:00Z setup_box6: 2. setup_base_box.sh rc 0: pip rc 0|2026-12-26T21:22:57Z GIFT-Eval data md5 match|imports rc 0|2026-12-26T21:23:00Z base end
+2026-12-26T21:23:01Z setup_box6: 3. the elisa copy /home/jupyter/cf_runs/cf-528/code_33e5df3d of 33e5df3d: md5 of the tree 4045c5bf525f603d15093bdd087b6c3a; paper/data/gift_eval/seasonal_naive.csv md5 f2a6debaecc39fce06ecec7b22828e7d
+2026-12-26T21:23:03Z setup_box6: 3. /workspace/code_33e5df3d md5 of the tree: elisa 4045c5bf525f603d15093bdd087b6c3a, box 4045c5bf525f603d15093bdd087b6c3a: MATCH
+2026-12-26T21:23:03Z setup_box6: end
+setup_box6 rc 0
+2026-12-26T23:42:04Z setup_box6: start: cf-528i (root@82.141.118.45 -p 2248), codes 108cd141
+2026-12-26T23:42:16Z setup_box6: 3. the elisa copy /home/jupyter/cf_runs/cf-528/code_108cd141 of 108cd141: md5 of the tree 3522a40598dd01fe71c509b4c1c4850c; paper/data/gift_eval/seasonal_naive.csv md5 f2a6debaecc39fce06ecec7b22828e7d
+2026-12-26T23:42:19Z setup_box6: 3. /workspace/code_108cd141 md5 of the tree: elisa 3522a40598dd01fe71c509b4c1c4850c, box 3522a40598dd01fe71c509b4c1c4850c: MATCH
+2026-12-26T23:42:19Z setup_box6: end
+2026-12-27T00:33:48Z setup_box6: start: cf-528i (root@82.141.118.45 -p 2248), codes 41b55c427
+2026-12-27T00:33:59Z setup_box6: 3. the elisa copy /home/jupyter/cf_runs/cf-528/code_41b55c42 of 41b55c42: md5 of the tree f211c9b7e830e84b761b6f5239ec48ba; paper/data/gift_eval/seasonal_naive.csv md5 f2a6debaecc39fce06ecec7b22828e7d
+2026-12-27T00:34:01Z setup_box6: 3. /workspace/code_41b55c42 md5 of the tree: elisa f211c9b7e830e84b761b6f5239ec48ba, box f211c9b7e830e84b761b6f5239ec48ba: MATCH
+2026-12-27T00:34:01Z setup_box6: end

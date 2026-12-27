@@ -1,0 +1,11 @@
+2026-12-25T15:04:41Z box: NVIDIA GeForce RTX 5090, 32607 MiB, 595.99.02 NVIDIA GeForce RTX 5090, 32607 MiB, 595.99.02 NVIDIA GeForce RTX 5090, 32607 MiB, 595.99.02 NVIDIA GeForce RTX 5090, 32607 MiB, 595.99.02 10751999 100000 224 overlay            1050G  269G      782G  26% / 2.9.1+cu130 
+2026-12-25T15:05:01Z gift-eval copied
+Connection to 76.71.90.228 closed by remote host.
+ssh: connect to host 76.71.90.228 port 40325: Connection timed out
+ssh: connect to host 76.71.90.228 port 40325: Connection timed out
+rsync: connection unexpectedly closed (0 bytes received so far) [sender]
+rsync error: unexplained error (code 255) at io.c(262) [sender=3.2.8]
+ssh: connect to host 76.71.90.228 port 40325: Connection timed out
+2026-12-25T15:07:16Z GIFT-Eval data md5 MISMATCH
+ssh: connect to host 76.71.90.228 port 40325: Connection timed out
+2026-12-25T15:07:36Z base end

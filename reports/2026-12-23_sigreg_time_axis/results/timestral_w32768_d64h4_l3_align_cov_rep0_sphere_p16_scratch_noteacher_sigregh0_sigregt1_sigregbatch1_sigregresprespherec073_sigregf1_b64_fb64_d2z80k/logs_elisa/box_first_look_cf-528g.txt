@@ -1,0 +1,14 @@
+0, NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB 1, NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB
+overlay         1.1T  784K  1.1T   1% /
+256
+Mem:            1007         626         239           1         141         371
+Model name:                           Intel(R) Xeon(R) 6767P
+dm-0 nvme0n1 nvme1n1 nvme2n1
+nvme0n1: SAMSUNG MZTL615THBLF-00AW7              
+nvme1n1: SAMSUNG MZ1L2960HCJR-00A07              
+nvme2n1: SAMSUNG MZ1L2960HCJR-00A07              
+some avg10=0.00 avg60=0.00 avg300=0.00 total=45305554
+2.9.1+cu130 2
+4294967296 bytes (4.3 GB, 4.0 GiB) copied, 1.41557 s, 3.0 GB/s
+4294967296 bytes (4.3 GB, 4.0 GiB) copied, 1.06522 s, 4.0 GB/s
+random 64 KB reads, O_DIRECT, queue depth 1: 8698 IO/s, 570 MB/s

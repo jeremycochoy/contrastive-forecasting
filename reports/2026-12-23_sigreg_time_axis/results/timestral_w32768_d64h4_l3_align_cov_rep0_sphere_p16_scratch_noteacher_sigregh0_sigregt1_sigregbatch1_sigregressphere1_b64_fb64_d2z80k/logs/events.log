@@ -1,0 +1,27 @@
+2026-12-25T08:55:49Z HEAD START 10k on GPU 1: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_10k.pth (follow_heads.sh, pid 16948)
+2026-12-25T09:29:49Z HEAD END 10k on GPU 1: [ 15000] loss=0.2095  lr=3.57e-08  7.59 steps/s  ETA 0.0h
+2026-12-25T09:29:49Z SCORE START 10k ts on GPU 1 (score_one.sh, pid 21602)
+2026-12-25T09:35:49Z SCORE END 10k ts on GPU 1: GM-MASE (97 configs): 1.6413 GM-CRPS (97 configs): 1.1202
+2026-12-25T09:35:49Z HEAD START 20k on GPU 1: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_20k.pth (follow_heads.sh, pid 22561)
+2026-12-25T09:50:34Z runner3b: GPU 0 held for run 3c (the order of the Orchestrator, 09:4x UTC): logs/gpu0.job = 'hold - - 24225' (a sleep process), in place of the trainer entry 'trainer - - 14473'. jobs_box.sh starts no job on GPU 0 while it runs.
+2026-12-25T10:05:23Z runner3b: the 6 scores of 10k, 20k and 40k at the contexts 8,192 and 1,024 are claimed (logs/claims/): jobs_box.sh starts none of them. The Orchestrator (10:0x UTC): run 3c gets GPU 1 after the 40k ts score; these 6 scores run after the waiting jobs of run 3c (leftover3b.sh, GPU 0, after the trainer of run 3c).
+2026-12-25T10:09:50Z HEAD END 20k on GPU 1: [ 15000] loss=0.1965  lr=3.57e-08  7.60 steps/s  ETA 0.0h
+2026-12-25T10:09:50Z SCORE START 20k ts on GPU 1 (score_one.sh, pid 28859)
+2026-12-25T10:15:50Z SCORE END 20k ts on GPU 1: GM-MASE (97 configs): 1.6095 GM-CRPS (97 configs): 1.1044
+2026-12-25T10:15:50Z HEAD START 40k on GPU 1: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_40k.pth (follow_heads.sh, pid 30270)
+2026-12-25T10:49:51Z HEAD END 40k on GPU 1: [ 15000] loss=0.1831  lr=3.57e-08  7.58 steps/s  ETA 0.0h
+2026-12-25T10:49:51Z SCORE START 40k ts on GPU 1 (score_one.sh, pid 35559)
+2026-12-25T10:55:51Z SCORE END 40k ts on GPU 1: GM-MASE (97 configs): 1.4389 GM-CRPS (97 configs): 0.9797
+2026-12-25T11:55:20Z SCORE START 10k ts_c8192 on GPU 0 (leftover3b.sh, score_one.sh, pid 45676)
+2026-12-25T11:58:16Z SCORE END 10k ts_c8192 on GPU 0: GM-MASE (97 configs): 1.5678 GM-CRPS (97 configs): 1.0700
+2026-12-25T11:58:16Z SCORE START 10k ts_c1024 on GPU 0 (leftover3b.sh, score_one.sh, pid 46322)
+2026-12-25T12:00:58Z SCORE END 10k ts_c1024 on GPU 0: GM-MASE (97 configs): 1.5284 GM-CRPS (97 configs): 1.0239
+2026-12-25T12:00:58Z SCORE START 20k ts_c8192 on GPU 0 (leftover3b.sh, score_one.sh, pid 46832)
+2026-12-25T12:03:54Z SCORE END 20k ts_c8192 on GPU 0: GM-MASE (97 configs): 1.5782 GM-CRPS (97 configs): 1.0786
+2026-12-25T12:03:54Z SCORE START 20k ts_c1024 on GPU 0 (leftover3b.sh, score_one.sh, pid 47367)
+2026-12-25T12:06:36Z SCORE END 20k ts_c1024 on GPU 0: GM-MASE (97 configs): 1.5470 GM-CRPS (97 configs): 1.0446
+2026-12-25T12:06:36Z SCORE START 40k ts_c8192 on GPU 0 (leftover3b.sh, score_one.sh, pid 47844)
+2026-12-25T12:09:33Z SCORE END 40k ts_c8192 on GPU 0: GM-MASE (97 configs): 1.4206 GM-CRPS (97 configs): 0.9689
+2026-12-25T12:09:33Z SCORE START 40k ts_c1024 on GPU 0 (leftover3b.sh, score_one.sh, pid 48355)
+2026-12-25T12:12:09Z SCORE END 40k ts_c1024 on GPU 0: GM-MASE (97 configs): 1.3997 GM-CRPS (97 configs): 0.9491
+2026-12-25T12:12:52Z QUEUE END: no job runs and no job can start. Heads done: 10k.done 20k.done 40k.done; scores ok: 9 of 15

@@ -1,0 +1,5 @@
+{"gpus": [4, 5, 0, 1, 2, 3], "slot_gpu": {"4": 2, "5": 3}, "score_slots": [4, 5],
+ "runs": [
+  {"tag": "3sphere1", "dir": "/workspace/cf528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k", "stops": [10, 20, 40, 80], "trainer_gpu": 0},
+  {"tag": "3clean1", "dir": "/workspace/cf528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k", "stops": [10, 20, 40, 80], "trainer_gpu": 1}
+ ]}

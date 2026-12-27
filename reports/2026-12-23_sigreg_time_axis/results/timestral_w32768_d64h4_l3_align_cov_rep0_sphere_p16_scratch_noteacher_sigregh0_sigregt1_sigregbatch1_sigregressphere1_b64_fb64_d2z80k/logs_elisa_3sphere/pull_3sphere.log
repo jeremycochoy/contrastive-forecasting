@@ -1,0 +1,65 @@
+2026-12-25T15:44:44Z pull 3sphere: start: /workspace/cf528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k of cf-528e to /home/jupyter/cf_runs/cf-528/3sphere_cf-528e, then the .pth files to s3://model.artifacts/manual/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/ckpt/; a poll each 300 s
+2026-12-25T15:44:54Z pull 3sphere: EVENT COPY checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_50k.pth: elisa md5 = box md5 (298d469d0c31ed492636c4f3eb958a49); S3 size and ETag = elisa
+2026-12-25T15:45:01Z pull 3sphere: EVENT COPY checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_50k_optimizer.pth: elisa md5 = box md5 (3b62bb42f145c7b777425e0ce4a3e6a3); S3 size and ETag = elisa
+2026-12-25T15:45:01Z pull 3sphere: poll: 2 .pth files on elisa, 2 in S3
+2026-12-25T15:50:05Z pull 3sphere: poll: 2 .pth files on elisa, 2 in S3
+2026-12-25T15:55:17Z pull 3sphere: EVENT COPY checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_55k.pth: elisa md5 = box md5 (5e4ee57ae08bb9e83b86bd418b61bfc5); S3 size and ETag = elisa
+2026-12-25T15:55:28Z pull 3sphere: EVENT COPY checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_55k_optimizer.pth: elisa md5 = box md5 (865ee158ce7dca81cd9e6f03a5420e04); S3 size and ETag = elisa
+2026-12-25T15:55:28Z pull 3sphere: poll: 4 .pth files on elisa, 4 in S3
+2026-12-25T16:00:33Z pull 3sphere: poll: 4 .pth files on elisa, 4 in S3
+2026-12-25T16:05:45Z pull 3sphere: EVENT COPY checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_60k.pth: elisa md5 = box md5 (a7329bc61214c8a293cd0a226124586e); S3 size and ETag = elisa
+2026-12-25T16:05:53Z pull 3sphere: EVENT COPY checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_60k_optimizer.pth: elisa md5 = box md5 (3ce1e37a86a4dd137ec5c435ba2c53d0); S3 size and ETag = elisa
+2026-12-25T16:05:53Z pull 3sphere: poll: 6 .pth files on elisa, 6 in S3
+2026-12-25T16:10:58Z pull 3sphere: poll: 6 .pth files on elisa, 6 in S3
+2026-12-25T16:16:10Z pull 3sphere: EVENT COPY checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_65k.pth: elisa md5 = box md5 (d91e03575e6b64fab9fa350ee6b1d459); S3 size and ETag = elisa
+2026-12-25T16:16:21Z pull 3sphere: EVENT COPY checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_65k_optimizer.pth: elisa md5 = box md5 (03a13a586736d9700837ecb8a9ab544d); S3 size and ETag = elisa
+2026-12-25T16:16:21Z pull 3sphere: poll: 8 .pth files on elisa, 8 in S3
+2026-12-25T16:21:34Z pull 3sphere: EVENT COPY checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_70k.pth: elisa md5 = box md5 (286df7b447087e1b1c502535494c1b45); S3 size and ETag = elisa
+2026-12-25T16:21:42Z pull 3sphere: EVENT COPY checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_70k_optimizer.pth: elisa md5 = box md5 (856e20038d50641fb51e5e96bdc0039e); S3 size and ETag = elisa
+2026-12-25T16:21:42Z pull 3sphere: poll: 10 .pth files on elisa, 10 in S3
+2026-12-25T16:26:47Z pull 3sphere: poll: 10 .pth files on elisa, 10 in S3
+2026-12-25T16:31:51Z pull 3sphere: poll: 10 .pth files on elisa, 10 in S3
+2026-12-25T16:36:55Z pull 3sphere: poll: 10 .pth files on elisa, 10 in S3
+2026-12-25T16:42:09Z pull 3sphere: EVENT COPY checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_75k.pth: elisa md5 = box md5 (d49c35d755ea939c4cbeef9f81b16c79); S3 size and ETag = elisa
+2026-12-25T16:42:17Z pull 3sphere: EVENT COPY checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_75k_optimizer.pth: elisa md5 = box md5 (e136db8a0df5beb8a241ec1f3469a834); S3 size and ETag = elisa
+2026-12-25T16:42:17Z pull 3sphere: poll: 12 .pth files on elisa, 12 in S3
+2026-12-25T16:47:22Z pull 3sphere: poll: 12 .pth files on elisa, 12 in S3
+2026-12-25T16:52:27Z pull 3sphere: poll: 12 .pth files on elisa, 12 in S3
+2026-12-25T16:57:39Z pull 3sphere: EVENT COPY checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_80k.pth: elisa md5 = box md5 (b649455a6703638b43d93dcb418e2d2c); S3 size and ETag = elisa
+2026-12-25T16:57:48Z pull 3sphere: EVENT COPY checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_80k_optimizer.pth: elisa md5 = box md5 (9275fe46c9fd5b6aa21bca508860f421); S3 size and ETag = elisa
+2026-12-25T16:57:57Z pull 3sphere: EVENT COPY checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_final.pth: elisa md5 = box md5 (b65210a02eaa57be89102da0db500a68); S3 size and ETag = elisa
+2026-12-25T16:58:06Z pull 3sphere: EVENT COPY checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_final_optimizer.pth: elisa md5 = box md5 (b106c41615e93c9b567348f8c883bd88); S3 size and ETag = elisa
+2026-12-25T16:58:06Z pull 3sphere: poll: 16 .pth files on elisa, 16 in S3
+2026-12-25T17:03:11Z pull 3sphere: poll: 16 .pth files on elisa, 16 in S3
+2026-12-25T17:08:15Z pull 3sphere: poll: 16 .pth files on elisa, 16 in S3
+2026-12-25T17:13:19Z pull 3sphere: poll: 16 .pth files on elisa, 16 in S3
+2026-12-25T17:18:24Z pull 3sphere: poll: 16 .pth files on elisa, 16 in S3
+2026-12-25T17:23:28Z pull 3sphere: poll: 16 .pth files on elisa, 16 in S3
+2026-12-25T17:28:33Z pull 3sphere: poll: 16 .pth files on elisa, 16 in S3
+2026-12-25T17:33:37Z pull 3sphere: poll: 16 .pth files on elisa, 16 in S3
+2026-12-25T17:38:41Z pull 3sphere: poll: 16 .pth files on elisa, 16 in S3
+2026-12-25T17:43:46Z pull 3sphere: poll: 16 .pth files on elisa, 16 in S3
+2026-12-25T17:48:50Z pull 3sphere: poll: 16 .pth files on elisa, 16 in S3
+2026-12-25T17:53:54Z pull 3sphere: poll: 16 .pth files on elisa, 16 in S3
+2026-12-25T17:58:58Z pull 3sphere: poll: 16 .pth files on elisa, 16 in S3
+2026-12-25T18:04:02Z pull 3sphere: poll: 16 .pth files on elisa, 16 in S3
+2026-12-25T18:09:07Z pull 3sphere: poll: 16 .pth files on elisa, 16 in S3
+2026-12-25T18:14:12Z pull 3sphere: poll: 16 .pth files on elisa, 16 in S3
+2026-12-25T18:19:17Z pull 3sphere: poll: 16 .pth files on elisa, 16 in S3
+2026-12-25T18:24:21Z pull 3sphere: poll: 16 .pth files on elisa, 16 in S3
+2026-12-25T18:29:26Z pull 3sphere: poll: 16 .pth files on elisa, 16 in S3
+2026-12-25T18:34:31Z pull 3sphere: poll: 16 .pth files on elisa, 16 in S3
+2026-12-25T18:39:44Z pull 3sphere: EVENT COPY heads/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_60k_resblock_final.pth: elisa md5 = box md5 (1da87901a81390c390a02e2e12699f21); S3 size and ETag = elisa
+2026-12-25T18:39:54Z pull 3sphere: EVENT COPY heads/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_80k_resblock_final.pth: elisa md5 = box md5 (0edd227095ae7e3735dbde1599150eb8); S3 size and ETag = elisa
+2026-12-25T18:40:08Z pull 3sphere: EVENT COPY heads/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_60k_resblock_final_optimizer.pth: elisa md5 = box md5 (6de5a90aa9c9ce2e4584e743c9cb1beb); S3 size and ETag = elisa
+2026-12-25T18:40:18Z pull 3sphere: EVENT COPY heads/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_80k_resblock_final_optimizer.pth: elisa md5 = box md5 (3f10f6852543d9e4af79236c0d8456e3); S3 size and ETag = elisa
+2026-12-25T18:40:18Z pull 3sphere: poll: 20 .pth files on elisa, 20 in S3
+2026-12-25T18:45:22Z pull 3sphere: poll: 20 .pth files on elisa, 20 in S3
+2026-12-25T18:50:26Z pull 3sphere: poll: 20 .pth files on elisa, 20 in S3
+2026-12-25T18:55:30Z pull 3sphere: poll: 20 .pth files on elisa, 20 in S3
+2026-12-25T19:00:35Z pull 3sphere: poll: 20 .pth files on elisa, 20 in S3
+2026-12-25T19:05:39Z pull 3sphere: poll: 20 .pth files on elisa, 20 in S3
+2026-12-25T19:10:43Z pull 3sphere: poll: 20 .pth files on elisa, 20 in S3
+2026-12-25T19:10:47Z pull 3sphere: poll: 20 .pth files on elisa, 20 in S3
+2026-12-25T19:10:51Z pull 3sphere: poll: 20 .pth files on elisa, 20 in S3
+2026-12-25T19:11:47Z pull 3sphere: EVENT PULL END: 102 files on elisa, 0 mismatch; 20 .pth files on elisa, 20 in S3

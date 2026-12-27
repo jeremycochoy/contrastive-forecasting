@@ -1,0 +1,103 @@
+2026-12-27T00:14:12Z suite: pytest: pytest 9.0.1; code /workspace/code_108cd141; GPU 0: NVIDIA GeForce RTX 5090, 24587 MiB; TORCHINDUCTOR_CACHE_DIR=/workspace/inductor_cache/suite_108cd141; 4 threads
+2026-12-27T00:14:12Z suite: start: python -m pytest -q -p no:cacheprovider -rfEs --continue-on-collection-errors tests/
+........................................................................ [ 10%]
+........................................................................ [ 21%]
+........................................................................ [ 32%]
+........................................................................ [ 43%]
+........................................................................ [ 54%]
+......................................................F................. [ 65%]
+........................................................................ [ 76%]
+..........................sss.......F................................... [ 87%]
+........................................................................ [ 98%]
+...........                                                              [100%]
+=================================== FAILURES ===================================
+_____________________ test_numbers[timestral_contrastive] ______________________
+
+recipe = 'timestral_contrastive'
+trained = <function trained.<locals>.folder at 0x76e763192f20>
+
+    @pytest.mark.parametrize("recipe", RECIPES)
+    def test_numbers(recipe, trained):
+        # A loss term at 0 is a step with no target: such numbers would test less.
+        assert all(float(e[k]) for e in NUMBERS[recipe] for k in e if k.startswith(("l_", "val_err", "sigreg")))
+>       check(trained(recipe) / "t_losses.csv", NUMBERS[recipe])
+
+tests/test_numbers.py:137: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+losses_csv = PosixPath('/tmp/pytest-of-root/pytest-2/timestral_contrastive0/t_losses.csv')
+expected = [{'cos_forecast': '-0.00703368941321969', 'cos_latent': '1.0', 'ema_tau': '0.9333333333333333', 'gap_forecast': '0.657...0.12740331888198853', 'cos_latent': '0.9815717339515686', 'ema_tau': '1.0', 'gap_forecast': '0.6480751037597656', ...}]
+
+    def check(losses_csv, expected):
+        with open(losses_csv) as f:
+            rows = list(csv.DictReader(f))
+        assert [list(r) for r in rows] == [list(r) for r in expected]
+>       assert all(close(r[k], e[k]) for r, e in zip(rows, expected) for k in e)
+E       assert False
+E        +  where False = all(<generator object check.<locals>.<genexpr> at 0x76e7441a6640>)
+
+tests/test_numbers.py:109: AssertionError
+----------------------------- Captured stdout call -----------------------------
+t: 727,755 parameters, 3 steps of 2 real + 0 forked ARMA + 1 composite + 1 crossfade + 0 triplet rows of 1024 values, loss contrastive
+[      1] loss=49.8309  lr=0.001  3.85 steps/s  step=259ms  ETA 0.0h
+[      2] loss=37.3731  lr=0.001  7.38 steps/s  step=135ms  ETA 0.0h
+[      3] loss=34.5095  lr=0.001  14.19 steps/s  step=70ms  ETA 0.0h
+  -> saved /tmp/pytest-of-root/pytest-2/timestral_contrastive0/t_final.pth
+_ test_the_rows_are_those_of_timestral_bit_for_bit[256-8192-shares1-3258e931f9aa029d] _
+
+batch_size = 256, window = 8192
+shares = {'arma_ratio': 0.015625, 'composite_ratio': 0.4921875, 'crossfade_ratio': 0.4921875, 'mix': 'timestral', ...}
+expected = '3258e931f9aa029d'
+target = [(tensor([[[-8.7951e-01],
+         [-2.2092e+00],
+         [-2.2563e+00],
+         ...,
+         [-2.2755e+01],
+      ... 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]))]
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76e59f5ddb90>
+
+    @pytest.mark.parametrize("batch_size, window, shares, expected", [
+        (16, 256, SMALL, "6d4756762a8e2215"),
+        (256, W, TARGET, "3258e931f9aa029d")])
+    def test_the_rows_are_those_of_timestral_bit_for_bit(batch_size, window, shares, expected, target, monkeypatch):
+        """The digests of the values of the first 2 batches of FracMixLoader of timestral-reproduction c444d80, the code of
+        synthetic8h_const, at seed 0 (synthetic seed 10,000), with no mixup. Our synthetic seed [seed + 10,000, 0] gives
+        the draws of the seed seed + 10,000."""
+        no_stream(monkeypatch)
+        batches = target if batch_size == 256 else itertools.islice(data.batches(batch_size, **shares, seed=0,
+                                                                                 window=window), 2)
+>       assert digest(x for x, _, _ in batches) == expected
+E       AssertionError: assert '9d82d34bee4acd28' == '3258e931f9aa029d'
+E         
+E         - 3258e931f9aa029d
+E         + 9d82d34bee4acd28
+
+tests/test_synthetic_only.py:108: AssertionError
+=============================== warnings summary ===============================
+tests/test_kernels.py::test_attention[context-4-100-2-64]
+  /workspace/code_108cd141/tests/test_kernels.py:69: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+    return float((a - b).norm() / b.norm())
+
+tests/test_kernels.py::test_fused_losses_do_not_wait_for_the_gpu
+  /opt/conda/lib/python3.11/site-packages/torch/cuda/__init__.py:1191: UserWarning: Synchronization debug mode is a prototype feature and does not yet detect all synchronizing operations (Triggered internally at /pytorch/torch/csrc/cuda/Module.cpp:979.)
+    torch._C._cuda_set_sync_debug_mode(debug_mode)
+
+tests/test_speed.py::test_speed
+  /opt/conda/lib/python3.11/site-packages/torch/nn/functional.py:2920: UserWarning: Mismatch dtype between input and weight: input dtype = c10::BFloat16, weight dtype = float, Cannot dispatch to fused implementation. (Triggered internally at /pytorch/aten/src/ATen/native/layer_norm.cpp:344.)
+    return torch.rms_norm(input, normalized_shape, weight, eps)
+
+tests/test_speed.py::test_a_compiled_layer_with_dropout_gives_the_gradient_of_its_own_forward[False]
+  /opt/conda/lib/python3.11/site-packages/torch/_inductor/compile_fx.py:312: UserWarning: TensorFloat32 tensor cores for float32 matrix multiplication available but not enabled. Consider setting `torch.set_float32_matmul_precision('high')` for better performance.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_numbers.py::test_numbers[timestral_contrastive] - assert False
+FAILED tests/test_synthetic_only.py::test_the_rows_are_those_of_timestral_bit_for_bit[256-8192-shares1-3258e931f9aa029d]
+SKIPPED [1] tests/test_ste_lint.py:50: vale is not installed
+SKIPPED [1] tests/test_ste_lint.py:56: vale is not installed
+SKIPPED [1] tests/test_ste_lint.py:85: vale is not installed
+2 failed, 654 passed, 3 skipped, 4 warnings in 574.37s (0:09:34)
+2026-12-27T00:23:52Z suite: end: rc 1; the used memory of GPU 0 during the suite: 24587 to 27468 MiB (285 samples)

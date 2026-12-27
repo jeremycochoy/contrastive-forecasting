@@ -1,0 +1,6 @@
+{"gpus": [0, 1, 2, 3],
+ "runs": [
+  {"tag": "3sphere", "dir": "/workspace/cf528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k", "stops": [60, 80], "group": 0, "first": [60, 80], "trainer_gpu": 0},
+  {"tag": "lrep", "dir": "/workspace/cf513/timestral_w32768_d64h4_l3_align_cov_rep1c_sphere_p16_scratch_emaramp_b64_fb64_d2z80k", "stops": [10, 20, 40, 80], "group": 1, "first": [10, 20], "trainer_gpu": 1},
+  {"tag": "mup", "dir": "/workspace/cf513/timestral_w32768_d128h4_l3_align_cov_rep0_sphere_mups64_p16_scratch_emaramp_b64_fb64_d2z80k", "stops": [10, 20, 40, 80], "group": 1, "first": [10, 20], "trainer_gpu": 2}
+ ]}

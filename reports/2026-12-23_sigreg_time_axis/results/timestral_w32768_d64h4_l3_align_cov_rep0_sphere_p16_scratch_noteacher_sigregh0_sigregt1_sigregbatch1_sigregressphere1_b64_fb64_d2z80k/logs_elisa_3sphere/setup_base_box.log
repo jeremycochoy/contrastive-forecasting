@@ -1,0 +1,11 @@
+2026-12-25T15:11:27Z box: NVIDIA GeForce RTX 5090, 32607 MiB, 595.99.02 NVIDIA GeForce RTX 5090, 32607 MiB, 595.99.02 NVIDIA GeForce RTX 5090, 32607 MiB, 595.99.02 NVIDIA GeForce RTX 5090, 32607 MiB, 595.99.02 10751999 100000 224 overlay            1050G  354G      697G  34% / 2.9.1+cu130 
+2026-12-25T15:11:33Z gift-eval copied
+pip rc 0
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+pip 25.2 from /opt/conda/lib/python3.11/site-packages/pip (python 3.11)
+gift-eval rc 0
+2026-12-25T15:11:43Z GIFT-Eval data copied: 1.5G
+2026-12-25T15:11:50Z GIFT-Eval data md5 match
+2.9.1+cu130 True
+imports rc 0
+2026-12-25T15:11:55Z base end

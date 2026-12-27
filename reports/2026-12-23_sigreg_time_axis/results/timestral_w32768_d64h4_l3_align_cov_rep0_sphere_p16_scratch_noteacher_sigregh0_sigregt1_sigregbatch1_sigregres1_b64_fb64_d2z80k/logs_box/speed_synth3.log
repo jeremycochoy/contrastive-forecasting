@@ -1,0 +1,18 @@
+2026-12-25T03:10:28Z start run3 on GPU 0: --teacher none --sigreg-h 0 --sigreg-t 1 --sigreg-batch 1 --sigreg-residual 1
+2026-12-25T03:12:58Z end run3: peak GPU memory 6811 MiB
+[    700] loss=49.0890  lr=7e-05  7.44 steps/s  step=134ms  ETA 3.0h
+[    800] loss=45.0934  lr=8e-05  7.74 steps/s  step=129ms  ETA 2.8h
+[    900] loss=42.6232  lr=9e-05  8.42 steps/s  step=119ms  ETA 2.6h
+[   1000] loss=40.5221  lr=0.0001  8.21 steps/s  step=122ms  ETA 2.7h
+2026-12-25T03:12:58Z start run2 on GPU 0: --teacher none --sigreg-h 0 --sigreg-batch 1
+2026-12-25T03:15:30Z end run2: peak GPU memory 5443 MiB
+[    900] loss=18.4646  lr=9e-05  10.29 steps/s  step=97ms  ETA 2.1h
+[   1000] loss=16.0369  lr=0.0001  9.30 steps/s  step=107ms  ETA 2.4h
+[   1100] loss=15.9753  lr=0.00011  8.40 steps/s  step=119ms  ETA 2.6h
+[   1200] loss=16.2517  lr=0.00012  8.50 steps/s  step=118ms  ETA 2.6h
+2026-12-25T03:15:30Z start run1 on GPU 0: --teacher none --sigreg-t 1
+2026-12-25T03:18:02Z end run1: peak GPU memory 5171 MiB
+[    900] loss=34.3291  lr=9e-05  10.06 steps/s  step=99ms  ETA 2.2h
+[   1000] loss=32.1924  lr=0.0001  9.94 steps/s  step=101ms  ETA 2.2h
+[   1100] loss=29.6741  lr=0.00011  8.98 steps/s  step=111ms  ETA 2.4h
+[   1200] loss=28.5382  lr=0.00012  9.48 steps/s  step=105ms  ETA 2.3h

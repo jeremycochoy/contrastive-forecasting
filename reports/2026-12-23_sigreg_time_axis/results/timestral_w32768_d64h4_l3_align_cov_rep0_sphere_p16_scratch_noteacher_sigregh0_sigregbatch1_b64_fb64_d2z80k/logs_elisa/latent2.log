@@ -1,0 +1,26 @@
+2026-12-25T01:18:19Z latent_position.py, code 0efdb47f, 11 saves
+41fccd6603685796247885f9e7574300  /home/jupyter/cf_runs/cf-513/elisa_train/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_1k.pth
+6edeb90805d18595caf8663b14e82b38  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregt1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregt1_b64_fb64_d2z80k_1k.pth
+3741fd734af1e60e2f0269a04dacb6d4  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k_1k.pth
+6df21a778d644c353fe2632bd6f8fc72  /home/jupyter/cf_runs/cf-513/elisa_train/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k_5k.pth
+c02e77e233111e911944abc07672cb99  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregt1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregt1_b64_fb64_d2z80k_5k.pth
+6b29d7fdf1d2ad19bcf6beb77c736eb2  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k_5k.pth
+5d9787ef399f2efb30575980882ecdfe  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k_10k.pth
+928ba93750b194d6dfa9b2505d2b39ea  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k_20k.pth
+4526e72eac18a35c50b7fb8888666d5d  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k_40k.pth
+69644f4a14418b70bceec511a1425c74  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k_60k.pth
+2dc751714bce7a7497ab76bfd8324554  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregbatch1_b64_fb64_d2z80k_80k.pth
+64 windows of 32768 values, 6 datasets
+S64 1k: across 0.0907; lag 1: 0.3036, lag 4: 0.0457, lag 16: 0.0823, lag 64: 0.1025, lag 512: 0.0677 (11 s)
+run1 1k: across 0.2959; lag 1: 0.7895, lag 4: 0.7351, lag 16: 0.7423, lag 64: 0.7374, lag 512: 0.6500 (5 s)
+run2 1k: across 0.3283; lag 1: 0.9498, lag 4: 0.9352, lag 16: 0.9347, lag 64: 0.9269, lag 512: 0.8573 (6 s)
+S64 5k: across 0.1068; lag 1: 0.2607, lag 4: 0.0317, lag 16: 0.0381, lag 64: 0.0796, lag 512: 0.0589 (10 s)
+run1 5k: across 0.9480; lag 1: 0.6080, lag 4: 0.1021, lag 16: -0.0758, lag 64: 0.4919, lag 512: -0.0895 (7 s)
+run2 5k: across 0.0872; lag 1: 0.9980, lag 4: 0.9975, lag 16: 0.9972, lag 64: 0.9952, lag 512: 0.9612 (6 s)
+run2 10k: across 0.0551; lag 1: 0.9990, lag 4: 0.9987, lag 16: 0.9983, lag 64: 0.9939, lag 512: 0.9628 (6 s)
+run2 20k: across 0.0356; lag 1: 0.9996, lag 4: 0.9994, lag 16: 0.9991, lag 64: 0.9949, lag 512: 0.9366 (6 s)
+run2 40k: across 0.0272; lag 1: 0.9996, lag 4: 0.9995, lag 16: 0.9993, lag 64: 0.9971, lag 512: 0.9737 (9 s)
+run2 60k: across 0.0232; lag 1: 0.9995, lag 4: 0.9994, lag 16: 0.9991, lag 64: 0.9954, lag 512: 0.9538 (8 s)
+run2 80k: across 0.0298; lag 1: 0.9997, lag 4: 0.9997, lag 16: 0.9993, lag 64: 0.9942, lag 512: 0.9492 (6 s)
+/home/jupyter/cf_runs/cf-528/runner2/logs/latent_position.csv: 11 rows
+2026-12-25T01:19:43Z rc 0

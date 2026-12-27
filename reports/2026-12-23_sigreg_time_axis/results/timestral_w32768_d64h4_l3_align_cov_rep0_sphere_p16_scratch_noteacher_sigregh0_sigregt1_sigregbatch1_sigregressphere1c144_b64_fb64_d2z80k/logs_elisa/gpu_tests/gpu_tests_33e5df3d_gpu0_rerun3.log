@@ -1,0 +1,29 @@
+2026-12-26T21:28:14Z gpu_tests: pytest: pytest 9.0.1; code /workspace/code_33e5df3d; GPU (CUDA_VISIBLE_DEVICES=0): NVIDIA GeForce RTX 5090, 0 MiB
+2026-12-26T21:28:14Z gpu_tests: start tests/test_sigreg_residual.py
+...F.......                                                              [100%]
+=================================== FAILURES ===================================
+_ test_a_sample_of_the_target_is_nearer_to_the_target_than_to_other_variances __
+
+    def test_a_sample_of_the_target_is_nearer_to_the_target_than_to_other_variances():
+        c = 0.73
+        z, pad = latents(scale=c ** 0.5)
+        a = L.projections(z, 64)
+        matched = L.sigreg_batch(z, pad, a=a, variance=c)
+>       assert matched < L.sigreg_batch(z, pad, a=a, variance=0.5 * c) and matched < L.sigreg_batch(z, pad, a=a)
+E       assert (tensor(0.7728, dtype=torch.float64) < tensor(2.0257, dtype=torch.float64) and tensor(0.7728, dtype=torch.float64) < tensor(0.7660, dtype=torch.float64))
+E        +  where tensor(2.0257, dtype=torch.float64) = <function sigreg_batch at 0x78c3715e9e40>(tensor([[[[-1.9740e+00, -3.1891e-01, -9.0636e-01,  ..., -1.0482e+00,\n            6.0994e-02,  2.8880e-01]],\n\n         ...-3.3247e-02, -5.5268e-01,  1.1360e+00,  ..., -4.2867e-01,\n           -8.7602e-01,  5.6806e-01]]]], dtype=torch.float64), tensor([[[ True],\n         [False],\n         [False],\n         [False],\n         [False],\n         [False]],\n\n        ...False]],\n\n        [[ True],\n         [False],\n         [False],\n         [False],\n         [False],\n         [False]]]), a=tensor([[-0.3154, -0.1171,  0.3489,  ...,  0.0300,  0.1268, -0.0959],\n        [ 0.2267,  0.0387, -0.1299,  ..., -0.006..., -0.1603,  0.1947],\n        [ 0.1235, -0.1140, -0.1295,  ..., -0.1364, -0.2977, -0.0456]],\n       dtype=torch.float64), variance=(0.5 * 0.73))
+E        +    where <function sigreg_batch at 0x78c3715e9e40> = L.sigreg_batch
+E        +  and   tensor(0.7660, dtype=torch.float64) = <function sigreg_batch at 0x78c3715e9e40>(tensor([[[[-1.9740e+00, -3.1891e-01, -9.0636e-01,  ..., -1.0482e+00,\n            6.0994e-02,  2.8880e-01]],\n\n         ...-3.3247e-02, -5.5268e-01,  1.1360e+00,  ..., -4.2867e-01,\n           -8.7602e-01,  5.6806e-01]]]], dtype=torch.float64), tensor([[[ True],\n         [False],\n         [False],\n         [False],\n         [False],\n         [False]],\n\n        ...False]],\n\n        [[ True],\n         [False],\n         [False],\n         [False],\n         [False],\n         [False]]]), a=tensor([[-0.3154, -0.1171,  0.3489,  ...,  0.0300,  0.1268, -0.0959],\n        [ 0.2267,  0.0387, -0.1299,  ..., -0.006..., -0.1603,  0.1947],\n        [ 0.1235, -0.1140, -0.1295,  ..., -0.1364, -0.2977, -0.0456]],\n       dtype=torch.float64))
+E        +    where <function sigreg_batch at 0x78c3715e9e40> = L.sigreg_batch
+
+tests/test_sigreg_residual.py:68: AssertionError
+=============================== warnings summary ===============================
+tests/test_sigreg_residual.py::test_the_residual_term_gives_its_gradient_to_the_encoder_only
+  /workspace/code_33e5df3d/tests/test_sigreg_residual.py:143: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+    assert torch.isfinite(terms["sigreg_residual"]) and float(terms["sigreg_residual"]) > 0
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 failed, 10 passed, 1 warning in 3.90s
+2026-12-26T21:28:20Z gpu_tests: end tests/test_sigreg_residual.py: rc 1
+2026-12-26T21:28:20Z gpu_tests: end

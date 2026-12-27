@@ -1,0 +1,13 @@
+2026-12-25T07:52:03Z
+Forwarding to vastai (you should have an issue tracked at https://github.com/jeremycochoy/vastrun-kit/issues for this gap).
+{
+ "instance_api_key": "(removed)",
+ "new_contract": 67891510,
+ "success": true
+}
+boot: running after 19 s
+key attached: 2026-12-16
+endpoint: ('149.143.16.148', 16793)
+ssh ok: True
+Claimed UNCLAIMED instance 67891510 as 'elisa'.
+Vast.ai display label set to 'cf-528c'.

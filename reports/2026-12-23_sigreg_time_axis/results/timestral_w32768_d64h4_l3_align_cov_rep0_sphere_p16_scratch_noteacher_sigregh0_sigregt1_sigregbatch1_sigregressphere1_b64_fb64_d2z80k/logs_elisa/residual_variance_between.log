@@ -1,0 +1,5 @@
+run3b 15k: c 0.2522, mean of r squared 0.0130, r squared per coordinate 0.2652, h squared per coordinate 2.7946, cos(h, f) 0.8674 (8 s)
+run3b 25k: c 0.2381, mean of r squared 0.0153, r squared per coordinate 0.2534, h squared per coordinate 8.9425, cos(h, f) 0.8733 (7 s)
+run3b 30k: c 0.2320, mean of r squared 0.0167, r squared per coordinate 0.2487, h squared per coordinate 10.7873, cos(h, f) 0.8757 (7 s)
+run3b 35k: c 0.2336, mean of r squared 0.0169, r squared per coordinate 0.2505, h squared per coordinate 13.0828, cos(h, f) 0.8747 (10 s)
+/home/jupyter/cf_runs/cf-528/runner3b/logs/residual_variance_between.csv: 4 rows

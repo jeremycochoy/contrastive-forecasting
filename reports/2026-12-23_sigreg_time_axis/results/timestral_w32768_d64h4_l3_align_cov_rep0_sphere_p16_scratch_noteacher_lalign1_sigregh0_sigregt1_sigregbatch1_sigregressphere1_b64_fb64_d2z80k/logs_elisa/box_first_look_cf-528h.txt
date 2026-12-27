@@ -1,0 +1,18 @@
+Warning: Permanently added '[82.141.118.45]:19259' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+0, NVIDIA GeForce RTX 5090, 32607 MiB 1, NVIDIA GeForce RTX 5090, 32607 MiB 2, NVIDIA GeForce RTX 5090, 32607 MiB 3, NVIDIA GeForce RTX 5090, 32607 MiB
+Filesystem      Size  Used Avail Use% Mounted on
+overlay         1.1T  1.2M  1.1T   1% /
+128
+6143999 100000
+Mem:             503          62         338           0         103         438
+Model name:                              AMD EPYC 9334 32-Core Processor
+nvme1n1 KIOXIA KCD8XRUG3T84                       3.5T
+nvme0n1 KIOXIA KCD8XRUG3T84                       3.5T
+default 910
+some avg10=0.00 avg60=0.00 avg300=0.00 total=466
+4294967296 bytes (4.3 GB, 4.0 GiB) copied, 0.894911 s, 4.8 GB/s
+bash: line 14: /proc/sys/vm/drop_caches: Read-only file system
+4294967296 bytes (4.3 GB, 4.0 GiB) copied, 1.00783 s, 4.3 GB/s
+random 64 KB reads, O_DIRECT, queue depth 1: 11356 IO/s, 744 MB/s

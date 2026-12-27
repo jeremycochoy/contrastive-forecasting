@@ -1,0 +1,5 @@
+2026-12-23T23:29:42Z the Hub check of the logs of the run (the brief: no process reads the Hub)
+1. logs/net_check.log of the box: each 10 min, the TCP peers on other hosts of each python3 job (train.py, train_head.py, score.py).
+   23 samples, 43 job samples: 43 with no peer on another host, 0 with a peer. No ALARM NET in logs/events.log: 0 ALARM lines.
+2. the lines with huggingface, hf.co, 'range read', OfflineMode, 'HTTP ' or 'token' in the 21 logs of the trainer, the 5 heads and the 15 scores: 1, the run.sh line 'Hub token: no'.
+3. run.env: export HF_HUB_OFFLINE=1 (the trainer, follow_heads.sh and score_one.sh source it), HF_TOKEN_FILE empty. The trainer process: HF_HUB_OFFLINE=1, no HF_TOKEN (start_box.log step 6).

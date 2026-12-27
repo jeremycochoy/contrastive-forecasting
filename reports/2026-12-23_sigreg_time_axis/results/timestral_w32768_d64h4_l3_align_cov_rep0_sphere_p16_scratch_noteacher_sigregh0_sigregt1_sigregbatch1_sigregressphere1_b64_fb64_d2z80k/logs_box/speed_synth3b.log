@@ -1,0 +1,12 @@
+2026-12-25T08:25:55Z start run3b on GPU 0: code /workspace/code_33e5df3d, --teacher none --sigreg-h 0 --sigreg-t 1 --sigreg-batch 1 --sigreg-residual 1
+2026-12-25T08:28:27Z end run3b: peak GPU memory 6800 MiB
+[    800] loss=45.5142  lr=8e-05  10.14 steps/s  step=99ms  ETA 2.2h
+[    900] loss=43.2060  lr=9e-05  10.17 steps/s  step=98ms  ETA 2.2h
+[   1000] loss=41.2270  lr=0.0001  10.18 steps/s  step=98ms  ETA 2.2h
+[   1100] loss=40.5181  lr=0.00011  10.15 steps/s  step=98ms  ETA 2.2h
+2026-12-25T08:28:27Z start run3 on GPU 0: code /workspace/code_5271b73a, --teacher none --sigreg-h 0 --sigreg-t 1 --sigreg-batch 1 --sigreg-residual 1
+2026-12-25T08:30:58Z end run3: peak GPU memory 6798 MiB
+[   1000] loss=40.5049  lr=0.0001  10.17 steps/s  step=98ms  ETA 2.2h
+[   1100] loss=39.6021  lr=0.00011  10.24 steps/s  step=98ms  ETA 2.1h
+[   1200] loss=40.1910  lr=0.00012  10.19 steps/s  step=98ms  ETA 2.1h
+[   1300] loss=35.9242  lr=0.00013  10.69 steps/s  step=93ms  ETA 2.0h

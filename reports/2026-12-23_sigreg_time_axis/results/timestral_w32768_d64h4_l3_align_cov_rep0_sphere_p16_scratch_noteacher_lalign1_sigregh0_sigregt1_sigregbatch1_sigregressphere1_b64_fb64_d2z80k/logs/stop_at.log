@@ -1,0 +1,4 @@
+2026-12-26T02:46:48Z stop_at: waiting for the 80k save of timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k
+2026-12-26T05:05:21Z stop_at: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_80k.pth and its optimizer file load (step 80000): stop file written, SIGTERM to the trainer 19039
+stop_at.sh: line 24: kill: (19039) - No such process
+2026-12-26T05:05:51Z stop_at: end

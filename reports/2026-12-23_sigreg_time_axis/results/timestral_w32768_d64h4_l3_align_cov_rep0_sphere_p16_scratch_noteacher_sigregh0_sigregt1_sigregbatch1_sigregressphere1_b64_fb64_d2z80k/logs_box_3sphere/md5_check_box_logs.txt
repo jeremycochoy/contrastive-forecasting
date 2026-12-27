@@ -1,0 +1,24 @@
+2026-12-25T19:15:36Z the md5 of each file of /home/jupyter/cf_runs/cf-528/runner4/logs/box against the box (/workspace/logs/*.log, /workspace/runner4/)
+ok 85f3f68d1cd2bef3182960e67cc58a59 logs/check_local_copy.log
+ok dbef43cb499417e622687a656438a65f logs/copy_gift.log
+ok 89dce164575bcd2f73db90b2c42538bd logs/copy_gift_part_a.log
+ok c0bc3b967a237099f115db0cb574b714 logs/copy_gift_part_b.log
+ok 9b471a45d40e7e3aa5861000b885056d logs/gpu_tests_33e5df3d_gpu0.log
+ok 99aaf2b060048a49dce39f05c8b79d71 logs/gpu_tests_33e5df3d_gpu3.log
+ok 46afd5d68c66d424dcbca7a737fa57e1 logs/gpu_tests_4f5f4dc7_gpu1.log
+ok 58db3563c73f11e23abea4015463aa60 logs/gpu_tests_4f5f4dc7_gpu2.log
+ok 408c5acfa41719f6708c1ecb7d8cc19e logs/gpu_tests_4f5f4dc7_gpu3.log
+ok 7b4377f4eb73c7964b995bfc25df3e6f logs/gpu_tests_cdbf3977_gpu3.log
+ok 0fb33c8756b7092eb3434d6ba8ad5f8a runner4/events.log
+ok 3f2aaaeb386ee10187eba3d58c40cb3c runner4/jobs4.log
+ok ae1c594220098d4f054df01644b65961 runner4/net_check.log
+ok 86c4be62b00307b97d4e485328beaf0c runner4/gpu0.history
+ok cf187fca82a28cdbe00dc3fd848c4e22 runner4/gpu1.history
+ok 96d53307954840777bca4bcb78500159 runner4/gpu2.history
+ok 4ea56c362e9076093d47b604d5fa1266 runner4/gpu3.history
+ok 172e08acc427241811850c2c9f40e36a runner4/gpu0.last
+ok 465195d14fc9dd6668d840f52e8d1078 runner4/gpu1.last
+ok 5c67d6b6522feee4a855328a6f6431c8 runner4/gpu2.last
+ok 81af08b50584f17949552fa526bb522f runner4/gpu3.last
+ok c1842919065337f2ecac140302b23c6b runner4/jobs4.json
+22 files, 0 mismatch

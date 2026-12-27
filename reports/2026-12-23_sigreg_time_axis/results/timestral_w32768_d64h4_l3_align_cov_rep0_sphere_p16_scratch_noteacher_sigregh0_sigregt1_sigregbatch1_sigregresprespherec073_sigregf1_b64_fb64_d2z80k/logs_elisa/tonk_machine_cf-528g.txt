@@ -1,0 +1,37 @@
+asserted machine
+revision-before: did:key:z6Mk2Q1JCX88eYWLSfKXMWtUzi5KyUh1PT7C2aRoSqq9rKhD
+revision-after: did:key:z6MkDC6D1aBQ9yz8hwxj7Q9x1vijqyE1jMcQgqhHXQ5nmafg
+claims: 12
+---
+machine:
+  this: did:key:z6Mk2PcWg95BX4VsVu45Pvaf5pz36F63cRCTZSC6mEPJEViw
+  details: "Texas datacenter, machine 48293, disk 1,050 GB (Samsung PM1743/PM9A3 NVMe), 256 CPU threads, 1 TB RAM, download 2.67 USD/TB, rented by the cf#528 runner at 19:03 UTC. GPU 0: the trainer of 3Clean; GPU 1: its heads and scores (up to 3 at once). The trainer waits for the go of the cf#528 orchestrator (a new commit). Never touch it: label cf-528g, owner this session."
+  ends: "destroyed by hand after the last score of 3Clean and the S3 check, about 2026-12-25 23:00 UTC"
+  gpus: "2 x RTX PRO 6000 S, 97,887 MiB"
+  instance: "67979214"
+  job: "3Clean (cf#528 run 3d)"
+  name: "cf-528g"
+  owner: "experiment: https://github.com/jeremycochoy/contrastive-forecasting/issues/528"
+  provider: "vast.ai (a shared account of the user)"
+  since: "2026-12-25 19:03 UTC"
+  ssh: "ssh -p 28988 root@154.59.156.9"
+  state: "setup"
+  usd-per-hour: 3.856
+verification: verified (local requested fields)
+push: no-upstream
+current state:
+machine:
+  this: did:key:z6Mk2PcWg95BX4VsVu45Pvaf5pz36F63cRCTZSC6mEPJEViw
+  details: "Texas datacenter, machine 48293, disk 1,050 GB (Samsung PM1743/PM9A3 NVMe), 256 CPU threads, 1 TB RAM, download 2.67 USD/TB, rented by the cf#528 runner at 19:03 UTC. GPU 0: the trainer of 3Clean; GPU 1: its heads and scores (up to 3 at once). The trainer waits for the go of the cf#528 orchestrator (a new commit). Never touch it: label cf-528g, owner this session."
+  ends: "destroyed by hand after the last score of 3Clean and the S3 check, about 2026-12-25 23:00 UTC"
+  gpus: "2 x RTX PRO 6000 S, 97,887 MiB"
+  instance: "67979214"
+  job: "3Clean (cf#528 run 3d)"
+  name: "cf-528g"
+  owner: "experiment: https://github.com/jeremycochoy/contrastive-forecasting/issues/528"
+  provider: "vast.ai (a shared account of the user)"
+  since: "2026-12-25 19:03 UTC"
+  ssh: "ssh -p 28988 root@154.59.156.9"
+  state: "setup"
+  usd-per-hour: 3.856
+# 1 machine instance

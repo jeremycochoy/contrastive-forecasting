@@ -1,0 +1,37 @@
+asserted machine
+revision-before: did:key:z6MkG3QZXbW84fuwPYQvan3aQs8ncuY3RqwzoKy3aQbbfWT3
+revision-after: did:key:z6Mk6w9b7LASesALTzvo4zHvGFr5tU4E7FC3PnDRhovBDiHH
+claims: 12
+---
+machine:
+  this: did:key:z6Mk9UW8SyWnV7p3HwcaCc3Aimz9qPZDL5QTLVMu3DFqVLZR
+  details: "offer 65790998, machine 160743, Finland; 4.2194 USD/h + disk 1,050 GB 0.4861 USD/h; download 2.6 USD/TB"
+  ends: "destroy by hand after the last score on elisa and the S3 audit, about 07:30 UTC"
+  gpus: "4 x RTX 5090, 32,607 MiB each"
+  instance: "68034253"
+  job: "cf#528: 3Sphere and 3Clean at L_align 1 (2 trainers from scratch to 80k, 8 heads, 24 scores)"
+  name: "cf-528h"
+  owner: "experiment: https://github.com/jeremycochoy/contrastive-forecasting/issues/528"
+  provider: "vast.ai"
+  since: "2026-12-26 02:11 UTC"
+  ssh: "ssh -p 19259 root@82.141.118.45"
+  state: "running"
+  usd-per-hour: 4.7055
+verification: verified (local requested fields)
+push: no-upstream
+current state:
+machine:
+  this: did:key:z6Mk9UW8SyWnV7p3HwcaCc3Aimz9qPZDL5QTLVMu3DFqVLZR
+  details: "offer 65790998, machine 160743, Finland; 4.2194 USD/h + disk 1,050 GB 0.4861 USD/h; download 2.6 USD/TB"
+  ends: "destroy by hand after the last score on elisa and the S3 audit, about 07:30 UTC"
+  gpus: "4 x RTX 5090, 32,607 MiB each"
+  instance: "68034253"
+  job: "cf#528: 3Sphere and 3Clean at L_align 1 (2 trainers from scratch to 80k, 8 heads, 24 scores)"
+  name: "cf-528h"
+  owner: "experiment: https://github.com/jeremycochoy/contrastive-forecasting/issues/528"
+  provider: "vast.ai"
+  since: "2026-12-26 02:11 UTC"
+  ssh: "ssh -p 19259 root@82.141.118.45"
+  state: "running"
+  usd-per-hour: 4.7055
+# 1 machine instance

@@ -1,0 +1,410 @@
+"""cf#528 4 runs (run_brief_4runs.md): the GPU queue and the alarms of the runs on cf-528e (4 GPUs). jobs_box.sh of runs 1 to 3c
+(one run on 2 GPUs: scripts/runner3c/) for several run folders on 4 GPUs. One job at a time on each GPU. The jobs: the trainer of
+a run (supervise.sh, with stop_at.sh and oom_guard.sh), the head of one stop (follow_heads.sh with STOPS=<k>) and one score
+(score_one.sh <k> <label>): the scripts of [S64] in each run folder, unchanged.
+  - The runs: jobs4.json of this folder (read again each minute): for each run its tag, its folder, its stops, the stops of its
+    group ("first") and the GPU of its trainer (null: the first free GPU, GPU 3 first). "slot_gpu" (optional, cf-528g): the
+    physical GPU of a slot, thus a GPU of 96 GB runs the jobs of several slots at once. With no entry, a slot is its GPU.
+  - A trainer starts when the file go of its folder exists (start4.sh writes it after the checks of the run).
+  - The order on a free GPU (the brief: "the 3 trainers first, one GPU each. Then the heads and the scores, first those of
+    3Sphere (60k, 80k), then those of the 2 runs of cf#513 at 10k and 20k as soon as they exist"):
+      1. a trainer with a go and no start.
+      2. the stops of group 0 (3Sphere 60k, 80k), stop by stop: the head, then the scores ts, ts_c8192, ts_c1024.
+      3. the stops of group 1 (the 2 runs of cf#513 at 10k, then at 20k), the same.
+      4. the other stops, in the order of their saves: the score ts of a done head, then a head, then the other scores (v2 of
+         jobs_box.sh: each stop gives its main score early).
+    A head starts 30 s or more after the write of the optimizer file of its save (the trainer writes the pair).
+  - The state of each run stays in its folder, as with jobs_box.sh: heads/<k>k.done, eval/<k>k/<label>_<sha8>/end, and the
+    claims logs/claims/<job> (a job starts one time. A failed job stays failed: the runner decides). Thus a new start of this
+    script continues. The state of each GPU: gpu<g>.job of this folder ("<tag> <kind> <k> <label> <pid>"), then gpu<g>.last.
+  - Each minute, the alarms of each run: an EMERGENCY save, a nan or inf value in the last 50 rows of the losses CSV (the stop
+    rule), a new start of the trainer, an out-of-memory line, no new CSV row for 10 min. Each 10 min: a heartbeat line and a
+    line of net_check.log (the TCP peers of the python3 jobs on other hosts: none, the data is local).
+  - The events go to events.log of this folder and to logs/events.log of the run folder. When no job of a run runs and no job
+    of it can start after the end of its trainer: "RUN END <tag>". The script ends when each run has its RUN END and the file
+    HOLD of this folder does not exist (HOLD: 3Clean can come).
+    cd /workspace/runner4 && setsid -f nohup python3 jobs4.py >> jobs4.log 2>&1 < /dev/null
+"""
+import glob
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+LABELS = ("ts", "ts_c8192", "ts_c1024")
+SLEEP = int(os.environ.get("JOBS_SLEEP", "60"))
+AGE = int(os.environ.get("JOBS_AGE", "30"))
+PROCS = {}  # pid -> Popen of the jobs that this process started
+
+
+def now():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def log(text):
+    print(f"{now()} jobs4: {text}", flush=True)
+
+
+def ev(run, text):
+    line = f"{now()} [{run['tag'] if run else '-'}] {text}"
+    with open(os.path.join(HERE, "events.log"), "a") as f:
+        f.write(line + "\n")
+    if run:
+        os.makedirs(os.path.join(run["dir"], "logs"), exist_ok=True)
+        with open(os.path.join(run["dir"], "logs", "events.log"), "a") as f:
+            f.write(f"{now()} {text}\n")
+    log("EVENT " + line[21:])
+
+
+def env_of(path, name):
+    return subprocess.run(["bash", "-c", 'source "$1" > /dev/null 2>&1; printf %s "${!2}"', "_", path, name],
+                          capture_output=True, text=True).stdout
+
+
+def runs():
+    conf = json.load(open(os.path.join(HERE, "jobs4.json")))
+    SLOT_GPU.clear(); SLOT_GPU.update({str(k): int(v) for k, v in conf.get("slot_gpu", {}).items()})
+    out = []
+    for r in conf["runs"]:
+        r = dict(r)
+        r["run"] = env_of(os.path.join(r["dir"], "run.env"), "RUN")
+        code = env_of(os.path.join(r["dir"], "score.env"), "SCORE_CODE")
+        r["sha"] = os.path.basename(code).replace("code_", "")[:8]
+        out.append(r)
+    return conf.get("gpus", [0, 1, 2, 3]), out
+
+
+def read(path):
+    try:
+        with open(path) as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def save_of(run, k):
+    """The whole save of stop k (the newest start), or None: follow_heads.sh and jobs_box.sh."""
+    ck = os.path.join(run["dir"], "checkpoints")
+    restarts = sorted(glob.glob(os.path.join(ck, f"{glob.escape(run['run'])}_r[0-9]*_{k}k_optimizer.pth")), reverse=True)
+    for f in restarts + [os.path.join(ck, f"{run['run']}_{k}k_optimizer.pth")]:
+        if os.path.exists(f):
+            return f[: -len("_optimizer.pth")] + ".pth"
+    return None
+
+
+def head_done(run, k):
+    return bool(read(os.path.join(run["dir"], "heads", f"{k}k.done")))
+
+
+def claimed(run, job):
+    return os.path.exists(os.path.join(run["dir"], "logs", "claims", job))
+
+
+def claim(run, job, g):
+    d = os.path.join(run["dir"], "logs", "claims")
+    os.makedirs(d, exist_ok=True)
+    try:
+        fd = os.open(os.path.join(d, job), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        return False
+    os.write(fd, f"{now()} GPU {g}\n".encode())
+    os.close(fd)
+    return True
+
+
+def alive(pid):
+    if pid in PROCS:
+        return PROCS[pid].poll() is None
+    try:
+        os.kill(pid, 0)
+    except OSError:
+        return False
+    try:  # a zombie of another parent is not a running job
+        return read(f"/proc/{pid}/stat").split(") ")[-1][:1] != "Z"
+    except Exception:
+        return True
+
+
+def gpu_job(g):
+    t = read(os.path.join(HERE, f"gpu{g}.job")).split()
+    return t if len(t) == 5 else None
+
+
+def busy(g):
+    j = gpu_job(g)
+    return bool(j) and alive(int(j[4]))
+
+
+SLOT_GPU = {}  # slot -> physical GPU (jobs4.json "slot_gpu". cf-528g: 3 slots on GPU 1 of 96 GB). No entry: the slot is the GPU.
+
+
+def phys(g):
+    return SLOT_GPU.get(str(g), g)
+
+
+def spawn(run, args, logname, g, extra_env=None):
+    env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(phys(g)), CUDA_DEVICE_ORDER="PCI_BUS_ID", **(extra_env or {}))
+    os.makedirs(os.path.join(run["dir"], "logs"), exist_ok=True)
+    out = open(os.path.join(run["dir"], "logs", logname), "a")
+    p = subprocess.Popen(args, cwd=run["dir"], env=env, stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                         start_new_session=True)
+    out.close()
+    PROCS[p.pid] = p
+    return p.pid
+
+
+def set_job(g, run, kind, k, label, pid):
+    with open(os.path.join(HERE, f"gpu{g}.job.tmp"), "w") as f:
+        f.write(f"{run['tag']} {kind} {k} {label} {pid}\n")
+    os.replace(os.path.join(HERE, f"gpu{g}.job.tmp"), os.path.join(HERE, f"gpu{g}.job"))
+
+
+def start_trainer(run, g):
+    pid = spawn(run, ["bash", "supervise.sh"], "supervise.log", g)
+    spawn(run, ["bash", "stop_at.sh"], "stop_at.log", g)
+    spawn(run, ["bash", "oom_guard.sh"], "oom_guard.log", g)
+    with open(os.path.join(run["dir"], "logs", "trainer.gpu"), "w") as f:
+        f.write(f"{g} {now()} {pid}\n")
+    set_job(g, run, "trainer", "-", "-", pid)
+    ev(run, f"TRAINER START on GPU {phys(g)}{'' if phys(g) == g else f' (slot {g})'}: supervise.sh pid {pid} (with stop_at.sh and oom_guard.sh)")
+    return True
+
+
+def start_head(run, k, g):
+    if head_done(run, k) or claimed(run, f"head_{k}k"):
+        return False
+    save = save_of(run, k)
+    if not save:
+        return False
+    if time.time() - os.stat(save[:-4] + "_optimizer.pth").st_mtime < AGE:
+        return False
+    if not claim(run, f"head_{k}k", g):
+        return False
+    pid = spawn(run, ["bash", "follow_heads.sh"], "follow_heads.log", g, {"STOPS": str(k)})
+    set_job(g, run, "head", k, "-", pid)
+    ev(run, f"HEAD START {k}k on GPU {phys(g)}{'' if phys(g) == g else f' (slot {g})'}: {os.path.basename(save)} (follow_heads.sh, pid {pid})")
+    return True
+
+
+def start_score(run, k, label, g):
+    if not head_done(run, k) or claimed(run, f"score_{k}k_{label}"):
+        return False
+    if not claim(run, f"score_{k}k_{label}", g):
+        return False
+    pid = spawn(run, ["bash", "score_one.sh", str(k), label], "score_loop.log", g)
+    set_job(g, run, "score", k, label, pid)
+    ev(run, f"SCORE START {k}k {label} on GPU {phys(g)}{'' if phys(g) == g else f' (slot {g})'} (score_one.sh, pid {pid})")
+    return True
+
+
+def try_job(run, k, what, g):
+    return start_head(run, k, g) if what == "head" else start_score(run, k, what, g)
+
+
+def trainer_started(run):
+    return os.path.exists(os.path.join(run["dir"], "logs", "trainer.gpu"))
+
+
+def trainer_ended(run):
+    return os.path.exists(os.path.join(run["dir"], "logs", "trainer.end"))
+
+
+def pick(g, gpus, all_runs):
+    """GPU g is free: start the first job of the order of the brief. False when no job fits."""
+    for run in all_runs:   # 1. a trainer with a go
+        if os.path.exists(os.path.join(run["dir"], "go")) and not trainer_started(run):
+            want = run.get("trainer_gpu")
+            if want is None:
+                free = [x for x in gpus if not busy(x) and not gpu_job(x)]
+                if g == (3 if 3 in free else free[0] if free else g):
+                    return start_trainer(run, g)
+            elif want == g:
+                return start_trainer(run, g)
+    pinned = {r.get("trainer_gpu") for r in all_runs
+              if os.path.exists(os.path.join(r["dir"], "go")) and not trainer_started(r) and r.get("trainer_gpu") is not None}
+    if g in pinned:
+        return False   # the GPU waits for its trainer
+    for group in (0, 1):   # 2. and 3.
+        ks = sorted({k for r in all_runs if r.get("group") == group for k in r.get("first", [])})
+        for k in ks:
+            for run in all_runs:
+                if run.get("group") == group and k in run.get("first", []):
+                    for what in ("head",) + LABELS:
+                        if try_job(run, k, what, g):
+                            return True
+    rest = []   # 4. the other stops, in the order of their saves
+    for run in all_runs:
+        for k in run["stops"]:
+            if run.get("group") in (0, 1) and k in run.get("first", []):
+                continue
+            s = save_of(run, k)
+            if s:
+                rest.append((os.stat(s[:-4] + "_optimizer.pth").st_mtime, run, k))
+    rest.sort(key=lambda t: t[0])
+    for what in (("ts",), ("head",), ("ts_c8192", "ts_c1024")):
+        for _, run, k in rest:
+            for w in what:
+                if try_job(run, k, w, g):
+                    return True
+    return False
+
+
+def ended(g, by_tag):
+    tag, kind, k, label, pid = gpu_job(g)
+    run = by_tag.get(tag)
+    if run is None:
+        log(f"GPU {g}: the job {tag} {kind} has no run in jobs4.json")
+    elif kind == "trainer":
+        tail = " | ".join(read(os.path.join(run["dir"], "logs", "supervise.log")).splitlines()[-2:])
+        with open(os.path.join(run["dir"], "logs", "trainer.end"), "w") as f:
+            f.write(f"{g} {now()} {pid}\n")
+        ev(run, f"TRAINER END on GPU {g}: {tail}")
+    elif kind == "head":
+        if head_done(run, k):
+            last = [l for l in read(os.path.join(run["dir"], "logs", f"head_{k}k.log")).splitlines() if re.match(r"^\[ *15000\]", l)]
+            ev(run, f"HEAD END {k}k on GPU {g}: {(last[-1] if last else '')[:90]}")
+        else:
+            tail = " | ".join(read(os.path.join(run["dir"], "logs", f"head_{k}k.log")).splitlines()[-2:])
+            ev(run, f"HEAD FAILED {k}k on GPU {g}: {tail[:300]}")
+    elif kind == "score":
+        s = os.path.join(run["dir"], "eval", f"{k}k", f"{label}_{run['sha']}")
+        if read(os.path.join(s, "end")) == "ok":
+            gm = [l for l in read(os.path.join(s, "gift_eval_results", "summary.txt")).splitlines()
+                  if re.match(r"^GM-(MASE|CRPS) \(97 configs\)", l)]
+            ev(run, f"SCORE END {k}k {label} on GPU {g}: {' '.join(gm)}")
+        else:
+            ev(run, f"SCORE FAILED {k}k {label} on GPU {g}: end '{read(os.path.join(s, 'end'))}'")
+    with open(os.path.join(HERE, f"gpu{g}.history"), "a") as f:
+        f.write(f"{now()} {tag} {kind} {k} {label} {pid}\n")
+    os.replace(os.path.join(HERE, f"gpu{g}.job"), os.path.join(HERE, f"gpu{g}.last"))
+
+
+def csv_of(run):
+    c = glob.glob(os.path.join(run["dir"], "checkpoints", f"{glob.escape(run['run'])}*_losses.csv"))
+    return max(c, key=os.path.getmtime) if c else None
+
+
+STATE = {}
+
+
+def alarms(run, gpus):
+    st = STATE.setdefault(run["tag"], {"starts": None, "stall": set(), "emergency": set(), "nan": False, "oom": False})
+    d = run["dir"]
+    for f in glob.glob(os.path.join(d, "checkpoints", "*EMERGENCY*")):
+        if f not in st["emergency"]:
+            st["emergency"].add(f)
+            ev(run, f"ALARM NAN: an EMERGENCY save {os.path.basename(f)}")
+    csv = csv_of(run)
+    if csv and not st["nan"]:
+        rows = read(csv).splitlines()[-50:]
+        bad = [r for r in rows if any(x.strip().lower() in ("nan", "inf", "-inf", "+inf") for x in r.split(","))]
+        if bad:
+            st["nan"] = True
+            ev(run, f"ALARM NAN: a nan or inf value in the last 50 rows of {os.path.basename(csv)}: {bad[0][:200]}")
+    n = len(re.findall(r"supervise: start [0-9]+ of", read(os.path.join(d, "logs", "supervise.log"))))
+    if st["starts"] is None:
+        st["starts"] = max(n, 1)
+    elif n > st["starts"]:
+        st["starts"] = n
+        lines = [l for l in read(os.path.join(d, "logs", "supervise.log")).splitlines() if "supervise: start" in l or "ended with" in l]
+        ev(run, f"ALARM TRAINER RESTART: {' | '.join(lines[-2:])}")
+    if not st["oom"]:
+        for f in [os.path.join(d, "logs", "train.log")] + glob.glob(os.path.join(d, "logs", "head_*k.log")):
+            if "out of memory" in read(f).lower():
+                st["oom"] = True
+                ev(run, f"ALARM OOM in {os.path.basename(f)}")
+                break
+    if csv and trainer_started(run) and not trainer_ended(run) and time.time() - os.path.getmtime(csv) >= 600:
+        n_rows = read(csv).count("\n")
+        if n_rows not in st["stall"]:
+            st["stall"].add(n_rows)
+            ev(run, f"ALARM STALL: no new row in {os.path.basename(csv)} for 10 min")
+
+
+def open_left(run):
+    """True when a job of the run can still start: its trainer runs or waits, a save with no head claim, or a done head with a
+    score with no claim."""
+    if not trainer_ended(run):
+        return True
+    for k in run["stops"]:
+        if save_of(run, k) and not head_done(run, k) and not claimed(run, f"head_{k}k"):
+            return True
+        if head_done(run, k) and any(not claimed(run, f"score_{k}k_{l}") for l in LABELS):
+            return True
+    return False
+
+
+def run_end(run, gpus):
+    p = os.path.join(run["dir"], "logs", "run.end")
+    if os.path.exists(p):
+        return True
+    if open_left(run) or any(gpu_job(g) and gpu_job(g)[0] == run["tag"] for g in gpus):
+        return False
+    heads = [f"{k}k" for k in run["stops"] if head_done(run, k)]
+    ok = len(glob.glob(os.path.join(run["dir"], "eval", "*k", f"*_{run['sha']}", "end")))
+    good = sum(read(f) == "ok" for f in glob.glob(os.path.join(run["dir"], "eval", "*k", f"*_{run['sha']}", "end")))
+    with open(p, "w") as f:
+        f.write(f"{now()} heads {' '.join(heads)}; scores ok {good} of {len(run['stops']) * len(LABELS)}\n")
+    ev(run, f"RUN END: heads done {' '.join(heads) or 'none'}; scores ok {good} of {len(run['stops']) * len(LABELS)} "
+            f"({ok} ended)")
+    return True
+
+
+def heartbeat(gpus, all_runs):
+    parts = []
+    for run in all_runs:
+        csv = csv_of(run)
+        step = read(csv).splitlines()[-1].split(",")[0] if csv and read(csv) else "none"
+        rates = re.findall(r"([0-9.]+) steps/s", read(os.path.join(run["dir"], "logs", "train.log"))[-4000:])
+        parts.append(f"{run['tag']} step {step} ({rates[-1] + ' steps/s' if rates else 'no rate'})")
+    smi = subprocess.run(["nvidia-smi", "--query-gpu=index,utilization.gpu,memory.used", "--format=csv,noheader,nounits"],
+                         capture_output=True, text=True).stdout.replace(" ", "").split()
+    jobs = "; ".join(f"GPU {g}: {' '.join(gpu_job(g)[:4]) if gpu_job(g) else 'free'}" for g in gpus)
+    log(f"heartbeat: {'; '.join(parts)}; GPU index,use %,MiB: {' '.join(smi)}; {jobs}")
+
+
+def net_check(all_runs):
+    pids = subprocess.run(["pgrep", "-f", r"python3 .*/(train|train_head|score)[.]py "], capture_output=True, text=True).stdout.split()
+    with open(os.path.join(HERE, "net_check.log"), "a") as f:
+        if not pids:
+            f.write(f"{now()} no python3 job\n")
+            return
+        line = subprocess.run(["python3", os.path.join(all_runs[0]["dir"], "net_peers.py"), *pids], capture_output=True,
+                              text=True).stdout.strip()
+        f.write(f"{now()} the python3 jobs (train.py, train_head.py, score.py) and their TCP peers on other hosts: {line}\n")
+    if any(not re.match(r"^[0-9]+:(none|gone)$", x) for x in line.split()) and not STATE.get("net"):
+        STATE["net"] = True
+        ev(None, f"ALARM NET: a job has a TCP connection to another host: {line}")
+
+
+def main():
+    gpus, all_runs = runs()
+    log(f"start: {len(all_runs)} runs ({' '.join(r['tag'] for r in all_runs)}), GPUs {gpus}")
+    i = 0
+    while True:
+        gpus, all_runs = runs()
+        by_tag = {r["tag"]: r for r in all_runs}
+        for g in gpus:
+            if gpu_job(g) and not busy(g):
+                ended(g, by_tag)
+        for g in gpus:
+            if not gpu_job(g):
+                pick(g, gpus, all_runs)
+        for run in all_runs:
+            alarms(run, gpus)
+        if i % 10 == 0:
+            heartbeat(gpus, all_runs)
+            net_check(all_runs)
+        done = [run_end(run, gpus) for run in all_runs]
+        if all(done) and not os.path.exists(os.path.join(HERE, "HOLD")):
+            ev(None, "QUEUE END: each run has its RUN END, no file HOLD")
+            return 0
+        i += 1
+        time.sleep(SLEEP)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

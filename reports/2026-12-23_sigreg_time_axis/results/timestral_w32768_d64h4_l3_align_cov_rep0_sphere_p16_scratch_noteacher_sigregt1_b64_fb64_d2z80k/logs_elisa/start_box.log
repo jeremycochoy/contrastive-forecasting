@@ -1,0 +1,19 @@
+2026-12-23T19:31:14Z start_box: 1. wait for the end of the copy (copy_gift.log)
+2026-12-23T19:40:58Z start_box: the copy: 2026-12-23T19:40:18Z copy: end: rc 0, 925 GB in 103 min, 150 MB/s in the mean
+2026-12-23T19:41:03Z start_box: 1. check_local_copy.py --sha256 (12 workers, no token) runs on the box
+2026-12-23T19:43:48Z check_local_copy: index: revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874, 152 sources, 6370 files, 9117 record batches
+2026-12-23T19:43:48Z check_local_copy: 1. files of the index in the folder: 6370 of 6370 (924.4 GB). Missing: none. Shorter than the index needs: none
+2026-12-23T19:43:48Z check_local_copy: 2. files with the size of the Hub: 6370 of 6370. Other: none
+2026-12-23T19:43:48Z check_local_copy: 3. files with the sha256 of the Hub: 6370 of 6370. Other: none. 2.2 min, 7106 MB/s with 12 workers
+2026-12-23T19:43:48Z check_local_copy: local copy: PASS
+2026-12-23T19:43:48Z check_local_copy: rc 0
+2026-12-23T19:43:48Z start_box: EVENT COPY CHECK PASS: 1. files of the index in the folder: 6370 of 6370 (924.4 GB). Missing: none. Shorter than the index needs: none;2. files with the size of the Hub: 6370 of 6370. Other: none;3. files with the sha256 of the Hub: 6370 of 6370. Other: none. 2.2 min, 7106 MB/s with 12 workers
+2026-12-23T19:43:50Z start_box: 2. /workspace/code_6d0067a1 md5 8577d0b62cfe3614642df5f326e2662d = the elisa copy
+2026-12-23T19:44:00Z start_box: 3. /workspace/cf528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregt1_b64_fb64_d2z80k md5 e8866ca4d821b6852548ca5f5841debc on both sides
+2026-12-23T19:44:05Z start_box: 4. GPU 0 and GPU 1 are free
+2026-12-23T19:44:16Z start_box: 5. on the box: supervise.sh:28160 stop_at.sh:28162 oom_guard.sh:28166 jobs_box.sh:28302
+2026-12-23T19:44:16Z start_box: 5. the elisa puller pull.sh (logs/pull.log)
+2026-12-23T19:44:25Z start_box: 6. the trainer PID 28250: CUDA_VISIBLE_DEVICES=0 HF_HUB_OFFLINE=1 MKL_NUM_THREADS=4 NUMPY_MADVISE_HUGEPAGE=0 OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True 1 5158 (then: 1 when nvidia-smi of GPU 0 lists the PID; the MiB used on GPU 0)
+2026-12-23T19:44:27Z start_box: 6. the first lines: 2026-12-23T19:44:08Z run.sh: python3 /workspace/code_6d0067a1/train.py --arch timestral --query-tokens --rep-weight 0 --teacher none --sigreg-t 1 --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 64 --heads 4 --encoder-layers 3 --forecaster-layers 3 --patch 16 --forecast-block 64 --late-queries off --latent-sphere true --run-name timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregt1_b64_fb64_d2z80k  (threads 4, Hub token: no)|timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregt1_b64_fb64_d2z80k: 369,611 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align|first batch: 41 target rows, 12 pa
+2026-12-23T19:44:27Z start_box: EVENT TRAINER START on cf-528a GPU 0: PID 28250, supervise.sh 28160;  369,611 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values; first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+28250 28160

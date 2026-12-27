@@ -1,0 +1,17 @@
+2026-12-25T19:05:11Z setup_box4: start: cf-528e (root@154.59.156.9 -p 28988), codes cdbf3977
+2026-12-25T19:05:11Z setup_box4: 1. apt-get update rc 0
+2026-12-25T19:05:11Z setup_box4: 1. apt-get install gcc rc 0
+2026-12-25T19:05:11Z setup_box4: 1. gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0
+2026-12-25T19:05:33Z setup_box4: 2. seed_gift_eval.sh rc 0: downloaded: 175 files, 1522 MB, size mismatches: 0|moved 175, kept 0 (already there)|2026-12-25T19:05:33Z seed end (rc 0)
+2026-12-25T19:06:40Z setup_box4: 2. setup_base_box.sh rc 0: pip rc 0|2026-12-25T19:06:33Z GIFT-Eval data md5 match|imports rc 0|2026-12-25T19:06:40Z base end
+2026-12-25T19:06:40Z setup_box4: 3. the elisa copy /home/jupyter/cf_runs/cf-528/code_cdbf3977 of cdbf3977: md5 of the tree 97b45798e3fc61e347dda9e98e96d88f; paper/data/gift_eval/seasonal_naive.csv md5 f2a6debaecc39fce06ecec7b22828e7d
+2026-12-25T19:06:47Z setup_box4: 3. /workspace/code_cdbf3977 md5 of the tree: elisa 97b45798e3fc61e347dda9e98e96d88f, box 97b45798e3fc61e347dda9e98e96d88f: MATCH
+2026-12-25T19:06:47Z setup_box4: end
+2026-12-25T19:21:05Z setup_box4: start: cf-528e (root@154.59.156.9 -p 28988), codes 6ca9d28a
+2026-12-25T19:21:16Z setup_box4: 3. the elisa copy /home/jupyter/cf_runs/cf-528/code_6ca9d28a of 6ca9d28a: md5 of the tree b0c31720abd543c06440ab078279edd9; paper/data/gift_eval/seasonal_naive.csv md5 f2a6debaecc39fce06ecec7b22828e7d
+2026-12-25T19:21:24Z setup_box4: 3. /workspace/code_6ca9d28a md5 of the tree: elisa b0c31720abd543c06440ab078279edd9, box b0c31720abd543c06440ab078279edd9: MATCH
+2026-12-25T19:21:24Z setup_box4: end
+2026-12-25T19:27:35Z setup_box4: start: cf-528e (root@154.59.156.9 -p 28988), codes 0ba21599
+2026-12-25T19:27:47Z setup_box4: 3. the elisa copy /home/jupyter/cf_runs/cf-528/code_0ba21599 of 0ba21599: md5 of the tree b0c31720abd543c06440ab078279edd9; paper/data/gift_eval/seasonal_naive.csv md5 f2a6debaecc39fce06ecec7b22828e7d
+2026-12-25T19:27:54Z setup_box4: 3. /workspace/code_0ba21599 md5 of the tree: elisa b0c31720abd543c06440ab078279edd9, box b0c31720abd543c06440ab078279edd9: MATCH
+2026-12-25T19:27:54Z setup_box4: end

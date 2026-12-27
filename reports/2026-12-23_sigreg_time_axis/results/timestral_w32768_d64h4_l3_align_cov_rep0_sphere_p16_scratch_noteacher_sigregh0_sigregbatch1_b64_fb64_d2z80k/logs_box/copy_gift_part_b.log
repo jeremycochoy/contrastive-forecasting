@@ -1,0 +1,6 @@
+2026-12-24T22:51:32Z copy part_b: start: 30 folders (cmip6_1945 to era5_1999) to /workspace/gift, revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874, no token
+Still waiting to acquire lock on /workspace/gift/.cache/huggingface/download/era5_1999/data-00094-of-00096.arrow.lock (elapsed: 10.0 seconds)
+[32m✓ Downloaded[0m
+  path: /workspace/gift
+2026-12-24T23:37:58Z copy part_b: try 1: hf download rc 0
+2026-12-24T23:37:58Z copy part_b: end: rc 0, 46 min, 320 GB in its folders

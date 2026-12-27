@@ -149,7 +149,7 @@ def test_sigreg_reads_e_and_h_before_the_sphere(monkeypatch):
     seen, read, sigreg = {}, [], L.sigreg
     model.transformer.input_to_latent.register_forward_hook(first_output(seen, "e"))
     model.transformer.encoder_norm.register_forward_hook(first_output(seen, "h"))
-    monkeypatch.setattr(L, "sigreg", lambda z, pad: read.append(z) or sigreg(z, pad))
+    monkeypatch.setattr(L, "sigreg", lambda z, pad, **kw: read.append(z) or sigreg(z, pad, **kw))
     step(model, args)
     e, h = read
     B, T, C, H = e.shape

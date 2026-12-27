@@ -1,0 +1,14 @@
+2026-12-25T08:08:28Z gpu_tests: pytest: pytest 9.0.1; code /workspace/code_33e5df3d; GPU (CUDA_VISIBLE_DEVICES=0): NVIDIA GeForce RTX 4090, 1 MiB
+2026-12-25T08:08:28Z gpu_tests: start tests/test_kernels.py
+128 passed, 2 warnings in 231.07s (0:03:51)
+2026-12-25T08:12:21Z gpu_tests: end tests/test_kernels.py: rc 0
+2026-12-25T08:12:21Z gpu_tests: start tests/test_sigreg_batch.py
+10 passed in 5.49s
+2026-12-25T08:12:28Z gpu_tests: end tests/test_sigreg_batch.py: rc 0
+2026-12-25T08:12:28Z gpu_tests: start tests/test_sigreg_time.py
+6 passed, 1 warning in 3.52s
+2026-12-25T08:12:33Z gpu_tests: end tests/test_sigreg_time.py: rc 0
+2026-12-25T08:12:33Z gpu_tests: start tests/test_sigreg_residual.py
+11 passed, 1 warning in 6.23s
+2026-12-25T08:12:41Z gpu_tests: end tests/test_sigreg_residual.py: rc 0
+2026-12-25T08:12:41Z gpu_tests: end

@@ -1,0 +1,6 @@
+2026-12-25T08:16:20Z copy part_b: start: 30 folders (cmip6_1945 to era5_1999) to /workspace/gift, revision 6830b624de7ed2b3d3e5b85bb6959d81dcc5d874, no token
+Rate limited. Waiting 24.0s before retry [Retry 1/5].
+[32m✓ Downloaded[0m
+  path: /workspace/gift
+2026-12-25T08:38:21Z copy part_b: try 1: hf download rc 0
+2026-12-25T08:38:21Z copy part_b: end: rc 0, 22 min, 320 GB in its folders

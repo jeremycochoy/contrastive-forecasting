@@ -1,0 +1,2 @@
+test_a_sample_of_the_target_is_nearer_to_the_target_than_to_other_variances, z of seed 0, 200 seeds of the projections a:
+  matched >= variance 0.5 c: 0 of 200; matched >= variance 1: 29 of 200

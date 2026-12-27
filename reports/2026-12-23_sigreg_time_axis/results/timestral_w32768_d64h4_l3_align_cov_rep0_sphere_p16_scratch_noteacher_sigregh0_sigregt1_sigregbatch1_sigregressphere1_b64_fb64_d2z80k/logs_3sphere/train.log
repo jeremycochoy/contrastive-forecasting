@@ -1,0 +1,294 @@
+2026-12-25T15:37:19Z run.sh: python3 /workspace/code_33e5df3d/train.py --arch timestral --query-tokens --rep-weight 0 --teacher none --sigreg-h 0 --sigreg-t 1 --sigreg-batch 1 --sigreg-residual 1 --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 64 --heads 4 --encoder-layers 3 --forecaster-layers 3 --patch 16 --forecast-block 64 --late-queries off --latent-sphere true --run-name timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k --resume /workspace/cf528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_50k.pth (threads 4, Hub token: no)
+resumed /workspace/cf528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_50k.pth at step 50000
+the GPU generator continues from the save
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r2: 369,611 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align
+first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+Traceback (most recent call last):
+  File "/workspace/code_33e5df3d/train.py", line 1179, in <module>
+    main()
+  File "/workspace/code_33e5df3d/train.py", line 1143, in main
+    loss.backward()   # the backward changes no weight: a bad loss stops the run with the weights before it
+    ^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_tensor.py", line 625, in backward
+    torch.autograd.backward(
+  File "/opt/conda/lib/python3.11/site-packages/torch/autograd/__init__.py", line 354, in backward
+    _engine_run_backward(
+  File "/opt/conda/lib/python3.11/site-packages/torch/autograd/graph.py", line 841, in _engine_run_backward
+    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/autograd/function.py", line 315, in apply
+    return user_fn(self, *args)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 2303, in backward
+    return impl_fn()
+           ^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 2289, in impl_fn
+    out = CompiledFunction._backward_impl(ctx, all_args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 2461, in _backward_impl
+    out = call_func_at_runtime_with_args(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 129, in call_func_at_runtime_with_args
+    out = normalize_as_list(f(args))
+                            ^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 1044, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_inductor/output_code.py", line 613, in __call__
+    return self.current_callable(inputs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_inductor/utils.py", line 3017, in run
+    out = model(new_inputs)
+          ^^^^^^^^^^^^^^^^^
+  File "/tmp/torchinductor_root/rq/crqvxfavtfponwfaalxod7hum7g6e3ovvbhjutvkkunqnbo7svdp.py", line 1780, in call
+    buf30 = torch.ops.contrastive_forecasting.attention_backward.default(buf29, add_3, add_4, clone_2, primals_3, primals_4, primals_5, primals_10, getitem_3, getitem_4, 2048, 0.25, dropout=0.0, seed=None)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_ops.py", line 841, in __call__
+    return self._op(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: contrastive_forecasting::attention_backward() expected at most 12 argument(s) but received 14 argument(s). Declaration: contrastive_forecasting::attention_backward(Tensor do, Tensor q, Tensor k, Tensor v, Tensor start, Tensor first, Tensor c_end, Tensor reach, Tensor o, Tensor lse, SymInt n_ctx, float scale) -> (Tensor, Tensor, Tensor)
+[W1225 15:40:49.076092386 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())
+2026-12-25T15:41:51Z run.sh: python3 /workspace/code_33e5df3d/train.py --arch timestral --query-tokens --rep-weight 0 --teacher none --sigreg-h 0 --sigreg-t 1 --sigreg-batch 1 --sigreg-residual 1 --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 64 --heads 4 --encoder-layers 3 --forecaster-layers 3 --patch 16 --forecast-block 64 --late-queries off --latent-sphere true --run-name timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k --resume /workspace/cf528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_50k.pth (threads 4, Hub token: no)
+resumed /workspace/cf528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_50k.pth at step 50000
+the GPU generator continues from the save
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r3: 369,611 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align
+first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+Traceback (most recent call last):
+  File "/workspace/code_33e5df3d/train.py", line 1179, in <module>
+    main()
+  File "/workspace/code_33e5df3d/train.py", line 1142, in main
+    loss, terms, pad = latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, series)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/code_33e5df3d/train.py", line 498, in latent_objective
+    terms, total = pooled_terms(*query_forecasts(model, h, zero_pad, first, series), h, teacher, pad, args)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/code_33e5df3d/train.py", line 583, in query_forecasts
+    q, _, active = model.tiled_queries(h.transpose(1, 2).reshape(B * C, T, H), rows_of(zero_pad), first, series,
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/code_33e5df3d/model.py", line 849, in tiled_queries
+    return self.queries(h, valid, anchor, active, series), anchor, active
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/code_33e5df3d/model.py", line 823, in queries
+    return self.run_forecaster(self.with_queries(h, T), self.time_mask(valid, anchor, active), positions, T,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/code_33e5df3d/model.py", line 797, in run_forecaster
+    x = layer(x, mask, cos, sin, n_ctx, variate, queries_only and i == n - 1)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+    return self._compiled_call_impl(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 832, in compile_wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/code_33e5df3d/timestral_blocks.py", line 198, in forward
+    def forward(self, x, mask, cos, sin, n_ctx=None, variate_mask=None, queries_only=False):
+  File "/opt/conda/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 1044, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/aot_autograd.py", line 1130, in forward
+    return compiled_fn(full_args)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 339, in runtime_wrapper
+    all_outs = call_func_at_runtime_with_args(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 129, in call_func_at_runtime_with_args
+    out = normalize_as_list(f(args))
+                            ^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 103, in g
+    return f(*args)
+           ^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/autograd/function.py", line 581, in apply
+    return super().apply(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 2118, in forward
+    fw_outs = call_func_at_runtime_with_args(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 129, in call_func_at_runtime_with_args
+    out = normalize_as_list(f(args))
+                            ^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 526, in wrapper
+    return compiled_fn(runtime_args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 724, in inner_fn
+    outs = compiled_fn(args)
+           ^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_inductor/output_code.py", line 613, in __call__
+    return self.current_callable(inputs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_inductor/utils.py", line 3017, in run
+    out = model(new_inputs)
+          ^^^^^^^^^^^^^^^^^
+  File "/tmp/torchinductor_root/5q/c5qurfuddnz5crn25zh2dejruyuz4rwlnup5xohw54wwj24exnba.py", line 893, in call
+    buf13 = torch.ops.contrastive_forecasting.attention.default(buf11, buf12, buf8, primals_3, primals_4, primals_5, primals_10, 2048, 0.25, dropout=0.0, seed=None)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/_ops.py", line 841, in __call__
+    return self._op(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: contrastive_forecasting::attention() expected at most 9 argument(s) but received 11 argument(s). Declaration: contrastive_forecasting::attention(Tensor q, Tensor k, Tensor v, Tensor start, Tensor first, Tensor c_end, Tensor reach, SymInt n_ctx, float scale) -> (Tensor, Tensor)
+[W1225 15:42:03.072673187 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())
+2026-12-25T15:43:05Z run.sh: python3 /workspace/code_33e5df3d/train.py --arch timestral --query-tokens --rep-weight 0 --teacher none --sigreg-h 0 --sigreg-t 1 --sigreg-batch 1 --sigreg-residual 1 --window 32768 --batch-size 64 --covariates --arma-ratio 0.03125 --composite-ratio 0.0625 --crossfade-ratio 0.078125 --mixup-p 0.3 --seed 1 --steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --data-root /workspace/gift --width 64 --heads 4 --encoder-layers 3 --forecaster-layers 3 --patch 16 --forecast-block 64 --late-queries off --latent-sphere true --run-name timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k --resume /workspace/cf528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_50k.pth (threads 4, Hub token: no)
+resumed /workspace/cf528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_50k.pth at step 50000
+the GPU generator continues from the save
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4: 369,611 parameters, 80000 steps of 53 real + 2 forked ARMA + 4 composite + 5 crossfade + 0 triplet rows of 32768 values, loss align
+first batch: 41 target rows, 12 past covariate rows, 0 padding rows of the 53 GiftEvalPretrain rows
+[  50200] loss=68.7280  lr=0.000426  2.95 steps/s  step=339ms  ETA 2.8h
+[  50400] loss=40.4772  lr=0.000423  5.56 steps/s  step=180ms  ETA 1.5h
+[  50600] loss=34.1680  lr=0.00042  6.37 steps/s  step=157ms  ETA 1.3h
+[  50800] loss=31.6094  lr=0.000417  8.60 steps/s  step=116ms  ETA 0.9h
+[  51000] loss=53.1988  lr=0.000414  8.63 steps/s  step=116ms  ETA 0.9h
+[  51200] loss=38.9470  lr=0.000411  8.69 steps/s  step=115ms  ETA 0.9h
+[  51400] loss=36.1483  lr=0.000409  9.54 steps/s  step=105ms  ETA 0.8h
+[  51600] loss=40.5954  lr=0.000406  9.45 steps/s  step=106ms  ETA 0.8h
+[  51800] loss=50.5315  lr=0.000403  9.53 steps/s  step=105ms  ETA 0.8h
+[  52000] loss=35.9902  lr=0.0004  9.52 steps/s  step=105ms  ETA 0.8h
+[  52200] loss=45.1308  lr=0.000397  9.50 steps/s  step=105ms  ETA 0.8h
+[  52400] loss=39.5354  lr=0.000394  9.54 steps/s  step=105ms  ETA 0.8h
+[  52600] loss=85.9260  lr=0.000391  9.50 steps/s  step=105ms  ETA 0.8h
+[  52800] loss=34.4395  lr=0.000389  9.53 steps/s  step=105ms  ETA 0.8h
+[  53000] loss=56.0999  lr=0.000386  9.54 steps/s  step=105ms  ETA 0.8h
+[  53200] loss=31.6649  lr=0.000383  9.56 steps/s  step=105ms  ETA 0.8h
+[  53400] loss=34.3522  lr=0.00038  9.57 steps/s  step=104ms  ETA 0.8h
+[  53600] loss=35.9138  lr=0.000377  9.53 steps/s  step=105ms  ETA 0.8h
+[  53800] loss=35.4952  lr=0.000374  9.57 steps/s  step=104ms  ETA 0.8h
+[  54000] loss=40.0955  lr=0.000371  9.58 steps/s  step=104ms  ETA 0.8h
+[  54200] loss=37.0427  lr=0.000369  9.40 steps/s  step=106ms  ETA 0.8h
+[  54400] loss=36.5313  lr=0.000366  9.56 steps/s  step=105ms  ETA 0.7h
+[  54600] loss=35.2319  lr=0.000363  9.44 steps/s  step=106ms  ETA 0.7h
+[  54800] loss=56.0229  lr=0.00036  9.51 steps/s  step=105ms  ETA 0.7h
+[  55000] loss=35.7752  lr=0.000357  9.58 steps/s  step=104ms  ETA 0.7h
+  -> saved checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_55k.pth
+[  55200] loss=33.3882  lr=0.000354  9.57 steps/s  step=104ms  ETA 0.7h
+[  55400] loss=60.8365  lr=0.000351  9.59 steps/s  step=104ms  ETA 0.7h
+[  55600] loss=33.3549  lr=0.000349  9.56 steps/s  step=105ms  ETA 0.7h
+[  55800] loss=34.1182  lr=0.000346  9.55 steps/s  step=105ms  ETA 0.7h
+[  56000] loss=33.9252  lr=0.000343  9.62 steps/s  step=104ms  ETA 0.7h
+[  56200] loss=33.5466  lr=0.00034  9.52 steps/s  step=105ms  ETA 0.7h
+[  56400] loss=38.7180  lr=0.000337  9.55 steps/s  step=105ms  ETA 0.7h
+[  56600] loss=34.1574  lr=0.000334  9.51 steps/s  step=105ms  ETA 0.7h
+[  56800] loss=32.9711  lr=0.000331  9.54 steps/s  step=105ms  ETA 0.7h
+[  57000] loss=32.8695  lr=0.000329  9.56 steps/s  step=105ms  ETA 0.7h
+[  57200] loss=49.6866  lr=0.000326  9.55 steps/s  step=105ms  ETA 0.7h
+[  57400] loss=40.3139  lr=0.000323  9.55 steps/s  step=105ms  ETA 0.7h
+[  57600] loss=36.3736  lr=0.00032  9.49 steps/s  step=105ms  ETA 0.7h
+[  57800] loss=33.3528  lr=0.000317  9.53 steps/s  step=105ms  ETA 0.6h
+[  58000] loss=44.0387  lr=0.000314  9.50 steps/s  step=105ms  ETA 0.6h
+[  58200] loss=43.1442  lr=0.000311  9.51 steps/s  step=105ms  ETA 0.6h
+[  58400] loss=32.7902  lr=0.000309  9.46 steps/s  step=106ms  ETA 0.6h
+[  58600] loss=40.6741  lr=0.000306  9.49 steps/s  step=105ms  ETA 0.6h
+[  58800] loss=36.7154  lr=0.000303  9.46 steps/s  step=106ms  ETA 0.6h
+[  59000] loss=40.1163  lr=0.0003  9.29 steps/s  step=108ms  ETA 0.6h
+[  59200] loss=34.1478  lr=0.000297  9.49 steps/s  step=105ms  ETA 0.6h
+[  59400] loss=76.1872  lr=0.000294  9.51 steps/s  step=105ms  ETA 0.6h
+[  59600] loss=36.5262  lr=0.000291  9.48 steps/s  step=105ms  ETA 0.6h
+[  59800] loss=32.1766  lr=0.000289  9.45 steps/s  step=106ms  ETA 0.6h
+[  60000] loss=33.2016  lr=0.000286  9.51 steps/s  step=105ms  ETA 0.6h
+  -> saved checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_60k.pth
+[  60200] loss=32.7534  lr=0.000283  9.47 steps/s  step=106ms  ETA 0.6h
+[  60400] loss=32.2182  lr=0.00028  9.52 steps/s  step=105ms  ETA 0.6h
+[  60600] loss=37.3632  lr=0.000277  9.55 steps/s  step=105ms  ETA 0.6h
+[  60800] loss=35.4505  lr=0.000274  9.56 steps/s  step=105ms  ETA 0.6h
+[  61000] loss=47.8669  lr=0.000271  9.49 steps/s  step=105ms  ETA 0.6h
+[  61200] loss=33.6031  lr=0.000269  9.47 steps/s  step=106ms  ETA 0.6h
+[  61400] loss=34.8995  lr=0.000266  9.49 steps/s  step=105ms  ETA 0.5h
+[  61600] loss=32.6801  lr=0.000263  9.51 steps/s  step=105ms  ETA 0.5h
+[  61800] loss=35.9640  lr=0.00026  9.53 steps/s  step=105ms  ETA 0.5h
+[  62000] loss=35.0259  lr=0.000257  9.49 steps/s  step=105ms  ETA 0.5h
+[  62200] loss=33.8460  lr=0.000254  9.48 steps/s  step=105ms  ETA 0.5h
+[  62400] loss=40.6062  lr=0.000251  9.49 steps/s  step=105ms  ETA 0.5h
+[  62600] loss=33.8139  lr=0.000249  9.47 steps/s  step=106ms  ETA 0.5h
+[  62800] loss=33.8965  lr=0.000246  9.45 steps/s  step=106ms  ETA 0.5h
+[  63000] loss=43.2104  lr=0.000243  9.47 steps/s  step=106ms  ETA 0.5h
+[  63200] loss=32.6292  lr=0.00024  9.47 steps/s  step=106ms  ETA 0.5h
+[  63400] loss=33.4834  lr=0.000237  9.47 steps/s  step=106ms  ETA 0.5h
+[  63600] loss=33.2890  lr=0.000234  9.41 steps/s  step=106ms  ETA 0.5h
+[  63800] loss=45.3403  lr=0.000231  9.49 steps/s  step=105ms  ETA 0.5h
+[  64000] loss=33.8044  lr=0.000229  9.33 steps/s  step=107ms  ETA 0.5h
+[  64200] loss=33.7713  lr=0.000226  9.44 steps/s  step=106ms  ETA 0.5h
+[  64400] loss=33.5356  lr=0.000223  9.46 steps/s  step=106ms  ETA 0.5h
+[  64600] loss=32.3080  lr=0.00022  9.46 steps/s  step=106ms  ETA 0.5h
+[  64800] loss=33.5054  lr=0.000217  9.48 steps/s  step=105ms  ETA 0.4h
+[  65000] loss=49.9245  lr=0.000214  9.47 steps/s  step=106ms  ETA 0.4h
+  -> saved checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_65k.pth
+[  65200] loss=34.8488  lr=0.000211  9.14 steps/s  step=109ms  ETA 0.4h
+[  65400] loss=31.4253  lr=0.000209  9.40 steps/s  step=106ms  ETA 0.4h
+[  65600] loss=38.2335  lr=0.000206  9.45 steps/s  step=106ms  ETA 0.4h
+[  65800] loss=39.3842  lr=0.000203  9.40 steps/s  step=106ms  ETA 0.4h
+[  66000] loss=32.6991  lr=0.0002  9.47 steps/s  step=106ms  ETA 0.4h
+[  66200] loss=32.0289  lr=0.000197  9.43 steps/s  step=106ms  ETA 0.4h
+[  66400] loss=37.0074  lr=0.000194  9.46 steps/s  step=106ms  ETA 0.4h
+[  66600] loss=33.4656  lr=0.000191  9.49 steps/s  step=105ms  ETA 0.4h
+[  66800] loss=32.4344  lr=0.000189  9.47 steps/s  step=106ms  ETA 0.4h
+[  67000] loss=62.4580  lr=0.000186  9.46 steps/s  step=106ms  ETA 0.4h
+[  67200] loss=35.1828  lr=0.000183  9.49 steps/s  step=105ms  ETA 0.4h
+[  67400] loss=44.5593  lr=0.00018  9.39 steps/s  step=106ms  ETA 0.4h
+[  67600] loss=32.3849  lr=0.000177  9.43 steps/s  step=106ms  ETA 0.4h
+[  67800] loss=37.8882  lr=0.000174  9.46 steps/s  step=106ms  ETA 0.4h
+[  68000] loss=43.4587  lr=0.000171  9.52 steps/s  step=105ms  ETA 0.4h
+[  68200] loss=33.7782  lr=0.000169  9.52 steps/s  step=105ms  ETA 0.3h
+[  68400] loss=42.5883  lr=0.000166  9.50 steps/s  step=105ms  ETA 0.3h
+[  68600] loss=33.5613  lr=0.000163  9.47 steps/s  step=106ms  ETA 0.3h
+[  68800] loss=39.0623  lr=0.00016  9.43 steps/s  step=106ms  ETA 0.3h
+[  69000] loss=34.7396  lr=0.000157  9.48 steps/s  step=105ms  ETA 0.3h
+[  69200] loss=34.0458  lr=0.000154  9.44 steps/s  step=106ms  ETA 0.3h
+[  69400] loss=38.5755  lr=0.000151  9.34 steps/s  step=107ms  ETA 0.3h
+[  69600] loss=31.3257  lr=0.000149  9.51 steps/s  step=105ms  ETA 0.3h
+[  69800] loss=31.9661  lr=0.000146  9.50 steps/s  step=105ms  ETA 0.3h
+[  70000] loss=34.1428  lr=0.000143  9.55 steps/s  step=105ms  ETA 0.3h
+  -> saved checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_70k.pth
+[  70200] loss=62.9156  lr=0.00014  2.72 steps/s  step=368ms  ETA 1.0h
+[  70400] loss=32.0287  lr=0.000137  3.25 steps/s  step=307ms  ETA 0.8h
+[  70600] loss=32.3544  lr=0.000134  8.18 steps/s  step=122ms  ETA 0.3h
+[  70800] loss=35.3378  lr=0.000131  9.53 steps/s  step=105ms  ETA 0.3h
+[  71000] loss=33.5675  lr=0.000129  9.54 steps/s  step=105ms  ETA 0.3h
+[  71200] loss=43.9639  lr=0.000126  9.55 steps/s  step=105ms  ETA 0.3h
+[  71400] loss=40.5583  lr=0.000123  9.50 steps/s  step=105ms  ETA 0.3h
+[  71600] loss=70.0804  lr=0.00012  6.68 steps/s  step=150ms  ETA 0.3h
+[  71800] loss=33.0159  lr=0.000117  9.53 steps/s  step=105ms  ETA 0.2h
+[  72000] loss=41.8831  lr=0.000114  2.76 steps/s  step=362ms  ETA 0.8h
+[  72200] loss=39.6935  lr=0.000111  2.62 steps/s  step=382ms  ETA 0.8h
+[  72400] loss=32.7564  lr=0.000109  9.60 steps/s  step=104ms  ETA 0.2h
+[  72600] loss=33.5263  lr=0.000106  5.16 steps/s  step=194ms  ETA 0.4h
+[  72800] loss=83.1498  lr=0.000103  3.73 steps/s  step=268ms  ETA 0.5h
+[  73000] loss=67.9915  lr=0.0001  2.94 steps/s  step=340ms  ETA 0.7h
+[  73200] loss=70.3900  lr=9.71e-05  5.11 steps/s  step=196ms  ETA 0.4h
+[  73400] loss=39.2435  lr=9.43e-05  9.58 steps/s  step=104ms  ETA 0.2h
+[  73600] loss=33.0821  lr=9.14e-05  9.52 steps/s  step=105ms  ETA 0.2h
+[  73800] loss=34.5670  lr=8.86e-05  9.59 steps/s  step=104ms  ETA 0.2h
+[  74000] loss=41.8907  lr=8.57e-05  4.27 steps/s  step=234ms  ETA 0.4h
+[  74200] loss=32.6122  lr=8.29e-05  2.98 steps/s  step=335ms  ETA 0.5h
+[  74400] loss=39.2482  lr=8e-05  9.58 steps/s  step=104ms  ETA 0.2h
+[  74600] loss=33.2869  lr=7.71e-05  3.14 steps/s  step=319ms  ETA 0.5h
+[  74800] loss=31.7082  lr=7.43e-05  2.72 steps/s  step=367ms  ETA 0.5h
+[  75000] loss=32.6783  lr=7.14e-05  5.55 steps/s  step=180ms  ETA 0.3h
+  -> saved checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_75k.pth
+[  75200] loss=33.7604  lr=6.86e-05  9.57 steps/s  step=104ms  ETA 0.1h
+[  75400] loss=34.1431  lr=6.57e-05  9.53 steps/s  step=105ms  ETA 0.1h
+[  75600] loss=32.9525  lr=6.29e-05  9.61 steps/s  step=104ms  ETA 0.1h
+[  75800] loss=53.6841  lr=6e-05  9.57 steps/s  step=104ms  ETA 0.1h
+[  76000] loss=30.9487  lr=5.71e-05  9.55 steps/s  step=105ms  ETA 0.1h
+[  76200] loss=32.2919  lr=5.43e-05  6.94 steps/s  step=144ms  ETA 0.2h
+[  76400] loss=38.6349  lr=5.14e-05  2.76 steps/s  step=362ms  ETA 0.4h
+[  76600] loss=32.9154  lr=4.86e-05  5.32 steps/s  step=188ms  ETA 0.2h
+[  76800] loss=31.9374  lr=4.57e-05  5.08 steps/s  step=197ms  ETA 0.2h
+[  77000] loss=32.9462  lr=4.29e-05  2.25 steps/s  step=444ms  ETA 0.4h
+[  77200] loss=34.9309  lr=4e-05  2.44 steps/s  step=409ms  ETA 0.3h
+[  77400] loss=36.9625  lr=3.71e-05  9.65 steps/s  step=104ms  ETA 0.1h
+[  77600] loss=46.3094  lr=3.43e-05  9.61 steps/s  step=104ms  ETA 0.1h
+[  77800] loss=61.7046  lr=3.14e-05  9.57 steps/s  step=104ms  ETA 0.1h
+[  78000] loss=35.8943  lr=2.86e-05  3.14 steps/s  step=319ms  ETA 0.2h
+[  78200] loss=33.8605  lr=2.57e-05  6.02 steps/s  step=166ms  ETA 0.1h
+[  78400] loss=35.7502  lr=2.29e-05  5.04 steps/s  step=198ms  ETA 0.1h
+[  78600] loss=36.6825  lr=2e-05  3.07 steps/s  step=325ms  ETA 0.1h
+[  78800] loss=34.5135  lr=1.71e-05  5.01 steps/s  step=199ms  ETA 0.1h
+[  79000] loss=32.7102  lr=1.43e-05  9.63 steps/s  step=104ms  ETA 0.0h
+[  79200] loss=57.0339  lr=1.14e-05  2.56 steps/s  step=390ms  ETA 0.1h
+[  79400] loss=33.1503  lr=8.57e-06  9.63 steps/s  step=104ms  ETA 0.0h
+[  79600] loss=33.9343  lr=5.71e-06  9.17 steps/s  step=109ms  ETA 0.0h
+[  79800] loss=44.3421  lr=2.86e-06  9.50 steps/s  step=105ms  ETA 0.0h
+[  80000] loss=40.7248  lr=0  4.30 steps/s  step=233ms  ETA 0.0h
+  -> saved checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_80k.pth
+  -> saved checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_r4_final.pth
+[W1225 16:52:59.808850439 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())

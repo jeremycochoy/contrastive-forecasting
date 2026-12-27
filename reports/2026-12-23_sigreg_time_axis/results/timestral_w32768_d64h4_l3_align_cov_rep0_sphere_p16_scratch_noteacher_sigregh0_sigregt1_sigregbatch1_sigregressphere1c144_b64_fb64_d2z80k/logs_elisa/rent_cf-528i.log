@@ -1,0 +1,17 @@
+2026-12-26T21:18:29Z
+cf-528i: offer 65791000, 2 GPUs of 32 GB or more, disk 1,050 GB (run_brief_c144.md)
+Forwarding to vastai (you should have an issue tracked at https://github.com/jeremycochoy/vastrun-kit/issues for this gap).
+Started. {'success': True, 'new_contract': 68198612, 'instance_api_key': '(removed)'}
+contract 68198612
+boot: running after 151 s
+key attached: 2026-12-16
+endpoint: ('82.141.118.45', 2248)
+ssh ok: True
+ENDPOINT 82.141.118.45 2248
+ID=68198612
+LABEL=cf-528i
+B=root@82.141.118.45
+P=2248
+Claimed UNCLAIMED instance 68198612 as 'elisa'.
+Vast.ai display label set to 'cf-528i'.
+2026-12-26T21:21:24Z

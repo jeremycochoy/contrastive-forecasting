@@ -1,0 +1,85 @@
+
+[notice] A new release of pip is available: 24.0 -> 26.3.1
+[notice] To update, run: python3 -m pip install --upgrade pip
+2026-12-23T18:53:59Z gpu_tests: pytest: pytest 9.0.1; code /workspace/code_6d0067a1; GPU (CUDA_VISIBLE_DEVICES=1): NVIDIA GeForce RTX 5090, 2 MiB
+2026-12-23T18:53:59Z gpu_tests: start tests/test_kernels.py
+
+name = 'cuda_utils', src = '/tmp/tmp_k4utv3g/cuda_utils.c'
+srcdir = '/tmp/tmp_k4utv3g'
+library_dirs = ['/opt/conda/lib/python3.11/site-packages/triton/backends/nvidia/lib', '/lib/x86_64-linux-gnu']
+include_dirs = ['/opt/conda/lib/python3.11/site-packages/triton/backends/nvidia/include']
+libraries = ['cuda'], ccflags = []
+
+    def _build(name: str, src: str, srcdir: str, library_dirs: list[str], include_dirs: list[str], libraries: list[str],
+               ccflags: list[str]) -> str:
+        if impl := knobs.build.impl:
+            return impl(name, src, srcdir, library_dirs, include_dirs, libraries)
+        suffix = sysconfig.get_config_var('EXT_SUFFIX')
+        so = os.path.join(srcdir, '{name}{suffix}'.format(name=name, suffix=suffix))
+        cc = os.environ.get("CC")
+        if cc is None:
+            clang = shutil.which("clang")
+            gcc = shutil.which("gcc")
+            cc = gcc if gcc is not None else clang
+            if cc is None:
+>               raise RuntimeError(
+                    "Failed to find C compiler. Please specify via CC environment variable or set triton.knobs.build.impl.")
+E               RuntimeError: Failed to find C compiler. Please specify via CC environment variable or set triton.knobs.build.impl.
+
+/opt/conda/lib/python3.11/site-packages/triton/runtime/build.py:31: RuntimeError
+118 failed, 5 passed in 31.77s
+2026-12-23T18:54:32Z gpu_tests: end tests/test_kernels.py: rc 1
+2026-12-23T18:54:32Z gpu_tests: start tests/test_speed.py
+        so = os.path.join(srcdir, '{name}{suffix}'.format(name=name, suffix=suffix))
+        cc = os.environ.get("CC")
+        if cc is None:
+            clang = shutil.which("clang")
+            gcc = shutil.which("gcc")
+            cc = gcc if gcc is not None else clang
+            if cc is None:
+>               raise RuntimeError(
+                    "Failed to find C compiler. Please specify via CC environment variable or set triton.knobs.build.impl.")
+E               torch._inductor.exc.InductorError: RuntimeError: Failed to find C compiler. Please specify via CC environment variable or set triton.knobs.build.impl.
+E               
+E               Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS="+dynamo"
+
+/opt/conda/lib/python3.11/site-packages/triton/runtime/build.py:31: InductorError
+=============================== warnings summary ===============================
+tests/test_speed.py::test_speed
+  /opt/conda/lib/python3.11/site-packages/torch/nn/functional.py:2920: UserWarning: Mismatch dtype between input and weight: input dtype = c10::BFloat16, weight dtype = float, Cannot dispatch to fused implementation. (Triggered internally at /pytorch/aten/src/ATen/native/layer_norm.cpp:344.)
+    return torch.rms_norm(input, normalized_shape, weight, eps)
+
+tests/test_speed.py::test_the_compiled_step_waits_for_no_sync_and_changes_the_numbers_less_than_bf16
+  /opt/conda/lib/python3.11/site-packages/torch/cuda/__init__.py:1191: UserWarning: Synchronization debug mode is a prototype feature and does not yet detect all synchronizing operations (Triggered internally at /pytorch/torch/csrc/cuda/Module.cpp:979.)
+    torch._C._cuda_set_sync_debug_mode(debug_mode)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+7 failed, 5 passed, 2 warnings in 24.01s
+2026-12-23T18:54:59Z gpu_tests: end tests/test_speed.py: rc 1
+2026-12-23T18:54:59Z gpu_tests: start tests/test_timestral_blocks.py
+...............................                                          [100%]
+=============================== warnings summary ===============================
+tests/test_timestral_blocks.py::test_the_outputs_of_the_queries_only[flags0]
+  /workspace/code_6d0067a1/tests/test_timestral_blocks.py:189: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+    assert float((b - a).norm()) <= 1e-5 * float(a.norm())
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+31 passed, 1 warning in 2.74s
+2026-12-23T18:55:03Z gpu_tests: end tests/test_timestral_blocks.py: rc 0
+2026-12-23T18:55:03Z gpu_tests: start tests/test_sigreg_time.py
+......                                                                   [100%]
+=============================== warnings summary ===============================
+tests/test_sigreg_time.py::test_with_no_row_of_2_real_latents_the_term_is_0
+  /workspace/code_6d0067a1/tests/test_sigreg_time.py:73: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+    assert float(value) == 0.0 and float(z.grad.abs().max()) == 0.0
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+6 passed, 1 warning in 4.33s
+2026-12-23T18:55:09Z gpu_tests: end tests/test_sigreg_time.py: rc 0
+2026-12-23T18:55:09Z gpu_tests: start tests/test_teacher_none.py
+................                                                         [100%]
+16 passed in 5.57s
+2026-12-23T18:55:17Z gpu_tests: end tests/test_teacher_none.py: rc 0
+2026-12-23T18:55:17Z gpu_tests: end

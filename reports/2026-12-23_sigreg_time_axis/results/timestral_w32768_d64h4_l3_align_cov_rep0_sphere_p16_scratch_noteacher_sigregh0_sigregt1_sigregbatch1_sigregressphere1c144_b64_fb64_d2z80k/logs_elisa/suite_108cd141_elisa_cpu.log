@@ -1,0 +1,42 @@
+........................................................................ [ 10%]
+.............................................................sssssssssss [ 21%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 32%]
+sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss......... [ 43%]
+........................................................................ [ 54%]
+........................................................................ [ 65%]
+........................................................................ [ 76%]
+.s..ssss....ssssss...................................................... [ 87%]
+.........................................................ss............. [ 98%]
+...........                                                              [100%]
+=============================== warnings summary ===============================
+tests/test_covariates.py: 9 warnings
+tests/test_ema.py: 4 warnings
+tests/test_gpu_generator.py: 3 warnings
+tests/test_init_from.py: 24 warnings
+tests/test_lambda.py: 3 warnings
+tests/test_missing.py: 6 warnings
+tests/test_mup.py: 17 warnings
+tests/test_numbers.py: 9 warnings
+tests/test_schedule.py: 12 warnings
+tests/test_sigreg_batch.py: 3 warnings
+tests/test_sigreg_f.py: 3 warnings
+tests/test_sigreg_residual.py: 6 warnings
+tests/test_sigreg_time.py: 2 warnings
+tests/test_speed.py: 2 warnings
+tests/test_sphere.py: 6 warnings
+tests/test_synthetic_only.py: 3 warnings
+tests/test_teacher_none.py: 9 warnings
+tests/test_timestral.py: 43 warnings
+tests/test_timestral_blocks.py: 2 warnings
+tests/test_window.py: 2 warnings
+  /home/jupyter/.local/lib/python3.10/site-packages/torch/amp/autocast_mode.py:266: UserWarning: User provided device_type of 'cuda', but CUDA is not available. Disabling
+    warnings.warn(
+
+tests/test_sigreg_f.py::test_the_f_terms_read_f_before_the_sphere
+  /tmp/cf528-merge/tests/test_sigreg_f.py:62: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.)
+    assert torch.isfinite(terms[name]) and float(terms[name]) > 0
+
+-- Docs: https://docs.pytest.org/en/stable/warnings.html
+500 passed, 159 skipped, 169 warnings in 278.82s (0:04:38)
+pytest rc=0
