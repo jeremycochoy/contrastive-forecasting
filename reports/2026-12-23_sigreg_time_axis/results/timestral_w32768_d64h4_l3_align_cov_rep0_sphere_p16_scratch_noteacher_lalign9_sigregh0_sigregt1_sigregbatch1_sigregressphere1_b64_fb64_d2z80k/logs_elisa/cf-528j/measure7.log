@@ -1,0 +1,37 @@
+2026-12-27T10:12:07Z measure7: python3 /opt/conda/bin/python3, 2.9.1+cu130 17.0.0 0.36.0
+2026-12-27T10:12:07Z measure7: 1. start: stream_hash.py /workspace/code_33e5df3d_cdn 300 30
+batch 1:    53.6 s,   4.76 GB in 1258 reads
+batch 10:    54.4 s,   4.81 GB in 1288 reads
+batch 50:    66.8 s,   5.78 GB in 1550 reads
+batch 100:    79.7 s,   6.81 GB in 1836 reads
+batch 150:    91.0 s,   7.95 GB in 2130 reads
+batch 200:    98.2 s,   8.94 GB in 2391 reads
+batch 250:   107.9 s,  10.07 GB in 2680 reads
+batch 300:   115.8 s,  11.15 GB in 2944 reads
+after batch 10: 4.72 batches/s, 21.9 MB per batch, 103.2 MB/s, 207 CDN addresses kept
+2026-12-27T10:14:10Z measure7: 1. end: rc 0
+2026-12-27T10:14:10Z measure7: 1. HASH MISMATCH: first different line <      3	4b374fb22f9239b1b65779483e7cad424351b0041f6c9921526cc44cf60bbdec
+2026-12-27T10:14:10Z measure7: 2. start: head_stream.py /workspace/code_33e5df3d_cdn 100 20 (default stream)
+head stream: 256 rows of 32768 values, seed 20260722, look-ahead none (1 chunk, 8 threads)
+batch 1:    36.4 s,   4.77 GB in 1249 reads
+batch 10:    43.7 s,   5.81 GB in 1527 reads
+batch 20:    53.4 s,   6.80 GB in 1786 reads
+batch 40:    69.6 s,   8.99 GB in 2347 reads
+batch 60:    91.3 s,  11.03 GB in 2848 reads
+batch 80:   106.3 s,  13.17 GB in 3384 reads
+batch 100:   121.3 s,  15.09 GB in 3881 reads
+after batch 10: 1.16 batches/s, 103.0 MB per batch, 119.5 MB/s, 26.2 reads per batch
+2026-12-27T10:16:14Z measure7: 2. end: rc 0
+2026-12-27T10:16:14Z measure7: 3. start: head_stream.py /workspace/code_33e5df3d_cdn 100 20 4 32 (look-ahead 4 chunks, 32 threads)
+head stream: 256 rows of 32768 values, seed 20260722, look-ahead 4 chunks, 32 threads
+batch 1:    21.6 s,   5.87 GB in 1543 reads
+batch 10:    24.4 s,   6.72 GB in 1794 reads
+batch 20:    27.2 s,   7.96 GB in 2068 reads
+batch 40:    33.6 s,  10.04 GB in 2606 reads
+batch 60:    39.7 s,  12.02 GB in 3118 reads
+batch 80:    47.2 s,  14.20 GB in 3657 reads
+batch 100:    53.5 s,  16.09 GB in 4142 reads
+after batch 10: 3.09 batches/s, 104.1 MB per batch, 322.1 MB/s, 26.1 reads per batch
+2026-12-27T10:17:12Z measure7: 3. end: rc 0
+2026-12-27T10:17:12Z measure7: 3. the 20 head hashes of the look-ahead = those of the default stream
+2026-12-27T10:17:12Z measure7: end

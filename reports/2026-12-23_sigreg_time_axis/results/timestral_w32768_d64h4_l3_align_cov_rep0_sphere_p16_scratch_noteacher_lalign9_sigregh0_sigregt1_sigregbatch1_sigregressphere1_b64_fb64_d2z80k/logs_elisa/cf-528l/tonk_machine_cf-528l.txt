@@ -1,0 +1,37 @@
+asserted machine
+revision-before: did:key:z6MkFws69eLKz8GV3LvTazxThqcA7EdW3rVGDgZcth35Q4Ja
+revision-after: did:key:z6MkBaDheCRaRox4EHurBBkdLqdHfcJNxKuUNeiQji5weX6Q
+claims: 12
+---
+machine:
+  this: did:key:z6MkDrkJ7ZmJn4wJi36KLEyCwKCHKy5W97BAveNUMbA3NrTZ
+  details: "cf#528: RSphere λ=1/10 (the trainer on the Hub stream, resumed from the last save on elisa, then the heads of the cost guard and their scores). Offer 66662883, machine 154855, California; spot at the bid 0.52 USD/h + disk 100 GB 0.0185 USD/h; no download charge. Third box: cf-528j and cf-528k stopped (machines rented by other users)"
+  ends: "destroy by hand after the last score on elisa and the S3 audit, about 2026-12-27 19:30 UTC"
+  gpus: "1 x RTX 5090, 32 GB"
+  instance: "68313822"
+  job: "cf#528: RSphere λ=1/10 run"
+  name: "cf-528l"
+  owner: "experiment: https://github.com/jeremycochoy/contrastive-forecasting/issues/528"
+  provider: "vast.ai (a shared account of the user)"
+  since: "2026-12-27 11:15 UTC"
+  ssh: "root@131.226.222.25 -p 40037"
+  state: "setup"
+  usd-per-hour: 0.5385
+verification: verified (local requested fields)
+push: no-upstream
+current state:
+machine:
+  this: did:key:z6MkDrkJ7ZmJn4wJi36KLEyCwKCHKy5W97BAveNUMbA3NrTZ
+  details: "cf#528: RSphere λ=1/10 (the trainer on the Hub stream, resumed from the last save on elisa, then the heads of the cost guard and their scores). Offer 66662883, machine 154855, California; spot at the bid 0.52 USD/h + disk 100 GB 0.0185 USD/h; no download charge. Third box: cf-528j and cf-528k stopped (machines rented by other users)"
+  ends: "destroy by hand after the last score on elisa and the S3 audit, about 2026-12-27 19:30 UTC"
+  gpus: "1 x RTX 5090, 32 GB"
+  instance: "68313822"
+  job: "cf#528: RSphere λ=1/10 run"
+  name: "cf-528l"
+  owner: "experiment: https://github.com/jeremycochoy/contrastive-forecasting/issues/528"
+  provider: "vast.ai (a shared account of the user)"
+  since: "2026-12-27 11:15 UTC"
+  ssh: "root@131.226.222.25 -p 40037"
+  state: "setup"
+  usd-per-hour: 0.5385
+# 1 machine instance

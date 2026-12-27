@@ -1,0 +1,41 @@
+2026-12-27T11:30:47Z jobs7: start: 1 runs (lambda10), GPUs [2, 1, 0]
+2026-12-27T11:30:47Z jobs7: heartbeat: lambda10 step none (no rate; failed range reads 0); GPU index,use %,MiB: 0,0,2; GPU 2: free; GPU 1: free; GPU 0: free
+2026-12-27T11:31:47Z jobs7: EVENT [lambda10] TRAINER START on GPU 0: supervise.sh pid 7212 (with stop_at.sh and oom_guard.sh)
+2026-12-27T11:40:47Z jobs7: heartbeat: lambda10 step 3861 (8.15 steps/s; failed range reads 0); GPU index,use %,MiB: 0,72,6792; GPU 2: free; GPU 1: free; GPU 0: lambda10 trainer - -
+2026-12-27T11:50:47Z jobs7: heartbeat: lambda10 step 8522 (8.22 steps/s; failed range reads 0); GPU index,use %,MiB: 0,71,6792; GPU 2: free; GPU 1: free; GPU 0: lambda10 trainer - -
+2026-12-27T12:00:47Z jobs7: heartbeat: lambda10 step 13260 (8.18 steps/s; failed range reads 0); GPU index,use %,MiB: 0,68,6792; GPU 2: free; GPU 1: free; GPU 0: lambda10 trainer - -
+2026-12-27T12:10:47Z jobs7: heartbeat: lambda10 step 18060 (7.90 steps/s; failed range reads 0); GPU index,use %,MiB: 0,60,6792; GPU 2: free; GPU 1: free; GPU 0: lambda10 trainer - -
+2026-12-27T12:20:47Z jobs7: heartbeat: lambda10 step 22800 (8.23 steps/s; failed range reads 0); GPU index,use %,MiB: 0,68,6792; GPU 2: free; GPU 1: free; GPU 0: lambda10 trainer - -
+2026-12-27T12:30:48Z jobs7: heartbeat: lambda10 step 27520 (7.88 steps/s; failed range reads 0); GPU index,use %,MiB: 0,49,6792; GPU 2: free; GPU 1: free; GPU 0: lambda10 trainer - -
+2026-12-27T12:40:48Z jobs7: heartbeat: lambda10 step 32200 (7.86 steps/s; failed range reads 0); GPU index,use %,MiB: 0,63,6792; GPU 2: free; GPU 1: free; GPU 0: lambda10 trainer - -
+2026-12-27T12:50:48Z jobs7: heartbeat: lambda10 step 36920 (7.66 steps/s; failed range reads 0); GPU index,use %,MiB: 0,41,6792; GPU 2: free; GPU 1: free; GPU 0: lambda10 trainer - -
+2026-12-27T13:00:48Z jobs7: heartbeat: lambda10 step 41600 (7.92 steps/s; failed range reads 0); GPU index,use %,MiB: 0,31,6792; GPU 2: free; GPU 1: free; GPU 0: lambda10 trainer - -
+2026-12-27T13:10:49Z jobs7: heartbeat: lambda10 step 46320 (7.72 steps/s; failed range reads 0); GPU index,use %,MiB: 0,80,6792; GPU 2: free; GPU 1: free; GPU 0: lambda10 trainer - -
+2026-12-27T13:20:49Z jobs7: heartbeat: lambda10 step 51120 (7.86 steps/s; failed range reads 0); GPU index,use %,MiB: 0,32,6792; GPU 2: free; GPU 1: free; GPU 0: lambda10 trainer - -
+2026-12-27T13:30:49Z jobs7: heartbeat: lambda10 step 55859 (7.86 steps/s; failed range reads 0); GPU index,use %,MiB: 0,79,6792; GPU 2: free; GPU 1: free; GPU 0: lambda10 trainer - -
+2026-12-27T13:40:50Z jobs7: heartbeat: lambda10 step 60519 (7.79 steps/s; failed range reads 0); GPU index,use %,MiB: 0,56,6792; GPU 1: free; GPU 0: lambda10 trainer - -
+2026-12-27T13:50:50Z jobs7: heartbeat: lambda10 step 65260 (7.78 steps/s; failed range reads 0); GPU index,use %,MiB: 0,53,6792; GPU 1: free; GPU 0: lambda10 trainer - -
+2026-12-27T14:00:51Z jobs7: heartbeat: lambda10 step 70000 (7.96 steps/s; failed range reads 0); GPU index,use %,MiB: 0,67,6792; GPU 1: free; GPU 0: lambda10 trainer - -
+2026-12-27T14:10:51Z jobs7: heartbeat: lambda10 step 74720 (7.70 steps/s; failed range reads 0); GPU index,use %,MiB: 0,43,6792; GPU 1: free; GPU 0: lambda10 trainer - -
+2026-12-27T14:20:52Z jobs7: heartbeat: lambda10 step 79460 (8.14 steps/s; failed range reads 0); GPU index,use %,MiB: 0,73,6792; GPU 1: free; GPU 0: lambda10 trainer - -
+2026-12-27T14:23:52Z jobs7: EVENT [lambda10] TRAINER END on GPU 0: 2026-12-27T14:22:02Z supervise: the trainer ended with code 0 | 2026-12-27T14:23:02Z supervise: stop file, end
+2026-12-27T14:23:52Z jobs7: EVENT [lambda10] HEAD GUARD 80k: so far 3.58 USD (0.64 USD of the earlier boxes + this box 3.05 h), at 0.9652 USD/h: the head 1.12 h (the stream test, 3.88 steps/s, + 0.05 h), its 3 scores 0.42 h (the default), the end 0.3 h: total 5.36 USD <= 10.0: start
+2026-12-27T14:23:52Z jobs7: EVENT [lambda10] HEAD START 80k on GPU 0: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_80k.pth (follow_heads.sh, pid 26914)
+2026-12-27T14:30:52Z jobs7: heartbeat: lambda10 step 80000 (7.90 steps/s; failed range reads 0); GPU index,use %,MiB: 0,20,24804; GPU 1: free; GPU 0: lambda10 head 80 -
+2026-12-27T14:40:53Z jobs7: heartbeat: lambda10 step 80000 (7.90 steps/s; failed range reads 0); GPU index,use %,MiB: 0,21,24804; GPU 1: free; GPU 0: lambda10 head 80 -
+2026-12-27T14:50:53Z jobs7: heartbeat: lambda10 step 80000 (7.90 steps/s; failed range reads 0); GPU index,use %,MiB: 0,14,25124; GPU 1: free; GPU 0: lambda10 head 80 -
+2026-12-27T15:00:54Z jobs7: heartbeat: lambda10 step 80000 (7.90 steps/s; failed range reads 0); GPU index,use %,MiB: 0,46,25124; GPU 1: free; GPU 0: lambda10 head 80 -
+2026-12-27T15:10:54Z jobs7: heartbeat: lambda10 step 80000 (7.90 steps/s; failed range reads 0); GPU index,use %,MiB: 0,11,25124; GPU 1: free; GPU 0: lambda10 head 80 -
+2026-12-27T15:20:55Z jobs7: heartbeat: lambda10 step 80000 (7.90 steps/s; failed range reads 0); GPU index,use %,MiB: 0,3,25124; GPU 1: free; GPU 0: lambda10 head 80 -
+2026-12-27T15:30:55Z jobs7: heartbeat: lambda10 step 80000 (7.90 steps/s; failed range reads 0); GPU index,use %,MiB: 0,78,25524; GPU 1: free; GPU 0: lambda10 head 80 -
+2026-12-27T15:31:55Z jobs7: EVENT [lambda10] HEAD END 80k on GPU 0: [ 15000] loss=0.1816  lr=3.57e-08  3.78 steps/s  ETA 0.0h
+2026-12-27T15:31:55Z jobs7: EVENT [lambda10] SCORE START 80k ts on GPU 0 (slot 1) (score_one.sh, pid 34988)
+2026-12-27T15:31:55Z jobs7: EVENT [lambda10] HEAD GUARD 60k: so far 4.67 USD (0.64 USD of the earlier boxes + this box 4.18 h), at 0.9652 USD/h: the head 1.12 h (the wall time of the 80k head), its 3 scores 0.42 h (the default), the end 0.3 h: total 6.45 USD <= 10.0: start
+2026-12-27T15:31:55Z jobs7: EVENT [lambda10] HEAD START 60k on GPU 0: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_60k.pth (follow_heads.sh, pid 34991)
+2026-12-27T15:40:56Z jobs7: heartbeat: lambda10 step 80000 (7.90 steps/s; failed range reads 0); GPU index,use %,MiB: 0,80,26729; GPU 1: lambda10 score 80 ts; GPU 0: lambda10 head 60 -
+2026-12-27T15:42:56Z jobs7: EVENT [lambda10] SCORE END 80k ts on GPU 0 (slot 1): GM-MASE (97 configs): 1.4665 GM-CRPS (97 configs): 1.0147
+2026-12-27T15:42:56Z jobs7: EVENT [lambda10] SCORE START 80k ts_c8192 on GPU 0 (slot 1) (score_one.sh, pid 36540)
+2026-12-27T15:48:56Z jobs7: EVENT [lambda10] SCORE END 80k ts_c8192 on GPU 0 (slot 1): GM-MASE (97 configs): 1.4467 GM-CRPS (97 configs): 0.9970
+2026-12-27T15:48:56Z jobs7: EVENT [lambda10] SCORE START 80k ts_c1024 on GPU 0 (slot 1) (score_one.sh, pid 37296)
+2026-12-27T15:50:56Z jobs7: heartbeat: lambda10 step 80000 (7.90 steps/s; failed range reads 0); GPU index,use %,MiB: 0,81,25485; GPU 1: lambda10 score 80 ts_c1024; GPU 0: lambda10 head 60 -
+2026-12-27T15:53:56Z jobs7: EVENT [lambda10] SCORE END 80k ts_c1024 on GPU 0 (slot 1): GM-MASE (97 configs): 1.4431 GM-CRPS (97 configs): 0.9791

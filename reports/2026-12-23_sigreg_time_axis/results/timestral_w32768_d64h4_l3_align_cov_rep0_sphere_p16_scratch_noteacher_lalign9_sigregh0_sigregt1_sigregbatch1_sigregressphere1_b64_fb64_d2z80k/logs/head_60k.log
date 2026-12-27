@@ -1,0 +1,13 @@
+head_lookahead: 4 chunks in flight for each large family, 32 read threads, pieces of 1048576 bytes
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_60k_resblock: resblock head, 1,692,768 parameters, 15000 steps of 256 windows of 32768 values, schedule linear
+[   500] loss=0.2192  lr=0.000249  3.28 steps/s  ETA 1.2h
+[  1000] loss=0.2119  lr=0.0005  3.79 steps/s  ETA 1.0h
+[  1500] loss=0.1893  lr=0.000482  3.78 steps/s  ETA 1.0h
+[  2000] loss=0.1825  lr=0.000464  3.70 steps/s  ETA 1.0h
+[  2500] loss=0.1842  lr=0.000446  3.91 steps/s  ETA 0.9h
+[  3000] loss=0.2110  lr=0.000429  3.88 steps/s  ETA 0.9h
+[  3500] loss=0.1824  lr=0.000411  3.93 steps/s  ETA 0.8h
+[  4000] loss=0.1958  lr=0.000393  3.88 steps/s  ETA 0.8h
+[  4500] loss=0.1934  lr=0.000375  2.79 steps/s  ETA 1.0h
+[  5000] loss=0.2075  lr=0.000357  3.92 steps/s  ETA 0.7h
+  -> saved checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_60k_resblock_5k.pth

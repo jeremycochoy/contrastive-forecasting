@@ -1,0 +1,17 @@
+2026-12-27T15:56:22Z the md5 of each file of /home/jupyter/cf_runs/cf-528/runner7/logs/box against the box (/workspace/logs/*.log, /workspace/runner7/)
+ok ab96f0e566b1e40f604321927f10fa3c logs/gpu_tests_33e5df3d_cdn_gpu0.log
+ok 47e37bf03f250cbdbd8e885106ea41b3 runner7/events.log
+ok 084ed858afe435c3224ce8ac0ca0a760 runner7/jobs7.log
+ok c647bd05f49c4fde9c88eaf1562b269c runner7/net_check.log
+ok 803b0cac519e306605886f64fe2ac8cf runner7/gpu0.history
+ok 8b4e7e4a338bc3282c49b533e4b1a733 runner7/gpu1.history
+ok 7890b7c0d7e180846f606ea616e5466a runner7/gpu0.last
+ok a34d2ac12067db512d2a5118d1e56423 runner7/gpu1.last
+ok 06a32d4111de901523b2054cea4dec17 runner7/jobs7.json
+ok a9d66e680e23d8607f2fc71ef2134547 runner7/check_c/check_c.log
+ok a5de7321095fe5d9e21a0f4548023e4c runner7/check_c/hash_box.txt
+ok 8807d7c5732937b847664f02a2a5b95f runner7/check_c/hash_c_head.txt
+ok a5de7321095fe5d9e21a0f4548023e4c runner7/check_c/hash_c_trainer.txt
+ok 14c7460bcc25cada80710ac0a5e46cae runner7/check_c/hash_old.txt
+ok 8807d7c5732937b847664f02a2a5b95f runner7/check_c/head_hash_default.txt
+15 files, 0 mismatch

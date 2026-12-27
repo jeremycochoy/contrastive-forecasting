@@ -1,0 +1,37 @@
+asserted machine
+revision-before: did:key:z6Mk52JMZec7EMw1K94YfCgwpem9F5RbqJjqZ8x9VAQFD4D9
+revision-after: did:key:z6MkA4azmTet7owkB6z48WyoE7pmEXSeBUB3Az8JUMA2HJrJ
+claims: 12
+---
+machine:
+  this: did:key:z6MkAMeuHeC4aFmB3zCsuzzMP5h1Ap1saQgqie63gVGkdWvE
+  details: "cf#528: RSphere λ=1/10 (the trainer from step 0 on the Hub stream, then the 80k head and its 3 scores). Offer 65896911, machine 154988, California; on demand 0.9467 USD/h + disk 100 GB 0.0185 USD/h; no download charge. Fourth box: cf-528j, cf-528k and cf-528l stopped (spot machines rented by other users)"
+  ends: "destroy by hand after the 80k scores on elisa and the S3 audit, about 2026-12-27 15:50 UTC"
+  gpus: "1 x RTX 5090, 32 GB"
+  instance: "68314678"
+  job: "cf#528: RSphere λ=1/10 run"
+  name: "cf-528m"
+  owner: "experiment: https://github.com/jeremycochoy/contrastive-forecasting/issues/528"
+  provider: "vast.ai (a shared account of the user)"
+  since: "2026-12-27 11:21 UTC"
+  ssh: "root@131.226.222.77 -p 40033"
+  state: "setup"
+  usd-per-hour: 0.9652
+verification: verified (local requested fields)
+push: no-upstream
+current state:
+machine:
+  this: did:key:z6MkAMeuHeC4aFmB3zCsuzzMP5h1Ap1saQgqie63gVGkdWvE
+  details: "cf#528: RSphere λ=1/10 (the trainer from step 0 on the Hub stream, then the 80k head and its 3 scores). Offer 65896911, machine 154988, California; on demand 0.9467 USD/h + disk 100 GB 0.0185 USD/h; no download charge. Fourth box: cf-528j, cf-528k and cf-528l stopped (spot machines rented by other users)"
+  ends: "destroy by hand after the 80k scores on elisa and the S3 audit, about 2026-12-27 15:50 UTC"
+  gpus: "1 x RTX 5090, 32 GB"
+  instance: "68314678"
+  job: "cf#528: RSphere λ=1/10 run"
+  name: "cf-528m"
+  owner: "experiment: https://github.com/jeremycochoy/contrastive-forecasting/issues/528"
+  provider: "vast.ai (a shared account of the user)"
+  since: "2026-12-27 11:21 UTC"
+  ssh: "root@131.226.222.77 -p 40033"
+  state: "setup"
+  usd-per-hour: 0.9652
+# 1 machine instance

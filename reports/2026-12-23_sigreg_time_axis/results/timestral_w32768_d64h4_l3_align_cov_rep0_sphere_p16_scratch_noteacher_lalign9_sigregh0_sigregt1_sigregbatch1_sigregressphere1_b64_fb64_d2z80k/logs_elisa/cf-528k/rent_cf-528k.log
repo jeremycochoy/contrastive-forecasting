@@ -1,0 +1,17 @@
+2026-12-27T10:47:01Z
+cf-528k: offer 52002273, 1 x RTX 5090, spot at the bid 0.52 USD/h, disk 100 GB (run_brief_lambda10.md)
+Forwarding to vastai (you should have an issue tracked at https://github.com/jeremycochoy/vastrun-kit/issues for this gap).
+Started. {'success': True, 'new_contract': 68309432, 'instance_api_key': '(removed)'}
+contract 68309432
+boot: running after 96 s
+key attached: 2026-12-16
+endpoint: ('131.226.222.123', 40004)
+ssh ok: True
+ENDPOINT 131.226.222.123 40004
+ID=68309432
+LABEL=cf-528k
+B=root@131.226.222.123
+P=40004
+Claimed UNCLAIMED instance 68309432 as 'elisa'.
+Vast.ai display label set to 'cf-528k'.
+2026-12-27T10:49:02Z

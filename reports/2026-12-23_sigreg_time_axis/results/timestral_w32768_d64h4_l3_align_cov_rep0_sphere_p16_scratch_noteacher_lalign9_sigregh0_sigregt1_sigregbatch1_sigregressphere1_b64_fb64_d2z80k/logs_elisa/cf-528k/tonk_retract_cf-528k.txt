@@ -1,0 +1,8 @@
+retracted did:key:z6MkFpWg8wmqM57xc6piWFmKP7c6Xn3CqabjUpPAG8RxiCiJ
+revision-before: did:key:z6MkFgns8g3qxfPZGgjGv4um9jA3V9befdDgtWnBXV5pGUKw
+revision-after: did:key:z6MkEjXo84jyA6JktGhybZibPGQMLYLxU77pJgR6uM3RiU9n
+claims: 9
+retracted did:key:z6MkBtGBsx1uQg3RkQBKEUygHXdZu84ZnBrXjLPQ6LMsifFR
+revision-before: did:key:z6MkEjXo84jyA6JktGhybZibPGQMLYLxU77pJgR6uM3RiU9n
+revision-after: did:key:z6MkFws69eLKz8GV3LvTazxThqcA7EdW3rVGDgZcth35Q4Ja
+claims: 12

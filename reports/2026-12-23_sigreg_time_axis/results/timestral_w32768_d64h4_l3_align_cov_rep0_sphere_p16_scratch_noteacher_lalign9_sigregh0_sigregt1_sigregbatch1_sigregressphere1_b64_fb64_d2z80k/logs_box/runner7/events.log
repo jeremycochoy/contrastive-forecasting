@@ -1,0 +1,13 @@
+2026-12-27T11:31:47Z [lambda10] TRAINER START on GPU 0: supervise.sh pid 7212 (with stop_at.sh and oom_guard.sh)
+2026-12-27T14:23:52Z [lambda10] TRAINER END on GPU 0: 2026-12-27T14:22:02Z supervise: the trainer ended with code 0 | 2026-12-27T14:23:02Z supervise: stop file, end
+2026-12-27T14:23:52Z [lambda10] HEAD GUARD 80k: so far 3.58 USD (0.64 USD of the earlier boxes + this box 3.05 h), at 0.9652 USD/h: the head 1.12 h (the stream test, 3.88 steps/s, + 0.05 h), its 3 scores 0.42 h (the default), the end 0.3 h: total 5.36 USD <= 10.0: start
+2026-12-27T14:23:52Z [lambda10] HEAD START 80k on GPU 0: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_80k.pth (follow_heads.sh, pid 26914)
+2026-12-27T15:31:55Z [lambda10] HEAD END 80k on GPU 0: [ 15000] loss=0.1816  lr=3.57e-08  3.78 steps/s  ETA 0.0h
+2026-12-27T15:31:55Z [lambda10] SCORE START 80k ts on GPU 0 (slot 1) (score_one.sh, pid 34988)
+2026-12-27T15:31:55Z [lambda10] HEAD GUARD 60k: so far 4.67 USD (0.64 USD of the earlier boxes + this box 4.18 h), at 0.9652 USD/h: the head 1.12 h (the wall time of the 80k head), its 3 scores 0.42 h (the default), the end 0.3 h: total 6.45 USD <= 10.0: start
+2026-12-27T15:31:55Z [lambda10] HEAD START 60k on GPU 0: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_60k.pth (follow_heads.sh, pid 34991)
+2026-12-27T15:42:56Z [lambda10] SCORE END 80k ts on GPU 0 (slot 1): GM-MASE (97 configs): 1.4665 GM-CRPS (97 configs): 1.0147
+2026-12-27T15:42:56Z [lambda10] SCORE START 80k ts_c8192 on GPU 0 (slot 1) (score_one.sh, pid 36540)
+2026-12-27T15:48:56Z [lambda10] SCORE END 80k ts_c8192 on GPU 0 (slot 1): GM-MASE (97 configs): 1.4467 GM-CRPS (97 configs): 0.9970
+2026-12-27T15:48:56Z [lambda10] SCORE START 80k ts_c1024 on GPU 0 (slot 1) (score_one.sh, pid 37296)
+2026-12-27T15:53:56Z [lambda10] SCORE END 80k ts_c1024 on GPU 0 (slot 1): GM-MASE (97 configs): 1.4431 GM-CRPS (97 configs): 0.9791

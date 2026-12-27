@@ -1,0 +1,1 @@
+{'id': 68309432, 'label': 'cf-528k', 'gpu_name': 'RTX 5090', 'num_gpus': 1, 'image_uuid': 'pytorch/pytorch:2.9.1-cuda13.0-cudnn9-runtime', 'actual_status': 'exited', 'intended_status': 'stopped', 'machine_id': 151742, 'dph_total': 0.5385185185185185, 'is_bid': True}

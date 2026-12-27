@@ -1,0 +1,3 @@
+ID        Label           Status   GPU       Uptime  Cost/h   Spent  SSH Address        
+68295088  llm-rl-27-vllm  running  RTX 5090  1h 6m   $0.4718  $0.52  180.189.55.43:50079
+Total: 1 instance(s)

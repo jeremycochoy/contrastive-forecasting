@@ -1,0 +1,29 @@
+asserted gpu-booking
+revision-before: did:key:z6Mk2v1XXk67RgVQjgEAZ1HqW1cTXJo8S3LBnwXn3sbUq31w
+revision-after: did:key:z6MkGjnQnvPvfqySqaWdHV9eab59qELfKXERrbmCvRoxEDEZ
+claims: 8
+---
+gpu-booking:
+  this: did:key:z6MkjYuRtkLXfgFswvqqrpVUWNNLR17YRtSBj3dRF5MX92L
+  ends: "the last score, about 2026-12-27 19:00 UTC"
+  gpu: 0
+  job: "cf#528 lambda10: stream tests, GPU tests, trainer, then heads and scores"
+  machine: "cf-528j"
+  memory-mib: 32607
+  owner: "experiment: https://github.com/jeremycochoy/contrastive-forecasting/issues/528"
+  since: "2026-12-27 10:08 UTC"
+  state: "booked"
+verification: verified (local requested fields)
+push: no-upstream
+current state:
+gpu-booking:
+  this: did:key:z6MkjYuRtkLXfgFswvqqrpVUWNNLR17YRtSBj3dRF5MX92L
+  ends: "the last score, about 2026-12-27 19:00 UTC"
+  gpu: 0
+  job: "cf#528 lambda10: stream tests, GPU tests, trainer, then heads and scores"
+  machine: "cf-528j"
+  memory-mib: 32607
+  owner: "experiment: https://github.com/jeremycochoy/contrastive-forecasting/issues/528"
+  since: "2026-12-27 10:08 UTC"
+  state: "booked"
+# 1 gpu-booking instance
