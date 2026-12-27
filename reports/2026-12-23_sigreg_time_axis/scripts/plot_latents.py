@@ -1,5 +1,5 @@
 """cf#528 figure 2: the latents and the forecast residual against the training step. Top row: 3 mean cosines of h and
-the scale of h. Bottom row: c of r on the sphere (r = sphere(h) - f, the target 0.72 of RSphere), c of r before the
+the scale of h. Bottom row: c of r on the sphere (r = sphere(h) - f, the targets 0.72 and 1.44 of RSphere), c of r before the
 sphere (r = h - f, the target 0.73 of Clean), cos(h, f) and the scale of f before the sphere.
 
 Cosines (scripts/latent_position.py: 64 real windows, 2,048 patches each): results/latent_position.csv ([S64] from 10k),
@@ -20,6 +20,7 @@ HERE = Path(__file__).parent
 RESULTS = HERE.parent / "results"
 STEM = "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_"
 RUN3B = STEM + "sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k"
+RUN_C144 = STEM + "sigregh0_sigregt1_sigregbatch1_sigregressphere1c144_b64_fb64_d2z80k"
 RUN3CLEAN = STEM + "sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k"
 RUN3B_L1 = STEM + "lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k"
 RUN3CLEAN_L1 = STEM + "lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k"
@@ -29,20 +30,21 @@ SOURCES = [("residual_variance.csv", None), ("residual_variance_before_sphere.cs
            (f"{RUN3B}/residual_variance_parts.csv", None), (f"{RUN3B}/residual_variance_3sphere.csv", None),
            (f"{RUN3B}/residual_variance_ref.csv", "S64"), (f"{S64_PARTS}/residual_variance_ref.csv", "S64"),
            (f"{RUN3CLEAN}/residual_variance.csv", None), (f"{RUN3B_L1}/residual_variance.csv", None),
-           (f"{RUN3CLEAN_L1}/residual_variance.csv", None)]
-RUNS = ("S64", "run3b", "run3sphere_lalign1", "run3clean", "run3clean_lalign1")
-HUE = {"S64": "#56b4e9", "run3b": "#d62728", "run3sphere_lalign1": "#ee7fac", "run3clean": "#bcbd22",
+           (f"{RUN3CLEAN_L1}/residual_variance.csv", None), (f"{RUN_C144}/residual_variance.csv", None)]
+RUNS = ("S64", "run3b", "rsphere_c144", "run3sphere_lalign1", "run3clean", "run3clean_lalign1")
+HUE = {"S64": "#56b4e9", "run3b": "#d62728", "rsphere_c144": "#7b3294", "run3sphere_lalign1": "#ee7fac", "run3clean": "#bcbd22",
        "run3clean_lalign1": "#009e73"}
-LABEL = {"S64": "[S64] (EMA teacher)", "run3b": "RSphere λ=1/41", "run3sphere_lalign1": "RSphere λ=1/2",
+LABEL = {"S64": "[S64] (EMA teacher)", "run3b": "RSphere λ=1/41", "rsphere_c144": "RSphere λ=1/41, c=1.44",
+         "run3sphere_lalign1": "RSphere λ=1/2",
          "run3clean": "Clean λ=1/41", "run3clean_lalign1": "Clean λ=1/2"}
 OTHERS, OTHER_HUE = ("E+Lrep", "F+Lrep"), "#7f7f7f"
 COSINES = [("across_same_patch", "2 series, the same patch"), ("within_lag1", "lag 1 patch, one series"),
            ("within_lag512", "lag 512 patches, one series")]
-MEASURES = [("h_sq_per_coordinate", "mean square of h per coordinate", "log", None),
-            ("c", "c: variance of r = sphere(h) − f", "log", ("RSphere target", 0.72)),
-            ("c_before_sphere", "c: variance of r = h − f,\nbefore the sphere", "log", ("Clean target", 0.73)),
-            ("cos_h_f", "cos(h, forecast f)", "linear", None),
-            ("f_before_sphere_sq_per_coordinate", "mean square of forecast f per coordinate,\nbefore the sphere", "log", None)]
+MEASURES = [("h_sq_per_coordinate", "mean square of h per coordinate", "log", []),
+            ("c", "c: variance of r = sphere(h) − f\n(dashed: the targets 0.72 and 1.44)", "log", [0.72, 1.44]),
+            ("c_before_sphere", "c: variance of r = h − f, before\nthe sphere (dashed: the target 0.73)", "log", [0.73]),
+            ("cos_h_f", "cos(h, forecast f)", "linear", []),
+            ("f_before_sphere_sq_per_coordinate", "mean square of forecast f per coordinate,\nbefore the sphere", "log", [])]
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 
 
@@ -56,7 +58,7 @@ def style(ax):
 
 def cosines():
     files = [RESULTS / "latent_position.csv"] + [RESULTS / d / "latent_position.csv"
-                                                 for d in (RUN3B, RUN3CLEAN, RUN3B_L1, RUN3CLEAN_L1)]
+                                                 for d in (RUN3B, RUN_C144, RUN3CLEAN, RUN3B_L1, RUN3CLEAN_L1)]
     early = pd.read_csv(RESULTS / S64_EARLY / "latent_position.csv")
     return pd.concat([pd.read_csv(f) for f in files] + [early[early.run == "S64"]])
 
@@ -78,16 +80,13 @@ def lines(ax, df, column):
         ax.plot(d.stop_k, d[column], color=HUE[run], lw=2, marker="o", ms=4)
 
 
-def measure_panel(ax, df, column, title, scale, target):
+def measure_panel(ax, df, column, title, scale, targets):
     style(ax)
     lines(ax, df, column)
     others = df[df.run.isin(OTHERS)].dropna(subset=[column])
     ax.plot(others.stop_k, others[column], ls="none", marker="D", ms=5, color=OTHER_HUE)
-    if target:
-        name, value = target
+    for value in targets:
         ax.axhline(value, color=INK2, lw=1, ls="--")
-        ax.annotate(f"{name} {value:g}", (80, value), textcoords="offset points", xytext=(0, 3), fontsize=8,
-                    color=INK2, ha="right")
     ax.set_yscale(scale)
     ax.set_title(title, fontsize=10, color=INK)
 

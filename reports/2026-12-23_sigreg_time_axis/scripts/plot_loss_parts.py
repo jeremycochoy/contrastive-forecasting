@@ -1,4 +1,5 @@
-"""cf#528 figure 4: the weighted parts of the training loss of RSphere and Clean at λ=1/41 and λ=1/2, stacked, one panel each.
+"""cf#528 figure 4: the weighted parts of the training loss of RSphere and Clean at λ=1/41 and λ=1/2,
+and of RSphere λ=1/41 at c=1.44, stacked, one panel each.
 
     python3 plot_loss_parts.py   # from reports/2026-12-23_sigreg_time_axis/scripts/
 
@@ -22,6 +23,7 @@ INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 STEM = "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_"
 PANELS = [("RSphere λ=1/41", "sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k", 40),
           ("RSphere λ=1/2", "lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k", 1),
+          ("RSphere λ=1/41, c=1.44", "sigregh0_sigregt1_sigregbatch1_sigregressphere1c144_b64_fb64_d2z80k", 40),
           ("Clean λ=1/41", "sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k", 40),
           ("Clean λ=1/2", "lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k", 1)]
 # L_align and SIGReg on e keep their hues of the stack plot of the backbone report. The validator of the dataviz
@@ -84,13 +86,14 @@ def panel(ax, binned, keys, title, align_coefficient):
 
 
 def main():
-    fig, axes = plt.subplots(2, 2, figsize=(12.6, 8.4))
+    fig, axes = plt.subplots(2, 3, figsize=(18.0, 8.4))
     for ax, (title, suffix, align_coefficient) in zip(axes.flat, PANELS):
         binned, keys = parts(STEM + suffix, align_coefficient)
         panel(ax, binned, keys, title, align_coefficient)
     for ax in axes[:, 0]:
         ax.set_ylabel("Weighted part of the loss", color=INK2, fontsize=9)
-    for ax in axes[1]:
+    axes[1, 2].axis("off")
+    for ax in (axes[1, 0], axes[1, 1], axes[0, 2]):
         ax.set_xlabel("Training step (log scale)", color=INK2, fontsize=9)
     fig.tight_layout()
     out = HERE.parent / "plots" / "loss_parts.png"
