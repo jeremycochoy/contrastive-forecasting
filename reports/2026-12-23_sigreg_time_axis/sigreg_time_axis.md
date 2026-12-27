@@ -1,6 +1,6 @@
 # SIGReg with no EMA teacher does not match [S64]
 
-Only RSphere λ=1/41 (the residual on the sphere) improves with training. Its GM-CRPS ends below the seasonal naive. RSphere λ=1/41 scores worse with twice the target residual variance (80k). At 80k, RSphere λ=1/10 scores between λ=1/41 and λ=1/2 at each context (GM-MASE 1.4665 against 1.1518 and 1.7034, context 32,768).
+RSphere λ=1/41 (the residual on the sphere) has the best GM-MASE and GM-CRPS of the 6 runs at 80k at each context, and its GM-CRPS at 80k is below the seasonal naive at each context. A larger λ (1/10 or 1/2) or a larger target c (1.44) gives worse scores at 80k at each context.
 
 ![Scores](plots/scores.png)
 
