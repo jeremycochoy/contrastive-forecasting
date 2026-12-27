@@ -1,8 +1,10 @@
 """The Hub stream reads each file from its signed CDN address (data.read_address). The Hub counts each request to its own
 address: 3,000 in 5 minutes with no token, 10 a second, and the stream of a run at window 32,768 makes about 58 range
 reads a second. One read of 1 byte of the Hub address gives the CDN address, and the range reads use it until 5 minutes
-before it expires. The reads give the same bytes as a local copy. A fake session serves a file of random bytes."""
+before it expires. The reads give the same bytes as a local copy. The threads of the stream that read one file make
+one Hub request together. A fake session serves a file of random bytes."""
 import sys
+import threading
 import time
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -32,11 +34,13 @@ class FakeHub:
     read."""
 
     def __init__(self, payload, life=3600.0):
-        self.payload, self.life, self.calls, self.refuse = payload, life, [], 0
+        self.payload, self.life, self.calls, self.refuse, self.delay = payload, life, [], 0, 0.0
 
     def get(self, url, headers, timeout):
         self.calls.append((urlparse(url).netloc, dict(headers)))
         start, end = (int(v) for v in headers["Range"].removeprefix("bytes=").split("-"))
+        if "huggingface.co" in urlparse(url).netloc:
+            threading.Event().wait(self.delay)
         if "huggingface.co" in urlparse(url).netloc and self.life is not None:
             url = f"https://cdn.example/{len(self.calls)}?Expires={time.time() + self.life:.0f}&Signature=s"
         if "cdn.example" in url and (self.refuse or time.time() > float(parse_qs(urlparse(url).query)["Expires"][0])):
@@ -54,6 +58,7 @@ def hub(monkeypatch):
     fake = FakeHub(payload)
     monkeypatch.setattr(data, "get_session", lambda: fake)
     monkeypatch.setattr(data, "CDN_ADDRESSES", {})
+    monkeypatch.setattr(data, "CDN_LOCKS", {})
     monkeypatch.setattr(data.time, "sleep", lambda seconds: None)
     return fake
 
@@ -100,3 +105,29 @@ def test_the_cdn_reads_send_no_token(hub, monkeypatch):
     (hub_host, hub_headers), (cdn_host, cdn_headers) = hub.calls
     assert (hub_host, cdn_host) == ("huggingface.co", "cdn.example")
     assert hub_headers["authorization"] == "Bearer token" and "authorization" not in cdn_headers
+
+
+def test_the_threads_that_read_one_file_make_one_hub_request(hub):
+    hub.delay = 0.2
+    ranges = [(i * 1000, i * 1000 + 500) for i in range(8)]
+    got = [None] * len(ranges)
+
+    def read(i):
+        got[i] = data.fetch(PATH, *ranges[i], REVISION, None)
+
+    threads = [threading.Thread(target=read, args=(i,)) for i in range(len(ranges))]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert got == [hub.payload[a:b] for a, b in ranges]
+    assert hub.hosts().count("huggingface.co") == 1 and hub.hosts().count("cdn.example") == len(ranges)
+
+
+def test_a_failed_read_does_not_forget_a_newer_address(hub):
+    older = data.read_address(PATH, REVISION)
+    data.CDN_ADDRESSES[(PATH, REVISION)] = newer = ("https://cdn.example/newer", {}, time.time() + 3000)
+    data.forget_address(PATH, REVISION, older)
+    assert data.read_address(PATH, REVISION) is newer
+    data.forget_address(PATH, REVISION, newer)
+    assert (PATH, REVISION) not in data.CDN_ADDRESSES

@@ -1,5 +1,5 @@
 diff --git a/data.py b/data.py
-index 51cc92fbe..1ad116a12 100644
+index 51cc92fbe..3d56ef5fc 100644
 --- a/data.py
 +++ b/data.py
 @@ -51,6 +51,7 @@ import threading
@@ -10,41 +10,57 @@ index 51cc92fbe..1ad116a12 100644
  
  import numpy as np
  import pyarrow as pa
-@@ -109,31 +110,52 @@ SHUFFLE_WINDOWS = 4096
+@@ -109,31 +110,70 @@ SHUFFLE_WINDOWS = 4096
  FETCH_TRIES = 20  # 19 waits of 1, 2, 4 ... up to 300 s: a Hub outage of 1 hour costs no run
  FETCH_WAIT_CAP = 300.0
  LOAD_RETRIES = 3  # the stream reads a failed chunk or file again, up to this count
 +CDN_MARGIN = 300.0  # the reads use a signed CDN address until 5 minutes before it expires
 +CDN_ADDRESSES = {}  # (path, revision): (address, headers, the end of its use), for all the threads
++CDN_LOCKS = {}  # (path, revision): the lock of the address of the file
  
  
  def log(message):
      print(f"[data] {message}", flush=True)
  
  
-+def read_address(path, revision):
-+    """The address and the headers of the range reads of a file of the dataset. The Hub sends a
-+    file to a signed CDN address that expires after 1 hour. The Hub counts each request to its own
-+    address (3,000 in 5 minutes with no token), and it does not count the reads of the CDN address.
-+    Thus one read of 1 byte finds the CDN address, and the reads use it until CDN_MARGIN before it
-+    expires. A file that the Hub sends itself keeps the Hub address."""
-+    kept = CDN_ADDRESSES.get((path, revision))
-+    if kept and time.time() < kept[2]:
-+        return kept[0], kept[1]
++def hub_address(path, revision):
++    """One read of 1 byte from the Hub address of a file: (the address of the range reads, their
++    headers, the end of its use). The Hub sends a file to a signed CDN address that expires after
++    1 hour. The reads use it until CDN_MARGIN before it expires. A file that the Hub sends itself
++    keeps the Hub address and the token."""
 +    hub = hf_hub_url(HF_REPO, path, repo_type="dataset", revision=revision)
 +    headers = build_hf_headers()  # the token of HF_TOKEN, else of `huggingface-cli login`
 +    r = get_session().get(hub, headers={**headers, "Range": "bytes=0-0"}, timeout=120)
 +    r.raise_for_status()
 +    expires = parse_qs(urlparse(r.url).query).get("Expires")
-+    kept = (r.url, {}, float(expires[0]) - CDN_MARGIN) if expires else (hub, headers, math.inf)
-+    CDN_ADDRESSES[(path, revision)] = kept
-+    return kept[0], kept[1]
++    return (r.url, {}, float(expires[0]) - CDN_MARGIN) if expires else (hub, headers, math.inf)
++
++
++def read_address(path, revision):
++    """The kept address of a file (hub_address), or a new one when it is near its end. The Hub
++    counts each request to its own address (3,000 in 5 minutes with no token), and it does not
++    count the reads of a CDN address. The lock of the file lets one thread ask the Hub, and the
++    other threads that read the file then use the same address."""
++    key = (path, revision)
++    with CDN_LOCKS.setdefault(key, threading.Lock()):
++        kept = CDN_ADDRESSES.get(key)
++        if kept is None or time.time() >= kept[2]:
++            kept = CDN_ADDRESSES[key] = hub_address(path, revision)
++    return kept
++
++
++def forget_address(path, revision, used):
++    """A read of the address `used` failed: forget it, but not a newer address of another thread."""
++    key = (path, revision)
++    with CDN_LOCKS.setdefault(key, threading.Lock()):
++        if CDN_ADDRESSES.get(key) is used:
++            del CDN_ADDRESSES[key]
 +
 +
  def fetch(path, start, end, revision, root):
      """The bytes [start, end) of a file of the dataset: from the folder `root`, or from the Hub by
 -    an HTTP range request. A failed request starts again after 1, 2, 4 ... up to 300 s."""
-+    an HTTP range request to the address of read_address. A failed request forgets the address,
++    an HTTP range request to the address of read_address. A failed request forgets that address,
 +    and starts again after 1, 2, 4 ... up to 300 s."""
      if root is not None:
          with open(os.path.join(root, path), "rb") as f:
@@ -54,10 +70,11 @@ index 51cc92fbe..1ad116a12 100644
 -    headers = build_hf_headers()  # the token of HF_TOKEN, else of `huggingface-cli login`
 -    headers["Range"] = f"bytes={start}-{end - 1}"
      for attempt in range(FETCH_TRIES):
++        kept = None
          try:
 -            r = get_session().get(url, headers=headers, timeout=120)
-+            url, headers = read_address(path, revision)
-+            r = get_session().get(url, headers={**headers, "Range": f"bytes={start}-{end - 1}"}, timeout=120)
++            kept = read_address(path, revision)
++            r = get_session().get(kept[0], headers={**kept[1], "Range": f"bytes={start}-{end - 1}"}, timeout=120)
              r.raise_for_status()
              if r.status_code == 206 and len(r.content) == end - start:
                  return r.content
@@ -65,7 +82,8 @@ index 51cc92fbe..1ad116a12 100644
 -        except Exception as e:  # a network error: read the same range again
 +        except Exception as e:  # a network error, or an expired address: read the same range again
              error = e
-+        CDN_ADDRESSES.pop((path, revision), None)
++        if kept is not None:
++            forget_address(path, revision, kept)
          log(f"range read {path} [{start}, {end}) failed, try {attempt + 1}/{FETCH_TRIES}: "
              f"{str(error)[:300]}")
          if attempt + 1 < FETCH_TRIES:
