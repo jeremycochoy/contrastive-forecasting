@@ -88,7 +88,7 @@ LATENT_FLAGS = ("teacher", "ema_tau", "ema_schedule", "sigreg_e", "sigreg_h", "s
                 "sigreg_f_t", "sigreg_f_batch",
                 "horizon_weights", "align_weight", "sigreg_lambda",
                 "rep_weight", "contrastive_weight", "tau")
-# The weights of the SIGReg terms: --lambda multiplies each of them by lambda.
+# The weights of the SIGReg terms (latent_objective).
 SIGREG_WEIGHTS = ("sigreg_e", "sigreg_h", "sigreg_t", "sigreg_batch", "sigreg_residual", "sigreg_f_t", "sigreg_f_batch")
 # The flags that give the rate of each step (lr_at). Each save records them, and check_resume reads them.
 RATE_FLAGS = ("schedule", "steps", "lr", "warmup")
@@ -239,9 +239,8 @@ def parse_args(argv=None):
                         f"{POOLED_WEIGHT:g} times this weight")
     p.add_argument("--lambda", dest="sigreg_lambda", type=float,
                    help="the share of SIGReg in the loss, above 0 and below 1 (off): lambda x (the SIGReg terms at "
-                        "their weights) + (1 - lambda) x L_align. It sets the weight of L_align to 1 - lambda and "
-                        "multiplies the weight of each SIGReg term by lambda. It needs --loss align, --rep-weight 0 and "
-                        "--query-tokens, and refuses --align-weight")
+                        "their weights) + (1 - lambda) x L_align, with L_align at the weight 1. It needs --loss align, "
+                        "--rep-weight 0 and --query-tokens, and refuses --align-weight")
     p.add_argument("--rep-weight", type=float, help="the weight of L_rep (align: 0.1)")
     p.add_argument("--rep-positive", choices=L.REP_POSITIVES,
                    help="--loss align: the positive of L_rep. pair (the default): the cosine of (h_t, h^T_t). "
@@ -370,8 +369,8 @@ def parse_args(argv=None):
 
 
 def apply_lambda(p, a, align_given):
-    """--lambda: the loss is lambda x (the SIGReg terms at their weights) + (1 - lambda) x L_align. The pooled term of
-    --query-tokens has POOLED_WEIGHT times --align-weight, thus --align-weight is (1 - lambda) / POOLED_WEIGHT."""
+    """--lambda: the loss is lambda x (the SIGReg terms at their weights) + (1 - lambda) x L_align, with L_align at the
+    weight 1 (pooled_terms and latent_objective)."""
     if a.sigreg_lambda is None:
         return
     if not 0 < a.sigreg_lambda < 1:
@@ -380,9 +379,7 @@ def apply_lambda(p, a, align_given):
         p.error("--lambda sets the weight of L_align: give no --align-weight")
     if a.loss != "align" or a.rep_weight or not a.query_tokens:
         p.error("--lambda needs --loss align, --rep-weight 0 and --query-tokens: its loss is L_align and SIGReg only")
-    a.align_weight = (1 - a.sigreg_lambda) / POOLED_WEIGHT
-    for name in SIGREG_WEIGHTS:
-        setattr(a, name, a.sigreg_lambda * getattr(a, name))
+    a.align_weight = 1.0
 
 
 def check_teacher(p, a, ema_flags):
@@ -565,6 +562,7 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, s
     if no_target is not None:
         pad = pad | no_target.expand(-1, pad.shape[1], -1)
     f_terms = args.sigreg_f_t or args.sigreg_f_batch
+    lam = 1.0 if args.sigreg_lambda is None else args.sigreg_lambda
     if model.query_tokens and f_terms:
         f_before_sphere, no_forecast = query_forecasts(model, h, zero_pad, first, series, on_sphere=False)
         terms, total = pooled_terms(model.sphere(f_before_sphere), no_forecast, h, teacher, pad, args)
@@ -574,7 +572,7 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, s
         terms, total = horizon_terms(horizon_forecasts(model, f, h, zero_pad, args.horizons), h, teacher, pad, args)
     if args.sigreg_e:
         terms["sigreg_e"] = L.sigreg(e, pad)
-        total = total + args.sigreg_e * terms["sigreg_e"]
+        total = total + lam * args.sigreg_e * terms["sigreg_e"]
     # One draw of the projections for the terms on h, at the place of the draw of SIGReg on h. With no term, no draw.
     a = L.projections(h) if args.sigreg_h or args.sigreg_t or args.sigreg_batch or args.sigreg_residual or f_terms \
         else None
@@ -582,16 +580,16 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, s
                                ("sigreg_batch", args.sigreg_batch, L.sigreg_batch)):
         if weight:
             terms[name] = term(h, pad, a=a)
-            total = total + weight * terms[name]
+            total = total + lam * weight * terms[name]
     if args.sigreg_residual:
         r, r_pad = forecast_residual(model, h, zero_pad, pad, first, series, args.residual_before_sphere == "true")
         terms["sigreg_residual"] = L.sigreg_batch(r, r_pad, a=a, variance=args.residual_variance)
-        total = total + args.sigreg_residual * terms["sigreg_residual"]
+        total = total + lam * args.sigreg_residual * terms["sigreg_residual"]
     for name, weight, term in (("sigreg_f_t", args.sigreg_f_t, L.sigreg_time),
                                ("sigreg_f_batch", args.sigreg_f_batch, L.sigreg_batch)):
         if weight:
             terms[name] = term(f_before_sphere, pad | no_forecast, a=a)
-            total = total + weight * terms[name]
+            total = total + lam * weight * terms[name]
     return total, terms, pad
 
 
@@ -676,7 +674,7 @@ def pooled_terms(f, no_forecast, h, teacher, pad, args):
     """(terms, total) of the query tokens (query_forecasts): one term of each loss over all the
     query tokens, each token at the weight 1. The contrastive term has the weight --contrastive-weight
     (POOLED_WEIGHT by default), and L_align has POOLED_WEIGHT times --align-weight: POOLED_WEIGHT is
-    the count of the horizons of our forecaster. For the CSV only, the terms also hold the parts of the
+    the count of the horizons of our forecaster. With --lambda, L_align has 1 - lambda times --align-weight (1). For the CSV only, the terms also hold the parts of the
     contrastive fraction: l_joint = l_floor + gap_forecast + gap_latent + gap_negatives, and the 2 sides
     of the negatives: l_floor + gap_negatives = negatives_f + negatives_h, K = k_f + k_h."""
     terms, total = {}, h.new_zeros(())
@@ -693,7 +691,8 @@ def pooled_terms(f, no_forecast, h, teacher, pad, args):
         total = args.rep_weight * terms["l_rep"]
     if args.align_weight:
         terms["l_align"] = L.align_loss(f, teacher, pad | no_forecast, stop_gradient=args.teacher == "ema")
-        total = total + POOLED_WEIGHT * args.align_weight * terms["l_align"]
+        share = POOLED_WEIGHT if args.sigreg_lambda is None else 1 - args.sigreg_lambda
+        total = total + share * args.align_weight * terms["l_align"]
     return terms, total
 
 

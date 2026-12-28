@@ -48,11 +48,18 @@ def test_lambda_1_41_gives_the_default_loss_divided_by_41():
     torch.testing.assert_close(41 * total, base_total, rtol=1e-6, atol=0.0)
 
 
-def test_lambda_sets_the_weight_of_l_align_and_multiplies_each_sigreg_weight():
+def test_lambda_keeps_the_sigreg_weights_and_gives_l_align_the_weight_1():
     args = train.parse_args(TINY + CLEAN + ["--lambda", "0.1", "--sigreg-e", "2"])
-    assert train.POOLED_WEIGHT * args.align_weight == pytest.approx(0.9)
-    weights = [getattr(args, name) for name in train.SIGREG_WEIGHTS]
-    assert weights == pytest.approx([0.2, 0.0, 0.1, 0.1, 0.1, 0.1, 0.1])
+    assert args.align_weight == 1.0
+    assert [getattr(args, name) for name in train.SIGREG_WEIGHTS] == [2.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+
+
+@pytest.mark.parametrize("flags", [RSPHERE, CLEAN])
+def test_the_loss_is_lambda_times_the_sigreg_terms_and_1_minus_lambda_times_l_align(flags):
+    """Each SIGReg term of these flags has the weight 1."""
+    total, terms = loss(flags + ["--lambda", "0.01"])
+    sigreg = sum(terms[name] for name in train.SIGREG_WEIGHTS if name in terms)
+    torch.testing.assert_close(total, 0.01 * sigreg + 0.99 * terms["l_align"], rtol=1e-6, atol=0.0)
 
 
 def test_with_no_lambda_the_weights_stay():
