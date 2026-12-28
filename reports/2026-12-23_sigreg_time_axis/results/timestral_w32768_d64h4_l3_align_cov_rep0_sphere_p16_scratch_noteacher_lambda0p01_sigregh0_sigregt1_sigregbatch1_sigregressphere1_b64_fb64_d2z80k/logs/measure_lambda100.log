@@ -1,0 +1,73 @@
+=== measure_lambda100.sh, stops 1 5 ===
+2026-12-28T14:39:18Z measure_lambda100.sh rsphere_lambda100, stops 1 5
+fd29565fa1981c2da6f5bae31279d786  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_1k.pth
+e2f63460314f5fcabb1386937d01656d  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_5k.pth
+64 windows of 32768 values, 6 datasets
+rsphere_lambda100 1k: across 0.5848; lag 1: 0.8350, lag 4: 0.7871, lag 16: 0.7948, lag 64: 0.7928, lag 512: 0.7477 (120 s)
+rsphere_lambda100 5k: across 0.2609; lag 1: 0.4359, lag 4: 0.0639, lag 16: 0.0337, lag 64: 0.3925, lag 512: 0.0366 (73 s)
+/home/jupyter/cf_runs/cf-528/c_measure/lambda100/logs/latent_position_rsphere_lambda100_1_5.csv: 2 rows
+latent_position.py rc 0
+rsphere_lambda100 1k: c 0.2080, mean of r squared 0.0176, r squared per coordinate 0.2256, h squared per coordinate 1.0619, cos(h, f) 0.8872, c before the sphere 0.2210, f before the sphere squared 0.9921 (604 s)
+rsphere_lambda100 5k: c 0.1392, mean of r squared 0.0043, r squared per coordinate 0.1435, h squared per coordinate 1.1548, cos(h, f) 0.9283, c before the sphere 0.1678, f before the sphere squared 0.7828 (572 s)
+/home/jupyter/cf_runs/cf-528/c_measure/lambda100/logs/residual_variance_rsphere_lambda100_1_5.csv: 2 rows
+residual_variance.py rc 0
+2026-12-28T15:02:26Z end
+=== measure_lambda100.sh, stops 10 20 ===
+2026-12-28T15:03:26Z measure_lambda100.sh rsphere_lambda100, stops 10 20
+a57ebf930e0c0b718227ef7b1b5950c5  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_10k.pth
+5e6465a7dad8b0fff5d8de298d037045  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_20k.pth
+64 windows of 32768 values, 6 datasets
+rsphere_lambda100 10k: across 0.3750; lag 1: 0.7048, lag 4: 0.5561, lag 16: 0.4339, lag 64: 0.6643, lag 512: 0.4698 (144 s)
+rsphere_lambda100 20k: across 0.7257; lag 1: 0.7696, lag 4: 0.7287, lag 16: 0.7288, lag 64: 0.7552, lag 512: 0.7263 (26 s)
+/home/jupyter/cf_runs/cf-528/c_measure/lambda100/logs/latent_position_rsphere_lambda100_10_20.csv: 2 rows
+latent_position.py rc 0
+rsphere_lambda100 10k: c 0.1610, mean of r squared 0.0087, r squared per coordinate 0.1697, h squared per coordinate 1.2778, cos(h, f) 0.9151, c before the sphere 0.3581, f before the sphere squared 0.3213 (104 s)
+rsphere_lambda100 20k: c 0.1576, mean of r squared 0.0060, r squared per coordinate 0.1636, h squared per coordinate 4.8479, cos(h, f) 0.9182, c before the sphere 2.1300, f before the sphere squared 0.0947 (58 s)
+/home/jupyter/cf_runs/cf-528/c_measure/lambda100/logs/residual_variance_rsphere_lambda100_10_20.csv: 2 rows
+residual_variance.py rc 0
+2026-12-28T15:09:22Z end
+=== measure_lambda100.sh, stops 40 ===
+2026-12-28T15:31:53Z measure_lambda100.sh rsphere_lambda100, stops 40
+68e3e219f88c16a8f7aa970431af4f56  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_40k.pth
+64 windows of 32768 values, 6 datasets
+rsphere_lambda100 40k: across 0.8477; lag 1: 0.8539, lag 4: 0.8475, lag 16: 0.8466, lag 64: 0.8512, lag 512: 0.8473 (85 s)
+/home/jupyter/cf_runs/cf-528/c_measure/lambda100/logs/latent_position_rsphere_lambda100_40.csv: 1 rows
+latent_position.py rc 0
+rsphere_lambda100 40k: c 0.1334, mean of r squared 0.0050, r squared per coordinate 0.1383, h squared per coordinate 16.6487, cos(h, f) 0.9308, c before the sphere 6.6014, f before the sphere squared 0.0140 (438 s)
+/home/jupyter/cf_runs/cf-528/c_measure/lambda100/logs/residual_variance_rsphere_lambda100_40.csv: 1 rows
+residual_variance.py rc 0
+2026-12-28T15:40:51Z end
+=== measure_lambda100.sh, stops 60 ===
+2026-12-28T16:14:22Z measure_lambda100.sh rsphere_lambda100, stops 60
+08138af495043e055459c0b6d77c2018  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_60k.pth
+64 windows of 32768 values, 6 datasets
+rsphere_lambda100 60k: across 0.8065; lag 1: 0.8238, lag 4: 0.8139, lag 16: 0.8149, lag 64: 0.8198, lag 512: 0.8142 (300 s)
+/home/jupyter/cf_runs/cf-528/c_measure/lambda100/logs/latent_position_rsphere_lambda100_60.csv: 1 rows
+latent_position.py rc 0
+rsphere_lambda100 60k: c 0.1440, mean of r squared 0.0053, r squared per coordinate 0.1493, h squared per coordinate 15.2785, cos(h, f) 0.9253, c before the sphere 6.7399, f before the sphere squared 0.0038 (768 s)
+/home/jupyter/cf_runs/cf-528/c_measure/lambda100/logs/residual_variance_rsphere_lambda100_60.csv: 1 rows
+residual_variance.py rc 0
+2026-12-28T16:32:48Z end
+=== measure_lambda100.sh, stops 80 ===
+2026-12-28T16:58:18Z measure_lambda100.sh rsphere_lambda100, stops 80
+97db15303efccd7926c64664c0b8b7e1  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_80k.pth
+64 windows of 32768 values, 6 datasets
+rsphere_lambda100 80k: across 0.8326; lag 1: 0.8299, lag 4: 0.8267, lag 16: 0.8258, lag 64: 0.8289, lag 512: 0.8280 (80 s)
+/home/jupyter/cf_runs/cf-528/c_measure/lambda100/logs/latent_position_rsphere_lambda100_80.csv: 1 rows
+latent_position.py rc 0
+rsphere_lambda100 80k: c 0.1309, mean of r squared 0.0044, r squared per coordinate 0.1353, h squared per coordinate 16.0144, cos(h, f) 0.9324, c before the sphere 6.7431, f before the sphere squared 0.0022 (429 s)
+/home/jupyter/cf_runs/cf-528/c_measure/lambda100/logs/residual_variance_rsphere_lambda100_80.csv: 1 rows
+residual_variance.py rc 0
+2026-12-28T17:07:03Z end
+=== the waiter (measure_lambda100_wait.sh) ===
+2026-12-28T14:39:18Z stops 1 5: ready, measure starts
+2026-12-28T15:02:26Z stops 1 5: measure rc 0
+2026-12-28T15:03:26Z stops 10 20: ready, measure starts
+2026-12-28T15:09:22Z stops 10 20: measure rc 0
+2026-12-28T15:31:53Z stops 40: ready, measure starts
+2026-12-28T15:40:51Z stops 40: measure rc 0
+2026-12-28T16:14:22Z stops 60: ready, measure starts
+2026-12-28T16:32:48Z stops 60: measure rc 0
+2026-12-28T16:58:18Z stops 80: ready, measure starts
+2026-12-28T17:07:03Z stops 80: measure rc 0
+2026-12-28T17:07:03Z all groups done
