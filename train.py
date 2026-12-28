@@ -674,7 +674,8 @@ def pooled_terms(f, no_forecast, h, teacher, pad, args):
     """(terms, total) of the query tokens (query_forecasts): one term of each loss over all the
     query tokens, each token at the weight 1. The contrastive term has the weight --contrastive-weight
     (POOLED_WEIGHT by default), and L_align has POOLED_WEIGHT times --align-weight: POOLED_WEIGHT is
-    the count of the horizons of our forecaster. With --lambda, L_align has 1 - lambda times --align-weight (1). For the CSV only, the terms also hold the parts of the
+    the count of the horizons of our forecaster. With --lambda, L_align has 1 - lambda times
+    --align-weight (1). For the CSV only, the terms also hold the parts of the
     contrastive fraction: l_joint = l_floor + gap_forecast + gap_latent + gap_negatives, and the 2 sides
     of the negatives: l_floor + gap_negatives = negatives_f + negatives_h, K = k_f + k_h."""
     terms, total = {}, h.new_zeros(())
