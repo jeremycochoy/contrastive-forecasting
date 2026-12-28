@@ -1,4 +1,4 @@
-"""cf#528 figure 3: L_align and the SIGReg terms of the 6 runs and [S64] against the training step, one panel for each term.
+"""cf#528 figure 3: L_align and the SIGReg terms of the 7 runs and [S64] against the training step, one panel for each term.
 Only [S64] has the pooled SIGReg on h, and only Clean λ=1/41 and Clean λ=1/2 have the 2 terms on f.
 
 Data: results/<run>/<run>_losses.csv.gz (this PR) and the 2 losses files of [S64] on origin/experiments (the base
@@ -23,6 +23,8 @@ RUN_C144 = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteach
             "_sigregbatch1_sigregressphere1c144_b64_fb64_d2z80k")
 RUN_L10 = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1"
            "_sigregbatch1_sigregressphere1_b64_fb64_d2z80k")
+RUN_L100 = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1"
+            "_sigregbatch1_sigregressphere1_b64_fb64_d2z80k")
 RUN3CLEAN = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1"
              "_sigregresprespherec073_sigregf1_b64_fb64_d2z80k")
 RUN3B_L1 = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1"
@@ -31,12 +33,14 @@ RUN3CLEAN_L1 = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_not
                 "_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k")
 S64 = "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"
 S64_DIR = f"origin/experiments:reports/2026-12-01_timestral_backbone/results/{S64}"
-RUNS = ("S64", "run3b", "rsphere_lambda10", "run3sphere_lalign1", "rsphere_c144", "run3clean", "run3clean_lalign1")
-HUE = {"S64": "#56b4e9", "run3b": "#d62728", "rsphere_lambda10": "#0072b2", "run3sphere_lalign1": "#ee7fac",
-       "rsphere_c144": "#7b3294", "run3clean": "#bcbd22", "run3clean_lalign1": "#009e73"}
-LABEL = {"S64": "[S64] (EMA teacher)", "run3b": "RSphere λ=1/41", "rsphere_lambda10": "RSphere λ=1/10",
-         "run3sphere_lalign1": "RSphere λ=1/2", "rsphere_c144": "RSphere λ=1/41, c=1.44",
-         "run3clean": "Clean λ=1/41", "run3clean_lalign1": "Clean λ=1/2"}
+RUNS = ("S64", "rsphere_lambda100", "run3b", "rsphere_lambda10", "run3sphere_lalign1", "rsphere_c144", "run3clean",
+        "run3clean_lalign1")
+HUE = {"S64": "#56b4e9", "rsphere_lambda100": "#e69f00", "run3b": "#d62728", "rsphere_lambda10": "#0072b2",
+       "run3sphere_lalign1": "#ee7fac", "rsphere_c144": "#7b3294", "run3clean": "#bcbd22",
+       "run3clean_lalign1": "#009e73"}
+LABEL = {"S64": "[S64] (EMA teacher)", "rsphere_lambda100": "RSphere λ=1/100", "run3b": "RSphere λ=1/41",
+         "rsphere_lambda10": "RSphere λ=1/10", "run3sphere_lalign1": "RSphere λ=1/2",
+         "rsphere_c144": "RSphere λ=1/41, c=1.44", "run3clean": "Clean λ=1/41", "run3clean_lalign1": "Clean λ=1/2"}
 PANELS = [("l_align", "L_align"), ("sigreg_e", "SIGReg on e"), ("sigreg_h", "SIGReg on h"),
           ("sigreg_residual", "SIGReg on the forecast residual"), ("sigreg_t", "SIGReg on h along T"),
           ("sigreg_batch", "SIGReg on h along B"), ("sigreg_f_t", "SIGReg on f along T"),
@@ -58,7 +62,8 @@ def git_csv(path):
 def main():
     runs = {name: pd.read_csv(HERE.parent / "results" / d / f"{d}_losses.csv.gz")
             for name, d in [("run3b", RUN3B), ("rsphere_c144", RUN_C144), ("rsphere_lambda10", RUN_L10),
-                            ("run3clean", RUN3CLEAN), ("run3sphere_lalign1", RUN3B_L1), ("run3clean_lalign1", RUN3CLEAN_L1)]}
+                            ("rsphere_lambda100", RUN_L100), ("run3clean", RUN3CLEAN), ("run3sphere_lalign1", RUN3B_L1),
+                            ("run3clean_lalign1", RUN3CLEAN_L1)]}
     base = git_csv(f"{S64_DIR}/{S64}_losses.csv.gz")
     r2 = git_csv(f"{S64_DIR}/{S64}_r2_losses.csv.gz")
     runs["S64"] = pd.concat([base[base.step <= 20000], r2]).sort_values("step")

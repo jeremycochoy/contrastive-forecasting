@@ -1,12 +1,14 @@
-"""cf#528 figure 4: the weighted parts of the training loss of RSphere at λ=1/41, λ=1/10 and λ=1/2, of RSphere
+"""cf#528 figure 4: the weighted parts of the training loss of RSphere at λ=1/100, λ=1/41, λ=1/10 and λ=1/2, of RSphere
 λ=1/41 at c=1.44, and of Clean at λ=1/41 and λ=1/2, stacked, one panel each.
 
     python3 plot_loss_parts.py   # from reports/2026-12-23_sigreg_time_axis/scripts/
 
 Data: results/<run>/<run>_losses.csv.gz. RSphere also has the _r4 resume file: the base file keeps only the steps
-before the first step of the resume. A part is a logged term times its coefficient in the loss: 40, 9 or 1 for L_align
-(4 x --align-weight 10, 2.25 or 0.25), 1 for each SIGReg term. The script stops when the parts do not add up to the logged
-loss. The steps go into 80 bins: 90 points of equal spacing on a log scale, rounded to whole steps with the duplicates
+before the first step of the resume. A part is a logged term times its coefficient in the λ form of the loss:
+λ × (each SIGReg term) + (1 − λ) × L_align. RSphere λ=1/100 logs this loss (--lambda 0.01). The other runs log the loss
+with --align-weight: 40, 9 or 1 × L_align (4 × --align-weight 10, 2.25 or 0.25) + 1 × each SIGReg term, that is
+the λ form divided by λ. The script stops when the parts do not add up to the logged loss times λ (times 1 for
+λ=1/100). The steps go into 80 bins: 90 points of equal spacing on a log scale, rounded to whole steps with the duplicates
 removed, give their edges. Writes plots/loss_parts.png.
 """
 import re
@@ -22,12 +24,15 @@ HERE = Path(__file__).resolve().parent
 RESULTS = HERE.parent / "results"
 INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 STEM = "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_"
-PANELS = [("RSphere λ=1/41", "sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k", 40),
-          ("RSphere λ=1/10", "lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k", 9),
-          ("RSphere λ=1/2", "lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k", 1),
-          ("RSphere λ=1/41, c=1.44", "sigregh0_sigregt1_sigregbatch1_sigregressphere1c144_b64_fb64_d2z80k", 40),
-          ("Clean λ=1/41", "sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k", 40),
-          ("Clean λ=1/2", "lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k", 1)]
+# (title, the run name after STEM, λ, the factor from the logged loss to the λ form)
+PANELS = [("RSphere λ=1/100", "lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k", 1 / 100, 1),
+          ("RSphere λ=1/41", "sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k", 1 / 41, 1 / 41),
+          ("RSphere λ=1/10", "lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k", 1 / 10, 1 / 10),
+          ("RSphere λ=1/2", "lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k", 1 / 2, 1 / 2),
+          ("RSphere λ=1/41, c=1.44", "sigregh0_sigregt1_sigregbatch1_sigregressphere1c144_b64_fb64_d2z80k", 1 / 41, 1 / 41),
+          ("Clean λ=1/41", "sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k", 1 / 41, 1 / 41),
+          ("Clean λ=1/2", "lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k", 1 / 2,
+           1 / 2)]
 # L_align and SIGReg on e keep their hues of the stack plot of the backbone report. The validator of the dataviz
 # skill: worst OKLab Delta E 12.7 (CVD) on the adjacent bands, 18.2 (normal vision) on all pairs.
 PARTS = [("l_align", "L_align", "#e34a7b"), ("sigreg_e", "SIGReg on e", "#00a0c8"),
@@ -53,12 +58,13 @@ def read_run(name):
     return d
 
 
-def parts(name, align_coefficient):
+def parts(name, lam, to_lambda_form):
     d = read_run(name)
     keys = [k for k, _, _ in PARTS if k in d.columns]
-    p = d[["step"] + keys].copy()
-    p["l_align"] = align_coefficient * d.l_align
-    gap = ((p[keys].sum(axis=1) - d.loss).abs() / d.loss.abs()).max()
+    p = lam * d[["step"] + keys]
+    p["step"], p["l_align"] = d.step, (1 - lam) * d.l_align
+    loss = to_lambda_form * d.loss
+    gap = ((p[keys].sum(axis=1) - loss).abs() / loss.abs()).max()
     print(f"{name}: {len(p)} steps, largest |sum of the parts - loss| / loss {gap:.1e}")
     assert gap < 1e-4
     edges = np.unique(np.round(np.geomspace(1, LAST + 1, BINS)).astype(int))
@@ -68,13 +74,13 @@ def parts(name, align_coefficient):
     return out, keys
 
 
-def panel(ax, binned, keys, title, align_coefficient):
+def panel(ax, binned, keys, title):
     ax.grid(True, color=GRID, linewidth=0.6)
     ax.set_axisbelow(True)
     ax.spines[["top", "right"]].set_visible(False)
     ax.spines[["left", "bottom"]].set_color(AXIS)
     ax.tick_params(colors=INK2, labelsize=9)
-    names = {k: n for k, n, _ in PARTS} | {"l_align": f"{align_coefficient} × L_align"}
+    names = {k: f"λ × {n}" for k, n, _ in PARTS} | {"l_align": "(1 − λ) × L_align"}
     hues = {k: h for k, _, h in PARTS}
     ax.stackplot(binned.mid, *[binned[k] for k in keys], labels=[names[k] for k in keys],
                  colors=[hues[k] for k in keys], edgecolor="white", linewidth=0.8)
@@ -88,13 +94,14 @@ def panel(ax, binned, keys, title, align_coefficient):
 
 
 def main():
-    fig, axes = plt.subplots(2, 3, figsize=(18.0, 8.4))
-    for ax, (title, suffix, align_coefficient) in zip(axes.flat, PANELS):
-        binned, keys = parts(STEM + suffix, align_coefficient)
-        panel(ax, binned, keys, title, align_coefficient)
+    fig, axes = plt.subplots(2, 4, figsize=(24.0, 8.4))
+    for ax, (title, suffix, lam, to_lambda_form) in zip(axes.flat, PANELS):
+        binned, keys = parts(STEM + suffix, lam, to_lambda_form)
+        panel(ax, binned, keys, title)
+    axes[1, 3].set_visible(False)
     for ax in axes[:, 0]:
-        ax.set_ylabel("Weighted part of the loss", color=INK2, fontsize=9)
-    for ax in axes[1]:
+        ax.set_ylabel("Weighted part of the loss (λ form)", color=INK2, fontsize=9)
+    for ax in [*axes[1, :3], axes[0, 3]]:
         ax.set_xlabel("Training step (log scale)", color=INK2, fontsize=9)
     fig.tight_layout()
     out = HERE.parent / "plots" / "loss_parts.png"
