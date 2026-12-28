@@ -1,12 +1,0 @@
-2026-12-27T11:17:58Z setup_box7: start: cf-528l (root@131.226.222.25 -p 40037), code trees /home/jupyter/cf_runs/cf-528/code_33e5df3d_cdn:86bb314cdc8c743f64d40d986cd4ae60 /home/jupyter/cf_runs/cf-528/code_33e5df3d:4045c5bf525f603d15093bdd087b6c3a
-2026-12-27T11:17:58Z setup_box7: 1. apt-get update rc 0
-2026-12-27T11:17:58Z setup_box7: 1. apt-get install gcc rc 0
-2026-12-27T11:17:58Z setup_box7: 1. gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0
-2026-12-27T11:18:27Z setup_box7: 2. seed_gift_eval.sh rc 0: downloaded: 175 files, 1522 MB, size mismatches: 0|Connection to 131.226.222.25 closed by remote host.|2026-12-27T11:18:27Z seed end (rc 255)
-2026-12-27T11:18:27Z setup_box7: 2. setup_base_box.sh rc 2: 
-2026-12-27T11:18:27Z setup_box7: 3. the elisa tree /home/jupyter/cf_runs/cf-528/code_33e5df3d_cdn: md5 86bb314cdc8c743f64d40d986cd4ae60 (= 86bb314cdc8c743f64d40d986cd4ae60)
-ssh: connect to host 131.226.222.25 port 40037: Connection refused
-ssh: connect to host 131.226.222.25 port 40037: Connection refused
-rsync: connection unexpectedly closed (0 bytes received so far) [sender]
-rsync error: unexplained error (code 255) at io.c(262) [sender=3.2.8]
-2026-12-27T11:18:28Z setup_box7: 3. ABORT: rsync of /home/jupyter/cf_runs/cf-528/code_33e5df3d_cdn
