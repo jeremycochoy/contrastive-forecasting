@@ -1,0 +1,10 @@
+2026-12-28T18:12:44Z
+cf-528n: the last score of the run on elisa; lambda100: heads 80k; scores ok 3 of 3; PULL END 0 mismatch, audit_s3 exit 0, box logs 17 files, 0 mismatch
+ID        Label                   Status   GPU       Uptime   Cost/h   Spent   SSH Address         
+68546434  cf-528n                 running  RTX 5090  4h 24m   $0.9519  $4.20   131.226.222.25:40048
+Destroyed instance 68546434
+  Label:  cf-528n
+  GPU:    1× RTX 5090
+  Uptime: 4h 24m
+  Spent:  $4.20
+vastrun-destroy rc 0

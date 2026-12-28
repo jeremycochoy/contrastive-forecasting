@@ -1,0 +1,43 @@
+2026-12-28T14:02:16Z jobs8: start: 1 runs (lambda100), GPUs [2, 1, 0]
+2026-12-28T14:02:16Z jobs8: heartbeat: lambda100 step none (no rate; failed range reads 0); GPU index,use %,MiB: 0,0,2; GPU 2: free; GPU 1: free; GPU 0: free
+2026-12-28T14:03:16Z jobs8: EVENT [lambda100] TRAINER START on GPU 0: supervise.sh pid 7715 (with stop_at.sh and oom_guard.sh)
+2026-12-28T14:12:16Z jobs8: heartbeat: lambda100 step 3800 (7.75 steps/s; failed range reads 0); GPU index,use %,MiB: 0,64,6792; GPU 2: free; GPU 1: free; GPU 0: lambda100 trainer - -
+2026-12-28T14:12:31Z runner8: the queue starts again with jobs8.py md5 1c49d050 (test_jobs8/case_g: no run.end at a stop of the cost guard with HOLD)
+2026-12-28T14:12:31Z jobs8: start: 1 runs (lambda100), GPUs [2, 1, 0]
+2026-12-28T14:12:31Z jobs8: heartbeat: lambda100 step 3920 (7.75 steps/s; failed range reads 0); GPU index,use %,MiB: 0,70,6792; GPU 2: free; GPU 1: free; GPU 0: lambda100 trainer - -
+2026-12-28T14:22:31Z jobs8: heartbeat: lambda100 step 8520 (8.23 steps/s; failed range reads 0); GPU index,use %,MiB: 0,77,6792; GPU 2: free; GPU 1: free; GPU 0: lambda100 trainer - -
+2026-12-28T14:32:31Z jobs8: heartbeat: lambda100 step 13120 (7.56 steps/s; failed range reads 0); GPU index,use %,MiB: 0,85,6792; GPU 2: free; GPU 1: free; GPU 0: lambda100 trainer - -
+2026-12-28T14:42:31Z jobs8: heartbeat: lambda100 step 17800 (7.32 steps/s; failed range reads 0); GPU index,use %,MiB: 0,80,6792; GPU 2: free; GPU 1: free; GPU 0: lambda100 trainer - -
+2026-12-28T14:52:31Z jobs8: heartbeat: lambda100 step 22518 (7.93 steps/s; failed range reads 0); GPU index,use %,MiB: 0,45,6792; GPU 2: free; GPU 1: free; GPU 0: lambda100 trainer - -
+2026-12-28T15:02:32Z jobs8: heartbeat: lambda100 step 27118 (7.89 steps/s; failed range reads 0); GPU index,use %,MiB: 0,76,6792; GPU 2: free; GPU 1: free; GPU 0: lambda100 trainer - -
+2026-12-28T15:12:32Z jobs8: heartbeat: lambda100 step 31800 (8.04 steps/s; failed range reads 0); GPU index,use %,MiB: 0,81,6792; GPU 2: free; GPU 1: free; GPU 0: lambda100 trainer - -
+2026-12-28T15:22:32Z jobs8: heartbeat: lambda100 step 36400 (7.03 steps/s; failed range reads 0); GPU index,use %,MiB: 0,59,6792; GPU 2: free; GPU 1: free; GPU 0: lambda100 trainer - -
+2026-12-28T15:32:33Z jobs8: heartbeat: lambda100 step 41059 (7.94 steps/s; failed range reads 0); GPU index,use %,MiB: 0,68,6792; GPU 2: free; GPU 1: free; GPU 0: lambda100 trainer - -
+2026-12-28T15:42:33Z jobs8: heartbeat: lambda100 step 45859 (7.99 steps/s; failed range reads 0); GPU index,use %,MiB: 0,78,6792; GPU 2: free; GPU 1: free; GPU 0: lambda100 trainer - -
+2026-12-28T15:52:33Z jobs8: heartbeat: lambda100 step 50600 (7.96 steps/s; failed range reads 0); GPU index,use %,MiB: 0,81,6792; GPU 2: free; GPU 1: free; GPU 0: lambda100 trainer - -
+2026-12-28T16:02:34Z jobs8: heartbeat: lambda100 step 55377 (8.00 steps/s; failed range reads 0); GPU index,use %,MiB: 0,52,6792; GPU 2: free; GPU 1: free; GPU 0: lambda100 trainer - -
+2026-12-28T16:12:34Z jobs8: heartbeat: lambda100 step 60059 (7.69 steps/s; failed range reads 0); GPU index,use %,MiB: 0,66,6792; GPU 2: free; GPU 1: free; GPU 0: lambda100 trainer - -
+2026-12-28T16:22:35Z jobs8: heartbeat: lambda100 step 64777 (7.99 steps/s; failed range reads 0); GPU index,use %,MiB: 0,40,6792; GPU 2: free; GPU 1: free; GPU 0: lambda100 trainer - -
+2026-12-28T16:32:35Z jobs8: heartbeat: lambda100 step 69577 (7.77 steps/s; failed range reads 0); GPU index,use %,MiB: 0,84,6792; GPU 2: free; GPU 1: free; GPU 0: lambda100 trainer - -
+2026-12-28T16:42:35Z jobs8: heartbeat: lambda100 step 74259 (7.84 steps/s; failed range reads 0); GPU index,use %,MiB: 0,66,6792; GPU 2: free; GPU 1: free; GPU 0: lambda100 trainer - -
+2026-12-28T16:52:36Z jobs8: heartbeat: lambda100 step 78859 (7.67 steps/s; failed range reads 0); GPU index,use %,MiB: 0,63,6792; GPU 2: free; GPU 1: free; GPU 0: lambda100 trainer - -
+2026-12-28T16:55:36Z jobs8: EVENT [lambda100] TRAINER END on GPU 0: 2026-12-28T16:55:04Z supervise: the trainer ended with code 143 | 2026-12-28T16:55:04Z supervise: stop file, end
+2026-12-28T16:55:36Z jobs8: EVENT [lambda100] HEAD GUARD 80k: so far 2.97 USD (0.0 USD of the earlier boxes + this box 3.13 h), at 0.9519 USD/h: the head 1.15 h (the stream test, 3.78 steps/s, + 0.05 h), its 3 scores 0.25 h (the default), the end 0.15 h: total 4.45 USD <= 5.5: start
+2026-12-28T16:55:36Z jobs8: EVENT [lambda100] HEAD START 80k on GPU 0: timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_80k.pth (follow_heads.sh, pid 29693)
+2026-12-28T17:02:36Z jobs8: heartbeat: lambda100 step 80000 (8.09 steps/s; failed range reads 0); GPU index,use %,MiB: 0,26,24824; GPU 2: free; GPU 1: free; GPU 0: lambda100 head 80 -
+2026-12-28T17:12:37Z jobs8: heartbeat: lambda100 step 80000 (8.09 steps/s; failed range reads 0); GPU index,use %,MiB: 0,64,24844; GPU 2: free; GPU 1: free; GPU 0: lambda100 head 80 -
+2026-12-28T17:22:37Z jobs8: heartbeat: lambda100 step 80000 (8.09 steps/s; failed range reads 0); GPU index,use %,MiB: 0,30,25124; GPU 2: free; GPU 1: free; GPU 0: lambda100 head 80 -
+2026-12-28T17:32:38Z jobs8: heartbeat: lambda100 step 80000 (8.09 steps/s; failed range reads 0); GPU index,use %,MiB: 0,38,25124; GPU 2: free; GPU 1: free; GPU 0: lambda100 head 80 -
+2026-12-28T17:42:38Z jobs8: heartbeat: lambda100 step 80000 (8.09 steps/s; failed range reads 0); GPU index,use %,MiB: 0,67,25124; GPU 2: free; GPU 1: free; GPU 0: lambda100 head 80 -
+2026-12-28T17:52:39Z jobs8: heartbeat: lambda100 step 80000 (8.09 steps/s; failed range reads 0); GPU index,use %,MiB: 0,0,25124; GPU 2: free; GPU 1: free; GPU 0: lambda100 head 80 -
+2026-12-28T18:00:39Z jobs8: EVENT [lambda100] HEAD END 80k on GPU 0: [ 15000] loss=0.1572  lr=3.57e-08  4.05 steps/s  ETA 0.0h
+2026-12-28T18:00:39Z jobs8: EVENT [lambda100] SCORES WAIT 80k: no heads/80k.scores_go (scores_gate8.sh of elisa: the head on elisa and in S3, the credit)
+2026-12-28T18:01:39Z jobs8: EVENT [lambda100] SCORE START 80k ts on GPU 0 (slot 2) (score_one.sh, pid 38924)
+2026-12-28T18:01:39Z jobs8: EVENT [lambda100] SCORE START 80k ts_c8192 on GPU 0 (slot 1) (score_one.sh, pid 38926)
+2026-12-28T18:01:39Z jobs8: EVENT [lambda100] SCORE START 80k ts_c1024 on GPU 0 (score_one.sh, pid 38928)
+2026-12-28T18:02:39Z jobs8: heartbeat: lambda100 step 80000 (8.09 steps/s; failed range reads 0); GPU index,use %,MiB: 0,90,3532; GPU 2: lambda100 score 80 ts; GPU 1: lambda100 score 80 ts_c8192; GPU 0: lambda100 score 80 ts_c1024
+2026-12-28T18:06:39Z jobs8: EVENT [lambda100] SCORE END 80k ts_c1024 on GPU 0: GM-MASE (97 configs): 1.3534 GM-CRPS (97 configs): 0.9223
+2026-12-28T18:07:39Z jobs8: EVENT [lambda100] SCORE END 80k ts_c8192 on GPU 0 (slot 1): GM-MASE (97 configs): 1.3104 GM-CRPS (97 configs): 0.9072
+2026-12-28T18:10:40Z jobs8: EVENT [lambda100] SCORE END 80k ts on GPU 0 (slot 2): GM-MASE (97 configs): 1.3189 GM-CRPS (97 configs): 0.9139
+2026-12-28T18:10:40Z jobs8: EVENT [lambda100] RUN END: heads done 80k; scores ok 3 of 3 (3 ended)
+2026-12-28T18:10:40Z jobs8: EVENT [-] QUEUE END: each run has its RUN END, no file HOLD

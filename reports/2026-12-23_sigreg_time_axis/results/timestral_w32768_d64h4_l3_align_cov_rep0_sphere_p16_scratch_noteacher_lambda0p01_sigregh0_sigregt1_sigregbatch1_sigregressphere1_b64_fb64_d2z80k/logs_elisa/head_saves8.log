@@ -1,0 +1,10 @@
+2026-12-28T16:56:38Z head_saves8: start: cf-528n /workspace/cf528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/heads/checkpoints/*_[0-9]*k*.pth to /home/jupyter/cf_runs/cf-528/runner8/head_saves
+2026-12-28T16:56:44Z head_saves8: pass: 0 files on elisa; 0 files on the box, 0 with another md5 on elisa (a file in write: the next pass)
+2026-12-28T17:06:52Z head_saves8: pass: 0 files on elisa; 0 files on the box, 0 with another md5 on elisa (a file in write: the next pass)
+2026-12-28T17:16:59Z head_saves8: pass: 0 files on elisa; 0 files on the box, 0 with another md5 on elisa (a file in write: the next pass)
+2026-12-28T17:27:10Z head_saves8: pass: 2 files on elisa; 2 files on the box, 0 with another md5 on elisa (a file in write: the next pass)
+2026-12-28T17:37:18Z head_saves8: pass: 2 files on elisa; 2 files on the box, 0 with another md5 on elisa (a file in write: the next pass)
+2026-12-28T17:47:48Z head_saves8: pass: 4 files on elisa; 4 files on the box, 0 with another md5 on elisa (a file in write: the next pass)
+2026-12-28T17:57:56Z head_saves8: pass: 4 files on elisa; 4 files on the box, 0 with another md5 on elisa (a file in write: the next pass)
+2026-12-28T18:08:07Z head_saves8: pass: 6 files on elisa; 6 files on the box, 0 with another md5 on elisa (a file in write: the next pass)
+2026-12-28T18:14:00Z head_saves8: ended by the runner (PID 80293): the box is destroyed; 6 files on elisa, md5 = box (pass of 18:08:07 UTC)

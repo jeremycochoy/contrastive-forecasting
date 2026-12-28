@@ -1,0 +1,4 @@
+run,stop_k,decode,score_sha,gm_mase,gm_crps,configs,short_gm_mase,short_gm_crps,medium_gm_mase,medium_gm_crps,long_gm_mase,long_gm_crps
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k,80,ts,33e5df3d,1.3189,0.9139,97,1.4626,1.0827,1.1669,0.7624,1.1372,0.7029
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k,80,ts_c8192,33e5df3d,1.3104,0.9072,97,1.4501,1.075,1.1668,0.7598,1.1286,0.6947
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k,80,ts_c1024,33e5df3d,1.3534,0.9223,97,1.4362,1.0573,1.259,0.7906,1.2453,0.7524
