@@ -1,0 +1,53 @@
+{
+ "gpus": [
+  2,
+  1,
+  0
+ ],
+ "slot_gpu": {
+  "1": 0,
+  "2": 0
+ },
+ "score_slots": [
+  1
+ ],
+ "tail_slots": [
+  2
+ ],
+ "head_order": [
+  60,
+  40,
+  20,
+  10
+ ],
+ "score_gate": false,
+ "head_gate": true,
+ "guard": {
+  "extra_usd": 0.0,
+  "rent_utc": "2026-12-29T15:11:34Z",
+  "prices": [
+   [
+    "2026-12-29T15:11:34Z",
+    1.0985
+   ]
+  ],
+  "limit_usd": 6.0,
+  "head_h": 1.15,
+  "gap_h": 0.01,
+  "last_scores_h": 0.15,
+  "end_h": 0.05
+ },
+ "runs": [
+  {
+   "tag": "lambda100",
+   "dir": "/workspace/cf528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k",
+   "stops": [
+    60,
+    40,
+    20,
+    10
+   ],
+   "trainer": false
+  }
+ ]
+}
