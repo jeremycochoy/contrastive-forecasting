@@ -1,6 +1,6 @@
 # SIGReg with no EMA teacher does not match [S64]
 
-RSphere λ=1/41 has the best 80k scores of the 7 runs from scratch. RSphere λ=1/41, new D2Z from 80k, scores worse than the 80k control head from 120k to 160k.
+RSphere λ=1/41 has the best 80k scores of the 7 runs from scratch. No run from an 80k save scores better than its 80k start, beyond the noise threshold.
 
 ![Forecast scores](plots/scores.png)
 
