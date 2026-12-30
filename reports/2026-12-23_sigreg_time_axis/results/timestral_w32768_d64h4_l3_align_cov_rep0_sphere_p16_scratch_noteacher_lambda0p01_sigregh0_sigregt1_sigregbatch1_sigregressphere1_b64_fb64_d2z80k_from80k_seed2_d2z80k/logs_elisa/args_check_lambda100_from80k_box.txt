@@ -1,0 +1,12 @@
+1. lambda100_from80k: the resolved args of /workspace/cf528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_from80k_seed2_d2z80k/run.env against those of /workspace/runner11/rsphere_lambda100.env, both with the code /workspace/code_c2d3a0da
+   init_from: reference None, new /workspace/init/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_80k.pth: allowed
+   run_name: reference timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k, new timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_from80k_seed2_d2z80k: allowed
+   seed: reference 1, new 2: allowed
+   79 args equal, 3 differ
+   grad_clip of the new args: 0.0: no clip
+2. the reference has the code of the new run: no part 2
+3. the model of the new FLAGS: 369,611 parameters (no teacher); arch_config {"arch": "timestral", "attn_out_norm": false, "block_norm": "rms", "block_size": 64, "conv": 3, "dropkey": 0.0, "dropout": 0.0, "encoder_layers": 3, "ffn": "swiglu", "forecaster_layers": 3, "heads": 4, "labels": false, "late_queries": "off", "missing": "timestral", "norm": "timestral", "patch": 16, "patch_embedding": "timestral", "qk_norm": false, "query_tokens": true, "sphere": true, "width": 64, "window": 2048}
+   the arch_config of timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_80k.pth: equal
+   no optimizer file: no RATE_FLAGS check (--init-from: a new AdamW and new rates)
+4. train.check_init of /workspace/code_c2d3a0da with --init-from timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_80k.pth: check_init: accepted
+args check lambda100_from80k: PASS
