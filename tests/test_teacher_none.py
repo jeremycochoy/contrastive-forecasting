@@ -122,7 +122,9 @@ def test_with_no_teacher_and_our_forecaster_the_gradient_of_each_horizon_reaches
         torch.testing.assert_close(grads[n], detached[n], rtol=1e-5, atol=1e-8)
 
 
-@pytest.mark.parametrize("tiny, flags", [(TINY, []), (TINY, ["--sigreg-t", "1"]), (TINY_HORIZONS, [])])
+@pytest.mark.parametrize("tiny, flags", [
+    (TINY, []), (TINY, ["--sigreg-t", "1"]), (TINY_HORIZONS, []),
+    (TINY, ["--sigreg-h", "0", "--sigreg-t", "1", "--sigreg-batch", "1", "--sigreg-residual", "1"])])
 def test_align_stop_gradient_gives_the_loss_and_the_gradients_of_a_detached_target(tiny, flags):
     _, loss, grads = objective(flags + ["--align-stop-gradient", "true"], tiny=tiny)
     _, loss_detached, detached = objective(flags, detached=True, tiny=tiny)
