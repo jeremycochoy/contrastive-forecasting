@@ -1,0 +1,4 @@
+2026-12-27T11:14:25Z: 2 offers (bid 0.52, disk 100 GB, max min_bid 0.65)
+offer      machine min_bid     dph disk$/h    $/h   down     up    rel   cpu ramGB  disk  days dc  cuda geo
+66662883   154855   0.4533  0.4533  0.0185 0.5385   6661   4449 0.9967  12.0    63   147  14.0 n 13.0 California, US
+65889319   110781   0.4667  0.4667  0.0185 0.5385   6175   1212 0.9951  12.0    63   213  14.0 n 13.0 Maryland, US

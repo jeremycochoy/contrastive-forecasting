@@ -35,6 +35,15 @@ pip install --uploaded-prior-to=P7D torch numpy pandas scipy pyarrow huggingface
 export HF_TOKEN=<a read token of Hugging Face>   # the stream reads Salesforce/GiftEvalPretrain
 ```
 
+### The stream from the Hub
+
+The stream reads the record batches of the dataset by HTTP byte range. The Hub redirects each file request to a
+signed content delivery network (CDN) address, and that address expires after 1 hour. The Hub counts only the
+requests to its own address: with no token, it allows 3,000 requests in 5 minutes. The stream asks the Hub for the
+CDN address of a file. It reads from that address until 5 minutes before the address expires, then it asks for a
+new address. With a window of 32,768 and a batch of 64, the stream reads approximately 22 MB at each step
+(approximately 1.7 TB in 80,000 steps).
+
 ### A local copy of GiftEvalPretrain
 
 With `--data-root <folder>`, the stream of `train.py` and `train_head.py` reads a local copy of the dataset.
@@ -132,7 +141,7 @@ python3 train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive c
 | `--ema-tau` | 0.99995 | the EMA momentum, a linear ramp to 1 (`--ema-schedule`). 0: the teacher copies the student |
 | `--ema-schedule` | `ramp` | `ramp`: the EMA momentum goes linearly from `--ema-tau` to 1 at the last step of `--steps`. At that step, the teacher stops changing. `constant`: the momentum stays at `--ema-tau` at each step. With `--ema-tau 0`, the momentum is 0 with each value: the teacher copies the student. The losses CSV logs the momentum of each step (`ema_tau`). `--loss values` has no teacher and refuses this flag. Example: `python3 train.py --loss contrastive --ema-schedule constant` |
 | `--align-weight` | 10 (`align`), 0 (`contrastive`) | the weight of L_align at each horizon. Above 0 with `--loss contrastive`, the loss adds L_align. The pooled term of `--query-tokens` has 4 times this weight |
-| `--lambda` | off | a float above 0 and below 1: the share of SIGReg in the loss (#528). The loss is λ × (the SIGReg terms at their weights) + (1 − λ) × L_align. Thus the weight of L_align is 1 − λ, and λ multiplies the weight of each SIGReg term (`--sigreg-e`, `--sigreg-h`, `--sigreg-t`, `--sigreg-batch`, `--sigreg-residual`, `--sigreg-f-t`, `--sigreg-f-batch`). With the SIGReg weights at 1, `--lambda 0.5` gives half the loss of `--align-weight 0.25`, and `--lambda 0.0243902` (1/41) gives the loss of the default weights (40 × L_align) divided by 41. A constant factor of the loss changes almost nothing in the steps of AdamW: only its epsilon reads the size of the gradient. It needs `--loss align`, `--rep-weight 0` and `--query-tokens`, and refuses `--align-weight`. Example: `python3 train.py --arch timestral --query-tokens --teacher none --rep-weight 0 --sigreg-h 0 --sigreg-t 1 --sigreg-batch 1 --sigreg-residual 1 --lambda 0.1` |
+| `--lambda` | off | a float above 0 and below 1: the share of SIGReg in the loss (#528). The loss is λ × (the SIGReg terms at their weights) + (1 − λ) × L_align. The flags `--sigreg-e`, `--sigreg-h`, `--sigreg-t`, `--sigreg-batch`, `--sigreg-residual`, `--sigreg-f-t` and `--sigreg-f-batch` give the SIGReg weights, and L_align has the weight 1. With the SIGReg weights at 1, `--lambda 0.5` gives half the loss of `--align-weight 0.25`, and `--lambda 0.0243902` (1/41) gives the loss of the default weights (40 × L_align) divided by 41. A constant factor of the loss changes almost nothing in the steps of AdamW: only its epsilon reads the size of the gradient. It needs `--loss align`, `--rep-weight 0` and `--query-tokens`, and refuses `--align-weight`. Example: `python3 train.py --arch timestral --query-tokens --teacher none --rep-weight 0 --sigreg-h 0 --sigreg-t 1 --sigreg-batch 1 --sigreg-residual 1 --lambda 0.1` |
 | `--rep-weight` | 0.1 | the weight of L_rep (`--loss align` only) |
 | `--rep-positive` | `pair` | `--loss align` with a weight of L_rep above 0. `pair`: the positive of L_rep is the cosine of (h_t, h^T_t). `constant`: the positive cosine is 1, with no gradient. Thus L_rep = log(e^(1/τ) + the sum of the negatives) - 1/τ: it pushes the negatives only, and it is 0 or more. Example: `python3 train.py --arch timestral --query-tokens --rep-weight 1 --rep-positive constant` |
 | `--sigreg-e`, `--sigreg-h` | 1, 1 | the weights of SIGReg on e and on h |
@@ -831,6 +840,9 @@ only. A save before #518 trains its head and scores with the numbers of the code
 rules of its save, and an `--init-from` starts a run with the rules of Timestral.
 `tests/test_local_copy.py` checks that the download of a local copy reads the revision of the package index,
 and each file of the index.
+`tests/test_cdn_address.py` checks that one Hub request serves the reads of a file until 5 minutes before its CDN
+address expires. It also checks that the reads give the bytes of a local copy, and that the CDN reads send no
+token.
 `tests/test_synthetic_only.py` checks a run on synthetic rows only: the rows of the mix of
 `synthetic8h_const`, the error of a mix that does not fit in the batch, no read of the stream, and
 one batch of 8,192 values against the digests of timestral-reproduction. It also checks that a
@@ -847,8 +859,8 @@ projections, no gradient into the forecaster, and no change of r with the scale 
 `--sigreg-f-batch`, the 2 terms read f before the sphere: they change with the scale of the RMSNorm of the forecaster,
 and their gradient reaches it.
 `tests/test_lambda.py` checks `--lambda`: λ = 1/2 gives half the loss of `--align-weight 0.25` bit for bit, with the
-same terms, and λ = 1/41 gives the default loss divided by 41. It also checks the weights that the flag sets, and each
-refusal.
+same terms, and λ = 1/41 gives the default loss divided by 41. With λ = 1/100, the loss is 1/100 × the sum of the SIGReg
+terms + 99/100 × L_align. It also checks that the flag keeps the SIGReg weights, and each refusal.
 `tests/test_teacher_none.py` checks `--teacher none`: the gradient of L_align goes into its target, the model has no
 teacher, and each refused flag stops the run. A run on the CPU saves, loads with `model.load_backbone` and resumes, on
 synthetic rows only and with `--covariates` on the corpus of the tests.

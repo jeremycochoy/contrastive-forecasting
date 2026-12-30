@@ -1,0 +1,4 @@
+2026-12-28T13:47:57Z
+ID        Label                   Status   GPU       Uptime   Cost/h   Spent   SSH Address        
+68295088  llm-rl-8-rl-generation  running  RTX 5090  28h 47m  $0.4718  $13.59  180.189.55.43:50079
+Total: 1 instance(s)

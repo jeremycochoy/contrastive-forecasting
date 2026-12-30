@@ -1,0 +1,12 @@
+2026-12-27T10:51:55Z check_c: start (cf-528k)
+la_stream_hash: 4 chunks in flight for each large family, 32 read threads
+batch 1:    15.2 s,   5.77 GB in 1559 reads
+batch 10:    15.9 s,   6.07 GB in 1643 reads
+after batch 10: 16.49 batches/s, 23.2 MB per batch, 382.7 MB/s, 190 CDN addresses kept
+trainer rc 0
+head_check7: head_lookahead.py DEPTH 4, THREADS 32, PIECE 1048576; requests.models.CONTENT_CHUNK_SIZE 1048576
+30 batches in 28.3 s
+head rc 0
+trainer: 30 of 30 = hash_box.txt; head: 20 of 20 = head_hash_default.txt
+trainer against hash_old.txt (elisa): 18 of 30
+2026-12-27T10:52:46Z check_c: end

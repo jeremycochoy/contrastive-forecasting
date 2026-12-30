@@ -1,0 +1,7 @@
+2026-12-28T18:01:16Z
+Credit:  $25.47
+Total:   $25.47
+ID        Label                   Status   GPU       Uptime  Cost/h   Spent   SSH Address         
+68295088  llm-rl-8-rl-generation  running  RTX 5090  33h 1m  $0.4718  $15.58  180.189.55.43:50079 
+68546434  cf-528n                 running  RTX 5090  4h 13m  $0.9519  $4.02   131.226.222.25:40048
+Total: 2 instance(s)

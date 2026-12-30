@@ -1,0 +1,17 @@
+2026-12-27T10:45:43Z
+cf-528j: stopped at about 10:41 UTC (machine 154853 rented by another user, min_bid 0.933); the orchestrator: destroy now. Verified: contract 68303903 of rent7.sh, label cf-528j, 1 x RTX 5090, image pytorch/pytorch:2.9.1-cuda13.0-cudnn9-runtime, machine 154853.
+ID        Label           Status   GPU       Uptime  Cost/h   Spent  SSH Address        
+68303903  cf-528j         exited   RTX 5090  39m     $0.5385  $0.35  ssh3.vast.ai:20366 
+== vastrun-destroy 68303903 cf-528j
+Instance 68303903 has no marker — it was provisioned outside vastrun-kit. Re-run with --force to destroy anyway.
+rc 1
+== 2026-12-27T10:45:51Z vastrun-destroy 68303903 cf-528j --force (the marker cannot be read on a stopped box; identity verified above)
+Destroyed instance 68303903
+  Label:  cf-528j
+  GPU:    1× RTX 5090
+  Uptime: 39m
+  Spent:  $0.35
+rc 0
+ID        Label           Status   GPU       Uptime  Cost/h   Spent  SSH Address        
+68295088  llm-rl-27-vllm  running  RTX 5090  1h 45m  $0.4718  $0.83  180.189.55.43:50079
+Total: 1 instance(s)

@@ -1,0 +1,73 @@
+# cf#528 λ=1/10, cf-528j: the lines of /workspace/runner7/logs/measure7b.log, measure7c.log, measure7d.log and measure7e.log,
+# as the ssh commands of the runner printed them (10:19 to 10:27 UTC). The box stopped at about 10:41 UTC (its machine went to
+# another user) before a copy of these files, thus this text is the only record. The "batch N:" lines of tests 4 to 6 are not
+# in it (the runner printed only the lines with measure7, "after batch" and "look-ahead").
+== measure7b.log
+2026-12-27T10:17:15Z measure7b: 4. start: la_stream_hash.py 4 32 stream_hash.py /workspace/code_33e5df3d_cdn 300 30 (head_lookahead.py md5 282b0955)
+after batch 10: 13.30 batches/s, 22.3 MB per batch, 296.5 MB/s, 227 CDN addresses kept
+2026-12-27T10:18:05Z measure7b: 4. end: rc 0
+2026-12-27T10:18:05Z measure7b: 4. HASH MISMATCH: first different line <      3	4b374fb22f9239b1b65779483e7cad424351b0041f6c9921526cc44cf60bbdec
+2026-12-27T10:18:05Z measure7b: end
+(a later command on the box: "cmp hash_box.txt hash_box_la4.txt" gave "test 4: hash_box_la4.txt = hash_box.txt (30 of 30)")
+== measure7c.log
+2026-12-27T10:18:08Z measure7c: 5. start: stream_hash.py /workspace/code_33e5df3d 40 30 (the plain tree, the default CPU paths)
+after batch 10: 7.11 batches/s, 22.6 MB per batch, 160.5 MB/s, 0 CDN addresses kept
+2026-12-27T10:18:51Z measure7c: 5. end: rc 0
+2026-12-27T10:18:51Z measure7c: 5. hash_box_plain.txt against hash_box.txt (the CDN tree on this box): 30 of 30 equal; against hash_old.txt: 18 of 30 equal
+2026-12-27T10:18:51Z measure7c: 6. start: stream_hash.py /workspace/code_33e5df3d_cdn 40 30, ATEN_CPU_CAPABILITY=avx2 MKL_ENABLE_INSTRUCTIONS=AVX2 NPY_DISABLE_CPU_FEATURES='AVX512F AVX512CD AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL'
+after batch 10: 12.24 batches/s, 22.4 MB per batch, 274.5 MB/s, 169 CDN addresses kept
+2026-12-27T10:19:17Z measure7c: 6. end: rc 0
+2026-12-27T10:19:17Z measure7c: 6. hash_box_avx2.txt against hash_old.txt: 30 of 30 equal (first different line: )
+2026-12-27T10:19:17Z measure7c: end
+== measure7d.log
+2026-12-27T10:21:00Z measure7d: 7. start
+rate7: trainer stream, seed 2, look-ahead 4 chunks, 32 threads
+batch 1:    23.0 s,   5.53 GB in 1498 reads
+batch 10:    24.5 s,   6.09 GB in 1628 reads
+batch 50:    27.0 s,   6.87 GB in 1827 reads
+batch 100:    31.2 s,   8.09 GB in 2142 reads
+batch 150:    34.2 s,   8.99 GB in 2362 reads
+batch 200:    38.5 s,  10.18 GB in 2652 reads
+batch 250:    44.0 s,  11.28 GB in 2931 reads
+batch 300:    47.9 s,  12.40 GB in 3213 reads
+RATE trainer seed 2 depth 4: after batch 10: 12.37 batches/s, 21.7 MB per batch, 269.0 MB/s
+2026-12-27T10:21:51Z measure7d: 7. end: rc 0
+2026-12-27T10:21:51Z measure7d: 8. start
+rate7: head stream, seed 20260801, look-ahead 4 chunks, 32 threads
+batch 1:    23.1 s,   5.78 GB in 1554 reads
+batch 10:    25.4 s,   6.62 GB in 1788 reads
+batch 50:    38.6 s,  10.92 GB in 2890 reads
+batch 100:    56.5 s,  16.14 GB in 4173 reads
+RATE head seed 20260801 depth 4: after batch 10: 2.90 batches/s, 105.8 MB per batch, 306.4 MB/s
+2026-12-27T10:22:50Z measure7d: 8. end: rc 0
+2026-12-27T10:22:50Z measure7d: 9. start
+rate7: head stream, seed 20260802, look-ahead 8 chunks, 64 threads
+batch 1:    26.9 s,   7.34 GB in 1883 reads
+batch 10:    29.7 s,   8.24 GB in 2107 reads
+batch 50:    43.6 s,  12.40 GB in 3215 reads
+batch 100:    58.1 s,  17.74 GB in 4470 reads
+RATE head seed 20260802 depth 8: after batch 10: 3.17 batches/s, 105.6 MB per batch, 335.0 MB/s
+2026-12-27T10:23:51Z measure7d: 9. end: rc 0
+2026-12-27T10:23:51Z measure7d: end
+== measure7e.log
+2026-12-27T10:25:00Z measure7e: 10. start (head, 4/32, seed 20260803, REQ_CHUNK=1048576)
+rate7: head stream, seed 20260803, look-ahead 4 chunks, 32 threads, requests piece 1048576 bytes
+batch 1:    16.2 s,   5.92 GB in 1572 reads
+batch 10:    18.3 s,   6.76 GB in 1832 reads
+batch 50:    28.4 s,  11.01 GB in 2964 reads
+batch 100:    41.5 s,  16.22 GB in 4271 reads
+RATE head seed 20260803 depth 4: after batch 10: 3.88 batches/s, 105.1 MB per batch, 407.5 MB/s
+2026-12-27T10:25:46Z measure7e: 10. end: rc 0
+2026-12-27T10:26:10Z measure7e: 11. start (head, 8/64, seed 20260804, REQ_CHUNK=1048576)
+rate7: head stream, seed 20260804, look-ahead 8 chunks, 64 threads, requests piece 1048576 bytes
+batch 1:    17.2 s,   7.06 GB in 1892 reads
+batch 10:    19.6 s,   8.04 GB in 2147 reads
+batch 50:    30.3 s,  12.16 GB in 3220 reads
+batch 100:    43.1 s,  17.62 GB in 4580 reads
+RATE head seed 20260804 depth 8: after batch 10: 3.84 batches/s, 105.6 MB per batch, 408.8 MB/s
+2026-12-27T10:26:59Z measure7e: 11. end: rc 0
+== the plan C hash check (check_c.log, also copied to logs/check_c.log by start7.sh)
+la_stream_hash: 4 chunks in flight for each large family, 32 read threads
+after batch 10: 18.67 batches/s, 23.1 MB per batch, 431.6 MB/s, 190 CDN addresses kept
+head_check7: head_lookahead.py DEPTH 4, THREADS 32, PIECE 1048576; requests.models.CONTENT_CHUNK_SIZE 1048576
+trainer: 30 of 30 = hash_box.txt; head: 20 of 20 = head_hash_default.txt

@@ -1,0 +1,14 @@
+2026-12-27T11:14:54Z
+cf-528k: stopped at about 11:04 UTC (machine 151742 rented by another user); the rule of the orchestrator: move at once. Verified: contract 68309432 of rent7.sh, label cf-528k, 1 x RTX 5090, my image, machine 151742.
+ID        Label                   Status   GPU       Uptime  Cost/h   Spent  SSH Address        
+68309432  cf-528k                 exited   RTX 5090  27m     $0.5385  $0.25  ssh7.vast.ai:35504 
+== vastrun-destroy 68309432 cf-528k --force (the kit cannot read the marker of a stopped box)
+Destroyed instance 68309432
+  Label:  cf-528k
+  GPU:    1× RTX 5090
+  Uptime: 27m
+  Spent:  $0.25
+rc 0
+ID        Label                   Status   GPU       Uptime  Cost/h   Spent  SSH Address        
+68295088  llm-rl-8-rl-generation  running  RTX 5090  2h 14m  $0.4718  $1.06  180.189.55.43:50079
+Total: 1 instance(s)

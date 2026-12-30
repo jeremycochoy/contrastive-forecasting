@@ -1,0 +1,9 @@
+retracted did:key:z6MkjYuRtkLXfgFswvqqrpVUWNNLR17YRtSBj3dRF5MX92L
+revision-before: did:key:z6MkEKt6kBgnn5SdXoLDRsecDCUo7SUJKsiS2H2QACEQkvE8
+revision-after: did:key:z6MkDLBK7BwDbT5UPLXbC7gqpmAxKYR6v2UkFvJbXtCtLHWe
+claims: 9
+retracted did:key:z6Mk77aGJvXUictLnnKjCtritC8B1LRxzrAT91Xp6cqG6dmp
+revision-before: did:key:z6MkDLBK7BwDbT5UPLXbC7gqpmAxKYR6v2UkFvJbXtCtLHWe
+revision-after: did:key:z6MkCKCz7VkDweJYVx2f5pCBsXZSyzuyCSkf6kDPosH2caoi
+claims: 12
+entries of cf-528j left: 0 + 0

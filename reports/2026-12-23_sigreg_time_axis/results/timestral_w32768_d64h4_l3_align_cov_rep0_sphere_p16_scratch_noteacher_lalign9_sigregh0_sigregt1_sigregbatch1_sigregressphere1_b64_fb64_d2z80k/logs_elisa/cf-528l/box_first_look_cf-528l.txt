@@ -1,0 +1,16 @@
+0, NVIDIA GeForce RTX 5090, 32607 MiB
+Filesystem      Size  Used Avail Use% Mounted on
+overlay         100G  1.2M  100G   1% /
+12
+1152000 100000
+Mem:              62           1          27           0          34          60
+Model name:                              AMD EPYC 9115 16-Core Processor
+sr0   QEMU DVD-ROM       494K
+vda                      120G
+vdb                      500G
+default 910
+some avg10=0.00 avg60=0.02 avg300=0.00 total=54521
+4294967296 bytes (4.3 GB, 4.0 GiB) copied, 4.8416 s, 887 MB/s
+bash: line 14: /proc/sys/vm/drop_caches: Read-only file system
+4294967296 bytes (4.3 GB, 4.0 GiB) copied, 10.3244 s, 416 MB/s
+random 64 KB reads, O_DIRECT, queue depth 1: 2226 IO/s, 146 MB/s

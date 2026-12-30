@@ -1,0 +1,14 @@
+2026-12-27T11:19:49Z
+cf-528l: stopped at about 11:18 UTC, 3 min after the rent, during setup_box7.sh (machine 154855 rented on demand by another user, 0.9467 USD/h). Verified: contract 68313822 of rent7.sh, label cf-528l, 1 x RTX 5090, my image, machine 154855.
+ID        Label                   Status   GPU       Uptime  Cost/h   Spent  SSH Address        
+68313822  cf-528l                 exited   RTX 5090  4m      $0.5385  $0.04  ssh2.vast.ai:37084 
+== vastrun-destroy 68313822 cf-528l --force (the kit cannot read the marker of a stopped box)
+Destroyed instance 68313822
+  Label:  cf-528l
+  GPU:    1× RTX 5090
+  Uptime: 4m
+  Spent:  $0.04
+rc 0
+ID        Label                   Status   GPU       Uptime  Cost/h   Spent  SSH Address        
+68295088  llm-rl-8-rl-generation  running  RTX 5090  2h 19m  $0.4718  $1.10  180.189.55.43:50079
+Total: 1 instance(s)
