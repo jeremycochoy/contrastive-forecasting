@@ -1,4 +1,4 @@
-"""cf#528 figure 1: GM-MASE and GM-CRPS against the training step, the 8 runs against [S64].
+"""cf#528 figure 1: GM-MASE and GM-CRPS against the training step, the 9 runs against [S64].
 
 Data: results/<run>/scores.csv (this PR) and the scores.csv of [S64] (the branch of cf#513). The band around
 [S64] is the noise threshold of the cf#513 report (its details.json, noise_thresholds): the largest absolute score gap
@@ -7,7 +7,9 @@ between 2 seeds of one backbone training (width 320) at the same stop, over the 
 RSphere λ=1/41 come from its resume (the _r4 saves). RSphere λ=1/41 from 80k is a new run from the 80k save of RSphere
 λ=1/41, with a new D2Z of 80k steps and --seed 2: its stop k is at step 80 + k. Its dashed line starts at the control head
 (the hollow diamond): the 80k save of RSphere λ=1/41 with the head setup of the new run,
-results/<RSphere λ=1/41>/head_check_c2d3a0da/scores.csv. Run from this folder:
+results/<RSphere λ=1/41>/head_check_c2d3a0da/scores.csv. RSphere λ=1/100 from 80k is the same new run from the 80k
+save of RSphere λ=1/100. Its dashed line starts at the 80k point of RSphere λ=1/100: the 2 runs have the same head setup.
+Run from this folder:
     python3 plot_scores.py
 """
 import io
@@ -33,22 +35,25 @@ RUN3B_L1 = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteach
 RUN3CLEAN_L1 = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1"
                 "_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k")
 RUN_F80 = RUN3B + "_from80k_seed2_d2z80k"
+RUN_L100F = RUN_L100 + "_from80k_seed2_d2z80k"
 S64 = "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"
 S64_REF = ("origin/feature/contrastive-forecasting-513-sigrege01:"
            f"reports/2026-12-01_timestral_backbone/results/{S64}/scores.csv")
 CONTEXTS = [("ts", "context 32,768"), ("ts_c8192", "context 8,192"), ("ts_c1024", "context 1,024")]
 METRICS = [("gm_mase", "GM-MASE"), ("gm_crps", "GM-CRPS")]
 BAND = {"gm_mase": 0.0186, "gm_crps": 0.0105}
-RUNS = ("S64", "rsphere_lambda100", "run3b", "rsphere_from80k", "rsphere_lambda10", "run3sphere_lalign1", "rsphere_c144", "run3clean",
-        "run3clean_lalign1")
-HUE = {"S64": "#56b4e9", "rsphere_lambda100": "#e69f00", "run3b": "#d62728", "rsphere_from80k": "#d62728",
+RUNS = ("S64", "rsphere_lambda100", "rsphere_lambda100_from80k", "run3b", "rsphere_from80k", "rsphere_lambda10",
+        "run3sphere_lalign1", "rsphere_c144", "run3clean", "run3clean_lalign1")
+HUE = {"S64": "#56b4e9", "rsphere_lambda100": "#e69f00", "rsphere_lambda100_from80k": "#e69f00", "run3b": "#d62728",
+       "rsphere_from80k": "#d62728",
        "rsphere_lambda10": "#0072b2",
        "run3sphere_lalign1": "#ee7fac", "rsphere_c144": "#7b3294", "run3clean": "#bcbd22",
        "run3clean_lalign1": "#009e73"}
 LABEL = {"S64": "[S64] (EMA teacher)", "rsphere_lambda100": "RSphere λ=1/100", "run3b": "RSphere λ=1/41",
+         "rsphere_lambda100_from80k": "RSphere λ=1/100, new D2Z from 80k",
          "rsphere_from80k": "RSphere λ=1/41, new D2Z from 80k", "rsphere_lambda10": "RSphere λ=1/10", "run3sphere_lalign1": "RSphere λ=1/2",
          "rsphere_c144": "RSphere λ=1/41, c=1.44", "run3clean": "Clean λ=1/41", "run3clean_lalign1": "Clean λ=1/2"}
-DASHED = {"rsphere_from80k"}
+DASHED = {"rsphere_from80k", "rsphere_lambda100_from80k"}
 INK, GRID = "#191919", "#e6e6e6"
 
 
@@ -57,6 +62,10 @@ def style(ax):
     ax.set_axisbelow(True)
     ax.spines[["top", "right"]].set_visible(False)
     ax.tick_params(colors=INK, labelsize=9)
+
+
+def from80k(start, scores):
+    return pd.concat([start, scores.assign(stop_k=scores.stop_k + 80)])
 
 
 def main():
@@ -68,7 +77,10 @@ def main():
     runs["S64"] = pd.read_csv(io.BytesIO(csv))
     f80 = pd.read_csv(HERE.parent / "results" / RUN_F80 / "scores.csv")
     control = pd.read_csv(HERE.parent / "results" / RUN3B / "head_check_c2d3a0da" / "scores.csv")
-    runs["rsphere_from80k"] = pd.concat([control, f80.assign(stop_k=f80.stop_k + 80)])
+    runs["rsphere_from80k"] = from80k(control, f80)
+    l100 = runs["rsphere_lambda100"]
+    l100f = pd.read_csv(HERE.parent / "results" / RUN_L100F / "scores.csv")
+    runs["rsphere_lambda100_from80k"] = from80k(l100[l100.stop_k == 80], l100f)
     fig, axes = plt.subplots(2, 3, figsize=(12.0, 5.9), sharex=True, sharey="row")
     for i, (metric, mname) in enumerate(METRICS):
         for j, (decode, cname) in enumerate(CONTEXTS):
@@ -92,8 +104,8 @@ def main():
                 ax.set_xlabel("step (thousands)", fontsize=9, color=INK)
             if j == 0:
                 ax.set_ylabel(mname, fontsize=10, color=INK)
-        axes[i, 0].annotate("seasonal naive = 1.0", (160, 1.0), textcoords="offset points", xytext=(0, -11),
-                            fontsize=8, color="#8c8c8c", ha="right")
+        axes[i, 0].annotate("seasonal naive = 1.0", (160, 1.0), textcoords="offset points", xytext=(0, 3),
+                            fontsize=8, color="#8c8c8c", ha="right", va="bottom")
     handles, labels = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=8.5, frameon=False, bbox_to_anchor=(0.5, 0.0))
     fig.tight_layout(rect=(0, 0.12, 1, 1))
