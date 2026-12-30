@@ -75,7 +75,8 @@ _OURS = dict(width=320, encoder_layers=6, forecaster_layers=6, schedule="constan
              ema_tau=0.99995, ema_schedule="ramp", sigreg_e=1.0, sigreg_h=1.0, sigreg_t=0.0, sigreg_batch=0.0,
              sigreg_residual=0.0, residual_variance=RESIDUAL_VARIANCE,
              residual_before_sphere="false", sigreg_f_t=0.0, sigreg_f_batch=0.0, negatives=L.NEGATIVES,
-             horizon_weights="equal", precision="bf16", mup_rule=M.PAPER_RULE, teacher="ema", grad_clip=0.0)
+             horizon_weights="equal", precision="bf16", mup_rule=M.PAPER_RULE, teacher="ema", grad_clip=0.0,
+             align_stop_gradient="false")
 LOSSES = {
     "align": dict(_OURS, align_weight=10.0, rep_weight=0.1, tau=1.0),
     "contrastive": dict(_OURS, align_weight=0.0, tau=0.3, contrastive_weight=POOLED_WEIGHT, representation_pair="true",
@@ -86,7 +87,7 @@ LOSSES = {
 LATENT_FLAGS = ("teacher", "ema_tau", "ema_schedule", "sigreg_e", "sigreg_h", "sigreg_t", "sigreg_batch", "negatives",
                 "sigreg_residual", "residual_variance", "residual_before_sphere",
                 "sigreg_f_t", "sigreg_f_batch",
-                "horizon_weights", "align_weight", "sigreg_lambda",
+                "horizon_weights", "align_weight", "sigreg_lambda", "align_stop_gradient",
                 "rep_weight", "contrastive_weight", "tau")
 # The weights of the SIGReg terms (latent_objective).
 SIGREG_WEIGHTS = ("sigreg_e", "sigreg_h", "sigreg_t", "sigreg_batch", "sigreg_residual", "sigreg_f_t", "sigreg_f_batch")
@@ -183,6 +184,9 @@ def parse_args(argv=None):
                    help="the target of the latent losses. ema (the default): the EMA teacher, with a stop-gradient. "
                         "none: no teacher. L_align reads the student h of the same forward, with its gradient. none "
                         "needs --loss align and --rep-weight 0, and it refuses --ema-tau and --ema-schedule")
+    p.add_argument("--align-stop-gradient", choices=("true", "false"),
+                   help="false (the default). true: with --teacher none, L_align stops the gradient into its target "
+                        "h_{t+1}, as the EMA teacher does. f_t keeps its gradient, and the SIGReg terms keep theirs")
     p.add_argument("--ema-tau", type=float,
                    help="the EMA momentum (0.99995). 0: the teacher copies the student")
     p.add_argument("--ema-schedule", choices=("ramp", "constant"),
@@ -382,10 +386,18 @@ def apply_lambda(p, a, align_given):
     a.align_weight = 1.0
 
 
+def stops_target_gradient(args):
+    """True when L_align stops the gradient into its target: the EMA teacher, or --align-stop-gradient true."""
+    return args.teacher == "ema" or args.align_stop_gradient == "true"
+
+
 def check_teacher(p, a, ema_flags):
     """Stop on --teacher none with a flag of the EMA teacher (``ema_flags``: --ema-tau and --ema-schedule of the
     command), and with a term that reads a teacher key: --loss contrastive, --loss values and L_rep."""
     if a.teacher != "none":
+        if a.teacher == "ema" and a.align_stop_gradient == "true":
+            p.error("--align-stop-gradient true needs --teacher none: the EMA teacher already stops the gradient of "
+                    "L_align into its target")
         return
     refused = ema_flags + ([f"--loss {a.loss}"] if a.loss != "align" else [])
     if a.loss == "align" and a.rep_weight:
@@ -554,7 +566,7 @@ def latent_objective(model, x, freq_ids, seas_ids, freq_embs, seas_embs, args, s
     first = M.HostCopy(M.first_patches(rows_of(zero_pad), series)) if model.query_tokens else None
     xr = model.inputs(x_norm, freq_ids, seas_ids, freq_embs, seas_embs, pad=model.rev_norm.pad_mask)
     f, h, e = model(xr, zero_pad) if series is None else model(xr, zero_pad, series)
-    if args.teacher == "none":      # each term reads the student h of this forward, with its gradient
+    if args.teacher == "none":      # each term reads the student h of this forward (stops_target_gradient)
         teacher = h
     else:
         teacher = model.teacher(xr, zero_pad) if series is None else model.teacher(xr, zero_pad, series)
@@ -623,7 +635,7 @@ def horizon_terms(forecasts, h, teacher, pad, args):
         for j, f_j in enumerate(forecasts):
             T = f_j.shape[1] - j
             la = L.align_loss(f_j if j == 0 else f_j[:, :T], teacher[:, j:], pad[:, :T],
-                              stop_gradient=args.teacher == "ema")
+                              stop_gradient=stops_target_gradient(args))
             terms[f"l_align_d{j}"] = la
             copies.append(args.align_weight * la)
         # The paper code adds the copies of L_align one by one to L_rep, but as one sum to the joint
@@ -691,7 +703,7 @@ def pooled_terms(f, no_forecast, h, teacher, pad, args):
         terms["l_rep"] = L.rep_loss(h, teacher, pad, args.tau, args.negatives, args.rep_positive)
         total = args.rep_weight * terms["l_rep"]
     if args.align_weight:
-        terms["l_align"] = L.align_loss(f, teacher, pad | no_forecast, stop_gradient=args.teacher == "ema")
+        terms["l_align"] = L.align_loss(f, teacher, pad | no_forecast, stop_gradient=stops_target_gradient(args))
         share = POOLED_WEIGHT if args.sigreg_lambda is None else 1 - args.sigreg_lambda
         total = total + share * args.align_weight * terms["l_align"]
     return terms, total
