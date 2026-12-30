@@ -1,8 +1,9 @@
 """cf#528 figure 1: GM-MASE and GM-CRPS against the training step, the 8 runs against [S64].
 
 Data: results/<run>/scores.csv (this PR) and the scores.csv of [S64] (the branch of cf#513). The band around
-[S64] is the noise threshold of the paper figure: the largest gap between the 2 seeds of [E+Lrep] at one stop from
-40k on (0.0186 GM-MASE, 0.0105 GM-CRPS, figures_cf513/README.md of the cf#513 branch). The 60k and 80k scores of
+[S64] is the noise threshold of the cf#513 report (its details.json, noise_thresholds): the largest absolute score gap
+between 2 seeds of one backbone training (width 320) at the same stop, over the stops 50k to 166k, 0.0186 GM-MASE and
+0.0105 GM-CRPS (reports/2026-11-28_reconstruction_head/results/step4_noise.csv, the rows new head). The 60k and 80k scores of
 RSphere λ=1/41 come from its resume (the _r4 saves). RSphere λ=1/41 from 80k is a new run from the 80k save of RSphere
 λ=1/41, with a new D2Z of 80k steps and --seed 2: its stop k is at step 80 + k. Its dashed line starts at the control head
 (the hollow diamond): the 80k save of RSphere λ=1/41 with the head setup of the new run,
