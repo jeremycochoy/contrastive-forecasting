@@ -1,5 +1,7 @@
 """cf#528 figure 4: the weighted parts of the training loss of RSphere at λ=1/100, λ=1/41, λ=1/10 and λ=1/2, of RSphere
-λ=1/41 at c=1.44, and of Clean at λ=1/41 and λ=1/2, stacked, one panel each.
+λ=1/41 at c=1.44, of Clean at λ=1/41 and λ=1/2, and of RSphere λ=1/41 from 80k, stacked, one panel each. RSphere
+λ=1/41 from 80k is a new run from the 80k save of RSphere λ=1/41, with a new D2Z of 80k steps and --seed 2: its panel
+shows the steps of the new run (step k is step 80,000 + k of the training).
 
     python3 plot_loss_parts.py   # from reports/2026-12-23_sigreg_time_axis/scripts/
 
@@ -32,7 +34,9 @@ PANELS = [("RSphere λ=1/100", "lambda0p01_sigregh0_sigregt1_sigregbatch1_sigreg
           ("RSphere λ=1/41, c=1.44", "sigregh0_sigregt1_sigregbatch1_sigregressphere1c144_b64_fb64_d2z80k", 1 / 41, 1 / 41),
           ("Clean λ=1/41", "sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k", 1 / 41, 1 / 41),
           ("Clean λ=1/2", "lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k", 1 / 2,
-           1 / 2)]
+           1 / 2),
+          ("RSphere λ=1/41, new D2Z from 80k",
+           "sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_from80k_seed2_d2z80k", 1 / 41, 1 / 41)]
 # L_align and SIGReg on e keep their hues of the stack plot of the backbone report. The validator of the dataviz
 # skill: worst OKLab Delta E 12.7 (CVD) on the adjacent bands, 18.2 (normal vision) on all pairs.
 PARTS = [("l_align", "L_align", "#e34a7b"), ("sigreg_e", "SIGReg on e", "#00a0c8"),
@@ -98,11 +102,11 @@ def main():
     for ax, (title, suffix, lam, to_lambda_form) in zip(axes.flat, PANELS):
         binned, keys = parts(STEM + suffix, lam, to_lambda_form)
         panel(ax, binned, keys, title)
-    axes[1, 3].set_visible(False)
     for ax in axes[:, 0]:
         ax.set_ylabel("Weighted part of the loss (λ form)", color=INK2, fontsize=9)
-    for ax in [*axes[1, :3], axes[0, 3]]:
+    for ax in axes[1, :3]:
         ax.set_xlabel("Training step (log scale)", color=INK2, fontsize=9)
+    axes[1, 3].set_xlabel("Step after 80k (log scale)", color=INK2, fontsize=9)
     fig.tight_layout()
     out = HERE.parent / "plots" / "loss_parts.png"
     fig.savefig(out, dpi=150)

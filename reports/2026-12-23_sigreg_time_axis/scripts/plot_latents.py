@@ -9,7 +9,9 @@ the latent_position.csv in the results folder of each run. The other measures (s
 windows): results/residual_variance.csv and residual_variance_before_sphere.csv ([S64], [E+Lrep] and [F+Lrep]), the
 residual_variance*.csv files in the results folder of each run, and the residual_variance_ref.csv of the results folder
 with sigreghsphere in its name ([S64] at 1k to 20k). For each run and stop, a measure takes its first value in the
-order of SOURCES. Run from this folder:
+order of SOURCES. RSphere λ=1/41 from 80k is a new run from the 80k save of RSphere λ=1/41, with a new D2Z of 80k
+steps and --seed 2: its stop k is at step 80 + k, and its dashed line starts at the 80k point of RSphere λ=1/41 (the
+same weights). Run from this folder:
     python3 plot_latents.py
 """
 from pathlib import Path
@@ -21,6 +23,7 @@ HERE = Path(__file__).parent
 RESULTS = HERE.parent / "results"
 STEM = "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_"
 RUN3B = STEM + "sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k"
+RUN_F80 = RUN3B + "_from80k_seed2_d2z80k"
 RUN_C144 = STEM + "sigregh0_sigregt1_sigregbatch1_sigregressphere1c144_b64_fb64_d2z80k"
 RUN_L10 = STEM + "lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k"
 RUN_L100 = STEM + "lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k"
@@ -35,15 +38,17 @@ SOURCES = [("residual_variance.csv", None), ("residual_variance_before_sphere.cs
            (f"{RUN3CLEAN}/residual_variance.csv", None), (f"{RUN3B_L1}/residual_variance.csv", None),
            (f"{RUN3CLEAN_L1}/residual_variance.csv", None), (f"{RUN_C144}/residual_variance.csv", None),
            (f"{RUN_L10}/residual_variance.csv", None),
-           (f"{RUN_L100}/residual_variance.csv", None)]
-RUNS = ("S64", "rsphere_lambda100", "run3b", "rsphere_lambda10", "run3sphere_lalign1", "rsphere_c144", "run3clean",
+           (f"{RUN_L100}/residual_variance.csv", None), (f"{RUN_F80}/residual_variance.csv", None)]
+RUNS = ("S64", "rsphere_lambda100", "run3b", "rsphere_from80k", "rsphere_lambda10", "run3sphere_lalign1", "rsphere_c144", "run3clean",
         "run3clean_lalign1")
-HUE = {"S64": "#56b4e9", "rsphere_lambda100": "#e69f00", "run3b": "#d62728", "rsphere_lambda10": "#0072b2",
+HUE = {"S64": "#56b4e9", "rsphere_lambda100": "#e69f00", "run3b": "#d62728", "rsphere_from80k": "#d62728",
+       "rsphere_lambda10": "#0072b2",
        "run3sphere_lalign1": "#ee7fac", "rsphere_c144": "#7b3294", "run3clean": "#bcbd22",
        "run3clean_lalign1": "#009e73"}
 LABEL = {"S64": "[S64] (EMA teacher)", "rsphere_lambda100": "RSphere λ=1/100", "run3b": "RSphere λ=1/41",
-         "rsphere_lambda10": "RSphere λ=1/10", "run3sphere_lalign1": "RSphere λ=1/2",
+         "rsphere_from80k": "RSphere λ=1/41, new D2Z from 80k", "rsphere_lambda10": "RSphere λ=1/10", "run3sphere_lalign1": "RSphere λ=1/2",
          "rsphere_c144": "RSphere λ=1/41, c=1.44", "run3clean": "Clean λ=1/41", "run3clean_lalign1": "Clean λ=1/2"}
+DASHED = {"rsphere_from80k"}
 OTHERS, OTHER_HUE = ("E+Lrep", "F+Lrep"), "#7f7f7f"
 COSINES = [("across_same_patch", "2 series, the same patch"), ("within_lag1", "lag 1 patch, one series"),
            ("within_lag512", "lag 512 patches, one series")]
@@ -60,13 +65,13 @@ def style(ax):
     ax.set_axisbelow(True)
     ax.spines[["top", "right"]].set_visible(False)
     ax.tick_params(colors=INK, labelsize=9)
-    ax.set_xticks([0, 10, 20, 40, 60, 80])
+    ax.set_xticks([0, 20, 40, 60, 80, 100, 120, 140, 160])
 
 
 def cosines():
     files = [RESULTS / "latent_position.csv", RESULTS / "latent_position_ema_80k.csv"] + [RESULTS / d / "latent_position.csv"
                                                  for d in (RUN3B, RUN_C144, RUN_L10, RUN_L100, RUN3CLEAN, RUN3B_L1,
-                                                           RUN3CLEAN_L1)]
+                                                           RUN3CLEAN_L1, RUN_F80)]
     early = pd.read_csv(RESULTS / S64_EARLY / "latent_position.csv")
     return pd.concat([pd.read_csv(f) for f in files] + [early[early.run == "S64"]])
 
@@ -85,7 +90,10 @@ def measures():
 def lines(ax, df, column):
     for run in RUNS:
         d = df[df.run == run].dropna(subset=[column]).sort_values("stop_k")
-        ax.plot(d.stop_k, d[column], color=HUE[run], lw=2, marker="o", ms=4)
+        if run in DASHED:
+            start = df[(df.run == "run3b") & (df.stop_k == 80)].dropna(subset=[column])
+            d = pd.concat([start, d.assign(stop_k=d.stop_k + 80)])
+        ax.plot(d.stop_k, d[column], color=HUE[run], lw=2, marker="o", ms=4, ls="--" if run in DASHED else "-")
 
 
 def others(ax, df, column):
@@ -104,7 +112,7 @@ def measure_panel(ax, df, column, title, scale, targets):
 
 
 def legend(fig):
-    handles = [plt.Line2D([], [], color=HUE[r], lw=2, label=LABEL[r]) for r in RUNS]
+    handles = [plt.Line2D([], [], color=HUE[r], lw=2, ls="--" if r in DASHED else "-", label=LABEL[r]) for r in RUNS]
     handles += [plt.Line2D([], [], ls="none", marker="D", ms=5, color=OTHER_HUE,
                            label="[E+Lrep] and [F+Lrep] at 80k (EMA teacher)")]
     fig.legend(handles=handles, loc="lower center", ncol=5, fontsize=8.5, frameon=False, bbox_to_anchor=(0.5, 0.0))
