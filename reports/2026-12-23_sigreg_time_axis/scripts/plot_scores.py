@@ -4,8 +4,9 @@ Data: results/<run>/scores.csv (this PR) and the scores.csv of [S64] (the branch
 [S64] is the noise threshold of the paper figure: the largest gap between the 2 seeds of [E+Lrep] at one stop from
 40k on (0.0186 GM-MASE, 0.0105 GM-CRPS, figures_cf513/README.md of the cf#513 branch). The 60k and 80k scores of
 RSphere λ=1/41 come from its resume (the _r4 saves). RSphere λ=1/41 from 80k is a new run from the 80k save of RSphere
-λ=1/41, with a new D2Z of 80k steps and --seed 2: its stop k is at step 80 + k, and its dashed line starts at the 80k
-score of RSphere λ=1/41 (the same weights). Run from this folder:
+λ=1/41, with a new D2Z of 80k steps and --seed 2: its stop k is at step 80 + k. Its dashed line starts at the control head
+(the hollow diamond): the 80k save of RSphere λ=1/41 with the head setup of the new run,
+results/<RSphere λ=1/41>/head_check_c2d3a0da/scores.csv. Run from this folder:
     python3 plot_scores.py
 """
 import io
@@ -65,8 +66,8 @@ def main():
     csv = subprocess.run(["git", "show", S64_REF], capture_output=True, check=True).stdout
     runs["S64"] = pd.read_csv(io.BytesIO(csv))
     f80 = pd.read_csv(HERE.parent / "results" / RUN_F80 / "scores.csv")
-    start = runs["run3b"][runs["run3b"].stop_k == 80]
-    runs["rsphere_from80k"] = pd.concat([start, f80.assign(stop_k=f80.stop_k + 80)])
+    control = pd.read_csv(HERE.parent / "results" / RUN3B / "head_check_c2d3a0da" / "scores.csv")
+    runs["rsphere_from80k"] = pd.concat([control, f80.assign(stop_k=f80.stop_k + 80)])
     fig, axes = plt.subplots(2, 3, figsize=(12.0, 5.9), sharex=True, sharey="row")
     for i, (metric, mname) in enumerate(METRICS):
         for j, (decode, cname) in enumerate(CONTEXTS):
@@ -79,8 +80,11 @@ def main():
                 d = runs[name][runs[name].decode == decode].sort_values("stop_k")
                 ax.plot(d.stop_k, d[metric], color=HUE[name], lw=2, marker="o", ms=4, ls="--" if name in DASHED else "-",
                         label=LABEL[name])
+            c = control[control.decode == decode]
+            ax.plot(c.stop_k, c[metric], ls="none", marker="D", ms=8, mfc="none", mec=HUE["run3b"], mew=1.5,
+                    label="RSphere λ=1/41 at 80k, control head")
             ax.axhline(1.0, color="#8c8c8c", lw=1, ls=":")
-            ax.set_xticks([20, 40, 60, 80, 100, 120, 140, 160])
+            ax.set_xticks([10, 20, 40, 60, 80, 100, 120, 140, 160])
             if i == 0:
                 ax.set_title(cname, fontsize=10, color=INK)
             if i == 1:
@@ -90,8 +94,8 @@ def main():
         axes[i, 0].annotate("seasonal naive = 1.0", (160, 1.0), textcoords="offset points", xytext=(0, -11),
                             fontsize=8, color="#8c8c8c", ha="right")
     handles, labels = axes[0, 0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=5, fontsize=8.5, frameon=False, bbox_to_anchor=(0.5, 0.0))
-    fig.tight_layout(rect=(0, 0.09, 1, 1))
+    fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=8.5, frameon=False, bbox_to_anchor=(0.5, 0.0))
+    fig.tight_layout(rect=(0, 0.12, 1, 1))
     out = HERE.parent / "plots" / "scores.png"
     out.parent.mkdir(exist_ok=True)
     fig.savefig(out, dpi=150)
