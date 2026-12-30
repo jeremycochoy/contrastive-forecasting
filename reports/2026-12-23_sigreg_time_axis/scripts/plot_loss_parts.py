@@ -1,8 +1,10 @@
 """cf#528 figure 4: the weighted parts of the training loss of RSphere at λ=1/100, λ=1/41, λ=1/10 and λ=1/2, of RSphere
-λ=1/41 at c=1.44, of Clean at λ=1/41 and λ=1/2, and of RSphere λ=1/41 and λ=1/100 from 80k, stacked, one panel each.
+λ=1/41 at c=1.44, of Clean at λ=1/41 and λ=1/2, and of RSphere λ=1/100, λ=1/41 and λ=1/10 from 80k, stacked, one
+panel each.
 RSphere λ=1/41 from 80k is a new run from the 80k save of RSphere λ=1/41, with a new D2Z of 80k steps and --seed 2: its
-panel shows the steps of the new run (step k is step 80,000 + k of the training). RSphere λ=1/100 from 80k is the same
-new run from the 80k save of RSphere λ=1/100.
+panel shows the steps of the new run (step k is step 80,000 + k of the training). RSphere λ=1/100 and λ=1/10 from 80k
+are the same new run from the 80k saves of RSphere λ=1/100 and λ=1/10. Each run from 80k is below the run of its 80k save,
+and each Clean run is below an RSphere run with the same λ.
 
     python3 plot_loss_parts.py   # from reports/2026-12-23_sigreg_time_axis/scripts/
 
@@ -33,13 +35,15 @@ PANELS = [("RSphere λ=1/100", "lambda0p01_sigregh0_sigregt1_sigregbatch1_sigreg
           ("RSphere λ=1/10", "lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k", 1 / 10, 1 / 10),
           ("RSphere λ=1/2", "lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k", 1 / 2, 1 / 2),
           ("RSphere λ=1/41, c=1.44", "sigregh0_sigregt1_sigregbatch1_sigregressphere1c144_b64_fb64_d2z80k", 1 / 41, 1 / 41),
-          ("Clean λ=1/41", "sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k", 1 / 41, 1 / 41),
-          ("Clean λ=1/2", "lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k", 1 / 2,
-           1 / 2),
+          ("RSphere λ=1/100, new D2Z from 80k",
+           "lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_from80k_seed2_d2z80k", 1 / 100, 1),
           ("RSphere λ=1/41, new D2Z from 80k",
            "sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_from80k_seed2_d2z80k", 1 / 41, 1 / 41),
-          ("RSphere λ=1/100, new D2Z from 80k",
-           "lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_from80k_seed2_d2z80k", 1 / 100, 1)]
+          ("RSphere λ=1/10, new D2Z from 80k",
+           "lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_from80k_seed2_d2z80k", 1 / 10, 1 / 10),
+          ("Clean λ=1/2", "lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k", 1 / 2,
+           1 / 2),
+          ("Clean λ=1/41", "sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k", 1 / 41, 1 / 41)]
 # L_align and SIGReg on e keep their hues of the stack plot of the backbone report. The validator of the dataviz
 # skill: worst OKLab Delta E 12.7 (CVD) on the adjacent bands, 18.2 (normal vision) on all pairs.
 PARTS = [("l_align", "L_align", "#e34a7b"), ("sigreg_e", "SIGReg on e", "#00a0c8"),
@@ -101,13 +105,13 @@ def panel(ax, binned, keys, title):
 
 
 def main():
-    fig, axes = plt.subplots(3, 3, figsize=(18.0, 12.6))
+    fig, axes = plt.subplots(2, 5, figsize=(30.0, 8.4))
     for ax, (title, suffix, lam, to_lambda_form) in zip(axes.flat, PANELS):
         binned, keys = parts(STEM + suffix, lam, to_lambda_form)
         panel(ax, binned, keys, title)
     for ax in axes[:, 0]:
         ax.set_ylabel("Weighted part of the loss (λ form)", color=INK2, fontsize=9)
-    for ax, (title, *_) in zip(axes[-1], PANELS[-3:]):
+    for ax, (title, *_) in zip(axes[-1], PANELS[-5:]):
         ax.set_xlabel("Step after 80k (log scale)" if "from 80k" in title else "Training step (log scale)", color=INK2,
                       fontsize=9)
     fig.tight_layout()
