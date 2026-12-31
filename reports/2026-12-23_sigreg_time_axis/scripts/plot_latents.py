@@ -14,7 +14,9 @@ steps and --seed 2: its stop k is at step 80 + k, and its dashed line starts at 
 same weights). RSphere λ=1/100 and λ=1/10 from 80k are the same new run from the 80k saves of RSphere λ=1/100 and
 λ=1/10, and each of their dashed lines starts at the 80k point of the run with the same λ.
 RSphere λ=1/41, detached target, is RSphere λ=1/41 from scratch with --align-stop-gradient true: its trainer stopped
-after its 40k save (step 44,860), at the content check of the run (dotted, square markers). Run from this folder:
+after its 40k save (step 44,860), at the content check of the run (dotted, square markers). RSphere λ=1/100, detached
+target, is RSphere λ=1/100 from scratch with the same flag: its trainer stopped after its 20k save (step 26,600), at the
+content check of the run (dotted, square markers). Run from this folder:
     python3 plot_latents.py
 """
 from pathlib import Path
@@ -33,6 +35,7 @@ RUN_L100 = STEM + "lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b6
 RUN_L100F = RUN_L100 + "_from80k_seed2_d2z80k"
 RUN_L10F = RUN_L10 + "_from80k_seed2_d2z80k"
 RUN_SG = RUN3B.replace("_noteacher_", "_noteacher_sgtarget_")
+RUN_SGL100 = RUN_L100.replace("_noteacher_", "_noteacher_sgtarget_")
 RUN3CLEAN = STEM + "sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k"
 RUN3B_L1 = STEM + "lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k"
 RUN3CLEAN_L1 = STEM + "lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k"
@@ -46,12 +49,12 @@ SOURCES = [("residual_variance.csv", None), ("residual_variance_before_sphere.cs
            (f"{RUN_L10}/residual_variance.csv", None),
            (f"{RUN_L100}/residual_variance.csv", None), (f"{RUN_F80}/residual_variance.csv", None),
            (f"{RUN_L100F}/residual_variance.csv", None), (f"{RUN_L10F}/residual_variance.csv", None),
-           (f"{RUN_SG}/residual_variance.csv", None)]
-RUNS = ("S64", "rsphere_lambda100", "rsphere_lambda100_from80k", "run3b", "rsphere_from80k", "rsphere_sgtarget",
-        "rsphere_lambda10", "rsphere_lambda10_from80k", "run3sphere_lalign1", "rsphere_c144", "run3clean",
-        "run3clean_lalign1")
+           (f"{RUN_SG}/residual_variance.csv", None), (f"{RUN_SGL100}/residual_variance.csv", None)]
+RUNS = ("S64", "rsphere_lambda100", "rsphere_lambda100_from80k", "rsphere_sgtarget_lambda100", "run3b",
+        "rsphere_from80k", "rsphere_sgtarget", "rsphere_lambda10", "rsphere_lambda10_from80k", "run3sphere_lalign1",
+        "rsphere_c144", "run3clean", "run3clean_lalign1")
 HUE = {"S64": "#56b4e9", "rsphere_lambda100": "#e69f00", "rsphere_lambda100_from80k": "#e69f00", "run3b": "#d62728",
-       "rsphere_from80k": "#d62728", "rsphere_sgtarget": "#d62728",
+       "rsphere_from80k": "#d62728", "rsphere_sgtarget": "#d62728", "rsphere_sgtarget_lambda100": "#e69f00",
        "rsphere_lambda10": "#0072b2", "rsphere_lambda10_from80k": "#0072b2",
        "run3sphere_lalign1": "#ee7fac", "rsphere_c144": "#7b3294", "run3clean": "#bcbd22",
        "run3clean_lalign1": "#009e73"}
@@ -59,12 +62,14 @@ LABEL = {"S64": "[S64] (EMA teacher)", "rsphere_lambda100": "RSphere λ=1/100", 
          "rsphere_lambda100_from80k": "RSphere λ=1/100, new D2Z from 80k",
          "rsphere_from80k": "RSphere λ=1/41, new D2Z from 80k", "rsphere_lambda10": "RSphere λ=1/10",
          "rsphere_sgtarget": "RSphere λ=1/41, detached target",
+         "rsphere_sgtarget_lambda100": "RSphere λ=1/100, detached target",
          "rsphere_lambda10_from80k": "RSphere λ=1/10, new D2Z from 80k", "run3sphere_lalign1": "RSphere λ=1/2",
          "rsphere_c144": "RSphere λ=1/41, c=1.44", "run3clean": "Clean λ=1/41", "run3clean_lalign1": "Clean λ=1/2"}
 START = {"rsphere_from80k": "run3b", "rsphere_lambda100_from80k": "rsphere_lambda100",
          "rsphere_lambda10_from80k": "rsphere_lambda10"}
 DASHED = set(START)
-DOTTED, MARKER = {"rsphere_sgtarget"}, {"rsphere_sgtarget": "s"}
+DOTTED = {"rsphere_sgtarget", "rsphere_sgtarget_lambda100"}
+MARKER = {"rsphere_sgtarget": "s", "rsphere_sgtarget_lambda100": "s"}
 
 
 def line_of(run):
@@ -91,7 +96,8 @@ def style(ax):
 def cosines():
     files = [RESULTS / "latent_position.csv", RESULTS / "latent_position_ema_80k.csv"] + [RESULTS / d / "latent_position.csv"
                                                  for d in (RUN3B, RUN_C144, RUN_L10, RUN_L100, RUN3CLEAN, RUN3B_L1,
-                                                           RUN3CLEAN_L1, RUN_F80, RUN_L100F, RUN_L10F, RUN_SG)]
+                                                           RUN3CLEAN_L1, RUN_F80, RUN_L100F, RUN_L10F, RUN_SG,
+                                                           RUN_SGL100)]
     early = pd.read_csv(RESULTS / S64_EARLY / "latent_position.csv")
     return pd.concat([pd.read_csv(f) for f in files] + [early[early.run == "S64"]])
 
