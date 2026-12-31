@@ -1,0 +1,44 @@
+{
+ "gpus": [
+  1,
+  0
+ ],
+ "slot_gpu": {
+  "1": 0
+ },
+ "score_slots": [
+  1
+ ],
+ "head_order": [
+  60,
+  80
+ ],
+ "score_gate": false,
+ "credit_gate": true,
+ "guard": {
+  "extra_usd": 0.0,
+  "rent_utc": "2026-12-31T14:11:24Z",
+  "prices": [
+   [
+    "2026-12-31T14:11:24Z",
+    1.0719
+   ]
+  ],
+  "limit_usd": 4.0,
+  "end_h": 0.15,
+  "first_head_rate": 3.47,
+  "head_steps": 15000,
+  "head_start_h": 0.05,
+  "scores_h": 0.25
+ },
+ "runs": [
+  {
+   "tag": "sgtarget40k",
+   "dir": "/workspace/cf528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sgtarget_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k",
+   "stops": [
+    60
+   ],
+   "trainer_gpu": 0
+  }
+ ]
+}
