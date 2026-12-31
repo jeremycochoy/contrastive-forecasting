@@ -1,0 +1,23 @@
+2026-12-31T09:40:03Z measure_sgtarget_lambda100.sh rsphere_sgtarget_lambda100, stops 1 5 10 20 25
+c4937e5bc28ba801186468d21aa4779b  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sgtarget_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sgtarget_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_1k.pth
+3e440b3895b65da0701c4aab60675f97  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sgtarget_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sgtarget_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_5k.pth
+a4eb36c646c5a2f8d4edf1c65df57d89  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sgtarget_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sgtarget_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_10k.pth
+94270fd73e64346abab6fd786ca6cd99  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sgtarget_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sgtarget_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_20k.pth
+8a4e151f86e1c1fb2b9fda90c72529f1  /home/jupyter/cf_runs/cf-528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sgtarget_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/checkpoints/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sgtarget_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_25k.pth
+64 windows of 32768 values, 6 datasets
+rsphere_sgtarget_lambda100 1k: across 0.1312; lag 1: 0.2389, lag 4: 0.0321, lag 16: 0.0543, lag 64: 0.0843, lag 512: 0.0641 (5 s)
+rsphere_sgtarget_lambda100 5k: across 0.1594; lag 1: 0.1934, lag 4: 0.0597, lag 16: 0.0802, lag 64: 0.1443, lag 512: 0.0887 (5 s)
+rsphere_sgtarget_lambda100 10k: across 0.1453; lag 1: 0.1993, lag 4: 0.1351, lag 16: 0.1550, lag 64: 0.1308, lag 512: 0.1807 (5 s)
+rsphere_sgtarget_lambda100 20k: across 0.2470; lag 1: 0.3081, lag 4: 0.2674, lag 16: 0.2734, lag 64: 0.2826, lag 512: 0.3112 (4 s)
+rsphere_sgtarget_lambda100 25k: across 0.0958; lag 1: 0.0720, lag 4: 0.0392, lag 16: 0.0571, lag 64: 0.0451, lag 512: 0.1074 (4 s)
+/tmp/contrastive-forecasting-528-sg/reports/2026-12-23_sigreg_time_axis/scripts/logs/latent_position_rsphere_sgtarget_lambda100_1_5_10_20_25.csv: 5 rows
+latent_position.py rc 0
+rsphere_sgtarget_lambda100 1k: c 1.0872, mean of r squared 0.2331, r squared per coordinate 1.3204, h squared per coordinate 1.0239, cos(h, f) 0.3398, c before the sphere 1.1036, f before the sphere squared 0.9926 (25 s)
+rsphere_sgtarget_lambda100 5k: c 0.5086, mean of r squared 0.0527, r squared per coordinate 0.5614, h squared per coordinate 1.0620, cos(h, f) 0.7193, c before the sphere 0.5056, f before the sphere squared 0.8103 (24 s)
+rsphere_sgtarget_lambda100 10k: c 0.5524, mean of r squared 0.0366, r squared per coordinate 0.5890, h squared per coordinate 1.0752, cos(h, f) 0.7055, c before the sphere 0.5460, f before the sphere squared 0.4188 (23 s)
+rsphere_sgtarget_lambda100 20k: c 0.4765, mean of r squared 0.0471, r squared per coordinate 0.5236, h squared per coordinate 0.9461, cos(h, f) 0.7382, c before the sphere 0.5529, f before the sphere squared 0.0795 (22 s)
+rsphere_sgtarget_lambda100 25k: c 0.5212, mean of r squared 0.0221, r squared per coordinate 0.5432, h squared per coordinate 1.0695, cos(h, f) 0.7284, c before the sphere 0.7632, f before the sphere squared 0.0451 (24 s)
+/tmp/contrastive-forecasting-528-sg/reports/2026-12-23_sigreg_time_axis/scripts/logs/residual_variance_rsphere_sgtarget_lambda100_1_5_10_20_25.csv: 5 rows
+residual_variance.py rc 0
+2026-12-31T09:42:31Z end
+measure rc 0
