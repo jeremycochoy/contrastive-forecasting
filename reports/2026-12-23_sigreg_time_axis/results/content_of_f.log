@@ -38,3 +38,7 @@ rsphere_sgtarget 10 content_of_f 0.0504
 rsphere_sgtarget_lambda100 10 content_of_f 0.1840
 rsphere_sgtarget_lambda100 20 content_of_f 0.0894
 rsphere_sgtarget_lambda100 25 content_of_f -0.0104
+# content_of_f.py, part 05 (the resume of runner14 from 25k): rsphere_sgtarget_lambda100:40, :60, :80 (the _r2 saves)
+rsphere_sgtarget_lambda100 40 content_of_f 0.1145
+rsphere_sgtarget_lambda100 60 content_of_f 0.2659
+rsphere_sgtarget_lambda100 80 content_of_f 0.2316

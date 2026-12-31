@@ -15,8 +15,8 @@ same weights). RSphere λ=1/100 and λ=1/10 from 80k are the same new run from t
 λ=1/10, and each of their dashed lines starts at the 80k point of the run with the same λ.
 RSphere λ=1/41, detached target, is RSphere λ=1/41 from scratch with --align-stop-gradient true: its trainer stopped
 after its 40k save (step 44,860), at the content check of the run (dotted, square markers). RSphere λ=1/100, detached
-target, is RSphere λ=1/100 from scratch with the same flag: its trainer stopped after its 20k save (step 26,600), at the
-content check of the run (dotted, square markers). Run from this folder:
+target, is RSphere λ=1/100 from scratch with the same flag: its trainer stopped at step 26,600 after the content check
+of its 20k save, then resumed from its 25k save to 80k (dotted, square markers). Run from this folder:
     python3 plot_latents.py
 """
 from pathlib import Path

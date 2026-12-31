@@ -8,8 +8,8 @@ RSphere λ=1/41, with a new D2Z of 80k steps and --seed 2: its step k is at step
 and λ=1/10 from 80k are the same new run from the 80k saves of RSphere λ=1/100 and λ=1/10 (dashed).
 RSphere λ=1/41, detached target, is RSphere λ=1/41 from scratch with --align-stop-gradient true: its trainer stopped
 after its 40k save (step 44,860), at the content check of the run (dotted). RSphere λ=1/100, detached target, is
-RSphere λ=1/100 from scratch with the same flag: its trainer stopped after its 20k save (step 26,600), at the content
-check of the run (dotted). Each curve is the mean over 200 steps.
+RSphere λ=1/100 from scratch with the same flag (dotted): its trainer stopped at step 26,600 after the content check of
+its 20k save, then resumed from its 25k save to 80k (the _r2 file from step 25,001). Each curve is the mean over 200 steps.
 The logged values
 of the different SIGReg terms do not compare with each other: each term has its own count of samples (the JSON says
 it). Run from this folder:
@@ -97,6 +97,9 @@ def main():
     r4 = pd.read_csv(HERE.parent / "results" / RUN3B / f"{RUN3B}_r4_losses.csv.gz")
     b = runs["run3b"]
     runs["run3b"] = pd.concat([b[b.step <= 50000], r4]).sort_values("step")
+    resume = pd.read_csv(HERE.parent / "results" / RUN_SGL100 / f"{RUN_SGL100}_r2_losses.csv.gz")
+    s = runs["rsphere_sgtarget_lambda100"]
+    runs["rsphere_sgtarget_lambda100"] = pd.concat([s[s.step <= 25000], resume]).sort_values("step")
     for name, d in [("rsphere_from80k", RUN_F80), ("rsphere_lambda100_from80k", RUN_L100F),
                     ("rsphere_lambda10_from80k", RUN_L10F)]:
         new = pd.read_csv(HERE.parent / "results" / d / f"{d}_losses.csv.gz")
