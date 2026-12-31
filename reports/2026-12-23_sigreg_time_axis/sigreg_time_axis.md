@@ -1,13 +1,15 @@
 # SIGReg with no EMA teacher does not match [S64]
 
-RSphere λ=1/41 has the best 80k scores of the 7 runs from scratch. No run from an 80k save improves its 80k scores by more than the noise threshold.
+RSphere λ=1/41 has the best 80k scores of the runs with no teacher. At 80k, the detached target gives better scores at λ=1/100 and worse scores at λ=1/41.
 
-![Forecast scores](plots/scores.png)
+![Scores](plots/scores.png)
 
-![Latent diagnostics](plots/latent_cosine.png)
+![Detached target](plots/scores_detach.png)
 
-![Training loss terms](plots/loss_terms.png)
+![Latents](plots/latent_cosine.png)
 
-![Weighted loss terms](plots/loss_parts.png)
+![Loss terms](plots/loss_terms.png)
+
+![Weighted terms](plots/loss_parts.png)
 
 [sigreg_time_axis.json](sigreg_time_axis.json)

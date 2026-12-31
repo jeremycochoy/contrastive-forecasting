@@ -1,0 +1,17 @@
+1. sgtarget: the resolved args of /workspace/cf528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sgtarget_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k/run.env against those of /workspace/runner14/run3b.env, both with the code /workspace/code_b4966d03
+   align_stop_gradient: reference false, new true: allowed
+   run_name: reference timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k, new timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sgtarget_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k: allowed
+   81 args equal, 2 differ
+   train.stops_target_gradient: new True, reference False: the new run detaches the target of L_align
+   grad_clip of the new args: 0.0: no clip
+2. the reference FLAGS: the code /workspace/code_b4966d03 against the code /workspace/code_33e5df3d
+   align_stop_gradient: a flag of the new code, false
+   completep: a flag of the new code, False
+   mup_rule: a flag of the new code, None
+   residual_before_sphere: a flag of the new code, false
+   sigreg_f_batch: a flag of the new code, 0.0
+   sigreg_f_t: a flag of the new code, 0.0
+   sigreg_lambda: a flag of the new code, None
+   76 keys in both codes
+3. the model of the new FLAGS: 369,611 parameters (no teacher); arch_config {"arch": "timestral", "attn_out_norm": false, "block_norm": "rms", "block_size": 64, "conv": 3, "dropkey": 0.0, "dropout": 0.0, "encoder_layers": 3, "ffn": "swiglu", "forecaster_layers": 3, "heads": 4, "labels": false, "late_queries": "off", "missing": "timestral", "norm": "timestral", "patch": 16, "patch_embedding": "timestral", "qk_norm": false, "query_tokens": true, "sphere": true, "width": 64, "window": 2048}
+args check sgtarget: PASS

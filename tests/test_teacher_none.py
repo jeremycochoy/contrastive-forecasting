@@ -122,6 +122,16 @@ def test_with_no_teacher_and_our_forecaster_the_gradient_of_each_horizon_reaches
         torch.testing.assert_close(grads[n], detached[n], rtol=1e-5, atol=1e-8)
 
 
+@pytest.mark.parametrize("tiny, flags", [
+    (TINY, []), (TINY, ["--sigreg-t", "1"]), (TINY_HORIZONS, []),
+    (TINY, ["--sigreg-h", "0", "--sigreg-t", "1", "--sigreg-batch", "1", "--sigreg-residual", "1"])])
+def test_align_stop_gradient_gives_the_loss_and_the_gradients_of_a_detached_target(tiny, flags):
+    _, loss, grads = objective(flags + ["--align-stop-gradient", "true"], tiny=tiny)
+    _, loss_detached, detached = objective(flags, detached=True, tiny=tiny)
+    assert torch.equal(loss, loss_detached) and grads.keys() == detached.keys()
+    assert all(torch.equal(g, detached[n]) for n, g in grads.items())
+
+
 # ----------------------------------------------------------------------------- the flags
 
 @pytest.mark.parametrize("flags, refused", [
@@ -139,11 +149,17 @@ def test_no_teacher_refuses_the_flags_of_the_teacher_and_the_terms_that_read_it(
     assert f"--teacher none refuses {refused}" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("flag", [["--teacher", "ema"], ["--sigreg-t", "1"]])
+@pytest.mark.parametrize("flag", [["--teacher", "ema"], ["--sigreg-t", "1"], ["--align-stop-gradient", "true"]])
 def test_the_value_loss_refuses_the_new_flags(flag, capsys):
     with pytest.raises(SystemExit):
         train.parse_args(["--loss", "values"] + flag)
     assert f"--loss values reads no {flag[0]}" in capsys.readouterr().err
+
+
+def test_the_ema_teacher_refuses_align_stop_gradient(capsys):
+    with pytest.raises(SystemExit):
+        train.parse_args(["--align-stop-gradient", "true"])
+    assert "--align-stop-gradient true needs --teacher none" in capsys.readouterr().err
 
 
 def test_the_flags_of_the_run():
@@ -151,7 +167,8 @@ def test_the_flags_of_the_run():
     assert (args.teacher, args.sigreg_t, args.rep_weight, args.loss, args.covariates) == ("none", 1.0, 0.0, "align",
                                                                                           True)
     defaults = train.parse_args([])
-    assert (defaults.teacher, defaults.sigreg_t) == ("ema", 0.0)
+    assert (defaults.teacher, defaults.sigreg_t, defaults.align_stop_gradient) == ("ema", 0.0, "false")
+    assert args.align_stop_gradient == "false"
 
 
 # ----------------------------------------------------------------------------- a run

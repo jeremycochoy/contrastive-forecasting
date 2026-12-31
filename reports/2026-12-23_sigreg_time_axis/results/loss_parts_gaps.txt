@@ -1,11 +1,13 @@
-# python3 scripts/plot_loss_parts.py: the largest gap between the sum of the parts (lambda form) and the logged loss times lambda (times 1 for --lambda), over the 80,000 steps of each run
+# python3 scripts/plot_loss_parts.py: the largest gap between the sum of the parts (lambda form) and the logged loss times lambda (times 1 for --lambda), over the steps of each run
 timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k: 80000 steps, largest |sum of the parts - loss| / loss 1.6e-07
 timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k: 80000 steps, largest |sum of the parts - loss| / loss 1.4e-07
 timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k: 80000 steps, largest |sum of the parts - loss| / loss 1.4e-07
 timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k: 80000 steps, largest |sum of the parts - loss| / loss 1.2e-07
-timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1c144_b64_fb64_d2z80k: 80000 steps, largest |sum of the parts - loss| / loss 1.5e-07
 timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_from80k_seed2_d2z80k: 80000 steps, largest |sum of the parts - loss| / loss 1.5e-07
 timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_from80k_seed2_d2z80k: 80000 steps, largest |sum of the parts - loss| / loss 1.4e-07
 timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign9_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k_from80k_seed2_d2z80k: 80000 steps, largest |sum of the parts - loss| / loss 1.4e-07
 timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k: 80000 steps, largest |sum of the parts - loss| / loss 1.7e-07
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregressphere1c144_b64_fb64_d2z80k: 80000 steps, largest |sum of the parts - loss| / loss 1.5e-07
 timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k: 80000 steps, largest |sum of the parts - loss| / loss 1.6e-07
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sgtarget_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k: 80000 steps, largest |sum of the parts - loss| / loss 1.8e-07
+timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sgtarget_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k: 80000 steps, largest |sum of the parts - loss| / loss 2.1e-07
