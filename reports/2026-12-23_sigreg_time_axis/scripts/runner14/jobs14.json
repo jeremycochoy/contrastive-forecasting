@@ -1,7 +1,51 @@
-{"gpus": [1, 0], "slot_gpu": {"1": 0}, "score_slots": [1],
- "head_order": [80], "score_gate": false, "credit_gate": true,
- "guard": {"extra_usd": 0.0, "rent_utc": "2026-12-31T08:19:07Z", "prices": [["2026-12-31T08:19:07Z", 0.9252]], "limit_usd": 5.5,
-           "end_h": 0.15, "first_head_rate": 3.47, "head_steps": 15000, "head_start_h": 0.05, "scores_h": 0.25},
+{
+ "gpus": [
+  1,
+  0
+ ],
+ "slot_gpu": {
+  "1": 0
+ },
+ "score_slots": [
+  1
+ ],
+ "head_order": [
+  80,
+  10,
+  20,
+  40,
+  60
+ ],
+ "score_gate": false,
+ "credit_gate": true,
+ "guard": {
+  "extra_usd": 0.0,
+  "rent_utc": "2026-12-31T13:24:49Z",
+  "prices": [
+   [
+    "2026-12-31T13:24:49Z",
+    0.9385
+   ]
+  ],
+  "limit_usd": 6.5,
+  "end_h": 0.15,
+  "first_head_rate": 3.47,
+  "head_steps": 15000,
+  "head_start_h": 0.05,
+  "scores_h": 0.25
+ },
  "runs": [
-  {"tag": "sgtarget_lambda100", "dir": "/workspace/cf528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sgtarget_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k", "stops": [80], "trainer_gpu": 0}
- ]}
+  {
+   "tag": "sgtarget_lambda100",
+   "dir": "/workspace/cf528/timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sgtarget_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k",
+   "stops": [
+    80,
+    10,
+    20,
+    40,
+    60
+   ],
+   "trainer_gpu": 0
+  }
+ ]
+}

@@ -176,3 +176,33 @@ values with a count check, tools/bodydiff14.sh shows each change of the code. Th
   logs/balance_after.txt). The drop also has the other box of the account (llm-rl-8-rl-generation, 0.4718 USD/h).
 - Not used: resume14.sh and start14r.sh (the box did not stop, no PAUSE), head_saves14.sh and score_line14.py (no head, no score).
   They stay in runner14/ on elisa, not in the commit (as the resume scripts of runner13).
+
+## Resume from 25k to 80k (run_brief_sgtarget_lambda100_resume.md)
+
+The 20k and 40k rules are withdrawn (PR #533, comment 8250648822). Session `experiment: .../issues/528 [9d7e2f]` resumed the run from
+its 25k save to 80k, then made the 80k head and its 3 scores. The trainer wrote `<run>_r2_*`. logs/cf-528-sgt-l100/ keeps the files
+of the first box.
+
+- Changes (each script gives them in its first lines): resume14.sh (AFTER_STOP=1: the files of the STOP in the elisa mirror to
+  logs/resume_<UTC>/), start14r.sh (LIMIT 6.0 USD, 7.49 steps/s, the gate of the brief, the D2Z check, the first row against the
+  first CSV), pull14.sh (SAVE ON ELISA 40k, 60k, 80k, also _r<n>_), end14.sh (a new PULL END, logs/box_<label>/, the _r<n>_final
+  pair), jobs14.json, offers14.py (3.94 h), score_line14.py (λ=1/41, [S64]), collect14.sh; new: tools/offers_poll14.sh.
+- Box: cf-528-sgt-l100r = vast 69156813 (offer 66662876, 1 x RTX 5090, host 220936, machine 154853, California, 4,566 Mbps,
+  reliability 0.9971; 0 offers passed at 09:58 UTC, 2 at 10:00 UTC): 0.9385 USD/h, 3.94 h: 3.70 USD. Rent 10:00:57 UTC. Credit 104.08.
+- Before the trainer: 3 code trees MATCH; GPU tests 146, 15, 14 passed; the stream test 30 of 30 hashes, 8.45 batches/s; the tree
+  md5 e8a454f0 on both sides; args check PASS. Gate: 103.88 - 2.49 h x 1.4103 = 100.37 USD >= 3.0.
+- **The resume: step 25,000** (10:11:38 UTC): "resumed <run>_25k.pth at step 25000", the _r2 CSV from step 25,001. D2Z: the save
+  record (linear, 80,000, 1e-3, 10,000) = the FLAGS, rate 7.857e-4 at step 25,001. Row 25,001: loss 0.7960, l_align 0.5814 (the
+  first CSV: 0.8897, 0.6907 at the same row counts: new windows). 2 false alarms at the start: STALL (the old CSV) and TRAINER
+  RESTART (the start line of the first box in supervise.log).
+- The trainer: 10:11:38 to 12:06:21 UTC (8.0 steps/s), code 0, 0 NaN or inf. On elisa and in S3, md5 = box: r2_40k 10:45:52
+  (37cb6158), r2_60k 11:25:31 (4d6a30d4), r2_80k 12:07:15 UTC (d012d449), and r2_final.
+- The 80k head: gate 101.15 - 1.67 h x 1.4103 = 98.79 USD; 12:07:40 to 13:14:42 UTC. GM-MASE / GM-CRPS: 32,768 1.2540 / 0.8839;
+  8,192 1.2367 / 0.8749; 1,024 1.3275 / 0.9090. Cost of the resume up to 13:24:49 UTC: 3.40 h x 0.9385 = 3.19 USD.
+
+## Extra heads (the cf#528 orchestrator, 13:2x UTC)
+
+- No destroy after the 80k scores: the file HOLD on the box, end14.sh ended by its PID. This box: the heads of 10k, 20k (the
+  first part), r2_40k and r2_60k, one at a time (jobs14.json: stops 80 10 20 40 60, guard from 13:24:49 UTC, limit 6.5 USD;
+  credit_gate14.sh ORDER="10 20 40 60" FIRST=trainer_end). tools/release_hold14.sh removes HOLD at the second RUN END.
+- Box B: runner14b/RUNNER_NOTES.md (the 10k and 20k heads of RSphere λ=1/41 detached).
