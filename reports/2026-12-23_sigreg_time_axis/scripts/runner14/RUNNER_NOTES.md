@@ -205,4 +205,7 @@ of the first box.
 - No destroy after the 80k scores: the file HOLD on the box, end14.sh ended by its PID. This box: the heads of 10k, 20k (the
   first part), r2_40k and r2_60k, one at a time (jobs14.json: stops 80 10 20 40 60, guard from 13:24:49 UTC, limit 6.5 USD;
   credit_gate14.sh ORDER="10 20 40 60" FIRST=trainer_end). tools/release_hold14.sh removes HOLD at the second RUN END.
-- Box B: runner14b/RUNNER_NOTES.md (the 10k and 20k heads of RSphere λ=1/41 detached).
+- GM-MASE / GM-CRPS at 32,768; 8,192; 1,024: 10k 1.3467 / 0.9411; 1.3279 / 0.9295; 1.3726 / 0.9413. 20k 1.3939 / 0.9686; 1.3835 /
+  0.9590; 1.4265 / 0.9783. r2_40k 1.2927 / 0.8854; 1.2668 / 0.8717; 1.3463 / 0.9125. r2_60k 1.2157 / 0.8523; 1.2093 / 0.8410; 1.3438 / 0.9193.
+- end14.sh 18:51 to 18:54 UTC: 228 files, 0 mismatch; 48 .pth in S3; permanent/<run>_80k_final*.pth. DESTROYED 18:54:13 UTC: 8 h 52
+  min, 8.34 USD (resume 3.19, heads 5.15). Credit 83.86 USD. Boxes B and C: runner14b/ and runner14c/RUNNER_NOTES.md.
