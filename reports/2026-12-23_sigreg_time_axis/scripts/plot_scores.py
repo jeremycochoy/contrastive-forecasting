@@ -1,4 +1,4 @@
-"""cf#528 figure 1: GM-MASE and GM-CRPS against the training step, the 10 runs against [S64].
+"""cf#528 figure 1: GM-MASE and GM-CRPS against the training step, the 11 runs against [S64].
 
 Data: results/<run>/scores.csv (this PR) and the scores.csv of [S64] (the branch of cf#513). The band around
 [S64] is the noise threshold of the cf#513 report (its details.json, noise_thresholds): the largest absolute score gap
@@ -10,7 +10,9 @@ RSphere λ=1/41 come from its resume (the _r4 saves). RSphere λ=1/41 from 80k i
 results/<RSphere λ=1/41>/head_check_c2d3a0da/scores.csv. RSphere λ=1/100 and λ=1/10 from 80k are the same new run
 from the 80k saves of RSphere λ=1/100 and λ=1/10. Each of their dashed lines starts at the 80k point of the run with the
 same λ: the 2 runs of one λ have the same head setup.
-Run from this folder:
+RSphere λ=1/41, detached target, is RSphere λ=1/41 from scratch with --align-stop-gradient true: its trainer stopped
+after its 40k save (step 44,860), at the content check of the run: its only scores are those of 40k (dotted,
+square markers). Run from this folder:
     python3 plot_scores.py
 """
 import io
@@ -38,25 +40,33 @@ RUN3CLEAN_L1 = ("timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_not
 RUN_F80 = RUN3B + "_from80k_seed2_d2z80k"
 RUN_L100F = RUN_L100 + "_from80k_seed2_d2z80k"
 RUN_L10F = RUN_L10 + "_from80k_seed2_d2z80k"
+RUN_SG = RUN3B.replace("_noteacher_", "_noteacher_sgtarget_")
 S64 = "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k"
 S64_REF = ("origin/feature/contrastive-forecasting-513-sigrege01:"
            f"reports/2026-12-01_timestral_backbone/results/{S64}/scores.csv")
 CONTEXTS = [("ts", "context 32,768"), ("ts_c8192", "context 8,192"), ("ts_c1024", "context 1,024")]
 METRICS = [("gm_mase", "GM-MASE"), ("gm_crps", "GM-CRPS")]
 BAND = {"gm_mase": 0.0186, "gm_crps": 0.0105}
-RUNS = ("S64", "rsphere_lambda100", "rsphere_lambda100_from80k", "run3b", "rsphere_from80k", "rsphere_lambda10",
-        "rsphere_lambda10_from80k", "run3sphere_lalign1", "rsphere_c144", "run3clean", "run3clean_lalign1")
+RUNS = ("S64", "rsphere_lambda100", "rsphere_lambda100_from80k", "run3b", "rsphere_from80k", "rsphere_sgtarget",
+        "rsphere_lambda10", "rsphere_lambda10_from80k", "run3sphere_lalign1", "rsphere_c144", "run3clean",
+        "run3clean_lalign1")
 HUE = {"S64": "#56b4e9", "rsphere_lambda100": "#e69f00", "rsphere_lambda100_from80k": "#e69f00", "run3b": "#d62728",
-       "rsphere_from80k": "#d62728",
+       "rsphere_from80k": "#d62728", "rsphere_sgtarget": "#d62728",
        "rsphere_lambda10": "#0072b2", "rsphere_lambda10_from80k": "#0072b2",
        "run3sphere_lalign1": "#ee7fac", "rsphere_c144": "#7b3294", "run3clean": "#bcbd22",
        "run3clean_lalign1": "#009e73"}
 LABEL = {"S64": "[S64] (EMA teacher)", "rsphere_lambda100": "RSphere λ=1/100", "run3b": "RSphere λ=1/41",
          "rsphere_lambda100_from80k": "RSphere λ=1/100, new D2Z from 80k",
          "rsphere_from80k": "RSphere λ=1/41, new D2Z from 80k", "rsphere_lambda10": "RSphere λ=1/10",
+         "rsphere_sgtarget": "RSphere λ=1/41, detached target",
          "rsphere_lambda10_from80k": "RSphere λ=1/10, new D2Z from 80k", "run3sphere_lalign1": "RSphere λ=1/2",
          "rsphere_c144": "RSphere λ=1/41, c=1.44", "run3clean": "Clean λ=1/41", "run3clean_lalign1": "Clean λ=1/2"}
 DASHED = {"rsphere_from80k", "rsphere_lambda100_from80k", "rsphere_lambda10_from80k"}
+DOTTED, MARKER = {"rsphere_sgtarget"}, {"rsphere_sgtarget": "s"}
+
+
+def line_of(run):
+    return ":" if run in DOTTED else "--" if run in DASHED else "-"
 INK, GRID = "#191919", "#e6e6e6"
 
 
@@ -75,7 +85,7 @@ def main():
     runs = {name: pd.read_csv(HERE.parent / "results" / d / "scores.csv")
             for name, d in [("run3b", RUN3B), ("rsphere_c144", RUN_C144), ("rsphere_lambda10", RUN_L10),
                             ("rsphere_lambda100", RUN_L100), ("run3clean", RUN3CLEAN), ("run3sphere_lalign1", RUN3B_L1),
-                            ("run3clean_lalign1", RUN3CLEAN_L1)]}
+                            ("run3clean_lalign1", RUN3CLEAN_L1), ("rsphere_sgtarget", RUN_SG)]}
     csv = subprocess.run(["git", "show", S64_REF], capture_output=True, check=True).stdout
     runs["S64"] = pd.read_csv(io.BytesIO(csv))
     f80 = pd.read_csv(HERE.parent / "results" / RUN_F80 / "scores.csv")
@@ -94,7 +104,8 @@ def main():
                             alpha=0.2, lw=0, label="noise threshold")
             for name in RUNS:
                 d = runs[name][runs[name].decode == decode].sort_values("stop_k")
-                ax.plot(d.stop_k, d[metric], color=HUE[name], lw=2, marker="o", ms=4, ls="--" if name in DASHED else "-",
+                ax.plot(d.stop_k, d[metric], color=HUE[name], lw=2, marker=MARKER.get(name, "o"),
+                        ms=8 if name in MARKER else 4, zorder=3 if name in MARKER else 2, ls=line_of(name),
                         label=LABEL[name])
             c = control[control.decode == decode]
             ax.plot(c.stop_k, c[metric], ls="none", marker="D", ms=8, mfc="none", mec=HUE["run3b"], mew=1.5,

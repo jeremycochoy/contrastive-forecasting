@@ -1,0 +1,33 @@
+# content_of_f.py, part 00: S64:20=../cf-513/elisa_train/timestral_w32768_d64h4_l3_align...
+S64 20 content_of_f 0.7395
+run3b 40 content_of_f -0.0724
+rsphere_lambda10 40 content_of_f 0.0068
+rsphere_c144 40 content_of_f -0.0548
+run3clean_lalign1 40 content_of_f -0.0064
+run3sphere_lalign1 80 content_of_f -0.0185
+rsphere_from80k 80 content_of_f 0.1283
+rsphere_sgtarget 40 content_of_f -0.0396
+# content_of_f.py, part 01: S64:40=s64_ref/timestral_w32768_d64h4_l3_align_cov_rep0_sphe...
+S64 40 content_of_f 0.7659
+rsphere_lambda100 20 content_of_f -0.0301
+run3sphere_lalign1 20 content_of_f -0.0254
+run3clean 20 content_of_f -0.0051
+run3b 80 content_of_f 0.2660
+rsphere_c144 80 content_of_f -0.0237
+rsphere_lambda100_from80k 80 content_of_f 0.3139
+# content_of_f.py, part 02: S64:80=s64_ref/timestral_w32768_d64h4_l3_align_cov_rep0_sphe...
+S64 80 content_of_f 0.7408
+rsphere_lambda100 40 content_of_f 0.1060
+run3sphere_lalign1 40 content_of_f -0.0184
+run3clean 40 content_of_f -0.0222
+rsphere_lambda100 80 content_of_f 0.0823
+run3clean 80 content_of_f -0.0222
+rsphere_lambda10_from80k 80 content_of_f 0.0675
+# content_of_f.py, part 03: run3b:20=timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16...
+run3b 20 content_of_f -0.0178
+rsphere_lambda10 20 content_of_f -0.0088
+rsphere_c144 20 content_of_f 0.0178
+run3clean_lalign1 20 content_of_f -0.0045
+rsphere_lambda10 80 content_of_f 0.0780
+run3clean_lalign1 80 content_of_f -0.0051
+rsphere_sgtarget 20 content_of_f 0.0182
