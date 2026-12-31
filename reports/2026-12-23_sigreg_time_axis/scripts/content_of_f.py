@@ -1,5 +1,5 @@
 """cf#528: the content of the forecast f, the early check of a run, on the 64 windows of latent_position.py
-(windows.npz of its work folder). For each save, on the CPU, in float32:
+(windows.npz of its work folder). For each save, on the CPU (the backbone in float32, the ridge fit in float64):
 - content_of_f: a ridge fit from the forecast f of each patch (made from the patches before it) to the 16 values of that
   patch (the normalised input), with 4 folds by dataset: the R² over the 4 test folds, and the R² of each fold.
 - content_of_x4: the same fit from the 4 patches before the patch (the baseline).
