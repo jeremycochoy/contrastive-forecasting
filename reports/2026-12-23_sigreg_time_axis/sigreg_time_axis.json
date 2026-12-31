@@ -5,9 +5,9 @@
   "pr": "contrastive-forecasting#529, contrastive-forecasting#532, contrastive-forecasting#533"
  },
  "about": {
-  "scope": "The experiment has 11 training runs (7 runs from scratch, 1 more run from scratch with the target of L_align detached, and 3 runs from an 80k save), the control head, and the content of f on 29 saves (definitions). The 7 runs from scratch use the setup of [S64] and remove the EMA teacher. Each run applies SIGReg to h along the time axis (T) and along the batch axis (B), and to the forecast residual r. L_align compares the forecast with the student latent h, with no stop-gradient. RSphere computes r on the sphere of the forecaster: r = sphere(h(t+1)) - f(t). Clean computes r = h(t+1) - f(t) with h and f before the sphere, and also applies SIGReg to f before the sphere along T and B. RSphere runs at λ=1/100, λ=1/41, λ=1/10 and λ=1/2, and Clean runs at λ=1/41 and λ=1/2. The loss is λ x (the SIGReg terms) + (1 - λ) x L_align (definitions). RSphere λ=1/100 sets λ with the flag --lambda of the code c2d3a0da, and the 6 others of the 7 set it with --align-weight (definitions). One more RSphere run at λ=1/41 increases the target residual variance c of r from 0.72 to 1.44 (RSphere λ=1/41, c=1.44). One more RSphere run at λ=1/41, from scratch, detaches the target of L_align with --align-stop-gradient true (RSphere λ=1/41, detached target). The plan of this run was 80,000 steps with seed 1 (the FLAGS of its run.env). The STOP rule ended it at step 44,860 (results/loss_parts_gaps.txt), and its only scored save is 40k (its scores.csv, definitions). The 3 runs from an 80k save (RSphere λ=1/100, RSphere λ=1/41 and RSphere λ=1/10, each named \"new D2Z from 80k\") start from all the weights of the 80k save of their own run. Each trains 80,000 more steps with a new AdamW, a new warmup and D2Z, and new windows (--seed 2). Their saves are at the training steps 81k to 160k (definitions). The runs at λ=1/41, λ=1/10 and λ=1/100 have 5 scored stops (10k, 20k, 40k, 60k, 80k), and the runs at λ=1/2 have 4 stops (10k, 20k, 40k, 80k). RSphere λ=1/41, detached target has 1 scored stop (40k). Each run from an 80k save has 5 scored saves, at the training steps 90k, 100k, 120k, 140k and 160k. A control head tests the head setup of RSphere λ=1/100 on the 80k save of RSphere λ=1/41 (protocol). RSphere λ=1/10, RSphere λ=1/100 and the 3 runs from an 80k save read the Hub stream with no local copy (protocol). RSphere λ=1/41 stopped at step 50,119, after its 50k save, and resumed from that save to 80k (limits). 3 contexts (32,768, 8,192, 1,024), 97 GIFT-Eval configurations.",
+  "scope": "The experiment has 12 training runs (7 runs from scratch, 2 more runs from scratch with the target of L_align detached, and 3 runs from an 80k save), the control head, and the content of f on 40 saves (definitions). The 7 runs from scratch use the setup of [S64] and remove the EMA teacher. Each run applies SIGReg to h along the time axis (T) and along the batch axis (B), and to the forecast residual r. L_align compares the forecast with the student latent h, with no stop-gradient. RSphere computes r on the sphere of the forecaster: r = sphere(h(t+1)) - f(t). Clean computes r = h(t+1) - f(t) with h and f before the sphere, and also applies SIGReg to f before the sphere along T and B. RSphere runs at λ=1/100, λ=1/41, λ=1/10 and λ=1/2, and Clean runs at λ=1/41 and λ=1/2. The loss is λ x (the SIGReg terms) + (1 - λ) x L_align (definitions). RSphere λ=1/100 sets λ with the flag --lambda of the code c2d3a0da, and the 6 others of the 7 set it with --align-weight (definitions). One more RSphere run at λ=1/41 increases the target residual variance c of r from 0.72 to 1.44 (RSphere λ=1/41, c=1.44). The 2 runs with the target detached (RSphere λ=1/41, detached target and RSphere λ=1/100, detached target) run the RSphere setup of their λ from scratch with --align-stop-gradient true, seed 1 and 80,000 steps. A content rule stopped the λ=1/41 run at step 44,860 and the λ=1/100 run at step 26,600 (definitions). The orchestrator withdrew the rules, and each run resumed to 80k: λ=1/41 from its 40k save and λ=1/100 from its 25k save (the _r2 saves, protocol). A resumed run reads new windows (limits). The 3 runs from an 80k save (RSphere λ=1/100, RSphere λ=1/41 and RSphere λ=1/10, each named \"new D2Z from 80k\") start from all the weights of the 80k save of their own run. Each trains 80,000 more steps with a new AdamW, a new warmup and D2Z, and new windows (--seed 2). Their saves are at the training steps 81k to 160k (definitions). The runs at λ=1/41, λ=1/10 and λ=1/100, and the 2 runs with the target detached, have 5 scored stops (10k, 20k, 40k, 60k, 80k), and the runs at λ=1/2 have 4 stops (10k, 20k, 40k, 80k). Each run from an 80k save has 5 scored saves, at the training steps 90k, 100k, 120k, 140k and 160k. A control head tests the head setup of RSphere λ=1/100 on the 80k save of RSphere λ=1/41 (protocol). RSphere λ=1/10, RSphere λ=1/100, the 2 runs with the target detached and the 3 runs from an 80k save read the Hub stream with no local copy (protocol). RSphere λ=1/41 stopped at step 50,119, after its 50k save, and resumed from that save to 80k (limits). 3 contexts (32,768, 8,192, 1,024), 97 GIFT-Eval configurations.",
   "summary": [
-   "At each scored stop and context, the 7 runs from scratch have higher GM-MASE and GM-CRPS than [S64]. The GM-MASE of the 7 runs also stays above the seasonal naive (1.0) at each scored stop and context. The 3 runs from an 80k save have 5 scored saves each (the training steps 90k to 160k). At each save and context, their GM-MASE also stays above the seasonal naive and above the 80k GM-MASE of [S64].",
+   "At each scored stop and context, the 7 runs from scratch have higher GM-MASE and GM-CRPS than [S64]. The GM-MASE of the 7 runs also stays above the seasonal naive (1.0) at each scored stop and context. The 3 runs from an 80k save have 5 scored saves each (the training steps 90k to 160k). At each save and context, their GM-MASE also stays above the seasonal naive and above the 80k GM-MASE of [S64]. The 2 runs with the target detached also have higher GM-MASE and GM-CRPS than [S64] at each scored stop and context, and their GM-MASE stays above the seasonal naive.",
    "At each context, the scores of RSphere λ=1/41 improve at each stop after 20k, and they stay far from [S64] (GM-MASE 1.1518 against 0.8909 and GM-CRPS 0.8199 against 0.6024 at 80k, context 32,768). From 40k on, its GM-CRPS is below the seasonal naive at each context.",
    "RSphere λ=1/41, c=1.44 (the target c of r at 1.44 in place of 0.72): at context 32,768, its GM-MASE is 1.5708 to 1.6234 and its GM-CRPS 1.0723 to 1.1165 from 10k to 80k (1.5838 and 1.0982 at 80k, against 1.1518 and 0.8199 for RSphere λ=1/41). At 10k, its GM-MASE is below that of RSphere λ=1/41 at each context by more than the noise threshold (1.5805 against 1.6413 at context 32,768). At 20k, the gaps of both metrics are within the noise threshold. From 40k on, it is behind RSphere λ=1/41 at each context and metric.",
    "At each stop, RSphere λ=1/10 has higher GM-MASE and GM-CRPS than [S64] at each context. At each context, the GM-MASE and the GM-CRPS of λ=1/10 decrease at each stop from 20k to 80k (GM-MASE 1.6609 to 1.4665 at context 32,768). At 10k, its GM-MASE is lower than that of λ=1/41 by more than the noise threshold at the contexts 32,768 and 8,192 (1.6060 against 1.6413, 1.5374 against 1.5678). At 80k, the GM-MASE and the GM-CRPS of RSphere increase from λ=1/41 to λ=1/10 to λ=1/2 at each context. At 80k, λ=1/10 is between λ=1/41 and λ=1/2 on c, c before the sphere, the mean square of h and cos(h, f). The 3 mean cosines of h of λ=1/10 are also between those of λ=1/41 and λ=1/2. The mean square of f before the sphere of λ=1/10 is above that of λ=1/41 and above that of λ=1/2.",
@@ -28,8 +28,11 @@
    "The latents at λ=1/2: in RSphere λ=1/2 the scale of h is 1.04 at 1k and 0.94 to 1.01 from 5k on, and in Clean λ=1/2 it is 0.98 at 1k and 0.79 to 0.82 from 5k on. In RSphere λ=1/2, each of the 3 mean cosines of h is 0.11 to 0.13 at 5k and 0.06 or less from 20k on (lag 1 patch: 0.0569 at 20k). In Clean λ=1/2, each of the 3 cosines is near 0 from 5k on. In RSphere λ=1/2, cos(h, f) is 0.35 at 1k and 0.64 to 0.70 from 10k on, c on the sphere is 0.59 to 0.72 from 10k on (the target 0.72), and the scale of f before the sphere falls from 1.00 at 1k to 0.0025 at 80k. In Clean λ=1/2, cos(h, f) is 0.002 to 0.03 at each stop: the forecast has no direction in common with h. Its r before the sphere keeps a variance of 1.65 to 1.81 (the target 0.73), and the scale of f before the sphere is 0.92 to 1.00.",
    "The mean of L_align over the last 1,000 steps: 0.1550 (RSphere λ=1/100), 0.2558 (RSphere λ=1/41), 0.3612 (RSphere λ=1/41, c=1.44), 0.7427 (RSphere λ=1/2), 0.0025 (Clean λ=1/41), 1.9995 (Clean λ=1/2), 0.7093 ([S64]). The mean of the 1,000 steps before each stop of the table (5k, 10k, 20k, 40k and 80k): RSphere λ=1/2 1.31 at 5k, then 0.74 to 0.80 (RSphere λ=1/41: 0.26 to 0.39; RSphere λ=1/41, c=1.44: 0.35 to 0.38). Clean λ=1/2: 2.00 at each stop (Clean λ=1/41: 0.10 at 5k, 0.0025 at 80k).",
    "In the λ form of the loss, λ x (each SIGReg term) + (1 - λ) x L_align, the share of L_align over the last 1,000 steps is 30 % in RSphere λ=1/100, 26 % in RSphere λ=1/41, 20 % in RSphere λ=1/10, 4 % in RSphere λ=1/2, 33 % in RSphere λ=1/41, c=1.44, 0.4 % in Clean λ=1/41 and 7 % in Clean λ=1/2 (plots/loss_parts.png). At step 1, the share of L_align is 71 % in RSphere λ=1/100, 50 % in RSphere λ=1/41 and 35 % in Clean λ=1/41. The logged loss of the runs without --lambda is 1/λ times this form (protocol).",
-   "At 40k, its only scored stop, RSphere λ=1/41, detached target has higher GM-MASE and GM-CRPS than RSphere λ=1/41 at each context. The gaps are +0.076 to +0.140 GM-MASE and +0.046 to +0.113 GM-CRPS, each above the noise threshold of its metric (tables scores_gm_mase and scores_gm_crps). Its content of f is 0.018 at 20k and -0.040 at 40k. From 1k to 40k, the 3 mean cosines of h stay at 0.04 to 0.30, below those of RSphere λ=1/41 at 40k (0.73 to 0.74). The scale of h stays at 1.03 to 1.22 (RSphere λ=1/41: 3.03 at 20k and 11.92 at 40k). The squared norm of the mean of h is 0.03 to 0.10 of the mean squared norm of h (0.49 for RSphere λ=1/41 at 40k). c on the sphere is 0.55 to 1.07, with 0.5500 at 40k against the target 0.72 (RSphere λ=1/41 at 40k: 0.2078). cos(h, f) is 0.32 to 0.71 (table the_residual_on_the_sphere_and_the_scale_of_h, plots/latent_cosine.png). Over the steps 39,001 to 40,000, the run has higher l_align and sigreg_e and lower sigreg_t, sigreg_batch and sigreg_residual than RSphere λ=1/41 (table loss_terms_at_the_40k_stop_of_the_detached_target). The l_align means of the 1,000 steps before 5k, 10k, 20k and 40k are 0.9617, 0.9357, 0.9757 and 0.9717.",
-   "The content of f (definitions): [S64] has 0.740 at 20k, 0.766 at 40k and 0.741 at 80k. The 7 runs from scratch with no teacher have -0.072 to 0.106 at 40k, and their highest value is 0.266 (RSphere λ=1/41 at 80k). The 3 runs from an 80k save, at their last save: 0.128 (λ=1/41), 0.314 (λ=1/100) and 0.068 (λ=1/10). The 4-patch baseline is 0.451 on each save (table content_of_f)."
+   "RSphere λ=1/100, detached target is better than RSphere λ=1/100 at each scored stop, context and metric (tables scores_gm_mase and scores_gm_crps, plots/scores_detach.png). The gaps are 0.026 to 0.220 GM-MASE and 0.013 to 0.144 GM-CRPS, each above the noise threshold of its metric. At each context and metric, the gap is smallest at 80k (0.0649, 0.0737 and 0.0259 GM-MASE at the contexts 32,768, 8,192 and 1,024). At the contexts 32,768 and 8,192, its best stop is 60k (GM-MASE 1.2157 and 1.2093), level with RSphere λ=1/41 at 60k (1.2243 and 1.2060, within the noise threshold). At these 2 contexts, it is worse at 80k than at 60k (1.2540 and 1.2367). At context 1,024, its GM-MASE changes little from 40k on (1.3463, 1.3438, 1.3275).",
+   "RSphere λ=1/41, detached target is better than RSphere λ=1/41 at 10k, at each context and metric, by more than the noise threshold (GM-MASE 1.5176 against 1.6413 at context 32,768). At 20k, the gaps are -0.0158 to +0.0116 GM-MASE and -0.0042 to +0.0172 GM-CRPS. From 40k on, it is worse at each context and metric by more than the noise threshold (GM-MASE 1.3988 against 1.1518 at 80k, context 32,768). Its GM-MASE stays in 1.4746 to 1.6631 from 10k to 60k, and it falls between 60k and 80k at each context (1.6631 to 1.3988 at context 32,768).",
+   "At 80k, RSphere λ=1/41 stays the best of the runs with no teacher at each context and metric. RSphere λ=1/100, detached target is between RSphere λ=1/41 and RSphere λ=1/100 (GM-MASE 1.1518, 1.2540 and 1.3189 at context 32,768). [S64] stays far below all of them (0.8909).",
+   "In the 2 runs with the target detached, the scale of h stays in 0.95 to 1.22, and the mean cosine of 2 series at the same patch stays in 0.04 to 0.25, as in [S64] (0.97 and 0.0891 at 80k). RSphere λ=1/41 and RSphere λ=1/100 have a scale of h above 10 from 40k on (11.78 and 16.01 at 80k). Thus this shape of h does not give the scores of [S64]. At 80k, c on the sphere is 0.7566 (λ=1/41, detached target) and 0.5081 (λ=1/100, detached target) against 0.2266 and 0.1309 for the attached runs, and cos(h, f) is 0.6108 and 0.7432 against 0.8812 and 0.9324. Over the last 1,000 steps, each run with the target detached has higher l_align and sigreg_e, and lower sigreg_t, sigreg_batch and sigreg_residual, than the attached run of its λ (table loss_terms_mean_of_the_last_1000_steps).",
+   "The content of f (definitions): [S64] has 0.740 at 20k, 0.766 at 40k and 0.741 at 80k. The 7 runs from scratch with no teacher have -0.072 to 0.106 at 40k, and their highest value is 0.266 (RSphere λ=1/41 at 80k). RSphere λ=1/41, detached target has -0.040 at 40k and 0.120 at 80k. RSphere λ=1/100, detached target has 0.089 at 20k, 0.115 at 40k and 0.232 at 80k. The content of f rises late: in RSphere λ=1/41 and in the 2 resumed runs with the target detached, it is higher at 80k than at 40k. The 3 runs from an 80k save, at their last save: 0.128 (λ=1/41), 0.314 (λ=1/100) and 0.068 (λ=1/10). The 4-patch baseline is 0.451 on each save (table content_of_f)."
   ]
  },
  "terms": {
@@ -44,7 +47,8 @@
    "RSphere λ=1/2": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k: RSphere λ=1/41 with --align-weight 0.25 and a new run name (scripts/run3sphere_lalign1.env), code 33e5df3d, on cf-528h. Earlier name: 3Sphere@1",
    "Clean λ=1/41": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k: RSphere λ=1/41 with --residual-before-sphere true, --sigreg-f-t 1 --sigreg-f-batch 1 and c = 0.73 (scripts/run3clean.env of the commit 0ba21599), code 6ca9d28a, on cf-528g. Earlier names: 3Clean, run 3d",
    "Clean λ=1/2": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_lalign1_sigregh0_sigregt1_sigregbatch1_sigregresprespherec073_sigregf1_b64_fb64_d2z80k: Clean λ=1/41 with --align-weight 0.25 and a new run name (scripts/run3clean_lalign1.env), the code files of 6ca9d28a (the tree of 0ba21599), on cf-528h. Earlier name: 3Clean@1",
-   "RSphere λ=1/41, detached target": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sgtarget_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k: RSphere λ=1/41 with --align-stop-gradient true and a new run name (scripts/rsphere_sgtarget.env), from scratch, seed 1, code b4966d03, on cf-528-sgtarget. At step 1, its loss and each term equal those of RSphere λ=1/41 within a relative gap of 0.0010 % (the flag changes the gradient only). The rows of the 2 losses CSV files differ from step 2 on. The STOP rule ended it at step 44,860 (protocol): it has the 40k head and its 3 scores only. Earlier name: sgtarget",
+   "RSphere λ=1/41, detached target": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sgtarget_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k: RSphere λ=1/41 with --align-stop-gradient true and a new run name (scripts/rsphere_sgtarget.env), from scratch, seed 1, code b4966d03, on cf-528-sgtarget. At step 1, its loss and each term equal those of RSphere λ=1/41 within a relative gap of 0.0010 % (the flag changes the gradient only). The rows of the 2 losses CSV files differ from step 2 on. A content rule stopped it at step 44,860 (definitions, protocol). After the withdrawal of the rule, it resumed from its 40k save and its optimizer file to 80k on cf-528-sgt-l41r (the _r2 saves). Earlier name: sgtarget",
+   "RSphere λ=1/100, detached target": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sgtarget_lambda0p01_sigregh0_sigregt1_sigregbatch1_sigregressphere1_b64_fb64_d2z80k: RSphere λ=1/100 with --align-stop-gradient true and a new run name (scripts/rsphere_sgtarget_lambda100.env), from scratch, seed 1, code b4966d03, on cf-528-sgt-l100. At step 1, its loss and each term equal those of RSphere λ=1/100 within a relative gap of 0.0001 %. A content rule stopped it at step 26,600 (definitions, protocol). After the withdrawal of the rule, it resumed from its 25k save and its optimizer file to 80k on cf-528-sgt-l100r (the _r2 saves). Earlier name: sgtarget_lambda100",
    "S64": "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_emaramp_b64_fb64_d2z80k: the same model with the EMA teacher (ramp schedule) and SIGReg on e and on h only, code f2c21236. Scores: origin/feature/contrastive-forecasting-513-sigrege01:reports/2026-12-01_timestral_backbone/results/<run>/scores.csv (scripts/plot_scores.py)"
   },
   "definitions": [
@@ -58,10 +62,10 @@
    "--sigreg-f-t and --sigreg-f-batch (Clean, code 6ca9d28a): the SIGReg statistic of f before the sphere over the patches of one series (T) and over the batch at each patch (B), as the terms on h. L_align reads f on the sphere, and the residual reads f with no gradient: with no term on f, no loss reads the scale of f before the sphere. In the 3 trained models with the EMA teacher, this scale is 0.0010 to 0.0013 per coordinate, and in RSphere λ=1/41 it falls to 0.0019 at 80k (limits).",
    "Latent measures, on 64 real windows of 2,048 patches each: the mean cosines of h (scripts/latent_position.py); c, the scale of h (its mean square per coordinate, with its 2 parts: the mean vector and the variance) and cos(h, f) (scripts/residual_variance.py).",
    "The noise threshold of a metric is the largest absolute score gap between 2 seeds of one backbone training at the same stop (width 320, the stops 50k to 166k). The thresholds are 0.0186 GM-MASE and 0.0105 GM-CRPS (reports/2026-11-28_reconstruction_head/results/step4_noise.csv, the rows \"new head\", the columns metric and noise). The cf#513 report gives the same definition (reports/2026-12-01_timestral_backbone/details.json on origin/experiments, the key noise_thresholds).",
-   "The run IDs of the latent and residual CSV files in results/ (scores.csv gives the full run name): run3b (RSphere λ=1/41), run3sphere_lalign1 (RSphere λ=1/2), run3clean (Clean λ=1/41), run3clean_lalign1 (Clean λ=1/2), rsphere_c144 (RSphere λ=1/41, c=1.44), rsphere_lambda10 (RSphere λ=1/10), rsphere_lambda100 (RSphere λ=1/100), rsphere_from80k (RSphere λ=1/41, new D2Z from 80k), rsphere_lambda100_from80k (RSphere λ=1/100, new D2Z from 80k), rsphere_lambda10_from80k (RSphere λ=1/10, new D2Z from 80k), rsphere_sgtarget (RSphere λ=1/41, detached target). results/content_of_f.csv uses the same run IDs.",
+   "The run IDs of the latent and residual CSV files in results/ (scores.csv gives the full run name): run3b (RSphere λ=1/41), run3sphere_lalign1 (RSphere λ=1/2), run3clean (Clean λ=1/41), run3clean_lalign1 (Clean λ=1/2), rsphere_c144 (RSphere λ=1/41, c=1.44), rsphere_lambda10 (RSphere λ=1/10), rsphere_lambda100 (RSphere λ=1/100), rsphere_from80k (RSphere λ=1/41, new D2Z from 80k), rsphere_lambda100_from80k (RSphere λ=1/100, new D2Z from 80k), rsphere_lambda10_from80k (RSphere λ=1/10, new D2Z from 80k), rsphere_sgtarget (RSphere λ=1/41, detached target), rsphere_sgtarget_lambda100 (RSphere λ=1/100, detached target). results/content_of_f.csv uses the same run IDs.",
    "--align-stop-gradient true (the code b4966d03) stops the gradient of L_align into its target h_{t+1}, as the EMA teacher does (train.py, stops_target_gradient). The flag needs --teacher none, and the student has one forward pass. The flag does not change the forward pass or the loss value, and the default false keeps each run bit for bit (tests/test_teacher_none.py). The gradient of sigreg_residual still goes into sphere(h(t+1)), the target of the residual.",
    "The content of f is the test R² of a ridge fit that predicts the 16 values of each patch from its forecast f (scripts/content_of_f.py). On the CPU, the fit splits the 64 windows of latent_position.py into 4 folds, and each dataset stays in one fold. A value below 0 means that the fit has more total squared error than a constant prediction (ridge_r2 of scripts/content_of_f.py). For each test fold, this constant is the mean of the training targets of that fold. results/content_of_f.csv also gives the R² of each fold and 4 more measures. content_of_x4, the baseline, is the test R² of a ridge fit that predicts the values of a patch from the 4 patches before it. The fit scores each patch that has at least 4 patches before it. content_of_x4 is 0.451 on each save. content_of_h is the test R² of a ridge fit that predicts the values of a patch from sphere(h) of that patch. forecast_r2 is the share of the variance of sphere(h) around its mean that f explains. The swap change uses the patch t of another window in place of the patch t. It is the mean squared change of sphere(h_t), divided by 2 times the variance of sphere(h). The column swap is the mean over the patches 400 and 1,000, and the columns swap_400 and swap_1000 give each value.",
-   "The STOP rule: at the 40k save of RSphere λ=1/41, detached target, a content of f of 0.15 or less stops the run. The orchestrator set the rule before that save, from the 40k values of the other runs ([S64]: 0.766, the 7 runs from scratch with no teacher: -0.072 to 0.106, results/content_of_f.csv). PR #533, opened at 22:24 UTC on 2026-12-30, states the rule in its body, before the 40k save (00:22 UTC on 2026-12-31). The STOP line of scripts/runner13/RUNNER_NOTES.md (00:29 UTC) quotes the STOP message, with the value -0.040 and the limit 0.15.",
+   "The content rules: a content of f of 0.15 or less at a checked save stops a run with the target detached (PR #533, comment 8248372928). The rule stopped RSphere λ=1/41, detached target at step 44,860 (-0.040 at its 40k save) and RSphere λ=1/100, detached target at step 26,600 (0.089 at its 20k save; results/content_of_f.csv, protocol). Opus 5.6 high then withdrew the rules (comment 8250648822): the content of f can rise late. The data agrees: in RSphere λ=1/41 and in the 2 resumed runs, the content of f is higher at 80k than at 40k.",
    "--init-from (the code c2d3a0da): train.py loads all the model weights of the given file and starts at step 0, with a new AdamW, new rates and a new stream. The help of the flag says \"The AdamW, the rates, the stream (--seed) and the row counts are new\". The trainer prints \"starts at step 0 from the weights of\" the file. The run reads no optimizer file: the step counter, the AdamW moments and the stream position do not come from the save (the line \"no optimizer file\" in logs_elisa/args_check_from80k_box.txt of the new run).",
    "The step 80 + k: the training step of a run from an 80k save, in thousands, is 80 + its stop_k. Each of the 3 runs (RSphere λ=1/100, λ=1/41 and λ=1/10, new D2Z from 80k) starts from the 80k save of its own run (the entries init_from and seed in the args_check_*_box.txt of logs_elisa/ of its results folder). The text and the tables give their rows at the training steps. Each scores.csv starts at the stop_k 10. The score tables give this row at the training step 90. The 3 runs use --seed 2. The first 80k of each run used --seed 1."
   ]
@@ -99,10 +103,13 @@
   "The 2 runs from the 80k saves of λ=1/100 and λ=1/10 have one resblock head per save. Each head trains 15,000 steps with the recipe of [S64], the code c2d3a0da and the Hub stream. The scores use the code 33e5df3d and 97 configurations. The heads of RSphere λ=1/100 at 80k had the same setup. The heads of RSphere λ=1/10 at 80k used the code 33e5df3d with the CDN patch (a change of data.py only) and the same Hub stream. train_head.py is the same file in the 2 codes. The control head (above) gives score gaps of at most 0.0006 GM-MASE and 0.0024 GM-CRPS between the 2 setups on the 80k save of RSphere λ=1/41. Thus the report compares λ=1/100 and λ=1/10 from 80k with the 80k scores of their own runs. In plots/scores.png, the dashed line of each of these 2 runs starts at the original 80k head of its run. For λ=1/10, this head used the code 33e5df3d with the CDN patch. The report compares RSphere λ=1/41, new D2Z from 80k with the control head, and its dashed line starts at the control head (scripts/plot_scores.py).",
   "scripts/measure_lambda100_from80k.sh and scripts/measure_lambda10_from80k.sh measured the latents of the 2 runs from the 80k saves of λ=1/100 and λ=1/10 on the same 64 windows, on the CPU of elisa, with the model code 0ba21599. Each read the 7 saves of its run, at the training steps 81k to 160k (latent_position.csv and residual_variance.csv of each results folder). The logs logs_elisa/measure_lambda100_from80k.log and logs_elisa/measure_lambda10_from80k.log give the md5 of each save.",
   "RSphere λ=1/41, detached target ran the code b4966d03 on cf-528-sgtarget on 2026-12-30 (on demand, 1 x RTX 5090, 1.0452 USD/h, scripts/runner13/RUNNER_NOTES.md), with no local copy: the trainer and the head read the Hub stream. The run uses the FLAGS of run3b.env with 2 changes: --align-stop-gradient true and a new run name (scripts/rsphere_sgtarget.env). The 25 tests of tests/test_teacher_none.py of the code b4966d03 pass on the CPU of elisa (RUNNER_NOTES.md). The later commit 825d7bbb added a 26th test. The args check passes on elisa and on the box: 81 args are equal, only align_stop_gradient and run_name differ, and grad_clip is 0.0 (logs_elisa/args_check_sgtarget_box.txt of its results folder). At step 1, the loss and each term equal those of RSphere λ=1/41 within a relative gap of 0.0010 % (the rows step = 1 of the 2 losses CSV files). Over the steps 2 to 5, the relative gaps are 5e-7 to 1.6e-4 (the rows 2 to 5 of the 2 losses CSV files). The 30 stream hashes of the box equal those of cf-528j (the stream test of RUNNER_NOTES.md), and the GPU tests pass (RUNNER_NOTES.md). The trainer ran from 22:56:54 to 00:30:37 UTC (1.57 h) and stopped at step 44,860 (the STOP below, RUNNER_NOTES.md). The losses CSV has the steps 1 to 44,860 with no gap and no NaN.",
-  "At the 40k save, the content of f of RSphere λ=1/41, detached target was -0.040, below the STOP threshold of 0.15 (0.018 at the 20k save, results/content_of_f.csv). The orchestrator sent STOP after the 40k save (00:29 UTC, RUNNER_NOTES.md). stop13.sh of scripts/runner13 ended the trainer at step 44,860, with no save after 40k (scripts/runner13/RUNNER_NOTES.md). Only the 40k head ran, from 00:31:56 to 01:40:58 UTC (1.15 h), with the head setup of runner11 and runner12 (the code c2d3a0da, the Hub stream) and the score code 33e5df3d (RUNNER_NOTES.md). At the head step 15,000, the loss of the 40k head is 0.1864 for the detached target and 0.1831 for RSphere λ=1/41 (the last row of each *_40k_resblock_losses.csv.gz, in heads/ of each results folder). The 40k heads of RSphere λ=1/41 used the code 33e5df3d and a local copy of the data. The control head (above) gives score gaps of at most 0.0006 GM-MASE and 0.0024 GM-CRPS between the 2 setups on the 80k save. The cost: 3.26 USD for 3 h 7 min (RUNNER_NOTES.md). No box stopped, and no run resumed.",
-  "scripts/content_of_f.py measured the content of f on 29 saves, on the CPU of elisa. The backbone runs in float32, and the ridge fit runs in float64 (scripts/content_of_f.py). For [S64] and the 7 runs from scratch with no teacher, the script read the 20k, 40k and 80k saves (24 saves). It also read the last save of each of the 3 runs from an 80k save. The 2 other saves are the 20k and 40k saves of the detached target (results/content_of_f.csv, the 29 values in results/content_of_f.log).",
-  "scripts/measure_sgtarget.sh measured the latents of RSphere λ=1/41, detached target on the same 64 windows, on the CPU of elisa, with the model code 0ba21599, at the stops 1k, 5k, 10k, 20k and 40k (latent_position.csv and residual_variance.csv of its results folder; the md5 of each save in logs_elisa/measure_sgtarget.log).",
-  "Figures: scripts/plot_scores.py, scripts/plot_latents.py, scripts/plot_losses.py, scripts/plot_loss_parts.py. The curves of plot_losses.py are means over 200 steps. plot_loss_parts.py stacks the parts of the loss in the λ form, λ x each SIGReg term and (1 - λ) x L_align, in 80 bins. The bin edges come from 90 points of equal spacing on a log scale of the step, rounded to whole steps, with the duplicates removed. For the runs without --lambda, the logged loss is 1/λ times this form (41, 10 or 2 times), and the script multiplies it by λ. The script stops when the parts do not add up to the logged loss times λ (times 1 for λ=1/100). In each run, the relative gap between the sum of the weighted terms and the logged loss in the λ form is at most 1.7e-7. The 11 gap lines are in results/loss_parts_gaps.txt. The 3 runs from an 80k save are the dashed lines of the figures, each in the hue of its run at 80k (orange λ=1/100, red λ=1/41, blue λ=1/10), at the training steps 81k to 160k. RSphere λ=1/41, detached target is in the red of RSphere λ=1/41. In plots/loss_terms.png it is a dotted line with no markers. In plots/latent_cosine.png it is a dotted line with square markers. In plots/scores.png, 6 square markers show the scores of the detached target at its only scored stop (40k), one marker in each panel (2 metrics and 3 contexts). In plots/scores.png, the legend gives the dotted line of the seasonal naive (= 1.0). plots/loss_parts.png has 11 panels in 3 rows of 4. The top row has RSphere at λ=1/100, λ=1/41, λ=1/10 and λ=1/2. The second row has the 3 runs from 80k, each under its run at 80k, and Clean λ=1/2 under RSphere λ=1/2. The bottom row has the other runs at λ=1/41: c=1.44, Clean and the detached target."
+  "At the 40k save, the content of f of RSphere λ=1/41, detached target was -0.040, below the STOP threshold of 0.15 (0.018 at the 20k save, results/content_of_f.csv). The orchestrator sent STOP after the 40k save (00:29 UTC, RUNNER_NOTES.md). stop13.sh of scripts/runner13 ended the trainer at step 44,860, with no save after 40k (scripts/runner13/RUNNER_NOTES.md). On cf-528-sgtarget, only the 40k head ran, from 00:31:56 to 01:40:58 UTC (1.15 h), with the head setup of runner11 and runner12 (the code c2d3a0da, the Hub stream) and the score code 33e5df3d (RUNNER_NOTES.md). At the head step 15,000, the loss of the 40k head is 0.1864 for the detached target and 0.1831 for RSphere λ=1/41 (the last row of each *_40k_resblock_losses.csv.gz, in heads/ of each results folder). The 40k heads of RSphere λ=1/41 used the code 33e5df3d and a local copy of the data. The control head (above) gives score gaps of at most 0.0006 GM-MASE and 0.0024 GM-CRPS between the 2 setups on the 80k save. The cost of cf-528-sgtarget: 3.26 USD for 3 h 7 min (RUNNER_NOTES.md). No box stopped.",
+  "After the withdrawal of the content rules (definitions), RSphere λ=1/41, detached target resumed from its 40k save and its optimizer file to 80k on cf-528-sgt-l41r (on demand, 1 x RTX 5090, 1.0719 USD/h, code b4966d03, scripts/runner14c/RUNNER_NOTES.md). The _r2 losses CSV has the steps 40,001 to 80,000 with no gap and no NaN. A resumed run reads new windows: at the row counts of step 40,001, l_align is 0.6046 against 0.6635 in the first CSV. The r2_60k head ran on this box, and the 10k, 20k and r2_80k heads ran on cf-528-sgt-l41h (0.9519 USD/h, scripts/runner14b/RUNNER_NOTES.md). Each head is one resblock head of 15,000 steps with the recipe of [S64] (the code c2d3a0da, the Hub stream), and each score uses the code 33e5df3d and 97 configurations. At the head step 15,000, the losses are 0.2009 (10k), 0.2046 (20k), 0.1864 (40k), 0.2040 (r2_60k) and 0.1677 (r2_80k). The costs: 3.52 USD for cf-528-sgt-l41r (3 h 17 min) and 4.17 USD for cf-528-sgt-l41h (4 h 22 min). No box stopped.",
+  "RSphere λ=1/100, detached target ran the code b4966d03 on cf-528-sgt-l100 on 2026-12-31 (on demand, 1 x RTX 5090, 0.9252 USD/h, scripts/runner14/RUNNER_NOTES.md), with no local copy: the trainer read the Hub stream. The run uses the FLAGS of rsphere_lambda100.env with 2 changes: --align-stop-gradient true and a new run name (scripts/rsphere_sgtarget_lambda100.env). The args check passes on elisa and on the box: 81 args are equal, only align_stop_gradient and run_name differ, and grad_clip is 0.0 (logs_elisa/args_check_sgtarget_lambda100_box.txt of its results folder). At step 1, the loss and each term equal those of RSphere λ=1/100 within a relative gap of 0.0001 % (logs_elisa/start_checks_sgtarget_lambda100.txt). The 30 stream hashes of the box equal those of cf-528j, and the GPU tests pass. The content rule ended the trainer at step 26,600, after the 20k check (content of f 0.089): no save after 25k, and no head on this box. The cost: 1.14 USD for 1 h 14 min.",
+  "After the withdrawal of the rules, RSphere λ=1/100, detached target resumed from its 25k save and its optimizer file to 80k on cf-528-sgt-l100r (on demand, 1 x RTX 5090, 0.9385 USD/h, code b4966d03, scripts/runner14/RUNNER_NOTES.md). The _r2 losses CSV has the steps 25,001 to 80,000 with no gap and no NaN. A resumed run reads new windows: at the row counts of step 25,001, l_align is 0.5814 against 0.6907 in the first CSV. The 5 heads (10k, 20k, r2_40k, r2_60k and r2_80k) and the 15 scores ran on this box, with the head and score setup above. At the head step 15,000, the losses are 0.1668 (10k), 0.1641 (20k), 0.1632 (r2_40k), 0.1582 (r2_60k) and 0.1644 (r2_80k). The cost: 8.34 USD for 8 h 52 min. No box stopped.",
+  "scripts/content_of_f.py measured the content of f on 40 saves, on the CPU of elisa. The backbone runs in float32, and the ridge fit runs in float64 (scripts/content_of_f.py). For [S64] and the 7 runs from scratch with no teacher, the script read the 20k, 40k and 80k saves, and also the 10k saves of [S64] and RSphere λ=1/100 (26 saves). It read the last save of each of the 3 runs from an 80k save (3 saves). For RSphere λ=1/41, detached target, it read the saves 10k, 20k and 40k and the _r2 saves 60k and 80k. For RSphere λ=1/100, detached target, it read the saves 10k, 20k and 25k and the _r2 saves 40k, 60k and 80k (11 saves; results/content_of_f.csv, the 40 values in results/content_of_f.log).",
+  "scripts/measure_sgtarget.sh and scripts/measure_sgtarget_lambda100.sh measured the latents of the 2 runs with the target detached on the same 64 windows, on the CPU of elisa, with the model code 0ba21599. RSphere λ=1/41, detached target: the stops 1k, 5k, 10k, 20k and 40k, and the _r2 saves 60k and 80k. RSphere λ=1/100, detached target: the stops 1k, 5k, 10k, 20k and 25k, and the _r2 saves 40k, 60k and 80k (latent_position.csv and residual_variance.csv of each results folder; the md5 of each save in the measure_*.log files of logs_elisa/ of each results folder).",
+  "Figures: scripts/plot_scores.py, scripts/plot_latents.py, scripts/plot_losses.py, scripts/plot_loss_parts.py. The curves of plot_losses.py are means over 200 steps. plot_loss_parts.py stacks the parts of the loss in the λ form, λ x each SIGReg term and (1 - λ) x L_align, in 80 bins. The bin edges come from 90 points of equal spacing on a log scale of the step, rounded to whole steps, with the duplicates removed. For the runs without --lambda, the logged loss is 1/λ times this form (41, 10 or 2 times), and the script multiplies it by λ. The script stops when the parts do not add up to the logged loss times λ (times 1 for the 2 runs with --lambda). In each of the 12 runs, the relative gap between the sum of the weighted terms and the logged loss in the λ form is at most 2.1e-7. The 12 gap lines are in results/loss_parts_gaps.txt. The 3 runs from an 80k save are the dashed lines of the figures, each in the hue of its run at 80k (orange λ=1/100, red λ=1/41, blue λ=1/10), at the training steps 81k to 160k. The 2 runs with the target detached are dotted lines, each in the hue of its λ, with square markers in plots/scores.png, plots/scores_detach.png and plots/latent_cosine.png and no markers in plots/loss_terms.png. plots/scores_detach.png (plot_scores.py --detach) shows only [S64] and the runs at λ=1/41 and λ=1/100 with and without the target detached. In plots/scores.png and plots/scores_detach.png, the legend gives the dotted line of the seasonal naive (= 1.0). plots/loss_parts.png has 12 panels in 3 rows of 4. The top row has RSphere at λ=1/100, λ=1/41, λ=1/10 and λ=1/2. The second row has the 3 runs from 80k, each under its run at 80k, and Clean λ=1/2 under RSphere λ=1/2. The bottom row has RSphere λ=1/41, c=1.44, Clean λ=1/41 and the 2 runs with the target detached."
  ],
  "limits": [
   "One seed for each run: do not rank 2 runs with a small gap, for example RSphere λ=1/2 against RSphere λ=1/41 at 10k and context 32,768 (1.6534 against 1.6413). The gaps of Clean λ=1/2 and Clean λ=1/41 are 0.0001 to 0.0351 GM-MASE at context 32,768. The gap at 10k (0.0351) is above the noise threshold, and the gaps at the other stops are within it. At 40k, the GM-CRPS of the 2 Clean runs differ by 0.0834, 0.0803 and 0.0756 at the 3 contexts, above the noise threshold. The gaps of RSphere λ=1/41, c=1.44 and RSphere λ=1/41 are 0.09 to 0.43 GM-MASE from 40k on, more than 4 times the noise threshold.",
@@ -113,7 +120,7 @@
   "RSphere λ=1/100 has one seed. Runner9 trained and scored the heads of its first 4 stops one day after its 80k stop (protocol). Its logged loss is the λ form, and the logged loss of the runs without --lambda is 1/λ times the λ form. In AdamW, a constant factor of the loss changes the step only through the epsilon 1e-8. At step 1 against RSphere λ=1/10, sigreg_e, sigreg_t and sigreg_batch are equal bit for bit, and l_align and sigreg_residual differ by at most 1.38e-6 of their value. The cause of this gap is not known.",
   "Each run from an 80k save changes more than the step count. It uses a new AdamW, a new warmup and D2Z, and new windows with --seed 2 (the FLAGS in results/<run>/run.env, the line \"starts at step 0 from the weights of\" in the start_checks file of logs_elisa/, and the args_check_*_box.txt of its results folder). Thus each score gap to the 80k start gives the joint effect of more steps, the new AdamW, the new rates and the new windows. Each of the 3 runs has one seed.",
   "The control tests the head setup on one save only, the 80k save of RSphere λ=1/41.",
-  "RSphere λ=1/41, detached target has one seed and stopped at step 44,860. Its comparison with RSphere λ=1/41 holds at 40k only. The STOP rule would also stop RSphere λ=1/41 at 40k (content of f -0.072), and its content of f rises to 0.266 at 80k (results/content_of_f.csv). The run keeps the residual term: the gradient of sigreg_residual still goes into sphere(h(t+1)), the target of the residual. Only the target of L_align is detached.",
+  "Each run with the target detached has one seed and a resume (λ=1/41 from its 40k save, λ=1/100 from its 25k save), and a resumed run reads new windows. RSphere λ=1/100 has no resume. Thus the 80k gap of its detached run (-0.065 GM-MASE and -0.030 GM-CRPS at context 32,768) also contains the effect of the resume, and the 10k and 20k gaps come before the resume. RSphere λ=1/41, detached target does not improve steadily (GM-MASE 1.5789 at 40k, 1.6631 at 60k and 1.3988 at 80k, context 32,768): with one seed, do not rank this run on its 80k scores alone. The 2 runs keep the residual term: the gradient of sigreg_residual still goes into sphere(h(t+1)), the target of the residual. Only the target of L_align is detached.",
   "The content of f is a linear probe (a ridge fit) on the 64 windows of latent_position.py (definitions)."
  ],
  "tables": {
@@ -132,7 +139,8 @@
     "RSphere λ=1/41, new D2Z from 80k",
     "RSphere λ=1/100, new D2Z from 80k",
     "RSphere λ=1/10, new D2Z from 80k",
-    "RSphere λ=1/41, detached target"
+    "RSphere λ=1/41, detached target",
+    "RSphere λ=1/100, detached target"
    ],
    "rows": [
     [
@@ -149,7 +157,8 @@
      null,
      null,
      null,
-     null
+     1.5176,
+     1.3467
     ],
     [
      10,
@@ -165,7 +174,8 @@
      null,
      null,
      null,
-     null
+     1.4903,
+     1.3279
     ],
     [
      10,
@@ -181,7 +191,8 @@
      null,
      null,
      null,
-     null
+     1.4746,
+     1.3726
     ],
     [
      20,
@@ -197,7 +208,8 @@
      null,
      null,
      null,
-     null
+     1.6211,
+     1.3939
     ],
     [
      20,
@@ -213,7 +225,8 @@
      null,
      null,
      null,
-     null
+     1.5728,
+     1.3835
     ],
     [
      20,
@@ -229,7 +242,8 @@
      null,
      null,
      null,
-     null
+     1.5312,
+     1.4265
     ],
     [
      40,
@@ -245,7 +259,8 @@
      null,
      null,
      null,
-     1.5789
+     1.5789,
+     1.2927
     ],
     [
      40,
@@ -261,7 +276,8 @@
      null,
      null,
      null,
-     1.5302
+     1.5302,
+     1.2668
     ],
     [
      40,
@@ -277,7 +293,8 @@
      null,
      null,
      null,
-     1.476
+     1.476,
+     1.3463
     ],
     [
      60,
@@ -293,7 +310,8 @@
      null,
      null,
      null,
-     null
+     1.6631,
+     1.2157
     ],
     [
      60,
@@ -309,7 +327,8 @@
      null,
      null,
      null,
-     null
+     1.5942,
+     1.2093
     ],
     [
      60,
@@ -325,7 +344,8 @@
      null,
      null,
      null,
-     null
+     1.5307,
+     1.3438
     ],
     [
      80,
@@ -341,7 +361,8 @@
      null,
      null,
      null,
-     null
+     1.3988,
+     1.254
     ],
     [
      80,
@@ -357,7 +378,8 @@
      null,
      null,
      null,
-     null
+     1.3569,
+     1.2367
     ],
     [
      80,
@@ -373,7 +395,8 @@
      null,
      null,
      null,
-     null
+     1.411,
+     1.3275
     ],
     [
      90,
@@ -389,6 +412,7 @@
      1.2308,
      1.3361,
      1.4744,
+     null,
      null
     ],
     [
@@ -405,6 +429,7 @@
      1.2047,
      1.3266,
      1.4408,
+     null,
      null
     ],
     [
@@ -421,6 +446,7 @@
      1.2958,
      1.3447,
      1.4466,
+     null,
      null
     ],
     [
@@ -437,6 +463,7 @@
      1.1724,
      1.3388,
      1.4988,
+     null,
      null
     ],
     [
@@ -453,6 +480,7 @@
      1.152,
      1.3279,
      1.4714,
+     null,
      null
     ],
     [
@@ -469,6 +497,7 @@
      1.2394,
      1.3625,
      1.4669,
+     null,
      null
     ],
     [
@@ -485,6 +514,7 @@
      1.2766,
      1.3791,
      1.5235,
+     null,
      null
     ],
     [
@@ -501,6 +531,7 @@
      1.2402,
      1.3554,
      1.497,
+     null,
      null
     ],
     [
@@ -517,6 +548,7 @@
      1.3647,
      1.3938,
      1.4726,
+     null,
      null
     ],
     [
@@ -533,6 +565,7 @@
      1.3161,
      1.3353,
      1.4996,
+     null,
      null
     ],
     [
@@ -549,6 +582,7 @@
      1.2987,
      1.2984,
      1.4553,
+     null,
      null
     ],
     [
@@ -565,6 +599,7 @@
      1.4921,
      1.3468,
      1.4403,
+     null,
      null
     ],
     [
@@ -581,6 +616,7 @@
      1.309,
      1.3653,
      1.4697,
+     null,
      null
     ],
     [
@@ -597,6 +633,7 @@
      1.2937,
      1.3461,
      1.4415,
+     null,
      null
     ],
     [
@@ -613,10 +650,11 @@
      1.4892,
      1.428,
      1.425,
+     null,
      null
     ]
    ],
-   "source": "results/<run>/scores.csv and the scores.csv of [S64] at origin/feature/contrastive-forecasting-513-sigrege01:reports/2026-12-01_timestral_backbone/results/<run>/scores.csv (scripts/plot_scores.py). The runs at λ=1/2 have no 60k stop. For RSphere λ=1/10, its scores.csv gives the rows of 10k, 20k, 40k, 60k and 80k. The scores.csv of RSphere λ=1/100 gives its 5 stops (the 80k head on cf-528n, the 4 other heads of runner9). The rows at the stop_k 90 to 160 give the scores of the 3 runs from an 80k save at the training steps 90k to 160k, each from the scores.csv of its results folder. The table adds 80 to the stop_k of each scores.csv (the file values 10 to 80, definitions). For RSphere λ=1/41, detached target, the table uses only its 40k scores, from the scores.csv of its results folder (the STOP, protocol)."
+   "source": "results/<run>/scores.csv and the scores.csv of [S64] at origin/feature/contrastive-forecasting-513-sigrege01:reports/2026-12-01_timestral_backbone/results/<run>/scores.csv (scripts/plot_scores.py). The runs at λ=1/2 have no 60k stop. For RSphere λ=1/10, its scores.csv gives the rows of 10k, 20k, 40k, 60k and 80k. The scores.csv of RSphere λ=1/100 gives its 5 stops (the 80k head on cf-528n, the 4 other heads of runner9). The rows at the stop_k 90 to 160 give the scores of the 3 runs from an 80k save at the training steps 90k to 160k, each from the scores.csv of its results folder. The table adds 80 to the stop_k of each scores.csv (the file values 10 to 80, definitions). The 2 runs with the target detached have 5 scored stops each, from the scores.csv of their results folders. For RSphere λ=1/41, detached target, the 60k and 80k scores come from its _r2 saves. For RSphere λ=1/100, detached target, the 40k, 60k and 80k scores come from its _r2 saves (protocol)."
   },
   "scores_gm_crps": {
    "columns": [
@@ -633,7 +671,8 @@
     "RSphere λ=1/41, new D2Z from 80k",
     "RSphere λ=1/100, new D2Z from 80k",
     "RSphere λ=1/10, new D2Z from 80k",
-    "RSphere λ=1/41, detached target"
+    "RSphere λ=1/41, detached target",
+    "RSphere λ=1/100, detached target"
    ],
    "rows": [
     [
@@ -650,7 +689,8 @@
      null,
      null,
      null,
-     null
+     1.0649,
+     0.9411
     ],
     [
      10,
@@ -666,7 +706,8 @@
      null,
      null,
      null,
-     null
+     1.0378,
+     0.9295
     ],
     [
      10,
@@ -682,7 +723,8 @@
      null,
      null,
      null,
-     null
+     1.008,
+     0.9413
     ],
     [
      20,
@@ -698,7 +740,8 @@
      null,
      null,
      null,
-     null
+     1.1216,
+     0.9686
     ],
     [
      20,
@@ -714,7 +757,8 @@
      null,
      null,
      null,
-     null
+     1.089,
+     0.959
     ],
     [
      20,
@@ -730,7 +774,8 @@
      null,
      null,
      null,
-     null
+     1.0404,
+     0.9783
     ],
     [
      40,
@@ -746,7 +791,8 @@
      null,
      null,
      null,
-     1.0927
+     1.0927,
+     0.8854
     ],
     [
      40,
@@ -762,7 +808,8 @@
      null,
      null,
      null,
-     1.0574
+     1.0574,
+     0.8717
     ],
     [
      40,
@@ -778,7 +825,8 @@
      null,
      null,
      null,
-     0.995
+     0.995,
+     0.9125
     ],
     [
      60,
@@ -794,7 +842,8 @@
      null,
      null,
      null,
-     null
+     1.1257,
+     0.8523
     ],
     [
      60,
@@ -810,7 +859,8 @@
      null,
      null,
      null,
-     null
+     1.0812,
+     0.841
     ],
     [
      60,
@@ -826,7 +876,8 @@
      null,
      null,
      null,
-     null
+     1.0303,
+     0.9193
     ],
     [
      80,
@@ -842,7 +893,8 @@
      null,
      null,
      null,
-     null
+     0.9538,
+     0.8839
     ],
     [
      80,
@@ -858,7 +910,8 @@
      null,
      null,
      null,
-     null
+     0.9329,
+     0.8749
     ],
     [
      80,
@@ -874,7 +927,8 @@
      null,
      null,
      null,
-     null
+     0.9686,
+     0.909
     ],
     [
      90,
@@ -890,6 +944,7 @@
      0.8738,
      0.9322,
      1.0182,
+     null,
      null
     ],
     [
@@ -906,6 +961,7 @@
      0.8575,
      0.9189,
      0.9939,
+     null,
      null
     ],
     [
@@ -922,6 +978,7 @@
      0.8754,
      0.922,
      0.9852,
+     null,
      null
     ],
     [
@@ -938,6 +995,7 @@
      0.8314,
      0.9312,
      1.0306,
+     null,
      null
     ],
     [
@@ -954,6 +1012,7 @@
      0.8196,
      0.9189,
      1.01,
+     null,
      null
     ],
     [
@@ -970,6 +1029,7 @@
      0.846,
      0.9298,
      1.0018,
+     null,
      null
     ],
     [
@@ -986,6 +1046,7 @@
      0.8987,
      0.9675,
      1.0438,
+     null,
      null
     ],
     [
@@ -1002,6 +1063,7 @@
      0.8727,
      0.9452,
      1.0237,
+     null,
      null
     ],
     [
@@ -1018,6 +1080,7 @@
      0.9276,
      0.963,
      0.993,
+     null,
      null
     ],
     [
@@ -1034,6 +1097,7 @@
      0.9253,
      0.9253,
      1.0227,
+     null,
      null
     ],
     [
@@ -1050,6 +1114,7 @@
      0.907,
      0.8994,
      0.9988,
+     null,
      null
     ],
     [
@@ -1066,6 +1131,7 @@
      1.0217,
      0.9316,
      0.9809,
+     null,
      null
     ],
     [
@@ -1082,6 +1148,7 @@
      0.9357,
      0.9415,
      1.0048,
+     null,
      null
     ],
     [
@@ -1098,6 +1165,7 @@
      0.919,
      0.9294,
      0.9882,
+     null,
      null
     ],
     [
@@ -1114,10 +1182,11 @@
      1.0219,
      0.9767,
      0.9781,
+     null,
      null
     ]
    ],
-   "source": "results/<run>/scores.csv and the scores.csv of [S64] at origin/feature/contrastive-forecasting-513-sigrege01:reports/2026-12-01_timestral_backbone/results/<run>/scores.csv (scripts/plot_scores.py). The runs at λ=1/2 have no 60k stop. For RSphere λ=1/10, its scores.csv gives the rows of 10k, 20k, 40k, 60k and 80k. The scores.csv of RSphere λ=1/100 gives its 5 stops (the 80k head on cf-528n, the 4 other heads of runner9). The rows at the stop_k 90 to 160 give the scores of the 3 runs from an 80k save at the training steps 90k to 160k, each from the scores.csv of its results folder. The table adds 80 to the stop_k of each scores.csv (the file values 10 to 80, definitions). For RSphere λ=1/41, detached target, the table uses only its 40k scores, from the scores.csv of its results folder (the STOP, protocol)."
+   "source": "results/<run>/scores.csv and the scores.csv of [S64] at origin/feature/contrastive-forecasting-513-sigrege01:reports/2026-12-01_timestral_backbone/results/<run>/scores.csv (scripts/plot_scores.py). The runs at λ=1/2 have no 60k stop. For RSphere λ=1/10, its scores.csv gives the rows of 10k, 20k, 40k, 60k and 80k. The scores.csv of RSphere λ=1/100 gives its 5 stops (the 80k head on cf-528n, the 4 other heads of runner9). The rows at the stop_k 90 to 160 give the scores of the 3 runs from an 80k save at the training steps 90k to 160k, each from the scores.csv of its results folder. The table adds 80 to the stop_k of each scores.csv (the file values 10 to 80, definitions). The 2 runs with the target detached have 5 scored stops each, from the scores.csv of their results folders. For RSphere λ=1/41, detached target, the 60k and 80k scores come from its _r2 saves. For RSphere λ=1/100, detached target, the 40k, 60k and 80k scores come from its _r2 saves (protocol)."
   },
   "the_control_head_on_the_80k_save_of_rsphere_lambda_1_41": {
    "columns": [
@@ -1181,21 +1250,96 @@
     "gm_crps_minus_control"
    ],
    "rows": [
-    [90, 32768, 0.079, 0.0542],
-    [90, 8192, 0.0628, 0.0509],
-    [90, 1024, 0.0447, 0.0208],
-    [100, 32768, 0.0206, 0.0118],
-    [100, 8192, 0.0101, 0.013],
-    [100, 1024, -0.0117, -0.0086],
-    [120, 32768, 0.1248, 0.0791],
-    [120, 8192, 0.0983, 0.0661],
-    [120, 1024, 0.1136, 0.073],
-    [140, 32768, 0.1643, 0.1057],
-    [140, 8192, 0.1568, 0.1004],
-    [140, 1024, 0.241, 0.1671],
-    [160, 32768, 0.1572, 0.1161],
-    [160, 8192, 0.1518, 0.1124],
-    [160, 1024, 0.2381, 0.1673]
+    [
+     90,
+     32768,
+     0.079,
+     0.0542
+    ],
+    [
+     90,
+     8192,
+     0.0628,
+     0.0509
+    ],
+    [
+     90,
+     1024,
+     0.0447,
+     0.0208
+    ],
+    [
+     100,
+     32768,
+     0.0206,
+     0.0118
+    ],
+    [
+     100,
+     8192,
+     0.0101,
+     0.013
+    ],
+    [
+     100,
+     1024,
+     -0.0117,
+     -0.0086
+    ],
+    [
+     120,
+     32768,
+     0.1248,
+     0.0791
+    ],
+    [
+     120,
+     8192,
+     0.0983,
+     0.0661
+    ],
+    [
+     120,
+     1024,
+     0.1136,
+     0.073
+    ],
+    [
+     140,
+     32768,
+     0.1643,
+     0.1057
+    ],
+    [
+     140,
+     8192,
+     0.1568,
+     0.1004
+    ],
+    [
+     140,
+     1024,
+     0.241,
+     0.1671
+    ],
+    [
+     160,
+     32768,
+     0.1572,
+     0.1161
+    ],
+    [
+     160,
+     8192,
+     0.1518,
+     0.1124
+    ],
+    [
+     160,
+     1024,
+     0.2381,
+     0.1673
+    ]
    ],
    "source": "For each context, the table subtracts the scores of the control head from the scores of RSphere λ=1/41, new D2Z from 80k. The scores of the new run come from the columns gm_mase and gm_crps of results/<new run>/scores.csv (the rows at the stop_k 10 to 80, written at the training steps 90 to 160). The scores of the control head come from the same columns of results/<RSphere λ=1/41>/head_check_c2d3a0da/scores.csv (the rows at the stop_k 80). A positive value means that RSphere λ=1/41, new D2Z from 80k has a higher score than the control head."
   },
@@ -2046,13 +2190,113 @@
      0.3341,
      0.2662
     ],
-    ["RSphere λ=1/41, detached target", 1, 0.122, 0.1867, 0.0515],
-    ["RSphere λ=1/41, detached target", 5, 0.135, 0.3037, 0.1375],
-    ["RSphere λ=1/41, detached target", 10, 0.086, 0.2017, 0.1264],
-    ["RSphere λ=1/41, detached target", 20, 0.0442, 0.1945, 0.0544],
-    ["RSphere λ=1/41, detached target", 40, 0.1138, 0.1255, 0.1756]
+    [
+     "RSphere λ=1/41, detached target",
+     1,
+     0.122,
+     0.1867,
+     0.0515
+    ],
+    [
+     "RSphere λ=1/41, detached target",
+     5,
+     0.135,
+     0.3037,
+     0.1375
+    ],
+    [
+     "RSphere λ=1/41, detached target",
+     10,
+     0.086,
+     0.2017,
+     0.1264
+    ],
+    [
+     "RSphere λ=1/41, detached target",
+     20,
+     0.0442,
+     0.1945,
+     0.0544
+    ],
+    [
+     "RSphere λ=1/41, detached target",
+     40,
+     0.1138,
+     0.1255,
+     0.1756
+    ],
+    [
+     "RSphere λ=1/41, detached target",
+     60,
+     0.0387,
+     0.1279,
+     0.0305
+    ],
+    [
+     "RSphere λ=1/41, detached target",
+     80,
+     0.0459,
+     0.2855,
+     0.0969
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     1,
+     0.1312,
+     0.2389,
+     0.0641
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     5,
+     0.1594,
+     0.1934,
+     0.0887
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     10,
+     0.1453,
+     0.1993,
+     0.1807
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     20,
+     0.247,
+     0.3081,
+     0.3112
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     25,
+     0.0958,
+     0.072,
+     0.1074
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     40,
+     0.0729,
+     0.2878,
+     0.1433
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     60,
+     0.079,
+     0.2155,
+     0.0827
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     80,
+     0.0706,
+     0.2445,
+     0.055
+    ]
    ],
-   "source": "results/latent_position.csv ([S64] from 10k), the latent_position.csv of the results folder with sigregbatch1 and no sigregt1 in its name ([S64] at 1k and 5k) and the latent_position.csv in the results folder of each run. Clean λ=1/41 also has the stops at each 5k (scripts/measure3clean.sh). The runs at λ=1/2: the stops 1k, 5k, 10k, 20k, 40k and 80k (scripts/measure_lalign1.sh). RSphere λ=1/41, c=1.44: the stops 1k, 5k, 10k, 20k, 40k, 60k and 80k (scripts/measure_c144.sh). RSphere λ=1/10: the stops 1k, 5k, 10k, 20k, 40k, 60k and 80k (scripts/measure_lambda10.sh). RSphere λ=1/100: the stops 1k, 5k, 10k, 20k, 40k, 60k and 80k (scripts/measure_lambda100.sh). [E+Lrep] and [F+Lrep] at 80k: results/latent_position_ema_80k.csv (scripts/measure_ema_cosines.sh). For the 3 runs from an 80k save, the table uses the latent_position.csv of their results folders (scripts/measure_from80k.sh, measure_lambda100_from80k.sh and measure_lambda10_from80k.sh). The table writes their rows at the training steps 81 to 160 (thousands): it adds 80 to the stop_k of each file (definitions). RSphere λ=1/41, detached target: the latent_position.csv of its results folder, the stops 1k, 5k, 10k, 20k and 40k (scripts/measure_sgtarget.sh)."
+   "source": "results/latent_position.csv ([S64] from 10k), the latent_position.csv of the results folder with sigregbatch1 and no sigregt1 in its name ([S64] at 1k and 5k) and the latent_position.csv in the results folder of each run. Clean λ=1/41 also has the stops at each 5k (scripts/measure3clean.sh). The runs at λ=1/2: the stops 1k, 5k, 10k, 20k, 40k and 80k (scripts/measure_lalign1.sh). RSphere λ=1/41, c=1.44: the stops 1k, 5k, 10k, 20k, 40k, 60k and 80k (scripts/measure_c144.sh). RSphere λ=1/10: the stops 1k, 5k, 10k, 20k, 40k, 60k and 80k (scripts/measure_lambda10.sh). RSphere λ=1/100: the stops 1k, 5k, 10k, 20k, 40k, 60k and 80k (scripts/measure_lambda100.sh). [E+Lrep] and [F+Lrep] at 80k: results/latent_position_ema_80k.csv (scripts/measure_ema_cosines.sh). For the 3 runs from an 80k save, the table uses the latent_position.csv of their results folders (scripts/measure_from80k.sh, measure_lambda100_from80k.sh and measure_lambda10_from80k.sh). The table writes their rows at the training steps 81 to 160 (thousands): it adds 80 to the stop_k of each file (definitions). The 2 runs with the target detached: the latent_position.csv of their results folders. RSphere λ=1/41, detached target: the stops 1k to 40k and the _r2 saves 60k and 80k (scripts/measure_sgtarget.sh). RSphere λ=1/100, detached target: the stops 1k to 25k and the _r2 saves 40k, 60k and 80k (scripts/measure_sgtarget_lambda100.sh)."
   },
   "the_residual_on_the_sphere_and_the_scale_of_h": {
    "columns": [
@@ -2929,13 +3173,143 @@
      2.9248,
      0.7625
     ],
-    ["RSphere λ=1/41, detached target", 1, 1.0676, 1.0322, 0.064, 0.9682, 0.3155],
-    ["RSphere λ=1/41, detached target", 5, 0.5901, 1.0368, 0.1034, 0.9334, 0.6772],
-    ["RSphere λ=1/41, detached target", 10, 0.6703, 1.0329, 0.0712, 0.9617, 0.6418],
-    ["RSphere λ=1/41, detached target", 20, 0.9875, 1.0512, 0.0362, 1.015, 0.4672],
-    ["RSphere λ=1/41, detached target", 40, 0.55, 1.221, 0.0916, 1.1294, 0.7085]
+    [
+     "RSphere λ=1/41, detached target",
+     1,
+     1.0676,
+     1.0322,
+     0.064,
+     0.9682,
+     0.3155
+    ],
+    [
+     "RSphere λ=1/41, detached target",
+     5,
+     0.5901,
+     1.0368,
+     0.1034,
+     0.9334,
+     0.6772
+    ],
+    [
+     "RSphere λ=1/41, detached target",
+     10,
+     0.6703,
+     1.0329,
+     0.0712,
+     0.9617,
+     0.6418
+    ],
+    [
+     "RSphere λ=1/41, detached target",
+     20,
+     0.9875,
+     1.0512,
+     0.0362,
+     1.015,
+     0.4672
+    ],
+    [
+     "RSphere λ=1/41, detached target",
+     40,
+     0.55,
+     1.221,
+     0.0916,
+     1.1294,
+     0.7085
+    ],
+    [
+     "RSphere λ=1/41, detached target",
+     60,
+     0.8372,
+     1.0417,
+     0.0202,
+     1.0215,
+     0.569
+    ],
+    [
+     "RSphere λ=1/41, detached target",
+     80,
+     0.7566,
+     1.0545,
+     0.0306,
+     1.0238,
+     0.6108
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     1,
+     1.0872,
+     1.0239,
+     0.0695,
+     0.9544,
+     0.3398
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     5,
+     0.5086,
+     1.062,
+     0.0931,
+     0.9689,
+     0.7193
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     10,
+     0.5524,
+     1.0752,
+     0.1217,
+     0.9536,
+     0.7055
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     20,
+     0.4765,
+     0.9461,
+     0.2078,
+     0.7384,
+     0.7382
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     25,
+     0.5212,
+     1.0695,
+     0.0686,
+     1.0009,
+     0.7284
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     40,
+     0.6629,
+     1.0807,
+     0.0617,
+     1.019,
+     0.6498
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     60,
+     0.7311,
+     1.0698,
+     0.055,
+     1.0148,
+     0.6151
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     80,
+     0.5081,
+     1.1565,
+     0.0473,
+     1.1093,
+     0.7432
+    ]
    ],
-   "source": "results/residual_variance.csv ([S64] at 10k and 80k, [E+Lrep] and [F+Lrep] at 80k) and results/residual_variance_before_sphere.csv (the 2 parts of the mean square of h at 80k). The results folder of RSphere λ=1/41: residual_variance_parts.csv (each 5k stop to 50k), residual_variance_3sphere.csv (each 5k stop from 55k to 80k, scripts/measure3sphere.sh) and residual_variance_ref.csv ([S64] at 1k and 5k). The results folder with sigreghsphere in its name: residual_variance_ref.csv ([S64] at 1k to 20k with the 2 parts of the mean square, protocol). c: the variance per coordinate of r = sphere(h(t+1)) - f(t). The mean c of [S64], [E+Lrep] and [F+Lrep] at 80k gives the target c = 0.72 of RSphere. Clean λ=1/41: its residual_variance.csv (scripts/measure3clean.sh, each 5k stop). The runs at λ=1/2: the residual_variance.csv in their results folders (scripts/measure_lalign1.sh). For each run and stop, a value comes from the first file of this list that has it (scripts/plot_latents.py, SOURCES). RSphere λ=1/41, c=1.44: the residual_variance.csv of its results folder (scripts/measure_c144.sh), with its target c = 1.44. RSphere λ=1/10: the residual_variance.csv of its results folder (scripts/measure_lambda10.sh), with the target c = 0.72. RSphere λ=1/100: the residual_variance.csv of its results folder (scripts/measure_lambda100.sh), with the target c = 0.72. For the 3 runs from an 80k save, the table uses the residual_variance.csv of their results folders (the target c = 0.72; scripts/measure_from80k.sh, measure_lambda100_from80k.sh and measure_lambda10_from80k.sh). The table writes their rows at the training steps 81 to 160 (thousands): it adds 80 to the stop_k of each file (definitions). RSphere λ=1/41, detached target: the residual_variance.csv of its results folder (the target c = 0.72; scripts/measure_sgtarget.sh), the stops 1k to 40k."
+   "source": "results/residual_variance.csv ([S64] at 10k and 80k, [E+Lrep] and [F+Lrep] at 80k) and results/residual_variance_before_sphere.csv (the 2 parts of the mean square of h at 80k). The results folder of RSphere λ=1/41: residual_variance_parts.csv (each 5k stop to 50k), residual_variance_3sphere.csv (each 5k stop from 55k to 80k, scripts/measure3sphere.sh) and residual_variance_ref.csv ([S64] at 1k and 5k). The results folder with sigreghsphere in its name: residual_variance_ref.csv ([S64] at 1k to 20k with the 2 parts of the mean square, protocol). c: the variance per coordinate of r = sphere(h(t+1)) - f(t). The mean c of [S64], [E+Lrep] and [F+Lrep] at 80k gives the target c = 0.72 of RSphere. Clean λ=1/41: its residual_variance.csv (scripts/measure3clean.sh, each 5k stop). The runs at λ=1/2: the residual_variance.csv in their results folders (scripts/measure_lalign1.sh). For each run and stop, a value comes from the first file of this list that has it (scripts/plot_latents.py, SOURCES). RSphere λ=1/41, c=1.44: the residual_variance.csv of its results folder (scripts/measure_c144.sh), with its target c = 1.44. RSphere λ=1/10: the residual_variance.csv of its results folder (scripts/measure_lambda10.sh), with the target c = 0.72. RSphere λ=1/100: the residual_variance.csv of its results folder (scripts/measure_lambda100.sh), with the target c = 0.72. For the 3 runs from an 80k save, the table uses the residual_variance.csv of their results folders (the target c = 0.72; scripts/measure_from80k.sh, measure_lambda100_from80k.sh and measure_lambda10_from80k.sh). The table writes their rows at the training steps 81 to 160 (thousands): it adds 80 to the stop_k of each file (definitions). The 2 runs with the target detached: the residual_variance.csv of their results folders (the target c = 0.72). RSphere λ=1/41, detached target: the stops 1k to 40k and the _r2 saves 60k and 80k (scripts/measure_sgtarget.sh). RSphere λ=1/100, detached target: the stops 1k to 25k and the _r2 saves 40k, 60k and 80k (scripts/measure_sgtarget_lambda100.sh)."
   },
   "the_residual_before_the_sphere_the_term_of_clean": {
    "columns": [
@@ -3431,13 +3805,98 @@
      2.8643,
      0.0022
     ],
-    ["RSphere λ=1/41, detached target", 1, 1.0922, 0.9932],
-    ["RSphere λ=1/41, detached target", 5, 0.5729, 0.8119],
-    ["RSphere λ=1/41, detached target", 10, 0.603, 0.444],
-    ["RSphere λ=1/41, detached target", 20, 0.8451, 0.1009],
-    ["RSphere λ=1/41, detached target", 40, 0.9667, 0.0189]
+    [
+     "RSphere λ=1/41, detached target",
+     1,
+     1.0922,
+     0.9932
+    ],
+    [
+     "RSphere λ=1/41, detached target",
+     5,
+     0.5729,
+     0.8119
+    ],
+    [
+     "RSphere λ=1/41, detached target",
+     10,
+     0.603,
+     0.444
+    ],
+    [
+     "RSphere λ=1/41, detached target",
+     20,
+     0.8451,
+     0.1009
+    ],
+    [
+     "RSphere λ=1/41, detached target",
+     40,
+     0.9667,
+     0.0189
+    ],
+    [
+     "RSphere λ=1/41, detached target",
+     60,
+     0.9242,
+     0.0099
+    ],
+    [
+     "RSphere λ=1/41, detached target",
+     80,
+     0.9349,
+     0.0069
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     1,
+     1.1036,
+     0.9926
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     5,
+     0.5056,
+     0.8103
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     10,
+     0.546,
+     0.4188
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     20,
+     0.5529,
+     0.0795
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     25,
+     0.7632,
+     0.0451
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     40,
+     0.8988,
+     0.0132
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     60,
+     0.9264,
+     0.0075
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     80,
+     1.0083,
+     0.0049
+    ]
    ],
-   "source": "results/<Clean λ=1/41>/residual_variance.csv (scripts/measure3clean.sh, the columns c_before_sphere and f_before_sphere_sq_per_coordinate) and results/residual_variance_before_sphere.csv ([S64], [E+Lrep] and [F+Lrep] at 80k). c_before_sphere: the variance per coordinate of r = h(t+1) - f(t) with h and f before the sphere. The target of Clean is c = 0.73. The runs at λ=1/2: the same columns of their residual_variance.csv. The residual term of RSphere λ=1/2 reads r on the sphere: its c_before_sphere here is only a measure. RSphere λ=1/41: its residual_variance_3sphere.csv (55k to 80k). RSphere λ=1/41, c=1.44: the same columns of its residual_variance.csv: a measure only. For RSphere λ=1/10, the same columns of its residual_variance.csv (scripts/measure_lambda10.sh) are also only measures: its residual term reads r on the sphere. For RSphere λ=1/100, the same columns of its residual_variance.csv (scripts/measure_lambda100.sh) are also only measures: its residual term reads r on the sphere. For the 3 runs from an 80k save, the same columns of the residual_variance.csv of their results folders (scripts/measure_from80k.sh, measure_lambda100_from80k.sh and measure_lambda10_from80k.sh) are also measures only: their residual terms read r on the sphere. The table writes their rows at the training steps 81 to 160 (thousands). RSphere λ=1/41, detached target: the same columns of the residual_variance.csv of its results folder (scripts/measure_sgtarget.sh), measures only, the stops 1k to 40k."
+   "source": "results/<Clean λ=1/41>/residual_variance.csv (scripts/measure3clean.sh, the columns c_before_sphere and f_before_sphere_sq_per_coordinate) and results/residual_variance_before_sphere.csv ([S64], [E+Lrep] and [F+Lrep] at 80k). c_before_sphere: the variance per coordinate of r = h(t+1) - f(t) with h and f before the sphere. The target of Clean is c = 0.73. The runs at λ=1/2: the same columns of their residual_variance.csv. The residual term of RSphere λ=1/2 reads r on the sphere: its c_before_sphere here is only a measure. RSphere λ=1/41: its residual_variance_3sphere.csv (55k to 80k). RSphere λ=1/41, c=1.44: the same columns of its residual_variance.csv: a measure only. For RSphere λ=1/10, the same columns of its residual_variance.csv (scripts/measure_lambda10.sh) are also only measures: its residual term reads r on the sphere. For RSphere λ=1/100, the same columns of its residual_variance.csv (scripts/measure_lambda100.sh) are also only measures: its residual term reads r on the sphere. For the 3 runs from an 80k save, the same columns of the residual_variance.csv of their results folders (scripts/measure_from80k.sh, measure_lambda100_from80k.sh and measure_lambda10_from80k.sh) are also measures only: their residual terms read r on the sphere. The table writes their rows at the training steps 81 to 160 (thousands). The 2 runs with the target detached: the same columns of the residual_variance.csv of their results folders, measures only (scripts/measure_sgtarget.sh and measure_sgtarget_lambda100.sh)."
   },
   "loss_terms_mean_of_the_last_1000_steps": {
    "columns": [
@@ -3452,7 +3911,9 @@
     "Clean λ=1/2",
     "RSphere λ=1/41, new D2Z from 80k",
     "RSphere λ=1/100, new D2Z from 80k",
-    "RSphere λ=1/10, new D2Z from 80k"
+    "RSphere λ=1/10, new D2Z from 80k",
+    "RSphere λ=1/41, detached target",
+    "RSphere λ=1/100, detached target"
    ],
    "rows": [
     [
@@ -3467,7 +3928,9 @@
      1.9995,
      0.2309,
      0.1514,
-     0.5389
+     0.5389,
+     1.0499,
+     0.8726
     ],
     [
      "sigreg_e",
@@ -3481,11 +3944,15 @@
      2.4924,
      2.6511,
      2.7126,
-     2.4593
+     2.4593,
+     3.6275,
+     5.7355
     ],
     [
      "sigreg_h",
      0.1709,
+     null,
+     null,
      null,
      null,
      null,
@@ -3509,7 +3976,9 @@
      1.2685,
      2.6472,
      3.9126,
-     2.1516
+     2.1516,
+     1.9735,
+     2.267
     ],
     [
      "sigreg_batch",
@@ -3523,7 +3992,9 @@
      5.9274,
      8.2283,
      10.0882,
-     7.0184
+     7.0184,
+     5.8478,
+     6.1073
     ],
     [
      "sigreg_residual",
@@ -3537,7 +4008,9 @@
      9.4017,
      11.7878,
      17.1467,
-     8.3618
+     8.3618,
+     7.9149,
+     8.6311
     ],
     [
      "sigreg_f_t",
@@ -3549,6 +4022,8 @@
      0.9646,
      null,
      0.8773,
+     null,
+     null,
      null,
      null,
      null
@@ -3565,10 +4040,12 @@
      5.9304,
      null,
      null,
+     null,
+     null,
      null
     ]
    ],
-   "source": "results/<run>/<run>_losses.csv.gz and the 2 losses files of [S64] on origin/experiments, at the step 80,000: each value is the mean of the steps 79,001 to 80,000. RSphere λ=1/41: its _r4 resume losses file. Its base losses file goes to step 50,119 (the run stopped 119 steps after its 50k save), and the resume starts from the 50k save at step 50,001. The values of different terms do not compare with each other: each term has its own count of samples. Clean λ=1/41 and Clean λ=1/2 have sigreg_f_t and sigreg_f_batch (the terms on f before the sphere). The parts of the loss are these terms times their weights (definitions: λ). For RSphere λ=1/10, the values are the means of the steps 79,001 to 80,000 of its single losses file (the run had no resume). For RSphere λ=1/100, the values are the means of the steps 79,001 to 80,000 of its single losses file (results/<run>/<run>_losses.csv.gz, no resume). Its CSV logs each term raw, as the other runs, and its loss column is the λ form. For RSphere λ=1/41, new D2Z from 80k, the values are the means of the steps 79,001 to 80,000 of its single losses file (results/<run>/<run>_losses.csv.gz, no resume), the training steps 159,001 to 160,000. For RSphere λ=1/100, new D2Z from 80k and RSphere λ=1/10, new D2Z from 80k, the values are the means of the steps 79,001 to 80,000 of their single losses files (the training steps 159,001 to 160,000, no resume)."
+   "source": "results/<run>/<run>_losses.csv.gz and the 2 losses files of [S64] on origin/experiments, at the step 80,000: each value is the mean of the steps 79,001 to 80,000. RSphere λ=1/41: its _r4 resume losses file. Its base losses file goes to step 50,119 (the run stopped 119 steps after its 50k save), and the resume starts from the 50k save at step 50,001. The values of different terms do not compare with each other: each term has its own count of samples. Clean λ=1/41 and Clean λ=1/2 have sigreg_f_t and sigreg_f_batch (the terms on f before the sphere). The parts of the loss are these terms times their weights (definitions: λ). For RSphere λ=1/10, the values are the means of the steps 79,001 to 80,000 of its single losses file (the run had no resume). For RSphere λ=1/100, the values are the means of the steps 79,001 to 80,000 of its single losses file (results/<run>/<run>_losses.csv.gz, no resume). Its CSV logs each term raw, as the other runs, and its loss column is the λ form. For RSphere λ=1/41, new D2Z from 80k, the values are the means of the steps 79,001 to 80,000 of its single losses file (results/<run>/<run>_losses.csv.gz, no resume), the training steps 159,001 to 160,000. For RSphere λ=1/100, new D2Z from 80k and RSphere λ=1/10, new D2Z from 80k, the values are the means of the steps 79,001 to 80,000 of their single losses files (the training steps 159,001 to 160,000, no resume). For the 2 runs with the target detached, the values are the means of the steps 79,001 to 80,000 of their _r2 losses files (RSphere λ=1/41, detached target: the _r2 file from step 40,001; RSphere λ=1/100, detached target: the _r2 file from step 25,001). The CSV of RSphere λ=1/100, detached target logs each term raw, and its loss column is the λ form."
   },
   "l_align_mean_of_the_1000_steps_before_each_stop": {
    "columns": [
@@ -3582,7 +4059,9 @@
     "Clean λ=1/2",
     "RSphere λ=1/41, new D2Z from 80k",
     "RSphere λ=1/100, new D2Z from 80k",
-    "RSphere λ=1/10, new D2Z from 80k"
+    "RSphere λ=1/10, new D2Z from 80k",
+    "RSphere λ=1/41, detached target",
+    "RSphere λ=1/100, detached target"
    ],
    "rows": [
     [
@@ -3596,7 +4075,9 @@
      1.9992,
      null,
      null,
-     null
+     null,
+     0.9617,
+     0.7594
     ],
     [
      10,
@@ -3609,7 +4090,9 @@
      1.9987,
      null,
      null,
-     null
+     null,
+     0.9357,
+     0.7992
     ],
     [
      20,
@@ -3622,7 +4105,9 @@
      1.9994,
      null,
      null,
-     null
+     null,
+     0.9757,
+     0.8645
     ],
     [
      40,
@@ -3635,7 +4120,9 @@
      1.9996,
      null,
      null,
-     null
+     null,
+     0.9717,
+     0.9041
     ],
     [
      80,
@@ -3648,7 +4135,9 @@
      1.9995,
      null,
      null,
-     null
+     null,
+     1.0499,
+     0.8726
     ],
     [
      90,
@@ -3661,7 +4150,9 @@
      null,
      0.261,
      0.1572,
-     0.5987
+     0.5987,
+     null,
+     null
     ],
     [
      100,
@@ -3674,7 +4165,9 @@
      null,
      0.2626,
      0.1553,
-     0.5868
+     0.5868,
+     null,
+     null
     ],
     [
      120,
@@ -3687,7 +4180,9 @@
      null,
      0.2524,
      0.1558,
-     0.5771
+     0.5771,
+     null,
+     null
     ],
     [
      140,
@@ -3700,7 +4195,9 @@
      null,
      0.2389,
      0.1547,
-     0.5647
+     0.5647,
+     null,
+     null
     ],
     [
      160,
@@ -3713,10 +4210,12 @@
      null,
      0.2309,
      0.1514,
-     0.5389
+     0.5389,
+     null,
+     null
     ]
    ],
-   "source": "results/<run>/<run>_losses.csv.gz (RSphere λ=1/41: its base file to 50k and its _r4 resume file): the mean of l_align over the 1,000 steps before each stop (for the stop 5k: the steps 4,001 to 5,000). RSphere λ=1/100: the same means from its single losses file. For RSphere λ=1/41, new D2Z from 80k, each row at the stop_k 90 to 160 is the mean of l_align over the 1,000 training steps before that save (the row at 90: the training steps 89,001 to 90,000). The columns of RSphere λ=1/100, new D2Z from 80k and RSphere λ=1/10, new D2Z from 80k give the same means from their losses files, at the rows 90 to 160 (the training steps)."
+   "source": "results/<run>/<run>_losses.csv.gz (RSphere λ=1/41: its base file to 50k and its _r4 resume file): the mean of l_align over the 1,000 steps before each stop (for the stop 5k: the steps 4,001 to 5,000). RSphere λ=1/100: the same means from its single losses file. For RSphere λ=1/41, new D2Z from 80k, each row at the stop_k 90 to 160 is the mean of l_align over the 1,000 training steps before that save (the row at 90: the training steps 89,001 to 90,000). The columns of RSphere λ=1/100, new D2Z from 80k and RSphere λ=1/10, new D2Z from 80k give the same means from their losses files, at the rows 90 to 160 (the training steps). The columns of the 2 runs with the target detached give the same means from their losses files: the stops 5k to 40k of RSphere λ=1/41, detached target and 5k to 20k of RSphere λ=1/100, detached target from the base file, and the later stops from the _r2 file."
   },
   "the_sigreg_terms_on_h_against_a_common_factor": {
    "columns": [
@@ -3793,52 +4292,420 @@
    ],
    "source": "results/sigreg_scale_on_latents.csv (scripts/sigreg_scale_on_latents.py, protocol): h of the 80k save of each run on the 64 windows, times the factor. h_sq_per_coordinate is the mean square of the scaled h per coordinate. Each slope is with respect to the root mean square of the scaled h. The run IDs in the CSV: rsphere_lambda10 (RSphere λ=1/10) and run3b (RSphere λ=1/41)."
   },
-  "loss_terms_at_the_40k_stop_of_the_detached_target": {
-   "columns": ["term", "RSphere λ=1/41, detached target", "RSphere λ=1/41"],
-   "rows": [
-    ["l_align", 0.9717, 0.2634],
-    ["sigreg_e", 4.3154, 2.7629],
-    ["sigreg_t", 2.3843, 4.5758],
-    ["sigreg_batch", 6.5112, 9.8345],
-    ["sigreg_residual", 8.4583, 11.7297],
-    ["loss", 60.5392, 39.4401]
-   ],
-   "source": "The mean of each column of the losses CSV of the 2 runs over the steps 39,001 to 40,000 (results/<run>/<run>_losses.csv.gz; RSphere λ=1/41: its base file, which goes to step 50,119). The loss of both runs is 40 x l_align + the 4 SIGReg terms. The values of different terms do not compare with each other: each term has its own count of samples."
-  },
   "content_of_f": {
-   "columns": ["run", "stop_k", "content_of_f", "fold_1", "fold_2", "fold_3", "fold_4"],
-   "rows": [
-    ["S64", 20, 0.7395, 0.6411, 0.8179, 0.7151, 0.7612],
-    ["S64", 40, 0.7659, 0.6666, 0.8308, 0.7813, 0.774],
-    ["S64", 80, 0.7408, 0.6603, 0.794, 0.7354, 0.7771],
-    ["RSphere λ=1/41", 20, -0.0178, 0.0022, -0.0264, -0.0691, 0.0502],
-    ["RSphere λ=1/41", 40, -0.0724, 0.0441, 0.0263, -0.5921, 0.1101],
-    ["RSphere λ=1/41", 80, 0.266, 0.2854, 0.2841, 0.1199, 0.3979],
-    ["RSphere λ=1/100", 20, -0.0301, -0.0295, -0.0041, -0.1114, 0.009],
-    ["RSphere λ=1/100", 40, 0.106, 0.1441, 0.0074, 0.2312, 0.168],
-    ["RSphere λ=1/100", 80, 0.0823, 0.1664, 0.2488, -0.5237, 0.241],
-    ["RSphere λ=1/10", 20, -0.0088, -0.0113, -0.0284, 0.003, 0.059],
-    ["RSphere λ=1/10", 40, 0.0068, -0.013, -0.0032, 0.0451, 0.0392],
-    ["RSphere λ=1/10", 80, 0.078, 0.0678, 0.0272, 0.1918, 0.1117],
-    ["RSphere λ=1/2", 20, -0.0254, -0.0234, -0.0312, -0.0248, -0.0091],
-    ["RSphere λ=1/2", 40, -0.0184, -0.0242, -0.0252, 0.0019, -0.0092],
-    ["RSphere λ=1/2", 80, -0.0185, -0.0327, -0.0286, 0.0298, -0.0213],
-    ["RSphere λ=1/41, c=1.44", 20, 0.0178, 0.0306, 0.0122, -0.0106, 0.0532],
-    ["RSphere λ=1/41, c=1.44", 40, -0.0548, -0.0731, -0.0568, -0.021, -0.0518],
-    ["RSphere λ=1/41, c=1.44", 80, -0.0237, -0.0009, -0.0408, -0.0556, 0.0351],
-    ["Clean λ=1/41", 20, -0.0051, -0.0039, -0.0037, -0.0113, -0.0031],
-    ["Clean λ=1/41", 40, -0.0222, -0.0152, -0.0317, -0.023, -0.0033],
-    ["Clean λ=1/41", 80, -0.0222, -0.0188, -0.0284, -0.0224, -0.0066],
-    ["Clean λ=1/2", 20, -0.0045, -0.0082, -0.0046, -0.0002, -0.0004],
-    ["Clean λ=1/2", 40, -0.0064, -0.0079, -0.0059, -0.0053, -0.0055],
-    ["Clean λ=1/2", 80, -0.0051, -0.0067, -0.0048, -0.0046, -0.0024],
-    ["RSphere λ=1/41, new D2Z from 80k", 160, 0.1283, 0.0487, 0.1477, 0.1791, 0.1993],
-    ["RSphere λ=1/100, new D2Z from 80k", 160, 0.3139, 0.2286, 0.4052, 0.2378, 0.3363],
-    ["RSphere λ=1/10, new D2Z from 80k", 160, 0.0675, -0.0334, 0.0794, 0.22, 0.0498],
-    ["RSphere λ=1/41, detached target", 20, 0.0182, 0.016, 0.0278, -0.0376, 0.087],
-    ["RSphere λ=1/41, detached target", 40, -0.0396, -0.0367, -0.0229, -0.1235, 0.0359]
+   "columns": [
+    "run",
+    "stop_k",
+    "content_of_f",
+    "fold_1",
+    "fold_2",
+    "fold_3",
+    "fold_4",
+    "content_of_h"
    ],
-   "source": "The table gives the columns content_of_f and fold_1 to fold_4 of results/content_of_f.csv for the 29 saves (scripts/content_of_f.py, protocol, the run IDs in definitions). stop_k gives the step of the save in thousands, and fold_1 to fold_4 give the test R² of each fold. The CSV also gives content_of_x4 (the 4-patch baseline, 0.4506 on each save), content_of_h, forecast_r2 and the swap columns. For the 3 runs from an 80k save, the table writes the training step 160 (the file value 80, definitions)."
+   "rows": [
+    [
+     "S64",
+     10,
+     0.6531,
+     0.5856,
+     0.7158,
+     0.5981,
+     0.7005,
+     0.9199
+    ],
+    [
+     "S64",
+     20,
+     0.7395,
+     0.6411,
+     0.8179,
+     0.7151,
+     0.7612,
+     0.902
+    ],
+    [
+     "S64",
+     40,
+     0.7659,
+     0.6666,
+     0.8308,
+     0.7813,
+     0.774,
+     0.8788
+    ],
+    [
+     "S64",
+     80,
+     0.7408,
+     0.6603,
+     0.794,
+     0.7354,
+     0.7771,
+     0.8544
+    ],
+    [
+     "RSphere λ=1/41",
+     20,
+     -0.0178,
+     0.0022,
+     -0.0264,
+     -0.0691,
+     0.0502,
+     0.2882
+    ],
+    [
+     "RSphere λ=1/41",
+     40,
+     -0.0724,
+     0.0441,
+     0.0263,
+     -0.5921,
+     0.1101,
+     0.2062
+    ],
+    [
+     "RSphere λ=1/41",
+     80,
+     0.266,
+     0.2854,
+     0.2841,
+     0.1199,
+     0.3979,
+     0.6905
+    ],
+    [
+     "RSphere λ=1/100",
+     10,
+     -0.0292,
+     -0.0461,
+     0.0038,
+     -0.1263,
+     0.063,
+     0.6936
+    ],
+    [
+     "RSphere λ=1/100",
+     20,
+     -0.0301,
+     -0.0295,
+     -0.0041,
+     -0.1114,
+     0.009,
+     0.0503
+    ],
+    [
+     "RSphere λ=1/100",
+     40,
+     0.106,
+     0.1441,
+     0.0074,
+     0.2312,
+     0.168,
+     0.2873
+    ],
+    [
+     "RSphere λ=1/100",
+     80,
+     0.0823,
+     0.1664,
+     0.2488,
+     -0.5237,
+     0.241,
+     0.7348
+    ],
+    [
+     "RSphere λ=1/10",
+     20,
+     -0.0088,
+     -0.0113,
+     -0.0284,
+     0.003,
+     0.059,
+     0.0696
+    ],
+    [
+     "RSphere λ=1/10",
+     40,
+     0.0068,
+     -0.013,
+     -0.0032,
+     0.0451,
+     0.0392,
+     0.0835
+    ],
+    [
+     "RSphere λ=1/10",
+     80,
+     0.078,
+     0.0678,
+     0.0272,
+     0.1918,
+     0.1117,
+     0.2129
+    ],
+    [
+     "RSphere λ=1/2",
+     20,
+     -0.0254,
+     -0.0234,
+     -0.0312,
+     -0.0248,
+     -0.0091,
+     0.0566
+    ],
+    [
+     "RSphere λ=1/2",
+     40,
+     -0.0184,
+     -0.0242,
+     -0.0252,
+     0.0019,
+     -0.0092,
+     0.071
+    ],
+    [
+     "RSphere λ=1/2",
+     80,
+     -0.0185,
+     -0.0327,
+     -0.0286,
+     0.0298,
+     -0.0213,
+     0.0345
+    ],
+    [
+     "RSphere λ=1/41, c=1.44",
+     20,
+     0.0178,
+     0.0306,
+     0.0122,
+     -0.0106,
+     0.0532,
+     0.0573
+    ],
+    [
+     "RSphere λ=1/41, c=1.44",
+     40,
+     -0.0548,
+     -0.0731,
+     -0.0568,
+     -0.021,
+     -0.0518,
+     0.1496
+    ],
+    [
+     "RSphere λ=1/41, c=1.44",
+     80,
+     -0.0237,
+     -0.0009,
+     -0.0408,
+     -0.0556,
+     0.0351,
+     0.1857
+    ],
+    [
+     "Clean λ=1/41",
+     20,
+     -0.0051,
+     -0.0039,
+     -0.0037,
+     -0.0113,
+     -0.0031,
+     0.3603
+    ],
+    [
+     "Clean λ=1/41",
+     40,
+     -0.0222,
+     -0.0152,
+     -0.0317,
+     -0.023,
+     -0.0033,
+     0.3661
+    ],
+    [
+     "Clean λ=1/41",
+     80,
+     -0.0222,
+     -0.0188,
+     -0.0284,
+     -0.0224,
+     -0.0066,
+     -0.0312
+    ],
+    [
+     "Clean λ=1/2",
+     20,
+     -0.0045,
+     -0.0082,
+     -0.0046,
+     -0.0002,
+     -0.0004,
+     0.3824
+    ],
+    [
+     "Clean λ=1/2",
+     40,
+     -0.0064,
+     -0.0079,
+     -0.0059,
+     -0.0053,
+     -0.0055,
+     0.5269
+    ],
+    [
+     "Clean λ=1/2",
+     80,
+     -0.0051,
+     -0.0067,
+     -0.0048,
+     -0.0046,
+     -0.0024,
+     0.7361
+    ],
+    [
+     "RSphere λ=1/41, new D2Z from 80k",
+     160,
+     0.1283,
+     0.0487,
+     0.1477,
+     0.1791,
+     0.1993,
+     0.5093
+    ],
+    [
+     "RSphere λ=1/100, new D2Z from 80k",
+     160,
+     0.3139,
+     0.2286,
+     0.4052,
+     0.2378,
+     0.3363,
+     0.7555
+    ],
+    [
+     "RSphere λ=1/10, new D2Z from 80k",
+     160,
+     0.0675,
+     -0.0334,
+     0.0794,
+     0.22,
+     0.0498,
+     0.1986
+    ],
+    [
+     "RSphere λ=1/41, detached target",
+     10,
+     0.0504,
+     0.0405,
+     0.0379,
+     0.068,
+     0.1007,
+     0.2882
+    ],
+    [
+     "RSphere λ=1/41, detached target",
+     20,
+     0.0182,
+     0.016,
+     0.0278,
+     -0.0376,
+     0.087,
+     0.2587
+    ],
+    [
+     "RSphere λ=1/41, detached target",
+     40,
+     -0.0396,
+     -0.0367,
+     -0.0229,
+     -0.1235,
+     0.0359,
+     0.2377
+    ],
+    [
+     "RSphere λ=1/41, detached target",
+     60,
+     -0.0058,
+     0.0429,
+     -0.0372,
+     -0.0525,
+     0.0598,
+     0.2348
+    ],
+    [
+     "RSphere λ=1/41, detached target",
+     80,
+     0.1203,
+     0.1004,
+     0.159,
+     0.0385,
+     0.1698,
+     0.3596
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     10,
+     0.184,
+     0.2849,
+     0.14,
+     0.0758,
+     0.2537,
+     0.696
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     20,
+     0.0894,
+     0.1555,
+     0.0064,
+     0.0836,
+     0.2407,
+     0.6066
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     25,
+     -0.0104,
+     0.0054,
+     0.0475,
+     -0.217,
+     0.0782,
+     0.5696
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     40,
+     0.1145,
+     0.1476,
+     0.1046,
+     -0.0333,
+     0.3236,
+     0.5026
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     60,
+     0.2659,
+     0.2437,
+     0.3855,
+     0.0101,
+     0.3059,
+     0.6127
+    ],
+    [
+     "RSphere λ=1/100, detached target",
+     80,
+     0.2316,
+     0.0576,
+     0.3148,
+     0.3352,
+     0.2328,
+     0.5857
+    ]
+   ],
+   "source": "The table gives the columns content_of_f, fold_1 to fold_4 and content_of_h of results/content_of_f.csv for the 40 saves (scripts/content_of_f.py, protocol, the run IDs in definitions). stop_k gives the step of the save in thousands, fold_1 to fold_4 give the test R² of each fold, and content_of_h is the test R² of a ridge fit that predicts the values of a patch from sphere(h) of that patch (definitions). The CSV also gives content_of_x4 (the 4-patch baseline, 0.4506 on each save), forecast_r2 and the swap columns. For the 3 runs from an 80k save, the table writes the training step 160 (the file value 80, definitions). For the 2 runs with the target detached, the 60k and 80k rows, and the 40k row of RSphere λ=1/100, detached target, read the _r2 saves."
   }
  }
 }
