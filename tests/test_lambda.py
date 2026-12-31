@@ -1,5 +1,9 @@
 """--lambda (#528, train.py): the loss is lambda x (the SIGReg terms at their weights) + (1 - lambda) x L_align. The
-tests run the torch code of a tiny model on the CPU."""
+tests run the torch code of a tiny model on the CPU.
+
+The rows of the tiny model have 64 values (4 patches), and the query tokens have blocks of 1 to 2 patches. At this size
+each term of RSPHERE and of CLEAN is above 0 (15 to 35, and L_align 1.8): thus a wrong weight of a term changes the
+loss."""
 import sys
 from pathlib import Path
 
@@ -11,7 +15,8 @@ sys.path.insert(0, str(ROOT))
 import train  # noqa: E402
 
 TINY = ["--arch", "timestral", "--query-tokens", "--rep-weight", "0", "--teacher", "none", "--width", "32", "--heads",
-        "2", "--encoder-layers", "1", "--forecaster-layers", "1", "--window", "256", "--device", "cpu"]
+        "2", "--encoder-layers", "1", "--forecaster-layers", "1", "--window", "64", "--forecast-block", "2", "--device",
+        "cpu"]
 RSPHERE = ["--sigreg-h", "0", "--sigreg-t", "1", "--sigreg-batch", "1", "--sigreg-residual", "1"]
 CLEAN = RSPHERE + ["--residual-before-sphere", "true", "--residual-variance", "0.73", "--sigreg-f-t", "1",
                    "--sigreg-f-batch", "1"]
@@ -22,7 +27,7 @@ def loss(flags):
     args = train.parse_args(TINY + ["--batch-size", "3"] + flags)
     torch.manual_seed(0)
     model, _ = train.build(args, torch.device("cpu"))
-    x = 10.0 + torch.cumsum(torch.randn(3, 256, 1, generator=torch.Generator().manual_seed(1)), dim=1)
+    x = 10.0 + torch.cumsum(torch.randn(3, 64, 1, generator=torch.Generator().manual_seed(1)), dim=1)
     ids = torch.zeros(3, dtype=torch.long)
     torch.manual_seed(2)
     total, terms, _ = train.latent_objective(model.train(), x, ids, ids, None, None, args)

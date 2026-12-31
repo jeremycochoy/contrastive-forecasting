@@ -104,6 +104,9 @@ class QuantileOutput(nn.Module):
 
     def set_levels(self, levels, patch=P):
         self.levels, self.patch = tuple(levels), patch
+        # Not in the save. A compiled head reads this tensor: a tensor that its pass makes stops the cache of the graph.
+        self.register_buffer("quantile_gaps", torch.tensor(TB.quantile_gaps(self.levels), dtype=torch.float64),
+                             persistent=False)
         if self.levels != L.QUANTILES:
             self.register_buffer("quantile_levels", torch.tensor(self.levels, dtype=torch.float64))
 
@@ -112,7 +115,7 @@ class QuantileOutput(nn.Module):
         out = out.unflatten(-1, (len(self.levels), self.patch))
         if self.levels == L.QUANTILES:
             return out
-        return TB.monotone_quantiles(out.transpose(-1, -2), self.levels).transpose(-1, -2)
+        return TB.monotone_quantiles(out.transpose(-1, -2), self.levels, gaps=self.quantile_gaps).transpose(-1, -2)
 
 
 class AttentionHead(QuantileOutput):

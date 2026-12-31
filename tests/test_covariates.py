@@ -158,7 +158,9 @@ def test_the_steps_add_the_synthetic_rows_as_targets_each_a_series_of_its_own(co
 
 def test_the_first_batch_of_the_full_index_has_about_24_percent_of_past_covariate_rows(monkeypatch):
     """The draws of the full index, with values of the dims of each family in place of the reads of the Hub: about
-    24 % of the 204 GiftEvalPretrain rows of the first batch are past covariates (timestral-reproduction: 48)."""
+    24 % of the 204 GiftEvalPretrain rows of the first batch are past covariates (timestral-reproduction: 48). The
+    shuffle buffer holds 256 draws, not 4,096: the draws are independent, thus the share of a batch does not change
+    with the buffer (50 rows here, and 42 with 4,096)."""
     def fake_pools(fams, revision, root, rng, window):
         pools = []
         for family in fams:
@@ -173,6 +175,7 @@ def test_the_first_batch_of_the_full_index_has_about_24_percent_of_past_covariat
             pools.append(pool)
         return pools
     monkeypatch.setattr(data, "open_pools", fake_pools)
+    monkeypatch.setattr(data, "SHUFFLE_WINDOWS", 256)
     _, _, _, group_ids, roles = next(data.real_draw_batches(204, [20260520, 0], window=16))
     counts = data.role_counts(group_ids, roles)
     assert sum(counts.values()) == 204 and counts["padding"] <= 4
@@ -226,6 +229,34 @@ def tiny_backbone(**kwargs):
     return model.eval()
 
 
+@pytest.fixture(scope="module")
+def tiny_models():
+    """{the arguments of tiny_backbone: (the model, the state of the generator after its build)}: one build for each
+    set of arguments in a worker."""
+    return {}
+
+
+@pytest.fixture
+def tiny(tiny_models):
+    """tiny(**kwargs) gives tiny_backbone(**kwargs) of tiny_models, and sets the generator to its state after the
+    build: thus a test draws the rows of the code before, which built the model in the test. At the end of the test,
+    the model is in eval mode again, with no gradient: a test does not change the model of the next test."""
+    used = []
+
+    def get(**kwargs):
+        key = tuple(sorted(kwargs.items()))
+        if key not in tiny_models:
+            tiny_models[key] = (tiny_backbone(**kwargs), torch.get_rng_state())
+        model, state = tiny_models[key]
+        torch.set_rng_state(state)
+        used.append(model)
+        return model
+    yield get
+    for model in used:
+        model.eval()
+        model.zero_grad(set_to_none=True)
+
+
 def latents(model, x, series):
     """(h [N, T, H], the padding [N, T]) of the student, with x [N, T_raw, 1] (rows of one channel)."""
     x_norm = model.rev_norm(x)
@@ -235,11 +266,12 @@ def latents(model, x, series):
     return h[:, :, 0], zero_pad[:, :, 0]
 
 
-def test_the_rows_of_a_series_share_their_forecast_blocks():
+@pytest.mark.group("tiny")
+def test_the_rows_of_a_series_share_their_forecast_blocks(tiny):
     """The rows of a series share their blocks. A query token is active only when it reads a valid key of its row
     before its block. Thus a row that starts after its series has no active query token in a block that starts at
     or before its first real patch."""
-    model = tiny_backbone()
+    model = tiny()
     x = torch.randn(5, 128, 1)
     x[1, :40] = 0.0                                       # row 1 starts at patch 2: its series starts at patch 0
     series = series_of([3, 3, -1, 7, 7], [0, 1, 0, 0, 1])
@@ -250,12 +282,13 @@ def test_the_rows_of_a_series_share_their_forecast_blocks():
     assert active[1].tolist() == (anchor[1] > 2).tolist()
 
 
-def test_a_row_of_zeros_only_does_not_move_the_start_of_its_series(monkeypatch):
+@pytest.mark.group("tiny")
+def test_a_row_of_zeros_only_does_not_move_the_start_of_its_series(tiny, monkeypatch):
     """The released group_first_observed_patch ignores a row with no observed value. Thus the blocks of a series with
     a target row that starts at patch 5 and a covariate row of zeros only start after patch 5, as the blocks of the
     same target alone. This applies in a training step (latent_objective) and in tiled_queries alone."""
     t, c = data.ROLE_TARGET, data.ROLE_PAST_COV
-    model = tiny_backbone().train()
+    model = tiny().train()
     x = torch.randn(3, 128, 1).cumsum(1) + 10.0
     x[0, :80] = 0.0                                       # the target starts at patch 5
     x[1] = 0.0                                            # its covariate: zeros only
@@ -274,11 +307,12 @@ def test_a_row_of_zeros_only_does_not_move_the_start_of_its_series(monkeypatch):
     assert model.tiled_queries(h, pad, series=series)[2].tolist() == [after_patch_5, no_token, after_patch_5]
 
 
-def test_the_query_tokens_of_a_row_that_starts_after_its_series_are_finite():
+@pytest.mark.group("tiny")
+def test_the_query_tokens_of_a_row_that_starts_after_its_series_are_finite(tiny):
     """The blocks of a series start after the first real patch of its first row. Thus a row that starts after it has
     query tokens with no valid key of its row before their block: they are not active. The outputs and the gradients
     of all the query tokens are finite."""
-    model = tiny_backbone()
+    model = tiny()
     x = torch.randn(3, 128, 1).cumsum(1) + 10.0
     x[1, :48] = 0.0                                       # a target that starts at patch 3
     x[2, :80] = 0.0                                       # a covariate that starts at patch 5
@@ -308,45 +342,72 @@ def test_a_query_token_that_reads_no_real_key_is_no_key_of_the_variate_attention
     assert mask[:4, 0, 1].tolist() == [False, False, True, True]       # the context tokens: the valid keys
 
 
-@pytest.mark.parametrize("late", ["covariate", "target", "zeros"])
-def test_the_gradient_of_forecast_query_stays_bounded_when_a_row_starts_after_its_series(late):
-    """The rules before #518 (a save of that code). A row that starts after its series has query tokens with no
-    valid key of their row before their block. forecast_query is 0 at init: such a token stays 0 in the forecaster,
-    and the RMSNorm of 0 multiplies a gradient by 1 / sqrt(eps) = 1,000 at each layer. The run
-    timestral_w4096_align_cov_rep1c had an inf AdamW state of forecast_query (#513, round 4). In 3 AdamW steps, the
-    gradient of forecast_query stays below 10 times its gradient on the same rows with no late start, and each AdamW
-    state stays finite. zeros: a covariate row of zeros only (round 2). The rules of Timestral keep such a token
-    active (test_a_query_token_of_a_row_that_starts_after_its_series_stays_active)."""
-    t, c = data.ROLE_TARGET, data.ROLE_PAST_COV
-    args = train.parse_args(["--arch", "timestral", "--query-tokens", "--covariates", "--rep-weight", "1",
-                             "--rep-positive", "constant", "--window", "128", "--forecast-block", "4", "--width",
-                             "32", "--heads", "2", "--encoder-layers", "4", "--forecaster-layers", "4", "--device",
-                             "cpu", "--compile", "false"])
-    args.missing = "zeros"
+# The flags of the gradient-bound test: those of the run timestral_w4096_align_cov_rep1c, on a small model.
+BOUNDED = ["--arch", "timestral", "--query-tokens", "--covariates", "--rep-weight", "1", "--rep-positive", "constant",
+           "--window", "128", "--forecast-block", "4", "--width", "32", "--heads", "2", "--encoder-layers", "4",
+           "--forecaster-layers", "4", "--device", "cpu", "--compile", "false"]
+
+
+def bounded_run(args):
+    """(model, AdamW, the rows with no late start, series, ids) of the gradient-bound test, as train.build makes them
+    at the seed 0."""
     torch.manual_seed(0)
     model, opt = train.build(args, torch.device("cpu"))
     full = torch.randn(4, 128, 1).cumsum(1) + 10.0
+    t, c = data.ROLE_TARGET, data.ROLE_PAST_COV
+    return model, opt, full, series_of([0, 0, 1, 1], [t, c, t, c]), torch.zeros(4, dtype=torch.long)
+
+
+def largest_gradient(model, opt, rows, ids, args, series):
+    """The largest gradient of forecast_query in one train.latent_objective on the rows."""
+    opt.zero_grad()
+    train.latent_objective(model, rows, ids, ids, None, None, args, series)[0].backward()
+    return float(model.transformer.forecast_query.grad.abs().max())
+
+
+@pytest.fixture(scope="module")
+def first_bound():
+    """(args, the bound, the state of the generator after the pass of the bound) of the gradient-bound test. Its 3
+    cases start with the same model, rows and seeds: thus they share the pass of the bound, which changes no weight."""
+    args = train.parse_args(BOUNDED)
+    args.missing = "zeros"
+    model, opt, full, series, ids = bounded_run(args)
+    bound = 10 * largest_gradient(model, opt, full, ids, args, series)
+    return args, bound, torch.get_rng_state()
+
+
+@pytest.mark.group("bounded")
+@pytest.mark.parametrize("late", ["covariate", "target", "zeros"])
+def test_the_gradient_of_forecast_query_stays_bounded_when_a_row_starts_after_its_series(late, first_bound):
+    """The rules before #518 (a save of that code). A row that starts after its series has query tokens with no
+    valid key of their row before their block. forecast_query is 0 at init: such a token stays 0 in the forecaster,
+    and the RMSNorm of 0 multiplies a gradient by 1 / sqrt(eps) = 1,000 at each layer. The run
+    timestral_w4096_align_cov_rep1c had an inf AdamW state of forecast_query (#513, round 4). In the first AdamW step,
+    the gradient of forecast_query stays below 10 times its gradient on the same rows with no late start, and each
+    AdamW state stays finite. zeros: a covariate row of zeros only (round 2). The rules of Timestral keep such a token
+    active (test_a_query_token_of_a_row_that_starts_after_its_series_stays_active).
+
+    The test runs the first of the 3 AdamW steps of the code before, with the same numbers. That step moves
+    forecast_query by the rate 1e-3 of train.build: thus at the steps 2 and 3, no query token is 0. Two faults remove
+    the protection: TB.reading_queries gives all the query tokens of the blocks, or TB.variate_mask reads each query
+    token. In each case that a fault reaches, the first gradient is 6e5 to 4e6 times the bound / 10, and the
+    gradients of the steps 2 and 3 are less than 3 times it. Thus only the first step finds the faults."""
+    args, bound, after_bound = first_bound
+    model, opt, full, series, ids = bounded_run(args)
     x = full.clone()
     row, values = {"covariate": (1, 80), "target": (0, 48), "zeros": (1, 128)}[late]
     x[row, :values] = 0.0
-    series, ids = series_of([0, 0, 1, 1], [t, c, t, c]), torch.zeros(4, dtype=torch.long)
-    query = model.transformer.forecast_query
-
-    def largest_gradient(rows):
-        opt.zero_grad()
-        train.latent_objective(model, rows, ids, ids, None, None, args, series)[0].backward()
-        return float(query.grad.abs().max())
-    for _ in range(3):
-        bound = 10 * largest_gradient(full)
-        assert largest_gradient(x) <= bound
-        opt.step()
+    torch.set_rng_state(after_bound)
+    assert largest_gradient(model, opt, x, ids, args, series) <= bound
+    opt.step()
     assert all(bool(v.isfinite().all()) for state in opt.state.values() for v in state.values() if v.dim())
 
 
-def test_a_target_block_reads_no_covariate_value_inside_it_and_a_covariate_reads_no_target():
+@pytest.mark.group("tiny")
+def test_a_target_block_reads_no_covariate_value_inside_it_and_a_covariate_reads_no_target(tiny):
     """The leak test: the gradient of the forecasts of a block of a target row to the covariate values from the
     start of that block on is 0. Before the block, it is not 0: the target reads its covariate."""
-    model = tiny_backbone()
+    model = tiny()
     x = torch.randn(3, 128, 1).cumsum(1).requires_grad_(True)
     series = series_of([0, 0, 1], [data.ROLE_TARGET, data.ROLE_PAST_COV, data.ROLE_TARGET])
     torch.manual_seed(5)
@@ -361,8 +422,9 @@ def test_a_target_block_reads_no_covariate_value_inside_it_and_a_covariate_reads
     assert not grad[0].any() and grad[1].abs().sum() > 0                       # the covariate reads no target
 
 
-def test_without_series_the_variate_attention_reads_its_own_row():
-    model = tiny_backbone()
+@pytest.mark.group("tiny")
+def test_without_series_the_variate_attention_reads_its_own_row(tiny):
+    model = tiny()
     x = torch.randn(3, 128, 1)
     alone, _ = latents(model, x, None)
     one_each, _ = latents(model, x, series_of([0, 1, 2], [0, 0, 0]))
@@ -371,8 +433,9 @@ def test_without_series_the_variate_attention_reads_its_own_row():
 
 # ----------------------------------------------------------------------------- the losses
 
-def test_a_covariate_row_is_no_anchor_of_l_align_and_stays_in_l_rep_and_sigreg():
-    model = tiny_backbone()
+@pytest.mark.group("tiny")
+def test_a_covariate_row_is_no_anchor_of_l_align_and_stays_in_l_rep_and_sigreg(tiny):
+    model = tiny()
     torch.manual_seed(1)
     x = torch.randn(4, 128, 1).cumsum(1)
     series = series_of([0, 0, 1, 2], [0, 1, 0, 0])
@@ -393,15 +456,17 @@ def test_a_covariate_row_is_no_anchor_of_l_align_and_stays_in_l_rep_and_sigreg()
     assert g_sig[1].abs().sum() > 0
 
 
+@pytest.mark.group("tiny")
 @pytest.mark.parametrize("missing, blank", [("timestral", math.nan), ("zeros", 0.0)])
 @pytest.mark.parametrize("loss", ["align", "contrastive"])
-def test_a_padding_row_gets_no_loss_and_no_gradient(loss, missing, blank):
+def test_a_padding_row_gets_no_loss_and_no_gradient(loss, missing, blank, tiny, monkeypatch):
     """A training step with a padding row (a target, a series of its own: collate_draws): NaN only, or zeros only
     with the rules before #518. The loss and the gradients are finite. Each patch of the row is padding, and no term
-    of the loss reads its latents e and h or its query tokens."""
+    of the loss reads its latents e and h or its query tokens. The rows have 64 values (4 patches): the checks read
+    no size."""
     t, c = data.ROLE_TARGET, data.ROLE_PAST_COV
-    model = tiny_backbone(missing=missing).train()
-    x = torch.randn(4, 128, 1).cumsum(1) + 10.0
+    model = tiny(missing=missing).train()
+    x = torch.randn(4, 64, 1).cumsum(1) + 10.0
     x[3] = blank
     series = series_of([0, 0, 1, -1], [t, c, t, t])
     seen, forward, tiled = {}, model.forward, model.tiled_queries
@@ -418,7 +483,8 @@ def test_a_padding_row_gets_no_loss_and_no_gradient(loss, missing, blank):
     def spy_tiled(*a, **k):
         q, anchor, active = tiled(*a, **k)
         return keep("q", q), anchor, active
-    model.forward, model.tiled_queries = spy_forward, spy_tiled
+    monkeypatch.setattr(model, "forward", spy_forward)
+    monkeypatch.setattr(model, "tiled_queries", spy_tiled)
     ids = torch.zeros(4, dtype=torch.long)
     args = train.parse_args(["--arch", "timestral", "--query-tokens", "--covariates", "--loss", loss])
     total, _, pad = train.latent_objective(model, x, ids, ids, None, None, args, series)
@@ -496,30 +562,40 @@ def test_the_defaults_of_the_flags():
     assert (args.covariates, args.rep_positive) == (False, "pair")
 
 
-# The flags of the contrastive run with covariates of #518, on a small model and a small batch.
+# The flags of the contrastive run with covariates of #518, on a small model and a small batch. The rows have 64 values
+# (4 patches, forecast blocks of 1 patch): the first batch has the same series and roles at 64 and 256 values.
 CONTRASTIVE = ["--arch", "timestral", "--query-tokens", "--covariates", "--loss", "contrastive", "--contrastive-weight",
                "20", "--sigreg-e", "0.025", "--sigreg-h", "0.25", "--tau", "2.5", "--forecast-negatives", "matched",
-               "--window", "256", "--width", "32", "--heads", "2", "--encoder-layers", "2", "--forecaster-layers", "2",
+               "--window", "64", "--width", "32", "--heads", "2", "--encoder-layers", "2", "--forecaster-layers", "2",
                "--batch-size", "8", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25", "--device", "cpu",
                "--compile", "false"]
 
 
+@pytest.fixture(scope="module")
+def contrastive_batch(corpus):
+    """The first batch (x, freq, seasonality, group ids, roles) of the corpus with covariates at the seed 0 and the
+    rules of a run of CONTRASTIVE. The stream reads no generator of torch: thus the 2 cases of
+    test_a_contrastive_step_with_covariates read the same batch, and their models get the same draws."""
+    index, root = corpus
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
+        return next(data.batches(8, "timestral", 0.0, 0.25, 0.25, 0, seed=0, index=index, root=root, window=64,
+                                 covariates=True, missing=train.parse_args(CONTRASTIVE).missing))
+
+
+@pytest.mark.group("contrastive")
 @pytest.mark.parametrize("pair", ["true", "false"])
-def test_a_contrastive_step_with_covariates(pair, corpus, monkeypatch):
+def test_a_contrastive_step_with_covariates(pair, contrastive_batch, monkeypatch):
     """One training step of the contrastive loss with covariates on the corpus with covariates. The first batch has
     a series of 2 targets and 1 past covariate. A past covariate row is an anchor h_t only: it has no forecast pair,
     and no f side in the pooled negatives. Thus the anchors f_t are fewer than the anchors h_t, and K_f is less than
     K_h. Each gradient is finite, and the parts of l_joint add up to it. l_joint gives no gradient to the forecasts of
     the covariate row. It gives a gradient to its h: from its representation pair, and in the 2 modes from its h
     negatives in the pooled negatives of its time."""
-    monkeypatch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
-    index, root = corpus
     args = train.parse_args(CONTRASTIVE + ["--representation-pair", pair])
     torch.manual_seed(0)
     model, _ = train.build(args, torch.device("cpu"))
-    x, freq, seasonality, group_ids, roles = next(data.batches(
-        8, "timestral", 0.0, 0.25, 0.25, 0, seed=0, index=index, root=root, window=256, covariates=True,
-        missing=args.missing))
+    x, freq, seasonality, group_ids, roles = contrastive_batch
     series = M.Series(group_ids, roles, "cpu")
     covariate = series.covariate()
     assert covariate.sum() == 1 and group_ids[:3].tolist() == [0, 0, 0]
@@ -562,6 +638,7 @@ def trained(corpus, tmp_path_factory):
     return path, out.getvalue()
 
 
+@pytest.mark.group("trained")
 def test_a_training_with_covariates_and_the_constant_positive(trained):
     path, out = trained
     assert "first batch: " in out and " past covariate rows" in out
@@ -571,11 +648,12 @@ def test_a_training_with_covariates_and_the_constant_positive(trained):
     assert all(math.isfinite(float(r.split(",")[header.index(k)])) for r in rows[1:] for k in ("loss", "l_rep"))
 
 
+@pytest.mark.group("mixup")
 def test_a_mixup_step_keeps_the_rows_the_roles_and_the_series_ids_of_the_draws(corpus, tmp_path, monkeypatch):
     """One training step of --covariates with the mixup (--mixup-p 1). The real rows of the step are the first batch
     of real_draw_batches, with its series ids and roles. The synthetic rows after them are targets, each a series of
     its own. The mixup mixes each row with a partner row at the same time index. The loss reads the mixed rows and
-    the series ids and roles of the step."""
+    the series ids and roles of the step. The rows have 64 values (4 patches)."""
     monkeypatch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
     index, root = corpus
     steps, mixes, calls = [], [], []
@@ -596,7 +674,7 @@ def test_a_mixup_step_keeps_the_rows_the_roles_and_the_series_ids_of_the_draws(c
     monkeypatch.setattr(data, "batches", spy_batches)
     monkeypatch.setattr(train, "mixup", spy_mixup)
     monkeypatch.setattr(train, "latent_objective", spy_objective)
-    argv = ["--arch", "timestral", "--query-tokens", "--covariates", "--mixup-p", "1", "--window", "256", "--width",
+    argv = ["--arch", "timestral", "--query-tokens", "--covariates", "--mixup-p", "1", "--window", "64", "--width",
             "32", "--heads", "2", "--encoder-layers", "2", "--forecaster-layers", "2", "--steps", "1", "--batch-size",
             "8", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25", "--seed", "3", "--device", "cpu",
             "--save-every", "1000", "--save-at", "", "--run-name", "m", "--save-dir", str(tmp_path), "--data-root",
@@ -607,7 +685,7 @@ def test_a_mixup_step_keeps_the_rows_the_roles_and_the_series_ids_of_the_draws(c
                           crossfade_ratio=args.crossfade_ratio, triplets=args.triplets)["real"]
     (x, freq, seasonality, group_ids, roles), = steps
     draw = next(data.real_draw_batches(real, [args.seed, 0], index, root, args.window))
-    assert x.shape == (8, 256, 1)
+    assert x.shape == (8, 64, 1)
     same(x[:real], draw[0])
     for got, want in zip((freq, seasonality, group_ids, roles), draw[1:]):
         assert torch.equal(got[:real], want)
@@ -630,9 +708,10 @@ def test_a_mixup_step_keeps_the_rows_the_roles_and_the_series_ids_of_the_draws(c
 
 # ----------------------------------------------------------------------------- the head and the score
 
-def test_the_loss_of_the_head_reads_the_target_rows_only():
+@pytest.mark.group("tiny")
+def test_the_loss_of_the_head_reads_the_target_rows_only(tiny):
     import train_head
-    model = tiny_backbone()
+    model = tiny()
     x = torch.randn(2, 128, 1).cumsum(1)
     series = series_of([0, 0], [data.ROLE_TARGET, data.ROLE_PAST_COV])
     x_norm, keep = train_head.normalise(model, x)
@@ -641,14 +720,26 @@ def test_the_loss_of_the_head_reads_the_target_rows_only():
     assert kept[0].any() and not kept[1].any()
 
 
-def test_a_head_with_covariates(trained, corpus, tmp_path, monkeypatch):
+@pytest.fixture(scope="module")
+def head(trained, corpus):
+    """The folder of trained, with the files of 2 steps of a resblock head (the default of train_head.py) with
+    --covariates on its backbone: h_losses.csv and h_final.pth. test_a_head_with_covariates reads the losses, and the
+    multivariate score reads the head. The folder holds the files of the backbone: thus run_name reads names of other
+    runs, as in the folder of the GIFT-Eval data of the code before."""
     import train_head
-    monkeypatch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
     index, root = corpus
-    train_head.main(["--backbone", str(trained[0] / "t_final.pth"), "--covariates", "--head", "resblock",
-                     "--steps", "2", "--batch-size", "8", "--device", "cpu", "--run-name", "h", "--save-dir",
-                     str(tmp_path), "--data-root", root, "--data-index", index])
-    rows = (tmp_path / "h_losses.csv").read_text().splitlines()
+    path = trained[0]
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
+        train_head.main(["--backbone", str(trained[0] / "t_final.pth"), "--covariates", "--head", "resblock",
+                         "--steps", "2", "--batch-size", "8", "--device", "cpu", "--run-name", "h", "--save-dir",
+                         str(path), "--data-root", root, "--data-index", index])
+    return path
+
+
+@pytest.mark.group("trained")
+def test_a_head_with_covariates(head):
+    rows = (head / "h_losses.csv").read_text().splitlines()
     assert len(rows) == 3 and all(math.isfinite(float(r.split(",")[1])) for r in rows[1:])
 
 
@@ -674,18 +765,16 @@ def gift_eval_data(folder):
     datasets.Dataset.from_file(str(arrow)).save_to_disk(str(folder / "m4_hourly"))
 
 
+@pytest.mark.group("trained")
 @pytest.mark.filterwarnings("ignore::FutureWarning")   # as score.py: pandas gives a warning for the frequency names
-def test_the_multivariate_score_of_a_series_with_a_covariate(trained, corpus, tmp_path, monkeypatch):
+def test_the_multivariate_score_of_a_series_with_a_covariate(trained, head, tmp_path, monkeypatch):
+    """The score of the backbone of trained with the head of the fixture head (the resblock head of
+    test_a_head_with_covariates)."""
     import score
-    import train_head
-    monkeypatch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
     gift_eval_data(tmp_path / "gift")
     monkeypatch.setenv("GIFT_EVAL", str(tmp_path / "gift"))
     backbone = str(trained[0] / "t_final.pth")
-    train_head.main(["--backbone", backbone, "--covariates", "--steps", "1", "--batch-size", "8", "--device", "cpu",
-                     "--run-name", "h", "--save-dir", str(tmp_path), "--data-root", corpus[1], "--data-index",
-                     corpus[0]])
-    common = ["--backbone", backbone, "--head", str(tmp_path / "h_final.pth"), "--configs",
+    common = ["--backbone", backbone, "--head", str(head / "h_final.pth"), "--configs",
               "^(m4_hourly|bizitobs_l2c/H)/short$", "--data", str(tmp_path / "gift"), "--device", "cpu"]
     score.main(common + ["--out", str(tmp_path / "uni")])
     score.main(common + ["--out", str(tmp_path / "multi"), "--mode", "multivariate", "--copy-from",

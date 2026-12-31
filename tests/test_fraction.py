@@ -56,12 +56,13 @@ def loop(f, h, teacher, pad, rep_pair, j=0, no_forecast=None, matched=False):
     its gap of the numerator, and the f side and the h side of its pooled count and of its negatives part. Also the
     cosines s_f of the anchors f_t and s_r of the anchors h_t. Each anchor lists its negatives, side by side and family
     by family. f: the forecasts of depth j."""
-    unit = lambda x: F.normalize(x.double(), dim=-1)
+    unit = lambda x: Grid(F.normalize(x.double(), dim=-1))
     f, h, key = unit(f), unit(h), unit(teacher)
-    B, T, C, _ = h.shape
+    B, T, C = pad.shape
     real = ~pad
-    real_f = real[:, :T - j] if no_forecast is None else real & ~no_forecast
-    term = lambda a, b: float(torch.exp(a @ b / TAU))
+    real_f = Grid(real[:, :T - j] if no_forecast is None else real & ~no_forecast)
+    real = Grid(real)
+    term = lambda a, b: math.exp(dot(a, b) / TAU)
 
     def h_side(anchor, b, t, c):
         """The terms of the families channels, times and series of an anchor of row b and channel c, with the keys of
@@ -81,8 +82,8 @@ def loop(f, h, teacher, pad, rep_pair, j=0, no_forecast=None, matched=False):
     anchors_h = [(b, t, c) for b, t, c in itertools.product(range(B), range(T - 1 - j), range(C))
                  if real[b, t, c] and real[b, t + 1 + j, c]]
     anchors_f = [a for a in anchors_h if real_f[a]]
-    s_f = {(b, t, c): float(f[b, t, c] @ key[b, t + 1 + j, c]) for b, t, c in anchors_f}
-    s_r = {(b, t, c): float(h[b, t, c] @ key[b, t, c]) for b, t, c in anchors_h}
+    s_f = {(b, t, c): dot(f[b, t, c], key[b, t + 1 + j, c]) for b, t, c in anchors_f}
+    s_r = {(b, t, c): dot(h[b, t, c], key[b, t, c]) for b, t, c in anchors_h}
     pooled = {}   # (t, c): [N_f, N_h, K_f, K_h]
     for b, t, c in anchors_h:
         sides = f_side(b, t, c) if (b, t, c) in s_f else [], h_side(h[b, t, c], b, t, c)
@@ -109,6 +110,23 @@ def mean(values):
     return values.mean().float()
 
 
+def dot(a, b):
+    """The dot product of 2 lists of floats, in float64."""
+    return sum(x * y for x, y in zip(a, b))
+
+
+class Grid:
+    """The values of a tensor [B, T, C, ...] as Python numbers: grid[b, t, c] is the list of floats of x[b, t, c] (or
+    its bool). The loop reads them with no torch operation, and the products and sums run in float64."""
+
+    def __init__(self, x):
+        self.values = x.tolist()
+
+    def __getitem__(self, index):
+        b, t, c = index
+        return self.values[b][t][c]
+
+
 @pytest.mark.parametrize("matched", [False, True])
 @pytest.mark.parametrize("rep_pair", [True, False])
 @pytest.mark.parametrize("layout", ["rollout", "query tokens", "covariate row"])
@@ -120,10 +138,10 @@ def test_the_fraction_and_its_parts_against_a_loop_over_the_anchors(layout, rep_
     rollout, no_forecast = ([f1], None) if layout == "rollout" else ([], no_forecast)
     losses, parts = L.contrastive_losses(f, h, teacher, rollout, pad, TAU, L.NEGATIVES, no_forecast, rep_pair,
                                          return_floor=True, matched=matched)
-    for j, f_j in enumerate([f] + rollout):
-        expected = loop(f_j, h, teacher, pad, rep_pair, j, no_forecast, matched)["loss"]
-        torch.testing.assert_close(losses[j], mean(expected))
-    ref = loop(f, h, teacher, pad, rep_pair, 0, no_forecast, matched)
+    refs = [loop(f_j, h, teacher, pad, rep_pair, j, no_forecast, matched) for j, f_j in enumerate([f] + rollout)]
+    for j, expected in enumerate(refs):
+        torch.testing.assert_close(losses[j], mean(expected["loss"]))
+    ref = refs[0]
     parts.update(L.positive_parts(f, h, teacher, pad, TAU, no_forecast, rep_pair))
     for name, ref_name in PARTS.items():   # cos_latent also with no representation pair
         torch.testing.assert_close(parts[name], mean(ref[ref_name]))

@@ -429,17 +429,26 @@ def shifted_blocks(N, T, K, shift, device=None):
 
 # ----------------------------------------------------------------------------- the quantiles
 
-def monotone_quantiles(raw, levels=QUANTILES, width=QUANTILE_WIDTH):
-    """Quantiles that cannot cross, along the last axis of ``raw``. The median is free. Each other level is the level
-    before it toward the median, plus or minus width * (the gap of the 2 levels) * softplus(raw) (timestral
-    model.py, monotone_quantiles)."""
+def quantile_gaps(levels=QUANTILES):
+    """[the gap of each level to the level next to it toward the median]: 0 at the median."""
     m = levels.index(0.5)
     gaps = [0.0] * len(levels)
     for i in range(m + 1, len(levels)):
         gaps[i] = levels[i] - levels[i - 1]
     for i in range(m):
         gaps[i] = levels[i + 1] - levels[i]
-    inc = width * torch.tensor(gaps, device=raw.device, dtype=raw.dtype) * F.softplus(raw)
+    return gaps
+
+
+def monotone_quantiles(raw, levels=QUANTILES, width=QUANTILE_WIDTH, gaps=None):
+    """Quantiles that cannot cross, along the last axis of ``raw``. The median is free. Each other level is the level
+    before it toward the median, plus or minus width * (the gap of the 2 levels) * softplus(raw) (timestral
+    model.py, monotone_quantiles). ``gaps``: quantile_gaps(levels) as a float64 tensor (a buffer of a head), else the
+    pass makes it."""
+    m = levels.index(0.5)
+    gaps = (torch.tensor(quantile_gaps(levels), device=raw.device, dtype=raw.dtype) if gaps is None
+            else gaps.to(raw.dtype))
+    inc = width * gaps * F.softplus(raw)
     median = raw[..., m:m + 1]
     up = torch.cumsum(inc[..., m + 1:], dim=-1)
     down = torch.flip(torch.cumsum(torch.flip(inc[..., :m], dims=[-1]), dim=-1), dims=[-1])

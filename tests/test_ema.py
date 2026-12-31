@@ -9,15 +9,19 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+import data  # noqa: E402
 import model as M  # noqa: E402
 import train  # noqa: E402
 
 DATA = Path(__file__).resolve().parent / "data"
 CORPUS = ["--data-root", str(DATA / "corpus"), "--data-index", str(DATA / "index.json.gz")]
 # The loss of the runs of #513 on a small model. The 3 steps are the first step, the middle step and the last step.
+# A row has 32 values (2 patches): the checks read the momentum and the weights of each step, and no value of the
+# window. Thus a smaller window does not change a check, and a step costs less. At window 32, --seed 0 gives a mixup
+# at step 3 only, as --seed 2 gave at window 256. Thus the runs read the 2 branches of train.mixup.
 TINY = ["--arch", "timestral", "--query-tokens", "--loss", "contrastive", "--width", "32", "--heads", "2",
-        "--encoder-layers", "1", "--forecaster-layers", "1", "--window", "256", "--steps", "3", "--batch-size", "4",
-        "--composite-ratio", "0.25", "--crossfade-ratio", "0.25", "--seed", "2", "--warmup", "1", "--device", "cpu",
+        "--encoder-layers", "1", "--forecaster-layers", "1", "--window", "32", "--steps", "3", "--batch-size", "4",
+        "--composite-ratio", "0.25", "--crossfade-ratio", "0.25", "--seed", "0", "--warmup", "1", "--device", "cpu",
         "--log-every", "1", "--save-every", "1000", "--save-at", "", "--run-name", "t"] + CORPUS
 # The momentum of the old code (f4e58134) with the defaults --steps 166000 and --ema-tau 0.99995, at the first step,
 # at step 75,000, at the middle step and at the last step.
@@ -49,6 +53,13 @@ def test_the_value_loss_refuses_the_schedule(capsys):
     assert "--loss values reads no --ema-schedule" in capsys.readouterr().err
 
 
+@pytest.fixture
+def small_shuffle_buffer(monkeypatch):
+    """A shuffle buffer of 64 windows, as in test_init_from.py: the stream reads less of the corpus before its first
+    batch. The checks read no value of a row."""
+    monkeypatch.setattr(data, "SHUFFLE_WINDOWS", 64)
+
+
 def weights(model):
     """Copies of the teacher weights and of the student weights, in the order of update_teacher."""
     parts = model.student_parts()
@@ -62,7 +73,7 @@ def weights(model):
     (["--ema-tau", "0.9", "--ema-schedule", "constant"], [0.9, 0.9, 0.9]),
     (["--ema-tau", "0"], [0.0, 0.0, 0.0]),
     (["--ema-tau", "0", "--ema-schedule", "constant"], [0.0, 0.0, 0.0])])
-def test_the_teacher_update_uses_the_momentum_of_the_step(flags, taus, tmp_path, monkeypatch):
+def test_the_teacher_update_uses_the_momentum_of_the_step(flags, taus, small_shuffle_buffer, tmp_path, monkeypatch):
     # At each step: teacher <- tau * teacher + (1 - tau) * student, with the tau of the column ema_tau. At tau 0, the
     # teacher copies the student.
     updates, update = [], M.Backbone.update_teacher

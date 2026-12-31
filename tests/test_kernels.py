@@ -4,6 +4,10 @@ no step wait for the GPU. The kernels need a GPU: on the CPU, the torch code run
 GPU, the interpreter of Triton can run the kernels of these tests:
 
     TRITON_INTERPRET=1 CUDA_VISIBLE_DEVICES= python3 -m pytest tests/test_kernels.py
+
+Each read of a value of the GPU waits for the GPU, and on a GPU that other jobs share, one wait takes about 10 ms. Thus
+a test keeps its checks as boolean tensors on the GPU (Checks), and reads them with one copy. A check that fails runs
+its assertion again, for its message.
 """
 import math
 import sys
@@ -22,8 +26,12 @@ import timestral_blocks as TB  # noqa: E402
 import train  # noqa: E402
 import train_head  # noqa: E402
 
-pytestmark = pytest.mark.skipif(not torch.cuda.is_available() and not kernels.INTERPRET,
-                                reason="the kernels need a GPU")
+# 2 groups of about one half of the time of the file each, for 2 GPU workers (tests/conftest.py): "attention" (the
+# attention and the series negatives, below 70 MiB of GPU memory) and "steps" (the steps, the frozen passes and SIGReg,
+# up to 360 MiB: a large group, for the first GPU worker only).
+pytestmark = [pytest.mark.gpu, pytest.mark.group("steps", large=True),
+              pytest.mark.skipif(not torch.cuda.is_available() and not kernels.INTERPRET,
+                                 reason="the kernels need a GPU")]
 DEVICE = "cpu" if kernels.INTERPRET else "cuda"
 HALF = torch.float16 if kernels.INTERPRET else torch.bfloat16     # the interpreter has no bf16
 
@@ -40,26 +48,33 @@ def float32_products():
     torch.backends.cuda.matmul.allow_tf32 = tf32
 
 
+def padding(B, T, C):
+    """The padding of latents(): the first third of row 0 and the whole row 2."""
+    pad = torch.zeros(B, T, C, dtype=torch.bool)
+    pad[0, :T // 3] = True
+    if B > 2:
+        pad[2] = True
+    return pad.to(DEVICE)
+
+
 def latents(B, T, C, H, seed=0):
     """(h, the teacher key, the padding): the first third of row 0 and the whole row 2 are padding."""
     g = torch.Generator().manual_seed(seed)
     h = F.normalize(torch.randn(B, T, C, H, generator=g), dim=-1)
     key = F.normalize(torch.randn(B, T, C, H, generator=g), dim=-1)
-    pad = torch.zeros(B, T, C, dtype=torch.bool)
-    pad[0, :T // 3] = True
-    if B > 2:
-        pad[2] = True
-    return h.to(DEVICE), key.to(DEVICE), pad.to(DEVICE)
+    h, key = torch.stack([h, key]).to(DEVICE)   # one copy to the GPU
+    return h, key, padding(B, T, C)
 
 
 def both(fn, monkeypatch, *inputs):
     """[(value, the gradients of the inputs)] of fn with the torch code, then with the fused kernels."""
-    out = []
+    out, weight = [], None
     for mode in ("torch", "fused"):
         monkeypatch.setattr(L, "KERNELS", mode)
         leaves = [t.detach().clone().requires_grad_(t.dtype.is_floating_point and i == 0) for i, t in enumerate(inputs)]
         value = fn(*leaves)
-        weight = torch.randn(value.shape, generator=torch.Generator().manual_seed(1)).to(DEVICE)
+        if weight is None:   # the same values in the 2 modes: one copy to the GPU
+            weight = torch.randn(value.shape, generator=torch.Generator().manual_seed(1)).to(DEVICE)
         (torch.where(torch.isfinite(value), value, 0) * weight).sum().backward()
         out.append((value.detach(), leaves[0].grad))
     return out
@@ -69,6 +84,48 @@ def rel(a, b):
     return float((a - b).norm() / b.norm())
 
 
+def gap(a, b):
+    """rel(a, b) as a float64 tensor of the device of a and b: the same value as the float of rel."""
+    return ((a - b).norm() / b.norm()).double()
+
+
+def read(*tensors):
+    """The values of the tensors of one value each, as Python floats (a boolean gives 0 or 1), with one copy from the
+    GPU. A float32 value is exact in float64: each value is the float of its tensor."""
+    return torch.stack([t.reshape(()).to(torch.float64) for t in tensors]).tolist()
+
+
+class Checks:
+    """The checks of one test, read from the GPU with one copy at the end (verify)."""
+
+    def __init__(self):
+        self.flags, self.assertions = [], []
+
+    def true(self, flag, failure):
+        """flag: a boolean tensor of one value. failure: the text of the error when the flag is False, or a function
+        that raises it (the assertion of the check)."""
+        self.flags.append(torch.as_tensor(flag).reshape(()).to(torch.bool).to(DEVICE))
+        self.assertions.append(failure)
+
+    def close(self, actual, expected, rtol, atol, where=None):
+        """torch.testing.assert_close(actual, expected, rtol=rtol, atol=atol): the same attributes, and the same test
+        of each value (torch.isclose). ``where``: the check reads only these values, as actual[where] and
+        expected[where]."""
+        assert actual.shape == expected.shape and actual.dtype == expected.dtype and actual.device == expected.device
+        match = torch.isclose(actual, expected, rtol=rtol, atol=atol)
+        self.true((match if where is None else match | ~where).all(), lambda: torch.testing.assert_close(
+            actual if where is None else actual[where], expected if where is None else expected[where], rtol=rtol,
+            atol=atol))
+
+    def verify(self):
+        for ok, failure in zip(torch.stack(self.flags).tolist() if self.flags else [], self.assertions):
+            if not ok:
+                if callable(failure):
+                    failure()
+                raise AssertionError(failure if isinstance(failure, str) else "a check failed on the GPU values")
+
+
+@pytest.mark.group("attention")
 @pytest.mark.parametrize("dtype, rtol, grad_tol", [(torch.float16, 2e-4, 3e-3), (torch.float32, 1e-6, 1e-5)])
 @pytest.mark.parametrize("B,T,C,H,tau", [(6, 33, 1, 320, 1.0), (5, 17, 2, 70, 0.3), (1, 9, 1, 64, 1.0),
                                          (7, 40, 1, 512, 2.5), (4, 9, 1, 640, 1.0)])
@@ -82,11 +139,13 @@ def test_series_negatives(B, T, C, H, tau, dtype, rtol, grad_tol, monkeypatch):
     h, key, pad = latents(B, T, C, H)
     series = lambda a, k, p: L.xs_lse(a, k, p, tau).masked_fill(p[:, :-1], L.NEG_INF)
     (v0, g0), (v1, g1) = both(series, monkeypatch, h[:, :-1], key, pad)
-    assert torch.equal(torch.isinf(v0), torch.isinf(v1))   # B = 1: no other row, each value is -inf
-    torch.testing.assert_close(v1[torch.isfinite(v0)], v0[torch.isfinite(v0)], rtol=rtol, atol=0)
-    assert rel(g1, g0) < grad_tol if g0.norm() > 0 else float(g1.norm()) == 0.0
+    checks = Checks()
+    checks.true((torch.isinf(v0) == torch.isinf(v1)).all(), "the -inf values")   # B = 1: no other row, each is -inf
+    checks.close(v1, v0, rtol=rtol, atol=0, where=torch.isfinite(v0))
+    checks.true(torch.where(g0.norm() > 0, gap(g1, g0) < grad_tol, g1.norm() == 0.0), "the gradient")
     if H <= kernels.BH * kernels.MAX_CHUNKS:
-        assert bool(torch.isinf(L.xs_lse(h[:, :-1], key, pad, tau))[pad[:, :-1]].all())
+        checks.true((torch.isinf(L.xs_lse(h[:, :-1], key, pad, tau)) | ~pad[:, :-1]).all(), "-inf on the padding")
+    checks.verify()
 
 
 def clustered(B, T, C, H, opposite, spread, seed=0):
@@ -100,25 +159,27 @@ def clustered(B, T, C, H, opposite, spread, seed=0):
     side[1::2] = -1.0 if opposite else 1.0
     near = lambda: F.normalize(side * u + spread * torch.randn(B, T, C, H, generator=g, dtype=torch.float64) / H ** 0.5,
                                dim=-1)
-    h, key = near(), near()
-    return h.to(DEVICE), key.to(DEVICE), latents(B, T, C, 1)[2]
+    h, key = torch.stack([near(), near()]).to(DEVICE)   # one copy to the GPU
+    return h, key, padding(B, T, C)
 
 
 def against_float64(fn, monkeypatch, *inputs):
     """[(value, the gradient of the first input)] of fn: the fused kernels on float32 inputs, then the torch code in
     float64."""
-    out = []
+    out, weight = [], None
     for mode, dtype in (("fused", torch.float32), ("torch", torch.float64)):
         monkeypatch.setattr(L, "KERNELS", mode)
         leaves = [t.to(dtype) if t.is_floating_point() else t for t in inputs]
         leaves[0] = leaves[0].detach().clone().requires_grad_(True)
         value = fn(*leaves)
-        weight = torch.randn(value.shape, generator=torch.Generator().manual_seed(1), dtype=torch.float64)
-        (torch.where(torch.isfinite(value), value, 0) * weight.to(DEVICE, dtype)).sum().backward()
+        if weight is None:   # the same values in the 2 modes: one copy to the GPU, then a cast there
+            weight = torch.randn(value.shape, generator=torch.Generator().manual_seed(1), dtype=torch.float64).to(DEVICE)
+        (torch.where(torch.isfinite(value), value, 0) * weight.to(dtype)).sum().backward()
         out.append((value.detach().double(), leaves[0].grad.double()))
     return out
 
 
+@pytest.mark.group("attention")
 @pytest.mark.parametrize("positive", L.REP_POSITIVES)
 @pytest.mark.parametrize("spread", [0.1, 0.02])
 @pytest.mark.parametrize("opposite", [False, True])
@@ -135,13 +196,14 @@ def test_series_negatives_of_latents_near_each_other(tau, opposite, spread, posi
     h, key, pad = clustered(6, 33, 1, 320, opposite, spread)
     series = lambda a, k, p: L.xs_lse(a, k, p, tau).masked_fill(p[:, :-1], L.NEG_INF)
     (v1, g1), (v0, g0) = against_float64(series, monkeypatch, h[:, :-1], key, pad)
-    finite = torch.isfinite(v0)
-    assert torch.equal(torch.isfinite(v1), finite)
-    assert float(((v1 - v0)[finite] / v0[finite]).abs().max()) < 2e-4
-    assert rel(g1, g0) < 3e-3
+    finite, checks = torch.isfinite(v0), Checks()
+    checks.true((torch.isfinite(v1) == finite).all(), "the finite values")
+    checks.true(finite.any() & (torch.where(finite, (v1 - v0) / v0, 0).abs().max() < 2e-4), "the log sum exp")
+    checks.true(gap(g1, g0) < 3e-3, "the gradient of the log sum exp")
     rep = lambda a, k, p: L.rep_loss(a, k, p, tau, negatives=("series",), positive=positive)
     (v1, g1), (v0, g0) = against_float64(rep, monkeypatch, h, key, pad)
-    assert abs(float(v1 / v0) - 1) < 1e-4 and rel(g1, g0) < 1e-3 / spread
+    checks.true(((v1 / v0 - 1).abs() < 1e-4) & (gap(g1, g0) < 1e-3 / spread), "L_rep and its gradient")
+    checks.verify()
 
 
 def test_series_negatives_need_a_teacher_key():
@@ -178,14 +240,16 @@ def test_the_sums_of_sigreg(knots, values):
         s, step = sigma * torch.randn(6, 1500, generator=g), 2 * (6.0 / sigma) / (knots - 1)
     s = s.to(DEVICE).requires_grad_(True)
     keep = (torch.rand(1500, generator=g) < 0.8).to(DEVICE)
-    g_re, g_im = (torch.randn(6, knots, generator=g).to(DEVICE) for _ in range(2))
+    g_re, g_im = torch.stack([torch.randn(6, knots, generator=g) for _ in range(2)]).to(DEVICE)
     re, im = kernels.ecf(s, step, knots, keep)
     ((re * g_re).sum() + (im * g_im).sum()).backward()
     exact = direct_sums(s, step, knots, keep, g_re, g_im, torch.float64)
+    checks = Checks()
     for a, b, c in zip((re.detach(), im.detach(), s.grad), direct_sums(s, step, knots, keep, g_re, g_im, torch.float32),
                        exact):
-        assert float((a.double() - c).norm()) <= 3 * float((b.double() - c).norm())
-    assert float(s.grad[:, ~keep].abs().sum()) == 0.0
+        checks.true((a.double() - c).norm() <= 3 * (b.double() - c).norm(), "an error above 3 times that of float32")
+    checks.true(torch.where(keep[None, :], 0.0, s.grad.abs()).sum() == 0.0, "a gradient of a dropped column")
+    checks.verify()
 
 
 def test_the_sums_of_sigreg_need_an_odd_count_of_knots():
@@ -205,9 +269,11 @@ def test_sigreg(B, T, C, H, monkeypatch):
         value.backward()
         values.append((value.detach(), z.grad))
     (v0, g0), (v1, g1) = values
-    torch.testing.assert_close(v1, v0, rtol=1e-5, atol=0)
-    torch.testing.assert_close(g1, g0, rtol=1e-4, atol=1e-7)
-    assert float(g1[pad].abs().max()) == 0.0       # a padded latent takes no gradient
+    checks = Checks()
+    checks.close(v1, v0, rtol=1e-5, atol=0)
+    checks.close(g1, g0, rtol=1e-4, atol=1e-7)
+    checks.true(pad.any() & (torch.where(pad[..., None], g1.abs(), 0.0).max() == 0.0), "a gradient of the padding")
+    checks.verify()                                # a padded latent takes no gradient
 
 
 @pytest.mark.parametrize("B,T,C,H", [(4, 40, 1, 320), (3, 20, 2, 64), (5, 600, 1, 64)])
@@ -226,9 +292,12 @@ def test_sigreg_time(B, T, C, H, monkeypatch):
         value.backward()
         values.append((value.detach(), z.grad))
     (v0, g0), (v1, g1) = values
-    torch.testing.assert_close(v1, v0, rtol=1e-5, atol=0)
-    torch.testing.assert_close(g1, g0, rtol=1e-4, atol=1e-7)
-    assert float(g1[pad].abs().max()) == 0.0 and float(g1[1].abs().max()) == 0.0
+    checks = Checks()
+    checks.close(v1, v0, rtol=1e-5, atol=0)
+    checks.close(g1, g0, rtol=1e-4, atol=1e-7)
+    checks.true(pad.any() & (torch.where(pad[..., None], g1.abs(), 0.0).max() == 0.0) & (g1[1].abs().max() == 0.0),
+                "a gradient of the padding or of row 1")
+    checks.verify()
 
 
 @pytest.mark.parametrize("B,T,C,H", [(4, 40, 1, 320), (3, 20, 2, 64), (300, 4, 2, 64)])
@@ -249,9 +318,12 @@ def test_sigreg_batch(B, T, C, H, monkeypatch):
         value.backward()
         values.append((value.detach(), z.grad))
     (v0, g0), (v1, g1) = values
-    torch.testing.assert_close(v1, v0, rtol=1e-5, atol=0)
-    torch.testing.assert_close(g1, g0, rtol=1e-4, atol=1e-7)
-    assert float(g1[pad].abs().max()) == 0.0 and float(g1[:, 1].abs().max()) == 0.0
+    checks = Checks()
+    checks.close(v1, v0, rtol=1e-5, atol=0)
+    checks.close(g1, g0, rtol=1e-4, atol=1e-7)
+    checks.true(pad.any() & (torch.where(pad[..., None], g1.abs(), 0.0).max() == 0.0) & (g1[:, 1].abs().max() == 0.0),
+                "a gradient of the padding or of patch 1")
+    checks.verify()
 
 
 @pytest.mark.parametrize("loss", ["rep", "joint"])
@@ -263,8 +335,10 @@ def test_losses(loss, monkeypatch):
     else:
         fn = lambda h_, k_, p_: torch.stack(L.contrastive_losses(f, h_, k_, [], p_, 0.3))
     (v0, g0), (v1, g1) = both(fn, monkeypatch, h, key, pad)
-    torch.testing.assert_close(v1, v0, rtol=1e-5, atol=1e-6)
-    assert rel(g1, g0) < 3e-3
+    checks = Checks()
+    checks.close(v1, v0, rtol=1e-5, atol=1e-6)
+    checks.true(gap(g1, g0) < 3e-3, "the gradient")
+    checks.verify()
 
 
 def time_masks(N, T, queries, K=9):
@@ -287,7 +361,7 @@ def attention_pair(mask, iv, skip, heads, head, seed=4):
     values. The output has the tokens from ``skip`` on."""
     N, S = mask.shape[0], mask.shape[-1]
     g = torch.Generator().manual_seed(seed)
-    qkv = [torch.randn(N, S, heads, head, generator=g).to(DEVICE) for _ in range(3)]
+    qkv = list(torch.stack([torch.randn(N, S, heads, head, generator=g) for _ in range(3)]).to(DEVICE))
     weight = torch.randn(N, S - skip, heads, head, generator=g).to(DEVICE)
     qkv[0] = qkv[0][:, skip:]
 
@@ -302,6 +376,7 @@ def attention_pair(mask, iv, skip, heads, head, seed=4):
     return run
 
 
+@pytest.mark.group("attention")
 @pytest.mark.parametrize("N, T, heads, head", [(4, 100, 2, 64), (3, 64, 1, 32), (3, 30, 3, 16), (3, 50, 1, 128),
                                                (3, 40, 8, 24), (3, 30, 3, 24), (3, 128, 8, 24),
                                                (3, 40, 8, 32), (3, 30, 3, 32), (3, 128, 8, 32),
@@ -319,11 +394,12 @@ def test_attention(streams, N, T, heads, head):
     (HEADS_EDGES), as in most tiles of a training."""
     mask, iv = time_masks(N, T, streams != "context")
     run = attention_pair(mask, iv, T if streams == "queries only" else 0, heads, head)
-    exact = run(False, torch.float32)
+    exact, checks = run(False, torch.float32), Checks()
     for a, b in zip(run(True, torch.float32), exact):
-        assert rel(a, b) < 5e-6
+        checks.true(gap(a, b) < 5e-6, "float32")
     for a, b, c in zip(run(True, HALF), run(False, HALF), exact):
-        assert rel(a, c) < 1.5 * rel(b, c)
+        checks.true(gap(a, c) < 1.5 * gap(b, c), "HALF")
+    checks.verify()
 
 
 def test_the_head_sizes_of_the_attention():
@@ -348,6 +424,7 @@ def test_the_kernels_of_each_head_size(head, path, monkeypatch):
     assert calls == ([f"{path}_{kernel}" for kernel in ("forward", "dq", "dkdv")] if path else [])
 
 
+@pytest.mark.group("attention")
 @pytest.mark.parametrize("blank", [False, True])
 @pytest.mark.parametrize("k", [1, 8])
 @pytest.mark.parametrize("queries_only", [False, True])
@@ -364,7 +441,7 @@ def test_attention_of_a_forecast_block(k, queries_only, blank):
         valid[:3] &= torch.arange(40)[None] < torch.tensor([[39], [20], [33]])
     mask, iv = TB.forecast_mask(valid, k).to(DEVICE), TB.forecast_intervals(valid.to(DEVICE), k)
     skip = 40 if queries_only else 0
-    q, keys, v = (torch.randn(4, 40 + k, 2, 64, generator=g).to(DEVICE) for _ in range(3))
+    q, keys, v = torch.stack([torch.randn(4, 40 + k, 2, 64, generator=g) for _ in range(3)]).to(DEVICE)
     out = kernels.attention(q[:, skip:], keys, v, *iv)
     exact = F.scaled_dot_product_attention(q[:, skip:].transpose(1, 2), keys.transpose(1, 2), v.transpose(1, 2),
                                            attn_mask=mask[:, None, skip:]).transpose(1, 2)
@@ -386,6 +463,7 @@ def dropout_reference(q, k, v, mask, skip, keep, p):
     return torch.einsum("nhrs,nshd->nrhd", weights * keep.transpose(1, 2) / kernels.keep_probability(p), v)
 
 
+@pytest.mark.group("attention")
 @pytest.mark.parametrize("heads, head", [(8, 32), (8, 24), (3, 32)])
 @pytest.mark.parametrize("streams", ["context", "two", "queries only"])
 def test_attention_with_dropout(streams, heads, head):
@@ -399,11 +477,10 @@ def test_attention_with_dropout(streams, heads, head):
     skip = T if streams == "queries only" else 0
     N, S = mask.shape[0], mask.shape[-1]
     g = torch.Generator().manual_seed(4)
-    qkv = [torch.randn(N, S, heads, head, generator=g).to(DEVICE) for _ in range(3)]
+    qkv = list(torch.stack([torch.randn(N, S, heads, head, generator=g) for _ in range(3)]).to(DEVICE))
     qkv[0] = qkv[0][:, skip:]
     weight = torch.randn(N, S - skip, heads, head, generator=g).to(DEVICE)
     keep = kernels.attention_keep(seed, N, S - skip, heads, S, p)
-    assert 0.6 < keep.float().mean() < 0.9
 
     def run(fused, dtype):
         q, k, v = (t.to(dtype).requires_grad_(True) for t in qkv)
@@ -411,10 +488,12 @@ def test_attention_with_dropout(streams, heads, head):
                else dropout_reference(q, k, v, mask, skip, keep, p))
         return [t.detach().float() for t in (out, *torch.autograd.grad(out, (q, k, v), weight.to(dtype)))]
     exact = run(False, torch.float32)
-    for a, b in zip(run(True, torch.float32), exact):
-        assert rel(a, b) < 5e-6
-    for a, b, c in zip(run(True, HALF), run(False, HALF), exact):
-        assert rel(a, c) < 1.5 * rel(b, c)
+    fused, half, torch_half = run(True, torch.float32), run(True, HALF), run(False, HALF)
+    kept, *errors = read(keep.float().mean(), *(gap(a, b) for a, b in zip(fused, exact)),
+                         *(gap(a, c) for a, c in zip(half, exact)), *(gap(b, c) for b, c in zip(torch_half, exact)))
+    assert 0.6 < kept < 0.9
+    assert all(e < 5e-6 for e in errors[:4])
+    assert all(a < 1.5 * b for a, b in zip(errors[4:8], errors[8:]))
 
 
 def dropout_reference_by_head(qkv, weight, mask, skip, keep, p):
@@ -431,29 +510,33 @@ def dropout_reference_by_head(qkv, weight, mask, skip, keep, p):
     return out
 
 
+@pytest.mark.group("attention")
 @pytest.mark.parametrize("streams", ["context", "two", "queries only"])
 def test_attention_dropout_at_the_shapes_of_the_run(streams):
-    """test_attention_with_dropout in float32 at the shapes of the dropout run: 8 heads of 32 (width 256), 2,048
-    patches (window 32,768, patch 16), forecast blocks of 1 to 64 patches, and dropout 0.1. The longest block has 64
-    patches (Intervals.reach): a dK/dV program of the query keys then reads 3 tiles of 32 query tokens, against 2 with
-    blocks of 1 to 9 patches. The interpreter of Triton runs 144 patches, with the same longest block."""
-    T, p, seed = 144 if kernels.INTERPRET else 2048, 0.1, seed_of(2026)
+    """test_attention_with_dropout in float32 at the shapes of the dropout run: 8 heads of 32 (width 256), forecast
+    blocks of 1 to 64 patches (window 32,768, patch 16), and dropout 0.1. The longest block has 64 patches
+    (Intervals.reach): a dK/dV program of the query keys then reads 3 tiles of 32 query tokens, against 2 with blocks
+    of 1 to 9 patches. 144 patches hold such a block, as the 2,048 patches of the run: a dK/dV program that reads only
+    the tokens of 32 patches after its tile fails here (a reach capped at 32 in _heads_dkdv), at 144 patches as at
+    2,048. The mask of the reference at 2,048 patches took 768 MiB of GPU memory."""
+    T, p, seed = 144, 0.1, seed_of(2026)
     mask, iv = time_masks(3, T, streams != "context", K=64)
     assert int(iv.reach) == (1 if streams == "context" else 64)
     skip = T if streams == "queries only" else 0
     N, S = mask.shape[0], mask.shape[-1]
     g = torch.Generator().manual_seed(4)
-    qkv = [torch.randn(N, S, 8, 32, generator=g).to(DEVICE) for _ in range(3)]
+    qkv = list(torch.stack([torch.randn(N, S, 8, 32, generator=g) for _ in range(3)]).to(DEVICE))
     qkv[0] = qkv[0][:, skip:]
     weight = torch.randn(N, S - skip, 8, 32, generator=g).to(DEVICE)
     q, k, v = (t.clone().requires_grad_(True) for t in qkv)
     out = kernels.attention(q, k, v, *iv, None, p, seed)
     fused = [out.detach(), *torch.autograd.grad(out, (q, k, v), weight)]
     keep = kernels.attention_keep(seed, N, S - skip, 8, S, p)
-    for a, b in zip(fused, dropout_reference_by_head(qkv, weight, mask, skip, keep, p)):
-        assert rel(a, b) < 5e-6
+    errors = read(*(gap(a, b) for a, b in zip(fused, dropout_reference_by_head(qkv, weight, mask, skip, keep, p))))
+    assert all(e < 5e-6 for e in errors)
 
 
+@pytest.mark.group("attention")
 @pytest.mark.parametrize("p", [0.1, 0.5])
 def test_dropout_keeps_each_weight_with_the_keep_probability(p):
     """kernels.attention_keep keeps a weight with the probability 1 - p, to the 16 bits of its random number, and the
@@ -462,45 +545,57 @@ def test_dropout_keeps_each_weight_with_the_keep_probability(p):
     keep = kernels.attention_keep(seed_of(7), 4, 128, 8, 128, p)
     rate, n = kernels.keep_probability(p), keep.numel()
     assert abs(rate - (1 - p)) < 2 ** -16
-    assert abs(float(keep.float().mean()) - rate) < 5 * math.sqrt(rate * (1 - rate) / n)
-    for dim, lag in [(3, 1), (3, 2), (3, 7), (3, 8), (1, 1), (2, 1), (0, 1)]:
+    lags = [(3, 1), (3, 2), (3, 7), (3, 8), (1, 1), (2, 1), (0, 1)]
+    mean, *pairs = read(keep.float().mean(), *((keep.narrow(dim, 0, keep.shape[dim] - lag)
+                                                & keep.narrow(dim, lag, keep.shape[dim] - lag)).float().mean()
+                                               for dim, lag in lags))
+    assert abs(mean - rate) < 5 * math.sqrt(rate * (1 - rate) / n)
+    for (dim, lag), both in zip(lags, pairs):
         size = keep.shape[dim] - lag
-        both = float((keep.narrow(dim, 0, size) & keep.narrow(dim, lag, size)).float().mean())
         assert abs(both - rate ** 2) < 5 * math.sqrt(rate ** 2 * (1 - rate ** 2) / (n * size / keep.shape[dim]))
 
 
+@pytest.mark.group("attention")
 def test_dropout_keeps_the_mean_output():
     """With values of 1, the output of each token is the sum of its kept weights over the keep probability. Its mean
     over the tokens, the heads and 8 seeds is 1, to 5 standard deviations, and the outputs move with the mask."""
     p, (mask, iv) = 0.3, time_masks(3, 64, True)
     N, S = mask.shape[0], mask.shape[-1]
     g = torch.Generator().manual_seed(9)
-    q, k = (torch.randn(N, S, 8, 32, generator=g).to(DEVICE) for _ in range(2))
+    q, k = torch.stack([torch.randn(N, S, 8, 32, generator=g) for _ in range(2)]).to(DEVICE)
     v = torch.ones(N, S, 8, 32, device=DEVICE)
     out = torch.stack([kernels.attention(q, k, v, *iv, None, p, seed_of(s))[..., 0] for s in range(8)])
-    assert torch.allclose(kernels.attention(q, k, v, *iv)[..., 0], torch.ones(()), atol=1e-6)
-    assert abs(float(out.mean()) - 1) < 5 * float(out.std()) / math.sqrt(out.numel()) and float(out.std()) > 0.02
+    no_dropout = kernels.attention(q, k, v, *iv)[..., 0]
+    ones, mean, std = read(torch.isclose(no_dropout, torch.ones((), device=DEVICE), atol=1e-6).all(), out.mean(),
+                           out.std())
+    assert ones   # torch.allclose with its default rtol 1e-5
+    assert abs(mean - 1) < 5 * std / math.sqrt(out.numel()) and std > 0.02
 
 
+@pytest.mark.group("attention")
 def test_the_seed_gives_the_mask():
     """2 calls with the same seed give the same output and the same gradients. Another seed gives another mask: the
     2 masks agree on a weight with the probability r^2 + (1 - r)^2 of 2 independent masks, r the keep probability."""
     mask, iv = time_masks(3, 64, True)
     N, S, p = mask.shape[0], mask.shape[-1], 0.2
     g = torch.Generator().manual_seed(10)
-    qkv = [torch.randn(N, S, 8, 32, generator=g).to(DEVICE) for _ in range(3)]
+    qkv = list(torch.stack([torch.randn(N, S, 8, 32, generator=g) for _ in range(3)]).to(DEVICE))
 
     def run(seed):
         q, k, v = (t.clone().requires_grad_(True) for t in qkv)
         out = kernels.attention(q, k, v, *iv, None, p, seed_of(seed))
         return [out, *torch.autograd.grad(out.square().sum(), (q, k, v))]
     a, b, c = run(11), run(11), run(12)
-    assert all(torch.equal(x, y) for x, y in zip(a, b))
-    assert not any(torch.equal(x, y) for x, y in zip(a, c))
     one, other = (kernels.attention_keep(seed_of(s), N, S, 8, S, p) for s in (11, 12))
+    assert all(x.shape == y.shape for x, y in zip(a, c))   # torch.equal also reads the shapes
+    *equal, other_equal, agree = read(*((x == y).all() for x, y in zip(a, b)),
+                                      torch.stack([(x == y).all() for x, y in zip(a, c)]).any(),
+                                      (one == other).float().mean())
+    assert all(equal)
+    assert not other_equal
     r, n = kernels.keep_probability(p), one.numel()
     same = r ** 2 + (1 - r) ** 2
-    assert abs(float((one == other).float().mean()) - same) < 5 * math.sqrt(same * (1 - same) / n)
+    assert abs(agree - same) < 5 * math.sqrt(same * (1 - same) / n)
 
 
 def generator_state():
@@ -508,26 +603,28 @@ def generator_state():
     return torch.cuda.get_rng_state() if DEVICE == "cuda" else torch.get_rng_state()
 
 
+@pytest.mark.group("attention")
 def test_dropout_0_is_the_attention_without_dropout():
     """Dropout 0 runs the kernels without dropout: the same output and gradients to the bit, and no draw from the
     generator. With dropout and no seed, kernels.attention draws its seed from the generator of the device of q
     (kernels.dropout_seed)."""
     _, iv = time_masks(3, 64, True)
     g = torch.Generator().manual_seed(12)
-    qkv = [torch.randn(3, 128, 8, 32, generator=g).to(DEVICE) for _ in range(3)]
+    qkv = list(torch.stack([torch.randn(3, 128, 8, 32, generator=g) for _ in range(3)]).to(DEVICE))
 
     def run(*dropout):
         q, k, v = (t.clone().requires_grad_(True) for t in qkv)
         out = kernels.attention(q, k, v, *iv, None, *dropout)
         return [out, *torch.autograd.grad(out.square().sum(), (q, k, v))]
     state = generator_state()
-    assert all(torch.equal(x, y) for x, y in zip(run(), run(0.0)))
-    assert torch.equal(generator_state(), state)
+    flags = [(x == y).all() for x, y in zip(run(), run(0.0))]
+    assert torch.equal(generator_state(), state)          # a state of the generator on the CPU: no wait
     torch.manual_seed(13)
     seed = kernels.dropout_seed(torch.device(DEVICE))
     torch.manual_seed(13)
-    assert all(torch.equal(x, y) for x, y in zip(run(0.2), run(0.2, seed)))
-    assert not torch.equal(run(0.2)[0], run(0.2)[0])      # each call draws a new seed
+    flags += [(x == y).all() for x, y in zip(run(0.2), run(0.2, seed))]
+    flags.append(~(run(0.2)[0] == run(0.2)[0]).all())    # each call draws a new seed
+    assert all(read(*flags))
 
 
 def test_dropout_needs_the_kernels_of_all_heads():
@@ -544,14 +641,22 @@ def test_dropout_needs_the_kernels_of_all_heads():
 def frozen_backbone(query_tokens=True, width=64, heads=1):
     """A small Timestral backbone, with the query tokens or with none (window 512, forecast blocks of 8 patches), in
     eval mode, with random weights and float32 layers. ``width`` and ``heads``: width 192 and 8 heads give the heads of
-    the runs at width 192 (8 heads of 24)."""
+    the runs at width 192 (8 heads of 24). The weights start on the GPU (the generator of the GPU, seed 6): no copy of
+    each weight to a busy GPU."""
     torch.manual_seed(6)
-    backbone = M.build_backbone(arch="timestral", width=width, heads=heads, encoder_layers=2, forecaster_layers=2,
-                                query_tokens=query_tokens, block_size=8, window=32, dtype="fp32")
-    if query_tokens:
-        with torch.no_grad():
-            backbone.transformer.forecast_query.normal_()
+    with torch.device(DEVICE):
+        backbone = M.build_backbone(arch="timestral", width=width, heads=heads, encoder_layers=2, forecaster_layers=2,
+                                    query_tokens=query_tokens, block_size=8, window=32, dtype="fp32")
+        if query_tokens:
+            with torch.no_grad():
+                backbone.transformer.forecast_query.normal_()
     return backbone.to(DEVICE).eval()
+
+
+def frozen_head(width):
+    """The resblock head of 21 quantiles on the GPU, in eval mode, with its weights made on the GPU."""
+    with torch.device(DEVICE):
+        return train_head.make_head("resblock", width, TB.QUANTILES).to(DEVICE).eval()
 
 
 def frozen_rows():
@@ -568,7 +673,7 @@ def test_the_frozen_passes_with_the_fused_kernels(width, heads, monkeypatch):
     of torch, in float32: the latents and the query tokens of a head step of train_head.py, and the B4 forecast of
     score.py (2 forecast blocks). They agree to the float32 rounding. One head of 64, and 8 heads of 24."""
     backbone, (x, series) = frozen_backbone(width=width, heads=heads), frozen_rows()
-    head = train_head.make_head("resblock", width, TB.QUANTILES).to(DEVICE).eval()
+    head = frozen_head(width)
     ids = torch.zeros(5, dtype=torch.long, device=DEVICE)
     out, calls, attention = [], [], kernels.attention
     monkeypatch.setattr(kernels, "attention", lambda *a: calls.append(1) or attention(*a))
@@ -585,8 +690,8 @@ def test_the_frozen_passes_with_the_fused_kernels(width, heads, monkeypatch):
         forecast = score.Forecaster(backbone, head, 160, "H", torch.device(DEVICE)).b4(x[:, -512:])
         out.append((h, copies[0], torch.from_numpy(forecast)))
     assert len(calls) == 2 + 2 + 2 + 2 * 2   # the encoder and the query pass, then the encoder and 2 passes of B4
-    for a, b in zip(*out):
-        assert rel(b, a) < 1e-5
+    (h, copy, forecast), (fused_h, fused_copy, fused_forecast) = out
+    assert all(e < 1e-5 for e in read(gap(fused_h, h), gap(fused_copy, copy))) and rel(fused_forecast, forecast) < 1e-5
 
 
 @pytest.mark.parametrize("width, heads", [(64, 1), (192, 8)])
@@ -598,7 +703,7 @@ def test_the_multivariate_b4_with_the_fused_kernels(query_tokens, width, heads, 
     passes of one latent with no query tokens (TimestralBackbone.roll_out). The forecasts of each row agree to the
     float32 rounding. One head of 64, and 8 heads of 24."""
     backbone, (x, series) = frozen_backbone(query_tokens, width, heads), frozen_rows()
-    head = train_head.make_head("resblock", width, TB.QUANTILES).to(DEVICE).eval()
+    head = frozen_head(width)
     out, calls, attention = [], [], kernels.attention
     monkeypatch.setattr(kernels, "attention", lambda *a: calls.append(1) or attention(*a))
     for fused in (False, True):
@@ -649,7 +754,8 @@ STEP = ["--arch", "timestral", "--width", "64", "--heads", "2", "--encoder-layer
     (["--horizons", "3"], 10)])
 def test_a_training_step_with_the_fused_kernels(flags, layers, monkeypatch):
     """The loss and the gradients of a step with --kernels fused and with --kernels torch, with float32 layers and
-    float32 products in the kernels: they agree to 1e-4, as the kernels of the losses. Rows 1 and 2 have left padding,
+    float32 products in the kernels: they agree to 1e-4, as the kernels of the losses. train.build makes the weights on
+    the GPU, with the generator of the GPU from the same seed in the 2 modes. Rows 1 and 2 have left padding,
     and row 4 is padding only. ``layers``: the passes of a layer with the fused attention, 2 for the encoder of the
     student, 2 for the teacher and 2 for each pass of the forecaster. The torch code runs the encoder of the student with
     DropKey, which drops keys at random, and a head size of 20, which no kernel takes. The flags of the runs at width
@@ -667,7 +773,8 @@ def test_a_training_step_with_the_fused_kernels(flags, layers, monkeypatch):
         args.precision = "fp32"
         monkeypatch.setattr(L, "KERNELS", mode)
         torch.manual_seed(0)
-        model, _ = train.build(args, torch.device(DEVICE))
+        with torch.device(DEVICE):   # the weights start on the GPU: no copy of each weight to a busy GPU
+            model, _ = train.build(args, torch.device(DEVICE))
         series = M.Series(torch.tensor([0, 0, 1, 2, -1]), torch.tensor([0, 1, 0, 0, 0]),
                           DEVICE) if args.covariates else None
         torch.manual_seed(1)
@@ -675,8 +782,10 @@ def test_a_training_step_with_the_fused_kernels(flags, layers, monkeypatch):
         assert len(calls) == (0 if mode == "torch" else layers)
         loss.backward()
         out.append((loss.detach(), torch.cat([p.grad.flatten() for p in model.parameters() if p.grad is not None])))
-    torch.testing.assert_close(out[1][0], out[0][0], rtol=1e-5, atol=0)
-    assert rel(out[1][1], out[0][1]) < 1e-4
+    checks = Checks()
+    checks.close(out[1][0], out[0][0], rtol=1e-5, atol=0)
+    checks.true(gap(out[1][1], out[0][1]) < 1e-4, "the gradients")
+    checks.verify()
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a GPU")

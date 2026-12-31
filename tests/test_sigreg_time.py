@@ -16,9 +16,11 @@ import loss as L  # noqa: E402
 import train  # noqa: E402
 
 B, T, C, K = 4, 12, 2, 8
-# A tiny model of the query tokens on random rows, with no teacher.
+# A tiny model of the query tokens on random rows of 64 values (4 patches), with no teacher. The query tokens have
+# blocks of 1 to 2 patches. The tests of a step read the calls and the generator, not the values of the terms.
 TINY = ["--arch", "timestral", "--query-tokens", "--rep-weight", "0", "--teacher", "none", "--width", "32", "--heads",
-        "2", "--encoder-layers", "1", "--forecaster-layers", "1", "--window", "256", "--device", "cpu"]
+        "2", "--encoder-layers", "1", "--forecaster-layers", "1", "--window", "64", "--forecast-block", "2", "--device",
+        "cpu"]
 
 
 def latents(seed=0):
@@ -88,7 +90,7 @@ def step(flags):
         args = train.parse_args(TINY + ["--batch-size", "3"] + flags)
         torch.manual_seed(0)
         model, _ = train.build(args, torch.device("cpu"))
-        x = 10.0 + torch.cumsum(torch.randn(3, 256, 1, generator=torch.Generator().manual_seed(1)), dim=1)
+        x = 10.0 + torch.cumsum(torch.randn(3, 64, 1, generator=torch.Generator().manual_seed(1)), dim=1)
         ids = torch.zeros(3, dtype=torch.long)
         torch.manual_seed(2)
         _, terms, _ = train.latent_objective(model.train(), x, ids, ids, None, None, args)

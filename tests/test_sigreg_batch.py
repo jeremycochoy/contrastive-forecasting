@@ -17,8 +17,11 @@ import loss as L  # noqa: E402
 import train  # noqa: E402
 
 B, T, C, K = 5, 7, 2, 8
+# A tiny model of the query tokens on random rows of 64 values (4 patches), with no teacher. The query tokens have
+# blocks of 1 to 2 patches. The tests of a step read the calls and the generator, not the values of the terms.
 TINY = ["--arch", "timestral", "--query-tokens", "--rep-weight", "0", "--teacher", "none", "--width", "32", "--heads",
-        "2", "--encoder-layers", "1", "--forecaster-layers", "1", "--window", "256", "--device", "cpu"]
+        "2", "--encoder-layers", "1", "--forecaster-layers", "1", "--window", "64", "--forecast-block", "2", "--device",
+        "cpu"]
 
 
 def latents(seed=0):
@@ -130,15 +133,21 @@ def step(flags):
         args = train.parse_args(TINY + ["--batch-size", "3"] + flags)
         torch.manual_seed(0)
         model, _ = train.build(args, torch.device("cpu"))
-        x = 10.0 + torch.cumsum(torch.randn(3, 256, 1, generator=torch.Generator().manual_seed(1)), dim=1)
+        x = 10.0 + torch.cumsum(torch.randn(3, 64, 1, generator=torch.Generator().manual_seed(1)), dim=1)
         ids = torch.zeros(3, dtype=torch.long)
         torch.manual_seed(2)
         _, terms, _ = train.latent_objective(model.train(), x, ids, ids, None, None, args)
     return torch.get_rng_state(), calls, terms
 
 
-def test_the_term_reads_the_projections_of_sigreg_on_h_and_draws_no_random_number():
-    state_off, calls_off, terms_off = step([])
+@pytest.fixture(scope="module")
+def default_step():
+    """step([]): the 3 tests of a step compare their step with this one."""
+    return step([])
+
+
+def test_the_term_reads_the_projections_of_sigreg_on_h_and_draws_no_random_number(default_step):
+    state_off, calls_off, terms_off = default_step
     state_on, calls_on, terms_on = step(["--sigreg-batch", "1"])
     assert not calls_off["sigreg_batch"] and "sigreg_batch" not in terms_off and "sigreg_batch" in terms_on
     assert torch.equal(state_on, state_off)                 # no draw of its own
@@ -146,17 +155,17 @@ def test_the_term_reads_the_projections_of_sigreg_on_h_and_draws_no_random_numbe
     assert a_e is None and a_b is a_h                       # SIGReg on e draws its own projections
 
 
-def test_in_place_of_sigreg_on_h_the_term_draws_the_projections_of_sigreg_on_h():
-    state_h, _, terms_h = step([])
+def test_in_place_of_sigreg_on_h_the_term_draws_the_projections_of_sigreg_on_h(default_step):
+    state_h, _, terms_h = default_step
     state_b, calls_b, terms_b = step(["--sigreg-h", "0", "--sigreg-batch", "1"])
     assert len(calls_b["sigreg"]) == 1 and len(calls_b["sigreg_batch"]) == 1
     assert "sigreg_h" not in terms_b and "sigreg_batch" in terms_b and "sigreg_batch" not in terms_h
     assert torch.equal(state_b, state_h)                    # one draw, at the place of the draw of SIGReg on h
 
 
-def test_with_the_time_axis_and_no_sigreg_on_h_the_2_terms_share_one_draw():
+def test_with_the_time_axis_and_no_sigreg_on_h_the_2_terms_share_one_draw(default_step):
     # The terms on h of RSphere (#528): SIGReg on the time axis and on the batch axis, with no SIGReg on h.
-    state_h, _, _ = step([])
+    state_h, _, _ = default_step
     state, calls, terms = step(["--sigreg-h", "0", "--sigreg-t", "1", "--sigreg-batch", "1"])
     assert sorted(t for t in terms if t.startswith("sigreg")) == ["sigreg_batch", "sigreg_e", "sigreg_t"]
     assert len(calls["sigreg"]) == 1 and len(calls["sigreg_batch"]) == 1

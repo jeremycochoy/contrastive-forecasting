@@ -29,7 +29,13 @@ import train_head  # noqa: E402
 
 DATA = Path(__file__).resolve().parent / "data"
 CORPUS = ["--data-root", str(DATA / "corpus"), "--data-index", str(DATA / "index.json.gz")]
-GPU = pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a GPU")
+
+
+def GPU(test):
+    """The marks of a test that needs a GPU: it runs in the GPU worker of tests/conftest.py, and it skips with no GPU."""
+    return pytest.mark.gpu(pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a GPU")(test))
+
+
 # The code of #497 gives 5.6 to 6.5 steps/s on an RTX 4090 of elisa (2026-12-01, 5 runs, a job of
 # another session on the GPU, a CPU load of 8 to 12 on 32 threads). The bound leaves room for a slower
 # GPU and for a machine with more load.
@@ -37,10 +43,14 @@ MIN_STEPS_PER_S = 1.0
 
 
 @GPU
+@pytest.mark.group("default-model", large=True)
 def test_speed(tmp_path, capsys):
-    train.main(["--steps", "10", "--batch-size", "8", "--log-every", "5", "--save-every", "1000",
+    """The default model at 4 rows: at 4 and 8 rows, most of the time of a step is its fixed cost. 4 rows take about
+    300 MiB less GPU memory than 8. A step that waits 1 s more (a sleep after the backward) fails the bound at 4 rows
+    as at 8 rows."""
+    train.main(["--steps", "6", "--batch-size", "4", "--log-every", "3", "--save-every", "1000",
                 "--save-at", "", "--save-dir", str(tmp_path), "--run-name", "t"] + CORPUS)
-    # The last rate is that of the steps 6 to 10: step 1 holds the start of CUDA.
+    # The last rate is that of the steps 4 to 6: step 1 holds the start of CUDA.
     rate = float(re.findall(r"([\d.]+) steps/s", capsys.readouterr().out)[-1])
     assert rate >= MIN_STEPS_PER_S
 
@@ -126,6 +136,7 @@ def one_step(args, sync_check=False):
 
 
 @GPU
+@pytest.mark.group("compile-small")
 def test_the_compiled_step_waits_for_no_sync_and_changes_the_numbers_less_than_bf16(float32_products, monkeypatch):
     """One step with the compiled layers and the fused kernels makes no sync in its forward and its backward. Against
     the same step with the eager layers, the loss and the gradients differ less than the step in bf16 and the step in
@@ -144,6 +155,7 @@ def test_the_compiled_step_waits_for_no_sync_and_changes_the_numbers_less_than_b
 
 
 @GPU
+@pytest.mark.group("compile-small")
 @pytest.mark.parametrize("flags", [[], ["--representation-pair", "false"], ["--forecast-negatives", "matched"]])
 def test_the_contrastive_step_and_its_csv_parts_wait_for_no_sync(flags, float32_products, monkeypatch):
     """The contrastive loss and its parts of the losses CSV (the cosines, the gaps, the floor, the negatives part and
@@ -220,6 +232,7 @@ def layer_inputs(N=3, T=64, width=64, heads=2, seed=0):
 
 
 @GPU
+@pytest.mark.group("compile-layer")
 @pytest.mark.parametrize("variate", [False, True])
 def test_a_compiled_layer_with_dropout_gives_the_gradient_of_its_own_forward(variate, float32_products):
     """A compiled layer in training, with dropout 0.1 in the fused attention (2 heads of 32), in the feed-forward net,
@@ -256,6 +269,7 @@ def dropout_spy(monkeypatch):
 
 
 @GPU
+@pytest.mark.group("compile-small")
 def test_a_compiled_step_with_dropout_runs_the_fused_attention_and_repeats_with_the_same_seeds(float32_products,
                                                                                              monkeypatch):
     """A compiled step with --dropout 0.1 (2 heads of 32) runs the time attention of the student with the dropout of the
@@ -280,6 +294,7 @@ def test_a_compiled_step_with_dropout_runs_the_fused_attention_and_repeats_with_
 
 
 @GPU
+@pytest.mark.group("compile-small")
 def test_a_save_of_the_eager_dropout_path_resumes_on_the_fused_kernels(tmp_path, capsys, monkeypatch):
     """The code f2c21236 trains --dropout 0.1 with the attention of torch and no compile. A save of this path (here
     --kernels torch --compile false) resumes with the flags of the run: the compiled layers and the dropout of the
@@ -299,6 +314,7 @@ def test_a_save_of_the_eager_dropout_path_resumes_on_the_fused_kernels(tmp_path,
 
 
 @GPU
+@pytest.mark.group("head-run", large=True)
 def test_a_head_run_takes_segments_that_grow(tmp_path):
     """train_head.main on a GPU sets expandable_segments in the cache of torch: copy_loss gives the head another count
     of latents at each step, and with fixed segments the cache grew from 18 to 30 GB in 2,000 steps (RTX 5090)."""
@@ -313,6 +329,7 @@ def test_a_head_run_takes_segments_that_grow(tmp_path):
 
 
 @GPU
+@pytest.mark.group("compile-head", first=True)
 def test_the_compiled_head_changes_the_numbers_less_than_tf32(matmul_tf32):
     """The resblock head of 21 quantiles (the head of a Timestral backbone), with the TF32 products of train_head.py:
     the compiled head and the eager head differ less than 2 times the eager head with TF32 and in float32 differ. The

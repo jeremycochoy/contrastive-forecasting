@@ -1,0 +1,370 @@
+"""The runner of the tests (#534): one import of torch, then forked workers that collect their own files.
+
+The main process imports torch, torch._dynamo and the code that most tests read, one time. Then it forks WORKERS
+workers. A worker runs 1 thread of torch, thus the suite takes at most WORKERS cores of the machine. A worker asks the
+main process for the next test file, collects it (with its own imports), runs its tests, and sends each report to the
+main process, which prints it. A file can split into groups (the group mark): the first worker that collects the file
+runs one group, and the main process gives the other groups to the next workers that ask. The GPU tests (the gpu
+mark) run in the first GPU_WORKERS workers only (CF_TEST_GPU_WORKERS, 1 by default), on the GPU with the most free
+memory. The other workers see no GPU. The main process does not start CUDA: a fork after the start of CUDA can not
+use the GPU.
+
+CF_TEST_WORKERS sets the count of all the workers. With 1, the tests run in the main process, in the order of pytest.
+"""
+import gc
+import os
+import sys
+
+gc.disable()   # the imports and the tests make many objects: no collection of garbage (gc.freeze before the fork)
+THREADS = "1"
+# TORCHINDUCTOR_COMPILE_THREADS: torch.compile compiles in the test process, with no pool of compile processes (one
+# process for each core of the machine by default). The compiled code is the same.
+for _name in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "TORCHINDUCTOR_COMPILE_THREADS"):
+    os.environ[_name] = THREADS
+os.environ["PYTORCH_NVML_BASED_CUDA_CHECK"] = "1"   # torch.cuda.is_available() reads NVML and does not start CUDA
+# torch_xla is not installed. With no GPU, each torch.autocast("cuda") looks for it on disk (5 ms in a training step):
+# this entry gives the same answer at once.
+sys.modules.setdefault("torch_xla", None)
+
+
+def free_memory():
+    """[the free memory of each GPU in MiB], in the order of the PCI bus (NVML). [] with no NVML or no GPU."""
+    try:
+        import pynvml
+        pynvml.nvmlInit()
+        return [pynvml.nvmlDeviceGetMemoryInfo(pynvml.nvmlDeviceGetHandleByIndex(i)).free // 2 ** 20
+                for i in range(pynvml.nvmlDeviceGetCount())]
+    except Exception:   # noqa: BLE001 (no NVML, or no GPU: torch finds the GPUs itself)
+        return []
+
+
+FREE = free_memory()
+if "CUDA_VISIBLE_DEVICES" not in os.environ and FREE:   # the GPU with the most free memory
+    os.environ["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
+    os.environ["CUDA_VISIBLE_DEVICES"] = str(max(range(len(FREE)), key=FREE.__getitem__))
+
+import fnmatch  # noqa: E402
+import multiprocessing.connection  # noqa: E402
+import shutil  # noqa: E402
+import signal  # noqa: E402
+import tempfile  # noqa: E402
+import traceback  # noqa: E402
+import warnings  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+import pytest  # noqa: E402
+import torch  # noqa: E402
+from _pytest.reports import TestReport  # noqa: E402  (pytest.TestReport from pytest 7 on)
+
+torch.set_num_threads(int(THREADS))
+import torch._dynamo  # noqa: E402,F401  (torch.optim and torch.utils.checkpoint import it at their first call)
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import train  # noqa: E402,F401  (the code that most test files read: data, model, loss, kernels)
+
+WORKERS = int(os.environ.get("CF_TEST_WORKERS", str(min(8, os.cpu_count() or 1))))
+NO_GPU = False   # True in a CPU worker: it sees no GPU and never starts CUDA
+# A GPU worker takes up to 1,200 MiB of GPU memory: 480 MiB for CUDA, and the rest for the tests and the cache of the
+# allocator of torch. The free memory of a GPU that other jobs book is not its room, thus 1 GPU worker by default.
+GPU_WORKERS = int(os.environ.get("CF_TEST_GPU_WORKERS", "1"))
+# CF_TEST_GPU_MIB: the limit of the memory of the allocator of torch for each GPU worker, in MiB ("600,250": 600 MiB for
+# the first GPU worker, 250 for the second). The memory of CUDA itself comes on top. A test above its limit fails.
+GPU_MIB = [int(m) for m in os.environ.get("CF_TEST_GPU_MIB", "").split(",") if m]
+# The files with GPU tests: a GPU worker collects them, runs their GPU tests, and gives their other tests to the next
+# workers that ask. Then the files that take the most time. The workers take these files first.
+GPU_FILES = ("test_speed.py", "test_kernels.py", "test_timestral_blocks.py")
+FIRST = GPU_FILES + ("test_mup.py", "test_numbers.py", "test_timestral.py", "test_init_from.py", "test_latent_metrics.py",
+                     "test_schedule.py")
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_configure(config):
+    """The marks, and a temporary folder of this session only (--basetemp). The other pytest sessions of the user
+    delete the old folders of /tmp/pytest-of-<user>, also a folder of a session that runs."""
+    config.addinivalue_line("markers", "gpu: the test needs a GPU, and runs in the GPU worker")
+    config.addinivalue_line("markers", "group(name, first=False, large=False): the tests of a file with the same group "
+                                       "name run in one worker. first: the group starts first. large: a GPU group "
+                                       "with more than 200 MiB of GPU memory, for the first GPU worker only")
+    if config.option.basetemp is None:
+        config.option.basetemp = config.private_basetemp = tempfile.mkdtemp(prefix="cf-tests-")
+
+
+def pytest_unconfigure(config):
+    if getattr(config, "private_basetemp", None):
+        shutil.rmtree(config.private_basetemp, ignore_errors=True)
+
+
+@pytest.fixture(autouse=True)
+def the_state_of_torch():
+    """Each test starts with the state of a new process: 1 thread, the seed 0 and the float32 products of the GPU.
+    Thus a test does not read the state that the tests before it in the same worker leave."""
+    torch.set_num_threads(int(THREADS))
+    if NO_GPU:   # torch.manual_seed also keeps the seed for a later start of CUDA, with a copy of the stack: 0.6 ms
+        torch.default_generator.manual_seed(0)
+    else:
+        torch.manual_seed(0)
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = True
+    yield
+
+
+def parallel(config):
+    return WORKERS > 1 and not config.option.collectonly
+
+
+def group_key(item):
+    """(is a GPU test, the name of the group mark, is a large GPU group): the tests of a file with one key run in one
+    worker, in order."""
+    mark = item.get_closest_marker("group")
+    gpu = item.get_closest_marker("gpu") is not None
+    return gpu, mark.args[0] if mark else "", gpu and bool(mark and mark.kwargs.get("large"))
+
+
+def units_of(config):
+    """The test files of the command, the files of FIRST first. A directory gives its test files."""
+    patterns, units = config.getini("python_files"), []
+    for arg in config.args:
+        path = Path(config.invocation_params.dir, arg.split("::")[0])
+        if path.is_dir():
+            units += sorted(str(p) for p in path.rglob("*.py") if any(fnmatch.fnmatch(p.name, pat) for pat in patterns))
+        else:
+            units.append(arg)
+    rank = {name: k for k, name in enumerate(FIRST)}
+    return sorted(units, key=lambda unit: rank.get(Path(unit.split("::")[0]).name, len(FIRST)))
+
+
+class Sender:
+    """The plugin of a worker: it sends each report and each warning of a test to the main process."""
+
+    def __init__(self, conn, config):
+        self.conn, self.config = conn, config
+
+    def send(self, kind, report):
+        self.conn.send((kind, self.config.hook.pytest_report_to_serializable(config=self.config, report=report)))
+
+    @pytest.hookimpl(trylast=True)
+    def pytest_runtest_logreport(self, report):
+        self.send("report", report)
+
+    @pytest.hookimpl(trylast=True)
+    def pytest_collectreport(self, report):
+        if report.failed:
+            self.send("collectreport", report)
+
+    @pytest.hookimpl(trylast=True)
+    def pytest_warning_recorded(self, warning_message, when, nodeid, location):
+        if when == "runtest":
+            self.conn.send(("warning", (str(warning_message.message), warning_message.filename,
+                                        warning_message.lineno, nodeid, location)))
+
+
+class Worker:
+    """A forked process: it collects the files that the main process gives, and runs their tests."""
+
+    def __init__(self, session, conn, gpu, index):
+        self.session, self.conn, self.gpu, self.files = session, conn, gpu, {}
+        self.first_gpu, self.limit = index == 0, (GPU_MIB[index] if gpu and index < len(GPU_MIB) else None)
+        if not gpu:   # a CPU worker sees no GPU, thus it starts no CUDA (torch counts the GPUs again until CUDA starts)
+            global NO_GPU
+            os.environ["CUDA_VISIBLE_DEVICES"], NO_GPU = "", True
+        else:   # the garbage collector frees the GPU memory of the tensors in reference cycles
+            gc.enable()
+        config = session.config
+        config.pluginmanager.unregister(name="terminalreporter")
+        config.pluginmanager.register(Sender(conn, config), "cf-sender")
+
+    def collect(self, unit):
+        """The groups {key: [items]} of a file: the groups of the mark group(name, first=True) first, then in the order
+        of the items. A worker collects a file one time."""
+        if unit not in self.files:
+            groups, first = {}, set()
+            for item in self.session.perform_collect([unit]):
+                key, mark = group_key(item), item.get_closest_marker("group")
+                groups.setdefault(key, []).append(item)
+                if mark is not None and mark.kwargs.get("first"):
+                    first.add(key)
+            self.files[unit] = {key: groups[key] for key in sorted(groups, key=lambda key: key not in first)}
+        return self.files[unit]
+
+    def may_run(self, key):
+        """A large GPU group runs in the first GPU worker only: the GPU workers then take at most one large group at a
+        time together."""
+        return key[0] == self.gpu and (not key[2] or self.first_gpu)
+
+    def next_items(self):
+        """The items of the next group that the main process gives, or [] at the end."""
+        while True:
+            self.conn.send(("next", None))
+            task = self.conn.recv()
+            if task is None:
+                return []
+            unit, key = task
+            groups = self.collect(unit)
+            if key is not None:
+                return groups.get(key, [])
+            mine = next((k for k in groups if self.may_run(k)), next((k for k in groups if not k[0]), None))
+            self.conn.send(("groups", (unit, [k for k in groups if k != mine],
+                                       sum(len(items) for items in groups.values()))))
+            if mine is not None:
+                return groups[mine]
+
+    def run(self):
+        items = self.next_items()
+        while items:
+            gpu_group = group_key(items[0])[0]
+            if gpu_group and self.limit and torch.cuda.is_available():
+                torch.cuda.set_per_process_memory_fraction(
+                    self.limit * 2 ** 20 / torch.cuda.get_device_properties(0).total_memory)
+            for k, item in enumerate(items):
+                upcoming = self.next_items() if k == len(items) - 1 else None
+                nextitem = items[k + 1] if upcoming is None else (upcoming[0] if upcoming else None)
+                self.conn.send(("start", (item.nodeid, item.location)))
+                item.ihook.pytest_runtest_protocol(item=item, nextitem=nextitem)
+            if gpu_group and torch.cuda.is_initialized():   # the cache of the allocator goes back to the GPU
+                torch.cuda.empty_cache()
+            items = upcoming
+
+
+def fork_worker(session, gpu, index):
+    """(pid, the connection of the main process) of a new worker: the worker ``index`` of the session."""
+    ours, theirs = multiprocessing.connection.Pipe()
+    sys.stdout.flush()
+    sys.stderr.flush()
+    pid = os.fork()
+    if pid == 0:
+        ours.close()
+        status = 0
+        try:
+            Worker(session, theirs, gpu, index).run()
+        except BaseException:   # noqa: BLE001 (the main process reports the test of the worker as failed)
+            traceback.print_exc()
+            status = 1
+        finally:
+            theirs.close()
+            os._exit(status)
+    theirs.close()
+    return pid, ours
+
+
+class Workers:
+    """The workers of a session, and the files and groups that they still have to run."""
+
+    def __init__(self, session, count):
+        self.session, self.config = session, session.config
+        # (file, group key, for the GPU workers only, for the first GPU worker only). A file of GPU_FILES goes to a GPU
+        # worker.
+        self.queue = [(unit, None, Path(unit.split("::")[0]).name in GPU_FILES, False) for unit in units_of(self.config)]
+        self.pool, self.ended = {}, 0   # the count of the tests that gave their last report
+        # The objects of torch and of the code go out of the collections of the garbage collector, and the workers
+        # keep it off: no collection takes 0.16 s in a random test or copies the shared memory pages of the main process.
+        gc.freeze()
+        # The main process makes the temporary folder: a worker that made it would first delete it, with the folders
+        # of the other workers in it.
+        self.config._tmp_path_factory.getbasetemp()
+        for w in range(count):
+            self.start(w)
+
+    def start(self, index):
+        gpu = index < GPU_WORKERS
+        pid, conn = fork_worker(self.session, gpu, index)
+        self.pool[conn] = {"pid": pid, "gpu": gpu, "first_gpu": index == 0, "test": None}
+
+    def next_task(self, state):
+        if self.session.shouldfail or self.session.shouldstop:
+            return None
+        # A GPU worker takes the first GPU task, else the first task. A CPU worker takes the first CPU task. A large
+        # GPU group goes to the first GPU worker only.
+        order = sorted(range(len(self.queue)), key=lambda k: not self.queue[k][2]) if state["gpu"] else range(
+            len(self.queue))
+        for k in order:
+            unit, key, gpu_only, large = self.queue[k]
+            if (state["gpu"] or not gpu_only) and (state["first_gpu"] or not large):
+                del self.queue[k]
+                return unit, key
+        return None
+
+    def fail(self, nodeid, location, message):
+        """Report a failed test that no worker reported."""
+        hook = self.config.hook
+        hook.pytest_runtest_logstart(nodeid=nodeid, location=location)
+        hook.pytest_runtest_logreport(report=TestReport(nodeid, location, {}, "failed", message, "call"))
+        hook.pytest_runtest_logfinish(nodeid=nodeid, location=location)
+
+    def stopped(self, conn):
+        """The worker of conn stopped. A stop with an error fails the suite: the main process reports it as a failed
+        test, at the test that ran."""
+        state = self.pool.pop(conn)
+        _, status = os.waitpid(state["pid"], 0)
+        code = os.waitstatus_to_exitcode(status)   # minus the signal number for a signal
+        if code != 0:
+            nodeid, location = state["test"] or (f"worker {state['pid']}", ("", None, ""))
+            self.fail(nodeid, location, f"the worker {state['pid']} stopped (exit code {code}) in this test")
+            self.ended += state["test"] is not None
+
+    def receive(self, conn):
+        state, hook = self.pool[conn], self.config.hook
+        try:
+            kind, value = conn.recv()
+        except EOFError:
+            return self.stopped(conn)
+        if kind == "next":
+            conn.send(self.next_task(state))
+        elif kind == "groups":
+            unit, keys, count = value
+            self.queue[:0] = [(unit, key, key[0], key[2]) for key in keys]
+            self.session.testscollected += count
+        elif kind == "start":
+            state["test"] = value
+            hook.pytest_runtest_logstart(nodeid=value[0], location=value[1])
+        elif kind == "report":
+            report = hook.pytest_report_from_serializable(config=self.config, data=value)
+            hook.pytest_runtest_logreport(report=report)
+            if report.when == "teardown":
+                state["test"] = None
+                self.ended += 1
+                hook.pytest_runtest_logfinish(nodeid=report.nodeid, location=report.location)
+        elif kind == "collectreport":
+            hook.pytest_collectreport(report=hook.pytest_report_from_serializable(config=self.config, data=value))
+        elif kind == "warning":
+            message, filename, lineno, nodeid, location = value
+            hook.pytest_warning_recorded.call_historic(kwargs=dict(
+                warning_message=warnings.WarningMessage(message, UserWarning, filename, lineno), when="runtest",
+                nodeid=nodeid, location=location))
+
+    def run(self):
+        def interrupt(signum, frame):   # a stop of the command (timeout, kill) also stops the workers
+            raise KeyboardInterrupt(f"signal {signum}")
+        signal.signal(signal.SIGTERM, interrupt)
+        try:
+            while self.pool:
+                for conn in multiprocessing.connection.wait(list(self.pool)):
+                    self.receive(conn)
+        except BaseException:
+            for state in self.pool.values():
+                os.kill(state["pid"], signal.SIGTERM)
+            raise
+        missing = self.session.testscollected - self.ended
+        if missing and not (self.session.shouldfail or self.session.shouldstop):
+            self.fail("tests/conftest.py::the_workers", (str(Path(__file__).name), None, "the workers"),
+                      f"{missing} of the {self.session.testscollected} collected tests gave no result")
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_collection(session):
+    """In parallel, the main process collects no file: each worker collects the files that it runs."""
+    if parallel(session.config):
+        session.items = []
+        return True
+    return None
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_runtestloop(session):
+    if not parallel(session.config):   # one process: the collection of garbage runs, for a long debug session
+        gc.freeze()
+        gc.enable()
+        return None
+    Workers(session, WORKERS).run()
+    if session.shouldfail:
+        raise session.Failed(session.shouldfail)
+    return True

@@ -52,9 +52,13 @@ def digest(tensors):
 
 @pytest.fixture(scope="module")
 def target():
-    """The first 2 batches of the target mix at seed 0, made with no access to the stream."""
+    """The first 2 batches of the target mix at seed 0, made with no access to the stream. A plain iterator replaces
+    data.prefetch: the thread of the test makes the 2 batches. The thread of data.prefetch makes a third batch before
+    it stops, and no test reads that batch. The batches stay the same. The threads of data.prefetch stay in the case
+    at 16 rows of test_the_rows_are_those_of_timestral_bit_for_bit."""
     with pytest.MonkeyPatch.context() as mp:
         no_stream(mp)
+        mp.setattr(data, "prefetch", lambda items, depth: iter(items))
         return list(itertools.islice(data.batches(256, **TARGET, seed=0, window=W), 2))
 
 
@@ -130,24 +134,30 @@ def run_and_resume(path, flags, monkeypatch):
     return calls, logs
 
 
+@pytest.mark.group("resume_synthetic")
 def test_a_resume_with_0_real_rows_makes_new_synthetic_rows(tmp_path, monkeypatch):
     """The run reads no real window, thus the count of its synthetic rows (forked ARMA and composite) gives the position
-    of its seed: 9 rows after step 1. With position 0, the resume made the rows of step 1 again."""
+    of its seed: 3 rows after step 1. A step has 4 rows of 64 values: 2 forked ARMA rows, 1 composite row and 1
+    crossfade row, which does not count. With position 0, the resume made the rows of step 1 again."""
     no_stream(monkeypatch)
-    calls, logs = run_and_resume(tmp_path, ["--batch-size", "16", "--arma-ratio", "0.125", "--composite-ratio",
-                                            "0.4375", "--crossfade-ratio", "0.4375", "--seed", "0"], monkeypatch)
+    calls, logs = run_and_resume(tmp_path, ["--window", "64", "--batch-size", "4", "--arma-ratio", "0.5",
+                                            "--composite-ratio", "0.25", "--crossfade-ratio", "0.25", "--seed", "0"],
+                                 monkeypatch)
     (start, first), (resume, again) = calls
-    assert (start, resume) == (0, 9) and first != again
+    assert (start, resume) == (0, 3) and first != again
     assert [(r["step"], r["hf_rows_consumed"], r["synth_rows_consumed"]) for log in logs for r in log] == [
-        ("1", "0", "9"), ("2", "0", "18"), ("2", "0", "18")]
+        ("1", "0", "3"), ("2", "0", "6"), ("2", "0", "6")]
 
 
+@pytest.mark.group("resume_real")
 def test_a_resume_with_real_rows_reads_the_rows_of_before(tmp_path, monkeypatch):
     """The position is the count of the real windows, as before: 4 after step 1. The digests come from the code before
     the change (commit c380ef2b), at the same flags. The series of the corpus have no missing value and no 0. Thus with
-    0 in place of NaN, the rows of the rules of Timestral (#518) are the rows of before."""
+    0 in place of NaN, the rows of the rules of Timestral (#518) are the rows of before. The check reads the batches
+    and no loss. Thus the run has no SIGReg term (--sigreg-e 0 --sigreg-h 0): SIGReg was most of the CPU time of its
+    steps."""
     calls, _ = run_and_resume(tmp_path, ["--batch-size", "8", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25",
-                                         "--seed", "1"] + CORPUS, monkeypatch)
+                                         "--seed", "1", "--sigreg-e", "0", "--sigreg-h", "0"] + CORPUS, monkeypatch)
     assert calls == [(0, "d775364ac9925eca"), (4, "e03cbf1e1b0e8fb9")]
 
 

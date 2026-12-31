@@ -31,44 +31,54 @@ NAMES_OF_THE_MARK = [
 ]
 
 
-def semicolon_alerts(text, suffix):
-    """Return the (line, column) of each Semicolon alert that Vale gives."""
+# One paragraph for each text: text i is on line 2 * i + 1.
+MARKDOWN = "\n\n".join(FORBIDDEN + NAMES_OF_THE_MARK) + "\n"
+# One comment line for each text: text i is on line i + 1, after "# ".
+PYTHON = "".join(f"# {line}\n" for line in FORBIDDEN + NAMES_OF_THE_MARK)
+
+
+def semicolon_alerts(texts):
+    """{suffix: the (line, column) of each Semicolon alert} of one run of Vale on the texts {suffix: text}, one file
+    for each text."""
     with tempfile.TemporaryDirectory() as tmp:
-        path = Path(tmp) / f"fixture{suffix}"
-        path.write_text(text, encoding="utf-8")
+        paths = {suffix: Path(tmp) / f"fixture{suffix}" for suffix in texts}
+        for suffix, text in texts.items():
+            paths[suffix].write_text(text, encoding="utf-8")
         result = subprocess.run(
-            ["vale", "--config", str(VALE_CONFIG), "--output", "JSON", str(path)],
+            ["vale", "--config", str(VALE_CONFIG), "--output", "JSON", *map(str, paths.values())],
             capture_output=True, text=True)
-    alerts = [a for file_alerts in json.loads(result.stdout).values() for a in file_alerts]
-    return sorted((a["Line"], a["Span"][0]) for a in alerts if a["Check"] == SEMICOLON_CHECK)
+    by_file = json.loads(result.stdout)
+    return {suffix: sorted((a["Line"], a["Span"][0]) for a in by_file.get(str(path), []) if a["Check"] == SEMICOLON_CHECK)
+            for suffix, path in paths.items()}
 
 
 @unittest.skipUnless(shutil.which("vale"), "vale is not installed")
 class TestSemicolonRule(unittest.TestCase):
 
+    @classmethod
+    def setUpClass(cls):
+        cls.alerts = semicolon_alerts({".md": MARKDOWN, ".py": PYTHON})
+
     # One alert for each forbidden semicolon, at the column of the mark.
     def test_markdown_alerts_each_forbidden_semicolon(self):
-        # One paragraph for each text: text i is on line 2 * i + 1.
-        text = "\n\n".join(FORBIDDEN + NAMES_OF_THE_MARK) + "\n"
         expected = [(2 * i + 1, t.index(";") + 1) for i, t in enumerate(FORBIDDEN)]
-        self.assertEqual(semicolon_alerts(text, ".md"), expected)
+        self.assertEqual(self.alerts[".md"], expected)
 
     def test_python_comment_alerts_each_forbidden_semicolon(self):
-        # One comment line for each text: text i is on line i + 1, after "# ".
-        text = "".join(f"# {line}\n" for line in FORBIDDEN + NAMES_OF_THE_MARK)
         expected = [(i + 1, t.index(";") + 3) for i, t in enumerate(FORBIDDEN)]
-        self.assertEqual(semicolon_alerts(text, ".py"), expected)
+        self.assertEqual(self.alerts[".py"], expected)
 
 
 def changed_list(repo, names):
     """The files that `ste-lint.sh --changed HEAD~1 --list` gives in a new git repository `repo` with one commit that
-    adds the Python files `names`."""
+    adds the Python files `names` (paths relative to `repo`)."""
     def git(*args):
-        subprocess.run(["git", "-C", str(repo), "-c", "user.name=test", "-c", "user.email=test@example.com", *args],
-                       check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(repo), "-c", "user.name=test", "-c", "user.email=test@example.com", "-c",
+                        "core.hooksPath=/dev/null", *args], check=True, capture_output=True)
     git("init", "-q")
     git("commit", "-q", "--allow-empty", "-m", "base")
     for name in names:
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
         (repo / name).write_text("# A comment.\n", encoding="utf-8")
     git("add", ".")
     git("commit", "-q", "-m", "files")
@@ -81,9 +91,12 @@ def changed_list(repo, names):
 class TestChangedFiles(unittest.TestCase):
 
     # The list of the changed files is larger than a pipe buffer (64 KiB): the check of each file must not stop the
-    # write of that list.
+    # write of that list. 40 paths of 3,629 characters in 14 folders give 145 KB, more than the 1,500 names of 75
+    # characters before (113 KB), with 40 checks of a file in place of 1,500. With the list in a pipe, the check
+    # dropped files from 19 paths of 3,600 characters (68 KB) on, in each of 8 tries.
     def test_each_changed_file_is_in_the_list(self):
-        names = [f"module_{index:04d}_{'x' * 60}.py" for index in range(1500)]
+        folder = "/".join(f"{level:02d}_{'d' * 240}" for level in range(14))
+        names = [f"{folder}/module_{index:02d}_{'x' * 200}.py" for index in range(40)]
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(sorted(changed_list(Path(tmp), names)), names)
 
