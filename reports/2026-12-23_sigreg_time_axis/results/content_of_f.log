@@ -42,3 +42,6 @@ rsphere_sgtarget_lambda100 25 content_of_f -0.0104
 rsphere_sgtarget_lambda100 40 content_of_f 0.1145
 rsphere_sgtarget_lambda100 60 content_of_f 0.2659
 rsphere_sgtarget_lambda100 80 content_of_f 0.2316
+# content_of_f.py, part 06 (the resume of RSphere λ=1/41 detached from 40k): rsphere_sgtarget:60, :80 (the _r2 saves)
+rsphere_sgtarget 60 content_of_f -0.0058
+rsphere_sgtarget 80 content_of_f 0.1203

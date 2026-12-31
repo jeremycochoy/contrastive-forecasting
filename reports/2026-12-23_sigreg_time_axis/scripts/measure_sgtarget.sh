@@ -2,7 +2,8 @@
 # cf#528 RSphere λ=1/41 with the target of L_align detached (rsphere_sgtarget.env, code b4966d03): the latent measures of the
 # report on the CPU of elisa,
 # as measure_lalign1.sh, with the 64 windows of /home/jupyter/cf_runs/cf-528/latent_position, on the saves of the stops given
-# as arguments (in thousands of steps):
+# as arguments (in thousands of steps). A stop with no save of the first part reads the save of the resume from 40k
+# (<run>_resume40k/checkpoints/<run>_r2_<k>k.pth):
 #   latent_position.py: the cosines of h
 #   residual_variance.py: c on the sphere, the scale of h, cos(h, f), and c and the scale of f before the sphere
 #   bash measure_sgtarget.sh 1 5 > logs/measure_sgtarget_1_5.log 2>&1
@@ -14,7 +15,11 @@ CK=/home/jupyter/cf_runs/cf-528/$R/checkpoints
 S=/tmp/contrastive-forecasting-528-sg/reports/2026-12-23_sigreg_time_axis/scripts
 CODE=/home/jupyter/cf_runs/cf-528/code_0ba21599
 WORK=/home/jupyter/cf_runs/cf-528/latent_position
-saves=(); for k in "$@"; do saves+=("$TAG:$k=$CK/${R}_${k}k.pth"); done
+saves=()
+for k in "$@"; do
+    f=$CK/${R}_${k}k.pth; [ -e "$f" ] || f=${CK/"$R"/"${R}_resume40k"}/${R}_r2_${k}k.pth
+    saves+=("$TAG:$k=$f")
+done
 tag=$(IFS=_; echo "$*")
 echo "$(date -u +%FT%TZ) measure_sgtarget.sh $TAG, stops $*"
 for a in "${saves[@]}"; do md5sum "${a#*=}"; done

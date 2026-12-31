@@ -6,8 +6,8 @@ panel shows the steps of the new run (step k is step 80,000 + k of the training)
 are the same new run from the 80k saves of RSphere λ=1/100 and λ=1/10. The top row has RSphere at λ=1/100, 1/41, 1/10
 and 1/2. The panel of each run from 80k is under the panel of the run of its 80k save, and the panel of Clean λ=1/2 is
 under that of RSphere λ=1/2. The bottom row has RSphere λ=1/41 at c=1.44, Clean λ=1/41, and the 2 runs with the
-target detached (--align-stop-gradient true): the trainer of λ=1/41 stopped at step 44,860 after its 40k save, and that
-of λ=1/100 at step 26,600 after its 20k save, then resumed from its 25k save to 80k (its _r2 file).
+target detached (--align-stop-gradient true): the trainer of λ=1/41 stopped at step 44,860 and resumed from
+its 40k save to 80k, and that of λ=1/100 stopped at step 26,600 and resumed from its 25k save to 80k (the _r2 files).
 
     python3 plot_loss_parts.py   # from reports/2026-12-23_sigreg_time_axis/scripts/
 
@@ -59,7 +59,6 @@ PARTS = [("l_align", "L_align", "#e34a7b"), ("sigreg_e", "SIGReg on e", "#00a0c8
          ("sigreg_f_t", "SIGReg on f along T", "#6a4ce2"), ("sigreg_f_batch", "SIGReg on f along B", "#9c6b30")]
 BINS = 90
 LAST = 80_000
-LAST_STEP = {STEM + SG_SUFFIX: 44_860}
 
 
 def order(path):
@@ -73,7 +72,7 @@ def read_run(name):
     for i in range(len(frames) - 1):
         frames[i] = frames[i][frames[i].step < frames[i + 1].step.iloc[0]]
     d = pd.concat(frames, ignore_index=True)
-    assert d.step.iloc[0] == 1 and (d.step.diff().dropna() == 1).all() and d.step.iloc[-1] == LAST_STEP.get(name, LAST)
+    assert d.step.iloc[0] == 1 and (d.step.diff().dropna() == 1).all() and d.step.iloc[-1] == LAST
     return d
 
 
