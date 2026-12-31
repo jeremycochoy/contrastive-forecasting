@@ -1,6 +1,6 @@
 # SIGReg with no EMA teacher does not match [S64]
 
-RSphere λ=1/41 has the best 80k scores of the 7 runs from scratch. No run from an 80k save improves its 80k scores by more than the noise threshold.
+RSphere λ=1/41 has the best 80k scores of the 7 runs from scratch. The 3 runs from an 80k save give no gain beyond the noise, and the detached target is worse than RSphere λ=1/41 at 40k.
 
 ![Forecast scores](plots/scores.png)
 
