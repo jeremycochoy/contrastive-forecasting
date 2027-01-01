@@ -13,11 +13,25 @@ CF_TEST_WORKERS sets the count of all the workers. With 1, the tests run in the 
 
 TORCHINDUCTOR_VEC_ISA_OK=1 changes no code path on elisa: with and without it, inductor finds AVX2 only (2027-01-01).
 """
+import ctypes
 import gc
 import os
 import sys
 
 gc.disable()   # the imports and the tests make many objects: no collection of garbage (gc.freeze before the fork)
+
+
+def keep_freed_memory():
+    """glibc malloc gives no memory with mmap and keeps the freed memory: a new tensor then takes the pages of a freed
+    tensor with no page fault. Before, the page faults of the workers took about 60 s of system time (#534). With no
+    glibc, no change."""
+    libc = ctypes.CDLL(None)
+    if hasattr(libc, "gnu_get_libc_version"):
+        for option, value in ((-4, 0), (-1, 2 ** 31 - 1), (-2, 64 << 20)):   # M_MMAP_MAX, M_TRIM_THRESHOLD, M_TOP_PAD
+            libc.mallopt(option, value)
+
+
+keep_freed_memory()
 THREADS = "1"
 # TORCHINDUCTOR_COMPILE_THREADS: torch.compile compiles in the test process, with no pool of compile processes (one
 # process for each core of the machine by default). The compiled code is the same.
@@ -51,10 +65,11 @@ def free_memory():
         return []
 
 
-FREE = free_memory()
-if "CUDA_VISIBLE_DEVICES" not in os.environ and FREE:   # the GPU with the most free memory
-    os.environ["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
-    os.environ["CUDA_VISIBLE_DEVICES"] = str(max(range(len(FREE)), key=FREE.__getitem__))
+if "CUDA_VISIBLE_DEVICES" not in os.environ:   # the GPU with the most free memory
+    FREE = free_memory()
+    if FREE:
+        os.environ["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
+        os.environ["CUDA_VISIBLE_DEVICES"] = str(max(range(len(FREE)), key=FREE.__getitem__))
 
 import fnmatch  # noqa: E402
 import multiprocessing.connection  # noqa: E402
@@ -100,7 +115,9 @@ GPU_MIB = [int(m) for m in os.environ.get("CF_TEST_GPU_MIB", "800,250").split(",
 GPU_FILES = ("test_speed.py", "test_kernels.py", "test_timestral_blocks.py")
 FIRST = GPU_FILES + ("test_mup.py", "test_numbers.py", "test_runner.py", "test_timestral.py", "test_init_from.py",
                      "test_ste_lint.py", "test_latent_metrics.py", "test_schedule.py", "test_covariates.py")
-STOP_SECONDS = 5   # at the stop of the workers: the time of a worker after SIGTERM, then it gets SIGKILL
+# At the stop of the workers: the time of a worker after SIGTERM, then it gets SIGKILL. A test of the runner sets a
+# shorter time with CF_TEST_STOP_SECONDS.
+STOP_SECONDS = float(os.environ.get("CF_TEST_STOP_SECONDS", "5"))
 
 
 @pytest.hookimpl(tryfirst=True)

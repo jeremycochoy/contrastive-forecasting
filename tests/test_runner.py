@@ -2,8 +2,8 @@
 the result of each test and each skip of a module, a failed test and a worker that stops fail the suite, and a test
 reads 1 thread and no GPU. A file that pytest ignores does not run. A wrong count of workers stops the session, and so
 does a file or a group of tests that no worker runs. The limit of -x and --maxfail and a collection error stop the
-workers at once (SIGKILL after 5 s), and a worker stops at its own limit. A worker with no task waits while a task can
-come for it."""
+workers at once (SIGKILL after STOP_SECONDS), and a worker stops at its own limit. A worker with no task waits while a
+task can come for it."""
 import os
 import shutil
 import site
@@ -55,9 +55,12 @@ def no_setting_of_the_session(monkeypatch):
     """The small suites start with the default counts of the runner, whatever the variables of the session: each test
     sets the variables that it needs. They see no GPU, as in a CPU worker: a GPU worker also runs CPU tests, and with a
     GPU the test of test_a.py would read the GPU of the worker that runs it."""
-    for name in ("CF_TEST_WORKERS", "CF_TEST_GPU_WORKERS", "CF_TEST_GPU_MIB"):
+    for name in ("CF_TEST_WORKERS", "CF_TEST_GPU_WORKERS", "CF_TEST_GPU_MIB", "CF_TEST_STOP_SECONDS"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "")
+    # No plugin of the installed packages, as with the -p no: options of pytest.ini: the plugins of hydra and anyio take
+    # 0.9 s of CPU time at their first import in a worker, and the search of the plugins 0.05 s in each session.
+    monkeypatch.setenv("PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1")
 
 
 def run(pytester, monkeypatch, suite, *options):
@@ -310,7 +313,8 @@ def test_the_limit_of_failures_stops_the_workers_at_once(option, failures, ignor
     """At the limit of -x or --maxfail, the main process stops the workers, and no new test starts. test_b_waits runs in
     the other worker at the first failure. Without the stop, test_a_last runs after the failures, then test_b_waits
     ends and test_b_next runs. SIGTERM ends test_b_waits at once. A worker that ignores SIGTERM sees the end of its
-    pipe, and its next send stops it."""
+    pipe, writes its flag 0.2 s later, and its next send stops it: the main process waits for it (STOP_SECONDS, 5 s)
+    before SIGKILL."""
     monkeypatch.setenv("CF_TEST_WORKERS", "2")
     result = run(pytester, monkeypatch, {"test_a.py": WAIT + """
         def test_fails():
@@ -331,6 +335,7 @@ def test_the_limit_of_failures_stops_the_workers_at_once(option, failures, ignor
             (FLAGS / "b-waits").touch()
             pipe = request.config.pluginmanager.get_plugin("cf-sender").conn
             until(lambda: (FLAGS / "a-last").exists() or pipe.poll(), "flag a-last or the end of the pipe")
+            time.sleep(0.2)
             (FLAGS / "b-ended").touch()
 
         def test_b_next():
@@ -456,12 +461,13 @@ def test_the_skips_of_a_module_count_in_the_summary(pytester, monkeypatch):
 
 
 @pytest.mark.group("sigkill")
-def test_a_worker_that_ignores_sigterm_gets_sigkill_after_5_s(pytester, monkeypatch):
+def test_a_worker_that_ignores_sigterm_gets_sigkill_after_the_stop_time(pytester, monkeypatch):
     """At the limit of -x, test_b_waits ignores SIGTERM and makes no call on its pipe: SIGTERM and the end of the pipe
-    do not stop it. The main process sends SIGKILL after 5 s. Without SIGKILL, the worker writes the flag no-sigkill
-    after 60 s and exits. test_fails is not the last test of its file: its worker asks for no task before it, thus the
-    other worker runs test_b.py."""
+    do not stop it. The main process sends SIGKILL after STOP_SECONDS (0.5 s here, 5 s by default). Without SIGKILL, the
+    worker writes the flag no-sigkill after 60 s and exits. test_fails is not the last test of its file: its worker
+    asks for no task before it, thus the other worker runs test_b.py."""
     monkeypatch.setenv("CF_TEST_WORKERS", "2")
+    monkeypatch.setenv("CF_TEST_STOP_SECONDS", "0.5")
     result = run(pytester, monkeypatch, {"test_a.py": WAIT + """
         def test_fails():
             wait_for("b-waits")
