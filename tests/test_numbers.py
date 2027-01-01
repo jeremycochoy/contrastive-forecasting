@@ -7,9 +7,10 @@ the Timestral head on the model of timestral_align), and the B4 score of each he
 The sizes (#534). Our backbone has the width 32, 1 encoder layer and 2 forecaster layers (additions: 1). The GRU of its
 patch encoder has 128 hidden units at each width and reads the 64 patches of each window: thus the windows set the time
 of our backbone, and each recipe of our backbone has 1 or 2 rows. The Timestral backbone has the width 64 (1 head of 64
-values, run C: 8 heads), 1 encoder layer, 2 forecaster layers and a window of 256 values (16 patches, forecast blocks of
-1 or 2 patches). Before #534: the width 128, 3 steps, 4 rows (values: 6, run C: 64), 64 patches for the Timestral
-backbone, and heads of 3 steps on 4 rows.
+values, run C: 8 heads), 1 encoder layer, 2 forecaster layers and a window of 256 values (16 patches). Its forecast
+blocks have 1 or 2 patches, the default at 256 values, thus the B4 score of its head has 2 passes for 3 patches. The
+blocks of timestral_contrastive have 1 to 8 patches. Before #534: the width 128, 3 steps, 4 rows (values: 6, run C:
+64), 64 patches and blocks of 1 to 8 patches for the Timestral backbone, and heads of 3 steps on 4 rows.
 
 The numbers come from the code of the base commit of #534 (87d62f02) at these sizes, with the settings of this file
 (proofs/numbers/gen_numbers.py of #534). Before #534, they came from the code of the paper runs at the old sizes (the
@@ -24,7 +25,7 @@ keep the checkpoint of torch. Its recompute stops early by an exception, and cov
 GRU) and in timestral_blocks.py.
 
 The checks. The columns and the row count must be equal, and each value within a relative 5e-5. Another CPU kernel sums
-in another order: the ATen kernels with no vector instructions (ATEN_CPU_CAPABILITY=default) move each number by 8.5e-7
+in another order: the ATen kernels with no vector instructions (ATEN_CPU_CAPABILITY=default) move each number by 1.9e-6
 or less (#534). Two runs with the same kernels give the same text. Each l_*, val_err* and sigreg* value of each step is
 not 0. A warmup of 1 step and an EMA momentum of 0.9 let the optimizer step, the weight decay and the teacher update
 move the numbers of step 2 (in the warmup of 10,000 steps, a change of the weight decay moves no bit). The recipe values
@@ -40,11 +41,12 @@ of run C read the second one (beta2, the linear decay).
 
 The tests run on the CPU: on a GPU, the last bits of a value change with the model of the GPU.
 
-The rows. In each recipe of a latent loss, the seed gives a target to each window of each step. The recipe contrastive
-has 2 rows: thus the series family and the rows family of the contrastive loss read another row. The recipes align and
-additions have 1 row (additions: 2 channels). Their mixup blends the row with itself, and their series family and rows
-family are empty: the recipe contrastive and the Timestral recipes read these families. The recipes of our backbone have
-no crossfade row: the digests of tests/test_covariates.py check the crossfade rows and the triplets of the rules before
+The rows. In each latent recipe of our backbone, the seed gives a target to each window of each step, with one
+exception in additions. The recipe align has 1 row: its mixup blends the row with itself, and its series family and
+rows family are empty. The recipe contrastive has 2 rows: thus the series family and the rows family of the contrastive
+loss read another row. The recipe additions has 2 rows of 2 channels: its rows family reads the other row in each
+channel. At step 2, one of its rows is a short series, and the mixup blends it with the other row: 3 of the 4 windows
+have a target. The recipes of our backbone have no crossfade row: the digests of tests/test_covariates.py check the crossfade rows and the triplets of the rules before
 #518 bit for bit. The Timestral recipes have 4 to 12 rows. Each has 2 rows or more with targets at each step, a short
 series at 1 step or more and a mixup at 1 step or more. The recipe values has 1 real row and 1 forked ARMA row. At step
 2, its real row is a short series, and the mixup blends it with the ARMA row. The mix of values is the paper mix with no
@@ -60,9 +62,8 @@ run again. Its last commit on the branch experiments is ea755fc5.
 
 The B4 score: score.py reads the 2 sources of the corpus as 2 configurations of GIFT-Eval. m4_hourly has 3 windows of
 1,452 values and a forecast of 48 values (3 patches). m4_yearly has 3 windows of 6 to 25 values, thus left padding, and
-a forecast of 6 values. The score of a head of our backbone reads the last 256 values of each window (--context 256: 16
-patches, before #534 the 1,024 values of the training window). The score of the Timestral head reads its window of 256
-values, the default of score.py. The yearly values are near 5,000: one float32 step of a forecast value moves MAE[0.5]
+a forecast of 6 values. The score of each head reads the training window of its backbone, the default of score.py:
+1,024 values (64 patches) for our backbone, 256 values for the Timestral backbone. The yearly values are near 5,000: one float32 step of a forecast value moves MAE[0.5]
 of m4_yearly by about 2e-5 of its value.
 
 The heads. The heads of the paper read the model of the align case, and train 2 steps on 2 rows (with 1 row, the count
@@ -135,21 +136,22 @@ RECIPES = {"align": ["--seed", "2", "--batch-size", "1", "--mix", "real"] + OURS
            # rate 1e-3 at step 1 (lr/2), thus step 2 reads the shape of the cosine.
            "values": ["--loss", "values", "--horizons", "2", "--mix", "paper", "--triplets", "0", "--arma-ratio", "0.5",
                       "--batch-size", "2", "--seed", "0", "--warmup", "0", "--lr", "2e-3"] + OURS,
-           # 1 row of 2 channels, and 1 forecaster layer for the 7 rolled copies
+           # 2 rows of 2 channels, and 1 forecaster layer for the 7 rolled copies
            "additions": ["--loss", "contrastive", "--channels", "2", "--horizons", "8", "--horizon-weights", "halving",
-                         "--align-weight", "5", "--seed", "3", "--batch-size", "1", "--mix", "real", "--steps", "2",
+                         "--align-weight", "5", "--seed", "3", "--batch-size", "2", "--mix", "real", "--steps", "2",
                          "--width", "32", "--forecaster-layers", "1"] + EMA + OLD_DEFAULTS,
            "timestral_align": TIMESTRAL + ["--seed", "13"] + ROWS + EMA + NO_SPHERE,
-           # 2 real rows, 2 forked ARMA rows, 3 composite rows and 1 crossfade row. The student drops keys.
+           # 2 real rows, 2 forked ARMA rows, 3 composite rows and 1 crossfade row. The student drops keys. The
+           # forecast blocks have 1 to 8 patches, as the default at 1,024 values.
            "timestral_contrastive": TIMESTRAL + ["--loss", "contrastive", "--seed", "4", "--batch-size", "8",
                                                  "--arma-ratio", "0.25", "--composite-ratio", "0.375",
-                                                 "--crossfade-ratio", "0.125", "--dropkey", "0.7"] + EMA + NO_SPHERE,
+                                                 "--crossfade-ratio", "0.125", "--dropkey", "0.7",
+                                                 "--forecast-block", "8"] + EMA + NO_SPHERE,
            "timestral_run_c": RUN_C + NO_SPHERE, "timestral_run_c_sphere": RUN_C + SPHERE}
 CHECKPOINT = {"contrastive", "timestral_align"}   # the recipes that keep the gradient checkpoint of torch
 HEAD = ["--steps", "2", "--batch-size", "2", "--device", "cpu", "--run-name", "h"] + CORPUS
 # The heads: (the backbone case, the head). The heads of the paper read the model of the align case.
 HEADS = {**{head: ("align", head) for head in train_head.HEADS}, "timestral_resblock": ("timestral_align", "resblock")}
-CONTEXT = {head: 256 for head in train_head.HEADS}   # the values of a window that the B4 score of our backbone reads
 # The group of the tests of each head: the workers of the groups linear and resblock train the align case again.
 GROUP = {"attention": "align", "linear": "linear", "resblock": "resblock", "timestral_resblock": "timestral_align"}
 
@@ -206,13 +208,12 @@ def make_gift(path):
     return path
 
 
-def score_b4(backbone, head, gift, out, context=None):
+def score_b4(backbone, head, gift, out):
     """The all_results.csv of the B4 score of a head on the 2 configurations of make_gift."""
     torch.set_num_threads(1)
     score.main(["--backbone", str(backbone), "--head", str(head), "--configs", "^m4_(hourly|yearly)/short$",
                 "--data", str(gift), "--out", str(out), "--device", "cpu",
-                "--decode", "ours"]   # the decode before #518
-               + (["--context", str(context)] if context else []))
+                "--decode", "ours"])   # the decode before #518
     return out / "all_results.csv"
 
 
@@ -261,6 +262,5 @@ def test_head_numbers(head, trained):
 @pytest.mark.parametrize("head", [pytest.param(h, marks=pytest.mark.group(GROUP[h])) for h in HEADS])
 def test_b4_numbers(head, trained, gift, tmp_path, monkeypatch):
     monkeypatch.setenv("GIFT_EVAL", str(gift))   # score.main sets it: monkeypatch cancels the change after the test
-    results = score_b4(trained(HEADS[head][0]) / "t_final.pth", trained(head) / "h_final.pth", gift, tmp_path / "out",
-                       CONTEXT.get(head))
+    results = score_b4(trained(HEADS[head][0]) / "t_final.pth", trained(head) / "h_final.pth", gift, tmp_path / "out")
     check(results, NUMBERS["b4"][head])
