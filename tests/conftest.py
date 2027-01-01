@@ -295,7 +295,7 @@ class Workers:
         self.queue = [(unit, None, Path(unit[0].split("::")[0]).name in GPU_FILES, False)
                       for unit in units_of(self.config)]
         self.pool, self.ended = {}, 0   # the count of the tests that gave their last report
-        self.waiting = []   # the connections of the workers that wait for the groups of a file in collection
+        self.waiting = []   # the connections of the workers that wait for a task
         self.lost = []   # (file, group key): the groups that the collection of their worker did not give
         # The objects of torch and of the code go out of the collections of the garbage collector, and the workers
         # keep it off: no collection takes 0.16 s in a random test or copies the shared memory pages of the main
@@ -312,32 +312,46 @@ class Workers:
         pid, conn = fork_worker(self.session, gpu, index)
         self.pool[conn] = {"pid": pid, "gpu": gpu, "first_gpu": index == 0, "test": None, "collects": False}
 
+    @staticmethod
+    def may_take(state, task):
+        """A CPU worker takes a CPU task only. A large GPU group goes to the first GPU worker only."""
+        _, _, gpu_only, large = task
+        return (state["gpu"] or not gpu_only) and (state["first_gpu"] or not large)
+
     def next_task(self, state):
-        if self.session.shouldfail or self.session.shouldstop:
-            return None
-        # A GPU worker takes the first GPU task, else the first task. A CPU worker takes the first CPU task. A large
-        # GPU group goes to the first GPU worker only.
+        """The index in the queue of the next task of a worker, or None. A GPU worker takes the first GPU task, else the
+        first task."""
         order = sorted(range(len(self.queue)), key=lambda k: not self.queue[k][2]) if state["gpu"] else range(
             len(self.queue))
-        for k in order:
-            unit, key, gpu_only, large = self.queue[k]
-            if (state["gpu"] or not gpu_only) and (state["first_gpu"] or not large):
-                del self.queue[k]
-                return unit, key
-        return None
+        return next((k for k in order if self.may_take(state, self.queue[k])), None)
+
+    def task_may_come(self):
+        """True while another worker collects a file, or while the queue has a file (key None) that a live worker can
+        take. The groups of the file can be for a worker with no task: the CPU tests of a GPU file, a large GPU group
+        for the first GPU worker. A file that no live worker can take keeps no worker: the queue check then fails the
+        suite."""
+        live = list(self.pool.values())
+        return any(state["collects"] for state in live) or any(
+            task[1] is None and self.may_take(state, task) for task in self.queue for state in live)
 
     def give_tasks(self):
-        """Answer the workers that wait. A worker with no task waits while another worker collects a file: the groups of
-        this file can be for it, for example a large GPU group for the first GPU worker."""
+        """Answer the workers that wait. A worker with no task waits while a task may come for it, else it gets None
+        and ends. A worker can exit while it waits: then the send fails, the task goes back to the queue, and the end
+        of the pipe reports the worker (stopped)."""
         for conn in list(self.waiting):
             state = self.pool[conn]
-            task = self.next_task(state)
-            stop = self.session.shouldfail or self.session.shouldstop
-            if task is None and not stop and any(other["collects"] for other in self.pool.values()):
+            k = self.next_task(state)
+            if k is None and self.task_may_come():
                 continue
             self.waiting.remove(conn)
+            task = None if k is None else self.queue.pop(k)
+            try:
+                conn.send(None if task is None else task[:2])
+            except (BrokenPipeError, ConnectionResetError):
+                if task is not None:
+                    self.queue.insert(k, task)
+                continue
             state["collects"] = task is not None and task[1] is None
-            conn.send(task)
 
     def fail(self, nodeid, location, message):
         """Report a failed test that no worker reported."""
@@ -386,26 +400,44 @@ class Workers:
                 hook.pytest_runtest_logfinish(nodeid=report.nodeid, location=report.location)
         elif kind == "collectreport":
             hook.pytest_collectreport(report=hook.pytest_report_from_serializable(config=self.config, data=value))
+            if not self.config.option.continue_on_collection_errors:   # as pytest: a collection error stops the run
+                self.session.shouldstop = "1 error during collection"
         elif kind == "warning":
             message, filename, lineno, nodeid, location = value
             hook.pytest_warning_recorded.call_historic(kwargs=dict(
                 warning_message=warnings.WarningMessage(message, UserWarning, filename, lineno), when="runtest",
                 nodeid=nodeid, location=location))
 
+    def stopping(self):
+        """True after the limit of -x or --maxfail, or after a collection error."""
+        return bool(self.session.shouldfail or self.session.shouldstop)
+
+    def stop(self):
+        """Stop the workers at once. Each worker gets SIGTERM, and its pipe closes: a worker that catches SIGTERM (a test
+        of the runner) then stops at its next send or receive. Then the main process waits for the end of each
+        worker."""
+        for conn, state in self.pool.items():
+            os.kill(state["pid"], signal.SIGTERM)
+            conn.close()
+        for state in self.pool.values():
+            os.waitpid(state["pid"], 0)
+        self.pool.clear()
+
     def run(self):
         def interrupt(signum, frame):   # a stop of the command (timeout, kill) also stops the workers
             raise KeyboardInterrupt(f"signal {signum}")
-        signal.signal(signal.SIGTERM, interrupt)
+        previous = signal.signal(signal.SIGTERM, interrupt)
         try:
-            while self.pool:
+            while self.pool and not self.stopping():
                 for conn in multiprocessing.connection.wait(list(self.pool)):
                     self.receive(conn)
+                    if self.stopping():   # no new test starts
+                        break
                     self.give_tasks()
-        except BaseException:
-            for state in self.pool.values():
-                os.kill(state["pid"], signal.SIGTERM)
-            raise
-        if self.session.shouldfail or self.session.shouldstop:
+        finally:
+            signal.signal(signal.SIGTERM, previous or signal.SIG_DFL)   # None: a handler of C code
+            self.stop()
+        if self.stopping():
             return
         left = [(unit, key) for unit, key, *_ in self.queue] + self.lost
         if left:
@@ -438,4 +470,6 @@ def pytest_runtestloop(session):
     Workers(session, WORKERS).run()
     if session.shouldfail:
         raise session.Failed(session.shouldfail)
+    if session.shouldstop:
+        raise session.Interrupted(session.shouldstop)
     return True

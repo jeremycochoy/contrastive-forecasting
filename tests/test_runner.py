@@ -1,6 +1,8 @@
 """The runner of tests/conftest.py (#534) on a small suite of its own, in one process with pytester: each worker
 reports the result of each test, a failed test and a worker that stops fail the suite, and a test reads 1 thread and
-no GPU. A wrong count of workers stops the session, and so does a file or a group of tests that no worker runs."""
+no GPU. A wrong count of workers stops the session, and so does a file or a group of tests that no worker runs. The
+limit of -x and --maxfail and a collection error stop the workers at once. A worker with no task waits while a task
+can come for it."""
 import os
 import shutil
 import site
@@ -57,15 +59,15 @@ def no_setting_of_the_session(monkeypatch):
     monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "")
 
 
-def run(pytester, monkeypatch, suite):
-    """pytester runs the test folder of ``suite`` ({file name: text}) with the runner. The runner needs a main process
-    with no CUDA: a fork after the start of CUDA can not hide the GPU. Thus the suite runs in this process, or in a new
-    process when CUDA runs in this one (CF_TEST_WORKERS=1 after a GPU test)."""
+def run(pytester, monkeypatch, suite, *options):
+    """pytester runs the test folder of ``suite`` ({file name: text}) with the runner and the pytest ``options``. The
+    runner needs a main process with no CUDA: a fork after the start of CUDA can not hide the GPU. Thus the suite runs
+    in this process, or in a new process when CUDA runs in this one (CF_TEST_WORKERS=1 after a GPU test)."""
     folder = pytester.mkdir("tests")
     shutil.copy(RUNNER, folder / "conftest.py")
     for name, text in suite.items():
         (folder / name).write_text(textwrap.dedent(text))
-    args = ("--import-mode=importlib", "-p", "no:cacheprovider", "tests")
+    args = ("--import-mode=importlib", "-p", "no:cacheprovider", *options, "tests")
     if not torch.cuda.is_initialized():
         return pytester.runpytest_inprocess(*args)
     monkeypatch.setenv("PYTHONPATH", os.pathsep.join(filter(None, [str(RUNNER.parents[1]), os.environ.get("PYTHONPATH")])))
@@ -103,19 +105,48 @@ def test_a_wrong_count_of_workers_stops_the_session(variables, pytester, monkeyp
     result.stderr.fnmatch_lines([f"*{next(iter(variables))}={next(iter(variables.values()))}*"])
 
 
-# wait_for(pattern): the test waits for a flag file of the test folder. A flag that does not come in 120 s fails it.
+# The helpers of the files of the small suites below. Flag files of the test folder give the order of the events, not
+# the time. wait_for(pattern): the test waits for a flag. after_next_request(request, flag): the worker of the test
+# writes its pid in the flag after its next request for a task, when the main process has read the request: then no
+# byte of the pipe stays unread (TIOCOUTQ). On a system with no TIOCOUTQ for a socket (not Linux), the flag comes at
+# once: the tests pass, but they do not prove the wait. A wait that does not end in 120 s fails its test, and a worker
+# ends after 120 s: a fault of the runner then fails the test and does not stop the suite.
 WAIT = """
+        import fcntl
         import os
+        import struct
+        import termios
+        import threading
         import time
         from pathlib import Path
 
         FLAGS = Path(__file__).parent
+        threading.Timer(120, os._exit, (9,)).start()
+
+        def until(condition, what):
+            end = time.monotonic() + 120
+            while not condition():
+                assert time.monotonic() < end, f"no {what} in 120 s"
+                time.sleep(0.001)
 
         def wait_for(pattern, not_mine=False):
-            end = time.monotonic() + 120
-            while not [f for f in FLAGS.glob(pattern) if not (not_mine and f.name.endswith(f"-{os.getpid()}"))]:
-                assert time.monotonic() < end, f"no flag {pattern} in 120 s"
-                time.sleep(0.01)
+            until(lambda: [f for f in FLAGS.glob(pattern) if not (not_mine and f.name.endswith(f"-{os.getpid()}"))],
+                  f"flag {pattern}")
+
+        def after_next_request(request, flag):
+            conn = request.config.pluginmanager.get_plugin("cf-sender").conn
+
+            def send(message):
+                type(conn).send(conn, message)
+                if message[0] == "next":
+                    del conn.send
+                    try:
+                        until(lambda: not struct.unpack("i", fcntl.ioctl(conn, termios.TIOCOUTQ, bytes(4)))[0],
+                              "read of the request")
+                    except OSError:
+                        pass
+                    (FLAGS / flag).write_text(str(os.getpid()))
+            conn.send = send
         """
 
 
@@ -190,20 +221,23 @@ def test_a_group_left_in_the_queue_fails_the_session(pytester, monkeypatch):
 
 @pytest.mark.group("wait")
 def test_a_worker_with_no_task_waits_for_the_file_that_another_worker_collects(pytester, monkeypatch):
-    """2 GPU workers collect one file each, and the second one takes 1 s more. Only the first GPU worker may run the
-    large GPU group of each file: it has no task during this time, and it must not end."""
+    """2 GPU workers collect one file each. Only the first GPU worker may run the large GPU group of each file. It asks
+    for its next group before test_large, and it has none. The second worker collects its file until the main process
+    has read this request: thus the first worker must wait, and not end."""
     monkeypatch.setenv("CF_TEST_WORKERS", "2")
     file = WAIT + """
         import pytest
 
         (FLAGS / f"collected-{os.getpid()}").touch()
         wait_for("collected-*", not_mine=True)
-        if os.getpid() == max(int(f.name.split("-")[1]) for f in FLAGS.glob("collected-*")):   # the second worker
-            time.sleep(1)
+        FIRST = os.getpid() == min(int(f.name.split("-")[1]) for f in FLAGS.glob("collected-*"))   # the first worker
+        if not FIRST:
+            wait_for("first-asked")
 
         @pytest.mark.gpu
-        def test_small():
-            pass
+        def test_small(request):
+            if FIRST:
+                after_next_request(request, "first-asked")
 
         @pytest.mark.gpu
         @pytest.mark.group("large", large=True)
@@ -213,3 +247,157 @@ def test_a_worker_with_no_task_waits_for_the_file_that_another_worker_collects(p
     result = run(pytester, monkeypatch, {"test_speed.py": file, "test_kernels.py": file})
     result.assert_outcomes(passed=4)
     assert result.ret == 0
+
+
+@pytest.mark.group("gpu-file")
+@pytest.mark.parametrize("gpu_worker_stops", [False, True])
+def test_a_cpu_worker_waits_while_a_gpu_file_is_in_the_queue(gpu_worker_stops, pytester, monkeypatch):
+    """1 GPU worker and 1 CPU worker. The CPU worker asks for its next task while the GPU worker runs test_speed.py,
+    and test_kernels.py is in the queue: only the GPU worker can take this file, and its CPU test then goes to the CPU
+    worker. test_gpu waits until the main process has read the request of the CPU worker. The CPU worker must wait.
+    When the GPU worker stops, no live worker can take test_kernels.py: the CPU worker ends, and the queue check fails
+    the suite (no deadlock)."""
+    monkeypatch.setenv("CF_TEST_WORKERS", "2")
+    monkeypatch.setenv("CF_TEST_GPU_WORKERS", "1")
+    result = run(pytester, monkeypatch, {"test_speed.py": WAIT + f"""
+        import pytest
+
+        @pytest.mark.gpu
+        def test_gpu():
+            wait_for("cpu-asked")
+            if {gpu_worker_stops}:
+                os._exit(3)
+
+        @pytest.mark.gpu
+        def test_gpu_last():
+            pass
+        """, "test_kernels.py": WAIT + """
+        import pytest
+
+        @pytest.mark.gpu
+        def test_gpu():
+            pass
+
+        def test_cpu():
+            assert (FLAGS / "cpu-asked").read_text() == str(os.getpid())   # the CPU worker runs it
+        """, "test_a.py": WAIT + """
+        def test_a(request):
+            after_next_request(request, "cpu-asked")
+
+        def test_a_last():
+            pass
+        """})
+    if gpu_worker_stops:
+        result.assert_outcomes(passed=2, failed=3)
+        result.stdout.fnmatch_lines(["*stopped (exit code 3) in this test*",
+                                     "*1 file or group of tests did not run: tests/test_kernels.py*"])
+    else:
+        result.assert_outcomes(passed=6)
+    assert result.ret == int(gpu_worker_stops)
+
+
+@pytest.mark.group("limit")
+@pytest.mark.parametrize("option, failures, ignores_sigterm", [("-x", 1, False), ("--maxfail=2", 2, False),
+                                                               ("-x", 1, True)])
+def test_the_limit_of_failures_stops_the_workers_at_once(option, failures, ignores_sigterm, pytester, monkeypatch):
+    """At the limit of -x or --maxfail, the main process stops the workers, and no new test starts. test_b_waits runs in
+    the other worker at the first failure. Without the stop, test_a_last runs after the failures, then test_b_waits
+    ends and test_b_next runs. SIGTERM ends test_b_waits at once. A worker that ignores SIGTERM sees the end of its
+    pipe, and its next send stops it."""
+    monkeypatch.setenv("CF_TEST_WORKERS", "2")
+    result = run(pytester, monkeypatch, {"test_a.py": WAIT + """
+        def test_fails():
+            wait_for("b-waits")
+            assert False
+
+        def test_fails_again():
+            assert False
+
+        def test_a_last():
+            (FLAGS / "a-last").touch()
+        """, "test_b.py": WAIT + f"""
+        import signal
+
+        def test_b_waits(request):
+            if {ignores_sigterm}:
+                signal.signal(signal.SIGTERM, signal.SIG_IGN)
+            (FLAGS / "b-waits").touch()
+            pipe = request.config.pluginmanager.get_plugin("cf-sender").conn
+            until(lambda: (FLAGS / "a-last").exists() or pipe.poll(), "flag a-last or the end of the pipe")
+            (FLAGS / "b-ended").touch()
+
+        def test_b_next():
+            pass
+        """}, option)
+    result.assert_outcomes(failed=failures)
+    result.stdout.fnmatch_lines([f"*stopping after {failures} failures*"])
+    assert result.ret == pytest.ExitCode.TESTS_FAILED
+    assert (pytester.path / "tests" / "b-ended").exists() == ignores_sigterm
+    assert not (pytester.path / "tests" / "a-last").exists()
+
+
+@pytest.mark.group("collection")
+@pytest.mark.parametrize("options, passed, code", [((), 0, pytest.ExitCode.INTERRUPTED),
+                                                   (("--continue-on-collection-errors",), 3,
+                                                    pytest.ExitCode.TESTS_FAILED)])
+def test_a_collection_error_stops_the_run_as_in_pytest(options, passed, code, pytester, monkeypatch):
+    """The collection of test_a.py fails while test_b_waits runs in the other worker. By default, the run stops at once,
+    as in pytest: test_c does not run, and test_b_waits does not end. With --continue-on-collection-errors, the other
+    tests run. In each case, the exit code is not 0."""
+    monkeypatch.setenv("CF_TEST_WORKERS", "2")
+    result = run(pytester, monkeypatch, {"test_a.py": WAIT + """
+        wait_for("b-waits")
+        raise ImportError("a collection error")
+        """, "test_b.py": WAIT + """
+        def test_b_waits():
+            (FLAGS / "b-waits").touch()
+            wait_for("c-runs")
+
+        def test_b_next():
+            pass
+        """, "test_c.py": WAIT + """
+        def test_c():
+            (FLAGS / "c-runs").touch()
+        """}, *options)
+    result.assert_outcomes(passed=passed, errors=1)
+    assert result.ret == code
+
+
+@pytest.mark.group("closed")
+def test_a_worker_that_exits_while_it_waits_gives_its_task_back(pytester, monkeypatch):
+    """The worker of test_a.py closes the read side of its pipe, then asks for its next task: the send of test_c.py
+    fails, as for a worker that exits while it waits. The main process puts test_c.py back in the queue, and the end of
+    the pipe reports the worker as failed. The other worker waits for the end of that worker, then runs test_c.py."""
+    monkeypatch.setenv("CF_TEST_WORKERS", "2")
+    result = run(pytester, monkeypatch, {"test_a.py": WAIT + """
+        import socket
+
+        def test_closes_the_read_side(request):
+            pipe = socket.socket(fileno=os.dup(request.config.pluginmanager.get_plugin("cf-sender").conn.fileno()))
+            pipe.shutdown(socket.SHUT_RD)
+            pipe.close()
+            (FLAGS / "closed").write_text(str(os.getpid()))
+
+        def test_after():
+            pass
+        """, "test_b.py": WAIT + """
+        def gone(pid):
+            try:
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                return True
+            return False
+
+        def test_b_waits():
+            wait_for("closed")
+            until(lambda: gone(int((FLAGS / "closed").read_text())), "end of the worker of test_a.py")
+
+        def test_b_last():
+            pass
+        """, "test_c.py": """
+        def test_c():
+            pass
+        """})
+    result.assert_outcomes(passed=4, failed=2)
+    result.stdout.fnmatch_lines(["*stopped (exit code 1) in this test*", "*1 of the 5 collected tests gave no result*"])
+    assert result.ret == 1

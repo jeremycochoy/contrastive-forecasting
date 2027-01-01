@@ -775,7 +775,9 @@ set the time.
   worker collects the test files that it runs, with their own imports.
 - A worker asks for the next file or group. A file can split into groups (`@pytest.mark.group`): the groups of one file
   run in parallel workers. The GPU tests of a file make groups of their own. The files that take the most time start
-  first (`FIRST` in `tests/conftest.py`). A worker with no task waits while another worker collects a file.
+  first (`FIRST` in `tests/conftest.py`). A worker with no task waits while another worker collects a file, and while
+  the queue has a file that a live worker can take: the file can give it groups, for example the CPU tests of a GPU
+  file.
 - The GPU tests (`@pytest.mark.gpu`) run in 2 GPU workers (`CF_TEST_GPU_WORKERS`), on the GPU with the most free memory.
   The allocator of torch has a limit of 800 MiB in the first GPU worker and of 250 MiB in the second
   (`CF_TEST_GPU_MIB=800,250`, empty for no limit). A test above its limit fails. Only the first GPU worker runs the large
@@ -797,7 +799,8 @@ set the time.
 - Before each test, a fixture sets 1 thread, the seed 0 and the default TF32 flags: a test does not read the state of
   the tests before it in its worker.
 - A test that fails in a worker, a worker that stops, a collected test with no result, and a file or a group that no
-  worker runs each fail the suite. A wrong count of workers stops the run with a usage error: `CF_TEST_WORKERS` must be
+  worker runs each fail the suite. At the limit of `-x` or `--maxfail`, the main process stops all the workers at once
+  (SIGTERM). A collection error stops the run, as in pytest, unless `--continue-on-collection-errors` is given. A wrong count of workers stops the run with a usage error: `CF_TEST_WORKERS` must be
   1 or more, and `CF_TEST_GPU_WORKERS` from 1 to `CF_TEST_WORKERS` (`tests/test_runner.py`).
 - `CF_TEST_WORKERS=1` runs all the tests in the main process, in the order of pytest, with the collection of garbage and
   with no limit of GPU memory: use it with a debugger.
