@@ -869,8 +869,8 @@ and no gradient, with `--loss align` and with `--loss contrastive`. This check r
 of the values that are not observed. With the rules before #518, a row of zeros only does not move
 the start of the blocks of its series. The query tokens of a row that starts after its series are
 finite. A mixup step keeps the rows, the roles and the series ids of the draws. With the rules
-before #518 and a row that starts after its series, the gradient of `forecast_query` in the first AdamW step stays
-below 10 times its gradient with no late start. Each AdamW state stays finite after this step.
+before #518 and a row that starts after its series, the gradient of `forecast_query` stays below 10 times its gradient
+with no late start, in each of 3 AdamW steps. Each AdamW state stays finite after step 3.
 `tests/test_missing.py` checks the rules of the values that are not observed (#518). It checks the
 NaN of a window, and the statistics, the flags and the input of the input block. It checks a series
 that starts with zeros, and the mask of the mixup and of the crossfade. It checks the targets of the
