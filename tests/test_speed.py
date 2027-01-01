@@ -346,7 +346,10 @@ def test_a_head_run_takes_segments_that_grow(tmp_path):
 def test_the_compiled_head_changes_the_numbers_less_than_tf32(matmul_tf32):
     """The resblock head of 21 quantiles (the head of a Timestral backbone), with the TF32 products of train_head.py:
     the compiled head and the eager head differ less than 2 times the eager head with TF32 and in float32 differ. The
-    compiled head reads 2 counts of latents with one compile."""
+    compiled head reads 2 counts of latents with one compile. The head has 1 latent block, not 7: the time of the
+    compile goes up with each block, and dynamo traces the head 2 times (the eps of each LayerNorm is a float input
+    that the pass tensorify_python_scalars of torch 2.8 specializes, then dynamo starts its analysis again). Each block
+    has the same modules."""
     torch.manual_seed(0)
     latents, targets = torch.randn(8, 32, 64, device="cuda"), torch.randn(8, 32, 16, device="cuda")
     keep = torch.rand(8, 32, 16, device="cuda") > 0.2
@@ -355,7 +358,7 @@ def test_the_compiled_head_changes_the_numbers_less_than_tf32(matmul_tf32):
     for name, compiled, tf32 in (("eager", False, True), ("compiled", True, True), ("fp32", False, False)):
         torch.backends.cuda.matmul.allow_tf32 = tf32
         torch.manual_seed(1)
-        head = train_head.make_head("resblock", 64, TB.QUANTILES).cuda().train()
+        head = train_head.ResBlockHead(64, blocks=2, levels=TB.QUANTILES).cuda().train()
         if compiled:
             train_head.compile_head(head)
             train_head.copy_loss(head, latents, targets, torch.ones_like(keep)).backward()
