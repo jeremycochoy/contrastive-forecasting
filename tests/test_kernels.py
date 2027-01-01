@@ -505,30 +505,40 @@ def test_attention_with_dropout(streams, heads, head):
     assert all(a < 1.5 * b for a, b in zip(errors[4:8], errors[8:]))
 
 
-def dropout_reference_by_head(qkv, weight, mask, skip, keep, p):
-    """[the output, the gradients of q, k and v] of dropout_reference, with ``weight`` the gradient of the output. One
-    row and one head at a time: at 4,096 tokens, the weights of 3 rows of 8 heads take 1.5 GiB in float32."""
-    out = [torch.empty_like(t) for t in (weight, *qkv)]
-    for n in range(weight.shape[0]):
-        for h in range(weight.shape[2]):
-            q, k, v = (t[n:n + 1, :, h:h + 1].clone().requires_grad_(True) for t in qkv)
-            o = dropout_reference(q, k, v, mask[n:n + 1], skip, keep[n:n + 1, :, h:h + 1], p)
-            grads = torch.autograd.grad(o, (q, k, v), weight[n:n + 1, :, h:h + 1])
-            for target, value in zip(out, (o.detach(), *grads)):
-                target[n:n + 1, :, h:h + 1] = value
+def dropout_reference_by_chunks(qkv, weight, mask, skip, seed, p, chunk=1024):
+    """[the output, the gradients of q, k and v] of dropout_reference with the dropout mask of kernels.attention_keep
+    for ``seed``, and ``weight`` the gradient of the output. One chunk of tokens, one row and one head at a time: at
+    4,096 tokens, the dropout mask of 3 rows of 8 heads takes 384 MiB, and their weights 1.5 GiB in float32. The time
+    mask must be causal: the tokens a .. b - 1 then read the keys 0 .. b - 1 only. Their dropout mask is attention_keep
+    of the last b - a tokens of b keys, the same Philox numbers (_heads_keep). The gradients of k and v add up over the
+    chunks."""
+    (N, R, H, _), S = weight.shape, qkv[1].shape[1]
+    out = [torch.zeros_like(t) for t in (weight, *qkv)]
+    for a in range(S - R, S, chunk):
+        b = min(a + chunk, S)
+        keep, rows = kernels.attention_keep(seed, N, b - a, H, b, p), slice(a - (S - R), b - (S - R))
+        for n in range(N):
+            for h in range(H):
+                q, k, v = (t[n:n + 1, part, h:h + 1].clone().requires_grad_(True)
+                           for t, part in zip(qkv, (rows, slice(b), slice(b))))
+                o = dropout_reference(q, k, v, mask[n:n + 1, :b, :b], a, keep[n:n + 1, :, h:h + 1], p)
+                dq, dk, dv = torch.autograd.grad(o, (q, k, v), weight[n:n + 1, rows, h:h + 1])
+                out[0][n:n + 1, rows, h:h + 1], out[1][n:n + 1, rows, h:h + 1] = o.detach(), dq
+                out[2][n:n + 1, :b, h:h + 1] += dk
+                out[3][n:n + 1, :b, h:h + 1] += dv
     return out
 
 
 @pytest.mark.group("attention")
 @pytest.mark.parametrize("streams", ["context", "two", "queries only"])
 def test_attention_dropout_at_the_shapes_of_the_run(streams):
-    """test_attention_with_dropout in float32 at the shapes of the dropout run: 8 heads of 32 (width 256), forecast
-    blocks of 1 to 64 patches (window 32,768, patch 16), and dropout 0.1. The longest block has 64 patches
-    (Intervals.reach): a dK/dV program of the query keys then reads 3 tiles of 32 query tokens, against 2 with blocks
-    of 1 to 9 patches. 144 patches hold such a block, as the 2,048 patches of the run: a dK/dV program that reads only
-    the tokens of 32 patches after its tile fails here (a reach capped at 32 in _heads_dkdv), at 144 patches as at
-    2,048. The mask of the reference at 2,048 patches took 768 MiB of GPU memory."""
-    T, p, seed = 144, 0.1, seed_of(2026)
+    """test_attention_with_dropout in float32 at the shapes of the dropout run: 8 heads of 32 (width 256), 2,048
+    patches (window 32,768, patch 16), forecast blocks of 1 to 64 patches, and dropout 0.1. The longest block has 64
+    patches (Intervals.reach): a dK/dV program of the query keys then reads 3 tiles of 32 query tokens, against 2 with
+    blocks of 1 to 9 patches. The interpreter of Triton runs 144 patches, with the same longest block. The reference
+    takes one chunk of tokens, one row and one head at a time (dropout_reference_by_chunks): the test takes less than
+    800 MiB of GPU memory."""
+    T, p, seed = 144 if kernels.INTERPRET else 2048, 0.1, seed_of(2026)
     mask, iv = time_masks(3, T, streams != "context", K=64)
     assert int(iv.reach) == (1 if streams == "context" else 64)
     skip = T if streams == "queries only" else 0
@@ -540,8 +550,9 @@ def test_attention_dropout_at_the_shapes_of_the_run(streams):
     q, k, v = (t.clone().requires_grad_(True) for t in qkv)
     out = kernels.attention(q, k, v, *iv, None, p, seed)
     fused = [out.detach(), *torch.autograd.grad(out, (q, k, v), weight)]
-    keep = kernels.attention_keep(seed, N, S - skip, 8, S, p)
-    errors = read(*(gap(a, b) for a, b in zip(fused, dropout_reference_by_head(qkv, weight, mask, skip, keep, p))))
+    reference = dropout_reference_by_chunks(qkv, weight, mask, skip, seed, p)
+    causal, *errors = read(~mask.triu(1).any(), *(gap(a, b) for a, b in zip(fused, reference)))
+    assert causal
     assert all(e < 5e-6 for e in errors)
 
 
