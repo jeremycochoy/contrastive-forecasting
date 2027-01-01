@@ -815,8 +815,8 @@ recipes and the heads of before #534 and 1 recipe with DropKey. It compares each
 `tests/data/numbers.json`: the numbers of before #534 (the docstring of the file names the code of each one), and the
 numbers of the code of 87d62f02 for the recipe with DropKey. Then `score.py` scores each head with B4 on the corpus
 of the tests: `all_results.csv` must agree with the stored rows of the same code. The Timestral backbone with
-`--query-tokens` has stored numbers for each loss, the 2 recipes of run C, the resblock head and B4. Each recipe trains
-in a worker of its own.
+`--query-tokens` has stored numbers for each loss, the 2 recipes of run C, the resblock head and B4. Each recipe is a
+group of its own, with its heads.
 `tests/test_negatives.py` checks a subset of `--negatives`. `tests/test_fraction.py` checks the
 contrastive fraction without the representation pair, with `--forecast-negatives matched` and with
 the anchors that have no forecast, and the parts of the negatives in the losses CSV, against a loop
@@ -904,12 +904,12 @@ refusal.
 `tests/test_teacher_none.py` checks `--teacher none`: the gradient of L_align goes into its target, the model has no
 teacher, and each refused flag stops the run. A run on the CPU saves, loads with `model.load_backbone` and resumes, on
 synthetic rows only and with `--covariates` on the corpus of the tests.
-`tests/test_speed.py` measures the steps per second of the default model on a GPU, with 8 rows: the best rate of the
-steps 6 to 10 must be 1 step/s or more. The work of other processes can only make a step slower, and slow code makes
-each step slower. The test allocates 648 MiB of GPU memory at its peak. It also checks the fast step of `--arch
+`tests/test_speed.py` measures the steps per second of the default model on a GPU, with 8 rows: the mean
+rate of the steps 6 to 10 must be 1 step/s or more. The load of the host can make a measurement slow: the test measures
+a rate below the bound again, 4 times at most. The test allocates 648 MiB of GPU memory at its peak. It also checks the fast step of `--arch
 timestral`: no wait for the GPU in its forward and backward, the same forecast blocks, the same values in the losses
 CSV, a compiled layer that changes the numbers less than the bf16 rounding, no gradient checkpoint around the compiled
-layers, and a compiled head (1 latent block) that changes them less than the TF32 rounding of the head. The compiled
+layers, and a compiled head that changes them less than the TF32 rounding of the head. The compiled
 head reads 2 counts of latents with one compile, and a head run takes segments that grow in the memory cache of torch.
 The check of no wait also runs on the contrastive loss and the parts of its losses CSV, with and without the
 representation pair.

@@ -547,3 +547,31 @@ def test_a_worker_that_exits_with_an_unread_answer_fails_the_suite(pytester, mon
     result.assert_outcomes(passed=1, failed=2)
     result.stdout.fnmatch_lines(["*stopped (exit code 3)*", "*1 of the 2 collected tests gave no result*"])
     assert result.ret == 1
+
+
+@pytest.mark.group("ids")
+def test_a_group_with_other_tests_in_the_next_worker_fails_the_session(pytester, monkeypatch):
+    """The parameter of test_b changes with the process, as a list that reads torch.cuda.is_available(). The worker that
+    collects the file first runs the group a until a second process collects the file, and this process gets the group b
+    with another parameter. The counts of the tests are equal, thus only the test ids show the change."""
+    monkeypatch.setenv("CF_TEST_WORKERS", "2")
+    result = run(pytester, monkeypatch, {"test_c.py": WAIT + """
+        import pytest
+
+        (FLAGS / f"collected-{os.getpid()}").touch()
+
+        @pytest.mark.group("a")
+        def test_a():
+            wait_for("collected-*", not_mine=True)
+
+        @pytest.mark.group("a")
+        def test_a_last():
+            pass
+
+        @pytest.mark.group("b")
+        @pytest.mark.parametrize("pid", [os.getpid()])
+        def test_b(pid):
+            pass
+        """})
+    result.stdout.fnmatch_lines(["*1 file or group of tests did not run: tests/test_c.py (the group b)*"])
+    assert result.ret == 1

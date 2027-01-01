@@ -44,8 +44,8 @@ less.
 
 #534 keeps the recipes, the heads, the checks and the stored numbers of before, and adds the recipe
 timestral_contrastive_dropkey, with the numbers of the code of 87d62f02 (proofs/numbers/gen_numbers.py of #534). The
-numbers of step 3 read the second AdamW update (beta1 and beta2) and the teacher update of step 2. Each recipe trains
-in a worker of its own. The heads of the paper and their B4 scores are in the group of align, and the Timestral head
+numbers of step 3 read the second AdamW update (beta1 and beta2) and the teacher update of step 2. Each recipe is a
+group of its own. The heads of the paper and their B4 scores are in the group of align, and the Timestral head
 and its B4 score are in the group of timestral_align.
 """
 import csv

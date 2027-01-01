@@ -11,6 +11,7 @@ A compiled layer changes the numbers less than the bf16 rounding, and a compiled
 rounding of the head.
 """
 import csv
+import gc
 import math
 import re
 import sys
@@ -41,6 +42,7 @@ def GPU(test):
 # another session on the GPU, a CPU load of 8 to 12 on 32 threads). The bound leaves room for a slower
 # GPU and for a machine with more load.
 MIN_STEPS_PER_S = 1.0
+ATTEMPTS = 4
 
 
 class Stop(Exception):
@@ -50,15 +52,17 @@ class Stop(Exception):
 @GPU
 @pytest.mark.group("default-model", large=True, first=True)   # first: no free blocks of other tests in the cache
 def test_speed(tmp_path, capsys):
-    """The best rate of the steps 6 to 10 (step 1 holds the start of CUDA), one rate for each step. The work of other
-    processes (the other workers of the suite, the jobs of the host) can only make a step slower, and slow code makes
-    each step slower. Thus the best step checks the speed of the code, and not the load of the host."""
-    train.main(["--steps", "10", "--batch-size", "8", "--log-every", "1", "--save-every", "1000",
-                "--save-at", "", "--save-dir", str(tmp_path), "--run-name", "t"] + CORPUS)
-    rates = {int(step): float(rate) for step, rate in
-             re.findall(r"\[\s*(\d+)\] loss=\S+\s+lr=\S+\s+([\d.]+) steps/s", capsys.readouterr().out)}
-    assert sorted(rates) == list(range(1, 11))
-    assert max(rates[step] for step in range(6, 11)) >= MIN_STEPS_PER_S, rates
+    """The mean rate of the steps 6 to 10 (step 1 holds the start of CUDA). The other workers of the suite and the jobs
+    of the host can make a measurement slow: a rate below the bound is measured again, ATTEMPTS times at most. Slow code
+    gives a low rate each time."""
+    rates = []
+    while len(rates) < ATTEMPTS and max(rates, default=0) < MIN_STEPS_PER_S:
+        train.main(["--steps", "10", "--batch-size", "8", "--log-every", "5", "--save-every", "1000", "--save-at", "",
+                    "--save-dir", str(tmp_path / str(len(rates))), "--run-name", "t"] + CORPUS)
+        rates.append(float(re.findall(r"([\d.]+) steps/s", capsys.readouterr().out)[-1]))
+        gc.collect()   # the model of this measurement leaves the GPU before the next one
+        torch.cuda.empty_cache()
+    assert rates[-1] >= MIN_STEPS_PER_S, rates
 
 
 SMALL = ["--arch", "timestral", "--query-tokens", "--width", "64", "--heads", "2", "--encoder-layers", "1",
@@ -350,10 +354,7 @@ def test_a_head_run_takes_segments_that_grow(tmp_path):
 def test_the_compiled_head_changes_the_numbers_less_than_tf32(matmul_tf32):
     """The resblock head of 21 quantiles (the head of a Timestral backbone), with the TF32 products of train_head.py:
     the compiled head and the eager head differ less than 2 times the eager head with TF32 and in float32 differ. The
-    compiled head reads 2 counts of latents with one compile. The head has 1 latent block, not 7: the time of the
-    compile goes up with each block, and dynamo traces the head 2 times (the eps of each LayerNorm is a float input
-    that the pass tensorify_python_scalars of torch 2.8 specializes, then dynamo starts its analysis again). Each block
-    has the same modules."""
+    compiled head reads 2 counts of latents with one compile."""""
     torch.manual_seed(0)
     latents, targets = torch.randn(8, 32, 64, device="cuda"), torch.randn(8, 32, 16, device="cuda")
     keep = torch.rand(8, 32, 16, device="cuda") > 0.2
@@ -362,7 +363,7 @@ def test_the_compiled_head_changes_the_numbers_less_than_tf32(matmul_tf32):
     for name, compiled, tf32 in (("eager", False, True), ("compiled", True, True), ("fp32", False, False)):
         torch.backends.cuda.matmul.allow_tf32 = tf32
         torch.manual_seed(1)
-        head = train_head.ResBlockHead(64, blocks=2, levels=TB.QUANTILES).cuda().train()
+        head = train_head.make_head("resblock", 64, TB.QUANTILES).cuda().train()
         if compiled:
             train_head.compile_head(head)
             train_head.copy_loss(head, latents, targets, torch.ones_like(keep)).backward()

@@ -247,15 +247,16 @@ class Worker:
             task = self.conn.recv()
             if task is None:
                 return []
-            unit, key = task
+            unit, key, ids = task
             groups = self.collect(unit)
-            if key in groups:
+            if key in groups and [item.nodeid for item in groups[key]] == ids:
                 return groups[key]
-            if key is not None:   # the collection of this worker does not give the group: the main process reports it
+            if key is not None:   # the collection of this worker gives no group with these tests: the main process
+                # reports it. Example: a parameter list that reads torch.cuda.is_available()
                 self.conn.send(("lost", (unit, key)))
                 continue
             mine = next((k for k in groups if self.may_run(k)), next((k for k in groups if not k[0]), None))
-            self.conn.send(("groups", (unit, [k for k in groups if k != mine],
+            self.conn.send(("groups", (unit, {k: [item.nodeid for item in groups[k]] for k in groups if k != mine},
                                        sum(len(items) for items in groups.values()))))
             if mine is not None:
                 return groups[mine]
@@ -314,6 +315,7 @@ class Workers:
                       for unit in units_of(self.config)]
         self.pool, self.ended = {}, 0   # the count of the tests that gave their last report
         self.waiting = []   # the connections of the workers that wait for a task
+        self.ids = {}   # {(file, group key): the test ids of a group}, from the worker that collected the file first
         self.lost = []   # (file, group key): the groups that the collection of their worker did not give
         # The objects of torch and of the code go out of the collections of the garbage collector, and the workers
         # keep it off: no collection takes 0.16 s in a random test or copies the shared memory pages of the main
@@ -365,7 +367,7 @@ class Workers:
             self.waiting.remove(conn)
             task = None if k is None else self.queue.pop(k)
             try:
-                conn.send(None if task is None else task[:2])
+                conn.send(None if task is None else (*task[:2], self.ids.get(task[:2])))
             except (BrokenPipeError, ConnectionResetError):
                 if task is not None:
                     self.queue.insert(k, task)
@@ -415,6 +417,7 @@ class Workers:
         elif kind == "groups":
             unit, keys, count = value
             state["collects"] = None
+            self.ids.update({(unit, key): ids for key, ids in keys.items()})
             self.queue[:0] = [(unit, key, key[0], key[2]) for key in keys]
             self.session.testscollected += count
         elif kind == "start":

@@ -6,10 +6,6 @@ models are small and run on the CPU: a test of a shape or of a code path does no
 
 The sizes (#534):
 
-- The training step of `trained` reads 2 real rows of 4,096 values, not 2 real rows, 1 composite row and 1 crossfade
-  row. SIGReg on the 512 latents of the 2 synthetic rows took most of the CPU time of the step. The real rows have left
-  padding. test_the_synthetic_rows_of_4096_values checks the synthetic rows of 4,096 values, and each part of a
-  composite row.
 - The resblock head of the head step has the hidden width 64 and 1 latent block, not 1,280 and 7 blocks (NarrowHead).
   It runs the same code.
 - The tests of the save and of the score read one load of the backbone and of the head (`loaded`).
@@ -37,10 +33,11 @@ DATA = Path(__file__).resolve().parent / "data"
 INDEX, CORPUS_ROOT = str(DATA / "index.json.gz"), str(DATA / "corpus")
 CORPUS = ["--data-root", CORPUS_ROOT, "--data-index", INDEX]
 W = 4096
-# 2 real rows of 4,096 values. The series of the corpus have 1,500 values or less, thus each row has left padding.
+# 2 real rows, 1 composite row and 1 crossfade row of 4,096 values. The series of the corpus have 1,500 values or
+# less, thus each real row has left padding.
 TINY = ["--arch", "timestral", "--query-tokens", "--window", str(W), "--width", "32", "--heads", "2",
-        "--encoder-layers", "1", "--forecaster-layers", "1", "--steps", "1", "--batch-size", "2",
-        "--composite-ratio", "0", "--crossfade-ratio", "0", "--seed", "2", "--warmup", "1", "--device", "cpu",
+        "--encoder-layers", "1", "--forecaster-layers", "1", "--steps", "1", "--batch-size", "4",
+        "--composite-ratio", "0.25", "--crossfade-ratio", "0.25", "--seed", "2", "--warmup", "1", "--device", "cpu",
         "--log-every", "1", "--save-every", "1000", "--save-at", "", "--run-name", "t"] + CORPUS
 HEAD = ["--head", "resblock", "--steps", "1", "--batch-size", "4", "--device", "cpu", "--run-name", "h"] + CORPUS
 HORIZON = 640   # 40 patches: 2 passes of query tokens (32 + 8)
@@ -106,8 +103,8 @@ def test_the_synthetic_rows_of_4096_values():
     composite, _, _ = data.composite_rows(2, rng, window=W)
     arma = data.forked_arma_rows(4, rng, window=W)
     cross = data.crossfade_rows(torch.cat([composite, arma]), 2, rng)
-    # The training of `trained` has no synthetic row. 6 composite rows of the seed 0 have each part of a composite row:
-    # an ARMA part with and without its cumulative sum, a free wave, and no seasonality wave.
+    # 6 composite rows of the seed 0 have each part of a composite row: an ARMA part with and without its cumulative sum,
+    # a free wave, and no seasonality wave.
     parts, _, _ = data.composite_rows(6, np.random.default_rng(0), window=W)
     for rows, n in ((composite, 2), (arma, 4), (cross, 2), (parts, 6)):
         assert rows.shape == (n, W, 1) and bool(torch.isfinite(rows).all())
