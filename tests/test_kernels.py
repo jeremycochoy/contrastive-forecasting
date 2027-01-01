@@ -529,7 +529,7 @@ def dropout_reference_by_chunks(qkv, weight, mask, skip, seed, p, chunk=1024):
     return out
 
 
-@pytest.mark.group("attention")
+@pytest.mark.group("run-shapes", large=True)   # 510 MiB at its peak
 @pytest.mark.parametrize("streams", ["context", "two", "queries only"])
 def test_attention_dropout_at_the_shapes_of_the_run(streams):
     """test_attention_with_dropout in float32 at the shapes of the dropout run: 8 heads of 32 (width 256), 2,048

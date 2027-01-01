@@ -97,7 +97,7 @@ GPU_MIB = [int(m) for m in os.environ.get("CF_TEST_GPU_MIB", "800").split(",") i
 # workers that ask. Then the files that take the most time. The workers take these files first.
 GPU_FILES = ("test_speed.py", "test_kernels.py", "test_timestral_blocks.py")
 FIRST = GPU_FILES + ("test_mup.py", "test_numbers.py", "test_timestral.py", "test_init_from.py",
-                     "test_latent_metrics.py", "test_schedule.py")
+                     "test_latent_metrics.py", "test_schedule.py", "test_covariates.py", "test_runner.py")
 
 
 @pytest.hookimpl(tryfirst=True)

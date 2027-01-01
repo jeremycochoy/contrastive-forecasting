@@ -52,6 +52,7 @@ def run(pytester, suite):
     return pytester.runpytest_inprocess("--import-mode=importlib", "-p", "no:cacheprovider", "tests")
 
 
+@pytest.mark.group("results")
 def test_each_result_and_each_stop_of_a_worker_reaches_the_main_process(pytester, monkeypatch):
     monkeypatch.setenv("CF_TEST_WORKERS", "3")
     result = run(pytester, SUITE)
@@ -67,6 +68,7 @@ ONE_GPU_FILE = {"test_kernels.py": """
     """}
 
 
+@pytest.mark.group("counts")
 @pytest.mark.parametrize("variables", [{"CF_TEST_GPU_WORKERS": "0"}, {"CF_TEST_GPU_WORKERS": "4", "CF_TEST_WORKERS": "3"},
                                        {"CF_TEST_WORKERS": "0"}, {"CF_TEST_WORKERS": "-2"}, {"CF_TEST_WORKERS": "two"}])
 def test_a_wrong_count_of_workers_stops_the_session(variables, pytester, monkeypatch):
@@ -96,6 +98,7 @@ WAIT = """
         """
 
 
+@pytest.mark.group("lost")
 def test_a_group_that_the_next_worker_does_not_collect_fails_the_session(pytester, monkeypatch):
     """The names of the groups of test_c.py change with the process: the worker that collects the file first runs its
     group a, and the next worker that takes its group b does not find it. A worker asks for its next group before the
@@ -135,6 +138,7 @@ def test_a_group_that_the_next_worker_does_not_collect_fails_the_session(pyteste
     assert result.ret == 1
 
 
+@pytest.mark.group("queue")
 def test_a_group_left_in_the_queue_fails_the_session(pytester, monkeypatch):
     """The first GPU worker stops in the first test of its first group: no other worker may run the large GPU group of
     the file. (The worker takes its next group before the last test of a group: thus the first group has 2 tests.)"""
