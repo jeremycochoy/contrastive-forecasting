@@ -1,13 +1,13 @@
 """The runner of the tests (#534): one import of torch, then forked workers that collect their own files.
 
-The main process imports torch, torch._dynamo and the code that most tests read, one time. Then it forks WORKERS
-workers. A worker runs 1 thread of torch, thus the suite takes at most WORKERS cores of the machine. A worker asks the
-main process for the next test file, collects it (with its own imports), runs its tests, and sends each report to the
-main process, which prints it. A file can split into groups (the group mark): the first worker that collects the file
-runs one group, and the main process gives the other groups to the next workers that ask. The GPU tests (the gpu
-mark) run in the first GPU_WORKERS workers only (CF_TEST_GPU_WORKERS, 2 by default), on the GPU with the most free
-memory. The other workers see no GPU. The main process does not start CUDA: a fork after the start of CUDA can not
-use the GPU.
+The main process imports torch, torch._dynamo, the code that most tests read and score.py, one time. Then it forks
+WORKERS workers. A worker runs 1 thread of torch, thus the suite takes at most WORKERS cores of the machine. A worker
+asks the main process for the next test file, collects it (with its own imports), runs its tests, and sends each
+report to the main process, which prints it. A file can split into groups (the group mark): the first worker that
+collects the file runs one group, and the main process gives the other groups to the next workers that ask. The
+GPU tests (the gpu mark) run in the first GPU_WORKERS workers only (CF_TEST_GPU_WORKERS, 2 by default), on the GPU
+with the most free memory. The other workers see no GPU. The main process does not start CUDA: a fork after the
+start of CUDA can not use the GPU.
 
 CF_TEST_WORKERS sets the count of all the workers. With 1, the tests run in the main process, in the order of pytest.
 
@@ -91,6 +91,8 @@ import torch._dynamo  # noqa: E402,F401  (torch.optim and torch.utils.checkpoint
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import train  # noqa: E402,F401  (the code that most test files read: data, model, loss, kernels)
+# 7 test files import score (with gluonts and gift_eval): one import here, not 0.5 s of CPU time in each worker.
+import score  # noqa: E402,F401
 
 def count_of(name, default):
     """The integer value of the variable ``name``, or None for a value that is not an integer (pytest_configure then
