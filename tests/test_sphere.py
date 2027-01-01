@@ -21,14 +21,17 @@ import loss as L  # noqa: E402
 import model as M  # noqa: E402
 import train  # noqa: E402
 
-# 2 + 2 layers: in training, the first layer of the forecaster runs under a gradient checkpoint.
-FLAGS = ["--arch", "timestral", "--width", "32", "--heads", "2", "--encoder-layers", "2", "--forecaster-layers", "2",
-         "--device", "cpu"]
+# The smallest model that runs the same code (#534): width 8, 1 head, a window of 8 patches (each of the 4 horizons of
+# our forecaster has a target). 2 + 2 layers: in training, the first layer of the forecaster runs under a gradient
+# checkpoint.
+WINDOW = 128
+FLAGS = ["--arch", "timestral", "--width", "8", "--heads", "1", "--encoder-layers", "2", "--forecaster-layers", "2",
+         "--window", str(WINDOW), "--device", "cpu"]
 
 
 def sphere_model(*flags):
     """(model, args): a backbone of train.py with the default sphere, in training mode. The RMSNorm at the end of each
-    stack has a random scale, and the query vector has a norm near 0.6 (the radius is 5.7)."""
+    stack has a random scale, and the query vector has a norm near 0.3 (the radius is 2.8)."""
     args = train.parse_args(FLAGS + list(flags))
     torch.manual_seed(0)
     model, _ = train.build(args, torch.device("cpu"))
@@ -42,10 +45,10 @@ def sphere_model(*flags):
 
 def step(model, args):
     """The loss of one training step (train.latent_objective) on 3 random walks. The first one has NaN on its left:
-    values that are not observed."""
+    values that are not observed (2 patches and a half)."""
     g = torch.Generator().manual_seed(0)
-    x = 10.0 + torch.cumsum(torch.randn(3, 1024, 1, generator=g), dim=1)
-    x[0, :300] = math.nan
+    x = 10.0 + torch.cumsum(torch.randn(3, WINDOW, 1, generator=g), dim=1)
+    x[0, :40] = math.nan
     ids = torch.zeros(3, dtype=torch.long)
     return train.latent_objective(model, x, ids, ids, None, None, args)[0]
 
