@@ -813,12 +813,12 @@ thus they set the time.
 - `CF_TEST_WORKERS=1` runs all the tests in the main process, in the order of pytest, with the collection of garbage and
   with no limit of GPU memory: use it with a debugger.
 
-`tests/test_numbers.py` trains 2 steps of a small model for each loss (3 steps for the 2 recipes of run C), then 2
-steps of each head, on the CPU. It compares each value with the stored numbers of `tests/data/numbers.json`: the
-numbers of the code of commit 87d62f02 (the base of #534), at the same sizes and settings. Then `score.py` scores each
-head with B4 on the corpus of the tests: `all_results.csv` must agree with the stored rows of the same code. The
-Timestral backbone with `--query-tokens` has stored numbers for the align loss, the contrastive loss, the 2 recipes of
-run C, the resblock head and B4.
+`tests/test_numbers.py` trains 3 steps of a small model for each loss, then 3 steps of each head, on the CPU, with the
+recipes and the heads of the base of #534 (87d62f02). It compares each value with the stored numbers of
+`tests/data/numbers.json`, the numbers of the code of 87d62f02. Then `score.py` scores each head with B4 on the corpus
+of the tests: `all_results.csv` must agree with the stored rows of the same code. The Timestral backbone with
+`--query-tokens` has stored numbers for each loss, the 2 recipes of run C, the resblock head and B4. Each recipe trains
+in a worker of its own.
 `tests/test_negatives.py` checks a subset of `--negatives`. `tests/test_fraction.py` checks the
 contrastive fraction without the representation pair, with `--forecast-negatives matched` and with
 the anchors that have no forecast, and the parts of the negatives in the losses CSV, against a loop
