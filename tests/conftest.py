@@ -413,8 +413,8 @@ class Workers:
         return bool(self.session.shouldfail or self.session.shouldstop)
 
     def stop(self):
-        """Stop the workers at once. Each worker gets SIGTERM, and its pipe closes: a worker that catches SIGTERM (a test
-        of the runner) then stops at its next send or receive. Then the main process waits for the end of each
+        """Stop the workers at once. Each worker gets SIGTERM, and its pipe closes: a worker that catches SIGTERM (a
+        test of the runner) then stops at its next send or receive. Then the main process waits for the end of each
         worker."""
         for conn, state in self.pool.items():
             os.kill(state["pid"], signal.SIGTERM)

@@ -8,9 +8,10 @@ The sizes (#534). Our backbone has the width 32, 1 encoder layer and 2 forecaste
 patch encoder has 128 hidden units at each width and reads the 64 patches of each window: thus the windows set the time
 of our backbone, and each recipe of our backbone has 1 or 2 rows. The Timestral backbone has the width 64 (1 head of 64
 values, run C: 8 heads), 1 encoder layer, 2 forecaster layers and a window of 256 values (16 patches). Its forecast
-blocks have 1 or 2 patches, the default at 256 values, thus the B4 score of its head has 2 passes for 3 patches. The
-blocks of timestral_contrastive have 1 to 8 patches. Before #534: the width 128, 3 steps, 4 rows (values: 6, run C:
-64), 64 patches and blocks of 1 to 8 patches for the Timestral backbone, and heads of 3 steps on 4 rows.
+blocks have 1 or 2 patches, the default at 256 values: thus the B4 score of its head forecasts the 3 patches of
+m4_hourly in 2 passes. The blocks of timestral_contrastive have 1 to 8 patches. Before #534: the width 128, 3 steps, 4
+rows (values: 6, run C: 64), 64 patches and blocks of 1 to 8 patches for the Timestral backbone, and heads of 3 steps on
+4 rows.
 
 The numbers come from the code of the base commit of #534 (87d62f02) at these sizes, with the settings of this file
 (proofs/numbers/gen_numbers.py of #534). Before #534, they came from the code of the paper runs at the old sizes (the
@@ -41,19 +42,19 @@ of run C read the second one (beta2, the linear decay).
 
 The tests run on the CPU: on a GPU, the last bits of a value change with the model of the GPU.
 
-The rows. In each latent recipe of our backbone, the seed gives a target to each window of each step, with one
-exception in additions. The recipe align has 1 row: its mixup blends the row with itself, and its series family and
-rows family are empty. The recipe contrastive has 2 rows: thus the series family and the rows family of the contrastive
-loss read another row. The recipe additions has 2 rows of 2 channels: its rows family reads the other row in each
-channel. At step 2, one of its rows is a short series, and the mixup blends it with the other row: 3 of the 4 windows
-have a target. The recipes of our backbone have no crossfade row: the digests of tests/test_covariates.py check the crossfade rows and the triplets of the rules before
-#518 bit for bit. The Timestral recipes have 4 to 12 rows. Each has 2 rows or more with targets at each step, a short
-series at 1 step or more and a mixup at 1 step or more. The recipe values has 1 real row and 1 forked ARMA row. At step
-2, its real row is a short series, and the mixup blends it with the ARMA row. The mix of values is the paper mix with no
-triplet: it gives an odd count of ARMA rows, which the timestral mix can not give. tests/test_covariates.py checks the
-batches of --mix paper with a triplet bit for bit (a digest). The recipe timestral_contrastive has a pair of ARMA rows.
-In its 2 steps, a composite row with no part takes an ARMA series, and another a free wave (the 2 branches of
-data.composite_row).
+The rows. In each latent recipe of our backbone, the seed gives a target to each window of each step, with one exception
+in additions. The recipe align has 1 row: its mixup blends the row with itself, and its series family and rows family
+are empty. The recipe contrastive has 2 rows: thus the series family and the rows family of the contrastive loss read
+another row. The recipe additions has 2 rows of 2 channels: its rows family reads the other row in each channel. At step
+2, one of its rows is a short series, and the mixup blends it with the other row: 3 of the 4 windows have a target. The
+recipes of our backbone have no crossfade row: the digests of tests/test_covariates.py check the crossfade rows and the
+triplets of the rules before #518 bit for bit. The Timestral recipes have 4 to 12 rows. Each has 2 rows or more with
+targets at each step, a short series at 1 step or more and a mixup at 1 step or more. The recipe values has 1 real row
+and 1 forked ARMA row. At step 2, its real row is a short series, and the mixup blends it with the ARMA row. The mix of
+values is the paper mix with no triplet: it gives an odd count of ARMA rows, which the timestral mix can not give.
+tests/test_covariates.py checks the batches of --mix paper with a triplet bit for bit (a digest). The recipe
+timestral_contrastive has a pair of ARMA rows. In its 2 steps, a composite row with no part takes an ARMA series, and
+another a free wave (the 2 branches of data.composite_row).
 
 The corpus of tests/data has 2 small sources in the layout of GiftEvalPretrain: 3 hourly series, and 3 yearly series
 that are shorter than 2 patches, thus they have no target with the rules before #518. In the index, the hourly source
@@ -62,9 +63,9 @@ run again. Its last commit on the branch experiments is ea755fc5.
 
 The B4 score: score.py reads the 2 sources of the corpus as 2 configurations of GIFT-Eval. m4_hourly has 3 windows of
 1,452 values and a forecast of 48 values (3 patches). m4_yearly has 3 windows of 6 to 25 values, thus left padding, and
-a forecast of 6 values. The score of each head reads the training window of its backbone, the default of score.py:
-1,024 values (64 patches) for our backbone, 256 values for the Timestral backbone. The yearly values are near 5,000: one float32 step of a forecast value moves MAE[0.5]
-of m4_yearly by about 2e-5 of its value.
+a forecast of 6 values. The score of each head reads the training window of its backbone, the default of score.py: 1,024
+values (64 patches) for our backbone, 256 values for the Timestral backbone. The yearly values are near 5,000: one
+float32 step of a forecast value moves MAE[0.5] of m4_yearly by about 2e-5 of its value.
 
 The heads. The heads of the paper read the model of the align case, and train 2 steps on 2 rows (with 1 row, the count
 of the rows of the stream would not show a wrong step of the count). The attention head is in the group of align. The
