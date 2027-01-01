@@ -26,9 +26,10 @@ import timestral_blocks as TB  # noqa: E402
 import train  # noqa: E402
 import train_head  # noqa: E402
 
-# 2 groups of about one half of the time of the file each, for 2 GPU workers (tests/conftest.py): "attention" (the
-# attention and the series negatives, below 70 MiB of GPU memory) and "steps" (the steps, the frozen passes and SIGReg,
-# up to 360 MiB: a large group, for the first GPU worker only).
+# The groups of the file for the GPU workers (tests/conftest.py): "attention" (the attention and the series negatives),
+# "passes" (the frozen passes, a head step, the sums of SIGReg and the losses), both below 70 MiB of GPU memory, and
+# "steps" (the training steps, SIGReg on the time axis and on the batch axis), up to 360 MiB: a large group, for the
+# first GPU worker only.
 pytestmark = [pytest.mark.gpu, pytest.mark.group("steps", large=True),
               pytest.mark.skipif(not torch.cuda.is_available() and not kernels.INTERPRET,
                                  reason="the kernels need a GPU")]
@@ -215,6 +216,7 @@ def test_series_negatives_of_latents_near_each_other(tau, opposite, spread, posi
     checks.verify()
 
 
+@pytest.mark.group("passes")
 def test_series_negatives_need_a_teacher_key():
     h, key, pad = latents(3, 9, 1, 64)
     with pytest.raises(ValueError, match="no gradient"):
@@ -232,6 +234,7 @@ def direct_sums(s, step, knots, keep, g_re, g_im, dtype):
     return re.detach(), im.detach(), x.grad
 
 
+@pytest.mark.group("passes")
 @pytest.mark.parametrize("values", ["random", "sigreg"])
 @pytest.mark.parametrize("knots", [17, 5])
 def test_the_sums_of_sigreg(knots, values):
@@ -261,11 +264,13 @@ def test_the_sums_of_sigreg(knots, values):
     checks.verify()
 
 
+@pytest.mark.group("passes")
 def test_the_sums_of_sigreg_need_an_odd_count_of_knots():
     with pytest.raises(ValueError, match="odd"):
         kernels.ecf(torch.zeros(2, 4, device=DEVICE), 0.5, 4)
 
 
+@pytest.mark.group("passes")
 @pytest.mark.parametrize("B,T,C,H", [(4, 40, 1, 320), (3, 20, 2, 64)])
 def test_sigreg(B, T, C, H, monkeypatch):
     h, _, pad = latents(B, T, C, H)
@@ -335,6 +340,7 @@ def test_sigreg_batch(B, T, C, H, monkeypatch):
     checks.verify()
 
 
+@pytest.mark.group("passes")
 @pytest.mark.parametrize("loss", ["rep", "joint"])
 def test_losses(loss, monkeypatch):
     h, key, pad = latents(6, 33, 1, 128)
@@ -411,6 +417,7 @@ def test_attention(streams, N, T, heads, head):
     checks.verify()
 
 
+@pytest.mark.group("passes")
 def test_the_head_sizes_of_the_attention():
     """kernels.attention_available takes the head sizes 16 and 128 (_attn_fwd), 24 and 32 (_heads_fwd) and 64
     (_head64_fwd) only."""
@@ -418,6 +425,7 @@ def test_the_head_sizes_of_the_attention():
     assert sizes == [16, 24, 32, 64, 128]
 
 
+@pytest.mark.group("passes")
 @pytest.mark.parametrize("head, path", [(24, "heads"), (32, "heads"), (64, "head64"), (16, None), (128, None)])
 def test_the_kernels_of_each_head_size(head, path, monkeypatch):
     """attention_op and its backward run the kernels of all heads (heads_forward, heads_dq, heads_dkdv) at the head
@@ -645,6 +653,7 @@ def test_dropout_0_is_the_attention_without_dropout():
     assert all(read(*flags))
 
 
+@pytest.mark.group("passes")
 def test_dropout_needs_the_kernels_of_all_heads():
     """The kernels of all heads (head sizes 24 and 32) have the dropout. The other head sizes have none: dropout there
     stops with an error, and the attention of torch runs (attention_available)."""
@@ -685,6 +694,7 @@ def frozen_rows():
     return x.to(DEVICE), M.Series(torch.tensor([0, 0, 1, 2, -1]), torch.tensor([0, 1, 0, 0, 0]), DEVICE)
 
 
+@pytest.mark.group("passes")
 @pytest.mark.parametrize("width, heads", [(64, 1), (192, 8)])
 def test_the_frozen_passes_with_the_fused_kernels(width, heads, monkeypatch):
     """The passes of a frozen backbone with the time attention of kernels.attention (M.fuse_frozen) against the masks
@@ -712,6 +722,7 @@ def test_the_frozen_passes_with_the_fused_kernels(width, heads, monkeypatch):
     assert all(e < 1e-5 for e in read(gap(fused_h, h), gap(fused_copy, copy))) and rel(fused_forecast, forecast) < 1e-5
 
 
+@pytest.mark.group("passes")
 @pytest.mark.parametrize("width, heads", [(64, 1), (192, 8)])
 @pytest.mark.parametrize("query_tokens", [True, False])
 def test_the_multivariate_b4_with_the_fused_kernels(query_tokens, width, heads, monkeypatch):
@@ -735,6 +746,7 @@ def test_the_multivariate_b4_with_the_fused_kernels(query_tokens, width, heads, 
         assert rel(torch.from_numpy(out[1][row]), torch.from_numpy(out[0][row])) < 1e-5
 
 
+@pytest.mark.group("passes")
 def test_a_head_step_runs_the_fused_kernels(monkeypatch, tmp_path):
     """train_head.main runs the time attention of kernels.attention for each layer of the frozen backbone."""
     path = tmp_path / "b.pth"
@@ -806,6 +818,7 @@ def test_a_training_step_with_the_fused_kernels(flags, layers, monkeypatch):
     checks.verify()
 
 
+@pytest.mark.group("passes")
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a GPU")
 def test_fused_losses_do_not_wait_for_the_gpu(monkeypatch):
     """No sync in the forward and the backward of the fused SIGReg, SIGReg on the time axis, SIGReg on the batch axis

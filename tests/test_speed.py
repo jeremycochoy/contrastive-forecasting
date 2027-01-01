@@ -138,7 +138,7 @@ def one_step(args, sync_check=False):
 
 
 @GPU
-@pytest.mark.group("compile-small")
+@pytest.mark.group("compile-step")
 def test_the_compiled_step_waits_for_no_sync_and_changes_the_numbers_less_than_bf16(float32_products, monkeypatch):
     """One step with the compiled layers and the fused kernels makes no sync in its forward and its backward. Against
     the same step with the eager layers, the loss and the gradients differ less than the step in bf16 and the step in
@@ -157,7 +157,7 @@ def test_the_compiled_step_waits_for_no_sync_and_changes_the_numbers_less_than_b
 
 
 @GPU
-@pytest.mark.group("compile-small")
+@pytest.mark.group("compile-step")
 @pytest.mark.parametrize("flags", [[], ["--representation-pair", "false"], ["--forecast-negatives", "matched"]])
 def test_the_contrastive_step_and_its_csv_parts_wait_for_no_sync(flags, float32_products, monkeypatch):
     """The contrastive loss and its parts of the losses CSV (the cosines, the gaps, the floor, the negatives part and
@@ -271,7 +271,7 @@ def dropout_spy(monkeypatch):
 
 
 @GPU
-@pytest.mark.group("compile-small")
+@pytest.mark.group("compile-dropout")
 def test_a_compiled_step_with_dropout_runs_the_fused_attention_and_repeats_with_the_same_seeds(float32_products,
                                                                                              monkeypatch):
     """A compiled step with --dropout 0.1 (2 heads of 32) runs the time attention of the student with the dropout of the
@@ -296,7 +296,7 @@ def test_a_compiled_step_with_dropout_runs_the_fused_attention_and_repeats_with_
 
 
 @GPU
-@pytest.mark.group("compile-small")
+@pytest.mark.group("compile-dropout")
 def test_a_save_of_the_eager_dropout_path_resumes_on_the_fused_kernels(tmp_path, capsys, monkeypatch):
     """The code f2c21236 trains --dropout 0.1 with the attention of torch and no compile. A save of this path (here
     --kernels torch --compile false) resumes with the flags of the run: the compiled layers and the dropout of the
