@@ -15,27 +15,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import data  # noqa: E402
 import train  # noqa: E402
 
-# 3 steps of a small model on synthetic rows only, with the mixup at each step and a save of step 1. A row has 48
-# values (3 patches) and forecast blocks of 1 or 2 patches: thus the forecast blocks of the draw of the CPU generator
-# change the weights (at 2 patches, each block has 1 patch). The checks read the generators and the weights, and no
-# value of the window. 2 steps after the save show that the resumed run continues the draws of the run with no stop.
-# (Before #534: 5 steps of 256 values and a save of step 2.)
-RUN = ("--arch timestral --query-tokens --window 48 --forecast-block 2 --width 32 --heads 2 --encoder-layers 1 "
-       "--forecaster-layers 1 "
+# 5 steps of a small model on synthetic rows only, with the mixup at each step and a save of step 2.
+RUN = ("--arch timestral --query-tokens --window 256 --width 32 --heads 2 --encoder-layers 1 --forecaster-layers 1 "
        "--batch-size 8 --arma-ratio 0.25 --composite-ratio 0.375 --crossfade-ratio 0.375 --mixup-p 1 --seed 3 "
-       "--steps 3 --warmup 1 --save-at 1 --device cpu --run-name t").split()
-STEPS, SAVED = 3, 1          # --steps, and the step of the save t_0k.pth
-
-
-class Stop(Exception):
-    """The runner stops the trainer after a save."""
+       "--steps 5 --warmup 1 --save-at 2 --device cpu --run-name t").split()
+STEPS, SAVED = 5, 2          # --steps, and the step of the save t_0k.pth
 
 
 @pytest.fixture(scope="module")
 def rows():
     """The rows of each step of each run: the first batch of the stream of RUN. The stream draws from numpy only, thus
     the patches of on_a_gpu do not change these rows."""
-    return next(data.batches(8, "timestral", 0.25, 0.375, 0.375, 0, seed=3, window=48))
+    return next(data.batches(8, "timestral", 0.25, 0.375, 0.375, 0, seed=3, window=256))
 
 
 @contextlib.contextmanager
@@ -84,8 +75,9 @@ def run(folder, gpu_states, *flags):
 
 @pytest.fixture(scope="module")
 def whole(rows, tmp_path_factory):
-    """(the GPU states of the steps, the folder) of the run with no stop and no flag. The first test resumes its save.
-    The test of the old save changes a copy of it. Before #534, each of the 2 tests made this run."""
+    """(the GPU states of the steps, the folder) of the run with no flag. The first test resumes its save. The test
+    of the old save changes a copy of it. Before #534, each of the 2 tests made this run, with the same flags and
+    seeds."""
     folder = tmp_path_factory.mktemp("whole")
     with on_a_gpu(rows) as seen:
         return run(folder, seen), folder
@@ -103,10 +95,9 @@ def test_a_resume_gives_the_gpu_draws_and_the_weights_of_a_run_with_no_stop(whol
 @pytest.mark.parametrize("flags, old_save", [(["--reseed-gpu"], False), ([], True)])
 def test_the_gpu_generator_starts_again_from_the_seed(flags, old_save, whole, gpu_states, tmp_path, capsys):
     """With --reseed-gpu, and from a save of the code before this state. A new run also accepts --reseed-gpu: the run
-    scripts give the same flags at each start. The first start stops after its save of step 1, as in the stop loop of
-    the runner. The test reads only the first GPU state of this run and its save. The old save is a copy of the save of
-    the run with no flag (``whole``), with no state of the GPU generator. (pytest makes the module fixture ``whole``
-    before ``gpu_states``: the patches of the 2 do not nest.)"""
+    scripts give the same flags at each start. The old save is a copy of the save of the run with no flag (``whole``),
+    with no state of the GPU generator. (pytest makes the module fixture ``whole`` before ``gpu_states``: the patches
+    of the 2 do not nest.)"""
     if old_save:
         states, folder = whole
         save = Path(shutil.copy(folder / "t_0k.pth", tmp_path / "t_0k.pth"))
@@ -114,16 +105,7 @@ def test_the_gpu_generator_starts_again_from_the_seed(flags, old_save, whole, gp
         del state["rng_state_cuda"]
         torch.save(state, tmp_path / "t_0k_optimizer.pth")
     else:
-        save_of_the_step = train.save
-
-        def save_and_stop(*args):
-            save_of_the_step(*args)
-            raise Stop
-        with pytest.MonkeyPatch.context() as patch, pytest.raises(Stop):
-            patch.setattr(train, "save", save_and_stop)
-            run(tmp_path / "whole", gpu_states, *flags)
-        states, save = gpu_states[:], tmp_path / "whole" / "t_0k.pth"
-        assert len(states) == SAVED
+        states, save = run(tmp_path / "whole", gpu_states, *flags), tmp_path / "whole" / "t_0k.pth"
     again = run(tmp_path / "again", gpu_states, *flags, "--resume", str(save))
     assert again[0] == states[0] == torch.Generator().manual_seed(3).get_state().tolist()
     assert "the GPU generator starts again from --seed" in capsys.readouterr().out

@@ -405,12 +405,10 @@ def test_a_save_before_518_trains_its_head_and_scores_as_before(tmp_path, monkey
     assert moved("median_sums") == [True, True, False, True]   # the context of series 2 has no NaN and no 0
 
 
-# The runs of the resume: TINY at 64 values (4 patches, forecast blocks of 1 to 2 patches). The check reads the rules
-# of the rows and of the saves, and no size.
-SAVE = TINY + ["--window", "64", "--forecast-block", "2", "--batch-size", "4", "--composite-ratio", "0.25",
-               "--crossfade-ratio", "0.25", "--steps", "1", "--warmup", "1", "--log-every", "1", "--save-every",
-               "1000", "--save-at", "1", "--run-name", "r", "--data-root", str(ROOT / "tests" / "data" / "corpus"),
-               "--data-index", str(ROOT / "tests" / "data" / "index.json.gz")]
+SAVE = TINY + ["--batch-size", "4", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25", "--steps", "1",
+               "--warmup", "1", "--log-every", "1", "--save-every", "1000", "--save-at", "1", "--run-name", "r",
+               "--data-root", str(ROOT / "tests" / "data" / "corpus"), "--data-index",
+               str(ROOT / "tests" / "data" / "index.json.gz")]
 
 
 @pytest.mark.group("resume")
