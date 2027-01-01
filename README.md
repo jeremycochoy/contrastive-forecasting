@@ -778,7 +778,8 @@ elisa. The GPU workers end last, thus they set the time.
   run in parallel workers. The GPU tests of a file make groups of their own. The files that take the most time start
   first (`FIRST` in `tests/conftest.py`). A worker with no task waits while another worker collects a file, and while
   the queue has a file that a live worker can take: the file can give it groups, for example the CPU tests of a GPU
-  file.
+  file. A worker asks for its next task before its last test, thus a test must not wait for a test of another worker:
+  the 2 workers can wait for each other.
 - The GPU tests (`@pytest.mark.gpu`) run in 2 GPU workers (`CF_TEST_GPU_WORKERS`), on the GPU with the most free memory.
   `CUDA_VISIBLE_DEVICES` has priority over this choice: when you set it, the GPU workers use its GPU (an empty value:
   no GPU). The allocator of torch has a limit of 800 MiB in the first GPU worker and of 250 MiB in the second
