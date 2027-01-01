@@ -1,14 +1,18 @@
 """The runner of tests/conftest.py (#534) on a small suite of its own, in one process with pytester: each worker
 reports the result of each test, a failed test and a worker that stops fail the suite, and a test reads 1 thread and
 no GPU. A wrong count of workers stops the session, and so does a file or a group of tests that no worker runs."""
+import os
 import shutil
+import site
 import textwrap
 from pathlib import Path
 
 import pytest
+import torch
 
 pytest_plugins = "pytester"
 RUNNER = Path(__file__).with_name("conftest.py")
+USER_BASE = site.getuserbase()   # pytester sets HOME to its folder: a new process finds the user packages here
 SUITE = {
     "test_a.py": """
         import os
@@ -43,19 +47,34 @@ SUITE = {
         """}
 
 
-def run(pytester, suite):
-    """pytester runs the test folder of ``suite`` ({file name: text}) with the runner."""
+@pytest.fixture(autouse=True)
+def no_setting_of_the_session(monkeypatch):
+    """The small suites start with the default counts of the runner, whatever the variables of the session: each test
+    sets the variables that it needs."""
+    for name in ("CF_TEST_WORKERS", "CF_TEST_GPU_WORKERS", "CF_TEST_GPU_MIB"):
+        monkeypatch.delenv(name, raising=False)
+
+
+def run(pytester, monkeypatch, suite):
+    """pytester runs the test folder of ``suite`` ({file name: text}) with the runner. The runner needs a main process
+    with no CUDA: a fork after the start of CUDA can not hide the GPU. Thus the suite runs in this process, or in a new
+    process when CUDA runs in this one (CF_TEST_WORKERS=1 after a GPU test)."""
     folder = pytester.mkdir("tests")
     shutil.copy(RUNNER, folder / "conftest.py")
     for name, text in suite.items():
         (folder / name).write_text(textwrap.dedent(text))
-    return pytester.runpytest_inprocess("--import-mode=importlib", "-p", "no:cacheprovider", "tests")
+    args = ("--import-mode=importlib", "-p", "no:cacheprovider", "tests")
+    if not torch.cuda.is_initialized():
+        return pytester.runpytest_inprocess(*args)
+    monkeypatch.setenv("PYTHONPATH", os.pathsep.join(filter(None, [str(RUNNER.parents[1]), os.environ.get("PYTHONPATH")])))
+    monkeypatch.setenv("PYTHONUSERBASE", USER_BASE)
+    return pytester.runpytest_subprocess(*args)
 
 
 @pytest.mark.group("results")
 def test_each_result_and_each_stop_of_a_worker_reaches_the_main_process(pytester, monkeypatch):
     monkeypatch.setenv("CF_TEST_WORKERS", "3")
-    result = run(pytester, SUITE)
+    result = run(pytester, monkeypatch, SUITE)
     result.assert_outcomes(passed=4, failed=3)
     result.stdout.fnmatch_lines(["*stopped (exit code 3) in this test*", "*1 of the 7 collected tests gave no result*"])
     assert result.ret == 1
@@ -77,7 +96,7 @@ def test_a_wrong_count_of_workers_stops_the_session(variables, pytester, monkeyp
     monkeypatch.setenv("CF_TEST_WORKERS", "3")
     for name, value in variables.items():
         monkeypatch.setenv(name, value)
-    result = run(pytester, ONE_GPU_FILE)
+    result = run(pytester, monkeypatch, ONE_GPU_FILE)
     assert result.ret == pytest.ExitCode.USAGE_ERROR
     result.stderr.fnmatch_lines([f"*{next(iter(variables))}={next(iter(variables.values()))}*"])
 
@@ -108,7 +127,7 @@ def test_a_group_that_the_next_worker_does_not_collect_fails_the_session(pyteste
     - test_a keeps the first worker until a second process collects test_c.py. Thus the second worker takes group b
       before the first worker asks for its next group."""
     monkeypatch.setenv("CF_TEST_WORKERS", "2")
-    result = run(pytester, {"test_c.py": WAIT + """
+    result = run(pytester, monkeypatch, {"test_c.py": WAIT + """
         import pytest
 
         (FLAGS / f"collected-{os.getpid()}").touch()
@@ -143,7 +162,7 @@ def test_a_group_left_in_the_queue_fails_the_session(pytester, monkeypatch):
     """The first GPU worker stops in the first test of its first group: no other worker may run the large GPU group of
     the file. (The worker takes its next group before the last test of a group: thus the first group has 2 tests.)"""
     monkeypatch.setenv("CF_TEST_WORKERS", "2")
-    result = run(pytester, {"test_speed.py": """
+    result = run(pytester, monkeypatch, {"test_speed.py": """
         import os
         import pytest
 
