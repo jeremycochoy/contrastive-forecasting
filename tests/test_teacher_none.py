@@ -20,17 +20,11 @@ import train  # noqa: E402
 DATA = Path(__file__).resolve().parent / "data"
 CORPUS = ["--data-root", str(DATA / "corpus"), "--data-index", str(DATA / "index.json.gz")]
 NONE = ["--teacher", "none", "--rep-weight", "0"]
-# A tiny model of 64 values (4 patches). The rows of a test have the values of --window. The forecast blocks of its
-# query tokens have 1 to 2 patches, as the default at 256 values before #534. The default at 64 values is 1 patch:
-# then no query token is in the second patch of a block, and a fault of the anchor of such a token (TB.sample_blocks)
-# goes through.
-MODEL = ["--arch", "timestral", "--width", "32", "--heads", "2", "--encoder-layers", "1", "--forecaster-layers", "1",
-         "--device", "cpu"]
-TINY = MODEL + ["--query-tokens", "--window", "64", "--forecast-block", "2"]
+TINY = ["--arch", "timestral", "--query-tokens", "--width", "32", "--heads", "2", "--encoder-layers", "1",
+        "--forecaster-layers", "1", "--window", "256", "--device", "cpu"]
 ENCODER = "transformer.encoder_layers."     # the parameters of the encoder layers, which give h
-# The tiny model with our forecaster (no --query-tokens): f and its rollout give one L_align term for each horizon. Its
-# rows have 128 values (8 patches): at 64 values, the horizon 3 has no term.
-TINY_HORIZONS = MODEL + ["--window", "128"]
+# The tiny model with our forecaster (no --query-tokens): f and its rollout give one L_align term for each horizon.
+TINY_HORIZONS = [f for f in TINY if f != "--query-tokens"]
 FORECASTER = ("transformer.layers.", "transformer.forecaster_norm.")    # the parameters of the forecaster
 # The FLAGS of the run of #528: those of [S64] (#513) with --teacher none --sigreg-t 1 in place of --ema-schedule ramp.
 RUN = ("--arch timestral --query-tokens --rep-weight 0 --teacher none --sigreg-t 1 --window 32768 --batch-size 64 "
@@ -38,12 +32,11 @@ RUN = ("--arch timestral --query-tokens --rep-weight 0 --teacher none --sigreg-t
        "--steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --width 64 --heads 4 --encoder-layers 3 "
        "--forecaster-layers 3 --patch 16 --forecast-block 64 --late-queries off --latent-sphere true --run-name "
        "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregt1_b64_fb64_d2z80k").split()
-# The data of a run with no Hub read: synthetic rows only (2 forked ARMA, 1 composite and 1 crossfade row), or the
-# corpus of the tests with --covariates (2 real rows, 1 composite row and 1 crossfade row). The checks of the run read
-# no size of the rows.
-ROWS = {"synthetic": ["--batch-size", "4", "--arma-ratio", "0.5", "--composite-ratio", "0.25",
-                      "--crossfade-ratio", "0.25"],
-        "covariates": ["--batch-size", "4", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25",
+# The data of a run with no Hub read: synthetic rows only (2 forked ARMA, 7 composite and 7 crossfade rows), or the
+# corpus of the tests with --covariates (4 real rows, 2 composite rows and 2 crossfade rows).
+ROWS = {"synthetic": ["--batch-size", "16", "--arma-ratio", "0.125", "--composite-ratio", "0.4375",
+                      "--crossfade-ratio", "0.4375"],
+        "covariates": ["--batch-size", "8", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25",
                        "--covariates"] + CORPUS}
 
 
@@ -79,11 +72,10 @@ def test_the_gradient_of_l_align_goes_into_its_target():
 
 
 def objective(flags, detached=False, tiny=TINY, terms=None):
-    """(the model, the loss, the gradients) of one train.latent_objective of a tiny model on 3 random rows of
-    --window values. The teacher forward stops the test. ``detached``: L_align with the stop-gradient on its target.
-    ``tiny``: the flags of the model. The gradients: {parameter: gradient} of the loss (``terms`` None), else a list
-    with one such dict for each name in ``terms``, the gradient of that term of the loss only. One forward gives all
-    the terms."""
+    """(the model, the loss, the gradients) of one train.latent_objective of a tiny model on random rows. The
+    teacher forward stops the test. ``detached``: L_align with the stop-gradient on its target. ``tiny``: the flags of
+    the model. The gradients: {parameter: gradient} of the loss (``terms`` None), else a list with one such dict for
+    each name in ``terms``, the gradient of that term of the loss only. One forward gives all the terms."""
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(M.TimestralBackbone, "teacher", no_teacher)
         if detached:
@@ -92,7 +84,7 @@ def objective(flags, detached=False, tiny=TINY, terms=None):
         args = train.parse_args(tiny + NONE + ["--batch-size", "3"] + flags)
         torch.manual_seed(0)
         model, _ = train.build(args, torch.device("cpu"))
-        x = 10.0 + torch.cumsum(torch.randn(3, args.window, 1, generator=torch.Generator().manual_seed(1)), dim=1)
+        x = 10.0 + torch.cumsum(torch.randn(3, 256, 1, generator=torch.Generator().manual_seed(1)), dim=1)
         ids = torch.zeros(3, dtype=torch.long)
         torch.manual_seed(2)
         loss, parts, _ = train.latent_objective(model.train(), x, ids, ids, None, None, args)

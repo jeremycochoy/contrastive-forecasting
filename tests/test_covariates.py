@@ -462,11 +462,10 @@ def test_a_covariate_row_is_no_anchor_of_l_align_and_stays_in_l_rep_and_sigreg(t
 def test_a_padding_row_gets_no_loss_and_no_gradient(loss, missing, blank, tiny, monkeypatch):
     """A training step with a padding row (a target, a series of its own: collate_draws): NaN only, or zeros only
     with the rules before #518. The loss and the gradients are finite. Each patch of the row is padding, and no term
-    of the loss reads its latents e and h or its query tokens. The rows have 64 values (4 patches): the checks read
-    no size."""
+    of the loss reads its latents e and h or its query tokens."""
     t, c = data.ROLE_TARGET, data.ROLE_PAST_COV
     model = tiny(missing=missing).train()
-    x = torch.randn(4, 64, 1).cumsum(1) + 10.0
+    x = torch.randn(4, 128, 1).cumsum(1) + 10.0
     x[3] = blank
     series = series_of([0, 0, 1, -1], [t, c, t, t])
     seen, forward, tiled = {}, model.forward, model.tiled_queries
@@ -562,15 +561,12 @@ def test_the_defaults_of_the_flags():
     assert (args.covariates, args.rep_positive) == (False, "pair")
 
 
-# The flags of the contrastive run with covariates of #518, on a small model and a small batch. The rows have 64 values
-# (4 patches): the first batch has the same series and roles at 64 and 256 values. The forecast blocks have 1 to 2
-# patches, as the default at 256 values. The default at 64 values is 1 patch: then no query token is in the second
-# patch of a block, and a fault of the anchor of such a token (TB.sample_blocks) goes through.
+# The flags of the contrastive run with covariates of #518, on a small model and a small batch.
 CONTRASTIVE = ["--arch", "timestral", "--query-tokens", "--covariates", "--loss", "contrastive", "--contrastive-weight",
                "20", "--sigreg-e", "0.025", "--sigreg-h", "0.25", "--tau", "2.5", "--forecast-negatives", "matched",
-               "--window", "64", "--forecast-block", "2", "--width", "32", "--heads", "2", "--encoder-layers", "2",
-               "--forecaster-layers", "2", "--batch-size", "8", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25",
-               "--device", "cpu", "--compile", "false"]
+               "--window", "256", "--width", "32", "--heads", "2", "--encoder-layers", "2", "--forecaster-layers", "2",
+               "--batch-size", "8", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25", "--device", "cpu",
+               "--compile", "false"]
 
 
 @pytest.fixture(scope="module")
@@ -581,7 +577,7 @@ def contrastive_batch(corpus):
     index, root = corpus
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
-        return next(data.batches(8, "timestral", 0.0, 0.25, 0.25, 0, seed=0, index=index, root=root, window=64,
+        return next(data.batches(8, "timestral", 0.0, 0.25, 0.25, 0, seed=0, index=index, root=root, window=256,
                                  covariates=True, missing=train.parse_args(CONTRASTIVE).missing))
 
 
@@ -655,8 +651,7 @@ def test_a_mixup_step_keeps_the_rows_the_roles_and_the_series_ids_of_the_draws(c
     """One training step of --covariates with the mixup (--mixup-p 1). The real rows of the step are the first batch
     of real_draw_batches, with its series ids and roles. The synthetic rows after them are targets, each a series of
     its own. The mixup mixes each row with a partner row at the same time index. The loss reads the mixed rows and
-    the series ids and roles of the step. The rows have 64 values (4 patches), and the forecast blocks 1 to 2
-    patches, as the default at 256 values (see CONTRASTIVE)."""
+    the series ids and roles of the step."""
     monkeypatch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
     index, root = corpus
     steps, mixes, calls = [], [], []
@@ -677,18 +672,18 @@ def test_a_mixup_step_keeps_the_rows_the_roles_and_the_series_ids_of_the_draws(c
     monkeypatch.setattr(data, "batches", spy_batches)
     monkeypatch.setattr(train, "mixup", spy_mixup)
     monkeypatch.setattr(train, "latent_objective", spy_objective)
-    argv = ["--arch", "timestral", "--query-tokens", "--covariates", "--mixup-p", "1", "--window", "64",
-            "--forecast-block", "2", "--width", "32", "--heads", "2", "--encoder-layers", "2", "--forecaster-layers",
-            "2", "--steps", "1", "--batch-size", "8", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25",
-            "--seed", "3", "--device", "cpu", "--save-every", "1000", "--save-at", "", "--run-name", "m",
-            "--save-dir", str(tmp_path), "--data-root", root, "--data-index", index]
+    argv = ["--arch", "timestral", "--query-tokens", "--covariates", "--mixup-p", "1", "--window", "256", "--width",
+            "32", "--heads", "2", "--encoder-layers", "2", "--forecaster-layers", "2", "--steps", "1", "--batch-size",
+            "8", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25", "--seed", "3", "--device", "cpu",
+            "--save-every", "1000", "--save-at", "", "--run-name", "m", "--save-dir", str(tmp_path), "--data-root",
+            root, "--data-index", index]
     train.main(argv)
     args = train.parse_args(argv)
     real = data.step_rows(8, mix=args.mix, arma_ratio=args.arma_ratio, composite_ratio=args.composite_ratio,
                           crossfade_ratio=args.crossfade_ratio, triplets=args.triplets)["real"]
     (x, freq, seasonality, group_ids, roles), = steps
     draw = next(data.real_draw_batches(real, [args.seed, 0], index, root, args.window))
-    assert x.shape == (8, 64, 1)
+    assert x.shape == (8, 256, 1)
     same(x[:real], draw[0])
     for got, want in zip((freq, seasonality, group_ids, roles), draw[1:]):
         assert torch.equal(got[:real], want)
@@ -723,26 +718,15 @@ def test_the_loss_of_the_head_reads_the_target_rows_only(tiny):
     assert kept[0].any() and not kept[1].any()
 
 
-@pytest.fixture(scope="module")
-def head(trained, corpus):
-    """The folder of trained, with the files of 2 steps of a resblock head (the default of train_head.py) with
-    --covariates on its backbone: h_losses.csv and h_final.pth. test_a_head_with_covariates reads the losses, and the
-    multivariate score reads the head. The folder holds the files of the backbone: thus run_name reads names of other
-    runs, as in the folder of the GIFT-Eval data of the code before."""
-    import train_head
-    index, root = corpus
-    path = trained[0]
-    with pytest.MonkeyPatch.context() as mp:
-        mp.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
-        train_head.main(["--backbone", str(trained[0] / "t_final.pth"), "--covariates", "--head", "resblock",
-                         "--steps", "2", "--batch-size", "8", "--device", "cpu", "--run-name", "h", "--save-dir",
-                         str(path), "--data-root", root, "--data-index", index])
-    return path
-
-
 @pytest.mark.group("trained")
-def test_a_head_with_covariates(head):
-    rows = (head / "h_losses.csv").read_text().splitlines()
+def test_a_head_with_covariates(trained, corpus, tmp_path, monkeypatch):
+    import train_head
+    monkeypatch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
+    index, root = corpus
+    train_head.main(["--backbone", str(trained[0] / "t_final.pth"), "--covariates", "--head", "resblock",
+                     "--steps", "2", "--batch-size", "8", "--device", "cpu", "--run-name", "h", "--save-dir",
+                     str(tmp_path), "--data-root", root, "--data-index", index])
+    rows = (tmp_path / "h_losses.csv").read_text().splitlines()
     assert len(rows) == 3 and all(math.isfinite(float(r.split(",")[1])) for r in rows[1:])
 
 
@@ -770,14 +754,17 @@ def gift_eval_data(folder):
 
 @pytest.mark.group("trained")
 @pytest.mark.filterwarnings("ignore::FutureWarning")   # as score.py: pandas gives a warning for the frequency names
-def test_the_multivariate_score_of_a_series_with_a_covariate(trained, head, tmp_path, monkeypatch):
-    """The score of the backbone of trained with the head of the fixture head (the resblock head of
-    test_a_head_with_covariates)."""
+def test_the_multivariate_score_of_a_series_with_a_covariate(trained, corpus, tmp_path, monkeypatch):
     import score
+    import train_head
+    monkeypatch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
     gift_eval_data(tmp_path / "gift")
     monkeypatch.setenv("GIFT_EVAL", str(tmp_path / "gift"))
     backbone = str(trained[0] / "t_final.pth")
-    common = ["--backbone", backbone, "--head", str(head / "h_final.pth"), "--configs",
+    train_head.main(["--backbone", backbone, "--covariates", "--steps", "1", "--batch-size", "8", "--device", "cpu",
+                     "--run-name", "h", "--save-dir", str(tmp_path), "--data-root", corpus[1], "--data-index",
+                     corpus[0]])
+    common = ["--backbone", backbone, "--head", str(tmp_path / "h_final.pth"), "--configs",
               "^(m4_hourly|bizitobs_l2c/H)/short$", "--data", str(tmp_path / "gift"), "--device", "cpu"]
     score.main(common + ["--out", str(tmp_path / "uni")])
     score.main(common + ["--out", str(tmp_path / "multi"), "--mode", "multivariate", "--copy-from",
