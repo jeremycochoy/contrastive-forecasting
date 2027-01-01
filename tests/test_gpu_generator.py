@@ -1,7 +1,11 @@
 """The generator of the GPU in a save and in a --resume (#513). On a GPU, the sign flips, the mixup partners and the
 projections of SIGReg draw from this generator. Each save keeps its state, and a --resume continues from this state.
 With --reseed-gpu, or from a save with no such state, the generator starts again from --seed. The trainings run on the
-CPU with the GPU hidden: a torch.Generator takes the place of the generator of the GPU."""
+CPU with the GPU hidden: a torch.Generator takes the place of the generator of the GPU.
+
+The checks read the states of the generator and compare the weights of 2 runs. Thus the runs have the smallest model
+that the flags take (width 8, 1 head, 1 + 1 layers) and rows of 32 values (2 patches), and a run has 2 steps: the step
+of the save, then the step that the resume trains from the state of the save."""
 import contextlib
 import itertools
 import shutil
@@ -15,18 +19,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import data  # noqa: E402
 import train  # noqa: E402
 
-# 5 steps of a small model on synthetic rows only, with the mixup at each step and a save of step 2.
-RUN = ("--arch timestral --query-tokens --window 256 --width 32 --heads 2 --encoder-layers 1 --forecaster-layers 1 "
+# 2 steps of a small model on synthetic rows only, with the mixup at each step and a save of step 1.
+RUN = ("--arch timestral --query-tokens --window 32 --width 8 --heads 1 --encoder-layers 1 --forecaster-layers 1 "
        "--batch-size 8 --arma-ratio 0.25 --composite-ratio 0.375 --crossfade-ratio 0.375 --mixup-p 1 --seed 3 "
-       "--steps 5 --warmup 1 --save-at 2 --device cpu --run-name t").split()
-STEPS, SAVED = 5, 2          # --steps, and the step of the save t_0k.pth
+       "--steps 2 --warmup 1 --save-at 1 --device cpu --run-name t").split()
+STEPS, SAVED = 2, 1          # --steps, and the step of the save t_0k.pth
 
 
 @pytest.fixture(scope="module")
 def rows():
     """The rows of each step of each run: the first batch of the stream of RUN. The stream draws from numpy only, thus
     the patches of on_a_gpu do not change these rows."""
-    return next(data.batches(8, "timestral", 0.25, 0.375, 0.375, 0, seed=3, window=256))
+    return next(data.batches(8, "timestral", 0.25, 0.375, 0.375, 0, seed=3, window=32))
 
 
 @contextlib.contextmanager
@@ -76,8 +80,7 @@ def run(folder, gpu_states, *flags):
 @pytest.fixture(scope="module")
 def whole(rows, tmp_path_factory):
     """(the GPU states of the steps, the folder) of the run with no flag. The first test resumes its save. The test
-    of the old save changes a copy of it. Before #534, each of the 2 tests made this run, with the same flags and
-    seeds."""
+    of the old save changes a copy of it."""
     folder = tmp_path_factory.mktemp("whole")
     with on_a_gpu(rows) as seen:
         return run(folder, seen), folder
