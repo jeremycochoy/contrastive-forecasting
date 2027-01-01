@@ -22,6 +22,7 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+import data  # noqa: E402
 import loss as L  # noqa: E402
 import model as M  # noqa: E402
 import timestral_blocks as TB  # noqa: E402
@@ -43,17 +44,24 @@ def GPU(test):
 # GPU and for a machine with more load.
 MIN_STEPS_PER_S = 1.0
 ATTEMPTS = 4
+# The group of the tests that compile: one GPU worker then imports the compiler of torch (about 2 s of CPU time) and
+# keeps the graphs of the layers in its cache. first: the group with the most CPU time.
+COMPILED = pytest.mark.group("compiled", first=True)
 
 
 @GPU
 @pytest.mark.group("default-model", large=True, first=True)   # first: no free blocks of other tests in the cache
-def test_speed(tmp_path, capsys):
-    """The mean rate of the steps 6 to 10 (step 1 holds the start of CUDA). The other workers of the suite and the jobs
-    of the host can make a measurement slow: a rate below the bound is measured again, ATTEMPTS times at most. Slow code
-    gives a low rate each time."""
+def test_speed(tmp_path, capsys, monkeypatch):
+    """The mean rate of the steps 4 to 6 of the default model (steps 1 to 3 hold the start of CUDA, the first
+    allocations of the cache of torch and the state of AdamW). The other workers of the suite and the jobs of the host
+    can make a measurement slow: a rate below the bound is measured again, ATTEMPTS times at most. Slow code gives a low
+    rate each time. The stream fills a shuffle buffer of 8 windows before step 1, not 4,096, and the run writes no
+    save: the final save comes after the rate of step 6."""
+    monkeypatch.setattr(data, "SHUFFLE_WINDOWS", 8)
+    monkeypatch.setattr(train, "save", lambda *args: None)
     rates = []
     while len(rates) < ATTEMPTS and max(rates, default=0) < MIN_STEPS_PER_S:
-        train.main(["--steps", "10", "--batch-size", "8", "--log-every", "5", "--save-every", "1000", "--save-at", "",
+        train.main(["--steps", "6", "--batch-size", "8", "--log-every", "3", "--save-every", "1000", "--save-at", "",
                     "--save-dir", str(tmp_path / str(len(rates))), "--run-name", "t"] + CORPUS)
         rates.append(float(re.findall(r"([\d.]+) steps/s", capsys.readouterr().out)[-1]))
         gc.collect()   # the model of this measurement leaves the GPU before the next one
@@ -142,7 +150,7 @@ def one_step(args, sync_check=False):
 
 
 @GPU
-@pytest.mark.group("compile-step")
+@COMPILED
 def test_the_compiled_step_waits_for_no_sync_and_changes_the_numbers_less_than_bf16(float32_products, monkeypatch):
     """One step with the compiled layers and the fused kernels makes no sync in its forward and its backward. Against
     the same step with the eager layers, the loss and the gradients differ less than the step in bf16 and the step in
@@ -161,7 +169,7 @@ def test_the_compiled_step_waits_for_no_sync_and_changes_the_numbers_less_than_b
 
 
 @GPU
-@pytest.mark.group("compile-step")
+@COMPILED
 @pytest.mark.parametrize("flags", [[], ["--representation-pair", "false"], ["--forecast-negatives", "matched"]])
 def test_the_contrastive_step_and_its_csv_parts_wait_for_no_sync(flags, float32_products, monkeypatch):
     """The contrastive loss and its parts of the losses CSV (the cosines, the gaps, the floor, the negatives part and
@@ -238,7 +246,7 @@ def layer_inputs(N=3, T=64, width=64, heads=2, seed=0):
 
 
 @GPU
-@pytest.mark.group("compile-layer")
+@COMPILED
 @pytest.mark.parametrize("variate", [False, True])
 def test_a_compiled_layer_with_dropout_gives_the_gradient_of_its_own_forward(variate, float32_products):
     """A compiled layer in training, with dropout 0.1 in the fused attention (2 heads of 32), in the feed-forward net,
@@ -275,7 +283,7 @@ def dropout_spy(monkeypatch):
 
 
 @GPU
-@pytest.mark.group("compile-dropout")
+@COMPILED
 def test_a_compiled_step_with_dropout_runs_the_fused_attention_and_repeats_with_the_same_seeds(float32_products,
                                                                                              monkeypatch):
     """A compiled step with --dropout 0.1 (2 heads of 32) runs the time attention of the student with the dropout of the
@@ -300,46 +308,54 @@ def test_a_compiled_step_with_dropout_runs_the_fused_attention_and_repeats_with_
 
 
 @GPU
-@pytest.mark.group("compile-dropout")
+@COMPILED
 def test_a_save_of_the_eager_dropout_path_resumes_on_the_fused_kernels(tmp_path, capsys, monkeypatch):
     """The code f2c21236 trains --dropout 0.1 with the attention of torch and no compile. A save of this path (here
-    --kernels torch --compile false) resumes with the flags of the run: the compiled layers and the dropout of the
-    fused attention. The run continues from the step of the save, with its GPU generator, and its loss is finite."""
-    run = SMALL + ("--dropout 0.1 --arma-ratio 0.25 --composite-ratio 0.375 --crossfade-ratio 0.375 --steps 4 "
-                   "--warmup 1 --save-at 2 --save-every 1000 --log-every 1 --run-name d").split()
-    train.main(run + ["--kernels", "torch", "--compile", "false", "--save-dir", str(tmp_path / "eager")])
+    --kernels torch --compile false, the save of step 1 of --save-at) resumes with the flags of the run: the compiled
+    layers and the dropout of the fused attention. The run continues from the step of the save, with its GPU
+    generator, and its loss is finite. The constant rate lets the 2 runs have 1 and 2 steps."""
+    run = SMALL + ("--dropout 0.1 --arma-ratio 0.25 --composite-ratio 0.375 --crossfade-ratio 0.375 --warmup 1 "
+                   "--save-at 1 --save-every 1000 --log-every 1 --run-name d").split()
+    train.main(run + ["--steps", "1", "--kernels", "torch", "--compile", "false", "--save-dir",
+                      str(tmp_path / "eager")])
     capsys.readouterr()
     calls = dropout_spy(monkeypatch)
-    train.main(run + ["--save-dir", str(tmp_path / "fused"), "--resume", str(tmp_path / "eager" / "d_0k.pth")])
+    train.main(run + ["--steps", "2", "--save-dir", str(tmp_path / "fused"), "--resume",
+                      str(tmp_path / "eager" / "d_0k.pth")])
     out = capsys.readouterr().out
-    assert "at step 2" in out and "the GPU generator continues from the save" in out
+    assert "at step 1" in out and "the GPU generator continues from the save" in out
     assert 0.1 in calls and (tmp_path / "fused" / "d_final.pth").exists()
     with open(tmp_path / "fused" / "d_losses.csv") as f:
         rows = list(csv.DictReader(f))
-    assert [int(row["step"]) for row in rows] == [3, 4] and all(math.isfinite(float(row["loss"])) for row in rows)
+    assert [int(row["step"]) for row in rows] == [2] and all(math.isfinite(float(row["loss"])) for row in rows)
 
 
 @GPU
-@pytest.mark.group("head-run", large=True)
-def test_a_head_run_takes_segments_that_grow(tmp_path):
+@pytest.mark.group("default-model", large=True, first=True)
+def test_a_head_run_takes_segments_that_grow(tmp_path, monkeypatch):
     """train_head.main on a GPU sets expandable_segments in the cache of torch: copy_loss gives the head another count
-    of latents at each step, and with fixed segments the cache grew from 18 to 30 GB in 2,000 steps (RTX 5090)."""
+    of latents at each step, and with fixed segments the cache grew from 18 to 30 GB in 2,000 steps (RTX 5090). One
+    step of the run sets it. The test empties the cache first: the block of 32 MiB after the run then takes a segment
+    that the cache makes after the setting. The stream fills a shuffle buffer of 8 draws, not 4,096."""
+    monkeypatch.setattr(data, "SHUFFLE_WINDOWS", 8)
+    torch.cuda.empty_cache()
     torch.manual_seed(0)
     backbone = M.build_backbone(arch="timestral", width=64, heads=1, encoder_layers=1, forecaster_layers=1,
                                 query_tokens=True, block_size=8, window=32)
     torch.save(backbone.state_dict(), tmp_path / "b.pth")
-    train_head.main(["--backbone", str(tmp_path / "b.pth"), "--covariates", "--steps", "2", "--batch-size", "4",
+    train_head.main(["--backbone", str(tmp_path / "b.pth"), "--covariates", "--steps", "1", "--batch-size", "4",
                      "--compile", "false", "--save-dir", str(tmp_path), "--run-name", "h"] + CORPUS)
-    torch.empty(2 ** 26, device="cuda")   # a new segment of 256 MiB
+    torch.empty(2 ** 23, device="cuda")   # a block of 32 MiB
     assert any(segment["is_expandable"] for segment in torch.cuda.memory_snapshot())
 
 
 @GPU
-@pytest.mark.group("compile-head", first=True)
+@COMPILED
 def test_the_compiled_head_changes_the_numbers_less_than_tf32(matmul_tf32):
     """The resblock head of 21 quantiles (the head of a Timestral backbone), with the TF32 products of train_head.py:
     the compiled head and the eager head differ less than 2 times the eager head with TF32 and in float32 differ. The
-    compiled head reads 2 counts of latents with one compile."""
+    compiled head reads 2 counts of latents with one compile. The head has 2 latent blocks, not 7: each block has the
+    same modules, 2 blocks run the loop of the blocks, and the CPU time of the compile grows with each block."""
     torch.manual_seed(0)
     latents, targets = torch.randn(8, 32, 64, device="cuda"), torch.randn(8, 32, 16, device="cuda")
     keep = torch.rand(8, 32, 16, device="cuda") > 0.2
@@ -348,7 +364,7 @@ def test_the_compiled_head_changes_the_numbers_less_than_tf32(matmul_tf32):
     for name, compiled, tf32 in (("eager", False, True), ("compiled", True, True), ("fp32", False, False)):
         torch.backends.cuda.matmul.allow_tf32 = tf32
         torch.manual_seed(1)
-        head = train_head.make_head("resblock", 64, TB.QUANTILES).cuda().train()
+        head = train_head.ResBlockHead(64, blocks=3, levels=TB.QUANTILES).cuda().train()
         if compiled:
             train_head.compile_head(head)
             train_head.copy_loss(head, latents, targets, torch.ones_like(keep)).backward()

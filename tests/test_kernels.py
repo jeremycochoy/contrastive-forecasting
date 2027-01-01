@@ -18,6 +18,7 @@ import torch
 import torch.nn.functional as F
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import data  # noqa: E402
 import kernels  # noqa: E402
 import loss as L  # noqa: E402
 import model as M  # noqa: E402
@@ -537,16 +538,15 @@ def dropout_reference_by_chunks(qkv, weight, mask, skip, seed, p, chunk=1024):
     return out
 
 
-@pytest.mark.group("run-shapes", large=True)   # 510 MiB at its peak
+@pytest.mark.group("attention")
 @pytest.mark.parametrize("streams", ["context", "two", "queries only"])
 def test_attention_dropout_at_the_shapes_of_the_run(streams):
-    """test_attention_with_dropout in float32 at the shapes of the dropout run: 8 heads of 32 (width 256), 2,048
-    patches (window 32,768, patch 16), forecast blocks of 1 to 64 patches, and dropout 0.1. The longest block has 64
-    patches (Intervals.reach): a dK/dV program of the query keys then reads 3 tiles of 32 query tokens, against 2 with
-    blocks of 1 to 9 patches. The interpreter of Triton runs 144 patches, with the same longest block. The reference
-    takes one chunk of tokens, one row and one head at a time (dropout_reference_by_chunks): the test takes less than
-    800 MiB of GPU memory."""
-    T, p, seed = 144 if kernels.INTERPRET else 2048, 0.1, seed_of(2026)
+    """test_attention_with_dropout in float32 with the heads, the forecast blocks and the dropout of the dropout run: 8
+    heads of 32 (width 256), forecast blocks of 1 to 64 patches, and dropout 0.1. The longest block has 64 patches
+    (Intervals.reach): a dK/dV program of the query keys then reads 3 tiles of 32 query tokens, against 2 with blocks
+    of 1 to 9 patches. 144 patches hold this block (the run has 2,048): more patches only make more tiles of the same
+    kinds. The reference takes one chunk of tokens, one row and one head at a time (dropout_reference_by_chunks)."""
+    T, p, seed = 144, 0.1, seed_of(2026)
     mask, iv = time_masks(3, T, streams != "context", K=64)
     assert int(iv.reach) == (1 if streams == "context" else 64)
     skip = T if streams == "queries only" else 0
@@ -728,9 +728,9 @@ def test_the_frozen_passes_with_the_fused_kernels(width, heads, monkeypatch):
 def test_the_multivariate_b4_with_the_fused_kernels(query_tokens, width, heads, monkeypatch):
     """B4 of score.py --mode multivariate, with the time attention of kernels.attention (M.fuse_frozen) against the
     masks of torch, in float32. Row 1 is a past covariate of row 0, and it is blank after its context: from the second
-    pass on, the keys of row 1 stop before the end of the window. 3 forecast blocks of 8, 8 and 4 query tokens, or 20
-    passes of one latent with no query tokens (TimestralBackbone.roll_out). The forecasts of each row agree to the
-    float32 rounding. One head of 64, and 8 heads of 24."""
+    pass on, the keys of row 1 stop before the end of the window. A horizon of 160 values: 2 forecast blocks of 8 and
+    2 query tokens, or 10 passes of one latent with no query tokens (TimestralBackbone.roll_out). The forecasts of
+    each row agree to the float32 rounding. One head of 64, and 8 heads of 24."""
     backbone, (x, series) = frozen_backbone(query_tokens, width, heads), frozen_rows()
     head = frozen_head(width)
     out, calls, attention = [], [], kernels.attention
@@ -740,23 +740,25 @@ def test_the_multivariate_b4_with_the_fused_kernels(query_tokens, width, heads, 
         if fused:
             M.fuse_frozen(backbone, DEVICE)
         assert backbone.fused == fused
-        out.append(score.Forecaster(backbone, head, 320, "H", torch.device(DEVICE)).b4(x, series))
-    assert len(calls) == 2 + 2 * (3 if query_tokens else 20)   # the encoder, then each pass of the forecaster
+        out.append(score.Forecaster(backbone, head, 160, "H", torch.device(DEVICE)).b4(x, series))
+    assert len(calls) == 2 + 2 * (2 if query_tokens else 10)   # the encoder, then each pass of the forecaster
     for row in range(5):
         assert rel(torch.from_numpy(out[1][row]), torch.from_numpy(out[0][row])) < 1e-5
 
 
 @pytest.mark.group("passes")
 def test_a_head_step_runs_the_fused_kernels(monkeypatch, tmp_path):
-    """train_head.main runs the time attention of kernels.attention for each layer of the frozen backbone."""
+    """train_head.main runs the time attention of kernels.attention for each layer of the frozen backbone. The stream
+    fills a shuffle buffer of 8 draws, not 4,096."""
+    monkeypatch.setattr(data, "SHUFFLE_WINDOWS", 8)
     path = tmp_path / "b.pth"
     torch.save(frozen_backbone().state_dict(), path)
-    data = Path(__file__).resolve().parent / "data"
+    folder = Path(__file__).resolve().parent / "data"
     calls, attention = [], kernels.attention
     monkeypatch.setattr(kernels, "attention", lambda *a: calls.append(1) or attention(*a))
     train_head.main(["--backbone", str(path), "--covariates", "--steps", "1", "--batch-size", "4", "--device", DEVICE,
                      "--compile", "false", "--save-dir", str(tmp_path), "--run-name", "h", "--data-root",
-                     str(data / "corpus"), "--data-index", str(data / "index.json.gz")])
+                     str(folder / "corpus"), "--data-index", str(folder / "index.json.gz")])
     assert len(calls) == 4
 
 
