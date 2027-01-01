@@ -6,6 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import pytest
+
 VALE_CONFIG = Path(__file__).resolve().parents[1] / ".vale" / ".vale.ini"
 LINT_SCRIPT = VALE_CONFIG.with_name("ste-lint.sh")
 SEMICOLON_CHECK = "ASD-STE100.Semicolon"
@@ -48,8 +50,8 @@ def semicolon_alerts(texts):
             ["vale", "--config", str(VALE_CONFIG), "--output", "JSON", *map(str, paths.values())],
             capture_output=True, text=True)
     by_file = json.loads(result.stdout)
-    return {suffix: sorted((a["Line"], a["Span"][0]) for a in by_file.get(str(path), []) if a["Check"] == SEMICOLON_CHECK)
-            for suffix, path in paths.items()}
+    return {suffix: sorted((a["Line"], a["Span"][0]) for a in by_file.get(str(path), [])
+                           if a["Check"] == SEMICOLON_CHECK) for suffix, path in paths.items()}
 
 
 @unittest.skipUnless(shutil.which("vale"), "vale is not installed")
@@ -91,10 +93,17 @@ def changed_list(repo, names):
 class TestChangedFiles(unittest.TestCase):
 
     # The list of the changed files is larger than a pipe buffer (64 KiB): the check of each file must not stop the
-    # write of that list. 40 paths of 3,629 characters in 14 folders give 145 KB, more than the 1,500 names of 75
-    # characters before (113 KB), with 40 checks of a file in place of 1,500. With the list in a pipe, the check
-    # dropped files from 19 paths of 3,600 characters (68 KB) on, in each of 8 tries.
+    # write of that list. The check of the 1,500 names takes about 8 s of CPU time (one grep for each name), thus it
+    # runs in a group of its own (#534).
+    @pytest.mark.group("1,500 changed files")
     def test_each_changed_file_is_in_the_list(self):
+        names = [f"module_{index:04d}_{'x' * 60}.py" for index in range(1500)]
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(sorted(changed_list(Path(tmp), names)), names)
+
+    # 40 paths of 3,629 characters in 14 folders give a list of 145 KB, also larger than a pipe buffer. With the list
+    # in a pipe, the check dropped files from 19 such paths (68 KB) on, in each of 8 tries (#534).
+    def test_each_long_changed_path_is_in_the_list(self):
         folder = "/".join(f"{level:02d}_{'d' * 240}" for level in range(14))
         names = [f"{folder}/module_{index:02d}_{'x' * 200}.py" for index in range(40)]
         with tempfile.TemporaryDirectory() as tmp:
