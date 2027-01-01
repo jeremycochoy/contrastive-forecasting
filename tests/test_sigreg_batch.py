@@ -3,7 +3,10 @@ channels of the batch are the samples of one statistic of loss.sigreg. The term 
 patches with 2 real latents or more. It reads the projections of SIGReg on h, thus it draws no random number of its
 own. The tests run the torch code on the CPU, in float64: the loop of the reference then agrees to 1e-12. A torch copy
 of kernels.ecf checks the one call of the fused path on the CPU. tests/test_kernels.py checks the fused kernels against
-the torch code."""
+the torch code.
+
+The model of the steps (#534): width 8, 1 head, 1 layer in each stack, 2 rows of 3 patches (WINDOW). Thus a
+patch holds the 2 latents of a statistic of the term."""
 import inspect
 import sys
 from pathlib import Path
@@ -17,8 +20,9 @@ import loss as L  # noqa: E402
 import train  # noqa: E402
 
 B, T, C, K = 5, 7, 2, 8
-TINY = ["--arch", "timestral", "--query-tokens", "--rep-weight", "0", "--teacher", "none", "--width", "32", "--heads",
-        "2", "--encoder-layers", "1", "--forecaster-layers", "1", "--window", "256", "--device", "cpu"]
+WINDOW, ROWS = 48, 2
+TINY = ["--arch", "timestral", "--query-tokens", "--rep-weight", "0", "--teacher", "none", "--width", "8", "--heads",
+        "1", "--encoder-layers", "1", "--forecaster-layers", "1", "--window", str(WINDOW), "--device", "cpu"]
 
 
 def latents(seed=0):
@@ -127,11 +131,11 @@ def step(flags):
                 calls[name].append(inspect.signature(fn).bind(*arguments, **keywords).arguments.get("a"))
                 return fn(*arguments, **keywords)
             mp.setattr(L, name, spy)
-        args = train.parse_args(TINY + ["--batch-size", "3"] + flags)
+        args = train.parse_args(TINY + ["--batch-size", str(ROWS)] + flags)
         torch.manual_seed(0)
         model, _ = train.build(args, torch.device("cpu"))
-        x = 10.0 + torch.cumsum(torch.randn(3, 256, 1, generator=torch.Generator().manual_seed(1)), dim=1)
-        ids = torch.zeros(3, dtype=torch.long)
+        x = 10.0 + torch.cumsum(torch.randn(ROWS, WINDOW, 1, generator=torch.Generator().manual_seed(1)), dim=1)
+        ids = torch.zeros(ROWS, dtype=torch.long)
         torch.manual_seed(2)
         _, terms, _ = train.latent_objective(model.train(), x, ids, ids, None, None, args)
     return torch.get_rng_state(), calls, terms
