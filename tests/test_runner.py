@@ -50,9 +50,11 @@ SUITE = {
 @pytest.fixture(autouse=True)
 def no_setting_of_the_session(monkeypatch):
     """The small suites start with the default counts of the runner, whatever the variables of the session: each test
-    sets the variables that it needs."""
+    sets the variables that it needs. They see no GPU, as in a CPU worker: a GPU worker also runs CPU tests, and with a
+    GPU the test of test_a.py would read the GPU of the worker that runs it."""
     for name in ("CF_TEST_WORKERS", "CF_TEST_GPU_WORKERS", "CF_TEST_GPU_MIB"):
         monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "")
 
 
 def run(pytester, monkeypatch, suite):
