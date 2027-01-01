@@ -384,24 +384,22 @@ def test_the_gradient_of_forecast_query_stays_bounded_when_a_row_starts_after_it
     """The rules before #518 (a save of that code). A row that starts after its series has query tokens with no
     valid key of their row before their block. forecast_query is 0 at init: such a token stays 0 in the forecaster,
     and the RMSNorm of 0 multiplies a gradient by 1 / sqrt(eps) = 1,000 at each layer. The run
-    timestral_w4096_align_cov_rep1c had an inf AdamW state of forecast_query (#513, round 4). In the first AdamW step,
-    the gradient of forecast_query stays below 10 times its gradient on the same rows with no late start, and each
-    AdamW state stays finite. zeros: a covariate row of zeros only (round 2). The rules of Timestral keep such a token
-    active (test_a_query_token_of_a_row_that_starts_after_its_series_stays_active).
-
-    The test runs the first of the 3 AdamW steps of the code before, with the same numbers. That step moves
-    forecast_query by the rate 1e-3 of train.build: thus at the steps 2 and 3, no query token is 0. Two faults remove
-    the protection: TB.reading_queries gives all the query tokens of the blocks, or TB.variate_mask reads each query
-    token. In each case that a fault reaches, the first gradient is 6e5 to 4e6 times the bound / 10, and the
-    gradients of the steps 2 and 3 are less than 3 times it. Thus only the first step finds the faults."""
+    timestral_w4096_align_cov_rep1c had an inf AdamW state of forecast_query (#513, round 4). In 3 AdamW steps, the
+    gradient of forecast_query stays below 10 times its gradient on the same rows with no late start, and each AdamW
+    state stays finite. zeros: a covariate row of zeros only (round 2). The rules of Timestral keep such a token active
+    (test_a_query_token_of_a_row_that_starts_after_its_series_stays_active). The 3 cases share the pass of the bound
+    of step 1 (first_bound): thus each step has the numbers of the code before."""
     args, bound, after_bound = first_bound
     model, opt, full, series, ids = bounded_run(args)
     x = full.clone()
     row, values = {"covariate": (1, 80), "target": (0, 48), "zeros": (1, 128)}[late]
     x[row, :values] = 0.0
     torch.set_rng_state(after_bound)
-    assert largest_gradient(model, opt, x, ids, args, series) <= bound
-    opt.step()
+    for step in range(3):
+        if step:
+            bound = 10 * largest_gradient(model, opt, full, ids, args, series)
+        assert largest_gradient(model, opt, x, ids, args, series) <= bound
+        opt.step()
     assert all(bool(v.isfinite().all()) for state in opt.state.values() for v in state.values() if v.dim())
 
 
