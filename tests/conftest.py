@@ -289,6 +289,8 @@ class Worker:
         items = self.next_items()
         while items:
             gpu_group = group_key(items[0])[0]
+            if gpu_group and not torch.cuda.is_initialized() and torch.cuda.is_available():
+                blocking_sync()
             if gpu_group and self.limit and torch.cuda.is_available():
                 torch.cuda.set_per_process_memory_fraction(
                     self.limit * 2 ** 20 / torch.cuda.get_device_properties(0).total_memory)
@@ -302,6 +304,19 @@ class Worker:
             if gpu_group and torch.cuda.is_initialized():   # the cache of the allocator goes back to the GPU
                 torch.cuda.empty_cache()
             items = upcoming
+
+
+def blocking_sync():
+    """The CUDA context of the first GPU waits for the GPU with a blocking sync (CU_CTX_SCHED_BLOCKING_SYNC), not with a
+    spin of a CPU core. The GPUs of elisa run the jobs of other users, and the spin took about 15 s of CPU time (#534).
+    Call it before torch starts CUDA. With no CUDA driver, no change."""
+    try:
+        cuda = ctypes.CDLL("libcuda.so.1")
+    except OSError:
+        return
+    device = ctypes.c_int()
+    if cuda.cuInit(0) == 0 and cuda.cuDeviceGet(ctypes.byref(device), 0) == 0:
+        cuda.cuDevicePrimaryCtxSetFlags_v2(device, 4)
 
 
 def fork_worker(session, gpu, index):
