@@ -88,7 +88,13 @@ RECIPES = {"align": ROWS + EMA + OLD_DEFAULTS, "contrastive": ["--loss", "contra
            "timestral_align": ["--arch", "timestral", "--query-tokens"] + ROWS + EMA + NO_SPHERE,
            "timestral_contrastive": ["--arch", "timestral", "--query-tokens", "--loss", "contrastive"] + ROWS + EMA +
            NO_SPHERE,
-           "timestral_run_c": RUN_C + NO_SPHERE, "timestral_run_c_sphere": RUN_C + SPHERE}
+           "timestral_run_c": RUN_C + NO_SPHERE, "timestral_run_c_sphere": RUN_C + SPHERE,
+           # #534: the recipe timestral_contrastive with DropKey in the student, and 2 real rows, 2 forked ARMA rows, 3
+           # composite rows and 1 crossfade row. The recipes of the base have no DropKey in the Timestral backbone.
+           "timestral_contrastive_dropkey": ["--arch", "timestral", "--query-tokens", "--loss", "contrastive",
+                                             "--dropkey", "0.7", "--batch-size", "8", "--arma-ratio", "0.25",
+                                             "--composite-ratio", "0.375", "--crossfade-ratio", "0.125"] + EMA +
+           NO_SPHERE}
 HEAD = ["--steps", "3", "--batch-size", "4", "--device", "cpu", "--run-name", "h"] + CORPUS
 # The heads: (the backbone case, the head). The heads of the paper read the model of the align case.
 HEADS = {**{head: ("align", head) for head in train_head.HEADS}, "timestral_resblock": ("timestral_align", "resblock")}
