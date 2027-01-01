@@ -762,11 +762,12 @@ it, the multivariate mode scores it with the univariate code. `context.txt` hold
 python3 -m pytest tests
 ```
 
-The command runs all the tests, the GPU tests included. On elisa, with warm caches of Triton and torch.compile, it takes
-30.7 s (median of 10 runs on 2027-01-01, from 26.9 to 39.0 s, nice 0, a load of 92 to 137 on 32 cores, the 2 RTX 4090 in
-use by other jobs). Before #534 it took 4,561 s at nice 19. The first run on a machine compiles the kernels of Triton
-and the graphs of torch.compile: it takes more than 15 minutes at nice 19 on elisa. The GPU workers end last, thus they
-set the time.
+The command runs the 675 tests, the GPU tests included. On elisa, with warm caches of Triton and torch.compile, it takes
+31.7 s (median of 10 runs on 2027-01-01, from 28.9 to 36.5 s, nice 0, a load of 103 to 140 on 32 cores, an RTX 4090 at
+69 to 100 % use by about 9 other jobs). At nice 19 on the same host, one run took 128.4 s: `test_speed` failed its bound
+of 1 step/s (0.5 steps/s), and the 674 other tests passed. Before #534 it took 4,561 s at nice 19. The first run on a
+machine compiles the kernels of Triton and the graphs of torch.compile: it takes more than 15 minutes at nice 19 on
+elisa. The GPU workers end last, thus they set the time.
 
 `tests/conftest.py` runs the tests in parallel (#534):
 
@@ -801,8 +802,9 @@ set the time.
   the tests before it in its worker.
 - A test that fails in a worker, a worker that stops, a collected test with no result, and a file or a group that no
   worker runs each fail the suite. At the limit of `-x` or `--maxfail`, the main process stops all the workers at once
-  (SIGTERM). A collection error stops the run, as in pytest, unless `--continue-on-collection-errors` is given. A wrong count of workers stops the run with a usage error: `CF_TEST_WORKERS` must be
-  1 or more, and `CF_TEST_GPU_WORKERS` from 1 to `CF_TEST_WORKERS` (`tests/test_runner.py`).
+  (SIGTERM). A collection error stops the run, as in pytest, unless you give `--continue-on-collection-errors`. A wrong
+  count of workers stops the run with a usage error: `CF_TEST_WORKERS` must be 1 or more, and `CF_TEST_GPU_WORKERS` from
+  1 to `CF_TEST_WORKERS` (`tests/test_runner.py`).
 - `CF_TEST_WORKERS=1` runs all the tests in the main process, in the order of pytest, with the collection of garbage and
   with no limit of GPU memory: use it with a debugger.
 
