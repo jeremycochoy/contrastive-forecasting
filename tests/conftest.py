@@ -68,10 +68,19 @@ import torch._dynamo  # noqa: E402,F401  (torch.optim and torch.utils.checkpoint
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import train  # noqa: E402,F401  (the code that most test files read: data, model, loss, kernels)
 
-WORKERS = int(os.environ.get("CF_TEST_WORKERS", str(min(8, os.cpu_count() or 1))))
+def count_of(name, default):
+    """The integer value of the variable ``name``, or None for a value that is not an integer (pytest_configure then
+    stops the session)."""
+    try:
+        return int(os.environ.get(name, default))
+    except ValueError:
+        return None
+
+
+WORKERS = count_of("CF_TEST_WORKERS", str(min(8, os.cpu_count() or 1)))
 NO_GPU = False   # True in a CPU worker: it sees no GPU and never starts CUDA
 # The free memory of a GPU that other jobs book is not its room, thus 1 GPU worker by default.
-GPU_WORKERS = int(os.environ.get("CF_TEST_GPU_WORKERS", "1"))
+GPU_WORKERS = count_of("CF_TEST_GPU_WORKERS", "1")
 # CF_TEST_GPU_MIB: the limit of the memory of the allocator of torch for each GPU worker, in MiB ("600,250": 600 MiB for
 # the first GPU worker, 250 for the second. Empty: no limit). The memory of CUDA itself (450 to 480 MiB) comes on top.
 # A test above its limit fails. The default 800 keeps the GPU worker below 1,300 MiB on a shared GPU: the largest test
@@ -92,6 +101,13 @@ def pytest_configure(config):
     config.addinivalue_line("markers", "group(name, first=False, large=False): the tests of a file with the same group "
                                        "name run in one worker. first: the group starts first. large: a GPU group "
                                        "with more than 200 MiB of GPU memory, for the first GPU worker only")
+    if WORKERS is None or WORKERS < 1:
+        raise pytest.UsageError(f"CF_TEST_WORKERS={os.environ.get('CF_TEST_WORKERS')}: give a count of workers of 1 or "
+                                "more (1: all the tests in the main process)")
+    if GPU_WORKERS is None or not 1 <= GPU_WORKERS <= WORKERS:
+        raise pytest.UsageError(f"CF_TEST_GPU_WORKERS={os.environ.get('CF_TEST_GPU_WORKERS')}: give a count of GPU "
+                                f"workers from 1 to the count of workers ({WORKERS}). Only a GPU worker runs the GPU "
+                                "tests and collects the files of GPU_FILES")
     if config.option.basetemp is None:
         config.option.basetemp = config.private_basetemp = tempfile.mkdtemp(prefix="cf-tests-")
 
@@ -213,8 +229,11 @@ class Worker:
                 return []
             unit, key = task
             groups = self.collect(unit)
-            if key is not None:
-                return groups.get(key, [])
+            if key in groups:
+                return groups[key]
+            if key is not None:   # the collection of this worker does not give the group: the main process reports it
+                self.conn.send(("lost", (unit, key)))
+                continue
             mine = next((k for k in groups if self.may_run(k)), next((k for k in groups if not k[0]), None))
             self.conn.send(("groups", (unit, [k for k in groups if k != mine],
                                        sum(len(items) for items in groups.values()))))
@@ -269,6 +288,7 @@ class Workers:
         self.queue = [(unit, None, Path(unit[0].split("::")[0]).name in GPU_FILES, False)
                       for unit in units_of(self.config)]
         self.pool, self.ended = {}, 0   # the count of the tests that gave their last report
+        self.lost = []   # (file, group key): the groups that the collection of their worker did not give
         # The objects of torch and of the code go out of the collections of the garbage collector, and the workers
         # keep it off: no collection takes 0.16 s in a random test or copies the shared memory pages of the main
         # process.
@@ -324,6 +344,8 @@ class Workers:
             return self.stopped(conn)
         if kind == "next":
             conn.send(self.next_task(state))
+        elif kind == "lost":
+            self.lost.append(value)
         elif kind == "groups":
             unit, keys, count = value
             self.queue[:0] = [(unit, key, key[0], key[2]) for key in keys]
@@ -358,8 +380,17 @@ class Workers:
             for state in self.pool.values():
                 os.kill(state["pid"], signal.SIGTERM)
             raise
+        if self.session.shouldfail or self.session.shouldstop:
+            return
+        left = [(unit, key) for unit, key, *_ in self.queue] + self.lost
+        if left:
+            folder = self.config.invocation_params.dir
+            name = lambda unit: " ".join(os.path.relpath(arg, folder) if os.path.isabs(arg) else arg for arg in unit)
+            names = [name(unit) + ("" if key is None else f" (the group {key[1]})") for unit, key in left]
+            self.fail("tests/conftest.py::the_queue", (str(Path(__file__).name), None, "the queue"),
+                      f"{len(left)} file or group of tests did not run: " + ", ".join(names))
         missing = self.session.testscollected - self.ended
-        if missing and not (self.session.shouldfail or self.session.shouldstop):
+        if missing:
             self.fail("tests/conftest.py::the_workers", (str(Path(__file__).name), None, "the workers"),
                       f"{missing} of the {self.session.testscollected} collected tests gave no result")
 

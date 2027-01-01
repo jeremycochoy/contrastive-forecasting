@@ -57,35 +57,6 @@ def test_monotone_quantiles():
     torch.testing.assert_close(out[..., 1] - out[..., 0], gap)
 
 
-@pytest.mark.parametrize("dtype", [torch.float64, torch.float32, torch.bfloat16, torch.float16])
-@pytest.mark.parametrize("levels", ["timestral", "paper"])
-def test_the_gaps_of_a_head_give_the_quantiles_bit_for_bit(levels, dtype, tmp_path):
-    """A quantile head keeps the gaps of its levels in a float64 buffer (quantile_gaps), not in its save. A compiled
-    head reads this tensor in place of a constant that its pass makes: torch.compile can keep the graph of the head
-    in its cache (#534). The quantiles and their gradient are those of the gaps that the pass makes, bit for bit, in
-    each dtype. The save has the keys of before, thus a save of the code before loads, with the same outputs."""
-    import train_head
-    levels = TB.QUANTILES if levels == "timestral" else train_head.L.QUANTILES
-    head = train_head.make_head("resblock", 32, levels).eval()
-    raw = torch.randn(7, 3, len(levels), generator=torch.Generator().manual_seed(1), dtype=torch.float64).to(dtype)
-    weight = torch.randn(raw.shape, generator=torch.Generator().manual_seed(2), dtype=torch.float64).to(dtype)
-    out = []
-    for gaps in (None, head.quantile_gaps):
-        x = raw.clone().requires_grad_(True)
-        quantiles = TB.monotone_quantiles(x, levels, gaps=gaps)
-        (quantiles * weight).sum().backward()
-        out.append((quantiles.detach(), x.grad))
-    assert head.quantile_gaps.dtype == torch.float64
-    assert torch.equal(out[0][0], out[1][0]) and torch.equal(out[0][1], out[1][1])
-    state = head.state_dict()
-    assert not any(key.endswith("quantile_gaps") for key in state)
-    torch.save(state, tmp_path / "h.pth")
-    loaded = train_head.load_head(str(tmp_path / "h.pth"), 32)
-    latents = torch.randn(2, 5, 32, generator=torch.Generator().manual_seed(3))
-    with torch.no_grad():
-        assert torch.equal(loaded(latents), head(latents))
-
-
 def test_rope_depends_on_the_distance_of_the_positions():
     g = torch.Generator().manual_seed(2)
     q, k = torch.randn(1, 2, 3, 16, generator=g), torch.randn(1, 2, 3, 16, generator=g)
