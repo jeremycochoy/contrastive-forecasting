@@ -32,7 +32,7 @@ CORPUS = ["--data-root", str(DATA / "corpus"), "--data-index", str(DATA / "index
 
 
 def GPU(test):
-    """The marks of a test that needs a GPU: it runs in the GPU worker of tests/conftest.py, and it skips with no
+    """The marks of a test that needs a GPU: it runs in a GPU worker of tests/conftest.py, and it skips with no
     GPU."""
     return pytest.mark.gpu(pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a GPU")(test))
 
