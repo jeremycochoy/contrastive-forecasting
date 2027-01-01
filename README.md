@@ -763,11 +763,11 @@ python3 -m pytest tests
 ```
 
 The command runs all the tests, the GPU tests included. On elisa, with warm caches of Triton and torch.compile, it takes
-58.6 s (median of 10 runs on 2027-01-01, from 51.5 to 74.0 s, nice 0, a load of 133 to 225 on 32 cores, the RTX 4090 at
-100 % use by other jobs). Before #534 it took 4,561 s at nice 19 (the new suite: 244 s at nice 19). The first run on a
-machine compiles the kernels of Triton and the layers of torch.compile: at nice 19, with empty caches, the GPU worker
-ran 6 of its 196 tests in 15 minutes, while all the CPU tests ended. The GPU worker sets the time: its compiled steps
-and its waits for the busy GPU. The CPU tests end about 18 s after the start.
+43.4 s (median of 10 runs on 2027-01-01, from 38.9 to 51.8 s, nice 0, a load of 79 to 129 on 32 cores, the RTX 4090 at
+83 to 100 % use by other jobs). Before #534 it took 4,561 s at nice 19. The first run on a machine compiles the kernels
+of Triton and the graphs of torch.compile: it takes more than 15 minutes at nice 19 on elisa. The GPU worker sets the
+time: in 3 profiled runs, it ended 34 to 41 s after the fork, with 24 to 27 s of CPU time, and the CPU workers ended 10
+to 13 s after the fork.
 
 `tests/conftest.py` runs the tests in parallel (#534):
 
@@ -783,8 +783,10 @@ and its waits for the busy GPU. The CPU tests end about 18 s after the start.
   before a run on a shared GPU. The other workers see no GPU. With no GPU, the GPU tests skip.
 - `CF_TEST_GPU_WORKERS=2 CF_TEST_GPU_MIB=800,250` runs 2 GPU workers with a limit for each one. Only the first GPU
   worker runs the large GPU groups (`large=True`, more than 200 MiB), for example `test_speed` (648 MiB). Each GPU
-  worker has its own CUDA memory: 2 GPU workers take up to 1,950 MiB, 3 GPU workers (`800,250,250`) up to 2,420 MiB.
-  The runner does not select this count itself: the free memory of a shared GPU is not its room.
+  worker has its own CUDA memory: 2 GPU workers took 1,920 MiB at their peak, 3 GPU workers (`800,250,250`) 2,470 MiB.
+  With 7 CPU workers each (`CF_TEST_WORKERS=9`, then 10), the command took 24.7 and 28.5 s with 2 GPU workers and 27.4
+  to 31.6 s with 3, against 39.6 to 48.7 s with 1 GPU worker in the same slots (load 110 to 190). The runner does not
+  select this count itself: the free memory of a shared GPU is not its room.
 - The tests keep the caches of torch.compile and Triton in `~/.cache/contrastive-forecasting-tests`
   (`TORCHINDUCTOR_CACHE_DIR`, and `TRITON_CACHE_DIR` in its folder `triton`), when you set no folder. Without this
   setting, the kernels of `kernels.py` compile into `~/.triton/cache` until torch.compile compiles a graph that is not in
