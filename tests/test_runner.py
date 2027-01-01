@@ -80,20 +80,40 @@ def test_a_wrong_count_of_workers_stops_the_session(variables, pytester, monkeyp
     result.stderr.fnmatch_lines([f"*{next(iter(variables))}={next(iter(variables.values()))}*"])
 
 
-def test_a_group_that_the_next_worker_does_not_collect_fails_the_session(pytester, monkeypatch):
-    """The names of the groups of test_c.py change with the process: the worker that collects the file first runs its
-    group a, and the next worker that takes its group b does not find it. test_d.py keeps the second worker busy while
-    the first one collects. A worker asks for its next group before the last test of its group: thus group a has a
-    second test, and the first test of group a keeps the first worker busy."""
-    monkeypatch.setenv("CF_TEST_WORKERS", "2")
-    result = run(pytester, {"test_c.py": """
+# wait_for(pattern): the test waits for a flag file of the test folder. A flag that does not come in 120 s fails it.
+WAIT = """
         import os
         import time
+        from pathlib import Path
+
+        FLAGS = Path(__file__).parent
+
+        def wait_for(pattern, not_mine=False):
+            end = time.monotonic() + 120
+            while not [f for f in FLAGS.glob(pattern) if not (not_mine and f.name.endswith(f"-{os.getpid()}"))]:
+                assert time.monotonic() < end, f"no flag {pattern} in 120 s"
+                time.sleep(0.01)
+        """
+
+
+def test_a_group_that_the_next_worker_does_not_collect_fails_the_session(pytester, monkeypatch):
+    """The names of the groups of test_c.py change with the process: the worker that collects the file first runs its
+    group a, and the next worker that takes its group b does not find it. A worker asks for its next group before the
+    last test of its group, thus each group that waits has a second test. Flag files give the order, not the time:
+    - test_d_waits keeps the second worker until test_a runs. Thus the first worker sent group b to the main process
+      before the second worker asks for its next group, 2 reports later.
+    - test_a keeps the first worker until a second process collects test_c.py. Thus the second worker takes group b
+      before the first worker asks for its next group."""
+    monkeypatch.setenv("CF_TEST_WORKERS", "2")
+    result = run(pytester, {"test_c.py": WAIT + """
         import pytest
+
+        (FLAGS / f"collected-{os.getpid()}").touch()
 
         @pytest.mark.group("a" + str(os.getpid()))
         def test_a():
-            time.sleep(2)
+            (FLAGS / "a-runs").touch()
+            wait_for("collected-*", not_mine=True)
 
         @pytest.mark.group("a" + str(os.getpid()))
         def test_a_last():
@@ -102,13 +122,16 @@ def test_a_group_that_the_next_worker_does_not_collect_fails_the_session(pyteste
         @pytest.mark.group("b" + str(os.getpid()))
         def test_b():
             pass
-        """, "test_d.py": """
-        import time
+        """, "test_d.py": WAIT + """
+        def test_d_waits():
+            wait_for("a-runs")
 
-        def test_d():
-            time.sleep(1)
+        def test_d_last():
+            pass
         """})
-    result.stdout.fnmatch_lines(["*1 file or group of tests did not run: tests/test_c.py (the group b*"])
+    result.assert_outcomes(passed=4, failed=2)
+    result.stdout.fnmatch_lines(["*1 file or group of tests did not run: tests/test_c.py (the group b*",
+                                 "*1 of the 5 collected tests gave no result*"])
     assert result.ret == 1
 
 
