@@ -113,10 +113,12 @@ GPU_WORKERS = count_of("CF_TEST_GPU_WORKERS", str(min(2, WORKERS or 1)))
 # (test_speed, 8 rows of the default model) allocates 648 MiB at its peak.
 GPU_MIB = [int(m) for m in os.environ.get("CF_TEST_GPU_MIB", "800,250").split(",") if m]
 # The files with GPU tests: a GPU worker collects them, runs their GPU tests, and gives their other tests to the next
-# workers that ask. Then the files that take the most time. The workers take these files first.
-GPU_FILES = ("test_speed.py", "test_kernels.py", "test_timestral_blocks.py")
-FIRST = GPU_FILES + ("test_mup.py", "test_numbers.py", "test_runner.py", "test_timestral.py", "test_init_from.py",
-                     "test_ste_lint.py", "test_latent_metrics.py", "test_schedule.py", "test_covariates.py")
+# workers that ask. The short GPU group of test_timestral_blocks.py comes first: then the first GPU worker takes the
+# large groups (test_speed.py, then test_kernels.py), the second GPU worker the compiled group of test_speed.py, and
+# the 3 files give their CPU tests early. Then the files with the largest groups. The workers take these files first.
+GPU_FILES = ("test_timestral_blocks.py", "test_speed.py", "test_kernels.py")
+FIRST = GPU_FILES + ("test_numbers.py", "test_latent_metrics.py", "test_runner.py", "test_timestral.py", "test_mup.py",
+                     "test_schedule.py", "test_covariates.py", "test_init_from.py")
 # At the stop of the workers: the time of a worker after SIGTERM, then it gets SIGKILL. A test of the runner sets a
 # shorter time with CF_TEST_STOP_SECONDS.
 STOP_SECONDS = float(os.environ.get("CF_TEST_STOP_SECONDS", "5"))

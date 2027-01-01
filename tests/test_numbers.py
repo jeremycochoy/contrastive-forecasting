@@ -176,7 +176,8 @@ def gift(tmp_path_factory):
     return make_gift(tmp_path_factory.mktemp("gift"))
 
 
-@pytest.mark.parametrize("recipe", [pytest.param(r, marks=pytest.mark.group(GROUP[r])) for r in RECIPES])
+@pytest.mark.parametrize("recipe", [pytest.param(r, marks=pytest.mark.group(GROUP[r], first=r == "values"))
+                                    for r in RECIPES])   # first: the recipe with the most CPU time
 def test_numbers(recipe, trained):
     # A loss term at 0 is a step with no target: such numbers would test less.
     assert all(float(e[k]) for e in NUMBERS[recipe] for k in e if k.startswith(("l_", "val_err", "sigreg")))
