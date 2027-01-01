@@ -779,7 +779,8 @@ set the time.
   the queue has a file that a live worker can take: the file can give it groups, for example the CPU tests of a GPU
   file.
 - The GPU tests (`@pytest.mark.gpu`) run in 2 GPU workers (`CF_TEST_GPU_WORKERS`), on the GPU with the most free memory.
-  The allocator of torch has a limit of 800 MiB in the first GPU worker and of 250 MiB in the second
+  `CUDA_VISIBLE_DEVICES` has priority over this choice: when you set it, the GPU workers use its GPU (an empty value:
+  no GPU). The allocator of torch has a limit of 800 MiB in the first GPU worker and of 250 MiB in the second
   (`CF_TEST_GPU_MIB=800,250`, empty for no limit). A test above its limit fails. Only the first GPU worker runs the large
   GPU groups (`large=True`, more than 200 MiB), for example `test_speed` (648 MiB). CUDA takes 450 to 480 MiB more in each
   worker: the 2 workers took 1,942 MiB at their peak. Check the room of the GPU, or book it, before a run on a shared
