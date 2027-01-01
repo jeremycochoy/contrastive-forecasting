@@ -66,6 +66,7 @@ import traceback  # noqa: E402
 import warnings  # noqa: E402
 from pathlib import Path  # noqa: E402
 
+import py  # noqa: E402  (the path type of the hooks of pytest 6)
 import pytest  # noqa: E402
 import torch  # noqa: E402
 from _pytest.reports import TestReport  # noqa: E402  (pytest.TestReport from pytest 7 on)
@@ -152,15 +153,25 @@ def group_key(item):
     return gpu, mark.args[0] if mark else "", gpu and bool(mark and mark.kwargs.get("large"))
 
 
+def ignored(config, folder, file):
+    """True when pytest does not collect ``file`` of the folder argument ``folder``: pytest_ignore_collect (--ignore,
+    --ignore-glob, collect_ignore) ignores the file, or a folder between them."""
+    parts = file.relative_to(folder).parts
+    return any(config.hook.pytest_ignore_collect(path=py.path.local(folder.joinpath(*parts[:k])), config=config)
+               for k in range(1, len(parts) + 1))
+
+
 def units_of(config):
-    """The test files of the command, the files of FIRST first. A directory gives its test files. A unit is a tuple of
-    the arguments of one file: the test ids of one file make one unit, thus one worker collects them, and their module
-    fixtures start one time, as in one process. A whole file replaces the test ids of the same file."""
+    """The test files of the command, the files of FIRST first. A directory gives its test files that pytest does not
+    ignore. A unit is a tuple of the arguments of one file: the test ids of one file make one unit, thus one worker
+    collects them, and their module fixtures start one time, as in one process. A whole file replaces the test ids of
+    the same file."""
     patterns, units = config.getini("python_files"), {}
     for arg in config.args:
         path = Path(config.invocation_params.dir, arg.split("::")[0])
         if path.is_dir():
-            for file in sorted(p for p in path.rglob("*.py") if any(fnmatch.fnmatch(p.name, pat) for pat in patterns)):
+            for file in sorted(p for p in path.rglob("*.py") if any(fnmatch.fnmatch(p.name, pat) for pat in patterns)
+                               and not ignored(config, path, p)):
                 units[file.resolve()] = [str(file)]
         elif "::" not in arg:
             units[path.resolve()] = [arg]

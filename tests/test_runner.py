@@ -1,8 +1,9 @@
-"""The runner of tests/conftest.py (#534) on a small suite of its own, in one process with pytester: each worker
-reports the result of each test and each skip of a module, a failed test and a worker that stops fail the suite, and a
-test reads 1 thread and no GPU. A wrong count of workers stops the session, and so does a file or a group of tests that
-no worker runs. The limit of -x and --maxfail and a collection error stop the workers at once (SIGKILL after 5 s), and
-a worker stops at its own limit. A worker with no task waits while a task can come for it."""
+"""The runner of tests/conftest.py (#534) on a small suite of its own, in one process with pytester: each worker reports
+the result of each test and each skip of a module, a failed test and a worker that stops fail the suite, and a test
+reads 1 thread and no GPU. A file that pytest ignores does not run. A wrong count of workers stops the session, and so
+does a file or a group of tests that no worker runs. The limit of -x and --maxfail and a collection error stop the
+workers at once (SIGKILL after 5 s), and a worker stops at its own limit. A worker with no task waits while a task can
+come for it."""
 import os
 import shutil
 import site
@@ -66,6 +67,7 @@ def run(pytester, monkeypatch, suite, *options):
     folder = pytester.mkdir("tests")
     shutil.copy(RUNNER, folder / "conftest.py")
     for name, text in suite.items():
+        (folder / name).parent.mkdir(exist_ok=True)
         (folder / name).write_text(textwrap.dedent(text))
     args = ("--import-mode=importlib", "-p", "no:cacheprovider", *options, "tests")
     if not torch.cuda.is_initialized():
@@ -424,6 +426,21 @@ def test_a_worker_that_exits_with_the_code_0_in_its_work_fails_the_suite(where, 
     result.assert_outcomes(passed=1, failed=failed)
     result.stdout.fnmatch_lines([line])
     assert result.ret == 1
+
+
+@pytest.mark.group("ignore")
+@pytest.mark.parametrize("option, file", [("--ignore=tests/test_speed.py", "test_speed.py"),
+                                          ("--ignore-glob=*/test_spe*.py", "test_speed.py"),
+                                          ("--ignore=tests/sub", "sub/test_speed.py")])
+def test_a_file_that_pytest_ignores_does_not_run(option, file, pytester, monkeypatch):
+    """The input of review 5 of #534: -k selects the test of the ignored file only. As in pytest, no test runs, and the
+    exit code is 5. An ignored folder ignores its files."""
+    monkeypatch.setenv("CF_TEST_WORKERS", "2")
+    result = run(pytester, monkeypatch, {file: "def test_a_head_run_takes_segments_that_grow():\n    pass\n",
+                                         "test_b.py": "def test_b():\n    pass\n"},
+                 option, "-k", "test_a_head_run_takes_segments_that_grow")
+    result.assert_outcomes()
+    assert result.ret == pytest.ExitCode.NO_TESTS_COLLECTED
 
 
 @pytest.mark.group("skips")

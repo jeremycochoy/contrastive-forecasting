@@ -775,7 +775,8 @@ thus they set the time.
 
 - The main process imports torch, `torch._dynamo` and the code of the training one time. Then it forks 9 workers, or 1
   worker for each core on a machine with fewer cores (`CF_TEST_WORKERS`). Each worker runs 1 thread of torch. Each
-  worker collects the test files that it runs, with their own imports.
+  worker collects the test files that it runs, with their own imports. As in pytest, a file or a folder that `--ignore`
+  or `--ignore-glob` gives does not run.
 - A worker asks for the next file or group. A file can split into groups (`@pytest.mark.group`): the groups of one file
   run in parallel workers. The GPU tests of a file make groups of their own. The files that take the most time start
   first (`FIRST` in `tests/conftest.py`). A worker with no task waits while another worker collects a file, and while
