@@ -771,16 +771,25 @@ and its waits for the busy GPU. The CPU tests end about 18 s after the start.
 
 `tests/conftest.py` runs the tests in parallel (#534):
 
-- The main process imports torch, `torch._dynamo` and the code of the training one time. Then it forks 8 workers
-  (`CF_TEST_WORKERS`). Each worker runs 1 thread of torch, thus the suite takes at most 8 cores. Each worker collects
-  the test files that it runs, with their own imports.
-- A worker asks for the next file. A file can split into groups (`@pytest.mark.group`): the groups of one file run in
-  parallel workers. The files that take the most time start first.
+- The main process imports torch, `torch._dynamo` and the code of the training one time. Then it forks 8 workers, or 1
+  worker for each core on a machine with fewer cores (`CF_TEST_WORKERS`). Each worker runs 1 thread of torch. Each
+  worker collects the test files that it runs, with their own imports.
+- A worker asks for the next file or group. A file can split into groups (`@pytest.mark.group`): the groups of one file
+  run in parallel workers. The GPU tests of a file make groups of their own. The files that take the most time start
+  first (`FIRST` in `tests/conftest.py`).
 - The GPU tests (`@pytest.mark.gpu`) run in 1 GPU worker, on the GPU with the most free memory. The allocator of torch
   in this worker has a limit of 800 MiB (`CF_TEST_GPU_MIB`, empty for no limit). A test above its limit fails. CUDA
-  takes about 450 MiB more: the worker takes up to 1,250 MiB of GPU memory. Check the room of the GPU, or book it,
+  takes 450 to 480 MiB more: the worker takes less than 1,300 MiB of GPU memory. Check the room of the GPU, or book it,
   before a run on a shared GPU. The other workers see no GPU. With no GPU, the GPU tests skip.
-  `CF_TEST_GPU_WORKERS=2 CF_TEST_GPU_MIB=600,250` runs 2 GPU workers with a limit for each one.
+- `CF_TEST_GPU_WORKERS=2 CF_TEST_GPU_MIB=800,250` runs 2 GPU workers with a limit for each one. Only the first GPU
+  worker runs the large GPU groups (`large=True`, more than 200 MiB), for example `test_speed` (648 MiB). Each GPU
+  worker has its own CUDA memory: 2 GPU workers take up to 1,950 MiB, 3 GPU workers (`800,250,250`) up to 2,420 MiB.
+  The runner does not select this count itself: the free memory of a shared GPU is not its room.
+- The tests keep the caches of torch.compile and Triton in `~/.cache/contrastive-forecasting-tests`
+  (`TORCHINDUCTOR_CACHE_DIR`, and `TRITON_CACHE_DIR` in its folder `triton`), when you set no folder. Without this
+  setting, the kernels of `kernels.py` compile into `~/.triton/cache` until torch.compile compiles a graph that is not in
+  its cache. Then torch.compile moves the cache of Triton to `/tmp` for the rest of the process, and the kernels of the
+  later tests compile again.
 - The CPU workers collect no garbage (`gc.disable`): the tests make many objects, and each worker ends after its last
   test. The GPU worker collects garbage: a cycle of objects can hold GPU memory.
 - torch.compile compiles in the process of its test (`TORCHINDUCTOR_COMPILE_THREADS=1`), with no pool of compile
@@ -788,9 +797,11 @@ and its waits for the busy GPU. The CPU tests end about 18 s after the start.
   that imports torch): on elisa the compiler finds AVX2 with and without the check.
 - Before each test, a fixture sets 1 thread, the seed 0 and the default TF32 flags: a test does not read the state of
   the tests before it in its worker.
-- A test that fails in a worker, a worker that stops, and a collected test with no result each fail the suite
-  (`tests/test_runner.py`).
-- `CF_TEST_WORKERS=1` runs all the tests in one process, in the order of pytest: use it with a debugger.
+- A test that fails in a worker, a worker that stops, a collected test with no result, and a file or a group that no
+  worker runs each fail the suite. A wrong count of workers stops the run with a usage error: `CF_TEST_WORKERS` must be
+  1 or more, and `CF_TEST_GPU_WORKERS` from 1 to `CF_TEST_WORKERS` (`tests/test_runner.py`).
+- `CF_TEST_WORKERS=1` runs all the tests in the main process, in the order of pytest, with the collection of garbage and
+  with no limit of GPU memory: use it with a debugger.
 
 `tests/test_numbers.py` trains 2 steps of a small model for each loss (3 steps for the 2 recipes of run C), then 2
 steps of each head, on the CPU. It compares each value with the stored numbers of `tests/data/numbers.json`: the
@@ -885,12 +896,12 @@ refusal.
 `tests/test_teacher_none.py` checks `--teacher none`: the gradient of L_align goes into its target, the model has no
 teacher, and each refused flag stops the run. A run on the CPU saves, loads with `model.load_backbone` and resumes, on
 synthetic rows only and with `--covariates` on the corpus of the tests.
-`tests/test_speed.py` measures the steps per second of the default model on a GPU: it takes about
-1,400 MiB of GPU memory for 3 s. It also checks the fast step of `--arch timestral`: no wait for the
+`tests/test_speed.py` measures the steps per second of the default model on a GPU, with 8 rows: it allocates
+648 MiB of GPU memory at its peak. It also checks the fast step of `--arch timestral`: no wait for the
 GPU in its forward and backward, the same forecast blocks, the same values in the losses CSV, a
 compiled layer that changes the numbers less than the bf16 rounding, no gradient checkpoint around the
-compiled layers, and a compiled head that changes them less than the TF32 rounding of the head. The compiled head reads
-2 counts of latents with one compile, and a head run takes segments that grow in the memory cache of torch. The check of no wait also runs on the
+compiled layers, and a compiled head (1 latent block) that changes them less than the TF32 rounding of the head. The
+compiled head reads 2 counts of latents with one compile, and a head run takes segments that grow in the memory cache of torch. The check of no wait also runs on the
 contrastive loss and the parts of its losses CSV, with and without the representation pair.
 `tests/test_kernels.py` checks the fused kernels against the torch code, also in a whole step: the values, the gradients,
 and no wait for the GPU in the forward and the backward of the losses. It also checks the frozen passes of a head step
@@ -899,9 +910,10 @@ and of B4 with the fused attention, and a head step of `train_head.py` that runs
 sums of SIGReg against float64: latents near each other at tau 0.1 and 0.3, and sums that cancel. It checks SIGReg on
 the time axis and on the batch axis with the fused kernels, and a step of `--teacher none --sigreg-t 1` and of
 `--teacher none --sigreg-h 0 --sigreg-batch 1`, and a step with the 4 terms of RSphere (#528). The GPU tests do
-not run on a machine with no GPU. The first run on a machine compiles their kernels (about 1 minute). Later runs read the
-caches of Triton and of torch.compile. `TRITON_INTERPRET=1 CUDA_VISIBLE_DEVICES= python3 -m pytest
-tests/test_kernels.py` runs the kernels with no GPU, in the interpreter of Triton (about 5 minutes).
+not run on a machine with no GPU. The first run on a machine compiles their kernels and graphs: at nice 19 on elisa,
+it takes more than 15 minutes. Later runs read the caches of Triton and of torch.compile. `TRITON_INTERPRET=1
+CUDA_VISIBLE_DEVICES= python3 -m pytest tests/test_kernels.py` runs the kernels with no GPU, in the interpreter of
+Triton (about 5 minutes).
 
 ## Code Exploration
 
