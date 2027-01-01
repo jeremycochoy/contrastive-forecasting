@@ -6,11 +6,8 @@ sqrt(width) / 1e-12. --latent-sphere false turns the sphere off (tests/test_defa
 numbers of the code before the sphere was the default (tests/test_numbers.py).
 
 A model of sphere_model has random RMSNorm scales and a random query vector. Thus no latent has the norm sqrt(width)
-before the sphere, and a test sees a sphere that is missing or one too many.
-
-The rows have 128 values (8 patches), the training window of FLAGS. No check reads the length of a row: each check
-reads all the patches, and the first row has left padding (step). The tests of one model read one step (the fixture
-recorded): its hooks change no output."""
+before the sphere, and a test sees a sphere that is missing or one too many. The tests of one model read one step
+(the fixture recorded): its hooks change no output."""
 import math
 import sys
 from pathlib import Path
@@ -24,12 +21,9 @@ import loss as L  # noqa: E402
 import model as M  # noqa: E402
 import train  # noqa: E402
 
-# 2 + 2 layers: in training, the first layer of the forecaster runs under a gradient checkpoint, and the fourth block
-# (the last forecaster layer) has the variate attention. A window of 128 values: 8 patches. The query tokens
-# (QUERY_TOKENS) have blocks of 1 to 2 patches.
+# 2 + 2 layers: in training, the first layer of the forecaster runs under a gradient checkpoint.
 FLAGS = ["--arch", "timestral", "--width", "32", "--heads", "2", "--encoder-layers", "2", "--forecaster-layers", "2",
-         "--window", "128", "--device", "cpu"]
-QUERY_TOKENS = ("--query-tokens", "--forecast-block", "2")
+         "--device", "cpu"]
 
 
 def sphere_model(*flags):
@@ -47,11 +41,11 @@ def sphere_model(*flags):
 
 
 def step(model, args):
-    """The loss of one training step (train.latent_objective) on 3 random walks of 128 values. The first one has NaN in
-    its first 37 values: values that are not observed. They fill 2 patches and a part of the third patch."""
+    """The loss of one training step (train.latent_objective) on 3 random walks. The first one has NaN on its left:
+    values that are not observed."""
     g = torch.Generator().manual_seed(0)
-    x = 10.0 + torch.cumsum(torch.randn(3, 128, 1, generator=g), dim=1)
-    x[0, :37] = math.nan
+    x = 10.0 + torch.cumsum(torch.randn(3, 1024, 1, generator=g), dim=1)
+    x[0, :300] = math.nan
     ids = torch.zeros(3, dtype=torch.long)
     return train.latent_objective(model, x, ids, ids, None, None, args)[0]
 
@@ -119,7 +113,7 @@ def assert_on_sphere(tokens, width):
 
 def test_the_encoder_reads_the_patch_embedding_as_it_is(recorded):
     # The student and the teacher: the input of the first encoder layer is the patch embedding e, with no change.
-    _, _, seen, _, _, _ = recorded(*QUERY_TOKENS)
+    _, _, seen, _, _, _ = recorded("--query-tokens")
     for name in ("student", "teacher"):
         e = seen[f"{name} e"]
         B, T, C, H = e.shape
@@ -127,7 +121,7 @@ def test_the_encoder_reads_the_patch_embedding_as_it_is(recorded):
         assert not torch.allclose(norms(e), torch.full_like(norms(e), math.sqrt(H))), name   # a sphere changes e
 
 
-@pytest.mark.parametrize("flags", [[], QUERY_TOKENS], ids=["rolled forecaster", "query tokens"])
+@pytest.mark.parametrize("flags", [[], ["--query-tokens"]], ids=["rolled forecaster", "query tokens"])
 def test_the_forecaster_reads_h_and_gives_f_on_the_sphere(flags, recorded):
     # Our forecaster: f and its 3 rolled copies, one pass each. A rolled copy goes back in as a latent. The query
     # tokens: one pass of the context h, then one query token for each patch. Each context token of the first layer
@@ -141,7 +135,7 @@ def test_the_forecaster_reads_h_and_gives_f_on_the_sphere(flags, recorded):
 
 
 def test_the_query_tokens_reach_the_first_forecaster_layer_unchanged(recorded):
-    model, _, _, read, _, _ = recorded(*QUERY_TOKENS)
+    model, _, _, read, _, _ = recorded("--query-tokens")
     (tokens,) = read
     T, query = tokens.shape[1] // 2, model.transformer.forecast_query.detach()
     assert torch.equal(tokens[:, T:], query.expand(len(tokens), T, -1))
@@ -150,7 +144,7 @@ def test_the_query_tokens_reach_the_first_forecaster_layer_unchanged(recorded):
 
 def first_step(sphere):
     """(the gradient of forecast_query, its AdamW state, all gradients finite) of one training step from init."""
-    args = train.parse_args(FLAGS + [*QUERY_TOKENS, "--latent-sphere", sphere])
+    args = train.parse_args(FLAGS + ["--query-tokens", "--latent-sphere", sphere])
     torch.manual_seed(0)
     model, opt = train.build(args, torch.device("cpu"))
     query = model.transformer.forecast_query
@@ -173,7 +167,7 @@ def test_one_step_from_init_gives_finite_gradients_and_finite_adamw_states_of_th
 
 
 def test_sigreg_reads_e_and_h_before_the_sphere(recorded):
-    _, _, seen, _, _, read = recorded(*QUERY_TOKENS)
+    _, _, seen, _, _, read = recorded("--query-tokens")
     e, h = read
     B, T, C, H = e.shape
     assert torch.equal(e, seen["student e"]) and torch.equal(h, seen["h"].reshape(B, C, T, H).permute(0, 2, 1, 3))

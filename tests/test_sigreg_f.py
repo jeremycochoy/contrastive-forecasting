@@ -1,10 +1,6 @@
 """SIGReg of f before the sphere (#528, Clean, train.py --sigreg-f-t and --sigreg-f-batch). f: the query tokens of
 the training pass after the RMSNorm of the forecaster, before its sphere, with their gradient. The 2 terms are those of
---sigreg-t and --sigreg-batch, over the forecasts of L_align. The tests run the torch code on the CPU.
-
-The rows of the tiny model have 128 values (8 patches), and the query tokens have blocks of 1 to 2 patches. At this
-size the norm scale 0.05 multiplies the 2 terms on f by 2.67 and 2.40 (256 values: 3.03 and 2.37). At 64 values it
-gives 1.43 for SIGReg on the time axis: test_the_f_terms_read_f_before_the_sphere needs above 2."""
+--sigreg-t and --sigreg-batch, over the forecasts of L_align. The tests run the torch code on the CPU."""
 import inspect
 import sys
 from pathlib import Path
@@ -18,8 +14,7 @@ import loss as L  # noqa: E402
 import train  # noqa: E402
 
 TINY = ["--arch", "timestral", "--query-tokens", "--rep-weight", "0", "--teacher", "none", "--width", "32", "--heads",
-        "2", "--encoder-layers", "1", "--forecaster-layers", "1", "--window", "128", "--forecast-block", "2",
-        "--device", "cpu"]
+        "2", "--encoder-layers", "1", "--forecaster-layers", "1", "--window", "256", "--device", "cpu"]
 CLEAN = ["--sigreg-h", "0", "--sigreg-t", "1", "--sigreg-batch", "1", "--sigreg-residual", "1",
          "--residual-before-sphere", "true", "--residual-variance", "0.95"]
 F_TERMS = ["--sigreg-f-t", "1", "--sigreg-f-batch", "1"]
@@ -41,7 +36,7 @@ def step(flags, norm_scale=1.0):
         model, _ = train.build(args, torch.device("cpu"))
         with torch.no_grad():
             model.transformer.forecaster_norm.scale.mul_(norm_scale)
-        x = 10.0 + torch.cumsum(torch.randn(3, 128, 1, generator=torch.Generator().manual_seed(1)), dim=1)
+        x = 10.0 + torch.cumsum(torch.randn(3, 256, 1, generator=torch.Generator().manual_seed(1)), dim=1)
         ids = torch.zeros(3, dtype=torch.long)
         torch.manual_seed(2)
         _, terms, _ = train.latent_objective(model.train(), x, ids, ids, None, None, args)
