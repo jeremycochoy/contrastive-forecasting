@@ -764,9 +764,9 @@ python3 -m pytest tests
 
 The command runs the 682 tests, the GPU tests included. On elisa, with warm caches of Triton and torch.compile, it takes
 31.7 s (median of 10 runs of the 675 tests of 2027-01-01, from 28.9 to 36.5 s, nice 0, a load of 103 to 140 on 32 cores,
-an RTX 4090 at 69 to 100 % use by about 9 other jobs). The 7 later tests change this time by 0.8 s: 3 runs of the 682
-tests took a median of 39.7 s, and 3 runs of the 675 tests in the same slots 38.9 s, at a load of 165 to 243. At nice 19
-on the same host, one run of the 675 tests took 128.4 s: `test_speed` failed its bound of 1 step/s (0.5 steps/s), and
+an RTX 4090 at 69 to 100 % use by about 9 other jobs). The commit 29415e6b6 (682 tests) takes 0.8 s more than the commit
+c75ee133d (675 tests): in the same slots, at a load of 165 to 243, the medians of 3 runs were 39.7 s and 38.9 s. At nice
+19 on the same host, one run of the 675 tests took 128.4 s: `test_speed` failed its bound of 1 step/s (0.5 steps/s), and
 the other tests passed. Before #534 it took 4,561 s at nice 19. The first run on a machine compiles the kernels of
 Triton and the graphs of torch.compile: it takes more than 15 minutes at nice 19 on elisa. The GPU workers end last,
 thus they set the time.
