@@ -412,7 +412,8 @@ def test_a_worker_that_exits_with_the_code_0_in_its_work_fails_the_suite(where, 
     gives no result). It asks for no task before: the other worker runs test_b.py. The main process reports the file or
     the test as failed."""
     monkeypatch.setenv("CF_TEST_WORKERS", "2")
-    exits = "os._exit(0)" if where == "collection" else "def test_exits():\n    os._exit(0)\n\ndef test_last():\n    pass"
+    exits = ("os._exit(0)" if where == "collection" else
+             "def test_exits():\n    os._exit(0)\n\ndef test_last():\n    pass")
     result = run(pytester, monkeypatch, {"test_a.py": f"import os\n\n{exits}\n",
                                          "test_b.py": "def test_b():\n    pass\n"})
     result.assert_outcomes(passed=1, failed=failed)
@@ -436,12 +437,16 @@ def test_the_skips_of_a_module_count_in_the_summary(pytester, monkeypatch):
 def test_a_worker_that_ignores_sigterm_gets_sigkill_after_5_s(pytester, monkeypatch):
     """At the limit of -x, test_b_waits ignores SIGTERM and makes no call on its pipe: SIGTERM and the end of the pipe
     do not stop it. The main process sends SIGKILL after 5 s. Without SIGKILL, the worker writes the flag no-sigkill
-    after 60 s and exits."""
+    after 60 s and exits. test_fails is not the last test of its file: its worker asks for no task before it, thus the
+    other worker runs test_b.py."""
     monkeypatch.setenv("CF_TEST_WORKERS", "2")
     result = run(pytester, monkeypatch, {"test_a.py": WAIT + """
         def test_fails():
             wait_for("b-waits")
             assert False
+
+        def test_a_last():
+            pass
         """, "test_b.py": WAIT + """
         import signal
 
@@ -459,8 +464,9 @@ def test_a_worker_that_ignores_sigterm_gets_sigkill_after_5_s(pytester, monkeypa
 @pytest.mark.group("own-limit")
 @pytest.mark.parametrize("option, failures", [("-x", 1), ("--maxfail=2", 2)])
 def test_a_worker_starts_no_test_after_the_limit_of_its_own_failures(option, failures, pytester, monkeypatch):
-    """The worker of test_a.py ignores SIGTERM, and writes a flag when it asks for a task or starts a test after the
-    limit of its own session. It must stop at its limit, whatever the time of the stop of the main process."""
+    """The worker of test_a.py ignores SIGTERM, and its sends after the limit of its own session do not fail: thus it
+    goes on as with a slow main process. It writes a flag when it asks for a task or starts a test after this limit. It
+    must stop at its limit."""
     monkeypatch.setenv("CF_TEST_WORKERS", "2")
     result = run(pytester, monkeypatch, {"test_a.py": WAIT + """
         import signal
@@ -470,9 +476,14 @@ def test_a_worker_starts_no_test_after_the_limit_of_its_own_failures(option, fai
             conn = request.config.pluginmanager.get_plugin("cf-sender").conn
 
             def send(message):
-                if message[0] in ("next", "start") and request.session.shouldfail:
+                if not request.session.shouldfail:
+                    return type(conn).send(conn, message)
+                if message[0] in ("next", "start"):
                     (FLAGS / "after-the-limit").write_text(str(message))
-                type(conn).send(conn, message)
+                try:   # at the limit, the main process closes the pipe
+                    type(conn).send(conn, message)
+                except OSError:
+                    pass
             conn.send = send
             assert False
 
