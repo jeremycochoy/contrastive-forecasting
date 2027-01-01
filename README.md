@@ -762,12 +762,9 @@ it, the multivariate mode scores it with the univariate code. `context.txt` hold
 python3 -m pytest tests
 ```
 
-The command runs the 682 tests, the GPU tests included. On elisa, with warm caches of Triton and torch.compile, it takes
-31.7 s (median of 10 runs of the 675 tests of 2027-01-01, from 28.9 to 36.5 s, nice 0, a load of 103 to 140 on 32 cores,
-an RTX 4090 at 69 to 100 % use by about 9 other jobs). The commit 29415e6b6 (682 tests) takes 0.8 s more than the commit
-c75ee133d (675 tests): in the same slots, at a load of 165 to 243, the medians of 3 runs were 39.7 s and 38.9 s. At nice
-19 on the same host, one run of the 675 tests took 128.4 s: `test_speed` failed its bound of 1 step/s (0.5 steps/s), and
-the other tests passed. Before #534 it took 4,561 s at nice 19. The first run on a machine compiles the kernels of
+The command runs the 686 tests, the GPU tests included. On elisa, with warm caches of Triton and torch.compile, it takes
+40.7 s (median of 10 runs of 2027-01-01, from 31.3 to 63.3 s, nice 0, a load of 92 to 214 on 32 cores, an RTX 4090 at 39
+to 100 % use by other jobs). Before #534 it took 4,561 s at nice 19. The first run on a machine compiles the kernels of
 Triton and the graphs of torch.compile: it takes more than 15 minutes at nice 19 on elisa. The GPU workers end last,
 thus they set the time.
 
@@ -906,13 +903,15 @@ refusal.
 `tests/test_teacher_none.py` checks `--teacher none`: the gradient of L_align goes into its target, the model has no
 teacher, and each refused flag stops the run. A run on the CPU saves, loads with `model.load_backbone` and resumes, on
 synthetic rows only and with `--covariates` on the corpus of the tests.
-`tests/test_speed.py` measures the steps per second of the default model on a GPU, with 8 rows: it allocates
-648 MiB of GPU memory at its peak. It also checks the fast step of `--arch timestral`: no wait for the
-GPU in its forward and backward, the same forecast blocks, the same values in the losses CSV, a
-compiled layer that changes the numbers less than the bf16 rounding, no gradient checkpoint around the
-compiled layers, and a compiled head (1 latent block) that changes them less than the TF32 rounding of the head. The
-compiled head reads 2 counts of latents with one compile, and a head run takes segments that grow in the memory cache of torch. The check of no wait also runs on the
-contrastive loss and the parts of its losses CSV, with and without the representation pair.
+`tests/test_speed.py` measures the steps per second of the default model on a GPU, with 8 rows: the best rate of the
+steps 6 to 10 must be 1 step/s or more. The work of other processes can only make a step slower, and slow code makes
+each step slower. The test allocates 648 MiB of GPU memory at its peak. It also checks the fast step of `--arch
+timestral`: no wait for the GPU in its forward and backward, the same forecast blocks, the same values in the losses
+CSV, a compiled layer that changes the numbers less than the bf16 rounding, no gradient checkpoint around the compiled
+layers, and a compiled head (1 latent block) that changes them less than the TF32 rounding of the head. The compiled
+head reads 2 counts of latents with one compile, and a head run takes segments that grow in the memory cache of torch.
+The check of no wait also runs on the contrastive loss and the parts of its losses CSV, with and without the
+representation pair.
 `tests/test_kernels.py` checks the fused kernels against the torch code, also in a whole step: the values, the gradients,
 and no wait for the GPU in the forward and the backward of the losses. It also checks the frozen passes of a head step
 and of B4 with the fused attention, and a head step of `train_head.py` that runs it. The check of B4 also runs in
