@@ -1,44 +1,52 @@
-"""The numbers of 3 training steps of a small model, for each loss and for the additions together (2 channels, 8
-horizons at the weights 1/2^i, L_align on the contrastive loss), of 3 steps of each forecast head on the model of the
-align case, and of the B4 score of each head, against stored numbers. The recipes, the heads and the checks are those of
-the base commit of #534 (87d62f02).
+"""The numbers of 3 training steps of a small model, for each loss and for the additions together
+(2 channels, 8 horizons at the weights 1/2^i, L_align on the contrastive loss), of 3 steps of
+each forecast head on the model of the align case, and of the B4 score of each head, against
+stored numbers.
 
-The stored numbers come from the code of 87d62f02 with this file (proofs/numbers/gen_numbers.py of #534). Before #534,
-they came from the code of the paper runs (the parity tool of #497 showed that this code gives them bit for bit), and
-from the code of #513, e2c14843 and f2c21236 for the Timestral backbone. The 2 sets differ by 9.2e-7 or less. A warmup
-of 1 step and an EMA momentum of 0.9 let the optimizer step, the weight decay and the teacher update move the values (in
-the warmup of 10,000 steps a change of the weight decay moves no bit). The numbers of step 3 read the second AdamW
-update (beta1 and beta2) and the teacher update of step 2. The columns and the row count must be equal, and each value
-within a relative 5e-5: another CPU kernel sums in another order. The weakest change of the training that #497 measured,
-no weight decay, moves a value by 1.7e-4. The tests run on the CPU: on a GPU, the last bits of a value change with the
-model of the GPU.
+The stored numbers come from the code of the paper runs: the parity tool of #497 showed that this
+code gives them bit for bit. A warmup of 1 step and an EMA momentum of 0.9 let the optimizer step,
+the weight decay and the teacher update move the values (in the warmup of 10,000 steps a change
+of the weight decay moves no bit). The columns and the row count must be equal, and each value
+within a relative 5e-5: another CPU kernel sums in another order (up to 8.1e-7). The weakest
+change of the training that #497 measured, no weight decay, moves a value by 1.7e-4. The tests run
+on the CPU: on a GPU, the last bits of a value change with the model of the GPU.
 
-The groups (#534): each recipe trains in a worker of its own. The heads of the paper and their B4 scores are in the
-group of align, and the Timestral head and its B4 score are in the group of timestral_align.
+The corpus of tests/data has 2 small sources in the layout of GiftEvalPretrain: 3 hourly series,
+and 3 yearly series that are shorter than 2 patches, thus they have no target. In the index, the
+hourly source has 2 times the weight of the yearly source. The corpus, its index and the numbers
+come from the old code, which these tests can not run again. Its last commit on the branch
+experiments is ea755fc5.
 
-The corpus of tests/data has 2 small sources in the layout of GiftEvalPretrain: 3 hourly series, and 3 yearly series
-that are shorter than 2 patches, thus they have no target. In the index, the hourly source has 2 times the weight of the
-yearly source. The corpus and its index come from the old code, which these tests can not run again. Its last commit on
-the branch experiments is ea755fc5.
+The B4 score: score.py reads the 2 sources of the corpus as 2 configurations of GIFT-Eval.
+m4_hourly has 3 windows of 1,452 values and a forecast of 48 values (3 patches). m4_yearly has 3
+windows of 6 to 25 values, thus left padding, and a forecast of 6 values. The rows of
+all_results.csv come from the code of the branch experiments at abdfdf0d, before #513 changed
+score.py.
 
-The B4 score: score.py reads the 2 sources of the corpus as 2 configurations of GIFT-Eval. m4_hourly has 3 windows of
-1,452 values and a forecast of 48 values (3 patches). m4_yearly has 3 windows of 6 to 25 values, thus left padding, and
-a forecast of 6 values. Before #534, the rows of all_results.csv came from the code of the branch experiments at
-abdfdf0d, before #513 changed score.py.
+The Timestral backbone with the query tokens (#513) has no paper run. Its numbers come from the code of
+#513 with the forecast blocks of 1 to 8 patches, the pooled loss terms and the fused kernel of the
+attention: the training of each loss, the resblock head and its B4 score. They stop a change of these
+numbers that nobody wants.
 
-The Timestral backbone with the query tokens (#513) has no paper run. Before #534, its numbers came from the code of
-#513 with the forecast blocks of 1 to 8 patches, the pooled loss terms and the fused kernel of the attention: the
-training of each loss, the resblock head and its B4 score. They stop a change of these numbers that nobody wants.
+The Timestral backbone has the latent sphere by default after the code e2c14843. The recipes with
+--latent-sphere false have the numbers of the code before. The recipe timestral_run_c has the FLAGS of
+run C of #513 at the size of SMALL, with the rate 3e-2. Its numbers come from the code of run C (e2c14843).
 
-The Timestral backbone has the latent sphere by default after the code e2c14843. The recipes with --latent-sphere false
-have the backbone before. The recipe timestral_run_c has the FLAGS of run C of #513 at the size of SMALL, with the rate
-3e-2. The recipe timestral_run_c_sphere is the same recipe with the sphere. At init, the RMSNorm before the sphere gives
-the norm sqrt(width), thus the sphere changes no number of step 1. At the rate 1e-3 of run C, the sphere moves each
-number by 2.9e-5 or less, below the tolerance. The rate 3e-2 moves the RMSNorm scales a maximum of 5e-2 from 1 in 3
-steps. Then the sphere moves the loss and sigreg_h by more than the tolerance (a maximum of 1.6e-3).
+The recipe timestral_run_c_sphere is the same recipe with the sphere. Its numbers come from the code of the
+sphere runs (f2c21236). At init, the RMSNorm before the sphere gives the norm sqrt(width), thus the sphere
+changes no number of step 1. At the rate 1e-3 of run C, the sphere moves each number by 2.9e-5 or less, below
+the tolerance. The rate 3e-2 moves the RMSNorm scales a maximum of 5e-2 from 1 in 3 steps. Then the sphere
+moves the loss and sigreg_h by more than the tolerance (a maximum of 1.6e-3).
 
-test_sphere_moves_run_c checks that the sphere moves a number of run C by more than the tolerance. The ATen kernels with
-no vector instructions (ATEN_CPU_CAPABILITY=default) move a number of the 2 recipes by 4.2e-6 or less.
+test_sphere_moves_run_c checks that the sphere moves a number of run C by more than the tolerance. The ATen
+kernels with no vector instructions (ATEN_CPU_CAPABILITY=default) move a number of the 2 recipes by 4.2e-6 or
+less.
+
+#534 keeps the recipes, the heads, the checks and the stored numbers of before, and adds the recipe
+timestral_contrastive_dropkey, with the numbers of the code of 87d62f02 (proofs/numbers/gen_numbers.py of #534). The
+numbers of step 3 read the second AdamW update (beta1 and beta2) and the teacher update of step 2. Each recipe trains
+in a worker of its own. The heads of the paper and their B4 scores are in the group of align, and the Timestral head
+and its B4 score are in the group of timestral_align.
 """
 import csv
 import json

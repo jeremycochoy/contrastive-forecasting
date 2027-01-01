@@ -811,8 +811,9 @@ thus they set the time.
   with no limit of GPU memory: use it with a debugger.
 
 `tests/test_numbers.py` trains 3 steps of a small model for each loss, then 3 steps of each head, on the CPU, with the
-recipes and the heads of the base of #534 (87d62f02). It compares each value with the stored numbers of
-`tests/data/numbers.json`, the numbers of the code of 87d62f02. Then `score.py` scores each head with B4 on the corpus
+recipes and the heads of before #534 and 1 recipe with DropKey. It compares each value with the stored numbers of
+`tests/data/numbers.json`: the numbers of before #534 (the docstring of the file names the code of each one), and the
+numbers of the code of 87d62f02 for the recipe with DropKey. Then `score.py` scores each head with B4 on the corpus
 of the tests: `all_results.csv` must agree with the stored rows of the same code. The Timestral backbone with
 `--query-tokens` has stored numbers for each loss, the 2 recipes of run C, the resblock head and B4. Each recipe trains
 in a worker of its own.
