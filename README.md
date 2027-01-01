@@ -792,11 +792,12 @@ and its waits for the busy GPU. The CPU tests end about 18 s after the start.
   (`tests/test_runner.py`).
 - `CF_TEST_WORKERS=1` runs all the tests in one process, in the order of pytest: use it with a debugger.
 
-`tests/test_numbers.py` trains 3 steps of a small
-model for each loss, then 3 steps of each head, on the CPU. It compares each value with stored numbers
-of the code of the paper runs. Then `score.py` scores each head with B4 on the corpus of the tests:
-`all_results.csv` must agree with the rows of the code before #513. The Timestral backbone with
-`--query-tokens` has stored numbers of the code of #513, for each loss, the resblock head and B4.
+`tests/test_numbers.py` trains 2 steps of a small model for each loss (3 steps for the 2 recipes of run C), then 2
+steps of each head, on the CPU. It compares each value with the stored numbers of `tests/data/numbers.json`: the
+numbers of the code of commit 87d62f02 (the base of #534), at the same sizes and settings. Then `score.py` scores each
+head with B4 on the corpus of the tests: `all_results.csv` must agree with the stored rows of the same code. The
+Timestral backbone with `--query-tokens` has stored numbers for the align loss, the contrastive loss, the 2 recipes of
+run C, the resblock head and B4.
 `tests/test_negatives.py` checks a subset of `--negatives`. `tests/test_fraction.py` checks the
 contrastive fraction without the representation pair, with `--forecast-negatives matched` and with
 the anchors that have no forecast, and the parts of the negatives in the losses CSV, against a loop
@@ -845,18 +846,19 @@ checks the anchors of L_align, the constant positive of L_rep against a direct c
 training, the head, and the multivariate score of a series with a covariate. It also checks one step
 of the contrastive loss with the covariates, with and without the representation pair: the
 gradients are finite, the parts of `l_joint` add up to it, a past covariate row is an anchor h_t
-only, and its h gets a gradient. It also checks 4 special conditions. A padding row gets no loss
+only, and its h gets a gradient. It also checks 5 special conditions. A padding row gets no loss
 and no gradient, with `--loss align` and with `--loss contrastive`. This check runs with the 2 rules
 of the values that are not observed. With the rules before #518, a row of zeros only does not move
 the start of the blocks of its series. The query tokens of a row that starts after its series are
 finite. A mixup step keeps the rows, the roles and the series ids of the draws. With the rules
-before #518 and a row that starts after its series, the gradient of `forecast_query` stays bounded.
-Each AdamW state stays finite.
+before #518 and a row that starts after its series, the gradient of `forecast_query` in the first AdamW step stays
+below 10 times its gradient with no late start. Each AdamW state stays finite after this step.
 `tests/test_missing.py` checks the rules of the values that are not observed (#518). It checks the
 NaN of a window, and the statistics, the flags and the input of the input block. It checks a series
 that starts with zeros, and the mask of the mixup and of the crossfade. It checks the targets of the
-head and the context of the score. A query token of a row that starts after its series stays
-active, and the variate attention of a score pass reads it. The EWMA reads the observed values
+head and the context of the score. With `--late-queries on`, a query token of a row that starts
+after its series stays active, and the variate attention of a score pass reads it. With the default `off`, the token
+is off, as with the rules before #518. The EWMA reads the observed values
 only. A save before #518 trains its head and scores with the numbers of the code of commit
 3931095a. The series of this check have missing values and leading zeros. A `--resume` keeps the
 rules of its save, and an `--init-from` starts a run with the rules of Timestral.
@@ -874,9 +876,9 @@ the term. The term reads the projections of SIGReg on h and draws no random numb
 `loss.sigreg` over the patches. A torch copy of `kernels.ecf` checks its one call of the kernel on the CPU.
 `tests/test_sigreg_residual.py` checks SIGReg of the forecast residual (`--sigreg-residual`): the blocks of 1 patch
 with no random draw, the forecast at the horizon 1 against `model.forecast_block`, the target variance, the
-projections, no gradient into the forecaster, and no change of r with the scale of h. With `--sigreg-f-t` and
-`--sigreg-f-batch`, the 2 terms read f before the sphere: they change with the scale of the RMSNorm of the forecaster,
-and their gradient reaches it.
+projections, no gradient into the forecaster, and no change of r with the scale of h.
+`tests/test_sigreg_f.py` checks `--sigreg-f-t` and `--sigreg-f-batch`: the 2 terms read f before the sphere. They
+change with the scale of the RMSNorm of the forecaster, and their gradient reaches it.
 `tests/test_lambda.py` checks `--lambda`: λ = 1/2 gives half the loss of `--align-weight 0.25` bit for bit, with the
 same terms, and λ = 1/41 gives the default loss divided by 41. It also checks the weights that the flag sets, and each
 refusal.
