@@ -5,7 +5,7 @@ workers. A worker runs 1 thread of torch, thus the suite takes at most WORKERS c
 main process for the next test file, collects it (with its own imports), runs its tests, and sends each report to the
 main process, which prints it. A file can split into groups (the group mark): the first worker that collects the file
 runs one group, and the main process gives the other groups to the next workers that ask. The GPU tests (the gpu
-mark) run in the first GPU_WORKERS workers only (CF_TEST_GPU_WORKERS, 1 by default), on the GPU with the most free
+mark) run in the first GPU_WORKERS workers only (CF_TEST_GPU_WORKERS, 2 by default), on the GPU with the most free
 memory. The other workers see no GPU. The main process does not start CUDA: a fork after the start of CUDA can not
 use the GPU.
 
@@ -84,15 +84,15 @@ def count_of(name, default):
         return None
 
 
-WORKERS = count_of("CF_TEST_WORKERS", str(min(8, os.cpu_count() or 1)))
+WORKERS = count_of("CF_TEST_WORKERS", str(min(9, os.cpu_count() or 1)))
 NO_GPU = False   # True in a CPU worker: it sees no GPU and never starts CUDA
-# The free memory of a GPU that other jobs book is not its room, thus 1 GPU worker by default.
-GPU_WORKERS = count_of("CF_TEST_GPU_WORKERS", "1")
-# CF_TEST_GPU_MIB: the limit of the memory of the allocator of torch for each GPU worker, in MiB ("600,250": 600 MiB for
-# the first GPU worker, 250 for the second. Empty: no limit). The memory of CUDA itself (450 to 480 MiB) comes on top.
-# A test above its limit fails. The default 800 keeps the GPU worker below 1,300 MiB on a shared GPU: the largest test
+# 2 GPU workers take 37 to 46 % less time than 1, and less than 2,000 MiB together. A third one gave no gain.
+GPU_WORKERS = count_of("CF_TEST_GPU_WORKERS", str(min(2, WORKERS or 1)))
+# CF_TEST_GPU_MIB: the limit of the memory of the allocator of torch for each GPU worker, in MiB ("800,250": 800 MiB for
+# the first GPU worker, 250 for each other one. Empty: no limit). The memory of CUDA itself (450 to 480 MiB for each
+# worker) comes on top. A test above its limit fails. Only the first GPU worker runs the large groups: the largest test
 # (test_speed, 8 rows of the default model) allocates 648 MiB at its peak.
-GPU_MIB = [int(m) for m in os.environ.get("CF_TEST_GPU_MIB", "800").split(",") if m]
+GPU_MIB = [int(m) for m in os.environ.get("CF_TEST_GPU_MIB", "800,250").split(",") if m]
 # The files with GPU tests: a GPU worker collects them, runs their GPU tests, and gives their other tests to the next
 # workers that ask. Then the files that take the most time. The workers take these files first.
 GPU_FILES = ("test_speed.py", "test_kernels.py", "test_timestral_blocks.py")
@@ -104,7 +104,7 @@ FIRST = GPU_FILES + ("test_mup.py", "test_numbers.py", "test_timestral.py", "tes
 def pytest_configure(config):
     """The marks, and a temporary folder of this session only (--basetemp). The other pytest sessions of the user
     delete the old folders of /tmp/pytest-of-<user>, also a folder of a session that runs."""
-    config.addinivalue_line("markers", "gpu: the test needs a GPU, and runs in the GPU worker")
+    config.addinivalue_line("markers", "gpu: the test needs a GPU, and runs in a GPU worker")
     config.addinivalue_line("markers", "group(name, first=False, large=False): the tests of a file with the same group "
                                        "name run in one worker. first: the group starts first. large: a GPU group "
                                        "with more than 200 MiB of GPU memory, for the first GPU worker only")
@@ -199,7 +199,7 @@ class Worker:
 
     def __init__(self, session, conn, gpu, index):
         self.session, self.conn, self.gpu, self.files = session, conn, gpu, {}
-        self.first_gpu, self.limit = index == 0, (GPU_MIB[index] if gpu and index < len(GPU_MIB) else None)
+        self.first_gpu, self.limit = index == 0, (GPU_MIB[min(index, len(GPU_MIB) - 1)] if gpu and GPU_MIB else None)
         if not gpu:   # a CPU worker sees no GPU, thus it starts no CUDA (torch counts the GPUs again until CUDA starts)
             global NO_GPU
             os.environ["CUDA_VISIBLE_DEVICES"], NO_GPU = "", True
@@ -295,6 +295,7 @@ class Workers:
         self.queue = [(unit, None, Path(unit[0].split("::")[0]).name in GPU_FILES, False)
                       for unit in units_of(self.config)]
         self.pool, self.ended = {}, 0   # the count of the tests that gave their last report
+        self.waiting = []   # the connections of the workers that wait for the groups of a file in collection
         self.lost = []   # (file, group key): the groups that the collection of their worker did not give
         # The objects of torch and of the code go out of the collections of the garbage collector, and the workers
         # keep it off: no collection takes 0.16 s in a random test or copies the shared memory pages of the main
@@ -309,7 +310,7 @@ class Workers:
     def start(self, index):
         gpu = index < GPU_WORKERS
         pid, conn = fork_worker(self.session, gpu, index)
-        self.pool[conn] = {"pid": pid, "gpu": gpu, "first_gpu": index == 0, "test": None}
+        self.pool[conn] = {"pid": pid, "gpu": gpu, "first_gpu": index == 0, "test": None, "collects": False}
 
     def next_task(self, state):
         if self.session.shouldfail or self.session.shouldstop:
@@ -325,6 +326,19 @@ class Workers:
                 return unit, key
         return None
 
+    def give_tasks(self):
+        """Answer the workers that wait. A worker with no task waits while another worker collects a file: the groups of
+        this file can be for it, for example a large GPU group for the first GPU worker."""
+        for conn in list(self.waiting):
+            state = self.pool[conn]
+            task = self.next_task(state)
+            stop = self.session.shouldfail or self.session.shouldstop
+            if task is None and not stop and any(other["collects"] for other in self.pool.values()):
+                continue
+            self.waiting.remove(conn)
+            state["collects"] = task is not None and task[1] is None
+            conn.send(task)
+
     def fail(self, nodeid, location, message):
         """Report a failed test that no worker reported."""
         hook = self.config.hook
@@ -336,6 +350,8 @@ class Workers:
         """The worker of conn stopped. A stop with an error fails the suite: the main process reports it as a failed
         test, at the test that ran."""
         state = self.pool.pop(conn)
+        if conn in self.waiting:
+            self.waiting.remove(conn)
         _, status = os.waitpid(state["pid"], 0)
         code = os.waitstatus_to_exitcode(status)   # minus the signal number for a signal
         if code != 0:
@@ -350,11 +366,12 @@ class Workers:
         except EOFError:
             return self.stopped(conn)
         if kind == "next":
-            conn.send(self.next_task(state))
+            self.waiting.append(conn)
         elif kind == "lost":
             self.lost.append(value)
         elif kind == "groups":
             unit, keys, count = value
+            state["collects"] = False
             self.queue[:0] = [(unit, key, key[0], key[2]) for key in keys]
             self.session.testscollected += count
         elif kind == "start":
@@ -383,6 +400,7 @@ class Workers:
             while self.pool:
                 for conn in multiprocessing.connection.wait(list(self.pool)):
                     self.receive(conn)
+                    self.give_tasks()
         except BaseException:
             for state in self.pool.values():
                 os.kill(state["pid"], signal.SIGTERM)

@@ -161,9 +161,10 @@ def test_a_group_that_the_next_worker_does_not_collect_fails_the_session(pyteste
 
 @pytest.mark.group("queue")
 def test_a_group_left_in_the_queue_fails_the_session(pytester, monkeypatch):
-    """The first GPU worker stops in the first test of its first group: no other worker may run the large GPU group of
-    the file. (The worker takes its next group before the last test of a group: thus the first group has 2 tests.)"""
+    """The one GPU worker stops in the first test of its first group: no other worker may run the large GPU group of the
+    file. (The worker takes its next group before the last test of a group: thus the first group has 2 tests.)"""
     monkeypatch.setenv("CF_TEST_WORKERS", "2")
+    monkeypatch.setenv("CF_TEST_GPU_WORKERS", "1")
     result = run(pytester, monkeypatch, {"test_speed.py": """
         import os
         import pytest
@@ -185,3 +186,30 @@ def test_a_group_left_in_the_queue_fails_the_session(pytester, monkeypatch):
         """})
     result.stdout.fnmatch_lines(["*1 file or group of tests did not run: tests/test_speed.py (the group large)*"])
     assert result.ret == 1
+
+
+@pytest.mark.group("wait")
+def test_a_worker_with_no_task_waits_for_the_file_that_another_worker_collects(pytester, monkeypatch):
+    """2 GPU workers collect one file each, and the second one takes 1 s more. Only the first GPU worker may run the
+    large GPU group of each file: it has no task during this time, and it must not end."""
+    monkeypatch.setenv("CF_TEST_WORKERS", "2")
+    file = WAIT + """
+        import pytest
+
+        (FLAGS / f"collected-{os.getpid()}").touch()
+        wait_for("collected-*", not_mine=True)
+        if os.getpid() == max(int(f.name.split("-")[1]) for f in FLAGS.glob("collected-*")):   # the second worker
+            time.sleep(1)
+
+        @pytest.mark.gpu
+        def test_small():
+            pass
+
+        @pytest.mark.gpu
+        @pytest.mark.group("large", large=True)
+        def test_large():
+            pass
+        """
+    result = run(pytester, monkeypatch, {"test_speed.py": file, "test_kernels.py": file})
+    result.assert_outcomes(passed=4)
+    assert result.ret == 0
