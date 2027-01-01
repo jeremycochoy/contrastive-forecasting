@@ -31,6 +31,13 @@ os.environ.setdefault("TORCHINDUCTOR_VEC_ISA_OK", "1")
 # torch_xla is not installed. With no GPU, each torch.autocast("cuda") looks for it on disk (5 ms in a training step):
 # this entry gives the same answer at once.
 sys.modules.setdefault("torch_xla", None)
+# One cache of torch.compile and Triton for the tests, in the home folder, when the user sets no folder. Without
+# TRITON_CACHE_DIR, the kernels of kernels.py go to the cache of Triton (~/.triton/cache) until torch.compile compiles
+# a graph that is not in its cache: then torch.compile sets TRITON_CACHE_DIR to its own folder in /tmp for the rest of
+# the process, and the kernels of a later test compile again there (#534). /tmp loses its files at each start.
+CACHE = os.environ.setdefault("TORCHINDUCTOR_CACHE_DIR",
+                              os.path.join(os.path.expanduser("~"), ".cache", "contrastive-forecasting-tests"))
+os.environ.setdefault("TRITON_CACHE_DIR", os.path.join(CACHE, "triton"))
 
 
 def free_memory():
