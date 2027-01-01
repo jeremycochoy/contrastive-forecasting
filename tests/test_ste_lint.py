@@ -95,7 +95,7 @@ class TestChangedFiles(unittest.TestCase):
     # The list of the changed files is larger than a pipe buffer (64 KiB): the check of each file must not stop the
     # write of that list. The check of the 1,500 names takes about 8 s of CPU time (one grep for each name), thus it
     # runs in a group of its own (#534).
-    @pytest.mark.group("1,500 changed files")
+    @pytest.mark.group("1,500 changed files", first=True)
     def test_each_changed_file_is_in_the_list(self):
         names = [f"module_{index:04d}_{'x' * 60}.py" for index in range(1500)]
         with tempfile.TemporaryDirectory() as tmp:

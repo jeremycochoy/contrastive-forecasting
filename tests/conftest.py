@@ -98,8 +98,8 @@ GPU_MIB = [int(m) for m in os.environ.get("CF_TEST_GPU_MIB", "800,250").split(",
 # The files with GPU tests: a GPU worker collects them, runs their GPU tests, and gives their other tests to the next
 # workers that ask. Then the files that take the most time. The workers take these files first.
 GPU_FILES = ("test_speed.py", "test_kernels.py", "test_timestral_blocks.py")
-FIRST = GPU_FILES + ("test_mup.py", "test_numbers.py", "test_timestral.py", "test_init_from.py",
-                     "test_latent_metrics.py", "test_schedule.py", "test_covariates.py", "test_runner.py")
+FIRST = GPU_FILES + ("test_mup.py", "test_numbers.py", "test_runner.py", "test_timestral.py", "test_init_from.py",
+                     "test_ste_lint.py", "test_latent_metrics.py", "test_schedule.py", "test_covariates.py")
 STOP_SECONDS = 5   # at the stop of the workers: the time of a worker after SIGTERM, then it gets SIGKILL
 
 

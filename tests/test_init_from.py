@@ -195,7 +195,7 @@ def test_a_restart_gives_the_rates_and_the_weights_of_a_run_with_no_stop(first, 
 
 # ----------------------------------------------------------------------------- another window
 
-@pytest.mark.group("window")
+@pytest.mark.group("window", first=True)   # first: the test with the most CPU time
 def test_a_save_of_another_window_starts_a_run_at_the_window_of_the_command(tmp_path, monkeypatch):
     """A save of window 1,024 (64 patches, forecast blocks of 8) starts a run of window 4,096 on synthetic rows. The
     first step has all the weights of the save, the teacher included. The model of the run, its saves and the save of
