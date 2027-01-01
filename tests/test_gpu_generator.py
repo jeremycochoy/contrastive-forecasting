@@ -15,11 +15,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import data  # noqa: E402
 import train  # noqa: E402
 
-# 3 steps of a small model on synthetic rows only, with the mixup at each step and a save of step 1. A row has 32
-# values (2 patches). The checks read the generators and the weights, and no value of the window. 2 steps after the
-# save show that the resumed run continues the draws of the run with no stop. (Before #534: 5 steps of 256 values and
-# a save of step 2.)
-RUN = ("--arch timestral --query-tokens --window 32 --width 32 --heads 2 --encoder-layers 1 --forecaster-layers 1 "
+# 3 steps of a small model on synthetic rows only, with the mixup at each step and a save of step 1. A row has 48
+# values (3 patches) and forecast blocks of 1 or 2 patches: thus the forecast blocks of the draw of the CPU generator
+# change the weights (at 2 patches, each block has 1 patch). The checks read the generators and the weights, and no
+# value of the window. 2 steps after the save show that the resumed run continues the draws of the run with no stop.
+# (Before #534: 5 steps of 256 values and a save of step 2.)
+RUN = ("--arch timestral --query-tokens --window 48 --forecast-block 2 --width 32 --heads 2 --encoder-layers 1 "
+       "--forecaster-layers 1 "
        "--batch-size 8 --arma-ratio 0.25 --composite-ratio 0.375 --crossfade-ratio 0.375 --mixup-p 1 --seed 3 "
        "--steps 3 --warmup 1 --save-at 1 --device cpu --run-name t").split()
 STEPS, SAVED = 3, 1          # --steps, and the step of the save t_0k.pth
@@ -33,7 +35,7 @@ class Stop(Exception):
 def rows():
     """The rows of each step of each run: the first batch of the stream of RUN. The stream draws from numpy only, thus
     the patches of on_a_gpu do not change these rows."""
-    return next(data.batches(8, "timestral", 0.25, 0.375, 0.375, 0, seed=3, window=32))
+    return next(data.batches(8, "timestral", 0.25, 0.375, 0.375, 0, seed=3, window=48))
 
 
 @contextlib.contextmanager
