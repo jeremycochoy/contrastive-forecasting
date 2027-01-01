@@ -4,25 +4,14 @@ tokens: the pooled losses are the mean over the query tokens, no forecast reads 
 gives the query tokens of the training for the same block, and the head reads each query token in the frame of the end
 of the context of its block. The models are small: a test of a code path does not need the full width.
 
-The sizes (#534). A flag runs the same code path at each window, thus most tests run at small windows:
-
-- A training, its head step and its B4 score have a window of 5 patches: 80 values, or 160 values with --patch 32
-  (window_of). The 4 horizons of our forecaster need 5 patches: the horizon 4 of patch 0 is patch 4. With the query
-  tokens, the window has 4 patches, and the forecast blocks have 1 or 2 patches (--forecast-block 2). A B4 score
-  forecasts HORIZON (3) patches: 2 passes of query tokens (2 + 1), and more latents than the window holds.
-- The proofs of the masks and of the passes of the query tokens have a window of QUERY_WINDOW (256) values: 16
-  patches, forecast blocks of 2 patches (12.5 % of 16). The tests of a window of 4,096 values keep it: test_window.py
-  reads them. The tests of the pooled losses and of the decode have a window of SMALL (128) values: 8 patches,
-  forecast blocks of 1 or 2 patches.
-- A context has 300 values of left padding at 1,024 values and more. A shorter window has the same share (contexts):
-  75 values of 256, 46 of 160, 37 of 128, 23 of 80, 18 of 64. Thus the first real patch also holds padding: patch 4
-  of 16 patches, patch 2 of 8, patch 1 of 5 or of 4.
+The tests have the sizes of the code before #534. Four changes make them faster and change no check:
 - The stream keeps SHUFFLE draws in its shuffle buffer (data.SHUFFLE_WINDOWS), not 4,096: thus it makes fewer draws
   before the first batch.
-- A resblock head has the hidden width HIDDEN (64) and 1 latent block, not 1,280 and 7 blocks (NarrowHead). It runs
-  the same code.
-
-Each docstring and comment gives the constants of its checks at these sizes."""
+- A run with the same flags runs one time (trained): the contrastive case of test_train_head_score and the first case
+  of test_the_parts_of_the_losses_csv_add_up_to_l_joint read the same run.
+- The pooled objectives read one build (pooled_model), and the tests of the decode read the same 2 forecasters
+  (small_forecasters): the code before built the same weights from the seed 0 for each of them.
+- The cases of test_train_head_score run in groups (the group mark of tests/conftest.py), thus in parallel workers."""
 import csv
 import math
 import sys
@@ -46,15 +35,9 @@ import train_head  # noqa: E402
 
 DATA = Path(__file__).resolve().parent / "data"
 CORPUS = ["--data-root", str(DATA / "corpus"), "--data-index", str(DATA / "index.json.gz")]
-HORIZON = 3     # the patches of a B4 score after a training: 2 passes of query tokens (2 + 1)
-SHUFFLE = 8     # the draws of the shuffle buffer of the stream (data.SHUFFLE_WINDOWS)
-HIDDEN = 64     # the hidden width of a resblock head (NarrowHead)
-QUERY_WINDOW = 256   # the window of the proofs of the query tokens: 16 patches, forecast blocks of 2 patches
-SMALL = 128          # the window of the pooled losses and of the decode: 8 patches, forecast blocks of 1 or 2 patches
-# 2 real rows, 1 composite row and 1 crossfade row: the yearly rows of the corpus have no target. A case trains 2 steps,
-# as before #534: the second step reads the weights after an AdamW step and an EMA update.
+# 2 real rows, 1 composite row and 1 crossfade row: the yearly rows of the corpus have no target.
 TINY = ["--arch", "timestral", "--width", "32", "--heads", "2", "--encoder-layers", "1", "--forecaster-layers", "1",
-        "--batch-size", "4", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25", "--seed", "2",
+        "--steps", "2", "--batch-size", "4", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25", "--seed", "2",
         "--warmup", "1", "--device", "cpu", "--log-every", "1", "--save-every", "1000", "--save-at", "",
         "--run-name", "t"] + CORPUS
 HEAD = ["--head", "resblock", "--steps", "1", "--batch-size", "4", "--device", "cpu", "--run-name", "h"] + CORPUS
@@ -69,6 +52,8 @@ CASES = {"default": [], "query tokens": ["--query-tokens"], "contrastive": ["--l
          "dropkey": ["--dropkey", "0.7"], "mup": ["--mup", "true", "--query-tokens"],
          "completep": ["--completep", "true", "--query-tokens"],
          "patch 32": ["--patch", "32"], "patch 32 query tokens": ["--patch", "32", "--query-tokens"]}
+HORIZON = 160   # 10 patches: 2 passes of query tokens (8 + 2), and more latents than the window of 64 holds
+SHUFFLE = 8     # the draws of the shuffle buffer of the stream (data.SHUFFLE_WINDOWS)
 # The groups of the tests (the group mark of tests/conftest.py): the groups run in parallel workers. The contrastive
 # case and the 3 runs of test_the_parts_of_the_losses_csv_add_up_to_l_joint are in one group: they share a run.
 GROUPS = {"default": "cases 1", "query tokens": "cases 1", "4 blocks": "cases 1", "norm ewma": "cases 1",
@@ -84,68 +69,39 @@ def rows(path):
 
 
 def contexts(n=2, seed=0, window=1024, blank=0.0):
-    """[n, window, 1] contexts in the layout of score.context: the first one has 300 values of left padding, or 300 /
-    1,024 of a shorter window (75 values of 256, 37 of 128, 23 of 80, 18 of 64). blank: the value of the padding, 0 for
-    the rules before #518 (the default of a model that a test builds), NaN for the rules of Timestral (a model of
-    train.py)."""
+    """[n, window, 1] contexts in the layout of score.context: the first one has 300 values of left padding. blank:
+    the value of the padding, 0 for the rules before #518 (the default of a model that a test builds), NaN for the
+    rules of Timestral (a model of train.py)."""
     g = torch.Generator().manual_seed(seed)
     x = 10.0 + torch.cumsum(torch.randn(n, window, 1, generator=g), dim=1)
-    x[0, :min(300, 300 * window // 1024)] = blank
+    x[0, :300] = blank
     return x
-
-
-def window_of(flags):
-    """The window of a training with ``flags``, in values: 5 patches, or 4 patches with the query tokens."""
-    return (4 if "--query-tokens" in flags else 5) * (32 if "--patch" in flags else 16)
-
-
-def sizes(flags):
-    """The flags of the sizes of a training with ``flags``: its window (window_of), and forecast blocks of 1 or 2
-    patches with the query tokens."""
-    return ["--window", str(window_of(flags))] + (["--forecast-block", "2"] if "--query-tokens" in flags else [])
-
-
-class NarrowHead(train_head.ResBlockHead):
-    """The resblock head (make_head, load_head) with the hidden width HIDDEN and 1 latent block, not 1,280 and 7
-    blocks. The head of 1,280 has 1 million weights: its init, its AdamW step and its save take more CPU time than the
-    training of the backbone. The narrow head runs the same code. load_head reads its sizes from the save."""
-
-    def __init__(self, width, hidden=HIDDEN, blocks=2, *args, **kwargs):
-        super().__init__(width, hidden, blocks, *args, **kwargs)
-
-
-@pytest.fixture
-def narrow(monkeypatch):
-    """In the test, make_head and load_head give a NarrowHead for the resblock head."""
-    monkeypatch.setattr(train_head, "ResBlockHead", NarrowHead)
 
 
 @pytest.fixture(scope="module")
 def trained(tmp_path_factory):
-    """trained(flags, steps): the folder of a training of TINY with ``flags`` and its sizes (sizes), for ``steps``
-    steps. A group of tests makes each run one time, and its tests read the folder."""
+    """trained(flags): the folder of a training of TINY with ``flags``. A group of tests makes each run one time, and
+    its tests read the folder."""
     folders = {}
 
-    def folder(flags, steps=1):
-        key = (tuple(flags), steps)
+    def folder(flags):
+        key = tuple(flags)
         if key not in folders:
             path = tmp_path_factory.mktemp("run")
             with pytest.MonkeyPatch.context() as patch:
                 patch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
                 torch.set_num_threads(1)
-                train.main(TINY + list(flags) + sizes(flags) + ["--steps", str(steps), "--save-dir", str(path)])
+                train.main(TINY + list(flags) + ["--save-dir", str(path)])
             folders[key] = path
         return folders[key]
     return folder
 
 
 @pytest.mark.parametrize("case", [pytest.param(case, marks=pytest.mark.group(GROUPS[case])) for case in CASES])
-def test_train_head_score(case, trained, narrow, monkeypatch):
+def test_train_head_score(case, trained, monkeypatch):
     """The contrastive case reads the run of test_the_parts_of_the_losses_csv_add_up_to_l_joint (the same flags). The
-    window of a case: window_of its flags, 64, 80, 128 or 160 values. The runs give --window, thus a check reads the
-    default window of the flags of the case: 1,024 values, the window of the runs before #534. The head step writes its
-    files in the folder of the run, as in the code before."""
-    folder = trained(CASES[case], 2)
+    head step writes its files in the folder of the run."""
+    folder = trained(CASES[case])
     losses = rows(folder / "t_losses.csv")
     assert len(losses) == 2 and all(math.isfinite(float(r["loss"])) for r in losses)
     for term in (k for k in losses[0] if k.startswith(("l_align", "l_joint"))):   # each horizon has targets
@@ -158,28 +114,24 @@ def test_train_head_score(case, trained, narrow, monkeypatch):
     backbone = M.load_backbone(backbone_path)
     assert isinstance(backbone, M.TimestralBackbone) and backbone.query_tokens == ("--query-tokens" in CASES[case])
     assert backbone.sphere_on == ("--latent-sphere" not in CASES[case])   # the default sphere, as the head reads it
-    patch = 32 if "--patch" in CASES[case] else 16
-    assert backbone.W == patch and backbone.window * backbone.W == window_of(CASES[case])
-    assert train.parse_args(TINY + CASES[case]).window == 1024   # the default window, with no --window
+    assert backbone.W == (32 if "--patch" in CASES[case] else 16) and backbone.window * backbone.W == 1024
     if backbone.query_tokens:   # one term: each query token at the weight 1
         assert list(head_losses[0]) == ["step", "loss", "hf_rows_consumed"]
     head = train_head.load_head(str(folder / "h_final.pth"), backbone.width)
     assert head.patch == backbone.W   # the head gives the values of the patches of its backbone
-    horizon = HORIZON * backbone.W
-    forecaster = score.Forecaster(backbone, head, horizon, "H", torch.device("cpu"))
-    out = forecaster.b4(contexts(window=window_of(CASES[case]), blank=math.nan))
-    assert out.shape == (2, len(TB.QUANTILES), horizon, 1) and np.isfinite(out).all()
+    forecaster = score.Forecaster(backbone, head, HORIZON, "H", torch.device("cpu"))
+    out = forecaster.b4(contexts(blank=math.nan))
+    assert out.shape == (2, len(TB.QUANTILES), HORIZON, 1) and np.isfinite(out).all()
     assert (np.diff(out, axis=1) >= 0).all()   # the quantiles do not cross
 
 
 @PROOFS
-def test_the_score_reads_the_9_paper_levels_of_the_timestral_quantiles(narrow):
+def test_the_score_reads_the_9_paper_levels_of_the_timestral_quantiles():
     head = train_head.make_head("resblock", 32, TB.QUANTILES)
-    backbone = M.build_backbone(arch="timestral", width=32, heads=2, encoder_layers=1, forecaster_layers=1,
-                                window=SMALL // 16, block_size=2).eval()
+    backbone = M.build_backbone(arch="timestral", width=32, heads=2, encoder_layers=1, forecaster_layers=1).eval()
     forecaster = score.Forecaster(backbone, head.eval(), 32, "H", torch.device("cpu"))
     start = pd.Period("2020-01-01 00:00", freq="h")
-    items = [{"target": c[:, 0].numpy(), "start": start} for c in contexts(window=SMALL)]
+    items = [{"target": c[:, 0].numpy(), "start": start} for c in contexts()]
     raw = forecaster.decoded(torch.stack([score.context(item, forecaster.context) for item in items]))
     for item, forecast, quantiles in zip(items, forecaster.forecasts(items), raw):
         for level in L.QUANTILES:   # the levels of GM-CRPS: exact values, no interpolation
@@ -189,8 +141,8 @@ def test_the_score_reads_the_9_paper_levels_of_the_timestral_quantiles(narrow):
 
 # ----------------------------------------------------------------------------- the query tokens
 
-def tiny_backbone(window=QUERY_WINDOW, **flags):
-    """A backbone of a window of `window` values, with forecast blocks of 12.5 % of its patches (2 or 32)."""
+def tiny_backbone(window=1024, **flags):
+    """A backbone of a window of `window` values, with forecast blocks of 12.5 % of its patches (8 or 32)."""
     torch.manual_seed(0)
     config = dict(arch="timestral", width=32, heads=2, encoder_layers=2, forecaster_layers=2, dtype="fp32",
                   query_tokens=True, block_size=window // 128, window=window // 16)
@@ -207,30 +159,31 @@ def latents(model, x):
     return h[:, :, 0], TB.key_validity(pad[:, :, 0])
 
 
-POOLED = ["--arch", "timestral", "--query-tokens", "--window", str(SMALL), "--forecast-block", "2", "--width", "32",
-          "--heads", "2", "--encoder-layers", "1", "--forecaster-layers", "1", "--device", "cpu"]
+POOLED = ["--arch", "timestral", "--query-tokens", "--width", "32", "--heads", "2", "--encoder-layers", "1",
+          "--forecaster-layers", "1", "--device", "cpu"]
 
 
 @pytest.fixture(scope="module")
 def pooled_model():
     """(the model of pooled_objective, the state of the generator after its build). train.build reads no flag of a
-    loss: the losses and the flags of the tests give the same weights and the same state of the generator. Thus one
-    build serves each objective, and each objective starts from this state, as after a build of its own."""
+    loss: the losses and the flags of the tests give the same weights and the same state of the generator. A step of
+    the latent loss changes no weight and no buffer. Thus one build serves each objective, and each objective starts
+    from this state, as after a build of its own."""
     torch.manual_seed(0)
     model, _ = train.build(train.parse_args(POOLED), torch.device("cpu"))
     return model, torch.get_rng_state()
 
 
 def pooled_objective(loss, monkeypatch, pooled_model, *flags, tokens=True):
-    """(total, terms, h, h^T, q, active) of one step of the latent loss with the query tokens, on one row of SMALL
-    values with left padding: the negatives of the other rows and of the other channels are empty. q [T, H]: the query
-    tokens of the forecast blocks of the step. ``tokens`` False: (total, terms) only, with no pass for h, h^T and q."""
+    """(total, terms, h, h^T, q, active) of one step of the latent loss with the query tokens, on one row with left
+    padding: the negatives of the other rows and of the other channels are empty. q [T, H]: the query tokens of the
+    forecast blocks of the step. ``tokens`` False: (total, terms) only, with no pass for h, h^T and q."""
     args = train.parse_args(POOLED + ["--loss", loss, *flags])
     model, state = pooled_model
     torch.set_rng_state(state)
     blocks, sample = [], TB.sample_blocks
     monkeypatch.setattr(TB, "sample_blocks", lambda *a, **k: blocks.append(sample(*a, **k)) or blocks[-1])
-    x, ids = contexts(1, window=SMALL, blank=math.nan), torch.zeros(1, dtype=torch.long)
+    x, ids = contexts(1, blank=math.nan), torch.zeros(1, dtype=torch.long)
     total, terms, _ = train.latent_objective(model.train(), x, ids, ids, None, None, args)
     if not tokens:
         return total, terms
@@ -253,13 +206,13 @@ def test_the_pooled_loss_is_the_mean_over_the_query_tokens(loss, tau, pair, fneg
     # joint loss with the representation pair of patch p - 1 (not with --representation-pair false), the other times
     # of the series of h_{p-1} (the h side), and the next query token (the f side). With --forecast-negatives matched,
     # the f side is the other times of the series of h_p. One row: the negatives of the anchor are all the negatives
-    # of its time. The row has 8 patches, and 37 values of left padding: its first real patch is patch 2.
+    # of its time.
     flags = (("--tau", str(tau)) if tau else ()) + (("--representation-pair", pair) if pair else ())
     flags += ("--forecast-negatives", fneg) if fneg else ()
     total, terms, h, teacher, q, active = pooled_objective(loss, monkeypatch, pooled_model, *flags)
     cos, tau = lambda a, b: F.cosine_similarity(a, b, dim=-1), tau or 0.3
-    tokens = active.nonzero().view(-1).tolist()   # each patch after the first real patch, here 3 to 7
-    assert tokens == list(range(3, 8))
+    tokens = active.nonzero().view(-1).tolist()   # each patch after the first real patch, here 19 to 63
+    assert tokens == list(range(19, 64))
     if loss == "align":
         expected = torch.stack([2 - 2 * cos(q[p], teacher[p]) for p in tokens]).mean()
         assert set(terms) == {"l_rep", "l_align", "sigreg_e", "sigreg_h"}
@@ -272,11 +225,11 @@ def test_the_pooled_loss_is_the_mean_over_the_query_tokens(loss, tau, pair, fneg
     for p in tokens:
         pairs = torch.stack([cos(q[p], teacher[p]), cos(h[p - 1], teacher[p - 1])])
         pos = pairs[:P] / tau
-        negs_h = [cos(h[p - 1], teacher[t]) / tau for t in range(2, 8) if t != p - 1]
+        negs_h = [cos(h[p - 1], teacher[t]) / tau for t in range(18, 64) if t != p - 1]
         if fneg == "matched":
-            negs_f = [cos(q[p], teacher[t]) / tau for t in range(2, 8) if t != p]
+            negs_f = [cos(q[p], teacher[t]) / tau for t in range(18, 64) if t != p]
         else:
-            negs_f = [cos(q[p + 1], q[p]) / tau] if p + 1 < 8 else []
+            negs_f = [cos(q[p + 1], q[p]) / tau] if p + 1 < 64 else []
         negs = torch.stack(negs_f + negs_h)
         log_denom = torch.logsumexp(torch.cat([pos, negs]), 0)
         fractions.append(log_denom - torch.logsumexp(pos, 0))
@@ -292,7 +245,7 @@ def test_the_pooled_loss_is_the_mean_over_the_query_tokens(loss, tau, pair, fneg
     k_f, k_h = torch.tensor(counts, dtype=torch.float32).mean(0)
     assert (float(terms["k_f"]), float(terms["k_h"])) == (float(k_f), float(k_h))
     if fneg == "matched":   # one row with no padding after the first real patch: as many negatives on each side
-        assert terms["k_f"] == terms["k_h"] == 5   # the 6 patches 2 to 7, less the patch of the pair
+        assert terms["k_f"] == terms["k_h"] == 45
     negatives_f, negatives_h = torch.stack(split).mean(0)
     torch.testing.assert_close(terms["negatives_f"], negatives_f, rtol=1e-5, atol=1e-6)
     torch.testing.assert_close(terms["negatives_h"], negatives_h, rtol=1e-5, atol=1e-6)
@@ -307,26 +260,24 @@ def test_the_pooled_loss_is_the_mean_over_the_query_tokens(loss, tau, pair, fneg
 
 
 @PROOFS
-@pytest.mark.parametrize("query_tokens, window", [(False, QUERY_WINDOW), (True, QUERY_WINDOW), (True, 4096)])
+@pytest.mark.parametrize("query_tokens, window", [(False, 1024), (True, 1024), (True, 4096)])
 @torch.no_grad()
 def test_no_forecast_reads_a_later_value(query_tokens, window):
     model = tiny_backbone(window, query_tokens=query_tokens)
     x = contexts(window=window)
     y = x.clone()
-    p = window // 16 * 5 // 8   # patch 10 of 16, or 160 of 256
+    p = window // 16 * 5 // 8   # patch 40 of 64, or 160 of 256
     y[:, p * 16:] += torch.randn(2, window - p * 16, 1)   # new values from patch p on
     h_x, valid = latents(model, x)
     h_y, _ = latents(model, y)
     torch.testing.assert_close(h_y[:, :p], h_x[:, :p])
     if query_tokens:
         # A query token reads only the patches before its block: the tokens of each block that starts at patch p or
-        # before do not change. The tokens of the later blocks read the new values. The seed 5 draws a block across p:
-        # it starts at p or before and ends after p. Its tokens after p must not read patch p. A token that reads the
-        # patches before itself, not before its block, reads it. With blocks of 1 or 2 patches (256 values), the seed 1
-        # of the code before #534 draws no block across p.
-        torch.manual_seed(5)
+        # before do not change. The tokens of the later blocks read the new values. The seed 1 draws a block across
+        # p: it starts at p or before and ends after p. Its tokens after p must not read patch p.
+        torch.manual_seed(1)
         q_x, anchor, active = model.tiled_queries(h_x, ~valid)
-        torch.manual_seed(5)
+        torch.manual_seed(1)
         q_y, _, _ = model.tiled_queries(h_y, ~valid)
         assert bool((anchor[active] <= p).any()) and bool((anchor[active] > p).any())
         assert bool((active & (anchor <= p) & (torch.arange(anchor.shape[1]) > p)).any())   # a block across p
@@ -337,18 +288,18 @@ def test_no_forecast_reads_a_later_value(query_tokens, window):
 
 
 @PROOFS
-@pytest.mark.parametrize("window", [QUERY_WINDOW, 4096])
+@pytest.mark.parametrize("window", [1024, 4096])
 @torch.no_grad()
 def test_a_score_pass_gives_the_query_tokens_of_the_training_for_the_same_block(window):
     model = tiny_backbone(window)
-    T, K = window // 16, window // 128   # 16 patches in blocks of 2, or 256 patches in blocks of 32
+    T, K = window // 16, window // 128   # 64 patches in blocks of 8, or 256 patches in blocks of 32
     h, valid = latents(model, contexts(window=window))
     # The blocks of K patches [0, K), [K, 2K), ..., [T - K, T) in a training pass.
     q = model.queries(h, valid, *TB.shifted_blocks(2, T, K, 0))
     for start in (T - 3 * K, T - K):   # a pass of B4 after the context of the block: K query tokens
         torch.testing.assert_close(model.roll_out(h[:, :start], valid[:, :start], K), q[:, start:start + K],
                                    rtol=1e-5, atol=1e-5)
-    # A pass reads at most the last T - K latents (14 or 224): the distance of 2 tokens stays at most T - 1, as in
+    # A pass reads at most the last T - K latents (56 or 224): the distance of 2 tokens stays at most T - 1, as in
     # training.
     out = model.roll_out(h, valid, 2 * K)
     torch.testing.assert_close(out[:, :K], model.roll_out(h[:, K:], valid[:, K:], K))
@@ -367,7 +318,7 @@ def test_a_frozen_pass_computes_the_outputs_of_the_query_tokens_only(monkeypatch
     reads the outputs of the context. The pass of a head step (queries) and a pass of B4 (forecast_block) agree with
     the outputs of all the tokens to the float32 rounding."""
     model = tiny_backbone()
-    h, valid = latents(model, contexts(window=QUERY_WINDOW))
+    h, valid = latents(model, contexts())
     T, K = h.shape[1], model.block_size
     blocks = TB.sample_blocks(TB.first_real(~valid) + 1, T, K, torch.Generator().manual_seed(0))
     seen, forward = [], TB.TimestralLayer.forward
@@ -389,7 +340,7 @@ def test_a_frozen_pass_computes_the_outputs_of_the_query_tokens_only(monkeypatch
 
 @PROOFS
 @pytest.mark.parametrize("case", ["copies", "query tokens", "no target"])
-def test_the_head_decodes_the_latents_that_the_loss_reads_only(case, narrow):
+def test_the_head_decodes_the_latents_that_the_loss_reads_only(case):
     """copy_loss: the head decodes only the latents with a target value that the loss reads, in their order. The loss
     and the gradient of the head agree with the head on all the latents (the code before) to the float32 rounding.
     The latents of a copy have more patches than its targets."""
@@ -426,16 +377,15 @@ def test_a_forecaster_with_no_layer_gives_the_query_tokens():
     """--forecaster-layers 0: in training, the forecaster gives the T query tokens, as in eval mode, and not the tokens
     of the 2 streams. Then a training step runs."""
     model = tiny_backbone(forecaster_layers=0)
-    h, valid = latents(model, contexts(window=QUERY_WINDOW))
+    h, valid = latents(model, contexts())
     blocks = TB.sample_blocks(TB.first_real(~valid) + 1, h.shape[1], model.block_size, torch.Generator().manual_seed(0))
     q = [model.train(training).queries(h, valid, *blocks) for training in (False, True)]
     assert q[1].shape == h.shape and torch.equal(q[1], q[0])
-    args = train.parse_args(["--arch", "timestral", "--query-tokens", "--window", str(QUERY_WINDOW), "--width", "32",
-                             "--heads", "2", "--encoder-layers", "1", "--forecaster-layers", "0", "--device", "cpu"])
+    args = train.parse_args(["--arch", "timestral", "--query-tokens", "--width", "32", "--heads", "2",
+                             "--encoder-layers", "1", "--forecaster-layers", "0", "--device", "cpu"])
     step_model, _ = train.build(args, torch.device("cpu"))
     ids = torch.zeros(2, dtype=torch.long)
-    total, _, _ = train.latent_objective(step_model.train(), contexts(window=QUERY_WINDOW, blank=math.nan), ids, ids,
-                                         None, None, args)
+    total, _, _ = train.latent_objective(step_model.train(), contexts(blank=math.nan), ids, ids, None, None, args)
     assert math.isfinite(total.item())
 
 
@@ -554,9 +504,8 @@ def test_the_parts_of_the_losses_csv_add_up_to_l_joint(flags, trained):
     # At each step, l_joint = l_floor + gap_forecast + gap_latent + gap_negatives, and negatives_f + negatives_h =
     # l_floor + gap_negatives, to the fp32 rounding. With no representation pair, gap_latent is 0, and cos_latent stays.
     # With --ema-tau 0, the teacher copies the student after each step: the representation pair is the trivial pair,
-    # at cosine 1. The second step reads a teacher that is not the student (with the default --ema-tau): thus each run
-    # has 2 steps. The run of no flag is the run of the contrastive case of test_train_head_score.
-    losses = rows(trained(["--loss", "contrastive", "--query-tokens"] + flags, 2) / "t_losses.csv")
+    # at cosine 1. The run of no flag is the run of the contrastive case of test_train_head_score.
+    losses = rows(trained(["--loss", "contrastive", "--query-tokens"] + flags) / "t_losses.csv")
     assert len(losses) == 2
     for r in losses:
         parts = [float(r[k]) for k in ("l_floor", "gap_forecast", "gap_latent", "gap_negatives")]
@@ -585,17 +534,14 @@ def test_a_window_must_hold_whole_patches_of_32_values(capsys):
 
 @pytest.fixture(scope="module")
 def small_forecasters():
-    """The Forecasters of the decode of Timestral and of the decode before #518 ("ours"), of one backbone with the
-    query tokens and one head. The code before built each forecaster from the seed 0, thus from the same weights. A
-    pass changes no weight: thus the tests of the decode read the same 2 forecasters. The backbone has a window of
-    SMALL values: 8 patches, forecast blocks of 2 patches. The horizon of 2 patches is 1 pass of the query tokens, as 6
-    patches at a window of 64 patches with blocks of 8. The head is the resblock head of 1,280: the decode before #518
-    of its random forecasts has 20 negative values for a context of no negative value."""
+    """The Forecasters (horizon 96) of the decode of Timestral and of the decode before #518 ("ours"), of one backbone
+    with the query tokens and one head. The code before built each forecaster from the seed 0, thus from the same
+    weights. A pass changes no weight: thus the tests of the decode read the same 2 forecasters."""
     torch.manual_seed(0)
     head = train_head.make_head("resblock", 32, TB.QUANTILES).eval()
     backbone = M.build_backbone(arch="timestral", width=32, heads=2, encoder_layers=1, forecaster_layers=1,
-                                query_tokens=True, window=SMALL // 16, block_size=2).eval()
-    return [score.Forecaster(backbone, head, 32, "H", torch.device("cpu"), decode=decode)
+                                query_tokens=True).eval()
+    return [score.Forecaster(backbone, head, 96, "H", torch.device("cpu"), decode=decode)
             for decode in ("timestral", "ours")]
 
 
@@ -603,7 +549,7 @@ def small_forecasters():
 def test_the_decode_of_timestral_gives_minus_the_forecast_of_minus_the_context(small_forecasters):
     """timestral forecaster.py, forecast: the mean of the forecasts of x and of -x. Thus the forecast of -x is minus
     the forecast of x, with the levels the other way. A context with negative values gets no floor at 0."""
-    x = contexts(window=SMALL) - 10.0
+    x = contexts() - 10.0
     new, old = small_forecasters
     assert np.allclose(new.decoded(-x), -new.decoded(x)[:, ::-1], atol=1e-4)
     assert not np.allclose(old.decoded(-x), -old.decoded(x)[:, ::-1], atol=1e-4)
@@ -612,7 +558,7 @@ def test_the_decode_of_timestral_gives_minus_the_forecast_of_minus_the_context(s
 @PROOFS
 def test_the_decode_of_timestral_has_no_negative_forecast_for_a_context_of_no_negative_value(small_forecasters):
     """timestral forecaster.py, nonnegative_context: the floor 0 for a context whose values are all 0 or more."""
-    x = 0.01 + 0.01 * contexts(window=SMALL).abs() / contexts(window=SMALL).abs().max()
+    x = 0.01 + 0.01 * contexts().abs() / contexts().abs().max()
     new, old = small_forecasters
     assert (new.decoded(x) >= 0).all() and (old.decoded(x) < 0).any()
 
@@ -630,14 +576,12 @@ def test_the_cap_keeps_a_forecast_near_the_observed_values_of_its_context():
 
 @PROOFS
 def test_the_decode_of_timestral_reads_the_full_context_in_each_pass(small_forecasters, monkeypatch):
-    """timestral forecaster.py, max_context: a pass reads the full context, 8 patches here. The decode before #518
-    reads the window less the forecast block, 6 patches. The horizon is 1 patch: the pass has 1 query token, less than
-    the block of 2 patches, as before #534 (1 token, blocks of 8). Thus the check also stops a pass that reads the
-    window less its tokens (7 patches)."""
+    """timestral forecaster.py, max_context: a pass reads the full context, 64 patches here. The decode before #518
+    reads the window less the forecast block, 56 patches."""
     seen, block = [], M.TimestralBackbone.forecast_block
     monkeypatch.setattr(M.TimestralBackbone, "forecast_block",
                         lambda self, ctx, *a, **k: seen.append(ctx.shape[1]) or block(self, ctx, *a, **k))
-    for forecaster in small_forecasters:   # the decode of Timestral, then the decode before #518
+    for forecaster in small_forecasters:   # the decode of Timestral, then the decode before #518, at the horizon 16
         score.Forecaster(forecaster.backbone, forecaster.head, 16, "H", torch.device("cpu"),
-                         decode=forecaster.decode).b4(contexts(window=SMALL))
-    assert seen == [8, 6]
+                         decode=forecaster.decode).b4(contexts())
+    assert seen == [64, 56]

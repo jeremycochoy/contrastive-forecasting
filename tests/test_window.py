@@ -4,12 +4,8 @@ The stored numbers of test_numbers.py prove that the default window of 1,024 val
 before the flag. test_timestral.py checks the masks of the query tokens and a pass of the score at 4,096 values. The
 models are small and run on the CPU: a test of a shape or of a code path does not need the full width.
 
-The sizes (#534):
-
-- The resblock head of the head step has the hidden width 64 and 1 latent block, not 1,280 and 7 blocks (NarrowHead).
-  It runs the same code.
-- The tests of the save and of the score read one load of the backbone and of the head (`loaded`).
-- test_the_trend_of_a_composite_row_keeps_its_size reads 200 draws, not 2,000: its docstring gives the reason."""
+The tests have the sizes of the code before #534. The tests of the save and of the score read one load of the backbone
+and of the head (`loaded`): a load changes no file."""
 import csv
 import math
 import sys
@@ -44,15 +40,6 @@ HORIZON = 640   # 40 patches: 2 passes of query tokens (32 + 8)
 # The stream fills a shuffle buffer before its first batch. 64 windows of 4,096 values take less time than 4,096, and
 # a test of the shapes needs no more.
 SHUFFLE = 64
-
-
-class NarrowHead(train_head.ResBlockHead):
-    """The resblock head of make_head with the hidden width 64 and 1 latent block, not 1,280 and 7 blocks. The head of
-    1,280 has 1 million weights: its init, its AdamW step and its save take more CPU time than its step. The narrow
-    head runs the same code. load_head reads its sizes from the save."""
-
-    def __init__(self, width, hidden=64, blocks=2, *args, **kwargs):
-        super().__init__(width, hidden, blocks, *args, **kwargs)
 
 
 # ----------------------------------------------------------------------------- the flags
@@ -103,8 +90,8 @@ def test_the_synthetic_rows_of_4096_values():
     composite, _, _ = data.composite_rows(2, rng, window=W)
     arma = data.forked_arma_rows(4, rng, window=W)
     cross = data.crossfade_rows(torch.cat([composite, arma]), 2, rng)
-    # 6 composite rows of the seed 0 have each part of a composite row: an ARMA part with and without its cumulative sum,
-    # a free wave, and no seasonality wave.
+    # 6 composite rows of the seed 0 have each part of a composite row: an ARMA part with and without its cumulative
+    # sum, a free wave, and no seasonality wave.
     parts, _, _ = data.composite_rows(6, np.random.default_rng(0), window=W)
     for rows, n in ((composite, 2), (arma, 4), (cross, 2), (parts, 6)):
         assert rows.shape == (n, W, 1) and bool(torch.isfinite(rows).all())
@@ -115,13 +102,9 @@ def test_the_synthetic_rows_of_4096_values():
 
 
 def test_the_trend_of_a_composite_row_keeps_its_size():
-    """The slopes have the standard deviation 0.003 * 1,024 / window (timestral-reproduction, composite_slope_std): the
-    trend at the end of 4,096 values has the size of the trend at the end of 1,024 values, not 4 times this size.
-
-    200 draws, not 2,000: the 2 windows read the same seeds. A seed gives the same trend at the 2 windows, up to the
-    integer breaks: thus the ratio of the 2 standard deviations is 1.0001 with 100, 200 or 2,000 draws. A slope rule of
-    window ** -0.9 or 1 / sqrt(window) gives the ratio 1.149 or 2.000, also with 200 or 2,000 draws."""
-    end = lambda window: np.std([data.piecewise_trend(np.random.default_rng(i), window)[-1] for i in range(200)])
+    # The slopes have the standard deviation 0.003 * 1,024 / window (timestral-reproduction, composite_slope_std): the
+    # trend at the end of 4,096 values has the size of the trend at the end of 1,024 values, not 4 times this size.
+    end = lambda window: np.std([data.piecewise_trend(np.random.default_rng(i), window)[-1] for i in range(2000)])
     assert end(W) == pytest.approx(end(1024), rel=0.1)
 
 
@@ -140,7 +123,6 @@ def trained(tmp_path_factory):
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
         mp.setattr(train_head, "normalise", lambda b, x: HEAD_ROWS.append(tuple(x.shape)) or normalise(b, x))
-        mp.setattr(train_head, "ResBlockHead", NarrowHead)
         train.main(TINY + ["--save-dir", str(path)])
         train_head.main(["--backbone", str(path / "t_final.pth"), "--save-dir", str(path)] + HEAD)
     return path
@@ -195,13 +177,11 @@ def test_the_score_can_cut_the_context_to_the_last_1024_values(loaded):
     target = contexts(1, 5000)[0, :, 0].numpy()
     changed = target.copy()
     changed[:5000 - 1024] += 1.0   # a change before the last 1,024 values
-    # The medians of the 2 series, in one pass of each forecaster.
-    items = [{"target": values, "start": start} for values in (target, changed)]
-    medians = lambda b4: [forecast.quantile(0.5) for forecast in b4.forecasts(items)]
+    median = lambda b4, values: next(b4.forecasts([{"target": values, "start": start}])).quantile(0.5)
     full, cut = forecaster(loaded), forecaster(loaded, 1024)
     assert cut.context == 1024
-    assert np.array_equal(*medians(cut))
-    assert not np.allclose(*medians(full))
+    assert np.array_equal(median(cut, target), median(cut, changed))
+    assert not np.allclose(median(full, target), median(full, changed))
 
 
 @pytest.mark.parametrize("context, error", [("8192", "1 to 256 patches"), ("1000", "a multiple of 16")])
