@@ -23,7 +23,7 @@ NAN = float("nan")
 def timestral_backbone(layers=3):
     """A small Timestral backbone with the rules of Timestral for the missing values, as the runs of #513."""
     torch.manual_seed(0)
-    return M.TimestralBackbone(width=32, heads=2, encoder_layers=layers, forecaster_layers=1, query_tokens=True,
+    return M.TimestralBackbone(width=8, heads=2, encoder_layers=layers, forecaster_layers=1, query_tokens=True,
                                block_size=4, window=8, dtype="fp32", missing="timestral").eval()
 
 
@@ -40,7 +40,7 @@ def windows(n=3, T=128, seed=0):
 def test_the_states_have_one_row_for_each_encoder_layer_then_h():
     backbone = timestral_backbone()
     out = latents.layer_states(backbone, windows(), "H")
-    assert out.shape == (3, 4, 32) and out.dtype == torch.float32
+    assert out.shape == (3, 4, 8) and out.dtype == torch.float32
     assert bool(torch.isfinite(out).all())
     # h is the RMSNorm of the state after the last layer, token by token.
     torch.testing.assert_close(backbone.transformer.encoder_norm(out[:, 2]), out[:, 3])
@@ -76,10 +76,10 @@ def test_the_states_of_a_window_do_not_depend_on_the_other_windows():
 def test_the_states_of_our_backbone_end_with_h():
     """Our backbone has no norm after its encoder: h is the state after its last layer."""
     torch.manual_seed(0)
-    backbone = M.Backbone(width=32, heads=2, encoder_layers=2, forecaster_layers=1, dtype="fp32").eval()
+    backbone = M.Backbone(width=8, heads=2, encoder_layers=2, forecaster_layers=1, dtype="fp32").eval()
     x = 10.0 + torch.cumsum(torch.randn(2, 128, 1, generator=torch.Generator().manual_seed(1)), dim=1)
     out = latents.layer_states(backbone, x, "H")
-    assert out.shape == (2, 3, 32)
+    assert out.shape == (2, 3, 8)
     torch.testing.assert_close(out[:, 1], out[:, 2])
 
 

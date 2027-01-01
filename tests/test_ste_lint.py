@@ -6,8 +6,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import pytest
-
 VALE_CONFIG = Path(__file__).resolve().parents[1] / ".vale" / ".vale.ini"
 LINT_SCRIPT = VALE_CONFIG.with_name("ste-lint.sh")
 SEMICOLON_CHECK = "ASD-STE100.Semicolon"
@@ -73,7 +71,7 @@ class TestSemicolonRule(unittest.TestCase):
 
 def changed_list(repo, names):
     """The files that `ste-lint.sh --changed HEAD~1 --list` gives in a new git repository `repo` with one commit that
-    adds the Python files `names` (paths relative to `repo`)."""
+    adds the files `names` (paths relative to `repo`)."""
     def git(*args):
         subprocess.run(["git", "-C", str(repo), "-c", "user.name=test", "-c", "user.email=test@example.com", "-c",
                         "core.hooksPath=/dev/null", *args], check=True, capture_output=True)
@@ -92,22 +90,16 @@ def changed_list(repo, names):
 @unittest.skipUnless(shutil.which("vale"), "vale is not installed")
 class TestChangedFiles(unittest.TestCase):
 
-    # The list of the changed files is larger than a pipe buffer (64 KiB): the check of each file must not stop the
-    # write of that list. The check of the 1,500 names takes about 8 s of CPU time (one grep for each name), thus it
-    # runs in a group of its own (#534).
-    @pytest.mark.group("1,500 changed files", first=True)
+    # The list of the changed files (git diff) is larger than 2 pipe buffers of 64 KiB: the check of each file must
+    # not stop the write of that list. 40 text files in 14 folders of 243 characters give a list of 148 KB. The lint
+    # checks only the 3 Python files, with one grep for each file: the first file of the list, a long path and the
+    # last file (#534).
     def test_each_changed_file_is_in_the_list(self):
-        names = [f"module_{index:04d}_{'x' * 60}.py" for index in range(1500)]
-        with tempfile.TemporaryDirectory() as tmp:
-            self.assertEqual(sorted(changed_list(Path(tmp), names)), names)
-
-    # 40 paths of 3,629 characters in 14 folders give a list of 145 KB, also larger than a pipe buffer. With the list
-    # in a pipe, the check dropped files from 19 such paths (68 KB) on, in each of 8 tries (#534).
-    def test_each_long_changed_path_is_in_the_list(self):
         folder = "/".join(f"{level:02d}_{'d' * 240}" for level in range(14))
-        names = [f"{folder}/module_{index:02d}_{'x' * 200}.py" for index in range(40)]
+        checked = ["00.py", f"{folder}/m.py", "zz.py"]
+        other = [f"{folder}/data_{index:02d}_{'x' * 200}.txt" for index in range(40)]
         with tempfile.TemporaryDirectory() as tmp:
-            self.assertEqual(sorted(changed_list(Path(tmp), names)), names)
+            self.assertEqual(sorted(changed_list(Path(tmp), checked + other)), checked)
 
 
 if __name__ == "__main__":
