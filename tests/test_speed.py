@@ -50,11 +50,15 @@ class Stop(Exception):
 @GPU
 @pytest.mark.group("default-model", large=True, first=True)   # first: no free blocks of other tests in the cache
 def test_speed(tmp_path, capsys):
-    train.main(["--steps", "10", "--batch-size", "8", "--log-every", "5", "--save-every", "1000",
+    """The best rate of the steps 6 to 10 (step 1 holds the start of CUDA), one rate for each step. The work of other
+    processes (the other workers of the suite, the jobs of the host) can only make a step slower, and slow code makes
+    each step slower. Thus the best step checks the speed of the code, and not the load of the host."""
+    train.main(["--steps", "10", "--batch-size", "8", "--log-every", "1", "--save-every", "1000",
                 "--save-at", "", "--save-dir", str(tmp_path), "--run-name", "t"] + CORPUS)
-    # The last rate is that of the steps 6 to 10: step 1 holds the start of CUDA.
-    rate = float(re.findall(r"([\d.]+) steps/s", capsys.readouterr().out)[-1])
-    assert rate >= MIN_STEPS_PER_S
+    rates = {int(step): float(rate) for step, rate in
+             re.findall(r"\[\s*(\d+)\] loss=\S+\s+lr=\S+\s+([\d.]+) steps/s", capsys.readouterr().out)}
+    assert sorted(rates) == list(range(1, 11))
+    assert max(rates[step] for step in range(6, 11)) >= MIN_STEPS_PER_S, rates
 
 
 SMALL = ["--arch", "timestral", "--query-tokens", "--width", "64", "--heads", "2", "--encoder-layers", "1",
