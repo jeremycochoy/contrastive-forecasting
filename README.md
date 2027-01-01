@@ -762,10 +762,12 @@ it, the multivariate mode scores it with the univariate code. `context.txt` hold
 python3 -m pytest tests
 ```
 
-The command runs all the tests, the GPU tests included. On elisa, with warm caches of Triton and torch.compile, it
-takes T_WARM s (median of 10 runs, nice 0, a load of L_WARM, a shared RTX 4090 at U_WARM % use by other jobs). The
-first run on a machine compiles the kernels of Triton and the layers of torch.compile: it takes T_COLD s. The GPU
-worker sets this time: its compiled steps and its waits for the busy GPU. The CPU tests end after about T_CPU s.
+The command runs all the tests, the GPU tests included. On elisa, with warm caches of Triton and torch.compile, it takes
+58.6 s (median of 10 runs on 2027-01-01, from 51.5 to 74.0 s, nice 0, a load of 133 to 225 on 32 cores, the RTX 4090 at
+100 % use by other jobs). Before #534 it took 4,561 s at nice 19 (the new suite: 244 s at nice 19). The first run on a
+machine compiles the kernels of Triton and the layers of torch.compile: at nice 19, with empty caches, the GPU worker
+ran 6 of its 196 tests in 15 minutes, while all the CPU tests ended. The GPU worker sets the time: its compiled steps
+and its waits for the busy GPU. The CPU tests end about 18 s after the start.
 
 `tests/conftest.py` runs the tests in parallel (#534):
 
@@ -774,10 +776,11 @@ worker sets this time: its compiled steps and its waits for the busy GPU. The CP
   the test files that it runs, with their own imports.
 - A worker asks for the next file. A file can split into groups (`@pytest.mark.group`): the groups of one file run in
   parallel workers. The files that take the most time start first.
-- The GPU tests (`@pytest.mark.gpu`) run in 1 GPU worker, on the GPU with the most free memory. This worker takes
-  about GPU_MIB MiB of GPU memory at its peak: book it, or check the room of the GPU, before a run on a shared GPU.
-  The other workers see no GPU. With no GPU, the GPU tests skip. `CF_TEST_GPU_WORKERS=2` runs 2 GPU workers, and
-  `CF_TEST_GPU_MIB=600,250` limits the memory of the allocator of torch in each one (a test above its limit fails).
+- The GPU tests (`@pytest.mark.gpu`) run in 1 GPU worker, on the GPU with the most free memory. The allocator of torch
+  in this worker has a limit of 800 MiB (`CF_TEST_GPU_MIB`, empty for no limit). A test above its limit fails. CUDA
+  takes about 450 MiB more: the worker takes up to 1,250 MiB of GPU memory. Check the room of the GPU, or book it,
+  before a run on a shared GPU. The other workers see no GPU. With no GPU, the GPU tests skip.
+  `CF_TEST_GPU_WORKERS=2 CF_TEST_GPU_MIB=600,250` runs 2 GPU workers with a limit for each one.
 - The CPU workers collect no garbage (`gc.disable`): the tests make many objects, and each worker ends after its last
   test. The GPU worker collects garbage: a cycle of objects can hold GPU memory.
 - torch.compile compiles in the process of its test (`TORCHINDUCTOR_COMPILE_THREADS=1`), with no pool of compile

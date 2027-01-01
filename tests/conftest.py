@@ -70,12 +70,13 @@ import train  # noqa: E402,F401  (the code that most test files read: data, mode
 
 WORKERS = int(os.environ.get("CF_TEST_WORKERS", str(min(8, os.cpu_count() or 1))))
 NO_GPU = False   # True in a CPU worker: it sees no GPU and never starts CUDA
-# A GPU worker takes up to 1,200 MiB of GPU memory: 480 MiB for CUDA, and the rest for the tests and the cache of the
-# allocator of torch. The free memory of a GPU that other jobs book is not its room, thus 1 GPU worker by default.
+# The free memory of a GPU that other jobs book is not its room, thus 1 GPU worker by default.
 GPU_WORKERS = int(os.environ.get("CF_TEST_GPU_WORKERS", "1"))
 # CF_TEST_GPU_MIB: the limit of the memory of the allocator of torch for each GPU worker, in MiB ("600,250": 600 MiB for
-# the first GPU worker, 250 for the second). The memory of CUDA itself comes on top. A test above its limit fails.
-GPU_MIB = [int(m) for m in os.environ.get("CF_TEST_GPU_MIB", "").split(",") if m]
+# the first GPU worker, 250 for the second. Empty: no limit). The memory of CUDA itself (450 to 480 MiB) comes on top.
+# A test above its limit fails. The default 800 keeps the GPU worker below 1,300 MiB on a shared GPU: the largest test
+# (test_speed, 8 rows of the default model) allocates 648 MiB at its peak.
+GPU_MIB = [int(m) for m in os.environ.get("CF_TEST_GPU_MIB", "800").split(",") if m]
 # The files with GPU tests: a GPU worker collects them, runs their GPU tests, and gives their other tests to the next
 # workers that ask. Then the files that take the most time. The workers take these files first.
 GPU_FILES = ("test_speed.py", "test_kernels.py", "test_timestral_blocks.py")

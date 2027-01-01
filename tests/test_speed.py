@@ -48,7 +48,7 @@ class Stop(Exception):
 
 
 @GPU
-@pytest.mark.group("default-model", large=True)
+@pytest.mark.group("default-model", large=True, first=True)   # first: no free blocks of other tests in the cache
 def test_speed(tmp_path, capsys):
     train.main(["--steps", "10", "--batch-size", "8", "--log-every", "5", "--save-every", "1000",
                 "--save-at", "", "--save-dir", str(tmp_path), "--run-name", "t"] + CORPUS)
