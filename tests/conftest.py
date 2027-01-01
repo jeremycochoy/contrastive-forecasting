@@ -61,6 +61,7 @@ import multiprocessing.connection  # noqa: E402
 import shutil  # noqa: E402
 import signal  # noqa: E402
 import tempfile  # noqa: E402
+import time  # noqa: E402
 import traceback  # noqa: E402
 import warnings  # noqa: E402
 from pathlib import Path  # noqa: E402
@@ -98,6 +99,7 @@ GPU_MIB = [int(m) for m in os.environ.get("CF_TEST_GPU_MIB", "800,250").split(",
 GPU_FILES = ("test_speed.py", "test_kernels.py", "test_timestral_blocks.py")
 FIRST = GPU_FILES + ("test_mup.py", "test_numbers.py", "test_timestral.py", "test_init_from.py",
                      "test_latent_metrics.py", "test_schedule.py", "test_covariates.py", "test_runner.py")
+STOP_SECONDS = 5   # at the stop of the workers: the time of a worker after SIGTERM, then it gets SIGKILL
 
 
 @pytest.hookimpl(tryfirst=True)
@@ -184,7 +186,7 @@ class Sender:
 
     @pytest.hookimpl(trylast=True)
     def pytest_collectreport(self, report):
-        if report.failed:
+        if not report.passed:   # an error, or a skip of a module (pytest.skip(allow_module_level=True), importorskip)
             self.send("collectreport", report)
 
     @pytest.hookimpl(trylast=True)
@@ -248,6 +250,9 @@ class Worker:
                 return groups[mine]
 
     def run(self):
+        """Run the groups that the main process gives. At the limit of -x or --maxfail of its own session, the worker
+        stops, as pytest: no new test starts. The main process counts the failures of all the workers, and stops them
+        at the limit (SIGTERM). A limit that 2 workers reach together can let a test start in each before SIGTERM."""
         items = self.next_items()
         while items:
             gpu_group = group_key(items[0])[0]
@@ -259,6 +264,8 @@ class Worker:
                 nextitem = items[k + 1] if upcoming is None else (upcoming[0] if upcoming else None)
                 self.conn.send(("start", (item.nodeid, item.location)))
                 item.ihook.pytest_runtest_protocol(item=item, nextitem=nextitem)
+                if self.session.shouldfail or self.session.shouldstop:
+                    return
             if gpu_group and torch.cuda.is_initialized():   # the cache of the allocator goes back to the GPU
                 torch.cuda.empty_cache()
             items = upcoming
@@ -310,7 +317,8 @@ class Workers:
     def start(self, index):
         gpu = index < GPU_WORKERS
         pid, conn = fork_worker(self.session, gpu, index)
-        self.pool[conn] = {"pid": pid, "gpu": gpu, "first_gpu": index == 0, "test": None, "collects": False}
+        # test: the test that runs. collects: the file that the worker collects, from its task to its groups.
+        self.pool[conn] = {"pid": pid, "gpu": gpu, "first_gpu": index == 0, "test": None, "collects": None}
 
     @staticmethod
     def may_take(state, task):
@@ -331,7 +339,7 @@ class Workers:
         for the first GPU worker. A file that no live worker can take keeps no worker: the queue check then fails the
         suite."""
         live = list(self.pool.values())
-        return any(state["collects"] for state in live) or any(
+        return any(state["collects"] is not None for state in live) or any(
             task[1] is None and self.may_take(state, task) for task in self.queue for state in live)
 
     def give_tasks(self):
@@ -351,7 +359,7 @@ class Workers:
                 if task is not None:
                     self.queue.insert(k, task)
                 continue
-            state["collects"] = task is not None and task[1] is None
+            state["collects"] = task[0] if task is not None and task[1] is None else None
 
     def fail(self, nodeid, location, message):
         """Report a failed test that no worker reported."""
@@ -360,24 +368,34 @@ class Workers:
         hook.pytest_runtest_logreport(report=TestReport(nodeid, location, {}, "failed", message, "call"))
         hook.pytest_runtest_logfinish(nodeid=nodeid, location=location)
 
+    def name(self, unit):
+        """The arguments of a file, relative to the folder of the command."""
+        folder = self.config.invocation_params.dir
+        return " ".join(os.path.relpath(arg, folder) if os.path.isabs(arg) else arg for arg in unit)
+
     def stopped(self, conn):
-        """The worker of conn stopped. A stop with an error fails the suite: the main process reports it as a failed
-        test, at the test that ran."""
+        """The worker of conn stopped. A stop with an error, and a stop in a test or in the collection of a file (also
+        with the code 0), fail the suite: the main process reports a failed test, at the test or at the file."""
         state = self.pool.pop(conn)
         if conn in self.waiting:
             self.waiting.remove(conn)
         _, status = os.waitpid(state["pid"], 0)
         code = os.waitstatus_to_exitcode(status)   # minus the signal number for a signal
-        if code != 0:
-            nodeid, location = state["test"] or (f"worker {state['pid']}", ("", None, ""))
-            self.fail(nodeid, location, f"the worker {state['pid']} stopped (exit code {code}) in this test")
-            self.ended += state["test"] is not None
+        stop = f"the worker {state['pid']} stopped (exit code {code})"
+        if state["test"] is not None:
+            self.fail(*state["test"], stop + " in this test")
+            self.ended += 1
+        elif state["collects"] is not None:
+            file = self.name(state["collects"])
+            self.fail(file, (file, None, file), f"{stop} in the collection of {file}")
+        elif code != 0:
+            self.fail(f"worker {state['pid']}", ("", None, ""), stop)
 
     def receive(self, conn):
         state, hook = self.pool[conn], self.config.hook
         try:
             kind, value = conn.recv()
-        except EOFError:
+        except (EOFError, ConnectionResetError):   # ECONNRESET: the worker exited with a message that it did not read
             return self.stopped(conn)
         if kind == "next":
             self.waiting.append(conn)
@@ -385,7 +403,7 @@ class Workers:
             self.lost.append(value)
         elif kind == "groups":
             unit, keys, count = value
-            state["collects"] = False
+            state["collects"] = None
             self.queue[:0] = [(unit, key, key[0], key[2]) for key in keys]
             self.session.testscollected += count
         elif kind == "start":
@@ -399,8 +417,9 @@ class Workers:
                 self.ended += 1
                 hook.pytest_runtest_logfinish(nodeid=report.nodeid, location=report.location)
         elif kind == "collectreport":
-            hook.pytest_collectreport(report=hook.pytest_report_from_serializable(config=self.config, data=value))
-            if not self.config.option.continue_on_collection_errors:   # as pytest: a collection error stops the run
+            report = hook.pytest_report_from_serializable(config=self.config, data=value)
+            hook.pytest_collectreport(report=report)
+            if report.failed and not self.config.option.continue_on_collection_errors:   # as pytest: an error stops
                 self.session.shouldstop = "1 error during collection"
         elif kind == "warning":
             message, filename, lineno, nodeid, location = value
@@ -414,13 +433,22 @@ class Workers:
 
     def stop(self):
         """Stop the workers at once. Each worker gets SIGTERM, and its pipe closes: a worker that catches SIGTERM (a
-        test of the runner) then stops at its next send or receive. Then the main process waits for the end of each
-        worker."""
+        test of the runner) then stops at its next send or receive. A worker that still runs after STOP_SECONDS gets
+        SIGKILL. The main process waits for the end of each worker."""
+        left = []
         for conn, state in self.pool.items():
             os.kill(state["pid"], signal.SIGTERM)
             conn.close()
-        for state in self.pool.values():
-            os.waitpid(state["pid"], 0)
+            left.append(state["pid"])
+        end = time.monotonic() + STOP_SECONDS
+        while True:
+            left = [pid for pid in left if os.waitpid(pid, os.WNOHANG)[0] == 0]
+            if not left or time.monotonic() > end:
+                break
+            time.sleep(0.01)
+        for pid in left:
+            os.kill(pid, signal.SIGKILL)
+            os.waitpid(pid, 0)
         self.pool.clear()
 
     def run(self):
@@ -441,9 +469,7 @@ class Workers:
             return
         left = [(unit, key) for unit, key, *_ in self.queue] + self.lost
         if left:
-            folder = self.config.invocation_params.dir
-            name = lambda unit: " ".join(os.path.relpath(arg, folder) if os.path.isabs(arg) else arg for arg in unit)
-            names = [name(unit) + ("" if key is None else f" (the group {key[1]})") for unit, key in left]
+            names = [self.name(unit) + ("" if key is None else f" (the group {key[1]})") for unit, key in left]
             self.fail("tests/conftest.py::the_queue", (str(Path(__file__).name), None, "the queue"),
                       f"{len(left)} file or group of tests did not run: " + ", ".join(names))
         missing = self.session.testscollected - self.ended

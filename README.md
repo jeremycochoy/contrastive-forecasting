@@ -800,11 +800,12 @@ elisa. The GPU workers end last, thus they set the time.
   that imports torch): on elisa the compiler finds AVX2 with and without the check.
 - Before each test, a fixture sets 1 thread, the seed 0 and the default TF32 flags: a test does not read the state of
   the tests before it in its worker.
-- A test that fails in a worker, a worker that stops, a collected test with no result, and a file or a group that no
-  worker runs each fail the suite. At the limit of `-x` or `--maxfail`, the main process stops all the workers at once
-  (SIGTERM). A collection error stops the run, as in pytest, unless you give `--continue-on-collection-errors`. A wrong
-  count of workers stops the run with a usage error: `CF_TEST_WORKERS` must be 1 or more, and `CF_TEST_GPU_WORKERS` from
-  1 to `CF_TEST_WORKERS` (`tests/test_runner.py`).
+- A test that fails in a worker, a worker that stops (with an error, or in a test or in the collection of a file), a
+  collected test with no result, and a file or a group that no worker runs each fail the suite. At the limit of `-x` or
+  `--maxfail`, the main process stops all the workers at once (SIGTERM, then SIGKILL after 5 s), and a worker stops at
+  the limit of its own failures. A collection error stops the run, as in pytest, unless you give
+  `--continue-on-collection-errors`. A wrong count of workers stops the run with a usage error: `CF_TEST_WORKERS` must
+  be 1 or more, and `CF_TEST_GPU_WORKERS` from 1 to `CF_TEST_WORKERS` (`tests/test_runner.py`).
 - `CF_TEST_WORKERS=1` runs all the tests in the main process, in the order of pytest, with the collection of garbage and
   with no limit of GPU memory: use it with a debugger.
 

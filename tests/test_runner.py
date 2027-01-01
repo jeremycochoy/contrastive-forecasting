@@ -1,8 +1,8 @@
 """The runner of tests/conftest.py (#534) on a small suite of its own, in one process with pytester: each worker
-reports the result of each test, a failed test and a worker that stops fail the suite, and a test reads 1 thread and
-no GPU. A wrong count of workers stops the session, and so does a file or a group of tests that no worker runs. The
-limit of -x and --maxfail and a collection error stop the workers at once. A worker with no task waits while a task
-can come for it."""
+reports the result of each test and each skip of a module, a failed test and a worker that stops fail the suite, and a
+test reads 1 thread and no GPU. A wrong count of workers stops the session, and so does a file or a group of tests that
+no worker runs. The limit of -x and --maxfail and a collection error stop the workers at once (SIGKILL after 5 s), and
+a worker stops at its own limit. A worker with no task waits while a task can come for it."""
 import os
 import shutil
 import site
@@ -399,5 +399,118 @@ def test_a_worker_that_exits_while_it_waits_gives_its_task_back(pytester, monkey
             pass
         """})
     result.assert_outcomes(passed=4, failed=2)
-    result.stdout.fnmatch_lines(["*stopped (exit code 1) in this test*", "*1 of the 5 collected tests gave no result*"])
+    result.stdout.fnmatch_lines(["*stopped (exit code 1)", "*1 of the 5 collected tests gave no result*"])
+    assert result.ret == 1
+
+
+@pytest.mark.group("exit-0")
+@pytest.mark.parametrize("where, failed, line", [
+    ("collection", 1, "*stopped (exit code 0) in the collection of tests/test_a.py*"),
+    ("test", 2, "*stopped (exit code 0) in this test*")], ids=["collection", "test"])
+def test_a_worker_that_exits_with_the_code_0_in_its_work_fails_the_suite(where, failed, line, pytester, monkeypatch):
+    """The worker of test_a.py exits with the code 0 while it collects the file, or in its first test (then test_last
+    gives no result). It asks for no task before: the other worker runs test_b.py. The main process reports the file or
+    the test as failed."""
+    monkeypatch.setenv("CF_TEST_WORKERS", "2")
+    exits = "os._exit(0)" if where == "collection" else "def test_exits():\n    os._exit(0)\n\ndef test_last():\n    pass"
+    result = run(pytester, monkeypatch, {"test_a.py": f"import os\n\n{exits}\n",
+                                         "test_b.py": "def test_b():\n    pass\n"})
+    result.assert_outcomes(passed=1, failed=failed)
+    result.stdout.fnmatch_lines([line])
+    assert result.ret == 1
+
+
+@pytest.mark.group("skips")
+def test_the_skips_of_a_module_count_in_the_summary(pytester, monkeypatch):
+    """pytest.skip(allow_module_level=True) and pytest.importorskip skip a file in its collection, as in pytest."""
+    monkeypatch.setenv("CF_TEST_WORKERS", "2")
+    result = run(pytester, monkeypatch, {
+        "test_a.py": "import pytest\n\npytest.skip('no GPU', allow_module_level=True)\n",
+        "test_b.py": "import pytest\n\npytest.importorskip('a_module_that_is_not_installed')\n",
+        "test_c.py": "def test_c():\n    pass\n"})
+    result.assert_outcomes(passed=1, skipped=2)
+    assert result.ret == 0
+
+
+@pytest.mark.group("sigkill")
+def test_a_worker_that_ignores_sigterm_gets_sigkill_after_5_s(pytester, monkeypatch):
+    """At the limit of -x, test_b_waits ignores SIGTERM and makes no call on its pipe: SIGTERM and the end of the pipe
+    do not stop it. The main process sends SIGKILL after 5 s. Without SIGKILL, the worker writes the flag no-sigkill
+    after 60 s and exits."""
+    monkeypatch.setenv("CF_TEST_WORKERS", "2")
+    result = run(pytester, monkeypatch, {"test_a.py": WAIT + """
+        def test_fails():
+            wait_for("b-waits")
+            assert False
+        """, "test_b.py": WAIT + """
+        import signal
+
+        def test_b_waits():
+            signal.signal(signal.SIGTERM, signal.SIG_IGN)
+            threading.Timer(60, lambda: ((FLAGS / "no-sigkill").touch(), os._exit(9))).start()
+            (FLAGS / "b-waits").touch()
+            threading.Event().wait()
+        """}, "-x")
+    result.assert_outcomes(failed=1)
+    assert result.ret == pytest.ExitCode.TESTS_FAILED
+    assert not (pytester.path / "tests" / "no-sigkill").exists()
+
+
+@pytest.mark.group("own-limit")
+@pytest.mark.parametrize("option, failures", [("-x", 1), ("--maxfail=2", 2)])
+def test_a_worker_starts_no_test_after_the_limit_of_its_own_failures(option, failures, pytester, monkeypatch):
+    """The worker of test_a.py ignores SIGTERM, and writes a flag when it asks for a task or starts a test after the
+    limit of its own session. It must stop at its limit, whatever the time of the stop of the main process."""
+    monkeypatch.setenv("CF_TEST_WORKERS", "2")
+    result = run(pytester, monkeypatch, {"test_a.py": WAIT + """
+        import signal
+
+        def test_fails(request):
+            signal.signal(signal.SIGTERM, signal.SIG_IGN)
+            conn = request.config.pluginmanager.get_plugin("cf-sender").conn
+
+            def send(message):
+                if message[0] in ("next", "start") and request.session.shouldfail:
+                    (FLAGS / "after-the-limit").write_text(str(message))
+                type(conn).send(conn, message)
+            conn.send = send
+            assert False
+
+        def test_fails_again():
+            assert False
+
+        def test_next():
+            pass
+
+        def test_last():
+            pass
+        """}, option)
+    result.assert_outcomes(failed=failures)
+    assert result.ret == pytest.ExitCode.TESTS_FAILED
+    assert not (pytester.path / "tests" / "after-the-limit").exists()
+
+
+@pytest.mark.group("reset")
+def test_a_worker_that_exits_with_an_unread_answer_fails_the_suite(pytester, monkeypatch):
+    """The worker of test_a.py asks for its next task before test_last, then exits before it reads the answer. The main
+    process then reads ECONNRESET on the pipe (Linux), and reports the worker as failed."""
+    monkeypatch.setenv("CF_TEST_WORKERS", "2")
+    result = run(pytester, monkeypatch, {"test_a.py": """
+        import os
+
+        def test_first(request):
+            conn = request.config.pluginmanager.get_plugin("cf-sender").conn
+
+            def send(message):
+                type(conn).send(conn, message)
+                if message[0] == "next":
+                    conn.poll(120)   # the answer is in the pipe
+                    os._exit(3)
+            conn.send = send
+
+        def test_last():
+            pass
+        """})
+    result.assert_outcomes(passed=1, failed=2)
+    result.stdout.fnmatch_lines(["*stopped (exit code 3)*", "*1 of the 2 collected tests gave no result*"])
     assert result.ret == 1
