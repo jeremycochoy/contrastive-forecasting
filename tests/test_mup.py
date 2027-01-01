@@ -3,26 +3,22 @@ Programs V, Adam) and the depth rule of Depth-muP (Tensor Programs VI). --comple
 of --mup-base-width, --mup-base-layers, --mup-init-input and --mup-init-output, with the defaults train.MUP. Our
 backbone keeps the muP of the paper runs (M.PAPER_RULE): the width rules and the residual scale base / layers.
 
-The tests run the FLAGS of run [E] at smaller sizes (#534), with the same rules. [E] has the width 256, 6 + 6 layers
-and 8 heads of 32. Here, the FLAGS of [E] have the width 32, 2 + 2 layers and 4 heads of 8. This model is the base of
-muP, with the init 1 at the base. At the shapes of the base, muP changes nothing, thus the FLAGS with muP give the
-losses and the weights of the FLAGS with no muP bit for bit. [F] is [E] at 2 times its width: here the width 64, with 4
-heads of 16. At this width, muP sets the init, the attention scale, the rate and the weight decay of each weight from
-the base width 32, as the code before the rules. [L9-Fixed] has 9 + 9 layers with the base 6. Here, [L9] has 5 + 5
-layers with the base 2: Depth-muP multiplies each residual branch and the rate of each weight matrix of a branch by
-sqrt(2 / 5).
+The base of run [E] (width 256, 6 + 6 layers, 8 heads of 32) with the init 1 at the base: at the shapes of [E], muP
+changes nothing, thus the FLAGS of [E] with muP give the losses and the weights of [E] bit for bit. At width 512 (8
+heads of 64, [F]), muP sets the init, the attention scale, the rate and the weight decay of each weight from the base
+width 256, as the code before the rules. At 9 + 9 layers ([L9-Fixed]), Depth-muP multiplies each residual branch and
+the rate of each weight matrix of a branch by sqrt(6 / 9). The tests run the FLAGS of [E] on the CPU, with a window of
+256 values (16 patches) and the corpus of tests/data.
 
-The rules read only the shapes of the model and of the base, and the ratios of the widths and of the depths. Thus each
-check of the full sizes is also a check at these sizes. Each constant of a check comes again from the sizes of the
-tests, and the docstring of the test tells how. The factors keep the properties of the factors of the full sizes:
-- the fan-in factor of w3 is not an integer (W3),
-- the attention scale sqrt(8) / 16, sqrt(2 / 5) and 2 / 5 have a float32 value that is another number,
-- in each stack of 5 layers, 1 layer has the variate attention of --covariates (TimestralStack: each fourth block), as
-  each stack of [L9-Fixed] has 2.
-The runs read the corpus of tests/data on the CPU: 2 steps of 6 rows, with a window of 48 values (3 patches) and
-forecast blocks of 1 to 2 patches (--forecast-block 2), as at the window of 256 values of the full tests. At 2 patches,
-each block has 1 patch, and no query token is in the second patch of a block. The stream keeps SHUFFLE draws in its
-shuffle buffer (data.SHUFFLE_WINDOWS), not 4,096, thus it makes fewer draws before the first step."""
+The training runs (#534). 2 steps of [E] with 64 rows of 256 values take 12.5 s of CPU time, and with 64 rows of 48
+values or 6 rows of 256 values 1.1 to 2.5 s. Thus each run has the 64 rows or the 256 values of [E] (RUN):
+- a run of [E] has 6 rows of 256 values: 2 forked ARMA rows, 1 composite row, 1 crossfade row and 2 real rows,
+- a run of [E + L_rep] has 64 rows of 48 values (3 patches), with forecast blocks of 1 to 2 patches, as at 256 values.
+A fault of muP that only 64 rows reach fails the runs of [E + L_rep], and a fault that only 256 values reach fails the
+runs of [E]. A resume has the FLAGS of the run that it resumes. The 4 runs of [F] have the width 64 with the base 32
+and 2 + 2 layers (SMALL): at the width 512, their test takes 25 s of CPU time, and 1.8 s with SMALL. The builds and
+the saves of [F], [L9-Fixed] and [L9] have the sizes of [E]: they check each rule of muP at the width 512 and at 9 + 9
+layers. The stream keeps SHUFFLE draws in its shuffle buffer (data.SHUFFLE_WINDOWS), not 4,096."""
 import csv
 import functools
 import json
@@ -44,46 +40,51 @@ import train_head  # noqa: E402
 
 DATA = Path(__file__).resolve().parent / "data"
 CORPUS = ["--data-root", str(DATA / "corpus"), "--data-index", str(DATA / "index.json.gz")]
-SHUFFLE = 8   # the draws of the shuffle buffer of the stream (data.SHUFFLE_WINDOWS)
-# The FLAGS of [E] (window 32,768, 6 + 6 layers, width 256, 8 heads of 32) at the sizes of the tests: a window of 48
-# values (3 patches) with forecast blocks of 1 to 2 patches, 2 + 2 layers, the width 32, 4 heads of 8, 2 steps and the
-# CPU. A step has 6 rows: 2 forked ARMA rows, 1 composite row, 1 crossfade row and 2 real rows. Both steps have the rate
-# 1e-3, thus each weight moves at each step. With the seed 43, the 2 composite rows of the 2 steps have all their parts
-# off (data.composite_row), and they come on in the 2 ways of the code, as in the many composite rows of the full sizes.
-WINDOW = 48
-E = ["--arch", "timestral", "--query-tokens", "--ema-schedule", "ramp", "--window", str(WINDOW), "--forecast-block",
-     "2", "--batch-size", "6", "--covariates", "--arma-ratio", "0.3", "--composite-ratio", "0.2", "--crossfade-ratio",
-     "0.2", "--mixup-p", "0.3", "--seed", "43", "--steps", "2", "--lr", "1e-3", "--warmup", "1", "--schedule",
-     "constant", "--width", "32", "--heads", "4", "--encoder-layers", "2", "--forecaster-layers", "2", "--patch", "16",
-     "--late-queries", "off", "--latent-sphere", "true", "--device", "cpu", "--log-every", "1", "--save-every", "1000",
-     "--save-at", "", "--run-name", "t"]
-# The values of a frozen pass: 3 patches. Thus a row with no value in its first 20 values has 1 patch with no observed
-# value, 1 patch with some, and 1 patch with a query token after them.
-PASS = 48
+# The FLAGS of [E] (window 32,768, 6 + 6 layers, width 256, 8 heads of 32), with a window of 256 values, 2 steps and
+# the CPU. Both steps have the rate 1e-3, thus each weight moves at each step.
+E = ["--arch", "timestral", "--query-tokens", "--ema-schedule", "ramp", "--window", "256", "--batch-size", "64",
+     "--covariates", "--arma-ratio", "0.03125", "--composite-ratio", "0.0625", "--crossfade-ratio", "0.078125",
+     "--mixup-p", "0.3", "--seed", "1", "--steps", "2", "--lr", "1e-3", "--warmup", "1", "--schedule", "constant",
+     "--width", "256", "--heads", "8", "--patch", "16", "--late-queries", "off", "--latent-sphere", "true",
+     "--device", "cpu", "--log-every", "1", "--save-every", "1000", "--save-at", "", "--run-name", "t"]
 L_REP = {"[E]": ["--rep-weight", "0"], "[E + L_rep]": ["--rep-weight", "1", "--rep-positive", "constant"]}
-MUP_E = ["--mup", "true", "--mup-base-width", "32", "--mup-base-layers", "2", "--mup-init-input", "1",
+MUP_E = ["--mup", "true", "--mup-base-width", "256", "--mup-base-layers", "6", "--mup-init-input", "1",
          "--mup-init-output", "1"]   # muP with [E] as its base
-BASE_E = dict(base_width=32, base_layers=2, init_input=1.0, init_output=1.0)
+BASE_E = dict(base_width=256, base_layers=6, init_input=1.0, init_output=1.0)
 RECORD_E = dict(BASE_E, rule=M.MUP_RULE)   # the muP arguments of a save of --mup true based on [E]
 COMPLETEP_E = ["--completep", "true"] + MUP_E[2:]   # CompleteP with [E] as its base
 RULES = {"--mup": MUP_E, "--completep": COMPLETEP_E}
-F = ["--width", "64"]
-L9 = ["--encoder-layers", "5", "--forecaster-layers", "5"]
-DEPTH = math.sqrt(2 / 5)   # Depth-muP: the factor of a stack of 5 layers with the base 2
-# The attention scale sqrt(base head size) / head size of [F]: 4 heads of 8 at the base, of 16 at the width 64 (8 heads
-# of 32 and of 64 at the full sizes). Its float32 value is another number, and 1 / sqrt(16) too.
-ATTN_SCALE = math.sqrt(8) / 16
-# The fan-in factor m of w3 of SwiGLU at [F]: its fan-in is round(8 width / 3), 171 at the width 64 and 85 at the width
-# 32. m is not an integer, as 1,365 / 683 at the full sizes.
-W3 = 171 / 85
+F = ["--width", "512"]
+L9 = ["--encoder-layers", "9", "--forecaster-layers", "9"]
+DEPTH = math.sqrt(6 / 9)   # Depth-muP: the factor of a stack of 9 layers with the base 6
 STACKS = ("transformer.encoder_layers.", "transformer.layers.")
 # The embeddings of CompleteP: the input weights of the patch embedding and their biases, the query token, the labels
 EMBEDDINGS = {f"encoder.{w}.{k}" for w in ("hidden_layer", "residual_layer") for k in ("weight", "bias")} | {
     "transformer.forecast_query", "freq_embedding.embedding.weight", "seasonality_embedding.embedding.weight"}
-# The groups of the tests (the group mark of tests/conftest.py). A group of runs makes the runs that its tests read
-# (trained), and the group of the builds shares its models (models).
-RUNS_E, RUNS_REP, RUNS_F = (pytest.mark.group(f"runs {name}") for name in ("[E]", "[E + L_rep]", "[F]"))
-BUILDS = pytest.mark.group("builds")
+SHUFFLE = 8   # the draws of the shuffle buffer of the stream (data.SHUFFLE_WINDOWS)
+
+
+def with_values(flags, values, more=()):
+    """A copy of ``flags`` with the values {flag: value}, then the flags ``more``."""
+    flags = list(flags)
+    for flag, value in values.items():
+        flags[flags.index(flag) + 1] = value
+    return flags + list(more)
+
+
+# The FLAGS of the training runs of [E] and of [E + L_rep] (see the docstring of the file).
+RUN = {"[E]": with_values(E, {"--batch-size": "6", "--arma-ratio": "0.3", "--composite-ratio": "0.2",
+                              "--crossfade-ratio": "0.2"}),
+       "[E + L_rep]": with_values(E, {"--window": "48"}, ["--forecast-block", "2"])}
+# The runs of [F]: the width 64 (4 heads of 16) with muP based on the width 32 (4 heads of 8) and 2 + 2 layers.
+SMALL = ["--width", "64", "--heads", "4", "--encoder-layers", "2", "--forecaster-layers", "2", "--mup", "true",
+         "--mup-base-width", "32", "--mup-base-layers", "2", "--mup-init-input", "1", "--mup-init-output", "1"]
+BASE_SMALL = dict(base_width=32, base_layers=2, init_input=1.0, init_output=1.0)
+# The groups of the tests (the group mark of tests/conftest.py): the groups run in parallel workers. A group of runs
+# makes the runs that its tests read (trained). The group of the resume of [E] makes the run of [E] with muP again.
+RUNS_E, RUNS_F, RESUME_E = (pytest.mark.group(name) for name in ("runs [E]", "runs [F]", "resume [E]"))
+RUNS_REP = pytest.mark.group("runs [E + L_rep]", first=True)   # first: the group with the most CPU time
+BUILDS, SAVES = pytest.mark.group("builds"), pytest.mark.group("saves of [F]")
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -110,11 +111,11 @@ def run(argv):
 def test_the_mup_flags():
     """The 4 base flags and the rule set the arguments of model.mup_setup. With no base flag, the base of the code
     before these flags (train.MUP). Our backbone has the rule of the paper runs, and --loss values has no muP."""
-    assert train.mup_arguments(train.parse_args(["--arch", "timestral", "--heads", "4"] + MUP_E)) == RECORD_E
+    assert train.mup_arguments(train.parse_args(["--arch", "timestral", "--heads", "8"] + MUP_E)) == RECORD_E
     args = train.parse_args(["--arch", "timestral", "--heads", "8", "--mup", "true"])
     assert train.mup_arguments(args) == dict(train.MUP, rule=M.MUP_RULE)
     assert train.MUP == dict(base_width=64, base_layers=3, init_input=0.3, init_output=0.0)
-    args = train.parse_args(["--arch", "timestral", "--heads", "4"] + COMPLETEP_E)
+    args = train.parse_args(["--arch", "timestral", "--heads", "8"] + COMPLETEP_E)
     assert train.mup_arguments(args) == dict(BASE_E, rule=M.COMPLETEP_RULE)
     assert train.mup_arguments(train.parse_args([])) == dict(train.MUP, rule=M.PAPER_RULE)
     assert train.parse_args(["--loss", "values"]).mup_rule is None
@@ -156,7 +157,8 @@ def with_rule(parse, rule):
 @pytest.fixture(scope="module")
 def trained(tmp_path_factory):
     """trained(rep, flags, rule): (the folder of 2 steps of [E] or [E + L_rep] with ``flags``, the keyword arguments of
-    each call of model.mup_setup of the run). ``rule``: a muP rule in place of the rule of the flags (with_rule)."""
+    each call of model.mup_setup of the run). The FLAGS of the run: RUN[rep]. ``rule``: a muP rule in place of the rule
+    of the flags (with_rule)."""
     folders = {}
 
     def folder(rep, flags=(), rule=None):
@@ -166,7 +168,7 @@ def trained(tmp_path_factory):
             M.mup_setup = lambda *a, **k: calls.append(k) or setup(*a, **k)
             train.parse_args = with_rule(parse, rule) if rule else parse
             try:
-                run(E + L_REP[rep] + list(flags) + CORPUS + ["--save-dir", str(path)])
+                run(RUN[rep] + L_REP[rep] + list(flags) + CORPUS + ["--save-dir", str(path)])
             finally:
                 M.mup_setup, train.parse_args = setup, parse
             folders[key] = path, calls
@@ -178,11 +180,6 @@ def trained(tmp_path_factory):
 def stored(path):
     """The content of a file of a trained run (trained), read one time: the files of the runs do not change. Do not
     change it: copy it first."""
-    return torch.load(path, weights_only=False)
-
-
-def read(path):
-    """The content of a file that a test writes, with no cache."""
     return torch.load(path, weights_only=False)
 
 
@@ -223,27 +220,11 @@ def test_mup_at_its_base_changes_nothing(rule, rep, trained):
 
 
 def built(flags, rule=None):
-    """(model, AdamW, args) of train.build with the FLAGS of [E] and ``flags``, from the seed 0, in the precision fp32
-    of a head (saved). On the CPU, the autocast to bf16 of the FLAGS does not run, thus the numbers do not change.
-    ``rule``: a muP rule in place of the rule of the flags (with_rule)."""
-    args = (with_rule(train.parse_args, rule) if rule else train.parse_args)(E + L_REP["[E]"] + list(flags))
-    args.precision = "fp32"
+    """(model, AdamW, args) of train.build with the FLAGS of [E] and ``flags``, from the seed 0. ``rule``: a muP rule in
+    place of the rule of the flags (with_rule)."""
+    args = (with_rule(train.parse_args, rule) if rule else train.parse_args)(E + L_REP["[E]"] + flags)
     torch.manual_seed(0)
     return (*train.build(args, torch.device("cpu")), args)
-
-
-@pytest.fixture(scope="module")
-def models():
-    """models(flags, rule): built(flags, rule), one time for each value of the arguments. The tests only read these
-    models (eval mode changes no check), thus the tests of the group share them."""
-    cache = {}
-
-    def model(flags, rule=None):
-        key = (tuple(flags), rule)
-        if key not in cache:
-            cache[key] = built(flags, rule)
-        return cache[key]
-    return model
 
 
 def fan_in(p):
@@ -258,21 +239,19 @@ def timestral_layers(model):
 
 
 @BUILDS
-def test_mup_at_twice_its_base_width(models):
-    """[F]: the FLAGS of [E] at width 64 (4 heads of 16) with muP based on [E], against the same model with no muP
-    from the same seed. With m the fan-in of a weight over its fan-in in [E] (width 32), the rules of muP:
-    - a weight with m > 1 (hidden: 2 for most, 171 / 85 for w3 of the feed-forward net, see W3): the rate 1e-3 / m
-      and the weight decay 0.1 m. Each other parameter (a vector, a bias, an input weight that reads the patch, the
-      depthwise conv) keeps the rate and the weight decay of [E],
+def test_mup_at_twice_its_base_width():
+    """[F]: the FLAGS of [E] at width 512 (8 heads of 64) with muP based on [E], against the same model with no muP
+    from the same seed. With m the fan-in of a weight over its fan-in in [E] (width 256), the rules of muP:
+    - a weight with m > 1 (hidden: 2 for most, 1,365 / 683 for w3 of the feed-forward net): the rate 1e-3 / m and the
+      weight decay 0.1 m. Each other parameter (a vector, a bias, an input weight that reads the patch, the depthwise
+      conv) keeps the rate and the weight decay of [E],
     - the init of the model with no muP (the init 1 at the base), but a bias is sqrt(m) times larger, with m of its
       weight: the bias of the last layer of the patch embedding,
-    - the attention scale sqrt(8) / 16 in each layer, from 4 heads of 8 at the base (ATTN_SCALE), and no branch scale:
-      2 + 2 layers, as the base. Each group has the AdamW epsilon 1e-8 of no muP.
-    The named hidden weights are in each stack: the time attention, the variate attention (layer 1 of the forecaster,
-    block 4) and the feed-forward net. w3 is that of the last layer, layer 1 of the forecaster."""
-    base, _, _ = models([])
-    plain, _, _ = models(F)
-    mup, opt, args = models(F + MUP_E)
+    - the attention scale sqrt(32) / 64 in each layer, from 8 heads of 32 at the base, and no branch scale: 6 + 6
+      layers, as the base. Each group has the AdamW epsilon 1e-8 of no muP."""
+    base, _, _ = built([])
+    plain, _, _ = built(F)
+    mup, opt, args = built(F + MUP_E)
     base_params, plain_params = dict(base.named_parameters()), dict(plain.named_parameters())
     rates = {id(p): (g["lr"], g["weight_decay"]) for g in opt.param_groups for p in g["params"]}
     growing = set()
@@ -285,64 +264,45 @@ def test_mup_at_twice_its_base_width(models):
         weight = name[:-len("bias")] + "weight"
         scale = math.sqrt(fan_in(plain_params[weight]) / fan_in(base_params[weight])) if name.endswith(".bias") else 1.0
         assert torch.equal(p, plain_params[name] * scale if scale != 1.0 else plain_params[name]), name
-    w3 = dict(mup.named_parameters())["transformer.layers.1.mlp.w3.weight"]
-    assert rates[id(w3)] == pytest.approx((1e-3 / W3, 0.1 * W3), rel=1e-12)
-    assert {"encoder.output_layer.weight", "transformer.layers.1.attns.1.gate.weight",
-            "transformer.encoder_layers.1.attns.0.gate.weight"} | {
+    w3 = dict(mup.named_parameters())["transformer.layers.5.mlp.w3.weight"]
+    assert rates[id(w3)] == pytest.approx((1e-3 * 683 / 1365, 0.1 * 1365 / 683), rel=1e-12)
+    assert {"encoder.output_layer.weight", "transformer.encoder_layers.3.attns.1.gate.weight"} | {
         f"transformer.layers.0.{w}.weight" for w in ("attns.0.wQKV", "attns.0.wO", "attns.0.gate", "mlp.w12", "mlp.w3")
     } <= growing
     assert not torch.equal(dict(mup.named_parameters())["encoder.output_layer.bias"], plain_params[
         "encoder.output_layer.bias"])
     assert all(g["eps"] == 1e-8 for g in opt.param_groups)
     for layer in timestral_layers(mup):
-        assert layer.attn_scale == ATTN_SCALE
-        assert torch.equal(layer.attn_logit_scale, torch.tensor(ATTN_SCALE))
+        assert layer.attn_scale == math.sqrt(32) / 64
+        assert torch.equal(layer.attn_logit_scale, torch.tensor(math.sqrt(32) / 64))
         assert layer.branch_scale is None and not hasattr(layer, "residual_branch_scale")
     assert all(layer.attn_scale is None for layer in timestral_layers(plain))
 
 
 @RUNS_F
 def test_mup_at_twice_its_base_width_trains_as_the_code_before_the_rules(trained):
-    """[F] and [F + L_rep]: 2 steps of the FLAGS at width 64 with --mup true based on [E], and with the code before the
-    rules (M.PAPER_RULE: the width rules and the branch scale 2 / layers). At the base depth, the 2 runs are equal bit
-    for bit (same_runs): their results do not change. Only the muP record has another rule."""
+    """[F] and [F + L_rep]: 2 steps of the FLAGS at twice the base width with --mup true, and with the code before the
+    rules (M.PAPER_RULE: the width rules and the branch scale base / layers). The runs have SMALL: the width 64 with the
+    base 32. At the base depth, the 2 runs are equal bit for bit (same_runs): their results do not change. Only the muP
+    record has another rule."""
     for rep in L_REP:
-        (mup, _), (old, _) = trained(rep, F + MUP_E), trained(rep, F + MUP_E, M.PAPER_RULE)
+        (mup, _), (old, _) = trained(rep, SMALL), trained(rep, SMALL, M.PAPER_RULE)
         assert len(same_runs(mup, old)) > 1
-        assert M.mup_of(stored(old / "t_final.pth")) == dict(BASE_E, rule=M.PAPER_RULE)
-
-
-def branch_calls(monkeypatch):
-    """The list of (out, the result) of each later call of TimestralLayer.branch."""
-    calls, branch = [], TB.TimestralLayer.branch
-    monkeypatch.setattr(TB.TimestralLayer, "branch", lambda self, out: calls.append((out, branch(self, out))) or
-                        calls[-1][1])
-    return calls
-
-
-def series():
-    """[2, PASS, 1]: 2 random walks about 10."""
-    return 10.0 + torch.cumsum(torch.randn(2, PASS, 1, generator=torch.Generator().manual_seed(0)), dim=1)
+        assert M.mup_of(stored(old / "t_final.pth")) == dict(BASE_SMALL, rule=M.PAPER_RULE)
 
 
 @BUILDS
-@pytest.mark.parametrize("width", ["32", "64"])
-def test_depth_mup_at_9_layers(width, models, monkeypatch):
-    """[L9] (the rules of [L9-Fixed], at width 32), and the same model at width 64: the FLAGS of [E] at 5 + 5 layers
-    with --mup true based on [E] (2 layers), against the same flags with the code before the rules (M.PAPER_RULE), from
-    the same seed. Depth-muP multiplies each residual branch of each layer of the 2 stacks and of the EMA teacher by
-    sqrt(2 / 5), not 2 / 5: the time attention, the variate attention and the feed-forward net, in the forward pass. The
-    rate of each weight matrix of a branch (the attention projections, its gate, the 2 linear layers of the
-    feed-forward net) is its rate of the width rules times sqrt(2 / 5). Each other parameter (the norms, the depthwise
-    conv, the patch embedding, the query token) keeps its rate of the width rules. The weight decays, the AdamW epsilon
-    and the init do not change. The counts: each stack has 5 layers with 5 weight matrices (wQKV, wO, gate, w12, w3),
-    and 1 layer with the variate attention and its 3 matrices (block 4 in the encoder, block 8 in the forecaster), thus
-    2 (5 x 5 + 3) matrices. In a frozen pass, each layer calls the branch 2 times (the time attention, the feed-forward
-    net), and a layer with the variate attention 1 time more: 2 (5 x 2 + 1) calls in the encoder and the
-    forecaster."""
-    flags = {"32": [], "64": F}[width] + L9 + MUP_E
-    mup, opt, args = models(flags)
-    old, old_opt, _ = models(flags, M.PAPER_RULE)
+@pytest.mark.parametrize("width", ["256", "512"])
+def test_depth_mup_at_9_layers(width, monkeypatch):
+    """[L9-Fixed] (width 256), and the same model at width 512: the FLAGS of [E] at 9 + 9 layers with --mup true based
+    on [E], against the same flags with the code before the rules (M.PAPER_RULE), from the same seed. Depth-muP
+    multiplies each residual branch of each layer of the 2 stacks and of the EMA teacher by sqrt(6 / 9), not 6 / 9: the
+    time attention, the variate attention and the feed-forward net, in the forward pass. The rate of each weight matrix
+    of a branch (the attention projections, its gate, the 2 linear layers of the feed-forward net) is its rate of the
+    width rules times sqrt(6 / 9). Each other parameter (the norms, the depthwise conv, the patch embedding, the query
+    token) keeps its rate of the width rules. The weight decays, the AdamW epsilon and the init do not change."""
+    mup, opt, args = built(["--width", width] + L9 + MUP_E)
+    old, old_opt, _ = built(["--width", width] + L9 + MUP_E, M.PAPER_RULE)
     groups = [{name: (g["lr"], g["weight_decay"], g["eps"]) for g in o.param_groups for name in names(m, g)}
               for m, o in ((mup, opt), (old, old_opt))]
     old_params = dict(old.named_parameters())
@@ -355,13 +315,16 @@ def test_depth_mup_at_9_layers(width, models, monkeypatch):
         branch = name.startswith(STACKS) and p.dim() == 2
         branch_matrices += branch
         assert groups[0][name] == pytest.approx((lr * DEPTH if branch else lr, decay, eps), rel=1e-12, abs=0), name
-    assert branch_matrices == 2 * (5 * 5 + 1 * 3)   # wQKV, wO, gate, w12 and w3, and the variate attention of 1 layer
+    assert branch_matrices == 2 * (9 * 5 + 2 * 3)   # wQKV, wO, gate, w12 and w3, and the variate attention of 2 layers
     assert all(layer.branch_scale == DEPTH and torch.equal(layer.residual_branch_scale, torch.tensor(DEPTH))
                for layer in timestral_layers(mup))
-    assert all(layer.branch_scale == 2 / 5 for layer in timestral_layers(old))
-    calls = branch_calls(monkeypatch)
-    frozen_pass(mup.eval(), series())
-    assert len(calls) == 2 * (5 * 2 + 1) and all(torch.equal(result, out * DEPTH) for out, result in calls)
+    assert all(layer.branch_scale == 6 / 9 for layer in timestral_layers(old))
+    calls, branch = [], TB.TimestralLayer.branch
+    monkeypatch.setattr(TB.TimestralLayer, "branch", lambda self, out: calls.append((out, branch(self, out))) or
+                        calls[-1][1])
+    x = 10.0 + torch.cumsum(torch.randn(2, 256, 1, generator=torch.Generator().manual_seed(0)), dim=1)
+    frozen_pass(mup.eval(), x)
+    assert len(calls) == 2 * (9 * 2 + 2) and all(torch.equal(result, out * DEPTH) for out, result in calls)
 
 
 def rates_of(model, opt):
@@ -370,21 +333,20 @@ def rates_of(model, opt):
 
 
 @BUILDS
-def test_completep_at_twice_its_base_width(models, monkeypatch):
-    """[F] with CompleteP: the FLAGS of [E] at width 64 with --completep true based on [E], against --mup true, from
-    the same seed. m_N = 2, m_L = 1 (the base depth), and m is the fan-in factor of a weight (171 / 85 for w3, see W3).
-    The init, the attention scale, the rates and the weight decays are those of the width rules of --mup (Table 1 of
+def test_completep_at_twice_its_base_width(monkeypatch):
+    """[F] with CompleteP: the FLAGS of [E] at width 512 with --completep true based on [E], against --mup true, from
+    the same seed. m_N = 2, m_L = 1 (the base depth), and m is the fan-in factor of a weight (1,365 / 683 for w3). The
+    init, the attention scale, the rates and the weight decays are those of the width rules of --mup (Table 1 of
     CompleteP gives the same rules): the hidden rates 1e-3 / m, the hidden weight decays 0.1 m, the embeddings
     unchanged. The AdamW epsilon 1e-8 of each weight matrix of a block gets 1 / m, and of each other parameter of a
     block (a norm, the depthwise conv) 1 / m_N. The embeddings (the input weights of the patch embedding and their
     biases, the query token, the label tables) get 1 / m_N, and the hidden layer of the patch embedding 1 / m. The 2
     norms out of the blocks keep 1e-8. The backbone has no unembedding (no weight of the class output), thus no output
-    multiplier. The base depth gives no branch scale. w3 and the norm of the check are those of the last layer, layer 1
-    of the forecaster."""
+    multiplier. The base depth gives no branch scale."""
     captured, rules_of = [], M.mup_rules
     monkeypatch.setattr(M, "mup_rules", lambda *a: captured.append(rules_of(*a)) or captured[-1])
     completep, opt, _ = built(F + COMPLETEP_E)
-    mup, mup_opt, _ = models(F + MUP_E)
+    mup, mup_opt, _ = built(F + MUP_E)
     assert M.OUTPUT not in {kind for kind, _, _ in captured[0].values()}
     rates, mup_rates = rates_of(completep, opt), rates_of(mup, mup_opt)
     mup_params = dict(mup.named_parameters())
@@ -410,54 +372,54 @@ def test_completep_at_twice_its_base_width(models, monkeypatch):
         assert eps == pytest.approx(expected, rel=1e-12, abs=0), name
     assert seen == EMBEDDINGS | {"encoder.output_layer.weight", "encoder.output_layer.bias",
                                  "transformer.encoder_norm.scale", "transformer.forecaster_norm.scale"}
-    w3 = "transformer.layers.1.mlp.w3.weight"
-    assert rates[w3] == pytest.approx((1e-3 / W3, 0.1 * W3, 1e-8 / W3), rel=1e-12, abs=0)
-    assert rates["transformer.layers.1.mlp_norm.scale"] == (1e-3, 0.1, 1e-8 / 2)
-    assert all(layer.attn_scale == ATTN_SCALE and layer.branch_scale is None for layer in timestral_layers(completep))
+    w3 = "transformer.layers.5.mlp.w3.weight"
+    assert rates[w3] == pytest.approx((1e-3 * 683 / 1365, 0.1 * 1365 / 683, 1e-8 * 683 / 1365), rel=1e-12, abs=0)
+    assert rates["transformer.layers.5.mlp_norm.scale"] == (1e-3, 0.1, 1e-8 / 2)
+    assert all(layer.attn_scale == math.sqrt(32) / 64 and layer.branch_scale is None
+               for layer in timestral_layers(completep))
 
 
 @BUILDS
-def test_completep_at_9_layers(models, monkeypatch):
-    """[L9] with CompleteP: the FLAGS of [E] at 5 + 5 layers with --completep true based on [E] (2 layers), against the
-    code before the rules (M.PAPER_RULE), from the same seed. That code had --mup true only: its model is that of the
-    flags of --mup with M.PAPER_RULE (test_depth_mup_at_9_layers), because the rule replaces the rule of the flags. m_L
-    = 5 / 2 = 2.5 and m_N = 1. Each residual branch of each layer of the 2 stacks and of the EMA teacher gets the factor
-    2 / 5 in the forward pass, as the code before the rules. Each parameter of a block gets the AdamW epsilon 1e-8 /
-    2.5. Each other parameter keeps 1e-8. The rates, the weight decays and the init do not change. The count of the
-    calls of the branch: that of test_depth_mup_at_9_layers."""
-    completep, opt, _ = models(L9 + COMPLETEP_E)
-    old, old_opt, _ = models(L9 + MUP_E, M.PAPER_RULE)
+def test_completep_at_9_layers(monkeypatch):
+    """[L9] with CompleteP: the FLAGS of [E] at 9 + 9 layers with --completep true based on [E], against the code before
+    the rules (M.PAPER_RULE), from the same seed. m_L = 9 / 6 = 1.5 and m_N = 1. Each residual branch of each layer of
+    the 2 stacks and of the EMA teacher gets the factor 6 / 9 in the forward pass, as the code before the rules. Each
+    parameter of a block gets the AdamW epsilon 1e-8 / 1.5. Each other parameter keeps 1e-8. The rates, the weight
+    decays and the init do not change."""
+    completep, opt, _ = built(L9 + COMPLETEP_E)
+    old, old_opt, _ = built(L9 + COMPLETEP_E, M.PAPER_RULE)
     rates, old_rates = rates_of(completep, opt), rates_of(old, old_opt)
     old_params = dict(old.named_parameters())
     for name, p in completep.named_parameters():
         assert torch.equal(p, old_params[name]), name
         if not name.startswith("teacher_"):
-            eps = 1e-8 / 2.5 if name.startswith(STACKS) else 1e-8
+            eps = 1e-8 / 1.5 if name.startswith(STACKS) else 1e-8
             assert rates[name][:2] == old_rates[name][:2] == (1e-3, 0.1) and rates[name][2] == eps, name
-    assert {rates[n][2] for n in rates if n.startswith(STACKS)} == {1e-8 / 2.5}
-    assert all(layer.branch_scale == 2 / 5 for layer in timestral_layers(completep))
-    calls = branch_calls(monkeypatch)
-    frozen_pass(completep.eval(), series())
-    assert len(calls) == 2 * (5 * 2 + 1) and all(torch.equal(result, out * (2 / 5)) for out, result in calls)
+    assert {rates[n][2] for n in rates if n.startswith(STACKS)} == {1e-8 / 1.5}
+    assert all(layer.branch_scale == 6 / 9 for layer in timestral_layers(completep))
+    calls, branch = [], TB.TimestralLayer.branch
+    monkeypatch.setattr(TB.TimestralLayer, "branch", lambda self, out: calls.append((out, branch(self, out))) or
+                        calls[-1][1])
+    x = 10.0 + torch.cumsum(torch.randn(2, 256, 1, generator=torch.Generator().manual_seed(0)), dim=1)
+    frozen_pass(completep.eval(), x)
+    assert len(calls) == 2 * (9 * 2 + 2) and all(torch.equal(result, out * (6 / 9)) for out, result in calls)
 
 
 @BUILDS
-def test_completep_at_twice_its_base_width_and_another_depth_in_each_stack(models):
-    """CompleteP with m_N = 2 and m_L != 1 together: the FLAGS of [E] at width 64 with 6 encoder layers and 2
-    forecaster layers, with --completep true based on [E] (width 32, 2 layers). Each stack has its m_L: 6 / 2 = 3 in the
-    encoder, 1 in the forecaster (9 / 6 and 1 at the full sizes). Each stack has 1 layer with the variate attention
-    (block 4 in the encoder, block 8 in the forecaster), as in the 9 + 6 layers of the full sizes. With m the fan-in
-    factor of a weight matrix, Table 1 (alpha = 1) gives:
-    - the branch factor 1 / m_L: 2 / 6 in the encoder and in the encoder of the EMA teacher, no scale in the forecaster,
+def test_completep_at_twice_its_base_width_and_another_depth_in_each_stack():
+    """CompleteP with m_N = 2 and m_L != 1 together: the FLAGS of [E] at width 512 with 9 encoder layers and 6
+    forecaster layers, with --completep true based on [E] (width 256, 6 layers). Each stack has its m_L: 9 / 6 in the
+    encoder, 1 in the forecaster. With m the fan-in factor of a weight matrix, Table 1 (alpha = 1) gives:
+    - the branch factor 1 / m_L: 6 / 9 in the encoder and in the encoder of the EMA teacher, no scale in the forecaster,
     - the rate 1e-3 / m and the weight decay 0.1 m of each weight matrix of a block, with no depth factor. The other
       parameters of a block keep 1e-3 and 0.1,
     - the AdamW epsilon 1e-8 / (m m_L) of each weight matrix of a block, and 1e-8 / (m_N m_L) of each other parameter
       of a block,
     - the AdamW epsilon 1e-8 / m_N of the embeddings, with the rate 1e-3 and the weight decay 0.1."""
-    layers = ["--encoder-layers", "6", "--forecaster-layers", "2"]
-    completep, opt, _ = models(F + layers + COMPLETEP_E)
-    base_params = dict(models(layers)[0].named_parameters())
-    rates, m_l, seen = rates_of(completep, opt), dict(zip(STACKS, (6 / 2, 1.0))), set()
+    layers = ["--encoder-layers", "9", "--forecaster-layers", "6"]
+    completep, opt, _ = built(F + layers + COMPLETEP_E)
+    base_params = dict(built(layers)[0].named_parameters())
+    rates, m_l, seen = rates_of(completep, opt), dict(zip(STACKS, (9 / 6, 1.0))), set()
     for name, p in completep.named_parameters():
         stack = next((s for s in STACKS if name.startswith(s)), None)
         if stack is not None:
@@ -468,9 +430,8 @@ def test_completep_at_twice_its_base_width_and_another_depth_in_each_stack(model
     assert seen == set(STACKS)
     assert all(rates[name] == pytest.approx((1e-3, 0.1, 1e-8 / 2), rel=1e-12, abs=0) for name in EMBEDDINGS)
     encoder, forecaster = completep.transformer.encoder_layers, completep.transformer.layers
-    assert len(encoder) == len(completep.teacher_encoder_layers) == 6 and len(forecaster) == 2
-    assert [len(layer.attns) for layer in (*encoder, *forecaster)] == [1, 1, 1, 2, 1, 1, 1, 2]
-    assert all(layer.branch_scale == 2 / 6 and torch.equal(layer.residual_branch_scale, torch.tensor(2 / 6))
+    assert len(encoder) == len(completep.teacher_encoder_layers) == 9 and len(forecaster) == 6
+    assert all(layer.branch_scale == 6 / 9 and torch.equal(layer.residual_branch_scale, torch.tensor(6 / 9))
                for layer in (*encoder, *completep.teacher_encoder_layers))
     assert all(layer.branch_scale is None and not hasattr(layer, "residual_branch_scale") for layer in forecaster)
 
@@ -492,84 +453,84 @@ def frozen_pass(backbone, x):
     return h, q
 
 
-def saved(models, flags, path, record):
-    """(the model of train.build with the FLAGS of [E] and ``flags`` in fp32 eval mode, the file ``path`` of its state
-    dict). ``record`` "rule": the muP record of the code. "old": a record with no rule, as the code before the rules.
-    "none": no record, as the code before the record. The models of the group are shared: each record writes another
-    state dict of the same model."""
-    model = models(flags)[0].eval()
+def saved(flags, tmp_path, record):
+    """(the model of train.build with the FLAGS of [E] and ``flags`` in fp32 eval mode, the file of its state dict).
+    ``record`` "rule": the muP record of the code. "old": a record with no rule, as the code before the rules. "none":
+    no record, as the code before the record."""
+    args = train.parse_args(E + L_REP["[E]"] + flags)
+    args.precision = "fp32"
+    torch.manual_seed(0)
+    model = train.build(args, torch.device("cpu"))[0].eval()
     state = model.state_dict()
     if record == "old":
         state[M.MUP_RECORD] = old_record()
     elif record == "none":
         del state[M.MUP_RECORD]
-    torch.save(state, path)
-    return model, path
+    torch.save(state, tmp_path / "f.pth")
+    return model, tmp_path / "f.pth"
 
 
-@BUILDS
+@SAVES
 @pytest.mark.parametrize("record", ["rule", "old", "none"])
-def test_a_save_of_mup_loads_with_its_scales(record, models, tmp_path):
-    """[F] (width 64, muP based on [E]): M.load_backbone of its save, as in train_head.py and score.py. The save holds
-    the arguments of muP, and the load applies them: each layer gets the attention scale sqrt(8) / 16 of the training
-    (ATTN_SCALE), not 1 / sqrt(16) and not the float32 value of its buffer, and the frozen pass is that of the trained
+def test_a_save_of_mup_loads_with_its_scales(record, tmp_path):
+    """[F] (width 512, muP based on [E]): M.load_backbone of its save, as in train_head.py and score.py. The save holds
+    the arguments of muP, and the load applies them: each layer gets the attention scale sqrt(32) / 64 of the
+    training, not 1 / sqrt(64) and not the float32 value of its buffer, and the frozen pass is that of the trained
     model bit for bit. A record with no rule (``record`` "old", the code before the rules) at the base depth is the
     model of --mup true: it loads as --mup true. A save with no muP arguments ("none": a save of the code before them)
-    loads as before: the scales of its float32 buffers. In the frozen pass, the first 20 values of row 1 are NaN: 1
-    patch with no observed value, then 1 patch with 12 (the first 70 of 256 values at the full sizes: 4 patches with no
-    observed value, then 1 patch with 10)."""
-    model, path = saved(models, F + MUP_E, tmp_path / "f.pth", record)
+    loads as before: the scales of its float32 buffers."""
+    model, path = saved(F + MUP_E, tmp_path, record)
     loaded = M.load_backbone(path)
-    scale = ATTN_SCALE if record != "none" else float(torch.tensor(ATTN_SCALE))
+    scale = math.sqrt(32) / 64 if record != "none" else float(torch.tensor(math.sqrt(32) / 64))
     assert all(layer.attn_scale == scale and layer.branch_scale is None for layer in timestral_layers(loaded))
     assert M.mup_of(loaded.state_dict()) == (RECORD_E if record != "none" else None)
-    x = 10.0 + torch.cumsum(torch.randn(3, PASS, 1, generator=torch.Generator().manual_seed(0)), dim=1)
-    x[1, :20] = math.nan
+    x = 10.0 + torch.cumsum(torch.randn(3, 256, 1, generator=torch.Generator().manual_seed(0)), dim=1)
+    x[1, :70] = math.nan
     for a, b in zip(frozen_pass(model, x), frozen_pass(loaded, x)):
         assert torch.equal(a, b)
 
 
 @BUILDS
-@pytest.mark.parametrize("rule, scale", [("--mup", DEPTH), ("--completep", 2 / 5)])
-def test_a_save_at_9_layers_loads_with_its_branch_scale(rule, scale, models, tmp_path):
-    """--mup true and --completep true at 5 + 5 layers (based on 2 layers): the load reads the rule of the save. It
-    gives each layer the branch scale of the rule, sqrt(2 / 5) or 2 / 5, and the frozen pass of the trained model bit
-    for bit."""
-    model, path = saved(models, L9 + RULES[rule], tmp_path / "f.pth", "rule")
+@pytest.mark.parametrize("rule, scale", [("--mup", DEPTH), ("--completep", 6 / 9)])
+def test_a_save_at_9_layers_loads_with_its_branch_scale(rule, scale, tmp_path):
+    """--mup true and --completep true at 9 + 9 layers: the load reads the rule of the save. It gives each layer the
+    branch scale of the rule, sqrt(6 / 9) or 6 / 9, and the frozen pass of the trained model bit for bit."""
+    model, path = saved(L9 + RULES[rule], tmp_path, "rule")
     loaded = M.load_backbone(path)
     assert M.mup_of(loaded.state_dict()) == dict(BASE_E, rule=rule[2:])
     assert all(layer.branch_scale == scale for layer in timestral_layers(loaded))
-    for a, b in zip(frozen_pass(model, series()), frozen_pass(loaded, series())):
+    x = 10.0 + torch.cumsum(torch.randn(2, 256, 1, generator=torch.Generator().manual_seed(0)), dim=1)
+    for a, b in zip(frozen_pass(model, x), frozen_pass(loaded, x)):
         assert torch.equal(a, b)
 
 
-@BUILDS
-def test_an_old_save_at_another_depth_stops(models, tmp_path):
-    """[L9]: a record with no rule (the code before the rules) at 5 + 5 layers with the base 2. That code mixed the muP
-    width rules with the residual scale 2 / 5 of CompleteP, and no flag gives its model. Thus the load (train_head.py,
-    score.py) and a --resume stop with the error. The training state of the resume: train.save of the model and its
-    AdamW, as at step 2 of a run."""
-    _, path = saved(models, L9 + MUP_E, tmp_path / "f.pth", "old")
+@RUNS_E
+def test_an_old_save_at_another_depth_stops(trained, tmp_path):
+    """[L9]: a record with no rule (the code before the rules) at 9 + 9 layers with the base 6. That code mixed the muP
+    width rules with the residual scale 6 / 9 of CompleteP, and no flag gives its model. Thus the load (train_head.py,
+    score.py) and a --resume stop with the error. The resume has the FLAGS of [E]. Its training state comes from a run
+    of [E] (RUN): the stop comes before the resume reads the AdamW state."""
+    _, path = saved(L9 + MUP_E, tmp_path, "old")
     with pytest.raises(ValueError, match="has no rule.*no flag gives this model"):
         M.load_backbone(path)
-    model, opt, args = models(L9 + MUP_E)
-    train.save(str(tmp_path / "state.pth"), model, opt, 2, [0, 0], [], args)
-    shutil.copy(tmp_path / "state_optimizer.pth", tmp_path / "f_optimizer.pth")
-    with pytest.raises(ValueError, match="has no rule.*no flag gives this model"):
-        run(E + L_REP["[E]"] + L9 + MUP_E + CORPUS + ["--steps", "3", "--save-dir", str(tmp_path / "run"),
-                                                      "--resume", str(path)])
-
-
-@RUNS_E
-def test_a_resume_needs_the_mup_flags_of_its_save(trained, tmp_path):
-    """--resume of a save of muP based on [E] with other muP flags stops before the stream starts: another base width
-    (16 in place of 32), another init, or no muP. With the muP flags of the save, the resume runs. A save with no muP
-    arguments (a save of the code before them) and a record with no rule at the base depth (the code before the rules)
-    resume as before, and the saves of the resumed run hold the muP arguments of the command."""
     folder, _ = trained("[E]", MUP_E)
-    resume = E + L_REP["[E]"] + CORPUS + ["--steps", "3", "--save-dir", str(tmp_path), "--resume",
-                                          str(folder / "t_final.pth")]
-    other = {"--mup-base-width": "16", "--mup-init-input": "0.5"}
+    shutil.copy(folder / "t_final_optimizer.pth", tmp_path / "f_optimizer.pth")
+    with pytest.raises(ValueError, match="has no rule.*no flag gives this model"):
+        run(E + L_REP["[E]"] + L9 + MUP_E + CORPUS + ["--steps", "3", "--save-dir", str(tmp_path / "run"), "--resume",
+                                                      str(path)])
+
+
+@RESUME_E
+def test_a_resume_needs_the_mup_flags_of_its_save(trained, tmp_path):
+    """--resume of a save of muP based on [E] with other muP flags stops before the stream starts: another base width,
+    another init, or no muP. With the muP flags of the save, the resume runs. A save with no muP arguments (a save of
+    the code before them) and a record with no rule at the base depth (the code before the rules) resume as before,
+    and the saves of the resumed run hold the muP arguments of the command. The runs have the FLAGS of the runs of [E]
+    (RUN): 6 rows of 256 values."""
+    folder, _ = trained("[E]", MUP_E)
+    resume = RUN["[E]"] + L_REP["[E]"] + CORPUS + ["--steps", "3", "--save-dir", str(tmp_path), "--resume",
+                                                   str(folder / "t_final.pth")]
+    other = {"--mup-base-width": "128", "--mup-init-input": "0.5"}
     for flag, value in other.items():
         flags = list(MUP_E)
         flags[flags.index(flag) + 1] = value
@@ -578,7 +539,7 @@ def test_a_resume_needs_the_mup_flags_of_its_save(trained, tmp_path):
     with pytest.raises(SystemExit, match="the save has --mup true, and the command has --mup false"):
         run(resume)
     run(resume + MUP_E)
-    assert M.mup_of(read(tmp_path / "t_final.pth")) == RECORD_E
+    assert M.mup_of(torch.load(tmp_path / "t_final.pth")) == RECORD_E
     for record in ("none", "old"):
         old = tmp_path / record
         old.mkdir()
@@ -589,9 +550,9 @@ def test_a_resume_needs_the_mup_flags_of_its_save(trained, tmp_path):
             state[M.MUP_RECORD] = old_record()
         torch.save(state, old / "t_final.pth")
         shutil.copy(folder / "t_final_optimizer.pth", old / "t_final_optimizer.pth")
-        run(E + L_REP["[E]"] + CORPUS + ["--steps", "3", "--save-dir", str(old / "run"), "--resume",
-                                         str(old / "t_final.pth")] + MUP_E)
-        assert M.mup_of(read(old / "run" / "t_final.pth")) == RECORD_E
+        run(RUN["[E]"] + L_REP["[E]"] + CORPUS + ["--steps", "3", "--save-dir", str(old / "run"), "--resume",
+                                                  str(old / "t_final.pth")] + MUP_E)
+        assert M.mup_of(torch.load(old / "run" / "t_final.pth")) == RECORD_E
 
 
 @RUNS_REP
@@ -599,9 +560,9 @@ def test_a_resume_with_another_rule_stops(trained, tmp_path):
     """A save of --mup true resumed with --completep true, and a save of --completep true resumed with --mup true, stop
     before the stream starts. A record with no rule at the base depth (the code before the rules) is --mup true: a
     resume of it with --completep true stops. With the rule of the save, a resume of --completep true runs, and its
-    saves keep the rule and the AdamW epsilons. The saves are those of [E + L_rep]: the loss does not change the muP
-    flags of a save."""
-    flags_rep = E + L_REP["[E + L_rep]"] + CORPUS
+    saves keep the rule and the AdamW epsilons. The saves and the resumes are those of [E + L_rep] (RUN): 64 rows of 48
+    values. The loss does not change the muP flags of a save."""
+    flags_rep = RUN["[E + L_rep]"] + L_REP["[E + L_rep]"] + CORPUS
     mup, completep = trained("[E + L_rep]", MUP_E)[0], trained("[E + L_rep]", COMPLETEP_E)[0]
     old = tmp_path / "old"
     old.mkdir()
@@ -617,21 +578,23 @@ def test_a_resume_with_another_rule_stops(trained, tmp_path):
                                            str(folder / "t_final.pth")])
     run(flags_rep + COMPLETEP_E + ["--steps", "3", "--save-dir", str(tmp_path / "next"), "--resume",
                                    str(completep / "t_final.pth")])
-    assert M.mup_of(read(tmp_path / "next" / "t_final.pth")) == dict(BASE_E, rule=M.COMPLETEP_RULE)
+    assert M.mup_of(torch.load(tmp_path / "next" / "t_final.pth")) == dict(BASE_E, rule=M.COMPLETEP_RULE)
 
 
-@RUNS_REP
-@pytest.mark.parametrize("flags", [[], MUP_E], ids=["no muP", "the code before the record"])
-def test_a_save_with_no_mup_record_does_not_resume_with_completep(flags, trained, tmp_path):
+@pytest.mark.parametrize("flags, rep", [pytest.param([], "[E]", marks=RUNS_E, id="no muP"),
+                                       pytest.param(MUP_E, "[E + L_rep]", marks=RUNS_REP,
+                                                    id="the code before the record")])
+def test_a_save_with_no_mup_record_does_not_resume_with_completep(flags, rep, trained, tmp_path):
     """A save with no muP record: a save of no muP, or a save of muP of the code before the record. No code before
     --completep had CompleteP, thus a --resume of this save with --completep true stops. With --mup true, it resumes as
-    before (test_a_resume_needs_the_mup_flags_of_its_save). The saves are those of [E + L_rep]."""
-    folder = trained("[E + L_rep]", flags)[0]
+    before (test_a_resume_needs_the_mup_flags_of_its_save). The save of no muP is that of a run of [E] (6 rows of 256
+    values), the other that of a run of [E + L_rep] (64 rows of 48 values, RUN)."""
+    folder = trained(rep, flags)[0]
     state = dict(stored(folder / "t_final.pth"))
     state.pop(M.MUP_RECORD, None)
     torch.save(state, tmp_path / "t_final.pth")
     shutil.copy(folder / "t_final_optimizer.pth", tmp_path / "t_final_optimizer.pth")
     text = r"the save has --completep \(no record\), and the command has --completep true"
     with pytest.raises(SystemExit, match=text):
-        run(E + L_REP["[E + L_rep]"] + CORPUS + COMPLETEP_E + ["--steps", "3", "--save-dir", str(tmp_path / "run"),
-                                                               "--resume", str(tmp_path / "t_final.pth")])
+        run(RUN[rep] + L_REP[rep] + CORPUS + COMPLETEP_E + ["--steps", "3", "--save-dir", str(tmp_path / "run"),
+                                                            "--resume", str(tmp_path / "t_final.pth")])
