@@ -27,7 +27,10 @@ The checks. The columns and the row count must be equal, and each value within a
 in another order: the ATen kernels with no vector instructions (ATEN_CPU_CAPABILITY=default) move each number by 8.5e-7
 or less (#534). Two runs with the same kernels give the same text. Each l_*, val_err* and sigreg* value of each step is
 not 0. A warmup of 1 step and an EMA momentum of 0.9 let the optimizer step, the weight decay and the teacher update
-move the numbers of step 2 (in the warmup of 10,000 steps, a change of the weight decay moves no bit):
+move the numbers of step 2 (in the warmup of 10,000 steps, a change of the weight decay moves no bit). The recipe values
+has no warmup and the rate 2e-3: thus its cosine decay gives the rate 1e-3 at step 1 (the middle of the cosine) and 0 at
+step 2, and step 2 reads the shape of the cosine. The numbers of 2 steps read only the first AdamW update: the 3 steps
+of run C read the second one (beta2, the linear decay).
 
 - With no teacher update, a number of step 2 of each latent recipe moves by 3.6e-4 or more (timestral_align is the
   smallest). The EMA momentum of run C (0.99995, then a ramp to 1) moves its teacher very little.
@@ -39,13 +42,16 @@ The tests run on the CPU: on a GPU, the last bits of a value change with the mod
 
 The rows. In each recipe of a latent loss, the seed gives a target to each window of each step. The recipe contrastive
 has 2 rows: thus the series family and the rows family of the contrastive loss read another row. The recipes align and
-additions have 1 row (additions: 2 channels). Their mixup blends the row with itself. The Timestral recipes have 4 to 12
-rows. Each has 2 rows or more with targets at each step, a short series at 1 step or more and a mixup at 1 step or more.
-The recipe values has 1 real row and 1 forked ARMA row. At step 2, its real row is a short series, and the mixup blends
-it with the ARMA row. The mix of values is the paper mix with no triplet: it gives an odd count of ARMA rows, which the
-timestral mix can not give. tests/test_covariates.py checks the batches of --mix paper with a triplet bit for bit (a
-digest). The recipe timestral_contrastive has a pair of ARMA rows. In its 2 steps, a composite row with no part takes an
-ARMA series, and another a free wave (the 2 branches of data.composite_row).
+additions have 1 row (additions: 2 channels). Their mixup blends the row with itself, and their series family and rows
+family are empty: the recipe contrastive and the Timestral recipes read these families. The recipes of our backbone have
+no crossfade row: the digests of tests/test_covariates.py check the crossfade rows and the triplets of the rules before
+#518 bit for bit. The Timestral recipes have 4 to 12 rows. Each has 2 rows or more with targets at each step, a short
+series at 1 step or more and a mixup at 1 step or more. The recipe values has 1 real row and 1 forked ARMA row. At step
+2, its real row is a short series, and the mixup blends it with the ARMA row. The mix of values is the paper mix with no
+triplet: it gives an odd count of ARMA rows, which the timestral mix can not give. tests/test_covariates.py checks the
+batches of --mix paper with a triplet bit for bit (a digest). The recipe timestral_contrastive has a pair of ARMA rows.
+In its 2 steps, a composite row with no part takes an ARMA series, and another a free wave (the 2 branches of
+data.composite_row).
 
 The corpus of tests/data has 2 small sources in the layout of GiftEvalPretrain: 3 hourly series, and 3 yearly series
 that are shorter than 2 patches, thus they have no target with the rules before #518. In the index, the hourly source
@@ -56,13 +62,14 @@ The B4 score: score.py reads the 2 sources of the corpus as 2 configurations of 
 1,452 values and a forecast of 48 values (3 patches). m4_yearly has 3 windows of 6 to 25 values, thus left padding, and
 a forecast of 6 values. The score of a head of our backbone reads the last 256 values of each window (--context 256: 16
 patches, before #534 the 1,024 values of the training window). The score of the Timestral head reads its window of 256
-values. The yearly values are near 5,000: one float32 step of a forecast value moves MAE[0.5] of m4_yearly by about 2e-5
-of its value.
+values, the default of score.py. The yearly values are near 5,000: one float32 step of a forecast value moves MAE[0.5]
+of m4_yearly by about 2e-5 of its value.
 
-The heads. The heads of the paper read the model of the align case, and train 2 steps on 1 row. The attention head and
-the linear head are in the group of align. The resblock head is in a group of its own: the worker of that group trains
-the align case again (with 1 worker, the module fixture trains it one time). The head of the Timestral backbone reads
-the model of timestral_align.
+The heads. The heads of the paper read the model of the align case, and train 2 steps on 2 rows (with 1 row, the count
+of the rows of the stream would not show a wrong step of the count). The attention head is in the group of align. The
+linear head and the resblock head are in groups of their own: the worker of each of these groups trains the align case
+again (with 1 worker, the module fixture trains it one time). The head of the Timestral backbone reads the model of
+timestral_align.
 
 The Timestral backbone with the query tokens (#513) has no paper run. The student of timestral_contrastive drops keys
 (--dropkey 0.7): thus at step 1 its latents are not those of its teacher, and gap_latent is a real number. Without
@@ -124,9 +131,10 @@ RUN_C = ["--arch", "timestral", "--query-tokens", "--covariates", "--rep-weight"
 RECIPES = {"align": ["--seed", "2", "--batch-size", "1", "--mix", "real"] + OURS + EMA + OLD_DEFAULTS,
            "contrastive": ["--loss", "contrastive", "--seed", "3", "--batch-size", "2", "--mix", "real"] + OURS + EMA
            + OLD_DEFAULTS,
-           # the paper mix with no triplet: 1 real row and 1 forked ARMA row
+           # the paper mix with no triplet: 1 real row and 1 forked ARMA row. No warmup: the cosine decay gives the
+           # rate 1e-3 at step 1 (lr/2), thus step 2 reads the shape of the cosine.
            "values": ["--loss", "values", "--horizons", "2", "--mix", "paper", "--triplets", "0", "--arma-ratio", "0.5",
-                      "--batch-size", "2", "--seed", "0"] + OURS,
+                      "--batch-size", "2", "--seed", "0", "--warmup", "0", "--lr", "2e-3"] + OURS,
            # 1 row of 2 channels, and 1 forecaster layer for the 7 rolled copies
            "additions": ["--loss", "contrastive", "--channels", "2", "--horizons", "8", "--horizon-weights", "halving",
                          "--align-weight", "5", "--seed", "3", "--batch-size", "1", "--mix", "real", "--steps", "2",
@@ -137,13 +145,13 @@ RECIPES = {"align": ["--seed", "2", "--batch-size", "1", "--mix", "real"] + OURS
                                                  "--arma-ratio", "0.25", "--composite-ratio", "0.375",
                                                  "--crossfade-ratio", "0.125", "--dropkey", "0.7"] + EMA + NO_SPHERE,
            "timestral_run_c": RUN_C + NO_SPHERE, "timestral_run_c_sphere": RUN_C + SPHERE}
-CHECKPOINT = {"additions", "timestral_align"}   # the recipes that keep the gradient checkpoint of torch
-HEAD = ["--steps", "2", "--batch-size", "1", "--device", "cpu", "--run-name", "h"] + CORPUS
+CHECKPOINT = {"contrastive", "timestral_align"}   # the recipes that keep the gradient checkpoint of torch
+HEAD = ["--steps", "2", "--batch-size", "2", "--device", "cpu", "--run-name", "h"] + CORPUS
 # The heads: (the backbone case, the head). The heads of the paper read the model of the align case.
 HEADS = {**{head: ("align", head) for head in train_head.HEADS}, "timestral_resblock": ("timestral_align", "resblock")}
 CONTEXT = {head: 256 for head in train_head.HEADS}   # the values of a window that the B4 score of our backbone reads
-# The group of the tests of each head: the worker of the group resblock trains the align case again.
-GROUP = {"attention": "align", "linear": "align", "resblock": "resblock", "timestral_resblock": "timestral_align"}
+# The group of the tests of each head: the workers of the groups linear and resblock train the align case again.
+GROUP = {"attention": "align", "linear": "linear", "resblock": "resblock", "timestral_resblock": "timestral_align"}
 
 
 def direct(function, *args, use_reentrant=None, **kwargs):
@@ -183,7 +191,7 @@ def train_case(case, path, folder):
     torch.set_num_threads(1)
     with settings(case not in CHECKPOINT):
         if case in RECIPES:
-            train.main(RECIPES[case] + SMALL + ["--save-dir", str(path)])
+            train.main(SMALL + RECIPES[case] + ["--save-dir", str(path)])   # a flag of a recipe wins over SMALL
         else:
             backbone, head = HEADS[case]
             train_head.main(["--backbone", str(folder(backbone) / "t_final.pth"), "--head", head,

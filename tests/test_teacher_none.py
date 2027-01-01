@@ -20,13 +20,17 @@ import train  # noqa: E402
 DATA = Path(__file__).resolve().parent / "data"
 CORPUS = ["--data-root", str(DATA / "corpus"), "--data-index", str(DATA / "index.json.gz")]
 NONE = ["--teacher", "none", "--rep-weight", "0"]
-# A tiny model of 64 values (4 patches, forecast blocks of 1 patch). The rows of a test have the values of --window.
-TINY = ["--arch", "timestral", "--query-tokens", "--width", "32", "--heads", "2", "--encoder-layers", "1",
-        "--forecaster-layers", "1", "--window", "64", "--device", "cpu"]
+# A tiny model of 64 values (4 patches). The rows of a test have the values of --window. The forecast blocks of its
+# query tokens have 1 to 2 patches, as the default at 256 values before #534. The default at 64 values is 1 patch:
+# then no query token is in the second patch of a block, and a fault of the anchor of such a token (TB.sample_blocks)
+# goes through.
+MODEL = ["--arch", "timestral", "--width", "32", "--heads", "2", "--encoder-layers", "1", "--forecaster-layers", "1",
+         "--device", "cpu"]
+TINY = MODEL + ["--query-tokens", "--window", "64", "--forecast-block", "2"]
 ENCODER = "transformer.encoder_layers."     # the parameters of the encoder layers, which give h
 # The tiny model with our forecaster (no --query-tokens): f and its rollout give one L_align term for each horizon. Its
 # rows have 128 values (8 patches): at 64 values, the horizon 3 has no term.
-TINY_HORIZONS = [f for f in TINY if f != "--query-tokens"] + ["--window", "128"]
+TINY_HORIZONS = MODEL + ["--window", "128"]
 FORECASTER = ("transformer.layers.", "transformer.forecaster_norm.")    # the parameters of the forecaster
 # The FLAGS of the run of #528: those of [S64] (#513) with --teacher none --sigreg-t 1 in place of --ema-schedule ramp.
 RUN = ("--arch timestral --query-tokens --rep-weight 0 --teacher none --sigreg-t 1 --window 32768 --batch-size 64 "

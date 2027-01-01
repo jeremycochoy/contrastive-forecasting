@@ -19,9 +19,10 @@ tests, and the docstring of the test tells how. The factors keep the properties 
 - the attention scale sqrt(8) / 16, sqrt(2 / 5) and 2 / 5 have a float32 value that is another number,
 - in each stack of 5 layers, 1 layer has the variate attention of --covariates (TimestralStack: each fourth block), as
   each stack of [L9-Fixed] has 2.
-The runs read the corpus of tests/data on the CPU: 2 steps of 6 rows, with a window of 32 values (2 patches), thus
-forecast blocks of 1 patch (1 to 2 patches at the window of 256 values of the full tests). The stream keeps SHUFFLE
-draws in its shuffle buffer (data.SHUFFLE_WINDOWS), not 4,096, thus it makes fewer draws before the first step."""
+The runs read the corpus of tests/data on the CPU: 2 steps of 6 rows, with a window of 48 values (3 patches) and
+forecast blocks of 1 to 2 patches (--forecast-block 2), as at the window of 256 values of the full tests. At 2 patches,
+each block has 1 patch, and no query token is in the second patch of a block. The stream keeps SHUFFLE draws in its
+shuffle buffer (data.SHUFFLE_WINDOWS), not 4,096, thus it makes fewer draws before the first step."""
 import csv
 import functools
 import json
@@ -44,18 +45,18 @@ import train_head  # noqa: E402
 DATA = Path(__file__).resolve().parent / "data"
 CORPUS = ["--data-root", str(DATA / "corpus"), "--data-index", str(DATA / "index.json.gz")]
 SHUFFLE = 8   # the draws of the shuffle buffer of the stream (data.SHUFFLE_WINDOWS)
-# The FLAGS of [E] (window 32,768, 6 + 6 layers, width 256, 8 heads of 32) at the sizes of the tests: a window of 32
-# values (2 patches, thus forecast blocks of 1 patch), 2 + 2 layers, the width 32, 4 heads of 8, 2 steps and the CPU. A
-# step has 6 rows: 2 forked ARMA rows, 1 composite row, 1 crossfade row and 2 real rows. Both steps have the rate 1e-3,
-# thus each weight moves at each step. With the seed 3, the 2 composite rows of the 2 steps have all their parts off
-# (data.composite_row), and they come on in the 2 ways of the code, as in the many composite rows of the full sizes.
-WINDOW = 32
-E = ["--arch", "timestral", "--query-tokens", "--ema-schedule", "ramp", "--window", str(WINDOW), "--batch-size", "6",
-     "--covariates", "--arma-ratio", "0.3", "--composite-ratio", "0.2", "--crossfade-ratio", "0.2", "--mixup-p", "0.3",
-     "--seed", "3", "--steps", "2", "--lr", "1e-3", "--warmup", "1", "--schedule", "constant", "--width", "32",
-     "--heads", "4", "--encoder-layers", "2", "--forecaster-layers", "2", "--patch", "16", "--late-queries", "off",
-     "--latent-sphere", "true", "--device", "cpu", "--log-every", "1", "--save-every", "1000", "--save-at", "",
-     "--run-name", "t"]
+# The FLAGS of [E] (window 32,768, 6 + 6 layers, width 256, 8 heads of 32) at the sizes of the tests: a window of 48
+# values (3 patches) with forecast blocks of 1 to 2 patches, 2 + 2 layers, the width 32, 4 heads of 8, 2 steps and the
+# CPU. A step has 6 rows: 2 forked ARMA rows, 1 composite row, 1 crossfade row and 2 real rows. Both steps have the rate
+# 1e-3, thus each weight moves at each step. With the seed 43, the 2 composite rows of the 2 steps have all their parts
+# off (data.composite_row), and they come on in the 2 ways of the code, as in the many composite rows of the full sizes.
+WINDOW = 48
+E = ["--arch", "timestral", "--query-tokens", "--ema-schedule", "ramp", "--window", str(WINDOW), "--forecast-block",
+     "2", "--batch-size", "6", "--covariates", "--arma-ratio", "0.3", "--composite-ratio", "0.2", "--crossfade-ratio",
+     "0.2", "--mixup-p", "0.3", "--seed", "43", "--steps", "2", "--lr", "1e-3", "--warmup", "1", "--schedule",
+     "constant", "--width", "32", "--heads", "4", "--encoder-layers", "2", "--forecaster-layers", "2", "--patch", "16",
+     "--late-queries", "off", "--latent-sphere", "true", "--device", "cpu", "--log-every", "1", "--save-every", "1000",
+     "--save-at", "", "--run-name", "t"]
 # The values of a frozen pass: 3 patches. Thus a row with no value in its first 20 values has 1 patch with no observed
 # value, 1 patch with some, and 1 patch with a query token after them.
 PASS = 48

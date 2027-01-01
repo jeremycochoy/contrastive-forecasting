@@ -51,8 +51,8 @@ SHUFFLE = 8     # the draws of the shuffle buffer of the stream (data.SHUFFLE_WI
 HIDDEN = 64     # the hidden width of a resblock head (NarrowHead)
 QUERY_WINDOW = 256   # the window of the proofs of the query tokens: 16 patches, forecast blocks of 2 patches
 SMALL = 128          # the window of the pooled losses and of the decode: 8 patches, forecast blocks of 1 or 2 patches
-# 2 real rows, 1 composite row and 1 crossfade row: the yearly rows of the corpus have no target. A case trains 1 step:
-# the step runs each code path of its flags.
+# 2 real rows, 1 composite row and 1 crossfade row: the yearly rows of the corpus have no target. A case trains 2 steps,
+# as before #534: the second step reads the weights after an AdamW step and an EMA update.
 TINY = ["--arch", "timestral", "--width", "32", "--heads", "2", "--encoder-layers", "1", "--forecaster-layers", "1",
         "--batch-size", "4", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25", "--seed", "2",
         "--warmup", "1", "--device", "cpu", "--log-every", "1", "--save-every", "1000", "--save-at", "",
@@ -141,13 +141,13 @@ def trained(tmp_path_factory):
 
 @pytest.mark.parametrize("case", [pytest.param(case, marks=pytest.mark.group(GROUPS[case])) for case in CASES])
 def test_train_head_score(case, trained, narrow, monkeypatch):
-    """The contrastive case reads the run of 2 steps of test_the_parts_of_the_losses_csv_add_up_to_l_joint (the same
-    flags). The window of a case: window_of its flags, 64, 80, 128 or 160 values. The head step writes its files in the
-    folder of the run, as in the code before."""
-    steps = 2 if case == "contrastive" else 1
-    folder = trained(CASES[case], steps)
+    """The contrastive case reads the run of test_the_parts_of_the_losses_csv_add_up_to_l_joint (the same flags). The
+    window of a case: window_of its flags, 64, 80, 128 or 160 values. The runs give --window, thus a check reads the
+    default window of the flags of the case: 1,024 values, the window of the runs before #534. The head step writes its
+    files in the folder of the run, as in the code before."""
+    folder = trained(CASES[case], 2)
     losses = rows(folder / "t_losses.csv")
-    assert len(losses) == steps and all(math.isfinite(float(r["loss"])) for r in losses)
+    assert len(losses) == 2 and all(math.isfinite(float(r["loss"])) for r in losses)
     for term in (k for k in losses[0] if k.startswith(("l_align", "l_joint"))):   # each horizon has targets
         assert any(float(r[term]) for r in losses)
     backbone_path = str(folder / "t_final.pth")
@@ -160,6 +160,7 @@ def test_train_head_score(case, trained, narrow, monkeypatch):
     assert backbone.sphere_on == ("--latent-sphere" not in CASES[case])   # the default sphere, as the head reads it
     patch = 32 if "--patch" in CASES[case] else 16
     assert backbone.W == patch and backbone.window * backbone.W == window_of(CASES[case])
+    assert train.parse_args(TINY + CASES[case]).window == 1024   # the default window, with no --window
     if backbone.query_tokens:   # one term: each query token at the weight 1
         assert list(head_losses[0]) == ["step", "loss", "hf_rows_consumed"]
     head = train_head.load_head(str(folder / "h_final.pth"), backbone.width)
@@ -319,12 +320,16 @@ def test_no_forecast_reads_a_later_value(query_tokens, window):
     torch.testing.assert_close(h_y[:, :p], h_x[:, :p])
     if query_tokens:
         # A query token reads only the patches before its block: the tokens of each block that starts at patch p or
-        # before do not change. The tokens of the later blocks read the new values.
-        torch.manual_seed(1)
+        # before do not change. The tokens of the later blocks read the new values. The seed 5 draws a block across p:
+        # it starts at p or before and ends after p. Its tokens after p must not read patch p. A token that reads the
+        # patches before itself, not before its block, reads it. With blocks of 1 or 2 patches (256 values), the seed 1
+        # of the code before #534 draws no block across p.
+        torch.manual_seed(5)
         q_x, anchor, active = model.tiled_queries(h_x, ~valid)
-        torch.manual_seed(1)
+        torch.manual_seed(5)
         q_y, _, _ = model.tiled_queries(h_y, ~valid)
         assert bool((anchor[active] <= p).any()) and bool((anchor[active] > p).any())
+        assert bool((active & (anchor <= p) & (torch.arange(anchor.shape[1]) > p)).any())   # a block across p
         torch.testing.assert_close(q_y[anchor <= p], q_x[anchor <= p])
         assert not torch.allclose(q_y[anchor > p], q_x[anchor > p])
     else:
@@ -626,10 +631,13 @@ def test_the_cap_keeps_a_forecast_near_the_observed_values_of_its_context():
 @PROOFS
 def test_the_decode_of_timestral_reads_the_full_context_in_each_pass(small_forecasters, monkeypatch):
     """timestral forecaster.py, max_context: a pass reads the full context, 8 patches here. The decode before #518
-    reads the window less the forecast block, 6 patches."""
+    reads the window less the forecast block, 6 patches. The horizon is 1 patch: the pass has 1 query token, less than
+    the block of 2 patches, as before #534 (1 token, blocks of 8). Thus the check also stops a pass that reads the
+    window less its tokens (7 patches)."""
     seen, block = [], M.TimestralBackbone.forecast_block
     monkeypatch.setattr(M.TimestralBackbone, "forecast_block",
                         lambda self, ctx, *a, **k: seen.append(ctx.shape[1]) or block(self, ctx, *a, **k))
     for forecaster in small_forecasters:   # the decode of Timestral, then the decode before #518
-        forecaster.b4(contexts(window=SMALL))
+        score.Forecaster(forecaster.backbone, forecaster.head, 16, "H", torch.device("cpu"),
+                         decode=forecaster.decode).b4(contexts(window=SMALL))
     assert seen == [8, 6]

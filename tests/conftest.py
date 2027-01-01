@@ -10,6 +10,8 @@ memory. The other workers see no GPU. The main process does not start CUDA: a fo
 use the GPU.
 
 CF_TEST_WORKERS sets the count of all the workers. With 1, the tests run in the main process, in the order of pytest.
+
+TORCHINDUCTOR_VEC_ISA_OK=1 changes no code path on elisa: with and without it, inductor finds AVX2 only (2027-01-01).
 """
 import gc
 import os
@@ -22,6 +24,10 @@ THREADS = "1"
 for _name in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "TORCHINDUCTOR_COMPILE_THREADS"):
     os.environ[_name] = THREADS
 os.environ["PYTORCH_NVML_BASED_CUDA_CHECK"] = "1"   # torch.cuda.is_available() reads NVML and does not start CUDA
+# TORCHINDUCTOR_VEC_ISA_OK: a compile with a kernel for the CPU (the compiled head has one) does not start a Python
+# process that imports torch to check each vector instruction set that the CPU has (2 s of CPU time). The compiler
+# then takes the first set that the CPU has, the set that the check gives on a machine whose compiler builds it.
+os.environ.setdefault("TORCHINDUCTOR_VEC_ISA_OK", "1")
 # torch_xla is not installed. With no GPU, each torch.autocast("cuda") looks for it on disk (5 ms in a training step):
 # this entry gives the same answer at once.
 sys.modules.setdefault("torch_xla", None)
@@ -73,8 +79,8 @@ GPU_MIB = [int(m) for m in os.environ.get("CF_TEST_GPU_MIB", "").split(",") if m
 # The files with GPU tests: a GPU worker collects them, runs their GPU tests, and gives their other tests to the next
 # workers that ask. Then the files that take the most time. The workers take these files first.
 GPU_FILES = ("test_speed.py", "test_kernels.py", "test_timestral_blocks.py")
-FIRST = GPU_FILES + ("test_mup.py", "test_numbers.py", "test_timestral.py", "test_init_from.py", "test_latent_metrics.py",
-                     "test_schedule.py")
+FIRST = GPU_FILES + ("test_mup.py", "test_numbers.py", "test_timestral.py", "test_init_from.py",
+                     "test_latent_metrics.py", "test_schedule.py")
 
 
 @pytest.hookimpl(tryfirst=True)
@@ -121,16 +127,22 @@ def group_key(item):
 
 
 def units_of(config):
-    """The test files of the command, the files of FIRST first. A directory gives its test files."""
-    patterns, units = config.getini("python_files"), []
+    """The test files of the command, the files of FIRST first. A directory gives its test files. A unit is a tuple of
+    the arguments of one file: the test ids of one file make one unit, thus one worker collects them, and their module
+    fixtures start one time, as in one process. A whole file replaces the test ids of the same file."""
+    patterns, units = config.getini("python_files"), {}
     for arg in config.args:
         path = Path(config.invocation_params.dir, arg.split("::")[0])
         if path.is_dir():
-            units += sorted(str(p) for p in path.rglob("*.py") if any(fnmatch.fnmatch(p.name, pat) for pat in patterns))
-        else:
-            units.append(arg)
+            for file in sorted(p for p in path.rglob("*.py") if any(fnmatch.fnmatch(p.name, pat) for pat in patterns)):
+                units[file.resolve()] = [str(file)]
+        elif "::" not in arg:
+            units[path.resolve()] = [arg]
+        elif all("::" in a for a in units.setdefault(path.resolve(), [])):
+            units[path.resolve()].append(arg)
     rank = {name: k for k, name in enumerate(FIRST)}
-    return sorted(units, key=lambda unit: rank.get(Path(unit.split("::")[0]).name, len(FIRST)))
+    return sorted((tuple(args) for args in units.values()),
+                  key=lambda unit: rank.get(Path(unit[0].split("::")[0]).name, len(FIRST)))
 
 
 class Sender:
@@ -178,7 +190,7 @@ class Worker:
         of the items. A worker collects a file one time."""
         if unit not in self.files:
             groups, first = {}, set()
-            for item in self.session.perform_collect([unit]):
+            for item in self.session.perform_collect(list(unit)):
                 key, mark = group_key(item), item.get_closest_marker("group")
                 groups.setdefault(key, []).append(item)
                 if mark is not None and mark.kwargs.get("first"):
@@ -253,10 +265,12 @@ class Workers:
         self.session, self.config = session, session.config
         # (file, group key, for the GPU workers only, for the first GPU worker only). A file of GPU_FILES goes to a GPU
         # worker.
-        self.queue = [(unit, None, Path(unit.split("::")[0]).name in GPU_FILES, False) for unit in units_of(self.config)]
+        self.queue = [(unit, None, Path(unit[0].split("::")[0]).name in GPU_FILES, False)
+                      for unit in units_of(self.config)]
         self.pool, self.ended = {}, 0   # the count of the tests that gave their last report
         # The objects of torch and of the code go out of the collections of the garbage collector, and the workers
-        # keep it off: no collection takes 0.16 s in a random test or copies the shared memory pages of the main process.
+        # keep it off: no collection takes 0.16 s in a random test or copies the shared memory pages of the main
+        # process.
         gc.freeze()
         # The main process makes the temporary folder: a worker that made it would first delete it, with the folders
         # of the other workers in it.

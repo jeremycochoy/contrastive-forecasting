@@ -138,6 +138,7 @@ def trained(tmp_path_factory):
     """The folder of 1 training step of a small Timestral backbone with the query tokens, then of 1 head step."""
     path = tmp_path_factory.mktemp("window")
     torch.set_num_threads(1)
+    HEAD_ROWS.clear()   # a worker can set up the fixture again after a test of another file
     normalise = train_head.normalise
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)

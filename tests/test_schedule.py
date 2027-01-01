@@ -39,13 +39,14 @@ SMALL = ("--arch timestral --query-tokens --window 32 --width 32 --heads 2 --enc
 # records of the saves. These flags change no rate and no record of a save, and a step costs less. The run of cosine
 # (save_of) has the loss and the teacher of SMALL: the heads read its backbone.
 LEAN = SMALL + "--teacher none --rep-weight 0 --sigreg-e 0 --sigreg-h 0 --mixup-p 0".split()
-# The stop loop of test_each_resume_continues_the_linear_schedule: 5 steps of LEAN with linear, a warmup of 3 steps and
-# a save of each step. The trainer stops after its saves of the steps of STOPS. LINEAR: the rates of the 5 steps
+# The stop loop of test_each_resume_continues_the_linear_schedule: 7 steps of LEAN with linear, a warmup of 3 steps and
+# a save of each step. The trainer stops after its saves of the steps of STOPS. LINEAR: the rates of the 7 steps
 # (lr_at). In the warmup, the rate is lr * step / 3. The rate is lr at the end of the warmup, then it decreases on a
-# straight line to 0 at step 5.
-LOOP = ["--schedule", "linear", "--steps", "5", "--warmup", "3", "--save-every", "1"]
+# straight line to 0 at step 7. The decay has 4 steps: a cosine gives 8.54e-4 and 1.46e-4 in place of 7.5e-4 and
+# 2.5e-4. (With a decay of 2 steps, the cosine and the straight line give the same rates.)
+LOOP = ["--schedule", "linear", "--steps", "7", "--warmup", "3", "--save-every", "1"]
 STOPS = (1, 3, 4)
-LINEAR = [1e-3 / 3, 2e-3 / 3, 1e-3, 5e-4, 0.0]
+LINEAR = [1e-3 / 3, 2e-3 / 3, 1e-3, 7.5e-4, 5e-4, 2.5e-4, 0.0]
 # The rates of the steps 4 to 6 of SMALL with cosine: the middle of the decay, 3/4 of it, and its end.
 COSINE_4_TO_6 = [5e-4, 1.4644660940672628e-4, 0.0]
 
@@ -148,7 +149,7 @@ def test_each_resume_continues_the_linear_schedule(rates, tmp_path, monkeypatch)
     """The stop loop of the runner: the trainer stops after its saves of the steps 1, 3 and 4, and each start resumes
     from the last save. The first stop and its resume are in the warmup. The second stop is at the end of the warmup,
     and its resume starts the decay. The third stop and its resume are in the decay. (Before #534: 2 runs of 6 steps,
-    with the warmups 2 and 4 and the stops after the saves of the steps 2 and 4. The one loop of 5 steps has the stops
+    with the warmups 2 and 4 and the stops after the saves of the steps 2 and 4. The one loop of 7 steps has the stops
     of the 2 runs: in the warmup, at its end, and in the decay.)"""
     flags = LEAN + LOOP + ["--save-dir"]
     train.main(flags + [str(tmp_path / "whole")])
@@ -165,9 +166,9 @@ def test_each_resume_continues_the_linear_schedule(rates, tmp_path, monkeypatch)
             resume = ["--resume", str(parts / f"{name}_0k.pth")]
     train.main(flags + [str(parts)] + resume)
     assert rates == whole
-    for name, step in (("t_0k", 1), ("t_r2_0k", 3), ("t_r3_0k", 4), ("t_r4_final", 5)):
+    for name, step in (("t_0k", 1), ("t_r2_0k", 3), ("t_r3_0k", 4), ("t_r4_final", 7)):
         state = torch.load(parts / f"{name}_optimizer.pth", weights_only=False)
-        assert [state[k] for k in ("step", "schedule", "steps", "lr", "warmup")] == [step, "linear", 5, 1e-3, 3]
+        assert [state[k] for k in ("step", "schedule", "steps", "lr", "warmup")] == [step, "linear", 7, 1e-3, 3]
 
 
 def error_of_resume(save, flags, folder):

@@ -32,7 +32,8 @@ CORPUS = ["--data-root", str(DATA / "corpus"), "--data-index", str(DATA / "index
 
 
 def GPU(test):
-    """The marks of a test that needs a GPU: it runs in the GPU worker of tests/conftest.py, and it skips with no GPU."""
+    """The marks of a test that needs a GPU: it runs in the GPU worker of tests/conftest.py, and it skips with no
+    GPU."""
     return pytest.mark.gpu(pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a GPU")(test))
 
 
@@ -42,15 +43,16 @@ def GPU(test):
 MIN_STEPS_PER_S = 1.0
 
 
+class Stop(Exception):
+    """The test stops a training after a save."""
+
+
 @GPU
 @pytest.mark.group("default-model", large=True)
 def test_speed(tmp_path, capsys):
-    """The default model at 4 rows: at 4 and 8 rows, most of the time of a step is its fixed cost. 4 rows take about
-    300 MiB less GPU memory than 8. A step that waits 1 s more (a sleep after the backward) fails the bound at 4 rows
-    as at 8 rows."""
-    train.main(["--steps", "6", "--batch-size", "4", "--log-every", "3", "--save-every", "1000",
+    train.main(["--steps", "10", "--batch-size", "8", "--log-every", "5", "--save-every", "1000",
                 "--save-at", "", "--save-dir", str(tmp_path), "--run-name", "t"] + CORPUS)
-    # The last rate is that of the steps 4 to 6: step 1 holds the start of CUDA.
+    # The last rate is that of the steps 6 to 10: step 1 holds the start of CUDA.
     rate = float(re.findall(r"([\d.]+) steps/s", capsys.readouterr().out)[-1])
     assert rate >= MIN_STEPS_PER_S
 
@@ -298,10 +300,20 @@ def test_a_compiled_step_with_dropout_runs_the_fused_attention_and_repeats_with_
 def test_a_save_of_the_eager_dropout_path_resumes_on_the_fused_kernels(tmp_path, capsys, monkeypatch):
     """The code f2c21236 trains --dropout 0.1 with the attention of torch and no compile. A save of this path (here
     --kernels torch --compile false) resumes with the flags of the run: the compiled layers and the dropout of the
-    fused attention. The run continues from the step of the save, with its GPU generator, and its loss is finite."""
+    fused attention. The run continues from the step of the save, with its GPU generator, and its loss is finite. The
+    eager run stops after its save of step 2: no check reads its steps 3 and 4 (each step of the eager attention waits
+    for the GPU about 130 times)."""
     run = SMALL + ("--dropout 0.1 --arma-ratio 0.25 --composite-ratio 0.375 --crossfade-ratio 0.375 --steps 4 "
                    "--warmup 1 --save-at 2 --save-every 1000 --log-every 1 --run-name d").split()
-    train.main(run + ["--kernels", "torch", "--compile", "false", "--save-dir", str(tmp_path / "eager")])
+    save = train.save
+
+    def save_and_stop(path, model, opt, step, *args):
+        save(path, model, opt, step, *args)
+        if step == 2:
+            raise Stop
+    with monkeypatch.context() as patch, pytest.raises(Stop):
+        patch.setattr(train, "save", save_and_stop)
+        train.main(run + ["--kernels", "torch", "--compile", "false", "--save-dir", str(tmp_path / "eager")])
     capsys.readouterr()
     calls = dropout_spy(monkeypatch)
     train.main(run + ["--save-dir", str(tmp_path / "fused"), "--resume", str(tmp_path / "eager" / "d_0k.pth")])
@@ -317,12 +329,13 @@ def test_a_save_of_the_eager_dropout_path_resumes_on_the_fused_kernels(tmp_path,
 @pytest.mark.group("head-run", large=True)
 def test_a_head_run_takes_segments_that_grow(tmp_path):
     """train_head.main on a GPU sets expandable_segments in the cache of torch: copy_loss gives the head another count
-    of latents at each step, and with fixed segments the cache grew from 18 to 30 GB in 2,000 steps (RTX 5090)."""
+    of latents at each step, and with fixed segments the cache grew from 18 to 30 GB in 2,000 steps (RTX 5090). main
+    sets it before its first step: 1 step (2 before #534) gives the same check."""
     torch.manual_seed(0)
     backbone = M.build_backbone(arch="timestral", width=64, heads=1, encoder_layers=1, forecaster_layers=1,
                                 query_tokens=True, block_size=8, window=32)
     torch.save(backbone.state_dict(), tmp_path / "b.pth")
-    train_head.main(["--backbone", str(tmp_path / "b.pth"), "--covariates", "--steps", "2", "--batch-size", "4",
+    train_head.main(["--backbone", str(tmp_path / "b.pth"), "--covariates", "--steps", "1", "--batch-size", "4",
                      "--compile", "false", "--save-dir", str(tmp_path), "--run-name", "h"] + CORPUS)
     torch.empty(2 ** 26, device="cuda")   # a new segment of 256 MiB
     assert any(segment["is_expandable"] for segment in torch.cuda.memory_snapshot())

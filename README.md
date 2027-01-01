@@ -762,8 +762,34 @@ it, the multivariate mode scores it with the univariate code. `context.txt` hold
 python3 -m pytest tests
 ```
 
-The tests take about 50 s on a machine with a GPU (157 tests in 52.7 s on a shared RTX 4090 of elisa,
-and 186 tests in about 80 s on the same machine with more load). `tests/test_numbers.py` trains 3 steps of a small
+The command runs all the tests, the GPU tests included. On elisa, with warm caches of Triton and torch.compile, it
+takes T_WARM s (median of 10 runs, nice 0, a load of L_WARM, a shared RTX 4090 at U_WARM % use by other jobs). The
+first run on a machine compiles the kernels of Triton and the layers of torch.compile: it takes T_COLD s. The GPU
+worker sets this time: its compiled steps and its waits for the busy GPU. The CPU tests end after about T_CPU s.
+
+`tests/conftest.py` runs the tests in parallel (#534):
+
+- The main process imports torch, `torch._dynamo` and the code of the training one time. Then it forks 8 workers
+  (`CF_TEST_WORKERS`). Each worker runs 1 thread of torch, thus the suite takes at most 8 cores. Each worker collects
+  the test files that it runs, with their own imports.
+- A worker asks for the next file. A file can split into groups (`@pytest.mark.group`): the groups of one file run in
+  parallel workers. The files that take the most time start first.
+- The GPU tests (`@pytest.mark.gpu`) run in 1 GPU worker, on the GPU with the most free memory. This worker takes
+  about GPU_MIB MiB of GPU memory at its peak: book it, or check the room of the GPU, before a run on a shared GPU.
+  The other workers see no GPU. With no GPU, the GPU tests skip. `CF_TEST_GPU_WORKERS=2` runs 2 GPU workers, and
+  `CF_TEST_GPU_MIB=600,250` limits the memory of the allocator of torch in each one (a test above its limit fails).
+- The CPU workers collect no garbage (`gc.disable`): the tests make many objects, and each worker ends after its last
+  test. The GPU worker collects garbage: a cycle of objects can hold GPU memory.
+- torch.compile compiles in the process of its test (`TORCHINDUCTOR_COMPILE_THREADS=1`), with no pool of compile
+  processes. `TORCHINDUCTOR_VEC_ISA_OK=1` skips the check of each vector instruction set of the CPU (a Python process
+  that imports torch): on elisa the compiler finds AVX2 with and without the check.
+- Before each test, a fixture sets 1 thread, the seed 0 and the default TF32 flags: a test does not read the state of
+  the tests before it in its worker.
+- A test that fails in a worker, a worker that stops, and a collected test with no result each fail the suite
+  (`tests/test_runner.py`).
+- `CF_TEST_WORKERS=1` runs all the tests in one process, in the order of pytest: use it with a debugger.
+
+`tests/test_numbers.py` trains 3 steps of a small
 model for each loss, then 3 steps of each head, on the CPU. It compares each value with stored numbers
 of the code of the paper runs. Then `score.py` scores each head with B4 on the corpus of the tests:
 `all_results.csv` must agree with the rows of the code before #513. The Timestral backbone with
@@ -788,8 +814,9 @@ masks, and a layer that gives the outputs of the query tokens only. The check of
 covariate row of the rollout. Its keys stop at its blank latents after the context. `tests/test_defaults.py` checks
 the defaults and the paper commands.
 `tests/test_schedule.py` checks `--schedule`: `constant` and `cosine` keep the rates of before `linear`, `linear`
-gives the rates of its example, and a resume that changes a linear decay stops with an error. It also trains runs
-with 2 stops, one of them in the warmup, and compares each rate with the rate of a run with no stop. It also checks
+gives the rates of its example, and a resume that changes a linear decay stops with an error. It also trains a run
+with 3 stops (in the warmup, at its end and in the decay), and compares each rate with the rate of a run with no stop.
+It also checks
 `--schedule` of `train_head.py`. With no flag, each head keeps the rate of each step of the code before the flag. With
 `linear`, the rate is the rate of the head at the end of the warmup, one half of it at the middle of the decay, and 0 at
 step `--steps`. A head run of 4 steps on the corpus of the tests gives these rates, and its saves record the schedule
@@ -799,8 +826,9 @@ with no record of the 2 flags resumes as before.
 AdamW, the rates, the stream and the row counts are new. The first pass is also that of the saved model on the rows of
 a series with a covariate, with the variate attention. A restart with the same flags and `--resume` gives the rates and
 the weights of a run with no stop. A save of another model stops the run, and so does a `--resume` of a save with
-another `--init-from`. A save of window 1,024 starts a run of window 4,096 with all its weights, and the saves of
-this run have the window 4,096. It also checks the example of the second stage and the rows of its step, and the rows
+another `--init-from`. A save of window 32 starts a run of window 256 with all its weights, and the saves of this run
+have the window 256 and its default forecast block. It also checks the example of the second stage and the rows of its
+step, and the rows
 of a step at window 32,768 and batch 64.
 `tests/test_gpu_generator.py` checks the generator of the GPU with no GPU: a generator of the CPU takes its place. A
 resume gives the draws and the weights of a run with no stop. With `--reseed-gpu`, or from a save with no state, the

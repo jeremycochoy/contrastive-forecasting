@@ -89,6 +89,14 @@ def gap(a, b):
     return ((a - b).norm() / b.norm()).double()
 
 
+def equal(pairs):
+    """torch.equal of each pair (x, y), with no copy from the GPU: the shapes are checked here, and the values give one
+    boolean tensor for each pair (read them with read)."""
+    pairs = list(pairs)
+    assert all(x.shape == y.shape for x, y in pairs)   # torch.equal also reads the shapes
+    return [(x == y).all() for x, y in pairs]
+
+
 def read(*tensors):
     """The values of the tensors of one value each, as Python floats (a boolean gives 0 or 1), with one copy from the
     GPU. A float32 value is exact in float64: each value is the float of its tensor."""
@@ -173,7 +181,8 @@ def against_float64(fn, monkeypatch, *inputs):
         leaves[0] = leaves[0].detach().clone().requires_grad_(True)
         value = fn(*leaves)
         if weight is None:   # the same values in the 2 modes: one copy to the GPU, then a cast there
-            weight = torch.randn(value.shape, generator=torch.Generator().manual_seed(1), dtype=torch.float64).to(DEVICE)
+            g = torch.Generator().manual_seed(1)
+            weight = torch.randn(value.shape, generator=g, dtype=torch.float64).to(DEVICE)
         (torch.where(torch.isfinite(value), value, 0) * weight.to(dtype)).sum().backward()
         out.append((value.detach().double(), leaves[0].grad.double()))
     return out
@@ -197,7 +206,7 @@ def test_series_negatives_of_latents_near_each_other(tau, opposite, spread, posi
     series = lambda a, k, p: L.xs_lse(a, k, p, tau).masked_fill(p[:, :-1], L.NEG_INF)
     (v1, g1), (v0, g0) = against_float64(series, monkeypatch, h[:, :-1], key, pad)
     finite, checks = torch.isfinite(v0), Checks()
-    checks.true((torch.isfinite(v1) == finite).all(), "the finite values")
+    checks.true(equal([(torch.isfinite(v1), finite)])[0], "the finite values")
     checks.true(finite.any() & (torch.where(finite, (v1 - v0) / v0, 0).abs().max() < 2e-4), "the log sum exp")
     checks.true(gap(g1, g0) < 3e-3, "the gradient of the log sum exp")
     rep = lambda a, k, p: L.rep_loss(a, k, p, tau, negatives=("series",), positive=positive)
@@ -491,7 +500,7 @@ def test_attention_with_dropout(streams, heads, head):
     fused, half, torch_half = run(True, torch.float32), run(True, HALF), run(False, HALF)
     kept, *errors = read(keep.float().mean(), *(gap(a, b) for a, b in zip(fused, exact)),
                          *(gap(a, c) for a, c in zip(half, exact)), *(gap(b, c) for b, c in zip(torch_half, exact)))
-    assert 0.6 < kept < 0.9
+    assert float(torch.tensor(0.6)) < kept < float(torch.tensor(0.9))   # in float32, as a float32 tensor compares
     assert all(e < 5e-6 for e in errors[:4])
     assert all(a < 1.5 * b for a, b in zip(errors[4:8], errors[8:]))
 
@@ -587,11 +596,9 @@ def test_the_seed_gives_the_mask():
         return [out, *torch.autograd.grad(out.square().sum(), (q, k, v))]
     a, b, c = run(11), run(11), run(12)
     one, other = (kernels.attention_keep(seed_of(s), N, S, 8, S, p) for s in (11, 12))
-    assert all(x.shape == y.shape for x, y in zip(a, c))   # torch.equal also reads the shapes
-    *equal, other_equal, agree = read(*((x == y).all() for x, y in zip(a, b)),
-                                      torch.stack([(x == y).all() for x, y in zip(a, c)]).any(),
-                                      (one == other).float().mean())
-    assert all(equal)
+    *same, other_equal, agree = read(*equal(zip(a, b)), torch.stack(equal(zip(a, c))).any(),
+                                     (one == other).float().mean())
+    assert all(same)
     assert not other_equal
     r, n = kernels.keep_probability(p), one.numel()
     same = r ** 2 + (1 - r) ** 2
@@ -617,12 +624,12 @@ def test_dropout_0_is_the_attention_without_dropout():
         out = kernels.attention(q, k, v, *iv, None, *dropout)
         return [out, *torch.autograd.grad(out.square().sum(), (q, k, v))]
     state = generator_state()
-    flags = [(x == y).all() for x, y in zip(run(), run(0.0))]
+    flags = equal(zip(run(), run(0.0)))
     assert torch.equal(generator_state(), state)          # a state of the generator on the CPU: no wait
     torch.manual_seed(13)
     seed = kernels.dropout_seed(torch.device(DEVICE))
     torch.manual_seed(13)
-    flags += [(x == y).all() for x, y in zip(run(0.2), run(0.2, seed))]
+    flags += equal(zip(run(0.2), run(0.2, seed)))
     flags.append(~(run(0.2)[0] == run(0.2)[0]).all())    # each call draws a new seed
     assert all(read(*flags))
 

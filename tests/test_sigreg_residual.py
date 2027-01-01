@@ -62,13 +62,15 @@ def test_the_target_variance_scales_the_statistic():
 
 
 def test_a_sample_of_the_target_is_nearer_to_the_target_than_to_other_variances():
-    """512 latents of one patch from N(0, c), against the targets c, c / 2 and 2 c: the patch 1 of latents. Its padded
-    patch 0 goes out, as it adds no term (the 3 statistics stay the same, bit for bit). The projections come from a
-    generator of their own: the test draws no number of the global generator. The statistic of the nearest other
-    target is 7.0 times the matched one (5 patches of 512 latents: 7.1). For the seeds 0 to 199 of z, this ratio is
-    5.6 or more: the margin comes from the 512 latents of the patch."""
+    """512 latents in each of 2 patches from N(0, c), against the targets c, c / 2 and 2 c: the patches 1 and 2 of
+    latents. The padded patch 0 goes out, as it adds no term (the 3 statistics stay the same, bit for bit). The term
+    is the mean of the statistics of the patches, each with the count of the latents of its own patch: with 2 patches,
+    a count of the latents of all the patches gives other statistics (with 1 patch, the 2 counts are equal). The
+    projections come from a generator of their own: the test draws no number of the global generator. The statistic
+    of the nearest other target is 7.2 times the matched one (1 patch: 7.0, 5 patches: 7.1). For the seeds 0 to 199 of
+    z, this ratio is 6.2 or more: the margin comes from the 512 latents of each patch."""
     c = 0.72
-    z, pad = latents(scale=c ** 0.5, rows=512, patches=2)
+    z, pad = latents(scale=c ** 0.5, rows=512, patches=3)
     z, pad = z[:, 1:], pad[:, 1:]
     with torch.random.fork_rng():
         torch.manual_seed(0)

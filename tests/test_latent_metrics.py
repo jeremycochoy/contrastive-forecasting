@@ -4,8 +4,9 @@ and the map from one latent to the other.
 The probes take most of the time. A search of C fits each value of its grid on each fold, and each draw of an interval
 calls balanced_accuracy_score. Thus:
 - A module fixture holds a fit that several tests read. The tests of a fixture are in one group (the group mark).
-- A test that reads only the halves, the folds or the dropped classes fits only the LDA (names). probe_split gives these
-  values before the first fit.
+- A test of the drop of a class, of the halves of the split function or of the folds of the search fits all the probes,
+  as before #534: an error of a fit after a drop, on other halves or on folds by series stops the test. Its data are
+  smaller.
 - A test that reads no interval of the accuracy takes 1 draw of it (draws).
 The groups divide the CPU time of the file into parts of about the same size, and the parts run in parallel workers."""
 import sys
@@ -248,13 +249,14 @@ def test_the_mutual_knn_alignment_is_1_for_a_rotation_and_at_chance_for_independ
 
 
 def test_the_neighbours_leave_out_the_rows_of_the_same_group():
-    """Each series holds 3 near copies of one row. With no groups, the 2 other copies are the 2 nearest rows. 60 series
-    give 180 rows: the blocks of 64 rows cut them into 3 blocks, the last one of 52 rows."""
-    groups = np.repeat(np.arange(60), 3)
-    z = gaussian(60, 8)[groups] + 1e-6 * gaussian(180, 8, seed=3)
+    """Each series holds 3 near copies of one row. With no groups, the 2 other copies are the 2 nearest rows. 86 series
+    give 258 rows, the smallest count of series with a row number of 9 bits: the copies of row 255 are the rows 256 and
+    257. The blocks of 64 rows cut the 258 rows into 5 blocks, the last one of 2 rows."""
+    groups = np.repeat(np.arange(86), 3)
+    z = gaussian(86, 8)[groups] + 1e-6 * gaussian(258, 8, seed=3)
     assert np.all(groups[LM.neighbours(z, 2)] == groups[:, None])
     near = LM.neighbours(z, 5, groups)
-    assert near.shape == (180, 5) and not np.any(groups[near] == groups[:, None])
+    assert near.shape == (258, 5) and not np.any(groups[near] == groups[:, None])
     np.testing.assert_array_equal(np.sort(LM.neighbours(z, 5, groups, block=64), axis=1), np.sort(near, axis=1))
     with pytest.raises(ValueError):
         LM.neighbours(z[:6], 4, groups[:6])   # 3 candidates for each row
@@ -475,15 +477,20 @@ def test_the_ridge_search_centers_each_fold_with_the_mean_of_its_fit_rows(offset
     assert out["ridge_alpha"] == best
 
 
-def test_the_rotation_fit_centers_with_the_mean_of_its_fit_rows(offsets):
+def test_the_rotation_fit_centers_with_the_mean_of_its_fit_rows():
     """The centered normalization of rotation_fit reads the mean of the fit rows of group_split: the held-out rows do
-    not move the centroid. The fixture offsets gives the rows and their fit: the offsets move the mean of all the rows
-    away from the mean of the fit rows."""
-    source, target, groups, out = offsets
+    not move the centroid. 100 series of 3 rows, not the 30 series of the fixture offsets: each series holds 0.01 of
+    the rows. The share 0.2 holds out 20 series, and a share of 0.19 holds out 19 series: the fit rows and their mean
+    change. With the 30 series of offsets, each share from 0.17 to 0.2 holds out the same 6 series."""
+    rng = np.random.default_rng(0)
+    groups = np.repeat(np.arange(100), 3)
+    source = 3.0 * rng.normal(size=(100, 6))[groups] + rng.normal(size=(300, 6)) + 2.0
+    target = source @ rotation(6) + rng.normal(size=(300, 6))
     fit, test = LM.group_split(groups, 0.2, seed=0)
     a, b = LM.prepare(source, target, fit, "centered")
     expected = LM.map_scores(a[test] @ LM.procrustes(a[fit], b[fit]), b[test])
-    assert out["procrustes"] == pytest.approx(expected, rel=1e-10)
+    found = LM.rotation_fit(source, target, groups, "centered", seed=0)["procrustes"]
+    assert found == pytest.approx(expected, rel=1e-10)
 
 
 def test_the_ridge_is_a_linear_reference_that_can_score_lower_than_the_rotation():
@@ -674,10 +681,12 @@ def test_the_probes_let_the_other_warnings_go_out(monkeypatch):
 @pytest.fixture(scope="module")
 def scaled():
     """(out, test): the scores of all the probes on the columns of 2 scales. 2 columns give the class, at a scale of
-    0.001, and 2 columns of noise have a scale of 1000. k = 1000 neighbours: the kNN, the only probe that reads k, takes
-    all the 120 rows of the fit half. classes() has 60 series of 4 rows, 20 of each class, and the half split holds 10
-    series of each class on each side: 30 series of 4 rows. test: the rows of the other half."""
-    z, labels, groups = classes(d=2, separation=6.0)
+    0.001, and 2 columns of noise have a scale of 1000. classes(n_groups=18) has 18 series of 4 rows, 6 of each class,
+    and the half split holds 3 series of each class on each side: 9 series of 4 rows, 36 rows. 3 series of a class in
+    the fit half are as many as the SEARCH_FOLDS folds of the C search: each fold holds out 1 series of the class, and
+    the class stays. k = 1000 neighbours: the kNN, the only probe that reads k, takes all the 36 rows of the fit half.
+    test: the rows of the other half."""
+    z, labels, groups = classes(n_groups=18, d=2, separation=6.0)
     scaled = np.hstack([0.001 * z, 1000.0 * np.random.default_rng(1).normal(size=(len(z), 2))])
     return LM.probe_scores(scaled, labels, groups, seed=0, k=1000, draws=1), LM.half_split(labels, groups)[1]
 
@@ -700,9 +709,12 @@ def test_the_probes_fit_only_the_classifiers_that_names_gives(separable):
 
 @pytest.mark.group("random")
 def test_the_knn_probe_takes_at_most_the_rows_of_the_fit_half(scaled):
-    """The fit half holds 120 rows, fewer than the k = 1000 neighbours: all the probes give their scores."""
+    """The fit half holds 36 rows, fewer than the k = 1000 neighbours: all the probes give their scores. It holds 3
+    series of each class, as many as the folds of the C search, thus the 3 classes stay. The data before #534 (12
+    series of 1 row, 2 classes) also held 3 series of each class in the fit half."""
     out, test = scaled
-    assert set(out["probes"]) == set(LM.PROBES) and out["windows"] == len(test) == 120
+    assert set(out["probes"]) == set(LM.PROBES) and out["windows"] == len(test) == 36
+    assert out["classes"] == 3 and out["dropped"] == []
 
 
 @pytest.mark.group("random")
@@ -752,7 +764,7 @@ def test_the_probes_drop_a_class_of_one_series():
     z, labels, groups = classes()
     labels = labels.astype(object)
     labels[:4], groups[:4] = "alone", -1
-    out = LM.probe_scores(z, labels, groups, seed=0, k=5, draws=1, names=("lda",))
+    out = LM.probe_scores(z, labels, groups, seed=0, k=5, draws=1)
     assert out["dropped"] == ["alone"] and out["classes"] == 3
 
 
@@ -762,7 +774,7 @@ def test_the_probes_drop_a_class_that_a_fold_of_the_search_misses():
     z, labels, groups = classes()
     labels = labels.astype(object)
     labels[:12], groups[:12] = "few", np.repeat([-1, -2, -3], 4)
-    out = LM.probe_scores(z, labels, groups, seed=0, k=5, draws=1, names=("lda",))
+    out = LM.probe_scores(z, labels, groups, seed=0, k=5, draws=1)
     assert out["dropped"] == ["few"] and out["classes"] == 3
 
 
@@ -815,8 +827,7 @@ def test_the_probes_take_the_halves_of_the_split_function():
         split_fit, split_test, splits, dropped = LM.probe_split(domain, dataset, series, seed, LM.random_half_split)
         assert dropped == [] and len(splits) == LM.SEARCH_FOLDS
         np.testing.assert_array_equal(split_fit, fit), np.testing.assert_array_equal(split_test, test)
-    out = LM.probe_scores(z, domain, dataset, seed=1, k=5, draws=1, search_groups=series, split=LM.random_half_split,
-                          names=("lda",))
+    out = LM.probe_scores(z, domain, dataset, seed=1, k=5, draws=1, search_groups=series, split=LM.random_half_split)
     assert out["windows"] == len(LM.random_half_split(domain, dataset, 1)[1]) and out["classes"] == 3
 
 
@@ -825,7 +836,7 @@ def test_the_c_search_folds_by_the_search_groups():
     """12 datasets, 4 for each domain: the fit half holds 2 datasets of each domain, fewer than the 3 folds of the
     search. The search groups, the series, give each domain 12 series in the fit half."""
     z, domain, dataset, series = datasets(n=12)
-    out = LM.probe_scores(z, domain, dataset, seed=0, k=5, draws=1, search_groups=series, names=("lda",))
+    out = LM.probe_scores(z, domain, dataset, seed=0, k=5, draws=1, search_groups=series)
     assert out["classes"] == 3 and out["dropped"] == []
     with pytest.raises(LM.TooFewClasses):
         LM.probe_scores(z, domain, dataset, seed=0, k=5)

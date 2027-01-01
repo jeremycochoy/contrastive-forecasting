@@ -159,8 +159,11 @@ def test_the_steps_add_the_synthetic_rows_as_targets_each_a_series_of_its_own(co
 def test_the_first_batch_of_the_full_index_has_about_24_percent_of_past_covariate_rows(monkeypatch):
     """The draws of the full index, with values of the dims of each family in place of the reads of the Hub: about
     24 % of the 204 GiftEvalPretrain rows of the first batch are past covariates (timestral-reproduction: 48). The
-    shuffle buffer holds 256 draws, not 4,096: the draws are independent, thus the share of a batch does not change
-    with the buffer (50 rows here, and 42 with 4,096)."""
+    shuffle buffer holds the 4,096 draws of the stream (data.SHUFFLE_WINDOWS): 42 past covariate rows, the batch of
+    the code before #534. Over 30 seeds, one batch has a standard deviation of about 10 rows, and each size of the
+    buffer gives another batch. The fault "cov_dim // 2" of data.families gives a mean of 31 to 32 rows over 20
+    seeds, below the bound of 35 rows. At this seed, it gives 31 rows with 4,096 draws, and 41 rows with 256 draws:
+    the test with 256 draws did not find it."""
     def fake_pools(fams, revision, root, rng, window):
         pools = []
         for family in fams:
@@ -175,7 +178,6 @@ def test_the_first_batch_of_the_full_index_has_about_24_percent_of_past_covariat
             pools.append(pool)
         return pools
     monkeypatch.setattr(data, "open_pools", fake_pools)
-    monkeypatch.setattr(data, "SHUFFLE_WINDOWS", 256)
     _, _, _, group_ids, roles = next(data.real_draw_batches(204, [20260520, 0], window=16))
     counts = data.role_counts(group_ids, roles)
     assert sum(counts.values()) == 204 and counts["padding"] <= 4
@@ -563,12 +565,14 @@ def test_the_defaults_of_the_flags():
 
 
 # The flags of the contrastive run with covariates of #518, on a small model and a small batch. The rows have 64 values
-# (4 patches, forecast blocks of 1 patch): the first batch has the same series and roles at 64 and 256 values.
+# (4 patches): the first batch has the same series and roles at 64 and 256 values. The forecast blocks have 1 to 2
+# patches, as the default at 256 values. The default at 64 values is 1 patch: then no query token is in the second
+# patch of a block, and a fault of the anchor of such a token (TB.sample_blocks) goes through.
 CONTRASTIVE = ["--arch", "timestral", "--query-tokens", "--covariates", "--loss", "contrastive", "--contrastive-weight",
                "20", "--sigreg-e", "0.025", "--sigreg-h", "0.25", "--tau", "2.5", "--forecast-negatives", "matched",
-               "--window", "64", "--width", "32", "--heads", "2", "--encoder-layers", "2", "--forecaster-layers", "2",
-               "--batch-size", "8", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25", "--device", "cpu",
-               "--compile", "false"]
+               "--window", "64", "--forecast-block", "2", "--width", "32", "--heads", "2", "--encoder-layers", "2",
+               "--forecaster-layers", "2", "--batch-size", "8", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25",
+               "--device", "cpu", "--compile", "false"]
 
 
 @pytest.fixture(scope="module")
@@ -653,7 +657,8 @@ def test_a_mixup_step_keeps_the_rows_the_roles_and_the_series_ids_of_the_draws(c
     """One training step of --covariates with the mixup (--mixup-p 1). The real rows of the step are the first batch
     of real_draw_batches, with its series ids and roles. The synthetic rows after them are targets, each a series of
     its own. The mixup mixes each row with a partner row at the same time index. The loss reads the mixed rows and
-    the series ids and roles of the step. The rows have 64 values (4 patches)."""
+    the series ids and roles of the step. The rows have 64 values (4 patches), and the forecast blocks 1 to 2
+    patches, as the default at 256 values (see CONTRASTIVE)."""
     monkeypatch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
     index, root = corpus
     steps, mixes, calls = [], [], []
@@ -674,11 +679,11 @@ def test_a_mixup_step_keeps_the_rows_the_roles_and_the_series_ids_of_the_draws(c
     monkeypatch.setattr(data, "batches", spy_batches)
     monkeypatch.setattr(train, "mixup", spy_mixup)
     monkeypatch.setattr(train, "latent_objective", spy_objective)
-    argv = ["--arch", "timestral", "--query-tokens", "--covariates", "--mixup-p", "1", "--window", "64", "--width",
-            "32", "--heads", "2", "--encoder-layers", "2", "--forecaster-layers", "2", "--steps", "1", "--batch-size",
-            "8", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25", "--seed", "3", "--device", "cpu",
-            "--save-every", "1000", "--save-at", "", "--run-name", "m", "--save-dir", str(tmp_path), "--data-root",
-            root, "--data-index", index]
+    argv = ["--arch", "timestral", "--query-tokens", "--covariates", "--mixup-p", "1", "--window", "64",
+            "--forecast-block", "2", "--width", "32", "--heads", "2", "--encoder-layers", "2", "--forecaster-layers",
+            "2", "--steps", "1", "--batch-size", "8", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25",
+            "--seed", "3", "--device", "cpu", "--save-every", "1000", "--save-at", "", "--run-name", "m",
+            "--save-dir", str(tmp_path), "--data-root", root, "--data-index", index]
     train.main(argv)
     args = train.parse_args(argv)
     real = data.step_rows(8, mix=args.mix, arma_ratio=args.arma_ratio, composite_ratio=args.composite_ratio,
