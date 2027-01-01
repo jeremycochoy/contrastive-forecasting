@@ -106,8 +106,9 @@ def test_a_wrong_count_of_workers_stops_the_session(variables, pytester, monkeyp
 
 
 # The helpers of the files of the small suites below. Flag files of the test folder give the order of the events, not
-# the time. wait_for(pattern): the test waits for a flag. after_next_request(request, flag): the worker of the test
-# writes its pid in the flag after its next request for a task, when the main process has read the request: then no
+# the time. flag(name, text): a flag in one step (a rename), thus another worker never reads a part of its text.
+# wait_for(pattern): the test waits for a flag. after_next_request(request, name): the worker of the test
+# writes its pid in the flag name after its next request for a task, when the main process has read the request: then no
 # byte of the pipe stays unread (TIOCOUTQ). On a system with no TIOCOUTQ for a socket (not Linux), the flag comes at
 # once: the tests pass, but they do not prove the wait. A wait that does not end in 120 s fails its test, and a worker
 # ends after 120 s: a fault of the runner then fails the test and does not stop the suite.
@@ -123,6 +124,10 @@ WAIT = """
         FLAGS = Path(__file__).parent
         threading.Timer(120, os._exit, (9,)).start()
 
+        def flag(name, text=""):
+            (FLAGS / f".{name}").write_text(text)
+            os.replace(FLAGS / f".{name}", FLAGS / name)
+
         def until(condition, what):
             end = time.monotonic() + 120
             while not condition():
@@ -133,7 +138,7 @@ WAIT = """
             until(lambda: [f for f in FLAGS.glob(pattern) if not (not_mine and f.name.endswith(f"-{os.getpid()}"))],
                   f"flag {pattern}")
 
-        def after_next_request(request, flag):
+        def after_next_request(request, name):
             conn = request.config.pluginmanager.get_plugin("cf-sender").conn
 
             def send(message):
@@ -145,7 +150,7 @@ WAIT = """
                               "read of the request")
                     except OSError:
                         pass
-                    (FLAGS / flag).write_text(str(os.getpid()))
+                    flag(name, str(os.getpid()))
             conn.send = send
         """
 
@@ -376,7 +381,7 @@ def test_a_worker_that_exits_while_it_waits_gives_its_task_back(pytester, monkey
             pipe = socket.socket(fileno=os.dup(request.config.pluginmanager.get_plugin("cf-sender").conn.fileno()))
             pipe.shutdown(socket.SHUT_RD)
             pipe.close()
-            (FLAGS / "closed").write_text(str(os.getpid()))
+            flag("closed", str(os.getpid()))
 
         def test_after():
             pass
