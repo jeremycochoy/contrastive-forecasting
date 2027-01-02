@@ -300,6 +300,7 @@ class Worker:
             if task is None:
                 return []
             unit, key, ids = task
+            self.sender.children = {}   # the groups message gives the children of its file only
             groups = self.collect(unit)
             if key in groups and [item.nodeid for item in groups[key]] == ids:
                 return groups[key]
@@ -310,7 +311,6 @@ class Worker:
             mine = next((k for k in groups if self.may_run(k)), next((k for k in groups if not k[0]), None))
             self.conn.send(("groups", (unit, {k: [item.nodeid for item in groups[k]] for k in groups if k != mine},
                                        sum(len(items) for items in groups.values()), self.sender.children)))
-            self.sender.children = {}
             if mine is not None:
                 return groups[mine]
 
