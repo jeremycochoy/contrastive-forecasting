@@ -7,9 +7,11 @@ on the CPU. The first stage has synthetic rows only. The second stage adds rows 
 
 The checks compare the weights, the latents, the rates and the records of the runs. Thus the runs have the smallest
 model that the flags take: width 16 (a command of the tests has --heads 4, and RoPE needs heads of 4 values or more),
-1 head, 1 + 1 layers, and rows of 64 values (4 patches) with forecast blocks of 1 to 2 patches. The first stage has 1
-step on 2 composite rows. The second stage has 3 steps: a stop and its restart in the warmup of 2 steps, then the
-decay. All the tests run in one worker, thus the module fixture ``first`` trains one time."""
+1 head, 1 + 1 layers, and rows of 64 values (4 patches) with forecast blocks of 1 to 2 patches. A run of another window
+has rows of 128 values (8 patches, --forecast-block 4): as before #534, its window is larger than the window of its
+save. The first stage has 1 step on 2 composite rows. The second stage has 3 steps: a stop and its restart in the
+warmup of 2 steps, then the decay. All the tests run in one worker, thus the module fixture ``first`` trains one
+time."""
 import csv
 import re
 import shlex
@@ -200,10 +202,10 @@ def test_a_restart_gives_the_rates_and_the_weights_of_a_run_with_no_stop(first, 
 # ----------------------------------------------------------------------------- another window
 
 def test_a_save_of_another_window_starts_a_run_at_the_window_of_the_command(first, tmp_path, monkeypatch):
-    """A save of window 64 (4 patches, forecast blocks of 2: the first stage) starts a run of window 32 with forecast
-    blocks of 1 on synthetic rows. The first step has all the weights of the save, the teacher included. The model of
-    the run, its saves and the save of its restart have the window and the forecast block of the command: 2 patches and
-    1 patch."""
+    """A save of window 64 (4 patches, forecast blocks of 2: the first stage) starts a run of window 128 with forecast
+    blocks of 4 on synthetic rows: a larger window, as the window 4,096 of a save of 1,024 values before #534. The first
+    step has all the weights of the save, the teacher included. The model of the run, its saves and the save of its
+    restart have the window and the forecast block of the command: 8 patches and 4 patches."""
     starts, objective = [], train.latent_objective
 
     def first_weights(model, *args):
@@ -211,7 +213,7 @@ def test_a_save_of_another_window_starts_a_run_at_the_window_of_the_command(firs
             starts.append({k: v.clone() for k, v in model.state_dict().items()})
         return objective(model, *args)
     monkeypatch.setattr(train, "latent_objective", first_weights)
-    flags = FIRST + ["--window", "32", "--forecast-block", "1", "--steps", "2", "--save-at", "1",
+    flags = FIRST + ["--window", "128", "--forecast-block", "4", "--steps", "2", "--save-at", "1",
                      "--run-name", "second", "--init-from", str(first), "--save-dir", str(tmp_path)]
     train.main(flags)
     train.main(flags + ["--resume", str(tmp_path / "second_0k.pth")])     # the restart of the run scripts
@@ -221,8 +223,8 @@ def test_a_save_of_another_window_starts_a_run_at_the_window_of_the_command(firs
     window = lambda state: (M.config_of(state)["window"], M.config_of(state)["block_size"])
     assert window(saved) == (4, 2)
     for state in (start, *(load(tmp_path / f"second_{end}.pth") for end in ("0k", "final", "r2_final"))):
-        assert window(state) == (2, 1)
-    assert M.load_backbone(tmp_path / "second_r2_final.pth").window == 2
+        assert window(state) == (8, 4)
+    assert M.load_backbone(tmp_path / "second_r2_final.pth").window == 8
     assert load(tmp_path / "second_r2_final_optimizer.pth")["init_from"] == str(first)
 
 
