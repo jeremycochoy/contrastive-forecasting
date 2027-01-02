@@ -148,6 +148,38 @@ def test_a_gpu_worker_takes_no_cpu_task_while_a_gpu_task_can_come():
     assert workers.next_task(gpu) == workers.next_task(first) == 0
 
 
+@pytest.mark.group("counts")
+def test_the_runner_takes_5_gpu_workers_only_when_the_gpu_has_the_memory_for_them():
+    """counts(the variables, the free memory of each GPU in the order of the PCI bus, the count of cores): 6 CPU
+    workers, and 5 GPU workers when the first GPU of CUDA_VISIBLE_DEVICES has MIB_FOR_5_GPU_WORKERS free, else 3. An
+    explicit CF_TEST_WORKERS or CF_TEST_GPU_WORKERS keeps its value. With another order of the GPUs, or a value that is
+    not an index, the runner reads the GPU with the least free memory. With no nvidia-smi, 3 GPU workers."""
+    need = conftest.MIB_FOR_5_GPU_WORKERS
+    pci = {"CUDA_VISIBLE_DEVICES": "1", "CUDA_DEVICE_ORDER": "PCI_BUS_ID"}
+    assert conftest.counts(pci, [need - 1, need], 32) == (11, 5, need)
+    assert conftest.counts({**pci, "CUDA_VISIBLE_DEVICES": "1,0"}, [need - 1, need], 32) == (11, 5, need)
+    assert conftest.counts(pci, [need, need - 1], 32) == (9, 3, need - 1)
+    assert conftest.counts({**pci, "CF_TEST_GPU_WORKERS": "5"}, [0, 0], 32) == (9, 5, 0)
+    assert conftest.counts({**pci, "CF_TEST_WORKERS": "4"}, [need, need], 32) == (4, 4, need)
+    assert conftest.counts({"CUDA_VISIBLE_DEVICES": "1"}, [need - 1, need], 32) == (9, 3, need - 1)
+    assert conftest.counts({**pci, "CUDA_VISIBLE_DEVICES": "GPU-5b1c"}, [need, need], 8) == (8, 5, need)
+    assert conftest.counts({}, [], 32) == (9, 3, None)
+    assert conftest.counts({"CF_TEST_GPU_WORKERS": "two"}, [], 32) == (9, None, None)
+
+
+@pytest.mark.group("counts")
+@pytest.mark.parametrize("script, free", [("echo 3499; echo 3500", [3499, 3500]), ("echo error; exit 9", []),
+                                          (None, [])], ids=["2 GPUs", "an error", "no nvidia-smi"])
+def test_the_runner_reads_the_free_memory_with_nvidia_smi(script, free, tmp_path, monkeypatch):
+    """nvidia-smi gives the free memory of each GPU in the order of the PCI bus, with no start of CUDA in the main
+    process. Here nvidia-smi is a script of ``script``."""
+    if script is not None:
+        (tmp_path / "nvidia-smi").write_text(f"#!/bin/sh\n{script}\n")
+        (tmp_path / "nvidia-smi").chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path))
+    assert conftest.free_memory() == free
+
+
 @pytest.mark.group("doctests")
 @pytest.mark.parametrize("option, file, text", [
     ((), "test_notes.txt", ">>> 1 + 1\n3\n"),

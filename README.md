@@ -763,7 +763,7 @@ it, the multivariate mode scores it with the univariate code. `context.txt` hold
 python3 -m pytest tests
 ```
 
-The command runs the 712 tests, the GPU tests included. On elisa, with warm caches of Triton and torch.compile, 10 runs
+The command runs the 716 tests, the GPU tests included. On elisa, with warm caches of Triton and torch.compile, 10 runs
 of c4a866e65 on each GPU on 2027-01-02 (nice 0, one run at a time in the timing lock) took 12.1 s (median, 10.8 to 15.6
 s) on GPU 1 at a load of 19 to 27 on 32 cores, and 15.0 s (13.5 to 15.9 s) on GPU 0 at a load of 19 to 53. Each took
 56.4 s of CPU time (user and sys, median). The time changes with the jobs of other users on the GPU and on the host: at
@@ -779,8 +779,8 @@ graphs of torch.compile: it takes more than 15 minutes at nice 19 on elisa.
 `tests/conftest.py` runs the tests in parallel (#534):
 
 - The main process imports torch, `torch._dynamo`, the code of the training and `score.py` one time: 7 test files
-  import `score.py`, and its import takes 0.5 s of CPU time in each process. Then it forks 9 workers, or 1
-  worker for each core on a machine with fewer cores (`CF_TEST_WORKERS`). Each worker runs 1 thread of torch. Each
+  import `score.py`, and its import takes 0.5 s of CPU time in each process. Then it forks 6 CPU workers and the GPU
+  workers, at most 1 worker for each core (`CF_TEST_WORKERS`). Each worker runs 1 thread of torch. Each
   worker collects the test files that it runs, with their own imports. As in pytest, a file or a folder that `--ignore`
   or `--ignore-glob` gives does not run.
 - A worker asks for the next file or group. A file can split into groups (`@pytest.mark.group`): the groups of one file
@@ -794,22 +794,26 @@ graphs of torch.compile: it takes more than 15 minutes at nice 19 on elisa.
   of its group, thus a test must not wait for a test of another worker: the 2 workers can wait for each other. A long
   last test also keeps the next group of its worker: the long groups of `test_speed.py` and `test_numbers.py` end with
   a short test.
-- The GPU tests (`@pytest.mark.gpu`) run in 3 GPU workers (`CF_TEST_GPU_WORKERS`), on the GPU with the most free memory.
-  `CUDA_VISIBLE_DEVICES` has priority over this choice: when you set it, the GPU workers use its GPU (an empty value: no
-  GPU). The allocator of torch has a limit of 800 MiB in the first GPU worker and of 250 MiB in each other one
-  (`CF_TEST_GPU_MIB=800,250`, empty for no limit, a limit below 1 MiB stops the run). A test above its limit fails. Only
-  the first GPU worker runs the large GPU groups (`large=True`, more than 200 MiB), for example `test_speed` (648 MiB).
-  CUDA takes 450 to 480 MiB more in each worker: the 3 workers took 2,444 to 2,460 MiB at their peak (3 runs of
-  e268b1906 and 1 run of 1f0740b7b), the first one 1,286 MiB. Check the room of the GPU, or book it, before a run on a
-  shared GPU. On elisa, a run with no booking must stay below 2,000 MiB and 15 minutes (rule 7 of the concept
+- The GPU tests (`@pytest.mark.gpu`) run in the GPU workers, on the GPU with the most free memory. Before the fork,
+  the main process reads the free memory of each GPU with `nvidia-smi`, thus with no start of CUDA. With 3,500 MiB free
+  or more on the GPU of the tests, it forks 5 GPU workers, else 3 (`CF_TEST_GPU_WORKERS` sets the count). The header
+  of the output gives the counts, for example `runner: 11 workers, 5 GPU workers (the GPU has 13023 MiB free, 5 GPU
+  workers need 3500 MiB)`. `CUDA_VISIBLE_DEVICES` has priority over the choice of the GPU: when you set it, the GPU
+  workers use its first GPU (an empty value: no GPU). The allocator of torch has a limit of 800 MiB in the first GPU
+  worker and of 250 MiB in each other one (`CF_TEST_GPU_MIB=800,250`, empty for no limit, a limit below 1 MiB stops the
+  run). A test above its limit fails. Only the first GPU worker runs the large GPU groups (`large=True`, more than 200
+  MiB), for example `test_speed` (648 MiB). CUDA takes 450 to 480 MiB more in each worker: 5 GPU workers took up to
+  3,436 MiB (14 runs on 2027-01-02, `nvidia-smi` every 0.25 s), the first one 1,288 MiB, and 3 GPU workers up to 2,416
+  MiB. Check the room of the GPU, or book it (3,500 MiB), before a run on a shared GPU. On elisa, a run with no
+  booking must stay below 2,000 MiB and 15 minutes (rule 7 of the concept
   `gpu-booking` of Tonk): give it 2 GPU workers, `CF_TEST_GPU_WORKERS=2 python3 -m pytest tests`. It took 1,712 and
   1,756 MiB at its peak and 29.5 s (1f0740b7b). The other workers see no GPU. With no GPU, the GPU tests skip.
 - A GPU sync waits 8 to 14 ms on a GPU with the jobs of other users (elisa, 2027-01-02), and the GPU workers wait
-  together. In the timing lock, with one tree in one slot (before the last changes of the groups), 3 GPU workers took
-  25.1 s for the suite and 2 GPU workers 30.3 s, with 2,354 and 1,744 MiB at their peak. A fourth GPU worker needs more
-  than 2,400 MiB: its CUDA context alone takes 448 MiB. The compiled tests of `test_speed.py` make 3 groups (the
-  compiled step, the compiled head, the dropout path), and each GPU worker that compiles starts the compiler of torch
-  one time (about 2 s).
+  together. In turns in the timing lock (7 pairs on each GPU, 2027-01-02), 6 CPU workers and 5 GPU workers took 11.7 s
+  on GPU 1 and 13.6 s on GPU 0 (medians), and 6 CPU workers and 3 GPU workers 15.4 and 16.4 s, with 7 and 9 s less CPU
+  time. The compiled tests of `test_speed.py` make 3 groups (the compiled step, the compiled head, the dropout path).
+  With 5 GPU workers, each of these groups has a GPU worker of its own, and each of these workers starts the compiler
+  of torch one time (about 2 s).
 - The tests keep the caches of torch.compile and Triton in `~/.cache/contrastive-forecasting-tests`
   (`TORCHINDUCTOR_CACHE_DIR`, and `TRITON_CACHE_DIR` in its folder `triton`), when you set no folder. Without this
   setting, the kernels of `kernels.py` compile into `~/.triton/cache` until torch.compile compiles a graph that is not in
