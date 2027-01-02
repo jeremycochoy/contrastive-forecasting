@@ -186,6 +186,17 @@ def test_the_runner_reads_the_free_memory_with_nvidia_smi(script, free, tmp_path
     assert conftest.free_memory() == free
 
 
+@pytest.mark.group("counts")
+def test_the_header_says_that_the_free_memory_is_unknown_when_nvidia_smi_gives_no_answer():
+    """With no nvidia-smi or an error of nvidia-smi, CUDA can use a GPU, thus the header must not say "no GPU" (review 1
+    of PR #536). header(the count of workers, the count of GPU workers, the free memory in MiB or None)."""
+    need = conftest.MIB_FOR_5_GPU_WORKERS
+    assert conftest.header(9, 3, None) == (f"runner: 9 workers, 3 GPU workers (the free memory of the GPU is unknown, "
+                                           f"5 GPU workers need {need} MiB)")
+    assert conftest.header(11, 5, need) == (f"runner: 11 workers, 5 GPU workers (the GPU has {need} MiB free, 5 GPU "
+                                            f"workers need {need} MiB)")
+
+
 @pytest.mark.group("doctests")
 @pytest.mark.parametrize("option, file, text", [
     ((), "test_notes.txt", ">>> 1 + 1\n3\n"),

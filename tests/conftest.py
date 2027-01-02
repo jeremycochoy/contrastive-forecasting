@@ -179,13 +179,17 @@ def pytest_configure(config):
         config.option.basetemp = config.private_basetemp = tempfile.mkdtemp(prefix="cf-tests-")
 
 
+def header(workers, gpu_workers, mib):
+    """The counts of the workers, and the free memory in MiB of the GPU that gives the count of GPU workers. mib is None
+    when the runner does not know it: no nvidia-smi, an error of nvidia-smi, or CUDA_VISIBLE_DEVICES="" (no GPU)."""
+    memory = "the free memory of the GPU is unknown" if mib is None else f"the GPU has {mib} MiB free"
+    return (f"runner: {workers} workers, {gpu_workers} GPU workers ({memory}, 5 GPU workers need "
+            f"{MIB_FOR_5_GPU_WORKERS} MiB)")
+
+
 def pytest_report_header(config):
-    """The counts of the workers, and the free memory of the GPU that gives the count of GPU workers."""
-    if parallel(config):
-        memory = "no GPU" if FREE_MIB is None else f"the GPU has {FREE_MIB} MiB free"
-        return (f"runner: {WORKERS} workers, {GPU_WORKERS} GPU workers ({memory}, 5 GPU workers need "
-                f"{MIB_FOR_5_GPU_WORKERS} MiB)")
-    return None
+    """The line of header(), with 2 workers or more."""
+    return header(WORKERS, GPU_WORKERS, FREE_MIB) if parallel(config) else None
 
 
 def pytest_unconfigure(config):
