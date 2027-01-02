@@ -321,8 +321,9 @@ The limits:
 - muP with the shape of the model as its base and the 2 init factors at 1 changes nothing. Thus
   the FLAGS of run [E] (width 256, 8 heads, 6 + 6 layers) with `--mup true --mup-base-width 256
   --mup-base-layers 6 --mup-init-input 1 --mup-init-output 1` train [E] bit for bit, also with
-  `--completep true` in place of `--mup true` (`tests/test_mup.py`). At width 512 (8 heads of 64), muP then changes the attention scale, the
-  rates, the weight decays and the init from this base.
+  `--completep true` in place of `--mup true` (`tests/test_mup.py` checks this rule at the width 16, with 2 heads and
+  2 + 2 layers). At width 512 (8 heads of 64), muP then changes the attention scale, the rates, the weight decays and
+  the init from this base.
 - With `--query-tokens`, each patch after the first real patch of a window has one query token.
   The token of patch p goes toward the teacher latent of patch p. One term of each loss replaces
   the 4 terms of the horizons, and its mean reads each query token at the weight 1. The term has 4
@@ -762,16 +763,19 @@ it, the multivariate mode scores it with the univariate code. `context.txt` hold
 python3 -m pytest tests
 ```
 
-The command runs the 689 tests, the GPU tests included. On elisa, with warm caches of Triton and torch.compile, it takes
-52.2 s (median of 10 runs of 2027-01-01, from 45.5 to 95.7 s, nice 0, a load of 117 to 140 on 32 cores, an RTX 4090
-at 99 to 100 % use by other jobs). Before #534 it took 4,561 s at nice 19: 658 tests passed, and `test_speed` failed
-its bound of 1 step/s under the load of the host. The first run on a machine compiles the kernels of Triton and the
-graphs of torch.compile: it takes more than 15 minutes at nice 19 on elisa. The CPU workers and the GPU workers end at
-about the same time, because the GPU workers also run CPU tests after their GPU tests.
+The command runs the 688 tests, the GPU tests included. On elisa, with warm caches of Triton and torch.compile, it takes
+30.7 s and 76.0 s of CPU time, user and sys (medians of 10 runs of acba5040a on 2027-01-02: 29.9 to 32.5 s and 74.8 to
+77.4 s, nice 0, a load of 88 to 149 on 32 cores, an RTX 4090 with the jobs of other users). Before #534 it took 4,561 s
+and 776 s of CPU time at nice 19, in 4 parts: 658 tests passed, and `test_speed` failed its bound of 1 step/s under the
+load of the host. The start (pytest, torch, `torch._dynamo`, the code of the training and `score.py`) takes 3.9 s of CPU
+time, and the wall time of a run is 4.4 to 6.0 s longer than the time of the session that pytest prints. The GPU worker
+with the compiled tests of `test_speed.py` ends last, about 25 s after the fork. The first run on a machine compiles the
+kernels of Triton and the graphs of torch.compile: it takes more than 15 minutes at nice 19 on elisa.
 
 `tests/conftest.py` runs the tests in parallel (#534):
 
-- The main process imports torch, `torch._dynamo` and the code of the training one time. Then it forks 9 workers, or 1
+- The main process imports torch, `torch._dynamo`, the code of the training and `score.py` one time: 7 test files
+  import `score.py`, and its import takes 0.5 s of CPU time in each process. Then it forks 9 workers, or 1
   worker for each core on a machine with fewer cores (`CF_TEST_WORKERS`). Each worker runs 1 thread of torch. Each
   worker collects the test files that it runs, with their own imports. As in pytest, a file or a folder that `--ignore`
   or `--ignore-glob` gives does not run.
@@ -782,12 +786,12 @@ about the same time, because the GPU workers also run CPU tests after their GPU 
   file. A worker asks for its next task before its last test, thus a test must not wait for a test of another worker:
   the 2 workers can wait for each other.
 - The GPU tests (`@pytest.mark.gpu`) run in 2 GPU workers (`CF_TEST_GPU_WORKERS`), on the GPU with the most free memory.
-  `CUDA_VISIBLE_DEVICES` has priority over this choice: when you set it, the GPU workers use its GPU (an empty value:
-  no GPU). The allocator of torch has a limit of 800 MiB in the first GPU worker and of 250 MiB in the second
-  (`CF_TEST_GPU_MIB=800,250`, empty for no limit). A test above its limit fails. Only the first GPU worker runs the large
-  GPU groups (`large=True`, more than 200 MiB), for example `test_speed` (648 MiB). CUDA takes 450 to 480 MiB more in each
-  worker: the 2 workers took 1,930 MiB at their peak. Check the room of the GPU, or book it, before a run on a shared
-  GPU. The other workers see no GPU. With no GPU, the GPU tests skip.
+  `CUDA_VISIBLE_DEVICES` has priority over this choice: when you set it, the GPU workers use its GPU (an empty value: no
+  GPU). The allocator of torch has a limit of 800 MiB in the first GPU worker and of 250 MiB in the second
+  (`CF_TEST_GPU_MIB=800,250`, empty for no limit). A test above its limit fails. Only the first GPU worker runs the
+  large GPU groups (`large=True`, more than 200 MiB), for example `test_speed` (648 MiB). CUDA takes 450 to 480 MiB more
+  in each worker: the 2 workers took 1,744 MiB at their peak (2 runs of acba5040a: 1,712 and 1,744 MiB). Check the room
+  of the GPU, or book it, before a run on a shared GPU. The other workers see no GPU. With no GPU, the GPU tests skip.
 - `CF_TEST_WORKERS=8 CF_TEST_GPU_WORKERS=1` runs 1 GPU worker: less than 1,300 MiB of GPU memory, but 49.4 to 53.9 s
   against 28.1 to 31.0 s with 2 GPU workers in the same slots (commit d668bdaa9). 3 GPU workers took 2,470 MiB and gave
   no gain.
@@ -798,6 +802,12 @@ about the same time, because the GPU workers also run CPU tests after their GPU 
   later tests compile again.
 - The CPU workers collect no garbage (`gc.disable`): the tests make many objects, and each worker ends after its last
   test. The GPU workers collect garbage: a cycle of objects can hold GPU memory.
+- A GPU worker waits for the GPU with a blocking sync (`CU_CTX_SCHED_BLOCKING_SYNC`), not with a spin of a CPU core.
+  The GPUs of elisa run the jobs of other users, and the spin took about 15 s of CPU time in each run (#534).
+- glibc malloc keeps the memory that a process frees, and gives no memory with mmap: a new tensor takes the pages of a
+  freed tensor with no page fault. The CPU tests take about 6 s less CPU time (the system time of the page faults), and
+  all the processes together take up to 2,550 MiB of host memory, against 1,862 MiB without this setting (the CPU tests
+  of 49e5aee1c, PSS sampled every 0.25 s). With no glibc, no change.
 - torch.compile compiles in the process of its test (`TORCHINDUCTOR_COMPILE_THREADS=1`), with no pool of compile
   processes. `TORCHINDUCTOR_VEC_ISA_OK=1` skips the check of each vector instruction set of the CPU (a Python process
   that imports torch): on elisa the compiler finds AVX2 with and without the check.
@@ -805,7 +815,8 @@ about the same time, because the GPU workers also run CPU tests after their GPU 
   the tests before it in its worker.
 - A test that fails in a worker, a worker that stops (with an error, or in a test or in the collection of a file), a
   collected test with no result, and a file or a group that no worker runs each fail the suite. At the limit of `-x` or
-  `--maxfail`, the main process stops all the workers at once (SIGTERM, then SIGKILL after 5 s), and a worker stops at
+  `--maxfail`, the main process stops all the workers at once (SIGTERM, then SIGKILL after 5 s, `CF_TEST_STOP_SECONDS`),
+  and a worker stops at
   the limit of its own failures. A collection error stops the run, as in pytest, unless you give
   `--continue-on-collection-errors`. A wrong count of workers stops the run with a usage error: `CF_TEST_WORKERS` must
   be 1 or more, and `CF_TEST_GPU_WORKERS` from 1 to `CF_TEST_WORKERS` (`tests/test_runner.py`).
@@ -813,12 +824,13 @@ about the same time, because the GPU workers also run CPU tests after their GPU 
   with no limit of GPU memory: use it with a debugger.
 
 `tests/test_numbers.py` trains 3 steps of a small model for each loss, then 3 steps of each head, on the CPU, with the
-recipes and the heads of before #534 and 1 recipe with DropKey. It compares each value with the stored numbers of
-`tests/data/numbers.json`: the numbers of before #534 (the docstring of the file names the code of each one), and the
-numbers of the code of 87d62f02 for the recipe with DropKey. Then `score.py` scores each head with B4 on the corpus
-of the tests: `all_results.csv` must agree with the stored rows of the same code. The Timestral backbone with
-`--query-tokens` has stored numbers for each loss, the 2 recipes of run C, the resblock head and B4. Each recipe is a
-group of its own, with its heads.
+recipes and the heads of before #534 and 1 recipe with DropKey. Our backbone has the width 32, and the Timestral
+backbone has the width 64 and a window of 256 values. It compares each value with the stored numbers of
+`tests/data/numbers.json`, which come from the code of 87d62f02. In the same run, that code gives the stored numbers of
+the sizes of before at 9.3e-7 or less. Then `score.py` scores each head with B4 on the corpus of the tests:
+`all_results.csv` must agree with the stored rows of the same code. The Timestral backbone with `--query-tokens` has
+stored numbers for each loss, the 2 recipes of run C, the resblock head and B4. The recipes run in 5 groups, with their
+heads.
 `tests/test_negatives.py` checks a subset of `--negatives`. `tests/test_fraction.py` checks the
 contrastive fraction without the representation pair, with `--forecast-negatives matched` and with
 the anchors that have no forecast, and the parts of the negatives in the losses CSV, against a loop
@@ -830,9 +842,9 @@ tokens, that a query token reads only the patches before its block, that a pass 
 the query tokens of the training for the same block, and the frame of the head targets. It checks
 that the last forecaster layer of a frozen pass computes the outputs of the query tokens only, that the head decodes
 only the latents that the loss reads, and that the parts of the losses CSV add up to `l_joint`. The checks of the blocks and of a pass of the
-score also run at 4,096 values. `tests/test_window.py` checks `--window 4096`: the flag, its limits,
-the left padding, the synthetic rows and one training step. Then it checks the rows of the head,
-one B4 pass and the cut of the context.
+score also run at 4,096 values. `tests/test_window.py` checks `--window`: the flag at 4,096 values,
+its limits, the left padding and the synthetic rows. One training step, the rows of the head, one
+B4 pass and the cut of the context run at 2,048 values.
 `tests/test_timestral_blocks.py` checks each block of Timestral against its definition, and that
 the attention runs a fused kernel on the CPU and on a GPU. It also checks the intervals of the time
 masks, and a layer that gives the outputs of the query tokens only. The check of the intervals also uses a past
@@ -850,8 +862,8 @@ with no record of the 2 flags resumes as before.
 AdamW, the rates, the stream and the row counts are new. The first pass is also that of the saved model on the rows of
 a series with a covariate, with the variate attention. A restart with the same flags and `--resume` gives the rates and
 the weights of a run with no stop. A save of another model stops the run, and so does a `--resume` of a save with
-another `--init-from`. A save of window 1,024 starts a run of window 4,096 with all its weights, and the saves of
-this run have the window 4,096 and its default forecast block. It also checks the example of the second stage and the
+another `--init-from`. A save of a window of 64 values starts a run of 32 values with all its weights, and the saves of
+this run have the window and the forecast block of the command. It also checks the example of the second stage and the
 rows of its step, and the rows of a step at window 32,768 and batch 64.
 `tests/test_gpu_generator.py` checks the generator of the GPU with no GPU: a generator of the CPU takes its place. A
 resume gives the draws and the weights of a run with no stop. With `--reseed-gpu`, or from a save with no state, the
@@ -905,7 +917,7 @@ refusal.
 teacher, and each refused flag stops the run. A run on the CPU saves, loads with `model.load_backbone` and resumes, on
 synthetic rows only and with `--covariates` on the corpus of the tests.
 `tests/test_speed.py` measures the steps per second of the default model on a GPU, with 8 rows: the mean rate of the
-steps 6 to 10 must be 1 step/s or more. The load of the host can make a measurement slow: when the rate is below the
+steps 4 to 6 must be 1 step/s or more. The load of the host can make a measurement slow: when the rate is below the
 bound, the test measures it again, with 4 measurements in total at most. The test allocates 648 MiB of GPU memory at its
 peak. It also checks the fast step of `--arch timestral`: no wait for the GPU in its forward and backward, the same
 forecast blocks, the same values in the losses CSV, a compiled layer that changes the numbers less than the bf16
