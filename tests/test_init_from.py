@@ -9,9 +9,9 @@ The checks compare the weights, the latents, the rates and the records of the ru
 model that the flags take: width 16 (a command of the tests has --heads 4, and RoPE needs heads of 4 values or more),
 1 head, 1 + 1 layers, and rows of 64 values (4 patches) with forecast blocks of 1 to 2 patches. A run of another window
 has rows of 128 values (8 patches, --forecast-block 4): as before #534, its window is larger than the window of its
-save. The first stage has 1 step on 2 composite rows. The second stage has 3 steps: a stop and its restart in the
-warmup of 2 steps, then the decay. All the tests run in one worker, thus the module fixture ``first`` trains one
-time."""
+save. The first stage has 1 step on 2 composite rows. The second stage has 4 steps: a stop and its restart in the
+warmup of 2 steps, then the 2 steps of the decay. As before #534, a step of the decay has a rate that is not 0. All
+the tests run in one worker, thus the module fixture ``first`` trains one time."""
 import csv
 import re
 import shlex
@@ -36,12 +36,12 @@ SMALL = ("--arch timestral --query-tokens --rep-weight 1 --rep-positive constant
 # weights.
 FIRST = SMALL + ("--batch-size 2 --arma-ratio 0 --composite-ratio 1 --crossfade-ratio 0 --steps 1 --warmup 1 --lr 1e-2 "
                  "--ema-tau 0.9 --run-name first").split()
-# 3 steps on 4 rows of the corpus, 2 forked ARMA rows, 1 composite row and 1 crossfade row, and their rates.
+# 4 steps on 4 rows of the corpus, 2 forked ARMA rows, 1 composite row and 1 crossfade row, and their rates.
 SECOND = SMALL + ("--batch-size 8 --covariates --arma-ratio 0.25 --composite-ratio 0.125 --crossfade-ratio 0.125 "
-                  f"--seed 1 --steps 3 --warmup 2 --schedule linear --run-name second --data-root {DATA / 'corpus'} "
+                  f"--seed 1 --steps 4 --warmup 2 --schedule linear --run-name second --data-root {DATA / 'corpus'} "
                   f"--data-index {DATA / 'index.json.gz'}").split()
 REAL, SYNTHETIC = 4, 3       # the rows that a step of SECOND adds to the row counts
-RATES = [5e-4, 1e-3, 0.0]
+RATES = [5e-4, 1e-3, 5e-4, 0.0]
 # With 4 + 4 layers, the last layer of the encoder, of its teacher and of the forecaster has the variate attention.
 DEEP = "--encoder-layers 4 --forecaster-layers 4".split()
 
@@ -149,9 +149,9 @@ def test_the_run_starts_at_step_0_with_a_new_adamw_new_rates_and_a_new_stream(fi
     assert adamw[0][1] == 0 and [lr for lr, _ in adamw] == pytest.approx(RATES)
     log = csv.DictReader((tmp_path / "second_losses.csv").read_text().splitlines())
     assert [[int(r[k]) for k in ("step", "hf_rows_consumed", "synth_rows_consumed")] for r in log] == [
-        [step, REAL * step, SYNTHETIC * step] for step in range(1, 4)]
+        [step, REAL * step, SYNTHETIC * step] for step in range(1, 5)]
     state = load(tmp_path / "second_final_optimizer.pth")
-    assert {int(s["step"]) for s in state["optimizer_state_dict"]["state"].values()} == {state["step"]} == {3}
+    assert {int(s["step"]) for s in state["optimizer_state_dict"]["state"].values()} == {state["step"]} == {4}
 
 
 # ----------------------------------------------------------------------------- the stop and the resume
