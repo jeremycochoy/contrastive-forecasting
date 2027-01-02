@@ -3,29 +3,43 @@
 each forecast head on the model of the align case, and of the B4 score of each head, against
 stored numbers.
 
-The stored numbers come from the code of 87d62f02 (gen_r7.py of round 7 of #534). In the same run, that code gives the
-stored numbers of the test file before round 7, at its settings, within a relative 2e-6. A warmup of 1 step and an EMA
-momentum of 0.9 let the optimizer step, the weight decay and the teacher update move the values. The numbers of step
-3 read the second AdamW update (beta1 and beta2) and the teacher update of step 2. The columns and the row count must
-be equal, and each value within a relative 5e-5. The tests run on the CPU: on a GPU, the last bits of a value change
-with the model of the GPU. The ATen kernels with no vector instructions (ATEN_CPU_CAPABILITY=default) and the
-compatible code of MKL (MKL_CBWR=COMPATIBLE) move a value by 3.5e-6 or less. One value is 0 in exact arithmetic: the
-gap_latent of step 1 of timestral_contrastive, because the teacher is the student at step 1. Thus its stored value, a
-rounding residue, changes with the kernels, as before round 7. The weakest change of the training that #497
-measured, no weight decay, moves a value by 5.3e-3.
+The stored numbers come from the code of 87d62f02 (gen_sizes.py of #534, a copy of gen_r7.py of round 7). In the same
+run, that code gives the stored numbers of the test file before the sizes of tests/sizes.py (bd8da64e2), at its
+settings, bit for bit. A warmup of 1 step and an EMA momentum of 0.9 let the optimizer step, the weight decay and the
+teacher update move the values. The numbers of step 3 read the second AdamW update (beta1 and beta2) and the teacher
+update of step 2. The columns and the row count must be equal, and each value within a relative 5e-5. The tests run on
+the CPU: on a GPU, the last bits of a value change with the model of the GPU. The ATen kernels with no vector
+instructions (ATEN_CPU_CAPABILITY=default) and the compatible code of MKL (MKL_CBWR=COMPATIBLE) move a value by 9.0e-6
+or less (the test file before the sizes: 2.0e-5, on the same host). One value is 0 in exact arithmetic: the gap_latent
+of step 1 of timestral_contrastive, because the teacher is the student at step 1. Thus its stored value, a rounding
+residue, changes with the kernels, as before round 7. The weakest change of the training that #497 measured, no weight
+decay, moves a value by 7.9e-3.
 
-The model. Our backbone has the width 32 with 2 heads. At the widths 8 and 16, the other kernels above moved a value
-by up to 0.38 and 3.9e-5, and at the width 32 by 3.1e-7 or less. The time of a step changes little with the width. The
-Timestral backbone has the width 64 with 1 head of 64, the heads of its width (run C gives --heads 8).
-Each stack has 1 encoder layer and 2 forecaster layers: in training, the first forecaster layer runs under a gradient
-checkpoint, and the last one does not. The GRU of our patch encoder has 128 units at each width, and with the 1,024
-projections of SIGReg it takes most of the time. Their time grows with the rows and the patches. Thus each recipe
-holds the fewest rows of each kind, and the Timestral recipes have a window of 256 values: 16 patches, with forecast
-blocks of 1 to 2 patches. Our backbone reads 1,024 values (another --window needs --arch timestral). The stream keeps
-SHUFFLE draws in its shuffle buffer (data.SHUFFLE_WINDOWS), not 4,096. The seed of each recipe (SEED) gives, at each
-step, 2 windows or more with targets, at 1 step or more a short series, and a mixup at step 1 or 2: as before #534, a
-later step reads the AdamW update of a mixed batch. In run C and in the recipe with DropKey, a composite row has all
-its parts off, thus its ARMA series or a free wave comes on (data.composite_row).
+The model. Our backbone has the width 32 with 2 heads. At the widths 8 and 16, the other kernels above moved a value by
+up to 0.38 and 3.9e-5, and at the width 32 by 3.1e-7 or less (also with the sizes below). The time of a step changes
+little with the width. The Timestral backbone has the width 64 with 1 head of 64, the heads of its width (run C gives
+--heads 8). Each stack has 1 encoder layer and 2 forecaster layers: in training, the first forecaster layer runs under a
+gradient checkpoint, and the last one does not. The GRU of our patch encoder runs 1 step for each value of a patch, and
+with the projections of SIGReg it takes most of the time. Their time grows with the rows and the patches. Thus each
+recipe holds the fewest rows of each kind, and the Timestral recipes have a window of 256 values: 16 patches, with
+forecast blocks of 1 to 2 patches. Our backbone reads 1,024 values (another --window needs --arch timestral). The stream
+keeps SHUFFLE draws in its shuffle buffer (data.SHUFFLE_WINDOWS), not 4,096.
+
+The sizes. The GRU has 13 units in each direction and SIGReg draws 29 projections (UNITS and PROJECTIONS, set with
+tests/sizes.py), in place of the 128 and 1,024 of the code: no code path reads the 2 sizes. No other dimension of a
+case that reads them has the value 13, 26 (the 2 directions), 39 (the 3 gates) or 29. Thus a code that mixes 2
+dimensions stops or gives other numbers. The recipe align_code is the recipe align with the sizes of the code and the
+seed of align before the sizes: its step 1 must give the row of step 1 of align before the sizes. Thus it finds a fault
+of the code at these sizes only, for example a limit above the small sizes. It stops after step 1 (STEPS): the steps 2
+and 3 read the AdamW update and the teacher update, and align and the 8 other recipes read them at the small sizes.
+
+The seed of each recipe (SEED) gives, at each step, 2 windows or more with targets, at 1 step or more a short series,
+and a mixup at step 1 or 2: as before #534, a later step reads the AdamW update of a mixed batch. In run C and in the
+recipe with DropKey, a composite row has all its parts off, thus its ARMA series or a free wave comes on
+(data.composite_row). With the stream in the main thread (the batches of the 3 steps only), each case runs each line
+and each branch of the code files that it ran before the sizes. The seed of values gives each patch size (8 to 128), a
+step with the size 16 and a step without it (the draw of the paper reads the rows of the size 16, else of the largest
+group), and the size 128 at 1 step only: the GRU runs 134 steps on a patch of 128 values.
 
 The corpus of tests/data has 2 small sources in the layout of GiftEvalPretrain: 3 hourly series,
 and 3 yearly series that are shorter than 2 patches, thus they have no target. In the index, the
@@ -50,6 +64,7 @@ align, and the Timestral recipes, the Timestral head and its B4 score are one gr
 and test_sphere_moves_run_c, which reads only the stored numbers, is its last test: a worker takes its next group when
 it starts the last test of its group, thus the group of align does not wait for the 6 s of values.
 """
+import contextlib
 import csv
 import json
 import math
@@ -64,6 +79,7 @@ sys.path.insert(0, str(ROOT))
 import data  # noqa: E402
 import train  # noqa: E402
 import train_head  # noqa: E402
+from sizes import sizes  # noqa: E402
 
 DATA = Path(__file__).resolve().parent / "data"
 NUMBERS = json.loads((DATA / "numbers.json").read_text())
@@ -99,9 +115,15 @@ RECIPES = {"align": OURS + ROWS + EMA + OLD_DEFAULTS,
            "timestral_contrastive_dropkey": TIMESTRAL + ["--loss", "contrastive", "--dropkey", "0.7", "--batch-size",
                                                          "8", "--arma-ratio", "0.25", "--composite-ratio", "0.375",
                                                          "--crossfade-ratio", "0.125"] + EMA + NO_SPHERE}
-SEED = {"align": "19", "contrastive": "19", "values": "2", "additions": "1", "timestral_align": "3",
-        "timestral_contrastive": "3", "timestral_run_c": "3", "timestral_run_c_sphere": "3",
-        "timestral_contrastive_dropkey": "4"}
+RECIPES["align_code"] = RECIPES["align"]   # with the sizes of the code (CODE_SIZES), 1 step (STEPS)
+SEED = {"align": "347", "contrastive": "347", "values": "1", "additions": "59", "timestral_align": "15",
+        "timestral_contrastive": "15", "timestral_run_c": "3", "timestral_run_c_sphere": "3",
+        "timestral_contrastive_dropkey": "50", "align_code": "19"}
+# The sizes of the recipes (tests/sizes.py): a GRU of 13 units in each direction, and 29 projections of SIGReg. No other
+# dimension of a case that reads them has the value 13, 26 (the 2 directions), 39 (the 3 gates) or 29.
+UNITS, PROJECTIONS = 13, 29
+CODE_SIZES = ("align_code",)   # the recipes at the sizes of the code: 128 units and 1,024 projections
+STEPS = {"align_code": 1}   # the recipes that stop before step 3: {recipe: its last step}
 HEAD = ["--steps", "3", "--batch-size", "2", "--device", "cpu", "--run-name", "h"] + CORPUS
 # The heads: (the backbone case, the head). The heads of the paper read the model of the align case.
 HEADS = {**{head: ("align", head) for head in train_head.HEADS}, "timestral_resblock": ("timestral_align", "resblock")}
@@ -124,14 +146,36 @@ def check(losses_csv, expected):
     assert all(close(r[k], e[k]) for r, e in zip(rows, expected) for k in e)
 
 
+class Stop(Exception):
+    """The end of a recipe of STEPS."""
+
+
+def stop_after(last, rate):
+    """train.lr_at that stops the run at the start of the step after ``last``. The rate of each step is ``rate``: each
+    row of the steps before is the row of the whole run."""
+    def lr_at(step, args):
+        if step > last:
+            raise Stop
+        return rate(step, args)
+    return lr_at
+
+
+def sizes_of(case):
+    """The sizes of a case, in a block: those of the code for a recipe of CODE_SIZES, else UNITS and PROJECTIONS."""
+    return contextlib.nullcontext() if case in CODE_SIZES else sizes(UNITS, PROJECTIONS)
+
+
 def train_case(case, path, folder):
     """Train a case into the folder ``path``: a recipe, or a head on the save of its backbone case. folder(case) gives
-    the folder of a backbone case. gen_r7.py of #534 makes the stored numbers with this function."""
+    the folder of a backbone case. gen_sizes.py of #534 makes the stored numbers with this function."""
     torch.set_num_threads(1)
-    with pytest.MonkeyPatch.context() as patch:
+    with pytest.MonkeyPatch.context() as patch, sizes_of(case):
         patch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
         if case in RECIPES:
-            train.main(RECIPES[case] + SMALL + ["--seed", SEED[case], "--save-dir", str(path)])
+            if case in STEPS:
+                patch.setattr(train, "lr_at", stop_after(STEPS[case], train.lr_at))
+            with contextlib.suppress(Stop):
+                train.main(RECIPES[case] + SMALL + ["--seed", SEED[case], "--save-dir", str(path)])
         else:
             backbone, head = HEADS[case]
             train_head.main(["--backbone", str(folder(backbone) / "t_final.pth"), "--head", head,
@@ -153,9 +197,10 @@ def score_b4(backbone, head, gift, out):
     only the groups with a B4 score need it."""
     import score
     torch.set_num_threads(1)
-    score.main(["--backbone", str(backbone), "--head", str(head), "--configs", "^m4_(hourly|yearly)/short$",
-                "--data", str(gift), "--out", str(out), "--device", "cpu",
-                "--decode", "ours"])   # the decode before #518
+    with sizes(UNITS, PROJECTIONS):   # the backbone of each head has the sizes of the recipes
+        score.main(["--backbone", str(backbone), "--head", str(head), "--configs", "^m4_(hourly|yearly)/short$",
+                    "--data", str(gift), "--out", str(out), "--device", "cpu",
+                    "--decode", "ours"])   # the decode before #518
     return out / "all_results.csv"
 
 

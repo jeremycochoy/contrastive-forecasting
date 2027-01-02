@@ -849,12 +849,16 @@ takes more than 15 minutes at nice 19 on elisa.
 
 `tests/test_numbers.py` trains 3 steps of a small model for each loss, then 3 steps of each head, on the CPU, with the
 recipes and the heads of before #534 and 1 recipe with DropKey. Our backbone has the width 32, and the Timestral
-backbone has the width 64 and a window of 256 values. It compares each value with the stored numbers of
-`tests/data/numbers.json`, which come from the code of 87d62f02. In the same run, that code gives the stored numbers of
-the sizes of before at 9.3e-7 or less. Then `score.py` scores each head with B4 on the corpus of the tests:
-`all_results.csv` must agree with the stored rows of the same code. The Timestral backbone with `--query-tokens` has
-stored numbers for each loss, the 2 recipes of run C, the resblock head and B4. The recipes run in 5 groups, with their
-heads: the group of values starts first, and its last test is short.
+backbone has the width 64 and a window of 256 values. The GRU of our patch encoder has 13 units, and SIGReg draws 29
+projections, in place of the 128 and 1,024 of the code: these 2 sizes take most of the time of a step, and no code path
+reads them. `tests/sizes.py` sets the 2 sizes in a block (`sizes(units, projections)`): other test files can use it.
+The recipe `align_code` has the sizes of the code and stops after step 1: its row must be the row of step 1 of the
+recipe align of bd8da64e2. The test compares each value with the stored numbers of `tests/data/numbers.json`, which
+come from the code of 87d62f02. In the same run, that code gives the stored numbers of bd8da64e2, at the settings of
+bd8da64e2, bit for bit. Then `score.py` scores each head with B4 on the corpus of the tests: `all_results.csv` must
+agree with the stored rows of the same code. The Timestral backbone with `--query-tokens` has stored numbers for each
+loss, the 2 recipes of run C, the resblock head and B4. The recipes run in 6 groups, with their heads: the group of
+values starts first, and its last test is short.
 `tests/test_negatives.py` checks a subset of `--negatives`. `tests/test_fraction.py` checks the
 contrastive fraction without the representation pair, with `--forecast-negatives matched` and with
 the anchors that have no forecast, and the parts of the negatives in the losses CSV, against a loop
