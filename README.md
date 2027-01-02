@@ -787,11 +787,12 @@ takes more than 15 minutes at nice 19 on elisa.
   first (`FIRST` in `tests/conftest.py`). When a worker collects a file, it runs one group, and the other groups go to
   the front of the queue, before the files that wait: the groups of the file that a worker collected last come first. A
   GPU worker takes the first GPU group of the queue. It takes a CPU group only when no GPU group can come for it: while
-  the queue has a GPU file or a GPU group for it, or another worker collects a GPU file, it waits. A worker with no task waits while another worker collects a file,
-  and while the queue has a file that a live worker can take: the file can give it groups, for example the CPU tests of
-  a GPU file. A worker asks for its next task when it starts the last test of its group, thus a test must not wait for
-  a test of another worker: the 2 workers can wait for each other. A long last test also keeps the next group of its
-  worker: the long groups of `test_speed.py` and `test_numbers.py` end with a short test.
+  the queue has a GPU file or a GPU group for it, or another worker collects a GPU file, it waits. A worker with no task
+  waits while another worker collects a file, and while the queue has a file that a live worker can take: the file can
+  give it groups, for example the CPU tests of a GPU file. A worker asks for its next task when it starts the last test
+  of its group, thus a test must not wait for a test of another worker: the 2 workers can wait for each other. A long
+  last test also keeps the next group of its worker: the long groups of `test_speed.py` and `test_numbers.py` end with
+  a short test.
 - The GPU tests (`@pytest.mark.gpu`) run in 3 GPU workers (`CF_TEST_GPU_WORKERS`), on the GPU with the most free memory.
   `CUDA_VISIBLE_DEVICES` has priority over this choice: when you set it, the GPU workers use its GPU (an empty value: no
   GPU). The allocator of torch has a limit of 800 MiB in the first GPU worker and of 250 MiB in each other one
@@ -805,11 +806,9 @@ takes more than 15 minutes at nice 19 on elisa.
 - A GPU sync waits 8 to 14 ms on a GPU with the jobs of other users (elisa, 2027-01-02), and the GPU workers wait
   together. In the timing lock, with one tree in one slot (before the last changes of the groups), 3 GPU workers took
   25.1 s for the suite and 2 GPU workers 30.3 s, with 2,354 and 1,744 MiB at their peak. A fourth GPU worker needs more
-  than 2,400 MiB: its CUDA context alone takes 448 MiB. The compiled tests of `test_speed.py` make 4 groups (the
-  compiled step, the compiled head, the dropout path, the compiled layer), and each GPU worker that compiles starts the
-  compiler of torch one time (about 2 s). After the start, a compiled step takes about 0.5 s of CPU time for each kind
-  of pass (5 kinds at 1 + 2 layers), a compiled layer about 0.8 s, and the compiled head of 1 block 2.7 to 3.6 s: its
-  dynamic shapes miss the cache of AOTAutograd. The step of the compiled group keeps 2 forecaster layers.
+  than 2,400 MiB: its CUDA context alone takes 448 MiB. The compiled tests of `test_speed.py` make 3 groups (the
+  compiled step, the compiled head, the dropout path), and each GPU worker that compiles starts the compiler of torch
+  one time (about 2 s).
 - The tests keep the caches of torch.compile and Triton in `~/.cache/contrastive-forecasting-tests`
   (`TORCHINDUCTOR_CACHE_DIR`, and `TRITON_CACHE_DIR` in its folder `triton`), when you set no folder. Without this
   setting, the kernels of `kernels.py` compile into `~/.triton/cache` until torch.compile compiles a graph that is not in
