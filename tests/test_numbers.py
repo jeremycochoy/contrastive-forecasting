@@ -45,7 +45,9 @@ sphere moves a number of run C by more than the tolerance. The recipe timestral_
 in the student: the recipes of the base have no DropKey in the Timestral backbone.
 
 Each recipe of our backbone is a group of its own. The heads of the paper and their B4 scores are in the group of
-align, and the Timestral recipes, the Timestral head and its B4 score are one group.
+align, and the Timestral recipes, the Timestral head and its B4 score are one group. The group of values starts first,
+and test_sphere_moves_run_c, which reads only the stored numbers, is its last test: a worker takes its next group when
+it starts the last test of its group, thus the group of align does not wait for the 6 s of values.
 """
 import csv
 import json
@@ -184,7 +186,7 @@ def test_numbers(recipe, trained):
     check(trained(recipe) / "t_losses.csv", NUMBERS[recipe])
 
 
-@pytest.mark.group("timestral")
+@pytest.mark.group(GROUP["values"])   # a short last test: a worker takes its next group when it starts its last test
 def test_sphere_moves_run_c():
     """The only difference between the 2 recipes of run C is the sphere, and the sphere moves a number of
     numbers.json by more than the tolerance. Thus test_numbers[timestral_run_c_sphere] finds a missing sphere."""
