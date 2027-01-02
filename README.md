@@ -804,9 +804,11 @@ takes more than 15 minutes at nice 19 on elisa.
 - A GPU sync waits 8 to 14 ms on a GPU with the jobs of other users (elisa, 2027-01-02), and the GPU workers wait
   together. In the timing lock, with one tree in one slot (before the last changes of the groups), 3 GPU workers took
   25.1 s for the suite and 2 GPU workers 30.3 s, with 2,354 and 1,744 MiB at their peak. A fourth GPU worker needs more
-  than 2,400 MiB: its CUDA context alone takes 448 MiB. The compiled tests of `test_speed.py` make 3 groups (the
-  compiled step, the compiled head, the dropout path), and each GPU worker that compiles starts the compiler of torch
-  one time (about 2 s).
+  than 2,400 MiB: its CUDA context alone takes 448 MiB. The compiled tests of `test_speed.py` make 4 groups (the
+  compiled step, the compiled head, the dropout path, the compiled layer), and each GPU worker that compiles starts the
+  compiler of torch one time (about 2 s). After the start, a compiled step takes about 0.5 s of CPU time for each kind
+  of pass (5 kinds at 1 + 2 layers), a compiled layer about 0.8 s, and the compiled head of 1 block 2.7 to 3.6 s: its
+  dynamic shapes miss the cache of AOTAutograd. The step of the compiled group keeps 2 forecaster layers.
 - The tests keep the caches of torch.compile and Triton in `~/.cache/contrastive-forecasting-tests`
   (`TORCHINDUCTOR_CACHE_DIR`, and `TRITON_CACHE_DIR` in its folder `triton`), when you set no folder. Without this
   setting, the kernels of `kernels.py` compile into `~/.triton/cache` until torch.compile compiles a graph that is not in

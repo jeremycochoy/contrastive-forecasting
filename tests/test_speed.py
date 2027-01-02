@@ -44,14 +44,16 @@ def GPU(test):
 # GPU and for a machine with more load.
 MIN_STEPS_PER_S = 1.0
 ATTEMPTS = 4
-# The 3 groups of the tests that compile, in 3 GPU workers: a GPU sync waits 8 to 14 ms on a GPU with the jobs of other
-# users, and the 3 workers wait together. A group keeps the graphs of its layers in the cache of its worker, and each
-# worker starts the compiler one time (about 2 s). first: the groups start before the other groups of the file. The last
-# test of each group is short (the compiled layer at the end of the file): a worker takes its next group when it starts
-# the last test of its group.
+# The 4 groups of the tests that compile, in parallel GPU workers: a GPU sync waits 8 to 14 ms on a GPU with the jobs of
+# other users, and the workers wait together. A group keeps the graphs of its layers in the cache of its worker, and
+# each worker starts the compiler one time (about 2 s). After the start, a compiled step takes about 0.5 s of CPU time
+# for each kind of pass (5 at 1 + 2 layers, with the query tokens), a compiled layer about 0.8 s and the compiled head
+# 2.7 to 4.0 s (its dynamic shapes miss the cache of AOTAutograd). first: the groups start before the other groups of
+# the file. The last test of a group is short: a worker takes its next group when it starts the last test of its group.
 COMPILED = pytest.mark.group("compiled", first=True)
 COMPILED_HEAD = pytest.mark.group("compiled-head", first=True)
 COMPILED_DROPOUT = pytest.mark.group("compiled-dropout", first=True)
+COMPILED_LAYER = pytest.mark.group("compiled-layer", first=True)
 
 
 @GPU
@@ -76,6 +78,9 @@ def test_speed(tmp_path, capsys, monkeypatch):
 
 SMALL = ["--arch", "timestral", "--query-tokens", "--width", "64", "--heads", "2", "--encoder-layers", "1",
          "--forecaster-layers", "2", "--window", "256", "--batch-size", "4"]
+# The flags of the group compiled-dropout: 1 forecaster layer, thus 4 kinds of pass and 4 graphs, not 5. The step of the
+# group compiled keeps 2 forecaster layers: there, a compiled layer runs after a compiled layer of the same stack.
+DROPOUT = SMALL + ["--forecaster-layers", "1", "--dropout", "0.1"]
 
 
 def batch(device, rows=4, window=256):
@@ -251,12 +256,12 @@ def dropout_spy(monkeypatch):
 @COMPILED_DROPOUT
 def test_a_compiled_step_with_dropout_runs_the_fused_attention_and_repeats_with_the_same_seeds(float32_products,
                                                                                              monkeypatch):
-    """A compiled step with --dropout 0.1 (2 heads of 32) runs the time attention of the student with the dropout of the
-    fused kernels, and that of the teacher with no dropout. The same seeds give the same loss and the same
-    gradients."""
+    """A compiled step with --dropout 0.1 (2 heads of 32, the flags DROPOUT) runs the time attention of the student with
+    the dropout of the fused kernels, and that of the teacher with no dropout. The same seeds give the same loss and
+    the same gradients."""
     monkeypatch.setattr(L, "KERNELS", "fused")
     calls = dropout_spy(monkeypatch)
-    args = train.parse_args(SMALL + ["--dropout", "0.1"])
+    args = train.parse_args(DROPOUT)
     torch.manual_seed(0)
     with torch.device("cuda"):
         model, _ = train.build(args, torch.device("cuda"))
@@ -283,8 +288,8 @@ def test_a_save_of_the_eager_dropout_path_resumes_on_the_fused_kernels(tmp_path,
     after the first AdamW update of the resume), and after the last AdamW update each weight of its save is finite. The
     eager run also trains a second step: train.py stops at a loss that is not finite. The constant rate lets the 2 runs
     have 2 and 3 steps."""
-    run = SMALL + ("--dropout 0.1 --arma-ratio 0.25 --composite-ratio 0.375 --crossfade-ratio 0.375 --warmup 1 "
-                   "--save-at 1 --save-every 1000 --log-every 1 --run-name d").split()
+    run = DROPOUT + ("--arma-ratio 0.25 --composite-ratio 0.375 --crossfade-ratio 0.375 --warmup 1 --save-at 1 "
+                     "--save-every 1000 --log-every 1 --run-name d").split()
     train.main(run + ["--steps", "2", "--kernels", "torch", "--compile", "false", "--save-dir",
                       str(tmp_path / "eager")])
     capsys.readouterr()
@@ -324,8 +329,8 @@ def test_a_head_run_takes_segments_that_grow(tmp_path, monkeypatch):
 def test_the_compiled_head_changes_the_numbers_less_than_tf32(matmul_tf32):
     """The resblock head of 21 quantiles (the head of a Timestral backbone), with the TF32 products of train_head.py:
     the compiled head and the eager head differ less than 2 times the eager head with TF32 and in float32 differ. The
-    compiled head reads 2 counts of latents with one compile. The head has 2 latent blocks, not 7: each block has the
-    same modules, 2 blocks run the loop of the blocks, and the CPU time of the compile grows with each block."""
+    compiled head reads 2 counts of latents with one compile. The head has no latent block, not 7: the compile of a head
+    with a latent block takes about 1 s of CPU time more, and its eager numbers are in test_numbers.py (7 blocks)."""
     torch.manual_seed(0)
     latents, targets = torch.randn(8, 32, 64, device="cuda"), torch.randn(8, 32, 16, device="cuda")
     keep = torch.rand(8, 32, 16, device="cuda") > 0.2
@@ -334,7 +339,7 @@ def test_the_compiled_head_changes_the_numbers_less_than_tf32(matmul_tf32):
     for name, compiled, tf32 in (("eager", False, True), ("compiled", True, True), ("fp32", False, False)):
         torch.backends.cuda.matmul.allow_tf32 = tf32
         torch.manual_seed(1)
-        head = train_head.ResBlockHead(64, blocks=3, levels=TB.QUANTILES).cuda().train()
+        head = train_head.ResBlockHead(64, blocks=1, levels=TB.QUANTILES).cuda().train()
         if compiled:
             train_head.compile_head(head)
             train_head.copy_loss(head, latents, targets, torch.ones_like(keep)).backward()
@@ -363,8 +368,8 @@ def layer_inputs(N=3, T=64, width=64, heads=2, seed=0):
 
 
 @GPU
-@pytest.mark.parametrize("variate", [pytest.param(False, marks=COMPILED_HEAD),
-                                     pytest.param(True, marks=COMPILED_DROPOUT)])
+@COMPILED_LAYER
+@pytest.mark.parametrize("variate", [False, True])
 def test_a_compiled_layer_with_dropout_gives_the_gradient_of_its_own_forward(variate, float32_products):
     """A compiled layer in training, with dropout 0.1 in the fused attention (2 heads of 32), in the feed-forward net,
     after each branch and, with ``variate``, in the variate attention of torch, in float32: the gradient along a
