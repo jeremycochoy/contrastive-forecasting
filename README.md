@@ -763,10 +763,10 @@ it, the multivariate mode scores it with the univariate code. `context.txt` hold
 python3 -m pytest tests
 ```
 
-The command runs the 696 tests, the GPU tests included. On elisa, with warm caches of Triton and torch.compile, it takes
+The command runs the 697 tests, the GPU tests included. On elisa, with warm caches of Triton and torch.compile, it takes
 16 to 25 s, and about 81 s of CPU time (user and sys). The time changes with the jobs of other users on the GPU. 12 runs
-of 31eec7966 on 2027-01-02 (nice 0, a load of 52 to 76 on 32 cores, medians): 22.2 s on GPU 0 (6 runs, 12.9 GB of other
-jobs) and 16.8 s on GPU 1 (6 runs, 10 GB of other jobs). Before #534 it took 4,561 s and 776 s of CPU time at nice 19,
+of 3d3fcfaa6 on 2027-01-02 (nice 0, a load of 52 to 97 on 32 cores, medians): 22.2 s and 81.6 s of CPU time on GPU 0
+(6 runs, 12.9 GB of other jobs), 16.6 s and 81.0 s on GPU 1 (6 runs, 5.6 GB of other jobs). Before #534 it took 4,561 s and 776 s of CPU time at nice 19,
 in 4 parts: 658 tests passed, and `test_speed` failed its bound of 1 step/s under the load of the host (0.52 steps/s).
 The start (Python, pytest, torch, `torch._dynamo`, the code of the training and `score.py`, to the configure of pytest)
 takes 4.5 s of wall time (3.3 to 9.3 s), and a run is 5.1 s (3.9 to 10.0 s) longer than the time of the session that
