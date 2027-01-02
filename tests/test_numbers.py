@@ -34,12 +34,14 @@ fault of the code at these sizes only, for example a limit above the small sizes
 teacher update that the steps 2 and 3 read.
 
 The seed of each recipe (SEED) gives, at each step, 2 windows or more with targets, at 1 step or more a short series,
-and a mixup at step 1 or 2: as before #534, a later step reads the AdamW update of a mixed batch. In run C and in the
-recipe with DropKey, a composite row has all its parts off, thus its ARMA series or a free wave comes on
-(data.composite_row). With the stream in the main thread (the batches of the 3 steps only), each case runs each line
-and each branch of the code files that it ran before the sizes. The seed of values gives each patch size (8 to 128), a
-step with the size 16 and a step without it (the draw of the paper reads the rows of the size 16, else of the largest
-group), and the size 128 at 1 step only: the GRU runs 134 steps on a patch of 128 values.
+and a mixup at step 1 or 2: as before #534, a later step reads the AdamW update of a mixed batch. As before #534, a
+recipe of our backbone (additions) and a Timestral recipe (timestral_contrastive) have a mixup at the steps 2 and 3
+(test_the_seeds_give_a_mixup_at_step_3_and_2_mixup_steps_in_sequence). In run C and in the recipe with DropKey, a
+composite row has all its parts off, thus its ARMA series or a free wave comes on (data.composite_row). With the stream
+in the main thread (the batches of the 3 steps only), each case runs each line and each branch of the code files that it
+ran before the sizes. The seed of values gives each patch size (8 to 128), a step with the size 16 and a step without it
+(the draw of the paper reads the rows of the size 16, else of the largest group), and the size 128 at 1 step only: the
+GRU runs 134 steps on a patch of 128 values.
 
 The corpus of tests/data has 2 small sources in the layout of GiftEvalPretrain: 3 hourly series,
 and 3 yearly series that are shorter than 2 patches, thus they have no target. In the index, the
@@ -116,8 +118,8 @@ RECIPES = {"align": OURS + ROWS + EMA + OLD_DEFAULTS,
                                                          "8", "--arma-ratio", "0.25", "--composite-ratio", "0.375",
                                                          "--crossfade-ratio", "0.125"] + EMA + NO_SPHERE}
 RECIPES["align_code"] = RECIPES["align"]   # with the sizes of the code (CODE_SIZES)
-SEED = {"align": "347", "contrastive": "347", "values": "1", "additions": "59", "timestral_align": "15",
-        "timestral_contrastive": "15", "timestral_run_c": "3", "timestral_run_c_sphere": "3",
+SEED = {"align": "347", "contrastive": "347", "values": "1", "additions": "54", "timestral_align": "15",
+        "timestral_contrastive": "20", "timestral_run_c": "3", "timestral_run_c_sphere": "3",
         "timestral_contrastive_dropkey": "50", "align_code": "19"}
 # The sizes of the recipes (tests/sizes.py): a GRU of 13 units in each direction, and 29 projections of SIGReg. No other
 # dimension of a case that reads them has the value 13, 26 (the 2 directions), 39 (the 3 gates) or 29.
@@ -212,6 +214,19 @@ def test_numbers(recipe, trained):
     # A loss term at 0 is a step with no target: such numbers would test less.
     assert all(float(e[k]) for e in NUMBERS[recipe] for k in e if k.startswith(("l_", "val_err", "sigreg")))
     check(trained(recipe) / "t_losses.csv", NUMBERS[recipe])
+
+
+@pytest.mark.group(GROUP["values"])   # reads only the stored numbers
+def test_the_seeds_give_a_mixup_at_step_3_and_2_mixup_steps_in_sequence():
+    """A mixup at step 3 in a recipe of our backbone and in a Timestral recipe, and at 2 steps in sequence in a
+    Timestral recipe with --loss contrastive: thus a fault that drops the mixup of step 3, or of a step after a mixup,
+    changes the numbers (review 1 of PR #536). Each recipe has a mixup at step 1 or 2."""
+    mixups = {recipe: "".join(row["mixup_applied"] for row in NUMBERS[recipe]) for recipe in RECIPES}
+    timestral = {recipe for recipe in RECIPES if recipe.startswith("timestral")}
+    assert any(mixups[recipe][2] == "1" for recipe in set(RECIPES) - timestral)
+    assert any(mixups[recipe][2] == "1" for recipe in timestral)
+    assert any("11" in mixups[recipe] for recipe in timestral if "contrastive" in RECIPES[recipe])
+    assert all("1" in mixup[:2] for mixup in mixups.values())
 
 
 @pytest.mark.group(GROUP["values"])   # a short last test: a worker takes its next group when it starts its last test
