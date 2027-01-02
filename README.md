@@ -763,50 +763,77 @@ it, the multivariate mode scores it with the univariate code. `context.txt` hold
 python3 -m pytest tests
 ```
 
-The command runs the 710 tests, the GPU tests included. On elisa, with warm caches of Triton and torch.compile, it takes
-18 to 29 s, and 82 to 93 s of CPU time (user and sys). The time changes with the jobs of other users on the GPU and on
-the host. 12 runs of 24cc3ebb8 on 2027-01-02 (nice 0, a load of 121 to 152 on 32 cores) took 19.2 s (median) on GPU 0
-and 19.8 s on GPU 1, 21.5 s at most. 12 runs of 2f46b5b6f (700 tests) on the same day took up to 28.8 s. Before #534 it
-took 4,561 s and 776 s of CPU time at nice 19, in 4 parts: 658 tests passed, and `test_speed` failed its bound of 1
-step/s under the load of the host (0.52 steps/s). The start (Python, pytest, torch, `torch._dynamo`, the code of the
-training and `score.py`, to the configure of pytest) takes 4.5 s of wall time (3.3 to 9.3 s), and a run is 5.1 s (3.9 to
-10.0 s) longer than the time of the session that pytest prints (e268b1906). In these runs, the 3 GPU workers end last,
-14 to 19 s after the fork: the GPU tests hold about 46 s of work for them, and a GPU sync waits 8 to 14 ms on a GPU with
-the jobs of other users. The first run on a machine compiles the kernels of Triton and the graphs of torch.compile: it
+The command runs the 719 tests, the GPU tests included. On elisa on 2027-01-02, 10 runs of c9a4f980a on each GPU ran in
+turns with the 710 tests of 43d349215 (experiments): nice 0, warm caches of Triton and torch.compile, one run at a time
+in the timing lock. The table gives the medians and the ranges of the wall time, and the medians of the CPU time (user
+and sys) on 32 cores:
+
+| GPU | c9a4f980a (716 tests) | 43d349215 (710 tests) | Load of the host |
+|---|---|---|---|
+| 1 | 11.7 s (10.2 to 12.4 s), 63.3 s of CPU time | 13.5 s (12.1 to 16.1 s), 70.4 s of CPU time | 15 to 22 |
+| 0 | 13.9 s (10.1 to 15.1 s), 73.9 s of CPU time | 17.2 s (13.2 to 19.8 s), 85.0 s of CPU time | 20 to 43 |
+
+Later, the recipe `align_code` of `tests/test_numbers.py` got back its steps 2 and 3, which add 1.0 s of CPU time. In 10
+pairs in turns on GPU 1, 5c4b19be2 took 0.8 s more than 543155b2d (median), and 8 pairs of 10 were slower. In a run of
+11.8 s, the CPU worker that ran `align_code` ended last, 1.7 s after the last GPU worker.
+
+The time changes with the jobs of other users on the GPU and on the host. Before #534 the suite took 4,561 s and 776 s
+of CPU time at nice 19, in 4 parts: 658 tests passed, and `test_speed` failed its bound of 1 step/s under the load of
+the host (0.52 steps/s). The first run on a machine compiles the kernels of Triton and the graphs of torch.compile: it
 takes more than 15 minutes at nice 19 on elisa.
+
+A run takes more than 5 s. In a run of 12.6 s at a load of 34, the main process forks the workers 2.9 s after the
+start: it imports torch, `torch._dynamo`, the code of the training and `score.py`. The first GPU worker ends last, 8.8 s
+after the fork: it runs the large GPU groups and waits 2.8 s for the GPU. The GPU worker of the compiled head of
+`test_speed.py` ends 8.6 s after the fork: this test alone takes 7.0 s (6.3 s of CPU time). In turns, `test_speed.py`
+alone took 11.9 s, and the full suite 1.0 s more (5 pairs): the compiled tests set the time of a run. The CPU time of 63
+to 74 s makes 5.8 to 6.7 s for each of the 11 workers.
+
+The compiled head compiles again in each run. Its graph has a constant CUDA tensor (the gaps of `monotone_quantiles` in
+`timestral_blocks.py`), and the cache of AOTAutograd can not store such a graph.
 
 `tests/conftest.py` runs the tests in parallel (#534):
 
 - The main process imports torch, `torch._dynamo`, the code of the training and `score.py` one time: 7 test files
-  import `score.py`, and its import takes 0.5 s of CPU time in each process. Then it forks 9 workers, or 1
-  worker for each core on a machine with fewer cores (`CF_TEST_WORKERS`). Each worker runs 1 thread of torch. Each
+  import `score.py`, and its import takes 0.5 s of CPU time in each process. Then it forks 6 CPU workers and the GPU
+  workers, at most 1 worker for each core (`CF_TEST_WORKERS`). Each worker runs 1 thread of torch. Each
   worker collects the test files that it runs, with their own imports. As in pytest, a file or a folder that `--ignore`
   or `--ignore-glob` gives does not run.
 - A worker asks for the next file or group. A file can split into groups (`@pytest.mark.group`): the groups of one file
   run in parallel workers. The GPU tests of a file make groups of their own. The files that take the most time start
   first (`FIRST` in `tests/conftest.py`). When a worker collects a file, it runs one group, and the other groups go to
   the front of the queue, before the files that wait: the groups of the file that a worker collected last come first. A
-  GPU worker takes the first GPU group of the queue. A worker with no task waits while another worker collects a file,
-  and while the queue has a file that a live worker can take: the file can give it groups, for example the CPU tests of
-  a GPU file. A worker asks for its next task when it starts the last test of its group, thus a test must not wait for
-  a test of another worker: the 2 workers can wait for each other. A long last test also keeps the next group of its
-  worker: the long groups of `test_speed.py` and `test_numbers.py` end with a short test.
-- The GPU tests (`@pytest.mark.gpu`) run in 3 GPU workers (`CF_TEST_GPU_WORKERS`), on the GPU with the most free memory.
-  `CUDA_VISIBLE_DEVICES` has priority over this choice: when you set it, the GPU workers use its GPU (an empty value: no
-  GPU). The allocator of torch has a limit of 800 MiB in the first GPU worker and of 250 MiB in each other one
-  (`CF_TEST_GPU_MIB=800,250`, empty for no limit, a limit below 1 MiB stops the run). A test above its limit fails. Only
-  the first GPU worker runs the large GPU groups (`large=True`, more than 200 MiB), for example `test_speed` (648 MiB).
-  CUDA takes 450 to 480 MiB more in each worker: the 3 workers took 2,444 to 2,460 MiB at their peak (3 runs of
-  e268b1906 and 1 run of 1f0740b7b), the first one 1,286 MiB. Check the room of the GPU, or book it, before a run on a
-  shared GPU. On elisa, a run with no booking must stay below 2,000 MiB and 15 minutes (rule 7 of the concept
+  GPU worker takes the first GPU group of the queue. It takes a CPU group only when no GPU group can come for it: while
+  the queue has a GPU file or a GPU group for it, or another worker collects a GPU file, it waits. A worker with no task
+  waits while another worker collects a file, and while the queue has a file that a live worker can take: the file can
+  give it groups, for example the CPU tests of a GPU file. A worker asks for its next task when it starts the last test
+  of its group, thus a test must not wait for a test of another worker: the 2 workers can wait for each other. A long
+  last test also keeps the next group of its worker: the long groups of `test_speed.py` and `test_numbers.py` end with
+  a short test.
+- The GPU tests (`@pytest.mark.gpu`) run in the GPU workers, on the GPU with the most free memory. Before the fork,
+  the main process reads the PCI bus id and the free memory of each GPU with `nvidia-smi`, thus with no start of CUDA.
+  It sorts the GPUs by the bus id: the order of `CUDA_DEVICE_ORDER=PCI_BUS_ID`. With 3,500 MiB free or more on the GPU
+  of the tests, it forks 5 GPU workers, else 3 (`CF_TEST_GPU_WORKERS` sets the count). When
+  `CUDA_VISIBLE_DEVICES` gives a UUID, or the order of the GPUs is not the order of the bus, it reads the least free
+  memory of all the GPUs. The header of the output gives
+  the counts, for example `runner: 11 workers, 5 GPU workers (the GPU has 13023 MiB free or more, 5 GPU workers need 3500
+  MiB)`. With no `nvidia-smi` or an error of `nvidia-smi`, the header says `the free memory of the GPU is unknown`, and
+  the runner forks 3 GPU workers. `CUDA_VISIBLE_DEVICES` has priority over the choice of the GPU: when you set it, the GPU
+  workers use its first GPU (an empty value: no GPU). The allocator of torch has a limit of 800 MiB in the first GPU
+  worker and of 250 MiB in each other one (`CF_TEST_GPU_MIB=800,250`, empty for no limit, a limit below 1 MiB stops the
+  run). A test above its limit fails. Only the first GPU worker runs the large GPU groups (`large=True`, more than 200
+  MiB), for example `test_speed` (648 MiB). CUDA takes 450 to 480 MiB more in each worker: 5 GPU workers took up to
+  3,436 MiB (14 runs on 2027-01-02, `nvidia-smi` every 0.25 s), the first one 1,288 MiB, and 3 GPU workers up to 2,416
+  MiB. Check the room of the GPU, or book it (3,500 MiB), before a run on a shared GPU. On elisa, a run with no
+  booking must stay below 2,000 MiB and 15 minutes (rule 7 of the concept
   `gpu-booking` of Tonk): give it 2 GPU workers, `CF_TEST_GPU_WORKERS=2 python3 -m pytest tests`. It took 1,712 and
   1,756 MiB at its peak and 29.5 s (1f0740b7b). The other workers see no GPU. With no GPU, the GPU tests skip.
 - A GPU sync waits 8 to 14 ms on a GPU with the jobs of other users (elisa, 2027-01-02), and the GPU workers wait
-  together. In the timing lock, with one tree in one slot (before the last changes of the groups), 3 GPU workers took
-  25.1 s for the suite and 2 GPU workers 30.3 s, with 2,354 and 1,744 MiB at their peak. A fourth GPU worker needs more
-  than 2,400 MiB: its CUDA context alone takes 448 MiB. The compiled tests of `test_speed.py` make 3 groups (the
-  compiled step, the compiled head, the dropout path), and each GPU worker that compiles starts the compiler of torch
-  one time (about 2 s).
+  together. In turns in the timing lock (7 pairs on each GPU, 2027-01-02), 6 CPU workers and 5 GPU workers took 11.7 s
+  on GPU 1 and 13.6 s on GPU 0 (medians), and 6 CPU workers and 3 GPU workers 15.4 and 16.4 s, with 7 and 9 s less CPU
+  time. The compiled tests of `test_speed.py` make 3 groups (the compiled step, the compiled head, the dropout path).
+  With 5 GPU workers, each of these groups has a GPU worker of its own, and each of these workers starts the compiler
+  of torch one time (about 2 s).
 - The tests keep the caches of torch.compile and Triton in `~/.cache/contrastive-forecasting-tests`
   (`TORCHINDUCTOR_CACHE_DIR`, and `TRITON_CACHE_DIR` in its folder `triton`), when you set no folder. Without this
   setting, the kernels of `kernels.py` compile into `~/.triton/cache` until torch.compile compiles a graph that is not in
@@ -849,12 +876,21 @@ takes more than 15 minutes at nice 19 on elisa.
 
 `tests/test_numbers.py` trains 3 steps of a small model for each loss, then 3 steps of each head, on the CPU, with the
 recipes and the heads of before #534 and 1 recipe with DropKey. Our backbone has the width 32, and the Timestral
-backbone has the width 64 and a window of 256 values. It compares each value with the stored numbers of
-`tests/data/numbers.json`, which come from the code of 87d62f02. In the same run, that code gives the stored numbers of
-the sizes of before at 9.3e-7 or less. Then `score.py` scores each head with B4 on the corpus of the tests:
-`all_results.csv` must agree with the stored rows of the same code. The Timestral backbone with `--query-tokens` has
-stored numbers for each loss, the 2 recipes of run C, the resblock head and B4. The recipes run in 5 groups, with their
-heads: the group of values starts first, and its last test is short.
+backbone has the width 64 and a window of 256 values. The GRU of our patch encoder has 13 units, and SIGReg draws 29
+projections, in place of the 128 and 1,024 of the code: these 2 sizes take most of the time of a step, and no code path
+reads them. `tests/sizes.py` sets the 2 sizes in a block (`sizes(units, projections)`). Its fixture `small_sizes` gives
+23 units and 37 projections to each test of the 11 other test files that train and import it. In each of these tests,
+23, 46, 69 and 37 are no other dimension of a tensor. A limit just above a small size fails the recipe `align_code`
+below or `tests/test_sigreg_time.py`, which keep the sizes of the code.
+The recipe `align_code` has the sizes of the code: its 3 stored rows are the 3 rows of the recipe align of bd8da64e2, bit
+for bit. The test compares each value, within a relative 5e-5, with the stored numbers of `tests/data/numbers.json`, which
+come from the code of 87d62f02. In the same run, that code gives the stored numbers of bd8da64e2, at the settings of
+bd8da64e2, bit for bit. Then `score.py` scores each head with B4 on the corpus of the tests: `all_results.csv` must
+agree with the stored rows of the same code. The Timestral backbone with `--query-tokens` has stored numbers for each
+loss, the 2 recipes of run C, the resblock head and B4. The seeds of the recipes `additions` and
+`timestral_contrastive` give a mixup at the steps 2 and 3: a fault that drops the mixup of step 3, or of the step after
+a mixup, fails them. The recipes run in 6 groups, with their heads: the group of
+values starts first, and its last test is short.
 `tests/test_negatives.py` checks a subset of `--negatives`. `tests/test_fraction.py` checks the
 contrastive fraction without the representation pair, with `--forecast-negatives matched` and with
 the anchors that have no forecast, and the parts of the negatives in the losses CSV, against a loop

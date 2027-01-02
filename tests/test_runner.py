@@ -10,6 +10,7 @@ import site
 import textwrap
 from pathlib import Path
 
+import conftest  # the runner: pytest puts this folder on sys.path
 import pytest
 import torch
 
@@ -123,6 +124,77 @@ def test_a_gpu_memory_limit_below_1_mib_stops_the_session(limits, pytester, monk
     result = run(pytester, monkeypatch, ONE_GPU_FILE)
     assert result.ret == pytest.ExitCode.USAGE_ERROR
     result.stderr.fnmatch_lines([f"*CF_TEST_GPU_MIB={limits}*"])
+
+
+@pytest.mark.group("counts")
+def test_a_gpu_worker_takes_no_cpu_task_while_a_gpu_task_can_come():
+    """Workers.next_task, with no process: while the queue has a GPU file or a GPU group for it, or while another worker
+    collects a GPU file, a GPU worker takes a GPU task or waits (None). A CPU task then goes to a CPU worker. A large
+    GPU group is for the first GPU worker only: another GPU worker then takes the CPU task. The GPU tests wait for the
+    GPU, and a CPU test in a GPU worker made the GPU workers end last (#534)."""
+    workers = conftest.Workers.__new__(conftest.Workers)
+    gpu, first = ({"gpu": True, "first_gpu": head, "collects": None} for head in (False, True))
+    cpu = {"gpu": False, "first_gpu": False, "collects": None}
+    workers.pool = {"gpu": gpu, "first": first, "cpu": cpu}
+    cpu_task, gpu_file = (("tests/test_a.py",), None, False, False), (("tests/test_speed.py",), None, True, False)
+    large = (("tests/test_speed.py",), (True, "default-model", True), True, True)
+    workers.queue = [cpu_task, gpu_file]
+    assert workers.next_task(gpu) == 1 and workers.next_task(cpu) == 0
+    workers.queue, first["collects"] = [cpu_task], gpu_file[0]
+    assert workers.next_task(gpu) is None and workers.next_task(cpu) == 0
+    workers.queue, first["collects"] = [cpu_task, large], None
+    assert workers.next_task(gpu) == 0 and workers.next_task(first) == 1
+    workers.queue = [cpu_task]
+    assert workers.next_task(gpu) == workers.next_task(first) == 0
+
+
+@pytest.mark.group("counts")
+def test_the_runner_takes_5_gpu_workers_only_when_the_gpu_has_the_memory_for_them():
+    """counts(the variables, the free memory of each GPU in the order of the PCI bus, the count of cores): 6 CPU
+    workers, and 5 GPU workers when the first GPU of CUDA_VISIBLE_DEVICES has MIB_FOR_5_GPU_WORKERS free, else 3. An
+    explicit CF_TEST_WORKERS or CF_TEST_GPU_WORKERS keeps its value. With another order of the GPUs, or a value that is
+    not an index, the runner reads the GPU with the least free memory. With no nvidia-smi, 3 GPU workers."""
+    need = conftest.MIB_FOR_5_GPU_WORKERS
+    pci = {"CUDA_VISIBLE_DEVICES": "1", "CUDA_DEVICE_ORDER": "PCI_BUS_ID"}
+    assert conftest.counts(pci, [need - 1, need], 32) == (11, 5, need)
+    assert conftest.counts({**pci, "CUDA_VISIBLE_DEVICES": "1,0"}, [need - 1, need], 32) == (11, 5, need)
+    assert conftest.counts(pci, [need, need - 1], 32) == (9, 3, need - 1)
+    assert conftest.counts({**pci, "CF_TEST_GPU_WORKERS": "5"}, [0, 0], 32) == (9, 5, 0)
+    assert conftest.counts({**pci, "CF_TEST_WORKERS": "4"}, [need, need], 32) == (4, 4, need)
+    assert conftest.counts({"CUDA_VISIBLE_DEVICES": "1"}, [need - 1, need], 32) == (9, 3, need - 1)
+    assert conftest.counts({**pci, "CUDA_VISIBLE_DEVICES": "GPU-5b1c"}, [need, need], 8) == (8, 5, need)
+    assert conftest.counts({}, [], 32) == (9, 3, None)
+    assert conftest.counts({"CF_TEST_GPU_WORKERS": "two"}, [], 32) == (9, None, None)
+
+
+BUS_0, BUS_1 = "00000000:41:00.0", "00000000:61:00.0"   # the PCI bus ids of the 2 GPUs of elisa
+
+
+@pytest.mark.group("counts")
+@pytest.mark.parametrize("script, free", [(f"echo '{BUS_0}, 3499'; echo '{BUS_1}, 3500'", [3499, 3500]),
+                                          (f"echo '{BUS_1}, 5000'; echo '{BUS_0}, 3000'", [3000, 5000]),
+                                          ("echo error; exit 9", []), (None, [])],
+                         ids=["2 GPUs", "the rows in the reverse order", "an error", "no nvidia-smi"])
+def test_the_runner_reads_the_free_memory_with_nvidia_smi(script, free, tmp_path, monkeypatch):
+    """nvidia-smi gives the PCI bus id and the free memory of each GPU, with no start of CUDA in the main process. The
+    runner sorts the GPUs by their bus ids: the order of CUDA_DEVICE_ORDER=PCI_BUS_ID. Before, the runner took the order
+    of the rows (review 1 of PR #536). Here nvidia-smi is a script of ``script``."""
+    if script is not None:
+        (tmp_path / "nvidia-smi").write_text(f"#!/bin/sh\n{script}\n")
+        (tmp_path / "nvidia-smi").chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path))
+    assert conftest.free_memory() == free
+
+
+@pytest.mark.group("counts")
+def test_the_header_says_that_the_free_memory_is_unknown_when_nvidia_smi_gives_no_answer():
+    """With no nvidia-smi or an error of nvidia-smi, CUDA can use a GPU, thus the header must not say "no GPU" (review 1
+    of PR #536). header(the count of workers, the count of GPU workers, the free memory in MiB or None)."""
+    need = conftest.MIB_FOR_5_GPU_WORKERS
+    assert conftest.header(9, 3, None) == (f"runner: 9 workers, 3 GPU workers (the free memory of the GPU is unknown, "
+                                           f"5 GPU workers need {need} MiB)")
+    assert conftest.header(11, 5, need) == (f"runner: 11 workers, 5 GPU workers (the GPU has {need} MiB free or more, "
+                                            f"5 GPU workers need {need} MiB)")
 
 
 @pytest.mark.group("doctests")

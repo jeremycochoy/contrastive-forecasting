@@ -5,18 +5,21 @@ WORKERS workers. A worker runs 1 thread of torch, thus the suite takes at most W
 asks the main process for the next test file, collects it (with its own imports), runs its tests, and sends each
 report to the main process, which prints it. A file can split into groups (the group mark): the first worker that
 collects the file runs one group, and the main process gives the other groups to the next workers that ask. The
-GPU tests (the gpu mark) run in the first GPU_WORKERS workers only (CF_TEST_GPU_WORKERS, 3 by default), on the GPU
-with the most free memory. The other workers see no GPU. The main process does not start CUDA: a fork after the
-start of CUDA can not use the GPU.
+GPU tests (the gpu mark) run in the first GPU_WORKERS workers only, on the GPU with the most free memory
+(CF_TEST_GPU_WORKERS: 5 by default when this GPU has MIB_FOR_5_GPU_WORKERS free, else 3). The other workers see no GPU.
+The main process does not start CUDA: a fork after the start of CUDA can not use the GPU.
 
-CF_TEST_WORKERS sets the count of all the workers. With 1, with --doctest-modules and with an option of the cache of
-pytest (--lf, --ff, --nf, --sw), the tests run in the main process, in the order of pytest.
+CF_TEST_WORKERS sets the count of all the workers (by default 6 CPU workers and the GPU workers). With 1, with
+--doctest-modules and with an option of the cache of pytest (--lf, --ff, --nf, --sw), the tests run in the main
+process, in the order of pytest.
 
 TORCHINDUCTOR_VEC_ISA_OK=1 changes no code path on elisa: with and without it, inductor finds AVX2 only (2027-01-01).
 """
 import ctypes
 import gc
 import os
+import re
+import subprocess
 import sys
 
 gc.disable()   # the imports and the tests make many objects: no collection of garbage (gc.freeze before the fork)
@@ -56,21 +59,23 @@ os.environ.setdefault("TRITON_CACHE_DIR", os.path.join(CACHE, "triton"))
 
 
 def free_memory():
-    """[the free memory of each GPU in MiB], in the order of the PCI bus (NVML). [] with no NVML or no GPU."""
+    """[the free memory of each GPU in MiB], in the order of the PCI bus ids: the order of CUDA_DEVICE_ORDER=PCI_BUS_ID.
+    nvidia-smi gives the bus id and the free memory of each GPU with no start of CUDA, in 20 ms. [] with no nvidia-smi
+    or no GPU."""
     try:
-        import pynvml
-        pynvml.nvmlInit()
-        return [pynvml.nvmlDeviceGetMemoryInfo(pynvml.nvmlDeviceGetHandleByIndex(i)).free // 2 ** 20
-                for i in range(pynvml.nvmlDeviceGetCount())]
-    except Exception:   # noqa: BLE001 (no NVML, or no GPU: torch finds the GPUs itself)
+        rows = subprocess.run(["nvidia-smi", "--query-gpu=pci.bus_id,memory.free", "--format=csv,noheader,nounits"],
+                              capture_output=True, text=True, check=True, timeout=10).stdout.splitlines()
+        gpus = sorted((tuple(int(part, 16) for part in re.split("[:.]", bus.strip())), int(mib))
+                      for bus, mib in (row.split(",") for row in rows if row.strip()))
+    except (OSError, ValueError, subprocess.SubprocessError):
         return []
+    return [mib for _, mib in gpus]
 
 
-if "CUDA_VISIBLE_DEVICES" not in os.environ:   # the GPU with the most free memory
-    FREE = free_memory()
-    if FREE:
-        os.environ["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
-        os.environ["CUDA_VISIBLE_DEVICES"] = str(max(range(len(FREE)), key=FREE.__getitem__))
+FREE = free_memory() if os.environ.get("CUDA_VISIBLE_DEVICES") != "" else []   # "": no GPU (the runs of test_runner)
+if "CUDA_VISIBLE_DEVICES" not in os.environ and FREE:   # the GPU with the most free memory
+    os.environ["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
+    os.environ["CUDA_VISIBLE_DEVICES"] = str(max(range(len(FREE)), key=FREE.__getitem__))
 
 import fnmatch  # noqa: E402
 import multiprocessing.connection  # noqa: E402
@@ -95,22 +100,45 @@ import train  # noqa: E402,F401  (the code that most test files read: data, mode
 # 7 test files import score (with gluonts and gift_eval): one import here, not 0.5 s of CPU time in each worker.
 import score  # noqa: E402,F401
 
-def count_of(name, default):
+def count_of(environ, name, default):
     """The integer value of the variable ``name``, or None for a value that is not an integer (pytest_configure then
     stops the session)."""
     try:
-        return int(os.environ.get(name, default))
+        return int(environ.get(name, default))
     except ValueError:
         return None
 
 
-WORKERS = count_of("CF_TEST_WORKERS", str(min(9, os.cpu_count() or 1)))
+def free_mib(free, visible, order):
+    """The free memory in MiB of the GPU of the GPU workers: the first GPU of CUDA_VISIBLE_DEVICES (visible), in the
+    order ``order`` (CUDA_DEVICE_ORDER). free: the free memory of each GPU in the order of the PCI bus. With another
+    order, or a value that is not an index, the GPU with the least free memory. None with no GPU."""
+    first = visible.split(",")[0].strip()
+    if order == "PCI_BUS_ID" and first.isdigit() and int(first) < len(free):
+        return free[int(first)]
+    return min(free, default=None)
+
+
+# 5 GPU workers need 3,500 MiB of free memory on their GPU: in the timing lock they took up to 3,436 MiB (14 runs,
+# nvidia-smi every 0.25 s, 2027-01-02), the first GPU worker 1,288 MiB. 3 GPU workers took up to 2,416 MiB.
+MIB_FOR_5_GPU_WORKERS = 3500
+
+
+def counts(environ, free, cores):
+    """(the count of workers, the count of GPU workers, the free memory in MiB of their GPU): CF_TEST_WORKERS and
+    CF_TEST_GPU_WORKERS of ``environ``, else 6 CPU workers (at most 1 worker for each core), and 5 GPU workers when
+    their GPU has MIB_FOR_5_GPU_WORKERS free, else 3. free: the free memory of each GPU in the order of the PCI bus."""
+    mib = free_mib(free, environ.get("CUDA_VISIBLE_DEVICES", ""), environ.get("CUDA_DEVICE_ORDER", ""))
+    gpu = 5 if mib is not None and mib >= MIB_FOR_5_GPU_WORKERS else 3
+    workers = count_of(environ, "CF_TEST_WORKERS", min(6 + gpu, cores))
+    return workers, count_of(environ, "CF_TEST_GPU_WORKERS", min(gpu, workers or 1)), mib
+
+
+# 6 CPU workers and 5 GPU workers: in turns in the timing lock (2027-01-02, 7 pairs on each GPU, a load of 19 to 34),
+# 11 workers with 5 GPU workers took 11.7 s on GPU 1 and 13.6 s on GPU 0 (medians), and 9 workers with 3 GPU workers
+# 15.4 and 16.4 s, with 7 and 9 s less CPU time. 12 workers with 5 GPU workers took 13.1 s on GPU 1.
+WORKERS, GPU_WORKERS, FREE_MIB = counts(os.environ, FREE, os.cpu_count() or 1)
 NO_GPU = False   # True in a CPU worker: it sees no GPU and never starts CUDA
-# 3 GPU workers: a GPU sync waits 8 to 14 ms on a GPU with the jobs of other users, and the workers wait together. In
-# the timing lock (2027-01-02, one tree, one slot), 3 workers took 25.1 s for the suite and 2 workers 30.3 s, with
-# 2,354 and 1,744 MiB at their peak. The CUDA context of a worker alone takes 448 MiB: a fourth worker needs more than
-# 2,400 MiB.
-GPU_WORKERS = count_of("CF_TEST_GPU_WORKERS", str(min(3, WORKERS or 1)))
 # CF_TEST_GPU_MIB: the limit of the memory of the allocator of torch for each GPU worker, in MiB ("800,250": 800 MiB for
 # the first GPU worker, 250 for each other one. Empty: no limit. A limit below 1 stops the session). The memory of CUDA
 # itself (450 to 480 MiB for each worker) comes on top. A test above its limit fails. Only the first GPU worker runs the
@@ -118,8 +146,9 @@ GPU_WORKERS = count_of("CF_TEST_GPU_WORKERS", str(min(3, WORKERS or 1)))
 GPU_MIB = [int(m) for m in os.environ.get("CF_TEST_GPU_MIB", "800,250").split(",") if m]
 # The files with GPU tests: a GPU worker collects them, runs their GPU tests, and gives their other tests to the next
 # workers that ask. The short GPU group of test_timestral_blocks.py comes first: then the first GPU worker takes the
-# large groups (test_speed.py, then test_kernels.py), the second GPU worker the compiled group of test_speed.py, and
-# the 3 files give their CPU tests early. Then the files with the largest groups. The workers take these files first.
+# large groups of test_kernels.py and test_speed.py, the other GPU workers take the 3 groups that compile and the
+# attention group of test_kernels.py, and the 3 files give their CPU tests early. Then the files with the largest
+# groups. The workers take these files first.
 GPU_FILES = ("test_timestral_blocks.py", "test_speed.py", "test_kernels.py")
 FIRST = GPU_FILES + ("test_numbers.py", "test_latent_metrics.py", "test_runner.py", "test_timestral.py", "test_mup.py",
                      "test_schedule.py", "test_covariates.py", "test_init_from.py")
@@ -148,6 +177,20 @@ def pytest_configure(config):
                                 "count of 1 or more (no value: no limit)")
     if config.option.basetemp is None:
         config.option.basetemp = config.private_basetemp = tempfile.mkdtemp(prefix="cf-tests-")
+
+
+def header(workers, gpu_workers, mib):
+    """The counts of the workers, and the free memory in MiB of the GPU that gives the count of GPU workers. mib is None
+    when the runner does not know it: no nvidia-smi, an error of nvidia-smi, or CUDA_VISIBLE_DEVICES="" (no GPU).
+    "or more": for a UUID, mib is the least free memory of all the GPUs (free_mib)."""
+    memory = "the free memory of the GPU is unknown" if mib is None else f"the GPU has {mib} MiB free or more"
+    return (f"runner: {workers} workers, {gpu_workers} GPU workers ({memory}, 5 GPU workers need "
+            f"{MIB_FOR_5_GPU_WORKERS} MiB)")
+
+
+def pytest_report_header(config):
+    """The line of header(), with 2 workers or more."""
+    return header(WORKERS, GPU_WORKERS, FREE_MIB) if parallel(config) else None
 
 
 def pytest_unconfigure(config):
@@ -402,11 +445,19 @@ class Workers:
         # test: the test that runs. collects: the file that the worker collects, from its task to its groups.
         self.pool[conn] = {"pid": pid, "gpu": gpu, "first_gpu": index == 0, "test": None, "collects": None}
 
-    @staticmethod
-    def may_take(state, task):
-        """A CPU worker takes a CPU task only. A large GPU group goes to the first GPU worker only."""
+    def may_take(self, state, task):
+        """A CPU worker takes a CPU task only. A large GPU group goes to the first GPU worker only. A GPU worker takes a
+        CPU task only when no GPU task can come for it (gpu_task_may_come)."""
         _, _, gpu_only, large = task
-        return (state["gpu"] or not gpu_only) and (state["first_gpu"] or not large)
+        return ((state["gpu"] or not gpu_only) and (state["first_gpu"] or not large)
+                and (gpu_only or not state["gpu"] or not self.gpu_task_may_come(state)))
+
+    def gpu_task_may_come(self, state):
+        """True while the queue has a GPU task that the GPU worker of ``state`` may take, or while a worker collects a
+        file of GPU_FILES: the GPU workers then keep their time for the GPU tests, which wait for the GPU."""
+        return (any(task[2] and (state["first_gpu"] or not task[3]) for task in self.queue) or
+                any(other["collects"] is not None and Path(other["collects"][0].split("::")[0]).name in GPU_FILES
+                    for other in self.pool.values()))
 
     def next_task(self, state):
         """The index in the queue of the next task of a worker, or None. A GPU worker takes the first GPU task, else the
