@@ -56,9 +56,10 @@ def digest(tensors):
 @pytest.fixture(scope="module")
 def target():
     """The first 2 batches of the target mix at seed 0, made with no access to the stream. The size of the target mix
-    is the check: the digest of test_the_rows_are_those_of_timestral_bit_for_bit comes from the code of Timestral at this
-    size. The generators of data.batches make the batches with no prefetch thread: the thread makes a third batch that
-    no test reads (0.2 s of CPU time). The values are the same."""
+    is the check: the digest of test_the_rows_are_those_of_timestral_bit_for_bit comes from the code of Timestral at
+    this size. The generators of data.batches make the batches with no prefetch thread: the thread makes a third batch
+    that no test reads (0.2 s of CPU time). The values are the same. The case of 16 rows of that test reads its 2
+    batches through the thread."""
     with pytest.MonkeyPatch.context() as mp:
         no_stream(mp)
         mp.setattr(data, "prefetch", lambda items, depth: iter(items))
