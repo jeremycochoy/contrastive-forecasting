@@ -800,9 +800,10 @@ run on a machine compiles the kernels of Triton and the graphs of torch.compile:
   workers see no GPU. With no GPU, the GPU tests skip.
 - A GPU sync waits 8 to 14 ms on a GPU with the jobs of other users (elisa, 2027-01-02), and the GPU workers wait
   together. In the timing lock, with one tree in one slot (before the last changes of the groups), 3 GPU workers took
-  25.1 s for the suite and 2 GPU workers 30.3 s, with 2,354 and 1,744 MiB at their peak. A fourth GPU worker needs more than 2,400 MiB: its CUDA context alone
-  takes 448 MiB. The compiled tests of `test_speed.py` make 3 groups (the compiled step, the compiled head, the
-  dropout path), and each GPU worker that compiles starts the compiler of torch one time (about 2 s).
+  25.1 s for the suite and 2 GPU workers 30.3 s, with 2,354 and 1,744 MiB at their peak. A fourth GPU worker needs more
+  than 2,400 MiB: its CUDA context alone takes 448 MiB. The compiled tests of `test_speed.py` make 3 groups (the
+  compiled step, the compiled head, the dropout path), and each GPU worker that compiles starts the compiler of torch
+  one time (about 2 s).
 - The tests keep the caches of torch.compile and Triton in `~/.cache/contrastive-forecasting-tests`
   (`TORCHINDUCTOR_CACHE_DIR`, and `TRITON_CACHE_DIR` in its folder `triton`), when you set no folder. Without this
   setting, the kernels of `kernels.py` compile into `~/.triton/cache` until torch.compile compiles a graph that is not in
