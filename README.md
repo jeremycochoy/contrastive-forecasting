@@ -786,7 +786,8 @@ takes more than 15 minutes at nice 19 on elisa.
   run in parallel workers. The GPU tests of a file make groups of their own. The files that take the most time start
   first (`FIRST` in `tests/conftest.py`). When a worker collects a file, it runs one group, and the other groups go to
   the front of the queue, before the files that wait: the groups of the file that a worker collected last come first. A
-  GPU worker takes the first GPU group of the queue. A worker with no task waits while another worker collects a file,
+  GPU worker takes the first GPU group of the queue. It takes a CPU group only when no GPU group can come for it: while
+  the queue has a GPU file or a GPU group for it, or another worker collects a GPU file, it waits. A worker with no task waits while another worker collects a file,
   and while the queue has a file that a live worker can take: the file can give it groups, for example the CPU tests of
   a GPU file. A worker asks for its next task when it starts the last test of its group, thus a test must not wait for
   a test of another worker: the 2 workers can wait for each other. A long last test also keeps the next group of its

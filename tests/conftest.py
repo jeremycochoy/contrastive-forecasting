@@ -402,11 +402,19 @@ class Workers:
         # test: the test that runs. collects: the file that the worker collects, from its task to its groups.
         self.pool[conn] = {"pid": pid, "gpu": gpu, "first_gpu": index == 0, "test": None, "collects": None}
 
-    @staticmethod
-    def may_take(state, task):
-        """A CPU worker takes a CPU task only. A large GPU group goes to the first GPU worker only."""
+    def may_take(self, state, task):
+        """A CPU worker takes a CPU task only. A large GPU group goes to the first GPU worker only. A GPU worker takes a
+        CPU task only when no GPU task can come for it (gpu_task_may_come)."""
         _, _, gpu_only, large = task
-        return (state["gpu"] or not gpu_only) and (state["first_gpu"] or not large)
+        return ((state["gpu"] or not gpu_only) and (state["first_gpu"] or not large)
+                and (gpu_only or not state["gpu"] or not self.gpu_task_may_come(state)))
+
+    def gpu_task_may_come(self, state):
+        """True while the queue has a GPU task that the GPU worker of ``state`` may take, or while a worker collects a
+        file of GPU_FILES: the GPU workers then keep their time for the GPU tests, which wait for the GPU."""
+        return (any(task[2] and (state["first_gpu"] or not task[3]) for task in self.queue) or
+                any(other["collects"] is not None and Path(other["collects"][0].split("::")[0]).name in GPU_FILES
+                    for other in self.pool.values()))
 
     def next_task(self, state):
         """The index in the queue of the next task of a worker, or None. A GPU worker takes the first GPU task, else the

@@ -10,6 +10,7 @@ import site
 import textwrap
 from pathlib import Path
 
+import conftest  # the runner: pytest puts this folder on sys.path
 import pytest
 import torch
 
@@ -123,6 +124,28 @@ def test_a_gpu_memory_limit_below_1_mib_stops_the_session(limits, pytester, monk
     result = run(pytester, monkeypatch, ONE_GPU_FILE)
     assert result.ret == pytest.ExitCode.USAGE_ERROR
     result.stderr.fnmatch_lines([f"*CF_TEST_GPU_MIB={limits}*"])
+
+
+@pytest.mark.group("counts")
+def test_a_gpu_worker_takes_no_cpu_task_while_a_gpu_task_can_come():
+    """Workers.next_task, with no process: while the queue has a GPU file or a GPU group for it, or while another worker
+    collects a GPU file, a GPU worker takes a GPU task or waits (None). A CPU task then goes to a CPU worker. A large
+    GPU group is for the first GPU worker only: another GPU worker then takes the CPU task. The GPU tests wait for the
+    GPU, and a CPU test in a GPU worker made the GPU workers end last (#534)."""
+    workers = conftest.Workers.__new__(conftest.Workers)
+    gpu, first = ({"gpu": True, "first_gpu": head, "collects": None} for head in (False, True))
+    cpu = {"gpu": False, "first_gpu": False, "collects": None}
+    workers.pool = {"gpu": gpu, "first": first, "cpu": cpu}
+    cpu_task, gpu_file = (("tests/test_a.py",), None, False, False), (("tests/test_speed.py",), None, True, False)
+    large = (("tests/test_speed.py",), (True, "default-model", True), True, True)
+    workers.queue = [cpu_task, gpu_file]
+    assert workers.next_task(gpu) == 1 and workers.next_task(cpu) == 0
+    workers.queue, first["collects"] = [cpu_task], gpu_file[0]
+    assert workers.next_task(gpu) is None and workers.next_task(cpu) == 0
+    workers.queue, first["collects"] = [cpu_task, large], None
+    assert workers.next_task(gpu) == 0 and workers.next_task(first) == 1
+    workers.queue = [cpu_task]
+    assert workers.next_task(gpu) == workers.next_task(first) == 0
 
 
 @pytest.mark.group("doctests")
