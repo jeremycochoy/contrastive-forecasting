@@ -23,6 +23,7 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import data  # noqa: E402
 import train  # noqa: E402
+from sizes import small_sizes  # noqa: E402,F401  (a fixture: each training of the file at the sizes SMALL)
 
 # 3 steps of a small model on synthetic rows only, with the mixup at each step and a save of step 1.
 RUN = ("--arch timestral --query-tokens --window 48 --forecast-block 2 --width 8 --heads 1 --encoder-layers 1 "

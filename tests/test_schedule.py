@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import data  # noqa: E402
 import train  # noqa: E402
 import train_head  # noqa: E402
+from sizes import small_sizes  # noqa: E402,F401  (a fixture: each training of the file at the sizes SMALL)
 
 # The target run of README.md, with the default --lr 1e-3 and --warmup 10000.
 TARGET = ("--arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule constant "

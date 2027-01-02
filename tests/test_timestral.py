@@ -32,6 +32,7 @@ import score  # noqa: E402
 import timestral_blocks as TB  # noqa: E402
 import train  # noqa: E402
 import train_head  # noqa: E402
+from sizes import small_sizes  # noqa: E402,F401  (a fixture: each training of the file at the sizes SMALL)
 
 DATA = Path(__file__).resolve().parent / "data"
 CORPUS = ["--data-root", str(DATA / "corpus"), "--data-index", str(DATA / "index.json.gz")]

@@ -14,6 +14,11 @@ import model  # noqa: E402
 
 UNITS, PROJECTIONS = 128, 1024   # the defaults of the code
 SIGREG = (loss.projections, loss.sigreg, loss.sigreg_time, loss.sigreg_batch)
+# The sizes of the trainings of the test files that import the fixture small_sizes. In each test of these files, 23, 46
+# (2 directions), 69 (3 gates) and 37 are no other dimension of a tensor of an ATen op, at 3 other settings of the 2
+# sizes: thus a code that mixes 2 dimensions stops or gives other numbers. test_numbers.py keeps 13 and 29 for its
+# stored numbers: in 2 tests of the other files, 13 and 29 are other dimensions.
+SMALL = 23, 37
 
 
 def set_default(patch, function, name, value):
@@ -33,4 +38,11 @@ def sizes(units, projections):
         set_default(patch, model.GRUEncoder.__init__, "hidden", units)
         for function in SIGREG:
             set_default(patch, function, "M", projections)
+        yield
+
+
+@pytest.fixture(scope="module", autouse=True)
+def small_sizes():
+    """Each test of a file that imports this fixture runs with the sizes SMALL, also its module fixtures."""
+    with sizes(*SMALL):
         yield

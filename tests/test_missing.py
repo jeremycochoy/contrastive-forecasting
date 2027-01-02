@@ -29,6 +29,7 @@ import score  # noqa: E402
 import timestral_blocks as TB  # noqa: E402
 import train  # noqa: E402
 import train_head  # noqa: E402
+from sizes import small_sizes  # noqa: E402,F401  (a fixture: each training of the file at the sizes SMALL)
 
 NAN = math.nan
 TINY = ["--arch", "timestral", "--query-tokens", "--width", "8", "--heads", "1", "--encoder-layers", "1",

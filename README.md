@@ -851,7 +851,10 @@ takes more than 15 minutes at nice 19 on elisa.
 recipes and the heads of before #534 and 1 recipe with DropKey. Our backbone has the width 32, and the Timestral
 backbone has the width 64 and a window of 256 values. The GRU of our patch encoder has 13 units, and SIGReg draws 29
 projections, in place of the 128 and 1,024 of the code: these 2 sizes take most of the time of a step, and no code path
-reads them. `tests/sizes.py` sets the 2 sizes in a block (`sizes(units, projections)`): other test files can use it.
+reads them. `tests/sizes.py` sets the 2 sizes in a block (`sizes(units, projections)`). Its fixture `small_sizes` gives
+23 units and 37 projections to each test of the 11 other test files that train and import it. In each of these tests,
+23, 46, 69 and 37 are no other dimension of a tensor. A limit just above a small size fails the recipe `align_code`
+below or `tests/test_sigreg_time.py`, which keep the sizes of the code.
 The recipe `align_code` has the sizes of the code and stops after step 1: its row must be the row of step 1 of the
 recipe align of bd8da64e2. The test compares each value with the stored numbers of `tests/data/numbers.json`, which
 come from the code of 87d62f02. In the same run, that code gives the stored numbers of bd8da64e2, at the settings of

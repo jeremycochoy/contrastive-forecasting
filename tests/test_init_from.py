@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT))
 import data  # noqa: E402
 import model as M  # noqa: E402
 import train  # noqa: E402
+from sizes import small_sizes  # noqa: E402,F401  (a fixture: each training of the file at the sizes SMALL)
 from test_covariates import corpus  # noqa: E402, F401 (a fixture: 2 target variates and 1 past covariate)
 
 DATA = Path(__file__).resolve().parent / "data"
