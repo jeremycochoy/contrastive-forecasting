@@ -279,22 +279,23 @@ def test_a_save_of_the_eager_dropout_path_resumes_on_the_fused_kernels(tmp_path,
     """The code f2c21236 trains --dropout 0.1 with the attention of torch and no compile. A save of this path (here
     --kernels torch --compile false, the save of step 1 of --save-at) resumes with the flags of the run: the compiled
     layers and the dropout of the fused attention. The run continues from the step of the save, with its GPU
-    generator, its loss is finite, and after its AdamW update each weight of its save is finite. The constant rate lets
-    the 2 runs have 1 and 2 steps."""
+    generator. It trains 2 steps, as before #534: the loss of each step is finite (the second step reads the weights
+    after the first AdamW update of the resume), and after the last AdamW update each weight of its save is finite. The
+    constant rate lets the 2 runs have 1 and 3 steps."""
     run = SMALL + ("--dropout 0.1 --arma-ratio 0.25 --composite-ratio 0.375 --crossfade-ratio 0.375 --warmup 1 "
                    "--save-at 1 --save-every 1000 --log-every 1 --run-name d").split()
     train.main(run + ["--steps", "1", "--kernels", "torch", "--compile", "false", "--save-dir",
                       str(tmp_path / "eager")])
     capsys.readouterr()
     calls = dropout_spy(monkeypatch)
-    train.main(run + ["--steps", "2", "--save-dir", str(tmp_path / "fused"), "--resume",
+    train.main(run + ["--steps", "3", "--save-dir", str(tmp_path / "fused"), "--resume",
                       str(tmp_path / "eager" / "d_0k.pth")])
     out = capsys.readouterr().out
     assert "at step 1" in out and "the GPU generator continues from the save" in out
     assert 0.1 in calls and (tmp_path / "fused" / "d_final.pth").exists()
     with open(tmp_path / "fused" / "d_losses.csv") as f:
         rows = list(csv.DictReader(f))
-    assert [int(row["step"]) for row in rows] == [2] and all(math.isfinite(float(row["loss"])) for row in rows)
+    assert [int(row["step"]) for row in rows] == [2, 3] and all(math.isfinite(float(row["loss"])) for row in rows)
     assert all(bool(torch.isfinite(w).all()) for w in torch.load(tmp_path / "fused" / "d_final.pth").values())
 
 

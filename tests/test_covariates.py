@@ -734,15 +734,16 @@ def test_the_loss_of_the_head_reads_the_target_rows_only(tiny):
 
 
 def test_a_head_with_covariates(trained, corpus, tmp_path, monkeypatch):
-    """One step of the head: its loss is finite, and after its optimizer update each weight of the save is finite."""
+    """2 steps of the head, as before #534: the loss of each step is finite (the second step reads the head after its
+    first optimizer update), and after the last update each weight of the save is finite."""
     import train_head
     monkeypatch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
     index, root = corpus
     train_head.main(["--backbone", str(trained[0] / "t_final.pth"), "--covariates", "--head", "resblock",
-                     "--steps", "1", "--batch-size", "3", "--device", "cpu", "--run-name", "h", "--save-dir",
+                     "--steps", "2", "--batch-size", "3", "--device", "cpu", "--run-name", "h", "--save-dir",
                      str(tmp_path), "--data-root", root, "--data-index", index])
-    rows = (tmp_path / "h_losses.csv").read_text().splitlines()
-    assert len(rows) == 2 and all(math.isfinite(float(r.split(",")[1])) for r in rows[1:])
+    rows = (tmp_path / "h_losses.csv").read_text().splitlines()   # a step with a loss that is not finite writes no row
+    assert len(rows) == 3 and all(math.isfinite(float(r.split(",")[1])) for r in rows[1:])
     assert all(bool(torch.isfinite(w).all()) for w in torch.load(tmp_path / "h_final.pth").values())
 
 

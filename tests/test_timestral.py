@@ -6,10 +6,12 @@ of the context of its block.
 
 The models are as small as the code paths permit (#534): a width of 8 with 1 head, 1 layer in each stack (2 where a
 test reads the second layer, 2 + 2 where block 4 has the variate attention), a window of 256 values (16 patches, forecast
-blocks of 2 patches) and 1 training step. 1 real row, 1 composite row and 1 crossfade row give the targets of the step.
-The teacher update and the second AdamW update have their checks in test_numbers.py and test_ema.py. A run with the same
-flags runs one time (trained), the pooled objectives read one build (pooled_model), and the tests of the decode read
-the same 2 forecasters (small_forecasters)."""
+blocks of 2 patches) and 1 training step. 1 real row, 1 composite row and 1 crossfade row give the targets of a step.
+The cases with patches of 32 values, the GRU and the EWMA norm train 2 steps, as before #534: the loss of step 2 reads
+the student after its first AdamW update and the EMA teacher after its first update. The other teacher updates and
+second AdamW updates have their checks in test_numbers.py and test_ema.py. A run with the same flags runs one time
+(trained), the pooled objectives read one build (pooled_model), and the tests of the decode read the same 2 forecasters
+(small_forecasters)."""
 import csv
 import math
 import sys
@@ -52,9 +54,10 @@ CASES = {"default": [], "query tokens": ["--query-tokens"], "contrastive": ["--l
          "completep": ["--completep", "true", "--query-tokens"],
          "patch 32": ["--patch", "32"], "patch 32 query tokens": ["--patch", "32", "--query-tokens"]}
 # The seed of each case: 40 + its index, or 14 more when a horizon of the step has no target (a mixup with a yearly
-# row). Thus each horizon of each case has targets, and the 14 composite rows of the steps have each kind of part of a
+# row). Thus each horizon of each case has targets, and the 17 composite rows of the steps have each kind of part of a
 # composite row (data.composite_row).
 SEEDS = {case: str(40 + k + 14 * (case == "patch 32")) for k, case in enumerate(CASES)}
+TWO_STEPS = ("norm ewma", "gru", "patch 32")   # the cases with a second step (the docstring)
 # 3 patches of 16 values or 2 of 32 values: 2 passes of query tokens (2 + 1, or 1 + 1), or 3 or 2 passes of our
 # forecaster, and more latents than the window holds. 48 is no multiple of 32: the last patch has a part only.
 HORIZON = 48
@@ -106,9 +109,10 @@ def trained(tmp_path_factory):
 def test_train_head_score(case, trained, monkeypatch):
     """The contrastive case reads the run of test_the_parts_of_the_losses_csv_add_up_to_l_joint (the same flags). The
     head step writes its files in the folder of the run."""
-    folder = trained(CASES[case] + ["--seed", SEEDS[case]])
+    steps = 2 if case in TWO_STEPS else 1
+    folder = trained(CASES[case] + ["--seed", SEEDS[case]] + ["--steps", "2"] * (steps == 2))
     losses = rows(folder / "t_losses.csv")
-    assert len(losses) == 1 and all(math.isfinite(float(r["loss"])) for r in losses)
+    assert len(losses) == steps and all(math.isfinite(float(r["loss"])) for r in losses)
     for term in (k for k in losses[0] if k.startswith(("l_align", "l_joint"))):   # each horizon has targets
         assert any(float(r[term]) for r in losses)
     backbone_path = str(folder / "t_final.pth")
