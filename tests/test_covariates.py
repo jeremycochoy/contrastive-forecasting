@@ -734,6 +734,7 @@ def test_the_loss_of_the_head_reads_the_target_rows_only(tiny):
 
 
 def test_a_head_with_covariates(trained, corpus, tmp_path, monkeypatch):
+    """One step of the head: its loss is finite, and after its optimizer update each weight of the save is finite."""
     import train_head
     monkeypatch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
     index, root = corpus
@@ -742,6 +743,7 @@ def test_a_head_with_covariates(trained, corpus, tmp_path, monkeypatch):
                      str(tmp_path), "--data-root", root, "--data-index", index])
     rows = (tmp_path / "h_losses.csv").read_text().splitlines()
     assert len(rows) == 2 and all(math.isfinite(float(r.split(",")[1])) for r in rows[1:])
+    assert all(bool(torch.isfinite(w).all()) for w in torch.load(tmp_path / "h_final.pth").values())
 
 
 def gift_eval_data(folder):
