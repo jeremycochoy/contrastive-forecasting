@@ -18,6 +18,7 @@ TORCHINDUCTOR_VEC_ISA_OK=1 changes no code path on elisa: with and without it, i
 import ctypes
 import gc
 import os
+import re
 import subprocess
 import sys
 
@@ -58,14 +59,17 @@ os.environ.setdefault("TRITON_CACHE_DIR", os.path.join(CACHE, "triton"))
 
 
 def free_memory():
-    """[the free memory of each GPU in MiB], in the order of the PCI bus (nvidia-smi: no start of CUDA, 20 ms). [] with
-    no nvidia-smi or no GPU."""
+    """[the free memory of each GPU in MiB], in the order of the PCI bus ids: the order of CUDA_DEVICE_ORDER=PCI_BUS_ID.
+    nvidia-smi gives the bus id and the free memory of each GPU with no start of CUDA, in 20 ms. [] with no nvidia-smi
+    or no GPU."""
     try:
-        return [int(mib) for mib in subprocess.run(
-            ["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"], capture_output=True, text=True,
-            check=True, timeout=10).stdout.split()]
+        rows = subprocess.run(["nvidia-smi", "--query-gpu=pci.bus_id,memory.free", "--format=csv,noheader,nounits"],
+                              capture_output=True, text=True, check=True, timeout=10).stdout.splitlines()
+        gpus = sorted((tuple(int(part, 16) for part in re.split("[:.]", bus.strip())), int(mib))
+                      for bus, mib in (row.split(",") for row in rows if row.strip()))
     except (OSError, ValueError, subprocess.SubprocessError):
         return []
+    return [mib for _, mib in gpus]
 
 
 FREE = free_memory() if os.environ.get("CUDA_VISIBLE_DEVICES") != "" else []   # "": no GPU (the runs of test_runner)

@@ -167,12 +167,18 @@ def test_the_runner_takes_5_gpu_workers_only_when_the_gpu_has_the_memory_for_the
     assert conftest.counts({"CF_TEST_GPU_WORKERS": "two"}, [], 32) == (9, None, None)
 
 
+BUS_0, BUS_1 = "00000000:41:00.0", "00000000:61:00.0"   # the PCI bus ids of the 2 GPUs of elisa
+
+
 @pytest.mark.group("counts")
-@pytest.mark.parametrize("script, free", [("echo 3499; echo 3500", [3499, 3500]), ("echo error; exit 9", []),
-                                          (None, [])], ids=["2 GPUs", "an error", "no nvidia-smi"])
+@pytest.mark.parametrize("script, free", [(f"echo '{BUS_0}, 3499'; echo '{BUS_1}, 3500'", [3499, 3500]),
+                                          (f"echo '{BUS_1}, 5000'; echo '{BUS_0}, 3000'", [3000, 5000]),
+                                          ("echo error; exit 9", []), (None, [])],
+                         ids=["2 GPUs", "the rows in the reverse order", "an error", "no nvidia-smi"])
 def test_the_runner_reads_the_free_memory_with_nvidia_smi(script, free, tmp_path, monkeypatch):
-    """nvidia-smi gives the free memory of each GPU in the order of the PCI bus, with no start of CUDA in the main
-    process. Here nvidia-smi is a script of ``script``."""
+    """nvidia-smi gives the PCI bus id and the free memory of each GPU, with no start of CUDA in the main process. The
+    runner sorts the GPUs by their bus ids: the order of CUDA_DEVICE_ORDER=PCI_BUS_ID. Before, the runner took the order
+    of the rows (review 1 of PR #536). Here nvidia-smi is a script of ``script``."""
     if script is not None:
         (tmp_path / "nvidia-smi").write_text(f"#!/bin/sh\n{script}\n")
         (tmp_path / "nvidia-smi").chmod(0o755)
