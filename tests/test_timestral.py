@@ -114,8 +114,8 @@ def test_train_head_score(case, trained, monkeypatch):
     backbone_path = str(folder / "t_final.pth")
     monkeypatch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
     train_head.main(["--backbone", backbone_path, "--save-dir", str(folder)] + HEAD)
-    head_losses = rows(folder / "h_losses.csv")
-    assert all(math.isfinite(float(r["loss"])) for r in head_losses)
+    head_losses = rows(folder / "h_losses.csv")   # a step with a loss that is not finite writes no row
+    assert len(head_losses) == 1 and all(math.isfinite(float(r["loss"])) for r in head_losses)
     backbone = M.load_backbone(backbone_path)
     assert isinstance(backbone, M.TimestralBackbone) and backbone.query_tokens == ("--query-tokens" in CASES[case])
     assert backbone.sphere_on == ("--latent-sphere" not in CASES[case])   # the default sphere, as the head reads it
