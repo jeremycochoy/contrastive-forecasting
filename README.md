@@ -763,9 +763,11 @@ it, the multivariate mode scores it with the univariate code. `context.txt` hold
 python3 -m pytest tests
 ```
 
-The command runs the 693 tests, the GPU tests included. On elisa, with warm caches of Triton and torch.compile, it takes
+The command runs the 694 tests, the GPU tests included. On elisa, with warm caches of Triton and torch.compile, it takes
 24.4 s and 80.4 s of CPU time, user and sys (medians of 10 runs of e268b1906 on 2027-01-02: 23.0 to 42.6 s and 77.4 to
-82.5 s, nice 0, a load of 63 to 129 on 32 cores, an RTX 4090 with the jobs of other users). Before #534 it took 4,561 s
+82.5 s, nice 0, a load of 63 to 129 on 32 cores, an RTX 4090 with the jobs of other users). 3 runs of 1f0740b7b, with
+the checks of review 9, took 22.9 to 25.7 s and 81.8 to 84.7 s of CPU time (median 83.9 s, a load of 47 to 50): the
+same wall time in the noise, and 3.5 s more CPU time (the second training steps). Before #534 it took 4,561 s
 and 776 s of CPU time at nice 19, in 4 parts: 658 tests passed, and `test_speed` failed its bound of 1 step/s under the
 load of the host (0.52 steps/s). The start (Python, pytest, torch, `torch._dynamo`, the code of the training and
 `score.py`, to the configure of pytest) takes 4.5 s of wall time (3.3 to 9.3 s), and a run is 5.1 s (3.9 to 10.0 s)
@@ -795,9 +797,11 @@ run on a machine compiles the kernels of Triton and the graphs of torch.compile:
   GPU). The allocator of torch has a limit of 800 MiB in the first GPU worker and of 250 MiB in each other one
   (`CF_TEST_GPU_MIB=800,250`, empty for no limit, a limit below 1 MiB stops the run). A test above its limit fails. Only
   the first GPU worker runs the large GPU groups (`large=True`, more than 200 MiB), for example `test_speed` (648 MiB).
-  CUDA takes 450 to 480 MiB more in each worker: the 3 workers took 2,450 to 2,460 MiB at their peak (3 runs of
-  e268b1906), the first one 1,286 MiB. Check the room of the GPU, or book it, before a run on a shared GPU. The other
-  workers see no GPU. With no GPU, the GPU tests skip.
+  CUDA takes 450 to 480 MiB more in each worker: the 3 workers took 2,444 to 2,460 MiB at their peak (3 runs of
+  e268b1906 and 1 run of 1f0740b7b), the first one 1,286 MiB. Check the room of the GPU, or book it, before a run on a
+  shared GPU. On elisa, a run with no booking must stay below 2,000 MiB and 15 minutes (rule 7 of the concept
+  `gpu-booking` of Tonk): give it 2 GPU workers, `CF_TEST_GPU_WORKERS=2 python3 -m pytest tests`. It took 1,712 and
+  1,756 MiB at its peak and 29.5 s (1f0740b7b). The other workers see no GPU. With no GPU, the GPU tests skip.
 - A GPU sync waits 8 to 14 ms on a GPU with the jobs of other users (elisa, 2027-01-02), and the GPU workers wait
   together. In the timing lock, with one tree in one slot (before the last changes of the groups), 3 GPU workers took
   25.1 s for the suite and 2 GPU workers 30.3 s, with 2,354 and 1,744 MiB at their peak. A fourth GPU worker needs more
@@ -830,8 +834,14 @@ run on a machine compiles the kernels of Triton and the graphs of torch.compile:
   usage error: `CF_TEST_WORKERS` must be 1 or more, and `CF_TEST_GPU_WORKERS` from 1 to `CF_TEST_WORKERS`
   (`tests/test_runner.py`).
 - The workers collect the Python test files and the doctest text files of a folder (`--doctest-glob`, `test*.txt` by
-  default). `--doctest-modules` collects the doctests of each Python file: then all the tests run in the main process,
-  as with `CF_TEST_WORKERS=1`.
+  default). They find these files by the file name, not by a pattern with a folder in `python_files`, and they do not
+  follow a symlink to a folder. For such a collection, use `CF_TEST_WORKERS=1`: then pytest collects the files itself.
+  `--doctest-modules` collects the doctests of each Python file: then all the tests run in the main process, as with
+  `CF_TEST_WORKERS=1`.
+- `python3 -m pytest tests --lf` runs the tests that failed in the last run. The main process keeps the failed tests of
+  each run in the cache of pytest (`.pytest_cache`). With `--lf`, and with `--ff`, `--nf` and `--sw`, the tests run in
+  the main process, as with `CF_TEST_WORKERS=1`: a worker collects its own files only, and there `--lf` also ran each
+  test of a file with no failure.
 - `CF_TEST_WORKERS=1` runs all the tests in the main process, in the order of pytest, with the collection of garbage and
   with no limit of GPU memory: use it with a debugger.
 
@@ -874,7 +884,7 @@ with no record of the 2 flags resumes as before.
 AdamW, the rates, the stream and the row counts are new. The first pass is also that of the saved model on the rows of
 a series with a covariate, with the variate attention. A restart with the same flags and `--resume` gives the rates and
 the weights of a run with no stop. A save of another model stops the run, and so does a `--resume` of a save with
-another `--init-from`. A save of a window of 64 values starts a run of 32 values with all its weights, and the saves of
+another `--init-from`. A save of a window of 64 values starts a run of 128 values with all its weights, and the saves of
 this run have the window and the forecast block of the command. It also checks the example of the second stage and the
 rows of its step, and the rows of a step at window 32,768 and batch 64.
 `tests/test_gpu_generator.py` checks the generator of the GPU with no GPU: a generator of the CPU takes its place. A
