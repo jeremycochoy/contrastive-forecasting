@@ -244,9 +244,7 @@ class Sender:
 
     @pytest.hookimpl(trylast=True)
     def pytest_collectreport(self, report):
-        if report.passed:
-            self.conn.send(("collected", (report.nodeid, [node.nodeid for node in report.result])))
-        else:   # an error, or a skip of a module (pytest.skip(allow_module_level=True), importorskip)
+        if not report.passed:   # an error, or a skip of a module (pytest.skip(allow_module_level=True), importorskip)
             self.send("collectreport", report)
 
     @pytest.hookimpl(trylast=True)
@@ -306,7 +304,7 @@ class Worker:
                 continue
             mine = next((k for k in groups if self.may_run(k)), next((k for k in groups if not k[0]), None))
             self.conn.send(("groups", (unit, {k: [item.nodeid for item in groups[k]] for k in groups if k != mine},
-                                       sum(len(items) for items in groups.values()))))
+                                       [item.nodeid for items in groups.values() for item in items])))
             if mine is not None:
                 return groups[mine]
 
@@ -479,11 +477,12 @@ class Workers:
         elif kind == "lost":
             self.lost.append(value)
         elif kind == "groups":
-            unit, keys, count = value
+            unit, keys, ids = value
             state["collects"] = None
-            self.ids.update({(unit, key): ids for key, ids in keys.items()})
+            self.ids.update({(unit, key): group for key, group in keys.items()})
             self.queue[:0] = [(unit, key, key[0], key[2]) for key in keys]
-            self.session.testscollected += count
+            self.session.testscollected += len(ids)
+            self.collected(ids)
         elif kind == "start":
             state["test"] = value
             hook.pytest_runtest_logstart(nodeid=value[0], location=value[1])
@@ -494,8 +493,6 @@ class Workers:
                 state["test"] = None
                 self.ended += 1
                 hook.pytest_runtest_logfinish(nodeid=report.nodeid, location=report.location)
-        elif kind == "collected":
-            self.collected(*value)
         elif kind == "collectreport":
             report = hook.pytest_report_from_serializable(config=self.config, data=value)
             hook.pytest_collectreport(report=report)
@@ -507,13 +504,19 @@ class Workers:
                 warning_message=warnings.WarningMessage(message, UserWarning, filename, lineno), when="runtest",
                 nodeid=nodeid, location=location))
 
-    def collected(self, nodeid, ids):
-        """A worker collected the file or the class nodeid. When the cache of pytest (--lf) has it as failed in an earlier
-        collection, it gets the tests and the classes of nodeid in its place, as in pytest. The report of each test then
-        takes the test out of the cache, or keeps it."""
+    def collected(self, ids):
+        """ids: the tests of a file that a worker collected. After an error in the collection of the file or of a class
+        of the file, the cache of pytest (--lf) holds the file or the class as failed: each of the 2 then gets its tests
+        in its place. The report of each test then takes the test out of the cache, or keeps it. A worker sends no
+        report of a good collection. In pytest, the report of a file also puts its classes in the cache, after the
+        reports of the classes: no report then takes a class out, and --lf ran the tests of the class only."""
         cache = self.config.pluginmanager.get_plugin("lfplugin")
-        if cache is not None and cache.lastfailed.pop(nodeid, False):
-            cache.lastfailed.update(dict.fromkeys(ids, True))
+        if cache is None or not cache.lastfailed:
+            return
+        parents = {test[:k] for test in ids for k in range(len(test)) if test.startswith("::", k)}
+        for parent in parents & cache.lastfailed.keys():
+            del cache.lastfailed[parent]
+            cache.lastfailed.update(dict.fromkeys((test for test in ids if test.startswith(parent + "::")), True))
 
     def stopping(self):
         """True after the limit of -x or --maxfail, or after a collection error."""
