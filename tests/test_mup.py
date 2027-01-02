@@ -8,14 +8,14 @@ of 48 values (3 patches) and 2 steps, with the corpus of tests/data. The ramp of
 step, thus the EMA teacher moves at step 1. The base of muP is this model, with the init 1 at the base: at its shapes,
 muP changes nothing, thus the FLAGS with muP give the losses and the weights of the FLAGS with no muP bit for bit. [F]
 has twice the base width (32, 2 heads of 16, as 512 / 256 in the run [F]): muP sets the init, the attention scale, the
-rate and the weight decay of each weight from the base width. [L9-Fixed] has 1.5 times the base depth (3 + 3 layers,
-as 9 / 6): Depth-muP multiplies each residual branch and the rate of each weight matrix of a branch by sqrt(2 / 3).
+rate and the weight decay of each weight from the base width. At 4 + 4 layers, 2 times the base depth ([L9-Fixed]
+has 9 / 6), Depth-muP multiplies each residual branch and the rate of each weight matrix of a branch by sqrt(2 / 4).
 The rules read only these ratios and the head sizes. 2 heads: the attention scale reads the head size width / heads,
 not the width. The 6 rows hold the 4 kinds of rows of the FLAGS: 2 forked ARMA rows, 1 composite row, 1 crossfade
 row, and 2 real rows (the largest draw of the corpus). With 3 patches, a forecast block of 2 patches has a second
 patch. Block 4 of the model has the variate attention: layer 1 of the forecaster at 2 + 2, layer 0 at 3 + 3, and
-layer 3 of the encoder and of the EMA teacher at 4 + 4 and at 4 + 2 (test_depth_mup_at_9_layers and the 2 CompleteP
-tests at another depth). With the seed 1577, the
+layer 3 of the encoder and of the EMA teacher at 4 + 4 and at 4 + 2 (test_depth_mup_at_9_layers, the 2 CompleteP
+tests at another depth, and the load of a save). With the seed 1577, the
 composite row of the first batch of a run has all its parts off (choice 0) and an ARMA polynomial of 1 root, and that
 of the second batch (step 2, and the first batch of a resume after step 1) has all its parts off (choice 1 or 2): the
 branches of data.composite_row and data.root_polynomial that the old runs of 64 rows reached."""
@@ -60,7 +60,6 @@ COMPLETEP_E = ["--completep", "true"] + MUP_E[2:]   # CompleteP with [E] as its 
 RULES = {"--mup": MUP_E, "--completep": COMPLETEP_E}
 F = ["--width", "32"]
 L9 = ["--encoder-layers", "3", "--forecaster-layers", "3"]
-DEPTH = math.sqrt(2 / 3)   # Depth-muP: the factor of a stack of 3 layers with the base 2 (9 with the base 6)
 STACKS = ("transformer.encoder_layers.", "transformer.layers.")
 # The embeddings of CompleteP: the input weights of the patch embedding and their biases, the query token, the labels
 EMBEDDINGS = {f"encoder.{w}.{k}" for w in ("hidden_layer", "residual_layer") for k in ("weight", "bias")} | {
@@ -482,13 +481,15 @@ def test_a_save_of_mup_loads_with_its_scales(record, tmp_path):
         assert torch.equal(a, b)
 
 
-@pytest.mark.parametrize("rule, scale", [("--mup", DEPTH), ("--completep", 2 / 3)])
+@pytest.mark.parametrize("rule, scale", [("--mup", math.sqrt(2 / 4)), ("--completep", 2 / 4)])
 def test_a_save_at_9_layers_loads_with_its_branch_scale(rule, scale, tmp_path):
-    """--mup true and --completep true at 3 + 3 layers: the load reads the rule of the save. It gives each layer the
-    branch scale of the rule, sqrt(2 / 3) or 2 / 3, and the frozen pass of the trained model bit for bit."""
-    model, path = saved(L9 + RULES[rule], tmp_path, "rule")
+    """--mup true and --completep true at 4 + 4 layers (layer 3 of each stack has the variate attention): the load
+    reads the rule of the save. It gives each layer the branch scale of the rule, sqrt(2 / 4) or 2 / 4, and the frozen
+    pass of the trained model bit for bit."""
+    model, path = saved(["--encoder-layers", "4", "--forecaster-layers", "4"] + RULES[rule], tmp_path, "rule")
     loaded = M.load_backbone(path)
     assert M.mup_of(loaded.state_dict()) == dict(BASE_E, rule=rule[2:])
+    assert [len(layer.attns) for layer in timestral_layers(loaded)] == [1, 1, 1, 2] * 3
     assert all(layer.branch_scale == scale for layer in timestral_layers(loaded))
     x = 10.0 + torch.cumsum(torch.randn(2, 48, 1, generator=torch.Generator().manual_seed(0)), dim=1)
     for a, b in zip(frozen_pass(model, x), frozen_pass(loaded, x)):
