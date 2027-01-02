@@ -813,7 +813,9 @@ The compiled head compiles again in each run. Its graph has a constant CUDA tens
 - The GPU tests (`@pytest.mark.gpu`) run in the GPU workers, on the GPU with the most free memory. Before the fork,
   the main process reads the PCI bus id and the free memory of each GPU with `nvidia-smi`, thus with no start of CUDA.
   It sorts the GPUs by the bus id: the order of `CUDA_DEVICE_ORDER=PCI_BUS_ID`. With 3,500 MiB free or more on the GPU
-  of the tests, it forks 5 GPU workers, else 3 (`CF_TEST_GPU_WORKERS` sets the count). The header of the output gives
+  of the tests, it forks 5 GPU workers, else 3 (`CF_TEST_GPU_WORKERS` sets the count). When
+  `CUDA_VISIBLE_DEVICES` gives a UUID, or the order of the GPUs is not the order of the bus, it reads the least free
+  memory of all the GPUs. The header of the output gives
   the counts, for example `runner: 11 workers, 5 GPU workers (the GPU has 13023 MiB free or more, 5 GPU workers need 3500
   MiB)`. With no `nvidia-smi` or an error of `nvidia-smi`, the header says `the free memory of the GPU is unknown`, and
   the runner forks 3 GPU workers. `CUDA_VISIBLE_DEVICES` has priority over the choice of the GPU: when you set it, the GPU
