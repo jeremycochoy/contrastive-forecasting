@@ -701,24 +701,30 @@ def test_the_lda_view_drops_the_classes_that_a_half_misses(seed):
         LM.lda_view(z[keep], labels[keep], groups[keep], seed=seed)
 
 
+# The rows of the 2 tests below: 24 series of 1 row. The classes a, b and c keep 7 or 8 series, thus 3 or more in the
+# fit half (SEARCH_FOLDS): with 18 series, a class leaves too. Each probe of LM.PROBES takes less than 0.2 s of CPU.
+FEW_SERIES = dict(n_groups=24, rows=1)
+
+
 def test_the_probes_drop_a_class_of_one_series():
-    """A split by series puts the series of a class of one series on one half only. The LDA fits the classes that
-    stay."""
-    z, labels, groups = classes()
+    """A split by series puts the series of a class of one series on one half only. Each probe fits the classes that
+    stay, as before #534."""
+    z, labels, groups = classes(**FEW_SERIES)
     labels = labels.astype(object)
-    labels[:4], groups[:4] = "alone", -1
-    out = LM.probe_scores(z, labels, groups, seed=0, k=5, draws=2, names=("lda",))
-    assert out["dropped"] == ["alone"] and out["classes"] == 3
+    labels[0], groups[0] = "alone", -1
+    out = LM.probe_scores(z, labels, groups, seed=0, k=5, draws=2)
+    assert out["dropped"] == ["alone"] and out["classes"] == 3 and list(out["probes"]) == list(LM.PROBES)
 
 
 def test_the_probes_drop_a_class_that_a_fold_of_the_search_misses():
-    """A class of 3 series has at most 2 series in the fit half: one of the 3 folds of the search misses it. The
-    linear SVM searches C on the folds of the classes that stay."""
-    z, labels, groups = classes()
+    """A class of 3 series has at most 2 series in the fit half: one of the 3 folds of the search misses it. Each
+    probe fits the classes that stay, as before #534: the logistic regression and the 2 SVMs search C on the folds of
+    these classes."""
+    z, labels, groups = classes(**FEW_SERIES)
     labels = labels.astype(object)
-    labels[:12], groups[:12] = "few", np.repeat([-1, -2, -3], 4)
-    out = LM.probe_scores(z, labels, groups, seed=0, k=5, draws=2, names=("linear_svm",))
-    assert out["dropped"] == ["few"] and out["classes"] == 3
+    labels[:3], groups[:3] = "few", [-1, -2, -3]
+    out = LM.probe_scores(z, labels, groups, seed=0, k=5, draws=2)
+    assert out["dropped"] == ["few"] and out["classes"] == 3 and list(out["probes"]) == list(LM.PROBES)
 
 
 def test_the_probes_need_2_classes_that_stay():

@@ -35,7 +35,7 @@ import train_head  # noqa: E402
 
 DATA = Path(__file__).resolve().parent / "data"
 CORPUS = ["--data-root", str(DATA / "corpus"), "--data-index", str(DATA / "index.json.gz")]
-WINDOW = 256   # 16 patches of 16 values (8 of 32 values), forecast blocks of 2 patches (1 of 32 values)
+WINDOW = 256   # 16 patches of 16 values (8 of 32 values), forecast blocks of 2 patches (1 of 32 values by default)
 # 1 real row, 1 composite row and 1 crossfade row: the yearly rows of the corpus have no target, a synthetic row has one.
 TINY = ["--arch", "timestral", "--width", "8", "--heads", "1", "--encoder-layers", "1", "--forecaster-layers", "1",
         "--window", str(WINDOW), "--steps", "2", "--batch-size", "3", "--composite-ratio", "0.25", "--crossfade-ratio",
@@ -52,14 +52,16 @@ CASES = {"default": [], "query tokens": ["--query-tokens"], "contrastive": ["--l
          "no sphere": ["--latent-sphere", "false", "--query-tokens"], "our layer": OUR_LAYER,
          "dropkey": ["--dropkey", "0.7"], "mup": ["--mup", "true", "--query-tokens"],
          "completep": ["--completep", "true", "--query-tokens"],
-         "patch 32": ["--patch", "32"], "patch 32 query tokens": ["--patch", "32", "--query-tokens"]}
+         "patch 32": ["--patch", "32"],
+         "patch 32 query tokens": ["--patch", "32", "--query-tokens", "--forecast-block", "2"]}
 # The seed of each case: 40 + its index, or 14 more when a horizon of the step has no target (a mixup with a yearly
 # row). Thus each horizon of each case has targets, and the 28 composite rows of the steps have each kind of part of a
 # composite row (data.composite_row).
 SEEDS = {case: str(40 + k + 14 * (case == "patch 32")) for k, case in enumerate(CASES)}
-# 3 patches of 16 values or 2 of 32 values: 2 passes of query tokens (2 + 1, or 1 + 1), or 3 or 2 passes of our
-# forecaster, and more latents than the window holds. 48 is no multiple of 32: the last patch has a part only.
-HORIZON = 48
+# 5 patches of 16 values or 3 of 32 values: 3 or 2 passes of query tokens in blocks of 2 patches (2 + 2 + 1, or 2 + 1
+# with patches of 32 values, as the blocks of 1 to 4 patches of 32 values before #534), or 5 or 3 passes of our
+# forecaster, and more latents than the window holds. 80 is no multiple of 32: the last patch has a part only.
+HORIZON = 80
 SHUFFLE = 8     # the draws of the shuffle buffer of the stream (data.SHUFFLE_WINDOWS)
 # The groups of the tests (the group mark of tests/conftest.py): the groups run in parallel workers. The contrastive
 # case and the 3 runs of test_the_parts_of_the_losses_csv_add_up_to_l_joint are in one group: they share a run.
