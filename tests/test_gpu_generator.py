@@ -4,11 +4,13 @@ With --reseed-gpu, or from a save with no such state, the generator starts again
 CPU with the GPU hidden: a torch.Generator takes the place of the generator of the GPU.
 
 The checks read the states of the generator and compare the weights of 2 runs. Thus the runs have the smallest model
-that the flags take (width 8, 1 head, 1 + 1 layers), and a run has 2 steps: the step of the save, then the step that
-the resume trains from the state of the save. A row has 48 values (3 patches) and the forecast blocks have 1 or 2
+that the flags take (width 8, 1 head, 1 + 1 layers), and a run has 3 steps: the step of the save, then the 2 steps that
+the resume trains from the state of the save. The EMA momentum ramps to 1 at the last step: at the first step of the
+resume it is below 1, thus the teacher of the resumed run moves, and the comparison of the weights reads it. A row has 48 values (3 patches) and the forecast blocks have 1 or 2
 patches: the draw of the blocks (TB.sample_blocks, on the generator of the CPU) then has 2 results for each row, as
 the blocks of the runs. With 2 patches, only blocks of 1 patch fit."""
 import contextlib
+import csv
 import itertools
 import shutil
 import sys
@@ -21,11 +23,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import data  # noqa: E402
 import train  # noqa: E402
 
-# 2 steps of a small model on synthetic rows only, with the mixup at each step and a save of step 1.
+# 3 steps of a small model on synthetic rows only, with the mixup at each step and a save of step 1.
 RUN = ("--arch timestral --query-tokens --window 48 --forecast-block 2 --width 8 --heads 1 --encoder-layers 1 "
        "--forecaster-layers 1 --batch-size 8 --arma-ratio 0.25 --composite-ratio 0.375 --crossfade-ratio 0.375 "
-       "--mixup-p 1 --seed 3 --steps 2 --warmup 1 --save-at 1 --device cpu --run-name t").split()
-STEPS, SAVED = 2, 1          # --steps, and the step of the save t_0k.pth
+       "--mixup-p 1 --seed 3 --steps 3 --warmup 1 --save-at 1 --device cpu --run-name t").split()
+STEPS, SAVED = 3, 1          # --steps, and the step of the save t_0k.pth
 
 
 @pytest.fixture(scope="module")
@@ -94,6 +96,8 @@ def test_a_resume_gives_the_gpu_draws_and_the_weights_of_a_run_with_no_stop(whol
     again = run(tmp_path / "again", gpu_states, "--resume", str(folder / "t_0k.pth"))
     weights, resumed = (torch.load(f / "t_final.pth") for f in (folder, tmp_path / "again"))
     assert again == states[SAVED:] and all(torch.equal(resumed[k], weights[k]) for k in weights)
+    taus = [float(r["ema_tau"]) for r in csv.DictReader((tmp_path / "again" / "t_losses.csv").read_text().splitlines())]
+    assert taus[0] < taus[1] == 1.0   # the teacher of the resumed run moves at its first step
     assert "the GPU generator continues from the save" in capsys.readouterr().out
 
 

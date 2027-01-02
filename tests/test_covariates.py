@@ -345,10 +345,11 @@ def test_a_query_token_that_reads_no_real_key_is_no_key_of_the_variate_attention
     assert mask[:4, 0, 1].tolist() == [False, False, True, True]       # the context tokens: the valid keys
 
 
-# The flags of the gradient-bound test: those of the run timestral_w4096_align_cov_rep1c, on a small model. Its 2 + 2
-# layers have the variate attention in block 4, and each forecaster layer has 2 RMSNorms.
+# The flags of the gradient-bound test: those of the run timestral_w4096_align_cov_rep1c, on a small model. Its 6 + 2
+# layers have the variate attention in block 4 (layer 3 of the encoder and of its EMA teacher) and in block 8 (layer 1
+# of the forecaster), as the 4 + 4 layers before #534, and each forecaster layer has 2 RMSNorms.
 BOUNDED = ["--arch", "timestral", "--query-tokens", "--covariates", "--rep-weight", "1", "--rep-positive", "constant",
-           "--window", "128", "--forecast-block", "4", "--width", "8", "--heads", "1", "--encoder-layers", "2",
+           "--window", "128", "--forecast-block", "4", "--width", "8", "--heads", "1", "--encoder-layers", "6",
            "--forecaster-layers", "2", "--device", "cpu", "--compile", "false"]
 
 
@@ -559,12 +560,13 @@ def test_the_defaults_of_the_flags():
     assert (args.covariates, args.rep_positive) == (False, "pair")
 
 
-# The flags of the contrastive run with covariates of #518, on a small model and a small batch.
+# The flags of the contrastive run with covariates of #518, on a small model and a small batch. Forecast blocks of 1
+# to 2 patches, as the window of 256 values before #534 (the default block of 64 values is 1 patch).
 CONTRASTIVE = ["--arch", "timestral", "--query-tokens", "--covariates", "--loss", "contrastive", "--contrastive-weight",
                "20", "--sigreg-e", "0.025", "--sigreg-h", "0.25", "--tau", "2.5", "--forecast-negatives", "matched",
-               "--window", "64", "--width", "8", "--heads", "1", "--encoder-layers", "2", "--forecaster-layers", "2",
-               "--batch-size", "8", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25", "--device", "cpu",
-               "--compile", "false"]
+               "--window", "64", "--forecast-block", "2", "--width", "8", "--heads", "1", "--encoder-layers", "2",
+               "--forecaster-layers", "2", "--batch-size", "8", "--composite-ratio", "0.25", "--crossfade-ratio",
+               "0.25", "--device", "cpu", "--compile", "false"]
 
 
 @pytest.fixture(scope="module")
@@ -581,10 +583,11 @@ def contrastive_batch(corpus):
 
 @pytest.fixture(scope="module")
 def contrastive_model():
-    """(the model of CONTRASTIVE at the seed 0, the state of the generator after its build). train.build reads no flag
+    """(the model of CONTRASTIVE at the seed 1, the state of the generator after its build). train.build reads no flag
     of a loss: the 2 cases of test_a_contrastive_step_with_covariates get the same weights, as with a build of their
-    own. A step with no optimizer step changes no weight."""
-    torch.manual_seed(0)
+    own. A step with no optimizer step changes no weight. At the seed 1, the step draws a forecast block of 2 patches
+    for the series of 2 targets and 1 past covariate (the seed 0 draws blocks of 1 patch only)."""
+    torch.manual_seed(1)
     model, _ = train.build(train.parse_args(CONTRASTIVE), torch.device("cpu"))
     return model, torch.get_rng_state()
 
@@ -613,7 +616,11 @@ def test_a_contrastive_step_with_covariates(pair, contrastive_batch, contrastive
         seen.update(h=h, f=f, no_forecast=no_forecast)
         return f, no_forecast
     monkeypatch.setattr(train, "query_forecasts", spy)
+    blocks = M.Series.blocks
+    monkeypatch.setattr(M.Series, "blocks", lambda *a: seen.setdefault("blocks", blocks(*a)))
     total, terms, pad = train.latent_objective(model.train(), x, freq, seasonality, None, None, args, series)
+    anchor, active = seen["blocks"]
+    assert (active[:3, 1:] & (anchor[:3, 1:] == anchor[:3, :-1])).any(dim=1).all()   # the series has a block of 2
     g_h, g_f = torch.autograd.grad(terms["l_joint"], [seen["h"], seen["f"]], retain_graph=True)
     assert g_h[covariate].abs().sum() > 0 and not g_f[covariate].any() and g_f[~covariate].abs().sum() > 0
     total.backward()
