@@ -175,13 +175,14 @@ def test_pytest_lf_forgets_a_collection_error_after_a_good_run(pytester, monkeyp
 def test_pytest_lf_keeps_the_tests_of_a_class_that_did_not_run_after_a_collection_error(pytester, monkeypatch):
     """The input of review 11 of #534. The collection of test_a.py fails. Then -x stops the run at the first of the 2
     failed tests of a class: the cache of pytest must hold the second test also. --lf finds it after a correction of the
-    first test."""
+    first test. --lf leaves out test_ok, which passed: with an empty cache it runs all the tests."""
     monkeypatch.setenv("CF_TEST_WORKERS", "2")
     shutil.copy(RUNNER.parents[1] / "pytest.ini", pytester.path)
+    ok = {"test_b.py": "def test_ok():\n    pass\n"}
     text = "class TestBoth:\n    def test_1(self):\n        assert {}\n\n    def test_2(self):\n        assert False\n"
     run(pytester, monkeypatch, {"test_a.py": "raise ValueError\n"}, cache=True)
     run(pytester, monkeypatch, {"test_a.py": text.format(False)}, "-x", cache=True).assert_outcomes(failed=1)
-    result = run(pytester, monkeypatch, {"test_a.py": text.format(True)}, "--lf", cache=True)
+    result = run(pytester, monkeypatch, dict(ok, **{"test_a.py": text.format(True)}), "--lf", cache=True)
     result.assert_outcomes(passed=1, failed=1)
     assert result.ret == pytest.ExitCode.TESTS_FAILED
 
@@ -227,14 +228,15 @@ def test_pytest_lf_keeps_the_tests_that_k_leaves_out_after_a_collection_error(ba
 def test_pytest_lf_keeps_the_collection_error_of_a_class_in_a_run_that_continues(pytester, monkeypatch):
     """The input of review 15 of #534. With --continue-on-collection-errors, the collection of a class fails, and a test
     of another file fails. The cache of pytest must hold the class and the test. After a correction of the 2, --lf runs
-    the class and finds its failed test."""
+    the class and finds its failed test. --lf leaves out test_ok, which passed: with an empty cache it runs all the
+    tests."""
     monkeypatch.setenv("CF_TEST_WORKERS", "2")
     shutil.copy(RUNNER.parents[1] / "pytest.ini", pytester.path)
     text = "import pytest\n\n\nclass TestA:\n    @pytest.mark.parametrize('x', [1])\n    def test_hidden(self{}):\n" \
            "        assert False\n"
-    other = "def test_b():\n    assert {}\n"
+    other = "def test_b():\n    assert {}\n\n\ndef test_ok():\n    pass\n"
     run(pytester, monkeypatch, {"test_a.py": text.format(""), "test_b.py": other.format(False)},
-        "--continue-on-collection-errors", cache=True).assert_outcomes(failed=1, errors=1)
+        "--continue-on-collection-errors", cache=True).assert_outcomes(passed=1, failed=1, errors=1)
     result = run(pytester, monkeypatch, {"test_a.py": text.format(", x"), "test_b.py": other.format(True)}, "--lf",
                  cache=True)
     result.assert_outcomes(passed=1, failed=1)

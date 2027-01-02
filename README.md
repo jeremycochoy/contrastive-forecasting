@@ -839,10 +839,10 @@ minutes at nice 19 on elisa.
   `CF_TEST_WORKERS=1`.
 - `python3 -m pytest tests --lf` runs the tests that failed in the last run. When the cache holds no failed test, it
   runs all the tests, as pytest does by default (`--lfnf all`). The main process keeps the failed tests of each run in
-  the cache of pytest (`.pytest_cache`). After an error in the collection of a file or of a class, the next run with
-  workers puts the tests of the file or of the class in its place, and no class stays in the cache. With `--lf`, and
-  with `--ff`, `--nf` and `--sw`, the tests run in the main process, as with `CF_TEST_WORKERS=1`: a worker collects its
-  own files only, and there `--lf` also ran each test of a file with no failure.
+  the cache of pytest (`.pytest_cache`). After an error in the collection of a file or of a class, the cache holds the
+  file or the class until a run with workers collects it with no error. That run puts its tests in its place. With
+  `--lf`, and with `--ff`, `--nf` and `--sw`, the tests run in the main process, as with `CF_TEST_WORKERS=1`: a worker
+  collects its own files only, and there `--lf` also ran each test of a file with no failure.
 - `CF_TEST_WORKERS=1` runs all the tests in the main process, in the order of pytest, with the collection of garbage and
   with no limit of GPU memory: use it with a debugger.
 
