@@ -187,18 +187,19 @@ def test_pytest_lf_keeps_the_tests_of_a_class_that_did_not_run_after_a_collectio
 
 
 def test_pytest_lf_keeps_no_class_after_a_collection_error_and_a_good_run(pytester, monkeypatch):
-    """The input of review 12 of #534. The collection of test_a.py fails. Then a run with 2 workers passes, and test_a.py
-    has a class. The cache of pytest must then hold no file and no class: no report takes a class out of the cache, and
-    with the class in the cache, --lf ran the tests of the class only and passed. test_c.py adds an error in the
-    collection of a class (a parameter that its test does not take). Then a test of test_b.py gets a fault, and --lf
-    runs all the tests and finds it."""
+    """The input of review 12 of #534. The collection of test_a.py fails. Then a run with 2 workers passes, and
+    test_a.py has a class. The cache of pytest must then hold no file and no class: no report takes a class out of the
+    cache, and with the class in the cache, --lf ran the tests of the class only and passed. test_c.py adds an error in
+    the collection of a class (a parameter that its test does not take). Then a test of test_b.py gets a fault, and
+    --lf runs all the tests and finds it."""
     monkeypatch.setenv("CF_TEST_WORKERS", "2")
     shutil.copy(RUNNER.parents[1] / "pytest.ini", pytester.path)
-    test_c = "import pytest\n\n\nclass TestC:\n    @pytest.mark.parametrize('x', [1])\n    def test_c(self{}):\n        pass\n"
-    good = {"test_a.py": "class TestA:\n    def test_a(self):\n        pass\n", "test_b.py": "def test_b():\n    pass\n",
-            "test_c.py": test_c.format(", x")}
-    run(pytester, monkeypatch, dict(good, **{"test_a.py": "raise ValueError\n", "test_c.py": test_c.format("")}),
-        "--continue-on-collection-errors", cache=True).assert_outcomes(passed=1, errors=2)
+    test_c = "import pytest\n\n\nclass TestC:\n    @pytest.mark.parametrize('x', [1])\n    def test_c(self{}):\n" \
+             "        pass\n"
+    good = {"test_a.py": "class TestA:\n    def test_a(self):\n        pass\n", "test_c.py": test_c.format(", x"),
+            "test_b.py": "def test_b():\n    pass\n"}
+    bad = dict(good, **{"test_a.py": "raise ValueError\n", "test_c.py": test_c.format("")})
+    run(pytester, monkeypatch, bad, "--continue-on-collection-errors", cache=True).assert_outcomes(passed=1, errors=2)
     run(pytester, monkeypatch, good, cache=True).assert_outcomes(passed=3)
     result = run(pytester, monkeypatch, {"test_b.py": "def test_b():\n    assert False\n"}, "--lf", cache=True)
     result.assert_outcomes(passed=2, failed=1)

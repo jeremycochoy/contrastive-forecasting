@@ -6,9 +6,10 @@ CPU with the GPU hidden: a torch.Generator takes the place of the generator of t
 The checks read the states of the generator and compare the weights of 2 runs. Thus the runs have the smallest model
 that the flags take (width 8, 1 head, 1 + 1 layers), and a run has 3 steps: the step of the save, then the 2 steps that
 the resume trains from the state of the save. The EMA momentum ramps to 1 at the last step: at the first step of the
-resume it is below 1, thus the teacher of the resumed run moves, and the comparison of the weights reads it. A row has 48 values (3 patches) and the forecast blocks have 1 or 2
-patches: the draw of the blocks (TB.sample_blocks, on the generator of the CPU) then has 2 results for each row, as
-the blocks of the runs. With 2 patches, only blocks of 1 patch fit."""
+resume it is below 1, thus the teacher of the resumed run moves, and the comparison of the weights reads it. A row has
+48 values (3 patches) and the forecast blocks have 1 or 2 patches: the draw of the blocks (TB.sample_blocks, on the
+generator of the CPU) then has 2 results for each row, as the blocks of the runs. With 2 patches, only blocks of 1 patch
+fit."""
 import contextlib
 import csv
 import itertools

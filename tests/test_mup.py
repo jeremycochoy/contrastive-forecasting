@@ -14,11 +14,11 @@ The rules read only these ratios and the head sizes. 2 heads: the attention scal
 not the width. The 6 rows hold the 4 kinds of rows of the FLAGS: 2 forked ARMA rows, 1 composite row, 1 crossfade
 row, and 2 real rows (the largest draw of the corpus). With 3 patches, a forecast block of 2 patches has a second
 patch. Block 4 of the model has the variate attention: layer 1 of the forecaster at 2 + 2, layer 0 at 3 + 3, and
-layer 3 of the encoder and of the EMA teacher at 4 + 4, 5 + 5 and 5 + 2 (test_depth_mup_at_9_layers, the 2 CompleteP
-tests at another depth, and the load of a save). With the seed 1577, the
-composite row of the first batch of a run has all its parts off (choice 0) and an ARMA polynomial of 1 root, and that
-of the second batch (step 2, and the first batch of a resume after step 1) has all its parts off (choice 1 or 2): the
-branches of data.composite_row and data.root_polynomial that the old runs of 64 rows reached."""
+layer 3 of the encoder and of the EMA teacher at 4 + 4 (the width test of muP), 5 + 5 (test_depth_mup_at_9_layers,
+test_completep_at_9_layers and the load of a save) and 5 + 2 (CompleteP at another depth in each stack). With the
+seed 1577, the composite row of the first batch of a run has all its parts off (choice 0) and an ARMA polynomial of 1
+root, and that of the second batch (step 2, and the first batch of a resume after step 1) has all its parts off
+(choice 1 or 2): the branches of data.composite_row and data.root_polynomial that the old runs of 64 rows reached."""
 import csv
 import functools
 import json
@@ -225,17 +225,20 @@ def timestral_layers(model):
 
 def test_mup_at_twice_its_base_width():
     """[F]: the FLAGS of [E] at width 32 (2 heads of 16) with muP based on [E], against the same model with no muP
-    from the same seed. With m the fan-in of a weight over its fan-in in [E] (width 16), the rules of muP:
+    from the same seed. The 3 models and the base of muP have 4 + 4 layers, thus block 4 (layer 3 of the encoder and
+    of its EMA teacher) and block 8 (layer 3 of the forecaster) have the variate attention, as [E] at 6 + 6 layers
+    before #534. With m the fan-in of a weight over its fan-in in [E] (width 16), the rules of muP:
     - a weight with m > 1 (hidden: 2 for most, 85 / 43 for w3 of the feed-forward net): the rate 1e-3 / m and the
       weight decay 0.1 m. Each other parameter (a vector, a bias, an input weight that reads the patch, the depthwise
       conv) keeps the rate and the weight decay of [E],
     - the init of the model with no muP (the init 1 at the base), but a bias is sqrt(m) times larger, with m of its
       weight: the bias of the last layer of the patch embedding,
-    - the attention scale sqrt(8) / 16 in each layer, from 2 heads of 8 at the base, and no branch scale: 2 + 2
+    - the attention scale sqrt(8) / 16 in each layer, from 2 heads of 8 at the base, and no branch scale: 4 + 4
       layers, as the base. Each group has the AdamW epsilon 1e-8 of no muP."""
-    base, _, _ = built([])
-    plain, _, _ = built(F)
-    mup, opt, args = built(F + MUP_E)
+    layers = ["--encoder-layers", "4", "--forecaster-layers", "4"]
+    base, _, _ = built(layers)
+    plain, _, _ = built(F + layers)
+    mup, opt, args = built(F + layers + MUP_E + ["--mup-base-layers", "4"])
     base_params, plain_params = dict(base.named_parameters()), dict(plain.named_parameters())
     rates = {id(p): (g["lr"], g["weight_decay"]) for g in opt.param_groups for p in g["params"]}
     growing = set()
@@ -250,7 +253,8 @@ def test_mup_at_twice_its_base_width():
         assert torch.equal(p, plain_params[name] * scale if scale != 1.0 else plain_params[name]), name
     w3 = dict(mup.named_parameters())[W3]
     assert rates[id(w3)] == pytest.approx((1e-3 / W3_M, 0.1 * W3_M), rel=1e-12)
-    assert {"encoder.output_layer.weight", "transformer.layers.1.attns.1.gate.weight"} | {
+    assert {"encoder.output_layer.weight", "transformer.encoder_layers.3.attns.1.gate.weight",
+            "transformer.layers.3.attns.1.gate.weight"} | {
         f"transformer.layers.0.{w}.weight" for w in ("attns.0.wQKV", "attns.0.wO", "attns.0.gate", "mlp.w12", "mlp.w3")
     } <= growing
     assert not torch.equal(dict(mup.named_parameters())["encoder.output_layer.bias"], plain_params[
@@ -483,15 +487,18 @@ def test_a_save_of_mup_loads_with_its_scales(record, tmp_path):
         assert torch.equal(a, b)
 
 
-@pytest.mark.parametrize("rule, scale", [("--mup", math.sqrt(2 / 4)), ("--completep", 2 / 4)])
+@pytest.mark.parametrize("rule, scale", [("--mup", math.sqrt(2 / 5)), ("--completep", 2 / 5)])
 def test_a_save_at_9_layers_loads_with_its_branch_scale(rule, scale, tmp_path):
-    """--mup true and --completep true at 4 + 4 layers (layer 3 of each stack has the variate attention): the load
-    reads the rule of the save. It gives each layer the branch scale of the rule, sqrt(2 / 4) or 2 / 4, and the frozen
+    """--mup true and --completep true at 5 + 5 layers: the depth ratio 5 / 2 is no integer, as 9 / 6 before #534, and
+    layer 3 of the encoder and of its EMA teacher and layer 2 of the forecaster have the variate attention. The load
+    reads the rule of the save. It gives each layer the branch scale of the rule, sqrt(2 / 5) or 2 / 5, and the frozen
     pass of the trained model bit for bit."""
-    model, path = saved(["--encoder-layers", "4", "--forecaster-layers", "4"] + RULES[rule], tmp_path, "rule")
+    model, path = saved(["--encoder-layers", "5", "--forecaster-layers", "5"] + RULES[rule], tmp_path, "rule")
     loaded = M.load_backbone(path)
     assert M.mup_of(loaded.state_dict()) == dict(BASE_E, rule=rule[2:])
-    assert [len(layer.attns) for layer in timestral_layers(loaded)] == [1, 1, 1, 2] * 3
+    # the layers of the encoder, of the forecaster and of the teacher
+    assert [len(layer.attns) for layer in timestral_layers(loaded)] == [1, 1, 1, 2, 1] + [1, 1, 2, 1, 1] + [
+        1, 1, 1, 2, 1]
     assert all(layer.branch_scale == scale for layer in timestral_layers(loaded))
     x = 10.0 + torch.cumsum(torch.randn(2, 48, 1, generator=torch.Generator().manual_seed(0)), dim=1)
     for a, b in zip(frozen_pass(model, x), frozen_pass(loaded, x)):
