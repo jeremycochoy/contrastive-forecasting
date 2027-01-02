@@ -62,7 +62,7 @@ in the student: the recipes of the base have no DropKey in the Timestral backbon
 Each recipe of our backbone is a group of its own. The heads of the paper and their B4 scores are in the group of
 align, and the Timestral recipes, the Timestral head and its B4 score are one group. The group of values starts first,
 and test_sphere_moves_run_c, which reads only the stored numbers, is its last test: a worker takes its next group when
-it starts the last test of its group, thus the group of align does not wait for the 6 s of values.
+it starts the last test of its group, thus the group of align does not wait for the 3 s of CPU time of values.
 """
 import contextlib
 import csv
