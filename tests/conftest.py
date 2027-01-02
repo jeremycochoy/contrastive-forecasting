@@ -104,6 +104,8 @@ def count_of(name, default):
         return None
 
 
+# 9 workers: in turns in the timing lock (GPU 1, 2027-01-02, 4 runs of each count, a load of 20 to 82), 9, 12 and 16
+# workers took 12.5, 13.6 and 14.3 s (medians) and 57, 61 and 69 s of CPU time: a GPU worker ends last.
 WORKERS = count_of("CF_TEST_WORKERS", str(min(9, os.cpu_count() or 1)))
 NO_GPU = False   # True in a CPU worker: it sees no GPU and never starts CUDA
 # 3 GPU workers: a GPU sync waits 8 to 14 ms on a GPU with the jobs of other users, and the workers wait together. In

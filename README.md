@@ -763,17 +763,18 @@ it, the multivariate mode scores it with the univariate code. `context.txt` hold
 python3 -m pytest tests
 ```
 
-The command runs the 710 tests, the GPU tests included. On elisa, with warm caches of Triton and torch.compile, it takes
-18 to 29 s, and 82 to 93 s of CPU time (user and sys). The time changes with the jobs of other users on the GPU and on
-the host. 12 runs of 24cc3ebb8 on 2027-01-02 (nice 0, a load of 121 to 152 on 32 cores) took 19.2 s (median) on GPU 0
-and 19.8 s on GPU 1, 21.5 s at most. 12 runs of 2f46b5b6f (700 tests) on the same day took up to 28.8 s. Before #534 it
-took 4,561 s and 776 s of CPU time at nice 19, in 4 parts: 658 tests passed, and `test_speed` failed its bound of 1
-step/s under the load of the host (0.52 steps/s). The start (Python, pytest, torch, `torch._dynamo`, the code of the
-training and `score.py`, to the configure of pytest) takes 4.5 s of wall time (3.3 to 9.3 s), and a run is 5.1 s (3.9 to
-10.0 s) longer than the time of the session that pytest prints (e268b1906). In these runs, the 3 GPU workers end last,
-14 to 19 s after the fork: the GPU tests hold about 46 s of work for them, and a GPU sync waits 8 to 14 ms on a GPU with
-the jobs of other users. The first run on a machine compiles the kernels of Triton and the graphs of torch.compile: it
-takes more than 15 minutes at nice 19 on elisa.
+The command runs the 712 tests, the GPU tests included. On elisa, with warm caches of Triton and torch.compile, 10 runs
+of c4a866e65 on each GPU on 2027-01-02 (nice 0, one run at a time in the timing lock) took 12.1 s (median, 10.8 to 15.6
+s) on GPU 1 at a load of 19 to 27 on 32 cores, and 15.0 s (13.5 to 15.9 s) on GPU 0 at a load of 19 to 53. Each took
+56.4 s of CPU time (user and sys, median). The time changes with the jobs of other users on the GPU and on the host: at
+a load of 71 to 102, 6 runs of the same code took 17.5 s (17.0 to 20.2 s) and 74.2 s of CPU time. Before #534 it took
+4,561 s and 776 s of CPU time at nice 19, in 4 parts: 658 tests passed, and `test_speed` failed its bound of 1 step/s
+under the load of the host (0.52 steps/s). In a run at a load of 60, the main process forks the workers 2.5 s after the
+start: torch, `torch._dynamo`, the code of the training and `score.py`. The GPU worker of the compiled group of
+`test_speed.py` ends last, 8.7 s after the fork: the compiled step and the compiled head take 3.6 and 3.4 s of CPU time.
+Thus a run takes more than 5 s: its longest chain is the start and the compiled tests of one GPU worker, and its 62 s
+of CPU time make 6.9 s for each of the 9 workers. The first run on a machine compiles the kernels of Triton and the
+graphs of torch.compile: it takes more than 15 minutes at nice 19 on elisa.
 
 `tests/conftest.py` runs the tests in parallel (#534):
 
