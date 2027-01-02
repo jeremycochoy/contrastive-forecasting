@@ -313,7 +313,8 @@ def test_a_save_of_the_eager_dropout_path_resumes_on_the_fused_kernels(tmp_path,
     """The code f2c21236 trains --dropout 0.1 with the attention of torch and no compile. A save of this path (here
     --kernels torch --compile false, the save of step 1 of --save-at) resumes with the flags of the run: the compiled
     layers and the dropout of the fused attention. The run continues from the step of the save, with its GPU
-    generator, and its loss is finite. The constant rate lets the 2 runs have 1 and 2 steps."""
+    generator, its loss is finite, and after its AdamW update each weight of its save is finite. The constant rate lets
+    the 2 runs have 1 and 2 steps."""
     run = SMALL + ("--dropout 0.1 --arma-ratio 0.25 --composite-ratio 0.375 --crossfade-ratio 0.375 --warmup 1 "
                    "--save-at 1 --save-every 1000 --log-every 1 --run-name d").split()
     train.main(run + ["--steps", "1", "--kernels", "torch", "--compile", "false", "--save-dir",
@@ -328,6 +329,7 @@ def test_a_save_of_the_eager_dropout_path_resumes_on_the_fused_kernels(tmp_path,
     with open(tmp_path / "fused" / "d_losses.csv") as f:
         rows = list(csv.DictReader(f))
     assert [int(row["step"]) for row in rows] == [2] and all(math.isfinite(float(row["loss"])) for row in rows)
+    assert all(bool(torch.isfinite(w).all()) for w in torch.load(tmp_path / "fused" / "d_final.pth").values())
 
 
 @GPU
