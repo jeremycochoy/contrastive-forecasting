@@ -281,10 +281,11 @@ def test_a_save_of_the_eager_dropout_path_resumes_on_the_fused_kernels(tmp_path,
     layers and the dropout of the fused attention. The run continues from the step of the save, with its GPU
     generator. It trains 2 steps, as before #534: the loss of each step is finite (the second step reads the weights
     after the first AdamW update of the resume), and after the last AdamW update each weight of its save is finite. The
-    constant rate lets the 2 runs have 1 and 3 steps."""
+    eager run also trains a second step: train.py stops at a loss that is not finite. The constant rate lets the 2 runs
+    have 2 and 3 steps."""
     run = SMALL + ("--dropout 0.1 --arma-ratio 0.25 --composite-ratio 0.375 --crossfade-ratio 0.375 --warmup 1 "
                    "--save-at 1 --save-every 1000 --log-every 1 --run-name d").split()
-    train.main(run + ["--steps", "1", "--kernels", "torch", "--compile", "false", "--save-dir",
+    train.main(run + ["--steps", "2", "--kernels", "torch", "--compile", "false", "--save-dir",
                       str(tmp_path / "eager")])
     capsys.readouterr()
     calls = dropout_spy(monkeypatch)
@@ -303,8 +304,8 @@ def test_a_save_of_the_eager_dropout_path_resumes_on_the_fused_kernels(tmp_path,
 @pytest.mark.group("default-model", large=True, first=True)
 def test_a_head_run_takes_segments_that_grow(tmp_path, monkeypatch):
     """train_head.main on a GPU sets expandable_segments in the cache of torch: copy_loss gives the head another count
-    of latents at each step, and with fixed segments the cache grew from 18 to 30 GB in 2,000 steps (RTX 5090). One
-    step of the run sets it. The test empties the cache first: the block of 32 MiB after the run then takes a segment
+    of latents at each step, and with fixed segments the cache grew from 18 to 30 GB in 2,000 steps (RTX 5090). The
+    test empties the cache first: the block of 32 MiB after the run then takes a segment
     that the cache makes after the setting. The stream fills a shuffle buffer of 8 draws, not 4,096."""
     monkeypatch.setattr(data, "SHUFFLE_WINDOWS", 8)
     torch.cuda.empty_cache()
@@ -312,7 +313,7 @@ def test_a_head_run_takes_segments_that_grow(tmp_path, monkeypatch):
     backbone = M.build_backbone(arch="timestral", width=64, heads=1, encoder_layers=1, forecaster_layers=1,
                                 query_tokens=True, block_size=8, window=32)
     torch.save(backbone.state_dict(), tmp_path / "b.pth")
-    train_head.main(["--backbone", str(tmp_path / "b.pth"), "--covariates", "--steps", "1", "--batch-size", "4",
+    train_head.main(["--backbone", str(tmp_path / "b.pth"), "--covariates", "--steps", "2", "--batch-size", "4",
                      "--compile", "false", "--save-dir", str(tmp_path), "--run-name", "h"] + CORPUS)
     torch.empty(2 ** 23, device="cuda")   # a block of 32 MiB
     assert any(segment["is_expandable"] for segment in torch.cuda.memory_snapshot())

@@ -8,8 +8,8 @@ of 48 values (3 patches) and 2 steps, with the corpus of tests/data. The ramp of
 step, thus the EMA teacher moves at step 1. The base of muP is this model, with the init 1 at the base: at its shapes,
 muP changes nothing, thus the FLAGS with muP give the losses and the weights of the FLAGS with no muP bit for bit. [F]
 has twice the base width (32, 2 heads of 16, as 512 / 256 in the run [F]): muP sets the init, the attention scale, the
-rate and the weight decay of each weight from the base width. At 4 + 4 layers, 2 times the base depth ([L9-Fixed]
-has 9 / 6), Depth-muP multiplies each residual branch and the rate of each weight matrix of a branch by sqrt(2 / 4).
+rate and the weight decay of each weight from the base width. At 5 + 5 layers, 2.5 times the base depth ([L9-Fixed]
+has 9 / 6), Depth-muP multiplies each residual branch and the rate of each weight matrix of a branch by sqrt(2 / 5).
 The rules read only these ratios and the head sizes. 2 heads: the attention scale reads the head size width / heads,
 not the width. The 6 rows hold the 4 kinds of rows of the FLAGS: 2 forked ARMA rows, 1 composite row, 1 crossfade
 row, and 2 real rows (the largest draw of the corpus). With 3 patches, a forecast block of 2 patches has a second
@@ -276,19 +276,19 @@ def test_mup_at_twice_its_base_width_trains_as_the_code_before_the_rules(trained
 
 @pytest.mark.parametrize("width", ["16", "32"])
 def test_depth_mup_at_9_layers(width, monkeypatch):
-    """[L9-Fixed] (the base width 16), and the same model at twice the base width: the FLAGS of [E] at 4 + 4 layers with
+    """[L9-Fixed] (the base width 16), and the same model at twice the base width: the FLAGS of [E] at 5 + 5 layers with
     --mup true based on [E], against the same flags with the code before the rules (M.PAPER_RULE), from the same seed.
-    4 + 4 layers, 2 times the base depth, not the 1.5 times of L9: then block 4 (layer 3 of the encoder and of the EMA
-    teacher) and block 8 (layer 3 of the forecaster) have the variate attention, as the encoder, the teacher and the
-    forecaster of [L9-Fixed] (9 + 9 layers). Depth-muP multiplies each residual branch of each layer of the 2 stacks
-    and of the EMA teacher by sqrt(2 / 4), not 2 / 4: the time attention, the variate attention and the feed-forward
+    5 + 5 layers: block 4 (layer 3 of the encoder and of the EMA teacher) and block 8 (layer 2 of the forecaster) have
+    the variate attention, as the encoder, the teacher and the forecaster of [L9-Fixed] (9 + 9 layers), and the depth
+    ratio 5 / 2 is no integer, as 9 / 6. Depth-muP multiplies each residual branch of each layer of the 2 stacks
+    and of the EMA teacher by sqrt(2 / 5), not 2 / 5: the time attention, the variate attention and the feed-forward
     net, in the forward pass. The rate of each weight matrix of a branch (the attention projections, its gate, the 2
-    linear layers of the feed-forward net) is its rate of the width rules times sqrt(2 / 4). Each other parameter (the
+    linear layers of the feed-forward net) is its rate of the width rules times sqrt(2 / 5). Each other parameter (the
     norms, the depthwise conv, the patch embedding, the query token) keeps its rate of the width rules. The weight
     decays, the AdamW epsilon and the init do not change. The counts: 5 weight matrices and 2 branches (the time
-    attention, the feed-forward net) in each of the 4 + 4 layers, and 3 weight matrices and 1 branch for each of the 2
+    attention, the feed-forward net) in each of the 5 + 5 layers, and 3 weight matrices and 1 branch for each of the 2
     variate attentions of the student."""
-    layers, depth = ["--encoder-layers", "4", "--forecaster-layers", "4"], math.sqrt(2 / 4)
+    layers, depth = ["--encoder-layers", "5", "--forecaster-layers", "5"], math.sqrt(2 / 5)
     mup, opt, args = built(["--width", width] + layers + MUP_E)
     old, old_opt, _ = built(["--width", width] + layers + MUP_E, M.PAPER_RULE)
     groups = [{name: (g["lr"], g["weight_decay"], g["eps"]) for g in o.param_groups for name in names(m, g)}
@@ -303,17 +303,18 @@ def test_depth_mup_at_9_layers(width, monkeypatch):
         branch = name.startswith(STACKS) and p.dim() == 2
         branch_matrices += branch
         assert groups[0][name] == pytest.approx((lr * depth if branch else lr, decay, eps), rel=1e-12, abs=0), name
-    assert branch_matrices == 2 * 4 * 5 + 2 * 3
-    assert [len(layer.attns) for layer in timestral_layers(mup)] == [1, 1, 1, 2] * 3   # encoder, forecaster, teacher
+    assert branch_matrices == 2 * 5 * 5 + 2 * 3
+    # the layers of the encoder, of the forecaster and of the teacher
+    assert [len(layer.attns) for layer in timestral_layers(mup)] == [1, 1, 1, 2, 1] + [1, 1, 2, 1, 1] + [1, 1, 1, 2, 1]
     assert all(layer.branch_scale == depth and torch.equal(layer.residual_branch_scale, torch.tensor(depth))
                for layer in timestral_layers(mup))
-    assert all(layer.branch_scale == 2 / 4 for layer in timestral_layers(old))
+    assert all(layer.branch_scale == 2 / 5 for layer in timestral_layers(old))
     calls, branch = [], TB.TimestralLayer.branch
     monkeypatch.setattr(TB.TimestralLayer, "branch", lambda self, out: calls.append((out, branch(self, out))) or
                         calls[-1][1])
     x = 10.0 + torch.cumsum(torch.randn(2, 48, 1, generator=torch.Generator().manual_seed(0)), dim=1)
     frozen_pass(mup.eval(), x)
-    assert len(calls) == 2 * 4 * 2 + 2 and all(torch.equal(result, out * depth) for out, result in calls)
+    assert len(calls) == 2 * 5 * 2 + 2 and all(torch.equal(result, out * depth) for out, result in calls)
 
 
 def rates_of(model, opt):

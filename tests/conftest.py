@@ -245,8 +245,7 @@ class Sender:
     @pytest.hookimpl(trylast=True)
     def pytest_collectreport(self, report):
         if report.passed:
-            self.conn.send(("collected", (report.nodeid, [x.nodeid for x in report.result
-                                                          if isinstance(x, pytest.Item)])))
+            self.conn.send(("collected", (report.nodeid, [node.nodeid for node in report.result])))
         else:   # an error, or a skip of a module (pytest.skip(allow_module_level=True), importorskip)
             self.send("collectreport", report)
 
@@ -509,8 +508,8 @@ class Workers:
                 nodeid=nodeid, location=location))
 
     def collected(self, nodeid, ids):
-        """A worker collected the file nodeid. When the cache of pytest (--lf) has the file as failed in an earlier
-        collection, it gets the tests of the file in place of the file, as in pytest. The report of each test then
+        """A worker collected the file or the class nodeid. When the cache of pytest (--lf) has it as failed in an earlier
+        collection, it gets the tests and the classes of nodeid in its place, as in pytest. The report of each test then
         takes the test out of the cache, or keeps it."""
         cache = self.config.pluginmanager.get_plugin("lfplugin")
         if cache is not None and cache.lastfailed.pop(nodeid, False):

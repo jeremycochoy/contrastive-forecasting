@@ -6,8 +6,8 @@ of the context of its block.
 
 The models are as small as the code paths permit (#534): a width of 8 with 1 head, 1 layer in each stack (2 where a
 test reads the second layer, 2 + 2 where block 4 has the variate attention), a window of 256 values (16 patches, forecast
-blocks of 2 patches) and 1 training step. 1 real row, 1 composite row and 1 crossfade row give the targets of a step.
-The cases with patches of 32 values, the GRU and the EWMA norm train 2 steps, as before #534: the loss of step 2 reads
+blocks of 2 patches) and 2 training steps. 1 real row, 1 composite row and 1 crossfade row give the targets of a step.
+As before #534, each case trains a second step: its loss reads
 the student after its first AdamW update and the EMA teacher after its first update. The other teacher updates and
 second AdamW updates have their checks in test_numbers.py and test_ema.py. A run with the same flags runs one time
 (trained), the pooled objectives read one build (pooled_model), and the tests of the decode read the same 2 forecasters
@@ -38,7 +38,7 @@ CORPUS = ["--data-root", str(DATA / "corpus"), "--data-index", str(DATA / "index
 WINDOW = 256   # 16 patches of 16 values (8 of 32 values), forecast blocks of 2 patches (1 of 32 values)
 # 1 real row, 1 composite row and 1 crossfade row: the yearly rows of the corpus have no target, a synthetic row has one.
 TINY = ["--arch", "timestral", "--width", "8", "--heads", "1", "--encoder-layers", "1", "--forecaster-layers", "1",
-        "--window", str(WINDOW), "--steps", "1", "--batch-size", "3", "--composite-ratio", "0.25", "--crossfade-ratio",
+        "--window", str(WINDOW), "--steps", "2", "--batch-size", "3", "--composite-ratio", "0.25", "--crossfade-ratio",
         "0.25", "--warmup", "1", "--device", "cpu", "--log-every", "1", "--save-every", "1000", "--save-at", "",
         "--run-name", "t"] + CORPUS
 HEAD = ["--head", "resblock", "--steps", "1", "--batch-size", "2", "--device", "cpu", "--run-name", "h"] + CORPUS
@@ -54,10 +54,9 @@ CASES = {"default": [], "query tokens": ["--query-tokens"], "contrastive": ["--l
          "completep": ["--completep", "true", "--query-tokens"],
          "patch 32": ["--patch", "32"], "patch 32 query tokens": ["--patch", "32", "--query-tokens"]}
 # The seed of each case: 40 + its index, or 14 more when a horizon of the step has no target (a mixup with a yearly
-# row). Thus each horizon of each case has targets, and the 18 composite rows of the steps have each kind of part of a
+# row). Thus each horizon of each case has targets, and the 28 composite rows of the steps have each kind of part of a
 # composite row (data.composite_row).
 SEEDS = {case: str(40 + k + 14 * (case == "patch 32")) for k, case in enumerate(CASES)}
-TWO_STEPS = ("norm ewma", "gru", "patch 32", "patch 32 query tokens")   # the cases with a second step (the docstring)
 # 3 patches of 16 values or 2 of 32 values: 2 passes of query tokens (2 + 1, or 1 + 1), or 3 or 2 passes of our
 # forecaster, and more latents than the window holds. 48 is no multiple of 32: the last patch has a part only.
 HORIZON = 48
@@ -109,10 +108,9 @@ def trained(tmp_path_factory):
 def test_train_head_score(case, trained, monkeypatch):
     """The contrastive case reads the run of test_the_parts_of_the_losses_csv_add_up_to_l_joint (the same flags). The
     head step writes its files in the folder of the run."""
-    steps = 2 if case in TWO_STEPS else 1
-    folder = trained(CASES[case] + ["--seed", SEEDS[case]] + ["--steps", "2"] * (steps == 2))
+    folder = trained(CASES[case] + ["--seed", SEEDS[case]])
     losses = rows(folder / "t_losses.csv")
-    assert len(losses) == steps and all(math.isfinite(float(r["loss"])) for r in losses)
+    assert len(losses) == 2 and all(math.isfinite(float(r["loss"])) for r in losses)
     for term in (k for k in losses[0] if k.startswith(("l_align", "l_joint"))):   # each horizon has targets
         assert any(float(r[term]) for r in losses)
     backbone_path = str(folder / "t_final.pth")
@@ -517,12 +515,11 @@ def test_the_parts_of_the_losses_csv_add_up_to_l_joint(flags, trained):
     # At each step, l_joint = l_floor + gap_forecast + gap_latent + gap_negatives, and negatives_f + negatives_h =
     # l_floor + gap_negatives, to the fp32 rounding. With no representation pair, gap_latent is 0, and cos_latent stays.
     # With --ema-tau 0, the teacher copies the student after each step: at step 2, the representation pair is the
-    # trivial pair, at cosine 1. Thus this run has 2 steps. The run of no flag is the run of the contrastive case of
+    # trivial pair, at cosine 1. The run of no flag is the run of the contrastive case of
     # test_train_head_score.
-    steps = ["--steps", "2"] if "--ema-tau" in flags else []
-    losses = rows(trained(["--loss", "contrastive", "--query-tokens"] + flags + steps + ["--seed", SEEDS["contrastive"]])
+    losses = rows(trained(["--loss", "contrastive", "--query-tokens"] + flags + ["--seed", SEEDS["contrastive"]])
                   / "t_losses.csv")
-    assert len(losses) == (2 if steps else 1)
+    assert len(losses) == 2
     for r in losses:
         parts = [float(r[k]) for k in ("l_floor", "gap_forecast", "gap_latent", "gap_negatives")]
         assert math.isclose(sum(parts), float(r["l_joint"]), rel_tol=1e-6, abs_tol=1e-6)
