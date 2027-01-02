@@ -181,8 +181,9 @@ def pytest_configure(config):
 
 def header(workers, gpu_workers, mib):
     """The counts of the workers, and the free memory in MiB of the GPU that gives the count of GPU workers. mib is None
-    when the runner does not know it: no nvidia-smi, an error of nvidia-smi, or CUDA_VISIBLE_DEVICES="" (no GPU)."""
-    memory = "the free memory of the GPU is unknown" if mib is None else f"the GPU has {mib} MiB free"
+    when the runner does not know it: no nvidia-smi, an error of nvidia-smi, or CUDA_VISIBLE_DEVICES="" (no GPU).
+    "or more": for a UUID, mib is the least free memory of all the GPUs (free_mib)."""
+    memory = "the free memory of the GPU is unknown" if mib is None else f"the GPU has {mib} MiB free or more"
     return (f"runner: {workers} workers, {gpu_workers} GPU workers ({memory}, 5 GPU workers need "
             f"{MIB_FOR_5_GPU_WORKERS} MiB)")
 

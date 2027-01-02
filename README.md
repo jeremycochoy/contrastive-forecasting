@@ -814,7 +814,7 @@ The compiled head compiles again in each run. Its graph has a constant CUDA tens
   the main process reads the PCI bus id and the free memory of each GPU with `nvidia-smi`, thus with no start of CUDA.
   It sorts the GPUs by the bus id: the order of `CUDA_DEVICE_ORDER=PCI_BUS_ID`. With 3,500 MiB free or more on the GPU
   of the tests, it forks 5 GPU workers, else 3 (`CF_TEST_GPU_WORKERS` sets the count). The header of the output gives
-  the counts, for example `runner: 11 workers, 5 GPU workers (the GPU has 13023 MiB free, 5 GPU workers need 3500
+  the counts, for example `runner: 11 workers, 5 GPU workers (the GPU has 13023 MiB free or more, 5 GPU workers need 3500
   MiB)`. With no `nvidia-smi` or an error of `nvidia-smi`, the header says `the free memory of the GPU is unknown`, and
   the runner forks 3 GPU workers. `CUDA_VISIBLE_DEVICES` has priority over the choice of the GPU: when you set it, the GPU
   workers use its first GPU (an empty value: no GPU). The allocator of torch has a limit of 800 MiB in the first GPU
@@ -880,8 +880,8 @@ reads them. `tests/sizes.py` sets the 2 sizes in a block (`sizes(units, projecti
 23 units and 37 projections to each test of the 11 other test files that train and import it. In each of these tests,
 23, 46, 69 and 37 are no other dimension of a tensor. A limit just above a small size fails the recipe `align_code`
 below or `tests/test_sigreg_time.py`, which keep the sizes of the code.
-The recipe `align_code` has the sizes of the code: its 3 rows must be the 3 rows of the recipe align of bd8da64e2, bit
-for bit. The test compares each value with the stored numbers of `tests/data/numbers.json`, which
+The recipe `align_code` has the sizes of the code: its 3 stored rows are the 3 rows of the recipe align of bd8da64e2, bit
+for bit. The test compares each value, within a relative 5e-5, with the stored numbers of `tests/data/numbers.json`, which
 come from the code of 87d62f02. In the same run, that code gives the stored numbers of bd8da64e2, at the settings of
 bd8da64e2, bit for bit. Then `score.py` scores each head with B4 on the corpus of the tests: `all_results.csv` must
 agree with the stored rows of the same code. The Timestral backbone with `--query-tokens` has stored numbers for each

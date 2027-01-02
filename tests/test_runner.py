@@ -193,8 +193,8 @@ def test_the_header_says_that_the_free_memory_is_unknown_when_nvidia_smi_gives_n
     need = conftest.MIB_FOR_5_GPU_WORKERS
     assert conftest.header(9, 3, None) == (f"runner: 9 workers, 3 GPU workers (the free memory of the GPU is unknown, "
                                            f"5 GPU workers need {need} MiB)")
-    assert conftest.header(11, 5, need) == (f"runner: 11 workers, 5 GPU workers (the GPU has {need} MiB free, 5 GPU "
-                                            f"workers need {need} MiB)")
+    assert conftest.header(11, 5, need) == (f"runner: 11 workers, 5 GPU workers (the GPU has {need} MiB free or more, "
+                                            f"5 GPU workers need {need} MiB)")
 
 
 @pytest.mark.group("doctests")

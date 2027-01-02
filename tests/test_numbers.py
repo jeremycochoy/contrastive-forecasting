@@ -29,7 +29,7 @@ The sizes. The GRU has 13 units in each direction and SIGReg draws 29 projection
 tests/sizes.py), in place of the 128 and 1,024 of the code: no code path reads the 2 sizes. No other dimension of a
 case that reads them has the value 13, 26 (the 2 directions), 39 (the 3 gates) or 29. Thus a code that mixes 2
 dimensions stops or gives other numbers. The recipe align_code is the recipe align with the sizes of the code and the
-seed of align before the sizes: its 3 rows must be the 3 rows of align before the sizes, bit for bit. Thus it finds a
+seed of align before the sizes: its 3 stored rows are the 3 rows of align before the sizes, bit for bit. Thus it finds a
 fault of the code at these sizes only, for example a limit above the small sizes, also in the AdamW update and the
 teacher update that the steps 2 and 3 read.
 
