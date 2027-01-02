@@ -763,7 +763,7 @@ it, the multivariate mode scores it with the univariate code. `context.txt` hold
 python3 -m pytest tests
 ```
 
-The command runs the 716 tests, the GPU tests included. On elisa on 2027-01-02, 10 runs of c9a4f980a on each GPU ran in
+The command runs the 719 tests, the GPU tests included. On elisa on 2027-01-02, 10 runs of c9a4f980a on each GPU ran in
 turns with the 710 tests of 43d349215 (experiments): nice 0, warm caches of Triton and torch.compile, one run at a time
 in the timing lock. The table gives the medians and the ranges of the wall time, and the medians of the CPU time (user
 and sys) on 32 cores:
@@ -772,6 +772,10 @@ and sys) on 32 cores:
 |---|---|---|---|
 | 1 | 11.7 s (10.2 to 12.4 s), 63.3 s of CPU time | 13.5 s (12.1 to 16.1 s), 70.4 s of CPU time | 15 to 22 |
 | 0 | 13.9 s (10.1 to 15.1 s), 73.9 s of CPU time | 17.2 s (13.2 to 19.8 s), 85.0 s of CPU time | 20 to 43 |
+
+Later, the recipe `align_code` of `tests/test_numbers.py` got back its steps 2 and 3, which add 1.0 s of CPU time. In 10
+pairs in turns on GPU 1, 5c4b19be2 took 0.8 s more than 543155b2d (median), and 8 pairs of 10 were slower. In a run of
+11.8 s, the CPU worker that ran `align_code` ended last, 1.7 s after the last GPU worker.
 
 The time changes with the jobs of other users on the GPU and on the host. Before #534 the suite took 4,561 s and 776 s
 of CPU time at nice 19, in 4 parts: 658 tests passed, and `test_speed` failed its bound of 1 step/s under the load of
@@ -807,10 +811,12 @@ The compiled head compiles again in each run. Its graph has a constant CUDA tens
   last test also keeps the next group of its worker: the long groups of `test_speed.py` and `test_numbers.py` end with
   a short test.
 - The GPU tests (`@pytest.mark.gpu`) run in the GPU workers, on the GPU with the most free memory. Before the fork,
-  the main process reads the free memory of each GPU with `nvidia-smi`, thus with no start of CUDA. With 3,500 MiB free
-  or more on the GPU of the tests, it forks 5 GPU workers, else 3 (`CF_TEST_GPU_WORKERS` sets the count). The header
-  of the output gives the counts, for example `runner: 11 workers, 5 GPU workers (the GPU has 13023 MiB free, 5 GPU
-  workers need 3500 MiB)`. `CUDA_VISIBLE_DEVICES` has priority over the choice of the GPU: when you set it, the GPU
+  the main process reads the PCI bus id and the free memory of each GPU with `nvidia-smi`, thus with no start of CUDA.
+  It sorts the GPUs by the bus id: the order of `CUDA_DEVICE_ORDER=PCI_BUS_ID`. With 3,500 MiB free or more on the GPU
+  of the tests, it forks 5 GPU workers, else 3 (`CF_TEST_GPU_WORKERS` sets the count). The header of the output gives
+  the counts, for example `runner: 11 workers, 5 GPU workers (the GPU has 13023 MiB free, 5 GPU workers need 3500
+  MiB)`. With no `nvidia-smi` or an error of `nvidia-smi`, the header says `the free memory of the GPU is unknown`, and
+  the runner forks 3 GPU workers. `CUDA_VISIBLE_DEVICES` has priority over the choice of the GPU: when you set it, the GPU
   workers use its first GPU (an empty value: no GPU). The allocator of torch has a limit of 800 MiB in the first GPU
   worker and of 250 MiB in each other one (`CF_TEST_GPU_MIB=800,250`, empty for no limit, a limit below 1 MiB stops the
   run). A test above its limit fails. Only the first GPU worker runs the large GPU groups (`large=True`, more than 200
@@ -874,12 +880,14 @@ reads them. `tests/sizes.py` sets the 2 sizes in a block (`sizes(units, projecti
 23 units and 37 projections to each test of the 11 other test files that train and import it. In each of these tests,
 23, 46, 69 and 37 are no other dimension of a tensor. A limit just above a small size fails the recipe `align_code`
 below or `tests/test_sigreg_time.py`, which keep the sizes of the code.
-The recipe `align_code` has the sizes of the code and stops after step 1: its row must be the row of step 1 of the
-recipe align of bd8da64e2. The test compares each value with the stored numbers of `tests/data/numbers.json`, which
+The recipe `align_code` has the sizes of the code: its 3 rows must be the 3 rows of the recipe align of bd8da64e2, bit
+for bit. The test compares each value with the stored numbers of `tests/data/numbers.json`, which
 come from the code of 87d62f02. In the same run, that code gives the stored numbers of bd8da64e2, at the settings of
 bd8da64e2, bit for bit. Then `score.py` scores each head with B4 on the corpus of the tests: `all_results.csv` must
 agree with the stored rows of the same code. The Timestral backbone with `--query-tokens` has stored numbers for each
-loss, the 2 recipes of run C, the resblock head and B4. The recipes run in 6 groups, with their heads: the group of
+loss, the 2 recipes of run C, the resblock head and B4. The seeds of the recipes `additions` and
+`timestral_contrastive` give a mixup at the steps 2 and 3: a fault that drops the mixup of step 3, or of the step after
+a mixup, fails them. The recipes run in 6 groups, with their heads: the group of
 values starts first, and its last test is short.
 `tests/test_negatives.py` checks a subset of `--negatives`. `tests/test_fraction.py` checks the
 contrastive fraction without the representation pair, with `--forecast-negatives matched` and with
