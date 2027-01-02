@@ -224,6 +224,23 @@ def test_pytest_lf_keeps_the_tests_that_k_leaves_out_after_a_collection_error(ba
     assert result.ret == pytest.ExitCode.TESTS_FAILED
 
 
+def test_pytest_lf_keeps_the_collection_error_of_a_class_in_a_run_that_continues(pytester, monkeypatch):
+    """The input of review 15 of #534. With --continue-on-collection-errors, the collection of a class fails, and a test
+    of another file fails. The cache of pytest must hold the class and the test. After a correction of the 2, --lf runs
+    the class and finds its failed test."""
+    monkeypatch.setenv("CF_TEST_WORKERS", "2")
+    shutil.copy(RUNNER.parents[1] / "pytest.ini", pytester.path)
+    text = "import pytest\n\n\nclass TestA:\n    @pytest.mark.parametrize('x', [1])\n    def test_hidden(self{}):\n" \
+           "        assert False\n"
+    other = "def test_b():\n    assert {}\n"
+    run(pytester, monkeypatch, {"test_a.py": text.format(""), "test_b.py": other.format(False)},
+        "--continue-on-collection-errors", cache=True).assert_outcomes(failed=1, errors=1)
+    result = run(pytester, monkeypatch, {"test_a.py": text.format(", x"), "test_b.py": other.format(True)}, "--lf",
+                 cache=True)
+    result.assert_outcomes(passed=1, failed=1)
+    assert result.ret == pytest.ExitCode.TESTS_FAILED
+
+
 # The helpers of the files of the small suites below. Flag files of the test folder give the order of the events, not
 # the time. flag(name, text): a flag in one step (a rename), thus another worker never reads a part of its text.
 # wait_for(pattern): the test waits for a flag. after_next_request(request, name): the worker of the test

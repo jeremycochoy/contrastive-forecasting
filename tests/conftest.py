@@ -246,8 +246,9 @@ class Sender:
     @pytest.hookimpl(trylast=True)
     def pytest_collectreport(self, report):
         if report.passed:
-            self.children.setdefault(report.nodeid, []).extend(
-                node.nodeid for node in report.result if node.nodeid != report.nodeid)   # a class and its instance
+            children = [node.nodeid for node in report.result]
+            if report.nodeid not in children:   # a class gives its instance, which has the id of the class: the report
+                self.children[report.nodeid] = children   # of the instance gives the tests, or the error
         else:   # an error, or a skip of a module (pytest.skip(allow_module_level=True), importorskip)
             self.send("collectreport", report)
 

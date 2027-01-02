@@ -763,7 +763,7 @@ it, the multivariate mode scores it with the univariate code. `context.txt` hold
 python3 -m pytest tests
 ```
 
-The command runs the 699 tests, the GPU tests included. On elisa, with warm caches of Triton and torch.compile, it takes
+The command runs the 700 tests, the GPU tests included. On elisa, with warm caches of Triton and torch.compile, it takes
 18 to 26 s, and 83 to 94 s of CPU time (user and sys). The time changes with the jobs of other users on the GPU and on
 the host. These are 12 runs of 4d875a4d4 on 2027-01-02 (nice 0, a load of 79 to 104 on 32 cores): 20.6 s (median) on GPU
 0 (6 runs, 10.9 GB of other jobs) and 19.7 s on GPU 1 (6 runs, 5.6 GB of other jobs). Before #534 it took 4,561 s and
