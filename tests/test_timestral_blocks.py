@@ -234,8 +234,8 @@ def test_the_variate_attention_reads_its_own_row():
 
 
 @pytest.mark.parametrize("variate", [False, True])
-@pytest.mark.parametrize("device", ["cpu", pytest.param("cuda", marks=pytest.mark.skipif(
-    not torch.cuda.is_available(), reason="needs a GPU"))])
+@pytest.mark.parametrize("device", ["cpu", pytest.param("cuda", marks=[pytest.mark.gpu, pytest.mark.skipif(
+    not torch.cuda.is_available(), reason="needs a GPU")])])
 def test_the_attention_runs_a_fused_kernel(device, variate):
     # The math kernel of scaled_dot_product_attention keeps the attention weights of each head in memory. A fused
     # kernel needs a stride of 1 on the head size, as q, k and v of Timestral have (layers.py, Attention._qkv). It gives

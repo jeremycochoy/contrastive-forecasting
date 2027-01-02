@@ -1,5 +1,8 @@
 """--lambda (#528, train.py): the loss is lambda x (the SIGReg terms at their weights) + (1 - lambda) x L_align. The
-tests run the torch code of a tiny model on the CPU."""
+tests run the torch code of a tiny model on the CPU.
+
+The model (#534): width 8, 1 head, 1 layer in each stack, 2 rows of 3 patches (WINDOW). Thus each term has
+the 2 latents or more of a statistic, and a value above 0."""
 import sys
 from pathlib import Path
 
@@ -10,8 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import train  # noqa: E402
 
-TINY = ["--arch", "timestral", "--query-tokens", "--rep-weight", "0", "--teacher", "none", "--width", "32", "--heads",
-        "2", "--encoder-layers", "1", "--forecaster-layers", "1", "--window", "256", "--device", "cpu"]
+WINDOW, ROWS = 48, 2
+TINY = ["--arch", "timestral", "--query-tokens", "--rep-weight", "0", "--teacher", "none", "--width", "8", "--heads",
+        "1", "--encoder-layers", "1", "--forecaster-layers", "1", "--window", str(WINDOW), "--device", "cpu"]
 RSPHERE = ["--sigreg-h", "0", "--sigreg-t", "1", "--sigreg-batch", "1", "--sigreg-residual", "1"]
 CLEAN = RSPHERE + ["--residual-before-sphere", "true", "--residual-variance", "0.73", "--sigreg-f-t", "1",
                    "--sigreg-f-batch", "1"]
@@ -19,11 +23,11 @@ CLEAN = RSPHERE + ["--residual-before-sphere", "true", "--residual-variance", "0
 
 def loss(flags):
     """(the loss, its terms) of one train.latent_objective of a tiny model, with the draws of fixed seeds."""
-    args = train.parse_args(TINY + ["--batch-size", "3"] + flags)
+    args = train.parse_args(TINY + ["--batch-size", str(ROWS)] + flags)
     torch.manual_seed(0)
     model, _ = train.build(args, torch.device("cpu"))
-    x = 10.0 + torch.cumsum(torch.randn(3, 256, 1, generator=torch.Generator().manual_seed(1)), dim=1)
-    ids = torch.zeros(3, dtype=torch.long)
+    x = 10.0 + torch.cumsum(torch.randn(ROWS, WINDOW, 1, generator=torch.Generator().manual_seed(1)), dim=1)
+    ids = torch.zeros(ROWS, dtype=torch.long)
     torch.manual_seed(2)
     total, terms, _ = train.latent_objective(model.train(), x, ids, ids, None, None, args)
     return total, terms

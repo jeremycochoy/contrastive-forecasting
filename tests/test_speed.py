@@ -7,10 +7,11 @@ test takes about 1,400 MiB of GPU memory for 3 s.
 
 The parts of the fast step: a step waits for the GPU one time, after the backward, for one copy of the loss, the loss
 terms and the count of the paper draw. The forward and the backward make no sync, and the random draws do not change.
-A compiled layer changes the numbers less than the bf16 rounding, and a compiled head changes them less than the TF32
-rounding of the head.
+A compiled layer changes the numbers less than the bf16 rounding, and a compiled head changes the loss and the gradients
+by at most 2 times the difference of the eager head with TF32 and in float32 (the loss by 1e-6 more).
 """
 import csv
+import gc
 import math
 import re
 import sys
@@ -21,6 +22,7 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+import data  # noqa: E402
 import loss as L  # noqa: E402
 import model as M  # noqa: E402
 import timestral_blocks as TB  # noqa: E402
@@ -29,20 +31,47 @@ import train_head  # noqa: E402
 
 DATA = Path(__file__).resolve().parent / "data"
 CORPUS = ["--data-root", str(DATA / "corpus"), "--data-index", str(DATA / "index.json.gz")]
-GPU = pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a GPU")
+
+
+def GPU(test):
+    """The marks of a test that needs a GPU: it runs in a GPU worker of tests/conftest.py, and it skips with no
+    GPU."""
+    return pytest.mark.gpu(pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a GPU")(test))
+
+
 # The code of #497 gives 5.6 to 6.5 steps/s on an RTX 4090 of elisa (2026-12-01, 5 runs, a job of
 # another session on the GPU, a CPU load of 8 to 12 on 32 threads). The bound leaves room for a slower
 # GPU and for a machine with more load.
 MIN_STEPS_PER_S = 1.0
+ATTEMPTS = 4
+# The 3 groups of the tests that compile, in 3 GPU workers: a GPU sync waits 8 to 14 ms on a GPU with the jobs of other
+# users, and the 3 workers wait together. A group keeps the graphs of its layers in the cache of its worker, and each
+# worker starts the compiler one time (about 2 s). first: the groups start before the other groups of the file. The last
+# test of each group is short (the compiled layer at the end of the file): a worker takes its next group when it starts
+# the last test of its group.
+COMPILED = pytest.mark.group("compiled", first=True)
+COMPILED_HEAD = pytest.mark.group("compiled-head", first=True)
+COMPILED_DROPOUT = pytest.mark.group("compiled-dropout", first=True)
 
 
 @GPU
-def test_speed(tmp_path, capsys):
-    train.main(["--steps", "10", "--batch-size", "8", "--log-every", "5", "--save-every", "1000",
-                "--save-at", "", "--save-dir", str(tmp_path), "--run-name", "t"] + CORPUS)
-    # The last rate is that of the steps 6 to 10: step 1 holds the start of CUDA.
-    rate = float(re.findall(r"([\d.]+) steps/s", capsys.readouterr().out)[-1])
-    assert rate >= MIN_STEPS_PER_S
+@pytest.mark.group("default-model", large=True, first=True)   # first: no free blocks of other tests in the cache
+def test_speed(tmp_path, capsys, monkeypatch):
+    """The mean rate of the steps 4 to 6 of the default model (steps 1 to 3 hold the start of CUDA, the first
+    allocations of the cache of torch and the state of AdamW). The other workers of the suite and the jobs of the host
+    can make a measurement slow: a rate below the bound is measured again, ATTEMPTS times at most. Slow code gives a low
+    rate each time. The stream fills a shuffle buffer of 8 windows before step 1, not 4,096, and the run writes no
+    save: the final save comes after the rate of step 6."""
+    monkeypatch.setattr(data, "SHUFFLE_WINDOWS", 8)
+    monkeypatch.setattr(train, "save", lambda *args: None)
+    rates = []
+    while len(rates) < ATTEMPTS and max(rates, default=0) < MIN_STEPS_PER_S:
+        train.main(["--steps", "6", "--batch-size", "8", "--log-every", "3", "--save-every", "1000", "--save-at", "",
+                    "--save-dir", str(tmp_path / str(len(rates))), "--run-name", "t"] + CORPUS)
+        rates.append(float(re.findall(r"([\d.]+) steps/s", capsys.readouterr().out)[-1]))
+        gc.collect()   # the model of this measurement leaves the GPU before the next one
+        torch.cuda.empty_cache()
+    assert rates[-1] >= MIN_STEPS_PER_S, rates
 
 
 SMALL = ["--arch", "timestral", "--query-tokens", "--width", "64", "--heads", "2", "--encoder-layers", "1",
@@ -107,7 +136,8 @@ def one_step(args, sync_check=False):
     """(loss, the gradients, the keys of the save, the names of the terms) of one step of a new model with fixed seeds.
     ``sync_check``: the step runs 2 times, the second time with an error at each sync (the first time compiles)."""
     torch.manual_seed(0)
-    model, _ = train.build(args, torch.device("cuda"))
+    with torch.device("cuda"):   # the weights start on the GPU: no copy of each weight to a busy GPU
+        model, _ = train.build(args, torch.device("cuda"))
     x, ids = batch("cuda")
     for check in (False, True) if sync_check else (False,):
         model.zero_grad(set_to_none=True)
@@ -126,6 +156,7 @@ def one_step(args, sync_check=False):
 
 
 @GPU
+@COMPILED
 def test_the_compiled_step_waits_for_no_sync_and_changes_the_numbers_less_than_bf16(float32_products, monkeypatch):
     """One step with the compiled layers and the fused kernels makes no sync in its forward and its backward. Against
     the same step with the eager layers, the loss and the gradients differ less than the step in bf16 and the step in
@@ -144,6 +175,7 @@ def test_the_compiled_step_waits_for_no_sync_and_changes_the_numbers_less_than_b
 
 
 @GPU
+@COMPILED
 @pytest.mark.parametrize("flags", [[], ["--representation-pair", "false"], ["--forecast-negatives", "matched"]])
 def test_the_contrastive_step_and_its_csv_parts_wait_for_no_sync(flags, float32_products, monkeypatch):
     """The contrastive loss and its parts of the losses CSV (the cosines, the gaps, the floor, the negatives part and
@@ -207,6 +239,117 @@ def test_the_compiled_layers_with_dropout_keep_all_the_values_for_their_backward
     assert torch._functorch.config.activation_memory_budget == 1.0 and not model.checkpointing
 
 
+def dropout_spy(monkeypatch):
+    """[the dropout of each call of kernels.heads_forward]: the forward kernel of the attention at 2 heads of 32. The
+    custom operation of the attention calls it also in a compiled layer."""
+    calls, forward = [], M.kernels.heads_forward
+    monkeypatch.setattr(M.kernels, "heads_forward", lambda *a, **k: calls.append(k["dropout"]) or forward(*a, **k))
+    return calls
+
+
+@GPU
+@COMPILED_DROPOUT
+def test_a_compiled_step_with_dropout_runs_the_fused_attention_and_repeats_with_the_same_seeds(float32_products,
+                                                                                             monkeypatch):
+    """A compiled step with --dropout 0.1 (2 heads of 32) runs the time attention of the student with the dropout of the
+    fused kernels, and that of the teacher with no dropout. The same seeds give the same loss and the same
+    gradients."""
+    monkeypatch.setattr(L, "KERNELS", "fused")
+    calls = dropout_spy(monkeypatch)
+    args = train.parse_args(SMALL + ["--dropout", "0.1"])
+    torch.manual_seed(0)
+    with torch.device("cuda"):
+        model, _ = train.build(args, torch.device("cuda"))
+    x, ids = batch("cuda")
+    out = []
+    for _ in range(2):
+        model.zero_grad(set_to_none=True)
+        torch.manual_seed(1)
+        torch.cuda.manual_seed_all(1)
+        loss, _, _ = train.latent_objective(model.train(), train.sign_flip(x), ids, ids, None, None, args)
+        loss.backward()
+        out.append((loss.item(), torch.cat([p.grad.flatten() for p in model.parameters() if p.grad is not None])))
+    assert out[0][0] == out[1][0] and torch.equal(out[0][1], out[1][1]) and math.isfinite(out[0][0])
+    assert set(calls) == {0.0, 0.1}
+
+
+@GPU
+@COMPILED_DROPOUT
+def test_a_save_of_the_eager_dropout_path_resumes_on_the_fused_kernels(tmp_path, capsys, monkeypatch):
+    """The code f2c21236 trains --dropout 0.1 with the attention of torch and no compile. A save of this path (here
+    --kernels torch --compile false, the save of step 1 of --save-at) resumes with the flags of the run: the compiled
+    layers and the dropout of the fused attention. The run continues from the step of the save, with its GPU
+    generator. It trains 2 steps, as before #534: the loss of each step is finite (the second step reads the weights
+    after the first AdamW update of the resume), and after the last AdamW update each weight of its save is finite. The
+    eager run also trains a second step: train.py stops at a loss that is not finite. The constant rate lets the 2 runs
+    have 2 and 3 steps."""
+    run = SMALL + ("--dropout 0.1 --arma-ratio 0.25 --composite-ratio 0.375 --crossfade-ratio 0.375 --warmup 1 "
+                   "--save-at 1 --save-every 1000 --log-every 1 --run-name d").split()
+    train.main(run + ["--steps", "2", "--kernels", "torch", "--compile", "false", "--save-dir",
+                      str(tmp_path / "eager")])
+    capsys.readouterr()
+    calls = dropout_spy(monkeypatch)
+    train.main(run + ["--steps", "3", "--save-dir", str(tmp_path / "fused"), "--resume",
+                      str(tmp_path / "eager" / "d_0k.pth")])
+    out = capsys.readouterr().out
+    assert "at step 1" in out and "the GPU generator continues from the save" in out
+    assert 0.1 in calls and (tmp_path / "fused" / "d_final.pth").exists()
+    with open(tmp_path / "fused" / "d_losses.csv") as f:
+        rows = list(csv.DictReader(f))
+    assert [int(row["step"]) for row in rows] == [2, 3] and all(math.isfinite(float(row["loss"])) for row in rows)
+    assert all(bool(torch.isfinite(w).all()) for w in torch.load(tmp_path / "fused" / "d_final.pth").values())
+
+
+@GPU
+@pytest.mark.group("default-model", large=True, first=True)
+def test_a_head_run_takes_segments_that_grow(tmp_path, monkeypatch):
+    """train_head.main on a GPU sets expandable_segments in the cache of torch: copy_loss gives the head another count
+    of latents at each step, and with fixed segments the cache grew from 18 to 30 GB in 2,000 steps (RTX 5090). The
+    test empties the cache first: the block of 32 MiB after the run then takes a segment
+    that the cache makes after the setting. The stream fills a shuffle buffer of 8 draws, not 4,096."""
+    monkeypatch.setattr(data, "SHUFFLE_WINDOWS", 8)
+    torch.cuda.empty_cache()
+    torch.manual_seed(0)
+    backbone = M.build_backbone(arch="timestral", width=64, heads=1, encoder_layers=1, forecaster_layers=1,
+                                query_tokens=True, block_size=8, window=32)
+    torch.save(backbone.state_dict(), tmp_path / "b.pth")
+    train_head.main(["--backbone", str(tmp_path / "b.pth"), "--covariates", "--steps", "2", "--batch-size", "4",
+                     "--compile", "false", "--save-dir", str(tmp_path), "--run-name", "h"] + CORPUS)
+    torch.empty(2 ** 23, device="cuda")   # a block of 32 MiB
+    assert any(segment["is_expandable"] for segment in torch.cuda.memory_snapshot())
+
+
+@GPU
+@COMPILED_HEAD
+def test_the_compiled_head_changes_the_numbers_less_than_tf32(matmul_tf32):
+    """The resblock head of 21 quantiles (the head of a Timestral backbone), with the TF32 products of train_head.py:
+    the compiled head and the eager head differ less than 2 times the eager head with TF32 and in float32 differ. The
+    compiled head reads 2 counts of latents with one compile. The head has 2 latent blocks, not 7: each block has the
+    same modules, 2 blocks run the loop of the blocks, and the CPU time of the compile grows with each block."""
+    torch.manual_seed(0)
+    latents, targets = torch.randn(8, 32, 64, device="cuda"), torch.randn(8, 32, 16, device="cuda")
+    keep = torch.rand(8, 32, 16, device="cuda") > 0.2
+    keep[:, :10] = False   # the compiled head reads another count of latents in its second step
+    out = {}
+    for name, compiled, tf32 in (("eager", False, True), ("compiled", True, True), ("fp32", False, False)):
+        torch.backends.cuda.matmul.allow_tf32 = tf32
+        torch.manual_seed(1)
+        head = train_head.ResBlockHead(64, blocks=3, levels=TB.QUANTILES).cuda().train()
+        if compiled:
+            train_head.compile_head(head)
+            train_head.copy_loss(head, latents, targets, torch.ones_like(keep)).backward()
+            head.zero_grad()
+        # The compiled head: dynamic shapes, thus no new compile. The patch of torch ends with its block: a monkeypatch
+        # of pytest 9.2 removes this config at the teardown, and a later compile of the process then fails.
+        with torch._dynamo.config.patch(error_on_recompile=compiled):
+            loss = train_head.copy_loss(head, latents, targets, keep)
+            loss.backward()
+        out[name] = (loss.item(), torch.cat([p.grad.flatten() for p in head.parameters()]))
+    rel = lambda a, b: float((out[a][1] - out[b][1]).norm() / out[b][1].norm())
+    assert abs(out["compiled"][0] - out["eager"][0]) <= 2 * abs(out["eager"][0] - out["fp32"][0]) + 1e-6
+    assert rel("compiled", "eager") <= 2 * rel("eager", "fp32")
+
+
 def layer_inputs(N=3, T=64, width=64, heads=2, seed=0):
     """(x [N, T, width], the Intervals of the context mask with left padding in row 0, the variate mask of rows 0 and
     1 as a target row and its past covariate row, cos, sin) of a layer."""
@@ -220,7 +363,8 @@ def layer_inputs(N=3, T=64, width=64, heads=2, seed=0):
 
 
 @GPU
-@pytest.mark.parametrize("variate", [False, True])
+@pytest.mark.parametrize("variate", [pytest.param(False, marks=COMPILED_HEAD),
+                                     pytest.param(True, marks=COMPILED_DROPOUT)])
 def test_a_compiled_layer_with_dropout_gives_the_gradient_of_its_own_forward(variate, float32_products):
     """A compiled layer in training, with dropout 0.1 in the fused attention (2 heads of 32), in the feed-forward net,
     after each branch and, with ``variate``, in the variate attention of torch, in float32: the gradient along a
@@ -245,97 +389,3 @@ def test_a_compiled_layer_with_dropout_gives_the_gradient_of_its_own_forward(var
         difference = float((f(x + eps * direction) - f(x - eps * direction)) / (2 * eps))
         assert not torch.equal(layer(x, iv, cos, sin, variate_mask=rows), layer(x, iv, cos, sin, variate_mask=rows))
     assert abs(slope - difference) < 1e-3 * abs(difference)
-
-
-def dropout_spy(monkeypatch):
-    """[the dropout of each call of kernels.heads_forward]: the forward kernel of the attention at 2 heads of 32. The
-    custom operation of the attention calls it also in a compiled layer."""
-    calls, forward = [], M.kernels.heads_forward
-    monkeypatch.setattr(M.kernels, "heads_forward", lambda *a, **k: calls.append(k["dropout"]) or forward(*a, **k))
-    return calls
-
-
-@GPU
-def test_a_compiled_step_with_dropout_runs_the_fused_attention_and_repeats_with_the_same_seeds(float32_products,
-                                                                                             monkeypatch):
-    """A compiled step with --dropout 0.1 (2 heads of 32) runs the time attention of the student with the dropout of the
-    fused kernels, and that of the teacher with no dropout. The same seeds give the same loss and the same
-    gradients."""
-    monkeypatch.setattr(L, "KERNELS", "fused")
-    calls = dropout_spy(monkeypatch)
-    args = train.parse_args(SMALL + ["--dropout", "0.1"])
-    torch.manual_seed(0)
-    model, _ = train.build(args, torch.device("cuda"))
-    x, ids = batch("cuda")
-    out = []
-    for _ in range(2):
-        model.zero_grad(set_to_none=True)
-        torch.manual_seed(1)
-        torch.cuda.manual_seed_all(1)
-        loss, _, _ = train.latent_objective(model.train(), train.sign_flip(x), ids, ids, None, None, args)
-        loss.backward()
-        out.append((loss.item(), torch.cat([p.grad.flatten() for p in model.parameters() if p.grad is not None])))
-    assert out[0][0] == out[1][0] and torch.equal(out[0][1], out[1][1]) and math.isfinite(out[0][0])
-    assert set(calls) == {0.0, 0.1}
-
-
-@GPU
-def test_a_save_of_the_eager_dropout_path_resumes_on_the_fused_kernels(tmp_path, capsys, monkeypatch):
-    """The code f2c21236 trains --dropout 0.1 with the attention of torch and no compile. A save of this path (here
-    --kernels torch --compile false) resumes with the flags of the run: the compiled layers and the dropout of the
-    fused attention. The run continues from the step of the save, with its GPU generator, and its loss is finite."""
-    run = SMALL + ("--dropout 0.1 --arma-ratio 0.25 --composite-ratio 0.375 --crossfade-ratio 0.375 --steps 4 "
-                   "--warmup 1 --save-at 2 --save-every 1000 --log-every 1 --run-name d").split()
-    train.main(run + ["--kernels", "torch", "--compile", "false", "--save-dir", str(tmp_path / "eager")])
-    capsys.readouterr()
-    calls = dropout_spy(monkeypatch)
-    train.main(run + ["--save-dir", str(tmp_path / "fused"), "--resume", str(tmp_path / "eager" / "d_0k.pth")])
-    out = capsys.readouterr().out
-    assert "at step 2" in out and "the GPU generator continues from the save" in out
-    assert 0.1 in calls and (tmp_path / "fused" / "d_final.pth").exists()
-    with open(tmp_path / "fused" / "d_losses.csv") as f:
-        rows = list(csv.DictReader(f))
-    assert [int(row["step"]) for row in rows] == [3, 4] and all(math.isfinite(float(row["loss"])) for row in rows)
-
-
-@GPU
-def test_a_head_run_takes_segments_that_grow(tmp_path):
-    """train_head.main on a GPU sets expandable_segments in the cache of torch: copy_loss gives the head another count
-    of latents at each step, and with fixed segments the cache grew from 18 to 30 GB in 2,000 steps (RTX 5090)."""
-    torch.manual_seed(0)
-    backbone = M.build_backbone(arch="timestral", width=64, heads=1, encoder_layers=1, forecaster_layers=1,
-                                query_tokens=True, block_size=8, window=32)
-    torch.save(backbone.state_dict(), tmp_path / "b.pth")
-    train_head.main(["--backbone", str(tmp_path / "b.pth"), "--covariates", "--steps", "2", "--batch-size", "4",
-                     "--compile", "false", "--save-dir", str(tmp_path), "--run-name", "h"] + CORPUS)
-    torch.empty(2 ** 26, device="cuda")   # a new segment of 256 MiB
-    assert any(segment["is_expandable"] for segment in torch.cuda.memory_snapshot())
-
-
-@GPU
-def test_the_compiled_head_changes_the_numbers_less_than_tf32(matmul_tf32):
-    """The resblock head of 21 quantiles (the head of a Timestral backbone), with the TF32 products of train_head.py:
-    the compiled head and the eager head differ less than 2 times the eager head with TF32 and in float32 differ. The
-    compiled head reads 2 counts of latents with one compile."""
-    torch.manual_seed(0)
-    latents, targets = torch.randn(8, 32, 64, device="cuda"), torch.randn(8, 32, 16, device="cuda")
-    keep = torch.rand(8, 32, 16, device="cuda") > 0.2
-    keep[:, :10] = False   # the compiled head reads another count of latents in its second step
-    out = {}
-    for name, compiled, tf32 in (("eager", False, True), ("compiled", True, True), ("fp32", False, False)):
-        torch.backends.cuda.matmul.allow_tf32 = tf32
-        torch.manual_seed(1)
-        head = train_head.make_head("resblock", 64, TB.QUANTILES).cuda().train()
-        if compiled:
-            train_head.compile_head(head)
-            train_head.copy_loss(head, latents, targets, torch.ones_like(keep)).backward()
-            head.zero_grad()
-        # The compiled head: dynamic shapes, thus no new compile. The patch of torch ends with its block: a monkeypatch
-        # of pytest 9.2 removes this config at the teardown, and a later compile of the process then fails.
-        with torch._dynamo.config.patch(error_on_recompile=compiled):
-            loss = train_head.copy_loss(head, latents, targets, keep)
-            loss.backward()
-        out[name] = (loss.item(), torch.cat([p.grad.flatten() for p in head.parameters()]))
-    rel = lambda a, b: float((out[a][1] - out[b][1]).norm() / out[b][1].norm())
-    assert abs(out["compiled"][0] - out["eager"][0]) <= 2 * abs(out["eager"][0] - out["fp32"][0]) + 1e-6
-    assert rel("compiled", "eager") <= 2 * rel("eager", "fp32")

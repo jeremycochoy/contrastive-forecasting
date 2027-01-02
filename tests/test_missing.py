@@ -5,7 +5,9 @@ no value: the statistics, the flags of the patch embedding and the loss of the h
 finite 0 is a value, also at the start of a series. A mixup value and a crossfade value are observed where the 2 rows
 are observed. A query token of a row that starts after its series stays active. A save before #518 has no "missing"
 key: it keeps the rules of that code. Its head and its score give the numbers of that code. The models are small and
-run on the CPU."""
+run on the CPU: width 8 and 1 head (#534). The models of the query tokens of a late row have 4 layers in each stack:
+the fourth block has the variate attention (timestral_blocks.VARIATE_EVERY). The save before #518 keeps the width 32
+and the 2 heads of the numbers of that code."""
 import csv
 import gzip
 import json
@@ -29,7 +31,7 @@ import train  # noqa: E402
 import train_head  # noqa: E402
 
 NAN = math.nan
-TINY = ["--arch", "timestral", "--query-tokens", "--width", "32", "--heads", "2", "--encoder-layers", "1",
+TINY = ["--arch", "timestral", "--query-tokens", "--width", "8", "--heads", "1", "--encoder-layers", "1",
         "--forecaster-layers", "1", "--window", "128", "--forecast-block", "4", "--device", "cpu", "--compile", "false"]
 
 
@@ -204,7 +206,7 @@ def test_the_score_reads_a_context_with_the_rules_of_training():
     old = score.context_values(values, 128, "zeros")[:, 0]
     assert float(old[68]) == 0.0 and float(old[70]) == 2.0 and not old[:68].any()   # the forward fill, zeros
     backbone = timestral_model().eval()
-    head = train_head.make_head("resblock", 32, TB.QUANTILES).eval()
+    head = train_head.make_head("resblock", backbone.width, TB.QUANTILES).eval()
     forecaster = score.Forecaster(backbone, head, 40, "H", torch.device("cpu"))
     start = pd.Period("2020-01-01 00:00", freq="h")
     items = [{"target": values, "start": start}, {"target": values[::-1].copy(), "start": start}]
@@ -219,7 +221,7 @@ def late_rows(missing, late_queries=None):
     """(h, pad [3, 8], series) of a series of a target from patch 0 and a target from patch 5, and a third row of its
     own. The padding: NaN, or zeros with the rules before #518."""
     torch.manual_seed(0)
-    model = M.TimestralBackbone(width=32, heads=2, encoder_layers=4, forecaster_layers=4, query_tokens=True,
+    model = M.TimestralBackbone(width=8, heads=1, encoder_layers=4, forecaster_layers=4, query_tokens=True,
                                 block_size=4, window=8, dtype="fp32", missing=missing,
                                 late_queries=late_queries).eval()
     x = walk(3, 128)
@@ -231,12 +233,19 @@ def late_rows(missing, late_queries=None):
     return model, h[:, :, 0], pad[:, :, 0], M.Series(torch.tensor([0, 0, 1]), torch.tensor([0, 0, 0]), "cpu")
 
 
-def test_a_query_token_of_a_row_that_starts_after_its_series_stays_active():
+@pytest.fixture(scope="module")
+def late():
+    """late_rows of the 3 rules: {"on": the rules of Timestral with late_queries "on", "off": the rules of Timestral
+    with the default "off", "zeros": the rules before #518}. The tests read the models and do not change them."""
+    return {"on": late_rows("timestral", "on"), "off": late_rows("timestral"), "zeros": late_rows("zeros")}
+
+
+def test_a_query_token_of_a_row_that_starts_after_its_series_stays_active(late):
     """timestral-reproduction dhf.py: the blocks of a series start after its first observed patch, and each query
     token of a block is active. Its loss reads the observed values after the first observed patch of its row
     (score_weights), and the variate attention reads it (timestral masks.py, build_two_stream_variate_mask). The rules
     before #518 turn off a query token that reads no valid key of its row before its block (TB.reading_queries)."""
-    model, h, pad, series = late_rows("timestral", "on")
+    model, h, pad, series = late["on"]
     torch.manual_seed(0)
     _, anchor, active = model.tiled_queries(h, pad, series=series)
     assert torch.equal(active[1], active[0]) and active[1].tolist() == [False] + [True] * 7
@@ -245,30 +254,30 @@ def test_a_query_token_of_a_row_that_starts_after_its_series_stays_active():
     _, no_forecast = train.query_forecasts(model, h.reshape(B, 1, T, H).transpose(1, 2), pad[:, :, None], None,
                                            series)
     assert torch.equal(no_forecast[1, :, 0], torch.cat([~active[1, 1:], torch.ones(1, dtype=torch.bool)]))
-    model, h, pad, series = late_rows("zeros")
+    model, h, pad, series = late["zeros"]
     torch.manual_seed(0)
     _, old_anchor, old_active = model.tiled_queries(h, pad, series=series)
     assert torch.equal(old_anchor, anchor) and torch.equal(old_active[1], active[1] & (anchor[1] > 5))
 
 
-def test_late_queries_off_keeps_the_rule_of_the_incident_with_the_rules_of_timestral():
+def test_late_queries_off_keeps_the_rule_of_the_incident_with_the_rules_of_timestral(late):
     """late_queries "off" (the default) with the rules of Timestral for the missing values: the query tokens of the
     late row are off as with the rules before #518 (the incident of 2026-12-10), and the save keeps the setting."""
-    model, h, pad, series = late_rows("timestral", "on")
+    model, h, pad, series = late["on"]
     torch.manual_seed(0)
     _, anchor, active = model.tiled_queries(h, pad, series=series)
-    model, h, pad, series = late_rows("timestral")
+    model, h, pad, series = late["off"]
     torch.manual_seed(0)
     _, off_anchor, off_active = model.tiled_queries(h, pad, series=series)
     assert torch.equal(off_anchor, anchor) and torch.equal(off_active[1], active[1] & (anchor[1] > 5))
     assert M.config_of(model.state_dict())["late_queries"] == "off"
 
 
-def test_the_score_pass_reads_each_query_token_in_the_variate_attention(monkeypatch):
+def test_the_score_pass_reads_each_query_token_in_the_variate_attention(late, monkeypatch):
     """forecast_block: with late_queries "on" (the rule of Timestral), the variate attention reads the query tokens of
     a row with no valid key. "off" (the default) and the rules before #518 read them only when their row has a valid
     key."""
-    models = [late_rows("timestral", "on")[:2], late_rows("timestral")[:2], late_rows("zeros")[:2]]
+    models = [late[rule][:2] for rule in ("on", "off", "zeros")]
     seen, variate_mask = [], M.TimestralBackbone.variate_mask
     monkeypatch.setattr(M.TimestralBackbone, "variate_mask", staticmethod(
         lambda series, valid, n_query=0, query_keys=None: seen.append(query_keys) or variate_mask(

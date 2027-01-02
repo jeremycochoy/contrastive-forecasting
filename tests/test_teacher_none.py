@@ -1,7 +1,10 @@
 """train.py --teacher none (#528): no EMA teacher. L_align reads the student latent h of the same forward, with no
 stop-gradient: its gradient goes into f_t and into h_{t+1}. The run has no teacher weights and no column ema_tau. Its
 saves load with model.load_backbone, the load of train_head.py and score.py. The flag refuses the flags of the EMA
-teacher and each term that reads a teacher key. The tests run on the CPU with a tiny model and no read of the Hub."""
+teacher and each term that reads a teacher key. The tests run on the CPU with no read of the Hub, and with the smallest
+model that runs the same code (#534): width 8, 1 head, 1 layer in each stack. The window of the query tokens has 4
+patches, with forecast blocks of 1 to 2 patches: thus an anchor can be before its patch. The window of our forecaster
+has 8 patches: each of its 4 horizons has a target."""
 import csv
 import math
 import sys
@@ -20,11 +23,12 @@ import train  # noqa: E402
 DATA = Path(__file__).resolve().parent / "data"
 CORPUS = ["--data-root", str(DATA / "corpus"), "--data-index", str(DATA / "index.json.gz")]
 NONE = ["--teacher", "none", "--rep-weight", "0"]
-TINY = ["--arch", "timestral", "--query-tokens", "--width", "32", "--heads", "2", "--encoder-layers", "1",
-        "--forecaster-layers", "1", "--window", "256", "--device", "cpu"]
+TINY = ["--arch", "timestral", "--query-tokens", "--width", "8", "--heads", "1", "--encoder-layers", "1",
+        "--forecaster-layers", "1", "--window", "64", "--forecast-block", "2", "--device", "cpu"]
 ENCODER = "transformer.encoder_layers."     # the parameters of the encoder layers, which give h
 # The tiny model with our forecaster (no --query-tokens): f and its rollout give one L_align term for each horizon.
-TINY_HORIZONS = [f for f in TINY if f != "--query-tokens"]
+TINY_HORIZONS = ["--arch", "timestral", "--width", "8", "--heads", "1", "--encoder-layers", "1", "--forecaster-layers",
+                 "1", "--window", "128", "--device", "cpu"]
 FORECASTER = ("transformer.layers.", "transformer.forecaster_norm.")    # the parameters of the forecaster
 # The FLAGS of the run of #528: those of [S64] (#513) with --teacher none --sigreg-t 1 in place of --ema-schedule ramp.
 RUN = ("--arch timestral --query-tokens --rep-weight 0 --teacher none --sigreg-t 1 --window 32768 --batch-size 64 "
@@ -32,12 +36,16 @@ RUN = ("--arch timestral --query-tokens --rep-weight 0 --teacher none --sigreg-t
        "--steps 80000 --lr 1e-3 --warmup 10000 --schedule linear --width 64 --heads 4 --encoder-layers 3 "
        "--forecaster-layers 3 --patch 16 --forecast-block 64 --late-queries off --latent-sphere true --run-name "
        "timestral_w32768_d64h4_l3_align_cov_rep0_sphere_p16_scratch_noteacher_sigregt1_b64_fb64_d2z80k").split()
-# The data of a run with no Hub read: synthetic rows only (2 forked ARMA, 7 composite and 7 crossfade rows), or the
-# corpus of the tests with --covariates (4 real rows, 2 composite rows and 2 crossfade rows).
-ROWS = {"synthetic": ["--batch-size", "16", "--arma-ratio", "0.125", "--composite-ratio", "0.4375",
-                      "--crossfade-ratio", "0.4375"],
-        "covariates": ["--batch-size", "8", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25",
+# The data of a run with no Hub read: synthetic rows only (2 forked ARMA, 1 composite and 1 crossfade row), or the
+# corpus of the tests with --covariates (2 real rows, 1 composite row and 1 crossfade row).
+ROWS = {"synthetic": ["--batch-size", "4", "--arma-ratio", "0.5", "--composite-ratio", "0.25",
+                      "--crossfade-ratio", "0.25"],
+        "covariates": ["--batch-size", "4", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25",
                        "--covariates"] + CORPUS}
+
+
+def window(flags):
+    return int(flags[flags.index("--window") + 1])
 
 
 def no_stream(mp):
@@ -71,10 +79,11 @@ def test_the_gradient_of_l_align_goes_into_its_target():
     assert not reached[:, 0].any() and torch.equal(reached[:, 1:], ~pad[:, :-1])
 
 
-def objective(flags, detached=False, tiny=TINY, term=None):
-    """(the model, the loss, {parameter: gradient}) of one train.latent_objective of a tiny model on random rows. The
+def objective(flags, detached=False, tiny=TINY, terms=None):
+    """(the model, the loss, the gradients) of one train.latent_objective of a tiny model on random rows. The
     teacher forward stops the test. ``detached``: L_align with the stop-gradient on its target. ``tiny``: the flags of
-    the model. ``term``: the gradient of this term of the loss only (None: of the loss)."""
+    the model. The gradients: {parameter: gradient} of the loss (``terms`` None), else a list with one such dict for
+    each name in ``terms``, the gradient of that term of the loss only. One forward gives all the terms."""
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(M.TimestralBackbone, "teacher", no_teacher)
         if detached:
@@ -83,12 +92,20 @@ def objective(flags, detached=False, tiny=TINY, term=None):
         args = train.parse_args(tiny + NONE + ["--batch-size", "3"] + flags)
         torch.manual_seed(0)
         model, _ = train.build(args, torch.device("cpu"))
-        x = 10.0 + torch.cumsum(torch.randn(3, 256, 1, generator=torch.Generator().manual_seed(1)), dim=1)
+        x = 10.0 + torch.cumsum(torch.randn(3, window(tiny), 1, generator=torch.Generator().manual_seed(1)), dim=1)
         ids = torch.zeros(3, dtype=torch.long)
         torch.manual_seed(2)
-        loss, terms, _ = train.latent_objective(model.train(), x, ids, ids, None, None, args)
-        (loss if term is None else terms[term]).backward()
-    return model, loss.detach(), {n: p.grad.clone() for n, p in model.named_parameters() if p.grad is not None}
+        loss, parts, _ = train.latent_objective(model.train(), x, ids, ids, None, None, args)
+        if terms is None:
+            loss.backward()
+            grads = {n: p.grad.clone() for n, p in model.named_parameters() if p.grad is not None}
+        else:   # a parameter that the term does not read gets None, as its .grad after a backward of the term alone
+            named = [(n, p) for n, p in model.named_parameters() if p.requires_grad]
+            grads = []
+            for term in terms:
+                got = torch.autograd.grad(parts[term], [p for _, p in named], retain_graph=True, allow_unused=True)
+                grads.append({n: g for (n, _), g in zip(named, got) if g is not None})
+    return model, loss.detach(), grads
 
 
 @pytest.mark.parametrize("flags", [[], ["--sigreg-t", "1"]])
@@ -106,12 +123,21 @@ def test_with_no_teacher_the_gradient_of_l_align_reaches_h_through_the_target(fl
             torch.testing.assert_close(g, detached[n], rtol=1e-5, atol=1e-8)
 
 
+@pytest.fixture(scope="module")
+def horizons():
+    """{detached: (the loss, [the gradients of the term l_align_d{j} for each horizon j])} of objective with
+    TINY_HORIZONS, with and without the stop-gradient on the target. The 4 horizons read the terms of one forward: the
+    forward of each horizon of the code before had the same model, rows and seeds."""
+    names = [f"l_align_d{j}" for j in range(train.HORIZONS)]
+    return {detached: objective([], detached, TINY_HORIZONS, names)[1:] for detached in (False, True)}
+
+
 @pytest.mark.parametrize("j", range(train.HORIZONS))
-def test_with_no_teacher_and_our_forecaster_the_gradient_of_each_horizon_reaches_h_through_the_target(j):
+def test_with_no_teacher_and_our_forecaster_the_gradient_of_each_horizon_reaches_h_through_the_target(j, horizons):
     # The horizon j pairs the forecast f^(j)_t with the target h_{t+1+j}: f at j = 0, then the rollout of f. The
     # forecaster gives f and its rollout, but not h: thus its gradient stays. The encoder gives h: its gradient changes.
-    _, loss, grads = objective([], tiny=TINY_HORIZONS, term=f"l_align_d{j}")
-    _, loss_detached, detached = objective([], detached=True, tiny=TINY_HORIZONS, term=f"l_align_d{j}")
+    (loss, grads), (loss_detached, detached) = horizons[False], horizons[True]
+    grads, detached = grads[j], detached[j]
     assert torch.equal(loss, loss_detached)
     encoder, encoder_detached = (torch.cat([g.flatten() for n, g in d.items() if n.startswith(ENCODER)])
                                  for d in (grads, detached))
@@ -177,9 +203,9 @@ def test_a_run_with_no_teacher_and_sigreg_on_the_time_axis_saves_loads_and_resum
         assert not any(k.startswith("teacher_") for k in torch.load(tmp_path / f"{save}.pth"))
     backbone = M.load_backbone(str(tmp_path / "s_r2_final.pth"))
     assert not any(k.startswith("teacher_") for k in backbone.state_dict())
-    x = 10.0 + torch.cumsum(torch.randn(2, 256, 1, generator=torch.Generator().manual_seed(3)), dim=1)
+    x = 10.0 + torch.cumsum(torch.randn(2, window(TINY), 1, generator=torch.Generator().manual_seed(3)), dim=1)
     ids = torch.zeros(2, dtype=torch.long)
     with torch.no_grad():
         xr = backbone.inputs(backbone.rev_norm(x), ids, ids, pad=backbone.rev_norm.pad_mask)
         _, h, _ = backbone(xr, M.patch_padding(backbone.rev_norm.pad_mask, backbone.W))
-    assert h.shape == (2, 16, 1, 32) and bool(torch.isfinite(h).all())
+    assert h.shape == (2, window(TINY) // 16, 1, 8) and bool(torch.isfinite(h).all())

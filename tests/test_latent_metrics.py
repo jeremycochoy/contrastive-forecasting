@@ -1,5 +1,10 @@
 """The measures of latent_metrics.py on data with a known answer: the quality of one latent, the likeness of 2 latents,
-and the map from one latent to the other."""
+and the map from one latent to the other.
+
+The CPU time of the probes (#534): each fit of a C search takes about 5 ms of the overhead of scikit-learn, and each
+draw of an accuracy interval 1 ms. Thus a test fits only the probes that it checks (names), and the draws are few
+where the test does not read the interval. A search by brute force reads numpy arrays, not Python loops. The module
+fixture separable holds the 3 calls of probe_scores that 2 tests read."""
 import sys
 import warnings
 from pathlib import Path
@@ -8,7 +13,8 @@ from statistics import NormalDist
 import numpy as np
 import pytest
 from sklearn.base import BaseEstimator, ClassifierMixin
-from sklearn.linear_model import Ridge, RidgeCV
+from sklearn.linear_model import RidgeCV
+from sklearn.metrics import balanced_accuracy_score
 from sklearn.model_selection import GroupKFold
 from sklearn.svm import LinearSVC
 
@@ -175,14 +181,14 @@ def sample(n, seed):
 
 
 def test_the_cka_interval_is_centered_on_the_value_and_gives_the_spread_of_other_samples():
-    """The interval of one sample against the CKA of 100 other samples of the same law. Each row is its own series."""
+    """The interval of one sample against the CKA of 30 other samples of the same law. Each row is its own series."""
     x, y = sample(400, 0)
     value = LM.linear_cka(x, y)
-    low, high = LM.cka_interval(x, y, np.arange(400), draws=200, seed=0)
+    low, high = LM.cka_interval(x, y, np.arange(400), draws=50, seed=0)
     assert (low + high) / 2 == pytest.approx(value)
-    spread = np.std([LM.linear_cka(*sample(400, seed)) for seed in range(1, 101)])
+    spread = np.std([LM.linear_cka(*sample(400, seed)) for seed in range(1, 31)])
     assert 0.5 < (high - low) / (2 * 1.96 * spread) < 2.0
-    assert LM.cka_interval(x, y, np.arange(400), draws=200, seed=0) == (low, high)
+    assert LM.cka_interval(x, y, np.arange(400), draws=50, seed=0) == (low, high)
 
 
 def repeated_sample(series, copies, seed):
@@ -197,11 +203,11 @@ def test_the_cka_interval_draws_whole_series():
     """Each series holds 4 near copies of one row. A draw of the rows takes the copies as independent windows: its
     interval is about 2 times too narrow. A draw of the series gives the spread of the CKA over other samples."""
     x, y, groups = repeated_sample(150, 4, 0)
-    low, high = LM.cka_interval(x, y, groups, draws=200, seed=0)
-    row_low, row_high = LM.cka_interval(x, y, np.arange(len(x)), draws=200, seed=0)
+    low, high = LM.cka_interval(x, y, groups, draws=50, seed=0)
+    row_low, row_high = LM.cka_interval(x, y, np.arange(len(x)), draws=50, seed=0)
     assert (low + high) / 2 == pytest.approx(LM.linear_cka(x, y))
     assert high - low > 1.5 * (row_high - row_low)
-    spread = np.std([LM.linear_cka(*repeated_sample(150, 4, seed)[:2]) for seed in range(1, 101)])
+    spread = np.std([LM.linear_cka(*repeated_sample(150, 4, seed)[:2]) for seed in range(1, 31)])
     assert 0.5 < (high - low) / (2 * 1.96 * spread) < 2.0
 
 
@@ -224,22 +230,23 @@ def test_the_cka_map_gives_the_cka_of_each_pair_of_layers():
 
 
 def test_the_mutual_knn_alignment_is_1_for_a_rotation_and_at_chance_for_independent_latents():
-    x = gaussian(600, 12)
+    """200 rows: the mean of 200 shares of 10 neighbours has a standard deviation of about 0.005 at chance."""
+    x = gaussian(200, 12)
     assert LM.mutual_knn(x, x @ rotation(12), k=10) == pytest.approx(1.0)
-    chance = 10 / 599
-    assert LM.mutual_knn(x, gaussian(600, 12, seed=7), k=10) == pytest.approx(chance, abs=0.02)
-    # The rows go in blocks: the blocks give the same neighbours.
-    assert LM.mutual_knn(x, x @ rotation(12), k=10, block=64) == pytest.approx(1.0)
+    chance = 10 / 199
+    assert LM.mutual_knn(x, gaussian(200, 12, seed=7), k=10) == pytest.approx(chance, abs=0.02)
+    # The rows go in blocks: 13 blocks of 16 rows, the last one with 8 rows, give the same neighbours.
+    assert LM.mutual_knn(x, x @ rotation(12), k=10, block=16) == pytest.approx(1.0)
 
 
 def test_the_neighbours_leave_out_the_rows_of_the_same_group():
     """Each series holds 3 near copies of one row. With no groups, the 2 other copies are the 2 nearest rows."""
-    groups = np.repeat(np.arange(200), 3)
-    z = gaussian(200, 8)[groups] + 1e-6 * gaussian(600, 8, seed=3)
+    groups = np.repeat(np.arange(60), 3)
+    z = gaussian(60, 8)[groups] + 1e-6 * gaussian(180, 8, seed=3)
     assert np.all(groups[LM.neighbours(z, 2)] == groups[:, None])
     near = LM.neighbours(z, 5, groups)
-    assert near.shape == (600, 5) and not np.any(groups[near] == groups[:, None])
-    np.testing.assert_array_equal(np.sort(LM.neighbours(z, 5, groups, block=64), axis=1), np.sort(near, axis=1))
+    assert near.shape == (180, 5) and not np.any(groups[near] == groups[:, None])
+    np.testing.assert_array_equal(np.sort(LM.neighbours(z, 5, groups, block=16), axis=1), np.sort(near, axis=1))
     with pytest.raises(ValueError):
         LM.neighbours(z[:6], 4, groups[:6])   # 3 candidates for each row
 
@@ -294,18 +301,20 @@ def test_the_mutual_knn_counts_a_set_of_exact_copies_once():
 def test_the_neighbours_match_a_search_by_brute_force():
     """300 rows: 260 random windows in 87 series, then 40 exact copies of some of them, each in a random series of 100.
     linked_groups joins the series of a window and the series of its copies. The brute force: the cosine of each row to
-    the first row of each window (row w for the window w), without the windows of its group."""
+    the first row of each window (row w for the window w), without the windows of its group, in the order of the
+    cosine, then of the window (np.lexsort). The windows 256 to 259 need an index of more than 8 bits."""
     rng = np.random.default_rng(5)
     window = np.concatenate([np.arange(260), rng.choice(260, 40)])
     series = np.concatenate([np.arange(260) // 3, rng.integers(0, 100, 40)])
     z = gaussian(260, 8, seed=6)[window]
     groups, k = LM.linked_groups(series, window), 6
     u = LM.unit_sphere(z)
-    expected = [[r for _, r in sorted((-(u[i] @ u[r]), r) for r in range(260) if groups[r] != groups[i])[:k]]
-                for i in range(300)]
+    cosine = u @ u[:260].T
+    candidate = groups[:260][None, :] != groups[:, None]
+    expected = [[r for r in np.lexsort((np.arange(260), -cosine[i])) if candidate[i, r]][:k] for i in range(300)]
     near = LM.neighbours(z, k, groups, window)
     np.testing.assert_array_equal(near, expected)
-    np.testing.assert_array_equal(LM.neighbours(z, k, groups, window, block=64), near)
+    np.testing.assert_array_equal(LM.neighbours(z, k, groups, window, block=32), near)
     assert LM.mutual_knn(z, z @ rotation(8), k, groups, window) == pytest.approx(1.0)
 
 
@@ -410,26 +419,41 @@ def test_the_ridge_alpha_comes_from_folds_by_series():
     assert LM.rotation_fit(source, target, groups, "sphere", seed=0)["ridge_alpha"] >= 10.0
 
 
+def ridge_predict(x, y, new, alpha):
+    """The predictions for the rows ``new`` of a ridge map with an offset, fit on the rows (x, y): the closed form
+    (Xc^T Xc + alpha I)^-1 Xc^T Yc of the centered rows, then the means as the offset."""
+    mx, my = x.mean(axis=0), y.mean(axis=0)
+    w = np.linalg.solve((x - mx).T @ (x - mx) + alpha * np.eye(x.shape[1]), (x - mx).T @ (y - my))
+    return (new - mx) @ w + my
+
+
+def centered_ridge_errors(source, target, groups, leaky=False):
+    """[len(RIDGE_ALPHAS)]: the mean over the folds of GroupKFold of the squared error of ridge_predict on the held-out
+    rows, with each row on the unit sphere after the mean of the fit rows of the fold. leaky: the mean of all the
+    rows."""
+    errors = []
+    for train, held in GroupKFold(LM.SEARCH_FOLDS).split(source, groups=groups):
+        mean_rows = np.arange(len(source)) if leaky else train
+        a = LM.unit_sphere(source - source[mean_rows].mean(axis=0))
+        b = LM.zero_pad(LM.unit_sphere(target - target[mean_rows].mean(axis=0)), a.shape[1])
+        errors.append([np.mean((ridge_predict(a[train], b[train], a[held], alpha) - b[held]) ** 2)
+                       for alpha in LM.RIDGE_ALPHAS])
+    return np.mean(errors, axis=0)
+
+
 def test_the_ridge_search_centers_each_fold_with_the_mean_of_its_fit_rows():
     """The centered normalization of a fold of the alpha search reads the mean of the fit rows of that fold. With the
     mean of all the rows, the held-out rows move the centroid: the errors are not the same. rotation_fit takes the alpha
-    of the smallest error on its fit rows."""
+    of the smallest error on its fit rows. The errors of the test come from the closed form of the ridge map."""
     rng = np.random.default_rng(0)
     groups = np.repeat(np.arange(30), 4)
     source = 3.0 * rng.normal(size=(30, 6))[groups] + rng.normal(size=(120, 6)) + 2.0   # an offset for each series
     target = source[:, :4] @ rng.normal(size=(4, 4)) + rng.normal(size=(120, 4))
-    expected, leaky = [], []
-    for train, held in GroupKFold(LM.SEARCH_FOLDS).split(source, groups=groups):
-        for mean_rows, errors in ((train, expected), (np.arange(120), leaky)):
-            a = LM.unit_sphere(source - source[mean_rows].mean(axis=0))
-            b = LM.zero_pad(LM.unit_sphere(target - target[mean_rows].mean(axis=0)), 6)
-            errors.append([np.mean((Ridge(alpha=alpha).fit(a[train], b[train]).predict(a[held]) - b[held]) ** 2)
-                           for alpha in LM.RIDGE_ALPHAS])
     found = LM.ridge_errors(source, target, groups, "centered")
-    np.testing.assert_allclose(found, np.mean(expected, axis=0), rtol=1e-10)
-    assert not np.allclose(found, np.mean(leaky, axis=0), rtol=1e-3)
+    np.testing.assert_allclose(found, centered_ridge_errors(source, target, groups), rtol=1e-10)
+    assert not np.allclose(found, centered_ridge_errors(source, target, groups, leaky=True), rtol=1e-3)
     fit, _ = LM.group_split(groups, 0.2, seed=0)
-    best = LM.RIDGE_ALPHAS[np.argmin(LM.ridge_errors(source[fit], target[fit], groups[fit], "centered"))]
+    best = LM.RIDGE_ALPHAS[np.argmin(centered_ridge_errors(source[fit], target[fit], groups[fit]))]
     assert LM.rotation_fit(source, target, groups, "centered", seed=0)["ridge_alpha"] == best
 
 
@@ -497,10 +521,10 @@ def test_the_accuracy_interval_holds_the_accuracy_of_all_the_series():
     labels = np.repeat(np.array(["a", "b"] * 50), 3)
     groups = np.repeat(np.arange(100), 3)
     pred = labels.copy()
-    np.testing.assert_array_equal(LM.accuracy_interval(labels, pred, groups, draws=50), (1.0, 1.0))
+    np.testing.assert_array_equal(LM.accuracy_interval(labels, pred, groups, draws=10), (1.0, 1.0))
     wrong = np.random.default_rng(0).random(100) < 0.3   # 30 % of the series get the wrong class
     pred[np.repeat(wrong, 3)] = np.where(labels[np.repeat(wrong, 3)] == "a", "b", "a")
-    low, high = LM.accuracy_interval(labels, pred, groups, draws=200)
+    low, high = LM.accuracy_interval(labels, pred, groups, draws=40)
     assert low < LM.balanced_accuracy_score(labels, pred) < high and high - low < 0.3
 
 
@@ -511,10 +535,10 @@ def test_the_accuracy_interval_draws_whole_series_and_reads_its_level():
     groups = np.repeat(np.arange(100), 4)
     wrong = np.repeat(np.random.default_rng(0).random(100) < 0.3, 4)
     pred = np.where(wrong, np.where(labels == "a", "b", "a"), labels)
-    low, high = LM.accuracy_interval(labels, pred, groups, draws=200, seed=0)
-    row_low, row_high = LM.accuracy_interval(labels, pred, np.arange(400), draws=200, seed=0)
+    low, high = LM.accuracy_interval(labels, pred, groups, draws=40, seed=0)
+    row_low, row_high = LM.accuracy_interval(labels, pred, np.arange(400), draws=40, seed=0)
     assert high - low > 1.5 * (row_high - row_low)
-    narrow_low, narrow_high = LM.accuracy_interval(labels, pred, groups, draws=200, seed=0, level=0.5)
+    narrow_low, narrow_high = LM.accuracy_interval(labels, pred, groups, draws=40, seed=0, level=0.5)
     assert low < narrow_low < narrow_high < high
 
 
@@ -528,9 +552,19 @@ def test_the_probe_split_holds_each_class_on_both_sides_of_each_fold_of_the_sear
         assert not set(groups[fit][train]) & set(groups[fit][held])
 
 
-def test_the_probes_find_separable_classes():
-    z, labels, groups = classes()
-    out = LM.probe_scores(z, labels, groups, seed=0, k=5)
+@pytest.fixture(scope="module")
+def separable():
+    """(labels, groups, out, again, named) of 3 classes far apart, in 18 series of 2 rows: each class has 3 series in
+    the fit half, one for each fold of the search. out and again: 2 calls of probe_scores with all the probes. named:
+    1 call with the names ("logistic", "lda"). 2 tests read these 3 calls. 10 draws for each interval."""
+    z, labels, groups = classes(n_groups=18, rows=2)
+    out, again = (LM.probe_scores(z, labels, groups, seed=0, k=5, draws=10) for _ in range(2))
+    return labels, groups, out, again, LM.probe_scores(z, labels, groups, seed=0, k=5, draws=10,
+                                                      names=("logistic", "lda"))
+
+
+def test_the_probes_find_separable_classes(separable):
+    labels, groups, out, again, _ = separable
     assert set(out["probes"]) == set(LM.PROBES)
     for name, probe in out["probes"].items():
         assert probe["accuracy"] > 0.95, name
@@ -541,7 +575,7 @@ def test_the_probes_find_separable_classes():
     assert out["probes"]["rbf_svm"]["fits"] == len(LM.RBF_C_GRID) * LM.SEARCH_FOLDS + 1
     assert out["chance"] == pytest.approx(1 / 3)
     assert out["classes"] == 3 and out["dropped"] == [] and out["windows"] == len(LM.half_split(labels, groups)[1])
-    assert LM.probe_scores(z, labels, groups, seed=0, k=5) == out
+    assert again == out
 
 
 def test_the_rbf_svm_searches_c_up_to_1000():
@@ -570,7 +604,7 @@ def test_the_probes_say_whether_c_is_at_an_edge_of_its_grid(monkeypatch):
     z, labels, groups = classes()
     grids = {"top": (0.5, 1.0), "inside": (0.5, 1.0, 2.0), "bottom": (1.0, 2.0)}
     monkeypatch.setattr(LM, "PROBES", {name: (lambda k: OnlyAtC1(), grid) for name, grid in grids.items()})
-    out = LM.probe_scores(z, labels, groups, seed=0)["probes"]
+    out = LM.probe_scores(z, labels, groups, seed=0, draws=2)["probes"]
     assert {name: (p["C"], p["C_at_edge"]) for name, p in out.items()} == {
         "top": (1.0, True), "inside": (1.0, False), "bottom": (1.0, True)}
 
@@ -580,7 +614,7 @@ def test_the_probes_count_the_convergence_warnings(monkeypatch):
     grid = (0.1, 1.0)
     monkeypatch.setattr(LM, "PROBES", {"linear_svm": (lambda k: LinearSVC(max_iter=1), grid)})
     z, labels, groups = classes()
-    probe = LM.probe_scores(z, labels, groups, seed=0)["probes"]["linear_svm"]
+    probe = LM.probe_scores(z, labels, groups, seed=0, draws=2)["probes"]["linear_svm"]
     assert probe["fits"] == len(grid) * LM.SEARCH_FOLDS + 1
     assert probe["convergence_warnings"] == probe["fits"]
 
@@ -598,38 +632,40 @@ def test_the_probes_let_the_other_warnings_go_out(monkeypatch):
     monkeypatch.setattr(LM, "PROBES", {"warns": (lambda k: WarnsAtFit(), (1.0,))})
     z, labels, groups = classes()
     with pytest.warns(UserWarning, match="a warning of the fit"):
-        probe = LM.probe_scores(z, labels, groups, seed=0)["probes"]["warns"]
+        probe = LM.probe_scores(z, labels, groups, seed=0, draws=2)["probes"]["warns"]
     assert probe["convergence_warnings"] == 0
 
 
 def test_the_probes_read_standardized_columns():
     """2 columns give the class, at a scale of 0.001, and 2 columns of noise have a scale of 1000. The probes that
-    read the standardized columns find the classes."""
+    read the standardized columns find the classes. The kNN reads the latent as it is, thus the test does not fit
+    it."""
     z, labels, groups = classes(d=2, separation=6.0)
     scaled = np.hstack([0.001 * z, 1000.0 * np.random.default_rng(1).normal(size=(len(z), 2))])
-    out = LM.probe_scores(scaled, labels, groups, seed=0, k=5)["probes"]
-    for name in ("lda", "logistic", "linear_svm", "rbf_svm"):
+    names = ("lda", "logistic", "linear_svm", "rbf_svm")
+    out = LM.probe_scores(scaled, labels, groups, seed=0, k=5, draws=2, names=names)["probes"]
+    for name in names:
         assert out[name]["accuracy"] > 0.9, name
 
 
-def test_the_probes_fit_only_the_classifiers_that_names_gives():
-    z, labels, groups = classes()
-    out = LM.probe_scores(z, labels, groups, seed=0, k=5, names=("logistic", "lda"))
-    assert list(out["probes"]) == ["logistic", "lda"]
-    assert out["probes"]["lda"] == LM.probe_scores(z, labels, groups, seed=0, k=5)["probes"]["lda"]
+def test_the_probes_fit_only_the_classifiers_that_names_gives(separable):
+    _, _, out, _, named = separable
+    assert list(named["probes"]) == ["logistic", "lda"]
+    assert named["probes"]["lda"] == out["probes"]["lda"]
 
 
 def test_the_knn_probe_takes_at_most_the_rows_of_the_fit_half():
     """12 series of one row, 2 classes: the fit half holds 6 rows, fewer than the k = 10 neighbours."""
     labels = np.array(["a", "b"] * 6)
     z = np.random.default_rng(0).normal(size=(12, 2)) + 5.0 * (labels == "b")[:, None]
-    out = LM.probe_scores(z, labels, np.arange(12), seed=0, k=10)
+    out = LM.probe_scores(z, labels, np.arange(12), seed=0, k=10, draws=2)
     assert set(out["probes"]) == set(LM.PROBES) and out["windows"] == 6
 
 
 def test_the_probes_stay_near_chance_on_random_labels():
-    z, labels, groups = classes(n_groups=150, separation=0.0)
-    out = LM.probe_scores(z, labels, groups, seed=0, k=5)
+    """90 series of 4 rows: the 180 test rows give each probe an accuracy within 0.04 of 1/3."""
+    z, labels, groups = classes(n_groups=90, separation=0.0)
+    out = LM.probe_scores(z, labels, groups, seed=0, k=5, draws=2)
     for name, probe in out["probes"].items():
         assert abs(probe["accuracy"] - 1 / 3) < 0.12, name
 
@@ -665,22 +701,30 @@ def test_the_lda_view_drops_the_classes_that_a_half_misses(seed):
         LM.lda_view(z[keep], labels[keep], groups[keep], seed=seed)
 
 
+# The rows of the 2 tests below: 24 series of 1 row. The classes a, b and c keep 7 or 8 series, thus 3 or more in the
+# fit half (SEARCH_FOLDS): with 18 series, a class leaves too. Each probe of LM.PROBES takes less than 0.2 s of CPU.
+FEW_SERIES = dict(n_groups=24, rows=1)
+
+
 def test_the_probes_drop_a_class_of_one_series():
-    """A split by series puts the series of a class of one series on one half only."""
-    z, labels, groups = classes()
+    """A split by series puts the series of a class of one series on one half only. Each probe fits the classes that
+    stay, as before #534."""
+    z, labels, groups = classes(**FEW_SERIES)
     labels = labels.astype(object)
-    labels[:4], groups[:4] = "alone", -1
-    out = LM.probe_scores(z, labels, groups, seed=0, k=5)
-    assert out["dropped"] == ["alone"] and out["classes"] == 3
+    labels[0], groups[0] = "alone", -1
+    out = LM.probe_scores(z, labels, groups, seed=0, k=5, draws=2)
+    assert out["dropped"] == ["alone"] and out["classes"] == 3 and list(out["probes"]) == list(LM.PROBES)
 
 
 def test_the_probes_drop_a_class_that_a_fold_of_the_search_misses():
-    """A class of 3 series has at most 2 series in the fit half: one of the 3 folds of the search misses it."""
-    z, labels, groups = classes()
+    """A class of 3 series has at most 2 series in the fit half: one of the 3 folds of the search misses it. Each
+    probe fits the classes that stay, as before #534: the logistic regression and the 2 SVMs search C on the folds of
+    these classes."""
+    z, labels, groups = classes(**FEW_SERIES)
     labels = labels.astype(object)
-    labels[:12], groups[:12] = "few", np.repeat([-1, -2, -3], 4)
-    out = LM.probe_scores(z, labels, groups, seed=0, k=5)
-    assert out["dropped"] == ["few"] and out["classes"] == 3
+    labels[:3], groups[:3] = "few", [-1, -2, -3]
+    out = LM.probe_scores(z, labels, groups, seed=0, k=5, draws=2)
+    assert out["dropped"] == ["few"] and out["classes"] == 3 and list(out["probes"]) == list(LM.PROBES)
 
 
 def test_the_probes_need_2_classes_that_stay():
@@ -704,11 +748,13 @@ def datasets(n=60, series=6, rows=2, d=8, seed=0):
 
 def test_the_probes_on_held_out_datasets_do_not_read_the_dataset():
     """By series, the kNN and the RBF SVM find the domain of the dataset of each held-out series. By dataset, the
-    held-out datasets are new: the probes stay near chance (1/3). The C search holds out series of the fit datasets."""
-    z, domain, dataset, series = datasets()
-    by_series = LM.probe_scores(z, domain, series, seed=0, k=5)["probes"]
-    by_dataset = LM.probe_scores(z, domain, dataset, seed=0, k=5, search_groups=series)["probes"]
-    for name in ("knn", "rbf_svm"):
+    held-out datasets are new: the probes stay near chance (1/3). The C search holds out series of the fit datasets.
+    30 datasets: by series the accuracy is 0.87 or more, by dataset 0.46 or less."""
+    z, domain, dataset, series = datasets(n=30)
+    names = ("knn", "rbf_svm")
+    by_series = LM.probe_scores(z, domain, series, seed=0, k=5, draws=2, names=names)["probes"]
+    by_dataset = LM.probe_scores(z, domain, dataset, seed=0, k=5, draws=2, search_groups=series, names=names)["probes"]
+    for name in names:
         assert by_series[name]["accuracy"] > 0.8 and by_dataset[name]["accuracy"] < 0.6, name
     fit, test, splits, _ = LM.probe_split(domain, dataset, series, seed=0)
     assert not set(dataset[fit]) & set(dataset[test])
@@ -716,22 +762,32 @@ def test_the_probes_on_held_out_datasets_do_not_read_the_dataset():
 
 
 def test_the_probes_take_the_halves_of_the_split_function():
-    """probe_split and probe_scores read the halves of ``split``, here random_half_split on held-out datasets."""
-    z, domain, dataset, series = datasets()
+    """probe_split and probe_scores read the halves of ``split``, here random_half_split on held-out datasets. 12
+    datasets: each seed gives other test halves. The logistic regression searches C on the folds of probe_split, by the
+    series of the fit half (search_groups): its C and its accuracy are those of probe on these folds."""
+    z, domain, dataset, series = datasets(n=12)
     for seed in range(3):
         fit, test = LM.random_half_split(domain, dataset, seed)
         split_fit, split_test, splits, dropped = LM.probe_split(domain, dataset, series, seed, LM.random_half_split)
         assert dropped == [] and len(splits) == LM.SEARCH_FOLDS
         np.testing.assert_array_equal(split_fit, fit), np.testing.assert_array_equal(split_test, test)
-    out = LM.probe_scores(z, domain, dataset, seed=1, k=5, search_groups=series, split=LM.random_half_split)
+    out = LM.probe_scores(z, domain, dataset, seed=1, k=5, draws=2, search_groups=series, split=LM.random_half_split,
+                          names=("lda", "logistic"))
     assert out["windows"] == len(LM.random_half_split(domain, dataset, 1)[1]) and out["classes"] == 3
+    fit, test, splits, _ = LM.probe_split(domain, dataset, series, 1, LM.random_half_split)
+    make, grid = LM.PROBES["logistic"]
+    model, c, _ = LM.probe(make(5), grid, z[fit], domain[fit], splits)
+    logistic = out["probes"]["logistic"]
+    assert logistic["C"] == c and logistic["fits"] == len(grid) * LM.SEARCH_FOLDS + 1
+    assert logistic["accuracy"] == balanced_accuracy_score(domain[test], model.predict(z[test]))
 
 
 def test_the_c_search_folds_by_the_search_groups():
     """12 datasets, 4 for each domain: the fit half holds 2 datasets of each domain, fewer than the 3 folds of the
-    search. The search groups, the series, give each domain 12 series in the fit half."""
+    search. The search groups, the series, give each domain 12 series in the fit half: the linear SVM searches C on
+    them."""
     z, domain, dataset, series = datasets(n=12)
-    out = LM.probe_scores(z, domain, dataset, seed=0, k=5, search_groups=series)
+    out = LM.probe_scores(z, domain, dataset, seed=0, k=5, draws=2, search_groups=series, names=("linear_svm",))
     assert out["classes"] == 3 and out["dropped"] == []
     with pytest.raises(LM.TooFewClasses):
         LM.probe_scores(z, domain, dataset, seed=0, k=5)

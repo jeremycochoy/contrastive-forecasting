@@ -3,7 +3,15 @@ included, with a new AdamW, the rates from step 0, a new stream and new row coun
 run, but the --window and the --forecast-block can change: the run then has those of its command. The run scripts start
 the trainer again with the same flags and --resume: the run then continues from its save. The 2 stages are small and run
 on the CPU. The first stage has synthetic rows only. The second stage adds rows of the corpus of the tests with
---covariates, as the target run of README.md."""
+--covariates, as the target run of README.md.
+
+The checks compare the weights, the latents, the rates and the records of the runs. Thus the runs have the smallest
+model that the flags take: width 16 (a command of the tests has --heads 4, and RoPE needs heads of 4 values or more),
+1 head, 1 + 1 layers, and rows of 64 values (4 patches) with forecast blocks of 1 to 2 patches. A run of another window
+has rows of 128 values (8 patches, --forecast-block 4): as before #534, its window is larger than the window of its
+save. The first stage has 1 step on 2 composite rows. The second stage has 4 steps: a stop and its restart in the
+warmup of 2 steps, then the 2 steps of the decay. As before #534, a step of the decay has a rate that is not 0. All
+the tests run in one worker, thus the module fixture ``first`` trains one time."""
 import csv
 import re
 import shlex
@@ -22,18 +30,18 @@ import train  # noqa: E402
 from test_covariates import corpus  # noqa: E402, F401 (a fixture: 2 target variates and 1 past covariate)
 
 DATA = Path(__file__).resolve().parent / "data"
-SMALL = ("--arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule constant --window 256 "
-         "--width 32 --heads 2 --encoder-layers 1 --forecaster-layers 1 --batch-size 8 --device cpu").split()
-# 3 steps on 2 forked ARMA rows, 3 composite rows and 3 crossfade rows. With this rate and this momentum, the student,
-# the teacher and the init have different weights.
-FIRST = SMALL + ("--arma-ratio 0.25 --composite-ratio 0.375 --crossfade-ratio 0.375 --steps 3 --warmup 1 --lr 1e-2 "
+SMALL = ("--arch timestral --query-tokens --rep-weight 1 --rep-positive constant --ema-schedule constant --window 64 "
+         "--forecast-block 2 --width 16 --heads 1 --encoder-layers 1 --forecaster-layers 1 --device cpu").split()
+# 1 step on 2 composite rows. With this rate and this momentum, the student, the teacher and the init have different
+# weights.
+FIRST = SMALL + ("--batch-size 2 --arma-ratio 0 --composite-ratio 1 --crossfade-ratio 0 --steps 1 --warmup 1 --lr 1e-2 "
                  "--ema-tau 0.9 --run-name first").split()
-# 6 steps on 4 rows of the corpus, 2 forked ARMA rows, 1 composite row and 1 crossfade row, and their rates.
-SECOND = SMALL + ("--covariates --arma-ratio 0.25 --composite-ratio 0.125 --crossfade-ratio 0.125 --seed 1 --steps 6 "
-                  f"--warmup 4 --schedule linear --run-name second --data-root {DATA / 'corpus'} "
+# 4 steps on 4 rows of the corpus, 2 forked ARMA rows, 1 composite row and 1 crossfade row, and their rates.
+SECOND = SMALL + ("--batch-size 8 --covariates --arma-ratio 0.25 --composite-ratio 0.125 --crossfade-ratio 0.125 "
+                  f"--seed 1 --steps 4 --warmup 2 --schedule linear --run-name second --data-root {DATA / 'corpus'} "
                   f"--data-index {DATA / 'index.json.gz'}").split()
 REAL, SYNTHETIC = 4, 3       # the rows that a step of SECOND adds to the row counts
-RATES = [2.5e-4, 5e-4, 7.5e-4, 1e-3, 5e-4, 0.0]
+RATES = [5e-4, 1e-3, 5e-4, 0.0]
 # With 4 + 4 layers, the last layer of the encoder, of its teacher and of the forecaster has the variate attention.
 DEEP = "--encoder-layers 4 --forecaster-layers 4".split()
 
@@ -141,15 +149,15 @@ def test_the_run_starts_at_step_0_with_a_new_adamw_new_rates_and_a_new_stream(fi
     assert adamw[0][1] == 0 and [lr for lr, _ in adamw] == pytest.approx(RATES)
     log = csv.DictReader((tmp_path / "second_losses.csv").read_text().splitlines())
     assert [[int(r[k]) for k in ("step", "hf_rows_consumed", "synth_rows_consumed")] for r in log] == [
-        [step, REAL * step, SYNTHETIC * step] for step in range(1, 7)]
+        [step, REAL * step, SYNTHETIC * step] for step in range(1, 5)]
     state = load(tmp_path / "second_final_optimizer.pth")
-    assert {int(s["step"]) for s in state["optimizer_state_dict"]["state"].values()} == {state["step"]} == {6}
+    assert {int(s["step"]) for s in state["optimizer_state_dict"]["state"].values()} == {state["step"]} == {4}
 
 
 # ----------------------------------------------------------------------------- the stop and the resume
 
 def test_a_restart_gives_the_rates_and_the_weights_of_a_run_with_no_stop(first, adamw, tmp_path, monkeypatch):
-    """The stop is after the save of step 2, in the warmup. The first restart is that of the run scripts: the same flags
+    """The stop is after the save of step 1, in the warmup. The first restart is that of the run scripts: the same flags
     and --resume <save>. The second restart has no --init-from. The file of --init-from does not exist at a restart:
     the run reads the weights of its save only. Each save of the run records this file, also after a restart.
 
@@ -166,7 +174,7 @@ def test_a_restart_gives_the_rates_and_the_weights_of_a_run_with_no_stop(first, 
         save(*args)
         raise Stop
     monkeypatch.setattr(data, "batches", rows_of_the_position)
-    flags, parts = SECOND + ["--init-from", init, "--save-at", "2"], tmp_path / "parts"
+    flags, parts = SECOND + ["--init-from", init, "--save-at", "1"], tmp_path / "parts"
     train.main(flags + ["--save-dir", str(tmp_path / "whole")])
     whole = adamw[:]
     assert [lr for lr, _ in whole] == pytest.approx(RATES)
@@ -174,10 +182,10 @@ def test_a_restart_gives_the_rates_and_the_weights_of_a_run_with_no_stop(first, 
     with monkeypatch.context() as patch, pytest.raises(Stop):
         patch.setattr(train, "save", save_and_stop)
         train.main(flags + ["--save-dir", str(parts)])
-    assert len(adamw) == 2
+    assert len(adamw) == 1
     Path(init).unlink()
     for restart, name in ((flags, "second_r2"), (SECOND, "second_r3")):
-        del adamw[2:]
+        del adamw[1:]
         train.main(restart + ["--save-dir", str(parts), "--resume", str(parts / "second_0k.pth")])
         assert adamw == whole
         ends = [tmp_path / "whole" / "second_final", parts / f"{name}_final"]
@@ -193,30 +201,30 @@ def test_a_restart_gives_the_rates_and_the_weights_of_a_run_with_no_stop(first, 
 
 # ----------------------------------------------------------------------------- another window
 
-def test_a_save_of_another_window_starts_a_run_at_the_window_of_the_command(tmp_path, monkeypatch):
-    """A save of window 1,024 (64 patches, forecast blocks of 8) starts a run of window 4,096 on synthetic rows. The
-    first step has all the weights of the save, the teacher included. The model of the run, its saves and the save of
-    its restart have the window and the forecast block of the command: 256 and 32 patches."""
-    train.main(FIRST + ["--window", "1024", "--save-dir", str(tmp_path)])
-    first, starts, objective = tmp_path / "first_final.pth", [], train.latent_objective
+def test_a_save_of_another_window_starts_a_run_at_the_window_of_the_command(first, tmp_path, monkeypatch):
+    """A save of window 64 (4 patches, forecast blocks of 2: the first stage) starts a run of window 128 with forecast
+    blocks of 4 on synthetic rows: a larger window, as the window 4,096 of a save of 1,024 values before #534. The first
+    step has all the weights of the save, the teacher included. The model of the run, its saves and the save of its
+    restart have the window and the forecast block of the command: 8 patches and 4 patches."""
+    starts, objective = [], train.latent_objective
 
     def first_weights(model, *args):
         if not starts:
             starts.append({k: v.clone() for k, v in model.state_dict().items()})
         return objective(model, *args)
     monkeypatch.setattr(train, "latent_objective", first_weights)
-    flags = FIRST + ["--window", "4096", "--steps", "2", "--save-at", "1", "--run-name", "second",
-                     "--init-from", str(first), "--save-dir", str(tmp_path)]
+    flags = FIRST + ["--window", "128", "--forecast-block", "4", "--steps", "2", "--save-at", "1",
+                     "--run-name", "second", "--init-from", str(first), "--save-dir", str(tmp_path)]
     train.main(flags)
     train.main(flags + ["--resume", str(tmp_path / "second_0k.pth")])     # the restart of the run scripts
     saved, (start,) = load(first), starts
     assert start.keys() == saved.keys() and any(k.startswith("teacher_") for k in saved)
     assert all(torch.equal(start[k], saved[k]) for k in saved if k != "arch_config")
     window = lambda state: (M.config_of(state)["window"], M.config_of(state)["block_size"])
-    assert window(saved) == (64, 8)
+    assert window(saved) == (4, 2)
     for state in (start, *(load(tmp_path / f"second_{end}.pth") for end in ("0k", "final", "r2_final"))):
-        assert window(state) == (256, 32)
-    assert M.load_backbone(tmp_path / "second_r2_final.pth").window == 256
+        assert window(state) == (8, 4)
+    assert M.load_backbone(tmp_path / "second_r2_final.pth").window == 8
     assert load(tmp_path / "second_r2_final_optimizer.pth")["init_from"] == str(first)
 
 
@@ -252,12 +260,12 @@ def test_a_resume_of_a_save_with_another_init_from_stops(record, save_has, first
 
 
 @pytest.mark.parametrize("flags, save_has, command_has", [
-    ("--width 64", "--width 32", "--width 64"),
-    ("--width 64 --window 512", "--width 32", "--width 64"),     # another window is no error
+    ("--width 64", "--width 16", "--width 64"),
+    ("--width 64 --window 512", "--width 16", "--width 64"),     # another window is no error
     ("--encoder-layers 2 --conv-kernel 0", "--encoder-layers 1 --conv-kernel 3", "--encoder-layers 2 --conv-kernel 0"),
     ("--time-scale-embedding learned", "--time-scale-embedding zero", "--time-scale-embedding learned"),
     # The next flags change no shape of a weight.
-    ("--heads 4", "--heads 2", "--heads 4"),
+    ("--heads 4", "--heads 1", "--heads 4"),
     ("--dropkey 0.7", "--dropkey 0.0", "--dropkey 0.7"),
     ("--mup true", "--mup false", "--mup true")])
 def test_a_save_of_other_model_flags_stops(flags, save_has, command_has, first, tmp_path, monkeypatch):
@@ -299,7 +307,7 @@ def test_a_run_from_a_save_of_mup_has_the_mup_arguments_of_its_command(record, f
 def test_a_save_of_our_backbone_stops_the_timestral_backbone(tmp_path, monkeypatch):
     save, folder = tmp_path / "ours.pth", tmp_path / "run"
     folder.mkdir()
-    torch.save(M.build_backbone(width=32, heads=2, encoder_layers=1, forecaster_layers=1).state_dict(), save)
+    torch.save(M.build_backbone(width=8, heads=1, encoder_layers=1, forecaster_layers=1).state_dict(), save)
     error = error_of_init(save, "", folder, monkeypatch)
     assert "the save has --arch ours " in error and "the command has --arch timestral " in error
 

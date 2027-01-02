@@ -6,7 +6,8 @@ sqrt(width) / 1e-12. --latent-sphere false turns the sphere off (tests/test_defa
 numbers of the code before the sphere was the default (tests/test_numbers.py).
 
 A model of sphere_model has random RMSNorm scales and a random query vector. Thus no latent has the norm sqrt(width)
-before the sphere, and a test sees a sphere that is missing or one too many."""
+before the sphere, and a test sees a sphere that is missing or one too many. The tests of one model read one step
+(the fixture recorded): its hooks change no output."""
 import math
 import sys
 from pathlib import Path
@@ -20,14 +21,17 @@ import loss as L  # noqa: E402
 import model as M  # noqa: E402
 import train  # noqa: E402
 
-# 2 + 2 layers: in training, the first layer of the forecaster runs under a gradient checkpoint.
-FLAGS = ["--arch", "timestral", "--width", "32", "--heads", "2", "--encoder-layers", "2", "--forecaster-layers", "2",
-         "--device", "cpu"]
+# The smallest model that runs the same code (#534): width 8, 1 head, a window of 8 patches (each of the 4 horizons of
+# our forecaster has a target). 2 + 2 layers: in training, the first layer of the forecaster runs under a gradient
+# checkpoint.
+WINDOW = 128
+FLAGS = ["--arch", "timestral", "--width", "8", "--heads", "1", "--encoder-layers", "2", "--forecaster-layers", "2",
+         "--window", str(WINDOW), "--device", "cpu"]
 
 
 def sphere_model(*flags):
     """(model, args): a backbone of train.py with the default sphere, in training mode. The RMSNorm at the end of each
-    stack has a random scale, and the query vector has a norm near 0.6 (the radius is 5.7)."""
+    stack has a random scale, and the query vector has a norm near 0.3 (the radius is 2.8)."""
     args = train.parse_args(FLAGS + list(flags))
     torch.manual_seed(0)
     model, _ = train.build(args, torch.device("cpu"))
@@ -41,10 +45,10 @@ def sphere_model(*flags):
 
 def step(model, args):
     """The loss of one training step (train.latent_objective) on 3 random walks. The first one has NaN on its left:
-    values that are not observed."""
+    values that are not observed (2 patches and a half)."""
     g = torch.Generator().manual_seed(0)
-    x = 10.0 + torch.cumsum(torch.randn(3, 1024, 1, generator=g), dim=1)
-    x[0, :300] = math.nan
+    x = 10.0 + torch.cumsum(torch.randn(3, WINDOW, 1, generator=g), dim=1)
+    x[0, :40] = math.nan
     ids = torch.zeros(3, dtype=torch.long)
     return train.latent_objective(model, x, ids, ids, None, None, args)[0]
 
@@ -71,6 +75,37 @@ def record_forecaster(model, monkeypatch):
     return read, given
 
 
+def record_step(*flags):
+    """The record of one step of sphere_model(*flags): (model, args, seen, read, given, sigreg_read). seen: the first
+    output of the patch embedding ("student e", "teacher e") and the first input of the first encoder layer
+    ("student x", "teacher x") of the student and of the teacher, and the first output of the RMSNorm of the encoder
+    ("h"). read and given: record_forecaster. sigreg_read: the latents of each call of loss.sigreg."""
+    model, args = sphere_model(*flags)
+    seen, sigreg_read, sigreg = {}, [], L.sigreg
+    for name, embedding, layers in (("student", model.transformer.input_to_latent, model.transformer.encoder_layers),
+                                    ("teacher", model.teacher_input_to_latent, model.teacher_encoder_layers)):
+        embedding.register_forward_hook(first_output(seen, f"{name} e"))
+        layers[0].register_forward_pre_hook(first_input(seen, f"{name} x"))
+    model.transformer.encoder_norm.register_forward_hook(first_output(seen, "h"))
+    with pytest.MonkeyPatch.context() as mp:
+        read, given = record_forecaster(model, mp)
+        mp.setattr(L, "sigreg", lambda z, pad, **kw: sigreg_read.append(z) or sigreg(z, pad, **kw))
+        step(model, args)
+    return model, args, seen, read, given, sigreg_read
+
+
+@pytest.fixture(scope="module")
+def recorded():
+    """recorded(*flags): record_step(*flags), one step for each set of flags in a module."""
+    records = {}
+
+    def get(*flags):
+        if flags not in records:
+            records[flags] = record_step(*flags)
+        return records[flags]
+    return get
+
+
 def norms(tokens):
     return tokens.detach().double().norm(dim=-1)
 
@@ -79,15 +114,9 @@ def assert_on_sphere(tokens, width):
     torch.testing.assert_close(norms(tokens), torch.full_like(norms(tokens), math.sqrt(width)), rtol=1e-5, atol=0)
 
 
-def test_the_encoder_reads_the_patch_embedding_as_it_is():
+def test_the_encoder_reads_the_patch_embedding_as_it_is(recorded):
     # The student and the teacher: the input of the first encoder layer is the patch embedding e, with no change.
-    model, args = sphere_model("--query-tokens")
-    seen = {}
-    for name, embedding, layers in (("student", model.transformer.input_to_latent, model.transformer.encoder_layers),
-                                    ("teacher", model.teacher_input_to_latent, model.teacher_encoder_layers)):
-        embedding.register_forward_hook(first_output(seen, f"{name} e"))
-        layers[0].register_forward_pre_hook(first_input(seen, f"{name} x"))
-    step(model, args)
+    _, _, seen, _, _, _ = recorded("--query-tokens")
     for name in ("student", "teacher"):
         e = seen[f"{name} e"]
         B, T, C, H = e.shape
@@ -96,13 +125,11 @@ def test_the_encoder_reads_the_patch_embedding_as_it_is():
 
 
 @pytest.mark.parametrize("flags", [[], ["--query-tokens"]], ids=["rolled forecaster", "query tokens"])
-def test_the_forecaster_reads_h_and_gives_f_on_the_sphere(flags, monkeypatch):
+def test_the_forecaster_reads_h_and_gives_f_on_the_sphere(flags, recorded):
     # Our forecaster: f and its 3 rolled copies, one pass each. A rolled copy goes back in as a latent. The query
     # tokens: one pass of the context h, then one query token for each patch. Each context token of the first layer
     # has the norm sqrt(width), and so has each f.
-    model, args = sphere_model(*flags)
-    read, given = record_forecaster(model, monkeypatch)
-    step(model, args)
+    model, args, _, read, given, _ = recorded(*flags)
     assert len(read) == len(given) == (1 if model.query_tokens else args.horizons)
     for tokens in read:
         assert_on_sphere(tokens[:, :tokens.shape[1] // 2] if model.query_tokens else tokens, model.width)
@@ -110,10 +137,8 @@ def test_the_forecaster_reads_h_and_gives_f_on_the_sphere(flags, monkeypatch):
         assert_on_sphere(f, model.width)
 
 
-def test_the_query_tokens_reach_the_first_forecaster_layer_unchanged(monkeypatch):
-    model, args = sphere_model("--query-tokens")
-    read, _ = record_forecaster(model, monkeypatch)
-    step(model, args)
+def test_the_query_tokens_reach_the_first_forecaster_layer_unchanged(recorded):
+    model, _, _, read, _, _ = recorded("--query-tokens")
     (tokens,) = read
     T, query = tokens.shape[1] // 2, model.transformer.forecast_query.detach()
     assert torch.equal(tokens[:, T:], query.expand(len(tokens), T, -1))
@@ -144,16 +169,11 @@ def test_one_step_from_init_gives_finite_gradients_and_finite_adamw_states_of_th
     assert {"exp_avg", "exp_avg_sq"} <= set(state) and all(bool(v.isfinite().all()) for v in state.values())
 
 
-def test_sigreg_reads_e_and_h_before_the_sphere(monkeypatch):
-    model, args = sphere_model("--query-tokens")
-    seen, read, sigreg = {}, [], L.sigreg
-    model.transformer.input_to_latent.register_forward_hook(first_output(seen, "e"))
-    model.transformer.encoder_norm.register_forward_hook(first_output(seen, "h"))
-    monkeypatch.setattr(L, "sigreg", lambda z, pad, **kw: read.append(z) or sigreg(z, pad, **kw))
-    step(model, args)
+def test_sigreg_reads_e_and_h_before_the_sphere(recorded):
+    _, _, seen, _, _, read = recorded("--query-tokens")
     e, h = read
     B, T, C, H = e.shape
-    assert torch.equal(e, seen["e"]) and torch.equal(h, seen["h"].reshape(B, C, T, H).permute(0, 2, 1, 3))
+    assert torch.equal(e, seen["student e"]) and torch.equal(h, seen["h"].reshape(B, C, T, H).permute(0, 2, 1, 3))
     assert not torch.allclose(norms(h), torch.full_like(norms(h), math.sqrt(H)))   # h is not on the sphere
 
 

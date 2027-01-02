@@ -9,16 +9,18 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+import data  # noqa: E402
 import model as M  # noqa: E402
 import train  # noqa: E402
 
 DATA = Path(__file__).resolve().parent / "data"
 CORPUS = ["--data-root", str(DATA / "corpus"), "--data-index", str(DATA / "index.json.gz")]
-# The loss of the runs of #513 on a small model. The 3 steps are the first step, the middle step and the last step.
-TINY = ["--arch", "timestral", "--query-tokens", "--loss", "contrastive", "--width", "32", "--heads", "2",
-        "--encoder-layers", "1", "--forecaster-layers", "1", "--window", "256", "--steps", "3", "--batch-size", "4",
-        "--composite-ratio", "0.25", "--crossfade-ratio", "0.25", "--seed", "2", "--warmup", "1", "--device", "cpu",
-        "--log-every", "1", "--save-every", "1000", "--save-at", "", "--run-name", "t"] + CORPUS
+# The loss of the runs of #513 on the smallest model that runs the same code (#534): width 8, 1 head, 1 layer in each
+# stack, 4 patches with forecast blocks of 1 to 2 patches. 3 steps: a teacher that stops after 2 updates fails.
+TINY = ["--arch", "timestral", "--query-tokens", "--loss", "contrastive", "--width", "8", "--heads", "1",
+        "--encoder-layers", "1", "--forecaster-layers", "1", "--window", "64", "--forecast-block", "2", "--steps", "3",
+        "--batch-size", "4", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25", "--seed", "2", "--warmup", "1",
+        "--device", "cpu", "--log-every", "1", "--save-every", "1000", "--save-at", "", "--run-name", "t"] + CORPUS
 # The momentum of the old code (f4e58134) with the defaults --steps 166000 and --ema-tau 0.99995, at the first step,
 # at step 75,000, at the middle step and at the last step.
 OLD_RAMP = {1: 0.9999500003012048, 75000: 0.9999725903614458, 83000: 0.9999750000000001, 166000: 1.0}
@@ -49,6 +51,13 @@ def test_the_value_loss_refuses_the_schedule(capsys):
     assert "--loss values reads no --ema-schedule" in capsys.readouterr().err
 
 
+@pytest.fixture
+def small_shuffle_buffer(monkeypatch):
+    """A shuffle buffer of 64 windows (4,096 before #534): the stream reads less of the corpus before its first batch.
+    The checks read no value of a row."""
+    monkeypatch.setattr(data, "SHUFFLE_WINDOWS", 64)
+
+
 def weights(model):
     """Copies of the teacher weights and of the student weights, in the order of update_teacher."""
     parts = model.student_parts()
@@ -56,13 +65,13 @@ def weights(model):
             [p.detach().clone() for part in parts.values() for p in part.parameters()])
 
 
-# The ramp of --ema-tau 0.9 over 3 steps is the column ema_tau of tests/data/numbers.json.
+# The ramp of --ema-tau 0.9 over 3 steps: 0.9 + 0.1 * step / 3.
 @pytest.mark.parametrize("flags, taus", [
     (["--ema-tau", "0.9"], [0.9333333333333333, 0.9666666666666667, 1.0]),
     (["--ema-tau", "0.9", "--ema-schedule", "constant"], [0.9, 0.9, 0.9]),
     (["--ema-tau", "0"], [0.0, 0.0, 0.0]),
     (["--ema-tau", "0", "--ema-schedule", "constant"], [0.0, 0.0, 0.0])])
-def test_the_teacher_update_uses_the_momentum_of_the_step(flags, taus, tmp_path, monkeypatch):
+def test_the_teacher_update_uses_the_momentum_of_the_step(flags, taus, small_shuffle_buffer, tmp_path, monkeypatch):
     # At each step: teacher <- tau * teacher + (1 - tau) * student, with the tau of the column ema_tau. At tau 0, the
     # teacher copies the student.
     updates, update = [], M.Backbone.update_teacher

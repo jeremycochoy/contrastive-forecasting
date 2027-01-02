@@ -3,7 +3,13 @@ the rate decreases on a straight line from --lr at the end of the warmup to 0 at
 --schedule, --steps, --lr and --warmup, and a --resume that changes a linear decay stops. The trainings run on the CPU:
 a small model on synthetic rows only, thus no test reads the Hub. The last tests check --schedule of train_head.py: a
 head with no flag keeps the rate of each step of before, a head run reads the corpus of the tests, and a head --resume
-that changes --schedule or --steps stops."""
+that changes --schedule or --steps stops.
+
+The checks read the rates and the records of the saves, and no value of the model. Thus the runs have the smallest model
+that the flags take (width 8, 1 head, 1 + 1 layers), rows of 32 values (2 patches), and all the tests run in one
+worker. The runs of save_of stop after their save of step 3."""
+import contextlib
+import io
 import math
 import shutil
 import sys
@@ -14,6 +20,7 @@ import torch
 from torch.optim.optimizer import register_optimizer_step_pre_hook
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import data  # noqa: E402
 import train  # noqa: E402
 import train_head  # noqa: E402
 
@@ -26,14 +33,24 @@ OLD_RATES = {
     "constant": {1: 1e-07, 5000: 0.0005, 10000: 0.001, 10001: 0.001, 88000: 0.001, 166000: 0.001},
     "cosine": {1: 1e-07, 5000: 0.0005, 10000: 0.001, 10001: 0.000999999999898611, 49000: 0.0008535533905932737,
                88000: 0.0005, 166000: 0.0}}
-# 6 steps with a warmup of 2 steps. A step has 2 forked ARMA rows, 3 composite rows and 3 crossfade rows of 256 values.
-SMALL = ("--arch timestral --query-tokens --window 256 --width 32 --heads 2 --encoder-layers 1 --forecaster-layers 1 "
-         "--batch-size 8 --arma-ratio 0.25 --composite-ratio 0.375 --crossfade-ratio 0.375 --steps 6 --warmup 2 "
+# 6 steps with a warmup of 2 steps. A step has 2 forked ARMA rows, 1 composite row and 1 crossfade row of 32 values.
+SMALL = ("--arch timestral --query-tokens --window 32 --width 8 --heads 1 --encoder-layers 1 --forecaster-layers 1 "
+         "--batch-size 4 --arma-ratio 0.5 --composite-ratio 0.25 --crossfade-ratio 0.25 --steps 6 --warmup 2 "
          "--device cpu --run-name t").split()
 # {--warmup: the rates of the 6 steps of SMALL with linear}.
 LINEAR = {2: [5e-4, 1e-3, 7.5e-4, 5e-4, 2.5e-4, 0.0], 4: [2.5e-4, 5e-4, 7.5e-4, 1e-3, 5e-4, 0.0]}
 # The rates of the steps 4 to 6 of SMALL with cosine: the middle of the decay, 3/4 of it, and its end.
 COSINE_4_TO_6 = [5e-4, 1.4644660940672628e-4, 0.0]
+
+
+class Stop(Exception):
+    """The runner stops the trainer after a save."""
+
+
+def save_and_stop(*args, save=train.save):
+    """train.save, then the stop of the trainer."""
+    save(*args)
+    raise Stop
 
 
 @pytest.fixture
@@ -51,9 +68,10 @@ def rates(monkeypatch):
 
 @pytest.fixture(scope="module")
 def save_of(tmp_path_factory):
-    """save_of(schedule): the save of step 3 of a run of SMALL. Each schedule trains one time. "old" is a save of the
-    code before linear: a save of constant with no record of its flags. "5b42648b" is a save of the first code with
-    linear: it has no record of --lr and --warmup."""
+    """save_of(schedule): the save of step 3 of a run of SMALL. Each of constant, linear and cosine trains one time, and
+    stops after this save. "old" is a save of the code before linear: a save of constant with no record of its flags.
+    "5b42648b" is a save of the first code with linear: it has no record of --lr and --warmup. Each of the 2 is a copy
+    of the save of its schedule with these records removed: the 2 runs have the same flags, thus the same save."""
     old = {"old": ("constant", ("schedule", "steps", "lr", "warmup")), "5b42648b": ("linear", ("lr", "warmup"))}
     folder = tmp_path_factory.mktemp("saves")
 
@@ -61,9 +79,16 @@ def save_of(tmp_path_factory):
         save, state_file = folder / f"{schedule}_0k.pth", folder / f"{schedule}_0k_optimizer.pth"
         if not save.exists():
             flag, no_record = old.get(schedule, (schedule, ()))
-            train.main(SMALL + ["--schedule", flag, "--save-at", "3", "--run-name", schedule,
-                                "--save-dir", str(folder)])
-            state = torch.load(state_file, weights_only=False)
+            source = path(flag) if no_record else None
+            if source is None:
+                with pytest.MonkeyPatch.context() as patch, pytest.raises(Stop):
+                    patch.setattr(train, "save", save_and_stop)
+                    train.main(SMALL + ["--schedule", flag, "--save-at", "3", "--run-name", schedule,
+                                        "--save-dir", str(folder)])
+            else:
+                shutil.copy(source, save)
+            state = torch.load(source.with_name(f"{flag}_0k_optimizer.pth") if source else state_file,
+                               weights_only=False)
             torch.save({k: v for k, v in state.items() if k not in no_record}, state_file)
         return save
     return path
@@ -99,10 +124,6 @@ def test_linear_needs_a_warmup_that_ends_before_the_last_step(steps, capsys):
 
 # ----------------------------------------------------------------------------- the resume
 
-class Stop(Exception):
-    """The runner stops the trainer after a save."""
-
-
 @pytest.mark.parametrize("warmup", LINEAR)
 def test_each_resume_continues_the_linear_schedule(warmup, rates, tmp_path, monkeypatch):
     """The stop loop of the runner: the trainer stops after its save of step 2, then after its save of step 4, and each
@@ -111,11 +132,7 @@ def test_each_resume_continues_the_linear_schedule(warmup, rates, tmp_path, monk
     train.main(flags + [str(tmp_path / "whole")])
     whole = rates[:]
     assert whole == pytest.approx(LINEAR[warmup]) and whole[-1] == 0
-    parts, save = tmp_path / "parts", train.save
-
-    def save_and_stop(*args):
-        save(*args)
-        raise Stop
+    parts = tmp_path / "parts"
     rates.clear()
     with monkeypatch.context() as patch:
         patch.setattr(train, "save", save_and_stop)
@@ -175,6 +192,9 @@ CORPUS = ["--data-root", str(DATA / "corpus"), "--data-index", str(DATA / "index
 HEADS_BEFORE = {"attention": dict(lr=1e-3, warmup=0, schedule="constant"),
                 "resblock": dict(lr=5e-4, warmup=1000, schedule="cosine"),
                 "linear": dict(lr=1e-3, warmup=0, schedule="constant")}
+# A head run reads the windows of the corpus through a shuffle buffer of 8 windows (data.SHUFFLE_WINDOWS: 4,096). The
+# checks read the rates and the records of the saves, and no value of a window.
+SHUFFLE = 8
 
 
 def head_scale_before(step, recipe, steps):
@@ -221,26 +241,8 @@ def test_a_linear_head_needs_more_steps_than_its_warmup(capsys):
         capsys.readouterr().err)
 
 
-def test_a_head_run_records_its_schedule(save_of, tmp_path, capsys):
-    """4 steps of the linear head with linear on the backbone of SMALL: the rate of each AdamW step, the log header
-    line, and the record of each save."""
-    backbone, seen = str(save_of("constant")), []
-    hook = register_optimizer_step_pre_hook(lambda opt, *_: seen.extend(g["lr"] for g in opt.param_groups))
-    try:
-        train_head.main(["--backbone", backbone, "--head", "linear", "--schedule", "linear", "--steps", "4",
-                         "--save-every", "3", "--batch-size", "4", "--device", "cpu", "--run-name", "h",
-                         "--save-dir", str(tmp_path)] + CORPUS)
-    finally:
-        hook.remove()
-    assert seen == pytest.approx([1e-3, 7.5e-4, 5e-4, 2.5e-4])
-    assert "4 steps of 4 windows of 256 values, schedule linear" in capsys.readouterr().out
-    for name, step in (("h_0k", 3), ("h_final", 4)):
-        state = torch.load(tmp_path / f"{name}_optimizer.pth", weights_only=False)
-        assert [state[k] for k in ("step", "schedule", "steps")] == [step, "linear", 4]
-
-
 # The flags of the short head runs: the linear head reads the corpus of the tests.
-HEAD_RUN = ["--head", "linear", "--batch-size", "4", "--device", "cpu", "--run-name", "h"] + CORPUS
+HEAD_RUN = ["--head", "linear", "--batch-size", "2", "--device", "cpu", "--run-name", "h"] + CORPUS
 
 
 def head_rates(backbone, flags, folder, resume=None):
@@ -256,15 +258,42 @@ def head_rates(backbone, flags, folder, resume=None):
 
 
 @pytest.fixture(scope="module")
-def head_save(save_of, tmp_path_factory):
+def head_run(save_of, tmp_path_factory):
+    """A run of 4 steps of the linear head with linear, with a save of step 3, on the backbone of SMALL (the save of
+    constant). It gives (the backbone, the folder, the rate of each AdamW step, the output). The test of the records
+    and head_save read this run."""
+    folder, backbone, out = tmp_path_factory.mktemp("head"), str(save_of("constant")), io.StringIO()
+    with pytest.MonkeyPatch.context() as patch, contextlib.redirect_stdout(out):
+        patch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
+        seen = head_rates(backbone, "--schedule linear --steps 4 --save-every 3", folder)
+    return backbone, folder, seen, out.getvalue()
+
+
+def test_a_head_run_records_its_schedule(head_run):
+    """4 steps of the linear head with linear on the backbone of SMALL: the rate of each AdamW step, the log header
+    line, and the record of each save."""
+    _, folder, seen, out = head_run
+    assert seen == pytest.approx([1e-3, 7.5e-4, 5e-4, 2.5e-4])
+    assert "4 steps of 2 windows of 32 values, schedule linear" in out
+    for name, step in (("h_0k", 3), ("h_final", 4)):
+        state = torch.load(folder / f"{name}_optimizer.pth", weights_only=False)
+        assert [state[k] for k in ("step", "schedule", "steps")] == [step, "linear", 4]
+
+
+@pytest.fixture(scope="module")
+def head_save(head_run):
     """(the backbone, the save of step 3 of a head run of 4 steps with linear, the same save with no record of
     --schedule and --steps: a save of the code before --schedule)."""
-    folder, backbone = tmp_path_factory.mktemp("head"), str(save_of("constant"))
-    head_rates(backbone, "--schedule linear --steps 4 --save-every 3", folder)
+    backbone, folder, *_ = head_run
     shutil.copy(folder / "h_0k.pth", folder / "old_0k.pth")
     state = torch.load(folder / "h_0k_optimizer.pth", weights_only=False)
     torch.save({k: v for k, v in state.items() if k not in ("schedule", "steps")}, folder / "old_0k_optimizer.pth")
     return backbone, folder / "h_0k.pth", folder / "old_0k.pth"
+
+
+@pytest.fixture
+def small_shuffle_buffer(monkeypatch):
+    monkeypatch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
 
 
 @pytest.mark.parametrize("flags, save_has, command_has", [
@@ -279,14 +308,14 @@ def test_a_head_resume_that_changes_its_rates_stops(flags, save_has, command_has
     assert not list(tmp_path.iterdir())
 
 
-def test_a_head_resume_with_the_flags_of_its_save_continues_its_rates(head_save, tmp_path):
+def test_a_head_resume_with_the_flags_of_its_save_continues_its_rates(head_save, small_shuffle_buffer, tmp_path):
     backbone, save, _ = head_save
     assert head_rates(backbone, "--schedule linear --steps 4", tmp_path, save) == pytest.approx([2.5e-4])
     state = torch.load(tmp_path / "h_final_optimizer.pth", weights_only=False)
     assert [state[k] for k in ("step", "schedule", "steps")] == [4, "linear", 4]
 
 
-def test_a_head_save_with_no_record_resumes_as_before(head_save, tmp_path):
+def test_a_head_save_with_no_record_resumes_as_before(head_save, small_shuffle_buffer, tmp_path):
     """The cosine of the linear head (no warmup) over 6 steps, at the steps 3 to 5 (from 0)."""
     backbone, _, old = head_save
     assert head_rates(backbone, "--schedule cosine --steps 6", tmp_path, old) == pytest.approx(

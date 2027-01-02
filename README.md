@@ -321,8 +321,9 @@ The limits:
 - muP with the shape of the model as its base and the 2 init factors at 1 changes nothing. Thus
   the FLAGS of run [E] (width 256, 8 heads, 6 + 6 layers) with `--mup true --mup-base-width 256
   --mup-base-layers 6 --mup-init-input 1 --mup-init-output 1` train [E] bit for bit, also with
-  `--completep true` in place of `--mup true` (`tests/test_mup.py`). At width 512 (8 heads of 64), muP then changes the attention scale, the
-  rates, the weight decays and the init from this base.
+  `--completep true` in place of `--mup true` (`tests/test_mup.py` checks this rule at the width 16, with 2 heads and
+  2 + 2 layers). At width 512 (8 heads of 64), muP then changes the attention scale, the rates, the weight decays and
+  the init from this base.
 - With `--query-tokens`, each patch after the first real patch of a window has one query token.
   The token of patch p goes toward the teacher latent of patch p. One term of each loss replaces
   the 4 terms of the horizons, and its mean reads each query token at the weight 1. The term has 4
@@ -762,12 +763,98 @@ it, the multivariate mode scores it with the univariate code. `context.txt` hold
 python3 -m pytest tests
 ```
 
-The tests take about 50 s on a machine with a GPU (157 tests in 52.7 s on a shared RTX 4090 of elisa,
-and 186 tests in about 80 s on the same machine with more load). `tests/test_numbers.py` trains 3 steps of a small
-model for each loss, then 3 steps of each head, on the CPU. It compares each value with stored numbers
-of the code of the paper runs. Then `score.py` scores each head with B4 on the corpus of the tests:
-`all_results.csv` must agree with the rows of the code before #513. The Timestral backbone with
-`--query-tokens` has stored numbers of the code of #513, for each loss, the resblock head and B4.
+The command runs the 710 tests, the GPU tests included. On elisa, with warm caches of Triton and torch.compile, it takes
+18 to 29 s, and 82 to 93 s of CPU time (user and sys). The time changes with the jobs of other users on the GPU and on
+the host. 12 runs of 24cc3ebb8 on 2027-01-02 (nice 0, a load of 121 to 152 on 32 cores) took 19.2 s (median) on GPU 0
+and 19.8 s on GPU 1, 21.5 s at most. 12 runs of 2f46b5b6f (700 tests) on the same day took up to 28.8 s. Before #534 it
+took 4,561 s and 776 s of CPU time at nice 19, in 4 parts: 658 tests passed, and `test_speed` failed its bound of 1
+step/s under the load of the host (0.52 steps/s). The start (Python, pytest, torch, `torch._dynamo`, the code of the
+training and `score.py`, to the configure of pytest) takes 4.5 s of wall time (3.3 to 9.3 s), and a run is 5.1 s (3.9 to
+10.0 s) longer than the time of the session that pytest prints (e268b1906). In these runs, the 3 GPU workers end last,
+14 to 19 s after the fork: the GPU tests hold about 46 s of work for them, and a GPU sync waits 8 to 14 ms on a GPU with
+the jobs of other users. The first run on a machine compiles the kernels of Triton and the graphs of torch.compile: it
+takes more than 15 minutes at nice 19 on elisa.
+
+`tests/conftest.py` runs the tests in parallel (#534):
+
+- The main process imports torch, `torch._dynamo`, the code of the training and `score.py` one time: 7 test files
+  import `score.py`, and its import takes 0.5 s of CPU time in each process. Then it forks 9 workers, or 1
+  worker for each core on a machine with fewer cores (`CF_TEST_WORKERS`). Each worker runs 1 thread of torch. Each
+  worker collects the test files that it runs, with their own imports. As in pytest, a file or a folder that `--ignore`
+  or `--ignore-glob` gives does not run.
+- A worker asks for the next file or group. A file can split into groups (`@pytest.mark.group`): the groups of one file
+  run in parallel workers. The GPU tests of a file make groups of their own. The files that take the most time start
+  first (`FIRST` in `tests/conftest.py`). When a worker collects a file, it runs one group, and the other groups go to
+  the front of the queue, before the files that wait: the groups of the file that a worker collected last come first. A
+  GPU worker takes the first GPU group of the queue. A worker with no task waits while another worker collects a file,
+  and while the queue has a file that a live worker can take: the file can give it groups, for example the CPU tests of
+  a GPU file. A worker asks for its next task when it starts the last test of its group, thus a test must not wait for
+  a test of another worker: the 2 workers can wait for each other. A long last test also keeps the next group of its
+  worker: the long groups of `test_speed.py` and `test_numbers.py` end with a short test.
+- The GPU tests (`@pytest.mark.gpu`) run in 3 GPU workers (`CF_TEST_GPU_WORKERS`), on the GPU with the most free memory.
+  `CUDA_VISIBLE_DEVICES` has priority over this choice: when you set it, the GPU workers use its GPU (an empty value: no
+  GPU). The allocator of torch has a limit of 800 MiB in the first GPU worker and of 250 MiB in each other one
+  (`CF_TEST_GPU_MIB=800,250`, empty for no limit, a limit below 1 MiB stops the run). A test above its limit fails. Only
+  the first GPU worker runs the large GPU groups (`large=True`, more than 200 MiB), for example `test_speed` (648 MiB).
+  CUDA takes 450 to 480 MiB more in each worker: the 3 workers took 2,444 to 2,460 MiB at their peak (3 runs of
+  e268b1906 and 1 run of 1f0740b7b), the first one 1,286 MiB. Check the room of the GPU, or book it, before a run on a
+  shared GPU. On elisa, a run with no booking must stay below 2,000 MiB and 15 minutes (rule 7 of the concept
+  `gpu-booking` of Tonk): give it 2 GPU workers, `CF_TEST_GPU_WORKERS=2 python3 -m pytest tests`. It took 1,712 and
+  1,756 MiB at its peak and 29.5 s (1f0740b7b). The other workers see no GPU. With no GPU, the GPU tests skip.
+- A GPU sync waits 8 to 14 ms on a GPU with the jobs of other users (elisa, 2027-01-02), and the GPU workers wait
+  together. In the timing lock, with one tree in one slot (before the last changes of the groups), 3 GPU workers took
+  25.1 s for the suite and 2 GPU workers 30.3 s, with 2,354 and 1,744 MiB at their peak. A fourth GPU worker needs more
+  than 2,400 MiB: its CUDA context alone takes 448 MiB. The compiled tests of `test_speed.py` make 3 groups (the
+  compiled step, the compiled head, the dropout path), and each GPU worker that compiles starts the compiler of torch
+  one time (about 2 s).
+- The tests keep the caches of torch.compile and Triton in `~/.cache/contrastive-forecasting-tests`
+  (`TORCHINDUCTOR_CACHE_DIR`, and `TRITON_CACHE_DIR` in its folder `triton`), when you set no folder. Without this
+  setting, the kernels of `kernels.py` compile into `~/.triton/cache` until torch.compile compiles a graph that is not in
+  its cache. Then torch.compile moves the cache of Triton to `/tmp` for the rest of the process, and the kernels of the
+  later tests compile again.
+- The CPU workers collect no garbage (`gc.disable`): the tests make many objects, and each worker ends after its last
+  test. The GPU workers collect garbage: a cycle of objects can hold GPU memory.
+- A GPU worker waits for the GPU with a blocking sync (`CU_CTX_SCHED_BLOCKING_SYNC`), not with a spin of a CPU core.
+  The GPUs of elisa run the jobs of other users, and the spin took about 15 s of CPU time in each run (#534).
+- glibc malloc keeps the memory that a process frees, and gives no memory with mmap: a new tensor takes the pages of a
+  freed tensor with no page fault. The CPU tests take about 6 s less CPU time (the system time of the page faults), and
+  all the processes together take up to 2,550 MiB of host memory, against 1,862 MiB without this setting (the CPU tests
+  of 49e5aee1c, PSS sampled every 0.25 s). With no glibc, no change.
+- torch.compile compiles in the process of its test (`TORCHINDUCTOR_COMPILE_THREADS=1`), with no pool of compile
+  processes. `TORCHINDUCTOR_VEC_ISA_OK=1` skips the check of each vector instruction set of the CPU (a Python process
+  that imports torch): on elisa the compiler finds AVX2 with and without the check.
+- Before each test, a fixture sets 1 thread, the seed 0 and the default TF32 flags: a test does not read the state of
+  the tests before it in its worker.
+- A test that fails in a worker, a worker that stops (with an error, or in a test or in the collection of a file), a
+  collected test with no result, and a file or a group that no worker runs each fail the suite. At the limit of `-x` or
+  `--maxfail`, the main process stops all the workers at once (SIGTERM, then SIGKILL after 5 s, `CF_TEST_STOP_SECONDS`),
+  and a worker stops at the limit of its own failures. A collection error stops the run, as in pytest, unless you give
+  `--continue-on-collection-errors`. A wrong count of workers and a GPU memory limit below 1 MiB stop the run with a
+  usage error: `CF_TEST_WORKERS` must be 1 or more, and `CF_TEST_GPU_WORKERS` from 1 to `CF_TEST_WORKERS`
+  (`tests/test_runner.py`).
+- The workers collect the Python test files and the doctest text files of a folder (`--doctest-glob`, `test*.txt` by
+  default). They find these files by the file name, not by a pattern with a folder in `python_files`, and they do not
+  follow a symlink to a folder. For such a collection, use `CF_TEST_WORKERS=1`: then pytest collects the files itself.
+  `--doctest-modules` collects the doctests of each Python file: then all the tests run in the main process, as with
+  `CF_TEST_WORKERS=1`.
+- `python3 -m pytest tests --lf` runs the tests that failed in the last run. When the cache holds no failed test, it
+  runs all the tests, as pytest does by default (`--lfnf all`). The main process keeps the failed tests of each run in
+  the cache of pytest (`.pytest_cache`). After an error in the collection of a file or of a class, the cache holds the
+  file or the class. In a run with workers, its tests replace this entry only after a successful collection report of
+  this file or class. A run of one test of the file (`file.py::test`) does not change the entry, as in pytest. With
+  `--lf`, and with `--ff`, `--nf` and `--sw`, the tests run in the main process, as with `CF_TEST_WORKERS=1`: a worker
+  collects its own files only, and there `--lf` also ran each test of a file with no failure.
+- `CF_TEST_WORKERS=1` runs all the tests in the main process, in the order of pytest, with the collection of garbage and
+  with no limit of GPU memory: use it with a debugger.
+
+`tests/test_numbers.py` trains 3 steps of a small model for each loss, then 3 steps of each head, on the CPU, with the
+recipes and the heads of before #534 and 1 recipe with DropKey. Our backbone has the width 32, and the Timestral
+backbone has the width 64 and a window of 256 values. It compares each value with the stored numbers of
+`tests/data/numbers.json`, which come from the code of 87d62f02. In the same run, that code gives the stored numbers of
+the sizes of before at 9.3e-7 or less. Then `score.py` scores each head with B4 on the corpus of the tests:
+`all_results.csv` must agree with the stored rows of the same code. The Timestral backbone with `--query-tokens` has
+stored numbers for each loss, the 2 recipes of run C, the resblock head and B4. The recipes run in 5 groups, with their
+heads: the group of values starts first, and its last test is short.
 `tests/test_negatives.py` checks a subset of `--negatives`. `tests/test_fraction.py` checks the
 contrastive fraction without the representation pair, with `--forecast-negatives matched` and with
 the anchors that have no forecast, and the parts of the negatives in the losses CSV, against a loop
@@ -779,9 +866,9 @@ tokens, that a query token reads only the patches before its block, that a pass 
 the query tokens of the training for the same block, and the frame of the head targets. It checks
 that the last forecaster layer of a frozen pass computes the outputs of the query tokens only, that the head decodes
 only the latents that the loss reads, and that the parts of the losses CSV add up to `l_joint`. The checks of the blocks and of a pass of the
-score also run at 4,096 values. `tests/test_window.py` checks `--window 4096`: the flag, its limits,
-the left padding, the synthetic rows and one training step. Then it checks the rows of the head,
-one B4 pass and the cut of the context.
+score also run at 4,096 values. `tests/test_window.py` checks `--window`: the flag at 4,096 values,
+its limits, the left padding and the synthetic rows. One training step, the rows of the head, one
+B4 pass and the cut of the context run at 2,048 values.
 `tests/test_timestral_blocks.py` checks each block of Timestral against its definition, and that
 the attention runs a fused kernel on the CPU and on a GPU. It also checks the intervals of the time
 masks, and a layer that gives the outputs of the query tokens only. The check of the intervals also uses a past
@@ -799,12 +886,12 @@ with no record of the 2 flags resumes as before.
 AdamW, the rates, the stream and the row counts are new. The first pass is also that of the saved model on the rows of
 a series with a covariate, with the variate attention. A restart with the same flags and `--resume` gives the rates and
 the weights of a run with no stop. A save of another model stops the run, and so does a `--resume` of a save with
-another `--init-from`. A save of window 1,024 starts a run of window 4,096 with all its weights, and the saves of
-this run have the window 4,096. It also checks the example of the second stage and the rows of its step, and the rows
-of a step at window 32,768 and batch 64.
+another `--init-from`. A save of a window of 64 values starts a run of 128 values with all its weights, and the saves of
+this run have the window and the forecast block of the command. It also checks the example of the second stage and the
+rows of its step, and the rows of a step at window 32,768 and batch 64.
 `tests/test_gpu_generator.py` checks the generator of the GPU with no GPU: a generator of the CPU takes its place. A
-resume gives the draws and the weights of a run with no stop. With `--reseed-gpu`, or from a save with no state, the
-generator starts again from `--seed`.
+resume of rows of 3 patches, with forecast blocks of 1 or 2 patches, gives the draws, the blocks and the weights of a
+run with no stop. With `--reseed-gpu`, or from a save with no state, the generator starts again from `--seed`.
 `tests/test_score.py` checks the terms of `summary.txt`.
 `tests/test_covariates.py` checks `--covariates` and `--rep-positive`: the rows of a draw (one
 series, one start, the roles), the padding rows, the share of the past covariate rows on the full
@@ -814,18 +901,19 @@ checks the anchors of L_align, the constant positive of L_rep against a direct c
 training, the head, and the multivariate score of a series with a covariate. It also checks one step
 of the contrastive loss with the covariates, with and without the representation pair: the
 gradients are finite, the parts of `l_joint` add up to it, a past covariate row is an anchor h_t
-only, and its h gets a gradient. It also checks 4 special conditions. A padding row gets no loss
+only, and its h gets a gradient. It also checks 5 special conditions. A padding row gets no loss
 and no gradient, with `--loss align` and with `--loss contrastive`. This check runs with the 2 rules
 of the values that are not observed. With the rules before #518, a row of zeros only does not move
 the start of the blocks of its series. The query tokens of a row that starts after its series are
 finite. A mixup step keeps the rows, the roles and the series ids of the draws. With the rules
-before #518 and a row that starts after its series, the gradient of `forecast_query` stays bounded.
-Each AdamW state stays finite.
+before #518 and a row that starts after its series, the gradient of `forecast_query` stays below 10 times its gradient
+with no late start, in each of 3 AdamW steps. Each AdamW state stays finite after step 3.
 `tests/test_missing.py` checks the rules of the values that are not observed (#518). It checks the
 NaN of a window, and the statistics, the flags and the input of the input block. It checks a series
 that starts with zeros, and the mask of the mixup and of the crossfade. It checks the targets of the
-head and the context of the score. A query token of a row that starts after its series stays
-active, and the variate attention of a score pass reads it. The EWMA reads the observed values
+head and the context of the score. With `--late-queries on`, a query token of a row that starts
+after its series stays active, and the variate attention of a score pass reads it. With the default `off`, the token
+is off, as with the rules before #518. The EWMA reads the observed values
 only. A save before #518 trains its head and scores with the numbers of the code of commit
 3931095a. The series of this check have missing values and leading zeros. A `--resume` keeps the
 rules of its save, and an `--init-from` starts a run with the rules of Timestral.
@@ -843,22 +931,26 @@ the term. The term reads the projections of SIGReg on h and draws no random numb
 `loss.sigreg` over the patches. A torch copy of `kernels.ecf` checks its one call of the kernel on the CPU.
 `tests/test_sigreg_residual.py` checks SIGReg of the forecast residual (`--sigreg-residual`): the blocks of 1 patch
 with no random draw, the forecast at the horizon 1 against `model.forecast_block`, the target variance, the
-projections, no gradient into the forecaster, and no change of r with the scale of h. With `--sigreg-f-t` and
-`--sigreg-f-batch`, the 2 terms read f before the sphere: they change with the scale of the RMSNorm of the forecaster,
-and their gradient reaches it.
+projections, no gradient into the forecaster, and no change of r with the scale of h.
+`tests/test_sigreg_f.py` checks `--sigreg-f-t` and `--sigreg-f-batch`: the 2 terms read f before the sphere. They
+change with the scale of the RMSNorm of the forecaster, and their gradient reaches it.
 `tests/test_lambda.py` checks `--lambda`: λ = 1/2 gives half the loss of `--align-weight 0.25` bit for bit, with the
 same terms, and λ = 1/41 gives the default loss divided by 41. It also checks the weights that the flag sets, and each
 refusal.
 `tests/test_teacher_none.py` checks `--teacher none`: the gradient of L_align goes into its target, the model has no
 teacher, and each refused flag stops the run. A run on the CPU saves, loads with `model.load_backbone` and resumes, on
 synthetic rows only and with `--covariates` on the corpus of the tests.
-`tests/test_speed.py` measures the steps per second of the default model on a GPU: it takes about
-1,400 MiB of GPU memory for 3 s. It also checks the fast step of `--arch timestral`: no wait for the
-GPU in its forward and backward, the same forecast blocks, the same values in the losses CSV, a
-compiled layer that changes the numbers less than the bf16 rounding, no gradient checkpoint around the
-compiled layers, and a compiled head that changes them less than the TF32 rounding of the head. The compiled head reads
-2 counts of latents with one compile, and a head run takes segments that grow in the memory cache of torch. The check of no wait also runs on the
-contrastive loss and the parts of its losses CSV, with and without the representation pair.
+`tests/test_speed.py` measures the steps per second of the default model on a GPU, with 8 rows: the mean rate of the
+steps 4 to 6 must be 1 step/s or more. The load of the host can make a measurement slow: when the rate is below the
+bound, the test measures it again, with 4 measurements in total at most. The test allocates 648 MiB of GPU memory at its
+peak. It also checks the fast step of `--arch timestral`: no wait for the GPU in its forward and backward, the same
+forecast blocks, the same values in the losses CSV, a compiled layer that changes the numbers less than the bf16
+rounding, no gradient checkpoint around the compiled layers, and a compiled head that changes the loss and the
+gradients by at most 2 times the difference of the eager head with TF32 and in float32 (the loss by 1e-6 more). The
+compiled head reads 2 counts of latents with one compile, and a head run takes segments that
+grow in the memory cache of torch.
+The check of no wait also runs on the contrastive loss and the parts of its losses CSV, with and without the
+representation pair.
 `tests/test_kernels.py` checks the fused kernels against the torch code, also in a whole step: the values, the gradients,
 and no wait for the GPU in the forward and the backward of the losses. It also checks the frozen passes of a head step
 and of B4 with the fused attention, and a head step of `train_head.py` that runs it. The check of B4 also runs in
@@ -866,9 +958,10 @@ and of B4 with the fused attention, and a head step of `train_head.py` that runs
 sums of SIGReg against float64: latents near each other at tau 0.1 and 0.3, and sums that cancel. It checks SIGReg on
 the time axis and on the batch axis with the fused kernels, and a step of `--teacher none --sigreg-t 1` and of
 `--teacher none --sigreg-h 0 --sigreg-batch 1`, and a step with the 4 terms of RSphere (#528). The GPU tests do
-not run on a machine with no GPU. The first run on a machine compiles their kernels (about 1 minute). Later runs read the
-caches of Triton and of torch.compile. `TRITON_INTERPRET=1 CUDA_VISIBLE_DEVICES= python3 -m pytest
-tests/test_kernels.py` runs the kernels with no GPU, in the interpreter of Triton (about 5 minutes).
+not run on a machine with no GPU. The first run on a machine compiles their kernels and graphs: at nice 19 on elisa,
+it takes more than 15 minutes. Later runs read the caches of Triton and of torch.compile. `TRITON_INTERPRET=1
+CUDA_VISIBLE_DEVICES= python3 -m pytest tests/test_kernels.py` runs the kernels with no GPU, in the interpreter of
+Triton (about 5 minutes).
 
 ## Code Exploration
 

@@ -1,7 +1,10 @@
 """SIGReg on the forecast residual (#528, train.py --sigreg-residual). r = sphere(h_{t+1}) - f_t, with
 f_t the forecast of h_{t+1} at the horizon 1: one more pass of the query tokens with blocks of 1 patch
 (model.tiled_queries horizon_1), with no gradient. The term is loss.sigreg_batch of r with the target N(0, c/K) of
---residual-variance. The tests run the torch code on the CPU."""
+--residual-variance. The tests run the torch code on the CPU.
+
+The model of the tests (#534): width 8, 1 head, 1 layer in each stack, 2 rows of 3 patches (WINDOW). A patch of r then
+has the 2 latents that a term needs (2 or more), and each row has 2 anchors with a forecast."""
 import inspect
 import sys
 from pathlib import Path
@@ -16,8 +19,9 @@ import model as M  # noqa: E402
 import timestral_blocks as TB  # noqa: E402
 import train  # noqa: E402
 
-TINY = ["--arch", "timestral", "--query-tokens", "--rep-weight", "0", "--teacher", "none", "--width", "32", "--heads",
-        "2", "--encoder-layers", "1", "--forecaster-layers", "1", "--window", "256", "--device", "cpu"]
+WINDOW, ROWS = 48, 2
+TINY = ["--arch", "timestral", "--query-tokens", "--rep-weight", "0", "--teacher", "none", "--width", "8", "--heads",
+        "1", "--encoder-layers", "1", "--forecaster-layers", "1", "--window", str(WINDOW), "--device", "cpu"]
 RSPHERE = ["--sigreg-h", "0", "--sigreg-t", "1", "--sigreg-batch", "1", "--sigreg-residual", "1"]
 FORECASTER = ("transformer.forecast_query", "transformer.layers.", "transformer.forecaster_norm.")
 
@@ -41,11 +45,12 @@ def test_the_blocks_of_a_series_with_no_k_are_the_blocks_of_1_patch_with_no_rand
     assert torch.equal(anchor, reference[0]) and torch.equal(active, reference[1])
 
 
-def latents(seed=0, scale=1.0, rows=64):
-    """(z [rows, T, C, K] in float64 from N(0, scale^2) at each coordinate, pad): patch 0 has no real latent."""
+def latents(seed=0, scale=1.0, rows=8):
+    """(z [rows, 3, 1, 4] in float64 from N(0, scale^2) at each coordinate, pad): 3 patches of latents of 4 values,
+    patch 0 has no real latent. Thus the term is the mean of 2 statistics."""
     g = torch.Generator().manual_seed(seed)
-    z = scale * torch.randn(rows, 6, 1, 16, generator=g, dtype=torch.float64)
-    pad = torch.zeros(rows, 6, 1, dtype=torch.bool)
+    z = scale * torch.randn(rows, 3, 1, 4, generator=g, dtype=torch.float64)
+    pad = torch.zeros(rows, 3, 1, dtype=torch.bool)
     pad[:, 0] = True
     return z, pad
 
@@ -54,31 +59,32 @@ def test_the_target_variance_scales_the_statistic():
     """Samples s z against N(0, s^2/K) give the statistic of z against N(0, 1/K), divided by s: the knots scale with
     s."""
     z, pad = latents()
-    a = L.projections(z, 64)
+    a = L.projections(z, 8)
     for s in (0.5, 0.85, 2.0):
         torch.testing.assert_close(L.sigreg_batch(s * z, pad, a=a, variance=s * s), L.sigreg_batch(z, pad, a=a) / s,
                                    rtol=1e-10, atol=0)
 
 
 def test_a_sample_of_the_target_is_nearer_to_the_target_than_to_other_variances():
-    """512 latents at each patch from N(0, c), against the targets c, c / 2 and 2 c. The projections come from a
-    generator of their own: the test draws no number of the global generator."""
+    """128 latents at each of 2 patches from N(0, c), against the targets c, c / 2 and 2 c, with 16 projections. The
+    seeds 0 to 19 each give c the smallest statistic, by a relative margin of 0.4 or more (#534). The projections come
+    from a generator of their own: the test draws no number of the global generator."""
     c = 0.72
-    z, pad = latents(scale=c ** 0.5, rows=512)
-    with torch.random.fork_rng():
+    z, pad = latents(scale=c ** 0.5, rows=128)
+    with torch.random.fork_rng(devices=[]):
         torch.manual_seed(0)
-        a = L.projections(z, 64)
+        a = L.projections(z, 16)
     matched = L.sigreg_batch(z, pad, a=a, variance=c)
     others = [L.sigreg_batch(z, pad, a=a, variance=v) for v in (0.5 * c, 2 * c)]
     assert all(matched < other for other in others)
 
 
 def tiny(flags, seed=0):
-    args = train.parse_args(TINY + ["--batch-size", "3"] + flags)
+    args = train.parse_args(TINY + ["--batch-size", str(ROWS)] + flags)
     torch.manual_seed(seed)
     model, _ = train.build(args, torch.device("cpu"))
-    x = 10.0 + torch.cumsum(torch.randn(3, 256, 1, generator=torch.Generator().manual_seed(1)), dim=1)
-    return args, model, x, torch.zeros(3, dtype=torch.long)
+    x = 10.0 + torch.cumsum(torch.randn(ROWS, WINDOW, 1, generator=torch.Generator().manual_seed(1)), dim=1)
+    return args, model, x, torch.zeros(ROWS, dtype=torch.long)
 
 
 def test_the_horizon_1_forecast_reads_all_the_patches_before_its_patch():
@@ -91,10 +97,10 @@ def test_the_horizon_1_forecast_reads_all_the_patches_before_its_patch():
         f, no_forecast = train.query_forecasts(model, h, zero_pad, horizon_1=True)
         rows = h.transpose(1, 2).reshape(-1, h.shape[1], h.shape[3])
         valid = TB.key_validity(train.rows_of(zero_pad))
-        for t in (3, 7, h.shape[1] - 2):
+        for t in range(h.shape[1] - 1):   # the contexts of 1 and 2 patches
             direct = model.forecast_block(rows[:, :t + 1], valid[:, :t + 1], 1)[:, 0]
             torch.testing.assert_close(f[:, t, 0], direct, rtol=1e-5, atol=1e-5)
-    assert not no_forecast[:, 3:-1].any() and no_forecast[:, -1].all()
+    assert not no_forecast[:, :-1].any() and no_forecast[:, -1].all()
 
 
 def test_the_residual_does_not_change_with_the_scale_of_h():
@@ -165,17 +171,23 @@ def step(flags):
     return state, calls, terms, grads
 
 
-def test_the_term_reads_the_projections_of_sigreg_on_h_and_draws_no_random_number():
+@pytest.fixture(scope="module")
+def rsphere_step():
+    """step(RSPHERE): the 2 tests of the term on the sphere read one step."""
+    return step(RSPHERE)
+
+
+def test_the_term_reads_the_projections_of_sigreg_on_h_and_draws_no_random_number(rsphere_step):
     state_off, _, terms_off = step(["--sigreg-h", "0", "--sigreg-t", "1", "--sigreg-batch", "1"])[:3]
-    state_on, calls, terms_on, _ = step(RSPHERE)
+    state_on, calls, terms_on, _ = rsphere_step
     assert "sigreg_residual" not in terms_off and "sigreg_residual" in terms_on
     assert torch.equal(state_on, state_off) and len(calls) == 2 and calls[1] is calls[0] is not None
     for name in ("l_align", "sigreg_e", "sigreg_t", "sigreg_batch"):
         assert torch.equal(terms_on[name], terms_off[name])
 
 
-def test_the_residual_term_gives_its_gradient_to_the_encoder_only():
-    _, _, terms, grads = step(RSPHERE)
+def test_the_residual_term_gives_its_gradient_to_the_encoder_only(rsphere_step):
+    _, _, terms, grads = rsphere_step
     assert torch.isfinite(terms["sigreg_residual"]) and float(terms["sigreg_residual"]) > 0
     forecaster = [n for n in grads if n.startswith(FORECASTER)]
     encoder = [n for n in grads if n.startswith(("encoder.", "transformer.encoder_layers."))]
