@@ -4,18 +4,20 @@ of --mup-base-width, --mup-base-layers, --mup-init-input and --mup-init-output, 
 backbone keeps the muP of the paper runs (M.PAPER_RULE): the width rules and the residual scale base / layers.
 
 The tests run the FLAGS of run [E] on the CPU, at a small size (#534): width 16 (2 heads of 8), 2 + 2 layers, 6 rows
-of 48 values (3 patches) and 1 step, with the corpus of tests/data. The base of muP is this model, with the init 1 at
-the base: at its shapes, muP changes nothing, thus the FLAGS with muP give the losses and the weights of the FLAGS with
-no muP bit for bit. [F] has twice the base width (32, 2 heads of 16, as 512 / 256 in the run [F]): muP sets the init,
-the attention scale, the rate and the weight decay of each weight from the base width. [L9-Fixed] has 1.5 times the
-base depth (3 + 3 layers, as 9 / 6): Depth-muP multiplies each residual branch and the rate of each weight matrix of a
-branch by sqrt(2 / 3). The rules read only these ratios and the head sizes. 2 heads: the attention scale reads the head
-size width / heads, not the width. The 6 rows hold the 4 kinds of rows of the FLAGS: 2 forked ARMA rows, 1 composite
-row, 1 crossfade row, and 2 real rows (the largest draw of the corpus). With 3 patches, a forecast block of 2 patches
-has a second patch. Layer 4 of the model (layer 1 of the forecaster at 2 + 2, layer 0 at 3 + 3) has the variate
-attention. With the seed 1577, the composite row of the first batch of a run has all its parts off (choice 0) and an
-ARMA polynomial of 1 root, and that of the first batch of a resume after step 1 has all its parts off (choice 1 or 2):
-the branches of data.composite_row and data.root_polynomial that the old runs of 64 rows reached."""
+of 48 values (3 patches) and 2 steps, with the corpus of tests/data. The ramp of the EMA momentum ends at 1 at the last
+step, thus the EMA teacher moves at step 1. The base of muP is this model, with the init 1 at the base: at its shapes,
+muP changes nothing, thus the FLAGS with muP give the losses and the weights of the FLAGS with no muP bit for bit. [F]
+has twice the base width (32, 2 heads of 16, as 512 / 256 in the run [F]): muP sets the init, the attention scale, the
+rate and the weight decay of each weight from the base width. [L9-Fixed] has 1.5 times the base depth (3 + 3 layers,
+as 9 / 6): Depth-muP multiplies each residual branch and the rate of each weight matrix of a branch by sqrt(2 / 3).
+The rules read only these ratios and the head sizes. 2 heads: the attention scale reads the head size width / heads,
+not the width. The 6 rows hold the 4 kinds of rows of the FLAGS: 2 forked ARMA rows, 1 composite row, 1 crossfade
+row, and 2 real rows (the largest draw of the corpus). With 3 patches, a forecast block of 2 patches has a second
+patch. Block 4 of the model has the variate attention: layer 1 of the forecaster at 2 + 2, layer 0 at 3 + 3, and
+layer 3 of the encoder and of the EMA teacher at 4 + 4 (test_depth_mup_at_9_layers). With the seed 1577, the
+composite row of the first batch of a run has all its parts off (choice 0) and an ARMA polynomial of 1 root, and that
+of the second batch (step 2, and the first batch of a resume after step 1) has all its parts off (choice 1 or 2): the
+branches of data.composite_row and data.root_polynomial that the old runs of 64 rows reached."""
 import csv
 import functools
 import json
@@ -38,7 +40,7 @@ import train_head  # noqa: E402
 DATA = Path(__file__).resolve().parent / "data"
 CORPUS = ["--data-root", str(DATA / "corpus"), "--data-index", str(DATA / "index.json.gz")]
 # The FLAGS of [E] (window 32,768, 6 + 6 layers, width 256, 8 heads of 32) at the small size of the docstring. The
-# rate of the step is 1e-3 (the warmup of 1 step ends before it), thus each weight moves.
+# rate of each step is 1e-3 (the warmup of 1 step ends before it), thus each weight moves at each step.
 E = ["--arch", "timestral", "--query-tokens", "--ema-schedule", "ramp", "--window", "48", "--forecast-block", "2",
      "--batch-size", "6", "--covariates", "--arma-ratio", "0.3", "--composite-ratio", "0.2", "--crossfade-ratio", "0.2",
      "--mixup-p", "0.3", "--seed", "1577", "--steps", "1", "--lr", "1e-3", "--warmup", "1", "--schedule", "constant",
@@ -46,6 +48,9 @@ E = ["--arch", "timestral", "--query-tokens", "--ema-schedule", "ramp", "--windo
      "--late-queries", "off", "--latent-sphere", "true", "--device", "cpu", "--log-every", "1", "--save-every", "1000",
      "--save-at", "", "--run-name", "t"]
 L_REP = {"[E]": ["--rep-weight", "0"], "[E + L_rep]": ["--rep-weight", "1", "--rep-positive", "constant"]}
+# The runs of the fixture trained: 2 steps, and the save of step 1 that the resumes read. The ramp of the EMA momentum
+# ends at 1 at the last step: at step 1 of 2 the momentum is 0.999975, thus the teacher moves.
+TRAINED = ["--steps", "2", "--save-at", "1"]
 MUP_E = ["--mup", "true", "--mup-base-width", "16", "--mup-base-layers", "2", "--mup-init-input", "1",
          "--mup-init-output", "1"]   # muP with [E] as its base
 BASE_E = dict(base_width=16, base_layers=2, init_input=1.0, init_output=1.0)
@@ -134,9 +139,9 @@ def with_rule(parse, rule):
 
 @pytest.fixture(scope="module")
 def trained(tmp_path_factory):
-    """trained(rep, flags, rule): (the folder of 1 step of [E] or [E + L_rep] with ``flags``, the keyword arguments of
-    each call of model.mup_setup of the run). ``rule``: a muP rule in place of the rule of the flags (with_rule). Each
-    run trains one time, and the tests read its files."""
+    """trained(rep, flags, rule): (the folder of the 2 steps of [E] or [E + L_rep] with ``flags`` (TRAINED), the keyword
+    arguments of each call of model.mup_setup of the run). ``rule``: a muP rule in place of the rule of the flags
+    (with_rule). Each run trains one time, and the tests read its files."""
     folders = {}
 
     def folder(rep, flags=(), rule=None):
@@ -146,7 +151,7 @@ def trained(tmp_path_factory):
             M.mup_setup = lambda *a, **k: calls.append(k) or setup(*a, **k)
             train.parse_args = with_rule(parse, rule) if rule else parse
             try:
-                run(E + L_REP[rep] + list(flags) + CORPUS + ["--save-dir", str(path)])
+                run(E + L_REP[rep] + list(flags) + CORPUS + TRAINED + ["--save-dir", str(path)])
             finally:
                 M.mup_setup, train.parse_args = setup, parse
             folders[key] = path, calls
@@ -167,9 +172,11 @@ def losses(path):
 
 
 def same_runs(a, b):
-    """The losses CSV, the weights (the EMA teacher too, but not the muP record), and the rates, the weight decays and
-    the states of AdamW of the 2 run folders are equal bit for bit. Returns the rates and the weight decays of a."""
-    assert losses(a) == losses(b) and len(losses(a)) == 2
+    """The losses CSV of the 2 steps, the weights (the EMA teacher too, but not the muP record), and the rates, the
+    weight decays and the states of AdamW of the 2 run folders are equal bit for bit. The teacher moves at step 1: its
+    momentum is below 1. Returns the rates and the weight decays of a."""
+    rows = losses(a)
+    assert rows == losses(b) and len(rows) == 3 and float(rows[1][rows[0].index("ema_tau")]) < 1
     weights = [{k: v for k, v in stored(p / "t_final.pth").items() if k != M.MUP_RECORD} for p in (a, b)]
     assert list(weights[0]) == list(weights[1]) and any(k.startswith("teacher_") for k in weights[0])
     assert all(torch.equal(weights[0][k], weights[1][k]) for k in weights[0])
@@ -185,8 +192,8 @@ def same_runs(a, b):
 @pytest.mark.parametrize("rep", L_REP)
 @pytest.mark.parametrize("rule", RULES)
 def test_mup_at_its_base_changes_nothing(rule, rep, trained):
-    """The FLAGS of [E] with muP or CompleteP based on [E] against the FLAGS of [E], after 1 step with the same seed
-    and the same batch: the losses CSV, the weights, and AdamW are equal bit for bit (same_runs). Thus each rule
+    """The FLAGS of [E] with muP or CompleteP based on [E] against the FLAGS of [E], after 2 steps with the same seed
+    and the same batches: the losses CSV, the weights, and AdamW are equal bit for bit (same_runs). Thus each rule
     gives each weight the init, the attention scale, the branch scale, the rate, the weight decay and the AdamW epsilon
     of [E]. The run runs model.mup_setup at the base of [E], and its save also holds the arguments of muP and the rule
     (model.MUP_RECORD)."""
@@ -258,7 +265,7 @@ def test_mup_at_twice_its_base_width():
 
 @RUNS
 def test_mup_at_twice_its_base_width_trains_as_the_code_before_the_rules(trained):
-    """[F] and [F + L_rep]: 1 step of the FLAGS at twice the base width with --mup true based on [E], and with the code
+    """[F] and [F + L_rep]: 2 steps of the FLAGS at twice the base width with --mup true based on [E], and with the code
     before the rules (M.PAPER_RULE: the width rules and the branch scale base / layers). At the base depth, the 2 runs
     are equal bit for bit (same_runs): their results do not change. Only the muP record has another rule."""
     for rep in L_REP:
@@ -269,16 +276,21 @@ def test_mup_at_twice_its_base_width_trains_as_the_code_before_the_rules(trained
 
 @pytest.mark.parametrize("width", ["16", "32"])
 def test_depth_mup_at_9_layers(width, monkeypatch):
-    """[L9-Fixed] (the base width 16), and the same model at twice the base width: the FLAGS of [E] at 3 + 3 layers with
+    """[L9-Fixed] (the base width 16), and the same model at twice the base width: the FLAGS of [E] at 4 + 4 layers with
     --mup true based on [E], against the same flags with the code before the rules (M.PAPER_RULE), from the same seed.
-    Depth-muP multiplies each residual branch of each layer of the 2 stacks and of the EMA teacher by sqrt(2 / 3), not
-    2 / 3: the time attention, the variate attention and the feed-forward net, in the forward pass. The rate of each
-    weight matrix of a branch (the attention projections, its gate, the 2 linear layers of the feed-forward net) is its
-    rate of the width rules times sqrt(2 / 3). Each other parameter (the norms, the depthwise conv, the patch
-    embedding, the query token) keeps its rate of the width rules. The weight decays, the AdamW epsilon and the init do
-    not change."""
-    mup, opt, args = built(["--width", width] + L9 + MUP_E)
-    old, old_opt, _ = built(["--width", width] + L9 + MUP_E, M.PAPER_RULE)
+    4 + 4 layers, 2 times the base depth, not the 1.5 times of L9: then block 4 (layer 3 of the encoder and of the EMA
+    teacher) and block 8 (layer 3 of the forecaster) have the variate attention, as the encoder, the teacher and the
+    forecaster of [L9-Fixed] (9 + 9 layers). Depth-muP multiplies each residual branch of each layer of the 2 stacks
+    and of the EMA teacher by sqrt(2 / 4), not 2 / 4: the time attention, the variate attention and the feed-forward
+    net, in the forward pass. The rate of each weight matrix of a branch (the attention projections, its gate, the 2
+    linear layers of the feed-forward net) is its rate of the width rules times sqrt(2 / 4). Each other parameter (the
+    norms, the depthwise conv, the patch embedding, the query token) keeps its rate of the width rules. The weight
+    decays, the AdamW epsilon and the init do not change. The counts: 5 weight matrices and 2 branches (the time
+    attention, the feed-forward net) in each of the 4 + 4 layers, and 3 weight matrices and 1 branch for each of the 2
+    variate attentions of the student."""
+    layers, depth = ["--encoder-layers", "4", "--forecaster-layers", "4"], math.sqrt(2 / 4)
+    mup, opt, args = built(["--width", width] + layers + MUP_E)
+    old, old_opt, _ = built(["--width", width] + layers + MUP_E, M.PAPER_RULE)
     groups = [{name: (g["lr"], g["weight_decay"], g["eps"]) for g in o.param_groups for name in names(m, g)}
               for m, o in ((mup, opt), (old, old_opt))]
     old_params = dict(old.named_parameters())
@@ -290,17 +302,18 @@ def test_depth_mup_at_9_layers(width, monkeypatch):
         lr, decay, eps = groups[1][name]
         branch = name.startswith(STACKS) and p.dim() == 2
         branch_matrices += branch
-        assert groups[0][name] == pytest.approx((lr * DEPTH if branch else lr, decay, eps), rel=1e-12, abs=0), name
-    assert branch_matrices == 2 * 3 * 5 + 3   # wQKV, wO, gate, w12 and w3, and the variate attention of 1 layer
-    assert all(layer.branch_scale == DEPTH and torch.equal(layer.residual_branch_scale, torch.tensor(DEPTH))
+        assert groups[0][name] == pytest.approx((lr * depth if branch else lr, decay, eps), rel=1e-12, abs=0), name
+    assert branch_matrices == 2 * 4 * 5 + 2 * 3
+    assert [len(layer.attns) for layer in timestral_layers(mup)] == [1, 1, 1, 2] * 3   # encoder, forecaster, teacher
+    assert all(layer.branch_scale == depth and torch.equal(layer.residual_branch_scale, torch.tensor(depth))
                for layer in timestral_layers(mup))
-    assert all(layer.branch_scale == 2 / 3 for layer in timestral_layers(old))
+    assert all(layer.branch_scale == 2 / 4 for layer in timestral_layers(old))
     calls, branch = [], TB.TimestralLayer.branch
     monkeypatch.setattr(TB.TimestralLayer, "branch", lambda self, out: calls.append((out, branch(self, out))) or
                         calls[-1][1])
     x = 10.0 + torch.cumsum(torch.randn(2, 48, 1, generator=torch.Generator().manual_seed(0)), dim=1)
     frozen_pass(mup.eval(), x)
-    assert len(calls) == 2 * 3 * 2 + 1 and all(torch.equal(result, out * DEPTH) for out, result in calls)
+    assert len(calls) == 2 * 4 * 2 + 2 and all(torch.equal(result, out * depth) for out, result in calls)
 
 
 def rates_of(model, opt):
@@ -484,7 +497,7 @@ def test_an_old_save_at_another_depth_stops(trained, tmp_path):
     with pytest.raises(ValueError, match="has no rule.*no flag gives this model"):
         M.load_backbone(path)
     folder, _ = trained("[E]", MUP_E)
-    shutil.copy(folder / "t_final_optimizer.pth", tmp_path / "f_optimizer.pth")
+    shutil.copy(folder / "t_0k_optimizer.pth", tmp_path / "f_optimizer.pth")
     with pytest.raises(ValueError, match="has no rule.*no flag gives this model"):
         run(E + L_REP["[E]"] + L9 + MUP_E + CORPUS + ["--steps", "2", "--save-dir", str(tmp_path / "run"), "--resume",
                                                       str(path)])
@@ -500,7 +513,7 @@ def test_a_resume_needs_the_mup_flags_of_its_save(trained, tmp_path):
     train step 2."""
     folder, _ = trained("[E]", MUP_E)
     resume = E + L_REP["[E]"] + CORPUS + ["--steps", "3", "--save-dir", str(tmp_path), "--resume",
-                                          str(folder / "t_final.pth")]
+                                          str(folder / "t_0k.pth")]
     other = {"--mup-base-width": "128", "--mup-init-input": "0.5"}
     for flag, value in other.items():
         flags = list(MUP_E)
@@ -514,13 +527,13 @@ def test_a_resume_needs_the_mup_flags_of_its_save(trained, tmp_path):
     for record in ("none", "old"):
         old = tmp_path / record
         old.mkdir()
-        state = dict(stored(folder / "t_final.pth"))
+        state = dict(stored(folder / "t_0k.pth"))
         if record == "none":
             del state[M.MUP_RECORD]
         else:
             state[M.MUP_RECORD] = old_record()
         torch.save(state, old / "t_final.pth")
-        shutil.copy(folder / "t_final_optimizer.pth", old / "t_final_optimizer.pth")
+        shutil.copy(folder / "t_0k_optimizer.pth", old / "t_final_optimizer.pth")
         run(E + L_REP["[E]"] + CORPUS + ["--steps", "2", "--save-dir", str(old / "run"), "--resume",
                                          str(old / "t_final.pth")] + MUP_E)
         assert M.mup_of(torch.load(old / "run" / "t_final.pth")) == RECORD_E
@@ -535,18 +548,18 @@ def test_a_resume_with_another_rule_stops(trained, tmp_path):
     mup, completep = trained("[E]", MUP_E)[0], trained("[E]", COMPLETEP_E)[0]
     old = tmp_path / "old"
     old.mkdir()
-    state = dict(stored(mup / "t_final.pth"))
+    state = dict(stored(mup / "t_0k.pth"))
     state[M.MUP_RECORD] = old_record()
-    torch.save(state, old / "t_final.pth")
-    shutil.copy(mup / "t_final_optimizer.pth", old / "t_final_optimizer.pth")
+    torch.save(state, old / "t_0k.pth")
+    shutil.copy(mup / "t_0k_optimizer.pth", old / "t_0k_optimizer.pth")
     flags = {"--mup": "--mup true --completep false", "--completep": "--mup false --completep true"}
     for folder, saved_rule, rule in ((mup, "--mup", "--completep"), (completep, "--completep", "--mup"),
                                      (old, "--mup", "--completep")):
         with pytest.raises(SystemExit, match=f"the save has {flags[saved_rule]}, and the command has {flags[rule]}"):
             run(E + L_REP["[E]"] + CORPUS + RULES[rule] + ["--steps", "2", "--save-dir", str(tmp_path / "run"),
-                                                          "--resume", str(folder / "t_final.pth")])
+                                                          "--resume", str(folder / "t_0k.pth")])
     run(E + L_REP["[E]"] + CORPUS + COMPLETEP_E + ["--steps", "2", "--save-dir", str(tmp_path / "next"), "--resume",
-                                                   str(completep / "t_final.pth")])
+                                                   str(completep / "t_0k.pth")])
     assert M.mup_of(torch.load(tmp_path / "next" / "t_final.pth")) == dict(BASE_E, rule=M.COMPLETEP_RULE)
 
 
@@ -557,10 +570,10 @@ def test_a_save_with_no_mup_record_does_not_resume_with_completep(flags, trained
     --completep had CompleteP, thus a --resume of this save with --completep true stops. With --mup true, it resumes as
     before (test_a_resume_needs_the_mup_flags_of_its_save)."""
     folder = trained("[E]", flags)[0]
-    state = dict(stored(folder / "t_final.pth"))
+    state = dict(stored(folder / "t_0k.pth"))
     state.pop(M.MUP_RECORD, None)
     torch.save(state, tmp_path / "t_final.pth")
-    shutil.copy(folder / "t_final_optimizer.pth", tmp_path / "t_final_optimizer.pth")
+    shutil.copy(folder / "t_0k_optimizer.pth", tmp_path / "t_final_optimizer.pth")
     text = r"the save has --completep \(no record\), and the command has --completep true"
     with pytest.raises(SystemExit, match=text):
         run(E + L_REP["[E]"] + CORPUS + COMPLETEP_E + ["--steps", "2", "--save-dir", str(tmp_path / "run"),
