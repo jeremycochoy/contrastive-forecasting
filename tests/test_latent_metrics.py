@@ -14,6 +14,7 @@ import numpy as np
 import pytest
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.linear_model import RidgeCV
+from sklearn.metrics import balanced_accuracy_score
 from sklearn.model_selection import GroupKFold
 from sklearn.svm import LinearSVC
 
@@ -756,7 +757,8 @@ def test_the_probes_on_held_out_datasets_do_not_read_the_dataset():
 
 def test_the_probes_take_the_halves_of_the_split_function():
     """probe_split and probe_scores read the halves of ``split``, here random_half_split on held-out datasets. 12
-    datasets: each seed gives other test halves."""
+    datasets: each seed gives other test halves. The logistic regression searches C on the folds of probe_split, by the
+    series of the fit half (search_groups): its C and its accuracy are those of probe on these folds."""
     z, domain, dataset, series = datasets(n=12)
     for seed in range(3):
         fit, test = LM.random_half_split(domain, dataset, seed)
@@ -764,8 +766,14 @@ def test_the_probes_take_the_halves_of_the_split_function():
         assert dropped == [] and len(splits) == LM.SEARCH_FOLDS
         np.testing.assert_array_equal(split_fit, fit), np.testing.assert_array_equal(split_test, test)
     out = LM.probe_scores(z, domain, dataset, seed=1, k=5, draws=2, search_groups=series, split=LM.random_half_split,
-                          names=("lda",))
+                          names=("lda", "logistic"))
     assert out["windows"] == len(LM.random_half_split(domain, dataset, 1)[1]) and out["classes"] == 3
+    fit, test, splits, _ = LM.probe_split(domain, dataset, series, 1, LM.random_half_split)
+    make, grid = LM.PROBES["logistic"]
+    model, c, _ = LM.probe(make(5), grid, z[fit], domain[fit], splits)
+    logistic = out["probes"]["logistic"]
+    assert logistic["C"] == c and logistic["fits"] == len(grid) * LM.SEARCH_FOLDS + 1
+    assert logistic["accuracy"] == balanced_accuracy_score(domain[test], model.predict(z[test]))
 
 
 def test_the_c_search_folds_by_the_search_groups():
