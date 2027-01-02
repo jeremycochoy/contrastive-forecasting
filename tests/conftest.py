@@ -9,7 +9,8 @@ GPU tests (the gpu mark) run in the first GPU_WORKERS workers only (CF_TEST_GPU_
 with the most free memory. The other workers see no GPU. The main process does not start CUDA: a fork after the
 start of CUDA can not use the GPU.
 
-CF_TEST_WORKERS sets the count of all the workers. With 1, the tests run in the main process, in the order of pytest.
+CF_TEST_WORKERS sets the count of all the workers. With 1, and with --doctest-modules, the tests run in the main
+process, in the order of pytest.
 
 TORCHINDUCTOR_VEC_ISA_OK=1 changes no code path on elisa: with and without it, inductor finds AVX2 only (2027-01-01).
 """
@@ -108,9 +109,9 @@ NO_GPU = False   # True in a CPU worker: it sees no GPU and never starts CUDA
 # 2 GPU workers take 37 to 46 % less time than 1, and less than 2,000 MiB together. A third one gave no gain.
 GPU_WORKERS = count_of("CF_TEST_GPU_WORKERS", str(min(2, WORKERS or 1)))
 # CF_TEST_GPU_MIB: the limit of the memory of the allocator of torch for each GPU worker, in MiB ("800,250": 800 MiB for
-# the first GPU worker, 250 for each other one. Empty: no limit). The memory of CUDA itself (450 to 480 MiB for each
-# worker) comes on top. A test above its limit fails. Only the first GPU worker runs the large groups: the largest test
-# (test_speed, 8 rows of the default model) allocates 648 MiB at its peak.
+# the first GPU worker, 250 for each other one. Empty: no limit. A limit below 1 stops the session). The memory of CUDA
+# itself (450 to 480 MiB for each worker) comes on top. A test above its limit fails. Only the first GPU worker runs the
+# large groups: the largest test (test_speed, 8 rows of the default model) allocates 648 MiB at its peak.
 GPU_MIB = [int(m) for m in os.environ.get("CF_TEST_GPU_MIB", "800,250").split(",") if m]
 # The files with GPU tests: a GPU worker collects them, runs their GPU tests, and gives their other tests to the next
 # workers that ask. The short GPU group of test_timestral_blocks.py comes first: then the first GPU worker takes the
@@ -139,6 +140,9 @@ def pytest_configure(config):
         raise pytest.UsageError(f"CF_TEST_GPU_WORKERS={os.environ.get('CF_TEST_GPU_WORKERS')}: give a count of GPU "
                                 f"workers from 1 to the count of workers ({WORKERS}). Only a GPU worker runs the GPU "
                                 "tests and collects the files of GPU_FILES")
+    if any(m < 1 for m in GPU_MIB):
+        raise pytest.UsageError(f"CF_TEST_GPU_MIB={os.environ.get('CF_TEST_GPU_MIB')}: give each limit in MiB as a "
+                                "count of 1 or more (no value: no limit)")
     if config.option.basetemp is None:
         config.option.basetemp = config.private_basetemp = tempfile.mkdtemp(prefix="cf-tests-")
 
@@ -163,7 +167,9 @@ def the_state_of_torch():
 
 
 def parallel(config):
-    return WORKERS > 1 and not config.option.collectonly
+    """True with 2 workers or more. --doctest-modules collects the doctests of each Python file, also of a file that is
+    not a test file (units_of): then the tests run in the main process, as with CF_TEST_WORKERS=1."""
+    return WORKERS > 1 and not config.option.collectonly and not config.getoption("doctestmodules", False)
 
 
 def group_key(item):
@@ -182,16 +188,25 @@ def ignored(config, folder, file):
                for k in range(1, len(parts) + 1))
 
 
+def collected(config, path):
+    """True for a file that pytest collects in a directory: a Python file of python_files, or a text file of the
+    doctests (--doctest-glob, test*.txt by default, as pytest: the name, or the path for a pattern with a /)."""
+    if path.suffix == ".py":
+        return any(fnmatch.fnmatch(path.name, pattern) for pattern in config.getini("python_files"))
+    globs = (config.getoption("doctestglob") or ["test*.txt"]) if config.pluginmanager.has_plugin("doctest") else []
+    return any(py.path.local(path).check(fnmatch=glob) for glob in globs)
+
+
 def units_of(config):
-    """The test files of the command, the files of FIRST first. A directory gives its test files that pytest does not
-    ignore. A unit is a tuple of the arguments of one file: the test ids of one file make one unit, thus one worker
-    collects them, and their module fixtures start one time, as in one process. A whole file replaces the test ids of
-    the same file."""
-    patterns, units = config.getini("python_files"), {}
+    """The test files of the command, the files of FIRST first. A directory gives its test files (collected) that pytest
+    does not ignore. A unit is a tuple of the arguments of one file: the test ids of one file make one unit, thus one
+    worker collects them, and their module fixtures start one time, as in one process. A whole file replaces the test
+    ids of the same file."""
+    units = {}
     for arg in config.args:
         path = Path(config.invocation_params.dir, arg.split("::")[0])
         if path.is_dir():
-            for file in sorted(p for p in path.rglob("*.py") if any(fnmatch.fnmatch(p.name, pat) for pat in patterns)
+            for file in sorted(p for p in path.rglob("*") if p.is_file() and collected(config, p)
                                and not ignored(config, path, p)):
                 units[file.resolve()] = [str(file)]
         elif "::" not in arg:

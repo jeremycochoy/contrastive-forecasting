@@ -1,9 +1,9 @@
 """The runner of tests/conftest.py (#534) on a small suite of its own, in one process with pytester: each worker reports
-the result of each test and each skip of a module, a failed test and a worker that stops fail the suite, and a test
-reads 1 thread and no GPU. A file that pytest ignores does not run. A wrong count of workers stops the session, and so
-does a file or a group of tests that no worker runs. The limit of -x and --maxfail and a collection error stop the
-workers at once (SIGKILL after STOP_SECONDS), and a worker stops at its own limit. A worker with no task waits while a
-task can come for it."""
+the result of each test and each skip of a module, a failed test, a failed doctest and a worker that stops fail the
+suite, and a test reads 1 thread and no GPU. A file that pytest ignores does not run. A wrong count of workers or a GPU
+memory limit below 1 MiB stops the session, and so does a file or a group of tests that no worker runs. The limit of
+-x and --maxfail and a collection error stop the workers at once (SIGKILL after STOP_SECONDS), and a worker stops at its
+own limit. A worker with no task waits while a task can come for it."""
 import os
 import shutil
 import site
@@ -108,6 +108,34 @@ def test_a_wrong_count_of_workers_stops_the_session(variables, pytester, monkeyp
     result = run(pytester, monkeypatch, ONE_GPU_FILE)
     assert result.ret == pytest.ExitCode.USAGE_ERROR
     result.stderr.fnmatch_lines([f"*{next(iter(variables))}={next(iter(variables.values()))}*"])
+
+
+@pytest.mark.group("counts")
+@pytest.mark.parametrize("limits", ["800,0", "-5"])
+def test_a_gpu_memory_limit_below_1_mib_stops_the_session(limits, pytester, monkeypatch):
+    """The input of review 8 of #534: the limit 0 gave its GPU worker no limit. A negative limit gave an error in the
+    first GPU test of its worker."""
+    monkeypatch.setenv("CF_TEST_WORKERS", "3")
+    monkeypatch.setenv("CF_TEST_GPU_MIB", limits)
+    result = run(pytester, monkeypatch, ONE_GPU_FILE)
+    assert result.ret == pytest.ExitCode.USAGE_ERROR
+    result.stderr.fnmatch_lines([f"*CF_TEST_GPU_MIB={limits}*"])
+
+
+@pytest.mark.group("doctests")
+@pytest.mark.parametrize("option, file, text", [
+    ((), "test_notes.txt", ">>> 1 + 1\n3\n"),
+    (("--doctest-glob=*.rst",), "notes.rst", ">>> 1 + 1\n3\n"),
+    (("--doctest-modules",), "helpers.py", 'def two():\n    """\n    >>> 1 + 1\n    3\n    """\n')],
+    ids=["test*.txt", "--doctest-glob", "--doctest-modules"])
+def test_a_failing_doctest_fails_the_suite(option, file, text, pytester, monkeypatch):
+    """The input of review 8 of #534: pytest collects the doctests of the text files of --doctest-glob (test*.txt by
+    default) and, with --doctest-modules, of each Python file, also of a file that is not a test file. Before, the
+    workers collected the Python test files only, and the suite passed."""
+    monkeypatch.setenv("CF_TEST_WORKERS", "2")
+    result = run(pytester, monkeypatch, {file: text, "test_b.py": "def test_b():\n    pass\n"}, *option)
+    result.assert_outcomes(passed=1, failed=1)
+    assert result.ret == 1
 
 
 # The helpers of the files of the small suites below. Flag files of the test folder give the order of the events, not
@@ -463,11 +491,11 @@ def test_the_skips_of_a_module_count_in_the_summary(pytester, monkeypatch):
 @pytest.mark.group("sigkill")
 def test_a_worker_that_ignores_sigterm_gets_sigkill_after_the_stop_time(pytester, monkeypatch):
     """At the limit of -x, test_b_waits ignores SIGTERM and makes no call on its pipe: SIGTERM and the end of the pipe
-    do not stop it. The main process sends SIGKILL after STOP_SECONDS (0.5 s here, 5 s by default). Without SIGKILL, the
-    worker writes the flag no-sigkill after 60 s and exits. test_fails is not the last test of its file: its worker
+    do not stop it. The main process sends SIGKILL after STOP_SECONDS (0.05 s here, 5 s by default). Without SIGKILL,
+    the worker writes the flag no-sigkill after 60 s and exits. test_fails is not the last test of its file: its worker
     asks for no task before it, thus the other worker runs test_b.py."""
     monkeypatch.setenv("CF_TEST_WORKERS", "2")
-    monkeypatch.setenv("CF_TEST_STOP_SECONDS", "0.5")
+    monkeypatch.setenv("CF_TEST_STOP_SECONDS", "0.05")
     result = run(pytester, monkeypatch, {"test_a.py": WAIT + """
         def test_fails():
             wait_for("b-waits")
