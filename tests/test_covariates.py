@@ -228,7 +228,7 @@ def test_a_past_covariate_row_reads_no_target_row():
 
 def tiny_backbone(**kwargs):
     torch.manual_seed(0)
-    config = dict(width=8, heads=1, encoder_layers=4, forecaster_layers=4, query_tokens=True, block_size=4,
+    config = dict(width=8, heads=2, encoder_layers=4, forecaster_layers=4, query_tokens=True, block_size=4,
                   window=8, dtype="fp32")
     model = M.TimestralBackbone(**{**config, **kwargs})
     model.make_teacher()

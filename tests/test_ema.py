@@ -16,9 +16,9 @@ import train  # noqa: E402
 DATA = Path(__file__).resolve().parent / "data"
 CORPUS = ["--data-root", str(DATA / "corpus"), "--data-index", str(DATA / "index.json.gz")]
 # The loss of the runs of #513 on the smallest model that runs the same code (#534): width 8, 1 head, 1 layer in each
-# stack, 4 patches with forecast blocks of 1 to 2 patches. The 2 steps are the middle step and the last step of the ramp.
+# stack, 4 patches with forecast blocks of 1 to 2 patches. 3 steps: a teacher that stops after 2 updates fails.
 TINY = ["--arch", "timestral", "--query-tokens", "--loss", "contrastive", "--width", "8", "--heads", "1",
-        "--encoder-layers", "1", "--forecaster-layers", "1", "--window", "64", "--forecast-block", "2", "--steps", "2",
+        "--encoder-layers", "1", "--forecaster-layers", "1", "--window", "64", "--forecast-block", "2", "--steps", "3",
         "--batch-size", "4", "--composite-ratio", "0.25", "--crossfade-ratio", "0.25", "--seed", "2", "--warmup", "1",
         "--device", "cpu", "--log-every", "1", "--save-every", "1000", "--save-at", "", "--run-name", "t"] + CORPUS
 # The momentum of the old code (f4e58134) with the defaults --steps 166000 and --ema-tau 0.99995, at the first step,
@@ -65,12 +65,12 @@ def weights(model):
             [p.detach().clone() for part in parts.values() for p in part.parameters()])
 
 
-# The ramp of --ema-tau 0.9 over 2 steps: 0.9 + 0.1 * step / 2.
+# The ramp of --ema-tau 0.9 over 3 steps: 0.9 + 0.1 * step / 3.
 @pytest.mark.parametrize("flags, taus", [
-    (["--ema-tau", "0.9"], [0.95, 1.0]),
-    (["--ema-tau", "0.9", "--ema-schedule", "constant"], [0.9, 0.9]),
-    (["--ema-tau", "0"], [0.0, 0.0]),
-    (["--ema-tau", "0", "--ema-schedule", "constant"], [0.0, 0.0])])
+    (["--ema-tau", "0.9"], [0.9333333333333333, 0.9666666666666667, 1.0]),
+    (["--ema-tau", "0.9", "--ema-schedule", "constant"], [0.9, 0.9, 0.9]),
+    (["--ema-tau", "0"], [0.0, 0.0, 0.0]),
+    (["--ema-tau", "0", "--ema-schedule", "constant"], [0.0, 0.0, 0.0])])
 def test_the_teacher_update_uses_the_momentum_of_the_step(flags, taus, small_shuffle_buffer, tmp_path, monkeypatch):
     # At each step: teacher <- tau * teacher + (1 - tau) * student, with the tau of the column ema_tau. At tau 0, the
     # teacher copies the student.

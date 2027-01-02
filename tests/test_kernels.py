@@ -539,14 +539,15 @@ def dropout_reference_by_chunks(qkv, weight, mask, skip, seed, p, chunk=1024):
 
 
 @pytest.mark.group("attention")
-@pytest.mark.parametrize("streams", ["context", "two", "queries only"])
-def test_attention_dropout_at_the_shapes_of_the_run(streams):
+@pytest.mark.parametrize("streams, T", [("context", 1104), ("two", 144), ("queries only", 144)])
+def test_attention_dropout_at_the_shapes_of_the_run(streams, T):
     """test_attention_with_dropout in float32 with the heads, the forecast blocks and the dropout of the dropout run: 8
     heads of 32 (width 256), forecast blocks of 1 to 64 patches, and dropout 0.1. The longest block has 64 patches
     (Intervals.reach): a dK/dV program of the query keys then reads 3 tiles of 32 query tokens, against 2 with blocks
-    of 1 to 9 patches. 144 patches hold this block (the run has 2,048): more patches only make more tiles of the same
-    kinds. The reference takes one chunk of tokens, one row and one head at a time (dropout_reference_by_chunks)."""
-    T, p, seed = 144, 0.1, seed_of(2026)
+    of 1 to 9 patches. 144 patches hold this block (the run has 2,048). The context stream has 1,104 patches: a loop
+    of a kernel that stops at 1,024 keys or tokens fails (1,104 is a multiple of 16, as 144: Triton compiles no new
+    kernel). The reference takes one chunk of tokens, one row and one head at a time (dropout_reference_by_chunks)."""
+    p, seed = 0.1, seed_of(2026)
     mask, iv = time_masks(3, T, streams != "context", K=64)
     assert int(iv.reach) == (1 if streams == "context" else 64)
     skip = T if streams == "queries only" else 0
