@@ -837,10 +837,12 @@ elisa.
   follow a symlink to a folder. For such a collection, use `CF_TEST_WORKERS=1`: then pytest collects the files itself.
   `--doctest-modules` collects the doctests of each Python file: then all the tests run in the main process, as with
   `CF_TEST_WORKERS=1`.
-- `python3 -m pytest tests --lf` runs the tests that failed in the last run. The main process keeps the failed tests of
-  each run in the cache of pytest (`.pytest_cache`). With `--lf`, and with `--ff`, `--nf` and `--sw`, the tests run in
-  the main process, as with `CF_TEST_WORKERS=1`: a worker collects its own files only, and there `--lf` also ran each
-  test of a file with no failure.
+- `python3 -m pytest tests --lf` runs the tests that failed in the last run. When the cache holds no failed test, it
+  runs all the tests, as pytest does by default (`--lfnf all`). The main process keeps the failed tests of each run in
+  the cache of pytest (`.pytest_cache`). After an error in the collection of a file or of a class, the next run with
+  workers puts the tests of the file or of the class in its place, and no class stays in the cache. With `--lf`, and
+  with `--ff`, `--nf` and `--sw`, the tests run in the main process, as with `CF_TEST_WORKERS=1`: a worker collects its
+  own files only, and there `--lf` also ran each test of a file with no failure.
 - `CF_TEST_WORKERS=1` runs all the tests in the main process, in the order of pytest, with the collection of garbage and
   with no limit of GPU memory: use it with a debugger.
 
@@ -942,8 +944,9 @@ steps 4 to 6 must be 1 step/s or more. The load of the host can make a measureme
 bound, the test measures it again, with 4 measurements in total at most. The test allocates 648 MiB of GPU memory at its
 peak. It also checks the fast step of `--arch timestral`: no wait for the GPU in its forward and backward, the same
 forecast blocks, the same values in the losses CSV, a compiled layer that changes the numbers less than the bf16
-rounding, no gradient checkpoint around the compiled layers, and a compiled head that changes them less than the TF32
-rounding of the head. The compiled head reads 2 counts of latents with one compile, and a head run takes segments that
+rounding, no gradient checkpoint around the compiled layers, and a compiled head that changes the loss and the
+gradients by at most 2 times the difference of the eager head with TF32 and in float32 (the loss by 1e-6 more). The
+compiled head reads 2 counts of latents with one compile, and a head run takes segments that
 grow in the memory cache of torch.
 The check of no wait also runs on the contrastive loss and the parts of its losses CSV, with and without the
 representation pair.

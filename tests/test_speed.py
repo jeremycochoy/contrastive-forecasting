@@ -7,8 +7,8 @@ test takes about 1,400 MiB of GPU memory for 3 s.
 
 The parts of the fast step: a step waits for the GPU one time, after the backward, for one copy of the loss, the loss
 terms and the count of the paper draw. The forward and the backward make no sync, and the random draws do not change.
-A compiled layer changes the numbers less than the bf16 rounding, and a compiled head changes them less than the TF32
-rounding of the head.
+A compiled layer changes the numbers less than the bf16 rounding, and a compiled head changes the loss and the gradients
+by at most 2 times the difference of the eager head with TF32 and in float32 (the loss by 1e-6 more).
 """
 import csv
 import gc
