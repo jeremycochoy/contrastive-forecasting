@@ -765,15 +765,15 @@ python3 -m pytest tests
 
 The command runs the 700 tests, the GPU tests included. On elisa, with warm caches of Triton and torch.compile, it takes
 18 to 26 s, and 83 to 94 s of CPU time (user and sys). The time changes with the jobs of other users on the GPU and on
-the host. These are 12 runs of 4d875a4d4 on 2027-01-02 (nice 0, a load of 79 to 104 on 32 cores): 20.6 s (median) on GPU
-0 (6 runs, 10.9 GB of other jobs) and 19.7 s on GPU 1 (6 runs, 5.6 GB of other jobs). Before #534 it took 4,561 s and
-776 s of CPU time at nice 19, in 4 parts: 658 tests passed, and `test_speed` failed its bound of 1 step/s under the load
-of the host (0.52 steps/s). The start (Python, pytest, torch, `torch._dynamo`, the code of the training and `score.py`,
-to the configure of pytest) takes 4.5 s of wall time (3.3 to 9.3 s), and a run is 5.1 s (3.9 to 10.0 s) longer than the
-time of the session that pytest prints (e268b1906). In these runs, the 3 GPU workers end last, 14 to 19 s after the
-fork: the GPU tests hold about 46 s of work for them, and a GPU sync waits 8 to 14 ms on a GPU with the jobs of other
-users. The first run on a machine compiles the kernels of Triton and the graphs of torch.compile: it takes more than 15
-minutes at nice 19 on elisa.
+the host. These are 12 runs of 4d875a4d4 on 2027-01-02 (699 tests, before 1 more test of the runner; nice 0, a load of
+79 to 104 on 32 cores): 20.6 s (median) on GPU 0 (6 runs, 10.9 GB of other jobs) and 19.7 s on GPU 1 (6 runs, 5.6 GB of
+other jobs). Before #534 it took 4,561 s and 776 s of CPU time at nice 19, in 4 parts: 658 tests passed, and
+`test_speed` failed its bound of 1 step/s under the load of the host (0.52 steps/s). The start (Python, pytest, torch,
+`torch._dynamo`, the code of the training and `score.py`, to the configure of pytest) takes 4.5 s of wall time (3.3 to
+9.3 s), and a run is 5.1 s (3.9 to 10.0 s) longer than the time of the session that pytest prints (e268b1906). In these
+runs, the 3 GPU workers end last, 14 to 19 s after the fork: the GPU tests hold about 46 s of work for them, and a GPU
+sync waits 8 to 14 ms on a GPU with the jobs of other users. The first run on a machine compiles the kernels of Triton
+and the graphs of torch.compile: it takes more than 15 minutes at nice 19 on elisa.
 
 `tests/conftest.py` runs the tests in parallel (#534):
 
@@ -840,9 +840,9 @@ minutes at nice 19 on elisa.
 - `python3 -m pytest tests --lf` runs the tests that failed in the last run. When the cache holds no failed test, it
   runs all the tests, as pytest does by default (`--lfnf all`). The main process keeps the failed tests of each run in
   the cache of pytest (`.pytest_cache`). After an error in the collection of a file or of a class, the cache holds the
-  file or the class until a run with workers collects it with no error. That run puts its tests in its place. With
-  `--lf`, and with `--ff`, `--nf` and `--sw`, the tests run in the main process, as with `CF_TEST_WORKERS=1`: a worker
-  collects its own files only, and there `--lf` also ran each test of a file with no failure.
+  file or the class. A run with workers that collects it with no error puts its tests in its place. With `--lf`, and
+  with `--ff`, `--nf` and `--sw`, the tests run in the main process, as with `CF_TEST_WORKERS=1`: a worker collects its
+  own files only, and there `--lf` also ran each test of a file with no failure.
 - `CF_TEST_WORKERS=1` runs all the tests in the main process, in the order of pytest, with the collection of garbage and
   with no limit of GPU memory: use it with a debugger.
 
