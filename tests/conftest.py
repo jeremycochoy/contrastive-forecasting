@@ -234,6 +234,7 @@ class Sender:
 
     def __init__(self, conn, config):
         self.conn, self.config = conn, config
+        self.children = {}   # {a file or a class: its tests and classes, also those that -k or -m leaves out}
 
     def send(self, kind, report):
         self.conn.send((kind, self.config.hook.pytest_report_to_serializable(config=self.config, report=report)))
@@ -244,7 +245,10 @@ class Sender:
 
     @pytest.hookimpl(trylast=True)
     def pytest_collectreport(self, report):
-        if not report.passed:   # an error, or a skip of a module (pytest.skip(allow_module_level=True), importorskip)
+        if report.passed:
+            self.children.setdefault(report.nodeid, []).extend(
+                node.nodeid for node in report.result if node.nodeid != report.nodeid)   # a class and its instance
+        else:   # an error, or a skip of a module (pytest.skip(allow_module_level=True), importorskip)
             self.send("collectreport", report)
 
     @pytest.hookimpl(trylast=True)
@@ -267,7 +271,8 @@ class Worker:
             gc.enable()
         config = session.config
         config.pluginmanager.unregister(name="terminalreporter")
-        config.pluginmanager.register(Sender(conn, config), "cf-sender")
+        self.sender = Sender(conn, config)
+        config.pluginmanager.register(self.sender, "cf-sender")
 
     def collect(self, unit):
         """The groups {key: [items]} of a file: the groups of the mark group(name, first=True) first, then in the order
@@ -304,7 +309,8 @@ class Worker:
                 continue
             mine = next((k for k in groups if self.may_run(k)), next((k for k in groups if not k[0]), None))
             self.conn.send(("groups", (unit, {k: [item.nodeid for item in groups[k]] for k in groups if k != mine},
-                                       [item.nodeid for items in groups.values() for item in items])))
+                                       sum(len(items) for items in groups.values()), self.sender.children)))
+            self.sender.children = {}
             if mine is not None:
                 return groups[mine]
 
@@ -477,12 +483,12 @@ class Workers:
         elif kind == "lost":
             self.lost.append(value)
         elif kind == "groups":
-            unit, keys, ids = value
+            unit, keys, count, children = value
             state["collects"] = None
-            self.ids.update({(unit, key): group for key, group in keys.items()})
+            self.ids.update({(unit, key): ids for key, ids in keys.items()})
             self.queue[:0] = [(unit, key, key[0], key[2]) for key in keys]
-            self.session.testscollected += len(ids)
-            self.collected(ids)
+            self.session.testscollected += count
+            self.collected(children)
         elif kind == "start":
             state["test"] = value
             hook.pytest_runtest_logstart(nodeid=value[0], location=value[1])
@@ -504,19 +510,20 @@ class Workers:
                 warning_message=warnings.WarningMessage(message, UserWarning, filename, lineno), when="runtest",
                 nodeid=nodeid, location=location))
 
-    def collected(self, ids):
-        """ids: the tests of a file that a worker collected. After an error in the collection of the file or of a class
-        of the file, the cache of pytest (--lf) holds the file or the class as failed: each of the 2 then gets its tests
-        in its place. The report of each test then takes the test out of the cache, or keeps it. A worker sends no
-        report of a good collection. In pytest, the report of a file also puts its classes in the cache, after the
-        reports of the classes: no report then takes a class out, and --lf ran the tests of the class only."""
+    def collected(self, children):
+        """children: {a file or a class that a worker collected: its tests and classes}. After an error in the collection
+        of a file or of a class, the cache of pytest (--lf) holds it as failed. After a good collection, each of its tests
+        takes its place, also a test that -k leaves out. The report of each test then takes the test out of the cache, or
+        keeps it. A file with no report of its collection (the command gives ids of its tests) stays in the cache, and
+        --lf runs the full file. In pytest, the report of a file also puts its classes in the cache, after the reports of
+        the classes: no report then takes a class out, and --lf ran the tests of the class only."""
         cache = self.config.pluginmanager.get_plugin("lfplugin")
-        if cache is None or not cache.lastfailed:
-            return
-        parents = {test[:k] for test in ids for k in range(len(test)) if test.startswith("::", k)}
-        for parent in parents & cache.lastfailed.keys():
-            del cache.lastfailed[parent]
-            cache.lastfailed.update(dict.fromkeys((test for test in ids if test.startswith(parent + "::")), True))
+        parents = [] if cache is None else [node for node in children if node in cache.lastfailed]
+        while parents:
+            parent = parents.pop()
+            cache.lastfailed.pop(parent, None)
+            cache.lastfailed.update(dict.fromkeys(children[parent], True))
+            parents += [node for node in children[parent] if node in children]
 
     def stopping(self):
         """True after the limit of -x or --maxfail, or after a collection error."""

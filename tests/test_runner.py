@@ -206,6 +206,24 @@ def test_pytest_lf_keeps_no_class_after_a_collection_error_and_a_good_run(pytest
     assert result.ret == pytest.ExitCode.TESTS_FAILED
 
 
+@pytest.mark.parametrize("bad", ["raise ValueError\n", "import pytest\n\n\nclass TestA:\n"
+                                 "    @pytest.mark.parametrize('x', [1])\n    def test_hidden(self):\n        pass\n"], ids=["file", "class"])
+def test_pytest_lf_keeps_the_tests_that_k_leaves_out_after_a_collection_error(bad, pytester, monkeypatch):
+    """The input of review 13 of #534. The collection of a file, or of a class, fails. Then a run with -k leaves out
+    test_hidden of the class, and a test of another file fails: the cache of pytest must hold the 2 tests. --lf finds
+    test_hidden after a correction of the other test."""
+    monkeypatch.setenv("CF_TEST_WORKERS", "2")
+    shutil.copy(RUNNER.parents[1] / "pytest.ini", pytester.path)
+    text = "class TestA:\n    def test_selected(self):\n        pass\n\n    def test_hidden(self):\n        assert False\n"
+    other = "def test_selected_b():\n    assert {}\n"
+    run(pytester, monkeypatch, {"test_a.py": bad, "test_b.py": other.format(True)}, cache=True)
+    run(pytester, monkeypatch, {"test_a.py": text, "test_b.py": other.format(False)}, "-k", "selected",
+        cache=True).assert_outcomes(passed=1, failed=1)
+    result = run(pytester, monkeypatch, {"test_b.py": other.format(True)}, "--lf", cache=True)
+    result.assert_outcomes(passed=1, failed=1)
+    assert result.ret == pytest.ExitCode.TESTS_FAILED
+
+
 # The helpers of the files of the small suites below. Flag files of the test folder give the order of the events, not
 # the time. flag(name, text): a flag in one step (a rename), thus another worker never reads a part of its text.
 # wait_for(pattern): the test waits for a flag. after_next_request(request, name): the worker of the test

@@ -728,22 +728,22 @@ def test_the_frozen_passes_with_the_fused_kernels(width, heads, monkeypatch):
 def test_the_multivariate_b4_with_the_fused_kernels(query_tokens, width, heads, monkeypatch):
     """B4 of score.py --mode multivariate, with the time attention of kernels.attention (M.fuse_frozen) against the
     masks of torch, in float32. Row 1 is a past covariate of row 0, and it is blank after its context: from the second
-    pass on, the keys of row 1 stop before the end of the window. A horizon of 256 values with the query tokens: 2 full
-    forecast blocks of 8 query tokens, thus the second block also has 8 query tokens, as before #534 (3 blocks of 8, 8
-    and 4). With no query tokens, 160 values: 10 passes of one latent (TimestralBackbone.roll_out). The forecasts of
-    each row agree to the float32 rounding. One head of 64, and 8 heads of 24."""
+    pass on, the keys of row 1 stop before the end of the window. A horizon of 320 values with the query tokens: 3
+    forecast blocks of 8, 8 and 4 query tokens, as before #534. With no query tokens, 160 values: 10 passes of one latent
+    (TimestralBackbone.roll_out). The forecasts of each row agree to the float32 rounding. One head of 64, and 8 heads
+    of 24."""
     backbone, (x, series) = frozen_backbone(query_tokens, width, heads), frozen_rows()
     head = frozen_head(width)
     out, calls, attention = [], [], kernels.attention
     monkeypatch.setattr(kernels, "attention", lambda *a: calls.append(1) or attention(*a))
-    horizon = 256 if query_tokens else 160
+    horizon = 320 if query_tokens else 160
     for fused in (False, True):
         backbone.fused = False
         if fused:
             M.fuse_frozen(backbone, DEVICE)
         assert backbone.fused == fused
         out.append(score.Forecaster(backbone, head, horizon, "H", torch.device(DEVICE)).b4(x, series))
-    assert len(calls) == 2 + 2 * (2 if query_tokens else 10)   # the encoder, then each pass of the forecaster
+    assert len(calls) == 2 + 2 * (3 if query_tokens else 10)   # the encoder, then each pass of the forecaster
     for row in range(5):
         assert rel(torch.from_numpy(out[1][row]), torch.from_numpy(out[0][row])) < 1e-5
 
