@@ -63,16 +63,19 @@ def no_setting_of_the_session(monkeypatch):
     monkeypatch.setenv("PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1")
 
 
-def run(pytester, monkeypatch, suite, *options):
+def run(pytester, monkeypatch, suite, *options, cache=False):
     """pytester runs the test folder of ``suite`` ({file name: text}) with the runner and the pytest ``options``. The
     runner needs a main process with no CUDA: a fork after the start of CUDA can not hide the GPU. Thus the suite runs
-    in this process, or in a new process when CUDA runs in this one (CF_TEST_WORKERS=1 after a GPU test)."""
-    folder = pytester.mkdir("tests")
+    in this process, or in a new process when CUDA runs in this one (CF_TEST_WORKERS=1 after a GPU test). cache: the
+    session has the cache of pytest (the folder .pytest_cache), else -p no:cacheprovider. A second session of a test
+    reads the same folder."""
+    folder = pytester.path / "tests"
+    folder.mkdir(exist_ok=True)
     shutil.copy(RUNNER, folder / "conftest.py")
     for name, text in suite.items():
         (folder / name).parent.mkdir(exist_ok=True)
         (folder / name).write_text(textwrap.dedent(text))
-    args = ("--import-mode=importlib", "-p", "no:cacheprovider", *options, "tests")
+    args = ("--import-mode=importlib", *(() if cache else ("-p", "no:cacheprovider")), *options, "tests")
     if not torch.cuda.is_initialized():
         return pytester.runpytest_inprocess(*args)
     monkeypatch.setenv("PYTHONPATH", os.pathsep.join(filter(None, [str(RUNNER.parents[1]), os.environ.get("PYTHONPATH")])))
@@ -136,6 +139,22 @@ def test_a_failing_doctest_fails_the_suite(option, file, text, pytester, monkeyp
     result = run(pytester, monkeypatch, {file: text, "test_b.py": "def test_b():\n    pass\n"}, *option)
     result.assert_outcomes(passed=1, failed=1)
     assert result.ret == 1
+
+
+@pytest.mark.group("last-failed")
+def test_pytest_lf_runs_the_failed_test_of_a_run_with_workers(pytester, monkeypatch):
+    """The input of review 9 of #534: pytest --lf, with the options of pytest.ini. The main process of a run with 2
+    workers keeps the failed test in the cache of pytest. Then --lf runs that test only, in the main process: a worker
+    collects its own files only, and there --lf would run each test of a file with no failure."""
+    monkeypatch.setenv("CF_TEST_WORKERS", "2")
+    shutil.copy(RUNNER.parents[1] / "pytest.ini", pytester.path)
+    suite = {"test_a.py": "def test_a():\n    pass\n",
+             "test_b.py": "def test_b():\n    pass\n\n\ndef test_fails():\n    assert False\n"}
+    run(pytester, monkeypatch, suite, cache=True).assert_outcomes(passed=2, failed=1)
+    result = run(pytester, monkeypatch, {}, "--lf", cache=True)
+    result.assert_outcomes(failed=1)
+    result.stdout.fnmatch_lines(["*run-last-failure: rerun previous 1 failure*"])
+    assert result.ret == pytest.ExitCode.TESTS_FAILED
 
 
 # The helpers of the files of the small suites below. Flag files of the test folder give the order of the events, not

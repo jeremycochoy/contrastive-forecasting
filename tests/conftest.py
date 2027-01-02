@@ -5,12 +5,12 @@ WORKERS workers. A worker runs 1 thread of torch, thus the suite takes at most W
 asks the main process for the next test file, collects it (with its own imports), runs its tests, and sends each
 report to the main process, which prints it. A file can split into groups (the group mark): the first worker that
 collects the file runs one group, and the main process gives the other groups to the next workers that ask. The
-GPU tests (the gpu mark) run in the first GPU_WORKERS workers only (CF_TEST_GPU_WORKERS, 2 by default), on the GPU
+GPU tests (the gpu mark) run in the first GPU_WORKERS workers only (CF_TEST_GPU_WORKERS, 3 by default), on the GPU
 with the most free memory. The other workers see no GPU. The main process does not start CUDA: a fork after the
 start of CUDA can not use the GPU.
 
-CF_TEST_WORKERS sets the count of all the workers. With 1, and with --doctest-modules, the tests run in the main
-process, in the order of pytest.
+CF_TEST_WORKERS sets the count of all the workers. With 1, with --doctest-modules and with an option of the cache of
+pytest (--lf, --ff, --nf, --sw), the tests run in the main process, in the order of pytest.
 
 TORCHINDUCTOR_VEC_ISA_OK=1 changes no code path on elisa: with and without it, inductor finds AVX2 only (2027-01-01).
 """
@@ -169,10 +169,18 @@ def the_state_of_torch():
     yield
 
 
+# The options of the cache of pytest that select or order the tests of the whole session from the last runs (--lf,
+# --ff, --nf, --sw, --sw-skip). A worker collects its own files only: with --lf, it would run each test of a file with
+# no failure.
+CACHE_OPTIONS = ("lf", "failedfirst", "newfirst", "stepwise", "stepwise_skip")
+
+
 def parallel(config):
     """True with 2 workers or more. --doctest-modules collects the doctests of each Python file, also of a file that is
-    not a test file (units_of): then the tests run in the main process, as with CF_TEST_WORKERS=1."""
-    return WORKERS > 1 and not config.option.collectonly and not config.getoption("doctestmodules", False)
+    not a test file (units_of), and an option of CACHE_OPTIONS reads the tests of the whole session: then the tests run
+    in the main process, as with CF_TEST_WORKERS=1."""
+    return (WORKERS > 1 and not config.option.collectonly and not config.getoption("doctestmodules", False)
+            and not any(config.getoption(name, False) for name in CACHE_OPTIONS))
 
 
 def group_key(item):
