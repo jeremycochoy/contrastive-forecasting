@@ -29,9 +29,9 @@ The sizes. The GRU has 13 units in each direction and SIGReg draws 29 projection
 tests/sizes.py), in place of the 128 and 1,024 of the code: no code path reads the 2 sizes. No other dimension of a
 case that reads them has the value 13, 26 (the 2 directions), 39 (the 3 gates) or 29. Thus a code that mixes 2
 dimensions stops or gives other numbers. The recipe align_code is the recipe align with the sizes of the code and the
-seed of align before the sizes: its step 1 must give the row of step 1 of align before the sizes. Thus it finds a fault
-of the code at these sizes only, for example a limit above the small sizes. It stops after step 1 (STEPS): the steps 2
-and 3 read the AdamW update and the teacher update, and align and the 8 other recipes read them at the small sizes.
+seed of align before the sizes: its 3 rows must be the 3 rows of align before the sizes, bit for bit. Thus it finds a
+fault of the code at these sizes only, for example a limit above the small sizes, also in the AdamW update and the
+teacher update that the steps 2 and 3 read.
 
 The seed of each recipe (SEED) gives, at each step, 2 windows or more with targets, at 1 step or more a short series,
 and a mixup at step 1 or 2: as before #534, a later step reads the AdamW update of a mixed batch. In run C and in the
@@ -115,7 +115,7 @@ RECIPES = {"align": OURS + ROWS + EMA + OLD_DEFAULTS,
            "timestral_contrastive_dropkey": TIMESTRAL + ["--loss", "contrastive", "--dropkey", "0.7", "--batch-size",
                                                          "8", "--arma-ratio", "0.25", "--composite-ratio", "0.375",
                                                          "--crossfade-ratio", "0.125"] + EMA + NO_SPHERE}
-RECIPES["align_code"] = RECIPES["align"]   # with the sizes of the code (CODE_SIZES), 1 step (STEPS)
+RECIPES["align_code"] = RECIPES["align"]   # with the sizes of the code (CODE_SIZES)
 SEED = {"align": "347", "contrastive": "347", "values": "1", "additions": "59", "timestral_align": "15",
         "timestral_contrastive": "15", "timestral_run_c": "3", "timestral_run_c_sphere": "3",
         "timestral_contrastive_dropkey": "50", "align_code": "19"}
@@ -123,7 +123,6 @@ SEED = {"align": "347", "contrastive": "347", "values": "1", "additions": "59", 
 # dimension of a case that reads them has the value 13, 26 (the 2 directions), 39 (the 3 gates) or 29.
 UNITS, PROJECTIONS = 13, 29
 CODE_SIZES = ("align_code",)   # the recipes at the sizes of the code: 128 units and 1,024 projections
-STEPS = {"align_code": 1}   # the recipes that stop before step 3: {recipe: its last step}
 HEAD = ["--steps", "3", "--batch-size", "2", "--device", "cpu", "--run-name", "h"] + CORPUS
 # The heads: (the backbone case, the head). The heads of the paper read the model of the align case.
 HEADS = {**{head: ("align", head) for head in train_head.HEADS}, "timestral_resblock": ("timestral_align", "resblock")}
@@ -146,20 +145,6 @@ def check(losses_csv, expected):
     assert all(close(r[k], e[k]) for r, e in zip(rows, expected) for k in e)
 
 
-class Stop(Exception):
-    """The end of a recipe of STEPS."""
-
-
-def stop_after(last, rate):
-    """train.lr_at that stops the run at the start of the step after ``last``. The rate of each step is ``rate``: each
-    row of the steps before is the row of the whole run."""
-    def lr_at(step, args):
-        if step > last:
-            raise Stop
-        return rate(step, args)
-    return lr_at
-
-
 def sizes_of(case):
     """The sizes of a case, in a block: those of the code for a recipe of CODE_SIZES, else UNITS and PROJECTIONS."""
     return contextlib.nullcontext() if case in CODE_SIZES else sizes(UNITS, PROJECTIONS)
@@ -172,10 +157,7 @@ def train_case(case, path, folder):
     with pytest.MonkeyPatch.context() as patch, sizes_of(case):
         patch.setattr(data, "SHUFFLE_WINDOWS", SHUFFLE)
         if case in RECIPES:
-            if case in STEPS:
-                patch.setattr(train, "lr_at", stop_after(STEPS[case], train.lr_at))
-            with contextlib.suppress(Stop):
-                train.main(RECIPES[case] + SMALL + ["--seed", SEED[case], "--save-dir", str(path)])
+            train.main(RECIPES[case] + SMALL + ["--seed", SEED[case], "--save-dir", str(path)])
         else:
             backbone, head = HEADS[case]
             train_head.main(["--backbone", str(folder(backbone) / "t_final.pth"), "--head", head,
