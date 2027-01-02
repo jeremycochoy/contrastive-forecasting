@@ -106,8 +106,11 @@ def count_of(name, default):
 
 WORKERS = count_of("CF_TEST_WORKERS", str(min(9, os.cpu_count() or 1)))
 NO_GPU = False   # True in a CPU worker: it sees no GPU and never starts CUDA
-# 2 GPU workers take 37 to 46 % less time than 1, and less than 2,000 MiB together. A third one gave no gain.
-GPU_WORKERS = count_of("CF_TEST_GPU_WORKERS", str(min(2, WORKERS or 1)))
+# 3 GPU workers: a GPU sync waits 8 to 14 ms on a GPU with the jobs of other users, and the workers wait together. In
+# the timing lock (2027-01-02, one tree, one slot), 3 workers took 25.1 s for the suite and 2 workers 30.3 s, with
+# 2,354 and 1,744 MiB at their peak. The CUDA context of a worker alone takes 448 MiB: a fourth worker needs more than
+# 2,400 MiB.
+GPU_WORKERS = count_of("CF_TEST_GPU_WORKERS", str(min(3, WORKERS or 1)))
 # CF_TEST_GPU_MIB: the limit of the memory of the allocator of torch for each GPU worker, in MiB ("800,250": 800 MiB for
 # the first GPU worker, 250 for each other one. Empty: no limit. A limit below 1 stops the session). The memory of CUDA
 # itself (450 to 480 MiB for each worker) comes on top. A test above its limit fails. Only the first GPU worker runs the

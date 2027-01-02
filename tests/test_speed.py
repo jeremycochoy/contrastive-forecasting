@@ -44,9 +44,14 @@ def GPU(test):
 # GPU and for a machine with more load.
 MIN_STEPS_PER_S = 1.0
 ATTEMPTS = 4
-# The group of the tests that compile: one GPU worker then imports the compiler of torch (about 2 s of CPU time) and
-# keeps the graphs of the layers in its cache. first: the group with the most CPU time.
+# The 3 groups of the tests that compile, in 3 GPU workers: a GPU sync waits 8 to 14 ms on a GPU with the jobs of other
+# users, and the 3 workers wait together. A group keeps the graphs of its layers in the cache of its worker, and each
+# worker starts the compiler one time (about 2 s). first: the groups start before the other groups of the file. The last
+# test of each group is short (the compiled layer at the end of the file): a worker takes its next group when it starts
+# the last test of its group.
 COMPILED = pytest.mark.group("compiled", first=True)
+COMPILED_HEAD = pytest.mark.group("compiled-head", first=True)
+COMPILED_DROPOUT = pytest.mark.group("compiled-dropout", first=True)
 
 
 @GPU
@@ -131,7 +136,8 @@ def one_step(args, sync_check=False):
     """(loss, the gradients, the keys of the save, the names of the terms) of one step of a new model with fixed seeds.
     ``sync_check``: the step runs 2 times, the second time with an error at each sync (the first time compiles)."""
     torch.manual_seed(0)
-    model, _ = train.build(args, torch.device("cuda"))
+    with torch.device("cuda"):   # the weights start on the GPU: no copy of each weight to a busy GPU
+        model, _ = train.build(args, torch.device("cuda"))
     x, ids = batch("cuda")
     for check in (False, True) if sync_check else (False,):
         model.zero_grad(set_to_none=True)
@@ -233,47 +239,6 @@ def test_the_compiled_layers_with_dropout_keep_all_the_values_for_their_backward
     assert torch._functorch.config.activation_memory_budget == 1.0 and not model.checkpointing
 
 
-def layer_inputs(N=3, T=64, width=64, heads=2, seed=0):
-    """(x [N, T, width], the Intervals of the context mask with left padding in row 0, the variate mask of rows 0 and
-    1 as a target row and its past covariate row, cos, sin) of a layer."""
-    g = torch.Generator().manual_seed(seed)
-    pad = torch.zeros(N, T, dtype=torch.bool)
-    pad[0, :20] = True
-    valid = TB.key_validity(pad).cuda()
-    variate = TB.variate_mask(torch.tensor([0, 0, 1]).cuda(), torch.tensor([0, 1, 0]).cuda(), valid)
-    cos, sin = TB.Rotary(width // heads).cuda().tables(torch.arange(T, device="cuda"))
-    return torch.randn(N, T, width, generator=g).cuda(), TB.intervals(valid), variate, cos, sin
-
-
-@GPU
-@COMPILED
-@pytest.mark.parametrize("variate", [False, True])
-def test_a_compiled_layer_with_dropout_gives_the_gradient_of_its_own_forward(variate, float32_products):
-    """A compiled layer in training, with dropout 0.1 in the fused attention (2 heads of 32), in the feed-forward net,
-    after each branch and, with ``variate``, in the variate attention of torch, in float32: the gradient along a
-    random direction is the finite difference of the forward with the same draws (the generator of the GPU at the
-    same state). 2 passes with no new seed draw other masks. torch 2.9 with a memory budget below 1.0 draws the masks
-    of a recomputed dropout again in the backward: the gradient of a layer of this test then moves by about 4 %."""
-    torch.manual_seed(0)
-    layer = TB.TimestralLayer(64, 2, variate=variate, dropout=0.1, dtype="fp32").cuda().train()
-    M.compile_layers(torch.nn.ModuleList([layer]))
-    x, iv, rows, cos, sin = layer_inputs()
-    rows = rows if variate else None
-    w, direction = torch.randn_like(x), torch.randn_like(x)
-
-    def f(x, seed=5):
-        torch.cuda.manual_seed(seed)
-        return (layer(x, iv, cos, sin, variate_mask=rows) * w).double().sum()
-    x0 = x.clone().requires_grad_(True)
-    f(x0).backward()
-    slope = float((x0.grad.double() * direction).sum())
-    eps = 1e-2
-    with torch.no_grad():
-        difference = float((f(x + eps * direction) - f(x - eps * direction)) / (2 * eps))
-        assert not torch.equal(layer(x, iv, cos, sin, variate_mask=rows), layer(x, iv, cos, sin, variate_mask=rows))
-    assert abs(slope - difference) < 1e-3 * abs(difference)
-
-
 def dropout_spy(monkeypatch):
     """[the dropout of each call of kernels.heads_forward]: the forward kernel of the attention at 2 heads of 32. The
     custom operation of the attention calls it also in a compiled layer."""
@@ -283,7 +248,7 @@ def dropout_spy(monkeypatch):
 
 
 @GPU
-@COMPILED
+@COMPILED_DROPOUT
 def test_a_compiled_step_with_dropout_runs_the_fused_attention_and_repeats_with_the_same_seeds(float32_products,
                                                                                              monkeypatch):
     """A compiled step with --dropout 0.1 (2 heads of 32) runs the time attention of the student with the dropout of the
@@ -293,7 +258,8 @@ def test_a_compiled_step_with_dropout_runs_the_fused_attention_and_repeats_with_
     calls = dropout_spy(monkeypatch)
     args = train.parse_args(SMALL + ["--dropout", "0.1"])
     torch.manual_seed(0)
-    model, _ = train.build(args, torch.device("cuda"))
+    with torch.device("cuda"):
+        model, _ = train.build(args, torch.device("cuda"))
     x, ids = batch("cuda")
     out = []
     for _ in range(2):
@@ -308,7 +274,7 @@ def test_a_compiled_step_with_dropout_runs_the_fused_attention_and_repeats_with_
 
 
 @GPU
-@COMPILED
+@COMPILED_DROPOUT
 def test_a_save_of_the_eager_dropout_path_resumes_on_the_fused_kernels(tmp_path, capsys, monkeypatch):
     """The code f2c21236 trains --dropout 0.1 with the attention of torch and no compile. A save of this path (here
     --kernels torch --compile false, the save of step 1 of --save-at) resumes with the flags of the run: the compiled
@@ -352,7 +318,7 @@ def test_a_head_run_takes_segments_that_grow(tmp_path, monkeypatch):
 
 
 @GPU
-@COMPILED
+@COMPILED_HEAD
 def test_the_compiled_head_changes_the_numbers_less_than_tf32(matmul_tf32):
     """The resblock head of 21 quantiles (the head of a Timestral backbone), with the TF32 products of train_head.py:
     the compiled head and the eager head differ less than 2 times the eager head with TF32 and in float32 differ. The
@@ -380,3 +346,44 @@ def test_the_compiled_head_changes_the_numbers_less_than_tf32(matmul_tf32):
     rel = lambda a, b: float((out[a][1] - out[b][1]).norm() / out[b][1].norm())
     assert abs(out["compiled"][0] - out["eager"][0]) <= 2 * abs(out["eager"][0] - out["fp32"][0]) + 1e-6
     assert rel("compiled", "eager") <= 2 * rel("eager", "fp32")
+
+
+def layer_inputs(N=3, T=64, width=64, heads=2, seed=0):
+    """(x [N, T, width], the Intervals of the context mask with left padding in row 0, the variate mask of rows 0 and
+    1 as a target row and its past covariate row, cos, sin) of a layer."""
+    g = torch.Generator().manual_seed(seed)
+    pad = torch.zeros(N, T, dtype=torch.bool)
+    pad[0, :20] = True
+    valid = TB.key_validity(pad).cuda()
+    variate = TB.variate_mask(torch.tensor([0, 0, 1]).cuda(), torch.tensor([0, 1, 0]).cuda(), valid)
+    cos, sin = TB.Rotary(width // heads).cuda().tables(torch.arange(T, device="cuda"))
+    return torch.randn(N, T, width, generator=g).cuda(), TB.intervals(valid), variate, cos, sin
+
+
+@GPU
+@pytest.mark.parametrize("variate", [pytest.param(False, marks=COMPILED_HEAD),
+                                     pytest.param(True, marks=COMPILED_DROPOUT)])
+def test_a_compiled_layer_with_dropout_gives_the_gradient_of_its_own_forward(variate, float32_products):
+    """A compiled layer in training, with dropout 0.1 in the fused attention (2 heads of 32), in the feed-forward net,
+    after each branch and, with ``variate``, in the variate attention of torch, in float32: the gradient along a
+    random direction is the finite difference of the forward with the same draws (the generator of the GPU at the
+    same state). 2 passes with no new seed draw other masks. torch 2.9 with a memory budget below 1.0 draws the masks
+    of a recomputed dropout again in the backward: the gradient of a layer of this test then moves by about 4 %."""
+    torch.manual_seed(0)
+    layer = TB.TimestralLayer(64, 2, variate=variate, dropout=0.1, dtype="fp32").cuda().train()
+    M.compile_layers(torch.nn.ModuleList([layer]))
+    x, iv, rows, cos, sin = layer_inputs()
+    rows = rows if variate else None
+    w, direction = torch.randn_like(x), torch.randn_like(x)
+
+    def f(x, seed=5):
+        torch.cuda.manual_seed(seed)
+        return (layer(x, iv, cos, sin, variate_mask=rows) * w).double().sum()
+    x0 = x.clone().requires_grad_(True)
+    f(x0).backward()
+    slope = float((x0.grad.double() * direction).sum())
+    eps = 1e-2
+    with torch.no_grad():
+        difference = float((f(x + eps * direction) - f(x - eps * direction)) / (2 * eps))
+        assert not torch.equal(layer(x, iv, cos, sin, variate_mask=rows), layer(x, iv, cos, sin, variate_mask=rows))
+    assert abs(slope - difference) < 1e-3 * abs(difference)
