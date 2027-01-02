@@ -54,10 +54,10 @@ CASES = {"default": [], "query tokens": ["--query-tokens"], "contrastive": ["--l
          "completep": ["--completep", "true", "--query-tokens"],
          "patch 32": ["--patch", "32"], "patch 32 query tokens": ["--patch", "32", "--query-tokens"]}
 # The seed of each case: 40 + its index, or 14 more when a horizon of the step has no target (a mixup with a yearly
-# row). Thus each horizon of each case has targets, and the 17 composite rows of the steps have each kind of part of a
+# row). Thus each horizon of each case has targets, and the 18 composite rows of the steps have each kind of part of a
 # composite row (data.composite_row).
 SEEDS = {case: str(40 + k + 14 * (case == "patch 32")) for k, case in enumerate(CASES)}
-TWO_STEPS = ("norm ewma", "gru", "patch 32")   # the cases with a second step (the docstring)
+TWO_STEPS = ("norm ewma", "gru", "patch 32", "patch 32 query tokens")   # the cases with a second step (the docstring)
 # 3 patches of 16 values or 2 of 32 values: 2 passes of query tokens (2 + 1, or 1 + 1), or 3 or 2 passes of our
 # forecaster, and more latents than the window holds. 48 is no multiple of 32: the last patch has a part only.
 HORIZON = 48

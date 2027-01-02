@@ -14,7 +14,7 @@ The rules read only these ratios and the head sizes. 2 heads: the attention scal
 not the width. The 6 rows hold the 4 kinds of rows of the FLAGS: 2 forked ARMA rows, 1 composite row, 1 crossfade
 row, and 2 real rows (the largest draw of the corpus). With 3 patches, a forecast block of 2 patches has a second
 patch. Block 4 of the model has the variate attention: layer 1 of the forecaster at 2 + 2, layer 0 at 3 + 3, and
-layer 3 of the encoder and of the EMA teacher at 4 + 4 and at 4 + 2 (test_depth_mup_at_9_layers, the 2 CompleteP
+layer 3 of the encoder and of the EMA teacher at 4 + 4, 5 + 5 and 5 + 2 (test_depth_mup_at_9_layers, the 2 CompleteP
 tests at another depth, and the load of a save). With the seed 1577, the
 composite row of the first batch of a run has all its parts off (choice 0) and an ARMA polynomial of 1 root, and that
 of the second batch (step 2, and the first batch of a resume after step 1) has all its parts off (choice 1 or 2): the
@@ -366,14 +366,14 @@ def test_completep_at_twice_its_base_width(monkeypatch):
 
 
 def test_completep_at_9_layers(monkeypatch):
-    """[L9] with CompleteP: the FLAGS of [E] at 4 + 4 layers with --completep true based on [E], against the code before
-    the rules (M.PAPER_RULE), from the same seed. 4 + 4 layers, as in test_depth_mup_at_9_layers: then layer 3 of the
-    encoder, of the EMA teacher and of the forecaster has the variate attention, as the 3 stacks of [L9] (9 + 9 layers).
-    m_L = 4 / 2 = 2 and m_N = 1. Each residual branch of each layer of the 2 stacks and of the EMA teacher gets the
-    factor 2 / 4 in the forward pass, as the code before the rules: the time attention, the variate attention and the
-    feed-forward net. Each parameter of a block gets the AdamW epsilon 1e-8 / 2. Each other parameter keeps 1e-8. The
+    """[L9] with CompleteP: the FLAGS of [E] at 5 + 5 layers with --completep true based on [E], against the code before
+    the rules (M.PAPER_RULE), from the same seed. At 5 + 5 layers, layer 3 of the encoder and of the EMA teacher and
+    layer 2 of the forecaster have the variate attention, as the 3 stacks of [L9] (9 + 9 layers). m_L = 5 / 2 is no
+    integer, as 9 / 6 of [L9], and m_N = 1. Each residual branch of each layer of the 2 stacks and of the EMA teacher gets the
+    factor 2 / 5 in the forward pass, as the code before the rules: the time attention, the variate attention and the
+    feed-forward net. Each parameter of a block gets the AdamW epsilon 1e-8 / 2.5. Each other parameter keeps 1e-8. The
     rates, the weight decays and the init do not change."""
-    layers = ["--encoder-layers", "4", "--forecaster-layers", "4"]
+    layers = ["--encoder-layers", "5", "--forecaster-layers", "5"]
     completep, opt, _ = built(layers + COMPLETEP_E)
     old, old_opt, _ = built(layers + COMPLETEP_E, M.PAPER_RULE)
     rates, old_rates = rates_of(completep, opt), rates_of(old, old_opt)
@@ -381,35 +381,36 @@ def test_completep_at_9_layers(monkeypatch):
     for name, p in completep.named_parameters():
         assert torch.equal(p, old_params[name]), name
         if not name.startswith("teacher_"):
-            eps = 1e-8 / 2 if name.startswith(STACKS) else 1e-8
+            eps = 1e-8 / 2.5 if name.startswith(STACKS) else 1e-8
             assert rates[name][:2] == old_rates[name][:2] == (1e-3, 0.1) and rates[name][2] == eps, name
-    assert {rates[n][2] for n in rates if n.startswith(STACKS)} == {1e-8 / 2}
+    assert {rates[n][2] for n in rates if n.startswith(STACKS)} == {1e-8 / 2.5}
     # the layers of the encoder, of the forecaster and of the teacher
-    assert [len(layer.attns) for layer in timestral_layers(completep)] == [1, 1, 1, 2] * 3
-    assert all(layer.branch_scale == 2 / 4 for layer in timestral_layers(completep))
+    assert [len(layer.attns) for layer in timestral_layers(completep)] == [1, 1, 1, 2, 1] + [1, 1, 2, 1, 1] + [
+        1, 1, 1, 2, 1]
+    assert all(layer.branch_scale == 2 / 5 for layer in timestral_layers(completep))
     calls, branch = [], TB.TimestralLayer.branch
     monkeypatch.setattr(TB.TimestralLayer, "branch", lambda self, out: calls.append((out, branch(self, out))) or
                         calls[-1][1])
     x = 10.0 + torch.cumsum(torch.randn(2, 48, 1, generator=torch.Generator().manual_seed(0)), dim=1)
     frozen_pass(completep.eval(), x)
-    assert len(calls) == 2 * 4 * 2 + 2 and all(torch.equal(result, out * (2 / 4)) for out, result in calls)
+    assert len(calls) == 2 * 5 * 2 + 2 and all(torch.equal(result, out * (2 / 5)) for out, result in calls)
 
 
 def test_completep_at_twice_its_base_width_and_another_depth_in_each_stack():
-    """CompleteP with m_N = 2 and m_L != 1 together: the FLAGS of [E] at width 32 with 4 encoder layers and 2
+    """CompleteP with m_N = 2 and m_L != 1 together: the FLAGS of [E] at width 32 with 5 encoder layers and 2
     forecaster layers, with --completep true based on [E] (width 16, 2 layers). Layer 3 of the encoder and of the EMA
-    teacher has the variate attention, as the encoder of 9 layers before #534. Each stack has its m_L: 4 / 2 in the
+    teacher has the variate attention, as the encoder of 9 layers before #534. Each stack has its m_L: 5 / 2 in the
     encoder, 1 in the forecaster. With m the fan-in factor of a weight matrix, Table 1 (alpha = 1) gives:
-    - the branch factor 1 / m_L: 2 / 4 in the encoder and in the encoder of the EMA teacher, no scale in the forecaster,
+    - the branch factor 1 / m_L: 2 / 5 in the encoder and in the encoder of the EMA teacher, no scale in the forecaster,
     - the rate 1e-3 / m and the weight decay 0.1 m of each weight matrix of a block, with no depth factor. The other
       parameters of a block keep 1e-3 and 0.1,
     - the AdamW epsilon 1e-8 / (m m_L) of each weight matrix of a block, and 1e-8 / (m_N m_L) of each other parameter
       of a block,
     - the AdamW epsilon 1e-8 / m_N of the embeddings, with the rate 1e-3 and the weight decay 0.1."""
-    layers = ["--encoder-layers", "4", "--forecaster-layers", "2"]
+    layers = ["--encoder-layers", "5", "--forecaster-layers", "2"]
     completep, opt, _ = built(F + layers + COMPLETEP_E)
     base_params = dict(built(layers)[0].named_parameters())
-    rates, m_l, seen = rates_of(completep, opt), dict(zip(STACKS, (4 / 2, 1.0))), set()
+    rates, m_l, seen = rates_of(completep, opt), dict(zip(STACKS, (5 / 2, 1.0))), set()
     for name, p in completep.named_parameters():
         stack = next((s for s in STACKS if name.startswith(s)), None)
         if stack is not None:
@@ -421,8 +422,8 @@ def test_completep_at_twice_its_base_width_and_another_depth_in_each_stack():
     assert all(rates[name] == pytest.approx((1e-3, 0.1, 1e-8 / 2), rel=1e-12, abs=0) for name in EMBEDDINGS)
     encoder, teacher, forecaster = (completep.transformer.encoder_layers, completep.teacher_encoder_layers,
                                     completep.transformer.layers)
-    assert [len(layer.attns) for layer in (*encoder, *teacher, *forecaster)] == [1, 1, 1, 2] * 2 + [1, 1]
-    assert all(layer.branch_scale == 2 / 4 and torch.equal(layer.residual_branch_scale, torch.tensor(2 / 4))
+    assert [len(layer.attns) for layer in (*encoder, *teacher, *forecaster)] == [1, 1, 1, 2, 1] * 2 + [1, 1]
+    assert all(layer.branch_scale == 2 / 5 and torch.equal(layer.residual_branch_scale, torch.tensor(2 / 5))
                for layer in (*encoder, *teacher))
     assert all(layer.branch_scale is None and not hasattr(layer, "residual_branch_scale") for layer in forecaster)
 

@@ -244,7 +244,10 @@ class Sender:
 
     @pytest.hookimpl(trylast=True)
     def pytest_collectreport(self, report):
-        if not report.passed:   # an error, or a skip of a module (pytest.skip(allow_module_level=True), importorskip)
+        if report.passed:
+            self.conn.send(("collected", (report.nodeid, [x.nodeid for x in report.result
+                                                          if isinstance(x, pytest.Item)])))
+        else:   # an error, or a skip of a module (pytest.skip(allow_module_level=True), importorskip)
             self.send("collectreport", report)
 
     @pytest.hookimpl(trylast=True)
@@ -492,6 +495,8 @@ class Workers:
                 state["test"] = None
                 self.ended += 1
                 hook.pytest_runtest_logfinish(nodeid=report.nodeid, location=report.location)
+        elif kind == "collected":
+            self.collected(*value)
         elif kind == "collectreport":
             report = hook.pytest_report_from_serializable(config=self.config, data=value)
             hook.pytest_collectreport(report=report)
@@ -502,6 +507,14 @@ class Workers:
             hook.pytest_warning_recorded.call_historic(kwargs=dict(
                 warning_message=warnings.WarningMessage(message, UserWarning, filename, lineno), when="runtest",
                 nodeid=nodeid, location=location))
+
+    def collected(self, nodeid, ids):
+        """A worker collected the file nodeid. When the cache of pytest (--lf) has the file as failed in an earlier
+        collection, it gets the tests of the file in place of the file, as in pytest. The report of each test then
+        takes the test out of the cache, or keeps it."""
+        cache = self.config.pluginmanager.get_plugin("lfplugin")
+        if cache is not None and cache.lastfailed.pop(nodeid, False):
+            cache.lastfailed.update(dict.fromkeys(ids, True))
 
     def stopping(self):
         """True after the limit of -x or --maxfail, or after a collection error."""

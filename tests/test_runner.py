@@ -157,6 +157,21 @@ def test_pytest_lf_runs_the_failed_test_of_a_run_with_workers(pytester, monkeypa
     assert result.ret == pytest.ExitCode.TESTS_FAILED
 
 
+def test_pytest_lf_forgets_a_collection_error_after_a_good_run(pytester, monkeypatch):
+    """The input of review 10 of #534. The collection of test_a.py fails, then a run with 2 workers passes: the cache of
+    pytest must forget test_a.py. Then a test of test_b.py gets a fault, and no run reads it before --lf. With no known
+    failure, --lf runs all the tests and finds it. With test_a.py in the cache, --lf ran test_a.py only and passed."""
+    monkeypatch.setenv("CF_TEST_WORKERS", "2")
+    shutil.copy(RUNNER.parents[1] / "pytest.ini", pytester.path)
+    good = {"test_a.py": "def test_a():\n    pass\n", "test_b.py": "def test_b():\n    pass\n"}
+    result = run(pytester, monkeypatch, dict(good, **{"test_a.py": "raise ValueError\n"}), cache=True)
+    assert result.ret == pytest.ExitCode.INTERRUPTED
+    run(pytester, monkeypatch, good, cache=True).assert_outcomes(passed=2)
+    result = run(pytester, monkeypatch, {"test_b.py": "def test_b():\n    assert False\n"}, "--lf", cache=True)
+    result.assert_outcomes(passed=1, failed=1)
+    assert result.ret == pytest.ExitCode.TESTS_FAILED
+
+
 # The helpers of the files of the small suites below. Flag files of the test folder give the order of the events, not
 # the time. flag(name, text): a flag in one step (a rename), thus another worker never reads a part of its text.
 # wait_for(pattern): the test waits for a flag. after_next_request(request, name): the worker of the test
