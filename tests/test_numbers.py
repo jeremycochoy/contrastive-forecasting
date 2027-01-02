@@ -23,8 +23,9 @@ projections of SIGReg it takes most of the time. Their time grows with the rows 
 holds the fewest rows of each kind, and the Timestral recipes have a window of 256 values: 16 patches, with forecast
 blocks of 1 to 2 patches. Our backbone reads 1,024 values (another --window needs --arch timestral). The stream keeps
 SHUFFLE draws in its shuffle buffer (data.SHUFFLE_WINDOWS), not 4,096. The seed of each recipe (SEED) gives, at each
-step, 2 windows or more with targets, and at 1 step or more a short series and a mixup. In run C and in the recipe with
-DropKey, a composite row has all its parts off, thus its ARMA series or a free wave comes on (data.composite_row).
+step, 2 windows or more with targets, at 1 step or more a short series, and a mixup at step 1 or 2: as before #534, a
+later step reads the AdamW update of a mixed batch. In run C and in the recipe with DropKey, a composite row has all
+its parts off, thus its ARMA series or a free wave comes on (data.composite_row).
 
 The corpus of tests/data has 2 small sources in the layout of GiftEvalPretrain: 3 hourly series,
 and 3 yearly series that are shorter than 2 patches, thus they have no target. In the index, the
@@ -98,7 +99,7 @@ RECIPES = {"align": OURS + ROWS + EMA + OLD_DEFAULTS,
            "timestral_contrastive_dropkey": TIMESTRAL + ["--loss", "contrastive", "--dropkey", "0.7", "--batch-size",
                                                          "8", "--arma-ratio", "0.25", "--composite-ratio", "0.375",
                                                          "--crossfade-ratio", "0.125"] + EMA + NO_SPHERE}
-SEED = {"align": "1", "contrastive": "1", "values": "2", "additions": "1", "timestral_align": "3",
+SEED = {"align": "19", "contrastive": "19", "values": "2", "additions": "1", "timestral_align": "3",
         "timestral_contrastive": "3", "timestral_run_c": "3", "timestral_run_c_sphere": "3",
         "timestral_contrastive_dropkey": "4"}
 HEAD = ["--steps", "3", "--batch-size", "2", "--device", "cpu", "--run-name", "h"] + CORPUS
